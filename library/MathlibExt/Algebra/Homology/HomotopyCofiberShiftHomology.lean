@@ -5,11 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-import MathlibExt.Algebra.Homology.HomotopyCofiberSequence
-import Mathlib.Algebra.Homology.ShortComplex.Homology
-import Mathlib.Tactic
+module
+
+public import MathlibExt.Algebra.Homology.HomotopyCofiberSequence
+public import Mathlib.Algebra.Homology.ShortComplex.Homology
+public import Mathlib.Tactic
 
 /-! The signed shift of a chain complex has homology isomorphic to its shifted homology. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
 
@@ -24,7 +28,8 @@ private lemma cofiberShift_rel (i : ℤ) :
   simp only [ComplexShape.down_Rel]
   omega
 
-private noncomputable def cofiberNegSelfIso (X : C) : X ≅ X where
+/-- Negation is an involutive isomorphism of an object in an abelian category. -/
+noncomputable def cofiberNegSelfIso (X : C) : X ≅ X where
   hom := -𝟙 X
   inv := -𝟙 X
   hom_inv_id := by
@@ -37,7 +42,11 @@ private lemma cofiber_cast_d (F : ChainComplex C ℤ) {a b c : ℤ} (h : a = b) 
   subst b
   simp
 
-private noncomputable def cofiberShiftExplicitShortComplexIso
+/-- The negative-shift adjacent complex has its two signed endpoint charts.
+
+The three terms use degrees \(i+1,i,i-1\) in the shift and
+\(i,i-1,i-2\) in the source, with negation at the two endpoints. -/
+noncomputable def cofiberShiftExplicitShortComplexIso
     (F : ChainComplex C ℤ) (i : ℤ) :
     (cofiberShift F).sc' (i + 1) i (i - 1) ≅
       F.sc' i (i - 1) ((i - 1) - 1) := by
@@ -60,8 +69,9 @@ noncomputable def cofiberShiftShortComplexIso (F : ChainComplex C ℤ) (i : ℤ)
     (cofiberShift F).sc i ≅ F.sc (i - 1) := by
   have h₁ : (ComplexShape.down ℤ).Rel (i + 1) i := by
     simp only [ComplexShape.down_Rel]
-  have h₂ := cofiberShift_rel i
-  have h₃ := cofiberShift_rel (i - 1)
+  have h₂ : (ComplexShape.down ℤ).Rel i (i - 1) := by exact cofiberShift_rel i
+  have h₃ : (ComplexShape.down ℤ).Rel (i - 1) ((i - 1) - 1) := by
+    exact cofiberShift_rel (i - 1)
   exact (((cofiberShift F).isoSc'
       (ComplexShape.prev_eq' (ComplexShape.down ℤ) h₁)
       (ComplexShape.next_eq' (ComplexShape.down ℤ) h₂)) ≪≫

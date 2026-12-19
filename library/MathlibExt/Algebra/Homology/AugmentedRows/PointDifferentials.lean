@@ -99,7 +99,7 @@ theorem augmentedOriginalIso_hom_vertical (p : ℤ) (m k : ℕ) :
   have h' := congrArg (fun f => f.f p)
     (P.extend_d_eq ComplexShape.embeddingDownNatToInt
       (rfl : (m : ℤ) = m) (rfl : (k : ℤ) = k))
-  simp only [HomologicalComplex.comp_f, rows_d_succ_succ] at h
+  simp only [HomologicalComplex.comp_f, ChainComplex.augment_d_succ_succ] at h
   simp only [HomologicalComplex.comp_f] at h'
   change _ ≫ ((augmentedSuccIso P A ε hε p k).hom ≫
       (originalPointIso P p k).inv) =
@@ -130,7 +130,7 @@ theorem augmentedOriginalIso_inv_augmentation (p : ℤ) :
   have h := congrArg (fun f => f.f p)
     ((rows P A ε hε).extend_d_eq ComplexShape.embeddingDownNatToInt
       (rfl : (1 : ℤ) = 1) (rfl : (0 : ℤ) = 0))
-  simp only [HomologicalComplex.comp_f, rows_d_one_zero] at h
+  simp only [HomologicalComplex.comp_f, ChainComplex.augment_d_one_zero] at h
   change ((originalPointIso P p 0).hom ≫
       (augmentedSuccIso P A ε hε p 0).inv) ≫ _ = _
   rw [h]

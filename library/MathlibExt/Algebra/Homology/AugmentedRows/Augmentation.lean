@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.AugmentedRows.TotalExistence
-public import MathlibExt.Algebra.Homology.TotalComplexRowZero
+public import MathlibExt.Algebra.Homology.BicomplexTotalAugmentationInt
 public import Mathlib.Algebra.Homology.HomotopyCofiber
 
 /-!
@@ -16,7 +16,7 @@ public import Mathlib.Algebra.Homology.HomotopyCofiber
 
 The row-zero augmentation is transported through extension by zero.
 Its primitive boundary condition is the original augmentation condition.
-The existing row-zero total map constructs the corresponding chain map.
+The integer total-augmentation constructor gives the corresponding chain map.
 Its homotopy cofiber exists from the same diagonal binary biproducts.
 -/
 
@@ -48,19 +48,20 @@ theorem rowZeroAugmentation_boundary :
   rw [P.extend_d_eq ComplexShape.embeddingDownNatToInt
     (rfl : (1 : ℤ) = 1) (rfl : (0 : ℤ) = 0)]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  rw [← Category.assoc, hε, comp_zero]
+  rw [hε, comp_zero]
 
-/-- The chain map obtained by the existing total row-zero augmentation constructor. -/
+/-- The chain map obtained by the integer total-augmentation constructor. -/
 def totalAugmentation : originalTotal P ⟶ A :=
-  HomologicalComplex₂.totalDescOfRowZero (originalBicomplex P) A
-    (rowZeroAugmentation P A ε) (rowZeroAugmentation_boundary P A ε hε)
+  (originalBicomplex P).totalAugmentationDownInt A (rowZeroAugmentation P A ε) (by
+    intro p
+    exact congrArg (fun f : (originalBicomplex P).flip.X 1 ⟶ A => f.f p)
+      (rowZeroAugmentation_boundary P A ε hε))
 
-/-- The total augmentation has the row-zero component construction. -/
+/-- The total augmentation has the integer row-zero component map. -/
 @[simp] theorem totalAugmentation_f (n : ℤ) :
     (totalAugmentation P A ε hε).f n =
-      HomologicalComplex₂.totalDescOfRowZeroComponent (originalBicomplex P) A
-        (rowZeroAugmentation P A ε) n := by
-  rw [totalAugmentation, HomologicalComplex₂.totalDescOfRowZero_f]
+      (originalBicomplex P).totalAugmentationComponentDownInt A
+        (rowZeroAugmentation P A ε) n := rfl
 
 /-- The zeroth original row reads the supplied augmentation in each horizontal degree. -/
 @[reassoc]
@@ -68,16 +69,17 @@ theorem original_zero_totalAugmentation (p : ℤ) :
     (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p 0 p (by simp) ≫
         (totalAugmentation P A ε hε).f p =
       (originalPointIso P p 0).hom ≫ ε.f p := by
-  rw [totalAugmentation, HomologicalComplex₂.ι_totalDescOfRowZero_zero]
+  rw [totalAugmentation_f, HomologicalComplex₂.ι_totalAugmentationComponentDownInt_zero]
   rfl
 
 /-- Every nonzero original row is killed by the total augmentation. -/
 @[reassoc]
 theorem original_nonzero_totalAugmentation (p q : ℤ) (hq : q ≠ 0) :
     (originalBicomplex P).ιTotal (ComplexShape.down ℤ) p q (p + q) rfl ≫
-        (totalAugmentation P A ε hε).f (p + q) = 0 :=
-  HomologicalComplex₂.ι_totalDescOfRowZero_ne_zero (originalBicomplex P) A
-    (rowZeroAugmentation P A ε) (rowZeroAugmentation_boundary P A ε hε) p q hq
+        (totalAugmentation P A ε hε).f (p + q) = 0 := by
+  rw [totalAugmentation_f]
+  exact HomologicalComplex₂.ι_totalAugmentationComponentDownInt_ne_zero
+    (originalBicomplex P) A (rowZeroAugmentation P A ε) p q (p + q) rfl hq
 
 variable [∀ n : ℤ, HasBinaryBiproduct ((originalTotal P).X (n - 1)) (A.X n)]
 

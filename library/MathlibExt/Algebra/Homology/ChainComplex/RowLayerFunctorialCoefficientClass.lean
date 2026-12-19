@@ -38,9 +38,17 @@ variable [(rowLayerBicomplex (mapBicomplex F R) k).HasTotal
 
 /-- The coefficient class map is natural for an actual original row map.
 
-For \(f:Q_k\to R_k\), the square is
-\(F(Z(f))e_{F,R}=e_{F,Q}\widetilde H(Ff)\). The right-hand homology
-map is constructed by the native short-complex chart, not assumed. -/
+Let \(C,D\) be abelian, \(F:C\to D\) additive, and
+\(Q,R\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\).
+For row \(k\) and degree \(p\), assume the totals of \(L_k(FQ)\) and
+\(L_k(FR)\) exist. In each mapped row, the kernel comparison
+\(\kappa:FZ_p(Q_k)\to Z_p(FQ_k)\) is followed by the inclusion-induced
+cycle map into the total and its homology projection; this defines \(e_{F,Q}\).
+The short-complex cycle version and the homology charts \(h_{F,Q},h_{F,R}\)
+identify the same classes around total degree \(p+k\).
+For \(f:Q_k\to R_k\), the corresponding short-complex map \(f_S\) gives
+\(\widetilde H(Ff)=h_{F,Q};H(f_S);h_{F,R}^{-1}\), and
+\(F(Z_p(f));e_{F,R}=e_{F,Q};\widetilde H(Ff)\). -/
 @[reassoc]
 theorem rowLayerCoefficientClassMap_functorial (f : Q.X k ⟶ R.X k) (p : ℤ) :
     F.map (HomologicalComplex.cyclesMap f p) ≫ rowLayerCoefficientClassMap F R k p =
@@ -59,9 +67,17 @@ variable [(rowLayerBicomplex (mapBicomplex G Q) k).HasTotal
 
 /-- A coefficient natural transformation induces the actual mapped-layer class square.
 
-For \(\alpha:F\to G\), it is
-\(\alpha_{Z_p(Q_k)}e_G=e_F\widetilde H(\alpha_{Q_k})\).
-The original row is fixed; the two homology targets are those of its mapped layers. -/
+For abelian \(C,D\), additive \(F,G:C\to D\), and \(\alpha:F\to G\), fix
+\(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
+row \(k\in\mathbb N\), and degree \(p\in\mathbb Z\). Assume both mapped single-layer totals
+exist. The class map \(e_F:FZ_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_k(FQ))\)
+is kernel comparison followed by inclusion-induced total cycles and
+homology projection; \(e_G\) is constructed in the same way.
+The adjacent short complexes use degrees \(p+1+k,p+k,p-1+k\), with homology
+charts \(h_F,h_G\). The mapped row transformation \(\alpha_{Q_k}\) induces
+\(a_S\) between these short complexes, so
+\(\widetilde H(\alpha_{Q_k})=h_F;H(a_S);h_G^{-1}\).
+The equality is \(\alpha_{Z_p(Q_k)};e_G=e_F;\widetilde H(\alpha_{Q_k})\). -/
 @[reassoc]
 theorem rowLayerCoefficientClassMap_coefficient_naturality (α : F ⟶ G) (p : ℤ) :
     α.app ((Q.X k).cycles p) ≫ rowLayerCoefficientClassMap G Q k p =

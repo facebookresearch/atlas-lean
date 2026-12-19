@@ -5,11 +5,15 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-import MathlibExt.Algebra.Homology.HomotopyCofiberShiftHomology
-import Mathlib.Algebra.Homology.HomologySequence
-import Mathlib.Tactic
+module
+
+public import MathlibExt.Algebra.Homology.HomotopyCofiberShiftHomology
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Tactic
 
 /-! The connecting map of the cofiber sequence is induced by the given chain map. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
 

@@ -121,7 +121,16 @@ theorem rowLayerHomologyTransport_comp (f : Q.X k ⟶ R.X k)
 
 /-- The row cycle class map is the same map in the total and explicit short-complex charts.
 
-The equation is \(c_Q\pi_{\rm total}h_Q=c'_Q\pi_{\rm short}\). -/
+Let \(C\) be abelian,
+\(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
+\(k\in\mathbb N\), \(p\in\mathbb Z\), and assume the layer \(L_kQ\) has its total.
+Let \(S_Q\) be its adjacent short complex in total degrees
+\(p+1+k,p+k,p-1+k\). The surviving-summand inclusion induces
+\(c_Q:Z_p(Q_k)\to Z_{p+k}(\operatorname{Tot}L_kQ)\) and, through the
+row and adjacent-degree charts, \(c'_Q:Z_p(Q_k)\to Z(S_Q)\).
+The homology chart \(h_Q:H_{p+k}(\operatorname{Tot}L_kQ)\to H(S_Q)\)
+intertwines their projections:
+\(c_Q;\pi_{\rm tot};h_Q=c'_Q;\pi_{\rm short}\). -/
 @[reassoc]
 theorem rowLayerCycleClass_homologyChart (Q : ChainComplex (ChainComplex C ℤ) ℕ)
     [(rowLayerBicomplex Q k).HasTotal (ComplexShape.down ℤ)] (p : ℤ) :
@@ -139,8 +148,17 @@ theorem rowLayerCycleClass_homologyChart (Q : ChainComplex (ChainComplex C ℤ) 
 
 /-- The original row-cycle class epimorphism is natural for the earned layer homology map.
 
-The square is \(e_Q\widetilde H(f)=Z(f)e_R\). Its homology map is
-constructed from the original row map, rather than assumed as an outcome. -/
+For an abelian \(C\),
+\(Q,R\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
+row \(k\in\mathbb N\), and degree \(p\in\mathbb Z\),
+assume both single-layer totals exist. Let \(c_Q,c_R\) be the
+inclusion-induced maps from row cycles to total cycles and
+\(e_Q=c_Q;\pi_{\rm tot}\), \(e_R=c_R;\pi_{\rm tot}\) their class maps.
+For \(f:Q_k\to R_k\), let \(S_Q,S_R\) be the adjacent total short complexes
+in degrees \(p+1+k,p+k,p-1+k\), and \(h_Q,h_R\) their homology charts.
+The row map and degree isomorphisms give \(f_S:S_Q\to S_R\), and
+\(\widetilde H(f)=h_Q;H(f_S);h_R^{-1}\).
+Then \(e_Q;\widetilde H(f)=Z_p(f);e_R\). -/
 @[reassoc]
 theorem rowLayerCycleClass_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) :
     (rowLayerCycleMap Q k p ≫

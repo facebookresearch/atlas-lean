@@ -49,7 +49,8 @@ The characteristic equation is \(\kappa_i\,\iota_i=F(\iota_i)\). -/
 theorem cycleCoefficientComparison_iCycles :
     cycleCoefficientComparison F K i ≫
         ((F.mapHomologicalComplex c).obj K).iCycles i = F.map (K.iCycles i) := by
-  simpa only [cycleCoefficientComparison, KernelFork.map_ι, Category.comp_id] using
+  simpa only [cycleCoefficientComparison, KernelFork.map_ι, KernelFork.ι_ofι,
+    Arrow.homMk_left, Category.comp_id] using
     KernelFork.mapOfIsLimit_ι
       ((KernelFork.ofι (K.iCycles i) (K.iCycles_d i (c.next i))).map F)
       (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)

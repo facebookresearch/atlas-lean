@@ -56,7 +56,7 @@ theorem nativeMapCyclesIso_inv_iCycles :
       ((F.mapHomologicalComplex c).obj K).iCycles i = F.map (K.iCycles i) := by
   have h := (K.sc i).mapCyclesIso_hom_iCycles F
   have h' := congrArg (fun f => ((K.sc i).mapCyclesIso F).inv ≫ f) h
-  simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using h'.symm
+  simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using! h'.symm
 
 /-- The native inverse cycle isomorphism is exactly the coefficient comparison.
 

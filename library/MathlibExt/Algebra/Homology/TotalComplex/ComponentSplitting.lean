@@ -40,7 +40,8 @@ lemma total_comp_f_eq_zero_of_components (n : I₁₂) :
 
 include w in
 lemma total_comp_eq_zero_of_components : total.map φ c₁₂ ≫ total.map ψ c₁₂ = 0 := by
-  ext n
+  apply HomologicalComplex.hom_ext
+  intro n
   change (total.map φ c₁₂).f n ≫ (total.map ψ c₁₂).f n = 0
   exact total_comp_f_eq_zero_of_components c₁₂ φ ψ w n
 
@@ -49,7 +50,17 @@ noncomputable def componentwiseTotalShortComplex :
   ShortComplex.mk (total.map φ c₁₂) (total.map ψ c₁₂)
     (total_comp_eq_zero_of_components c₁₂ φ ψ w)
 
-/-- Every term of the total sequence splits by the given component splittings. -/
+/-- Given split component sequences, the existing total terms split degreewise.
+
+Let \(C\) be abelian, \(K_0,K_1,K_2\) bicomplexes of shapes \(c_1,c_2\),
+and \(c_{12}\) a total shape for which all three totals exist. Let
+\(\varphi:K_0\to K_1\), \(\psi:K_1\to K_2\) compose to zero componentwise,
+and let \(r_{p,q},s_{p,q}\) split each component short complex.
+In total degree \(n\), the retraction and section are induced on the
+existing diagonal coproducts by
+\(\iota^1_{p,q}\bar r_n=r_{p,q}\iota^0_{p,q}\) and
+\(\iota^2_{p,q}\bar s_n=s_{p,q}\iota^1_{p,q}\).
+They split the total maps of \(\varphi\) and \(\psi\) in that degree. -/
 noncomputable def componentwiseTotalDegreeSplitting
     (σ : ∀ p q, (ShortComplex.mk ((φ.f p).f q) ((ψ.f p).f q) (w p q)).Splitting)
     (n : I₁₂) :
@@ -110,7 +121,15 @@ noncomputable def componentwiseTotalDegreeSplitting
       _ = K₁.ιTotal c₁₂ p q n hpq ≫ 𝟙 _ := by
             rw [(σ p q).id, Category.id_comp, Category.comp_id]
 
-/-- Component splittings make the total sequence short exact. -/
+/-- Component splittings make the three existing totals a short exact sequence.
+
+In an abelian category \(C\), let \(\varphi:K_0\to K_1\) and
+\(\psi:K_1\to K_2\) be composable bicomplex maps with zero component
+composites and chosen splittings at every bidegree. Assume all three
+\(c_{12}\)-totals exist. Their total maps form
+\(0\to\operatorname{Tot}K_0\to\operatorname{Tot}K_1\to\operatorname{Tot}K_2\to0\).
+The component retractions and sections induce the degreewise splitting
+on the diagonal coproducts, which gives short exactness of the total complexes. -/
 theorem componentwiseTotalShortComplex_shortExact
     (σ : ∀ p q, (ShortComplex.mk ((φ.f p).f q) ((ψ.f p).f q) (w p q)).Splitting) :
     (componentwiseTotalShortComplex c₁₂ φ ψ w).ShortExact := by
