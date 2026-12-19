@@ -1,6 +1,6 @@
 # Left multiplication preserves finite suprema
 
-In a linearly ordered, canonically additively ordered nonunital nonassociative semiring with bottom, left multiplication by any a sends the supremum of a finite family f to the finite supremum of the products af(i), including the empty family.
+Let $R$ have a linear order with least element and a semiring structure not required to have a one or associative multiplication. Assume its additive order is canonical: $x\le y$ exactly when $y=x+d$ for some $d\in R$. For a finite index set $S$, a family $f:S\to R$ and $a\in R$, left multiplication by $a$ sends the supremum of the values $f(i)$ to the supremum of the values $af(i)$. For empty $S$ both suprema are taken with the least element as the empty supremum.
 
 ## Idea
 

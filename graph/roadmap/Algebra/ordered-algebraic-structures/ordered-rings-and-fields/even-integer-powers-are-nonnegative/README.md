@@ -1,6 +1,6 @@
 # Even integer powers are nonnegative
 
-In a linearly and strictly ordered field, the integer power aⁿ is nonnegative for every element a whenever n is even.
+Let $K$ be a linearly, strictly ordered field, $a\in K$, and $n$ an even integer. Then $0\le a^n$, using integer powers with the total inverse convention $0^{-1}=0$.
 
 ## Idea
 

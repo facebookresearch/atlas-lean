@@ -1,6 +1,6 @@
 # Positive units have index two
 
-In a linearly and strictly ordered ring, the subgroup of positive units has index two in the group of units.
+Let $R$ be a linearly, strictly ordered ring. Among the units (multiplicatively invertible elements) of $R$, those whose underlying element is greater than zero form a subgroup of index two: it has exactly two cosets in the unit group.
 
 ## Idea
 

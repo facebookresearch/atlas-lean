@@ -1,6 +1,6 @@
 # Multiplicativity of absolute value
 
-For any a,b in a linearly ordered ring with order-compatible ring operations, |ab| = |a| |b|.
+Let $R$ be a linearly ordered ring with order-compatible addition and nonnegative multiplication, and write $|x|=\max(x,-x)$ for the order absolute value. For all $a,b\in R$, $|ab|=|a|\,|b|$.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # The ring order induced by canonical additive order
 
-For a commutative semiring with a partial order and canonically ordered addition, the semiring operations respect the order in the sense of an ordered ring.
+Let $R$ be a commutative semiring with a partial order in which $x\le y$ exactly when $y=x+d$ for some $d\in R$. Then addition preserves inequalities, $0\le1$, and multiplication by any nonnegative element preserves inequalities on either side.
 
 ## Idea
 
