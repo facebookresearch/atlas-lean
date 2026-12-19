@@ -10,6 +10,7 @@ The fixed subring records the elements unchanged by every symmetry. Products ove
 - [The relative trace has ideal image in the fixed subring](relative-trace.md)
 - [An invariant polynomial lifts a power of a linear factor](lift-a-power-of-a-linear-factor.md)
 - [Orbit polynomial coefficients for an element of an extended ideal](orbit-coefficients-in-an-extended-ideal.md)
+- [Expansion of multisymmetric separating sets](expansion-of-multisymmetric-separating-sets/README.md)
 
 ## Related results
 
