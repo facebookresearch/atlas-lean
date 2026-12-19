@@ -12587,7 +12587,7 @@
   "Mathlib/LinearAlgebra/SpecialLinearGroup": {"to": "GroupTheory/linear-groups", "title": "Special linear groups"},
   "Mathlib/LinearAlgebra/StdBasis": {"to": "LinearAlgebra/bases-and-dimension", "title": "Standard bases of function spaces"},
   "Mathlib/LinearAlgebra/SymmetricAlgebra": {"to": "LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families", "title": "Symmetric algebras"},
-  "Mathlib/LinearAlgebra/SymplecticGroup": {"to": "LinearAlgebra/determinants-and-matrix-identities", "title": "Determinant of a symplectic matrix"},
+  "Mathlib/LinearAlgebra/SymplecticGroup": {"to": "LinearAlgebra/determinants-and-matrix-identities", "title": "Determinant of symplectic matrices"},
   "Mathlib/LinearAlgebra/TensorAlgebra": {"to": "LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families", "title": "Tensor algebras"},
   "Mathlib/LinearAlgebra/TensorPower/Basic": {"to": "LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families", "title": "Tensor powers"},
   "Mathlib/LinearAlgebra/TensorPower/Pairing": {"to": "LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families", "title": "Tensor powers"},
