@@ -28,6 +28,7 @@ Kazhdan constants, spectral gaps, and uniform expansion on finite Cayley graphs:
 - [Bourgain–Gamburd spectral expansion in $\mathrm{SL}_2(\mathbb{F}_p)$](../../../GraphTheory/algebraic-graph-theory/bourgain-gamburd-spectral-expansion/README.md): Helfgott growth, $\ell^2$-flattening, and uniform expansion in $\mathrm{SL}_2(\mathbb{F}_p)$.
 - [Expander graphs](../../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): general spectral expanders, Cheeger's inequality, expander mixing lemma, and logarithmic diameter.
 - [Card shuffling and cutoff](../../../Probability/markov-chains/card-shuffling-and-cutoff/README.md) and [Random walks on finite groups](../../../Probability/random-walks/random-walks-on-finite-groups/README.md): Diaconis–Shahshahani random-transposition cutoff, limit profiles, and Bayer–Diaconis riffle-shuffle cutoff.
+- [Alon–Roichman moment contribution of short and no-singleton words](alon-roichman-short-and-no-singleton-moment-contribution.md)
 
 ## Sources
 
