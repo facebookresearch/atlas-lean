@@ -21,3 +21,4 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Digamma Series Closed Forms](has-sum-digamma-sub-div-odd-sq.md)
 - [Nonvanishing of Gamma–Mellin Hermite sums](mellin-hermite-sum-nonvanishing/README.md)
 - [A closed form for Γ(3/8)](three-eighths/README.md)
+- [Strict Stirling bounds for factorials](strict-stirling-correction/README.md)
