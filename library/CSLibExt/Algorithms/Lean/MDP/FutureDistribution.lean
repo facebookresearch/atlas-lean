@@ -67,10 +67,6 @@ theorem futureWeightRatio_zero_right_of_pos {p : ℝ} (hp : 0 < p) :
     futureWeightRatio p 0 = ∞ := by
   rw [futureWeightRatio, ENNReal.ofReal_zero, ENNReal.div_zero (ENNReal.ofReal_ne_zero_iff.mpr hp)]
 
-theorem futureWeightRatio_of_pos {p q : ℝ} (hq : 0 < q) :
-    futureWeightRatio p q = ENNReal.ofReal (p / q) :=
-  (ENNReal.ofReal_div_of_pos hq).symm
-
 /-- **Future-distribution concentration coefficient.** At positive `m`, take the supremum
 of the extended nonnegative weight ratios over every length-`m` sequence of deterministic
 rules and every destination state. At `m = 0` the coefficient is `1`, independently of `ν` and `μ`.
