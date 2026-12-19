@@ -1,22 +1,11 @@
 # Sequential composition of couplings and contraction of a common kernel
 
-Let $\mu, \nu$ be discrete distributions on $\alpha$ and $f, g$ Markov kernels from $\alpha$ to $\beta$.
+Let $p, q$ be discrete distributions on $\alpha$, and write $p f$ for the mixture $\sum_a p(a)\, f(a)$ of a Markov kernel $f$ from $\alpha$ to $\beta$ (a discrete distribution $f(a)$ on $\beta$ for each $a$). Disagreement bounds $\varepsilon, \eta$ lie in $[0, \infty]$.
 
-1. If $\mu, \nu$ are coupled within $\varepsilon$ and $f(a), g(a)$ are coupled within $\eta$ for every $a$ in the support of $\nu$, then the mixtures $\mu f$ and $\nu g$ are coupled within $\varepsilon + \eta$. Independent couplings combined by a map $(a, b) \mapsto h(a, b)$ add their disagreement bounds.
-2. On finite sets, if $D = \max_{a, a'}\delta(K(a), K(a'))$ bounds the distance between rows of a Markov kernel $K$, then $\delta(\mu K, \nu K) \le D\, \delta(\mu, \nu)$.
-
-## Proof sketch
-
-Item 1 follows from the event characterization of approximate couplings: for every event $S$, $\mu f(S) \le \nu f(S) + \varepsilon$ and $\nu f(S) \le \nu g(S) + \eta$. For item 2, take an optimal coupling $\omega$ of $\mu, \nu$ and write $\mu K - \nu K = \sum_{a \ne a'} \omega(a,a')(K(a) - K(a'))$; each row difference has half-$\ell_1$ norm at most $D$ and the total off-diagonal mass is $\delta(\mu,\nu)$.
-
-## Depends on
-
-- [Approximate coupling of discrete distributions](approximate-coupling.md)
-
-## Proof depends on
-
-- [Maximal couplings realize statistical distance](maximal-coupling-theorem.md)
+1. If $p, q$ are [coupled within](approximate-coupling.md) $\varepsilon$ and $f(a), g(a)$ are coupled within $\eta$ for every $a$ in the support of $q$, then $p f$ and $q g$ are coupled within $\varepsilon + \eta$.
+2. If $p, q$ are coupled within $\varepsilon$, $r, s$ are discrete distributions on $\beta$ coupled within $\eta$, and $h : \alpha \times \beta \to \gamma$, then the law of $h(a, b)$ for independent $a \sim p$ and $b \sim r$ and the law of $h(a, b)$ for independent $a \sim q$ and $b \sim s$ are coupled within $\varepsilon + \eta$.
+3. If $\alpha$ and $\beta$ are finite and $K$ is a Markov kernel from $\alpha$ to $\beta$, then $\delta(p K, q K) \le D\, \delta(p, q)$, where $\delta$ is the [total variation distance](../../convergence-of-measures/total-variation-distance/total-variation-dist.md) and $D = \max_{a, a'} \delta(K(a), K(a'))$ is the largest distance between rows of $K$.
 
 ## Sources
 
-- D. A. Levin and Y. Peres, "Markov Chains and Mixing Times", American Mathematical Society, 2nd ed., 2017.
+- D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, "Markov Chains and Mixing Times", American Mathematical Society, 2nd ed., 2017, §4.2, Proposition 4.7, and §4.4, proof of Lemma 4.11, equations (4.26)–(4.28). The source applies the row-distance argument to powers of one transition matrix; the statement for arbitrary kernels and the additive disagreement bounds are derived here.
