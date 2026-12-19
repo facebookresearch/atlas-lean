@@ -229,7 +229,8 @@ variable {E : Type*} [Fintype E]
 Sum the weights of the labelled edges from $u$ to $v$ in both orientations. A loop contributes
 twice on the diagonal, which has no effect on cut capacities.
 
-Source: Li and Panigrahi, [§2, p. 7](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(§2, p. 7)][li2021deterministicmincutv2],
 for weighted undirected cut boundaries. The symmetric matrix convention is used here. -/
 def capacity (a b : E → Fin n) (w : E → ℕ) (u v : Fin n) : ℕ :=
   (∑ e, if a e = u ∧ b e = v then w e else 0) +
@@ -259,7 +260,8 @@ Map vertices of $A$ to $s$, vertices of $B$ outside $A$ to $t$, and fix all othe
 $A,B$ are disjoint and $s\in A$, $t\in B$, this contracts each set onto its representative
 without renumbering the vertices.
 
-Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(proof of Theorem 2.2, pp. 7–9)][li2021deterministicmincutv2],
 for terminal-group queries and contraction; the representative map is an implementation choice. -/
 def collapse (A B : Finset (Fin n)) (s t v : Fin n) : Fin n :=
   if v ∈ A then s else if v ∈ B then t else v
@@ -270,7 +272,8 @@ the resulting undirected network, and pull the returned side back to the origina
 The vertex labels stay in place: unused labels in a contracted set become isolated.
 Parallel edges add and loops cannot cross a cut. Correctness requires disjoint terminals.
 
-Source: Li and Panigrahi, [Theorem 2.2 and proof, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(Theorem 2.2 and proof, pp. 7–9)][li2021deterministicmincutv2],
 use maximum flow to cut between terminal groups. This executable realization is supplied here. -/
 def oracleWith (solve : (Fin n → Fin n → ℕ) → Fin n → Fin n → Finset (Fin n))
     (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
@@ -286,7 +289,8 @@ def oracleWith (solve : (Fin n → Fin n → ℕ) → Fin n → Fin n → Finset
 Use the residual source side of one Edmonds–Karp run on the contracted capacity matrix to
 answer a minimum-cut query between two nonempty disjoint sets of vertices.
 
-Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(proof of Theorem 2.2, pp. 7–9)][li2021deterministicmincutv2],
 for the set-terminal queries. This deterministic backend is an implementation choice. -/
 def oracle (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
     (hA : A.Nonempty) (hB : B.Nonempty) : Finset (Fin n) :=
@@ -300,7 +304,8 @@ avoids $B$, and minimizes the total weight of the labelled boundary. Correctness
 queries is unnecessary: in particular a randomized backend's success on this input suffices.
 Weights may be zero and need not satisfy a size bound for correctness.
 
-Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=8),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(proof of Theorem 2.2, pp. 7–9)][li2021deterministicmincutv2],
 for set-terminal minimum-cut queries. The labelled-edge implementation and its treatment of
 loops and zero weights are verified here. -/
 theorem oracleWith_spec (solve : (Fin n → Fin n → ℕ) → Fin n → Fin n → Finset (Fin n))
@@ -346,7 +351,8 @@ theorem oracleWith_spec (solve : (Fin n → Fin n → ℕ) → Fin n → Fin n �
 For disjoint nonempty terminal sets the concrete oracle returns a separating side no heavier
 than any competing separating side, counting all original labelled edges.
 
-Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(proof of Theorem 2.2, pp. 7–9)][li2021deterministicmincutv2],
 for minimum cuts between terminal groups; this implementation uses the Edmonds–Karp theorem. -/
 theorem oracle_spec (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
     (hA : A.Nonempty) (hB : B.Nonempty) (hdis : Disjoint A B) :
@@ -364,7 +370,8 @@ and edges, and grows by a bounded factor under each fixed positive integral dila
 constant factors in the total size of a batch need not be one. These are cost hypotheses on
 a chosen backend, not running-time claims for the reference Edmonds–Karp algorithm.
 
-Source: Li and Panigrahi, [Theorem 2.2 and proof, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(Theorem 2.2 and proof, pp. 7–9)][li2021deterministicmincutv2],
 for counting calls on graphs of bounded total size. The explicit cost axioms here model that
 accounting; no particular algorithm is asserted to meet them. -/
 structure CallCost where
@@ -402,7 +409,8 @@ vertices and $cm$ edges in total, and this total is at least the total number of
 bound is on the sum over all individual queries, not their maximum. Empty batches and an empty
 schedule are allowed.
 
-Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 8–9](https://arxiv.org/pdf/2111.02008v2#page=9),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(proof of Theorem 2.2, pp. 8–9)][li2021deterministicmincutv2],
 for batching disjoint isolating-cut instances. This inequality for arbitrary query sizes and
 superadditive cost is derived here; it is independent of which flow algorithm is used. -/
 theorem batched_oracle_time (F : CallCost) (c : ℕ) (hc : 1 ≤ c) :
@@ -426,7 +434,8 @@ The $m$ edge labels specify pairs of endpoints among $n$ vertices and natural we
 source and sink terminal groups are nonempty and disjoint. Zero weights are allowed; in
 particular, positive polynomially bounded weights are a special case.
 
-Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(proof of Theorem 2.2, pp. 7–9)][li2021deterministicmincutv2],
 for undirected terminal-group queries. The labels and record layout are used here. -/
 structure Query where
   /-- Number of vertices in this call. -/
@@ -456,7 +465,8 @@ Here $c$ is a fixed positive integer, $F$ dominates edge count, is jointly super
 and has bounded cost at fixed
 dilations. The bound counts oracle charges, not the elapsed time of the reference solver.
 
-Source: Li and Panigrahi, [Theorem 2.2 and its batching argument, pp. 7–9](https://arxiv.org/pdf/2111.02008v2#page=7),
+Source: [Li and Panigrahi, *Deterministic Minimum Cut in Poly-logarithmic Maximum Flows*
+(Theorem 2.2 and its batching argument, pp. 7–9)][li2021deterministicmincutv2],
 for the terminal queries and bounded aggregate sizes. The abstract cost inequality is proved
 here; neither a near-linear execution time nor a probability of success is asserted. -/
 theorem batched_terminal_cuts (F : CallCost) (c : ℕ) (hc : 1 ≤ c) :
