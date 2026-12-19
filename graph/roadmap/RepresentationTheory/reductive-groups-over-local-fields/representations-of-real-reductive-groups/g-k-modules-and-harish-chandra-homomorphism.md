@@ -9,7 +9,7 @@ embedding of its complexified Lie algebra $\mathfrak{k}$ into $\mathfrak{g}$ suc
 representation and the differentiated action of $\mathfrak{k}$ on $\mathfrak{g}$ is the adjoint action through the embedding.
 
 - **Centre.** $Z(\mathfrak{g})$ is the subalgebra of $\mathrm{ad}\,\mathfrak{g}$-invariants of $U(\mathfrak{g})$, and, by the
-  [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md), $U(\mathfrak{g})$ is filtered with associated graded algebra the
+  [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem-graded-form.md), $U(\mathfrak{g})$ is filtered with associated graded algebra the
   symmetric algebra $S(\mathfrak{g})$, so that it is Noetherian.
 - **$(\mathfrak{g}, K)$-modules.** A $(\mathfrak{g}, K)$-module is a vector space with compatible actions of $\mathfrak{g}$ and $K$:
   it is a direct sum of finite-dimensional continuous $K$-modules, the two actions of $\mathfrak{k}$ agree, and
@@ -45,12 +45,12 @@ subalgebra $\mathfrak{h} \subseteq \mathfrak{l}$.
 ## Depends on
 
 - [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md), for $U(\mathfrak{g})$
-- [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md), for the filtration of $U(\mathfrak{g})$ and its associated graded algebra
+- [Poincaré–Birkhoff–Witt theorem: the associated graded of the enveloping algebra is the symmetric algebra](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem-graded-form.md), for the filtration of $U(\mathfrak{g})$ and its associated graded algebra
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for $K$-finite vectors and the compact group $K$
 
 ## Proof depends on
 
-- [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md), for the Noetherian property of $U(\mathfrak{g})$, used in the reduction to quasisimple modules
+- [Poincaré–Birkhoff–Witt theorem: the associated graded of the enveloping algebra is the symmetric algebra](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem-graded-form.md), for the Noetherian property of $U(\mathfrak{g})$, used in the reduction to quasisimple modules
 
 ## Sources
 
