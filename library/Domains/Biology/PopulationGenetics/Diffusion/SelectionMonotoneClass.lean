@@ -11,6 +11,7 @@ module
 public import Domains.Biology.PopulationGenetics.Diffusion.NeutralMonotoneClass
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.Analysis.SpecificLimits.Basic
+import MathlibExt.Probability.Process.DyadicStoppingTime
 
 /-!
 # Monotone-class extensions of the Markov property of the Wright–Fisher diffusion with selection
@@ -76,8 +77,9 @@ approximation `τₙ = ⌈2ⁿ τ⌉ / 2ⁿ` of `NeutralStrongMarkov`, using onl
   `map_ordered_pathMeasure` (`MathlibExt.Probability.MarkovSemigroupProjective`),
   `IsWrightFisherSolution` (`Diffusion.KimuraFixationProcess`),
   `isWrightFisherSolution_zero_modifiedProcess`, `condExp_modifiedProcess_eq_wfSemigroup`
-  (`NeutralMartingaleProblem.Markov`).
-* Copied and generalized from `neutralKernel` to a kernel family `κ`, about 475 lines:
+  (`NeutralMartingaleProblem.Markov`), and the dyadic approximation of stopping times
+  (`MathlibExt.Probability.Process.DyadicStoppingTime`).
+* Copied and generalized from `neutralKernel` to a kernel family `κ`, about 370 lines:
   - from `Diffusion.NeutralMonotoneClass`, the public `rawMeasure_cylinder`,
     `measurable_rawMeasure`, `wfPathKernel` (here `pathMeasure_cylinder`,
     `measurable_pathMeasure`, `pathKernel`) and the public
@@ -85,8 +87,8 @@ approximation `τₙ = ⌈2ⁿ τ⌉ / 2ⁿ` of `NeutralStrongMarkov`, using onl
     `.map_restrict_prod_eq_compProd`, `.map_restrict_finite_eq_comp`,
     `.map_restrict_path_eq_comp` (here on `IsKernelMarkovFamily`), copied because they are fixed
     to `neutralKernel`, together with their private helpers;
-  - from `Diffusion.NeutralStrongMarkov`, the private dyadic approximation of stopping times,
-    with `wfSemigroup t g` replaced by an arbitrary continuous `P t g`.
+  - from `Diffusion.NeutralStrongMarkov`, the integrated identity at a dyadic approximation of a
+    stopping time, with `wfSemigroup t g` replaced by an arbitrary continuous `P t g`.
   The post-`τ` Markov family and the three strong Markov theorems follow the proofs of
   `Diffusion.NeutralMonotoneClass` step for step. Re-deriving the neutral API as the
   `κ = neutralKernel` case of this file is a filed follow-up.
@@ -117,6 +119,7 @@ open MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralMartingaleProblem
 open MathlibExt.Biology.PopulationGenetics.Diffusion.NeutralMonotoneClass
   (cylinder_eq_preimage condExp_indicator_ae_eq_of_map_restrict isStoppingTime_add_const
     postFiltration measurableSpace_le_postFiltration_zero)
+open MathlibExt.Probability.DyadicStoppingTime
 
 noncomputable section
 
@@ -442,117 +445,10 @@ end IsKernelMarkovFamily
 
 /-! ### Dyadic approximation of a stopping time
 
-Adapted from the private helpers of `Diffusion.NeutralStrongMarkov`, whose argument does not use
-any property of the semigroup beyond continuity of `P_t g`. -/
-
-/-- The dyadic upper approximation `⌈2ⁿ r⌉ / 2ⁿ` of a time `r`. -/
-private def dyadicUp (n : ℕ) (r : ℝ≥0) : ℝ≥0 :=
-  (⌈(2 : ℝ≥0) ^ n * r⌉₊ : ℝ≥0) / 2 ^ n
-
-private theorem le_dyadicUp (n : ℕ) (r : ℝ≥0) : r ≤ dyadicUp n r := by
-  unfold dyadicUp
-  rw [le_div_iff₀ (by positivity), mul_comm]
-  exact Nat.le_ceil _
-
-private theorem dyadicUp_le (n : ℕ) (r : ℝ≥0) : dyadicUp n r ≤ r + (1 / 2) ^ n := by
-  unfold dyadicUp
-  rw [div_le_iff₀ (by positivity), add_mul, div_pow, one_pow,
-    div_mul_cancel₀ _ (by positivity), mul_comm r]
-  exact (Nat.ceil_lt_add_one (by positivity)).le
-
-private theorem tendsto_dyadicUp (r : ℝ≥0) :
-    Tendsto (fun n => dyadicUp n r) atTop (𝓝 r) := by
-  have h : Tendsto (fun n : ℕ => r + (1 / 2 : ℝ≥0) ^ n) atTop (𝓝 r) := by
-    simpa using tendsto_const_nhds.add
-      (NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 1 / 2) (by norm_num))
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (le_dyadicUp · r)
-    (dyadicUp_le · r)
-
-private theorem measurable_dyadicUp (n : ℕ) : Measurable (dyadicUp n) := by
-  unfold dyadicUp
-  exact (measurable_from_nat.comp (Nat.measurable_ceil.comp
-    (measurable_const.mul measurable_id))).div_const _
-
-@[simp]
-private theorem untopA_coe (r : ℝ≥0) : (r : WithTop ℝ≥0).untopA = r :=
-  WithTop.untopD_coe _ r
-
-/-- The dyadic grid point `k / 2ⁿ`. -/
-private def grid (n k : ℕ) : ℝ≥0 := (k : ℝ≥0) / 2 ^ n
-
-private theorem grid_mono (n : ℕ) {j k : ℕ} (h : j ≤ k) : grid n j ≤ grid n k := by
-  unfold grid
-  gcongr
-
-private theorem le_grid_iff (n m : ℕ) (a : WithTop ℝ≥0) :
-    a ≤ (grid n m : WithTop ℝ≥0) ↔ a ≠ ⊤ ∧ ⌈(2 : ℝ≥0) ^ n * a.untopA⌉₊ ≤ m := by
-  induction a with
-  | top => simpa using WithTop.not_top_le_coe (grid n m)
-  | coe r =>
-    simp only [WithTop.coe_le_coe, ne_eq, WithTop.coe_ne_top, not_false_eq_true,
-      untopA_coe, true_and, Nat.ceil_le, grid]
-    rw [le_div_iff₀ (by positivity), mul_comm]
+Adapted from `Diffusion.NeutralStrongMarkov`, whose argument does not use any property of the
+semigroup beyond continuity of `P_t g`. -/
 
 variable {ℱ : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {τ : Ω → WithTop ℝ≥0}
-
-private theorem measurable_uncurry (hcont : ∀ ω, Continuous fun t => X t ω)
-    (hadapt : StronglyAdapted ℱ X) : Measurable (Function.uncurry X) :=
-  measurable_uncurry_of_continuous_of_measurable hcont fun t =>
-    ((hadapt t).mono (ℱ.le t)).measurable
-
-private theorem measurable_comp_time (hX : Measurable (Function.uncurry X)) {ρ : Ω → ℝ≥0}
-    (hρ : Measurable ρ) (g : C(I, ℝ)) : Measurable fun ω => g (toI (X (ρ ω) ω)) :=
-  (g.continuous.comp continuous_projIcc).measurable.comp (hX.comp (hρ.prodMk measurable_id))
-
-private theorem integrable_comp [IsFiniteMeasure μ] {F : Ω → ℝ} (hF : Measurable F)
-    (g : C(I, ℝ)) : Integrable (fun ω => g (toI (F ω))) μ :=
-  Integrable.of_bound
-    ((g.continuous.comp continuous_projIcc).measurable.comp hF).aestronglyMeasurable
-    ‖g‖ (Eventually.of_forall fun _ => g.norm_coe_le_norm _)
-
-private theorem integrable_comp_time [IsFiniteMeasure μ] (hX : Measurable (Function.uncurry X))
-    {ρ : Ω → ℝ≥0} (hρ : Measurable ρ) (g : C(I, ℝ)) :
-    Integrable (fun ω => g (toI (X (ρ ω) ω))) μ :=
-  integrable_comp (hX.comp (hρ.prodMk measurable_id)) g
-
-private theorem stoppedValue_add_of_ne_top {ω : Ω} (hω : τ ω ≠ ⊤) (t : ℝ≥0) :
-    stoppedValue X (fun ω => τ ω + t) ω = X ((τ ω).untopA + t) ω := by
-  obtain ⟨r, hr⟩ := WithTop.ne_top_iff_exists.1 hω
-  simp only [stoppedValue, ← hr, ← WithTop.coe_add, untopA_coe]
-
-/-- The event `{τ < ∞, ⌈2ⁿ τ⌉ = k}`. -/
-private def dyadicSet (τ : Ω → WithTop ℝ≥0) (n k : ℕ) : Set Ω :=
-  {ω | τ ω ≠ ⊤ ∧ ⌈(2 : ℝ≥0) ^ n * (τ ω).untopA⌉₊ = k}
-
-private theorem measurableSet_inter_dyadicSet (hτ : IsStoppingTime ℱ τ) {A : Set Ω}
-    (hA : MeasurableSet[hτ.measurableSpace] A) (n k : ℕ) :
-    MeasurableSet[ℱ (grid n k)] (A ∩ dyadicSet τ n k) := by
-  cases k with
-  | zero =>
-    have h : A ∩ dyadicSet τ n 0 = A ∩ {ω | τ ω ≤ grid n 0} := by
-      ext ω
-      simp only [dyadicSet, mem_inter_iff, mem_ofPred_eq, le_grid_iff, Nat.le_zero]
-    rw [h]
-    exact hA.2 _
-  | succ j =>
-    have h : A ∩ dyadicSet τ n (j + 1) =
-        (A ∩ {ω | τ ω ≤ grid n (j + 1)}) ∩ {ω | τ ω ≤ grid n j}ᶜ := by
-      ext ω
-      simp only [dyadicSet, mem_inter_iff, mem_ofPred_eq, mem_compl_iff, le_grid_iff]
-      by_cases hω : τ ω = ⊤
-      · simp [hω]
-      · simp only [ne_eq, hω, not_false_eq_true, true_and]
-        constructor
-        · rintro ⟨ha, hk⟩
-          exact ⟨⟨ha, hk.le⟩, by omega⟩
-        · rintro ⟨⟨ha, hk⟩, hj⟩
-          exact ⟨ha, by omega⟩
-    rw [h]
-    exact (hA.2 _).inter ((ℱ.mono (grid_mono n j.le_succ) _ (hτ _)).compl)
-
-private theorem dyadicUp_of_mem_dyadicSet {n k : ℕ} {ω : Ω} (hω : ω ∈ dyadicSet τ n k) :
-    dyadicUp n (τ ω).untopA = grid n k := by
-  simp only [dyadicUp, grid, hω.2]
 
 /-- The integrated identity at a dyadic approximation of `τ`, for an arbitrary family of
 operators `P` on continuous functions for which `X` is Markov. -/
@@ -564,7 +460,7 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
     (t : ℝ≥0) (g : C(I, ℝ)) (n : ℕ) :
     ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ =
       ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ := by
-  have hX := measurable_uncurry hcont hadapt
+  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
   have hρ : Measurable fun ω => dyadicUp n (τ ω).untopA :=
     (measurable_dyadicUp n).comp hτ.measurable'.untopA
   have hS : ∀ k, MeasurableSet (A ∩ dyadicSet τ n k) := fun k =>
@@ -577,8 +473,8 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
     rw [Function.onFun, Set.disjoint_left]
     rintro ω ⟨-, -, hi⟩ ⟨-, -, hj⟩
     exact hij (hi.symm.trans hj)
-  rw [hU, integral_iUnion hS hD (integrable_comp_time hX (hρ.add_const t) g).integrableOn,
-    integral_iUnion hS hD (integrable_comp_time hX hρ (P t g)).integrableOn]
+  rw [hU, integral_iUnion hS hD (integrable_comp_projIcc_time hX (hρ.add_const t) g).integrableOn,
+    integral_iUnion hS hD (integrable_comp_projIcc_time hX hρ (P t g)).integrableOn]
   refine tsum_congr fun k => ?_
   have hm := hmarkov (grid n k) (grid n k + t) le_self_add g
   have hgap : grid n k + t - grid n k = t := add_tsub_cancel_left _ _
@@ -589,7 +485,7 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
     _ = ∫ ω in A ∩ dyadicSet τ n k,
           (μ[fun ω => g (toI (X (grid n k + t) ω)) | ℱ (grid n k)]) ω ∂μ :=
         (setIntegral_condExp (ℱ.le _)
-          (integrable_comp ((hadapt _).mono (ℱ.le _)).measurable g)
+          (integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g)
           (measurableSet_inter_dyadicSet hτ hA n k)).symm
     _ = ∫ ω in A ∩ dyadicSet τ n k, P t g (toI (X (grid n k) ω)) ∂μ :=
         setIntegral_congr_ae (hS k) (hm.mono fun ω hω _ => by rw [hω, hgap])
@@ -608,7 +504,8 @@ private theorem tendsto_setIntegral_dyadicUp [IsFiniteMeasure μ]
     Tendsto (fun n => ∫ ω in B, h (toI (X (dyadicUp n (τ ω).untopA + c) ω)) ∂μ) atTop
       (𝓝 (∫ ω in B, h (toI (X ((τ ω).untopA + c) ω)) ∂μ)) :=
   tendsto_integral_of_dominated_convergence (fun _ => ‖h‖)
-    (fun n => (measurable_comp_time (measurable_uncurry hcont hadapt)
+    (fun n => (measurable_comp_projIcc_time
+      (measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt)
       (((measurable_dyadicUp n).comp hτ.measurable'.untopA).add_const c) h).aestronglyMeasurable)
     (integrable_const _) (fun _ => Eventually.of_forall fun _ => h.norm_coe_le_norm _)
     (Eventually.of_forall fun ω => ((h.continuous.comp continuous_projIcc).tendsto _).comp
@@ -735,7 +632,7 @@ theorem isKernelMarkovFamily_shift (hadapt : StronglyAdapted ℱ X)
   setIntegral_eq u v huv A hA g := by
     have hA' : MeasurableSet[ℱ (s + u)] A := hA
     have hint : Integrable (fun ω => g (toI (X (s + v) ω))) μ :=
-      integrable_comp ((hadapt _).mono (ℱ.le _)).measurable g
+      integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g
     have hm := hmarkov (s + u) (s + v) (add_le_add le_rfl huv) g
     rw [add_tsub_add_eq_tsub_left] at hm
     change ∫ ω in A, g (toI (X (s + v) ω)) ∂μ =
