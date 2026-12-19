@@ -33,6 +33,7 @@ Here $\lVert\theta-\theta^*\rVert_\Sigma$ is the distance of the predicted value
 ## Proof depends on
 
 - [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md), for the one-step recursion
+- [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md): the least-eigenvalue comparison $\omega\lVert x\rVert_2^2\le\lVert x\rVert_\Sigma^2$, which passes from the error of the predicted values to the error of the parameters in items 2 and 3
 
 ## Expansion
 

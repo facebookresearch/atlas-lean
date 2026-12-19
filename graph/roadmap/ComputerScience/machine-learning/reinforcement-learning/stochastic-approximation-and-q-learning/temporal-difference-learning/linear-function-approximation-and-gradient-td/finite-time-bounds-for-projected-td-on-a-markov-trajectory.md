@@ -32,6 +32,7 @@ If $P$ is irreducible and aperiodic, the mixing times are finite and grow at mos
 
 - [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md), its item 1
 - [Bias of projected linear TD(0) along a Markov trajectory](bias-of-projected-td-along-a-markov-trajectory.md)
+- [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md): the comparison $\omega\lVert x\rVert_2^2\le\lVert x\rVert_\Sigma^2$, for items 2 and 3
 - [Nonexpansiveness of nearest-point selection](../../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/norm-sub-le-of-is-nearest-point.md)
 - [The convergence theorem](../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-tv-dist-pow-le.md), for the growth of the mixing times.
 

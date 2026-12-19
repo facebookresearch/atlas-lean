@@ -26,6 +26,10 @@ So $-\bar h$ behaves like the gradient of a strongly convex function with minimu
 
 A good expansion first finds the places of these bounds in the paper of Bhandari, Russo and Singal, and then writes both sides with the random variables $\phi(i)^\top(\theta^*-\theta)$ and $\phi(j)^\top(\theta^*-\theta)$, which have the same law.
 
+## Background
+
+- [Bellman residual identity for the mean linear TD update](linear-td-mean-update-bellman-residual.md): the mean direction $\bar h(\theta)$ as the stationary average of the Bellman residual against the features, with the mean reward of a transition in the place of $R(s,s')$.
+
 ## Sources
 
 - J. Bhandari, D. Russo and R. Singal, *A finite time analysis of temporal difference learning with linear function approximation*, Operations Research 69(3), 950-973, 2021, Theorems 2 and 3, with numbering as in arXiv:1806.02450v2, <https://doi.org/10.1287/opre.2020.2024>, for the use of these bounds (not read; unverified). The form given here and its proof are derived here.
