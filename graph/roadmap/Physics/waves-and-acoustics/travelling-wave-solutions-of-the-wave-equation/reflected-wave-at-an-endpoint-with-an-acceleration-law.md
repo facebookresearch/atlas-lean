@@ -23,6 +23,14 @@ The harmonic reflection coefficient $(1-i\omega\tau)/(1+i\omega\tau)$ has modulu
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Variation of constants on a compact interval](../../../Analysis/ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md)
 
+## Expansion
+
+A good expansion links:
+
+- the d'Alembert form $f(x+ct)+g(x-ct)$ of a $C^2$ solution of $u_{tt}=c^2u_{xx}$ on a convex open region (the [classical solution of the wave equation on the line](../../../Analysis/partial-differential-equations/wave-equation-on-the-line/classical-solution-of-the-wave-equation-on-the-line.md) treats the whole line)
+- existence and uniqueness for the complex-valued first-order equation $\tau P'+P=2I'$ on $s>0$ with a given value $P(0^+)$
+- the solution class above (piecewise $C^2$ with continuous first partial derivatives across $x=ct$) as its own definition page
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=95), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.6, Problem 6(a–b), printed p. 85, for the setting: the wave equation on the half-line with the boundary condition $u_x=\alpha u_{tt}$ at $x=0$, initial data $\phi$ and $c\phi'$, and the incident profile $e^{ikx}$. The main result is derived here.
