@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import MathlibExt.Order.IncidenceAlgebra.MoebiusInversion
 import Mathlib.Tactic
 
 @[expose] public section
@@ -17,26 +18,14 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Finset
 
-private lemma alternating {I : Type*} (c : Finset I → ℤ) (S : Finset I) :
-    (∑ R∈S.powerset, (-1:ℤ)^R.card*∑ T∈R.powerset,c T)=(-1:ℤ)^S.card*c S := by
-  classical
-  induction S using Finset.induction_on generalizing c with
-  | empty => simp
-  | @insert i S hi ih =>
-    rw [sum_powerset_insert hi,card_insert_of_notMem hi,pow_succ]
-    have term R (hr : R∈S.powerset) :
-        (-1:ℤ)^(insert i R).card*(∑ T∈(insert i R).powerset,c T)=
-        -((-1:ℤ)^R.card*∑ T∈R.powerset,c T)-(-1:ℤ)^R.card*∑ T∈R.powerset,c (insert i T) := by
-      have ne : i∉R := fun h => hi (mem_powerset.mp hr h)
-      rw [sum_powerset_insert ne,card_insert_of_notMem ne,pow_succ]; ring
-    rw [sum_congr rfl term,sum_sub_distrib,sum_neg_distrib,ih (fun T => c (insert i T))]; ring
-
-/-- **The highest face coefficient is maximal exactly on the two parity checkerboards.**
-Suppose a zero-one table is represented by integer coefficients $b_T$ in the ordinary
-subset-monomial basis. On a nonempty coordinate face $S$, the coefficient $b_S$ has
-magnitude at most $2^{|S|-1}$. The positive endpoint requires ones exactly on the
-subsets of $S$ with its cardinality parity; the negative endpoint requires the opposite
-checkerboard. Values away from this face impose no further condition.
+/-- **The top face coefficient has maximal magnitude exactly on the two parity checkerboards.**
+Let $f$ be a zero-one function on the finite subsets of $I$ (a Boolean function of $0/1$ inputs),
+written with integer coefficients $c_T$ as $f(R)=\sum_{T⊆R}c_T$ for every $R$. Fix a nonempty
+finite $S⊆I$, and consider the positive-dimensional face of inputs $R⊆S$, where every coordinate
+outside $S$ is fixed to zero. Then $-2^{|S|-1}≤c_S≤2^{|S|-1}$. Moreover $c_S=2^{|S|-1}$ exactly
+when, for every $R⊆S$, $f(R)=1$ if $|S|-|R|$ is even and $f(R)=0$ otherwise; and
+$c_S=-2^{|S|-1}$ exactly when $f(R)=0$ if $|S|-|R|$ is even and $f(R)=1$ otherwise, for every
+$R⊆S$. The values of $f$ off this face play no role.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercises 1.9(c), p. 36, and 6.10(a), p. 164, which respectively ask for
@@ -55,7 +44,15 @@ theorem boolean_face_coefficient_extrema {I : Type*} (f c : Finset I → ℤ)
   have values R : sign R=1 ∨ sign R= -1 := by
     dsimp only [sign]; rw [← pow_add]; exact neg_one_pow_eq_or ..
   have repr : (∑ R∈S.powerset,sign R*f R)=c S := by
-    simp_rw [rep,sign,mul_assoc,← mul_sum,alternating]; rw [← mul_assoc,← mul_pow]; simp
+    have rep' : ∀ x, f x = ∑ y ∈ Iic x, c y := fun x => by rw [Iic_eq_powerset]; exact rep x
+    rw [IncidenceAlgebra.moebius_inversion_bot c f rep' S, Iic_eq_powerset]
+    refine sum_congr rfl fun R hR => ?_
+    have hRS := mem_powerset.mp hR
+    rw [MathlibExt.Order.IncidenceAlgebra.MoebiusInversion.mu_finset_of_subset hRS]
+    dsimp only [sign]
+    have hb : (-1 : ℤ) ^ R.card * (-1) ^ R.card = 1 := by rw [← mul_pow]; simp
+    rw [← card_sdiff_add_card_eq_card hRS, pow_add]
+    linear_combination ((-1 : ℤ) ^ (S \ R).card * f R) * hb
   have zero : (∑ R∈S.powerset,sign R)=0 := by
     dsimp only [sign]; rw [← mul_sum,sum_powerset_neg_one_pow_card_of_nonempty nonempty,mul_zero]
   have twice : ((S.powerset.card:ℕ):ℤ)=2*H := by
