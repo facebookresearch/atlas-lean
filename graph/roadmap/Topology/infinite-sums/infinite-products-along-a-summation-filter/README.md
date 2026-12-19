@@ -4,7 +4,7 @@ Let $I$ be a set, $M$ a commutative monoid with a topology, and $L$ a filter on 
 
 ## Idea
 
-To test a neighbourhood of the proposed unconditional product, first choose a finite core. Every finite product containing that core must land in the neighbourhood, whatever other indices were included.
+To test a neighbourhood of the proposed unconditional product, first choose a finite core. Every finite product containing that core must land in the neighbourhood, whatever other indices were included. A different filter changes which finite sets eventually have to pass the test; for a sequence it can select just the initial intervals.
 
 ## Statements
 
@@ -12,4 +12,4 @@ To test a neighbourhood of the proposed unconditional product, first choose a fi
 
 ## In Mathlib
 
-- [Replacing each factor by an equal value preserves the product along the same filter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Basic.lean#L76 "HasProd.congr_fun")
+- [With continuous multiplication, multiplying two convergent families termwise multiplies their limits along the same filter](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/Basic.lean#L314 "HasProd.mul")

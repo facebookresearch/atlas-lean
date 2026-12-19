@@ -1,6 +1,6 @@
 # Termwise inversion and the product limit
 
-In a commutative topological group let $(f_i)$ have product $a$ along a filter $L$ on finite index sets. Then $(f_i^{-1})$ has product $a^{-1}$ along the same filter.
+In a commutative topological group $G$, let a family $(f_i)_{i\in I}$ in $G$ have product $a$ along a filter $L$ on finite subsets of $I$. Then $(f_i^{-1})$ has product $a^{-1}$ along the same filter.
 
 ## Sources
 

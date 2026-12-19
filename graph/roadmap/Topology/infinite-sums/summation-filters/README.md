@@ -1,6 +1,6 @@
 # Summation filters
 
-For an index set $I$, a summation filter is a filter on the set of finite subsets of $I$. There are no further conditions: in particular the filter need not be proper.
+For an index set $I$, a summation filter is a filter on the set of finite subsets of $I$. There are no further conditions: in particular the filter may contain the empty set.
 
 ## Idea
 

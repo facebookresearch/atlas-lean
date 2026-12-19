@@ -1,6 +1,6 @@
 # Left multiplication preserves sums
 
-Let $R$ be a semiring whose multiplication need neither be associative nor have a unit, with a topology making its addition and multiplication continuous. If a family $(f_i)$ sums to $a$ along a filter $L$ on finite index sets, then for each $b\in R$ the family $(bf_i)$ sums to $ba$ along $L$.
+Let $R$ be a semiring whose multiplication need neither be associative nor have a unit, with a topology making its addition and multiplication continuous. If a family $(f_i)_{i\in I}$ in $R$ sums to $a$ along a filter $L$ on finite subsets of $I$, then for each $b\in R$ the family $(bf_i)$ sums to $ba$ along $L$.
 
 ## Idea
 
