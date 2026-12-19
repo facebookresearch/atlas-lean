@@ -1,6 +1,6 @@
 # Degree from the largest exponent
 
-For a polynomial over a semiring, its degree is the largest exponent with nonzero coefficient, valued in the natural numbers with bottom adjoined. The zero polynomial has degree bottom.
+Let $p$ be a polynomial in one variable over a semiring. Its degree lies in the natural numbers with a new least element $\bot$ adjoined. If $p$ is nonzero, its degree is the largest exponent with nonzero coefficient; the degree of the zero polynomial is $\bot$.
 
 ## Idea
 

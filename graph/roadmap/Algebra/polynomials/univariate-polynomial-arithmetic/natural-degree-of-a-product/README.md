@@ -1,6 +1,6 @@
 # Natural degree of a product
 
-For nonzero polynomials over a semiring without zero divisors, the natural degree of their product is the sum of their natural degrees.
+Let $p$ and $q$ be nonzero polynomials over a semiring without zero divisors. Write $d(r)$ for the natural degree of a polynomial $r$: the largest exponent with nonzero coefficient when $r$ is nonzero, and $0$ otherwise. Then $d(pq)=d(p)+d(q)$.
 
 ## Idea
 
