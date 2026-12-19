@@ -61,9 +61,9 @@ are $(p,q)$ and $(q,p)$, possibly identical. The recovered factors are not assum
 size condition matters: without it, the pair $(1,pq)$ would be a legal inverse.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 10.2, p. 189,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the first, fixed-width product
-construction on prime inputs. The size condition makes the reference to balanced factors precise;
-no lower bound on the cost of inverting multiplication is asserted. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf> (the fixed-width product map $f_n$). The
+source states no inversion property of $f_n$; the uniqueness of $n$-bit factor pairs under
+$2^n\le pq$ is derived here. -/
 theorem bounded_factors {n : ℕ} (p q u v : Fin (2 ^ n)) (hp : p.val.Prime) (hq : q.val.Prime)
     (large : 2 ^ n ≤ p.val * q.val) :
     u.val * v.val = p.val * q.val ↔ (u = p ∧ v = q) ∨ (u = q ∧ v = p) := by
@@ -109,8 +109,8 @@ theorem fiber {S : Type*} [Fintype S] [DecidableEq S] (A : S → ℕ) (hA : ∀ 
 
 /-- **Exact seed multiplicity of a semiprime.**
 If $p,q$ have $c_p,c_q$ seeds, then $pq$ has $2c_pc_q$ ordered inverse seeds when $p\ne q$ and
-$c_p^2$ when $p = q$. Thus uniform independent seeds need not induce a uniform law on products.
-The count includes the case when a requested prime is outside the sampler's image.
+$c_p^2$ when $p = q$. The count includes the case when a requested prime is outside the
+sampler's image.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 10.2, p. 189,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This computes the precise count for the
