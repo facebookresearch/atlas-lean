@@ -26,7 +26,7 @@ $3$ (middle left), $4$ (middle junction), $5$ (lower detour), $6$ (sink). The fo
 road labels denote distinct roads even when they have identical endpoints. In order, they
 are the direct road, the top feeder, three parallel exits, the two upper detour edges,
 the direct middle entrance, the feeder to the two parallel middle entrances, those two
-entrances, the straight exit, and the two lower detour edges. Every road has toll one.
+entrances, the straight exit, and the two lower detour edges. Tolls are assigned in `toll`.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -56,8 +56,8 @@ feeder), each followed by the straight or two-edge exit, in that order.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
-Exercise 3.1, Figure 3.16, p. 70. The route numbering and exhaustive lists are obtained here
-from the displayed directed roads. -/
+Exercise 3.1, Figure 3.16, p. 70. The route numbering is assigned here; `complete_routes`
+proves that these are all the walks. -/
 def route : Fin 11 → List (Fin 14) :=
   ![[0], [1,2], [1,3], [1,4], [1,5,6], [7,11], [7,12,13],
     [8,9,11], [8,9,12,13], [8,10,11], [8,10,12,13]]
@@ -95,7 +95,7 @@ theorem complete_routes : Function.Injective route ∧
 
 /-- **Unit common-road toll.**
 For route indices $i,j$ in the eleven-route network, the traveler pays the troll the number
-of distinct road labels traversed by both. This is a symmetric real payoff, maximized by the
+of distinct road labels traversed by both. This is a real payoff, maximized by the
 troll and minimized by the traveler; mixed payoffs use independent draws of complete routes.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
