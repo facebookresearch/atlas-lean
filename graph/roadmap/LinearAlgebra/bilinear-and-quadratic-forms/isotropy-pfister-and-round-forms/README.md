@@ -9,3 +9,7 @@ Isotropic and anisotropic quadratic forms over a field, totally isotropic subspa
 - [Round quadratic forms](round-quadratic-forms/README.md)
 - [Totally isotropic subspaces](totally-isotropic-subspaces/README.md)
 - [Every diagonal quasi-Pfister form is round](pfister-is-round.md)
+
+- [The hyperbolic evaluation quadratic form](the-hyperbolic-evaluation-quadratic-form/README.md)
+- [Translation criterion for a quadratic radical](translation-criterion-for-a-quadratic-radical/README.md)
+- [Equivalence of nonsingular quadratic forms over an algebraically closed field](equivalence-of-nonsingular-quadratic-forms-over/README.md)
