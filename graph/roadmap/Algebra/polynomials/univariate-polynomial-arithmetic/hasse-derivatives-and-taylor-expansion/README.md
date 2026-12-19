@@ -19,6 +19,7 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 - [Cyclotomic polynomial derivatives at one](cyclotomic-polynomial-derivatives-at-one/README.md)
 - [The polynomial shift is the Taylor shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md)
 - [Detecting the zero polynomial by Hasse derivatives at one point](vanishing-at-one-point.md)
+- [Evaluating polynomials at nilpotent increments](evaluating-polynomials-at-nilpotent-increments/README.md)
 
 ## Sources
 
