@@ -2,7 +2,8 @@
 
 The seven-state version of Baird's example is a Markov decision process with states
 $1,\ldots,7$ and discount $\gamma=0.99$. Each episode starts uniformly over these
-states. All transitions have reward zero.
+states. No transition terminates, so the process is continuing and discounted by
+$\gamma$. All transitions have reward zero.
 At every state the two available actions have the following laws:
 
 - **Dashed:** choose the next state uniformly from $1,\ldots,6$.

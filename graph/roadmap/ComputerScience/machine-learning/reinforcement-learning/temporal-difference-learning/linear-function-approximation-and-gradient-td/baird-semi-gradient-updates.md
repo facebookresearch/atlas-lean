@@ -3,7 +3,10 @@
 Use the seven-state star with discount $\gamma=0.99$, features $x(s)$ and estimates
 $v_w(s)=x(s)^\top w$. Fix a step size $\alpha>0$ and initial weights $w_0\in\mathbb R^8$.
 
-**Sampled off-policy TD(0).** At time $t\ge 0$, take action $U_t$ from the behaviour
+**Sampled off-policy TD(0).** The sampled process is one continuing trajectory
+$S_0,S_1,\ldots$ discounted by $\gamma$, with $S_0$ uniform on the seven states.
+Sutton and Barto call the task episodic with this start law, but no transition of the
+star terminates; under $b$ the start law is also the law of each next state. At time $t\ge 0$, take action $U_t$ from the behaviour
 policy $b$ at state $S_t$ and observe the next state $S_{t+1}$. Using the target
 policy $\pi$, set $\rho_t=\pi(U_t\mid S_t)/b(U_t\mid S_t)$. The temporal-difference
 update for this zero-reward transition is

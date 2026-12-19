@@ -32,7 +32,8 @@ The source's claims beyond the statement above. Sutton and Barto (§11.2, p. 262
 report that sampled semi-gradient off-policy TD(0) diverges on this example for
 every positive step size, and that the synchronous sweep is unstable as well.
 Their Figure 11.2 shows both procedures at $\alpha=0.01$ from
-$w_0=(1,1,1,1,1,1,10,1)^\top$.
+$w_0=(1,1,1,1,1,1,10,1)^\top$: one sampled trajectory (left) and the deterministic
+sweep (right). The theorem above concerns only the deterministic sweep.
 
 ## Expansion
 
@@ -40,8 +41,12 @@ $w_0=(1,1,1,1,1,1,10,1)^\top$.
 - Clause 2: restrict $A$ to the invariant subspace where the first six coordinates
   agree, find $\kappa$ as a root of the restricted characteristic polynomial, and
   show that $y^\top w_k=(1+\alpha\kappa)^k y^\top w_0$ for a left eigenvector $y$.
-  Schoknecht and Merke (§4, PDF p. 5) list the corresponding eigenvalues in another
-  ordering of the weights and without the factor $1/7$.
+  The matrix is the one of the update of Schoknecht and Merke (§2, PDF p. 3, (2)–(3))
+  for one zero-reward transition from each state to state $7$: with $F=X$ and $G$ the
+  matrix whose rows all equal $x(7)^\top$, it has the sign of $F^\top(\gamma G-F)$,
+  and the uniform sweep divides it by seven, so $7A=F^\top(\gamma G-F)$. Schoknecht and
+  Merke (§4, PDF p. 5) list TD(0) eigenvalues for this example in another ordering of
+  the weights and without the factor $1/7$; compare them with the eigenvalues of $7A$.
 - Clause 3: compute $H$ and $\lambda_{\max}(H)$, check that $\nabla J$ is
   $\lambda_{\max}(H)$-Lipschitz and that $J(0)=0$, and apply convergence of gradient
   descent by averaged iteration.
