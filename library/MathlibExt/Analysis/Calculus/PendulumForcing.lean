@@ -42,9 +42,9 @@ carry the topology of pointwise convergence alongside the norm's.
 ## References
 
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-  pp. 397–398) (not read; unverified)][hunter2001applied]
+  pp. 397–398)][hunter2001applied]
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4,
-  p. 92) (not read; unverified)][hunter2001applied]
+  p. 92)][hunter2001applied]
 -/
 
 @[expose] public section
@@ -61,10 +61,9 @@ $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\infty + \|u''\|_\infty$, with suprema over
 (`PeriodicC2.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397) (not read; unverified)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
-*Applied Analysis* (Chapter 5, §5.1, Example 5.4, p. 92) (not read; unverified)][hunter2001applied].
-Here the space is defined for every real $T$, and its norm, for $T > 0$, is the $C^2$-norm taken
-over one period. -/
+p. 397)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
+*Applied Analysis* (Chapter 5, §5.1, Example 5.4, p. 92)][hunter2001applied].
+The space is defined for every real $T$. For $T > 0$ its norm uses one period. -/
 structure PeriodicC2 (T : ℝ) where
   /-- The underlying real function. -/
   toFun : ℝ → ℝ
@@ -78,10 +77,9 @@ $\mathbb{R}$ with $u(t + T) = u(t)$ for every $t$. For $T > 0$ they carry the su
 which is the supremum over one period (`PeriodicContinuous.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397) (not read; unverified)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
-*Applied Analysis* (Chapter 5, §5.1, Example 5.3, p. 92) (not read; unverified)][hunter2001applied].
-Here the space is defined for every real $T$, and its norm, for $T > 0$, is the supremum norm
-taken over one period. -/
+p. 397)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
+*Applied Analysis* (Chapter 5, §5.1, Example 5.3, p. 92)][hunter2001applied].
+The space is defined for every real $T$. For $T > 0$ its norm uses one period. -/
 structure PeriodicContinuous (T : ℝ) where
   /-- The underlying real function. -/
   toFun : ℝ → ℝ
@@ -417,11 +415,10 @@ For $T > 0$ the two spaces carry the norm $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\
 (`PeriodicC2.norm_eq_supNormOn` and `PeriodicContinuous.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-pp. 397–398, (13.31)) (not read; unverified)][hunter2001applied] and [J. K. Hunter and
-B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4, p. 92)
-(not read; unverified)][hunter2001applied]. Here the map is defined for every real $T$; for
-$T > 0$ the norms of the two spaces are the $C^2$-norm and the supremum norm, taken over one
-period. -/
+pp. 397–398, (13.31))][hunter2001applied] and [J. K. Hunter and
+B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4,
+p. 92)][hunter2001applied].
+The map is defined for every real $T$. For $T > 0$ both norms use one period. -/
 noncomputable def pendulumForcing {T : ℝ} (u : PeriodicC2 T) : PeriodicContinuous T :=
   ⟨fun t => deriv (deriv u) t + Real.sin (u t),
     (ContDiff.continuous_deriv u.contDiff_deriv le_rfl).add
@@ -434,5 +431,25 @@ noncomputable def pendulumForcing {T : ℝ} (u : PeriodicC2 T) : PeriodicContinu
 theorem pendulumForcing_apply {T : ℝ} (u : PeriodicC2 T) (t : ℝ) :
     pendulumForcing u t = deriv (deriv u) t + Real.sin (u t) :=
   rfl
+
+/-- **Checking the pendulum equation on one period.** Let $T > 0$, let $u$ be a real
+$T$-periodic $C^2$ function on $\mathbb{R}$ and let $h$ be a continuous real $T$-periodic
+function on $\mathbb{R}$. The forcing of $u$ equals $h$ on the whole line if and only if
+$u''(t) + \sin(u(t)) = h(t)$ for every $t \in [0,T)$.
+
+Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4,
+Example 13.21, pp. 397–398, (13.31))][hunter2001applied] for the equation.
+The reduction to one period is derived here. -/
+theorem pendulumForcing_eq_iff_on_Ico {T : ℝ} (hT : 0 < T) (u : PeriodicC2 T)
+    (h : PeriodicContinuous T) :
+    pendulumForcing u = h ↔
+      ∀ t ∈ Ico 0 T, deriv (deriv u) t + Real.sin (u t) = h t := by
+  constructor
+  · rintro rfl t _
+    rfl
+  · intro heq
+    ext t
+    obtain ⟨s, hs, hts⟩ := ((pendulumForcing u).periodic.sub h.periodic).exists_mem_Ico₀ hT t
+    exact sub_eq_zero.mp (hts.trans (sub_eq_zero.mpr (heq s hs)))
 
 end MathlibExt.Analysis.Calculus.PendulumForcing

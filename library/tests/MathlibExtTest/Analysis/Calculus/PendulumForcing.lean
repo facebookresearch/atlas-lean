@@ -27,6 +27,21 @@ example {T : ℝ} :
   show deriv (deriv fun _ : ℝ => Real.pi) t + Real.sin Real.pi = 0
   simp
 
+-- The constant angle π/2 needs unit forcing. Checking one period gives equality everywhere.
+example {T : ℝ} (hT : 0 < T) :
+    pendulumForcing (⟨fun _ => Real.pi / 2, contDiff_const, fun _ => rfl⟩ : PeriodicC2 T) =
+      (⟨fun _ => 1, continuous_const, fun _ => rfl⟩ : PeriodicContinuous T) := by
+  apply (pendulumForcing_eq_iff_on_Ico hT _ _).mpr
+  intro t _
+  show deriv (deriv fun _ : ℝ => Real.pi / 2) t + Real.sin (Real.pi / 2) = 1
+  simp
+
+-- The left endpoint is included even though the right endpoint is omitted.
+example {T : ℝ} (hT : 0 < T) (u : PeriodicC2 T) (h : PeriodicContinuous T)
+    (heq : pendulumForcing u = h) :
+    deriv (deriv u) 0 + Real.sin (u 0) = h 0 :=
+  (pendulumForcing_eq_iff_on_Ico hT u h).mp heq 0 ⟨le_rfl, hT⟩
+
 -- For the `2π`-periodic angle `sin`, the forcing at time `t` is `-sin t + sin (sin t)`.
 example (t : ℝ) :
     pendulumForcing
