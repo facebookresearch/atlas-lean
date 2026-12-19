@@ -1218,7 +1218,10 @@ def test_the_audit_job_takes_only_the_archive_from_the_compile_job() -> None:
         "set -euo pipefail",
         "git ls-files -s -z | python3 -I .github/autoform_audit.py --refuse-symlinks",
     ]
-    assert step(audit, "Install uv")["with"]["ignore-empty-workdir"] is True
+    # In both jobs uv installs before the checkout.
+    assert names(compile_job)[:2] == ["Install uv", "Check out project"]
+    for job in (compile_job, audit):
+        assert step(job, "Install uv")["with"]["ignore-empty-workdir"] is True
     for name in ("Install elan", "Install the project's Lean toolchain"):
         assert step(audit, name)["working-directory"].strip("$ ") == "runner.temp"
     runs = "\n".join(entry.get("run", "") for entry in audit["steps"])
