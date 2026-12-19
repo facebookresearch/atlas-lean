@@ -28,8 +28,8 @@ client `c`, the location `A_c` that serves it. The check `check i w` asks that t
 `(D, K, B)` is well formed (every row as long as the first one), that the locations of `F` are
 distinct, below the number `n` of locations (the length of the first row) and at most `K` in
 number, that `A` has one entry per client, and that every client `c` is served by a location `A_c`
-of `F` with `D_c(A_c) ≤ B`. These are the conditions of `KCenterFeasible` for the facilities `F`
-and the assignment `A`.
+of `F` with `D_c(A_c) ≤ B`. The row-length check enforces `WellFormed i`; the remaining checks
+say that `F` and `A` witness `KCenterFeasible i`.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance,
   and a well-formed feasible instance passes its facilities and assignment.
