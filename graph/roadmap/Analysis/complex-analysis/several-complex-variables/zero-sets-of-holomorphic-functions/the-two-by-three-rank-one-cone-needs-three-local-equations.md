@@ -12,7 +12,7 @@ Despite the codimension, there are no two holomorphic functions on a neighborhoo
 
 - [Holomorphic Germs](../rings-of-convergent-power-series/holomorphic-germs.md): local holomorphic equations are germs of holomorphic functions at the origin, compared after shrinking their common neighborhood.
 - [Zero Set](../analytic-nullstellensatz/zero-set.md): the zero set germ of a finite system consists of the common zeros of its representatives near zero.
-- [A selected minor of a matrix combination](../../../../LinearAlgebra/matrix-algebra/grid-reduction-preserving-a-nonzero-matrix-minor/selected-minor.md): each displayed polynomial is the determinant obtained by selecting both rows and a pair of columns. Rank is the dimension of the complex span of the columns.
+- [A selected minor of a matrix combination](../../../../LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/grid-reduction-preserving-a-nonzero-matrix-minor/selected-minor.md): each displayed polynomial is the determinant obtained by selecting both rows and a pair of columns. Rank is the dimension of the complex span of the columns.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the graph description of regularity uses maps complex differentiable at every point of an open coordinate neighborhood.
 
 ## Expansion
@@ -21,8 +21,8 @@ Supply a proof that no pair of holomorphic functions, even allowing equality of 
 
 ## Related topics
 
-- [Vanishing of the Schur complement and minimal rank on a block chart](../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-eq-card-iff.md): on a chart where a chosen entry is nonzero, the rank-one condition determines the two remaining entries in its complementary block.
-- [Dimension of the tangent space to the rank-k locus](../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/finrank-tangent-space.md): the fixed-rank tangent formula gives dimension four at a rank-one matrix; it does not address whether two holomorphic functions can define the germ at the zero matrix.
+- [Vanishing of the Schur complement and minimal rank on a block chart](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-eq-card-iff.md): on a chart where a chosen entry is nonzero, the rank-one condition determines the two remaining entries in its complementary block.
+- [Dimension of the tangent space to the rank-k locus](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/finrank-tangent-space.md): the fixed-rank tangent formula gives dimension four at a rank-one matrix; it does not address whether two holomorphic functions can define the germ at the zero matrix.
 - [The analytic Nullstellensatz](../analytic-nullstellensatz/vanishing-ideal-zero-set-eq-radical.md): common zero germs determine radical ideals. Counting generators of the displayed minors alone does not establish the assertion about every possible pair of equations.
 
 ## Sources
