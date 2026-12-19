@@ -6,14 +6,16 @@ Suppose $R$ is a finite-dimensional commutative ring with identity, where dimens
 2. The height of $P$ and the dimension of $R/P$ add to $\dim R$.
 3. For maximal $P$, one has $\dim(R_P)=\dim R$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Krull dimension of a commutative semiring](krull-dimension.md)
 - [Height of a prime ideal](height-of-prime-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)

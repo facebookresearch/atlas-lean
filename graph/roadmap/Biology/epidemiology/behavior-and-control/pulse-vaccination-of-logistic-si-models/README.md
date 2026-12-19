@@ -26,7 +26,6 @@ Impulsive (periodic pulse) vaccination of a population with logistic susceptible
 - [Corollary 3, threshold in the vaccinated fraction](one-lt-persistence-number-iff-lt-endemic.md)
 - [Corollary 4, threshold in the pulse period](one-lt-persistence-number-iff-endemic-pe.md)
 - [Corollary 5, threshold in the maximal delay](one-lt-persistence-number-iff-lt-endemic-2.md)
-- [Theorem 1](tendsto-of-eradication-number-lt-one.md)
 - [Susceptibles stay away from zero when `μ > R₀`](eventually-fixed-point-sub-le.md)
 - [Corollary 1](tendsto-of-r-le-one.md)
 - [Corollary 2, vaccinated fraction](tendsto-of-eradication-fraction-lt.md)

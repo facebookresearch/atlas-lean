@@ -20,7 +20,7 @@ No further condition is placed on $\ast$. Satisfiability and validity are as for
 
 ## Remarks
 
-Rybakov and Shkatov write of these models: "The models thus defined are referred to in [2] as “$\ast$-separated.”" (p. 5), where [2] is Balbiani and Tinchev's paper. Balbiani and Tinchev call a frame $\ast$-separated only under a further condition on $\ast$: "$\ast$-separated frames, i.e. frames $\mathcal{F} = (W, R, \ast)$ such that for all $x, y, z, t \in W$, if $(x \ast y) \cap (z \ast t) \neq \emptyset$, then $x = z$ and $y = t$" (p. 19); the page [∗-separated PRSPDL models](variable-free-prspdl/star-separated-prspdl-models.md) states that condition.
+Rybakov and Shkatov say that [2], Balbiani and Tinchev's paper, calls the models so defined $\ast$-separated (p. 5). Balbiani and Tinchev, however, reserve the name for frames $\mathcal{F} = (W, R, \ast)$ meeting an extra condition on $\ast$: whenever $(x \ast y) \cap (z \ast t) \neq \emptyset$ for $x, y, z, t \in W$, one has $x = z$ and $y = t$ (p. 19); the page [∗-separated PRSPDL models](variable-free-prspdl/star-separated-prspdl-models.md) states that condition.
 
 ## Depends on
 
@@ -35,7 +35,7 @@ None.
 
 ## Expansion
 
-Balbiani and Tinchev introduced the logic and several variants that differ in the conditions imposed on $\ast$; satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
+The logic was introduced by Benevides et al., as reported in Balbiani and Tinchev (p. 17); several variants differ in the conditions imposed on $\ast$, and satisfiability of PRSPDL is undecidable. Regular PDL is EXPTIME-complete and PDL with intersection 2EXPTIME-complete, and for all three logics the variable-free fragment is as hard as the whole logic.
 
 ## Sources
 

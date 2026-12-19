@@ -26,4 +26,4 @@ Thus $T_w$ need only move some vector; it may have nonzero fixed vectors. In the
 
 ## Sources
 
-- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definition 4.3 (line-intersection condition); Theorem 4.6, equation (2) and both directions of its proof; Lemma 3.6(a) for the rank of the pair; §2, the discussion of intersecting subspaces after Figure 1.
+- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definition 4.3 (line-intersection condition); Theorem 4.6, equation (2) and both directions of its proof; Lemma 3.6(a) for the rank of the pair; §2, the discussion of intersecting subspaces after Figure 1. (not read; unverified)
