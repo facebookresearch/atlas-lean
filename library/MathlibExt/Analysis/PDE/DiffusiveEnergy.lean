@@ -43,21 +43,19 @@ open MeasureTheory intervalIntegral
 
 namespace MathlibExt.Analysis.PDE.DiffusiveEnergy
 
-set_option linter.unusedVariables false in
 /-- Diffusive energy identity: for a smooth periodic solution of
-`c_t + U * c_x = D * c_xx` on `[0, L]`,
+`c_t + U * c_x = D * c_xx` on `Set.uIcc 0 L`,
 `d/dt ∫_0^L c^2 / 2 = -D * ∫_0^L c_x^2`.
-`ct`, `cx`, `cxx` are the time, space, and second-space derivatives
-of `c` at time `t`, given by the `HasDerivAt` hypotheses for
+`cx` and `cxx` are the space and second-space derivatives of `c` at time `t`, given by
+`HasDerivAt` hypotheses for
 `x ∈ [0, L]` (full derivatives, so at `x = 0` and `x = L` they also
 involve values just outside `[0, L]`); the PDE is assumed only at `t`
 and for `x ∈ [0, L]`; `hInter` is the differentiation-under-the-integral
 hypothesis (interchange regularity); periodicity is `c t` and `cx t`
 taking equal values at `0` and `L`. This is a conditional identity, not
 an existence result. -/
-theorem energy_deriv {L D U : ℝ} (hL : 0 < L) (hD : 0 ≤ D)
+theorem energy_deriv {L D U : ℝ}
     (c ct cx cxx : ℝ → ℝ → ℝ) (t : ℝ)
-    (hct : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun s => c s x) (ct t x) t)
     (hcx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y => c t y) (cx t x) x)
     (hcxx : ∀ x ∈ Set.uIcc 0 L, HasDerivAt (fun y => cx t y) (cxx t x) x)
     (hPDE : ∀ x ∈ Set.uIcc 0 L, ct t x + U * cx t x = D * cxx t x)
