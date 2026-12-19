@@ -1,7 +1,10 @@
 # Certificate complexity, degree and decision-tree depth
 
-Use the decision-tree depth $D$, degree $\deg$, sensitivity $s$, block sensitivity $bs$ and certificate complexities $C$, $C_0$, $C_1$ of
-[decision-tree depth and degree of a Boolean function](decision-tree-depth-and-degree-of-a-boolean.md). For every $f : \{0,1\}^n \to \{0,1\}$:
+Use the [decision-tree depth](decision-tree-depth-and-degree-of-a-boolean.md) $D$,
+[Boolean degree](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/boolean-degree.md) $\deg$,
+[sensitivity, block sensitivity and certificate complexity](sensitivity-and-certificates.md)
+$s,bs,C$, and [output-specific certificate complexities](output-specific-certificate-complexity.md)
+$C_0,C_1$. For every $f : \{0,1\}^n \to \{0,1\}$:
 
 1. $s(f) \le bs(f) \le D(f)$;
 2. $bs(f) \le C(f) \le D(f)$;
@@ -16,7 +19,10 @@ shortens every remaining $1$-certificate by one unfixed bit, so there are at mos
 
 ## Depends on
 
-- [Decision-tree depth and degree of a Boolean function](decision-tree-depth-and-degree-of-a-boolean.md)
+- [Decision-tree depth of a Boolean function](decision-tree-depth-and-degree-of-a-boolean.md)
+- [Boolean degree](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/boolean-degree.md)
+- [Sensitivity, block sensitivity, and certificates](sensitivity-and-certificates.md)
+- [Output-specific certificate complexity](output-specific-certificate-complexity.md)
 
 ## Sources
 
