@@ -5,6 +5,7 @@
 - [The heat solution at nonpositive times](heat-solution-of-nonpos.md)
 - [Heat evolution at time zero](heat-solution-zero.md)
 - [Integrability of the heat convolution integrand](integrable-heat-kernel-mul.md)
+- [The half-line heat kernel with storage at the endpoint](half-line-heat-kernel-with-endpoint-storage.md)
 - [Heat Solution const](heat-solution-const.md)
 - [Heat similarity profiles with two fixed endstates](heat-similarity-profiles-with-two-fixed-endstates.md)
 - [Time derivative of the time-scaled heat solution](heat-solution-has-deriv-at-time-scaled.md)
