@@ -16,10 +16,12 @@ Let $\Omega\subseteq\mathbb R^n$ be open, $1\le p<\infty$, and $u\in W^{1,p}(\Om
 - [Smooth partitions of unity subordinate to a finite open cover](../../../distributions/test-function-partition-of-unity.md)
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
 - [Hölder's inequality with an essentially bounded factor](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md)
+- [Weak product rule for a smooth Sobolev cutoff](weak-product-rule-for-a-smooth-sobolev-cutoff.md)
 
 ## Expansion
 
-Attach the weak product rule for multiplying a Sobolev function by a smooth cutoff, used in Lemma 1.27 (Kinnunen, Lemma 1.14(5), p. 9; pp. 23–24).
+
+The weak product rule gives the derivative of each smooth approximant after multiplication by a fixed cutoff. What remains is to verify the prerequisites for the localization step in Lemma 1.27: choosing a compactly supported cutoff equal to one near the support of $u$ and using the product rule and the $L^p$ bounds to show that the cutoff approximants converge to $u$ in the Sobolev norm.
 
 ## Sources
 
