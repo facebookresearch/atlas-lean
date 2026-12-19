@@ -1,6 +1,6 @@
 # Articulation points and bridges via depth-first search
 
-A depth-first search of a connected undirected graph directs its edges into a palm tree: the tree arcs form a spanning tree, and every other edge, a frond, leads from a vertex to one of its ancestors. The value LOWPT of a vertex, the lowest-numbered vertex reachable from it by tree arcs followed by at most one frond, locates the articulation points, and Tarjan's biconnectivity algorithm computes these values within one search, in linear time and space. The pages other than the node "Articulation points and bridges via depth-first search" follow Tarjan's paper.
+A depth-first search of a connected undirected graph directs its edges into a palm tree: the tree arcs form a spanning tree, and every other edge, a frond, leads from a vertex to one of its ancestors. The value LOWPT of a vertex, the lowest-numbered vertex that can be reached from it along tree arcs and then at most one frond, locates the articulation points, and Tarjan's biconnectivity algorithm computes these values within one search, in linear time and space. The pages other than the node [Articulation points and bridges via depth-first search](articulation-points-and-bridges-via-depth-first.md) follow Tarjan's paper.
 
 - [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)
 - [Palm tree](palm-tree.md)

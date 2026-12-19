@@ -1,11 +1,11 @@
 # Paths in a graph pass through a common ancestor in its palm tree
 
-Let $G$ be an undirected graph and let $P$ be a [palm tree](palm-tree.md) formed by directing the
-edges of $G$: $P$ has the vertices of $G$ and, for each edge $(v, w)$ of $G$, one arc, from $v$ to
-$w$ or from $w$ to $v$, and no other arc. Let $T$ be the spanning tree of $P$. If $p$ is any path
-from $v$ to $w$ in $G$, then $p$ contains a vertex that is an
+Let $P$ be a [palm tree](palm-tree.md) obtained from an undirected graph $G$ by orienting its
+edges: $P$ has the vertices of $G$ and, for each edge $(v, w)$ of $G$, one arc, from $v$ to
+$w$ or from $w$ to $v$, and no other arc, and write $T$ for its spanning tree. If $p$ is any path
+from $v$ to $w$ in $G$, then some vertex of $p$ is a common
 [ancestor](../../traversal-and-connectivity/strongly-connected-components/tree-ancestor.md) of
-both $v$ and $w$ in $T$.
+$v$ and $w$ in $T$.
 
 ## Depends on
 

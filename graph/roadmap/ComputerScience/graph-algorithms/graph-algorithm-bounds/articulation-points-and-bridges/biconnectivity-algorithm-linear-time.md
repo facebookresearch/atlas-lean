@@ -13,7 +13,7 @@ its time are each at most $k_0 + k_1 |V| + k_2 |E|$.
 ## Proof depends on
 
 - [Depth-first search of an undirected graph takes linear time](dfs-of-undirected-graph-linear-time.md),
-  for "The algorithm is an elaboration of the depth-first search procedure DFS"
+  for the source's observation that the algorithm extends the procedure DFS
 
 ## Sources
 

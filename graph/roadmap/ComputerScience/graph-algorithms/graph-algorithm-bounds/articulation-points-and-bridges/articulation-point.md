@@ -3,7 +3,7 @@
 Let $G$ be an undirected graph. A vertex $a$ of $G$ is an articulation point of $G$ if there are
 vertices $v$ and $w$ such that $v$, $w$ and $a$ are distinct, there is at least one path from $v$
 to $w$ in $G$, and every path from $v$ to $w$ in $G$ passes through $a$. Here a path from $v$ to
-$w$ is a sequence of vertices and edges of $G$ leading from $v$ to $w$.
+$w$ means a sequence of vertices and edges of $G$ that leads from $v$ to $w$.
 
 ## Sources
 

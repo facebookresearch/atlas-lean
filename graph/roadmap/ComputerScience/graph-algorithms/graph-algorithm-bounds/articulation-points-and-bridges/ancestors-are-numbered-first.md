@@ -16,7 +16,7 @@ $\mathrm{NUMBER}(u) < \mathrm{NUMBER}(v)$.
 ## Proof depends on
 
 - [In preorder, a DFS parent precedes its child](../../traversal-and-connectivity/depth-first-search/parent-before-child.md),
-  for "The arcs v → w run from smaller numbered points to larger numbered points" (p. 149)
+  for the tree arcs leading from a lower number to a higher one (p. 149)
 
 ## Sources
 

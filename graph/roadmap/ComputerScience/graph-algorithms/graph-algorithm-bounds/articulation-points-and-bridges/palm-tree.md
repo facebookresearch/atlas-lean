@@ -4,14 +4,14 @@ A palm tree is a directed graph $P$ whose edges form two disjoint sets, the tree
 $v \to w$, and the fronds, written $v \dashrightarrow w$, such that:
 
 1. the tree arcs form a spanning tree $T$ of $P$: $T$ contains every vertex of $P$, the undirected
-   version of $T$ is connected, one vertex of $T$, its root, is the head of no tree arc, and every
-   other vertex is the head of exactly one tree arc;
+   version of $T$ is connected, one vertex of $T$, its root, has no tree arc entering it, and every
+   other vertex has exactly one tree arc entering it;
 2. every frond leads from a vertex to one of its [ancestors](../../traversal-and-connectivity/strongly-connected-components/tree-ancestor.md)
    in $T$: if $v \dashrightarrow w$, then $w \overset{*}{\to} v$, that is, $v$ is reached from $w$
    by zero or more tree arcs.
 
-The undirected version of a directed graph is the graph obtained by making each of its edges
-undirected and removing duplicate edges.
+Forgetting the direction of every edge of a directed graph and then deleting duplicate edges gives
+its undirected version.
 
 ## Depends on
 
