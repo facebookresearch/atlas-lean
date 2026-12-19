@@ -30,3 +30,5 @@ The same source shows that, unless PTime = NP, query evaluation with respect to 
 ## Sources
 
 C. Lutz and F. Wolter, "The data complexity of description logic ontologies", *Logical Methods in Computer Science* 13(4), Paper 7, pp. 1–46, 2017, doi:10.23638/LMCS-13(4:7)2017; read as [arXiv:1611.02453v3](https://arxiv.org/abs/1611.02453v3), the journal's typeset article with its page numbers: Section 1, pp. 2–3 (Points 1 to 4 of the results), Section 2, pp. 5–9, Section 3, pp. 10–18 (Definition 3.1 and Theorems 3.10 and 3.11), Section 6, pp. 31–35 (abstractions and Lemma 6.7), Section 7, pp. 36–43 (the finite rectangle tiling problem, Lemmas 7.1 and 7.2, Theorems 7.3 and 7.4, and depth three).
+- [Decoding concepts from a Σ-abstraction](decoding-concepts-from-a-sigma-abstraction.md)
+- [A hom-initial model for the auxiliary TBox of an enriched abstraction](hom-initial-model-for-the-auxiliary-tbox.md)
