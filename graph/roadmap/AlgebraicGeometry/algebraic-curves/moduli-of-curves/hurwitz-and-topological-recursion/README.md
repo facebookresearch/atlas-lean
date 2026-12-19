@@ -27,3 +27,6 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 - [Airy spectral curve topological recursion and Witten–Kontsevich correlators](airy-spectral-curve-and-witten-kontsevich-correlators.md)
 - [Lambert spectral curve and topological recursion for simple Hurwitz numbers](lambert-spectral-curve-and-simple-hurwitz-recursion.md)
 - [Eynard's intersection-number formula for topological recursion](eynard-tautological-intersection-formula-for-tr.md)
+- [Branch-divisor multiplicity for a prescribed Hurwitz profile](branch-divisor-multiplicity-for-a-hurwitz-profile.md)
+- [Single fixed-locus contribution to the ELSV Hurwitz integral](single-fixed-locus-contribution-to-elsv.md)
+- [Inverse virtual normal Euler class of the ELSV fixed locus](inverse-virtual-normal-euler-class-for-elsv.md)
