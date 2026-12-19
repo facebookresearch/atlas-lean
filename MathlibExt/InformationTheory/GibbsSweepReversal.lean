@@ -15,22 +15,22 @@ namespace InformationTheory
 open Finset
 
 /-- **A full two-block Gibbs sweep is reversible exactly for independent blocks.**
-For a positive joint law $p(x,y)$ on two finite nonempty spaces, update the first block
-from its conditional law given the old second block; then update the second given the new
-first. The resulting transition is stochastic and leaves $p$ invariant. Its time reversal
-performs the same updates in the opposite order. The forward sweep satisfies detailed balance
-with $p$ if and only if $p$ is the product of its marginals. Positivity is required for this
-last equivalence.
+For a strictly positive joint law $p(x,y)$ on two finite nonempty spaces, update the first
+block from its conditional law given the old second block; then update the second given the
+new first. The resulting transition has rows summing to 1 and leaves $p$ invariant. Its time
+reversal performs the same updates in the opposite order. The forward sweep satisfies
+detailed balance with $p$ if and only if $p$ is the product of its marginals.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
+University Press (2003), Exercise 29.9, §29.6, p. 374, and §30.2, p. 391 (not read;
+unverified).
 
 Source: P. E. Greenwood, I. W. McKeague and W. Wefelmeyer, *Outperforming the Gibbs sampler
-empirical estimator for nearest-neighbor random fields*, Ann. Statist. 24 (1996), §3, p. 1441,
-after (3.2), identify the reverse sweep and note that reversibility requires independence.
-Here both directions are proved for a strictly positive finite joint law.
-<http://www.columbia.edu/~im2131/ps/outperforming.pdf> The statement and proof here are this
-formalization's own. -/
+empirical estimator for nearest-neighbor random fields*, Ann. Statist. 24 (1996), §3, state
+invariance (p. 1440 (not read; unverified)), identify the time reversal as the
+opposite-order sweep and state that reversibility requires independence (p. 1441, after
+(3.2)). <http://www.columbia.edu/~im2131/ps/outperforming.pdf> The converse direction, the
+finite strictly positive setting and the proofs are derived here. -/
 public theorem gibbs_sweep_reversal {X Y : Type*} [Fintype X] [Fintype Y] [Nonempty X]
     [Nonempty Y] (p : X → Y → ℝ) (hp : ∀ x y, 0 < p x y) (pn : ∑ x, ∑ y, p x y = 1) :
     let u := fun x => ∑ y, p x y
