@@ -9,3 +9,4 @@ Finite sets of matrices over a semiring with a nonempty product that has exactly
 - [A synchronizable set of the six-by-six matrices has a synchronizing product beginning with B and ending with C](synchronizing-products-through-b-and-c.md)
 - [Iván's claim that synchronizability of weighted automata over ℕ is undecidable](natural-number-synchronizability-is-undecidable.md)
 - [Synchronizing matrices over a semiring](synchronizing-matrices-over-a-semiring.md)
+- [The six-by-six correspondence matrices are computable in polynomial time](six-by-six-correspondence-matrices-are-computable.md)
