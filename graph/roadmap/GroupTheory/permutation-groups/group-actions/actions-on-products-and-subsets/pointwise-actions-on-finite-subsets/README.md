@@ -4,7 +4,7 @@ Let $M$ be a monoid acting on a set $X$, with decidable equality on both $M$ and
 
 ## Idea
 
-Many pairs of inputs may have the same image. The result records that point once, not once for each way it can be reached.
+Let the integers act on themselves by multiplication, and take $A=\{-1,1\}$ and $S=\{-2,2\}$. Multiplying by $1$ fixes both points of $S$; multiplying by $-1$ swaps them. Thus $A\cdot S=S$ has just two elements, although the bound $|A|\,|S|$ counts four input pairs.
 
 Source: Mathlib, [`Finset.mulAction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Pointwise/Finset.lean#L85 "Finset.mulAction").
 
