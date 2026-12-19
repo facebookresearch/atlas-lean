@@ -21,3 +21,4 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Semilinear sets in commutative monoids](semilinear-sets-in-commutative-monoids/README.md)
 - [Unique products in monoids](unique-products-in-monoids/README.md)
 - [Powers, torsion and roots of unity](powers-torsion-and-roots-of-unity/README.md)
+- [Monoid localization and group completion](monoid-localization-and-group-completion/README.md)
