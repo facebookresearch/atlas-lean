@@ -4,3 +4,4 @@ These pages concern the extremal eigenvalue of a compact symmetric operator and 
 
 - [An extremal eigenvalue for a compact symmetric operator before completion](norm-attaining-eigenvalue-on-an-inner-product-space.md)
 - [Fourier expansion on the range of a compact symmetric operator](orthonormal-expansion-of-range-vectors-before-completion.md)
+- [Compact symmetric restriction to an eigenvector complement](compact-symmetric-restriction-to-eigenvector-complements.md)
