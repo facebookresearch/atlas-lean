@@ -66,12 +66,17 @@ private lemma least {k : ℕ} [NeZero k] (b : Fin k → Fin 10)
     rw [Nat.add_mod,Nat.mod_eq_zero_of_dvd D,add_zero,Nat.mod_mod]
 
 /-- **Least decimal periods for sevenths and denominator 303.**
-The six nonzero proper sevenths have period six. The expansions of $1/303$ and $28/303$
-have period four. In particular $3/7=0.\overline{428571}$, $28/303=0.\overline{0924}$,
-and $1543/303=5.\overline{0924}$. The first digit of the last block is zero.
+For $j = 1, \ldots, 6$, the digit sequence after the decimal point of $j/7$ repeats the block
+$142857$, $285714$, $428571$, $571428$, $714285$, $857142$ respectively: the real number whose
+digits after the point repeat that block equals $j/7$. Likewise the blocks $0033$ and $0924$, with
+their leading zeros, give $1/303$ and $28/303$. A natural number $d$ satisfies "digit $n + d$
+equals digit $n$ for every $n$" if and only if $6 \mid d$ for each of the six sevenths, and if and
+only if $4 \mid d$ for each of the two fractions with denominator $303$. So $d = 0$ is admitted,
+and the least positive periods are $6$ and $4$. Finally $1543/303 = 5 + 0.\overline{0924}$.
 
 Source: K. Conrad, [*Euler’s theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/eulerthm.pdf),
-§4, Example 4.4 and Remark 4.5, p. 6. -/
+§4, Example 4.4 and Remark 4.5, p. 6, for these examples and their least periods. The criterion
+for every shift $d$ is derived here. -/
 public theorem sevenths_and_303_minimal_decimal_blocks :
     let S : Fin 6 → Fin 6 → Fin 10 := ![![1,4,2,8,5,7], ![2,8,5,7,1,4], ![4,2,8,5,7,1],
       ![5,7,1,4,2,8], ![7,1,4,2,8,5], ![8,5,7,1,4,2]]
