@@ -12,4 +12,4 @@ In type $A_2$, the positives relative to a base $a,b$ are $a,b,a+b$. Their negat
 
 ## In Mathlib
 
-- [`RootPairing.nonempty_base`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/BaseExists.lean#L321 "RootPairing.nonempty_base"): existence of a base.
+- [`RootPairing.nonempty_base`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/BaseExists.lean#L321 "RootPairing.nonempty_base"): a finite reduced crystallographic root system over a field of characteristic zero has a base.

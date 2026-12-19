@@ -1,6 +1,6 @@
 # Root systems of type G₂
 
-Mathlib's type $G_2$ condition on a root pairing requires it to be crystallographic, reduced and irreducible, and requires some ordered pair of indices whose integer root–coroot pairing is $-3$.
+Mathlib's type $G_2$ condition on a root pairing requires it to be crystallographic, reduced and irreducible, and requires an ordered pair of indices $i,j$ for which the chosen integer lift `pairingIn ℤ i j` of the root–coroot pairing equals $-3$.
 
 ## Idea
 
