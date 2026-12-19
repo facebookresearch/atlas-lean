@@ -12,7 +12,8 @@ As shown by Rondi (2006), the stability constant $C$ necessarily grows at least 
 
 ## Expansion
 
-Decompose the proof into four stages: (1) construction and asymptotic estimates of singular Green solutions $G_{\gamma}(\cdot, y)$ with poles approaching boundary and interior interface points; (2) quantitative unique continuation (three-spheres inequalities) for solutions of $\nabla \cdot (\gamma \nabla u) = 0$ across $C^{1,\alpha}$ conductivity interfaces; (3) inductive layer-stripping via Alessandrini's identity proving a local quantitative lower bound on $\|\Lambda_{\gamma^{(1)}} - \Lambda_{\gamma^{(2)}}\|$ in terms of $|\gamma^{(1)}_j - \gamma^{(2)}_j|$ layer by layer from $\partial\Omega$ inward; and (4) finite-dimensional compactness and norm equivalence on $[\lambda^{-1}, \lambda]^N$ upgrading the local bound to global Lipschitz stability.
+
+The [lower bound for cubical conductivity partitions](rondi-cubical-lipschitz-constant-lower-bound.md) gives the quantitative content of Rondi’s result in dimension three: the Lipschitz constant has a stretched-exponential lower bound in the number of variable cells. Rondi’s construction uses cubes, not concentric shells. The proof of the positive Lipschitz estimate still needs singular Green solutions and their interface asymptotics, quantitative continuation across interfaces, and the inductive use of Alessandrini’s identity to obtain a uniform bound along the interface chains.
 
 ## Depends on
 

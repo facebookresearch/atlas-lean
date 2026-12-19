@@ -36,3 +36,6 @@ Calderón's inverse conductivity problem (electrical impedance tomography): weak
 - [Weak solutions of elliptic equations](../../weak-solutions-of-elliptic-equations/README.md): $H^1$ and $H^1_0$ Sobolev spaces, Dirichlet energy, and Lax–Milgram solvability.
 - [Bounded measurable scalar conductivities on a ball in dimension three](../scalar-conductivity-nonuniqueness-for-full-boundary-data.md): related page on whether full weak boundary data determine such a conductivity.
 - [Regularity of domain boundaries](../regularity-of-domain-boundaries/README.md): planar Lipschitz and $C^2$ boundary definitions.
+- [Packing of piecewise-constant conductivities on a cubical grid](rondi-cubical-conductivity-packing.md)
+- [Covering bound for boundary maps of cube-supported conductivity perturbations](rondi-cube-supported-dtn-covering-bound.md)
+- [Rondi’s lower bound for the Lipschitz constant on cubical partitions](rondi-cubical-lipschitz-constant-lower-bound.md)
