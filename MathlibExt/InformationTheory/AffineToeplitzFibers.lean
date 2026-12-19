@@ -66,7 +66,7 @@ public abbrev Seed (F : Type*) (m n : ℕ) := (Fin (slots m n) → F) × (Fin n 
 
 /-- **Affine Toeplitz evaluation.** Over a field, multiply the input column by the matrix
 of the diagonal seed and add the offset. Every input tested against this seed uses the same
-offset; choosing another offset for the second output would define a different joint law.
+offset.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.3(1)–(2), p. 74, defines the binary affine action and asks about restricting the
@@ -146,7 +146,7 @@ private theorem fiber {V W : Type*} [AddCommGroup V] [AddCommGroup W] [Module F 
 /-- **Exact two-output fibers.** For a finite field of order $q$, distinct $m$-symbol inputs
 $x,y$ and arbitrary $n$-symbol targets $a,b$, count all diagonal-and-offset seeds sending
 $x$ to $a$ and $y$ to $b$. For $n>0$ this is $q^{m-1}$; for $n=0$ it is one. Distinctness
-forces $m>0$. With a uniform seed all ordered output pairs therefore have equal probability.
+forces $m>0$. Dividing by the seed count (see `joint`) gives the probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.3(2), p. 74, asks for pairwise independence in the binary case. The exact
@@ -299,14 +299,14 @@ public theorem joint [Fintype F] [DecidableEq F] {x y : Fin m → F} (hne : x �
     have hpow : m + n - 1 + n = m - 1 + 2 * n := by omega
     rw [hpow, pow_add]; field_simp
 
-/-- **Exact binary seed length.** Each occupied diagonal and offset bit is independent.
-For $m,n>0$ there are $2^{m+2n-1}$ distinct seeds; compared with $mn+n$ bits for a dense
-matrix and offset this saves $(m-1)(n-1)$ bits. For $m=0$ there are only $n$ offset bits,
-and for $n=0$ none. Natural subtraction is truncated at zero.
+/-- **Exact binary seed length.** The binary seed type is the product of its diagonal and
+offset coordinates. For $m,n>0$ there are $2^{m+2n-1}$ distinct seeds; for $m=0$ there are
+$2^n$, and for $n=0$ only one. Moreover, the number of diagonal and offset coordinates plus
+$(m-1)(n-1)$ equals $mn+n$. Natural subtraction is truncated at zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.3(2), p. 74, asks for the number of random bits. The length, saving and
-degenerate cases are verified here for this precise seed encoding. -/
+§3.6, Problem 3.3(2), p. 74, asks for the number of random bits. The length, the identity and
+the degenerate cases are verified here for this precise seed encoding. -/
 public theorem binary_bits (m n : ℕ) :
     Fintype.card (Seed (ZMod 2) m n) =
       2 ^ (if m = 0 then n else if n = 0 then 0 else m + 2 * n - 1) ∧
