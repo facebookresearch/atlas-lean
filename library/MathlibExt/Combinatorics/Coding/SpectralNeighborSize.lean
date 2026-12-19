@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
+public import MathlibExt.GraphTheory.SpectralExpansionCutRank
 
 /-!
 # Vertex neighborhoods from an adjacency spectral bound
@@ -61,8 +62,7 @@ its sum of squares is at most $|S|[\alpha d^2+(1-\alpha)\lambda^2]$.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 asks for expansion after adjoining
-$S$. Here first and second moments of the neighbour-count vector are established as an
-alternative route to an open-neighbourhood bound. -/
+$S$. Here first and second moments of the neighbour-count vector are established. -/
 theorem neighbor_moments {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hr : G.IsRegularOfDegree d) {L : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (S : Finset V) (hS : S.Nonempty) :
@@ -108,33 +108,39 @@ theorem open_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     let a := (S.card : ℝ) / Fintype.card V
     (d : ℝ) ^ 2 / (a * d ^ 2 + (1 - a) * L ^ 2) ≤ (neighbors G S).card / (S.card : ℝ) := by
   intro a
-  let f := G.adjMatrix ℝ *ᵥ indicator S
-  let T := neighbors G S
-  have hzero (v) (hv : v ∉ T) : f v = 0 := by
-    rw [show f v = _ from G.adjMatrix_mulVec_apply v (indicator S)]
-    apply sum_eq_zero; intro u hu
-    have hn : u ∉ S := fun hs ↦ hv (mem_biUnion.mpr
-      ⟨u, hs, (G.mem_neighborFinset u v).mpr ((G.mem_neighborFinset v u).mp hu).symm⟩)
-    simp [indicator, hn]
-  have hm := neighbor_moments G hr hL S hS
-  change (∑ v, f v) = d * (S.card : ℝ) ∧
-    (∑ v, (f v) ^ 2) ≤ S.card * (a * d ^ 2 + (1 - a) * L ^ 2) at hm
-  have sumT := sum_subset (f := f) (subset_univ T) (fun v _ h ↦ hzero v h)
-  have sqT := sum_subset (f := fun v ↦ (f v) ^ 2) (subset_univ T) (fun v _ h ↦ by simp [hzero v h])
-  have hcs := sum_mul_sq_le_sq_mul_sq T (fun _ ↦ (1 : ℝ)) f
-  simp only [one_mul, one_pow, sum_const, nsmul_eq_mul, mul_one, sumT, sqT, hm.1] at hcs
-  have H := hcs.trans (mul_le_mul_of_nonneg_left hm.2 (Nat.cast_nonneg T.card))
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  -- `IsSpectralBound` depends only on the square of its bound, so `μ = |L| / d` works.
+  have hb : IsSpectralBound (G.adjMatrix ℝ) (d * (|L| / d)) := by
+    rw [mul_div_cancel₀ _ hd'.ne']
+    intro x hx
+    rw [sq_abs]
+    exact hL x hx
+  have H := (spectral_expansion_cut_rank G ℝ ⟨hr, by positivity, hb⟩ hd S).1
+  change (S.card : ℝ) * Fintype.card V / (S.card + (|L| / d) ^ 2 * (Fintype.card V - S.card)) ≤
+    (neighbors G S).card at H
   have hs : 0 < (S.card : ℝ) := by exact_mod_cast hS.card_pos
   have hn : 0 < (Fintype.card V : ℝ) := by exact_mod_cast (hS.card_pos.trans_le S.card_le_univ)
-  have ha : a ≤ 1 := (div_le_one hn).mpr (by exact_mod_cast S.card_le_univ)
-  have hap : 0 < a := div_pos hs hn
-  have hd' : 0 < (d : ℝ) := by exact_mod_cast hd
-  have den := add_pos_of_pos_of_nonneg (mul_pos hap (sq_pos_of_pos hd'))
-    (mul_nonneg (sub_nonneg.mpr ha) (sq_nonneg L))
-  rw [div_le_div_iff₀ den hs]
-  change _ ≤ (T.card : ℝ) * _
-  apply (mul_le_mul_iff_left₀ hs).mp
-  nlinarith only [H]
+  have hsn : (S.card : ℝ) ≤ Fintype.card V := by exact_mod_cast S.card_le_univ
+  have ha : a ≤ 1 := (div_le_one hn).mpr hsn
+  have den₁ : 0 < a * d ^ 2 + (1 - a) * L ^ 2 := add_pos_of_pos_of_nonneg
+    (mul_pos (div_pos hs hn) (sq_pos_of_pos hd')) (mul_nonneg (sub_nonneg.mpr ha) (sq_nonneg L))
+  have den₂ : 0 < (S.card : ℝ) + (|L| / d) ^ 2 * (Fintype.card V - S.card) :=
+    add_pos_of_pos_of_nonneg hs (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hsn))
+  have H' := (div_le_iff₀ den₂).mp H
+  have key : (a * d ^ 2 + (1 - a) * L ^ 2) * Fintype.card V =
+      ((S.card : ℝ) + (|L| / d) ^ 2 * (Fintype.card V - S.card)) * d ^ 2 := by
+    dsimp only [a]
+    rw [div_pow, sq_abs]
+    field_simp
+  rw [div_le_div_iff₀ den₁ hs]
+  apply le_of_mul_le_mul_right _ hn
+  calc (d : ℝ) ^ 2 * S.card * Fintype.card V = d ^ 2 * (S.card * Fintype.card V) := by ring
+    _ ≤ d ^ 2 * ((neighbors G S).card *
+        ((S.card : ℝ) + (|L| / d) ^ 2 * (Fintype.card V - S.card))) :=
+      mul_le_mul_of_nonneg_left H' (sq_nonneg _)
+    _ = (neighbors G S).card * (a * d ^ 2 + (1 - a) * L ^ 2) * Fintype.card V := by
+      rw [mul_assoc _ (a * d ^ 2 + (1 - a) * L ^ 2), key]
+      ring
 
 /-- **Expansion after adjoining the original set.**
 Fix a finite simple $d$-regular graph with $d>0$ and decidable adjacency. Assume that on all
@@ -154,28 +160,6 @@ theorem union_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
   apply (open_ratio G hd hr hL S hS).trans
   apply div_le_div_of_nonneg_right _ (by positivity)
   exact_mod_cast card_le_card (subset_union_left (s₂ := S))
-
-/-- **Open-neighborhood ratio using the random-walk normalization.**
-Let $G$ be a finite positive-degree $d$-regular graph and let $\rho$ bound the norm of its
-normalized adjacency $A/d$ on zero-sum vectors, as in `IsSpectralExpander`. For a nonempty
-vertex set of density $\alpha$, the open-neighborhood expansion is at least
-$1/(\alpha+(1-\alpha)\rho^2)$. This uses $d\rho$, not $\rho$, as the adjacency norm bound.
-
-Sources: R. M. Tanner (1984), via D. A. Spielman, *Spectral Graph Theory*, Lecture 10
-"Properties of Expanders" (October 2, 2009), §10.3, Theorem 10.3.1, p. 10-4, for this
-open-neighborhood bound, with $\epsilon=\rho$ (not read; unverified).
-V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229, for the bound stated for $|N(S)\cup S|$ with the unnormalized $\lambda=d\rho$. -/
-theorem normalized_open_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) {ρ : ℝ} (h : IsSpectralExpander G d ρ)
-    (S : Finset V) (hS : S.Nonempty) :
-    let a := (S.card : ℝ) / Fintype.card V
-    1 / (a + (1 - a) * ρ ^ 2) ≤ (neighbors G S).card / (S.card : ℝ) := by
-  intro a
-  apply le_trans _ (open_ratio G hd h.1 h.2.2 S hS)
-  apply le_of_eq
-  change _ = (d : ℝ) ^ 2 / (a * d ^ 2 + (1 - a) * (d * ρ) ^ 2)
-  rw [show a * d ^ 2 + (1 - a) * (d * ρ) ^ 2 = (d : ℝ) ^ 2 * (a + (1 - a) * ρ ^ 2) by ring]
-  field_simp
 
 private theorem ram_den {a d L : ℝ} (ha : 0 ≤ a) (hd : 1 ≤ d) (hL : 0 ≤ L)
     (hRam : L ≤ 2 * √(d - 1)) : a * d ^ 2 + (1 - a) * L ^ 2 ≤ a * d ^ 2 + 4 * (d - 1) := by
