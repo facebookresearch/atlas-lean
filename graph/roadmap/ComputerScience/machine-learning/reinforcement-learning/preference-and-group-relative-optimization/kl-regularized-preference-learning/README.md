@@ -12,7 +12,7 @@ Learning from pairwise preferences through a KL penalty to a reference policy: t
 - [Bradley–Terry and Plackett–Luce preference models](bradley-terry-and-plackett-luce-models.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
 - [Equivalent rewards induce the same preferences](equivalent-rewards-give-equal-preferences.md)
-- [Equivalent rewards induce the same KL-regularized optimal policy](equivalent-rewards-give-equal-optimal-policies.md)
+- [Equivalent rewards induce the same exponentially tilted policy](equivalent-rewards-give-equal-optimal-policies.md)
 
 ## Direct preference optimization
 
