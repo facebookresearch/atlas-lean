@@ -1,10 +1,10 @@
 # Compact neighbourhood bases
 
-Let $x$ be a point of a locally compact space and let $N$ be a neighbourhood of $x$. There is a compact set $K\subseteq N$ which is itself a neighbourhood of $x$. No Hausdorff assumption or requirement that $K$ be open is imposed.
+Here locally compact means that the compact neighbourhoods of each point form a neighbourhood basis. Thus for each point $x$ of such a space $X$ and each neighbourhood $N$ of $x$, there is a compact neighbourhood $K$ of $x$ with $K\subseteq N$. The set $K$ need not be open. Merely assuming each point has some compact neighbourhood does not suffice without a separation hypothesis.
 
 ## Idea
 
-In a Euclidean space one can fit a small closed ball around the point inside its open neighbourhood. The theorem captures the same feature without relying on distances.
+In Euclidean space one can fit a small closed ball around a point inside any chosen open neighbourhood. The compact-neighbourhood basis condition makes precisely this choice available without a metric.
 
 ## Statements
 

@@ -4,7 +4,7 @@ A cocompact map between topological spaces is a continuous function $f:X\to Y$ t
 
 ## Idea
 
-Imagine tracking a point that eventually leaves each compact region of the source. The second condition ensures that its image cannot keep returning to a fixed compact region of the target.
+If points eventually escape every compact region of the source, their images must eventually escape each compact region of the target. With a Hausdorff target this agrees with properness, the condition that inverse images of compact sets are compact for a continuous map.
 
 ## Statements
 
