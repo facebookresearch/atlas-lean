@@ -34,10 +34,12 @@ Source: Haolin Liu, open preprint [arXiv:2012.01269v1](https://arxiv.org/pdf/201
 2 December 2020, §4, pp. 2–3: Lemmas 2–3 and Theorem 1, value clause (1), for the value zero;
 Lemma 2 and its proof for the row player's characterization when some $d_i<0$ (the statement
 gives $p_i=0$ wherever $d_i<0$, and the proof's first sentence shows that every such $p$
-guarantees zero). The case with no negative entry, the column-player characterization and the
-remark on zero entries are derived here. Theorem 1,
-strategy clause (1), puts the column player's zero entries at the negative diagonal entries as
-well; the correct condition, proved here, is at the positive entries. -/
+guarantees zero); and the first sentence of the proof of Lemma 3 for the case with no negative
+entry (a zero diagonal entry gives every row strategy's payoff vector a zero entry, and all its
+entries are then nonnegative). The column-player characterization and the remark on zero entries
+are derived here. Theorem 1, strategy clause (1), puts the column player's zero entries at the
+negative diagonal entries as well; the correct condition, proved here, is at the positive
+entries. -/
 theorem zero_value_and_supports (d : Fin n → ℝ) (hpos : ∃ i, 0 ≤ d i) (hneg : ∃ j, d j ≤ 0) :
     matrixGameValue (diagonal d) = 0 ∧
     (∀ p : StdSimplex ℝ (Fin n), IsMaximinStrategy (diagonal d) p ↔
