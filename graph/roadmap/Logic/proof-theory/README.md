@@ -21,3 +21,4 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Craig interpolation for first-order logic](craig-interpolation-for-first-order-logic.md)
 - [Cut elimination for the classical sequent calculus](cut-elimination-for-the-classical-sequent-calcul/README.md)
 - [Logic of bunched implications](bunched-implications-foundations/README.md)
+- [Deleting an LJ cut against an initial sequent](lj-cut-against-an-initial-sequent.md)
