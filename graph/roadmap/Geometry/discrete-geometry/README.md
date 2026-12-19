@@ -26,10 +26,8 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 
 ## [Part 2 of 4](part-02/README.md)
 
-- [Bravais lattices and lattice relabeling](part-02/bravais-lattices-and-lattice-relabeling/README.md)
 - [Metric tensors, Miller indices and interplanar spacing](part-02/metric-tensors-miller-indices-and-interplanar-sp/README.md)
 - [Reciprocal lattices and Brillouin zones](part-02/reciprocal-lattices-and-brillouin-zones/README.md)
-- [Unit cells and Bravais types](part-02/unit-cells-and-bravais-types/README.md)
 - [Center](part-02/center.md)
 - [Center zero](part-02/center-zero.md)
 - [Center one](part-02/center-one.md)
@@ -110,3 +108,4 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Polygonal Torus](polygonal-torus/README.md)
 - [Small Triangles Unit Disk](small-triangles-unit-disk/README.md)
 - [Three-coloring of coverings by convex homothets](three-coloring-of-coverings-by-convex-homothets/README.md)
+- [Lattices and point patterns](lattices-and-point-patterns/README.md)
