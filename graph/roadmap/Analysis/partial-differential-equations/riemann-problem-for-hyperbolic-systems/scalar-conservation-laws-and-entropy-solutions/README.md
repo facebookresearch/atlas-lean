@@ -11,6 +11,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
 - [Quadratic entropy defect at a straight jump for a convex flux](quadratic-entropy-defect-at-a-straight-convex-flux-jump.md)
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
+- [All initial potentials for a periodic Burgers snapshot](all-initial-potentials-for-a-periodic-burgers-snapshot.md)
 - [Kružkov L¹ contraction, comparison principle and uniqueness theorem](kruzkov-l1-contraction-and-uniqueness.md)
 - [Exact sawtooth locking time for periodic inviscid Burgers flow](exact-sawtooth-locking-time-for-periodic-burgers-flow.md)
 - [Nonuniqueness of weak solutions of inviscid Burgers without an entropy condition](nonuniqueness-of-nonentropic-burgers-weak-solutions.md)
