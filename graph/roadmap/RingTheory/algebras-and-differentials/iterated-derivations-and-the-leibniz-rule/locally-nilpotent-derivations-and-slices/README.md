@@ -25,6 +25,8 @@ Local nilpotence means that repeated differentiation stops on each individual el
 ## Related results
 
 For the ambient Leibniz identity, see [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md).
+- [The polynomial exponential of a locally nilpotent derivation](polynomial-exponential.md)
+- [The degree of the polynomial exponential](polynomial-exponential-degree.md)
 
 ## Sources
 
