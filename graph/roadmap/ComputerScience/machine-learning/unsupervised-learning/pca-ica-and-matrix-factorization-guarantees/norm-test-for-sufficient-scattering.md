@@ -22,7 +22,7 @@ Then $M$ is sufficiently scattered if and only if both of the following hold:
 ## Proof depends on
 
 - [Finitely generated cones are closed](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/is-closed-hull-finset.md)
-- [Bipolar theorem for closed convex cones](../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone-polar-cone.md)
+- [Bipolar theorem for closed convex cones](../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone-polar-cone.md)
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 

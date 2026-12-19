@@ -27,7 +27,7 @@ Here $\partial$ is the boundary in $\mathbb R^r$, and the rays include the origi
 ## Depends on
 
 - [Finitely generated cones are closed](../../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/is-closed-hull-finset.md) (the cone of nonnegative combinations)
-- [Negative polar agrees with the dual of the negated cone](../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone-eq-inner-dual-neg.md) (the sign convention for the dual)
+- [Negative polar agrees with the dual of the negated cone](../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone-eq-inner-dual-neg.md) (the sign convention for the dual)
 
 ## Proof depends on
 
