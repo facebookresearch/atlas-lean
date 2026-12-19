@@ -6,6 +6,7 @@ Matrix product operators and projected entangled pair states, and the undecidabi
 - [Periodic diagonal matrix product density operators](periodic-diagonal-matrix-product-density-operators.md)
 - [Projected entangled pair states](projected-entangled-pair-states.md)
 - [The matrix product operator threshold problem is undecidable](mpo-threshold-problem-is-undecidable.md)
+- [A Post correspondence instance as a morphism into 6×6 matrices](pcp-as-a-six-by-six-matrix-morphism.md)
 - [Positivity of a translation-invariant MPDO for all system sizes is undecidable](positivity-of-translation-invariant-mpdos.md)
 - [Zero testing of projected entangled pair states is undecidable](peps-zero-testing-is-undecidable.md)
 - [Invariance of a PEPS under an on-site symmetry is undecidable](invariance-of-a-peps-under-an-on-site-symmetry-i.md)
