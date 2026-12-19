@@ -10,6 +10,7 @@ The pages here define the regular Sturm–Liouville operator with separated boun
 - [Green kernel of the regular Sturm–Liouville resolvent](green-kernel-resolvent.md)
 - [Compactness of the regular Sturm–Liouville resolvent](compactness-of-the-resolvent.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
+- [Thermal contacts from one total cooling curve](thermal-contacts-from-one-total-cooling-curve.md)
 - [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
 - [Rayleigh–Ritz minimum for a regular Sturm–Liouville problem](lowest-eigenvalue-minimum.md)
 - [Uniform convergence of the Sturm–Liouville expansion on the form domain](uniform-convergence-on-the-form-domain.md)
