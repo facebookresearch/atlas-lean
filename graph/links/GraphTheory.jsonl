@@ -2491,7 +2491,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/README.md"}], "id": "af_58f29bcecdeb636891a7ced1"}
 {"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/citation-counts.md"}], "id": "af_e560acfbadddd56e83a2e806", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ReferenceRowsCitationCountsWanted.observedCitationCount"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/citation-pairs.md"}], "id": "af_678412a2fb7f41b9d64ac910", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.ReferenceRowsCitationCountsWanted.citationPairs"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/corpus-h-index.md"}], "id": "af_8ce13d6fc78593f4ea0382cb", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/corpus-h-index.md"}], "id": "af_8ce13d6fc78593f4ea0382cb", "object": [{"location": {"declaration": "MathlibExt.GraphTheory.Bibliometrics.corpusHIndex"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/one-more-citation.md"}], "id": "af_06067a15ed62b02a83b143c4", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/records-and-works.md"}], "id": "af_ff7294378473c94835611a16"}
 {"subject": [{"type": "generic", "uri": "../roadmap/GraphTheory/social-networks/bibliometrics/sensitivity-project.md"}], "id": "af_7da162a3e9d843cbce0e304f"}
