@@ -92,8 +92,7 @@ private def mass := total (total (total litSize))
 
 /-- **Serialize the succinct instance without listing its universe.**
 Store the variable count and budget in unary, then three nested terminated lists for entries,
-terms and literals. A literal has one sign bit and a unary variable address. The format is
-polynomial in explicit dimensions and term data; no $2^n$-element truth table is serialized.
+terms and literals. A literal has one sign bit and a unary variable address.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §5.2.2, Example 5.9, p. 95,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -205,8 +204,9 @@ that a fixed subfamily covers the universe. Neither the input nor this predicate
 exponentially many assignments explicitly.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §5.2.2, Example 5.9 (succinct set cover),
-p. 95, <https://theory.cs.princeton.edu/complexity/book.pdf>. Only the existential-universal
-membership construction is addressed; no hardness reduction is used. -/
+p. 95, <https://theory.cs.princeton.edu/complexity/book.pdf>. The source defines the problem
+and states its $\Sigma_2^p$-completeness; this existential-universal characterization is derived
+here. -/
 theorem two_rows (x : List Bool) :
     (∃ n k f, packet n k f = x ∧ Solvable n k f) ↔ ∃ u : List Bool, u.length = x.length ∧
       ∀ v : List Bool, v.length = x.length → judge x u v = true := by
@@ -227,107 +227,6 @@ theorem two_rows (x : List Bool) :
       · exact fun ok => ⟨n,k,f,rfl,ok⟩]
     simpa [judge,decoded] using instance_spec n k f (packet n k f).length (by omega) (by omega)
 
--- A stream decoder returns the actual number of bit reads. A successful scan leaves exactly
--- the unread suffix; on failure the one extra read may have encountered the end of the word.
-private abbrev Reader (A : Type) := W → Option (A × W) × ℕ
-private def budget {A} (r : Reader A) : Prop := ∀ s,
-  match (r s).1 with
-  | none => (r s).2 ≤ s.length+1
-  | some (_,t) => (r s).2+t.length ≤ s.length
-private def countNat : Reader ℕ
-  | [] => (none,1)
-  | false::s => (some (0,s),1)
-  | true::s => let z := countNat s; (z.1.map (fun (n,t) => (n+1,t)),z.2+1)
-private theorem count_nat (s : W) : (countNat s).1 = natRead s := by
-  induction s with | nil => rfl | cons b s ih => cases b <;> simp [countNat,natRead,ih]
-private theorem nat_budget : budget countNat := by
-  intro s; induction s with
-  | nil => exact le_rfl
-  | cons b s ih => cases b with
-    | false => simp [countNat]; omega
-    | true => cases h : (countNat s).1 with
-      | none => simp only [h] at ih; simp [countNat,h]; omega
-      | some z => obtain ⟨v,t⟩ := z; simp only [h] at ih; simp [countNat,h]; omega
-private def countLit : Reader (ℕ × Bool)
-  | [] => (none,1)
-  | b::s => let z := countNat s; (z.1.map (fun (j,t) => ((j,b),t)),1+z.2)
-private theorem lit_budget : budget countLit := by
-  intro s; cases s with
-  | nil => exact le_rfl
-  | cons b s => have hh := nat_budget s; cases h : (countNat s).1 with
-    | none => simp only [h] at hh; simp [countLit,h]; omega
-    | some z => obtain ⟨v,t⟩ := z; simp only [h] at hh; simp [countLit,h]; omega
-private def countList {A : Type} (read : Reader A) : ℕ → Reader (List A)
-  | _,false::s => (some ([],s),1)
-  | k+1,true::s => let (p,c) := read s
-                    match p with
-                    | none => (none,c+1)
-                    | some (v,r) => let z := countList read k r
-                                    (z.1.map (fun (l,t) => (v::l,t)),1+c+z.2)
-  | _,_ => (none,1)
-private theorem counted {A : Type} (r : Reader A) (k : ℕ) (s : W) :
-    (countList r k s).1 = takeList (fun t => (r t).1) k s := by
-  induction k generalizing s with
-  | zero => cases s with | nil => rfl | cons b s => cases b <;> rfl
-  | succ k ih => cases s with
-    | nil => rfl
-    | cons b s => cases b with
-      | false => rfl
-      | true => cases e : (r s).1 with
-        | none => simp [countList,takeList,e]
-        | some z =>
-          obtain ⟨a,t⟩ := z
-          simp only [countList,takeList,e,ih,Option.bind_eq_bind,Option.bind_some,Option.pure_def]
-          cases takeList (fun t => (r t).1) k t <;> rfl
-private theorem list_budget {A : Type} (read : Reader A) (hb : budget read) (k : ℕ) :
-    budget (countList read k) := by
-  intro s; induction k generalizing s with
-  | zero => cases s with | nil => exact le_rfl | cons b s => cases b <;> simp [countList]; omega
-  | succ k ih => cases s with
-    | nil => exact le_rfl
-    | cons b s => cases b with
-      | false => simp [countList]; omega
-      | true => have a := hb s; cases e : (read s).1 with
-        | none => simp only [e] at a; simp [countList,e]; omega
-        | some z => obtain ⟨v,t⟩ := z; simp only [e] at a; have b := ih t
-                    cases h : (countList read k t).1 with
-                    | none => simp only [h] at b; simp [countList,e,h]; omega
-                    | some p => obtain ⟨l,y⟩ := p; simp only [h] at b; simp [countList,e,h]; omega
-private def parsed (x : W) : Option (ℕ × ℕ × Catalog) × ℕ :=
-  let a := countNat x
-  match a.1 with
-  | none => (none,a.2)
-  | some (n,r) => let b := countNat r
-                  match b.1 with
-                  | none => (none,a.2+b.2)
-                  | some (k,t) =>
-                    let N := x.length
-                    let c := countList (countList (countList countLit N) N) N t
-                    (c.1.bind (fun (f,y) => if y.isEmpty && packet n k f == x then
-                        some (n,k,f) else none),
-                     a.2+b.2+c.2)
-private theorem parser_ok (x : W) : (parsed x).1 = decode x ∧ (parsed x).2 ≤ x.length+1 := by
-  let N := x.length; let R := countList (countList (countList countLit N) N) N
-  have readL (s : W) : (countLit s).1 = litRead s := by
-    cases s <;> simp [countLit,litRead,count_nat]
-  have dec (s : W) : (R s).1 = takeList (takeList (takeList litRead N) N) N s := by
-    simp only [R,counted,readL]
-  have limits := list_budget _ (list_budget _ (list_budget _ lit_budget N) N) N
-  have a := nat_budget x
-  cases ea : (countNat x).1 with
-  | none => simp only [ea] at a; simpa [parsed,decode,←count_nat,ea] using a
-  | some z => obtain ⟨n,r⟩ := z; have b := nat_budget r; simp only [ea] at a
-              cases eb : (countNat r).1 with
-              | none => simp only [eb] at b; simp [parsed,decode,←count_nat,ea,eb]; omega
-              | some p =>
-                obtain ⟨k,t⟩ := p; simp only [eb] at b; have c := limits t
-                have cap : (R t).2 ≤ t.length+1 := by
-                  dsimp only [R]; split at c <;> omega
-                constructor
-                · simp only [parsed,decode,←count_nat,ea,eb,Option.bind_eq_bind,Option.bind_some]
-                  change ((R t).1.bind _) = _; rw [dec]
-                · simp only [parsed,ea,eb]
-                  change (countNat x).2+(countNat r).2+(R t).2 ≤ x.length+1; omega
 private theorem plus {A} (c : A → ℕ) (a : A) (xs : List A) :
     total c (a::xs) = c a+1+total c xs := by
   simp only [total,List.map_cons,List.sum_cons]; omega
@@ -337,64 +236,6 @@ private theorem lift_cost {A B : Type} (g : A → B) (u : A → ℕ) (v : B → 
   | nil => simpa [total] using pos
   | cons a s ih => rw [List.map_cons,plus,plus,Nat.mul_add,Nat.mul_add,Nat.mul_one]
                    have ha := h a (by simp); have hs := ih (fun x hx => h x (by simp [hx])); omega
--- A full scan charges j+4 per literal with address j, plus each term's length and two
--- terminator/arity operations. These charges are independent of the challenge bits.
-private def termBill (t : List (ℕ × Bool)) := total litSize t + 2*t.length + 1
-private def bill : Catalog → ℕ
-  | [] => 1 | d::f => total termBill d + bill f + 3
-private theorem catalog_charge (f : Catalog) : bill f ≤ 5*mass f := by
-  have term (t : List (ℕ × Bool)) : termBill t ≤ 4 * total litSize t := by
-    have h := (total_bound litSize t).1
-    have hpos : 0 < total litSize t := Nat.zero_lt_succ _
-    dsimp [termBill]; omega
-  induction f with
-  | nil => simp [bill,mass,total]
-  | cons d f ih =>
-    have hd := lift_cost id (total litSize) termBill d 4 (by decide) (fun t _ => term t)
-    simp only [List.map_id] at hd
-    change total termBill d + bill f + 3 ≤ 5 * total (total (total litSize)) (d::f)
-    rw [plus]; change bill f ≤ 5 * total (total (total litSize)) f at ih; omega
-
-/-- **Audit one challenge without materializing the assignment universe.**
-Parse the two unary fields and the three nested lists using counted stream reads. On valid
-framing, charge a complete traversal of every DNF, with sequential access to challenge bit $j$
-charged $j+1$, even for unselected entries; allow for two full scans of the indexed catalog
-and mask and canonical re-encoding. Return the same verdict as the two-block predicate.
-This model counts stream operations and indexed word arithmetic, not Lean execution time.
-
-Source: Arora and Barak, 8 January 2007 joint draft, §5.2.2, Example 5.9, p. 95,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source states the quantified criterion. The stream-read and word-operation charges are
-defined here. -/
-@[no_expose] def audit (x u v : List Bool) : Bool × ℕ :=
-  let (z,c) := parsed x
-  let setup := 6*(x.length+1)^2
-  match z with | none => (false,c+setup)
-               | some (n,k,f) => (checked n k f u v,c+setup+bill f+2*(f.length+1)^2)
-
-/-- **Each verification branch has polynomial cost in the encoded instance size alone.**
-For every input word and every pair of attempted rows (with no length promise), the audit
-agrees with the verification predicate and costs at most $15(N+1)^2$ for $N$ input bits.
-Successful decoding bounds both catalog length and the total of all unary literal addresses
-by $N$. Extra row suffixes are never scanned: only positions addressed by the input are read.
-
-Source: explicit resource bound for the membership construction in Arora–Barak, 8 January 2007
-joint draft, §5.2.2, Example 5.9, p. 95, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-This is a two-quantifier verifier in the stated program model, not canonical TM class membership. -/
-theorem audit_bound (x u v : List Bool) : (audit x u v).1 = judge x u v ∧
-    (audit x u v).2 ≤ 15*(x.length+1)^2 := by
-  have eq := parser_ok x; cases h : (parsed x).1 with
-  | none =>
-    simp [audit,judge,←eq.1,h]; nlinarith only [eq.2,Nat.zero_le (x.length^2),Nat.zero_le x.length]
-  | some z => obtain ⟨n,k,f⟩ := z; have e := decode_sound (h ▸ eq.1.symm)
-              have len := packet_size n k f
-              have m := (total_bound (total (total litSize)) f).1
-              change f.length ≤ mass f at m; have bd := catalog_charge f
-              rw [e] at len
-              have sq := Nat.pow_le_pow_left (show f.length+1 ≤ x.length+1 by omega) 2
-              simp [audit,judge,←eq.1,h]
-              nlinarith only [eq.2,bd,sq,show mass f ≤ x.length by omega,
-                Nat.zero_le (x.length^2),Nat.zero_le x.length]
 
 private def keys (f : Catalog) := f.flatten.flatten.map Prod.fst
 private def renamed (ids : List ℕ) (d : List (List (ℕ × Bool))) :=
@@ -438,9 +279,10 @@ of literal occurrences. Size the universe by the occurrence count and clamp the 
 catalog length. Duplicate occurrences can leave holes but equal names retain equal addresses.
 Thus even an input naming one variable by a huge integer does not need a huge unary header.
 
-Source: size-control convention for the membership construction in Arora–Barak, joint 8 January
-2007 draft, §5.2.2, Example 5.9, p. 95, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-Variable renumbering and the packet representation are supplied here. -/
+Source: Arora–Barak, joint 8 January 2007 draft, §5.2.2, Example 5.9, p. 95,
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source defines the problem and states
+its $\Sigma_2^p$-completeness; the variable renumbering, the budget clamp and the packet
+representation are derived here. -/
 @[no_expose] def compact (k : ℕ) (f : Catalog) : List Bool :=
   packet (keys f).length (min k f.length) (f.map (renamed (keys f)))
 
@@ -503,10 +345,9 @@ private theorem key_bound (f : Catalog) : (keys f).length ≤ tokens f := by
 
 /-- **Compact encoding length is polynomial even for very large variable labels or budgets.**
 For every catalog and budget, without any well-formedness assumption, the compact packet has
-length at most $(L+4)^2$ where $L$ is its structural size. Every emitted address is bounded by
-the number of literal occurrences. This bound is on the resulting encoding, not a bit-time
-bound on computing a renaming; equivalence to the original problem uses the separate width
-and variable-range hypotheses of the preceding theorem.
+length at most $(L+4)^2$ where $L$ is its structural size. This bound is on the resulting
+encoding, not a bit-time bound on computing a renaming; equivalence to the original problem uses
+the separate width and variable-range hypotheses of the preceding theorem.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §5.2.2, Example 5.9, p. 95,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
