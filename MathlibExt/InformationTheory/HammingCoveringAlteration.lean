@@ -75,7 +75,7 @@ private theorem repair_regular {W : Type*} [Fintype W] [Nonempty W]
         (Finset.card_image_le : (Finset.univ.image b).card ≤ (Finset.univ : Finset (Fin m)).card)
     exact (Finset.card_union_le _ _).trans (Nat.add_le_add hinit hmiss)
 
--- A batch of floor(N/V)+1 independent choices at least halves the miss count.
+-- A batch of floor(N/V)+1 independent choices at least halves the expected miss count.
 private theorem halve_power {N V : ℕ} (hv : 0 < V) (hvN : V ≤ N) :
     2 * (N - V) ^ (N / V + 1) ≤ N ^ (N / V + 1) := by
   let a := N - V

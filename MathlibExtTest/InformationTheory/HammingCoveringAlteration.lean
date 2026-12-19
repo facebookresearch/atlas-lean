@@ -41,3 +41,13 @@ example : ∃ C : Finset (Fin 4 → Bool),
   change 16 ≤ C.card * 16 at hv
   refine ⟨C, hC, le_antisymm hu ?_⟩
   omega
+
+-- The batch bound at four bits and radius two: `N = 16`, `V = 11`, so a cover of at most
+-- `4 * (16 / 11 + 1) + 1 = 9` words exists.
+example : ∃ C : Finset (Fin 4 → Bool),
+    (∀ x, ∃ c ∈ C, hammingDist x c ≤ 2) ∧ C.card ≤ 9 := by
+  obtain ⟨-, -, hbatch⟩ := hamming_covering_alteration 4 2
+  obtain ⟨C, hC, hs⟩ := hbatch
+  have hball : (∑ j ∈ Finset.range (2 + 1), (4 : ℕ).choose j) = 11 := by decide
+  rw [hball] at hs
+  exact ⟨C, hC, hs⟩
