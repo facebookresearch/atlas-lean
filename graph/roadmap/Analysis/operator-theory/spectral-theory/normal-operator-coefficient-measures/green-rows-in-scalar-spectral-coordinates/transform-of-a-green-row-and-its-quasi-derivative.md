@@ -15,10 +15,8 @@ The two equalities are in $L^2(\mathbb R,d\mu)$. The derivative in the second in
 
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md): in the unitary representation the resolvent acts by the bounded spectral function $1/(\lambda-z)$.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the localized row pairing is continuous on square-integrable test data.
-
-## Expansion
-
-Attach the normalized resolvent pairing (9.59) first on compact spectral data, the continuity argument for every fixed spatial point, and its first-coordinate quasi-derivative version in the proof of Lemma 9.15, p. 236.
+- [Green-row pairing for compact spectral data](green-row-pairing-for-compact-spectral-data.md): identifies the row’s spectral pairing at each interior point and explains how compact tests determine its transform.
+- [Quasi-derivative of the compact spectral Green-row pairing](quasi-derivative-of-the-compact-spectral-green-row-pairing.md): differentiates the pairing, with cancellation of the moving-limit terms on the spatial side.
 
 ## Sources
 
