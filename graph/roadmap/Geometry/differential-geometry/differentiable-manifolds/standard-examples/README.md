@@ -8,3 +8,4 @@ Standard examples of manifolds: spheres, half-spaces, quadrants and intervals, r
 - [Smooth structure on Grassmannians](smooth-structure-on-grassmannians/README.md)
 - [Quotient manifolds](quotient-manifolds/README.md)
 - [Stereographic homeomorphism from the sphere minus two antipodal points onto punctured Euclidean space](sphere-punctured-two-homeo.md)
+- [The inclusion of the units of a complete normed algebra is smooth](the-inclusion-of-the-units-of-a-complete-normed/README.md)
