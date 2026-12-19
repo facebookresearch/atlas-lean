@@ -396,3 +396,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Walecki](walecki/README.md)
 - [Whitney Chromatic Polynomial](whitney-chromatic-polynomial/README.md)
 - [Zarankiewicz Pair Bounds](zarankiewicz-pair-bounds/README.md)
+- [Degree Power Bounds](degree-power-bounds/README.md)

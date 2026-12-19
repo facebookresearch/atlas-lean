@@ -44,7 +44,8 @@ RUBRICS = ["correctness", "reuse", "scope", "attribution", "api-design", "genera
 WIN = {"CRITICAL", "MAJOR"}
 LIVE = {"confirmed", "pr-open", "landed", "superseded"}   # confirmed and not since overturned
 REPO_SLUG = "facebookresearch/atlas-lean"
-SOURCE_ROOTS = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
+SOURCE_MODULES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains")
+SOURCE_ROOTS = tuple("library/" + root for root in SOURCE_MODULES)
 SOURCE_GLOBS = tuple(root + "/*.lean" for root in SOURCE_ROOTS)
 CLAIM_NAMESPACE = "refs/atlas-redteam-claims/"
 CLAIM_PREFIX = CLAIM_NAMESPACE + "redteam/"
@@ -53,7 +54,7 @@ SKEW = 60
 ERE_DEF = (r"^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|partial|"
            r"unsafe|nonrec|scoped|local)[[:space:]]+)*(def|abbrev|structure|class|inductive|opaque|"
            r"irreducible_def)[[:space:]]")
-ERE_IMPORT = r"^(public[[:space:]]+)?(meta[[:space:]]+)?import[[:space:]]+(all[[:space:]]+)?(" + "|".join(SOURCE_ROOTS) + r")\."
+ERE_IMPORT = r"^(public[[:space:]]+)?(meta[[:space:]]+)?import[[:space:]]+(all[[:space:]]+)?(" + "|".join(SOURCE_MODULES) + r")\."
 
 
 def die(msg, code=2):
@@ -259,7 +260,7 @@ def audit_inventory(repo, revision, path):
     if source.returncode or not os.path.isfile(os.path.join(repo, path)):
         die("%s is not checked out at %s" % (path, revision), 1)
     blob = source.stdout.strip()
-    module = path[:-5].replace("/", ".")
+    module = path.removeprefix("library/")[:-5].replace("/", ".")
     helper = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "inventory.lean"))
     env = {key: value for key, value in os.environ.items()
            if key not in ("LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LAKE_HOME", "ELAN_TOOLCHAIN")}
@@ -478,7 +479,7 @@ def cmd_next(a):
     for line in run(["git", "grep", "-h", "-E", ERE_IMPORT, a.ref, "--", *SOURCE_GLOBS],
                     cwd=repo, check=False).stdout.splitlines():
         mod = re.sub(r"^.*import\s+(?:all\s+)?", "", line).split()[0]
-        path = mod.replace(".", "/") + ".lean"
+        path = "library/" + mod.replace(".", "/") + ".lean"
         if path in files:
             files[path]["importers"] += 1
     for line in run(["git", "grep", "-c", "-E", ERE_DEF, a.ref, "--", *SOURCE_GLOBS],
