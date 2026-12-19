@@ -10,8 +10,7 @@ A primary submodule need not respect the grading. The first result keeps only th
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../lasker-noether-theorem.md)
 - [Minimal primary decompositions of ideals](../../primary-decomposition/minimal-decomposition.md)
 - [First uniqueness theorem for primary decomposition](../../primary-decomposition/first-uniqueness.md)
-- [The homogeneous core of an ideal](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/homogeneous-core.md)
-- [Homogeneous submodules in a compatibly graded semimodule](https://github.com/facebookresearch/atlas-lean/blob/eb6df8d2bbb7bbbc22fea9192be0a94b6ecb003d/graph/roadmap/Algebra/graded-structures/homogeneous-submodules-and-subsemirings/graded-submodule-data.md)
+- [The homogeneous core of an ideal](../../../commutative-rings/homogeneous-ideals-and-their-radicals/homogeneous-core.md)
 
 ## Sources
 

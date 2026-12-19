@@ -33,8 +33,7 @@ Start with an irredundant ungraded primary decomposition as in (18.21); the ungr
 
 ## Related results
 
-- [Homogeneous submodules in a compatibly graded semimodule](https://github.com/facebookresearch/atlas-lean/blob/eb6df8d2bbb7bbbc22fea9192be0a94b6ecb003d/graph/roadmap/Algebra/graded-structures/homogeneous-submodules-and-subsemirings/graded-submodule-data.md), for componentwise closure of a submodule.
-- [The radical of a homogeneous ideal is homogeneous](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/radical-preserves-homogeneity.md), for the radical step after the annihilator has been shown homogeneous.
+- [The radical of a homogeneous ideal is homogeneous](../../../commutative-rings/homogeneous-ideals-and-their-radicals/radical-preserves-homogeneity.md), for the radical step after the annihilator has been shown homogeneous.
 
 ## Sources
 

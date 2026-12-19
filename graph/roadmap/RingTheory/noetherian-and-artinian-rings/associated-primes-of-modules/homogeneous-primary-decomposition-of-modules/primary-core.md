@@ -4,7 +4,7 @@ Let $R=\bigoplus_{i\ge0}R_i$ be a Noetherian commutative ring with identity, and
 
 $$Q^*=\operatorname{span}_R\!\left(\bigcup_{j\in\mathbb Z}(Q\cap M_j)\right).$$
 
-Then $Q^*$ is primary in $M$. The input $Q$ need not be homogeneous: the generators used for $Q^*$ are the elements **already in** $Q$ that lie in a single degree, not all components of arbitrary elements of $Q$. Here a submodule $U$ is primary when the quotient $M/U$ has exactly one associated prime, where an associated prime is the annihilator of a nonzero element of that quotient.
+Then $Q^*$ is primary in $M$. The input $Q$ need not be homogeneous: the generators used for $Q^*$ are the elements **already in** $Q$ that lie in a single degree, not all components of arbitrary elements of $Q$. Here a submodule $U$ is primary when the quotient $M/U$ has exactly one associated prime, where an associated prime is a prime ideal of $R$ that equals the annihilator of some element of that quotient.
 
 ## Depends on
 
@@ -29,8 +29,7 @@ Supply the homogeneous-pair test (20.24) for the proper homogeneous submodule $Q
 
 ## Related results
 
-- [Testing membership in a submodule one degree at a time](https://github.com/facebookresearch/atlas-lean/blob/eb6df8d2bbb7bbbc22fea9192be0a94b6ecb003d/graph/roadmap/Algebra/graded-structures/homogeneous-submodules-and-subsemirings/submodule-membership.md), for testing membership by homogeneous components.
-- [The homogeneous core of an ideal](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/homogeneous-core.md), for the analogous construction on ideals rather than submodules.
+- [The homogeneous core of an ideal](../../../commutative-rings/homogeneous-ideals-and-their-radicals/homogeneous-core.md), for the analogous construction on ideals rather than submodules.
 
 ## Sources
 
