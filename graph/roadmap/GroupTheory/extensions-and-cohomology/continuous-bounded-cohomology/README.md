@@ -19,3 +19,7 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Restriction isomorphism in bounded cohomology for higher-rank lattices](bounded-cohomology-isomorphism-for-higher-rank-lattices.md)
 - [Monod's CAT(0) superrigidity theorem for irreducible lattices in products](geometric-superrigidity-for-lattices-in-products.md)
 - [Monod-Shalom orbit equivalence superrigidity via bounded cohomology](orbit-equivalence-superrigidity-via-bounded-cohomology.md)
+- [Weak-star bounded functions form a coefficient module](weak-star-bounded-functions-form-coefficient-module.md)
+- [Contracting homotopy for bounded cochains on a set](contracting-homotopy-for-bounded-cochains-on-a-set.md)
+- [Amenability of diagonal powers of an amenable set](amenability-of-diagonal-powers-of-an-amenable-set.md)
+- [Relative injectivity by stabilizer means](relative-injectivity-by-stabilizer-means.md)
