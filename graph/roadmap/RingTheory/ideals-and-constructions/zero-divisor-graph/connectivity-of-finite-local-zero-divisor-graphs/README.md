@@ -29,6 +29,7 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Noncompleteness when the maximal ideal has nonzero square](noncomplete-when-maximal-ideal-square-nonzero.md)
 - [Separating vertex sets in a zero-divisor graph](separating-vertex-sets.md)
 - [Inclusion-minimal edge cuts in a zero-divisor graph](inclusion-minimal-edge-cuts.md)
+- [An annihilator witness in a local principal ideal ring](principal-ideal-ring-annihilator-witness.md)
 
 ## Sources
 
