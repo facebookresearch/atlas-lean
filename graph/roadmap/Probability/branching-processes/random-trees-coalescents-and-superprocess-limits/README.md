@@ -15,3 +15,7 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Monotone coupling of Norris's truncated coalescents](norris-truncated-coalescent-coupling.md)
 - [Drift and quadratic variation of the truncated coalescent](norris-truncated-coalescent-martingale.md)
 - [Fourth-moment bound for super-Brownian test-function increments](super-brownian-fourth-moment-increment-bound.md)
+- [Brownian limit of the critical random graph breadth-first walk](brownian-limit-of-the-critical-random-graph-breadth-first-walk.md)
+- [Vague convergence of critical component start times and sizes](vague-convergence-of-critical-component-start-times-and-sizes.md)
+- [Large critical components meet an initial block of labels](large-critical-components-meet-an-initial-block-of-labels.md)
+- [Exponential graph construction of the multiplicative coalescent](exponential-graph-construction-of-the-multiplicative-coalescent.md)
