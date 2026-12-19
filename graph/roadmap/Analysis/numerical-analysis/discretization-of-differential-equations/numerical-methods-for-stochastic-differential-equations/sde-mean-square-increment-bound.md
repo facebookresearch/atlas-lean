@@ -1,6 +1,6 @@
 # Mean-square increments of solutions of Lipschitz SDEs
 
-Assume the setting of [Strong solutions of time-dependent Lipschitz SDEs with a random initial value](lipschitz-sde-with-random-initial-value.md): $T > 0$, a real Brownian motion $B$ with continuous paths on $[0, T]$, a real initial value $X_0$ independent of $B$ with $\mathbb{E}|X_0|^2 < \infty$, and continuous coefficients $a, b : [0, T] \times \mathbb{R} \to \mathbb{R}$ that are Lipschitz in $x$ with constant $L$ and satisfy $|a(t, x)|, |b(t, x)| \le L(1 + |x|)$. Let $X$ be the solution of $dX_t = a(t, X_t)\,dt + b(t, X_t)\,dB_t$ with initial value $X_0$.
+Assume the setting of [Strong solutions of time-dependent Lipschitz SDEs with a random initial value](lipschitz-sde-with-random-initial-value.md): $T > 0$, a real Brownian motion $B$ with continuous paths on $[0, T]$, a $\sigma$-algebra $\mathcal{G}$ independent of $B$ and a $\mathcal{G}$-measurable real initial value $X_0$ with $\mathbb{E}|X_0|^2 < \infty$, and continuous coefficients $a, b : [0, T] \times \mathbb{R} \to \mathbb{R}$ that are Lipschitz in $x$ with constant $L$ and satisfy $|a(t, x)|, |b(t, x)| \le L(1 + |x|)$. Let $X$ be the solution of $dX_t = a(t, X_t)\,dt + b(t, X_t)\,dB_t$ with initial value $X_0$.
 
 **Theorem.** There is a constant $C < \infty$ depending only on $L$ and $T$ such that
 
@@ -12,7 +12,7 @@ In particular, if $\mathbb{E}|X_0|^2 \le M$, then $\bigl(\mathbb{E}|X_t - X_s|^2
 
 The source's claims beyond the statement above.
 
-- Larsson (§1.1, Remark 4, (15)) notes that in the deterministic case $b = 0$ the same proof gives the pathwise Lipschitz bound $|X_t - X_s| \le C|t - s|$.
+- Larsson (§1.1, Remark 4, (15)) notes that in the deterministic case $b = 0$ the same proof gives the pathwise Lipschitz bound $|X_t - X_s| \le C|t - s|$. He does not say on what $C$ depends there; the bound is pathwise, and for a random initial value the constant may depend on the sample.
 
 ## Depends on
 
