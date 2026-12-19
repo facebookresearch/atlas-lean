@@ -11,7 +11,7 @@ Let $U(s)\psi(x)=e^{-ns/2}\psi(e^{-s}x)$ on $L^2(\mathbb R^n)$, and write $U(s)=
 ## Proof depends on
 
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the polar radial factor becomes $e^{n\rho}\,d\rho$, so its square root is absorbed into the log-radius profile.
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../fourier-transform/agreement-with-the-angular-fourier-integral.md)
 
 ## Expansion
 

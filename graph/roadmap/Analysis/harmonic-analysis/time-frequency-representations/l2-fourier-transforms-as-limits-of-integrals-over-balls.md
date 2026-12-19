@@ -44,4 +44,4 @@ Attach Driver’s simultaneous $L^1$ and $L^2$ mollification of the ball cutoff 
 
 ## Related topics
 
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the one-dimensional agreement result for data in both spaces.
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../fourier-transform/agreement-with-the-angular-fourier-integral.md): the one-dimensional agreement result for data in both spaces.

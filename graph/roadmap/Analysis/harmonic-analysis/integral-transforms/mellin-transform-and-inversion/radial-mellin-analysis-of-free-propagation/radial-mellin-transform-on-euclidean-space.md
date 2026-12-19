@@ -11,7 +11,7 @@ The integral can be read first for smooth functions compactly supported away fro
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Real $n$-space with the Euclidean norm](../../../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the unitary angular-frequency transform here divides the unnormalized Fourier integral in this reference by $\sqrt{2\pi}$.
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../fourier-transform/agreement-with-the-angular-fourier-integral.md): the unitary angular-frequency transform here divides the unnormalized Fourier integral in this reference by $\sqrt{2\pi}$.
 
 ## Sources
 

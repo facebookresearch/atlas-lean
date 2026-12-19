@@ -17,4 +17,4 @@ For $n\ge1$, take complex $L^2(\mathbb R^n)$ with Lebesgue measure. On Schwartz 
 
 ## Related topics
 
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../fourier-transform/agreement-with-the-angular-fourier-integral.md)
