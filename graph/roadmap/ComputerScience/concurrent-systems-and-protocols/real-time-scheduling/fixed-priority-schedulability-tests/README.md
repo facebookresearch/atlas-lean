@@ -1,5 +1,6 @@
 # Fixed-priority schedulability tests
 
+- [Feasibility examples for the critical instant theorem](critical-instant-feasibility-examples.md)
 - [Response-time analysis for fixed-priority periodic tasks](response-time-analysis-for-fixed-priority-periodic-tasks.md)
 - [Convergence of the response-time iteration](convergence-of-the-response-time-iteration.md)
 - [Releases of a sporadic task in a window](releases-of-a-sporadic-task-in-a-window.md)
