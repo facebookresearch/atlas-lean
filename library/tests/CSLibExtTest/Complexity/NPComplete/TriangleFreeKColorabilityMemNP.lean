@@ -26,5 +26,3 @@ example : hasTriangle (delimit (delimit [] ++ [false]) ++
 -- Three incident edges do not suffice: the leaves of this star are pairwise nonadjacent.
 example : hasTriangle (bitEncode ([(0, 1), (0, 2), (0, 3)] : List (ℕ × ℕ))) = false := by
   decide
-
-#print axioms triangleFreeKColorability_mem_NP
