@@ -85,3 +85,15 @@ example (c : Sym2 Bool → ℝ) : replacement (routes (⊤ : SimpleGraph Bool) f
   cases hx : replacement (routes (⊤ : SimpleGraph Bool) false true) c s(false, true) with
   | none => rfl
   | some d => have no := h.mp ⟨d, hx⟩; rw [eq, reachable_bot] at no; contradiction
+
+-- A single route consisting of edge `0`: the procured indispensable edge has no finite transfer
+-- (`none`), while the unused edge `1` receives `some 0`.
+private def single : Finset (Finset (Fin 2)) := {{0}}
+
+example (c : Fin 2 → ℝ) : Cheapest single c {0} ∧ transfer single c {0} 0 = none ∧
+    transfer single c {0} 1 = some 0 := by
+  have h := (indispensable single (by decide) c 0 (by decide)).1
+  refine ⟨⟨by decide, fun B hB => ?_⟩, ?_, ?_⟩
+  · rw [show B = {0} by simpa [single] using hB]
+  · simp [transfer, h]
+  · simp [transfer]

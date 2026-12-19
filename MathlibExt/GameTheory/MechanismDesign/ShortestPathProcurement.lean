@@ -67,9 +67,12 @@ noncomputable def replacement (F : Finset (Finset E)) (c : E → ℝ) (e : E) : 
   if h : D.Nonempty then some ((D.image (fun B => ∑ a ∈ B, c a)).min' (h.image _)) else none
 
 /-- **Critical transfer to a procured link.**
-An unused link receives zero. For a winner, subtract the other winning links' combined
-report from the minimum cost of a route avoiding the winner. If no such route exists the
-transfer is left unspecified, not silently replaced by zero or a finite reserve.
+Given a family of routes, real reports $c$, a selected route $W$ and a link $e$: if $e\notin W$
+the transfer is `some 0`. If $e\in W$ it is `some` $(d-\sum_{a\in W,\,a\ne e}c_a)$, where $d$ is
+the minimum reported cost of a route of the family avoiding $e$, and `none` if no route avoids
+$e$. Reports are arbitrary real numbers, so a finite transfer can be negative: positive values
+are paid to the link's owner and negative values are paid by it. This is a signed model, not
+one of nonnegative monetary bids.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.2, p. 285 (pay the critical bid). The finite externality formula, strict threshold implications and missing-alternative convention are proved here. -/
 noncomputable def transfer (F : Finset (Finset E)) (c : E → ℝ) (W : Finset E) (e : E) : Option ℝ :=
@@ -211,10 +214,11 @@ theorem winning_supremum (F : Finset (Finset E)) (c : E → ℝ) (e : E) {d k : 
   exact hpx.not_ge (ub (show x ∈ {y | e ∈ choose y} from (rule x _ (h x)).1 hx))
 
 /-- **Indispensable edges have no finite maximum winning report.**
-If every available route needs the same link and at least one route exists, a cheapest route
-containing that link exists at every finite replacement report. Thus no unbounded real bid
-can be designated its largest winning report. The extractor returns no finite critical
-payment in this case; no cap or outside procurement option is imposed.
+Let a nonempty finite family of routes all contain the link $e$, and fix real reports $c$.
+Then no route avoids $e$, so `replacement` returns `none`; and for every real $x$ there are a
+report $y>x$ for $e$ and a cheapest route $W$ at the reports $c$ with $e$'s report replaced by
+$y$ such that $e\in W$ and the transfer to $e$ is `none`. In particular the reports at which
+$e$ is procured are unbounded above, so there is no largest one.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.2, p. 285 (maximum winning report rule). The no-replacement qualification and explicit impossibility of a finite maximum are proved here. -/
 theorem indispensable (F : Finset (Finset E)) (ne : F.Nonempty) (c : E → ℝ) (e : E)
