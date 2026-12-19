@@ -13,9 +13,14 @@ Equivalently, $H^{0,1}_{\bar\partial}(U)=0$: every smooth form $g\,d\bar z$ is c
 - [The Wirtinger derivative with respect to z̄](../hartogs-extension-theorem/bar-deriv.md): the operator here is the barred Wirtinger derivative in one complex variable.
 - [Dolbeault complex and cohomology](../../../../AlgebraicGeometry/hodge-theory/kahler-hodge-theory/dolbeault-complex-and-cohomology.md): there are no $(0,2)$-forms in one complex dimension. Thus $H^{0,1}$ is the space of smooth $(0,1)$-forms modulo barred differentials of smooth functions.
 
+## Proof depends on
+
+- [A bounded-domain area integral solves the scalar barred equation in the interior](dolbeault-exactness-on-product-discs/area-primitive-on-a-bounded-open-set.md): Lebl's Lemma 4.4.6 (p. 141), which solves the equation near each compact set of the exhaustion.
+- [Runge’s theorem with prescribed pole locations](../../cauchy-theory/meromorphic-functions-on-the-riemann-sphere/rational-approximation-with-prescribed-poles/runge-approximation-with-prescribed-poles.md): applied on each compact set of the exhaustion with poles outside $U$ (Lebl states it as Theorem B.30, p. 213).
+
 ## Expansion
 
-Lebl poses the global proof as an exercise in Exercise 4.4.19 (p. 145). Attach the bounded-domain solution of Lemma 4.4.6 (p. 141), Runge's theorem with poles in a prescribed set (Theorem B.30, p. 213), a compact exhaustion of the domain in which every component of the complement of each compact set in the Riemann sphere meets the complement of the domain (Lebl, *Guide to Cultivating Complex Analysis*, Lemma 9.2.5, p. 213), and a proof of the theorem from these inputs.
+Lebl poses the global proof as an exercise in Exercise 4.4.19 (p. 145). Still missing: a compact exhaustion of the domain in which every component of the complement of each compact set in the Riemann sphere meets the complement of the domain (Lebl, *Guide to Cultivating Complex Analysis*, Lemma 9.2.5, p. 213), and the assembly of one global solution from the local ones by successive holomorphic corrections.
 
 ## Related topics
 
