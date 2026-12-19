@@ -115,12 +115,12 @@ erasures in total over the source words. It attains equality exactly when each m
 a fiber of size `2^t` and erases `t` coordinates. In particular the minimum expected number
 of erasures is `t`, including at zero rate and at full rate.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise V.8, p. 546, asks for the zero-rate threshold and rate–distortion
-function for fair bits when erasure costs one and an incorrect reproduction costs infinity.
-Here the uniform source charges every word, so finite distortion requires correctness on every
-nonerased coordinate. The finite-block optimum and its equality criterion are proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(Exercise V.8, p. 546)][polyanskiy2024itbook]. The exercise asks for the zero-rate threshold and
+rate–distortion function for fair bits when erasure costs one and an incorrect reproduction costs
+infinity. Here the uniform source charges every word, so finite distortion requires correctness
+on every nonerased coordinate. The finite-block optimum and its equality criterion are proved
+here. -/
 public theorem fixed_length_erasure_distortion (k t : ℕ) :
     let E := fun z : Fin (k + t) → Option Bool => (Finset.univ.filter fun i => z i = none).card
     let valid := fun (f : (Fin (k + t) → Bool) → Fin k → Bool)

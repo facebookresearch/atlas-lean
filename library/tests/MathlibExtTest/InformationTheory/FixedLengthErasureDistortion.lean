@@ -34,7 +34,7 @@ example :
   exact ((fixed_length_erasure_distortion 2 1).2 enc dec hv).2.mpr cells
 
 -- At length three with just one stored bit, any valid code with an
--- underused message pays STRICTLY more than two erasures per source word.
+-- underused message pays strictly more than two erasures on average per source word.
 example (f : (Fin 3 → Bool) → Fin 1 → Bool)
     (g : (Fin 1 → Bool) → Fin 3 → Option Bool)
     (hv : ∀ x i, g (f x) i = none ∨ g (f x) i = some (x i))
