@@ -1,6 +1,7 @@
 # Bag containment of conjunctive queries implies set containment, but not conversely
 
-For conjunctive queries $Q$ and $Q'$:
+For range-restricted conjunctive queries $Q$ and $Q'$ over the same schema with the same output
+arity:
 
 1. if $Q$ is bag contained in $Q'$, then $Q$ is contained in $Q'$ under set semantics, that is, on
    every database whose relations are sets, every answer tuple of $Q$ is an answer tuple of $Q'$;
@@ -33,4 +34,4 @@ atoms of $Q$ have the same relation name (Theorem 4.6); and that the converse fa
 
 ## Sources
 
-- Surajit Chaudhuri and Moshe Y. Vardi, "Optimization of Real Conjunctive Queries", Proceedings of the Twelfth ACM SIGACT-SIGMOD-SIGART Symposium on Principles of Database Systems (PODS 1993), pp. 59–70, <https://doi.org/10.1145/153850.153856>; §4.1, Proposition 4.1 and Example 4.2 (p. 63), and §4.2, Propositions 4.3 and 4.4, Theorem 4.6 and Example 4.7 (pp. 63–64), in the copy at <https://web.cs.ucdavis.edu/~green/courses/ecs289f-w10/p59-chaudhuri.pdf>.
+- Surajit Chaudhuri and Moshe Y. Vardi, "Optimization of Real Conjunctive Queries", Proceedings of the Twelfth ACM SIGACT-SIGMOD-SIGART Symposium on Principles of Database Systems (PODS 1993), pp. 59–70, <https://doi.org/10.1145/153850.153856>; §4.1, Proposition 4.1 and Example 4.2 (p. 63), and §4.2, Proposition 4.4, Theorem 4.6 and Example 4.7 (pp. 63–64), in the copy at <https://web.cs.ucdavis.edu/~green/courses/ecs289f-w10/p59-chaudhuri.pdf>.

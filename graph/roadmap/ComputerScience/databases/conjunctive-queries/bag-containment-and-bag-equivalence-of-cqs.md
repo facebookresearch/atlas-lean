@@ -12,15 +12,6 @@ over that schema.
 - $Q$ is **bag-set contained** in $Q'$, written $Q \le_{bs} Q'$, if $|t|_{Q(D)} \le |t|_{Q'(D)}$ for
   every tuple $t$ and every database $D$ whose relations are sets (bag-set semantics).
 
-**Other settings.** The pages on the undecidability of bag containment, which link this page, work
-in a wider setting: Boolean queries that may contain constants and, on some of these pages,
-inequalities, evaluated on finite relational structures whose relations are sets, by counting the
-homomorphisms into the structure that fix the constants, with inequalities read over the whole
-domain of the structure. Each of those pages states its own setting. For a Boolean query without
-constants or inequalities every variable occurs in a body atom, so such a homomorphism is an
-assignment mapping in the sense of the linked bag semantics page, and its count is the bag-set value
-defined there.
-
 ## Depends on
 
 - [Bag semantics of conjunctive queries](bag-semantics-of-conjunctive-queries.md)
