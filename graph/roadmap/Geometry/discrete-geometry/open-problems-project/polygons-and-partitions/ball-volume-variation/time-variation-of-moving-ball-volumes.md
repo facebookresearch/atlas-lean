@@ -13,9 +13,19 @@ where the wall measure is Euclidean volume in the equal-power hyperplane.
 - [Euclidean volume](../../../../convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md), in the ambient space and in the wall hyperplanes.
 - [Csikós’s Dirichlet–Voronoi walls](csikos-dirichlet-voronoi-walls.md).
 
+## Proof depends on
+
+- [Spherical boundary flux of a moving-ball union](spherical-boundary-flux-of-a-moving-ball-union.md), for differentiability and equation (1). Distinct centers imply distinct balls of positive radius.
+- [Wall balance for a truncated Dirichlet–Voronoi cell](wall-balance-for-a-truncated-dirichlet-voronoi-cell.md), for the signed replacement of each spherical flux by its incident wall fluxes.
+- Differentiation of the Euclidean norm at a nonzero vector. The two ordered contributions of each wall combine into the derivative of the distance between its two centers.
+
 ## Expansion
 
-Separate the boundary-flux formula (1) from the use of the divergence theorem to replace the spherical boundary integrals by wall integrals in the proof of (3). The companion [intersection formula](time-variation-of-moving-ball-intersection.md) uses farthest-point walls and an opposite sign.
+Separate the remaining analytic prerequisites of the spherical-flux formula from the facet and normal prerequisites of the wall balance. In the final sum each symmetric wall is counted once, with the positive union sign.
+
+## Related results
+
+- The companion [intersection formula](time-variation-of-moving-ball-intersection.md) uses farthest-point walls and an opposite sign.
 
 ## Sources
 
