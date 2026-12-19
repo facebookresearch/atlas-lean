@@ -22,6 +22,15 @@ In contrast, a homogeneous Neumann condition on $u$ becomes $v_x+av=0$ for the h
 - [The time-scaled heat solution is smooth for exponentially growing data](heat-solution-cont-diff-on-scaled-of-exp.md)
 - [Initial trace of the time-scaled heat solution for exponentially growing data](heat-solution-tendsto-zero-scaled-of-exp.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the constant-drift diffusion equation $u_t+cu_x=ku_{xx}$;
+- the substitution $u=e^{ax-ka^2t}v$ with $a=c/(2k)$, under which $u$ solves that equation exactly when $v$ solves $v_t=kv_{xx}$;
+- odd reflection for the heat equation on the half-line: the heat convolution of odd continuous bounded data vanishes at $x=0$;
+- odd $2L$-periodic reflection for the heat equation on $(0,L)$: the heat convolution of such data vanishes at $x=0$ and $x=L$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=133), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Chapter 3, Problem 6(c–e), printed pp. 122–123, with drift equation (7) on p. 122, for the setting: the equation $u_t+cu_x=ku_{xx}$ with homogeneous Dirichlet conditions on a half-line or an interval. The main result is derived here.
