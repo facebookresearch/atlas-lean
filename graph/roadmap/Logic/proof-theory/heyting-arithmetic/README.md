@@ -10,7 +10,7 @@ Intuitionistic first-order arithmetic: its definition, its disjunction and exist
 - [Program evaluation is partial recursive](program-evaluation-is-partial-recursive.md)
 - [Partial recursive functions are exactly the functions computed by programs](partial-recursive-iff-program.md)
 - [Kleene realizability](kleene-realizers.md)
-- [Every formula provable in Heyting arithmetic is realizable](every-formula-provable-in-heyting-arithmetic-is-realizable.md)
+- [Soundness of Kleene realizability for Heyting arithmetic](realizability-soundness/README.md)
 - [Realizer of the axiom scheme A → B → A](realizer-of-the-first-implicational-axiom-scheme.md)
 - [Realizer of the axiom scheme (A → B → C) → (A → B) → A → C](realizer-of-the-second-implicational-axiom-scheme.md)
 - [No number realizes ⊥](no-number-realizes-falsum.md)

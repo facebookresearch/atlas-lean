@@ -7,6 +7,7 @@ Recursive and recursively enumerable predicates and their closure properties, th
 - [Primitive recursive functions](primitive-recursive-functions/README.md)
 - [The Ackermann function](the-ackermann-function/README.md)
 - [Parametrized s-m-n theorem](exists-computable-code.md)
+- [Kleene's enumeration and s-m-n theorems](kleene-normal-form-and-smn-theorem.md)
 - [Computable functions are closed under composition](computable-functions-are-closed-under-composition.md)
 - [Blum-Shub-Smale machine execution](blum-shub-smale-machine-execution/README.md)
 - [Busy beaver](busy-beaver/README.md)
