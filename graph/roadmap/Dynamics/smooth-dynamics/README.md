@@ -34,3 +34,4 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 ## The fold of the zeros of a one-parameter family
 
 - [Fold of the zeros of a one-parameter family](saddle-node-zeros.md)
+- [Limit sets with varying initial points](limit-sets-with-varying-initial-points/README.md)
