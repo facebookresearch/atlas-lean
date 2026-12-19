@@ -17,19 +17,22 @@ namespace InformationTheory
 
 open Matrix Real Finset
 
-/-- **Logit coordinates absorb the inverse-mass factors of a Dirichlet density.**
-Use one reference category of logit zero and finitely many other categories with real logits
-$z_i$. Normalize the weights $1,e^{z_i}$ to probabilities $p_0,p_i$. The determinant of the
-Jacobian of the nonreference probabilities with respect to the free logits is
-$p_0\prod_i p_i$. Thus a Dirichlet density proportional to $\prod_j p_j^{\alpha_j-1}$ becomes
-proportional to $\prod_j p_j^{\alpha_j}$ in these coordinates. The shapes are positive for
-a Dirichlet law; the pointwise density-factor identity also holds for real exponents.
+/-- **The reference-logit softmax Jacobian absorbs the inverse-mass factors of Dirichlet weights.**
+Let $I$ be a finite type. Use one reference category of logit zero and real logits $z_i$ for
+$i\in I$. Put $Z=1+\sum_i e^{z_i}$, $p_i=e^{z_i}/Z$ and $p_0=1/Z$. Let $J$ be the matrix of
+partial derivatives $\partial p_i/\partial z_j$ for $i,j\in I$, taken at $z$. Then
+$\det J=p_0\prod_i p_i$, and for all real exponents $\alpha_i$ and $a$ (real powers of the
+positive numbers $p_0,p_i$),
+$\det J\cdot p_0^{a-1}\prod_i p_i^{\alpha_i-1}=p_0^{a}\prod_i p_i^{\alpha_i}$.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
-Learning*, author edition of August 16, 2024, §13.4, (13.16), p. 250, gives the Dirichlet
-density in simplex coordinates for positive shapes. The reference-logit Jacobian and the
-transformed power identity, including the pointwise real-exponent form, are proved here.
+University Press (2003), online version 7.2, fourth printing (March 28, 2005), §23.5, the
+softmax-basis paragraph, (23.30)–(23.34), pp. 316–317, gives the Dirichlet density in the
+softmax basis with centered logits. Y. Polyanskiy
+and Y. Wu, *Information Theory: From Coding to Learning*, author edition of August 16, 2024,
+§13.4, (13.16), p. 250, gives the Dirichlet density in simplex coordinates for positive
+shapes. The reference-logit Jacobian, its determinant and the power identity, including the
+real-exponent form, are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
 are this formalization’s own. -/
 public theorem dirichlet_logit_volume {I : Type*} [Fintype I] [DecidableEq I] (z : I → ℝ)
