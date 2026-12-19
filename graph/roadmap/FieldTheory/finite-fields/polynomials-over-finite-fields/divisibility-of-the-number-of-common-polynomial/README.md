@@ -4,7 +4,7 @@ Let $K$ be a finite field of characteristic $p$ and $I$ a finite variable set, b
 
 ## Idea
 
-The common-zero count sums over a finite grid. The degree bound is imposed on the family as a whole, not independently on each equation.
+Write $q=|K|$. At a common zero, every factor of $\prod_{j\in S}(1-f_j(x)^{q-1})$ is one. At any other point, some $f_j(x)$ is nonzero, so its $(q-1)$st power is one and that factor vanishes. Summing the product over $K^I$ therefore counts the common zeros in $K$. The [degree estimate in the proof](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/ChevalleyWarning.lean#L109 "char_dvd_card_solutions_of_sum_lt") makes this sum zero in $K$, so the integer count is divisible by $p$.
 
 ## Statements
 
