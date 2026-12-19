@@ -9,7 +9,9 @@
 - [Transport in a type family](transport-in-a-type-family.md)
 
 - [Henkin semantics for second-order logic](henkin-semantics-for-second-order-logic.md)
+- [Second-order logic: syntax, full semantics and general models](second-order-logic-and-general-models/README.md)
 - [Henkin completeness of Church's simple type theory](henkin-completeness-of-church-s-simple-type-theory.md)
+- [Church's simple type theory](church-s-simple-type-theory/README.md)
 
 - [Higher-order unification](higher-order-unification/README.md)
 - [Kan filling in cubical type theories](kan-filling-in-cubical-type-theories/README.md)
