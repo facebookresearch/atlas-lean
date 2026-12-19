@@ -27,10 +27,15 @@ Equivalently, $G$ is amenable if and only if the $2n$-step return probability $p
 
 - [Reiter's condition P_p characterizing amenability](reiter-condition-for-amenability.md)
 - [A finitely generated group admits a left-invariant mean if and only if it satisfies the Følner condition](../invariant-means/invariant-means-and-the-folner-condition.md)
+- [Symmetric random walk averaging is a self-adjoint contraction](symmetric-random-walk-self-adjoint-contraction.md)
+- [Norm-one Markov averaging has nonnegative approximate fixed vectors](norm-one-markov-averaging-nonnegative-approximate-fixed-vectors.md)
+- [Almost fixed vectors for Markov averaging are almost invariant under translations](markov-almost-fixed-vectors-are-almost-invariant.md)
+- [Even-step return probabilities determine the Markov operator norm](even-step-return-probabilities-determine-markov-norm.md)
 
 ## Expansion
 
-Split out: (1) self-adjointness of $M_S$ and the bound $\|M_S\| \le 1$; (2) the forward direction from Reiter's condition $(P_2)$; (3) the converse direction, from $\|M_S\| = 1$ to Reiter's condition $(P_2)$; (4) the identification of $\|M_S\|$ with $\limsup_{n \to \infty} p^{(2n)}(1,1)^{1/(2n)}$.
+
+The linked lemmas establish self-adjointness and contractivity of $M_S$, pass from norm one through nonnegative approximate fixed vectors to the almost invariant vectors of Reiter's condition $(P_2)$, and identify the norm with the even-step return rate. The remaining split is the forward averaging estimate from $(P_2)$ to $\|M_S\|=1$.
 
 ## Sources
 
