@@ -24,7 +24,8 @@ Fix a perfect assignment and index sellers by their assigned buyers, so $V_{ii}$
 value to split on pair $i$. The coordinates $p_i$ are seller payoffs and $V_{ii}-p_i$
 are buyer payoffs. Each outside option excludes that pair and allows walking away for zero.
 A single update shares the net gain over the two outside options equally. With the stated
-initial inequalities, a fair schedule gives monotone convergence, not finite termination.
+initial inequalities, a fair schedule gives monotone convergence, with no guarantee of finite
+termination.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Definition 17.5.3, Theorem 17.5.5 and Lemma 17.5.6,

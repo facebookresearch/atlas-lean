@@ -61,7 +61,7 @@ example : IsLeast {p | Stable V p} (vec 0 0) := by
     fun i j => by cases i <;> cases j <;> norm_num [V, vec]⟩, ?_⟩
   intro p hp i; cases i <;> apply hp.seller
 
-example (n : ℕ) : ¬ Balanced V (sweep^[n] (vec 0 0)) := by
+private theorem never_balanced (n : ℕ) : ¬ Balanced V (sweep^[n] (vec 0 0)) := by
   have cert (m : ℕ) : ∃ x y : ℝ, 2 ≤ y ∧ y < 7 / 3 ∧ sweep^[m + 1] (vec 0 0) = vec x y := by
     induction m with
     | zero => exact ⟨1 / 2, 2, le_rfl, by norm_num, start⟩
@@ -82,6 +82,30 @@ example (n : ℕ) : ¬ Balanced V (sweep^[n] (vec 0 0)) := by
     have eq' : sweep (vec x y) = vec x y := by rw [sweep, unchanged, unchanged]
     rw [pair_sweep _ _ yl (by linarith)] at eq'
     have f := congrFun eq' true; dsimp [vec] at f; linarith
+
+-- The alternating schedule selects pair `false` at even times and pair `true` at odd times.
+private def alt (n : ℕ) : Bool := decide (n % 2 = 1)
+
+-- It is fair: each pair is selected arbitrarily late.
+example : ∀ i n, ∃ m ≥ n, alt m = i := by
+  intro i n; cases i
+  · exact ⟨2 * n, by omega, by simp [alt]⟩
+  · exact ⟨2 * n + 1, by omega, by simp [alt, Nat.add_mod]⟩
+
+-- The public recurrence `run`, started at time zero, agrees at time `2 * n` with `n` sweeps.
+private theorem run_even (p : Bool → ℝ) (n : ℕ) : run V p alt (2 * n) = sweep^[n] p := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, Function.iterate_succ_apply', ← ih]
+    have h0 : alt (2 * n) = false := by simp [alt]
+    have h1 : alt (2 * n + 1) = true := by simp [alt, Nat.add_mod]
+    change step V (step V (run V p alt (2 * n)) (alt (2 * n))) (alt (2 * n + 1)) = _
+    rw [h0, h1]; rfl
+
+-- So the fair alternating run from the lowest prices is not balanced at any even time.
+example (n : ℕ) : ¬ Balanced V (run V (vec 0 0) alt (2 * n)) := by
+  rw [run_even]; exact never_balanced n
 
 example (c : ℝ) (lo : 0 ≤ c) (hi : c ≤ 2) : Balanced (fun _ _ : Bool => 2) (fun _ => c) := by
   refine ⟨⟨fun _ => lo, fun _ => hi, fun _ _ => by linarith⟩, fun i => ?_⟩
