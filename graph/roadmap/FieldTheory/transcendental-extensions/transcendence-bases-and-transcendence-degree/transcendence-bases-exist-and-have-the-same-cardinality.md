@@ -1,16 +1,7 @@
 # Transcendence bases exist and any two have the same cardinality
 
-Let $E/F$ be a field extension. Then $E$ has a transcendence basis over $F$, and any two transcendence bases of $E$
+Let $E/F$ be a field extension. Then $E$ has a [transcendence basis](transcendence-basis.md) over $F$, and any two transcendence bases of $E$
 over $F$ have the same cardinality, whether they are finite or infinite.
-
-## Depends on
-
-- [Transcendence basis](transcendence-basis.md)
-
-## Proof depends on
-
-- [A transcendence basis between an independent set and a generating set](transcendence-basis-between-an-independent-set-and-a-generating-set.md)
-- [Transitivity of integrality](../../../RingTheory/integral-extensions/integrality-transitive.md)
 
 ## Remarks
 
