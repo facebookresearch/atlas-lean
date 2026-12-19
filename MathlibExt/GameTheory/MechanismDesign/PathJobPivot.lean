@@ -209,7 +209,7 @@ Fix a designated job of value $v$ on a finite path and both outward lists of riv
 Run the backtracking selector anew for each possible central report. Charge a selected job
 the sum of the two incoming bids and charge a skipped job zero. Truthful utility is exactly
 $\max(0,v-p)$ at this price $p$, and no unilateral numerical report gives more. At a tie
-either efficient decision gives the same zero utility. The conclusion includes end jobs.
+$v = p$ the truthful utility is zero. The conclusion includes end jobs.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, (15.2), p. 269, and Exercise 15.3(a)–(b), p. 285. Truthfulness and the utility identity for the coherent backtracking allocation, not an identification of all its tie choices with local link awards, are proved here. -/
 theorem optimal_incentives (L R : List ℝ) (v : ℝ) : let p := message L + message R
@@ -353,7 +353,7 @@ Fix all reports to either side of a job and a nonnegative central report $x$. Fo
 left-strict, right-weak comparisons, the first job wins a threshold tie, while every job
 with a left neighbor loses that tie. Above the sum of the incoming bids it wins, below it
 loses. With one consistent report in both passes, truth therefore yields the best possible
-utility against fixed rival reports, even though this allocation need not maximize welfare.
+utility against fixed rival reports.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.3(b), p. 285 (consistent-report incentives and given comparisons). The precise boundary classification and attained fixed-value utility are proved here. -/
 theorem link_threshold (L R : List ℝ) : let p := message L + message R
@@ -382,8 +382,9 @@ theorem link_threshold (L R : List ℝ) : let p := message L + message R
 /-- **Agreement of the printed and coherent decisions away from a threshold tie.**
 At any designated job with a nonnegative report different from its total incoming bid, the
 independent link decisions and the single backtracked optimum give it exactly the same
-allocation. Thus any discrepancy between the two masks must occur at a marginally indifferent
-job. This statement includes endpoints and permits arbitrary ties elsewhere on the path.
+allocation. Thus at a job with a nonnegative report the two masks can disagree only when the
+report equals its total incoming bid. This statement includes endpoints and permits arbitrary
+ties elsewhere on the path.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 15.3(a), p. 285 (local awards and welfare question). The off-threshold agreement between the two different selectors is proved here. -/
 theorem agree_off_tie (L R : List ℝ) (x : ℝ) (hx : 0 ≤ x) (hne : x ≠ message L + message R) :
