@@ -9,10 +9,10 @@ Let $H_0=-\Delta$ in complex $L^2(\mathbb R^n)$, with domain $H^2(\mathbb R^n)$,
 ## Proof depends on
 
 - [Almost everywhere bound for a multiplication operator](../../../integral-and-multiplication/multiplication-operators-on-l/norm-lp-mul-clm-apply-le-of-ae-bound.md): smooth spatial cutoffs are bounded multipliers. Compare a cutoff which vanishes inside half the radius and is one from the radius onward with the two indicator cutoffs.
-
-## Expansion
-
-Attach the scaled-cutoff resolvent commutator estimate and its iteration in the proof of Lemma 12.7, p. 289, and (2.84) to transport the output cutoff to a different free resolvent point.
+- [Smooth cutoffs bracket the exterior resolvent tails](smooth-cutoffs-bracket-the-exterior-resolvent-tails.md)
+- [Scaled cutoff commutator bounds the difference of smooth tail norms](scaled-cutoff-commutator-bounds-the-difference-of-smooth-tail-norms.md)
+- [Two cutoff steps control the smooth input tail](two-cutoff-steps-control-the-smooth-input-tail.md)
+- [The smooth output tail is controlled at another resolvent point](smooth-output-tail-control-at-another-resolvent-point.md)
 
 ## Sources
 
