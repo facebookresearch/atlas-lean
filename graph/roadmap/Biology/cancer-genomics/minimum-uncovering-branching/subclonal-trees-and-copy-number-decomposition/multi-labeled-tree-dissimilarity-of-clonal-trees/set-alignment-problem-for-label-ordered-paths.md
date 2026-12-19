@@ -1,21 +1,39 @@
-# Set alignment problem for label-ordered paths
+# Optimal weak label-set alignment score
 
-**Problem.** Let $S_1,\dots,S_n$ and $P_1,\dots,P_m$ be two ordered sequences of sets over a label universe $L$ such that every label lies in exactly one $S_i$ and exactly one $P_j$; write $f(u) = i$ and $g(u) = j$ for the indices of $u$. Find a largest set $A\subseteq L$ that is **order-consistent**, meaning that no two of its labels appear in strictly opposite orders:
+Let $S=(S_1,\ldots,S_n)$ and $P=(P_1,\ldots,P_m)$ be lists of finite label blocks, pairwise disjoint within each list. For a label $a$ occurring in a list, $\operatorname{pos}_S(a)$ or $\operatorname{pos}_P(a)$ is the index of its unique containing block in that list. A retained finite set $A$ is **weakly feasible** for prefixes of lengths $i\le n$ and $j\le m$ if every label of $A$ occurs in both prefixes and
 
-$$\big(f(a)-f(b)\big)\big(g(a)-g(b)\big)\ge 0\qquad\text{for all } a, b\in A.$$
+$$
+\operatorname{pos}_S(a)<\operatorname{pos}_S(b)
+\quad\Longrightarrow\quad
+\operatorname{pos}_P(a)\le \operatorname{pos}_P(b)
+$$
 
-This is the maximum common tree problem for two multi-labeled trees that are both paths (vertices $v_1,\dots,v_n$ with label sets $S_i$ and $w_1,\dots,w_m$ with label sets $P_j$): labels kept in a common path must not appear in opposite ancestral orders, and labels sharing a vertex in one path may be split over several vertices of the common path in either order. The source states the condition as $f(a)\le f(b)\iff g(a)\le g(b)$; that stronger condition forbids, for instance, $S_1 = \{a,b\}$, $P_1 = \{a\}$, $P_2 = \{b\}$ from keeping both labels, whereas the recurrence below keeps both, so the page states the condition the recurrence computes.
+for all $a,b\in A$. Thus the retained labels have no strict inversion; labels tied in either input may be separated in the other.
 
-**Recurrence.** Let $D(i,j)$ be the optimum for the prefixes $(S_1,\dots,S_i)$ and $(P_1,\dots,P_j)$. Then
+Define a table $D$ by
 
-$$D(i,0) = D(0,j) = 0,\qquad D(i,j) = \max\big(D(i,j-1),\,D(i-1,j)\big) + |S_i\cap P_j|\quad (i,j\ge 1).$$
+$$
+D(0,j)=D(i,0)=0
+$$
 
-**Complexity.** All intersection sizes $|S_i\cap P_j|$ can be tabulated in $O\big(\sum_i|S_i| + \sum_j|P_j| + nm\big)$ time and space by hashing $u\mapsto (f(u), g(u))$ and incrementing a counter per label, so the set alignment problem is solvable in the same time and space.
+and, for in-bounds $i,j$,
 
-## Expansion
+$$
+D(i+1,j+1)
+=
+\max\bigl(D(i,j+1),D(i+1,j)\bigr)+|S_{i+1}\cap P_{j+1}|.
+$$
 
-A set is order-consistent exactly when its points $(f(u), g(u))$ form a chain in the product order on $\{1,\dots,n\}\times\{1,\dots,m\}$, so the optimum is the largest total weight $|S_i\cap P_j|$ collected by a monotone lattice path through the cells. Lower bound: adding all of $S_i\cap P_j$ to an optimal solution for $(i,j-1)$ or $(i-1,j)$ stays order-consistent, because the point $(i,j)$ is $\ge$ every point of that solution in both coordinates. Upper bound: split an optimal $A(i,j)$ into $A(i,j)\setminus(S_i\cap P_j)$ and $S_i\cap P_j$; a label of the remainder in $S_i$ (so $g < j$) and one in $P_j$ (so $f < i$) would be in strictly opposite orders, so the remainder misses $S_i$ or misses $P_j$ and is a feasible solution for $(i-1,j)$ or $(i,j-1)$. The recurrence is that of a heaviest monotone lattice path with cell weights $|S_i\cap P_j|$; the weighted longest-common-subsequence recurrence, with a diagonal step, would compute the source's "iff" condition instead.
+Then $D(i,j)$ is the greatest cardinality of a weakly feasible retained set for those prefixes. This includes empty inputs and empty prefixes. Labels absent from one input may occur in the block lists, but no such label can be retained.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- The source assumes a common label universe in which “any label $u\in L$ occurs exactly in one of $S_1,S_2,\ldots,S_n$ and exactly in one of $P_1,P_2,\ldots,P_m$.” (Section “Set alignment problem”.)
+- “Let $D(i,j)$ be the size of the set which is answer of the Set Alignment Problem for the instance where input sequences are $(S_1,\ldots,S_i)$ and $(P_1,\ldots,P_j)$ … $D(i,j)=\max(D(i,j-1),D(i-1,j))+|S_i\cap P_j|$, for all positive integers $i$ and $j$.” (Section “Set alignment problem”, Lemma 1.)
+- “Total time and total space required for calculating number of labels in each of the sets $S_i\cap P_j$, where $i\in[n]$ and $j\in[m]$, are both $O(\sum_i|S_i|+\sum_j|P_j|+nm)$.” (Section “Set alignment problem”, Observation 1.) “The Set Alignment Problem is solvable in $O(\sum_i|S_i|+\sum_j|P_j|+nm)$ time and space.” (Lemma 2.)
 
 ## Sources
 
-- N. Karpov, S. Malikic, M. K. Rahman, S. C. Sahinalp, *A multi-labeled tree dissimilarity measure for comparing "clonal trees" of tumor progression*, Algorithms for Molecular Biology 14 (2019), 17, section "Set alignment problem" (Lemma 1, Observation 1, Lemma 2). <https://doi.org/10.1186/s13015-019-0152-9> (PMCID: PMC6661107)
+- N. Karpov, S. Malikic, M. K. Rahman and S. C. Sahinalp, *A multi-labeled tree dissimilarity measure for comparing “clonal trees” of tumor progression*, Algorithms for Molecular Biology 14 (2019), 17, section “Set alignment problem” (Lemma 1, Observation 1 and Lemma 2), <https://doi.org/10.1186/s13015-019-0152-9>, PMCID PMC6661107.
