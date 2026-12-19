@@ -26,7 +26,9 @@ Both integrals are nonnegative Lebesgue integrals with values in $[0,\infty]$; t
 
 ## Expansion
 
-Attach the compact–tail split, the comparison between the height integrals starting at zero and at one on the tail, and the evaluation of the full kernel integral used for (3.113) in Teschl’s proof of Lemma 3.30, p. 127.
+- Prove that the restriction of $\mu$ to $[-1,1]$ contributes finitely to both sides of the equivalence: its mass is finite, and its part of $\operatorname{Im}F(iy)=\int_{\mathbb R}y(\lambda^2+y^2)^{-1}\,d\mu(\lambda)$ is at most $\mu([-1,1])/y$ (Teschl, 2014, proof of Lemma 3.30, p. 127).
+- Prove that if $\mu([-1,1])=0$, then $\int_0^1 y^{-\gamma}\operatorname{Im}F(iy)\,dy<\infty$ (not covered in Teschl, 2014, proof of Lemma 3.30, p. 127).
+- Prove that $\int_0^\infty y^{1-\gamma}(\lambda^2+y^2)^{-1}\,dy=\dfrac{\pi/2}{|\lambda|^\gamma\sin(\gamma\pi/2)}$ for every real $\lambda\ne0$ and every $\gamma$ with $0<\gamma<2$ (used without proof in Teschl, 2014, proof of Lemma 3.30, p. 127).
 
 ## Sources
 
