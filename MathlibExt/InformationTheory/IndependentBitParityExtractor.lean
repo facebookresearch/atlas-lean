@@ -143,9 +143,11 @@ private def splitWord (n m : ℕ) : (Fin n → Bool) ≃
     (Equiv.sumArrowEquivProdArrow _ _ _)).trans ((Equiv.curry _ _ _).prodCongr (Equiv.refl _))
 
 /-- **Joint factorization of the actual output law.**
-For independent input bits of any respective one-probabilities, every prescribed output word
-has the product of its block probabilities. Thus the output bits are independent. Discarded
-bits need no extra assumptions beyond input independence; their normalized mass sums to one.
+Give the $n$ input bits independent one-probabilities $p_j$, put $k=\lfloor n/m\rfloor$ and
+$B_i=\prod_{j<k}(1-2p_{ik+j})$ for each block $i<m$. Then the mass of each output word $y$ is
+$\prod_i q_i(y_i)$, where $q_i(\mathrm{true})=(1-B_i)/2$ and $q_i(\mathrm{false})=(1+B_i)/2$;
+in particular the output bits are independent. The last $n \bmod m$ input bits are discarded.
+By `block_law`, $q_i$ is the parity law of block $i$ taken on its own.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170; the proof uses disjoint block parities; here joint
@@ -185,9 +187,10 @@ theorem joint (n m : ℕ) (p : Fin n → ℝ) :
     _ = _ := prod_congr rfl fun i _ ↦ block_law (q i) (y i)
 
 /-- **Marginal law of any output coordinate.**
-For independent bits with one-probabilities $p_j$, summing the full output law over words
-with the specified value at coordinate $i$ gives the parity law of that block alone. Its
-zero-mass minus its one-mass is the product of $1-2p_j$ over the inputs used by that block.
+For independent bits with one-probabilities $p_j$, and $q_i$, $B_i$ as in `joint`, summing
+the output law over the words with value $b$ at coordinate $i$ gives $q_i(b)$. So its
+zero-mass minus its one-mass is $B_i$, the product of $1-2p_j$ over the inputs of block $i$.
+By `block_law`, $q_i$ is the parity law of block $i$ taken on its own.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170; the book uses one parity per block; here projection of the
