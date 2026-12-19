@@ -18,7 +18,7 @@ import Mathlib.Algebra.Polynomial.FieldDivision
 /-!
 # Irreducibility of the prime cyclotomic polynomial modulo the square of the prime
 
-Reduction modulo the prime makes every nonconstant factor vanish at one. Two such factors
+Reduction modulo the prime makes every non-unit factor vanish at one. Two such factors
 cannot occur: their values at one would have zero product modulo the squared prime, whereas
 the original polynomial takes the nonzero value given by the prime itself.
 
