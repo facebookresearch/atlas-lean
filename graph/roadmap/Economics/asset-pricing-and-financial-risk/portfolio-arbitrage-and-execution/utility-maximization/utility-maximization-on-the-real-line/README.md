@@ -17,6 +17,8 @@ Utilities defined on the whole line (exponential utility, shortfall criteria) al
 - [Local Lipschitz bound for concave functions](local-lipschitz-bound-for-concave-functions.md)
 - [The marginal-utility density need not give a martingale measure](marginal-utility-density-need-not-give-a-martingale-measure.md)
 - [No optimal strategy despite no-arbitrage](no-optimal-strategy-despite-no-arbitrage.md)
+- [The essential infimum of conditional loss probabilities is attained](conditional-loss-probability-infimum-is-attained.md)
+- [Zero sets of conditional loss-probability infima decrease to a null set](conditional-loss-infimum-zero-sets-decrease-to-null.md)
 
 ## Sources
 

@@ -20,11 +20,12 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 - [Fatou's lemma](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [Measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md)
 - [Conditional-support affine hulls are vector subspaces under no-arbitrage](conditional-support-affine-hulls-are-vector-subspaces-under-no-arbitrage.md)
+- [The essential infimum of conditional loss probabilities is attained](conditional-loss-probability-infimum-is-attained.md)
+- [Zero sets of conditional loss-probability infima decrease to a null set](conditional-loss-infimum-zero-sets-decrease-to-null.md)
 
 ## Expansion
 
-- Prove that, for a fixed sequence $\delta_n\downarrow0$ and every $n$, the essential infimum of $P(\langle p,\Delta S_{t+1}\rangle<-\delta_n\mid\mathcal F_t)$ over $p\in\tilde\Xi_t$ is attained by some $p^*_n\in\tilde\Xi_t$ (Rásonyi and Stettner, 2005, proof of Proposition 3.3).
-- Prove that, under (NA), the sets $A_n$ on which that essential infimum is $0$ decrease to a null set (Rásonyi and Stettner, 2005, proof of Proposition 3.3).
+When the conditional support hull is almost surely nonzero, the [fixed-threshold essential infimum is attained](conditional-loss-probability-infimum-is-attained.md) and its [zero sets decrease to a null set](conditional-loss-infimum-zero-sets-decrease-to-null.md) as the thresholds decrease to zero. It remains to pass to the general nonzero-hull event and to show how the first positive essential infimum gives one measurable positive probability bound for all directions.
 
 ## Sources
 
