@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Diam
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -283,6 +284,34 @@ theorem exists_sparse_completion (ε : ℝ) (hε : 0 < ε) : ∃ δ > (0 : ℝ),
   calc _ ≤ (n : ℝ) ^ 2 / t := (le_div_iff₀ htR).mpr (by linarith)
        _ ≤ _ := by rw [div_eq_inv_mul]; gcongr; rw [inv_le_comm₀ htR hε, ← one_div]; exact ht.le
 
+/-- **Triangle-free diameter completion cost.** For a natural number $r$ and a graph $G$ on
+`Fin n`, the least number of edges whose addition to $G$ gives a triangle-free graph $H$ with
+extended diameter `SimpleGraph.ediam H` at most $r$ (a disconnected graph has infinite extended
+diameter, and the graph on the empty vertex type, $n=0$, has extended diameter $0$). If no such
+completion exists, for instance when $G$ contains a triangle, the value is $0$, the infimum of
+the empty set of natural numbers. -/
+noncomputable def diameterCompletionCost {n : ℕ} (r : ℕ) (G : SimpleGraph (Fin n)) : ℕ :=
+  sInf {k | ∃ H : SimpleGraph (Fin n), G ≤ H ∧ H.CliqueFree 3 ∧ H.ediam ≤ r ∧
+    (H \ G).edgeSet.ncard = k}
+
+-- Extended diameter at most two means adjacency or a common neighbour for distinct vertices.
+private theorem ediam_le_two_iff {W : Type*} {H : SimpleGraph W} :
+    H.ediam ≤ 2 ↔ ∀ x y, x ≠ y → H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y := by
+  rw [ediam_le_iff]
+  refine forall_congr' fun x ↦ forall_congr' fun y ↦ ?_
+  rw [← not_lt, two_lt_edist_iff, Set.eq_empty_iff_forall_notMem]
+  simp only [mem_commonNeighbors, not_and, not_forall, not_not, ne_eq]
+  constructor
+  · intro h hxy
+    by_cases hadj : H.Adj x y
+    · exact Or.inl hadj
+    · obtain ⟨z, hxz, hyz⟩ := h hxy hadj
+      exact Or.inr ⟨z, hxz, hyz.symm⟩
+  · intro h hxy hadj
+    rcases h hxy with h | ⟨z, hxz, hzy⟩
+    · exact absurd h hadj
+    · exact ⟨z, hxz, hzy.symm⟩
+
 end SimpleGraph.TriangleFreeCompletion
 
 namespace MathlibExt.GraphTheory.TriangleFreeDiameterTwoCompletionErdosProblem134Wanted
@@ -361,12 +390,26 @@ for all large `n` every triangle-free `G` on `n` vertices with maximum degree at
 `o(√n)`, the form of the formal-conjectures statement `ErdosProblems/618.lean` (no code imported).
 -/
 
-/-- `h₂(G)`: the least number of edges whose addition to `G` gives a triangle-free graph of
-diameter at most `2` (any two distinct vertices adjacent or with a common neighbour). For
-triangle-free `G` a maximal triangle-free supergraph qualifies, so the set is nonempty. -/
+/-- `h₂(G)`: the radius-`2` case of the shared cost
+`SimpleGraph.TriangleFreeCompletion.diameterCompletionCost`, that is, the least number of edges
+whose addition to `G` gives a triangle-free graph of extended diameter at most `2`. By
+`diameterTwoCompletionCost_eq_sInf`, this means that any two distinct vertices are adjacent or
+have a common neighbour. If no such completion exists (for instance, when `G` contains a
+triangle) the value is `0`, the infimum of the empty set, not the cost of a zero-edge
+completion. -/
 noncomputable def diameterTwoCompletionCost {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=
-  sInf {k | ∃ H : SimpleGraph (Fin n), G ≤ H ∧ H.CliqueFree 3 ∧
-    (∀ x y, x ≠ y → H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y) ∧ (H \ G).edgeSet.ncard = k}
+  SimpleGraph.TriangleFreeCompletion.diameterCompletionCost 2 G
+
+/-- **Diameter-two completion cost by common neighbours.** For a graph `G` on `Fin n`,
+`diameterTwoCompletionCost G` is the infimum of the numbers of edges of `H` not in `G`, over
+triangle-free graphs `H` containing `G` in which any two distinct vertices are adjacent or have
+a common neighbour; the infimum of the empty set is `0`. -/
+theorem diameterTwoCompletionCost_eq_sInf {n : ℕ} (G : SimpleGraph (Fin n)) :
+    diameterTwoCompletionCost G = sInf {k | ∃ H : SimpleGraph (Fin n), G ≤ H ∧ H.CliqueFree 3 ∧
+      (∀ x y, x ≠ y → H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y) ∧
+      (H \ G).edgeSet.ncard = k} := by
+  unfold diameterTwoCompletionCost SimpleGraph.TriangleFreeCompletion.diameterCompletionCost
+  simp_rw [Nat.cast_ofNat, SimpleGraph.TriangleFreeCompletion.ediam_le_two_iff]
 
 open Classical in
 /-- Erdős Problem 618 (Erdős, Gyárfás and Ruszinkó): if a triangle-free graph `G` on `n` vertices
@@ -400,8 +443,9 @@ theorem diameterTwoCompletionSubquadratic_holds : diameterTwoCompletionSubquadra
   obtain ⟨δ, hδ, h⟩ := SimpleGraph.TriangleFreeCompletion.exists_sparse_completion ε hε
   refine ⟨δ, hδ, ?_⟩; filter_upwards [h] with n hn
   intro G tri deg; obtain ⟨H, gh, th, diam, cap⟩ := hn G tri deg
-  have cost : diameterTwoCompletionCost G ≤ (H \ G).edgeSet.ncard :=
-    Nat.sInf_le (s := {k | ∃ H : SimpleGraph (Fin n), G ≤ H ∧ H.CliqueFree 3 ∧
+  have cost : diameterTwoCompletionCost G ≤ (H \ G).edgeSet.ncard := by
+    rw [diameterTwoCompletionCost_eq_sInf]
+    exact Nat.sInf_le (s := {k | ∃ H : SimpleGraph (Fin n), G ≤ H ∧ H.CliqueFree 3 ∧
       (∀ x y, x ≠ y → H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y) ∧ (H \ G).edgeSet.ncard = k})
       ⟨H, gh, th, diam, rfl⟩
   have le : (H \ G).edgeSet.ncard ≤ H.edgeSet.ncard := by

@@ -56,6 +56,7 @@ private theorem one_new : (square \ path).edgeSet.ncard = 1 := by
 
 example : diameterTwoCompletionCost path = 1 := by
   classical
+  rw [diameterTwoCompletionCost_eq_sInf]
   let values : Set ℕ := {k | ∃ H : SimpleGraph (Fin 4), path ≤ H ∧ H.CliqueFree 3 ∧
     (∀ u v, u ≠ v → H.Adj u v ∨ ∃ z, H.Adj u z ∧ H.Adj z v) ∧ (H \ path).edgeSet.ncard = k}
   have one : 1 ∈ values := ⟨square, path_le, square_free, square_small, one_new⟩
@@ -72,6 +73,7 @@ example : diameterTwoCompletionCost path = 1 := by
     (diam 0 3 (by decide))
 
 example : diameterTwoCompletionCost (⊥ : SimpleGraph (Fin 0)) = 0 := by
+  rw [diameterTwoCompletionCost_eq_sInf]
   apply Nat.eq_zero_of_le_zero
   apply Nat.sInf_le (s := {k | ∃ H : SimpleGraph (Fin 0), ⊥ ≤ H ∧ H.CliqueFree 3 ∧
     (∀ x y, x ≠ y → H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y) ∧
@@ -111,6 +113,7 @@ private theorem across_free : across.CliqueFree 3 := by
 
 example : diameterTwoCompletionCost crown = 3 := by
   classical
+  rw [diameterTwoCompletionCost_eq_sInf]
   let Vals : Set ℕ := {k | ∃ H : SimpleGraph (Fin 6), crown ≤ H ∧ H.CliqueFree 3 ∧
     (∀ x y, x ≠ y → H.Adj x y ∨ ∃ z, H.Adj x z ∧ H.Adj z y) ∧ (H \ crown).edgeSet.ncard = k}
   have missing : (across \ crown).edgeSet = {s(0, 1), s(2, 3), s(4, 5)} := by

@@ -21,6 +21,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import MathlibExt.GraphTheory.TriangleFreeCompletion
 
 @[expose] public section
 
@@ -38,11 +39,12 @@ the definition of `h_r`, is explicit. Compared with the formal-conjectures state
 
 /-- `h_r(G)`: the least number of edges whose addition to `G` gives a triangle-free graph of
 diameter at most `r` (a disconnected graph has infinite diameter `SimpleGraph.ediam`, and the graph
-on the empty vertex type, `n = 0`, has extended diameter `0`). For connected triangle-free `G` and
-`r ≥ 2` a maximal triangle-free supergraph qualifies. -/
+on the empty vertex type, `n = 0`, has extended diameter `0`). If no such completion exists, for
+instance when `G` contains a triangle, the value is `0`, the infimum of the empty set. For connected
+triangle-free `G` and `r ≥ 2` a maximal triangle-free supergraph qualifies. This is the shared
+`SimpleGraph.TriangleFreeCompletion.diameterCompletionCost`. -/
 noncomputable def diameterCompletionCost {n : ℕ} (r : ℕ) (G : SimpleGraph (Fin n)) : ℕ :=
-  sInf {k | ∃ H : SimpleGraph (Fin n), G ≤ H ∧ H.CliqueFree 3 ∧ H.ediam ≤ r ∧
-    (H \ G).edgeSet.ncard = k}
+  SimpleGraph.TriangleFreeCompletion.diameterCompletionCost r G
 
 /-- Erdős Problem 619 (Erdős, Gyárfás and Ruszinkó): there is `c > 0` such that every connected
 triangle-free graph `G` on `n` vertices has `h₄(G) < (1 - c) n`. -/
