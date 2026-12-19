@@ -9,7 +9,7 @@ In this case the weak derivative is the unique $g\in L^2(\mathbb T)$ such that $
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on

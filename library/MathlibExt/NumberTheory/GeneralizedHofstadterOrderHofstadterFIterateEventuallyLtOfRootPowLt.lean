@@ -33,7 +33,13 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private lemma window_shift (u : ℕ → ℝ) (d n : ℕ) :
+/-- For a sequence $u : \mathbb{N} \to \mathbb{R}$ and natural numbers $d$ and $n$,
+$\sum_{i < d} u_{n+1+i} = \sum_{i < d} u_{n+i} + u_{n+d} - u_n$: moving a window of $d$ consecutive
+terms one step to the right adds $u_{n+d}$ and removes $u_n$. It follows from
+`Finset.sum_range_succ` and `Finset.sum_range_succ'`.
+
+Source: derived here. -/
+lemma window_shift (u : ℕ → ℝ) (d n : ℕ) :
     (∑ i ∈ Finset.range d, u (n + 1 + i)) =
       (∑ i ∈ Finset.range d, u (n + i)) + u (n + d) - u n := by
   have h := Finset.sum_range_succ' (fun i => u (n + i)) d
@@ -42,7 +48,12 @@ private lemma window_shift (u : ℕ → ℝ) (d n : ℕ) :
   simp only [Nat.add_left_comm, Nat.add_comm] at h ⊢
   linarith
 
-private lemma convex_recurrence_tendsto (u : ℕ → ℝ) (d : ℕ) {a : ℝ}
+/-- Let $d \in \mathbb{N}$, let $0 < a < 1$ and let $u : \mathbb{N} \to \mathbb{R}$ be a sequence of
+positive numbers with $u_{n+d+1} = a \, u_{n+d} + (1 - a) \, u_n$ for every $n \in \mathbb{N}$. Then
+$u$ converges to a limit $c > 0$.
+
+Source: derived here. -/
+lemma convex_recurrence_tendsto (u : ℕ → ℝ) (d : ℕ) {a : ℝ}
     (ha : 0 < a) (ha1 : a < 1)
     (hupos : ∀ n, 0 < u n)
     (hu : ∀ n, u (n + d + 1) = a * u (n + d) + (1 - a) * u n) :
@@ -138,7 +149,14 @@ private lemma convex_recurrence_tendsto (u : ℕ → ℝ) (d : ℕ) {a : ℝ}
   field_simp [hden]
   ring
 
-private lemma length_iterate_rec {k : ℕ} (hk : 1 ≤ k) (r n : ℕ) :
+/-- Let $k \ge 1$ and let $L_k$ be the image length (`hofL`): $L_k(n)$ is the length of the image,
+under the substitution $\tau_k$ that sends the letter $k$ to $k\,1$ and every other letter $i$ to
+$i + 1$, of the first $n$ letters of the fixed point $x_k$ of $\tau_k$ starting with $k$. For all
+$r, n \in \mathbb{N}$ the iterates of $L_k$ satisfy $L_k^{r+k}(n) = L_k^{r+k-1}(n) + L_k^r(n)$,
+where $L_k^m$ is the $m$-fold iterate of $L_k$.
+
+Source: derived here. -/
+lemma length_iterate_rec {k : ℕ} (hk : 1 ≤ k) (r n : ℕ) :
     (hofL k)^[r + (k - 1) + 1] n =
       (hofL k)^[r + (k - 1)] n + (hofL k)^[r] n := by
   rw [Function.iterate_succ_apply', (hofL_eq_add_hofCount hk _).2]
@@ -146,7 +164,15 @@ private lemma length_iterate_rec {k : ℕ} (hk : 1 ≤ k) (r n : ℕ) :
   rw [Nat.add_comm r (k - 1), Function.iterate_add_apply]
   exact (hofstadterF_hofL_galoisInsertion hk (k - 1)).2 _
 
-private lemma length_increment_ratio {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
+/-- Let $k \ge 1$, let $a > 0$ satisfy $a^k + a - 1 = 0$ and let $L_k$ be the image length (`hofL`):
+$L_k(n)$ is the length of the image, under the substitution $\tau_k$ that sends the letter $k$ to
+$k\,1$ and every other letter $i$ to $i + 1$, of the first $n$ letters of the fixed point $x_k$ of
+$\tau_k$ starting with $k$. For every $n \in \mathbb{N}$, the ratio
+$(L_k^{r+1}(n+1) - L_k^{r+1}(n)) / (L_k^{r}(n+1) - L_k^{r}(n))$, computed in $\mathbb{R}$ with
+$x / 0 = 0$, tends to $a^{-1}$ as $r \to \infty$, where $L_k^m$ is the $m$-fold iterate of $L_k$.
+
+Source: derived here. -/
+lemma length_increment_ratio {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     (ha : 0 < a ∧ a ^ k + a - 1 = 0) (n : ℕ) :
     Tendsto (fun r =>
       (((hofL k)^[r + 1] (n + 1) : ℝ) - (hofL k)^[r + 1] n) /
@@ -184,7 +210,15 @@ private lemma length_increment_ratio {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
   field_simp [ha.1.ne', (hb r).ne']
 
 open scoped Classical in
-private lemma length_endpoint_bounds {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
+/-- Let $k \ge 1$, let $a > 0$ satisfy $a^k + a - 1 = 0$ and let $L_k$ be the image length (`hofL`):
+$L_k(n)$ is the length of the image, under the substitution $\tau_k$ that sends the letter $k$ to
+$k\,1$ and every other letter $i$ to $i + 1$, of the first $n$ letters of the fixed point $x_k$ of
+$\tau_k$ starting with $k$. For every $\varepsilon > 0$ there is $r \in \mathbb{N}$ such that
+$(a^{-1} - \varepsilon) L_k^r(n) \le L_k^{r+1}(n) \le (a^{-1} + \varepsilon) L_k^r(n)$ for every
+$n \in \mathbb{N}$, where $L_k^m$ is the $m$-fold iterate of $L_k$.
+
+Source: derived here. -/
+lemma length_endpoint_bounds {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     (ha : 0 < a ∧ a ^ k + a - 1 = 0) {e : ℝ} (he : 0 < e) :
     ∃ r, ∀ n,
       (a⁻¹ - e) * (hofL k)^[r] n ≤ ((hofL k)^[r + 1] n : ℝ) ∧
@@ -236,7 +270,14 @@ private lemma length_endpoint_bounds {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     obtain ⟨hlo, hhi⟩ := hstep n
     constructor <;> nlinarith [ih.1, ih.2]
 
-private lemma length_increment_bound {k : ℕ} (hk : 1 ≤ k) (r : ℕ) :
+/-- Let $k \ge 1$, let $L_k$ be the image length (`hofL`): $L_k(n)$ is the length of the image,
+under the substitution $\tau_k$ that sends the letter $k$ to $k\,1$ and every other letter $i$ to
+$i + 1$, of the first $n$ letters of the fixed point $x_k$ of $\tau_k$ starting with $k$, and let
+$r \in \mathbb{N}$. There is $B \in \mathbb{N}$ with $L_k^r(n+1) \le L_k^r(n) + B$ for every
+$n \in \mathbb{N}$, where $L_k^r$ is the $r$-fold iterate of $L_k$.
+
+Source: derived here. -/
+lemma length_increment_bound {k : ℕ} (hk : 1 ≤ k) (r : ℕ) :
     ∃ B, ∀ n, (hofL k)^[r] (n + 1) ≤ (hofL k)^[r] n + B := by
   let B := ∑ i ∈ Finset.range (k + 1), ((hofTauList k)^[r] [i]).length
   refine ⟨B, fun n => ?_⟩
@@ -247,7 +288,13 @@ private lemma length_increment_bound {k : ℕ} (hk : 1 ≤ k) (r : ℕ) :
       (Finset.mem_range.mpr (by have h := hofCount_one_succ_le.letter_bounds hk n; omega))
   exact Nat.add_le_add_left hlen _
 
-private lemma length_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
+/-- Let $k \ge 1$, let $a > 0$ satisfy $a^k + a - 1 = 0$ and let $L_k$ be the image length (`hofL`):
+$L_k(n)$ is the length of the image, under the substitution $\tau_k$ that sends the letter $k$ to
+$k\,1$ and every other letter $i$ to $i + 1$, of the first $n$ letters of the fixed point $x_k$ of
+$\tau_k$ starting with $k$. Then $L_k(n) / n \to a^{-1}$ as $n \to \infty$.
+
+Source: derived here. -/
+lemma length_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     (ha : 0 < a ∧ a ^ k + a - 1 = 0) :
     Tendsto (fun n => (hofL k n : ℝ) / n) atTop (𝓝 a⁻¹) := by
   apply Metric.tendsto_atTop.mpr
@@ -308,7 +355,12 @@ private lemma length_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
   · rw [sub_lt_iff_lt_add, div_lt_iff₀ hmpos]
     nlinarith
 
-private lemma function_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
+/-- Let $k \ge 1$, let $a > 0$ satisfy $a^k + a - 1 = 0$ and let $F_k$ be the generalized Hofstadter
+function (`hofstadterF`), given by $F_k(0) = 0$ and $F_k(n) = n - F_k^k(n - 1)$ for $n \ge 1$, where
+$F_k^k$ is the $k$-fold iterate of $F_k$. Then $F_k(n) / n \to a$ as $n \to \infty$.
+
+Source: derived here. -/
+lemma function_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     (ha : 0 < a ∧ a ^ k + a - 1 = 0) :
     Tendsto (fun n => (hofstadterF k n : ℝ) / n) atTop (𝓝 a) := by
   have hb := hofstadterF_iterate_basic (j := 1) le_rfl hk
@@ -371,7 +423,13 @@ private lemma function_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     ((hofL k (hofstadterF k m) : ℝ) / hofstadterF k m) = (hofstadterF k m : ℝ) / m
   field_simp [hl, hp]
 
-private lemma iterate_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
+/-- Let $k \ge 1$, let $a > 0$ satisfy $a^k + a - 1 = 0$ and let $F_k$ be the generalized Hofstadter
+function (`hofstadterF`), given by $F_k(0) = 0$ and $F_k(n) = n - F_k^k(n - 1)$ for $n \ge 1$, where
+$F_k^k$ is the $k$-fold iterate of $F_k$. For every $j \in \mathbb{N}$, $F_k^j(n) / n \to a^j$ as
+$n \to \infty$, where $F_k^j$ is the $j$-fold iterate of $F_k$ (the identity for $j = 0$).
+
+Source: derived here. -/
+lemma iterate_limit {k : ℕ} (hk : 1 ≤ k) {a : ℝ}
     (ha : 0 < a ∧ a ^ k + a - 1 = 0) (j : ℕ) :
     Tendsto (fun n => ((hofstadterF k)^[j] n : ℝ) / n) atTop (𝓝 (a ^ j)) := by
   have hb := hofstadterF_iterate_basic (j := 1) le_rfl hk

@@ -16,7 +16,7 @@ where $u_i'$ is the weak derivative. In $L^1(I)$ the sequence tends to the funct
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the ramps are bounded by one on a finite interval and converge pointwise to the indicated step, identifying the only possible $L^1$ limit.
+- [Dominated convergence theorem along a countably generated filter](../../../integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the ramps are bounded by one on a finite interval and converge pointwise to the indicated step, identifying the only possible $L^1$ limit.
 
 ## Expansion
 
