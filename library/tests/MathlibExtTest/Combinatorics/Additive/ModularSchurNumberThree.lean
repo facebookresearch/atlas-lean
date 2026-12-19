@@ -18,7 +18,7 @@ open MetaMathlibExt
 
 -- The singleton obstruction applies at arity 4, even with two colors.
 example : modularSchurNumber 3 2 4 = 0 :=
-  (modularSchurNumber_eq_zero_iff 3 2 4 (by decide) (by decide) (by decide)).mpr (by decide)
+  (modularSchurNumber_eq_zero_iff 3 2 4 (by decide) (by decide)).mpr (by decide)
 
 -- The one-color threshold gives the arity-2 value.
 example : modularSchurNumber 3 1 2 = 1 :=

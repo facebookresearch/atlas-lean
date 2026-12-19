@@ -46,7 +46,7 @@ public theorem modularSchurNumber_three (k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
     (l ≡ 1 [MOD 3] → modularSchurNumber 3 k l = 0) ∧
       (¬ l ≡ 1 [MOD 3] →
         (k = 1 → modularSchurNumber 3 k l = 1) ∧ (2 ≤ k → modularSchurNumber 3 k l = 2)) := by
-  refine ⟨(modularSchurNumber_eq_zero_iff 3 k l (by decide) hk hl).mpr, ?_⟩
+  refine ⟨(modularSchurNumber_eq_zero_iff 3 k l (by decide) hk).mpr, ?_⟩
   intro hmod
   have hl_ne : l ≠ 1 := by
     rintro rfl
