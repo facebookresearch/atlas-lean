@@ -43,8 +43,8 @@ Then:
    $\Phi_h(q, v) = (\hat q, \hat v)$ implies $\Phi_h(\hat q, -\hat v) = (q, -v)$.
 
 Sources: [E. Hairer, C. Lubich and G. Wanner, *Geometric numerical integration illustrated by
-the Störmer–Verlet method* (author version hal-04957214v1, whose numbering is used here: §2.1,
-(2.1), (2.3), (2.4), (2.6) and Theorem 2.1)][hairer2003geometric]:
+the Störmer–Verlet method* (§2.1, pp. 10–11, (2.1), (2.3), (2.4), (2.6) and Theorem
+2.1)][hairer2003geometric]:
 (2.1) for part 1, (2.4) for $\rho \circ \Phi_h = \Phi_{-h} \circ \rho$, (2.3) and (2.6) for the
 two other forms of part 2, and Theorem 2.1 for both parts, for the one-step formulation (1.5).
 The source reads these relations off the update formulas. The arbitrary real vector space $E$
@@ -53,7 +53,8 @@ formulas, is derived here.
 
 Source claims: the symplectic Euler methods (1.8) and (1.9) are not symmetric in the sense of
 (2.1): the time reflection that leaves the Störmer–Verlet method unchanged turns each of them
-into the other (§2.1). -/
+into the other (§2.1, p. 10). The source credits Stoffer (1988) with first emphasizing the
+importance of reversibility in numerical analysis (§2.1, p. 10). -/
 theorem stormerVerlet_symmetric_and_reversible (f : E → E) (h : ℝ) :
     Function.Bijective (stormerVerlet f h) ∧
       Function.LeftInverse (stormerVerlet f (-h)) (stormerVerlet f h) ∧
