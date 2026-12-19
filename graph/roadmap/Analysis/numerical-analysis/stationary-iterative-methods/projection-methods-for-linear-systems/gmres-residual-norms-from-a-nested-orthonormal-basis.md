@@ -21,7 +21,7 @@ In particular $\rho_{k-1}(A, b)^2 - \rho_k(A, b)^2 = |\langle w_k, b \rangle|^2$
 ## Proof depends on
 
 - [Distance to a subspace as the norm of the projection residual](../../../hilbert-spaces/derivatives-of-the-norm/inf-dist-eq-norm-sub-star-projection.md)
-- [Orthonormal expansion in a finite span](../../../../LinearAlgebra/matrix-decompositions/arnoldi-and-lanczos-iterations/eq-sum-inner-smul-of-mem-span.md)
+- [Orthonormal expansion in a finite span](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/arnoldi-and-lanczos-iterations/eq-sum-inner-smul-of-mem-span.md)
 
 ## Sources
 

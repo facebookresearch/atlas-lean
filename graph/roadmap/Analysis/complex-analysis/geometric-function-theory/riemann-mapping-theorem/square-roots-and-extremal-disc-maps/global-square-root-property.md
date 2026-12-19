@@ -4,7 +4,7 @@ A plane domain $U$ has the square-root property if, for every holomorphic $F:U\t
 
 ## Depends on
 
-- [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Sources

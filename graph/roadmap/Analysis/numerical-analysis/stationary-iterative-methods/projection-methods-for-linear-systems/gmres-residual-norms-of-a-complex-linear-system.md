@@ -16,7 +16,7 @@ The minimum is attained, since it is the distance from $b$ to the finite-dimensi
 
 ## Depends on
 
-- [Krylov vectors](../../../../LinearAlgebra/matrix-decompositions/arnoldi-and-lanczos-iterations/krylov-vec.md), here of the operator $x \mapsto Ax$ on $\mathbb{C}^n$ with its Euclidean inner product.
+- [Krylov vectors](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/arnoldi-and-lanczos-iterations/krylov-vec.md), here of the operator $x \mapsto Ax$ on $\mathbb{C}^n$ with its Euclidean inner product.
 
 ## Proof depends on
 
@@ -24,9 +24,9 @@ None; this is a definition.
 
 ## Related topics
 
-- [GMRES iterate](../../../../LinearAlgebra/matrix-decompositions/gmres/is-gmresiterate.md): the same minimization for a real matrix and a real right-hand side, with an arbitrary initial guess.
-- [Krylov subspace](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/krylov.md): the real Krylov subspaces.
-- [The Arnoldi relation](../../../../LinearAlgebra/matrix-decompositions/arnoldi-and-lanczos-iterations/arnoldi-relation.md): the orthonormal Krylov basis with which practical GMRES computes its iterates.
+- [GMRES iterate](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/is-gmresiterate.md): the same minimization for a real matrix and a real right-hand side, with an arbitrary initial guess.
+- [Krylov subspace](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/krylov.md): the real Krylov subspaces.
+- [The Arnoldi relation](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/arnoldi-and-lanczos-iterations/arnoldi-relation.md): the orthonormal Krylov basis with which practical GMRES computes its iterates.
 
 ## Sources
 

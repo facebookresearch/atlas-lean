@@ -17,7 +17,7 @@ and $\rho_n(A, b) = 0$. In particular $\|b\|_2 = \rho_0(A, b) = f_0$. For $n = 1
 ## Depends on
 
 - [GMRES residual norms of a complex linear system](gmres-residual-norms-of-a-complex-linear-system.md)
-- [Characteristic polynomial of an operator](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
+- [Characteristic polynomial of an operator](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 
 ## Proof depends on
 

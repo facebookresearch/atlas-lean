@@ -18,7 +18,7 @@ None.
 
 ## Related topics
 
-- [Krylov matrix](../../../../LinearAlgebra/matrix-decompositions/gmres/krylov-matrix.md): the real Krylov matrix $[\, r \mid Ar \mid \cdots \mid A^{k-1} r \,]$.
+- [Krylov matrix](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/krylov-matrix.md): the real Krylov matrix $[\, r \mid Ar \mid \cdots \mid A^{k-1} r \,]$.
 
 ## Sources
 

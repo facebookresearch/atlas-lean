@@ -20,7 +20,7 @@ $$
 
 ## Depends on
 
-- [Characteristic polynomial of an operator](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md), here of the operator $x \mapsto C_q x$ on $\mathbb{C}^n$.
+- [Characteristic polynomial of an operator](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md), here of the operator $x \mapsto C_q x$ on $\mathbb{C}^n$.
 
 ## Proof depends on
 
