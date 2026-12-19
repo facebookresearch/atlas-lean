@@ -39,11 +39,15 @@ def encode (r : ContextFreeRule T N) : Symbol T N → Symbol T (N ⊕ Aux)
   | .terminal a => if r.output.length = 2 then .nonterminal (.inr (r,a)) else .terminal a
 
 /-- **Rule-local lifting of terminals in all binary right sides.**
-Replace each original right side by its encoded symbols. For each distinct terminal in a
-binary right side, add its one terminal production under the tag of that particular rule.
-Nonbinary productions are retained with old variables merely renamed. On input with all
-outputs of length at most two, this implements the terminal-isolation stage, not binarization
-of longer outputs. Equal terminal rules generated twice are stored only once.
+Assume decidable equality on the terminals and on the nonterminals of $g$. The compiled
+grammar has as nonterminals the nonterminals of $g$ together with all tags $(r, a)$, for $r$
+any rule over the nonterminals of $g$ and $a$ any terminal. Its start is the start of $g$,
+embedded. Its rules are, for each rule $r$ of $g$: the rule from the embedded left side of $r$
+to the right side of $r$ with each symbol replaced by `encode r`; and, only when the right side
+of $r$ has exactly two symbols, for each terminal $a$ occurring in that right side, the rule
+from the tag $(r, a)$ to the single terminal $a$. These are the only emission rules: a tag
+$(r, a)$ for which $r$ is not a two-symbol rule of $g$ containing the terminal $a$ has no rule.
+Right sides of other lengths keep their terminals and only rename the old nonterminals.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
@@ -99,10 +103,10 @@ private theorem newHead {r : ContextFreeRule T g.NT} (hr : r ∈ g.rules) (hn : 
   exact Finset.mem_biUnion.mpr ⟨.terminal a,List.mem_toFinset.mpr ha,Finset.mem_singleton_self _⟩
 
 /-- **Only the owning binary production can activate a terminal tag.**
-A variable tagged by $(r,a)$ has a production precisely if $r$ is an input production with
-two symbols on its right and with $a$ appearing there as a terminal. Its sole possible output
-is the singleton terminal $a$. This is an inventory of the active variables, not a claim that
-all possible rule-letter pairs are present or reachable from the start.
+Assume decidable equality on the terminals and on the nonterminals of $g$. In the compiled
+grammar, there is a rule from the tag $(r, a)$ to a word $w$ precisely when $r$ is a rule of
+$g$ whose right side has exactly two symbols, $a$ occurs as a terminal in that right side, and
+$w$ is the single terminal $a$.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
@@ -131,10 +135,11 @@ theorem tag_rule_iff (r : ContextFreeRule T g.NT) (a : T) (w : List (Symbol T (c
   · rintro ⟨hr,hlen,ha,rfl⟩; exact newHead g hr hlen ha
 
 /-- **Expanding a binary rule exposes every original terminal.**
-For an original production with output $[u, v]$, the compiled grammar has the encoded head
-production. Each terminal in either slot has its terminal-producing rule. Firing the head and
-then those terminal rules derives the original two symbols with only the old variables renamed.
-A repeated terminal has the same tag in both slots but both occurrences still need expansion.
+Assume decidable equality on the terminals and on the nonterminals of $g$, and let $r$ be a
+rule of $g$ with right side $[u, v]$. Then the compiled grammar contains the rule from the
+embedded left side of $r$ to $[\mathrm{encode}_r(u), \mathrm{encode}_r(v)]$; for each terminal
+$a$ among $u, v$, it contains the rule from the tag $(r, a)$ to the terminal $a$; and it derives
+$[u, v]$, with nonterminals embedded and terminals unchanged, from the embedded left side of $r$.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
@@ -190,11 +195,10 @@ private theorem decode_run {r : ContextFreeRule T (compile g).NT} (hr : r ∈ (c
     · contradiction
 
 /-- **Production-local terminal lifting preserves the language.**
-For any grammar on a small terminal type with decidable equality on symbols, the grammar using
-these binary-rule-local variables derives a terminal word from its start precisely when the
-original grammar does. A lifted head simulates one old rule; each private terminal emission
-projects to an unchanged symbol. No reduction, absence of cycles, or nonempty-word condition
-is required for this isolated step.
+For any context-free grammar $g$ with decidable equality on its terminals and on its
+nonterminals, the compiled grammar generates the same language as $g$: a word of terminals
+derives from the start of the compiled grammar precisely when it derives from the start of $g$.
+No further hypothesis on $g$ is assumed.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
