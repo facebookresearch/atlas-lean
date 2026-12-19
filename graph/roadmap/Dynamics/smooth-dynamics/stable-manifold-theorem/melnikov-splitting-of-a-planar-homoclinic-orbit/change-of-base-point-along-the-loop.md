@@ -14,9 +14,13 @@ The factor is positive and does not depend on $t_0$. Rechoosing the base point t
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
+## Proof depends on
+
+- [Accumulated divergence along a homoclinic orbit](accumulated-divergence-along-a-homoclinic-orbit.md)
+
 ## Expansion
 
-Attach the change of orbit-time variable proving (13.23). The formula is stated in the text; its proof is posed as an exercise in Problem 13.2, p. 337.
+The accumulated divergence isolates the quantity used in both the Melnikov weight in (13.22) and the base-point multiplier in (13.23). To complete Problem 13.2 (Teschl, §13.3, p. 337), show how this quantity changes when the orbit-time origin moves and justify the resulting substitution over the full real line.
 
 ## Sources
 
