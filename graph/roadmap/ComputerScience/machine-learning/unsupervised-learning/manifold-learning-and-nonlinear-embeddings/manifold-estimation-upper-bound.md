@@ -19,7 +19,23 @@ Here $H$ is the extended Hausdorff distance. The estimators may depend on
 $d,D,K,\kappa$ and $\sigma$ but not on $M$. The constant and the sample
 size threshold depend only on $d,D,K,\kappa,\sigma$ and are uniform over
 $M$. Only $d$ occurs in the exponent. No condition that $K$ contain a
-particular pair of manifolds is imposed.
+particular pair of manifolds is imposed. These estimators form a larger
+class than the manifold-valued estimators in the minimax risk, so the
+display is not a bound on $R_n(\mathcal Q)$.
+
+## Expansion
+
+- Repair the Hellinger bracketing of Lemma 11 (§4.5, pp. 1277–1278). Its
+  proof takes $u_j-q=2\varepsilon^2/V(M_j\oplus(\sigma+\varepsilon^2))$
+  at every point of the support $M\oplus\sigma$ of $q$, but at a point of
+  $M\oplus\sigma$ outside $M_j\oplus\sigma$ the density $q_j$ is zero
+  while $q$ is not, so $u_j\ge q$ is not shown there. The local
+  bracketing on p. 1283 takes the same step. Give a bracketing with the
+  stated entropy, or record the upper bound as open for this model.
+- State the measurable codomain of the estimators: the space of subsets
+  of $K$ they take values in and its σ-field. Then either align the
+  estimator class with the manifold-valued class of the minimax risk or
+  give a measurable reduction from one class to the other.
 
 ## Remarks
 
