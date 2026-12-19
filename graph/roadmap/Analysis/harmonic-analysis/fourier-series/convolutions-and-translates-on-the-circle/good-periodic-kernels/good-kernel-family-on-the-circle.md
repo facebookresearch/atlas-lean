@@ -11,7 +11,7 @@ Only the first integral uses the kernel itself rather than its absolute value; n
 ## Depends on
 
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../t.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Sources
 

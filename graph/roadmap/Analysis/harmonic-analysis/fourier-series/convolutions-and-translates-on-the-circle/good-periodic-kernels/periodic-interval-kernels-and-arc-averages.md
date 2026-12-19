@@ -23,7 +23,7 @@ The right side uses the periodic extension when the interval crosses an endpoint
 - [Good kernel family on the circle](good-kernel-family-on-the-circle.md)
 - [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on

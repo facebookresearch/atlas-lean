@@ -14,7 +14,7 @@ then $K_n$ tends to zero in operator norm. In particular this holds for $k_n(x,y
 - [Continuous kernels on the unit square](../kernel-type.md)
 - [Integral operator with a continuous kernel](../kernel-operator.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

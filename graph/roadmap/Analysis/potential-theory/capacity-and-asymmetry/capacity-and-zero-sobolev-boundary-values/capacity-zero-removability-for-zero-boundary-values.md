@@ -31,7 +31,7 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 ## Proof depends on
 
 - [Meyers–Serrin theorem (H = W)](../../../function-spaces/sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): smooth approximation followed by a compactly supported cutoff gives test functions on the smaller open set in Lemma 1.27.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for each fixed smooth approximant the gradient term multiplied by the bounded capacitary cutoffs tends to zero along an almost-everywhere convergent subsequence.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for each fixed smooth approximant the gradient term multiplied by the bounded capacitary cutoffs tends to zero along an almost-everywhere convergent subsequence.
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): once the outer-measure property of capacity is available, the exhaustion combines its null pieces.
 - [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): distance to the complement of the larger exhaustion set gives the Lipschitz cutoff used to test the capacity of the smaller interior piece.
 

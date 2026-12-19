@@ -14,7 +14,7 @@ Under these criteria, the CDF errors and the mass-function errors both tend to z
 
 ## Proof depends on
 
-- [Scheffé's lemma](../../../../../MeasureTheory/integration/scheff-s-lemma/scheffe-lemma.md)
+- [Scheffé's lemma](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/scheff-s-lemma/scheffe-lemma.md)
 
 ## Sources
 
