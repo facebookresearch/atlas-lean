@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import MathlibExt.Analysis.SpecialFunctions.Elliptic.LatticeUnits
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -28,20 +29,13 @@ private noncomputable def mult (g : GaussianInt) : ℂ ⧸ L →+ ℂ ⧸ L :=
 
 private lemma rep (g : GaussianInt) (z : ℂ) : mult g (q z) = q ((g : ℂ) * z) := rfl
 
-/-- **Gaussian multiplication on the square complex torus.**
-On $\mathbb C/(\mathbb Z+i\mathbb Z)$ multiplication by $i$ is an additive automorphism.
-Multiplication by $1+i$ is surjective and has exactly two kernel elements: zero and the
-class of $(1+i)/2$.
-
-Source: F. Lemmermeyer, [*Elliptic Curves*, Lecture 19](http://www.fen.bilkent.edu.tr/~franz/ta/ta19.pdf),
-§2.1, p. 2, gives the automorphism and the isogeny. The kernel enumeration is derived here. -/
-public theorem square_lattice_i_and_one_plus_i_maps :
-    let Λ := GaussianInt.toComplex.toAddMonoidHom.range
+private lemma core (Λ : AddSubgroup ℂ) (hΛ : Λ = GaussianInt.toComplex.toAddMonoidHom.range) :
     let π := QuotientAddGroup.mk' Λ
     ∃ (f : (ℂ ⧸ Λ) ≃+ (ℂ ⧸ Λ)) (g : (ℂ ⧸ Λ) →+ (ℂ ⧸ Λ)),
       (∀ z : ℂ, f (π z) = π (I * z)) ∧ (∀ z : ℂ, g (π z) = π ((1 + I) * z)) ∧
       Function.Surjective g ∧ π ((1 + I) / 2) ≠ 0 ∧
       ∀ u, g u = 0 ↔ u = 0 ∨ u = π ((1 + I) / 2) := by
+  subst hΛ
   let i : GaussianInt := ⟨0,1⟩
   let t : GaussianInt := ⟨1,1⟩
   have ei : (i : ℂ)=I := by simp [i,GaussianInt.toComplex_def']
@@ -92,5 +86,37 @@ public theorem square_lattice_i_and_one_plus_i_maps :
       · rw [← et,← rep,H,map_zero]
       · rw [← et,← rep,H,rep,et]; apply (QuotientAddGroup.eq_zero_iff _).mpr
         refine ⟨i,?_⟩; change (i:ℂ)=(1+I)*((1+I)/2); rw [ei]; linear_combination -I_sq/2
+
+/-- **The square period lattice is the image of the Gaussian integers.** The lattice of the
+square period pair $(1, i)$, viewed as an additive subgroup of $\mathbb C$, equals the image of
+the Gaussian integers $\mathbb Z[i]$ in $\mathbb C$. -/
+public theorem square_lattice_toAddSubgroup_eq_range :
+    PeriodPair.square.lattice.toAddSubgroup = GaussianInt.toComplex.toAddMonoidHom.range := by
+  ext z
+  simp only [Submodule.mem_toAddSubgroup, PeriodPair.mem_lattice, PeriodPair.square_ω₁,
+    PeriodPair.square_ω₂, AddMonoidHom.mem_range, RingHom.toAddMonoidHom_eq_coe,
+    AddMonoidHom.coe_ofClass]
+  constructor
+  · rintro ⟨m, n, rfl⟩; exact ⟨⟨m, n⟩, by simp [GaussianInt.toComplex_def']⟩
+  · rintro ⟨⟨m, n⟩, rfl⟩; exact ⟨m, n, by simp [GaussianInt.toComplex_def']⟩
+
+/-- **Gaussian multiplication on the square complex torus.**
+Let $\Lambda = \mathbb Z+i\mathbb Z$ be the lattice of the square period pair $(1, i)$ and
+$\pi : \mathbb C \to \mathbb C/\Lambda$ the quotient map. Multiplication by $i$ induces an
+additive automorphism $f$ of $\mathbb C/\Lambda$ with $f(\pi(z)) = \pi(iz)$, and multiplication
+by $1+i$ induces a surjective additive endomorphism $g$ with $g(\pi(z)) = \pi((1+i)z)$. The class
+$\pi((1+i)/2)$ is nonzero, and $g(u) = 0$ exactly when $u = 0$ or $u = \pi((1+i)/2)$.
+
+Source: F. Lemmermeyer,
+[*Elliptic Curves*, Lecture 19](http://www.fen.bilkent.edu.tr/~franz/ta/ta19.pdf), §2.1, p. 2,
+gives the automorphism and the isogeny. The kernel enumeration is derived here. -/
+public theorem square_lattice_i_and_one_plus_i_maps :
+    let Λ := PeriodPair.square.lattice
+    let π := Λ.mkQ
+    ∃ (f : (ℂ ⧸ Λ) ≃+ (ℂ ⧸ Λ)) (g : (ℂ ⧸ Λ) →+ (ℂ ⧸ Λ)),
+      (∀ z : ℂ, f (π z) = π (I * z)) ∧ (∀ z : ℂ, g (π z) = π ((1 + I) * z)) ∧
+      Function.Surjective g ∧ π ((1 + I) / 2) ≠ 0 ∧
+      ∀ u, g u = 0 ↔ u = 0 ∨ u = π ((1 + I) / 2) :=
+  core _ square_lattice_toAddSubgroup_eq_range
 
 end MetaMathlibExt
