@@ -1,22 +1,16 @@
 # Smooth primitives after subtracting the derivative mean
 
-Let $f\in H^1_0(0,\pi)$ with the endpoint-zero absolutely continuous representative. If $g_n$ are smooth functions on $[0,\pi]$ tending to $f'$ in $L^2(0,\pi)$, put
+Let $\mathbb K$ be $\mathbb R$ or $\mathbb C$, and let $f:\mathbb R\to\mathbb K$ represent an element of $H^1_0(0,\pi)$: $f$ is absolutely continuous on $[0,\pi]$, $f,f'\in$ [$L^2(0,\pi)$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md), and $f(0)=f(\pi)=0$.
+
+If $g_n:\mathbb R\to\mathbb K$, indexed by $n\in\mathbb N$, are smooth functions on $[0,\pi]$ tending to $f'$ in $L^2(0,\pi)$, put
 
 $$h_n(t)=g_n(t)-\frac1\pi\int_0^\pi g_n(y)\,dy,\qquad f_n(x)=\int_0^x h_n(t)\,dt.$$
 
-Then $f_n$ are smooth with $f_n(0)=f_n(\pi)=0$, and converge to $f$ in energy norm: $(\|f_n-f\|_2^2+\|f'_n-f'\|_2^2)^{1/2}\to0$.
+Then $f_n$ are smooth on $[0,\pi]$ with $f_n(0)=f_n(\pi)=0$, and converge to $f$ in energy norm: $(\|f_n-f\|_2^2+\|f'_n-f'\|_2^2)^{1/2}\to0$ as $n\to\infty$.
 
-## Depends on
+## Remarks
 
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
-- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-
-## Proof depends on
-
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bound the change of the mean by the norm of the derivative error and the error of every primitive by the same norm times the square root of the interval length.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): recover the original endpoint-zero function by integrating its derivative from zero, on real and imaginary parts.
+The source's claims beyond the statement above. The source works in the complex space $L^2(0,\pi)$, whose inner products conjugate their first argument, and uses this approximation to prove the inclusion $\{f\in H^1(0,\pi)\mid f(0)=f(\pi)=0\}\subseteq H_A$, where $H_A$ is the completion of $\{f\in C^2[0,\pi]\mid f(0)=f(\pi)=0\}$ in the norm given by (2.55); there the $f_n$ are taken twice continuously differentiable and vanishing at both ends (Teschl, 2014, 2nd ed., §2.3, (2.52)–(2.55), pp. 78–79).
 
 ## Sources
 
