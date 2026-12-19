@@ -44,14 +44,4 @@ in polynomial time. -/
 public theorem_wanted exactCover_mem_NP :
     exactCoverDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to EXACT COVER.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), EXACT COVER; R. M. Karp, "Reducibility among combinatorial problems"
-(1972). -/
-public theorem_wanted satDec_polyManyOneRed_exactCover :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec exactCoverDec
-
 end MetaMathlibExt.Complexity.NPComplete.ExactCover
