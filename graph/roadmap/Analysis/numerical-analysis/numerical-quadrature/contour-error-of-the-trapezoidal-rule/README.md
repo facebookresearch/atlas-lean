@@ -8,3 +8,5 @@ The error of the composite trapezoidal rule for a function holomorphic on a stri
 - [Horizontal-edge bound for the trapezoidal error](horizontal-edge-bound-for-the-trapezoidal-error.md)
 - [Endpoint mismatch on a complex strip](endpoint-mismatch-on-a-complex-strip.md)
 - [Vertical-edge identity for the trapezoidal error](vertical-edge-identity-for-the-trapezoidal-error.md)
+- [Cotangent contour representation of the trapezoidal sum](cotangent-contour-representation-of-the-trapezoidal-sum.md)
+- [Contour representation of the exact integral](contour-representation-of-the-exact-integral.md)
