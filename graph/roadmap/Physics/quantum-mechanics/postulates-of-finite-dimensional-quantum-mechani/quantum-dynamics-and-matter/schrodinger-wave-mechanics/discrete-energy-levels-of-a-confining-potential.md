@@ -8,6 +8,8 @@ The spectrum consists entirely of isolated eigenvalues of finite multiplicity. L
 
 - [Densely defined Hilbert operators and their adjoints](../../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the operator is the self-adjoint realization, not the differential expression without a domain.
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): take $k=1$, $p=2$ on the whole space, componentwise for complex wavefunctions.
+- [Spectrum and eigenvalues of a closed operator](../../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectrum of $H$, its eigenvalues, eigenspaces and multiplicities.
+- [Representation of a densely defined closed nonnegative form](../../../../../Analysis/operator-theory/spectral-theory/closed-nonnegative-form-representation.md): $H$ is the self-adjoint operator this theorem attaches to the energy form, after shifting it by a constant to make it nonnegative.
 
 ## Proof depends on
 
