@@ -12,12 +12,11 @@ All three bases are positive. Then $Y(x)>0$ for every $x>0$ if and only if
 
 $$A^{\gamma-\beta} B^{\alpha-\gamma} C^{\beta-\alpha}>1.$$
 
-The exponent of $B$ is negative. Equality corresponds to a double root on $(0,\infty)$ and does not give strict positivity.
+The exponent of $B$ is negative. For equality see [Threshold and location of a positive double root of a trinomial](double-root-threshold-and-location.md).
 
 ## Depends on
 
 - [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md), for powers with arbitrary real exponents
-- [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../../Analysis/potential-theory/regularity-of-harmonic-functions/real-analytic-function.md), for the order of a zero on $(0,\infty)$
 
 ## Proof depends on
 
@@ -27,13 +26,10 @@ The exponent of $B$ is negative. Equality corresponds to a double root on $(0,\i
 - [Real powers with a nonpositive exponent reverse the order](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-le-rpow-of-nonpos.md), for the weak order reversal in the base $B$
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md), for maintaining the sign on either side of the double root
 
-## Expansion
-
-Separate the double-root case from the strict inequality. Compare the function and the threshold product as $b$ varies with $a,c$ fixed, using strict order reversal for the negative exponent $\alpha-\gamma$ (`Real.strictAntiOn_rpow_Ioi_of_exponent_neg`).
-
 ## Related results
 
 - [Positive roots counted with multiplicity are bounded by coefficient sign variation](../positive-roots-and-sign-variations/positive-root-count.md), a bound for ordinary polynomials rather than a positivity test for given coefficients.
+- [Trinomial Two Positive Roots](../../../../Analysis/complex-analysis/zeros-of-polynomials/exists-two-pos-roots-pow-sub-mul-pow-add.md), for two distinct positive roots in an integer-exponent case
 
 ## Sources
 

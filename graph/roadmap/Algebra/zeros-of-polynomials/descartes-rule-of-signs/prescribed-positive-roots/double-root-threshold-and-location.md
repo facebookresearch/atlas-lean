@@ -34,10 +34,6 @@ $$
 - [Real power of a product](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/mul-rpow.md), for powers of products of the scaled terms
 - [Real power with a negated exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-neg.md), for reciprocals
 
-## Expansion
-
-Eliminate the common positive argument from the three scaled terms. For the converse, verify that the three scaled terms agree at the stated point under the product condition.
-
 ## Sources
 
 - Alain Albouy and Yanning Fu, [*Some remarks about Descartes’ rule of signs*](https://doi.org/10.4171/EM/262), *Elemente der Mathematik* 69 (2014), no. 4, 186–194, [arXiv:1307.6842v2](https://arxiv.org/abs/1307.6842v2), §4, Proposition 2, p. 5, and its proof, p. 6, from the definitions of $A,B,C$ to the three expressions for the root.
