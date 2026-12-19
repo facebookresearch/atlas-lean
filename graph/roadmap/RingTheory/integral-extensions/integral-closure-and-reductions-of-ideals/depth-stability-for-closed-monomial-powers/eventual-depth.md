@@ -36,7 +36,7 @@ The threshold guarantees stability; it need not be the first exponent at which t
 
 ## Expansion
 
-This node covers Theorem 2.3 of Hoa–Trung and follows the arXiv v1 text. A good expansion first adds the prerequisites that have no page yet: the fiber cone and the analytic spread $\ell(I)$ (setup, pp. 2–3); minimal monomial generators of a monomial ideal and the degree $d(I)$ (setup, pp. 2–3); Takayama's formula for the multigraded local cohomology of a monomial quotient (Lemma 1.4, p. 6); and the stability of $\mathfrak m$ as an associated prime of $R/\overline{I^n}$ (Lemma 1.3, Section 1), which the proof of Theorem 2.3 uses. It then states Lemma 1.5 (p. 6) and Lemma 2.2 (pp. 8–11) as separate pages before the theorem.
+This node covers Theorem 2.3 of Hoa–Trung and follows the arXiv v1 text. A good expansion first adds the prerequisites that have no page yet: the fiber cone and the analytic spread $\ell(I)$, as defined in this page's opening paragraph and in Swanson–Huneke, Definition 5.1.5, p. 100 (not read; unverified); Hoa–Trung name the analytic spread in Lemma 1.5(2), p. 6, and compute it from the compact faces of the Newton polyhedron on p. 12; minimal monomial generators of a monomial ideal and the degree $d(I)$ (setup, pp. 2–3); Takayama's formula for the multigraded local cohomology of a monomial quotient (Lemma 1.4, p. 6); and the stability of $\mathfrak m$ as an associated prime of $R/\overline{I^n}$ (Lemma 1.3, p. 4), which the proof of Theorem 2.3 uses. It then states Lemma 1.5 (p. 6) and Lemma 2.2 (pp. 8–11) as separate pages before the theorem.
 
 ## Related results
 
@@ -44,4 +44,5 @@ This node covers Theorem 2.3 of Hoa–Trung and follows the arXiv v1 text. A goo
 
 ## Sources
 
-- L. T. Hoa and T. N. Trung, *Stability of depth and Cohen-Macaulayness of integral closures of powers of monomial ideals*, *Acta Math. Vietnam.* **43** (2018), no. 1, 67–81, DOI `10.1007/s40306-017-0225-0`, Zbl 1401.13050. Locators for [arXiv:1706.07603v1](https://arxiv.org/abs/1706.07603v1): setup and generating degrees, pp. 2–3; Lemmas 1.4–1.5, p. 6; Lemma 2.2, pp. 8–11; Theorem 2.3, pp. 11–12.
+- L. T. Hoa and T. N. Trung, *Stability of depth and Cohen-Macaulayness of integral closures of powers of monomial ideals*, *Acta Math. Vietnam.* **43** (2018), no. 1, 67–81, DOI `10.1007/s40306-017-0225-0`, Zbl 1401.13050. Locators for [arXiv:1706.07603v1](https://arxiv.org/abs/1706.07603v1): setup and generating degrees, pp. 2–3; Lemma 1.3, p. 4; Lemmas 1.4–1.5, p. 6; Lemma 2.2, pp. 8–11; Theorem 2.3, pp. 11–12; analytic spread from the compact faces of the Newton polyhedron, p. 12.
+- I. Swanson and C. Huneke, *Integral Closure of Ideals, Rings, and Modules*, London Mathematical Society Lecture Note Series 336, author-hosted PDF of July 5, 2024, Definition 5.1.5, p. 100 (not read; unverified).
