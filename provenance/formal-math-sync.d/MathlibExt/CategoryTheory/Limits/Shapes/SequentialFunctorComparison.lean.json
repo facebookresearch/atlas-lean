@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Limits/Shapes/SequentialFunctorComparison.lean",
+      "disposition": "diverged",
+      "backport": "pending",
+      "published_sha256": "a53046fc5577de910518dad76abbe1cdbe54f00f5603bd9ff2c99f599ab6d4d4",
+      "upstream_sha256": "6d8d3de261f7d293aba006cdeeebc9227456d323dd7e9124af69e0979ba76fe3",
+      "upstream_commit": "463783ffea0e91418907560307fc31cb6a4e3384",
+      "rationale": "Receive the exact tracked Formal-Math source and its original @toskua author notice. The Meta legal wrapper is added and the mathematical body is byte-preserved. The source snapshot and body hash bind this reception to the recorded upstream commit. The captured Main upstream pin remains unchanged."
+    }
+  ]
+}

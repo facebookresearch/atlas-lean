@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHolimDyadicArithmetic.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "9adeaaff2f35a7829ba20e1a2529b870592d3a5653518f16c6cc7b444ad1180a",
+      "rationale": "Authored native chain-complex mathematics. Integer divisibility and actual telescopes for the signed doubling recurrence, including the obstruction 3x_0+2 divisible by all powers of four. Existing sequential engine definitions are reused; no copied upstream-file claim is made."
+    }
+  ]
+}

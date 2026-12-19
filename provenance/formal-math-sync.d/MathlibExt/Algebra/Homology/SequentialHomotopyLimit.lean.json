@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimit.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "305f9996641dda1f83c2086b6cf7c1357cb6a698589481bd3e783fef0b5b44b2",
+      "rationale": "Authored native chain-complex mathematics. Actual cone of the existing inverse-tower product difference, shifted by minus one; strict tower maps, identity and composition, native adjacent-degree charts and differential sign. Existing sequential engine definitions are reused; no copied upstream-file claim is made."
+    }
+  ]
+}
