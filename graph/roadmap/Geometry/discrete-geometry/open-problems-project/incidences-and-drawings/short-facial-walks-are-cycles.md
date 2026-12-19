@@ -7,12 +7,12 @@ Let $G$ be a $2$-connected, triangle-free finite simple graph with a topological
 - [Topological thrackle drawing](topological-thrackle-drawing.md).
 - [Parity embedding in the projective plane](projective-plane-parity-embedding.md).
 - [Face size in a graph embedding](face-size-in-a-graph-embedding.md).
-- [$k$-vertex-connected graph](../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$.
+- [$k$-vertex-connected graph](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md), with $k=2$.
 - [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md): triangle-freeness excludes cycle subgraphs of length three, and the conclusion requires the facial walk to be a cycle.
 
 ## Proof depends on
 
-- [Degrees in a 2-vertex-connected graph are at least two](../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/two-le-degree.md)
+- [Degrees in a 2-vertex-connected graph are at least two](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/two-le-degree.md)
 - [Facial corners in a rotation scheme](facial-corners-in-a-rotation-scheme.md)
 - [A thrackleable graph contains no four-cycle](thrackles-have-no-four-cycle.md)
 - [A nonbacktracking closed walk contains a cycle](nonbacktracking-closed-walk-contains-cycle.md)

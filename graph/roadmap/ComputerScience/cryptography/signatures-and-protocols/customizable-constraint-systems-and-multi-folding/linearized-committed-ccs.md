@@ -11,7 +11,7 @@ Thus an LCCCS instance asserts linear (degree-one) claims about the matrix-vecto
 ## Depends on
 
 - [Customizable constraint systems](customizable-constraint-system.md)
-- [Polynomial commitment schemes](../zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
+- [Polynomial commitment schemes](../zero-knowledge-and-sigma-protocols/zero-knowledge-and-arguments/polynomial-commitment-schemes.md)
 - [Multilinear extension of a Boolean function](../../../../TheoryOfComputation/hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources

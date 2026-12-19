@@ -6,15 +6,15 @@ Let $A$ be a commutative ring with identity, $I$ any ideal, and $(A^h,I^h)$ the 
 
 - [Maps of rings with chosen ideals](maps-of-pairs.md)
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 
 ## Proof depends on
 
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
-- [Tensoring with a flat module preserves exactness](../../modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Tensoring with a flat module preserves exactness](../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
 
 ## Expansion

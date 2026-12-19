@@ -4,8 +4,8 @@ A connected $d$-regular graph with adjacency eigenvalues $d = \lambda_1 \ge \lam
 
 ## Depends on
 
-- [Alon-Boppana bound](../../graph-families-and-operations/expander-graphs/alon-boppana.md)
-- [Spectral expander](../../graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Alon-Boppana bound](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/alon-boppana.md)
+- [Spectral expander](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/is-spectral-expander.md)
 
 ## Sources
 

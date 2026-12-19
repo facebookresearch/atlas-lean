@@ -10,3 +10,6 @@ General processes indexed by time: filtrations, adapted, progressively measurabl
 - [Critical stochastic Burgers, critical 2D SHE, and anomalous superdiffusivity](critical-stochastic-burgers-and-2d-she/README.md)
 - [Stochastic resetting, Brownian search capstone, and active particles](stochastic-resetting-and-active-particles/README.md)
 - [Filtrations](filtrations/README.md)
+- [Mean first-passage time under Poisson resetting](poisson-restart-mean.md)
+- [Regularity structures and the polynomial structure on ℝᵈ](regularity-structures/README.md)
+- [Sharp and randomized restart of a first-passage time](sharp-restart/README.md)

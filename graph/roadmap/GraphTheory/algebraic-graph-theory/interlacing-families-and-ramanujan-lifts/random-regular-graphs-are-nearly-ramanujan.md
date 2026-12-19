@@ -12,7 +12,7 @@ Friedman uses the trace method with a refined count of non-backtracking closed w
 
 ## Proof depends on
 
-- [Alon-Boppana bound](../../graph-families-and-operations/expander-graphs/alon-boppana.md)
+- [Alon-Boppana bound](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/alon-boppana.md)
 
 ## Sources
 

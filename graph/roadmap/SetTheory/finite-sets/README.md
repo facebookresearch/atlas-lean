@@ -11,3 +11,7 @@ Finite subsets and finite types: cardinality, lattice operations, products, powe
 - [Number of elements of a type, with ∞ for infinite types](group-order.md)
 - [Overwriting a function on a finite set of indices](update-finset.md)
 - [Number of fixed-cardinality subsets](card-powerset-card.md)
+- [Cyclic rotations of finite coordinates](cyclic-coordinates/README.md)
+- [Appending, contracting and rotating finite tuples](cyclic-tuple-coordinates/README.md)
+- [Symm Diff Lp Metric](rpow-card-sdiff-add-rpow-card-sdiff-rpow.md)
+- [Inter List Card Bound](sum-card-inter-le-card-foldl-inter-add.md)

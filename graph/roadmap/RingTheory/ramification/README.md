@@ -24,3 +24,5 @@ How primes split, ramify and stay inert in finite extensions of Dedekind domains
 - [Colength of the maximal ideal from ramification indices and inertia degrees](length-quotient-map-maximal-ideal-eq-fin.md)
 - [Galois-invariant ideals in an unramified extension are extended](map-comap-eq-of-unramified-of-galois-inv.md)
 - [Artin and Swan conductors of local Galois representations](finite-ramification-conductors/README.md)
+- [Higher ramification groups through a uniformizer and their quotients](galois-ramification-quotients/README.md)
+- [Inertia characters in a tower of discrete valuation rings](inertia-character-tower/README.md)
