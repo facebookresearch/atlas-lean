@@ -14,7 +14,12 @@ The constants $\beta^*$ and $a$ may depend on $d$ but not on $\beta$, $\Lambda$,
 
 ## Proof depends on
 
+
 The source's proof (§2) combines its Lemma 2.1, by which, under the averaged quenched measure on the Nishimori line, the local energies $\theta(i) - \theta(j) + \omega_{i,j}$ of the edges have the joint law of the disorder variables $\omega_{i,j}$ themselves, with Theorem 2.4, a measure on paths in $\mathbb Z^3$ due to Benjamini, Pemantle and Peres with the property that two such paths rarely intersect, following the reconstruction argument of Abbe, Massoulié, Montanari, Sly and Srivastava.
+- [Independence of the edge phases on the Nishimori line](nishimori-edge-phase-independence.md)
+- [Exponential intersection tails for lattice paths](exponential-path-intersection-tails.md)
+- [Diagonal path reconstruction identity on the Nishimori line](nishimori-path-reconstruction-identity.md)
+- [Second-moment bound for diagonal Nishimori reconstruction](nishimori-reconstruction-second-moment.md)
 
 ## Remarks
 
@@ -24,7 +29,7 @@ The source writes $B(\frac{x+y}{2}, 2\|x-y\|_2) \subset \Lambda$ without definin
 
 ## Expansion
 
-State Lemma 2.1 (the independence of the local energies on the Nishimori line, from the gauge invariance of the averaged quenched measure) and Theorem 2.4 of the source (the measure on unpredictable paths of Benjamini, Pemantle and Peres, which holds in three or more dimensions) as pages of their own, then the source's combination of the two (§2) into the lower bound.
+The linked pages state the gauge identity of Lemma 2.1, the intersection-tail property in (2.5), and the diagonal reconstruction identity and second-moment estimate, conditional on suitable path laws. The remaining path input is the Benjamini–Pemantle–Peres existence theorem for infinite increasing paths in three dimensions (Theorem 2.4), the construction of finite diagonal path laws with uniform tails, and the directed-cone construction for general endpoints under the ball hypothesis, including parity adjustments and the extension to higher dimensions. The lower-bound argument also uses the single-edge asymptotic (2.7), applies the reconstruction estimates to the resulting path laws, and uses the mean-one normalization and Cauchy–Schwarz to obtain the stated two-point bound.
 
 ## Sources
 

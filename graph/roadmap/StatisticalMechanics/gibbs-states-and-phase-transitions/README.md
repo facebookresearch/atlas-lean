@@ -28,3 +28,7 @@ Infinite-volume states of the Ising model and its phase transition: weak limits 
 - [Has Free Ising Cylinder Law](has-free-ising-cylinder-law.md)
 - [The free Ising cylinder law on a regular tree](free-ising-tree-cylinder-law.md)
 - [Translation-invariant extensions of measures](translation-invariant-extensions-of-measures/README.md)
+- [Independence of the edge phases on the Nishimori line](nishimori-edge-phase-independence.md)
+- [Exponential intersection tails for lattice paths](exponential-path-intersection-tails.md)
+- [Diagonal path reconstruction identity on the Nishimori line](nishimori-path-reconstruction-identity.md)
+- [Second-moment bound for diagonal Nishimori reconstruction](nishimori-reconstruction-second-moment.md)
