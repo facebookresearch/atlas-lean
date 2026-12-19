@@ -6,14 +6,11 @@ Consider a mass-action reaction system whose network has deficiency one and whic
 
 - [Deficiency of a chemical reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/deficiency.md)
 - [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Is Non Terminal](../stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stochastic-absolute-concentration-robustness/is-non-terminal.md)
 
 ## Expansion
 
-1. Definitions: complexes, linkage classes and terminal strong linkage classes, deficiency (see [complex-balanced concentrations](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/is-complex-balanced.md) for the related deficiency-zero setting), and absolute concentration robustness.
-2. The structure of positive steady states of deficiency-one networks used in the proof.
-3. The theorem, as restated in the open source (its Theorem 1).
-4. Examples: the bacterial EnvZ–OmpR and IDHKP–IDH systems.
-5. The stochastic counterpart (extinction of non-terminal complexes), as a separate node.
+The [activation–deactivation example](sign-sensitivities-of-reaction-network-steady-states/zero-total-sensitivity-in-the-activation-deactivation-network.md) shows how absolute concentration robustness gives zero sensitivity to a conserved total, at fixed rate constants and on the range where positive steady states exist. Develop the deficiency-one steady-state argument for the general theorem and the EnvZ–OmpR and IDHKP–IDH examples. See [Extinction of stochastic absolute-concentration-robust networks](../stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/extinction-of-stochastic-absolute-concentration-robust-networks.md) for the stochastic counterpart.
 
 ## Sources
 
