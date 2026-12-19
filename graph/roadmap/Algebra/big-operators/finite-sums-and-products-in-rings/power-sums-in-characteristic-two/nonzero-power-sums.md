@@ -30,7 +30,7 @@ Use Proposition 2.5 of Khare–Tikaradze to restrict the possible rings. For the
 
 ## Related results
 
-- [Power-sum criterion for distinct elements of a finite field](../../../../FieldTheory/finite-fields/permutation-polynomials/injective-iff-sum-pow-eq.md), which tests a list of field elements rather than classifying finite rings.
+- [Power-sum criterion for distinct elements of a finite field](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/injective-iff-sum-pow-eq.md), which tests a list of field elements rather than classifying finite rings.
 
 ## Sources
 
