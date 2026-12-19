@@ -11,7 +11,7 @@ Let $U$ be open in $\mathbb C$, let $\gamma$ be a curve in $U$, and fix a functi
 
 ## Proof depends on
 
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md)
+- [Partition of an interval](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md)
 - [Direct analytic continuation on overlapping discs](direct-analytic-continuation.md)
 - [Identity theorem on open sets for one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-eq-on-of-is-open-2.md): identity on a nonempty open subset of the intersection of two discs.
 
