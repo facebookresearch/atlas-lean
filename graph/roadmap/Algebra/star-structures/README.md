@@ -4,3 +4,12 @@ Involutions on monoids, rings and algebras; self-adjoint, skew-adjoint, normal a
 
 - [Self-adjoint, skew-adjoint and normal elements](self-adjoint-skew-adjoint-and-normal-elements/README.md)
 - [Unitary elements and unitary conjugation](unitary-elements-and-unitary-conjugation/README.md)
+- [Congruence quotients with star](congruence-quotients-with-star/README.md)
+- [Conjugation-negation](conjugation-negation/README.md)
+- [The star of a centralizer](the-star-of-a-centralizer/README.md)
+- [Ring involutions](ring-involutions/README.md)
+- [Star on simple tensors](star-on-simple-tensors/README.md)
+- [Star projections](star-projections/README.md)
+- [Star subalgebras](star-subalgebras/README.md)
+- [Non-unital star algebra homomorphisms](non-unital-star-algebra-homomorphisms/README.md)
+- [The intrinsic star on linear maps](the-intrinsic-star-on-linear-maps/README.md)
