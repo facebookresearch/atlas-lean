@@ -7,3 +7,4 @@ These pages describe the energy completion for the interval Dirichlet second der
 - [Mean-zero range of the Dirichlet derivative](mean-zero-range-of-the-dirichlet-derivative.md)
 - [Smooth primitives after subtracting the derivative mean](smooth-primitives-after-subtracting-the-derivative-mean.md)
 - [Energy completion of classical Dirichlet data](energy-completion-of-classical-dirichlet-data.md)
+- [Identification of Dirichlet limits by left primitives](identification-of-dirichlet-limits-by-left-primitives.md)
