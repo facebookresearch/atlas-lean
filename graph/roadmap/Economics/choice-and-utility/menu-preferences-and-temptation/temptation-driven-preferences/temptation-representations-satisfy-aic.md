@@ -1,37 +1,18 @@
 # Temptation representations satisfy approximate improvements are chosen
 
-*Setting.* Let $B$ be a finite nonempty set of prizes, $\Delta(B)$ the set of lotteries on $B$, and $\succsim$ a preference on the set of closed nonempty subsets of $\Delta(B)$ (menus). A function $U : \Delta(B) \to \mathbb R$ is an *expected-utility function* if $U(\beta) = \sum_{b} \beta(b)\, U(b)$. The *best commitments* in a menu $x$ are
+*Setting.* Let $B$ be a finite nonempty set of prizes, $\Delta(B)$ the set of lotteries on $B$, and $R$ a preference relation on the set of closed nonempty subsets of $\Delta(B)$ (menus): $x \mathrel{R} y$ means that $x$ is weakly preferred to $y$, and $x \succ y$ means $x \mathrel{R} y$ and not $y \mathrel{R} x$. A function $U : \Delta(B) \to \mathbb R$ is an *expected-utility function* if $U(\beta) = \sum_{b} \beta(b)\, U(b)$. The *best commitments* in a menu $x$ are
 
-$$B(x) = \{\alpha \in x : \{\alpha\} \succsim \{\alpha'\} \text{ for all } \alpha' \in x\}.$$
+$$B(x) = \{\alpha \in x : \{\alpha\} \mathrel{R} \{\alpha'\} \text{ for all } \alpha' \in x\}.$$
 
 A lottery $\beta$ is an *approximate improvement* for $x$ if $\beta$ lies in the closure of $\{\beta' : x \cup \{\beta'\} \succ x\}$. The preference satisfies *approximate improvements are chosen* (AIC) if, whenever $\beta$ is an approximate improvement for $x$, $x' \subseteq x$ is a menu and $\alpha \in B(x')$ has $\{\alpha\} \succ \{\beta\}$, then $\{\alpha\} \succ x' \cup \{\beta\}$.
 
-A *temptation representation* is a function representing $\succsim$ of the form
+A *temptation representation* is a function representing $R$ of the form
 
-$$V_T(x) = \sum_{i=1}^{I} q_i \max_{\beta \in x} \big[u(\beta) - c_i(\beta, x)\big], \qquad c_i(\beta, x) = \sum_{j \in J_i} \max_{\beta' \in x} v_j(\beta') - \sum_{j \in J_i} v_j(\beta),$$
+$$V_T(x) = \sum_{i=0}^{I-1} q_i \max_{\beta \in x} \big[u(\beta) - c_i(\beta, x)\big], \qquad c_i(\beta, x) = \sum_{j=0}^{m_i - 1} \max_{\beta' \in x} v_{i,j}(\beta') - \sum_{j=0}^{m_i - 1} v_{i,j}(\beta),$$
 
-with $q_i > 0$, $\sum_i q_i = 1$, finite index sets $J_i$, and $u$ and every $v_j$ expected-utility functions.
+with natural numbers $I$ and $m_i$, $q_i > 0$, $\sum_i q_i = 1$, and $u$ and every $v_{i,j}$ expected-utility functions.
 
-**Lemma.** If $\succsim$ has a temptation representation, then it satisfies AIC.
-
-## Depends on
-
-None beyond the definitions on this page.
-
-## Proof depends on
-
-None beyond the statement prerequisites. The source's argument:
-
-- From $x \cup \{\beta_n\} \succ x$ with $\beta_n \to \beta$, pass to a subsequence along which a single state $i^*$ has
-
-    $$u(\beta_n) + \sum_{j \in J_{i^*}} v_j(\beta_n) > \max_{\gamma \in x}[u(\gamma) + \sum_{j \in J_{i^*}} v_j(\gamma)].$$
-
-- In the limit $\beta$ is (weakly) chosen in state $i^*$ from $x' \cup \{\beta\}$.
-- So
-
-    $$V_T(x' \cup \{\beta\}) \le q_{i^*} u(\beta) + (1 - q_{i^*}) u(\alpha) < u(\alpha),$$
-
-    using $c_i \ge 0$, $q_{i^*} > 0$ and $\{\alpha\} \succ \{\beta\}$.
+**Lemma.** If $R$ has a temptation representation, then it satisfies AIC.
 
 ## Sources
 
