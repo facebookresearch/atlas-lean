@@ -9,3 +9,5 @@ Density points, examples of limiting and oscillating volume fractions, and crite
 - [Positive measure and existence of a density point](positive-measure-and-existence-of-a-density-point.md)
 - [Null boundary from a uniform volume fraction](null-boundary-from-a-uniform-volume-fraction.md)
 - [Measurability from outer density on the complement](measurability-from-outer-density-on-the-complement.md)
+- [Open-ball differentiation of an indicator](open-ball-differentiation-of-an-indicator.md)
+- [Positive volume of Euclidean open balls](positive-volume-of-euclidean-open-balls.md)

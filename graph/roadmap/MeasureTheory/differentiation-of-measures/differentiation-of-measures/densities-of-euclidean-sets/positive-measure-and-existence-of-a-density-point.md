@@ -18,10 +18,8 @@ Here $|\cdot|$ is Lebesgue measure. When $|A|>0$, such a point may be taken in $
 
 - [Lebesgue differentiation theorem for doubling measures](../lebesgue-differentiation-theorem/ae-tendsto-average.md)
 - [Monotonicity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-mono.md)
-
-## Expansion
-
-Attach the open-ball indicator form of differentiation and the positive volume of each ball of positive radius used in Kinnunen, §2.5, Remark 2.38(2), p. 55.
+- [Open-ball differentiation of an indicator](open-ball-differentiation-of-an-indicator.md)
+- [Positive volume of Euclidean open balls](positive-volume-of-euclidean-open-balls.md)
 
 ## Sources
 
