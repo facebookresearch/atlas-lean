@@ -8,16 +8,6 @@ In a [college-admissions market](college-admissions-with-responsive-preferences-
 
 The *student-optimal stable mechanism* (SOSM) maps every reported profile $(P, q)$ to the matching $\varphi(P, q)$ that this procedure produces. A student *applies to* a college while running the SOSM if she does so in some round.
 
-The source works with the SOSM through this procedure, including the colleges each student has applied to, which the rejection-chains algorithm continues from.
-
-## Depends on
-
-- [College admissions with responsive preferences and dropping strategies](college-admissions-with-responsive-preferences-and-dropping-strategies.md)
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Sources
 
-- Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Section I.A and Appendix B.1.2 (the student-optimal stable mechanism and the applications made while running it); read in the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>
+- Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Section I.A and Appendix B.1.2 (the student-optimal stable mechanism and the applications made while running it); locators follow the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>
