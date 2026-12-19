@@ -9,13 +9,17 @@ For the competitive Lotka–Volterra equations $\dot x_1 = r_1 x_1 (1 - (x_1 + \
 ## Proof depends on
 
 - [Poincaré–Bendixson theorem](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/poincare-bendixson.md)
+- [Replicator form of two-species Lotka–Volterra competition](two-species-competition-replicator-form.md)
 
 ## Expansion
+
 
 1. The model, invariance of the closed quadrant, boundedness, and the equilibria.
 2. The nullclines and the sign of the vector field in the regions they bound.
 3. Absence of periodic orbits by the Dulac function $1/(x_1 x_2)$, and the global conclusions by Poincaré–Bendixson.
 4. The saddle and its stable manifold in case (ii); the non-generic equality cases, and the complete classification for all sign patterns (Bomze, through the equivalence with the three-type replicator equation), as separate statements.
+
+The [Replicator form of two-species Lotka–Volterra competition](two-species-competition-replicator-form.md) gives the coordinate map and payoff matrix for the equivalence step in item 4. Items 1–3, the saddle's basin separator, the equality cases, and the full sign-pattern classification remain outside the scope of that lemma.
 
 ## Sources
 

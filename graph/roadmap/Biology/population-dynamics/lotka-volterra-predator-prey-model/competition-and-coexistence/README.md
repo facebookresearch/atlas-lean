@@ -5,3 +5,4 @@
 - [Diagonal stability and global stability of Lotka–Volterra equilibria](goh-volterra-lyapunov-diagonal-stability-implies-global-stability-of-t.md)
 - [Lotka–Volterra permanence and coexistence](permanence-and-coexistence/README.md)
 - [Random ecological webs and May's stability–complexity criterion](random-ecological-webs/README.md)
+- [Replicator form of two-species Lotka–Volterra competition](two-species-competition-replicator-form.md)
