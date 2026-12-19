@@ -13,10 +13,12 @@ Consequently, let $(\Omega',\mathcal A',P',(\mathcal F'_t))$ be a filtered proba
 
 - [Regular conditional distributions](../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
+- [Conditional law of a solution prefix given the Brownian past](conditional-law-of-a-solution-prefix-given-the-brownian-past.md)
 
 ## Expansion
 
-A full proof uses that, in the glued construction, $Q(x_0,w;A)$ is measurable for the completion of $\sigma(x_0,w|_{[0,t]})$ whenever $A\in\sigma(y|_{[0,t]})$, together with $Q=\delta_{F}$, to obtain the causal measurability of $F|_{[0,t]}$. The transfer uses completeness of $\mathcal F'_t$ to absorb the $\nu$-null modification, and the equality of the laws of $(\xi,B',X')$ and $(X_0,B,X)$ to transfer the integral equation. It should exhibit the guard: on $[0,T]$, the map $F(w)_t=w_T$ for $t<T$ is measurable but anticipating, and is excluded by the conclusion.
+
+The [conditional-law identity for solution prefixes](conditional-law-of-a-solution-prefix-given-the-brownian-past.md) gives a past-measurable version of each conditional prefix probability when the initial value is deterministic. A full proof must establish the corresponding identity with the random initial value included, then use the Dirac kernel to obtain causal prefix measurability, specifying how the exceptional sets are handled in the stated completion. It must also justify transfer of the Itô equation under equality of the joint laws. The guard is the future-value map $F(w)_s=w_T$ for $s<T$: mere path-space measurability does not establish causality.
 
 ## Sources
 

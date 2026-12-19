@@ -17,3 +17,4 @@
 - [Continuous semimartingales, Burkholder–Davis–Gundy inequalities, and Girsanov theory](continuous-semimartingales-bdg-and-girsanov/README.md)
 - [Feynman–Kac representation, Stroock–Varadhan martingale problems, and SDE duality](feynman-kac-and-stroock-varadhan/README.md)
 - [Malliavin calculus and the rough-path SDE bridge](malliavin-calculus-and-rough-sdes/README.md)
+- [Conditional law of a solution prefix given the Brownian past](conditional-law-of-a-solution-prefix-given-the-brownian-past.md)
