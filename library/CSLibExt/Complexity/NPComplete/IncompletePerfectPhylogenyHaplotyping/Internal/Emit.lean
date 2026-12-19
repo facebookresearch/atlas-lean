@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.IncompletePerfectPhylogenyHaplotyping.Internal.Reduction
-public import CSLibExt.Complexity.NPComplete.IncompletePerfectPhylogenyHaplotyping.Internal.QuadPad
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -142,28 +141,13 @@ private theorem doubleBits_encodeNat (n : ℕ) : doubleBits (encodeNat n) = enco
     rw [h2, heq]
     simp [doubleBits, scan, dblStep, scan_dblStep_true]
 
--- Scaling scan for quadratic padding: maps `x` to `45 * (|x| + 1)` copies of `false`.
-private def scale45 : List Bool → List Bool :=
-  scan (fun (_ : Unit) _ => ((), List.replicate 45 false)) (fun _ => List.replicate 45 false) ()
-
-private theorem polyScale45 : IsPolyTime scale45 := polyScan _ _ _
-
-private theorem scale45_length (x : List Bool) : (scale45 x).length = 45 * (x.length + 1) := by
-  unfold scale45
-  induction x with
-  | nil => simp [scan]
-  | cons _ x ih =>
-    simp only [scan, List.length_append, List.length_replicate, List.length_cons, ih]
-    omega
-
-private def bigPad (x : List Bool) : List Bool := quadPad (scale45 x)
-
-private theorem polyBigPad : IsPolyTime bigPad := polyScale45.comp isPolyTime_quadPad
+-- Quadratic padding for the matrix-emitter step budget.
+private def bigPad (x : List Bool) : List Bool :=
+  List.replicate (2025 * (x.length + 1) ^ 2) false
 
 private theorem bigPad_length (x : List Bool) :
-    (bigPad x).length = 2025 * (x.length + 1) ^ 2 := by
-  simp only [bigPad, quadPad, List.length_replicate, scale45_length]
-  ring
+    (bigPad x).length = 2025 * (x.length + 1) ^ 2 :=
+  List.length_replicate
 
 -- Flattening a framed list of framed lists with `unframeBits`.
 private theorem unframeBits_flatten_delimit (cs : List (List Bool)) :
@@ -1647,7 +1631,11 @@ private theorem polyEmitInit : IsPolyTime emitInit := by
     (polyPack (polyConst []) (polyConst []))))
   have hp6 := polyPack hs6 (polyPack hs12 hp8)
   have hp4 := polyPack (polyConst []) (polyPack (polyConst []) hp6)
-  have hp2 := polyPack hm (polyPack polyBigPad hp4)
+  have hpad : IsPolyTime bigPad := by
+    convert MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polySize
+      (Polynomial.C 2025 * (Polynomial.X + 1) ^ 2) using 1
+    funext x; simp [bigPad]
+  have hp2 := polyPack hm (polyPack hpad hp4)
   have h := polyPack hlits (polyPack hs hp2)
   convert h using 2 with φBits
   simp only [emitInit, emitPack, Function.comp_apply]

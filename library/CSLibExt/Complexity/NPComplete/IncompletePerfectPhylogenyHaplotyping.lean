@@ -43,7 +43,8 @@ every language in `NP` reduces to it by a polynomial-time many-one reduction
 
 * [G. Kimmel, *Computational Problems in Modern Human Genetics* (Article 2.2: G. Kimmel and
   R. Shamir, "The incomplete perfect phylogeny haplotype problem", Problem 2 p. 363, Section 1
-  pp. 359-362, Section 2 pp. 362-364, Section 3 Theorems 1 and 2 pp. 368-374)][kimmel2006genetics].
+  pp. 359-362, Section 2 pp. 362-364 (definitions), Section 3 Theorems 1 and 2
+  pp. 368-374)][kimmel2006genetics].
   The journal edition, *Journal of Bioinformatics and Computational Biology* 3(2) (2005), 359-384,
   doi:10.1142/S0219720005001090 (not read; unverified).
 * M. A. Steel, "The complexity of reconstructing trees from qualitative characters and subtrees",
