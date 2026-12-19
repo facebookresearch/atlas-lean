@@ -38,12 +38,18 @@ private lemma factor_sum {K : Type*} [Field K] [DecidableEq K] (f : K[X])
   · intro i _; simp [mul_comm]
 
 open Classical in
-/-- **The product formula on a rational function field weights each prime by its degree.**
-The order at a finite prime is its numerator multiplicity minus its denominator
-multiplicity in the reduced fraction. For $0<c<1$, the product of the degree-weighted
-finite factors cancels $c^{-\deg r}$ at infinity. All other factors are one.
+/-- **The degree-weighted product formula on a rational function field.**
+Let $r$ be a rational function over a field $K$ and let $c$ be a positive real number. Let $N$ and
+$D$ be the multisets of monic irreducible factors, with multiplicity, of the numerator and of the
+denominator of the reduced fraction of $r$; let $S$ be the finite set of primes occurring in $N$ or
+in $D$; and let $\operatorname{ord}_\pi r$ be the multiplicity of $\pi$ in $N$ minus its
+multiplicity in $D$. Then $\operatorname{ord}_\pi r = 0$ for every $\pi \notin S$, and
+$c^{-\deg r} \prod_{\pi \in S} c^{\deg \pi \cdot \operatorname{ord}_\pi r} = 1$, where $\deg r$
+is the degree of the numerator minus the degree of the denominator. The hypotheses $r \neq 0$ and
+$c < 1$ are Conrad's (they make each factor an absolute value of a nonzero element); the identity
+itself does not need them.
 
-Source: Keith Conrad, [*Ostrowski's theorem for F(T)*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiF(T).pdf), Theorem 7 and Examples 1 and 8, pp. 1, 3. -/
+Source: Keith Conrad, [*Ostrowski's theorem for F(T)*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiF(T).pdf), Theorem 7, p. 3. -/
 public theorem ratfunc_degree_weighted_product_formula {K : Type*} [Field K] (r : RatFunc K)
     (_hr : r ≠ 0) (c : ℝ) (hc : 0 < c) (_hc' : c < 1) :
     let N := normalizedFactors r.num; let D := normalizedFactors r.denom
@@ -70,10 +76,13 @@ public theorem ratfunc_degree_weighted_product_formula {K : Type*} [Field K] (r 
       | insert i s h ih => rw [Finset.prod_insert h,Finset.sum_insert h,ih,zpow_add₀ hc.ne']
     rw [Pw,H,←zpow_add₀ hc.ne']; simp
 
-/-- **Degree weighting repairs the product for the cubic $T^3+T$.**
-For this rational polynomial the factors at $T$ and $T^2+1$ both have order one.
-With base $1/2$, the factor at infinity is eight; an unweighted product gives two,
-whereas the degree-weighted product gives one.
+-- In Conrad's Examples 1 and 8, the two numeric identities below are the unweighted and the
+-- degree-weighted products for $T^3+T$ with $c = 1/2$; this declaration does not state that link.
+/-- **Factorization and degrees of the cubic $T^3+T$ over $\mathbb{Q}$.**
+In $\mathbb{Q}[T]$, the monic irreducible factors of $f = T^3+T$, with multiplicity, are $T$ and
+$q = T^2+1$, each once; $f$ has degree $3$ and $q$ has degree $2$; and
+$2^{\deg f} \cdot \tfrac12 \cdot \tfrac12 = 2$ and
+$2^{\deg f} \cdot \tfrac12 \cdot (\tfrac12)^{\deg q} = 1$.
 
 Source: Keith Conrad, [*Ostrowski's theorem for F(T)*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiF(T).pdf), Examples 1 and 8, pp. 1, 3. -/
 public theorem cubic_product_normalization_example :
