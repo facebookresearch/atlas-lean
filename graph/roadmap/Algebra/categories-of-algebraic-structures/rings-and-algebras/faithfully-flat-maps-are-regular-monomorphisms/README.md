@@ -12,4 +12,4 @@ The two maps into the self-pushout give an explicit witness. Their equalizer pic
 
 ## In Mathlib
 
-- [Construct the equalizer witness from the self-pushout](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/Ring/EqualizerPushout.lean#L62 "CommRingCat.regularMonoOfFaithfullyFlat").
+- [Construct the equalizer witness from the self-pushout](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/Ring/EqualizerPushout.lean#L62 "CommRingCat.regularMonoOfFaithfullyFlat")

@@ -1,6 +1,6 @@
 # The tensor algebra adjunction
 
-For a commutative ring $R$, the tensor algebra functor from $R$-modules to $R$-algebras is left adjoint to forgetting multiplication. Algebra maps from the tensor algebra of $M$ to $A$ correspond naturally to $R$-linear maps from $M$ to the underlying module of $A$.
+Fix a commutative ring $R$ and work in its universe. The tensor algebra functor from $R$-modules to associative unital $R$-algebras is left adjoint to the functor forgetting multiplication. For an $R$-module $M$ and an $R$-algebra $A$, algebra maps from the tensor algebra of $M$ to $A$ correspond naturally to $R$-linear maps from $M$ to the underlying module of $A$.
 
 ## Idea
 
