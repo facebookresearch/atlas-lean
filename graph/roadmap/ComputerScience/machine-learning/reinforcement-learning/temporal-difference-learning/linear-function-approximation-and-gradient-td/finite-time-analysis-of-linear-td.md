@@ -26,7 +26,8 @@ with a constant step $\alpha_0 < 1/(2\omega(1 - \gamma))$, $\mathbb{E}\|\theta^*
 
 ## Expansion
 
-The analysis treats the expected TD direction $\bar g(\theta)$ as a pseudo-gradient: $\langle \theta^* - \theta, \bar g(\theta) \rangle \ge (1 - \gamma) \|V_{\theta^*} - V_\theta\|_D^2$, which plays the role of strong convexity in a standard SGD analysis, together with the bound $\mathbb{E}\|g_t(\theta)\|_2^2 \le 2\sigma^2 + 8\|V_\theta - V_{\theta^*}\|_D^2$ in the i.i.d. case. For Markov data, projection bounds the iterates and a coupling argument controls the bias between the Markov sample and a stationary one at lag $\tau^{\mathrm{mix}}$. Pages needed: the pseudo-gradient inequality, the i.i.d. distance recursion, the decaying-step analysis via the minimal eigenvalue $\omega$, the projection-bounded iterates, and the mixing-time bias lemma.
+
+The mean-update identity expresses the stationary TD direction in terms of the Bellman residual, and feature norm equivalence supplies the least-eigenvalue comparison used to pass from prediction error to parameter error. The proof still needs the pseudo-gradient inequality, the i.i.d. second-moment bound and one-step distance recursion, the decaying-step argument, and the projection and mixing-time bias bounds for a single trajectory.
 
 ## Depends on
 
@@ -35,6 +36,8 @@ The analysis treats the expected TD direction $\bar g(\theta)$ as a pseudo-gradi
 ## Proof depends on
 
 - [Tabular Q-learning and TD(0) converge](../tabular-q-learning-and-td-converge.md)
+- [Bellman residual identity for the mean linear TD update](linear-td-mean-update-bellman-residual.md)
+- [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md)
 
 ## Sources
 
