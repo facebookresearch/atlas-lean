@@ -19,7 +19,7 @@ Minimum spanning trees (Kruskal, Prim), maximum flow and minimum cut (Edmonds-Ka
 - [Reduced-cost optimality certificate for minimum-cost flow](potential-certificate-for-minimum-cost-flow.md)
 - [Correctness of the Hungarian algorithm](hungarian-algorithm.md)
 - [Flows with bounds and supplies by maximum flow](bounded-flows-with-supplies-by-maximum-flow.md)
-- [Flows with bounds of any sign and supplies by maximum flow](circulations-with-bounds-by-maximum-flow.md)
+- [Flows with bounds of any sign and supplies by maximum flow](bounded-flows-of-any-sign-by-maximum-flow.md)
 - [Dual certificate for the assignment problem](dual-certificate-for-the-assignment-problem.md)
 - [An exact implementation of the Hungarian method on rational costs](exact-hungarian-method-on-rational-costs.md)
 - [Blocking Flows and Push-Relabel](blocking-flows-and-push-relabel/README.md)
