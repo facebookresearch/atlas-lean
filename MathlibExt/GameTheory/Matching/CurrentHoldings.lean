@@ -201,7 +201,7 @@ theorem current_block_iff_all_strict (x : A ≃ H) :
     exact improves i (Equiv.Perm.mem_support.mp i.property)
   · rintro ⟨T, ht⟩; exact ⟨T, ht.weaklyBlocks⟩
 
-/-- **Common strict rankings separate the two notions on any finite market.**
+/-- **Pareto efficiency and the strict core under a common strict ranking.**
 For a finite nonempty set of agents with bijective endowments, suppose every agent strictly
 prefers smaller values of the same injective natural rank of houses. Every bijective
 allocation is Pareto efficient, but one is in the strict core for original endowments exactly
