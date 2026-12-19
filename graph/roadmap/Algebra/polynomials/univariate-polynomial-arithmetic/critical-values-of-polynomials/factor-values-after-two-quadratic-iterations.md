@@ -20,10 +20,14 @@ $$H(b_n)=u^2.$$
 - [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md), for the action on the roots in a splitting field.
 - [Polynomial evaluation commutes with the Frobenius power](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/aeval-pow-card-eq-pow-card.md), for Frobenius acting compatibly with polynomial evaluation.
 - [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), for recognizing coefficients fixed by the Galois group as elements of the base field.
+- [Critical-orbit identity for tail length two](tail-two-critical-orbit-identity.md)
+- [Reflected factors at the second quadratic iterate](reflected-factors-at-second-quadratic-iterate.md)
+- [Paired fiber sums descend to the base field](paired-fiber-sums-descend.md)
 
 ## Expansion
 
-Formalize Goksel’s Theorem 1.3 (p. 166; proof pp. 172–173) using the factor pairing, descent to the base field and the orbit identity in Lemma 3.1, Corollary 3.2 and Lemma 3.3(a).
+
+The supporting lemmas give the critical-orbit identity, the reflected factorization, and descent for the polynomial of paired fiber sums. To complete the proof of Goksel’s Theorem 1.3 (pp. 172–173), use the one-step criteria in §2 (p. 168) to establish irreducibility at the first iterate and reducibility at the second, and verify the separability hypothesis for the pairing lemmas. Then use the paired-root product calculation and the even degree of $g$ to show that one factor value is a square, and use the nonzero square product $g(b_2)$ to obtain the same conclusion for its reflected partner.
 
 ## Related results
 
