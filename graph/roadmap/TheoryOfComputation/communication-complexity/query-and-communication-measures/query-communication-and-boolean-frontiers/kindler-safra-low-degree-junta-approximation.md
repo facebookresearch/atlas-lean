@@ -27,7 +27,7 @@ Split the statement along the structure of Part III of Kindler's thesis:
 ## Proof depends on
 
 - [Fourier–Walsh coefficient under the uniform measure](../../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
-- [Bourgain's Fourier tail bound for low-influence Boolean functions](bourgain-fourier-tail-bound.md)
+- [Bourgain's Fourier tail bound for low-influence Boolean functions](bourgain-fourier-tail-bound-for-low-influence-boolean-functions.md)
 - [Hypercontractivity Theorem (Bonami–Beckner)](../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/hypercontractivity-theorem.md)
 
 ## Background
