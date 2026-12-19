@@ -376,10 +376,13 @@ public theorem finrank_intertwinerSpace_of_jordanBases [DecidableEq K]
 variable [FiniteDimensional K V] [FiniteDimensional K W]
 
 /-- **Dimension of a Sylvester solution space from successive nullities.**
-Suppose the characteristic polynomials of $A$ and $B$ split over the scalar field. For each root
-$x$ of the characteristic polynomial of $B$ and each $k$ from zero to one less than the dimension
-of the source, multiply the increments in nullity from exponent $k$ to $k+1$ for $A-xI$ and
-$B-xI$. The sum is the dimension of the maps $X$ satisfying $AX=XB$. No Jordan bases are inputs.
+Let $A$ and $B$ be endomorphisms of finite-dimensional spaces $V$ and $W$ over the same field,
+and suppose the characteristic polynomials of $A$ and $B$ both split over that field. For each
+distinct root $x$ of the characteristic polynomial of $B$, counted once whatever its
+multiplicity, and each $k$ from zero to one less than the dimension of $W$, multiply the
+increments in nullity from exponent $k$ to $k+1$ for $A-xI$ and $B-xI$. The sum of these
+products is the dimension of the space of linear maps $X:W\to V$ satisfying $AX=XB$. No Jordan
+bases are inputs.
 
 Source: S. P. Glasby and C. E. Praeger, *On the parameters of intertwining codes*,
 Ars Math. Contemp. 16 (2019), 49–58, Theorems 2.8–2.9, p. 52, and Theorem 3.1, p. 54,
@@ -416,8 +419,10 @@ public theorem finrank_intertwinerSpace_eq_sum_nullity_increments [DecidableEq K
   exact blockPairSum_eq_sum_kernelIncrements α β _ _ _ _ hroot hsize
 
 /-- **Dimension of the centralizer of a split endomorphism.**
-At each eigenvalue, sum the squares of the successive increases in nullity of the shifted
-operator. Summing over distinct eigenvalues gives the dimension of the centralizer algebra.
+Let $A$ be an endomorphism of a finite-dimensional space $V$ whose characteristic polynomial
+splits over the field. For each distinct eigenvalue $x$ and each $k$ from zero to one less than
+the dimension of $V$, square the nullity of $(A-xI)^{k+1}$ minus the nullity of $(A-xI)^k$.
+The sum of these squares is the dimension of the centralizer algebra of $A$.
 Repeated eigenvalues and arbitrary Jordan blocks are allowed.
 
 Source: S. P. Glasby and C. E. Praeger, *On the parameters of intertwining codes*,

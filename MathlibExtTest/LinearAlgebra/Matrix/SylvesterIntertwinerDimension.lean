@@ -129,4 +129,223 @@ example {V : Type*} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
   rw [finrank_intertwinerSpace_eq_sum_nullity_increments _ _ h h₀]
   simp
 
+
+/-! The same mixed examples through the basis-free formulas, in coordinates. The nullities of
+the shifted powers are computed directly from the matrices. -/
+
+/-- A kernel cut out by coordinate conditions is spanned by the remaining basis vectors. -/
+private theorem ker_eq_spanSubset {n : ℕ} (f : End ℚ (Fin n → ℚ)) (S : Finset (Fin n))
+    (h : ∀ x, f x = 0 ↔ ∀ i ∉ S, x i = 0) : ker f = Pi.spanSubset ℚ (S : Set (Fin n)) := by
+  ext x; rw [mem_ker, Pi.mem_spanSubset_iff, h]; simp
+
+private theorem nullity_of_iff {n : ℕ} (f : End ℚ (Fin n → ℚ)) (S : Finset (Fin n))
+    (h : ∀ x, f x = 0 ↔ ∀ i ∉ S, x i = 0) : finrank ℚ (ker f) = S.card := by
+  rw [ker_eq_spanSubset f S h, Pi.dim_spanSubset, Set.ncard_coe_finset]
+
+/-- Once two consecutive kernels agree, every later power has the same nullity. -/
+private theorem nullity_stable {n : ℕ} (f : End ℚ (Fin n → ℚ)) (k : ℕ)
+    (h : ker (f ^ k) = ker (f ^ (k + 1))) (m : ℕ) (hm : k ≤ m) :
+    finrank ℚ (ker (f ^ m)) = finrank ℚ (ker (f ^ k)) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hm
+  rw [← Module.End.ker_pow_constant h m]
+
+open Polynomial in
+private theorem splits_of_upper {n : ℕ} (M : Matrix (Fin n) (Fin n) ℚ) (h : M.IsUpperTriangular) :
+    M.mulVecLin.charpoly.Splits := by
+  change (Matrix.toLin' M).charpoly.Splits
+  rw [charpoly_toLin', charpoly_of_isUpperTriangular M h]
+  exact Splits.prod fun i _ => Splits.X_sub_C _
+
+open Polynomial in
+private theorem mem_roots_upper {n : ℕ} (M : Matrix (Fin n) (Fin n) ℚ) (h : M.IsUpperTriangular)
+    (x : ℚ) : x ∈ M.mulVecLin.charpoly.roots.toFinset ↔ ∃ i, x = M i i := by
+  rw [Multiset.mem_toFinset, mem_roots (LinearMap.charpoly_monic _).ne_zero]
+  change (Matrix.toLin' M).charpoly.IsRoot x ↔ _
+  rw [charpoly_toLin', charpoly_of_isUpperTriangular M h]
+  simp [IsRoot, eval_prod, Finset.prod_eq_zero_iff, sub_eq_zero]
+
+-- The mixed example in coordinates: `A` has blocks of sizes 3 and 1 at zero and 1 at 2, and
+-- `B` has blocks of sizes 2 and 1 at zero and 1 at 7.
+private def A5 : Matrix (Fin 5) (Fin 5) ℚ :=
+  !![0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 0, 0; 0, 0, 0, 0, 0; 0, 0, 0, 0, 2]
+private def B4 : Matrix (Fin 4) (Fin 4) ℚ :=
+  !![0, 1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 7]
+
+private theorem A5_apply (x : Fin 5 → ℚ) (c : ℚ) :
+    (A5.mulVecLin - c • 1) x = ![x 1 - c * x 0, x 2 - c * x 1, -(c * x 2), -(c * x 3),
+      2 * x 4 - c * x 4] := by
+  funext i
+  fin_cases i <;> simp [A5, dotProduct, Fin.sum_univ_five]
+
+private theorem B4_apply (x : Fin 4 → ℚ) (c : ℚ) :
+    (B4.mulVecLin - c • 1) x = ![x 1 - c * x 0, -(c * x 1), -(c * x 2), 7 * x 3 - c * x 3] := by
+  funext i
+  fin_cases i <;> simp [B4, dotProduct, Fin.sum_univ_four]
+
+private theorem A5_upper : A5.IsUpperTriangular := by
+  intro i j h; fin_cases i <;> fin_cases j <;> simp_all [A5]
+
+private theorem B4_upper : B4.IsUpperTriangular := by
+  intro i j h; fin_cases i <;> fin_cases j <;> simp_all [B4]
+
+-- Nullities of the powers of `A - 0`: 0, 2, 3, 4, 4, 4.
+private theorem A5_zero (k : ℕ) (hk : k ≤ 5) :
+    finrank ℚ (ker ((A5.mulVecLin - (0 : ℚ) • 1) ^ k)) = ![0, 2, 3, 4, 4, 4] ⟨k, by omega⟩ := by
+  have h3 : ker ((A5.mulVecLin - (0 : ℚ) • 1) ^ 3) =
+      Pi.spanSubset ℚ ↑({0, 1, 2, 3} : Finset (Fin 5)) :=
+    ker_eq_spanSubset _ {0, 1, 2, 3} fun x => by
+      simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+        A5_apply]
+      simp [funext_iff, Fin.forall_fin_succ]
+  have h4 : ker ((A5.mulVecLin - (0 : ℚ) • 1) ^ 4) =
+      Pi.spanSubset ℚ ↑({0, 1, 2, 3} : Finset (Fin 5)) :=
+    ker_eq_spanSubset _ {0, 1, 2, 3} fun x => by
+      simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+        A5_apply]
+      simp [funext_iff, Fin.forall_fin_succ]
+  interval_cases k
+  · rw [pow_zero, Module.End.one_eq_id, ker_id, finrank_bot]; rfl
+  · refine (nullity_of_iff _ {0, 3} fun x => ?_).trans rfl
+    simp only [pow_one, A5_apply]
+    simp [funext_iff, Fin.forall_fin_succ]
+  · refine (nullity_of_iff _ {0, 1, 3} fun x => ?_).trans rfl
+    simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+      A5_apply]
+    simp [funext_iff, Fin.forall_fin_succ]
+  · rw [h3, Pi.dim_spanSubset, Set.ncard_coe_finset]; rfl
+  · rw [h4, Pi.dim_spanSubset, Set.ncard_coe_finset]; rfl
+  · rw [nullity_stable _ 3 (h3.trans h4.symm) 5 (by omega), h3, Pi.dim_spanSubset,
+      Set.ncard_coe_finset]; rfl
+
+private theorem A5_two_ker1 :
+    ker ((A5.mulVecLin - (2 : ℚ) • 1) ^ 1) = Pi.spanSubset ℚ ↑({4} : Finset (Fin 5)) :=
+  ker_eq_spanSubset _ {4} fun x => by
+    simp only [pow_one, A5_apply]
+    simp only [funext_iff, Fin.forall_fin_succ]
+    simp
+    constructor <;> rintro ⟨h0, h1, h2, h3⟩ <;>
+      exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+private theorem A5_two_ker2 :
+    ker ((A5.mulVecLin - (2 : ℚ) • 1) ^ 2) = Pi.spanSubset ℚ ↑({4} : Finset (Fin 5)) :=
+  ker_eq_spanSubset _ {4} fun x => by
+    simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+      A5_apply]
+    simp only [funext_iff, Fin.forall_fin_succ]
+    simp
+    constructor <;> rintro ⟨h0, h1, h2, h3⟩ <;>
+      exact ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+-- Nullities of the powers of `A - 2`: 0, then 1 from exponent one on.
+private theorem A5_two (k : ℕ) :
+    finrank ℚ (ker ((A5.mulVecLin - (2 : ℚ) • 1) ^ k)) = if k = 0 then 0 else 1 := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · rw [pow_zero, Module.End.one_eq_id, ker_id, finrank_bot]; rfl
+  · rw [nullity_stable _ 1 (A5_two_ker1.trans A5_two_ker2.symm) k hk, A5_two_ker1,
+      Pi.dim_spanSubset, Set.ncard_coe_finset, ite_eq_right hk.ne']; rfl
+
+-- `A - 7` is injective, so all its powers have nullity zero.
+private theorem A5_seven (k : ℕ) : finrank ℚ (ker ((A5.mulVecLin - (7 : ℚ) • 1) ^ k)) = 0 := by
+  have h1 : ker ((A5.mulVecLin - (7 : ℚ) • 1) ^ 1) = Pi.spanSubset ℚ ↑(∅ : Finset (Fin 5)) :=
+    ker_eq_spanSubset _ ∅ fun x => by
+      simp only [pow_one, A5_apply]
+      simp only [funext_iff, Fin.forall_fin_succ]
+      simp
+      constructor <;> rintro ⟨a0, a1, a2, a3, a4⟩ <;>
+        exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
+  have h0 : ker ((A5.mulVecLin - (7 : ℚ) • 1) ^ 0) = Pi.spanSubset ℚ ↑(∅ : Finset (Fin 5)) :=
+    ker_eq_spanSubset _ ∅ fun x => by simp [funext_iff]
+  rw [nullity_stable _ 0 (h0.trans h1.symm) k (Nat.zero_le k), h0, Pi.dim_spanSubset,
+    Set.ncard_coe_finset]; rfl
+
+-- Nullities of the powers of `B - 0`: 0, 2, 3, 3, 3.
+private theorem B4_zero (k : ℕ) (hk : k ≤ 4) :
+    finrank ℚ (ker ((B4.mulVecLin - (0 : ℚ) • 1) ^ k)) = ![0, 2, 3, 3, 3] ⟨k, by omega⟩ := by
+  have h2 : ker ((B4.mulVecLin - (0 : ℚ) • 1) ^ 2) =
+      Pi.spanSubset ℚ ↑({0, 1, 2} : Finset (Fin 4)) :=
+    ker_eq_spanSubset _ {0, 1, 2} fun x => by
+      simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+        B4_apply]
+      simp [funext_iff, Fin.forall_fin_succ]
+  have h3 : ker ((B4.mulVecLin - (0 : ℚ) • 1) ^ 3) =
+      Pi.spanSubset ℚ ↑({0, 1, 2} : Finset (Fin 4)) :=
+    ker_eq_spanSubset _ {0, 1, 2} fun x => by
+      simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+        B4_apply]
+      simp [funext_iff, Fin.forall_fin_succ]
+  interval_cases k
+  · rw [pow_zero, Module.End.one_eq_id, ker_id, finrank_bot]; rfl
+  · refine (nullity_of_iff _ {0, 2} fun x => ?_).trans rfl
+    simp only [pow_one, B4_apply]
+    simp [funext_iff, Fin.forall_fin_succ]
+  · rw [h2, Pi.dim_spanSubset, Set.ncard_coe_finset]; rfl
+  · rw [h3, Pi.dim_spanSubset, Set.ncard_coe_finset]; rfl
+  · rw [nullity_stable _ 2 (h2.trans h3.symm) 4 (by omega), h2, Pi.dim_spanSubset,
+      Set.ncard_coe_finset]; rfl
+
+/-- The mixed rectangular example through the basis-free formula. The characteristic polynomial
+of `B` is `X³(X - 7)`, but its distinct roots `0` and `7` are each summed once: at `0` the
+nullity increments are `2, 1, 1, 0` for `A` and `2, 1, 0, 0` for `B`, giving `4 + 1 = 5`, and at
+`7` every increment of `A` vanishes. -/
+example : finrank ℚ (intertwinerSpace A5.mulVecLin B4.mulVecLin) = 5 := by
+  rw [finrank_intertwinerSpace_eq_sum_nullity_increments _ _ (splits_of_upper _ A5_upper)
+    (splits_of_upper _ B4_upper)]
+  have hroots : B4.mulVecLin.charpoly.roots.toFinset = {0, 7} := by
+    ext x
+    rw [mem_roots_upper _ B4_upper]
+    simp [Fin.exists_fin_succ, B4]
+  rw [hroots, Finset.sum_pair (by norm_num), Module.finrank_fin_fun]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, A5_seven]
+  rw [A5_zero 0 (by omega), A5_zero 1 (by omega), A5_zero 2 (by omega), A5_zero 3 (by omega),
+    A5_zero 4 (by omega), B4_zero 0 (by omega), B4_zero 1 (by omega), B4_zero 2 (by omega),
+    B4_zero 3 (by omega), B4_zero 4 (by omega)]
+  simp
+
+/-- The centralizer of the same `A` through the basis-free formula: at `0` the squared
+increments are `4, 1, 1, 0, 0` and at `2` they are `1, 0, 0, 0, 0`, giving `7`. -/
+example : finrank ℚ (Subalgebra.centralizer ℚ {A5.mulVecLin}) = 7 := by
+  rw [finrank_centralizer_singleton_eq_sum_nullity_increments _ (splits_of_upper _ A5_upper)]
+  have hroots : A5.mulVecLin.charpoly.roots.toFinset = {0, 2} := by
+    ext x
+    rw [mem_roots_upper _ A5_upper]
+    simp [Fin.exists_fin_succ, A5]
+  rw [hroots, Finset.sum_pair (by norm_num), Module.finrank_fin_fun]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, A5_two]
+  rw [A5_zero 0 (by omega), A5_zero 1 (by omega), A5_zero 2 (by omega), A5_zero 3 (by omega),
+    A5_zero 4 (by omega), A5_zero 5 (by omega)]
+  simp
+
+-- A size-two Jordan block at zero paired with itself: the nullities are 0, 1, 2, so both squared
+-- increments equal one, and the last exponent contributes to the total `2`.
+private def J2 : Matrix (Fin 2) (Fin 2) ℚ := !![0, 1; 0, 0]
+
+private theorem J2_apply (x : Fin 2 → ℚ) (c : ℚ) :
+    (J2.mulVecLin - c • 1) x = ![x 1 - c * x 0, -(c * x 1)] := by
+  funext i
+  fin_cases i <;> simp [J2, dotProduct]
+
+example : finrank ℚ (Subalgebra.centralizer ℚ {J2.mulVecLin}) = 2 := by
+  have hup : J2.IsUpperTriangular := by
+    intro i j h; fin_cases i <;> fin_cases j <;> simp_all [J2]
+  rw [finrank_centralizer_singleton_eq_sum_nullity_increments _ (splits_of_upper _ hup)]
+  have hroots : J2.mulVecLin.charpoly.roots.toFinset = {0} := by
+    ext x
+    rw [mem_roots_upper _ hup]
+    simp [Fin.exists_fin_succ, J2]
+  have h0 : finrank ℚ (ker ((J2.mulVecLin - (0 : ℚ) • 1) ^ 0)) = 0 := by
+    rw [pow_zero, Module.End.one_eq_id, ker_id, finrank_bot]
+  have h1 : finrank ℚ (ker ((J2.mulVecLin - (0 : ℚ) • 1) ^ 1)) = 1 := by
+    refine (nullity_of_iff _ {0} fun x => ?_).trans rfl
+    simp only [pow_one, J2_apply]
+    simp [funext_iff, Fin.forall_fin_succ]
+  have h2 : finrank ℚ (ker ((J2.mulVecLin - (0 : ℚ) • 1) ^ 2)) = 2 := by
+    refine (nullity_of_iff _ {0, 1} fun x => ?_).trans rfl
+    simp only [pow_apply_eq_iterate, Function.iterate_succ_apply', Function.iterate_zero_apply,
+      J2_apply]
+    simp [funext_iff, Fin.forall_fin_succ]
+  rw [hroots, Finset.sum_singleton, Module.finrank_fin_fun]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+  rw [h0, h1, h2]
+  norm_num
+
 end Module.End
