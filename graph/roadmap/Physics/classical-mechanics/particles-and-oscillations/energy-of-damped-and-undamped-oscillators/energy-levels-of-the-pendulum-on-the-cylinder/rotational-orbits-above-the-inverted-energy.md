@@ -5,7 +5,7 @@ For $E>2$, the pendulum level $H^{-1}(E)$ on the phase cylinder consists of two 
 ## Depends on
 
 - [Normalized pendulum energy on the cylinder](normalized-pendulum-energy-on-the-cylinder.md)
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../../../Analysis/harmonic-analysis/fourier-series/convolutions-and-translates-on-the-circle/t.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 
 ## Proof depends on
 

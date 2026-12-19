@@ -35,7 +35,7 @@ See also [Invariant determinantal IID factors](../../point-processes/determinant
 
 The source's claims beyond the statement above. “If $\Gamma$ is amenable and $E=\Gamma$, then $\mathbf P^Q$ is isomorphic to a Bernoulli process” (Lyons, ICM 2014, §5.2, Theorem 5.5, for a $\Gamma$-equivariant positive contraction $Q$ on $\ell^2(E)$ and a sofic group $\Gamma$).
 
-On 9 December 2026 the graph-coded result was listed as a claim of the September 2026 preprint. The archived target and scope are [Claimed statement: `OAI.Problem336.fusf_is_factor_iid`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FreeUniformSpanningForest.lean#L141-L143), [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FreeUniformSpanningForest.json), and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/231.md).
+Pointers to OpenAI's formal development (openai/math at revision 3344da59): [Claimed statement: `OAI.Problem336.fusf_is_factor_iid`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FreeUniformSpanningForest.lean#L141-L143), [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FreeUniformSpanningForest.json), [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/231.md).
 
 ## Sources
 
