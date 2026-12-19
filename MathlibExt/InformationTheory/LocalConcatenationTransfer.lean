@@ -144,16 +144,15 @@ variable [Fintype I] [Nonempty I] [Fintype J] [Nonempty J] [Fintype A] [Nonempty
   [DecidableEq A] [DecidableEq B]
 
 /-- **Charge each incorrectly decoded block to actual corruptions.**
-Suppose distinct inner symbols have relative distance at least $\Delta>0$. For any outer word and
+Suppose distinct inner symbols have relative distance at least $\Delta$. For any outer word and
 any received array, $\Delta/2$ times the fraction of bad decoded outer symbols is at most the
 total corrupted fraction. This inequality still holds for tied blocks, without assigning ties to
 the sender. Outer addresses, inner coordinates and outer symbols range over finite nonempty sets.
-The hypothesis $\Delta>0$ is not used by the proof; it is kept to match the transfer theorem.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5, Theorem 7.51, pp. 250–251, uses the Hadamard quarter radius; here the block count is proved
 for arbitrary inner distance and adversarial corruption. -/
-theorem block_charge (inner : A → J → B) {Δ : ℝ} (_hΔ : 0 < Δ)
+theorem block_charge (inner : A → J → B) {Δ : ℝ}
     (hd : ∀ a b, a ≠ b → Δ ≤ rel (inner a) (inner b)) (w : I → A) (y : I × J → B) :
     (Δ / 2) * rel w (fun i ↦ nearest inner (fun j ↦ y (i,j))) ≤ rel (concat inner w) y := by
   let m := Fintype.card J
@@ -194,8 +193,8 @@ variable [Fintype R] [DecidableEq O]
 For a code with message positions $X$, `Local` requires success probability at least $2/3$ at
 every requested position whenever the received word has relative error strictly below the stated
 radius. The bound $q$ on queries holds on every tape and every oracle, including outside the
-guaranteed radius. Addresses and symbols range over finite nonempty sets, and the random tape is
-uniform on a finite set.
+guaranteed radius, and the tape set is nonempty. The address set and the tape set are finite,
+the tape is uniform, and the code and message alphabets need only decidable equality.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5, Definition 7.35, p. 241, requires pointwise success; here the certificate also bounds every
@@ -210,8 +209,9 @@ Assume an outer decoder works at strict relative radius $\rho$ with at most $q$ 
 every path. For an inner code of relative distance at least $\Delta>0$, the simulated tree
 decodes at strict radius $\rho\Delta/2$ with the same pointwise success. Each of its at most
 $q|J|$ probes reads one inner coordinate; neither independence of errors nor nonadaptive outer
-queries are required. All address, coordinate and symbol sets are finite and nonempty, and the
-tape set is finite.
+queries are required. The outer address, inner coordinate and outer symbol sets are finite and
+nonempty, the tape set is finite, and the inner and message alphabets need only decidable
+equality.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5, Theorem 7.51, pp. 250–251, gives an explicit binary family; here only the general transfer
@@ -223,7 +223,7 @@ theorem transfer (C : (X → O) → I → A) (D : X → R → Tree I A O) {ρ Δ
       (ρ * (Δ / 2)) (q * Fintype.card J) := by
   constructor
   · intro f y h x
-    have hc := block_charge inner hΔ hd (C f) y
+    have hc := block_charge inner hd (C f) y
     have hg : rel (C f) (fun i ↦ nearest inner (fun j ↦ y (i,j))) < ρ := by
       exact (mul_lt_mul_iff_right₀ (half_pos hΔ)).mp (by linarith only [hc, h])
     simpa only [Tree.simulate_run] using outer.1 f _ hg x
@@ -234,8 +234,9 @@ theorem transfer (C : (X → O) → I → A) (D : X → R → Tree I A O) {ρ Δ
 Given a local $1/12$ outer decoder and a binary inner code of relative distance at least $1/2$, a
 full-block nearest decoder yields a local $1/48$ decoder with at most $q|J|$ bit reads. The outer
 code, its decoder, and inner distance are hypotheses; this arithmetic specialization is not a
-construction of Vadhan's outer family. All address, coordinate and symbol sets are finite and
-nonempty, and the tape set is finite.
+construction of Vadhan's outer family. The outer address, inner coordinate and outer symbol sets
+are finite and nonempty, the tape set is finite, and the message alphabet needs only decidable
+equality.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5, Proposition 7.49, p. 250 and Theorem 7.51, p. 251; the source gives explicit families and a
