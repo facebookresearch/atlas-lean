@@ -6,7 +6,7 @@ Let $A$ be self-adjoint on a separable complex Hilbert space $H$. Let $B$ be sym
 
 - [Relative operator bound](relative-operator-bound.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on

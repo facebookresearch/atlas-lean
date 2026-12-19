@@ -29,7 +29,7 @@ $$
 ## Depends on
 
 - [Stabilized exponential time differencing schemes for semilinear parabolic PDEs](stabilized-etd-schemes-for-semilinear-parabolic-pdes.md)
-- [Continuous maximum bound principle for the Allen–Cahn equation](../../../../partial-differential-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/allen-cahn-continuous-maximum-bound-principle.md)
+- [Continuous maximum bound principle for the Allen–Cahn equation](../../../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/allen-cahn-continuous-maximum-bound-principle.md)
 
 ## Proof depends on
 

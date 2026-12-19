@@ -25,7 +25,7 @@ $\{\infty, 0\}$. The Fricke involution comes from $z \mapsto -1/(Nz)$, which sen
 - [Abel-Jacobi map on divisors](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div.md), for the image of $(0) - (\infty)$ as a vector of integrals modulo periods
 - [Abel-Jacobi map modulo periods](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/complex-line-integrals-and-abel-jacobi-vectors/abel-jacobi-div-sub-mem-period-subgroup.md), for its independence of the paths
 - [Weight-two cusp forms as holomorphic $1$-forms on the modular Jacobian](../../../AlgebraicGeometry/algebraic-curves/shimura-construction-of-the-abelian-variety/cusp-forms-as-one-forms-on-the-modular-jacobian.md), for $S_2(\Gamma_0(N))$ as the space of holomorphic $1$-forms on $J_0(N)$
-- [Coe fricke GL smul](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/coe-fricke-gl-smul.md), for $w_N$ acting by $z \mapsto -1/(Nz)$
+- [Coe fricke GL smul](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/coe-fricke-gl-smul.md), for $w_N$ acting by $z \mapsto -1/(Nz)$
 
 The rest of its proof is that of the sources below.
 
@@ -39,7 +39,7 @@ The rest of its proof is that of the sources below.
   $J_0(N)$ is an isogeny, that is, has finite kernel, which then contains the class of $(0) - (\infty)$. Its action on the
   cotangent space of $J_0(N)$ at the origin, the space $S_2(\Gamma_0(N))$ of differentials $f(z)\,dz$, has the
   eigenvalues $\lambda - (p + 1)$ for the eigenvalues $\lambda$ of $T_p$, which are nonzero as
-  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](../../modular-forms-q-series/modular-forms/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
+  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
   (Eichler–Shimura with the Hasse–Weil bound); an endomorphism of an abelian variety that is invertible on the
   tangent space has finite kernel (worked out here; Darmon uses $T_p - (p + 1)$ in this way in the proof of Theorem 2.20,
   p. 24, citing Manin);
