@@ -64,22 +64,23 @@ def first (v : ℕ → ℕ) (t : ℕ) : ℕ := Nat.find (⟨t, rfl⟩ : ∃ s, v
 
 theorem first_le (v : ℕ → ℕ) (t : ℕ) : first v t ≤ t := Nat.find_min' _ rfl
 
-theorem v_first (v : ℕ → ℕ) (t : ℕ) : v (first v t) = v t :=
-  Nat.find_spec (⟨t, rfl⟩ : ∃ s, v s = v t)
-
 theorem first_congr {v : ℕ → ℕ} {s t : ℕ} (h : v s = v t) : first v s = first v t := by
+  have hvt : v (first v t) = v t := Nat.find_spec (⟨t, rfl⟩ : ∃ r, v r = v t)
+  have hvs : v (first v s) = v s := Nat.find_spec (⟨s, rfl⟩ : ∃ r, v r = v s)
   apply le_antisymm
-  · exact Nat.find_min' _ (by rw [v_first v t, h])
-  · exact Nat.find_min' _ (by rw [v_first v s, h])
+  · exact Nat.find_min' _ (by rw [hvt, h])
+  · exact Nat.find_min' _ (by rw [hvs, h])
 
 theorem first_first (v : ℕ → ℕ) (t : ℕ) : first v (first v t) = first v t :=
-  first_congr (v_first v t)
+  first_congr (Nat.find_spec (⟨t, rfl⟩ : ∃ s, v s = v t))
 
 theorem first_eq_of_agree {v v' : ℕ → ℕ} {t : ℕ} (h : ∀ s ≤ t, v s = v' s) :
     first v t = first v' t := by
+  have hvt' : v' (first v' t) = v' t := Nat.find_spec (⟨t, rfl⟩ : ∃ s, v' s = v' t)
+  have hvt : v (first v t) = v t := Nat.find_spec (⟨t, rfl⟩ : ∃ s, v s = v t)
   apply le_antisymm
-  · exact Nat.find_min' _ (by rw [h _ (first_le v' t), v_first v' t, h t le_rfl])
-  · exact Nat.find_min' _ (by rw [← h _ (first_le v t), v_first v t, h t le_rfl])
+  · exact Nat.find_min' _ (by rw [h _ (first_le v' t), hvt', h t le_rfl])
+  · exact Nat.find_min' _ (by rw [← h _ (first_le v t), hvt, h t le_rfl])
 
 /-- Up-steps: the steps `t` with `t + 1 < k` whose endpoint is visited for the first time. -/
 def ups (v : ℕ → ℕ) (k : ℕ) : Finset ℕ :=
@@ -131,7 +132,8 @@ theorem card_ups (h : IsTreeWalk v m) (hm : 0 < m) : (ups v (2 * m)).card = m :=
     simp only [mem_image, mem_range, news, mem_filter]
     constructor
     · rintro ⟨t, ht, rfl⟩
-      exact ⟨first v t, ⟨lt_of_le_of_lt (first_le v t) ht, first_first v t⟩, v_first v t⟩
+      exact ⟨first v t, ⟨lt_of_le_of_lt (first_le v t) ht, first_first v t⟩,
+        Nat.find_spec (⟨t, rfl⟩ : ∃ s, v s = v t)⟩
     · rintro ⟨t, ⟨ht, -⟩, rfl⟩
       exact ⟨t, ht, rfl⟩
   have h2 : ((news v (2 * m)).image v).card = (news v (2 * m)).card := by
