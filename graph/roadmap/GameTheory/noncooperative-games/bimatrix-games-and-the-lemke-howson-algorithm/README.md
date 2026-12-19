@@ -24,10 +24,23 @@ A bimatrix game is a two-player game given by a payoff matrix for each player. T
 - [Polyhedral Theory of Bimatrix Games](bimatrix-polyhedral-theory/README.md)
 
 - [Correctness of support enumeration for bimatrix games](correctness-of-support-enumeration-for-bimatrix-games.md)
-- [Abstract labeled-vertex graph for complementary pivoting](abstract-labeled-vertex-graph-for-complementary-pivoting.md)
 - [Division-free characterization of Nash equilibria of 2×2 games](equilibria-of-two-by-two-games.md)
 - [Equilibrium Fibres](equilibrium-fibres/README.md)
 - [Upper Envelope](upper-envelope/README.md)
+
+## Complementary pivoting
+
+Start with two finite [labelled graphs](the-labelled-vertex-interface-of-the-lemke-howso/labeled-graph.md) of dimensions $m$ and $n$ sharing $m+n$ possible labels. In a [labelled graph pair](the-labelled-vertex-interface-of-the-lemke-howso/labeled-graph-pair.md) the two artificial starting vertices together carry all the labels.
+
+Fix a label $k$. The [configuration graph](the-labelled-vertex-interface-of-the-lemke-howso/config-graph.md) keeps pairs covering every label except possibly $k$ and lets one side move along an edge at a time. A pair covering all labels has [disjoint label sets](the-labelled-vertex-interface-of-the-lemke-howso/disjoint.md) and [degree one](the-labelled-vertex-interface-of-the-lemke-howso/degree-config-graph-eq-one-iff.md), as at the [artificial pair](the-labelled-vertex-interface-of-the-lemke-howso/degree-config-graph-artificial.md). At any other configuration, the [one shared label](the-labelled-vertex-interface-of-the-lemke-howso/card-inter-eq-one.md) can be dropped on either side, giving [degree two](the-labelled-vertex-interface-of-the-lemke-howso/degree-config-graph-eq-two-iff.md).
+
+The following results explain how the two polytopes of a bimatrix game supply these graphs and labels (D. Pritchard, [*The Lemke-Howson Algorithm*](https://ints.io/daveagp/co456/lemke-howson.pdf), CO 456 Game Theory, Notes 3, University of Waterloo, Fall 2008, §1, Theorem 2 and proof of Claim 1, pp. 2–4; §3, Proposition 2, p. 7).
+
+- [Binding inequalities of a polyhedron](binding-inequalities-of-a-polyhedron.md)
+- [Pivoting at a vertex of a simple polytope](pivoting-at-a-simple-polytope-vertex.md)
+- [Boundedness and dimension of the best-response polytopes](best-response-polytope-dimensions.md)
+- [Nondegeneracy and vertex labels in a bimatrix game](nondegeneracy-and-vertex-labels.md)
+- [The best-response polytopes give a pair of labelled graphs](best-response-vertex-graphs.md)
 
 ## Related topics
 
