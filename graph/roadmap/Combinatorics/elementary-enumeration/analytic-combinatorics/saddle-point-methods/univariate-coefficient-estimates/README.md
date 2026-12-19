@@ -24,3 +24,4 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Gaussian central window for large-power coefficients](large-power-central-window.md)
 - [Large-power saddle radius and height near the mean](central-saddle-radius-and-height.md)
 - [One outgoing ray at a double saddle](cubic-saddle-on-ray.md)
+- [Geometric-mean window for quadratic and cubic angular scales](geometric-mean-angular-window.md)
