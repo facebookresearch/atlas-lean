@@ -11,15 +11,12 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingRetractionDefect
 
 /-!
-# Actual original split-row morphisms from endpoint maps and source defects
+# Endpoint and defect coordinates of morphisms
 
-Two supplied native splittings identify an original middle morphism
-by its first endpoint, last endpoint and actual section defect. Native
-splitting identities reconstruct that middle morphism. Conversely,
-two endpoint maps and a chosen endpoint Hom coefficient construct an
-actual native short-complex morphism, with its source defect recovered
-by original section/retraction equations. These are earned coordinate
-maps, not desired original morphism or isomorphism premises.
+For split short complexes, a morphism is determined by its first
+endpoint, last endpoint and section defect. Its middle map is
+`s.r ≫ p ≫ T.f + S.g ≫ q ≫ t.s + S.g ≫ d ≫ T.f`. This construction
+and the endpoint-defect reader are inverse bijections.
 -/
 
 @[expose] public noncomputable section
@@ -32,100 +29,103 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 open CategoryTheory CategoryTheory.Limits
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
   {S T : ShortComplex C}
 
-/-- Native original splitting identities reconstruct every middle source morphism. -/
-theorem originalMiddleMap_reconstruction
+/-- A morphism is reconstructed from its endpoint maps and defect by `s.r ≫ f.τ₁ ≫ T.f + S.g ≫
+f.τ₃ ≫ t.s + S.g ≫ sourceDefect s t f ≫ T.f`. -/
+theorem middleMap_eq
     (s : S.Splitting) (t : T.Splitting) (f : S ⟶ T) :
     f.τ₂ = s.r ≫ f.τ₁ ≫ T.f + S.g ≫ f.τ₃ ≫ t.s +
-      S.g ≫ originalSourceDefect s t f ≫ T.f := by
+      S.g ≫ sourceDefect s t f ≫ T.f := by
   have hs := congrArg (fun z : S.X₂ ⟶ S.X₂ => z ≫ f.τ₂) s.id
-  rw [Preadditive.add_comp, Category.id_comp, Category.assoc, ← f.comm₁₂] at hs
-  have hd := originalSourceDefect_comp_f s t f
-  have hsection : s.s ≫ f.τ₂ = f.τ₃ ≫ t.s + originalSourceDefect s t f ≫ T.f := by
+  rw [Preadditive.add_comp, Category.id_comp] at hs
+  have hd := sourceDefect_comp_f s t f
+  have hsection : s.s ≫ f.τ₂ = f.τ₃ ≫ t.s + sourceDefect s t f ≫ T.f := by
     rw [hd]
     abel
-  rw [Category.assoc, hsection, Preadditive.comp_add] at hs
-  simp only [Category.assoc] at hs ⊢
-  exact hs.symm
+  simp only [Category.assoc] at hs
+  rw [← f.comm₁₂, hsection, Preadditive.comp_add] at hs
+  simpa only [Category.assoc, add_assoc] using hs.symm
 
-/-- Actual original split-row source maps are equal when endpoints and native defects agree. -/
-theorem originalMorphism_ext_endpoints_defect
+/-- Two short-complex morphisms are equal when their endpoint maps and section defects agree. -/
+theorem hom_ext
     (s : S.Splitting) (t : T.Splitting) (f g : S ⟶ T)
     (h₁ : f.τ₁ = g.τ₁) (h₃ : f.τ₃ = g.τ₃)
-    (hd : originalSourceDefect s t f = originalSourceDefect s t g) : f = g := by
+    (hd : sourceDefect s t f = sourceDefect s t g) : f = g := by
   apply ShortComplex.Hom.ext h₁ ?_ h₃
-  rw [originalMiddleMap_reconstruction s t f,
-    originalMiddleMap_reconstruction s t g, h₁, h₃, hd]
+  rw [middleMap_eq s t f,
+    middleMap_eq s t g, h₁, h₃, hd]
 
-/-- Original endpoint maps and a defect coefficient construct an actual middle map. -/
-def originalMiddleMap
+/-- The middle map determined by endpoint maps `p`, `q` and defect `d` is `s.r ≫ p ≫ T.f + S.g ≫
+q ≫ t.s + S.g ≫ d ≫ T.f`. -/
+def middleMap
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) : S.X₂ ⟶ T.X₂ :=
   s.r ≫ p ≫ T.f + S.g ≫ q ≫ t.s + S.g ≫ d ≫ T.f
 
-/-- The actual original middle construction retains its first endpoint square. -/
-theorem originalMiddleMap_first
+/-- The constructed middle map has first endpoint `p`. -/
+theorem middleMap_first
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    S.f ≫ originalMiddleMap s t p q d = p ≫ T.f := by
-  simp only [originalMiddleMap, Preadditive.comp_add, ← Category.assoc,
+    S.f ≫ middleMap s t p q d = p ≫ T.f := by
+  simp only [middleMap, Preadditive.comp_add, ← Category.assoc,
     s.f_r, S.zero, Category.id_comp, Limits.zero_comp, add_zero]
 
-/-- The actual original middle construction retains its last endpoint square. -/
-theorem originalMiddleMap_last
+/-- The constructed middle map has last endpoint `q`. -/
+theorem middleMap_last
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    originalMiddleMap s t p q d ≫ T.g = S.g ≫ q := by
-  simp only [originalMiddleMap, Preadditive.add_comp, Category.assoc,
+    middleMap s t p q d ≫ T.g = S.g ≫ q := by
+  simp only [middleMap, Preadditive.add_comp, Category.assoc,
     T.zero, t.s_g, Category.comp_id, Limits.comp_zero, zero_add, add_zero]
 
-/-- Original endpoint and defect coordinates give the actual native short-complex morphism. -/
-def originalMorphism
+/-- Construct a short-complex morphism from its first endpoint, last endpoint and section
+defect. -/
+def homMk
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) : S ⟶ T :=
-  ShortComplex.homMk p (originalMiddleMap s t p q d) q
-    (originalMiddleMap_first s t p q d).symm
-    (originalMiddleMap_last s t p q d)
+  ShortComplex.homMk p (middleMap s t p q d) q
+    (middleMap_first s t p q d).symm
+    (middleMap_last s t p q d)
 
-/-- Original supplied endpoint maps are retained literally by the native morphism construction. -/
-theorem originalMorphism_endpoints
+/-- The constructed morphism has endpoint maps `p` and `q`. -/
+theorem homMk_endpoints
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    (originalMorphism s t p q d).τ₁ = p ∧ (originalMorphism s t p q d).τ₃ = q := ⟨rfl, rfl⟩
+    (homMk s t p q d).τ₁ = p ∧ (homMk s t p q d).τ₃ = q := ⟨rfl, rfl⟩
 
-/-- The actual original native morphism reconstructs its supplied source-defect coordinate. -/
-theorem originalMorphism_defect
+/-- The constructed morphism has defect `d`. -/
+theorem sourceDefect_homMk
     (s : S.Splitting) (t : T.Splitting)
     (p : S.X₁ ⟶ T.X₁) (q : S.X₃ ⟶ T.X₃) (d : S.X₃ ⟶ T.X₁) :
-    originalSourceDefect s t (originalMorphism s t p q d) = d := by
-  change (s.s ≫ originalMiddleMap s t p q d - q ≫ t.s) ≫ t.r = d
-  simp only [originalMiddleMap, Preadditive.comp_add, ← Category.assoc,
-    s.s_r, s.s_g, Limits.zero_comp, Category.id_comp, zero_add,
-    add_sub_cancel_left, Category.assoc, t.f_r, Category.comp_id]
+    sourceDefect s t (homMk s t p q d) = d := by
+  change (s.s ≫ middleMap s t p q d - q ≫ t.s) ≫ t.r = d
+  simp only [middleMap, Preadditive.comp_add, Category.assoc,
+    s.s_r_assoc, s.s_g_assoc, Limits.zero_comp, Category.id_comp, zero_add,
+    add_sub_cancel_left, t.f_r, Category.comp_id]
 
-/-- Every actual original source morphism is reconstructed from endpoints and its
-supplied defect. -/
-theorem originalMorphism_reconstruct
+/-- Every short-complex morphism is reconstructed from its endpoint maps and section defect. -/
+theorem homMk_self
     (s : S.Splitting) (t : T.Splitting) (f : S ⟶ T) :
-    originalMorphism s t f.τ₁ f.τ₃ (originalSourceDefect s t f) = f := by
+    homMk s t f.τ₁ f.τ₃ (sourceDefect s t f) = f := by
   apply ShortComplex.Hom.ext
   · rfl
-  · exact (originalMiddleMap_reconstruction s t f).symm
+  · exact (middleMap_eq s t f).symm
   · rfl
 
-/-- Actual original split-row morphisms are equivalent to endpoint and defect coordinates. -/
-def originalMorphismCoordinates (s : S.Splitting) (t : T.Splitting) :
+/-- Short-complex morphisms are in bijection with their two endpoint maps and defect after
+choosing two splittings. -/
+def homEquiv (s : S.Splitting) (t : T.Splitting) :
     (S ⟶ T) ≃ (S.X₁ ⟶ T.X₁) × (S.X₃ ⟶ T.X₃) × (S.X₃ ⟶ T.X₁) where
-  toFun f := (f.τ₁, f.τ₃, originalSourceDefect s t f)
-  invFun x := originalMorphism s t x.1 x.2.1 x.2.2
-  left_inv := originalMorphism_reconstruct s t
+  toFun f := (f.τ₁, f.τ₃, sourceDefect s t f)
+  invFun x := homMk s t x.1 x.2.1 x.2.2
+  left_inv := homMk_self s t
   right_inv x := by
     apply Prod.ext
     · rfl
     · apply Prod.ext
       · rfl
-      · exact originalMorphism_defect s t x.1 x.2.1 x.2.2
+      · exact sourceDefect_homMk s t x.1 x.2.1 x.2.2
 
 end CategoryTheory.ShortComplex.Splitting

@@ -15,14 +15,13 @@ public meta import Mathlib.Tactic.NormNum
 public meta import Mathlib.Tactic.Ring
 
 /-!
-# Actual ZMod eight source-morphism and inverse-coordinate controls
+# Morphism coordinates over ZMod eight
 
-The two actual native split-row source maps have different ordered
-defect composites, namely zero and twice the endpoint identity. They
-therefore do not commute. A source map with identity endpoints has a
-concrete inverse from the original coordinate formula, despite its
-nonzero defect. A coefficient4 endpoint map loses a nonzero original
-defect coordinate, while coefficient3 reflects the original choices.
+Two split-row morphisms have ordered composite defects zero and
+twice the identity, so they do not commute. Identity endpoints with
+identity defect give an isomorphism whose inverse defect is minus
+the identity. Scalar four kills a nonzero defect; scalar three
+reflects its vanishing.
 -/
 
 @[expose] public noncomputable section
@@ -35,87 +34,89 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
 open CategoryTheory.ShortComplex.Splitting
 open OriginalSplittingZModEightDifferenceControls
 
-/-- The original first split-row source map retains identity, zero and identity coordinates. -/
-def first : S ⟶ S := originalMorphism initial initial (𝟙 V) 0 (𝟙 V)
+/-- The coordinate morphism with first endpoint identity, last endpoint zero and defect
+identity. -/
+def first : S ⟶ S := homMk initial initial (𝟙 V) 0 (𝟙 V)
 
-/-- The original second split-row source map retains zero, identity and identity coordinates. -/
-def secondMap : S ⟶ S := originalMorphism initial initial 0 (𝟙 V) (𝟙 V)
+/-- The coordinate morphism with first endpoint zero, last endpoint identity and defect
+identity. -/
+def secondMap : S ⟶ S := homMk initial initial 0 (𝟙 V) (𝟙 V)
 
-/-- The original first-then-second composite has zero actual defect coordinate. -/
+/-- The first ordered composite has zero defect. -/
 theorem first_second_defect_zero :
-    originalSourceDefect initial initial (first ≫ secondMap) = 0 := by
-  rw [first, secondMap, originalSourceDefect_comp,
-    originalMorphism_defect, originalMorphism_defect]
+    sourceDefect initial initial (first ≫ secondMap) = 0 := by
+  rw [first, secondMap, sourceDefect_comp,
+    sourceDefect_homMk, sourceDefect_homMk]
   change (𝟙 V) ≫ 0 + 0 ≫ (𝟙 V) = 0
   simp only [Limits.comp_zero, Limits.zero_comp, add_zero]
 
-/-- The original reversed composite has the actual twice-identity defect coordinate. -/
+/-- The reverse ordered composite has twice-identity defect. -/
 theorem second_first_defect_twice :
-    originalSourceDefect initial initial (secondMap ≫ first) = twice := by
-  rw [first, secondMap, originalSourceDefect_comp,
-    originalMorphism_defect, originalMorphism_defect]
+    sourceDefect initial initial (secondMap ≫ first) = twice := by
+  rw [first, secondMap, sourceDefect_comp,
+    sourceDefect_homMk, sourceDefect_homMk]
   change (𝟙 V) ≫ (𝟙 V) + (𝟙 V) ≫ (𝟙 V) = twice
   rw [Category.id_comp]
   rfl
 
-/-- The actual original ZMod-eight split-row source maps do not commute. -/
+/-- The two coordinate morphisms do not commute. -/
 theorem original_source_maps_do_not_commute : first ≫ secondMap ≠ secondMap ≫ first := by
   intro h
-  have hd := congrArg (originalSourceDefect initial initial) h
+  have hd := congrArg (sourceDefect initial initial) h
   rw [first_second_defect_zero, second_first_defect_twice] at hd
   exact twice_ne_zero hd.symm
 
-/-- The actual native source map with identity endpoints retains a nonzero identity defect. -/
-def unipotent : S ⟶ S := originalMorphism initial initial (𝟙 V) (𝟙 V) (𝟙 V)
+/-- The coordinate endomorphism with identity endpoints and identity defect. -/
+def unipotent : S ⟶ S := homMk initial initial (𝟙 V) (𝟙 V) (𝟙 V)
 
-/-- The original identity-defect source map has an earned native coordinate inverse. -/
+/-- The isomorphism with identity endpoints and identity defect. -/
 def unipotentIso : S ≅ S :=
-  originalMorphismIso initial initial (Iso.refl V) (Iso.refl V) (𝟙 V)
+  isoMk initial initial (Iso.refl V) (Iso.refl V) (𝟙 V)
 
-/-- The actual original forward source map is the earned coordinate isomorphism map. -/
+/-- The forward map of the coordinate isomorphism is the unipotent endomorphism. -/
 theorem unipotentIso_hom : unipotentIso.hom = unipotent := rfl
 
-/-- The actual original source map is invertible despite its nonzero defect. -/
+/-- The unipotent coordinate endomorphism is invertible. -/
 theorem unipotent_isIso : IsIso unipotent := by
   rw [← unipotentIso_hom]
   infer_instance
 
-/-- The original forward identity-endpoint map retains its actual identity defect. -/
-theorem unipotent_defect : originalSourceDefect initial initial unipotent = 𝟙 V :=
-  originalMorphism_defect initial initial (𝟙 V) (𝟙 V) (𝟙 V)
+/-- The unipotent endomorphism has identity defect. -/
+theorem unipotent_defect : sourceDefect initial initial unipotent = 𝟙 V :=
+  sourceDefect_homMk initial initial (𝟙 V) (𝟙 V) (𝟙 V)
 
-/-- The actual original inverse has negative identity as its native defect coordinate. -/
+/-- Its inverse has negative-identity defect. -/
 theorem unipotent_inverse_defect :
-    originalSourceDefect initial initial unipotentIso.inv = -(𝟙 V) := by
-  change originalSourceDefect initial initial
-    (originalMorphism initial initial (𝟙 V) (𝟙 V)
-      (originalInverseDefect (Iso.refl V) (Iso.refl V) (𝟙 V))) = _
-  rw [originalMorphism_defect]
+    sourceDefect initial initial unipotentIso.inv = -(𝟙 V) := by
+  change sourceDefect initial initial
+    (homMk initial initial (𝟙 V) (𝟙 V)
+      (inverseDefect (Iso.refl V) (Iso.refl V) (𝟙 V))) = _
+  rw [sourceDefect_homMk]
   change -((𝟙 V) ≫ (𝟙 V) ≫ (𝟙 V)) = -(𝟙 V)
   rw [Category.id_comp, Category.id_comp]
 
-/-- A genuine original source-defect coordinate survives as nonzero before coefficient four. -/
-def twiceDefectMap : S ⟶ S := originalMorphism initial initial (𝟙 V) (𝟙 V) twice
+/-- The coordinate endomorphism with identity endpoints and twice-identity defect. -/
+def twiceDefectMap : S ⟶ S := homMk initial initial (𝟙 V) (𝟙 V) twice
 
-/-- The actual original source map has the preformed nonzero twice-identity defect. -/
+/-- The twice-defect endomorphism has nonzero defect. -/
 theorem twiceDefectMap_defect_ne_zero :
-    originalSourceDefect initial initial twiceDefectMap ≠ 0 := by
-  rw [twiceDefectMap, originalMorphism_defect]
+    sourceDefect initial initial twiceDefectMap ≠ 0 := by
+  rw [twiceDefectMap, sourceDefect_homMk]
   exact twice_ne_zero
 
-/-- The actual coefficient four kills this original nonzero source-defect coordinate. -/
+/-- Multiplication by four annihilates its nonzero defect. -/
 theorem twiceDefectMap_defect_comp_four_zero :
-    originalSourceDefect initial initial twiceDefectMap ≫ four = 0 := by
-  rw [twiceDefectMap, originalMorphism_defect, twice_comp_four_zero]
+    sourceDefect initial initial twiceDefectMap ≫ four = 0 := by
+  rw [twiceDefectMap, sourceDefect_homMk, twice_comp_four_zero]
 
-/-- The actual coefficient three reflects vanishing of every original source-defect coordinate. -/
+/-- Multiplication by three annihilates a defect exactly when it is zero. -/
 theorem original_source_defect_comp_three_zero_iff (f : S ⟶ S) :
-    originalSourceDefect initial initial f ≫ three = 0 ↔
-      originalSourceDefect initial initial f = 0 := by
+    sourceDefect initial initial f ≫ three = 0 ↔
+      sourceDefect initial initial f = 0 := by
   calc
-    originalSourceDefect initial initial f ≫ three = 0 ↔
-        originalSourceDefect initial initial f ≫ three = 0 ≫ three := by
+    sourceDefect initial initial f ≫ three = 0 ↔
+        sourceDefect initial initial f ≫ three = 0 ≫ three := by
       rw [Limits.zero_comp]
-    _ ↔ originalSourceDefect initial initial f = 0 := comp_three_eq_iff _ _
+    _ ↔ sourceDefect initial initial f = 0 := comp_three_eq_iff _ _
 
 end OriginalSplittingZModEightMorphismControls

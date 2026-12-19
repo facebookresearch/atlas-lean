@@ -11,14 +11,11 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.OriginalSplittingMixedRectangles
 
 /-!
-# Faithful additive coefficients reflect original splitting data
+# Faithful functors and splitting coordinates
 
-The actual mapped difference coordinate is the additive image of
-the original coordinate. Faithfulness reflects its vanishing and
-hence equality of supplied original splitting choices. The same
-native map-injectivity reflects the original source-section defect
-and its commuting square, without kernel preservation or a global
-model-existence premise.
+A faithful additive functor reflects equality and vanishing of
+splitting differences and section defects. It also reflects equality
+of splittings and of their modification coordinates.
 -/
 
 @[expose] public noncomputable section
@@ -31,58 +28,49 @@ namespace CategoryTheory.ShortComplex.Splitting
 
 open CategoryTheory CategoryTheory.Limits
 
-variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasZeroObject C]
-  {D : Type uD} [Category.{vD} D] [Preadditive D] [HasZeroObject D]
+variable {C : Type uC} [Category.{vC} C] [Preadditive C]
+  {D : Type uD} [Category.{vD} D] [Preadditive D]
   (H : C ⥤ D) [H.Additive] [H.Faithful]
   {S T : ShortComplex C}
 
-/-- Faithful additive coefficients reflect equality of the original
-splitting-difference coordinates. -/
-theorem originalDifference_map_eq_iff
+/-- A faithful additive functor reflects equality between two splitting-difference coordinates. -/
+theorem difference_map_eq_iff
     (s t u v : S.Splitting) :
-    originalDifference (s.map H) (t.map H) =
-        originalDifference (u.map H) (v.map H) ↔
-      originalDifference s t = originalDifference u v := by
-  rw [← map_originalDifference, ← map_originalDifference]
-  exact ⟨H.map_injective, congrArg H.map⟩
+    difference (s.map H) (t.map H) =
+        difference (u.map H) (v.map H) ↔
+      difference s t = difference u v := by
+  rw [← map_difference, ← map_difference]
+  exact Functor.map_injective_iff H (difference s t) (difference u v)
 
-/-- Faithful additive coefficients reflect original splitting-difference vanishing. -/
-theorem originalDifference_map_zero_iff (s t : S.Splitting) :
-    originalDifference (s.map H) (t.map H) = 0 ↔ originalDifference s t = 0 := by
-  rw [← map_originalDifference, ← H.map_zero]
-  exact ⟨H.map_injective, congrArg H.map⟩
+/-- A faithful additive functor reflects vanishing of a splitting-difference coordinate. -/
+theorem difference_map_zero_iff (s t : S.Splitting) :
+    difference (s.map H) (t.map H) = 0 ↔ difference s t = 0 := by
+  rw [← map_difference, ← H.map_zero]
+  exact Functor.map_injective_iff H (difference s t) 0
 
-/-- Faithful additive coefficients reflect equality of the supplied original native splittings. -/
-theorem originalSplitting_map_eq_iff (s t : S.Splitting) : s.map H = t.map H ↔ s = t := by
-  rw [← originalDifference_eq_zero_iff, originalDifference_map_zero_iff,
-    originalDifference_eq_zero_iff]
+/-- A faithful additive functor reflects equality of splittings. -/
+theorem splitting_map_eq_iff (s t : S.Splitting) : s.map H = t.map H ↔ s = t := by
+  rw [← difference_eq_zero_iff, difference_map_zero_iff,
+    difference_eq_zero_iff]
 
-/-- Faithful additive coefficients reflect vanishing of the actual original
-source-section defect. -/
-theorem originalSourceDefect_map_zero_iff
+/-- A faithful additive functor reflects vanishing of a section defect. -/
+theorem sourceDefect_map_zero_iff
     (s : S.Splitting) (t : T.Splitting) (f : S ⟶ T) :
-    originalSourceDefect (s.map H) (t.map H) (H.mapShortComplex.map f) = 0 ↔
-      originalSourceDefect s t f = 0 := by
-  rw [← map_originalSourceDefect, ← H.map_zero]
-  exact ⟨H.map_injective, congrArg H.map⟩
+    sourceDefect (s.map H) (t.map H) (H.mapShortComplex.map f) = 0 ↔
+      sourceDefect s t f = 0 := by
+  rw [← map_sourceDefect, ← H.map_zero]
+  exact Functor.map_injective_iff H (sourceDefect s t f) 0
 
-/-- Faithful additive coefficients reflect the actual original supplied section square. -/
-theorem originalSectionSquare_map_iff
-    (s : S.Splitting) (t : T.Splitting) (f : S ⟶ T) :
-    H.map s.s ≫ H.map f.τ₂ = H.map f.τ₃ ≫ H.map t.s ↔
-      s.s ≫ f.τ₂ = f.τ₃ ≫ t.s := by
-  rw [← H.map_comp, ← H.map_comp]
-  exact ⟨H.map_injective, congrArg H.map⟩
-
-/-- Faithful additive coefficients reflect original affine splitting-modification equality. -/
-theorem originalModify_map_eq_iff
+/-- A faithful additive functor identifies two mapped modifications of one splitting exactly
+when their coordinates agree. -/
+theorem modify_map_eq_iff
     (s : S.Splitting) (a b : S.X₃ ⟶ S.X₁) :
-    (originalModify s a).map H = (originalModify s b).map H ↔ a = b := by
-  rw [originalSplitting_map_eq_iff]
+    (modify s a).map H = (modify s b).map H ↔ a = b := by
+  rw [splitting_map_eq_iff]
   constructor
   · intro h
-    have hd := congrArg (originalDifference s) h
-    simpa only [originalDifference_modify] using hd
+    have hd := congrArg (difference s) h
+    simpa only [difference_modify] using hd
   · rintro rfl
     rfl
 
