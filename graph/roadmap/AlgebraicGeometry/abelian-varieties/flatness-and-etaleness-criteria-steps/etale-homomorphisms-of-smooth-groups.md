@@ -27,15 +27,8 @@ Its other inputs are listed under Expansion.
 
 ## Expansion
 
-A good expansion has pages for: the criterion that a morphism of smooth $k$-schemes is étale at a
-$k$-rational point exactly when its map on tangent spaces there is an isomorphism, through the
-cotangent spaces of the local rings (the Stacks project, version of 14 July 2026, commit
-[`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac),
-Varieties, Lemma 33.16.8, Tag 0B2G, states the analogue for unramifiedness: such a morphism is
-unramified at the point exactly when that map is injective) and
-[étaleness at a point through flatness and the fibre](etaleness-at-a-point-through-flatness-and-the-fibre.md);
-and the passage from the identity to every point by translations, after base change to an algebraic
-closure ("by homogeneity" in Milne's proof).
+- Prove that a morphism of smooth $k$-schemes is étale at a $k$-rational point exactly when its map on tangent spaces at that point is an isomorphism (stated without proof in Milne (2008), proof of Theorem I.7.2).
+- Prove that if $n_A$ is étale at $0$, then $n_A$ is étale at every point of $A$ (stated without proof in Milne (2008), proof of Theorem I.7.2).
 
 ## Sources
 
