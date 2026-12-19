@@ -35,7 +35,7 @@ $\mathbb{R}_{>0}$), viewed in $\mathbb{I}_K$. It contains the following statemen
 
 The reciprocal map $a \mapsto \phi_K(a)^{-1}$ has the same properties, with every Frobenius element replaced
 by its inverse, a geometric Frobenius element; this is the normalization of the map $\mathrm{Art}_K$ on the
-page of [the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), applied to the global
+page of [the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), applied to the global
 map.
 
 A good expansion has a page for each numbered item. Item 1 needs a page for the compactness of the
@@ -52,7 +52,7 @@ theory.
 - [Global reciprocity law](global-reciprocity-law.md), for the dense image in item 1 and the triviality on $K^\times$
 - [Norm-one idele class group](../adeles-and-ideles/norm-one-idele-class-group.md), for the compact group whose image is that of $\phi_K$, in item 1
 - [Existence theorem of global class field theory](../existence-theorem/existence-of-class-fields.md), for the kernel in item 2
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for item 3
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for item 3
 
 ## Sources
 
@@ -74,7 +74,7 @@ theory.
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0, states items 1 to 3 for the reciprocal map, with the
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, states items 1 to 3 for the reciprocal map, with the
   inverse of the Frobenius elements, as `GlobalTheory.Published.GlobalArtinReciprocity` (the structure
   `GlobalTheory.HeckeGal.IsGlobalArtin`), and proves it for the inverse of its arithmetic Artin map in
   `CompanionTheory.FamInh.isGlobalArtin_inv`.
