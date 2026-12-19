@@ -11,6 +11,7 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 
 ## One seed and its exchange pairs
 
+- [Coefficient ring and seed data](coefficient-ring-and-seed-data/README.md)
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [Mutation of a BFZ seed](mutation-of-a-bfz-seed.md)
 - [An adjacent cluster is a transcendence basis](adjacent-transcendence-basis.md)
