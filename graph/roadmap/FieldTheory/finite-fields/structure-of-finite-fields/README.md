@@ -19,4 +19,4 @@ The structure theory of a finite field: its number of elements, the polynomial $
 - [Gauss's formula for the number of monic irreducible polynomials over $\mathbb{F}_q$](gauss-formula-for-irreducible-polynomials.md)
 - [Trace as a sum of Frobenius powers](trace-as-a-sum-of-frobenius-powers/README.md)
 - [Valuations are trivial on finite-field scalars](valuations-are-trivial-on-finite-field-scalars/README.md)
-- [All prime-field units are roots of unity](all-prime-field-units-are-roots-of-unity/README.md)
+- [All nonzero residues modulo a prime are roots of unity](all-nonzero-residues-modulo-a-prime-are-roots-of/README.md)

@@ -1,6 +1,6 @@
 # Degree of an irreducible cyclotomic factor
 
-Let $K$ be a finite field of cardinality $p^f$ with $p$ prime and $f$ a natural number. Let $n$ be a natural number coprime to $p$. If $P\in K[X]$ is irreducible and divides the $n$th cyclotomic polynomial over $K$, then its natural degree is the multiplicative order of the class of $p^f$ in the group of units modulo $n$. The factor $P$ need not be monic.
+Let $K$ be a finite field of cardinality $p^f$ with $p$ prime and $f$ a natural number. Let $n$ be a natural number coprime to $p$. If $P\in K[X]$ is irreducible and divides the $n$th cyclotomic polynomial over $K$, then its degree is the least positive integer $r$ such that $(p^f)^r\equiv1\pmod n$. This is the multiplicative order of the invertible residue class of $p^f$ modulo $n$. The factor $P$ need not be monic.
 
 ## Idea
 
