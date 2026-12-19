@@ -19,6 +19,9 @@ Theorem 4.1 of the same source concerns global stability for separable incidence
 - [SIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/sir-disease-free-globally-stable.md)
 - [SEIR endemic global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-endemic-globally-stable.md)
 - [SEIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-disease-free-globally-stable.md)
+- [Incidence balance at a SIRS equilibrium](sirs-equilibrium-incidence-balance.md)
+- [An interior SIRS incidence slope equals the equilibrium chord slope](sirs-incidence-interior-chord-slope.md)
+- [Mean-value identity for the change in the SIRS incidence slope](sirs-incidence-slope-change-mean-value.md)
 
 ## Sources
 
