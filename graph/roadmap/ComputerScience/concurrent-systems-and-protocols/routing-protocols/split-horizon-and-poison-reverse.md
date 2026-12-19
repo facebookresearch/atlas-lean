@@ -13,10 +13,6 @@ over its neighbors $v$, where $D_v$ and $n_v$ are those of the previous round.
 
 So in the first network either rule stops the count to infinity between $A$ and $B$, but in the second network the estimates still increase without bound around the loop $A$, $B$, $C$ of three nodes.
 
-## Depends on
-
-- [Distance-vector round](step.md)
-
 ## Sources
 
 - A. C. Snoeren, *Distance-vector Routing*, Lecture 13 of CSE 123: Computer Networks, UC San Diego, Fall 2010, <https://cseweb.ucsd.edu/classes/fa10/cse123/lectures/123-fa10-l13.pdf>: split horizon and poison reverse on slide 15 ("A doesn't advertise C to B", "A advertises C to B with a metric of ∞", "Only works for 'loop's of size 2"), and "Split Horizon Limitations" on slide 17, the second network with its fourth node called $D$.
