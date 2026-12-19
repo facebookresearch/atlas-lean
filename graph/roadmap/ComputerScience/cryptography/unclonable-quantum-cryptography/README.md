@@ -24,7 +24,6 @@ The error rate that an intercept-resend eavesdropper induces in the BB84 key-dis
 - [BB84 intercept-resend error rate](bb84-intercept-resend-error-rate/README.md)
 - [Wiesner's banknote state](note-state.md)
 - [Entries of a Wiesner projector](note-state-apply.md)
-- [Issue a Wiesner banknote](issue.md)
 - [Ledger after issuance](issue-ledger-apply.md)
 - [State issued at a sampled key](issue-state.md)
 - [Probability of an issuance key](issue-key-probability.md)
