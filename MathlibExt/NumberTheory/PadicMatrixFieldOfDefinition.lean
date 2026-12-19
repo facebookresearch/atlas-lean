@@ -27,10 +27,13 @@ namespace Matrix.GeneralLinearGroup
 open IntermediateField
 
 /-- **A finite left transversal gives a common field of definition for matrix entries.**
-Suppose the entries of a finite-index subgroup are defined over a finite extension $F$
-of $\mathbb Q_p$ inside its algebraic closure. Adjoining to $F$ the entries of any finite
-left transversal gives a finite extension containing the entries of the whole group.
-It is the least such field containing $F$.
+Fix an algebraic closure $\overline{\mathbb Q}_p$ of $\mathbb Q_p$ and a field $F$ between them
+that is finite over $\mathbb Q_p$. Let $K$ be a subgroup of $GL_n(\overline{\mathbb Q}_p)$, let
+$H\le K$ be a subgroup all of whose matrix entries lie in $F$, and let $S$ be a finite left
+transversal of $H$ in $K$ (each element of $K$ is uniquely $sh$ with $s\in S$, $h\in H$). Let $L$
+be the field generated over $F$ by the entries of the elements of $S$. Then $L$ is finite over
+$\mathbb Q_p$, and for every field $E$ between $\mathbb Q_p$ and $\overline{\mathbb Q}_p$, $L\le E$
+if and only if $F\le E$ and $E$ contains every matrix entry of every element of $K$.
 
 Source: Keith Conrad, [*Compact subgroups of the general linear group over the algebraic closure of the p-adics*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/GLnQpbar.pdf), proof of Theorem 1, p. 1, uses this finite-index enlargement with a congruence subgroup of a compact group. The minimality assertion is derived here directly from the definition of adjoining entries. -/
 public theorem padic_matrix_finite_index_field_of_definition (p : ℕ) [Fact p.Prime] (n : ℕ) :
