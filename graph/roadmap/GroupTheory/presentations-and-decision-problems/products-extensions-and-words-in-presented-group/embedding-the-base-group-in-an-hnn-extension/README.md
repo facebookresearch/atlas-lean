@@ -11,4 +11,4 @@ Source: Mathlib, [HNNExtension.of_injective](https://github.com/leanprover-commu
 ## Statements
 
 - [Injectivity of the original group map](base-injection.md) — `HNNExtension.of_injective`.
-- [Maps out of an HNN extension agree on generators](homomorphism-equality.md) — uses the embedded base group together with the stable letter to test equality of maps out of the extension.
+- [Maps out of an HNN extension are determined by the base group and stable letter](homomorphism-equality.md) — uses the embedded base group together with the stable letter to test equality of maps out of the extension.
