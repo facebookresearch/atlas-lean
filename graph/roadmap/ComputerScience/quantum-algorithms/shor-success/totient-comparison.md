@@ -15,7 +15,7 @@ $$
 
 ## Depends on
 
-- [Product of the first k primes](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-02/gaps-between-reduced-residues/first-primes-product.md)
+- [Product of the first k primes](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/gcd-sums-and-unitary-divisors/gaps-between-reduced-residues/first-primes-product.md)
 - [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof depends on

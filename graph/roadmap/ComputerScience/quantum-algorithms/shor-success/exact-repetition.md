@@ -29,7 +29,7 @@ rule based on $N$.
 - [Shor period finding: outcome distribution and order recovery](../shor-period-finding-outcome-distribution-and-order-recovery.md)
 - [Uniqueness of the fraction recovered in Shor's algorithm](../shor-s-order-finding-algorithm/eq-of-abs-sub-le-of-lt.md)
 - [Continued fractions recover the fraction in Shor's algorithm](../shor-s-order-finding-algorithm/exists-convergent-eq-of-abs-sub-le.md)
-- [Lower bound for Euler's function and upper bound for the sum of divisors](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/euler-s-function-and-divisor-sums-along-linear-r/totient-div-gg-and-sigma-div-ll-log-log.md)
+- [Lower bound for Euler's function and upper bound for the sum of divisors](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-function-and-divisor-sums-along-linear-r/totient-div-gg-and-sigma-div-ll-log-log.md)
 
 ## Sources
 
