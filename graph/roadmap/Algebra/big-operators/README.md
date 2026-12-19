@@ -12,6 +12,7 @@ Sums and products over finite sets, multisets, lists and finitely supported fami
 - [Sums and products over finite sets](sums-and-products-over-finite-sets/README.md)
 - [Finite sums and products in rings](finite-sums-and-products-in-rings/README.md)
 - [Inequalities for finite sums and products in ordered groups](inequalities-for-finite-sums-and-products-in-ord/README.md)
+- [Counting tuples with local restrictions](../../NumberTheory/arithmetic-functions/special-integer-classes/powerful-and-power-free-numbers/power-free-integers/counting-locally-restricted-tuples.md)
 - [A finite sum with an infinite term](a-finite-sum-with-an-infinite-term/README.md)
 - [A sharp bound for the sum of distinct integers](a-sharp-bound-for-the-sum-of-distinct-integers/README.md)
 - [Averages over finite sets](averages-over-finite-sets/README.md)

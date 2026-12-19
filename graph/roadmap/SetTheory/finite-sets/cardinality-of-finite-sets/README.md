@@ -12,6 +12,8 @@
 - [When the size of a union equals the sum of the sizes](when-union-size-is-additive.md)
 - [Cardinality after inserting a new element](card-insert-of-not-mem.md)
 - [Bijections between finite sets preserve cardinality](card-nbij.md)
+- [Choosing a subset of a prescribed size](subset-of-a-given-size.md)
+- [Cardinality after removing a finite subset](cardinality-after-removing-a-subset.md)
 
 - [Density in a finite ambient type](density-in-a-finite-ambient-type/README.md)
 - [Counting unordered pairs from a finite set](counting-unordered-pairs-from-a-finite-set/README.md)

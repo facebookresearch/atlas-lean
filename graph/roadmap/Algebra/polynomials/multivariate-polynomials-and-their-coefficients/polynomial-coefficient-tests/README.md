@@ -9,3 +9,6 @@
 - [When the coefficients of a product generate the unit ideal](unit-content-of-a-product.md)
 - [Polynomial and scalar annihilators in one variable](mccoy-in-one-variable.md)
 - [A scalar annihilator for a polynomial zero divisor in several variables](mccoy-in-several-variables.md)
+- [A supported monomial gives a lower bound on total degree](support-bounds-total-degree.md)
+- [A supported monomial gives a lower bound on degree in one variable](support-bounds-coordinate-degree.md)
+- [Coefficients after multiplication by a constant](coefficients-of-a-constant-multiple.md)
