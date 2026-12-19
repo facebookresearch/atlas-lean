@@ -37,11 +37,11 @@ Both outgoing edges lead to the next layer, so paths cannot cycle. A final Boole
 identifies the last-layer states with the two verdict exits. Indices may be queried repeatedly.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, §13.4.4, Theorem 13.15, p. 248,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-For $S(n)\ge\log n$ and a language in deterministic space $S(n)$, the text bounds the size of
-a branching program by $c^{S(n)}$ for some $c>1$. The finite model with one common width,
-adaptive bit queries and two final exits is defined here. -/
+8 January 2007 web draft, §13.4.4, definition of branching programs before Theorem 13.15,
+pp. 247–248, <https://theory.cs.princeton.edu/complexity/book.pdf>. The text defines
+deterministic leveled branching programs with variable queries at any node and two output
+nodes. Here every layer uses the same finite width type, the last layer's states reach the two
+exits through a lookup, and zero layers are allowed. -/
 structure QueryLayers (n : ℕ) (W : Type*) [Fintype W] where
   start : W
   layers : List (W → Fin n × (Bool → W))
@@ -54,11 +54,11 @@ by the current node, and the final state's exit gives the answer; an empty table
 no queries.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, §13.4.4, Theorem 13.15, p. 248,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-For $S(n)\ge\log n$ and a language in deterministic space $S(n)$, the text bounds the size of
-a branching program by $c^{S(n)}$ for some $c>1$. The evaluator for this list of deterministic
-layers, including zero layers, is defined here. -/
+8 January 2007 web draft, §13.4.4, definition of branching programs before Theorem 13.15,
+pp. 247–248, <https://theory.cs.princeton.edu/complexity/book.pdf>. The text evaluates a
+branching program by the walk from the start node along the edges matching the queried bits.
+Here the walk runs through layers of one common width type, ends with the exit lookup, and may
+have zero layers. -/
 def QueryLayers.eval {n W} [Fintype W] (P : QueryLayers n W) (x : Fin n → Bool) : Bool :=
   P.exit (P.layers.foldl (fun w table => (table w).2 (x (table w).1)) P.start)
 
@@ -217,16 +217,15 @@ single output bit $f(w)$ and visits at most $S(|w|)$ work cells in total across 
 $S(n)\ge1$ and $n\le2^{S(n)}$. A single constant $c>1$ suffices for the following family:
 at length $n$ one deterministic acyclic program computes $f$ on all $n$-bit assignments. It has at
 most $c^{S(n)}$ nodes counting each width state in every query layer and the two Boolean exits.
-The width includes the input head, every work head, all potentially nonblank cells, the control
-label and the last output bit. No data-dependent program is chosen after the input is supplied.
+No data-dependent program is chosen after the input is supplied.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, §13.4.4, Theorem 13.15, p. 248,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
 For $S(n)\ge\log n$ and a language in deterministic space $S(n)$, the text bounds the size of
 a branching program by $c^{S(n)}$ for some $c>1$. The all-inputs family for the fixed
-two-sided tape model with $S(n)\ge1$, $n\le2^{S(n)}$ and both exits charged, including length
-zero, is proved here. -/
+two-sided tape model with $S(n)\ge1$ and $n\le2^{S(n)}$, including length zero, is proved
+here. -/
 theorem exists_queryLayers_of_space [Finite Q] (S : ℕ → ℕ) (f : List Bool → Bool)
     (space : ∀ w, M.RunsInSpace w (S w.length)) (decides : ∀ w, M.Computes w [f w])
     (pos : ∀ n, 0 < S n) (logs : ∀ n, n ≤ 2 ^ S n) :
