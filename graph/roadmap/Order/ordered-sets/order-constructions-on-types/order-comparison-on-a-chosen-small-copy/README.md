@@ -1,6 +1,6 @@
 # Order comparison on a chosen small copy
 
-For a preorder whose carrier has an equivalent copy in a specified universe, the equivalence to its chosen small copy preserves and reflects weak comparisons: the images compare exactly when the original points do.
+Let $A$ be a preordered type with a chosen equivalent copy in a specified universe, and let $e$ be the equivalence from $A$ to that copy. Give the copy the transported preorder: compare two of its points by comparing their inverse images under $e$ in $A$. Then $e(x)\le e(y)$ exactly when $x\le y$, for every $x,y$ in $A$.
 
 ## Idea
 
