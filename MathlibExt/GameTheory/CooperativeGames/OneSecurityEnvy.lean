@@ -23,7 +23,9 @@ open Finset
 At price $i$, the parties' signed rival-minus-own gaps are $a(i),b(i)$. The first
 receives cash $p_1+p_2i$ from the second: positive and negative holdings are both
 allowed. Both value transfers linearly, so their gaps change by opposite amounts
-of twice this payment. One portfolio must work at every price in the finite set.
+of twice this payment. One portfolio $p$ must work at every price in the finite set
+$S$: the tolerance $e$ is nonnegative, and at every price $i \in S$ both adjusted gaps
+$a(i)-2(p_1+p_2 i)$ and $b(i)+2(p_1+p_2 i)$ are at most $e$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.6, p. 195, compares the value of
@@ -131,14 +133,15 @@ private theorem stripsConvex (a b : ℝ → ℝ) (e i : ℝ) : Convex ℝ (strip
   · nlinarith only [mul_le_mul_of_nonneg_left hx.2 sn, mul_le_mul_of_nonneg_left hy.2 tn,
       congrArg (fun z : ℝ => z * (e - b i)) unit]
 
-/-- **Three-price obstructions and rigidity of an optimal envy hedge.** Suppose there
-are at least three distinct possible prices. In addition to zero and the single-price
-floors $(a_i+b_i)/2$, inspect every ordered triple $i<j<k$. Let $w=(j-i)/(k-i)$.
-Include half of $a_j+(1-w)b_i+wb_k$, and the same quantity with the parties exchanged.
-The greatest of these numbers is the smallest uniform tolerance achievable with one
-unrestricted cash and asset position. If this optimum is positive and exceeds every
-single-price floor, exactly one portfolio attains it. In particular, checking pairs
-of prices alone can miss a strictly positive unavoidable loss of fairness.
+/-- **Three-price obstructions and rigidity of an optimal envy hedge.** Let $S$ be a
+finite set of at least three possible prices, and let $a(i),b(i)$ be the two parties'
+signed gaps at price $i$, as in `Protected`. In addition to zero and the single-price
+floors $(a_i+b_i)/2$ for $i \in S$, inspect every triple $i<j<k$ of prices in $S$. Let
+$w=(j-i)/(k-i)$. Include half of $a_j+(1-w)b_i+wb_k$, and the same quantity with the
+parties exchanged. Let $M$ be the greatest of these numbers. Then for every $e$, some
+portfolio $p$ satisfies `Protected` with tolerance $e$ if and only if $M \le e$. If
+$M$ is positive and exceeds every single-price floor, exactly one portfolio satisfies
+`Protected` with tolerance $M$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 11.1.6, p. 195, gives the tolerance
