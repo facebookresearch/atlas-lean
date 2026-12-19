@@ -14,7 +14,7 @@ Let $G$ be a triangle-free finite simple graph with a topological thrackle drawi
 
 ## Expansion
 
-Record the restriction of the thrackle drawing to subgraphs and the edge count for pieces meeting in at most one vertex. Derived here, not stated by the cited sources: give the forest bounds for pieces with two or three vertices, and account for an isolated vertex in the disconnected case.
+Record the restriction of the thrackle drawing to subgraphs and the edge count for pieces meeting in at most one vertex.
 
 ## Sources
 

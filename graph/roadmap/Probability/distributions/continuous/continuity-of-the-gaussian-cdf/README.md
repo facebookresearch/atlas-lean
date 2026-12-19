@@ -8,3 +8,4 @@
 - [Cdf Quantile gaussian Real pos](cdf-quantile-gaussian-real-pos.md)
 - [Cdf Quantile gaussian Real one sub](cdf-quantile-gaussian-real-one-sub.md)
 - [Has Deriv At std Normal cdf](has-deriv-at-std-normal-cdf.md)
+- [The open lower tail of a Gaussian law](measure-real-iio-gaussian-real.md)

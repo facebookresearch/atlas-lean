@@ -1,5 +1,7 @@
 # Bernoulli and two-point distributions
 
+- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](bernoulli-measure.md)
+
 ## The product formula
 
 - [Centroid–dispersion multivariate Bernoulli probability](centroid-bernoulli-weight.md)
