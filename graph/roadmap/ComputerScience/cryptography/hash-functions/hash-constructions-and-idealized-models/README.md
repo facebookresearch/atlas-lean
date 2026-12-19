@@ -36,4 +36,3 @@
 - [Collision Candidate](collision-candidate.md)
 - [Reduction](reduction.md)
 - [Failure Advantage](failure-advantage.md)
-- [State extraction from multi-opening Merkle commitments](state-extraction.md)
