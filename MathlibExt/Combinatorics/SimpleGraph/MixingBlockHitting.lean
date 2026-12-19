@@ -47,8 +47,7 @@ private theorem avg_group [Fintype J] [Fintype V] [DecidableEq V] (f : J → V) 
 variable [Fintype D] [Nonempty D] [Fintype V] [Nonempty V] [DecidableEq V]
 
 /-- **Normalized directed transition matrix.** In a finite walk with a common nonempty label
-set, entry $(y,x)$ is the fraction of outgoing labels at $x$ that lead to $y$. Columns sum
-to one; the additional row-sum condition in the results below is in-degree regularity.
+set, entry $(y,x)$ is the fraction of outgoing labels at $x$ that lead to $y$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, p. 36, the random-walk matrix; the book multiplies a probability row by the walk
