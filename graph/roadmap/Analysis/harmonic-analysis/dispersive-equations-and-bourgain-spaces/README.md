@@ -17,3 +17,7 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Positive-energy localization of wave operators](positive-energy-localization-of-wave-operators/README.md)
 - [Square-integrable potentials and wave operators](square-integrable-potentials-and-wave-operators/README.md)
 - [One-sided free Schrödinger kernels](one-sided-free-schr-dinger-kernels/README.md)
+- [Long-time perturbation for the 3D energy-critical NLS](energy-critical-nls-long-time-perturbation.md)
+- [Minimal-energy blowup solution for the 3D energy-critical NLS](energy-critical-nls-minimal-energy-blowup-solution.md)
+- [Frequency delocalization implies a spacetime bound for the 3D energy-critical NLS](energy-critical-nls-frequency-delocalization-bound.md)
+- [Frequency localization at each time for a minimal-energy NLS blowup solution](energy-critical-nls-frequency-localization.md)
