@@ -13,6 +13,8 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [A semisimple Lie algebra equals its derived algebra](semisimple-lie-algebra-is-perfect.md)
 - [The inner derivations form an ideal of the derivation algebra](inner-derivations-form-an-ideal.md)
 - [The adjoint map identifies a semisimple Lie algebra with its derivations](derivations-of-a-semisimple-lie-algebra-are-inner.md)
+- [The tensor–endomorphism identification](tensor-endomorphism-identification.md)
+- [The tensor of a basis and its dual corresponds to the identity](dual-basis-tensor-identity.md)
 - [The Casimir element of a nondegenerate invariant form](casimir-element.md)
 - [The Casimir operator of a faithful representation](casimir-operator.md)
 - [A semisimple Lie algebra acts by zero on a line](one-dimensional-representations-are-trivial.md)
