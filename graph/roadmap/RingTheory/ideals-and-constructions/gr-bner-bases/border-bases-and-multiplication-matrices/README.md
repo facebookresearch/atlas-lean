@@ -8,7 +8,8 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [Border relations with tails in the order ideal](prebasis.md)
 - [When a border prebasis is a basis for an ideal](border-basis.md)
 - [A vector space complement test for a border basis](complement-test.md)
-- [The quotient monomial basis determines the border relations](unique-and-generating.md)
+- [A fixed quotient basis determines a unique border basis](unique-border-basis.md)
+- [A border basis generates its ideal](border-basis-generates.md)
 
 ## Equations on the coefficients
 
