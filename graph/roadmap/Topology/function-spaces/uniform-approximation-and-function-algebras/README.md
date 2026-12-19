@@ -9,6 +9,7 @@ Algebras of real- or complex-valued functions, their uniform closures, and the h
 - [Two-point interpolation in a function algebra](two-point-interpolation.md)
 - [Self-adjoint function algebras](self-adjoint-function-algebra.md)
 - [Separation and nonvanishing of polynomials](polynomial-point-separation.md)
+- [Reciprocal powers that generate function algebras on real sets](reciprocal-powers-as-generators-of-function-algebras.md)
 
 ## Related topics
 
