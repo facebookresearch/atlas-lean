@@ -10,10 +10,12 @@ A finite nonempty family of real square matrices of a common positive order is a
 ## Proof depends on
 
 See the missing prerequisites below.
+- [Converse sum-of-squares Lyapunov theorem](converse-sum-of-squares-lyapunov-theorem.md)
 
 ## Expansion
 
-A proof may be organized through the converse sum-of-squares Lyapunov theorem cited in §1, p. 3.
+
+The [converse sum-of-squares Lyapunov theorem](converse-sum-of-squares-lyapunov-theorem.md) gives a common polynomial Lyapunov function for every absolutely asymptotically stable family: the sum-of-squares conditions can be dropped. Ahmadi and Jungers state this converse in §1, p. 3, and refer to reference 33 for its proof. The other direction still needs an argument that strict decrease of a positive definite homogeneous polynomial under every matrix forces convergence to the origin under arbitrary switching.
 
 ## Sources
 
