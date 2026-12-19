@@ -9,3 +9,4 @@
 - [Base-change morphism on sections](unit-app-app-comp-base-change-hom-app.md)
 - [Horizontal composite of commutative squares commutes](comp-eq-of-horizontal.md)
 - [Horizontal pasting of base-change morphisms](base-change-hom-comp-horizontal.md)
+- [Flat base change for the pushforward of a quasi-coherent module](flat-base-change-for-quasi-coherent-modules.md)
