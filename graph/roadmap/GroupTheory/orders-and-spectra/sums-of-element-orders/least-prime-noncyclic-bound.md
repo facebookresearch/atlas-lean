@@ -25,10 +25,11 @@ Since $q$ is the least prime divisor of $n=q^2m$, no prime smaller than $q$ divi
 - [Coprime multiplicativity](direct-product-equality.md)
 - [Cyclic prime-power formula](cyclic-prime-power-formula.md)
 - [Normal cyclic Sylow bound](normal-cyclic-sylow-bound.md)
+- [Element orders in cosets of a normal cyclic Sylow subgroup](../element-orders/orders-in-cyclic-sylow-cosets.md)
 
 ## Expansion
 
-Separate the large-element reduction, the induction through normal cyclic Sylow subgroups, the remaining noncyclic prime-power cases, and the equality classification, verifying the detailed reductions against the original proof. The elementary estimate used to deduce the seven-elevenths corollary is given on that corollary's page.
+The coset order formula gives the element-by-element calculation for a split extension with a normal cyclic Sylow subgroup: a centralizing complement element gives a product of orders, while a noncentralizing one leaves only the complement element's order. What remains is to justify the large-element reduction at the sharp least-prime threshold, complete the induction and the noncyclic prime-power cases, and show that equality forces the stated direct product.
 
 ## Sources
 
