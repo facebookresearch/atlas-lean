@@ -63,6 +63,7 @@ export default function createGraphMap(host, options) {
   var CARD_TEXT_W = 120;           // result cards carry their titles, and their links, once this wide on screen (px)
   var CARD_PAD = 10, CARD_TOP = 12.5;  // a result card's padding around its text, and above it (px)
   var COMPACT_EM = 7.3, META_EM = 6.6, CARD_EM = 7.2, CARD_META_EM = 6.2;  // mean character advances of the label fonts (px)
+  var SOURCES_W = 46, SOURCES_MIN = 130;  // Display › Sources: the room a box's share takes from its title lines, and the title width it needs (px)
 
   // ---------------------------------------------------------------- small helpers
   function el(tag, cls, text) {
@@ -124,6 +125,26 @@ export default function createGraphMap(host, options) {
     var done = summary.fully_proved, total = summary.results;
     if (!tracked() || typeof done !== "number" || !(total > 0)) return null;
     return {text: percentage(done, total) + "% fully proved", of: num(done) + " of " + num(total) + (total === 1 ? " result" : " results")};
+  }
+  // Display › Sources: how many of each part's results come from each other project (sources.json, which
+  // scripts/refresh-sources.py writes), loaded the first time the option draws: zeros, as an empty list, for a part with
+  // none from another project; none where the build has no such file, the project tracks no Lean or the part holds no
+  // results.
+  var sources = null, sourcesLoading = null;
+  function sourceCounts(summary) {
+    if (!sources) {
+      sourcesLoading = sourcesLoading || fetchJSON("sources.json").catch(function () { return {sources: [], parts: {}}; })
+        .then(function (data) { sources = data; schedule(); });
+      return null;
+    }
+    return tracked() && sources.sources.length && summary.results > 0 ? sources.parts[summary.id] || [] : null;
+  }
+  // Display › Sources: how far below a box's top its strip runs (below the progress tint's 4 px strip when that shows),
+  // and the counts the strip shows where it shows one: on a box big enough to read and not as wide as the stage (which
+  // has no outline, drawPart).
+  function stripTop() { return display.bands ? 5 : 2; }
+  function stripCounts(record, b) {
+    return display.sources && b.w >= 40 && b.h >= 24 && !(b.x <= 0 && b.x + b.w >= size.w) ? sourceCounts(record.summary) : null;
   }
   // A part's size in words, then its share fully proved, with the counts on hover.
   function sizeLine(summary, words) {
@@ -667,6 +688,7 @@ export default function createGraphMap(host, options) {
     shape.setAttribute("rx", corner(b));
     tint(holder, b, corner(b), tileKind(record.summary.status),
       open ? Math.min(b.h, (record.box.band || L.constants.BAND) * (record.box.unit || 1) * camera.k) : 0);
+    sourcesStrip(holder, record, b);
     // Closed, a part shows its parts faintly, sized by their results and tinted by their status, where they will sit
     // once it opens; the names come then.
     if (!open && b.w >= 120 && b.h >= 80) record.kids.forEach(function (id) {
@@ -674,6 +696,27 @@ export default function createGraphMap(host, options) {
       if (!kid.box) return;
       var mini = keep(miniLayer, "mini:" + id, "rect", {class: "pm-mini pm-mini-" + tileKind(kid.summary.status), rx: 2});
       placeRect(mini, screenBox(kid.box));
+    });
+  }
+  // Display › Sources: a strip along a box's top in which each other project's share of the box's results takes its
+  // colour, in sources.json's order and at least 2 px, on a track the box's width (stripCounts says where). It is the last
+  // child of the box's group, so the box's dimming applies to it, no band of the progress tint covers it and every label
+  // stays above it; its rects are clamped near the stage as placeRect clamps the box's.
+  function sourcesStrip(holder, record, b) {
+    var counts = stripCounts(record, b);
+    if (!counts) return;
+    var group = keep(holder, "pss:" + record.id, "g", {class: "pm-sources-strip", "aria-hidden": "true"});
+    if (group.nextSibling) holder.appendChild(group);
+    var r = corner(b), x0 = b.x + r + 2, w = b.w - 2 * r - 4, top = cy(b.y + stripTop()), at = x0;
+    function bar(key, x, width, cls, style) {
+      keep(group, key, "rect", {x: cx(x), y: top, width: Math.max(0, cx(x + width) - cx(x)), height: 4, class: cls, style: style});
+    }
+    bar("pss:" + record.id + ":track", x0, w, "pm-sources-track", "");
+    sources.sources.forEach(function (source, index) {
+      var sw = counts[index] ? Math.min(Math.max(2, w * counts[index] / record.summary.results), x0 + w - at) : 0;
+      if (sw <= 0) return;
+      bar("pss:" + record.id + ":" + source, at, sw, "pm-source", "fill:var(--pm-source-" + source + ")");
+      at += sw;
     });
   }
   // The progress tint of a box: an open box's header band takes a light tint of its stage's colour, and every box a 4 px
@@ -1127,9 +1170,16 @@ export default function createGraphMap(host, options) {
           class: "pm-backdrop pm-backdrop-" + (own ? "open" : isOpen(record, b) ? "open" : tileKind(record.summary.status)) + cls, rx: 6});
         // With the progress tint, the backdrop starts under the box's strip, so the strip stays a whole band.
         var top = slot.y + 1, under = display.bands ? b.y + Math.min(4, b.h / 4) : top;
+        // Display › Sources: so it does under the box's sources strip.
+        if (!own && stripCounts(record, b)) under = Math.max(under, b.y + stripTop() + 4);
         placeRect(backdrop, {x: b.x + 1, y: Math.max(top, under), w: b.w - 2, h: Math.max(1, slot.band - Math.max(0, under - top))});
       }
       var tex = !own && hasMath(record.summary.title);
+      // Display › Sources: a compact title moves down, clear of the strip along its box's top (the strip's 4 px, 2 px of
+      // air and the cap height of a 13 px title); one pinned or moved below another is clear of it already.
+      var sb = slot.compact && !own ? screenBox(record.box) : null;
+      var drop = sb && stripCounts(record, sb) ? Math.ceil(sb.y + stripTop() + 4 + 2 + 9.5 - slot.baseline) : 0;
+      if (drop > 0) slot = Object.assign({}, slot, {baseline: slot.baseline + drop});
       if (slot.compact) {
         if (tex) mathTitle("lc:" + slot.id, record.summary.title, "pm-title pm-compact" + cls, slot.x, slot.baseline, slot.w, 13, L.constants.COMPACT_LINE, slot.lines);
         else wrap(title, Math.max(3, Math.floor(slot.w / COMPACT_EM)), slot.lines).forEach(function (line, index) {
@@ -1145,6 +1195,10 @@ export default function createGraphMap(host, options) {
       // A box running off the left of the stage keeps its title on screen, inside the box.
       var x = slot.x, width = slot.w;
       if (slot.x < 12 && slot.x + slot.w - 12 >= 80) { x = 12; width = slot.x + slot.w - 12; }
+      // Display › Sources: the share of the part's results that come from other projects closes the title's first line,
+      // in room taken from the title's width.
+      var external = display.sources && !own && width >= SOURCES_MIN ? sourceCounts(record.summary) : null;
+      if (external) width -= SOURCES_W;
       function perLine(size) { return Math.max(4, Math.floor(width / (L.constants.TITLE_EM * size / 15))); }
       function stepOf(size) { return size === 15 ? L.constants.LINE : Math.round(size * 1.2); }
       // The last line's descenders stay inside the room, clear of the parts below an open band.
@@ -1164,6 +1218,9 @@ export default function createGraphMap(host, options) {
         setText(keep(labelLayer, "lt:" + slot.id + ":" + index, "text", {x: x, y: y + index * step,
           class: "pm-title" + (shut ? " pm-halo" : "") + cls, style: size === 15 ? "" : "font-size:" + size + "px"}), line);
       });
+      if (external) setText(keep(labelLayer, "lsp:" + slot.id, "text", {x: x + width + SOURCES_W - 4, y: y - size * 0.35,
+        "text-anchor": "end", "dominant-baseline": "central", class: "pm-sources-share" + (shut ? " pm-halo" : "") + cls}),
+        percentage(external.reduce(function (a, b) { return a + b; }, 0), record.summary.results) + "%");
     });
   }
   // A quarter more room between a box's top and its title's cap height than the layout leaves.
