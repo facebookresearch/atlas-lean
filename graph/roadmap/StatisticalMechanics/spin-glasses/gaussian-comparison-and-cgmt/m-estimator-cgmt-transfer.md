@@ -24,15 +24,12 @@ $$
 
 - [Bounding the primary optimization of a regularized M-estimator](m-estimator-bounded-primary-optimization.md): reduction of the error problem to the bounded primary optimization
 - [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): the lower-tail and convex–concave upper-tail comparisons of the primary and auxiliary optimizations
+- [Max–min upper-tail bound in the Convex Gaussian Min-Max Theorem](cgmt-max-min-upper-tail-bound.md)
 
 ## Expansion
 
-The source's proof (Appendix B.2, pp. 197–198) needs two pieces that no page states yet:
 
-- the max–min form of the convex–concave upper-tail comparison, $\mathbb{P}(\Phi > c) \le 2\,\mathbb{P}(\phi^D \ge c)$, where $\phi^D$ is the auxiliary problem with its maximization outside its minimization; the thesis cites it from Thrampoulidis–Oymak–Hassibi (COLT 2015, eq. (32), p. 22) in footnote 2 (p. 198). The CGMT page states only the min–max form, and the auxiliary value $\phi(g, h)$ here sits between the two orders of optimization;
-- its application to the primary optimization, whose $\psi$ is defined through an inner optimum over the unbounded variables $v$ and $s$ and can take the value $-\infty$, which the CGMT page's hypothesis of a continuous $\psi$ on compact sets does not cover.
-
-Given those, the source's argument runs as follows. By the bounding lemma it suffices to show that a minimizer $w_*$ of the bounded primary optimization lies in $\mathcal{S}$ with probability tending to one, that is, that the primary optimization's value $\Phi_{\mathcal{S}^c}$ with $w$ restricted to $w \notin \mathcal{S}$ exceeds its value $\Phi$. The min-max inequality compares the auxiliary problem in the CGMT's order of optimization, and its dual, with $\phi_{\mathcal{S}^c}(g, h)$ and $\phi(g, h)$. With $\eta := (\bar{\phi}_{\mathcal{S}^c} - \bar{\phi})/3$, the two tail comparisons and hypotheses (a) and (b) give, with probability tending to one, $\Phi_{\mathcal{S}^c} \ge \bar{\phi}_{\mathcal{S}^c} - \eta > \bar{\phi} + \eta \ge \Phi$.
+The [max–min upper-tail bound](cgmt-max-min-upper-tail-bound.md) supplies the comparison with the auxiliary maximization outside the minimization. In the transfer argument of Appendix B.2 (pp. 197–198), weak minimax inequalities bound that auxiliary value above by $\phi(g,h)$ and bound the restricted auxiliary min–max value below by $\phi_{\mathcal{S}^c}(g,h)$. The remaining step is to justify both Gaussian comparisons for the estimator's offset: its inner optimization uses unbounded variables $v$ and $s$, and the offset can equal $-\infty$, so bounding the outer variables alone does not give the real-valued continuity required by these comparisons.
 
 ## Sources
 
