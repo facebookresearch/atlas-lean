@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.TQBF.Reduction
-public import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 
 /-!
 # An explicit form of the reduction to TQBF, in polynomial time

@@ -29,7 +29,7 @@ Each edge contributes once. The root products defining the two quantities on the
 ## Proof depends on
 
 - Escorcielo–Perrucci, Definition 4 and Lemmas 5–6, pp. 2–3, for the complex divided differences used in the Vandermonde row replacements. The proof, (2)–(3) on p. 4, extracts one root difference from the determinant for each edge.
-- [Hadamard's determinant inequality](../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md), applied to the new rows, with Lemma 7 on their norm estimates and Lemma 8 on the product of the multiplicities (pp. 3–5).
+- [Hadamard's determinant inequality](../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/hadamard-s-determinant-inequality/hadamard-determinant-inequality.md), applied to the new rows, with Lemma 7 on their norm estimates and Lemma 8 on the product of the multiplicities (pp. 3–5).
 
 ## Expansion
 

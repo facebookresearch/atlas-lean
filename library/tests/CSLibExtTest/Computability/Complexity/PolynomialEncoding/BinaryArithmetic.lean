@@ -8,29 +8,28 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
+import all CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 
-/-! Tests for binary arithmetic in polynomial time. -/
+/-! # Tests of the binary arithmetic maps -/
 
-open MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding
+namespace Cslib.Complexity.PolynomialEncoding.FrameLoop
 
--- Arithmetic and comparisons on binary numbers.
-example : IsPolyTime fun q : ℕ × ℕ => (q.1 + q.2) * q.1 ^ 3 - 1 := by fun_prop
+open MetaMathlibExt.ComplexityTheory Computability
 
-example : IsPolyTime fun q : ℕ × ℕ => decide (q.1 < q.2) || decide (q.1 = q.2 + 1) := by
-  fun_prop
+example : IsPolyTime fun s => encodeNat (decodeNat (firstFrame s) *
+    (decodeNat (afterFrame s) + decodeNat (afterFrame s))) := by
+  simpa only [decode_encodeNat] using
+    polyEncodeMul polyFirstFrame (polyEncodeAdd polyAfterFrame polyAfterFrame)
 
-example : IsPolyTime fun q : ℕ × ℕ => Nat.pair q.1 q.2 := by fun_prop
+-- A noncanonical multiplier ending in zero acquires a leading one on normalization.
+example : decodeNat [false, false] = 4 := by decide
 
--- Lengths and indexing with binary results and indices.
-example : IsPolyTime fun l : List Bool => l.getD (l.length - 1) false := by fun_prop
+-- Process the last two digits of 101 in base two, then idle at the final state.
+example : step^[3] (state [false, true] 3 3) = state [] 3 15 := by decide
 
--- Ranges of polynomially bounded numbers.
-example : IsPolyTime fun l : List Bool => List.range (l.length + 2) :=
-  isPolyTime_range_of_le (by fun_prop) (Polynomial.X + 2) (fun l => by
-    have := length_le_encode_list l
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_ofNat]
-    omega)
+-- Even a nonempty digit string cannot force growth from an undersized accumulator.
+example : step (state [true] 10 1) = state [true] 10 1 := by decide
 
-example : (Computability.encodeNat 5).length ≤ 5 := length_encodeNat_le_self 5
+example : step^[2] (state [true, false] 0 0) = state [] 0 0 := by decide
+
+end Cslib.Complexity.PolynomialEncoding.FrameLoop

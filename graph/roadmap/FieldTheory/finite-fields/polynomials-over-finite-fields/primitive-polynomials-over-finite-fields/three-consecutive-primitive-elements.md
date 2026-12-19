@@ -17,7 +17,7 @@ The increments are taken in the field: $g+2=(g+1)+1$.
 
 ## Proof depends on
 
-- The [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) and [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) give the weights in the multiplicative-character indicator for $e$-free elements in (2) and Lemma 1 (v1, pp. 2–3).
+- The [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) and [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) give the weights in the multiplicative-character indicator for $e$-free elements in (2) and Lemma 1 (v1, pp. 2–3).
 - Lemmas 2–3 and Theorems 3 and 5 use the Weil character-sum estimate and a sieve over the prime divisors of $q-1$ to reduce the case of three translates to finitely many field sizes (v1, pp. 3–6).
 - Cohen, Oliveira e Silva and Trudgian supply the remaining finite verification in §5, using Algorithm 1 to enumerate candidates and reporting the tests in Table 2 (v1, pp. 7–9).
 
