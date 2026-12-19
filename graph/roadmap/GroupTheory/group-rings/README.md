@@ -28,3 +28,4 @@ Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit 
 - [Kourovka 15.42: the Ore condition for the group algebra of Thompson's group F](kourovka15-problem42/README.md)
 - [Augmentation rank is the sum of the Hattori–Stallings trace coordinates](augmentation-rank-sum-of-hattori-stallings-coordinates.md)
 - [The antipode on a group algebra](the-antipode-on-a-group-algebra/README.md)
+- [The commutator quotient of a complex group algebra](complex-group-algebra-commutator-quotient.md)
