@@ -17,7 +17,7 @@ None; this is a definition.
 
 ## Expansion
 
-The prerequisites are multiplication of monomials by a variable and monomial divisibility, equivalently componentwise comparison of the exponents.
+The [border enlargement lemma](adjoining-the-border.md) describes how to enlarge an order ideal by one step, and the [deletion criterion](deleting-marked-monomials.md) describes when removing selected monomials preserves divisor closure. The remaining prerequisites are the exponent-vector rules for monomial divisibility and multiplication by a variable.
 
 ## Related results
 
