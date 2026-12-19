@@ -9,15 +9,23 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EvenLengthPathDefs
 public import CSLibExt.Computability.Complexity.Karp.ColorComplete
+import CSLibExt.Crypto.Hash.MerkleDamgardPadding
 import Mathlib.Tactic.FinCases
 
 /-!
 # Construction and soundness for the directed EVEN LENGTH PATH hardness reduction
 
-Internal construction module for `CSLibExt.Complexity.NPComplete.EvenLengthPathHardness`.
-Defines the binary vertex identifiers, bipartite bipartition, switch-grid arc templates,
-well-formedness, parity-bridge splitting, switch lemma (analogue of Fortune, Hopcroft, and
-Wyllie 1978, Cornell TR 78-342, Lemma 2, p. 6), and backward soundness (`colProper_of_feasible`).
+Internal construction module for the directed EVEN LENGTH PATH NP-hardness reduction.
+Defines the binary vertex identifiers, bipartition, switch-grid arc templates, well-formedness,
+parity-bridge splitting, switch lemma, and backward soundness (`colProper_of_feasible`).
+
+The switch lemma (`switch_step`), the chain of stacked switches (`switchTemplates`), and the
+terminal wiring (`W`, `X`, `Y`, `Z`) with its switch-chain induction (`switch_chain_locked`)
+adapt S. Fortune, J. Hopcroft, and J. Wyllie, *The Directed Subgraph Homeomorphism Problem*,
+Cornell Department of Computer Science TR 78-342 (1978): Lemma 2 (p. 6), the switch-stacking
+remark after Lemma 2 (p. 8), and the construction in the proof of Lemma 3 (pp. 8-10). Here
+3-COLOR replaces 3-CNF, and the bipartite 8-internal-vertex switch, the selection grid, and the
+parity-bridge splitting (`natPath_iff_disjoint_paths`) are derived here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.EvenLengthPath.Internal
@@ -118,22 +126,6 @@ public theorem bitEncode_vid (t : VTag) (a b : ℕ) :
     encodeNat_decodeNat_append_true (tagBits t ++ List.replicate a false ++ [true] ++
       List.replicate b false)
 
-private theorem replicate_false_true_inj {a₁ a₂ : ℕ} {r₁ r₂ : List Bool}
-    (h : List.replicate a₁ false ++ true :: r₁ = List.replicate a₂ false ++ true :: r₂) :
-    a₁ = a₂ ∧ r₁ = r₂ := by
-  induction a₁ generalizing a₂ with
-  | zero =>
-    cases a₂ with
-    | zero => simpa using h
-    | succ a₂ => simp [List.replicate_succ] at h
-  | succ a₁ ih =>
-    cases a₂ with
-    | zero => simp [List.replicate_succ] at h
-    | succ a₂ =>
-      simp only [List.replicate_succ, List.cons_append, List.cons.injEq, true_and] at h
-      obtain ⟨rfl, rfl⟩ := ih h
-      exact ⟨rfl, rfl⟩
-
 public theorem vid_inj {t₁ t₂ : VTag} {a₁ a₂ b₁ b₂ : ℕ}
     (h : vid t₁ a₁ b₁ = vid t₂ a₂ b₂) : t₁ = t₂ ∧ a₁ = a₂ ∧ b₁ = b₂ := by
   have hb := congrArg bitEncode h
@@ -147,8 +139,8 @@ public theorem vid_inj {t₁ t₂ : VTag} {a₁ a₂ b₁ b₂ : ℕ}
   simp only [vidBits, List.append_assoc] at hdrop
   rw [List.drop_left' (tagBits_length t₁), List.drop_left' (tagBits_length t₁)] at hdrop
   simp only [List.cons_append] at hdrop
-  obtain ⟨rfl, hr⟩ := replicate_false_true_inj hdrop
-  obtain ⟨rfl, _⟩ := replicate_false_true_inj hr
+  obtain ⟨rfl, hr⟩ := Cslib.Crypto.MerkleDamgardPadding.replicate_false_append_true_inj hdrop
+  obtain ⟨rfl, _⟩ := Cslib.Crypto.MerkleDamgardPadding.replicate_false_append_true_inj hr
   exact ⟨rfl, rfl, rfl⟩
 
 private theorem vid_lt_two_pow (t : VTag) (a b : ℕ) :
@@ -282,10 +274,12 @@ public structure Template where
 @[expose] public def Template.eval (τ : Template) (u j : ℕ) : ℕ × ℕ :=
   (vid τ.t₁ (τ.a₁.eval u) (τ.b₁.eval j), vid τ.t₂ (τ.a₂.eval u) (τ.b₂.eval j))
 
+@[expose] public def nextSub (sub : ℕ) : ℕ := if sub < 8 then sub + 1 else 0
+@[expose] public def nextJ (sub j : ℕ) : ℕ := if sub < 8 then j else j + 1
+
 -- The 17 templates of switch `sub ∈ {0, ..., 8}` within edge `j`.
 @[expose] public def switchTemplates (sub : ℕ) : List Template :=
-  let nextSub : ℕ := if sub < 8 then sub + 1 else 0
-  let nextJ : Coord := if sub < 8 then .var else .varSucc
+  let nextJCoord : Coord := if sub < 8 then .var else .varSucc
   let acTemplate : Template :=
     if sub < 8 then
       ⟨.firstVert, .swA, .const (sub + 1), .var, .swC, .const sub, .var⟩
@@ -305,8 +299,8 @@ public structure Template where
     ⟨.firstVert, .swZ true, .const sub, .var, .swV false, .const sub, .var⟩,
     ⟨.firstVert, .swV false, .const sub, .var, .swU false, .const sub, .var⟩,
     ⟨.firstVert, .swV true, .const sub, .var, .swU true, .const sub, .var⟩,
-    ⟨.firstVert, .swV false, .const sub, .var, .swB, .const nextSub, nextJ⟩,
-    ⟨.firstVert, .swV true, .const sub, .var, .swB, .const nextSub, nextJ⟩,
+    ⟨.firstVert, .swV false, .const sub, .var, .swB, .const (nextSub sub), nextJCoord⟩,
+    ⟨.firstVert, .swV true, .const sub, .var, .swB, .const (nextSub sub), nextJCoord⟩,
     acTemplate ]
 
 -- The 5 templates of edge branch `a : Fin 3` connecting `ehub j` to `ehub (j + 1)` via
@@ -399,12 +393,13 @@ private def templatesDisjoint (τ₁ τ₂ : Template) : Bool :=
       | .const k₁, .const k₂ => k₁ != k₂
       | _, _ => false)
 
--- Decidable check that a template's constant coordinates are at most `8`, its endpoints have
--- distinct tags, and it either flips `tagColor` or is the unique bridge `X → Y`.
+-- Decidable check that a coordinate's constant value is at most `8`.
 private def coordOk : Coord → Bool
   | .const k => k ≤ 8
   | _ => true
 
+-- Decidable check that a template's constant coordinates are at most `8`, its endpoints have
+-- distinct tags, and it either flips `tagColor` or is the unique bridge `X → Y`.
 private def templateOk (τ : Template) : Bool :=
   coordOk τ.a₁ && coordOk τ.b₁ && coordOk τ.a₂ && coordOk τ.b₂ &&
     (τ.t₁ != τ.t₂) &&
@@ -448,13 +443,13 @@ private def Coord.isVar : Coord → Bool
   | .var => true
   | .varSucc => true
 
--- Decidable check that each template's evaluation is injective on the cells matching its guard.
 private def usesU (τ : Template) : Bool :=
   τ.a₁.isVar || τ.a₂.isVar
 
 private def usesJ (τ : Template) : Bool :=
   τ.b₁.isVar || τ.b₂.isVar
 
+-- Decidable check that each template's evaluation is injective on the cells matching its guard.
 private def templateInjOk (τ : Template) : Bool :=
   match τ.guard with
   | .firstEdgeFirstVert | .lastEdgeFirstVert | .firstEdgeLastVert => true
@@ -568,25 +563,14 @@ private theorem templateArcs_nodup {τ : Template} (hτ : templateInjOk τ = tru
       have hu : c₁.u = c₂.u := by rw [hg₁.2, hg₂.2, hj]
       exact Prod.ext hu hj
     · exact Prod.ext (hU hτ.1) (hJ hτ.2)
-  clear hsub
-  have aux : ∀ (M : List GridCell),
-      (M.map fun c => (c.u, c.j)).Nodup →
-      (∀ c₁ ∈ M, ∀ c₂ ∈ M, τ.eval c₁.u c₁.j = τ.eval c₂.u c₂.j →
-        (c₁.u, c₁.j) = (c₂.u, c₂.j)) →
-      (M.map fun c => τ.eval c.u c.j).Nodup := by
-    intro M
-    induction M with
-    | nil => intro _ _; simp
-    | cons c cs ih =>
-      intro hndM hinjM
-      simp only [List.map_cons, List.nodup_cons] at hndM ⊢
-      refine ⟨?_, ih hndM.2 fun c₁ h₁ c₂ h₂ => hinjM c₁ (List.mem_cons_of_mem _ h₁)
-        c₂ (List.mem_cons_of_mem _ h₂)⟩
-      intro hm
-      obtain ⟨c', hc', heq⟩ := List.mem_map.1 hm
-      have hpair := hinjM c' (List.mem_cons_of_mem _ hc') c (by simp) heq
-      exact hndM.1 (List.mem_map.2 ⟨c', hc', hpair⟩)
-  exact aux L hnd hinj
+  have hmap : (L.map fun c => τ.eval c.u c.j) =
+      (L.map fun c => (c.u, c.j)).map fun p => τ.eval p.1 p.2 := by
+    rw [List.map_map]; rfl
+  rw [hmap]
+  refine hnd.map_on fun p₁ hp₁ p₂ hp₂ heq => ?_
+  obtain ⟨c₁, hc₁, rfl⟩ := List.mem_map.1 hp₁
+  obtain ⟨c₂, hc₂, rfl⟩ := List.mem_map.1 hp₂
+  exact hinj c₁ hc₁ c₂ hc₂ heq
 
 private theorem allArcs_nodup (n : ℕ) (es : List (ℕ × ℕ)) : (allArcs n es).Nodup := by
   rw [allArcs, List.nodup_flatMap]
@@ -728,22 +712,10 @@ public theorem feasible_iff_natPath (n : ℕ) (es : List (ℕ × ℕ)) :
         | nil => exact (hc.ne_nil rfl).elim
         | cons _ _ => simp [List.pmap]
       refine ⟨?_, hneP, ?_, ?_⟩
-      · have haux : ∀ (l : List ℕ) (hl : ∀ v ∈ l, v < (evenInstance n es).1),
-            l.IsChain (Arc n es) →
-            (l.pmap (fun x hx => (⟨x, hx⟩ : Fin (evenInstance n es).1)) hl).IsChain
-              (Graph (evenInstance n es)).Adj := by
-          intro l
-          induction l with
-          | nil => intro _ _; exact List.IsChain.nil
-          | cons x xs ih =>
-            intro hl hch
-            cases xs with
-            | nil => exact List.isChain_singleton _
-            | cons y ys =>
-              obtain ⟨h1, h2⟩ := List.isChain_cons_cons.1 hch
-              exact List.isChain_cons_cons.2
-                ⟨h1, ih (fun v hv => hl v (List.mem_cons_of_mem _ hv)) h2⟩
-        exact haux q hqlt hc.isChain
+      · exact List.isChain_pmap_of_isChain
+          (S := (Graph (evenInstance n es)).Adj)
+          (f := fun x hx => (⟨x, hx⟩ : Fin (evenInstance n es).1))
+          (fun _ _ _ _ h => h) hc.isChain hqlt
       · cases q with
         | nil => exact (hc.ne_nil rfl).elim
         | cons x xs =>
@@ -1150,9 +1122,6 @@ private theorem in_swU {n : ℕ} {es : List (ℕ × ℕ)} {side : Bool} {u sub j
   rw [← hu, h1.1.2, h1.2, ha2, hb2]
   rcases h1.1.1 with h' | h' <;> simp [h']
 
-@[expose] public def nextSub (sub : ℕ) : ℕ := if sub < 8 then sub + 1 else 0
-@[expose] public def nextJ (sub j : ℕ) : ℕ := if sub < 8 then j else j + 1
-
 private theorem out_swV {n : ℕ} {es : List (ℕ × ℕ)} {side : Bool} {v sub j : ℕ}
     (h : Arc n es (vid (.swV side) sub j) v) :
     v = vid (.swU side) sub j ∨ v = vid .swB (nextSub sub) (nextJ sub j) := by
@@ -1197,7 +1166,7 @@ private theorem in_swC_lt {n : ℕ} {es : List (ℕ × ℕ)} {u sub j : ℕ}
   · rw [hg, hfl] at hgm; simp only [Guard.matches, Bool.and_eq_true, decide_eq_true_eq] at hgm
     rw [ha8] at ha2; rw [hbv] at hb2; simp only [Coord.eval] at ha2 hb2; omega
 
-/-! ### Switch Lemma (analogue of Fortune-Hopcroft-Wyllie Lemma 2) and chain induction -/
+/-! ### Switch lemma (Fortune-Hopcroft-Wyllie Lemma 2) and chain induction (Lemma 3) -/
 
 private theorem switch_step {n : ℕ} {es : List (ℕ × ℕ)} {P₁ P₂ : List ℕ}
     (hc₁ : P₁.IsChainFromTo (Arc n es) (vid .W 0 0) (vid .X 0 0))
@@ -1581,8 +1550,8 @@ private theorem fin3_proper_of_swBit {f : ℕ → Bool} {a c₁ c₂ : Fin 3}
       | exact Bool.false_ne_true (ha1.symm.trans hL2)
       | exact Bool.false_ne_true (ha2.symm.trans hR))
 
--- Backward soundness: if `(evenInstance n es)` has a simple even-length path, then `(n, es)` is
--- 3-colorable.
+-- Backward soundness: for `0 < n`, `0 < es.length`, and edges in range and loopless, if
+-- `evenInstance n es` has a simple even-length path, then `(n, es)` is 3-colorable.
 public theorem colProper_of_feasible {n : ℕ} {es : List (ℕ × ℕ)}
     (hn : 0 < n) (hm : 0 < es.length)
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
