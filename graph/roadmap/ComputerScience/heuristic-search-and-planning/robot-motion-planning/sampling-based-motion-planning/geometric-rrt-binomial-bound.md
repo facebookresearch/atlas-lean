@@ -11,7 +11,10 @@ $$
 \Pr(V_k\cap G=\varnothing)\le \Pr(X_k<m).
 $$
 
-The comparison counts samples in successive target balls, not all insertions into the tree.
+The comparison counts hits, not insertions into the tree. Sample number $t$ is a hit if it lands in $D_{j+1}$, where $j<m$ is the largest index such that the tree built from the earlier samples has a vertex in $D_j$, or in $D_m$ once the tree has a vertex there.
+The target ball depends on the earlier samples, yet each hit has conditional probability exactly $p$ given them.
+The $k$ hit indicators are therefore independent with parameter $p$, and their sum has the law of $X_k$.
+The number of hits made before the tree reaches $D_m$ is at most $m$ and is not itself binomial; the bound compares failure with fewer than $m$ hits among all $k$ indicators.
 The threshold $m$ excludes the initial ball. For $m=0$ the right side is zero.
 
 ## Depends on
