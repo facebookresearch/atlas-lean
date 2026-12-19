@@ -16,6 +16,10 @@ for every $t \ge 0$ and every $f \in \mathcal D(A)$, the integral being taken wi
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. G. Kurtz, "Martingale problems for conditional distributions of Markov processes", *Electronic Journal of Probability* 3 (1998), paper no. 9, 1–29, <https://doi.org/10.1214/EJP.v3-31>, read in the journal's copy: Section 1, p. 2.

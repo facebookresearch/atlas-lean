@@ -19,6 +19,10 @@ where $dt$ is [Lebesgue measure](../../../../MeasureTheory/lebesgue-measure/lebe
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - F. A. C. C. Chalub and M. O. Souza, "A non-standard evolution problem arising in population genetics", *Communications in Mathematical Sciences* 7 (2009), no. 2, 489–502, <https://doi.org/10.4310/CMS.2009.v7.n2.a11>, read in the publisher's copy: Section 1, (1.1), p. 490, and Theorem 1.2 and the text before it, p. 491; Section 2, p. 492; Section 3, Definition 3.1 and Remark 3.2, p. 494; Section 4, Theorem 4.3, p. 496.

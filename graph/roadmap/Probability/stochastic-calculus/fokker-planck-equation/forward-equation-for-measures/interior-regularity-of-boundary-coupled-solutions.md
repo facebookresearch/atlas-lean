@@ -22,6 +22,10 @@ where $dx$ is [Lebesgue measure](../../../../MeasureTheory/lebesgue-measure/lebe
 - [Regular measure](../../../../MeasureTheory/measures/regular-measures/radon-measures/regular.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 
+## Proof depends on
+
+- [Boundary-coupled weak solution of a degenerate forward equation on the unit interval](boundary-coupled-weak-solution.md)
+
 ## Expansion
 
 The source's proof applies the definition of a boundary-coupled weak solution to the test functions $\zeta(t) e^{-\frac12\int_0^x \Xi(s) \, ds} \tilde\varphi(x)$ with $\tilde\varphi$ supported in $(0, 1)$ and concludes with a Galerkin approximation, which it calls standard and does not write out (p. 496). It rests on results of the source's Section 2 that have no page:
