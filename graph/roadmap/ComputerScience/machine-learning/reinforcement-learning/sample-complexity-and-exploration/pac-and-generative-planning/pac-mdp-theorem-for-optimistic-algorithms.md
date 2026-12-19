@@ -21,12 +21,17 @@ The source concludes "when run on any MDP $M$"; since the hypotheses refer to th
 ## Depends on
 
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
+- [Known state-action MDP](known-state-action-mdp.md)
+- [Markov decision process](../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Optimal value of a discounted Markov decision process](../../../../heuristic-search-and-planning/value-iteration/optimal-value.md)
+- [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 - [Value of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
 
 ## Proof depends on
 
 - [Epsilon-horizon time truncation](epsilon-horizon-time-truncation.md)
-- [Multiplicative Chernoff bounds](../../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)
 
 ## Expansion
