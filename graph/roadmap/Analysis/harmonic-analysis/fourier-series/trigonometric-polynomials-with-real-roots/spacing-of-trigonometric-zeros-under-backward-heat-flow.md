@@ -35,7 +35,7 @@ The first coefficient can vanish for individual zeros. The second formula gives 
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
