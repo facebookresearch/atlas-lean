@@ -24,12 +24,19 @@ import Mathlib.Tactic.Ring
 namespace WeierstrassCurve
 
 /-- **Affine image of the three-isogeny at a flex.** Let $K$ be a field of characteristic different
-from two and three. On $E:y^2=x^3+Ax+B$ with $4A^3+27B^2\ne0$ over $K$, take a point $(r,s)$ with
+from two and three. On $E:y^2=x^3+Ax+B$ with $4A^3+27B^2\ne0$ over $K$, take a point $Q=(r,s)$ with
 $s\ne0$ whose tangent slope $m$, given by $2sm=3r^2+A$, satisfies $m^2=3r$, so it is a flex. Set
 $t=3r^2+A$, $A'=A-10t$, $B'=B-14(2s^2+tr)$. For a point $(x,y)$ on $E$ with $u=x-r\ne0$, set
 $X=x+2t/u+4s^2/u^2$ and $Y=y(1-2t/u^2-8s^2/u^3)$. Then $4A'^3+27B'^2\ne0$ and $Y^2=X^3+A'X+B'$.
+The hypothesis $2\ne0$ is the source's standing assumption for curves $y^2=f(x)$; the identity
+itself does not need it.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 5](https://math.mit.edu/classes/18.783/2025/LectureNotes5.pdf), Fall 2025, Theorem 5.15 and Remark 5.16, pp. 7–8. The affine formula for the pair of opposite flexes and the discriminant verification are derived here. -/
+Source: A. Sutherland,
+[*18.783 Elliptic Curves*, Lecture 5](https://math.mit.edu/classes/18.783/2025/LectureNotes5.pdf),
+Fall 2025, Theorem 5.15 and Remark 5.16, pp. 7–8. This is Theorem 5.15 for the subgroup
+$\{0,Q,-Q\}$ of order three, summed over one point of each pair $\pm Q$ and doubled as in
+Remark 5.16; the description of $Q$ as a flex and the direct algebraic verification are derived
+here. -/
 public theorem velu_three_affine_image {K : Type*} [Field K] {A B r s m x y : K}
     (_h2 : (2 : K) ≠ 0) (h3 : (3 : K) ≠ 0) (hs : s ≠ 0) (hm : 2 * s * m = 3 * r ^ 2 + A)
     (hf : m ^ 2 = 3 * r) (hQ : s ^ 2 = r ^ 3 + A * r + B) (hE : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0)
