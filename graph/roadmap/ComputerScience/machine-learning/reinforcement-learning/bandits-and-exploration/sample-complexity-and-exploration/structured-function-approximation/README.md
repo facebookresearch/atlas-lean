@@ -32,7 +32,7 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Realizability, gap and leakage of leaking complete graph processes](realizability-and-gap-of-leaking-complete-graph-processes.md)
 - [Witness rank](witness-rank.md)
 - [PAC bound under low witness rank](pac-bound-under-low-witness-rank.md)
-- [Exponential separation between model-based and model-free exploration](model-based-versus-model-free-separation.md)
+- [Exploration with optimal planning profiles](factored-exploration/README.md)
 - [Low-rank MDP](low-rank-mdp.md)
 - [Maximum likelihood over a finite class of conditional densities with adaptive covariates](maximum-likelihood-over-a-finite-class-of-conditional-densities.md)
 - [One-step-back bound for expectations in a low-rank MDP](one-step-back-bound-in-a-low-rank-mdp.md)
