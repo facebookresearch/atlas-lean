@@ -25,6 +25,7 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.GroupTheory.Perm.ConjClassesPartition
+public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
@@ -54,6 +55,8 @@ description of `𝒵_q` by polynomial functions on partitions in Stanley coordin
 and the quasi-shuffle and shuffle products the evaluation maps respect. The
 theorem `card_conjClasses_perm_eq_card_partition` on the partition function is
 proved in `MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition`.
+The theorem `bzQMZV_bzBlockIndex_dual` is proved in
+`MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoDuality`, which also defines `bzBlockIndex`.
 The theorem `coeff_oozQMZV_szBlockIndex_eq_sum_choose` on the OOZ model is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesCoeffOozQMZVSzBlockIndexEqSumChoose`.
 The theorem `qMZVSpace_zero_eq_span_tbzQMZV` is proved in
@@ -147,22 +150,6 @@ public theorem coeff_zero_bzQMZV_cons (k : ℕ) (ks : List ℕ) :
     coeff 0 (bzQMZV (k :: ks)) = 0 :=
   coeff_zero_qMZV_cons _ _ _
 
-/-- **Block index of a list of pairs.** The block index of a list
-$[(a_1, b_1), \dots, (a_r, b_r)]$ of pairs of natural numbers is the index
-$(a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1})$, where $\{1\}^n$ stands for $n$
-consecutive entries equal to $1$ and $b_j - 1$ is truncated at $0$.
-
-When all $a_j, b_j \ge 1$ this is an admissible index; it corresponds to the word
-$x^{a_1} y^{b_1} \cdots x^{a_r} y^{b_r}$ of the space $\mathfrak{h}^0$ of admissible words in
-the letters $x, y$, and the duality $\tau$, the anti-automorphism of
-$\mathbb{Q}\langle x, y \rangle$ exchanging $x$ and $y$, maps this word to the word of the block
-index of $[(b_r, a_r), \dots, (b_1, a_1)]$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 6 and Theorem 7 (BZ duality), index notation. -/
-public def bzBlockIndex (ab : List (ℕ × ℕ)) : List ℕ :=
-  (ab.map fun p => (p.1 + 1) :: List.replicate (p.2 - 1) 1).flatten
-
 /-- **Block index of a prepended pair.** For natural numbers $a, b$ and a list $L$ of pairs of
 natural numbers, the block index of the list obtained by prepending $(a, b)$ to $L$ consists of
 the entry $a + 1$, followed by $b - 1$ entries equal to $1$ (none when $b = 0$), followed by the
@@ -186,25 +173,6 @@ Article A6, Proposition 4 (`integers-2024-A6-prop-4`). -/
 public theorem_wanted qMZVSpace_one_eq_span_bzQMZV :
     qMZVSpace 1 = Submodule.span ℚ {f | ∃ k : List ℕ,
         (∀ kᵢ ∈ k, 1 ≤ kᵢ) ∧ (∀ k₁ ∈ k.head?, 2 ≤ k₁) ∧ f = bzQMZV k}
-
-/-- **Bradley–Zhao duality for q-multiple zeta values.** For every $r \ge 0$ and all natural
-numbers $a_1, b_1, \dots, a_r, b_r \ge 1$, the Bradley–Zhao q-multiple zeta values satisfy
-
-$$\zeta_q^{BZ}(a_1 + 1, \{1\}^{b_1 - 1}, \dots, a_r + 1, \{1\}^{b_r - 1}) =
-\zeta_q^{BZ}(b_r + 1, \{1\}^{a_r - 1}, \dots, b_1 + 1, \{1\}^{a_1 - 1}),$$
-
-where $\{1\}^n$ stands for $n$ consecutive entries equal to $1$.
-
-In terms of words this is $\zeta_q^{BZ} \circ \tau = \zeta_q^{BZ}$ on the space $\mathfrak{h}^0$ of
-admissible words, where $\tau$ is the anti-automorphism of $\mathbb{Q}\langle x, y \rangle$
-exchanging $x$ and $y$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024),
-Article A6, Theorem 7 (BZ duality, Bradley; Seki–Yamamoto)
-(`integers-2024-A6-thm-7`). -/
-public theorem_wanted bzQMZV_bzBlockIndex_dual (ab : List (ℕ × ℕ))
-    (hab : ∀ p ∈ ab, 1 ≤ p.1 ∧ 1 ≤ p.2) :
-    bzQMZV (bzBlockIndex ab) = bzQMZV (bzBlockIndex (ab.reverse.map Prod.swap))
 
 /-- **q-Ohno relations for Bradley–Zhao qMZVs.** Let $(a_1, b_1), \dots, (a_r, b_r)$ be pairs of
 positive integers, write $\{1\}^{n}$ for $n$ repetitions of $1$, let
