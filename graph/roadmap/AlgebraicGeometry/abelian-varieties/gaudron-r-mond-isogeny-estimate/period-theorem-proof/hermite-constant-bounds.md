@@ -15,16 +15,18 @@ of $\Lambda$. Then:
 Gaudron and Rémond use these three facts in the proof of the [upper bound for an avoidance
 minimum](avoidance-minimum-upper-bound.md), with $n = 2t$ and $\Lambda = \Omega_A / \Omega_B$.
 
+## Proof depends on
+
+- [The Hermite constant in dimension 2](hermite-constant-dimension-two.md)
+- [The Hermite constant in dimension 4](hermite-constant-dimension-four.md)
+- [The Hermite constant in dimension 6](hermite-constant-dimension-six.md)
+- [Blichfeldt's bound for even-dimensional Hermite constants](blichfeldt-bound-even-dimensional-hermite-constants.md)
+- [Minkowski's bound for the first minimum of a lattice](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md)
+
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- the definition of the Hermite constant and item 1, which is its definition read as an
-  inequality, together with the finiteness of $\gamma_n$ (Minkowski);
-- the values $\gamma_2$, $\gamma_4$ and $\gamma_6$ of item 2, from the densest lattices in these
-  dimensions (Gaudron and Rémond quote the values without reference);
-- Blichfeldt's bound, which Gaudron and Rémond take from P. Gruber and C. Lekkerkerker, *Geometry
-  of numbers*, North-Holland, 1987, Théorème 2, p. 387, in the form of item 3.
+The proof dependencies separate the three exact values in item 2 from the uniform even-dimensional estimate in item 3. For item 1, the [first-minimum bound of Minkowski](../../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md) supplies the input for finiteness; the supremum argument remains to be made explicit. Gaudron and Rémond quote the exact values without proof and refer to Gruber and Lekkerkerker for Blichfeldt's bound. The optimality arguments for the exact values and the proof of Blichfeldt's estimate remain to be broken down.
 
 ## Sources
 
