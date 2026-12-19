@@ -17,9 +17,14 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
+-- The proof of noninvertibility uses that the common factor `-1 + 2i` is not a unit; this fact
+-- is not one of the stated conclusions.
 /-- **An explicit Gaussian modular inverse and a common-factor obstruction.**
-The inverse of $7+3i$ modulo $10+91i$ is $57-46i$. In contrast $1+8i$ is not invertible
-modulo $11+3i$, as the nonunit $-1+2i$ divides both numbers.
+For a Gaussian integer $m$, write $\bar z$ for the image of $z$ in $\mathbb Z[i]/(m)$. In
+$\mathbb Z[i]$, $(7+3i)(57-46i) + (10+91i)(1+6i) = 1$. Modulo $m = 10+91i$, the residues
+satisfy $\overline{7+3i}\cdot\overline{57-46i} = 1$, and $\overline{7+3i}$ is a unit. In
+contrast, $-1+2i$ divides both $1+8i$ and $11+3i$, and modulo $m = 11+3i$ the residue
+$\overline{1+8i}$ is not a unit.
 
 Source: K. Conrad, [*The Gaussian integers*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Zinotes.pdf),
 Examples 7.7–7.8, pp. 19–20, and the Bézout identity (5.2). -/

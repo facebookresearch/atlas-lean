@@ -14,3 +14,10 @@ open MetaMathlibExt
 
 example : ¬IsUnit (Ideal.Quotient.mk (Ideal.span {(⟨11,3⟩ : GaussianInt)}) ⟨1,8⟩) :=
   gaussian_linear_congruences_invertible_and_obstructed.2.2.2.2.2
+
+-- The explicit inverse: the residues of `7 + 3i` and `57 - 46i` multiply to `1` modulo `10 + 91i`.
+example :
+    (Ideal.Quotient.mk (Ideal.span {(⟨10, 91⟩ : GaussianInt)}) ⟨7, 3⟩ *
+      Ideal.Quotient.mk (Ideal.span {(⟨10, 91⟩ : GaussianInt)}) ⟨57, -46⟩ :
+        GaussianInt ⧸ Ideal.span {(⟨10, 91⟩ : GaussianInt)}) = 1 :=
+  gaussian_linear_congruences_invertible_and_obstructed.2.1
