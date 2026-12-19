@@ -1,6 +1,6 @@
 # Energy and mass of nodal pieces
 
-Let $\Omega$ be a connected bounded smooth domain, $D$ its Dirichlet part, $R=\partial\Omega\setminus D$, $T$ the Sobolev trace and $\alpha$ a real constant. Write $K=\{v\in H^1(\Omega):Tv=0\text{ on }D\}$. Let $u\in K$ be a nonzero real weak eigenfunction: for all $v\in K$, $\int_\Omega\nabla u\cdot\nabla v+\alpha\int_R Tu\,Tv=\lambda\int_\Omega uv$, using volume and surface measure respectively. Denote the associated quadratic form by $Q$. For finitely many distinct nodal domains $U_i$, extend $u|_{U_i}$ by zero to obtain $w_i$. These functions belong to $K$, are linearly independent and, for real $c_i$, satisfy
+Let $\Omega\subset\mathbb R^d$, $d\ge2$, be a connected bounded smooth domain, $D$ its Dirichlet part, $R=\partial\Omega\setminus D$, $T$ the Sobolev trace and $\alpha$ a real constant. Write $K=\{v\in H^1(\Omega):Tv=0\text{ on }D\}$. Let $u\in K$ be a nonzero real weak eigenfunction: for all $v\in K$, $\int_\Omega\nabla u\cdot\nabla v+\alpha\int_R Tu\,Tv=\lambda\int_\Omega uv$, using volume and surface measure respectively. Denote the associated quadratic form by $Q$. For finitely many distinct nodal domains $U_i$, extend $u|_{U_i}$ by zero to obtain $w_i$. These functions belong to $K$, are linearly independent and, for real $c_i$, satisfy
 
 $$\left\|\sum_i c_iw_i\right\|_{L^2(\Omega)}^2=\sum_i c_i^2\|w_i\|_{L^2(\Omega)}^2,\qquad Q\left(\sum_i c_iw_i\right)=\sum_i c_i^2 Q(w_i),\qquad Q(w_i)=\lambda\|w_i\|_{L^2(\Omega)}^2.$$
 
