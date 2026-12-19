@@ -12,7 +12,7 @@ The inner integration uses extended nonnegative reciprocal powers; the source us
 
 ## Depends on
 
-- [Spherical kernel potential and outgoing posterior laws](models/gaussian-block-spherical-potential.md)
+- [Spherical kernel potential and its posterior average](models/gaussian-block-spherical-potential.md)
 
 ## Expansion
 

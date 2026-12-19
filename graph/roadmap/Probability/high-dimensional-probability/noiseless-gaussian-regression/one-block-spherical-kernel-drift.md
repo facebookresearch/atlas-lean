@@ -8,7 +8,7 @@ There exist $C>0,d_0$ so that for $d\ge d_0$, $N\ge1$, and $\log N\le d^2$, one 
 
 ## Depends on
 
-- [Spherical kernel potential and outgoing posterior laws](models/gaussian-block-spherical-potential.md)
+- [Spherical kernel potential and its posterior average](models/gaussian-block-spherical-potential.md)
 
 
 ## Expansion
