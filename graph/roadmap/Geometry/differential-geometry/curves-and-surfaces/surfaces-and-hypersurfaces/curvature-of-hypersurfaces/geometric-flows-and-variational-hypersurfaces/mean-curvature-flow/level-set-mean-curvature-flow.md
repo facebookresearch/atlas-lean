@@ -20,16 +20,14 @@ understood in the Crandall–Ishii–Lions viscosity sense (using the upper and 
 
 - [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
 - [Mean curvature of a level set](../../curvature-of-regular-level-sets/level-set-mean-curvature.md)
+- [Viscosity tests for limits of regularized mean curvature flow](mcf-regularization-limit-tests.md)
+- [Monotone domination of defining functions with the same zero set](mcf-defining-function-domination.md)
+- [Damped signed-distance barriers for smooth mean curvature flow](mcf-damped-signed-distance-barriers.md)
 
 ## Expansion
 
-A complete expansion should decompose the viscosity level-set theory into:
 
-1. Definition of Crandall–Ishii–Lions viscosity sub- and supersolutions for degenerate parabolic equations singular at $p = 0$.
-2. Comparison principle for continuous viscosity solutions constant outside compact sets via variable doubling and the Jensen–Ishii theorem on sums.
-3. Existence via vanishing-viscosity regularization $\partial_t u^\varepsilon = \sqrt{|\nabla u^\varepsilon|^2 + \varepsilon^2}\operatorname{div}\!\bigl(\nabla u^\varepsilon / \sqrt{|\nabla u^\varepsilon|^2 + \varepsilon^2}\bigr)$ (Evans–Spruck) or Perron's method (Chen–Giga–Goto).
-4. Invariance under continuous monotone relabelings $\psi \circ u$ and consistency with classical smooth MCF via distance-function barriers.
-5. Ilmanen's correspondence showing that when the level-set flow does not fatten, almost every level set yields a unit-density integral Brakke flow.
+The proof dependencies isolate the test-function limit in the regularization argument, the scalar domination step in independence of the defining function, and the local barriers used for smooth agreement. [Distance separation for compact level-set mean curvature flows](mcf-level-set-distance-separation.md) gives the quantitative form of avoidance. A complete expansion still needs the comparison proof, the estimates and approximation steps for existence with continuous data, the relation between the zero-gradient test formulations, and the composition theorem for continuous relabelings. It also needs the full smooth-agreement argument (both inclusions and continuation), a sourced fattening example, and the correspondence with [Brakke weak mean curvature flow](brakke-mean-curvature-flow.md).
 
 ## Sources
 
