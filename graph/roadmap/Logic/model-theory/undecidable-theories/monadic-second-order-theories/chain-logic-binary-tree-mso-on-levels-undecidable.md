@@ -14,11 +14,12 @@ Here set quantifiers range over chains (subsets of paths), and in addition over 
 
 ## Proof depends on
 
-None.
+- [The weak monadic second-order theory of the binary tree with the equal-level relation is undecidable](wmso-of-binary-tree-with-equal-level-is-undecidable.md)
+- [Finite sets of the binary tree are coded by subsets of a later level](finite-sets-coded-by-subsets-of-a-later-level.md)
 
-## Expansion
+## Proof sketch
 
-Following an idea of Potthoff and Thomas, finite sets of nodes above a level $L$ are coded by subsets of level $L$: a node $v$ before level $L$ is mapped to the unique node $v'$ of level $L$ in $v10^*$, the leftmost descendant of the right child of $v$. This map is injective and first-order definable given $L$, and the left and right successor relations translate to first-order definable relations on level $L$. Hence an existential quantifier over finite sets is simulated by one over subsets of a level beyond all elements of the set, and the weak monadic second-order theory of the binary tree with $E$, which is undecidable (Thomas), is interpretable in the first-order theory of $(\{0,1\}^*, S_0, S_1, \preceq, E)$ with MSO restricted to levels.
+Weak monadic second-order logic of the binary tree with the equal-level relation is interpretable in the chain theory with MSO on tree levels, by coding each finite set with a subset of a level beyond all its elements; that weak monadic theory is undecidable.
 
 ## Sources
 
