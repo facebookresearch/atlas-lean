@@ -23,10 +23,15 @@ For every other ring or exponent under these hypotheses, $S_k(R)=0$.
 
 - [Artin–Wedderburn decomposition of a semisimple algebra](../../../associative-algebras/simple-and-semisimple-rings/artin-wedderburn.md), for the matrix factors of the semisimple quotient in Khare–Tikaradze, Proposition 2.5. Its finite division rings are fields.
 - [The Jacobson radical of an Artinian ring is nilpotent](../../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-jacobson-radical-nilpotent.md): the proof uses the noncommutative version for left Artinian rings identified in that page’s Remarks.
+- [Power sums on direct products of finite rings](power-sums-on-direct-products.md), which rules out products of two nonzero rings of characteristic two.
+- [Power-sum vanishing when the Jacobson radical has dimension at least two](power-sums-vanish-for-large-jacobson-radical.md), which reduces the radical analysis to dimensions zero and one.
 
 ## Expansion
 
+
 Use Proposition 2.5 of Khare–Tikaradze to restrict the possible rings. For the values, use the finite-field sum (1.1), the full-matrix formula recalled in Theorem 1.2, and the two computations in Proposition 2.6. In the field case the source’s $-1$ equals $1$ in characteristic two.
+
+The [direct-product formula](power-sums-on-direct-products.md) rules out a decomposition into two nonzero factors, since both have even cardinality. The [radical-dimension lemma](power-sums-vanish-for-large-jacobson-radical.md) rules out Jacobson radicals of dimension at least two. The remaining structural steps are the radical-zero case, using Artin–Wedderburn and Theorem 1.2, and the one-dimensional radical case in Khare–Tikaradze, Proposition 2.5, pp. 5–6. For the surviving rings, the values come from equation (1.1), p. 1, for finite fields; Theorem 1.2, p. 2, for full matrix rings; and Proposition 2.6, p. 6, for the dual numbers and upper triangular matrices.
 
 ## Related results
 
