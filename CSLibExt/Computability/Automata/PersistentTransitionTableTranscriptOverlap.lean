@@ -23,8 +23,9 @@ variable {I O : Type*}
 
 /-- **Fresh routing charges a row probability each time that row is used.**
 A transcript lists the requested transition row and the next-state answer in chronological
-order. For a table of rational answer probabilities, its fresh mass is the product over all
-requests, including repeated requests to the same row. An empty run has unit mass.
+order. For any table $p$ of rationals (answer probabilities in the intended use), its fresh
+mass is the product of $p$ over all requests, including repeated requests to the same row.
+An empty run has unit mass.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -122,8 +123,8 @@ open Protocol
 
 /-- **A protocol's complete reports retain both the requests and all answers up to stopping.**
 For a finite answer alphabet, include every reported list produced by branching at the
-requested rows, even a list of zero probabilistic mass. Reports from different first answers
-are distinct. The protocol and the initial request are shared by both sampling schemes.
+requested rows, even a list of zero probabilistic mass. The protocol and the initial request
+are shared by both sampling schemes.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -175,11 +176,12 @@ private theorem norms [DecidableEq I] [Fintype I] [Fintype O] (p : I → O → �
 
 /-- **One product-distributed persistent table is closest on all adaptive transcript protocols.**
 Take finite answer and request rosters with nonnegative normalized rational
-routing probabilities. Against any probability distribution on deterministic answer tables,
-every adaptive protocol has fresh versus frozen total variation at least the fresh mass of
-reports that no persistent table fits. Sampling the independent row answers once attains this
-bound simultaneously for every protocol, without choosing the coupling after seeing the
-future requests. Total variation is one half of the sum of absolute mass differences.
+routing probabilities. Against any rational weighting of the deterministic answer tables
+with total weight one (negative weights allowed), every adaptive protocol has fresh versus
+frozen total variation at least the fresh mass of reports that no persistent table fits.
+Sampling the independent row answers once attains this bound simultaneously for every
+protocol: the attaining table weights do not depend on the protocol. Total variation is one
+half of the sum of absolute mass differences.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -219,10 +221,11 @@ theorem optimum [DecidableEq I] [Fintype I] [Fintype O] (p : I → O → ℚ)
     · simp [ok,bad w ok,nn]
 
 
-/-- **A routed transcript follows positive transitions from its given starting state.**
+/-- **A routed transcript follows permitted transitions from its given starting state.**
 A state and input letter form the transition row and the recorded answer is the next state.
-The supplied support relation describes exactly the permitted edges. A run stops at its last
-state, including a run of length zero. The letters may be selected by the experimenter.
+Each step must be permitted by $p$, an arbitrary relation on state/letter/next-state triples.
+A run stops at its last state, including a run of length zero. The letters may be selected
+by the experimenter.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
@@ -252,7 +255,7 @@ allowed complete path of at most that length is impossible under every persisten
 table exactly when one can reach a row, take a supported answer, return to its state and take
 a different supported answer to the same letter. The budget pays for the approach, return
 and both uses of the row. Ordinary visits to the same state under different letters do not
-count as conflicting answers. For positive-support routing this prices a positive-mass event.
+count as conflicting answers.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions and word runs, pp. 3–4,
