@@ -1,6 +1,9 @@
 # Hartogs extension theorem
 
 - [Compactly supported solutions of the inhomogeneous Cauchy–Riemann equations](compactly-supported-dbar-primitives/README.md)
+- [Holomorphic extension from a Hartogs figure](hartogs-figure/README.md)
+- [Extension of CR boundary data to Levi sides](extension-of-cr-data-to-levi-sides/README.md)
+- [Real-analytic CR boundary data extend past the closure of a bounded domain](global-extension-of-real-analytic-cr-data-on-a-connected-boundary.md)
 - [Holomorphic functions on open subsets of ℂⁿ have continuous derivative](continuous-on-fderiv-of-differentiable-o.md)
 - [The Wirtinger derivative with respect to z̄](bar-deriv.md)
 - [Vanishing of the Wirtinger derivative at points of complex differentiability](bar-deriv-eq-zero-of-differentiable-at.md)
@@ -14,6 +17,7 @@
 - [Hartogs extension across a subspace of codimension two](exists-differentiable-on-eq-on-diff-codi.md)
 - [Hartogs extension across a subspace of codimension two, with uniqueness](exists-unique-zero-outside-differentiabl.md)
 - [Hartogs extension across a codimension-two linear subspace of `ℂⁿ⁺²`](exists-unique-zero-outside-differentiabl-2.md)
+- [The reciprocal on a punctured coordinate axis has no holomorphic extension to punctured complex two-space](reciprocal-obstruction-on-punctured-axis.md)
 
 ## Obstructions to global primitives
 

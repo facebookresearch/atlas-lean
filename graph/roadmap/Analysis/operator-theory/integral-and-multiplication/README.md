@@ -19,3 +19,6 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Factored Schur bound for an integral operator](factored-schur-bound-for-an-integral-operator.md)
 - [The Laplace transform is bounded on $L^p((0,\infty))$ exactly when $p = 2$](laplace-transform-bounded-on-lp-iff-eq-t.md)
 - [Pushforward coordinates for real multipliers](pushforward-coordinates-for-real-multipliers/README.md)
+- [Spectral recovery of the scalar Green kernel](spectral-recovery-of-the-scalar-green-kernel/README.md)
+- [Coordinate generators and free momentum](coordinate-generators-and-free-momentum/README.md)
+- [Potential domains for the Dirichlet Laplacian](potential-domains-for-the-dirichlet-laplacian/README.md)
