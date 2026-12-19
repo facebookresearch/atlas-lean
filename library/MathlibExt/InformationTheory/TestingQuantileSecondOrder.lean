@@ -12,12 +12,16 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.BigOperators.Field
+import MathlibExt.InformationTheory.LikelihoodThresholdAchievability
 
 namespace InformationTheory
 
 open Real Finset Filter Set
 open scoped Topology
 
+-- The upper bound is `likelihood_threshold_achievability` under counting measure: its strict
+-- acceptance set is the complement of the `≤` event counted by `C`.
+open MeasureTheory in
 private lemma test_sandwich {X : Type*} [Fintype X] (p q : X → ℝ)
     (hp : ∀ x, 0 < p x) (hq : ∀ x, 0 < q x) (pn : ∑ x, p x = 1)
     (e z : ℝ) (he : 0 ≤ e) :
@@ -54,11 +58,18 @@ private lemma test_sandwich {X : Type*} [Fintype X] (p q : X → ℝ)
     have feas : B f ∈ opts := ⟨f,fun x => by dsimp only [f];split <;> norm_num,
       by rw [af];linarith,rfl⟩
     refine (csInf_le bd feas).trans ?_
-    calc B f ≤ ∑ x, exp (-z)*p x := by
-           apply sum_le_sum;intro x _;dsimp only [f];split_ifs with l
-           · simp [mul_nonneg (exp_pos _).le (hp x).le]
-           · simpa using (lt_of_not_ge (fun h => l ((scale x).mp h))).le
-         _ = _ := by rw [← mul_sum,pn,mul_one]
+    let _ : MeasurableSpace X := ⊤
+    have h := likelihood_threshold_achievability Measure.count p q .of_finite .of_finite
+      .of_discrete .of_discrete (fun x => (hp x).le) (by simp [integral_fintype, pn]) z
+    have thr x : exp z * q x < p x ↔ ¬ log (p x/q x) ≤ z := by
+      rw [log_le_iff_le_exp (div_pos (hp x) (hq x)),div_le_iff₀ (hq x),not_le]
+    have sum (r : X → ℝ) :
+        ∫ x in {x | exp z * q x < p x}, r x ∂Measure.count = ∑ x, r x * f x := by
+      rw [← integral_indicator h.1,integral_fintype .of_finite]
+      apply sum_congr rfl;intro x _;dsimp only [f]
+      by_cases l : log (p x/q x) ≤ z <;> simp [Set.indicator_apply,thr,l]
+    dsimp only at h;rw [sum,sum] at h
+    exact h.2.1.trans h.2.2
 
 /-- **A likelihood quantile determines the second-order term in binary testing.**
 For each $n$, let $P_n,Q_n$ be probability mass functions with positive masses on a finite
