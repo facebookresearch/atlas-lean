@@ -1,0 +1,11 @@
+# The centralizer of an even permutation inside the alternating group
+
+Let $n\ge2$ and $g\in A_n$. Its centralizer in $A_n$ is $C_{S_n}(g)\cap A_n$. If no odd permutation commutes with $g$, this is all of $C_{S_n}(g)$. If an odd permutation commutes with $g$, then
+
+$$
+|C_{A_n}(g)|=\tfrac12 |C_{S_n}(g)|.
+$$
+
+## Sources
+
+Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2.1, first paragraph of the proof of Proposition 2.2.5, p. 49.

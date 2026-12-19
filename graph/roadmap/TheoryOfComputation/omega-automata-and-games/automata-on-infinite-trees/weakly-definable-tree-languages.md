@@ -1,14 +1,14 @@
 # Weakly definable tree languages
 
 A set $L$ of infinite binary trees is definable in weak monadic second-order logic over the binary tree, where set quantifiers range only
-over finite sets of nodes, if and only if both $L$ and its complement are recognized by Büchi tree automata, in the sense of
-[tree automata on infinite trees](tree-automata-on-infinite-trees.md) (Rabin). These form a proper subclass of the recognizable tree
-languages.
+over finite sets of nodes, if and only if both $L$ and its complement are [languages of Büchi tree automata](infinite-tree-automata-model/buchi-tree-automata/language.md)
+(Rabin). These form a proper subclass of the [recognizable tree languages](infinite-tree-automata-model/is-recognizable.md).
 
 ## Depends on
 
 - [Monadic second-order logic of two successors](monadic-second-order-logic-of-two-successors.md)
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Büchi accepted language](infinite-tree-automata-model/buchi-tree-automata/language.md)
+- [Recognizable sets of trees](infinite-tree-automata-model/is-recognizable.md)
 
 ## Proof depends on
 

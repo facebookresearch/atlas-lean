@@ -34,9 +34,9 @@ Proof prerequisites:
 
 The source's claims beyond the statement above.
 
-- "For any given nonnegative initial conditions in Eq. (2.4), the CoVCom9 model (2.3) has a nonnegative solution $\{S(t),E(t),I(t),Q(t),P(t),H(t),C(t),F(t),R(t)\}$ of the system (2.3) for all time $t\geq 0$ whenever the parameters are non-negative. Moreover $\lim_{t\rightarrow\infty}\sup N(t)\leq\frac{\Lambda}{\mu}$." (Acheampong et al., Lemma 1, with the displayed inequality (3.1) set inline)
-- "The region defined by the closed set, $\Omega$ in Eq. (2.5) is positively invariant for the model (2.3) with nonnegative initial conditions (2.4) whenever the parameters are nonnegative." (Lemma 2)
-- "The disease-free equilibrium state, $E_{0}$ of the CoVCom9 model (2.3) is globally asymptotically stable in $\Omega$ if $\mathcal{R}_{0}<1$ and unstable if $\mathcal{R}_{0}>1$." (Theorem 1)
+- With nonnegative parameters and any nonnegative initial conditions (2.4), the CoVCom9 system (2.3) has a nonnegative solution $\{S(t),E(t),I(t),Q(t),P(t),H(t),C(t),F(t),R(t)\}$ for every $t\geq 0$, and $\lim_{t\rightarrow\infty}\sup N(t)\leq\frac{\Lambda}{\mu}$ (Acheampong et al., Lemma 1, and its displayed inequality (3.1)).
+- With nonnegative parameters, the closed region $\Omega$ of Eq. (2.5) is positively invariant for (2.3) started from nonnegative initial conditions (2.4) (Lemma 2).
+- The disease-free equilibrium $E_{0}$ of (2.3) is globally asymptotically stable in $\Omega$ when $\mathcal{R}_{0}<1$, and unstable when $\mathcal{R}_{0}>1$ (Theorem 1).
 
 ## Sources
 

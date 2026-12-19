@@ -32,8 +32,8 @@ and $R_s$ depends only on the $\delta_t$ with $t$ a nonempty proper subset of $s
 
 The source's claims beyond the statement above.
 
-- "Specifically, higher order parameters (corresponding to singletons, pairs, triples, etc.) only depend on lower order parameters and are independent of same or higher order parameters, given the lower order ones. This hierarchical structure enables us to construct direct optimization procedures avoiding the need for an EM algorithm." (Balliu et al. 2019, Section 2.3, "Parameter estimation")
-- "The proposed method is applicable to phased and unphased data" (Section 1)
+- Balliu et al. (2019, Section 2.3, "Parameter estimation"): parameters of a higher order (for singletons, pairs, triples and so on) depend only on those of lower order and, given these, are independent of the parameters of the same or a higher order; thanks to this hierarchy, optimization can be done directly, with no EM algorithm needed.
+- The method applies to phased as well as unphased data (Section 1).
 
 ## Sources
 

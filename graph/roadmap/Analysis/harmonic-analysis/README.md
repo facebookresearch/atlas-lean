@@ -3,6 +3,7 @@
 Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups and the Boolean cube, wavelets and multiscale analysis, real-variable methods (maximal functions, the Calderón–Zygmund decomposition, BMO), singular integrals, and other integral transforms and moment problems.
 
 - [Fourier series](fourier-series/README.md)
+- [Spherical harmonics on the round sphere](spherical-harmonics/README.md)
 - [Fourier transform and uncertainty principles](fourier-transform/README.md)
 - [Discrete Fourier analysis](discrete-fourier-analysis/README.md)
 - [Wavelets and multiscale analysis](wavelets/README.md)
@@ -19,3 +20,4 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Gabor frames and density theorems](gabor-frames/README.md)
 - [Mathematical phase retrieval and stability](phase-retrieval/README.md)
 - [Phase-retrieval recovery algorithms](phase-retrieval-algorithms/README.md)
+- [Hilbert and second-order Riesz multipliers](hilbert-and-second-order-riesz-multipliers/README.md)
