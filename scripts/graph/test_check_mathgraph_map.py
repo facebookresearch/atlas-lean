@@ -594,5 +594,57 @@ class MathlibLines(Fixture):
                          "lake-manifest.json pins: lake-manifest.json cannot be read as sync_wiki reads it", "--base", base)
 
 
+
+class SchemaCheck(unittest.TestCase):
+    """schema_errors applies MAP_SCHEMA itself, keyword by keyword, as Draft 2020-12 does and with jsonschema's
+    messages: every keyword the schema uses is one it applies, and each says what it refuses."""
+
+    def keywords(self, schema: dict) -> set[str]:
+        found = set(schema)
+        for keyword, value in schema.items():
+            if keyword in ("properties", "$defs"):
+                for part in value.values():
+                    found |= self.keywords(part)
+            elif keyword in ("items", "if", "then"):
+                found |= self.keywords(value)
+            elif keyword in ("enum", "const"):
+                self.assertTrue(all(isinstance(each, str) for each in (value if keyword == "enum" else [value])))
+            elif keyword == "additionalProperties":
+                self.assertIs(value, False)
+        return found
+
+    def test_the_schema_uses_only_the_keywords_the_check_applies(self) -> None:
+        self.assertLessEqual(self.keywords(checker.MAP_SCHEMA), checker.SCHEMA_KEYWORDS | checker.SCHEMA_ANNOTATIONS)
+        with self.assertRaises(ValueError):
+            list(checker.schema_errors("x", {"minLength": 2}))
+
+    def test_each_keyword_says_what_it_refuses(self) -> None:
+        row = map_row("alpha", pending=[missing("p-group")])
+        mathlib = map_row("alpha", pending=[], sketch_sha256=digest(""),
+                          mathlib={"declaration": "Foo.bar", "module": "Mathlib.Foo", "rev": MATHLIB_REV})
+
+        def errors(instance: dict) -> list[tuple[str, str]]:
+            return [("/".join(str(part) for part in path), message)
+                    for path, message in checker.schema_errors(instance, checker.MAP_SCHEMA)]
+
+        self.assertEqual((errors(row), errors(mathlib)), ([], []))
+        for instance, expected in (
+                ({**row, "revision": 7}, [("revision", "7 is not of type 'string'")]),
+                ({**row, "pending": [{**missing("p-group"), "kind": "lemma"}]},
+                 [("pending/0/kind", "'lemma' is not one of ['statement', 'proof']")]),
+                ({**row, "key": "a" * 97}, [("key", f"'{'a' * 97}' is too long")]),
+                ({**row, "pending": ["p-group"]}, [("pending/0", "'p-group' is not of type 'object'")]),
+                ({**mathlib, "pending": [missing("p-group")]},
+                 [("pending", f"{[missing('p-group')]!r} is expected to be empty")]),
+                ({**mathlib, "sketch_sha256": digest("A sketch.")},
+                 [("sketch_sha256", f"{digest('')!r} was expected")]),
+                ({**row, "zz": 1, "aa": 2},
+                 [("", "Additional properties are not allowed ('aa', 'zz' were unexpected)")]),
+                ({**row, "node": "mg_" + "0" * 24 + "\n"},
+                 [("node", f"{'mg_' + '0' * 24 + chr(10)!r} does not match '^mg_[0-9a-f]{{24}}$' as a whole string")])):
+            with self.subTest(expected=expected):
+                self.assertEqual(errors(instance), expected)
+
+
 if __name__ == "__main__":
     unittest.main()
