@@ -8917,6 +8917,7 @@
   "CSLibExt/Databases/RelationalCalculus/SafeRange": {"to": "ComputerScience/databases", "title": "Relational calculus"},
   "CSLibExt/Databases/SafeConjunctiveQueries": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
   "CSLibExt/Databases/Serializability": {"to": "ComputerScience/databases", "title": "Conflict serializability"},
+  "CSLibExt/Databases/ShapleyValueOfFacts": {"to": "ComputerScience/databases", "title": "Explaining query answers"},
   "CSLibExt/Databases/SwapSerializability": {"to": "ComputerScience/databases", "title": "Conflict serializability"},
   "CSLibExt/Databases/TableauChase": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
   "CSLibExt/Databases/TableauChaseChurchRosser": {"to": "ComputerScience/databases", "title": "Dependencies and the chase"},
