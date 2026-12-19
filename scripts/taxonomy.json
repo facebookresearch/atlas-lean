@@ -32391,7 +32391,6 @@
   "WantedExt/Complexity/NPComplete/SequencingWithDeadlinesAndChangeoverCostsWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Sequencing with costs and set-up times"},
   "WantedExt/Complexity/NPComplete/SequencingWithDeadlinesAndEqualSetUpTimesWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Sequencing with costs and set-up times"},
   "WantedExt/Complexity/NPComplete/SequencingWithDeadlinesAndSetUpTimesWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Sequencing with costs and set-up times"},
-  "WantedExt/Complexity/NPComplete/SequencingWithReleaseTimesAndDeadlinesTwoValuesWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Scheduling with release times and deadlines"},
   "WantedExt/Complexity/NPComplete/SerialBatchingReleaseCompletionWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Batch scheduling"},
   "WantedExt/Complexity/NPComplete/SerialBatchingTotalTardinessWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Batch scheduling"},
   "WantedExt/Complexity/NPComplete/SerialBatchingWeightedCompletionWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Batch scheduling"},
