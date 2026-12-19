@@ -1,0 +1,18 @@
+# Realizing initial ideals by positive weights
+
+A positive weight vector compares monomials by taking a dot product with their exponent vectors. It can be chosen to preserve a finite list of term-order decisions and, under a finite-generation hypothesis, several initial objects at once. Weight homogenization gives a family whose special fiber is the quotient by the weight initial ideal.
+
+- [A positive integral weight for finitely many monomial comparisons](finite-monomial-comparisons.md)
+- [One weight for an initial algebra and finitely many initial ideals](one-weight-for-algebra-and-ideals.md)
+- [The zero and nonzero fibers of a weight homogenization](fibers-of-weighted-homogenization.md)
+
+## Related results
+
+- [Monomial order](../monomial-order.md)
+- [Gröbner basis](../is-groebner-basis.md)
+- [Initial ideal for a monomial order](../../initial-ideals-of-determinantal-ideals/initial-ideal.md)
+- [Minors give a Gröbner basis in a diagonal term order](https://github.com/facebookresearch/atlas-lean/blob/7a71487b27048ecefab2aee9a6a4782050d85a94/graph/roadmap/RingTheory/ideals-and-constructions/initial-ideals-of-determinantal-ideals/diagonal-gr-bner-bases-for-symbolic-powers-of-ge/diagonal-initial-ideal.md)
+
+## Sources
+
+- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §3, Propositions 3.11 and 3.15(a)–(b), pp. 22, 25–26. Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.

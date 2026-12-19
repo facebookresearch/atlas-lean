@@ -124,15 +124,10 @@ The paper states this for positive $r$; it holds for every $r \ge 0$ and is stat
 Source: Elen Viviani Pereira Spreafico and Paula Maria Machado Cruz Catarino, *A Note on
 Hyper-Leonardo Numbers*, INTEGERS 26 (2026), Article A48, Lemma 2
 (`integers-2026-A48-lem-2`). -/
+@[deprecated "Use `PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one`." (since := "2026-12-15")]
 public theorem choose_add_powerSeries_mul_one_sub_pow (r : ℕ) :
     PowerSeries.mk (fun n => (((n + r).choose r : ℕ) : ℤ)) * (1 - X) ^ (r + 1) = 1 := by
-  have h : PowerSeries.mk (fun n => (((n + r).choose r : ℕ) : ℤ)) =
-      (PowerSeries.mk 1 : ℤ⟦X⟧) ^ (r + 1) := by
-    rw [PowerSeries.mk_one_pow_eq_mk_choose_add]
-    congr 1
-    funext n
-    rw [add_comm]
-  rw [h, ← mul_pow, PowerSeries.mk_one_mul_one_sub_eq_one, one_pow]
+  simpa only [add_comm] using PowerSeries.mk_add_choose_mul_one_sub_pow_eq_one ℤ r
 
 /-- **Generating function of the hyper-Leonardo numbers.** For every natural number $r$, the
 formal power series $\sum_{n \ge 0} \mathrm{Le}^{(r)}_n t^n$ of the hyper-Leonardo numbers of
