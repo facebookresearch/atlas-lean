@@ -13,13 +13,26 @@ Both proofs use computer-assisted estimates. This page states the existence resu
 
 The perturbative existence results for small $\epsilon > 0$, for the fast pulse by Hastings (1976) and Carpenter (1977) and for the slow pulse by Flores (1991), which Arioli and Koch recall in Section 1 without their hypotheses on $a$ and $\gamma$, are not part of this statement; they are separate targets in the Expansion.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+- [Fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md)
+- [Computer-assisted contraction and sign change for the periodic FitzHugh-Nagumo pulse](computer-assisted-contraction-for-periodic-fitzhugh-nagumo-pulse.md)
+- [Local invariant manifolds and homoclinic intersection for the FitzHugh-Nagumo pulse](homoclinic-manifold-intersection-for-fitzhugh-nagumo-pulse.md)
+- [Fixed points of maps contracting on a complete invariant set](../../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+
 ## Expansion
 
-1. The model and the travelling-wave system, with the conditions on $f$, $a$, $\gamma$ under which the rest state is the only equilibrium.
-2. The singular limit $\epsilon = 0$: the fast front and back (heteroclinic orbits of the fast subsystem) joined by slow segments.
-3. Separate target: persistence of a homoclinic orbit for small $\epsilon > 0$, by Hastings's shooting argument or by geometric singular perturbation theory (Carpenter), with the hypotheses on $a$ and $\gamma$ recovered from the original papers.
-4. The slow pulse and periodic wave trains, as separate statements.
-5. The computer-assisted proof of Arioli and Koch for $\epsilon = 1/100$, $\gamma = 5$, $a = 1/10$, the statement of this page, and the [stability of the fast pulse](jones-stability-of-the-fitzhugh-nagumo-travelling-pulse.md).
+1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem on $\mathcal{M}_c$ (producing fixed points $g_c = p_0 + Ah_c \in B_{\lVert A\rVert r}(p_0)$), verifying that the sign change of $c \mapsto Q(\mathcal{N}_c(g), p_1)$ extends to $p_0 + A\cdot B_r(0)$ when $\lVert A\rVert > 1$ (or confirming $\lVert A\rVert \le 1$), applying the intermediate value theorem to find $c \in I$ with $Q(\mathcal{N}_c(g_c), p_1) = 0$, and using $\mathcal{N}_c(g_c) - g_c = Q(\mathcal{N}_c(g_c), p_1)p_1$.
+2. Deduce Theorem 1.2 from Lemma 2.2 by joining the local unstable and backward-prolonged stable trajectories at the zero of $\Upsilon$ and verifying nonconstancy, real analyticity, and exponential decay as $y \to \pm\infty$.
+
+## Related results
+
+- [Stability of the fast FitzHugh–Nagumo travelling pulse](jones-stability-of-the-fitzhugh-nagumo-travelling-pulse.md)
 
 ## Sources
 
