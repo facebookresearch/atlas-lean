@@ -16,6 +16,7 @@ For example, if $\widehat f=\mathbf1_{[0,2)}$ and $\widehat g=\mathbf1_{[0,1)}$,
 
 ## Depends on
 
+- [Plancherel inner-product identity on $L^2$](../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): the unitary $L^2$ Fourier transform in cycles per unit, there with $E=\mathbb R$ and $F=\mathbb C$.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): all statements are about Lebesgue $L^2$ classes. Different representatives may be used in the sums because a countable union of translated null sets is null.
 - [Closed subspaces as ranges of orthogonal projections](../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): $V_f$ is closed in a Hilbert space; its orthogonal projection gives the nearest point, since adding a vector in $V_f$ to the perpendicular residual adds its squared norm to the squared distance.
 
@@ -28,4 +29,5 @@ For example, if $\widehat f=\mathbf1_{[0,2)}$ and $\widehat g=\mathbf1_{[0,1)}$,
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=206), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.1. Proving the Fourier shift identity for Schwartz functions is posed as an exercise in Lemma 7.2, (7.5), printed p. 188. Theorem 7.5, printed p. 190, gives Plancherel unitarity; here frequency is measured in cycles per unit. Characterizing totality when **all real translations** are allowed is posed as an exercise in Problem 7.7, printed p. 194. The projection and distance formulas for integer translations are deductions here, not the result asked for in that exercise.
+- C. de Boor, R. A. DeVore and A. Ron, "Approximation from shift-invariant subspaces of $L_2(\mathbb R^d)$", *Trans. Amer. Math. Soc.* 341 (1994), 787–806, doi:10.2307/2154583: its main results on the orthogonal projection onto a principal shift-invariant space, stated through the bracket of Fourier transforms (not read; unverified).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §7.1: the Fourier shift identity, Lemma 7.2, (7.5), printed p. 188, and Plancherel unitarity, Theorem 7.5, printed p. 190; here frequency is measured in cycles per unit.
