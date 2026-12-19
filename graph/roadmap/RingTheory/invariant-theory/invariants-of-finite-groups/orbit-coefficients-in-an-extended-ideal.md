@@ -1,25 +1,12 @@
 # Orbit polynomial coefficients for an element of an extended ideal
 
-Let $G$ be a finite group of order $n$ acting by ring automorphisms on a commutative ring $A$ with identity. Let $J$ be an ideal in $A^G$, and write $JA$ for the ideal it generates in $A$. For each $a\in JA$, the polynomial of its translates can be written in $A[T]$ as
+Let $G$ be a finite group of order $n$ acting by ring automorphisms on a commutative ring $A$ with identity. Let $J$ be an ideal in the [fixed subring](fixed-subring.md) $A^G=\{x\in A: g(x)=x\text{ for all }g\in G\}$, and write $JA$ for the ideal it generates in $A$ along the inclusion $A^G\to A$. For each $a\in JA$, there exist $c_1,\ldots,c_n\in J$ such that, in $A[T]$,
 
 $$
-\prod_{g\in G}(T-g(a))=T^n+c_1T^{n-1}+\cdots+c_n
-\qquad\text{with } c_1,\ldots,c_n\in J.
+\prod_{g\in G}(T-g(a))=T^n+c_1T^{n-1}+\cdots+c_n,
 $$
 
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Group](../../../GroupTheory/group-basics/group.md)
-- [Monoid action on a semiring by semiring endomorphisms](../../../Algebra/polynomials/difference-equations-in-sequences/monoid-actions-on-rings.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [The fixed subring of a group action](fixed-subring.md)
-- [The polynomial of the translates of a ring element](polynomial-of-translates.md)
-
-## Proof depends on
-
-- [The coefficients of the polynomial of translates are invariant](fixed-coefficients.md)
+where each $c_i$ is viewed in $A$ through the inclusion $A^G\to A$.
 
 ## Sources
 
