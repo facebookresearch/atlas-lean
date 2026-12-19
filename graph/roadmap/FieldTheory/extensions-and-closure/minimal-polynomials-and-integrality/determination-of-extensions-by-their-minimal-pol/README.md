@@ -6,7 +6,7 @@ Let $E$ and $K$ be extension fields of the same field $F$, with $E/F$ algebraic.
 
 A global embedding must be compatible across finite subextensions. The root conditions below detect that possibility without fixing an embedding on each of those subextensions separately.
 
-Related reading: [Minimal polynomial of an algebraic element](../../algebraic-extensions-and-degree/minimal-polynomial.md), [Every field has an algebraic closure](../../algebraic-closure-existence.md).
+Related reading: [Minimal polynomial of an algebraic element](../../algebraic-extensions-and-degree/minimal-polynomial.md), [Every field has an algebraic closure](../../algebraic-closures/algebraic-closure-existence.md).
 
 ## Statements
 
