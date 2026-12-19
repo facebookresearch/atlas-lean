@@ -18,8 +18,15 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problems 3.7(2) and 3.9(2), pp. 76–77. The problems ask for a variance bound and an improved
-asymptotic sample count. The integer lower-bound family, exact equality condition, optimizer and
-concrete finite example are proved here.
+asymptotic sample count.
+
+The two-moment bound at the optimal integer parameter, the choice of that parameter and its
+attainment on counts $0$, $j$, $j+1$ are the Dawson–Sankoff inequality: D. Dawson and
+D. Sankoff, *An inequality for probabilities*, Proc. Amer. Math. Soc. 18 (1967), 504–507
+(not read; unverified).
+The first clause of `miss` is the second-moment (Cauchy–Schwarz) bound. The inequality for every
+integer $j\ge1$, the exact equality criterion, the tolerance corollary and the concrete finite
+example are derived here.
 -/
 
 @[expose] public section
@@ -51,8 +58,11 @@ $H\ge(2jm-v)/(j(j+1))$. Equality holds exactly when each positive-weight count i
 $0,j,j+1$. The same inequality applies before normalization of the seed weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problems 3.7 and 3.9, pp. 76–77, ask for pairwise-independent sampling bounds. This integer
-moment inequality and its equality criterion are proved here. -/
+§3.6, Problems 3.7 and 3.9, pp. 76–77, ask for pairwise-independent sampling bounds. At the
+optimal $j$ the bound, and its attainment on counts $0$, $j$, $j+1$, are the Dawson–Sankoff
+inequality: D. Dawson and D. Sankoff, *An inequality for probabilities*,
+Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). The inequality for every
+integer $j\ge1$ and the exact equality criterion are derived here. -/
 theorem discrete_bound (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (C : S → ℕ) (j : ℕ) (hj : 0 < j) :
     let H := mean w (fun s ↦ if C s = 0 then 0 else 1)
     let m := mean w (fun s ↦ C s)
@@ -103,8 +113,9 @@ $(2km-v)/(k(k+1))$ among positive integer parameters $k$. At a shared endpoint e
 adjacent choice gives the same bound.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.9(2), p. 77, asks for a sample-size improvement; the optimizing integer parameter
-of this finite moment bound is proved here. -/
+§3.6, Problem 3.9(2), p. 77, asks for a sample-size improvement. The optimal choice of the integer
+parameter is part of the Dawson–Sankoff inequality: D. Dawson and D. Sankoff, *An inequality
+for probabilities*, Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). -/
 theorem best_parameter {m v : ℝ} (hm : 0 ≤ m) (j k : ℕ) (hj : 0 < j) (hk : 0 < k)
     (lo : ((j : ℝ) - 1) * m ≤ v) (hi : v ≤ j * m) :
     (2*k*m-v) / ((k:ℝ)*(k+1)) ≤ (2*j*m-v) / ((j:ℝ)*(j+1)) := by
@@ -168,14 +179,16 @@ private theorem factorial_moments (w : S → ℝ) (b : I → S → Bool) (p : �
   exact ⟨h₁,h₂⟩
 
 /-- **Pairwise hitting bound with its equality case.** On a finite seed space with
-nonnegative weights, let $t$ Boolean hit indicators each have hit mass
-$p$, with joint hit mass $p^2$ for distinct slots. Then the total count has
-mean $tp$ and second factorial moment $t(t-1)p^2$. Hence the preceding integer bound applies
-to the mass of hitting seeds using these two explicit moments. No higher independence is required.
+nonnegative weights, let $t$ Boolean hit indicators each have hit mass $p$, with joint hit mass
+$p^2$ for every pair of distinct slots, and let $j\ge1$ be an integer. Write $H$ for the total
+weight of the seeds with at least one hit and $B=(2jtp-t(t-1)p^2)/(j(j+1))$. Then $B\le H$, and
+$B=H$ exactly when every seed of positive weight has hit count $0$, $j$ or $j+1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problems 3.7(2) and 3.9(2), pp. 76–77, ask for improved tails and hitting samplers. The
-factorial-moment and support-sensitive equality formulas are proved here. -/
+§3.6, Problems 3.7(2) and 3.9(2), pp. 76–77, ask for improved tails and hitting samplers. At the
+optimal $j$ the bound is the Dawson–Sankoff inequality: D. Dawson and D. Sankoff, *An inequality
+for probabilities*, Proc. Amer. Math. Soc. 18 (1967), 504–507 (not read; unverified). The bound
+for every integer $j\ge1$ and the equality criterion are derived here. -/
 theorem sampler (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (b : I → S → Bool) (p : ℝ)
     (marg : ∀ i, mean w (fun s ↦ if b i s then 1 else 0) = p)
     (pair : ∀ i j, i ≠ j → mean w (fun s ↦ if b i s && b j s then 1 else 0) = p ^ 2)
@@ -195,12 +208,16 @@ theorem sampler (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (b : I → S → Bool) (
 /-- **Miss probability with only pairwise hit independence.** On a finite probability space,
 suppose $t>0$ sample slots each hit a given target with probability $0<p\le1$, and every
 distinct pair hits it together with probability $p^2$. The chance that all miss is at most
-$(1-p)/(1+(t-1)p)$. Consequently, a positive tolerance $d$ with $1-p\le dtp$ suffices to
+$(1-p)/(1+(t-1)p)$. Consequently, a nonnegative tolerance $d$ with $1-p\le dtp$ suffices to
 make the probability of missing at most $d$. No joint independence of the slots is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.9(2), p. 77, asks for a pairwise hitting sampler with an asymptotic sample count.
-The one-sided finite rational bound is proved here. -/
+The first bound is the second-moment (Cauchy–Schwarz) bound
+$\Pr[C>0]\ge(\mathbb{E}C)^2/\mathbb{E}[C^2]$ for the hit count $C$; see J. Yang, F. Alajaji and
+G. Takahara, *A short survey on bounding the union probability using partial information*,
+arXiv:1710.07576, §2.1.1, eq. (18) (not read; unverified). The tolerance corollary is derived
+here. -/
 theorem miss [Nonempty I] (w : S → ℝ) (hw : ∀ s, 0 ≤ w s) (mass : ∑ s, w s = 1)
     (b : I → S → Bool) {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1)
     (marg : ∀ i, mean w (fun s ↦ if b i s then 1 else 0) = p)
