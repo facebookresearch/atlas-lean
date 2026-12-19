@@ -15,7 +15,7 @@ The real logarithms act on positive endpoint distances; the angular increment us
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): only continuity is needed for existence and uniqueness of the angle; the endpoint values of the path need not agree.
 - [Argument of a complex number](argument-of-a-complex-number.md): the prescribed initial angle may be any argument, not just the principal one.
 - [Real logarithm](../real-logarithm/log.md): the real part of a logarithm along the path is the logarithm of the distance from the omitted point.
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md): for the integral assertion Lebl uses a finite subdivision into $C^1$ pieces with nonzero velocity, including the one-sided endpoint velocities on each piece. The contour integral is the sum of the parameter integrals of $\gamma'(t)/(\gamma(t)-p)$ over those pieces.
+- [Complex integral along a piecewise smooth path](../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md): the contour integral is the sum of the parameter integrals of $\gamma'(t)/(\gamma(t)-p)$ over the $C^1$ pieces. Lebl's convention also requires nonzero velocity on each piece, including the one-sided endpoint velocities, so his piecewise $C^1$ paths are a special case of that page's paths.
 
 ## Proof depends on
 
