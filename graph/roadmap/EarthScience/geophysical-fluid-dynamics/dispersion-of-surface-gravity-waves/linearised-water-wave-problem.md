@@ -13,9 +13,11 @@ and a potential $\phi(X,z,t)$ for $-H\le z\le0$, both real. The spatial gradient
 of $\phi$ gives the velocity. Choose the additive function of time in $\phi$
 to set the Bernoulli constant to zero.
 
-A classical solution of the **linearised gravity-wave problem** has the indicated
-ordinary partial derivatives, with vertical derivatives at the boundaries taken
-from within the liquid, and satisfies pointwise for every $X,t$:
+For a **classical solution of the linearised gravity-wave problem**, require
+$\eta$ to be $C^1$ in horizontal position and time. Require $\phi$ to be
+spatially $C^2$ in $-H<z<0$ and jointly $C^1$ in $(x,y,z,t)$ up to both
+horizontal boundaries. Take boundary derivatives as continuous traces from
+the interior. The equations hold pointwise for every $X,t$:
 
 $$
 \begin{aligned}
@@ -46,4 +48,5 @@ None.
   6th ed. (1932), Dover printing (1945), Art. 227, (1)–(6), pp. 363–364
   (fixed boundaries and choice of potential); Art. 255, (1)–(4), pp. 429–430
   (two horizontal coordinates); Art. 257, (1), p. 440 (flat bed). The potential
-  here is the negative of Lamb's.
+  here is the negative of Lamb's. The continuity and trace requirements above
+  specify the classical interpretation used here, not a regularity conclusion.

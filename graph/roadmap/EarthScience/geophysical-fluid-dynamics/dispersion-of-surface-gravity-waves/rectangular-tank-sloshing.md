@@ -4,7 +4,10 @@ Let $L,B,H>0$ be the length, width and depth of a rectangular tank at rest and
 let $g>0$ denote gravitational acceleration. Use the linearised gravity-wave
 problem in the box $0<x<L$, $0<y<B$, $-H<z<0$, with its flat-bed and
 free-surface conditions. The side walls require the velocity potential $\phi$
-to obey $\phi_x=0$ at $x=0,L$ and $\phi_y=0$ at $y=0,B$.
+to obey $\phi_x=0$ at $x=0,L$ and $\phi_y=0$ at $y=0,B$. Require $\phi$ to be
+spatially $C^2$ inside the box and jointly $C^1$ in $(x,y,z,t)$ on its
+closure, and the elevation $\eta$ to be $C^1$ in $(x,y,t)$ up to the edges.
+Use interior traces for derivatives on every face, including the walls.
 
 For integers $n,m\ge0$ not both zero, define the horizontal profile $F$,
 wavenumber $k$ and angular frequency $\omega$ by
@@ -44,4 +47,5 @@ None.
   horizontal profiles. Art. 228, (4)–(8), pp. 364–365 and the end-wall
   condition on p. 366 give the longitudinal case. Here the time phase in
   Art. 228 is $\pi/2$, the potential has reversed sign, and $L,B$ replace
-  the side lengths $a,b$ of Art. 190.
+  the side lengths $a,b$ of Art. 190. The classical trace convention here
+  extends the flat-bed definition to the sides of the tank.
