@@ -15,10 +15,10 @@ import Mathlib.Tactic
 /-!
 # Budgeted inclusion sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. Vadhan uses pairwise
-independence for an average and defines averaging samplers. The unequal-probability estimator,
-worst-case risk and capped optimal allocation here are local.
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.4, Proposition 3.28 and its proof, pp. 68–69;
+Definition 3.29, p. 71)][vadhan2012pseudorandomness]. Vadhan uses pairwise independence for an
+average and defines averaging samplers. The unequal-probability estimator, worst-case risk and
+capped optimal allocation here are local.
 -/
 
 @[expose] public section
@@ -31,19 +31,18 @@ index set, the value at $r$ is $\sum_i z_r(i)\,(x_i/q_i)$, with Lean's conventio
 When $z_r$ is the inclusion indicator of a realized sample and $q_i$ the inclusion probability
 of $i$, this is the inverse-probability estimate of the total $\sum_i x_i$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. Vadhan studies
-averages from pairwise independent draws. The estimator here allows arbitrary positive inclusion
-rates. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.4, Proposition 3.28 and its proof, pp. 68–69;
+Definition 3.29, p. 71)][vadhan2012pseudorandomness]. Vadhan studies averages from pairwise
+independent draws. The estimator here allows arbitrary positive inclusion rates. -/
 noncomputable def estimate (z : R → I → ℝ) (q x : I → ℝ) (r : R) := ∑ i, z r i*(x i/q i)
 
 /-- **Risk functional.** For real families $x_i$ and $q_i$ over a finite index set, the risk is
 $\sum_i x_i^2\,(q_i^{-1} - 1)$, with Lean's convention $0^{-1} = 0$ (so a coordinate with
 $q_i = 0$ contributes $-x_i^2$).
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. The source uses
-pairwise independence to remove covariance terms. This unequal-rate risk formula is local. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.4, Proposition 3.28 and its proof, pp. 68–69;
+Definition 3.29, p. 71)][vadhan2012pseudorandomness]. The source uses pairwise independence to
+remove covariance terms. This unequal-rate risk formula is local. -/
 noncomputable def risk (x q : I → ℝ) := ∑ i, (x i)^2*((q i)⁻¹-1)
 
 /-- **Exact expectation and risk from inclusion moments.** Let $R$ and $I$ be finite, let
@@ -59,10 +58,10 @@ indicator that $i$ is included, the hypotheses say that $i$ is included with pro
 and that inclusions are pairwise independent; the identities then say that the estimate is
 unbiased and that its variance is the risk.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. The proof of
-Proposition 3.28 cancels off-diagonal covariances. The inverse-inclusion total and exact variance
-here are derived separately. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.4, Proposition 3.28 and its proof, pp. 68–69;
+Definition 3.29, p. 71)][vadhan2012pseudorandomness]. The proof of Proposition 3.28 cancels
+off-diagonal covariances. The inverse-inclusion total and exact variance here are derived
+separately. -/
 theorem exact_risk (p : R → ℝ) (h1 : ∑ r, p r = 1) (z : R → I → ℝ) (q x : I → ℝ)
     (hq : ∀ i, 0 < q i) (mean : ∀ i, (∑ r, p r * z r i) = q i)
     (diag : ∀ i, (∑ r, p r * z r i * z r i) = q i)
@@ -102,10 +101,9 @@ every $i$ and $\sum_i q_i = \sum_i s_i$. Then:
 * the two worst-case risks are equal, $\mathrm{risk}(a, s) = \mathrm{risk}(a, q)$, if and only if
   $q = s$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. The source's
-equal-weight averaging sampler is only context. The clipped inverse-probability allocation and
-strict gap are derived here. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.4, Proposition 3.28 and its proof, pp. 68–69;
+Definition 3.29, p. 71)][vadhan2012pseudorandomness]. The source's equal-weight averaging sampler is
+only context. The clipped inverse-probability allocation and strict gap are derived here. -/
 theorem allocation (a q : I → ℝ) (t : ℝ) (ht : 0 < t) (ha : ∀ i, 0 < a i)
     (hq : ∀ i, 0 < q i ∧ q i ≤ 1) :
     let s := fun i ↦ min 1 (a i/t)

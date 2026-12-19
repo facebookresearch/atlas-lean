@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Budgeted inclusion sampling
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. Vadhan uses pairwise independence for an average and defines averaging samplers. The unequal-probability estimator, worst-case risk and capped optimal allocation here are local. -/
+Source: [Salil P. Vadhan, *Pseudorandomness* (§3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71)][vadhan2012pseudorandomness]. Vadhan uses pairwise independence for an average and defines averaging samplers. The unequal-probability estimator, worst-case risk and capped optimal allocation here are local. -/
 
 open MathlibExt.Probability.InclusionBudgetAllocation Finset
 namespace InclusionBudgetAllocationTest
