@@ -17,7 +17,10 @@ import CSLibExt.Complexity.NPComplete.Internal.JigsawPuzzleGadget
 3. A single flat piece fills a `1 × 1` box (`jigsawPuzzleDec` accepts).
 4. Two pieces with matching tab and pocket fit a `1 × 2` box after rotating the second piece.
 5. Two pieces with a tab on each and no pocket do not fill a `1 × 2` box.
-6. Type check of `Internal.wellFormed_buildJigsaw` and `Internal.buildJigsaw_feasible_iff`. -/
+6. Type check of `Internal.wellFormed_buildJigsaw` and `Internal.buildJigsaw_feasible_iff`.
+7. Separation of the two contracts on the empty graph (`n = 0, es = []`): the raw feasibility
+   equivalence holds (`JigsawPuzzleFeasible (Internal.buildJigsaw 0 [])` is true), while
+   `WellFormed (Internal.buildJigsaw 0 [])` fails (box height `0`), so `jigsawPuzzleDec` rejects. -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.JigsawPuzzle
 
@@ -105,5 +108,19 @@ example {n : ℕ} {es : List (ℕ × ℕ)}
     JigsawPuzzleFeasible (Internal.buildJigsaw n es) ↔
       ∃ col : ℕ → Fin 3, Cslib.Complexity.Karp.ColProper col es :=
   Internal.buildJigsaw_feasible_iff hb
+
+-- 7. On the empty graph (`n = 0, es = []`), `buildJigsaw_feasible_iff` holds and the raw
+-- puzzle is feasible, while `WellFormed` fails because the box height is `0`.
+example :
+    JigsawPuzzleFeasible (Internal.buildJigsaw 0 []) ∧
+      ¬ WellFormed (Internal.buildJigsaw 0 []) ∧
+      jigsawPuzzleDec (bitEncode (Internal.buildJigsaw 0 [])) = false := by
+  have hfeas : JigsawPuzzleFeasible (Internal.buildJigsaw 0 []) :=
+    (Internal.buildJigsaw_feasible_iff (n := 0) (es := []) (by simp)).2
+      ⟨fun _ => 0, by simp [Cslib.Complexity.Karp.ColProper]⟩
+  have hwf : ¬ WellFormed (Internal.buildJigsaw 0 []) := by
+    simp [WellFormed, Internal.buildJigsaw, Internal.paramH]
+  refine ⟨hfeas, hwf, ?_⟩
+  simp [jigsawPuzzleDec, bitDecode_bitEncode, hwf]
 
 end MetaMathlibExt.Complexity.NPComplete.JigsawPuzzle
