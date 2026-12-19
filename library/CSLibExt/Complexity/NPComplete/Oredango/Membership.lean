@@ -7,12 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# OREDANGO belongs to NP
+# Side-adjacent OREDANGO belongs to NP
 
 Source:
 T. Takahata, N. Minamikawa and T. Okuno, "Computational Complexity and Integer Programming
 Formulation of the Oredango Puzzle", arXiv:2503.10393v1 (2025) (Section 1, rules (a)-(d), p. 1;
-Theorem 1.1, p. 3).
+Theorem 1.1, p. 3). In the source a skewer may also join diagonally adjacent circles (Section 1,
+Figure 1, p. 2); `oredangoDec` (`OredangoDefs.SideAdjacent`) restricts skewers to orthogonally
+side-adjacent cells, and NP membership of this orthogonal-only variant is derived here.
 -/
 module
 
@@ -30,9 +32,15 @@ import Mathlib.Data.List.Sort
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
-# OREDANGO belongs to NP
+# Side-adjacent OREDANGO belongs to NP
 
-A certificate for an Oredango instance `(m, n, S)` is a pair `(W, B)`:
+This module proves NP membership for `oredangoDec`, the orthogonal-only (side-adjacent) variant of
+OREDANGO defined in `CSLibExt.Complexity.NPComplete.OredangoDefs` via `SideAdjacent`. In Takahata,
+Minamikawa and Okuno (arXiv:2503.10393v1, Section 1, Figure 1, p. 2), skewers may also join
+diagonally adjacent circles; `oredangoDec` keeps the existing `SideAdjacent` restriction and rejects
+diagonal skewers as malformed.
+
+A certificate for a side-adjacent Oredango instance `(m, n, S)` is a pair `(W, B)`:
 * `W : List ((ℕ × ℕ) × Bool)` lists every circle of the instance paired with its color, sorted
   strictly in lexicographic order of `(row, column)`. Strict sorting witnesses that `W` has no
   duplicate cells; checking equal length and mutual inclusion against the flattened list of circles
@@ -1363,13 +1371,16 @@ private theorem length_certOf_le {x : List Bool} {i : OredangoInstance}
   simp only [List.length_append, length_delimit, hWlen]
   omega
 
-/-- **OREDANGO belongs to NP.** A yes-instance has a polynomially bounded coloring certificate
-verified in polynomial time.
+/-- **Side-adjacent OREDANGO belongs to NP.** The orthogonal-only variant of OREDANGO encoded by
+`oredangoDec`, in which consecutive circles on a skewer must share a side (`SideAdjacent`),
+belongs to `MetaMathlibExt.ComplexityTheory.NP`: a yes-instance has a polynomially bounded
+coloring certificate verified in polynomial time.
 
 Source: [T. Takahata, N. Minamikawa and T. Okuno, *Computational Complexity and Integer Programming
 Formulation of the Oredango Puzzle*
-(Section 1, rules (a)-(d), p. 1; Theorem 1.1, p. 3)][takahata2025oredango].
--/
+(Section 1, rules (a)-(d), p. 1; Theorem 1.1, p. 3)][takahata2025oredango]. In the source a skewer
+may also join diagonally adjacent circles (Section 1, Figure 1, p. 2); NP membership of the
+orthogonal-only variant encoded by `oredangoDec` (`SideAdjacent`) is derived here. -/
 public theorem oredangoDec_mem_NP :
     oredangoDec ∈ MetaMathlibExt.ComplexityTheory.NP := by
   classical
