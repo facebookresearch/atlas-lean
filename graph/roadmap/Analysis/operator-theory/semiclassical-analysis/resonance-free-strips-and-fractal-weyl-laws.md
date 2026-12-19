@@ -15,22 +15,21 @@ $$
 
 ## Expansion
 
-A good expansion contains:
 
-1. **Complex scaling (Aguilar–Combes / Sjöstrand–Zworski):** contour deformation of $\mathbb{R}^n$ outside $\operatorname{supp}(V)$ turning resonances into discrete eigenvalues of a non-self-adjoint elliptic operator $P_\theta(h)$.
-2. **Escape functions and complex absorbing potentials:** construction of smooth escape weights $G$ with $H_p G > 0$ away from $K_E$ and microlocal weights adapted to stable/unstable manifolds of hyperbolic trapped sets.
-3. **Jensen's formula and singular-value bounds:** determinant bounds for Fredholm perturbations of $(P_\theta(h) - z)$ yielding the fractal Weyl upper bound and the pressure gap criterion.
+The [trapped-set dimension page](trapped-set-minkowski-dimension.md) gives the tube-volume criterion used in the rank estimate (8.11) of Sjöstrand–Zworski, §8, arXiv:math/0506307v1, pp. 62–63. In that argument, upper Minkowski dimension $2\nu+1$ alone gives the rank bound with any exponent $\nu'>\nu$; pure dimension permits the endpoint $\nu'=\nu$. The remaining steps are the complex-scaling realization of resonances, the escape weights and absorbing modification, the determinant argument converting the rank estimate into a resonance count, and the separate pressure argument for the spectral gap.
 
 ## Depends on
 
 - [Scattering resonances and resonance multiplicity](scattering-resonances-and-multiplicity.md)
 - [Nontrapping semiclassical resolvent estimate](nontrapping-semiclassical-resolvent-estimate.md)
+- [Upper Minkowski dimension of a semiclassical trapped set](trapped-set-minkowski-dimension.md)
 
 ## Proof depends on
 
 - [Scattering resonances and resonance multiplicity](scattering-resonances-and-multiplicity.md)
 - [Nontrapping semiclassical resolvent estimate](nontrapping-semiclassical-resolvent-estimate.md)
 - [Semiclassical Weyl quantization and $h$-pseudodifferential operators](semiclassical-weyl-quantization.md)
+- [Upper Minkowski dimension of a semiclassical trapped set](trapped-set-minkowski-dimension.md)
 
 ## Sources
 
