@@ -51,9 +51,9 @@ in the second set is at most $\exp(-(a^2-2rab+b^2)/(2(1-r^2)))$ for $r<1$. At $r
 the volumes coincide and the bound is their common value.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Generalized Small-Set Expansion Theorem, displayed upper bound, p. 285. The
-displayed quotient gives the bound for correlation below one; the nonsingular common-volume
-bound at correlation one is proved here. -/
+2021 arXiv edition, Generalized Small-Set Expansion Theorem, displayed upper bound, p. 285, for
+correlation below one. At correlation one the hypotheses force $b = r a = a$, and the bound is
+the volume $e^{-a^2/2}$ of the first set (Remark 10.2, p. 285 (not read; unverified)). -/
 theorem unequal_volume_noise_expansion {n : ℕ} (A B : Finset (BoolCube n)) (a b r : ℝ)
     (ha : 0 ≤ a) (ba : b ≤ a) (hr : 0 ≤ r) (rmax : r ≤ 1) (lo : r * a ≤ b)
     (volA : (A.card : ℝ) / Fintype.card (BoolCube n) = exp (-(a ^ 2) / 2))
