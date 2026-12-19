@@ -4,7 +4,7 @@ For an arbitrary field extension $K/k$, a finite Galois intermediate field consi
 
 ## Idea
 
-The finiteness and Galois conditions are imposed on the intermediate field over the base, not on the entire ambient extension.
+Suppose the ambient extension $K/k$ is Galois and we want to work with just a finite set of its elements. Adjoin them to $k$, then take the normal closure of the resulting field inside $K$. This [construction](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/GaloisClosure.lean#L106 "FiniteGaloisIntermediateField.adjoin") gives a finite Galois intermediate field [containing the chosen elements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Galois/GaloisClosure.lean#L123 "FiniteGaloisIntermediateField.subset_adjoin"), even when $K/k$ is infinite.
 
 ## Statements
 
