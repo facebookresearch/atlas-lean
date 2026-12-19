@@ -19,19 +19,20 @@ $$
 - [The ring of p-adic integers](../../../../../p-adic-numbers/p-adic-integers.md)
 - [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md)
 - [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for the character before restriction
-- [Tate's normalized traces on a totally ramified Z_p-extension](tate-normalized-traces.md), for completion and the action on the tower after passage to a totally ramified tail
-- [Almost étale condition and twisted invertibility in Sen's situation](tate-sen-formalism-for-an-infinitely-ramified-character.md), for the cyclotomic tower with a finite part
-- [Continuous cochains on Z_p with inverse limit coefficients](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cochains-on-z-p-with-inverse-limit-coefficients.md), for the integral computation once a stable lattice is chosen
 
 ## Proof depends on
 
-- [Is Zero succ of is Unit nat Card](../../../../../../RepresentationTheory/group-cohomology/group-homology-and-cohomology/is-zero-succ-of-is-unit-nat-card.md), for the cohomology of the finite subgroup in positive degrees
+- [Change of the group for continuous cochain cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/change-of-group-for-continuous-cochain-cohomology.md), for inflation of continuous cochains from $G/\Delta$ with values in $V^\Delta$
+- A continuous comparison inverse to inflation up to homotopy, by averaging over the finite fibres in the homogeneous complex.
+- A stable open bounded lattice in the Banach space $V^\Delta$ and its completeness for the filtration by powers of $p$.
+- [Continuous cochains on Z_p with inverse limit coefficients](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cochains-on-z-p-with-inverse-limit-coefficients.md), for the integral computation once a stable lattice is chosen
+- Comparison with continuous cochains after inverting $p$, including boundedness of the image of each cochain and exactness of localization.
 
 ## Expansion
 
 - Compare continuous cochains for $G$ with those for $G/\Delta$ on the invariant subspace by finite averaging, checking continuity of the comparison.
 - For a continuous $\mathbb Z_p$-action, construct a stable open bounded lattice $T$. Identify it with the inverse limit of $T/p^k T$, then compare continuous cochains on $T$ after inverting $p$ with those on $T[1/p]$.
-- Check continuity and linearity for every integral twist, including negative powers. Relate the calculation to the trace decomposition at a sufficiently deep layer $K_m$: apply it separately to $K_m(i)$ and the twisted kernel of the normalized trace, compare with invertibility of the generator difference on that kernel and track restriction from $\Gamma_K$ to $\operatorname{Gal}(K_\infty/K_m)$.
+- Verify the continuity of the restricted character and its integral powers on the quotient. Apply the two-term calculation to each twist.
 
 ## Sources
 

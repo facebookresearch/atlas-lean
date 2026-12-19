@@ -15,10 +15,10 @@ The continuous cohomology is therefore computed by $N\xrightarrow{\gamma-1}N$ in
 - [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
 - [Continuous cohomology](continuous-cohomology.md)
 - [Cohomology of a profinite group with discrete coefficients](../discrete-coefficients/cohomology-with-discrete-coefficients.md)
-- [The two-term resolution for an infinite cyclic group](two-term-resolution-for-an-infinite-cyclic-group.md), for the ordinary cochain calculation
 
 ## Proof depends on
 
+- [The two-term resolution for an infinite cyclic group](two-term-resolution-for-an-infinite-cyclic-group.md), for the ordinary cochain calculation
 - [The first derived limit of a tower](first-derived-limit-of-a-tower.md), for the inverse limit obstruction
 - [The difference map of a tower with surjective transition maps is surjective](difference-map-surjective.md), for towers with surjective maps
 - [Cohomology of torsion-free procyclic groups](../discrete-coefficients/cohomology-of-torsion-free-procyclic-groups.md), for the discrete levels only
