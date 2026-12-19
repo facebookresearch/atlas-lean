@@ -367,35 +367,6 @@ section Refinement
 
 variable {a b : ℝ}
 
-/-- The positions of the points of `P` among the points of a refinement `Q`. -/
-private theorem exists_index_of_isRefinement {P Q : Partition a b} (href : Q.IsRefinement P) :
-    ∃ ψ : ℕ → ℕ, Monotone ψ ∧ ψ 0 = 0 ∧ ψ P.n = Q.n ∧ ∀ k, Q.pointN (ψ k) = P.pointN k := by
-  have hex : ∀ k : ℕ, ∃ j : ℕ, j ≤ Q.n ∧ Q.pointN j = P.pointN k := by
-    intro k
-    rcases le_or_gt k P.n with hk | hk
-    · obtain ⟨j, hj⟩ := href ⟨⟨k, Nat.lt_succ_of_le hk⟩, rfl⟩
-      refine ⟨j, Nat.le_of_lt_succ j.isLt, ?_⟩
-      rw [Q.pointN_fin, hj, ← P.pointN_fin]
-    · exact ⟨Q.n, le_rfl, by rw [Q.pointN_of_le le_rfl, P.pointN_of_le hk.le]⟩
-  choose ψ hψle hψ using hex
-  refine ⟨ψ, fun k k' hkk' => Q.le_of_pointN_le (hψle k) (hψle k') ?_, ?_, ?_, hψ⟩
-  · rw [hψ, hψ]; exact P.monotone_pointN hkk'
-  · exact Nat.le_zero.mp (Q.le_of_pointN_le (hψle 0) (Nat.zero_le _)
-      (by rw [hψ, P.pointN_zero, Q.pointN_zero]))
-  · refine le_antisymm (hψle _) (Q.le_of_pointN_le le_rfl (hψle _) ?_)
-    rw [hψ, P.pointN_of_le le_rfl, Q.pointN_of_le le_rfl]
-
-private theorem sum_range_eq_sum_sum_Ico (G : ℕ → ℝ) {ψ : ℕ → ℕ} (hψ : Monotone ψ)
-    (h0 : ψ 0 = 0) (m : ℕ) :
-    ∑ j ∈ range (ψ m), G j = ∑ k ∈ range m, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), G j := by
-  induction m with
-  | zero => simp [h0]
-  | succ m ih => rw [sum_range_succ, ← ih, sum_range_add_sum_Ico _ (hψ (Nat.le_succ m))]
-
-private theorem sum_Ico_sub_eq (g : ℕ → ℝ) {m n : ℕ} (hmn : m ≤ n) :
-    ∑ j ∈ Ico m n, (g (j + 1) - g j) = g n - g m := by
-  rw [sum_Ico_eq_sub _ hmn, sum_range_sub, sum_range_sub]; ring
-
 /-- **Refinement estimate.** Let `V` be monotone on `[a, b]` and let `R` refine the tagged partition
 `T`. If `|g (ξₖ) - g x| ≤ ωₖ` whenever `x` lies in the `k`-th subinterval of `T` (with tag `ξₖ`),
 then the Riemann–Stieltjes sums over `T` and `R` differ by at most `∑ₖ ωₖ (V(xₖ₊₁) - V(xₖ))`. -/
@@ -404,7 +375,7 @@ private theorem abs_rsSum_sub_le_sum_of_isRefinement {g V : ℝ → ℝ} (hV : M
     (hω : ∀ k < T.n, ∀ x ∈ Icc (T.pointN k) (T.pointN (k + 1)), |g (T.tagN k) - g x| ≤ ω k) :
     |rsSum g V T - rsSum g V R| ≤
       ∑ k ∈ range T.n, ω k * (V (T.pointN (k + 1)) - V (T.pointN k)) := by
-  obtain ⟨ψ, hψ, hψ0, hψn, hψpt⟩ := exists_index_of_isRefinement href
+  obtain ⟨ψ, hψ, hψ0, hψn, hψpt⟩ := Partition.exists_index_of_isRefinement href
   set Δ : ℕ → ℝ := fun j => V (R.pointN (j + 1)) - V (R.pointN j)
   have hΔ : ∀ j, 0 ≤ Δ j := fun j =>
     sub_nonneg.mpr (hV (R.toPartition.pointN_mem_Icc _) (R.toPartition.pointN_mem_Icc _)
@@ -412,7 +383,7 @@ private theorem abs_rsSum_sub_le_sum_of_isRefinement {g V : ℝ → ℝ} (hV : M
   have hblock : ∀ k, V (T.pointN (k + 1)) - V (T.pointN k) =
       ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), Δ j := by
     intro k
-    rw [sum_Ico_sub_eq (fun j => V (R.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
+    rw [Finset.sum_Ico_sub (fun j => V (R.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
   have hR : rsSum g V R =
       ∑ k ∈ range T.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (R.tagN j) * Δ j := by
     rw [rsSum_eq_sum_range, ← hψn, sum_range_eq_sum_sum_Ico _ hψ hψ0]
