@@ -31,3 +31,14 @@ private def ok (v : ℕ → Bool) := (compile M 3).all fun clause => clause.any 
 #guard !(ok (Function.update (pairBits src yes) 2 false))
 #guard !(ok (Function.update (pairBits src yes) 5 true))
 #guard !(ok (Function.update (pairBits src yes) 9 true))
+-- Proof interface only: an edge from the enabled entry `M 0 false true`, then the formula.
+example : Edge M src yes := by
+  rw [edge_iff_branch]
+  refine ⟨true,1,true,some true,by decide,rfl,by decide,?_⟩
+  funext i; revert i; decide
+example : (compile M 3).Satisfies (pairBits src yes) := by
+  rw [encoded_iff,edge_iff_branch]
+  refine ⟨true,1,true,some true,by decide,rfl,by decide,?_⟩
+  funext i; revert i; decide
+example (d : Cfg 2 3) (h : Reads (pairBits src yes) true d) : d = yes :=
+  ((reads_pairBits_iff src yes src d).2).1 h

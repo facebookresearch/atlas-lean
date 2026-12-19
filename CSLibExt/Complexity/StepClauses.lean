@@ -338,4 +338,50 @@ theorem encoded_iff {q s} (M : Table q) (c d : Cfg q s) :
   · rintro ⟨c',d',hc,hd,edge⟩; rwa [read_inj _ _ _ _ hc l,read_inj _ _ _ _ hd r] at edge
   · exact fun edge => ⟨c,d,l,r,edge⟩
 
+private theorem dest_val {s} (i : Fin s) (dir : Option Bool) : (dest i dir).val =
+    dir.elim i.val fun r => if r then min (s-1) (i.val+1) else i.val-1 := by
+  rcases dir with _ | _ | _ <;> rfl
+
+/-- **Branch-level characterization of a configuration edge.**
+`Edge M c d` holds iff, for some choice bit $b$, the table entry `M c.1 (c.2.2 c.2.1) b` at the
+old state and scanned bit is an instruction `some (u,a,dir)` such that the new state is $u$, the
+new tape is the old tape with only the scanned cell overwritten by $a$, and the new head position
+is the old one $h$ when `dir = none`, $h-1$ (truncated at $0$) when `dir = some false`, and
+$\min(s-1,h+1)$ when `dir = some true`. -/
+theorem edge_iff_branch {q s} (M : Table q) (c d : Cfg q s) : Edge M c d ↔
+    ∃ b u a dir, M c.1 (c.2.2 c.2.1) b = some (u,a,dir) ∧ d.1 = u ∧
+      d.2.1.val = (dir.elim c.2.1.val fun r =>
+        if r then min (s-1) (c.2.1.val+1) else c.2.1.val-1) ∧
+      d.2.2 = Function.update c.2.2 c.2.1 a := by
+  simp only [Edge,Fin.ext_iff,dest_val]
+
+/-- **Bit-level specification of the old configuration block.**
+`Reads v false c` holds iff bits $0,\dots,q-1$ are the one-hot indicator of the state `c.1`,
+bit $q+i$ is true exactly when $i \le$ `c.2.1` for every $i \le s$, and bit $q+s+1+i$ equals
+tape cell $i$ for every $i < s$. -/
+theorem reads_false_iff {q s} (v : ℕ → Bool) (c : Cfg q s) : Reads v false c ↔
+    (∀ u : Fin q, v u.val = decide (u = c.1)) ∧
+      (∀ i ≤ s, v (q+i) = decide (i ≤ c.2.1.val)) ∧
+      (∀ i : Fin s, v (q+s+1+i.val) = c.2.2 i) := by
+  simp [Reads,stateId,mark,dataId,origin]
+
+/-- **Bit-level specification of the new configuration block.**
+With offset $o = q+2s+1$, `Reads v true d` holds iff bits $o,\dots,o+q-1$ are the one-hot
+indicator of the state `d.1`, bit $o+q+i$ is true exactly when $i \le$ `d.2.1` for every
+$i \le s$, and bit $o+q+s+1+i$ equals tape cell $i$ for every $i < s$. -/
+theorem reads_true_iff {q s} (v : ℕ → Bool) (d : Cfg q s) : Reads v true d ↔
+    (∀ u : Fin q, v (q+2*s+1+u.val) = decide (u = d.1)) ∧
+      (∀ i ≤ s, v (q+2*s+1+q+i) = decide (i ≤ d.2.1.val)) ∧
+      (∀ i : Fin s, v (q+2*s+1+q+s+1+i.val) = d.2.2 i) := by
+  simp [Reads,stateId,mark,dataId,origin]
+
+/-- **Readback of the two configurations encoded by `pairBits`.**
+For configurations $c,d$ and any $c',d'$, the old block of `pairBits c d` reads as $c'$ iff
+$c' = c$, and its new block reads as $d'$ iff $d' = d$. -/
+theorem reads_pairBits_iff {q s} (c d c' d' : Cfg q s) :
+    (Reads (pairBits c d) false c' ↔ c' = c) ∧ (Reads (pairBits c d) true d' ↔ d' = d) := by
+  obtain ⟨l,r⟩ := read_pair c d
+  exact ⟨⟨fun h => read_inj _ _ _ _ h l,fun h => h ▸ l⟩,
+    ⟨fun h => read_inj _ _ _ _ h r,fun h => h ▸ r⟩⟩
+
 end Cslib.Complexity.StepClauses
