@@ -11,30 +11,35 @@ module
 public import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
-/-! # Delayed copy for a rightward tape shift -/
+/-! # A list-level queue transducer that prepends a buffered prefix
+
+The model below works on lists, not on a Turing machine; it follows the buffering idea of
+the delayed-cell shift in Erickson's Lecture 6, §6.5.1. -/
 
 @[expose] public section
 namespace PrefixTapeShift
 
-/-- **Finite control and tape of the moving shift transducer.**
-In the copying phase the three lists hold the delay buffer (oldest first), the written
-prefix (nearest cell first), and the unread input. A stopped state records the tape left
-of the head in nearest-first order. For a fixed delay and finite alphabet there are finitely
-many possible buffers, so a buffer can be held in finite control.
+/-- **States of the list-level queue transducer.**
+A state is either copying, with three lists: the buffer (oldest first), the output written so
+far (most recent first) and the unread input; or stopped, with the output list (most recent
+first).
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.5.1, pp. 7–8,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. These lists
-implement the delayed-cell shift described in the lecture. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
+describes a Turing machine for the delayed-cell shift; these lists follow its buffering
+idea. -/
 inductive State (A : Type*) where
   | copying (buffer left right : List A)
   | stopped (left : List A)
   deriving DecidableEq, Repr
 
-/-- **One rightward read and write.**
-With a nonempty delay, consume the next input symbol, emit the oldest buffered symbol at
-the current cell, and enqueue the consumed symbol. On the blank suffix flush the remaining
-buffer in order. At zero delay copy input cells unchanged. The stopped state remains fixed.
+/-- **One step of the queue transducer.**
+With a nonempty buffer and nonempty input, remove the next input symbol, append the oldest
+buffered symbol to the output, and add the removed symbol at the end of the buffer. With empty
+input, append the oldest buffered symbol to the output, and stop once the buffer is used up.
+With an empty buffer, copy the next input symbol to the output, and stop when the input is
+empty. A stopped state is left unchanged.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.5.1, pp. 7–8,
@@ -48,14 +53,13 @@ def tick {A : Type*} : State A → State A
   | .copying (b::c::bs) l [] => .copying (c::bs) (b::l) []
   | .stopped l => .stopped l
 
-/-- **Bounded action trace of the tape shift.**
-After zero actions the state is unchanged; each further action uses the local transducer
-step. Padding after a stopped state does not alter the written tape.
+/-- **Iterated steps of the queue transducer.**
+`run n s` applies `tick` to $s$ exactly $n$ times.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.5.1, pp. 7–8,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the action
-clock used for the finite tape proof here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This step count is
+defined here. -/
 def run {A : Type*} : Nat → State A → State A
   | 0,s => s
   | n+1,s => run n (tick s)
@@ -92,16 +96,15 @@ private theorem after_cut {A} (s : State A) (m n : Nat) : run (m+n) s = run n (r
   | zero => simp [run]
   | succ m ih => rw [Nat.succ_add,run,run,ih]
 
-/-- **Shifted output and exact complete scanning budget.**
-For each prefix buffer $p$ and finite input $w$, starting at the first input cell yields
-$p$ followed by $w$, with the head past the final output bit. The clock is $|w|+\max(1,|p|)$:
-a nonempty prefix needs exactly its length of flush actions after the input scan; an empty
-prefix uses one final halt action. The one-bit zero buffer implements the lecture's machine.
+/-- **The queue transducer prepends its buffer.**
+For every buffer $p$ and input list $w$, start copying with buffer $p$, empty output and input
+$w$. After $|w|+\max(1,|p|)$ steps the run has stopped, and its output is $p$ followed by $w$
+(stored most recent first, that is, as the reverse of $p$ followed by $w$).
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.5.1, pp. 7–8,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The full-buffer
-invariant and the clock for the generalized shift are proved here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, describes a Turing
+machine for this shift. The list-level statement and its step count are proved here. -/
 theorem shift {A} (p w : List A) : run (w.length + max 1 p.length) (.copying p [] w) =
     .stopped (p ++ w).reverse := by
   obtain ⟨b,l,h,len,content⟩ := cut w p [] w.length
