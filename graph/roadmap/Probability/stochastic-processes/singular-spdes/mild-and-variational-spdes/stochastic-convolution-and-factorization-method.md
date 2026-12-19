@@ -25,12 +25,12 @@ $$
 ## Depends on
 
 - [Hilbert-space stochastic integral, Itô isometry, and Burkholder–Davis–Gundy inequality](hilbert-space-ito-isometry-and-bdg-inequality.md)
-- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md)
 
 ## Proof depends on
 
 - [Hilbert-space stochastic integral, Itô isometry, and Burkholder–Davis–Gundy inequality](hilbert-space-ito-isometry-and-bdg-inequality.md)
-- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md)
 
 ## Sources
 

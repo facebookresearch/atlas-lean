@@ -16,13 +16,16 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 - [Normal subgroups of the symmetric group of degree at least five](../../../permutation-groups/symmetric-groups/normal-subgroups-of-symmetric-group.md), to determine the kernel of that representation
 - [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md), to identify the image with the quotient by the kernel
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../../permutation-groups/symmetric-groups/order-of-alternating-group.md), to rule out $A_6$ as the kernel when the image has more than two elements
+- [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
+- [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
+- [Automorphism group](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 
 ## Expansion
 
-Prerequisites still to attach: the action on the six pairs of antipodally labelled icosahedra; the images of transpositions under this action; and the restriction on the possible image of the transposition class under the inverse isomorphism (McCammond, §1, Lemma 2, and §2, p. 5).
+- Prove that every [automorphism](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $S_6$ maps $T$ onto $T$ or onto $U$ (not covered in Cameron, 2013, §2.2.6).
 
 ## Sources
 
-- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2.6, pp. 54–55 (existence), and Exercise 2.9, p. 64 (effect on classes).
+- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2.6, pp. 54–55, for existence. The exchange of the two classes is posed in Exercise 2.9, p. 64.
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §§1.2–1.3, p. 2 of the open version, for the action on the six pairs of labelled icosahedra.
 - Jon McCammond, [*The Exceptional Symmetry*](https://arxiv.org/pdf/1412.1855v1), arXiv:1412.1855v1 (2014), §2, pp. 3–5, especially p. 5, for the construction and the images of both classes.

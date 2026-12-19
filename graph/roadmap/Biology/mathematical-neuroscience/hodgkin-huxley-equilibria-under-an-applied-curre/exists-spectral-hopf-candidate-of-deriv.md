@@ -11,7 +11,7 @@ Then there is a voltage `V*` with `0 < V* < 15` mV such that
   that point, satisfies the [spectral Hopf conditions](is-spectral-hopf-candidate.md) for some `ω`;
 - for every `W` with `0 ≤ W < V*`, the Jacobian at the branch point over `W`, an equilibrium for the
   current `I∞(W)`, is
-  [Hurwitz](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md).
+  [Hurwitz](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md).
 
 The hypothesis rules out the [zero-eigenvalue alternative](exists-spectral-hopf-candidate-or-zero-e.md)
 at `V*`.
