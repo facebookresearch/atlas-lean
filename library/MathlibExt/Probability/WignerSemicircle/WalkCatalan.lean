@@ -535,9 +535,6 @@ def N (f : ℕ → ℕ) (t : ℕ) : ℕ := ((range t).filter fun s => s < f s).c
 theorem N_succ (f : ℕ → ℕ) (t : ℕ) : N f (t + 1) = N f t + if t < f t then 1 else 0 :=
   card_filter_range_succ _ t
 
-theorem N_mono (f : ℕ → ℕ) {a b : ℕ} (h : a ≤ b) : N f a ≤ N f b :=
-  card_le_card (filter_subset_filter _ (range_subset_range.2 h))
-
 /-- The canonical walk of a matching `f`: it starts at `0`; an opener `t < f t` moves to the
 new label `N f (t + 1)`, and a closer `t` moves back to the vertex at time `f t`. -/
 def cw (f : ℕ → ℕ) : ℕ → ℕ
@@ -563,7 +560,8 @@ theorem cw_le (f : ℕ → ℕ) (t : ℕ) : cw f t ≤ N f t := by
     · by_cases h : t < f t
       · exact (cw_up h).le
       · rw [cw_down h]
-        exact (ih (f t) (by omega)).trans (N_mono f (by omega))
+        exact (ih (f t) (by omega)).trans
+          (card_le_card (filter_subset_filter _ (range_subset_range.2 (by omega))))
 
 open NoncrossingPartition in
 theorem N_two_mul {f : ℕ → ℕ} (hf : IsNCMatching (2 * m) f) : N f (2 * m) = m := by
@@ -649,7 +647,8 @@ theorem image_cw {f : ℕ → ℕ} (hf : IsNCMatching (2 * m) f) (hm : 0 < m) :
   simp only [mem_image, mem_range]
   constructor
   · rintro ⟨t, ht, rfl⟩
-    have := (cw_le f t).trans (N_mono f ht.le)
+    have : cw f t ≤ N f (2 * m) :=
+      (cw_le f t).trans (card_le_card (filter_subset_filter _ (range_subset_range.2 ht.le)))
     rw [N_two_mul hf] at this
     omega
   · intro hx
@@ -674,7 +673,8 @@ theorem image_cw {f : ℕ → ℕ} (hf : IsNCMatching (2 * m) f) (hm : 0 < m) :
     rw [ite_eq_left hsf] at hspec
     have hs2 : s < 2 * m := by
       by_contra hc
-      have := N_mono f (show 2 * m ≤ s by omega)
+      have : N f (2 * m) ≤ N f s :=
+        card_le_card (filter_subset_filter _ (range_subset_range.2 (by omega)))
       rw [N_two_mul hf] at this
       omega
     have hfs := hf.lt s hs2
