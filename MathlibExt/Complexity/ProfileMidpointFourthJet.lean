@@ -26,10 +26,11 @@ $G(t)=\sqrt{U(t)^2+t^2}$ and $V(t)=(G(t)+G(-t))/2$. Then $V(0)=u$, its first thr
 derivatives vanish at zero, and $V^{(4)}(0)=(2+10U'(0)^2)/u^3>0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.23, p. 374, and the midpoint test in (11.21), p. 349. The
-exercise asks for Claim 11.54 and gives the third and fourth derivatives as hints. The local
-derivative calculation for any smooth positive solution of U U''=−1 is proved here, not the
-uniform small-step submartingale assertion. -/
+May 2021 arXiv edition: proof of Bobkov's Two-Point Inequality, (11.21) and the values
+$V_y(0)=U(y)$, $V_y'(0)=V_y''(0)=0$, p. 349; Exercise 11.23, whose hint gives $V_y'''(0)=0$
+and $V_y''''(0)=(2+10U'(y)^2)/U(y)^3>0$, p. 374; for the Gaussian isoperimetric function $U$.
+The statement for an arbitrary positive solution of $U U''=-1$ near the point is derived here.
+The uniform small-step submartingale assertion (Claim 11.54) is not formalized here. -/
 theorem profile_midpoint_fourth_jet (U : ℝ → ℝ) (reg : ContDiffAt ℝ 4 U 0) (pos : 0 < U 0)
     (ode : ∀ᶠ x in 𝓝 (0 : ℝ), U x * iteratedDeriv 2 U x = -1) :
     let G := fun t : ℝ => sqrt ((U t)^2+t^2)
