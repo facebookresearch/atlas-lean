@@ -12,14 +12,6 @@ $$
 
 So at a chemical equilibrium with positive concentrations the equilibrium constant $k^{\mathrm{eq}}=\prod_jb_j^{\beta_j}/\prod_ia_i^{\alpha_i}$ equals the right-hand side; the source draws from this that the turnover rates and constants of one reaction are constrained by its equilibrium constant. The statement concerns the rate law without modifiers.
 
-## Depends on
-
-- [Convenience rate law](convenience-rate-law.md)
-
-## Proof depends on
-
-- [Convenience rate law](convenience-rate-law.md)
-
 ## Expansion
 
 The source obtains this relation by setting its Eq. (3) to zero and calls it the Haldane relationship for the convenience kinetics: with $E>0$, a vanishing rate means a vanishing numerator, $k^{\mathrm{cat}}_+\prod_i\tilde a_i^{\,\alpha_i}=k^{\mathrm{cat}}_-\prod_j\tilde b_j^{\,\beta_j}$, and substituting $\tilde a_i=a_i/k^{\mathrm M}_{a_i}$ and $\tilde b_j=b_j/k^{\mathrm M}_{b_j}$ gives the displayed equation. For a network it writes the logarithmic form $\ln k^{\mathrm{eq}}_l=\ln k^{\mathrm{cat}}_{+l}-\ln k^{\mathrm{cat}}_{-l}+\sum_i n_{il}\ln k^{\mathrm M}_{li}$ with signed stoichiometric coefficients $n_{il}$, and it couples the equilibrium constants of all reactions through formation energies, which motivates its thermodynamically independent parameterization; those network statements are outside this page.
