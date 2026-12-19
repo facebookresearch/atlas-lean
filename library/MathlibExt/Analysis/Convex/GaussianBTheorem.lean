@@ -27,7 +27,7 @@ is concave on `ℝ` (`MathlibExt.ConvexGeometry.concaveOn_log_integral_exp_neg_d
 under the diagonal map `bᵢ ↦ e^{τ hᵢ / 2} bᵢ`, divided by the determinant `e^{τ Σ hᵢ / 2}`, so the
 statement is the Gaussian (B) theorem along every line of diagonal matrices; Regev and
 Stephens-Davidowitz state that theorem as their Theorem 4.5 and credit it to Cordero-Erausquin,
-Fradelizi and Maurey.
+Fradelizi and Maurey (not read; unverified).
 
 The second derivative of the logarithm is nonpositive by the variance inequality
 `MathlibExt.ConvexGeometry.variance_le_of_parallelogram`. As a consequence
@@ -42,7 +42,7 @@ at `τ = 0`, the integral at every `τ ≥ 0` is at most its value at `0`.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.5.
+  (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.5 (not read; unverified).
 * D. Cordero-Erausquin, M. Fradelizi, B. Maurey, *The (B) conjecture for the Gaussian measure of
   dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427
   (not read; unverified).
@@ -454,7 +454,7 @@ the statement says that $M \mapsto \gamma_s(e^M K)$ is log-concave over diagonal
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.5, which states the log-concavity of $M
 \mapsto \gamma_1(e^M K)$ over diagonal matrices $M$ for a symmetric convex body $K$ and credits it
-to Cordero-Erausquin, Fradelizi and Maurey. -/
+to Cordero-Erausquin, Fradelizi and Maurey (not read; unverified). -/
 theorem concaveOn_log_integral_exp_neg_diagQuad_pi {K : Set E} (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hpos : volume K ≠ 0)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :

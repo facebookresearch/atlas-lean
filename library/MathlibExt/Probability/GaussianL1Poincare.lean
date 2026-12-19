@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import Mathlib.Tactic.Module
 
 /-!
-# The Gaussian `L¹`-Poincaré inequality of Maurey and Pisier
+# The Gaussian `L¹`-Poincaré inequality
 
 Let `γ` be the Gaussian measure with density `exp (-π ‖x‖²)` on a finite-dimensional real inner
 product space `E`. For every Lipschitz function `f : E → ℝ`,
@@ -40,10 +40,11 @@ with a constant that does not depend on the dimension.
 
 ## Proof
 
-This is the rotation argument of Maurey and Pisier. Let `X, Y` be independent with law `γ` and
-put `Z_θ = sin θ • X + cos θ • Y`, `W_θ = cos θ • X - sin θ • Y`; the pair `(Z_θ, W_θ)` again has
-law `γ ⊗ γ`, because the density of `γ ⊗ γ` and Lebesgue measure on `E × E` are invariant under
-this rotation. Splitting `[0, π/2]` into `N` steps of length `h` and telescoping gives
+This is the rotation argument of Maurey and Pisier, as in the reference below
+(not read; unverified). Let `X, Y` be independent with law `γ` and put
+`Z_θ = sin θ • X + cos θ • Y`, `W_θ = cos θ • X - sin θ • Y`; the pair `(Z_θ, W_θ)` again has law
+`γ ⊗ γ`, because the density of `γ ⊗ γ` and Lebesgue measure on `E × E` are invariant under this
+rotation. Splitting `[0, π/2]` into `N` steps of length `h` and telescoping gives
 `E |f X - f Y| ≤ N · E |f (cos h • Z + sin h • W) - f Z|`; letting `N → ∞` (dominated convergence,
 Rademacher's theorem) gives `E |f X - f Y| ≤ (π/2) E |Df(Z) W|`, and `E |ℓ W| = ‖ℓ‖ / π` for a
 linear form `ℓ`. Jensen's inequality gives `E |f X - E f| ≤ E |f X - f Y|`.

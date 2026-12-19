@@ -31,8 +31,8 @@ product space and `K` a closed convex set containing the ball of radius `r > 0` 
 In the notation of the reverse Minkowski theorem, `γ(t K) = gaussMass (1 / t) K`.
 
 This replaces the use of the Gaussian isoperimetric inequality in Lemma 4.11 of Regev and
-Stephens-Davidowitz by a bound whose deficit decays exponentially, rather than like a Gaussian, in
-`τ`; it follows from the Gaussian `L¹`-Poincaré inequality
+Stephens-Davidowitz (not read; unverified) by a bound whose deficit decays exponentially, rather
+than like a Gaussian, in `τ`; it follows from the Gaussian `L¹`-Poincaré inequality
 (`MathlibExt.GaussianMeasure.integral_abs_sub_integral_le`).
 
 ## Proof
@@ -52,7 +52,7 @@ For a closed set `A` with `γ(A) ≥ 1/2` and `δ > 0`, apply the Poincaré ineq
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.10 and Lemma 4.11.
+  (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.10 and Lemma 4.11 (not read; unverified).
 * G. Pisier, *Probabilistic methods in the geometry of Banach spaces*, Probability and Analysis
   (Varenna, 1985), Lecture Notes in Math. 1206, Springer, 1986, 167–241 (not read; unverified).
 -/

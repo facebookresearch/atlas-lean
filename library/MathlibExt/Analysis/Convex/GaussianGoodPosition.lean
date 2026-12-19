@@ -20,24 +20,26 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 # A position of large Gaussian mass for a symmetric convex body
 
 Let `K` be a symmetric convex body of volume one in an `n`-dimensional real inner product space.
-Following Section 4.1 of Regev and Stephens-Davidowitz, we combine Urysohn's inequality with the
-conclusion of the `ℓℓ*` theorem (their Theorem 4.7, taken here as a hypothesis) to find a
-determinant-one map `A` such that the Gaussian mass of `A K` with parameter `1 / (10 (log n + 2))`
-is at least `2/3`.
+Following Section 4.1 of Regev and Stephens-Davidowitz (not read; unverified), we combine Urysohn's
+inequality with the conclusion of the `ℓℓ*` theorem (their Theorem 4.7 (not read; unverified), taken
+here as a hypothesis) to find a determinant-one map `A` such that the Gaussian mass of `A K` with
+parameter `1 / (10 (log n + 2))` is at least `2/3`.
 
-* `lt_ellNorm_innerPolar` (Lemma 4.8): `n / (2π√e) < ℓ_{K°}((A⁻¹)ᵀ)` for every determinant-one
-  `A`; it follows from Urysohn's inequality and the bound `Γ(x + 1) > (x / e)^x`.
-* `ellNorm_le_two_sqrt_exp_mul` (Corollary 4.9): an `ℓℓ*` bound
+* `lt_ellNorm_innerPolar` (their Lemma 4.8 (not read; unverified)): `n / (2π√e) < ℓ_{K°}((A⁻¹)ᵀ)`
+  for every determinant-one `A`; it follows from Urysohn's inequality and the bound
+  `Γ(x + 1) > (x / e)^x`.
+* `ellNorm_le_two_sqrt_exp_mul` (their Corollary 4.9 (not read; unverified)): an `ℓℓ*` bound
   `ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π` gives `ℓ_K(A) ≤ 2√e (log₂ n + 2)`.
 * `one_sub_ellNorm_sq_div_le_gaussMass` (Markov's inequality):
   `1 - ℓ_K(A)² / t² ≤ γ_{1/t}(A⁻¹ K)`.
-* `exists_position_gaussMass_ge` (Theorem 4.6 at the parameter `10 (log n + 2)`), assuming the
+* `exists_position_gaussMass_ge` (their Theorem 4.6 (not read; unverified), here at the parameter
+  `10 (log n + 2)`), assuming the
   conclusion of the `ℓℓ*` theorem.
 
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Section 4.1.
+  (2024); arXiv:1611.05979v6, Section 4.1 (not read; unverified).
 -/
 
 @[expose] public section
@@ -96,7 +98,7 @@ of an integral that is finite when $S$ is bounded and contains a ball about the 
 here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $A^{-1}$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8. -/
+199 (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8 (not read; unverified). -/
 theorem lt_ellNorm_innerPolar (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : volume K = 1)
     (hn : 1 ≤ finrank ℝ E) (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1) :
@@ -196,7 +198,7 @@ here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, Corollary 4.9, which derives this bound from Theorem
-4.7 and Lemma 4.8. -/
+4.7 and Lemma 4.8 (not read; unverified). -/
 theorem ellNorm_le_two_sqrt_exp_mul (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : volume K = 1)
     (hn : 1 ≤ finrank ℝ E) (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1)
@@ -223,7 +225,7 @@ is finite when $S$ is bounded and contains a ball about the origin, as all sets 
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, the proof of Theorem 4.6 (the step that applies
-Markov's inequality). -/
+Markov's inequality) (not read; unverified). -/
 theorem one_sub_ellNorm_sq_div_le_gaussMass (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (h0 : (0 : E) ∈ interior K) (A : E ≃L[ℝ] E) {t : ℝ} (ht : 0 < t) :
     1 - ellNorm K A ^ 2 / t ^ 2 ≤ gaussMass (1 / t) (A.symm '' K) := by
@@ -347,7 +349,8 @@ here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.6, which proves the conclusion for the
-smaller parameter $2 \sqrt{3e} \, (\log_2 n + 2)$ and obtains the hypothesis from Theorem 4.7. -/
+smaller parameter $2 \sqrt{3e} \, (\log_2 n + 2)$ and obtains the hypothesis from Theorem 4.7
+(not read; unverified). -/
 theorem exists_position_gaussMass_ge (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : MeasureTheory.volume K = 1)
     (hn : 1 ≤ finrank ℝ E)

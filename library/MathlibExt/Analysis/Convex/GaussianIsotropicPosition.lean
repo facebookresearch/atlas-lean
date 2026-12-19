@@ -17,13 +17,13 @@ public import Mathlib.MeasureTheory.Function.Jacobian
 /-!
 # Isotropic Gaussian positions maximize the Gaussian mass
 
-A set `K` is in isotropic Gaussian position for the parameter `s` when the second-moment matrix
-of the Gaussian weight `exp (-π ‖x‖² / s²)` restricted to `K` is a positive multiple of the
-identity (`MathlibExt.GeometryOfNumbers.IsGaussIsotropic`). This file proves Proposition 4.3 of
-Regev and Stephens-Davidowitz, which they credit to Bobkov
+A set `K` is in isotropic Gaussian position for the parameter `s` when the second-moment matrix of
+the Gaussian weight `exp (-π ‖x‖² / s²)` restricted to `K` is a positive multiple of the identity
+(`MathlibExt.GeometryOfNumbers.IsGaussIsotropic`). This file proves Proposition 4.3 of Regev and
+Stephens-Davidowitz (not read; unverified), which they credit to Bobkov (not read; unverified)
 (`MathlibExt.GeometryOfNumbers.gaussMass_image_le_of_isGaussIsotropic`): for a compact, convex,
-origin-symmetric body `K` with nonempty interior in isotropic Gaussian position, every linear
-map `A` of determinant `1` satisfies `γ_s(A K) ≤ γ_s(K)`.
+origin-symmetric body `K` with nonempty interior in isotropic Gaussian position, every linear map
+`A` of determinant `1` satisfies `γ_s(A K) ≤ γ_s(K)`.
 
 ## Proof
 
@@ -41,7 +41,7 @@ Hence `g 1 ≤ g 0`, which is the claim.
   Functional Inequalities and Isoperimetry, Contemp. Math. 545 (2011), Proposition 3.1 (not read;
   unverified).
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Section 4.1, Proposition 4.3 and Theorem 4.5.
+  (2024); arXiv:1611.05979v6, Section 4.1, Proposition 4.3 and Theorem 4.5 (not read; unverified).
 * D. Cordero-Erausquin, M. Fradelizi, B. Maurey, *The (B) conjecture for the Gaussian measure of
   dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427
   (not read; unverified).
@@ -73,7 +73,8 @@ origin ($-x \in K$ whenever $x \in K$), with nonempty interior, and in isotropic
 for $s$. Then $\gamma_s(AK) \le \gamma_s(K)$ for every linear map $A$ of $E$ with $\det A = 1$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 4.1, Proposition 4.3, which credits it to Bobkov. -/
+199 (2024); arXiv:1611.05979v6, Section 4.1, Proposition 4.3, which credits it to Bobkov
+(not read; unverified). -/
 theorem gaussMass_image_le_of_isGaussIsotropic (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hint : (interior K).Nonempty)
     {s : ℝ} (hs : 0 < s) (hiso : IsGaussIsotropic s K) (A : E ≃L[ℝ] E)

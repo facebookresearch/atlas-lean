@@ -26,7 +26,7 @@ For a symmetric convex body `K` in an `n`-dimensional real inner product space, 
 `h_K x = sup_{y ∈ K} ⟪y, x⟫` for its support function; this is the gauge of the polar body
 `innerPolar K`. Urysohn's inequality says that the mean width of `K` is at least the mean width
 of the Euclidean ball of the same volume. We prove it in the second-moment Gaussian form used by
-Regev and Stephens-Davidowitz:
+Regev and Stephens-Davidowitz (not read; unverified):
 
 `∫ h_K(x)² e^{-π‖x‖²} dx ≥ (n / (2π)) · (vol K / vol B)^{2/n}`,
 
@@ -41,7 +41,7 @@ We also prove the elementary Stirling-type bound `Γ(x + 1) > (x / e)^x`.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8 and its proof.
+  (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8 and its proof (not read; unverified).
 * S. Artstein-Avidan, A. Giannopoulos, V. D. Milman, *Asymptotic Geometric Analysis, Part I*,
   AMS, 2015, Theorem 1.5.11 (Urysohn's inequality) (not read; unverified).
 -/
@@ -460,7 +460,7 @@ inequality compares the mean width of $K$ with that of the Euclidean ball of the
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8, whose first inequality, for the identity
-map, is the case $\mathrm{vol}(K) = 1$ of this statement. -/
+map, is the case $\mathrm{vol}(K) = 1$ of this statement (not read; unverified). -/
 theorem urysohn_gaussian (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hn : 0 < finrank ℝ E) :
     (finrank ℝ E : ℝ) / (2 * π) *
