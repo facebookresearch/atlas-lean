@@ -206,30 +206,11 @@ theorem simultaneous (G : Side → Side → Prop) [DecidableRel G] (S : Finset F
     _ ≤ ∑ _ ∈ good, ((n : ℚ≥0) / S.card) := sum_le_sum per
     _ = _ := by simp [mul_div_assoc]
 
-/-- **Change in the determinant under deletion of one weight.** For a square matrix over a
-field, zeroing position `(i,j)` changes its determinant by the original entry times the
-transposed adjugate entry. Thus a difference of two determinants also certifies support on a
-weighted bipartite mask, but at zero edge weight this difference is necessarily zero even
-when the cofactor itself certifies the edge.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1.1, p. 16, uses a whole-matrix determinant. The comparison to edge deletion and its
-limitation at zero weight are supplied here. -/
-theorem deletion_difference (A : Matrix Side Side F) (i j : Side) :
-    A.det - (A.updateRow i (Function.update (A i) j 0)).det = A i j * A.adjugate j i := by
-  let row := Function.update (A i) j 0
-  have he : row + A i j • Pi.single j (1 : F) = A i := by
-    funext c; by_cases h : c = j
-    · subst c; simp [row]
-    · simp [row, h]
-  have eq := Matrix.det_updateRow_add A i row (A i j • Pi.single j (1 : F))
-  rw [he, Matrix.updateRow_eq_self, Matrix.det_updateRow_smul, ← Matrix.adjugate_apply] at eq
-  exact sub_eq_iff_eq_add.mpr (eq.trans (add_comm ..))
-
 /-- **A sampling size fixed before the support is known.** For two parts of size `n+1`, let `m`
-be the number of present edges (not the number of perfect matchings). Over a field, a sampling
-set that is nonempty and has at least `2mn` elements gives probability at most one half of
-reporting an incorrect support. The single evaluated matrix suffices, including when there are
+be the number of present edges (not the number of perfect matchings). Over a field, draw all
+`(n+1)^2` weights independently and uniformly from the same nonempty finite subset `S`. If `S`
+has at least `2mn` elements, the probability of reporting an incorrect support is at most one
+half. The single evaluated matrix suffices, including when there are
 no perfect assignments.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
