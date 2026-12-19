@@ -10,6 +10,8 @@ The first result distinguishes the source of a linear map from its target. The s
 - [Testing an associated prime by embedding a cyclic quotient](../cyclic-submodule-test.md)
 - [Associated primes after localization over a Noetherian ring](../associated-primes-localization-noetherian.md)
 - [The annihilator cuts out the support of a finite module](../../../local-rings/graduate-commutative-algebra/supports-and-annihilators/finite-module.md)
+- [Swapping two nonzerodivisors identifies the multiplication kernels](multiplication-kernels-regular-quotients.md)
+- [Hom from a prime quotient is unchanged when switching nonzerodivisors](hom-from-prime-quotient-regular-quotients.md)
 
 ## Sources
 
