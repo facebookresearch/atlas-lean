@@ -16,6 +16,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Set.Card
 import Batteries.Data.Nat.Bitwise.Lemmas
+import MathlibExt.GameTheory.ImpartialAcyclicGame
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic
@@ -74,27 +75,6 @@ Exercises 1.1–1.2, p. 32, ask about the outcomes for specified heap and cap ch
 score for arbitrary finite boards is the formula verified here. -/
 def score (c p : Fin n → ℕ) := (List.ofFn fun i => p i % (c i+1)).foldl Nat.xor 0
 
-private local instance : Std.Associative Nat.xor := ⟨Nat.xor_assoc⟩
-private abbrev X (l : List ℕ) := l.foldl Nat.xor 0
-
-private theorem prepend (a : ℕ) (l : List ℕ) : X (a :: l) = a ^^^ X l := by
-  simpa only [X, List.foldl_cons, Nat.xor_eq, Nat.zero_xor, Nat.xor_zero] using
-    (List.foldl_assoc (op := Nat.xor) (l := l) (a₁ := a) (a₂ := 0))
-
-private theorem replaced (l : List ℕ) (i t : ℕ) (hi : i < l.length) :
-    X (l.set i t) = X l ^^^ l[i] ^^^ t := by
-  induction l generalizing i with
-  | nil => simp at hi
-  | cons x l ih =>
-    cases i with
-    | zero =>
-      change X (t :: l) = X (x :: l) ^^^ x ^^^ t
-      rw [prepend, prepend, Nat.xor_right_comm x (X l) x, Nat.xor_self, Nat.zero_xor, Nat.xor_comm]
-    | succ j =>
-      have hj : j < l.length := by simpa using hi
-      change X (x :: l.set j t) = X (x :: l) ^^^ l[j] ^^^ t
-      rw [prepend, prepend, ih j hj]; simp only [Nat.xor_assoc]
-
 private theorem residue_edit (c p : Board n) (i : Fin n) (a : ℕ) :
     residues c (lower p i a) = (residues c p).set i.val ((p i-a) % (c i+1)) := by
   apply List.ext_getElem (by simp [residues]); intro j hj₁ hj₂
@@ -106,9 +86,9 @@ private theorem residue_edit (c p : Board n) (i : Fin n) (a : ℕ) :
 
 private theorem score_edit (c p : Board n) (i : Fin n) (a : ℕ) :
     score c (lower p i a) = (score c p ^^^ (p i % (c i+1))) ^^^ ((p i-a) % (c i+1)) := by
-  change X (residues c (lower p i a)) = _
-  rw [residue_edit, replaced _ _ _ (by simp [residues])]
-  simp [residues, X, score]
+  change List.foldl Nat.xor 0 (residues c (lower p i a)) = _
+  rw [residue_edit, MetaMathlibExt.BoutonNim.foldl_set _ _ _ (by simp [residues])]
+  simp [residues, score]
 
 private def gap (h d t : ℕ) : ℕ := if t ≤ h % d then h % d - t else h % d + d - t
 
@@ -148,9 +128,9 @@ private theorem reduce_to (c p : Board n) (hne : score c p ≠ 0) :
   have take := (gap_spec (h := p i) (d := c i+1) (t := t) (a := a) (by omega)
     (less.trans rd) ac ah).mpr (by simp [gap, a, less.le])
   refine ⟨i,a,ok, ?_⟩
-  change X (l.set j.val t) = 0 at after
-  rw [replaced _ _ _ j.isLt] at after
-  change X l ^^^ l.get j ^^^ t = 0 at after
+  change List.foldl Nat.xor 0 (l.set j.val t) = 0 at after
+  rw [MetaMathlibExt.BoutonNim.foldl_set _ _ _ j.isLt] at after
+  change List.foldl Nat.xor 0 l ^^^ l.get j ^^^ t = 0 at after
   rw [atj] at after
   rw [score_edit, take]; exact after
 
@@ -174,17 +154,23 @@ Source: Karlin and Peres, *Game Theory, Alive*,
 Exercises 1.1–1.2, p. 32, ask for four- and two-heap outcomes. The arbitrary-cap criterion
 is derived here, using the library's ordinary Nim move theorem on the residues. -/
 theorem losing_iff (c start p : Fin n → ℕ) : IsP (game c start) p ↔ score c p = 0 := by
-  let _ := (game c start).eqDec
-  induction p using (wfRel (game c start)).induction with
-  | h p ih =>
-    rw [isP_iff]; constructor
-    · intro hp; by_contra hn
-      obtain ⟨i,a,ha,zero⟩ := reduce_to c p hn
-      exact hp _ (mem_biUnion.mpr ⟨i, mem_univ _, mem_image.mpr ⟨a,ha,rfl⟩⟩)
-        ((ih _ (mem_biUnion.mpr ⟨i, mem_univ _, mem_image.mpr ⟨a,ha,rfl⟩⟩)).mpr zero)
-    · intro z q hq; obtain ⟨i,_, hqi⟩ := mem_biUnion.mp hq
-      obtain ⟨a,ha,rfl⟩ := mem_image.mp hqi
-      exact fun hp => zero_avoids c p z i a ha ((ih _ hq).mp hp)
+  let G := game c start
+  let _ := G.eqDec
+  have key := MetaMathlibExt.pPositions_unique (fun x y => y ∈ G.moves x) (wfRel G)
+    {q | IsP G q} {q | score c q = 0}
+    (fun x y hx hy hy' => ((isP_iff G x).mp hx y hy) hy')
+    (fun x hx => by
+      have h : ¬ ∀ q (_ : q ∈ G.moves x), ¬ IsP G q := fun h => hx ((isP_iff G x).mpr h)
+      push Not at h
+      exact h)
+    (fun x y hx hy => by
+      obtain ⟨i, _, hi⟩ := mem_biUnion.mp hy
+      obtain ⟨a, ha, rfl⟩ := mem_image.mp hi
+      exact zero_avoids c x hx i a ha)
+    (fun x hx => by
+      obtain ⟨i, a, ha, z⟩ := reduce_to c x hx
+      exact ⟨_, mem_biUnion.mpr ⟨i, mem_univ _, mem_image.mpr ⟨a, ha, rfl⟩⟩, z⟩)
+  exact Set.ext_iff.mp key p
 
 /-- **Heap indices that admit a winning removal.**
 For a capped normal-play Nim board let $d_i=c_i+1$, $r_i=p_i\bmod d_i$ and $S$ be the xor
