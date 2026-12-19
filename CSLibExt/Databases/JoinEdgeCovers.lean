@@ -13,11 +13,10 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Order.Lattice.Nat
+import MathlibExt.Combinatorics.Optimization.SetCoverRounding
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
-import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Topology.Order.Compact
 
 /-!
 # Edge covers of full natural joins
@@ -173,26 +172,6 @@ Cover cost and its optimum. -/
 noncomputable def fractionalEdgeCoverNumber : ℝ :=
   sInf ((fun w => ∑ r, w r) '' {w | H.IsFractionalEdgeCover w})
 
-private theorem one_feasible : H.IsFractionalEdgeCover 1 := by
-  refine ⟨fun _ => zero_le_one, fun a ha => ?_⟩
-  obtain ⟨r, _, hr⟩ := Finset.mem_biUnion.mp ha
-  exact Finset.single_le_sum (f := fun _ => (1 : ℝ)) (fun _ _ => zero_le_one)
-    (Finset.mem_filter.mpr ⟨Finset.mem_univ r, hr⟩)
-
-private theorem clip_feasible {w : H.relations → ℝ} (hw : H.IsFractionalEdgeCover w) :
-    H.IsFractionalEdgeCover (fun r => min (w r) 1) := by
-  refine ⟨fun r => le_min (hw.1 r) zero_le_one, fun a ha => ?_⟩
-  let I := Finset.univ.filter fun r => a ∈ H.heading r
-  change 1 ≤ ∑ r ∈ I, min (w r) 1
-  by_cases h : ∃ r ∈ I, 1 ≤ w r
-  · obtain ⟨r, hr, hwr⟩ := h
-    simpa only [min_eq_right hwr] using Finset.single_le_sum
-      (f := fun r => min (w r) 1) (fun r _ => le_min (hw.1 r) zero_le_one) hr
-  · calc
-      1 ≤ ∑ r ∈ I, w r := hw.2 a ha
-      _ = ∑ r ∈ I, min (w r) 1 := Finset.sum_congr rfl fun r hr =>
-        (min_eq_left (le_of_not_ge fun hwr => h ⟨r, hr, hwr⟩)).symm
-
 /-- **Attainment of the fractional edge cover number.** The fractional edge cover number is
 attained by nonnegative real relation weights, and bounds the cost of every feasible assignment
 from below. No nonempty-heading or nonempty-query hypothesis is required.
@@ -205,23 +184,22 @@ headings, including the empty family, is proved here. -/
 theorem isLeast_fractionalEdgeCoverNumber :
     IsLeast ((fun w => ∑ r, w r) '' {w | H.IsFractionalEdgeCover w})
       H.fractionalEdgeCoverNumber := by
-  let constraints : Set (H.relations → ℝ) :=
-    {w | ∀ a ∈ H.vertices, 1 ≤ ∑ r with a ∈ H.heading r, w r}
-  let K := Set.Icc (0 : H.relations → ℝ) 1 ∩ constraints
-  have closed : IsClosed constraints := by
-    simp only [constraints, Set.ofPred_forall]
-    exact isClosed_iInter fun a => isClosed_iInter fun _ =>
-      isClosed_le continuous_const (continuous_finsetSum _ fun r _ => continuous_apply r)
-  have compact : IsCompact K := isCompact_Icc.inter_right closed
-  obtain ⟨w, hw, hmin⟩ := compact.exists_isMinOn ⟨1, ⟨zero_le_one, le_rfl⟩, H.one_feasible.2⟩
-    (f := fun v => ∑ r, v r) (continuous_finsetSum _ fun r _ => continuous_apply r).continuousOn
+  classical
+  let S : H.relations → Finset H.vertices := fun r =>
+    Finset.univ.filter fun a => (a : A) ∈ H.heading r
+  have hS : ∀ a : H.vertices, ∃ r, a ∈ S r := fun a => by
+    obtain ⟨r, _, hr⟩ := Finset.mem_biUnion.mp a.2
+    exact ⟨r, by simpa [S] using hr⟩
+  have hsum : ∀ (v : H.relations → ℝ) (a : H.vertices),
+      ∑ r with a ∈ S r, v r = ∑ r with (a : A) ∈ H.heading r, v r := fun v a =>
+    Finset.sum_congr (Finset.filter_congr fun r _ => by simp [S]) fun _ _ => rfl
+  obtain ⟨w, ⟨hw0, hw⟩, hmin⟩ :=
+    MathlibExt.Combinatorics.Optimization.SetCoverRounding.exists_isMinOn_fractionalCover S
+      (fun _ => 1) (fun _ => zero_le_one) hS
   have least : IsLeast ((fun v => ∑ r, v r) '' {v | H.IsFractionalEdgeCover v}) (∑ r, w r) := by
-    refine ⟨⟨w, ⟨hw.1.1, hw.2⟩, rfl⟩, ?_⟩
+    refine ⟨⟨w, ⟨hw0, fun a ha => (hsum w ⟨a, ha⟩) ▸ hw ⟨a, ha⟩⟩, rfl⟩, ?_⟩
     rintro _ ⟨v, hv, rfl⟩
-    have hc := H.clip_feasible hv
-    exact (hmin (show (fun r => min (v r) 1) ∈ K from
-      ⟨⟨hc.1, fun _ => min_le_right ..⟩, hc.2⟩)).trans
-      (Finset.sum_le_sum fun _ _ => min_le_left ..)
+    simpa using hmin v hv.1 fun a => (hsum v a).symm ▸ hv.2 a a.2
   rwa [fractionalEdgeCoverNumber, least.csInf_eq]
 
 /-- **The triangle join.** The triangle join has relations $R[A,B]$, $S[B,C]$, $T[C,A]$.
