@@ -13,6 +13,7 @@ This is Shimura's (1.2), introduced with "We see easily that".
 
 - [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md)
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/quotient-by-an-abelian-subvariety.md)
+- [Abelian scheme](../../abelian-varieties/abelian-schemes/abelian-scheme.md)
 
 ## Proof depends on
 

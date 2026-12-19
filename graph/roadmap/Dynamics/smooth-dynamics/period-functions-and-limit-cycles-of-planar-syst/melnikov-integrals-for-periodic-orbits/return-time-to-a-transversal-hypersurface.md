@@ -19,7 +19,7 @@ When $x$ is periodic and $T$ is its period, the local Poincaré map on the secti
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

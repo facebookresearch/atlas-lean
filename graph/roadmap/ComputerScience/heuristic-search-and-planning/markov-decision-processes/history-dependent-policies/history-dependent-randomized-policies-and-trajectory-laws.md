@@ -10,14 +10,13 @@ $h_j = (s_0, a_0, \dots, s_j)$, and a history that starts at another state has m
 
 ## Remarks
 
-- *The source.* For an MDP $M = (\mathcal S, \mathcal A, P, r, \gamma, \mu)$ the source has "A transition function
-  $P : \mathcal S \times \mathcal A \to \Delta(\mathcal S)$" (Section 1.1, p. 3). It writes the history as
-  "$\tau_t := (s_0, a_0, r_0, s_1, \dots, a_{t-1}, r_{t-1}, s_t)$" and states: "a policy is a (possibly randomized)
-  mapping $\pi : \mathcal H \to \Delta(\mathcal A)$, where $\mathcal H$ is the set of all finite trajectories of the
-  form above (i.e. histories of all lengths that end in a state). At time $t$, the action is sampled as
-  $a_t \sim \pi(\cdot \mid \tau_t)$." (Section 1.1.1, p. 4). Its agent "receives the immediate reward
-  $r_t = r(s_t, a_t)$" (Section 1.1.1, p. 3). The statement records no rewards in the histories and restricts the
-  actions to the sets $A(s)$.
+- *The source.* For an MDP $M = (\mathcal S, \mathcal A, P, r, \gamma, \mu)$ the source takes a transition function
+  $P : \mathcal S \times \mathcal A \to \Delta(\mathcal S)$ (Section 1.1, p. 3). It writes the history as
+  $\tau_t := (s_0, a_0, r_0, s_1, \dots, a_{t-1}, r_{t-1}, s_t)$ and defines a policy as a map, possibly randomized,
+  $\pi : \mathcal H \to \Delta(\mathcal A)$ on the set $\mathcal H$ of every finite trajectory shaped like that (histories
+  of any length that end in a state), the action at time $t$ being drawn as $a_t \sim \pi(\cdot \mid \tau_t)$
+  (Section 1.1.1, p. 4). Its agent gets the immediate reward $r_t = r(s_t, a_t)$ (Section 1.1.1, p. 3). The
+  statement records no rewards in the histories and restricts the actions to the sets $A(s)$.
 - *Conventions.* The transition probabilities $P(s' \mid s, a)$ are nonnegative and sum to $1$ over $s'$. The
   policy's distributions are given for every sequence $(s_0, a_0, \dots, s_t)$ of states and actions, also when an
   action lies outside the sets $A(s_j)$, and each gives mass $0$ to the actions outside $A(s_t)$. The probability

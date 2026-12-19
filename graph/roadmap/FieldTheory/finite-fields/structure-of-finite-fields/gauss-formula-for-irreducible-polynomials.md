@@ -10,7 +10,7 @@ where $d$ runs over the positive divisors of $n$, $1$ and $n$ included.
 
 ## Remarks
 
-Chebolu and Mináč attribute the formula to Gauss in the case where $q$ is prime; Gauss's text was not consulted here. The count over $\mathbb{Z}/p\mathbb{Z}$ in a prime degree is also stated on its own: [Monic irreducible polynomials of prime degree over Z/pZ](../fingerprinting-with-irreducible-polynomials/ncard-monic-irreducible-mul-of-prime.md).
+Chebolu and Mináč attribute the formula to Gauss in the case where $q$ is prime; Gauss's text was not consulted here. The count over $\mathbb{Z}/p\mathbb{Z}$ in a prime degree is also stated on its own: [Monic irreducible polynomials of prime degree over Z/pZ](../polynomials-over-finite-fields/fingerprinting-with-irreducible-polynomials/ncard-monic-irreducible-mul-of-prime.md).
 
 ## Depends on
 

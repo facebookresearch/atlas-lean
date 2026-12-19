@@ -14,3 +14,9 @@
 
 - [The residue does not depend on the holomorphic coordinate](residue-comp-mul-deriv.md)
 - [Invariance of the residue under an analytic coordinate change](residue-comp-mul-deriv-of-analytic-at.md)
+- [Semicircle estimate and Cauchy Fourier integral](semicircle-estimate-and-cauchy-fourier-integral/README.md)
+
+## Residues at poles
+
+- [Residue at a removable singularity and at a pole of order $n$](residue-at-a-removable-singularity-or-a-pole.md)
+- [Residue of $f/g$ at a simple zero of $g$](residue-of-a-quotient-at-a-simple-zero.md)

@@ -45,7 +45,6 @@ compatibility class.
 - [Phylogenetics](phylogenetics/README.md)
 - [Quantitative genetics](quantitative-genetics/README.md)
 - [Statistical genetics](statistical-genetics/README.md)
-- [Conservation genetics](conservation-genetics/README.md)
 - [Cancer genomics](cancer-genomics/README.md)
 
 ## Molecular, cellular and organ biology
@@ -77,7 +76,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Bioinformatics](bioinformatics/count-splitting-for-latent-variable-inference/bioinformatics-reading-guide.md): Count splitting for inference on latent variables.
 - [Statistical cancer genomics](cancer-genomics/cancer-genomics-reading-guide.md): Purity, ploidy and copy-number mixtures: what bulk tumour sequencing identifies.
 - [Coalescent theory](coalescent-theory/inverse-instantaneous-coalescence-rate/coalescent-theory-reading-guide.md): A pairwise coalescence hazard is not necessarily a population size.
-- [Conservation genetics](conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
+- [Conservation genetics](population-genetics/conservation-genetics/conservation-genetics-reading-guide.md): Census size, effective size and what kin-pair and temporal estimators count.
 - [Detecting selection](detecting-selection/selection-from-allele-frequency-time-series/detecting-selection-reading-guide.md): Selection estimates depend on what the frequency record observes.
 - [Epidemiologic inference](epidemiology/sensitivity-specificity-and-predictive-values/causal-inference-and-biostatistics/epidemiology-reading-guide.md): Causal estimands with competing events: total effects, elimination effects and doubly robust estimation.
 - [Mathematical neuroscience](mathematical-neuroscience/spiking-neurons-coding-learning-and-control/mathematical-neuroscience-reading-guide.md): Rates, interval laws and higher-order coordination: goodness of fit for spike-train models.
@@ -104,11 +103,11 @@ These articles explain what is being estimated, computed or proved. Their depend
 
 ### Physiology
 
-- [Cellular and cardiac electrophysiology](physiology/cellular-and-cardiac-electrophysiology-reading-guide.md): Ion-channel populations and electrical waves in tissue.
-- [Circulatory and microvascular hemodynamics](physiology/circulatory-and-microvascular-hemodynamics-reading-guide.md): From a pressure–flow law to a distributed vessel model.
-- [Endocrine and metabolic homeostasis](physiology/endocrine-and-metabolic-homeostasis-reading-guide.md): Adaptation of an equilibrium versus compensation of a trajectory.
-- [Gastrointestinal physiology](physiology/gastrointestinal-physiology-reading-guide.md): Peristaltic flow and entrainment of electrical rhythms.
-- [Hematopoietic and cellular homeostasis](physiology/hematopoietic-and-cellular-homeostasis-reading-guide.md): From age-structured populations to delay and renewal equations.
-- [Muscle and tissue biomechanics](physiology/muscle-and-tissue-biomechanics-reading-guide.md): Microstructural transport and macroscopic stress.
-- [Renal and epithelial transport](physiology/renal-and-epithelial-transport-reading-guide.md): Renal transport: forward balances and inverse spectral estimation.
-- [Respiratory physiology](physiology/respiratory-physiology-reading-guide.md): Bulk ventilation versus flow heterogeneity.
+- [Cellular and cardiac electrophysiology](physiology/electrophysiology/cellular-and-cardiac-electrophysiology-reading-guide.md): Ion-channel populations and electrical waves in tissue.
+- [Circulatory and microvascular hemodynamics](physiology/circulation/circulatory-and-microvascular-hemodynamics-reading-guide.md): From a pressure–flow law to a distributed vessel model.
+- [Endocrine and metabolic homeostasis](physiology/endocrine-feedback/endocrine-and-metabolic-homeostasis-reading-guide.md): Adaptation of an equilibrium versus compensation of a trajectory.
+- [Gastrointestinal physiology](physiology/gastrointestinal-physiology/gastrointestinal-physiology-reading-guide.md): Peristaltic flow and entrainment of electrical rhythms.
+- [Hematopoietic and cellular homeostasis](physiology/hematopoietic-and-cellular-homeostasis/hematopoietic-and-cellular-homeostasis-reading-guide.md): From age-structured populations to delay and renewal equations.
+- [Muscle and tissue biomechanics](physiology/muscle/muscle-and-tissue-biomechanics-reading-guide.md): Microstructural transport and macroscopic stress.
+- [Renal and epithelial transport](physiology/renal-and-epithelial-transport/renal-and-epithelial-transport-reading-guide.md): Renal transport: forward balances and inverse spectral estimation.
+- [Respiratory physiology](physiology/respiration/respiratory-physiology-reading-guide.md): Bulk ventilation versus flow heterogeneity.

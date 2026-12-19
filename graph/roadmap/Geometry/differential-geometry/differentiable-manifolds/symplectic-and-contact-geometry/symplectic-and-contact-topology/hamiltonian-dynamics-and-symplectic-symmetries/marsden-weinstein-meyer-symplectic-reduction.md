@@ -16,13 +16,13 @@ Assume that $G_\xi$ acts **freely and properly** on the level set $\mu^{-1}(\xi)
 - [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
 - [Regular level sets are manifolds](../../../differential-topology/regular-level-sets/is-manifold.md)
-- [Is Manifold quotient](../../../quotient-manifolds/is-manifold-quotient.md)
+- [Is Manifold quotient](../../../standard-examples/quotient-manifolds/is-manifold-quotient.md)
 
 ## Proof depends on
 
 - [Hamiltonian Lie group actions and equivariant moment maps](hamiltonian-group-action-and-moment-map.md)
 - [Regular level sets are manifolds](../../../differential-topology/regular-level-sets/is-manifold.md)
-- [Is Manifold quotient](../../../quotient-manifolds/is-manifold-quotient.md)
+- [Is Manifold quotient](../../../standard-examples/quotient-manifolds/is-manifold-quotient.md)
 
 ## Sources
 

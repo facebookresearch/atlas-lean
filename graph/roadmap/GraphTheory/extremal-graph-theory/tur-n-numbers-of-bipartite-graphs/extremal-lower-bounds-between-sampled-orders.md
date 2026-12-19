@@ -11,11 +11,6 @@ Erdős Problem #146 asks whether $\operatorname{ex}(n;H)\ll n^{2-1/r}$ for every
 - [Extremal number for one forbidden graph](../extremal-number-for-one-forbidden-graph.md)
 - [Pair-layer graphs](pair-layer-graphs.md)
 
-## Expansion
-
-The same argument gives the step for every $0<\beta<1$, every pair-layer graph of initial order at least $4$ and depth at least $1$, and every $\varepsilon>0$; derived here. More generally, and also derived here and not stated in the source: let $H$ be a fixed finite simple graph with no isolated vertex, and suppose natural orders $N_j$ tend to infinity with $N_{j+1}\le 2N_j$ for every sufficiently large $j$. If for some $\gamma>0$ one has $\operatorname{ex}(N_j;H)\ge N_j^\gamma$ for every sufficiently large $j$, then $\operatorname{ex}(n;H)\ge2^{-\gamma}n^\gamma$ for every sufficiently large natural $n$. The orders need not increase strictly: the first order above $n$ and the one before it bracket $n$.
-
 ## Sources
 
-- Claimed by OpenAI (unrefereed preprint): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), 2026.
-- Claimed statement: in the formal development in openai/ten-proofs at commit 94bc0feb, [the sampled orders tend to infinity](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18330-L18331), [consecutive sampled orders differ by at most a factor two](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18351-L18354), [bracketing a large order between consecutive sampled orders](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18401-L18407) and [the theorem whose proof ends with this step, `twoDegenerateExtremalCounterexample`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18441-L18453) (stated there for the formal development's fixed $\beta$, `midpointBeta`); its [padding transfer using absence of isolated vertices](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L18478-L18540) is a proof step.
+- Claimed by OpenAI (unrefereed preprint): OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), 2026 (not read; unverified).

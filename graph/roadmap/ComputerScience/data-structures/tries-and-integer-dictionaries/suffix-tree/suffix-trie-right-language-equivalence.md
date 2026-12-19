@@ -9,11 +9,11 @@ For an ordinary substring state $x$, each occurrence ending at a cut $j$ in $T$ 
 Statement prerequisites:
 
 - [Suffix trie](suffix-trie.md): final states, substring labels and the suffix links.
-- [Minimized DFA](../../../../TheoryOfComputation/regular-languages/minimization/minimal-deterministic-automaton/minimized-dfa.md): its reachable continuation languages are the states of the minimized automaton.
+- [Minimized DFA](../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/minimal-deterministic-automaton/minimized-dfa.md): its reachable continuation languages are the states of the minimized automaton.
 
 Proof prerequisites:
 
-- [Accessible separated DFAs are minimal](../../../../TheoryOfComputation/regular-languages/minimization/myhill-nerode-theorem/is-minimal-automaton-of-dfa-of-separated.md): the reachable quotient, completed by a rejecting sink when needed, separates the distinct continuation languages.
+- [Accessible separated DFAs are minimal](../../../../TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/myhill-nerode-theorem/is-minimal-automaton-of-dfa-of-separated.md): the reachable quotient, completed by a rejecting sink when needed, separates the distinct continuation languages.
 
 ## Sources
 

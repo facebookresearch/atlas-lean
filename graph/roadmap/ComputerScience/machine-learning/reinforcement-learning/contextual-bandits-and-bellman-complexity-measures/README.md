@@ -14,3 +14,6 @@
 - [Contextual bandits with online regression oracles](contextual-bandit-regression-oracle.md)
 - [Sample-efficient reinforcement learning under low Bellman eluder dimension](golf-bellman-eluder-regret.md)
 - [Optimal contextual bandits from online regression oracles](squarecb-regression-oracle-reduction.md)
+- [Linear bandits and posterior sampling](linear-bandits-and-posterior-sampling/README.md)
+- [Oracle-efficient contextual bandits](oracle-efficient-contextual-bandits/README.md)
+- [Structural conditions for sample-efficient exploration](structural-conditions-for-exploration/README.md)

@@ -4,12 +4,10 @@ Let $(R, \mathfrak m)$ be a Noetherian local ring of Krull dimension $d$. A *sys
 of $R$ is a sequence $x_1, \ldots, x_d$ of elements of $\mathfrak m$ that generates an ideal of
 definition, an ideal $I$ with $\sqrt I = \mathfrak m$.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings.
-
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 

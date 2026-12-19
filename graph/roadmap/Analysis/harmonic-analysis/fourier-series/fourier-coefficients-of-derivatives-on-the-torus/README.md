@@ -1,5 +1,7 @@
 # Fourier coefficients of derivatives on the torus
 
+- [Termwise calculus for real Fourier series](one-variable-series/README.md)
+
 ## Weighted Tail
 
 - [Lattice Energy](lattice-energy.md)
