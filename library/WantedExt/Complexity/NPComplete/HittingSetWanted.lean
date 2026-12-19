@@ -53,12 +53,4 @@ in polynomial time. -/
 public theorem_wanted hittingSet_mem_NP :
     hittingSetDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to HITTING SET.** The reduction is polynomial-time and preserves the decision on
-every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SP8]; Karp (1972). -/
-public theorem_wanted satDec_polyManyOneRed_hittingSet :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hittingSetDec
-
 end MetaMathlibExt.Complexity.NPComplete.HittingSet
