@@ -31,8 +31,10 @@ $$
 
 ## Proof depends on
 
-- [Risk bounds and classification with a fixed Gaussian kernel penalty](fixed-penalty-gaussian-risk-bounds.md): the excess-risk inequality of Lemma 7 and the hinge minimizer in (64) for positive labels (§8.1).
+- [Inclusion of the Gaussian kernel space in $L^2$](gaussian-rkhs-inclusion-in-l2.md)
+- [Population minimizer for positive-label hinge loss](positive-label-hinge-minimizer.md)
+- [Excess hinge risk controls the one-class score error](one-class-excess-hinge-risk.md)
 
 ## Sources
 
-- R. Vert and J.-P. Vert, [*Consistency and Convergence Rates of One-Class SVMs and Related Algorithms*](https://jmlr.org/papers/volume7/vert06a/vert06a.pdf), Journal of Machine Learning Research 7 (2006), §2, pp. 819–821 (standing assumptions and Theorem 3), Lemma 7 and Theorem 8, p. 823, p. 824 (bandwidth), equation (64), p. 846, and §8.1, p. 849.
+- R. Vert and J.-P. Vert, [*Consistency and Convergence Rates of One-Class SVMs and Related Algorithms*](https://jmlr.org/papers/volume7/vert06a/vert06a.pdf), Journal of Machine Learning Research 7 (2006), §2, pp. 819–821 (standing assumptions and Theorem 3), Lemma 7 and Theorem 8, p. 823, p. 824 (bandwidth), Lemma 11(1), equation (13), p. 825, equation (64), p. 846, and §8.1, p. 849.
