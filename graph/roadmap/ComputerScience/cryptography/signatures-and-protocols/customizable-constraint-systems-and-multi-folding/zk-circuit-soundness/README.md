@@ -23,3 +23,4 @@ Relational witness semantics, completeness, soundness, and determinism of R1CS a
 - [Soundness of random linear combination batching of circuit constraints](schwartz-zippel-gate-batching-soundness.md)
 - [Symbolic and SMT uniqueness verification for arithmetic circuits](symbolic-and-smt-uniqueness-verification.md)
 - [Compositional soundness of hierarchical ZK circuit compilers and gadget libraries](compositional-zk-circuit-verification-framework.md)
+- [Constraint relation for a square-root hint followed by scaling](square-root-hint-constraint-relation.md)

@@ -11,7 +11,7 @@ Consider a hierarchical zero-knowledge circuit program built by composing sub-ci
 
 ## Expansion
 
-Decompose into (i) formal wire-linking and precondition-discharge rules for composing relational constraint systems $\mathcal{C}_1 \circ \mathcal{C}_2$ with disjoint auxiliary witnesses, (ii) preservation of completeness and soundness across circuit compiler lowering passes (witness generation vs constraint emission, linear constraint inlining, and Plonkish layout assignment), (iii) explicit interface invariants linking lookup-table multiplicity budgets ($n < p$) and non-native limb envelopes to field parameters, and (iv) machine-checked composition of circuit soundness with polynomial-IOP knowledge soundness and strong Fiat–Shamir compilation.
+The square-root hint relation gives a concrete example of the distinction between witness generation and constraint emission. The general development still requires wire-linking and precondition-discharge rules for components with disjoint auxiliary witnesses; preservation of soundness and completeness through lowering, including linear inlining and Plonkish layout; explicit field-parameter bounds for lookup multiplicities and non-native limbs; and a machine-checked reduction connecting circuit soundness, polynomial-IOP knowledge soundness, commitment binding, and strong Fiat–Shamir.
 
 ## Depends on
 
@@ -22,6 +22,7 @@ Decompose into (i) formal wire-linking and precondition-discharge rules for comp
 - [Soundness of chunked lookup-table range checks](lookup-based-range-check-soundness.md)
 - [Round-by-round soundness of multi-round Fiat–Shamir transcripts](state-restoration-soundness-of-algebraic-iops.md)
 - [Symbolic and SMT uniqueness verification for arithmetic circuits](symbolic-and-smt-uniqueness-verification.md)
+- [Constraint relation for a square-root hint followed by scaling](square-root-hint-constraint-relation.md)
 
 ## Proof depends on
 
