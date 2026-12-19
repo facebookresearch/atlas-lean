@@ -19,6 +19,8 @@
 - [Scalar exponential solution](scalar-exp-solution.md)
 - [Diagonal linear system](diagonal-exp-solution.md)
 
-## Planar first integrals
+## First integrals
+
+- [First integrals from a vanishing Lie derivative](first-integrals-from-a-vanishing-lie-derivative.md)
 
 - [Planar first integrals by integrating factors](planar-first-integrals-by-integrating-factors/README.md)
