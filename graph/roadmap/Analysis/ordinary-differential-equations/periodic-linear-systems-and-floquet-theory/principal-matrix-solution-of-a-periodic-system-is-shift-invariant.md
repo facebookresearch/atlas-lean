@@ -1,20 +1,12 @@
 # Shift invariance of the principal matrix solution of a periodic linear system
 
-Let $n \ge 1$ and $T > 0$, and let $A : \mathbb{R} \to \mathbb{R}^{n \times n}$ be continuous and $T$-periodic, $A(t + T) = A(t)$ for every $t \in \mathbb{R}$. For $t_0 \in \mathbb{R}$ let $\Pi(\cdot, t_0) : \mathbb{R} \to \mathbb{R}^{n \times n}$ be the principal matrix solution of $\dot x = A(t) x$ at $t_0$, the solution of $\partial_t \Pi(t, t_0) = A(t)\, \Pi(t, t_0)$ with $\Pi(t_0, t_0) = I$, so that $t \mapsto \Pi(t, t_0) x_0$ is the solution with value $x_0$ at $t_0$.
+Let $n \ge 1$ and $T > 0$, and let $A : \mathbb{R} \to \mathbb{R}^{n \times n}$ be continuous and $T$-periodic, $A(t + T) = A(t)$ for every $t \in \mathbb{R}$. Let $t_0 \in \mathbb{R}$, and let $\Phi_1, \Phi_2 : \mathbb{R} \to \mathbb{R}^{n \times n}$ be differentiable with $\Phi_1'(t) = A(t)\, \Phi_1(t)$ and $\Phi_2'(t) = A(t)\, \Phi_2(t)$ for every $t \in \mathbb{R}$, $\Phi_1(t_0) = I$ and $\Phi_2(t_0 + T) = I$: principal matrix solutions of $\dot x = A(t) x$ at $t_0$ and at $t_0 + T$.
 
-Then for all $t, t_0 \in \mathbb{R}$,
+Then for every $t \in \mathbb{R}$,
 
 $$
-\Pi(t + T, t_0 + T) = \Pi(t, t_0).
+\Phi_2(t + T) = \Phi_1(t).
 $$
-
-## Depends on
-
-- [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the principal matrix solution $\Pi(\cdot, t_0)$.
-
-## Proof depends on
-
-- [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): uniqueness of the solution of the matrix initial value problem.
 
 ## Sources
 
