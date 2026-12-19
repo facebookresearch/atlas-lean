@@ -1,17 +1,6 @@
 # Uniform closure of a function algebra
 
-Let $X$ be a compact metric space and let $K$ be $\mathbb R$ or $\mathbb C$. If $A$ is a function algebra over $K$ contained in $C(X,K)$, its closure in the uniform metric on $C(X,K)$ is again a function algebra over $K$.
-
-## Depends on
-
-- [Real and complex function algebras](algebra-of-functions.md)
-- [Compact space](../../topological-spaces/compact-space.md)
-- [Continuous map between topological spaces](../../topological-spaces/continuous-map.md)
-- [Closure of a subset](../../topological-spaces/open-and-closed-sets/closure-of-subset.md)
-
-## Proof depends on
-
-None.
+Let $X$ be a [compact](../../topological-spaces/compact-space.md) metric space and let $K$ be $\mathbb R$ or $\mathbb C$. If $A$ is a [function algebra](algebra-of-functions.md) over $K$ contained in $C(X,K)$, the set of [continuous maps](../../topological-spaces/continuous-map.md) $X\to K$, its [closure](../../topological-spaces/open-and-closed-sets/closure-of-subset.md) in the uniform metric on $C(X,K)$ is again a function algebra over $K$.
 
 ## Sources
 
