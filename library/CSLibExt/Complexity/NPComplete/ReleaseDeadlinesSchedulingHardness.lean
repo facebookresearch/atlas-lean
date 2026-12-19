@@ -50,12 +50,20 @@ some sublist of the doubled weights sums to `t`, which is equivalent to `Partiti
 (handling odd totals without truncating division, as well as empty instances and zero-duration
 jobs). Undecodable bitstrings are sent to `[true]`, which fails decoding.
 
-The target statement cites J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of
-machine scheduling problems", *Annals of Discrete Mathematics* 1 (1977), 343-362 (strong
-NP-hardness of nonpreemptive `1 | r_j | L_max`; feasibility is `L_max <= 0`) (not read;
-unverified). Because `releaseDeadlinesSchedulingDec` uses the canonical binary encoding of natural
-numbers, ordinary NP-hardness from binary PARTITION suffices here, so the proof reduces from
-binary PARTITION rather than following a strong NP-hardness construction.
+This module proves ordinary NP-hardness under binary encoding, not NP membership and not a unary
+or strong NP-hardness result. The unit-separator construction (`r_n = b`, `p_{n1} = 1`,
+`d_n = b + 1`, with the remaining jobs having `r_j = 0`, `p_{j1} = a_j`, `d_j = A + 1` and
+lateness bound `y = 0`) is from the binary `KNAPSACK` reduction of Brucker, Lenstra, and
+Rinnooy Kan (1975, Theorem 4(c), pp. 16-17, and Figure 4, p. 17), specialized here to doubled
+binary `PARTITION` (`2 * a_j`, `A = 2 * t`, `b = t`).
+
+## References
+
+* [P. Brucker, J. K. Lenstra, and A. H. G. Rinnooy Kan, *Complexity of Machine Scheduling
+  Problems* (Report BW 43/75, Theorem 4(c), pp. 16-17; Figure 4, p. 17)][brucker1975scheduling].
+* [J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, *Complexity of Machine Scheduling
+  Problems* (Annals of Discrete Mathematics 1 (1977), pp. 343-362)][lenstra1977scheduling]
+  (not read; unverified).
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ReleaseDeadlinesScheduling
@@ -723,5 +731,35 @@ public theorem satDec_polyManyOneRed_releaseDeadlinesScheduling :
     ⟨transformSS ∘ Partition.reduceToSubsetSum,
       Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyTransformSS,
       reduce_correct⟩
+
+/-! ### Direct check of emitted jobs on an even-total no-instance -/
+
+-- `[3, 1]` has even total `4` and is not partitionable; the reduction emits the separator
+-- `(1, 4, 5)` and doubled item jobs `(6, 0, 9)`, `(2, 0, 9)`, which are rejected.
+example :
+    transformSS (Partition.reduceToSubsetSum (bitEncode ([3, 1] : List ℕ))) =
+      bitEncode ([(1, 4, 5), (6, 0, 9), (2, 0, 9)] : ReleaseDeadlinesSchedulingInstance) ∧
+    bitDecode (α := ReleaseDeadlinesSchedulingInstance)
+      (transformSS (Partition.reduceToSubsetSum (bitEncode ([3, 1] : List ℕ)))) =
+      some [(1, 4, 5), (6, 0, 9), (2, 0, 9)] ∧
+    releaseDeadlinesSchedulingDec
+      (transformSS (Partition.reduceToSubsetSum (bitEncode ([3, 1] : List ℕ)))) = false := by
+  have hred : transformSS (Partition.reduceToSubsetSum (bitEncode ([3, 1] : List ℕ))) =
+      bitEncode ([(1, 4, 5), (6, 0, 9), (2, 0, 9)] : ReleaseDeadlinesSchedulingInstance) := by
+    rw [Partition.reduceToSubsetSum, bitDecode_bitEncode]
+    exact transformSS_encodeSS [6, 2] 4 (Or.inl (by simp))
+  refine ⟨hred, ?_, ?_⟩
+  · rw [hred, bitDecode_bitEncode]
+  · rw [← reduce_correct]
+    classical
+    simp only [Partition.partitionDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+    rintro ⟨s, hs, hsum⟩
+    rcases List.sublist_cons_iff.mp hs with h1 | ⟨t, rfl, h1⟩
+    · rcases List.sublist_cons_iff.mp h1 with h2 | ⟨u, rfl, h2⟩
+      · cases List.sublist_nil.mp h2; simp at hsum
+      · cases List.sublist_nil.mp h2; simp at hsum
+    · rcases List.sublist_cons_iff.mp h1 with h2 | ⟨u, rfl, h2⟩
+      · cases List.sublist_nil.mp h2; simp at hsum
+      · cases List.sublist_nil.mp h2; simp at hsum
 
 end MetaMathlibExt.Complexity.NPComplete.ReleaseDeadlinesScheduling
