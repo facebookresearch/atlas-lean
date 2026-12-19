@@ -13,3 +13,5 @@ Combinations of description logics with linear-time or branching-time temporal l
 - [Subsumption over general TBoxes is undecidable in several branching-time EL fragments](ctl-el-general-tbox-subsumption-undecidable.md)
 - [Branching-time ALC with rigid roles is decidable but nonelementary over acyclic TBoxes](ctl-alc-acyclic-tbox-nonelementary.md)
 - [The temporal description logic TEL◯](tel-next/README.md)
+- [Eventuality-only branching-time ALC with rigid roles is nonelementary over the empty TBox](ctl-alc-ef-empty-tbox-nonelementary.md)
+- [Next-only branching-time ALC with rigid roles is nonelementary over the empty TBox](ctl-alc-ex-empty-tbox-nonelementary.md)
