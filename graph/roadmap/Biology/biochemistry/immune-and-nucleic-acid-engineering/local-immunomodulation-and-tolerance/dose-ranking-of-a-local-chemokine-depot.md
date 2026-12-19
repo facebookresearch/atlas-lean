@@ -20,6 +20,7 @@ Graduate level. The page is a corrective to dose-escalation intuition imported f
 - [Regulatory T cells and the logic of local tolerance](./regulatory-t-cells-and-peripheral-tolerance.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
 - [Kaplan-Meier survival estimate](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Observed graft-survival fraction at a fixed horizon](./observed-graft-survival-fraction-at-a-fixed-horizon.md)
 
 ## Proof depends on
 
@@ -27,7 +28,7 @@ None.
 
 ## Expansion
 
-Making this precise would require: a spatial description of the chemokine profile produced by a depot of given size and release rate, which needs transport prerequisites; a response that depends on gradient steepness rather than concentration alone, if an interior optimum is to be explained; enough dose levels to estimate a response surface rather than rank three points; and survival analysis reported on a common horizon with its censoring structure stated.
+The fixed-horizon fraction makes the reported six-of-eight count precise; the other arms’ reported means do not give their fractions at that horizon. Comparing the arms at a common horizon still requires follow-up and censoring information for each arm. Estimating a response surface requires more loading levels, and a gradient-based explanation would require a spatial transport description and evidence that response depends on gradient steepness rather than concentration alone.
 
 ## Sources
 

@@ -9,3 +9,4 @@ Acting on the immune system at one tissue site: regulatory T cell recruitment an
 - [Recruit and expand: a two-signal local strategy for Treg](./recruit-and-expand-local-treg-strategy.md)
 - [Regulatory T cells and the logic of local tolerance](./regulatory-t-cells-and-peripheral-tolerance.md)
 - [Dosing and sampling the same tissue site with one platform](./theranostic-microneedle-sampling.md)
+- [Observed graft-survival fraction at a fixed horizon](observed-graft-survival-fraction-at-a-fixed-horizon.md)
