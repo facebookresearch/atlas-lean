@@ -15,7 +15,7 @@ Conventions: there are only countably many number fields up to isomorphism, so a
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 - [Diophantine subsets of a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
-- [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md)
+- [The field of p-adic numbers](../../p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -12,3 +12,7 @@ Approximating reals by rationals or algebraics, Roth and subspace theorems, line
 - [Values of harmonic subseries](values-of-harmonic-subseries/README.md)
 - [Weighted badly approximable pairs](weighted-badly-approximable-pairs/README.md)
 - [Stereographic snapping to rational points of `S^1` and `S^3`](stereographic-snapping-to-rational-points-of-s-1/README.md)
+- [Dirichlet's bound for a linear form](exists-int-vector-abs-linear-form-sub-lt.md)
+- [Sharpness of Hurwitz's constant at the golden ratio](finite-golden-ratio-approximants.md)
+- [Irrationality exponents](irrationality-exponent/README.md)
+- [Unimodular invariance of the classical Lagrange value](lagrange-value-unimodular.md)
