@@ -1,21 +1,14 @@
 # Fourth moments decay along expander walks
 
-Let $G$ be a regular multigraph on a finite vertex set with walk operator $W$ and spectral expansion $\lambda = \lambda(G)$. For every $f : V \to \mathbb{R}$ with $\mathbb{E}_v f(v) = 0$ and all $s, t \ge 0$,
+Let $G$ be a regular multigraph on a finite vertex set $V$, given by a rotation map with a finite set of edge labels at each vertex, let $W$ be its [normalized walk operator](../../graph-families-and-operations/expander-graph-operations/walk-operator.md) (the zero operator when the degree is zero) and $\lambda = \lambda(G)$ its absolute [spectral expansion](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md). Write $\mathbb{E}_v$ for the average over the vertices, taken as zero when $V$ is empty.
 
-$$\mathbb{E}_v \bigl(W^{s+t} f\bigr)(v)^4 \le \bigl(\lambda^{4s} + \lambda^{2t}\bigr)\, \mathbb{E}_v f(v)^4, \qquad\text{in particular}\qquad \mathbb{E}_v (W^{2t} f)^4 \le 2\lambda^{2t}\, \mathbb{E}_v f^4.$$
+1. For every $f : V \to \mathbb{R}$, $\mathbb{E}_v (Wf)(v)^4 \le \mathbb{E}_v f(v)^4$: $W$ never increases fourth moments.
+2. For every $f : V \to \mathbb{R}$ with $\mathbb{E}_v f(v) = 0$ and all integers $s, t \ge 0$,
 
-## Remarks
-
-Moreover $W$ never increases fourth moments. This is the $L^4$ contraction of a reversible Markov operator with a spectral gap, obtained without interpolation.
-
-Jensen's inequality gives $(Wf)^2 \le W(f^2)$ pointwise. Put $g = W^s f$; then $(W^t g)^4 \le (W^t g^2)^2$, and $g^2$ is its mean $m = \mathbb{E} g^2 \le \lambda^{2s}\mathbb{E} f^2$ plus a mean-zero part whose second moment $W^t$ shrinks by $\lambda^{2t}$. Combining with $(\mathbb{E} f^2)^2 \le \mathbb{E} f^4$ gives the bound.
-
-## Depends on
-
-- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
-- [Normalized Walk](../../graph-families-and-operations/expander-graph-operations/walk-operator.md)
+    $$\mathbb{E}_v \bigl(W^{s+t} f\bigr)(v)^4 \le \bigl(\lambda^{4s} + \lambda^{2t}\bigr)\, \mathbb{E}_v f(v)^4, \qquad\text{and}\qquad \mathbb{E}_v \bigl(W^{2t} f\bigr)(v)^4 \le 2\lambda^{2t}\, \mathbb{E}_v f(v)^4.$$
 
 ## Sources
 
+- D. Rudolf, *Explicit error bounds for Markov chain Monte Carlo*, arXiv:1108.3201v2, §2.1, Lemma 2.6, p. 15, the one-step $L^4$ contraction for a transition matrix with a stationary distribution. The two decay bounds for mean-zero functions and the cases of degree zero or no vertices are derived here.
 - S. Hoory, N. Linial, A. Wigderson, "Expander Graphs and Their Applications", Bulletin of the American Mathematical Society, 2006 (not read; unverified).
 - S. P. Vadhan, "Pseudorandomness", Foundations and Trends in Theoretical Computer Science, 2012.
