@@ -56,6 +56,10 @@ The source's claims beyond the statement above.
 
 - De Bortoli conjectures that additional assumptions on $\mathcal M$ improve the dependence on $1/\varepsilon$ from exponential to polynomial, and his Theorem 3 assumes a Hessian bound to obtain it (not read; unverified).
 
+## Related topics
+
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md): the continuous-time comparison with a full-horizon reverse SDE and a Lipschitz score field, which this result does not reduce to directly.
+
 ## Sources
 
 - V. De Bortoli, *Convergence of denoising diffusion models under the manifold hypothesis*, Transactions on Machine Learning Research (2022), Theorem 1 and equation (5), Sections 2 and 3, <https://openreview.net/forum?id=MhK5aXo3gB> (not read; unverified), for the statement and the recursion.
