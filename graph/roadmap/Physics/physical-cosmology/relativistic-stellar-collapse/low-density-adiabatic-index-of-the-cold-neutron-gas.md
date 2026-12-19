@@ -14,11 +14,10 @@ In particular, for any $4/3<\gamma_1<5/3$ one has $n p'(n)/p(n)\ge\gamma_1$ for 
 ## Depends on
 
 - [Equation of state of a cold ideal neutron gas](ideal-neutron-gas-equation-of-state.md)
-- [Regular-centre solutions of the Tolman–Oppenheimer–Volkoff equations](../../astrophysics/compact-stars/regular-centre-solution-of-the-tov-equations.md)
 
 ## Proof depends on
 
-- [Equation of state of a cold ideal neutron gas](ideal-neutron-gas-equation-of-state.md)
+None
 
 ## Sources
 

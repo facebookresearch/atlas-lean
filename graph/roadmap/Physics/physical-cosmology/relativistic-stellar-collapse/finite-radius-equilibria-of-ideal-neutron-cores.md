@@ -30,11 +30,11 @@ For comparison, Antoniadis et al. (2013, abstract) report a pulsar mass of $(2.0
 ## Depends on
 
 - [Equation of state of a cold ideal neutron gas](ideal-neutron-gas-equation-of-state.md)
-- [Low-density adiabatic index of the cold neutron gas](low-density-adiabatic-index-of-the-cold-neutron-gas.md)
-- [Regular-centre solutions of the Tolman–Oppenheimer–Volkoff equations](../../astrophysics/compact-stars/regular-centre-solution-of-the-tov-equations.md)
 
 ## Proof depends on
 
+- [Low-density adiabatic index of the cold neutron gas](low-density-adiabatic-index-of-the-cold-neutron-gas.md)
+- [Regular-centre solutions of the Tolman–Oppenheimer–Volkoff equations](../../astrophysics/compact-stars/regular-centre-solution-of-the-tov-equations.md)
 - [Tolman–Oppenheimer–Volkoff stars with stiff low-density matter have finite radius](../../astrophysics/compact-stars/tov-stars-with-stiff-low-density-matter-have-finite-radius.md)
 - [Local Buchdahl bound for Tolman–Oppenheimer–Volkoff stars](../../astrophysics/compact-stars/local-buchdahl-bound-for-tov-stars.md)
 
