@@ -21,12 +21,28 @@ Graduate. Due to Lieb, following Gilbert and Harriman; it shows that the constra
 
 ## Proof depends on
 
+
 - [Sobolev embedding theorem (Morrey regime)](../../../Analysis/function-spaces/sobolev-embedding-theorem/sobolev-embedding.md)
 - [Overlap of two Slater determinants](../slater-determinants-and-second-quantization/overlap-of-two-slater-determinants.md), for normalization of the determinant of the constructed orthonormal orbitals.
+- [Harriman–Lieb orbitals](harriman-lieb-orbitals.md)
+- [Orthonormality of Harriman–Lieb orbitals](harriman-lieb-orbital-orthonormality.md)
+- [Hoffmann–Ostenhof inequality for electron wavefunctions](hoffmann-ostenhof-inequality.md)
 
 ## Expansion
 
-Harriman–Lieb construction: let $m(x)=\iint\rho(x,y,z)\,dy\,dz$ and $\theta(x)=\frac{2\pi}{N}\int_{-\infty}^{x}m(t)\,dt$, and set $\phi_k(r)=\sqrt{\rho(r)/N}\,e^{ik\theta(x)}$ for $k=0,1,\dots,N-1$. Then $\sum_k|\phi_k|^2=\rho$, and orthonormality follows from $\int\frac{\rho}{N}e^{i(k-l)\theta(x)}dr=\frac1N\int m(x)e^{i(k-l)\theta(x)}dx=\delta_{kl}$ by the change of variables $u=\theta(x)$ (the pushforward of $m\,dx$ is Lebesgue measure on $[0,2\pi)$ times $N/2\pi$, so flat portions of $\theta$ need no invertibility). For regularity, applying the $L^2(\mathbb R^2)$ norm to $\sqrt\rho(x,\cdot)$ gives $\sqrt m\in H^1(\mathbb R)$; the linked Sobolev embedding with $n=k=1$, $p=2$, $r=0$, $\alpha=1/4$ makes $\sqrt m$ Hölder continuous, and a uniformly continuous function in $L^2(\mathbb R)$ is bounded, so $m$ is bounded and $\theta$ is Lipschitz, and the Leibniz and chain rules give $\phi_k\in H^1$ with $\nabla\phi_k=e^{ik\theta}(\nabla\sqrt{\rho/N}+ik\theta'(x)\sqrt{\rho/N}\,e_x)$. The determinant has norm one by the [overlap formula](../slater-determinants-and-second-quantization/overlap-of-two-slater-determinants.md), since its Gram matrix is the identity. It has finite kinetic energy by the tensor-product rule. Converse (Hoffmann-Ostenhof): for each particle $i$ write $\rho_i(x)=\sum_s\int|\Psi_s|^2\prod_{j\ne i}dx_j$; taking the $L^2$ norm of $\Psi$ in the other variables gives $|\nabla\sqrt{\rho_i}|^2\le\sum_s\int|\nabla_{x_i}\Psi_s|^2\prod_{j\ne i}dx_j$, and the Euclidean-norm inequality for $\sqrt{\rho}=\|(\sqrt{\rho_1},\dots,\sqrt{\rho_N})\|$ gives $\int|\nabla\sqrt\rho|^2\le\sum_i\int|\nabla\sqrt{\rho_i}|^2$, bounded by $2T$ under the kinetic-energy convention $T=\frac12\sum_i\sum_s\int_{\mathbb R^{3N}}|\nabla_{x_i}\Psi_s|^2$. Missing prerequisites on the graph: weak derivatives of $L^2$-norm maps, the weak chain rule with Lipschitz phases, the tensor-product rule, and the Hoffmann-Ostenhof inequality.
+Use the [Harriman–Lieb orbitals](harriman-lieb-orbitals.md). Each squared modulus is $\rho/N$, so their sum is $\rho$. The [orthonormality lemma](harriman-lieb-orbital-orthonormality.md) comes from integrating out $y,z$ to obtain $N^{-1}\int_{\mathbb R}m(x)e^{i(k-\ell)\theta(x)}\,dx$. The pushforward of $m(x)\,dx$ by $\theta$ is $N/(2\pi)$ times Lebesgue measure on $[0,2\pi)$, so substituting $u=\theta(x)$ gives the Fourier integral $\delta_{k\ell}$ without requiring invertibility on flat portions.
+
+For orbital regularity, the weak derivative estimate for the $L^2(\mathbb R^2)$ norm of $\sqrt{\rho}(x,\cdot)$ gives $\sqrt m\in H^1(\mathbb R)$. The linked Sobolev embedding with $n=k=1$, $p=2$, $r=0$, and $\alpha=1/4$ gives a Hölder continuous representative. Uniform continuity and square integrability imply boundedness of $\sqrt m$, so $m$ is essentially bounded and $\theta$ is Lipschitz. The weak product rule and the chain rule for the Lipschitz phase give $\phi_k\in H^1$ and
+
+$$
+\nabla\phi_k=e^{ik\theta}\left(\nabla\sqrt{\rho/N}+ik\theta'(x)\sqrt{\rho/N}\,e_x\right),
+$$
+
+where $e_x$ is the unit vector in the first coordinate direction. Assign spin up to every orbital. The linked determinant overlap formula gives norm one because the Gram matrix is the identity. The one-particle density of this determinant is the sum of the squared orbital moduli. Its finite kinetic energy uses the weak tensor-product derivative rule.
+
+The converse uses the [Hoffmann–Ostenhof inequality](hoffmann-ostenhof-inequality.md). In the norm-map argument for that inequality, write $\rho_i(r_i)=\sum_s\int|\Psi_s|^2\prod_{j\ne i}dr_j$ for $1\le i\le N$, with $s$ ranging over all spin tuples. The weak derivative bound for the $L^2$ norm in the other spatial variables and all spin variables gives $|\nabla\sqrt{\rho_i}|^2\le\sum_s\int|\nabla_{r_i}\Psi_s|^2\prod_{j\ne i}dr_j$ almost everywhere. Taking the Euclidean norm of $(\sqrt{\rho_1},\ldots,\sqrt{\rho_N})$ gives $\sqrt\rho$ for $\rho=\sum_i\rho_i$; the corresponding norm derivative bound gives $\int_{\mathbb R^3}|\nabla\sqrt\rho|^2\le\sum_i\int_{\mathbb R^3}|\nabla\sqrt{\rho_i}|^2\le 2T$, where $T=\tfrac12\sum_{i=1}^N\sum_s\int_{\mathbb R^{3N}}|\nabla_{r_i}\Psi_s|^2$.
+
+The remaining graph prerequisites are the weak derivatives of the $L^2$ and Euclidean norm maps, the weak product and Lipschitz-phase chain rules, and the weak tensor-product derivative rule.
 
 ## Sources
 
