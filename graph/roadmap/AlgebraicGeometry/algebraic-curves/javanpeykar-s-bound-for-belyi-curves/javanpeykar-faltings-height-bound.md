@@ -35,10 +35,10 @@ $J$ is isomorphic to $J(C)$ with its group law, and $h_F(J) = h_F(J(C)) = h_{\ma
 - [Bost's lower bound for the Faltings height](../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
   for the lower bound (Javanpeykar's Lemma 2.4.4), applied to the Jacobian, of dimension $g$ by
   [the Jacobian has dimension equal to the genus](../jacobians-of-curves/smooth-of-relative-dimension-genus.md)
-- [Arakelov invariants bounded by the height of a non-Weierstrass point](arakelov-invariants-and-a-non-weierstrass-point.md),
+- [Arakelov invariants bounded by the height of a non-Weierstrass point](arakelov-invariants/arakelov-invariants-and-a-non-weierstrass-point.md),
   for $h_{\mathrm{Fal}}(X) \le \frac12 g(g+1) h(b) + \log \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b)$
-- [A non-Weierstrass point of bounded height on a Belyi curve](non-weierstrass-point-of-bounded-height.md)
-- [Bound for the Wronskian differential of a Belyi cover](wronskian-bound-for-belyi-covers.md)
+- [A non-Weierstrass point of bounded height on a Belyi curve](weierstrass-points-and-wronskians/non-weierstrass-point-of-bounded-height.md)
+- [Bound for the Wronskian differential of a Belyi cover](weierstrass-points-and-wronskians/wronskian-bound-for-belyi-covers.md)
 
 The upper bound follows, as in Javanpeykar's §4.6, p. 123: with $h(b) \le 6378033 \deg_B(X)^5 / g$
 and $\log \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b) \le 6378028 \, g \deg_B(X)^5$,

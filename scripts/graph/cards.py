@@ -36,9 +36,8 @@ page, `planned`. With --base-ledger (a folder holding the base commit's card-mov
 scripts/ does), --base-links (the base commit's graph/links/) and --renames (`git diff --name-status -M BASE HEAD
 -- graph/roadmap`), the ledger is held to the base's (base_problems, guard) and every change since the base commit
 is checked against the rows of the fragments the base does not have. Run with a Python that has Autoform and the
-site's Markdown extensions installed (see blueprint-pages.yml).
+site's Markdown extensions installed (AutoformBot's locked environment has them).
 
-The wiki job runs rollup the same way before render, for the card data the site shows (website/hooks/card_pages.py):
 rollup removes its output first and writes it, whole, only once the check passed, so an error leaves no card data.
 
 The move ledger is the frozen scripts/card-moves.jsonl, then the fragments of scripts/card-moves.d/, one per change,
@@ -50,7 +49,7 @@ certifies the present snapshot only. With --base, the commit the checkout is com
 a pull request's merge parent), it also holds the ledger to that commit's ledger (base_problems, guard), and no
 more: whether every change since that commit has its row is the strict check's, with --base-ledger, --base-links and
 --renames. The receipt is the same either way. A missing frozen file is an error, an empty one has no row. It reads
-each input file once, removes its output first, and on success writes, whole, the receipt website/hooks/card_pages.py
+each input file once, removes its output first, and on success writes, whole, the receipt the site's build
 keeps the moved addresses with: the commit, the digest of the ledger's files (card_moves.digest) and of the links
 folder's (links_digest), which bind the receipt to the very inputs checked; the cards, by id, with their folders
 (`cards_complete` says whether that lists them all: a card is listed only with an article id no other article has
@@ -66,7 +65,6 @@ own row links no Lean declaration; they are data only, and nothing else here rea
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import os
 import re
@@ -95,7 +93,7 @@ else:
 OWN = "org.atlas-wiki"
 AUTOFORM = "org.autoform"
 SCHEMA = "atlas-cards/v1"
-# The receipt of the moves command, which website/hooks/card_pages.py reads; and the links folder's defaults file
+# The receipt of the moves command, which the site's build reads; and the links folder's defaults file
 # (Autoform's annotations._DEFAULTS), which the receipt's digest of the annotations covers.
 MOVES_SCHEMA = "atlas-card-moves/v3"
 LINKS_DEFAULTS = "_defaults.json"
@@ -1239,16 +1237,12 @@ _HOOK: list = []
 
 
 def site_hook():
-    """website/hooks/card_pages.py beside this script's folder, which MkDocs loads by path: the module, loaded once, or
-    None when it cannot be loaded."""
+    """How the site leads a moved address on: autoform_cli.moved (its ledger, its Pages and its routes), imported
+    once, or None when it cannot be imported."""
     if not _HOOK:
         try:
-            path = Path(__file__).resolve().parents[2] / "website" / "hooks" / "card_pages.py"
-            spec = importlib.util.spec_from_file_location("atlas_cards_site_hook", path)
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-        except Exception:  # noqa: BLE001 - said by the caller: what the hook does cannot be told
+            from autoform_cli import moved as module
+        except Exception:  # noqa: BLE001 - said by the caller: what the site does cannot be told
             module = None
         _HOOK.append(module)
     return _HOOK[0]
@@ -1277,7 +1271,7 @@ def withheld(graph, path: Path) -> bool:
 
 def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
     """Render's search index of the checkout's roadmap as pinned Autoform writes it, by id, with each entry's kind and
-    a folder page's document, the entries website/hooks/card_pages.py's Pages reads, built from Autoform's own graph of
+    a folder page's document, the entries autoform_cli.moved's Pages reads, built from Autoform's own graph of
     the checkout (``graph``, or load_graph) as render builds its index from it: the articles in a folder whose folder
     page says `published: false`, that folder's own page included, are left out (withheld), as render leaves them out of
     the site; of the others, a folder page is a scope when another of them has it as its parent, or else a node whose
@@ -1298,14 +1292,14 @@ def render_index(root: str = "roadmap", graph=None) -> dict[str, dict]:
 
 
 def site_routes(files: card_moves.Files, annotations: dict[Path, dict], graph=None) -> tuple[dict | None, str | None]:
-    """The routes the site hook keeps for the ledger ``files`` once the checkout is built: website/hooks/card_pages.py's
-    own routes (history()), with render's index as render_index gives it from Autoform's graph of the checkout
-    (``graph``, or load_graph), the site source being the roadmap but for the folders render leaves out (withheld), and
-    each retirement's final replacement where the annotations put it; by kind and old address, the page or folder each
-    leads to, and None; or None and why they cannot be told."""
+    """The routes the site keeps for the ledger ``files`` once the checkout is built: autoform_cli.moved's routes
+    (history()), as site_hook has them, with render's index as render_index gives it from Autoform's graph of the
+    checkout (``graph``, or load_graph), the site source being the roadmap but for the folders render leaves out
+    (withheld), and each retirement's final replacement where the annotations put it; by kind and old address, the
+    page or folder each leads to, and None; or None and why they cannot be told."""
     hook = site_hook()
     if hook is None:
-        return None, "the site hook, website/hooks/card_pages.py, cannot be loaded"
+        return None, "the site's routes, autoform_cli.moved, cannot be imported"
     try:
         graph = load_graph() if graph is None else graph
     except Exception as error:  # noqa: BLE001 - said, not raised: Autoform refuses the wiki, as check() says too
@@ -2118,7 +2112,7 @@ def links_snapshot() -> dict[str, bytes | None]:
 
 def links_digest(files: dict[str, bytes | None]) -> str:
     """The digest of a links folder as read (links_snapshot), which the moves receipt records and
-    website/hooks/card_pages.py recomputes from the files: sha256 over each file, in sorted order of name, as its name,
+    the site's build recomputes from the files: sha256 over each file, in sorted order of name, as its name,
     a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
     digest = hashlib.sha256()
     for name in sorted(files):
@@ -2218,8 +2212,8 @@ def moves(output: Path, base: str | None = None) -> int:
         known, found = card_moves.base_at(base, wiki.ROOT)
         errors += found
     errors += check_moves(annotations, cards, base=known, files=ledger)
-    # The cards the receipt can list: a well-formed id no other article has, and a folder the site can serve, by the
-    # predicate website/hooks/card_pages.py checks the receipt with (valid_address, the same there).
+    # The cards the receipt can list: a well-formed id no other article has, and a folder the site can serve
+    # (valid_address).
     listed = {card.id: card.node for card in cards.values()
               if isinstance(card.id, str) and ARTICLE_ID.fullmatch(card.id) and len(holders[card.id]) == 1
               and card_moves.valid_address(card.node)}
