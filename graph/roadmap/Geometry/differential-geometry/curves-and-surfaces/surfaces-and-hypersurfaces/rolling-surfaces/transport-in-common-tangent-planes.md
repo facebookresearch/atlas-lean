@@ -13,7 +13,7 @@ In the common linear plane $E(t)$ the test for a smooth field $v(t)\in E(t)$ to 
 
 ## Proof depends on
 
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 - [The convex projection is $1$-Lipschitz](../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
 - [Taylor remainder for a map with Lipschitz derivative](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/newton-s-method-for-minimization/norm-sub-sub-le-of-lipschitz-fderiv.md)
 - [The connection and a parallel transverse field at the waist](../embedded-surface-geodesics/tangent-acceleration.md)

@@ -12,7 +12,7 @@ $$U_{f\circ c}(t,s)\circ df_{c(s)}=df_{c(t)}\circ U_c(t,s).$$
 
 ## Proof depends on
 
-- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 
 ## Expansion
 
