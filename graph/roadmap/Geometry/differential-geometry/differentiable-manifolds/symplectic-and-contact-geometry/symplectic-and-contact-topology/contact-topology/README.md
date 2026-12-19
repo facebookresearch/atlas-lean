@@ -23,3 +23,6 @@ Extends the three-dimensional contact and Reeb pages in [Weinstein conjecture](.
 - [The framed isotropic sphere in the standard Weinstein handle](weinstein-handle-attaching-sphere.md)
 - [Cooriented almost contact structures](cooriented-almost-contact-structure.md)
 - [Fiberwise arcs joining disjoint balls](fiberwise-arcs-between-disjoint-balls.md)
+- [Signed index formula for a characteristic foliation](signed-index-formula-for-characteristic-foliations.md)
+- [Vanishing Thurston–Bennequin number for a single boundary sign](vanishing-thurston-bennequin-number-for-a-single-boundary-sign.md)
+- [Giroux–Fuchs cancellation of a same-sign elliptic–hyperbolic pair](giroux-fuchs-characteristic-foliation-cancellation.md)
