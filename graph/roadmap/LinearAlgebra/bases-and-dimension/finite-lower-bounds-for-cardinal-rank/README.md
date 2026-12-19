@@ -12,6 +12,6 @@ For the integer lattice in two coordinates, its coordinate vectors witness rank 
 
 ## In Mathlib
 
-- [Finiteness of a basis index set in the presence of a finite spanning set (`basis_finite_of_finite_spans`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Basis/Cardinality.lean#L58 "basis_finite_of_finite_spans").
-- [Cardinal rank of a product of free modules (`rank_prod`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Constructions.lean#L149 "rank_prod").
-- [Rank of the zero submodule (`rank_bot`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Subsingleton.lean#L32 "rank_bot").
+- [`basis_finite_of_finite_spans`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Basis/Cardinality.lean#L58 "basis_finite_of_finite_spans"): finiteness of a basis index set in the presence of a finite spanning set.
+- [`rank_prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Constructions.lean#L149 "rank_prod"): cardinal rank of a product of free modules.
+- [`rank_bot`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/Subsingleton.lean#L32 "rank_bot"): rank of the zero submodule.

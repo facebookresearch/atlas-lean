@@ -12,5 +12,5 @@ Changing the orientation of either basis can reverse a determinant's sign. Its a
 
 ## In Mathlib
 
-- [Reading an index from Smith normal form, including deficient rank (`Module.Basis.SmithNormalForm.toAddSubgroup_index_eq_ite`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/Int.lean#L150 "Module.Basis.SmithNormalForm.toAddSubgroup_index_eq_ite").
-- [Counting the residue classes modulo a positive integer in a finite free abelian group (`ModN.natCard_eq`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/ModN.lean#L112 "ModN.natCard_eq").
+- [`Module.Basis.SmithNormalForm.toAddSubgroup_index_eq_ite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/Int.lean#L150 "Module.Basis.SmithNormalForm.toAddSubgroup_index_eq_ite"): reading an index from Smith normal form, including deficient rank.
+- [`ModN.natCard_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/ModN.lean#L112 "ModN.natCard_eq"): counting the residue classes modulo a positive integer in a finite free abelian group.
