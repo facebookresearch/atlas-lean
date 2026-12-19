@@ -202,19 +202,20 @@ private theorem coordinate_triangle (q : ℤ) (hq : 0 ≤ q) :
     · have hpz : z = ((↑(1 : ℤ) : ℝ), (y : ℝ)) := by simpa [ht] using hp
       simpa only [← hpz] using hz
 
-/-- **Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$.** Let $1 \le a < n$ be
-integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
-$m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every
-integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with vertices $0$, $v_{i-2}$
-and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the
-interior of $T_i$ contains no lattice point, and every lattice point of $T_i$ other than its
-vertices lies on the segment $[v_{i-2}, v_i]$.
+/-- **Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$.** Let $a \ge 1$ and $n$
+be natural numbers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of
+$n / a$, where $m$ is the least index at which it terminates, and let $v_j$ be its convergent
+vectors. For every integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with
+vertices $0$, $v_{i-2}$ and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$
+lattice points, the interior of $T_i$ contains no lattice point, and every lattice point of $T_i$
+other than its vertices lies on the segment $[v_{i-2}, v_i]$.
 
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 9 (`integers-2026-A10-lem-9`). -/
+Lemma 9 (`integers-2026-A10-lem-9`).
+The source assumes $a < n$; the version without it is derived here. -/
 public theorem convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
+    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
     {i : ℕ} (him : i ≤ m) :
     let v' := convergentVec ((n : ℚ) / a) ((i : ℤ) - 2)
     let v := convergentVec ((n : ℚ) / a) i

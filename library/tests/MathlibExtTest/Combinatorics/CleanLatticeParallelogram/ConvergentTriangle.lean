@@ -151,7 +151,7 @@ example :
   have hm' : IsLeast {k | (GenContFract.of ((7 : ℚ) / (5 : ℕ))).TerminatedAt k} 2 := by
     simpa [g] using hm
   have hc := (convergentVec_triangle_latticePoints (a := 5) (n := 7) (i := 2)
-    (by decide) (by decide) hm' (by decide)).1
+    (by decide) hm' (by decide)).1
   have hb : g.partDens.get? 1 = some 2 := by decide +kernel
   have hq : partialQuotient (7 / 5) 2 = 2 := (convergentVec_recurrence (7 / 5) 0 hb).2
   norm_num at hc

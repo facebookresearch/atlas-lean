@@ -1,7 +1,6 @@
 # Lattice points of the triangle with vertices $0$, $v_{i-2}$, $v_i$
 
-Let $1 \le a < n$ be
-integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
+Let $a \ge 1$ and $n$ be natural numbers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where
 $m$ is the least index at which it terminates, and let $v_j$ be its convergent vectors. For every
 integer $i$ with $0 \le i \le m$, let $T_i$ be the closed triangle with vertices $0$, $v_{i-2}$
 and $v_i$. Then the segment $[v_{i-2}, v_i]$ contains exactly $q_i + 1$ lattice points, the
@@ -11,3 +10,5 @@ vertices lies on the segment $[v_{i-2}, v_i]$.
 ## Sources
 
 - Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10, Lemma 9.
+
+The source assumes $a < n$; the version without it is derived here.
