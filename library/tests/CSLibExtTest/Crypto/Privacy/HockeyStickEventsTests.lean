@@ -15,8 +15,8 @@ public import CSLibExt.Crypto.Privacy.HockeyStickEvents
 
 * Composition with equal kernels and the second-stage factor `1` gives data processing, since the
   divergence of a law from itself at factor `1` is `0`.
-* For the point masses at `0` and `1` on `ℕ`, the event `{0}` already shows that the divergence at
-  factor `2` is at least `1`, and the excess set is `{0}`.
+* For the point masses at `0` and `1` on `ℕ`, the excess set at factor `2` is `{0}`, and the
+  attainment equality on it gives the divergence `1`.
 * The release of the input bit, `b ↦ pure b`, is `(0, 1)`-differentially private for `≠`.
 -/
 
@@ -33,11 +33,17 @@ example (p q : PMF ℕ) (K : ℕ → PMF Bool) (c : ℝ≥0) (hc : 1 ≤ c) :
   (hockeyStick_events_dataProcessing_composition.{0, 0, 0} (X := ℕ) (Y := Bool)).2.2.2
     p q K K c 1 0 hc le_rfl fun x ↦ ((hockeyStick_eq_zero_iff _ _ _).mpr fun y ↦ by simp).le
 
-/-- The event `{0}` gives the lower bound `1` for point masses at `0` and `1`. -/
-example : (1 : ℝ) ≤ hockeyStick (PMF.pure (0 : ℕ)) (PMF.pure 1) 2 := by
+/-- For point masses at `0` and `1`, the excess set at factor `2` is `{0}`, and the attainment
+equality on it gives the divergence `1`. -/
+example : hockeyStick (PMF.pure (0 : ℕ)) (PMF.pure 1) 2 = 1 := by
+  have hA : {x : ℕ | ((2 : ℝ≥0) : ℝ≥0∞) * PMF.pure 1 x < PMF.pure 0 x} = {0} := by
+    ext x
+    rcases x with _ | _ | x <;> simp [PMF.pure_apply]
   have h := ((hockeyStick_events_dataProcessing_composition.{0, 0, 0} (X := ℕ) (Y := ℕ)).1
-    (PMF.pure 0) (PMF.pure 1) 2 (by norm_num)).1 {0}
-  simpa [PMF.toMeasure_pure, measureReal_def] using h
+    (PMF.pure 0) (PMF.pure 1) 2 (by norm_num)).2.1
+  rw [hA] at h
+  rw [← h]
+  simp [PMF.toMeasure_pure, measureReal_def]
 
 /-- The release of the input bit is `(0, 1)`-differentially private for `≠`: the divergence of
 two laws is at most `1`. -/

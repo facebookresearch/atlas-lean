@@ -153,8 +153,12 @@ $K : X \to \mathrm{PMF}(Y)$, $pK = \sum_x p(x) K(x)$ is the output law `p.bind K
    $x \in X$, $E_{c_1 c_2}(pK \| qL) \le E_{c_1}(p \| q) + \delta_2$.
 
 The bounds $c, c_1, c_2 \ge 1$ and, in item 1, $\delta \ge 0$ are the ranges in which the
-sources state these results. Item 2 allows every real $\varepsilon$; Balle, Barthe and Gaboardi
-take $\varepsilon \ge 0$. The attaining event in item 1 is derived here.
+sources state these results. Item 2 extends the definition of Balle, Barthe and Gaboardi (§2) in
+three ways, all choices of this statement: they take a symmetric neighbouring relation, while
+$\mathrm{Adj}$ here is any relation and the event bound is required for each ordered pair $(d, d')$
+with $\mathrm{Adj}(d, d')$; they take $\varepsilon \ge 0$, while item 2 allows every real
+$\varepsilon$; and they take $\delta \in [0, 1]$, while item 2 allows every real $\delta \ge 0$.
+The attaining event in item 1 is derived here.
 
 Sources:
 - [G. Barthe and F. Olmedo, *Beyond Differential Privacy: Composition Theorems and Relational
