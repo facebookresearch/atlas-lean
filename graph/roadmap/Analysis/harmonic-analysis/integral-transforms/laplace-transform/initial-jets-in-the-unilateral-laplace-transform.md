@@ -12,7 +12,7 @@ $$
 \mathcal L[u^{(n)}](p)=p^n\mathcal L[u](p)-B_n(p).
 $$
 
-The same coefficients describe the boundary term in physical space. Write $E$ for extension by zero from the positive half-line, $D$ for distributional differentiation on $\mathbb R$, and $\delta_0$ for the unit point mass at zero. Then
+The same coefficients describe the boundary term in physical space. Here a distribution is a continuous complex-linear functional on the smooth compactly supported complex-valued test functions $\varphi$ on $\mathbb R$, and a locally integrable function $f$ acts by $\varphi\mapsto\int f\varphi$. Write $E$ for extension by zero from the positive half-line, $D$ for distributional differentiation on $\mathbb R$, given by $(DT)(\varphi)=-T(\varphi')$, and $\delta_0$ for the unit point mass at zero, $\delta_0(\varphi)=\varphi(0)$. Then
 
 $$
 D^n(Eu)-E(u^{(n)})=B_n(D)\delta_0=\sum_{j=0}^{n-1}u^{(j)}(0+)\,D^{n-1-j}\delta_0.
@@ -23,14 +23,16 @@ In particular, the discrepancies $p^n\mathcal L[u](p)-\mathcal L[u^{(n)}](p)$ at
 ## Depends on
 
 - [The one-sided Laplace transform](laplace.md): here $\mathcal L[v](p)=\int_0^\infty e^{-pt}v(t)\,dt$ is an absolutely convergent integral on the stated half-plane; the assigned value at the single point $t=0$ does not change it.
+- [Complex Distribution](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md): the distributions on $\mathbb R$ in which $Eu$, $E(u^{(n)})$ and the boundary term are read.
+- [Distribution Derivative](../../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/distribution-derivative.md): the distributional derivative $D$.
 
 ## Proof depends on
 
-- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md): each integrand $e^{-pt}u^{(j)}(t)$ is bounded in modulus by $M e^{-(\operatorname{Re}p-a)t}$, which is integrable and tends to zero at infinity.
-- [Laplace transform of a derivative](laplace-transform-of-a-derivative.md): for $0\le j<n$, integration by parts on $[0,T]$ gives $\int_0^T e^{-pt}u^{(j+1)}(t)\,dt=e^{-pT}u^{(j)}(T)-u^{(j)}(0+)+p\int_0^T e^{-pt}u^{(j)}(t)\,dt$. The term at $T$ tends to zero. Iterating the resulting relation $L_{j+1}=pL_j-u^{(j)}(0+)$, where $L_j=\mathcal L[u^{(j)}](p)$, gives $L_n=p^n L_0-B_n(p)$.
-- [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md): for any smooth compactly supported test function $\varphi$, $(D(Ev))(\varphi)=-\int_0^\infty v(t)\varphi^\prime(t)\,dt=\int_0^\infty v^\prime(t)\varphi(t)\,dt+v(0+)\varphi(0)$. Apply this identity successively to $v=u,u^\prime,\ldots,u^{(n-1)}$: differentiation raises the order of each existing point-mass derivative by one, and the new term is always $u^{(j)}(0+)\delta_0$. This proves the distributional formula. To read its coefficients without applying a distribution to a noncompact test function, take a smooth compactly supported cutoff equal to one near zero and multiply it by $e^{-pt}$ for real $p>a$. On this test, $D^k\delta_0$ has value $(-1)^k(-p)^k=p^k$, so a zero boundary distribution forces $B_n(p)=0$ for every such $p$.
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md): two polynomials of degree at most $n-1$ agreeing at $n$ distinct points are identical, since their difference cannot have that many roots unless it is zero. Hence the sampled discrepancies uniquely determine $B_n$ and its coefficients. The zero polynomial is equivalent to vanishing of every initial value, which also makes the displayed boundary distribution zero.
+- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md)
+- [Laplace transform of a derivative](laplace-transform-of-a-derivative.md)
+- [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 5.2.B, “Laplace transform,” (5.2.B.10), printed p. 193, for the first distributional derivative of the zero extension and its boundary atom. The higher-order boundary formula, the unilateral transform identity and recovery of the initial jet are deductions here by differentiation, integration by parts and polynomial uniqueness.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=203), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Appendix 5.2.B, “Laplace transform,” (5.2.B.10), printed p. 193, for the extension by zero from the half-line and the point mass at zero. The main result is derived here.
