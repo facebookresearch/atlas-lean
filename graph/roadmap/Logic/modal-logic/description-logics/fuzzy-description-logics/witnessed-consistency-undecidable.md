@@ -6,7 +6,7 @@ The page assumes that ontologies are built from countably infinite sets of conce
 
 ## Remarks
 
-The source states: "Corollary 7. Witnessed consistency of $*$-$\mathcal{ALE}$ ontologies is undecidable if conjunction is interpreted using a t-norm that $q$-starts with $\Pi$ for a rational number $q \in (0, 1]$." (p. 12).
+Corollary 7 of the source (p. 12): when conjunction is read by a t-norm that $q$-starts with $\Pi$, for some rational $q \in (0, 1]$, no algorithm decides whether a $*$-$\mathcal{ALE}$ ontology has a witnessed model.
 
 ## Depends on
 
