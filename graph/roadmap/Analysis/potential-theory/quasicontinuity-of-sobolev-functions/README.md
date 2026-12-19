@@ -11,3 +11,5 @@ These pages cover exceptional sets for Sobolev capacity, convergence off sets of
 - [Lebesgue-null intersections of quasi-open sets with open sets](null-intersections-of-quasi-open-sets.md)
 - [Quasieverywhere uniqueness of quasicontinuous functions](quasicontinuous-equality-quasieverywhere.md)
 - [Sobolev norm convergence implies $L^p$ convergence](sobolev-norm-convergence-implies-lp-convergence.md)
+- [Sobolev capacity is an outer measure](../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/sobolev-capacity-is-an-outer-measure.md)
+- [Sobolev capacity bound for a dyadic increment set](sobolev-capacity-bound-for-a-dyadic-increment-set.md)
