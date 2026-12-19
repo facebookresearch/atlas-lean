@@ -267,7 +267,7 @@ public theorem lucasPeriodSet_isLeast_of_even_p (params : LucasSequenceParams)
     have hQ' : params.q ≡ 1 [ZMOD ℓ] := by simpa using hQ.neg
     simpa using ((hP.pow 2).sub (hQ'.mul_left 4)).symm.dvd
   · intro hP
-    exact (lucasU_sum_not_dvd_of_p_two_mod_four params hnd hP hq4).2.1 _ hpos heven
+    exact (lucasU_sum_not_dvd_of_p_two_mod_four params hP hq4).2.1 _ hpos heven
   · intro hP
     have hpow := (lucasAverageSet_two_pow_of_p_zero_mod_four params hnd hP hq4).2.2.2.2
     have havg (j : ℕ) (hj : 2 ≤ j) :
