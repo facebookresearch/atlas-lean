@@ -1,0 +1,137 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+public import Mathlib.LinearAlgebra.Projectivization.Action
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+
+/-!
+# Fixed points of elements of `PGL₂` on the projective line
+
+Facts shared by the classifications of finite subgroups of `PGL₂` through their action on
+the projective line: points in one orbit have stabilizers of the same size, the eigenvalues
+and eigenspaces of an endomorphism that is not a scalar, and the eigenvectors that represent
+the points fixed by an element of `PGL₂`.
+-/
+
+namespace MetaMathlibExt.PGL2FixedPoints
+
+@[expose] public section
+
+/-- Two points in the same orbit have stabilizers of the same cardinality. -/
+lemma card_stabilizer_eq_of_quotient_eq
+    {G X : Type*} [Group G] [MulAction G X] (u v : X)
+    (huv : Quotient.mk'' u = (Quotient.mk'' v : MulAction.orbitRel.Quotient G X)) :
+    Nat.card (MulAction.stabilizer G u) = Nat.card (MulAction.stabilizer G v) := by
+  obtain ⟨g, hg⟩ := Quotient.exact huv
+  rw [← hg, MulAction.stabilizer_smul_eq_stabilizer_map_conj]
+  exact Nat.card_congr
+    (Subgroup.equivMapOfInjective (MulAction.stabilizer G v)
+      (MulAut.conj g).toMonoidHom (MulAut.conj g).injective).symm
+
+
+/-- A semisimple endomorphism of a nontrivial finite-dimensional vector space over an
+algebraically closed field that is not a scalar multiple of the identity has two distinct
+eigenvalues. -/
+lemma exists_two_eigenvalues
+    {F V : Type*} [Field F] [IsAlgClosed F] [AddCommGroup V] [Module F V]
+    [FiniteDimensional F V] [Nontrivial V] (f : Module.End F V)
+    (hf : f.IsSemisimple) (hnonscalar : ∀ a : F, f ≠ a • 1) :
+    ∃ a b : F, a ≠ b ∧ f.HasEigenvalue a ∧ f.HasEigenvalue b := by
+  obtain ⟨a, ha⟩ := Module.End.exists_eigenvalue f
+  by_cases hex : ∃ b : F, b ≠ a ∧ f.HasEigenvalue b
+  · obtain ⟨b, hba, hb⟩ := hex
+    exact ⟨a, b, hba.symm, ha, hb⟩
+  · push Not at hex
+    have hea : f.eigenspace a = ⊤ := by
+      rw [← hf.iSup_eigenspace_eq_top]
+      apply le_antisymm (le_iSup (fun b : F => f.eigenspace b) a)
+      refine iSup_le fun b => ?_
+      by_cases hba : b = a
+      · subst b
+        exact le_rfl
+      · have hb : ¬f.HasEigenvalue b := hex b hba
+        have : f.eigenspace b = ⊥ :=
+          not_ne_iff.mp (Module.End.hasEigenvalue_iff.not.mp hb)
+        simp [this]
+    exfalso
+    apply hnonscalar a
+    rw [← sub_eq_zero]
+    have hker : (f - a • 1).ker = ⊤ := by
+      simpa only [Module.End.eigenspace_def] using hea
+    exact LinearMap.ker_eq_top.mp hker
+
+/-- On a vector space of dimension `2`, every eigenspace of an endomorphism that is not a
+scalar multiple of the identity has dimension `1`. -/
+lemma finrank_eigenspace_eq_one
+    {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
+    [FiniteDimensional F V] (f : Module.End F V) (hdim : Module.finrank F V = 2)
+    (hnonscalar : ∀ a : F, f ≠ a • 1) {a : F} (ha : f.HasEigenvalue a) :
+    Module.finrank F (f.eigenspace a) = 1 := by
+  have hge : 1 ≤ Module.finrank F (f.eigenspace a) :=
+    Submodule.one_le_finrank_iff.mpr (Module.End.hasEigenvalue_iff.mp ha)
+  have hle : Module.finrank F (f.eigenspace a) ≤ 2 :=
+    hdim ▸ Submodule.finrank_le (f.eigenspace a)
+  have hne : Module.finrank F (f.eigenspace a) ≠ 2 := by
+    intro heq
+    have htop : f.eigenspace a = ⊤ :=
+      Submodule.eq_top_of_finrank_eq (heq.trans hdim.symm)
+    apply hnonscalar a
+    rw [← sub_eq_zero]
+    have hker : (f - a • 1).ker = ⊤ := by
+      simpa only [Module.End.eigenspace_def] using htop
+    exact LinearMap.ker_eq_top.mp hker
+  omega
+
+/-- If the linear map of `A : GL (Fin 2) F` is a scalar multiple `a • 1` of the identity,
+then the class of `A` in `PGL₂(F)` is trivial. -/
+lemma mk_eq_one_of_toLin_eq_smul {F : Type*} [Field F]
+    (A : GL (Fin 2) F) (a : F)
+    (h : (↑(Matrix.GeneralLinearGroup.toLin A) : Module.End F (Fin 2 → F)) = a • 1) :
+    Matrix.ProjGenLinGroup.mk A = 1 := by
+  have hmatrix : (A : Matrix (Fin 2) (Fin 2) F) = Matrix.scalar (Fin 2) a := by
+    ext i j
+    have hv := LinearMap.congr_fun h (Pi.single j 1)
+    by_cases hij : i = j
+    · subst j
+      simpa [Matrix.GeneralLinearGroup.toLin_apply] using congrFun hv i
+    · simpa [Matrix.GeneralLinearGroup.toLin_apply, hij] using congrFun hv i
+  have ha : a ≠ 0 := by
+    intro ha
+    apply A.det_ne_zero
+    rw [hmatrix, ha]
+    simp
+  rw [Matrix.ProjGenLinGroup.mk_eq_one,
+    Matrix.GeneralLinearGroup.center_eq_range_scalar]
+  exact ⟨Units.mk0 a ha, by ext i j; simp [hmatrix]⟩
+
+/-- The chosen representative of a point of the projective line `ℙ(F²)` fixed by the class
+of `A : GL (Fin 2) F` in `PGL₂(F)` is an eigenvector of the linear map of `A`. -/
+lemma fixed_hasEigenvector {F : Type*} [Field F]
+    (A : GL (Fin 2) F)
+    (x : MulAction.fixedBy (Projectivization F (Fin 2 → F))
+      (Matrix.ProjGenLinGroup.mk A)) :
+    ∃ a : F, Module.End.HasEigenvector
+      (↑(Matrix.GeneralLinearGroup.toLin A) : Module.End F (Fin 2 → F)) a x.1.rep := by
+  have hp := MulAction.mem_fixedBy.mp x.2
+  rw [← Projectivization.mk_rep x.1] at hp
+  rw [Projectivization.PGL.mk_smul_mk] at hp
+  obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff F _ _ _ _).mp hp
+  refine ⟨a, Module.End.hasEigenvector_iff.mpr ⟨?_, x.1.rep_ne_zero⟩⟩
+  rw [Module.End.mem_eigenspace_iff]
+  simpa [Matrix.GeneralLinearGroup.toLin_apply, Units.smul_def,
+    Matrix.smul_eq_mulVec] using ha.symm
+
+end
+
+end MetaMathlibExt.PGL2FixedPoints
