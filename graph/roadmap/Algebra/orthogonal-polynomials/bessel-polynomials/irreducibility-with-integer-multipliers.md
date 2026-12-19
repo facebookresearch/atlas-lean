@@ -18,10 +18,15 @@ is irreducible in $\mathbb Q[X]$: it is not a product of two polynomials of posi
 - Their factor-degree test uses slopes of the lower Newton polygon formed from the prime valuations of coefficients in reverse order. Lemma 1, recalled in §2, p. 2, excludes a range of factor degrees; Lemmas 2–4 apply this method to the factorial coefficients.
 - [Legendre's formula with integer summands](../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the floor-sum expression for $v_p(u!)$ used to bound the Newton-polygon slope in the proof of Lemma 4 (manuscript p. 4).
 - In §3 (pp. 5–14), the authors assume there is a factor of degree $1\le k\le n/2$. Prime estimates and divisibility tests rule out such a $k$ in successive ranges, with the small degrees checked separately in Case 6.
+- [Rightmost Newton polygon slope of a reversed Bessel polynomial](rightmost-newton-slope-of-reversed-bessel-polynomial.md)
+- [Bessel factor-degree exclusion for nonnegative offsets](factor-degree-exclusion-for-nonnegative-offsets.md)
+- [Bessel factor-degree exclusion for negative offsets](factor-degree-exclusion-for-negative-offsets.md)
+- [A prime-divisor test for a prescribed Bessel factor degree](prime-divisor-test-for-a-prescribed-factor-degree.md)
 
 ## Expansion
 
-Formalize the unnumbered theorem in §1 of Filaseta–Trifonov (author-hosted manuscript, p. 1), for all positive degrees and all allowed integer multipliers.
+
+The rightmost Newton polygon slope formula and three factor-degree tests describe the local obstructions for the scaled reversal. The remaining steps are to establish the reversal equivalence and the general Newton polygon obstruction for integer coefficient multipliers, then use the prime estimates and case analysis of §3 to exclude every degree $1\le k\le n/2$, including the finite check in Case 6.
 
 ## Related results
 
