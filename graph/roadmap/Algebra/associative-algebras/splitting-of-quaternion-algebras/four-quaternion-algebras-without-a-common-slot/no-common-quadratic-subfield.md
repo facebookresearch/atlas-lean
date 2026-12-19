@@ -20,10 +20,14 @@ there is no quadratic field extension $E/F$ admitting an $F$-algebra embedding i
 - The dictionary on p. 1 identifies the reduced norm of $(a,b)_F$, written in coordinates in [Quaternion algebras with isotropic norm form split](../nonempty-alg-equiv-matrix-of-norm-form-e.md), with the Pfister form $\langle1,-a\rangle\otimes\langle1,-b\rangle$, so a common quadratic subfield would give a common one-fold Pfister factor of the four norms.
 - Proposition 2, recalled from Adam Chapman’s Theorem 3.3, excludes a common one-fold factor for the characteristic-two residue forms because $1,\bar x,\bar y,\bar x\bar y$ are linearly independent over the squares of the residue field.
 - Proposition 3 rescales the pure-subform equations and reduces them in the valuation ring of the Gauss extension of a dyadic valuation (see [Residue field of a local ring](../../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)); anisotropy of the residue forms forces their common value to be nonzero and hence gives the forbidden factor, while the identification on p. 3 matches the four original forms to the four quaternion norms.
+- [The four quaternion norms as indexed Pfister forms](four-quaternion-norm-forms.md)
+- [No common one-fold factor for the four residue Pfister forms](no-common-residue-pfister-factor.md)
+- [A common Pfister factor forces a nonzero common residue value](common-nonzero-residue-value.md)
 
 ## Expansion
 
-Express the single field-embedding condition using the four norm forms, keeping the two-variable specialization and the ordering of the quaternion parameters explicit.
+
+The indexed norm forms record the four ordered parameter pairs. The reduction shows that a common one-fold factor would force a nonzero common value in the pure residue forms, and the characteristic-two obstruction rules out a common one-fold factor in the full residue forms. Two steps remain: passing from embeddings of a single quadratic field to a common factor of the original norms, and passing from the nonzero common pure residue value to a common factor of the residue forms.
 
 ## Related results
 
