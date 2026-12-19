@@ -19,3 +19,5 @@ Connects with [A three-fixed-point Hamiltonian counterexample on a projective qu
 - [The Fukaya $A_\infty$-category of a symplectic manifold](fukaya-category-of-a-symplectic-manifold.md)
 - [Homological mirror symmetry for Calabi–Yau manifolds](homological-mirror-symmetry-bridge.md)
 - [Stable disk moduli with boundary incidence constraints](cut-down-stable-disk-moduli.md)
+- [Degree-zero morphisms for elliptic line-bundle mirrors](degree-zero-morphisms-for-elliptic-line-bundle-mirrors.md)
+- [The elliptic Fukaya product for slopes 0, 1, and 2](elliptic-fukaya-product-for-slopes-zero-one-and-two.md)
