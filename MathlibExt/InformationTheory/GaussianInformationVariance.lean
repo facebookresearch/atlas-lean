@@ -42,20 +42,21 @@ private lemma normal_fourth : (∫ z : ℝ, z^4 ∂gaussianReal 0 1)=3 := by
     show deriv (fun u => u*F u)=_ from funext fun t => (d2 t).deriv,
     show deriv (fun u => (1+u^2)*F u)=_ from funext fun t => (d3 t).deriv,d4.deriv]
 
-/-- **The variance of Gaussian information density equals squared correlation.**
-For two standard Gaussian coordinates with correlation $r\in(-1,1)$, work in their orthogonal
-sum and difference coordinates. The joint law has independent variances $1+r$ and $1-r$ on
-these axes; the product of its original marginals has unit variance on both. Evaluate the log
-ratio of these densities on draws from the joint law, using independent standard normals to
-scale each axis. Its mean is $-\log(1-r^2)/2$ nats and its mean squared deviation from this
-mean is $r^2$ nats squared. Negative correlations and independence are included.
+/-- **Moments of a log ratio of rescaled Gaussian densities.**
+Let $-1<r<1$, $a=1+r$ and $b=1-r$. For real $x,y$ let $l(x,y)$ be the logarithm of the ratio of
+the product of the centered Gaussian densities with variances $a$ and $b$, evaluated at
+$\sqrt a\,x$ and $\sqrt b\,y$, to the product of the standard Gaussian densities at the same two
+points. Put $c=-\log(1-r^2)/2$. Then the iterated integral of $l(x,y)$ over two independent
+standard normal variables $x$ and $y$ equals $c$, and the iterated integral of $(l(x,y)-c)^2$
+equals $r^2$. The case $r=0$ is included.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §19.5, (19.32), pp. 388–389. The display states the variance for a jointly
-Gaussian pair, with the logarithm-base conversion factor. The standardized density-ratio
-calculation in sum and difference coordinates, including its mean in nats and variance in nats
-squared, is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem gaussian_information_variance (r : ℝ) (hr : -1 < r) (h1 : r < 1) :
+of August 16, 2024, §19.5, (19.32), pp. 388–389. The display states the variance of the
+information density of a jointly Gaussian pair, with the logarithm-base conversion factor. In
+sum and difference coordinates of a standardized pair with correlation $r$, $l$ plays the role
+of that information density; this identification is not proved here. The computation of the
+two moments is proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem gaussian_rescaled_log_ratio_moments (r : ℝ) (hr : -1 < r) (h1 : r < 1) :
     let a := Real.toNNReal (1 + r)
     let b := Real.toNNReal (1 - r)
     let G := gaussianReal 0 1

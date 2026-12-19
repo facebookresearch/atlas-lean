@@ -13,6 +13,6 @@ open InformationTheory Real MeasureTheory ProbabilityTheory
 
 -- Correlation minus one half still contributes positive variance, one quarter nat squared.
 example := by
-  have h := (gaussian_information_variance (-(1 / 2)) (by norm_num) (by norm_num)).2
+  have h := (gaussian_rescaled_log_ratio_moments (-(1 / 2)) (by norm_num) (by norm_num)).2
   norm_num at h
   exact h
