@@ -34,13 +34,6 @@ many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from `Cslib.CookLevin.sat
 In contrast to the `M = 2n + 1` scaling sketched in the `TwoStageHybridFlowShopDefs` docstring, the
 reduction implemented here uses a constant stage-1 scaling factor of `8` and makespan bound
 `4 * S + 2`, derived here.
-
-## Sources
-
-* J. N. D. Gupta, "Two-stage, hybrid flowshop scheduling problem", Journal of the Operational
-  Research Society 39 (1988), 359-364, doi:10.1057/jors.1988.63 (the model) (not read; unverified).
-* M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
-  NP-Completeness*, W. H. Freeman (1979), problem [SP12] PARTITION (not read; unverified).
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoStageHybridFlowShop
