@@ -9,6 +9,8 @@ This node is still to be broken down. Let $k$, $K_0 = W(k)[1/p]$, $\bar K$ and $
 ## Proof depends on
 
 - the steps listed under Expansion
+- [Finite unramified extensions with a prescribed residue field](../../../discriminants-ramification/maximal-unramified-subextension/exists-is-finite-unramified-residue-fiel.md)
+- [Maximal unramified subextension](../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md)
 
 ## Expansion
 

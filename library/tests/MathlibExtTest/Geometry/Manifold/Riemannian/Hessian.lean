@@ -214,7 +214,7 @@ example (f : M → ℝ) (x : M) (w : TangentSpace I x) :
 /-- Norm of the Riemannian gradient is the operator norm of the differential. -/
 example (f : M → ℝ) (x : M) :
     ‖riemannianGradient I f x‖ = ‖mvfderiv I f x‖ :=
-  norm_riemannianGradient I f x
+  LinearIsometryEquiv.norm_map _ _
 
 end General
 
