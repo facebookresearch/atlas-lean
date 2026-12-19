@@ -22,8 +22,11 @@ $$
 
 - [Householder Matrix](../../../../LinearAlgebra/matrix-decompositions/householder-matrix.md)
 - [Has Deriv At std Normal cdf](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/has-deriv-at-std-normal-cdf.md)
-- [Inverse function theorem](../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+
+## Expansion
+
+- The derivative calculation differentiates the standard normal quantile, the known inverse of the standard normal distribution function, on $(0,1)$. It needs only the one-variable fact that a continuous local left inverse of a function with nonzero derivative $f'(a)$ at $a$ has derivative $1/f'(a)$ at $f(a)$, not the general inverse function theorem. No page states this fact yet; add one from a settled source and link it under `## Proof depends on`, after which this page needs no further breakdown.
 
 ## Sources
 

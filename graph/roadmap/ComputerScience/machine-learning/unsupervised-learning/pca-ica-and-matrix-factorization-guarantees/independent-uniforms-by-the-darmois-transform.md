@@ -21,6 +21,10 @@ Let $n\ge 1$ and let $X$ be an $\mathbb R^n$-valued random vector with a density
 - [Measure singleton and continuous cdf](../../../../Probability/distributions/distribution-functions/probability-density-functions/measure-singleton-and-continuous-cdf.md)
 - [Probability integral transform](../../../../Probability/distributions/distribution-functions/copulas/map-cdf-eq-uniform.md)
 - [Tower property of conditional expectation](../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
+- [Map fst with Density](../../../../Probability/distributions/distribution-functions/probability-density-functions/map-fst-with-density.md) for absolute continuity of each prefix marginal, the law of $X_{\le k}$, which the conditional density of $X_k$ given $X_{<k}$ needs.
+- [Cond Density](../../../../Probability/distributions/distribution-functions/probability-density-functions/cond-density.md)
+- [Lintegral comp eq lintegral cond Density](../../../../Probability/distributions/distribution-functions/probability-density-functions/lintegral-comp-eq-lintegral-cond-density.md) for the conditional-transfer step: the joint law of the earlier inputs $X_{<k}$ and the new coordinate is computed by integrating over the conditional density.
+- [Partial integrals of jointly measurable functions against an s-finite measure are measurable](../../../../Biology/epidemiology/stochastic-epidemic-models/stochastic-sir-epidemic-and-its-law-of-large-num/measurable-lintegral-of-uncurry.md) for joint measurability of the conditional distribution function at the random threshold, for the density version of the kernel.
 
 ## Sources
 
