@@ -110,11 +110,14 @@ private lemma restrictBound {X : Finset ℕ} {f : ℕ → ℂ} {B : ℝ}
 
 open scoped Classical in
 /-- **A progression discrepancy bound controls a coprime Dirichlet character sum.**
-Let $f$ be complex weights supported on positive integers at most $x$, and $E$ their Euclidean
-norm. Suppose that for every modulus $N$ the sum on each reduced class differs from the
-average over those classes by at most $\sqrt{x}\,\Delta^9 E$, where $0<\Delta\le1$.
-For every nonprincipal character $\chi$ modulo $r$ and positive $s$, the sum of $f(n)\chi(n)$
-over $(n,s)=1$ has modulus at most $\sqrt{x}\,\Delta^3r\tau(s)E$, with $\tau$ counting divisors.
+Let $x\ge0$ and $\Delta>0$, and let $f$ be complex weights; all sums below, and the Euclidean
+norm $E$ of $f$, run over the integers $1\le n\le x$. Suppose that for every positive modulus $N$
+and every reduced class $a$ modulo $N$, the sum of $f(n)$ over $n\equiv a\pmod N$ differs from
+$1/\varphi(N)$ times the sum over $n$ coprime to $N$ by at most $\sqrt{x}\,\Delta^9 E$. Then for
+every nonprincipal Dirichlet character $\chi$ modulo $r\ge1$ and every positive integer $s$, the
+sum of $f(n)\chi(n)$ over $n$ coprime to $s$ has modulus at most $\sqrt{x}\,\Delta^3r\tau(s)E$,
+where $\tau(s)$ is the number of divisors of $s$. The hypothesis $\Delta\le1$ is the source's;
+the proof does not use it, and the bound holds for every $\Delta>0$.
 
 Source: K. S. Kedlaya, *The Bombieri-Vinogradov theorem (proof)*, revised 9 May 2007, §1,
 Lemma 1 and proof, pp. 1–2, MIT 18.785, <https://kskedlaya.org/18.785/bombieri2.pdf>. -/
