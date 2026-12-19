@@ -6,6 +6,7 @@ Quotients of power-series rings and their base change, two-variable initial form
 - [Homomorphisms and isomorphisms of formal group laws](homomorphisms-and-isomorphisms-of-formal-group-l/README.md)
 - [Initial forms of two-variable power series](initial-forms-of-two-variable-power-series/README.md)
 - [Power-series coordinates on a tower with prescribed special fibres](power-series-coordinates-on-a-tower-with-prescri/README.md)
+- [Renaming and forgetting formal series variables](renaming-and-forgetting-formal-series-variables/README.md)
 - [The crossing model of two power-series branches](the-crossing-model-of-two-power-series-branches/README.md)
 - [Artinian local polynomial quotients as power-series quotients](exists-alg-equiv-localization-at-prime-m.md)
 - [Base change of finite power-series quotients](exists-alg-equiv-tensor-product-quotient.md)
