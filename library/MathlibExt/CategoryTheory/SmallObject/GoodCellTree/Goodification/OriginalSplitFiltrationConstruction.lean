@@ -616,10 +616,6 @@ abbrev fromOriginalArrowEndpointIso :
   OriginalRetractSplitIso.iso (arrowInclusion T f R hsource)
     (arrowProjection T f R hsource) (arrowSplit T f R hsource)
 
-/-- Deprecated alias for `fromOriginalArrowEndpointIso`. -/
-@[deprecated fromOriginalArrowEndpointIso (since := "2026-10-29"), nolint defsWithUnderscore]
-alias fromOriginalArrow_endpointIso := fromOriginalArrowEndpointIso
-
 /-- The forward whole comparison recovers the same original target projection. -/
 theorem fromOriginalArrow_endpointProjection :
     (IdempotentCoequalizerSplit.projection

@@ -186,6 +186,11 @@ class Claims(unittest.TestCase):
         self.assertEqual(sum(map(len, rows(progress)[1]["claims"].values())), work_in_progress.OUTSIDER_CAP)
         self.assertEqual(sum(map(len, rows(progress)[2]["claims"].values())), 5)
 
+    def test_a_nodes_line_names_several_nodes_separated_by_commas(self):
+        other = "Algebra/rings/artinian"
+        self.assertEqual(work_in_progress.claims_of(f"Nodes: {NODE}, `{other}`", set(), {NODE, other}, None),
+                         {"tasks": [], "nodes": [NODE, other]})
+
     def test_codeowners_names_the_onboarded(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "CODEOWNERS"
@@ -1361,7 +1366,7 @@ class CIWorkLists(unittest.TestCase):
                 subprocess.run(["bash", "-c", step["run"]], check=True, capture_output=True, env={
                     "PATH": f"{temp}:{os.environ['PATH']}", "EVENT": github["event_name"],
                     "GITHUB_OUTPUT": str(written),
-                    "RUNNER_TEMP": temp, "JOB_LIST": "https://example.invalid/tasks.json.gz", "LIST_AGE_HOURS": "4"})
+                    "RUNNER_TEMP": temp, "JOB_LIST": "https://example.invalid/tasks.json.gz", "LIST_AGE_HOURS": "3"})
                 found = dict(line.split("=", 1) for line in written.read_text().splitlines())
             return {"work_lists": found.get(named.group(2), "")}
 
@@ -1386,7 +1391,7 @@ class CIWorkLists(unittest.TestCase):
     def test_the_decision_runs_them_when_due_and_always_on_a_dispatch_or_an_unreadable_list(self):
         step = CI.read_text().split("      - name: Decide whether the work lists run\n", 1)[1]
         env = dict(re.findall(r"(?m)^          (LIST_AGE_HOURS): (\d+)$", step))
-        self.assertEqual(env, {"LIST_AGE_HOURS": "4"})
+        self.assertEqual(env, {"LIST_AGE_HOURS": "3"})
         lines = []
         for line in step.split("        run: |\n", 1)[1].split("\n"):
             if line.strip() and not line.startswith(" " * 10):
@@ -1406,7 +1411,8 @@ class CIWorkLists(unittest.TestCase):
 
             def listed(hours_old: float) -> str:
                 made = work_in_progress.stamp(datetime.now(timezone.utc) - timedelta(hours=hours_old))
-                answer = json.dumps({"commit": commit, "commit_date": made}).encode()
+                # Its age runs from when it was built, whatever its commit's date.
+                answer = json.dumps({"commit": commit, "commit_date": "2026-12-01T00:00:00Z", "built_at": made}).encode()
                 (root / "list.gz").write_bytes(gzip.compress(answer))
                 return str(root / "list.gz")
 
@@ -1427,12 +1433,12 @@ class CIWorkLists(unittest.TestCase):
             (root / "junk.gz").write_bytes(b"not gzip")
             self.assertEqual(decide(FAKE_LIST=str(root / "junk.gz"))[0], True)
             self.assertEqual(decide(FAKE_LIST=listed(5), FAKE_FETCH="1")[0], True)
-            # Due: 4 hours old and changed since its commit; the inputs are exactly what the steps read.
+            # Due: built 3 hours ago or more and changed since its commit; the inputs are exactly what the steps read.
             ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
             self.assertTrue(ran)
-            inputs = ("graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl "
-                      "scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains "
-                      "WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
+            inputs = ("graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
+                      "scripts/card-moves.d library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains "
+                      "library/WantedExt lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph "
                       "scripts/checks/list_v2_modules.sh .github/workflows/ci.yml")
             self.assertIn(f"git diff --quiet {commit} HEAD -- {inputs}\n", log)
             # The graph's files outside graph/, as sync_wiki.py names them, are among them, so the two cannot drift.
@@ -1444,16 +1450,16 @@ class CIWorkLists(unittest.TestCase):
             self.assertEqual(set(names), {"GRAPH_FILES", "GRAPH_FOLDERS"})
             self.assertLessEqual({path.rstrip("/") for paths in names.values() for path in paths},
                                  set(inputs.split()))
-            # A commit date in the future (clock skew), or one that does not parse, runs them.
+            # A build time in the future (clock skew), or one that does not parse, runs them.
             self.assertEqual(decide(FAKE_LIST=listed(-2), FAKE_DIFF="0")[:2], (True, ""))
             (root / "bad.gz").write_bytes(gzip.compress(json.dumps(
-                {"commit": commit, "commit_date": "2026-02-30T25:61:61Z"}).encode()))
+                {"commit": commit, "built_at": "2026-02-30T25:61:61Z"}).encode()))
             self.assertEqual(decide(FAKE_LIST=str(root / "bad.gz"), FAKE_DIFF="0")[:2], (True, ""))
             # Skipped, saying why: a younger job list, or nothing changed.
             ran, said, log = decide(FAKE_LIST=listed(1), FAKE_DIFF="1")
             self.assertEqual((ran, "git" in log), (False, False))
-            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, is 1 h old; the next is due "
-                          "at 4 h", said)
+            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, was built 1 h ago; the next is "
+                          "due at 3 h", said)
             ran, said, _ = decide(FAKE_LIST=listed(5), FAKE_DIFF="0")
             self.assertEqual(ran, False)
             self.assertIn("nothing the work lists read has changed since", said)
@@ -1509,6 +1515,231 @@ class Workflow(unittest.TestCase):
             self.assertRegex(line, r"@[0-9a-f]{40}$")
         self.assertNotIn("github.event.comment", self.text)
         self.assertNotIn("head_commit.message", self.text)
+
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("bash", "git", "jq", "gunzip", "timeout")),
+                         "needs bash, git, jq, gunzip and timeout")
+    def test_a_job_list_older_than_the_published_one_is_never_published(self):
+        # The publish step's own script, against a local stand-in for GitHub: a repository where B is A's child, C is
+        # B's and D starts another history, a gh that lists the release's files, serves the published job list and
+        # records uploads, and checks that pass. The copy to work-data-files follows only what was published.
+        publish = self.jobs()["publish"]
+        self.assertIn("      - name: Check and upload\n        id: upload\n", publish)
+        mirror = publish.split("      - name: Put the published files on work-data-files\n", 1)[1]
+        self.assertTrue(mirror.startswith("        if: steps.upload.outputs.published == 'true'\n"))
+        lines = []
+        for line in publish.split("      - name: Check and upload\n", 1)[1].split("        run: |\n", 1)[1].split("\n"):
+            if line.strip() and not line.startswith(" " * 10):
+                break
+            lines.append(line[10:])
+        script = "\n".join(lines)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            hub, work, tools = root / "hub.git", root / "work", root / "bin"
+            git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+            subprocess.run([*git, "init", "-q", "--bare", str(hub)], check=True)
+            for setting in ("uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"):
+                subprocess.run(["git", "-C", str(hub), "config", setting, "true"], check=True)
+            subprocess.run([*git, "init", "-q", str(work)], check=True)
+            commits = []
+            for name in "ABCD":
+                if name == "D":
+                    subprocess.run(["git", "-C", str(work), "checkout", "-q", "--orphan", "other"], check=True)
+                subprocess.run([*git, "-C", str(work), "commit", "-q", "--allow-empty", "-m", name], check=True)
+                commits.append(subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True,
+                                              capture_output=True, text=True).stdout.strip())
+                subprocess.run(["git", "-C", str(work), "push", "-q", str(hub), f"HEAD:refs/heads/{name}"], check=True)
+            a, b, c, other = commits
+            tools.mkdir()
+            gh = ['echo "gh $*" >> "$FAKE_LOG"', 'case "$1 $2" in',
+                  '  "release view") [[ "$*" == *--json* ]] || exit 0',
+                  '    [[ -z "${FAKE_UNLISTED:-}" ]] || exit 1',
+                  "    printf '%s\\n' $FAKE_FILES; exit 0 ;;",
+                  '  "release download") [[ -n "${FAKE_PUBLISHED:-}" ]] || exit 1',
+                  '    exec cat "$FAKE_PUBLISHED" ;;',
+                  '  "release upload") exit 0 ;;', "esac", "exit 2"]
+            for name, body in (("gh", "\n".join(gh)), ("python3", "exit 0")):
+                (tools / name).write_text("#!/bin/bash\n" + body + "\n")
+                (tools / name).chmod(0o755)
+
+            def listed(commit: str) -> bytes:
+                return gzip.compress(json.dumps({"commit": commit}).encode())
+
+            def publish_run(candidate: str, published: bytes | None, files: str = "in-progress.json.gz tasks.json.gz",
+                            **fake: str) -> tuple[list[str], str, str]:
+                run = Path(tempfile.mkdtemp(dir=temp))
+                (run / "build").mkdir()
+                (run / "build" / "tasks.json.gz").write_bytes(listed(candidate))
+                (run / "build" / "in-progress.json.gz").write_bytes(b"made against that job list")
+                (run / ".gitconfig").write_text(f'[url "file://{hub}"]\n\tinsteadOf = https://github.com/owner/repo\n')
+                for name in ("log", "env", "output"):
+                    (run / name).write_text("")
+                if published is not None:
+                    (run / "published.gz").write_bytes(published)
+                    fake["FAKE_PUBLISHED"] = str(run / "published.gz")
+                done = subprocess.run(["bash", "-c", script], cwd=run, capture_output=True, text=True, check=False, env={
+                    **{k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "GIT", "GH_"))},
+                    "PATH": f"{tools}:{os.environ['PATH']}", "HOME": str(run), "RUNNER_TEMP": str(run),
+                    "GITHUB_ENV": str(run / "env"), "GITHUB_OUTPUT": str(run / "output"),
+                    "GITHUB_REPOSITORY": "owner/repo", "FAKE_LOG": str(run / "log"), "FAKE_FILES": files, **fake})
+                self.assertEqual(done.returncode, 0, done.stderr)
+                uploads = [line.split()[4] for line in (run / "log").read_text().splitlines()
+                           if line.startswith("gh release upload ")]
+                return uploads, done.stdout, (run / "output").read_text()
+
+            both, nothing = (["build/tasks.json.gz", "build/in-progress.json.gz"], "published=true\n"), ([], "")
+            held = "::notice title=work data not published::"
+            # B is published, then a run at A, its parent, finishes (a dispatch started before the push): nothing goes,
+            # neither its job list nor the in-progress list made against it.
+            uploads, said, output = publish_run(a, listed(b))
+            self.assertEqual((uploads, output), nothing)
+            self.assertIn(f"{held}this run's job list, from {a[:12]}, is older than the published one, from {b[:12]}",
+                          said)
+            # The same commit again, and a later one, replace it; so does a first job list, the release's files listed
+            # without one.
+            for candidate, published in ((b, listed(b)), (c, listed(a))):
+                with self.subTest(candidate=candidate, published=published):
+                    self.assertEqual(publish_run(candidate, published)[::2], both)
+            uploads, said, output = publish_run(b, None, files="in-progress.json.gz")
+            self.assertEqual((uploads, output), both)
+            self.assertIn("::notice title=work data::the release has no job list yet: this one is the first", said)
+            # B is there but cannot be read (no answer, a cut-short file), or the release's files cannot be listed:
+            # nothing goes, and the copy is left alone.
+            for published, fake, reason in ((None, {}, "the published job list exists but cannot be read"),
+                                            (listed(b)[:20], {}, "the published job list exists but cannot be read"),
+                                            (listed(b), {"FAKE_UNLISTED": "1"}, "the release's files cannot be listed")):
+                with self.subTest(reason=reason, published=published):
+                    uploads, said, output = publish_run(a, published, **fake)
+                    self.assertEqual((uploads, output), nothing)
+                    self.assertIn(held + reason, said)
+            # An order that cannot be shown: a commit GitHub does not have, or one from another history.
+            for candidate, why in (("e" * 40, "the two commits could not be fetched"),
+                                   (other, "neither is an ancestor of the other within 1000 commits")):
+                with self.subTest(why=why):
+                    uploads, said, output = publish_run(candidate, listed(b))
+                    self.assertEqual((uploads, output), nothing)
+                    self.assertIn(f"{held}could not verify that {candidate[:12]}, this run's commit, descends from "
+                                  f"{b[:12]}, the published job list's: {why}", said)
+
+
+class ClaimsListedLater(unittest.TestCase):
+    """A claim line naming an id that only a later job list lists can count before the daily read, with no update to
+    the pull request: after the daily reads, each run reads again, CATCH_UP at most, the recent rows that claim
+    nothing and were read at or before the job list was built. A row that claims something is never read for this."""
+    NEW = "Algebra/rings/artinian"  # a node only the later job list lists
+
+    @staticmethod
+    def job_list(*nodes, built=NOW + timedelta(minutes=10)):
+        """The test job list with *nodes* too, of a later commit, built at *built* (a time, or a text as it is; None:
+        it does not say when)."""
+        data = dict(tasks_json(), commit="d" * 40)
+        data["nodes"] = data["nodes"] + [{"id": node, "area": work_tasks.area(node)} for node in nodes]
+        data.pop("built_at")
+        if built is not None:
+            data["built_at"] = built if isinstance(built, str) else work_in_progress.stamp(built)
+        return data
+
+    @staticmethod
+    def build(github, tasks, previous, now, catch_up=None):
+        """A run on *tasks*, with CATCH_UP set to *catch_up* unless it is None."""
+        patch = contextlib.nullcontext() if catch_up is None else mock.patch.object(work_in_progress, "CATCH_UP",
+                                                                                   catch_up)
+        with patch:
+            built = work_in_progress.index(github, tasks, copy.deepcopy(previous), None, None, OWNERS, now,
+                                           entries=ENTRIES, required=REQUIRED)
+        return work_in_progress.check(built, tasks, NAMES)
+
+    def test_a_node_listed_after_the_read_is_claimed_at_the_next_run_in_the_same_format(self):
+        github = FakeGitHub([pr(1), pr(2, body=f"Nodes: {self.NEW}")])
+        first = self.build(github, tasks_json(), None, NOW, catch_up=0)  # as a list from before these reads
+        self.assertEqual(rows(first)[2]["claims"], {"tasks": [], "nodes": []})
+        github.queries.clear()
+        second = self.build(github, self.job_list(self.NEW), first, NOW + timedelta(minutes=15))
+        self.assertEqual(rows(second)[2]["claims"], {"tasks": [], "nodes": [self.NEW]})
+        self.assertEqual(github.details_read(), [1, 2])  # #1, the daily read; #2, as it claimed nothing
+        # The same keys, so that a reader or writer without these reads takes the list as its own and keeps the claim.
+        self.assertEqual((set(second), [set(row) for row in second["rows"]]),
+                         (set(first), [set(row) for row in first["rows"]]))
+        third = self.build(github, self.job_list(self.NEW), second, NOW + timedelta(minutes=30), catch_up=0)
+        self.assertEqual(rows(third)[2]["claims"]["nodes"], [self.NEW])
+
+    def test_the_reads_are_bounded_follow_the_daily_ones_and_skip_rows_read_since_the_build(self):
+        github = FakeGitHub([pr(n, body="No claim.") for n in range(1, 20)] + [pr(20, body=f"Nodes: {self.NEW}")])
+        first = progress = self.build(github, tasks_json(), None, NOW)
+        tasks, read = self.job_list(self.NEW), []
+        for minutes in range(15, 91, 15):  # one daily read a run (20 rows), and five more at most
+            github.queries.clear()
+            progress = self.build(github, tasks, progress, NOW + timedelta(minutes=minutes), catch_up=5)
+            read.append(github.details_read())
+        # Least recently read first, then by number; a row read since the build, for this or daily, is not read again.
+        self.assertEqual(read, [list(range(1, 7)), list(range(7, 13)), list(range(13, 19)), [19, 20], [1], [2]])
+        self.assertEqual(rows(progress)[20]["claims"]["nodes"], [self.NEW])
+        github.queries.clear()
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 3):  # which bounds the daily and these reads together
+            self.build(github, tasks, first, NOW + timedelta(minutes=15), catch_up=5)
+            self.assertEqual(github.details_read(), list(range(1, 1 + work_in_progress.MAX_REFRESH)))
+
+    def test_without_a_build_time_to_trust_no_row_is_read_for_this(self):
+        github = FakeGitHub([pr(1, body="No claim."), pr(2, body=f"Nodes: {self.NEW}")])
+        first = self.build(github, tasks_json(), None, NOW)
+        later = NOW + timedelta(minutes=15)
+        for built, read in ((None, [1]), ("not a time", [1]), ("2026-12-15T12:10:00", [1]),
+                            (NOW - timedelta(days=1), [1]), (later + timedelta(seconds=1), [1]), (later, [1, 2])):
+            with self.subTest(built=built):  # none, malformed, without its offset, before the commit, after the run
+                github.queries.clear()
+                self.build(github, self.job_list(self.NEW, built=built), first, later)
+                self.assertEqual(github.details_read(), read)
+
+    def test_a_row_read_or_wanted_already_is_read_once_and_the_next_one_takes_its_turn(self):
+        github = FakeGitHub([pr(n, body="No claim.") for n in range(1, 5)])
+        first = self.build(github, tasks_json(), None, NOW)
+        github.prs[2]["updatedAt"] = work_in_progress.stamp(NOW + timedelta(minutes=5))  # read again as updated
+        github.queries.clear()
+        self.build(github, self.job_list(), first, NOW + timedelta(minutes=15), catch_up=1)
+        numbers = [int(n) for query, _ in github.queries for n in re.findall(r"p(\d+): pullRequest", query)]
+        self.assertEqual(sorted(numbers), [1, 2, 3])  # #2 once, as updated; #1, the daily read; #3, the next one
+
+    def test_older_rows_and_rows_that_claim_something_are_left_to_their_daily_read(self):
+        github = FakeGitHub([pr(1, body="No claim."), pr(2, body=f"Nodes: {self.NEW}", created=ago(days=4)),
+                             pr(3, body=f"Tasks: {T1}\nNodes: {self.NEW}")])
+        first = self.build(github, tasks_json(), None, NOW)
+        github.queries.clear()
+        second = self.build(github, self.job_list(self.NEW), first, NOW + timedelta(minutes=15))
+        self.assertEqual(github.details_read(), [1])  # the daily read alone: #2 is four days old, #3 claims T1
+        self.assertEqual([rows(second)[n]["claims"] for n in (2, 3)],
+                         [{"tasks": [], "nodes": []}, {"tasks": [T1], "nodes": []}])
+
+    def test_a_row_that_claims_is_not_read_for_this_and_keeps_its_claim_whatever_its_text_now_says(self):
+        import next_task
+        github = FakeGitHub([pr(1, body=f"Tasks: {T2}"), pr(5, body=f"Tasks: {T1}"),
+                             pr(7, "outsider", body="No claim.")])
+        first = self.build(github, tasks_json(), None, NOW)
+        github.prs[5]["body"], github.prs[7]["body"] = "No claim.", f"Tasks: {T1}"  # neither updated
+        github.queries.clear()
+        second = self.build(github, self.job_list(), first, NOW + timedelta(minutes=15))
+        self.assertEqual(github.details_read(), [1, 7])  # #1, the daily read; never #5, which claims
+        got = rows(second)
+        self.assertEqual({n: (got[n]["claims"]["tasks"], got[n]["takeover"], got[n]["taken_over_by"]) for n in (5, 7)},
+                         {5: ([T1], False, None), 7: ([T1], False, None)})
+        self.assertIn(T1, next_task.claimed(second)[0])  # and the picker does not offer it
+
+    def test_a_stalled_holder_is_taken_over_as_at_the_newcomer_s_daily_read_only_sooner(self):
+        github = FakeGitHub([pr(1, body=f"Tasks: {T2}"), Takeovers.asked(5, body=f"Tasks: {T1}"),
+                             pr(7, "outsider", body="No claim.")])
+        first = self.build(github, tasks_json(), None, NOW)
+        self.assertEqual((rows(first)[5]["takeover"], rows(first)[5]["taken_over_by"]), (True, None))
+        github.prs[7]["body"] = f"Tasks: {T1}"  # not updated
+
+        def outcome(progress):
+            got = rows(progress)
+            return got[5]["takeover"], got[5]["taken_over_by"], got[7]["claims"]["tasks"]
+
+        sooner = self.build(github, self.job_list(), first, NOW + timedelta(minutes=15))
+        daily, progress = [], first
+        for minutes in (15, 30, 45):  # the daily read alone: #1, then #5, then #7
+            progress = self.build(github, self.job_list(), progress, NOW + timedelta(minutes=minutes), catch_up=0)
+            daily.append(outcome(progress))
+        self.assertEqual(daily, [(True, None, []), (True, None, []), (False, 7, [T1])])
+        self.assertEqual(outcome(sooner), daily[-1])
 
 
 if __name__ == "__main__":

@@ -213,22 +213,4 @@ The proof parameter retains the original positive-parameter call signature. -/
 abbrev trueLambdaElement (n m : ℕ) (_hm : 0 < m) : MonoidAlgebra R (Perm (Fin n)) :=
   parameterSignedConvolutionElement R n m
 
-/-- For a commutative ring `R`, `m : ℕ`, and `hm : 0 < m`,
-`trueLambdaElement R 0 m hm = (-1:R)^(m-1) • 1` in `R[S_0]`. -/
-@[deprecated "Use `parameterSignedConvolutionElement_degree_zero` without the positivity proof."
-  (since := "2026-12-03")]
-theorem trueLambdaElement_degree_zero (m : ℕ) (hm : 0 < m) :
-    trueLambdaElement R 0 m hm =
-      (-1 : R) ^ (m - 1) • (1 : MonoidAlgebra R (Perm (Fin 0))) :=
-  parameterSignedConvolutionElement_degree_zero R m
-
-/-- For a commutative ring `R`, `n,l,m : ℕ`, and positive-parameter proofs `hl` and `hm`,
-`trueLambdaElement R n l hl * trueLambdaElement R n m hm` equals
-`(-1:R)^((l-1)*(m-1)) • trueLambdaElement R n (l*m) (Nat.mul_pos hl hm)`. -/
-@[deprecated "Use `parameterSignedConvolutionElement_mul`." (since := "2026-12-03")]
-theorem trueLambdaElement_mul (n l m : ℕ) (hl : 0 < l) (hm : 0 < m) :
-    trueLambdaElement R n l hl * trueLambdaElement R n m hm =
-      (-1 : R) ^ ((l - 1) * (m - 1)) • trueLambdaElement R n (l * m) (Nat.mul_pos hl hm) :=
-  parameterSignedConvolutionElement_mul R n l m hl hm
-
 end Equiv.Perm

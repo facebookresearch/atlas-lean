@@ -52,9 +52,4 @@ theorem not_forall_eq_comp_of_associative_permutationInvariant :
   have hfalse : false = true := congrArg ULift.down (congrFun hcomp (ULift.up false))
   cases hfalse
 
-/-- Deprecated name for `not_forall_eq_comp_of_associative_permutationInvariant`.
-It concerns the two numbered conditions only, not the full question in the typescript. -/
-@[deprecated (since := "2026-11-23")]
-alias scottishBook171_refuted := not_forall_eq_comp_of_associative_permutationInvariant
-
 end MathlibExt.Algebra.ScottishBook171Wanted
