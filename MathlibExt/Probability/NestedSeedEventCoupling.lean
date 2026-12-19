@@ -90,12 +90,16 @@ private theorem square (w : I → ℝ) (E : I → Finset (Fin N)) :
     by_cases a : r ∈ E i <;> by_cases b : r ∈ E j <;> simp [a,b]
   simp_rw [e]; rw [← sum_filter,filter_mem_eq_of_subset (subset_univ _),sum_const]; simp [mul_comm]
 
-/-- **Maximum weighted quadratic fluctuation and equality.** For finite events on a uniform
-seed and nonnegative coordinate weights, replacing all events by initial segments of the
-same sizes preserves the first moment and increases the second. The increase is exactly a
-sum of weighted pair-overlap deficits. Equality holds iff all pairs with strictly positive
-weights are nested. For $N>0$ this also characterizes the maximizers of variance, since the
-mean does not change. Zero-weight events may be arbitrary.
+-- For `N > 0`, dividing both sums by `N` gives the corresponding identities for the first and
+-- second moments under the uniform law on the seeds, hence the same variance maximisers.
+/-- **Maximum weighted sum of squares and equality.** Let $N\ge0$, let $(E_i)$ be a finite
+family of subsets of the $N$ seeds $\{0,\dots,N-1\}$ with nonnegative weights $w_i$, and let
+$R_E(r)$ be the sum of the $w_i$ over the $i$ with $r\in E_i$. Let $F_i$ be the set of the first
+$|E_i|$ seeds. Counting over seeds, with no normalisation: $\sum_r R_F(r)=\sum_r R_E(r)$, and
+$\sum_r R_F(r)^2-\sum_r R_E(r)^2=\sum_{i,j} w_iw_j\,(\min(|E_i|,|E_j|)-|E_i\cap E_j|)$, the
+sum running over ordered pairs $(i,j)$. The two sums of squares are equal iff
+$E_i\subseteq E_j$ or $E_j\subseteq E_i$ for all $i,j$ with $w_i>0$ and $w_j>0$; events of zero
+weight may be arbitrary.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.5.4, Proposition 3.28, pp. 68–69. Proposition 3.28 uses
