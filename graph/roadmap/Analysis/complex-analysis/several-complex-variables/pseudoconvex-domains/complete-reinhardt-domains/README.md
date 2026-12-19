@@ -18,3 +18,4 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 - [Realization of a Reinhardt domain of holomorphy by a power series](holomorphy-implies-convergence-domain.md)
 - [A complete Reinhardt convergence domain is a domain of holomorphy](convergence-domain-implies-holomorphy.md)
 - [A complete Reinhardt domain of holomorphy admits a plurisubharmonic exhaustion](holomorphy-implies-exhaustion.md)
+- [A Taylor coefficient bound gives convergence on a polydisc](taylor-coefficient-bound-gives-polydisc-convergence.md)
