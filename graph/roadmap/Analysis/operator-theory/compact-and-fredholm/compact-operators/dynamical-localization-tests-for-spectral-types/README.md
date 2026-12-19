@@ -6,3 +6,4 @@ These pages distinguish pointwise decay on the absolutely continuous subspace, u
 - [Uniform orbit test for the pure point subspace](uniform-orbit-test-for-the-pure-point-subspace.md)
 - [Time-first average test for the continuous subspace](time-first-average-test-for-the-continuous-subspace.md)
 - [Weak decay of absolutely continuous spectral orbits](weak-decay-of-absolutely-continuous-spectral-orbits.md)
+- [Fixed-localizer mean-norm decay on the continuous subspace](fixed-localizer-mean-norm-decay-on-the-continuous-subspace.md)
