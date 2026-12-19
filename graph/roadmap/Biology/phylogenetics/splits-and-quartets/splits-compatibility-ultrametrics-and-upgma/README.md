@@ -90,4 +90,4 @@
 - [An unrooted binary tree is determined by its quartets](iso-of-displays-quartet-iff.md)
 - [Linear independence and characterization of the canonical split summands](split-decomposition-of-a-metric-bandelt-dress-canonical-decomposition.md)
 - [Consistency of Neighbor-Net on circular distances](consistency-of-neighbor-net-on-circular-distances.md)
-- [Perfect phylogeny is polynomial for a bounded number of states](perfect-phylogeny-is-polynomial-for-a-fixed-number-of-states.md)
+- [Bounded-state perfect phylogeny](bounded-state-perfect-phylogeny/README.md)
