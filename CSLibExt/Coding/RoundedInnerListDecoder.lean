@@ -27,7 +27,7 @@ open scoped ENNReal
 $m$-bit inner encodings differ from the received block in at most $r$ positions.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.2(1), p. 298, suggests forming inner lists for its decoding problem;
-this integer-radius list is defined here. -/
+this list at real radius $r$ is defined here. -/
 @[expose] noncomputable def innerList {A : Type*} [Fintype A] {m : ℕ} (I : A → Fin m → Bool)
     (y : Fin m → Bool) (r : ℝ) : Finset A := univ.filter fun a ↦ (hammingDist (I a) y : ℝ) ≤ r
 
@@ -80,10 +80,13 @@ private lemma mass_sum {B : Type*} [Fintype B] (P : PMF B) : ∑ b, (P b).toReal
   have h := P.tsum_coe; rw [tsum_fintype] at h
   rw [← ENNReal.toReal_sum (fun b _ ↦ P.apply_ne_top b), h, ENNReal.toReal_one]
 
-/-- **Event probability for a finite draw.**
+/-- **Event probability under a PMF.**
 For a PMF $P$ and a predicate $B$, this is the real mass of the event $B$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.2(1), p. 298, suggests randomized rounding; the finite real-valued event law is defined here. -/
+Source: V. Guruswami, A. Rudra and M. Sudan,
+[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §14.4, Exercise 14.2(1), p. 298, suggests randomized rounding; the
+real-valued event law is defined here. -/
 noncomputable def prob {W : Type*} (P : PMF W) (B : W → Prop) : ℝ :=
   (P.toOuterMeasure {w | B w}).toReal
 
@@ -213,12 +216,13 @@ theorem hit_blocks {A : Type*} [Fintype A] [DecidableEq A] {N m : ℕ} (hm : 0 <
   nlinarith only [hh, close]
 
 /-- **Uniform success slack for binary concatenation.**
-For a finite outer alphabet, take positive block sizes $N,m$, $0<\alpha\le1/4$, positive list cap
-$\ell$, and $\beta<\alpha/\ell$. The ordinary outer oracle must include every message agreeing on
-at least $\beta N$ rounded symbols. For each message within $(1/2-2\alpha)Nm$ binary errors,
-independently round its received blocks' inner lists at radius $(1/2-\alpha)m$, using the specified
-fallback. Its inclusion probability after validation is at least the strictly positive number
-$(\alpha/\ell-\beta)/(1-\beta)$.
+For a finite outer alphabet, take positive block sizes $N,m$, $0<\alpha\le1/4$, a positive integer
+$\ell$, and $\beta<\alpha/\ell$. Suppose the inner lists of the received blocks at radius
+$(1/2-\alpha)m$ have size at most $\ell$. The ordinary outer oracle must include every message
+agreeing on at least $\beta N$ rounded symbols. For each message within $(1/2-2\alpha)Nm$ binary
+errors, independently round its received blocks' inner lists at radius $(1/2-\alpha)m$, using the
+specified fallback. Its inclusion probability after validation is at least the strictly positive
+number $(\alpha/\ell-\beta)/(1-\beta)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §14.4, Exercise 14.2(1), p. 298, asks for decoding at 1/2−2α; the finite success bound (α/ℓ−β)/(1−β) is proved here for 0<α≤1/4 and β<α/ℓ. -/
 theorem binary_success {A M : Type*} [Fintype A] [DecidableEq A] {N m ℓ : ℕ} (hN : 0 < N)
