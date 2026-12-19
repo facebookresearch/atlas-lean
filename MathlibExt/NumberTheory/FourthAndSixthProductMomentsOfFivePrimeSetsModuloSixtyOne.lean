@@ -868,15 +868,15 @@ private theorem countM (a : ℕ) :
 
 /-- **Classify fourth and sixth product moments of five-prime sets modulo sixty-one**
 
-Choose five primes from $2,3,5,7,11,13,17,19,23,29,31$. The moment $M_{2r}$ counts ordered
-pairs of length-$r$ sequences from the chosen primes whose products agree modulo 61. Grouping
-the products by residue and summing the squared multiplicities gives this count without
-weighting the primes.
+Choose five primes from $2,3,5,7,11,13,17,19,23,29,31$. For $r=2,3$ let $N_r(a)$ be the
+number of length-$r$ sequences of the chosen primes whose product is congruent to $a$ modulo
+61, and let $M_{2r}=\sum_{a=0}^{60}N_r(a)^2$.
 
 Among the 462 choices the fourth moments $45,49,53,57,61,65$ occur $204,123,113,12,1,9$ times,
 respectively. The unique sixth-moment minimum is $557$ at $\{2,13,19,29,31\}$ and the unique
-maximum is $1211$ at $\{3,7,11,13,23\}$. Even with the least fourth moment $45$, the sixth
-moment reaches $685$, exactly at $\{7,11,17,23,29\}$ and $\{7,11,23,29,31\}$.
+maximum is $1211$ at $\{3,7,11,13,23\}$. Both $\{7,11,17,23,29\}$ and $\{7,11,23,29,31\}$
+have fourth moment $45$, and among the choices with fourth moment $45$ the sixth moment is at
+most $685$, with equality exactly at these two sets.
 
 Source: Kannan Soundararajan, [*The distribution of values of zeta and L-functions*](https://arxiv.org/pdf/2112.03389#page=13)
 §3, p. 13 after (3.1), on moments of sums over primes and character orthogonality modulo a
@@ -907,11 +907,12 @@ public theorem fourth_and_sixth_product_moments_of_five_prime_sets_modulo_sixty_
                         (m6 s = 685 ↔ s = [7, 11, 17, 23, 29] ∨ s = [7, 11, 23, 29, 31]))) ∧
           [2, 13, 19, 29, 31] ∈ sets ∧
             [3, 7, 11, 13, 23] ∈ sets ∧
-              [7, 11, 17, 23, 29] ∈ sets ∧ [7, 11, 23, 29, 31] ∈ sets := by
+              [7, 11, 17, 23, 29] ∈ sets ∧ [7, 11, 23, 29, 31] ∈ sets ∧
+                m4 [7, 11, 17, 23, 29] = 45 ∧ m4 [7, 11, 23, 29, 31] = 45 := by
   intro pr sets choice pairP tripleP sqmass m4 m6
   refine
     ⟨by decide +kernel, ?_, ?_, by decide +kernel, by decide +kernel, by decide +kernel, by
-      decide +kernel⟩
+      decide +kernel, by decide +kernel, by decide +kernel⟩
   · intro j;
     change
       (List.finRange 462).countP
