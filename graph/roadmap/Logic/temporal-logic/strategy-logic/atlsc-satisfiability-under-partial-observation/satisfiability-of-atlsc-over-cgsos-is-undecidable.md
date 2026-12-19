@@ -4,7 +4,7 @@ For each of the four logics $\mathrm{ATL}^*_{sc}$, $\mathrm{ATL}_{sc}$, $\mathrm
 
 ## Remarks
 
-The source's claims beyond the statement above. Laroussinie, Markey and Sangnier state undecidability for all four logics as Theorem 16 (Section 5, p. 55), asserting it also when restricted to turn-based structures (stated separately on [Satisfiability of ATLsc under partial observation over turn-based game structures is undecidable](satisfiability-of-atlsc-over-tbgso-is-undecidable.md)). The concurrent-structure case is settled by their reduction from finite $\mathrm{S5}^3$ satisfiability (pp. 55–56), which adapts the full-observation undecidability results of Troquard and Walther (Section 4.2, Theorem 2 (iii) and Corollary 1, pp. 10–12, for the revocation-free fragment with $n \ge 3$ agents) and Laroussinie and Markey (Section 5.1, Corollary 17, p. 26). The sources fix no coding of formulas; the page adds the coding.
+The source's claims beyond the statement above. Laroussinie, Markey and Sangnier state undecidability for all four logics as Theorem 16 (Section 5, p. 55), asserting it also when restricted to turn-based structures; the gap in their printed turn-based reduction is recorded on the folder overview. The concurrent-structure statement is settled by their reduction from finite $\mathrm{S5}^3$ satisfiability (pp. 55–56), which adapts the full-observation undecidability results of Troquard and Walther (Section 4.2, Theorem 2 (iii) and Corollary 1, pp. 10–12, for the revocation-free fragment with $n \ge 3$ agents) and Laroussinie and Markey (Section 5.1, Corollary 17, p. 26). The sources fix no coding of formulas; the page adds the coding.
 
 ## Depends on
 
