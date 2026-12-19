@@ -24,7 +24,8 @@ Hence, over any class $\mathcal P_\Sigma$ of part 1 that contains $\mathcal P_\S
 
 ## Expansion
 
-Show that the kernel estimator with a valid kernel satisfies pointwise exponential deviation bounds, $\mathbb P(|\hat p_n(x)-p(x)|\ge\delta)\le2e^{-c_6nh^d\delta^2}$ for $\delta$ above the bias, sharp inside $D(\eta)$ and weak outside. For $d_H$, integrate the probability that $x$ is misclassified against the $\gamma$-exponent over dyadic layers of $|p-\lambda|$, as in plug-in classification. For $d_\Delta$, use Proposition 2.1, $d_\Delta\le Q(\Gamma\triangle\tilde\Gamma\cap\{p=\lambda\})+C\,d_H^{\gamma/(1+\gamma)}$, where the offset of order $\varphi_n\sqrt{\log n}$ makes the first term negligible at the cost of the logarithmic factor. The lower bounds use a grid construction with local bumps near the level set and a Fano/Assouad-type lemma.
+
+Local pointwise convergence supplies two deviation scales: a sharper one near the level and a global one for errors farther away. The dyadic bound controls the near-level false-negative contribution to excess mass. The loss comparison separates symmetric difference into an off-plateau term controlled by excess mass and a plateau term controlled by the positive offset. It remains to establish both deviation scales for the kernel estimator, complete the false-positive and far-from-level estimates, and work through the paired-bump packings and information bounds for the two minimax lower bounds.
 
 ## Depends on
 
@@ -33,6 +34,10 @@ Show that the kernel estimator with a valid kernel satisfies pointwise exponenti
 ## Proof depends on
 
 - [Kernel density estimator](../../../../Probability/nonparametric-survival/kernel-bias/kernel-density-estimation/kde.md)
+- [Local pointwise convergence of a density estimator](local-pointwise-convergence-of-a-density-estimator.md)
+- [Symmetric-difference loss off the density plateau](symmetric-difference-loss-off-the-density-plateau.md)
+- [Dyadic excess-mass bound near the density level](dyadic-excess-mass-bound-near-the-density-level.md)
+- [A positive offset controls false-positive volume on the density plateau](positive-offset-controls-density-plateau-volume.md)
 
 ## Sources
 
