@@ -1,12 +1,6 @@
 # Algebraic representations of the general linear group
 
-Let $k$ be an algebraically closed field of characteristic zero and $V$ a finite-dimensional $k$-vector space. A finite-dimensional $k$-representation of $\mathrm{GL}(V)$ is **algebraic** if, in coordinates, every matrix coefficient belongs to the ring $k[g_{ij},\det(g)^{-1}]$. Here $g_{ij}$ are the matrix entries of $g$. Thus polynomial expressions may use the entries of both $g$ and $g^{-1}$.
-
-## Depends on
-
-- [Coordinate Ring](../../../AlgebraicGeometry/not-yet-classified/native-general-linear-scheme-coordinates/coordinate-ring.md)
-- [Determinant of a linear map](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+Let $k$ be an algebraically closed field of characteristic zero, let $V$ and $W$ be finite-dimensional $k$-vector spaces with chosen bases $b_V$ of $V$ (of size $n$) and $b_W$ of $W$ (of size $m$), and let $k[g_{ij},\det(g)^{-1}]$ be the localization of the polynomial ring in the $n^2$ variables $g_{ij}$ at the determinant of the matrix $(g_{ij})$. A representation $\rho$ of $\mathrm{GL}(V)$ on $W$ is **algebraic** if there are elements $c_{ij}$ ($1 \le i,j \le m$) of $k[g_{ij},\det(g)^{-1}]$ such that for every $g \in \mathrm{GL}(V)$ and all $i, j$, evaluating $c_{ij}$ at the entries of the matrix of $g$ in $b_V$ gives the $(i,j)$ entry of the matrix of $\rho(g)$ in $b_W$.
 
 ## Sources
 
