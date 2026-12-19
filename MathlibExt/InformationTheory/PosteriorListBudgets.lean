@@ -16,11 +16,14 @@ import Mathlib.Tactic
 /-!
 # Optimal posterior lists under an average size constraint
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definition 5.3 and Proposition 5.5(2), pp. 133–134; §5.5, Problem 5.3, p. 160. Vadhan uses a
 worst-case list bound for fixed encodings and asks about unique decoding in a specified
 random-error regime. This alternative finite Bayesian problem has a mean-size budget. Its exact
-optimum and randomized ties are derived here.
+optimum, randomized ties and equality cases are the Neyman–Pearson lemma on the finite space
+$X\times Y$, with alternative $p$, null $p_Y(y)/|X|$ and level $B/|X|$: J. Neyman and
+E. S. Pearson, *On the problem of the most efficient tests of statistical hypotheses*, Phil.
+Trans. R. Soc. Lond. A 231 (1933), 289–337 (not read; unverified).
 -/
 
 @[expose] public section
@@ -151,10 +154,12 @@ zero to the number of messages, some nonnegative posterior threshold $t$ and tie
 $s\in[0,1]$ attain the budget exactly. This list achieves the upper bound at $t$, so no other
 random list of that mean size or less improves its success.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.3, p. 160, asks about unique random-error decoding under distance and rate
-hypotheses. The exact posterior frontier for general finite channels is proved here, without an
-algorithmic runtime conclusion. -/
+hypotheses. This statement is the Neyman–Pearson lemma on $X\times Y$, with alternative $p$, null
+$p_Y(y)/|X|$ and level $B/|X|$; the threshold $t$ is the lemma's constant divided by $|X|$:
+J. Neyman and E. S. Pearson, *On the problem of the most efficient tests of statistical
+hypotheses*, Phil. Trans. R. Soc. Lond. A 231 (1933), 289–337 (not read; unverified). -/
 theorem optimum {X Y : Type*} [Fintype X] [Nonempty X] [Fintype Y] [Nonempty Y]
     (p : X × Y → ℝ) (hp : ∀ a, 0 ≤ p a) (norm : ∑ a, p a = 1) (B : ℝ)
     (hB : B ∈ Set.Icc (0 : ℝ) (Fintype.card X)) :
@@ -220,9 +225,12 @@ $t≥0$, it meets the linear upper bound exactly if and only if unused budget ha
 all entries with $p(x,y)>t p_Y(y)$ are included with probability one, and all entries below
 that threshold are excluded. Equal-scoring entries are unrestricted by this test.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Proposition 5.5(2), p. 134, tests list cardinality at each word. The price-based equality
-cases for a finite joint law are derived here. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1, Proposition 5.5(2), p. 134, tests list cardinality at each word. These equality conditions
+are those of the Neyman–Pearson argument at price $t$, with alternative $p$, null $p_Y(y)/|X|$
+and constant $t|X|$: J. Neyman and E. S. Pearson, *On the problem of the most efficient tests
+of statistical hypotheses*, Phil. Trans. R. Soc. Lond. A 231 (1933), 289–337 (not read;
+unverified). -/
 theorem equality_iff {X Y : Type*} [Fintype X] [Fintype Y] (p u : X × Y → ℝ)
     (hu : ∀ a, u a ∈ Set.Icc (0 : ℝ) 1) (t B : ℝ) (ht : 0 ≤ t) (budget : size p u ≤ B) :
     let z (a : X × Y) := p a - t*(∑ x, p (x,a.2))
