@@ -8,3 +8,5 @@ A minimal surface has zero first-order change of area when its boundary is held 
 - [Immersions from holomorphic null data](null-data.md)
 - [Polynomial and exponential minimal immersions](explicit-immersions.md)
 - [Global minimal surfaces and the Bernstein problem](global-minimal-surfaces-and-bernstein/README.md)
+- [Enneper’s polynomial map is an immersion](enneper-immersion.md)
+- [Principal curvatures of Enneper’s immersion](enneper-principal-curvatures.md)

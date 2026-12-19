@@ -4,15 +4,34 @@ Two choices of the holomorphic data give very different pictures. Polynomial dat
 
 ## Expansion
 
-- In the triple $\tfrac12 f(1-g^2,i(1+g^2),2g)$ take $f=2$, $g=z=u+iv$, integrate from zero and reflect the second spatial coordinate. The result is $X=(u-u^3/3+uv^2,\ v-v^3/3+u^2v,\ u^2-v^2)$. With $f=1$ instead, the position is half this size, not the same normalisation.
-- Write $s=1+u^2+v^2$. The coordinate vectors are perpendicular with squared lengths $s^2$; hence the rank is two everywhere, including $u^2+v^2=1$ where the horizontal projection has zero Jacobian. The oriented unit normal is $(-2u,2v,1-u^2-v^2)/s$.
-- Pairing this normal with the three second derivatives gives $(b_{uu},b_{uv},b_{vv})=(2,0,-2)$. Thus the two principal curvatures are $2/s^2$ and $-2/s^2$, and $K=-4/s^4$ while $H=0$. Local embeddedness does not make $X$ an embedding: $(\sqrt3,0)$ and $(-\sqrt3,0)$ map to the same point $(0,0,3)$ with different tangent planes.
-- For $f=e^{-z}$ and $g=-i e^z$ the primitive vanishing at zero is $B=(\sinh z,-i(\cosh z-1),-iz)$. Its real part is $(\sinh u\cos v,\sinh u\sin v,v)$; the change of radial parameter $r=\sinh u$ identifies the disc example with a patch of a right helicoid (height $v$ at angle $v$, hence a rise of $2\pi$ per full turn).
-- On the parameter disc, $\operatorname{Re}(e^{it}B)$ is a continuous family of minimal immersions with the same metric: multiplication by a unit scalar preserves nullity and the Hermitian length of $B'$. The endpoints at $t=0$ and $t=-\pi/2$ are the helicoid patch and $\operatorname{Im}B=(\cosh u\sin v,1-\cosh u\cos v,-u)$, a catenoid patch up to rigid motion. This compares local metrics, not the two complete surfaces by a global isometry.
+- Prove that integrating $\tfrac12 f(1-g^2,i(1+g^2),2g)$ from zero with $f=2$ and $g=z=u+iv$, and reflecting the second spatial coordinate, gives $X(u,v)=(u-u^3/3+uv^2,\ v-v^3/3+u^2v,\ u^2-v^2)$ (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that replacing $f=2$ by $f=1$ in this construction gives $X/2$ (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that pairing $\nu=(-2u,2v,1-u^2-v^2)/(1+u^2+v^2)$ with the second derivatives of $X$ gives $(b_{uu},b_{uv},b_{vv})=(2,0,-2)$ (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that the Gaussian curvature of $X$ is $K=-4/(1+u^2+v^2)^4$ (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that $X$ is locally an embedding (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that $X(\sqrt3,0)=X(-\sqrt3,0)=(0,0,3)$ (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that the tangent planes of $X$ at parameters $(\sqrt3,0)$ and $(-\sqrt3,0)$ are different (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that $X$ is not a global embedding (not covered in Paulin, 2025, solution of E.95, pp. 362–363).
+- Prove that the primitive vanishing at zero of $\tfrac12 f(1-g^2,i(1+g^2),2g)$ for $f=e^{-z}$ and $g=-ie^z$ is $B(z)=(\sinh z,-i(\cosh z-1),-iz)$ (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that $\operatorname{Re}B(u+iv)=(\sinh u\cos v,\sinh u\sin v,v)$ (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that the change of parameter $r=\sinh u$ identifies $\operatorname{Re}B$ on the parameter disc with a patch of a right helicoid (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that the parametrisation $(r,v)\mapsto(r\cos v,r\sin v,v)$ has a vertical rise of $2\pi$ per full turn (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that multiplication of $B'$ by $e^{it}$ for $t\in\mathbb R$ preserves its nullity (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that multiplication of $B'$ by $e^{it}$ for $t\in\mathbb R$ preserves its Hermitian length (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that $\operatorname{Re}(e^{it}B)$ on the parameter disc is a continuous family of minimal immersions (stated without proof in Paulin, 2025, §8.5, p. 340).
+- Prove that the metric induced by $\operatorname{Re}(e^{it}B)$ on the parameter disc is independent of $t$ (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that the member at $t=0$ is the helicoid patch parametrised by $\operatorname{Re}B$ (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that the member at $t=-\pi/2$ is $\operatorname{Im}B=(\cosh u\sin v,1-\cosh u\cos v,-u)$ (not covered in Paulin, 2025, §8.5, p. 340).
+- Prove that this parametrisation $\operatorname{Im}B$ gives a catenoid patch up to rigid motion (not covered in Paulin, 2025, §8.5, p. 340).
 
 ## Depends on
 
 - [Immersions from holomorphic null data](null-data.md)
+
+## Proof depends on
+
+- [Enneper’s polynomial map is an immersion](enneper-immersion.md)
+- [Principal curvatures of Enneper’s immersion](enneper-principal-curvatures.md)
 
 ## Sources
 
