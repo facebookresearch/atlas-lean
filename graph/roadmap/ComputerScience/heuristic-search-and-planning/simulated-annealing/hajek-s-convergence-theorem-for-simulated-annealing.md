@@ -1,4 +1,4 @@
-# Hajek's cooling-schedule theorem
+# Hajek's convergence theorem for simulated annealing
 
 Let $V$ be a real function on a finite nonempty set $S$, let each state $s$ have a set $N(s) \subseteq S$ of neighbours, and let
 $R$ be a transition matrix on $S$ with $R(s, s') > 0$ exactly when $s' \in N(s)$. A state $s'$ is reachable from $s$ at height $E$ if there is a
@@ -15,12 +15,18 @@ $\lim_{k \to \infty} \Pr[X_k \text{ is a global minimum}] = 1$ for every initial
 $\sum_k \exp(-d^*/T_k) = \infty$. In particular, for $T_k = c/\log(k+1)$ with $c > 0$, this holds if and only if $c \ge d^*$;
 the equality case is included, since the series is then $\sum_k (k+1)^{-1}$.
 
-## Expansion
+## Depends on
 
-This node states a precise result; the cup and escape-time estimates of the source are its proof. A good expansion adds a
-page for the pending prerequisite below and links it under the dependency sections.
+- [Reachability at a height](../../machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/reachable-at.md)
+- [Strong irreducibility](../../machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/strongly-irreducible.md)
+- [Weak reversibility](../../machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/weakly-reversible.md)
+- [Hajek local minimum](../../machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/is-hajek-local-min.md)
+- [Escape depth](../../machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/depth.md)
+- [Critical depth](../../machine-learning/bayesian-inference-and-sampling/simulated-annealing-gibbs-stationarity-and-hajek/d-star.md)
 
-- Proof prerequisite: the exit-time estimates for cups on which the source's proof rests.
+## Proof depends on
+
+- [Exit from cups in simulated annealing](exit-from-cups-in-simulated-annealing.md)
 
 ## Related topics
 
