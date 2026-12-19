@@ -23,10 +23,11 @@ Equivalently the corresponding divided differences of $f$ are integral over $D$.
 - [Newton coefficients on an ordered list with repetitions](newton-coefficients.md)
 - [Reading route: core graduate commutative algebra](../../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §6, for an integrally closed domain inside its fraction field.
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md)
+- [One root ordering suffices for the fixed matrix class](one-ordering-root-test.md)
 
 ## Expansion
 
-Use the Newton expansion over the integral closure in the splitting field, together with the contraction and fixed-class tests, as in Peruginelli, Proposition 4.1 (pp. 565–566).
+Use the [single-ordering test](one-ordering-root-test.md) for sufficiency: the hypotheses on all root selections include the successive prefixes of any one ordering. For necessity, use the fixed-class test to obtain modular divisibility over $D$, extend it to $D_F$, and order the roots with the chosen indices first. Read off the required divided difference as the Newton coefficient of order $k$.
 
 ## Sources
 
