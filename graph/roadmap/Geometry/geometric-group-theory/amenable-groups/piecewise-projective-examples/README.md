@@ -4,6 +4,12 @@ These articles study the groups of piecewise projective homeomorphisms introduce
 
 - [Monod's groups of piecewise projective homeomorphisms](monod-piecewise-projective-homeomorphism-groups.md)
 - [Monod's piecewise projective groups contain no non-abelian free subgroup](monod-piecewise-projective-groups-have-no-free-subgroups.md)
+- [Countable dense subrings in Monod's non-amenability argument](countable-dense-subring-of-a-real-subring.md)
+- [Density of countable projective subgroups](density-of-countable-projective-subgroups.md)
+- [Orbit comparison for Monod's piecewise projective groups](monod-projective-orbit-comparison.md)
+- [Bi-orderability of Monod's group H](bi-orderability-of-monod-groups.md)
+- [Non-amenability of H(A) for A different from the integers](monod-groups-are-non-amenable.md)
+- [Finitely generated non-amenable subgroups of Monod's groups](finitely-generated-non-amenable-monod-subgroups.md)
 - [Non-amenability of Monod's piecewise projective groups H(A)](monod-non-amenability-of-piecewise-projective-groups.md)
 - [Lodha-Moore group of piecewise projective homeomorphisms](lodha-moore-piecewise-projective-group.md)
 - [The Lodha-Moore group is finitely presented, torsion-free, and has no free subgroup](lodha-moore-group-is-finitely-presented-and-torsion-free.md)
