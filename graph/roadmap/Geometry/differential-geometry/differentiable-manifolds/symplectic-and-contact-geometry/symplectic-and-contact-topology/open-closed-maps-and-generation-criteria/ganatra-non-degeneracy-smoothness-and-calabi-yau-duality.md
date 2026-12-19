@@ -21,21 +21,20 @@ are isomorphisms, compatible with ring and module structures.
 - [Abouzaid's split-generation criterion](abouzaid-split-generation-criterion.md)
 - [Smooth Calabi–Yau structures and Van den Bergh duality](../hochschild-calculus-and-calabi-yau-structures/smooth-calabi-yau-structures-and-van-den-bergh-duality.md)
 - [Morita invariance of $A_\infty$ Hochschild cohomology and homology](../hochschild-calculus-and-calabi-yau-structures/morita-invariance-of-a-infinity-hochschild-invariants.md)
+- [Ganatra's two-output disk map is a closed bimodule morphism](ganatra-two-output-disk-bimodule-morphism.md)
 
 ## Proof depends on
 
 - [Abouzaid's split-generation criterion](abouzaid-split-generation-criterion.md)
 - [Smooth Calabi–Yau structures and Van den Bergh duality](../hochschild-calculus-and-calabi-yau-structures/smooth-calabi-yau-structures-and-van-den-bergh-duality.md)
 - [The Cardy relation for open–closed and closed–open maps](cardy-relation-for-open-closed-maps.md)
+- [Split-generation of the geometric diagonal by product Lagrangians](ganatra-geometric-diagonal-split-generation.md)
+- [The first-order Calabi–Yau map agrees with the quilt functor](ganatra-first-order-calabi-yau-quilt-comparison.md)
+- [The equivariant Floer unit determines the smooth Calabi–Yau class](ganatra-equivariant-unit-calabi-yau-class.md)
 
 ## Expansion
 
-Decomposing Ganatra's theorems into intermediate results requires:
-
-- **Resolution of the diagonal bimodule:** constructing the two-pointed open–closed map and the bimodule homotopy from $\mathcal B_\Delta$ to a finite cone of Yoneda bimodules $\mathcal Y^l \otimes \mathcal Y^r$ using a preimage of $\mathbf 1$ under $[\mathcal{OC}]$ (Ganatra 2012 Theorem 1.2);
-- **Two-output disk operations $\mathcal{CY} : \mathcal W \to \mathcal W^![n]$:** building the moduli spaces of disks with two non-adjacent outgoing boundary punctures and verifying the bimodule $A_\infty$-relations;
-- **Surjectivity of $[\mathcal{OC}]$ and injectivity of $[\mathcal{CO}]$:** deducing surjectivity of $[\mathcal{OC}]$ from the module law $[\mathcal{OC}](\iota_{[\mathcal{CO}](\alpha)}(\sigma)) = \alpha \cdot \mathbf 1 = \alpha$ and combining with the generalized Cardy relation to prove both maps are isomorphisms;
-- **$S^1$-equivariant lift to negative cyclic homology:** upgrading $\mathcal{CY}$ to a cyclic Calabi–Yau structure via $S^1$-equivariant open–closed maps (Ganatra 2023).
+The [geometric diagonal split-generation theorem](ganatra-geometric-diagonal-split-generation.md) gives the geometric input to smoothness. The [two-output disk construction](ganatra-two-output-disk-bimodule-morphism.md) defines the bimodule morphism, and the [first-order quilt comparison](ganatra-first-order-calabi-yau-quilt-comparison.md) identifies its objectwise components. Once ordinary open–closed is an isomorphism and the Hochschild preimage of the unit is nondegenerate, the [equivariant unit characterization](ganatra-equivariant-unit-calabi-yau-class.md) specifies the strong smooth class. The remaining steps are the quilt functor's fullness argument and its identification of closed–open, the module-law and generalized Cardy arguments for open–closed, and the chain-level constructions of cyclic open–closed and the equivariant unit lift.
 
 ## Sources
 
