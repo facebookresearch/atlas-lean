@@ -29,3 +29,20 @@ example : let f := fun x y : Bool => if x=y then (1/5:ℝ) else 1
   have b := h ⟨u,hu,rfl⟩
   norm_num at b
   exact le_max_iff.mpr b
+
+-- With mismatch probability zero (`d = 0`), the test accepting both mismatches
+-- and accepting `(true, true)` with probability 2/3 and `(false, false)` never is not constant
+-- on the diagonal, yet both of its error probabilities are 1/3 and it is minimax.
+example :
+    let f := fun x y : Bool => if x = y then (if x then (2 / 3 : ℝ) else 0) else 1
+    (∑ x, ∑ y, (1 / 4 : ℝ) * (1 - f x y)) = 1 / 3 ∧
+      (∑ x, ∑ y, (if x = y then (1 - 0 : ℝ) / 2 else 0 / 2) * f x y) = 1 / 3 ∧
+      max (1 - ((f true true + f false false) / 2 + (f true false + f false true) / 2) / 2)
+        ((1 - 0) * ((f true true + f false false) / 2) +
+          0 * ((f true false + f false true) / 2)) = 1 / (3 - 2 * 0) := by
+  intro f
+  have he := correlated_bits_errors 0 f
+  have hm := (correlated_bits_minimax_test (d := 0) le_rfl (by norm_num)).2.2.2.2.2 f
+    (fun x y => by cases x <;> cases y <;> norm_num [f])
+  refine ⟨he.2.2.2.2.2.1.trans (by norm_num [f]), he.2.2.2.2.2.2.trans (by norm_num [f]), ?_⟩
+  exact hm.mpr ⟨by simp [f], by simp [f], by norm_num [f]⟩

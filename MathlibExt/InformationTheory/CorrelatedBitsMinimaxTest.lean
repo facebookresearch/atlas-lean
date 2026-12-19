@@ -10,25 +10,66 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 namespace InformationTheory
 
 open Set
 
-/-- **The minimax test for dependence of two fair bits equalizes its two errors.**
-Under the null two fair bits are independent; under the alternative they have fair marginals
-and mismatch probability $0\le d<1/2$. Among all randomized tests of the pair, the smallest
-worst error is $1/(3-2d)$. Every optimizer accepts the null on both mismatches. On equal
-pairs its two acceptance probabilities must average $(1-2d)/(3-2d)$. Thus a test using only
-the equality indicator suffices, although the optimizer need not be unique on the diagonal.
+/-- **The two error probabilities of a test of two fair bits.**
+For a real $d$ put $p_0(x,y) = 1/4$ for every pair of bits (independent fair bits) and
+$p_1(x,y) = (1-d)/2$ if $x = y$ and $d/2$ otherwise. Both mass functions sum to $1$; $p_1$ has
+fair marginals ($\sum_y p_1(x,y) = \sum_y p_1(y,x) = 1/2$ for every $x$) and gives total mass
+$d$ to the two unequal pairs; and $p_1$ is nonnegative when $0 \le d \le 1$. For any function
+$f$ on pairs (the probability of accepting the null), the error under the null,
+$\sum_{x,y} p_0(x,y)(1 - f(x,y))$, equals $1 - (\mathrm{diag}(f) + \mathrm{off}(f))/2$, and the
+error under the alternative, $\sum_{x,y} p_1(x,y) f(x,y)$, equals
+$(1-d)\,\mathrm{diag}(f) + d\,\mathrm{off}(f)$, where $\mathrm{diag}(f)$ and $\mathrm{off}(f)$ are
+the averages of $f$ over the two equal and the two unequal pairs.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part III, Exercise III.2(b,e), p. 329, asks for a sufficient statistic
-and the minimax operating point of this fair-bit experiment. The value and characterization
-of every minimizing rule are proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, Part III, Exercise III.2(e), p. 329. These error formulas for the fair-bit
+experiment are checked here. -/
+public theorem correlated_bits_errors (d : ℝ) (f : Bool → Bool → ℝ) :
+    let p₀ := fun _ _ : Bool => (1 / 4 : ℝ)
+    let p₁ := fun x y : Bool => if x = y then (1 - d) / 2 else d / 2
+    let diag := (f true true + f false false) / 2
+    let off := (f true false + f false true) / 2
+    (∑ x, ∑ y, p₀ x y = 1) ∧ (∑ x, ∑ y, p₁ x y = 1) ∧
+      (∀ x, ∑ y, p₁ x y = 1 / 2 ∧ ∑ y, p₁ y x = 1 / 2) ∧
+      p₁ true false + p₁ false true = d ∧
+      (0 ≤ d → d ≤ 1 → ∀ x y, 0 ≤ p₁ x y) ∧
+      (∑ x, ∑ y, p₀ x y * (1 - f x y)) = 1 - (diag + off) / 2 ∧
+      (∑ x, ∑ y, p₁ x y * f x y) = (1 - d) * diag + d * off := by
+  intro p₀ p₁ diag off
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [p₀]; norm_num
+  · simp [p₁]; ring
+  · intro x; cases x <;> simp [p₁] <;> ring
+  · simp [p₁]
+  · intro h0 h1 x y; dsimp only [p₁]; split_ifs <;> linarith
+  · simp [p₀, diag, off]; ring
+  · simp [p₁, diag, off]; ring
+
+/-- **The minimax test for dependence of two fair bits equalizes its two errors.**
+Fix $0 \le d < 1/2$. A randomized test is a function $f$ on pairs of bits with values in
+$[0,1]$, the probability of accepting the null. Write $\mathrm{diag}(f)$ and $\mathrm{off}(f)$
+for the averages of $f$ over the two equal pairs and over the two unequal pairs, and put
+$e_0(f) = 1 - (\mathrm{diag}(f) + \mathrm{off}(f))/2$ and
+$e_1(f) = (1-d)\,\mathrm{diag}(f) + d\,\mathrm{off}(f)$; by `correlated_bits_errors` these are
+the errors under independent fair bits and under the law with fair marginals and mismatch
+probability $d$. Let $v = 1/(3-2d)$, $r = (1-2d)/(3-2d)$, and let $T$ accept with probability
+$r$ on equal pairs and $1$ on unequal pairs. Then $1/3 \le v$, $T$ is a test, $e_0(T) = e_1(T) = v$,
+$v$ is the least value of $\max(e_0(f), e_1(f))$ over all tests $f$, and a test attains $v$ if
+and only if it accepts on both unequal pairs and $\mathrm{diag}(f) = r$.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part III, Exercise III.2(e), p. 329, asks for the minimax operating point
+of this fair-bit experiment. The value and characterization of every minimizing rule are proved
+here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem correlated_bits_minimax_test {d : ℝ} (hd : 0 ≤ d) (hd' : d < 1 / 2) :
     let ok := fun f : Bool → Bool → ℝ => ∀ x y, f x y ∈ Icc (0 : ℝ) 1
     let diag := fun f : Bool → Bool → ℝ => (f true true + f false false) / 2
