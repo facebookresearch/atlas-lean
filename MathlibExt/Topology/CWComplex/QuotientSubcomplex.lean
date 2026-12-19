@@ -11,6 +11,8 @@ module
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import Mathlib.Topology.ContinuousMap.Basic
 import MathlibExt.Topology.CWComplex.Normal
+import MathlibExt.Topology.Maps.CollapsedAxes
+import MathlibExt.Topology.Separation.NormalClosedImage
 
 /-!
 # Collapsing a nonempty CW subcomplex
@@ -65,30 +67,9 @@ private theorem eq_point (x : X) : q x = h.point ↔ x ∈ A := by
   rw [point, h.ker]; exact ⟨fun e ↦ e.elim (fun h' ↦ h' ▸ h.a.2) And.left,
     fun hx ↦ Or.inr ⟨hx, h.a.2⟩⟩
 
--- The saturation of a closed set is either itself or its union with the closed subcomplex.
-omit [CWComplex (univ : Set X)] in
-private theorem closedMap_of_collapse {A : Set X} (hA : IsClosed A) (q : C(X, Y))
-    (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) : IsClosedMap q := by
-  intro T hT
-  apply hq.isCoinducing.isClosed_preimage.mp
-  by_cases ha : ∃ a ∈ T, a ∈ A
-  · have he : q ⁻¹' (q '' T) = T ∪ A := by
-      ext x; constructor
-      · rintro ⟨z, hz, e⟩
-        exact ((hk _ _).mp e).elim (fun he ↦ Or.inl (he ▸ hz)) (fun b ↦ Or.inr b.2)
-      · rintro (hx | hx)
-        · exact ⟨x, hx, rfl⟩
-        · obtain ⟨z, hz, hb⟩ := ha; exact ⟨z, hz, (hk _ _).mpr (.inr ⟨hb, hx⟩)⟩
-    exact he ▸ hT.union hA
-  · have he : q ⁻¹' (q '' T) = T := by
-      ext x; constructor
-      · rintro ⟨z, hz, e⟩
-        exact ((hk _ _).mp e).elim (fun he ↦ he ▸ hz) (fun b ↦ (ha ⟨z, hz, b.1⟩).elim)
-      · exact fun hx ↦ ⟨x, hx, rfl⟩
-    rwa [he]
-
 include h in
-private theorem closedMap : IsClosedMap q := closedMap_of_collapse A.closed q h.quotient h.ker
+private theorem closedMap : IsClosedMap q :=
+  Topology.isClosedMap_of_quotient_single_collapsed_class q h.quotient A h.ker A.closed
 
 private def rep (y : Y) : X := (h.quotient.surjective y).choose
 private theorem q_rep (y : Y) : q (h.rep y) = y := (h.quotient.surjective y).choose_spec
@@ -367,20 +348,8 @@ CW quotient construction and the separation properties of CW spaces. -/
 public theorem quotientT4Space (A : Subcomplex (univ : Set X)) (q : C(X, Y))
     (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) : T4Space Y := by
   let _ : NormalSpace X := CWComplex.normalSpace_of_univ
-  have hc := Data.closedMap_of_collapse A.closed q hq hk
-  have : T1Space Y := ⟨fun y ↦ by
-    obtain ⟨x, rfl⟩ := hq.surjective y
-    simpa using hc {x} isClosed_singleton⟩
-  have : NormalSpace Y := ⟨fun s t hs ht hst ↦ by
-    obtain ⟨u₁, u₂, hU, hV, hsU, htV, hUV⟩ := normal_separation (hs.preimage q.continuous)
-      (ht.preimage q.continuous) (hst.preimage q)
-    -- Keep the points of Y whose entire fiber is in the corresponding open set of X.
-    refine ⟨kernImage q u₁, kernImage q u₂, isClosedMap_iff_kernImage.mp hc hU,
-      isClosedMap_iff_kernImage.mp hc hV, subset_kernImage_iff.mpr hsU,
-      subset_kernImage_iff.mpr htV, disjoint_left.mpr ?_⟩
-    intro y hy hz; obtain ⟨x, rfl⟩ := hq.surjective y
-    exact disjoint_left.mp hUV (hy (x := x) rfl) (hz (x := x) rfl)⟩
-  infer_instance
+  have hc := Topology.isClosedMap_of_quotient_single_collapsed_class q hq A hk A.closed
+  exact hc.t4Space q.continuous hq.surjective
 
 /-- **The quotient CW structure.** Collapse a nonempty subcomplex $A$ of a Hausdorff classical
 CW space $X$ via a quotient map $q:X\to Y$ making no other identifications. The quotient CW
