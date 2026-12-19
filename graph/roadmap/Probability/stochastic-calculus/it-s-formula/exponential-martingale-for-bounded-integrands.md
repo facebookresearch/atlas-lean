@@ -12,20 +12,37 @@ Then:
 
 If $\theta$ is deterministic, $\int_0^T\theta\,dB\sim\mathcal N(0,v)$ with $v=\int_0^T\theta_s^2\,ds$, so $Z_T$ is lognormal with mean $1$.
 
+## Depends on
+
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Localized Itô integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
+- [Martingales indexed by a preordered set](../../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Log-normal distribution](../../distributions/continuous/log-normal-distribution/log-normal-measure.md)
+
 ## Proof depends on
 
 - [Itô's formula for Itô processes with locally integrable coefficients](ito-formula-for-ito-processes-time-dependent-loc.md)
-- [Localized Ito integral and integrals up to stopping times](../it-integral/localized-ito-integral-and-integrals-up-to-stopp.md)
+- [Stochastic exponentials of bounded Brownian integrands are martingales](martingale-exponentials-of-bounded-brownian-integrands.md)
+- [Martingales and martingale problems are preserved by the usual augmentation](../../martingales/stopping-times-and-martingale-problems/martingales-and-martingale-problems-are-preserve.md)
+- [Homogeneity of the Itô integral](../it-integral/ito-integral-smul.md)
+- [Wiener integrals of deterministic integrands are Gaussian](../it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md)
+- [Mean of the log-normal distribution](../../distributions/continuous/log-normal-distribution/integral-id-log-normal-measure.md)
 
 ## Expansion
 
-A full proof page must establish the following.
+No source read states this lemma as it stands. A full expansion still needs the following.
 
-- Item 1 from [Itô's formula for Itô processes](ito-formula-for-ito-processes-time-dependent-loc.md) applied to $e^x$ and the Itô process $Y_t=\int_0^t\theta\,dB-\frac12\int_0^t\theta^2ds$.
-- Item 2: $Z$ is a nonnegative local martingale, hence a supermartingale; a uniform bound on $\mathbb EZ_t^2$ (item 3 for every $t$) gives $\mathbb E\int_0^TZ_s^2\theta_s^2\,ds<\infty$, so the stochastic integral is a square-integrable martingale. Alternatively Novikov's criterion holds trivially since $\int_0^T\theta^2\le C^2T$.
-- Item 3: $Z_T^2=\exp\bigl(\int_0^T\theta^2ds\bigr)\,Z^{(2\theta)}_T\le e^{C^2T}Z^{(2\theta)}_T$, where $Z^{(2\theta)}$ is the exponential of $2\theta$, which has expectation at most $1$ as a nonnegative supermartingale.
-- The deterministic case.
+- Item 1 from a settled source for progressive bounded $\theta$. Lead: J.-F. Le Gall, *Brownian Motion, Martingales, and Stochastic Calculus*, Springer (2016), Proposition 5.11.
+- Item 2 for a filtration that need not satisfy the usual conditions, which the page on [stochastic exponentials of bounded Brownian integrands](martingale-exponentials-of-bounded-brownian-integrands.md) assumes: the passage from $(\mathcal F_t)$ to its usual augmentation and back.
+- Item 3 from a settled source: no source read states the bound $\mathbb EZ_T^2\le e^{C^2T}$. Leads: I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Springer (1991), Section 3.5; Le Gall (2016), Chapter 5.
+- The deterministic clause: a page for the real Gaussian law $\mathcal N(m,v)$, a page for the law of $Y+c$ when $Y$ has law $\mathcal N(m,v)$, and a settled source or a Lean proof of the clause.
 
 ## Sources
 
 - D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Grundlehren der mathematischen Wissenschaften 293, Springer (1999), <https://link.springer.com/book/10.1007/978-3-662-06400-9>, exponential martingales (statement and proof).
+- A. Eberle, *Introduction to Stochastic Analysis*, lecture notes, University of Bonn, version of July 14, 2025, [PDF](https://uni-bonn.sciebo.de/s/kzTUFff5FrWGAay/download?path=%2F&files=IntroStochAnalysis2025.pdf), Section 7.3, pp. 133–136: Theorem 7.13 (Novikov), p. 135, and Example (Bounded drifts), p. 136.
