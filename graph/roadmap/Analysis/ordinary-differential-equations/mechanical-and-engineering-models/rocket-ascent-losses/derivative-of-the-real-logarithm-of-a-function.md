@@ -6,7 +6,7 @@ $$
 \frac{d}{f(x)}
 $$
 
-at $x$. Here $\log$ is the [real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md), defined on negative arguments by $\log z=\log |z|$ and at zero by $\log 0=0$.
+at $x$. Here $\log$ is the [real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md), defined on negative arguments by $\log z=\log |z|$ and at zero by $\log 0=0$.
 
 ## Sources
 

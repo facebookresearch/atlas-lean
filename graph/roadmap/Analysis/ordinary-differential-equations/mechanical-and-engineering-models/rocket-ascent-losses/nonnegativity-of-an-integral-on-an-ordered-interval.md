@@ -6,7 +6,7 @@ $$
 0\le\int_a^b f(x)\,d\mu(x).
 $$
 
-The [oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md) here uses $(a,b]$, empty if $a=b$. No integrability hypothesis is imposed: a nonintegrable function on this set has set integral zero by convention.
+The [oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md) here uses $(a,b]$, empty if $a=b$. No integrability hypothesis is imposed: a nonintegrable function on this set has set integral zero by convention.
 
 ## Sources
 
