@@ -41,7 +41,7 @@ For a Gaussian law `N(μ, v)` with variance `v ≠ 0`:
 * `gaussianReal_real_Icc_eq_erf`, `gaussianReal_real_Iic_eq_erf`, `gaussianReal_real_Ici_eq_erf`.
 * `pi_gaussianReal_real_sampleMean_mem_Icc`, `pi_gaussianReal_real_sampleMean_le`,
   `pi_gaussianReal_real_le_sampleMean`.
-* `integral_max_sub_gaussianReal`.
+* `integral_Ioi_sub_mul_exp_neg_sq_div`, `integral_max_sub_gaussianReal`.
 
 ## References
 
@@ -325,6 +325,29 @@ theorem pi_gaussianReal_real_le_sampleMean {n : ℕ} (hn : 0 < n) (μ δ : ℝ) 
         gaussianReal_real_Ici_eq_erf μ δ (div_natCast_ne_zero hv hn),
         div_sqrt_two_mul_div_natCast v hn]
 
+/-- **First moment of a shifted Gaussian kernel over an upper half-line.** For a variance
+parameter `v > 0` and reals `b` and `m`,
+`∫_{y > b} (y - m) e^{-(y - m)² / (2v)} dy = v e^{-(b - m)² / (2v)}`. -/
+theorem integral_Ioi_sub_mul_exp_neg_sq_div {v : ℝ} (hv : 0 < v) (b m : ℝ) :
+    ∫ y in Ioi b, (y - m) * rexp (-(y - m) ^ 2 / (2 * v))
+      = v * rexp (-(b - m) ^ 2 / (2 * v)) := by
+  let F y := -v * rexp (-(y - m) ^ 2 / (2 * v))
+  have d y : HasDerivAt F ((y - m) * rexp (-(y - m) ^ 2 / (2 * v))) y := by
+    have a := ((((hasDerivAt_id y).sub_const m).pow 2).neg.div_const (2 * v)).exp.const_mul (-v)
+    exact a.congr_deriv (by dsimp; field_simp)
+  have hi := integrable_mul_exp_neg_mul_sq (b := 1 / (2 * v)) (by positivity)
+  have shifted := (measurePreserving_add_right volume (-m)).integrable_comp_of_integrable hi
+  have inte : Integrable (fun y : ℝ => (y - m) * rexp (-(y - m) ^ 2 / (2 * v))) := by
+    convert shifted using 1; funext y; dsimp; congr 1; ring_nf
+  have grow := (tendsto_pow_atTop (show (2 : ℕ) ≠ 0 by decide)).comp
+    (tendsto_atTop_add_const_right atTop (-m) tendsto_id)
+  have decay := grow.atTop_div_const (by positivity : 0 < 2 * v)
+  have lim := tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp decay)
+  have lf : Tendsto F atTop (𝓝 0) := by
+    simpa [F, sub_eq_add_neg, Function.comp_def, neg_div] using lim.const_mul (-v)
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto' (fun y _ => d y) inte.integrableOn lf]
+  dsimp [F]; ring
+
 /-- **Expected positive part of a shifted Gaussian variable.** Let `μ` and `m` be real numbers
 and `v ≠ 0` a variance. For `X ~ N(μ, v)`,
 `E[max (X - m) 0] = √(v / (2π)) e^{-(μ - m)² / (2v)} + (μ - m) (1 + erf ((μ - m) / √(2v))) / 2`.
@@ -374,35 +397,13 @@ theorem integral_max_sub_gaussianReal (μ m : ℝ) {v : ℝ≥0} (hv : v ≠ 0) 
     have hI := gaussianReal_real_Ici_eq_erf μ (μ - m) hv
     rw [sub_sub_cancel] at hI
     rw [← h', measureReal_congr Ioi_ae_eq_Ici, hI]
-  have hlim0 : Tendsto (fun y : ℝ => -(y - μ) ^ 2 / (2 * (v : ℝ))) atTop atBot := by
-    have h1 : Tendsto (fun y : ℝ => (y - μ) ^ 2) atTop atTop :=
-      (tendsto_pow_atTop two_ne_zero).comp (tendsto_atTop_add_const_right _ (-μ) tendsto_id)
-    have h2 := h1.atTop_div_const (by positivity : (0 : ℝ) < 2 * v)
-    exact (tendsto_neg_atTop_atBot.comp h2).congr fun y => by
-      simp only [Function.comp_apply, neg_div]
-  have hderiv : ∀ x, HasDerivAt (fun y => -((v : ℝ) * f y)) (f x * (x - μ)) x := by
-    intro x
-    have hin : HasDerivAt (fun y : ℝ => -(y - μ) ^ 2 / (2 * (v : ℝ)))
-        (-(2 * (x - μ)) / (2 * v)) x := by
-      have h := (((hasDerivAt_id x).sub_const μ).pow 2).neg.div_const (2 * (v : ℝ))
-      convert h using 1 <;> simp
-    have h := ((hin.exp).const_mul ((√(2 * π * v))⁻¹)).const_mul (-(v : ℝ))
-    convert h using 1
-    · ext y
-      simp only [hf, gaussianPDFReal]
-      ring
-    · simp only [hf, gaussianPDFReal]
-      field_simp
-  have hlim : Tendsto (fun y => -((v : ℝ) * f y)) atTop (𝓝 0) := by
-    have h := ((Real.tendsto_exp_atBot.comp hlim0).const_mul ((√(2 * π * v))⁻¹)).const_mul
-      (-(v : ℝ))
-    rw [mul_zero, mul_zero] at h
-    refine h.congr fun y => ?_
-    simp only [Function.comp_apply, hf, gaussianPDFReal]
-    ring
   have h4 : ∫ x in Ioi m, f x * (x - μ) = v * f m := by
-    rw [integral_Ioi_of_hasDerivAt_of_tendsto' (fun x _ => hderiv x) hint.integrableOn hlim]
-    ring
+    have e x : f x * (x - μ)
+        = (√(2 * π * v))⁻¹ * ((x - μ) * rexp (-(x - μ) ^ 2 / (2 * v))) := by
+      simp only [hf, gaussianPDFReal]; ring
+    simp_rw [e]
+    rw [integral_const_mul, integral_Ioi_sub_mul_exp_neg_sq_div hv' m μ]
+    simp only [hf, gaussianPDFReal]; ring
   have h5 : (v : ℝ) * f m = √((v : ℝ) / (2 * π)) * rexp (-(μ - m) ^ 2 / (2 * v)) := by
     have hsv : √(v : ℝ) * √(v : ℝ) = v := mul_self_sqrt hv'.le
     have hsv0 : √(v : ℝ) ≠ 0 := (sqrt_pos.mpr hv').ne'

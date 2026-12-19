@@ -10,7 +10,19 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import MathlibExt.Probability.Distributions.GaussianErf
 import Mathlib.Tactic
+
+/-!
+# A weighted Gaussian quadrant integral
+
+O'Donnell's equation (9.17) integrates in the opposite order, at equal thresholds. The
+integrand is absolutely integrable over the quadrant (the weight is a polynomial and the
+density decays like a Gaussian), so by Fubini's theorem the two orders give the same value,
+and the equal-threshold case of `gaussian_quadrant_weighted_flux` agrees with (9.17).
+Unequal thresholds, and correlations outside the range treated in the exercise, are
+extensions proved here. This module proves only the iterated integral in the stated order.
+-/
 
 @[expose] public section
 
@@ -18,34 +30,20 @@ namespace MathlibExt.Complexity
 open MeasureTheory Real Filter Set
 open scoped Topology
 
-private lemma primitive (v : ℝ) (hv : 0 < v) (b m : ℝ) :
-    (∫ y : ℝ in Ioi b,(y-m)*exp (-((y-m)^2)/(2*v))) = v*exp (-((b-m)^2)/(2*v)) := by
-  let F y := -v*exp (-((y-m)^2)/(2*v))
-  have d y : HasDerivAt F ((y-m)*exp (-((y-m)^2)/(2*v))) y := by
-    have a := (((((hasDerivAt_id y).sub_const m).pow 2).neg.div_const (2*v)).exp.const_mul (-v))
-    exact a.congr_deriv (by dsimp; field_simp)
-  have hi := integrable_mul_exp_neg_mul_sq (b := 1/(2*v)) (by positivity)
-  have shifted := (measurePreserving_add_right volume (-m)).integrable_comp_of_integrable hi
-  have inte : Integrable (fun y : ℝ => (y-m)*exp (-((y-m)^2)/(2*v))) := by
-    convert shifted using 1; funext y; dsimp; congr 1; · ring
-  have grow := (tendsto_pow_atTop (show (2:ℕ)≠0 by decide)).comp
-    (tendsto_atTop_add_const_right atTop (-m) tendsto_id)
-  have decay := grow.atTop_div_const (by positivity : 0<2*v)
-  have lim := tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp decay)
-  have lf : Tendsto F atTop (𝓝 0) := by
-    simpa [F,sub_eq_add_neg,Function.comp_def,neg_div] using lim.const_mul (-v)
-  rw [integral_Ioi_of_hasDerivAt_of_tendsto' (fun y _ => d y) inte.integrableOn lf]; dsimp [F]; ring
-
 /-- **Two weighted Gaussian tail integrations give the density at the threshold corner.**
-For $|r|<1$ let $g_r$ be the unit-marginal bivariate normal density with correlation $r$
-and put $v=1-r^2$. First integrate in $y>b$, then in $x>a$. Weighting the density by
-$(y-rx)(x-rb)$ gives integral $v^2g_r(a,b)$. The diagonal specializes to
-$v^{3/2}\exp(-a^2/(1+r))/(2\pi)$. The weights are signed, and the order of integration is specified.
+For $|r|<1$ let $g_r(x,y)=\exp(-(x^2-2rxy+y^2)/(2v))/(2\pi\sqrt v)$ be the unit-marginal
+bivariate normal density with correlation $r$, where $v=1-r^2$, and let $a,b$ be real
+thresholds. Then:
+* for every real $x$, $\int_{y>b}(y-rx)\,g_r(x,y)\,dy=v\,g_r(x,b)$;
+* integrating first in $y>b$ and then in $x>a$,
+  $\int_{x>a}\int_{y>b}(y-rx)(x-rb)\,g_r(x,y)\,dy\,dx=v^2g_r(a,b)$;
+* at equal thresholds $b=a$, this iterated integral equals
+  $v^{3/2}\exp(-a^2/(1+r))/(2\pi)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.24(b), equation (9.17), p. 274, which asks for a weighted
-double integral at equal thresholds. The iterated integral identity with independently chosen
-real thresholds is proved here. No joint-tail comparison is needed or claimed. -/
+May 2021 arXiv edition, Exercise 9.24(b), equation (9.17), p. 274, which asks for the
+weighted double integral at equal thresholds, integrating in the opposite order. The identity
+for independently chosen real thresholds, and the first clause, are proved here. -/
 theorem gaussian_quadrant_weighted_flux {r : ℝ} (hr : |r| < 1) (a b : ℝ) :
     let v := 1-r^2
     let K := 1/(2*π*sqrt v)
@@ -64,7 +62,8 @@ theorem gaussian_quadrant_weighted_flux {r : ℝ} (hr : |r| < 1) (a b : ℝ) :
   have one x t : (∫ y in Ioi t,(y-r*x)*g x y)=v*g x t := by
     have e y : (y-r*x)*g x y=(K*exp (-x^2/2))*((y-r*x)*exp (-((y-r*x)^2)/(2*v))) := by
       rw [fact]; ring
-    simp_rw [e]; rw [integral_const_mul,primitive v vp,fact]; ring
+    simp_rw [e]; rw [integral_const_mul,
+      ProbabilityTheory.integral_Ioi_sub_mul_exp_neg_sq_div vp,fact]; ring
   have two s t : J s t=v^2*g s t := by
     have e x y : (y-r*x)*(x-r*t)*g x y=(x-r*t)*((y-r*x)*g x y) := by ring
     dsimp only [J]; simp_rw [e,integral_const_mul,one]
