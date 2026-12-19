@@ -1,6 +1,6 @@
 # Realizer of the axiom scheme A → B → A
 
-Let $s$ be a primitive recursive function of one argument such that, for every $a \in \mathbb{N}$, $s(a)$ is a Gödel number of the constant function of one argument with value $a$, and let $e$ be a Gödel number of $s$. Thus, in the notation $\{z\}$ of [Kleene realizability](kleene-realizability.md) for the partial recursive function whose Gödel number is $z$, $\{e\}(a) = s(a)$ and $\{s(a)\}(b) = a$ for all $a, b \in \mathbb{N}$. Then, for all closed formulas $A$ and $B$ of the language of [Heyting arithmetic](heyting-arithmetic.md), $e$ realizes $A \to (B \to A)$.
+Let $s$ be a primitive recursive function of one argument such that, for every $a \in \mathbb{N}$, $s(a)$ is a Gödel number of the constant function of one argument with value $a$, and let $e$ be a Gödel number of $s$. Thus, in the notation $\{z\}$ of [Kleene realizability](kleene-realizability-interpretation.md) for the partial recursive function whose Gödel number is $z$, $\{e\}(a) = s(a)$ and $\{s(a)\}(b) = a$ for all $a, b \in \mathbb{N}$. Then, for all closed formulas $A$ and $B$ of the language of [Heyting arithmetic](heyting-arithmetic.md), $e$ realizes $A \to (B \to A)$.
 
 ## Remarks
 
@@ -9,7 +9,7 @@ Sørensen and Urzyczyn write this realizer $e = \Lambda a.\Lambda b.a$ (p. 178).
 ## Depends on
 
 - [Heyting arithmetic](heyting-arithmetic.md)
-- [Kleene realizability](kleene-realizability.md)
+- [Kleene realizability interpretation](kleene-realizability-interpretation.md)
 
 ## Proof depends on
 

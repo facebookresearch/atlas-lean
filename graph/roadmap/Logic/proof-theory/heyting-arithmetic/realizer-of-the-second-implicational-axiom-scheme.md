@@ -1,6 +1,6 @@
 # Realizer of the axiom scheme (A → B → C) → (A → B) → A → C
 
-Let $t$ be a primitive recursive function of two arguments such that, for all $p, q \in \mathbb{N}$, $t(p, q)$ is a Gödel number of the partial recursive function of one argument $a \mapsto \{\{p\}(a)\}(\{q\}(a))$, which is defined at $a$ exactly when $\{p\}(a)$, $\{q\}(a)$ and $\{\{p\}(a)\}(\{q\}(a))$ are defined; here $\{z\}$ is the partial recursive function whose Gödel number is $z$, as in [Kleene realizability](kleene-realizability.md). Let $u$ be a primitive recursive function of one argument such that, for every $p \in \mathbb{N}$, $u(p)$ is a Gödel number of the function $q \mapsto t(p, q)$, and let $e$ be a Gödel number of $u$. Then, for all closed formulas $A$, $B$ and $C$ of the language of [Heyting arithmetic](heyting-arithmetic.md), $e$ realizes $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$.
+Let $t$ be a primitive recursive function of two arguments such that, for all $p, q \in \mathbb{N}$, $t(p, q)$ is a Gödel number of the partial recursive function of one argument $a \mapsto \{\{p\}(a)\}(\{q\}(a))$, which is defined at $a$ exactly when $\{p\}(a)$, $\{q\}(a)$ and $\{\{p\}(a)\}(\{q\}(a))$ are defined; here $\{z\}$ is the partial recursive function whose Gödel number is $z$, as in [Kleene realizability](kleene-realizability-interpretation.md). Let $u$ be a primitive recursive function of one argument such that, for every $p \in \mathbb{N}$, $u(p)$ is a Gödel number of the function $q \mapsto t(p, q)$, and let $e$ be a Gödel number of $u$. Then, for all closed formulas $A$, $B$ and $C$ of the language of [Heyting arithmetic](heyting-arithmetic.md), $e$ realizes $(A \to (B \to C)) \to ((A \to B) \to (A \to C))$.
 
 ## Remarks
 
@@ -9,7 +9,7 @@ Sørensen and Urzyczyn give this realizer as $e = \Lambda p.\Lambda q.\Lambda a.
 ## Depends on
 
 - [Heyting arithmetic](heyting-arithmetic.md)
-- [Kleene realizability](kleene-realizability.md)
+- [Kleene realizability interpretation](kleene-realizability-interpretation.md)
 
 ## Proof depends on
 

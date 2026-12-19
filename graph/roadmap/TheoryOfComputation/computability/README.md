@@ -3,6 +3,7 @@
 Recursive and recursively enumerable predicates and their closure properties, the halting problem, Rice's and Rice–Shapiro theorems, the recursion and s-m-n theorems, enumerators, index sets such as totality, finiteness and minimal programs, and Busy Beaver functions.
 
 - [Parametrized s-m-n theorem](exists-computable-code.md)
+- [Kleene's enumeration and s-m-n theorems](kleene-normal-form-and-smn-theorem.md)
 - [Blum-Shub-Smale machine execution](blum-shub-smale-machine-execution/README.md)
 - [Busy beaver](busy-beaver/README.md)
 - [Decidable and recognizable predicates](decidable-and-recognizable-predicates/README.md)

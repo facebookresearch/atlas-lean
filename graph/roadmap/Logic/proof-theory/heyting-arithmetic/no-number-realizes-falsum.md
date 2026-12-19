@@ -1,10 +1,10 @@
 # No number realizes ⊥
 
-No natural number [realizes](kleene-realizability.md) the formula $\bot$.
+No natural number [realizes](kleene-realizability-interpretation.md) the formula $\bot$.
 
 ## Depends on
 
-- [Kleene realizability](kleene-realizability.md)
+- [Kleene realizability interpretation](kleene-realizability-interpretation.md)
 
 ## Proof depends on
 
