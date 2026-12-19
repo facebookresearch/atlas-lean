@@ -30,7 +30,7 @@ Formalize Lemma 1 with the monomials in their original order. Handle repeated ex
 
 ## Related results
 
-- [An independent family of formal power series has a nonzero generalized Wronskian](https://github.com/facebookresearch/atlas-lean/blob/e6c748df337d38e2b3e299df2181e1f70cb59316/graph/roadmap/RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/generalized-wronskians-of-formal-power-series/independence-gives-a-nonzero-wronskian.md) ([PR #42655](https://github.com/facebookresearch/atlas-lean/pull/42655)) concerns a choice of mixed derivatives in several variables, not the value of this ordinary determinant.
+- [An independent family of formal power series has a nonzero generalized Wronskian](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/generalized-wronskians-of-formal-power-series/nonvanishing-for-independent-formal-series.md) ([PR #42655](https://github.com/facebookresearch/atlas-lean/pull/42655)) concerns a choice of mixed derivatives in several variables, not the value of this ordinary determinant.
 
 ## Sources
 
