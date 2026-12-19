@@ -20,6 +20,8 @@
 - [Seed bank diffusion with simultaneous switching](seed-bank-diffusion-with-simultaneous-switching/README.md)
 - [Seed bank coalescent with simultaneous switching](seed-bank-coalescent-with-simultaneous-switching/README.md)
 - [F_ST and site frequency spectrum of seed-bank coalescents](fst-and-site-frequency-spectrum-of-seed-bank-coalescents/README.md)
+- [One-step allele counts in a seed-bank generation](one-step-allele-counts-in-a-seed-bank-generation.md)
+- [One-step seed-bank frequency kernel](one-step-seed-bank-frequency-kernel.md)
 
 ## Sources
 
