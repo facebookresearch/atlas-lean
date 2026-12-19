@@ -5,6 +5,11 @@ This field covers algebraic independence, transcendence bases and degree, separa
 ## Algebraic independence and rational function fields
 
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)
+- [Rational functions over a commutative ring](rational-functions-over-a-commutative-ring/README.md)
+- [Reconstruction from a reduced polynomial fraction](reconstruction-from-a-reduced-polynomial-fractio/README.md)
+- [Degree of a rational function](degree-of-a-rational-function/README.md)
+- [Translation of rational functions](translation-of-rational-functions/README.md)
+- [Vector space dimension of a rational function field](vector-space-dimension-of-a-rational-function-fi/README.md)
 - [Evaluating rational functions at a point](evaluating-rational-functions-at-a-point/README.md)
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
 - [Adjoining transcendental elements](adjoining-transcendental-elements/README.md)
