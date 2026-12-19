@@ -9,5 +9,8 @@ Free and hindered diffusion of drugs and nanoparticles: Stokes–Einstein, mesh 
 - [Amsden obstruction model for solute diffusion](amsden-obstruction-model.md)
 - [Axpe’s weighting hypothesis for solute diffusion in hydrogels](axpe-weighting-hypothesis.md)
 - [Multiscale model of solute diffusivity in a hydrogel](multiscale-model-of-solute-diffusivity-in-a-hydrogel.md)
+- [Confinement by overlapping polymer network cages](elementary-network-cage-model.md)
+- [Particle displacement when one polymer cage changes](single-cage-hop-displacement.md)
+- [Elastic free-energy barrier for a nanoparticle hop](nanoparticle-hop-energy-barrier.md)
 - [Hopping diffusion of nanoparticles through polymer networks](hopping-diffusion-of-nanoparticles-through-polymer-networks.md)
 - [Nanoparticle penetration in brain extracellular space (empirical)](nanoparticle-penetration-in-brain-extracellular-space.md)
