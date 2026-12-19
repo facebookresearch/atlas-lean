@@ -2,6 +2,7 @@
 
 - [Topological entropy of a self-map of a compact space](topological-entropy.md)
 - [Topological entropy does not depend on the compatible uniformity](cover-entropy-eq-topological-entropy.md)
+- [Independent-line extensions preserve subshift entropy](independent-line-extensions-preserve-entropy.md)
 
 ## Zero entropy and homological growth
 
