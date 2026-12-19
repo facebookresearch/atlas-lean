@@ -10,6 +10,8 @@ Let $r=(1+\sqrt5)/2$, $a=r^{-2}$ and $b=r^{-1}$. The map $G$ on $[0,1]$ rises as
 - Under that probability, the core itinerary has the stationary two-state law with rows $(0,1)$ and $(a,b)$ on $V,W$. Actual names separate points by the diameter bound; the nested cylinders invert the coding modulo the endpoint orbits and their names for this law. The squared transition matrix is positive, so cylinder correlations factor in the limit by convergence of its powers, and cylinder approximation gives mixing. Any absolutely continuous invariant probability lives on the core, where it is dominated in the sense of absolute continuity by this ergodic probability; hence the two agree (the ergodic averages of interval indicators converge to the same constants almost everywhere under either law).
 - The core law is the unique entropy maximiser on $[0,1]$. To see the bound even for a non-Markov invariant law, let $s$ be its mass at zero. After an observed $U$ only $U$ has positive conditional probability. On the core compare the next-symbol distribution after each finite history ending in $i$ with $P_{ij}=|J_j|/(r|J_i|)$ on allowed edges. Its entropy is at most the cross-entropy against that row. In the average the log-length terms cancel by stationarity, giving $(1-s)\ln r$. The shrinking generator computes the rate as the limit of the decreasing finite-history conditional entropies. For the core law each row comparison is an equality. Conversely, rate $\ln r$ forces $s=0$ and equality after every positive-mass history, hence the displayed rows and their unique stationary weights. This does not assert unique ergodicity.
 
+The two lemmas below cover the interval structure of finite itinerary cells and transfer duality against continuous tests. The remaining proof steps concern endpoint conventions in the core coding, uniqueness of the absolutely continuous invariant probability, and the entropy comparison for arbitrary invariant laws.
+
 ## Depends on
 
 - [A finite-state Markov chain with a specified transition matrix](../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
@@ -24,6 +26,8 @@ Let $r=(1+\sqrt5)/2$, $a=r^{-2}$ and $b=r^{-1}$. The map $G$ on $[0,1]$ rises as
 - [Gibbs' inequality](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy-le-cross-entropy.md) and [its equality condition](../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/cross-entropy-eq-shannon-entropy-iff.md) (use natural logarithms throughout).
 - [Mixing implies ergodicity](../../ergodic-theory/mixing/ergodic.md)
 - [The pointwise ergodic theorem](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Finite itinerary cells of the golden fold are intervals](golden-fold-itinerary-intervals.md)
+- [Transfer duality for the golden fold](golden-fold-transfer-duality.md)
 
 ## Sources
 
