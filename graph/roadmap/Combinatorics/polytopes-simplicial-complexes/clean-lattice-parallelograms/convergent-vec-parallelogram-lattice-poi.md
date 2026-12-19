@@ -10,4 +10,4 @@ point of $\mathbb{Z}^2$ equals $s v_i + t v_{i+1}$ for some integers $s$ and $t$
 
 - Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10, Theorem 4.
 
-The source assumes $a < n$; the general case for any $a \ge 1$ and $n \in \mathbb{N}$ is derived here.
+The source assumes $0 < a < n$ and $\gcd(a, n) = 1$; the other cases are derived here.
