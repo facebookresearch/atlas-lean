@@ -72,7 +72,7 @@ may traverse these links in either direction. If the endpoints are connected, eq
 of the surveyed powers of two updates forces equality at $n$ in any monoid, without
 invertibility or commutation between the updates. Conversely, if no such bounded walk
 exists, two deterministic finite transitions on two bit copies of the $n+1$ times and
-one absorbing state agree on *every* surveyed lag from *every* start yet differ at $n$.
+one extra state agree on *every* surveyed lag from *every* start yet differ at $n$.
 This includes surveyed lags exceeding $n$. Thus agreement of full transition tables,
 not merely one starting trajectory, does not rescue a missing certificate. Taking an
 unrestricted integer combination of the known lags can incorrectly leave the time range.
