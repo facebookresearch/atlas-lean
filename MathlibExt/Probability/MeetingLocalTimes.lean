@@ -238,14 +238,16 @@ theorem second (hp : P ∈ doublyStochastic ℝ V) (n : ℕ) :
     simp_rw [iden, sum_add_distrib]; simp only [sum_range_succ]; ring
 
 omit [Nonempty V] in
-/-- **Spectral meeting-lag formula.** On a finite vertex set with decidable equality,
-if the real row kernel $P$ is symmetric, $N^2 C_h=\operatorname{tr}(P^{2h})$ and
+/-- **Spectral meeting-lag formula.** On a finite vertex set of $N$ states with decidable
+equality, write $C_h$ for `lag P h`, the sum of the squared entries of $P^h$ divided by $N^2$.
+If the real row kernel $P$ is symmetric, $N^2 C_h=\operatorname{tr}(P^{2h})$ and
 $C_h=N^{-2}\sum_i λ_i^{2h}$ for the real eigenvalues of $P$, counted with
-multiplicities. The algebraic identities do not need stochasticity.
+multiplicities. The algebraic identities do not need stochasticity. For a doubly stochastic
+`P`, `joint` shows that $C_h$ is the probability that two independent walks with uniform
+starts meet at two times $h$ apart.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.3, Lemma 2.55 pp. 39–40 uses orthogonal eigenmodes. The even-power trace here describes
-two-time meeting probabilities, not its contraction claim. -/
+§2.4.3, Lemma 2.55 pp. 39–40 uses orthogonal eigenmodes. -/
 theorem spectral (hs : P.IsHermitian) (h : ℕ) :
     lag P h = (P ^ (2 * h)).trace / (Fintype.card V : ℝ) ^ 2 ∧
     lag P h = (∑ i, (hs.eigenvalues i) ^ (2 * h)) / (Fintype.card V : ℝ) ^ 2 := by
