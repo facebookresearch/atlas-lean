@@ -42,7 +42,8 @@ variable {X : Type*} [MeasurableSpace X]
  that function on each measurable set gives the value of $c$ there.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.36,
-p. 272. The statement is proved here. -/
+p. 272 (open-access PDF dated 12 June 2026). The density built from the real and imaginary
+parts is the one in its proof, p. 274. -/
 theorem ComplexMeasure.withDensityᵥ_rnDeriv_eq (c : ComplexMeasure X) (μ : Measure X)
     [SigmaFinite μ] (hc : c ≪ᵥ μ.toENNRealVectorMeasure) : μ.withDensityᵥ (c.rnDeriv μ) = c := by
   have hr : c.re ≪ᵥ μ.toENNRealVectorMeasure := fun {_} hs ↦ congrArg Complex.re (hc hs)
@@ -85,7 +86,7 @@ private theorem exists_unit_density {E : Type*} [NormedAddCommGroup E] [NormedSp
  $s(A)=\int_A h\,d|s|$ for each measurable $A$, and $|h(x)|=1$ at every point.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.41(a),
-p. 274. The statement is proved here. -/
+p. 274 (open-access PDF dated 12 June 2026). -/
 theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
     ∃ h : X → ℝ, Measurable h ∧ (∀ x, |h x| = 1) ∧ s.variation.withDensityᵥ h = s := by
   let : IsFiniteMeasure s.variation := s.isFiniteMeasure_variation
@@ -98,7 +99,7 @@ theorem SignedMeasure.exists_sign_density_variation (s : SignedMeasure X) :
  for every $x$, including on exceptional null sets.
 
 Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, §9B, result 9.41(b),
-p. 274. The statement is proved here. -/
+p. 274 (open-access PDF dated 12 June 2026). -/
 theorem ComplexMeasure.exists_unit_density_variation (c : ComplexMeasure X) :
     ∃ h : X → ℂ, Measurable h ∧ (∀ x, ‖h x‖ = 1) ∧ c.variation.withDensityᵥ h = c := by
   let : IsFiniteMeasure c.variation := c.isFiniteMeasure_variation
