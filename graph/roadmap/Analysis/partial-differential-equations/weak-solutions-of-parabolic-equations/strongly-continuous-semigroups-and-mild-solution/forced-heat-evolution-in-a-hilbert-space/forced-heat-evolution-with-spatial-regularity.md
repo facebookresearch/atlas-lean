@@ -26,7 +26,8 @@ is the unique classical solution of $u'=Au+h$, $u(0)=x$: it is continuous into $
 
 ## Expansion
 
-Attach the regularity of the zero-initial-data convolution for forcing bounded in the intermediate space, Theorem 4.1.9 and Corollary 4.1.10, pp. 58–59.
+- Prove that $v(t)=\int_0^tS(t-s)h(s)\,ds$ is continuous into $D(A)$ with the graph norm and continuously differentiable into $H$ on $[0,T]$, with $v'=Av+h$ and $v(0)=0$ (Lorenzi–Lunardi–Metafune–Pallara, 2005, §4.1, Theorem 4.1.9, pp. 58–59).
+- Prove that for $x\in H$ the map $t\mapsto S(t)x$ is continuously differentiable into $H$ on $(0,T]$, continuous there into $D(A)$ with the graph norm, and satisfies $\frac{d}{dt}S(t)x=AS(t)x$ (stated without proof in Lorenzi–Lunardi–Metafune–Pallara, 2005, §4.1, Corollary 4.1.10, p. 59).
 
 ## Sources
 
