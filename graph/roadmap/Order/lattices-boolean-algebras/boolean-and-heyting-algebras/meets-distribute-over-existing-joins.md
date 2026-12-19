@@ -11,7 +11,7 @@ Only the join of $X$ is assumed to exist; $A$ need not be a complete lattice.
 ## Depends on
 
 - [Boolean algebra](boolean-algebra.md)
-- [Least upper bound of a subset](../ordered-sets/supremum.md)
+- [Least upper bound of a subset](../../ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
 
 ## Proof depends on
 

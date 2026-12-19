@@ -12,13 +12,13 @@ None beyond the lattice axioms.
 
 ## Proof depends on
 
-- [Modular lattice](modular-lattice.md)
+- [Modular lattice](../ideals-galois-connections-and-modular-lattices/modular-lattice.md)
 
 *Neither $M_3$ nor $N_5$ is distributive.* In both, $a \vee (b \wedge c) = a \vee 0 = a$, while $(a \vee b) \wedge (a \vee c) = 1 \wedge 1 = 1$ in $M_3$ and $= b \wedge 1 = b$ in $N_5$. In $N_5$, also $a \le b$ but $a \vee (b \wedge c) = a \ne b = b \wedge (a \vee c)$, so $N_5$ is not modular. A sublattice has the operations of $L$, so a lattice with a sublattice isomorphic to $M_3$ or $N_5$ is not distributive, and one with a sublattice isomorphic to $N_5$ is not modular.
 
 *A nonmodular lattice contains $N_5$.* In every lattice $x \le y$ implies $x \vee (y \wedge z) \le y \wedge (x \vee z)$. Suppose that $a \le b$ but $a_1 = a \vee (b \wedge c) < b_1 = b \wedge (a \vee c)$. Then $c \wedge b_1 = c \wedge b$ and $c \vee a_1 = c \vee a$. As $c \wedge b \le a_1 \le b_1$, also $c \wedge a_1 = c \wedge b$, and dually $c \vee b_1 = c \vee a$. The element $c$ is comparable to neither $a_1$ nor $b_1$. If $c \le b_1$, then $c = c \wedge b_1 = c \wedge b \le a_1$, so $c \vee a_1 = a_1$, against $c \vee a_1 = c \vee a \ge b_1 > a_1$. If $c \ge a_1$, then $c = c \vee a_1 = c \vee a \ge b_1$, so $c \wedge b_1 = b_1$, against $c \wedge b_1 = c \wedge b \le a_1 < b_1$. The cases $c \le a_1$ and $c \ge b_1$ reduce to these. Hence $c \wedge b \ne a_1$ and $c \vee a \ne b_1$, and the five elements $c \wedge b < a_1 < b_1 < c \vee a$ and $c$ are distinct, with $c \wedge a_1 = c \wedge b_1 = c \wedge b$ and $c \vee a_1 = c \vee b_1 = c \vee a$: a copy of $N_5$.
 
-*A modular nondistributive lattice contains $M_3$.* Let $L$ be [modular](modular-lattice.md) and not distributive. Every lattice satisfies $(a \wedge b) \vee (a \wedge c) \le a \wedge (b \vee c)$, so there are $a, b, c$ with $(a \wedge b) \vee (a \wedge c) < a \wedge (b \vee c)$. Put
+*A modular nondistributive lattice contains $M_3$.* Let $L$ be [modular](../ideals-galois-connections-and-modular-lattices/modular-lattice.md) and not distributive. Every lattice satisfies $(a \wedge b) \vee (a \wedge c) \le a \wedge (b \vee c)$, so there are $a, b, c$ with $(a \wedge b) \vee (a \wedge c) < a \wedge (b \vee c)$. Put
 
 $$d = (a \wedge b) \vee (a \wedge c) \vee (b \wedge c), \qquad e = (a \vee b) \wedge (a \vee c) \wedge (b \vee c),$$
 
