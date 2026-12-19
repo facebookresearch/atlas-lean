@@ -22,7 +22,7 @@ By Young (2002), if $\mu$ is an ergodic SRB measure with no zero Lyapunov expone
 
 ## Depends on
 
-- [Birkhoff averages converge almost everywhere to the Birkhoff limit](../../ergodic-theory/birkhoff-ergodic-theorem/tendsto-birkhoff-average-ae.md)
+- [Birkhoff averages converge almost everywhere to the Birkhoff limit](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-birkhoff-average-ae.md)
 - [Which vectors grow at which rates?](../../ergodic-theory/measured-matrix-cocycles/lyapunov-flags.md)
 
 ## Proof depends on
