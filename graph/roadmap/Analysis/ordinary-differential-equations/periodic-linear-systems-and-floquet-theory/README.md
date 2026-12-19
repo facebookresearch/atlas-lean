@@ -19,3 +19,5 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Linear systems and fundamental matrices](../linear-systems-and-fundamental-matrices/README.md)
 - [Stability of linear systems](../stability-of-linear-systems/README.md)
 - [Bloch and Floquet band theory](../../../Physics/quantum-mechanics/electronic-models-in-solids/bloch-and-floquet-band-theory/README.md): Floquet monodromy and the discriminant for one-dimensional periodic Schrödinger operators.
+- [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
+- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
