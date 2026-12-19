@@ -16,6 +16,10 @@ Let $K$, $\bar K$, $C$ and $R$ be as in [Fontaine's ring R and its valuation](th
 - The decomposition $\mathcal{O}_C^\times = \bar k^\times \times (1 + \mathfrak{m}_C)$ through the Teichmüller map (§5.1.3 (b)), and the uniqueness of $p$-th roots in $\bar k$.
 - $(U_R^1)^{p^n} = \{x \in U_R^1 : v(x - 1) \ge p^n\}$ and $v(x^{p^n} - 1) = p^n v(x - 1)$ in characteristic $p$, together with the uniqueness of $p^n$-th roots in the perfect ring $R$.
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: Proposition 5.6 (p. 116); §5.1.3, the subgroups of $C^\times$ and of $(\operatorname{Fr} R)^\times$ and Proposition 5.8 with its proof (pp. 118–119).

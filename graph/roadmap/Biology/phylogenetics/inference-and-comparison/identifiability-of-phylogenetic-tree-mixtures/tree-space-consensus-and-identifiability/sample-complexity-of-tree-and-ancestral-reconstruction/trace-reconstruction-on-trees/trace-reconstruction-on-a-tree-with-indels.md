@@ -2,7 +2,7 @@
 
 **Model.** Let $T_{d,H}$ be the complete $d$-ary tree ($d$ odd) with $H$ levels and $n=d^H$ leaves. The root carries a uniformly random binary sequence $x=x_1\cdots x_k\in\{0,1\}^k$. Along each edge, every site independently is **substituted** (flipped) with probability $p_s$, **deleted** with probability $p_d$, and followed by an **inserted** uniform random site with probability $p_i$, where $p_s,p_d,p_i>0$ (the source's Definition 1.1). These events are independent across sites and edges. Only the leaf sequences $Y_1,\dots,Y_n$ are observed, with no alignment. Write $\theta=1-2p_s$ and $p_{id}=p_i+p_d$. The **trace reconstruction problem on a tree** asks to recover $x$ from $Y_1,\dots,Y_n$.
 
-**Theorem.** For every $\chi>0$ and $\beta=O(d^{-1}\log d)$ there are constants $\Phi,\Phi',\Phi''>0$ such that, for $d$ large enough, a polynomial-time algorithm with access to $Y_1,\dots,Y_n$ achieves the following whenever
+**Theorem.** For every $\chi>0$ and $\beta=O(d^{-1}\log d)$ there are constants $\Phi,\Phi',\Phi''>0$ such that, for $d$ large enough, a polynomial-time algorithm with access to $Y_1,\dots,Y_n$ achieves the following whenever $0 < p_s < \tfrac12$ and
 
 $$\theta^2=(1-2p_s)^2>\frac{\Phi\log d}{d},\qquad p_i+p_d<\frac{\Phi'}{k^{2/3}\log n},\qquad \Phi''\log^3n<k<\operatorname{poly}(n).$$
 

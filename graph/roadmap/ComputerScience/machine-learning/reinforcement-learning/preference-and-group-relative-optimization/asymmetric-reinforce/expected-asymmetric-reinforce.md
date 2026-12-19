@@ -10,7 +10,7 @@ $\mathbb{E}_{y \sim \mu}[\nabla_\theta \log \pi_\theta(y) (r(y) - V)]
 
 ## Remarks
 
-The source's claims beyond the statement above. Arnal and coauthors write, in their Definition 4.1: "The Asymmetric REINFORCE is its stochastic counterpart using samples drawn from $\mu$." and, of the expected objective, "Note that it does not coincide with the expected reward of $\pi$, which is our true objective." (Section 4, p. 4). The expected objective $J(\pi) = \mathbb{E}_{y \sim \mu}[\log \pi(y)\,(r(y) - V)]$ is the page [Expected objective of asymmetric REINFORCE](objective.md), and that the direction is its gradient is the page [The expected AsymRE direction is the gradient of the expected objective](../has-gradient-at-objective.md).
+The source's claims beyond the statement above. In their Definition 4.1 (Section 4, p. 4), Arnal and coauthors call Asymmetric REINFORCE the stochastic version of the expected method, built from samples of $\mu$, and they stress that the expected objective differs from the expected reward of $\pi$, the quantity they actually want to maximize. The expected objective $J(\pi) = \mathbb{E}_{y \sim \mu}[\log \pi(y)\,(r(y) - V)]$ is the page [Expected objective of asymmetric REINFORCE](objective.md), and that the direction is its gradient is the page [The expected AsymRE direction is the gradient of the expected objective](../has-gradient-at-objective.md).
 
 ## Sources
 
