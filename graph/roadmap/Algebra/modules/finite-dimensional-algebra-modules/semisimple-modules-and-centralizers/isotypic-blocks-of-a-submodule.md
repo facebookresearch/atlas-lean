@@ -9,9 +9,9 @@ Let $A$ be a unital associative algebra over an algebraically closed field $k$. 
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 
-## Expansion
+## Proof depends on
 
-Proof prerequisite to attach: the scalar endomorphism form of Schur’s lemma for a simple algebra module (§2.3, Corollary 2.3.10, p. 12).
+- [Schur's lemma over an algebraically closed field](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/schur-lemma-algebraically-closed.md)
 
 ## Sources
 
