@@ -19,12 +19,17 @@ where $\langle \cdot \rangle$ is the expectation over the belief at time $t + \d
 
 - [Continuum limit of the Gaussian SPRT to the two-boundary drift–diffusion model](sprt-continuum-limit-to-drift-diffusion.md)
 - [Wald–Wolfowitz theorem: optimality of the SPRT](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-wald-wolfowitz.md)
+- [Endpoint sufficiency for a Gaussian drift prior](gaussian-drift-endpoint-sufficiency.md)
+- [Evidence thresholds for symmetric Gaussian-prior belief bounds](gaussian-prior-belief-to-evidence-thresholds.md)
 
 ## Expansion
+
 
 1. Derive the exact sufficient statistic $(t, X_t)$ and posterior belief $g(t, x)$.
 2. Establish the Snell-envelope / dynamic-programming formulation of the reward-minus-cost optimal stopping problem, and prove regularity of $V(g, t)$.
 3. Characterize which difficulty priors $\pi(\mu)$ yield decreasing (collapsing) versus constant or increasing evidence-space boundaries $b(t)$ (Drugowitsch et al. 2012; Malhotra, Leslie, Ludwig, and Bogacz 2018), recovering constant SPRT thresholds in the point-mass limit.
+
+The Gaussian endpoint and threshold lemmas cover item 1 for a centered Gaussian signed-drift prior and translate symmetric belief bounds into evidence bounds in that case. The general-prior calculation and the optimal-stopping and boundary-shape results in items 2 and 3 are outside the scope of these lemmas.
 
 ## Sources
 
