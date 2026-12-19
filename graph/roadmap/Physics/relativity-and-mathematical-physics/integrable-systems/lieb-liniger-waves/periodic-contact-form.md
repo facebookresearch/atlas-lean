@@ -18,7 +18,7 @@ Here $\operatorname{Tr}_{ab}\psi$ is the common trace at $x_b=x_a$. Integrate in
 ## Depends on
 
 - [Delta distribution](../../../../Analysis/distributions/tempered-distributions/definitions-and-examples/delta-distribution.md)
-- [Sobolev trace inequality on bounded Lipschitz domains and simplex faces](../../../../Analysis/numerical-analysis/discretization-of-differential-equations/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-trace-inequality-on-lipschitz-domains.md)
+- [Sobolev trace inequality on bounded Lipschitz domains and simplex faces](../../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-trace-inequality-on-lipschitz-domains.md)
 - [Sobolev class `W^{k,p}(U)`](../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 
 ## Sources
