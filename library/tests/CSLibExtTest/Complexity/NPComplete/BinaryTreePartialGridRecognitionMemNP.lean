@@ -1,0 +1,248 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+import CSLibExt.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.FinCases
+
+/-!
+# BINARY TREE ∩ PARTIAL GRID RECOGNITION: NP membership tests
+
+Tests covering degenerate instances (empty graph, single vertex), positive instances (one edge,
+three-leaf star, noncanonical binary encoding of an instance), negative instances (four-leaf star,
+disconnected graph, triangle, duplicate edge, reversed edge, self-loop, out-of-range vertex,
+malformed bit strings), and extraction of the polynomial-time verifier from
+`binaryTreePartialGridRecognition_mem_NP`.
+-/
+
+namespace CSLibExtTest.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
+
+open MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding
+  (UnitLengthTreeGridEmbeddingInstance Graph UnitLengthTreeGridEmbeddingFeasible)
+open MetaMathlibExt.Complexity.NPComplete.BinaryTreePartialGridRecognition
+open StatMech.Lattice (Site hypercubicLattice)
+
+private abbrev emptyGraph : UnitLengthTreeGridEmbeddingInstance := (0, [])
+private abbrev singleVertex : UnitLengthTreeGridEmbeddingInstance := (1, [])
+private abbrev edgeInst : UnitLengthTreeGridEmbeddingInstance := (2, [(0, 1)])
+private abbrev claw3 : UnitLengthTreeGridEmbeddingInstance := (4, [(0, 1), (0, 2), (0, 3)])
+private abbrev star4 : UnitLengthTreeGridEmbeddingInstance :=
+  (5, [(0, 1), (0, 2), (0, 3), (0, 4)])
+private abbrev triangle : UnitLengthTreeGridEmbeddingInstance := (3, [(0, 1), (1, 2), (2, 0)])
+
+private theorem emptyGraph_rejected :
+    binaryTreePartialGridRecognitionDec (bitEncode emptyGraph) = false := by
+  classical
+  simp only [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+  rintro ⟨⟨⟨-, htree⟩, -⟩, -⟩
+  exact Fin.elim0 htree.connected.nonempty.some
+
+private theorem singleVertex_accepted :
+    binaryTreePartialGridRecognitionDec (bitEncode singleVertex) = true := by
+  classical
+  simp only [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, decide_eq_true_eq]
+  refine ⟨⟨⟨⟨by decide, by simp⟩, SimpleGraph.IsTree.of_subsingleton⟩, fun v => ?_⟩, ?_⟩
+  · refine (Set.ncard_le_ncard (Set.subset_univ _)).trans ?_
+    rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+    decide
+  · refine ⟨⟨⟨fun _ => ![0, 0], fun {a b} h => ?_⟩, fun a b _ => Subsingleton.elim a b⟩⟩
+    exact absurd h.1 (by simp [Subsingleton.elim a b])
+
+private def claw3Site : Fin 4 → Site 2 := ![![0, 0], ![1, 0], ![-1, 0], ![0, 1]]
+
+private theorem claw3_accepted :
+    binaryTreePartialGridRecognitionDec (bitEncode claw3) = true := by
+  classical
+  simp only [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, decide_eq_true_eq]
+  have hconn : (Graph claw3).Connected := by
+    refine ⟨fun u v => ?_⟩
+    have h0 : ∀ w : Fin 4, (Graph claw3).Reachable 0 w := by
+      intro w
+      fin_cases w
+      · exact SimpleGraph.Reachable.refl 0
+      · exact SimpleGraph.Adj.reachable (by simp [Graph, Cslib.Complexity.Karp.edgeGraph, claw3])
+      · exact SimpleGraph.Adj.reachable (by simp [Graph, Cslib.Complexity.Karp.edgeGraph, claw3])
+      · exact SimpleGraph.Adj.reachable (by simp [Graph, Cslib.Complexity.Karp.edgeGraph, claw3])
+    exact (h0 u).symm.trans (h0 v)
+  have hcard : Nat.card (Graph claw3).edgeSet + 1 = Nat.card (Fin 4) := by
+    have he : (Graph claw3).edgeFinset = {s(0, 1), s(0, 2), s(0, 3)} := by
+      ext e
+      induction e using Sym2.ind with
+      | _ u v =>
+        simp only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, Finset.mem_insert,
+          Finset.mem_singleton, Sym2.eq_iff]
+        fin_cases u <;> fin_cases v <;>
+          simp [Graph, Cslib.Complexity.Karp.edgeGraph, claw3]
+    rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card, he,
+      Nat.card_eq_fintype_card, Fintype.card_fin]
+    decide
+  have htree : (Graph claw3).IsTree :=
+    SimpleGraph.isTree_iff_connected_and_card.mpr ⟨hconn, hcard⟩
+  have hinj : Function.Injective claw3Site := by decide
+  refine ⟨⟨⟨⟨by decide, by decide⟩, htree⟩, fun v => ?_⟩, ?_⟩
+  · have hsub : (Graph claw3).neighborSet v ⊆
+        ((Finset.univ.erase v : Finset (Fin 4)) : Set (Fin 4)) := by
+      intro w hw
+      rw [Finset.mem_coe, Finset.mem_erase]
+      exact ⟨((SimpleGraph.mem_neighborSet _ _ _).mp hw).ne.symm, Finset.mem_univ w⟩
+    refine (Set.ncard_le_ncard hsub).trans ?_
+    rw [Set.ncard_coe_finset, Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ,
+      Fintype.card_fin]
+    decide
+  · refine ⟨⟨⟨claw3Site, fun {a b} h => ?_⟩, hinj⟩⟩
+    rw [StatMech.Lattice.hypercubicLattice_adj, Fin.sum_univ_two]
+    fin_cases a <;> fin_cases b <;>
+      simp_all [Graph, Cslib.Complexity.Karp.edgeGraph, claw3, claw3Site]
+
+private theorem star4_rejected :
+    binaryTreePartialGridRecognitionDec (bitEncode star4) = false := by
+  classical
+  simp only [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+  rintro ⟨⟨-, hdeg⟩, -⟩
+  have hsub : (({1, 2, 3, 4} : Finset (Fin 5)) : Set (Fin 5)) ⊆ (Graph star4).neighborSet 0 := by
+    intro v hv
+    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at hv
+    rcases hv with rfl | rfl | rfl | rfl <;>
+      simp [Graph, Cslib.Complexity.Karp.edgeGraph, star4]
+  have h4 := (Set.ncard_le_ncard hsub).trans (hdeg 0)
+  rw [Set.ncard_coe_finset] at h4
+  exact absurd h4 (by decide)
+
+private theorem triangle_rejected :
+    binaryTreePartialGridRecognitionDec (bitEncode triangle) = false := by
+  classical
+  simp only [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+  rintro ⟨⟨⟨-, htree⟩, -⟩, -⟩
+  have h01 : (Graph triangle).Adj 0 1 := by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triangle]
+  have h12 : (Graph triangle).Adj 1 2 := by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triangle]
+  have h20 : (Graph triangle).Adj 2 0 := by simp [Graph, Cslib.Complexity.Karp.edgeGraph, triangle]
+  have hc : (SimpleGraph.Walk.cons h01 (SimpleGraph.Walk.cons h12
+      (SimpleGraph.Walk.cons h20 .nil))).IsCycle := by
+    refine ⟨⟨⟨?_⟩, ?_⟩, ?_⟩
+    · simp [SimpleGraph.Walk.edges]
+    · simp
+    · simp [SimpleGraph.Walk.support]
+  exact htree.isAcyclic _ hc
+
+example : binaryTreePartialGridRecognitionDec
+    (bitEncode ((2, [(0, 1), (0, 1)]) : UnitLengthTreeGridEmbeddingInstance)) = false := by
+  classical
+  simp [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, WellFormed,
+    MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding.WellFormed]
+
+example : binaryTreePartialGridRecognitionDec
+    (bitEncode ((2, [(0, 1), (1, 0)]) : UnitLengthTreeGridEmbeddingInstance)) = false := by
+  classical
+  simp [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, WellFormed,
+    MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding.WellFormed]
+
+example : binaryTreePartialGridRecognitionDec
+    (bitEncode ((1, [(0, 0)]) : UnitLengthTreeGridEmbeddingInstance)) = false := by
+  classical
+  simp [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, WellFormed,
+    MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding.WellFormed]
+
+example : binaryTreePartialGridRecognitionDec
+    (bitEncode ((2, [(0, 2)]) : UnitLengthTreeGridEmbeddingInstance)) = false := by
+  classical
+  simp [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, WellFormed,
+    MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding.WellFormed]
+
+example : binaryTreePartialGridRecognitionDec [true] = false := by
+  have hd : bitDecode (α := UnitLengthTreeGridEmbeddingInstance) [true] = none := rfl
+  simp [binaryTreePartialGridRecognitionDec, hd]
+
+-- Noncanonical binary encoding of `(2, [(0, 1)])`: `[false]` decodes to `2`.
+private def noncanonEdge : List Bool :=
+  delimit [false] ++ delimit (delimit [] ++ [true])
+
+private theorem noncanonEdge_decode :
+    bitDecode (α := UnitLengthTreeGridEmbeddingInstance) noncanonEdge = some edgeInst := by
+  rfl
+
+private def edgeSite : Fin 2 → Site 2 := ![![0, 0], ![0, 1]]
+
+private theorem noncanonEdge_accepted :
+    binaryTreePartialGridRecognitionDec noncanonEdge = true := by
+  classical
+  rw [binaryTreePartialGridRecognitionDec, noncanonEdge_decode, decide_eq_true_eq]
+  have hgraph : Graph edgeInst = ⊤ := by
+    ext u v
+    simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj,
+      SimpleGraph.top_adj, edgeInst]
+    fin_cases u <;> fin_cases v <;> decide
+  have hinj : Function.Injective edgeSite := by decide
+  refine ⟨⟨⟨⟨by decide, by decide⟩, ?_⟩, fun v => ?_⟩, ?_⟩
+  · rw [hgraph]
+    exact ⟨SimpleGraph.connected_top, SimpleGraph.IsAcyclic.of_card_le_two (by simp)⟩
+  · refine (Set.ncard_le_ncard (Set.subset_univ _)).trans ?_
+    rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin]
+    decide
+  · refine ⟨⟨⟨edgeSite, fun {a b} h => ?_⟩, hinj⟩⟩
+    rw [StatMech.Lattice.hypercubicLattice_adj, Fin.sum_univ_two]
+    fin_cases a <;> fin_cases b <;>
+      simp_all [Graph, Cslib.Complexity.Karp.edgeGraph, edgeInst, edgeSite]
+
+/-- Extract the polynomial-time verifier from `binaryTreePartialGridRecognition_mem_NP` and check
+it on positive, negative, degenerate, noncanonical, and undecodable inputs. -/
+example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
+    MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
+    (∃ w : List Bool, w.length ≤ p.eval (bitEncode singleVertex).length ∧
+      R (bitEncode singleVertex, w) = true) ∧
+    (∃ w : List Bool, w.length ≤ p.eval (bitEncode claw3).length ∧
+      R (bitEncode claw3, w) = true) ∧
+    (∃ w : List Bool, w.length ≤ p.eval noncanonEdge.length ∧
+      R (noncanonEdge, w) = true) ∧
+    (∀ w : List Bool, w.length ≤ p.eval (bitEncode emptyGraph).length →
+      R (bitEncode emptyGraph, w) = false) ∧
+    (∀ w : List Bool, w.length ≤ p.eval (bitEncode star4).length →
+      R (bitEncode star4, w) = false) ∧
+    (∀ w : List Bool, w.length ≤ p.eval (bitEncode triangle).length →
+      R (bitEncode triangle, w) = false) ∧
+    (∀ w : List Bool, w.length ≤ p.eval [true].length →
+      R ([true], w) = false) := by
+  obtain ⟨p, R, hR, hiff⟩ := binaryTreePartialGridRecognition_mem_NP
+  refine ⟨p, R, hR, (hiff _).mp singleVertex_accepted, (hiff _).mp claw3_accepted,
+    (hiff _).mp noncanonEdge_accepted, ?_, ?_, ?_, ?_⟩
+  · intro w hw
+    cases hr : R (bitEncode emptyGraph, w) with
+    | false => rfl
+    | true =>
+      have ha := (hiff _).mpr ⟨w, hw, hr⟩
+      rw [emptyGraph_rejected] at ha
+      contradiction
+  · intro w hw
+    cases hr : R (bitEncode star4, w) with
+    | false => rfl
+    | true =>
+      have ha := (hiff _).mpr ⟨w, hw, hr⟩
+      rw [star4_rejected] at ha
+      contradiction
+  · intro w hw
+    cases hr : R (bitEncode triangle, w) with
+    | false => rfl
+    | true =>
+      have ha := (hiff _).mpr ⟨w, hw, hr⟩
+      rw [triangle_rejected] at ha
+      contradiction
+  · intro w hw
+    cases hr : R ([true], w) with
+    | false => rfl
+    | true =>
+      have ha := (hiff _).mpr ⟨w, hw, hr⟩
+      have hbad : binaryTreePartialGridRecognitionDec [true] = false := by
+        have hd : bitDecode (α := UnitLengthTreeGridEmbeddingInstance) [true] = none := rfl
+        simp [binaryTreePartialGridRecognitionDec, hd]
+      rw [hbad] at ha
+      contradiction
+
+end CSLibExtTest.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
