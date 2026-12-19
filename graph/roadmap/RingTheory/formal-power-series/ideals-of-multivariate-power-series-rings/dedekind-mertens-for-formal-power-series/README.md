@@ -32,6 +32,8 @@ The coefficients of a formal series generate an ideal in the base ring. For two 
 - [A global generating list bounds local content generator counts](global-generator-list-bounds-local-counts.md)
 - [Subadditivity of formal power series content](content-subadditivity.md)
 - [Product inclusion for formal power series content](content-product-inclusion.md)
+- [Coefficient congruences for replacing a minimal local generator](coefficient-congruences-for-local-generator-replacement.md)
+- [Unit determinant of the local generator replacement matrix](unit-determinant-of-local-generator-replacement-matrix.md)
 
 ## Sources
 
