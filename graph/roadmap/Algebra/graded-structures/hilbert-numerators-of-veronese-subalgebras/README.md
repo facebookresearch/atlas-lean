@@ -8,7 +8,7 @@ The $r$-th Veronese subalgebra has $A_{rn}$ in degree $n$. A bounded count of tu
 ## Related results
 
 - [Standard Graded Presentation](../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/finite-degree-one-presentations-of-graded-algebr/standard-graded-presentation.md)
-- [Multigraded Hilbert–Serre theorem](../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md)
+- [Multigraded Hilbert–Serre theorem](../../../RingTheory/syzygies-and-resolutions/hilbert-serre.md)
 
 ## Sources
 

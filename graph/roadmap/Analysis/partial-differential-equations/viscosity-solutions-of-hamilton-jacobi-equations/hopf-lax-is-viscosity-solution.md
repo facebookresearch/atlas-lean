@@ -17,7 +17,7 @@ Calder's sketch.
 
 ## Background
 
-- [Fenchel conjugate](../../convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md):
+- [Fenchel conjugate](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md):
   $L$ is the convex conjugate of $H$, and $H = L^*$ by the Fenchel–Moreau theorem; here both are
   real valued, so the statement writes the supremum directly.
 - [Linear quadratic regulator](../../../ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/README.md):

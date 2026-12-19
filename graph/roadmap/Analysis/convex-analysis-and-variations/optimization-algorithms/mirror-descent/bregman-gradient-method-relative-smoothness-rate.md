@@ -38,8 +38,8 @@ Taking $u = x_t$ gives part 1, because $V_{x_{t+1}}(x_t) \ge 0$ by the first-ord
 ## Proof depends on
 
 - [Three-point identity for Bregman divergences](bregman-three-point.md)
-- [Optimality criterion for convex problems](../../first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
-- [First-order condition for convexity](../../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [Optimality criterion for convex problems](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [First-order condition for convexity](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 
