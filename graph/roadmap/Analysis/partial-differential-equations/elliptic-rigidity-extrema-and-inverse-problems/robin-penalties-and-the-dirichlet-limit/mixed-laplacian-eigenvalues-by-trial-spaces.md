@@ -18,10 +18,8 @@ Here $L$ runs over linear subspaces of the energy domain, and the unit constrain
 
 - [Trial-space bound for half-line spectral projections](../../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/trial-space-bound-for-half-line-spectral-projections.md)
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md): any $k$-dimensional trial space contains a nonzero vector orthogonal to the first $k-1$ eigenfunctions; the first $k$ eigenfunctions themselves span a trial space attaining the upper bound.
-
-## Expansion
-
-Attach the successive constrained minimizers in Theorem 13.1.4(ii)–(iii), pp. 360–361, used to establish the trial-space formula (13.1.8).
+- [Successive constrained minima for mixed Laplacian eigenvalues](successive-constrained-minima-for-mixed-laplacian-eigenvalues.md)
+- [Maximum energy on the first mixed Laplacian eigenfunction span](maximum-energy-on-the-first-mixed-laplacian-eigenfunction-span.md)
 
 ## Related topics
 
