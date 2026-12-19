@@ -12,11 +12,12 @@ For a fixed $n$, these cosine values are distinct, and the lists for two differe
 
 - [The polynomial Pell sequence from a fundamental solution](solution-sequence.md)
 - [Factors appearing for the first time in a Pell solution](new-part.md)
-- [Primitive cosine factors of the polynomial Pell sequence](cosine-factors.md)
+- [Primitive cosine factors of the polynomial Pell sequence](new-pell-part-and-divisor-product.md)
 
 ## Proof depends on
 
-- [Primitive cosine factors of the polynomial Pell sequence](cosine-factors.md)
+- [Primitive cosine factors of the polynomial Pell sequence](new-pell-part-and-divisor-product.md)
+- [Strict decrease of cosine on $[0,\pi]$](cosine-strict-decrease.md)
 
 - [Injectivity of cosine on $[0,\pi]$](reduced-angles-and-simple-roots/cosine-injectivity.md)
 - [Uniqueness of a fraction in lowest terms](reduced-angles-and-simple-roots/reduced-fractions.md)
@@ -30,4 +31,5 @@ The required results are the distinctness of the cosine values indexed by fracti
 
 ## Sources
 
-- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), Proc. Amer. Math. Soc. 150 (2022), 3771–3785; arXiv:2101.12180v1, §1, Lemmas 1.2–1.3, pp. 5–6, and the new-part formula on p. 7.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), arXiv:2101.12180v1, §1, Lemmas 1.2–1.3, pp. 5–6, and the new-part formula on p. 7.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://doi.org/10.1090/proc/15994), Proc. Amer. Math. Soc. 150 (2022), no. 9, pp. 3771–3785 (not read; unverified).
