@@ -116,9 +116,11 @@ private theorem split_sum (f : Finset α → ℕ) (R : Finset α) (x : α) (hx :
     obtain ⟨Y, _, rfl⟩ := mem_image.mp he
     exact hx ((mem_powersetCard.mp hX).1 (mem_insert_self _ _))
 
-/-- **Splitting the potential at one fresh coordinate.** With $x$ not already in $R$ and
-$S$ disjoint from $R∪\{x\}$, every completion of positive quota $r+1$ either skips $x$ or
-takes it. The corresponding potential numerators add, as do their completion counts by Pascal.
+/-- **Splitting the potential at one fresh coordinate.** Let $x∉R$ and let $S$ be disjoint
+from $R∪\{x\}$. For every list of old blocks, threshold $a$ and $r$, the potential with chosen
+set $S$, undecided set $R∪\{x\}$ and quota $r+1$ equals the potential with chosen set $S$,
+undecided set $R$ and quota $r+1$ (completions that skip $x$) plus the potential with chosen
+set $S∪\{x\}$, undecided set $R$ and quota $r$ (completions that take $x$).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.2(3), p. 74, asks for conditional expectations. The exact prefix update with
