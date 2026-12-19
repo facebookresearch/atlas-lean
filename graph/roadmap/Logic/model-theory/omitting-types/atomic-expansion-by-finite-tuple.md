@@ -2,17 +2,17 @@
 
 Let $L$ be a first-order language with equality, $A$ a nonempty [atomic](atomic-model.md) $L$-structure, and $X \subseteq A$ a finite subset (equivalently, a finite tuple $\bar{a}$ of elements of $A$). Then the expansion $(A, a)_{a \in X}$ in the language $L_X$ obtained by adding constant symbols for the elements of $X$ is an atomic $L_X$-structure.
 
-In particular, for every $m \in \mathbb{N}$ and every tuple $\bar{b} \in A^m$, the [complete $m$-type](../../not-yet-classified/part-03/basic/tp-over.md) $\operatorname{tp}_A(\bar{b} / X)$ of $\bar{b}$ over $X$ is [isolated](../../not-yet-classified/part-03/basic/is-isolated.md) in the space of complete $m$-types over $X$. The statement includes the degenerate cases $X = \emptyset$ and $m = 0$, and requires no countability assumption on $L$ or $A$.
+In particular, for every $m \in \mathbb{N}$ and every tuple $\bar{b} \in A^m$, the [complete $m$-type](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/tp-over.md) $\operatorname{tp}_A(\bar{b} / X)$ of $\bar{b}$ over $X$ is [isolated](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-isolated.md) in the space of complete $m$-types over $X$. The statement includes the degenerate cases $X = \emptyset$ and $m = 0$, and requires no countability assumption on $L$ or $A$.
 
 ## Depends on
 
 - [Atomic model](atomic-model.md)
-- [Tp Over](../../not-yet-classified/part-03/basic/tp-over.md)
-- [Is Isolated](../../not-yet-classified/part-03/basic/is-isolated.md)
+- [Tp Over](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/tp-over.md)
+- [Is Isolated](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-isolated.md)
 
 ## Proof depends on
 
-- [Is Isolated tp Over iff](../../not-yet-classified/part-03/basic/is-isolated-tp-over-iff.md)
+- [Is Isolated tp Over iff](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-isolated-tp-over-iff.md)
 
 ## Sources
 

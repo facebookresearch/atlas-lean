@@ -2,15 +2,15 @@
 
 Let $L$ be a first-order language with equality and $M$ a nonempty $L$-structure, with [complete theory](../../first-order-logic/theory-of-structure.md) $\operatorname{Th}(M)$.
 
-The structure $M$ is *atomic* (an *atomic model* of $\operatorname{Th}(M)$, and of any complete $L$-theory $T$ it models) if for every $n \in \mathbb{N}$ and every tuple $\bar{a} \in M^n$, the [complete $n$-type](../../not-yet-classified/part-03/basic/tp-over.md) $\operatorname{tp}_M(\bar{a})$ of $\bar{a}$ over $\emptyset$ is [isolated](../../not-yet-classified/part-03/basic/is-isolated.md) in the Stone space $S_n(\operatorname{Th}(M))$. Equivalently, for every $n \in \mathbb{N}$ and every $\bar{a} \in M^n$, there exists an $L$-formula $\psi(\bar{x})$ satisfied by $\bar{a}$ in $M$ such that $\operatorname{Th}(M) \models \forall \bar{x}\, (\psi(\bar{x}) \to \varphi(\bar{x}))$ for every $L$-formula $\varphi(\bar{x})$ satisfied by $\bar{a}$ in $M$.
+The structure $M$ is *atomic* (an *atomic model* of $\operatorname{Th}(M)$, and of any complete $L$-theory $T$ it models) if for every $n \in \mathbb{N}$ and every tuple $\bar{a} \in M^n$, the [complete $n$-type](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/tp-over.md) $\operatorname{tp}_M(\bar{a})$ of $\bar{a}$ over $\emptyset$ is [isolated](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-isolated.md) in the Stone space $S_n(\operatorname{Th}(M))$. Equivalently, for every $n \in \mathbb{N}$ and every $\bar{a} \in M^n$, there exists an $L$-formula $\psi(\bar{x})$ satisfied by $\bar{a}$ in $M$ such that $\operatorname{Th}(M) \models \forall \bar{x}\, (\psi(\bar{x}) \to \varphi(\bar{x}))$ for every $L$-formula $\varphi(\bar{x})$ satisfied by $\bar{a}$ in $M$.
 
 For $n = 0$, the space $S_0(\operatorname{Th}(M))$ is the singleton $\{\operatorname{Th}(M)\}$, so the condition for empty tuples holds automatically.
 
 ## Depends on
 
 - [Complete theory of a first-order structure](../../first-order-logic/theory-of-structure.md)
-- [Tp Over](../../not-yet-classified/part-03/basic/tp-over.md)
-- [Is Isolated](../../not-yet-classified/part-03/basic/is-isolated.md)
+- [Tp Over](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/tp-over.md)
+- [Is Isolated](../categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/is-isolated.md)
 
 ## Proof depends on
 
