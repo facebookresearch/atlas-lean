@@ -267,8 +267,10 @@ private lemma weighted [Fintype F] (ℓ : F →+ ZMod 2) (hz : ∃ z, ℓ z = 1)
     exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.sub_le_sub_left h _))
 
 /-- **Weighted approximation on loopless multigraphs.**
-For $N$ named vertices put $l=\lceil\log_2 N\rceil$. With $q$ field elements the chosen cut
-has weight $S$ satisfying $2qS\ge(q-(l-1))W$ with truncated natural subtraction, where $W$
+For $N$ named vertices put $l=\lceil\log_2 N\rceil$. With $q$ field elements and an additive
+functional $\ell$ to the binary field that takes the value one somewhere, the chosen cut for an
+edge list with no self-loops has weight $S$ satisfying $2qS\ge(q-(l-1))W$ with truncated natural
+subtraction, where $W$
 is total edge weight. The bound follows from root counting on each nonloop edge, not from
 assuming independent vertex bits. In particular the guarantee also holds for parallel edges.
 
