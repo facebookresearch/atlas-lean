@@ -16,7 +16,7 @@ $$
 \langle\lambda\rangle_L=\frac{\lfloor np^L/d\rfloor}{p^L}.
 $$
 
-This maximum is the generic value: it holds on a Zariski-dense open subset of the projective space of forms. The formula selects no index with zero remainder, and it does not specify the threshold of every individual form.
+This maximum is the generic value: there is a finite family of homogeneous polynomials in the coefficients of $f$, not all identically zero, such that a nonzero form $f$ attains the maximum if and only if at least one of them does not vanish at the coefficients of $f$. The formula selects no index with zero remainder, and it does not specify the threshold of every individual form.
 
 ## Depends on
 
@@ -26,10 +26,11 @@ This maximum is the generic value: it holds on a Zariski-dense open subset of th
 
 ## Proof depends on
 
-- Corollary 3.6 stratifies the projective parameter space by finitely many threshold values, with the maximum attained on a dense open subset (p. 7).
+- Corollary 3.6 (p. 7) stratifies the projective parameter space by finitely many threshold values, with the forms below the maximum cut out by polynomial equations in the coefficients as in Corollary 3.5. The finiteness comes from the ascending chain condition of K. Sato, *Ascending chain condition for F-pure thresholds on a fixed strongly F-regular germ*, Compos. Math. 155 (2019), no. 6, 1194–1223, Theorem 1.2 (not read; unverified).
 - If $N_e=p^e\langle\lambda\rangle_e$ and $dN_e>n(p^e-1)$, each monomial of $f^{N_e}$ has some exponent at least $p^e$ and hence belongs to the [Frobenius power of an ideal](../bracket-power.md) for $\mathfrak m$, giving the upper bound $N_e/p^e$; by Lemma 2.5 the displayed degree inequality is equivalent to $0<r_e<n$ (pp. 4, 8, 11).
 - Key Lemma 4.8 gives a form of threshold strictly above $N_e/p^e$ whenever the degree inequalities $dN_j\le n(p^j-1)$ hold at all levels $1\le j\le e$, by finding a nonvanishing coefficient of a monomial outside the bracket power (pp. 8–10).
-- Lemma 4.12 restricts a maximum below $\lambda$ to a truncation: the first failed degree test supplies the upper bound and the previous levels rule out a smaller truncation, whereas if no test fails the truncations approach $\lambda$ from below (p. 11).
+- Lemma 4.12 (p. 11) restricts a maximum below $\lambda$ to a truncation. It starts from D. J. Hernández, L. Núñez-Betancourt, E. E. Witt and W. Zhang, *F-pure thresholds of homogeneous polynomials*, Michigan Math. J. 65 (2016), 57–87, Theorem 3.5 (not read; unverified): a form defining a smooth hypersurface has threshold $n/d$ or a smaller rational number whose denominator is a power of $p$, written $(N_e-E)/p^e$; Key Lemma 4.8 then forces $E=0$.
+- The proof of Theorem 4.7 (pp. 8–11) combines the upper bound from the first failed degree test, Lemma 4.12 and the Key Lemma at level $L-1$; if no test fails, the truncations approach $\lambda$ from below.
 
 ## Expansion
 
@@ -43,3 +44,5 @@ Formalize the maximum on the space of homogeneous forms by comparing bracket-pow
 ## Sources
 
 - Karen E. Smith and Adela Vraciu, *Values of the F-pure threshold for homogeneous polynomials*, *Journal of the London Mathematical Society* (2) **108** (2023), no. 3, 1004–1035, DOI `10.1112/jlms.12774`. Locators for [arXiv:2207.11800v1](https://arxiv.org/abs/2207.11800v1): Definition 2.1 p. 3; §2.3 and Lemmas 2.4–2.5 pp. 3–4; Corollary 3.6 and Theorem 4.2 p. 7; equivalent degree test, Key Lemma 4.8, Lemma 4.12 and proof pp. 8–11.
+- K. Sato, *Ascending chain condition for F-pure thresholds on a fixed strongly F-regular germ*, *Compositio Mathematica* 155 (2019), no. 6, 1194–1223, Theorem 1.2 (not read; unverified).
+- D. J. Hernández, L. Núñez-Betancourt, E. E. Witt and W. Zhang, *F-pure thresholds of homogeneous polynomials*, *Michigan Mathematical Journal* 65 (2016), 57–87, Theorem 3.5 (not read; unverified).
