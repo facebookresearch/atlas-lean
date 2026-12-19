@@ -12,6 +12,16 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic
 
+/-!
+# Positive-only capture batches
+
+Reading of the main theorem (not proved in Lean here): a proportion $u$ of individuals never
+responds; among the others, a proportion $w$ succeeds with probability $a$ and the rest with
+probability $b$, trials being independent given the individual. If batches of $n$ trials with
+no success are discarded, $r_n(j)$ is the probability that the first $j$ trials of a retained
+batch all succeed.
+-/
+
 namespace InformationTheory
 
 private noncomputable def capMom (w a b : ℝ) (k : ℕ) := w*a^k+(1-w)*b^k
@@ -24,14 +34,13 @@ private theorem cap_rec (w a b : ℝ) (k : ℕ) :
   simp only [capMom,pow_succ]; ring
 
 /-- **Positive-only capture batches identify two active rates but not the silent fraction.**
-An arbitrary proportion $0\le u<1$ never responds. Among the other individuals, a proportion
-$0<w<1$ has success probability $a$ and the rest has probability $b$, with $0<a<b<1$.
-Repeat independently conditional on the individual. Discard every batch with no success.
-Among the retained four-trial batches, record the fraction for which all of the first $j$
-trials succeeded, for $j=1,2,3,4$. Two such models agree precisely when their ordered active
-rates and active-class proportions agree, without any restriction equating their silent
-fractions. At batch size three, even distinct interior active rate pairs can agree on all the
-corresponding measurements. No unconditional fraction of retained batches is known.
+For a tuple $(w,a,b,u)$ of reals and natural numbers $n$, $j$, write
+$$r_n(j)=\dfrac{(1-u)(wa^j+(1-w)b^j)}{(1-u)\,(1-w(1-a)^n-(1-w)(1-b)^n)}.$$
+Let $0<w<1$, $0<a<b<1$ and $0\le u<1$, and likewise $0<W<1$, $0<A<B<1$ and $0\le U<1$. Then
+$r_4(j)$ takes the same value at $(w,a,b,u)$ and at $(W,A,B,U)$ for each $j=1,2,3,4$ exactly
+when $w=W$, $a=A$ and $b=B$, whatever $u$ and $U$ are. Moreover, $r_3(j)$ takes the same value
+at $(3/4,1/4,3/4,0)$ and at $(64/91,1/8,2/3,1/2)$ for $j=1,2,3$, although their rate pairs
+$(1/4,3/4)$ and $(1/8,2/3)$ differ.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.24, p. 179, for independent Bernoulli trials conditional on a rate.
