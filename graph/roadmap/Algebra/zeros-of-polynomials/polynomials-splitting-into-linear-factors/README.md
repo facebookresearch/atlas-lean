@@ -19,8 +19,8 @@ Whether a polynomial splits depends on its coefficients and on the ring in which
 ## Related articles
 
 - [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
-- [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
+- [Coprimality test for polynomial separability](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md)
 
 ## Sources
 
