@@ -23,6 +23,8 @@ For the decision problem without rejection, see [The Bayes classifier is optimal
 - [Generative and discriminative fitting criteria](ng-jordan-fitting-criteria.md)
 - [Label-dependent mass near the naive Bayes threshold](ng-jordan-margin-mass.md)
 - [Mammen-Tsybakov minimax rates for smooth discrimination analysis](mammen-tsybakov-smooth-discrimination-rates.md)
+- [Ratio of the oracle diagonal and Bayes margins](oracle-diagonal-bayes-margin-ratio.md)
+- [Projection onto the pooled covariance range under identity covariance](spherical-pooled-covariance-projection-bound.md)
 - [Naive Bayes log odds and the strict decision threshold](ng-jordan-naive-bayes-score.md)
 - [Naive Bayes parameters for binary and bounded continuous inputs](ng-jordan-naive-bayes-parameters.md)
 - [Population naive Bayes error is at least the best affine threshold error](ng-jordan-population-errors.md)
