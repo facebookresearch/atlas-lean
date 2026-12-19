@@ -16,23 +16,22 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset Set Filter Topology
 
-/-- **A majority bit can discard almost all relative decision value at its own error prior.**
-Classify a binary state with asymmetric prior but equal mistake costs. In the region
-where state one is rare (prior $z\le1/2$), pair each evidence bin with its reflection.
-Its smaller and larger conditional masses are $u_i,v_i$ (counts on a common scale are
-fine). The full Bayes loss is $F(z)=\sum\min(u_i,z(u_i+v_i))$; if only the favored
-side is retained the loss is $G(z)=\min(U,zZ)$, with $U=\sum u_i$ and $Z=\sum(u_i+v_i)$.
-Both losses here are on the same count scale. At the prior $e=U/Z$, compression has
-its worst *relative* effect: no other rare prior has a smaller full-to-coarse loss
-ratio. At equal priors both losses coincide. For a jury of $2n+1$ independent votes
-with accuracy $3/4$, the full-to-coarse ratio at that worst prior tends to zero. Thus
-a majority bit can be exactly sufficient for the balanced decision and arbitrarily
-bad in relative terms for another prior on the very same panel. All vote probabilities
-are interior and fixed; the only change in the experiment is its depth.
+-- Reading (not proved in Lean here): for a binary state with equal mistake costs, pair each
+-- evidence bin with its reflection, where the reflection swaps the two state-conditional laws;
+-- for priors $z\le1/2$, $F(z)$ is then the full Bayes loss and $G(z)$ the loss when only the
+-- favored side is kept. The masses $u_{n,j},v_{n,j}$ come from a jury of $2n+1$ votes, each
+-- independently correct with probability $3/4$, on the common scale $4^{2n+1}$.
+/-- **Worst-prior ratio of two piecewise-linear losses, and a vanishing jury ratio.**
+Let $I$ be a nonempty finite type and let $0<u_i\le v_i$ for every $i\in I$. Put
+$U=\sum_i u_i$, $Z=\sum_i(u_i+v_i)$, $e=U/Z$, $F(z)=\sum_i\min(u_i,z(u_i+v_i))$ and
+$G(z)=\min(U,zZ)$. Then $0<e\le1/2$, and $F(e)\,G(z)\le F(z)\,G(e)$ for every real $z\ge0$.
+Moreover, for $n\ge0$ and $j=0,\dots,n$ let $u_{n,j}=\binom{2n+1}{n+1+j}3^{n-j}$ and
+$v_{n,j}=\binom{2n+1}{n+1+j}3^{n+1+j}$, and let $F_n,U_n,Z_n$ be $F,U,Z$ for these masses.
+Then $F_n(U_n/Z_n)/U_n\to0$ as $n\to\infty$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent votes conditional on the
-binary state. The worst-prior relative loss and the vanishing jury risk ratio are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, supplies the product distribution
+$\pi^{\otimes n}$. The worst-prior ratio inequality and the vanishing jury ratio are proved here. -/
 theorem majority_bit_relative_decision_loss :
     let F := fun {I : Type} [Fintype I] (u v : I → ℝ) z => ∑ i,min (u i) (z*(u i+v i))
     (∀ {I : Type} [Fintype I] [Nonempty I] (u v : I → ℝ),(∀ i,0<u i ∧ u i≤v i) →
