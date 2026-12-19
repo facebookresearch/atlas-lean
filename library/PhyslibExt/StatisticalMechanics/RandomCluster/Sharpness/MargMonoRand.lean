@@ -92,7 +92,8 @@ lemma mmr_margMonoRand_of_stop_le (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : F
 lemma mmr_margMonoRand_at_n (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f g : ConfigSpace E → ℝ) (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
     atl_MargMonoRand μ σ f g t n A :=
-  mmr_margMonoRand_of_stop_le μ σ f g t n A (fun B => stopVal_le μ σ f (acp_join t A B))
+  mmr_margMonoRand_of_stop_le μ σ f g t n A
+    (fun B => Nat.find_le (detAtC_card σ f (codeMap μ (σ : Fin n → E) (acp_join t A B))))
 
 lemma mmr_margRand_f_at_zero_eq (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     (f : ConfigSpace E → ℝ) (t : ℕ) (A : {i : Fin n // (i : ℕ) < t} → ℝ) :

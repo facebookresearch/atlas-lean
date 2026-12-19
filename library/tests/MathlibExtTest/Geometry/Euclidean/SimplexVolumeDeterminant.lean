@@ -50,4 +50,11 @@ example : volume (convexHull ℝ (Set.range collapsedTriangle)) = 0 ∧
     norm_num [Matrix.det_fin_two]
   exact ⟨hz, (volume_convexHull_fin_succ_eq_zero_iff (n := 2) (by decide) _).mp hz⟩
 
+/-- The determinant side of the bundled statement also detects the collinear triple. -/
+example : ¬ AffineIndependent ℝ collapsedTriangle := by
+  have h := volume_convexHull_fin_succ_eq_det_and_eq_zero_iff (n := 2) (by decide)
+    collapsedTriangle
+  rw [collapsedTriangle_edges] at h
+  exact h.2.2.mp (by norm_num [Matrix.det_fin_two])
+
 end MathlibExtTest.SimplexVolumeDeterminant

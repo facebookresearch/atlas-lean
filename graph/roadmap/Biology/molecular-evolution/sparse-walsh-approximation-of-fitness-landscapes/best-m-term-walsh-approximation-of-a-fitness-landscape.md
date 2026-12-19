@@ -1,6 +1,6 @@
 # Best m-term Walsh approximation of a fitness landscape
 
-**Setting.** Consider $L$ biallelic loci, the genotypes $g \in \{0,1\}^L$ and a fitness landscape $W : \{0,1\}^L \to \mathbb{R}$. Identify $h \in \{0,1\}^L$ with its support $S_h = \{i : h_i = 1\}$. The *epistatic (Walsh) coefficient* of $W$ at $h$, which measures the interaction among the loci in $S_h$ (order $|S_h|$), is the [Walsh–Fourier coefficient](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
+**Setting.** Consider $L$ biallelic loci, the genotypes $g \in \{0,1\}^L$ and a fitness landscape $W : \{0,1\}^L \to \mathbb{R}$. Identify $h \in \{0,1\}^L$ with its support $S_h = \{i : h_i = 1\}$. The *epistatic (Walsh) coefficient* of $W$ at $h$, which measures the interaction among the loci in $S_h$ (order $|S_h|$), is the [Walsh–Fourier coefficient](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 
 $$E_W(h) = \hat W(S_h) = 2^{-L} \sum_{g \in \{0,1\}^L} (-1)^{g \cdot h}\, W(g),$$
 
@@ -20,11 +20,11 @@ In particular, truncating a landscape to all interactions of order at most $k$ i
 
 ## Depends on
 
-- [Fourier–Walsh coefficient under the uniform measure](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
+- [Fourier–Walsh coefficient under the uniform measure](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-fourier-coeff.md)
 
 ## Proof depends on
 
-- [Parseval's identity on the Boolean cube](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md)
+- [Parseval's identity on the Boolean cube](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md)
 
 ## Sources
 

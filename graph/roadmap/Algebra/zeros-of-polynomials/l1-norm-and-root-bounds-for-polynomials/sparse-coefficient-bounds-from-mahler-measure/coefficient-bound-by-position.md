@@ -24,7 +24,7 @@ The binomial coefficient uses the position $j$ of $X^{m_j}$, counting from zero,
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb C$, for the coefficient indexed by a power of $X$.
-- [Logarithmic Mahler measure](../../../../NumberTheory/heights-mahler-measure/multivariable-mahler-measure/logarithmic-mahler-measure.md), restricted to one variable. In equation (1.2) of Akhtari–Vaaler the exponential of that mean, not the mean itself, is $M(P)$; the root product uses [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/jensen-formula.md).
+- [Logarithmic Mahler measure](../../../../NumberTheory/heights-mahler-measure/multivariable-mahler-measure/logarithmic-mahler-measure.md), restricted to one variable. In equation (1.2) of Akhtari–Vaaler the exponential of that mean, not the mean itself, is $M(P)$; the root product uses [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md).
 - $\binom{N}{j}$ is the ordinary binomial coefficient, the number of $j$-element subsets of an $N$-element set.
 
 ## Proof depends on

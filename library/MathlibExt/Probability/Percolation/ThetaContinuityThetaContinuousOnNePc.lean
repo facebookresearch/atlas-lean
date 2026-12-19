@@ -188,7 +188,7 @@ private theorem ae_infinite_exists (d : ℕ) (hd : 0 < d)
       unfold theta
       change (μ (percolationEvent d)).toReal = 0
       rw [hz', ENNReal.toReal_zero]
-    exact (not_le_of_gt hp) (le_pc_of_mem_subcriticalSet ⟨p.2, hθ⟩)
+    exact (not_le_of_gt hp) (le_csSup subcriticalSet_bddAbove ⟨p.2, hθ⟩)
   have h1 : μ S = 1 := by
     have herg := BurtonKeaneWanted.bernoulli_lattice_ergodic hd p.1 p.2
     rcases herg.2 S hS (fun g => by

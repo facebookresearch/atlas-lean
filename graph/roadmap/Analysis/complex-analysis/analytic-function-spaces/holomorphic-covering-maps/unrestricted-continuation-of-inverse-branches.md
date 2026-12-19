@@ -7,7 +7,7 @@ Let $p:E\to B$ be a holomorphic covering map with $E$ open in $\mathbb C$ and $B
 - [Analytic continuation along a curve](../analytic-continuation-and-monodromy/analytic-continuation-along-a-curve.md)
 - [Holomorphic covering maps and universal covers of plane domains](holomorphic-covering-map.md)
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
