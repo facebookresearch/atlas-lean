@@ -38,4 +38,11 @@ example : ∃ G : Matrix (Fin 2) (Fin 6) B, finrank B (ofGenerator G) = 2 ∧
   apply exists_full_rank B 2 6 5 1
   norm_num [ZMod.card, Nat.choose]
 
+-- The same criterion in the repository's erasure-list language: some binary rank-two code of
+-- length six keeps lists of at most two codewords after any single erasure.
+example : ∃ G : Matrix (Fin 2) (Fin 6) B, finrank B (ofGenerator G) = 2 ∧
+    IsErasureListDecodable (ofGenerator G) 1 2 := by
+  apply exists_erasureListDecodable B 2 6 5 1 (by decide)
+  norm_num [ZMod.card, Nat.choose]
+
 end Cslib.CodingTheory.LinearErasureListEnsembleTest

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Coding.LinearCode
+public import CSLibExt.Coding.ErasureListWeights
 public import MathlibExt.InformationTheory.HammingBallVolume
 public import Mathlib.Data.Fintype.Powerset
 import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -248,6 +249,50 @@ theorem exists_full_rank (F : Type*) [Field F] [Fintype F] [DecidableEq F] (k n 
     (fiber_le hg.1 _ ht _)
   intro x hx
   exact mem_filter.mpr ⟨mem_univ _, funext fun i ↦ congrFun (mem_filter.mp hx).2 ⟨i,hTS i.property⟩⟩
+
+/-- **Erasure list decodability at full input dimension.** Over a finite field of order $q$, fix
+natural parameters $n,k,s,d$ with $s\le n$ and set $j=d+1$. When
+$\binom ns q^{kj}/q^{sj}+q^k/q^n<1$, some $k\times n$ generator $G$ spans a $k$-dimensional code
+that is erasure-list decodable with erasure budget $n-s$ and list size $q^d$: after deleting any
+set of at most $n-s$ positions, every assignment to the remaining positions agrees with at most
+$q^d$ codewords.
+
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
+§7.6, Exercise 7.14(3), p. 156; The exercise asks for linear erasure-list codes at its
+entropy-based rate. Here the finite condition binom(n,s)q^(kj−sj)+q^(k−n)<1, j=d+1, is derived to
+give a full-rank generator whose code has lists of at most q^d codewords after at most n−s
+erasures. -/
+theorem exists_erasureListDecodable (F : Type*) [Field F] [Fintype F] (k n s d : ℕ) (hs : s ≤ n)
+    (h : n.choose s * (Fintype.card F : ℝ) ^ (k * (d + 1)) /
+      (Fintype.card F : ℝ) ^ (s * (d + 1)) +
+      (Fintype.card F : ℝ) ^ k / (Fintype.card F : ℝ) ^ n < 1) :
+    ∃ G : Matrix (Fin k) (Fin n) F, finrank F (ofGenerator G) = k ∧
+      IsErasureListDecodable (ofGenerator G) (n - s) (Fintype.card F ^ d) := by
+  classical
+  obtain ⟨G, hk, hG⟩ := exists_full_rank F k n s d h
+  refine ⟨G, hk, fun E hE y ↦ ?_⟩
+  dsimp only
+  rw [Fintype.card_eq_nat_card]
+  let S : Finset (Fin n) := Eᶜ
+  have hS : s ≤ S.card := by rw [card_compl, Fintype.card_fin]; omega
+  let y' : S → F := fun i ↦ y ⟨i.val, mem_compl.mp i.property⟩
+  let W := {x : ofGenerator G // (fun i : {i // i ∉ E} ↦ x.val i.val) = y}
+  have hmem (x : W) : x.val.property.choose ∈ fiber G S y' := by
+    refine mem_filter.mpr ⟨mem_univ _, funext fun i ↦ ?_⟩
+    have hx : G.vecMulLinear x.val.property.choose = x.val.val := x.val.property.choose_spec
+    have hy := congrFun x.property ⟨i.val, mem_compl.mp i.property⟩
+    simp only [visible, LinearMap.coe_comp, Function.comp_apply, LinearMap.funLeft_apply, hx]
+    exact hy
+  let g : W → fiber G S y' := fun x ↦ ⟨x.val.property.choose, hmem x⟩
+  have hg : Function.Injective g := by
+    intro x x' hxx
+    have he : x.val.property.choose = x'.val.property.choose := congrArg Subtype.val hxx
+    have hx : G.vecMulLinear x.val.property.choose = x.val.val := x.val.property.choose_spec
+    have hx' : G.vecMulLinear x'.val.property.choose = x'.val.val := x'.val.property.choose_spec
+    exact Subtype.ext (Subtype.ext (hx.symm.trans (he ▸ hx')))
+  calc Nat.card W ≤ Nat.card (fiber G S y') := Nat.card_le_card_of_injective g hg
+    _ = (fiber G S y').card := Nat.card_eq_finsetCard _
+    _ ≤ _ := hG S hS y'
 
 private theorem choose_bound {n s : ℕ} (hn : 0 < n) (hs : s ≤ n) :
     (n.choose s : ℝ) ≤ exp (n * binEntropy ((s : ℝ) / n)) := by
