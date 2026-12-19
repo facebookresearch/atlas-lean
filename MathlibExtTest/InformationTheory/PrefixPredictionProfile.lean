@@ -19,6 +19,7 @@ Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~sali
 -/
 
 open Finset InformationTheory.PrefixPrediction
+open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
 
 private lemma two (F : (Fin 2 → Bool) → ℝ) : ∑ w, F w =
     F ![true, true] + F ![true, false] + (F ![false, true] + F ![false, false]) := by
@@ -38,9 +39,10 @@ private noncomputable def weights (w : Fin 2 → Bool) : ℝ := if w 0 && w 1 th
 -- Both coordinate predictors have advantage 3/8. The endpoint distance 9/16 is
 -- strictly between this value and their sum 3/4, even though every atom is positive.
 example : (∑ w, weights w) = 1 ∧ advantage weights 0 = 3 / 8 ∧ advantage weights 1 = 3 / 8 ∧
-    distance weights (uniform 2) = 9 / 16 ∧ (3 / 8 : ℝ) < 9 / 16 ∧
+    tvDist weights (uniform 2) = 9 / 16 ∧ (3 / 8 : ℝ) < 9 / 16 ∧
     (9 / 16 : ℝ) < 3 / 8 + 3 / 8 := by
-  norm_num [distance, advantage, cylinder, uniform, two, one, weights, List.ofFn_succ]
+  norm_num [tvDist_eq_sum_abs_sub_div_two, advantage, cylinder, uniform, two, one, weights,
+    List.ofFn_succ]
 
 -- The first hybrid raises the mass at 10; the second lowers it past its starting mass.
 example : hybrid weights 0 ![true, false] = 4 / 16 ∧ hybrid weights 1 ![true, false] = 7 / 16 ∧

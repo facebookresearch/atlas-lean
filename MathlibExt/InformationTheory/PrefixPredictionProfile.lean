@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
+public import MathlibExt.Probability.MarkovMixing
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.Algebra.BigOperators.Field
@@ -23,14 +24,16 @@ import Mathlib.Tactic.Ring
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Proposition 7.16, pp. 227–228.
 Vadhan proves equivalence up to loss in advantage for computationally bounded tests. The exact
-unrestricted optimal-event and predictor identities on a finite distribution are established here
-without circuit-size or efficiency claims. -/
+unrestricted predictor identities on a finite distribution are established here without
+circuit-size or efficiency claims. The test characterization of statistical distance is from §6.1,
+Definition 6.2 and Lemma 6.3(7), p. 169 (not read; unverified). -/
 
 public section
 
 namespace InformationTheory.PrefixPrediction
 
 open Finset
+open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two tvDist_comm)
 
 private abbrev W (n : ℕ) := Fin n → Bool
 
@@ -82,14 +85,6 @@ probability of acceptance, with no computational bound on the test.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Proposition 7.16, pp. 227–228; the acceptance gaps of the proof are expressed here as exact finite sums. -/
 @[expose] noncomputable def accept {α : Type*} [Fintype α] (p : α → ℝ) (T : α → Bool) :=
   ∑ w, if T w then p w else 0
-
-/-- **Statistical distance of finite mass tables.**
-Use half the sum of absolute mass differences. For equally normalized laws this is the
-maximum advantage of an unrestricted Boolean test.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Proposition 7.16, p. 227; here all finite tests are allowed instead of the time-bounded class in the source. -/
-@[expose] noncomputable def distance {α : Type*} [Fintype α] (p q : α → ℝ) :=
-  (∑ w, |p w - q w|) / 2
 
 private def word {i s : ℕ} (u : W i) (b : Bool) (v : W s) := Fin.append u (Fin.cons b v)
 private lemma expand {i s : ℕ} (f : W (i + (s + 1)) → ℝ) :
@@ -199,17 +194,19 @@ private lemma balanced (a b : ℝ) (c : Bool) :
   · rw [show a - (a + b) / 2 = (a - b) / 2 by ring, abs_div]; norm_num
 
 /-- **Distance of consecutive hybrids.**
-For any coordinate $i<n$, the variation distance between hybrids retaining $i+1$ and $i$
-bits equals the optimal prediction advantage at that coordinate for a normalized law.
-Every continuation of a given prefix carries the same absolute increment.
+For any real table $p$ on $n$ bits and any coordinate $i<n$, the total variation distance
+`tvDist` between the hybrids retaining $i+1$ and $i$ bits equals `advantage p i`. When the
+table sums to one, `optimal` identifies this with the best next-bit prediction success minus
+one half.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, proof of Proposition 7.16, pp. 228–229;
 the book studies adjacent gaps for a given test. Their unrestricted statistical distance is
 evaluated exactly here. -/
 theorem adjacent {n : ℕ} (p : (Fin n → Bool) → ℝ) {i : ℕ} (hi : i < n) :
-    distance (hybrid p (i + 1)) (hybrid p i) = advantage p i := by
+    tvDist (hybrid p (i + 1)) (hybrid p i) = advantage p i := by
   obtain ⟨s, hs⟩ : ∃ s, n = i + (s + 1) := ⟨n - (i + 1), by omega⟩; subst n
-  unfold distance advantage; congr 1; rw [expand]; apply sum_congr rfl; intro u _
+  rw [tvDist_eq_sum_abs_sub_div_two]; unfold advantage; congr 1; rw [expand]
+  apply sum_congr rfl; intro u _
   let a := child p u true; let f := child p u false
   have eq (b : Bool) (v : W s) : |hybrid p (i + 1) (word u b v) - hybrid p i (word u b v)| =
       (|a - f| / 2) / 2 ^ s := by
@@ -259,8 +256,8 @@ private lemma chosen {i s : ℕ} (r : W (i + (s + 1)) → ℝ) (P : List Bool �
 
 /-- **A single prefix test realizes both prediction gaps.**
 Testing the mass-majority prediction on the next bit gives the same signed advantage for the
-full law against uniform as for the two neighboring hybrids. On the adjacent pair the test
-therefore attains their entire distance. Against uniform another test can do better.
+full law against uniform as for the two neighboring hybrids: both gaps equal
+`advantage p i`, for a table summing to one and a coordinate $i<n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, proof of Proposition 7.16, p. 228; the source converts a predictor to a test. Here its exact signed gaps are computed for the optimizing prefix rule. -/
 theorem witness {n : ℕ} (p : (Fin n → Bool) → ℝ) (hn : ∑ w, p w = 1) {i : ℕ} (hi : i < n) :
@@ -282,56 +279,60 @@ theorem witness {n : ℕ} (p : (Fin n → Bool) → ℝ) (hn : ∑ w, p w = 1) {
   constructor <;> linarith
 
 /-- **Attained full-word test distance.**
-For two equal-total tables on a finite set, every Boolean acceptance gap has absolute value at
-most half of the total absolute mass difference. Selecting exactly the positive mass differences
-achieves this distance as a signed gap, even in the presence of zero masses or ties.
+For two equal-total real tables on a finite set, every Boolean acceptance gap has absolute
+value at most their total variation distance `tvDist`, half of the total absolute mass
+difference. The test accepting exactly where $q(x)<p(x)$ attains this distance as a signed gap.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Proposition 7.16, pp. 227–228; the source considers bounded tests. Here the unrestricted optimum is attained by the positive-difference event. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.1, Definition 6.2 and Lemma 6.3(7), p. 169 (not read; unverified).
+Derived here: the extension from probability distributions to real tables with equal totals,
+and the explicit maximizing event $q(x)<p(x)$. -/
 theorem test_distance {α : Type*} [Fintype α] (p q : α → ℝ) (h : ∑ x, p x = ∑ x, q x) :
-    (∀ T, |accept p T - accept q T| ≤ distance p q) ∧
+    (∀ T, |accept p T - accept q T| ≤ tvDist p q) ∧
     let T x := decide (q x < p x)
-    accept p T - accept q T = distance p q := by
+    accept p T - accept q T = tvDist p q := by
   have signed (a b : α → ℝ) (H : ∑ x, a x = ∑ x, b x) (T : α → Bool) :
-      accept a T - accept b T ≤ distance a b := by
+      accept a T - accept b T ≤ tvDist a b := by
     have hz : ∑ x, (a x - b x) = 0 := by rw [sum_sub_distrib, H, sub_self]
-    rw [distance, le_div_iff₀ (by norm_num : (0 : ℝ) < 2), ← add_zero (∑ x, |a x - b x|),
+    rw [tvDist_eq_sum_abs_sub_div_two, le_div_iff₀ (by norm_num : (0 : ℝ) < 2),
+      ← add_zero (∑ x, |a x - b x|),
       ← hz, ← sum_add_distrib, accept, accept, ← sum_sub_distrib, sum_mul]
     apply sum_le_sum; intro x _; split_ifs <;> linarith only [le_abs_self (a x - b x),
       neg_le_abs (a x - b x)]
   refine ⟨fun T ↦ abs_le.mpr ⟨?_, signed p q h T⟩, ?_⟩
   · have hh := signed q p h.symm T
-    have sym : distance q p = distance p q := by unfold distance; simp_rw [abs_sub_comm (q _) (p _)]
-    rw [sym] at hh; linarith
+    rw [tvDist_comm] at hh; linarith
   · intro T; have hz : ∑ x, (p x - q x) = 0 := by rw [sum_sub_distrib, h, sub_self]
-    rw [distance, eq_div_iff (by norm_num : (2 : ℝ) ≠ 0), ← add_zero (∑ x, |p x - q x|),
+    rw [tvDist_eq_sum_abs_sub_div_two, eq_div_iff (by norm_num : (2 : ℝ) ≠ 0),
+      ← add_zero (∑ x, |p x - q x|),
       ← hz, ← sum_add_distrib, accept, accept, ← sum_sub_distrib, sum_mul]
     apply sum_congr rfl; intro x _; by_cases H : q x < p x
     · simp [T, H, abs_of_nonneg (sub_nonneg.mpr H.le)]; ring
     · simp [T, H, abs_of_nonpos (sub_nonpos.mpr (le_of_not_gt H))]
 
 private lemma triangle {α : Type*} [Fintype α] (p q r : α → ℝ) :
-    distance p r ≤ distance p q + distance q r := by
-  unfold distance; rw [← add_div, ← sum_add_distrib]
+    tvDist p r ≤ tvDist p q + tvDist q r := by
+  simp only [tvDist_eq_sum_abs_sub_div_two]; rw [← add_div, ← sum_add_distrib]
   exact div_le_div_of_nonneg_right (sum_le_sum fun x _ ↦ abs_sub_le (p x) (q x) (r x)) (by norm_num)
 
 /-- **Distance to uniform lies between the largest and the total advantage.**
 For a normalized law on $n$ bits, every coordinate advantage is at most the full-word
-statistical distance. That distance is in turn at most the sum of all $n$ advantages.
-Thus different coordinate predictions need not combine without cancellation.
+total variation distance `tvDist` to uniform. That distance is in turn at most the sum of
+all $n$ advantages.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.3.2, Proposition 7.16, pp. 227–229;
 the source gives a computational converse with loss $n\varepsilon$. Here the upper bound sums the
 individual unrestricted optima. -/
 theorem sandwich {n : ℕ} (p : (Fin n → Bool) → ℝ) (hn : ∑ w, p w = 1) :
-    (∀ i < n, advantage p i ≤ distance p (uniform n)) ∧
-    distance p (uniform n) ≤ ∑ i ∈ range n, advantage p i := by
+    (∀ i < n, advantage p i ≤ tvDist p (uniform n)) ∧
+    tvDist p (uniform n) ≤ ∑ i ∈ range n, advantage p i := by
   refine ⟨fun i hi ↦ ?_, ?_⟩
   · have h := (test_distance p (uniform n) (hn.trans (copies n 1).symm)).1 (hit i (best p))
     rw [(witness p hn hi).1] at h; exact (le_abs_self _).trans h
-  · have chain (k : ℕ) (hk : k ≤ n) : distance (hybrid p k) (uniform n) ≤
+  · have chain (k : ℕ) (hk : k ≤ n) : tvDist (hybrid p k) (uniform n) ≤
         ∑ i ∈ range k, advantage p i := by
       induction k with
-      | zero => simp [(ends p hn).1, distance]
+      | zero => simp [(ends p hn).1]
       | succ k ih =>
         rw [sum_range_succ, add_comm (∑ i ∈ range k, advantage p i)]
         apply (triangle _ (hybrid p k) _).trans
