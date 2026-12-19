@@ -5,7 +5,7 @@ Use $0<r<1$, $-\pi<\theta<\pi$ and $(x,y)=(r\cos\theta,r\sin\theta)$. A harmonic
 ## Depends on
 
 - [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
