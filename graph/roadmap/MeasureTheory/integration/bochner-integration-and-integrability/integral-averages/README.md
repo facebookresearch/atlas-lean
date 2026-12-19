@@ -1,6 +1,6 @@
 # Integral averages
 
-For a function $f$ from a measured space into a real normed space, its average with respect to $μ$ is its Bochner integral against the measure obtained by multiplying $μ$ by the reciprocal of its total mass, with the extended-nonnegative-real reciprocal convention.
+Let $μ$ be a measure on $X$ and $f$ a function into a real normed space. Its average is the Bochner integral of $f$ against the measure obtained by scaling $μ$ by the reciprocal of its total mass. In the extended nonnegative reals, $1/0=∞$, $1/∞=0$ and $∞⋅0=0$. The scaled measure and the average are therefore zero both for the zero measure and for a measure of infinite total mass.
 
 ## Idea
 

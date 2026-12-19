@@ -12,4 +12,4 @@ One integral over the whole domain could hide cancellation. Testing every finite
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/Function/AEEqOfLIntegral`: the nonnegative integral test under σ-finiteness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AEEqOfLIntegral.lean#L117 "MeasureTheory.ae_eq_of_forall_setLIntegral_eq_of_sigmaFinite")
+- [`MeasureTheory.ae_eq_of_forall_setLIntegral_eq_of_sigmaFinite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AEEqOfLIntegral.lean#L117 "MeasureTheory.ae_eq_of_forall_setLIntegral_eq_of_sigmaFinite") — the nonnegative integral test under σ-finiteness.

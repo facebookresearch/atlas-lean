@@ -4,7 +4,7 @@ On a measurable space with measurable singletons, for every function $f$ into th
 
 ## Idea
 
-Each point carries one unit of counting mass. The formula allows infinity on either side and does not assume the function is integrable.
+Each point carries one unit of counting mass. The formula allows infinity on either side and does not assume the function is integrable. The companion counting-measure formula assumes the function is measurable but does not require measurable singletons.
 
 ## Statements
 

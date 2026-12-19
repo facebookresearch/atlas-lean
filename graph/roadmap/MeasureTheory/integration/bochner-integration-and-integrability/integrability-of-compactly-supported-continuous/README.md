@@ -1,6 +1,6 @@
 # Integrability of compactly supported continuous maps
 
-Let $X$ have measurable open sets and let $μ$ be finite on compact subsets of $X$. Every compactly supported continuous map from $X$ into a normed additive commutative group is integrable with respect to $μ$.
+Let $X$ have measurable open sets and let $μ$ be a measure finite on compact subsets of $X$. Every compactly supported continuous map from $X$ into a normed additive commutative group is integrable with respect to $μ$.
 
 ## Idea
 
