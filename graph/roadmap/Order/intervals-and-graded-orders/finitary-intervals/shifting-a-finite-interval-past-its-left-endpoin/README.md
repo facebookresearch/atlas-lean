@@ -1,6 +1,6 @@
 # Shifting a finite interval past its left endpoint
 
-In a locally finite linear order with a successor operation, the finite interval including the successor of $a$ on the left and excluding $b$ on the right equals the finite open interval from $a$ to $b$.
+Let $a,b$ be elements of a locally finite linear order with a successor operation. The finite interval including the successor of $a$ on the left and excluding $b$ on the right equals the finite open interval from $a$ to $b$.
 
 ## Idea
 
