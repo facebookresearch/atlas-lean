@@ -14,7 +14,7 @@ For example, take $\Theta = \mathbb R \times \mathbb R^d$ and $\mathcal X = \mat
 
 Other pages state the related results:
 
-- [Is Mean Field Representation](is-mean-field-representation.md) and [Is Mean Field Representation mean Field Network](is-mean-field-representation-mean-field.md) give the probability-measure formulation under almost-everywhere integrability with respect to the input distribution.
+- [Is Mean Field Representation](is-mean-field-representation.md) and [Is Mean Field Representation mean Field Network](is-mean-field-representation-mean-field.md) give the probability-measure formulation under almost-everywhere integrability with respect to an input measure.
 - For width $m \ge 1$, see [Empirical law as an average of point masses](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law-eq.md) and [Mean Field Network empirical Law](mean-field-network-empirical-law.md) for the $1/m$ scaling.
 - [Mean Field Feature Moment](mean-field-feature-moment.md) and [Is Mean Field Admissible](is-mean-field-admissible.md) specify the domain for the squared-loss calculation. [Mean Field Risk](mean-field-risk.md), [Mean Field Potential](mean-field-potential.md) and [Mean Field Interaction](mean-field-interaction.md) define its terms. [Mean-field risk of two-layer networks](mean-field-representation.md) gives the integrability conditions, kernel symmetry, risk decomposition and convexity under mixtures.
 
