@@ -2,7 +2,7 @@
 
 Droplet and microwell single-cell assays capture extracellular "ambient" RNA alongside each cell's own transcripts. Modelling the ambient profile and each cell's contamination fraction turns the detection of a rare transcript class, such as viral RNA, into a per-cell binomial test with a controlled false-positive rate.
 
-- [Binomial test for infected cells under ambient contamination](binomial-test-for-infected-cells-under-ambient-contamination.md)
+- [Infected-cell calls from an array's counts](infected-cell-calls-from-an-array-s-counts.md)
 
 ## The ambient profile
 
