@@ -9,13 +9,13 @@ Write $r$ for the number of classes, $k$ for the feature dimension and $\gamma_i
 - Define the empirical objective with distinct sample indices in the negative term, and the maximum over samples of the empirical Rademacher complexity of the class of all feature coordinates.
 - State the excess population loss bound of Theorem 4.1 with its uniform coordinate bound, sample size, confidence and constants.
 - State the probe bound of Theorem 4.2 under recoverability and realizability for excess loss below $\epsilon$, keeping $k\ge 4r+2$, $\epsilon<\gamma_k^2$ and the gap $\gamma_{\lfloor 3k/4\rfloor}-\gamma_k$, and specify when this gap and $\rho_{\lfloor k/2\rfloor}$ are positive.
+- Link the shared definition page of the linear probe error, once it is split from the population theorem, rather than the population guarantee.
 
 ## Depends on
 
 - [Population augmentation graph](population-augmentation-graph.md)
 - [Population spectral contrastive loss](population-spectral-contrastive-loss.md)
 - [Sparsest partition of the population augmentation graph](augmentation-graph-partition-conductance.md)
-- [Linear probe error after population spectral contrastive learning](spectral-contrastive-linear-probe-bound.md)
 - [Ordered orthonormal eigenbasis of a symmetric matrix](../../../../Probability/linear-models-multivariate/principal-component-analysis/ordered-eigenbasis.md)
 - [Empirical Rademacher complexity](../../generalization-bounds-and-concentration/rademacher-complexity/rademacher-complexity.md)
 

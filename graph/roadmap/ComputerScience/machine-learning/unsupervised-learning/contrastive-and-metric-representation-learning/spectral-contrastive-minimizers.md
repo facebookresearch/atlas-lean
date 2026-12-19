@@ -14,6 +14,10 @@ The following conditions are equivalent:
 
 The choice of basis includes ties across the cutoff. A zero eigenvalue gives a zero column before multiplication by $Q$, not necessarily afterwards.
 
+## Expansion
+
+- The step from condition 1 to condition 3 uses the equality case of symmetric low-rank approximation: for a positive semidefinite $\bar A$, every minimizer $H$ of $\|\bar A-HH^\top\|_F^2$ over real $N\times k$ matrices has the form in condition 3, including ties across the cutoff. The linked Eckart–Young pages give the optimal value, a minimizer, and uniqueness only under a strict gap, and Chen and Li (equation (3) and the following paragraph, p. 7) give the optimality of the truncation for any fixed order of tied eigenvalues. State that equality case on its own page from a settled source and link it under `## Proof depends on`.
+
 ## Depends on
 
 - [Population augmentation graph](population-augmentation-graph.md)
@@ -25,6 +29,7 @@ The choice of basis includes ties across the cutoff. A zero eigenvalue gives a z
 
 - [Spectral contrastive loss as a matrix approximation objective](spectral-contrastive-matrix-approximation.md)
 - [Eckart–Young, best-approximation form](../../../../Probability/linear-models-multivariate/principal-component-analysis/is-least-frobenius-sub-sq.md)
+- [Eckart–Young, uniqueness](../../../../Probability/linear-models-multivariate/principal-component-analysis/eq-trunc-svd-of-frobenius-sub-sq-le.md)
 - [The kernel PCA Gram matrix is positive semidefinite](../../../../Probability/linear-models-multivariate/kernel-principal-component-analysis/pos-semidef-gram.md) for the Gram matrix of the degree-normalized augmentation probabilities.
 - [Normalized eq sub](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized-eq-sub.md)
 - [Eigenvalues mem Icc](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/eigenvalues-mem-icc.md)

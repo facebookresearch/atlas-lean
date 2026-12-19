@@ -27,6 +27,12 @@ $$
 
 The bound gives no estimate at $\rho_m=0$.
 
+## Expansion
+
+- Give the linear probe error $\mathcal E(f)$ its own definition page, linked from this theorem and from the finite-sample bounds.
+- Link the proof results the supplement uses as pages from settled sources: the higher-order Cheeger inequality for partitions (Lemma C.4, which the supplement credits to Proposition 1.2 of Louis and Makarychev, SODA 2014) and the bound for the projection onto the first eigenvectors of the normalized Laplacian (Lemma C.6). The label disagreement bound (Lemma C.5) and the energy of a class indicator (Claim C.7) are the remaining steps of the proof in §§C.2–C.4.
+- The characterization of all minimizers, ties included, comes from the minimizer page, which needs its own equality case first.
+
 ## Depends on
 
 - [Population augmentation graph](population-augmentation-graph.md)
@@ -39,7 +45,6 @@ The bound gives no estimate at $\rho_m=0$.
 - [Normalized](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized.md)
 - [Normalized quadratic](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized-quadratic.md)
 - [Normalized rayleigh eq](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/normalized-rayleigh-eq.md)
-- The supplement uses the higher-order Cheeger inequality for partitions (Lemma C.4), the label disagreement bound (Lemma C.5), projection onto the first Laplacian eigenvectors (Lemma C.6) and the energy of a class indicator (Claim C.7).
 
 ## Sources
 
