@@ -25,6 +25,9 @@ Here a cycle is represented by a finite integer sum of closed piecewise $C^1$ pa
 
 Attach the Riemann mapping theorem for a proper plane domain with zero exterior index (Theorem 6.3.1, p. 156, with Definition 4.3.1, p. 99).
 
+- Prove that if $U\subsetneq\mathbb C$ is a domain with $n(\Gamma;p)=0$ for every cycle $\Gamma$ in $U$ and every $p\in\mathbb C\setminus U$, and $z_0\in U$, then there is a biholomorphic map $f:U\to\mathbb D$ with $f(z_0)=0$ and $f'(z_0)>0$ (Lebl, 2026, §6.3.1, Theorem 6.3.1 and its proof, with Definition 4.3.1, pp. 99 and 156–158).
+- Prove that if $f:U\to\mathbb D$ is a biholomorphism and $\gamma:[a,b]\to U$ is continuous with $\gamma(a)=\gamma(b)$, then $H(t,s)=f^{-1}\bigl((1-s)f(\gamma(t))\bigr)$ deforms $\gamma$ in $U$ through continuous loops to the constant loop at $f^{-1}(0)$ (Lebl, 2026, §6.3.2, proof of Corollary 6.3.5, p. 160).
+
 ## Related topics
 
 - [Riemann mapping theorem](riemann-mapping-normalized.md): this version starts with topological simple connectivity. Using it to obtain the disc map from the exterior-index condition would assume the conclusion of the reverse implication.
