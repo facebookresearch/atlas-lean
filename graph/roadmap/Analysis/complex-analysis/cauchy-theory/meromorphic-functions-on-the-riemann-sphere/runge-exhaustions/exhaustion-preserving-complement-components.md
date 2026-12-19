@@ -15,10 +15,10 @@ For every open $U\subseteq\mathbb C$ there are compact sets $K_n\subseteq U$ wit
 - [The distance to a set is 1-Lipschitz](../../../../../Topology/metric-spaces/distance-to-a-set.md): for nonempty proper $U$, Lemma 6.1.7 starts with the closed pieces cut out inside $U$ by $|z|\le n$ and $d(z,\partial U)\ge1/n$; for $U=\mathbb C$ use closed discs.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the filled set is closed because the unfilled components of the open spherical complement are open; it is bounded because the exterior of a disc containing the original compact lies in the unfilled component of infinity.
 - [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md): the increasing interiors of the original terms cover each compact subset in finitely many steps.
-
-## Expansion
-
-Attach openness of the connected components of an open subset of the Riemann sphere, using its local connectedness (the filling step of Lemma 9.2.5, p. 213).
+- [Distance and radius cutoffs give a compact exhaustion](distance-and-radius-cutoff-exhaustion.md)
+- [Components of the spherical complement of a plane compact set are open](open-spherical-complement-components.md)
+- [Filling complementary components inside an open set preserves compactness](compact-filling-inside-an-open-set.md)
+- [Filling complementary components preserves interior nesting](filling-preserves-interior-nesting.md)
 
 ## Sources
 
