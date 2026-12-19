@@ -14,8 +14,9 @@ import Mathlib.Data.List.Sublists
 /-!
 # One pass of the cyclic sorting machine for `321` on superimposed runs
 
-For `n ≥ 4` and `1 ≤ m < ⌊(2n + 1) / 3⌋`, the cyclic sorting machine `SC_[321] = s ∘ s_[321]`
-sends the superimposition `si((1, …, m), (m + 1, …, n))` to `si((1, …, m + 1), (m + 2, …, n))`.
+For `n : ℕ` and `1 ≤ m < ⌊(2n + 1) / 3⌋` (which forces `n ≥ 3`), the cyclic sorting machine
+`SC_[321] = s ∘ s_[321]` sends the superimposition `si((1, …, m), (m + 1, …, n))` to
+`si((1, …, m + 1), (m + 2, …, n))`.
 
 The superimposition grows at its right end by blocks `u, u + 1, w` of two small entries and a
 large one, after an initial run of large entries starting with `m + 1`. We follow both passes
@@ -351,17 +352,17 @@ private theorem stage_iter {m k j : ℕ} (h : Stage m k j) (hj : 2 ≤ j) :
 
 end cyclicSortingMachine_321_superimpose
 
--- The hypothesis `4 ≤ n` is kept from the source statement; the proof does not use it.
-set_option linter.unusedVariables false in
 open cyclicSortingMachine_321_superimpose in
-/-- **One pass of $SC_{[321]}$ on superimposed increasing runs.** Let $n \ge 4$ and
-$1 \le m < \lceil (2n-1)/3 \rceil = \lfloor (2n+1)/3 \rfloor$. Then the cyclic avoidance machine
-$SC_{[321]}$ maps the superimposition $\mathrm{si}((1, \dots, m), (m+1, \dots, n))$ to
+/-- **One pass of $SC_{[321]}$ on superimposed increasing runs.** Let $n \in \mathbb{N}$ and
+$1 \le m < \lceil (2n-1)/3 \rceil = \lfloor (2n+1)/3 \rfloor$ (which forces $n \ge 3$). Then the
+cyclic avoidance machine $SC_{[321]}$ maps the superimposition
+$\mathrm{si}((1, \dots, m), (m+1, \dots, n))$ to
 $\mathrm{si}((1, \dots, m+1), (m+2, \dots, n))$.
 
 Source: Alex Zhan and Stella Bie, *Cyclic-Pattern-Avoiding Stacks*, INTEGERS 26 (2026),
-Article A15, Lemma 3 (`integers-2026-A15-lem-3`). -/
-public theorem cyclicSortingMachine_321_superimpose {n m : ℕ} (hn : 4 ≤ n) (hm : 1 ≤ m)
+Article A15, Lemma 3 (`integers-2026-A15-lem-3`).
+The source assumes $n \ge 4$; the case $n = 3, m = 1$ (and vacuous $n \le 2$) is derived here. -/
+public theorem cyclicSortingMachine_321_superimpose {n m : ℕ} (hm : 1 ≤ m)
     (hmn : m < (2 * n + 1) / 3) :
     cyclicSortingMachine [3, 2, 1] (superimpose (List.range' 1 m) (List.range' (m + 1) (n - m))) =
       superimpose (List.range' 1 (m + 1)) (List.range' (m + 2) (n - m - 1)) := by

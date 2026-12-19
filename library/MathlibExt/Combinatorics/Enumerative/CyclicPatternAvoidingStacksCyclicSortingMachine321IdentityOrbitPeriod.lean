@@ -215,7 +215,7 @@ private theorem identity_iterate {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
     · subst k
       simpa using identity_first hn
     · rw [Function.iterate_succ_apply', ih (by omega) (by omega)]
-      have ht := cyclicSortingMachine_321_superimpose hn (by omega : 1 ≤ k) (by omega)
+      have ht := cyclicSortingMachine_321_superimpose (n := n) (by omega : 1 ≤ k) (by omega)
       simpa [machine, Nat.add_assoc, Nat.sub_sub] using ht
 
 private theorem superimposePush_append (a b d : List ℕ) (h : a.length ≤ 2 * b.length) :
@@ -402,7 +402,7 @@ private theorem machine_suffix {n j : ℕ} (hn : 4 ≤ n) (hj : 3 * j + 3 ≤ n)
         List.range'_append_1]
       congr 1
       omega
-    have ht := cyclicSortingMachine_321_superimpose hn hj' (by omega)
+    have ht := cyclicSortingMachine_321_superimpose (n := n) hj' (by omega)
     rw [hI, superimpose_prefix _ _ _ (by simp; omega),
       hT, superimpose_prefix _ _ _ (by simp; omega)] at ht
     change runW (runC _ []) [] = _ at ht
