@@ -21,3 +21,5 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 
 - [Dominant minuscule representatives modulo the root lattice](minuscule-cosets.md)
 - [Nonzero dominant minuscule weights by simple Lie type](minuscule-types.md)
+- [The weight lattice in fundamental-weight coordinates](weight-lattice-coordinates.md)
+- [The root lattice in fundamental-weight coordinates](root-lattice-coordinates.md)

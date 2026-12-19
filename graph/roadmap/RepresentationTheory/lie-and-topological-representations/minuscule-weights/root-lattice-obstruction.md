@@ -6,6 +6,8 @@ Let $P$ and $Q$ be the weight lattice and root lattice of a finite, reduced, irr
 
 - [Minuscule weights](minuscule-weight.md)
 - [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
+- [The weight lattice in fundamental-weight coordinates](weight-lattice-coordinates.md)
+- [The root lattice in fundamental-weight coordinates](root-lattice-coordinates.md)
 
 ## Proof depends on
 
@@ -13,7 +15,7 @@ Let $P$ and $Q$ be the weight lattice and root lattice of a finite, reduced, irr
 
 ## Expansion
 
-Still to attach: the weight and root lattices.
+The lattice pages describe $P$ and $Q$ in the same coordinates. The proof still needs the fundamental-weight reduction and the coset step from Geck's Remark 5.2: a minuscule fundamental weight represents a nonzero class in $P/Q$.
 
 ## Sources
 
