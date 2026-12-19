@@ -29,9 +29,12 @@ namespace MathlibExt.Probability.AnchoredSwapTranscriptBound
 open Finset
 
 /-- **Expected payoff of an entire finite walk transcript from a named start.**
-At zero remaining steps pay on the empty list. Otherwise append the chosen successor
-to the front of the future transcript. The initial state is not in the list.
-Nonnegative unit transition rows give the ordinary Markov expectation.
+For a real matrix $K$ on a finite set $I$, $h \in \mathbb{N}$, $i \in I$ and a real function
+$f$ on finite lists of elements of $I$: $\mathrm{reward}_K(0,i,f) = f([\,])$ and
+$\mathrm{reward}_K(h+1,i,f) = \sum_{j \in I} K(i,j)\,\mathrm{reward}_K(h,j,\,w \mapsto f(j :: w))$.
+The start $i$ is not in the list. When $K$ has nonnegative entries and unit row sums, this is
+the expected value of $f$ on the first $h$ states after $i$ of the Markov chain with transition
+matrix $K$ started at $i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies endpoint probabilities of finite
@@ -95,21 +98,21 @@ private theorem oneTable {I : Type*} [Fintype I] (K : I → I → ℝ) (a : I) (
     exact single_le_sum (fun k _ ↦ sum_nonneg (fun b _ ↦ abs_nonneg (H k b))) (mem_univ j)
   nlinarith only [mul_le_mul_of_nonneg_left scale (sq_nonneg δ),localSum.trans full]
 
-/-- **A pooled eight-step anchor audit bounds memory in every longer transcript.**
-Select a finite hidden environment once per trajectory, keeping its transition table for
-all steps. Fix an anchor with every outward and inward transition at least $δ>0$ in each
-environment; all other entries are nonnegative, and rows sum to one. For each $j,b$,
-compare the four-step returns with successive states $(a,a,j,b,a)$ and $(a,j,a,b,a)$.
-Let their conditional path probabilities be $P,Q$. The audit sums the raw probabilities
-of the paired returns $PP,QQ$ minus twice $PQ$, over the two labels and the environments.
-These are eight-step measurements with a common environment for both halves.
-At horizon $h$ take any start and any whole-transcript payoff bounded in absolute value
-by one. Replace the transitions, within each environment, by repeated independent draws
-from that environment's anchor row. The environment-weighted mean square discrepancy of
-the two conditional expectations, times $δ^6$, is at most four times $h^2$ times the
-squared state count times the pooled audit. No stationary or reversible law is needed.
-Nonnegative environment weights may be unnormalized; no environment-specific path audit
-is needed on the right. This bound is on full histories, not merely endpoint marginals.
+/-- **A pooled eight-step anchor audit bounds memory in transcripts of every horizon.**
+Let $I$ and $E$ be finite sets, $a \in I$, $\delta > 0$, $w_e \ge 0$ for $e \in E$, and for
+each $e$ let $K_e$ be a matrix on $I$ with nonnegative entries, unit row sums, and
+$K_e(a,i) \ge \delta$, $K_e(i,a) \ge \delta$ for all $i \in I$. Put
+$P_e(j,b) = K_e(a,a)K_e(a,j)K_e(j,b)K_e(b,a)$ and $Q_e(j,b) = K_e(a,j)K_e(j,a)K_e(a,b)K_e(b,a)$,
+and let $\bar K_e(i',j) = K_e(a,j)$ (independent draws from the anchor row). Then for every
+$h \in \mathbb{N}$, every $i \in I$ and every $f$ with $|f(p)| \le 1$ for all lists $p$,
+
+$$\delta^6 \sum_{e \in E} w_e \big(\mathrm{reward}_{K_e}(h,i,f) -
+\mathrm{reward}_{\bar K_e}(h,i,f)\big)^2 \le 4h^2|I|^2 \sum_{e \in E} w_e
+\sum_{j,b \in I} \big(P_e(j,b)^2 + Q_e(j,b)^2 - 2P_e(j,b)Q_e(j,b)\big).$$
+
+Here $P_e(j,b)$ and $Q_e(j,b)$ are the probabilities, in environment $e$, of the four-step
+returns through the states $(a,a,j,b,a)$ and $(a,j,a,b,a)$, so the right side pools
+eight-step measurements taken under a common environment. The weights $w_e$ need not sum to one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan studies contraction of finite walks. The
