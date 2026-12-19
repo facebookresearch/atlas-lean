@@ -10,7 +10,7 @@ The constant term of this expansion is retained: $c_0=f(0)$.
 
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)
 - [The divisibility of a spaced falling product on multiples of p](spaced-products.md)
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on

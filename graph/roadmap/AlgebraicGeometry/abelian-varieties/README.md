@@ -26,3 +26,6 @@ Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Nér
 - [Complex multiplication](complex-multiplication/README.md)
 - [Abelian schemes](abelian-schemes/README.md)
 - [Fake elliptic curves](fake-elliptic-curves/README.md)
+- [Néron–Tate canonical height on abelian varieties over number fields](abelian-arithmetic-heights/README.md)
+- [Verschiebung of an abelian variety over the prime field of characteristic p](abelian-verschiebung/README.md)
+- [The ℓ-adic H¹ of an abelian variety is the dual of its Tate module, Galois-equivariantly](h1-linear-equiv-dual-tate-module.md)
