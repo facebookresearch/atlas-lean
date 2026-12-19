@@ -46,7 +46,7 @@ private theorem comax {R : Type*} [CommRing R] (A B : Ideal R) (h : IsCoprime A 
         · apply Subtype.ext; change r*(x:R)*b-a*(r*y)=r*(x*b-a*y); ring }
 
 
-private noncomputable def scale {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K]
+private noncomputable def scale {R K : Type*} [CommRing R] [Field K] [Algebra R K]
     [IsFractionRing R K] {I J : FractionalIdeal R⁰ K} (c : K) (hc : c ≠ 0)
     (H : J = spanSingleton R⁰ c * I) : I ≃ₗ[R] J := by
   obtain ⟨onto,into⟩ := eq_spanSingleton_mul.mp H
@@ -58,11 +58,12 @@ private noncomputable def scale {R K : Type*} [CommRing R] [IsDomain R] [Field K
   · intro x y h; exact Subtype.ext (mul_left_cancel₀ hc (congrArg Subtype.val h))
   · intro y; obtain ⟨x,hx,e⟩ := onto y y.property; exact ⟨⟨x,hx⟩,Subtype.ext e⟩
 
-private noncomputable def intoFrac {R K : Type*} [CommRing R] [IsDomain R] [Field K] [Algebra R K]
+private noncomputable def intoFrac {R K : Type*} [CommRing R] [Field K] [Algebra R K]
     [IsFractionRing R K] (A : Ideal R) : A ≃ₗ[R] ↥((A : FractionalIdeal R⁰ K) : Submodule R K) :=
   Submodule.equivMapOfInjective (Algebra.linearMap R K) (IsFractionRing.injective R K) A
 
-/-- **A sum of two fractional ideals is isomorphic to the ring plus their product.**
+/-- **The direct sum of two nonzero fractional ideals of a Dedekind domain is isomorphic to
+$R \oplus IJ$.**
 Let $I,J$ be nonzero fractional ideals of a Dedekind domain $R$. As $R$-modules, their direct
 sum is isomorphic to $R\oplus IJ$.
 
