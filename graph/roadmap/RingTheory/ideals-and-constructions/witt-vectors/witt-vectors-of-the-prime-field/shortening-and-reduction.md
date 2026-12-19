@@ -8,7 +8,7 @@ One can therefore compare first and shorten second, or reduce the residue class 
 
 ## Related results
 
-- [Shortening a finite Witt vector is surjective](https://github.com/facebookresearch/atlas-lean/blob/a93f8de7f94e52fe9a49f766fe279af1357fe342/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/finite-truncations-of-p-typical-witt-vectors/shortening-a-truncation.md)
+- Shortening a finite Witt vector is surjective: [TruncatedWittVector.truncate_surjective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L363 "TruncatedWittVector.truncate_surjective") in Mathlib.
 
 ## Sources
 

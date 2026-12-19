@@ -6,7 +6,7 @@ The characteristic is the additive order of the identity in the Witt ring, not t
 
 ## Related results
 
-- [Frobenius after Verschiebung multiplies by the prime](https://github.com/facebookresearch/atlas-lean/blob/509f79c7a19c5fc8b2013eff716f0e29a1ccade2/graph/roadmap/RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-after-verschiebung.md)
+- Frobenius after Verschiebung multiplies by the prime: [WittVector.frobenius_verschiebung](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Identities.lean#L43 "WittVector.frobenius_verschiebung") in Mathlib.
 
 ## Sources
 

@@ -1,23 +1,25 @@
 # Witt vectors of the prime field and the p-adic integers
 
+For every prime $p$, the ring $W(\mathbb F_p)$ of infinite $p$-typical Witt vectors over the field with $p$ elements is isomorphic, as a ring, to the ring $\mathbb Z_p$ of $p$-adic integers. The isomorphism sends a Witt vector to the $p$-adic integer given by its compatible residues modulo all powers $p^n$.
+
+## Idea
+
 The entries of a Witt vector over $\mathbb F_p$ belong to a field of characteristic $p$, but addition in a length-$n$ Witt ring has carries: its identity has additive order $p^n$. Finite Witt vectors therefore provide a ring model for residues modulo $p^n$. The models match as the length varies, and their limit is the ring of $p$-adic integers.
 
-## Comparison at finite length
+## Statements
 
+- [The prime-field Witt ring is the ring of p-adic integers](infinite-comparison.md)
 - [Characteristic of a finite Witt ring over the prime field](characteristic-at-finite-length.md)
 - [Residues modulo a prime power as finite Witt vectors](finite-comparison.md)
 - [The finite Witt comparisons commute with shortening](shortening-and-reduction.md)
+- [The residue of an infinite Witt vector modulo a prime power](finite-residues.md): used to build the forward map.
+- [Residues of an infinite Witt vector agree on reduction](compatibility-of-residues.md): the compatibility that defines the forward map.
 
-## From residues to the infinite ring
+## In Mathlib
 
-- [The residue of an infinite Witt vector modulo a prime power](finite-residues.md)
-- [Residues of an infinite Witt vector agree on reduction](compatibility-of-residues.md)
-- [The prime-field Witt ring is the ring of p-adic integers](infinite-comparison.md)
-
-## Related results
-
-- [Compatible maps into the finite Witt rings determine a unique map](https://github.com/facebookresearch/atlas-lean/blob/a93f8de7f94e52fe9a49f766fe279af1357fe342/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/finite-truncations-of-p-typical-witt-vectors/compatible-maps-into-the-tower.md)
-- [Frobenius after Verschiebung multiplies by the prime](https://github.com/facebookresearch/atlas-lean/blob/509f79c7a19c5fc8b2013eff716f0e29a1ccade2/graph/roadmap/RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-after-verschiebung.md)
+- Compatible maps into the finite Witt rings give a map into the infinite Witt ring: [WittVector.lift](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L436 "WittVector.lift"), unique by [WittVector.lift_unique](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L457 "WittVector.lift_unique").
+- Every finite Witt vector is the truncation of an infinite one: [WittVector.truncate_surjective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Truncated.lean#L296 "WittVector.truncate_surjective").
+- Frobenius after Verschiebung multiplies by the prime: [WittVector.frobenius_verschiebung](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/WittVector/Identities.lean#L43 "WittVector.frobenius_verschiebung").
 
 ## Sources
 
