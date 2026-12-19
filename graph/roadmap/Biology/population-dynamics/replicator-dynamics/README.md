@@ -25,7 +25,7 @@
 - [No interior equilibrium means no interior limit points](lotka-volterra-replicator-systems-with-no-interior-equilibrium-have-no.md)
 - [Time averages of interior orbits converge to the interior equilibrium](time-averages-of-interior-lotka-volterra-replicator-orbits-converge-to.md)
 - [Permanence of replicator equations by average Lyapunov functions](permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)
-- [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
+- [The rock–scissors–paper rest point is the unique Nash equilibrium](the-rock-scissors-paper-rest-point-is-the-unique-nash-equilibrium.md)
 - [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
 - [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)
