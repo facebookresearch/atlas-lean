@@ -8,8 +8,10 @@ $t\in A_2^{\mathbb C}$ such that
 
 $$
 A_*^{\mathbb C}=\mathbb Z[t],\qquad
-c(\mu)=2t^2,\qquad c(\lambda)=t^4.
+\mu^2=4\lambda,\qquad c(\lambda)=t^4.
 $$
+
+Here $\mu$ may have either sign. The degree-four relation is a product in the real module ring; it does not specify a signed complexification of $\mu$.
 
 ## Depends on
 
@@ -23,5 +25,5 @@ $$
 
 ## Sources
 
-- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, Proposition 2.14, p. 7, Table 2, p. 8, Theorems 2.33–34, p. 13, and the statement of Proposition 2.35, p. 14. The normalization of $\mu$ and $\lambda$ by their complexifications follows that proposition.
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, Proposition 2.14, p. 7, Table 2, p. 8, Theorem 2.33 and its calculation of the real square, and Theorem 2.34, p. 13. For $c(\lambda)$ use the degree-eight formula of Proposition 2.35, p. 14, also used in the proof of Theorem 4.23, p. 26.
 - B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, §4.1, p. 9, for the two graded complex modules and the restriction relation.

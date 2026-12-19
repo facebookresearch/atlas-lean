@@ -27,6 +27,7 @@ of $\widetilde K^0(S^2)$ whose sign relative to the reduced Hopf class is not fi
 - [Descent of the Clifford difference class through restriction](restriction-kills-clifford-difference-class.md)
 - [External product in relative topological $K$-theory](../../../../Topology/algebraic-topology/stable-homotopy-theory/external-product-for-relative-bundles.md)
 - [Complexification of the real Clifford generators](clifford-generators-under-complexification.md)
+- [Real $K$-theory of spheres in a Bott period](../../../../Topology/algebraic-topology/stable-homotopy-theory/real-sphere-k-theory-generators.md), for the Hopf class and the normalization of the real Bott generator.
 
 ## Proof depends on
 
@@ -36,6 +37,7 @@ of $\widetilde K^0(S^2)$ whose sign relative to the reduced Hopf class is not fi
 - [Real Bott periodicity by the degree-eight product](../../../../Topology/algebraic-topology/stable-homotopy-theory/real-bott-product-on-compact-pairs.md)
 - [Complex Bott periodicity](../../../../Topology/algebraic-topology/stable-homotopy-theory/bott-periodicity.md)
 - [Real $K$-theory of spheres in a Bott period](../../../../Topology/algebraic-topology/stable-homotopy-theory/real-sphere-k-theory-generators.md)
+- [Complexification of the real Clifford generators](clifford-generators-under-complexification.md), for the polynomial presentation $A_*^{\mathbb C}=\mathbb Z[t]$ in the complex comparison.
 
 ## Sources
 
