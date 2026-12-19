@@ -20,10 +20,12 @@ These are ordinary ideal products and containments. They are necessary condition
 - [Radical elements have square in a two-absorbing ideal](squares-in-the-radical.md)
 - [Products across two distinct minimal primes over a two-absorbing ideal](products-across-minimal-primes.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md)
+- [Mixed products with one factor in both minimal primes](mixed-products-with-an-intersection-factor.md)
 
 ## Expansion
 
-Express the radical using the minimal primes, which requires that every prime containing $I$ contains a minimal one over $I$. To pass from individual squares to the ordinary ideal square, use the three factors $x,x+y,y$. For the mixed product also use the elements outside the intersection, as in Theorem 2.4.
+
+For the mixed product, the cross-product lemma handles factors in opposite set differences. The intersection-factor lemma handles a factor in $P\cap Q$ paired with one in $Q\setminus P$, or in $P\setminus Q$ after interchanging the primes. The remaining steps are to justify that every prime containing $I$ contains a minimal prime over $I$, and to use the three factors $x,x+y,y$ to pass from individual radical-element squares to products of two radical elements. The latter also handles the mixed-product case in which both factors belong to $P\cap Q$.
 
 ## Related results
 
