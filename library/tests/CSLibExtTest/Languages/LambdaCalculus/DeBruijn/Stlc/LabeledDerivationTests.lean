@@ -20,7 +20,8 @@ open scoped CslibStlc
 
 variable {Base : Type*} (A B : Ty Base)
 
--- A binder over the empty list can be renamed along with the leaf it discharges.
+-- Both -4 and 7 are fresh in the empty context. Renaming this binder and its one use
+-- gives the same term in this example.
 example :
     (LabeledDerivation.impI (Γ := ∅) (-4) A (B := A) (by simp) (.ass (-4) rfl)).toTm =
     (LabeledDerivation.impI (Γ := ∅) 7 A (B := A) (by simp) (.ass 7 rfl)).toTm := rfl
