@@ -17,6 +17,7 @@ public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
 public import MathlibExt.NumberTheory.RamanujanFiveDissection
 public import MathlibExt.NumberTheory.PedOverpartitionsDissectionsQPochhammerInfSevenDissection
 public import MathlibExt.NumberTheory.PedOverpartitionsDissectionsDefs
+public import MathlibExt.NumberTheory.PedCubicCongruences
 
 /-!
 # `[j, k]`-overpartitions with even parts distinct (Harishkumar, Menezes, Mahadeva Naika)
@@ -42,7 +43,9 @@ between generating functions is stated coefficientwise.
 
 The definitions of `ped_{9,9}`, `ped_{9,18}`, Chan's matrix and the cubic coefficient vectors,
 with their proved identities and values, are in
-`MathlibExt.NumberTheory.PedOverpartitionsDissectionsDefs`.
+`MathlibExt.NumberTheory.PedOverpartitionsDissectionsDefs`. The congruences
+`MetaMathlibExt.pedNineEighteen_cubicCoeffVector_congruences` are proved in
+`MathlibExt.NumberTheory.PedCubicCongruences`.
 -/
 
 open PowerSeries
@@ -329,34 +332,6 @@ public theorem_wanted pedNineEighteen_congruences_mod_nine_twentySeven (n : ℕ)
       pedNineEighteen (243 * n + 142) ≡ 0 [ZMOD 27] ∧
       pedNineEighteen (243 * n + 223) ≡ 0 [ZMOD 27] ∧
       pedNineEighteen (729 * n + 547) ≡ 0 [ZMOD 27]
-
-/-- **Congruences modulo 27 for [9, 18]-overpartitions from the cubic coefficient vectors.** Let
-$\mathrm{ped}_{9,18}(n)$ be the number of $[9, 18]$-overpartitions of $n$ with even parts
-distinct, let $f_k = \prod_{m \ge 1} (1 - q^{km})$, let
-$X_\alpha = (x_{\alpha,1}, x_{\alpha,2}, \dots)$ be the coefficient vectors built from Chan's
-matrix, and read congruences between integer power series in $q$ coefficientwise. For all
-$\alpha \ge 0$, modulo $27$,
-(124) $\sum_{n \ge 0} \mathrm{ped}_{9,18}\bigl(3^{2\alpha+5} n + (3^{2\alpha+5} + 1)/4\bigr) q^n
-\equiv 9 \sum_{i=1}^{3^{2\alpha}} x_{2\alpha,i} \, q^{i-1}
-\left(\frac{f_3 f_6}{f_1 f_2}\right)^{4i-3}$ and
-(125) $\sum_{n \ge 0} \mathrm{ped}_{9,18}\bigl(3^{2\alpha+6} n + (3^{2\alpha+7} + 1)/4\bigr) q^n
-\equiv 9 \sum_{i=1}^{3^{2\alpha+1}} x_{2\alpha+1,i} \, q^{i-1}
-\left(\frac{f_3 f_6}{f_1 f_2}\right)^{4i-1}$.
-All divisions by $4$ are exact, and $f_1 f_2$ is invertible as a power series because its
-constant term is $1$.
-
-The quotient $f_3 f_6 / (f_1 f_2)$ is the generating function of 3-regular cubic partitions.
-
-Source: Harishkumar T, Shruthi Menezes, and M. S. Mahadeva Naika, *On [j, k]-Overpartitions with
-Even Parts Distinct*, INTEGERS 25 (2025), Article A69, Theorem 8 (`integers-2025-A69-thm-8`). -/
-public theorem_wanted pedNineEighteen_cubicCoeffVector_congruences (α n : ℕ) :
-    pedNineEighteen (3 ^ (2 * α + 5) * n + (3 ^ (2 * α + 5) + 1) / 4) ≡
-      coeff n (9 * ∑ i ∈ Finset.range (3 ^ (2 * α)), (cubicCoeffVector (2 * α) i : ℤ⟦X⟧) *
-        X ^ i * (𝔣 3 * 𝔣 6) ^ (4 * i + 1) * invOfUnit ((𝔣 1 * 𝔣 2) ^ (4 * i + 1)) 1) [ZMOD 27] ∧
-    pedNineEighteen (3 ^ (2 * α + 6) * n + (3 ^ (2 * α + 7) + 1) / 4) ≡
-      coeff n (9 * ∑ i ∈ Finset.range (3 ^ (2 * α + 1)),
-        (cubicCoeffVector (2 * α + 1) i : ℤ⟦X⟧) * X ^ i * (𝔣 3 * 𝔣 6) ^ (4 * i + 3) *
-          invOfUnit ((𝔣 1 * 𝔣 2) ^ (4 * i + 3)) 1) [ZMOD 27]
 
 end
 
