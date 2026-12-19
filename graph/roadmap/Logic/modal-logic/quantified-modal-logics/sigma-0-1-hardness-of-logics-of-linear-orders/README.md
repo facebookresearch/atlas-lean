@@ -12,6 +12,8 @@ Rybakov and Shkatov state that the first-order modal logics of the rationals and
 - [QK4.3 is Σ⁰₁-complete with two variables, one monadic letter and one proposition letter](qk4-3-is-sigma-0-1-complete.md)
 
 The source obtains hardness from a modification of the tiling construction used for $(\mathbb{N}, \leq)$, where the [first-order modal logics of the naturals](../first-order-modal-logic-of-omega-is-pi-1-1.md) encode the recurrent tiling problem. An infinite ascending chain of worlds suffices to represent the $\mathbb{N} \times \mathbb{N}$ grid, but without well-foundedness the recurrence condition is not enforced, so the construction encodes the ordinary tiling problem for the quadrant, which is $\Pi^0_1$-complete (Berger), for $\Pi^0_1$-hardness of satisfiability. Membership in $\Sigma^0_1$ holds because the three logics are finitely axiomatizable. For $\mathbf{QS4.3}$ and $\mathbf{QK4.3.D.X}$, the source obtains hardness from the logics of the rationals through Corsi's identities $\mathbf{QS4.3} = \mathbf{L}(\mathbb{Q}, \leq)$ and $\mathbf{QK4.3.D.X} = \mathbf{L}(\mathbb{Q}, <)$; for $\mathbf{QK4.3}$, the logic of strict linear orders, the source modifies the argument.
+- [The modal successor test on natural-number columns](modal-successor-test-on-natural-number-columns.md)
+- [Exact separator counts decode the monadic predicates](exact-separator-counts-decode-the-monadic-predicates.md)
 
 ## Sources
 
