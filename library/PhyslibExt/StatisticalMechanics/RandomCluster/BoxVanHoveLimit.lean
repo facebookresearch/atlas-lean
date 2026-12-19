@@ -351,7 +351,7 @@ lemma fkc_dyadic_f_tendsto (d : ℕ) (hd : 1 ≤ d) (s q : ℝ) (hq : 1 ≤ q) :
       (a := fkc_u d s q (agl_K j)) (A := fkc_u d s q (agl_K (j + 1)))
       (e := agl_E d (agl_K j)) (E := agl_E d (agl_K (j + 1)))
       (K := (2 : ℝ) ^ d) (c := c) (i := I j)
-      (hEpos j) (hEpos (j + 1)) hc0 (hInn j) (hudbl j) (hEdge j)
+      (hEpos j) (hEpos (j + 1)) (hudbl j) (hEdge j)
     have hupper : -(fkc_u d s q (agl_K j) / agl_E d (agl_K j))
         ≤ Real.log 2 + 2 * Real.log q := by
       have h := fkc_rq_bdd d (agl_K j) hd (agl_K_pos j) s q hq
