@@ -5,7 +5,7 @@ At a logarithmic boundary zero as above, let $A$ be the initial form, $T$ the op
 ## Depends on
 
 - [Hyperbolicity at a zero on a logarithmic boundary fibre](boundary-logarithmic-hyperbolicity-cone.md)
-- [Hyperbolicity of a localized homogeneous polynomial](localization-of-hyperbolicity.md)
+- [Hyperbolicity of a localized homogeneous polynomial](directional-hyperbolicity/localization-of-hyperbolicity.md)
 
 ## Sources
 
