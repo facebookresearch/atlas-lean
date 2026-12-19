@@ -7,6 +7,10 @@
 - [Weighted Popoviciu inequality for real numbers](weighted-popoviciu.md)
 - [Weighted Kantorovich inequality for real numbers](weighted-kantorovich.md)
 
+## Variance of a random variable
+
+- [Popoviciu's inequality for bounded random variables](popoviciu-inequality-for-random-variables.md)
+
 ## Inequalities for symmetric operators
 
 - [Eigenvector basis equation with real eigenvalues](apply-eigenvector-basis-real.md)

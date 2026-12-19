@@ -24,7 +24,7 @@ None.
 
 The centred rewards sum to zero, $\sum_i (r_i - \bar r) = 0$, hence $\sum_i \hat A_i = 0$; group-based objectives often work with the centred advantage $r_i - \bar r$ and move the factor $1/s$ into per-response weights. In a zero-variance group, $r_1 = \dots = r_G$, every centred reward vanishes: with $\varepsilon > 0$ every $\hat A_i$ is $0$, while with $\varepsilon = 0$ the quotient is $0/0$ and needs a convention, either setting it to $0$ or discarding the prompt. Mroueh et al. mask prompts whose population variance under the current policy is zero, and note that masking on the variance estimated from a finite group introduces a bias, especially for small $G$.
 
-$\hat A_i$ is a plug-in estimate that substitutes sample statistics for $\mu_{\alpha,r}$ and $\sigma_{\alpha,r}$; it is a different random quantity from $A_\alpha(x, y_i)$, and none of the sources cited here claims that $\hat A_i$, or a policy-gradient estimate formed with it, is unbiased for the corresponding population quantity. The [GRPO policy improvement lower bound](grpo-policy-improvement-lower-bound.md) is stated for the population advantage $A_\alpha$.
+$\hat A_i$ is a plug-in estimate that substitutes sample statistics for $\mu_{\alpha,r}$ and $\sigma_{\alpha,r}$; it is a different random quantity from $A_\alpha(x, y_i)$, and none of the sources cited here claims that $\hat A_i$, or a policy-gradient estimate formed with it, is unbiased for the corresponding population quantity. The bound in [GRPO reward improvement per prompt](grpo-improvement-per-prompt.md) uses the population advantage $A_\alpha$.
 
 ## Sources
 
