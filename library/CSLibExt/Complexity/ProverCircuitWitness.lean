@@ -21,8 +21,8 @@ Instead of receiving an answer each round, the verifier receives one circuit bef
 private tape. It checks the wire numbers, then uses the same circuit throughout the conversation.
 The circuit receives only an encoding of the public conversation and the current question.
 
-Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, 8 January 2007
-joint draft, proof of Theorem 8.20, p. 162, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity].
 This is the replacement of the interactive prover by a circuit sent at the outset. It assumes
 an implementing circuit for the honest strategy, not the class inclusion used to obtain one.
 -/
@@ -42,8 +42,8 @@ Store two ordered wire numbers for each of $s$ binary NAND gates and one for eac
 reply bits. All addresses occupy $u$ bits. Inputs come first, then gates in evaluation order.
 Depending on the dimensions, a bit pattern may fail to describe a valid circuit.
 
-Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. A circuit is the source's first message;
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity]. A circuit is the source's first message;
 this fixed-width wire encoding specifies its bit cost for a single-gate basis. -/
 abbrev Description (s a u : ℕ) := (Fin s → Fin 2 → BitVec u) × (Fin a → BitVec u)
 
@@ -82,8 +82,8 @@ For $n$ circuit inputs, gate $i$ may reference only the first $n+i$ wires. Every
 reference one of the final $n+s$ wires. Reject a bad reference even in an unused gate; otherwise
 return a circuit with the specified gate count and exactly $a$ output wires.
 
-Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This supplies the syntax checks needed
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity]. This supplies the syntax checks needed
 to interpret an arbitrary message as a strategy, or reject it before simulating any rounds. -/
 def unpack {s a u : ℕ} (n : ℕ) (D : Description s a u) : Option (Circuit Nand n a) := do
   let p ← parse s D.1
@@ -97,8 +97,8 @@ $u=0$ when $n+s\le1$). Every circuit with $a$ output bits decodes from a message
 $(2s+a)u$ bits. Free output wires may be inputs,
 repeated wires, or gates. There is no charge for announcing the fixed dimensions.
 
-Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The polynomial-size circuit witness is
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity]. The polynomial-size circuit witness is
 from the source; round-trip decoding and the finite bit count are supplied here. -/
 theorem encodable {n a : ℕ} (C : Circuit Nand n a) :
     let u := Nat.clog 2 (n + C.size)
@@ -120,8 +120,9 @@ The private tape and the public conversation determine each new question. Only t
 question/answer pairs (newest first) and the current question reach the prover. The returned
 conversation includes one new pair per round.
 
-Source: Arora and Barak, 8 January 2007 draft, Definition 8.5, p. 149, and Theorem 8.20 proof,
-p. 162, <https://theory.cs.princeton.edu/complexity/book.pdf>. This fixes the input and makes
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(Definition 8.5, p. 149, and proof of Theorem 8.20, p. 162)][arora2007complexity].
+This fixes the input and makes
 the separation between the verifier's private tape and the prover's view explicit. -/
 def history {R Q A : Type*} (ask : R → List (Q × A) → Q) (reply : List (Q × A) → Q → A)
     (r : R) : ℕ → List (Q × A)
@@ -133,8 +134,8 @@ Reject a malformed message. For a valid message, evaluate its circuit at each ro
 encoding of the public view and use all $a$ output bits as the reply. The terminal check may
 inspect the verifier's private tape. The message is fixed before that tape is sampled.
 
-Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The verifier runs both sides locally after
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity]. The verifier runs both sides locally after
 receiving a circuit. No further prover message and no description of the private tape is sent. -/
 def verify {R Q : Type*} {n a s u : ℕ} (D : Description s a u) (t : ℕ)
     (ask : R → List (Q × Bits a) → Q) (view : List (Q × Bits a) → Q → Bits n)
@@ -150,8 +151,8 @@ For any fixed message, of any dimensions, the one-message verifier also accepts 
 tapes. If decoding succeeds, the circuit induces one strategy simultaneously on all private
 tapes. A malformed witness accepts on none. No assumption about an honest prover is needed.
 
-Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is why the verifier need not trust
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity]. This is why the verifier need not trust
 the submitted circuit. The count form specializes to probabilities for nonempty uniform tapes. -/
 theorem soundness {R Q : Type*} [Fintype R] {n a s u : ℕ} (t B : ℕ)
     (ask : R → List (Q × Bits a) → Q) (view : List (Q × Bits a) → Q → Bits n)
@@ -168,8 +169,8 @@ for every verifier tape. One message then reproduces every honest outcome; unrea
 need not be represented faithfully. This pathwise assertion does not require a finite tape space
 or a choice of law on it.
 
-Source: Arora and Barak, 8 January 2007 draft, proof of Theorem 8.20, p. 162,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the one-message replacement step.
+Source: [S. Arora and B. Barak, *Computational Complexity: A Modern Approach*
+(proof of Theorem 8.20, p. 162)][arora2007complexity]. This is the one-message replacement step.
 The circuit existence hypothesis is explicit. Neither the PSPACE implementation of the TQBF
 prover nor the class collapse is proved here. -/
 theorem one_message {R Q : Type*} {n a : ℕ} (C : Circuit Nand n a) (t : ℕ)
