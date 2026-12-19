@@ -11,6 +11,24 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# A calibration window for a mixed geometric gap cost
+
+The main theorem, `long_even_refresh_window`, is an inequality about the explicit costs
+$r^x+u(r^y+r^z)$ and $r^x+r^y+r^z$ over triples of natural numbers; nothing in this file
+formalizes the reading below.
+
+Intended reading (not proved here): a stored binary value is refreshed three times per
+cycle and read at a uniform tick, a read at a refresh tick seeing age $0$, so a gap of
+length $L$ covers ages $0,\dots,L-1$. Conditional on a persistence mode, independent flips
+have signed one-step correlation $+q$ or $-q$ with $0<q<1$; this flip model is the one of
+R. O'Donnell, *Analysis of Boolean Functions*, May 2021 arXiv edition, Definition 2.40,
+p. 53 (not read; unverified). Under this convention, maximizing the expected agreement of
+a mixture of the two modes amounts to minimizing gap costs $r^k$ for an even gap $2k$ and
+$u r^k$ for an odd gap $2k+1$, with $r=q^2$. With ages running from $1$ instead, the
+ranking can differ.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 
@@ -42,26 +60,16 @@ private theorem priceGap (r w l : ℝ) (pr : 0 < r) (ur : r < 1) (pw : 0 < w)
   · have d := mul_pos p1 (sub_pos.mpr strict); rw [←id] at d
     exact ((sub_pos.mp d).not_ge ((up _ _ high (Nat.le_succ j)).trans eq.le)).elim
 
-/-- **A three-refresh calendar can require one arbitrarily long even gap.**
-A stored binary value is refreshed three times per cycle; requests read it at a uniform
-tick. Conditional on the mode, independent binary flips have signed one-step persistence
-$+q$ or $-q$, with $0<q<1$. At age $h$, the chance of agreeing with the stored value is
-$(1+(\pm q)^h)/2$. Summing ages in each gap and dropping common constants, maximizing
-agreement minimizes gap costs $r^k$ for length $2k$ and $u r^k$ for length $2k+1$,
-where $r=q^2$. Mixing the modes realizes every $0<u<q$: the odd-to-even coefficient
-before the extra factor $q$ is the difference divided by the sum of the two mode
-weights scaled respectively by $1/(1-q)$ and $1/(1+q)$.
-Fix odd gaps $2a+1,2a+3$ and an even gap $2j$ with $j=a+d+3$. At their total length
-this layout is globally optimal precisely for $r^{d+3}\le u\le r^{d+2}$. Both ends
-are included. Inside the open interval every optimum uses an even gap of length $2j$;
-an all-even layout is strictly worse. The two families below enumerate all positive
-three-gap schedules of that even total up to permutation. The proof does not use
-$x>0$ for the mixed-layout bound or rigidity: both extend to a zero even span. It
-does not use $z>0$ for the all-even comparison, which shifts a tick from $y$ to $z$.
+/-- **Calibration window for a mixed geometric gap cost.**
+Let $a,d$ be natural numbers, $r$ and $u$ reals with $0<r<1$ and $0<u$, and put $j=a+d+3$
+and $T=j+a+(a+1)=3a+d+4$. For natural numbers $x,y,z$ let $C(x,y,z)=r^x+u(r^y+r^z)$ and
+$E(x,y,z)=r^x+r^y+r^z$, and let $v=C(j,a,a+1)$. Then the following two conditions hold
+together if and only if $r^{d+3}\le u\le r^{d+2}$: $v\le C(x,y,z)$ for all natural numbers
+$x,y,z$ with $x>0$ and $x+y+z=T$, and $v<E(x,y,z)$ for all positive natural numbers $x,y,z$
+with $x+y+z=T+1$. Moreover, if $r^{d+3}<u<r^{d+2}$, then every triple of natural numbers
+$x,y,z$ with $x+y+z=T$ and $C(x,y,z)=v$ has $x=j$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent flips conditional on the
-persistence mode. The calibration window for a forced long even refresh gap is proved here. -/
+Source: proved here. -/
 theorem long_even_refresh_window (a d : ℕ) (r u : ℝ) (hr : 0 < r) (ur : r < 1) (pu : 0 < u) :
     let j := a+d+3; let T := j+a+(a+1)
     let C := fun (x y z : ℕ) => r^x+u*(r^y+r^z)
@@ -70,7 +78,7 @@ theorem long_even_refresh_window (a d : ℕ) (r u : ℝ) (hr : 0 < r) (ur : r < 
     let mixed := ∀ x y z,0<x → x+y+z=T → v≤C x y z
     let even := ∀ x y z,0<x → 0<y → 0<z → x+y+z=T+1 → v<E x y z
     ((mixed ∧ even) ↔ r^(d+3)≤u ∧ u≤r^(d+2)) ∧
-      (r^(d+3)<u → u<r^(d+2) → ∀ x y z,0<x → x+y+z=T → C x y z=v → x=j) := by
+      (r^(d+3)<u → u<r^(d+2) → ∀ x y z,x+y+z=T → C x y z=v → x=j) := by
   intro j T C E v mixed even
   let l := u*r^a
   have anti := pow_right_strictAnti₀ hr ur; have pj : 0<j := by dsimp [j]; omega
@@ -78,7 +86,7 @@ theorem long_even_refresh_window (a d : ℕ) (r u : ℝ) (hr : 0 < r) (ur : r < 
   have ji : r^j=r^a*r^(d+3) := by dsimp only [j]; rw [←pow_add]; congr 1
   have jm : r^(j-1)=r^a*r^(d+2) := by dsimp only [j]; rw [←pow_add]; congr 1
   have support (lo : r^(d+3)≤u) (hi : u≤r^(d+2)) : mixed ∧ even ∧
-      (r^(d+3)<u → u<r^(d+2) → ∀ x y z,0<x → x+y+z=T → C x y z=v → x=j) := by
+      (r^(d+3)<u → u<r^(d+2) → ∀ x y z,x+y+z=T → C x y z=v → x=j) := by
     have after : r^j≤l := by
       rw [ji]; exact (mul_le_mul_of_nonneg_left lo pa.le).trans_eq (mul_comm ..)
     have before k (kj : k<j) : l≤r^k := by
@@ -105,7 +113,7 @@ theorem long_even_refresh_window (a d : ℕ) (r u : ℝ) (hr : 0 < r) (ur : r < 
       have v1 := mul_lt_mul_of_pos_right ue (pow_pos hr (y-1))
       have v2 := mul_lt_mul_of_pos_right (ue.trans ur) (pow_pos hr z)
       dsimp only [C,E] at bound ⊢; rw [prev]; linarith only [bound,v1,v2]
-    refine ⟨mx,ez,?_⟩; intro sl sh x y z _ tot eq
+    refine ⟨mx,ez,?_⟩; intro sl sh x y z tot eq
     have fEq : f x=f j := by linarith only [cancel x y z tot,fe x,go y,go z,eq]
     apply (priceGap r 1 l hr ur zero_lt_one j x (by simpa using after)
       (fun i h => by simpa using before i h)).2
