@@ -2003,16 +2003,18 @@ private theorem endC :
 /-- **Compare periodic points of two reciprocal twist classes**
 
 On the projective line let $f_{b,c}(z)=bz+c/z$, sending zero to infinity and fixing infinity.
-Scaling by $u\ne0$ carries orbits for $c$ to orbits for $cu^2$. For
+Over every field $K$, for all $b,c,u\in K$ with $u\ne0$, the scaling $z\mapsto uz$, fixing
+infinity, satisfies $u\,f_{b,c}(z)=f_{b,cu^2}(uz)$ for every $z\in\mathbb P^1(K)$. For
 $(p,g)=(19,2),(31,3),(43,3)$, compare $c=1$ with the nonsquare $c=g$ for every nonzero $b$ in
 $\mathbb F_p$.
 
 The exact cycle lengths with multiplicity differ for all $b$. The numbers of periodic points
 nevertheless agree for six, two and six parameters, respectively. Their greatest absolute
 differences are $8,16,12$, attained precisely for $b\in\{1,18\},\{15,16\},\{2,21,22,41\}$ in
-the three fields. At $p=31,b=15$ the first map has only one periodic point, while the other
-has three fixed points, two points of period two and twelve points of period four. The
-profiles are exchanged at $b=16$.
+the three fields. At $p=31,b=15$, among the periods $1$ to $32$, the first map has exactly one
+point of period one and no point of any other of these periods, while the other has three
+fixed points, two points of period two, twelve points of period four and no point of any other
+of these periods. At $b=16$ these counts for periods $1$ to $32$ are exchanged.
 
 Source: Joseph H. Silverman, [*Moduli Spaces for Dynamical Systems*](https://www.math.brown.edu/johsilve/Presentations/2016CalgaryCNTAPlenaryTalk.pdf#page=19)
 CNTA Calgary, 21 June 2016, printed slides 17–18, “Automorphisms and Twists,” where $f_{b,c}$
