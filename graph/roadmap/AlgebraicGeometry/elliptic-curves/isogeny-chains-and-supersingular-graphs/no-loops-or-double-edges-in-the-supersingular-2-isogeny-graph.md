@@ -18,7 +18,7 @@ Since $p\equiv 1\pmod{12}$, every supersingular curve also has automorphism grou
 ## Proof depends on
 
 - [Two different equal-length paths without backtracking between supersingular curves give a non-scalar endomorphism](distinct-equal-length-paths-give-a-non-scalar-endomorphism.md)
-- [Counting subgroups of prime-power order in the torsion of an elliptic curve](number-of-cyclic-subgroups-of-prime-power-torsion.md)
+- [Subgroups of order ℓ^m of an elliptic curve and separable ℓ^m-isogenies](subgroups-of-prime-power-order-of-an-elliptic-curve.md)
 - [Supersingularity is an isogeny invariant](../isogenies-of-elliptic-curves/supersingularity-is-an-isogeny-invariant.md)
 - [Multiplication by m has degree m squared](../isogenies-of-elliptic-curves/degree-of-multiplication-by-m.md)
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
