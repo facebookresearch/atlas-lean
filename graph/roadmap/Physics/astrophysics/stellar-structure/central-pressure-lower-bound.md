@@ -20,7 +20,7 @@ The bound uses no equation of state and no monotonicity of $\rho$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** After Eq. (2.16), Pols writes (Section 2.2): "In contrast to eq. (2.14), this is a strict mathematical result, valid for any star in hydrostatic equilibrium regardless of its other properties (in particular, regardless of its density distribution). For the Sun we obtain $P_c > 4.4 \times 10^{14}$ dyn/cm$^2$."
+**The source's claims beyond the statement above.** After Eq. (2.16), Pols writes (Section 2.2) that, unlike eq. (2.14), this bound is mathematically rigorous, holding for every star that is in hydrostatic equilibrium whatever else is true of it, and in particular however its density is distributed, and that for the Sun it gives $P_c > 4.4 \times 10^{14}$ dyn/cm$^2$.
 
 ## Sources
 

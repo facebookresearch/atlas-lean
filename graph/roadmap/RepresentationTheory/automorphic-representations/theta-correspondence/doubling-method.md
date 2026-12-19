@@ -129,8 +129,10 @@ A good expansion also writes out these steps of its own proof:
   unramified factors are those of the base change, for the ordinary coefficient), §6, (6.12)–(6.13) (local
   zeta integrals), Definition 6.4 (good sections), Proposition 6.6 (rationality, the ideal and the
   functional equation), (6.20)–(6.22) (the local $L$- and $\varepsilon$-factors at a finite place).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states related results for positive rank, flat sections and CM data as
   `GlobalTheory.Published.DoublingMethod` and `GlobalTheory.Published.DoublingMethodLocalZetaIntegrals`
   (meromorphic continuation, the basic identity for $\operatorname{Re} s > n/2$ and the continuation of the zeta
