@@ -44,7 +44,8 @@ example (i : Fin 2) :
   have hrank : A.rank = 2 := by
     apply A.rank_le_height.antisymm
     simpa [hM] using A.rank_submatrix_le id B
-  let D := simplexDictionary 2 3 (by decide) A 0 ![0, 0, 1] hrank B (by simp [hM])
+  let D := simplexDictionary 2 3 (hmn := by decide) A 0 ![0, 0, 1] (hfull := hrank) B
+    (by simp [hM])
   obtain ⟨-, -, hb, -, -, -, -, -, -, -, hc, -, -, pivot⟩ := D.property
   have hzero : D.val.1 = 0 := by simpa using hb
   let j : ↥(Finset.univ.map B)ᶜ := ⟨2, by simp [B, Finset.mem_compl]⟩
