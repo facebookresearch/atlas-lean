@@ -1,6 +1,6 @@
 # Lexicographic comparison of finite-support families
 
-Given a relation $r$ on indices, a relation $s_i$ on each fibre and a zero in each fibre, $x$ is lexicographically related to $y$ if there is an index $j$ such that $x$ and $y$ agree at every $d$ with $r(d,j)$, and $s_j(x(j),y(j))$ holds.
+Let $I$ be an index type and let $A_i$ be a type with zero for each $i$ in $I$. Let $r$ be a relation on $I$ and $s_i$ a relation on $A_i$. For dependent finitely supported functions $x,y$ with $x(i),y(i)\in A_i$, $x$ is lexicographically related to $y$ exactly when there is an index $j$ such that $x(d)=y(d)$ for every $d$ with $r(d,j)$ and $s_j(x(j),y(j))$ holds.
 
 ## Sources
 

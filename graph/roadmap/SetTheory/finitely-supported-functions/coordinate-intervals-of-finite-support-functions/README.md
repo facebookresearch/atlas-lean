@@ -4,7 +4,7 @@ Let the indices have decidable equality and let the value type have a zero and a
 
 ## Idea
 
-Away from both input supports the interval is from zero to zero, so it is exactly the default singleton.
+To choose a function between $f$ and $g$ in the pointwise order, choose its value independently from each coordinate interval over the union of their supports. Outside that union the value must be zero. Thus the size of the interval is the product of the sizes of these finitely many coordinate intervals.
 
 ## Statements
 
