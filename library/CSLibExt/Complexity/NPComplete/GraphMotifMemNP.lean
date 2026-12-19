@@ -10,11 +10,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GraphMotifDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.CombinatorialAuctionWinnerDetermination.Membership
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import Mathlib.Data.Finset.Fin
@@ -34,15 +36,16 @@ each non-root vertex; distances in the induced graph supply the ranks. For a gra
 includes `n` colors, so the certificate needs at most `7 (|x| + 1)²` bits.
 
 The GRAPH COLORING verifier checks the input edges with their endpoints as colors. The
-auction verifier's `gcOK` checks that the selected vertices are distinct and in range. All
-comparisons are on decoded numbers, including for noncanonical binary inputs.
+verifier accepts noncanonical numbers in the instance, but requires canonical vertex numbers
+in the certificate. This lets it check distinctness by counting equal frames.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.GraphMotif
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open CombinatorialAuctionWinnerDetermination (gcOK polyGcOK gcOK_frames)
+open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyLengthLe polyConst)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The certificate on decoded data -/
@@ -160,8 +163,16 @@ private def matchColor (C v m : Bits) : Bool := decide (decodeNat (frameAt v C) 
 private def edgeOK (N E : Bits) : Bool :=
   GraphColoring.Verification.gcCheck (delimit N ++ (delimit E ++ N)) E
 
+-- Normalization adds a bit precisely for noncanonical numbers. Only the list of selected
+-- vertices in the witness needs unique representations, not the given graph or motif.
+private def vertexOK (N v : Bits) : Bool :=
+  decide ((normalizeNat v).length ≤ v.length) && decide (decodeNat v < decodeNat N)
+
+private def verticesOK (N V : Bits) : Bool :=
+  allF vertexOK N V && FrameCount.countCheck false V [true, true]
+
 private def check (N E C M V D : Bits) : Bool :=
-  edgeOK N E && frameCountEq N C && gcOK N V && all2 matchColor C V M &&
+  edgeOK N E && frameCountEq N C && verticesOK N V && all2 matchColor C V M &&
     anyF rootOK (delimit V ++ (delimit D ++ E)) V
 
 private def verify (q : Bits × Bits) : Bool :=
@@ -257,22 +268,51 @@ private theorem edgeOK_iff {N E : Bits} {n : ℕ} {es : List (ℕ × ℕ)}
       id, id, id, id⟩
     exact (show f = (e.2, e.1) from Prod.ext h.2.symm h.1.symm) ▸ hf
 
+private theorem vertices_iff {N V : Bits} {n : ℕ} {vs : List ℕ}
+    (hn : bitDecode N = some n) (hv : bitDecode V = some vs) :
+    verticesOK N V = true ↔ undelimitBlocks V = some (vs.map encodeNat) ∧
+      (∀ v ∈ vs, v < n) ∧ vs.Nodup := by
+  rw [decode_list_nat] at hv
+  obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp hv
+  have canon (b : Bits) : (normalizeNat b).length ≤ b.length ↔ encodeNat (decodeNat b) = b := by
+    rw [← normalizeNat_eq_encode_decode, normalizeNat]
+    split <;> simp
+  have unique : (∀ b ∈ bs, ¬ 2 ≤ bs.count b) ↔ bs.Nodup := by
+    rw [List.nodup_iff_count_eq_one]
+    refine forall_congr' fun b => forall_congr' fun h => ?_
+    have := List.count_pos_iff.mpr h
+    omega
+  simp only [verticesOK, allF, FrameCount.countCheck, hb, Bool.and_eq_true,
+    List.all_eq_true, vertexOK, decide_eq_true_eq, canon, Option.some.inj hn, beq_iff_eq,
+    decide_eq_false_iff_not, List.length_cons, List.length_nil, unique, Option.some.injEq,
+    List.forall_mem_map, List.map_map]
+  constructor
+  · rintro ⟨hall, hnd⟩
+    have hmap : bs.map (encodeNat ∘ decodeNat) = bs := by
+      simpa only [List.map_id] using
+        (List.map_congr_left (f := encodeNat ∘ decodeNat) (g := id) (l := bs)
+          (fun b h => (hall b h).1))
+    refine ⟨hmap.symm, fun b h => (hall b h).2, ?_⟩
+    apply List.Nodup.of_map encodeNat
+    rwa [List.map_map, hmap]
+  · rintro ⟨hmap, hrange, hnd⟩
+    have heq : bs.map (encodeNat ∘ decodeNat) = bs.map id := by rw [List.map_id, ← hmap]
+    exact ⟨fun b h => ⟨List.map_inj_left.mp heq b h, hrange b h⟩,
+      List.Nodup.of_map decodeNat hnd⟩
+
 private theorem check_iff {x w : Bits} {i : GraphMotifInstance} {vs ds : List ℕ}
     (hx : bitDecode x = some i) (hw : bitDecode w = some (vs, ds)) :
-    verify (x, w) = true ↔ WellFormed i ∧ Valid i vs ds := by
+    verify (x, w) = true ↔ WellFormed i ∧
+      undelimitBlocks (firstFrame w) = some (vs.map encodeNat) ∧ Valid i vs ds := by
   obtain ⟨n, es, cs, ms⟩ := i
   obtain ⟨hn, hrest⟩ := decode_pair_fields hx
   obtain ⟨he, hrest'⟩ := decode_pair_fields hrest
   obtain ⟨hc, hm⟩ := decode_pair_fields hrest'
   obtain ⟨hv, hd⟩ := decode_pair_fields hw
-  have hg : gcOK (firstFrame x) (firstFrame w) = true ↔ (∀ v ∈ vs, v < n) ∧ vs.Nodup := by
-    rw [decode_list_nat] at hv
-    obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp hv
-    rw [blocks_decode_sound hb, gcOK_frames, Option.some.inj hn, List.forall_mem_map]
   simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, check, Bool.and_eq_true,
-    edgeOK_iff hn he, frameCountEq_decode hc, Option.some.inj hn, decide_eq_true_eq, hg,
-    colors_iff hc hv hm, connected_iff he hv hd, WellFormed, GraphColoring.WellFormed, Valid,
-    and_assoc]
+    edgeOK_iff hn he, frameCountEq_decode hc, Option.some.inj hn, decide_eq_true_eq,
+    vertices_iff hn hv, colors_iff hc hv hm, connected_iff he hv hd, WellFormed,
+    GraphColoring.WellFormed, Valid, and_assoc]
 
 /-! ### Polynomial time and witness size -/
 
@@ -303,7 +343,16 @@ private theorem polyCheck {N E C M V D : Bits → Bits} (hn : IsPolyTime N) (he 
     polyNatEq (polyFrameAt (polyAfterFrame.comp polyFirstFrame) polyFirstFrame)
       (polyAfterFrame.comp polyAfterFrame)
   have hGraph := combine Bool.and hEdge (polyFrameCountEq hn hc)
-  have hList := combine Bool.and hGraph (polyGcOK hn hv)
+  have hVertex : IsPolyTime fun s => vertexOK (firstFrame s) (afterFrame s) := by
+    have hNorm := polyAfterFrame.comp
+      Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
+    exact combine Bool.and ((StreamScan.polyPair polyAfterFrame hNorm).comp polyLengthLe)
+      (polyNatLt polyAfterFrame polyFirstFrame)
+  have hVertices : IsPolyTime fun s => verticesOK (N s) (V s) :=
+    combine Bool.and (polyAllF hVertex hn hv)
+      ((StreamScan.polyPair hv (polyConst [true, true])).comp
+        (FrameCount.isPolyTime_countCheck false))
+  have hList := combine Bool.and hGraph hVertices
   exact combine Bool.and (combine Bool.and hList (polyAll2 hMatch hc hv hm))
     (polyAnyF polyRootOK (polyPack hv (polyPack hd he)) hv)
 
@@ -339,7 +388,13 @@ public theorem graphMotif_mem_NP :
     constructor
     · rintro ⟨hw, hf⟩
       obtain ⟨vs, ds, hv, lv, ld, hd⟩ := complete hf
-      refine ⟨bitEncode (vs, ds), ?_, (check_iff hx (bitDecode_bitEncode _)).mpr ⟨hw, hv⟩⟩
+      have hcanon : undelimitBlocks (firstFrame (bitEncode (vs, ds))) =
+          some (vs.map encodeNat) := by
+        change undelimitBlocks (firstFrame (delimit (bitEncode vs) ++ bitEncode ds)) = _
+        rw [firstFrame_delimit]
+        exact undelimitBlocks_flatten_delimit _
+      refine ⟨bitEncode (vs, ds), ?_, (check_iff hx (bitDecode_bitEncode _)).mpr
+        ⟨hw, hcanon, hv⟩⟩
       have hn : i.1 ≤ x.length := by
         have hc := decoded_fst_list_length_le (decode_pair_fields (decode_pair_fields hx).2).2
         rw [← hw.2]
@@ -354,7 +409,7 @@ public theorem graphMotif_mem_NP :
       have h' := h
       simp only [verify, Bool.and_eq_true] at h'
       obtain ⟨⟨vs, ds⟩, hw⟩ := Option.isSome_iff_exists.mp h'.1.2
-      obtain ⟨hf, hv⟩ := (check_iff hx hw).mp h
+      obtain ⟨hf, -, hv⟩ := (check_iff hx hw).mp h
       exact ⟨hf, sound hv⟩
 
 end MetaMathlibExt.Complexity.NPComplete.GraphMotif
