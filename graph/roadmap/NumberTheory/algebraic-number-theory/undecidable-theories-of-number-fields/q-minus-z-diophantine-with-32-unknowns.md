@@ -26,10 +26,15 @@ Julia Robinson defined $\mathbb{Z}$ in $\mathbb{Q}$ by a first-order formula and
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Daans’ local identity for reciprocals of rational non-integers](daans-local-identity-for-reciprocals-of-non-integers.md)
+- [The rational non-integers have a 30-witness normal form with square tests](rational-non-integers-are-30-good.md)
+- [One rational witness can certify simultaneous squareness of nonzero rationals](rational-relation-combining-for-squares.md)
+- [Sun’s polynomial representations of recursively enumerable sets with restricted integer witnesses](sun-restricted-integer-witnesses-for-recursively-enumerable-sets.md)
 
 ## Expansion
 
-Clause 1 starts from Daans' simplification of Koenigsmann's universal definition of $\mathbb{Z}$ in $\mathbb{Q}$ and uses a new relation-combining theorem for Diophantine representations over $\mathbb{Q}$, an analogue of the relation-combining theorem of Matiyasevich and Robinson (Theorem 1.2 of the source). For clause 2 the source uses Sun's representation of every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ by a polynomial in $9$ integer unknowns, one of them nonnegative (Lemma 4.2, from Theorem 1.1 of Sun's paper on Hilbert's tenth problem). Universal quantifiers over $\mathbb{Q}$ guarded by clause 1 range over $\mathbb{Z}$, nonnegativity is expressed by Euler's four-squares representation of nonnegative rationals (Lemma 4.1), and a non-recursive r.e. set then gives a $\forall^9 \exists^{32}$ problem without a decision procedure. A good expansion links pages for Daans' universal definition of $\mathbb{Z}$ in $\mathbb{Q}$, for the relation-combining theorem over $\mathbb{Q}$ (Theorem 1.2 of the source), for Sun's representation of recursively enumerable sets, and for Lemmas 4.1 and 4.2 of the source.
+
+Daans’ local identity tests whether a nonzero rational is a non-integer by testing its reciprocal. The proof of Theorem 1.1 turns this test into a 30-witness normal form, then adds one witness to combine the square tests and one to invert their product, excluding zero. In Section 4, Sun’s nine-witness representation gives the first two undecidable prefixes, while his ten-witness representation uses the 31-witness form obtained by leaving the nonvanishing test as an inequality. The remaining steps to expand are the local two- and twelve-witness bounds (Lemmas 3.3 and 3.5), the rational four-square criterion (Lemma 4.1), and the conversions to single polynomial equations that preserve the quantifier counts (proof of Theorem 1.3).
 
 ## Sources
 
