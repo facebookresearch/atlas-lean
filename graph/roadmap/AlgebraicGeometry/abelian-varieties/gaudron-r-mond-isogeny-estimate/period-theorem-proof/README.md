@@ -45,6 +45,7 @@ lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-
 inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md)
 and [Two numerical estimates for the period
 theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md).
+- [A Lagrangian subgroup of the polarization kernel](lagrangian-subgroup-of-polarization-kernel.md)
 
 ## Sources
 
