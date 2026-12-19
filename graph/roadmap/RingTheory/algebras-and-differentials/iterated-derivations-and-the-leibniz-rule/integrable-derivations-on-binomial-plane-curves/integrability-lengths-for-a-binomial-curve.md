@@ -10,7 +10,7 @@ $$
 
 Write $\operatorname{IDer}_k(A;i)$ for the $A$-submodule of $\operatorname{Der}_k(A)$ consisting of the derivations with an $i$-integral. At $i=\infty$ one sequence must work in every degree. The generators below are derivations on $A$ induced by the displayed polynomial vector fields; angle brackets denote $A$-span, not a choice of basis.
 
-**Tirado Hernández, Proposition 2.1.** The modules are as follows.
+The modules are as follows.
 
 1. If $p\nmid n$ and $p\nmid q$, then $\operatorname{IDer}_k(A;\infty)=\operatorname{Der}_k(A)$, generated over $A$ by the two fields
 
@@ -36,23 +36,19 @@ Write $\operatorname{IDer}_k(A;i)$ for the $A$-submodule of $\operatorname{Der}_
 
 - In the [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md), the [Ideal of a ring](../../../commutative-rings/ideal.md) used here is the principal ideal $(h)$: a vector field on $k[x,y]$ induces one on $A$ when it preserves this ideal.
 - Each $D_j$ is a [Linear map](../../../../Algebra/modules/linear-map.md) over $k$; it is the coefficient identity, not repeated composition of $D_1$, that defines the higher operators.
+- $k$ is reduced when its [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md) is zero.
+- Each $\operatorname{IDer}_k(A;i)$ is a [Submodule](../../../../Algebra/modules/submodule.md) of the $A$-module $\operatorname{Der}_k(A)$, and every answer is given as an $A$-span.
 
 ## Proof depends on
 
-- Corollary 1.10, recalled from Narváez Macarro, lifts integrals on the quotient to logarithmic Hasse–Schmidt derivations on the polynomial ring, whose coefficient maps preserve $(h)$.
-- The weighted Euler field has a logarithmic integral by the quasihomogeneous result cited in the proof, while the gradient-ideal criterion recalled in Proposition 1.12 integrates the other generator in the prime-to-$p$ case.
-- Comparing coefficients of the substituted equation (pp. 5–6) forces divisibility first by $y^\gamma$ and, in the exceptional case, by one further $y$ in the part of the coefficient of $\partial_x$ left after taking out multiples of $x$; the vanishing [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md) in $k$ lets the proof infer that a coefficient vanishes from its vanishing $p$-power.
-- The recursive substitution on pp. 6–8 chooses higher coefficients in the image of $y$ so that the relation $x^n=y^q$ holds to every order for the surviving $y$-multiple of $\partial_x$.
+- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md)
 
 ## Expansion
 
 Determine the coefficient ideal of an integrable derivation at each length, distinguishing the obstruction at a finite length from the construction of a single infinite integral.
 
-## Related results
-
-- [A leap in the modules of integrable derivations](https://github.com/facebookresearch/atlas-lean/blob/b22c147934a564b9d7f5bd497ceb4980fea9ce2e/graph/roadmap/RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/hasse-schmidt-integrability-and-leaps/leaps.md) defines a leap by a strict drop in the submodule of possible first components.
-- [Closure under Lie brackets at a fixed Hasse–Schmidt length](https://github.com/facebookresearch/atlas-lean/blob/a809c7f44111430931519e56a607230525e7de9b/graph/roadmap/RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/brackets-of-integrable-derivations/bracket-closure-at-fixed-length.md) concerns a structural property of each submodule rather than its generators for a particular curve.
-
 ## Sources
 
-- María de la Paz Tirado Hernández, *Integrable derivations in the sense of Hasse-Schmidt for some binomial plane curves*, *Rendiconti del Seminario Matematico della Università di Padova* **145** (2021), 53–71. DOI: `10.4171/RSMUP/49`. Locators for [arXiv:1807.10502v1](https://arxiv.org/pdf/1807.10502v1): scope on p. 1; Definitions 1.1 and 1.3 and Remark 1.4 on p. 2; Corollary 1.10 and Proposition 1.12 on p. 3; Proposition 2.1 on p. 4 and its proof on pp. 4–8.
+- María de la Paz Tirado Hernández, *Integrable derivations in the sense of Hasse-Schmidt for some binomial plane curves*, *Rendiconti del Seminario Matematico della Università di Padova* **145** (2021), 53–71. DOI: `10.4171/RSMUP/49`. Locators for [arXiv:1807.10502v1](https://arxiv.org/pdf/1807.10502v1): Definitions 1.1 and 1.3 and Remark 1.4 on p. 2, for the definitions of an $i$-integral and of $\operatorname{IDer}_k(A;i)$.
+
+The main result is derived here.
