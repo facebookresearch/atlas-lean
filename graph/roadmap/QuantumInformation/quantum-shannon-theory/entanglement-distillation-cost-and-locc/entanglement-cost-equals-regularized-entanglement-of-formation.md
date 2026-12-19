@@ -12,24 +12,21 @@ $$
 
 Because $E_F$ is not generally additive—its additivity is equivalent to additivity of the Holevo capacity (Shor 2004), which Hastings (2009) disproved—the regularization in $E_C(\rho) = E_F^\infty(\rho)$ cannot in general be dropped, although it collapses to $E_C(|\psi\rangle\langle\psi|) = S(\rho_A^\psi)$ for every pure state.
 
-## Expansion
-
-This is an asymptotic operational identity; a complete proof decomposes into the following planned leaves:
-
-- **Asymptotic continuity of entanglement of formation:** Prove Nielsen's / Winter's tight continuity bound $|E_F(\rho) - E_F(\sigma)| \le \sqrt{\varepsilon} \log_2 \min(d_A, d_B) + (1 + \sqrt{\varepsilon}) h_2(\frac{\sqrt{\varepsilon}}{1 + \sqrt{\varepsilon}})$ (Winter 2016, Corollary 4) using Uhlmann's theorem and Alicki–Fannes–Winter.
-- **Direct dilution protocol ($E_C(\rho) \le E_F^\infty(\rho)$):** Given an optimal pure-state decomposition $\rho^{\otimes k} = \sum_j p_j |\psi_j\rangle\langle\psi_j|$, sample typical sequences of indices $j^m$ and apply pure-state BBPS dilution conditionally on each index sequence to prepare $\rho^{\otimes k m}$ at ebit rate $\frac{1}{k} E_F(\rho^{\otimes k}) + o(1)$.
-- **Converse ($E_C(\rho) \ge E_F^\infty(\rho)$):** Combine LOCC monotonicity of $E_F$ ($E_F(\Gamma_n(\Phi_{K_n})) \le \log_2 K_n$) with asymptotic continuity of $E_F$ on $\Gamma_n(\Phi_{K_n}) \approx \rho^{\otimes n}$ to conclude $\lim_{n \to \infty} \frac{1}{n} E_F(\rho^{\otimes n}) \le R$.
-
 ## Depends on
 
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
+- [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Proof depends on
 
 - [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
 - [Entanglement monotones, LOCC monotonicity and asymptotic continuity](entanglement-monotones-and-locc-monotonicity.md)
 - [Alicki–Fannes–Winter tight continuity bound for conditional entropy](../entropic-inequalities-and-recovery/alicki-fannes-winter-continuity-bound.md)
+- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md)
+- [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md)
+- [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md)
 
 ## Sources
 
