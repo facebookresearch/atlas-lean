@@ -23,6 +23,8 @@ For repeated roots, see [Coprimality test for polynomial separability](../../../
 - [Functional decomposition of polynomials](functional-decomposition-of-polynomials/README.md)
 - [No pair of polynomial-ring identifications swaps a variable and its power](false-of-apply-eq-x-pow-of-apply-eq-x.md)
 - [Polynomials in one variable over a semiring](polynomial-ring.md)
+- [Formal differentiation of a polynomial](formal-differentiation.md)
+- [Derivative of polynomial evaluation](derivative-of-polynomial-evaluation.md)
 - [Lifting polynomials through coefficient maps](lifting-polynomials-through-coefficient-maps/README.md)
 - [Polynomial Wronskians](polynomial-wronskians/README.md)
 - [Hasse derivatives and Taylor expansion](hasse-derivatives-and-taylor-expansion/README.md)
