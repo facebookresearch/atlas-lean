@@ -7,3 +7,4 @@ Time-dependent Maxwell fields: potentials and gauges, energy flow, and retarded 
 - [Poynting's theorem](poynting-theorem.md)
 - [Retarded potentials solve Maxwell's equations](retarded-potentials.md)
 - [Spherical averages for unit-speed Maxwell fields](spherical-averages-for-unit-speed-maxwell-fields.md)
+- [Kirchhoff's formula for the three-dimensional unit-speed wave equation](kirchhoff-formula-in-three-dimensions.md)
