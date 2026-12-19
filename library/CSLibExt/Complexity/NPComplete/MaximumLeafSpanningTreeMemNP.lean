@@ -10,8 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -236,7 +236,7 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   exact this
 
 /-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
@@ -417,7 +417,7 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
 /-- Equal pairs, read on `delimit e ++ f`. -/
 private def pairEqRaw (e f : List Bool) : Bool :=
@@ -502,7 +502,9 @@ private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
     Option.bind_some, GraphColoring.Verification.Top.decode_nat, hE, Option.map_some]
 
-private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
+/-- When the raw vertex count, edges and certificate decode, the GRAPH COLORING verifier
+on `gcInst` checks the decoded graph with as many colors as vertices. -/
+theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
     (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode E = some es)
     (hC : bitDecode C = some cs) :
     GraphColoring.Verification.gcCheck (gcInst N E) C =
