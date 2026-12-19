@@ -26,6 +26,7 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 ## Related results
 
 - [Divided-power operations on an ideal](../divided-powers-on-ideals/operations-on-an-ideal.md), a structure on an ideal rather than a test on triple products.
+- [Multiplier transfer outside a prime radical](multiplier-transfer-outside-prime-radical.md)
 
 ## Sources
 
