@@ -14,5 +14,5 @@ Graduate-to-frontier roadmap for Performance Estimation Problems (PEP), computer
 - [Accelerated gradient methods](../accelerated-gradient-methods/README.md)
 - [Lower complexity bounds for first-order methods](../lower-complexity-bounds-for-first-order-methods/README.md)
 - [Alternating direction method of multipliers](../alternating-direction-method-of-multipliers/README.md)
-- [Lagrange duality](../../lagrange-duality/README.md)
-- [Moreau decomposition](../../moreau-decomposition/README.md)
+- [Lagrange duality](../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/README.md)
+- [Moreau decomposition](../../projections-regularization-and-variational-inequalities/moreau-decomposition/README.md)
