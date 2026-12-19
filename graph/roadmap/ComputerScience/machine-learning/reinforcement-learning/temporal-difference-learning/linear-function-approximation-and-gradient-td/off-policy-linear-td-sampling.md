@@ -32,7 +32,6 @@ $$
 
 - [Finite-state Markov chain with a given transition matrix](../../../../../Probability/markov-chains/finite-markov-chains/is-finite-markov-chain.md)
 - [Stochastic matrix](../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Value of a Markov reward process](../../stochastic-policies-and-discounted-occupancy/mrp-value.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)

@@ -18,6 +18,7 @@ with $V_{\theta^*}=\Pi T V_{\theta^*}$.
 
 - Separate the fast ODE with $\theta$ fixed, $\dot w=b-A\theta-Cw$, and its globally asymptotically stable equilibrium $w^*(\theta)=C^{-1}(b-A\theta)$, the auxiliary target in (7).
 - Establish almost sure boundedness for the coupled iterates and tracking of $w^*(\theta_k)$ under the stated hypotheses, including control of the error in replacing $w_k$ by this target in (15).
+- Give a proof route for the original coupled recursion. In the expected slow increment, $b-A\theta_k-\gamma\,\mathbb E[\phi'\phi^\top]w_k$, the reduction in (15) drops the term $-\gamma\,\mathbb E[\phi'\phi^\top](w_k-w^*(\theta_k))$; the condition $\alpha_k/\beta_k\to0$ alone does not make it negligible, and the linked two-timescale theorem assumes bounded iterates, so the route must control this term and prove boundedness of the pair.
 - Separate the reduced slow ODE $\dot\theta=A^\top C^{-1}(b-A\theta)$ and its globally asymptotically stable equilibrium $\theta^*$ from the convergence argument for the sampled recursion.
 
 ## Depends on

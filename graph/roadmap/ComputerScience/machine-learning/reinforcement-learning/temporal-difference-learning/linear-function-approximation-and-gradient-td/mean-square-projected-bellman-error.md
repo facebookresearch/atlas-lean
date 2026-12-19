@@ -3,8 +3,9 @@
 In the linear TD setting let $D=\operatorname{diag}(d_1,\ldots,d_N)$. Write $R_s$ for
 the mean reward on a transition started at $s$ under the target policy, with the mean
 taken from the transition and reward laws, not by conditioning on a draw of probability
-zero. For finite means, the Bellman operator on state values $v\in\mathbb R^N$ is
-$Tv=R+\gamma Pv$.
+zero. Assume the reward of a draw has a finite mean, so that $R_s$ is finite whenever
+$d_s>0$; where $d_s=0$, let $R_s$ be any real number. The Bellman operator on state
+values $v\in\mathbb R^N$ is $Tv=R+\gamma Pv$.
 
 Suppose $C=\Phi^\top D\Phi$ is nonsingular. The projection onto the representable
 values, weighted by $d$, is $\Pi=\Phi C^{-1}\Phi^\top D$. A TD fixed point is a
@@ -15,6 +16,9 @@ $$
 \operatorname{MSPBE}(\theta)=\|V_\theta-\Pi T V_\theta\|_D^2,
 \qquad \|u\|_D^2=u^\top D u=\sum_{s=1}^N d_s u_s^2.
 $$
+
+Both $\Pi$ and $\|\cdot\|_D$ apply $D$, so neither $\Pi TV_\theta$, the TD fixed point
+equation nor the objective depends on the values $R_s$ with $d_s=0$.
 
 ## Depends on
 

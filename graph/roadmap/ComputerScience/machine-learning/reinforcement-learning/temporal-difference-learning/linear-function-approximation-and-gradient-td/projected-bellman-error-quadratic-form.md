@@ -1,7 +1,8 @@
 # Quadratic form of the mean-square projected Bellman error
 
 Use the linear TD sampling law and the projected objective with nonsingular $C$.
-Assume every reward law has a finite mean, so that $R$ and $b$ are finite.
+Assume the reward of a draw has a finite mean, so that $b$ and the entries $R_s$ with $d_s>0$
+are finite; the other entries of $R$ are arbitrary and affect neither side.
 For every $\theta\in\mathbb R^n$,
 
 $$
