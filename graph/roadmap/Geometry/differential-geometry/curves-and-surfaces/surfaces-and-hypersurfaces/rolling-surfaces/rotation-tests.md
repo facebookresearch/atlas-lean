@@ -4,11 +4,13 @@ For a smooth contact motion write $E=T_{x(t)}M$, $F=T_{y(t)}S$ and $A=A(t)$, so 
 
 ## Expansion
 
+
 - Let $P_E,P_F$ be the orthogonal tangent projections. For a smooth tangent field $u$ along $x$, its induced covariant derivative is $D_Eu=P_E\dot u$. The defect in transporting the derivative is $D_F(Au)-A D_Eu=P_F\dot A u$, since $P_FA=AP_E$. No twist means $\dot A(E)\subset F^\perp$, equivalently that the defect vanishes for every tangent field.
 - For a normal field use $D_{E^\perp}v=(1-P_E)\dot v$. No wobble means $\dot A(E^\perp)\subset F$, equivalently $D_{F^\perp}(Av)=A D_{E^\perp}v$ for every normal field. Thus ideal rolling requires three tests: matched contact velocities and vanishing of both rotation defects.
 - In each bundle separately, vanishing of its defect is equivalent to carrying its parallel fields to parallel fields. In terms of its parallel isometries $U_x(t,s)$ and $U_y(t,s)$ (from time $s$ to $t$), the condition is $A(t)U_x(t,s)=U_y(t,s)A(s)$ on the corresponding fibre at $s$. Testing on a parallel basis suffices; it does not test the other bundle.
 - The angular velocity $K=\dot A A^{-1}$ is skew-adjoint. On a surface in three-space the normal block of $K$ acts on a line, so it vanishes: every contact motion has no wobble. Writing $Kv=\omega\times v$, no twist is equivalent to $\omega\in F$ (including zero). Neither assertion requires a choice of normal along the entire surface.
 - At stationary contact, rotating a tangent two-plane while fixing its orthogonal complement violates no twist wherever the angular speed is nonzero, without sliding or wobbling. If the normal dimension is at least two, rotating just a normal two-plane gives the reverse example: no sliding or twisting, but a nonzero normal rotation defect.
+- [The normal initial-value theorem](parallel-normal-field-initial-value.md) supplies the parallel fields for the normal-bundle test. [Differentiating transport back to a fixed fibre](parallel-transport-fixed-fibre-derivative.md) recovers the covariant-derivative identity from the transport identity in either bundle. The three-dimensional axis criterion is a separate step, concerning the tangent block of $K$.
 
 ## Depends on
 
@@ -20,6 +22,8 @@ For a smooth contact motion write $E=T_{x(t)}M$, $F=T_{y(t)}S$ and $A=A(t)$, so 
 - [Existence and uniqueness for a globally Lipschitz ODE](../../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md): the parallel-basis test uses a unique field through each initial vector **in the chosen bundle**. In a smooth local frame the tangent equation, or separately the normal equation, is linear. On compact time subintervals in the frame its coefficient is bounded and can be extended constantly beyond each end; uniqueness patches the solutions along the path.
 - [Skewness of the spatial angular velocity](../../../../euclidean-geometry/isometries-and-symmetry/differentiating-rotations/angular-velocity-skew.md)
 - [Dimension of an orthogonal complement](../../../../../Analysis/hilbert-spaces/orthogonal-complement-dimension.md)
+- [A parallel normal field through each initial vector](parallel-normal-field-initial-value.md)
+- [Differentiating parallel transport back to a fixed fibre](parallel-transport-fixed-fibre-derivative.md)
 
 ## Sources
 
