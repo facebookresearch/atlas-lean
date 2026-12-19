@@ -14,4 +14,4 @@ import Mathlib.Tactic.NormNum
 open MathlibExt.Complexity Finset
 open scoped BigOperators
 
-example (f g : ZMod 4 → ℂ) (χ : AddChar (ZMod 4) ℂ) := finite_group_test_convolution f g χ
+example (f g : ZMod 4 → ℂ) (χ : AddChar (ZMod 4) ℂ) := expect_conv_mul_conj_addChar f g χ

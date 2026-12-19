@@ -17,15 +17,15 @@ namespace MathlibExt.Complexity
 open Finset
 open scoped BigOperators ComplexConjugate
 
-/-- **Convolving tests on a finite group multiplies their character coefficients.**
-Let two complex scores be defined on the same finite abelian group. Normalize every sum
-by the group order. The convolution at $x$ averages $f(y)g(x-y)$ over $y$. For any
-complex character, the coefficient of this convolution is the product of the two score
-coefficients, where a coefficient is the mean score times the conjugate character.
+/-- **Convolution theorem on a finite abelian group.**
+Let $G$ be a finite abelian group and $f, g : G \to \mathbb{C}$. Write
+$\hat h(\chi) = \mathbb{E}_{x}[h(x)\overline{\chi(x)}]$ for an additive character
+$\chi : G \to \mathbb{C}$ and $(f * g)(x) = \mathbb{E}_{y}[f(y)\,g(x-y)]$, where $\mathbb{E}$ is
+the uniform average over $G$. Then $\widehat{f*g}(\chi) = \hat f(\chi)\,\hat g(\chi)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 8.60, p. 229. -/
-theorem finite_group_test_convolution {G : Type*} [AddCommGroup G] [Fintype G]
+theorem expect_conv_mul_conj_addChar {G : Type*} [AddCommGroup G] [Fintype G]
     (f g : G → ℂ) (χ : AddChar G ℂ) :
     let c := fun h : G → ℂ => 𝔼 x, h x * conj (χ x)
     c (fun x => 𝔼 y, f y * g (x - y)) = c f * c g := by
