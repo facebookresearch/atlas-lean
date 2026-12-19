@@ -1,4 +1,4 @@
-# Integral of $\cos^m x \, \sin^v x$ over $(0, \pi)$
+# Integral of $\cos^m x \, \sin^v x$ over $[0, \pi]$
 
 For every natural number $m$ and every
 complex number $v$ with $\operatorname{Re} v > -1$, the integral

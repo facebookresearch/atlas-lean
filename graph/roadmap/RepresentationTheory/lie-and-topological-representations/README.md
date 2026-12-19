@@ -7,6 +7,7 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Covariant representations and Haar crossed products](covariant-representations-and-haar-crossed-produ/README.md)
 - [Groups with one irreducible representation in each dimension](groups-with-one-irreducible-representation-in-ea/README.md)
 - [Representations of compact groups](representations-of-compact-groups/README.md)
+- [Minuscule weights and representations](minuscule-weights/README.md)
 - [Representations of the Lie algebra sl₂](representations-of-the-lie-algebra-sl/README.md)
 - [Restriction of Lie-module representations](restriction-of-lie-module-representations/README.md)
 - [Right Lie modules and negative left actions](right-lie-modules-and-negative-left-actions/README.md)
@@ -22,3 +23,4 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md)
 - [Vector-valued integrals and distributions on Lie groups](vector-valued-integrals-and-distributions-on-lie-groups.md)
 - [Lie's theorem: a common eigenvector for a solvable Lie algebra](lie-theorem.md)
+- [Discrete modules over topological groups and their invariants functor](discrete-gmodules/README.md)
