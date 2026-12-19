@@ -8,7 +8,6 @@
 - [Kraus complete](kraus-complete.md)
 - [Tensor Kraus](tensor-kraus.md)
 - [Tensor Kraus complete](tensor-kraus-complete.md)
-- [Channel](channel.md)
 - [Channel map](channel-map.md)
 
 ## B. Finite ensembles and the Holevo quantity
