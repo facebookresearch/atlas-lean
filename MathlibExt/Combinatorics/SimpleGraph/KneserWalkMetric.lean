@@ -99,9 +99,11 @@ private lemma step (A B : Vtx n k) (l : ℕ) : Exact A B (l + 1) ↔
     | cons h tail => exact ⟨_, h, tail, by simpa using hp⟩
   · rintro ⟨_, h, p, hp⟩; exact ⟨.cons h p, by simp [hp]⟩
 
-/-- **Even walk lengths in a Kneser graph.** For $k>0$ and $n=2k+s$, a walk of length
-$2t$ joins $A$ to $B$ exactly when at most $ts$ elements of $A$ are absent from $B$.
-Vertices and edges may repeat; this includes $t=0$ and $s=0$.
+/-- **Even walk lengths in a Kneser graph.** Let $n,k,s,t$ be natural numbers with $k>0$
+and $n=2k+s$ (the case $s=0$ is allowed), and consider the Kneser graph whose vertices are
+the $k$-element subsets of an $n$-element ground set, two being adjacent when disjoint. For
+vertices $A$ and $B$, a walk of length $2t$ from $A$ to $B$ exists exactly when at most $ts$
+elements of $A$ are absent from $B$. Vertices and edges may repeat, and $t=0$ is allowed.
 
 Sources:
 - S. Stahl’s even-path necessity bound, as stated in M. Valencia-Pabón and J.-C. Vera,
@@ -158,9 +160,11 @@ private lemma closest_neighbor (hk : 0 < k) (order : n = 2 * k + s) (A B : Vtx n
       · exact fun z => ⟨Or.inr z, zb z⟩
     exact (congrArg card eq).trans hz
 
-/-- **Odd walk lengths in a Kneser graph.** For $k>0$ and $n=2k+s$, there is a walk of
-length $2t+1$ from $A$ to $B$ exactly when their intersection has at most $ts$ elements.
-This includes $s=0$, when an odd walk can end only at the complementary vertex.
+/-- **Odd walk lengths in a Kneser graph.** Let $n,k,s,t$ be natural numbers with $k>0$
+and $n=2k+s$ (the case $s=0$ is allowed), and consider the Kneser graph whose vertices are
+the $k$-element subsets of an $n$-element ground set, two being adjacent when disjoint. For
+vertices $A$ and $B$, a walk of length $2t+1$ from $A$ to $B$ exists exactly when $A\cap B$
+has at most $ts$ elements. Vertices and edges may repeat.
 
 Sources:
 - M. Valencia-Pabón and J.-C. Vera,
@@ -192,9 +196,11 @@ private lemma connected (hk : 0 < k) (hs : 0 < s) (order : n = 2 * k + s) :
   obtain ⟨p, _⟩ := (kneserGraph_even_walk_iff hk order A B (gap A B ⌈/⌉ s)).mpr (le_smul_ceilDiv hs)
   exact p.reachable
 
-/-- **Distance between two Kneser vertices.** Let $k,s>0$, $n=2k+s$, and $r=|A\cap B|$.
-The graph distance is the smaller of $2\lceil(k-r)/s\rceil$ and $2\lceil r/s\rceil+1$.
-Equal vertices have distance zero, and disjoint vertices have distance one.
+/-- **Distance between two Kneser vertices.** Let $n,k,s$ be natural numbers with $k>0$,
+$s>0$ (unlike the walk criteria, $s=0$ is excluded) and $n=2k+s$, and consider the Kneser
+graph whose vertices are the $k$-element subsets of an $n$-element ground set, two being
+adjacent when disjoint. For vertices $A$ and $B$ with $r=|A\cap B|$, the graph distance is
+the smaller of $2\lceil(k-r)/s\rceil$ and $2\lceil r/s\rceil+1$.
 
 Sources:
 - M. Valencia-Pabón and J.-C. Vera,

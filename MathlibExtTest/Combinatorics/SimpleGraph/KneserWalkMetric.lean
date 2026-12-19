@@ -57,8 +57,9 @@ example : (∃ p : G.Walk A A, p.IsCycle ∧ p.length = 9) ∧
   have h := kneserGraph_odd_girth (k := 7) (s := 2) (by decide) (by decide) (n := 16) rfl
   exact ⟨h.1 A, h.2⟩
 
--- Zero excess: complement pairs, not a connected graph. Only the starting
--- vertex is reachable in even length and only the complement in odd length.
+-- Zero excess in KG(4,2): each vertex is adjacent only to its complement, so this graph is
+-- disconnected (KG(2,1), a single edge, is connected). Only the starting vertex is reachable in
+-- even length and only the complement in odd length.
 private abbrev first : vertex 4 2 := ⟨{0, 1}, by decide⟩
 private abbrev paired : vertex 4 2 := ⟨{2, 3}, by decide⟩
 private abbrev other : vertex 4 2 := ⟨{1, 2}, by decide⟩
