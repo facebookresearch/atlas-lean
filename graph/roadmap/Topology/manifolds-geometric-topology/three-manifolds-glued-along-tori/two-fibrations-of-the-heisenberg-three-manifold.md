@@ -20,7 +20,7 @@ Let $N=\Gamma\backslash H$ be the quotient on the **left** by the integer triple
 ## Depends on
 
 - [Model space of the two-torus](../fragmentation-norms-on-surface-diffeomorphism-gr/torus-model.md)
-- [Closed two-forms modulo exact two-forms](../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/de-rham-h2.md)
+- [Closed two-forms modulo exact two-forms](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/manifold-differential-forms/de-rham-h2.md)
 - [Integral of a compactly supported top form](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 
 ## Proof depends on
