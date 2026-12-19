@@ -46,11 +46,6 @@ open MathlibExt.AlgebraicGeometry.POTVirtualPullback
 variable {B : Type} [CommRing B] [Algebra ℂ B]
   (P : Algebra.Extension.{0} ℂ B) (F : ConePresentation P)
 
-/-- The actual POT atlas embeds as a closed cone in the obstruction bundle. -/
-public theorem_wanted cone_atlas_closed [IsNoetherianRing B]
-    (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
-    (_pot : IsObstructionTheory F) : Function.Surjective (atlasHom F)
-
 /-- Changing the actual splitting preserves the literal closed cone ideal. -/
 public theorem_wanted splitting_ideal_independence [IsNoetherianRing B]
     (_polynomial : ∃ n : ℕ, Nonempty (P.Ring ≃ₐ[ℂ] MvPolynomial (Fin n) ℂ))
