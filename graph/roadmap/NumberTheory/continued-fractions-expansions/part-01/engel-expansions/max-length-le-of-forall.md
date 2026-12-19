@@ -1,5 +1,6 @@
-# Upper bound for the supremum of a function over a finite set
+# A uniform bound on Engel lengths bounds the maximal Engel length
 
-Let $\alpha$ be a join-semilattice with bottom element, $\beta$ a type, $s$ a finite subset of
-$\beta$, $f \colon \beta \to \alpha$ a function, and $a \in \alpha$. If $f(b) \le a$ for every
-$b \in s$, then $\sup_{x \in s} f(x) \le a$.
+Let $n$ and $B$ be
+natural numbers. If the Engel length $L(n, a)$ of $a$ with respect to $n$ satisfies
+$L(n, a) \le B$ for every $a$ with $1 \le a \le n$, then the maximal Engel length
+$M(n) = \max_{1 \le a \le n} L(n, a)$ (with $M(0) = 0$) satisfies $M(n) \le B$.
