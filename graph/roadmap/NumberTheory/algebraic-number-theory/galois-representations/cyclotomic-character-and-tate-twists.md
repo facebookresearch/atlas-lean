@@ -48,7 +48,7 @@ $\mathbb{Q}_\ell/\mathbb{Z}_\ell(i)$ are modules over that group.
 
 ## Depends on
 
-- [The ring of p-adic integers](../../p-adic-numbers/p-adic-integers.md), for $\mathbb{Z}_\ell$ and its units, the values of the cyclotomic character
+- [The ring of p-adic integers](../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md), for $\mathbb{Z}_\ell$ and its units, the values of the cyclotomic character
 
 ## Proof depends on
 

@@ -78,7 +78,7 @@ MAX DICUT (§7).
   Grötschel–Lovász–Schrijver route to solving semidefinite programs, and hence (P) for integral
   weights, to any accuracy $\varepsilon > 0$ in time polynomial in the input size and
   $\log(1/\varepsilon)$.
-- [Lagrange duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/README.md): the
+- [Lagrange duality](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/README.md): the
   dual of (P) is the eigenvalue bound of Delorme and Poljak (survey §5).
 - [Maximum cut](../../../TheoryOfComputation/np-completeness/graph-coloring-and-partitioning/maximum-cut/README.md):
   NP-completeness of the problem being approximated.
