@@ -1,0 +1,56 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Set.Card
+public import Mathlib.SetTheory.Cardinal.Finite
+public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Data.Nat.Choose.Basic
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarBoundaryCounts
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarCountByCar
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarFactorialMoments
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarPrescriptions
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarSecondSpot
+public import MathlibExt.Combinatorics.Enumerative.LuckyCars
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarsDecreasing
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarsIncreasing
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
+public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyMidpoint
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyUnluckyCar
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementNonzeroParts
+
+/-!
+# Lucky and displacement statistics of Stirling permutations
+
+Statements from L. Colmenarejo, A. Dawkins, J. Elder, P. E. Harris, K. J. Harry,
+S. Kara, D. Smith, and B. E. Tenner, *On the Lucky and Displacement Statistics of
+Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7
+(arXiv:2403.03280).
+
+A Stirling permutation of order `n` is MathlibExt's
+`MetaMathlibExt.IsStirlingPermutation n w` for a word `w : Fin (2 * n) → ℕ`
+(`w(1) ⋯ w(2n)` is `w 0, …, w (2n-1)`). It is read as a parking function of
+length `2n`: car `i + 1` prefers spot `w i`. Parking is the existing greedy
+outcome `MathlibExt.Combinatorics.Enumerative.LuckyCarsWanted.parkSpots`
+(zero-based), applied to the zero-based preferences `stirlingPref w`. Car and
+spot numbers in the statements below are the paper's one-based numbers: the car
+at index `i : Fin (2 * n)` is car `i + 1`, and `stirlingParkSpot w i` is its
+one-based spot `p(i + 1)`.
+-/

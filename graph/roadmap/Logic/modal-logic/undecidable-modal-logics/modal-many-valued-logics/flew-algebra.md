@@ -10,7 +10,7 @@ An $\mathrm{FL}_{ew}$-chain is such an algebra with a total lattice order. Write
 
 ## Depends on
 
-- [Simple and spineless equations over commutative residuated lattices](../../../propositional-logic/undecidable-substructural-calculi/simple-and-spineless-equations-over.md)
+- [Simple and spineless equations over commutative residuated lattices](../../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/simple-and-spineless-equations-over.md)
 
 ## Proof depends on
 

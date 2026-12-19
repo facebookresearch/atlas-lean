@@ -10,7 +10,7 @@ Let $\mathcal{C}_\alpha = \operatorname{span}\{|\mathcal{C}_\alpha^+\rangle, |\m
 
 **(2) Bias-preserving preparations and measurements.**
 
-- *Preparation of $|+_L\rangle$:* Initializing the oscillator in the Fock vacuum $|0\rangle$ (even parity, $\Pi|0\rangle = +|0\rangle$) and turning on $\mathcal{L}_2 = \kappa_2 \mathcal{D}[a^2 - \alpha^2]$ converges deterministically to $|\mathcal{C}_\alpha^+\rangle = |+_L\rangle$ by photon-number parity conservation (Guillaud–Mirrahimi 2019, Section IV.A).
+- *Preparation of $|+_L\rangle$:* Initializing the oscillator in the Fock vacuum $|0\rangle$ (even parity, $\Pi|0\rangle = +|0\rangle$) and turning on $\mathcal{L}_2 = \kappa_2 \mathcal{D}[a^2 - \alpha^2]$ converges deterministically to $|\mathcal{C}_\alpha^+\rangle = |+_L\rangle$ by photon-number parity conservation and asymptotic convergence to $\mathcal{S}(\mathcal{C}_\alpha)$ (Guillaud–Mirrahimi 2019, Section IV.A).
 - *$X$-basis measurement:* Measuring photon-number parity $\Pi = e^{i\pi a^\dagger a}$ distinguishes $|\mathcal{C}_\alpha^+\rangle$ ($+1$) from $|\mathcal{C}_\alpha^-\rangle$ ($-1$) (Guillaud–Mirrahimi 2019, Section IV.B).
 - *$Z$-basis measurement:* A $Z$-basis readout through the ATS-mediated coupling between the storage mode and its buffer achieves measurement error rates that improve exponentially as $|\alpha|^2$ increases (Chamberland et al. 2022, Section III).
 
@@ -18,7 +18,7 @@ Let $\mathcal{C}_\alpha = \operatorname{span}\{|\mathcal{C}_\alpha^+\rangle, |\m
 
 ## Proof sketch
 
-Parity conservation $[a^2 - \alpha^2, \Pi] = 0$ forces $\mathcal{E}_t(|0\rangle\langle 0|)$ to remain in the $+1$ eigenspace of $\Pi$, so the unique steady state in $\mathcal{S}(\mathcal{C}_\alpha)$ with $\operatorname{Tr}(\Pi_+ \rho) = 1$ is $|\mathcal{C}_\alpha^+\rangle\langle\mathcal{C}_\alpha^+|$. Under $e^{i\pi \hat{n}}$, $e^{i\pi \hat{n}}|\alpha\rangle = |-\alpha\rangle$ and $e^{i\pi\hat{n}} a e^{-i\pi\hat{n}} = -a$, so single-photon loss commutes up to a sign with the rotation throughout $[0, T]$.
+Because $|0\rangle\langle 0|$ lies in the generator domain of $\mathcal{L}_2$ and satisfies $\operatorname{Tr}(\Pi_+ |0\rangle\langle 0|) = 1$, global convergence to the steady-state Bloch ball $\mathcal{S}(\mathcal{C}_\alpha)$ together with parity conservation $[a^2 - \alpha^2, \Pi] = 0$ forces $\mathcal{E}_t(|0\rangle\langle 0|) \to |\mathcal{C}_\alpha^+\rangle\langle\mathcal{C}_\alpha^+|$ in trace norm. Along the $X$-gate path $U_X(t) = e^{i\theta(t)\hat{n}}$, conjugation yields $e^{i\theta(t)\hat{n}} a e^{-i\theta(t)\hat{n}} = e^{-i\theta(t)} a$, so single-photon loss commutes with the rotation up to a scalar phase throughout $[0, T]$ and acquires a minus sign ($-a$) at the endpoint $\theta(T) = \pi$, where $e^{i\pi \hat{n}}|\alpha\rangle = |-\alpha\rangle$.
 
 ## Depends on
 
@@ -29,6 +29,7 @@ Parity conservation $[a^2 - \alpha^2, \Pi] = 0$ forces $\mathcal{E}_t(|0\rangle\
 ## Proof depends on
 
 - [Exact two-dimensional dark code space of two-photon dissipation](../driven-dissipative-and-kerr-cat-qubits/two-photon-dissipation-dark-code-space.md)
+- [Steady-state Bloch-ball manifold and conserved invariants of two-photon dissipation](../driven-dissipative-and-kerr-cat-qubits/steady-state-bloch-sphere-manifold-and-conserved-invariants.md)
 - [Zeno and adiabatic $Z(\theta)$ rotation on stabilized cat qubits](zeno-and-adiabatic-z-rotation-on-cat-qubits.md)
 - [Topological bias-preserving CNOT gate on cat qubits and continuous-variable bypass](topological-bias-preserving-cnot-on-cat-qubits.md)
 

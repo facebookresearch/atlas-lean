@@ -20,7 +20,7 @@ $$
 \mathcal{L}_2(\rho) = \kappa_2 \bigl(L \rho L^\dagger - \tfrac{1}{2}\{L^\dagger L, \rho\}\bigr) = 0, \qquad L := a^2 - \alpha^2.
 $$
 
-Thus the entire Bloch sphere of qubit states in $\mathcal{C}_\alpha$ is an exact decoherence-free dark manifold of $\mathcal{L}_2$.
+Thus the entire Bloch ball of qubit states supported on $\mathcal{C}_\alpha$ is an exact decoherence-free dark manifold of $\mathcal{L}_2$.
 
 ## Proof sketch
 
@@ -30,21 +30,22 @@ $$
 c_{2k} = \frac{\alpha^{2k}}{\sqrt{(2k)!}}\, c_0, \qquad c_{2k+1} = \frac{\alpha^{2k}}{\sqrt{(2k+1)!}}\, c_1.
 $$
 
-Since $|\alpha\rangle = e^{-|\alpha|^2/2}\sum_{n=0}^\infty \frac{\alpha^n}{\sqrt{n!}}|n\rangle$ has even part proportional to $|\mathcal{C}_\alpha^+\rangle$ and odd part proportional to $|\mathcal{C}_\alpha^-\rangle$ (and $\alpha \neq 0$), the general solution is a unique linear combination of $|\mathcal{C}_\alpha^+\rangle$ and $|\mathcal{C}_\alpha^-\rangle$, both of which lie in $\mathcal{D}(a^2)$. Hence $\ker(L_2) = \mathcal{C}_\alpha$. If $\rho$ is supported on $\mathcal{C}_\alpha$, then $L_2 \rho = 0$ and $\rho L_2^\dagger = 0$, so $\mathcal{L}_2(\rho) = 0$ identically.
+Here $|\alpha\rangle = e^{-|\alpha|^2/2}\sum_{n=0}^\infty \frac{\alpha^n}{\sqrt{n!}}|n\rangle$ corresponds to the linked Fock-space coherent state $c_{\bar{\alpha}}$ (since that page defines $c_z$ with Fock coefficients $e^{-|z|^2/2}\bar{z}^n / \sqrt{n!}$; for real $\alpha$ the two coincide). Because $|\alpha\rangle$ has even part proportional to $|\mathcal{C}_\alpha^+\rangle$ and odd part proportional to $|\mathcal{C}_\alpha^-\rangle$ (and $\alpha \neq 0$), the general solution is a unique linear combination of $|\mathcal{C}_\alpha^+\rangle$ and $|\mathcal{C}_\alpha^-\rangle$, both of which lie in $\mathcal{D}(a^2)$. Hence $\ker(L_2) = \mathcal{C}_\alpha$. If $\rho$ is supported on $\mathcal{C}_\alpha$, then $L_2 \rho = 0$ and $\rho L_2^\dagger = 0$, so $\mathcal{L}_2(\rho) = 0$ identically.
 
 ## Depends on
 
-- [Bosonic single-photon loss and two-photon dissipation Lindbladian](../../../quantum-operations/open-quantum-systems-and-lindblad-dynamics/bosonic-photon-loss-and-two-photon-dissipation-lindbladian.md)
+- [Bosonic single-photon loss and two-photon dissipation Lindbladian](../../../open-quantum-systems-and-lindblad-dynamics/bosonic-photon-loss-and-two-photon-dissipation-lindbladian.md)
 - [Bosonic cat codes and photon-number parity](../bosonic-cat-codes-and-photon-number-parity.md)
 - [Fock-space coherent states](../../../../Analysis/complex-analysis/analytic-function-spaces/fock-space/fock-coherent.md)
+- [Trace-class operators on an arbitrary Hilbert space](../../../../Analysis/operator-theory/spectral-theory/trace-class-operators.md)
 
 ## Proof depends on
 
-- [Bosonic single-photon loss and two-photon dissipation Lindbladian](../../../quantum-operations/open-quantum-systems-and-lindblad-dynamics/bosonic-photon-loss-and-two-photon-dissipation-lindbladian.md)
+- [Bosonic single-photon loss and two-photon dissipation Lindbladian](../../../open-quantum-systems-and-lindblad-dynamics/bosonic-photon-loss-and-two-photon-dissipation-lindbladian.md)
 - [Bosonic cat codes and photon-number parity](../bosonic-cat-codes-and-photon-number-parity.md)
 - [Inner product of Fock-space coherent states](../../../../Analysis/complex-analysis/analytic-function-spaces/fock-space/inner-fock-coherent-fock-coherent.md)
 
 ## Sources
 
 - M. Mirrahimi et al., *Dynamically protected cat-qubits: a new paradigm for universal quantum computation*, New J. Phys. 16 (2014), 045014, Section 2. [https://doi.org/10.1088/1367-2630/16/4/045014](https://doi.org/10.1088/1367-2630/16/4/045014)
-- R. Azouit, A. Sarlette and P. Rouchon, *Well-posedness and convergence of the Lindblad master equation for a quantum harmonic oscillator with multi-photon drive and damping*, ESAIM: COCV 22 (2016), 1353–1369, Section 4, Theorem 2. [https://doi.org/10.1051/cocv/2016050](https://doi.org/10.1051/cocv/2016050)
+- R. Azouit, A. Sarlette and P. Rouchon, *Well-posedness and convergence of the Lindblad master equation for a quantum harmonic oscillator with multi-photon drive and damping*, ESAIM: COCV 22 (2016), 1353–1369 (`arXiv:1511.03898`), Section 4, Theorem 2. [https://doi.org/10.1051/cocv/2016050](https://doi.org/10.1051/cocv/2016050), [https://arxiv.org/abs/1511.03898](https://arxiv.org/abs/1511.03898)

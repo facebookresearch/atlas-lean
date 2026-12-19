@@ -1,6 +1,6 @@
 # Kerr-cat displaced-frame Hamiltonian and large-amplitude energy gap
 
-Conjugating $-H_K = K(a^{\dagger 2} - \alpha^{*2})(a^2 - \alpha^2)$ by the Weyl displacement $D(\alpha)$ yields $K(4|\alpha|^2 a^\dagger a + 2(\alpha a^{\dagger 2} a + \alpha^* a^\dagger a^2) + a^{\dagger 2} a^2)$, and the cat manifold is separated from the rest of the spectrum by an energy gap of approximately $4K|\alpha|^2$ for large $|\alpha|$.
+Displacing $-H_K = K(a^{\dagger 2} - \alpha^{*2})(a^2 - \alpha^2)$ by $D(\alpha)$ yields $K(4|\alpha|^2 a^\dagger a + 2\alpha a^{\dagger 2} a + 2\alpha^* a^\dagger a^2 + a^{\dagger 2} a^2)$, whose leading quadratic term opens a spectral gap scaling as $4K|\alpha|^2$ above the two-fold cat subspace at large $|\alpha|$.
 
 Let $K > 0$, $\alpha \in \mathbb{C} \setminus \{0\}$, and let $H_K = -K(a^{\dagger 2} - \alpha^{*2})(a^2 - \alpha^2)$ be the Kerr-cat Hamiltonian on $\ell^2(\mathbb{N})$. Let $D(\alpha) = \exp(\alpha a^\dagger - \alpha^* a)$ be the unitary Weyl displacement operator.
 

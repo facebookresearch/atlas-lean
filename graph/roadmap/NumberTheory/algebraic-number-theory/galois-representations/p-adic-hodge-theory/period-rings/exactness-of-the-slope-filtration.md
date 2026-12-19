@@ -6,6 +6,8 @@ $$0 \to D_1^\mu \to D^\mu \to D_2^\mu \to 0$$
 
 is exact.
 
+See also: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
+
 ## Depends on
 
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md), for $D^\mu$
@@ -16,6 +18,10 @@ is exact.
 - [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md), for the exactness of $0 \to D'^\mu \to D^\mu \to D''^\mu \to 0$ with $D'' = D/D'$ (Lemma 8.28 (2))
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md), for the left exactness (Lemma 8.28 (1))
 - induction on $\dim_{K_0} D$, the snake lemma and diagram chasing in the $3 \times 3$ diagram formed from $D_1' = D_1 \cap D'$, $D_2' = D'/D_1'$, $D_1'' = D_1/D_1'$ and $D_2'' = D''/D_1'' \cong D_2/D_2'$, whose rows and columns other than the middle row are exact after taking $(\cdot)^\mu$ by induction
+
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 (locator to be checked).
 
 ## Sources
 

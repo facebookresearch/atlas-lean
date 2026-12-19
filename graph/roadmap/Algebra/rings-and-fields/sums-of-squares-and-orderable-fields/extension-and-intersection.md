@@ -4,6 +4,7 @@ Let $T$ be a proper preordering of a field $K$: it contains every square, is clo
 
 ## Depends on
 
+- [Proper preordering of a commutative ring](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/proper-preordering.md)
 - [Field](../field.md)
 - [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
 - [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
@@ -20,4 +21,4 @@ Theorem 1.2.10 constructs a maximal proper preordering by taking unions along ch
 ## Sources
 
 - Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, Theorem 1.2.10 and proof, p. 9.
-- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, Propositions (31)–(33), p. 252.
+- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, p. 252: Proposition (31) extends a preordering of a preordered field to an ordering; Definition 2 and Propositions (32)–(33) give the intersection formula for a preordering of an ordered field.

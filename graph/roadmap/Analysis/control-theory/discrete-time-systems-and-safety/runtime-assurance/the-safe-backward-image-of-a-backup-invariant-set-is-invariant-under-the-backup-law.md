@@ -10,13 +10,17 @@ Then:
 2. $C_S$ is invariant under the backup law: $\phi(1; x) \in C_S$ for every $x \in C_S$;
 3. consequently, the simulation-based simplex filter, which applies a desired input $u_{\mathrm{des}}$ when $F(x, u_{\mathrm{des}}) \in C_S$ and $u_b(x)$ otherwise, keeps every trajectory starting in $C_S$ inside $C_S$, and so inside $C_A$.
 
-Membership in $C_S$ is checked by simulating $N$ steps of the backup law, so the backup set $C_b$ can be much smaller than the region $C_S$ the filter allows.
+## Proof sketch
 
-**Proof.** For part 1, a point of $C_b$ stays in $C_b \subseteq C_A$ under the backup law, and $i = 0$ gives $C_S \subseteq C_A$. For part 2, let $x \in C_S$ and $y = \phi(1; x)$, so that $\phi(i; y) = \phi(i + 1; x)$. For $i \le N - 2$ this lies in $C_A$; for $i = N - 1$ it equals $\phi(N; x) \in C_b \subseteq C_A$; and $\phi(N; y) = \phi(1; \phi(N; x)) \in C_b$ by the invariance of $C_b$. Part 3 is the induction of the runtime safety shield with $C_S$ as the recoverable set and no disturbance.
+For part 1, a point of $C_b$ stays in $C_b \subseteq C_A$ under the backup law, and $i = 0$ gives $C_S \subseteq C_A$. For part 2, let $x \in C_S$ and $y = \phi(1; x)$, so that $\phi(i; y) = \phi(i + 1; x)$. For $i \le N - 2$ this lies in $C_A$; for $i = N - 1$ it equals $\phi(N; x) \in C_b \subseteq C_A$; and $\phi(N; y) = \phi(1; \phi(N; x)) \in C_b$ by the invariance of $C_b$. For part 3, induct on time. An accepted desired input passes the membership test for the next state; otherwise part 2 keeps the next state in $C_S$ under the backup input.
+
+## Remarks
+
+The source's claims beyond the statement above. Hobbs et al. use a simulated backup trajectory to test membership in $C_S$. This lets the filter operate in a region that can extend beyond $C_b$ without an explicit description of that region (arXiv:2110.03506v2, equation (26), p. 34, and Algorithm 2, p. 35).
 
 ## Proof depends on
 
-- [Runtime safety shield (simplex) over discrete dynamics](../runtime-safety-shield-over-discrete-dynamics.md): the shield keeps the state in any set invariant under the fallback law
+None.
 
 ## Sources
 
