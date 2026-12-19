@@ -17,9 +17,12 @@ import Mathlib.Tactic
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §17.5, Exercise 17.1, p. 366, poses an algebraic decoding approach based on a displayed
-one-shift congruence. Here the congruence is iterated, the quotient for a primitive multiplier
-is analyzed and candidate polynomials are counted from a supplied relation, without an
-interpolation or decoding algorithm. -/
+one-shift congruence. The iterated congruence, the irreducibility of the modulus for a primitive
+multiplier and the root count over the quotient field are in V. Guruswami and A. Rudra,
+*Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
+IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
+Lemma 3.5 (§3.3), the proof of Theorem 3.6 and §4 (not read; unverified). Each declaration
+below says what it adds; there is no interpolation or decoding algorithm. -/
 
 namespace Cslib.CodingTheory.FoldedFrobenius
 
@@ -61,8 +64,12 @@ No primitivity or irreducibility assumption is needed.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §17.5, Exercise 17.1, p. 366, displays the single-shift relation as the basis for a decoding
-question. Here for every i≥0 and every γ, f(γ^i X) and f(X)^(q^i) are proved equal modulo
-X^(q−1)−γ, not as formal polynomials; irreducibility is unnecessary. -/
+question. V. Guruswami and A. Rudra,
+*Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
+IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
+Lemma 3.5(2) (§3.3) and §4 (not read; unverified), state f(γ^j X) = f(X)^(q^j) modulo
+X^(q−1)−γ for primitive γ and every j ≥ 1. Derived here: the same congruence for arbitrary γ,
+and its divisibility form. -/
 public theorem shift_congr (γ : F) (f : F[X]) (i : ℕ) :
     mk (modulus γ) (f.comp (C (γ ^ i) * X)) = mk (modulus γ) f ^ (Fintype.card F ^ i) ∧
       modulus γ ∣ f.comp (C (γ ^ i) * X) - f ^ (Fintype.card F ^ i) := by
@@ -84,9 +91,13 @@ for multiples $i$ of $q-1$. In particular the Frobenius orbit of any root in an 
 has length $q-1$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§17.5, Exercise 17.1, p. 366, gives the one-shift congruence, not an orbit-length theorem. Here
-for γ of order exactly q−1 and a root in an extension, the i-th Frobenius fixes the root exactly
-when q−1 divides i. -/
+§17.5, Exercise 17.1, p. 366, gives the one-shift congruence, not an orbit-length theorem.
+V. Guruswami and A. Rudra,
+*Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
+IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
+proof of Lemma 3.5(1) (§3.3) (not read; unverified), use this Frobenius-return argument for a
+root of a factor of X^(q−1)−γ. Derived here: for γ of order exactly q−1 and a root in any
+extension field, the i-th Frobenius fixes the root exactly when q−1 divides i. -/
 public theorem root_fixed_iff {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.card F - 1))
     {L : Type*} [Field L] [Algebra F L] {x : L}
     (hx : x ^ (Fintype.card F - 1) = algebraMap F L γ) (i : ℕ) :
@@ -111,9 +122,13 @@ irreducible. Consequently its quotient is a field with $q^{q-1}$ elements. The a
 the particular folding modulus, not an assumption of irreducibility on an auxiliary polynomial.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§17.5, Exercise 17.1, p. 366, motivates the modulus by its shift congruence. Here exact
-multiplicative order q−1 of γ is used to prove this binomial irreducible and its quotient a
-field of cardinality q^(q−1); these are consequences proved here. -/
+§17.5, Exercise 17.1, p. 366, motivates the modulus by its shift congruence.
+V. Guruswami and A. Rudra,
+*Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
+IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
+Lemma 3.5(1) (§3.3) and the proof of Theorem 3.6 (not read; unverified), prove X^(q−1)−γ
+irreducible for primitive γ and use that its quotient is a field. Derived here: the cardinality
+q^(q−1) of the quotient. -/
 public theorem primitive_modulus {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.card F - 1)) :
     Irreducible (modulus γ) ∧ IsField (AdjoinRoot (modulus γ)) ∧
       Nat.card (AdjoinRoot (modulus γ)) = Fintype.card F ^ (Fintype.card F - 1) := by
@@ -144,17 +159,22 @@ public theorem primitive_modulus {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.car
   exact ⟨hi, isField_iff_irreducible.mpr hi, (card_adjoin_root h0).trans (congrArg (_ ^ ·) hd)⟩
 
 /-- **A finite list bound from a folded linear relation.** Over a field of size $q$, let $γ$
-have order $q-1$. Fix a constant polynomial term $b∈F[X]$ and $s$ coefficient polynomials
-$A_j$, with at least one $A_j$ not divisible by $H=X^{q-1}-γ$. Suppose a finite set of
-distinct polynomials $f$ of degree below $q-1$ satisfies $b+\sum_{j<s}A_j f(γ^j X)=0$
+have order $q-1$. Fix a polynomial $b∈F[X]$ (the term not involving $f$) and $s$ coefficient
+polynomials $A_j$, with at least one $A_j$ not divisible by $H=X^{q-1}-γ$. Suppose a finite
+set of distinct polynomials $f$ of degree below $q-1$ satisfies $b+\sum_{j<s}A_j f(γ^j X)=0$
 modulo $H$. Then its size is at most $q^{\max(0,s-1)}$. This counts candidate messages;
 it neither constructs an interpolation relation nor asserts a decoding radius or runtime.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§17.5, Exercise 17.1, p. 366, asks for a decoding approach based on one congruence. Here a
-supplied affine folded relation gives at most q^max(0,s−1) degree-<q−1 candidates when at least
-one of the s coefficients multiplying a message shift survives reduction; no interpolation,
-decoding radius, or runtime is proved. -/
+§17.5, Exercise 17.1, p. 366, asks for a decoding approach based on one congruence.
+V. Guruswami and A. Rudra,
+*Explicit codes achieving list decoding capacity: error-correction with optimal redundancy*,
+IEEE Trans. Inform. Theory 54(1) (2008), authors' full version,
+§4 (not read; unverified), reduce the shifts by Lemma 3.5 and count roots over the quotient
+field, with the general bound q^s. Derived here: the bound q^max(0,s−1) for a relation that is
+affine in the shifts and holds only modulo X^(q−1)−γ, for candidates of degree below q−1, when
+at least one coefficient of a message shift survives reduction; no interpolation, decoding
+radius, or runtime is proved. -/
 public theorem list_bound {γ : F} (hγ : IsPrimitiveRoot γ (Fintype.card F - 1)) {s : ℕ}
     (A : Fin s → F[X]) (b : F[X]) (hA : ∃ i, ¬modulus γ ∣ A i) (S : Finset F[X])
     (hdeg : ∀ f ∈ S, f.degree < ((Fintype.card F - 1 : ℕ) : WithBot ℕ))
