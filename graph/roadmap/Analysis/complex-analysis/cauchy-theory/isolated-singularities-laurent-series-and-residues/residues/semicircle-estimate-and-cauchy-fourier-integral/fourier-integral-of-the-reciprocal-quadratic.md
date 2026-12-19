@@ -19,7 +19,7 @@ The integral is the ordinary improper integral (the sum of the two half-line int
 - [Exponential damping on an upper semicircle](exponential-damping-on-an-upper-semicircle.md): for $s>0$ and $R>a$ the amplitude is bounded by $1/(R^2-a^2)$, so the upper arc integral tends to zero.
 - [Residue theorem for a simple closed curve](../../residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu-2.md): the positively oriented upper half-disc encloses only $ia$, where the residue is $e^{-as}/(2ia)$.
 - [Arctangent integral](../../../contour-integrals-over-rectangles/integral-div-add-sq.md): at zero frequency, the arctangent evaluation on finite intervals gives the whole-line value.
-- [Conjugate symmetry of the Fourier transform of a real signal](../../../../../control-theory/signals-and-linear-systems/fourier-neg-eq-conj-of-real.md): for the real integrable amplitude, changing $s$ to $-s$ conjugates the integral; the linked convention has $\xi=-s/(2\pi)$.
+- [Conjugate symmetry of the Fourier transform of a real signal](../../../../../control-theory/transfer-functions-and-feedback/signals-and-linear-systems/fourier-neg-eq-conj-of-real.md): for the real integrable amplitude, changing $s$ to $-s$ conjugates the integral; the linked convention has $\xi=-s/(2\pi)$.
 
 ## Sources
 

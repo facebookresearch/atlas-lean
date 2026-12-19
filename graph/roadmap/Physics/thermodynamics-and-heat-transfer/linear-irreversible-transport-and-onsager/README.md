@@ -15,5 +15,5 @@ Anisotropic Fourier heat conduction and entropy production, local bilinear entro
 
 ## Related topics
 
-- [Fick's first law](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-flux.md)
+- [Fick's first law](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fick-flux.md)
 - [Thermal resistance of layers and films in series](../thermal-resistance-of-layers-and-films-in-series/README.md)
