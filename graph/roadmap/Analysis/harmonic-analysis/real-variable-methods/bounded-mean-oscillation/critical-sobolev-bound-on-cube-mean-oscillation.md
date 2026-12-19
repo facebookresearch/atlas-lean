@@ -20,10 +20,7 @@ The constant depends only on the dimension; the supremum ranges over all centers
 ## Proof depends on
 
 - [Comparison of $L^p$ seminorms for $p \le q$](../../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md): on a cube with normalized volume, the mean absolute deviation is at most the $n$th root of the mean $n$th-power deviation. In the cube Poincaré bound, $\ell\,|Q|^{-1/n}=1$, so the local gradient norm is bounded by its whole-space norm.
-
-## Expansion
-
-Attach the same-cube Poincaré estimate of Kinnunen, §3.2, Theorem 3.12, used in Remark 3.16(2).
+- [Poincaré inequality on cubes](poincare-inequality-on-cubes.md)
 
 ## Sources
 
