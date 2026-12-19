@@ -15,6 +15,7 @@ The theorem turns an economic condition, no riskless profit, into a probabilisti
 - [Dalang–Morton–Willinger theorem](dalang-morton-willinger-theorem.md)
 - [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-of-bounded-claims.md)
 - [Kreps–Yan separation in $L^\infty$](kreps-yan-separation.md)
+- [Local-martingale limit under uniform convergence and controlled jumps](local-martingale-limit-under-uniform-convergence-and-controlled-jumps.md)
 - [Lower-bounded gains from a local martingale (Ansel–Stricker)](ansel-stricker-lower-bounded-gains.md)
 - [The Delbaen–Schachermayer fundamental theorem of asset pricing](delbaen-schachermayer-ftap.md)
 
