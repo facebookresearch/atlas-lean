@@ -4,3 +4,4 @@ These pages cover differentiation of a continuous periodic function’s trigonom
 
 - [Termwise differentiation of a real Fourier series](termwise-differentiation.md)
 - [Termwise integration of a real Fourier series](termwise-integration.md)
+- [Derivative of the cubic-decay sine series](derivative-of-the-cubic-decay-sine-series.md)
