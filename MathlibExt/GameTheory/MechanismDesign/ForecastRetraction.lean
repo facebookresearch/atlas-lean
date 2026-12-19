@@ -16,11 +16,11 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ForecastRetraction
 
-/-- **Expected charge on a retractable binary forecast.** Before the event, report
-$q$ in $[0,1]$. With chance $p$ the event occurs. After observing the outcome one
-may pay its retraction fee instead of squared forecast error. Write $a$ for the
-fee on outcome zero and $b$ for the fee on outcome one. No fee is due when the
-unretracted report is used; on either outcome the forecaster pays the lower cost.
+/-- **Expected charge on a retractable binary forecast.** For real numbers $a, b, p, q$, the
+charge is $(1 - p)\min(q^2, a) + p\min((1 - q)^2, b)$. When $q \in [0, 1]$ is a report and
+$p \in [0, 1]$ is the chance that the event occurs (outcome one), this is the expected cost
+when, after observing the outcome, the forecaster pays the lower of the squared forecast
+error and that outcome's retraction fee: $a$ on outcome zero and $b$ on outcome one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 16.3, p. 294, discusses binary quadratic
@@ -28,13 +28,14 @@ scoring. The option to withdraw and its two fees are defined here. -/
 def charge (a b p q : ℝ) := (1 - p) * min (q ^ 2) a + p * min ((1 - q) ^ 2) b
 
 /-- **Truth and the two certain reports are the only possible optimal choices.**
-Let both retraction fees be positive and at most one and let $0<p<1$. Compute the
+Let both retraction fees be positive and at most one and let $0<p<1$. A report $x$ is
+optimal at $p$ when $x \in [0, 1]$ minimizes $q \mapsto$ `charge a b p q` over
+$q \in [0, 1]$. Compute the
 three costs $p(1-p),pb,(1-p)a$. Each of the reports $p,0,1$ is optimal exactly
 when its corresponding cost attains their minimum, including ties. Thus truth
 survives at all probabilities of a closed interval $[l,h]$ interior to the unit
-interval precisely when $a≥h$ and $b≥1-l$. With identical fees below one half no
-interior probability admits truthful reporting; at a half, the fair event gives
-a three-way tie. These claims allow withdrawal even for a report made truthfully.
+interval precisely when $a≥h$ and $b≥1-l$. These claims allow withdrawal even for a
+report made truthfully.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 16.3, p. 294, gives the quadratic
