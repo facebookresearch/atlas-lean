@@ -105,7 +105,7 @@ theorem IsPoincareDualityAlgebra.quotientAnnihilator (h : IsPoincareDualityAlgeb
     exact DirectSum.Decomposition.isInternal _
   one_mem := by
     rw [← map_one (Ideal.Quotient.mk _)]
-    exact Ideal.mk_mem_quotientGrading h.one_mem
+    exact Submodule.mem_map_of_mem h.one_mem
   mul_mem := by
     rintro p q _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
     exact ⟨a * b, h.mul_mem ha hb, by simp⟩
@@ -128,7 +128,7 @@ theorem IsPoincareDualityAlgebra.quotientAnnihilator (h : IsPoincareDualityAlgeb
     rintro q hq _ ⟨a, ha, rfl⟩ hdeg
     refine Ideal.Quotient.eq_zero_iff_mem.2 (mem_annihilator_span_singleton_iff.2 ?_)
     refine h.eq_zero_of_deg_mul (d + q) (by omega) _ (h.mul_mem hy ha) fun b hb => ?_
-    have := hdeg (Ideal.Quotient.mk _ b) (Ideal.mk_mem_quotientGrading (by
+    have := hdeg (Ideal.Quotient.mk _ b) (Submodule.mem_map_of_mem (by
       rwa [show r - d - q = r - (d + q) by omega]))
     simp only [AlgHom.toLinearMap_apply, Ideal.Quotient.mkₐ_eq_mk, ← map_mul,
       quotientDeg_mk] at this
@@ -243,7 +243,7 @@ theorem map_quotientAnnihilatorEquivOfSurjective (hA : DirectSum.IsInternal A)
     simp only [AlgHom.toLinearMap_apply] at h
     rw [DirectSum.decompose_of_mem_same B ht] at h
     refine ⟨Ideal.Quotient.mk _ (DirectSum.decompose A b q),
-      Ideal.mk_mem_quotientGrading (SetLike.coe_mem _), ?_⟩
+      Submodule.mem_map_of_mem (SetLike.coe_mem _), ?_⟩
     simpa using h.symm
 
 /-- The isomorphism `R ⧸ ann y ≃ S` induced by `φ` carries the degree induced by `y` on
@@ -347,10 +347,10 @@ theorem map_quotientAnnihilatorTmulOneEquiv (y : R₁) (k : ℕ) :
         exact Submodule.smul_mem _ c hx) ?_ hx
     intro p q a b hpq ha hb
     rw [quotientAnnihilatorTmulOneEquiv_mk_tmul, ← hpq]
-    exact tmul_mem_tensorGrading (Ideal.mk_mem_quotientGrading ha) hb
+    exact tmul_mem_tensorGrading (Submodule.mem_map_of_mem ha) hb
   · rw [tensorGrading_le_iff]
     rintro p q _ b hpq ⟨a, ha, rfl⟩ hb
-    refine ⟨Ideal.Quotient.mk _ (a ⊗ₜ[ℝ] b), Ideal.mk_mem_quotientGrading ?_, by simp⟩
+    refine ⟨Ideal.Quotient.mk _ (a ⊗ₜ[ℝ] b), Submodule.mem_map_of_mem ?_, by simp⟩
     rw [← hpq]
     exact tmul_mem_tensorGrading ha hb
 
