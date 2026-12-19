@@ -31,7 +31,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.F3UnitChainsTotalTardiness
 open F3UnitChainsLateJobs (IsSchedule)
 
 /-!
-# FLOW SHOP `F3|p_ij=1;chains|ΣT_i` is NP-complete
+# Reduction from SAT to FLOW SHOP `F3|p_ij=1;chains|ΣT_i`
 
 There are three machines `M₁, M₂, M₃` in a flow shop and `n` jobs. Each job `i` consists of three
 operations `O_i1, O_i2, O_i3` with unit processing times (`p_ij = 1`); `O_ij` is processed on
@@ -49,15 +49,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
+Membership in NP is proved in `CSLibExt.Complexity.NPComplete.F3UnitChainsTotalTardinessMemNP`.
 -/
-
-/-- **FLOW SHOP `F3|p_ij=1;chains|ΣT_i` belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted f3UnitChainsTotalTardiness_mem_NP :
-    f3UnitChainsTotalTardinessDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FLOW SHOP `F3|p_ij=1;chains|ΣT_i`.** The reduction is polynomial-time and
 preserves the decision on every bit string.
