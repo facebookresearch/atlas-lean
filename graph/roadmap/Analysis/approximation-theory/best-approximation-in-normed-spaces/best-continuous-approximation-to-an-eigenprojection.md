@@ -22,6 +22,13 @@ At an isolated eigenvalue a continuous cutoff gives $P_a$ exactly. At a point wh
 
 - [The spectrum of a self-adjoint operator from its interval projections](../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that the spectral projection $E(\{a\})$ of a self-adjoint operator is the orthogonal projection onto $\ker(A-aI)$ (posed as an exercise in Teschl, Problem 3.10, printed p. 111).
+- A page for the norm bounds of the bounded Borel functional calculus: $\|g(A)\|\le\sup_{\sigma(A)}|g|$, and $\|g(A)\|\ge c$ whenever $|g|\ge c$ on a Borel set $B$ with $E(B)\ne0$.
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=122), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.1, Theorem 3.7 and Corollary 3.8, (3.55)–(3.56), printed p. 110, for the spectral measure of a self-adjoint operator and the description of its spectrum by spectral projections.
