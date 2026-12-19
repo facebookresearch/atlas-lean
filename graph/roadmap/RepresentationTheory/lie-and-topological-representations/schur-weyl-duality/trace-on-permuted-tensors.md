@@ -7,7 +7,9 @@ $$
 =\prod_{m\ge1}\operatorname{tr}_V(g^m)^{i_m}.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Full cycle type of a permutation of a finite set, fixed points included](../../../GroupTheory/permutation-groups/symmetric-groups/permutation-cycle-type.md)
