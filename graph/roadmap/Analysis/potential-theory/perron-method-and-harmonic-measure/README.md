@@ -12,3 +12,4 @@
 - [Boundary values of the Perron envelope at barrier points](boundary-values-of-the-perron-envelope.md)
 - [Inverse capacitance of two shrinking holes in a grounded disk](capacitance-of-two-shrinking-holes-in-a-disk.md)
 - [Harmonic measure](is-harmonic-measure.md)
+- [Sharp deviation of exterior-disk harmonic measure from uniform measure](sharp-deviation-of-exterior-disk-harmonic-measure.md)
