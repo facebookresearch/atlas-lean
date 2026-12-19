@@ -14,14 +14,6 @@ For $(100,80,8)$ followed by $(100,50,3)$, marking all 20 missing before as even
 
 Remove the no-coupling hypothesis: suppose the two reports actually repeat the *same* single episode with the *same* unresolved outcome. Both marginal ranges have endpoints 0 and 1, but the difference must be zero. Pairing opposite endpoints would give contradictory labels to one episode.
 
-## Depends on
-
-- [Eligible, recorded and event counts](cohort-counts.md)
-
-## Proof depends on
-
-- [Eligible, recorded and event counts](cohort-counts.md)
-
 ## Sources
 
 - Horowitz and Manski, [*Nonparametric Analysis of Randomized Experiments With Missing Covariate and Outcome Data*](https://doi.org/10.1080/01621459.2000.10473902); [open version, §2.1, Theorem 1 and Corollary 1.1, pp. 4–5](https://eml.berkeley.edu/symposia/nsf99/papers/horowitz.pdf). The corollary crosses opposite bounds when the two marginals are unrestricted jointly. The counting proof above is the finite binary counterpart, not an application of random assignment to calendar periods.
