@@ -28,6 +28,8 @@ Algorithms for quantum computers and their analysis: Fourier sampling with the D
 - [Amplitude amplification](amplitude-amplification.md)
 - [Approximate quantum Fourier transform with Gaussian-rational gates](approximate-quantum-fourier-transform-with-gaussian-rational-gates.md)
 - [Reversible modular adder](reversible-modular-adder.md)
+- [Reversible plain adder and subtractor with linearly many gates](reversible-plain-adder-and-subtractor-with-linearly-many-gates.md)
+- [Reversible comparison with a constant](reversible-comparison-with-a-constant.md)
 - [Reversible modular multiplication by a constant unit](reversible-modular-multiplication-by-a-constant-unit.md)
 - [Shor per-outcome probability bound (asymptotic source form)](shor-per-outcome-probability-bound.md)
 - [Shor period finding: outcome distribution and order recovery](shor-period-finding-outcome-distribution-and-order-recovery.md)
