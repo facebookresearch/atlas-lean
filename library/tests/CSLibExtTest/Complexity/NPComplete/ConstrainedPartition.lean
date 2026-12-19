@@ -44,14 +44,13 @@ example : constrainedPartitionDec (bitEncode (([1, 2, 3], 0, [1], 1) :
 
 -- Edge case: `a₀` may lie on the `A \ A'` side (`a₀ ∉ A'`), and elements of `S` outside `A'`
 -- count as lying on the same side as `a₀`.
-example : constrainedPartitionDec (bitEncode (([1, 2, 3], 0, [1], 1) :
-    ConstrainedPartitionInstance)) = true := by
-  have hw : WellFormed (([1, 2, 3], 0, [1], 1) : ConstrainedPartitionInstance) := by
-    unfold WellFormed; decide
-  have hf : ConstrainedPartitionFeasible (([1, 2, 3], 0, [1], 1) :
-      ConstrainedPartitionInstance) :=
-    ⟨{2}, by decide, by decide, by decide⟩
-  simp [constrainedPartitionDec, bitDecode_bitEncode, hw, hf]
+example :
+    let i : ConstrainedPartitionInstance := ([1, 2, 3], 0, [1], 1)
+    let A' : Finset ℕ := {2}
+    i.2.1 ∉ A' ∧ (∀ a ∈ i.2.2.1, a ∉ A') ∧ A' ⊆ Finset.range i.1.length ∧
+      ∑ a ∈ A', i.1.getD a 0 = ∑ a ∈ Finset.range i.1.length \ A', i.1.getD a 0 ∧
+      i.2.2.2 ≤ (i.2.2.1.toFinset.filter fun a => (a ∈ A' ↔ i.2.1 ∈ A')).card := by
+  decide
 
 -- Edge case: empty `A` is malformed and rejected.
 example : constrainedPartitionDec (bitEncode (([], 0, [], 1) :

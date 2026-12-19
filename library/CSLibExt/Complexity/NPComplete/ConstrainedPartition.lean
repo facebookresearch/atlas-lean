@@ -39,7 +39,7 @@ canonical encoding of quadratic length in the input size.
 For NP-hardness, binary `PARTITION` (`Partition.partitionDec`) reduces to `constrainedPartitionDec`
 by stripping empty (zero-weight) frames from the input list with a finite-state scan: malformed
 inputs map to the empty string (rejected), all-zero or empty lists map to the feasible instance
-`([1, 1], 0, [0], 1)`, and nonempty positive lists `A'` map to `(A', 0, [0], 1)`, where the side
+`([1, 1], 0, [0], 1)`, and nonempty positive lists `as` map to `(as, 0, [0], 1)`, where the side
 constraint holds automatically for every partition.
 
 Source: derived here, for CONSTRAINED PARTITION from P. Crescenzi and V. Kann (eds.),
