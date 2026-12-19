@@ -6,6 +6,7 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Bicomplexes, total complexes and tensor products](bicomplexes-total-complexes-and-tensor-products/README.md)
 - [Cofree complexes, limits and colimits of complexes](cofree-complexes-and-limits-of-complexes/README.md)
 - [Short complexes and their homology](short-complexes-and-their-homology/README.md)
+- [Chain maps and morphisms of homological complexes](chain-maps-of-homological-complexes.md)
 - [Finite homology and Euler characteristics](finite-homology-and-euler-characteristics/README.md)
 - [Embeddings of shapes, extensions and truncations of complexes](embeddings-truncations-and-shapes/README.md)
 - [Chevalley–Eilenberg complexes](chevalley-eilenberg-complexes/README.md)
