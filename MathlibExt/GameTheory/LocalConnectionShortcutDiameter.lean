@@ -20,7 +20,7 @@ Only the deviating player's link purchases change. The graph is undirected, so t
 can shorten distances to players other than its other endpoint. This concerns equilibrium
 diameter, not the social-cost or price-of-anarchy conclusion of the textbook theorem.
 
-Source: Éva Tardos and Tom Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf), in Nisan et al., *Algorithmic Game Theory*, Cambridge University Press, 2007, §19.2.1 (finite-player purchase and distance costs) and §19.2.3, Theorem 19.5, pp. 490–491 (endpoint-shortcut argument for a square-root diameter bound). The parity-sensitive estimate, its all-price correction, the sufficient price threshold, and the four-player equilibrium check are proved here.
+Source: Éva Tardos and Tom Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf), in Nisan et al., *Algorithmic Game Theory*, Cambridge University Press, 2007, §19.2.1 (finite-player purchase and distance costs) and §19.2.3, Theorem 19.5, pp. 490–491 (endpoint-shortcut argument for a square-root diameter bound). The parity-sensitive estimate, its all-price correction, and the sufficient price threshold are proved here; the four-player equilibrium check is in the test module.
 -/
 
 @[expose] public section

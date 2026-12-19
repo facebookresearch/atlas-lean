@@ -14,7 +14,7 @@ import Mathlib.Tactic
 
 /-! # A four-player equilibrium where the rounding matters
 
-Source: Éva Tardos and Tom Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf), in Nisan et al., *Algorithmic Game Theory*, Cambridge University Press, 2007, §19.2.3, Theorem 19.5, pp. 490–491, for the diameter question. The four-player example, its complete deviation check, and the low-price specialization are proved here.
+Source: Éva Tardos and Tom Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf), in Nisan et al., *Algorithmic Game Theory*, Cambridge University Press, 2007, §19.2.3, Theorem 19.5, pp. 490–491, for the diameter question, and p. 489, where the chapter notes (pointing to Exercise 19.3) that for α < 1 the complete graph is the only equilibrium (not read; unverified). The four-player example and its complete deviation check are proved here; the low-price specialization is derived here from `endpoint_shortcut_bound`.
 -/
 
 open MathlibExt.GameTheory.LocalConnection Finset SimpleGraph
