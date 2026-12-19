@@ -10,15 +10,18 @@ LICENSE file in the root directory of this source tree.
 # OREDANGO is NP-complete
 
 Source:
-T. Takahata, N. Minamikawa and T. Okuno, "Computational complexity and integer programming
-formulation of the Oredango puzzle", arXiv:2503.10393 (2025) (Section 1, rules (a)-(d) and
-Theorem 1.1).
+T. Takahata, N. Minamikawa and T. Okuno, "Computational Complexity and Integer Programming
+Formulation of the Oredango Puzzle", arXiv:2503.10393 (2025) (Section 1, rules (a)-(d) and
+Theorem 1.1). In the source a skewer may also join diagonally adjacent circles (Section 1,
+Figure 1, p. 2); NP-hardness of the side-adjacent form defined by `OredangoDefs.SideAdjacent` is
+derived here (`oredangoDec_npHard`).
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.OredangoDefs
+import CSLibExt.Complexity.NPComplete.Oredango.Hardness
+import CSLibExt.Complexity.NPComplete.Oredango.Membership
 
 @[expose] public section
 
@@ -38,10 +41,11 @@ skewer at most one circle with an integer. QUESTION: can some circles be colored
 (d) in any column of the grid, no three consecutive circles have the same color?
 In rows and columns, cells without circles are skipped.
 
-This is the Oredango Decision Problem of Takahata, Minamikawa and Okuno, who prove Oredango
-ASP-complete (Theorem 1.1): the problem of finding another solution beyond `k` given ones is
-NP-complete for every `k ≥ 0`, and `k = 0` is this decision problem. Membership in NP: the
-coloring is a certificate.
+This is the Oredango Decision Problem of Takahata, Minamikawa and Okuno restricted to side-adjacent
+skewers (in the source a skewer may also join diagonally adjacent circles, Section 1, Figure 1,
+p. 2). Takahata, Minamikawa and Okuno prove Oredango ASP-complete (Theorem 1.1): the problem of
+finding another solution beyond `k` given ones is NP-complete for every `k ≥ 0`, and `k = 0` is
+the decision problem.
 
 The cells are pairs `(row, column)` with `row < m` and `column < n`. Each skewer is listed as its
 circles in order along the skewer, together with its integer, if any, as a flag and a value (the
@@ -50,22 +54,33 @@ cells. A coloring is a map `black` from cells to `Bool`. Three circles are conse
 when they lie in that row in increasing columns with no circle of the row strictly between
 the first and second or between the second and third; columns likewise.
 
-Encoding: the instance is decoded from a bitstring with the repository's
-canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
-bitstrings decoding to malformed instances, are no-instances.
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
 
 NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
 (`Cslib.CookLevin.PolyManyOneRed`).
+
+Membership (`Oredango/Membership.lean`): a certificate consists of a strictly lexicographically
+sorted list of colored circles together with the color list along each skewer, verified in
+polynomial time with a linear certificate length bound.
+
+Hardness (`Oredango/Hardness.lean`): NP-hardness of the side-adjacent form is derived here by
+composing the repository's SAT to 3-COLOR reduction (`Cslib.Complexity.Karp.reduceCol`) with a
+direct reduction from 3-COLOR using only side-adjacent skewers of one circle and of three circles
+(lengths 0 and 2). In Takahata, Minamikawa and Okuno (2025, Section 2), skewers may also be
+diagonal (Section 1, Figure 1, p. 2) and the 1-in-3SAT reduction outputs diagonal skewers in its
+G1 gadget (Section 2.2, Figure 6, p. 5), so Theorem 1.1 does not cover this side-adjacent form.
 -/
 
 /-- **OREDANGO is NP-complete.** Source: Takahata, Minamikawa and Okuno (2025), Theorem 1.1. -/
-public theorem_wanted oredango_npComplete :
+public theorem oredango_npComplete :
     oredangoDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
       ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
         L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L oredangoDec
+          Cslib.CookLevin.PolyManyOneRed L oredangoDec :=
+  ⟨oredangoDec_mem_NP, oredangoDec_npHard⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Oredango
