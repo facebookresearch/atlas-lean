@@ -76,7 +76,6 @@ public theorem_wanted derangement_excedance_cycle_sum_neg_two (n : ℕ) (hn : 1 
           (X ^ excedanceCount n σ * (-2) ^ σ.cycleType.card : ℤ[X]) =
       -2 * X * (-(2 ^ (n - 1)) * X - 2 ^ (n - 1) * X ^ (n - 1) + (X + 1) ^ n)
 
-
 /-! ### Exponential generating functions (Theorems 6-35, Corollaries 12-44)
 
 Throughout, `R` is a commutative `ℚ`-algebra and `x q : R` (take `R = ℚ[x, q]` for the
@@ -286,29 +285,6 @@ public theorem_wanted rCyclePermEGF_cycleCount_eq {R : Type*} [CommRing R] [Alge
       PowerSeries.subst L (PowerSeries.exp R) = permExcedanceCycleEGF (IsRCyclePerm r) x 1 →
       permExcedanceCycleEGF (fun n σ => IsRCyclePerm r n σ ∧ cycleQuotientCount σ = k) x 1 =
         ((k.factorial : ℚ)⁻¹) • L ^ k
-
-/-- **Cycle-weighted exponential formula for $r$-cycle permutations.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, $x, q \in R$, and let $r \ge 2$ be a natural number. For a permutation
-$\sigma$ of $\{0, \dots, n-1\}$ write $e(\sigma)$ for its number of excedances (indices $i$ with
-$\sigma(i) > i$) and $c(\sigma)$ for its number of cycles, fixed points included, and let
-$A_{r-1}(x) = \sum_{\sigma \in S_{r-1}} x^{e(\sigma)}$. Call $\sigma$ an $r$-cycle permutation
-when every cycle of $\sigma$, fixed points included, has exactly $r$ elements, and let
-$A^{(r)}(q,x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} u^n/n! \in R[[u]]$,
-the inner sum over the $r$-cycle permutations $\sigma$ of $\{0, \dots, n-1\}$. Then
-$$A^{(r)}(q,x,u) = \exp\left(\frac{q\, x\, A_{r-1}(x)\, u^r}{r!}\right),$$
-where $\exp$ of a series with zero constant term is its substitution into the exponential series.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 23 (`jis-2025-25.5.7-thm-23`). -/
-public theorem_wanted rCyclePermEGF_q_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x q : R) (r : ℕ) (hr : 2 ≤ r) :
-    permExcedanceCycleEGF (IsRCyclePerm r) x q =
-      PowerSeries.subst
-        (PowerSeries.C q * (PowerSeries.C (((r.factorial : ℚ)⁻¹) •
-          (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) *
-          PowerSeries.X ^ r))
-        (PowerSeries.exp R)
 
 /-- **Excedance and cycle polynomial of permutations with k cycles, all of length r.** Let $R$ be
 a commutative ring, let $x, q \in R$, let $r \ge 2$ and let $n, k \ge 0$. For a permutation
