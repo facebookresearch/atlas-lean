@@ -4,7 +4,7 @@ A σ-algebra on $X$ is countably generated if some countable family of subsets o
 
 ## Idea
 
-On the natural numbers the singleton sets form a countable generating family. Taking their countable unions recovers every subset, far more sets than there were generators.
+The singletons generate the σ-algebra of all subsets of $\mathbb N$: each subset is a countable union of its singletons. The family of generators is countable even though the σ-algebra is not.
 
 ## Statements
 

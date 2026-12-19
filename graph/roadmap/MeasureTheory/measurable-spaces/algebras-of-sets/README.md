@@ -4,7 +4,7 @@ A family of subsets of $X$ is an algebra of sets if it contains the empty set, c
 
 ## Idea
 
-These tests use binary unions, not the countable unions required of a σ-algebra.
+The finite and cofinite subsets of $\mathbb N$ form an algebra of sets. They do not form a σ-algebra: the even numbers are a countable union of singletons but are neither finite nor cofinite.
 
 ## Statements
 

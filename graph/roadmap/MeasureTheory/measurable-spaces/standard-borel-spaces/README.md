@@ -9,3 +9,7 @@ The measurable structure is given in advance. The topology need only exist; choo
 ## Statements
 
 - [A Polish topology realising a measurable space](a-polish-topology-realising-a-measurable-space.md) — `StandardBorelSpace`.
+
+## In Mathlib
+
+- [The Borel isomorphism theorem gives a measurable isomorphism between any two uncountable standard Borel spaces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Constructions/Polish/Basic.lean#L1205 "PolishSpace.measurableEquivOfNotCountable").

@@ -1,6 +1,6 @@
 # Removing an adjoined top measurably
 
-Let $X$ be a linearly ordered space with the order topology and its Borel σ-algebra. In the ordered space formed by adjoining a new greatest element to $X$, the subspace of points other than this extra element is measurably equivalent to $X$, by removing the inclusion tag in one direction and including in the other.
+Let $X$ be a linearly ordered space with the order topology and its Borel σ-algebra. Adjoin a new greatest element $\top$ to $X$, and give the result its order topology and Borel σ-algebra. The set of points other than $\top$, with the subspace σ-algebra, is measurably equivalent to $X$: each point goes to the element of $X$ it came from, and the inverse is the inclusion.
 
 ## Idea
 
