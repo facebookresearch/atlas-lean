@@ -38,20 +38,23 @@ local notation "Mask" m "," w => Fin m → Fin w → Option Bool
 /-- **Remaining literals.** Collect the free positions (`none`) in a restricted term.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. The restriction model is local. -/
+§7.8, Problem 7.4(2), pp. 270–271. The cited passage does not treat random restrictions;
+this notion of a restricted term is defined here. -/
 def free (r : Block w) : Finset (Fin w) := univ.filter fun j => r j = none
 
 /-- **Surviving term.** No literal is fixed false; a width-zero survivor is forced true.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. This survival criterion is local. -/
+§7.8, Problem 7.4(2), pp. 270–271. The cited passage does not treat random restrictions;
+this survival criterion is defined here. -/
 def live (r : Block w) : Bool := decide (∀ j, r j ≠ some false)
 
 /-- **Evaluate after restriction.** Complete free slots from `x`, respecting all fixed slots,
 and OR the `m` conjunctions of width `w`. Empty conjunctions are true; the empty DNF is false.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. Disjointness is assumed here. -/
+§7.8, Problem 7.4(2), pp. 270–271. The cited passage does not treat random restrictions;
+this evaluation of a restricted disjoint DNF is defined here. -/
 def eval (r : Mask m,w) (x : Fin m → Fin w → Bool) : Bool :=
   decide (∃ i, ∀ j, (r i j).getD (x i j) = true)
 
@@ -80,7 +83,7 @@ private theorem forced_eq (r : Block w) : forced r = true ↔ ∀ j, (r j).getD 
 
 /-- **Semantic constants.** A restriction is constantly true precisely when some block has
 only true-fixed variables. It is constantly false precisely when every block has a false-fixed
-variable. In the remaining case the all-false and all-true fillings give different answers.
+variable.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.3, Theorem 7.29, p. 237, concerns fooling shallow circuits. The exact restricted-function
@@ -112,7 +115,8 @@ def weight (u : ℚ) : Option Bool → ℚ
 /-- **Weighted sum.** Average a statistic `f` with finite weights `p`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.3, p. 237. This sum expresses finite restriction laws here. -/
+§7.4.3, p. 237. The cited passage does not treat random restrictions; this weighted sum
+for finite restriction laws is defined here. -/
 def avg {X : Type} [Fintype X] (p f : X → ℚ) : ℚ := ∑ x, p x * f x
 
 /-- **Independent restrictions.** Multiply the per-slot weights over all positions in all
@@ -140,7 +144,8 @@ private theorem norm_row (u : ℚ) : ∑ r : Block w, row u r = 1 := by
 restrictions sum to one and are nonnegative, also when `m` or `w` is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4.3, p. 237. The restriction measure is constructed here. -/
+§7.4.3, p. 237. The cited passage does not treat random restrictions; the restriction
+measure and its normalization are derived here. -/
 theorem probability_law (u : ℚ) (hu : u ∈ Set.Icc (0 : ℚ) 1) :
     (∑ r : Mask m,w, law u r) = 1 ∧ ∀ r : Mask m,w, 0 ≤ law u r := by
   constructor
@@ -184,9 +189,8 @@ private theorem linear_row (u A B z : ℚ) :
 
 /-- **Joint generating function of surviving widths.** Give a surviving term of width `h` in
 block `i` a marker `y i * (z i)^h`, and a killed term the marker one. The expected product is
-exactly the product of the block polynomials below. In particular the live-width polynomial of
-one term is `((1-u)/2+u*z)^w`: its coefficients count the possibilities for free positions and
-true-fixed remaining slots. A forced term is a live term of width zero, not a killed term.
+exactly the product over blocks of `1 - ((1-u)/2+u)^w + y i * ((1-u)/2+u*z i)^w`. A forced
+term is a live term of width zero, not a killed term.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.3, Theorem 7.29, p. 237, fools bounded-depth circuits; §7.8, Problem 7.4(2), pp. 270–271,
@@ -332,10 +336,11 @@ theorem completion (r : Mask m,w) :
   simp only [expect_sub_distrib, Fintype.expect_const, single, monoTerm]
 
 /-- **First moment.** Completing the restriction fairly recovers the original Tribes acceptance
-in expectation at every legal free probability. The conditional value need not be constant.
+in expectation at every legal free probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. The restriction moment is local. -/
+§7.8, Problem 7.4(2), pp. 270–271. The cited passage does not treat random restrictions;
+this first-moment identity is derived here. -/
 theorem mean_completion (u : ℚ) (hu : u ∈ Set.Icc (0 : ℚ) 1) :
     avg (law u) (fun r : Mask m,w => 𝔼 x, if eval r x then (1 : ℚ) else 0) =
       1 - (1 - (1 / 2 : ℚ) ^ w) ^ m := by
