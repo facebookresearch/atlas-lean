@@ -16,8 +16,8 @@ import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.Cl
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.Karp.CliqueVerify
 import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ScanIterate
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.DeriveFintype
 
@@ -69,40 +69,10 @@ set_option autoImplicit false
 
 namespace MetaMathlibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategies
 
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan scan_length_le isPolyTime_iter)
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.Karp (pairs adjBits)
-open Cslib.Complexity.DenseSAT.Converter (delimit_eq bitEncode_cons bitEncode_eq_flatMap
-  length_bitEncode_list)
-
-/-! ### Iterated finite-state scans -/
-
-private theorem scan_length_le {Q : Type} (step : Q → Bool → Q × List Bool)
-    (finish : Q → List Bool) (φ : Q → ℕ)
-    (hstep : ∀ q b, (step q b).2.length + φ (step q b).1 ≤ φ q + 1)
-    (hfin : ∀ q, (finish q).length ≤ φ q) (q : Q) (l : List Bool) :
-    (scan step finish q l).length ≤ l.length + φ q := by
-  induction l generalizing q with
-  | nil => simpa [scan] using hfin q
-  | cons b l ih =>
-    have h1 := ih (step q b).1
-    have h2 := hstep q b
-    simp only [scan, List.length_append, List.length_cons]
-    omega
-
-/-- A scan iterated as often as three times the length of its start, between two
-polynomial-time maps, is polynomial-time, if one pass adds at most a constant to the length. -/
-private theorem isPolyTime_iter {init ex : List Bool → List Bool} (hi : IsPolyTime init)
-    (he : IsPolyTime ex) {Q : Type} [Finite Q] (st : Q → Bool → Q × List Bool)
-    (fi : Q → List Bool) (q : Q) (c : ℕ)
-    (hc : ∀ l, (scan st fi q l).length ≤ l.length + c) :
-    IsPolyTime (fun x => ex ((scan st fi q)^[3 * (init x).length + 1] (init x))) := by
-  have hit := (polyScan st fi q).iterate (3 * c) (fun l => by
-    rw [length_bitEncode_list, length_bitEncode_list]
-    have := hc l
-    omega)
-  have h := (hi.comp hit).comp he
-  simpa [Function.comp_def, length_bitEncode_list] using h
+open Cslib.Complexity.DenseSAT.Converter (delimit_eq bitEncode_cons bitEncode_eq_flatMap)
 
 /-! ### The walker
 
