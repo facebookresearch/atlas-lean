@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/polymer-molecular-mass/dispersity-ge-one.md"}], "id": "af_99ba49262a1bc92f8df02d82", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/amounts-and-stoichiometry/polymer-molecular-mass/dispersity-ge-one.md"}], "id": "af_99ba49262a1bc92f8df02d82", "object": [{"location": {"declaration": "Domains.Chemistry.PolymerMolarMassAverages.molarMassAverages_one_le_dispersity_and_eq_one_iff"}}]}
