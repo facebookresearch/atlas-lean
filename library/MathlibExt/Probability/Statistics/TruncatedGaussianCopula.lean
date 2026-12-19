@@ -258,10 +258,12 @@ theorem bridge_zero (a b : ℝ) : bridge a b 0 = 0 := by simp [bridge, sigmaA, s
 /-- The sample zero fraction is an unbiased estimate of `Φ(fⱼ(c))`. This justifies the
 moment used before applying the inverse normal CDF, not unbiasedness of that inverse. -/
 theorem IsCopulaLaw.mean_zeroFraction {p n : ℕ} (hn : 0 < n) {P f S}
-    [IsProbabilityMeasure P] (h : IsCopulaLaw (p := p) P f S) (j : Fin p) {c : ℝ} (hc : 0 < c) :
+    (h : IsCopulaLaw (p := p) P f S) (j : Fin p) {c : ℝ} (hc : 0 < c) :
     ∫ u : Fin n → Fin p → ℝ,
       ((Finset.univ.filter fun i => observe c (u i j) = 0).card : ℝ) / n
       ∂(Measure.pi fun _ => P) = cdf (gaussianReal 0 1) (f j c) := by
+  -- `P` is a probability measure: a transform of it has the standard normal law.
+  have : IsProbabilityMeasure P := (h.marginal j).isProbabilityMeasure_iff.mpr inferInstance
   let A : Set (Fin p → ℝ) := {z | observe c (z j) = 0}
   have hA : MeasurableSet A := by
     simpa only [A, observe_eq_zero_iff hc] using
