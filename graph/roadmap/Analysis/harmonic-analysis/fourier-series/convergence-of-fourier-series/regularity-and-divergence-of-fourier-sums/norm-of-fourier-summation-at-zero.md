@@ -12,7 +12,7 @@ $$
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Supremum norm of a continuous map on a compact space](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/supremum-norm.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
@@ -21,7 +21,7 @@ $$
 - [A constant left factor in an interval integral](constant-left-factor-in-an-interval-integral.md): for linearity over the complex numbers.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): apply this to $fD_N$ for normalized Lebesgue measure on $(0,2\pi]$.
 - [Pointwise bound by the uniform norm](pointwise-bound-by-the-uniform-norm.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the continuous approximations to the sign of the kernel.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the continuous approximations to the sign of the kernel.
 
 ## Sources
 

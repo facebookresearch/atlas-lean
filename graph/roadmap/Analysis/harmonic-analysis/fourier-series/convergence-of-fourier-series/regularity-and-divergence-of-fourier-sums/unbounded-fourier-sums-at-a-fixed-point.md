@@ -17,7 +17,7 @@ is a dense $G_\delta$ in $X$: it is a countable intersection of open sets and me
 ## Proof depends on
 
 - [Norm of the Fourier partial sum functional at zero](norm-of-fourier-summation-at-zero.md)
-- [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](../../riemann-lebesgue-lemma/dirichlet-kernels-test-the-circle-coefficient-norm.md): only the divergence of the normalized integral of the absolute value is needed.
+- [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](../../fourier-coefficients/riemann-lebesgue-lemma/dirichlet-kernels-test-the-circle-coefficient-norm.md): only the divergence of the normalized integral of the absolute value is needed.
 - [Translation of a Lebesgue interval integral](translation-of-a-lebesgue-interval-integral.md): the substitution $s=t+x$ shifts the endpoints to $x$ and $2\pi+x$.
 - [A constant left factor in an interval integral](constant-left-factor-in-an-interval-integral.md): pull out $e^{ikx}$ in the translated coefficient.
 - [The integral over one period is independent of the starting point](integral-over-a-period.md): reset the shifted integral to $[0,2\pi]$ by periodicity.
