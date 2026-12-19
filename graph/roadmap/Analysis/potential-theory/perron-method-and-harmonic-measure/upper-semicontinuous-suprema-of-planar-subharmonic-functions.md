@@ -7,7 +7,7 @@ For a finite family, $v$ is subharmonic. For an infinite family, $v$ is subharmo
 ## Depends on
 
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): subharmonicity here means upper semicontinuity and comparison on each closed disc contained in the open set.
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the comparison test, a real function harmonic inside the disc and continuous on its closure that majorizes the boundary values must majorize the interior values.
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): in the comparison test, a real function harmonic inside the disc and continuous on its closure that majorizes the boundary values must majorize the interior values.
 
 ## Proof depends on
 
