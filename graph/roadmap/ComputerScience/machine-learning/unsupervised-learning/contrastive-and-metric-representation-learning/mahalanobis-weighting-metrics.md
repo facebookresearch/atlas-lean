@@ -17,7 +17,7 @@ Here $\|\cdot\|_2$ is the Euclidean norm. The matrix of the quadratic form is $M
 
 ## Depends on
 
-- [Singular values of a linear map](../../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md)
+- [Singular values of a linear map](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/singular-values.md)
 - [Score](../../supervised-learning/pairwise-metric-learning/score.md): the quadratic score with matrix $M^\top M$.
 
 ## Proof depends on

@@ -20,7 +20,7 @@ The index used in the proceedings penalty for $M\in\mathcal M$ is $d_M=\lceil q(
 ## Depends on
 
 - [Mahalanobis weightings of unit spectral norm](mahalanobis-weighting-metrics.md)
-- [Frobenius norm](../../../../Analysis/partial-differential-equations/hessian-estimates-for-the-equation/frobenius-norm.md)
+- [Frobenius norm](../../../../Analysis/partial-differential-equations/elliptic-equations/hessian-estimates-for-the-equation/frobenius-norm.md)
 - [Squared Frobenius norm](../../../../Probability/linear-models-multivariate/principal-component-analysis/frob-sq-eq-norm-sq.md)
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
 
