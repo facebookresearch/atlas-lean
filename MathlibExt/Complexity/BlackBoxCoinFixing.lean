@@ -95,9 +95,10 @@ theorem roster_bound {X R : Type*} [Fintype X] [Fintype R] (m : ℕ)
   simpa [B, Set.toFinset_ofPred, mul_pow, pow_mul (4 : ℕ)] using hc
 
 /-- **One deterministic roster works on every input.** Let `X` be a finite input set, `R` a
-nonempty finite set of equally likely coins, and `a x r` a Boolean prediction of `f x`. At each
-input at least two thirds of coins are correct. If $|X|16^m<18^m$, some single roster of `2m`
-coins has correct majority everywhere; the roster need not contain distinct coins.
+nonempty finite set of equally likely coins, and `a x r` a Boolean prediction of `f x`. Assume
+that at each input at least two thirds of coins are correct. If $|X|16^m<18^m$, some single
+roster of `2m` coins has correct majority everywhere; the roster need not contain distinct
+coins.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.7.1, Definition 7.65 and Proposition 7.66, pp. 261–262. The source uses pointwise
@@ -229,8 +230,8 @@ free input wires; only advice and coins become constants. The output is the majo
 inlined copies.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.7.1, pp. 261–262, uses nonuniform reconstruction. This fixed-roster threshold circuit and its
-exact cost are constructed here. -/
+§7.7.1, pp. 261–262, uses nonuniform reconstruction. This fixed-roster threshold circuit is
+constructed here. -/
 def fixed [Finite I] [Finite Z] [Finite R] {n : ℕ} (a : Net w Unit (I ⊕ Z ⊕ R) Unit)
     (t : Net w Empty (Fin w) Unit)
     (z : Z → Bool) (r : Fin n → R → Bool) : Net w Empty I Unit :=
@@ -288,10 +289,11 @@ noncomputable def gap {S : Type} [Fintype S] {w : ℕ} (g : S → Fin w → Bool
 
 /-- **Worst-case hardness rules out a distinguisher.** Fix a Boolean target `f` on `l` bits,
 a generator `g` for that target on a finite seed space, and a reconstruction circuit
-`a`. Whenever an oracle test has signed gap strictly over `ε`, a *single* advice string makes
-`a` correct on each input on at least two thirds of its uniform coins. Suppose every closed
-circuit of size at most `s` fails somewhere on `f`. Then any closed test `t` for which one
-threshold and $12(l+1)$ copies of the test-inlined reconstruction fit in `s` has gap at most `ε`.
+`a`. Assume that whenever an oracle test has signed gap strictly over `ε`, a *single* advice
+string makes `a` correct on each input on at least two thirds of its uniform coins. Suppose
+every closed circuit of size at most `s` fails somewhere on `f`. Then any closed test `t` for
+which one threshold and $12(l+1)$ copies of the test-inlined reconstruction fit in `s` has gap
+at most `ε`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.7.1, Proposition 7.66, p. 262. The book gives an asymptotic nonuniform hardness transfer for
