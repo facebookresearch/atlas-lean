@@ -31,10 +31,13 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 
 - [Quasicontinuous extension criterion on an open set](quasicontinuous-extension-criterion-on-an-open-set.md): converts quasi-everywhere vanishing of a quasicontinuous representative on the exterior into the zero-boundary condition.
 - [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md): the ordinary average representative agrees with the given whole-space class Lebesgue-almost everywhere.
+- [Zero extension preserves the first-order Sobolev norm](zero-extension-preserves-sobolev-norm.md)
+- [Sobolev representative from ball averages](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-points-of-sobolev-functions/sobolev-representative-from-ball-averages.md)
 
 ## Expansion
 
-Supply the quasicontinuous ball-average representative and its uniqueness up to capacity zero (Theorems 4.31 and 4.27), and the fact that capacity-zero sets are Lebesgue-null (Lemma 4.9) for the whole-space identification in Theorem 4.37 (pp. 117–118).
+
+The zero-extension theorem gives the isometric embedding of $W^{1,p}_0(\Omega)$ into $W^{1,p}(\mathbb R^n)$. Complete the proof using the quasicontinuous ball-average representative (Theorem 4.31) and uniqueness of quasicontinuous representatives up to capacity zero (Theorem 4.27). Use Lemma 4.9 to pass from exterior vanishing outside a capacity-zero set to exterior vanishing Lebesgue-almost everywhere, so the identification with the zero extension holds on all of $\mathbb R^n$.
 
 ## Sources
 
