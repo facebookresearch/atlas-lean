@@ -13,10 +13,16 @@ A good expansion of this node links each result it uses: Weak homotopy equivalen
 ## Depends on
 
 - [CW complexes](../cw-complex.md)
+- [Weak homotopy equivalence: a map f: X → Y inducing isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for all n ≥ 0 and all basepoints x_0](weak-homotopy-equivalence.md)
 
 ## Proof depends on
 
 - [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
+- [A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected](cw-pair-high-cells-connected.md)
+- [Change-of-basepoint isomorphism](../../../not-yet-classified/basepoint-change/change-basepoint-mul-equiv.md)
+- [Compact subsets of CW complexes lie in finite subcomplexes](cw-compact-subset-finite-subcomplex.md)
+- [Inductive cell-attaching step for CW approximation](cw-approximation-cell-attaching-step.md)
+- [Attaching $k$-cells preserves lower-degree injectivity and surjectivity on homotopy groups](cw-cell-attaching-preserves-low-homotopy.md)
 
 ## Sources
 
