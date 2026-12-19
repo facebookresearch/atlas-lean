@@ -11,19 +11,20 @@ r_d(x)=\begin{cases}
 \end{cases}
 $$
 
-Here $h^*:\mathcal X\to\{1,\ldots,K\}$ is a posterior argmax classifier for the law of $Y$ and a conditional law of $X$ given $Y$: a measurable map with $p_{h^*(x)}(x)=M(x)$ for almost every $x$ under the law of $X$, where ties among maximizing labels may be broken by any such measurable choice. Thus the rule reports a most probable label even at equality with the threshold. The value of $h^*$ is not reported on rejected inputs. The rule is specified up to sets of probability zero under the law of $X$.
+Fix an order on the labels. For the chosen conditional distribution of $Y$ given $X$ under this joint law, take $h^*(x)$ to be the first label $k$ in that order with $p_k(x)=M(x)$. This fixes the measurable label map even when several labels maximize the posterior. The rule reports $h^*(x)$ at $M(x)=1-d$ but reports no label on rejected inputs. The rule is specified up to sets of probability zero under the law of $X$.
 
 ## Depends on
 
 - [Error, rejection and risk in selective classification](selective-classification-risk.md)
 - [Regular conditional distribution (kernel form)](../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
-- [Posterior argmax classifier](../../supervised-learning/bayes-classifier/is-posterior-argmax.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
-None.
+- [Existence of a posterior argmax classifier](../../supervised-learning/bayes-classifier/exists-is-posterior-argmax.md)
 
 ## Sources
 
+- Label tie convention: the first-maximizer construction in the proof of `exists_isPosteriorArgmax` in `library/CSLibExt/MachineLearning/Generative/BayesClassifier.lean`.
 - H. Narasimhan, A. K. Menon, W. Jitkrittum and S. Kumar, [*Plugin estimators for selective classification with out-of-distribution detection*](https://proceedings.iclr.cc/paper_files/paper/2024/file/d78d68cae595fabadd187b583ee8708e-Paper-Conference.pdf), ICLR 2024 proceedings, §3.1, p. 4, Lemma 3.1 for the accepted label and (6) for the strict rejection test, with $d=c_{\mathrm{in}}/(1-c_{\mathrm{in}})$.
 - Original rule: C. K. Chow, [*On optimum recognition error and reject tradeoff*](https://doi.org/10.1109/TIT.1970.1054406), IEEE Transactions on Information Theory 16(1) (1970), §§II–III (not read; unverified).
