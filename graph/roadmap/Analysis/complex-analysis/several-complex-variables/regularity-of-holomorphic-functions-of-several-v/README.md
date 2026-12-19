@@ -1,5 +1,6 @@
 # Regularity of holomorphic functions of several variables
 
+- [A local maximum of the modulus forces constancy in several complex variables](a-local-maximum-of-the-modulus-forces-constancy-in-several-variables.md)
 - [Holomorphic functions of several variables are continuously differentiable](cont-diff-on-one-of-differentiable-on-pi.md)
 - [Two holomorphic corrections to the normal coordinate of a hypersurface](two-holomorphic-corrections-to-the-normal-coordinate-of-a-hypersurface.md)
 - [Holomorphy and the coordinate Cauchy–Riemann equations on an open set](holomorphy-and-the-coordinate-cauchy-riemann-equations-on-an-open-set.md)
