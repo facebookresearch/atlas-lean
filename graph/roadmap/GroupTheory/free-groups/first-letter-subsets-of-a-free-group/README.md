@@ -6,7 +6,10 @@ Let $S$ be a set with decidable equality. For a signed letter $a$ (a generator i
 
 Cancel the first letter of a nonempty reduced word. The suffix is empty or starts with a letter other than the inverse of the deleted one. These two possibilities account for the original point and the remaining first-letter sets in the orbit formula.
 
-Source: Mathlib, [FreeGroup.Orbit.duplicate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/Orbit.lean#L74 "FreeGroup.Orbit.duplicate").
+Sources:
+
+- Main statement: Mathlib, [FreeGroup.startsWith](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/Orbit.lean#L31 "FreeGroup.startsWith").
+- Idea: Mathlib, [FreeGroup.Orbit.duplicate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/Orbit.lean#L74 "FreeGroup.Orbit.duplicate").
 
 ## Statements
 

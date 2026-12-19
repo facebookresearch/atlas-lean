@@ -6,7 +6,10 @@ Let $\mathcal G$ be a nonempty connected groupoid, so all its arrows are inverti
 
 Choose tree paths from the base vertex to the other vertices. A generating edge gives a loop by following the tree to its start, traversing the edge, then returning along the tree. The edges not used by the tree supply a free basis.
 
-Source: Mathlib, [IsFreeGroupoid.SpanningTree.endIsFree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/NielsenSchreier.lean#L239 "IsFreeGroupoid.SpanningTree.endIsFree").
+Sources:
+
+- Main statement: Mathlib, [IsFreeGroupoid.endIsFreeOfConnectedFree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/NielsenSchreier.lean#L317 "IsFreeGroupoid.endIsFreeOfConnectedFree").
+- Idea: Mathlib, [IsFreeGroupoid.SpanningTree.endIsFree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/NielsenSchreier.lean#L239 "IsFreeGroupoid.SpanningTree.endIsFree").
 
 ## Statements
 
