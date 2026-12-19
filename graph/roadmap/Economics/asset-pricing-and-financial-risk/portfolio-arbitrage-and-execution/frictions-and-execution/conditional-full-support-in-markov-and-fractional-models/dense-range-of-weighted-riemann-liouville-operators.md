@@ -16,7 +16,7 @@ The two choices of $(\gamma, \beta)$ give the operators $L_1$ and $L_2$ of the s
 
 - [The beta integral in terms of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-beta-relation.md)
 - [Weierstrass approximation theorem on the unit interval](../../../../../Biology/population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
-- [Dominated convergence theorem](../../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Proof
 
