@@ -21,7 +21,7 @@ $\operatorname{Pic}(V)_n$ for the subgroup of elements of $\operatorname{Pic}(V)
 
 As $k$ contains $n$ distinct $n$-th roots of $1$, the choice of a primitive one identifies $\mu_n$
 with the constant sheaf $\mathbb{Z}/n\mathbb{Z}$, and
-[first cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
+[first cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
 identifies $H^1(V_{\mathrm{et}}, \mathbb{Z}/n\mathbb{Z})$ with
 $\operatorname{Hom}_{\mathrm{cont}}(\pi_1(V, P), \mathbb{Z}/n\mathbb{Z})$; so 2 also gives a bijection
 as in 1, and in either form the two groups have the same number of elements.
@@ -61,7 +61,7 @@ and $D$ is principal, $D = \operatorname{div}(h)$, exactly when $g h^{-n}$ is a 
 when $g$ is an $n$-th power. So $D \mapsto g$ is an isomorphism of groups from
 $\operatorname{Pic}(V)_n$ onto the classes of the $g$ with étale normalization, and the
 classification of Galois coverings by continuous homomorphisms from $\pi_1(V, P)$
-([The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+([The étale fundamental group and first étale cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
 item 2) gives the bijection of 1.
 
 In particular the class of $g$ modulo $K^{\times n}$ has the order of the class of $D$, and by Kummer
@@ -78,7 +78,7 @@ class has exact order $n$.
 
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for varieties over a field
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(V, P)$ and the identification of $H^1$ with homomorphisms from it
 - [Kummer Exactness](../etale-cohomology/small-etale-torsion-coefficients/kummer-exactness.md), for
   the Kummer sequence on the small étale site and its exactness
@@ -99,7 +99,7 @@ class has exact order $n$.
   for the Galois $K$-algebras with group $\mathbb{Z}/n\mathbb{Z}$ and the degree of $K(g^{1/n})$
 - [Purity for Kummer coverings of a nonsingular variety](purity-for-kummer-coverings.md),
   for the criterion of étaleness
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for the classification of the Galois coverings of $V$ with group $\mathbb{Z}/n\mathbb{Z}$ by the
   continuous homomorphisms $\pi_1(V, P) \to \mathbb{Z}/n\mathbb{Z}$ (its item 2), in the proof of 1
   and in passing between the two forms

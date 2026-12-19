@@ -18,7 +18,7 @@ Decompose into: (1) representability of the diagonal of $\mathcal{Y}$ from an fp
 ## Depends on
 
 - [Quotient stack of a smooth groupoid or smooth group scheme is algebraic](quotient-stack-of-a-smooth-groupoid-is-algebraic.md)
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md)
 - [Is Artin Stack](../fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on

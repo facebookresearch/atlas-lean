@@ -26,7 +26,7 @@ This node is still to be broken down at two steps. A good expansion states and l
 - a page, resting on a settled source, comparing the intersection numbers of divisors of the steps,
   defined over a perfect field through divisors that intersect properly, with the intersection numbers
   of line bundles of
-  [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/intersection-numbers-of-nef-line-bundles.md);
+  [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md);
 - a page, resting on a settled source, for the passage from an arbitrary field $k$ to an algebraic
   closure $\bar{k}$ in this statement: the abelian variety $A_{\bar{k}}$, the divisor $D_{\bar{k}}$ and
   its self-intersection number.
@@ -34,7 +34,7 @@ This node is still to be broken down at two steps. A good expansion states and l
 ## Depends on
 
 - [Abelian scheme](../../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
-- [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
+- [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md),
   for intersection numbers
 
 ## Proof depends on

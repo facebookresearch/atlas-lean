@@ -45,7 +45,7 @@ alone counts the rank, not geometric points.
   line bundle on a fibre
 - [Theorem of the cube, theorem of the square and the seesaw principle](rigidity-line-bundles-and-duality/theorem-of-the-cube.md), for
   $n_A^* L \cong L^{n^2}$ when $L$ is symmetric
-- [Intersection numbers and Riemann–Roch for nef line bundles](../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
+- [Intersection numbers and Riemann–Roch for nef line bundles](../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md),
   for the projection formula 5, which gives $((n_A^* D)^g) = \deg(n_A) (D^g)$
 - [Finite morphisms are the proper locally quasi-finite morphisms](../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of the kernel when $f$ is fibrewise an isogeny, and of $n_A$: both are proper

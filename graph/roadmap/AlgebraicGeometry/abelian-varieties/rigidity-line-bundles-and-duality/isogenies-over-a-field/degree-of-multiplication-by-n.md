@@ -28,7 +28,7 @@ $\deg(n_A) = n^{2g}$.
   for $D$
 - [Theorem of the cube, theorem of the square and the seesaw principle](../theorem-of-the-cube.md),
   for $n_A^* L \cong L^{\otimes n^2}$ for a symmetric $L$ (its item 4)
-- [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/intersection-numbers-of-nef-line-bundles.md),
+- [Intersection numbers and Riemann–Roch for nef line bundles](../../../birational-geometry/positivity-of-line-bundles/intersection-numbers-of-nef-line-bundles.md),
   for the projection formula (its item 5)
 - [Positivity of the self-intersection of a very ample divisor on an abelian variety](self-intersection-of-a-very-ample-divisor.md),
   for $(D^g) > 0$

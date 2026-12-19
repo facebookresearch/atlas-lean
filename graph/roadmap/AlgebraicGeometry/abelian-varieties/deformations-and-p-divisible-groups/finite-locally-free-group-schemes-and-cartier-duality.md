@@ -44,7 +44,7 @@ isogeny with $\operatorname{Ker}(f)^D$ (van der Geer–Moonen, Theorem (7.5)).
 
 ## Depends on
 
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md), for the
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md), for the
   fppf sheaves of the statement
 - [The topology induced on an over category](../../../CategoryTheory/sites-and-sheaves/functors-of-sites-and-pullback/topology-on-an-over-category.md),
   for the fppf site of schemes over $S$

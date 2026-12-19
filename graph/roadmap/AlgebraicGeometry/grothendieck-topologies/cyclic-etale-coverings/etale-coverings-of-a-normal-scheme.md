@@ -28,7 +28,7 @@ This node is still to be broken down. A good expansion states and links:
   extensions;
 - the passage from 1 to 2 through the classification of finite étale coverings by finite sets with a
   continuous action of $\pi_1$
-  ([The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+  ([The étale fundamental group and first étale cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   its item 1); 2 is also stated directly in SGA 1, I: by Proposition 10.1 the connected components of
   a scheme étale and separated over $V$ are integral, with function fields finite and separable over
   $K$; by Corollaire 10.2 such a scheme is finite over $V$ exactly when it is the normalization of
@@ -39,7 +39,7 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md), for
   finite étale coverings
-- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
+- [The étale fundamental group and first étale cohomology with finite coefficients](../etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md),
   for $\pi_1(V, a)$
 
 ## Sources
