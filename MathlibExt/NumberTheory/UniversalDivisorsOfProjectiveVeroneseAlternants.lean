@@ -37,7 +37,7 @@ private lemma excess (x q : ℕ) : 0 ≤ ((x : ℤ) - q) * ((x : ℤ) - q - 1) :
   · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
   · exact mul_nonneg (by omega) (by omega)
 
-private lemma balanced {α : Type*} [Fintype α] (n m : ℕ) (_hm : 0 < m) (c : α → ℕ)
+private lemma balanced {α : Type*} [Fintype α] (n m : ℕ) (c : α → ℕ)
     (sz : Fintype.card α = m) (tot : ∑ i, c i = n) :
     least n m ≤ ∑ i, tri (c i) ∧
       ((∑ i, tri (c i)) = least n m ↔ ∀ i, c i = n / m ∨ c i = n / m + 1) := by
@@ -389,7 +389,6 @@ private lemma levelInfo {p n : ℕ} (hp : p.Prime) (k : ℕ) (v : Fin n → ℤ 
       (level hp k v h = least n (m p k) ↔
         ∀ q, occ hp k v h q = n / m p k ∨ occ hp k v h q = n / m p k + 1) := by
   apply balanced
-  · exact Nat.zero_lt_of_lt (mLarge hp k)
   · exact Fintype.card_fin _
   · dsimp only [occ, occupancy]; rw [sum_card_fiberwise_eq_card_filter]; simp
 
@@ -519,7 +518,7 @@ private lemma ctest {n p : ℕ} (hp : p.Prime) (k : ℕ) {v : Fin n → ℤ × �
   exact filter_congr fun i _ => cls_spec hp k (hv i) hz
 
 /--
-**The universal divisor of a projective Veronese alternant.** Take $n\ge2$ distinct rational
+**The universal divisor of a projective Veronese alternant.** Take $n$ distinct rational
 points $[a_i:b_i]$ of $\mathbf P^1$, with coprime integral coordinates for each point. Let
 $D_n$ be the positive gcd, over all such choices, of
 $$\left|\det\left(a_i^j b_i^{\,n-1-j}\right)_{1\le i\le n,\,0\le j<n}\right|.$$
@@ -533,8 +532,7 @@ $D_{13}=2^{31}3^{16}5^8 7^5 11$.
 
 Source: Jonathan Pila, [Point-counting and applications](https://swc-math.github.io/aws/2023/2023PilaNotes.pdf#page=20), Appendix, Proposition A.1, p. 19, and “An arithmetic lower bound,” p. 20. The projective fixed divisor and its local sharpness are derived here.
 -/
-public theorem universal_divisors_of_projective_veronese_alternants (n : ℕ)
-    (_hn : 2 ≤ n) :
+public theorem universal_divisors_of_projective_veronese_alternants (n : ℕ) :
     let delta (x y : ℤ × ℤ) : ℤ := y.1 * x.2 - x.1 * y.2
     let D (v : Fin n → ℤ × ℤ) : ℕ :=
       (Matrix.projVandermonde (fun i => (v i).1) (fun i => (v i).2)).det.natAbs
