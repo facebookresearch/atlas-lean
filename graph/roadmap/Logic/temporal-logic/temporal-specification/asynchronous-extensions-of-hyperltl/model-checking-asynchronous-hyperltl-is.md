@@ -11,13 +11,15 @@ Model checking finite transition systems against asynchronous HyperLTL sentences
 
 ## Proof depends on
 
-None.
+- [Model checking asynchronous HyperLTL reduces to truth in second-order arithmetic](model-checking-asynchronous-hyperltl-reduces-to-second-order-arithmetic.md)
+- [Truth in second-order arithmetic reduces to model checking asynchronous HyperLTL with a universal trajectory](second-order-arithmetic-reduces-to-model-checking-universal-trajectory-hyperltl.md)
 
 ## Expansion
 
-*Upper bound.* A polynomial-time translation maps a pair $(\mathcal T, \varphi)$ to a sentence of second-order arithmetic: a trace $\sigma$ is coded by the set $\{\langle i, p\rangle \mid p \in \sigma(i)\}$ through Cantor's pairing function, a formula $\alpha_{\mathrm{trc}}$ checks that a set codes a trace of $\mathcal T$, and trace quantifiers, pointer assignments and trajectories become set quantifiers. For finite-state satisfiability one also quantifies over a code of a finite transition system.
-
-*Lower bound.* A polynomial-time translation maps sentences of second-order arithmetic to pairs of a fixed transition system and an A-AHLTL sentence. A trace encodes the set $\{n \mid \# \in \sigma(n)\}$, and numbers are encoded by traces encoding singletons, so trace quantifiers mimic first- and second-order quantifiers; a further proposition implements multiplication, and a proposition $\dagger$ alternating on every trace gives access to the trajectory (Remark 2). The lower bound for E-AHLTL follows from that for A-AHLTL. For finite-state satisfiability, an A-AHLTL sentence $\alpha_m$ pins down the traces of the fixed system up to projection, so finite-state satisfiability of $\alpha_m \wedge \varphi$ is equivalent to model checking. A good expansion adds pages for second-order arithmetic and its set of true sentences, which the statement uses, and for the two translations of the proof (the coding of traces by sets and the encoding of second-order quantifiers by trace quantifiers, with Remark 2 of the source).
+- Prove that a sentence of second-order arithmetic can quantify over codes of finite transition systems and state that the coded system satisfies a given asynchronous HyperLTL sentence (used without proof in Regaud and Zimmermann, proof of Theorem 5, citing Regaud and Zimmermann, "The Complexity of Generalized HyperLTL with Stuttering and Contexts" (GandALF 2025), Theorem 6.3).
+- Prove that for the finite transition system $\mathcal T_0$ whose traces are exactly the traces over $\{\#, \dagger\}$ and the traces over $\{\$, \dagger\}$ along each of which $\dagger$ alternates, some sentence $\alpha_m$ of asynchronous HyperLTL with a universal trajectory quantifier, using further propositions, has every model projecting onto $\{\#, \$, \dagger\}$ to the traces of $\mathcal T_0$ (used without proof in Regaud and Zimmermann, proof of Theorem 5, citing Regaud and Zimmermann, "The Complexity of Generalized HyperLTL with Stuttering and Contexts" (GandALF 2025), Theorem 6.1).
+- Prove that from each sentence $\varphi'$ produced by the [universal-trajectory reduction to model checking $\mathcal T_0$](second-order-arithmetic-reduces-to-model-checking-universal-trajectory-hyperltl.md) one can compute a sentence with a universal trajectory quantifier in prenex normal form that is satisfied by some finite transition system exactly when $\mathcal T_0 \models \varphi'$ (stated without proof in Regaud and Zimmermann, proof of Theorem 5).
+- Prove that truth in second-order arithmetic reduces to finite-state satisfiability of asynchronous HyperLTL sentences with an existential trajectory quantifier (stated without proof in Regaud and Zimmermann, Theorem 5).
 
 ## Sources
 
