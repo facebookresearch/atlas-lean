@@ -16,10 +16,6 @@ For $F = 0$ this is the random-mating formula $s\,pq\,[h + p(1 - 2h)]/\bar w$, a
 $s\,pq/\bar w$, the haploid change for relative fitness $1 + s$. The identity follows by expanding
 $p' = [(p^2 + Fpq)(1 + s) + pq(1 - F)(1 + hs)]/\bar w$, using $p^2 + Fpq + pq(1 - F) = p$.
 
-## Depends on
-
-- [Genotype frequencies of an inbred individual](genotype-frequencies-under-inbreeding.md)
-
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Section V.2, equation (V-2), p. 219 (the genotype frequencies), and Section V.14,
