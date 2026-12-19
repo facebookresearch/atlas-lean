@@ -33,9 +33,14 @@ is the block length and tends to infinity along the family. The asymptotic bound
 
 ## References
 
-* Venkatesan Guruswami, Atri Rudra, "Explicit codes achieving list decoding capacity:
-  error-correction with optimal redundancy", arXiv:cs/0511072v2 (version of 8 October 2007),
-  Theorems 4.3 and 4.4.
+* [Venkatesan Guruswami, Atri Rudra, *Explicit codes achieving list decoding capacity:
+  error-correction with optimal redundancy*, arXiv:cs/0511072v2 (version of 8 October 2007),
+  Theorems 4.3 and 4.4][guruswami2007explicitv2]; journal version:
+  [IEEE Transactions on Information Theory 54(1) (2008)][guruswami2008explicit]
+  (not read; unverified).
+* [Venkatesan Guruswami, Atri Rudra, *Explicit capacity-achieving list-decodable codes*,
+  Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006),
+  pp. 1–10][guruswami2006capacity] (not read; unverified).
 -/
 
 namespace Cslib.CodingTheory.FoldedReedSolomon
@@ -76,17 +81,32 @@ the library's canonical encoding: a natural number in binary, a pair as the self
 encoding of its first component followed by the encoding of its second, and a list as the
 concatenation of the self-delimited encodings of its entries.
 
-The source does not prove the exponents of the running time and of the list size uniformly in
-$R$, nor the lower bound on $s(\varepsilon)$: its main theorem (arXiv:cs/0511072v2,
-Theorem 4.4) bounds both by $(N/\varepsilon^2)^{O(\varepsilon^{-1}\log(1/R))}$ and the
-alphabet size by $(N/\varepsilon^2)^{O(1/\varepsilon^2)}$, for block length $N$, and its proof
-takes the folding parameter $O(1/\varepsilon^2)$.
+Theorem 4.4 of the source (arXiv:cs/0511072v2) states the running time and the list size as
+$(N/\varepsilon^2)^{O(\varepsilon^{-1}\log(1/R))}$, with exponents that depend on $R$, and the
+alphabet size as $(N/\varepsilon^2)^{O(1/\varepsilon^2)}$, for block length $N$; its proof takes
+the folding parameter $O(1/\varepsilon^2)$. The source's Theorem 4.3 gives, for every
+$0 < \delta \le 1$, integer $t \ge 1$ and $0 < R < 1$, folded Reed–Solomon codes with folding
+parameter $m = O(t/\delta)$ and rate at least $R$, list decoded from a
+$1 - (1 + \delta) R^{t/(t+1)}$ fraction of errors in time $(Nm)^{O(t)}$, with lists of size at
+most $(Nm)^{O(t)}$, over alphabets of size $(Nm)^{O(m)}$. Since
+$R^{t/(t+1)} \le R + 1/(t + 1)$ for $0 < R < 1$, the choice $t = \lceil 2/\varepsilon \rceil$ and
+$\delta = \min(1, \varepsilon/2)$, which does not depend on $R$, reaches the fraction
+$1 - R - \varepsilon$ with $m = O(1/\varepsilon^2)$, running time and list size
+$(Nm)^{O(1/\varepsilon)}$ and alphabet size $(Nm)^{O(1/\varepsilon^2)}$, with constants that do
+not depend on $R$ (derived here). Neither theorem states a lower bound on the folding parameter,
+and the source bounds the running time of its decoding algorithm, not of a machine in the model
+and encoding above: the exact statement above remains to be proved.
 
-Source: Venkatesan Guruswami, Atri Rudra, "Explicit codes achieving list decoding capacity:
-error-correction with optimal redundancy", arXiv:cs/0511072v2, version of 8 October 2007
-(Theorem 4.4: codes of rate at least $R$ list decoded from a $1 - R - \varepsilon$ fraction of
-errors, with the bounds recalled above; Theorem 4.3: the folded codes and bounds that its proof
-instantiates). -/
+Source: [Venkatesan Guruswami, Atri Rudra, *Explicit codes achieving list decoding capacity:
+error-correction with optimal redundancy*, arXiv:cs/0511072v2, version of 8 October
+2007][guruswami2007explicitv2] (Theorem 4.4: codes of rate at least $R$ list decoded from a
+$1 - R - \varepsilon$ fraction of errors, with the bounds recalled above; Theorem 4.3: the folded
+codes and bounds recalled above, which its proof instantiates and from which the choice of
+parameters above is derived). Journal version:
+[IEEE Transactions on Information Theory 54(1) (2008)][guruswami2008explicit]
+(not read; unverified). Preliminary version: [Venkatesan Guruswami, Atri Rudra, *Explicit
+capacity-achieving list-decodable codes*, Proceedings of the 38th Annual ACM Symposium on Theory
+of Computing (STOC 2006), pp. 1–10][guruswami2006capacity] (not read; unverified). -/
 public theorem_wanted achieves_list_decoding_capacity :
     ∃ (s : ℝ → ℕ) (a b c : ℝ → ℝ),
       (fun ε => (s ε : ℝ)) =Θ[𝓝[>] 0] (fun ε => 1 / ε ^ 2) ∧
