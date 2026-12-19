@@ -11,6 +11,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Exact pair of maps and exact sequences of groups](exact-sequence-groups.md)
 - [Baer's criterion for injective modules](baer-criterion.md)
 - [Range of a linear map as a subspace of its target](range-linear-map.md)
+- [Kernel of a linear map as a submodule of its source](kernel-linear-map.md)
 - [Quotient module](quotient-module.md)
 - [First isomorphism theorem for modules](first-isomorphism-theorem-modules.md)
 - [Torsion submodule](torsion-submodule.md)
