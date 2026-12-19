@@ -14,8 +14,8 @@ public import Mathlib.Probability.ConditionalProbability
 /-!
 # Event probability within a score bin as a mixture over sites
 
-For a binary label (`true` represents `1`), a finite-range site and a finite-range score
-taking values in `[0,1]`, and a positive-mass score bin, the conditional event probability
+For a binary label (`true` represents `1`), a finite-range site, any measurable real score,
+and a positive-mass score bin, the conditional event probability
 is the sum of the within-bin site weights times the site-and-bin conditional event rates.
 The index contains exactly the positive-mass joint cells, so the rates are indexed only by
 those cells. The measurable event, site fibres, and score supply the standard measurability
@@ -43,7 +43,7 @@ open MeasureTheory ProbabilityTheory
 namespace MathlibExt.ComputerScience.ScoreBinMixture
 
 /-- **Event probability within a score bin as a mixture over sites.** For a binary label
-(`true` represents `1`), a finite-range site and a finite-range score taking values in `[0,1]`, and
+(`true` represents `1`), a finite-range site, any measurable real score `S : Ω → ℝ`, and
 a positive-mass score bin, the conditional event probability is the sum of the within-bin site
 weights times the site-and-bin conditional event rates. The index `I` contains exactly the
 positive-mass joint cells, so the rates `r` are indexed only by those cells. The measurable event,
@@ -62,18 +62,14 @@ public theorem event_probability_eq_sum_site_weight_mul_rate
     (Y : Ω → Bool) (G : Ω → Γ) (S : Ω → ℝ)
     (hY : MeasurableSet {ω | Y ω = true})
     (hG : ∀ g, MeasurableSet {ω | G ω = g}) (hS : Measurable S)
-    (hGfinite : (Set.range G).Finite) (hSfinite : (Set.range S).Finite)
-    (hSbounds : ∀ ω, S ω ∈ Set.Icc (0 : ℝ) 1)
-    (s : ℝ) (hs : 0 < Q {ω | S ω = s})
+    (hGfinite : (Set.range G).Finite)
+    (s : ℝ) (_hs : 0 < Q {ω | S ω = s})
     (I : Finset Γ) (hI : ∀ g, g ∈ I ↔ 0 < Q {ω | G ω = g ∧ S ω = s}) :
     let w : I → ℝ := fun g => (Q[|{ω | S ω = s}]).real {ω | G ω = g.1}
     let r : I → ℝ := fun g =>
       (Q[|{ω | G ω = g.1 ∧ S ω = s}]).real {ω | Y ω = true}
     (Q[|{ω | S ω = s}]).real {ω | Y ω = true} = ∑ g : I, w g * r g := by
   simp only
-  have _ := hSfinite
-  have _ := hSbounds
-  have _ := hs
   have hB : MeasurableSet {ω | S ω = s} := hS (measurableSet_singleton s)
   have hA : ∀ g : Γ, MeasurableSet {ω | G ω = g ∧ S ω = s} :=
     fun g => (hG g).inter hB

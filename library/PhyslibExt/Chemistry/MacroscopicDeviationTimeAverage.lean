@@ -444,11 +444,13 @@ private theorem deviation_mean {D : ℕ} (H : Matrix (Fin D) (Fin D) ℂ)
     rw [hkoff α β (Finset.mem_filter.mp hβ).2, Complex.ofReal_re]
   simpa only [hlimit, w, c, Pm] using h
 
-/-- Let the energy shell be `EuclideanSpace ℂ (Fin D)` with `0 < D`, and let `H` be a Hermitian
-matrix with orthonormal eigenbasis `φ` and real eigenvalues `E`, so `H *ᵥ φ α = E α • φ α`.
-Assume `H` has no resonances: `E α - E β = E α' - E β'` only if `α = α'` and `β = β'`, or
-`α = β` and `α' = β'` (in particular the eigenvalues are pairwise distinct). Let `P` be an
-orthogonal projection (`P * P = P`, `P` Hermitian) of rank `d`, with matrix elements
+/-- Let the energy shell be `EuclideanSpace ℂ (Fin D)` with `0 < D`, and let `H` be a complex
+matrix with orthonormal eigenbasis `φ` and real eigenvalues `E`, so `H *ᵥ φ α = E α • φ α`
+(which already implies `H` is Hermitian). Assume `H` has no resonances: `E α - E β = E α' - E β'`
+only if `α = α'` and `β = β'`, or `α = β` and `α' = β'` (in particular the eigenvalues are
+pairwise distinct). Let `P` be an orthogonal projection (`P * P = P`, `P` Hermitian) and `d : ℕ`
+any natural number (giving reference value `d / D`, specializing to the dimension fraction when
+`d` is the rank of `P`), with matrix elements
 `Pm α β = ⟪φ α, P φ β⟫`, and let
 `F = (⨆ α ≠ β, ‖Pm α β‖ ^ 2) + ⨆ α, (re (Pm α α) - d / D) ^ 2`, where the first supremum is `0`
 when `D = 1` (a real supremum over an empty index). For a unit vector `ψ₀`, let
@@ -469,14 +471,14 @@ Journal H 35 (2010), 201–237), Section 2.3, equations (72)–(78), with the bo
 in the numbering of the translation, arXiv:1003.2133v2; S. Goldstein, J. L. Lebowitz,
 R. Tumulka and N. Zanghì, *Long-time behavior of macroscopic quantum systems*, The European
 Physical Journal H 35 (2010), 173–200, equations (15)–(20). -/
-public theorem timeAverage_macroscopicDeviation_of_noResonances {D : ℕ} (hD : 0 < D)
-    (H : Matrix (Fin D) (Fin D) ℂ) (hH : H.IsHermitian)
+public theorem timeAverage_macroscopicDeviation_of_noResonances {D : ℕ} (_hD : 0 < D)
+    (H : Matrix (Fin D) (Fin D) ℂ)
     (φ : OrthonormalBasis (Fin D) ℂ (EuclideanSpace ℂ (Fin D))) (E : Fin D → ℝ)
     (hφ : ∀ α, H *ᵥ (φ α).ofLp = (E α : ℂ) • (φ α).ofLp)
     (hRes : ∀ α β α' β' : Fin D, E α - E β = E α' - E β' →
       (α = α' ∧ β = β') ∨ (α = β ∧ α' = β'))
     (P : Matrix (Fin D) (Fin D) ℂ) (hPidem : P * P = P) (hPherm : P.IsHermitian)
-    {d : ℕ} (hd : P.rank = d)
+    {d : ℕ}
     (ψ₀ : EuclideanSpace ℂ (Fin D)) (hψ₀ : Quantum.FiniteState.IsNormalized ψ₀) :
     let Pm : Fin D → Fin D → ℂ := fun α β => inner ℂ (φ α) (WithLp.toLp 2 (P *ᵥ (φ β).ofLp))
     let F : ℝ := (⨆ p : {p : Fin D × Fin D // p.1 ≠ p.2}, ‖Pm p.1.1 p.1.2‖ ^ 2) +
@@ -494,7 +496,6 @@ public theorem timeAverage_macroscopicDeviation_of_noResonances {D : ℕ} (hD : 
           ∑ α, ∑ β with β ≠ α, ‖c α‖ ^ 2 * ‖c β‖ ^ 2 * ‖Pm α β‖ ^ 2 ≤ F
     := by
   classical
-  have _ := And.intro hD (And.intro hH hd)
   dsimp only
   refine ⟨?_, ?_, ?_⟩
   · simpa only [WithLp.ofLp_toLp] using first_mean H φ E hφ hRes P hPidem hPherm ψ₀
