@@ -1,6 +1,6 @@
 # Intuitionistic modal logics CK and IK
 
-Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md) with primitive necessity $\Box$ and possibility $\Diamond$. They differ in the axioms for possibility and its interaction with necessity. Their models have an intuitionistic information order as well as a modal accessibility relation; the [classical pointwise semantics](../kripke-semantics/satisfies.md) does not interpret these logics. Even formulas without $\Diamond$ can distinguish extensions of CK.
+Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md) with primitive necessity $\Box$ and possibility $\Diamond$. They differ in the axioms for possibility and its interaction with necessity. Their models have an intuitionistic information order as well as a modal accessibility relation; the [classical pointwise semantics](../kripke-semantics/satisfies.md) does not interpret these logics. Even formulas without $\Diamond$ can distinguish extensions of CK.
 
 ## Syntax and proof systems
 
