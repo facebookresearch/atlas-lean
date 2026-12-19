@@ -163,6 +163,82 @@ theorem sampleComplexity_zero (n : ℕ) (q : ℝ≥0) (hq : q ≤ 1) :
   refine le_antisymm (sInf_le ?_) bot_le
   exact ⟨0, ⟨fun _ => PMF.pure (fun _ => false), fun _ => zero_le⟩, by simp⟩
 
+/-- **The polynomial-sample question for trace reconstruction.** Let $q \in [0, 1]$ be a deletion
+probability and $\delta \in [0, \infty]$. A trace of a binary word $x \in \{0,1\}^n$ deletes each
+bit of $x$ independently with probability $q$ and lists the remaining bits in their order, without
+their positions. The proposition that there is a real constant $C$ such that, for every
+sufficiently large $n$, some natural number $T \le n^C$ admits a function $f$ from $T$-tuples of
+finite binary lists to $\{0,1\}^n$ with
+$\mathbb{P}[f(\tilde U^1, \dots, \tilde U^T) = x] \ge 1 - \delta$ for every
+$x \in \{0,1\}^n$, where $\tilde U^1, \dots, \tilde U^T$ are independent traces of $x$.
+Equivalently, the least such $T$, written $T(n)$, satisfies $T(n) \le n^C$ for all
+large $n$, where $T(n) = \infty$ when no $T$ admits such an $f$.
+
+The function $f$ is deterministic. A trace has at most $n$ bits, so the values of $f$ on longer
+lists do not matter. The difference $1 - \delta$ is truncated at $0$, so for $\delta \ge 1$ every
+$f$ meets the requirement. The question concerns $0 < q < 1$ and $0 < \delta < 1$; the
+definition also takes the other values of $q$ and $\delta$.
+
+Source claims: Batu, Kannan, Khanna and McGregor introduce the problem of reconstructing a string
+from independent traces of it, each obtained by deleting every symbol with probability $q$, and ask
+how many traces are needed to reconstruct it with high probability (T. Batu, S. Kannan, S. Khanna,
+A. McGregor, *Reconstructing strings from random traces*, SODA 2004, authors' copy, Abstract and
+Section 1, p. 1); Chase (Section 1, p. 1) and McGregor, Price and Vorotnikova (Section 1, p. 2 of
+the authors' copy) credit them with introducing it. Chase fixes $q, \delta \in (0, 1)$, takes $n$
+large and asks for the least number $T = T(n)$ of traces for which some function
+$f : (\{0,1\}^{\le n})^T \to \{0,1\}^n$ recovers every $x \in \{0,1\}^n$ from $T$ independent traces
+with probability at least $1 - \delta$ (Z. Chase, *New lower bounds for trace reconstruction*,
+arXiv:1905.03031v2, Section 1, p. 1). McGregor, Price and Vorotnikova note that for deletion
+probability $1/3$ it is not clear whether the least sufficient number of traces depends
+polylogarithmically, polynomially or exponentially on $n$ (A. McGregor, E. Price, S. Vorotnikova,
+*Trace reconstruction revisited*, ESA 2014, Section 1, p. 2 of the authors' copy).
+
+Source claims: For fixed $q, \delta \in (0, 1)$ there is $c = c(q, \delta) > 0$ such that, for
+$n = 4k + 3$ with $k \ge 1$, distinguishing $x_n = (01)^k 1 (01)^{k+1}$ from
+$y_n = (01)^{k+1} 1 (01)^k$ with probability at least $1 - \delta$ needs at least
+$c n^{3/2} / \log^7 n$ traces (Z. Chase, *New lower bounds for trace reconstruction*,
+arXiv:1905.03031v2, Theorem 1). In the other direction, every $n$-bit string can be recovered with
+high probability from $\exp(\widetilde O(n^{1/5}))$ traces (Z. Chase, *New upper bounds for trace
+reconstruction*, arXiv:2009.03296v3, Abstract; the preprint is unrefereed). The same author's
+*Separating words and trace reconstruction*, STOC 2021, pp. 21–31, Abstract (not read;
+unverified), is cited for this upper bound.
+
+Source claims: An unrefereed preprint claims a negative answer: for every fixed $q \in (0, 1)$ and
+every fixed success probability $s \in (0, 1]$, even randomized estimators need
+$n^{\Omega(\log \log n)}$ traces (OpenAI, *Quantitative lower bounds for trace reconstruction*,
+preprint of 24 September 2026, Abstract, Section 1 and Theorem 1.1). Another unrefereed
+preprint claims that a quasipolynomial number of traces suffices to reconstruct $n$-bit strings
+whenever the retention probability is at least inverse polylogarithmic in $n$ (A. Burudgunte,
+P. Valiant, H. Wang, *Quasipolynomial trace reconstruction*, arXiv:2607.04073v1, Abstract).
+
+Sources:
+- [T. Batu, S. Kannan, S. Khanna, A. McGregor, *Reconstructing strings from random traces*
+  (Abstract and Section 1, p. 1 of the authors' copy)][batu2004reconstructing]: the trace
+  reconstruction problem, which this work introduces.
+- [Z. Chase, *New lower bounds for trace reconstruction* (Section 1 and
+  Theorem 1)][chase2020lower]: the least number $T(n)$ of traces for which a deterministic $f$
+  recovers every $x \in \{0,1\}^n$ with probability at least $1 - \delta$, for fixed
+  $q, \delta \in (0, 1)$; asking whether $T(n) \le n^C$ for each such $q$ and $\delta$ is this
+  definition's formulation. Published in
+  *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 57(2) (2021), 627–643
+  (not read; unverified); the locators are those of arXiv:1905.03031v2.
+- [A. McGregor, E. Price, S. Vorotnikova, *Trace reconstruction revisited* (Section 1, p. 2 of the
+  authors' copy)][mcgregor2014trace]: whether the least sufficient number of traces is
+  polylogarithmic, polynomial or exponential in $n$, raised for deletion probability $1/3$.
+- [Z. Chase, *New upper bounds for trace reconstruction* (Abstract)][chase2022upper]: the
+  $\exp(\widetilde O(n^{1/5}))$ upper bound.
+- [Z. Chase, *Separating words and trace reconstruction* (Abstract)][chase2021separating]
+  (not read; unverified): cited for the same upper bound.
+- [OpenAI, *Quantitative lower bounds for trace reconstruction* (Abstract, Section 1 and
+  Theorem 1.1)][openai2026trace]: the claimed negative answer; unrefereed preprint.
+- [A. Burudgunte, P. Valiant, H. Wang, *Quasipolynomial trace reconstruction*
+  (Abstract)][burudgunte2026quasipolynomial]: the claimed quasipolynomial upper bound; unrefereed
+  preprint. -/
+@[expose] def PolynomialSampleQuestion (q : ℝ≥0) (hq : q ≤ 1) (δ : ℝ≥0∞) : Prop :=
+  ∃ C : ℝ, ∀ᶠ n : ℕ in Filter.atTop, ∃ T : ℕ, (T : ℝ) ≤ (n : ℝ) ^ C ∧
+    ∃ f : (Fin T → List Bool) → (Fin n → Bool), ∀ x : Fin n → Bool,
+      1 - δ ≤ reconstructionSuccess q hq (fun traces => PMF.pure (f traces)) x
+
 private theorem iidTuple_pure {α : Type*} [Fintype α] (k : ℕ) (a : α) :
     (PMF.pure a).iidTuple k = PMF.pure (fun _ => a) := by
   classical
