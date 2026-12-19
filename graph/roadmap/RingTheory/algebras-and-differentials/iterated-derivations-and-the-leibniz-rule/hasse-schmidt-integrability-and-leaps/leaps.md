@@ -18,7 +18,7 @@ None; this is a definition.
 
 ## Expansion
 
-Use strict inclusion of submodules, rather than failure of one arbitrarily chosen length-$(s-1)$ sequence to extend.
+Use strict inclusion of submodules, rather than failure of one arbitrarily chosen length-$(s-1)$ sequence to extend. The [extension lemma for spaced sequences](extending-spaced-sequences.md) shows how a fixed sequence supported in multiples of $m>1$ extends through the degrees before the next multiple of $m$. A worked leap witness still needs a derivation that admits a length-$(s-1)$ integral and no length-$s$ integral, not merely a shorter integral that fails to extend.
 
 ## Sources
 
