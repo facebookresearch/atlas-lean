@@ -1,15 +1,16 @@
 # Evaluating polynomials at nilpotent increments
 
-For a polynomial evaluated in a commutative ring algebra, a square-zero increment makes the first-order Taylor formula exact, even when the coefficients come from a commutative semiring. For polynomials with commutative ring coefficients, a nilpotent difference of inputs gives a nilpotent difference of values and preserves invertibility of a value. These last two statements do not require a square-zero increment.
+Let $R$ be a commutative semiring with identity, $S$ a commutative ring with identity equipped with an $R$-algebra structure, and $P\in R[T]$ with formal derivative $P'$, both evaluated in $S$ through the given map $R\to S$ on coefficients. If $x,h\in S$ and $h^2=0$, then $P(x+h)=P(x)+P'(x)h$ in $S$.
+
+## Idea
+
+Expanding $P(x+h)$ term by term, every power $h^k$ with $k\ge2$ vanishes, so only the constant and linear terms survive; no factorial is divided by, so the formula holds in every characteristic. For a nilpotent increment that is not square-zero the formula can fail: over $\mathbb Z/8$, moving the input of $T^2$ from $0$ to $2$ changes the value by the nonzero nilpotent $4$. What survives, for commutative ring coefficients, is that a nilpotent difference of inputs gives a nilpotent difference of values, and that a unit value stays a unit.
+
+## Statements
 
 - [Exact first-order evaluation at a square-zero increment](square-zero-increment.md)
 - [A nilpotent difference of inputs gives a nilpotent difference of polynomial values](nilpotent-difference.md)
 - [A unit polynomial value stays a unit under a nilpotent change of input](unit-values.md)
-
-## Related results
-
-- [First-order Taylor expansion of a polynomial](../../../../zeros-of-polynomials/taylor-expansion-and-double-roots/exists-unique-taylor-remainder.md)
-- [The units over a reduced ring are exactly its constant units](https://github.com/facebookresearch/atlas-lean/blob/ff543a49119bec722a59f724b0f4d049cfb95c51/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/units-and-nilpotents-in-multivariate-polynomials/constant-units.md)
 
 ## Sources
 

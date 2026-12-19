@@ -7,7 +7,6 @@ The unit hypothesis concerns a value in the target ring. It does not ask that $P
 ## Related results
 
 - [A nilpotent difference of inputs gives a nilpotent difference of polynomial values](nilpotent-difference.md)
-- [The units over a reduced ring are exactly its constant units](https://github.com/facebookresearch/atlas-lean/blob/ff543a49119bec722a59f724b0f4d049cfb95c51/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/units-and-nilpotents-in-multivariate-polynomials/constant-units.md), for units of a polynomial ring over a reduced base rather than units among the values of a polynomial.
 
 ## Sources
 
