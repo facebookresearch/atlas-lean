@@ -10,7 +10,7 @@ By contrast, the same paper proves satisfiability decidable for TE working in a 
 
 ## Depends on
 
-- [Transformer layers, numeric regimes and decoding conventions](transformer-layers-numeric-regimes-and-decoding-conventions.md)
+- [Rational attention and averaging over maxima](rational-attention.md): the rule for pooling tied maxima, not the precision convention.
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

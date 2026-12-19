@@ -22,7 +22,9 @@ The sources use different recognizer models; they are stated separately here and
 
 ## Background
 
-- [Transformer layers, numeric regimes and decoding conventions](../../transformers-and-language-models/transformer-layers-numeric-regimes-and-decoding-conventions.md): general transformer architecture, numeric precision, and autoregressive decoding conventions (this page specializes to formal-language encoder recognizers)
+- [Rational attention and averaging over maxima](../../transformers-and-language-models/rational-attention.md): a different tie rule from unique hard attention.
+- [Autoregressive decoding by a rational transformer](../../transformers-and-language-models/rational-autoregressive-decoding.md)
+- [Single-pass transformers with bounded precision](../../transformers-and-language-models/single-pass-bounded-precision-transformers.md)
 
 ## Sources
 
