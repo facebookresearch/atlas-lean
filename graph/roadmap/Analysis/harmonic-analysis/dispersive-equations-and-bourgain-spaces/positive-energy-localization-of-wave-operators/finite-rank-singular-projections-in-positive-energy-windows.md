@@ -16,10 +16,13 @@ In $L^2(\mathbb R^n)$ let $H_0=-\Delta$ and $H=H_0+V$ on $H^2(\mathbb R^n)$. Ass
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
 - [Riesz–Schauder theorem, kernel part](../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/finite-dimensional-ker.md): a compact projection has finite-dimensional range because its range is the eigenspace for eigenvalue one; the zero projection has zero range.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): choose a smooth compactly supported energy cutoff equal to one throughout the window. The spectral calculus then identifies the window projection with its product with this cutoff.
+- [Wave-operator ranges lie in the absolutely continuous subspace](wave-operator-ranges-lie-in-the-absolutely-continuous-subspace.md)
+- [Compact comparison of free and perturbed energy cutoffs](compact-comparison-of-free-and-perturbed-energy-cutoffs.md)
 
 ## Expansion
 
-Attach the reducing-range intertwining and pure absolute continuity of the free operator (Theorems 12.2 and 7.17), the identity $P_++P_-=I$ from (12.26), and compactness of the continuous calculus difference in Lemma 12.9 used on p. 291.
+
+The wave-range lemma supplies the vanishing of both wave terms after projection onto either singular spectral subspace, and the compact comparison transfers the free cutoff to the perturbed cutoff. Attach the free dilation-channel partition $P_++P_-=I$ from (12.26) and the separate wave-range prerequisites: reducing-range intertwining (Theorem 12.2) and pure absolute continuity of the free Laplacian (Theorem 7.17).
 
 ## Sources
 
