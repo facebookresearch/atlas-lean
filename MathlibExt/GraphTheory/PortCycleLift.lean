@@ -24,7 +24,7 @@ including a stand-in port for an isolated vertex. The endpoints of a link name b
 vertices and their specific ports; a reachability claim does not count link multiplicities.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.5, opening of the proof discussion of Theorem 16.34, p. 303,
+draft, §16.5, after Theorem 16.34, p. 303,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The nonempty port rows implement the
 vertex splitting used before the walk construction. -/
 abbrev Port {V : Type*} (d : V → Nat) := (v : V) × Fin (d v + 1)
@@ -35,7 +35,7 @@ direction around the current row. Loops and rows of a single port are allowed. A
 external link relation gives undirected reachability; the theorem does not require symmetry.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.5, opening of the proof discussion of Theorem 16.34, p. 303,
+draft, §16.5, after Theorem 16.34, p. 303,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source keeps incident edges
 attached to individual vertices of the replacement cycle. -/
 inductive Step {V : Type*} {d : V → Nat} (link : Port d → Port d → Prop) : Port d → Port d → Prop
@@ -48,7 +48,7 @@ Two original vertices are adjacent if at least one port at the first has an exte
 to a port at the second. Internal cycle moves do not add original edges.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.5, opening of the proof discussion of Theorem 16.34, p. 303,
+draft, §16.5, after Theorem 16.34, p. 303,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This reads the original graph back from
 the edge attachment data. -/
 def edge {V : Type*} {d : V → Nat} (link : Port d → Port d → Prop) (v w : V) : Prop :=
@@ -65,15 +65,17 @@ private theorem circulate {V : Type*} {d : V → Nat} (link : Port d → Port d 
   simpa only [e] using walk (j-i).val
 
 /-- **Splitting vertices into cycles preserves and reflects reachability.**
-For arbitrary port choices $i$ at $v$ and $j$ at $w$, a path of port steps from $(v,i)$ to
-$(w,j)$ exists exactly when the original relation has a path from $v$ to $w$. A path may
-have length zero. This holds for nonempty port rows of different sizes. It proves a
-connectivity invariant, not a time or space bound for generating the transformed graph.
+Let `link` be an arbitrary, possibly directed, relation on port states, where the vertex $v$
+has $d(v)+1$ ports; $d(v)$ is not the degree, and one port may carry many links. For arbitrary
+port choices $i$ at $v$ and $j$ at $w$, a path of port steps from $(v,i)$ to $(w,j)$ exists
+exactly when `edge link`, the relation where $v$ is related to $w$ if some port of $v$ has a
+link to some port of $w$, has a path from $v$ to $w$. Paths may have length zero.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, §16.5, opening of the proof discussion of Theorem 16.34, p. 303,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the reachability step in
-the indicated transformation. -/
+draft, §16.5, after Theorem 16.34, p. 303, <https://theory.cs.princeton.edu/complexity/book.pdf>.
+The source's undirected construction replaces a vertex of degree $k\ge3$ by a cycle of length
+$k$; this is the case $d(v)=k-1$ with symmetric links, one per incident edge at its own port.
+The more general equivalence for arbitrary row sizes and link relations is derived here. -/
 theorem reach_iff {V : Type*} {d : V → Nat} (link : Port d → Port d → Prop) (x y : Port d) :
     ReflTransGen (Step link) x y ↔ ReflTransGen (edge link) x.1 y.1 := by
   constructor
