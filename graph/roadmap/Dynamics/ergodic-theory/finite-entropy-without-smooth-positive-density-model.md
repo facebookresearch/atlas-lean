@@ -12,6 +12,11 @@ Katok and Thouvenot (1997, Introduction) asked whether a measure-preserving tran
 
 - [Kolmogorov–Sinai entropy](kolmogorov-sinai-entropy/ks-entropy.md)
 - [Isomorphism modulo null sets](kolmogorov-sinai-entropy/is-isomorphic-mod0.md)
+- [Smooth Borel model of a transformation](smooth-borel-model-of-a-transformation.md)
+
+## Expansion
+
+The [smooth torus realization with a full-support invariant measure](smooth-torus-realization-with-full-support.md) imposes no density condition, while the [positive-density realization by a torus homeomorphism](positive-density-realization-by-a-torus-homeomorphism.md) does not require a smooth map. What remains is to construct an ergodic finite-entropy transformation on a nonatomic Lebesgue probability space and rule out smooth positive-density models on every compact manifold allowed by the statement.
 
 ## Sources
 
