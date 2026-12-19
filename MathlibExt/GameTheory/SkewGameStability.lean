@@ -109,9 +109,9 @@ theorem isEvolutionarilyStable_iff_positive_pure (hA : Aᵀ = -A) (x : StdSimple
   · exact ⟨i, mem_univ _, mul_pos ((y.weights_nonneg i).lt_of_ne'
       (Finsupp.mem_support_iff.mp hi)) (h i hix)⟩
 
-/-- **Cyclic contests with pair-dependent prizes.** Number the moves modulo three. Move $j+1$
-beats $j$; the stake is indexed by the unused move. Swapping the players reverses the transfer,
-and a repeated move pays zero.
+/-- **Cyclic contests with pair-dependent prizes.** Number the moves modulo three. For positive
+stakes, move $j+1$ beats $j$; the stake is indexed by the unused move. Swapping the players
+reverses the transfer, and a repeated move pays zero.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016 text, §7.1.2, Example 7.1.3, p. 139, for unit stakes. The weighted family
