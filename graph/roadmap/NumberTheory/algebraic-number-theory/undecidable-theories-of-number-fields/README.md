@@ -14,3 +14,6 @@ Undecidability of the first-order theory, or of a fragment of it, of the rationa
 - [The field of constructible numbers has undecidable first-order theory](constructible-numbers-field-is-undecidable.md)
 - [Totally imaginary quadratic extensions of certain abelian totally real fields have undecidable first-order theory](imaginary-quadratic-over-abelian-totally-real.md)
 - [The non-integers are Diophantine over the rationals with 32 unknowns, so ∀⁹∃³² sentences over the rationals are undecidable](q-minus-z-diophantine-with-32-unknowns.md)
+- [Definability of the ring of integers in a bounded-degree compositum](bounded-degree-compositum-integers-definable.md)
+- [The abelian part of a bounded-degree compositum has the Northcott property](abelian-bounded-degree-compositum-northcott.md)
+- [The Northcott property implies an infinite Julia Robinson number](northcott-implies-infinite-julia-robinson-number.md)
