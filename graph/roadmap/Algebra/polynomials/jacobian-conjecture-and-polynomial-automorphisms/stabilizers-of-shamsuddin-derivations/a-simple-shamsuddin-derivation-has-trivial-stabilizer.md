@@ -12,11 +12,13 @@ The **isotropy group** of $d$ is its stabilizer under conjugation by $K$-algebra
 
 **Theorem (Bertoncello–Levcovitz, Theorem 3.2).** If $d$ is simple, every $K$-algebra automorphism of $R$ commuting with $d$ is the identity on $R$.
 
-For two variables ($n=1$), the authors credit Baltazar with the result for simple Shamsuddin derivations and Mendes and Pan with the extension to arbitrary simple plane derivations. The theorem here keeps the Shamsuddin form while allowing any $n\ge1$.
+## Remarks
+
+The source's claims beyond the statement above. For two variables ($n=1$), the authors credit Baltazar with the result for simple Shamsuddin derivations, and Mendes and Pan with the extension to arbitrary simple plane derivations, in the form that such a derivation is simple if and only if its isotropy group is trivial (arXiv:1608.04027v1, abstract and pp. 1–2).
 
 ## Depends on
 
-- The coefficient [Field](../../../rings-and-fields/field.md) has characteristic zero. The parameters $a_i,b_i$ belong to the single-variable ring described by [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md); the $Y_i$ are further indeterminates, not coefficients in $K[X]$.
+- The coefficient [Field](../../../rings-and-fields/field.md) has characteristic zero. The parameters $a_i,b_i$ belong to the single-variable ring described by [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md); the ring $R$ itself is described by [Multivariate polynomials over a commutative semiring](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), with variables $X,Y_1,\ldots,Y_n$.
 - A derivation is a [Linear map](../../../modules/linear-map.md) over $K$ satisfying $d(fg)=d(f)g+f d(g)$, the first-iterate case of [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md).
 - Simplicity is a condition on every [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md) in $R$, not just its principal ideals.
 - A $K$-algebra automorphism of $R$ is an invertible substitution for the indeterminates fixing every scalar; [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md) gives the coordinate substitution rule. In [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md), the point is $d$ and the action is $\rho\cdot d=\rho\circ d\circ\rho^{-1}$.
