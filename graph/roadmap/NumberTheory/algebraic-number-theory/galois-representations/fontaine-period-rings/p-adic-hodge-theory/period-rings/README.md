@@ -75,6 +75,9 @@ The folder has pages for:
 - [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
+- [Stable image of normalized Frobenius modulo p](stable-image-of-normalized-frobenius-modulo-p.md)
+- [Higher slope from a vanishing Frobenius iterate modulo p](higher-slope-from-a-vanishing-frobenius-iterate-modulo-p.md)
+- [Higher-slope vector by successive approximation](higher-slope-vector-by-successive-approximation.md)
 
 ## Sources
 
