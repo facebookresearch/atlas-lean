@@ -6,3 +6,4 @@ These pages describe the energy completion for the interval Dirichlet second der
 - [Range of the Dirichlet form derivative](range-of-the-dirichlet-form-derivative.md)
 - [Smooth primitives after subtracting the derivative mean](smooth-primitives-after-subtracting-the-derivative-mean.md)
 - [Energy completion of classical Dirichlet data](energy-completion-of-classical-dirichlet-data.md)
+- [Identification of Dirichlet limits by left primitives](identification-of-dirichlet-limits-by-left-primitives.md)
