@@ -18,6 +18,7 @@ is strictly decreasing: if $0<k_1<k_2$, then $c(k_1)>c(k_2)$.
 ## Proof depends on
 
 - [Derivative of the hyperbolic tangent](../../../Analysis/special-functions/elementary-transcendental-functions/inverse-hyperbolic-functions/has-deriv-at-tanh.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Remarks
 
