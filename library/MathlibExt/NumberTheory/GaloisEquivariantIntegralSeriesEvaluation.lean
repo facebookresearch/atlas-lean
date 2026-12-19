@@ -72,12 +72,12 @@ total-degree truncations of $f$, evaluated at $x$, converge to some $v\in L$, an
 automorphism $\sigma$ of $L$ fixing $K$, the truncations evaluated at $\sigma(x)$ converge to
 $\sigma(v)$.
 
-Source: Andrew V. Sutherland, MIT 18.786 *Number Theory II*, Spring 2018, Lecture 33,
-Lemma 33.4, p. 3, <https://math.mit.edu/classes/18.786/2018/LectureNotes33.pdf>. The source
-treats a nonarchimedean local field and its separable closure, reducing to a finite Galois
-extension; the wider generality here (a complete ultrametric base field that need not be
-locally compact, and any finite extension with its $K$-automorphisms) is derived here, with
-integral coefficients expressed by the norm bound. -/
+Source: [A. V. Sutherland, *Number Theory II*
+(Lecture 33, Lemma 33.4, p. 3)][sutherland2018numbertheory2lecture33]. The source treats a
+nonarchimedean local field and its separable closure, reducing to a finite Galois extension; the
+wider generality here (a complete ultrametric base field that need not be locally compact, and any
+finite extension with its $K$-automorphisms) is derived here, with integral coefficients expressed
+by the norm bound. -/
 public theorem galois_equivariant_integral_series_evaluation (K L : Type*)
     [NontriviallyNormedField K] [CompleteSpace K] [IsUltrametricDist K]
     [NormedField L] [NormedAlgebra K L] [FiniteDimensional K L]
