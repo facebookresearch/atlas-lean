@@ -5,5 +5,5 @@ These pages compare flexural modes of a beam with two clamped ends and a beam wi
 - [Spatial modes with like beam ends](spatial-modes-with-like-beam-ends.md)
 - [Positive-parameter profiles at a left beam end](positive-parameter-profiles-at-a-left-beam-end.md)
 - [Positive eigenvalues for two clamped ends](positive-eigenvalues-for-two-clamped-ends.md)
-- [Positive eigenvalues with two free ends](positive-eigenvalues-with-two-free-ends.md)
+- [Positive spectrum of a beam free at both ends](positive-spectrum-of-a-beam-free-at-both-ends.md)
 - [Zero eigenspace for a beam with free ends](zero-eigenspace-for-a-beam-with-free-ends.md)
