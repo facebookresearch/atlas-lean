@@ -25,15 +25,16 @@ $P_h(t_j + u) = P_h(t_j) + u f(t_j, P_h(t_j))$ for $0 \le u \le h$.
 * `MathlibExt.Analysis.ODE.EulerPolygon.eulerMeshValue`: the values $P_h(t_j)$ at the mesh points.
 * `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygon`: the polygon through them, a function of
   every real time.
-* `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygonDomain`: the times at which the Euler polygon
-  is defined, those reached by continuing from mesh points in $D$.
+* `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygonDomain`: for $h > 0$ and $(a, z) \in D$, the
+  times at which the Euler polygon is defined, those reached from $a$ by continuing from mesh points
+  in $D$, up to the first mesh point outside $D$ (if there is one).
 
 ## Main statements
 
 * `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygon_start`: $P_h(a) = z$.
-* `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygon_mesh`: the polygon passes through the mesh
-  values.
-* `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygon_segment`: the straight segment
+* `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygon_mesh`: for $h > 0$, the polygon passes
+  through the mesh values.
+* `MathlibExt.Analysis.ODE.EulerPolygon.eulerPolygon_segment`: for $h > 0$, the straight segment
   $P_h(t_j + u) = P_h(t_j) + u f(t_j, P_h(t_j))$ for $0 \le u \le h$.
 
 ## Implementation notes
@@ -42,16 +43,23 @@ Points of $\mathbb{R}^n$ are those of
 `MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem.E n`, which is
 `EuclideanSpace ℝ (Fin n)`, and the field is a function
 $f(t, x)$ of every real $t$ and point $x$; the definitions read it only at the mesh points. The
-mesh values follow the segments: $P_h(t_0) = z$ and $P_h(t_{j+1}) = P_h(t_j) + h f(t_j, P_h(t_j))$.
-The polygon is defined at every real time by the segment through the mesh point $t_j$ with
-$j = \lfloor (t - a)/h \rfloor$ (the greatest natural number at most $(t - a)/h$), and the domain
-records where the page's polygon is defined: $t$ lies in it if $t_j \le t \le t_{j+1}$ for some $j$
-such that the mesh points $(t_k, P_h(t_k))$ with $k \le j$ all lie in $D$. The page's standing
-assumptions ($U$ open, $D \subseteq U$, $f$ continuous on $D$, $(a, z) \in D$ and $h > 0$) are not
-needed to define these objects and enter only the results that use them, so the definitions take
-every field, set and real step size. For $h > 0$ they are exactly the page's notions:
-`eulerPolygon_start`, `eulerPolygon_mesh` and `eulerPolygon_segment` give the page's construction
-on every segment.
+mesh values $y_j = P_h(t_j)$ follow the segments: $y_0 = z$ and $y_{j+1} = y_j + h f(t_j, y_j)$.
+The polygon is defined at every real time, without reference to $D$, as
+$P_h(t) = y_j + (t - t_j) f(t_j, y_j)$, on the line through the mesh point $(t_j, y_j)$ with slope
+$f(t_j, y_j)$, where $j = \lfloor (t - a)/h \rfloor_+$ is the integer part of $(t - a)/h$ taken in
+the natural numbers: the greatest natural number at most $(t - a)/h$ when $(t - a)/h \ge 0$, and
+$0$ when $(t - a)/h < 0$ (with $(t - a)/0 = 0$). The domain is the set of the times $t$ with
+$t_j \le t \le t_{j+1}$ for some $j$ such that the mesh points $(t_k, y_k)$ with $k \le j$ all lie
+in $D$. For $h > 0$ and $(a, z) \in D$ it records where the page's polygon is defined; it is
+empty when $(a, z) \notin D$ or $h < 0$, and it is $\{a\}$ when $h = 0$ and $(a, z) \in D$. The
+page defines $P_h$ only for $h > 0$ and only on its domain, so the values of the polygon elsewhere
+are a convention outside the page: for $h > 0$ and $t < a$, for instance, the formula continues the
+first segment backwards, $P_h(t) = z + (t - a) f(a, z)$. The page's standing assumptions ($U$ open,
+$D \subseteq U$, $f$ continuous on $D$, $(a, z) \in D$ and $h > 0$) are not needed to define these
+objects and enter only the results that use them, so the definitions take every field, set and
+real step size. For $h > 0$ and $(a, z) \in D$ they give exactly the page's notions: on the domain
+the polygon is the page's $P_h$, and `eulerPolygon_start`, `eulerPolygon_mesh` and
+`eulerPolygon_segment` give the page's construction on every segment.
 
 ## References
 
@@ -83,11 +91,15 @@ noncomputable def eulerMeshValue (f : ℝ → E n → E n) (a : ℝ) (z : E n) (
 /-- **Euler polygon of an initial value problem.** For a field $f(t, x)$ on
 $\mathbb{R} \times \mathbb{R}^n$, initial data $(a, z)$ and a step size $h$, with mesh points
 $t_j = a + jh$ and mesh values $y_j$, the Euler polygon at a real time $t$ is
-$P_h(t) = y_j + (t - t_j) f(t_j, y_j)$, where $j$ is the greatest natural number at most
-$(t - a)/h$. For $h > 0$ it starts at $P_h(a) = z$, passes through the mesh values, and on each
-segment satisfies $P_h(t_j + u) = P_h(t_j) + u f(t_j, P_h(t_j))$ for $0 \le u \le h$ (proved
-below). The times at which the Euler polygon is defined, by continuing from the mesh points in a
-set $D$, form its domain (defined below).
+$P_h(t) = y_j + (t - t_j) f(t_j, y_j)$, where $j$ is the integer part of $(t - a)/h$ taken in the
+natural numbers: the greatest natural number at most $(t - a)/h$ if $(t - a)/h \ge 0$, and $0$
+otherwise (with $(t - a)/0 = 0$). It starts at $P_h(a) = z$, and for $h > 0$ it passes through
+the mesh values and on each segment satisfies $P_h(t_j + u) = P_h(t_j) + u f(t_j, P_h(t_j))$ for
+$0 \le u \le h$ (proved below). For $h > 0$ and initial data in a set $D$, the times at which the
+Euler polygon is defined, by continuing from the mesh points in $D$ up to the first one outside $D$
+(if there is one), form its domain (defined below). The page defines the polygon only for $h > 0$
+and only on its domain, so its values elsewhere are a convention outside the page: for $h > 0$ and
+$t < a$, for instance, it continues the first segment backwards, $P_h(t) = z + (t - a) f(a, z)$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
 interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;
@@ -99,10 +111,12 @@ noncomputable def eulerPolygon (f : ℝ → E n → E n) (a : ℝ) (z : E n) (h 
 
 /-- **Domain of an Euler polygon.** For a field $f(t, x)$ on $\mathbb{R} \times \mathbb{R}^n$, a
 set $D$ of pairs $(t, x)$, initial data $(a, z)$ and a step size $h$, with mesh points
-$t_j = a + jh$ and mesh values $y_j$, the Euler polygon is defined at the times $t$ with
+$t_j = a + jh$ and mesh values $y_j$, the domain is the set of the times $t$ with
 $t_j \le t \le t_{j+1}$ for some $j$ such that the mesh points $(t_k, y_k)$ with $k \le j$ all lie
-in $D$: starting from $P_h(a) = z$, the polygon continues by a straight segment from each mesh
-point in $D$.
+in $D$. For $h > 0$ and $(a, z) \in D$ it is the set of the times at which the Euler polygon is
+defined: starting from $P_h(a) = z$, the polygon continues by a straight segment from each mesh
+point it reaches in $D$, and stops at the first mesh point outside $D$, if there is one. It is
+empty when $(a, z) \notin D$ or $h < 0$, and it is $\{a\}$ when $h = 0$ and $(a, z) \in D$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.7, (2.69) and the
 interpolation immediately following it, p. 54; §2.2, (2.10), p. 36)][teschl2012ode] (not read;

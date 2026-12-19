@@ -12,11 +12,13 @@ import MathlibExt.Analysis.ODE.EulerPolygon
 
 /-! Tests for `MathlibExt.Analysis.ODE.EulerPolygon`.
 
-* For the zero field the Euler polygon is the constant initial value.
-* For a constant field `v` the Euler polygon is the straight line `z + (t - a) v`, at every time
+* For the zero field the Euler polygon is the constant initial value $z$, at every time and for
+  every step size.
+* For a constant field $v$ the Euler polygon is the straight line $z + (t - a) v$, at every time
   and for every step size.
-* With `D` the pairs `(t, x)` with `t ≤ a + h`, the mesh points `t₀ = a` and `t₁ = a + h` lie in
-  `D` but `t₂ = a + 2h` does not, so the polygon is defined up to `a + 2h` and not beyond. -/
+* For a step size $h > 0$ and $D$ the pairs $(t, x)$ with $t \le a + h$, the mesh points $t_0 = a$
+  and $t_1 = a + h$ lie in $D$ but $t_2 = a + 2h$ does not, so $a + 2h$ is in the domain and
+  $a + 5h/2$ is not. -/
 
 open MathlibExt.Analysis.ODE.EulerPolygon
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
