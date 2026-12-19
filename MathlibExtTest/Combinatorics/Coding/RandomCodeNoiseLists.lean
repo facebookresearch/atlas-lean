@@ -28,10 +28,13 @@ private def flip (z : Bool) (w : Fin 3 → Bool) (j : Fin 3) :=
 -- When sending 000, no flip gives a singleton list, while flipping just its first bit puts
 -- both other labels in the list. The actual fixed codebook's risk depends on the noise weights.
 example : risk table 0 1 flip (fun z ↦ if z then 3/4 else 1/4) = 3/4 ∧
-    risk table 0 1 flip (fun z ↦ if z then 1/4 else 3/4) = 1/4 := by decide +kernel
+    risk table 0 1 flip (fun z ↦ if z then 1/4 else 3/4) = 1/4 := by
+  have h1 : table ∉ isolated 0 (flip true) 1 := by decide +kernel
+  have h0 : table ∈ isolated 0 (flip false) 1 := by decide +kernel
+  simp [risk, h1, h0]
 
 -- Independence of the law is an ensemble fact, not a claim about each codebook.
-example (g : Bool → (Fin 3 → Bool) → Fin 3 → Bool) (w : Bool → ℚ) (hw : ∑ z, w z = 1) :
+example (g : Bool → (Fin 3 → Bool) → Fin 3 → Bool) (w : Bool → ℝ) (hw : ∑ z, w z = 1) :
     (∑ C : Fin 3 → Fin 3 → Bool, risk C 0 1 g w) / 512 = 3/4 := by
   have h := mean_risk (0 : Fin 3) 1 (fun _ ↦ false) g w hw
   have hvol : (Hamming.ball (fun _ : Fin 3 ↦ false) 1).card = 4 := by decide +kernel

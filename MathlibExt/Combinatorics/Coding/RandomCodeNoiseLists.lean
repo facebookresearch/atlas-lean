@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.InformationTheory.HammingBall
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
 /-!
@@ -46,11 +47,11 @@ $V$ count words within radius $e$ of a reference word. For any of $m+1$ labels a
 its transmitted word to its received word, exactly $W(W-V)^m$ labeled codebooks have no rival
 word in the received ball. Here $V\le W$, and all assignments of words to labels are allowed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§7.6, Exercise 7.13, p. 155; The exercise asks for a high-probability conclusion under
-ball-supported noise. Here, for W possible words, ball volume V and m rival labels, the exact
-count W(W−V)^m is over independent labeled assignments for one perturbation and transmitted
-label. -/
+Source: motivated by V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>, version of
+August 26, 2025, §7.6, Exercise 7.13, p. 155, which asks for a high-probability conclusion under
+ball-supported noise. The exact count W(W−V)^m stated here, for W possible words, ball volume V and
+m rival labels over independent labeled assignments, is derived here. -/
 theorem isolated_count (i : M) (g : W → W) (e : ℕ) (x₀ : W) :
     (isolated i g e).card = Fintype.card (Fin n → A) *
       (Fintype.card (Fin n → A) - (Hamming.ball x₀ e).card) ^ m := by
@@ -91,77 +92,79 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https:/
 §7.6, Exercise 7.13, p. 155; The exercise uses additive errors whose law is supported on the
 decoding ball. Here the weighted event is entry of any rival label under finite noise maps; it
 is list ambiguity when the transmitted word also remains in the ball. -/
-def risk (C : M → W) (i : M) (e : ℕ) (g : Z → W → W) (w : Z → ℚ) : ℚ :=
+noncomputable def risk (C : M → W) (i : M) (e : ℕ) (g : Z → W → W) (w : Z → ℝ) : ℝ :=
   ∑ z, if C ∈ isolated i (g z) e then 0 else w z
 
 /-- **Average ambiguity is independent of the noise law.** Let $W=|A|^n$, with $A$ finite and
 nonempty, and $V$ the radius-$e$ ball volume. Assign independent uniform words to $m+1$ labels.
 For any fixed label, average its ambiguity probability over these codebooks. With arbitrary
-noise maps indexed by a finite set and rational probabilities summing to one, the answer is
+noise maps indexed by a finite set and real weights summing to one, the answer is
 $1-(1-V/W)^m$. No independence between the errors in different coordinates is needed.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§7.6, Exercise 7.13, p. 155; The exercise asks for a vanishing ambiguity probability for most
-codes. Here the exact ensemble mean for one label is 1−(1−V/W)^m with independent uniform
-codeword assignments and any fixed finite rational noise law; this does not assert that every
+Source: motivated by V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>, version of
+August 26, 2025, §7.6, Exercise 7.13, p. 155, which asks for a vanishing ambiguity probability for
+most codes. The exact ensemble mean 1−(1−V/W)^m for one label stated here, with independent uniform
+codeword assignments and any fixed finite noise law, is derived here; it does not assert that every
 codebook has that risk. -/
-theorem mean_risk [Nonempty A] (i : M) (e : ℕ) (x₀ : W) (g : Z → W → W) (w : Z → ℚ)
+theorem mean_risk [Nonempty A] (i : M) (e : ℕ) (x₀ : W) (g : Z → W → W) (w : Z → ℝ)
     (hw : ∑ z, w z = 1) :
     (∑ C : M → W, risk C i e g w) / Fintype.card (M → W) =
-      1 - (1 - ((Hamming.ball x₀ e).card : ℚ) / Fintype.card (Fin n → A)) ^ m := by
+      1 - (1 - ((Hamming.ball x₀ e).card : ℝ) / Fintype.card (Fin n → A)) ^ m := by
   classical
   let N := Fintype.card (Fin n → A)
   let V := (Hamming.ball x₀ e).card
   have hV : V ≤ N := card_le_univ _
-  have hn : (N : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+  have hn : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   have single (z : Z) : (∑ C : M → W, if C ∈ isolated i (g z) e then 0 else w z) =
-      ((N : ℚ) ^ (m + 1) - N * ((N : ℚ) - V) ^ m) * w z := by
+      ((N : ℝ) ^ (m + 1) - N * ((N : ℝ) - V) ^ m) * w z := by
     have h := card_filter_add_card_filter_not (s := (univ : Finset (M → W)))
       (fun C ↦ C ∈ isolated i (g z) e)
     simp only [filter_mem_eq_inter, univ_inter, card_univ, Fintype.card_fun, Fintype.card_fin,
       isolated_count i (g z) e x₀] at h
-    have hh : ((univ.filter fun C ↦ C ∉ isolated i (g z) e).card : ℚ) =
-        (N : ℚ) ^ (m+1) - N * ((N : ℚ) - V) ^ m := by
+    have hh : ((univ.filter fun C ↦ C ∉ isolated i (g z) e).card : ℝ) =
+        (N : ℝ) ^ (m+1) - N * ((N : ℝ) - V) ^ m := by
       have h' : N * (N - V) ^ m + (univ.filter fun C ↦ C ∉ isolated i (g z) e).card =
           N ^ (m+1) := by simpa [N, V] using h
-      have hr := congrArg (Nat.cast (R := ℚ)) h'
+      have hr := congrArg (Nat.cast (R := ℝ)) h'
       push_cast [Nat.cast_sub hV] at hr; linarith
     rw [sum_ite, sum_const_zero, zero_add, sum_const, nsmul_eq_mul, hh]
   simp only [risk]; rw [sum_comm]; simp_rw [single]; rw [← mul_sum, hw, mul_one]
-  change _ / ((Fintype.card (M → W) : ℕ) : ℚ) = 1 - (1 - (V : ℚ) / N) ^ m
+  change _ / ((Fintype.card (M → W) : ℕ) : ℝ) = 1 - (1 - (V : ℝ) / N) ^ m
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow]
-  change _ / (N : ℚ) ^ (m+1) = _
-  rw [show 1 - (V : ℚ) / N = (N - V : ℚ) / N by field_simp, div_pow, pow_succ]
+  change _ / (N : ℝ) ^ (m+1) = _
+  rw [show 1 - (V : ℝ) / N = (N - V : ℝ) / N by field_simp, div_pow, pow_succ]
   field_simp
 
 /-- **Simultaneous ambiguity bound for all transmitted labels.** A nonempty finite alphabet
 has $W=|A|^n$ length-$n$ words and radius-$e$ ball volume $V$. For each of $m+1$ labels allow
-its own finite noise law (nonnegative rational weights of sum one) and perturbation maps. Let
+its own finite noise law (nonnegative real weights of sum one) and perturbation maps. Let
 $u=1-(1-V/W)^m$. For any threshold $a>0$, the fraction of independently sampled codebooks in
 which at least one label has ambiguity mass at least $a$ is bounded by $(m+1)u/a$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§7.6, Exercise 7.13, p. 155; The exercise asks for a most-codes guarantee holding for every
-codeword under a fixed additive error law. Here the finite bound on codebooks with any label of
-risk at least a is (m+1)[1−(1−V/W)^m]/a, allowing label-specific finite noise laws; decay
-requires suitable parameters. -/
-theorem all_labels [Nonempty A] (e : ℕ) (x₀ : W) (g : M → Z → W → W) (w : M → Z → ℚ)
-    (hw : ∀ i, ∑ z, w i z = 1) (hn : ∀ i z, 0 ≤ w i z) (a : ℚ) (ha : 0 < a) :
-    ((univ.filter fun C : M → W ↦ ∃ i, a ≤ risk C i e (g i) (w i)).card : ℚ) /
+Source: motivated by V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory*,
+<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>, version of
+August 26, 2025, §7.6, Exercise 7.13, p. 155, which asks for a most-codes guarantee holding for
+every codeword under a fixed additive error law. The finite bound (m+1)[1−(1−V/W)^m]/a on codebooks
+with any label of risk at least a stated here, allowing label-specific finite noise laws, is derived
+here; decay requires suitable parameters. -/
+theorem all_labels [Nonempty A] (e : ℕ) (x₀ : W) (g : M → Z → W → W) (w : M → Z → ℝ)
+    (hw : ∀ i, ∑ z, w i z = 1) (hn : ∀ i z, 0 ≤ w i z) (a : ℝ) (ha : 0 < a) :
+    ((univ.filter fun C : M → W ↦ ∃ i, a ≤ risk C i e (g i) (w i)).card : ℝ) /
         Fintype.card (M → W) ≤ (m + 1) *
-      (1 - (1 - ((Hamming.ball x₀ e).card : ℚ) / Fintype.card (Fin n → A)) ^ m) / a := by
+      (1 - (1 - ((Hamming.ball x₀ e).card : ℝ) / Fintype.card (Fin n → A)) ^ m) / a := by
   classical
   let R (C : M → W) (i : M) := risk C i e (g i) (w i)
   let B := univ.filter fun C : M → W ↦ ∃ i, a ≤ R C i
-  let N : ℚ := Fintype.card (M → W)
-  let u := 1 - (1 - ((Hamming.ball x₀ e).card : ℚ) / Fintype.card (Fin n → A)) ^ m
+  let N : ℝ := Fintype.card (M → W)
+  let u := 1 - (1 - ((Hamming.ball x₀ e).card : ℝ) / Fintype.card (Fin n → A)) ^ m
   have hN : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
   have hR (C : M → W) (i : M) : 0 ≤ R C i :=
     sum_nonneg fun z _ ↦ by split <;> simp [hn]
   have hB (C : M → W) (h : C ∈ B) : a ≤ ∑ i, R C i := by
     obtain ⟨i,hi⟩ := (mem_filter.mp h).2
     exact hi.trans (single_le_sum (fun j _ ↦ hR C j) (mem_univ i))
-  have hb : (B.card : ℚ) * a ≤ ∑ C, ∑ i, R C i := by
+  have hb : (B.card : ℝ) * a ≤ ∑ C, ∑ i, R C i := by
     calc
       _ = ∑ _C ∈ B, a := by simp
       _ ≤ ∑ C ∈ B, ∑ i, R C i := sum_le_sum hB
@@ -171,7 +174,7 @@ theorem all_labels [Nonempty A] (e : ℕ) (x₀ : W) (g : M → Z → W → W) (
     (mean_risk i e x₀ (g i) (w i) (hw i))
   rw [sum_comm] at hb; simp only [hh, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_add, Nat.cast_one] at hb
-  change (B.card : ℚ) / N ≤ (m + 1) * u / a
+  change (B.card : ℝ) / N ≤ (m + 1) * u / a
   apply (div_le_div_iff₀ hN ha).mpr; linarith only [hb]
 
 end InformationTheory.RandomCodeNoiseLists
