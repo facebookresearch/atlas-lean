@@ -21,7 +21,8 @@ has exactly five zeros in $\{z\in\mathbb C:|z|<1\}$, counted with multiplicity.
 
 ## Expansion
 
-Attach the unit-circle estimate $|z^6+z^3-2|\le4<5=|-5z^5|$ used in the worked example of §11.2, p. 11.4.
+- Prove that $|z^6+z^3-2|\le 4$ for every complex $z$ with $|z|=1$ (Cain, 2001, §11.2, worked example, p. 11.4).
+- Prove that $|-5z^5|=5$ for every complex $z$ with $|z|=1$ (Cain, 2001, §11.2, worked example, p. 11.4).
 
 ## Sources
 

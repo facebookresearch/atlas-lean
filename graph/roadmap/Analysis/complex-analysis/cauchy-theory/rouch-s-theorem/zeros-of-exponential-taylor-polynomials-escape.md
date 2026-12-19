@@ -23,7 +23,8 @@ where $0!=1$ and $k!=1\cdot2\cdots k$ for $k\ge1$. For every real radius $R\ge0$
 
 ## Expansion
 
-Attach uniform convergence of the exponential Taylor polynomials on bounded sets and nonvanishing of the complex exponential.
+- Prove that on every bounded subset of $\mathbb C$ the polynomials $E_n$ converge uniformly to the complex exponential as $n\to\infty$ (stated without proof in Cain, 2001, §11.2, worked example, p. 11.5).
+- Prove that $e^z\neq 0$ for every complex $z$ (stated without proof in Cain, 2001, §11.2, worked example, p. 11.5).
 
 ## Sources
 
