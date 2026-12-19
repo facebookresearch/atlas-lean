@@ -49,16 +49,15 @@ private theorem edge (u v b c s t : ℝ) (up : 0 < u) (vp : 0 < v)
       exact (sub_eq_zero.mp ((mul_eq_zero.mp iden).resolve_left pos.ne')).symm
 
 /-- **A pooled covariance can just reach zero only when every crossing pair is tight.**
-Use finitely many strata with strictly positive mixing weights of sum one. Their two
-conditional means are $a_i,b_i$ and their conditional covariances are $s_i^2$, with
-$s_i>0$. Write $X$ for the pooled first mean; some strata have first mean below it and
-some above it. Suppose every pair satisfies the protection inequality: the product of
+Use finitely many strata with strictly positive mixing weights $w_i$ of sum one. Their
+two conditional means are $a_i,b_i$ and their conditional covariances are $s_i^2$, with
+$s_i>0$. Write $X=\sum_i w_ia_i$ for the pooled first mean; some strata have first mean
+below it and some above it. Suppose every pair satisfies the protection inequality: the product of
 the two mean differences is at least minus the square of the sum of the two $s$ values.
-Then the pooled covariance is nonnegative. It is zero precisely when no first mean is
-$X$ and *every* pair straddling $X$ saturates the protection inequality and has equal
-absolute first-mean displacements relative to its own $s$. In particular one tight pair
-does not suffice when the pool uses additional strata. The means need not be binary
-probabilities; the comparison is expressed in terms of conditional moments alone.
+Write $Y=\sum_i w_ib_i$ for the pooled second mean. Then the covariance of the pooled
+population, $\sum_i w_i(s_i^2+a_ib_i)-XY$, is nonnegative. It is zero precisely when no
+first mean is $X$ and *every* pair straddling $X$ saturates the protection inequality and
+has equal absolute first-mean displacements relative to its own $s$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, variance formula preceding Lemma 3.27, p. 68. Vadhan uses second moments to bound
