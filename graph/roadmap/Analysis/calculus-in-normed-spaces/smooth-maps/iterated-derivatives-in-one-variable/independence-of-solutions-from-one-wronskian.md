@@ -22,10 +22,12 @@ Thus this test uses the values and the first $n-1$ derivatives at just one point
 - [Abel’s identity for solutions of a scalar linear equation](abel-identity-for-scalar-solutions.md)
 - [A linearly dependent family has vanishing Wronskian](wronskian-eq-zero-of-not-linear-independ.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Scalar solutions with prescribed initial data](scalar-solutions-with-prescribed-initial-data.md)
+- [Left null vectors and the determinant over an integral domain](left-null-vectors-and-the-determinant.md)
 
 ## Expansion
 
-Attach the initial-data correspondence between a scalar solution and its vector of derivatives through order $n-1$, using (3.103)–(3.105) on the given interval, §3.5, p. 87.
+- Prove that every real linear combination of solutions of $u^{(n)}+\sum_{j=0}^{n-1}q_ju^{(j)}=0$ is again a solution (stated without proof in Teschl, 2012, §3.5, p. 87).
 
 ## Sources
 
