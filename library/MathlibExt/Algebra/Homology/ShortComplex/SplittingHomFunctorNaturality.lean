@@ -70,7 +70,8 @@ variable {D : Type uD} [Category.{vD} D] [Preadditive D]
 
 \(H(x\star\sigma)=H(x)\star H(\sigma)\).
 
-Source: derived here. -/
+Source: a specialization of Functor.map_comp
+(Mathlib/CategoryTheory/Functor/Basic.lean). -/
 theorem hom_section_map (x : P ⟶ S.X₃) :
     H.map (x ≫ s.s) = H.map x ≫ (s.map H).s := H.map_comp _ _
 
@@ -78,7 +79,8 @@ theorem hom_section_map (x : P ⟶ S.X₃) :
 
 \(H(x\star r)=H(x)\star H(r)\).
 
-Source: derived here. -/
+Source: a specialization of Functor.map_comp
+(Mathlib/CategoryTheory/Functor/Basic.lean). -/
 theorem hom_retraction_map (x : P ⟶ S.X₂) :
     H.map (x ≫ s.r) = H.map x ≫ (s.map H).r := H.map_comp _ _
 

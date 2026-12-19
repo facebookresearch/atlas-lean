@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Homology.ShortComplex.SplittingHomQuotient
 public import MathlibExt.Algebra.Homology.ShortComplex.SplittingHomNaturality
+public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Representative equality and endpoint naturality
@@ -49,13 +50,12 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
 
 \([x]=[y]\Longleftrightarrow x\star g=y\star g\).
 
-Source: derived here. -/
+Source: QuotientAddGroup.kerLift_injective.eq_iff.symm
+(Mathlib/GroupTheory/QuotientGroup/Basic.lean). -/
 theorem homQuotient_mk_eq_iff (x y : P ⟶ S.X₂) :
     (QuotientAddGroup.mk x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) =
         QuotientAddGroup.mk y ↔ x ≫ S.g = y ≫ S.g := by
-  rw [QuotientAddGroup.eq_iff_sub_mem]
-  change (x - y) ≫ S.g = 0 ↔ x ≫ S.g = y ≫ S.g
-  rw [Preadditive.sub_comp, sub_eq_zero]
+  exact (QuotientAddGroup.kerLift_injective (Preadditive.rightComp P S.g)).eq_iff.symm
 
 include s in
 /-- Point quotient equality is exactly ambiguity by a first-map morphism image.

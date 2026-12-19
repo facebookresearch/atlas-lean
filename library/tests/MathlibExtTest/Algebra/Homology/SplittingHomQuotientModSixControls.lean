@@ -76,7 +76,8 @@ Source: derived here. -/
 theorem three_ne_zero : three ≠ 0 := by
   intro h
   have hx := congrArg (fun f : V ⟶ V => f.hom (1 : R)) h
-  norm_num [three] at hx
+  change (3 : R) • (1 : R) = 0 at hx
+  exact (by decide : (3 : R) • (1 : R) ≠ 0) hx
 
 /-- The Hom quotient reader retains the nonzero endpoint three.
 
@@ -112,8 +113,7 @@ theorem two_comp_three : two ≫ three = 0 := by
   apply LinearMap.ext
   intro x
   change (3 : R) • ((2 : R) • x) = 0
-  rw [smul_smul]
-  norm_num
+  rw [smul_smul, show (3 : R) * (2 : R) = 0 from by decide, zero_smul]
 
 /-- The source quotient map of coefficient two kills the nonzero middle class.
 
@@ -121,12 +121,12 @@ theorem two_comp_three : two ≫ three = 0 := by
 
 Source: derived here. -/
 theorem two_precomp_quotient_zero :
-    homQuotientPrecomp two
+    homQuotientPrecomp (S := S) two
       (QuotientAddGroup.mk middle : (V ⟶ S.X₂) ⧸ ((Preadditive.rightComp V S.g)).ker) = 0 := by
   rw [homQuotientPrecomp_mk]
   apply (homQuotientEquiv splitting V).injective
   rw [homQuotientEquiv_mk, map_zero, middle, ← Category.assoc,
-    two_comp_three, Limits.zero_comp]
+    two_comp_three, Limits.zero_comp, Limits.zero_comp]
 
 /-- The source scalar five is its own inverse.
 
@@ -138,8 +138,7 @@ theorem five_comp_five : five ≫ five = 𝟙 V := by
   apply LinearMap.ext
   intro x
   change (5 : R) • ((5 : R) • x) = x
-  rw [smul_smul]
-  norm_num
+  rw [smul_smul, show (5 : R) * (5 : R) = 1 from by decide, one_smul]
 
 /-- The source quotient map of five reflects every quotient class equality.
 
@@ -147,9 +146,9 @@ theorem five_comp_five : five ≫ five = 𝟙 V := by
 
 Source: derived here. -/
 theorem five_precomp_quotient_injective :
-    Function.Injective (homQuotientPrecomp five) := by
+    Function.Injective (homQuotientPrecomp (S := S) five) := by
   intro x y h
-  have hw := congrArg (homQuotientPrecomp five) h
+  have hw := congrArg (homQuotientPrecomp (S := S) five) h
   rw [homQuotientPrecomp_comp, homQuotientPrecomp_comp,
     five_comp_five] at hw
   simpa only [homQuotientPrecomp_id] using hw

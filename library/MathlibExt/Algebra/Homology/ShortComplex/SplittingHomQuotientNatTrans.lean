@@ -63,7 +63,7 @@ abbrev homQuotientNatTrans :
 
 Source: derived here. -/
 theorem homQuotientNatTrans_mk (x : P ⟶ H.obj S.X₂) :
-    homQuotientNatTrans a P (QuotientAddGroup.mk x) =
+    homQuotientNatTrans (S := S) a P (QuotientAddGroup.mk x) =
       (QuotientAddGroup.mk (x ≫ a.app S.X₂) :
         (P ⟶ K.obj S.X₂) ⧸ ((Preadditive.rightComp P (K.map S.g))).ker) := rfl
 
@@ -75,7 +75,7 @@ Source: derived here. -/
 theorem homQuotientNatTrans_reader
     (x : (P ⟶ H.obj S.X₂) ⧸ ((Preadditive.rightComp P (H.map S.g))).ker) :
     homQuotientEquiv (s.map K) P
-        (homQuotientNatTrans a P x) =
+        (homQuotientNatTrans (S := S) a P x) =
       homQuotientEquiv (s.map H) P x ≫ a.app S.X₃ := by
   refine QuotientAddGroup.induction_on x ?_
   intro x
@@ -92,11 +92,11 @@ Source: derived here. -/
 theorem homQuotientNatTrans_precomp
     {Q : D} (u : Q ⟶ P)
     (x : (P ⟶ H.obj S.X₂) ⧸ ((Preadditive.rightComp P (H.map S.g))).ker) :
-    homQuotientPrecomp u
-        (homQuotientNatTrans a P x) =
-      homQuotientNatTrans a Q
-        (homQuotientPrecomp u x) := by
-  exact homQuotient_precomp_postcomp_rectangle u
+    homQuotientPrecomp (S := S.map K) u
+        (homQuotientNatTrans (S := S) a P x) =
+      homQuotientNatTrans (S := S) a Q
+        (homQuotientPrecomp (S := S.map H) u x) := by
+  exact homQuotient_precomp_postcomp_rectangle (S := S.map H) (T := S.map K) u
     (S.mapNatTrans a) x
 
 /-- Points retain the mixed natural-transformation and source-component quotient square.
@@ -106,10 +106,10 @@ theorem homQuotientNatTrans_precomp
 Source: derived here. -/
 theorem homQuotientNatTrans_map
     (Q : C) (x : Q ⟶ S.X₂) :
-    homQuotientNatTrans a (H.obj Q)
+    homQuotientNatTrans (S := S) a (H.obj Q)
         (QuotientAddGroup.mk (H.map x) :
           (H.obj Q ⟶ H.obj S.X₂) ⧸ ((Preadditive.rightComp (H.obj Q) (H.map S.g))).ker) =
-      homQuotientPrecomp (a.app Q)
+      homQuotientPrecomp (S := S.map K) (a.app Q)
         (QuotientAddGroup.mk (K.map x) :
           (K.obj Q ⟶ K.obj S.X₂) ⧸ ((Preadditive.rightComp (K.obj Q) (K.map S.g))).ker) := by
   rw [homQuotientNatTrans_mk, homQuotientPrecomp_mk]

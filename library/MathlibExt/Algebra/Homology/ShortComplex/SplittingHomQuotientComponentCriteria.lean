@@ -54,7 +54,7 @@ include s in
 Source: derived here. -/
 theorem homQuotientNatTrans_injective_of_mono_last
     [Mono (a.app S.X₃)] :
-      Function.Injective (homQuotientNatTrans a P) := by
+      Function.Injective (homQuotientNatTrans (S := S) a P) := by
   intro x y h
   apply (homQuotientEquiv (s.map H) P).injective
   apply (cancel_mono (a.app S.X₃)).mp
@@ -70,12 +70,13 @@ surjective}\).
 Source: derived here. -/
 theorem homQuotientNatTrans_surjective_of_endpoint
     (h : Function.Surjective (fun x : P ⟶ H.obj S.X₃ => x ≫ a.app S.X₃)) :
-    Function.Surjective (homQuotientNatTrans a P) := by
+    Function.Surjective (homQuotientNatTrans (S := S) a P) := by
   intro y
   obtain ⟨x, hx⟩ := h (homQuotientEquiv (s.map K) P y)
   refine ⟨(homQuotientEquiv (s.map H) P).symm x, ?_⟩
   apply (homQuotientEquiv (s.map K) P).injective
-  rw [homQuotientNatTrans_reader, AddEquiv.apply_symm_apply, hx]
+  rw [homQuotientNatTrans_reader, AddEquiv.apply_symm_apply]
+  exact hx
 
 include s in
 /-- A right inverse of the last endpoint map earns Hom quotient surjectivity.
@@ -85,10 +86,11 @@ include s in
 Source: derived here. -/
 theorem homQuotientNatTrans_surjective_of_last_retraction
     (r : K.obj S.X₃ ⟶ H.obj S.X₃) (hr : r ≫ a.app S.X₃ = 𝟙 _) :
-    Function.Surjective (homQuotientNatTrans a P) := by
+    Function.Surjective (homQuotientNatTrans (S := S) a P) := by
   apply homQuotientNatTrans_surjective_of_endpoint s a P
   intro y
   refine ⟨y ≫ r, ?_⟩
+  change (y ≫ r) ≫ a.app S.X₃ = y
   rw [Category.assoc, hr, Category.comp_id]
 
 include s in
@@ -99,7 +101,7 @@ include s in
 Source: derived here. -/
 theorem homQuotientNatTrans_bijective_of_isIso_last
     [IsIso (a.app S.X₃)] :
-      Function.Bijective (homQuotientNatTrans a P) := by
+      Function.Bijective (homQuotientNatTrans (S := S) a P) := by
   refine ⟨homQuotientNatTrans_injective_of_mono_last s a P, ?_⟩
   exact homQuotientNatTrans_surjective_of_last_retraction s a P
     (inv (a.app S.X₃)) (IsIso.inv_hom_id _)
@@ -113,13 +115,13 @@ injective}\).
 Source: derived here. -/
 theorem homQuotientNatTrans_not_injective_of_endpoint
     (h : ¬ Function.Injective (fun x : P ⟶ H.obj S.X₃ => x ≫ a.app S.X₃)) :
-    ¬ Function.Injective (homQuotientNatTrans a P) := by
+    ¬ Function.Injective (homQuotientNatTrans (S := S) a P) := by
   intro hi
   apply h
   intro x y hxy
-  have hq : homQuotientNatTrans a P
+  have hq : homQuotientNatTrans (S := S) a P
       ((homQuotientEquiv (s.map H) P).symm x) =
-    homQuotientNatTrans a P
+    homQuotientNatTrans (S := S) a P
       ((homQuotientEquiv (s.map H) P).symm y) := by
     apply (homQuotientEquiv (s.map K) P).injective
     simpa only [homQuotientNatTrans_reader, AddEquiv.apply_symm_apply]
