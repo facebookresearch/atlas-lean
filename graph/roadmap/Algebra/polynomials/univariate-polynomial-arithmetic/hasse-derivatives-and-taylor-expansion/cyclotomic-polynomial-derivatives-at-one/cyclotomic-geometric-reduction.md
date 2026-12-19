@@ -15,13 +15,13 @@ where the sum uses positive divisors and $\mu$ is the Möbius function. Both sid
 - [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
 - [Polynomials in one variable](../../polynomial-ring.md)
 - [Higher logarithmic derivatives of a nonzero rational function](higher-logarithmic-derivative.md)
-- [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
 
 - The factorization of the geometric sum into cyclotomic polynomials (`Polynomial.prod_cyclotomic_eq_geom_sum` in Mathlib).
 - [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
-- [Möbius inversion for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
+- [Möbius inversion for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 
 ## Sources
 
