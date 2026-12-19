@@ -15,3 +15,7 @@ The Bourgain–Demeter $\ell^2$ decoupling theory for the paraboloid, truncated 
 - [Averaged decoupling quantity for the moment curve](moment-curve-averaged-decoupling-quantity.md)
 - [Multiscale iteration for moment-curve decoupling](moment-curve-multiscale-iteration.md)
 - [Bourgain–Demeter–Guth $\ell^2$ decoupling for the moment curve](moment-curve-decoupling.md)
+- [A ball cutoff with band-limited square root](ball-cutoff-with-band-limited-square-root.md)
+- [Localized orthogonality of nonconsecutive moment-curve pieces](moment-curve-nonconsecutive-piece-orthogonality.md)
+- [Local L² decoupling for a moment-curve interval](moment-curve-local-l2-decoupling.md)
+- [Transfer of local moment-curve estimates to the ball weight](moment-curve-l2-ball-weight-transfer.md)

@@ -22,11 +22,10 @@ Empty collections are allowed, with an empty sum equal to zero. The symbol $\les
 
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
 
-## Expansion
+## Proof depends on
 
-- Prove that if $\|E_Jg\|_{L^2(B')}^2\lesssim\sum_{\Delta\subset J,\,|\Delta|=R^{-1}}\|E_\Delta g\|_{L^2(\eta_{B'})}^2$ for every ball $B'$ of radius $R$, then the same inequality holds with the weight $w_{B_R}$ on both sides (BDG, Section 7, Lemma 7.1, as applied in the proof of Lemma 8.1).
-- Prove that there is a positive Schwartz function $\eta$, nonzero on the unit ball, such that the Fourier transform of $\sqrt\eta$ is supported in a small neighborhood of the origin (BDG, proof of Lemma 8.1).
-- Prove that for pairwise non-adjacent intervals $J$ the functions $\sqrt{\eta_{B'}}\,E_Jg$ are orthogonal in $L^2(\mathbb R^n)$ (BDG, proof of Lemma 8.1).
+- [Local L² decoupling for a moment-curve interval](moment-curve-local-l2-decoupling.md)
+- [Transfer of local moment-curve estimates to the ball weight](moment-curve-l2-ball-weight-transfer.md)
 
 ## Sources
 
