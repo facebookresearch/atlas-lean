@@ -1,15 +1,10 @@
 # Treewidth of a conjunctive query
 
-For a conjunctive query $q = \mathrm{Answer}(\bar x) \mathrel{:-} R_1(\bar u_1), \dots, R_n(\bar u_n)$, the Gaifman
-graph $G_q$ is the undirected graph whose vertices are the variables that occur in some $\bar u_i$ and do not occur
+For a conjunctive query $Q = \mathrm{Answer}(\bar x) \mathrel{:-} R_1(\bar u_1), \dots, R_n(\bar u_n)$, whose terms are variables or constants, the Gaifman
+graph of $Q$ is the undirected graph whose vertices are the variables that occur in some $\bar u_i$ and do not occur
 in the head tuple $\bar x$, with an edge between two distinct such variables when they occur together in some
-$\bar u_i$. The treewidth $\mathrm{tw}(q)$ of $q$ is the treewidth of $G_q$, and for $k \ge 1$, $\mathrm{TW}(k)$ is
+$\bar u_i$; constants give no vertices. The treewidth $\mathrm{tw}(Q)$ of $Q$ is the treewidth of its Gaifman graph, an integer, with $\mathrm{tw}(Q) = -1$ when the Gaifman graph has no vertices, and for $k \ge 1$, $\mathrm{TW}(k)$ is
 the class of conjunctive queries of treewidth at most $k$.
-
-## Depends on
-
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
 
 ## Sources
 
