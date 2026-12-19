@@ -25,18 +25,30 @@ follows by induction and gives the formula for $M$.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: existence of minimal finite free resolutions over a Noetherian local ring (Stacks Lemma 10.102.2); the exactness criterion for complexes of finite free modules (Stacks Proposition 10.102.9); the depth inequalities in a short exact sequence (Stacks Lemma 10.72.6); the drop of depth by one modulo a nonzerodivisor in the maximal ideal (Stacks Lemma 10.72.7).
+- Prove that when $\operatorname{depth} M > 0$ and $M$ has finite projective dimension, $\operatorname{depth} R > 0$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
+- Prove that when $\operatorname{depth} R > 0$ and $\operatorname{depth} M > 0$ there is $x$ in the [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) $\mathfrak m$ that is a nonzerodivisor on both $R$ and $M$ (The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
+- Prove that for such $x$, reducing a minimal finite free resolution of $M$ modulo $x$ gives a minimal finite free resolution of $M/xM$ over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
+- Prove that for such $x$, the depth of $M/xM$ over $R$ equals its depth over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
+- Prove that for such $x$, the depth of $R/xR$ over $R$ equals its depth over $R/xR$ (stated without proof in The Stacks project authors, 2026, Tag 090V, Proposition 10.111.1, proof).
 
 ## Depends on
 
 - [Projective dimension of an object](projective-dimension.md)
 - [Depth of a module over a local ring](../../local-rings/depth-and-regular-sequences/local-depth.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
 ## Proof depends on
 
 - [Depth is the length of a maximal regular sequence](../../local-rings/depth-and-regular-sequences/depth-via-regular-sequences.md)
 - [Nakayama's lemma for finitely generated submodules](../../local-rings/nakayama-lemma.md)
+- [Splitting off a trivial summand](splitting-trivial-summand.md)
+- [Exactness criterion for complexes of finite free modules](exactness-criterion-finite-free-complex.md)
+- [Depth inequalities in a short exact sequence](depth-in-short-exact-sequence.md)
+- [Depth drops by one modulo a nonzerodivisor](../../local-rings/depth-and-regular-sequences/depth-quot-smul-top.md)
+- [Depth drops by one modulo a nonzerodivisor](../../local-rings/depth-and-regular-sequences/depth-quot-smul-top-add-one.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 
 ## Sources
 
