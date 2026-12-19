@@ -26,7 +26,7 @@ A reconstructed linear birth–death process is itself a pure-birth process with
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "As $s \to 0$ the effective birth rate $\lambda^{\text{coal}}(t-s;t) \to \infty$, consistent with the coalescent tree “coming down from infinity”." (Burden and Griffiths, arXiv:2210.12894v2, Section 5, after the proof of Theorem 3)
+**The source's claims beyond the statement above.** As $s \to 0$, the effective birth rate $\lambda^{\text{coal}}(t-s;t)$ tends to $\infty$, as fits a coalescent tree that comes down from infinity (Burden and Griffiths, arXiv:2210.12894v2, Section 5, after the proof of Theorem 3).
 
 ## Sources
 

@@ -24,7 +24,7 @@ $$\partial_t w_t = \tfrac12 \Delta w_t + w_t^q (1 - w_t) + \sqrt{w_t(1 - w_t)}\,
 
 with a Hölder drift near $0$ in the first and, for $b_\infty = 1$, the drift $\mathbf 1_{(0,1]}(w) - w$, discontinuous at $w = 0$, in the second. Pathwise uniqueness for these equations is open, even for zero drift.
 
-**The source's version.** The source's abstract says: "This class of drifts includes non-Lipschitz drifts like $b(u) = u^q(1-u)$ for every $q \in (0, 1)$, and some discontinuous drifts like $b(u) = \mathbf 1_{(0,1]}(u) - u$" (Abstract). Its Section 1.3 obtains both equations through $w = 1 - u$: "Now $w = 1 - u$ will be the unique in law solution to the SPDE" (1.7) (Section 1.3.1), and "By defining $w_t = 1 - u_t$, we obtain a unique in law solution $(w_t(x))_{t \ge 0, x \in \mathbb{R}}$ to the SPDE" (1.8) (Section 1.3.2).
+**The source's version.** The source's abstract: the class contains non-Lipschitz drifts such as $b(u) = u^q(1-u)$ for every $q \in (0, 1)$, as well as some discontinuous ones such as $b(u) = \mathbf 1_{(0,1]}(u) - u$ (Abstract). Its Section 1.3 obtains both equations through $w = 1 - u$: $w = 1 - u$ is then the solution, unique in law, of the SPDE (1.7) (Section 1.3.1), and setting $w_t = 1 - u_t$ gives a solution $(w_t(x))_{t \ge 0, x \in \mathbb{R}}$ of the SPDE (1.8), unique in law (Section 1.3.2).
 
 ## Expansion
 

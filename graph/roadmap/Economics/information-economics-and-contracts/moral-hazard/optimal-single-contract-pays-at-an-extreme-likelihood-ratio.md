@@ -6,7 +6,7 @@ Let $w^* \in \mathbb{R}^N$ be a contract and $e : \Theta \to E$ efforts such tha
 
 **Theorem.** Either $w^*_i = 0$ for every $i \notin \arg\max_j h_j / \bar p_j$, or $w^*_i = 0$ for every $i \notin \arg\min_j h_j / \bar p_j$.
 
-The optimal contract pays only at outputs where the averaged likelihood-ratio statistic $h_i / \bar p_i$ is largest, or only at outputs where it is smallest: with risk neutrality, limited liability and multiplicative separability, it is a single bonus at one end of the likelihood-ratio order.
+Positive payments can occur only at maximizers of $h_i/\bar p_i$, or only at minimizers. Payment at more than one output requires a tie at the relevant extreme. In the generic no-tie case discussed by Gottlieb and Moreira (p. 1367), a nonzero optimal contract therefore pays a bonus at just one output.
 
 *Why.* By multiplicative separability, type $\theta$'s gain from switching efforts under a contract $w$ depends on $w$ only through $K(w) = \sum_i h_i w_i$. So every $w \ge 0$ with $K(w) = K(w^*)$ leaves each $e(\theta)$ optimal, and offering it to all types is again a mechanism, with expected profit $\sum_i \bar p_i x_i - \sum_i \bar p_i w_i$. Optimality of $w^*$ therefore makes it minimize $\sum_i \bar p_i w_i$ over $\{w \ge 0 : \sum_i h_i w_i = K\}$, where $K = K(w^*)$. Each $\bar p_i \ge \underline p > 0$.
 
