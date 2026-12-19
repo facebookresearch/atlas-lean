@@ -22,3 +22,4 @@ The Bourgain–Demeter $\ell^2$ decoupling theory for the paraboloid, truncated 
 - [Localized orthogonality of nonconsecutive moment-curve pieces](moment-curve-nonconsecutive-piece-orthogonality.md)
 - [Local L² decoupling for a moment-curve interval](moment-curve-local-l2-decoupling.md)
 - [Transfer of local moment-curve estimates to the ball weight](moment-curve-l2-ball-weight-transfer.md)
+- [Lower-degree approximation for short moment-curve arcs](moment-curve-lower-degree-approximation.md)
