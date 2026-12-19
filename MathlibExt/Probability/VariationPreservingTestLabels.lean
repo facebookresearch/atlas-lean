@@ -19,6 +19,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. Vadhan defines statistical distance,
 identifies the half-norm and gives data processing. The cancellation identity and simultaneous
 labeling criterion are proved here.
+
+Probability interpretation: for probability tables `p` and `q` on a finite space, the score
+`p - q` sums to zero, so its positive mass `pos univ (p - q)` is half its ℓ¹ norm, which is the
+statistical distance between `p` and `q`; the same holds after grouping by a label, since the
+fibre sums of `p - q` again sum to zero. Under that reading, `simultaneous` characterizes the
+labels that preserve all the statistical distances of the supplied pairs of laws. This concerns
+those distances only, not sufficiency of the label for every decision problem.
 -/
 
 @[expose] public section
@@ -26,19 +33,20 @@ namespace MathlibExt.Probability.VariationPreservingTestLabels
 open Finset
 variable {X Y J : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
 
-/-- **Positive mass within a set.** For a finite set of observations and a signed real score,
-add only its positive entries. Applied to differences of probability tables, the sum on the
-whole space is statistical distance, since the positive-score event attains it.
+/-- **Positive mass within a set.** For a finite set `s` of observations and a real score `d`,
+`pos s d` is the sum over `x ∈ s` of the positive part `max (d x) 0`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. The source defines distance by a maximum
 over events. This positive-part notation is local. -/
 noncomputable def pos (s : Finset X) (d : X → ℝ) := ∑ x ∈ s, max (d x) 0
 
-/-- **Cancellation under deterministic labeling.** For a finite observation space and finite
-labels, let each fiber contribute the lesser of its positive and negative masses. Their sum
-is exactly the positive excess lost by labeling. The identity allows arbitrary signed scores,
-without a normalization hypothesis.
+/-- **Cancellation under deterministic labeling.** Let `f` map a finite observation set `X` to a
+finite label set `Y`, and let `d` be any real score on `X`. Give each label `y` the **sum of the
+signed scores** `d x` over its fibre `{x | f x = y}`, before taking positive parts. Then the
+positive mass of `d` on `X` minus the positive mass of these label sums equals the sum over
+labels `y` of the minimum of the positive mass of `d` and the positive mass of `-d` on the fibre
+of `y`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. The source gives an inequality for
@@ -58,12 +66,12 @@ omit [Fintype X] in
 private lemma positive (s : Finset X) (d : X → ℝ) : 0 < pos s d ↔ ∃ x ∈ s, 0 < d x := by
   unfold pos; rw [sum_pos_iff_of_nonneg (fun _ _ ↦ le_max_right _ _)]; simp
 
-/-- **Simultaneous exactness is a coloring condition.** Given any collection of signed tests
-on a finite observation set, join two observations when some test has positive score at the
-first and negative score at the second. A map into a finite label set preserves every test's
-positive mass exactly iff it gives different labels to every such pair. Zero scores impose
-no constraint. For differences of probability laws, this characterizes lossless labels for
-all the corresponding statistical distances, not sufficiency for every decision problem.
+/-- **Simultaneous exactness is a coloring condition.** Let `f` map a finite observation set `X`
+to a finite label set `Y`, and let `d j` be real scores on `X`, indexed by `j` in an arbitrary
+type `J`. For each `j`, give each label the **sum of the signed scores** `d j x` over its fibre,
+before taking positive parts. Then, for every `j`, the positive mass of `d j` on `X` equals the
+positive mass of these label sums if and only if `f x ≠ f z` whenever some `j` has
+`0 < d j x` and `d j z < 0`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. Lemma 6.3 gives data processing for one pair
