@@ -9,3 +9,4 @@ These pages cover elementary factors, convergence of holomorphic products, and t
 - [A meromorphic function on an open plane set is a global holomorphic quotient](meromorphic-as-global-holomorphic-quotient.md)
 - [Splitting a zero list by distance to the complement](splitting-a-zero-list-by-distance-to-the-complement.md)
 - [A holomorphic product for zeros near the boundary](holomorphic-product-for-zeros-near-the-boundary.md)
+- [Nonnegative Taylor coefficients of the normalized elementary-factor deviation](normalized-elementary-factor-deviation.md)
