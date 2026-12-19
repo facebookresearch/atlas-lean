@@ -132,6 +132,41 @@ theorem_wanted cassels_tate_pairing [NumberField K] (E : WeierstrassCurve K) [E.
           ∃ H : AddSubgroup (ellipticTateShafarevich E),
             (∀ h ∈ H, ∀ n : ℕ, n ≠ 0 → ∃ g ∈ H, n • g = h) ∧ x ∈ H
 
+/-- **Cassels' theorem on the Shafarevich–Tate group, as he states it.** Let $E$ be an elliptic
+curve over a number field $K$, and let $\text{Ш}(E)$ be its Shafarevich–Tate group. There is a
+biadditive pairing $l \colon \text{Ш}(E) \times \text{Ш}(E) \to \mathbb{Q}/\mathbb{Z}$ that is
+skew-symmetric in Cassels' sense, $l(\xi, \xi) = 0$ for all $\xi$, and has the following property:
+for every natural number $m \ge 1$ and every $\eta \in \text{Ш}(E)$, if $l(\xi, \eta) = 0$ for all
+$\xi \in \text{Ш}(E)$ with $m\xi = 0$, then $\eta = mH$ for some $H \in \text{Ш}(E)$.
+
+Cassels' abelian variety $C$ of dimension 1 is a curve of genus 1 with a distinguished point
+defined over $K$ (§1, p. 97), that is, an elliptic curve $E$ over $K$. His $\text{Ш}$ consists of
+the classes of principal homogeneous spaces that are everywhere locally trivial, which he identifies
+with the subgroup of $H^1(G_K, E(\bar K))$, continuous cocycles with discrete coefficients, that
+restricts to zero at every local completion of $K$ (§1, p. 98 and footnote 12); this is
+`ellipticTateShafarevich`. "Skew-symmetric" is defined in §3 (viii), p. 104, as $l(\xi, \xi) = 0$
+for all $\xi$, and the form is bilinear (§4, p. 104). Cassels' form is "naturally-defined", which
+is not formalized: the statement asserts that such a pairing exists. Cassels' natural numbers are
+positive: at $m = 0$ the criterion would say that $l(\xi, \eta) = 0$ for all $\xi$ forces
+$\eta = 0$, so that $\text{Ш}(E)$ has no nonzero infinitely divisible element, which is his open
+Problem (a) (p. 95).
+
+Unlike `cassels_tate_pairing`, which gives the kernel of the pairing in Poonen and Stoll's form,
+this statement keeps Cassels' one-directional criterion at each $m$. The converse of the criterion
+holds for every biadditive pairing, since $l(\xi, mH) = l(m\xi, H) = 0$, so the criterion says that
+the annihilator of $\text{Ш}[m]$ is $m\,\text{Ш}$. The two statements are equivalent because every
+$\text{Ш}[q]$ is finite, but neither follows from the other without that finiteness.
+
+Source: J. W. S. Cassels, *Arithmetic on curves of genus 1. IV. Proof of the Hauptvermutung*,
+J. Reine Angew. Math. 211 (1962), 95–112, Theorem 1.1, p. 95. -/
+theorem_wanted cassels_hauptvermutung [NumberField K] (E : WeierstrassCurve K) [E.IsElliptic] :
+    ∃ l : ellipticTateShafarevich E →+ ellipticTateShafarevich E →+
+        (ℚ ⧸ AddSubgroup.zmultiples (1 : ℚ)),
+      (∀ ξ, l ξ ξ = 0) ∧
+        ∀ m : ℕ, 0 < m → ∀ η : ellipticTateShafarevich E,
+          (∀ ξ : ellipticTateShafarevich E, m • ξ = 0 → l ξ η = 0) →
+            ∃ H : ellipticTateShafarevich E, η = m • H
+
 end
 
 end MetaMathlibExt
