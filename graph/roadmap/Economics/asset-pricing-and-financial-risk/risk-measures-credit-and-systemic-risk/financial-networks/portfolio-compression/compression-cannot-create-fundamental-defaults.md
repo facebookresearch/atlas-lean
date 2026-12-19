@@ -1,0 +1,23 @@
+# Compression cannot create fundamental defaults
+
+Let $N$ be the node set of a [payment network with portfolio compression](portfolio-compression-in-a-payment-network.md), with a liabilities matrix $X$ with zero diagonal, a conservative compression cycle $\mathcal C$ with node set $\mathcal C_{\mathrm{nodes}}$, maximal capacity $\mu_{\max}$ and $0<\mu\le\mu_{\max}$, payment obligations $L=VX$, initial margins $JX$, liquidity buffers $b$, $\gamma\in[0,1]$, and a valuation function $\mathbb V$ with parameter $k$. Write $\bar L$ and $\bar L^{\mathcal C,\mu}$ for the total obligations before and after compression, and $E^*$ and $E^{\mathcal C,\mu;\gamma;*}$ for the respective [greatest re-evaluated equities](greatest-re-evaluated-equity.md).
+
+Let $\mathcal F$ and $\mathcal F^{\mathcal C}$ be the sets of nodes that default when all other nodes pay in full, before and after compression, respectively. Then
+
+$$
+\mathcal F^{\mathcal C}\subseteq\mathcal F.
+$$
+
+## Depends on
+
+- [Portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md)
+- [Greatest re-evaluated equity](greatest-re-evaluated-equity.md)
+
+## Proof depends on
+
+- [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md)
+- [Compression lowers a proportional default threshold](compression-lowers-a-proportional-default-threshold.md)
+
+## Sources
+
+- L. A. M. Veraart, “When does portfolio compression reduce systemic risk?”, *Mathematical Finance* 32(3) (2022), 727–778, <https://doi.org/10.1111/mafi.12346>; published open-access version in the LSE repository: <https://researchonline.lse.ac.uk/id/eprint/113638/3/Mathematical_Finance_2022_Veraart_When_does_portfolio_compression_reduce_systemic_risk.pdf>: Section 4.2, Proposition 4.6, first claim; Appendix B, proof of Proposition 4.6.
