@@ -35,9 +35,9 @@ The primitive $A$ is absolutely continuous and $A'=L$ almost everywhere. Since $
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the integral in the Picard map.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the integral in the Picard map.
 - [Fixed points of maps whose iterates have null Lipschitz constants](../../fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md): apply to the Picard map on the full continuous-path space.
-- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the factorial bounds are terms of a convergent exponential series.
+- [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the factorial bounds are terms of a convergent exponential series.
 - [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the time integral of the continuous field along its fixed path.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate the almost-everywhere derivative of $A^{m+1}$ in the induction. The rate itself need not be continuous.
 - [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md): a supremum-norm Cauchy sequence of paths converges pointwise by completeness of $\mathbb R^n$; the convergence is uniform by the Cauchy bound, so its limit is again a continuous path.
