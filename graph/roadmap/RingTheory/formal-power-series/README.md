@@ -18,6 +18,7 @@ Rings of formal power series in one or several variables and Hahn series, with f
 - [Partial derivatives of multivariate power series](partial-derivatives-of-multivariate-power-series/README.md)
 - [Formal Weierstrass division and preparation](formal-weierstrass-preparation/README.md)
 - [Tate's determinant formula for power series quotients](tate-s-determinant-formula-for-power-series-quot/README.md)
+- [Coefficient of a power of a formal series](coefficient-of-a-power-of-a-formal-series.md)
 - [Frobenius on Laurent series](coeff-pow-exp-char.md)
 - [Multiplicativity of formal binomial powers](binomial-series-subst-mul.md)
 - [Taylor's formula for formal power series](taylor-formula.md)
