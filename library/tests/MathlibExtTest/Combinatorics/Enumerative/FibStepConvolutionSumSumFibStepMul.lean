@@ -16,10 +16,10 @@ namespace MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionSumSumFibSt
 
 -- With `p = 1` there is a single inner sum: the convolution of the `m`-step and `(m + 1)`-step
 -- numbers.
-example (m n : ℕ) (hm : 1 ≤ m) (hn : m ≤ n) :
+example (m n : ℕ) :
     ∑ j ∈ Finset.range (n - m + 1), fibStep m j * fibStep (m + 1) (n - m - j) =
       fibStep (m + 1) n - fibStep m n := by
-  simpa using sum_sum_fibStep_mul m 1 n hm hn
+  simpa using sum_sum_fibStep_mul m 1 n
 
 -- The Fibonacci and tetranacci numbers at `n = 6`: `F⁽⁴⁾₆ - F⁽²⁾₆ = 15 - 8 = 7`.
 example : fibStep 4 6 - fibStep 2 6 = 7 := by decide
@@ -28,7 +28,7 @@ example : fibStep 4 6 - fibStep 2 6 = 7 := by decide
 example :
     ∑ k ∈ Finset.range 2, ∑ j ∈ Finset.range (6 - 2 - k + 1),
         fibStep 2 j * fibStep (2 + 2) (6 - 2 - k - j) = 7 := by
-  rw [sum_sum_fibStep_mul 2 2 6 (by norm_num) (by norm_num)]
+  rw [sum_sum_fibStep_mul 2 2 6]
   decide
 
 end MathlibExtTest.Combinatorics.Enumerative.FibStepConvolutionSumSumFibStepMul

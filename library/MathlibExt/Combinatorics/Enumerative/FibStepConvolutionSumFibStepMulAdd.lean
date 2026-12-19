@@ -47,20 +47,21 @@ private lemma fibStepGF_sub_two (m : ℕ) :
 /-- **Convolution of the $m$-step Fibonacci numbers with consecutive sums of the
 $(m+2)$-step ones.** Write $F^{(m)}_n$ for the Fibonacci $m$-step numbers ($F^{(m)}_0 = 0$,
 $F^{(m)}_1 = 1$, and each later term is the sum of the $m$ terms before it, terms at negative
-indices being $0$). For all natural numbers $m \ge 1$ and $n \ge m$,
+indices being $0$). For all natural numbers $m$ and $n$ with $n \ge m$ (at $m = 0$, $F^{(0)}_0 = 0$,
+$F^{(0)}_1 = 1$, and $F^{(0)}_j = 0$ for $j \ge 2$),
 $$\sum_{j=0}^{n-m-1} F^{(m)}_j \bigl(F^{(m+2)}_{n-m-j} + F^{(m+2)}_{n-m-j-1}\bigr) =
 F^{(m+2)}_n - F^{(m)}_n.$$
 
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 4. -/
-public theorem sum_fibStep_mul_add (m n : ℕ) (hm : 1 ≤ m)
+Corollary 4.
+The source assumes $m \ge 1$; the case $m = 0$ is derived here. -/
+public theorem sum_fibStep_mul_add (m n : ℕ)
     (hn : m ≤ n) :
     ∑ j ∈ Finset.range (n - m), fibStep m j *
         (fibStep (m + 2) (n - m - j) +
           fibStep (m + 2) (n - m - j - 1)) =
       fibStep (m + 2) n - fibStep m n := by
-  have _ := hm
   obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hn
   have hc := congrArg (coeff (m + t) (R := ℚ)) (fibStepGF_sub_two m)
   rw [mul_assoc, coeff_X_pow_mul'] at hc

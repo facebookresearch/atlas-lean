@@ -81,8 +81,8 @@ private theorem S₁_eq_S₂ : S₁ = S₂ := by
 /-- Forward direction on the concrete pair: equal sets have equal minimals. -/
 example : ∀ M, Minimal (fun M' => M' ∈ S₁) M ↔
     Minimal (fun M' => M' ∈ S₂) M :=
-  (Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal testNet
-    testNet_ordinary S₁ S₂ S₁_upper S₂_upper).mp S₁_eq_S₂
+  (Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal
+    S₁ S₂ S₁_upper S₂_upper).mp S₁_eq_S₂
 
 private def upperClosureOfMinimals (S : Set (Fin 2 → ℕ)) : Set (Fin 2 → ℕ) :=
   {M | ∃ m, Minimal (fun m' => m' ∈ S) m ∧ m ≤ M}
@@ -127,8 +127,8 @@ private theorem upper_eq_closure (S : Set (Fin 2 → ℕ)) (hS : IsUpperSet S) :
         have hm_le_M : m ≤ M := le_trans hm_le hle
         have hM_le_m : M ≤ m := hm'.2 hm_S' hm_le_M
         exact le_trans hM_le_m hm_le
-  exact (Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal testNet
-    testNet_ordinary S _ hS (upperClosureOfMinimals_upper S)).mpr hmin
+  exact (Cslib.PlaceTransitionNet.upwardClosed_eq_iff_minimal
+    S _ hS (upperClosureOfMinimals_upper S)).mpr hmin
 
 /-- The corollary on the concrete non-degenerate upper set. -/
 example : S₁ = upperClosureOfMinimals S₁ := upper_eq_closure S₁ S₁_upper

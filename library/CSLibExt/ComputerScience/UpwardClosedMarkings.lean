@@ -39,20 +39,20 @@ namespace Cslib.PlaceTransitionNet
 
 /-- **Upward-closed sets of markings are determined by their minimal elements.**
 
-Two upward-closed sets of markings of an ordinary Petri net with finitely many
-places and transitions are equal if and only if they have the same minimal markings.
-Upward closure means that membership is preserved when token counts increase
-placewise. A minimal marking belongs to the set and has no distinct member of the
+Two upward-closed sets of markings on a finite set of places `P` are equal if and only if they
+have the same minimal markings. Upward closure means that membership is preserved when token
+counts increase placewise. A minimal marking belongs to the set and has no distinct member of the
 set below it placewise; these are Mathlib's `IsUpperSet` and `Minimal` predicates.
 
 Source: J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich,
 version of 18 June 2019, Definition 3.2.13 and the observation following it, p. 60,
-https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf. -/
-public theorem upwardClosed_eq_iff_minimal {P T : Type*} [Fintype P] [Fintype T]
-    (N : Cslib.MarkedPlaceTransitionNet P T) (hN : N.toPlaceTransitionNet.IsOrdinary)
+https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf.
+The source states this in the context of an ordinary Petri net with finitely many places and
+transitions; the order-theoretic statement depending only on a finite place set `P` is derived
+here. -/
+public theorem upwardClosed_eq_iff_minimal {P : Type*} [Fintype P]
     (S S' : Set (Marking P)) (hS : IsUpperSet S) (hS' : IsUpperSet S') :
     S = S' ↔ ∀ M : Marking P, Minimal (fun M' => M' ∈ S) M ↔ Minimal (fun M' => M' ∈ S') M := by
-  have _ := hN
   constructor
   · intro h M
     rw [h]
