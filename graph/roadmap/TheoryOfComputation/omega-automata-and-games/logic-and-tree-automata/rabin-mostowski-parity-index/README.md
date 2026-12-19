@@ -1,0 +1,28 @@
+# Rabin–Mostowski parity index
+
+The Rabin–Mostowski (Mostowski) parity index hierarchy classifies regular languages of infinite binary trees by the finite priority intervals $J$ for which a parity tree automaton with priorities in $J$ recognizes them (equivalently, by their minimal normalized priority intervals under $\sqsubseteq$). Unlike the case of infinite words, where nondeterministic Büchi automata recognize every $\omega$-regular language, the nondeterministic and alternating parity index hierarchies on infinite binary trees are both strict, and the alternating index coincides with the alternation depth of the modal $\mu$-calculus. Deciding whether a regular tree language is $J$-feasible for a given priority interval $J$ remains open in general; the pages below record the open problem alongside the settled hierarchy theorems, the known decidable subcases, the Colcombet–Löding reduction to uniform universality of distance-parity automata, and the Idir–Lehtinen characterizations via parity transduction games, $n$-Strahler numbers of attractor decompositions, and universal trees.
+
+- [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md)
+- [The Rabin–Mostowski parity index problem for infinite-tree automata](nondeterministic-parity-index-problem.md)
+- [Alternating and weak parity tree automata](alternating-and-weak-parity-tree-automata.md)
+- [Strictness of the nondeterministic Mostowski index hierarchy on infinite trees](strictness-of-nondeterministic-mostowski-hierarchy.md)
+- [Alternation hierarchy of the modal μ-calculus](modal-mu-calculus-alternation-hierarchy.md)
+- [Correspondence between alternating parity index and modal μ-calculus alternation depth](parity-index-and-mu-calculus-alternation-depth.md)
+- [Strictness of the alternating Mostowski index hierarchy on infinite binary trees](strictness-of-alternating-mostowski-hierarchy.md)
+- [Decidability of the nondeterministic parity index for deterministic tree automata](decidability-of-nondeterministic-index-for-deterministic-automata.md)
+- [Deciding safety and reachability feasibility is EXPTIME-complete](decidability-of-safety-and-reachability-feasibility.md)
+- [Decidability of nondeterministic co-Büchi feasibility](decidability-of-cobuchi-feasibility.md)
+- [Decidability of weak feasibility for Büchi, co-Büchi, and deterministic tree languages](decidability-of-weak-feasibility-for-buchi-languages.md)
+- [Game tree automata](game-tree-automata.md)
+- [Decidability of the Rabin–Mostowski index problems for game automata](decidability-of-index-problems-for-game-automata.md)
+- [Guidable parity tree automata](guidable-parity-tree-automata.md)
+- [Every regular tree language is recognized by a guidable parity tree automaton](existence-of-guidable-parity-tree-automata.md)
+- [Decidability of the guidable parity index problem](decidability-of-guidable-parity-index.md)
+- [Distance-parity tree automata and uniform universality](distance-parity-tree-automata-and-uniform-universality.md)
+- [Colcombet–Löding reduction of the parity index problem to uniform universality](colcombet-loding-reduction-to-uniform-universality.md)
+- [Parity transduction games](parity-transduction-games.md)
+- [Characterization of $J$-feasibility via parity transduction games](parity-index-via-transduction-games.md)
+- [Attractor decompositions and $n$-Strahler number](attractor-decompositions-and-n-strahler-number.md)
+- [Characterization of $[1, 2j]$-feasibility via $n$-Strahler numbers of attractor decompositions](parity-index-via-n-strahler-attractor-decompositions.md)
+- [Universal ordered trees for parity tree automata](universal-ordered-trees-for-tree-automata.md)
+- [Characterization of $[1, 2j]$-feasibility via universal trees](parity-index-via-universal-trees.md)
