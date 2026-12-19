@@ -11,6 +11,7 @@ public import MathlibExt.CategoryTheory.StructuralSetTheory.InternalGraph
 public import Mathlib.CategoryTheory.Limits.Types.Products
 public import Mathlib.CategoryTheory.Limits.Types.Coproducts
 public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.Extensive
 import Batteries.Tactic.Lint
 
 /-! Concrete well-founded and cyclic graphs, and diagnostics for internal graph rigidity. -/
@@ -22,13 +23,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.StructuralSetTheory
 namespace InternalGraphTests
 
 noncomputable section
-
-/-- Initial maps in `Type` are monic, since the initial object is empty. -/
-theorem initialMonoClassTypes : InitialMonoClass (Type 0) :=
-  InitialMonoClass.of_isInitial Types.isInitialPEmpty fun _ =>
-    (CategoryTheory.mono_iff_injective _).mpr (by intro x; exact x.elim)
-
-attribute [local instance] initialMonoClassTypes
 
 /-- The unique point of the one-vertex graph. -/
 def unitPoint : ⊤_ (Type 0) ⟶ PUnit := ↾fun _ => PUnit.unit

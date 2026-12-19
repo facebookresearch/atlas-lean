@@ -18,8 +18,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.StructuralSetTheory
 
 noncomputable section
 
-attribute [local instance] initialMonoClassTypes
-
 -- The empty subobject is a proper initial segment of the nonempty edgeless graph.
 example : (⊥ : Subobject emptyGraph.vertices) ≠ ⊤ := by
   intro h
@@ -37,6 +35,12 @@ example (x y : ⊤_ (Type 0) ⟶ ((⊤ : Subobject emptyGraph.vertices) : Type))
     ¬ (emptyGraph.restrict ⊤).Rel x y := by
   intro h
   exact emptyGraph_not_rel _ _ ((InternalGraph.restrict_rel_iff ⊤ x y).mp h)
+
+-- Restriction to the whole vertex object retains the loop edge.
+example (x y : ⊤_ (Type 0) ⟶ ((⊤ : Subobject loopGraph.vertices) : Type)) :
+    (loopGraph.restrict ⊤).Rel x y := by
+  apply (InternalGraph.restrict_rel_iff ⊤ x y).mpr
+  exact Subobject.top_factors _
 
 -- Extensionality holds on the proper initial segment, using the public restriction theorem.
 example : (emptyGraph.restrict ⊥).IsExtensional := by

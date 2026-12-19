@@ -25,7 +25,7 @@ relation-preserving isomorphisms out of such a graph are equal.
 ## References
 
 * [M. Shulman, *Comparing material and structural set theories*
-(§8, Definitions 8.1(i)–(ii), 8.3, 8.10 and Lemma 8.15)][shulman2018materialStructural]
+  (§8, Definitions 8.1(i)–(ii), 8.3, 8.10 and Lemma 8.15)][shulman2018materialStructural]
 -/
 
 @[expose] public section
