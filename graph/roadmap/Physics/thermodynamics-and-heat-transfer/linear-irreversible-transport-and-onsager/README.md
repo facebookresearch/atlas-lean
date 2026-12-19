@@ -17,3 +17,5 @@ Anisotropic Fourier heat conduction and entropy production, local bilinear entro
 
 - [Fick's first law](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fick-flux.md)
 - [Thermal resistance of layers and films in series](../thermal-resistance-of-layers-and-films-in-series/README.md)
+- [Gaussian equilibrium fluctuation–force identity](gaussian-equilibrium-fluctuation-force-identity.md)
+- [Short-lag covariance slope under linear regression](short-lag-covariance-slope-under-linear-regression.md)
