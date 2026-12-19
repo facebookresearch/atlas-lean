@@ -12,10 +12,12 @@ Let $(P,Q)=\varphi(p,q)$ be a smooth, time-independent local change of phase coo
 ## Proof depends on
 
 - [Integral of a derivative on an ordered interval](../../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Endpoint term for an exact momentum-form difference](endpoint-term-for-an-exact-momentum-form-difference.md)
 
 ## Expansion
 
-Attach the fixed-endpoint variational argument for Hamilton’s equations in (8.42)–(8.43): along a path a total derivative changes the action only by an endpoint term, as used before (8.58), pp. 239, 243.
+
+The endpoint-term identity expresses the difference of the two Hamiltonian actions as the change in the generating function between the graph path’s endpoints. Use the identity to compare first variations with both phase-space endpoints fixed, show why these variations still yield Hamilton’s equations (8.43) in both charts even though the variational principle for (8.42) fixes only the position endpoints, and connect the result to preservation of the symplectic two-form (8.55)–(8.56).
 
 ## Sources
 
