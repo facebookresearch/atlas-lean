@@ -1,31 +1,27 @@
 # Public-goods diffusion equilibrium on a weighted graph
 
-Let cells occupy the vertices of a finite, connected, bi-transitive weighted graph $G$ (so in particular $G$ is vertex-transitive and symmetric, $e_{ij} = e_{ji}$) with no self-loops ($e_{ii} = 0$) and edge weights $e_{ij} \ge 0$ normalized so that $\sum_{j} e_{ij} = 1$ for every $i$; $e_{ij}$ is the frequency of diffusion from $i$ to $j$. Each cell has a type $s_i \in \{0, 1\}$, cooperator ($s_i = 1$) or defector ($s_i = 0$), and $\psi_i \ge 0$ denotes the concentration of a diffusible public good at vertex $i$. With production at unit rate by cooperators, utilization at unit rate, and diffusion at rate $\lambda > 0$,
+Let $V$ be a finite set of vertices, possibly empty, $e=(e_{ij})_{i,j\in V}$ any real matrix, and $\lambda$ any real parameter. Write $s=(s_i)_{i\in V}$ for the vector of production rates and $\psi=(\psi_i)_{i\in V}$ for the concentration vector, both real and without sign restrictions. With utilization at unit rate, define the rate of change at $\psi$ by
 
-$$\dot{\psi}_i = s_i - \psi_i - \lambda \psi_i + \lambda \sum_{j \in G} e_{ji} \psi_j .$$
+$$\dot{\psi}_i = s_i - \psi_i - \lambda \psi_i + \lambda \sum_{j \in V} e_{ji} \psi_j .$$
 
-**Stationary state.** Setting $\dot\psi_i = 0$ gives the linear recurrence
+**Stationary state.** The stationary state $\psi^{*}(e, \lambda, s)$ is the solution of the stationary equations
 
-$$(1 + \lambda)\, \psi_i = s_i + \lambda \sum_{j \in G} e_{ji}\, \psi_j,$$
+$$(1 + \lambda)\, \psi_i = s_i + \lambda \sum_{j \in V} e_{ji}\, \psi_j \qquad (i \in V),$$
 
-a diagonally dominant system, hence uniquely solvable with nonnegative solution for every state $s$.
+when they have exactly one solution, and the zero vector otherwise. The definition applies to every real matrix $e$, every real $\lambda$ and every real vector $s$.
 
-**Retention fractions.** In the state where exactly one cell $i$ is a cooperator, write
+**Retention fractions.** For a vertex $i$, let $\mathbf{1}_i$ be the state in which $i$ is the only cooperator ($1$ at $i$, $0$ elsewhere) and $\psi = \psi^{*}(e, \lambda, \mathbf{1}_i)$. The retention fractions of $i$ are
 
-$$\phi_0 = \psi_i, \qquad \phi_1 = \sum_{j \in G} e_{ij}\, \psi_j$$
+$$\phi_0 = \psi_i, \qquad \phi_1 = \sum_{j \in V} e_{ij}\, \psi_j,$$
 
-for the share of the good retained by its producer and the edge-weighted average share reaching an immediate neighbour. By symmetry these do not depend on which vertex is chosen. Evaluating the stationary recurrence at the producer gives the identity
+the concentration at the producer and the sum of concentrations weighted by its outgoing weights, respectively.
 
-$$(1 + \lambda)\,\phi_0 = 1 + \lambda\, \phi_1 .$$
+## Remarks
 
-The limits are the expected ones: as $\lambda \to 0$, $\phi_0 \to 1$ and the good is private; as $\lambda \to \infty$, the stationary distribution tends to that of the random walk, which is uniform by the symmetry assumed above, so on a graph of $N$ vertices $\phi_0, \phi_1 \to 1/N$ and the good is shared evenly with the whole population.
-
-**Decay.** If the public good also decays (or escapes) at rate $d$ relative to the utilization rate, so that $\dot\psi_i = s_i - \psi_i - d\,\psi_i - \lambda\psi_i + \lambda\sum_{j \in G} e_{ji}\psi_j$, then $\tilde\psi_i = (1+d)\psi_i$ and $\tilde\lambda = \lambda/(1+d)$ satisfy the same stationary recurrence, so every statement about the model without decay transfers with $\lambda$ replaced by $\tilde\lambda$ and the benefit $b$ divided by $1 + d$.
-
-## Expansion
-
-The operator on the right is $\lambda$ times the transition matrix of the random walk with weights $e_{ji}$, so the stationary equation reads $\big((1+\lambda)I - \lambda P^{\mathsf{T}}\big)\psi = s$ with $P$ stochastic; since $\|\lambda P^{\mathsf{T}}\|_\infty = \lambda < 1 + \lambda$, the matrix is invertible with a convergent Neumann series, giving $\psi = \sum_{n \ge 0} \lambda^n (1+\lambda)^{-n-1} (P^{\mathsf{T}})^n s$. Read entrywise, this says the good reaching a vertex is a geometric-weighted sum over walks from producers, with each additional step discounted by $\lambda/(1+\lambda)$: the diffusion parameter alone sets the decay per step and the graph sets which vertices are reachable in how many ways. That walk representation is what makes $\phi_0$ computable from the random walk's generating function and is the reason the whole model reduces to two scalars per graph.
+For $\lambda > 0$ and nonnegative symmetric weights with $e_{ii} = 0$ and $\sum_j e_{ij} = 1$ at every vertex, on a connected graph with an edge wherever $e_{ij}>0$, whose weight-preserving permutations take any vertex to any other (two consequences of the source's bi-transitivity), [Public-goods diffusion on a weighted graph: stationary state and retention fractions](../../stationary-state-spec.md) states that the stationary equations have exactly one solution, given by a Neumann series, the identity $(1 + \lambda)\phi_0 = 1 + \lambda\phi_1$, that $\phi_0$ and $\phi_1$ do not depend on the vertex, their limits as $\lambda \to 0$ from above and as $\lambda \to \infty$, and the decay formula: with decay at rate $d \ge 0$, the stationary vector is $(1+d)^{-1}\psi^*(e,\lambda/(1+d),s)$.
 
 ## Sources
 
 - B. Allen, J. Gore and M. A. Nowak, "Spatial dilemmas of diffusible public goods", eLife 2 (2013), e01169, Model and Results (Eq. (1), Eq. (3), definitions of $\phi_0, \phi_1$) and Materials and methods (Eq. (3), 'Decay of the public good'), <https://doi.org/10.7554/elife.01169>, PMCID PMC3865686.
+
+In the source, the weights are diffusion frequencies, $\lambda$ is positive, and $s_i$ is $1$ for a cooperator and $0$ for a defector. The definition above extends the stationary equations to unrestricted real data, with the zero-vector fallback when there is no unique solution.
