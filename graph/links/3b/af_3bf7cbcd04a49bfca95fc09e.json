@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/randomness-extraction/collision-probability.md"}], "id": "af_3bf7cbcd04a49bfca95fc09e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RandomnessExtraction.collisionProbability"}}]}

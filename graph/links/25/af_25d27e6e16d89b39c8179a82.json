@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/randomness-extraction/le-min-entropy-iff.md"}], "id": "af_25d27e6e16d89b39c8179a82", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RandomnessExtraction.le_minEntropy_iff"}}]}

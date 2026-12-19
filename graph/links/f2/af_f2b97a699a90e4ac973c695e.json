@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/randomness-extraction/collision-probability-eq-sum-sq.md"}], "id": "af_f2b97a699a90e4ac973c695e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.RandomnessExtraction.collisionProbability_eq_sum_sq"}}]}
