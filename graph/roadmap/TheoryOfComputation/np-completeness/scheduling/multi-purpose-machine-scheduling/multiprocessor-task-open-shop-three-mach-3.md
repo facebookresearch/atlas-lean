@@ -16,7 +16,7 @@ The proof has two independent parts: [`OMPT3||C_max` belongs to NP](multiprocess
 - [`OMPT3||C_max` belongs to NP](multiprocessor-task-open-shop-three-mach-3-2.md)
 - [SAT reduces to `OMPT3||C_max`](sat-dec-poly-many-one-red-multiprocessor-5.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

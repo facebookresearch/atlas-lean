@@ -20,7 +20,7 @@ The source's claims beyond the statement above. The same sentence adds that Lemm
 
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
 - [The domino problem reduces to SHN⁺ satisfiability with respect to terminologies and role hierarchies](domino-problem-reduces-to-shn-plus-satisfiability.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

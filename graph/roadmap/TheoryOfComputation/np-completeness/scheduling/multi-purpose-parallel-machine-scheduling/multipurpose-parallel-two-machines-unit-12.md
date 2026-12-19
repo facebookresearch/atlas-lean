@@ -16,7 +16,7 @@ The proof has two independent parts: [`PMPM2|chains; p_i=1|ΣT_i` belongs to NP]
 - [`PMPM2|chains; p_i=1|ΣT_i` belongs to NP](multipurpose-parallel-two-machines-unit-12-2.md)
 - [SAT reduces to `PMPM2|chains; p_i=1|ΣT_i`](sat-dec-poly-many-one-red-multipurpose-p-9.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
