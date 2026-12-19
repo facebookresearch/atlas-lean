@@ -17,7 +17,7 @@ $$
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Residues and cutoff weights in Kaplan's formula](kaplan-cutoff.md)
 - [Polynomial coefficients](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
 
 ## Proof depends on
 

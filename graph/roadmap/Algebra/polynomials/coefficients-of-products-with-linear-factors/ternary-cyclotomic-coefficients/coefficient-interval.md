@@ -18,8 +18,8 @@ The coefficient list includes both endpoints and all intervening positions, even
 
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Polynomial coefficients](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Cyclotomic polynomial via primitive roots over the complex numbers](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
-- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [Cyclotomic polynomial via primitive roots over the complex numbers](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
+- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Proof depends on

@@ -14,11 +14,11 @@ The exponents in these two sums are nonnegative and pairwise distinct, including
 
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Polynomials in one variable](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
 
 ## Proof depends on
 
-- [Factorization of $X^n-1$ into cyclotomic polynomials](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md) for $n=p,q,pq$
+- [Factorization of $X^n-1$ into cyclotomic polynomials](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md) for $n=p,q,pq$
 - Finite geometric sum identity (`geom_sum_mul_neg`) in $\mathbb Z[X]$
 - [Chinese remainder theorem](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md) for the ideals $(p)$ and $(q)$ in $\mathbb Z$, to distinguish exponents modulo $pq$
 

@@ -27,14 +27,14 @@ $$
 
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Polynomial coefficients](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Cyclotomic polynomial via primitive roots over the complex numbers](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
-- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [Cyclotomic polynomial via primitive roots over the complex numbers](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
+- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
 - [Modular inverses from Bézout coefficients](../../../../NumberTheory/congruences/congruences-modular-arithmetic/modular-inverses-from-the-euclidean-algorithm/bezout-coeffs-are-inverses.md)
 
 ## Proof depends on
 
 - [Modular inverse pair sum](../../../../NumberTheory/not-yet-classified/mul-add-mul-eq-one-add-mul-of-modular-in.md) for the parameters $\rho+1,\sigma+1$
-- [Factorization of $X^n-1$ into cyclotomic polynomials](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md) for $n=p,q,pq$
+- [Factorization of $X^n-1$ into cyclotomic polynomials](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md) for $n=p,q,pq$
 - [Two rectangles of exponents for a binary cyclotomic polynomial](binary-exponent-rectangles.md) with $A=\rho+1$ and $B=\sigma+1$, for extracting the sign from the unique matching monomial, or zero if neither rectangle contains a match
 
 ## Sources

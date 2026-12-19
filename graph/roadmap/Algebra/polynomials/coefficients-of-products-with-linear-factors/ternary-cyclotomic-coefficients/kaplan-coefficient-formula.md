@@ -13,12 +13,12 @@ Here $f_k(j)$ is the least nonnegative residue of $r^{-1}(k-j)$ modulo $pq$. For
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Residues and cutoff weights in Kaplan's formula](kaplan-cutoff.md)
 - [Polynomial coefficients](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [Degree and integrality of the cyclotomic polynomial](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
 
 ## Proof depends on
 
 - [Cyclotomic substitution at a prime exponent coprime to the index](../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/cyclotomic-prime-substitution.md) for index $pq$ and exponent $r$
-- [Factorization of $X^n-1$ into cyclotomic polynomials](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md) for $n=p,q,pq$
+- [Factorization of $X^n-1$ into cyclotomic polynomials](../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md) for $n=p,q,pq$
 - [Formal geometric series with zero constant coefficient](../../../../RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/formal-geometric-series.md) for $X^{pq}$ over the discrete ring $\mathbb Z$
 - Coefficients after substitution of $X^r$ (`Polynomial.coeff_expand`)
 - Coefficient of a product of formal power series (`PowerSeries.coeff_mul`) for the expansion preceding Lemma 1
