@@ -23,10 +23,12 @@ Here $I^n A^h$ is the extension of the $n$th power of the original ideal. The ma
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale neighborhoods preserve quotients by powers of the ideal](etale-neighborhood-quotients-by-powers.md)
+- [Quotients by compatible ideals in a filtered diagram](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/quotients-by-compatible-ideals.md)
 
 ## Expansion
 
-Stacks Lemma 15.12.2 first compares the quotients at an individual flat étale stage, lifting from the first quotient through nilpotent thickenings (cf. Tag 051H). It then takes the filtered colimit. The stage comparison, powers and extension of ideals, and the passage of quotients through this colimit remain to be supplied as local proof inputs.
+The stagewise lemma gives the canonical quotient isomorphism at each étale neighborhood. To apply the result on quotients by compatible ideals in a filtered diagram, verify that the ideals $I^nB$ are compatible under the transition maps, identify the ideal they induce in the colimit with $I^nA^h$, and check that the colimit of the stage isomorphisms is induced by $A\to A^h$.
 
 ## Related results
 
