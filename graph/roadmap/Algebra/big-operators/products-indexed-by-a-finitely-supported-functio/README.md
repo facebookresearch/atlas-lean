@@ -1,6 +1,6 @@
 # Products indexed by a finitely supported function
 
-For a finitely supported function f from A to a type with zero and a function g(a,x) into a commutative monoid, the product attached to f and g is the product of g(a,f(a)) over a in the support of f.
+Let $f:A\to M$ have finite support: $M$ has a distinguished zero, and $f(a)\ne 0$ for only finitely many $a$. Given a function $g:A\times M\to N$ into a commutative monoid $N$, the product indexed by $f$ is $\prod_{a\, :\, f(a)\ne 0}g(a,f(a))$.
 
 ## Idea
 

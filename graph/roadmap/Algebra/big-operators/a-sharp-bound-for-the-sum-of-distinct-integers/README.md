@@ -1,6 +1,6 @@
 # A sharp bound for the sum of distinct integers
 
-If every member of a finite set S of integers is at most c, then its sum is at most the sum of the integers strictly greater than c−|S| and at most c.
+Let $c$ be an integer and $S$ a finite set of integers, each at most $c$. Write $|S|$ for its cardinality. Then $\sum_{x\in S}x$ is at most the sum of the integers $j$ satisfying $c-|S|<j\le c$.
 
 ## Idea
 

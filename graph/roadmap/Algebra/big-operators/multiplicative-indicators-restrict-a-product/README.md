@@ -1,10 +1,10 @@
 # Multiplicative indicators restrict a product
 
-Let S be finite, with fᵢ functions into a commutative monoid, arguments xᵢ and sets Tᵢ. Suppose the conditions xᵢ ∈ Tᵢ are decidable. Multiplying the Tᵢ-indicators of fᵢ evaluated at xᵢ over S gives the product of fᵢ(xᵢ) over just the indices satisfying the condition.
+Let $S$ be a finite index set. For each $i$, let $f_i$ take values in a commutative monoid, and let $T_i$ be a subset of its domain. The multiplicative indicator of $f_i$ on $T_i$ equals $f_i$ on $T_i$ and $1$ off $T_i$. Given arguments $x_i$ for which membership $x_i\in T_i$ is decidable, the product of the indicator values at $x_i$ over $S$ equals the product of $f_i(x_i)$ over just the indices with $x_i\in T_i$. It is the choice of $1$ outside the set that lets those factors be omitted.
 
 ## Idea
 
-The discarded factors are all identities.
+Using zero outside the set instead would give a different result: a single excluded index could make the whole product zero.
 
 ## Statements
 

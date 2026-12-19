@@ -1,6 +1,6 @@
 # Even sums and the count of odd summands
 
-For natural numbers assigned to the elements of a finite set, their sum is even exactly when the number of indices assigned an odd value is even.
+Let $S$ be a finite index set and let $f$ assign a natural number to each index. The sum $\sum_{i\in S}f(i)$ is even if and only if the number of indices $i\in S$ for which $f(i)$ is odd is even.
 
 ## Idea
 
