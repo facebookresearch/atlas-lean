@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulli
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulliGeneralizedMultiplePolylogSumFormula
 public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulliCSumFormula
+public import MathlibExt.NumberTheory.KamanoLandenPolyBernoulliMultiPolyBernoulliStarDuality
 
 /-!
 # Kamano, generalized Landen connection formula and poly-Bernoulli numbers — wishlist
@@ -92,40 +93,6 @@ public theorem coeff_multiplePolylog_singleton (a : ℕ) {m : ℕ} (hm : 0 < m) 
     coeff m (multiplePolylog [a]) = 1 / (m : ℝ) ^ a := by
   simp [multiplePolylog, multiplePolylogCoeffRev, Finset.sum_ite_eq', hm]
 
-/-- **Coefficient recursion for the non-strict multiple polylogarithm.** For a finite list $\ell$
-of natural numbers and $m \in \mathbb{N}$, the real number $c_\ell(m)$ is defined by recursion on
-$\ell$: for the empty list, $c_\ell(m) = 1$ if $m = 0$ and $c_\ell(m) = 0$ otherwise; for a list
-$\ell = (a, \ell')$ with first entry $a$ followed by the list $\ell'$,
-$$c_{(a, \ell')}(m) = \frac{1}{m^a} \sum_{m' = 0}^{m} c_{\ell'}(m'),$$
-where $0^0 = 1$ and $1/0 = 0$.
-
-Applied to the reversed list $(k_r, \dots, k_1)$ of positive integers $k_1, \dots, k_r$ with
-$r \ge 1$, it gives the coefficient of $z^m$ in
-$\sum_{0 < m_1 \le \cdots \le m_r} z^{m_r} / (m_1^{k_1} \cdots m_r^{k_r})$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1,
-definition of `Li⋆_k(z)`. -/
-public noncomputable def multiplePolylogStarCoeffRev : List ℕ → ℕ → ℝ
-  | [], m => if m = 0 then 1 else 0
-  | a :: rs, m =>
-      (∑ m' ∈ Finset.range (m + 1), multiplePolylogStarCoeffRev rs m') / (m : ℝ) ^ a
-
-/-- **Non-strict multiple polylogarithm.** For an index $k = (k_1, \dots, k_r)$ of positive
-integers with $r \ge 1$, the non-strict multiple polylogarithm is the formal power series
-$$\mathrm{Li}^\star_k(z) = \sum_{0<m_1\le\cdots\le m_r} \frac{z^{m_r}}{m_1^{k_1} \cdots m_r^{k_r}}$$
-in $\mathbb{R}[[z]]$.
-
-The definition accepts every finite list $k$ of natural numbers: for $r \ge 1$ the coefficient
-of $z^m$ is the sum of $1/(m_1^{k_1} \cdots m_r^{k_r})$ over $0 \le m_1 \le \cdots \le m_r = m$,
-where $0^0 = 1$ and $1/0 = 0$ (so for an index the terms with some $m_i = 0$ vanish), and the
-empty list gives the constant series $1$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1. -/
-public noncomputable def multiplePolylogStar (k : List ℕ) : ℝ⟦X⟧ :=
-  mk (multiplePolylogStarCoeffRev k.reverse)
-
 /-- **Depth-one non-strict multiple polylogarithm.** For all natural numbers $a$ and $m$, the
 coefficient of $z^m$ in the non-strict multiple polylogarithm $\mathrm{Li}^{\star}_{(a)}(z)$ is
 $1/m^a$, with the conventions $0^0 = 1$ and $1/0 = 0$. In particular
@@ -136,42 +103,6 @@ Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 1.
 public theorem coeff_multiplePolylogStar_singleton (a m : ℕ) :
     coeff m (multiplePolylogStar [a]) = 1 / (m : ℝ) ^ a := by
   simp [multiplePolylogStar, multiplePolylogStarCoeffRev, Finset.sum_ite_eq']
-
-/-- **Hoffman dual on reversed lists.** The auxiliary map $R$ on finite lists
-$l = (l_1, \dots, l_m)$ of natural numbers is defined recursively by: $R(()) = ()$; $R(l) = ()$
-if $l_1 = 0$; $R((1)) = (1)$; if $l_1 = 1$ and $m \ge 2$, then $R(l)$ is $R((l_2, \dots, l_m))$
-with its first entry increased by $1$ (unchanged if that list is empty); and if $l_1 \ge 2$, then
-$R(l) = (1, r_1, \dots, r_p)$ where $(r_1, \dots, r_p) = R((l_1 - 1, l_2, \dots, l_m))$.
-
-Reading an index from its last entry, these are the rules $(1)^\vee = (1)$,
-$(k\rightarrow)^\vee = (k^\vee)\uparrow$ and $(k\uparrow)^\vee = (k^\vee)\rightarrow$ of Hoffman's
-dual index, where $k\uparrow$ increases the last entry of $k$ by $1$ and $k\rightarrow$ appends an
-entry $1$: the Hoffman dual of an index $k$ is the reverse of $R$ applied to the reverse of $k$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2,
-definition of Hoffman's dual index. -/
-public def hoffmanDualRev (l : List ℕ) : List ℕ :=
-  Nat.rec (motive := fun _ => List ℕ → List ℕ)
-    (fun _ => [])
-    (fun _ ih => fun
-      | [] => []
-      | 0 :: _ => []
-      | [1] => [1]
-      | 1 :: r :: rs => ((ih (r :: rs)).modifyHead (· + 1))
-      | (n + 2) :: rs => 1 :: ih ((n + 1) :: rs))
-    l.sum l
-
-/-- **Hoffman dual index.** For an index $k = (k_1, \dots, k_r)$ of positive integers write
-$k\uparrow = (k_1, \dots, k_r + 1)$ and $k\rightarrow = (k_1, \dots, k_r, 1)$. The Hoffman dual
-index $k^\vee$ is defined recursively by $(1)^\vee = (1)$, $(k\uparrow)^\vee = (k^\vee)\rightarrow$
-and $(k\rightarrow)^\vee = (k^\vee)\uparrow$. On other finite lists of natural numbers, the empty
-list is sent to the empty list and a list with an entry $0$ is sent to an unspecified junk value.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Section 2. -/
-public def hoffmanDual (k : List ℕ) : List ℕ :=
-  (hoffmanDualRev k.reverse).reverse
 
 /-- **Small values of the Hoffman dual.** The Hoffman dual index satisfies $(1)^\vee = (1)$,
 $(3)^\vee = (1, 1, 1)$ and $(1, 2)^\vee = (2, 1)$.
@@ -201,30 +132,6 @@ public theorem_wanted multiplePolylog_landen_connection {n : ℕ} (k : Compositi
       (-1 : ℝ) ^ k.length •
         ∑ k' : Composition n with k.boundaries ⊆ k'.boundaries, multiplePolylog k'.blocks
 
-
-/-- **Duality of multi-poly-Bernoulli-star numbers.** This duality is due to Imatomi. Let $k$
-be an index (a composition of a natural number $m$), let $k^\vee$ be its Hoffman dual, and let
-$\mathrm{Li}^\star_k$ be the non-strict multiple polylogarithm. Let $F, G \in \mathbb{R}[[t]]$
-satisfy $(e^t - 1) F = \mathrm{Li}^\star_k(1 - e^{-t})$ and
-$(1 - e^{-t}) G = \mathrm{Li}^\star_{k^\vee}(1 - e^{-t})$, and write
-$F = \sum_{n \ge 0} C_{n,\star}^{(k)} t^n / n!$ and
-$G = \sum_{n \ge 0} B_{n,\star}^{(k^\vee)} t^n / n!$. Then
-$C_{n,\star}^{(k)} = (-1)^n B_{n,\star}^{(k^\vee)}$ for every $n \ge 0$.
-
-Since $e^t - 1$ and $1 - e^{-t}$ are non-zero-divisors in $\mathbb{R}[[t]]$, these equations
-determine $F$ and $G$.
-
-Source: Ken Kamano, *A Generalization of the Landen Connection Formula and
-Generalized Poly-Bernoulli Numbers*, INTEGERS 24 (2024), Article A77, Theorem 4
-(quoting Imatomi, Theorem 3.2), with generating functions (13) and (14). -/
-public theorem_wanted multiPolyBernoulliStar_duality {m : ℕ} (k : Composition m)
-    (F G : ℝ⟦X⟧)
-    (hF : (exp ℝ - 1) * F =
-      subst (1 - rescale (-1 : ℝ) (exp ℝ)) (multiplePolylogStar k.blocks))
-    (hG : (1 - rescale (-1 : ℝ) (exp ℝ)) * G =
-      subst (1 - rescale (-1 : ℝ) (exp ℝ)) (multiplePolylogStar (hoffmanDual k.blocks)))
-    (n : ℕ) :
-    n.factorial * coeff n F = (-1 : ℝ) ^ n * (n.factorial * coeff n G)
 
 
 end
