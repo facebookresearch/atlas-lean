@@ -1,7 +1,7 @@
 # Functional equation of the $L$-function of a newform
 
 Let $N \ge 1$ and let $f$ be a cusp form of weight $2$ on $\Gamma_0(N)$ that is an eigenform of the
-[Fricke involution](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md),
+[Fricke involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md),
 $f \mid_2 W_N = \varepsilon f$ for some $\varepsilon \in \mathbb{C}$, and let $\Lambda(f, s) = N^{s/2} \int_0^\infty f(it) t^{s-1} \, dt$ as in the
 [Mellin transform page](../../modular-forms-q-series/modular-forms/l-functions-of-modular-forms/mellin-transform-of-a-weight-two-cusp-form.md). Then the integral converges absolutely for every
 $s \in \mathbb{C}$ and defines an entire function, which agrees with $(2\pi)^{-s}\Gamma(s)N^{s/2}L(f, s)$ where the
@@ -12,7 +12,7 @@ $$\Lambda(f, s) = -\varepsilon \, \Lambda(f, 2 - s) \qquad (s \in \mathbb{C}).$$
 In terms of the root number $w = -\varepsilon$, this reads $\Lambda(f, 2 - s) = w \, \Lambda(f, s)$.
 
 Since $W_N$ is an involution on $S_2(\Gamma_0(N))$
-([the Fricke map is an involution in weight $2$](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-fricke-two.md)),
+([the Fricke map is an involution in weight $2$](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-fricke-two.md)),
 $\varepsilon^2 = 1$ unless $f = 0$; a newform is an example, by the [Fricke eigenvalue](fricke-eigenvalue-of-a-newform.md) page.
 
 Proof outline (worked out here, as Darmon's Exercise 9 asks): $f \mid_2 W_N = \varepsilon f$ gives

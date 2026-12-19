@@ -32,3 +32,7 @@ Reduction theory, discriminants and class numbers of binary forms, quaternary fo
 - [Fowler's lower bound for class numbers of fundamental discriminants](fowler-class-number-log-lower-bound.md)
 - [Class number formula for positive definite binary quadratic forms](class-number-formula-for-positive-definite-binary-quadratic-forms.md)
 - [Fowler's bound on imaginary quadratic order discriminants](sqrt-abs-discriminant-le-of-gauss-class.md)
+- [Reduced forms and class groups at explicit discriminants](forms-of-explicit-discriminants/README.md)
+- [Legendre composition for coprime leading coefficients](legendre-bilinear-composition.md)
+- [Primitive representations at a fixed discriminant](primitive-discriminant-congruence/README.md)
+- [Primes represented by x² − 2y² and x² − 3y²](real-quadratic-prime-norms/README.md)
