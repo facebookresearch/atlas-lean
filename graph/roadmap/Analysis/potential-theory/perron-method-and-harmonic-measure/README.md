@@ -1,5 +1,6 @@
 # Perron method and harmonic measure
 
+- [Sharp radial bounds for disc temperatures](sharp-radial-bounds-for-disc-temperatures.md)
 - [Superharmonic functions](is-superharmonic-on.md)
 - [Upper Perron solution](upper-perron-solution.md)
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
