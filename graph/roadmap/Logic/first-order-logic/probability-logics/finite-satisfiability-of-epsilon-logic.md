@@ -32,7 +32,7 @@ So Trakhtenbrot's theorem carries over to $\epsilon$-logic for $\epsilon>0$; by 
 - [Validity in 0-logic over finite models is finite classical validity](finite-zero-validity-is-finite-classical-validity.md)
 - [Validity in 0-logic over countable models is classical validity](countable-zero-validity-is-classical-validity.md)
 - [Re logical Validity Codes](../../model-theory/undecidable-theories/re-logical-validity-codes.md)
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [Validity of first-order sentences is undecidable](../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
 - [Satisfiability of relational calculus queries is undecidable](../../../ComputerScience/databases/query-language-expressiveness/satisfiability-of-relational-calculus-queries-is-undecidable.md)

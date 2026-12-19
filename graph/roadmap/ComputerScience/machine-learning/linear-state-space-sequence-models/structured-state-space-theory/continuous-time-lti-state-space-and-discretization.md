@@ -22,13 +22,13 @@ yielding the discrete-time recurrence $x_k = \bar{A} x_{k-1} + \bar{B} u_k$, $y_
 
 - [A state-space layer with fixed parameters is a semiseparable matrix](../ssm-matrix-form.md)
 - [Time-invariant state-space layers are lower-triangular Toeplitz matrices](../lti-ssm-eq-lower-toeplitz.md)
-- [Zero-order-hold sampling of a linear time-invariant system](../../../../Analysis/control-theory/sampled-data-systems/zero-order-hold-sampled-system.md)
+- [Zero-order-hold sampling of a linear time-invariant system](../../../../Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/zero-order-hold-sampled-system.md)
 
 ## Proof depends on
 
 - [A state-space layer with fixed parameters is a semiseparable matrix](../ssm-matrix-form.md)
 - [Time-invariant state-space layers are lower-triangular Toeplitz matrices](../lti-ssm-eq-lower-toeplitz.md)
-- [Zero-order-hold sampling of a linear time-invariant system](../../../../Analysis/control-theory/sampled-data-systems/zero-order-hold-sampled-system.md)
+- [Zero-order-hold sampling of a linear time-invariant system](../../../../Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/zero-order-hold-sampled-system.md)
 
 ## Sources
 

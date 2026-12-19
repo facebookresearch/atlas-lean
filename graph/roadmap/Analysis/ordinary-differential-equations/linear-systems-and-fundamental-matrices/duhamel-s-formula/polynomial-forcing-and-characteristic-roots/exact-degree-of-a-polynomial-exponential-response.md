@@ -14,7 +14,7 @@ There is a particular solution $x_p(t)=q(t)e^{\beta t}$ with $q$ a polynomial of
 ## Proof depends on
 
 - [Duhamel's formula (variation of constants)](../../../duhamel-variation-of-constants.md): apply the scalar first-order formula successively to the factors $D-\alpha_j$ as in the source’s hint.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 
 ## Expansion
 

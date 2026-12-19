@@ -20,7 +20,7 @@ $T$ are the sets of places above each $v \in S$, so $N$ is the sum over $v \in S
 from the trivial module $\mathbb{Z}$ of the decomposition groups $G_v$, and $h(N) = \prod_{v \in S} n_v$
 by Shapiro's lemma. The second is $M = M_0 + \mathbb{Z}(1, \dots, 1)$, where $M_0$ is the image of
 $\lambda \colon U(T) \to V$, $\alpha \mapsto (\log |\alpha|_w)_{w \in T}$; by
-[Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md) for $L$ and $T$, $M_0$ is
+[Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md) for $L$ and $T$, $M_0$ is
 a full lattice in the hyperplane $\sum_w x_w = 0$ and the kernel of $\lambda$ is the finite group of roots
 of unity of $L$. Hence $h(U(T)) = h(M_0)$ and $h(M) = n \, h(M_0)$, and the
 [two lattices have the same Herbrand quotient](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient-of-lattices.md).
@@ -32,7 +32,7 @@ of unity of $L$. Hence $h(U(T)) = h(M_0)$ and $h(M) = n \, h(M_0)$, and the
 
 ## Proof depends on
 
-- [Dirichlet's S-unit theorem](../../discriminants-ramification/s-unit-theorem.md), for $L$ and the set $T$, in its logarithmic form
+- [Dirichlet's S-unit theorem](../../discriminants-ramification/units-of-number-fields/s-unit-theorem.md), for $L$ and the set $T$, in its logarithmic form
 - [Herbrand quotients of lattices in a real representation of a cyclic group](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient-of-lattices.md)
 - [Herbrand quotients agree across a map with finite kernel and cokernel](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient-finite-kernel-cokernel.md), for $h(U(T)) = h(M_0)$, the kernel of $\lambda$ being finite
 - [Multiplicativity of the Herbrand quotient in short exact sequences](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/herbrand-quotient-mul-of-short-exact.md), for $h(M) = h(M_0) \, h(\mathbb{Z}) = n \, h(M_0)$

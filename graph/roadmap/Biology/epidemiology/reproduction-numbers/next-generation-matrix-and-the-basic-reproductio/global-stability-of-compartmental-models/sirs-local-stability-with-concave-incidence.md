@@ -24,7 +24,7 @@ Then:
 - [Equilibrium threshold for SIRS with concave incidence](sirs-equilibrium-threshold-with-concave-incidence.md), Lemma 3.3.
 - Theorem 3.4(i), p. 118: the displayed Jacobian determinant and trace inequalities at $Q^*$, using condition (2.2) and Lemma 3.1.
 - [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md), for the passage in Theorem 3.4(i), p. 118, from those inequalities to negative real parts of the eigenvalues.
-- [Lyapunov's indirect method on ℝ × ℝ](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-locally-exponentially-stable-of-has-f.md), for the passage from a Hurwitz Jacobian to asymptotic stability.
+- [Lyapunov's indirect method on ℝ × ℝ](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-locally-exponentially-stable-of-has-f.md), for the passage from a Hurwitz Jacobian to asymptotic stability.
 - Theorem 3.4(ii), p. 118: the disease-free eigenvalues and the stable-node conclusion for $R_0<1$.
 
 ## Expansion

@@ -35,12 +35,12 @@ $$
 
 - [Alon–Roichman trace-method reduction](alon-roichman-trace-method-reduction.md)
 - [Alon–Roichman closed-walk probability bound](alon-roichman-closed-walk-probability-bound.md)
-- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
+- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-volcanoes/multigraph.md)
 
 ## Expansion
 
-- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) $X(G;x_1,\ldots,x_k)$ of a finite group $G$ with respect to a list $x_1,\ldots,x_k$ of elements of $G$: its vertex set is $G$, and the multiplicity $m(g,h)$ is the number of pairs $(i,\varepsilon)$ with $1\le i\le k$, $\varepsilon\in\{1,-1\}$ and $h=gx_i^{\varepsilon}$, so that every vertex has degree $2k$ (used without proof in Alon and Roichman, 1994, Section 2.1).
-- Define the adjacency matrix of a finite [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) on a vertex set $V$ with multiplicity function $m$: the $V\times V$ matrix whose $(v,w)$ entry is $m(v,w)$ (used without proof in Alon and Roichman, 1994, Section 2.1).
+- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-volcanoes/multigraph.md) $X(G;x_1,\ldots,x_k)$ of a finite group $G$ with respect to a list $x_1,\ldots,x_k$ of elements of $G$: its vertex set is $G$, and the multiplicity $m(g,h)$ is the number of pairs $(i,\varepsilon)$ with $1\le i\le k$, $\varepsilon\in\{1,-1\}$ and $h=gx_i^{\varepsilon}$, so that every vertex has degree $2k$ (used without proof in Alon and Roichman, 1994, Section 2.1).
+- Define the adjacency matrix of a finite [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogenies-and-endomorphisms/isogeny-volcanoes/multigraph.md) on a vertex set $V$ with multiplicity function $m$: the $V\times V$ matrix whose $(v,w)$ entry is $m(v,w)$ (used without proof in Alon and Roichman, 1994, Section 2.1).
 - Prove the root estimates $\Pr(A)^{1/(2m)}\le 2(2/k)^{\ln\ln(2m)/(2\ln(2m))}$ and $\Pr(B)^{1/(2m)}\le 2^{L/(2m)}(m/k)^{L/(4m)}$, with $A$, $B$ and $L$ from the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md) (Alon and Roichman, 1994, Section 2.1, end of the proof of Theorem 1).
 
 ## Sources
