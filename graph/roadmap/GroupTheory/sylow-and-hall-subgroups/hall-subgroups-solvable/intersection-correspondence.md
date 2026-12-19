@@ -21,7 +21,10 @@ An intersection with no factors is taken in $G$, so its value is $G$.
 
 ## Expansion
 
+
 Gerhards gives the intersection formula for solvable groups; Rosenbaum states the bijectivity of the correspondence.
+
+The formula also gives a [deterministic polynomial-time construction of a Sylow basis](computing-a-sylow-basis.md) once a [Sylow system has been computed](computing-a-sylow-system.md). The proof of the correspondence still needs to show that the intersections form a Sylow basis and that every Sylow basis comes from exactly one system.
 
 ## Sources
 
