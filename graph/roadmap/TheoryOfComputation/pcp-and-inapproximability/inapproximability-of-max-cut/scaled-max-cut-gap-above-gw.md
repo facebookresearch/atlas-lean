@@ -16,10 +16,11 @@ This library's maintainers checked the cited formal development independently on
 ## Proof depends on
 
 - [Binary 3SAT gap reduction to simple translation unique games, as a statement](../pcp-constructions/translation-unique-games-binary-sat-gap.md)
+- [The Max-Cut gap ratio over negative correlations](max-cut-gap-ratio-negative-correlations.md)
 
 ## Expansion
 
-Formalize the rational separation certificate independently of the real approximation parameter. Prove the output graph conversion and both value inequalities before transporting the whole reduction through the bit-machine model. Do not take this threshold or this output contract from the ordinary no-PTAS result for Max-Cut, which provides neither.
+Use the negative-correlation gap ratio to choose real thresholds with strict slack, then separate the rational threshold certificate from the choice of real approximation factor. Establish completeness and soundness for the reduction from translation unique games, and prove that conversion to a simple unweighted graph preserves both bounds with a positive integer scale. Implement the reduction in the finite-stack model with the stated binary interface, including the soundness bound for malformed input. The ordinary no-PTAS theorem supplies neither the required thresholds nor the output contract.
 
 ## Related topics
 

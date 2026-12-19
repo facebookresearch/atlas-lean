@@ -14,3 +14,4 @@
 
 - [Goemans–Williamson MAX-CUT algorithm](../../../ComputerScience/approximation-algorithms/goemans-williamson-max-cut-algorithm/README.md): the algorithmic side, a
   $0.87856$-approximation by semidefinite programming.
+- [The Max-Cut gap ratio over negative correlations](max-cut-gap-ratio-negative-correlations.md)
