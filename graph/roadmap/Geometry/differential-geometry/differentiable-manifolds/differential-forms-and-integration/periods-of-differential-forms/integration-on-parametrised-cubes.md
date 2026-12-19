@@ -24,6 +24,9 @@ For a square with parameters $(s,t)$ the signed sides are right minus left, minu
 
 - [The differential of a smooth map](../../tangent-spaces-and-point-derivations/differential-smooth-map.md)
 - [Interchanging the order of integration](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [The boundary of a boundary is zero for cubical chains](boundary-boundary-zero-cubical-chains.md)
+- [Degenerate cubical chains have vanishing integral and degenerate boundary](degenerate-cubical-chains-integral-and-boundary.md)
+- [Stokes' theorem for cubical chains](stokes-theorem-cubical-chains.md)
 
 ## Sources
 
