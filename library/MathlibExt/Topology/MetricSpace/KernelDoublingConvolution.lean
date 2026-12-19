@@ -40,7 +40,6 @@ theorem sum_mul_le_of_doubling_kernel
     (hF_antitone :
       ∀ ⦃a b : ℝ⦄, 0 ≤ a → a ≤ b → F b ≤ F a)
     (hF_half : ∀ r : ℝ, 0 ≤ r → F (r / 2) ≤ C * F r)
-    (hC : 0 ≤ C)
     (h_mass : ∀ x : X, s.sum (fun y => F (dist x y)) ≤ S)
     (x z : X) :
     s.sum (fun y => F (dist x y) * F (dist y z))
@@ -131,8 +130,8 @@ theorem sum_mul_le_of_doubling_kernel
     _ ≤ (C * F (dist x z)) * (S + S) :=
       mul_le_mul_of_nonneg_left
         (add_le_add (h_mass x) hz)
-        (mul_nonneg hC
-          (hF_nonneg (dist x z) dist_nonneg))
+        ((hF_nonneg (dist x z / 2) (div_nonneg dist_nonneg (by norm_num))).trans
+          (hF_half (dist x z) dist_nonneg))
     _ = 2 * C * S * F (dist x z) := by
       ring
 
