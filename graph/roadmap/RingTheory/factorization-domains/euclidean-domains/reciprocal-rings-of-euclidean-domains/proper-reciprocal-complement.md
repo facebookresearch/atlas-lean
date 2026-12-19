@@ -13,6 +13,8 @@ For each nonzero $d\in D$, the element $1/d$ of $K$ is a *unit fraction*. Write 
 
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) supplies the domain hypothesis, here with commutative multiplication. For [A natural-number Euclidean function on an integral domain](../euclidean-division.md), the nonnegative normalization of the function above is $a\mapsto f(a)-f(1)$, since $f(a)\ge f(1)$.
 - Use [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md) inside $K$ to form $R(D)$; use only the reciprocals as generators, rather than adjoining them to $D$. The [Subfield](../../../../Algebra/rings-and-fields/subfield.md) in the second conclusion is the subset $D^\times\cup\{0\}$ of $K$.
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) defines the field of fractions $K=\operatorname{Frac}(D)$.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) defines the units $D^\times$ of $D$ and the nonunits.
 - Here a nonfield discrete valuation ring is a [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) that is a principal ideal domain and not a field, using [Principal ideal ring and principal ideal domain](../../principal-ideal-ring.md).
 
 ## Proof depends on
@@ -21,6 +23,10 @@ For each nonzero $d\in D$, the element $1/d$ of $K$ is a *unit fraction*. Write 
 - In the proper case Proposition 2.11 identifies $D\cap R(D)$ with $D^\times\cup\{0\}$; this intersection is a ring and each of its nonzero elements has its inverse there.
 - Choosing a nonzero nonunit $y\in D$ of least Euclidean value, the divisions on p. 5 show that every nonunit of $R(D)$ lies in $(1/y)R(D)$, and $1/y$ is itself a nonunit since $y\notin R(D)$.
 - Proposition 2.6(3) and Theorem 2.7 put a power of $\pi=1/y$ in $\alpha R(D)$ for each nonzero $\alpha\in R(D)$, excluding $\alpha$ from a higher power of $\pi R(D)$ and giving the zero intersection needed for discreteness.
+
+## Expansion
+
+This node covers Theorem 2.10 of the source cited below. A good expansion adds or links pages for three results its proof uses: the membership $a/b\in R(D)$ for nonzero $a,b\in D$ with $f(a)\le f(b)$ (Theorem 2.7); the equality $D\cap R(D)=D^\times\cup\{0\}$ when $R(D)\ne K$ (Proposition 2.11); and the criterion that a valuation ring $V$ whose maximal ideal is $\pi V$ for a nonzero $\pi$, with $\bigcap_{n\ge1}\pi^nV=0$, is a discrete valuation ring that is not a field. It then links them under `## Proof depends on`.
 
 ## Sources
 
