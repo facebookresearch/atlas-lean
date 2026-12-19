@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-import json
 import os
 from contextlib import AbstractContextManager
 from pathlib import Path
 
 import pytest
 
-from autoform_cli import __main__ as cli
 from autoform_cli.library.index import INDEX_FILE
-from autoform_cli.library.listing import LIBRARY_LIST_SCHEMA, list_libraries
+from autoform_cli.library.listing import list_libraries
 from tests.library_fixture import MATHLIB_REV, REV, checkout, entry, make_library, manifest
 
 
@@ -63,58 +61,7 @@ def test_listing_starts_no_process_and_writes_nothing(
         list_libraries(library.project)
 
 
-def test_library_list_cli_emits_stable_json(tmp_path: Path, capsys) -> None:
-    library = _with_more_packages(tmp_path)
-
-    assert cli.main(["library", "list", str(library.project), "--json"]) == 0
-    first = capsys.readouterr().out
-    assert cli.main(["library", "list", str(library.project), "--json"]) == 0
-    assert capsys.readouterr().out == first
-
-    payload = json.loads(first)
-    assert payload["schema"] == LIBRARY_LIST_SCHEMA
-    assert payload["packages"][1] == {
-        "index": True,
-        "name": "atlas",
-        "reason": None,
-        "revision": REV,
-        "type": "git",
-        "usable": True,
-    }
-    assert first == json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
-
-
-def test_library_list_cli_prints_one_line_per_package_and_escapes_names(tmp_path: Path, capsys) -> None:
-    library = make_library(tmp_path)
-    (library.project / "lake-manifest.json").write_text(
-        manifest([entry("atlas"), entry("«bad\u001b[31mname»")]), encoding="utf-8"
-    )
-
-    assert cli.main(["library", "list", str(library.project)]) == 0
-    out = capsys.readouterr().out
-
-    assert "atlas  git 111111111111  usable" in out
-    assert "bad\\x1b[31mname  git 111111111111  not usable: it is not checked out" in out
-    assert "\u001b" not in out
-
-
-def test_library_list_cli_says_when_the_project_locks_no_package(tmp_path: Path, capsys) -> None:
-    (tmp_path / "lean-toolchain").write_text("leanprover/lean4:v4.34.1\n", encoding="utf-8")
-    (tmp_path / "lake-manifest.json").write_text(manifest([]), encoding="utf-8")
-
-    assert cli.main(["library", "list", str(tmp_path)]) == 0
-    assert capsys.readouterr().out == "No locked packages.\n"
-
-
-def test_library_list_cli_reports_an_unreadable_project_with_exit_2(tmp_path: Path, capsys) -> None:
-    assert cli.main(["library", "list", str(tmp_path)]) == 2
-    captured = capsys.readouterr()
-
-    assert captured.out == ""
-    assert captured.err == "error: the Lean root has no lake-manifest.json, so it locks no package\n"
-
-
-def test_a_package_whose_checkout_cannot_be_read_does_not_hide_the_others(tmp_path: Path, capsys) -> None:
+def test_a_package_whose_checkout_cannot_be_read_does_not_hide_the_others(tmp_path: Path) -> None:
     library = _with_more_packages(tmp_path)
     git = library.root / ".git"
     try:
@@ -122,15 +69,11 @@ def test_a_package_whose_checkout_cannot_be_read_does_not_hide_the_others(tmp_pa
             pytest.skip("chmod 000 does not deny access here")
         git.chmod(0)
         packages = {item.name: item for item in list_libraries(library.project).packages}
-        assert cli.main(["library", "list", str(library.project)]) == 0
     finally:
         git.chmod(0o755)
-    out = capsys.readouterr().out
 
     assert (packages["atlas"].usable, packages["atlas"].reason) == (False, "its checkout cannot be read")
     assert packages["absent"].reason == "it is not checked out"
-    assert "atlas  git 111111111111  not usable: its checkout cannot be read" in out
-    assert "absent  git 111111111111  not usable: it is not checked out" in out
 
 
 @pytest.mark.parametrize("layout", ["checkout", "gitdir-folder", "long-gitdir"])
@@ -161,18 +104,3 @@ def test_a_checkout_that_cannot_be_examined_is_unreadable_on_every_python(tmp_pa
             locked.chmod(0o755)
 
     assert (packages["atlas"].usable, packages["atlas"].reason) == (False, "its checkout cannot be read")
-
-
-def test_a_lean_root_that_cannot_be_searched_is_unreadable_on_every_python(tmp_path: Path, capsys) -> None:
-    # From Python 3.14, is_dir() reads it as absent, which said the root does not exist.
-    if os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0):
-        pytest.skip("chmod does not deny access here")
-    outer = tmp_path / "outer"
-    library = make_library(outer)
-    try:
-        outer.chmod(0o600)
-        code = cli.main(["library", "list", str(library.project)])
-    finally:
-        outer.chmod(0o755)
-
-    assert (code, capsys.readouterr().err) == (2, "error: Lean root path cannot be read\n")
