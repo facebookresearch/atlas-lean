@@ -16,24 +16,31 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset Set Filter Topology
 
-/-- **A queue merger changes its best mixing policy at a measured bias of one fifth.**
-Two queues hold five tasks each. While both are nonempty, choose a queue independently
-using a fixed coin; after exhaustion drain the survivor. At the start randomly choose
-a squared bias $z$ in $[0,1]$ and an independent fair orientation, so the coin's chance
-of selecting the first queue is $(1\pm\sqrt z)/2$. Compare the probability of one given
-output word whose final run has length five with that of one whose final run has length
-one. They require five like choices and nine choices of opposite multiplicities,
-respectively. After averaging over orientations their ratio is $16\,E[H]/E[D]$ below.
-Fix $m=E[z]$ strictly between zero and one. Mixing just a fair coin and the two
-deterministic directions attains the ratio $16(1+15m)/(1-m)$. This is the least ratio
-over all calibrated mixtures exactly when $m\ge1/5$; then only mixtures using these
-squared biases attain it. Below the threshold, two squared biases, one zero and the
-other strictly between $m$ and one, already improve strictly on that policy.
+-- Interpretation (not part of the statement). Two queues hold five tasks each. While both
+-- are nonempty, choose a queue independently using a fixed coin; after exhaustion drain the
+-- survivor. At the start choose a squared bias $z$ in $[0,1]$ at random and an independent fair
+-- orientation, so the coin selects the first queue with chance $(1\pm\sqrt z)/2$. A given output
+-- word whose final run has length five needs five like choices; one whose final run has length
+-- one needs nine choices of opposite multiplicities. Averaged over orientations, their
+-- probabilities are $H(z)/32$ and $D(z)/512$, so their ratio is $16\,E[H]/E[D]$. O'Donnell's
+-- Definition 8.1 covers independent choices with a full-support law, so $z<1$; the
+-- deterministic coins ($z=1$) of the extremal mixture fall outside it.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent queue choices conditional
-on the bias. The threshold for extremal mixing and its strict improvement regime are proved
-here. -/
+/-- **Mixing the endpoints minimizes a ratio of means exactly when the mean is at least one
+fifth.** Let $H(z)=1+10z+5z^2$ and $D(z)=(1-z)^4$. Fix $m$ with $0<m<1$ and set
+$R=(1+15m)/(1-m)$. A finite mixture with mean $m$ consists of finitely many points
+$z_i\in[0,1]$ with positive weights $w_i$ such that $\sum_i w_i=1$ and $\sum_i w_iz_i=m$; its
+ratio is $\sum_i w_iH(z_i)/\sum_i w_iD(z_i)$. The mixture with weight $1-m$ at $0$ and weight
+$m$ at $1$ is a finite mixture with mean $m$, and its ratio is $R$. Every finite mixture with
+mean $m$ has ratio at least $R$ if and only if $m\ge1/5$. When $m\ge1/5$, a finite mixture
+with mean $m$ has ratio exactly $R$ if and only if every $z_i$ is $0$ or $1$. When $m<1/5$,
+there is $a$ with $m<a<1$ such that the mixture with weight $1-m/a$ at $0$ and weight $m/a$ at
+$a$ is a finite mixture with mean $m$ whose ratio is strictly less than $R$.
+
+Source: proved here. In the queue-merger reading of this result, the queue choices are
+independent conditional on the bias, as in R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+Definition 8.1, p. 207. -/
 theorem queue_merge_bias_threshold (m : ℝ) (hm : m ∈ Ioo (0 : ℝ) 1) :
     let H := fun z : ℝ => 1+10*z+5*z^2; let D := fun z : ℝ => (1-z)^4
     let R := (1+15*m)/(1-m)
