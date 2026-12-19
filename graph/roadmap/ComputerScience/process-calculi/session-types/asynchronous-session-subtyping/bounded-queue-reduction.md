@@ -32,7 +32,17 @@ The left type is single-out and the right type single-in. In both, each occurren
 
 ## Proof depends on
 
-- [Asynchronous single-choice subtyping is undecidable](asynchronous-single-choice-subtyping-undecidable.md) (the queue simulation and the empty-queue obstruction, not the undecidability conclusion)
+None.
+
+## Expansion
+
+The proof of Theorem 4.5 in Appendix C.1 (pp. 75–76) uses three steps that have no page yet; the undecidability conclusion of [Asynchronous single-choice subtyping is undecidable](asynchronous-single-choice-subtyping-undecidable.md) is not one of them.
+
+- **One step preserves subtyping.** If $(q,w)$ steps to $(q',w')$ and the type of $q$ is an asynchronous subtype of the type of $w$, the same holds for $q'$ and $w'$ (the preliminary result in the proof of Theorem 4.5; Lemma 3.1 of the single-choice paper for its relation).
+- **The empty queue is an obstruction.** The type of a control state, once unfolded, starts with an input branching, while the type of the empty queue starts with a selection, so the first is never a subtype of the second. With the previous step, subtyping of the initial pair rules out termination (only if part of Theorem 3.1 of the single-choice paper).
+- **An infinite run gives a simulation.** On an infinite run, the relation built from the reachable configurations in Appendix C.1 is an asynchronous subtyping relation (if part of the same Theorem 3.1), and a bound on the queue lengths bounds the depth of its input contexts. If the queue lengths are unbounded, no single bound on the context depth suffices.
+
+A good expansion adds pages stating these steps for the encodings above and links them under `## Proof depends on`.
 
 ## Sources
 

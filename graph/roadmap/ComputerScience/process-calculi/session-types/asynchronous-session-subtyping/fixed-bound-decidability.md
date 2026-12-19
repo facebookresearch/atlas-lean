@@ -13,7 +13,11 @@ Thus for each fixed $k$ the predicate $T\le_k S$ is decidable by a multi-stack T
 
 ## Proof depends on
 
-- The correspondence between reachable test states and simulation pairs up to unfolding, used in the proof of Proposition 3.4 (Appendix B.1).
+None.
+
+## Expansion
+
+The proof of Theorem 3.5 in Appendix B.2 (pp. 58–60) shows termination directly: only finitely many types occur on the left of the reached pairs, and the bound $k$ on the input contexts bounds the depth of the types on the right. For the error criterion it reuses both halves of the proof of Proposition 3.4 in Appendix B.1 (pp. 53–58). If no error is reachable, the pairs of the reached test states form an orphan-message-free subtyping relation, and the restricted output rule keeps its contexts within depth $k$. Conversely, given a witnessing relation for $T\le_k S$, each reached test state corresponds to a pair of that relation whose right type differs only by internal unfoldings. Proposition 3.4 (p. 21) states the unbounded version: an error is reachable exactly when $T$ is not an asynchronous subtype of $S$. A good expansion adds pages stating these two correspondences for the test, with Proposition 3.4, and links them under `## Proof depends on`.
 
 ## Sources
 
