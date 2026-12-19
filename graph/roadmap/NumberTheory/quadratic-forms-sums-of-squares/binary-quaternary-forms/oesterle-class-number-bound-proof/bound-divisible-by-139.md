@@ -11,7 +11,7 @@ $1$), $\log$ is the natural logarithm and $h(D)$ is the Gauss class number of $D
 ## Expansion
 
 This node is still to be broken down. Let $\chi = \left(\frac{D}{\cdot}\right)$. When $\chi(-37) = -1$ the
-[split-prime bound](../../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md) with
+[split-prime bound](../../../algebraic-number-theory/quadratic-fields/class-groups-of-quadratic-fields/split-prime-power-class-number-bound.md) with
 $p = 37$ gives the inequality, as for the discriminants prime to $37 \cdot 139$. When $\chi(-37) \ne -1$, Oesterlé's
 §4.3 applies the common-prime construction of his §4.2 with $M = 37^{\alpha}/4\pi^2$ ($\alpha = 1$ or $\tfrac12$ as
 $37 \nmid d$ or $37 \mid d$), and with $\Psi$ taking at $139$ the Euler factor of the newform $f_0 \otimes \chi'$, where
@@ -29,9 +29,9 @@ or a recorded computation.
 
 ## Proof depends on
 
-- [A split prime to the power of the class number is at least $|D|/4$](../../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md), with $p = 37$, when $\chi(37) = 1$
+- [A split prime to the power of the class number is at least $|D|/4$](../../../algebraic-number-theory/quadratic-fields/class-groups-of-quadratic-fields/split-prime-power-class-number-bound.md), with $p = 37$, when $\chi(37) = 1$
 - [Gross–Zagier: a weight-two newform whose $L$-function vanishes to order three](../../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md), for $f_0$, $f_1 = f_0 \otimes \chi_0$ and $\operatorname{ord}_{s=1} L(f_1, s) = 3$
-- [Twists of weight-two newforms by quadratic characters](../../../modular-forms-q-series/modular-forms/quadratic-twist-of-newform.md), for $f_1 \otimes \chi = f_0 \otimes \chi_0\chi$ and its sign
+- [Twists of weight-two newforms by quadratic characters](../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-of-newform.md), for $f_1 \otimes \chi = f_0 \otimes \chi_0\chi$ and its sign
 - [Oesterlé's form of Goldfeld's class number criterion](../goldfeld-oesterle-class-number-criterion.md), for the datum $(M, \Psi)$ once (C1)–(C4) hold
 
 ## Sources

@@ -10,35 +10,46 @@ $$\min_{\operatorname{rank}G\le k}\|F-G\|_V^2=\sum_{i\ge k}\widetilde\sigma_i^2,
 
 For $k=0$, $G^*=0$ and the minimum is $\|F\|_V^2$. For $k\ge\min(n,r)$, $G^*=F$ and the minimum is zero. Empty row or column shapes are the trivial zero-matrix case. No general uniqueness assertion is made: a positive singular-value tie across the truncation cutoff can give multiple minimizers.
 
-## Norm identification and application of the prerequisite
-
-Symmetry of the roots and cyclicity of trace give
-
-$$\|S_1^{-1}XS_2^{-1}\|_F^2=\operatorname{tr}(S_1^{-1}XV_2^{-1}X^{\mathsf T}S_1^{-1})=\operatorname{tr}(V_1^{-1}XV_2^{-1}X^{\mathsf T}).$$
-
-The column-stacking identity $\operatorname{vec}(PXQ)=(Q^{\mathsf T}\otimes P)\operatorname{vec}(X)$ gives the quadratic-form equality. The map $G\mapsto S_1^{-1}GS_2^{-1}$ is a rank-preserving bijection, with inverse $H\mapsto S_1HS_2$. Apply the [Eckart–Young theorem](is-least-frobenius-sub-sq.md) to $\widetilde F$ and pull back the truncated minimizer. This reduction discharges the strict-SPD hypotheses and identifies the covariance norm; it is not a new whitening theorem for arbitrary invertible factors.
-
-The order $V_2\otimes V_1$ follows from column stacking, not from ordinary commutation of the factors. Even commuting diagonal factors can distinguish the two orders. With $V_1=\operatorname{diag}(9,1)$, $V_2=\operatorname{diag}(4,1)$ and $X=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$, the correct quadratic form is $1/9$, whereas replacing the covariance by $V_1\otimes V_2$ while retaining the same vectorization gives $1/4$. For differently sized factors, ordinary matrix commutation is not even defined.
-
-## Worked application
-
-Take $F=\operatorname{diag}(6,2)$, $V_1=\operatorname{diag}(9,1)$ and $V_2=\operatorname{diag}(4,1)$. Then $\widetilde F=\operatorname{diag}(1,2)$. The weighted minima at ranks $0,1,2$ are respectively $5,1,0$, with rank-one optimizer $G^*=\operatorname{diag}(0,2)$. The corresponding unweighted minima are $40,4,0$. The unweighted rank-one choice $\operatorname{diag}(6,0)$ has weighted cost $4$, not the optimum $1$.
-
-Strict positive definiteness and the separable covariance are essential to this reduction. For a general covariance on column-vectorized matrices, vector whitening need not preserve matrix rank: covariance $\operatorname{diag}(1,1,1,1/4)$ whitens the rank-one all-ones $2\times2$ matrix to $\left(\begin{smallmatrix}1&1\\1&2\end{smallmatrix}\right)$, of rank two. This is not a claim that every non-Kronecker problem lacks a closed form. No singular-covariance or pseudoinverse extension is asserted. A low-rank matrix fit is not by itself an admixture-graph model or a calibrated rank test.
-
 ## Depends on
 
+- [Kronecker product of matrices](../../../LinearAlgebra/matrix-algebra/kronecker-products-and-vectorization/kronecker.md)
+- [Vectorization of a matrix](../../../LinearAlgebra/matrix-algebra/kronecker-products-and-vectorization/vec.md)
+- [Positive definite matrix](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
+- [Square root by the continuous functional calculus](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/sqrt.md)
+- [Inverse of a square matrix](../../../LinearAlgebra/matrix-algebra/invertible-matrices/inv.md)
+- [Whitening matrix](../chi-square-law-of-gaussian-projection-residuals/whitening.md)
+- [Trace of a square matrix](../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace.md)
+- [Frob Sq](frob-sq.md)
+- [Rank of a matrix](../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 - [Truncated singular value decomposition](trunc-svd.md)
+- [Singular Seq](singular-seq.md)
 
 ## Proof depends on
 
+- [Inverse of a Kronecker product](../../../LinearAlgebra/matrix-algebra/invertible-matrices/inv-kronecker.md)
+- [Quadratic form of a Kronecker product on a vectorized matrix](../../../LinearAlgebra/matrix-algebra/kronecker-products-and-vectorization/kronecker-quadratic-form-trace.md)
+- [Trace of a product in either order](../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-mul-comm.md)
+- [The inverse of a positive definite matrix is positive definite](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def-inv.md)
+- [Positive definite matrices are positive semidefinite](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def-pos-semidef.md)
+- [Positive elements are the squares of positive elements](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/nonneg-iff-exists-nonneg-and-eq-mul-self.md)
+- [Positive square roots are unique](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md)
+- [Weighted Frob Sq eq frob Sq sqrt](../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/weighted-frob-sq-eq-frob-sq-sqrt.md)
+- [Rank whiten of pos Def](../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/rank-whiten-of-pos-def.md)
 - [Eckart–Young, best-approximation form](is-least-frobenius-sub-sq.md)
 
 ## Expansion
 
-- The existence, symmetry and invertibility of the positive definite square roots, the trace and column-stacking identities, the displayed minimizer and the worked application.
+- The positive definite square root. No page states that the square root of a symmetric positive definite matrix is
+  positive definite and invertible, or that the square root of $V^{-1}$ is the inverse of the square root of $V$.
+  Leads: Mathlib's `CFC.isUnit_sqrt_iff` and `IsStrictlyPositive.sqrt`
+  (`Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic`), and `Matrix.isStrictlyPositive_iff_posDef`
+  and `Matrix.PosSemidef.inv_sqrt` (`Mathlib.Analysis.Matrix.Order`).
+- A settled statement. No source read states the theorem in this form. Leads: Manton, Mahony and Hua (2003), Theorem 3,
+  p. 503, a minimizer, not the minimum value, for a weight $Q_1\otimes Q_2$ with symmetric positive definite factors;
+  [Canonical optimal](../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/generalized-matrix-decomposition-biplot/canonical-optimal.md).
 
 ## Sources
 
-- C. Eckart and G. Young, "The approximation of one matrix by another of lower rank", *Psychometrika* 1 (1936), 211–218, <https://doi.org/10.1007/BF02288367>, for the underlying approximation theorem. The norm and root specialization above reduces the statement to that theorem.
+- C. Eckart and G. Young, "The approximation of one matrix by another of lower rank", *Psychometrika* 1 (1936), 211–218, <https://doi.org/10.1007/BF02288367>, for the underlying approximation theorem.
+- J. H. Manton, R. Mahony and Y. Hua, "The geometry of weighted low-rank approximations", *IEEE Transactions on Signal Processing* 51(2) (2003), 500–514, <https://doi.org/10.1109/TSP.2002.807002>, Theorem 3, p. 503, for the minimizer under a Kronecker-product weight.
 - É. Harney, N. Patterson, D. Reich and J. Wakeley, "Assessing the performance of qpAdm: a statistical tool for studying population admixture", *Genetics* 217 (2021), iyaa045, <https://doi.org/10.1093/genetics/iyaa045>, rank-based motivation only, not a proof of this statement or a test-calibration claim.

@@ -15,7 +15,7 @@ For a smooth rank-two patch $X$, the induced metric in its parameters is the Gra
 - [Recognising a sheet in a subset of space](recognising-a-sheet.md)
 - [Where surface coordinates break down](coordinates-and-singular-images.md)
 - [Pointwise formula for a metric in coordinates](../../../differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates-apply.md)
-- [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length of a $C^1$ curve](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 
