@@ -62,11 +62,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **INTEGRAL FLOW WITH HOMOLOGOUS ARCS with unit capacities belongs to NP.** A yes-instance has
-a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted integralFlowHomologousArcsUnitCapacities_mem_NP :
-    integralFlowHomologousArcsUnitCapacitiesDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to INTEGRAL FLOW WITH HOMOLOGOUS ARCS with unit capacities.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
