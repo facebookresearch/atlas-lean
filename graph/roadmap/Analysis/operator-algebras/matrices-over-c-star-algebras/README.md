@@ -2,6 +2,7 @@
 
 Square and rectangular matrices with C⋆-algebra entries: corners, padding, flattening, reindexing, Kronecker products, diagonal pairs and Cuntz folds. Projections in matrix algebras and their K-theory are under projections and K-theory.
 
+- [Entry bound for a unitary matrix](entry-bound-for-a-unitary-matrix/README.md)
 - [Corner embeddings into matrices over a C⋆-algebra](corner/README.md)
 - [Folding matrices by a Cuntz family of isometries](cuntz-fold/README.md)
 - [Unitary conjugacy of block-diagonal pairs of homomorphisms](diagonal-conjugacy/README.md)
