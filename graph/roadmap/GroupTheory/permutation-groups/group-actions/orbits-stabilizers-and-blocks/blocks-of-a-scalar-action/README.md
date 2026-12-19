@@ -4,9 +4,12 @@ Let $M$ be a set of scalars operating on a set $X$. For $B\subseteq X$ put $mB=\
 
 ## Idea
 
-One common point between two translates is enough to test a block: if the translates overlap without coinciding, the subset fails the test. The definition does not assume the scalar maps are invertible.
+Let a group $G$ act on itself by left multiplication, and take a subgroup $H$. The translates of $H$ are its left cosets: if $gH$ and $kH$ have even one element in common, they are the same coset. Thus $H$ is a block.
 
-Source: Mathlib, [`MulAction.IsBlock`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Blocks.lean#L171 "MulAction.IsBlock").
+Sources:
+
+- Mathlib, [`MulAction.IsBlock`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Blocks.lean#L171 "MulAction.IsBlock").
+- Mathlib, [`MulAction.isBlock_subgroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Blocks.lean#L477 "MulAction.isBlock_subgroup").
 
 ## Statements
 
