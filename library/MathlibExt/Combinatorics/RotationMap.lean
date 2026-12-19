@@ -26,7 +26,8 @@ multigraph on a vertex set `V` by its *rotation map* `Rot : V × [D] → V × [D
 so the degree is `|L|`.
 
 This file defines rotation maps, their adjacency matrices, the square (Proposition 2.3 with
-`t = 2`) and the zig-zag product (Definition 3.1), and proves:
+`t = 2`), the zig-zag product (Definition 3.1) and the Rozenman–Vadhan derandomized square
+`RozenmanVadhan.derandomized_square`, and proves:
 
 * `RotationMap.adjMatrix_transpose`: the adjacency matrix of a rotation map is symmetric;
 * `RotationMap.adjMatrix_mulVec_one`: every row sums to the degree;
@@ -147,6 +148,40 @@ def zigzag (G : RotationMap V K) (H : RotationMap K L) : RotationMap (V × K) (L
   rot_rot p := by
     obtain ⟨⟨v, k⟩, i, j⟩ := p
     simp [H.rot_rot, G.rot_rot]
+
+-- The name is that of the wanted statement this definition realizes, which its page links.
+/-- **Rozenman–Vadhan derandomized square.** For a rotation map `G` on vertices `V`
+with edge labels `K` (a `|K|`-regular multigraph) and a rotation map `H` on vertices
+`K` with edge labels `L` (a `|L|`-regular multigraph on the label set of `G`), the
+derandomized square is a rotation map `R` on the same vertices `V` with edge labels
+`K × L` (hence `|K| * |L|`-regular on finite types, by `Fintype.card_prod`), whose
+rotation law correlates the two `G`-steps through one `H`-step: with
+`(w, i₁) = G.rot (v, i)`, `(i₂, j₁) = H.rot (i₁, j)` and `(u, i₃) = G.rot (w, i₂)`,
+`R.rot (v, (i, j)) = (u, (i₃, j₁))`. The law is equational, so no finiteness
+hypothesis is needed, matching `RotationMap.square` and `RotationMap.zigzag`.
+
+Source: E. Rozenman and S. Vadhan, "Derandomized squaring of graphs",
+Proceedings of APPROX–RANDOM 2005, LNCS 3624, pp. 436–447, 2005,
+Definition 3.1, doi:10.1007/11538462_37. -/
+@[nolint defsWithUnderscore]
+def _root_.RozenmanVadhan.derandomized_square (V K L : Type*) (G : RotationMap V K)
+    (H : RotationMap K L) :
+    { R : RotationMap V (K × L) //
+      ∀ (v : V) (i : K) (j : L),
+        R.rot (v, (i, j)) =
+          (let a := G.rot (v, i)
+           let b := H.rot (a.2, j)
+           let c := G.rot (a.1, b.1)
+           (c.1, (c.2, b.2))) } :=
+  ⟨{ rot := fun p =>
+        let a := G.rot (p.1, p.2.1)
+        let b := H.rot (a.2, p.2.2)
+        let c := G.rot (a.1, b.1)
+        (c.1, (c.2, b.2))
+     rot_rot := fun p => by
+        obtain ⟨v, i, j⟩ := p
+        simp [G.rot_rot, H.rot_rot] },
+    fun _ _ _ => rfl⟩
 
 /-- **`(N, D, λ)`-graph given by a rotation map.** The multigraph of the rotation map `G`, which
 is `|L|`-regular, is an `(N, |L|, λ)`-graph: `λ ≥ 0` and its normalised adjacency matrix

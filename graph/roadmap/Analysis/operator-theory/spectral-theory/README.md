@@ -82,3 +82,19 @@ orthonormal bases, including the empty basis in the zero space.
 - [Trace Mass rank One](trace-mass-rank-one.md)
 
 - [Is Trace Class rank One](is-trace-class-rank-one.md)
+
+- [Crouzeix's constant for the numerical range](crouzeix-constant/README.md)
+
+- [Point spectrum of a discrete Dirac operator](discrete-dirac/README.md)
+
+- [The elliptical range theorem for two-by-two matrices](elliptical-range/README.md)
+
+- [The trace-class ideal and its cyclic trace](exists-trace-class-ideal-trace.md)
+
+- [Strong sum determined by orthogonal scalar coefficients](has-sum-of-orthogonal-of-inner-has-sum.md)
+
+- [Bounded spectral integrals against a projection-valued measure](integral/README.md)
+
+- [Spectral integration as a star homomorphism](integral-representation/README.md)
+
+- [Scalar measures of a projection-valued measure](scalar-measure/README.md)

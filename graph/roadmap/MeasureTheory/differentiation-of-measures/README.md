@@ -5,3 +5,5 @@ Vitali and Besicovitch covering theorems, Vitali families, differentiation of on
 - [Differentiation of measures](differentiation-of-measures/README.md)
 - [Besicovitch covering of a bounded set of centers](besicovitch-covering-of-a-bounded-set-of-centers.md)
 - [Fivefold covering by disjoint open balls](fivefold-covering-by-disjoint-open-balls.md)
+- [Lebesgue differentiation of integrals on the real line](real-line-differentiation/README.md)
+- [Sharpness of the constant three in the Vitali lemma for intervals](vitali-interval-sharpness/README.md)
