@@ -19,7 +19,7 @@ The integral is absolutely convergent. Its factor is the complex determinant, no
 
 ## Proof depends on
 
-- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant is polynomial in the complex entries. In the real positive-definite case the determinant is positive, so it agrees with the absolute Jacobian of the linear substitution.
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant is polynomial in the complex entries. For real $B$ with $x^{\mathsf T}Bx>0$ for every nonzero $x$, each $B_t=\tfrac12(B+B^{\mathsf T})+\tfrac t2(B-B^{\mathsf T})$, $0\le t\le1$, has the same positive quadratic form, so it is invertible; $\det B_0>0$ because $B_0$ is symmetric positive definite, so $\det B=\det B_1>0$ by continuity, and it agrees with the absolute Jacobian of the linear substitution.
 - [Gaussian integral](../elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): after the real change of variables each one-dimensional integral of $e^{-t^2}$ is $\sqrt\pi$.
 - [Integral of a product of coordinate functions over Euclidean space](../../../../MeasureTheory/integration/integral-prod-coord.md): multiply the one-dimensional Gaussian integrals to get the normalization at real matrices.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the real unit sphere is compact.
