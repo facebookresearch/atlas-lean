@@ -44,9 +44,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP` (`shisenSho_mem_NP`) and a polynomial-time many-one reduction
-`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`CSLibExt.Complexity.NPComplete.ShisenShoDefs` defines the board and the decision problem.
+`CSLibExt.Complexity.NPComplete.ShisenShoMemNP` proves membership in `Cslib.Complexity.NP`
+(`shisenSho_mem_NP`). This module states the polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) in
 `satDec_polyManyOneRed_shisenSho`. `Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
 `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership.
