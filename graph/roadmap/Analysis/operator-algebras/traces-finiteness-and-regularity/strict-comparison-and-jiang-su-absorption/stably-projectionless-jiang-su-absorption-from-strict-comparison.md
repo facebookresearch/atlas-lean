@@ -11,9 +11,14 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - [Strict comparison of tracial ranks in the matrix stabilization](strict-comparison-of-tracial-ranks.md).
 - [Specified Jiang–Su inductive limit and spatial tensor models](specified-jiang-su-limit-and-spatial-tensor.md).
 
+## Proof depends on
+
+- [Single-contraction criterion for uniform property Gamma](single-contraction-criterion-for-uniform-property-gamma.md)
+
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: the star-algebra isomorphism of $A$ onto the nonunital spatial tensor product with the specified Jiang–Su limit, under the stated hypotheses.
+
+- The [single-contraction criterion](single-contraction-criterion-for-uniform-property-gamma.md) gives a local way to establish the [uniform property Gamma assertion](stably-projectionless-uniform-gamma-from-strict-comparison.md) without requiring a projection in $A$ itself. It remains to produce the contractions under the stated hypotheses and to establish, from the preprint cited below, the star-algebra isomorphism onto the specified nonunital spatial tensor product.
 
 ## Sources
 
