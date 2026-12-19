@@ -37,24 +37,25 @@ private theorem clearedEval {I : Type*} [Fintype I] [DecidableEq I] (u a : I →
   change a i*residueWeight u i/residueWeight u i*_=productAt u t*_
   rw [D]; field_simp [nz,sub_ne_zero.mpr (live i)]
 
-/-- **Which prior audits can hide a change in a finite binary experiment's Brier risks?**
-Fix a finite catalogue of $N\ge3$ distinct real poles $u_i$ outside $[0,1]$. The likelihood ratio
-at output $i$ is $(u_i-1)/u_i$, and its mass $w_i$ under class zero is strictly positive. Both
-class laws sum to one. At prior $0<t<1$ read the optimal squared-error Bayes risk divided by
-$t(1-t)$, namely $\sum_i w_i(1-u_i)/(t-u_i)$. The likelihood ratios are held fixed between
-experiments. Agreement at any $N-2$ distinct interior priors forces all the masses to agree.
-Conversely, prescribe any set of at most $N-3$ interior priors. For any strictly positive
-baseline experiment there is another strictly positive experiment whose readings coincide at
-*exactly* those interior priors, with both class laws still normalized. This describes the
-possible silent coordinates of the risk measurements, not just a bound on their number.
+/-- **Prior sets on which two binary experiments with the same likelihood ratios share their
+quadratic risks.**
+Let $u_1,\dots,u_N$ be distinct real numbers outside $[0,1]$, and let $w_1,\dots,w_N>0$ satisfy
+$\sum_i w_i=1$ and $\sum_i w_i(u_i-1)/u_i=1$: a binary experiment on $N$ outputs whose class-zero
+law is $w$ and whose likelihood ratio at output $i$ is $(u_i-1)/u_i$. For a real vector $q$ write
+$R_q(t)=\sum_i q_i(1-u_i)/(t-u_i)$. For $0<t<1$, the least value over $z\in\mathbb R^N$ of
+$\sum_i w_i\bigl((1-t)z_i^2+t\,\frac{u_i-1}{u_i}(1-z_i)^2\bigr)$, the squared-error Bayes risk of
+estimating the class index when class one has prior probability $t$, is $t(1-t)R_w(t)$. Let $S$ be a
+finite subset of $(0,1)$. If $N\le|S|+2$, every real vector $q$, not necessarily positive, with
+$\sum_i q_i=1$, $\sum_i q_i(u_i-1)/u_i=1$ and $R_q(t)=R_w(t)$ for all $t\in S$ equals $w$. If
+$|S|+3\le N$, some $q\ne w$ with all $q_i>0$, $\sum_i q_i=1$ and $\sum_i q_i(u_i-1)/u_i=1$ has
+$R_q(t)=R_w(t)$, for $0<t<1$, exactly when $t\in S$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise VI.7, p. 662, for squared loss in Bernoulli estimation.
-Proved here: synthesis and
-identification at arbitrary finite menus of priors from their normalized quadratic risks.
+Proved here: the risk formula, and synthesis and identification at arbitrary finite menus of
+priors from their normalized quadratic risks.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem prior_risk_catalogue_error_distance {I : Type*} [Fintype I]
-    (large : 3 ≤ Fintype.card I)
     (u p : I → ℝ) (inj : Function.Injective u) (away : ∀ i, u i ∉ Set.Icc 0 1)
     (pos : ∀ i, 0 < p i) (one : ∑ i, p i = 1) (weighted : ∑ i, p i * ((u i - 1) / u i) = 1)
     (S : Finset ℝ) (inside : ∀ t ∈ S, t ∈ Set.Ioo 0 1) :

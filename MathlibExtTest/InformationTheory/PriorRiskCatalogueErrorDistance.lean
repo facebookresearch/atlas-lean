@@ -21,7 +21,7 @@ example {I : Type*} [Fintype I] (hn : 4≤Fintype.card I) (u p : I → ℝ) (hi 
     let R := fun (w : I → ℝ) (t : ℝ) => ∑ i,w i*(1-u i)/(t-u i)
     ∃ q : I → ℝ,(∀ i,0 < q i) ∧ (∑ i,q i)=1 ∧ (∑ i,q i*((u i-1)/u i))=1 ∧
       R p (1/3)=R q (1/3) ∧ R p (2/3)≠R q (2/3) := by
-  obtain ⟨q,hp,one,two,_,crit⟩ := (prior_risk_catalogue_error_distance (by omega) u p hi away pos
+  obtain ⟨q,hp,one,two,_,crit⟩ := (prior_risk_catalogue_error_distance u p hi away pos
     h1 h2 {1/3} (by intro t ht; rcases Finset.mem_singleton.mp ht with rfl; norm_num)) |>.2.2
       (by simpa using hn)
   exact ⟨q,hp,one,two,(crit _ (by norm_num)).mpr (by simp),fun h => by
