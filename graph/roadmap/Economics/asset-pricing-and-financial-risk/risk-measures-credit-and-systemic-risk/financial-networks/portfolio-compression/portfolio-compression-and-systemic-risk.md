@@ -21,6 +21,7 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 - [Portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md): compression cycles, payment systems, re-evaluated equity and default.
 - [Eisenberg–Noe clearing vectors](../eisenberg-noe-clearing-vectors.md): the clearing model that the re-evaluated equity extends.
 - [Greatest re-evaluated equity](greatest-re-evaluated-equity.md): existence of $E^*$ and $E^{\mathcal{C}, \mu; \gamma; *}$, and the comparison of greatest fixed points of dominated maps on a common interval.
+- [Special valuation functions](special-valuation-functions.md)
 
 ## Proof depends on
 
@@ -28,13 +29,11 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 - [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md): compression raises initial equities, and fundamental defaults default (part 2).
 - [Iteration from the initial equity converges to the greatest re-evaluated equity](iteration-from-the-initial-equity-converges-to-the-greatest-re-evaluated-equity.md): the iterations of both systems from their initial equities decrease to $E^*$ and $E^{\mathcal{C},\mu;\gamma;*}$, so comparing the iterates compares the greatest re-evaluated equities.
 - The proof uses the prerequisites listed under Expansion.
+- [Compression risk orbit and unaffected equities](compression-risk-orbit-and-unaffected-equities.md)
+- [Compression cannot create fundamental defaults](compression-cannot-create-fundamental-defaults.md)
+- [Sufficient conditions for compression to reduce systemic risk](sufficient-conditions-for-compression-to-reduce-systemic-risk.md)
+- [Necessary conditions for compression to be harmful](necessary-conditions-for-compression-to-be-harmful.md)
 
-## Expansion
-
-A sound expansion replaces this node by one result page for each of parts 1–4, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
-
-- Comparison of the iterates of the original and the compressed system from their initial equities, by induction on the iteration index (the source's proofs of Lemma B.4 and Propositions 4.8, 4.9 and 4.12); with the iteration theorem, this compares the greatest re-evaluated equities (used in parts 2, 3 and 4).
-- The reachability argument of part 1: equities of nodes not reachable from the cycle depend only on the restriction of the system to them.
 
 ## Sources
 
