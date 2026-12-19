@@ -7,6 +7,7 @@ A real function $f$ is operator convex when $f(tA + (1-t)B) \le t f(A) + (1-t) f
 - [Convex-combination identity for squares](smul-sq-add-smul-sq-sub-sq.md)
 - [The square is operator convex](sq-convex-comb-le.md)
 - [Operator convexity of $t^p$ for $1 \le p \le 2$ (Loewner–Heinz)](convex-on-cfc-rpow.md)
+- [Inversion reverses the order of positive self-adjoint operators](inversion-reverses-order-of-positive-operators.md)
 
 ## Related topics
 
