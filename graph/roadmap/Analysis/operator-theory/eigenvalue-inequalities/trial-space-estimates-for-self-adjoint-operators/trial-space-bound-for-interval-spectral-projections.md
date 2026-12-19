@@ -16,14 +16,14 @@ Then $\dim\operatorname{Ran}P_A((a,b))\ge k$.
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 
 - [Trial-space bound for half-line spectral projections](trial-space-bound-for-half-line-spectral-projections.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](spectral-form-domain-of-a-self-adjoint-operator.md)
-- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Expansion
 
@@ -31,7 +31,7 @@ Attach the form and spectral projection identities for the shifted square used i
 
 ## Related topics
 
-- [Residual bound on an eigenvalue-free interval around a Rayleigh quotient](../../../numerical-analysis/eigenvalue-error-bounds/rayleigh-quotient-residual-lemma.md): the one-vector Hermitian matrix case, expressed as a residual bound for a gap in the spectrum.
+- [Residual bound on an eigenvalue-free interval around a Rayleigh quotient](../../../numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/rayleigh-quotient-residual-lemma.md): the one-vector Hermitian matrix case, expressed as a residual bound for a gap in the spectrum.
 
 ## Sources
 
