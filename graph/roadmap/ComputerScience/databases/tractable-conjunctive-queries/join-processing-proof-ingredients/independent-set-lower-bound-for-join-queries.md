@@ -6,8 +6,7 @@ of its hypergraph. Then for every integer $k \ge 1$ there is a database $D$ in w
 $$k^{|V|} \le |q(D)|.$$
 
 For the triangle query and $V = \{A\}$ this is the database with $R = \{(i, 1)\}$, $S = \{(1, 1)\}$ and $T = \{(1, i)\}$ for
-$i \in [k]$, which has $k$ answers. The tight version, with fractional independent sets matching the
-[AGM bound](../../join-processing/agm-output-size-bound-for-join-queries.md), is the first item of the AGM tightness node.
+$i \in [k]$, which has $k$ answers. See also [tightness of the AGM bound for an optimal fractional edge cover](../../join-processing/agm-tightness-for-an-optimal-cover.md).
 
 ## Depends on
 
