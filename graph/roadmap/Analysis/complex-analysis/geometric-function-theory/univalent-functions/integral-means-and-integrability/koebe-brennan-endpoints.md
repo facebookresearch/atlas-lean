@@ -10,10 +10,13 @@ Let $k(z)=z/(1-z)^2$ on the open unit disk $\mathbb D$, $W=k(\mathbb D)$ and $g$
 ## Proof depends on
 
 The forward estimates use the simple zero at $-1$ and order-three pole at $1$ in $k'(z)=(1+z)/(1-z)^3$, both approached within the disk. The inverse estimates use conformal change of variables.
+- [Boundary zero and pole of the Koebe derivative](koebe-derivative-boundary-orders.md)
 
 ## Expansion
 
 Check normalization and injectivity using the explicit rational map. Prove logarithmic divergence on an interior sector at each of the two boundary points, then transfer the exponents $t=2-s$ to the inverse with the Jacobian $|k'|^2$. Keep the four endpoint obligations distinct within the common sharpness witness.
+
+The boundary zero and pole of the Koebe derivative give the divergence of $|k'|^{-2}$ on an interior sector at $-1$ and of $|k'|^{2/3}$ on an interior sector at $1$ (Hedenmalm and Shimorin, Section 1, derivative formula immediately after (1.1)); the change of variables with Jacobian $|k'|^2$ transfers these to the inverse divergences at exponents $4$ and $4/3$, respectively (Bertilsson, Section 1.1, (1.14)).
 
 ## Sources
 
