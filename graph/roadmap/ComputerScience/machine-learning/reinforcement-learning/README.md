@@ -19,7 +19,6 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 - [Offline policy evaluation and learning](offline-policy-evaluation-and-learning/README.md)
 - [Policy gradient theorem](policy-gradient-theorem.md)
 
-- [Bellman values are expected discounted returns](bellman-values-are-expected-discounted-returns.md)
 - [Verification theorem for average-cost Markov decision processes](average-cost-optimality-inequality.md)
 - [AIXI is incomputable, and its optimal policies are arithmetically hard](aixi-is-incomputable-and-arithmetically-hard.md)
 - [Distributional reinforcement learning](distributional-reinforcement-learning/README.md)
