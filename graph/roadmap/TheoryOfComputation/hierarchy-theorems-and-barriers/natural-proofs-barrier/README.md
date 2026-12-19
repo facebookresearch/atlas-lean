@@ -9,6 +9,7 @@
 - [Keyed function families in P/poly](prfin-ppoly.md)
 - [Security of a keyed function family against truth-table distinguishers](prfsecure.md)
 - [Razborov-Rudich: the natural proofs barrier](razborov-rudich-natural-proofs.md)
+- [Natural proofs barrier for strong pseudorandom generators](natural-proofs-barrier-for-strong-pseudorandom-generators.md)
 
 ## Related topics
 
