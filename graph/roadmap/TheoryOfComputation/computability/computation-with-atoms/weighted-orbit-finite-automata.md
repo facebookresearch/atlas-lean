@@ -14,7 +14,6 @@ At length zero the transition product is one. The weighted register presentation
 
 - [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 - [Orbit Finite](../../../ComputerScience/programming-language-semantics/nominal-sets/orbit-finite.md)
-- [Nondeterministic nominal automaton](../../undecidable-problems/automata-over-data-and-structures/nominal-automata/nominal-automata-and-residual-nominal-automata.md)
 - [Weighted automata over a semiring](../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/weighted-automata-over-a-semiring.md)
 
 ## Proof depends on

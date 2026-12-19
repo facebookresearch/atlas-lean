@@ -10,7 +10,6 @@ For equality atoms, the differences $e_a-e_b$ with $a\ne b$ form a single orbit 
 
 - [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 - [Orbit Finite](../../../ComputerScience/programming-language-semantics/nominal-sets/orbit-finite.md)
-- [Nondeterministic nominal automaton](../../undecidable-problems/automata-over-data-and-structures/nominal-automata/nominal-automata-and-residual-nominal-automata.md)
 - [Equivariant elements of a nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/is-equivariant.md)
 
 ## Proof depends on

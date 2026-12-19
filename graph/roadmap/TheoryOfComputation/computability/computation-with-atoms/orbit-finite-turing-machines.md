@@ -14,7 +14,6 @@ The head reads and writes one symbol and moves on an ordinary tape, not a tape i
 
 - [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 - [Orbit Finite](../../../ComputerScience/programming-language-semantics/nominal-sets/orbit-finite.md)
-- [Nondeterministic nominal automaton](../../undecidable-problems/automata-over-data-and-structures/nominal-automata/nominal-automata-and-residual-nominal-automata.md)
 
 ## Proof depends on
 
