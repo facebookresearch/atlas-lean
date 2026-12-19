@@ -13,7 +13,7 @@ The everywhere-defined continuous function $\hat f$ is a representative of the c
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Fourier integral at an inverse continuous character](../continuous-character-fourier-integrals/fourier-integral.md): for each $\omega$ use the character $t\mapsto e^{i\omega t}$ on the additive real line.
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): the pointwise integral gives one representative of the transformed class, not prescribed values for every representative.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Schwartz functions and their seminorm topology](../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md): one possible initial dense subspace.
 
 ## Proof depends on
@@ -25,7 +25,7 @@ The everywhere-defined continuous function $\hat f$ is a representative of the c
 - [Additivity of character Fourier integrals on the integrable domain](../continuous-character-fourier-integrals/fourier-integral-add.md): linearity on integrable inputs together with scalar homogeneity.
 - [Complex scalar homogeneity of the totalized Fourier integral](../continuous-character-fourier-integrals/fourier-integral-const-smul.md)
 - [$L^p$ is complete for $1 \le p \le \infty$](../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md): the target is complete for $p=2$.
-- [Unique bounded extension of a bounded linear map from a dense subspace](../../operator-theory/bounded-operators/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md): the initial dense subspace lies inside $L^1\cap L^2$, given the $L^2$ norm.
+- [Unique bounded extension of a bounded linear map from a dense subspace](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md): the initial dense subspace lies inside $L^1\cap L^2$, given the $L^2$ norm.
 
 ## Sources
 
