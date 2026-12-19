@@ -41,6 +41,7 @@
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)
 - [Lawrence Krammer](lawrence-krammer/README.md)
+- [Unique standard generating set up to conjugacy for an even Artin parabolic](even-artin-parabolic-unique-support.md)
 - [Comparable conjugates of a standard Artin parabolic are equal](comparable-conjugates-of-standard-parabolics.md)
 - [Canonical retraction onto a standard parabolic of an even Artin group](canonical-even-artin-parabolic-retraction.md)
 - [Properly nested parabolics have properly nested generator sets in even Artin groups](proper-inclusion-of-even-artin-parabolics.md)
