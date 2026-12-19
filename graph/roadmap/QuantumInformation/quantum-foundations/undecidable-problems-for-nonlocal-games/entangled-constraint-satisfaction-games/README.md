@@ -16,6 +16,10 @@ Constraint system, label cover and independent set games played by players shari
 - [Constant-question synchronous games are RE-complete](constant-question-synchronous-games-are-re-complete.md)
 - [Independent set games with entangled players are RE-complete](independent-set-games-are-re-complete.md)
 - [Quantum smooth label cover is RE-hard](quantum-smooth-label-cover-is-re-hard.md)
+- [Occurrence-graph replacement of a constraint system](occurrence-graph-replacement-of-a-constraint-system.md)
+- [Tracial defect as squared disagreement in a constraint–variable game](tracial-defect-in-a-constraint-variable-game.md)
+- [Rounding projection-valued measurements on a spectral expander](rounding-pvms-on-a-spectral-expander.md)
+- [Two-clause 3CNF gadget for Boolean equality](two-clause-3cnf-gadget-for-boolean-equality.md)
 
 ## Sources
 
