@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.EndpointMapMultigraph.CommuteTime
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import MathlibExt.Probability.MarkovChain.AdditiveDrift
 import Mathlib.Tactic
 
 /-!
@@ -19,7 +20,19 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2, Definition 2.48 and Theorem 2.49, p. 35; §2.5, Problem 2.9(4), pp. 43–44. The book defines
 a half-probability hitting threshold, bounds it on undirected graphs and asks about a variational
 eigenvalue formula. The weighted reversible commute identity is derived here, not attributed to
-that threshold bound.
+that threshold bound. The electrical identities, with loops counted once, are those of R. Lyons and
+Y. Peres, *Probability on Trees and Networks*, §2.7, Proposition 2.20 and Corollary 2.21 (not
+read; unverified).
+
+The clipped means `truncated` are the partial sums of `Matrix.hittingSurvival` for the walk and
+the target `{b}` (`truncated_eq_sum_hittingSurvival`), and `hit` agrees with the finite
+`Matrix.expectedHittingTime` on networks (`expectedHittingTime_walk`).
+
+Related results: `EndpointMapMultigraph.hitting_time_identity` and
+`EndpointMapMultigraph.commute_time_identity` assume a loopless multigraph with positive
+conductances and take as hitting times any solution of the first-step equations
+(`IsHittingTimeSolution`). Here loops are allowed as holds, and the potentials are identified
+with the clipped path expectations of the actual walk.
 -/
 
 public section
@@ -48,7 +61,8 @@ holding convention are used here. -/
 
 /-- **Normalized network walk.** On finite states, the transition from $i$ to $j$ is the
 real conductance $c_{ij}$ divided by the total incident conductance at $i$, including holds.
-Positivity of row totals is required in the probability results.
+When that total is zero, the row of `walk` is zero (division by zero gives zero), so it is not
+stochastic; positivity of row totals is required in the probability results.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 normalizes outgoing multiplicities; here real weights replace counts and symmetry
@@ -63,16 +77,27 @@ private lemma nn (hc : Network c) (i j : V) : 0 ≤ walk c i j :=
   div_nonneg (hc.2.1 _ _) (hc.2.2.1 _).le
 
 omit [DecidableEq V] in
-/-- **Detailed balance of the network walk.** On a finite state space with symmetric
-nonnegative real conductances and positive weighted degrees, each degree times the probability
-of a given step equals the reverse flux. Connectivity in `Network` is not needed here.
+/-- **Detailed balance of the network walk.** On a finite state space, for a symmetric real
+conductance matrix whose row totals are all nonzero, each row total times the probability of a
+given step equals the reverse flux: $d_i\,P_{ij} = d_j\,P_{ji}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 gives the row convention. Here the stationary weights need not be uniform; no vertex
 equality test is used in the identity. -/
-theorem balance (hc : Network c) (i j : V) :
+theorem balance (hs : c.IsSymm) (hd : ∀ i, ∑ k, c i k ≠ 0) (i j : V) :
     (∑ k, c i k) * walk c i j = (∑ k, c j k) * walk c j i := by
-  simp only [walk]; field_simp [(hc.2.2.1 i).ne', (hc.2.2.1 j).ne']; exact (hc.1.apply j i)
+  simp only [walk]; field_simp [hd i, hd j]; exact (hs.apply j i)
+
+omit [DecidableEq V] in
+variable {c} in
+/-- **Detailed balance for a network.** Under `Network c`, $d_i\,P_{ij} = d_j\,P_{ji}$ for all
+states $i, j$, where $d$ is the row total and $P$ the network walk.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §2.4.2 p. 36 gives
+the row convention. -/
+theorem Network.balance (hc : Network c) (i j : V) :
+    (∑ k, c i k) * walk c i j = (∑ k, c j k) * walk c j i :=
+  ReversibleCommute.balance c hc.1 (fun i ↦ (hc.2.2.1 i).ne') i j
 
 /-- **Weight and duration of a stopped observation.** On a finite state set with decidable
 equality, start at $i$, target $b$, and record $n$ arrivals. The first component is the
@@ -97,9 +122,12 @@ used here for the mean, not a probability threshold. -/
 @[expose] noncomputable def truncated (b i : V) (n : ℕ) : ℝ :=
   ∑ w : Fin n → V, (observe c b i n w).1 * (observe c b i n w).2
 
-/-- **Mean first hitting time.** On finite states with decidable equality, take the supremum
-of the path expectations of the first visit clipped at each horizon. Finiteness and actual
-convergence of this nondecreasing sequence are proved for connected networks below.
+/-- **Mean first hitting time.** On finite states with decidable equality, `hit c i b` is the
+real supremum $\sup_n$ `truncated c b i n` of the clipped path expectations. When these are
+unbounded, the real supremum is zero, not the infinite mean: for $c$ the identity matrix (a walk
+that always holds) and $i \ne b$, the clipped means are $n$, the extended mean is infinite and
+`hit c i b = 0`. On connected networks the clipped means converge to `hit c i b` (`first_visit`),
+which equals the finite `Matrix.expectedHittingTime` (`expectedHittingTime_walk`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Definition 2.48 p. 35 discusses expected time as an alternative to the median convention. Here
@@ -111,29 +139,60 @@ private lemma words {n : ℕ} (F : (Fin (n + 1) → V) → ℝ) :
     ∑ w, F w = ∑ j, ∑ u : Fin n → V, F (Fin.cons j u) := by
   rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ V)).sum_comp, Fintype.sum_prod_type]; rfl
 
-/-- **Conditional trajectory law.** Given a finite connected network of symmetric nonnegative
-real conductances with positive degrees and decidable vertex equality, all word weights are
-nonnegative and sum to one at every start and horizon, for every target. The normalization
-uses only the nonnegative stochastic rows, not connectivity or symmetry.
+/-- **Conditional trajectory law.** On finite states with decidable equality, if the walk of
+a real matrix $c$ has nonnegative entries and rows summing to one, then all word weights are
+nonnegative and sum to one at every start and horizon, for every target.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 describes row probabilities; these finite path weights are normalized here for
 weighted reversible chains. -/
-theorem law (hc : Network c) (b i : V) (n : ℕ) :
+theorem law (hn : ∀ i j, 0 ≤ walk c i j) (hr : ∀ i, ∑ j, walk c i j = 1) (b i : V) (n : ℕ) :
     (∀ w, 0 ≤ (observe c b i n w).1) ∧ ∑ w, (observe c b i n w).1 = 1 := by
   induction n generalizing i with
   | zero => simp [observe]
   | succ n ih =>
-    refine ⟨fun w ↦ mul_nonneg (nn c hc _ _) ((ih _).1 _), ?_⟩
+    refine ⟨fun w ↦ mul_nonneg (hn _ _) ((ih _).1 _), ?_⟩
     rw [words]
-    simp only [observe, Fin.cons_zero, Fin.cons_succ, ← mul_sum, (ih _).2, mul_one, row c hc]
+    simp only [observe, Fin.cons_zero, Fin.cons_succ, ← mul_sum, (ih _).2, mul_one, hr]
 
-private lemma recStep (hc : Network c) (b i : V) (n : ℕ) : truncated c b i (n + 1) =
+variable {c} in
+/-- **Conditional trajectory law for a network.** Under `Network c`, all word weights are
+nonnegative and sum to one at every start, target and horizon.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §2.4.2 p. 36
+describes row probabilities. -/
+theorem Network.law (hc : Network c) (b i : V) (n : ℕ) :
+    (∀ w, 0 ≤ (observe c b i n w).1) ∧ ∑ w, (observe c b i n w).1 = 1 :=
+  ReversibleCommute.law c (nn c hc) (row c hc) b i n
+
+private lemma recStep' (hn : ∀ i j, 0 ≤ walk c i j) (hr : ∀ i, ∑ j, walk c i j = 1) (b i : V)
+    (n : ℕ) : truncated c b i (n + 1) =
     if i = b then 0 else 1 + ∑ j, walk c i j * truncated c b j n := by
   unfold truncated; rw [words]; by_cases e : i = b
   · simp [observe, e]
   simp only [observe, Fin.cons_zero, Fin.cons_succ, ite_eq_right e, Nat.cast_succ, mul_assoc,
-    mul_add, mul_one, sum_add_distrib, ← mul_sum, (law c hc _ _ _).2, row c hc]; ring
+    mul_add, mul_one, sum_add_distrib, ← mul_sum, (law c hn hr _ _ _).2, hr]; ring
+
+private lemma recStep (hc : Network c) (b i : V) (n : ℕ) : truncated c b i (n + 1) =
+    if i = b then 0 else 1 + ∑ j, walk c i j * truncated c b j n :=
+  recStep' c (nn c hc) (row c hc) b i n
+
+/-- **Clipped means are partial survival sums.** On finite states with decidable equality, if
+the walk of a real matrix $c$ has nonnegative entries and rows summing to one, then for every
+target $b$, start $i$ and horizon $n$, `truncated c b i n` equals
+$\sum_{t<n}$ `Matrix.hittingSurvival (walk c) {b} t i`.
+
+Source: derived here, from the first-step recursions of both sides. -/
+theorem truncated_eq_sum_hittingSurvival (hn : ∀ i j, 0 ≤ walk c i j)
+    (hr : ∀ i, ∑ j, walk c i j = 1) (b i : V) (n : ℕ) :
+    truncated c b i n = ∑ t ∈ range n, hittingSurvival (walk c) {b} t i := by
+  induction n generalizing i with
+  | zero => simp [truncated, observe]
+  | succ n ih =>
+    rw [recStep' c hn hr]; split_ifs with e
+    · subst e
+      exact (sum_eq_zero fun t _ ↦ hittingSurvival_of_mem (Set.mem_singleton i) t).symm
+    · rw [sum_range_succ_hittingSurvival (by simpa using e)]; simp only [ih]
 
 private lemma applyL (hc : Network c) (f : V → ℝ) (x : V) :
     (L c *ᵥ f) x = deg c x * (f x - (walk c *ᵥ f) x) := by
@@ -263,6 +322,29 @@ theorem first_visit (hc : Network c) (b : V) :
     apply tendsto_nhds_unique ((lim i).comp (tendsto_add_atTop_nat 1))
     exact (tendsto_const_nhds.add t).congr fun n ↦ (by simp [recStep c hc, hi])
 
+/-- **Hitting times through the survival-sum API.** On a finite connected network of symmetric
+nonnegative real conductances with positive row totals and decidable state equality, for every
+target $b$ and start $i$, `Matrix.expectedHittingTime (walk c) {b} i` is finite and equals
+`ENNReal.ofReal (hit c i b)`.
+
+Source: derived here, from `truncated_eq_sum_hittingSurvival` and `first_visit`. -/
+theorem expectedHittingTime_walk (hc : Network c) (b i : V) :
+    expectedHittingTime (walk c) {b} i ≠ ⊤ ∧
+      expectedHittingTime (walk c) {b} i = ENNReal.ofReal (hit c i b) := by
+  let f t := hittingSurvival (walk c) {b} t i
+  have f0 t : 0 ≤ f t := hittingSurvival_nonneg (nn c hc) t i
+  have eq n : truncated c b i n = ∑ t ∈ range n, f t :=
+    truncated_eq_sum_hittingSurvival c (nn c hc) (row c hc) b i n
+  have lim := (first_visit c hc b).1 i
+  obtain ⟨M, hM⟩ := lim.bddAbove_range
+  have sm : Summable f :=
+    summable_of_sum_range_le f0 fun n ↦ (eq n) ▸ hM ⟨n, rfl⟩
+  have ts : ∑' t, f t = hit c i b :=
+    tendsto_nhds_unique sm.hasSum.tendsto_sum_nat (lim.congr eq)
+  have e : expectedHittingTime (walk c) {b} i = ENNReal.ofReal (hit c i b) := by
+    rw [← ts, ENNReal.ofReal_tsum_of_nonneg f0 sm]; rfl
+  exact ⟨e ▸ ENNReal.ofReal_ne_top, e⟩
+
 /-- **Unique Poisson potential for actual hitting times.** In a connected finite network
 with nonnegative symmetric real conductances, positive weighted degrees and decidable state
 equality, a potential grounded at $b$ satisfying the unit-time first-step equations is the
@@ -281,14 +363,16 @@ theorem hitting_potential (hc : Network c) (b : V) :
   exact ⟨eq.symm ▸ (poisson c hc b).2, fun f fb fs ↦ (solution c hc b f fb fs).trans eq.symm⟩
 
 /-- **One-way mean from a unit-current voltage.** On finite states with decidable equality,
-symmetric nonnegative conductances, positive degrees and connected positive support, let $v$
-carry unit current from $a$ to $b$, grounded at $b$. Then the mean time to hit $b$ from $a$
-is the sum of voltages weighted by incident conductance. Diagonal holding weights affect
-this sum even though they contribute no electrical energy.
+symmetric nonnegative conductances, positive row totals and connected positive support, let
+$v$ vanish at $b$ and have Laplacian $δ_a - δ_b$ for the endpoint network with weights
+$c_{ij}/2$. Then `hit c a b` $= \sum_x d_x v_x$, where $d_x$ is the row total of $c$ at $x$.
+For distinct $a, b$, $v$ is the voltage of a unit current from $a$ to $b$ grounded at $b$; for
+$a = b$ the net injection is zero, so $v = 0$ and both sides are zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Problem 2.9(4) pp. 43–44 asks for a regular-graph energy relation. The voltage formula for the
-actual first-visit expectation is derived here. -/
+Sources: R. Lyons and Y. Peres, *Probability on Trees and Networks*, §2.7,
+Proposition 2.20 (not read; unverified), for the electrical identity; Salil P. Vadhan,
+*Pseudorandomness*, published December 2012 version, Problem 2.9(4) pp. 43–44, for the walk
+context. -/
 theorem voltage (hc : Network c) (a b : V) (v : V → ℝ) (hb : v b = 0)
     (hv : laplacian Prod.fst Prod.snd (fun e : V × V ↦ c e.1 e.2 / 2) *ᵥ v =
       Pi.single a 1 - Pi.single b 1) : hit c a b = ∑ x, (∑ k, c x k) * v x := by
@@ -303,14 +387,18 @@ theorem voltage (hc : Network c) (a b : V) (v : V → ℝ) (hb : v b = 0)
 
 /-- **Commute time equals network volume times effective resistance.** On finite vertices
 with decidable equality, take symmetric nonnegative real conductances with positive row
-totals and connected positive support. For any $a,b$, the two opposite actual mean first-visit
-times sum to $\mathrm{vol}\,R_{ab}$, where $R_{ab}$ is the reciprocal minimum unit-voltage
-energy of the endpoint network with weights $c_{ij}/2$ on ordered pairs. A loop adds $c_{ii}$
-to volume and zero to energy. No unit weights, equal degrees or aperiodicity are required.
+totals and connected positive support. For any $a, b$,
+`hit c a b + hit c b a` $= \mathrm{vol}\,R_{ab}$, where $\mathrm{vol} = \sum_{x,y} c_{xy}$ and
+$R_{ab}$ is `effectiveResistance` of the endpoint network with weights $c_{ij}/2$ on ordered
+pairs. For distinct $a, b$, $R_{ab}$ is the reciprocal of the minimum energy of a potential
+equal to $0$ at $a$ and $1$ at $b$. For $a = b$ no such potential exists and $R_{aa} = 0$ by
+convention; both sides are zero. A diagonal entry $c_{ii}$ is counted once in the volume and
+not at all in the energy.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2 Theorem 2.49 p. 35 and §2.5 Problem 2.9(4) pp. 43–44 give hitting and energy context; this
-exact mean identity is not asserted there. -/
+Sources: R. Lyons and Y. Peres, *Probability on Trees and Networks*, §2.7,
+Proposition 2.20 and Corollary 2.21 (not read; unverified), for the electrical identity;
+Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §2.4.2 Theorem 2.49 p. 35
+and §2.5 Problem 2.9(4) pp. 43–44, for the walk context. -/
 theorem commute (hc : Network c) (a b : V) :
     hit c a b + hit c b a = (∑ x, ∑ y, c x y) *
       effectiveResistance Prod.fst Prod.snd (fun e : V × V ↦ c e.1 e.2 / 2) a b := by

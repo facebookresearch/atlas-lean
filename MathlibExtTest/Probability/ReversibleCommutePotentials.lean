@@ -48,3 +48,21 @@ example : effectiveResistance Prod.fst Prod.snd (fun e : Fin 3 × Fin 3 ↦ C e.
   rw [outward, inward] at e
   have vol : (∑ x, ∑ y, C x y) = 9 := by norm_num [C, Fin.sum_univ_three]
   rw [vol] at e; linarith
+
+-- The canonical survival-sum hitting time agrees with `hit`.
+example : Matrix.expectedHittingTime (walk C) {2} 0 = ENNReal.ofReal (21 / 2) := by
+  rw [(expectedHittingTime_walk C net 2 0).2, outward]
+
+-- Coincident endpoints: zero hitting time.
+example : hit C 1 1 = 0 := (first_visit C net 1).2.1
+
+-- The grounded unit-current voltage `(3/2, 1, 0)`, checked directly, gives the outward mean.
+example : hit C 0 2 = 21 / 2 := by
+  let v : Fin 3 → ℝ := ![3 / 2, 1, 0]
+  have hv : laplacian Prod.fst Prod.snd (fun e : Fin 3 × Fin 3 ↦ C e.1 e.2 / 2) *ᵥ v =
+      Pi.single 0 1 - Pi.single 2 1 := by
+    funext i
+    fin_cases i <;> simp [laplacian_mulVec_apply, weightedDegree, neighbourSum,
+      Fintype.sum_prod_type, Fin.sum_univ_three, C, v] <;> norm_num
+  rw [voltage C net 0 2 v (by simp [v]) hv]
+  norm_num [C, v, Fin.sum_univ_three]
