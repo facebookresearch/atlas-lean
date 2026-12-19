@@ -48,3 +48,19 @@ example (payload tail out : List Bool) : ∃ S',
     (d := some) (g := id) (self := 0) (good := 1) (bad := 2)
     rfl (by decide) id (fun _ => rfl) payload tail false
     (fun k => if k then out else delimit payload ++ tail) (by simp)
+
+-- On truncated input, `Block.run_none_preserve` leaves stacks other than input and destination
+-- unchanged.
+private def prog3 : Fin 3 → TM2.Stmt (fun _ : Fin 3 => Bool) (Fin 3) Bool
+  | 0 => Block.read 0 1 some id 0 1 2
+  | _ => .halt
+
+example (input dst extra : List Bool) (hn : undelimit input = none) :
+    ∃ v' S', MetaMathlibExt.TM2Program.RunLe prog3 (input.length + 1)
+      ⟨some 0, false, fun k => match k with | 0 => input | 1 => dst | 2 => extra⟩
+      ⟨some 2, v', S'⟩ ∧ S' 2 = extra := by
+  obtain ⟨v', S', hr, hk⟩ := Block.run_none_preserve (M := prog3) (a := 0) (b := 1)
+    (d := some) (g := id) (self := 0) (good := 1) (bad := 2)
+    rfl (by decide) id (fun _ => rfl) input false
+    (fun k => match k with | 0 => input | 1 => dst | 2 => extra) (by simp) hn
+  exact ⟨v', S', hr, hk 2 (by decide) (by decide)⟩

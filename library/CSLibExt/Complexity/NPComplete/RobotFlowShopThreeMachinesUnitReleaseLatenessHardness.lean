@@ -34,24 +34,26 @@ This module proves `satDec_polyManyOneRed_robotFlowShopThreeMachinesUnitReleaseL
 polynomial-time many-one reduces to `F3;R1|p_ij=1;t_ik;r_i|L_max`
 (`robotFlowShopThreeMachinesUnitReleaseLatenessDec`).
 
-## Sources and construction
+## References
 
-The underlying strong NP-hardness result is credited to S. Knust, *Shop-scheduling problems with
-transportation*, PhD thesis, Universität Osnabrück (1999) (not read; unverified), as recorded by
-P. Brucker and S. Knust, *Complexity results for scheduling problems*,
-`http://www2.informatik.uni-osnabrueck.de/knust/class/`, class `f_1ro`, entry
-`F3;R1|p_ij=1;t_ik;r_i|L_max` (not read; unverified). The single-robot flow-shop model is that of
-J. Hurink and S. Knust, *Makespan minimization for flow-shop problems with transportation times and
-a single robot*, Discrete Applied Mathematics 112 (2001), 199-216,
-doi:10.1016/S0166-218X(00)00316-4 (not read; unverified).
+* [P. Brucker and S. Knust, *Complexity Results for Scheduling Problems: Flow-shop problems with
+  transportation times and a single robot* (class `f_1ro`, section `minimal NP-hard`, entry
+  `* F3;R1 | p_{ij}=1; t_{ik}; r_i | L_{max}`, credited to Knust 1999)][brucker_knust_f1ro].
+* [S. Knust, *Shop-Scheduling Problems with Transportation* (PhD thesis, Universität Osnabrück,
+  1999)][knust1999transportation] (not read; unverified).
+* [J. Hurink and S. Knust, *Makespan Minimization for Flow-Shop Problems with Transportation Times
+  and a Single Robot* (Discrete Applied Mathematics 112 (2001), pp. 199-216)][hurink2001robot]
+  (not read; unverified).
 
-The reduction proved here departs from Knust (1999): rather than establishing strong NP-hardness,
-it reduces from binary-coded PARTITION
-(`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`) via a single-blocker scheduling
-gadget derived here, and composes that reduction with the library's polynomial-time many-one chain
-from SAT to PARTITION (`CliqueComplete`, `SubsetSumComplete`, `PartitionComplete`). Because
+## Construction
+
+This binary PARTITION reduction for ordinary NP-hardness is derived here. It reduces binary-coded
+PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`) to
+`robotFlowShopThreeMachinesUnitReleaseLatenessDec` via a single-blocker scheduling gadget, and
+composes that reduction with the library's polynomial-time many-one chain from SAT to PARTITION
+(`CliqueComplete`, `SubsetSumComplete`, `PartitionComplete`). Because
 `robotFlowShopThreeMachinesUnitReleaseLatenessDec` uses binary encoding, a polynomial-time
-reduction from binary PARTITION suffices for `Cslib.Complexity.PolyManyOneRed`.
+reduction from binary PARTITION establishes `Cslib.Complexity.PolyManyOneRed`.
 
 Given a PARTITION list `as`, zero entries are removed to obtain `as'`, every remaining entry is
 doubled to `ds = as'.map (· * 2)`, and `b = as'.sum` (so `ds.sum = 2 * b` and every `d ∈ ds` is
@@ -738,36 +740,6 @@ private theorem readFrame_run {a b : K} {self next bad : Lab}
   convert hr using 2
   exact update_update_eq hab ha (by simpa using hb) hk
 
-private theorem readFrame_bad {a b : K} {self next bad : Lab}
-    (hp : prog self = readFrame a b self next bad) (hab : a ≠ b)
-    (input : List Bool) (v : Bool) (S : K → List Bool) (ha : S a = input)
-    (h : undelimit input = none) :
-    ∃ v' T, RunLe prog (input.length + 1) ⟨some self, v, S⟩ ⟨some bad, v', T⟩ ∧
-      ∀ k, k ≠ a → k ≠ b → T k = S k := by
-  cases input with
-  | nil =>
-    refine ⟨false, S, (Run.single ?_).le (by simp), fun _ _ _ => rfl⟩
-    simp [hp, readFrame, FramedCNF.Block.read, TM2.stepAux, isBit, ha]
-  | cons c input =>
-    cases c with
-    | false => simp [undelimit] at h
-    | true =>
-      cases input with
-      | nil =>
-        refine ⟨false, update S a [], (Run.single ?_).le (by simp), fun k hk _ => by simp [hk]⟩
-        simp [hp, readFrame, FramedCNF.Block.read, TM2.stepAux, isBit, bitOf, ha]
-      | cons c input =>
-        let U := update (update S a input) b (c :: S b)
-        have h₁ : Run prog 1 ⟨some self, v, S⟩ ⟨some self, c, U⟩ := by
-          apply Run.single
-          simp [hp, readFrame, FramedCNF.Block.read, TM2.stepAux, isBit, bitOf, ha, U, hab.symm]
-        obtain ⟨v', T, h₂, hk⟩ := readFrame_bad hp hab input c U
-          (by simp [U, hab]) (by simpa [undelimit] using h)
-        refine ⟨v', T, (h₁.le le_rfl |>.trans h₂).mono (by simp; omega), fun k hka hkb => ?_⟩
-        simp [hk k hka hkb, U, hka, hkb]
-termination_by input.length
-decreasing_by grind
-
 private theorem splitBits_run {s a b : K} {self next : Lab}
     (hp : prog self = splitBits s a b self next) (hsa : s ≠ a) (hsb : s ≠ b)
     (hab : a ≠ b) (v : Bool) (S : K → List Bool) :
@@ -899,8 +871,9 @@ private theorem loop_run (q : List Bool) : ∀ (n : ℕ) (r acc : List Bool) (v 
         rw [← hr]; rfl
       cases hd : undelimit r with
       | none =>
-        obtain ⟨v', S, hbad, hk⟩ := readFrame_bad (self := .readPart) (a := .input) (b := .tmp)
-          (next := .revPart) (bad := .done) rfl (by decide) r true (st r q acc) rfl hd
+        obtain ⟨v', S, hbad, hk⟩ := FramedCNF.Block.run_none_preserve (M := prog)
+          (self := Lab.readPart) (a := K.input) (b := K.tmp) (good := Lab.revPart) (bad := Lab.done)
+          rfl (by decide) id (fun _ => rfl) r true (st r q acc) (by simp [st]) hd
         have hout : S .out = [] := hk .out (by decide) (by decide)
         refine ⟨v', S, (h₀.le le_rfl |>.trans hbad).mono (by nlinarith), ?_⟩
         simp [hAux, hd, hout]
@@ -929,8 +902,9 @@ private theorem run (x : List Bool) :
   rw [hinit]
   cases h : undelimit x with
   | none =>
-    obtain ⟨v, S, hr, hk⟩ := readFrame_bad (self := .readDue) (a := .input) (b := .tmp)
-      (next := .moveDue) (bad := .done) rfl (by decide) x false (st x [] []) rfl h
+    obtain ⟨v, S, hr, hk⟩ := FramedCNF.Block.run_none_preserve (M := prog)
+      (self := Lab.readDue) (a := K.input) (b := K.tmp) (good := Lab.moveDue) (bad := Lab.done)
+      rfl (by decide) id (fun _ => rfl) x false (st x [] []) (by simp [st]) h
     refine ⟨v, S, hr.mono (by nlinarith), ?_⟩
     simpa [emitItems, h, st] using hk .out (by decide) (by decide)
   | some pair =>
@@ -1131,5 +1105,130 @@ public theorem satDec_polyManyOneRed_robotFlowShopThreeMachinesUnitReleaseLatene
       Cslib.CookLevin.satDec robotFlowShopThreeMachinesUnitReleaseLatenessDec :=
   satDec_polyManyOneRed_partition.trans
     ⟨reduceFromPartition, polyReduceFromPartition, reduceFromPartition_correct⟩
+
+/-! ### Concrete checks of `reduceFromPartition` on encoded inputs -/
+
+-- Zero total: `[0, 0]` strips to `[]` and emits the single-blocker yes-instance `gadget [] 0`.
+example :
+    stripZerosRaw (bitEncode ([0, 0] : List ℕ)) = [] ∧
+      reduceFromPartition (bitEncode ([0, 0] : List ℕ)) = bitEncode (gadget [] 0) ∧
+      robotFlowShopThreeMachinesUnitReleaseLatenessDec
+        (reduceFromPartition (bitEncode ([0, 0] : List ℕ))) = true := by
+  have hd : bitDecode (α := List ℕ) (bitEncode ([0, 0] : List ℕ)) = some [0, 0] :=
+    bitDecode_bitEncode _
+  have hss := bitDecode_stripZeros_some hd
+  have hy : Partition.reduceToSubsetSum (stripZeros (bitEncode ([0, 0] : List ℕ))) =
+      Cslib.Complexity.Karp.encodeSS [] 0 := by
+    simp [Partition.reduceToSubsetSum, hss]
+  have hred : reduceFromPartition (bitEncode ([0, 0] : List ℕ)) = bitEncode (gadget [] 0) := by
+    rw [reduceFromPartition, hy]
+    have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [] 0)).isEmpty &&
+        !(firstFrame (Cslib.Complexity.Karp.encodeSS [] 0)).isEmpty) = false := by
+      rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    rw [hnb]; exact buildGadget_encodeSS [] 0
+  refine ⟨?_, hred, ?_⟩
+  · change stripZerosRaw (([[], []] : List (List Bool)).map delimit).flatten = []
+    exact stripZerosRaw_frames [[], []]
+  · rw [← reduceFromPartition_correct]
+    classical
+    simp only [Partition.partitionDec, hd, decide_eq_true_eq]
+    exact ⟨[], List.nil_sublist _, rfl⟩
+
+-- Valid frame followed by a truncated frame: fails decoding and maps to the rejected `[]`.
+example :
+    bitDecode (α := List ℕ) (delimit (bitEncode (1 : ℕ)) ++ [true]) = none ∧
+      reduceFromPartition (delimit (bitEncode (1 : ℕ)) ++ [true]) = [] ∧
+      robotFlowShopThreeMachinesUnitReleaseLatenessDec
+        (reduceFromPartition (delimit (bitEncode (1 : ℕ)) ++ [true])) = false := by
+  have hd : bitDecode (α := List ℕ) (delimit (bitEncode (1 : ℕ)) ++ [true]) = none := rfl
+  have hsn := bitDecode_stripZeros_none hd
+  have hy : Partition.reduceToSubsetSum (stripZeros (delimit (bitEncode (1 : ℕ)) ++ [true])) =
+      Cslib.Complexity.Karp.noSS := by
+    rw [Partition.reduceToSubsetSum, hsn]
+  have hred : reduceFromPartition (delimit (bitEncode (1 : ℕ)) ++ [true]) = [] := by
+    simp only [reduceFromPartition, hy]; rfl
+  exact ⟨hd, hred, by rw [hred]; exact dec_nil⟩
+
+-- Noncanonical positive payload: `[false]` decodes to `2`, is kept by `stripZeros`, and emits the
+-- canonical gadget for `[4]` with half-sum `2` (a no-instance); two copies `[2, 2]` emit the
+-- canonical gadget for `[4, 4]` with half-sum `4` (a yes-instance).
+example :
+    stripZerosRaw (delimit [false]) = delimit [false] ∧
+      bitDecode (α := List ℕ) (delimit [false]) = some [2] ∧
+      reduceFromPartition (delimit [false]) = bitEncode (gadget [4] 2) ∧
+      robotFlowShopThreeMachinesUnitReleaseLatenessDec
+        (reduceFromPartition (delimit [false])) = false := by
+  have hd : bitDecode (α := List ℕ) (delimit [false]) = some [2] := rfl
+  have hss := bitDecode_stripZeros_some hd
+  have hy : Partition.reduceToSubsetSum (stripZeros (delimit [false])) =
+      Cslib.Complexity.Karp.encodeSS [4] 2 := by
+    simp [Partition.reduceToSubsetSum, hss]
+  have hred : reduceFromPartition (delimit [false]) = bitEncode (gadget [4] 2) := by
+    rw [reduceFromPartition, hy]
+    have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [4] 2)).isEmpty &&
+        !(firstFrame (Cslib.Complexity.Karp.encodeSS [4] 2)).isEmpty) = false := by
+      rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    rw [hnb]; exact buildGadget_encodeSS [4] 2
+  refine ⟨?_, hd, hred, ?_⟩
+  · simpa using stripZerosRaw_frames [[false]]
+  · rw [← reduceFromPartition_correct]
+    classical
+    simp only [Partition.partitionDec, hd, decide_eq_false_iff_not]
+    rintro ⟨s, hs, hsum⟩
+    rcases List.sublist_cons_iff.mp hs with hnil | ⟨t, rfl, hsub⟩
+    · cases List.sublist_nil.mp hnil; simp at hsum
+    · cases List.sublist_nil.mp hsub; simp at hsum
+
+example :
+    bitDecode (α := List ℕ) (delimit [false] ++ delimit [false]) = some [2, 2] ∧
+      reduceFromPartition (delimit [false] ++ delimit [false]) = bitEncode (gadget [4, 4] 4) ∧
+      robotFlowShopThreeMachinesUnitReleaseLatenessDec
+        (reduceFromPartition (delimit [false] ++ delimit [false])) = true := by
+  have hd : bitDecode (α := List ℕ) (delimit [false] ++ delimit [false]) = some [2, 2] := rfl
+  have hss := bitDecode_stripZeros_some hd
+  have hy : Partition.reduceToSubsetSum (stripZeros (delimit [false] ++ delimit [false])) =
+      Cslib.Complexity.Karp.encodeSS [4, 4] 4 := by
+    simp [Partition.reduceToSubsetSum, hss]
+  have hred : reduceFromPartition (delimit [false] ++ delimit [false]) =
+      bitEncode (gadget [4, 4] 4) := by
+    rw [reduceFromPartition, hy]
+    have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [4, 4] 4)).isEmpty &&
+        !(firstFrame (Cslib.Complexity.Karp.encodeSS [4, 4] 4)).isEmpty) = false := by
+      rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    rw [hnb]; exact buildGadget_encodeSS [4, 4] 4
+  refine ⟨hd, hred, ?_⟩
+  rw [← reduceFromPartition_correct]
+  classical
+  simp only [Partition.partitionDec, hd, decide_eq_true_eq]
+  exact ⟨[2], List.Sublist.cons_cons 2 (List.nil_sublist _), rfl⟩
+
+-- Exact fit in both scheduling windows: `[1, 2, 3]` doubles to `ds = [2, 4, 6]` with half-sum
+-- `b = 6`, filling `[1, 7)` with `2 + 4 = 6` and `[8, 14)` with `6` around blocker `[7, 8)`.
+example :
+    reduceFromPartition (bitEncode ([1, 2, 3] : List ℕ)) = bitEncode (gadget [2, 4, 6] 6) ∧
+      bitDecode (α := RobotFlowShopThreeMachinesUnitReleaseLatenessInstance)
+        (reduceFromPartition (bitEncode ([1, 2, 3] : List ℕ))) =
+        some ([(1, 0, 6, 10), (2, 0, 0, 16), (4, 0, 0, 16), (6, 0, 0, 16)], (0, 0)) ∧
+      robotFlowShopThreeMachinesUnitReleaseLatenessDec
+        (reduceFromPartition (bitEncode ([1, 2, 3] : List ℕ))) = true := by
+  have hd : bitDecode (α := List ℕ) (bitEncode ([1, 2, 3] : List ℕ)) = some [1, 2, 3] :=
+    bitDecode_bitEncode _
+  have hss := bitDecode_stripZeros_some hd
+  have hy : Partition.reduceToSubsetSum (stripZeros (bitEncode ([1, 2, 3] : List ℕ))) =
+      Cslib.Complexity.Karp.encodeSS [2, 4, 6] 6 := by
+    simp [Partition.reduceToSubsetSum, hss]
+  have hred : reduceFromPartition (bitEncode ([1, 2, 3] : List ℕ)) =
+      bitEncode (gadget [2, 4, 6] 6) := by
+    rw [reduceFromPartition, hy]
+    have hnb : ((afterFrame (Cslib.Complexity.Karp.encodeSS [2, 4, 6] 6)).isEmpty &&
+        !(firstFrame (Cslib.Complexity.Karp.encodeSS [2, 4, 6] 6)).isEmpty) = false := by
+      rw [Cslib.Complexity.Karp.encodeSS, firstFrame_delimit, afterFrame_delimit]; rfl
+    rw [hnb]; exact buildGadget_encodeSS [2, 4, 6] 6
+  refine ⟨hred, ?_, ?_⟩
+  · rw [hred, bitDecode_bitEncode]; rfl
+  · rw [← reduceFromPartition_correct]
+    classical
+    simp only [Partition.partitionDec, hd, decide_eq_true_eq]
+    exact ⟨[1, 2], List.Sublist.cons_cons 1 (List.Sublist.cons_cons 2 (List.nil_sublist _)), rfl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseLateness
