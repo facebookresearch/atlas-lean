@@ -11,17 +11,23 @@ No single Brownian path realizing the whole evolution is asserted.
 
 ## Expansion
 
-Explore G_n(lambda) component by component with a breadth-first walk whose increments are binomial, and show that the rescaled walk converges to a Brownian motion with parabolic drift; identify component sizes with excursion lengths of the reflected walk and prove convergence of ordered excursion lengths in l^2 using tail estimates on large components. For the coupled evolution, note that as lambda increases each pair of components of sizes a and b merges when the first of its ab independent uniforms falls below p_n(lambda), at a rate asymptotically n^{-4/3} ab per unit lambda, so the rescaled component process is a multiplicative coalescent. Construct the multiplicative coalescent as a Feller process on l^2 and use its Feller continuity to pass from the fixed-lambda convergence to joint convergence along finitely many parameters.
+
+The breadth-first walk limit supplies the parabolic drift, and the vague point-process limit matches component starts and sizes to excursion starts and lengths. The label cutoff bounds the chance of missing a component of order $n^{2/3}$, while the exponential graph construction supplies the Feller transition kernel. It remains to control the squared-mass tails, including the aggregate contribution of small components, to obtain convergence in $\ell^2_\downarrow$, and to justify the coupled graph's coalescent time change and the resulting joint convergence at finitely many parameters.
 
 ## Depends on
 
 - [Brownian excursion space and excursion point process](../../stochastic-calculus/one-dimensional-diffusions/brownian-local-time-and-excursions/ito-excursion-point-process.md)
 - [Lévy's identity for reflected Brownian motion and local time](../../stochastic-calculus/one-dimensional-diffusions/brownian-local-time-and-excursions/levy-identity-reflected-brownian-motion-and-local-time.md)
+- [Exponential graph construction of the multiplicative coalescent](exponential-graph-construction-of-the-multiplicative-coalescent.md)
 
 ## Proof depends on
 
 - [Lévy's identity for reflected Brownian motion and local time](../../stochastic-calculus/one-dimensional-diffusions/brownian-local-time-and-excursions/levy-identity-reflected-brownian-motion-and-local-time.md)
 - [Weak convergence in $C([0,1])$ and $D([0,1])$ via Prokhorov tightness](../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/prokhorov-tightness-bridge-c-and-d.md)
+- [Brownian limit of the critical random graph breadth-first walk](brownian-limit-of-the-critical-random-graph-breadth-first-walk.md)
+- [Vague convergence of critical component start times and sizes](vague-convergence-of-critical-component-start-times-and-sizes.md)
+- [Large critical components meet an initial block of labels](large-critical-components-meet-an-initial-block-of-labels.md)
+- [Exponential graph construction of the multiplicative coalescent](exponential-graph-construction-of-the-multiplicative-coalescent.md)
 
 ## Sources
 

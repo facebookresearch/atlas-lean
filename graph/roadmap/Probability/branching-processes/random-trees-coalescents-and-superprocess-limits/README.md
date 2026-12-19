@@ -10,3 +10,7 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Le Gall's Brownian snake construction of super-Brownian motion](le-gall-brownian-snake.md)
 - [Norris's hydrodynamic limit of the stochastic coalescent](norris-stochastic-coalescent-hydrodynamic-limit.md)
 - [Super-Brownian motion as the scaling limit of branching Brownian particle systems](super-brownian-motion-scaling-limit.md)
+- [Brownian limit of the critical random graph breadth-first walk](brownian-limit-of-the-critical-random-graph-breadth-first-walk.md)
+- [Vague convergence of critical component start times and sizes](vague-convergence-of-critical-component-start-times-and-sizes.md)
+- [Large critical components meet an initial block of labels](large-critical-components-meet-an-initial-block-of-labels.md)
+- [Exponential graph construction of the multiplicative coalescent](exponential-graph-construction-of-the-multiplicative-coalescent.md)
