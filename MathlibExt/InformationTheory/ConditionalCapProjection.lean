@@ -150,14 +150,13 @@ theorem event_bound [Fintype X] (v w : X × Y → ℝ) {cap : ℝ} (hw : Admissi
   · exact le_max_right ..
 
 /-- **Feasibility at a fixed first marginal.**
-For any nonnegative normalized joint law on finite alphabets, a feasible conditional cap exists
-exactly when the second alphabet can hold a full row at that cap. Necessity uses the unit total
-mass; without that hypothesis the all-zero table would also be feasible below threshold. The
-reverse implication uses the proportional refill.
+For any nonnegative normalized joint law on finite alphabets and any real cap, a joint law
+admissible at that cap exists exactly when the second alphabet can hold a full row at that cap,
+that is, when $1\le|Y|\cdot\mathrm{cap}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.2, Lemma 6.31, p. 192, and Problem 6.1(3), p. 203, give and ask for a splitting estimate.
-The feasibility equivalence and sharp minimum are proved here. -/
+The feasibility equivalence is proved here. -/
 theorem projection [Fintype X] (v : X × Y → ℝ) (hv : ∀ z, 0 ≤ v z) (hone : ∑ z, v z = 1)
     (cap : ℝ) : (∃ w, Admissible v cap w) ↔ 1 ≤ Fintype.card Y * cap := by
   constructor
@@ -178,9 +177,10 @@ theorem projection [Fintype X] (v : X × Y → ℝ) (hv : ∀ z, 0 ≤ v z) (hon
       fun x ↦ (row_spec v hv ht hcap x).1, fun x y ↦ ((row_spec v hv ht hcap x).2 y).2.1⟩
 
 /-- **The refill attains the least TV distance.**
-On finite alphabets, when the second alphabet has enough capacity, the stated surplus is an
-attained minimum among all feasible joint laws at the original first marginal. The proof works
-even if some first-coordinate values have zero probability.
+On finite alphabets, for a nonnegative input table and a nonnegative cap such that the second
+alphabet has enough capacity ($1\le|Y|\cdot\mathrm{cap}$), the stated surplus is an attained minimum
+among all feasible joint laws at the original first marginal. The proof works even if some
+first-coordinate values have zero probability.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.2, Lemma 6.31, p. 192, gives an upper bound only. The explicit optimizer and equality for
@@ -208,11 +208,12 @@ theorem smooth_iff [Fintype X] (v : X × Y → ℝ) (hv : ∀ z, 0 ≤ v z) {cap
   obtain ⟨hw,he,hl⟩ := optimal v hv ht hc
   exact ⟨fun ⟨w,ha,hd⟩ ↦ (hl w ha).trans hd, fun h ↦ ⟨_, hw, he.le.trans h⟩⟩
 
-/-- **Splitting estimate from a joint atom bound.** Suppose every joint atom is at most $a$,
-and $a$ is at most the product of a row threshold and a nonnegative conditional cap. Only rows
-lighter than the threshold can contribute surplus. Their whole mass bounds the optimal cost
-from above, and is at most the threshold times the size of the first alphabet. Each first-block
-atom is bounded by $|Y|a$ independently of any smoothing.
+/-- **Splitting estimate from a joint atom bound.** For a nonnegative table, suppose every joint
+atom is at most $a$, and $a$ is at most the product of a nonnegative row threshold and a
+nonnegative conditional cap. Only rows lighter than the threshold can contribute surplus. Their
+whole mass bounds the clipped surplus `surplus v cap` from above, and is at most the threshold
+times the size of the first alphabet. Each first-block atom is bounded by $|Y|a$ independently of
+any smoothing.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.1(2)–(3), p. 203, asks for a conditional min-entropy bound outside a small exceptional
@@ -237,10 +238,11 @@ theorem joint_bound [Fintype X] (v : X × Y → ℝ) (hv : ∀ z, 0 ≤ v z) {at
       _ = _ := by simp
 
 /-- **Deficiency form of two-block source splitting.** A normalized source on $M$ by $N$
-points has joint atoms at most $D/(MN)$, where $D\ge1$. At accuracy $0<e\le1$ its optimal
-fixed-marginal repair has first atoms at most $D/M$, conditional atoms at most $D/(Ne)$ on
-every positive row, and TV at most $e$. On binary blocks set $M=2^{n_1}$, $N=2^{n_2}$ and
-$D=2^\Delta$: these caps give $n_1-\Delta$ and $n_2-\Delta-\log_2(1/e)$ bits respectively.
+points has joint atoms at most $D/(MN)$, where $D\ge1$. At accuracy $0<e\le1$ the proportional
+refill `repair v cap`, whose distance equals the clipped surplus, has first atoms at most $D/M$,
+conditional atoms at most $D/(Ne)$ on every positive row, and TV at most $e$. On binary blocks
+set $M=2^{n_1}$, $N=2^{n_2}$ and $D=2^\Delta$: these caps give $n_1-\Delta$ and
+$n_2-\Delta-\log_2(1/e)$ bits respectively.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.2, Lemma 6.31, p. 192, states binary block-source closeness, with proof requested in Problem
@@ -282,8 +284,8 @@ is written without division, so it also enforces zero mass on absent rows.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.2, Lemma 6.31, p. 192, and Problem 6.1(3), p. 203, give and ask for these entropy bounds
-with $s=\log_2(1/\varepsilon)$. Here the first marginal is fixed and the bound is realized by the
-explicit TV minimizer. -/
+with $s=\log_2(1/\varepsilon)$. Here the first marginal is fixed and the repaired law is the
+proportional refill `repair v cap`. -/
 theorem binary (a b : ℕ) (v : (Fin a → Bool) × (Fin b → Bool) → ℝ) (hv : ∀ z, 0 ≤ v z)
     (hone : ∑ z, v z = 1) {deficit slack : ℝ} (hD : 0 ≤ deficit) (hs : 0 ≤ slack)
     (ha : ∀ z, v z ≤ (2 : ℝ) ^ (deficit - (a + b : ℕ))) :
