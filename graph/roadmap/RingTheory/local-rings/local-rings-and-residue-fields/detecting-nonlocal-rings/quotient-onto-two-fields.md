@@ -1,4 +1,4 @@
-# A nonlocal commutative ring has a quotient that is a product of two fields
+# A nonlocal commutative ring maps onto a product of two fields
 
 Let $R$ be a commutative ring with identity and $0\ne1$. If $R$ is not local, then there exist fields $K_1,K_2$ and a surjective unital ring homomorphism
 
