@@ -20,17 +20,26 @@ The same inequalities hold for every compact smooth hypersurface in $\mathbb{R}^
 
 ## Depends on
 
-None.
+- [Frequency caps for the truncated paraboloid](paraboloid-frequency-caps.md)
+- [The decoupled $L^p$ norm for paraboloid frequency caps](paraboloid-decoupled-lp-norm.md)
+- [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
 ## Proof depends on
 
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](../oscillatory-integrals-and-restriction/bennett-carbery-tao-multilinear-restriction.md)
 - [Littlewood–Paley dyadic projections and square function](../oscillatory-integrals-and-restriction/littlewood-paley-projections.md)
+- [Comparison of the decoupled and ordinary $L^2$ norms](paraboloid-decoupled-l2-comparison.md)
+- [Parabolic rescaling of a paraboloid decoupling estimate](paraboloid-parabolic-rescaling.md)
+- [Multilinear restriction for Fourier support near transverse paraboloid caps](paraboloid-multilinear-restriction-input.md)
+- [Interpolation estimates for a multilinear product and its cap square functions](paraboloid-multilinear-product-interpolation.md)
 
 ## Expansion
 
 Decompose the Bourgain–Demeter proof into: (1) parabolic rescaling invariance relating decoupling at scale $\delta$ to scale $\delta / \sigma^2$ inside a $\sigma$-cap, (2) the Bourgain–Guth broad-narrow induction reducing linear decoupling to $d$-linear decoupling plus lower-dimensional paraboloids, (3) localized $L^2$ orthogonality on balls of radius $\delta^{-1/2}$ combined with Bennett–Carbery–Tao multilinear restriction, and (4) multiscale ball inflation with Hölder's inequality closing the bootstrap at $p = 2(d+1)/(d-1)$.
+
+- Define $N$-tubes and separated collections of $N$-tubes (Bourgain–Demeter, Section 3, Definition 3.1).
+- Define $N$-functions (Bourgain–Demeter, Section 3, Definition 3.2).
 
 ## Sources
 
