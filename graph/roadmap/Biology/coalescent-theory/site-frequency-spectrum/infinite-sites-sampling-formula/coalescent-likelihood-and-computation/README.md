@@ -18,3 +18,7 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [Ascertainment likelihood with recorded discovery depths](ascertainment-likelihood-recorded-depths.md)
+- [Ascertainment probability with unrecorded discovery depth](ascertainment-probability-unrecorded-depth.md)
+- [Distinct chromosomes in discovery reads sampled with replacement](distinct-chromosomes-in-discovery-reads.md)
+- [Ascertainment-conditioned likelihood-ratio statistic for the standard neutral spectrum](ascertainment-neutral-likelihood-ratio.md)
