@@ -25,7 +25,7 @@ By [the decentralization result](../decentralizing-the-assignment-optimum/compet
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): for part 1, the right-hand side is a continuous function of $\bar k_m > 0$, at most $0$ for $\bar k_m \ge \bar k_{m+1}$, strictly decreasing on $(0, \bar k_{m+1})$ because some $k_n = k_N > \bar k_m$ there, and unbounded above as $\bar k_m \to 0$. Since $\mu_m > 0$, it takes the value $\mu_m$ exactly once, inside $(0, \bar k_{m+1})$.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): for part 1, the right-hand side is a continuous function of $\bar k_m > 0$, at most $0$ for $\bar k_m \ge \bar k_{m+1}$, strictly decreasing on $(0, \bar k_{m+1})$ because some $k_n = k_N > \bar k_m$ there, and unbounded above as $\bar k_m \to 0$. Since $\mu_m > 0$, it takes the value $\mu_m$ exactly once, inside $(0, \bar k_{m+1})$.
 - [The complementary slackness conditions characterize the social optimum, which is unique](../assignment-with-coordination-frictions/complementary-slackness-characterizes-the-unique-social-optimum.md): for part 2. Summing $\nu_n q_{m,n}$ over $n$ gives feasibility. The sum telescopes to $Q_{m,n} = \log k_n - \min\{\log \bar k_m, \log k_n\}$, because $\bar k_{M+1} = k_N \ge k_n$, so $e^{-Q_{m,n}} = \min\{\bar k_m, k_n\}/k_n$. Summation by parts writes the marginal product as
 
     $$\sum_{m' \le m} e^{-Q_{m',n}} (x_{m',n} - x_{m'-1,n}) = \sum_{m' \le m} \min\{\bar k_{m'}, k_n\} (h_{m'} - h_{m'-1}).$$
