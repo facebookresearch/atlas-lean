@@ -25,9 +25,12 @@ namespace IsDiscreteValuationRing
 open Ideal Submodule LinearMap
 
 /-- **Annihilators and the last nonzero layer of a cyclic quotient of a DVR.**
-In the quotient by $\pi^{m+1}$ the annihilator of the class of $u\pi^n$ has exponent
-$m+1-n$. Multiplication by $\pi^m$ identifies the residue field with the whole submodule
-killed by $\pi$, not just with its set of nonzero elements.
+Let $A$ be a discrete valuation ring with maximal ideal $\mathfrak m$, let $\pi$ be a uniformizer
+(an irreducible element of $A$) and let $m \in \mathbb{N}$; write $Q = A/(\pi^{m+1})$. For every
+unit $u$ of $A$ and every $n \in \mathbb{N}$ with $0 \le n \le m$, the annihilator of the class of
+$u\pi^n$ in $Q$ is the ideal $(\pi^{m+1-n})$. Moreover there is an $A$-linear isomorphism from
+the residue field $A/\mathfrak m$ onto the kernel of multiplication by $\pi$ on $Q$ that sends
+the class of $x$ to the class of $x\pi^m$.
 
 Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
 v3.08, worked calculation following Example 3.1, pp. 46–47. The linear equivalence of the last
@@ -40,9 +43,10 @@ public theorem dvr_cyclic_quotient_annihilator_and_socle {A : Type*} [CommRing A
     (∀ (u : Aˣ) (n : ℕ), n≤m →
       (Submodule.span A ({Ideal.Quotient.mk I ((u:A)*π^n)} : Set Q)).annihilator=
         Ideal.span {π^(m+1-n)}) ∧
-      ∃ e : (A ⧸ Ideal.span {π}) ≃ₗ[A] S, ∀ x : A,
+      ∃ e : (A ⧸ IsLocalRing.maximalIdeal A) ≃ₗ[A] S, ∀ x : A,
         (e (Ideal.Quotient.mk _ x)).val=Ideal.Quotient.mk I (x*π^m) := by
   intro I Q S
+  rw [hp.maximalIdeal_eq]
   have kill (x r : A) : r • Ideal.Quotient.mk I x=0 ↔ π^(m+1) ∣ r*x := by
     change Ideal.Quotient.mk I (r*x)=0 ↔ _
     rw [Ideal.Quotient.eq_zero_iff_mem,Ideal.mem_span_singleton]
