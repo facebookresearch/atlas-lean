@@ -59,7 +59,7 @@ for a continuous velocity.
   which paths the signature cannot tell apart.
 - [Rough paths and the extension theorem](../rough-paths-and-the-extension-theorem/README.md):
   the signature as the extension of a multiplicative functional, and its factorial decay.
-- [Picard iteration](../../ordinary-differential-equations/picard-iteration/README.md):
+- [Picard iteration](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/README.md):
   the Picard iterates of a linear controlled equation are the truncated signature series.
 - [Euler method](../../numerical-analysis/discretization-of-differential-equations/euler-method/README.md): on each step the
   Euler scheme for a controlled equation uses only the first level of the signature, the
