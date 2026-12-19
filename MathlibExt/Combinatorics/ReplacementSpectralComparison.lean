@@ -38,7 +38,10 @@ same crossing label. For $D$ inner labels the product has degree $D+1$, not the 
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.9, p. 125, defines this product by neighbors. The involution here keeps all loop
-and parallel incidences separate. -/
+and parallel incidences separate. The same rotation map, with the extra label as the crossing
+port, is defined in O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag
+graph product, and new constant-degree expanders*, Ann. of Math. 155 (2002), §6.2,
+Definition 6.3, p. 183 (not read; unverified). -/
 @[expose] def replacement : RotationMap (V × K) (Option L) where
   rot
     | (p, none) => (G.rot p, none)
@@ -76,8 +79,12 @@ entrywise nonnegative and symmetric, with each row summing to $(D+1)^3-D^2$, whe
 This uses counts rather than probabilities and permits zero inner degree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.9(1), p. 125, hints that the cube contains the zig-zag graph. Here the
-cloud-cross-cloud term has exactly $D^2$ labels per start. -/
+§4.5, Problem 4.9(1), p. 125, hints that the cube contains the zig-zag graph. The decomposition
+of the cube into the zig-zag part and a regular remainder is from the proof of Theorem 6.4 in
+O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new
+constant-degree expanders*, Ann. of Math. 155 (2002), §6.2, p. 183 (not read; unverified).
+The unnormalized counting form, with exactly $D^2$ cloud-cross-cloud labels per start, is
+derived here. -/
 theorem cube_remainder : let d : ℝ := Fintype.card L; let R := (replacement G H).adjMatrix
     let Z := (G.zigzag H).adjMatrix; let Q := R ^ 3 - Z
     (∀ i j, 0 ≤ Q i j) ∧ Qᵀ = Q ∧
@@ -162,8 +169,9 @@ $r^3\le1-D^2(1-z)/(D+1)^3$. In particular this controls negative as well as posi
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.9(1), p. 125, asks for positive expansion and suggests the three-step comparison.
-The precise coefficient and absolute norm inequality are proved here using the remainder row sum
-and symmetry. -/
+The inequality, in the equivalent cube root form, is stated in O. Reingold, S. Vadhan and
+A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree expanders*,
+Ann. of Math. 155 (2002), §6.2, Theorem 6.4, p. 183 (not read; unverified). -/
 theorem cube_comparison [Nonempty L] {z : ℝ} (hz : (G.zigzag H).IsNDLambdaGraph z) :
     let d : ℝ := Fintype.card L
     (replacement G H).walkLambda ^ 3 ≤ 1 - d ^ 2 * (1 - z) / (d + 1) ^ 3 := by
@@ -254,8 +262,7 @@ the inner graph; the exercise does not prescribe them. -/
 
 /-- **Absolute norm bound for the reflection cloud.**
 For every positive modulus $n$, the normalized two-port reflection walk on residues contracts
-real centered vectors by at most $1-1/(4n^3)$. Its squared norm deficit counts the squared
-differences at consecutive residues, so this bound does not require an odd modulus.
+real centered vectors by at most $1-1/(4n^3)$. The modulus may be even or odd.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.9(2), p. 125, asks for degree three. This nonoptimal inner bound is derived here
@@ -266,6 +273,8 @@ theorem reflection_bound (n : ℕ) [NeZero n] :
   have hn3 : (1 : ℝ) ≤ (n : ℝ) ^ 3 := one_le_pow₀ hn
   have hpos : (0 : ℝ) < n := by linarith
   refine ⟨by rw [sub_nonneg, div_le_one (by positivity)]; linarith, fun x hx ↦ ?_⟩
+  -- The squared norm deficit is a quarter of `E`, the sum of squared differences at consecutive
+  -- residues (from `ident` and `diffeq`), so no odd modulus is needed.
   let E := ∑ i, (x i - x (i + 1)) ^ 2
   have hE : 0 ≤ E := sum_nonneg fun _ _ ↦ sq_nonneg _
   have diff (u v : ZMod n) : (x u - x v) ^ 2 ≤ (n : ℝ) ^ 2 * E := by
