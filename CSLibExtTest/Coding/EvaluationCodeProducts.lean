@@ -81,3 +81,33 @@ example : finrank K (weighted sites scale 2) = 2 ∧
 -- is still proper; the fourth is already the full space.
 example : finrank K ↥(weighted a v 2 ^ 3) = 4 ∧ weighted a v 2 ^ 4 = ⊤ :=
   ⟨(powers a v ha hv 1 2).2.1, (powers a v ha hv 1 3).2.2.mpr (by decide)⟩
+
+-- Factors with different zero supports on repeated sites: `scale` is zero at the last
+-- coordinate (site two), `scale'` at the fourth (site one). Each factor has rank two, but
+-- the product multiplier is active only on the three copies of site zero, so the product
+-- span has rank one, below the combined cutoff three.
+private def scale' : W := fun i ↦ if i.val = 3 then 0 else 1
+example : finrank K (weighted sites scale 2) = 2 ∧ finrank K (weighted sites scale' 2) = 2 ∧
+    finrank K (weighted sites scale 2 * weighted sites scale' 2) = 1 := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [active_rank]; decide
+  · rw [active_rank]; decide
+  · rw [product, active_rank]; decide
+
+-- Strict oversaturation at positive length: cutoff seven on five sites gives the whole
+-- space, of dimension five and distance one.
+example : weighted a v 4 * weighted a w 4 = ⊤ ∧
+    finrank K (weighted a v 4 * weighted a w 4) = 5 ∧
+    LinearCode.minDist (weighted a v 4 * weighted a w 4) = 1 := by
+  have h := product_parameters a v w ha hv hw 4 4
+  exact ⟨h.2.1.mpr (by decide), h.1, h.2.2⟩
+
+-- Empty length: the product is the whole (zero) space, of dimension zero, and its distance
+-- is infinity rather than one.
+example (a₀ v₀ w₀ : Fin 0 → K) :
+    weighted a₀ v₀ 2 * weighted a₀ w₀ 2 = ⊤ ∧
+    finrank K (weighted a₀ v₀ 2 * weighted a₀ w₀ 2) = 0 ∧
+    LinearCode.minDist (weighted a₀ v₀ 2 * weighted a₀ w₀ 2) = ⊤ := by
+  have h := product_parameters a₀ v₀ w₀ (fun i ↦ i.elim0) (fun i ↦ i.elim0)
+    (fun i ↦ i.elim0) 2 2
+  exact ⟨h.2.1.mpr (Nat.zero_le _), h.1, h.2.2⟩
