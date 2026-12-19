@@ -26,7 +26,7 @@ Linearizing at an equilibrium and seeking exponential solutions reduces stabilit
 
 ## Depends on
 
-- [Spectral bound and reproduction number for infinite-dimensional structure](../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/spectral-bound-and-reproduction-number-for-infinite-dimensional-structure.md)
+- [Spectral bound and reproduction number for infinite-dimensional structure](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/spectral-bound-and-reproduction-number-for-infinite-dimensional-structure.md)
 
 ## Sources
 

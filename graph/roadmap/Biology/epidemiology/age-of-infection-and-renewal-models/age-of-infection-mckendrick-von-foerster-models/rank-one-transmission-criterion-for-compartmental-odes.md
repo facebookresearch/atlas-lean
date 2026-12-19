@@ -14,7 +14,7 @@ Suppose $\operatorname{rank}(T) = 1$, so that $\beta_{ij} = \lambda_i p_j$ for r
 
 ## Proof depends on
 
-- [Kolmogorov forward equation](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-forward.md)
+- [Kolmogorov forward equation](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-transition-semigroup-of-a-finite-continuous/has-deriv-at-ctmc-transition-forward.md)
 
 ## Expansion
 
