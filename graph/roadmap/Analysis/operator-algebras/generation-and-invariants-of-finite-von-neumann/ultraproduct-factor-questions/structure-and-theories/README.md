@@ -15,3 +15,7 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 48: Non-full fundamental groups of ultrapowers](non-full-fundamental-groups-of-ultrapowers.md) (Open (source-reported))
 - [Problem 49: Tensor-product uniqueness for ultrapowers](tensor-product-uniqueness-for-ultrapowers.md) (Open (source-reported))
 - [Problem 50: Free-product uniqueness for ultrapowers](free-product-uniqueness-for-ultrapowers.md) (Open (source-reported))
+- [Uncountable virtual centralizers force an infinite abelian subgroup](uncountable-virtual-centralizers-force-an-infinite-abelian-subgroup.md)
+- [Abelian automorphism intertwiners force finite abelian subgroups](abelian-automorphism-intertwiners-force-finite-abelian-subgroups.md)
+- [A finite-index obstruction to group von Neumann algebras](finite-index-obstruction-to-group-von-neumann-algebras.md)
+- [Finite-index subfactors of property-Γ ultraproducts are not group von Neumann algebras](property-gamma-ultraproducts-exclude-group-von-neumann-algebras.md)
