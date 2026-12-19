@@ -123,9 +123,9 @@ theorem exists_allocation (r : Rule) (S : Finset ι) (c : ι → ℝ) (hc : ∀ 
   exact ⟨fun i => pay r (c i) t, ⟨eq, t, fun _ _ => rfl⟩, fun i hi => bounded r (hc i hi) t⟩
 
 /-- **The proportional allocation in normalized form.**
-With positive total claim $C$ on a finite set, an allocation realizing proportional division
-of $E$ pays each member $c_i E/C$. At zero total claim, nonnegative claims force all payments
-to be zero. No choice of a numerical ratio at zero total is needed to define this rule.
+Let $S$ be a finite set with nonnegative claims $c_i$ and total claim $C=\sum_{j\in S}c_j$.
+If $x$ realizes proportional division of $E$ on $S$, then $x_i=c_iE/C$ for every $i\in S$,
+with the convention $a/0=0$: when $C=0$ every claim on $S$ is zero and the formula gives $0$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, §11.2, p. 198, gives the claim-share formula. Its
@@ -142,11 +142,11 @@ theorem proportional_formula {S : Finset ι} {c x : ι → ℝ} {E : ℝ} (hc : 
   · have ci := (sum_eq_zero_iff_of_nonneg hc).mp zero i hi; rw [eq i hi, ci]; simp
   · apply (eq_div_iff zero).mpr; rw [eq i hi, ← total]; ring
 
-/-- **Sharp estate-increment bound and uniqueness.**
-Fix any of the three rules and nonnegative claims on a finite population. If the estate grows
-from $E$ to $D\ge E$, each award increases by an amount in $[0,D-E]$. In particular the award
-vector on the population is unique at a fixed estate even when a level is not unique. The
-coefficient one cannot be lowered in general, as a single creditor receives the whole estate.
+/-- **Estate-increment bound.**
+Fix any of the three rules and nonnegative claims on a finite population $S$. If $x$ realizes
+the rule at estate $E$, $y$ realizes it at estate $D\ge E$, and $i\in S$, then
+$0\le y_i-x_i\le D-E$. Taking $D=E$, two allocations of the same estate agree on $S$, even
+when their levels differ.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 11.a, p. 200, asks for monotonicity at fixed
@@ -242,11 +242,13 @@ private lemma pair_detects (r s : Rule) (hx : Allocates s (range 2) demo 4 (samp
   cases r <;> cases s <;> first | rfl | norm_num [sample, demo, pay, level] at eq
 
 /-- **Two-creditor reductions detect every change of rule.**
-Consider policies selecting proportional division, constrained equal awards or constrained
-equal losses solely from the population size. Consistency on two-member reductions alone,
-from positive claims and a strictly interior original estate, holds if and only if the rule
-choice is constant at every size at least two. The test needs neither zero-claim creditors
-nor comparisons of different estates for the same original population.
+Let a policy pick one of proportional division, constrained equal awards or constrained
+equal losses from the population size alone, for finite sets of natural-number creditors. The
+following are equivalent: (a) for every population $S$ with strictly positive claims and an
+estate strictly between $0$ and the total claim, and every two-member subset $T\subseteq S$,
+the policy's allocation on $S$ restricted to $T$ is the policy's allocation on $T$ at the sum of
+those awards; (b) the choice is the same at every size at least two. Sufficiency on the closed
+domain (nonnegative claims, any estate) is `consistent_size_choice`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Definition 11.2.2 and Exercise 11.a, p. 200, distinguish
@@ -281,11 +283,13 @@ theorem pairwise_choice_iff (pick : ℕ → Rule) :
 
 /-- **Sharp classification of consistent population-size policies.**
 Choose one of proportional division, constrained equal awards and constrained equal losses
-for each population size. The policy is consistent under every subset reduction exactly when
-its choice is constant from size two onward. Necessity already holds if the original problem
-has strictly positive claims and the estate is strictly between zero and their sum. Creditors
-here have distinct natural labels. Estate monotonicity alone cannot impose this restriction:
-changing the estate at fixed population size never changes the rule selected.
+for each population size, for finite sets of natural-number creditors. The following are
+equivalent: (a) for every population $S$ with strictly positive claims and an estate strictly
+between $0$ and the total claim, and every subset $T\subseteq S$, the policy's allocation on
+$S$ restricted to $T$ is the policy's allocation on $T$ at the sum of those awards; (b) the
+choice is the same at every size at least two. This equivalence quantifies over interior
+original problems only; sufficiency of (b) on the closed domain (nonnegative claims, any
+estate) is `consistent_size_choice`.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 11.a, p. 200, asks about each fixed rule. The
