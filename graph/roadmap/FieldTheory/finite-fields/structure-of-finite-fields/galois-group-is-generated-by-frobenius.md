@@ -12,13 +12,13 @@ In Mathlib, every extension of a field inside a finite field is Galois, by an in
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
-- [Four equivalent characterizations of finite Galois extensions](../../galois-theory/galois-extension-characterization.md)
+- [Four equivalent characterizations of finite Galois extensions](../../galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](frobenius-is-an-automorphism.md)
 
 ## Proof depends on
 
 - [A field with $p^n$ elements is a splitting field of $X^{p^n} - X$ over $\mathbb{F}_p$](splitting-field-of-x-pow-q-sub-x.md)
-- [Four equivalent characterizations of finite Galois extensions](../../galois-theory/galois-extension-characterization.md)
+- [Four equivalent characterizations of finite Galois extensions](../../galois-theory/finite-galois-extensions/galois-extension-characterization.md)
 - [Every element of a field with $q$ elements satisfies $a^q = a$](every-element-is-a-root-of-x-pow-q-sub-x.md)
 
 ## Sources

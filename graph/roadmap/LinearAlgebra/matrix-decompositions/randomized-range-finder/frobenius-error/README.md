@@ -17,7 +17,7 @@ To approximate a large matrix by one of low rank, the randomized range finder mu
 
 ## Background
 
-- [Singular value decomposition](../../singular-value-decomposition/singular-value-decomposition-theorem/README.md): the error bounds are stated in terms of the singular values of $A$.
+- [Singular value decomposition](../../singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/README.md): the error bounds are stated in terms of the singular values of $A$.
 
 ## Related topics
 

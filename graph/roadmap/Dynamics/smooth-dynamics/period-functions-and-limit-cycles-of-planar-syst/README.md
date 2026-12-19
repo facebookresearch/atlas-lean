@@ -22,6 +22,7 @@
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
 - [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
 - [Half-returns in an odd damping system](half-returns-in-an-odd-damping-system/README.md)
+- [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)
 
 ## Divergence and closed trajectories in planar regions
 

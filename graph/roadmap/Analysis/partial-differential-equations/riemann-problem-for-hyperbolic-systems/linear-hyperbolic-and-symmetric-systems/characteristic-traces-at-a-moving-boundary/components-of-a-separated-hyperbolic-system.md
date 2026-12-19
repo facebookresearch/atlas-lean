@@ -9,7 +9,7 @@ Here $\lambda_j,\alpha_j$ are real constants. The characteristics for the $j$th 
 ## Depends on
 
 - [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md): write space and time as $(x,t)$ here; the linked convention places $t$ first.
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 

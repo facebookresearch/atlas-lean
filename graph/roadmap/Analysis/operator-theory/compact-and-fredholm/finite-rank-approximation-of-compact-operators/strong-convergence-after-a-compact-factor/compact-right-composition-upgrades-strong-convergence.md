@@ -32,4 +32,4 @@ Attach the complex finite-rank singular expansion (6.7) from Theorem 6.7, p. 161
 
 ## Related topics
 
-- [Singular value expansion of a compact operator](../../regularization-of-ill-posed-linear-equations/singular-value-expansion-of-a-compact-operator.md): the linked page states the expansion for real Hilbert spaces; (6.7) is used here on a complex space.
+- [Singular value expansion of a compact operator](../../ill-posed-problems-and-regularization/regularization-of-ill-posed-linear-equations/singular-value-expansion-of-a-compact-operator.md): the linked page states the expansion for real Hilbert spaces; (6.7) is used here on a complex space.

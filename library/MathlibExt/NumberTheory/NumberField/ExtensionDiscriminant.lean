@@ -111,6 +111,6 @@ an $A$-submodule of $K$. -/
 theorem discr_mem_extensionDiscriminant
     {b : Fin (Module.finrank K L) → L} (hb : ∀ i, b i ∈ imageOfB A L B) :
     Algebra.discr K b ∈ extensionDiscriminant A K L B :=
-  discr_mem_latticeDiscriminant A K hb
+  Submodule.subset_span ⟨b, hb, rfl⟩
 
 end ExtensionDiscriminant
