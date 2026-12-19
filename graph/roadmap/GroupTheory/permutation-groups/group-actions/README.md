@@ -22,6 +22,8 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [A subgroup of finite index contains a normal subgroup of finite index](finite-index-subgroup-contains-normal-subgroup-of-finite-index.md)
 - [A subgroup whose index is the smallest prime factor of the group order is normal](index-smallest-prime-factor-subgroup-is-normal.md)
 
+- [Orbits, stabilizers and blocks](orbits-stabilizers-and-blocks/README.md)
+
 ## In Mathlib
 
 - [Orbit–stabilizer theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L184 "MulAction.card_orbit_mul_card_stabilizer_eq_card_group")
