@@ -27,9 +27,10 @@ namespace MathlibExt.Probability.EmptyFreeUnionSubdivision
 open Finset Real Filter Topology
 
 /-- **Containment readings of one probability law on subsets of a finite roster.**
-For each inspection set, report the probability that every marked label lies inside it.
-The atom probabilities are nonnegative and sum to one. Zeros are allowed both among
-these atoms and in the readings; independent unions multiply containment readings.
+For a finite type $I$ and a real function $h$ on the subsets of $I$, `feasible h` holds when
+there is a probability mass function $p$ on the subsets of $I$ ($p(S) \ge 0$,
+$\sum_S p(S) = 1$) with $h(A) = \sum_{S \subseteq A} p(S)$ for every $A \subseteq I$. That is,
+$h(A)$ is the probability that a random subset with law $p$ lies inside $A$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan compares finite laws by event probabilities. This specific
@@ -91,9 +92,8 @@ For arbitrarily large positive integers, raising each reading to the reciprocal 
 integer gives another probability containment table, with zeros still zero.
 Then every positive real power is
 a containment table. Moreover there is a nonempty set of labels such that a reading is
-positive exactly when the inspection includes that entire set. The limiting table as
-the exponent decreases to zero therefore comes from a deterministic nonempty mask,
-not from a choice between several minimal masks. The root orders need not be nested.
+positive exactly when the inspection includes that entire set. The root orders need not be
+nested.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan describes finite distributions through event tests. The
