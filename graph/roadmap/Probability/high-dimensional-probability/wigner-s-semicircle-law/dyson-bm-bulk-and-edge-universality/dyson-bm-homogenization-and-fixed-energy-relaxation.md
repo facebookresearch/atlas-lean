@@ -30,14 +30,13 @@ $$
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Dyson Brownian motion coupling and discrete parabolic Hölder regularity](dyson-bm-coupling-and-parabolic-holder-regularity.md)
 - [Hydrodynamic limit of Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-and-free-convolution.md)
+- [Integral kernel of the semicircle semigroup](semicircle-semigroup-integral-kernel.md)
+- [Duhamel identity for discrete-to-continuum Dyson homogenization](dyson-homogenization-duhamel-identity.md)
 
 ## Expansion
 
-Decompose the homogenization theorem into three self-contained modules following Bourgade–Erdős–Yau–Yin (2016), Section 3:
 
-1. **Diagonalization of the continuum kernel:** prove Lemma 3.1 showing $(e^{-s K} f)(x) = \int p_s(x, y) f(y)\, \rho_{\mathrm{sc}}(y)\, dy$ via Chebyshev polynomials.
-2. **Parabolic Hölder and $L^2 \to L^\infty$ regularity:** establish the discrete parabolic oscillation estimate (Lemma 3.6) and finite-speed short-range cutoff approximation for the propagator $\mathcal{U}(s, t)$ of $\partial_t \mathbf{v} = -\mathcal{B}(t) \mathbf{v}$.
-3. **Continuum homogenization comparison:** compare the discrete propagator $\mathcal{U}(t_0, t)$ against $\Psi_{t - t_0}$ by tracking macroscopic observables and Stieltjes transforms via the Helffer–Sjöstrand formula (Theorems 3.2–3.4).
+The [Chebyshev diagonalization](semicircle-operator-chebyshev-diagonalization.md) yields the [integral kernel of the semicircle semigroup](semicircle-semigroup-integral-kernel.md). The [Duhamel identity](dyson-homogenization-duhamel-identity.md) expresses the comparison error through the difference between the continuum and interpolated discrete generators. The remaining steps are to establish the discrete mean-zero smoothing estimate used to control the edge contribution, estimate the long- and short-distance parts of the Duhamel integral, and apply those bounds to the coupled Dyson trajectories to obtain the bulk probability estimate.
 
 ## Sources
 

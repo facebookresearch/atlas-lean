@@ -10,3 +10,6 @@ Gaussian-divisible matrix Ornstein–Uhlenbeck flows, Green function comparison 
 - [Homogenization of coupled Dyson Brownian motion](dyson-bm-homogenization-and-fixed-energy-relaxation.md)
 - [Fixed-energy bulk universality for generalized Wigner matrices](fixed-energy-bulk-universality-wigner.md)
 - [Edge universality for beta-ensembles and generalized Wigner matrices](edge-dyson-bm-relaxation-and-tracy-widom-universality.md)
+- [Chebyshev diagonalization of the semicircle operator](semicircle-operator-chebyshev-diagonalization.md)
+- [Integral kernel of the semicircle semigroup](semicircle-semigroup-integral-kernel.md)
+- [Duhamel identity for discrete-to-continuum Dyson homogenization](dyson-homogenization-duhamel-identity.md)
