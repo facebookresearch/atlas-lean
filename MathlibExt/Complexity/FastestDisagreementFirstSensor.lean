@@ -45,17 +45,22 @@ private theorem leastLeap (r t : ℕ) (f : ℕ → ℕ) (inc : StrictMono f)
     simpa [leap,small] using jump i (by omega)
 
 /-- **Only the two central sensors start a fastest search for disagreement at every deadline.**
-Use each binary sensor at most once, stopping when both signs have appeared. The sorted
-success probabilities are distinct and complementary in pairs, on ranks $0$ to $N=2m+1$.
-After the first sign is seen the remaining choices may depend on it. If the first rank
-is $r$ and at most $t$ further sensors may be used, minimize the probability of still
-having just one sign. It is $A_t[\max(p_r,p_t)+\max(1-p_r,p_t)]$, where $A_t$ is the
-product of the first $t$ probabilities. On the positive branch try the lowest unused
-ranks; on the negative branch try the highest. The displayed schedules use increasing
-indices from the low and high ends respectively. Their order within either branch does
-not affect survival at a fixed deadline. The optimal starting ranks at that deadline are
-exactly those between $p_t$ and its complement (in either order). In particular just the
-two central starting ranks attain the optimum simultaneously at *every* deadline.
+Let $N=2m+1$ and let $p$ be a strictly increasing sequence of positive reals, of which only
+the ranks $0$ to $N$ matter, with $p_{N-i}=1-p_i$ for $i\le N$ (so $0<p_i<1$ there).
+Sensor $i$ shows the positive sign with probability $p_i$, independently of the others, and
+each sensor is used at most once. Write $A_t=\prod_{i<t}p_i$ and, for ranks $r,t\le N$,
+$W_{r,t}=A_t[\max(p_r,p_t)+\max(1-p_r,p_t)]$. Start with sensor $r$ and then use $t$
+further sensors. On the positive branch a schedule is a strictly increasing $f$ with
+$f(i)\le N$ and $f(i)\ne r$ for $i<t$; on the negative branch it is a strictly increasing $g$
+with $g(i)\le N$ and $g(i)\ne N-r$ for $i<t$, where sensor $j$ enters through its mirror rank
+$g(i)=N-j$, as $1-p_j=p_{N-j}$. The probability of still having one sign only is then
+$p_r\prod_{i<t}p_{f(i)}+(1-p_r)\prod_{i<t}p_{g(i)}$. Then:
+* for $r,t\le N$, the least value of this probability over all such $f$ and $g$ is $W_{r,t}$;
+* for each $t\le N$, the least value of $W_{r,t}$ over the ranks $r\le N$ is
+  $A_t\max(1,2p_t)$;
+* for $r,t\le N$, $W_{r,t}=A_t\max(1,2p_t)$ exactly when $p_r$ lies between $\min(p_t,1-p_t)$ and
+  $\max(p_t,1-p_t)$ inclusive;
+* for $r\le N$, $W_{r,t}=A_t\max(1,2p_t)$ for every $t\le N$ exactly when $r=m$ or $r=m+1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent sensor draws. The
@@ -67,6 +72,7 @@ theorem fastest_disagreement_first_sensor (m : ℕ) (p : ℕ → ℝ) (inc : Str
     let ok := fun r t (f : ℕ → ℕ) => StrictMono f ∧ ∀ i<t,f i≤N ∧ f i≠r
     let S := fun r t (f g : ℕ → ℕ) => p r*(∏ i∈range t,p (f i))+(1-p r)*(∏ i∈range t,p (g i))
     (∀ r≤N,∀ t≤N,IsLeast {w | ∃ f g,ok r t f ∧ ok (N-r) t g ∧ S r t f g=w} (W r t)) ∧
+      (∀ t ≤ N, IsLeast ((fun r => W r t) '' Set.Iic N) (A t * max 1 (2 * p t))) ∧
       (∀ r≤N,∀ t≤N,(W r t=A t*max 1 (2*p t) ↔ p r∈Set.Icc (min (p t) (1-p t))
         (max (p t) (1-p t)))) ∧
       ∀ r≤N,(∀ t≤N,W r t=A t*max 1 (2*p t)) ↔ r=m ∨ r=m+1 := by
@@ -90,7 +96,13 @@ theorem fastest_disagreement_first_sensor (m : ℕ) (p : ℕ → ℝ) (inc : Str
   have mirror i (hi : i≤N) : p (N-i)=1-p i := symm i hi
   have middle : p (m+1)=1-p m := by
     simpa [N,show 2*m+1-m=m+1 by omega] using mirror m (by dsimp [N]; omega)
-  refine ⟨?_,fun r _ t _ => box r t,?_⟩
+  have bench t (ht : t ≤ N) : IsLeast ((fun r => W r t) '' Set.Iic N) (A t * max 1 (2 * p t)) := by
+    refine ⟨⟨t, ht, (box t t).mpr ⟨min_le_left .., le_max_left ..⟩⟩, ?_⟩
+    rintro w ⟨r, -, rfl⟩
+    refine mul_le_mul_of_nonneg_left ?_ (pp t).le
+    exact max_le (by linarith [le_max_left (p r) (p t), le_max_left (1 - p r) (p t)])
+      (by linarith [le_max_right (p r) (p t), le_max_right (1 - p r) (p t)])
+  refine ⟨?_,bench,fun r _ t _ => box r t,?_⟩
   · intro r hr t ht; have h := mirror r hr
     have H : S r t (leap r) (leap (N-r))=W r t := by
       dsimp only [S,W,A]; rw [←h,skipMin p r t inc,skipMin p (N-r) t inc]; ring
