@@ -27,7 +27,8 @@ Thus $u$, with initial values $u(0,x)=f(x)$, solves $\partial_t u=\tfrac12\Delta
 
 ## Expansion
 
-Attach uniform continuity of continuous functions on compact sets, used in the proof of Driver’s Proposition 45.6 (p. 953), and the Gaussian tail bound of Lemma 45.5 (pp. 952–953).
+- Prove that a continuous function on $\mathbb R^n$ is uniformly continuous on every closed ball (used without proof in Driver, 2003, §45.1, proof of Proposition 45.6, p. 953).
+- Prove that there is a polynomial $q_n$ with $\int_{|y|\ge\delta}e^{-\beta|y|^2}\,dy\le\delta^n q_n\bigl(1/(\beta\delta^2)\bigr)e^{-\beta\delta^2}$ for all $\beta,\delta>0$ (Driver, 2003, §45.1, Lemma 45.5, pp. 952–953).
 
 ## Sources
 

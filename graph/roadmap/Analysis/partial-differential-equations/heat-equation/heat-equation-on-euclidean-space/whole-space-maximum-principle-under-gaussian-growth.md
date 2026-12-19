@@ -29,7 +29,7 @@ $$
 
 ## Expansion
 
-Attach the growing Gaussian barrier that solves the heat equation on each short strip in Driver’s proof of Theorem 45.18 (§45.3, pp. 959–961).
+- Prove that for $\tau>0$ the function $\rho(t,x)=(\tau-t)^{-n/2}\exp\bigl(|x|^2/(2(\tau-t))\bigr)$ satisfies $\partial_t\rho=\tfrac12\Delta_x\rho$ on $[0,\tau)\times\mathbb R^n$ (Driver, 2003, §45.3, proof of Theorem 45.18, pp. 959–960).
 
 ## Sources
 
