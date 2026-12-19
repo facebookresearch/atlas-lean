@@ -24,12 +24,11 @@ namespace WantedExt.Biology.Epidemiology.SISLogisticRestart
 
 /-- Normalised birth–death weight of `k` infected individuals in a population of size `M`.
 For positive rates, this is the stationary mass of the logistic SIS chain with downward rate
-`α i` and upward rate `β i (M - i) / M` at positive counts `i`. In this variant, an external
-infection enters at rate `ε` only at zero and only when the population is nonempty. The
-normalising sum includes the weight `1` at zero.
+`α i` and upward rate `β i (M - i) / M` at positive counts `i`. Only the row at zero changes:
+when the population is nonempty, a single infection enters at rate `ε`. The normalising sum
+includes the weight `1` at zero.
 
-Source: For the chain that adds `ε` to the infection rate at every state, see
-[A. H. Nzokem, *SIS Epidemic Model: Birth-and-Death Markov Chain Approach*
+Source: [A. H. Nzokem, *SIS Epidemic Model: Birth-and-Death Markov Chain Approach*
 (§3, construction of `θ_i` and `π_M`) (not read; unverified)][nzokem2021sis]. -/
 noncomputable def stationaryMass (α β ε : ℝ) (M : ℕ) (k : Fin (M + 1)) : ℝ :=
   let Q : Matrix (Fin (M + 1)) (Fin (M + 1)) ℝ := Matrix.of fun i j =>
@@ -46,12 +45,8 @@ as `M → ∞`. The conditional mean of `M/(M-X)` given `X < M` tends to `R/(R-1
 For the full stationary law, including zero, centring at `(1-1/R) M` and scaling by `√(M/R)`
 gives convergence of the distribution function to that of the standard normal at every real `z`.
 
-Source: The stationary limits for this restart-at-zero variant follow by adapting the argument
-for the different chain that adds `ε` to the infection rate at every state in
-[A. H. Nzokem, *SIS Epidemic Model: Birth-and-Death Markov Chain Approach*
-(§3, Corollary 3.3 and Theorems 3.9 and 3.10) (not read; unverified)][nzokem2021sis].
-Here `ε` cancels when the positive-count weights are normalised among themselves, and the
-mass at zero tends to zero. -/
+Source: [A. H. Nzokem, *SIS Epidemic Model: Birth-and-Death Markov Chain Approach*
+(§3, Corollary 3.3, Lemmas 3.6–3.7 and Theorems 3.9–3.10) (not read; unverified)][nzokem2021sis]. -/
 theorem_wanted stationaryMass_poisson_and_normal_limit (α β ε : ℝ)
     (hα : 0 < α) (hR : 1 < β / α) (hε : 0 < ε) :
     let R := β / α
