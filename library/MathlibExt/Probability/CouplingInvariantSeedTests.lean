@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.InformationTheory.FixedMarginalGuessing
 import Mathlib.Tactic
 
 /-!
@@ -25,16 +26,8 @@ its two marginals and does not assert an extractor construction.
 @[expose] public section
 namespace MathlibExt.Probability.CouplingInvariantSeedTests
 open Finset
+open InformationTheory.FixedMarginalGuessing (Couples)
 variable {X Y : Type*} [Fintype X] [Fintype Y]
-
-/-- **Tables with fixed marginals.** A finite nonnegative joint table has prescribed row
-and column sums. Unit mass of the marginals makes each such table a probability coupling.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. Vadhan introduces
-tests on random inputs. This fixed-marginal constraint varies their dependence. -/
-def Coupled (p : X → ℝ) (q : Y → ℝ) (P : X → Y → ℝ) :=
-  (∀ x y, 0 ≤ P x y) ∧ (∀ x, ∑ y, P x y = p x) ∧ ∀ y, ∑ x, P x y = q y
 
 /-- **Score against a joint law.** For a real table $P$ and a real test $f$ on a finite input
 pair, the value is the weighted sum $\sum_x\sum_y P(x,y)\,f(x,y)$; the entries of $P$ may be
@@ -67,12 +60,12 @@ fixed-marginal dependence is derived here. -/
 theorem characterize [Nonempty X] [Nonempty Y] (p : X → ℝ) (q : Y → ℝ)
     (hp : ∀ x, 0 < p x) (hq : ∀ y, 0 < q y) (sp : ∑ x, p x = 1) (sq : ∑ y, q y = 1)
     (f : X → Y → ℝ) :
-    (∀ P Q, Coupled p q P → Coupled p q Q → value P f = value Q f) ↔
+    (∀ P Q, Couples p q P → Couples p q Q → value P f = value Q f) ↔
       ∃ a : X → ℝ, ∃ b : Y → ℝ, ∀ x y, f x y = a x+b y := by
   classical
   let x₀ := Classical.arbitrary X; let y₀ := Classical.arbitrary Y
   let P := fun x y ↦ p x*q y
-  have base : Coupled p q P := ⟨fun x y ↦ (mul_pos (hp x) (hq y)).le,
+  have base : Couples p q P := ⟨fun x y ↦ (mul_pos (hp x) (hq y)).le,
     fun x ↦ by dsimp [P]; rw [← mul_sum,sq,mul_one],fun y ↦ by dsimp [P]; rw [← sum_mul,sp,one_mul]⟩
   constructor
   · intro same; refine ⟨fun i ↦ f i y₀,fun j ↦ f x₀ j-f x₀ y₀,?_⟩; intro i j
@@ -82,13 +75,13 @@ theorem characterize [Nonempty X] [Nonempty Y] (p : X → ℝ) (q : Y → ℝ)
     let Q := fun x y ↦ P x y + ε*d x*e y
     have zeroD : ∑ x, d x = 0 := by simpa [d] using contrast i x₀ (fun _ ↦ 1)
     have zeroE : ∑ y, e y = 0 := by simpa [e] using contrast j y₀ (fun _ ↦ 1)
-    have fit : Coupled p q Q := by
+    have fit : Couples p q Q := by
       refine ⟨?_,?_,?_⟩
       · intro x y; have le : ε ≤ P x y := inf'_le _ (mem_univ (x,y))
         dsimp only [Q,d,e,diff]; split_ifs <;> nlinarith
-      · intro x; dsimp only [Q]; rw [sum_add_distrib,base.2.1,← mul_sum,zeroE,mul_zero,add_zero]
+      · intro x; dsimp only [Q]; rw [sum_add_distrib,base.rows,← mul_sum,zeroE,mul_zero,add_zero]
       · intro y; dsimp only [Q]
-        rw [sum_add_distrib,base.2.2,← sum_mul,← mul_sum,zeroD,mul_zero,zero_mul,add_zero]
+        rw [sum_add_distrib,base.cols,← sum_mul,← mul_sum,zeroD,mul_zero,zero_mul,add_zero]
     have h := same Q P fit base
     have eq : value Q f = value P f + ε*((f i j-f i y₀)-(f x₀ j-f x₀ y₀)) := by
       unfold value; dsimp only [Q]; simp_rw [add_mul,sum_add_distrib]
@@ -100,9 +93,9 @@ theorem characterize [Nonempty X] [Nonempty Y] (p : X → ℝ) (q : Y → ℝ)
     rw [eq] at h; have z : ε*((f i j-f i y₀)-(f x₀ j-f x₀ y₀)) = 0 := by linarith
     have v := (mul_eq_zero.mp z).resolve_left pos.ne'; linarith
   · rintro ⟨a,b,eq⟩ P Q hP hQ
-    have ev (S : X → Y → ℝ) (h : Coupled p q S) : value S f = (∑ x,p x*a x) + ∑ y,q y*b y := by
-      unfold value; simp_rw [eq,mul_add,sum_add_distrib,← sum_mul,h.2.1]; congr 1
-      rw [sum_comm]; simp_rw [← sum_mul,h.2.2]
+    have ev (S : X → Y → ℝ) (h : Couples p q S) : value S f = (∑ x,p x*a x) + ∑ y,q y*b y := by
+      unfold value; simp_rw [eq,mul_add,sum_add_distrib,← sum_mul,h.rows]; congr 1
+      rw [sum_comm]; simp_rw [← sum_mul,h.cols]
     rw [ev P hP,ev Q hQ]
 
 /-- **A coupling-invariant Boolean test ignores one input.** If a binary-valued rule on two
@@ -116,7 +109,7 @@ specifies deterministic extractors. This structural consequence concerns depende
 rather than small error for an independent seed. -/
 theorem binary [Nonempty X] [Nonempty Y] (p : X → ℝ) (q : Y → ℝ)
     (hp : ∀ x, 0 < p x) (hq : ∀ y, 0 < q y) (sp : ∑ x, p x = 1) (sq : ∑ y, q y = 1)
-    (f : X → Y → Bool) (h : ∀ P Q, Coupled p q P → Coupled p q Q →
+    (f : X → Y → Bool) (h : ∀ P Q, Couples p q P → Couples p q Q →
       value P (fun x y ↦ if f x y then 1 else 0) = value Q (fun x y ↦ if f x y then 1 else 0)) :
     (∀ x j k, f x j=f x k) ∨ ∀ x z j, f x j=f z j := by
   obtain ⟨a,b,eq⟩ := (characterize p q hp hq sp sq _).mp h
