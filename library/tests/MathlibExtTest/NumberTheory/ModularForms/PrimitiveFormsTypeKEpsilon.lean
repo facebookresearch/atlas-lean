@@ -36,7 +36,7 @@ example (N : ℕ) [NeZero N] (k : ℤ) (ε : DirichletCharacter ℂ N) {M d : �
     (hε : ε = DirichletCharacter.changeLevel hM εM) {g : CuspForm (Gamma1 M) k}
     (hg : g ∈ typeSubmodule M k εM) {f : CuspForm (Gamma1 N) k} (hf : MemNewSubspace ε f) :
     peterssonGamma1 f (levelRaise hd hMd g) = 0 :=
-  hf.2 _ (levelRaise_mem_oldSubmodule hd hMd hMN hM hε hg)
+  hf.2 _ (Submodule.subset_span ⟨M, d, hd, hMd, hMN, hM, εM, hε, g, hg, rfl⟩)
 
 -- Raising the level by `d = 1` from `Γ₁(N)` to `Γ₁(N)` is the identity, as `d^(k-1) g(1 · z) = g(z)`.
 example (N : ℕ) (k : ℤ) (g : CuspForm (Gamma1 N) k) (τ : ℍ) :

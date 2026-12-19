@@ -23,7 +23,7 @@ the actual sheafification of the presheaf triple tensor, so no unrelated
 monoidal operation is supplied.
 
 The weight category has actual groupification elements and monoid arrows.
-References: Borne--Vistoli, arXiv:1001.0466v2, Definitions2.1,3.1,5.1.
+References: Borne--Vistoli, arXiv:1001.0466v2, Definitions 2.1, 3.1 and 5.1, and Examples 2.5(a).
 Native sheafification/tensor and groupification primitives are completed
 Mathlib/Atlas code; no root/parabolic equivalence is assumed.
 -/
