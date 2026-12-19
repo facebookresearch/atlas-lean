@@ -11,14 +11,13 @@ module
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.GroupTheory.Index
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.SolovayStrassenBound
 
 /-!
 # The Euler–Jacobi primality test
 
-On units, the Euler–Jacobi equality compares two multiplicative functions. The agreeing units
-form a subgroup. To see it is proper for an odd composite, split off a prime factor. A repeated
-factor gives a square-zero increment; a coprime complementary factor allows different residues
-to be prescribed on the two factors.
+The trial is stated on natural-number bases, nonunits included. The half-unit bound at an odd
+composite is read off from `MathlibExt.NumberTheory.solovay_strassen_bound`.
 
 Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, joint author draft,
 8 January 2007, §7.2.1, printed p. 118, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -55,122 +54,33 @@ theorem accepts_prime {p a : ℕ} (hp : p.Prime) (ha : 0 < a) (hlt : a < p) : ac
   refine ⟨(hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt ha hlt)).symm, ?_⟩
   rw [← jacobiSym.legendreSym.to_jacobiSym]; exact_mod_cast (legendreSym.eq_pow p (a : ℤ)).symm
 
-private theorem sym_congr {n a b : ℕ} (h : a ≡ b [MOD n]) : jacobiSym a n = jacobiSym b n :=
-  jacobiSym.mod_left' (Int.natCast_modEq_iff.mpr h)
-
-private def agrees (n : ℕ) (u : (ZMod n)ˣ) :=
-  (u : ZMod n) ^ (n / 2) = (jacobiSym (u : ZMod n).val n : ZMod n)
-
-private def monoid (n : ℕ) [NeZero n] : Submonoid (ZMod n)ˣ where
-  carrier := {u | agrees n u}
-  one_mem' := by
-    change (1 : ZMod n) ^ _ = (jacobiSym (1 : ZMod n).val n : ZMod n)
-    rw [ZMod.val_one_eq_one_mod, sym_congr (Nat.mod_modEq 1 n)]; simp
-  mul_mem' := by
-    intro a b ha hb
-    change agrees n a at ha; change agrees n b at hb
-    change agrees n (a * b)
-    unfold agrees at *
-    rw [Units.val_mul, mul_pow, ha, hb, ← Int.cast_mul, ← jacobiSym.mul_left, ← Nat.cast_mul]
-    congr 1; apply sym_congr; rw [← ZMod.natCast_eq_natCast_iff]; simp
-
-private def group (n : ℕ) [NeZero n] : Subgroup (ZMod n)ˣ where
-  __ := monoid n
-  inv_mem' := by
-    intro a ha
-    have h := (monoid n).pow_mem ha (orderOf a - 1)
-    have he : a ^ (orderOf a - 1) = a⁻¹ := by
-      apply mul_right_cancel (b := a)
-      rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos a), pow_orderOf_eq_one, inv_mul_cancel]
-    rwa [he] at h
-
-private theorem power_linear {R : Type*} [CommRing R] (x : R) (hx : x ^ 2 = 0) (k : ℕ) :
-    (1 + x) ^ k = 1 + k * x := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, ih, Nat.cast_succ]; linear_combination (k : R) * hx
-
-private theorem proper {n : ℕ} [NeZero n] (hn : 1 < n) (odd : Odd n) (composite : ¬n.Prime) :
-    group n ≠ ⊤ := by
-  intro hall
-  have allAgree (u : (ZMod n)ˣ) : agrees n u :=
-    show u ∈ group n from hall ▸ Subgroup.mem_top u
-  obtain ⟨p, hp, m, hm⟩ := Nat.exists_prime_and_dvd (Nat.ne_of_gt hn)
-  have hm1 : 1 < m := by
-    by_contra! h; interval_cases m <;> simp_all
-  have hn0 : m ≠ 0 := by omega
-  have hn2 : m ≠ 2 := by rintro rfl; obtain ⟨t, ht⟩ := odd; omega
-  have hp2 : p ≠ 2 := by rintro rfl; obtain ⟨t, ht⟩ := odd; omega
-  let _ : Fact p.Prime := ⟨hp⟩
-  by_cases hdiv : p ∣ m
-  · let x : ZMod n := m
-    have hx : x ^ 2 = 0 := by
-      change (m : ZMod n) ^ 2 = 0; rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff, hm, sq]
-      exact Nat.mul_dvd_mul_right hdiv m
-    have hinv : (1 + x) * (1 - x) = 1 := by linear_combination -hx
-    let u : (ZMod n)ˣ := ⟨1 + x, 1 - x, hinv, (mul_comm _ _).trans hinv⟩
-    have hc := ZMod.val_coe_unit_coprime u
-    have hj := jacobiSym.sq_one (a := (u : ZMod n).val) (b := n) (by
-      simpa only [Int.gcd_natCast_natCast] using hc)
-    have h := congrArg (fun z : ZMod n ↦ z ^ 2) (allAgree u)
-    change ((1 + x) ^ (n / 2)) ^ 2 = ((jacobiSym (u : ZMod n).val n : ℤ) : ZMod n) ^ 2 at h
-    rw [← pow_mul, ← Int.cast_pow, hj, Int.cast_one] at h
-    have hhalf : n / 2 * 2 = n - 1 := by obtain ⟨t, ht⟩ := odd; omega
-    rw [hhalf, power_linear x hx, Nat.cast_sub (by omega : 1 ≤ n), ZMod.natCast_self] at h
-    have hzero : x = 0 := by simpa using h
-    have hd := (ZMod.natCast_eq_zero_iff m n).mp hzero
-    have := Nat.le_of_dvd (by omega : 0 < m) hd
-    nlinarith [hp.two_le]
-  · have hcop := hp.coprime_iff_not_dvd.mpr hdiv
-    obtain ⟨b, hb⟩ := FiniteField.exists_nonsquare (F := ZMod p) (by
-      simpa only [ZMod.ringChar_zmod_n] using hp2)
-    let a := (Nat.chineseRemainder hcop b.val 1).val
-    have hap : a ≡ b.val [MOD p] := (Nat.chineseRemainder hcop b.val 1).property.1
-    have ham : a ≡ 1 [MOD m] := (Nat.chineseRemainder hcop b.val 1).property.2
-    have hjp : jacobiSym a p = -1 := by
-      rw [sym_congr hap, ← jacobiSym.legendreSym.to_jacobiSym]
-      apply (legendreSym.eq_neg_one_iff' p).mpr
-      simpa using hb
-    have hjm : jacobiSym a m = 1 := by rw [sym_congr ham]; simp
-    have hj : jacobiSym a n = -1 := by
-      rw [hm, jacobiSym.mul_right' _ hp.ne_zero hn0, hjp, hjm]; simp
-    have hc : a.Coprime n := by
-      have hnz : jacobiSym a n ≠ 0 := by rw [hj]; decide
-      have cg := not_not.mp (mt jacobiSym.eq_zero_iff_not_coprime.mpr hnz)
-      simpa [Int.gcd, Nat.Coprime] using cg
-    have h := allAgree (ZMod.unitOfCoprime a hc)
-    unfold agrees at h; simp only [ZMod.coe_unitOfCoprime, ZMod.val_natCast] at h
-    rw [sym_congr (Nat.mod_modEq a n), hj, Int.cast_neg, Int.cast_one] at h
-    let proj := ZMod.castHom (show m ∣ n from hm ▸ dvd_mul_left _ _) (ZMod m)
-    have h' := congrArg proj h
-    simp only [map_pow, map_natCast, map_neg, map_one] at h'
-    rw [(ZMod.natCast_eq_natCast_iff a 1 m).mpr ham, Nat.cast_one, one_pow] at h'
-    exact (ZMod.neg_one_eq_one_iff.mp h'.symm).elim (by omega) hn2
-
 /-- **At most half the units pass the Euler–Jacobi test at an odd composite.**
 Let $n>1$ be odd and composite. Twice the number of invertible residue classes passing the
 trial is at most the number of units. Thus a uniform unit detects compositeness with probability
 at least one half.
 
 Source: Arora and Barak, 8 January 2007 draft, §7.2.1, p. 118,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the source's half-unit bound. The
-proper-subgroup proof treats both a repeated prime factor and a coprime complementary factor. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the source's half-unit bound. In
+this library it is a corollary of `MathlibExt.NumberTheory.solovay_strassen_bound`, which states
+it for the subgroup `MathlibExt.NumberTheory.eulerJacobiSubgroup`. -/
 theorem twice_passing_le {n : ℕ} [NeZero n] (hn : 1 < n) (odd : Odd n) (hnp : ¬n.Prime) :
     2 * (univ.filter (fun u : (ZMod n)ˣ ↦ accepts n (u : ZMod n).val)).card ≤
       Fintype.card (ZMod n)ˣ := by
   classical
+  let G := MathlibExt.NumberTheory.eulerJacobiSubgroup n
   let S := univ.filter (fun u : (ZMod n)ˣ ↦ accepts n (u : ZMod n).val)
-  have mem (u : (ZMod n)ˣ) : u ∈ S ↔ u ∈ group n := by
-    change u ∈ S ↔ agrees n u
+  have half : n / 2 = (n - 1) / 2 := by obtain ⟨k, hk⟩ := odd; omega
+  have mem (u : (ZMod n)ˣ) : u ∈ S ↔ u ∈ G := by
+    rw [MathlibExt.NumberTheory.mem_eulerJacobiSubgroup]
     simp only [S, mem_filter, mem_univ, true_and, accepts, decide_eq_true_eq,
-      ZMod.natCast_zmod_val, agrees]
+      ZMod.natCast_zmod_val, half]
     exact and_iff_right (ZMod.val_coe_unit_coprime u)
-  let e : ↥S ≃ group n := Equiv.subtypeEquivRight mem
-  have hcard : S.card = Nat.card (group n) := by
+  let e : ↥S ≃ G := Equiv.subtypeEquivRight mem
+  have hcard : S.card = Nat.card G := by
     simpa only [Nat.card_eq_fintype_card, Fintype.card_coe] using Nat.card_congr e
   change 2 * S.card ≤ _
-  rw [hcard, ← Nat.card_eq_fintype_card, ← (group n).index_mul_card]
-  exact Nat.mul_le_mul_right _ ((group n).one_lt_index_of_ne_top (proper hn odd hnp))
+  rw [hcard, ZMod.card_units_eq_totient]
+  exact (MathlibExt.NumberTheory.solovay_strassen_bound hn odd).2 hnp
 
 /-- **Independent uniform bases miss an odd composite with probability at most two to minus k.**
 For odd composite $n>1$, draw $k$ bases uniformly and independently from the full interval
