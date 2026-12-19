@@ -40,10 +40,10 @@ the kernel at their separate means. The same inequality holds for scores on word
 finite length when the coordinate pairs are sampled independently from the same law.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.27, p. 376, which asks for tensorization of the two-function
-Borell inequality from the one-coordinate case, relying on the product structure of the
-correlated pairs. The transfer for bounded measurable kernels on arbitrary probability couplings
-is proved here; a one-coordinate Borell inequality is not assumed as a universal fact. -/
+May 2021 arXiv edition, Exercise 11.27, p. 376, which asks for this tensorization using only
+that the pair distribution is a product, with no property of the kernel. Measurability and the
+$[0,1]$ range of the kernel are the hypotheses Lean needs for integrability; a one-coordinate
+Borell inequality is not assumed as a universal fact. -/
 theorem two_marginal_test_tensorization {Ω A B : Type u} [MeasurableSpace Ω] [MeasurableSpace A]
     [MeasurableSpace B] (μ : Measure Ω) [IsProbabilityMeasure μ] (u : Ω → A) (v : Ω → B)
     (hu : Measurable u) (hv : Measurable v) (K : ℝ → ℝ → ℝ) (hm : Measurable (uncurry K))
