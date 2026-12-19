@@ -23,10 +23,12 @@ $$
 - [Confinement and slope bound for Euler polygons](confinement-and-slope-bound-for-euler-polygons.md)
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
+- [Frozen-field integral representation of an Euler polygon](frozen-field-integral-representation-of-an-euler-polygon.md)
 
 ## Expansion
 
-Attach uniform continuity on the compact cylinder and the integral representation with the field frozen at left mesh points in Teschl, §2.7, (2.73)–(2.74), p. 56.
+
+The [frozen-field integral representation](frozen-field-integral-representation-of-an-euler-polygon.md) supplies the left-mesh-point formula in Teschl, §2.7, (2.74), p. 56. Attach the compactness-to-uniform-continuity step for $f$ on $Q$ that gives the vanishing step bounds in (2.73). Together with confinement and the slope bound, these bounds control the integrand in (2.75).
 
 ## Sources
 
