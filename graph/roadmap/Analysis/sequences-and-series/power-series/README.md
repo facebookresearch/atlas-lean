@@ -16,3 +16,6 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Cauchy–Hadamard formula for a complex power series](cauchy-hadamard-complex-power-series.md)
 - [The sum of a power series is analytic on its ball of convergence](sum-analytic-on-ball-of-convergence.md)
 - [Substituting a bounded operator into a scalar power series](power-series-at-a-bounded-operator.md)
+- [Binomial power series](binomial-power-series/README.md)
+- [Formal exponential series](formal-exponential-series/README.md)
+- [Geometric series at a unit](geometric-series-at-a-unit/README.md)
