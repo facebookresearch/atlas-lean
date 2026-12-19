@@ -15,6 +15,7 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Automorphism conjugacy of embeddings into the hyperfinite ultrapower](automorphism-conjugacy-of-embeddings-into-the-hyperfinite-ultrapower.md)
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+The [automorphism conjugacy definition](automorphism-conjugacy-of-embeddings-into-the-hyperfinite-ultrapower.md) makes precise what it means for one automorphism to identify two embeddings as maps on the same factor. The open step is to prove that conjugacy of every pair of embeddings into $R^{\mathcal{U}}$ forces $N\cong R$, or to exhibit a counterexample under the stated hypotheses.
 
 ## Sources
 
