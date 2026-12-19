@@ -10,7 +10,7 @@ where $R_{\mathfrak m_i}$ is the localization of $R$ at the multiplicative set $
 
 ## Remarks
 
-- [The Jacobson radical of an Artinian ring is nilpotent](artinian-jacobson-radical-nilpotent.md), and [A commutative Artinian ring has finitely many maximal ideals](artinian-finitely-many-maximal.md); the Stacks Project combines this lemma with those two results to show that an Artinian ring is the product of its localizations at its maximal ideals (Lemma 10.53.6).
+- [The Jacobson radical of an Artinian ring is nilpotent](artinian-jacobson-radical-nilpotent.md), and [A commutative Artinian ring has finitely many maximal ideals](artinian-finitely-many-maximal.md); the proof of Stacks Project Lemma 10.53.6 combines this lemma with those two results to show that an Artinian ring is the product of its localizations at its maximal ideals.
 
 ## Depends on
 
@@ -24,4 +24,5 @@ where $R_{\mathfrak m_i}$ is the localization of $R$ at the multiplicative set $
 
 ## Sources
 
-- The Stacks Project, version 58aa526 (10 December 2026), Lemma 10.53.5, <https://stacks.math.columbia.edu/tag/00JA>; locally nilpotent ideals are defined in Definition 10.32.1, <https://stacks.math.columbia.edu/tag/00IL>.
+- The Stacks Project, version 58aa526, Lemma 10.53.5, <https://stacks.math.columbia.edu/tag/00JA>; locally nilpotent ideals are defined in Definition 10.32.1, <https://stacks.math.columbia.edu/tag/00IL>.
+- Pinned Mathlib comparison for the product isomorphism only: [MaximalSpectrum.toPiLocalizationEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Spectrum/Prime/Topology.lean#L766 "MaximalSpectrum.toPiLocalizationEquiv") is the canonical algebra isomorphism with the product of the localizations at the maximal ideals when the prime spectrum is discrete.
