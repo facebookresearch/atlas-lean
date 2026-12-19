@@ -7,5 +7,6 @@
 - [Stein's Bochner–Riesz radius square function in the strict range](stein-bochner-riesz-radius-square-function.md)
 - [Fourier eq integral](fourier-eq-integral.md)
 - [Fourier Inv eq integral](fourier-inv-eq-integral.md)
+- [Fourier kernels of linear and squared radial tapers in three dimensions](fourier-transforms-of-two-radial-tents.md)
 - [Upper Bound Infinity](upper-bound-infinity.md)
 - [Upper Bound Infinity holds](upper-bound-infinity-holds.md)
