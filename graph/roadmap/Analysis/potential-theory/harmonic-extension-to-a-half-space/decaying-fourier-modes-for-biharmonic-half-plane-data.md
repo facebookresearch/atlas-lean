@@ -23,6 +23,14 @@ In the first case $A,B\in L^1(\mathbb R)$ for all the stated data. In the second
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page for the biharmonic operator $\Delta^2$ on functions of $(x,y)$
+- the solutions of a linear ordinary differential equation with constant coefficients, as combinations of $y^re^{\lambda y}$ over the roots $\lambda$ of its characteristic polynomial
+- Taylor's formula with integral remainder for a smooth function of one real variable
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=216), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §5.3, Problem 4(a–b), printed p. 206, for the setting: the biharmonic equation in the upper half-plane with the two pairs of traces at $y=0$, solved by a Fourier transform in $x$. The main result (the coefficient formulas, the integrability criterion and the solution property, in the decaying-mode class chosen here) is derived here.
