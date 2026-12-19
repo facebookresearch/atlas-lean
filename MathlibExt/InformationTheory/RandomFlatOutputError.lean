@@ -165,7 +165,10 @@ different buckets is claimed or required.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 proof of Proposition 6.12, p. 175, notes the independent membership indicators for one fixed
-event. Their exact finite bucket-count law is calculated here. -/
+event. The bucket count of one symbol has the binomial law $\mathrm{Bin}(K,1/M)$, as for each
+cell count $Y_j\sim\mathrm{Bin}(n,p_j)$ in D. Berend and A. Kontorovich, *A sharp estimate of the
+binomial mean absolute deviation with applications*, Statistics and Probability Letters 83
+(2013), 1254–1259, §2, eq. (4) (not read; unverified). -/
 theorem bucket_mean [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : ℕ) (y : Y) (g : ℕ → ℝ) :
     𝔼 x : Fin K → Y, g #{i | x i = y} = binMean (Fintype.card Y : ℝ)⁻¹ K g := by
   induction K generalizing g with
@@ -205,7 +208,7 @@ The reduction of the mean $\ell_1$ error of an empirical law to binomial mean ab
 deviations is in D. Berend and A. Kontorovich, *A sharp estimate of the binomial mean absolute
 deviation with applications*, Statistics and Probability Letters 83 (2013), 1254–1259, §2,
 eq. (4) (not read; unverified); the closed form then follows from De Moivre's formula, eq. (1)
-there. -/
+there (not read; unverified). -/
 theorem expected_tv (Y : Type*) [Fintype Y] [Nonempty Y] [DecidableEq Y] (K : ℕ) (hK : 0 < K) :
     let M := Fintype.card Y
     let p := (M : ℝ)⁻¹
@@ -258,8 +261,7 @@ private lemma bin_const (p : ℝ) (n : ℕ) : binMean p n (fun _ ↦ 1) = 1 := b
 
 /-- **Quadratic deviation check.** For a uniform table on $K>0$ support points and $M>0$
 outputs, the expected sum of squared deviations of the output atoms from $1/M$ is
-$(1-1/M)/K$. It is the sum of the individual bucket variances, not an assertion that buckets
-are independent.
+$(1-1/M)/K$. No independence among the buckets is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.12, p. 175, uses a concentration argument. This exact quadratic check follows from
