@@ -17,14 +17,21 @@ For the class of all finite groups the undecidability was proved by Slobodskoi. 
 - [Varieties of groups](../axiomatizable-classes-of-groups/is-variety.md)
 - [The first-order language of groups](../../../Logic/model-theory/first-order-language-of-groups/group-language.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)
+- [Derived length of a solvable group](../../soluble-finite-groups/derived-series-and-solvability/derived-length.md)
 
 ## Proof depends on
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The universal sentence attached to a machine input](machine-input-universal-sentence.md)
+- [An accepted input gives a finite countermodel](accepted-input-finite-countermodel.md)
+- [A nonhalting input gives a sentence valid in every periodic group](nonhalting-input-periodic-validity.md)
 
 ## Expansion
 
+
 The proof follows Slobodskoi's idea, which goes back to Gurevich's proof for semigroups: there is a Turing machine for which the set of inputs it accepts and the set of inputs on which it never stops are recursively inseparable. The source simulates such a machine, through a Minsky machine $M_n$, by a finitely presented group $G'(M_n)$ in the variety with defining relations $R$, and assigns to each input $\epsilon$ a word $w(\epsilon)$. If the machine accepts $\epsilon$, some finite image of $G'(M_n)$, a finite group of the variety, falsifies the universal sentence $\&R \to w(\epsilon) = 1$; if the machine never stops on $\epsilon$, the sentence holds in every periodic image of $G'(M_n)$, hence in every periodic group. Recursive inseparability of the two sets of inputs transfers to the two sets of sentences.
+
+The proof of Theorem 6.1 (arXiv:1204.6506v5, pp. 28–29) assigns each input $\epsilon$ a universal sentence $\sigma_\epsilon$. For an accepted input, a finite quotient in the stated variety falsifies $\sigma_\epsilon$; for a nonhalting input, every periodic group satisfies it. If a recursive set lay between the two universal theories, its preimage under $\epsilon \mapsto \sigma_\epsilon$ would contain all nonhalting inputs and no accepted inputs, contrary to recursive inseparability. The sentence definition and the two quotient arguments isolate these steps from the construction of the machine and its group presentation, finite separation for accepted inputs, and the derivation of the simulated counter transitions and periodic repetition in equation (17).
 
 ## Sources
 
