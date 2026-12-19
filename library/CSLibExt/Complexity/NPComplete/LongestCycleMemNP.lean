@@ -31,31 +31,38 @@ order. The check `check i c` asks that
 * every vertex of `c` is joined by an entry `(u, v)` or `(v, u)` of `E` to the next one, and the
   last one to the first one.
 
-The verifier reads these conditions on the raw input: the GRAPH COLORING check on the raw
-instance `(n, E, n)` (`GraphColoring.Verification.isPolyTime_gcCheck`), the loops over frames and
-comparisons of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, and the frame-multiplicity check
-`Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on the certificate's entries
-normalized by a finite-state scan mapped over its frames
-(`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`).
+The verifier reads these conditions on the raw input, and asks besides that the certificate is
+written canonically: `Cslib.Complexity.FramedCNF.normalizeNat` leaves each of its frames unchanged.
+Distinct numbers have distinct canonical frames, so on such a certificate the frame-multiplicity
+check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` of the raw frames tests that the
+vertices are distinct. Whether a frame `p` is canonical is the multiplicity check of the two frames
+of `p` and of its normal form, which passes exactly when they are equal. The other conditions use
+the GRAPH COLORING check on the raw instance `(n, E, n)`
+(`GraphColoring.Verification.isPolyTime_gcCheck`) and the loops over frames and comparisons of
+`Cslib.Complexity.PolynomialEncoding.FrameLoop`.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
   long enough cycle, and the vertex list of such a cycle passes.
+* `checkRaw_iff`: on a decodable instance and certificate, the raw check passes exactly when the
+  certificate is written canonically and passes `check`.
+* `exists_verifier`: a polynomial-time test on pairs of bit strings accepts exactly the decodable
+  instances with a canonically written certificate that passes `check`.
 * The certificate is short: the vertices of a cycle are distinct endpoints of entries of `E`, so
   there are at most `2 |E|` of them, each below `n`; the vertex list has at most
   `4 (|x| + 1)²` bits on an encoding `x` (`length_encode_le`).
 * `longestCycle_mem_NP`: LONGEST CYCLE belongs to NP.
 
 The layout of the module (a check on decoded data with its soundness and completeness lemmas, its
-raw form read with the loops of `FrameLoop`, `verify`, `checkRaw_eq`, `verify_of_decode`,
-`polyCheckRaw`, `polyVerify`, the certificate bound and the proof of `longestCycle_mem_NP`) is
-adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. From the same module,
-the raw tests `belowRaw`, `edgeMatchRaw` and `joinedRaw` are adapted from the comparison in
-`tupleOkRaw`, from `pairEqRaw` and from `termTakesRaw`, `joinedRaw_eq` from `termTakesRaw_eq`, and
-the lockstep check `all2 joinedRaw` of `checkRaw`, read by `all2_eq`, from `argsTakeRaw` and
-`argsTakeRaw_eq`. The normalizing scan mapped over frames, the multiplicity argument for distinct
-naturals and the polynomial-time bound of the multiplicity check are adapted from the private
-`natStep`, `natFinish`, `scan_nat_aux`, `scan_nat`, `canonRows`, `countCheck_frames`, `canon_iff`
-and `polyCount` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
+raw form read with the loops of `FrameLoop`, the reading of the raw form on decoded data, the
+polynomial-time proofs of the raw form and of the verifier, the certificate bound and the proof of
+`longestCycle_mem_NP`) follows `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, whose
+`verify`, `verify_of_decode` and `polyVerify` play the role of `exists_verifier`, whose
+`pairEqRaw`, `termTakesRaw` and `argsTakeRaw` that of `edgeIsRaw`, `joinedRaw` and the lockstep
+check of `checkRaw`, and whose `termTakesRaw_eq` and `argsTakeRaw_eq` that of `joinedRaw_eq` and
+`all2_eq`. The multiplicity argument for distinct naturals, the polynomial-time bound of the
+multiplicity check, and the equality test of two bit strings by the multiplicity check of their two
+frames are adapted from the private `countCheck_frames`, `canon_iff`, `polyCount` and `strip_iff`
+of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
 -/
 
 @[expose] public section
@@ -66,20 +73,19 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.FramedCNF (normalizeNat)
+open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-! ### The check on decoded instances -/
 
-/-- The certificate: the vertices of a cycle, in order. -/
-private abbrev Certificate := List ℕ
+/-- A nonempty list in which every vertex `u` and the next one `v`, and the last vertex `u` and the
+first one `v`, are joined by an entry `(u, v)` or `(v, u)` of the edge list `E`. -/
+private def cycleOk (E : List (ℕ × ℕ)) (c : List ℕ) : Bool :=
+  !c.isEmpty && (c.zip (c.rotate 1)).all fun p => E.contains p || E.contains p.swap
 
-/-- Every vertex `u` of a nonempty list and the next one `v`, and the last vertex `u` and the first
-one `v`, are joined by an entry `(u, v)` or `(v, u)` of the edge list `E`. -/
-private def cycleOk (E : List (ℕ × ℕ)) : Certificate → Bool
-  | [] => false
-  | a :: t => ((a :: t).zip (t ++ [a])).all fun p => E.contains p || E.contains p.swap
-
-/-- The check of a certificate against a decoded instance. -/
-private def check (i : LongestCycleInstance) (c : Certificate) : Bool :=
+/-- The check of a certificate, the vertices `c` of a cycle in order, against a decoded instance. -/
+private def check (i : LongestCycleInstance) (c : List ℕ) : Bool :=
   GraphColoring.Verification.ok i.1 i.1 i.2.1 i.2.1 && c.all (fun v => decide (v < i.1)) &&
     decide c.Nodup && decide (i.2.2 ≤ c.length) && decide (3 ≤ c.length) && cycleOk i.2.1 c
 
@@ -123,8 +129,10 @@ private theorem cycleOk_iff (E : List (ℕ × ℕ)) (c : List ℕ) :
   cases c with
   | nil => simp [cycleOk]
   | cons a t =>
-    simp only [cycleOk, List.all_eq_true, Bool.or_eq_true, List.contains_iff_mem, ne_eq,
-      reduceCtorEq, not_false_eq_true, exists_true_left]
+    have hrot : (a :: t).rotate 1 = t ++ [a] := by simp [List.rotate_cons_succ]
+    simp only [cycleOk, hrot, List.isEmpty_cons, Bool.not_false, Bool.true_and, List.all_eq_true,
+      Bool.or_eq_true, List.contains_iff_mem, ne_eq, reduceCtorEq, not_false_eq_true,
+      exists_true_left]
     constructor
     · intro h
       refine ⟨fun j hj => ?_, ?_⟩
@@ -151,7 +159,7 @@ private theorem cycleOk_iff (E : List (ℕ × ℕ)) (c : List ℕ) :
 
 /-- **Soundness.** A passing certificate gives a well-formed instance whose graph has a simple
 cycle with at least `K` and at least three vertices. -/
-private theorem check_sound {i : LongestCycleInstance} {c : Certificate}
+private theorem check_sound {i : LongestCycleInstance} {c : List ℕ}
     (h : check i c = true) : WellFormed i ∧ LongestCycleFeasible i := by
   obtain ⟨n, E, K⟩ := i
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
@@ -215,70 +223,33 @@ private theorem check_complete {i : LongestCycleInstance} (hw : WellFormed i)
       rw [List.getLast_map, List.head_map]
       exact this
 
+/-! ### Copied helpers -/
+
+-- Close to the private `pairEqRaw` of `ConjunctiveBooleanQueryMemNP.lean`, of
+-- `MatchingWithConflictPairsMemNP.lean` and of `MinimumEquivalentDigraphMemNP.lean`, written as
+-- one `decide` of the two comparisons.
+/-- An edge entry `e` that is the pair `(u, v)`, in this orientation, read on
+`delimit (delimit u ++ v) ++ e`. -/
+private def edgeIsRaw (c e : List Bool) : Bool :=
+  decide (decodeNat (firstFrame e) = decodeNat (firstFrame c) ∧
+    decodeNat (afterFrame e) = decodeNat (afterFrame c))
+
 /-! ### The check on raw bit strings -/
 
--- `Cslib.Complexity.FramedCNF.normalizeNat` as a finite-state scan, so that `frameMap` can apply
--- it to every frame: copy each bit, and add a final `true` after a final `false`. `normStep`,
--- `normFinish`, `scan_norm_aux` and `scan_norm` are copies of the private `natStep`, `natFinish`,
--- `scan_nat_aux` and `scan_nat` of `KAnonymityMemNP.lean`.
-private def normStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-private def normFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
-private theorem scan_norm_aux (p : List Bool) (q : Option Bool) :
-    scan normStep normFinish q p = p ++ normFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, normStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
-private theorem scan_norm (p : List Bool) :
-    scan normStep normFinish none p = Cslib.Complexity.FramedCNF.normalizeNat p := by
-  rw [scan_norm_aux, Cslib.Complexity.FramedCNF.normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [normFinish]
-  | some b => cases b <;> simp [normFinish]
-
--- Adapted from the private `canonRows` of `KAnonymityMemNP.lean`, on one level of frames.
-/-- The frames of a raw list with their binary naturals normalized. -/
-private def normFrames : List Bool → List Bool :=
-  Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap normStep normFinish none
-
-/-- The raw GRAPH COLORING instance `(n, E, n)` of a raw instance `(n, E, K)`. -/
-private def colorInstance (x : List Bool) : List Bool :=
-  delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)
-
--- `belowRaw`, `edgeMatchRaw` and `joinedRaw` are adapted from the comparison in `tupleOkRaw`, from
--- `pairEqRaw` and from `termTakesRaw` of `ConjunctiveBooleanQueryMemNP.lean`.
-/-- A vertex `v` below `n`, read on `delimit N ++ v`. -/
-private def belowRaw (N v : List Bool) : Bool := decide (decodeNat v < decodeNat N)
-
-/-- An edge entry `e` equal to `(u, v)` or `(v, u)`, read on `delimit (delimit u ++ v) ++ e`. -/
-private def edgeMatchRaw (c e : List Bool) : Bool :=
-  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame c)) &&
-      decide (decodeNat (afterFrame e) = decodeNat (afterFrame c))) ||
-    (decide (decodeNat (firstFrame e) = decodeNat (afterFrame c)) &&
-      decide (decodeNat (afterFrame e) = decodeNat (firstFrame c)))
-
-/-- Vertices `u` and `v` joined by an entry of the edge list `E`, read on
+/-- Vertices `u` and `v` joined by an entry `(u, v)` or `(v, u)` of the edge list `E`, read on
 `delimit E ++ delimit u ++ v`. -/
-private def joinedRaw (E u v : List Bool) : Bool := anyF edgeMatchRaw (delimit u ++ v) E
+private def joinedRaw (E u v : List Bool) : Bool :=
+  anyF edgeIsRaw (delimit u ++ v) E || anyF edgeIsRaw (delimit v ++ u) E
 
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
 private def checkRaw (x w : List Bool) : Bool :=
-  GraphColoring.Verification.gcCheck (colorInstance x) (firstFrame (afterFrame x)) &&
-    allF belowRaw (firstFrame x) w &&
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (normFrames w)
-      [true, true] &&
+  allF (fun _ p => decide (normalizeNat p = p)) [] w && countCheck false w [true, true] &&
+    GraphColoring.Verification.gcCheck
+      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x))
+      (firstFrame (afterFrame x)) &&
+    allF (fun N v => decide (decodeNat v < decodeNat N)) (firstFrame x) w &&
     frameLt (afterFrame (afterFrame x)) (delimit [] ++ w) && frameLt [false, true] w &&
     all2 joinedRaw (firstFrame (afterFrame x)) w (afterFrame w ++ delimit (firstFrame w))
-
--- Copy of `ConjunctiveBooleanQueryMemNP.verify`, docstring included, for this instance type.
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := LongestCycleInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
 /-! ### The raw check reads the decoded instance -/
 
@@ -291,59 +262,70 @@ private theorem frames_of_decode {w : List Bool} {c : List ℕ} (hw : bitDecode 
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp hw
   exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, rfl⟩
 
--- Kept private: it is specific to lists of naturals. Its multiplicity argument is adapted from the
--- private `countCheck_frames` and `canon_iff` of `KAnonymityMemNP.lean`.
-/-- On the frames of a decoded list of naturals, the multiplicity check of the normalized frames
-tests that the naturals are distinct. -/
-private theorem countCheck_normFrames {w : List Bool} {c : List ℕ} (hw : bitDecode w = some c) :
-    Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (normFrames w) [true, true] =
-      decide c.Nodup := by
+/-- On a raw list of binary naturals that decodes to `c`: its frames are all canonical exactly when
+it is the canonical encoding of `c`, and then the multiplicity check of its frames tests that the
+naturals are distinct. -/
+private theorem canonical_iff {w : List Bool} {c : List ℕ} (hw : bitDecode w = some c) :
+    (allF (fun _ p => decide (normalizeNat p = p)) [] w = true ∧
+        countCheck false w [true, true] = true) ↔ (w = bitEncode c ∧ c.Nodup) := by
   obtain ⟨bs, rfl, rfl⟩ := frames_of_decode hw
-  have he : normFrames (bs.map delimit).flatten =
-      (((bs.map decodeNat).map bitEncode).map delimit).flatten := by
-    rw [normFrames, Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap_frames]
-    simp only [scan_norm]
-    exact (Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks bs).symm
-  have hinj : Function.Injective (bitEncode : ℕ → List Bool) :=
-    Computability.Encoding.encode_injective _
-  rw [he, Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck,
-    undelimitBlocks_flatten_delimit]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, ← List.nodup_map_iff hinj,
-    List.nodup_iff_count_le_one]
-  simp only [List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not, List.length_cons,
-    List.length_nil, not_le]
+  have hcanon : (∀ p ∈ bs, normalizeNat p = p) ↔
+      (bs.map delimit).flatten = bitEncode (bs.map decodeNat) := by
+    rw [Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
+    constructor
+    · intro h
+      congr 1
+      exact List.map_congr_left fun p hp => by rw [h p hp]
+    · intro h p hp
+      have h' := congrArg undelimitBlocks h
+      rw [undelimitBlocks_flatten_delimit,
+        show (bs.map fun p => delimit (normalizeNat p)) = (bs.map normalizeNat).map delimit by simp,
+        undelimitBlocks_flatten_delimit, Option.some.injEq] at h'
+      exact List.map_inj_left.mp (h'.symm.trans (List.map_id bs).symm) p hp
+  have hcount : countCheck false (bs.map delimit).flatten [true, true] = true ↔ bs.Nodup := by
+    rw [countCheck, undelimitBlocks_flatten_delimit, List.nodup_iff_count_le_one]
+    simp only [List.all_eq_true, beq_iff_eq, decide_eq_false_iff_not, List.length_cons,
+      List.length_nil, not_le]
+    constructor
+    · intro h a
+      by_cases ha : a ∈ bs
+      · have := h a ha; omega
+      · rw [List.count_eq_zero_of_not_mem ha]; omega
+    · intro h a _
+      have := h a; omega
+  simp only [allF, undelimitBlocks_flatten_delimit, List.all_eq_true, decide_eq_true_eq, hcount]
+  rw [← hcanon]
   constructor
-  · intro h a
-    by_cases ha : a ∈ (bs.map decodeNat).map bitEncode
-    · have := h a ha; omega
-    · rw [List.count_eq_zero_of_not_mem ha]; omega
-  · intro h a _
-    have := h a; omega
+  · rintro ⟨hc, hnd⟩
+    refine ⟨hc, ?_⟩
+    have he : (bs.map decodeNat).map encodeNat = bs := by
+      rw [List.map_map]
+      conv_rhs => rw [← List.map_id bs]
+      exact List.map_congr_left fun p hp => by
+        rw [Function.comp_apply, ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+          hc p hp, id_eq]
+    rw [← he] at hnd
+    exact List.Nodup.of_map _ hnd
+  · rintro ⟨hc, hnd⟩
+    exact ⟨hc, List.Nodup.of_map _ hnd⟩
 
--- Adapted from `ConjunctiveBooleanQueryMemNP.termTakesRaw_eq`.
+-- In the role of `ConjunctiveBooleanQueryMemNP.termTakesRaw_eq`.
 private theorem joinedRaw_eq {Ep : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Ep = some E)
     (u v : List Bool) :
     joinedRaw Ep u v =
       (E.contains (decodeNat u, decodeNat v) || E.contains (decodeNat v, decodeNat u)) := by
-  rw [joinedRaw, anyF_decode hE (Q := fun e =>
-    (decide (e.1 = decodeNat u) && decide (e.2 = decodeNat v)) ||
-      (decide (e.1 = decodeNat v) && decide (e.2 = decodeNat u)))]
-  · rw [Bool.eq_iff_iff]
-    simp only [List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
-      List.contains_iff_mem]
-    constructor
-    · rintro ⟨⟨e₁, e₂⟩, he, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-      · exact Or.inl he
-      · exact Or.inr he
-    · rintro (h | h)
-      · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
-      · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
-  · intro e f he
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-    change some (decodeNat (firstFrame e)) = some f.1 at h₁
-    change some (decodeNat (afterFrame e)) = some f.2 at h₂
-    simp only [Option.some.injEq] at h₁ h₂
-    simp only [edgeMatchRaw, firstFrame_delimit, afterFrame_delimit, h₁, h₂]
+  have hside (s t : List Bool) :
+      anyF edgeIsRaw (delimit s ++ t) Ep = E.contains (decodeNat s, decodeNat t) := by
+    rw [anyF_decode hE (Q := fun e => decide (e = (decodeNat s, decodeNat t)))]
+    · rw [Bool.eq_iff_iff]
+      simp
+    · intro e f he
+      obtain ⟨h₁, h₂⟩ := decode_pair_fields he
+      change some (decodeNat (firstFrame e)) = some f.1 at h₁
+      change some (decodeNat (afterFrame e)) = some f.2 at h₂
+      simp only [Option.some.injEq] at h₁ h₂
+      simp only [edgeIsRaw, firstFrame_delimit, afterFrame_delimit, h₁, h₂, Prod.ext_iff]
+  rw [joinedRaw, hside, hside]
 
 -- In the role of `ConjunctiveBooleanQueryMemNP.argsTakeRaw_eq`.
 /-- On a decoded edge list and certificate, the lockstep check of the certificate against its
@@ -362,8 +344,10 @@ private theorem all2_eq {Ep w : List Bool} {E : List (ℕ × ℕ)} {c : List ℕ
       simp
     rw [hr, show delimit p ++ (bs.map delimit).flatten = ((p :: bs).map delimit).flatten by simp,
       all2_frames]
-    simp only [cycleOk, List.length_cons, List.length_append, List.length_nil, Nat.zero_add,
-      decide_true, Bool.true_and]
+    have hrot : (decodeNat p :: bs.map decodeNat).rotate 1 = bs.map decodeNat ++ [decodeNat p] := by
+      simp [List.rotate_cons_succ]
+    simp only [cycleOk, hrot, List.isEmpty_cons, Bool.not_false, Bool.true_and, List.length_cons,
+      List.length_append, List.length_nil, Nat.zero_add, decide_true]
     rw [← List.map_cons, ← List.map_singleton (f := decodeNat), ← List.map_append, List.zip_map,
       List.all_map]
     congr 1
@@ -371,47 +355,51 @@ private theorem all2_eq {Ep w : List Bool} {E : List (ℕ × ℕ)} {c : List ℕ
     obtain ⟨q₁, q₂⟩ := q
     simp [joinedRaw_eq hE]
 
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : LongestCycleInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkRaw x w = check i c := by
+/-- On a decodable instance and certificate, the raw check passes exactly when the certificate is
+the canonical encoding of its decoded vertex list and that list passes `check`. -/
+private theorem checkRaw_iff {x w : List Bool} {i : LongestCycleInstance} {c : List ℕ}
+    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
+    checkRaw x w = true ↔ w = bitEncode c ∧ check i c = true := by
   obtain ⟨n, E, K⟩ := i
   obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
   obtain ⟨hE, hK⟩ := decode_pair_fields hx₁
   change some (decodeNat (firstFrame x)) = some n at hN
   change some (decodeNat (afterFrame (afterFrame x))) = some K at hK
   simp only [Option.some.injEq] at hN hK
-  have hcol : bitDecode (α := LongestCycleInstance) (colorInstance x) = some (n, E, n) := by
-    simp only [colorInstance, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hE]
+  have hcol : bitDecode (α := LongestCycleInstance)
+      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)) =
+        some (n, E, n) := by
+    simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
+      Option.bind_some, hE]
     change ((some (decodeNat (firstFrame x))).bind fun a =>
       (some (E, decodeNat (firstFrame x))).map fun b => (a, b)) = _
     simp [hN]
-  have hgc : GraphColoring.Verification.gcCheck (colorInstance x) (firstFrame (afterFrame x)) =
-      GraphColoring.Verification.ok n n E E := by
+  have hgc : GraphColoring.Verification.gcCheck
+      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x))
+      (firstFrame (afterFrame x)) = GraphColoring.Verification.ok n n E E := by
     simp [GraphColoring.Verification.gcCheck, hcol, hE]
+  have hbelow : allF (fun N v => decide (decodeNat v < decodeNat N)) (firstFrame x) w =
+      c.all fun v => decide (v < n) := by
+    rw [allF_decode hw (Q := fun v => decide (v < n))]
+    intro b a hb
+    change some (decodeNat b) = some a at hb
+    simp only [Option.some.injEq] at hb
+    simp [hb, hN]
   have hdel : bitDecode (α := List ℕ) (delimit [] ++ w) = some (0 :: c) := by
     rw [Cslib.Complexity.PolynomialEncoding.decode_list_delimit, hw]
     rfl
-  simp only [checkRaw, check, hgc, countCheck_normFrames hw, frameLt_decode hdel,
-    frameLt_decode hw, all2_eq hE hw, hK]
-  rw [allF_decode hw (Q := fun v => decide (v < n))]
-  · have h2 : decodeNat [false, true] = 2 := rfl
-    have h3 : 2 < c.length ↔ 3 ≤ c.length := Iff.rfl
-    simp only [List.length_cons, h2, Nat.lt_add_one_iff, h3]
-  · intro b a hb
-    change some (decodeNat b) = some a at hb
-    simp only [Option.some.injEq] at hb
-    simp [belowRaw, hb, hN]
-
-private theorem verify_of_decode {x w : List Bool} {i : LongestCycleInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
+  have h2 : decodeNat [false, true] = 2 := rfl
+  have h3 : 2 < c.length ↔ 3 ≤ c.length := Iff.rfl
+  simp only [checkRaw, check, hgc, hbelow, frameLt_decode hdel, frameLt_decode hw, all2_eq hE hw,
+    hK, h2, Bool.and_eq_true]
+  rw [canonical_iff hw]
+  simp only [decide_eq_true_eq, List.length_cons, Nat.lt_add_one_iff, h3]
+  tauto
 
 /-! ### The verifier is polynomial-time -/
 
--- Adapted from `ConjunctiveBooleanQueryMemNP.polyCheckRaw`, whose `hPair` and `hTakes` give
--- `hMatch` and `hJoined`. `hcount` is the private `polyCount` of `KAnonymityMemNP.lean` with its
--- arguments filled in, and `hgc` composes `isPolyTime_gcCheck` in the same way.
+-- Adapted from `ConjunctiveBooleanQueryMemNP.polyCheckRaw`. `hcount` and `hcanon` use the
+-- multiplicity check as the private `polyCount` and `strip_iff` of `KAnonymityMemNP.lean` do.
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
@@ -419,53 +407,83 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hN := hX.comp hF
   have hE := (hX.comp hA).comp hF
   have hK := (hX.comp hA).comp hA
-  have hgc : IsPolyTime fun s => GraphColoring.Verification.gcCheck (colorInstance (X s))
+  -- Each of the two frames of `delimit a ++ delimit b` occurs twice exactly when `a = b`.
+  have hpair (a b : List Bool) :
+      countCheck true (delimit a ++ delimit b) [true, true] = decide (a = b) := by
+    rw [show delimit a ++ delimit b = ([a, b].map delimit).flatten by simp, countCheck,
+      undelimitBlocks_flatten_delimit]
+    by_cases h : a = b
+    · subst h
+      simp
+    · simp [h, Ne.symm h, List.count_cons]
+  have hcanon : IsPolyTime fun s =>
+      (fun (_ p : List Bool) => decide (normalizeNat p = p)) (firstFrame s) (afterFrame s) := by
+    have h := (polyPair (polyAppend (hA.comp polyDelimit)
+      ((hA.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat).comp
+        polyDelimit)) (polyConst [true, true])).comp (isPolyTime_countCheck true)
+    convert h using 2 with s
+    simp only [Function.comp_apply, hpair, eq_comm]
+  have hcount : IsPolyTime fun s => countCheck false (W s) [true, true] :=
+    (polyPair hW (polyConst [true, true])).comp (isPolyTime_countCheck false)
+  have hgc : IsPolyTime fun s => GraphColoring.Verification.gcCheck
+      (delimit (firstFrame (X s)) ++ (delimit (firstFrame (afterFrame (X s))) ++ firstFrame (X s)))
       (firstFrame (afterFrame (X s))) :=
-    (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair (polyPack hN (polyPack hE hN))
-      hE).comp GraphColoring.Verification.isPolyTime_gcCheck
-  have hBelow : IsPolyTime fun s => belowRaw (firstFrame s) (afterFrame s) := polyNatLt hA hF
-  have hcount : IsPolyTime fun s => Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck
-      false (normFrames (W s)) [true, true] :=
-    (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
-      (hW.comp (Cslib.Complexity.PolynomialEncoding.FrameMap.polyFrameMap normStep normFinish
-        none))
-      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
-      (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
-  have hKle := polyFrameLt hK
-    (polyPack (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) hW)
-  have h3 := polyFrameLt (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
-    [false, true]) hW
-  have hMatch : IsPolyTime fun s => edgeMatchRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF))
-        (polyNatEq (hA.comp hA) (hF.comp hA)))
-      (combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hA))
-        (polyNatEq (hA.comp hA) (hF.comp hF)))
+    (polyPair (polyPack hN (polyPack hE hN)) hE).comp GraphColoring.Verification.isPolyTime_gcCheck
+  have hBelow : IsPolyTime fun s =>
+      (fun N v : List Bool => decide (decodeNat v < decodeNat N)) (firstFrame s) (afterFrame s) :=
+    polyNatLt hA hF
+  have hKle := polyFrameLt hK (polyPack (polyConst []) hW)
+  have h3 := polyFrameLt (polyConst [false, true]) hW
+  have hIs : IsPolyTime fun s => edgeIsRaw (firstFrame s) (afterFrame s) := by
+    have h := combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF))
+      (polyNatEq (hA.comp hA) (hF.comp hA))
+    convert h using 2 with s
+    simp only [edgeIsRaw, Function.comp_apply, Bool.decide_and]
   have hJoined : IsPolyTime fun s => joinedRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
-    polyAnyF hMatch (polyPack (hA.comp hF) (hA.comp hA)) hF
+    combine Bool.or (polyAnyF hIs (polyPack (hA.comp hF) (hA.comp hA)) hF)
+      (polyAnyF hIs (polyPack (hA.comp hA) (hA.comp hF)) hF)
   have hRot : IsPolyTime fun s => afterFrame (W s) ++ delimit (firstFrame (W s)) :=
     polyAppend (hW.comp hA) ((hW.comp hF).comp polyDelimit)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and hgc (polyAllF hBelow hN hW)) hcount) hKle) h3)
-    (polyAll2 hJoined hE hW hRot)
+  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
+    (combine Bool.and (polyAllF hcanon (polyConst []) hW) hcount) hgc) (polyAllF hBelow hN hW))
+    hKle) h3) (polyAll2 hJoined hE hW hRot)
 
--- Adapted from `ConjunctiveBooleanQueryMemNP.polyVerify`.
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable LongestCycleInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-      polyDecodable_nat)
-  have hcert : PolyDecodable Certificate := polyDecodable_list polyDecodable_nat
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+/-- **The verifier.** A polynomial-time test on pairs of bit strings that accepts `(x, w)` exactly
+when `x` decodes to an instance `i` and `w` is the canonical encoding of a vertex list `c` that
+passes `check i c`. -/
+private theorem exists_verifier : ∃ R : List Bool × List Bool → Bool, IsPolyTime R ∧
+    ∀ x w, R (x, w) = true ↔ ∃ i c, bitDecode (α := LongestCycleInstance) x = some i ∧
+      w = bitEncode c ∧ check i c = true := by
+  refine ⟨fun q => (bitDecode (α := LongestCycleInstance) q.1).isSome && checkRaw q.1 q.2, ?_,
+    fun x w => ?_⟩
+  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
+    have hX := polyFirstFrame.comp hu
+    have hinst : PolyDecodable LongestCycleInstance :=
+      polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+        (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+        polyDecodable_nat)
+    refine polyFromRaw (combine Bool.and (hinst _ hX) (polyCheckRaw hX (polyAfterFrame.comp hu)))
+      fun q => ?_
+    obtain ⟨x, w⟩ := q
+    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
+    simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode]
+  · simp only [Bool.and_eq_true, Option.isSome_iff_exists]
+    constructor
+    · rintro ⟨⟨i, hx⟩, h⟩
+      -- The canonicity test reads every frame, so the certificate decodes.
+      obtain ⟨c, hw⟩ : ∃ c : List ℕ, bitDecode w = some c := by
+        have h₁ := h
+        simp only [checkRaw, Bool.and_eq_true] at h₁
+        have h₀ := h₁.1.1.1.1.1.1
+        rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat]
+        unfold allF at h₀
+        cases hb : undelimitBlocks w with
+        | none => simp [hb] at h₀
+        | some bs => exact ⟨_, rfl⟩
+      exact ⟨i, c, hx, (checkRaw_iff hx hw).mp h⟩
+    · rintro ⟨i, c, hx, rfl, hc⟩
+      exact ⟨⟨i, hx⟩, (checkRaw_iff hx (bitDecode_bitEncode c)).mpr ⟨rfl, hc⟩⟩
 
 /-! ### The certificate is short -/
 
@@ -475,7 +493,9 @@ private theorem mem_ends_of_cycleOk {E : List (ℕ × ℕ)} {c : List ℕ} (h : 
   cases c with
   | nil => simp at hv
   | cons a t =>
-    simp only [cycleOk, List.all_eq_true] at h
+    have hrot : (a :: t).rotate 1 = t ++ [a] := by simp [List.rotate_cons_succ]
+    simp only [cycleOk, hrot, List.isEmpty_cons, Bool.not_false, Bool.true_and,
+      List.all_eq_true] at h
     have hfst : ((a :: t).zip (t ++ [a])).map Prod.fst = a :: t :=
       List.map_fst_zip (by simp)
     rw [← hfst] at hv
@@ -489,7 +509,7 @@ private theorem mem_ends_of_cycleOk {E : List (ℕ × ℕ)} {c : List ℕ} (h : 
 /-- **The certificate is short.** A certificate that passes the check is at most `4 (|x| + 1)²`
 bits long on an encoding `x` of the instance. -/
 private theorem length_encode_le {x : List Bool} {i : LongestCycleInstance}
-    (hx : bitDecode x = some i) {c : Certificate} (hc : check i c = true) :
+    (hx : bitDecode x = some i) {c : List ℕ} (hc : check i c = true) :
     (bitEncode c).length ≤ 4 * (x.length + 1) ^ 2 := by
   obtain ⟨n, E, K⟩ := i
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hc
@@ -517,31 +537,28 @@ private theorem length_encode_le {x : List Bool} {i : LongestCycleInstance}
     Nat.mul_le_mul_right _ (by omega)
   nlinarith
 
--- The proof is adapted from `ConjunctiveBooleanQueryMemNP.conjunctiveBooleanQuery_mem_NP`.
+-- The argument follows `ConjunctiveBooleanQueryMemNP.conjunctiveBooleanQuery_mem_NP`.
 /-- **LONGEST CYCLE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem longestCycle_mem_NP :
     longestCycleDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 4 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  obtain ⟨R, hR, hRx⟩ := exists_verifier
+  refine ⟨Polynomial.C 4 * (Polynomial.X + 1) ^ 2, R, hR, fun x => ?_⟩
   simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
     Polynomial.eval_X, Polynomial.eval_one]
-  cases hx : bitDecode (α := LongestCycleInstance) x with
-  | none => simp [longestCycleDec, hx, verify]
-  | some i =>
-    simp only [longestCycleDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, cyc, hnd, hK, h3, hnext, hlast⟩
+  constructor
+  · intro hx
+    cases hd : bitDecode (α := LongestCycleInstance) x with
+    | none => simp [longestCycleDec, hd] at hx
+    | some i =>
+      simp only [longestCycleDec, hd, decide_eq_true_eq] at hx
+      obtain ⟨hw, cyc, hnd, hK, h3, hnext, hlast⟩ := hx
       have hc := check_complete hw hnd hK h3 hnext hlast
-      refine ⟨bitEncode (cyc.map Fin.val), ?_, ?_⟩
-      · exact_mod_cast length_encode_le hx hc
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+      exact ⟨bitEncode (cyc.map Fin.val), by exact_mod_cast length_encode_le hd hc,
+        (hRx x _).mpr ⟨i, _, hd, rfl, hc⟩⟩
+  · rintro ⟨w, -, hv⟩
+    obtain ⟨i, c, hd, -, hc⟩ := (hRx x w).mp hv
+    simpa [longestCycleDec, hd] using check_sound hc
 
 end MetaMathlibExt.Complexity.NPComplete.LongestCycle
