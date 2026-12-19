@@ -35,12 +35,6 @@ open MathlibExt.AlgebraicGeometry.MotivicStandardSchemes
 
 def_wanted finite_correspondence_composition_system (k : Type) [Field k] : CompositionSystem k
 
-/-- All components of an actual scheme graph give its integral transfer cycle. -/
-def_wanted finite_correspondence_graph (k : Type) [Field k]
-    (U X : SmoothScheme k) (f : U ⟶ X) : GraphGeometry f
-
-def_wanted finite_correspondence_graph_system (k : Type) [Field k] : GraphSystem k
-
 /-- Category laws concern the fixed Tor/residue-degree composition and the actual graph cycles. -/
 theorem_wanted finite_correspondence_category_laws (k : Type) [Field k]
     (D : CompositionSystem k) (G : GraphSystem k) : CorrespondenceLaws D G
