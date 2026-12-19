@@ -12,5 +12,5 @@ A **universal torsor** over $X$ is a $T$-torsor of type $\mathrm{id}_M$ under th
 ## Sources
 
 - J.-L. Colliot-Thélène and J.-J. Sansuc, [*La descente sur les variétés rationnelles, II*](https://www.imo.universite-paris-saclay.fr/~jean-louis.colliot-thelene/DescenteII.pdf), *Duke Mathematical Journal* **54** (1987), 375–492, §2.0, (2.0.3)–(2.0.4), p. 408.
-- O. Wittenberg, [*Rational points and zero-cycles on rationally connected varieties over number fields*](https://arxiv.org/pdf/1604.08543v1), survey, arXiv:1604.08543v1, §3.3.1, pp. 19–20, including (3.3) and the definition before Proposition 3.6.
+- O. Wittenberg, [*Rational points and zero-cycles on rationally connected varieties over number fields*](https://arxiv.org/pdf/1604.08543v3), survey, arXiv:1604.08543v3, §3.3.1, pp. 19–20, including (3.3) and the definition before Proposition 3.6.
 - D. Harari and A. N. Skorobogatov, [*Non-abelian cohomology and rational points*](https://doi.org/10.1023/A:1014348315066), *Compositio Mathematica* **130** (2002), 241–273, the paragraph following Corollary 3.10, p. 258, for the elementary obstruction.
