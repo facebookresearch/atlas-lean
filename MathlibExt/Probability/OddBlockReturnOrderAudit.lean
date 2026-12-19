@@ -57,14 +57,13 @@ private theorem gram {I : Type*} [Fintype I] (M : Matrix I I ℝ) : (Mᴴ*M).tra
     simpa using (mul_self_eq_zero.mp v)
   · rintro rfl; simp
 
-/-- **Two pooled return readings at long odd block sizes detect all one-step order effects.**
-Let two symmetric finite-state transition tables run in blocks of odd lengths $2m+3$
-and $2n+3$. Compare four-block schedules: first two blocks of each type together, then
-two alternating pairs. Only total diagonal mass is read, not the endpoint table or the
-starting site; dividing by the state count gives the uniform-start return chance. The
-readings coincide exactly when the underlying one-step matrices commute. No spectral
-positivity or invertibility is assumed, so a block may retain negative or zero modes.
-The matrix identity also holds for real symmetric weights not normalized as probabilities.
+-- Reading: for two symmetric transition tables run in blocks of these odd lengths, the two
+-- traces are the total return mass of the pooled schedule and of the alternating schedule.
+/-- **A trace test on odd powers detects whether two real symmetric matrices commute.**
+Let $A$ and $B$ be real symmetric matrices indexed by a finite type, let $m, n$ be natural
+numbers, and put $k = 2m+3$, $l = 2n+3$, $C = A^k$, $D = B^l$. Then
+$\operatorname{tr}(CCDD) = \operatorname{tr}(CDCD)$ if and only if $AB = BA$. No positivity or
+invertibility is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan describes random walks using transition
