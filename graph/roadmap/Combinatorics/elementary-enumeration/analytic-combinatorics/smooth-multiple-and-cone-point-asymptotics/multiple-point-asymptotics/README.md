@@ -29,3 +29,4 @@ Local intersections, normal-torus residues and saddle expansions for multivariat
 - [Stationary parameters for the simplex phase](stationary-parameters-for-the-simplex-phase.md)
 - [Radical ideals of independent sheet equations](radical-ideals-of-independent-sheets.md)
 - [Local ideal membership after deleting a circuit element](circuit-deletion-ideal-membership.md)
+- [Holomorphic chart for a transverse hypersurface cut](holomorphic-chart-for-a-transverse-hypersurface-cut.md)
