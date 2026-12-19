@@ -21,7 +21,7 @@ Finitary call-by-value PCF over Booleans and unit with exceptions, algebraic eff
 - [Multi-step reduction](steps.md)
 - [Programs of Boolean PCF](is-program.md)
 - [Boolean PCF and its reachability problem](boolean-pcf-and-its-reachability-problem.md)
-- [Reachability for Boolean PCF with algebraic effects is undecidable](reachability-with-algebraic-effects-undecidable.md)
+- [Algebraic effects in Boolean PCF](algebraic-effects/README.md)
 - [Expressions of Boolean PCF with Boolean references](boolean-reference-expressions.md)
 - [Typing of Boolean PCF with Boolean references](boolean-reference-typing.md)
 - [Store reduction for Boolean PCF with Boolean references](boolean-reference-reduction.md)
