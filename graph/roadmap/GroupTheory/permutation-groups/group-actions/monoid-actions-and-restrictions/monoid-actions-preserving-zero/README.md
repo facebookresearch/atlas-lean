@@ -4,7 +4,7 @@ A monoid $M$ with absorbing zero acts with zero on a set $X$ with a distinguishe
 
 ## Idea
 
-Every scalar fixes one distinguished point, the zero of the space. The zero scalar does more: it sends every point to that distinguished point.
+For left multiplication of a monoid with zero on itself, the two laws are $a0=0$ and $0a=0$. In a module over a ring, every scalar fixes the zero vector, but multiplying by zero sends every vector there. On a pointed set $X$, that constant map is bijective only if $X=\{0_X\}$, so the [bijectivity theorem for nonzero scalars](../bijectivity-of-nonzero-scalar-actions/bijectivity.md) cannot include zero in general.
 
 Source: Mathlib, [`MulActionWithZero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Defs.lean#L185 "MulActionWithZero").
 
