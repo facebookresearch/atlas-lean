@@ -2,7 +2,7 @@
 
 Let $A$ be a complex abelian variety of dimension $g \ge 1$ with a principal
 [polarization](../../polarization.md) $L$. Let $\mathfrak{S}_g$ be the
-[Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/upper-half-space.md),
+[Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md),
 and for $\Omega \in \mathfrak{S}_g$ let
 
 $$\theta_\Omega(z) = \sum_{n \in \mathbb{Z}^g} \exp\bigl(i \pi\, {}^t n \Omega n + 2 i \pi\, {}^t n
@@ -27,12 +27,12 @@ This node is still to be broken down. A good expansion states and links:
   $\mathfrak{S}_g$ as in
   [Period matrices of principally polarized complex abelian varieties](../../theta-height/period-matrices.md);
 - the matrices reduced in the sense of Siegel and
-  [Siegel's fundamental domain](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/fundamental-domain.md).
+  [Siegel's fundamental domain](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/fundamental-domain.md).
 
 ## Depends on
 
 - [Polarization](../../polarization.md), for principal polarizations
-- [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/upper-half-space.md)
+- [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/upper-half-space.md)
 - [The exponential and the lattice of periods of a complex abelian variety](exponential-and-lattice-of-periods.md),
   for $T_A$ and $\Gamma_A$
 

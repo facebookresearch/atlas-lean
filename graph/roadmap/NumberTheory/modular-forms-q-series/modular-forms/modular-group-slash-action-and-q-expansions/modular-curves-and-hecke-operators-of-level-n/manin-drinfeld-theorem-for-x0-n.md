@@ -13,7 +13,7 @@ integer multiple of $\{0, \infty\}$ is the class of a closed path on $X_0(N)$.
 - [Hecke operators $T_p$ on modular symbols](hecke-operators-on-modular-symbols.md), for $T_p$ preserving $H_1(X_0(N), \mathbb{Q})$
 - [Hecke operators are adjoint under the period pairing](hecke-operators-and-the-period-pairing.md), so that the eigenvalues of $T_p$ on $H_1(X_0(N), \mathbb{R})$ are those of $T_p$ on $S_2(\Gamma_0(N))$
 - [The symbol $(1 + p - T_p)\{\alpha, \infty\}$ is integral](one-plus-p-minus-tp-of-a-cusp-symbol.md), for a prime $p \equiv 1 \pmod N$
-- [Ramanujan bound for the Hecke eigenvalues of weight two](../hecke-theory-eisenstein-series-newforms-congruences/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md), for $p + 1$ not an eigenvalue of $T_p$, so that $1 + p - T_p$ is invertible on $H_1(X_0(N), \mathbb{Q})$
+- [Ramanujan bound for the Hecke eigenvalues of weight two](../../hecke-theory-eisenstein-series-newforms-congruences/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md), for $p + 1$ not an eigenvalue of $T_p$, so that $1 + p - T_p$ is invertible on $H_1(X_0(N), \mathbb{Q})$
 
 The rest of its proof is that of the source below: for a prime $p \equiv 1 \pmod N$, the symbol
 $(1 + p - T_p)\{\alpha, \infty\}$ is integral, so $\{\alpha, \infty\}$ is rational, and
