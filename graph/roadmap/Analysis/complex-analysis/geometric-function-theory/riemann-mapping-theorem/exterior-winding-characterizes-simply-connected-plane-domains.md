@@ -17,7 +17,7 @@ Here a cycle is represented by a finite integer sum of closed piecewise $C^1$ pa
 ## Proof depends on
 
 - [Exponential sheaf sequence and the first Chern class](../../../../AlgebraicGeometry/hodge-theory/algebraic-cycles-and-lefschetz/exponential-sheaf-sequence-and-first-chern-class.md): obtain a single-valued holomorphic logarithm of $z-p$ on the simply connected domain.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): identify the derivative of that logarithm with the winding integrand.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): identify the derivative of that logarithm with the winding integrand.
 - [Fundamental theorem of contour integration](../../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): integrate the primitive’s derivative along the closed paths representing the cycle.
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md): transport the disc contraction to the proper domain using the inverse Riemann map.
 

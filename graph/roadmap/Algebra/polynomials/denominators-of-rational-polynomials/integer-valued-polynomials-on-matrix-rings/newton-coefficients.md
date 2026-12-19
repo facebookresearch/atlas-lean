@@ -21,7 +21,7 @@ Match the coefficients in the successive monic Newton basis used in Peruginelli,
 
 ## Related results
 
-- [Newton form of the interpolating polynomial](../../../../Analysis/numerical-analysis/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md)
+- [Newton form of the interpolating polynomial](../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/newton-form-of-the-interpolating-polynomial.md)
 
 ## Sources
 

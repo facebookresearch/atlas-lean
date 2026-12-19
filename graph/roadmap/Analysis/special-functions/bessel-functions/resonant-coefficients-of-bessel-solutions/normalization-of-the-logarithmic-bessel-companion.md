@@ -12,7 +12,7 @@ The two coefficient series are analytic at zero. In recurrence formulas, coeffic
 
 ## Depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Bessel function of the first kind](../bessel-j.md)
 - [Taylor Series](../../../complex-analysis/several-complex-variables/rings-of-convergent-power-series/taylor-series.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)

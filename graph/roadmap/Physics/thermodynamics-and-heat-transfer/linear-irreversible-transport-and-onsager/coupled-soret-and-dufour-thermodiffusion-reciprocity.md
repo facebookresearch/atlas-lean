@@ -33,7 +33,7 @@ Direct binary-mixture application of Onsager reciprocity tying Fick's diffusion 
 - [Local entropy balance and bilinear entropy production in multicomponent continua](local-entropy-balance-and-bilinear-dissipation.md)
 - [Linear phenomenological transport laws and second-law positive semidefiniteness](linear-phenomenological-transport-and-positive-semidefiniteness.md)
 - [Onsager–Casimir reciprocal relations for linear transport coefficients](onsager-casimir-reciprocal-relations.md)
-- [Fick's first law](../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/fick-flux.md)
+- [Fick's first law](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/fick-flux.md)
 
 ## Proof depends on
 

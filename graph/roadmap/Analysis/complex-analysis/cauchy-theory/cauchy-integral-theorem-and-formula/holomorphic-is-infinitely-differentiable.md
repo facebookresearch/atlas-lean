@@ -10,7 +10,7 @@ Let $G \subseteq \mathbb{C}$ be a region (a connected open set) and let $f : G \
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the subspace $G$.
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): coordinate differentiation of the real components where the derivatives exist.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): coordinate differentiation of the real components where the derivatives exist.
 
 ## Expansion
 
