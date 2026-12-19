@@ -19,7 +19,7 @@ This page asserts no correctness guarantee or running-time bound for the procedu
 
 - [LWE with a prescribed secret distribution](../small-and-sparse-secret-lwe/lwe-with-a-secret-distribution.md)
 - [Direct secret recovery from a trained LWE model](direct-secret-recovery.md)
-- [Residual test for LWE secret candidates](residual-test-for-lwe-secret-candidates.md)
+- [Residual spread for an LWE secret candidate](lwe-candidate-residual-spread.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
 
 ## Proof depends on
