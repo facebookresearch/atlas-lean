@@ -17,10 +17,8 @@ is holomorphic on $V'$. The boundary integral uses the counterclockwise orientat
 - [Circle integrals of functions with simple poles](../../../cauchy-theory/residue-theorem/circle-integral-eq-sum-residue-of-simple.md): the one-variable residue formula sums the simple principal parts of the weighted logarithmic derivative, with residues equal to multiplicity times the weight.
 - [Newton's identities for absolutely summable sequences](../../../../sequences-and-series/power-series/newton-s-identities-for-summable-sequences/ramanujan-part1-ch3-entry11-corollary-ne-2.md): pad the finite root list with zeros: Newton’s identities recover the elementary symmetric functions from the power sums.
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): parametrize the fixed circle and work near one parameter; on a compact parameter neighborhood times the circle the denominator stays away from zero and the parameter derivative is bounded.
-
-## Expansion
-
-Attach the local residue calculation in the weighted argument principle (Theorem B.25, p. 212) and holomorphic parameter differentiation under the zero-free contour (p. 172).
+- [Weighted logarithmic residue at a slice zero](weighted-logarithmic-residue-at-a-slice-zero.md): each distinct zero contributes its multiplicity times its power, even when the weight cancels the pole.
+- [Holomorphic differentiation of a fixed-circle logarithmic moment](holomorphic-differentiation-of-a-fixed-circle-logarithmic-moment.md): the fixed-circle integral is holomorphic in the parameters without any regularity assumption on the root labels.
 
 ## Sources
 
