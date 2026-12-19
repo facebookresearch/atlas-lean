@@ -8,12 +8,21 @@ $$
 
 ## Depends on
 
-- [Heat-kernel solution](../heat-solution.md)
+- [Heat-kernel solution](../../parabolic-equations/heat-equation/heat-solution.md)
 
 ## Proof depends on
 
-- [The one-dimensional heat solution as a heat-kernel convolution](../heat-solution-eq-kernel.md)
+- [The one-dimensional heat solution as a heat-kernel convolution](../../parabolic-equations/heat-equation/heat-solution-eq-kernel.md)
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+
+## Expansion
+
+A good expansion links:
+
+- [The one-dimensional heat solution as a heat-kernel convolution](../../parabolic-equations/heat-equation/heat-solution-eq-kernel.md), for the integral formula at time $kt$;
+- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md), for $\int_{\mathbb R}e^{-cz^2}\,dz=\sqrt{\pi/c}$;
+- completing the square in the exponent: $e^{-(x-y)^2/(4kt)}e^{-ay^2}=e^{-ax^2/d}e^{-c(y-x/d)^2}$ with $c=d/(4kt)$ (no page yet);
+- the first two Gaussian moments, $\int_{\mathbb R}ze^{-cz^2}\,dz=0$ and $\int_{\mathbb R}z^2e^{-cz^2}\,dz=\frac1{2c}\sqrt{\pi/c}$ for $c>0$ (no page yet).
 
 ## Sources
 
