@@ -15105,7 +15105,7 @@
   "Mathlib/NumberTheory/SiegelsLemma": {"to": "NumberTheory/diophantine-approximation", "title": "Siegel's lemma"},
   "Mathlib/NumberTheory/SmoothNumbers": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Smooth numbers"},
   "Mathlib/NumberTheory/SumFourSquares": {"to": "NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares", "title": "Lagrange's four-square theorem"},
-  "Mathlib/NumberTheory/SumPrimeReciprocals": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "The convergence threshold for prime power sums"},
+  "Mathlib/NumberTheory/SumPrimeReciprocals": {"to": "NumberTheory/distribution-of-primes/prime-number-theorem", "title": "The convergence threshold for real powers of primes"},
   "Mathlib/NumberTheory/SumTwoSquares": {"to": "NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares", "title": "Sum of two squares theorem"},
   "Mathlib/NumberTheory/Transcendental/Lindemann/AnalyticalPart": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Lindemann–Weierstrass theorem"},
   "Mathlib/NumberTheory/Transcendental/Liouville": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Liouville numbers and transcendental approximation"},

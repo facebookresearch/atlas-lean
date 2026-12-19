@@ -1,4 +1,4 @@
-# The convergence threshold for prime power sums
+# The convergence threshold for real powers of primes
 
 For a real number $r$, the family $(p^r)_{p\text{ prime}}$ is summable in $\mathbb R$ if and only if $r<-1$.
 
