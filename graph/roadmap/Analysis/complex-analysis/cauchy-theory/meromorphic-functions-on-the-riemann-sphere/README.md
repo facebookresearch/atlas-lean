@@ -33,3 +33,4 @@
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
 - [Runge approximation on open plane sets](runge-exhaustions/README.md)
+- [Mergelyan’s polynomial approximation theorem](mergelyan-approximation-on-a-compact-plane-set.md)
