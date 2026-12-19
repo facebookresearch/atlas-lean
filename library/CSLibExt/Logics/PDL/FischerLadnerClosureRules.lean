@@ -28,8 +28,8 @@ and test.
 
 The proof proceeds by mutual structural induction on formulas and programs, matching the mutual
 recursion of `fischerLadnerClosure.fl` and `fischerLadnerClosure.b`. For `b α ψ`, all six rules
-preserve membership in `b α ψ` except that peeling the outermost box `[α]ψ` lands in `b α ψ ∪ {ψ}`,
-which stays inside `fl ([α]ψ) = b α ψ ∪ fl ψ`.
+preserve membership in `b α ψ` except box peeling: the body of any box in `b α ψ` is either in
+`b α ψ` or equal to the continuation `ψ`, so it stays inside `fl ([α]ψ) = b α ψ ∪ fl ψ`.
 
 A. Platzer states the least-closed-set characterization in Definition 1 (pp. L25.1–L25.2) in a
 diamond presentation with primitive connectives `¬`, `∨`, and `⟨·⟩`, and proves it for a tableau
@@ -41,8 +41,8 @@ and `[·]`, and the characterization is derived here directly from the recursive
 
 * [A. Platzer, *Lecture Notes on Theory of Dynamic Logic*, 15-816 Lecture 25, April 27, 2010
   (Definition 1, pp. L25.1–L25.2, and Lemma 6(3), pp. L25.5–L25.6)][platzer2010dltheo]
-* D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–194,
-  clauses (a)–(i) and Lemmas 6.1–6.2 (closure under the rules) (not read; unverified).
+* [D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic* (§6.1, pp. 191–194, clauses (a)–(i) and
+  Lemmas 6.1–6.2)][harel2000dynamic] (closure under the rules) (not read; unverified).
 -/
 
 @[expose] public section
@@ -463,8 +463,8 @@ Sources:
 - [A. Platzer, *Lecture Notes on Theory of Dynamic Logic*, 15-816 Lecture 25, April 27, 2010
   (Definition 1, pp. L25.1–L25.2, and Lemma 6(3), pp. L25.5–L25.6)][platzer2010dltheo] (the least
   closed set, in a diamond presentation).
-- D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–194,
-  clauses (a)–(i) and Lemmas 6.1–6.2 (closure under the rules) (not read; unverified). -/
+- [D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic* (§6.1, pp. 191–194, clauses (a)–(i) and
+  Lemmas 6.1–6.2)][harel2000dynamic] (closure under the rules) (not read; unverified). -/
 public theorem isLeast_fischerLadnerClosure (φ : Formula Atom Label) :
     IsLeast
       { S : Set (Formula Atom Label) |
