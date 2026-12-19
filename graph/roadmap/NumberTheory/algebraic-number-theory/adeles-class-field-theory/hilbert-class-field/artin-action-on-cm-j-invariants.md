@@ -54,5 +54,7 @@ law, then identifies the Galois action with the Artin map.
   closed field (over $\mathbb{Q}(i)$, whose class group is trivial, $y^2 = x^3 - x$ and $y^2 = x^3 - 3x$
   both have complex multiplication by $\mathbb{Z}[i]$ but are not isomorphic). Milne proves it for
   $\mathbb{C}$ only: "We omit the proof of the general case, although this is a key point."
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this result, as `GroundTheory.Global.Elliptic.hilbertClassFieldArtinEquiv_apply_j`.
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, as `GroundTheory.Global.Elliptic.hilbertClassFieldArtinEquiv_apply_j`.

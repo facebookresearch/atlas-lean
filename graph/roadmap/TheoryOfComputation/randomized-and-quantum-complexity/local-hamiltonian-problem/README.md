@@ -35,6 +35,8 @@
 - [Hamiltonian as a sum over term positions](hamiltonian-eq-sum-embed-term.md)
 - [Ideal POVM test of a 2-local Hamiltonian instance](ideal-accept-prob-embed-term-eq-one-sub.md)
 - [The 2-local Hamiltonian problem is QMA-complete](local-hamiltonian-qma-complete.md)
+- [Parallel Repetition Count](parallel-repetition-count.md)
+- [Parallel Repetition Threshold](parallel-repetition-threshold.md)
 
 - [Quantum PCP conjecture](quantum-pcp-conjecture.md)
 - [The NLTS Theorem: Low-Energy States of Code Hamiltonians](no-low-energy-trivial-states/README.md)
