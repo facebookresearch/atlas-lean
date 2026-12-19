@@ -8,6 +8,7 @@
 - [Homogeneous Component aeval X add C](homogeneous-component-aeval-x-add-c.md)
 - [Support aeval X add C subset](support-aeval-x-add-c-subset.md)
 - [Total Degree aeval X add C](total-degree-aeval-x-add-c.md)
+- [Truncating multivariate power series on finite sets of monomials](truncation-on-finite-sets-of-monomials/README.md)
 - [Bij On aeval X add C of is Lower Set](bij-on-aeval-x-add-c-of-is-lower-set.md)
 - [Constant units and reduced multivariate polynomial rings](units-and-nilpotents-in-multivariate-polynomials/README.md)
 - [Homogeneity from scaling on the integer grid](is-homogeneous-of-forall-eval-int-cast-m.md)
