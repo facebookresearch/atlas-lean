@@ -19,6 +19,10 @@ Let $\beta(n,m)$ denote the least nonnegative integer $b$ for which the homogene
 
 - The finite generation and grading of the invariant ring are the inputs for the existence of the minimum (Derksen and Makam, §1.1, p. 45).
 
+## Expansion
+
+Supply finite generation of this invariant algebra over every infinite field, not just the definition of finite generation. Separately show that the linear substitutions preserve the grading and that every homogeneous component of a fixed polynomial is fixed. Pass from a finite generating set to homogeneous generators and then justify taking the minimum of the nonempty set of degree bounds.
+
 ## Sources
 
 - Harm Derksen and Visu Makam, [*Polynomial degree bounds for matrix semi-invariants*](https://doi.org/10.1016/j.aim.2017.01.018), *Advances in Mathematics* **310** (2017), 44–63, [journal copy on Derksen’s website](https://hderksen.sites.northeastern.edu/files/2020/12/A.I.a.54.pdf), §1.1 and Definition 1.1, p. 45, for the action, grading and least degree bound. The definition there uses invariants of bounded degree; the homogeneous convention uses the indicated grading.

@@ -13,6 +13,8 @@ $$\beta(n,m)\le m n^4.$$
 
 ## Proof depends on
 
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
+- Graded scalar extension of the invariant algebra: identify $R_K(n,m)\otimes_K\overline K$ with $R_{\overline K}(n,m)$ degree by degree, where the subscript records the field used for the polynomials and the acting group. This is a separate prerequisite for the final field extension step (Derksen and Makam, p. 53).
 - [Equal-degree parameters for the left–right invariant ring](equal-degree-parameters.md), after passing to an algebraic closure and for $n\ge2$.
 - [Krull dimension equals transcendence degree](../../../local-rings/units-residues-dimension-and-depth-of-local-ring/ring-krull-dim-eq-to-enat-trdeg-of-finit.md), for the dimension estimate on the finite-type domain of invariants.
 - [Nonzero free modules are faithfully flat](../../../modules/flat-modules-and-exact-tensor-products/nonzero-free-modules-are-faithfully-flat.md), for extension to an algebraic closure.
@@ -21,7 +23,7 @@ $$\beta(n,m)\le m n^4.$$
 
 ## Expansion
 
-For $n=1$, verify that the action is trivial and the least generating degree is one. Over an algebraically closed field with $n\ge2$, set $D=n(n-1)$ and $r=\dim R(n,m)$ (Krull dimension). Use the parameter bound with both terms $r(D-1)$ and $D$, and bound $r$ by the number $mn^2$ of entry variables. For a general characteristic-zero field, identify the graded invariant algebra over its algebraic closure with the scalar extension of $R(n,m)$. Descend generation in bounded degree, not a chosen system of parameters.
+For $n=1$, verify that the action is trivial and the least generating degree is one. Over an algebraically closed field with $n\ge2$, set $D=n(n-1)$ and $r=\dim R(n,m)$ (Krull dimension). Use the parameter bound with both terms $r(D-1)$ and $D$, and bound $r$ by the number $mn^2$ of entry variables. For a general characteristic-zero field, first establish the graded identification above, including that passing from $K$-points of the acting group to $\overline K$-points gives the correct fixed spaces. Check that the subalgebra generated in bounded degree extends to the corresponding subalgebra over $\overline K$. Only then use faithful flatness to descend surjectivity of the inclusion, not a chosen system of parameters.
 
 ## Sources
 
