@@ -143,9 +143,14 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 raw bits is the new rule here. -/
 def report (z : ℕ × ℕ) : Option Bool := if z.1 = z.2 then none else some (decide (z.1 < z.2))
 
-/-- **Pair score.** Average a function of the two consecutive return counts against their
-product law, justified by the finite-path factorization. Indicators count reports; the sum
-of the two durations counts the full cost, including unsuccessful comparisons.
+/-- **Pair score.** For a real function $f$ of two return counts, the sum
+$\sum_{(i,j)} w(i)\,w(j)\,f(i,j)$ over all pairs of nonnegative integers, with $w$ the
+first-return weights `weight a b`. It is an expectation, namely the mean of $f$ over two
+consecutive completed excursions started at zero (via the factorization `regenerate`), when
+$0\le a\le1$ and $0<b\le1$ (so that $w$ sums to one, by `law`) and the family
+$w(i)\,w(j)\,f(i,j)$ is summable. For a nonsummable family the value is $0$ (the convention of
+Lean's `tsum`) and carries no expectation meaning. Indicators of a report and the sum of the two
+durations are the instances evaluated in `pair`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, p. 167, discusses independent bits. This average uses the integer-valued excursion law of
@@ -204,9 +209,11 @@ theorem pair (a b : ℝ) (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 1) :
   · ring
 
 /-- **Stopped cylinder sum at a specified attempt.** After a prescribed list of completed
-excursions, sum over exactly $j$ further tied pairs and then one scored pair. Each summand is
-weighted by the actual Markov mass of the whole encoded path, including the prescribed past.
-No independence between pair duration and success within a pair is required.
+excursions, sum over exactly $j$ further tied pairs and then one scored pair. The pairs are
+fresh: the first new pair is made of the two completed excursions right after the past, and no
+excursion of the past is paired with a new one. Each summand is $f$ of the scored pair times the
+actual Markov mass, started at zero, of the whole encoded path, including the prescribed past.
+Each sum is a `tsum`, hence $0$ for a nonsummable family.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, p. 167, skips iid equal pairs. This stopped cylinder sum is for excursions of a two-state
@@ -230,12 +237,14 @@ private lemma factor (a b : ℝ) (ha : a ∈ Set.Icc 0 1) (hb : b ∈ Set.Ioc 0 
       List.prod_nil,mul_one,← sq,tsum_mul_right,tsum_mul_left,(law a b ha hb).2.2.tsum_eq]; ring
 
 /-- **Retry until a strict order: fairness, termination and transition cost.** Suppose
-$0<a\le1$, $0<b\le1$, and $a+b<2$ (so the deterministic alternating chain is excluded).
-For every finite past of completed returns, the mass of paths that reach trial $j$ (numbered
-from zero) is the mass of that past times $T^j$; its limit is zero. Summing first-success
-cylinders gives half the past's mass for each bit. Thus the next bit is fair even after a
-specified completed history. Starting at zero, summing the duration of each *reached* pair
-gives expected transitions $2(1+a/b)/(1-T)$ per emitted bit; failed pairs are not free.
+$0<a\le1$, $0<b\le1$, and $a+b<2$ (so the deterministic alternating chain is excluded), and
+let $T=(1-a)^2+a^2b/(2-b)$; then $0\le T<1$. The statements below are about the cylinder sums
+`reached`, in which pairing restarts with a fresh pair right after a finite past of completed
+returns; they say nothing about an extractor that pairs an unpaired excursion of the past with
+a later one. For every such past of mass $m$ (its path mass started at zero), the mass of paths
+that reach fresh trial $j$ (numbered from zero) is $mT^j$, which tends to zero, and the
+first-success cylinders for each bit sum over $j$ to $m/2$. With the empty past, the durations
+of both excursions of each reached pair, summed over $j$, give $2(1+a/b)/(1-T)$ transitions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, pp. 167–168, gives an iid-bit pairing example and a definition of deterministic

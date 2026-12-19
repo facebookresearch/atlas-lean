@@ -69,4 +69,27 @@ theorem boundary (a b : ℝ) :
     simp_rw [he]; simp
   · rcases k with _|(_|k) <;> simp [weight]
 
+-- Restart after the completed excursion `[0]` at $a=1/2$, $b=1$: `retry` pairs two fresh
+-- excursions after it, so each bit gets mass $(1-a)/2=1/4$, half of the past's mass $1/2$.
+example (bit : Bool) : HasSum (fun j ↦ reached (1/2 : ℝ) 1
+    (fun z ↦ if report z = some bit then 1 else 0) j [0]) (1/4) := by
+  have B := retry (1/2 : ℝ) 1 (by constructor <;> norm_num) (by constructor <;> norm_num)
+    (by norm_num)
+  convert (B.2.2.1 [0]).2.2 bit using 1
+  norm_num [path, encode]
+
+-- Continuation, which `retry` does not cover: pairing the pending `0` with the next excursion
+-- already emits `true` with mass $1/2$ given the past (a later tie, also of mass $1/2$, then
+-- retries fairly), so `true` would get $3/4$ in total, not $1/2$.
+example : (∑' k : ℕ, weight (1/2 : ℝ) 1 k * (if report (0, k) = some true then 1 else 0)) =
+    1/2 := by
+  rw [tsum_eq_single 1]
+  · norm_num [weight, report]
+  · intro k hk; rcases k with _ | _ | k <;> simp_all [weight, report]
+
+-- A successful report followed by an incomplete trailing excursion: decoding keeps the two
+-- completed returns of the reported pair and drops the trailing run of ones.
+example : decode 0 (encode [0, 2] ++ [true, true]) = [0, 2] ∧ report (0, 2) = some true := by
+  decide
+
 end ExcursionOrderExtractionTest
