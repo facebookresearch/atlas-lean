@@ -2,7 +2,7 @@
 
 Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functions, irrationality and linear independence of constants.
 
-- [Gelfond–Schneider theorem](gelfond-schneider-theorem/README.md)
+- [Hilbert's seventh problem: the Gelfond–Schneider theorem](gelfond-schneider-theorem/README.md)
 - [Irrationality of arithmetic series](irrationality-of-arithmetic-series/README.md)
 - [Irrationality criteria and denominator control](irrationality-criteria-and-denominators/README.md)
 - [Lindemann–Weierstrass theorem](lindemann-weierstrass-theorem/README.md)

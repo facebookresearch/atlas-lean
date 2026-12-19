@@ -13,5 +13,5 @@
 - [Finitely generated ring of invariants](invariants-fg.md)
 - [Two minimal generating sets for multisymmetric polynomials](minimal-generators-for-multisymmetric-polynomials.md)
 - [Hilbert's fourteenth problem for linear algebraic groups](invariant-rings-finitely-generated.md)
-- [Rings of invariants of linear algebraic groups need not be finitely generated](invariant-rings-finitely-generated-refut.md)
+- [Hilbert's fourteenth problem: finiteness of rings of invariants](hilbert-s-fourteenth-problem/README.md)
 - [Groups with large Noether number](groups-with-large-noether-number/README.md)

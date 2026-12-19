@@ -17,15 +17,15 @@ Extending the rational case $K = \mathbb{Q}$ to an arbitrary number field $K$ re
 
 ## Depends on
 
-- [Hasse–Minkowski theorem for zeros of rational quadratic forms](../../../quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-zero.md)
-- [Hasse norm theorem for cyclic extensions](../../../algebraic-number-theory/adeles-class-field-theory/hasse-norm-theorem.md)
-- [Hasse principle for H² of the multiplicative group of a number field](../../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/hasse-principle-for-h2.md)
+- [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md)
+- [Hasse norm theorem for cyclic extensions](../../algebraic-number-theory/adeles-class-field-theory/hasse-norm-theorem.md)
+- [Hasse principle for H² of the multiplicative group of a number field](../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/hasse-principle-for-h2.md)
 
 ## Proof depends on
 
-- [Hasse–Minkowski theorem for zeros of rational quadratic forms](../../../quadratic-forms-sums-of-squares/hasse-minkowski/hasse-minkowski-for-zero.md)
-- [Hasse norm theorem for cyclic extensions](../../../algebraic-number-theory/adeles-class-field-theory/hasse-norm-theorem.md)
-- [Chebotarev density theorem](../../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md)
+- [Hasse–Minkowski theorem for zeros of rational quadratic forms](hasse-minkowski-for-zero.md)
+- [Hasse norm theorem for cyclic extensions](../../algebraic-number-theory/adeles-class-field-theory/hasse-norm-theorem.md)
+- [Chebotarev density theorem](../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md)
 
 ## Sources
 

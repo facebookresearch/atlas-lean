@@ -5,7 +5,7 @@ Representations by quadratic forms: sums of two, three and four squares, binary 
 - [Sums of squares and representation numbers](sums-of-squares/README.md)
 - [Binary and higher quadratic forms](binary-quaternary-forms/README.md)
 - [Waring's problem and figurate numbers](waring-figurate/README.md)
-- [Hasse–Minkowski](hasse-minkowski/README.md)
+- [Hilbert's eleventh problem: the Hasse–Minkowski theorem](hasse-minkowski/README.md)
 - [Oppenheim conjecture](oppenheim-conjecture/README.md)
 - [Pencils of quadrics](pencils-of-quadrics/README.md)
 - [Quadratic packing polynomials](quadratic-packing-polynomials/README.md)
