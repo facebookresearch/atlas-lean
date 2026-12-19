@@ -11,3 +11,7 @@ Universal consistency of local averaging classifiers (Stone, k-NN, kernel and hi
 - [Strong universal consistency of the k-nearest-neighbor rule](strong-universal-consistency-of-k-nearest-neighbors.md)
 - [Strong universal consistency of the moving-window kernel classifier](strong-consistency-of-kernel-classification-rule.md)
 - [Universal Bayes consistency in metric spaces via nearest-neighbor compression](universal-bayes-consistency-in-metric-spaces.md)
+- [Samworth's regularity conditions for nearest neighbour regret](samworth-nearest-neighbour-regularity-conditions.md)
+- [Samworth's linear margin bound](samworth-linear-margin-bound.md)
+- [Samworth's local vote-bias coefficient](samworth-local-vote-bias-coefficient.md)
+- [Samworth's boundary-integral regret constants](samworth-boundary-integral-regret-constants.md)
