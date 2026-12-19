@@ -57,12 +57,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted multipleChoiceBranching_mem_NP :
     multipleChoiceBranchingDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MULTIPLE CHOICE BRANCHING.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND11]. -/
-public theorem_wanted satDec_polyManyOneRed_multipleChoiceBranching :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipleChoiceBranchingDec
-
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceBranching
