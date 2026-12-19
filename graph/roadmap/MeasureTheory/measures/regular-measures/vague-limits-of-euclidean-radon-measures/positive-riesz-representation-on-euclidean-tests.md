@@ -19,8 +19,8 @@ The measure is taken on Borel sets. No global uniform-norm bound on $L$ or finit
 ## Proof depends on
 
 - [Compact-by-compact bounds on vector tests](../radon-representation-on-vector-tests/compact-by-compact-bounds-on-vector-tests.md): with $m=1$, a positive functional is bounded on the tests supported in each compact set, by comparison with a cutoff equal to one there.
-- [Radon representation with a unit vector density](../radon-representation-on-vector-tests/unit-density-representation-on-vector-tests.md): with $m=1$ it gives $L(f)=\int f\sigma\,d\mu$ with $|\sigma|=1$ almost everywhere, and positivity forces $\sigma=1$ almost everywhere.
-- [Urysohn's lemma](../../../../Topology/general-topology/urysohn-lemma.md): the cutoffs, and for uniqueness a test equal to one on a compact set and supported in a given open set.
+- [Radon representation with a unit vector density](../radon-representation-on-vector-tests/unit-density-representation-on-vector-tests.md): for $n\ge1$ and $m=1$ it gives $L(f)=\int f\sigma\,d\mu$ with $|\sigma|=1$ almost everywhere. Ruling out a negative sign on a set of positive measure requires testing positivity with a cutoff near a compact subset of that set.
+- [Urysohn's lemma](../../../../Topology/general-topology/urysohn-lemma.md): for $K\subset U$ compact in an open set, first choose a bounded open $V$ with $K\subset V$ and $\overline V\subset U$. Separate $K$ from $V^c$ so even the closure of the nonzero set lies in $U$.
 
 ## Sources
 
