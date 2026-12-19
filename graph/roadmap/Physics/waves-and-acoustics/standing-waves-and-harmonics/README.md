@@ -22,3 +22,5 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Sine series for a unit string plucked at one third of its length](one-third-pluck-of-a-unit-string.md)
 - [Fixed-end string with linearly increasing initial velocity](fixed-end-string-with-linearly-increasing-initial-velocity.md)
 - [Weighted coefficient criterion for a classical string wave](weighted-coefficient-criterion-for-a-classical-string-wave.md)
+- [Zero initial velocity away from the triangular pulse corners](triangular-pulse-zero-initial-velocity-away-from-corners.md)
+- [The reflected triangular pulse satisfies the wave equation away from corner characteristics](reflected-triangular-pulse-wave-equation-away-from-corners.md)

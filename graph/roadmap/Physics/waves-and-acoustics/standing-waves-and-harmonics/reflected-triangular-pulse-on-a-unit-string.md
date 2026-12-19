@@ -15,11 +15,12 @@ At position $0.1$ and time $0.6$ the two arguments are $-0.5$ and $0.7$. The ref
 
 - [D'Alembert's formula for the wave equation on the line](../../../Analysis/partial-differential-equations/wave-equation-on-the-line/d-alembert-s-formula.md)
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
+- [Zero initial velocity away from the triangular pulse corners](triangular-pulse-zero-initial-velocity-away-from-corners.md)
+- [The reflected triangular pulse satisfies the wave equation away from corner characteristics](reflected-triangular-pulse-wave-equation-away-from-corners.md)
 
 ## Expansion
 
-- Prove that $u$ is continuous, that $u(0,t)=u(1,t)=0$, that $u(x,0)=f(x)$ for all $x$, and that $\partial_t u(x,0)=0$ for every $x$ that is not a corner of $f$ (not covered in Lebl, §4.8.2, Example 4.8.1, p. 254).
-- Prove that $\partial_t^2 u=\partial_x^2 u$ holds away from the finitely many characteristic lines $x-t=c$ and $x+t=c$ through the corners $c$ of $F$ (not covered in Lebl, §4.8.2, Example 4.8.1, p. 254).
+The initial time derivative vanishes away from the corners of the initial displacement, and the classical wave equation holds wherever neither characteristic argument is a corner of the extension. It remains to verify continuity, the fixed-end values $u(0,t)=u(1,t)=0$ for $t\ge 0$, and the initial displacement $u(x,0)=f(x)$ for $x\in[0,1]$ by specializing the extension and side-condition checks of Lebl, §4.8.2, pp. 253–254.
 
 ## Related topics
 
