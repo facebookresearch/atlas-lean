@@ -252,9 +252,9 @@ Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~
 §2.3.3, Algorithm 2.35, p. 30, samples from the entire tagged population, for context.
 T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
 Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
-equations (7)–(13) and Exact Optimal Allocation Algorithm I, for this greedy allocation with
-positive numerators (not read; unverified). Allowing zero numerators and an arbitrary choice among
-tied rows is done here. -/
+equations (7)–(13) and Exact Optimal Allocation Algorithm I, gives this greedy allocation when
+every numerator is positive, including any choice among tied rows (not read; unverified).
+Allowing zero numerators is done here. -/
 noncomputable def allocation {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I]
     (v : I → ℝ) : ℕ → I → ℕ
   | 0 => fun _ ↦ 1
@@ -272,9 +272,9 @@ Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~
 §2.3.3, Theorem 2.34, p. 29, concerns approximate DNF counting, for context.
 T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
 Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
-equations (7)–(13) and Exact Optimal Allocation Algorithm I, for the optimality of this greedy
-allocation with positive numerators (not read; unverified). The extension to zero numerators and
-arbitrary tie-breaking is proved here. -/
+equations (7)–(13) and Exact Optimal Allocation Algorithm I, gives this greedy allocation and its
+optimality when every numerator is positive, for any choice among tied rows (not read;
+unverified). Allowing zero numerators is derived here. -/
 theorem optimal {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I] (v : I → ℝ)
     (hv : ∀ i, 0 ≤ v i) (t : ℕ) : let n := allocation v t
     (∀ i, 0 < n i) ∧ (∑ i, n i) = Fintype.card I + t ∧
