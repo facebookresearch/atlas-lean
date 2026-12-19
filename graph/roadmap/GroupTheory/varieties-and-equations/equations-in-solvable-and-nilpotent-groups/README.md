@@ -8,3 +8,7 @@ Solvability of equations and systems of equations with constants in metabelian, 
 - [The Diophantine problem is undecidable in iterated wreath products of free abelian groups](diophantine-problem-in-iterated-wreath-products.md)
 - [The Diophantine problem is undecidable in metabelian groups of full-rank deficiency at least two](diophantine-problem-in-full-rank-metabelian.md)
 - [The Diophantine problem is undecidable in nilpotent groups of full-rank deficiency at least two](diophantine-problem-in-full-rank-nilpotent-groups.md)
+- [Finite verbal width makes a verbal subgroup definable by equations](finite-verbal-width-gives-equational-definability.md)
+- [Quotients by normal subgroups definable by equations are interpretable by equations](quotients-by-equationally-definable-normal-subgroups.md)
+- [Finitely generated metabelian groups are verbally elliptic](finitely-generated-metabelian-groups-are-verbally-elliptic.md)
+- [Maximal nilpotent subgroups of fixed class are definable by equations when finitely generated](maximal-nilpotent-subgroups-e-definable.md)
