@@ -15,7 +15,10 @@ The basic structure of finite $p$-groups: the order criterion, the nontrivial ce
 - [A group with a homomorphism to a cyclic group whose kernel is central is commutative](a-group-with-a-homomorphism-to-a-cyclic-group-with-central-kernel-is-commutative.md)
 - [Center and commutator subgroup of a nonabelian group of order p³](center-and-commutator-subgroup-of-a-nonabelian-group-of-order-p-cubed.md)
 - [A nonabelian group of order p³ has p² + p − 1 conjugacy classes](a-nonabelian-group-of-order-p-cubed-has-p-squared-plus-p-minus-one-conjugacy-classes.md)
-- [Nonabelian groups of order p³ for an odd prime p](nonabelian-groups-of-order-p-cubed.md)
+- [Nonabelian groups of order p³ for an odd prime p](the-nonabelian-groups-of-order-p-cubed.md)
+- [A nonabelian group of order p³ with an element of order p² is C_{p²} ⋊ C_p](nonabelian-group-of-order-p-cubed-with-an-element-of-order-p-squared.md)
+- [A nonabelian group of order p³ of exponent p is (C_p × C_p) ⋊ C_p](nonabelian-group-of-order-p-cubed-of-exponent-p.md)
+- [Power of a product in a group whose central quotient is commutative](power-of-a-product-when-the-central-quotient-is-commutative.md)
 
 ## In Mathlib
 
