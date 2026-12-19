@@ -43,20 +43,22 @@ private lemma pairAvg {n} (J : Finset (Fin n)) (x : BoolCube n) (f : BoolCube n 
   simp_rw [show ∀ y, f y * (a*cubeChi n S y) = a*(f y*cubeChi n S y) by intro y; ring,
     ← mul_expect, ← boolFourierCoeff_eq_expect]; dsimp [a,c]; ring
 
-/-- **Fourier acceptance formula for the masked OR-of-XOR test.**
+/-- **Fourier rejection formula for the masked OR-of-XOR test.**
 For a sign table $f$ on $n$ Boolean inputs, draw two independent uniform sign vectors $x,y$
 and an independent mask $J$ from any finite nonempty uniform seed space. Set $z_i=-x_i y_i$
 on $J$ and $z_i=-y_i$ elsewhere. Accept when $f(x)=-1$ or $f(y)\ne f(z)$. Every coordinate
 dictator passes on every seed. For a fixed mask, writing $c_S$ for the uniform parity
 correlations, rejection is one quarter of $1+c_\varnothing$ plus one quarter of the sum of
-$(-1)^{|S|}c_S^2(1_{S\cap J=\varnothing}+c_{S\cap J})$. Averaging over masks gives the
+$(-1)^{|S|}c_S^2(1_{S\cap J=\varnothing}+c_{S\cap J})$. Averaging over seeds gives the
 overall rejection probability. No oddness or balance of the tested table is required.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Exercise 7.29(b), equation (7.7), p. 201, asks for the OXR acceptance
 calculation for odd functions and the specified independent random mask in the argument for
-Theorem 7.41. The identity for arbitrary finite mask distributions and arbitrary sign tables,
-including the empty coefficient, is proved here. -/
+Theorem 7.41. The identity is proved here for every mask drawn as the image of a uniform seed
+from a finite nonempty set (so for every mask distribution with rational probabilities, which
+includes the source's independent mask when $\delta$ is rational), and for arbitrary sign tables,
+including the empty coefficient. -/
 theorem oxr_masked_parity_test {n : ℕ} {R : Type*} [Fintype R] [Nonempty R]
     (live : R → Finset (Fin n)) (f : BoolCube n → ℝ) (sign : ∀ x, f x = 1 ∨ f x = -1) :
     let z := fun r (x y : BoolCube n) i => !(y i == (if i ∈ live r then x i else true))
