@@ -73,9 +73,9 @@ def coherent (a : ℕ → I → ℕ) (b : ℕ → J → ℕ) (P : ℕ → I → 
 /-- **A complete support rectangle attains the marginal floor bound at every clock.**
 Take finite row and column labels. At successive clocks each row and column floor at least
 doubles. All pairs of labels in this component are allowed. A single coherent inventory
-attains at every clock the smaller total of the row and column floors. No feasible inventory
-can exceed this bound. Whenever the two floor totals agree, the attaining inventory realizes
-every row and column exactly, including at a prescribed terminal clock.
+attains at every clock the smaller total of the row and column floors. Whenever the two
+floor totals agree, the attaining inventory realizes every row and column exactly, including
+at a prescribed terminal clock.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -142,14 +142,14 @@ private theorem chooseSlots {A K : Type*} [Fintype K] [DecidableEq K] (S : Finse
 For a finite label alphabet, the nonnegative number of prefixes for each label doubles
 or grows faster at the next clock. The sum at clock $t$ is at most $2^t$. There is one
 prefix-label assignment with exactly these counts. Its prefixes are actual binary strings of
-that length; once labelled, a string keeps its label at both children. A terminal clock with
-full total therefore produces a complete bounded sampler. A label may itself be a row/column
-pair, and forbidden labels can have identically zero prescribed stock.
+that length; once labelled, a string keeps its label at both children.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies binary randomness.
 The physical prefix assignment is local. Proved here. -/
+-- A label may itself be a row/column pair, and forbidden labels can have identically zero
+-- prescribed stock.
 theorem realize {K : Type*} [Fintype K] [DecidableEq K] (c : ℕ → K → ℕ)
     (grow : ∀ t i, 2 * c t i ≤ c (t + 1) i) (cap : ∀ t, (∑ i, c t i) ≤ 2 ^ t) :
     ∃ f : (t : ℕ) → (Fin t → Bool) → Option K,
@@ -193,13 +193,17 @@ theorem realize {K : Type*} [Fintype K] [DecidableEq K] (c : ℕ → K → ℕ)
   exact ⟨fun t => (make t).val,fun t => (make t).property,fun t => (step t (make t)).choose_spec⟩
 
 
-/-- **One prefix tree attains every marginal floor bound on rectangular components.**
-Index the support components by a finite set, each with finite row and column alphabets.
-The totals on both sides of every component agree on the terminal ticket bank of size a
-power of two. Every pair inside one component is allowed and no prefix can name two different
-components. At all clocks up to the terminal clock, one physical binary prefix tree attains
-in each component the smaller sum of its two families of marginal floors. Terminal row and
-column counts are exactly the given ones. Earlier resolutions survive both continuations.
+/-- **One prefix tree attains the scaled marginal floors on every rectangular component.**
+Let $D$ be a finite index set and, for each $d\in D$, let $I_d$ and $J_d$ be finite types. Let
+$H$ be a natural number and $a_d:I_d\to\mathbb N$, $b_d:J_d\to\mathbb N$ counts with
+$\sum_i a_{d,i}=\sum_j b_{d,j}$ for every $d$ and $\sum_d\sum_i a_{d,i}=2^H$. Then there is a
+map $f$ giving each binary string of each length $t$ either no label or a label $(d,i,j)$
+with $i\in I_d$, $j\in J_d$, such that: a string labelled $k$ has both children (the string
+with one new bit placed at index $0$) labelled $k$; for every $t$ and every $d$, the number of
+strings of length $t$ labelled in component $d$ is
+$\min\bigl(\sum_i\lfloor 2^t a_{d,i}/2^H\rfloor,\ \sum_j\lfloor 2^t b_{d,j}/2^H\rfloor\bigr)$;
+and at $t=H$, for every $d$, $i$ and $j$, exactly $a_{d,i}$ strings carry a label $(d,i,\cdot)$
+and exactly $b_{d,j}$ strings carry a label $(d,\cdot,j)$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -245,14 +249,13 @@ theorem tree {D : Type*} [Fintype D] [DecidableEq D] (I J : D → Type*)
     have facts:=(best d H).2 (by simpa only [s] using equal d)
     simpa only [s] using facts
 
-/-- **Eight terminal tickets detect a missing corner in a support component.**
-Fix any allowed bipartite relation on named rows and columns. For every corner of three
-allowed edges, use the two selected rows and columns with terminal marginal counts five
-and three on each side. A pair inventory respecting support can resolve at least one
-four-ticket prefix exactly when the opposite corner is allowed. Requiring this throughout
-is equivalent to the whole support being an equality of component labels. Thus if a
-noncomplete connected component is present, feasible dyadic terminal marginals need not
-attain even the first-clock marginal floor bound. Other labels can be given zero stock.
+/-- **A corner test with eight tickets characterizes equalities of component labels.**
+For a relation $R$ between types $A$ and $B$, the following are equivalent: (1) there are maps
+$\ell:A\to\mathrm{Option}(\mathrm{Set}\,B)$ and $\rho:B\to\mathrm{Option}(\mathrm{Set}\,B)$
+with $R(i,j)\iff\ell(i)=\rho(j)$ for all $i,j$; (2) for all $i,k\in A$ and $j,l\in B$ with
+$R(i,j)$, $R(i,l)$ and $R(k,j)$, there are natural numbers $a,b,c,d$ with $a+b=5$, $c+d=3$,
+$a+c=5$, $b+d=3$, such that $R(k,l)$ holds if $d>0$, and at least one of $a,b,c,d$ is at
+least $4$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
