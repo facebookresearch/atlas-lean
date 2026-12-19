@@ -14,6 +14,14 @@ Ball states this as Problem 1 and explains that existence theorems for general q
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Elastic energy with prescribed displacement](elastic-energy-with-prescribed-displacement.md)
+
+## Expansion
+
+The linked definition specifies the energy and the prescribed trace in Ball’s elastostatic model (Section 2.1, (2.1)–(2.2) and (2.7)). Section 2.2 restricts the admissible class to deformations of finite energy. What remains is to prove attainment under quasiconvexity and the full hypotheses of Problem 1, without the finite upper $p$-growth bound in (2.11), which is incompatible with the determinant barrier.
+
 ## Sources
 
 - J. M. Ball, *Some open problems in elasticity*, in Geometry, Mechanics, and Dynamics, Springer, 2002, condition (2.7) and Problem 1. <https://people.maths.ox.ac.uk/~ball/Articles%20in%20Conference%20Proceedings%20and%20Books/JMB%202002%20re%20Marsden%2060th.pdf>
