@@ -955,11 +955,11 @@ private theorem stepPairRaw_eq {p q : List Bool} {e e' : Entry} (hp : bitDecode 
   rfl
 
 -- All pairs of consecutive frames, with an empty frame after the last.
-private def consec (f : List Bool → List Bool → Bool) : List Bool → List (List Bool) → Bool
+def consec (f : List Bool → List Bool → Bool) : List Bool → List (List Bool) → Bool
   | p, [] => f p []
   | p, q :: bs => f p q && consec f q bs
 
-private theorem zip_all_eq_consec (f : List Bool → List Bool → Bool) :
+theorem zip_all_eq_consec (f : List Bool → List Bool → Bool) :
     ∀ (p : List Bool) (bs : List (List Bool)),
       ((p :: bs).zip (bs ++ [[]])).all (fun x => f x.1 x.2) = consec f p bs
   | p, [] => by simp [consec]
