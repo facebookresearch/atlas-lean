@@ -183,7 +183,8 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
   have hrej :
       minimumSumOfAlphaPowersDec 3 (bitEncode (([1, 1], 1, 7) : MinimumSumOfAlphaPowersInstance)) =
         false := by
-    have hf : ¬ MinimumSumOfAlphaPowersFeasible 3 (([1, 1], 1, 7) : MinimumSumOfAlphaPowersInstance) := by
+    have hf : ¬ MinimumSumOfAlphaPowersFeasible 3
+        (([1, 1], 1, 7) : MinimumSumOfAlphaPowersInstance) := by
       unfold MinimumSumOfAlphaPowersFeasible; decide
     simp [minimumSumOfAlphaPowersDec, bitDecode_bitEncode, hf]
   refine ⟨p, R, hR, (h _).mp hacc, fun w hw => ?_⟩

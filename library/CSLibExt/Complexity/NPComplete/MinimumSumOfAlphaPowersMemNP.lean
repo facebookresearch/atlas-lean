@@ -54,10 +54,8 @@ canonical certificate built from a feasible partition has at most
 * `minimumSumOfAlphaPowers_mem_NP`: MINIMUM SUM OF `α`-TH POWERS belongs to NP for every fixed
   integer `α ≥ 2`.
 
-The problem's NP-completeness for fixed integer exponents `α ≥ 2` is noted in M. R. Garey and
-D. S. Johnson, *Computers and Intractability: A Guide to the Theory of NP-Completeness*,
-W. H. Freeman (1979), problem [SP19] MINIMUM SUM OF SQUARES, p. 225 (not read; unverified); the
-certificate format and verifier here are derived directly from the bitstring definition.
+Source: derived here (the certificate format and verifier are derived directly from the bitstring
+definition in `MinimumSumOfAlphaPowersDefs`).
 -/
 
 @[expose] public section

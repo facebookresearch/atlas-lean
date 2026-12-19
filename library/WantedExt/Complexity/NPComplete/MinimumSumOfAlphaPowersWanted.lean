@@ -21,7 +21,6 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumSumOfAlphaPowersDefs
-public import CSLibExt.Complexity.NPComplete.MinimumSumOfAlphaPowersMemNP
 
 @[expose] public section
 
