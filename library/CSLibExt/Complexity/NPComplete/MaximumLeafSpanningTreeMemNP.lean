@@ -62,7 +62,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### The check on decoded instances -/
 
 /-- A vertex record `(v, d, a, b)`: the vertex `v`, its depth `d` and its edge `(a, b)`. -/
-private abbrev VRec := ℕ × ℕ × ℕ × ℕ
+abbrev VRec := ℕ × ℕ × ℕ × ℕ
 
 /-- The certificate `(c₁, c₂, T, R, L)`: GRAPH COLORING certificates `c₁` and `c₂`, the edges `T`,
 the vertex records `R` and the leaves `L`. -/
@@ -236,7 +236,7 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   exact this
 
 /-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
@@ -248,7 +248,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
     nlinarith
 
 /-- A bound on the encoding of a vertex record with entries below `M`. -/
-private theorem length_encode_vrec_le (ρ : VRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
+theorem length_encode_vrec_le (ρ : VRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
     (h₃ : ρ.2.2.1 < M) (h₄ : ρ.2.2.2 < M) : (bitEncode ρ).length ≤ 7 * M + 3 := by
   have hs : ∀ a : ℕ, a < M → a.size ≤ M := fun a ha =>
     Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
@@ -417,7 +417,7 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
 /-- Equal pairs, read on `delimit e ++ f`. -/
 private def pairEqRaw (e f : List Bool) : Bool :=
