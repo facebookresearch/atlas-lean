@@ -17,10 +17,15 @@ import Mathlib.Tactic
 /-!
 # Exact joint law of simple tabulation
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64; §3.5.5, Definition 3.31 and Proposition 3.33, p. 72. The textbook
-defines limited independence and proves it for a polynomial construction. The coordinate-table
-hashing law and its dependencies are derived here for a different family.
+defines limited independence and proves it for a polynomial construction.
+M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:1011.5200v2, abstract,
+p. 1, §1, p. 2, and §6.1, p. 33, for simple tabulation, its 3-independence and its failure to be
+4-independent (not read; unverified); they attribute 3-independence to M. N. Wegman and J. L.
+Carter, *New classes and applications of hash functions*, J. Comput. System Sci. 22(3) (1981)
+(not read; unverified). The exact fiber law, the parity-check and rank criteria, and the fact that
+total even use is the only four-key obstruction are derived here.
 -/
 
 open Matrix Finset
@@ -112,8 +117,7 @@ public theorem compatibility [Finite A] [Finite J] (k : J → P → A) (t : J �
 omit [Fintype A] [Fintype J] in
 /-- **Independence criterion.** The tabulation map on the finite key list takes every
 binary output vector exactly when the incidence rows are linearly independent, equivalently
-when no nonempty subset uses every cell evenly. The fiber law below makes surjectivity
-sufficient for uniform joint sampling, not merely attainability of all patterns.
+when no nonempty subset uses every cell evenly.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §§3.5.2, 3.5.5, Definitions 3.21 and 3.31, pp. 64, 72, prescribe uniformity on fixed distinct
@@ -237,12 +241,14 @@ private theorem short_empty [Finite A] [Nonempty P] (k : J → P → A) (hk : Fu
 open scoped Classical in
 /-- **Three distinct keys suffice for uniformity.** For any nonempty finite position set
 and finite character alphabet, all lists of at most three distinct tuple keys have fully
-uniform independent binary outputs. A nonempty position is essential for a single key: its
-absence would give the constant zero hash.
+uniform independent binary outputs.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Proposition 3.33, p. 72, gives polynomial hash families. The distinct-key result for
-simple tabulation here is proved by parity of cell counts. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.5, Definition 3.31, p. 72, for limited independence.
+M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:1011.5200v2, §1, p. 2,
+and §6.1, p. 33, for the 3-independence of simple tabulation (not read; unverified), which they
+attribute to M. N. Wegman and J. L. Carter, *New classes and applications of hash functions*, J.
+Comput. System Sci. 22(3) (1981) (not read; unverified). -/
 public theorem three [Nonempty P] (k : J → P → A) (hk : Function.Injective k)
     (hJ : Fintype.card J ≤ 3) (t : J → F) :
     ((univ.filter fun s ↦ hash k s = t).card : ℚ) / Fintype.card (P × A → F) =
@@ -253,13 +259,14 @@ public theorem three [Nonempty P] (k : J → P → A) (hk : Function.Injective k
 
 omit [Fintype A] in
 /-- **Four-key dichotomy.** At four distinct tuple keys on a nonempty set of positions,
-all four output bits are attainable independently unless the four rows together use every
-cell evenly. In that case the sole compatibility restriction is that the four outputs XOR
-to zero. A two-by-two rectangle has precisely this obstruction.
+every output pattern on the four keys has a seed unless the four rows together use every
+cell evenly. In that case a pattern has a seed exactly when its four outputs XOR to zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72, prescribes joint uniformity. The classification at the first
-possible failure for this table construction is proved here. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.5, Definition 3.31, p. 72, for joint uniformity.
+M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:1011.5200v2, abstract,
+p. 1, for the failure of 4-independence of simple tabulation (not read; unverified). That total
+even use is the only four-key obstruction is proved here. -/
 public theorem quartet [Finite A] [Nonempty P] (k : J → P → A) (hk : Function.Injective k)
     (hJ : Fintype.card J = 4) (t : J → F) :
     (∃ s, hash k s = t) ↔ (EvenUse k univ → ∑ j, t j = 0) := by
@@ -303,12 +310,13 @@ public theorem words (k : J → P → A) (d : ℕ) (t : Fin d → J → F) :
 omit [Fintype A] [DecidableEq A] in
 /-- **Rectangle parity.** Index four tuple keys by two bits. If each position depends on
 only the first bit, only the second, or neither, their four hash values XOR to zero for
-*every* cell table. In particular varying two different positions over two characters each
-while holding the others fixed prevents four-wise independence on those distinct corners.
+*every* cell table.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.5, Definition 3.31, p. 72, requires every pattern. Here the rectangle forces an even sum in
-the tabulation family, unlike four-wise independence. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.5, Definition 3.31, p. 72, for four-wise independence.
+M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:1011.5200v2, abstract,
+p. 1, for the failure of 4-independence of simple tabulation (not read; unverified). The rectangle
+identity is proved here. -/
 public theorem rectangle (k : Bool × Bool → P → A) (s : P × A → F)
     (sep : ∀ i, (∀ a b, k (a, b) i = k (a, false) i) ∨ (∀ a b, k (a, b) i = k (false, b) i)) :
     ∑ j, hash k s j = 0 := by
