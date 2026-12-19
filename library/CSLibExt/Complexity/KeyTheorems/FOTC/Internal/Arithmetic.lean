@@ -275,10 +275,6 @@ def existsN : ℕ → TCFO → TCFO
   | 0, φ => φ
   | k + 1, φ => .exists (existsN k φ)
 
-def forallN : ℕ → TCFO → TCFO
-  | 0, φ => φ
-  | k + 1, φ => all (forallN k φ)
-
 -- Transitive closure applied to `Fin a → ℕ` tuples of outer variables.
 def tcTuples {a : ℕ} (body : TCFO) (xs ys : Fin a → ℕ) : TCFO :=
   .tc body (List.ofFn xs) (List.ofFn ys)
@@ -299,16 +295,6 @@ theorem isFO_bigOr {fs : List TCFO} (h : ∀ φ ∈ fs, IsFO φ) : IsFO (bigOr f
   induction fs with
   | nil => trivial
   | cons φ fs ih => exact ⟨h φ List.mem_cons_self, ih fun ψ hψ => h ψ (List.mem_cons_of_mem _ hψ)⟩
-
-theorem isFO_existsN {k : ℕ} {φ : TCFO} (h : IsFO φ) : IsFO (existsN k φ) := by
-  induction k with
-  | zero => exact h
-  | succ _ ih => exact ih
-
-theorem isFO_forallN {k : ℕ} {φ : TCFO} (h : IsFO φ) : IsFO (forallN k φ) := by
-  induction k with
-  | zero => exact h
-  | succ _ ih => exact ih
 
 @[simp] theorem tcEval_tt (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
     (S : ℕ → List (Fin G.1) → Prop) : tcEval G ρ S tt ↔ True := by simp [tt]
@@ -373,23 +359,6 @@ theorem tcEval_existsN (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
     · rintro ⟨v, hv⟩
       refine ⟨v (Fin.last d), Fin.init v, ?_⟩
       rwa [extendEnv_snoc, Fin.snoc_init_self]
-
-theorem tcEval_forallN (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
-    (S : ℕ → List (Fin G.1) → Prop) (d : ℕ) (φ : TCFO) :
-    tcEval G ρ S (forallN d φ) ↔ ∀ v : Fin d → Fin G.1, tcEval G (extendEnv v ρ) S φ := by
-  induction d generalizing ρ with
-  | zero =>
-    have h0 : ∀ v : Fin 0 → Fin G.1, extendEnv v ρ = ρ := fun v => by funext j; simp [extendEnv]
-    simp [forallN, h0]
-  | succ d ih =>
-    simp only [forallN, tcEval_all, ih]
-    constructor
-    · intro h v
-      have hv := h (v (Fin.last d)) (Fin.init v)
-      rwa [extendEnv_snoc, Fin.snoc_init_self] at hv
-    · intro h a v
-      rw [extendEnv_snoc]
-      exact h (Fin.snoc v a)
 
 theorem tcEval_tcTuples {a : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1)
     (S : ℕ → List (Fin G.1) → Prop) (body : TCFO) (xs ys : Fin a → ℕ) :
@@ -699,9 +668,6 @@ def tupleLtF {d : ℕ} (xs ys : Fin d → ℕ) : TCFO :=
     .and (bigAnd (List.ofFn fun j : Fin i.val => .eq (xs ⟨j.val, by omega⟩) (ys ⟨j.val, by omega⟩)))
       (ltF (xs i) (ys i)))
 
-def tupleLeF {d : ℕ} (xs ys : Fin d → ℕ) : TCFO :=
-  .or (tupleLtF xs ys) (tupleEqF xs ys)
-
 def tupleSuccF {d : ℕ} (xs ys : Fin d → ℕ) : TCFO :=
   bigOr (List.ofFn fun i : Fin d =>
     .and (bigAnd (List.ofFn fun j : Fin i.val => .eq (xs ⟨j.val, by omega⟩) (ys ⟨j.val, by omega⟩)))
@@ -724,9 +690,6 @@ theorem isFO_tupleLtF {d : ℕ} (xs ys : Fin d → ℕ) : IsFO (tupleLtF xs ys) 
     obtain ⟨_, rfl⟩ := List.mem_ofFn.mp h
     refine ⟨isFO_bigAnd fun _ hj => ?_, isFO_ltF _ _⟩
     obtain ⟨_, rfl⟩ := List.mem_ofFn.mp hj; trivial
-
-theorem isFO_tupleLeF {d : ℕ} (xs ys : Fin d → ℕ) : IsFO (tupleLeF xs ys) :=
-  ⟨isFO_tupleLtF xs ys, isFO_tupleEqF xs ys⟩
 
 theorem isFO_tupleSuccF {d : ℕ} (xs ys : Fin d → ℕ) : IsFO (tupleSuccF xs ys) :=
   isFO_bigOr fun _ h => by
@@ -756,10 +719,6 @@ theorem tcEval_tupleLtF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1) (x
     forall_exists_index, forall_apply_eq_imp_iff, tcEval_ltF]
   refine exists_congr fun i => and_congr ?_ Iff.rfl
   exact ⟨fun h j hj => h ⟨j.val, hj⟩, fun h j => h ⟨j.val, by omega⟩ j.isLt⟩
-
-theorem tcEval_tupleLeF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1) (xs ys : Fin d → ℕ) :
-    tcEval G ρ (tcBase G) (tupleLeF xs ys) ↔ tupleVal (ρ ∘ xs) ≤ tupleVal (ρ ∘ ys) := by
-  simp only [tupleLeF, tcEval, tcEval_tupleLtF, tcEval_tupleEqF]; omega
 
 theorem tcEval_tupleSuccF {d : ℕ} (G : TCOrderedGraph) (ρ : ℕ → Fin G.1) (xs ys : Fin d → ℕ) :
     tcEval G ρ (tcBase G) (tupleSuccF xs ys) ↔ tupleVal (ρ ∘ ys) = tupleVal (ρ ∘ xs) + 1 := by
@@ -1685,11 +1644,6 @@ theorem isFO_hasSizeF (m : ℕ) : IsFO (hasSizeF m) := by
   cases m with
   | zero => exact isFO_ff
   | succ k => exact ⟨isFO_isConstF k 0, isFO_isMaxF 0⟩
-
-theorem isFO_hasSizeGeF (m : ℕ) : IsFO (hasSizeGeF m) := by
-  cases m with
-  | zero => exact isFO_tt
-  | succ k => exact isFO_isConstF k 0
 
 theorem tcEval_hasSizeF (G : TCOrderedGraph) (ρ : ℕ → Fin G.1) (m : ℕ) :
     tcEval G ρ (tcBase G) (hasSizeF m) ↔ G.1 = m := by

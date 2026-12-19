@@ -100,18 +100,10 @@ theorem length_le_size_decodeNat (b : List Bool) :
   · simp only [List.length_append, List.length_singleton] at h; omega
   · omega
 
-theorem size_decodeNat_le (b : List Bool) :
-    (Computability.decodeNat b).size ≤ b.length + 1 := by
-  have h := congrArg List.length (normalizeNat_eq_encode_decode b)
-  rw [length_encodeNat] at h
-  exact h ▸ length_normalizeNat_le b
-
 -- Canonical list-of-booleans encoding (`[true, b, false]` per bit) and `TCOrderedGraph` decoding.
 
 def encodeBoolList (T : List Bool) : List Bool :=
   ((T.map fun b => [b]).map delimit).flatten
-
-theorem bitEncode_list_bool (T : List Bool) : bitEncode T = encodeBoolList T := rfl
 
 @[simp] theorem encodeBoolList_nil : encodeBoolList [] = [] := rfl
 

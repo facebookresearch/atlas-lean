@@ -11,16 +11,17 @@ LICENSE file in the root directory of this source tree.
 
 Source:
 N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983).
+(1987), 760-778 (STOC 1983) (not read; unverified).
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Complexity.KeyTheorems.FOTCDefs
+import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.NLToFOTC
+import CSLibExt.Complexity.KeyTheorems.FOTC.Internal.FOTCToNL
 
 @[expose] public section
 
@@ -53,6 +54,9 @@ Encodings are canonical: the edge table has length exactly `n * n`, so
 trailing bits cannot encode extra information invisible to `tcEval`; the
 empty structure (`n = 0`) is handled by a separate Boolean in the
 definability clause.
+
+Source: N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
+(1987), 760-778 (STOC 1983) (not read; unverified).
 -/
 
 /-- **Immerman: FO + transitive closure is NL on ordered structures.** For every set $K$ of
@@ -63,8 +67,11 @@ $\mathrm{NL}$ if and only if $K$ is definable in first-order logic with transiti
 Source: N.
 Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
 (1987), 760-778 (STOC 1983). -/
-public theorem_wanted fo_tc_eq_nl :
+public theorem fo_tc_eq_nl :
     ∀ K : Set TCOrderedGraph,
-      (tcEncodings K ∈ NL ↔ tcDefinable K)
+      (tcEncodings K ∈ NL ↔ tcDefinable K) :=
+  fun _ =>
+    ⟨Cslib.Complexity.FOTC.Internal.tcDefinable_of_mem_NL,
+     Cslib.Complexity.FOTC.Internal.mem_NL_of_tcDefinable⟩
 
 end MetaMathlibExt.Complexity.KeyTheorems.FOTC
