@@ -61,11 +61,14 @@ private lemma test_sandwich {X : Type*} [Fintype X] (p q : X → ℝ)
          _ = _ := by rw [← mul_sum,pn,mul_one]
 
 /-- **A likelihood quantile determines the second-order term in binary testing.**
-In each finite experiment let $P_n,Q_n$ have positive masses. Center the log likelihood
-ratio by $nD$ and divide by $\sqrt n$. Under $P_n$ suppose its CDF tends pointwise to $F$
-with $F(x)<\epsilon$ for $x<t$ and $F(x)>\epsilon$ for $x>t$. Let $\beta_n$ be the least
-alternative acceptance over randomized tests with null acceptance at least $1-\epsilon$.
-Then $(-\log\beta_n-nD)/\sqrt n$ tends to $t$. The alphabets may vary with $n$.
+For each $n$, let $P_n,Q_n$ be probability mass functions with positive masses on a finite
+alphabet $X_n$ (the alphabets may vary with $n$). Fix real numbers $D$, $t$ and
+$0<\epsilon<1$, and a function $F:\mathbb R\to\mathbb R$ (not necessarily a CDF) with
+$F(x)<\epsilon$ for $x<t$ and $F(x)>\epsilon$ for $x>t$. Suppose that for every $u\ne t$ the
+$P_n$-mass of $\{x : \log(P_n(x)/Q_n(x))\le nD+\sqrt n\,u\}$ tends to $F(u)$; nothing is
+assumed at $u=t$. Let $\beta_n$ be the infimum of $\sum_x Q_n(x)f(x)$ over randomized tests
+$f:X_n\to[0,1]$ with $\sum_x P_n(x)f(x)\ge1-\epsilon$. Then $0<\beta_n\le1$ for every $n$,
+and $(-\log\beta_n-nD)/\sqrt n$ tends to $t$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.10, (III.2), p. 331, asks for a second-order iid
@@ -77,7 +80,7 @@ public theorem testing_quantile_second_order (X : ℕ → Type*) [∀ n, Fintype
     (pn : ∀ n, ∑ x, p n x = 1) (qn : ∀ n, ∑ x, q n x = 1)
     (D e t : ℝ) (he : 0 < e ∧ e < 1) (F : ℝ → ℝ)
     (cross : (∀ x < t, F x < e) ∧ (∀ x > t, e < F x))
-    (cdf : ∀ u : ℝ, Tendsto (fun n : ℕ => ∑ x, if log (p n x/q n x) ≤
+    (cdf : ∀ u : ℝ, u ≠ t → Tendsto (fun n : ℕ => ∑ x, if log (p n x/q n x) ≤
       n*D+sqrt n*u then p n x else 0) atTop (𝓝 (F u))) :
     let β := fun n => sInf {b | ∃ f : X n → ℝ, (∀ x, f x ∈ Icc (0 : ℝ) 1) ∧
       1-e ≤ ∑ x,p n x*f x ∧ (∑ x,q n x*f x) = b}
@@ -104,7 +107,8 @@ public theorem testing_quantile_second_order (X : ℕ → Type*) [∀ n, Fintype
   refine ⟨pos,tendsto_order.mpr ⟨?_,?_⟩⟩
   · intro a ha
     let u := (a+t)/2
-    have cut := (cdf u).eventually_lt_const (cross.1 u (by dsimp [u];linarith))
+    have ut : u < t := by dsimp [u];linarith
+    have cut := (cdf u ut.ne).eventually_lt_const (cross.1 u ut)
     filter_upwards [cut,eventually_gt_atTop 0] with n hc hn
     have b := (br n u).2 hc.le
     have l := log_le_log (pos n).1 b
@@ -114,10 +118,11 @@ public theorem testing_quantile_second_order (X : ℕ → Type*) [∀ n, Fintype
     nlinarith [mul_pos (sqrt_pos.mpr (Nat.cast_pos.mpr hn)) (sub_pos.mpr le)]
   · intro a ha
     let u := (t+a)/2
-    have ue : e < F u := cross.2 u (by dsimp [u];linarith)
+    have tu : t < u := by dsimp [u];linarith
+    have ue : e < F u := cross.2 u tu
     let c := (F u-e)/2
     have cp : 0<c := by dsimp [c];linarith
-    have cut := (cdf u).eventually_const_lt (show e+c<F u by dsimp [c];linarith)
+    have cut := (cdf u tu.ne').eventually_const_lt (show e+c<F u by dsimp [c];linarith)
     have hs := tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
     have small := hs.eventually_gt_atTop ((-log c)/(a-u))
     filter_upwards [cut,small,eventually_gt_atTop 0] with n hc hsmall hn
