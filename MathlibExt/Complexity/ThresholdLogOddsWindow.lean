@@ -18,12 +18,12 @@ namespace MathlibExt.Complexity
 open Real Set
 
 /-- **A wide threshold window contains a bias of bounded weighted slope.**
-Let an increasing response $F$ rise from $e$ to $1-e$ on $[a,b]\subset(0,1)$, with
-critical bias $m$ in this window. At some interior $x$, $x(1-x)F'(x)$ is exactly the
-acceptance increment divided by the log-odds increment. If $b-a\ge c\,m(1-m)$, the
-same weighted slope is at most $(1-2e)(1+1/c)$. For a Boolean threshold curve the
-Margulis–Russo formula converts the weighted derivative to total influence up to the
-factor specified by the output convention.
+Let $0<a<b<1$ and let $F$ be continuous and strictly increasing on $[a,b]$ and
+differentiable on $(a,b)$, with $F(a)=e$, $F(b)=1-e$ and $F(m)=1/2$ for some $m\in[a,b]$.
+Let $c>0$ with $b-a\ge c\,m(1-m)$, and write $l(p)=\log p-\log(1-p)$ for the log-odds.
+Then some $x\in(a,b)$ satisfies $e<F(x)<1-e$,
+$x(1-x)F'(x)=(1-2e)/(l(b)-l(a))$, $x(1-x)F'(x)\le(1-2e)(1+1/c)$, and $F(x)<1/2$ if and
+only if $x<m$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.28, p. 238, which asks to find bounded total influence inside
