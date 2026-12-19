@@ -18,11 +18,8 @@ A theory is *consistent* in a logic if it proves no $\Sigma_1$-formula together 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The proof follows Kleene's structural form of Rosser's argument. A theory is *Rosser* in a logic if every pair of disjoint recursively enumerable sets is separated by a $\Sigma_1$-formula provable for members of one set and refutable for members of the other; a consistent Rosser theory is essentially undecidable (Theorem 2.5), because there are disjoint recursively enumerable sets that no recursive set separates. For $\mathrm R^\sim$ one shows soundness in the standard model, $\Sigma_1$-completeness for numerical instances (Theorem 4.8) and the separation property (Lemma 4.9), using only the rules of $\mathrm{QL}_0$.
+- [Consistent Rosser theories are essentially undecidable](consistent-rosser-theories-are-essentially-undecidable.md)
+- [Relational Robinson arithmetic is a consistent Rosser theory over a weak substructural logic](relational-robinson-arithmetic-is-rosser.md)
 
 ## Sources
 
