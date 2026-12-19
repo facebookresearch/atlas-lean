@@ -2,6 +2,8 @@
 
 Whether the prefixes, suffixes or infixes of a language exhaust all words, whether a language has as many words of each length as some regular language, and whether it has boundedly many words of each length are undecidable already for small classes of counter and pushdown automata.
 
+Prefix-density distinguishes deterministic from nondeterministic machines here. It is decidable for one-way deterministic reversal-bounded multicounter machines and for deterministic pushdown automata, but undecidable for nondeterministic one-counter machines with at most one reversal. See Eremondi, Ibarra and McQuillan, [“On the Density of Context-Free and Counter Languages”](https://doi.org/10.1142/S0129054118400051), *IJFCS* 29(2), 233–250 (2018), [arXiv:1903.03001v1](https://arxiv.org/abs/1903.03001v1), §3, Corollary 2, Proposition 2 and Corollary 4, respectively.
+
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 - [Tape Acceptor](tape-acceptor.md)
@@ -24,7 +26,9 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Counting-regular languages](counting-regular-and-slender-languages.md)
 - [Slender languages](slender-languages.md)
 - [Suffix-density is undecidable for reversal-bounded counter languages](suffix-density-of-counter-languages.md)
-- [Prefix-density is undecidable for one-counter one-reversal languages](prefix-density-of-ncm-1-1-languages.md)
+- [Word reversal exchanges suffix-density and prefix-density](prefix-density-under-word-reversal.md)
+- [Constructing a counter machine for the reversed language](reversing-a-reversal-bounded-counter-machine.md)
+- [Undecidability of prefix-density for one-counter one-reversal machines](one-counter-prefix-density-undecidability.md)
 - [Density is undecidable for nondeterministic one-counter languages](infix-density-of-one-counter-languages.md)
 - [Density is undecidable for deterministic pushdown languages](infix-density-of-dpda-languages.md)
 - [Counting-regularity is undecidable for real-time 2-ambiguous one-reversal pushdown automata](counting-regularity-of-pushdown-languages.md)
