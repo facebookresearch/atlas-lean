@@ -26,3 +26,4 @@ Tate's normalized traces on a totally ramified $\mathbb{Z}_p$-extension, Sen's d
 - [Vanishing in degrees at least two of the continuous cohomology of the cyclotomic Z_p-quotient on the completed tower](continuous-cohomology-of-z-p-in-degrees-at-least-two.md)
 - [Two-term continuous cohomology and the completed cyclotomic tower](two-term-cohomology-of-the-completed-cyclotomic-tower.md)
 - [Determinant specialization for equivariant C-linear isomorphisms](determinant-specialization-for-equivariant-isomorphisms.md)
+- [Sen's change-of-basis formula for Galois matrices](sen-change-of-basis-formula-for-galois-matrices.md)
