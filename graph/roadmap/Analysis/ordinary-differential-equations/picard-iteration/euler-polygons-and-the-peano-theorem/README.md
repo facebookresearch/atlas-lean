@@ -7,3 +7,4 @@
 - [Subsequential convergence of Euler polygons](subsequential-convergence-of-euler-polygons.md)
 - [Peano existence theorem on a cylinder](peano-existence-theorem-on-a-cylinder.md)
 - [Uniform error bound for Euler polygons with a spatial Lipschitz constant](uniform-error-bound-for-euler-polygons.md)
+- [Frozen-field integral representation of an Euler polygon](frozen-field-integral-representation-of-an-euler-polygon.md)
