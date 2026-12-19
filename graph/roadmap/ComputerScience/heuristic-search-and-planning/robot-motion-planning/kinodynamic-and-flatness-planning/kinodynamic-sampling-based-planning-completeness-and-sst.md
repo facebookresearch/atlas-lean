@@ -33,8 +33,11 @@ A modular breakdown requires separate pages for:
 
 ## Proof depends on
 
-- [Probabilistic completeness of RRT](../sampling-based-motion-planning/probabilistic-completeness-of-rrt.md)
 - [Probabilistically complete planner](../planner-completeness-notions/probabilistically-complete.md)
+
+## Related topics
+
+- [Exponential failure bound for geometric RRT](../sampling-based-motion-planning/geometric-rrt-exponential-bound.md)
 
 ## Sources
 
