@@ -19,3 +19,7 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [Unbounded consecutive gaps are definable in MSO+P](unbounded-gaps-definable-in-mso-p.md)
 - [The unbounded interval counting predicate](unbounded-interval-counting-predicate.md)
 - [The unbounding quantifier and the binary counting predicate are effectively equivalent](mso-u-and-u2-effective-equivalence.md)
+- [The ordinal function ψ in Pakhomov's weak monadic reduction](cantor-ordinal-function-psi.md)
+- [The covering relation from standard fundamental sequences](ordinal-covering-relation.md)
+- [Finite multisets are interpretable using finite sets over a ψ-closed ordinal](finite-multisets-in-weak-monadic-logic.md)
+- [The covering relation yields a weak monadic interpretation of ψ](ordinal-covering-interprets-psi.md)
