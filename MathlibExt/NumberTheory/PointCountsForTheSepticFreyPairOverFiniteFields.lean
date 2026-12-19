@@ -886,19 +886,24 @@ private lemma affineCount (i : I) (b : Bool) {A : Type*} [Field A] [Fintype A]
   exact sumCert i b
 
 /--
-**Point counts for the septic Frey pair.** Put $f(X)=X^7-7X^5+14X^3-7X$. Over a finite field
-of odd order $q$ with $q\equiv2,3,4,5\pmod7$, take $t\notin\{0,1\}$ and consider the smooth
-projective curves with affine equations
-$$C^-_t:\ y^2=f(x)+2-4t,\qquad C^+_t:\ y^2=(x+2)(f(x)+2-4t).$$
-For every positive $n$ not divisible by three, each curve has exactly $q^n+1$ points over
-$\mathbf F_{q^n}$, including its points at infinity. The count uses that $f$ permutes the
-field whenever $7$ is coprime to $q^{2n}-1$.
+**Point counts for the septic Frey pair.** Put $f(X)=X^7-7X^5+14X^3-7X$. For a finite field
+$A$ and $t\in A$, let $M_t$ be one more than the number of points $(x,y)\in A^2$ of the affine
+curve $C^-_t:\ y^2=f(x)+2-4t$, and $P_t$ two more than the number of points of the affine
+curve $C^+_t:\ y^2=(x+2)(f(x)+2-4t)$.
 
-At $q=3$ and $t=2$, the two curves each have $28$ points over $\mathbf F_{27}$ and $892$
-over $\mathbf F_{729}$. Thus the count $q^n+1$ cannot be extended to every $n$.
+Suppose $2\ne0$ in $A$, and let $q>1$ and $n$ be natural numbers with $|A|=q^n$,
+$q\equiv2,3,4,5\pmod7$ and $3\nmid n$. Then $f$ permutes $A$, and for every $t\in A$ with
+$t\ne0$ and $t\ne1$, the curve $C^-_t$ has exactly $q^n$ affine points and $C^+_t$ exactly
+$q^n-1$, so $M_t=P_t=q^n+1$. The count does not use $t\ne1$; the hypothesis is kept to match
+the parameter range of the source's family.
+
+For $t=2$: if $|A|=27$, the two affine curves have $27$ and $26$ points, so $M_2=P_2=28$; if
+$|A|=729$, they have $891$ and $890$ points, so $M_2=P_2=892$.
 
 Source: Henri Darmon, [Rigid local systems, Hilbert modular forms, and Fermat’s last theorem](https://swc-math.github.io/aws/1998/98Darmon.pdf#page=11), §1.3, pp. 11–12, equations (3) and (4). The point counts for these two septic models are derived here.
 -/
+-- Read projectively, the constants 1 and 2 stand for the points at infinity of smooth
+-- models of the two curves; that reading is not proved here.
 public theorem point_counts_for_the_septic_frey_pair_over_finite_fields (A : Type*)
     [Field A] [Fintype A] :
     let f (x : A) := x ^ 7 - 7 * x ^ 5 + 14 * x ^ 3 - 7 * x
