@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.CDF
 public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import MathlibExt.Probability.CdfContinuityPoints
 import Mathlib.Tactic
 
 @[expose] public section
@@ -30,11 +31,11 @@ private lemma integrableTail {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     exact hi.abs.lintegral_lt_top.ne
 
 /-- **An integrable cubic tail error gives an explicit first absolute moment bound.**
-Suppose two integrable real scores, possibly on different probability spaces, have
-absolute-tail probabilities differing by at most $e/(1+t^3)$ for every $t>0$. Their
-first absolute moments then differ by at most $3e/2$. Here a tail uses the strict event
-$|X|>t$ for both scores; the bound is on the difference of these probabilities, not on
-the absolute tails separately. No independence or coupling is needed.
+Let $X$ and $Y$ be real functions on two measure spaces, possibly different, each integrable
+for its measure, and let $e\ge0$. Suppose that for every $t>0$ their tail masses, the measures
+of the strict events $|X|>t$ and $|Y|>t$, differ by at most $e/(1+t^3)$. Then their first
+absolute moments $\int|X|$ and $\int|Y|$ differ by at most $3e/2$. No finite-total-mass
+hypothesis (in particular no probability normalization), independence or coupling is assumed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.31(d), p. 137, which asks to use a nonuniform Berry–Esseen
@@ -80,14 +81,8 @@ theorem nonuniform_absolute_moment_transfer {Ω Γ : Type*} [MeasurableSpace Ω]
 
 private lemma openRayLimit (μ : Measure ℝ) [IsProbabilityMeasure μ] (x : ℝ) :
     Tendsto (cdf μ) (𝓝[<] x) (𝓝 (μ.real (Iio x))) := by
-  have l := (monotone_cdf μ).tendsto_leftLim x
-  have p : 0 ≤ Function.leftLim (cdf μ) x := le_of_tendsto_of_tendsto tendsto_const_nhds l
-    (Eventually.of_forall fun t => cdf_nonneg μ t)
-  have mass : μ.real (Iio x) = Function.leftLim (cdf μ) x := by
-    rw [measureReal_def,← measure_cdf (μ := μ),
-      StieltjesFunction.measure_Iio _ (tendsto_cdf_atBot μ),sub_zero,
-      ENNReal.toReal_ofReal p,measure_cdf]
-  rwa [mass]
+  rw [MathlibExt.Probability.CdfContinuityPoints.measureReal_Iio_eq_leftLim]
+  exact (monotone_cdf μ).tendsto_leftLim x
 
 /-- **A nonuniform CDF comparison controls the first absolute moment without atom assumptions.**
 Suppose two probability laws on the real line have finite first absolute moments and their
