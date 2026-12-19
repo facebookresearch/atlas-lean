@@ -28,7 +28,7 @@ In particular, for fixed $(g, n)$ with $2g - 2 + n > 0$, the ratio $H_{g;\mu}^{\
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/psi-classes-on-mbar-gn.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/lambda-classes-on-mbar-gn.md)
-- [Branch Model](../../../not-yet-classified/hurwitz-branch-models/branch-model.md)
+- [Branch Model](../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md)
 
 ## Expansion
 

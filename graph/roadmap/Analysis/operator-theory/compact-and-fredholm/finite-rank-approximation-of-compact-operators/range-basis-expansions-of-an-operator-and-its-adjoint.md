@@ -8,8 +8,8 @@ Thus the same pairs, in opposite orders, give the rank-one summands for $K$ and 
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): finite rank means that the image of this bounded linear map is finite dimensional.
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): the Hilbert adjoint moves the operator from the second entry of the inner product to the first.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): finite rank means that the image of this bounded linear map is finite dimensional.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the Hilbert adjoint moves the operator from the second entry of the inner product to the first.
 
 ## Proof depends on
 
