@@ -31,10 +31,19 @@ private lemma odd_coeff_zero {n : ℕ} (f : BoolCube n → ℝ) (h : ∀ x, f (f
   rw [boolFourierCoeff_eq_expect]; linarith
 
 /-- **Even scores have a quantitative remainder in the cube Poincaré inequality.**
-For a real score unchanged by simultaneous negation of every bit, total influence minus twice
-its variance is the squared Walsh mass at degrees above two weighted by degree minus two.
-The unweighted mass there is at most half this difference. Equality in the original bound
-holds exactly when every coefficient above degree two vanishes.
+Let $f : \{-1, 1\}^n \to \mathbb{R}$ be a function on the Boolean cube that is unchanged when
+every coordinate is negated at once, $f(-x) = f(x)$. Expectations $\mathbb{E}_x$ are uniform
+averages over the $2^n$ points of the cube; $\hat f(S) = \mathbb{E}_x[f(x) \chi_S(x)]$ with
+$\chi_S(x) = \prod_{i \in S} x_i$ is the Fourier coefficient at $S \subseteq \{0, \dots, n-1\}$;
+$\mathrm{Var}[f] = \mathbb{E}_x[(f(x) - \mathbb{E}_y[f(y)])^2]$ is the variance; and
+$I[f] = \sum_i \mathrm{Inf}_i[f]$ is the total influence, with
+$\mathrm{Inf}_i[f] = \mathbb{E}_x[((f(x) - f(x^{\oplus i})) / 2)^2]$, where $x^{\oplus i}$ is $x$
+with its $i$-th coordinate flipped. Let $D = I[f] - 2 \mathrm{Var}[f]$. Then:
+1. $D = \sum_{|S| > 2} (|S| - 2) \hat f(S)^2$;
+2. the mass above degree two is at most half of $D$: $2 \sum_{|S| > 2} \hat f(S)^2 \le D$; in
+   particular $D \ge 0$, which is the improved Poincaré inequality $\mathrm{Var}[f] \le I[f] / 2$;
+3. equality in the improved Poincaré inequality, $\mathrm{Var}[f] = I[f] / 2$ (that is, $D = 0$),
+   holds exactly when $\hat f(S) = 0$ for every $S$ with $|S| > 2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.28, p. 63, which asks for the factor one-half in the Poincaré
