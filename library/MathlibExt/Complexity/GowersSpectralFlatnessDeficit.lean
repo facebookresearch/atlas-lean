@@ -38,11 +38,11 @@ $\|f\|_{U^2}^4 - E^2/N = \sum_\psi (a_\psi - E/N)^2$, the sum running over all c
 $\|f\|_{U^2}^4 = E^2/N$ exactly when $a_\psi = E/N$ for every $\psi$. Moreover
 $E^2/N \le \|f\|_{U^k}^4$ for every integer $k \ge 2$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 6.34(b,i), pp. 168–169, which asks for the Fourier fourth-power
-identity and definiteness starting at order two for real binary-cube functions. The quantitative
-order-two lower bound, its exact defect and flat-spectrum equality case are proved here for
-complex functions on finite abelian groups using the existing Fourier formula. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 6.34(b,i), pp. 168–169)][odonnell2021boolean]. That exercise asks for the Fourier
+fourth-power identity and definiteness starting at order two for real binary-cube functions. The
+quantitative order-two lower bound, its exact defect and flat-spectrum equality case are proved
+here for complex functions on finite abelian groups using the existing Fourier formula. -/
 theorem gowers_spectral_flatness_deficit {G : Type*} [AddCommGroup G] [Fintype G] (f : G → ℂ) :
     let E := 𝔼 x, ‖f x‖ ^ 2
     let N := (Fintype.card G : ℝ)
