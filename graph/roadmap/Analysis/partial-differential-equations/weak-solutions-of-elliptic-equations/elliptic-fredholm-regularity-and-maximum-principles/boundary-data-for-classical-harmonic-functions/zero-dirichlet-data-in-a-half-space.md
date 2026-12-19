@@ -10,7 +10,7 @@ is harmonic in $H$, extends continuously to $\overline H$ and equals zero on the
 
 ## Depends on
 
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on

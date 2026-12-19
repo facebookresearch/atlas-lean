@@ -6,7 +6,7 @@ Let $U\subseteq\mathbb C^n$ be open. A function $u:U\to\mathbb R\cup\{-\infty\}$
 
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 - [Is Continuous Subharmonic On](../../../../potential-theory/subharmonic-functions/is-continuous-subharmonic-on.md): its disc comparison gives the finite continuous case, not a continuity hypothesis on general slices.
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the comparison functions $g$ are $C^2$ with vanishing Laplacian on the open disc.
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md): the comparison functions $g$ are $C^2$ with vanishing Laplacian on the open disc.
 
 ## Related topics
 

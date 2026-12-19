@@ -11,7 +11,7 @@ $$
 - [Reduced radial Coulomb operator](reduced-radial-coulomb-operator.md)
 - [Laguerre polynomial factor for a Coulomb radial state](laguerre-factor-for-coulomb-states.md)
 - [Kummer's confluent hypergeometric function](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/confluent-hypergeometric.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
@@ -19,7 +19,7 @@ $$
 - [Series coefficients of the origin-regular Coulomb solution](series-for-the-origin-regular-coulomb-solution.md)
 - [Terminating generalized hypergeometric series are finite sums](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/generalized-hypergeometric-tsum-eq-finse.md)
 - [Integrability of the scaled gamma integrand](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/integrable-on-rpow-mul-exp-neg-mul-ioi.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Expansion
 

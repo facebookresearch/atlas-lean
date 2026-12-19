@@ -12,13 +12,13 @@ In particular the coefficient of $v_x$ is not just $r$: the second-order term al
 
 ## Depends on
 
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): positive spatial coordinates correspond bijectively to the whole real line.
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): spatial differentiations hold the original time fixed, including when converting the second derivative.
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): positive spatial coordinates correspond bijectively to the whole real line.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): spatial differentiations hold the original time fixed, including when converting the second derivative.
 
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): at $S=e^x$, differentiate the composition twice: $v_x=SV_S$ and $v_{xx}=SV_S+S^2V_{SS}$. Time and terminal evaluation commute with this fixed spatial reparametrization.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): for nonzero $D$, complete the square in the spatial derivative. Multiplication by a spatial exponential shifts that derivative by a constant; a time exponential cancels the remaining scalar term.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): for nonzero $D$, complete the square in the spatial derivative. Multiplication by a spatial exponential shifts that derivative by a constant; a time exponential cancels the remaining scalar term.
 
 ## Sources
 

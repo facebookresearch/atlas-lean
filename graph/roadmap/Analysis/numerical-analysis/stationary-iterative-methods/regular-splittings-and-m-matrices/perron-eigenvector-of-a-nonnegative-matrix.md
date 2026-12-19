@@ -8,7 +8,7 @@ This is the weak form of the Perron–Frobenius theorem.
 
 Proof prerequisites:
 
-- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md)
+- [Perron–Frobenius theorem for irreducible nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md)
 - [Monotonicity of the spectral radius on nonnegative matrices](spectral-radius-is-monotone-on-nonnegative-matrices.md)
 
 ## Sources

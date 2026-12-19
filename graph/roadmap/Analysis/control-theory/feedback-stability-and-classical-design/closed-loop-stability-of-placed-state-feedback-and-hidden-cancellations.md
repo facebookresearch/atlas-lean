@@ -23,8 +23,8 @@
 
 ## Proof depends on
 
-- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): Hurwitz matrices give exponentially decaying solutions
-- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): convergent matrices give geometrically decaying solutions
+- [Exponential stability of linear differential equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md): Hurwitz matrices give exponentially decaying solutions
+- [Exponential stability of linear difference equations](../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md): convergent matrices give geometrically decaying solutions
 
 ## Background
 

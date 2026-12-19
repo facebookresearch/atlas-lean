@@ -9,7 +9,7 @@ This is the interval of the **positive branch**, not a claim that a solution sto
 ## Depends on
 
 - [Reciprocal time coordinate](reciprocal-time-coordinate.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

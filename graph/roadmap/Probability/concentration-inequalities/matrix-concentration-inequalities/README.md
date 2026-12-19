@@ -16,7 +16,7 @@ Tail and expectation bounds for the extreme eigenvalues of random Hermitian matr
 
 ## Related topics
 
-- [Lieb's concavity theorem](../../../LinearAlgebra/positive-definite-matrices/lieb-s-concavity-theorem/README.md)
+- [Lieb's concavity theorem](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/lieb-s-concavity-theorem/README.md)
 - [Eigenvalues and spectral norm of Hermitian matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/README.md)
 - [Hoeffding's inequality](../hoeffding-s-inequality/README.md)
 - [Cramér's theorem](../../large-deviations/cram-r-s-theorem/README.md)

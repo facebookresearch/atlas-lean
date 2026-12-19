@@ -1,6 +1,6 @@
 # Nonsingular M-matrices are characterized by their Jacobi iteration matrices
 
-Let $A$ be a real $n \times n$ [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md) with $a_{ii} > 0$ for all $i$, and let $D$ be its diagonal. Then $A$ is a [nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md) if and only if its [Jacobi iteration matrix](../jacobi-and-gauss-seidel-iteration-matrices.md) satisfies
+Let $A$ be a real $n \times n$ [Z-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md) with $a_{ii} > 0$ for all $i$, and let $D$ be its diagonal. Then $A$ is a [nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md) if and only if its [Jacobi iteration matrix](../jacobi-and-gauss-seidel-iteration-matrices.md) satisfies
 
 $$\rho(I - D^{-1}A) < 1,$$
 
@@ -8,8 +8,8 @@ that is, exactly when the Jacobi iteration for $Ax = b$ converges for every righ
 
 ## Depends on
 
-- [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
-- [Nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
+- [Z-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
+- [Nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
 - [Jacobi and Gauss–Seidel iteration matrices](../jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Proof depends on

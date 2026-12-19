@@ -26,7 +26,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

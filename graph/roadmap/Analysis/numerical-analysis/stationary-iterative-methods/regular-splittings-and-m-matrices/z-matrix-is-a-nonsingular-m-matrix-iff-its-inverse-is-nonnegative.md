@@ -1,18 +1,18 @@
 # A Z-matrix is a nonsingular M-matrix if and only if its inverse is nonnegative
 
-Let $A$ be a real $n \times n$ [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md), $a_{ij} \le 0$ for $i \ne j$. Then $A$ is a [nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md), that is, every complex eigenvalue of $A$ has positive real part, if and only if $A$ is nonsingular and $A^{-1}$ has nonnegative entries.
+Let $A$ be a real $n \times n$ [Z-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md), $a_{ij} \le 0$ for $i \ne j$. Then $A$ is a [nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md), that is, every complex eigenvalue of $A$ has positive real part, if and only if $A$ is nonsingular and $A^{-1}$ has nonnegative entries.
 
-For $n = 0$ both sides hold. For $n \ge 1$, the forward direction is the [inverse positivity of nonsingular M-matrices](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md) with their [invertibility](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit.md). Conversely, take $s > \max_i a_{ii}$, so that $B = sI - A \ge 0$, and a nonzero nonnegative eigenvector $v$ of $B$ for $\rho(B)$; then $Av = (s - \rho(B))v$, so $v = (s - \rho(B)) A^{-1} v$ with $A^{-1} v \ge 0$ nonzero, which forces $s > \rho(B)$, and every eigenvalue $s - \mu$ of $A$, with $\mu$ an eigenvalue of $B$, has real part at least $s - \rho(B) > 0$.
+For $n = 0$ both sides hold. For $n \ge 1$, the forward direction is the [inverse positivity of nonsingular M-matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md) with their [invertibility](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit.md). Conversely, take $s > \max_i a_{ii}$, so that $B = sI - A \ge 0$, and a nonzero nonnegative eigenvector $v$ of $B$ for $\rho(B)$; then $Av = (s - \rho(B))v$, so $v = (s - \rho(B)) A^{-1} v$ with $A^{-1} v \ge 0$ nonzero, which forces $s > \rho(B)$, and every eigenvalue $s - \mu$ of $A$, with $\mu$ an eigenvalue of $B$, has real part at least $s - \rho(B) > 0$.
 
 ## Depends on
 
-- [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
-- [Nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
+- [Z-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
+- [Nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
 
 ## Proof depends on
 
-- [Inverse positivity of M-matrices](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md)
-- [Nonsingular M-matrices are invertible](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit.md)
+- [Inverse positivity of M-matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-nonneg.md)
+- [Nonsingular M-matrices are invertible](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit.md)
 - [Perron eigenvector of a nonnegative matrix](perron-eigenvector-of-a-nonnegative-matrix.md)
 
 ## Sources

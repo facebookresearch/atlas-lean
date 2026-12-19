@@ -8,7 +8,7 @@ If $Au = \lambda u$ with $\|u\|_2 = 1$ and $|\lambda| = \rho(A)$, then $|\lambda
 
 Proof prerequisites:
 
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
 
 ## Sources
 

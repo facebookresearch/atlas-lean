@@ -25,7 +25,7 @@ In particular, for every $\mu \ge \gamma$, the shifted bilinear form $B_\mu[u, v
 ## Proof depends on
 
 - [Poincaré inequality on W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-inequality-for-w1p0.md)
-- [Solution of a coercive variational problem](../../../numerical-analysis/c-a-s-lemma/variational-solution.md)
+- [Solution of a coercive variational problem](../../../numerical-analysis/discretization-of-differential-equations/c-a-s-lemma/variational-solution.md)
 - [Weak solution of a divergence-form elliptic equation](../is-weak-solution-on.md)
 - [Sobolev space $H^1_0(U)$](../mem-h10-on.md)
 

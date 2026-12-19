@@ -25,7 +25,7 @@ If also $\|f(s,y)-f(t,y)\|\le L_t|s-t|$ for all $s,t\in[a,a+T]$ and $y\in B$ wit
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Uniform continuity of a function on a subset](../../../../Topology/uniform-spaces/uniform-continuity-real.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence on the time interval.
 
 ## Proof depends on
@@ -44,4 +44,4 @@ Attach the factorial Picard comparison (2.29), p. 40; invariance of the closed f
 
 ## Related topics
 
-- [First-order convergence of the explicit Euler method](../../../numerical-analysis/euler-method/explicit-euler-first-order-convergence.md) — the grid-point estimate under a twice continuously differentiable field.
+- [First-order convergence of the explicit Euler method](../../../numerical-analysis/discretization-of-differential-equations/euler-method/explicit-euler-first-order-convergence.md) — the grid-point estimate under a twice continuously differentiable field.

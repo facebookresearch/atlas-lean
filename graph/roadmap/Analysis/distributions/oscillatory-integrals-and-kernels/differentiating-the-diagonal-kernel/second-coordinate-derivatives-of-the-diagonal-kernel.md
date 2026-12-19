@@ -17,7 +17,7 @@ The indices need not be distinct. Moving one differentiation from output to inpu
 
 - [Identity and first derivative kernels on the diagonal](identity-and-first-derivative-kernels-on-the-diagonal.md): differentiate $\partial_{x_k}D=-\partial_{y_k}D$. Moving the other differentiation in the same way gives the all-input expression.
 - [The full derivative of a distribution](../../distributional-derivatives/exists-fderiv-distribution.md): two input derivatives have two minus signs on a test $v(x)u(y)$, giving the pairing $\int v(x)\partial_j\partial_k u(x)\,dx$.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): successive distributional derivatives commute because their values on smooth tests involve the commuting mixed partials of the tests.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): successive distributional derivatives commute because their values on smooth tests involve the commuting mixed partials of the tests.
 - [Schwartz kernel theorem](../schwartz-kernel-theorem.md): the all-input expression pairs with $v\otimes u$ as $\int v\,\partial_j\partial_k u$; uniqueness on product tests identifies the kernel of this operator.
 
 ## Sources

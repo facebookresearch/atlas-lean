@@ -14,7 +14,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Rolle's theorem](../../real-functions/differential-calculus/rolle-theorem.md)
+- [Rolle's theorem](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/rolle-theorem.md)
 
 ## Sources
 

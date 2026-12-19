@@ -21,7 +21,7 @@ where $t$ is the travel time to $q$ on this branch and $T(E)$ is the period.
 - [The period as the energy derivative of the action](period-as-the-energy-derivative-of-action.md)
 - [Angle measured from the left turning point](phase-from-the-left-turning-point.md)
 - [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Coordinate Derivative](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/coordinate-derivative.md)
 
 ## Proof depends on

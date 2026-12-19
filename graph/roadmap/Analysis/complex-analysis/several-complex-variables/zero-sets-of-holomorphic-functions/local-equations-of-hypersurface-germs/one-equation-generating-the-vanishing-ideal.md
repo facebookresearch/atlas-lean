@@ -19,7 +19,7 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 - [Regularity after a linear change of coordinates](../../rings-of-convergent-power-series/exists-is-regular-in-z1-comap-equiv.md)
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md)
 - [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md)
-- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md)
+- [Argument principle on a closed disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-closed-ball-general.md)
 
 ## Expansion
 

@@ -11,7 +11,7 @@ The divergence of $F$ is $4(x^2+y^2)-2$, strictly positive throughout $R$. Never
 ## Depends on
 
 - [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md)
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Unit circle in the plane](../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md)
 
 ## Related topics

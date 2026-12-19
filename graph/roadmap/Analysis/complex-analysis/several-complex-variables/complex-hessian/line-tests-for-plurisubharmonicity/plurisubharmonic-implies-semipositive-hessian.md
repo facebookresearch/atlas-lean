@@ -17,7 +17,7 @@ is positive semidefinite.
 
 - [The Laplacian is nonpositive at an interior maximum](../../../../potential-theory/maximum-principle-for-harmonic-functions/laplacian-nonpos-of-is-local-max.md): excludes a positive interior maximum with strictly positive Laplacian.
 - [Poisson Extension specification](../../../../potential-theory/subharmonic-functions/poisson-extension-specification.md): gives the harmonic extension of boundary data on a disc.
-- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a Hermitian matrix is normal, so a unitary change of coordinates can isolate a negative eigenvalue on a diagonal.
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a Hermitian matrix is normal, so a unitary change of coordinates can isolate a negative eigenvalue on a diagonal.
 
 ## Expansion
 

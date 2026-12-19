@@ -12,7 +12,7 @@ q_A(u)=\int_{\mathbb R}t\,d\mu_u(t)\quad(u\in Q(A)).$$
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
+- [Finite complex coefficient measure of a PVM](../../spectral-theory/scalar-measure/scalar-measure.md)
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Polar decomposition of a closed densely defined operator](../../spectral-theory/polar-decomposition-of-closed-operators.md)

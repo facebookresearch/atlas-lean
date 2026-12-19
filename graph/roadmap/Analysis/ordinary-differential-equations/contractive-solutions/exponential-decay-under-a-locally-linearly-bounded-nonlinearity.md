@@ -26,7 +26,7 @@ The first bound is uniform in **both** times, not only a decay statement from th
 
 ## Related topics
 
-- [Lyapunov's indirect method (linearized stability), conditional decay form](../lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md): the autonomous linearization criterion begins with a Hurwitz Jacobian. Here one instead assumes a two-time estimate on a possibly time-dependent linear evolution and a prescribed local size bound.
+- [Lyapunov's indirect method (linearized stability), conditional decay form](../stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md): the autonomous linearization criterion begins with a Hurwitz Jacobian. Here one instead assumes a two-time estimate on a possibly time-dependent linear evolution and a prescribed local size bound.
 - [Spectral separation bound for a normal linear ODE](norm-sub-le-exp-of-is-star-normal.md): this compares two solutions of a single constant normal system, not the decay of a solution of a nonlinear perturbation.
 
 ## Sources

@@ -8,7 +8,7 @@ At each end $x=0,1$, both $y$ and $y_{xx}$ vanish for $t>0$. The initial data in
 
 ## Depends on
 
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the spatial derivatives hold time fixed; initial velocity is the time derivative from the right.
+- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the spatial derivatives hold time fixed; initial velocity is the time derivative from the right.
 
 ## Sources
 

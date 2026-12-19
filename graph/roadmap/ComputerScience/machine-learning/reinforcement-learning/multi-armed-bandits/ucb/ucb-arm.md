@@ -18,9 +18,9 @@ $$
 $$
 
 where $1/\delta = 0$ for $\delta = 0$, $\log$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 and $\sqrt{\cdot}$ the
-[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 The *arm chosen by UCB$(\delta)$* after this history is the least arm $i \in \{1, \dots, k\}$ at which
 $\mathrm{UCB}_i(t - 1, \delta)$ is largest.
 
