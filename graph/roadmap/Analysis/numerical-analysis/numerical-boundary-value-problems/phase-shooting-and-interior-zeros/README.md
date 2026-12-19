@@ -6,6 +6,7 @@ This folder covers Prüfer coordinates for regular Sturm–Liouville equations, 
 - [Differential equations for the Prüfer phase and radius](phase-and-radius-differential-equations.md)
 - [The Prüfer phase crosses half-turns upwards](upward-half-turn-crossings.md)
 - [Interior zero count from the endpoint phases](interior-zero-count-from-endpoint-phases.md)
+- [Stable Hill potentials from the next-zero map](stable-hill-potentials-from-the-next-zero-map.md)
 - [Left-normalized Prüfer shooting phase](left-normalized-shooting-phase.md)
 - [The left shooting phase increases with the parameter](order-of-the-shooting-phase-in-the-parameter.md)
 - [Terminal phase at the ordered shooting eigenvalues](terminal-phase-at-ordered-eigenvalues.md)
