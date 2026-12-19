@@ -70,10 +70,11 @@ private noncomputable def bwd {d : K} (hd : ¬ IsSquare d) : Option (cu d) → e
       ⟨(xx d u v, yy d u), (back hd h hv).2.2.2⟩
 
 /-- **Edwards points and Weierstrass points.**
-Let $K$ be a field of characteristic different from two and let $d\in K$ be nonsquare. The
-solutions $(x,y)\in K^2$ to $x^2+y^2=1+dx^2y^2$ are in bijection with the solutions
-$(u,v)\in K^2$ to $v^2=(u-d-1)(u^2-4d)$ together with one point at infinity. The points
-$(0,1)$ and $(0,-1)$ correspond to infinity and $(d+1,0)$ respectively.
+Let $K$ be a field of characteristic different from two and let $d\in K$ be nonsquare. This is
+a bijection from the solutions $(x,y)\in K^2$ to $x^2+y^2=1+dx^2y^2$ onto the solutions
+$(u,v)\in K^2$ to $v^2=(u-d-1)(u^2-4d)$ together with one point at infinity (`none`). Its values
+are given by `edwards_weierstrass_equiv_zero_one`, `edwards_weierstrass_equiv_zero_neg_one` and
+`edwards_weierstrass_equiv_of_ne_zero`.
 
 Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 2](https://math.mit.edu/classes/18.783/2025/LectureNotes2.pdf), Fall 2025, §2.4, pp. 5–6. The inverse coordinates on the nonexceptional chart are derived here. -/
 public noncomputable def edwards_weierstrass_equiv (d : K) (hd : ¬ IsSquare d) :
@@ -117,5 +118,29 @@ public noncomputable def edwards_weierstrass_equiv (d : K) (hd : ¬ IsSquare d) 
         · exact ee
         · change 2*(d+1-X d (yy d u))/(xx d u v) = v
           rw [ee,div_eq_iff hx]; linear_combination -ex
+
+/-- The bijection `edwards_weierstrass_equiv` sends the point $(0,1)$ to the point at infinity
+(`none`), for every field $K$ of characteristic different from two and every nonsquare $d\in K$. -/
+public theorem edwards_weierstrass_equiv_zero_one (d : K) (hd : ¬ IsSquare d) :
+    edwards_weierstrass_equiv d hd ⟨(0, 1), by simp⟩ = none := by
+  simp [edwards_weierstrass_equiv, fwd]
+
+/-- The bijection `edwards_weierstrass_equiv` sends the point $(0,-1)$ to the point $(d+1,0)$, for
+every field $K$ of characteristic different from two and every nonsquare $d\in K$. -/
+public theorem edwards_weierstrass_equiv_zero_neg_one (d : K) (hd : ¬ IsSquare d) :
+    edwards_weierstrass_equiv d hd ⟨(0, -1), by simp⟩ = some ⟨(d + 1, 0), by ring⟩ := by
+  simp [edwards_weierstrass_equiv, fwd, negOneNeOne]
+
+/-- Let $K$ be a field of characteristic different from two and let $d\in K$ be nonsquare. The
+bijection `edwards_weierstrass_equiv` sends every solution $(x,y)$ of $x^2+y^2=1+dx^2y^2$ with
+$x\neq0$ to the affine point $(u,v)$ with $u=2(1-dy)/(1-y)$ and $v=2(d+1-u)/x$. -/
+public theorem edwards_weierstrass_equiv_of_ne_zero (d : K) (hd : ¬ IsSquare d)
+    (p : {p : K × K // p.1 ^ 2 + p.2 ^ 2 = 1 + d * p.1 ^ 2 * p.2 ^ 2}) (hx : p.1.1 ≠ 0) :
+    (edwards_weierstrass_equiv d hd p).map Subtype.val =
+      some (2 * (1 - d * p.1.2) / (1 - p.1.2),
+        2 * (d + 1 - 2 * (1 - d * p.1.2) / (1 - p.1.2)) / p.1.1) := by
+  obtain ⟨⟨x, y⟩, h⟩ := p
+  change x ≠ 0 at hx
+  simp [edwards_weierstrass_equiv, fwd, hx, X, Y]
 
 end TwistedEdwardsCurve
