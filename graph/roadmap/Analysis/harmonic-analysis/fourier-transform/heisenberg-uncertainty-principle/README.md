@@ -4,6 +4,7 @@
 - [Heisenberg's uncertainty principle for real Schwartz functions](heisenberg-uncertainty-real.md)
 - [Heisenberg's uncertainty principle for complex Schwartz functions](heisenberg-uncertainty-complex.md)
 - [Heisenberg's uncertainty principle in Fourier form](heisenberg-uncertainty-fourier.md)
+- [Equality in one coordinate of Fourier uncertainty](equality-in-one-coordinate-of-fourier-uncertainty.md)
 - [Heisenberg's uncertainty principle about an arbitrary center](heisenberg-uncertainty-shifted.md)
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md)
 - [Heisenberg uncertainty principle](integral-sq-mul-norm-sq-mul-integral-sq.md)
