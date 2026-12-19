@@ -8,6 +8,9 @@ Finiteness of each indecomposable module’s length and a uniform bound on those
 ## Related results
 
 - [Artinian rings and modules](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/README.md)
+- [Maximal localization maps of a Gelfand ring are surjective](gelfand-maximal-localization-surjective.md)
+- [Indecomposable modules are concentrated at one Artinian valuation localization](indecomposable-module-unique-maximal-localization.md)
+- [Artinian valuation localizations force indecomposable modules to be cyclic](artinian-valuation-localizations-imply-cyclicity.md)
 
 ## Sources
 
