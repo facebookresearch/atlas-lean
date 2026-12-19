@@ -15,11 +15,11 @@ The arrow is induced by multiplication by $m$ on torsion points.
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for the abelian variety
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $\text{Ш}(K,A)$ and localization
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for the multiplication isogenies
-- [The Selmer exact sequence](../selmer-and-shafarevich-tate-groups/selmer-exact-sequence.md), for the map from Selmer classes to $\text{Ш}(K,A)[m]$
 
 ## Proof depends on
 
-- [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md), for the Kummer sequence over an algebraic closure
+- [The long exact sequence of continuous cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/long-exact-sequence-for-continuous-cohomology.md), for local Kummer exactness at $m$ and $m^2$ on discrete geometric points
+- [Naturality of the connecting homomorphism](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/naturality-of-the-connecting-homomorphism.md), for comparison of the two local connecting maps under multiplication by $m$ on torsion and the identity on the target abelian variety
 
 ## Expansion
 

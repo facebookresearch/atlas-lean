@@ -17,6 +17,9 @@ Here $H^1$ denotes Galois cohomology.
 ## Proof depends on
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the component groups of the special fibres
+- Exactness of the integral Kummer sequence in flat cohomology for the extended isogeny and the identification of integral points with generic points by properness.
+- Lang’s vanishing for the connected special fibre over the finite residue field and henselian lifting of a point on a smooth torsor.
+- Comparison of flat and étale cohomology of the finite étale kernel and identification of the integral image with classes trivial over the strict henselization.
 
 ## Expansion
 
