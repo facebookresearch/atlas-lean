@@ -15,9 +15,17 @@ Assume $u$ is twice continuously differentiable up to the endpoints on the open 
 
 ## Proof depends on
 
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page for differentiating $t\mapsto\int_\alpha^\beta g(x,t)\,dx$ under the integral sign when $g$ and $\partial_tg$ are continuous on $[\alpha,\beta]\times I$
+- a version of the oriented integral balance law for functions that are $C^1$ on an open strip $(0,L)\times I$ with continuous extensions to the closed strip
+- a page for the continuity of $t\mapsto\int_\alpha^\beta h(x,t)\,dx$ when $h$ is continuous on $[\alpha,\beta]\times I$
 
 ## Sources
 
