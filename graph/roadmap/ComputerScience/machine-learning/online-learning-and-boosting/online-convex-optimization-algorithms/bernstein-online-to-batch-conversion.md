@@ -14,12 +14,16 @@ The differences $\mathbb{E}f_t - f_t(z_t)$ form a martingale difference sequence
 
 ## Depends on
 
-- [Online-to-batch conversion](../online-to-batch-conversion.md)
+- [Online learning on i.i.d. examples](../online-learning-on-independent-examples.md)
+- [Averaged online hypothesis](../averaged-online-hypothesis.md)
+- [Expected risk](../../generalization-bounds-and-concentration/risk.md)
+- [Online convex optimization protocol and projected online gradient descent](online-convex-optimization-and-projected-ogd.md)
 
 ## Proof depends on
 
 - [Bernstein's inequality for bounded variables, upper tail](../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/measure-real-ge-le-bernstein.md)
-- [Online-to-batch conversion](../online-to-batch-conversion.md)
+- [Conditional mean of the online loss](../conditional-mean-of-online-loss.md)
+- [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md): applied to the negative risk.
 
 ## Sources
 
