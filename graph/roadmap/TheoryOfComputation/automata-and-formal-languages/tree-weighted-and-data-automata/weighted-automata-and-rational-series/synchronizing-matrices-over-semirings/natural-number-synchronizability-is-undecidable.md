@@ -20,6 +20,7 @@ By contrast, location synchronizability over $\mathbb{N}$ is in $\mathbf{PSPACE}
 - [The unary code of an injective indexing is uniquely decodable](../../../../undecidable-problems/post-correspondence-problem/unary-hom-injective.md)
 - [The nonempty-words test is primitive recursive](../../../../undecidable-problems/post-correspondence-problem/primrec-nonempty-words-b.md)
 - [Decidability transfers along mapping reductions](../../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [The six-by-six correspondence matrices are computable in polynomial time](six-by-six-correspondence-matrices-are-computable.md)
 
 ## Expansion
 
@@ -27,7 +28,7 @@ The source reduces the Post correspondence problem over $\{0, 1\}$ with a fixed 
 
 - a settled correction of that step, for example by first applying to every word an injective morphism whose images begin with $1$, such as $0 \mapsto 10$ and $1 \mapsto 11$, so that $\mathrm{int}$ is injective and positive on the words that occur;
 - a page for the transfer of solutions of the [modified Post correspondence problem](../../../../undecidable-problems/post-correspondence-problem/mpcp.md), and of nonempty words, along an injective word homomorphism, which the [unary code](../../../../undecidable-problems/post-correspondence-problem/unary-hom-injective.md) needs to bring [MPCP is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md) to the binary alphabet;
-- a page for the computability of the reduction, for a fixed encoding of the instances with the matrix entries written in binary;
+- a page for the computability of the reduction, for a fixed encoding of the instances with the matrix entries written in binary (see [The six-by-six correspondence matrices are computable in polynomial time](six-by-six-correspondence-matrices-are-computable.md));
 - for the clause on $\mathbb{K}$, a page for the transfer of synchronizability along the injective map $n \mapsto n \cdot 1$ from $\mathbb{N}$ to $\mathbb{K}$.
 
 ## Sources
