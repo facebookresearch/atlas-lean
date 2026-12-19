@@ -28,6 +28,7 @@ What replaces a linear map when multiplication by a scalar need not commute with
 ## Related results
 
 [Module of Kähler differentials](../module-of-kahler-differentials.md) identifies the differential module from the diagonal ideal.
+- [A diagonal difference acts by a commutator](diagonal-difference-commutator.md)
 
 ## Sources
 
