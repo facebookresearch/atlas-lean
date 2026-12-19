@@ -12,6 +12,8 @@
 - [A Gorenstein local ring is Cohen–Macaulay](gorenstein-cohen-macaulay.md)
 - [Complete intersection local ring](complete-intersection-local-ring.md)
 - [A complete intersection local ring is Gorenstein](complete-intersection-gorenstein.md)
+- [An H1-regular sequence on a module is quasi-regular](h1-regular-implies-quasi-regular.md)
+- [A quasi-regular sequence on a finite module over a Noetherian local ring is regular](quasi-regular-implies-regular.md)
 - [In a Noetherian local ring, regular sequences are the Koszul-regular sequences](koszul-regular-iff-regular.md)
 - [One le depth iff](one-le-depth-iff.md)
 - [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top-add-one.md)
