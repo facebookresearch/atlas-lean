@@ -11,11 +11,10 @@ Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a 
 
 ## Proof depends on
 
+- [Schur’s lemma for the endomorphism ring of a simple module](../../simple-and-semisimple-modules/schur-endomorphisms.md)
 - [Block matrices of homomorphisms between finite direct sums of modules](block-matrices-of-module-homomorphisms.md)
-
-## Expansion
-
-Attach Schur's lemma for finite-dimensional algebras over a field, simplicity of matrices over a division algebra, and semisimplicity of finite products of simple algebras (Examples 7.19(a), 7.33 and Lemma 7.24).
+- [Matrix algebras over a division algebra are simple](matrix-algebras-over-a-division-algebra-are-simple.md)
+- [Finite products of simple algebras are semisimple](finite-products-of-simple-algebras-are-semisimple.md)
 
 ## Sources
 

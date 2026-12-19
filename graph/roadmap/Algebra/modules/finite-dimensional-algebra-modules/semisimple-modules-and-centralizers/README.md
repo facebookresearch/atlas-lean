@@ -20,6 +20,8 @@ A semisimple module separates into its simple types. The endomorphisms preservin
 
 - [Finite interpolation in the bicommutant of a semisimple module](finite-interpolation-in-the-bicommutant.md)
 - [The double centralizer on a faithful semisimple module](double-centralizer-on-a-faithful-semisimple-module.md)
+- [Matrix algebras over a division algebra are simple](matrix-algebras-over-a-division-algebra-are-simple.md)
+- [Finite products of simple algebras are semisimple](finite-products-of-simple-algebras-are-semisimple.md)
 - [The centralizer of a semisimple action is a product of simple algebras](centralizer-of-a-semisimple-action.md)
 - [Simple modules paired by a semisimple algebra and its commutant](double-centralizer-and-simple-types.md)
 
