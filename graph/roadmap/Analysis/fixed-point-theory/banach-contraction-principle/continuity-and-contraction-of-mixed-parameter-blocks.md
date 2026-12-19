@@ -22,7 +22,7 @@ is continuous on $\Lambda^m$. Moreover one can choose $m$ such that all these le
 - [The composite of two continuous maps is continuous](../../../Topology/topological-spaces/continuity-at-a-point-and-on-a-set/continuous-maps-composite-continuous.md): use the initial block projection with the induction hypothesis and the last projection with continuity at a fixed input.
 - [A family of functions with a common Lipschitz constant is uniformly equicontinuous](../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/lipschitz-family-is-uniformly-equicontinuous.md): use the bound $\theta_1$ to control changes in the input uniformly in the last parameter. This does not require $\theta_1<1$.
 - [Squeeze theorem for limits in an order topology](../../sequences-and-series/limits-of-real-sequences/squeeze.md): bound the output distance by the sum of the input and parameter errors in the induction step.
-- [Terms of a convergent series tend to zero](../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): apply to the series of bounds, indexed from one, to choose a length $m$ with $\theta_m<1$.
+- [Terms of a convergent series tend to zero](../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum-tendsto-zero.md): apply to the series of bounds, indexed from one, to choose a length $m$ with $\theta_m<1$.
 
 ## Sources
 
