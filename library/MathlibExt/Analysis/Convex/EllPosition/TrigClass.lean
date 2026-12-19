@@ -467,7 +467,7 @@ theorem integral_inner_eval (ψ G : TrigPoly E) :
     integral_sin_mul_sin_stdGaussian, exp_neg_sum_sq, wt, wt]
   ring
 
-/-- **Gaussian rotation average of a trigonometric polynomial.** Let $E$ be a finite-dimensional
+/-- **Gaussian rotation average as an integral.** Let $E$ be a finite-dimensional
 real inner product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure
 with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the
 Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$). Let $G$ be a
@@ -571,7 +571,7 @@ noncomputable def gaussProj (F : E → E) : E →L[ℝ] E :=
   ∑ i, ∑ k, gaussCoef F i k •
     (innerSL ℝ (stdOrthonormalBasis ℝ E i)).smulRight (stdOrthonormalBasis ℝ E k)
 
-/-- **Pairing with the Gaussian projection.** Let $E$ be a finite-dimensional real inner product
+/-- **Coefficient pairing of two maps.** Let $E$ be a finite-dimensional real inner product
 space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
 $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
 that gives the unit cube of an orthonormal basis volume $1$). Fix the orthonormal basis
