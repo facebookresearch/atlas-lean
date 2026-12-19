@@ -15,4 +15,4 @@ Algebraic independence, transcendence bases and transcendence degree, separably 
 - [Algebraic independence on a set of indices](algebraic-independence-on-a-set-of-indices/README.md)
 - [Algebraic independence of an empty family](algebraic-independence-of-an-empty-family/README.md)
 - [Extending an algebraically independent family](extending-an-algebraically-independent-family/README.md)
-- [Algebraic independence after enlarging the coefficient field](algebraic-independence-over-algebraic-bases/README.md)
+- [Algebraic independence over algebraic bases](algebraic-independence-over-algebraic-bases/README.md)

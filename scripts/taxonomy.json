@@ -12322,7 +12322,7 @@
   "Mathlib/RingTheory/Algebraic/Pi": {"to": "Algebra/polynomials/univariate-polynomial-arithmetic", "title": "Polynomial functions in one variable"},
   "Mathlib/RingTheory/Algebraic/StronglyTranscendental": {"to": "RingTheory/integral-extensions", "title": "Strongly transcendental elements"},
   "Mathlib/RingTheory/AlgebraicIndependent/Adjoin": {"to": "FieldTheory/transcendental-extensions", "title": "Rational evaluation at an independent family"},
-  "Mathlib/RingTheory/AlgebraicIndependent/AlgebraicClosure": {"to": "FieldTheory/transcendental-extensions", "title": "Algebraic independence after enlarging the coefficient field", "folder": "algebraic-independence-over-algebraic-bases"},
+  "Mathlib/RingTheory/AlgebraicIndependent/AlgebraicClosure": {"to": "FieldTheory/transcendental-extensions", "title": "Algebraic independence over algebraic bases"},
   "Mathlib/RingTheory/AlgebraicIndependent/Basic": {"to": "FieldTheory/transcendental-extensions", "title": "Algebraic independence of an empty family"},
   "Mathlib/RingTheory/AlgebraicIndependent/Defs": {"to": "FieldTheory/transcendental-extensions", "title": "Algebraic independence on a set of indices"},
   "Mathlib/RingTheory/AlgebraicIndependent/RankAndCardinality": {"to": "FieldTheory/transcendental-extensions", "title": "Transcendence bases and transcendence degree"},

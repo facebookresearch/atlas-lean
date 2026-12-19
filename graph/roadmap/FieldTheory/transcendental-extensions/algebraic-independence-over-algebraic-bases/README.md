@@ -1,4 +1,4 @@
-# Algebraic independence after enlarging the coefficient field
+# Algebraic independence over algebraic bases
 
 Let $R\to S\to A$ be a tower of commutative rings with identity, with $A$ an $R$-algebra by the composite. Suppose $S$ has no zero divisors and is algebraic over $R$: each $s\in S$ satisfies some nonzero polynomial over $R$. Let $(x_i)_{i\in I}$ be a family in $A$. If the evaluation homomorphism $R[X_i\mid i\in I]\to A$ at this family is injective, then the evaluation homomorphism $S[X_i\mid i\in I]\to A$ at the same family is injective. The no-zero-divisors hypothesis is on $S$, not on $A$.
 
