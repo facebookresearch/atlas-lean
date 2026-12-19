@@ -13,6 +13,7 @@ Localize the content ideal in the coefficient ring, minimize the number of gener
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md), applied to an ideal as an $R$-module.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [A global generating list bounds local content generator counts](global-generator-list-bounds-local-counts.md)
 
 ## Proof depends on
 
@@ -20,7 +21,7 @@ None; this is a definition.
 
 ## Expansion
 
-Package the local generator counts as integers bounded by a finite global generating list, as in the statement of Theorem 2.6. Keep this count distinct from the pseudodegree.
+The [global generating list bound](global-generator-list-bounds-local-counts.md) shows that the maximum exists. The remaining prerequisite is the construction of [coefficient content](coefficient-content.md). The local generator count measures generators of an ideal after localization, whereas [pseudodegree](pseudodegree.md) minimizes the last index in a shifted-unit expansion (Epstein and Shapiro, §2, Definition 2.3, p. 3).
 
 ## Sources
 
