@@ -21,6 +21,7 @@ Under PDA the rooted and unrooted cherry laws merge in total variation (Theorem 
 ## Depends on
 
 - [Exact cherry distribution of unrooted PDA trees](exact-cherry-distribution-of-unrooted-pda-trees.md)
+- [Cherry distribution of unrooted YHK trees](cherry-distribution-of-unrooted-yhk-trees.md)
 
 ## Expansion
 
