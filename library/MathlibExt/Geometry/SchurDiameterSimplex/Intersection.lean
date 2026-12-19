@@ -406,6 +406,134 @@ public theorem card_sdiff_le_two (hA : (A : Set E).Pairwise fun x y => dist x y 
         rw [← sum_div, ← mul_div_assoc, div_le_one (mul_pos (pos x hx') (pos y hy'))]
         exact hle
 
+/- Two ways to replace *different* vertices must lie on the same side of
+the original simplex. In particular the replacements cannot be a unit apart. -/
+private lemma same_side {x y i j : E} (hd : (0 : ℝ) < d) (hi : i ∈ A) (hj : j ∈ A)
+    (hij : i ≠ j) (hx : x ∉ A) (hy : y ∉ A)
+    (hx' : ∀ k ∈ A, k ≠ i → dist x k = 1) (hy' : ∀ k ∈ A, k ≠ j → dist y k = 1)
+    (hxi : dist x i ≤ 1) (hyj : dist y j ≤ 1) (hxy : dist x y ≤ 1) (h : E → ℝ)
+    (hh : ∀ u v, (d : ℝ) * slack u v = d * (∑ k ∈ A, slack u k * slack v k) +
+      h u * h v - excess A u * excess A v) : 0 < h x * h y ∧ dist x y ≠ 1 := by
+  have he {u k : E} (hu : u ∉ A) (hk : k ∈ A) (hu' : ∀ l ∈ A, l ≠ k → dist u l = 1)
+      (huk : dist u k ≤ 1) : excess A u < 0 ∧ |excess A u| < |h u| := by
+    have he : excess A u < 0 := by
+      rw [excess, sum_eq_single_of_mem k hk (fun l hl hlk => slack_zero (hu' l hl hlk))]
+      exact sub_neg.mpr (slack_lt_one (ne_of_mem_of_not_mem hk hu).symm)
+    refine ⟨he, large_height hd ?_ he.le (hh u u)⟩
+    intro l hl
+    refine ⟨slack_nonneg ?_, slack_lt_one (ne_of_mem_of_not_mem hl hu).symm⟩
+    by_cases e : l = k
+    · exact e.symm ▸ huk
+    · exact (hu' l hl e).le
+  obtain ⟨ex, ax⟩ := he hx hi hx' hxi
+  obtain ⟨ey, ay⟩ := he hy hj hy' hyj
+  have e := hh x y
+  rw [sum_eq_zero (by
+    intro k hk
+    by_cases hki : k = i
+    · rw [hki, slack_zero (hy' i hi hij), mul_zero]
+    · rw [slack_zero (hx' k hk hki), zero_mul]), mul_zero, zero_add] at e
+  have hp : 0 < h x * h y := by
+    linarith only [e, mul_nonneg hd.le (slack_nonneg hxy), mul_pos_of_neg_of_neg ex ey]
+  refine ⟨hp, fun h1 => ?_⟩
+  have ht := abs_mul_lt ax ay
+  rw [abs_of_pos hp] at ht
+  rw [slack_zero h1, mul_zero] at e
+  exact ht.ne (sub_eq_zero.mp e.symm).symm
+
+/-- If two points replace distinct vertices of a unit simplex on `d` vertices in `ℝ^d`,
+with all distances at most one, the two replacement points are not a unit apart. -/
+public theorem dist_ne_one_of_replacements {x y i j : E} (hc : A.card = d)
+    (hA : (A : Set E).Pairwise fun u v => dist u v = 1) (hi : i ∈ A) (hj : j ∈ A)
+    (hij : i ≠ j) (hx : x ∉ A) (hy : y ∉ A)
+    (hx' : ∀ k ∈ A, k ≠ i → dist x k = 1) (hy' : ∀ k ∈ A, k ≠ j → dist y k = 1)
+    (hxi : dist x i ≤ 1) (hyj : dist y j ≤ 1) : dist x y ≠ 1 := by
+  have hd : 0 < d := hc ▸ card_pos.mpr ⟨i, hi⟩
+  obtain ⟨h, hh⟩ := height_formula hd hc hA
+  intro hxy
+  exact (same_side (by positivity) hi hj hij hx hy hx' hy' hxi hyj hxy.le h hh).2 hxy
+
+private lemma slack_increases {D a b c u v : ℝ} (hd : 1 ≤ D) (ha : 0 ≤ a) (hb : b < 1)
+    (hab : a ≤ b) (hu : D = D * (a * a) + u * u - (a - 1) * (a - 1))
+    (hv : D = D * (b * b) + v * v - (b - 1) * (b - 1)) (hp : 0 < u * v)
+    (hc : D * c = D * (a * b) + u * v - (a - 1) * (b - 1)) : a < c := by
+  have hd' : 0 < D := by linarith
+  have hl : v * v ≤ u * u := by
+    have hsq := mul_le_mul_of_nonneg_left (show a * a ≤ b * b by nlinarith) hd'.le
+    nlinarith [mul_nonneg (sub_nonneg.mpr hab) (sub_nonneg.mpr hb.le)]
+  have hle : v * v ≤ u * v := by
+    apply le_of_sq_le_sq _ hp.le
+    nlinarith only [mul_le_mul_of_nonneg_right hl (mul_self_nonneg v)]
+  apply lt_of_mul_lt_mul_left _ hd'.le
+  have ht : 0 < (1 - b) * (D + (D - 1) * (b - a)) :=
+    mul_pos (by linarith) (add_pos_of_pos_of_nonneg hd'
+      (mul_nonneg (sub_nonneg.mpr hd) (sub_nonneg.mpr hab)))
+  linarith only [ht, hc, hle, hv]
+
+/-- Suppose `x` and `y` both replace `i` in a unit simplex on `d` vertices in `ℝ^d`.
+If their distance is largest among `x, y, i`, then no `z` can replace another vertex
+while keeping all distances at most one. -/
+public theorem no_replacement_of_longest {x y z i j : E} (hc : A.card = d)
+    (hA : (A : Set E).Pairwise fun u v => dist u v = 1) (hi : i ∈ A) (hj : j ∈ A)
+    (hij : i ≠ j) (hx : x ∉ A) (hy : y ∉ A) (hz : z ∉ A)
+    (hx' : ∀ k ∈ A, k ≠ i → dist x k = 1) (hy' : ∀ k ∈ A, k ≠ i → dist y k = 1)
+    (hz' : ∀ k ∈ A, k ≠ j → dist z k = 1)
+    (hxi : dist x i ≤ dist x y) (hyi : dist y i ≤ dist x y) (hxy : dist x y ≤ 1)
+    (hzj : dist z j ≤ 1) (hxz : dist x z ≤ 1) (hyz : dist y z ≤ 1) : False := by
+  have hd : 0 < d := hc ▸ card_pos.mpr ⟨i, hi⟩
+  have hd' : (1 : ℝ) ≤ d := by exact_mod_cast hd
+  obtain ⟨h, hh⟩ := height_formula hd hc hA
+  have hp := (same_side (by positivity) hi hj hij hx hz hx' hz' (hxi.trans hxy) hzj hxz h hh).1
+  have hq := (same_side (by positivity) hi hj hij hy hz hy' hz' (hyi.trans hxy) hzj hyz h hh).1
+  have hpq := mul_pos hp hq
+  rw [mul_mul_mul_comm] at hpq
+  have huv := pos_of_mul_pos_left hpq (mul_self_nonneg _)
+  have e {u v : E} (hu : ∀ k ∈ A, k ≠ i → dist u k = 1)
+      (hv : ∀ k ∈ A, k ≠ i → dist v k = 1) :
+      d * slack u v = d * (slack u i * slack v i) + h u * h v -
+        (slack u i - 1) * (slack v i - 1) := by
+    rw [hh, sum_eq_single_of_mem i hi (fun k hk hki => by rw [slack_zero (hu k hk hki), zero_mul]),
+      excess, excess, sum_eq_single_of_mem i hi (fun k hk hki => slack_zero (hu k hk hki)),
+      sum_eq_single_of_mem i hi (fun k hk hki => slack_zero (hv k hk hki))]
+  have ex := e hx' hx'
+  have ey := e hy' hy'
+  rw [slack_self, mul_one] at ex ey
+  rcases le_total (slack x i) (slack y i) with hle | hle
+  · have hlt := slack_increases hd' (slack_nonneg (hxi.trans hxy))
+      (slack_lt_one (ne_of_mem_of_not_mem hi hy).symm) hle ex ey huv (e hx' hy')
+    unfold slack at hlt
+    nlinarith [dist_nonneg (x := x) (y := i)]
+  · have hlt := slack_increases hd' (slack_nonneg (hyi.trans hxy))
+      (slack_lt_one (ne_of_mem_of_not_mem hi hx).symm) hle ey ex (by rwa [mul_comm]) (e hy' hx')
+    rw [slack, slack, dist_comm y x] at hlt
+    nlinarith [dist_nonneg (x := y) (y := i)]
+
+/-- At most one point of a set of diameter at most one can complete a given unit
+simplex on `d` vertices to a unit simplex on `d + 1` vertices in `ℝ^d`. -/
+public theorem completion_unique {x y : E} (hd : 0 < d) (hc : A.card = d)
+    (hA : (A : Set E).Pairwise fun u v => dist u v = 1)
+    (hx : ∀ i ∈ A, dist x i = 1) (hy : ∀ i ∈ A, dist y i = 1) (hxy : dist x y ≤ 1) : x = y := by
+  have hd' : (0 : ℝ) < d := by exact_mod_cast hd
+  obtain ⟨h, hh⟩ := height_formula hd hc hA
+  have e {u v : E} (hu : ∀ i ∈ A, dist u i = 1) (hv : ∀ i ∈ A, dist v i = 1) :
+      d * slack u v = h u * h v - 1 := by
+    rw [hh, sum_eq_zero (fun k hk => by rw [slack_zero (hu k hk), zero_mul]), excess, excess,
+      sum_eq_zero (fun k hk => slack_zero (hu k hk)),
+      sum_eq_zero (fun k hk => slack_zero (hv k hk))]
+    ring
+  have ex := e hx hx
+  have ey := e hy hy
+  rw [slack_self, mul_one] at ex ey
+  have ep := e hx hy
+  have hp : 0 < h x * h y := by linarith [mul_nonneg hd'.le (slack_nonneg hxy)]
+  have hsq : (h x * h y) ^ 2 = ((d : ℝ) + 1) ^ 2 := by
+    rw [mul_pow, sq (h x), sq (h y), show h x * h x = d + (1 : ℝ) by linarith,
+      show h y * h y = d + (1 : ℝ) by linarith, sq]
+  have he := (sq_eq_sq₀ hp.le (by positivity)).mp hsq
+  have : slack x y = 1 := mul_left_cancel₀ hd'.ne' (by linarith)
+  rw [slack] at this
+  exact dist_eq_zero.mp (by nlinarith)
+
 end
 
 end EuclideanGeometry.DiameterSimplex
