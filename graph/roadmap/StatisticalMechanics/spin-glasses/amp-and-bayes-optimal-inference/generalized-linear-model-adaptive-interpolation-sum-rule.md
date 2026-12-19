@@ -34,7 +34,10 @@ where $o_n(1)\to0$ uniformly over the admissible interpolation paths.
 
 ## Expansion
 
-Add the generalized-linear-model free-entropy derivative and overlap-remainder identity of SI Proposition 3, equation (85), including its uniform $o_n(1)$ term and the bounded-overlap-fluctuation input from Appendix A.6. That identity combines with the endpoint formula and overlap concentration above to yield the sum rule.
+- Prove that for every $\varepsilon\in B_n$ and $t\in(0,1)$,
+  $\frac{d}{dt}f_{n,\varepsilon}(t)=-\frac12\mathbb E\big\langle\big(\frac1n\sum_{\mu=1}^m u'_{Y_{t,\mu}}(S_{t,\mu})\,u'_{Y_{t,\mu}}(s_{t,\mu})-r_\varepsilon(t)\big)\big(Q_n-q_\varepsilon(t)\big)\big\rangle_{n,t,\varepsilon}+\frac{r_\varepsilon(t)}2\big(q_\varepsilon(t)-\rho\big)+o_n(1)$,
+  where $u_y(x)=\ln P_{\mathrm{out}}(y\mid x)$, $S_{t,\mu}$ and $s_{t,\mu}$ are the interpolated inputs of the $\mu$th output for the planted signal and for a posterior sample, and $o_n(1)\to0$ uniformly in $t$, $\varepsilon$ and the interpolation functions (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Proposition 3 and Appendix A.5).
+- Prove that $\mathbb E\big\langle\big(\frac1n\sum_{\mu=1}^m u'_{Y_{t,\mu}}(S_{t,\mu})\,u'_{Y_{t,\mu}}(s_{t,\mu})-r_\varepsilon(t)\big)^2\big\rangle_{n,t,\varepsilon}$ is bounded by a constant depending only on $\varphi$ and $\alpha$, uniformly in $t$ and $\varepsilon$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix A.6).
 
 ## Sources
 
