@@ -14,7 +14,7 @@ $$
 ## Proof depends on
 
 - [One negative level of the endpoint-bonus path](unique-negative-path-level.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 
