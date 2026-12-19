@@ -20,3 +20,4 @@ Rigorous replica-to-proof machinery for mean-field spin glasses complementing th
 - [Aizenman–Sims–Starr scheme for spherical mixed p-spin models](spherical-aizenman-sims-starr-scheme.md)
 - [Parisi formula for general mixed p-spin spherical models](spherical-parisi-formula-for-general-mixed-p-spin-models.md)
 - [Talagrand–Chen Parisi formula in Crisanti–Sommers form](talagrand-chen-parisi-formula-in-crisanti-sommers-form.md)
+- [Finite-grid approximation of spherical overlap arrays](spherical-overlap-array-finite-grid-approximation.md)
