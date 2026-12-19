@@ -22,10 +22,13 @@ For the cyclic group of order two, $\widetilde A_1$ has two vertices joined by t
 ## Proof depends on
 
 - [Connectedness of the McKay graph of an SU(2) subgroup](connected-mckay-graph.md)
+- [The dimension vector of the McKay graph has eigenvalue two](dimension-eigenvector.md)
+- [Smith's classification of simple graphs of spectral radius two](smith-spectral-radius-two-classification.md)
 
 ## Expansion
 
-Proof input to attach: the classification of connected simple graphs whose adjacency matrix has spectral radius two (Aizenbud and Entova-Aizenbud, §3.1, paragraph after Theorem 3.3, p. 523).
+
+Use the dimension vector to establish spectral radius two, then apply Smith's classification once connectedness and simplicity have been established. The subgroup of order two requires a separate argument because its graph has a double edge. The spectral classification gives the possible underlying diagrams; the proof must still identify the diagram for each subgroup and show that the trivial representation marks the affine vertex.
 
 ## Sources
 
