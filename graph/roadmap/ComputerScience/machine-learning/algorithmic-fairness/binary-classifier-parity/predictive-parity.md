@@ -22,12 +22,15 @@ assigns in that case is not used.
 
 ## Depends on
 
-- [Group fairness criteria for scores and classifiers](../group-fairness-criteria-for-scores-and-classifiers.md)
 - [Positive predictive value](../positive-predictive-value.md)
 
 ## Proof depends on
 
 None.
+
+## Related topics
+
+- [Group fairness criteria for scores and classifiers](../group-fairness-criteria-for-scores-and-classifiers.md): background on the broader criteria this comparison belongs to.
 
 ## Sources
 
