@@ -25,10 +25,13 @@ For $1<p\le n$, the continuous cone is quasicontinuous and its only nonzero valu
 - [Atomless measures have null singletons](../../../MeasureTheory/measures/atomless-measures/null-singleton-class.md): Euclidean Lebesgue volume in positive dimension assigns zero mass to the origin, so changing its value changes neither the Sobolev class nor any ball integral.
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): every nonempty open ball in $\Omega$ has positive volume, so a continuous candidate equal to $u$ almost everywhere on $\Omega$ equals it throughout $\Omega$.
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): compare the integral of the continuous cone $U$ on the centered ball with the integrals of the two constant bounds.
+- [Exterior quasieverywhere vanishing implies zero Sobolev boundary values](exterior-quasieverywhere-vanishing-implies-zero-sobolev-boundary-values.md)
+- [Continuous extension criterion above the dimension](capacity-and-zero-sobolev-boundary-values/continuous-extension-criterion-above-the-dimension.md)
 
 ## Expansion
 
-Attach the inhomogeneous singleton-capacity threshold (Remarks 4.12(2), 4.13 and Lemma 4.14) and the exterior zero-boundary characterization (Corollary 4.35 with Remark 4.36, or equivalently Theorem 4.37), as used in Example 4.40.
+
+Exterior quasieverywhere vanishing gives zero Sobolev boundary values for the cone when the puncture has zero capacity. The cutoff lemma belongs to the proof of that sufficiency theorem. Above the dimension, the continuous extension criterion rules out zero boundary values at the puncture. Attach the singleton-capacity results for $1<p<n$, $p=n$, and $p>n$ from [Inhomogeneous Sobolev capacity: balls and points](inhomogeneous-sobolev-capacity-balls-and-points/README.md), and the exterior ball-average criterion from [Capacity and zero Sobolev boundary values](capacity-and-zero-sobolev-boundary-values/README.md).
 
 ## Sources
 
