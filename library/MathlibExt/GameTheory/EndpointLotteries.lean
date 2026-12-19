@@ -275,8 +275,7 @@ theorem distance_row_optimal_iff (μ : ProbabilityMeasure I) :
 /-- **All optimal column lotteries in the absolute-distance game.**
 A minimizing Borel probability law $\nu$ on the real unit interval keeps the expected absolute
 difference, `expectedGain distanceGain μ ν`, at most $1/2$ against every independently
-randomized maximizing law $\mu$ on that interval if and only if its mean is $1/2$. In
-particular a pure midpoint is optimal, but the minimizing player need not use a pure strategy.
+randomized maximizing law $\mu$ on that interval if and only if its mean is $1/2$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
