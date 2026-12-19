@@ -1,10 +1,24 @@
 # Spanning arborescences and branchings
 
-Let $G$ be a finite digraph and $r$ a vertex. A **spanning in-arborescence rooted at $r$** is a spanning subdigraph in which every vertex $v \ne r$ has exactly one outgoing arc, $r$ has none, and every vertex reaches $r$; equivalently a **parent function** $p : V \to V$ with $p(r) = r$, $v \to p(v)$ an arc of $G$ for $v \ne r$, and $p^{(i)}(v) = r$ for some $i$. Out-arborescences are defined with arcs reversed. A **branching** is a subdigraph that is a disjoint union of out-arborescences: every vertex has in-degree at most one and there is no directed cycle. For arc costs $c$, the cost of $p$ is $\sum_{v \ne r} c(v, p(v))$.
+Let `G` and `H` be finite directed adjacency graphs
+on the same vertex type, with arcs determined by their endpoints. Every arc of `H` must lie in `G`.
+With `root = none` (the default), require every vertex to have at most one incoming arc and `H` to
+have no directed cycle. Isolated vertices are allowed, including as placeholders for vertices
+omitted from a branching, and an empty vertex type is allowed in this case. With `root = some r`,
+require `H`'s digraph to be a `Digraph.IsRootedTree` at `r`: it is acyclic, there is no arc into
+`r`, every other vertex has exactly one incoming arc, and `r` reaches every vertex (including
+itself by a length-zero walk). That the last three conditions already imply acyclicity is proved
+separately by `Digraph.isRootedTree_iff`, not by this definition. This is the spanning
+out-arborescence case. For a vertex type with decidable equality, applying it to both transposes
+gives the spanning in-arborescence case. See Edmonds, *Optimum Branchings*, Sections 1–2, p. 233
+and Section 4, p. 235, and Chu and Liu, *On the Shortest Arborescence of a Directed Graph*,
+Section I, pp. 1396–1397 (not read; unverified).
 
-## Depends on
+## Remarks
 
-- [Acyclic directed graph](../../traversal-and-connectivity/topological-sorting/is-acyclic.md)
+The parent-function description of a spanning in-arborescence is stated on [Parent maps for spanning in-arborescences](is-branching-transpose-some-iff-exists-p.md), its degree and reachability description on [Spanning in-arborescence criterion](is-branching-transpose-some-iff.md), and the cost of a parent function $p$ for arc costs $c$, the sum of $c(v, p(v))$ over $v \ne r$, on [Parent-map arc cost](parent-cost-eq-sum-arcs.md).
+
+The source's claims beyond the statement above. A branching is, in exactly one way, a union of pairwise disjoint arborescences (Edmonds, *Optimum Branchings*, Section 1, p. 233).
 
 ## Sources
 

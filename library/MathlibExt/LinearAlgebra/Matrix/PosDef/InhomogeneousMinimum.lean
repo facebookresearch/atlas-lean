@@ -116,12 +116,6 @@ theorem intLatticeDist_le_inhomogeneousMinimum (hY : Y.PosDef) (x : Fin g → �
     hY.intLatticeDist x ≤ hY.inhomogeneousMinimum :=
   le_ciSup hY.bddAbove_range x
 
--- An upper bound for every value of the distance to the integer lattice bounds the
--- inhomogeneous minimum.
-theorem inhomogeneousMinimum_le (hY : Y.PosDef) {c : ℝ}
-    (h : ∀ x : Fin g → ℝ, hY.intLatticeDist x ≤ c) : hY.inhomogeneousMinimum ≤ c :=
-  ciSup_le h
-
 -- The inhomogeneous minimum is nonnegative.
 theorem inhomogeneousMinimum_nonneg (hY : Y.PosDef) : 0 ≤ hY.inhomogeneousMinimum :=
   (hY.intLatticeDist_nonneg 0).trans (hY.intLatticeDist_le_inhomogeneousMinimum 0)
@@ -129,7 +123,7 @@ theorem inhomogeneousMinimum_nonneg (hY : Y.PosDef) : 0 ≤ hY.inhomogeneousMini
 -- The inhomogeneous minimum is finite: `μ(Y) ≤ √(∑ᵢ ∑ⱼ |Y i j|)`.
 theorem inhomogeneousMinimum_le_sqrt (hY : Y.PosDef) :
     hY.inhomogeneousMinimum ≤ √(∑ i, ∑ j, |Y i j|) :=
-  hY.inhomogeneousMinimum_le hY.intLatticeDist_le_sqrt
+  ciSup_le hY.intLatticeDist_le_sqrt
 
 private theorem quad_nonneg (hY : Y.PosDef) (z : Fin g → ℝ) : 0 ≤ z ⬝ᵥ Y *ᵥ z := by
   simpa using hY.posSemidef.dotProduct_mulVec_nonneg z
