@@ -1,6 +1,6 @@
 # Concurrency logics
 
-- [Step-indexed safety for concurrent separation logic](step-indexed-safety-for-concurrent-separation.md)
+- [Step-indexed safety for concurrent separation logic](concurrent-ptr/README.md)
 - [Soundness of concurrent separation logic](soundness-of-concurrent-separation-logic.md)
 - [Resource algebras](resource-algebras.md)
 - [Composition of a constructed resource algebra](mul-mk.md)
