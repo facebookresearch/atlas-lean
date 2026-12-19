@@ -36,7 +36,9 @@ noncomputable def ctmcPathMeasure (hQ : IsRateMatrix Q) (π : ι → ℝ) : Meas
   Measure.sum fun i => ENNReal.ofReal (π i) •
     (ctmcInputMeasure hQ).map (fun ω => ctmcPath Q i ω)
 
-private theorem pathMeasure_probability (hQ : IsRateMatrix Q) {π : ι → ℝ}
+/-- A nonnegative initial vector of total mass one gives a probability law on paths,
+without any stationarity assumption. -/
+theorem pathMeasure_probability (hQ : IsRateMatrix Q) {π : ι → ℝ}
     (hπ : ∀ i, 0 ≤ π i) (hsum : ∑ i, π i = 1) :
     IsProbabilityMeasure (ctmcPathMeasure hQ π) := by
   constructor
@@ -45,7 +47,9 @@ private theorem pathMeasure_probability (hQ : IsRateMatrix Q) {π : ι → ℝ}
     Set.preimage_univ, measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => hπ i), hsum, ENNReal.ofReal_one]
 
-private theorem pathMeasure_real_apply (hQ : IsRateMatrix Q) {π : ι → ℝ}
+/-- For nonnegative initial weights the real mass of a measurable path event is the
+weighted sum of its real masses under the fixed-start laws. -/
+theorem pathMeasure_real_apply (hQ : IsRateMatrix Q) {π : ι → ℝ}
     (hπ : ∀ i, 0 ≤ π i) {S : Set (ℝ≥0 → ι)} (hS : MeasurableSet S) :
     (ctmcPathMeasure hQ π).real S =
       ∑ i, π i * (ctmcInputMeasure hQ).real ((fun ω => ctmcPath Q i ω) ⁻¹' S) := by
@@ -55,11 +59,14 @@ private theorem pathMeasure_real_apply (hQ : IsRateMatrix Q) {π : ι → ℝ}
     (measure_ne_top (ctmcInputMeasure hQ) _))]
   simp_rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hπ _), measureReal_def]
 
-private theorem pathMeasure_real_fdd (hQ : IsRateMatrix Q) {π : ι → ℝ}
-    (hπ : ∀ i, 0 ≤ π i) (hstat : π ᵥ* Q = 0) {n : ℕ}
+/-- For nonnegative initial weights, the mass of an observation sequence at the partial sums
+of `s` is the weight propagated to the first observation times all subsequent transitions. -/
+theorem pathMeasure_real_fdd (hQ : IsRateMatrix Q) {π : ι → ℝ}
+    (hπ : ∀ i, 0 ≤ π i) {n : ℕ}
     (s : Fin (n + 1) → ℝ≥0) (j : Fin (n + 1) → ι) :
     (ctmcPathMeasure hQ π).real {x | ∀ k, x (∑ l ∈ Iic k, s l) = j k} =
-      π (j 0) * ∏ k : Fin n, ctmcTransition Q (s k.succ) (j k.castSucc) (j k.succ) := by
+      (π ᵥ* ctmcTransition Q (s 0)) (j 0) *
+        ∏ k : Fin n, ctmcTransition Q (s k.succ) (j k.castSucc) (j k.succ) := by
   let S : Set (ℝ≥0 → ι) := {x | ∀ k, x (∑ l ∈ Iic k, s l) = j k}
   have hS : MeasurableSet S := by
     dsimp [S]
@@ -73,14 +80,15 @@ private theorem pathMeasure_real_fdd (hQ : IsRateMatrix Q) {π : ι → ℝ}
     change (ctmcInputMeasure hQ).real {ω | ∀ k, ctmcPath Q i ω (∑ l ∈ Iic k, s l) = j k} = _
     rw [hQ.ctmcInputMeasure_real_ctmcPath_fdd, Fin.prod_univ_succ]
     congr 1
-  have hfirst : ∑ i, π i * ctmcTransition Q (s 0) i (j 0) = π (j 0) :=
-    congrFun ((vecMul_eq_zero_iff_forall_vecMul_ctmcTransition π Q).mp hstat (s 0)) (j 0)
   change (ctmcPathMeasure hQ π).real S = _
   rw [pathMeasure_real_apply hQ hπ hS]
   simp_rw [hsplit, ← mul_assoc]
-  rw [← sum_mul, hfirst]
+  rw [← sum_mul]
+  rfl
 
-private theorem shifted_prefix_eq {n : ℕ} (t : Fin (n + 1) → ℝ≥0)
+/-- Summing a shifted first observation time and subsequent gaps of a nondecreasing schedule
+through index `k` recovers the shifted time at `k`. -/
+theorem shifted_prefix_eq {n : ℕ} (t : Fin (n + 1) → ℝ≥0)
     (ht : Monotone t) (h : ℝ≥0) (k : Fin (n + 1)) :
     ∑ l ∈ Iic k, Fin.cons (t 0 + h) (fun j => t j.succ - t j.castSucc) l = t k + h := by
   induction k using Fin.induction with
@@ -129,7 +137,8 @@ theorem ctmcPathMeasure_stationary (hQ : IsRateMatrix Q) {π : ι → ℝ}
           (ctmcPathMeasure hQ π).real {x | ∀ k, x (t k + h') = j k} =
             π (j 0) * ∏ k : Fin n, ctmcTransition Q ((t k.succ - t k.castSucc : ℝ≥0) : ℝ)
               (j k.castSucc) (j k.succ) := by
-        simpa only [ht', s, Fin.cons_succ] using pathMeasure_real_fdd hQ hπ hstat (s h') j
+        simpa only [ht', (vecMul_eq_zero_iff_forall_vecMul_ctmcTransition π Q).mp hstat,
+          s, Fin.cons_succ] using pathMeasure_real_fdd hQ hπ (s h') j
       simpa only [add_zero] using (hfd h).trans (hfd 0).symm
 
 end ProbabilityTheory
