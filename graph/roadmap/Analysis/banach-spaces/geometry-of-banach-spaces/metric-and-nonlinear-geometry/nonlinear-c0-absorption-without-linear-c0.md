@@ -4,9 +4,13 @@ Let $c_0$ be the real Banach space of sequences on $\mathbb N$ tending to zero w
 
 Kalton (2008) lists as unsolved "Problem 2. If c0 Lipschitz embeds into a Banach space X, does c0 linearly embed into X?" and, as "one of the central problems of this area", "Problem 3. Let X and Y be separable Banach spaces which are Lipschitz isomorphic; are X and Y linearly isomorphic?" A space answering both negatively has been claimed in an OpenAI preprint, "Bi-Lipschitz Absorption of $c_0$ Without a Linear Copy of $c_0$" (26 September 2026).
 
+## Depends on
+
+- [Bi-Lipschitz embeddings of metric spaces](bilipschitz-embeddings-of-metric-spaces.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The definition of a bi-Lipschitz embedding covers the two-sided distance bounds used in the statement. Add source-backed pages for the remaining definitions and for the preprint’s construction of $Z$, the surjective bi-Lipschitz map from $Z\times c_0$ to $Z$, and the argument excluding a linear copy of $c_0$ in $Z$.
 
 ## Sources
 
