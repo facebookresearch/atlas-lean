@@ -35,10 +35,12 @@ Umbrella frontier theorem of nonequilibrium thermodynamics linking microscopic t
 ## Proof depends on
 
 - [Linear phenomenological transport laws and second-law positive semidefiniteness](linear-phenomenological-transport-and-positive-semidefiniteness.md)
+- [Gaussian equilibrium fluctuation–force identity](gaussian-equilibrium-fluctuation-force-identity.md)
+- [Short-lag covariance slope under linear regression](short-lag-covariance-slope-under-linear-regression.md)
 
 ## Expansion
 
-Split this umbrella node into three self-contained stages: (1) the Gaussian equilibrium fluctuation identity $\langle \alpha_i X_j \rangle = -k_B\delta_{ij}$ under the Boltzmann weight $\exp(-\alpha^\mathsf{T} g\alpha/(2k_B))$; (2) stationarity plus microscopic time-reversal symmetry yielding $C(\tau; B) = \mathcal{E} C(\tau; -B)^\mathsf{T} \mathcal{E}$ for the lag covariance $C_{ij}(\tau; B) = \langle\alpha_i(0)\alpha_j(\tau)\rangle_B$ with parity matrix $\mathcal{E} = \operatorname{diag}(\varepsilon_i)$; and (3) differentiating the regression law $C(\tau; \mathbf{B}) = C(0)\exp(-\tau g L(\mathbf{B})^\mathsf{T})$ at $\tau = 0^+$ to deduce $L(\mathbf{B}) = \mathcal{E} L(-\mathbf{B})^\mathsf{T} \mathcal{E}$.
+The Gaussian fluctuation–force identity proves the equal-time moment assumption in the quadratic entropy model. Under the macroscopic regression law, the short-lag lemma gives the right derivative $C'_{ij}(0^+;\mathbf{B})=-k_B L_{ji}(\mathbf{B})$. The remaining step is to establish the lag-covariance transformation for observables of either time-reversal parity under simultaneous time and field reversal, then compare the right derivatives at $\mathbf{B}$ and $-\mathbf{B}$. See also [Onsager–Casimir reciprocal relations](../../../StatisticalMechanics/nonequilibrium-fluctuation-relations/langevin-fokker-planck-and-linear-response/onsager-casimir-reciprocal-relations.md) for the parallel statistical-mechanics treatment.
 
 ## Sources
 
