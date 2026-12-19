@@ -25,7 +25,7 @@ A sound expansion has separate pages for:
 
 ## Related topics
 
-- [Convergence of stochastic gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/integral-sgd-average-sub-le.md)
+- [Convergence of stochastic gradient descent](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/integral-sgd-average-sub-le.md)
 
 ## Sources
 
