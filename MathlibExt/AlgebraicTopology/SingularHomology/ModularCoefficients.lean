@@ -47,9 +47,10 @@ noncomputable section
 namespace AlgebraicTopology.ModularHomology
 
 local notation "Z" => AddCommGrpCat.of ℤ
-local notation "Zmod" => fun m ↦ AddCommGrpCat.of (ZMod m)
-local macro "H" : term => `(fun (n : ℕ) (X : TopCat.{0}) ↦
-  (singularHomologyFunctor AddCommGrpCat.{0} n).flip.obj X)
+-- Both notations take their arguments, so statements contain no beta-redexes.
+local notation "Zmod " m:max => AddCommGrpCat.of (ZMod m)
+local macro "H " n:term:max ppSpace X:term:max : term =>
+  `((singularHomologyFunctor AddCommGrpCat.{0} $n).flip.obj $X)
 
 private abbrev red (m : ℕ) : Z ⟶ Zmod m := AddCommGrpCat.ofHom (Int.castAddHom _)
 
