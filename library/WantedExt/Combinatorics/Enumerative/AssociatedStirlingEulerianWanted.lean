@@ -1033,41 +1033,6 @@ public theorem_wanted prescribedCyclePermEGF_iterate_derivative {R : Type*} [Com
             PowerSeries.X ^ (r i - 1)) *
         permExcedanceCycleEGF (fun _ _ => True) x 1
 
-/-- **Derivative formula for prescribed cycle lengths through the first $s$ points, with $k$
-cycles.** Let $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, $s \le k$ natural numbers
-and $r : \mathbb{N} \to \mathbb{N}$ with $r(i) \ge 2$ for all $i < s$. For a permutation $\sigma$
-of $\{0, \dots, n-1\}$ let $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$ and $c(\sigma)$
-the number of cycles of $\sigma$, fixed points included, and for $m \ge 0$ let
-$A_m(x) = \sum_{\sigma} x^{e(\sigma)}$ over all permutations $\sigma$ of $\{0, \dots, m-1\}$. Let
-$A(x,u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} \in R[[u]]$, the inner sum
-over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and let $F_k(x,u)$ be the same series with
-the inner sum restricted to the $\sigma$ with $c(\sigma) = k$ in which no two distinct points
-less than $s$ lie in the same cycle and each point $i < s$ lies in a cycle of length $r(i)$. If
-$L \in R[[u]]$ has zero constant term and $\exp(L) = A(x,u)$, where
-$\exp(G) = \sum_{m \ge 0} G^m/m!$, then the $s$-th derivative in $u$ is
-$$\frac{d^s}{du^s} F_k(x,u) = x^s \Bigl(\prod_{i=0}^{s-1}
-\frac{A_{r(i)-1}(x)\, u^{r(i)-1}}{(r(i)-1)!}\Bigr) \frac{L^{k-s}}{(k-s)!}.$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 63 (`jis-2025-25.5.7-thm-63`). -/
-public theorem_wanted prescribedCyclePermEGF_cycleCount_iterate_derivative {R : Type*}
-    [CommRing R] [Algebra ℚ R] (x : R) (s k : ℕ) (r : ℕ → ℕ) (hr : ∀ i < s, 2 ≤ r i)
-    (hk : s ≤ k) (L : PowerSeries R) (hL0 : PowerSeries.constantCoeff L = 0)
-    (hL : PowerSeries.subst L (PowerSeries.exp R) =
-      permExcedanceCycleEGF (fun _ _ => True) x 1) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => (FirstPointsInDistinctCycles s n σ ∧ ∀ i : Fin n, (i : ℕ) < s →
-            (Finset.univ.filter (σ.SameCycle i)).card = r i) ∧ cycleQuotientCount σ = k)
-          x 1) =
-      PowerSeries.C (x ^ s) *
-        (∏ i ∈ Finset.range s,
-          PowerSeries.C ((((r i - 1).factorial : ℚ)⁻¹) •
-            ∑ σ : Equiv.Perm (Fin (r i - 1)), x ^ excedanceCount (r i - 1) σ) *
-            PowerSeries.X ^ (r i - 1)) *
-        ((((k - s).factorial : ℚ)⁻¹) • L ^ (k - s))
-
 /-- **$q$-analogue of the derivative formula for prescribed cycle lengths through the first $s$
 points.** Let $R$ be a commutative $\mathbb{Q}$-algebra, $x, q \in R$, $s \in \mathbb{N}$ and
 $r : \mathbb{N} \to \mathbb{N}$ with $r(i) \ge 2$ for all $i < s$. For a permutation $\sigma$ of
