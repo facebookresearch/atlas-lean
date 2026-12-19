@@ -196,17 +196,16 @@ private theorem mixture [NeZero b] (p : unitInterval) (c : Word n b) (E : Set (W
 /-- **Finite maximal block error on the symmetric channel.**
 Let $C$ be any length-$n>0$ code over $b + 1\ge2$ symbols with pairwise distance at least $d\le
 n$. Use a closed decoding radius $e=\lfloor rn\rfloor$, where the crossover probability satisfies
-$0\le p<r\le1$. For each transmitted word, if $e+g<d$, the block error is at most
+$0\le p<r$. For each transmitted word, if $e+g<d$, the block error is at most
 $\exp(-2n(r-p)^2)+2^n/b^g$. The mask tail uses independent Bernoulli indicators, not a bound on
-worst-case substitutions. The bound $r\le1$ keeps the radius at most $n$; the proof does not use
-it.
+worst-case substitutions.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §7.6, Exercise 7.21(2), p. 158; the exercise asks for reliable qSC communication when relative
-distance exceeds crossover p by ε; here e=⌊rn⌋, p<r≤1 and e+g<d give each word error
-≤exp(−2n(r−p)²)+2ⁿ/(q−1)^g; r≤1 only bounds the radius. -/
+distance exceeds crossover p by ε; here e=⌊rn⌋, p<r and e+g<d give each word error
+≤exp(−2n(r−p)²)+2ⁿ/(q−1)^g. -/
 theorem channel_error_le [NeZero b] (C : Finset (Fin n → Fin (b + 1))) (hn : 0 < n)
-    (p : unitInterval) {r : ℝ} (hpr : (p : ℝ) < r) (_hr : r ≤ 1) {g d : ℕ} (hdn : d ≤ n)
+    (p : unitInterval) {r : ℝ} (hpr : (p : ℝ) < r) {g d : ℕ} (hdn : d ≤ n)
     (hgap : ⌊r * n⌋₊ + g < d) (hd : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → d ≤ hammingDist x y) :
     ∀ c ∈ C, ((channel p c).toOuterMeasure {y | decode C ⌊r * n⌋₊ y ≠ some c}).toReal ≤
       exp (-2 * n * (r-p)^2) + 2^n / (b : ℝ)^g := by
@@ -283,7 +282,7 @@ theorem exponential_reliability [NeZero b] (p : unitInterval) {ε : ℝ} (hε : 
     have hdlo := Nat.le_ceil (((p : ℝ) + ε) * n)
     have hh := (div_lt_iff₀ hε).mp hn'
     apply Nat.cast_lt (α := ℝ) |>.mp; rw [Nat.cast_add]; dsimp [g,d,r] at *; linarith
-  have h := channel_error_le C hn0 p hr (by dsimp [r]; linarith) hdn hgap hd' c hc
+  have h := channel_error_le C hn0 p hr hdn hgap hd' c hc
   have hlog : 0 ≤ log (b : ℝ) := log_nonneg (by exact_mod_cast NeZero.pos b)
   have hterm : (2 : ℝ)^n / (b : ℝ)^g ≤ exp (-a * n) := by
     have hp : (0 : ℝ) < b := Nat.cast_pos.mpr (NeZero.pos b)
