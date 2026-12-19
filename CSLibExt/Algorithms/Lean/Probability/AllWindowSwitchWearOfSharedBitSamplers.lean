@@ -19,9 +19,10 @@ namespace SwitchWear
 open Finset
 
 /-- **A seed's switch wear counts both directions within a specified clock window.**
-A bit sampler uses the same one of finitely many tickets at each time. The successful tickets
-at each clock are given by its set. Starting at the specified clock, charge one unit whenever
-the ticket's bit differs across a boundary of the window. A zero-length window costs nothing.
+Let $B_t$ be the set of successful tickets at clock $t$, among the tickets $0, \dots, M-1$.
+For a start clock $s$, a length $h$ and a ticket $i$, this is the number of $j < h$ such that
+$i$ lies in exactly one of $B_{s+j}$ and $B_{s+j+1}$: the number of changes of the ticket's bit
+between consecutive clocks among $s, s+1, \dots, s+h$. It is $0$ when $h = 0$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -31,9 +32,9 @@ def wear {M : ℕ} (B : ℕ → Finset (Fin M)) (s h : ℕ) (i : Fin M) :=
   ∑ j ∈ range h, if (i∈B (s+j)) ↔ (i∈B (s+j+1)) then 0 else 1
 
 /-- **The wear bill sums each ticket's excess above the given cap.**
-On a finite bank of shared tickets, fix the clock window's start and length and a nonnegative
-integer cap. Pay only the part of each ticket's switch count exceeding the cap. Dividing by
-the bank size would give the corresponding uniform average; no division is used here.
+For success sets $B_t$ of the tickets $0, \dots, M-1$, a start clock $s$, a length $h$ and a
+natural-number cap $c$, this is the sum over all $M$ tickets $i$ of $\max(w_i - c, 0)$, where
+$w_i$ is the wear of ticket $i$ on that window.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -180,13 +181,15 @@ private theorem rooms {M : ℕ} (B : ℕ → Finset (Fin M)) (s r e : ℕ) :
   simp only [room,stopRoom,sum_add_distrib,←mul_sum,sumBit,sum_const,card_univ,Fintype.card_fin,
       nsmul_eq_mul,Nat.cast_id,c,and_self]
 
-/-- **One finite bank minimizes every window's wear excess at every integer cap.**
-Take a positive number of uniform tickets and any sequence of bit-success stocks not exceeding
-that number. There is one choice of success sets for all clocks simultaneously. For any clock
-window, let $U,D$ be the sums of positive stock increases and decreases. At cap $2r+e$, with
-$e$ zero or one, take the positive parts after subtracting $Mr+e(M-a)$ from $U$ and $Mr+ea$
-from $D$, where $a$ is the starting success stock. Their sum is the bank's wear bill and no
-other bank with those marginals can do better. No subsequent reinitialization is permitted.
+/-- **One finite bank minimizes every window's wear excess at every natural-number cap.**
+Let $M > 0$ be the number of tickets $0, \dots, M-1$, and let $a_t \le M$ be the stock at each
+clock $t$. There is one choice of success sets $B_t \subseteq \{0, \dots, M-1\}$ for all clocks
+simultaneously, with $|B_t| = a_t$ for every $t$, such that the following holds for every
+start clock $s$, length $h$ and cap $2r+e$ with $r$ a natural number and $e \in \{0, 1\}$. Let
+$U = \sum_{j<h} \max(a_{s+j+1} - a_{s+j}, 0)$ and $D = \sum_{j<h} \max(a_{s+j} - a_{s+j+1}, 0)$.
+Then the wear bill of $B$ at cap $2r+e$ on that window equals
+$\max(U - (Mr + e(M - a_s)), 0) + \max(D - (Mr + e a_s), 0)$, and it is at most the wear bill,
+at the same cap and window, of any success sets $C_t$ with $|C_t| = a_t$ for every $t$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
