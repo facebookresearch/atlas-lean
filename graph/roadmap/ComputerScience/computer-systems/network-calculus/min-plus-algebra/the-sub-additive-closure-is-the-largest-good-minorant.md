@@ -5,6 +5,7 @@ Let $f$ be in the set $\mathcal F$ of [min-plus convolution](min-plus-convolutio
 ## Depends on
 
 - [Sub-additive closure](sub-additive-closure.md)
+- [Min-plus convolution and deconvolution](min-plus-convolution-and-deconvolution.md)
 
 ## Proof depends on
 
