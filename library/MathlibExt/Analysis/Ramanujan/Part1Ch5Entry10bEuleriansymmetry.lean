@@ -180,88 +180,50 @@ private theorem coeff_sinhPS (n : ℕ) :
       exact Even.neg_one_pow hev
     simp [hn, hpow]
 
+/-- Since `eulerEGF` has no odd-index coefficients, the coefficient of $x^{2m}$ in
+`eulerEGF * g` is $\sum_{j=0}^{m} [x^{2j}]\,\mathrm{eulerEGF} \cdot [x^{2m-2j}]\,g$. -/
+private theorem coeff_two_mul_eulerEGF_mul (g : PowerSeries ℚ) (m : ℕ) :
+    PowerSeries.coeff (2 * m) (eulerEGF * g) =
+      ∑ j ∈ Finset.range (m + 1),
+        PowerSeries.coeff (2 * j) eulerEGF * PowerSeries.coeff (2 * m - 2 * j) g := by
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => PowerSeries.coeff i eulerEGF * PowerSeries.coeff j g) (2 * m)]
+  apply sum_range_two_mul_succ
+  intro k hkodd
+  rw [coeff_eulerEGF, ite_eq_left (Nat.odd_iff.mp hkodd), zero_mul]
+
 theorem euler_cosh : eulerEGF * coshPS = 1 := by
   ext n
-  have hant : (∑ p ∈ Finset.HasAntidiagonal.antidiagonal n,
-        PowerSeries.coeff p.1 eulerEGF * PowerSeries.coeff p.2 coshPS) =
-      ∑ k ∈ Finset.range (n + 1),
-        PowerSeries.coeff k eulerEGF * PowerSeries.coeff (n - k) coshPS := by
-    have h := Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => PowerSeries.coeff i eulerEGF * PowerSeries.coeff j coshPS) n
-    simpa using h
-  rw [PowerSeries.coeff_mul, hant, PowerSeries.coeff_one]
+  rw [PowerSeries.coeff_one]
   by_cases hn : n % 2 = 1
   · have hn0 : n ≠ 0 := by omega
     simp only [hn0, ↓reduceIte]
+    rw [PowerSeries.coeff_mul]
     apply Finset.sum_eq_zero
-    intro k hk
-    rw [Finset.mem_range] at hk
-    have hkle : k ≤ n := by omega
-    by_cases hk2 : k % 2 = 1
+    intro p hp
+    rw [Finset.mem_antidiagonal] at hp
+    by_cases hk2 : p.1 % 2 = 1
     · rw [coeff_eulerEGF, ite_eq_left hk2, zero_mul]
-    · have hnk : (n - k) % 2 = 1 := by omega
-      have hne : ¬ ((n - k) % 2 = 0) := by omega
+    · have hne : ¬ (p.2 % 2 = 0) := by omega
       rw [coeff_coshPS, ite_eq_right hne, mul_zero]
-  · have hn0 : n % 2 = 0 := by omega
-    -- n even; write n = 2 * (n/2)
-    have hn2 : n = 2 * (n / 2) := (Nat.two_mul_div_two_of_even (Nat.even_iff.mpr hn0)).symm
-    have hfact_n : ((n.factorial : ℕ) : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-    -- restrict to even indices
-    have hsum : ∑ k ∈ Finset.range (n + 1),
-          PowerSeries.coeff k eulerEGF * PowerSeries.coeff (n - k) coshPS =
-        ∑ j ∈ Finset.range (n / 2 + 1),
-          PowerSeries.coeff (2 * j) eulerEGF * PowerSeries.coeff (n - 2 * j) coshPS := by
-      have hnr : n + 1 = 2 * (n / 2) + 1 := by omega
-      rw [hnr]
-      apply sum_range_two_mul_succ
-      intro k hkodd
-      rw [coeff_eulerEGF, ite_eq_left (Nat.odd_iff.mp hkodd), zero_mul]
-    rw [hsum]
-    -- each term equals choose * Euler / n!
-    have hterm : ∀ j ∈ Finset.range (n / 2 + 1),
-        PowerSeries.coeff (2 * j) eulerEGF * PowerSeries.coeff (n - 2 * j) coshPS =
-        (((Nat.choose n (2 * j) : ℕ) : ℚ) * ((chapter5EulerEven j : ℤ) : ℚ)) /
-          (n.factorial : ℚ) := by
+  · -- n even; write n = 2 * m
+    obtain ⟨m, rfl⟩ : ∃ m, n = 2 * m := ⟨n / 2, by omega⟩
+    rw [coeff_two_mul_eulerEGF_mul]
+    -- each term equals choose * Euler / (2m)!
+    have hterm : ∀ j ∈ Finset.range (m + 1),
+        PowerSeries.coeff (2 * j) eulerEGF * PowerSeries.coeff (2 * m - 2 * j) coshPS =
+        (((Nat.choose (2 * m) (2 * j) : ℕ) : ℚ) * ((chapter5EulerEven j : ℤ) : ℚ)) /
+          ((2 * m).factorial : ℚ) := by
       intro j hj
       rw [Finset.mem_range] at hj
-      have hjn : 2 * j ≤ n := by omega
       have hj2 : (2 * j) / 2 = j := by omega
-      have hjm : n - 2 * j = 2 * (n / 2 - j) := by omega
       have hmod1 : ¬ ((2 * j) % 2 = 1) := by omega
-      have hmod2 : (n - 2 * j) % 2 = 0 := by omega
-      rw [coeff_eulerEGF, ite_eq_right hmod1, coeff_coshPS, ite_eq_left hmod2, hj2]
-      have hchoose := Nat.choose_mul_factorial_mul_factorial hjn
-      have hfact1 : ((j.factorial : ℕ) : ℚ) ≠ 0 := by
-        exact_mod_cast Nat.factorial_ne_zero j
-      -- (2j)! = j-th factorial appearing via hj2? need (2*j)! vs j! confusion:
-      -- e_{2j} denominator is ((2*j)!), c denominator is ((n-2j)!).
-      -- Combine into C(n,2j)/n!.
-      have hcast : ((Nat.choose n (2 * j) : ℕ) : ℚ) * (((2 * j).factorial : ℕ) : ℚ) *
-          (((n - 2 * j).factorial : ℕ) : ℚ) = ((n.factorial : ℕ) : ℚ) := by
-        exact_mod_cast hchoose
-      have hd1 : (((2 * j).factorial : ℕ) : ℚ) ≠ 0 := by
-        exact_mod_cast Nat.factorial_ne_zero (2 * j)
-      have hd2 : ((((n - 2 * j).factorial : ℕ)) : ℚ) ≠ 0 := by
-        exact_mod_cast Nat.factorial_ne_zero (n - 2 * j)
-      have hAB : ((((2 * j).factorial : ℕ) : ℚ) * ((((n - 2 * j).factorial : ℕ)) : ℚ)) ≠ 0 :=
-        mul_ne_zero hd1 hd2
-      rw [div_mul_div_comm, mul_one, div_eq_div_iff hAB hfact_n]
-      linear_combination -((chapter5EulerEven j : ℤ) : ℚ) * hcast
-    rw [Finset.sum_congr rfl hterm]
-    rw [← Finset.sum_div]
-    have hrec := eulerEven_recurrenceQ (n / 2)
-    rw [← hn2] at hrec
-    by_cases hm : n / 2 = 0
-    · have hn00 : n = 0 := by omega
-      subst hn00
-      simp only [Nat.zero_div, zero_add, range_one, sum_singleton, mul_zero,
-        Nat.choose_self, Nat.cast_one, one_mul, Nat.factorial_zero, div_one,
-        ↓reduceIte, Rat.intCast_eq_one_iff] at hrec ⊢
-      rw [hrec]
-    · have hn00 : n ≠ 0 := by omega
-      simp only [hm, hn00, ↓reduceIte] at hrec ⊢
-      rw [hrec]
-      simp
+      have hmod2 : (2 * m - 2 * j) % 2 = 0 := by omega
+      rw [coeff_eulerEGF, ite_eq_right hmod1, coeff_coshPS, ite_eq_left hmod2, hj2,
+        Nat.cast_choose ℚ (by omega : 2 * j ≤ 2 * m)]
+      field_simp
+    rw [Finset.sum_congr rfl hterm, ← Finset.sum_div, eulerEven_recurrenceQ m]
+    by_cases hm : m = 0 <;> simp [hm]
 
 -- Bernoulli / exponential facts
 private theorem exp_neg_mul :
@@ -584,22 +546,7 @@ private theorem coeff_E_sq (m : ℕ) :
         ((Nat.choose (2 * m) (2 * k) : ℕ) : ℚ) *
           ((chapter5EulerEven k : ℤ) : ℚ) * ((chapter5EulerEven (m - k) : ℤ) : ℚ)) /
         ((2 * m).factorial : ℚ) := by
-  have hant : (∑ p ∈ Finset.HasAntidiagonal.antidiagonal (2 * m),
-        PowerSeries.coeff p.1 eulerEGF * PowerSeries.coeff p.2 eulerEGF) =
-      ∑ k ∈ Finset.range (2 * m + 1),
-        PowerSeries.coeff k eulerEGF * PowerSeries.coeff (2 * m - k) eulerEGF := by
-    have h := Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => PowerSeries.coeff i eulerEGF * PowerSeries.coeff j eulerEGF) (2 * m)
-    simpa using h
-  rw [sq, PowerSeries.coeff_mul, hant]
-  have hsum : ∑ k ∈ Finset.range (2 * m + 1),
-        PowerSeries.coeff k eulerEGF * PowerSeries.coeff (2 * m - k) eulerEGF =
-      ∑ j ∈ Finset.range (m + 1),
-        PowerSeries.coeff (2 * j) eulerEGF * PowerSeries.coeff (2 * m - 2 * j) eulerEGF := by
-    apply sum_range_two_mul_succ
-    intro k hkodd
-    rw [coeff_eulerEGF, ite_eq_left (Nat.odd_iff.mp hkodd), zero_mul]
-  rw [hsum]
+  rw [sq, coeff_two_mul_eulerEGF_mul]
   have hterm : ∀ j ∈ Finset.range (m + 1),
       PowerSeries.coeff (2 * j) eulerEGF * PowerSeries.coeff (2 * m - 2 * j) eulerEGF =
         (((Nat.choose (2 * m) (2 * j) : ℕ) : ℚ) *
@@ -614,21 +561,8 @@ private theorem coeff_E_sq (m : ℕ) :
     have hmod1 : ¬ ((2 * j) % 2 = 1) := by omega
     have hmod2 : ¬ ((2 * m - 2 * j) % 2 = 1) := by omega
     rw [coeff_eulerEGF, ite_eq_right hmod1, hj2, coeff_eulerEGF, ite_eq_right hmod2, hjm2]
-    have hchoose := Nat.choose_mul_factorial_mul_factorial h2jm
-    have hcast : ((Nat.choose (2 * m) (2 * j) : ℕ) : ℚ) * (((2 * j).factorial : ℕ) : ℚ) *
-        (((2 * m - 2 * j).factorial : ℕ) : ℚ) = (((2 * m).factorial : ℕ) : ℚ) := by
-      exact_mod_cast hchoose
-    have hd1 : (((2 * j).factorial : ℕ) : ℚ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero (2 * j)
-    have hd2 : ((((2 * m - 2 * j).factorial : ℕ)) : ℚ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero (2 * m - 2 * j)
-    have hfact : ((((2 * m).factorial : ℕ)) : ℚ) ≠ 0 := by
-      exact_mod_cast Nat.factorial_ne_zero (2 * m)
-    have hAB : ((((2 * j).factorial : ℕ) : ℚ) * ((((2 * m - 2 * j).factorial : ℕ)) : ℚ)) ≠ 0 :=
-      mul_ne_zero hd1 hd2
-    rw [div_mul_div_comm, div_eq_div_iff hAB hfact]
-    linear_combination -(((chapter5EulerEven j : ℤ) : ℚ) *
-      ((chapter5EulerEven (m - j) : ℤ) : ℚ)) * hcast
+    rw [Nat.cast_choose ℚ h2jm]
+    field_simp
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_div]
 
 private theorem coeff_XT_bernoulli (n : ℕ) (_hn : 1 ≤ n) :

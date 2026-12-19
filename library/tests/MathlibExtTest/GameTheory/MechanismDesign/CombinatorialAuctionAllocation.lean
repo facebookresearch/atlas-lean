@@ -38,7 +38,8 @@ example : maxWelfare competing = 3 := by
   · refine sup'_le _ _ fun A _ => ?_
     rw [Fin.sum_univ_two]
     by_cases h0 : (0 : Fin 1) ∈ A.bundle 0
-    · have h1 : (0 : Fin 1) ∉ A.bundle 1 := A.notMem_of_mem (by decide) h0
+    · have h1 : (0 : Fin 1) ∉ A.bundle 1 :=
+        Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) h0
       norm_num [competing, h0, h1]
     · by_cases h1 : (0 : Fin 1) ∈ A.bundle 1
       · norm_num [competing, h0, h1]
@@ -64,7 +65,8 @@ example : (allocate competing).bundle 0 = {0} := by
     have hwin : (0 : Fin 1) ∈ B.bundle 0 := by
       by_contra hn
       by_cases hother : (0 : Fin 1) ∈ B.bundle 1 <;> norm_num [competing, hn, hother] at hw
-    have hlose : (0 : Fin 1) ∉ B.bundle 1 := B.notMem_of_mem (by decide) hwin
+    have hlose : (0 : Fin 1) ∉ B.bundle 1 :=
+      Finset.disjoint_left.1 (B.disjoint_bundle (by decide)) hwin
     apply Allocation.ext
     funext i
     ext j
