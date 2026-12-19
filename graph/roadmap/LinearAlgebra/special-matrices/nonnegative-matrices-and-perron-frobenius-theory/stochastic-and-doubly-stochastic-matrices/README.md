@@ -6,3 +6,6 @@ Row-stochastic and doubly stochastic matrices, contraction of oscillation under 
 - [Row-stochastic matrices](row-stochastic-matrices/README.md)
 - [Permutation Norm Characterization](exists-perm-eq-ite-iff-sum-abs-sub-sqrt.md)
 - [Oscillation contraction under row-stochastic matrices](row-stochastic-contraction/README.md)
+
+- [Doubly stochastic matrices](doubly-stochastic-matrices/README.md)
+- [Birkhoff–von Neumann theorem](birkhoff-von-neumann-theorem/README.md)
