@@ -68,11 +68,13 @@ output from true to false. There is a monotone Boolean rule differing from the o
 on at most a fraction $\sum_i v_i$ of the inputs. Conversely every monotone rule differs
 on at least $v_i/2$ of inputs for each $i$. No balance or symmetry is required.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Exercise 2.5(a), p. 61, and the coordinate sorting and monotonicity
-assertions of Exercise 2.52, p. 65. The exercises ask about monotonicity and coordinate sorting.
-The quantitative repair upper bound and coordinatewise obstruction, with the displayed
-normalizations, are proved here. -/
+Sources: O. Goldreich, S. Goldwasser, E. Lehman, D. Ron and A. Samorodnitsky, *Testing
+monotonicity*, Combinatorica 20 (2000), 301–337, §3, proof of Theorem 2, inequality (6), p. 310,
+for the repair upper bound (not read; unverified), and Proposition 3, p. 311, for the averaged
+lower bound by the same endpoint argument (not read; unverified). R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+Exercise 2.52, p. 65, for the monotonicity of coordinate sorting used in the construction. The
+per-coordinate lower bound in this form is derived here. -/
 theorem reversed_edge_repair {n : ℕ} (f : (Fin n → Bool) → Bool) :
     let D := fun g : (Fin n → Bool) → Bool => 𝔼 x,if f x=g x then (0:ℝ) else 1
     let V := fun i => 𝔼 x : Fin n → Bool, if f (Function.update x i false) &&
