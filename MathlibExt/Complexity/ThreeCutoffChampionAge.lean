@@ -11,6 +11,19 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Three cutoffs and the closed form of a champion's drift
+
+Reading (not formalized here). A champion starts at the bottom grade. Each tick a new iid
+score challenges it; it is replaced by a higher score with probability $a$ and by a lower one
+with probability $b$, where $0<b<a<1$. At a cutoff where the challenger CDF is $x$, the
+incumbent CDF updates by $H\mapsto rH+bx$ with $r=1-a+(a-b)x$, so after $m$ unobserved ticks
+its drop is $a(1-x)r^m$, which equals $V(a,b,m,r)$ in `three_cutoff_champion_age`. In that
+reading, part (1) says three cutoffs determine both rates and the warm-up, and part (2) gives
+two rate pairs, with warm-ups one tick apart, whose drops agree forever at two cutoffs. This
+module proves only the statement about $V$.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set
@@ -42,23 +55,18 @@ private theorem bent (v x y z : ℝ) (px : 0 < x) (xy : x < y) (yz : y < z) (zv 
       ((div_lt_div_iff_of_pos_left (a.trans lt) py px).mpr xy)
     exact ⟨div_pos a py,g.le,fun _ => g⟩
 
-/-- **Three cutoff drifts identify the age of a partially refreshed champion; two need not.**
-A champion starts at the bottom grade. Each tick a new iid score challenges it. Replace
-it by a higher score with probability $a$, or by a lower score with probability $b$,
-where $0<b<a<1$. At a nonterminal grade with challenger CDF $x$, the incumbent CDF
-updates by $H\mapsto rH+bx$, where $r=1-a+(a-b)x$. Observe only its successive *drops*,
-not its levels. After $m$ unobserved ticks the drop is $a(1-x)r^m$; the ratio of the
-next drop to this one gives $r$. Hence a proposed fit must give the drift $V$ below,
-and its implied CDF cutoff is $(r-1+a)/(a-b)$. Three strictly ordered interior cutoffs
-with the given drift ratios and levels uniquely determine both update probabilities
-and the integer warm-up. Two interior cutoffs do not suffice even with an arbitrarily
-long series of subsequent drift readings: the two different pairs of update rates
-shown below, with warm-ups differing by one tick, agree forever at both cutoffs.
+/-- **Three points identify the parameters of $\frac{a}{a-b}(1-b-r)\,r^m$; two need not.**
+Let $V(a,b,m,r)=\frac{a}{a-b}(1-b-r)\,r^m$ for real $a,b,r$ and $m\in\mathbb N$.
+(1) Let $a,b,A,B,r,s,t$ be real with $0<r<s<t$, $0<b<a$, $0<B<A$, $t<1-b$ and $t<1-B$, and let
+$m,n\in\mathbb N$. If $V(a,b,m,j)=V(A,B,n,j)$ for $j=r,s,t$, then $a=A$, $b=B$ and $m=n$.
+(2) The pairs $(a,b)=(3/5,1/5)$ and $(5/14,5/24)$ both satisfy $0<b<a<1$, $1-a<2/3$ and
+$3/4<1-b$. For all $m,k\in\mathbb N$ and $r\in\{2/3,3/4\}$,
+$V(3/5,1/5,m+k,r)=V(5/14,5/24,m+1+k,r)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent challenger scores and
-replacement coins. The three-cutoff age identification and the permanent two-cut alias are
-proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, for a finite probability space with full support
+and its product law, the setting of the champion reading in the module docstring. Both parts
+of the theorem are proved here. -/
 theorem three_cutoff_champion_age :
     let V := fun (a b : ℝ) (m : ℕ) (r : ℝ) => (a/(a-b))*(1-b-r)*r^m
     let legal := fun (a b r s : ℝ) => 0<b ∧ b<a ∧ a<1 ∧ 1-a<r ∧ s<1-b
