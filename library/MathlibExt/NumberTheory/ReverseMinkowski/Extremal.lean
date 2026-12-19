@@ -163,7 +163,7 @@ section Voronoi
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
-/-- **Interior points of a Voronoi cell stay inside under small changes of the lattice.** Let $E$ be
+/-- **Interior points of a Voronoi cell under small changes of the lattice.** Let $E$ be
 a real inner product space and $n$ its dimension ($n = 0$ when $E$ is infinite-dimensional). For a
 family $b = (b_1, \dots, b_n)$ of vectors of $E$, write
 $\Lambda(b) = \mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ for the subgroup it generates. Let $b \in E^n$
@@ -274,13 +274,13 @@ theorem eventually_mem_voronoiCell {B : Fin (finrank ℝ E) → E} (hB : LinearI
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-/-- **The defining inequalities of a Voronoi cell are almost everywhere strict.** Let $E$ be a real
-inner product space of finite dimension $n$, with the Lebesgue measure that its inner product
-defines. For a family $b = (b_1, \dots, b_n)$ of vectors of $E$, write
-$\Lambda(b) = \mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ for the subgroup it generates. For every
-$b \in E^n$ and almost every $x \in E$: if $x$ lies in the Voronoi cell $V(\Lambda(b)) = \{z \in E :
-\langle z, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda(b)\}$, then
-$\langle x, y \rangle < \|y\|^2/2$ for every nonzero $y \in \Lambda(b)$. -/
+/-- **Strictness almost everywhere of the defining inequalities of a Voronoi cell.** Let $E$ be a
+real inner product space of finite dimension $n$, with the Lebesgue measure that its inner product
+defines. For a family $b = (b_1, \dots, b_n)$ of vectors of $E$, write $\Lambda(b) = \mathbb{Z}b_1 +
+\dots + \mathbb{Z}b_n$ for the subgroup it generates. For every $b \in E^n$ and almost every $x \in
+E$: if $x$ lies in the Voronoi cell $V(\Lambda(b)) = \{z \in E : \langle z, y \rangle \le \|y\|^2/2
+\text{ for all } y \in \Lambda(b)\}$, then $\langle x, y \rangle < \|y\|^2/2$ for every nonzero $y
+\in \Lambda(b)$. -/
 theorem ae_mem_strict_of_mem_voronoiCell (B : Fin (finrank ℝ E) → E) :
     ∀ᵐ x, x ∈ voronoiCell (span ℤ (Set.range B)) →
       ∀ y ∈ span ℤ (Set.range B), y ≠ 0 → ⟪x, y⟫ < ‖y‖ ^ 2 / 2 := by
@@ -391,7 +391,7 @@ section Nonempty
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **Short bases of stable lattices exist.** Let $E$ be a real inner product space of finite
+/-- **Existence of short bases of stable lattices.** Let $E$ be a real inner product space of finite
 dimension $n \ge 1$. Then the set $\mathcal{B}(E)$ of families $b = (b_1, \dots, b_n) \in E^n$ that
 are linearly independent over $\mathbb{R}$, satisfy $\|b_i\| \le C_n$ for every $i$, where
 $C_n = n\,(\sqrt{n}^{\,n} + 1)$, and generate a stable subgroup

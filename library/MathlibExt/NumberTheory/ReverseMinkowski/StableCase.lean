@@ -214,12 +214,12 @@ theorem gaussMass_voronoiCell_ge_of_isStable :
     exact (two_thirds_le_mul_of_boundary hd0 hdn' g₁ g₂).trans
       (gaussMass_voronoiCell_mul_le Ls L' hp hs)
 
-/-- **Reverse Minkowski theorem.** Let $E$ be a real inner product space of finite dimension $n$ and
-$L \subseteq E$ a full-rank lattice, that is, a discrete $\mathbb{Z}$-submodule of $E$ whose real
-span is $E$, such that every subgroup $L' \subseteq L$ has determinant $\det(L') \ge 1$. Let
-$t = 10(\log n + 2)$, with the natural logarithm and the convention $\log 0 = 0$. Then
-$\rho_{1/t}(L) = \sum_{y \in L} e^{-\pi t^2 \|y\|^2} \le 3/2$, where a sum that does not converge is
-given the value $0$.
+/-- **Reverse Minkowski theorem in an inner product space.** Let $E$ be a real inner product space
+of finite dimension $n$ and $L \subseteq E$ a full-rank lattice, that is, a discrete
+$\mathbb{Z}$-submodule of $E$ whose real span is $E$, such that every subgroup $L' \subseteq L$ has
+determinant $\det(L') \ge 1$. Let $t = 10(\log n + 2)$, with the natural logarithm and the
+convention $\log 0 = 0$. Then $\rho_{1/t}(L) = \sum_{y \in L} e^{-\pi t^2 \|y\|^2} \le 3/2$, where a
+sum that does not converge is given the value $0$.
 
 The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
 $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a

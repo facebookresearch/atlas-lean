@@ -64,7 +64,7 @@ theorem latticeDet_span_of_linearIndependent {ι : Type*} [Fintype ι] [Decidabl
   ext i
   simp [Basis.span_apply]
 
-/-- **Independent generators span the space.** Let $E$ be a real inner product space of finite
+/-- **Span of independent generators.** Let $E$ be a real inner product space of finite
 dimension $n$ and $v_1, \dots, v_n$ vectors of $E$ that are linearly independent over $\mathbb{R}$.
 Then the subgroup $\mathbb{Z}v_1 + \dots + \mathbb{Z}v_n$ spans $E$ over $\mathbb{R}$. -/
 theorem span_span_of_linearIndependent {B : Fin (finrank ℝ E) → E}
@@ -371,7 +371,7 @@ theorem linearIndependent_int_comb {ι κ : Type*} [Fintype ι] [Fintype κ] {B 
   exact_mod_cast this i
 
 omit [FiniteDimensional ℝ E] in
-/-- **Gram determinants of integer combinations vary continuously.** Let $E$ be a real inner product
+/-- **Continuity of Gram determinants of integer combinations.** Let $E$ be a real inner product
 space and $(z_{li})_{l \in K,\, i \in I}$ an integer matrix with finite index sets. The map that
 sends a family $(b_i)_{i \in I}$ of vectors of $E$ to the Gram determinant
 $\det(\langle w_l, w_{l'} \rangle)_{l,l'}$ of the vectors $w_l = \sum_i z_{li} b_i$ is continuous on

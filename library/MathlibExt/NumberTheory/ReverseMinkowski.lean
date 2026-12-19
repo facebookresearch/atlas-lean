@@ -45,8 +45,9 @@ import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
 /-!
 # A reverse Minkowski theorem
 
-We prove the main result of O. Regev, N. Stephens-Davidowitz, `A reverse Minkowski theorem`,
-Annals of Math, 199 (1) 2024: if every sublattice of a full-rank lattice `ℒ ⊆ ℝⁿ` has
+We prove the main result, Theorem 1.2, of O. Regev and N. Stephens-Davidowitz, *A reverse
+Minkowski theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6
+(not read; unverified): if every sublattice of a full-rank lattice `ℒ ⊆ ℝⁿ` has
 determinant at least `1`, then `ρ_{1/t}(ℒ) ≤ 3/2` for `t = 10 (log n + 2)`.
 
 The proof is assembled in `MathlibExt.GeometryOfNumbers.latticeMass_le_three_halves`, which uses

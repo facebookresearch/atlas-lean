@@ -30,7 +30,7 @@ Let `L` be a full-rank lattice in a finite-dimensional real inner product space 
 This file proves that if `L` is a local minimum of `A ↦ gaussMass s (voronoiCell (A L))` over
 determinant-one linear maps `A` near the identity, then the Voronoi cell of `L` is in isotropic
 Gaussian position (Theorem 3.1 and the first half of Theorem 4.12 of Regev and
-Stephens-Davidowitz).
+Stephens-Davidowitz, arXiv:1611.05979v6 (not read; unverified)).
 
 ## Main results
 
@@ -1041,7 +1041,7 @@ private lemma isGaussIsotropic_of_forall_orthogonal (L : Submodule ℤ E) [Discr
       div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.2 hu))]
     exact mul_comm _ _
 
-/-- **Local minima of the Gaussian measure of the Voronoi cell are isotropic.** Let $E$ be a
+/-- **Isotropy at a local minimum of the Gaussian measure of the Voronoi cell.** Let $E$ be a
 finite-dimensional real inner product space, $L \subseteq E$ a full-rank lattice, that is, a
 discrete $\mathbb{Z}$-submodule of $E$ whose real span is $E$, and $s > 0$. Suppose some
 neighborhood $U$ of the identity among the continuous linear maps $E \to E$ satisfies

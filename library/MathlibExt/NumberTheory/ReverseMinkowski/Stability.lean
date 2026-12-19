@@ -55,7 +55,7 @@ section Basic
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **A nonzero determinant forces discreteness.** Let $E$ be a finite-dimensional real inner
+/-- **Discreteness from a nonzero determinant.** Let $E$ be a finite-dimensional real inner
 product space and $L$ a $\mathbb{Z}$-submodule of $E$ with $\det(L) \neq 0$. Then $L$ is discrete.
 
 The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
@@ -100,7 +100,7 @@ private theorem mk_mem_of_mem_map_subtype {N : Submodule ℤ W} {x : E}
   exact hz
 
 omit [FiniteDimensional ℝ E] in
-/-- **Discreteness passes from a subspace to the whole space.** Let $W$ be a real subspace of a real
+/-- **Discreteness from a subspace to the whole space.** Let $W$ be a real subspace of a real
 inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
 $E$ through the inclusion of $W$ in $E$. If a $\mathbb{Z}$-submodule $N$ of $W$ is discrete, then
 $N$ is discrete as a $\mathbb{Z}$-submodule of $E$. -/
@@ -114,7 +114,7 @@ theorem discreteTopology_map_subtype (N : Submodule ℤ W) [DiscreteTopology N] 
     exact Subtype.ext (congrArg (fun z : N ↦ ((z : W) : E)) h)
 
 omit [FiniteDimensional ℝ E] in
-/-- **Discreteness passes from the whole space to a subspace.** Let $W$ be a real subspace of a real
+/-- **Discreteness from the whole space to a subspace.** Let $W$ be a real subspace of a real
 inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
 $E$ through the inclusion of $W$ in $E$. If a $\mathbb{Z}$-submodule $N$ of $W$ is discrete as a
 $\mathbb{Z}$-submodule of $E$, then it is discrete as a $\mathbb{Z}$-submodule of $W$. -/
@@ -145,9 +145,9 @@ theorem map_comap_subtype {L : Submodule ℤ E} (hL : L ≤ W.restrictScalars �
     exact ⟨⟨x, hL hx⟩, hx, rfl⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- **Submodules of a subspace stay in it.** Let $W$ be a real subspace of a real inner product
-space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$ through
-the inclusion of $W$ in $E$. Every $\mathbb{Z}$-submodule of $W$, regarded as a
+/-- **Submodules of a subspace, regarded in the whole space.** Let $W$ be a real subspace of a real
+inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
+$E$ through the inclusion of $W$ in $E$. Every $\mathbb{Z}$-submodule of $W$, regarded as a
 $\mathbb{Z}$-submodule of $E$, is contained in $W$. -/
 theorem map_subtype_le (N : Submodule ℤ W) :
     N.map (W.subtype.restrictScalars ℤ) ≤ W.restrictScalars ℤ :=
@@ -162,7 +162,7 @@ theorem comap_map_subtype (N : Submodule ℤ W) :
     (N.map (W.subtype.restrictScalars ℤ)).comap (W.subtype.restrictScalars ℤ) = N :=
   Submodule.comap_map_eq_of_injective Subtype.val_injective N
 
-/-- **The determinant does not depend on the ambient space.** Let $W$ be a real subspace of a
+/-- **The determinant and the ambient space.** Let $W$ be a real subspace of a
 finite-dimensional real inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a
 $\mathbb{Z}$-submodule of $E$ through the inclusion of $W$ in $E$. For a discrete
 $\mathbb{Z}$-submodule $N$ of $W$, the determinant of $N$ as a $\mathbb{Z}$-submodule of $E$ equals
@@ -181,7 +181,7 @@ theorem latticeDet_map_subtype (N : Submodule ℤ W) [DiscreteTopology N] :
   congr 2
 
 omit [FiniteDimensional ℝ E] in
-/-- **The rank does not depend on the ambient space.** Let $W$ be a real subspace of a real inner
+/-- **The rank and the ambient space.** Let $W$ be a real subspace of a real inner
 product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$
 through the inclusion of $W$ in $E$. A $\mathbb{Z}$-submodule $N$ of $W$ has the same rank as a
 $\mathbb{Z}$-submodule of $W$ and of $E$ (the rank of a $\mathbb{Z}$-module that is not free of
@@ -192,7 +192,7 @@ theorem finrank_map_subtype (N : Submodule ℤ W) :
     N).finrank_eq.symm
 
 omit [FiniteDimensional ℝ E] in
-/-- **The Gaussian mass does not depend on the ambient space.** Let $W$ be a real subspace of a real
+/-- **The Gaussian mass and the ambient space.** Let $W$ be a real subspace of a real
 inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
 $E$ through the inclusion of $W$ in $E$. For every real number $s$ and every $\mathbb{Z}$-submodule
 $N$ of $W$, the Gaussian mass $\rho_s(N) = \sum_{y \in N} e^{-\pi \|y\|^2/s^2}$ is the same whether
@@ -206,7 +206,7 @@ theorem latticeMass_map_subtype (s : ℝ) (N : Submodule ℤ W) :
   rw [← e.tsum_eq]
   congr 1
 
-/-- **Stability does not depend on the ambient space.** Let $W$ be a real subspace of a
+/-- **Stability and the ambient space.** Let $W$ be a real subspace of a
 finite-dimensional real inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a
 $\mathbb{Z}$-submodule of $E$ through the inclusion of $W$ in $E$. A $\mathbb{Z}$-submodule $N$ of
 $W$ is stable as a $\mathbb{Z}$-submodule of $E$ if and only if it is stable as a
@@ -303,7 +303,7 @@ theorem scaleLattice_one (L : Submodule ℤ E) : scaleLattice 1 L = L := by
   rw [mem_scaleLattice one_ne_zero, inv_one, one_smul]
 
 omit [FiniteDimensional ℝ E] in
-/-- **Scaling preserves inclusions.** Let $E$ be a real inner product space. For a real number $c$
+/-- **Scaling and inclusions.** Let $E$ be a real inner product space. For a real number $c$
 and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $\mathbb{Z}$-submodules
 $L \subseteq L'$ of $E$, $cL \subseteq cL'$ for every real number $c$. -/
 theorem scaleLattice_mono {c : ℝ} {L L' : Submodule ℤ E} (h : L ≤ L') :
@@ -311,7 +311,7 @@ theorem scaleLattice_mono {c : ℝ} {L L' : Submodule ℤ E} (h : L ≤ L') :
   Submodule.map_mono h
 
 omit [FiniteDimensional ℝ E] in
-/-- **Scaling stays in a subspace.** Let $E$ be a real inner product space. For a real number $c$
+/-- **Scaling within a subspace.** Let $E$ be a real inner product space. For a real number $c$
 and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. If $L$ is contained in a real
 subspace $W$ of $E$, then so is $cL$, for every real number $c$. -/
 theorem scaleLattice_le_restrictScalars {c : ℝ} {L : Submodule ℤ E} {W : Submodule ℝ E}
@@ -346,9 +346,9 @@ theorem scaleLattice_inv_scaleLattice {c : ℝ} (hc : c ≠ 0) (N : Submodule �
   rw [scaleLattice_scaleLattice hc (inv_ne_zero hc), mul_inv_cancel₀ hc, scaleLattice_one]
 
 omit [FiniteDimensional ℝ E] in
-/-- **Scaling preserves discreteness.** Let $E$ be a real inner product space. For a real number $c$
-and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. If $c \neq 0$ and $L$ is discrete,
-then $cL$ is discrete. -/
+/-- **Discreteness of a scaled lattice.** Let $E$ be a real inner product space. For a real number
+$c$ and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. If $c \neq 0$ and $L$ is
+discrete, then $cL$ is discrete. -/
 theorem discreteTopology_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E)
     [DiscreteTopology L] : DiscreteTopology (scaleLattice c L) := by
   refine DiscreteTopology.of_continuous_injective
@@ -360,14 +360,14 @@ theorem discreteTopology_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule �
     exact Subtype.ext this
 
 omit [FiniteDimensional ℝ E] in
-/-- **Scaling is injective.** Let $E$ be a real inner product space and $c \neq 0$ a real number.
+/-- **Injectivity of scaling.** Let $E$ be a real inner product space and $c \neq 0$ a real number.
 The map $x \mapsto cx$ of $E$ to itself is injective. -/
 theorem injective_smul_restrictScalars {c : ℝ} (hc : c ≠ 0) :
     Function.Injective ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ) :=
   fun x y hxy ↦ smul_right_injective E hc (by simpa using hxy)
 
 omit [FiniteDimensional ℝ E] in
-/-- **Scaling preserves the rank.** Let $E$ be a real inner product space. For a real number $c$ and
+/-- **Rank of a scaled lattice.** Let $E$ be a real inner product space. For a real number $c$ and
 a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$, $cL$ and $L$ have the
 same rank (the rank of a $\mathbb{Z}$-module that is not free of finite rank is taken to be $0$). -/
 theorem finrank_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
@@ -375,7 +375,7 @@ theorem finrank_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
   (Submodule.equivMapOfInjective _ (injective_smul_restrictScalars hc) L).finrank_eq.symm
 
 omit [FiniteDimensional ℝ E] in
-/-- **Scaling preserves the real span.** Let $E$ be a real inner product space. For a real number
+/-- **Real span of a scaled lattice.** Let $E$ be a real inner product space. For a real number
 $c$ and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$, $cL$ and $L$
 have the same real span. -/
 theorem span_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
@@ -401,7 +401,7 @@ section Stable
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **Stable lattices are discrete.** Let $E$ be a finite-dimensional real inner product space.
+/-- **Discreteness of stable lattices.** Let $E$ be a finite-dimensional real inner product space.
 Every stable $\mathbb{Z}$-submodule of $E$ is discrete.
 
 A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
@@ -411,7 +411,7 @@ determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given det
 theorem IsStable.discreteTopology {L : Submodule ℤ E} (h : IsStable L) : DiscreteTopology L :=
   discreteTopology_of_latticeDet_ne_zero (by rw [h.1]; norm_num)
 
-/-- **The Voronoi cell of a stable lattice contains a ball.** Let $E$ be a finite-dimensional real
+/-- **Inner ball of the Voronoi cell of a stable lattice.** Let $E$ be a finite-dimensional real
 inner product space and $L$ a stable $\mathbb{Z}$-submodule of $E$. Then the Voronoi cell
 $V(L) = \{x \in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in L\}$ contains the
 closed ball of radius $1/2$ about $0$.
@@ -454,7 +454,7 @@ theorem IsStable.comap_span {L L' : Submodule ℤ E} (h : IsStable L) (hle : L' 
   exact h.of_le hle hdet
 
 omit [FiniteDimensional ℝ E] in
-/-- **A lattice has full rank in its own span.** Let $E$ be a real inner product space, $L'$ a
+/-- **Full rank of a lattice in its own span.** Let $E$ be a real inner product space, $L'$ a
 $\mathbb{Z}$-submodule of $E$ and $W$ its real span. Then $L'$, regarded as a $\mathbb{Z}$-submodule
 of $W$, spans $W$ over $\mathbb{R}$. -/
 theorem span_comap_span_eq_top (L' : Submodule ℤ E) :
@@ -502,7 +502,7 @@ theorem IsStable.comap_quotLattice {L L' : Submodule ℤ E} (h : IsStable L)
   · have := h.2 _ (liftLattice_le L L' M)
     rwa [latticeDet_liftLattice hp hM, hdet, one_mul] at this
 
-/-- **A quotient lattice has full rank in its space.** Let $E$ be a finite-dimensional real inner
+/-- **Full rank of a quotient lattice in its space.** Let $E$ be a finite-dimensional real inner
 product space. For $\mathbb{Z}$-submodules $L$ and $L'$ of $E$, let $W$ be the real span of $L'$ and
 $W^\perp$ its orthogonal complement; the projection $\pi_{W^\perp}(L)$ of $L$ onto $W^\perp$ is the
 quotient lattice $L/L'$ when $L'$ is primitive in $L$. If $L$ spans $E$ over $\mathbb{R}$, then
