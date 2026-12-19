@@ -34,7 +34,7 @@ def mixed {n : ℕ} (T : (Fin n → ZMod 2) →+ (Fin n → ZMod 2)) (t : ℕ) (
 /-- **The silent stock is the set of initial tapes producing zero at a checkpoint.**
 Over the binary cells, take the entire fiber of the zero mixed tape at the specified cut of
 the known additive update. Its cardinal is the number of input alternatives there before any
-side bank is consulted, including the zero input.
+side bank is consulted.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
@@ -106,42 +106,43 @@ private theorem assemble {n m : ℕ} (T : (Fin n → ZMod 2) →+ (Fin n → ZMo
         exact False.elim (free (deq ▸ mem_image_of_mem _ inC))
 
 /-- **One fixed linear backup attains all checkpoint cardinality bounds over binary cells.**
-Fix the write order on a finite binary tape, an invertible additive target update, and a width
+Fix the write order on a finite binary tape, an additive target update, and a width
 of $m$ persistent backup bits. Every silent checkpoint stock has at most $2^m$ members exactly
 when one additive encoder into those same $m$ bits allows every initial tape to be recovered
-at every cut. Equivalently any encoder at all can do this: nonlinear backups cannot reduce
-the required width. No auxiliary choice depends on the initial word beyond the stored backup.
+at every cut. Equivalently, some encoder into $m$ bits, linear or not, does this: nonlinear
+backups cannot reduce the required width. No auxiliary choice depends on the initial word
+beyond the stored backup.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies tape writes. The simultaneous binary checkpoint bound is local. Proved here. -/
-theorem common (n m : ℕ) (T : (Fin n → ZMod 2) ≃+ (Fin n → ZMod 2)) :
+theorem common (n m : ℕ) (T : (Fin n → ZMod 2) →+ (Fin n → ZMod 2)) :
     let saves := fun (b : (Fin n → ZMod 2) → Fin m → ZMod 2) =>
-      ∀ j ≤ n, Function.Injective (fun x => (mixed T.toAddMonoidHom j x,b x))
-    ((∀ t ≤ n, (silent T.toAddMonoidHom t).card ≤ 2 ^ m) ↔
+      ∀ j ≤ n, Function.Injective (fun x => (mixed T j x,b x))
+    ((∀ t ≤ n, (silent T t).card ≤ 2 ^ m) ↔
       ∃ F : (Fin n → ZMod 2) →+ (Fin m → ZMod 2), saves F) ∧
-    ((∃ b, saves b) ↔ (∀ t ≤ n, (silent T.toAddMonoidHom t).card ≤ 2 ^ m)) := by
+    ((∃ b, saves b) ↔ (∀ t ≤ n, (silent T t).card ≤ 2 ^ m)) := by
   classical
   intro saves
   have bound (b) (fit : saves b) (t : ℕ) (h : t ≤ n) :
-      (silent T.toAddMonoidHom t).card ≤ 2 ^ m := by
-    let K:=silent T.toAddMonoidHom t
+      (silent T t).card ≤ 2 ^ m := by
+    let K:=silent T t
     have inj : Set.InjOn b ↑K := by
       intro x hx y hy eq; apply fit t h; have a:=(mem_filter.mp hx).2; have c:=(mem_filter.mp hy).2
       exact Prod.ext (a.trans c.symm) eq
     have le:=card_le_card_of_injOn (s:=K) (t:=univ) b (fun _ _ => mem_univ _) inj
     simpa [K,Fintype.card_pi] using le
-  have make (cap : ∀ t ≤ n, (silent T.toAddMonoidHom t).card ≤ 2 ^ m) :
+  have make (cap : ∀ t ≤ n, (silent T t).card ≤ 2 ^ m) :
       ∃ F : (Fin n → ZMod 2) →+ (Fin m → ZMod 2), saves F := by
-    obtain ⟨F,ok⟩:=assemble (m:=m) T.toAddMonoidHom (fun j h => by simpa using cap j h) n le_rfl
-    exact ⟨F,fun t h => stockTest T.toAddMonoidHom t F (ok t h)⟩
+    obtain ⟨F,ok⟩:=assemble (m:=m) T (fun j h => by simpa using cap j h) n le_rfl
+    exact ⟨F,fun t h => stockTest T t F (ok t h)⟩
   exact ⟨⟨make,fun ⟨F,h⟩ => bound F h⟩,⟨fun ⟨b,h⟩ => bound b h,fun cap =>
     let ⟨F,h⟩:=make cap; ⟨F,h⟩⟩⟩
 
 
 /-- **An attainable width gives a single-write program using the same side bank.**
-Take an invertible binary additive target on a finite indexed tape. Suppose every cut's silent
+Take a binary additive target on a finite indexed tape. Suppose every cut's silent
 stock fits the given number of backup bits. One linear backup encoder and one read rule per
 write suffice to advance the mixed tape exactly to the next cut, modifying only that cell.
 The rule reads the currently visible tape and the same stored bits, not the original input.
@@ -150,15 +151,15 @@ Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updat
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
 supplies individual tape writes. The program realization is local. Proved here. -/
-theorem execute (n m : ℕ) (T : (Fin n → ZMod 2) ≃+ (Fin n → ZMod 2))
-    (cap : ∀ t ≤ n, (silent T.toAddMonoidHom t).card ≤ 2 ^ m) :
+theorem execute (n m : ℕ) (T : (Fin n → ZMod 2) →+ (Fin n → ZMod 2))
+    (cap : ∀ t ≤ n, (silent T t).card ≤ 2 ^ m) :
     ∃ (F : (Fin n → ZMod 2) →+ (Fin m → ZMod 2))
       (read : Fin n → (Fin n → ZMod 2) × (Fin m → ZMod 2) → ZMod 2),
-      ∀ i x, Function.update (mixed T.toAddMonoidHom i.val x) i
-        (read i (mixed T.toAddMonoidHom i.val x,F x)) = mixed T.toAddMonoidHom (i.val + 1) x := by
+      ∀ i x, Function.update (mixed T i.val x) i
+        (read i (mixed T i.val x,F x)) = mixed T (i.val + 1) x := by
   classical
   obtain ⟨F,recover⟩:=(common n m T).1.mp cap
-  let obs:=fun (i : Fin n) x => (mixed T.toAddMonoidHom i.val x,F x)
+  let obs:=fun (i : Fin n) x => (mixed T i.val x,F x)
   let read:=fun i z => T (Function.invFun (obs i) z) i
   refine ⟨F,read,?_⟩; intro i x; have equal : Function.invFun (obs i) (obs i x) = x :=
     Function.leftInverse_invFun (recover i.val i.isLt.le) x
