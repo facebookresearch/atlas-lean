@@ -2,7 +2,7 @@
 
 In the ideal classical model of a resistor shunted by a capacitance $C$, integrating the one-sided voltage spectrum over all positive frequencies gives $k_BT/C$. This is an identity for the model spectrum, not an assertion that a real resistor's noise stays classical and white at arbitrarily high frequencies.
 
-Let $R, C > 0$, $T > 0$ and $k_B > 0$. A resistor whose open-circuit noise EMF has the classical one-sided spectral density $4k_BTR$ (the [Johnson–Nyquist density](johnson-nyquist-noise-spectral-density.md) for $hf \ll k_BT$) is connected in parallel with a capacitor $C$, as the cable capacitance of a measurement shunts it. The voltage across the capacitor then has one-sided spectral density
+Let $R, C > 0$, $T > 0$ and $k_B > 0$. A resistor whose open-circuit noise EMF has the classical one-sided spectral density $4k_BTR$ (the [Johnson–Nyquist density](johnson-nyquist-emission-and-classical-band-noise.md) for $hf \ll k_BT$) is connected in parallel with a capacitor $C$, as the cable capacitance of a measurement shunts it. The voltage across the capacitor then has one-sided spectral density
 
 $$
 S(f) = \frac{4k_BTR}{1 + (2\pi f RC)^2}, \qquad f \ge 0.
@@ -20,7 +20,7 @@ The limit in this integral sends the upper integration frequency to infinity at 
 
 ## Depends on
 
-- [Johnson–Nyquist noise spectral density](johnson-nyquist-noise-spectral-density.md): the classical one-sided density and its convention for integrating noise over a frequency band.
+- [Johnson–Nyquist emission and classical band noise](johnson-nyquist-emission-and-classical-band-noise.md): the classical one-sided density and its convention for integrating noise over a frequency band.
 
 ## Proof depends on
 

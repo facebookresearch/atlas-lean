@@ -84,7 +84,7 @@ Georgia Tech's culminating design sequence has teams design, build, test, docume
 1. a written requirements document gives each function a measurable specification and its test conditions, and identifies relevant engineering standards and design constraints;
 2. design reviews record the alternatives considered and the reasons for the choice;
 3. each specification has a recorded pass/fail test; for measured quantities, document instrument calibration and an uncertainty budget, using the [first-order law of propagation of uncertainty](../quantities-and-measurement/propagation-of-measurement-uncertainty/measurement-function-linearized-variance.md) when the linear approximation is justified;
-4. noise is budgeted where it limits performance, from [Johnson–Nyquist noise](../quantities-and-measurement/noise-and-phase-sensitive-detection/johnson-nyquist-noise-spectral-density.md) and [shot noise](../quantities-and-measurement/noise-and-phase-sensitive-detection/schottky-shot-noise-formula.md);
+4. noise is budgeted where it limits performance, from [Johnson–Nyquist noise](../quantities-and-measurement/noise-and-phase-sensitive-detection/johnson-nyquist-emission-and-classical-band-noise.md) and [shot noise](../quantities-and-measurement/noise-and-phase-sensitive-detection/schottky-shot-noise-formula.md);
 5. the system runs from a battery or a current-limited supply of a few volts, and its schematics, firmware and test data are archived so that another team can reproduce the results;
 6. the team presents the design and its limitations, including safety, cost, and how a design failure would affect its users.
 
