@@ -13,6 +13,7 @@ with solutions $\mu_n = n/3$ for $n \ge 3$ and $\sigma^2_n = 2n/45$ for $n \ge 5
 ## Proof depends on
 
 - [Random-joining law on block-size lists](../site-frequency-spectrum/expected-site-frequency-spectrum/random-joining.md)
+- [Cladogram law under exchangeable speciation and extinction](cherries-and-pitchforks-of-ranked-coalescent-trees/exchangeable-speciation-extinction-cladogram.md)
 
 ## Expansion
 
@@ -21,6 +22,8 @@ with solutions $\mu_n = n/3$ for $n \ge 3$ and $\sigma^2_n = 2n/45$ for $n \ge 5
 3. The recursions for the mean and variance of the cherry count under the Yule model and their solutions (Theorem 2 of McKenzie and Steel).
 4. The expected external length $2$ and the per-leaf value $2/n$ by exchangeability.
 5. The normal limit of the cherry count from the urn representation, as a separate statement.
+
+The [exchangeable speciation–extinction theorem](cherries-and-pitchforks-of-ranked-coalescent-trees/exchangeable-speciation-extinction-cladogram.md) identifies the Kingman and Yule cladogram laws, which suffices to transfer the cherry-count law. It does not identify the reversed transitions of a ranked history. The branch-time calculation in item 4 is separate: derive the expected total external length $2$ first, then use exchangeability to obtain the per-leaf mean $2/n$.
 
 ## Sources
 
