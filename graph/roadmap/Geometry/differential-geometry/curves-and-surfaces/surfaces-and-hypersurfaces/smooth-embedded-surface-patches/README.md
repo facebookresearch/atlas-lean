@@ -21,3 +21,4 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Hypersurface volume from the unit normal](hypersurface-volume-from-unit-normal.md)
 - [Circle-product map for the normalized ring torus](ring-torus-product-map.md)
 - [Roman surface projection on antipodal classes](roman-surface-quotient-map.md)
+- [Tangent projection for a surface given by one regular equation](regular-system-tangent-projector.md)
