@@ -25,3 +25,4 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Hayman problem 4.21 on merit factors of binary sequences](hayman-problem421-source-formulation/README.md)
 - [Keogh's problem on autocorrelations of binary sequences](keogh-binary-autocorrelation-lower-bound/README.md)
 - [Fibres of rational functions counted with multiplicity](rational-fiber-degree/README.md)
+- [An annulus bound for the roots of a complex polynomial](annulus-root-count-bound.md)

@@ -9,7 +9,7 @@ without the factorization in (G 3). For any
 such pair, the group $\operatorname{Aut}(F)$ with its profinite topology acts continuously on each
 finite set $F(Y)$, and $Y \mapsto F(Y)$ is an equivalence onto the finite sets with a continuous
 action of $\operatorname{Aut}(F)$. With $\pi_1(X, \bar x) = \operatorname{Aut}(F_{\bar x})$, the
-[arithmetic fundamental group](../../../not-yet-classified/etale-fibre-frobenius/arithmetic-fundamental-group.md),
+[arithmetic fundamental group](../../etale-fibre-frobenius/arithmetic-fundamental-group.md),
 this gives the classification of finite étale coverings of
 [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
 its item 1. The pages follow the Stacks Project, Sections 58.3 to 58.6, and SGA 1, Exposé V, §4.

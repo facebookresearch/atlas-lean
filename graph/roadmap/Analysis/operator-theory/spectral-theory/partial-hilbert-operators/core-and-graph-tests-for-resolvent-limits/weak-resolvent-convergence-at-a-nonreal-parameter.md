@@ -5,12 +5,12 @@ Let $A_n,A$ be self-adjoint on a separable complex Hilbert space $H$, fix $z\in\
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md)
 
 ## Proof depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): the adjoint-times-operator products are weakly convergent by the first resolvent identity at $z$ and its conjugate; equivalently the squared norms converge on each vector.
 
 ## Expansion
