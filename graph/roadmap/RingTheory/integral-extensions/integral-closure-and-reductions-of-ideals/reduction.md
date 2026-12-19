@@ -1,16 +1,10 @@
 # Reduction of an ideal
 
-Let $J\subseteq I$ be ideals in a commutative ring $R$ with identity. Call $J$ a
-**reduction** of $I$ if there is an integer $n\geq0$ for which
+Let $R$ be a commutative ring with identity. For [ideals](../../commutative-rings/ideal.md) $J$ and $I$ of $R$, call $J$ a **reduction** of $I$ if $J\subseteq I$ and there is an integer $n\geq0$ for which
 
 $$ JI^n=I^{n+1}. $$
 
-The powers and products are taken in $R$, with $I^0=R$.
-
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+The powers and products are products of ideals in $R$, with $I^0=R$.
 
 ## Sources
 
