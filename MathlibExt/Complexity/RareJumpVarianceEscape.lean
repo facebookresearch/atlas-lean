@@ -42,7 +42,8 @@ private lemma moments (p X : Fin 3 → ℝ) (norm : ∑ z, p z = 1) (center : �
     simp_rw [t,mul_add,sum_add_distrib,← mul_sum,← sum_mul,center,norm]
     dsimp [v]; push_cast; ring_nf; simp
 
-/-- **An independent rare-jump sum keeps unit variance while its zero atom approaches one.**
+/-- **Rare signed jumps of size $\sqrt n$: mean zero, unit second moment, zero atom at least
+$1-1/n$.**
 For $n\ge1$, each of $n$ independent draws gives either sign of $\sqrt n$ with probability
 $1/(2n^2)$ each, and otherwise zero. The sum has mean zero and second moment one. Its
 mass at zero is at least $1-1/n$. At threshold zero its distribution function exceeds
@@ -50,9 +51,9 @@ the standard normal one by at least $1/2-1/n$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Remark 11.56, p. 351, which illustrates failure of a Gaussian
-approximation by independent rare signed jumps of size √n. The exact first two moments, a finite
-lower bound on the atom at zero, and an explicit lower bound for the normal CDF error are proved
-here. -/
+approximation by independent rare signed jumps of size √n, and states that the sum is zero
+except with probability at most $1/n$. The exact mean and second moment, and the lower bound on
+the normal CDF discrepancy at zero, are derived here. -/
 theorem rare_jump_variance_escape (n : ℕ) (hn : 0 < n) :
     let p : Fin 3 → ℝ := ![1-1/(n:ℝ)^2,1/(2*(n:ℝ)^2),1/(2*(n:ℝ)^2)]
     let X : Fin 3 → ℝ := ![0,sqrt n,-sqrt n]
