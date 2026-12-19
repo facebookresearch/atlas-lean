@@ -6,3 +6,5 @@ A linear compartmental model is a directed graph of compartments with flow rates
 - [Output reachability and unidentifiable rates](output-reachability-and-unidentifiable-rates.md)
 - [Leak-count obstruction for strongly connected single-input models](leak-count-obstruction-for-strongly-connected-single-input-models.md)
 - [Identifiability of directed paths with endpoint inputs, outputs, and leaks](identifiability-of-directed-paths-with-endpoint-inputs-outputs-and-leaks.md)
+- [Parameter subspace for retained compartmental leaks](parameter-subspace-for-retained-compartmental-leaks.md)
+- [Local identifiability with leaks only at inputs and outputs](local-identifiability-with-leaks-only-at-inputs-and-outputs.md)
