@@ -2,6 +2,8 @@
 
 Undecidability of emptiness for realtime automata that combine existential and universal branching with a counter, a certificate tape or a quantum register, already over small alphabets.
 
+For one-way pushdown automata, emptiness is decidable but universality is not. As [Demirci et al., §1, p. 22:2](https://arxiv.org/abs/1407.0334v5) observe, emptiness is consequently undecidable for pushdown automata with only universal branching. Their one-counter theorem restricts the input to a single letter and uses both kinds of branching.
+
 - [Existential or universal state](state-kind.md)
 - [Counter zero test](counter-test.md)
 - [Counter increment](counter-incr.md)
@@ -12,7 +14,12 @@ Undecidability of emptiness for realtime automata that combine existential and u
 - [Zero test of a counter value](counter-test-2.md)
 - [End-marked input](extend-input.md)
 - [Acceptance by a realtime A1CA](a1ca-accepts.md)
-- [Emptiness of unary realtime alternating one-counter automata is undecidable](emptiness-of-unary-alternating-one-counter-automata.md)
+- [A Turing machine that halts on its first return to the left end](left-end-halting-convention.md)
+- [Passing from general halting to blank-input halting at the left end](blank-input-halting-transfer.md)
+- [A three-cell update for the simulated tape](local-tape-cell-update.md)
+- [Realizing the backward cell check with one counter](backward-cell-checker.md)
+- [A unary clock for blank-input halting](unary-clock-halting-simulation.md)
+- [Undecidability of emptiness for unary realtime alternating one-counter automata](unary-a1ca-emptiness-undecidable.md)
 - [Blind alternating finite automata](blind-alternating-finite-automata.md)
 - [End-marked input](marked-input.md)
 - [Universal acceptance of a BAFA from a state](accepts-from.md)
