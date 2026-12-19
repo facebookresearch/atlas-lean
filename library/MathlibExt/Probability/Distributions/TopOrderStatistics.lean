@@ -69,8 +69,6 @@ indices, clamped below at `0` (`0` with fewer than two members). Ties count twic
 noncomputable def secondHighestBid (b : ι → ℝ) : ℝ :=
   ((univ.offDiag.sup fun ij : ι × ι => (min (b ij.1) (b ij.2)).toNNReal : ℝ≥0) : ℝ)
 
-lemma highestBid_nonneg (b : ι → ℝ) : 0 ≤ highestBid b := NNReal.coe_nonneg _
-
 lemma secondHighestBid_nonneg (b : ι → ℝ) : 0 ≤ secondHighestBid b := NNReal.coe_nonneg _
 
 private lemma lt_coe_iff {x : ℝ} {s : ℝ≥0} (hx : 0 ≤ x) : x < (s : ℝ) ↔ x.toNNReal < s := by

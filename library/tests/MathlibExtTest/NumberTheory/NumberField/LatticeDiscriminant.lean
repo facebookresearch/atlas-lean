@@ -24,7 +24,7 @@ example (M : Submodule A L) :
 
 example (M : Submodule A L) (b : Fin (Module.finrank K L) → L)
     (hb : ∀ i, b i ∈ M) : Algebra.discr K b ∈ latticeDiscriminant A K M :=
-  discr_mem_latticeDiscriminant A K hb
+  Submodule.subset_span ⟨b, hb, rfl⟩
 
 example {M N : Submodule A L} (h : M ≤ N) :
     latticeDiscriminant A K M ≤ latticeDiscriminant A K N :=
@@ -119,8 +119,7 @@ example :
     intro x hx
     obtain rfl := Set.mem_singleton_iff.mp hx
     rw [← hdiscr]
-    exact discr_mem_latticeDiscriminant ℤ ℚ
-      (fun i => Submodule.subset_span (Set.mem_range_self i))
+    exact Submodule.subset_span ⟨_, fun i => Submodule.subset_span (Set.mem_range_self i), rfl⟩
   have heq : latticeDiscriminant ℤ ℚ M = Submodule.span ℤ {(1 : ℚ)} :=
     le_antisymm hle hge
   exact ⟨heq, by
@@ -191,8 +190,8 @@ example :
     intro x hx
     obtain rfl := Set.mem_singleton_iff.mp hx
     rw [← hdiscr]
-    exact discr_mem_latticeDiscriminant ℤ ℚ
-      (fun i => Submodule.subset_span (Set.mem_singleton_iff.mpr (hb i)))
+    exact Submodule.subset_span
+      ⟨_, fun i => Submodule.subset_span (Set.mem_singleton_iff.mpr (hb i)), rfl⟩
   exact le_antisymm hle hge
 
 -- Rigidity on an actual equal-discriminant inclusion: the spans of `1` and `-1`

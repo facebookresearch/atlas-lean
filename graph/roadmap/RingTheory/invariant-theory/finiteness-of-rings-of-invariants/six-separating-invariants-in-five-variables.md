@@ -27,7 +27,7 @@ Precisely, if $p,q\in k^5$ satisfy $f_i(p)=f_i(q)$ for $1\le i\le6$, then $a(p)=
 
 - In [Multivariate polynomials and their coefficients](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), take five indeterminates; the weight of a monomial is the sum of the weights of its factors, counted with multiplicity.
 - The operators in $D$ are the formal partial derivatives of [Partial derivatives are the coordinates of a polynomial differential](../../algebras-and-differentials/k-hler-differentials/partial-derivative-coordinates.md); local nilpotence means that each polynomial is killed by some iterate, so the exponential in §2, (1), p. 2 is finite on each input.
-- [Evaluation at a point of an affine set](../../../AlgebraicGeometry/varieties-and-projective-geometry/regular-functions-on-algebraic-sets/eval-at.md) supplies the comparison at two $k$-points: a pair distinguishable by any invariant must already differ on at least one of the six values.
+- [Evaluation at a point of an affine set](../../../AlgebraicGeometry/varieties-and-projective-geometry/affine-varieties-and-polynomial-maps/regular-functions-on-algebraic-sets/eval-at.md) supplies the comparison at two $k$-points: a pair distinguishable by any invariant must already differ on at least one of the six values.
 
 ## Proof depends on
 

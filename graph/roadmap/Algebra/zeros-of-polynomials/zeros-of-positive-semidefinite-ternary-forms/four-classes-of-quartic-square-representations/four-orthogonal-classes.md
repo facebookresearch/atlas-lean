@@ -19,7 +19,7 @@ Identify two triples $p,p'$ if $p'=Sp$ for a constant real $3\times3$ matrix $S$
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the polynomial ring in $z$ with coefficient ring $\mathbb R[x,y]$; homogeneity specifies the total degree of every monomial with nonzero coefficient.
-- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/vanishing-set.md) explains why the zero represented by $(0,0,1)$ is independent of the chosen homogeneous coordinates up to scaling.
+- [Projective vanishing set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/degrees-intersections-and-resultants/b-zout-s-theorem/vanishing-set.md) explains why the zero represented by $(0,0,1)$ is independent of the chosen homogeneous coordinates up to scaling.
 - [Finite sums of squares](../../../rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md) is used here for three polynomial summands, each of degree two before squaring.
 - [The orthogonal group is compact](../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-orthogonal-group.md) specifies the real matrix group used here, and [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) gives the equivalence classes for its action on the columns $p$.
 - The polynomial predicate `Squarefree` applies to the binary sextic $4f_2f_4-f_3^2$, not to the ternary quartic itself.
