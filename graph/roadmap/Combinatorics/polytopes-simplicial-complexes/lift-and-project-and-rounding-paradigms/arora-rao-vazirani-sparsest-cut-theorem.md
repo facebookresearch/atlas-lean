@@ -20,7 +20,7 @@ For the lower bound $\mathrm{SDP}(G) \le \phi^*(G)$, every cut $S$ ($0 < |S| < n
 
 ## Proof depends on
 
-- [Arora–Rao–Vazirani structure theorem for negative-type metrics](arv-structure-theorem-for-negative-type-metrics.md)
+- [The ARV structure theorem](arv-structure-theorem-statement.md)
 - [Negative-type metrics and the Goemans–Linial SDP relaxation](negative-type-metric-and-goemans-linial-sdp.md)
 
 ## Sources
