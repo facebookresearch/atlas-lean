@@ -17,3 +17,4 @@ Dispersive decay, Keel–Tao Strichartz estimates, periodic Strichartz bounds, B
 - [Positive-energy localization of wave operators](positive-energy-localization-of-wave-operators/README.md)
 - [Square-integrable potentials and wave operators](square-integrable-potentials-and-wave-operators/README.md)
 - [One-sided free Schrödinger kernels](one-sided-free-schr-dinger-kernels/README.md)
+- [Fourier factorization of the free Schrödinger propagator](fourier-factorization-of-the-free-schrodinger-propagator.md)
