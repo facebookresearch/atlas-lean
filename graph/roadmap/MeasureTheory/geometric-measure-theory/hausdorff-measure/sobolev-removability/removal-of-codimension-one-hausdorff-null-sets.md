@@ -34,10 +34,7 @@ No zero boundary values are required.
 - [Product integral as an iterated integral](../../../integration/iterated-integrals/product-integral-as-an-iterated-integral.md): in a bounded coordinate box, the set over null transverse base points is null by the product formula, so $E$ itself is null by countable covering. Extend the function and its candidate partial derivatives by zero on $E$. Integrating the slice identities on boxes compactly contained in $\Omega$ gives the local weak derivative identities there, hence on $\Omega$. The original $L^p$ bounds are unchanged.
 - [Meyers–Serrin theorem (H = W)](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): approximate the extended class in the Sobolev norm by smooth functions on the original open set and then restrict. Finite $p$ is used for this density step.
 - [Completeness of Sobolev spaces on open domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): conversely, smooth approximants whose restrictions converge on $\Omega\setminus E$ are Cauchy on $\Omega$: integrating their differences and first derivatives gives the same norms since $E$ is null. Their limit restricts to $u$.
-
-## Expansion
-
-Supply the forward, local coordinate-line characterization of Theorem 2.36 (p. 55), including agreement of slice derivatives with the weak partials, as used in Remark 2.41 (p. 60).
+- [Absolute continuity on coordinate lines for Sobolev functions](absolute-continuity-on-coordinate-lines-for-sobolev-functions.md): apply the forward theorem on each relatively compact box in the punctured domain. For each direction, the exceptional transverse set is null, and the derivative of each good slice agrees almost everywhere with the original weak partial.
 
 ## Sources
 
