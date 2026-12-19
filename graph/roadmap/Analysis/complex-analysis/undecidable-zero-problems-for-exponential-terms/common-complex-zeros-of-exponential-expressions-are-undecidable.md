@@ -6,6 +6,8 @@ For complex functions built from the integers and z by addition, multiplication 
 
 This contrasts with the real case, where, assuming Schanuel's conjecture, Macintyre and Wilkie gave a decision procedure for the first-order theory of the real field with exponentiation.
 
+The source's proof reduces Hilbert's tenth problem over $\mathbb{Z}$ to this question: since $\mathbb{Q}$ and $\mathbb{Z}$ can be described through zeros of functions of $\mathcal E$, the solvability of a Diophantine equation becomes the existence of a common zero of explicit functions in $\mathcal E$.
+
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -14,10 +16,8 @@ This contrasts with the real case, where, assuming Schanuel's conjecture, Macint
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The proof reduces Hilbert's tenth problem, the undecidability of solvability of Diophantine equations over $\mathbb Z$, which follows from the Davis–Putnam–Robinson–Matiyasevich theorem and the undecidability of halting. It uses two observations: $\mathbb Q$ is the set of ratios of zeros of $e^z - 1$ in $\mathbb C$, and $\mathbb Z$ is the set of $x \in \mathbb Q$ for which there is $z \in \mathbb C$ with $e^z = 2$ and $e^{zx} \in \mathbb Q$. With these characterizations, solvability of a Diophantine equation is expressed as the existence of a common zero of explicit functions in $\mathcal E$; the details of the construction are in the source. A good expansion links pages for Hilbert's tenth problem over $\mathbb Z$ and for the two characterizations of $\mathbb Q$ and $\mathbb Z$ above.
+- [The rationals are the ratios of zeros of exp(z) − 1](rationals-are-ratios-of-zeros-of-exp-minus-one.md)
+- [The integers among the rationals, characterized by the exponential function](integers-among-rationals-characterized-by-the-exponential-function.md)
 
 ## Sources
 
