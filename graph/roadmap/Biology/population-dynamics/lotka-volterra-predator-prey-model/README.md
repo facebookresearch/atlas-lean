@@ -13,7 +13,7 @@
 
 - [Spatial, Allee, tumour, and eco-evolutionary population dynamics](spatial-and-game-population-dynamics/README.md)
 - [Interacting species](interacting-species/README.md)
-- [Rosenzweig–MacArthur model: the paradox of enrichment](rosenzweig-macarthur-hopf-threshold-paradox-of-enrichment-and-chengs-u.md)
+- [Rosenzweig–MacArthur criterion: the coexistence equilibrium is asymptotically stable below the threshold](rosenzweig-macarthur-criterion-asymptotic-stability-below-the-threshold.md)
 - [Competition and coexistence](competition-and-coexistence/README.md)
 
 - [Clone-consistent ecosystem models](clone-consistent-ecosystem-models/README.md)
