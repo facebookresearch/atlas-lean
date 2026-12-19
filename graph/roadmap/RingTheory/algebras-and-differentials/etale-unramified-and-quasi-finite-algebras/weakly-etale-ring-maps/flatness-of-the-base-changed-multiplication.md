@@ -14,8 +14,8 @@ Let $A\to B$ and $A\to C$ be maps of commutative rings with identity, and put $D
 
 ## Proof depends on
 
-- [The multiplication homomorphism from a tensor square](multiplying-the-tensor-factors.md)
-- A $C$-algebra isomorphism $D\otimes_C D\simeq C\otimes_A(B\otimes_A B)$ identifying multiplication on $D$ with the scalar extension of multiplication on $B$.
+- [Cancelling an intermediate scalar extension in a tensor product of algebras](../../pushouts-of-algebras/cancel-tensor-base-change.md), to identify $D\otimes_C(C\otimes_A B)$ with $D\otimes_A B$.
+- [Reassociating tensor products of algebras over two scalar rings](../../pushouts-of-algebras/reassociate-algebra-tensors.md), to identify $(C\otimes_A B)\otimes_A B$ with $C\otimes_A(B\otimes_A B)$ as $C$-algebras.
 - [Tensoring a flat algebra map on the left](../../../modules/flat-modules-and-exact-tensor-products/tensoring-a-flat-map-on-the-left.md), for $\mathrm{id}_C\otimes_A\mu_{B/A}$, where $\mu_{B/A}$ denotes multiplication.
 - [Flatness under precomposition by a bijective ring map](../../../modules/flat-modules-and-exact-tensor-products/precomposition-by-a-ring-isomorphism.md), for the change of source.
 
