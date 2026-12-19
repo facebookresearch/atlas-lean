@@ -10,7 +10,7 @@ This polynomial is separable over $\mathbb Q$. Every complex root $z$ of $f$ is 
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [Coprimality test for polynomial separability](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md), for separability as the absence of a repeated root.
+- [Coprimality test for polynomial separability](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/separability-and-the-formal-derivative.md), for separability as the absence of a repeated root.
 
 ## Proof depends on
 

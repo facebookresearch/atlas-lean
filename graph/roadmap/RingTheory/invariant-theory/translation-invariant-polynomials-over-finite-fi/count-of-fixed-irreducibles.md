@@ -24,8 +24,8 @@ where $\mu$ is the arithmetic Möbius function. The sum uses divisors of $m$, no
 
 - [The polynomial ring fixed by a translation subspace](the-fixed-polynomial-ring.md)
 - [Rescaling the translation subspace preserves the irreducible count](rescaling-the-translation-space.md)
-- [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md), to identify the root product for the normalized one-dimensional space with $X^p-X$.
-- [The Artin–Schreier map](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/artin-schreier-map.md), for the composition in the trace test.
+- [The roots of $X^p-X$ are the prime subfield](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/roots-of-x-p-minus-x.md), to identify the root product for the normalized one-dimensional space with $X^p-X$.
+- [The Artin–Schreier map](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/artin-schreier-map.md), for the composition in the trace test.
 
 ## Expansion
 
@@ -33,8 +33,8 @@ Formalize Reis, §2, Theorem 2(a)–(c) (p. 3), using the composition criteria a
 
 ## Related results
 
-- [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
-- [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
+- [An Artin–Schreier polynomial splits or is irreducible](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md)
+- [The Galois group of an Artin–Schreier polynomial acts by translations](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/galois-action-by-translations.md)
 - [The monic polynomial attached to a finite-field subspace](https://github.com/facebookresearch/atlas-lean/blob/79383ce606882d0fa339590c7b66a76c84b6e166/graph/roadmap/Algebra/zeros-of-polynomials/subspace-polynomials-over-finite-fields/root-product.md)
 
 ## Sources
