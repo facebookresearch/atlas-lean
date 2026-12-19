@@ -6,13 +6,13 @@ Let $A$ be self-adjoint on a separable complex Hilbert space $H$. Let $B$ be sym
 
 - [Relative operator bound](relative-operator-bound.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 
 - [Relative bound from resolvents at large parameters](relative-bound-from-high-energy-resolvents.md): choose a sufficiently large imaginary parameter with $\|BR_A(z)\|<1$.
-- [Compact operators as a closed star ideal](../../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the compact factor in (6.40) is multiplied on the right by a bounded operator.
+- [Compact operators as a closed star ideal](../../calkin/compact-endomorphism-closed-star-ideal.md): the compact factor in (6.40) is multiplied on the right by a bounded operator.
 
 ## Expansion
 
