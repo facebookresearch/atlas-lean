@@ -12,4 +12,4 @@ martingale criterion for zero conditional increments.
 
 ## Sources
 
-- [R. Durrett, *Probability: Theory and Examples* (§5.2, (5.2.2), p. 274)][durrett2019probability] (the one-step conditional expectation); the compensation calculation is derived here.
+- [R. Durrett, *Probability: Theory and Examples* (§5.2, (5.2.2), p. 274)](<https://sites.math.duke.edu/~rtd/PTE/PTE5_011119.pdf>) (the one-step conditional expectation); the compensation calculation is derived here.
