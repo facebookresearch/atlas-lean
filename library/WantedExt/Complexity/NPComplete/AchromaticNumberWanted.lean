@@ -21,7 +21,6 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 
-
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.AchromaticNumber
@@ -80,11 +79,6 @@ noncomputable def achromaticNumberDec :
       (α := AchromaticNumberInstance) x with
   | some i => decide (WellFormed i ∧ AchromaticNumberFeasible i)
   | none => false
-
-/-- **ACHROMATIC NUMBER belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted achromaticNumber_mem_NP :
-    achromaticNumberDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to ACHROMATIC NUMBER.** The reduction is polynomial-time and preserves the
 decision on every bit string.
