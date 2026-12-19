@@ -1,16 +1,20 @@
 # One free resolvent factor for compact and trace-class tests
 
-Let $A\ge\gamma I$ and $B$ be self-adjoint on a separable complex Hilbert space. Set $D=|B|^{1/2}$, $J=\operatorname{sgn}(B)$, $Q=D((A-\gamma I)^{1/2})$ and suppose $Q\subseteq D(D)$. Suppose, for some $0\le a<1$ and $b\ge0$,
+Let $A\ge\gamma I$ and $B$ be self-adjoint on a separable complex Hilbert space. Set $D=|B|^{1/2}$, $J=\operatorname{sgn}(B)$ (zero on the kernel), $Q=D((A-\gamma I)^{1/2})$ and suppose $Q\subseteq D(D)$. Suppose, for some $0\le a<1$ and $b\ge0$,
 
 $$|\langle Du,JDu\rangle|\le a\|(A-\gamma I)^{1/2}u\|^2+b\|u\|^2,\qquad u\in Q.$$
 
-Let $S$ be the self-adjoint operator of the form sum $q_A+q_B$ on $Q$. At a common resolvent point $z$, write $R_T(z)=(T-zI)^{-1}$. If $DR_A(z)$ is compact, $R_S(z)-R_A(z)$ is compact. If $DR_A(z)$ is Hilbert–Schmidt, $R_S(z)-R_A(z)$ is trace class. Here Hilbert–Schmidt means that the sum of the squared output norms on an orthonormal basis is finite. The tested factor uses the **full** resolvent, not its square root.
+Let $q_B(v,u)=\langle Dv,JDu\rangle$ on $D(D)$, with the inner product linear in $u$, let $q_A$ be the form of $A$ on $Q$, and let $S$ be the self-adjoint operator of the form sum $q_A+q_B$ on $Q$. At a common resolvent point $z$, write $R_T(z)=(T-zI)^{-1}$. If $DR_A(z)$ is compact, $R_S(z)-R_A(z)$ is compact. If $DR_A(z)$ is Hilbert–Schmidt, $R_S(z)-R_A(z)$ is trace class. Here Hilbert–Schmidt means that the sum of the squared output norms on an orthonormal basis is finite. The tested factor uses the **full** resolvent, not its square root.
 
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Polar decomposition of a closed densely defined operator](../../../spectral-theory/polar-decomposition-of-closed-operators.md)
 - [Trace-class operators on an arbitrary Hilbert space](../../../spectral-theory/trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
+- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/closed-nonnegative-form-representation.md)
 
 ## Proof depends on
 

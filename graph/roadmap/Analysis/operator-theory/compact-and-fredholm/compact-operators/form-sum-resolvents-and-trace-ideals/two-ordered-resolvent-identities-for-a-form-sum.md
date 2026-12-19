@@ -1,6 +1,6 @@
 # Two ordered resolvent identities for a form sum
 
-Let $A\ge\gamma I$ and $B$ be self-adjoint on a complex Hilbert space. Write $Q(A)=D((A-\gamma I)^{1/2})$, $D=|B|^{1/2}$ and $J=\operatorname{sgn}(B)$ (zero on the kernel). On $Q(B)=D(D)$ the perturbing form is $q_B(v,u)=\langle Dv,JDu\rangle$, with the inner product linear in $u$. Assume $Q(A)\subseteq Q(B)$ and $q_A+q_B$ is closed and bounded below on $Q(A)$, where $q_A$ is the form of $A$. Denote its associated operator by $S$ and set $R_T(z)=(T-zI)^{-1}$. For every $z\in\rho(A)\cap\rho(S)$,
+Let $A\ge\gamma I$ and $B$ be self-adjoint on a separable complex Hilbert space. Write $Q(A)=D((A-\gamma I)^{1/2})$, $D=|B|^{1/2}$ and $J=\operatorname{sgn}(B)$ (zero on the kernel). On $Q(B)=D(D)$ the perturbing form is $q_B(v,u)=\langle Dv,JDu\rangle$, with the inner product linear in $u$. Assume $Q(A)\subseteq Q(B)$ and $q_A+q_B$ is closed and bounded below on $Q(A)$, where $q_A$ is the form of $A$. Denote its associated operator by $S$ and set $R_T(z)=(T-zI)^{-1}$. For every $z\in\rho(A)\cap\rho(S)$,
 
 $$\begin{aligned}R_S(z)-R_A(z)&=-\bigl(DR_S(\bar z)\bigr)^*JDR_A(z)\\&=-\bigl(DR_A(\bar z)\bigr)^*JDR_S(z).\end{aligned}$$
 
@@ -12,6 +12,9 @@ The adjoints here are of bounded compositions on the whole Hilbert space. There 
 - [Polar decomposition of a closed densely defined operator](../../../spectral-theory/polar-decomposition-of-closed-operators.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
+- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
+- [Representation of a densely defined closed nonnegative form](../../../spectral-theory/closed-nonnegative-form-representation.md)
 
 ## Proof depends on
 
