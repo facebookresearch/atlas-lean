@@ -11,7 +11,7 @@ Let $A$ be the operator for the finite-energy order-zero Legendre eigenproblem o
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](legendre-polynomial-eigenmodes.md)
+- [Legendre polynomial eigenmodes](finite-energy-legendre-polynomial-basis.md)
 - [Compact diagonal operators on ℓ²](../../../integral-and-multiplication/diagonal-operators/is-compact-operator-diagonal-clm-iff.md): in the normalized eigenbasis the diagonal entries of the inverse are $-1/(1+\lambda_n)$, which tend to zero.
 
 ## Expansion
