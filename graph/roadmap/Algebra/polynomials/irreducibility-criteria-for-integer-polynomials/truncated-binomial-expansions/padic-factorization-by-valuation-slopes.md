@@ -13,13 +13,13 @@ under the unique extension of $v_p$. In particular, all roots of any one irreduc
 ## Depends on
 
 - [Valuation polygon of a univariate polynomial](valuation-polygon-of-a-univariate-polynomial.md)
-- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md)
+- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md)
 
 ## Proof depends on
 
 - [Newton slopes of a product over a valued field](slopes-of-a-product-over-a-valued-field.md)
-- [Root valuations from Newton polygon faces](../../../../NumberTheory/not-yet-classified/newton-polygon-root-counts.md)
+- [Root valuations from Newton polygon faces](../../../../NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/newton-polygon-root-counts.md)
 
 ## Expansion
 

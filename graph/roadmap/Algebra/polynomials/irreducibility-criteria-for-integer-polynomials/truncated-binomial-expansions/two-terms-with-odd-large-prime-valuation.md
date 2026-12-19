@@ -8,7 +8,7 @@ Let $k\ge6$ and $N>k^2$ be integers. There exist distinct indices $r,s\in\{0,\ld
 
 ## Proof depends on
 
-- [Valuation of a finite product](../../../../NumberTheory/p-adic-numbers/padic-val-rat-finset-prod.md)
+- [Valuation of a finite product](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/padic-val-rat-finset-prod.md)
 
 ## Expansion
 

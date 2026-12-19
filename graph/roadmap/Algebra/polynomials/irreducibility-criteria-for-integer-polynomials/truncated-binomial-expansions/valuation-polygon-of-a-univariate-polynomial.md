@@ -14,7 +14,7 @@ For a prime $p$ use $v_p(p)=1$ on $\mathbb Q$ or $\mathbb Q_p$. In the conventio
 
 - [Polynomials in one variable](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md)
+- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 
 ## Sources
 

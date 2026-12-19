@@ -12,13 +12,13 @@ Let $p>k$ be prime with $e=v_p(n)>0$, where $v_p(p)=1$. Then every irreducible f
 
 - [Integer multipliers for the translated coefficients](scaled-coefficients-of-the-translated-truncation.md)
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md)
+- [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md)
 
 ## Proof depends on
 
 - [Coefficients of the translated binomial truncation](coefficients-after-subtracting-one.md)
-- [Valuation of a finite product](../../../../NumberTheory/p-adic-numbers/padic-val-rat-finset-prod.md)
+- [Valuation of a finite product](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/padic-val-rat-finset-prod.md)
 - [Valuation polygon of a univariate polynomial](valuation-polygon-of-a-univariate-polynomial.md)
 - [Newton slopes of a product over a valued field](slopes-of-a-product-over-a-valued-field.md)
 - [Factorization by slopes over the p-adic field](padic-factorization-by-valuation-slopes.md)
