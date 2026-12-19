@@ -23,7 +23,9 @@ The source proves this by reduction to the two-state case, one state, one asset 
 ## Proof depends on
 
 - [Binomial no-default theorem](binomial-no-default-theorem.md)
-- [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Payoff cone of collateralized portfolios](payoff-cone-of-collateralized-portfolios.md)
+- [State pricing of binomial collateral equilibria](state-pricing-of-binomial-collateral-equilibria.md)
+- [Positivity of binomial collateral state prices](positivity-of-binomial-collateral-state-prices.md)
 
 ## Proof sketch
 
