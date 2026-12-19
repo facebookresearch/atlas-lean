@@ -41,7 +41,7 @@ each notion. It is an exposition: it states no result of its own and counts towa
    the open sets of a space ([Opens.grothendieckTopology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Spaces.lean#L47 "Opens.grothendieckTopology")), the coherent, regular and extensive
    topologies ([CategoryTheory.coherentTopology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/Basic.lean#L81 "CategoryTheory.coherentTopology"), [CategoryTheory.regularTopology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/Basic.lean#L128 "CategoryTheory.regularTopology"),
    [CategoryTheory.extensiveTopology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/Basic.lean#L156 "CategoryTheory.extensiveTopology")), and the topology induced on an over category
-   ([field page](../topology-on-an-over-category.md)).
+   ([field page](../functors-of-sites-and-pullback/topology-on-an-over-category.md)).
 3. **The sheaf condition.** For a single sieve, see [CategoryTheory.Presieve.IsSheafFor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/IsSheafFor.lean#L460 "CategoryTheory.Presieve.IsSheafFor"). With
    coefficients, see [CategoryTheory.Presheaf.IsSheaf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Sheaf.lean#L75 "CategoryTheory.Presheaf.IsSheaf"), and for the category of sheaves,
    [CategoryTheory.Sheaf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Sheaf.lean#L297 "CategoryTheory.Sheaf"). Read Stacks §§7.6–7.7 (Definitions 00VM, 00VR). The topological
@@ -73,7 +73,7 @@ each notion. It is an exposition: it states no result of its own and counts towa
 8. **Points and stalks.** See [CategoryTheory.GrothendieckTopology.Point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Point/Basic.lean#L69 "CategoryTheory.GrothendieckTopology.Point"), with Stacks §§7.32
    and 7.38 (sites with enough points). The topological stalk is [TopCat.Presheaf.stalk](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Sheaves/Stalks.lean#L81 "TopCat.Presheaf.stalk").
 9. **Čech methods and cohomology.** The field page
-   [the Čech complex of a presheaf](../cech-complex-of-a-presheaf.md) comes first, then sheaf
+   [the Čech complex of a presheaf](../sheaf-cohomology-hypercovers-and-torsors/cech-complex-of-a-presheaf.md) comes first, then sheaf
    cohomology on a site ([CategoryTheory.Sheaf.H](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/SheafCohomology/Basic.lean#L56 "CategoryTheory.Sheaf.H")). Homological background is in the
    [homological algebra guide](../../homological-algebra/curriculum/README.md).
 10. **Sheaves of modules.** This is the bridge to algebra and geometry:

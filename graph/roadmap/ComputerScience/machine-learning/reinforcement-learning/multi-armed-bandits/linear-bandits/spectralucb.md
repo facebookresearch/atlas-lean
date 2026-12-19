@@ -29,8 +29,8 @@ $\Lambda = \Lambda_L + \lambda I$ for a parameter $\lambda > 0$.
 
 - [Effective dimension of a diagonal regularizer](effective-dimension.md)
 - [Gram matrix of the actions](elliptical-gram.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
