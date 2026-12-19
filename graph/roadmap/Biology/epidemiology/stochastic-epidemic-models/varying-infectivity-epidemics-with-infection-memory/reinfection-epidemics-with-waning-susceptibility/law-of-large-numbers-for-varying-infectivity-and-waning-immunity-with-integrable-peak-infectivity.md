@@ -25,9 +25,9 @@ with $\bar\lambda=\mathbb{E}\lambda$, $\bar\lambda_0=\mathbb{E}\lambda_0$. With 
 
 The source's claims beyond the statement above.
 
-Forien and Pardoux, arXiv:2606.11845, Section 4, Theorem 5, where $\mathbf{D}^2$ is "the space of càdl'ag functions taking values in $\mathbb{R}^2$": "The system of integral equations (9) has a unique solution which belongs to $\mathbf{D}^2$, and for all $t \ge 0$, $0 \le x(t) \le 1$ and $0 \le y(t) \le \bar{\lambda}_0^* \exp(\bar{\lambda}^* t)$."
+Forien and Pardoux, arXiv:2606.11845, Section 4, Theorem 5, with $\mathbf{D}^2$ the space of càdlàg functions with values in $\mathbb{R}^2$: the integral system (9) has exactly one solution, it lies in $\mathbf{D}^2$, and $0 \le x(t) \le 1$ and $0 \le y(t) \le \bar{\lambda}_0^* \exp(\bar{\lambda}^* t)$ for every $t \ge 0$.
 
-Proof of Theorem 5, Step 1: "Let $(x, y)$ be a solution of the system (9). […] Hence $x(t) \ge 0$ and $y(t) \ge 0$ for all $t \ge 0$. […] This, combined with the facts that $\gamma_0(t) \le 1$ and $\gamma(t-s) \le 1$, implies that $x(t) \le 1$."
+Proof of Theorem 5, Step 1: for a solution $(x, y)$ of (9), it shows that $x(t) \ge 0$ and $y(t) \ge 0$ for every $t \ge 0$, and then, using $\gamma_0(t) \le 1$ and $\gamma(t-s) \le 1$, that $x(t) \le 1$.
 
 ## Expansion
 
@@ -35,7 +35,7 @@ The rate $\bar{\mathfrak{S}}(s)\bar{\mathfrak{F}}(s)$ is the density of new infe
 
 Proof prerequisites:
 
-- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 
