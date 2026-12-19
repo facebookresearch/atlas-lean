@@ -1,6 +1,6 @@
 # The one-sided Laplace transform as a damped Fourier transform
 
-Let $E$ be a complex Banach space, $x : \mathbb{R} \to E$ and $\sigma \in \mathbb{R}$, and suppose $g(t) = \mathbf{1}_{(0, \infty)}(t)\, x(t)\, e^{-\sigma t}$ is integrable on $\mathbb{R}$. With the Fourier transform $\mathcal{F}g(\xi) = \int_{\mathbb{R}} e^{-2\pi i \xi t} g(t)\, dt$, the one-sided Laplace transform of $x$ converges at every $s$ on the vertical line $\operatorname{Re} s = \sigma$, and
+Let $E$ be a complex Banach space (in Lean, any complex normed space: without completeness the Bochner integrals defining both transforms are $0$ by convention and the statement holds trivially), $x : \mathbb{R} \to E$ and $\sigma \in \mathbb{R}$, and suppose $g(t) = \mathbf{1}_{(0, \infty)}(t)\, x(t)\, e^{-\sigma t}$ is integrable on $\mathbb{R}$. With the Fourier transform $\mathcal{F}g(\xi) = \int_{\mathbb{R}} e^{-2\pi i \xi t} g(t)\, dt$, the one-sided Laplace transform of $x$ converges at every $s$ on the vertical line $\operatorname{Re} s = \sigma$, and
 
 $$\mathcal{L}x(\sigma + 2\pi i \xi) = \mathcal{F}g(\xi) \qquad \text{for every } \xi \in \mathbb{R}.$$
 
