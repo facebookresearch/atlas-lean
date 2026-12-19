@@ -11,7 +11,7 @@ Let $A$ be a finite alphabet and $\mathcal{X}$ a finite set of variables. There 
 
 ## Proof depends on
 
-- [Satisfiability of word equations is in PSPACE](word-equation-satisfiability-in-pspace.md)
+- [Word equation satisfiability is in deterministic polynomial space](word-equation-pspace-upper-bound.md)
 - [Systems of word equations over at least two letters reduce to one equation](system-of-word-equations-to-one-equation.md)
 
 ## Expansion
