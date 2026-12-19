@@ -22,10 +22,6 @@ $$
 
 Endow $\mathbb{R}(n - 1)^\Sigma_+$ with the Lebesgue measure $\mu_n$ giving covolume $1$ to the integral lattice $\mathbb{Z}(n - 1)^\Sigma_+ = (\bigoplus_{\sigma \in \Sigma} (2\pi i)^{n-1}\mathbb{Z})^+$ (so the $(2\pi i)^{n-1}$ factor is divided out uniformly on every coordinate). Whenever the image $r_n^{\mathrm{Bo}}(K_{2n-1}(\mathcal{O}_K))$ is a full lattice in $\mathbb{R}(n - 1)^\Sigma_+$ (proved in Borel's theorem), the **$n$-th Borel regulator** $R_n(K) > 0$ is its $\mu_n$-covolume (with $R_n(K) = 1$ when $d_n = 0$).
 
-## Remarks
-
-Burgos Gil (2002) shows that with Borel's standard normalization, $r_n^{\mathrm{Bo}} = 2\,r_n^{\mathrm{Be}}$ on $K_{2n-1}(\mathcal{O}_K)$, so $R_n^{\mathrm{Bo}}(K) = 2^{d_n} R_n^{\mathrm{Be}}(K)$; both normalizations share the same $\mathbb{Q}^\times$-coset.
-
 ## Depends on
 
 - [The ring of integers of a number field is a Dedekind domain](../../../algebraic-number-theory/number-fields-embeddings/ring-of-integers-dedekind.md)

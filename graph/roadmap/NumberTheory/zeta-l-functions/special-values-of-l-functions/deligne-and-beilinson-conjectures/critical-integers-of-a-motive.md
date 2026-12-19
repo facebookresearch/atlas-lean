@@ -16,10 +16,6 @@ $$
 
 An integer $n \in \mathbb{Z}$ is **critical** for $M$ if neither $L_\infty(M, s)$ nor $L_\infty(M^\vee, 1 - s)$ has a pole at $s = n$, where $M^\vee$ is the dual motive of weight $-w$. Equivalently, $n$ is critical for $M$ if and only if $0$ is critical for the Tate twist $M(n)$ (whose archimedean factor satisfies $L_\infty(M(n), s) = L_\infty(M, s + n)$). A motive $M$ is called **critical** if $0$ is a critical integer for $M$.
 
-## Remarks
-
-The poles of $\Gamma_{\mathbb{R}}(s)$ lie at $s \in 2\mathbb{Z}_{\le 0} = \{0, -2, -4, \dots\}$ and the poles of $\Gamma_{\mathbb{C}}(s)$ lie at $s \in \mathbb{Z}_{\le 0} = \{0, -1, -2, \dots\}$.
-
 ## Depends on
 
 - [Archimedean factor of an L-datum](../../axiomatic-l-functions/arch-factor.md)

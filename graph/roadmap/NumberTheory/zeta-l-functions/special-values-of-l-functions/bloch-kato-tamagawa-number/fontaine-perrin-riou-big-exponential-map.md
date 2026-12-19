@@ -8,7 +8,7 @@ $$
 \Omega_{V, h} \colon \bigl(\mathcal{H}(\Gamma) \otimes_{\mathbb{Q}_p} D_{\mathrm{cris}}(V)\bigr)^{\Delta = 0} \longrightarrow \mathcal{H}(\Gamma) \otimes_{\Lambda} H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V) / V^{H_{\mathbb{Q}_p}}
 $$
 
-(landing in $\mathcal{D}_{\mathrm{rig}}^+(V)^{\psi = 1} / V^{H_{\mathbb{Q}_p}}$ via Fontaine's isomorphism $\mathcal{D}(V)^{\psi = 1} \xrightarrow{\sim} H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V)$ of Berger Theorem II.8) such that for every $f \in (\mathcal{H}(\Gamma) \otimes_{\mathbb{Q}_p} D_{\mathrm{cris}}(V))^{\Delta = 0}$ and every integer $k \in \mathbb{Z}$ for which $1 - \varphi_{V(k)}$ is invertible on $D_{\mathrm{cris}}(V(k))$ (which forces $V(k)^{G_{\mathbb{Q}_p}} = 0$) — where $\mathrm{pr}_{\mathbb{Q}_p, V(k)} \colon H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V(k)) \to H^1(\mathbb{Q}_p, V(k))$ is the level-$0$ Iwasawa projection, and its extension $h^1_{\mathbb{Q}_p, V(k)} \colon \mathcal{D}_{\mathrm{rig}}^+(V(k))^{\psi = 1} \to H^1(\mathbb{Q}_p, V(k))$ vanishes on $V(k)^{H_{\mathbb{Q}_p}}$ under this hypothesis and therefore descends to the quotient — the following identities hold in Berger's sign convention (Theorem II.10 at level $0$, p. 119; see Remark II.17 for Perrin-Riou's sign convention):
+(landing in $\mathcal{D}_{\mathrm{rig}}^+(V)^{\psi = 1} / V^{H_{\mathbb{Q}_p}}$ via Fontaine's isomorphism $\mathcal{D}(V)^{\psi = 1} \xrightarrow{\sim} H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V)$ of Berger Theorem II.8) such that for every $f \in (\mathcal{H}(\Gamma) \otimes_{\mathbb{Q}_p} D_{\mathrm{cris}}(V))^{\Delta = 0}$ and every integer $k \in \mathbb{Z}$ for which $1 - \varphi_{V(k)}$ is invertible on $D_{\mathrm{cris}}(V(k))$ (which forces $V(k)^{G_{\mathbb{Q}_p}} = 0$) — where $\mathrm{pr}_{\mathbb{Q}_p, V(k)} \colon H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V(k)) \to H^1(\mathbb{Q}_p, V(k))$ is the level-$0$ Iwasawa projection, extended on $\mathcal{D}(V(k))^{\psi = 1} \xrightarrow{\sim} H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V(k))$ to $h^1_{\mathbb{Q}_p, V(k)} \colon \mathcal{D}_{\mathrm{rig}}^{\dagger}(V(k))^{\psi = 1} \to H^1(\mathbb{Q}_p, V(k))$ (Berger §I.4, Proposition I.8 and Lemma I.9, pp. 108–111) and then restricted to the submodule $\mathcal{D}_{\mathrm{rig}}^+(V(k))^{\psi = 1} \subset \mathcal{D}_{\mathrm{rig}}^{\dagger}(V(k))^{\psi = 1}$ receiving $\Omega_{V, h}(f) \otimes e_k$ (vanishing on $V(k)^{H_{\mathbb{Q}_p}}$ under this hypothesis and therefore descending to the quotient) — the following identities hold in Berger's sign convention (Theorem II.10 at level $0$, p. 119; see Remark II.17 for Perrin-Riou's sign convention):
 
 1. (**Exponential interpolation**, for $h + k \ge 1$)
 
@@ -16,7 +16,7 @@ $$
     h^1_{\mathbb{Q}_p, V(k)}\bigl(\Omega_{V, h}(f) \otimes e_k\bigr) = (-1)^{h + k - 1}\,(h + k - 1)!\,\exp_{\mathbb{Q}_p, V(k)}\!\left((1 - p^{-1}\varphi_{V(k)}^{-1})(1 - \varphi_{V(k)})^{-1}\bigl((\partial^{-k} f)(0) \otimes t^{-k} e_k\bigr)\right);
     $$
 
-2. (**Dual-exponential interpolation / explicit reciprocity law**, Colmez 1998, Berger 2003, for $h + k \le 0$, with $\exp^*_{V(k)}$ denoted $\exp^*_{\mathbb{Q}_p, V^*(1-k)}$ in Berger 2003)
+2. (**Dual-exponential interpolation**, Colmez 1998, Berger 2003, Theorem II.10, for $h + k \le 0$, with $\exp^*_{V(k)}$ denoted $\exp^*_{\mathbb{Q}_p, V^*(1-k)}$ in Berger 2003)
 
     $$
     \exp^*_{V(k)}\!\Bigl(h^1_{\mathbb{Q}_p, V(k)}\bigl(\Omega_{V, h}(f) \otimes e_k\bigr)\Bigr) = \frac{1}{(-h - k)!}\,(1 - p^{-1}\varphi_{V(k)}^{-1})(1 - \varphi_{V(k)})^{-1}\Bigl((\partial^{-k} f)(0) \otimes t^{-k} e_k\Bigr).
@@ -28,7 +28,7 @@ This is an umbrella theorem of $p$-adic Iwasawa theory. A formalizable expansion
 
 - Coleman power series and $(\varphi, \Gamma)$-module descriptions of $H^1_{\mathrm{Iw}}(\mathbb{Q}_p, V)$ (Herr complex, Cherbonnier–Colmez);
 - Berger's reconstruction of $\Omega_{V, h}$ via $p$-adic differential equations and $N_{\mathrm{rig}}(V)$;
-- the explicit reciprocity law (Colmez 1998, Berger 2003, Kato–Kurihara–Tsuji) proving the interpolation identities for both $\exp_{V(k)}$ and $\exp^*_{V(k)}$.
+- derivation of Perrin-Riou's explicit reciprocity pairing formula (Colmez 1998; Berger 2003, §II.6, Theorem II.16, pp. 122–123) from the interpolation identities for $\exp_{V(k)}$ and $\exp^*_{V(k)}$ (Theorems II.10 and II.13).
 
 ## Depends on
 
@@ -47,4 +47,4 @@ This is an umbrella theorem of $p$-adic Iwasawa theory. A formalizable expansion
 
 - Bernadette Perrin-Riou, *Théorie d'Iwasawa des représentations $p$-adiques sur un corps local*, Inventiones Mathematicae 115 (1994), no. 1, 81–149, §2.2 and §3.2, <https://doi.org/10.1007/BF01231755>.
 - Pierre Colmez, *Théorie d'Iwasawa des représentations de de Rham d'un corps local*, Annals of Mathematics (2) 148 (1998), no. 2, 485–571, <https://doi.org/10.2307/121003>.
-- Laurent Berger, *Bloch and Kato's exponential map: three explicit formulas*, Documenta Mathematica, Extra Volume: Kazuya Kato's Fiftieth Birthday (2003), 99–129, Theorems II.8, II.10, II.13, Definition II.12, and Remark II.17, pp. 118–124, <https://doi.org/10.4171/dms/3/3>.
+- Laurent Berger, *Bloch and Kato's exponential map: three explicit formulas*, Documenta Mathematica, Extra Volume: Kazuya Kato's Fiftieth Birthday (2003), 99–129, §I.4 (Proposition I.8 and Lemma I.9, pp. 108–111), Theorems II.8, II.10, II.13, II.16, Definition II.12, and Remark II.17 (pp. 118–124), <https://doi.org/10.4171/dms/3/3>.
