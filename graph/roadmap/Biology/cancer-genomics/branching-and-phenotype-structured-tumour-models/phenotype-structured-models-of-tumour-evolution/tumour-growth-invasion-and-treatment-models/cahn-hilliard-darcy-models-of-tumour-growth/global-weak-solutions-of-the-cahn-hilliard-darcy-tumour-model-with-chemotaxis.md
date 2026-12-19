@@ -1,60 +1,22 @@
 # Global weak solutions of the Cahn–Hilliard–Darcy tumour model with chemotaxis
 
-**Model.** In a bounded domain $\Omega \subset \mathbb R^d$ ($d = 2,3$, $C^3$ boundary), tumour and healthy cells form an inertia-less mixture with order parameter $\varphi \in [-1,1]$ ($\varphi = 1$ tumour, $\varphi = -1$ healthy tissue), chemical potential $\mu$, nutrient concentration $\sigma$, volume-averaged velocity $\boldsymbol v$ and pressure $p$:
+Garcke and Lam's analysis of the Cahn–Hilliard–Darcy model of tumour growth with chemotaxis and active transport: in a bounded domain $\Omega \subset \mathbb R^d$ ($d = 2,3$) with $C^3$ boundary, tumour and healthy cells form an inertia-less mixture with order parameter $\varphi$, chemical potential $\mu$, nutrient $\sigma$, volume-averaged velocity $\boldsymbol v$ given by Darcy's law and pressure $p$, with mass sources from proliferation and apoptosis and nutrient consumption, no-flux conditions for $\varphi$, $\mu$ and $\boldsymbol v \cdot \boldsymbol n$, and a Robin condition for the nutrient. This topic covers the global existence of weak solutions in three and in two dimensions and the two singular limits of vanishing permeability and vanishing chemotaxis. Each result is stated by the page named for it below, and this page states none of its own.
 
-$$\operatorname{div}\boldsymbol v = \Gamma_{\boldsymbol v}, \qquad \boldsymbol v = -K\big(\nabla p - (\mu + \chi\sigma)\nabla\varphi\big),$$
+The objects they are stated for: the [data of the model](../../part-02/model.md) ($A$, $B$, $D$, the mobilities $m$, $n$, the potential $\Psi$, the source coefficients, the prescribed mass source $\Gamma_{\boldsymbol v}$, the boundary supply $\sigma_\infty$ and the initial data), with its [proliferation source term](../../part-02/untitled.md) $\Gamma_\varphi(\varphi,\mu,\sigma) = \Lambda_\varphi(\varphi,\sigma) - \Theta_\varphi(\varphi,\sigma)\mu$ and its [nutrient consumption term](../../part-02/s.md) $\mathcal S(\varphi,\mu,\sigma) = \Lambda_S(\varphi,\sigma) - \Theta_S(\varphi,\sigma)\mu$; the [bounded domain with $C^3$ boundary](../../part-02/is-bounded-c3-domain.md); the [assumptions on the data](../../part-02/data-assumptions.md), the source's Assumption 2.1 (A4) and (A6), and the [assumptions on the coefficients](../../part-02/coefficient-assumptions.md), its (A1), (A2), (A3) and (A5); the [weak solution of Definition 2.1](../../part-02/weak-solution.md) and the [weak solution with the pressure and velocity regularity (2.13)](../../part-02/regular-weak-solution.md); and the [left-hand side of the energy estimate (2.14)](../../part-02/norm-sum.md).
 
-$$\partial_t\varphi + \operatorname{div}(\varphi\boldsymbol v) = \operatorname{div}\big(m(\varphi)\nabla\mu\big) + \Gamma_\varphi, \qquad \mu = A\Psi'(\varphi) - B\Delta\varphi - \chi\sigma,$$
+- [Global weak solutions of the Cahn–Hilliard–Darcy tumour model in three dimensions, with a uniform energy bound](../../part-02/exists-weak-solution-three.md) states the source's Theorem 2.1: for $\Omega \subset \mathbb R^3$ bounded with $C^3$ boundary, $T > 0$ and data satisfying (A4) and (A6), each permeability $K > 0$, boundary constant $b > 0$ and chemotaxis coefficient $\chi$ whose coefficients satisfy (A1), (A2), (A3) and (A5) admit a weak solution with the regularity (2.13) and the exponents $s_\varphi = 8/5$, $\ell = 5$, $s_\sigma = 5/4$, $k_p = 8/5$, $q = 8/7$; the estimate (2.14) holds with a constant that, for each $K$, is uniform over $b \in (0,1]$ and $\chi \in (0,\chi_1]$ for a $\chi_1 \le 1$ at which the coefficient assumptions hold, and, when $\Gamma_{\boldsymbol v} = 0$, uniform over $K \in (0,1]$ as well.
+- [Global weak solutions of the Cahn–Hilliard–Darcy tumour model in two dimensions](../../part-02/exists-weak-solution-two.md) states its Theorem 2.2, under the same hypotheses with $\Omega \subset \mathbb R^2$: one quintuple that, for all exponents $1 \le k < 2$, $1 \le q < 4/3$, $1 < r < 8/7$ and $4/3 \le w < 2$, is a weak solution with the regularity (2.13) for $s_\varphi = w$, $\ell = 2$, $s_\sigma = r$, $k_p = k$ and $q$ — so the nutrient equation is tested against $H^1$ rather than $W^{1,5}$ — together with the same uniformity of the estimate.
+- [Vanishing-permeability limit of the Cahn–Hilliard–Darcy tumour model](../../part-02/tendsto-vanishing-permeability.md) states its Theorem 2.3: for $\Gamma_{\boldsymbol v} = 0$ and $K_n, b_n \in (0,1] \to 0$, weak solutions with the regularity (2.13) whose estimate quantities share one finite bound have a subsequence whose limit solves the Cahn–Hilliard–nutrient system without convection, with velocity $0$, and whose velocities tend to $0$ strongly in $L^2(\boldsymbol L^2) \cap L^{8/7}(\boldsymbol H^1)$.
+- [Vanishing-chemotaxis limit of the Cahn–Hilliard–Darcy tumour model](../../part-02/tendsto-vanishing-chemotaxis.md) states its Theorem 2.4: for a fixed $K > 0$ and $\chi_n \le 1$, $b_n \in (0,1] \to 0$, such solutions have a subsequence whose limit is a weak solution with the regularity (2.13) of the system without chemotaxis and active transport and without the boundary exchange, the convective terms converging weakly.
 
-$$\partial_t\sigma + \operatorname{div}(\sigma\boldsymbol v) = \operatorname{div}\big(n(\varphi)(D\nabla\sigma - \chi\nabla\varphi)\big) - \mathcal S,$$
+## Remarks
 
-with permeability $K$, chemotaxis/active-transport coefficient $\chi$, mobilities $m, n$, a double-well potential $\Psi$, mass sources $\Gamma_{\boldsymbol v}, \Gamma_\varphi$ (proliferation, apoptosis) and nutrient consumption $\mathcal S$, in $Q=\Omega\times(0,T)$. The boundary and initial conditions are, on $\Sigma=\partial\Omega\times(0,T)$ with outer normal $\boldsymbol n$,
+The source's claims beyond the statements above.
 
-$$\partial_{\boldsymbol n}\varphi=\partial_{\boldsymbol n}\mu=0,\qquad \boldsymbol v\cdot\boldsymbol n=\partial_{\boldsymbol n}p=0,\qquad n(\varphi)D\,\partial_{\boldsymbol n}\sigma=b(\sigma_\infty-\sigma)\quad\text{on }\Sigma,\qquad \varphi(0)=\varphi_0,\ \sigma(0)=\sigma_0\quad\text{in }\Omega,$$
+> Theorem 2.1 (Existence of weak solutions in 3D and energy inequality). Let $\Omega \subset \mathbb R^3$ be a bounded domain with $C^3$-boundary $\partial\Omega$. Suppose Assumption 2.1 is satisfied. Then, there exists a weak solution quintuple $(\phi, \mu, \sigma, \boldsymbol v, p)$ to (1.1)-(1.2) in the sense of Definition 2.1 with $p \in L^{\frac87}(0,T;H^2)$, $\boldsymbol v \in L^{\frac87}(0,T;H^1)$, and in addition satisfies [the estimate (2.14)], where the constant $C$ does not depend on $(\phi, \mu, \sigma, \boldsymbol v, p)$ and is uniformly bounded for $b, \chi \in (0,1]$ and is also uniformly bounded for $K \in (0,1]$ when $\Gamma_v = 0$.
 
-with a constant $b>0$; the pressure is normalized to have zero mean. The nutrient couples to the tumour through fluxes, sources and Darcy's law. Write $L^2_0=\{f\in L^2(\Omega):\int_\Omega f=0\}$.
-
-**Assumptions (the source's Assumption 2.1).**
-
-- (A1) $A,B,K,D,\chi,b$ are positive constants.
-- (A2) $m,n$ are continuous on $\mathbb R$ with $m_0\le m\le m_1$ and $n_0\le n\le n_1$ for positive constants $m_0,m_1,n_0,n_1$.
-- (A3) $\Gamma_\varphi=\Lambda_\varphi(\varphi,\sigma)-\Theta_\varphi(\varphi,\sigma)\mu$ and $\mathcal S=\Lambda_S(\varphi,\sigma)-\Theta_S(\varphi,\sigma)\mu$, where $\Theta_\varphi,\Theta_S:\mathbb R^2\to\mathbb R$ are continuous and bounded with $\Theta_\varphi\ge0$, $\Lambda_\varphi,\Lambda_S$ are continuous, and $|\Theta_i|\le R_0$, $|\Lambda_i(\varphi,\sigma)|\le R_0(1+|\varphi|+|\sigma|)$ for $i\in\{\varphi,S\}$.
-- (A4) $\Gamma_{\boldsymbol v}\in L^4(0,T;L^2_0)$ is prescribed (mean zero, as $\boldsymbol v\cdot\boldsymbol n=0$ forces).
-- (A5) $\Psi\in C^2(\mathbb R)$ is non-negative with $\Psi(t)\ge R_1|t|^2-R_2$, and either (1) $\Psi(t)\le R_3(1+|t|^2)$, $|\Psi'(t)|\le R_4(1+|t|)$, $|\Psi''(t)|\le R_4$, or (2) $R_0\ge\Theta_\varphi\ge R_5>0$ and $|\Psi''(t)|\le R_6(1+|t|^q)$ for some $q\in[0,4)$; moreover $A>2\chi^2/(DR_1)$.
-- (A6) $\sigma_\infty\in L^2(0,T;L^2(\partial\Omega))$, $\sigma_0\in L^2$, $\varphi_0\in H^1$.
-
-Here $R_0,\dots,R_6$ are positive constants.
-
-**Theorem (existence, $d=3$).** Let $\Omega\subset\mathbb R^3$ be bounded with $C^3$ boundary and assume (A1)–(A6). Then there is a weak solution $(\varphi,\mu,\sigma,\boldsymbol v,p)$ of the system with these boundary and initial conditions (the source's Definition 2.1: the equations hold in the weak form against $H^1$, $W^{1,5}$ and $L^2$ test functions for a.e. $t$, $\varphi(0)=\varphi_0$, and $\sigma(0)=\sigma_0$ in $(H^1)^*$) with
-
-$$\varphi \in L^\infty(H^1)\cap L^2(H^3)\cap W^{1,8/5}\big((H^1)^*\big), \quad \sigma \in L^\infty(L^2)\cap L^2(H^1)\cap W^{1,5/4}\big((W^{1,5})^*\big), \quad \mu \in L^2(H^1),$$
-
-$$p \in L^{8/5}(H^1\cap L^2_0)\cap L^{8/7}(H^2), \qquad \boldsymbol v \in L^2(\boldsymbol L^2)\cap L^{8/7}(\boldsymbol H^1),$$
-
-all on $(0,T)$, and it satisfies the estimate
-
-$$\begin{aligned}&\|\varphi\|_{L^\infty(H^1)\cap L^2(H^3)\cap W^{1,8/5}((H^1)^*)}+\|\sigma\|_{L^\infty(L^2)\cap W^{1,5/4}((W^{1,5})^*)\cap L^2(H^1)}+\|\mu\|_{L^2(H^1)}+b^{1/2}\|\sigma\|_{L^2(L^2(\partial\Omega))}\\&\quad+\|p\|_{L^{8/5}(H^1)\cap L^{8/7}(H^2)}+K^{-1/2}\Big(\|\boldsymbol v\|_{L^2(\boldsymbol L^2)\cap L^{8/7}(\boldsymbol H^1)}+\|\operatorname{div}(\varphi\boldsymbol v)\|_{L^{8/5}((H^1)^*)}+\|\operatorname{div}(\sigma\boldsymbol v)\|_{L^{5/4}((W^{1,5})^*)}\Big)\le C,\end{aligned}$$
-
-where $C$ does not depend on the solution, is uniformly bounded for $b,\chi\in(0,1]$, and is also uniformly bounded for $K\in(0,1]$ when $\Gamma_{\boldsymbol v}=0$.
-
-**Theorem (existence, $d=2$).** Let $\Omega\subset\mathbb R^2$ be bounded with $C^3$ boundary and assume (A1)–(A6). Then there is a quintuple $(\varphi,\mu,\sigma,\boldsymbol v,p)$ with
-
-$$\varphi\in L^\infty(H^1)\cap L^2(H^3)\cap W^{1,w}\big((H^1)^*\big),\quad \mu\in L^2(H^1),\quad \sigma\in L^2(H^1)\cap L^\infty(L^2)\cap W^{1,r}\big((H^1)^*\big),$$
-
-$$p\in L^k(H^1\cap L^2_0)\cap L^q(H^2),\qquad \boldsymbol v\in L^2(\boldsymbol L^2)\cap L^q(\boldsymbol H^1),$$
-
-for $1\le k<2$, $1\le q<4/3$, $1<r<8/7$ and $4/3\le w<2$, solving the same weak formulation except that the nutrient equation is tested with $H^1$ functions, attaining the initial conditions as in three dimensions, and satisfying the analogue of the three-dimensional estimate.
-
-**Theorem (singular limits).** (i) *Vanishing permeability:* if $\Gamma_{\boldsymbol v} = 0$, then as $b,K \to 0$ the velocity tends to $0$ strongly in $L^2(\boldsymbol L^2)\cap L^{8/7}(\boldsymbol H^1)$ and the remaining variables converge to a weak solution of the Cahn–Hilliard–nutrient system without convection. (ii) *Vanishing chemotaxis:* as $b,\chi \to 0$, solutions converge to a weak solution of the Cahn–Hilliard–Darcy system without chemotaxis and active transport.
-
-## Expansion
-
-The proof uses a Galerkin approximation and the energy
-
-$$\int_\Omega A\Psi(\varphi) + \tfrac B2|\nabla\varphi|^2 + \tfrac D2|\sigma|^2 + \chi\sigma(1-\varphi)\,dx,$$
-
-whose dissipation controls $\nabla\mu$, $\nabla\sigma$ and $K^{-1}|\boldsymbol v|^2$. The Darcy coupling only gives $\boldsymbol v \in L^2(\boldsymbol L^2)$, so the convective terms $\operatorname{div}(\varphi\boldsymbol v)$ and $\operatorname{div}(\sigma\boldsymbol v)$ have weaker time regularity than in Cahn–Hilliard–reaction–diffusion systems; elliptic regularity for the pressure equation recovers the $H^1$ velocity bound, and the uniformity of the estimates in $K$ and $\chi$ yields the singular limits.
+— Garcke and Lam, arXiv:1608.08758v2, Theorem 2.1, whose (2.13) and (2.14) are the regularity and the estimate displayed there. The source prints the uniformity of $C$ for $b, \chi \in (0,1]$; the page of the theorem states it for $\chi \in (0,\chi_1]$ with $\chi_1 \le 1$ at which the coefficient assumptions, (A5) among them with $A > 2\chi_1^2/(DR_1)$, hold, since those assumptions bound $\chi$ against the data.
 
 ## Sources
 
-- Harald Garcke and Kei Fong Lam, "Global weak solutions and asymptotic limits of a Cahn--Hilliard--Darcy system modelling tumour growth", arXiv:1608.08758 (2016), system (1.1) with boundary and initial conditions (1.2a)–(1.2d), Assumption 2.1, Definition 2.1, Theorem 2.1 (existence in 3D with (2.13) and the estimate (2.14)), Theorem 2.2 (existence in 2D), Theorem 2.3 (vanishing permeability), Theorem 2.4 (vanishing chemotaxis), <https://doi.org/10.48550/arXiv.1608.08758>.
+- Harald Garcke and Kei Fong Lam, "Global weak solutions and asymptotic limits of a Cahn–Hilliard–Darcy system modelling tumour growth", arXiv:1608.08758 (2016), <https://doi.org/10.48550/arXiv.1608.08758>; read in arXiv:1608.08758v2, <https://arxiv.org/abs/1608.08758v2>: the system (1.1) with the boundary and initial conditions (1.2a)–(1.2d), Assumption 2.1, Definition 2.1, Theorem 2.1 with (2.13) and (2.14), Theorem 2.2, Theorem 2.3 and Theorem 2.4.
