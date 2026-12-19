@@ -12,7 +12,7 @@ Let $T$ be a proper preordering of a field $K$: it contains every square, is clo
 ## Proof depends on
 
 - [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
-- [Maximal proper preorderings of a field](maximal-preorderings.md)
+- [Maximal proper preorderings of a field](field-orders-from-maximal-preorderings.md)
 
 ## Expansion
 

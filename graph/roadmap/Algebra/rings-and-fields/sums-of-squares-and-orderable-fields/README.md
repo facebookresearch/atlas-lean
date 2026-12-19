@@ -22,7 +22,10 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 
 ## Field orders
 
-- [Maximal proper preorderings of a field](maximal-preorderings.md)
+- [Field orders and their nonnegative cones](field-orders-and-their-nonnegative-cones.md)
+- [Adjoining one element to a preordering](adjoining-an-element-to-a-preordering.md)
+- [Spanning and maximality for a proper preordering](spanning-and-maximality.md)
+- [Maximal proper preorderings of a field](field-orders-from-maximal-preorderings.md)
 - [A proper preordering of a field is the intersection of its extending order cones](extension-and-intersection.md)
 - [When a field admits an order](field-orderability.md)
 - [Extending a prescribed order to a field extension](order-extension-to-a-field.md)
