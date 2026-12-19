@@ -10,3 +10,4 @@ The pages introduce lattices and their covolumes, discrete hyperbolic isometry g
 - [Coarse recognition of virtually polycyclic groups, as a statement](quasi-isometric-recognition-virtually-polycyclic.md)
 - [Uniform bounded height for self quasi-isometries of solvable Lie models](uniform-bounded-height-solvable-lie-group.md)
 - [Coarse recognition of finite-covolume solvable lattices, as a statement](coarse-recognition-solvable-lattices.md)
+- [Groups quasi-isometric to Sol are virtually lattices in Sol](virtual-lattice-recognition-sol.md)
