@@ -19,10 +19,13 @@ $$
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Self-adjoint operators have no proper symmetric extensions](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md)
 
 ## Expansion
 
 Attach the maximality of a self-adjoint operator among its symmetric extensions (Teschl, §2.2, Corollary 2.2, p. 69), used for the converse domain inclusion.
+
+- Prove that a self-adjoint operator has no proper symmetric extension: if $A$ is self-adjoint and $B$ is symmetric with $A \subseteq B$, then $B = A$ ([Self-adjoint operators have no proper symmetric extensions](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md)).
 
 ## Related topics
 

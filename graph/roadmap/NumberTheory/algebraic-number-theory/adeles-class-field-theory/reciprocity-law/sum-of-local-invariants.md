@@ -27,7 +27,7 @@ finite Galois extension (Lemma VII.8.6).
 
 ## Depends on
 
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2); the proof also uses their behaviour under inflation and the cup-product formula at every place, the real ones included (its item 3)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2); the proof also uses their behaviour under inflation and the cup-product formula at every place, the real ones included (its item 3)
 
 ## Proof depends on
 
@@ -37,7 +37,7 @@ finite Galois extension (Lemma VII.8.6).
 - [Global Artin map](global-artin-map.md), as the product of the local Artin maps
 - [Periodicity of Tate cohomology for finite cyclic groups](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/nonempty-periodicity-iso.md)
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for cup products and the injectivity of inflation in degree $2$
-- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md), for the vanishing of $H^1$ of the multiplicative groups, which makes that inflation injective
+- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md), for the vanishing of $H^1$ of the multiplicative groups, which makes that inflation injective
 
 ## Sources
 
