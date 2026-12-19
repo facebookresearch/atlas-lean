@@ -189,7 +189,7 @@ example : Function.Injective momentumOperator.embedding :=
   OperatorWithDomain.embedding_injective _
 
 example : (fun _ : ℝ => (1 : ℂ)) ∈ momentumOperator.domain :=
-  differentiable_const 1
+  const_one_mem_momentumOperator_domain
 
 example : (fun _ : ℝ => (1 : ℂ)) ∈ (differentialHamiltonian fun x => ((x ^ 2 : ℝ) : ℂ)).domain :=
   const_one_mem_differentialHamiltonian_domain _
@@ -202,7 +202,7 @@ example : positionOperator.op ⟨fun _ => 1, Set.mem_univ _⟩ = fun x : ℝ => 
   funext x
   simp [positionOperator]
 
-example : momentumOperator.op ⟨fun _ => 1, differentiable_const 1⟩ = 0 := by
+example : momentumOperator.op ⟨fun _ => 1, const_one_mem_momentumOperator_domain⟩ = 0 := by
   funext x
   simp [momentumOperator]
 
@@ -297,6 +297,7 @@ example {ψ : EuclideanSpace ℂ (Fin 2)} (hψ : IsNormalized ψ) :
 #print axioms positionOperator_domain
 #print axioms abs_notMem_momentumOperator_domain
 #print axioms momentumOperator_domain_ssubset_univ
+#print axioms const_one_mem_momentumOperator_domain
 #print axioms const_one_mem_differentialHamiltonian_domain
 #print axioms inf'_le_expectationValue
 #print axioms inf'_eigenvalues_le_expectationValue

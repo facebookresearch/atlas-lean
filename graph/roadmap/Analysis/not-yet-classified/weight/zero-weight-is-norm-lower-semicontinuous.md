@@ -1,3 +1,5 @@
-# Constant functions are lower semicontinuous
+# Lower semicontinuity of the zero weight
 
-Let $\alpha$ be a topological space, let $\beta$ be a preordered type, and let $z \in \beta$. Then the constant function $x \mapsto z$ from $\alpha$ to $\beta$ is lower semicontinuous.
+Let `A` be a nonunital complex C*-algebra with its
+canonical spectral order. The zero weight is lower semicontinuous on the positive cone in its
+inherited norm topology.

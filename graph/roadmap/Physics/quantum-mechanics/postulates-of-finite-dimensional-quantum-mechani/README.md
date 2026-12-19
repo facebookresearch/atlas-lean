@@ -45,7 +45,7 @@
 - [Domain of the position operator](position-operator-domain.md)
 - [The absolute value is outside the momentum domain](abs-not-mem-momentum-operator-domain.md)
 - [The momentum domain is a proper subset](momentum-operator-domain-ssubset-univ.md)
-- [Constant maps between normed spaces are differentiable](const-one-mem-momentum-operator-domain.md)
+- [Constants lie in the momentum domain](const-one-mem-momentum-operator-domain.md)
 - [Constants lie in the Hamiltonian domain](const-one-mem-differential-hamiltonian-d.md)
 - [Variational lower bound from a diagonalization](inf-le-expectation-value.md)
 - [Variational principle for the smallest eigenvalue](inf-eigenvalues-le-expectation-value.md)

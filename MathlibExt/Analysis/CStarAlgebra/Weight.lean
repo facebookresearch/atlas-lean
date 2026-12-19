@@ -185,6 +185,14 @@ theorem Weight.finiteSquareDomain_star_iff (phi : Weight A) (hphi : phi.IsTracia
   change phi.value (leftSquare (star x)) < ⊤ ↔ phi.value (leftSquare x) < ⊤
   rw [leftSquare_star, ← hphi x]
 
+/-- **Closed sublevels of a lower semicontinuous weight.** Let `A` be a nonunital complex C*-algebra
+with its canonical spectral order. A weight `φ` is norm lower semicontinuous exactly when `{a ∈ A₊ :
+φ(a) ≤ r}` is closed in the positive cone for every `r ∈ [0,∞]`. -/
+theorem Weight.normLowerSemicontinuous_iff (phi : Weight A) :
+    phi.IsNormLowerSemicontinuous ↔ ∀ r : ℝ≥0∞,
+      IsClosed {a : PositiveElement A | phi.value a ≤ r} :=
+  lowerSemicontinuous_iff_isClosed_preimage
+
 /-- **Value of the zero weight.** Let `A` be a nonunital complex C*-algebra with its canonical spectral
 order. The zero weight takes the extended real value zero at every positive `a ∈ A`. -/
 theorem zeroWeight_value (a : PositiveElement A) : (zeroWeight A).value a = 0 := rfl
@@ -201,6 +209,13 @@ A`. -/
 theorem zeroWeight_isTracial : (zeroWeight A).IsTracial := by
   intro x
   rfl
+
+/-- **Lower semicontinuity of the zero weight.** Let `A` be a nonunital complex C*-algebra with its
+canonical spectral order. The zero weight is lower semicontinuous on the positive cone in its
+inherited norm topology. -/
+theorem zeroWeight_isNormLowerSemicontinuous :
+    (zeroWeight A).IsNormLowerSemicontinuous :=
+  lowerSemicontinuous_const
 
 /-- **Dense definition of the zero weight.** Let `A` be a nonunital complex C*-algebra with its
 canonical spectral order. The finite square domain of the zero weight is norm-dense in `A`, since it

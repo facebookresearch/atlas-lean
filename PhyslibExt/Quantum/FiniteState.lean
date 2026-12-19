@@ -294,6 +294,11 @@ lemma momentumOperator_domain_ssubset_univ : momentumOperator.domain ⊂ Set.uni
   Set.ssubset_univ_iff.mpr fun h =>
     abs_notMem_momentumOperator_domain (h ▸ Set.mem_univ _)
 
+/-- The constant function `1` is in the domain of the momentum operator. -/
+lemma const_one_mem_momentumOperator_domain :
+    (fun _ : ℝ => (1 : ℂ)) ∈ momentumOperator.domain :=
+  differentiable_const 1
+
 /-- The constant function `1` is in the domain of the differential Hamiltonian, for every
 potential `V`. -/
 lemma const_one_mem_differentialHamiltonian_domain (V : ℝ → ℂ) :
