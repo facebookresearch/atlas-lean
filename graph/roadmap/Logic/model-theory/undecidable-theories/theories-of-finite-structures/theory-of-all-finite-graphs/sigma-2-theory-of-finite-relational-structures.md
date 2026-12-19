@@ -10,7 +10,7 @@ is undecidable, that is, the set of codes of members of $X$ is not [decidable by
 
 ## Remarks
 
-The source's claims beyond the statement above. Nies states Theorem 2.1 existentially: there exists a finite relational language $L$ with equality such that the $\Sigma_2$-theory of the class of finite $L$-structures is hereditarily undecidable (p. 11). The page names the explicit 22-symbol language $L$ constructed in his proof (p. 12) and adds the explicit sentence coding and multi-stack machine reading of decidability.
+The source's claims beyond the statement above. Nies states Theorem 2.1 existentially: there exists a finite relational language $L$ with equality such that the $\Sigma_2$-theory of the class of finite $L$-structures is hereditarily undecidable (p. 11). The page names the explicit 22-symbol language $L$ constructed in his proof (p. 12) and adds the explicit sentence coding and multi-stack machine reading of decidability. In the course of the proof, Nies also observes that $\Sigma_2\text{-}\mathrm{Th}(L\text{-Structures}) = L\text{-Valid} \cap \Sigma_2$ is undecidable (pp. 12–13), and in Remark (1) states that a similar proof shows that for some language $L$ with finitely many function symbols and equality, $\Sigma_1\text{-}\mathrm{Th}(L)$ is hereditarily undecidable (p. 15). Remark (2) notes that one cannot avoid nonstandard models satisfying the stepwise-computation axiom $\gamma_k$ together with the halting sentence $\text{0-Stop}$ when $M(k) \neq 0$, because otherwise $\{k : M(k) = 0\}$ would have a recursively enumerable complement and would be decidable (p. 15).
 
 ## Depends on
 

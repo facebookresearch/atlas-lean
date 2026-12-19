@@ -10,7 +10,7 @@ is undecidable, that is, the set of codes of members of $X$ is not [decidable by
 
 ## Remarks
 
-The source's claims beyond the statement above. This is Nies's Theorem 4.2 (p. 18), where $\mathcal{G}_{\mathrm{fin}}$ is written $\text{F-SymGraphs}$ (Conventions, p. 11). Nies remarks on p. 18 that the theorem apparently follows from Trakhtenbrot (1953) (not read; unverified). The source leaves the Gödel numbering implicit; the page adds it and reads decidability through multi-stack machines.
+The source's claims beyond the statement above. This is Nies's Theorem 4.2 (p. 18), where $\mathcal{G}_{\mathrm{fin}}$ is written $\text{F-SymGraphs}$ (Conventions, p. 11). Nies remarks on p. 18 that the theorem apparently follows from Trakhtenbrot (1953) (not read; unverified), that a similar theorem for directed graphs with equality was proved in M. Lerman, *Degrees of Unsolvability*, Springer, 1983 (not read; unverified), and that definability in directed graphs without equality was studied in P. Pazdyka, *Definability of models by means of existential formulas without identity*, *Journal of Symbolic Logic* 58(2):424–434, 1993 (not read; unverified). The source leaves the Gödel numbering implicit; the page adds it and reads decidability through multi-stack machines.
 
 ## Depends on
 
