@@ -1,43 +1,28 @@
 # Equilibrium social distancing as a pointwise best response
 
-**Epidemic.** A closed population of size $N$ follows SIR dynamics in which the transmission rate is scaled by the relative risk of the population's aggregate distancing investment $\bar\kappa(t) \ge 0$ per day:
+**Setting.** Let the [parameters](../../../../not-yet-classified/social-distancing-game/distancing-game-params.md) be: $b \ge 0$ the baseline transmission rate, $g$ the removal rate, $N > 0$ the population size, $c_I$ the cost of a day of illness and $V_R$ the value of the removed state. The [relative risk](../../../../not-yet-classified/social-distancing-game/is-relative-risk.md) $\beta$ of a daily investment $\kappa$ in distancing satisfies, on $[0, \infty)$, $\beta(0) = 1$ and $\beta \ge 0$, and is antitone and, by diminishing returns, convex. Let the prevalence $I(t)$ be [an epidemic course](../../../../not-yet-classified/social-distancing-game/is-prevalence-course.md): nonnegative on $[0, \infty)$ and integrable on every interval $(0, T]$.
 
-$$S' = -b\, \beta(\bar\kappa) \frac{S I}{N}, \qquad I' = b\, \beta(\bar\kappa) \frac{S I}{N} - g I, \qquad R' = g I,$$
+One susceptible individual using the investment $\kappa(t)$ is infected at [hazard](../../../../not-yet-classified/social-distancing-game/infection-hazard.md) $b\, \beta(\kappa(t))\, I(t)/N$. Distancing costs $\kappa$ per day, and the [value of the infected state](../../../../not-yet-classified/social-distancing-game/infected-value.md) is $V_I = V_R - c_I/g$ (with $c_I/0$ read as $0$). The [value of the susceptible state](../../../../not-yet-classified/social-distancing-game/susceptible-value.md) at time $t$ is
 
-with baseline transmission rate $b > 0$ and removal rate $g > 0$. The **relative risk** $\beta \colon [0, \infty) \to (0, 1]$ satisfies $\beta(0) = 1$, is decreasing, bounded below by $0$ and, by diminishing returns, convex.
+$$V_S(t) = \int_t^\infty \exp\Big(-\int_t^s b\, \beta(\kappa(r))\, \frac{I(r)}{N}\, dr\Big) \Big(-\kappa(s) + b\, \beta(\kappa(s))\, \frac{I(s)}{N}\, V_I\Big)\, ds.$$
 
-**Individual.** One susceptible individual using investment $\kappa(t)$ is infected at hazard $b\, \beta(\kappa(t))\, I(t)/N$; in an infinite population this choice does not affect $I(t)$. Infection costs $c_I > 0$ per day of illness, distancing costs $\kappa$ per day. Let $V_S(t)$ and $V_I(t)$ be the expected present values (negative expected future costs) of being susceptible or infected at time $t$ under the individual's strategy, so $V_S - V_I > 0$ is the expected cost averted by staying uninfected. In the absence of discounting, the values obey the adjoint (Bellman) equations of the individual's three-state Markov decision process,
+An investment is [*admissible*](../../../../not-yet-classified/social-distancing-game/is-admissible-investment.md) if it is almost everywhere measurable on $(0, \infty)$, nonnegative on $[0, \infty)$, and its expected cost is finite: $t \mapsto E(t)\, \kappa(t)$ is integrable on $(0, \infty)$, where $E(t) = \exp(-\int_0^t b\, \beta(\kappa(s))\, I(s)/N\, ds)$ is the [probability of escaping infection](../../../../not-yet-classified/social-distancing-game/escape-prob.md) up to time $t$. A [*best response*](../../../../not-yet-classified/social-distancing-game/is-best-investment.md) to $I$ is an admissible investment whose value $V_S(0)$ is at least that of every admissible investment.
 
-$$-V_S' = -\kappa + b\, \beta(\kappa) \frac{I}{N} (V_I - V_S), \qquad -V_I' = -c_I + g (V_R - V_I),$$
+**Proposition (pointwise best response, necessary condition).** If $\kappa$ is a best response to $I$, then at almost every time $t > 0$, $\kappa(t)$ minimizes the [instantaneous expected loss](../../../../not-yet-classified/social-distancing-game/distancing-loss.md)
 
-with $V_R$ the (constant) value of the removed state.
+$$k + \beta(k)\, \Delta(t), \qquad \Delta(t) = b\, \frac{I(t)}{N}\, \big(V_S(t) - V_I\big),$$
 
-**Proposition (pointwise best response, necessary condition).** If a strategy maximizes $V_S$ against a given epidemic course, then at almost every time it minimizes the instantaneous expected loss
+over $k \ge 0$, where $\Delta(t)$ is the [value at stake](../../../../not-yet-classified/social-distancing-game/value-at-stake.md) (the maximum principle, Eq. (13) of the source).
 
-$$\kappa + b\, \beta(\kappa) \frac{I(t)}{N} \big(V_S(t) - V_I(t)\big)$$
+## Related topics
 
-over $\kappa \ge 0$ (the maximum principle, Eq. (13) of the source). If $\beta$ is differentiable and strictly convex, the minimizer is unique: writing $\Delta(t) = b\, (I(t)/N)\, (V_S(t) - V_I(t)) \ge 0$,
-
-$$\kappa^*(t) = 0 \ \text{ if } -\beta'(0)\, \Delta(t) \le 1, \qquad \text{otherwise } \kappa^*(t) \text{ solves } -\beta'(\kappa^*)\, \Delta(t) = 1 .$$
-
-A **Nash equilibrium** is a feedback strategy $\kappa^*$ that is a best response to itself: the epidemic is driven by $\bar\kappa = \kappa^*$ and every individual's best response to that epidemic is again $\kappa^*$; it is subgame perfect if this holds from every state the system can pass through.
-
-Properties:
-
-- the equilibrium investment is zero whenever prevalence $I/N$ or the value at stake $V_S - V_I$ is small, and increases with both, since $-\beta'$ is decreasing in $\kappa$;
-- the equilibrium internalizes only the individual's own risk, not the externality of reduced onward transmission, so it differs from the community-optimal policy.
-
-## Depends on
-
-- [Solution of the Kermack–McKendrick SIR system](../../kermack-mckendrick-sir-model/is-solution.md)
-
-## Expansion
-
-The value of the susceptible state changes at rate equal to the flow cost of distancing plus the hazard of infection times the jump in value $V_I - V_S$; choosing $\kappa$ to make this rate as favourable as possible at each instant is the maximum principle for the individual's control problem; the source states it as a necessary condition satisfied by every subgame perfect equilibrium, and the page claims no converse. The greedy (Isaacs) construction of the equilibrium applies it with the population strategy fed back into the epidemic. For a convex differentiable decreasing $\beta$, the function $\kappa \mapsto \kappa + \beta(\kappa)\Delta$ is convex with derivative $1 + \beta'(\kappa)\Delta$; it is minimized at $0$ if that derivative is non-negative at $0$, and otherwise at its unique zero, since strict convexity makes $\beta'$ strictly increasing. Existence and uniqueness of subgame perfect equilibria (finite-time blow-up of the associated Hamilton–Jacobi equation) are not proved, but numerical and analytical evidence supports uniqueness.
-
-
-In numerical computations for the specific working choice $\sigma(c) = 1/(1+mc)$ with $m = 10$ (Reluga 2010, Eq. (6) and Figure 1), Reluga observes that in the infinite-horizon problem without vaccination, equilibrium investment in social distancing decreases with the susceptible fraction and is largest when the susceptible fraction is smallest; this is a numerical finding for that choice of $\sigma$ rather than a general theorem for the class above.
+- [The adjoint equation of the susceptible state](../../../../not-yet-classified/social-distancing-game/ae-has-deriv-at-susceptible-value.md): for an admissible investment, at almost every $t > 0$, $-V_S'(t) = -\kappa(t) + b\, \beta(\kappa(t))\, (I(t)/N)\, (V_I - V_S(t))$.
+- [The adjoint equation of the infected state](../../../../not-yet-classified/social-distancing-game/has-deriv-at-infected-value.md): for $g \ne 0$, the constant value $V_I = V_R - c_I/g$ satisfies $-V_I' = -c_I + g(V_R - V_I)$.
+- [The minimizers of the expected loss](../../../../not-yet-classified/social-distancing-game/is-min-on-distancing-loss-iff.md): if $\beta$ is differentiable on $[0, \infty)$, then $k \ge 0$ minimizes $k + \beta(k)\Delta$ exactly when $k = 0$ and $-\beta'(0)\Delta \le 1$, or $k > 0$ and $-\beta'(k)\Delta = 1$.
+- [The best investment is unique](../../../../not-yet-classified/social-distancing-game/exists-unique-is-min-on-distancing-loss.md): if $\beta$ is moreover strictly convex, exactly one $k \ge 0$ minimizes $k + \beta(k)\Delta$.
+- [Zero investment at small prevalence or small value at stake](../../../../not-yet-classified/social-distancing-game/eq-zero-of-is-min-on-distancing-loss-of.md) and [the best investment increases with prevalence and with the value at stake](../../../../not-yet-classified/social-distancing-game/le-of-is-min-on-distancing-loss-of-le.md): for a strictly convex differentiable $\beta$, the minimizer is $0$ when $-\beta'(0)\, b\, i\, v \le 1$, and, for $b \ge 0$, it does not decrease when the prevalence $i \ge 0$ and the value at stake $v \ge 0$ increase.
+- [Nash equilibrium of the social distancing game](../../../../not-yet-classified/social-distancing-game/is-distancing-nash.md): a feedback strategy $\kappa^\star(S, I)$ is a Nash equilibrium along $(S, I, R)$ when $(S, I, R)$ solves the SIR system with transmission scaled by $\beta(\kappa^\star(S, I))$ and $t \mapsto \kappa^\star(S(t), I(t))$ is a best response to $I$; by [the maximum principle for Nash equilibria](../../../../not-yet-classified/social-distancing-game/ae-is-min-on-distancing-loss-2.md), if its prevalence $I$ is nonnegative on $[0, \infty)$ and integrable on every interval $(0, T]$, it then minimizes the instantaneous expected loss at almost every time $t > 0$.
 
 ## Sources
 
-- T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, sections "The Social Distancing Game" and "Game Analysis", <https://doi.org/10.1371/journal.pcbi.1000793> (PMC2877723).
+- T. C. Reluga, "Game theory of social distancing in response to an epidemic", PLoS Computational Biology 6 (2010), e1000793, sections "The Social Distancing Game" and "Game Analysis", <https://doi.org/10.1371/journal.pcbi.1000793> (PMC2877723). The source states the maximum principle (13) for a subgame perfect equilibrium $c^*$, with the population strategy $\bar c = c^*$; the statement above is for a best response to any given epidemic course.

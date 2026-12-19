@@ -13,10 +13,6 @@
 - [Value at stake](value-at-stake.md)
 - [Instantaneous expected loss](distancing-loss.md)
 
-## Needle variations
-
-- [The pointwise best response, a necessary condition](ae-is-min-on-distancing-loss.md)
-
 ## The adjoint equations
 
 - [The adjoint equation of the susceptible state](ae-has-deriv-at-susceptible-value.md)
