@@ -26,8 +26,10 @@ Complexity-theoretic foundations of cryptography and derandomization: one-way fu
 
 ## Related topics
 
-- [Expander graphs](../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): pseudorandom graphs; random walks on them reduce the randomness needed for error reduction, and they give unconditional derandomization of undirected connectivity.
+- [Expander graphs](../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-graphs/README.md): pseudorandom graphs; random walks on them reduce the randomness needed for error reduction, and they give unconditional derandomization of undirected connectivity.
 - [Cryptography](../../ComputerScience/cryptography/README.md): the constructions built on these
   foundations: pseudorandom functions, semantically secure encryption (Goldwasser–Micali) and
   zero-knowledge proofs.
 - [Derandomization](derandomization/README.md)
+
+- [Biased-independence samplers from short uniform seeds](dyadic-wise-sampler/README.md)

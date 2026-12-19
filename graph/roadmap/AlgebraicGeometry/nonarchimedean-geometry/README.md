@@ -9,3 +9,6 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 - [Tropical geometry and Payne's limit theorem](tropical-geometry/README.md)
 - [Higher-rank valuations, Zariski–Riemann spaces, and Milnor K-theory](valuations-and-milnor-k-theory/README.md)
 - [Anabelian and birational Galois geometry](anabelian-galois-theory/README.md)
+- [Completed rational localizations of Huber rings](adic-rational-ring-models/README.md)
+- [Complete Tate Huber pairs, adic spectra and perfectoid pairs](complete-huber-pair-models/README.md)
+- [Period data of Mumford curves from quotient graphs](mumford-period/README.md)

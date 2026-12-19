@@ -88,6 +88,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Steinhaus lattice point problem](part-04/steinhaus-lattice-point-problem/README.md)
 - [Density of sets avoiding unit distances](part-04/density-of-sets-avoiding-unit-distances/README.md)
 - [Unit squares in the complement of a set](part-04/unit-squares-in-the-complement-of-a-set/README.md)
+- [Ordinary lines forcing ordinary cliques (Erdős Problem 960, question 2)](part-04/ordinary-lines-forcing-ordinary-cliques-erd-s-pr/README.md)
 
 ## Research directions
 

@@ -10,7 +10,7 @@ For membership, $\mathrm{SDU}$ Karp-reduces to $\mathrm{EA}$ (the map $X\mapsto(
 
 - [Non-interactive statistical zero knowledge NISZK in the common random string model](niszk-common-random-string.md)
 - [The Entropy Difference problem ED](entropy-difference-problem.md)
-- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Sources
 

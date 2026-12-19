@@ -6,7 +6,7 @@ Let $\alpha$ be a finite set. The *long code* of $a \in \alpha$ is the table $\m
 
 - [Fourier coefficient on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/bool-fourier-coeff.md)
 - [Fourier character on the Boolean cube](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-analysis-on-the-boolean-cube/cube-chi.md)
-- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/hadamard-code-local-decoding.md)
+- [Local decoding of the Hadamard code](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/hadamard-code-local-decoding.md)
 
 ## Sources
 

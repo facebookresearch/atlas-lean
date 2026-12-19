@@ -14,7 +14,7 @@ each variable $x_h$.
 ## Depends on
 
 - [Monomial ideals in a polynomial ring](monomial-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 
 ## Proof depends on

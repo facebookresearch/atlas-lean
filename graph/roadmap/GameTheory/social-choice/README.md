@@ -44,3 +44,4 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)
+- [Three Agent Two EFXChores](exists-allocation-two-efx-three-agents.md)

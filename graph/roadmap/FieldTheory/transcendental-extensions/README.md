@@ -10,3 +10,4 @@ Algebraic independence, transcendence bases and transcendence degree, separably 
 - [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)
 - [Primitive elements of differential fields](primitive-elements-of-differential-fields/README.md)
 - [Algebraic independence after enlarging the coefficient field](algebraic-independence-over-algebraic-bases/README.md)
+- [Trdeg Quotient Bound](exists-not-mem-under-forall-trdeg-quotie.md)

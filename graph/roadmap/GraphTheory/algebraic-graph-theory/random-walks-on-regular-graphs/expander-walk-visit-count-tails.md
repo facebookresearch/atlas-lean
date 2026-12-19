@@ -14,7 +14,7 @@ Part (1) is the varying-density product bound with $B_i = W$ for $i \in S$ and $
 
 ## Depends on
 
-- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
+- [Walk Lambda](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 

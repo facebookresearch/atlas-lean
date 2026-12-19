@@ -15,7 +15,7 @@ For undirected graphs with $n$ vertices and $m$ edges, the vertex-sparsifier fra
 
 ## Proof depends on
 
-- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
+- [Max-flow min-cut theorem](../../../../GraphTheory/matchings-and-flows/network-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
 - [Durfee-Gao-Goranci-Peng: fully dynamic spectral vertex sparsifiers and all-pairs effective resistances](dynamic-spectral-vertex-sparsifiers.md)
 
 ## Sources

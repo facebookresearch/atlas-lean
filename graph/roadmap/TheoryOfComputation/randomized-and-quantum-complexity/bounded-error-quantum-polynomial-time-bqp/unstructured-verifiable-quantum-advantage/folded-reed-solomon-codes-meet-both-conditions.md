@@ -11,7 +11,7 @@ Item (i) instantiates the list-recovery theorem for folded Reed–Solomon codes 
 - [Quantum algorithm for codeword search via dual decoding](regev-style-quantum-sampling-of-oracle-good-codewords.md)
 - [Classical query lower bound from list recoverability](classical-hardness-from-list-recovery.md)
 - [List-recoverable codes](list-recoverable-codes-for-oracle-hardness.md)
-- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
+- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Sources
 

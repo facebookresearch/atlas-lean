@@ -27,7 +27,7 @@ $$Z=e^{2h_2}\,B(2u_1,2u_2)\,{}_1F_1\bigl(2u_1;\,2u_1+2u_2;\,2(h_1-h_2)\bigr).$$
 ## Depends on
 
 - [Backward generator of the Wright–Fisher diffusion with selection](../wright-fisher-diffusion/generator.md)
-- [Dirichlet distribution](../../../../Probability/distributions/continuous/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
+- [Dirichlet distribution](../../../../Probability/distributions/continuous/beta-laws-and-order-statistics/dirichlet-distribution/dirichlet-law/dirichlet-measure.md)
 
 ## Proof depends on
 

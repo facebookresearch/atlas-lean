@@ -30,7 +30,7 @@ where $s_a = (np)^{-1}\sum_{i,j}x_{ij}^2$ is the average genotype variance and $
 
 ## Proof depends on
 
-- [Linear images of multivariate Gaussians](../../../Probability/distributions/continuous/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md)
+- [Linear images of multivariate Gaussians](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/map-to-euclidean-lin-multivariate-gaussi.md)
 
 ## Expansion
 

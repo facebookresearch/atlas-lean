@@ -13,7 +13,7 @@ The sign distinguishes odd continuation of the initial datum for zero Dirichlet 
 
 ## Related topics
 
-- [Brownian transition density killed at a barrier](../../../../../Probability/stochastic-calculus/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
+- [Brownian transition density killed at a barrier](../../../../../Probability/stochastic-calculus/markov-properties-and-paths-of-brownian-motion/strong-markov-property-and-reflection-principle/brownian-bridge-barriers/brownian-density-killed-at-a-barrier.md)
 
 ## Sources
 

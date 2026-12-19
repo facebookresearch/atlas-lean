@@ -36,7 +36,7 @@ polarization, a bridge for which no source has yet been identified.
 
 ## Depends on
 
-- [A real embedding for a valuation of rank at most one](../../../RingTheory/valuation-rings/rank-one-valuations/rank-at-most-one.md)
+- [A real embedding for a valuation of rank at most one](../../../RingTheory/valuation-rings/valuations-and-value-groups/rank-one-valuations/rank-at-most-one.md)
 - [Dual abelian scheme](dual-abelian-scheme.md)
 - [Polarization](../polarization.md), for polarizations of abelian schemes
 - [Theorem of the cube, theorem of the square and the seesaw principle](../theorem-of-the-cube.md), for
