@@ -2,7 +2,7 @@
 
 For each of $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ and $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF}^{<},\mathsf{AG}^{<}}$ with rigid roles, the following problem is undecidable: given a concept $C$ and a finite general TBox $\mathcal T$ of that fragment, is there a [temporal interpretation](ctl-dl-interpretation.md) satisfying $\mathcal T$ at every time node and realizing $C$ at the root? No role is required to be transitive. The reduction uses at most one rigid role and no other role in the concept or TBox.
 
-The proof in Section 3 reduces [root satisfiability with a transitive rigid role](ctl-alc-transitive-role-undecidable.md) to this problem by [simulating transitivity with a general TBox](ctl-alc-transitivity-tbox-reduction.md).
+The proof in Section 3 reduces [root satisfiability with a transitive rigid role](transitive-rigid-role-undecidability/satisfiability-with-one-transitive-rigid-role-undecidable.md) to this problem by [simulating transitivity with a general TBox](ctl-alc-transitivity-tbox-reduction.md).
 
 ## Depends on
 
@@ -13,7 +13,7 @@ The proof in Section 3 reduces [root satisfiability with a transitive rigid role
 
 ## Proof depends on
 
-- [Satisfiability with one transitive rigid role is undecidable](ctl-alc-transitive-role-undecidable.md)
+- [Satisfiability with one transitive rigid role is undecidable](transitive-rigid-role-undecidability/satisfiability-with-one-transitive-rigid-role-undecidable.md)
 - [A general TBox can simulate a transitive rigid role](ctl-alc-transitivity-tbox-reduction.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
