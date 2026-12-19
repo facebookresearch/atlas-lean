@@ -38,11 +38,11 @@ well-typed in dimension zero. Gaussian stationarity is already `ouMarginal_stdGa
 Sources:
 - [P. Monmarché, *Wasserstein contraction and Poincaré inequalities for elliptic diffusions
   with high diffusivity* (Ann. Henri Lebesgue 6, 2023, §1, (1.1), (1.2) and the discussion
-  of (1.5), pp. 942–943)][monmarche2023wasserstein], for the contraction with drift
-  $b(x)=-x$, temperature one and curvature one.
+  of (1.5), pp. 942–943)][monmarche2023wasserstein], for the $W_2$ contraction factor
+  $e^{-t}$ in the OU case ($b(x)=-x$, $T=1$, $k(x)=1$ everywhere).
 - [A. Eberle, *Reflection couplings and contraction rates for diffusions* (arXiv:1305.1233v4,
-  §1, pp. 2–3)][eberle2015reflectionv4], for synchronous coupling and Wasserstein contraction
-  for strictly convex potentials.
+  §1, p. 3, after (4))][eberle2015reflectionv4], for synchronous coupling: both processes
+  use the same noise.
   [Probab. Theory Relat. Fields 166 (2016)](https://doi.org/10.1007/s00440-015-0673-1)
   (not read; unverified).
 - [A. Lunardi and D. Pallara, *Ornstein-Uhlenbeck semigroups in infinite dimension*
@@ -54,9 +54,8 @@ Sources:
   minimal data assumptions* (ICLR 2023, §2.1, (1) and the forward process discussion,
   p. 4)][chen2023sampling], for the normalization, stationarity and exponential $W_2$ mixing.
   None of these passages gives the final independent coupling bound in terms of the second moment.
-- For OU contraction, D. Bakry, I. Gentil and M. Ledoux, *Analysis and Geometry of Markov
-  Diffusion Operators*, [Springer (2014)](https://doi.org/10.1007/978-3-319-00227-9),
-  §1.16 and Chapter 9 (not read; unverified). -/
+- [D. Bakry, I. Gentil and M. Ledoux, *Analysis and Geometry of Markov Diffusion Operators*
+  (Springer, 2014, §1.16 and Chapter 9)][bakry2014analysis] (not read; unverified). -/
 theorem_wanted ouMarginal_wasserstein_two_contraction (d : ℕ) (_hd : 1 ≤ d) :
     let E := EuclideanSpace ℝ (Fin d)
     let γ : ProbabilityMeasure E := ⟨stdGaussian E, inferInstance⟩
