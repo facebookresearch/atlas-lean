@@ -14,6 +14,8 @@
 - [Succinct arguments from probabilistically checkable proofs](succinct-arguments-from-probabilistically.md)
 - [Zero knowledge of the graph 3-coloring protocol](zero-knowledge-of-the-graph-3-coloring-protocol.md)
 - [Zero-knowledge interactive proofs](zero-knowledge-interactive-proofs.md)
+- [Barak's theorem: constant-round public-coin non-black-box zero-knowledge arguments for NP](barak-non-black-box-zero-knowledge.md)
+- [Blum–Feldman–Micali and Feige–Lapidot–Shamir theorem: NIZK proofs for all of NP in the CRS model](bfm-fls-nizk-for-np.md)
 - [Kilian's Succinct Arguments and Micali's CS Proofs](kilian-and-micali-arguments/README.md)
 - [Interactive Oracle Proofs and the BCS Transform](interactive-oracle-proofs/README.md)
 - [The FRI Proximity Test for Reed–Solomon Codes](fri-proximity-protocol/README.md)

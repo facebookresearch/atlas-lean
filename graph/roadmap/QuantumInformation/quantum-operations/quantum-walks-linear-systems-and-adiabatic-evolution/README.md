@@ -8,6 +8,7 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Quantum walk detection of a marked state within the quantum hitting time](quantum-walk-detection-and-hitting-time-speedup.md)
 - [Quantum $\varepsilon$-error hitting time is the square root of the classical one](quantum-hitting-time-is-the-square-root-of-the-classical-hitting-time.md)
 - [Magniez–Nayak–Roland–Santha quantum walk search](mnrs-quantum-walk-search.md)
+- [Ambainis's theorem: $O(n^{2/3})$ quantum walk algorithm for Element Distinctness](ambainis-quantum-walk-element-distinctness.md)
 - [Harrow–Hassidim–Lloyd (HHL) quantum linear systems algorithm](hhl-quantum-linear-systems-algorithm.md)
 - [No relativizing quantum linear systems algorithm beats linear condition-number scaling](condition-number-lower-bound-for-quantum-linear-systems.md)
 - [The quantum linear systems problem is BQP-complete](quantum-linear-systems-problem-is-bqp-complete.md)
@@ -17,6 +18,7 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Adiabatic search with the linear schedule succeeds in time of order N](adiabatic-search-schedules.md)
 - [Adiabatic search with a gap-adapted schedule succeeds in time of order the square root of N](adiabatic-search-with-a-gap-adapted-schedule.md)
 - [Roland–Cerf local adiabatic search time](roland-cerf-local-adiabatic-search.md)
+- [Aharonov–van Dam–Kempe–Landau–Lloyd–Regev theorem: adiabatic quantum computation equals the circuit model](adiabatic-quantum-computation-equivalence.md)
 
 ## Related topics
 

@@ -1,6 +1,8 @@
 # Bounded-error quantum polynomial time (BQP)
 
 - [BQP is contained in PP](bqp-subset-pp.md)
+- [Aaronson's theorem: quantum polynomial time with postselection equals PP ($\mathsf{PostBQP} = \mathsf{PP}$)](aaronson-postbqp-equals-pp.md)
+- [Aaronson–Arkhipov theorem: hardness of classically sampling linear-optical BosonSampling distributions](aaronson-arkhipov-boson-sampling.md)
 - [BQP is contained in PSPACE](bqp-subset-pspace.md)
 - [Signed numerator of an encoded rational](rat-num.md)
 - [Cofactor of an entry](entry-cofactor.md)
@@ -40,6 +42,7 @@
 - [Snapping approximate values to exact Gaussian-rational unitaries](snapping-approximate-values-to-exact-gaussian-rational-unita.md)
 - [Reversible simulation of classical circuits](reversible-simulation-of-classical-circuits.md)
 - [Stabilizer measurement rule](stabilizer-measurement-rule.md)
+- [Bravyi–Gosset–König theorem: unconditional separation between constant-depth quantum and classical circuits](bravyi-gosset-konig-shallow-quantum-advantage.md)
 - [Bridge between circuit state vectors and density-operator state models](bridge-between-circuit-state-vectors-and-density-operators.md)
 - [Polynomial-time languages are in BQP with error zero](polynomial-time-languages-are-in-bqp-with-error-zero.md)
 - [Gaussian-rational gates of the exact Toffoli decomposition](gaussian-rational-gates-of-the-exact-toffoli-decomposition.md)

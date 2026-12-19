@@ -10,6 +10,7 @@ Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fo
 - [Streaming, Sketching, and Sublinear Complexity](streaming-sketching-and-sublinear-complexity/README.md)
 - [Asymmetric Communication and Static Data-Structure Lower Bounds](asymmetric-communication-and-static-data-structures/README.md)
 - [Rank of fooling-set matrices over prime fields](fooling-set-rank/README.md)
+- [Quantum communication complexity](quantum-communication-complexity/README.md)
 
 ## Related topics
 

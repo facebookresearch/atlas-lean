@@ -48,3 +48,7 @@
 ## RSAShared Prime
 
 - [Factoring RSA moduli that share a prime](gcd-n-eq-of-shared-prime-poly-time.md)
+
+## Small-root attacks (Coppersmith's method)
+
+- [Coppersmith's theorem: finding small roots of univariate modular polynomials via LLL](coppersmith-small-roots.md)
