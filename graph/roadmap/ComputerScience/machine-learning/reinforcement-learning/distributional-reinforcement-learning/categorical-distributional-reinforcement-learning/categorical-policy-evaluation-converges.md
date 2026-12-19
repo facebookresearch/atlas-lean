@@ -15,13 +15,15 @@ $$\bar \ell_2(\eta_t, \eta_{\mathcal{C}}) \to 0 \quad \text{as } t \to \infty, \
 ## Proof depends on
 
 - [Averaged projected iterates from the grid endpoints converge monotonically](../categorical-distributional-reinforcement-learning/monotone-averaged-projected-iterates.md)
-- [Categorical evaluation iterates are eventually sandwiched between monotone bounds](../categorical-distributional-reinforcement-learning/sandwich-of-categorical-evaluation-iterates.md)
+- [Tightening one sandwich when the accumulated noise vanishes](evaluation-bounds/tightening-step.md)
+- [Conditional centering of the projected categorical target](sampled-categorical-target-is-unbiased.md)
+- [Noise averaging and restart bounds for finitely many coordinates](../../../../not-yet-classified/noise-averaging/ae-tendsto-zero-and-uniform-tail-fintype.md)
 - [Cramér distance](../categorical-distributional-reinforcement-learning/cramer-distance.md)
 - [Cdf](../cdf.md)
 
 ## Expansion
 
-Given $\varepsilon > 0$, choose $k$ with $\bar \ell_2(U_k, \eta_{\mathcal{C}}) < \varepsilon$ and $\bar \ell_2(L_k, \eta_{\mathcal{C}}) < \varepsilon$ ([monotone convergence of the averaged iterates](../categorical-distributional-reinforcement-learning/monotone-averaged-projected-iterates.md)), so $\bar \ell_2(L_k, U_k) < 2\varepsilon$. For $t > T_k$ the [sandwich](../categorical-distributional-reinforcement-learning/sandwich-of-categorical-evaluation-iterates.md) gives $L_k \preceq \eta_t \preceq U_k$, hence $F_{U_k} \le F_{\eta_t} \le F_{L_k}$ pointwise and $\bar \ell_2(\eta_t, L_k) \le \bar \ell_2(U_k, L_k)$. Therefore $\bar \ell_2(\eta_t, \eta_{\mathcal{C}}) \le 2 \bar \ell_2(L_k, U_k) + \bar \ell_2(U_k, \eta_{\mathcal{C}}) < 5\varepsilon$ for all $t > T_k$, almost surely. The hypotheses $\alpha_t \in [0,1]$, adaptedness and conditional sampling are not written in the source's statement, which lists only (i) the Robbins–Monro conditions and (ii) initial support in $[z_1, z_K]$; its proof uses them. No reward moments are needed, because the projection keeps every law in $[z_1, z_K]$. The theorem covers the mixture update, not the Kullback–Leibler gradient update of C51.
+Rowland and coauthors use [the endpoint comparison](evaluation-bounds/README.md) in §9.1 of the supplement to pass from the monotone endpoint bounds to convergence in the supremum Cramér metric. The theorem concerns the mixture update, not the Kullback–Leibler gradient update of C51.
 
 ## Sources
 
