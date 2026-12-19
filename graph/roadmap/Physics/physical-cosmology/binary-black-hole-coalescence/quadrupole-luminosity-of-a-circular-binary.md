@@ -23,14 +23,22 @@ where $\langle\cdot\rangle$ is the average over an orbital period and $\epsilon_
 
 - [Chirp mass of a binary](chirp-mass-of-a-binary.md): the mass combination in the second form of the luminosity
 - [Plane gravitational waves in linearized gravity](../plane-gravitational-waves-in-linearized-gravity.md): the linearized theory whose quadrupole formula is assumed
+- [Newtonian trace-free mass quadrupole](newtonian-trace-free-mass-quadrupole.md)
+- [Far-zone waveform of a Newtonian mass quadrupole](far-zone-newtonian-quadrupole-waveform.md)
+- [Einstein quadrupole luminosity formula](einstein-quadrupole-luminosity-formula.md)
+- [Orbit-averaged quadrupole angular-momentum balance](orbit-averaged-quadrupole-angular-momentum-balance.md)
 
 ## Proof depends on
 
 - [Chirp mass of a binary](chirp-mass-of-a-binary.md): the identity $\mathcal{M}^{10/3} = \mu^2 M^{4/3}$
+- [Far-zone waveform of a Newtonian mass quadrupole](far-zone-newtonian-quadrupole-waveform.md): connects the time-dependent quadrupole to the radiative harmonic
+- [Einstein quadrupole luminosity formula](einstein-quadrupole-luminosity-formula.md): supplies the power law before specialization to circular motion
+- [Orbit-averaged quadrupole angular-momentum balance](orbit-averaged-quadrupole-angular-momentum-balance.md): supplies the sign and normalization of the orbital loss
 
 ## Expansion
 
-This node is to be broken down. Given the quadrupole formula, the computation is elementary: $I_{xx} = \tfrac12 \mu a^2(1 + \cos 2\Omega t)$, $I_{yy} = \tfrac12 \mu a^2(1 - \cos 2\Omega t)$, $I_{xy} = \tfrac12 \mu a^2 \sin 2\Omega t$, whose third derivatives give $\dddot{I}_{ij}\dddot{I}_{ij} = 32 \mu^2 a^4 \Omega^6$; the trace part is constant. Substituting $\Omega^2 = GM/a^3$ gives the first form and $a^5 = (GM)^{5/3}\Omega^{-10/3}$ the second. Part 3 follows the same way: the trace part of $I_{ij}$ is constant, $\ddot I_{xx} = -\ddot I_{yy} = -2\mu a^2\Omega^2\cos 2\Omega t$, $\ddot I_{xy} = -2\mu a^2\Omega^2 \sin 2\Omega t$, $\dddot I_{xx} = -\dddot I_{yy} = 4\mu a^2\Omega^3\sin 2\Omega t$ and $\dddot I_{xy} = -4\mu a^2\Omega^3\cos 2\Omega t$, so the only nonzero component is $\epsilon_{zjk}\ddot I_{jl}\dddot I_{kl} = 16\mu^2 a^4\Omega^5$, giving $\langle dJ_z/dt\rangle = -\tfrac{32}{5}G\mu^2 a^4\Omega^5/c^5 = -L/\Omega$ with $J_z = \mu a^2\Omega > 0$. The prerequisites a good expansion adds as pages are the derivation of the quadrupole formula itself: the retarded solution of the linearized field equations in Lorenz gauge, the slow-motion expansion of the source integral, the transverse-traceless projection at large distance, and the Isaacson effective stress–energy of the radiation, whose flux through a large sphere is $L$.
+
+The [Newtonian trace-free mass quadrupole](newtonian-trace-free-mass-quadrupole.md) identifies the source moment, and the [far-zone waveform](far-zone-newtonian-quadrupole-waveform.md) connects its oscillation at $2\Omega$ to the radiation. The circular-orbit calculation evaluates the contractions in the [luminosity formula](einstein-quadrupole-luminosity-formula.md) and the [angular-momentum balance law](orbit-averaged-quadrupole-angular-momentum-balance.md), then uses Kepler’s law and the [chirp-mass identity](chirp-mass-rpow-ten-thirds.md) to rewrite the power. The upstream derivations remain: the retarded Lorenz-gauge solution, the slow-motion reduction of its source integral before transverse-traceless projection, and the derivation of the flux laws, including the luminosity integral from the averaged gravitational-wave stress–energy.
 
 ## Sources
 
