@@ -24,14 +24,11 @@ Internal Stage 2 combinatorial reduction from 3-dimensional matching
 (`ThreeDimensionalMatching.ThreeDimensionalMatchingFeasible`) to exact 4-bin packing
 (`ExactFourBin`), with item-list length, positivity, sum, and feasibility equivalence.
 
-This reduction is adapted from M. R. Garey and D. S. Johnson, *Computers and Intractability*
-(1979), Section 4.2 (3-DIMENSIONAL MATCHING to 4-PARTITION) (not read; unverified), with the
-following departures: mixed-radix bases `(9, 4q, 4q, 4q)` with type weights `1, 4, 16, 64`; extra
-dummy items for coordinates occurring `2` or `3` times controlled by the `cut` parameter; and
-exact bins of `4` items with no size window. For the 3-DIMENSIONAL MATCHING definitions imported
-from `ThreeDimensionalMatchingDefs`: M. R. Garey and D. S. Johnson, *Computers and Intractability*
-(1979), 3-DIMENSIONAL MATCHING (not read; unverified), and R. M. Karp, Reducibility among
-combinatorial problems (1972) (not read; unverified).
+This reduction (mixed-radix bases `(9, 4q, 4q, 4q)` with type weights `1, 4, 16, 64`, extra dummy
+items controlled by `cut`, and exact 4-item bins) is derived here. The feasibility equivalence
+`threeDM_iff_exactFourBin` is proved for well-formed instances with `1 ≤ q` in which every value
+`i < q` occurs exactly `2` times (if `i < cut`) or `3` times (otherwise) in each of the three
+coordinates.
 -/
 
 @[expose] public section
@@ -95,7 +92,8 @@ def zItems (q cut : ℕ) : List ℕ :=
 def tItems (q : ℕ) (ts : List (ℕ × ℕ × ℕ)) : List ℕ :=
   ts.map fun t => binVal q 64 t.2.2 t.2.1 t.1 1
 
--- All `4 * p` items of the exact 4-bin packing instance.
+-- All items of the exact 4-bin packing instance (length `4 * ts.length` under the
+-- occurrence-pattern hypotheses of `fourBinItems_length_and_pos`).
 def fourBinItems (q cut : ℕ) (ts : List (ℕ × ℕ × ℕ)) : List ℕ :=
   xItems q cut ++ yItems q cut ++ zItems q cut ++ tItems q ts
 
@@ -1394,9 +1392,6 @@ private theorem exactFourBin_to_threeDM (q cut : ℕ) (ts : List (ℕ × ℕ × 
     rw [← Finset.card_image_of_injOn hinjM, himg, Finset.card_range]
   exact ⟨M, hM_card, hM_cov_x, hM_cov_y, hM_cov_z⟩
 
--- Stage 2 equivalence: `ThreeDM q ts` holds iff `fourBinItems q cut ts` admits an exact
--- 4-bin packing into `ts.length` bins of capacity `binTarget q`.
-
 -- Bridge between the private index-set form `ThreeDM` and `ThreeDimensionalMatchingFeasible`.
 private theorem sublist_exists_finset {α : Type*} :
     ∀ {l₁ l₂ : List α}, l₁.Sublist l₂ →
@@ -1432,45 +1427,56 @@ private theorem sublist_exists_finset {α : Type*} :
       · exact Or.inl rfl
       · exact Or.inr ((hmem _).2 ⟨r', hr', rfl⟩)
 
+-- Build a `ThreeDimensionalMatchingFeasible (q, ts)` witness from an index finset `M` of
+-- cardinality `q` covering every coordinate in `{0, …, q - 1}` of a well-formed list `ts`.
+theorem threeDMFeasible_of_finset (q : ℕ) (ts : List (ℕ × ℕ × ℕ))
+    (hwf : ThreeDimensionalMatching.WellFormed (q, ts)) (M : Finset (Fin ts.length))
+    (hMcard : M.card = q)
+    (hMx : ∀ i : Fin q, ∃ r ∈ M, (ts.get r).1 = i.1)
+    (hMy : ∀ j : Fin q, ∃ r ∈ M, (ts.get r).2.1 = j.1)
+    (hMz : ∀ k : Fin q, ∃ r ∈ M, (ts.get r).2.2 = k.1) :
+    ThreeDimensionalMatchingFeasible (q, ts) := by
+  classical
+  let idxL : List (Fin ts.length) := (List.finRange ts.length).filter (· ∈ M)
+  let matching : List (ℕ × ℕ × ℕ) := idxL.map (fun r => ts.get r)
+  have hsub : matching.Sublist ts := by
+    have h1 : idxL.Sublist (List.finRange ts.length) := List.filter_sublist
+    have h2 := h1.map (fun r => ts.get r)
+    have h3 : (List.finRange ts.length).map (fun r => ts.get r) = ts :=
+      List.ext_getElem (by simp) fun i hi1 hi2 => by simp
+    rwa [h3] at h2
+  have hlen : matching.length = q := by
+    have hnd : idxL.Nodup := (List.nodup_finRange ts.length).filter _
+    have htf : idxL.toFinset = M := by ext r; simp [idxL]
+    rw [List.length_map, ← List.toFinset_card_of_nodup hnd, htf, hMcard]
+  have huniq : ∀ (coord : ℕ × ℕ × ℕ → ℕ),
+      (∀ t ∈ ts, coord t < q) →
+      (∀ a : Fin q, ∃ r ∈ M, coord (ts.get r) = a.1) →
+      ∀ a < q, ∃! t ∈ matching, coord t = a := by
+    intro coord hlt hcov a ha
+    have himg : (M.image fun r : Fin ts.length => coord (ts.get r)) = Finset.range q := by
+      ext x; simp only [Finset.mem_image, Finset.mem_range]
+      exact ⟨fun ⟨r, _, h⟩ => h ▸ hlt _ (List.get_mem _ r), fun hx => hcov ⟨x, hx⟩⟩
+    have hinj : Set.InjOn (fun r : Fin ts.length => coord (ts.get r)) M :=
+      Finset.injOn_of_card_image_eq (by rw [himg, Finset.card_range, hMcard])
+    obtain ⟨r₀, hr₀M, hr₀⟩ := hcov ⟨a, ha⟩
+    refine ⟨ts.get r₀, ⟨List.mem_map.2 ⟨r₀, List.mem_filter.2
+      ⟨List.mem_finRange r₀, by simpa using hr₀M⟩, rfl⟩, hr₀⟩, ?_⟩
+    rintro t ⟨ht, hct⟩
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.1 ht
+    have hrM : r ∈ M := by simpa using (List.mem_filter.1 hr).2
+    rw [hinj hrM hr₀M (hct.trans hr₀.symm)]
+  exact ⟨matching, hsub, hlen,
+    huniq Prod.fst (fun t ht => (hwf t ht).1) hMx,
+    huniq (fun t => t.2.1) (fun t ht => (hwf t ht).2.1) hMy,
+    huniq (fun t => t.2.2) (fun t ht => (hwf t ht).2.2) hMz⟩
+
 private theorem threeDM_iff_feasible (q : ℕ) (ts : List (ℕ × ℕ × ℕ))
     (hwf : ThreeDimensionalMatching.WellFormed (q, ts)) :
     ThreeDM q ts ↔ ThreeDimensionalMatchingFeasible (q, ts) := by
-  classical
   constructor
   · rintro ⟨M, hMcard, hMx, hMy, hMz⟩
-    let idxL : List (Fin ts.length) := (List.finRange ts.length).filter (· ∈ M)
-    let matching : List (ℕ × ℕ × ℕ) := idxL.map (fun r => ts.get r)
-    have hsub : matching.Sublist ts := by
-      have h1 : idxL.Sublist (List.finRange ts.length) := List.filter_sublist
-      have h2 := h1.map (fun r => ts.get r)
-      have h3 : (List.finRange ts.length).map (fun r => ts.get r) = ts :=
-        List.ext_getElem (by simp) fun i hi1 hi2 => by simp
-      rwa [h3] at h2
-    have hlen : matching.length = q := by
-      have hnd : idxL.Nodup := (List.nodup_finRange ts.length).filter _
-      have htf : idxL.toFinset = M := by ext r; simp [idxL]
-      rw [List.length_map, ← List.toFinset_card_of_nodup hnd, htf, hMcard]
-    have huniq : ∀ (coord : ℕ × ℕ × ℕ → ℕ),
-        (∀ t ∈ ts, coord t < q) →
-        (∀ a : Fin q, ∃ r ∈ M, coord (ts.get r) = a.1) →
-        ∀ a < q, ∃! t ∈ matching, coord t = a := by
-      intro coord hlt hcov a ha
-      have himg : (M.image fun r : Fin ts.length => coord (ts.get r)) = Finset.range q := by
-        ext x; simp only [Finset.mem_image, Finset.mem_range]
-        exact ⟨fun ⟨r, _, h⟩ => h ▸ hlt _ (List.get_mem _ r), fun hx => hcov ⟨x, hx⟩⟩
-      have hinj : Set.InjOn (fun r : Fin ts.length => coord (ts.get r)) M :=
-        Finset.injOn_of_card_image_eq (by rw [himg, Finset.card_range, hMcard])
-      obtain ⟨r₀, hr₀M, hr₀⟩ := hcov ⟨a, ha⟩
-      refine ⟨ts.get r₀, ⟨List.mem_map.2 ⟨r₀, List.mem_filter.2
-        ⟨List.mem_finRange r₀, by simpa using hr₀M⟩, rfl⟩, hr₀⟩, ?_⟩
-      rintro t ⟨ht, hct⟩
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.1 ht
-      have hrM : r ∈ M := by simpa using (List.mem_filter.1 hr).2
-      rw [hinj hrM hr₀M (hct.trans hr₀.symm)]
-    exact ⟨matching, hsub, hlen,
-      huniq Prod.fst (fun t ht => (hwf t ht).1) hMx,
-      huniq (fun t => t.2.1) (fun t ht => (hwf t ht).2.1) hMy,
-      huniq (fun t => t.2.2) (fun t ht => (hwf t ht).2.2) hMz⟩
+    exact threeDMFeasible_of_finset q ts hwf M hMcard hMx hMy hMz
   · rintro ⟨matching, hsub, hlen, h1, h2, h3⟩
     obtain ⟨M, hMcard, hMmem⟩ := sublist_exists_finset hsub
     refine ⟨M, hMcard.trans hlen, ?_, ?_, ?_⟩
@@ -1487,8 +1493,11 @@ private theorem threeDM_iff_feasible (q : ℕ) (ts : List (ℕ × ℕ × ℕ))
       obtain ⟨r, hrM, rfl⟩ := (hMmem t).1 ht
       exact ⟨r, hrM, ht3⟩
 
--- Stage 2 equivalence: `(q, ts)` has a 3-dimensional matching iff `fourBinItems q cut ts` admits
--- an exact 4-bin packing into `ts.length` bins of capacity `binTarget q`.
+-- Stage 2 equivalence: assuming `1 ≤ q`, `ThreeDimensionalMatching.WellFormed (q, ts)`, and that
+-- every coordinate value `i < q` occurs exactly `2` times (if `i < cut`) or `3` times (otherwise)
+-- in each of the three components of `ts`, `(q, ts)` has a 3-dimensional matching iff
+-- `fourBinItems q cut ts` admits an exact 4-bin packing into `ts.length` bins of capacity
+-- `binTarget q`.
 theorem threeDM_iff_exactFourBin (q cut : ℕ) (ts : List (ℕ × ℕ × ℕ))
     (hq : 1 ≤ q)
     (hwf : ThreeDimensionalMatching.WellFormed (q, ts))
