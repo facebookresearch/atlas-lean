@@ -19,8 +19,8 @@ The articles concern exact finite constructions with an unmarked straightedge an
 
 ## Axioms and related algebra
 
-- [Constructible real numbers](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md)
-- [Gauss–Wantzel theorem on regular polygons](../../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/gauss-wantzel-constructible-polygon.md)
+- [Constructible real numbers](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/is-constructible.md)
+- [Gauss–Wantzel theorem on regular polygons](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/gauss-wantzel-constructible-polygon.md)
 
 The linked field theory articles discuss algebraic criteria for constructibility and their use in the regular polygon problem.
 

@@ -9,6 +9,10 @@ zero. The specified zero-rate transition is distinct from a slow positive
 rate. Origin-fixation interpretation also requires a stated clock and
 separation of mutation introduction from fixation.
 
+## Depends on
+
+- [A three-state dependency model of constructive neutral evolution](a-three-state-model-of-constructive-neutral-evol.md)
+
 ## Expansion
 
 Extend the explicit model to several components, such as gene duplication
