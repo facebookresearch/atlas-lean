@@ -35,10 +35,7 @@ open Matrix
 
 /-- **Fixed vectors of a modular matrix.**
 For a two-by-two matrix $M$ over the integers modulo $m$, this is the additive subgroup of
-column vectors $v$ satisfying $Mv=v$.
-
-Source: A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 22, §22.1, p. 1,
-<https://math.mit.edu/classes/18.786/2024/LectureNotes22.pdf>. -/
+column vectors $v$ satisfying $Mv=v$. -/
 @[expose] public def fixedVectorsMod {m : ℕ} (M : Matrix (Fin 2) (Fin 2) (ZMod m)) :
     AddSubgroup (Fin 2 → ZMod m) where
   carrier := {v | M *ᵥ v = v}
@@ -76,13 +73,17 @@ private noncomputable def shear {m d e : ℕ} {M : Matrix (Fin 2) (Fin 2) (ZMod 
   map_add' v w := by apply Prod.ext <;> apply Subtype.ext <;> simp [mul_add]; ring
 
 /-- **The two invariant factors of the Duke–Tóth fixed subgroup modulo any level.**
-Use integral coordinates $s,b,k,\delta$ for the Frobenius matrix $A$ below:
+Use integral coordinates $s,b,k,\delta$ for the Frobenius matrix
+$A=\begin{pmatrix}s+1+b\delta & b\\ bk & s+1\end{pmatrix}$:
 $\delta$ is zero or one, the discriminant parameter is $4k+\delta$, the trace is
 $a=2(s+1)+b\delta$ and the determinant is $q$. Thus $s=(a-b\delta)/2-1$.
-If $h=q+1-a$ is positive and $d=\gcd(b,s)$, the fixed vectors modulo $m>0$ form the product
-of cyclic groups of orders $\gcd(m,d)$ and $\gcd(m,h/d)$.
+Unconditionally the determinant satisfies the norm equation $4q=a^2-b^2(4k+\delta)$.
+Let $h=q+1-a$ and $d=\gcd(b,s)$. If $h>0$, then $d$ divides $h/d$, and for every $m>0$ the
+fixed vectors of $A$ modulo $m$ form a group isomorphic to the product of cyclic groups of
+orders $\gcd(m,d)$ and $\gcd(m,h/d)$.
 
-Source: A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 22, Theorem 22.1, p. 1,
+Source: A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 22, Theorem 22.1 and the norm
+equation following Corollary 22.2, p. 1,
 <https://math.mit.edu/classes/18.786/2024/LectureNotes22.pdf>. This integral-matrix and
 fixed-group calculation is derived here; the geometric Frobenius realization is not reproved. -/
 public theorem duke_toth_fixed_factors (m : ℕ) [NeZero m] (s b k δ : ℤ) (hδ : δ = 0 ∨ δ = 1) :
