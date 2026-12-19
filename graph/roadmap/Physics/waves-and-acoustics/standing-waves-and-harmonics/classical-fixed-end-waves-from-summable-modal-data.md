@@ -27,15 +27,15 @@ These are sufficient conditions on the two sequences; no converse is asserted.
 
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md): for the finite partial sums.
 - [Joint regularity of a series with summable derivative bounds](../../../Analysis/calculus-in-normed-spaces/smooth-maps/joint-regularity-of-a-series-with-summable-derivative-bounds.md): with $N=2$ and both time and position as input variables.
 - [Iterated derivatives of a series with summable derivative bounds](../../../Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-of-a-series-with-summable-derivative-bounds.md): for the first and second derivatives in the equation and the initial velocity.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): for uniform convergence of the modes and their partial derivatives through order two.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): for uniform convergence of the modes and their partial derivatives through order two.
 - [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): for termwise differentiation along coordinate lines.
 
 ## Related topics
