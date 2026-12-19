@@ -54,7 +54,7 @@ decomposition, uniqueness and stability theorems.
 
 - [Simplicial complexes from point clouds](../simplicial-complexes-from-point-clouds/README.md):
   the Čech and Vietoris–Rips filtrations whose homology gives the persistence modules of data.
-- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/README.md):
+- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/README.md):
   barcodes of finite filtrations are computed by reducing boundary matrices over the principal
   ideal domain $k[t]$ to Smith normal form (Carlsson, *Topology and data*, §2.3).
 - [Single-linkage hierarchical clustering](../../../../ComputerScience/machine-learning/unsupervised-learning/single-linkage-hierarchical-clustering/README.md):
