@@ -10,7 +10,7 @@ $$
 
 - [Topological thrackle drawing](../topological-thrackle-drawing.md)
 - [Cycles in a graph](../../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
-- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected.md), with $k=2$
+- [$k$-vertex-connected graph](../../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/vertex-connectivity/is-vertex-connected.md), with $k=2$
 - [Parity embedding in the projective plane](../projective-plane-parity-embedding.md)
 - [Face size in a graph embedding](../face-size-in-a-graph-embedding.md)
 - [First face charge in the thrackle edge bound](../first-face-charge-in-the-thrackle-edge-bound.md).

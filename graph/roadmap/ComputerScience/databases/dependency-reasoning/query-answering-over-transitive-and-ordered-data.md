@@ -12,7 +12,7 @@ Open-world query answering asks whether a finite set of facts and first-order co
 
 ## Depends on
 
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Answers of a conjunctive query](../conjunctive-queries-and-join-processing/conjunctive-queries/answers-of-a-conjunctive-query.md)
 - [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
 
 ## Proof depends on

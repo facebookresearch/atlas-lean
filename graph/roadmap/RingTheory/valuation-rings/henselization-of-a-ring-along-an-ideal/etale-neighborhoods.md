@@ -5,8 +5,8 @@ For a pair $(A,I)$, consider the category $\mathcal N(A,I)$ of the following ét
 ## Depends on
 
 - [Maps of rings with chosen ideals](maps-of-pairs.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+- [Ideal of a ring](../../commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Category](../../../CategoryTheory/categories-and-functors/category.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
 

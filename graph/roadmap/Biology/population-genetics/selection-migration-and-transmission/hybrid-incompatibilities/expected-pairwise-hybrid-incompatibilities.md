@@ -11,7 +11,7 @@ $1 \le j < k$ the only pair of alleles at loci $j$ and $k$ that can be incompati
 substitution $k$ together with the allele that the other population carries at locus $j$: the derived
 allele of substitution $j$ if that substitution occurred in the other population, and the ancestral allele
 otherwise. Let $B_{jk} = 1$ if this pair is incompatible and $B_{jk} = 0$ otherwise, and let the $B_{jk}$,
-$1 \le j < k$, be [independent](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+$1 \le j < k$, be [independent](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 random variables with $P(B_{jk} = 1) = p$ for a fixed $p \in [0, 1]$. After $K \ge 0$ substitutions the
 number of incompatibilities is
 
@@ -28,7 +28,7 @@ substitutions is $S_K = 1 - (1 - p)^{K(K - 1)/2}$.
 
 ## Depends on
 
-- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

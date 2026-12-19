@@ -26,3 +26,4 @@ Primality criteria (Proth, Pocklington, Lucas–Lehmer), Fermat, Lucas, Frobeniu
 - [Prime Product Congruence](prime-iff-prod-pow-add-one-mod-eq-one.md)
 - [A primality certificate from elliptic curves at prime divisors](prime-of-local-elliptic-points.md)
 - [Prime-radix strong probable-prime test](prime-radix-strong-test.md)
+- [Short certificates of compositeness](composite-certificate/README.md)

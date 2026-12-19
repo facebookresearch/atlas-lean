@@ -9,3 +9,4 @@ Sets and their operations, images and preimages, products, disjoint unions, quot
 - [Power set of a subset of a fixed set](power-set.md)
 - [Partition of a set into nonempty pairwise disjoint blocks](set-partition.md)
 - [Operation of finite arity on a set](finitary-operation.md)
+- [Polynomial pairing and tuple encodings of natural numbers](tuple-shell-rank/README.md)

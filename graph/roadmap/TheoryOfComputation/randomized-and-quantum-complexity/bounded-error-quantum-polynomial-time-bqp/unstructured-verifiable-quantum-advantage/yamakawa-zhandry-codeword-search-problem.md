@@ -5,7 +5,7 @@ Fix a folded linear code $C \subseteq \Sigma^n$ over the alphabet $\Sigma = \mat
 ## Depends on
 
 - [Search problems relative to a random oracle](search-problems-relative-to-a-random-oracle.md)
-- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
+- [Reed-Solomon code](../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/reed-solomon-codes/code.md)
 
 ## Sources
 

@@ -21,3 +21,4 @@ Representing integers as sums from special sets, and the density of integer sets
 - [Subset sums of sets of integers](subset-sums-of-sets-of-integers/README.md)
 - [Gaps between subset sums of powers of q near one (Erdős Problem 1096)](erdos-problem1096/README.md)
 - [Sums of distinct polynomial values (Erdős Problem 283)](erdos-problem283/README.md)
+- [Density Liminf](lower-density-eq-liminf-icc.md)

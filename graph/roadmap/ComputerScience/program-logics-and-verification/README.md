@@ -2,19 +2,8 @@
 
 Logics for proving programs correct: Hoare logic for partial and total correctness with soundness and relative completeness, weakest preconditions, verification-condition generation, and separation logic.
 
-- [Annotated separation-logic verification conditions](annotated-separation-logic-verification-conditio/README.md)
-- [Arithmetic assertions in IMP](arithmetic-assertions-in-imp/README.md)
-- [Hoare logic](hoare-logic/README.md)
-- [Hoare logic for an imperative language with arrays](hoare-logic-for-an-imperative-language-with-arra/README.md)
-- [Metatheory of Hoare logic](hoare-logic-metatheory/README.md)
-- [Kleene algebra with tests](kleene-algebra-with-tests/README.md)
-- [Safe backward rules for heap IMP](safe-backward-rules-for-heap-imp/README.md)
-- [Separation logic](separation-logic/README.md)
+- [Hoare-style program logics and verification conditions](hoare-style-program-logics-and-verification-conditions/README.md)
 - [Successful array-read credits](successful-array-read-credits/README.md)
-- [Metatheory of separation logic](separation-logic-metatheory/README.md)
-- [Verification-condition generation](verification-condition-generation/README.md)
-- [Hoare logic for typed traced diagrams](hoare-logic-for-typed-traced-diagrams/README.md)
-- [Verification conditions for annotated traced diagrams](verification-conditions-for-annotated-traced-dia/README.md)
 - [Interactive device state machines](interactive-device-state-machines.md)
 - [Decidable interface correctness criterion](decidable-interface-correctness-criterion.md)
 - [Mode confusion as mental-model divergence](mode-confusion-as-mental-model-divergence.md)
@@ -30,9 +19,9 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Unital resource algebras](unital-resource-algebras/README.md)
 
 - [Concurrency logics](concurrency-logics/README.md)
-- [Incorrectness logic](incorrectness-logic/README.md)
 - [Program synthesis](program-synthesis/README.md)
 - [Crash safety](crash-safety/README.md)
 - [Completeness of simulation methods](completeness-of-simulation-methods/README.md)
 - [Refinement](refinement/README.md)
 - [Fault-domain membership on an enumerated state space](in-fault-domain-iff-card-le.md)
+- [Expected runtimes of probabilistic programs](probabilistic-program-runtime/README.md)

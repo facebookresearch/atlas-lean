@@ -6,17 +6,17 @@ Let $A\to B\to C$ be unital maps of commutative rings. Assume the multiplication
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
-- [Tensor square as a commutative ring](../../../modules/descent-coface-maps/r.md)
+- [Tensor square as a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/descent-coface-maps/r.md)
 - [The multiplication homomorphism from a tensor square](multiplying-the-tensor-factors.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Scalar extension and restriction of commutative algebras](../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 
 ## Proof depends on
 
-- [Flatness after extension of scalars](../../../modules/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md)
-- [Flatness after restriction of scalars](../../../modules/flat-modules-and-exact-tensor-products/flatness-after-restricting-scalars.md)
+- [Flatness after extension of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md)
+- [Flatness after restriction of scalars](../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-after-restricting-scalars.md)
 - [Scalar extension and restriction of commutative algebras](../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
-- [Universal-property criterion for a pushout square of algebras](../../is-pushout-of-forall-exists-unique-alg-h.md)
+- [Universal-property criterion for a pushout square of algebras](../../tensor-products-and-base-change-of-algebras/is-pushout-of-forall-exists-unique-alg-h.md)
 - [The multiplication homomorphism from a tensor square](multiplying-the-tensor-factors.md)
 
 ## Expansion
