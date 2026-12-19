@@ -20,7 +20,7 @@ Only operation with $q\in[a,b]$ and $g(q)\ge 0$ is admitted. Pump status is data
 
 ## Depends on
 
-- [Real powers](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md), applied to the absolute value of the flow
+- [Real powers](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md), applied to the absolute value of the flow
 
 ## Sources
 
