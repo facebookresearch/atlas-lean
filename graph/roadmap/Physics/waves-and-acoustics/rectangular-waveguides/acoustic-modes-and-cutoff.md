@@ -1,6 +1,6 @@
 # Acoustic modes and cut-off frequencies in a rigid rectangular duct
 
-Let $a,b,c>0$. Consider linear sound in a uniform inviscid fluid at rest, with sound speed $c$, in the duct $x>0$, $0<y<a$, $0<z<b$. At angular frequency $\omega>0$ write the pressure perturbation as $\operatorname{Re}(P(x,y,z)e^{-i\omega t})$, with $t$ denoting time and $i^2=-1$. The source-free problem for the complex amplitude is
+Let $a,b,c>0$. Model linear acoustics in the duct $x>0$, $0<y<a$, $0<z<b$. The fluid is inviscid, homogeneous and at rest; sound travels at speed $c$. At angular frequency $\omega>0$ write the pressure perturbation as $\operatorname{Re}(P(x,y,z)e^{-i\omega t})$, with $t$ denoting time and $i^2=-1$. The source-free problem for the complex amplitude is
 
 $$
 \Delta P+(\omega/c)^2P=0,\qquad
@@ -39,4 +39,4 @@ None.
 ## Sources
 
 - Lord Rayleigh, [*The Theory of Sound*, vol. II](https://archive.org/details/theoryofsound02raylrich/page/72/mode/2up), 2nd ed., Macmillan, 1896, §268, (1)–(7), pp. 72–74, including the discussion after (7). Rayleigh uses velocity potential, takes $z$ along the duct and retains the outgoing or decaying wave beyond a driver at $z=0$. Here the axis is $x$ and only the individual modes are specified, not the driving data.
-- S. W. Rienstra and A. Hirschberg, [*An Introduction to Acoustics*](https://sjoerdr.win.tue.nl/papers/boek.pdf#page=192), Eindhoven University of Technology, 6 September 2026, §7.1, (7.1)–(7.8), pp. 177–178, and §7.3, separated factors and (7.22), pp. 183–184. These give the pressure modes and square root used here, with dimensions restored, $m,n$ interchanged and the complex time convention conjugated.
+- S. W. Rienstra and A. Hirschberg, [*An Introduction to Acoustics*](https://web.archive.org/web/20260919233706/https://sjoerdr.win.tue.nl/papers/boek.pdf#page=192), Eindhoven University of Technology, 6 September 2026, §7.1, (7.1)–(7.8), pp. 177–178, and §7.3, separated factors and (7.22), pp. 183–184. These give the pressure modes and square root used here, with dimensions restored, $m,n$ interchanged and the complex time convention conjugated.
