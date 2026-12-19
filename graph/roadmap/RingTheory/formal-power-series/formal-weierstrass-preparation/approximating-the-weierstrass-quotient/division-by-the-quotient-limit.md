@@ -2,7 +2,7 @@
 
 Let $A$ be a commutative ring with identity, complete and separated for the powers of an ideal $I$. Let $g\in A[[X]]$, and let $d$ be the first index with a nonzero coefficient of $g$ modulo $I$, taking $d=0$ if the reduced series is zero. Assume the coefficient $g_d$ is a unit of $A$.
 
-For any $f\in A[[X]]$, form the coefficientwise limit $q$ of the quotient approximants. Let $r\in A[X]$ retain just the coefficients in degrees $0$ through $d-1$ of $f-gq$. These particular $q,r$ satisfy
+For any $f\in A[[X]]$, form the coefficientwise limit $q$ of [the quotient approximants](quotient-iteration.md). Let $r\in A[X]$ retain just the coefficients in degrees $0$ through $d-1$ of $f-gq$. These particular $q,r$ satisfy
 
 $$f=gq+r,\qquad \deg r<d.$$
 
@@ -10,6 +10,7 @@ The polynomial is viewed as a formal series in the equality. If $d=0$, the trunc
 
 ## Related results
 
+- [Correcting an approximate quotient with the shifted divisor](quotient-iteration.md)
 - [The coefficientwise limit agrees with each quotient approximant](coefficientwise-quotient-limit.md)
 - [Quotient and remainder in formal Weierstrass division](../division-pair.md)
 - [Formal Weierstrass division over a complete local ring](../division-existence.md)

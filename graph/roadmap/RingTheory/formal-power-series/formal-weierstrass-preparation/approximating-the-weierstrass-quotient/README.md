@@ -1,27 +1,19 @@
 # Approximating the Weierstrass quotient
 
-To divide a series $f$ by $g$, the quotient need only cancel the residual coefficients that are too high to fit in the polynomial remainder. Each correction improves these coefficients by a power of the ideal. For each fixed power of the ideal, every coefficient of the quotient approximants eventually stays the same modulo that power, including the coefficients below the remainder cutoff. Precompleteness gives a limit; separation lets the congruences give an exact identity.
+Let $A$ be a commutative ring with identity, complete and separated for the powers of an ideal $I$. Let $g\in A[[X]]$, let $d$ be the first index of a coefficient of $g$ that is nonzero modulo $I$ ($d=0$ if there is none), and assume $g_d$ is a unit of $A$. Then for every $f\in A[[X]]$, the coefficientwise limit $q$ of the quotient approximants and the polynomial $r$ formed by the coefficients of $f-gq$ in degrees below $d$ satisfy $f=gq+r$ with $\deg r<d$.
 
-## Choosing the divisor and the correction
+## Idea
 
-- [The unit coefficient that permits Weierstrass division](divisor-test.md)
-- [Correcting an approximate quotient with the shifted divisor](quotient-iteration.md)
+To divide a series $f$ by $g$, the quotient need only cancel the residual coefficients that are too high to fit in the polynomial remainder. Each correction improves these coefficients by a power of the ideal. For each fixed power of the ideal, every coefficient of the quotient approximants eventually stays the same modulo that power, including the coefficients below the remainder cutoff. Precompleteness gives a limit; separation lets the congruences give an exact identity. This constructs the [quotient and remainder of formal Weierstrass division](../division-pair.md); see also [division over a complete local ring](../division-existence.md) and its [uniqueness over a separated local ring](../division-uniqueness.md).
 
-## What one iteration controls
+## Statements
 
-- [Precision of the residual above the remainder cutoff](residual-above-the-cutoff.md)
-- [Precision of successive quotient corrections](successive-quotient-differences.md)
-
-## Passing to the quotient
-
-- [The coefficientwise limit agrees with each quotient approximant](coefficientwise-quotient-limit.md)
 - [The limit quotient and the polynomial remainder give exact division](division-by-the-quotient-limit.md)
-
-## Related results
-
-- [Quotient and remainder in formal Weierstrass division](../division-pair.md)
-- [Formal Weierstrass division over a complete local ring](../division-existence.md)
-- [Uniqueness of formal division over a separated local ring](../division-uniqueness.md)
+- [The unit coefficient that permits Weierstrass division](divisor-test.md): the hypothesis on the divisor.
+- [Correcting an approximate quotient with the shifted divisor](quotient-iteration.md): the quotient approximants.
+- [Precision of the residual above the remainder cutoff](residual-above-the-cutoff.md): what one iteration controls.
+- [Precision of successive quotient corrections](successive-quotient-differences.md): what one iteration controls.
+- [The coefficientwise limit agrees with each quotient approximant](coefficientwise-quotient-limit.md): passing to the limit.
 
 ## Sources
 
