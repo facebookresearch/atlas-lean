@@ -22,7 +22,13 @@ Root heights describe the eigenvalues of the principal Cartan element on the adj
 
 ## Type A
 
-- [The type A vector representation on the principal sl₂](principal-vector-type-a.md)
+For $n\ge 1$, restrict the matrix action on $\mathbb C^{n+1}$ to the trace-zero matrices to get the defining representation. Restricting once more, along the principal embedding, gives a single irreducible sl₂-module. Its symmetric power model explains the shift from dimension $n+1$ to highest weight $n$.
+
+- [The special linear Lie algebra](special-linear-lie-algebra.md)
+- [The matrix Lie action on column vectors](matrix-lie-action.md)
+- [The sl₂ action on symmetric powers of the standard module](sl2-symmetric-power-action.md)
+- [The symmetric power model of the irreducible sl₂-module](sl2-symmetric-power-model.md)
+- [Restriction of the type A vector representation to the principal sl₂](type-a-vector-restriction.md)
 - [Degrees of the irreducible finite Coxeter groups](../../../../Combinatorics/symmetric-functions-q-analogues/q-fuss-catalan-numbers-of-coxeter-groups/degrees.md)
 
 ## Invariant forms
