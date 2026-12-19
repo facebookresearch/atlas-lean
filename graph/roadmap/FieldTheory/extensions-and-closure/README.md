@@ -6,6 +6,7 @@ Algebraic field extensions and closures: minimal polynomials, separable and pure
 - [Linearly disjoint field extensions](linearly-disjoint-field-extensions/README.md)
 - [Minimal polynomials and integrality](minimal-polynomials-and-integrality/README.md)
 - [Puiseux's theorem](puiseux-s-theorem/README.md)
+- [Additive subgroups of fields closed under inversion](inversion-invariant-additive-subgroups/README.md)
 - [Separable contraction of irreducible polynomials](separable-contraction-of-irreducible-polynomials/README.md)
 - [Separable extensions over separably closed fields](separable-extensions-over-separably-closed-field/README.md)
 - [A geometrically reduced algebraic field extension is separable](of-is-geometrically-reduced.md)
