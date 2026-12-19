@@ -8,7 +8,7 @@ $$
 S = Q^* \bigwedge_{m=1}^{r} \left(\bigwedge_{j=1}^{p_m} (x_{m,j} \equiv^{(m,j)} y_{m,j}) \to \bigvee_{k=1}^{q_m} (u_{m,k} \equiv'^{(m,k)} v_{m,k})\right),
 $$
 
-where $Q^* = (Q_1 z_1)\cdots(Q_n z_n)$ with $n \geq 0$ and $Q_i \in \{\forall, \exists\}$, and each $\equiv^{(m,j)}$ and $\equiv'^{(m,k)}$ is either $\equiv_1$ or $\equiv_2$. Choose a variable $w$ not occurring in $S$. The *monadic Gödel translation* $S^\sharp$ of $S$ is the monadic formula
+where $Q^* = (Q_1 z_1)\cdots(Q_n z_n)$ with $n \geq 0$ and $Q_i \in \{\forall, \exists\}$, and each $\equiv^{(m,j)}$ and $\equiv'^{(m,k)}$ is either $\equiv_1$ or $\equiv_2$. Let $w$ be the first variable in the fixed effective enumeration $(v_i)_{i \in \mathbb{N}}$ of the individual variables that does not occur (free or bound) in $S$. The *monadic Gödel translation* $S^\sharp$ of $S$ is the monadic formula
 
 $$
 S^\sharp = Q^* \bigwedge_{m=1}^{r} \left(\bigwedge_{j=1}^{p_m} (P^{(m,j)}(x_{m,j}) \leftrightarrow P^{(m,j)}(y_{m,j})) \to \left[\left(\bigvee_{k=1}^{q_m} (P'^{(m,k)}(u_{m,k}) \leftrightarrow P'^{(m,k)}(v_{m,k}))\right) \vee (\exists w)P_1(w) \vee (\exists w)P_2(w)\right]\right),
@@ -18,7 +18,7 @@ where $P^{(m,j)}$ is $P_1$ if $\equiv^{(m,j)}$ is $\equiv_1$ and $P_2$ if $\equi
 
 ## Remarks
 
-The source's claims beyond the statement above. Baaz, Ciabattoni and Fermüller write the bound variable in $(\exists x)P_1(x) \vee (\exists x)P_2(x)$ as $x$ and do not spell out the empty conjunction and empty disjunction cases (Section 4, p. 7); the page chooses a variable $w$ not occurring in $S$ and fixes empty conjunctions as $\top$ and empty disjunctions as $\bot$.
+The source's claims beyond the statement above. Baaz, Ciabattoni and Fermüller write the bound variable in $(\exists x)P_1(x) \vee (\exists x)P_2(x)$ as $x$ and do not spell out the empty conjunction and empty disjunction cases (Section 4, p. 7); the page chooses the first variable $w$ in the fixed effective enumeration $(v_i)_{i \in \mathbb{N}}$ not occurring in $S$ (so that $S \mapsto S^\sharp$ is a deterministic, computable syntactic map on formula codes) and fixes empty conjunctions as $\top$ and empty disjunctions as $\bot$.
 
 ## Depends on
 
