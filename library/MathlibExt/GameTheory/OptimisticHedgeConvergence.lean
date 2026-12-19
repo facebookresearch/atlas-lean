@@ -14,6 +14,7 @@ import MathlibExt.Analysis.Convex.LinearProgrammingDuality
 import MathlibExt.Analysis.Convex.StdSimplexWeights
 import MathlibExt.GameTheory.StackelbergCommitment
 import MathlibExt.InformationTheory.Pinsker
+import MathlibExt.Probability.FiniteTransport
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -83,6 +84,8 @@ open MathlibExt.GameTheory.OptimisticHedge
 open MathlibExt.GameTheory.CorrelatedEquilibrium (pureCost)
 open MathlibExt.GameTheory.LemkeHowsonWanted (IsBimatrixNash)
 open MathlibExt.InformationTheory.Pinsker (csiszar_kullback_pinsker)
+open MathlibExt.Probability.FiniteTransport (tvDist_triangle)
+open MathlibExt.Probability.MarkovMixing (tvDist)
 
 /-! ### Exponential reweighting -/
 
@@ -143,7 +146,7 @@ section Equilibrium
 
 open Finset
 open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left
-  bilinPayoff_eq_sub_of_add_eq isBimatrixNash_iff_forall_pure_deviation_le)
+  bilinPayoff_eq_sub_of_add_eq bilinPayoff_swap isBimatrixNash_iff_forall_pure_deviation_le)
 
 variable {m k : ℕ}
 
@@ -155,7 +158,8 @@ private theorem isBimatrixNash_one_sub_iff (A : Fin m → Fin k → ℝ) (x : St
       (∀ a, ∑ b, A a b * y.weights b ≤ bilinPayoff A x y) ∧
         ∀ b, bilinPayoff A x y ≤ ∑ a, x.weights a * A a b := by
   have h1 : ∀ i, bilinPayoff A (StdSimplex.single i) y = ∑ b, A i b * y.weights b := fun i => by
-    simp [bilinPayoff, Finsupp.single_apply]
+    rw [← bilinPayoff_swap, MathlibExt.GameTheory.bilinPayoff_single_right]
+    exact sum_congr rfl fun b _ => mul_comm _ _
   have h2 : ∀ j, bilinPayoff (fun i j => 1 - A i j) x (StdSimplex.single j) =
       1 - ∑ a, x.weights a * A a j := fun j => by
     simp [MathlibExt.GameTheory.bilinPayoff_single_right, mul_sub, sum_sub_distrib]
@@ -210,11 +214,6 @@ private theorem abs_sum_sum_le (u : Fin m → ℝ) (v : Fin k → ℝ)
     (sum_le_sum fun b _ => ?_)) (abs_nonneg _)
   rw [abs_mul]
   exact mul_le_of_le_one_right (abs_nonneg _) (hC a b)
-
-private theorem sum_abs_sub_le {d : ℕ} (p q r : Fin d → ℝ) :
-    ∑ a, |p a - r a| ≤ ∑ a, |p a - q a| + ∑ a, |q a - r a| := by
-  rw [← sum_add_distrib]
-  exact sum_le_sum fun a _ => abs_sub_le _ _ _
 
 end Equilibrium
 
@@ -382,8 +381,9 @@ private theorem IsPairRun.pot_succ_le {m k : ℕ} [NeZero m] [NeZero k] {A : Fin
   have bcy := abs_sum_sum_le (fun b => zhat η y ly (t + 1 + 1) b - y (t + 1) b)
     (fun a => x (t + 1) a - x t a) (fun b a => A a b) fun b a => by
       rw [abs_le]; constructor <;> linarith [hA a b]
-  have ty := sum_abs_sub_le (y (t + 1)) (zhat η y ly (t + 1)) (y t)
-  have tx := sum_abs_sub_le (x (t + 1)) (zhat η x lx (t + 1)) (x t)
+  have ty := tvDist_triangle (y (t + 1)) (zhat η y ly (t + 1)) (y t)
+  have tx := tvDist_triangle (x (t + 1)) (zhat η x lx (t + 1)) (x t)
+  simp only [tvDist] at ty tx
   rw [hedgePot, hedgePot]
   refine pot_arith (Sx := ∑ a, (zhat η x lx (t + 1 + 1) a - x (t + 1) a) *
       ∑ b, (y (t + 1) b - y t b) * (1 - A a b))
@@ -401,8 +401,8 @@ private theorem IsPairRun.pot_succ_le {m k : ℕ} [NeZero m] [NeZero k] {A : Fin
     (sum_nonneg fun _ _ => abs_nonneg _) (sum_nonneg fun _ _ => abs_nonneg _) hη hη8
   · rw [ix, iy]
     ring
-  · exact ty.trans_eq (by rw [add_comm])
-  · exact tx.trans_eq (by rw [add_comm])
+  · linarith
+  · linarith
 
 end Run
 
@@ -529,22 +529,6 @@ private theorem isBimatrixNash_swap_iff {A : Fin m → Fin k → ℝ} {x : StdSi
     exact congrArg _ (sum_congr rfl fun b _ => mul_comm _ _)
   simp only [e1, e2, sub_le_sub_iff_left]
   exact and_comm
-
--- On the support of the row strategy of an equilibrium, the pure replies to the column strategy
--- earn the value.
-private theorem row_eq_of_pos {A : Fin m → Fin k → ℝ} {xs : StdSimplex ℝ (Fin m)}
-    {ys : StdSimplex ℝ (Fin k)} (hNE : IsBimatrixNash A (fun i j => 1 - A i j) xs ys)
-    {a : Fin m} (ha : 0 < xs.weights a) :
-    ∑ b, A a b * ys.weights b = bilinPayoff A xs ys := by
-  have hrow := ((isBimatrixNash_one_sub_iff A xs ys).1 hNE).1
-  have hz : ∑ i, xs.weights i * (bilinPayoff A xs ys - ∑ b, A i b * ys.weights b) = 0 := by
-    simp only [mul_sub, sum_sub_distrib, ← sum_mul, StdSimplex.total_of_fintype, one_mul,
-      ← bilinPayoff_eq_left, sub_self]
-  have := (sum_eq_zero_iff_of_nonneg fun i _ =>
-    mul_nonneg (xs.weights_nonneg i) (sub_nonneg.2 (hrow i))).1 hz a (mem_univ a)
-  rcases mul_eq_zero.1 this with h0 | h0
-  · exact absurd h0 ha.ne'
-  · linarith
 
 -- **Strict complementarity.** At the unique equilibrium, every row outside the support of the
 -- row strategy is a strictly worse reply to the column strategy than the value.
@@ -729,7 +713,7 @@ private theorem eq_of_equalizes {m k : ℕ} {A : Fin m → Fin k → ℝ} {xs : 
     refine eventually_all.2 fun a => ?_
     rcases (xs.weights_nonneg a).lt_or_eq with ha | ha
     · refine Eventually.of_forall fun l => ?_
-      rw [hmix, row_eq_of_pos hNE ha, hyb a ha]
+      rw [hmix, hNE.row_payoff_eq_bilinPayoff ha.ne', hyb a ha]
       exact le_of_eq (by ring)
     · have hlt := lt_of_unique hNE huniq ha.symm
       have hcont : Tendsto
@@ -757,7 +741,7 @@ private theorem eq_of_equalizes {m k : ℕ} {A : Fin m → Fin k → ℝ} {xs : 
     calc ∑ a, xs.weights a * ∑ b, A a b * yl b = ∑ a, xs.weights a * v :=
           sum_congr rfl fun a _ => by
             rcases (xs.weights_nonneg a).lt_or_eq with ha | ha
-            · rw [hyl, hmix, row_eq_of_pos hNE ha, hyb a ha]
+            · rw [hyl, hmix, hNE.row_payoff_eq_bilinPayoff ha.ne', hyb a ha]
               ring
             · rw [← ha, zero_mul, zero_mul]
       _ = v := by rw [← sum_mul, StdSimplex.total_of_fintype, one_mul]
