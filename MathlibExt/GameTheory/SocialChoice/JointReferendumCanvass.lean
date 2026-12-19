@@ -39,14 +39,18 @@ private theorem pack (A B C a b c k : ℕ) (big : a ≤ k ∧ b ≤ k ∧ c ≤ 
   exact ⟨x, y, z, xc.trans (min_le_left ..), yc.trans (min_le_left ..), zc.trans (min_le_left ..),
     sz, by omega, by omega, by omega⟩
 
-/-- **The bill for a joint campaign includes three overlap shortages.** Each issue
-deficit must be attainable using every available voter. Then the feasible campaign
-sizes are precisely all integers between the least bill and the entire roster.
-The bill is the maximum of the three individual deficits, half the total rounded
-up, and each pair's sum of deficits less the number who can support both. For
-deficits $2h$ on all three issues and an available roster of $2h,2h,0$, the least
-bill is $4h$, not the aggregate lower bound $3h$. The roster $h,h,h$ achieves
-that lower bound for exactly the same targets.
+-- For `h ≥ 1` the roster `2h, 2h, 0` below needs a third more visits than the second.
+/-- **The bill for a joint campaign includes three overlap shortages.** Write $A,B,C$
+for the numbers of available voters supporting the first, second and third issue, and
+$a,b,c$ for the extra affirmative votes each of these issues needs. A campaign of exactly $k$
+visits (each voter at most once) succeeds if and only if $a\le B+C$, $b\le A+C$, $c\le A+B$ and
+$K\le k\le A+B+C$. Here the bill $K$ is the maximum of $a$, $b$, $c$,
+$\lceil (a+b+c)/2\rceil$ and the truncated differences $a+b-C$, $a+c-B$, $b+c-A$ (zero when
+negative); the voters counted by $C$ are the only ones whose visit adds a vote to both the
+first and the second issue, and likewise for the other pairs. So no campaign size succeeds
+when one of the three inequalities fails, and when all three hold, $K$ is the least size of a
+successful campaign. For every natural number $h$ and deficits $2h$ on all three issues, the
+least bill is $4h$ for the available roster $2h,2h,0$ and $3h$ for the roster $h,h,h$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 13, p. 216, describes binary decisions.
