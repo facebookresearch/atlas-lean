@@ -22,6 +22,10 @@ The page states Theorem 15 of the source (p. 253). The source does not define th
 - [PCP solution](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/is-solution.md)
 - [The Post correspondence problem](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp.md)
 
+## Proof depends on
+
+- [Out-of-order PCP boundaries give a closed two-way path](out-of-order-pcp-boundaries-give-a-closed-two-way-path.md)
+
 ## Expansion
 
 Neither of the two routes the source names for Theorem 15 states its steps (p. 253). The first is the automata-theoretic method that reduces conjunctive query entailment from SROIQ knowledge bases to entailment of conjunctive 2RPQs from ALCHOIQ knowledge bases, by modifications of the knowledge base and a rewriting of the query, which the source credits to Kazakov (2008), Demri and de Nivelle (2005) and Ortiz, Rudolph and Šimkus (2011). The source argues that, as the method is modular for most modelling features in use and preserves models and their cardinality, it turns (finite) entailment of one-atom conjunctive queries from SROIF⁻ knowledge bases into (finite) 2RPQ entailment from ALCOIF knowledge bases, and that this reduction gives the theorem (p. 253). The source does not show that the transformation applies to finite models or that it yields $\mathcal K''_{\mathbb P}$ and the query above. The second route, a direct proof that the source describes as a close variant of its preceding proof (p. 253), is not given.
@@ -32,6 +36,8 @@ A good expansion adds a page for the missing step, that $\mathcal K''_{\mathbb P
 - S. Demri and H. de Nivelle, *Deciding regular grammar logics with converse through first-order logic*, *Journal of Logic, Language and Information* 14(3), 2005, pp. 289–329;
 - M. Ortiz, S. Rudolph and M. Šimkus, *Query answering in the Horn fragments of the description logics SHOIQ and SROIQ*, in *Proceedings of the 22nd International Joint Conference on Artificial Intelligence (IJCAI 2011)*, 2011, pp. 1039–1044;
 - the finite version of the transformation, as the source claims it (p. 253).
+
+For the direct route, the [boundary inversion lemma](out-of-order-pcp-boundaries-give-a-closed-two-way-path.md) shows that on a single finite $\mathit{next}$-chain, an out-of-order correspondence witnesses the second branch of the query. The remaining steps are to construct a finite solution model from a PCP solution and show that it falsifies both branches of the 2RPQ; to show that a finite model $\mathcal I$ of axioms (1)–(20) falsifying $(\mathit{next})^+(x,x)$ is a single directed $\mathit{next}$-chain from $\mathit{start}^{\mathcal I}$ to $\mathit{end}^{\mathcal I}$; and to extract a PCP solution from that chain once $\mathit{corr}$ is known to preserve boundary rank.
 
 ## Sources
 
