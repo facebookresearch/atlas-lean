@@ -43,10 +43,11 @@ def tauStar : ℂ := (81 + I * ((√163 : ℝ) : ℂ)) / 82
 /-- **The singular value.** $J_0 = -640320^3$, the value of $j(\tau')$ (`kleinJ_tauP`). -/
 def J0 : ℂ := -(640320 : ℂ) ^ 3
 
-/-- The cubic whose roots are Guillera's $u_0$ (real) and $v_0$, $\bar v_0$. -/
+/-- **Guillera's cubic.** $x^3 - 4x^2 + 28x + 2$, whose roots are Guillera's $u_0$ (real) and
+$v_0$, $\bar v_0$. -/
 def cubic (x : ℂ) : ℂ := x ^ 3 - 4 * x ^ 2 + 28 * x + 2
 
-/-- The Chudnovsky value of the normalized quasi-period
+/-- **The Chudnovsky value of the normalized quasi-period.**
 $s_2(\tau') = E_4 E_2^*/E_6 = 1 - 6 \cdot 13591409/545140134$. -/
 def s2 : ℝ := 1 - 6 * 13591409 / 545140134
 

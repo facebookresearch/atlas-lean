@@ -41,16 +41,20 @@ def upperSet : Set ℂ := {z | 0 < z.im}
 /-- **`upperSet` is Mathlib's upper half-plane set.** -/
 theorem upperSet_eq : upperSet = UpperHalfPlane.upperHalfPlaneSet := rfl
 
-/-- `E₄` as a function on `ℂ`. -/
+/-- **$E_4$ on $\mathbb C$.** $E_4(z)$ for $\operatorname{Im} z > 0$; off the upper half-plane
+the value is taken at `UpperHalfPlane.ofComplex z`. -/
 def E4c : ℂ → ℂ := (⇑ModularForm.E₄) ∘ UpperHalfPlane.ofComplex
 
-/-- `E₆` as a function on `ℂ`. -/
+/-- **$E_6$ on $\mathbb C$.** $E_6(z)$ for $\operatorname{Im} z > 0$; off the upper half-plane
+the value is taken at `UpperHalfPlane.ofComplex z`. -/
 def E6c : ℂ → ℂ := (⇑ModularForm.E₆) ∘ UpperHalfPlane.ofComplex
 
-/-- `E₂` as a function on `ℂ`. -/
+/-- **$E_2$ on $\mathbb C$.** $E_2(z)$ for $\operatorname{Im} z > 0$; off the upper half-plane
+the value is taken at `UpperHalfPlane.ofComplex z`. -/
 def E2c : ℂ → ℂ := EisensteinSeries.E2 ∘ UpperHalfPlane.ofComplex
 
-/-- `Δ` as a function on `ℂ`. -/
+/-- **$\Delta$ on $\mathbb C$.** $\Delta(z)$ for $\operatorname{Im} z > 0$; off the upper
+half-plane the value is taken at `UpperHalfPlane.ofComplex z`. -/
 def Deltac : ℂ → ℂ := ModularForm.discriminant ∘ UpperHalfPlane.ofComplex
 
 /-- **Klein's invariant.** $j(z) = E_4(z)^3/\Delta(z)$ on the upper half-plane, extended to
@@ -337,7 +341,8 @@ private lemma deriv_deriv_deriv_kleinJ_eq {w : ℂ} (hw : 0 < w.im) :
   rw [hev.deriv_eq]
   exact (hasDerivAt_j2 hw).deriv
 
-/-- **The derivative of $j$.** Where $E_4(z) \ne 0$, $j'(z) = -2\pi i\, j(z) E_6(z)/E_4(z)$. -/
+/-- **The derivative of $j$.** For $\operatorname{Im} z > 0$ with $E_4(z) \ne 0$,
+$j'(z) = -2\pi i\, j(z) E_6(z)/E_4(z)$. -/
 theorem hasDerivAt_kleinJ {z : ℂ} (hz : 0 < z.im) (h4 : E4c z ≠ 0) :
     HasDerivAt kleinJ (-2 * π * I * kleinJ z * E6c z / E4c z) z := by
   refine (hasDerivAt_kleinJ_j1 hz).congr_deriv ?_
@@ -370,7 +375,7 @@ private lemma schwarzian_alg (c e2 e4 e6 Δ : ℂ) (hc : c ≠ 0) (h4 : e4 ≠ 0
   field_simp
   ring
 
-/-- **The Schwarzian equation of $j$.** Where $E_4(z) E_6(z) \ne 0$,
+/-- **The Schwarzian equation of $j$.** For $\operatorname{Im} z > 0$ with $E_4(z) E_6(z) \ne 0$,
 $\{j, z\} = -\dfrac{j^2 - 1968 j + 2654208}{2 j^2 (j - 1728)^2}\, j'(z)^2$. -/
 theorem schwarzian_kleinJ {z : ℂ} (hz : 0 < z.im) (h4 : E4c z ≠ 0) (h6 : E6c z ≠ 0) :
     schwarzian kleinJ z =
