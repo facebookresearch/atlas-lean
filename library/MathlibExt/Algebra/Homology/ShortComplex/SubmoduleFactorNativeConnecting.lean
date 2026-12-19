@@ -45,7 +45,7 @@ theorem submoduleFactorRow_singleDelta_naturality (h : P ≤ Q) (h' : P' ≤ Q')
       (DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).map (ModuleCat.ofHom (Q.mapQ Q' f hQ)) ≫
         (submoduleFactorRow_shortExact h').singleδ :=
   (ShortComplex.ShortExact.singleTriangle.map (submoduleFactorRow_shortExact h)
-    (submoduleFactorRow_shortExact h') (submoduleFactorRowMap h h' f hP hQ)).comm₃.symm
+    (submoduleFactorRow_shortExact h') (submoduleFactorRowMap h h' f hP hQ)).comm₃
 
 /-- **The boundary square respects successive coefficient maps.**
 The left side retains both shifted kernel maps. The right side uses
@@ -81,7 +81,7 @@ theorem relativeSubmoduleRow_singleDelta_comparison (h : P ≤ Q) :
           (ModuleCat.ofHom (Submodule.relativeQuotientKernelEquiv h).toLinearMap))⟦(1 : ℤ)⟧' =
       (submoduleFactorRow_shortExact h).singleδ := by
   have hn := (ShortComplex.ShortExact.singleTriangle.map (relativeSubmoduleRow_shortExact h)
-    (submoduleFactorRow_shortExact h) (relativeSubmoduleRowIso h).hom).comm₃.symm
+    (submoduleFactorRow_shortExact h) (relativeSubmoduleRowIso h).hom).comm₃
   change (relativeSubmoduleRow_shortExact h).singleδ ≫
       ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).map
         (ModuleCat.ofHom (Submodule.relativeQuotientKernelEquiv h).toLinearMap))⟦(1 : ℤ)⟧' =
@@ -109,8 +109,11 @@ theorem relativeSubmoduleRow_singleDelta_reader (h : P ≤ Q) :
     ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).map
       (ModuleCat.ofHom (Submodule.relativeQuotientKernelEquiv h).symm.toLinearMap))⟦(1 : ℤ)⟧')
     (relativeSubmoduleRow_singleDelta_comparison h)
-  simpa only [Category.assoc, ← Functor.map_comp, he,
-    Functor.map_id, Category.comp_id] using hn
+  rw [Category.assoc,
+    ← (shiftFunctor (DerivedCategory (ModuleCat.{v} R)) (1 : ℤ)).map_comp,
+    ← (DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).map_comp] at hn
+  erw [he] at hn
+  simpa only [CategoryTheory.Functor.map_id, Category.comp_id] using hn
 
 /-- **The factor connecting map vanishes exactly when its row splits.**
 This is the zero-connecting-map criterion for the factor short exact row.

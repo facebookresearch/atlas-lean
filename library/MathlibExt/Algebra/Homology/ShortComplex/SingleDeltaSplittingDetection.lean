@@ -43,7 +43,7 @@ theorem singleDelta_eq_zero_of_splitting (s : S.Splitting) : hS.singleδ = 0 := 
     ⟨⟨(DerivedCategory.singleFunctor C 0).map s.s, by rw [← Functor.map_comp, s.s_g,
       Functor.map_id]⟩⟩
   exact hS.singleTriangle.mor₃_eq_zero_of_epi₂ hS.singleTriangle_distinguished
-    inferInstance
+    (inferInstance : Epi ((DerivedCategory.singleFunctor C 0).map S.g))
 
 /-- **Zero connecting map gives a section of the epimorphism.**
 For abelian C and hS, assume only hS.singleδ=0. Triangle

@@ -174,9 +174,7 @@ theorem relativeSubmoduleRowIso_naturality (h : P ≤ Q) (h' : P' ≤ Q')
   apply ShortComplex.hom_ext
   · exact ModuleCat.hom_ext
       (Submodule.relativeQuotientKernelEquiv_naturality h h' f hP hQ)
-  · simp only [ShortComplex.comp_τ₂, relativeSubmoduleRowIso,
-      Category.comp_id, Category.id_comp]
-  · simp only [ShortComplex.comp_τ₃, relativeSubmoduleRowIso,
-      Category.comp_id, Category.id_comp]
+  · rfl
+  · rfl
 
 end CategoryTheory.ShortComplex
