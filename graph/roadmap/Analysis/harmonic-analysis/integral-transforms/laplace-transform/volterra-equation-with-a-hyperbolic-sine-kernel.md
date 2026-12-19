@@ -31,7 +31,7 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$ for real $z$.
 - [Continuity of a primitive with a parameter](../../../ordinary-differential-equations/dependence-on-initial-data/continuous-on-primitive-icc-prod.md): joint continuity of a primitive in the upper endpoint and the parameter.
 - [Inverse one-sided Laplace transform on continuous functions](../uniqueness-of-laplace-and-mellin-transforms/inverse-one-sided-laplace-transform.md)
 - [Uniqueness from a one-sided Laplace transform on a real ray](../uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md)
-- [Laplace transform of a Volterra convolution equation](laplace-transform-of-a-volterra-equation.md)
+- [Laplace transform of a Volterra convolution equation](volterra-transform-with-an-eventual-exponential-bound.md)
 - [Exponential transform in closed form](../../../../Biology/epidemiology/behavior-and-control/behavioral-feedback-epidemic-models/exp-delay-transform-eq.md): the unit-rate case gives the transform of the forcing $e^{-t}$.
 
 ## Expansion
