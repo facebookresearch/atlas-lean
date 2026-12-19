@@ -17,8 +17,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # LOCATING-DOMINATING SET: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.LocatingDominatingSetWanted`
-use, moved here unchanged so that their proofs can import them.
+These definitions are shared by the membership proof in `LocatingDominatingSetMemNP` and the
+reduction from SAT in `LocatingDominatingSetHardness`.
 
 Source:
 I. Charon, O. Hudry and A. Lobstein, "Minimizing the size of an identifying or
