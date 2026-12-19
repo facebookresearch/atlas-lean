@@ -16,10 +16,11 @@ where $P_U$ is the Poisson kernel of $U$: for every continuous $\varphi$ on $\pa
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Poisson reproduction for harmonic functions on smooth bounded domains](poisson-reproduction-on-smooth-bounded-domains.md)
 
 ## Expansion
 
-Attach the fixed-interior-point Poisson density estimate, which p. 165 does not state (it asserts without proof that $f\mapsto Pf(z)$ is a continuous linear functional), and harmonic reproduction on a bounded smooth domain, stated on p. 165; a Poisson formula specific to a planar disc does not supply this domain-general input.
+The [Poisson reproduction formula](poisson-reproduction-on-smooth-bounded-domains.md) recovers the interior value from a continuous holomorphic trace because holomorphic functions are harmonic. The boundedness proof still needs a domain-general estimate establishing $P_U(z,\cdot)\in L^2(\partial U,d\sigma)$ for each fixed $z\in U$, so that Cauchy–Schwarz applies. Lebl, §5.3, p. 165, asserts continuity of the functional without giving this estimate.
 
 ## Related topics
 
