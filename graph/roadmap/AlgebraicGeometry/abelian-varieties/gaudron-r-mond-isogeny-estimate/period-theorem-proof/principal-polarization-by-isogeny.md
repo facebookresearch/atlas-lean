@@ -11,14 +11,8 @@ Lagrangian subgroup of $K(L)$, after Mumford.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- the existence of a Lagrangian subgroup of $K(L)$, maximal isotropic for the commutator pairing of
-  the theta group of $L$, of order $h^0(A, L)$;
-- the descent of $L$ along the quotient by such a subgroup to a principal polarization $M$, the
-  descent criterion for polarizations of [line bundles on abelian
-  varieties](../../line-bundles-on-abelian-varieties.md), item 4;
-- $\deg \varphi_L = h^0(A, L)^2$ (the same page, items 2 and 3), which gives $\deg f = h^0(A, L)$.
+The [Lagrangian subgroup of the polarization kernel](lagrangian-subgroup-of-polarization-kernel.md) gives the quotient used in the proof and records its degree $h^0(A,L)$. To complete the expansion, apply the descent criterion in [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md) to this quotient and spell out why the descended line bundle defines a principal polarization.
 
 ## Depends on
 
@@ -34,6 +28,7 @@ This node is still to be broken down. A good expansion states and links:
   $\deg \varphi_L = h^0(A, L)^2$ and the descent of polarizations
 - [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md),
   for the group $K(L)$
+- [A Lagrangian subgroup of the polarization kernel](lagrangian-subgroup-of-polarization-kernel.md), for the choice of subgroup and the degree of the quotient isogeny
 
 ## Sources
 
