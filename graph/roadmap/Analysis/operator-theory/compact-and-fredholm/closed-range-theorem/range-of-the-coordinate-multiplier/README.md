@@ -4,5 +4,8 @@ These pages cover constant data, approximation by cutting out a small interval, 
 
 - [Constants outside the shifted range](constants-outside-the-shifted-range.md)
 - [Approximating data by cutoffs near the missing point](approximating-data-by-cutoffs-near-the-missing-point.md)
-- [The adjoint obstruction is not sufficient](the-adjoint-obstruction-is-not-sufficient.md)
+- [Symmetry test for a bounded operator on a Hilbert space](symmetry-test-for-a-bounded-operator.md)
+- [Self-adjoint coordinate multiplication on the unit interval](self-adjoint-coordinate-multiplier-on-the-unit-interval.md)
+- [The coordinate multiplier on the unit interval has no eigenvalues](no-eigenvalues-for-the-unit-interval-multiplier.md)
+- [Unsolvable data orthogonal to the adjoint kernel](unsolvable-data-orthogonal-to-the-adjoint-kernel.md)
 - [Bounded division away from the unit interval](bounded-division-away-from-the-unit-interval.md)
