@@ -17,3 +17,4 @@ The Bourgain–Demeter $\ell^2$ decoupling theory for the paraboloid, truncated 
 - [Finiteness of the Brascamp–Lieb constant for orthogonal projections](brascamp-lieb-finiteness-for-orthogonal-projections.md)
 - [Multiscale iteration for moment-curve decoupling](moment-curve-multiscale-iteration.md)
 - [Bourgain–Demeter–Guth $\ell^2$ decoupling for the moment curve](moment-curve-decoupling.md)
+- [Summing weighted decoupling square sums](weighted-decoupling-square-sum-summation.md)
