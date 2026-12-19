@@ -28,7 +28,8 @@ open MetaMathlibExt.Complexity.NPComplete.DensestKSubgraph
 @[expose] public def edgesOfBits (n : ℕ) (bits : List Bool) : List (ℕ × ℕ) :=
   markedEdges (pairs n) bits
 
-private theorem edges_sublist (n : ℕ) (bits : List Bool) :
+/-- The edges selected by the adjacency bits form a sublist of the increasing vertex pairs. -/
+public theorem edges_sublist (n : ℕ) (bits : List Bool) :
     (edgesOfBits n bits).Sublist (pairs n) := by
   unfold edgesOfBits
   generalize pairs n = es
@@ -42,7 +43,9 @@ private theorem edges_sublist (n : ℕ) (bits : List Bool) :
       · simpa [markedEdges] using (ih w).cons a
       · simpa [markedEdges] using (ih w).cons_cons a
 
-private theorem mem_edges {n u v : ℕ} {bits : List Bool}
+/-- Given one bit per vertex pair, an increasing pair in range occurs in the edge list exactly
+when its adjacency bit is set. -/
+public theorem mem_edges {n u v : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) (huv : u < v) (hv : v < n) :
     (u, v) ∈ edgesOfBits n bits ↔ adjBits n bits u v = true := by
   have hkeys : ((pairs n).zip bits).map Prod.fst = pairs n := List.map_fst_zip (by omega)
