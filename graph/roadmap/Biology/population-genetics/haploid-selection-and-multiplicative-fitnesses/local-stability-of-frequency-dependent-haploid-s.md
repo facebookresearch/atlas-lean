@@ -67,6 +67,8 @@ claims. The fixed-fitness monotonicity theorem compares frequencies using
 the same fitness vector before and after selection; it does not apply when
 the vector itself changes with frequency.
 
+Felsenstein's affine model gives a complementary example: its [interior multiplier lies between zero and one](selection-as-multiplicative-weights/linear-haploid-selection-interior-stability.md), yet [mean fitness peaks at half the stable frequency](selection-as-multiplicative-weights/linear-haploid-selection-mean-fitness-maximum.md). These pages cover the affine model; the general map and ODE stability arguments and the separate examples above still need their own supporting pages.
+
 ## Sources
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, II.12, p. 117, for frequency-dependent fitnesses and possible oscillatory dynamics. The derivative tests, separately specified ODE criterion and exact examples above are derived here.
