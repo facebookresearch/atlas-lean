@@ -16,7 +16,7 @@ $$x(t)=\int_0^t f(\tau)\,\frac{\sin\bigl(\omega_0(t-\tau)\bigr)}{\omega_0}\,d\ta
 
 ## Proof depends on
 
-- [Unit-impulse response of an undamped oscillator](undamped-oscillator-impulse-response.md): its sine kernel is convolved with the input.
+- [Unit-impulse response of an undamped oscillator](impulse-response-of-the-undamped-oscillator.md): its sine kernel is convolved with the input.
 
 ## Expansion
 
