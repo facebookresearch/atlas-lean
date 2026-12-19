@@ -25,3 +25,5 @@ C-finite, P-recursive and MC-finite sequences, Binet formulas, Skolemâ€“Mahlerâ€
 - [A universal Skolem set containing a progression gives decidability](universal-skolem-set-containing-a-progression.md)
 - [A sparse universal Skolem set](sparse-universal-skolem-set.md)
 - [A Skolem set of positive lower density for nondegenerate simple recurrences](positive-lower-density-skolem-set-for-simple-recurrences.md)
+- [Large zero of an integer linear recurrence](large-zero-of-an-integer-linear-recurrence.md)
+- [Sparsity of large zero indices](sparsity-of-large-zero-indices.md)
