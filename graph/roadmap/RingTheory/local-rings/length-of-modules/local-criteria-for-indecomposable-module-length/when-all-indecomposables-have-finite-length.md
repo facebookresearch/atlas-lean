@@ -31,10 +31,14 @@ The local condition says that $R_P$ is an Artinian **chain ring**. Couchot calls
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 
 In Theorem 3.4 Couchot uses Proposition 3.2 to pass from the local chain-ring condition to a single localization for each indecomposable. The proof then invokes Griffith’s Theorem 4.3. In the other direction, Couchot passes through finite generation, uses the injective hull of $R/P$ and Vámos’s results to obtain Artinianness of $R_P$, and uses Lemma 3.3 or Griffith’s Theorem 2.3 to obtain the ordering of its ideals.
+- [Indecomposable modules over a clean ring localize at one maximal ideal](indecomposable-modules-over-a-clean-ring-localize-at-one-maximal-ideal.md)
+- [Restriction from a maximal localization preserves indecomposability](restriction-from-a-maximal-localization-preserves-indecomposability.md)
+- [A local ring with incomparable ideals has a non-finitely generated indecomposable module](non-chain-local-ring-indecomposable-witness.md)
+- [Finite generation of indecomposable modules forces Noetherian residue-field injective hulls](noetherian-residue-field-injective-hulls.md)
 
 ## Expansion
 
-Formalize the equivalence of (1) and (8) in Couchot, arXiv:math/0510068v2, Theorem 3.4 (p. 6). Express the local condition with ideals rather than a valuation-domain structure.
+For (2) implies (1), the clean-ring localization result reduces each indecomposable module to one maximal localization. The remaining steps are to derive cleanness from the local Artinian chain-ring hypothesis and apply Griffith’s Theorem 4.3 to obtain finite length. For (1) implies (2), finite generation of indecomposables gives Noetherian residue-field injective hulls, and restriction of scalars lets the non-finitely generated witness rule out incomparable ideals in $R_P$. The remaining step is to deduce that $R_P$ is Artinian from the Noetherian injective hull using Vámos’s Proposition 3 and Theorem 3, as in Couchot, Theorem 3.4, p. 6.
 
 ## Related results
 
