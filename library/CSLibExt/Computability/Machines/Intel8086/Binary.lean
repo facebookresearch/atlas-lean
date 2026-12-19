@@ -7,14 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-The fixed image in `bytes` is derived from `sectorlisp.S` (jart/sectorlisp).
-Public source commit: 162c845c1dc3d0ac445951b6ef5af9f660682143.
-Source:
-https://github.com/jart/sectorlisp/blob/162c845c1dc3d0ac445951b6ef5af9f660682143/sectorlisp.S
+Portions of this file are adapted from:
 
-The adapted portion is the fixed 512-byte image; the Lean definitions and
-proofs are original formalization by jcguu95, aided by Muse Spark and Codex.
-The assembly copyright and permission notice is reproduced verbatim below.
+`bin/sectorlisp.bin` (jart/sectorlisp, commit 162c845c1dc3d0ac445951b6ef5af9f660682143),
+built from `sectorlisp.S` by the repository's Makefile:
+Copyright 2020 Justine Alexandra Roberts Tunney, Copyright 2021 Alain Greppin,
+Copyright 2022 Hikaru Ikuta; some size optimisations by Peter Ferrie.
+Licensed under the ISC License
+(https://github.com/jart/sectorlisp/blob/162c845c1dc3d0ac445951b6ef5af9f660682143/LICENSE);
+the original notice follows.
+
+The copied binary's SHA-256 is 0d6ad163e77e89de7d0cc2eaa95136545bb28724165c60f71305a81335ead953.
 
 /*-*- mode:unix-assembly; indent-tabs-mode:t; tab-width:8; coding:utf-8     -*-│
 │ vi: set noet ft=asm ts=8 tw=8 fenc=utf-8                                 :vi │
@@ -40,8 +43,6 @@ The assembly copyright and permission notice is reproduced verbatim below.
 -/
 module
 
-public import Std
-
 /-!
 # Sector Lisp fixed binary image
 
@@ -52,10 +53,7 @@ Original formalization by jcguu95.
 -/
 @[expose] public section
 
-namespace Domains.SectorLisp.Binary
-
-set_option maxRecDepth 4096
-set_option maxHeartbeats 1000000
+namespace Cslib.Machines.Intel8086.Binary
 
 /-- The fixed 512-byte Sector Lisp image. -/
 def bytes : List Nat := [
@@ -93,38 +91,128 @@ def bytes : List Nat := [
   0x45, 0x43, 0x54, 0x4f, 0x52, 0x4c, 0x49, 0x53, 0x50, 0x00, 0x20, 0x76, 0x32, 0x20, 0x55, 0xaa
 ]
 
-def sha256 : String := "0d6ad163e77e89de7d0cc2eaa95136545bb28724165c60f71305a81335ead953"
-
+/-- Offset of the label `_start` in the pinned `bin/sectorlisp.bin` identified above. -/
 def bootOffset : Nat := 0
+/-- Offset of the label `start` in the pinned `bin/sectorlisp.bin` identified above. -/
 def startOffset : Nat := 6
+/-- Offset of the label `begin` in the pinned `bin/sectorlisp.bin` identified above. -/
 def beginOffset : Nat := 55
+/-- Offset of the label `main` in the pinned `bin/sectorlisp.bin` identified above. -/
 def mainOffset : Nat := 67
+/-- Offset of the label `Gc` in the pinned `bin/sectorlisp.bin` identified above. -/
 def gcOffset : Nat := 304
+/-- Offset of the label `Eval` in the pinned `bin/sectorlisp.bin` identified above. -/
 def evalOffset : Nat := 409
+/-- Offset of the label `Evlis` in the pinned `bin/sectorlisp.bin` identified above. -/
 def evlisOffset : Nat := 223
+/-- Offset of the label `Apply` in the pinned `bin/sectorlisp.bin` identified above. -/
 def applyOffset : Nat := 334
+/-- Offset of the label `Pairlis` in the pinned `bin/sectorlisp.bin` identified above. -/
 def pairlisOffset : Nat := 344
+/-- Offset of the label `Assoc` in the pinned `bin/sectorlisp.bin` identified above. -/
 def assocOffset : Nat := 374
+/-- Offset of the label `Cons` in the pinned `bin/sectorlisp.bin` identified above. -/
 def consOffset : Nat := 240
+/-- Offset of the label `Car` in the pinned `bin/sectorlisp.bin` identified above. -/
 def carOffset : Nat := 385
+/-- Offset of the label `Cdr` in the pinned `bin/sectorlisp.bin` identified above. -/
 def cdrOffset : Nat := 384
+/-- Offset of the label `Read` in the pinned `bin/sectorlisp.bin` identified above. -/
 def readOffset : Nat := 182
+/-- Offset of the label `PrintObject` in the pinned `bin/sectorlisp.bin` identified above. -/
 def printObjectOffset : Nat := 170
+/-- Offset of the label `Builtin` in the pinned `bin/sectorlisp.bin` identified above. -/
 def builtinOffset : Nat := 251
+/-- Offset of the label `Intern` in the pinned `bin/sectorlisp.bin` identified above. -/
 def internOffset : Nat := 189
+/-- Offset of the label `GetToken` in the pinned `bin/sectorlisp.bin` identified above. -/
 def getTokenOffset : Nat := 86
+/-- Offset of the label `Evcon` in the pinned `bin/sectorlisp.bin` identified above. -/
 def evconOffset : Nat := 390
 
+-- Reducing the complete 512-element image needs a larger recursion limit.
+set_option maxRecDepth 4096 in
+/-- The image occupies one 512-byte boot sector. -/
 theorem size : bytes.length = 512 := by decide
+-- Reducing the complete 512-element image needs a larger recursion limit.
+set_option maxRecDepth 4096 in
+/-- Every stored natural number represents a byte. -/
 theorem byte_range : ∀ b ∈ bytes, b < 256 := by decide
+/-- The initial NIL and T atom encodings at `_start`. -/
 theorem boot_prefix : bytes.take 6 = [0x4e, 0x49, 0x4c, 0, 0x54, 0] := by decide
+-- Reducing the complete 512-element image needs a larger recursion limit.
+set_option maxRecDepth 4096 in
+/-- The final two bytes are the BIOS boot signature. -/
 theorem boot_signature : bytes.drop 510 = [0x55, 0xaa] := by decide
+/-- The complete entry sequence of `Cons`, ending in RET. -/
 theorem cons_bytes : (bytes.drop consOffset).take 11 =
     [0x87, 0xf9, 0x89, 0x0d, 0x89, 0x01, 0x8d, 0x4d, 0x04, 0x97, 0xc3] := by decide
+/-- The initial comparison and conditional branch at `Gc`. -/
 theorem gc_bytes : (bytes.drop gcOffset).take 4 = [0x39, 0xd7, 0x72, 0xc5] := by decide
+/-- The initial test and NIL branch at `Eval`. -/
 theorem eval_bytes : (bytes.drop evalOffset).take 4 = [0x85, 0xc0, 0x74, 0x37] := by decide
+/-- The initial scan and comparison sequence of `Assoc`. -/
 theorem assoc_bytes : (bytes.drop assocOffset).take 13 =
     [0x89, 0xd6, 0x8b, 0x3c, 0x8b, 0x30, 0xaf, 0x75, 0xf9, 0x3c, 0xaf, 0x8b, 0x05] := by decide
+/-- The `Cdr` entry falls through to the load and RET at `Car`. -/
 theorem cdr_bytes : (bytes.drop cdrOffset).take 4 = [0xaf, 0x8b, 0x05, 0xc3] := by decide
 
-end Domains.SectorLisp.Binary
+/-- The first 6 bytes at the pinned `_start` label. -/
+theorem boot_bytes : (bytes.drop bootOffset).take 6 = [0x4e, 0x49, 0x4c, 0x0, 0x54, 0x0] := by decide
+
+/-- The first 5 bytes at the pinned `start` label. -/
+theorem start_bytes : (bytes.drop startOffset).take 5 = [0xea, 0x37, 0x0, 0xc0, 0x7] := by decide
+
+/-- The first 4 bytes at the pinned `begin` label. -/
+theorem begin_bytes : (bytes.drop beginOffset).take 4 = [0xbc, 0x0, 0x80, 0xe] := by decide
+
+/-- The first 4 bytes at the pinned `main` label. -/
+theorem main_bytes : (bytes.drop mainOffset).take 4 = [0x89, 0xe1, 0xb0, 0xd] := by decide
+
+/-- The first 4 bytes at the pinned `Evlis` label. -/
+theorem evlis_bytes : (bytes.drop evlisOffset).take 4 = [0x85, 0xff, 0x74, 0x16] := by decide
+
+/-- The first 4 bytes at the pinned `Apply` label. -/
+theorem apply_bytes : (bytes.drop applyOffset).take 4 = [0x85, 0xc0, 0x79, 0xa9] := by decide
+
+/-- The first 4 bytes at the pinned `Pairlis` label. -/
+theorem pairlis_bytes : (bytes.drop pairlisOffset).take 4 = [0x85, 0xff, 0x74, 0x38] := by decide
+
+/-- The first 4 bytes at the pinned `Car` label. -/
+theorem car_bytes : (bytes.drop carOffset).take 4 = [0x8b, 0x5, 0xc3, 0x8b] := by decide
+
+/-- The first 4 bytes at the pinned `Read` label. -/
+theorem read_bytes : (bytes.drop readOffset).take 4 = [0xe8, 0x9d, 0xff, 0x3c] := by decide
+
+/-- The first 4 bytes at the pinned `PrintObject` label. -/
+theorem printObject_bytes : (bytes.drop printObjectOffset).take 4 = [0x85, 0xf6, 0x78, 0xcc] := by decide
+
+/-- The first 4 bytes at the pinned `Builtin` label. -/
+theorem builtin_bytes : (bytes.drop builtinOffset).take 4 = [0x3d, 0x32, 0x0, 0x77] := by decide
+
+/-- The first 4 bytes at the pinned `Intern` label. -/
+theorem intern_bytes : (bytes.drop internOffset).take 4 = [0x51, 0x89, 0xfd, 0x29] := by decide
+
+/-- The first 4 bytes at the pinned `GetToken` label. -/
+theorem getToken_bytes : (bytes.drop getTokenOffset).take 4 = [0x89, 0xcf, 0x88, 0xd0] := by decide
+
+/-- The first 4 bytes at the pinned `Evcon` label. -/
+theorem evcon_bytes : (bytes.drop evconOffset).take 4 = [0x57, 0x8b, 0x35, 0xad] := by decide
+
+/-- The far jump at `start` encodes the offset of `begin` in little-endian order. -/
+theorem start_jump_target :
+    bytes[startOffset]? = some 0xea ∧
+    bytes[startOffset + 1]? = some (beginOffset % 256) ∧
+    bytes[startOffset + 2]? = some (beginOffset / 256) := by decide
+
+/-- The CALL at `Read` has displacement −99 and targets `GetToken`. -/
+theorem read_call_target :
+    (bytes.drop readOffset).take 3 = [0xe8, 0x9d, 0xff] ∧
+    (readOffset : Int) + 3 - 99 = (getTokenOffset : Int) := by decide
+
+/-- The SCASW at `Cdr` falls through into the load at `Car`. -/
+theorem cdr_car_fallthrough :
+    carOffset = cdrOffset + 1 ∧ bytes[cdrOffset]? = some 0xaf ∧
+    (bytes.drop carOffset).take 3 = [0x8b, 0x05, 0xc3] := by decide
+
+end Cslib.Machines.Intel8086.Binary
