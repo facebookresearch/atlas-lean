@@ -29,7 +29,7 @@ variable {V E : Type*} [Fintype V] [DecidableEq V] [DecidableEq E]
 
 /-- **Even endpoint incidence.** Count both endpoint occurrences of each selected edge label.
 The set is even if every vertex count is even. A loop adds two to its vertex count; parallel
-edges are separate labels. Orienting either end first makes no difference to this predicate.
+edges are separate labels.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Algorithm 2.39, p. 31, samples a cut on a loopless graph. This incidence convention for
@@ -38,10 +38,10 @@ def EvenSet (u v : E → V) (T : Finset E) : Prop := ∀ x,
   Even ((T.filter (fun e ↦ u e = x)).card + (T.filter (fun e ↦ v e = x)).card)
 
 /-- **Parity of the two endpoint labels.** A Boolean vertex labeling cuts an edge exactly
-when the two endpoint bits differ. The two global complementary labelings give the same cut.
+when the two endpoint bits differ.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4, Algorithm 3.16, p. 60, uses independent vertex bits. This map records one bit per labeled
+§3.4.2, Algorithm 3.16, p. 60, uses independent vertex bits. This map records one bit per labeled
 edge. -/
 def cut (u v : E → V) (x : V → Bool) (e : E) := x (u e) ^^ x (v e)
 
@@ -63,7 +63,7 @@ commutative ring; probabilities use the usual real normalization. No connectedne
 or loop exclusion is necessary.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Algorithm 2.39, p. 31; §3.4, Algorithm 3.16, p. 60, choose uniform vertex bits. The
+§2.3.4, Algorithm 2.39, p. 31; §3.4.2, Algorithm 3.16, p. 60, choose uniform vertex bits. The
 higher signed moments and even-incidence criterion are proved here. -/
 theorem moment (R : Type*) [CommRing R] (u v : E → V) (T : Finset E) [Decidable (EvenSet u v T)] :
     (∑ x : V → Bool, ∏ e ∈ T, (if cut u v x e then (-1:R) else 1)) =
@@ -85,11 +85,10 @@ theorem moment (R : Type*) [CommRing R] (u v : E → V) (T : Finset E) [Decidabl
 /-- **Product expansion for edge observables.** For a finite vertex set, a finite labeled
 edge set $S$, and coefficients in a commutative ring, weight each edge by $a_e+b_e$ if its
 endpoints agree and $a_e-b_e$ otherwise. Summing the product over every vertex labeling kills
-all terms except those choosing $b_e$ on an even-incidence subset. Thus this one multivariate
-identity describes arbitrary simultaneous restrictions, not just the expected cut size.
+all terms except those choosing $b_e$ on an even-incidence subset.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4, Algorithm 3.16, p. 60, assigns each vertex its own coin. The even-subset expansion is
+§3.4.2, Algorithm 3.16, p. 60, assigns each vertex its own coin. The even-subset expansion is
 derived here from that sampling law. -/
 theorem expansion {R : Type*} [CommRing R] (u v : E → V) (S : Finset E) (a b : E → R)
     [DecidablePred (EvenSet u v)] :
@@ -166,7 +165,7 @@ of vertex labelings. After multiplication by $2^{|S|}$ that common count is $2^{
 the number of even-incidence subsets of $S$. This includes isolated vertices and empty $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4, Algorithm 3.16, p. 60, describes the vertex-bit construction. The parity tests and common
+§3.4.2, Algorithm 3.16, p. 60, describes the vertex-bit construction. The parity tests and common
 multiplicity for partially specified cuts are proved here. -/
 theorem realize (u v : E → V) (S : Finset E) (b : E → Bool) [DecidablePred (EvenSet u v)] :
     let ok := ∀ T ⊆ S, EvenSet u v T → Even (T.filter fun e ↦ b e).card
@@ -200,11 +199,10 @@ omit [DecidableEq E] in
 /-- **Exactly when edge indicators are jointly fair and independent.** For a finite vertex
 set and a fixed finite edge set $S$, every one of the $2^{|S|}$ prescribed edge patterns
 has probability $2^{-|S|}$ under independent fair vertex bits if and only if $S$ contains
-no nonempty even-incidence subset. Equivalently, this tests every choice of up to $k$ labels
-for $k$-wise independence without any assumption of simplicity.
+no nonempty even-incidence subset. The $k$-wise version is `order`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.4, Algorithm 3.16, p. 60, uses uniform vertex bits. The characterization of uniform joint edge
+§3.4.2, Algorithm 3.16, p. 60, uses uniform vertex bits. The characterization of uniform joint edge
 patterns is proved here, not asserted by the algorithm. -/
 theorem independent_iff (u v : E → V) (S : Finset E) :
     (∀ b : E → Bool, 2^S.card * (univ.filter fun x : V → Bool ↦ ∀ e ∈ S, cut u v x e = b e).card =
@@ -236,10 +234,9 @@ theorem independent_iff (u v : E → V) (S : Finset E) :
 
 omit [DecidableEq E] in
 /-- **First order at which fair edge bits can fail.** For a finite vertex set, a finite
-labeled edge set $S$, and an integer $k$, every selection of at most $k$ edges has the iid
-fair-bit pattern law exactly when $S$ has no nonempty even-incidence subset of size at most
-$k$. In particular, a single loop obstructs one-wise fairness and a repeated nonloop edge
-obstructs two-wise independence when both labels are present.
+labeled edge set $S$, and a natural number $k$, every selection of at most $k$ edges has the
+iid fair-bit pattern law exactly when $S$ has no nonempty even-incidence subset of size at most
+$k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.4.2, Algorithm 3.16, p. 60, draws independent vertex labels. This criterion concerns
