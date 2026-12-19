@@ -7,4 +7,5 @@ The joint embedding and joint homomorphism properties of hereditary classes give
 - [Joint embedding for hereditary graph classes is undecidable](joint-embedding-for-hereditary-graph-classes.md)
 - [Joint homomorphism for hereditary graph classes is undecidable](joint-homomorphism-for-hereditary-graph-classes.md)
 - [Joint embedding for 3-dimensional permutation classes is undecidable](joint-embedding-for-3-dimensional-permutation.md)
-- [Joint embedding for universal Horn sentences is undecidable](joint-embedding-for-universal-horn-sentences-is.md)
+- [Universality of context-free grammars reduces to joint embedding for universal Horn sentences](cfg-universality-reduces-to-joint-embedding.md)
+- [Joint embedding for universal Horn sentences is undecidable](joint-embedding-universal-horn-sentences-undecidable.md)
