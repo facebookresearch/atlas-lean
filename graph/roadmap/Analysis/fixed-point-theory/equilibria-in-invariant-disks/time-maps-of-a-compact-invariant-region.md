@@ -1,20 +1,10 @@
 # Time maps of a compact invariant region
 
-Let $f$ be a $C^1$ autonomous vector field on an open subset $M$ of $\mathbb R^n$, with maximal flow $\Phi$. Fix $\sigma\in\{-1,1\}$ and a compact subset $C\subset M$. Suppose that for each $p\in C$, the trajectory $\Phi(\sigma t,p)$ stays in $C$ for $t\ge0$ for as long as it exists. Then that trajectory exists for every $t\ge0$. For each such $t$, the map $p\mapsto\Phi(\sigma t,p)$ is a continuous self-map of $C$.
+Let $M$ be a boundaryless Hausdorff $C^1$ manifold modelled on a real Banach space, and let $f$ be a $C^1$ vector field on $M$, with maximal flow $\Phi$. Fix $\sigma\in\{-1,1\}$ and a compact subset $C\subset M$. Suppose that for each $p\in C$, the trajectory $\Phi(\sigma t,p)$ stays in $C$ for $t\ge0$ for as long as it exists. Then that trajectory exists for every $t\ge0$. For each such $t$, the map $p\mapsto\Phi(\sigma t,p)$ is a continuous self-map of $C$.
 
-## Depends on
+## Remarks
 
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Maximal MFlow](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
-- [Maximal MIntegral Curve Domain](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mintegral-curve-domain.md)
-- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-
-## Proof depends on
-
-- [Escape lemma, forward in time](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-ge-maximal-mintegral-curve-not-me.md)
-- [Escape lemma, backward in time](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-le-maximal-mintegral-curve-not-me.md)
-- [The flow is continuous](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/continuous-on-maximal-mflow.md)
+The source's claims beyond the statement above. The source works with a $C^k$ vector field on an open subset $M$ of $\mathbb R^n$, whose maximal flow $\Phi$ is $C^k$ on its open domain (Teschl, 2012, Section 6.2, Theorem 6.1, p. 189).
 
 ## Sources
 
