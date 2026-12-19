@@ -20,10 +20,7 @@ The series converges in the norm of $H_0$. If the range of $A$ is dense, these s
 - [Orthonormal expansion in a finite span](../../../../../LinearAlgebra/matrix-decompositions/arnoldi-and-lanczos-iterations/eq-sum-inner-smul-of-mem-span.md): expand the projected vector; orthogonality of the residual identifies its coefficients with those of the original vector.
 - [Distance to a subspace as the norm of the projection residual](../../../../hilbert-spaces/derivatives-of-the-norm/inf-dist-eq-norm-sub-star-projection.md): the finite Fourier projection is a nearest point, as needed for the dense-range conclusion.
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md): let $P_n$ be the projection onto the span through $u_n$. Symmetry gives $P_nAg=AP_ng$. On the residual complement the restricted norm is $|\alpha_{n+1}|$ whenever there is a next vector. Thus $\|Ag-P_nAg\|\le |\alpha_{n+1}|\,\|g\|$; if the restriction has become zero, the error vanishes. For dense range, first approximate a general vector by a range vector and then by a finite eigenvector sum. The nearest-point property gives convergence of its Fourier projections.
-
-## Expansion
-
-Attach inheritance of compactness and symmetry by restriction to the closed invariant complements after (5.41), a verification posed to the reader on p. 151.
+- [Compact symmetric restriction to an eigenvector complement](compact-symmetric-restriction-to-eigenvector-complements.md)
 
 ## Related topics
 
