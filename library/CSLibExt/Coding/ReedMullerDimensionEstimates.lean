@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Coding.ReedMullerGeneralDimension
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
@@ -24,21 +25,14 @@ Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §9.4, Proposition 9.4.5, pp. 182–184. The book bounds the exponent
 count and gives a polynomial comparison with universal constants. Here the half-integer bounds
-are expressed without rounding and the comparison uses different constants.
+are expressed without rounding and the comparison uses different constants. The count is
+`Cslib.CodingTheory.ReedMuller.reducedMonomialCount` from
+`CSLibExt.Coding.ReedMullerGeneralDimension`.
 -/
 
-namespace MathlibExt.Combinatorics.Coding
+namespace Cslib.CodingTheory.ReedMuller
 
 open Finset
-
-/-- **Bounded exponent count.** For natural $q,m,r$, count the $m$-tuples of exponents
-with natural entries less than $q$ and sum at most $r$. An entry is represented by `Fin q`.
-
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §9.4, (9.5), p. 181 and Proposition 9.4.5, p. 182. -/
-@[expose] public def boundedExponentCount (q m r : ℕ) : ℕ :=
-  #{a : Fin m → Fin q | ∑ i, (a i).val ≤ r}
 
 private lemma slack_card (m r : ℕ) :
     ((univ : Finset (Fin (m + 1))).piAntidiag r).card = (m + r).choose r := by
@@ -46,9 +40,9 @@ private lemma slack_card (m r : ℕ) :
     Fintype.card_fin, show m + 1 + r - 1 = m + r by omega]
 
 private lemma upper (q m r : ℕ) :
-    boundedExponentCount q m r ≤ min (q ^ m) ((m + r).choose r) := by
+    reducedMonomialCount q m r ≤ min (q ^ m) ((m + r).choose r) := by
   apply le_min
-  · simpa only [boundedExponentCount, card_univ, Fintype.card_fun, Fintype.card_fin] using
+  · simpa only [reducedMonomialCount, card_univ, Fintype.card_fun, Fintype.card_fin] using
       card_filter_le univ (fun a : Fin m → Fin q ↦ ∑ i, (a i).val ≤ r)
   · let f (a : Fin m → Fin q) : Fin (m + 1) → ℕ :=
       Fin.cons (r - ∑ i, (a i).val) (fun i ↦ (a i).val)
@@ -62,8 +56,8 @@ private lemma upper (q m r : ℕ) :
     exact h.trans_eq (slack_card m r)
 
 -- Reflection exchanges the vectors above the cut with a subset of the complementary cut.
-private lemma box_split (q m r : ℕ) : q ^ m ≤ boundedExponentCount q m r +
-    boundedExponentCount q m (m * (q - 1) - r) := by
+private lemma box_split (q m r : ℕ) : q ^ m ≤ reducedMonomialCount q m r +
+    reducedMonomialCount q m (m * (q - 1) - r) := by
   let deg (a : Fin m → Fin q) := ∑ i, (a i).val
   let flip (a : Fin m → Fin q) (i : Fin m) := (a i).rev
   have hs (a : Fin m → Fin q) : deg (flip a) + deg a = m * (q - 1) := by
@@ -84,26 +78,26 @@ private lemma box_split (q m r : ℕ) : q ^ m ≤ boundedExponentCount q m r +
   exact hcard.symm.le.trans (Nat.add_le_add_left hle _)
 
 private lemma high_half {q m r : ℕ} (hr : m * (q - 1) ≤ 2 * r) :
-    q ^ m ≤ 2 * boundedExponentCount q m r := by
-  have hmono : boundedExponentCount q m (m * (q - 1) - r) ≤ boundedExponentCount q m r :=
+    q ^ m ≤ 2 * reducedMonomialCount q m r := by
+  have hmono : reducedMonomialCount q m (m * (q - 1) - r) ≤ reducedMonomialCount q m r :=
     card_le_card fun a ha ↦ mem_filter.mpr ⟨mem_univ _,
       (mem_filter.mp ha).2.trans (show m * (q - 1) - r ≤ r by omega)⟩
   have := box_split q m r
   omega
 
 private lemma count_mono_base {q Q : ℕ} (hq : q ≤ Q) (m r : ℕ) :
-    boundedExponentCount q m r ≤ boundedExponentCount Q m r := by
+    reducedMonomialCount q m r ≤ reducedMonomialCount Q m r := by
   apply card_le_card_of_injOn (fun a i ↦ Fin.castLE hq (a i))
   · intro a ha; exact mem_filter.mpr ⟨mem_univ _, (mem_filter.mp ha).2⟩
   · intro a _ b _ hab
     exact funext fun i ↦ Fin.castLE_injective hq (congrFun hab i)
 
 private lemma choose_le_count {q : ℕ} (hq : 2 ≤ q) (m r : ℕ) :
-    m.choose r ≤ boundedExponentCount q m r := by
+    m.choose r ≤ reducedMonomialCount q m r := by
   let f (s : Finset (Fin m)) (i : Fin m) : Fin q :=
     ⟨if i ∈ s then 1 else 0, by split <;> omega⟩
   rw [show m.choose r = ((univ : Finset (Fin m)).powersetCard r).card by simp]
-  unfold boundedExponentCount
+  unfold reducedMonomialCount
   apply card_le_card_of_injOn f
   · intro s hs
     have h := (mem_powersetCard.mp hs).2
@@ -115,8 +109,9 @@ private lemma choose_le_count {q : ℕ} (hq : 2 ≤ q) (m r : ℕ) :
 
 /-- **Upper and lower estimates for bounded exponent vectors.** Take an alphabet of integer size
 $q≥2$, a positive dimension $m$
-and $r≥0$, let $K$ count the vectors in $\{0,\ldots,q-1\}^m$ of sum at most $r$, and
-write $U(t)=\min(q^m,\binom{m+t}{t})$. Then $K≤U(r)$. When $2r≥m(q-1)$, both $q^m/2$
+and $r≥0$, let $K$ be `reducedMonomialCount q m r`, the number of vectors in
+$\{0,\ldots,q-1\}^m$ of sum at most $r$, and write $U(t)=\min(q^m,\binom{m+t}{t})$. Then
+$K≤U(r)$. When $2r≥m(q-1)$, both $q^m/2$
 and $\max(0,q^m-U(\max(0,m(q-1)-r)))$ are lower bounds on $K$. When $2r<m(q-1)$, the lower
 bounds are $\binom mr$ and $\lfloor(2r+m)/m\rfloor^m/2$. The halves in the statement
 are expressed by doubling $K$, so no rounding weakens them.
@@ -125,7 +120,7 @@ Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §9.4, Proposition 9.4.5, pp. 182–184 (bounds on the count). -/
 public theorem boundedExponentCount_estimates {q m : ℕ} (hq : 2 ≤ q) (hm : 1 ≤ m) (r : ℕ) :
-    let K := boundedExponentCount q m r
+    let K := reducedMonomialCount q m r
     let U := fun t ↦ min (q ^ m) ((m + t).choose t)
     K ≤ U r ∧ (m * (q - 1) ≤ 2 * r → q ^ m ≤ 2 * K ∧ q ^ m - U (m * (q - 1) - r) ≤ K) ∧
       (2 * r < m * (q - 1) → m.choose r ≤ K ∧ ((2 * r + m) / m) ^ m ≤ 2 * K) := by
@@ -205,8 +200,9 @@ private lemma choose_block_bound {m r s : ℕ} (hs : 0 < s) (hr : r ≤ m * s) :
 
 /-- **Polynomial comparison of the explicit exponent-count bounds.** Take an alphabet of integer
 size $q≥2$, a positive dimension $m$
-and $r≥0$, let $K$ count the exponent tuples of length $m$, entries below $q$, and sum at most
-$r$. Put $U(t)=\min(q^m,\binom{m+t}{t})$. Define $B$, twice the lower estimate, as
+and $r≥0$, let $K$ be `reducedMonomialCount q m r`, the number of exponent tuples of length
+$m$, entries below $q$, and sum at most $r$. Put $U(t)=\min(q^m,\binom{m+t}{t})$. Define $B$,
+twice the lower estimate, as
 $\max(q^m,2\max(0,q^m-U(\max(0,m(q-1)-r))))$ if $2r≥m(q-1)$, and as
 $\max(2\binom mr,\lfloor(2r+m)/m\rfloor^m)$ otherwise. For the half-integer $L=B/2$ the three
 bounds are $L≤K≤U(r)≤8L^3$.
@@ -220,7 +216,7 @@ public theorem boundedExponentBounds_polynomial {q m : ℕ} (hq : 2 ≤ q) (hm :
     let U := fun t ↦ min (q ^ m) ((m + t).choose t)
     let B := if m * (q - 1) ≤ 2 * r then max (q ^ m) (2 * (q ^ m - U (m * (q - 1) - r)))
       else max (2 * m.choose r) (((2 * r + m) / m) ^ m)
-    B ≤ 2 * boundedExponentCount q m r ∧ boundedExponentCount q m r ≤ U r ∧ U r ≤ B ^ 3 := by
+    B ≤ 2 * reducedMonomialCount q m r ∧ reducedMonomialCount q m r ≤ U r ∧ U r ≤ B ^ 3 := by
   intro U B
   obtain ⟨hu, hhi, hlo⟩ := boundedExponentCount_estimates hq hm r
   refine ⟨?_, hu, ?_⟩
@@ -257,4 +253,4 @@ public theorem boundedExponentBounds_polynomial {q m : ℕ} (hq : 2 ≤ q) (hm :
            _ = (s ^ m) ^ 3 := by rw [← mul_pow]; ring
            _ ≤ _ := Nat.pow_le_pow_left (le_max_right ..) _
 
-end MathlibExt.Combinatorics.Coding
+end Cslib.CodingTheory.ReedMuller
