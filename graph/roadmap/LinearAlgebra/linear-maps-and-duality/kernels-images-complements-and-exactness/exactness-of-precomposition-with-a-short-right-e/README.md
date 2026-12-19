@@ -4,8 +4,8 @@ Let $A\xrightarrow{f}B\xrightarrow{g}C$ be exact at $B$ over a commutative ring 
 
 ## Idea
 
-A map out of $B$ factors through $C$ exactly when it kills the kernel of $g$. Exactness identifies that kernel with the image of $f$.
+A map out of $B$ factors through $C$ exactly when it kills the kernel of $g$. Exactness identifies that kernel with the image of $f$. This gives the forward implication in [Hom detects exact sequences ending in a surjection](../hom-detects-exactness/exact-and-surjective-iff-forall-lcomp.md); the converse tests exactness by varying the target module.
 
 ## Statements
 
-- [Factoring a map through a quotient](factoring-a-map-through-a-quotient.md) (`LinearMap.exact_lcomp_of_exact_of_surjective`)
+- [Factoring a map through a quotient](factoring-a-map-through-a-quotient.md)

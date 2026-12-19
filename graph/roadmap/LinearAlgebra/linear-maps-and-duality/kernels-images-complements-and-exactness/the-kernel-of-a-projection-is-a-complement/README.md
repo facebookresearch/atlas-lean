@@ -8,4 +8,4 @@ Subtract the projected part of a vector from the vector. The remainder lies in t
 
 ## Statements
 
-- [Splitting off a submodule by a retraction](splitting-off-a-submodule-by-a-retraction.md) (`LinearMap.isCompl_of_proj`)
+- [Splitting off a submodule by a retraction](splitting-off-a-submodule-by-a-retraction.md)

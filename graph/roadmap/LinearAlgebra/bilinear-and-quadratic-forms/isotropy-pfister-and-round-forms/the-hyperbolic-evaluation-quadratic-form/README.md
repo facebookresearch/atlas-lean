@@ -8,4 +8,4 @@ Scaling both entries gives two scalar factors, hence a quadratic rather than lin
 
 ## Statements
 
-- [Evaluating a pair of dual and primal vectors](evaluating-a-pair-of-dual-and-primal-vectors.md) (`QuadraticForm.dualProd`)
+- [Evaluating a pair of dual and primal vectors](evaluating-a-pair-of-dual-and-primal-vectors.md)

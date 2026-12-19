@@ -8,7 +8,7 @@ Checking the whole identity reduces to checking entries of the matrix of the for
 
 ## Statements
 
-- [A basis-pair criterion for conjugate symmetry](a-basis-pair-criterion-for-conjugate-symmetry.md) (`LinearMap.isSymm_iff_basis`)
+- [A basis-pair criterion for conjugate symmetry](a-basis-pair-criterion-for-conjugate-symmetry.md)
 
 ## In Mathlib
 

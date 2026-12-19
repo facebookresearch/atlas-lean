@@ -4,8 +4,8 @@ For a linear endomorphism of a module over a semiring, its fixed submodule consi
 
 ## Idea
 
-Linearity makes every linear combination of fixed vectors fixed. In contrast, the fixed set of a general nonlinear map need not be a submodule.
+Over a ring, to find the fixed vectors of an endomorphism $f$, solve $(f-\mathrm{id})(v)=0$, where $\mathrm{id}$ is the identity map. Thus the fixed submodule can be computed as a kernel.
 
 ## Statements
 
-- [Vectors left unchanged by a linear map](vectors-left-unchanged-by-a-linear-map.md) (`LinearMap.fixedSubmodule`)
+- [Vectors left unchanged by a linear map](vectors-left-unchanged-by-a-linear-map.md)

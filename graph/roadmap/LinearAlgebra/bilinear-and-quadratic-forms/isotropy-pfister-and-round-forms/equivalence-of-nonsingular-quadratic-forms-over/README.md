@@ -8,4 +8,4 @@ After diagonalization, nonzero scalar factors can be removed by taking square ro
 
 ## Statements
 
-- [Classification on a fixed finite-dimensional space](classification-on-a-fixed-finite-dimensional-spa.md) (`QuadraticForm.equivalent_of_isAlgClosed`)
+- [Classification on a fixed finite-dimensional space](classification-on-a-fixed-finite-dimensional-spa.md)

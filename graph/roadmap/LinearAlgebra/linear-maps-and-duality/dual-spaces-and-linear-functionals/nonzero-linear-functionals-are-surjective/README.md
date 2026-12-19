@@ -8,4 +8,4 @@ If one input has nonzero image, that scalar can be inverted. Rescaling the input
 
 ## Statements
 
-- [A surjectivity criterion over a division semiring](a-surjectivity-criterion-over-a-division-semirin.md) (`LinearMap.surjective_iff_ne_zero`)
+- [A surjectivity criterion over a division semiring](a-surjectivity-criterion-over-a-division-semirin.md)

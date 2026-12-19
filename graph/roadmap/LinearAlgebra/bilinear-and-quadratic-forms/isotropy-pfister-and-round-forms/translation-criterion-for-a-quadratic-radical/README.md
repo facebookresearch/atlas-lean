@@ -1,6 +1,6 @@
 # Translation criterion for a quadratic radical
 
-For a quadratic map $Q:M\to P$ of modules over a commutative ring, a vector $v$ is in the radical if and only if $Q(v)=0$ and $Q(v+w)=Q(w)$ for every $w\in M$.
+Let $Q:M\to P$ be a quadratic map of modules over a commutative ring. Its radical is the submodule of vectors $v$ with $Q(v)=0$ and $Q(v+w)-Q(v)-Q(w)=0$ for every $w\in M$. A vector $v$ lies in this radical if and only if $Q(v)=0$ and $Q(v+w)=Q(w)$ for every $w\in M$.
 
 ## Idea
 
@@ -8,4 +8,4 @@ A radical vector is invisible not only when evaluated by itself but also when ad
 
 ## Statements
 
-- [Recognizing the radical of a quadratic map](recognizing-the-radical-of-a-quadratic-map.md) (`QuadraticMap.mem_radical_iff'`)
+- [Recognizing the radical of a quadratic map](recognizing-the-radical-of-a-quadratic-map.md)
