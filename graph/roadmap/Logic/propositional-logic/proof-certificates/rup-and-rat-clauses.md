@@ -16,7 +16,7 @@ its literals.
 
 ## Depends on
 
-- [Satisfiability of a CNF formula](../conjunctive-normal-form/cnfsat.md)
+- [Satisfiability of a CNF formula](../normal-forms-and-cnf-transformations/conjunctive-normal-form/cnfsat.md)
 
 ## Sources
 

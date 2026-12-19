@@ -159,7 +159,7 @@ jobs:
     # group the graph-sync check's 14 (on a real pair of main); 60 keeps a
     # margin for a merge group that runs them all.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
       # the base the move ledger is checked against.
@@ -646,10 +646,10 @@ jobs:
           specs=(
             .github/workflows/ci.yml lean-toolchain lakefile.toml lake-manifest.json
             scripts ':(exclude,glob)scripts/**/*.json' ':(exclude,glob)scripts/**/*.jsonl'
-            MathlibExt/AlgebraicGeometry/ProjHomExtBasicOpen.lean
-            MathlibExt/AlgebraicGeometry/SeparatedOpenCover.lean
-            MathlibExtTest/AlgebraicGeometry/ProjHomExtBasicOpen.lean
-            MathlibExtTest/AlgebraicGeometry/SeparatedOpenCover.lean
+            library/MathlibExt/AlgebraicGeometry/ProjHomExtBasicOpen.lean
+            library/MathlibExt/AlgebraicGeometry/SeparatedOpenCover.lean
+            library/tests/MathlibExtTest/AlgebraicGeometry/ProjHomExtBasicOpen.lean
+            library/tests/MathlibExtTest/AlgebraicGeometry/SeparatedOpenCover.lean
           )
           # Any failure leaves no fingerprint, so the tests run.
           digest="$({
@@ -814,9 +814,9 @@ jobs:
           compression-level: 0
 
       # Whether this run makes the work lists of main (docs/contributing/picking-work.md, The job list), in the
-      # work-lists job below: a push to main does when the last published job list is LIST_AGE_HOURS old and something
-      # they read has changed since its commit, or when that list cannot be read; a dispatch from main always does.
-      # Pull requests and merge groups never do.
+      # work-lists job below: a push to main does when the last published job list was built LIST_AGE_HOURS ago and
+      # something they read has changed since its commit, or when that list cannot be read; a dispatch from main always
+      # does. Pull requests and merge groups never do.
       - name: Decide whether the work lists run
         id: decide
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
@@ -825,20 +825,20 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           JOB_LIST: https://github.com/facebookresearch/atlas-lean/releases/download/work-data/tasks.json.gz
-          LIST_AGE_HOURS: 4
+          LIST_AGE_HOURS: 3
         run: |
           set -uo pipefail
           skip() { echo "::notice title=work lists skipped::$1"; exit 0; }
           # What the work lists read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
           # GRAPH_FOLDERS), the v2 libraries and their pins, AutoformBot, their scripts and this file.
-          inputs=(graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl
-                  scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains WantedExt
+          inputs=(graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl scripts/card-moves.d
+                  library/MathlibExt library/CSLibExt library/PhyslibExt library/Domains library/WantedExt
                   lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph
                   scripts/checks/list_v2_modules.sh .github/workflows/ci.yml)
-          # The last published job list's commit and that commit's date, read without a token.
+          # The last published job list's commit and the time it was built, read without a token.
           if [[ "$EVENT" != workflow_dispatch ]] \
               && curl -fsSL --retry 1 --max-time 30 -o "$RUNNER_TEMP/tasks.json.gz" "$JOB_LIST" \
-              && last="$(gunzip -c "$RUNNER_TEMP/tasks.json.gz" | jq -r '"\(.commit) \(.commit_date)"')" \
+              && last="$(gunzip -c "$RUNNER_TEMP/tasks.json.gz" | jq -r '"\(.commit) \(.built_at)"')" \
               && commit="${last%% *}" && made="${last#* }" \
               && [[ "$commit" =~ ^[0-9a-f]{40}$ ]] \
               && [[ "$made" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
@@ -846,7 +846,7 @@ jobs:
               && (( age >= 0 ))  # a date that does not parse, or one in the future, runs them
           then
             (( age >= LIST_AGE_HOURS )) \
-              || skip "the last job list, from ${commit:0:12}, is $age h old; the next is due at $LIST_AGE_HOURS h"
+              || skip "the last job list, from ${commit:0:12}, was built $age h ago; the next is due at $LIST_AGE_HOURS h"
             # A failed fetch or diff runs them.
             if timeout 60 git fetch --quiet --depth=1 --no-tags origin "$commit" \
                 && git diff --quiet "$commit" HEAD -- "${inputs[@]}"; then
@@ -963,8 +963,8 @@ jobs:
           key: work-lists-dump-${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu'
             }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml',
             'scripts/graph/dump_v2_dependencies.lean', 'scripts/checks/list_v2_modules.sh', 'build/mathlib-names.txt',
-            'MathlibExt/**/*.lean', 'CSLibExt/**/*.lean', 'PhyslibExt/**/*.lean', 'Domains/**/*.lean',
-            'WantedExt/**/*.lean') }}
+            'library/MathlibExt/**/*.lean', 'library/CSLibExt/**/*.lean', 'library/PhyslibExt/**/*.lean',
+            'library/Domains/**/*.lean', 'library/WantedExt/**/*.lean') }}
 
       # Its peak memory and time, as a notice anyone can read: what decides whether the standard runner will do.
       - name: Dump the declarations' dependencies

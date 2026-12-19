@@ -14,6 +14,7 @@
 - [Vanishing of closed-path integrals in the presence of a primitive](closed-path-integrals-of-a-function-with-a-primitive.md)
 - [A primitive constructed from vanishing closed-path integrals](primitive-from-vanishing-closed-path-integrals.md)
 - [A primitive constructed from integrals over polygonal paths](primitive-from-vanishing-polygonal-integrals.md)
+- [Upper arc integrals and branch choices](upper-arc-integrals-and-branch-choices/README.md)
 - [Change of variables in a complex line integral](curve-integral-map-eq-comp-mul-deriv.md)
 - [The reciprocal function has no antiderivative on an annulus](not-exists-has-deriv-at-inv-on-annulus.md)
 - [Cauchy's estimate for the coefficients of the Cauchy power series](norm-cauchy-power-series-le.md)
