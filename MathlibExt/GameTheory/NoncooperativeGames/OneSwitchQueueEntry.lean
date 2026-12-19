@@ -16,12 +16,17 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.OneSwitchQueueEntry
 
-/-- **Continuation bill at two queues.** Their quoted waits before a public update
-are $A,B$. Exactly one queue advances: the first by $a$ with probability $b/(a+b)$,
-the second by $b$ otherwise. Thus their expected advances are the same. The customer
-can stay with its initial desk or pay a fee $f$ to switch once after the update.
-Each minimum compares the remaining wait with the rival's wait plus the fee.
-Any elapsed time common to both choices is omitted.
+/-- **Continuation bill at two queues.** For real $a, b, f, A, B$, the bill of starting at
+the first desk (`true`) is
+$(b\min(A - a, B + f) + a\min(A, B - b + f))/(a + b)$, and that of starting at the second
+desk (`false`) is $(b\min(B, A - a + f) + a\min(B - b, A + f))/(a + b)$. Both are $0$ when
+$a + b = 0$.
+
+When $a, b \ge 0$ and $a + b > 0$, the bill is the expected remaining wait plus any fee
+paid. The quoted waits at the first and second desks are $A$ and $B$. After the quotes,
+exactly one queue advances: the first by $a$ with probability $b/(a + b)$, the second by
+$b$ otherwise. The customer then either stays or pays $f$ to switch once, whichever costs
+less. Elapsed time common to both choices is omitted.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, compares continuation
@@ -30,23 +35,29 @@ def bill (a b f A B : ℝ) (first : Bool) :=
   (if first then b * min (A - a) (B + f) + a * min A (B - b + f)
    else b * min B (A - a + f) + a * min (B - b) (A + f)) / (a + b)
 
-/-- **The shorter quoted wait need not be the best initial choice.** Assume $0<a<b$,
-a positive transfer fee, and initial waits at least their own single advance.
-The first desk is uniquely best precisely when $A-B<T$, where
-$T=\max(0,a-af/b)$; equality gives indifference and above $T$ the second desk
-is uniquely best. Consequently the ordinary ordering works for every feasible
-pair of quotes exactly for fees at least $b$. When the fee is smaller the first
-desk can be strictly worse by its standing quote yet strictly better to enter.
+/-- **The shorter quoted wait need not be the best initial choice.** Let $a$ and $b$ be
+the advances of the first and second queues, with $0 < a < b$. Let $f > 0$ be the transfer
+fee, and let $A$ and $B$ be the quoted waits at the first and second desks, as in `bill`.
+The bill of the first desk is `bill a b f A B true`, and that of the second is
+`bill a b f A B false`. A desk is uniquely best when its bill is strictly smaller than the
+other's. Let $T = \max(0, a - af/b)$. For all real $A$ and $B$:
+- the first desk is uniquely best exactly when $A - B < T$;
+- the two bills are equal exactly when $A - B = T$;
+- the second desk is uniquely best exactly when $A - B > T$.
+
+Now restrict to quotes with $A \ge a$ and $B \ge b$. The equivalence "the first desk is
+uniquely best if and only if $A < B$" holds for all such quotes exactly when $f \ge b$.
+Some such quotes with $B < A$ make the first desk uniquely best exactly when $f < b$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, supplies backward
 comparison. The queue threshold and its strict reversal window are derived here. -/
 theorem entry (a b f : ℝ) (ap : 0 < a) (ab : a < b) (fp : 0 < f) :
     let T := max 0 (a - a * f / b)
-    (∀ A B : ℝ, a≤A → b≤B →
-      (bill a b f A B true<bill a b f A B false ↔ A - B<T) ∧
-      (bill a b f A B true=bill a b f A B false ↔ A - B=T) ∧
-      (bill a b f A B false<bill a b f A B true ↔ T<A - B)) ∧
+    (∀ A B : ℝ,
+      (bill a b f A B true < bill a b f A B false ↔ A - B < T) ∧
+      (bill a b f A B true = bill a b f A B false ↔ A - B = T) ∧
+      (bill a b f A B false < bill a b f A B true ↔ T < A - B)) ∧
       ((∀ A B : ℝ, a≤A → b≤B → (bill a b f A B true<bill a b f A B false ↔ A<B)) ↔ b≤f) ∧
       ((∃ A B : ℝ, a≤A ∧ b≤B ∧ B<A ∧ bill a b f A B true<bill a b f A B false) ↔ f<b) := by
   intro T; have bp := ap.trans ab; have den : 0<a + b := by linarith
@@ -107,7 +118,7 @@ theorem entry (a b f : ℝ) (ap : 0 < a) (ab : a < b) (fp : 0 < f) :
   have rev : f<b → ∃ A B : ℝ, a≤A ∧ b≤B ∧ B<A ∧ bill a b f A B true<bill a b f A B false := by
     intro l; have p : 0<T := lt_of_le_of_ne tn (fun e => (not_le_of_gt l) (t0.mp e.symm))
     exact ⟨b + T / 2, b, by linarith, le_rfl, by linarith, (eqs _ _).1.mpr (by linarith)⟩
-  refine ⟨fun A B _ _ => eqs A B,⟨?_, ?_⟩,⟨?_, rev⟩⟩
+  refine ⟨fun A B => eqs A B,⟨?_, ?_⟩,⟨?_, rev⟩⟩
   · intro all; by_contra! low; obtain ⟨A, B, aa, bb, c, s⟩ := rev low
     exact (not_lt_of_ge c.le) ((all A B aa bb).1 s)
   · intro high A B _ _; rw [(eqs _ _).1, t0.mpr high]; exact sub_neg
