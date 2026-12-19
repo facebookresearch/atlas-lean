@@ -11,6 +11,7 @@ Extensions and complements (Schur–Zassenhaus), splitting of extensions, homolo
 - [Finiteness of extensions by lattices](finiteness-of-extensions-by-lattices/README.md)
 - [Homology of finitely generated metabelian groups](homology-of-finitely-generated-metabelian-groups/README.md)
 - [Integrable groups](integrable-groups/README.md)
+- [Low-degree cohomology and extensions with abelian kernel](group-cohomology-low-degree/README.md)
 - [Ranks in elementary abelian extensions](ranks-in-elementary-abelian-extensions/README.md)
 - [Relation modules of finite groups](relation-modules-of-finite-groups/README.md)
 - [Self-extensions of groups](self-extensions-of-groups/README.md)
@@ -24,3 +25,4 @@ Extensions and complements (Schur–Zassenhaus), splitting of extensions, homolo
 - [Vanishing of `H^1` for `SL(2, F)` on trace-zero matrices in characteristic 3](subsingleton-h1-special-linear-group-fin.md)
 - [H1 vanishing](subsingleton-of-is-unit-card.md)
 - [Continuous bounded cohomology](continuous-bounded-cohomology/README.md)
+- [Morphisms of group extensions](hom/README.md)
