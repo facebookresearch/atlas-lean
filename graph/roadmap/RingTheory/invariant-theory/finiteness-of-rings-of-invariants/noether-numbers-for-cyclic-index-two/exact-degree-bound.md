@@ -23,9 +23,11 @@ $$
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md) gives the coefficient field; [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md) describes the algebraically closed setting used in §2 of the cited paper.
+- [Field](../../../../Algebra/rings-and-fields/field.md) gives the coefficient field, and [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) the hypothesis on $F$ used in §2 of the cited paper.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the condition that the characteristic of $F$ is zero or a prime not dividing $|G|$.
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) and the group action $G\to\mathrm{GL}(V)$ described in [Semisimple representation](../../../../RepresentationTheory/representations-of-groups/semisimple-representations/semisimple-representation.md) specify which representations enter the supremum.
 - [The fixed subring of a group action](../../invariants-of-finite-groups/fixed-subring.md) is taken in the symmetric algebra on the linear dual $V^*$ with its induced action.
+- [The symmetric algebra of a semimodule](../../../../LinearAlgebra/multilinear-algebra/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md), for $\operatorname{Sym}_F(V^*)$.
 - [Ideal of a ring](../../../commutative-rings/ideal.md) applies to the positive-degree ideal $R_+$; its $(k+1)$st power is spanned by products of $k+1$ positive-degree invariants.
 - [Quotient module](../../../../Algebra/modules/quotient-module.md) and [Quotient Grading](../../../commutative-rings/homogeneous-ideals-and-their-radicals/quotient-grading.md) describe the graded factor space whose highest nonzero degree is used in §2, pp. 2–3.
 - [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) and [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md) give the group hypothesis; [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) gives the construction in the second exceptional family.
