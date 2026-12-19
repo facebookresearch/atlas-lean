@@ -5,6 +5,7 @@ Closed forms for series in powers of sin, cos or tan, central binomial series in
 - [Arcsine series and central binomial sums](arcsine-series-and-central-binomial-sums/README.md)
 - [Arctangent sums and series](arctangent-sums-and-series/README.md)
 - [Central binomial series in trigonometric arguments](central-binomial-series-in-trigonometric-argumen/README.md)
+- [Maclaurin series for trigonometric functions](maclaurin-series-for-trigonometric-functions/README.md)
 - [Partial-fraction series over odd integers](partial-fraction-series-over-odd-integers/README.md)
 - [Power series in sin x and tan x](power-series-in-sin-x-and-tan-x/README.md)
 - [Series from Nörlund's digamma identity](series-from-n-rlund-s-digamma-identity/README.md)
