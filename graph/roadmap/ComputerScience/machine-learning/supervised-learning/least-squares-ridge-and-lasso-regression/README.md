@@ -69,8 +69,8 @@
 
 - [Linear least squares](../../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/README.md)
 - [QR factorization](../../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/README.md)
-- [Tikhonov regularization](../../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/README.md)
-- [First-order conditions for convexity and optimality](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/README.md)
+- [Tikhonov regularization](../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/README.md)
+- [First-order conditions for convexity and optimality](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/README.md)
 - [Gradient descent](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/README.md): the convergence rates of first-order methods applied to these convex objectives.
 - [Matrix decompositions and linear systems](../../../../LinearAlgebra/matrix-decompositions/README.md)
 - [Hilbert projection theorem](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/README.md): the least-squares fit is the orthogonal projection of the response onto the column space of the design.
