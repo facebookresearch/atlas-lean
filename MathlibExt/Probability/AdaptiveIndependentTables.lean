@@ -77,8 +77,7 @@ on tables is represented by finite atom masses. -/
 @[expose] public noncomputable def mass (p : (I → A) → ℚ) (P : (I → A) → Prop) : ℚ := by
   classical exact ∑ f ∈ univ.filter P, p f
 
-/-- **Truly uniform table law.** Give each of the $|A|^{|I|}$ functions the same mass;
-the nonempty answer alphabet permits even the empty input set, with its single table.
+/-- **Truly uniform table law.** Give each of the $|A|^{|I|}$ functions mass $1/|A|^{|I|}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72, requires uniform joint values at distinct fixed inputs. The
@@ -98,9 +97,9 @@ public def KWise (k : ℕ) (p : (I → A) → ℚ) : Prop := (∀ f, 0 ≤ p f) 
   ∀ (S : Finset I), S.card ≤ k → ∀ u : I → A,
     mass p (fun f ↦ ∀ i ∈ S, f i = u i) = 1 / (Fintype.card A : ℚ) ^ S.card
 
-/-- **All-table sampling has every fixed-coordinate marginal.** Any prescription on $s$
-distinct indices of a finite table leaves $|A|^{|I|-s}$ completions. Thus the uniform table
-law satisfies the marginal definition for every natural budget $k$.
+/-- **All-table sampling has every fixed-coordinate marginal.** For every $k$, the uniform law
+has nonnegative masses and gives every prescription on a set $S$ of at most $k$ inputs mass
+$|A|^{-|S|}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72, prescribes fixed-coordinate laws. Here the comparator's
@@ -215,8 +214,8 @@ public theorem observation {k : ℕ} {p : (I → A) → ℚ} (hp : KWise k p) (t
   exact (transcript hp t l b hb).trans (transcript (uniform_wise k) t l b hb).symm
 
 omit [DecidableEq I] [Fintype I] [Fintype A] in
-/-- **Consistency test for a log.** Over a nonempty finite answer alphabet, a proposed
-sequence of input/answer pairs extends to a table exactly when all repeated inputs carry
+/-- **Consistency test for a log.** Over a nonempty answer alphabet, a finite list
+of input/answer pairs extends to a function exactly when all repeated inputs carry
 the same answer. The separate requirement that a log follow the tree is not imposed here.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -234,8 +233,7 @@ public theorem consistent (l : List (I × A)) :
     simpa [f, hi] using h (i, hi.choose) hi.choose_spec (i, a) ha rfl
 
 /-- **Even-parity word law.** At $k+1$ binary positions (bits in $\mathbb F_2$), assign
-twice the all-table uniform mass to words of even parity and zero to odd words. An unqueried
-bit will balance every prescription on at most $k$ coordinates, including $k=0$.
+twice the all-table uniform mass to words of even parity and zero to odd words.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Proposition 3.33, p. 72, uses a polynomial construction. This different parity family is
