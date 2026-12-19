@@ -137,9 +137,11 @@ public instance instFiniteAcyclicOrientation [Finite V] : Finite G.AcyclicOrient
   change Finite {D : Digraph V // _}; infer_instance
 
 /-- **A single polynomial counts proper colorings and reciprocally counts weak pairs.**
-For every finite simple graph there is a polynomial over the rationals whose evaluations
-at nonnegative integers count proper colorings and whose signed evaluations at their
-negatives count weakly compatible coloring–orientation pairs. This includes zero colors.
+Let $G$ be a simple graph on a finite vertex type $V$. There is a polynomial $R$ with rational
+coefficients such that, for every nonnegative integer $m$, $R(m)$ is the number of proper
+colorings of $G$ with colors in `Fin m`, and, for every nonnegative integer $q$,
+$(-1)^{|V|}R(-q)$ is the number of pairs of an acyclic orientation of $G$ and a map
+$V\to$ `Fin q` that never decreases along its arcs. Both statements include $0$.
 
 Source: O. Bernardi and P. Nadeau, *Combinatorial reciprocity for the chromatic polynomial
 and the chromatic symmetric function*, [§1 and §4.1, Proposition 4.1](https://arxiv.org/pdf/1904.01262#page=7),
@@ -166,11 +168,12 @@ public theorem exists_chromatic_reciprocal_polynomial [Fintype V] (G : SimpleGra
     rw [eval_mul, eval_C, eval_comp, eval_neg, eval_X, neg_neg, ← mul_assoc, square,
       one_mul, direct]
 
-/-- **Stanley's chromatic reciprocity theorem.** For a finite simple graph on $n$ vertices,
-let $P$ be its chromatic polynomial, specified by the counts of proper colorings with each
-positive palette size. At every nonnegative integer $q$, $(-1)^nP(-q)$ counts pairs of an
-acyclic orientation and a weakly increasing $q$-coloring along its arcs. The latter coloring
-need not be proper.
+/-- **Stanley's chromatic reciprocity theorem.** Let $G$ be a simple graph on a finite vertex
+type $V$ with $n$ vertices, and let $P$ be any polynomial with integer coefficients such that,
+for every positive integer $m$, $P(m)$ is the number of proper colorings of $G$ with colors in
+`Fin m`. Then for every nonnegative integer $q$, zero included, $(-1)^nP(-q)$ is the number of
+pairs of an acyclic orientation of $G$ and a map $V\to$ `Fin q` that never decreases along
+its arcs. The latter map need not be a proper coloring.
 
 Sources:
 - R. P. Stanley, *Acyclic orientations of graphs* (1973),
@@ -201,10 +204,10 @@ public theorem chromatic_reciprocity [Fintype V] (P : ℤ[X])
   rw [← eq, ← Int.cast_natCast (R := ℚ) q, ← Int.cast_neg, transfer] at val
   exact_mod_cast val
 
-/-- **Acyclic orientations from the chromatic polynomial at minus one.** The number of
-acyclic orientations of a finite simple graph is $(-1)^{|V|}P(-1)$, where $P$ is the
-polynomial counting its proper colorings. Each orientation has just one coloring with
-one weakly compatible color.
+/-- **Acyclic orientations from the chromatic polynomial at minus one.** Let $G$ be a simple
+graph on a finite vertex type $V$, and let $P$ be any polynomial with integer coefficients
+such that, for every positive integer $m$, $P(m)$ is the number of proper colorings of $G$
+with colors in `Fin m`. Then $(-1)^{|V|}P(-1)$ is the number of acyclic orientations of $G$.
 
 Source: O. Bernardi and P. Nadeau, *Combinatorial reciprocity for the chromatic polynomial
 and the chromatic symmetric function*, [§4.1, Proposition 4.1, p. 7](https://arxiv.org/pdf/1904.01262#page=7),
@@ -297,10 +300,11 @@ private def fiberEquiv {q : ℕ} (f : V → Fin q) : Fiber (G := G) f ≃ blocks
   right_inv os := by
     funext i; apply Subtype.ext; ext x y; exact sameArc os x.prop y.prop
 
-/-- **Orientations compatible with a fixed coloring.** For any map to ordered colors,
-acyclic orientations under which colors never decrease correspond bijectively to independent
-choices of acyclic orientations within its monochromatic induced graphs. Between different
-colors the edge direction is forced; inside a color class it need not be.
+/-- **Orientations compatible with a fixed coloring.** Let $G$ be a simple graph on any vertex
+type $V$, finite or not, let $q$ be a nonnegative integer and let $f$ be a map from $V$ to the
+ordered palette `Fin q`. The acyclic orientations of $G$ along whose arcs $f$ never decreases
+are in bijection with the families, indexed by the colors $i$ in `Fin q`, of acyclic
+orientations of the induced subgraphs of $G$ on the classes $f^{-1}(i)$.
 
 Source: O. Bernardi and P. Nadeau, *Combinatorial reciprocity for the chromatic polynomial
 and the chromatic symmetric function*, [§4.1, explanation after Proposition 4.1, pp. 7–8](https://arxiv.org/pdf/1904.01262#page=7),
@@ -318,9 +322,14 @@ private def swapColor {q : ℕ} :
   right_inv _ := rfl
 
 open Classical in
-/-- **Negative chromatic evaluations as a sum over color classes.** For a finite simple
-graph, the signed evaluation at $-q$ is a sum over all maps to $q$ colors. Each map contributes
-the product of the numbers of acyclic orientations of its monochromatic induced graphs.
+/-- **Negative chromatic evaluations as a sum over color classes.** Let $G$ be a simple graph
+on a finite vertex type $V$, and let $P$ be any polynomial with integer coefficients such that,
+for every positive integer $m$, $P(m)$ is the number of proper colorings of $G$ with colors in
+`Fin m`. Then for every nonnegative integer $q$, zero included, $(-1)^{|V|}P(-q)$ is the sum,
+over all maps $f:V\to$ `Fin q`, of the product over the colors $i$ in `Fin q` of the number of
+acyclic orientations of the induced subgraph of $G$ on $f^{-1}(i)$. A color unused by $f$ gives
+the graph on no vertices, which has exactly one acyclic orientation, so it contributes a
+factor of one.
 
 Source: O. Bernardi and P. Nadeau, *Combinatorial reciprocity for the chromatic polynomial
 and the chromatic symmetric function*, [Theorem 1.1, $i=0$, p. 1 and §4.1, p. 7](https://arxiv.org/pdf/1904.01262#page=1),
