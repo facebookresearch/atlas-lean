@@ -12,7 +12,8 @@ That is, retaining indices $0\le e<L$ leaves an error bounded by a constant time
 
 ## Expansion
 
-Establish the polynomial-in-$\lambda$ amplitude reduction for the local angular integral in the proof of Theorem 10.15 (p. 318).
+
+The normal-first contour integral reduces exactly to an angular integral with amplitude polynomial in $\lambda$. The remaining step is to apply the Gaussian saddle expansion to each fixed coefficient of that polynomial and collect the powers of $\lambda$ with an additive remainder bound.
 
 ## Depends on
 
@@ -23,6 +24,7 @@ Establish the polynomial-in-$\lambda$ amplitude reduction for the local angular 
 
 - [Normal torus integral at transverse poles](normal-torus-integral-at-transverse-poles.md)
 - [Gaussian expansion at a complex stationary saddle](../smooth-point-asymptotics/complex-stationary-saddle-expansion.md)
+- [Polynomial angular amplitude at a partial intersection](polynomial-angular-amplitude-at-a-partial-intersection.md)
 
 ## Sources
 
