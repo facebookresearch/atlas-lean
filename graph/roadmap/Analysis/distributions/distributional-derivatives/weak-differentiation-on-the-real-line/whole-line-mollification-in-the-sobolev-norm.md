@@ -29,7 +29,7 @@ There also exist smooth, compactly supported functions $h_n$ on $\mathbb R$ with
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): differentiation under the integral in (10.28).
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): differentiation under the integral in (10.28).
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): differentiating the smooth kernel gives (10.28).
 - [Affine precomposition of a test function](../../test-function-pullbacks/affine-precomp.md): for fixed $x$ the reflected translate $y\mapsto\rho_\varepsilon(x-y)$ is a test function for the weak derivative in Theorem 10.19.
 

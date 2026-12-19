@@ -14,6 +14,7 @@ Consequently, for any regular asymptotically normal estimator with asymptotic co
 
 ## Depends on
 
+- [Parametric submodels, tangent space, and pathwise differentiability](parametric-submodels-and-semiparametric-tangent-space.md)
 - [Efficient influence function as the orthogonal projection onto the tangent space](efficient-influence-function-projection.md)
 
 ## Proof depends on
