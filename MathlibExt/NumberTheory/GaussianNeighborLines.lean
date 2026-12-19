@@ -14,7 +14,7 @@ import Mathlib.LinearAlgebra.Prod
 import Mathlib.Tactic.FieldSimp
 
 /-!
-# Gaussian directions fixed by complex multiplication at a prime
+# Lines stable under the quarter turn
 
 ## References
 
@@ -79,7 +79,7 @@ For a field $K$, each line in $K^2$ stable under $(x,y)\mapsto(-y,x)$ has a uniq
 $c\in K$ with $c^2=-1$, and its points are exactly $(x,cx)$ for $x\in K$. Conversely each
 such slope gives a stable line, including in characteristic two.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 22](https://math.mit.edu/classes/18.783/2025/LectureNotes22.pdf), Fall 2025, Theorem 22.5, p. 3, for the stable-sublattice criterion. The coordinate bijection is derived here for the Gaussian action. -/
+Source: derived here; motivated by the stable-sublattice criterion in the proof of Theorem 22.5 of A. Sutherland, [*18.783 Elliptic Curves*, Lecture 22](https://math.mit.edu/classes/18.783/2025/LectureNotes22.pdf), Fall 2025, p. 3. -/
 public theorem quarter_turn_stable_lines {K : Type*} [Field K] :
     ∃ e : {r : K // r ^ 2 = -1} ≃ {L : Submodule K (K × K) // Module.finrank K L = 1 ∧
         ∀ v ∈ L, (-v.2, v.1) ∈ L}, ∀ r x y, (x, y) ∈ (e r).1 ↔ y = r.1 * x :=
@@ -88,15 +88,13 @@ public theorem quarter_turn_stable_lines {K : Type*} [Field K] :
 private lemma twoCount : ((Finset.univ : Finset (ZMod 2)).filter fun x => x^2 = -1).card = 1 := by
   decide
 
-/-- **Prime directions in the Gaussian lattice stable under multiplication by the imaginary unit.**
-Let $p$ be prime. On $\mathbb Z[i]/p\mathbb Z[i]\cong\mathbb F_p^2$, multiplication by $i$
-is $(x,y)\mapsto(-y,x)$. Its invariant one-dimensional subspaces are exactly the graphs
-$y=cx$ for $c^2=-1$. They correspond to the $i$-stable index-$p$ neighbors of the Gaussian
-lattice by inverse image modulo $p$. There is one direction for $p=2$, two for
-$p\equiv1\pmod4$, and none for $p\equiv3\pmod4$. This counts lines, not distinct $j$-values.
+/-- **Quarter-turn stable lines over a prime field.**
+Let $p$ be prime. The number of one-dimensional $\mathbb F_p$-subspaces of $\mathbb F_p^2$
+that are stable under $(x,y)\mapsto(-y,x)$ is $1$ if $p=2$, $2$ if $p\equiv1\pmod4$, and $0$
+otherwise.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 22](https://math.mit.edu/classes/18.783/2025/LectureNotes22.pdf), Fall 2025, proof of Theorem 22.5, p. 3. The Gaussian coordinate parametrization and count are derived here. -/
-public theorem gaussian_cm_stable_neighbor_lines (p : ℕ) [hp : Fact p.Prime] :
+Source: derived here; motivated by the case $D=-4$ of the count of index-$\ell$ sublattices in the proof of Theorem 22.5 of A. Sutherland, [*18.783 Elliptic Curves*, Lecture 22](https://math.mit.edu/classes/18.783/2025/LectureNotes22.pdf), Fall 2025, p. 3. -/
+public theorem card_quarterTurn_stable_lines_zmod (p : ℕ) [hp : Fact p.Prime] :
     Nat.card {L : Submodule (ZMod p) (ZMod p × ZMod p) // Module.finrank (ZMod p) L = 1 ∧
       ∀ v ∈ L, (-v.2, v.1) ∈ L} = if p = 2 then 1 else if p % 4 = 1 then 2 else 0 := by
   classical

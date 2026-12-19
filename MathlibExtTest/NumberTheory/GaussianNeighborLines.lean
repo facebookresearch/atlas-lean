@@ -10,5 +10,5 @@ module
 
 import MathlibExt.NumberTheory.GaussianNeighborLines
 
-#print axioms GaussianInt.gaussian_cm_stable_neighbor_lines
+#print axioms GaussianInt.card_quarterTurn_stable_lines_zmod
 #print axioms GaussianInt.quarter_turn_stable_lines
