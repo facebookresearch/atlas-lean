@@ -189,8 +189,7 @@ theorem differential (n : ℕ) : (complex L).d n (n + 1) =
 /-- **Transport from a face to the first vertex.**
 Let $c$ be a cochain, $\sigma$ a singular simplex and $d_i$ its $i$-th face inclusion. At the
 first vertex of $\sigma$, the $i$-th coface of $c$ has the value of $c(\sigma d_i)$ at its
-first vertex, transported along the image of any path from $d_i(v_0)$ to $v_0$. When $i=0$
-this goes from $v_1$ back to $v_0$; for $i>0$ one may use the constant path at $v_0$.
+first vertex, transported along the image of any path from $d_i(v_0)$ to $v_0$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.H, pp. 331 and 333, for evaluation of a simplex lift at a vertex and the
@@ -212,8 +211,7 @@ lemma first_retained {n : ℕ} {i : Fin (n + 2)} (hi : i ≠ 0) : face i (first 
 /-- **The alternating coboundary in first-vertex coordinates.**
 For a singular $(n+1)$-simplex $\sigma$, the value of the coboundary of $c$ is the sum over
 faces $i$ of $(-1)^i$ times the first-vertex value of $c(\sigma d_i)$ transported back to
-$\sigma(v_0)$. Any path in the simplex from $d_i(v_0)$ to $v_0$ gives the same term. Only the
-zeroth face changes the vertex, from $v_1$ to $v_0$.
+$\sigma(v_0)$. Any path in the simplex from $d_i(v_0)$ to $v_0$ gives the same term.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.H, pp. 331 and 333, for the first-vertex convention for lifts and the usual
