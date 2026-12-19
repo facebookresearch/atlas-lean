@@ -39,8 +39,9 @@ variable (K : ℕ → HomologicalComplex C c)
     p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n)
 
 include b s hs hpX hδ
-/-- A zero-preserving coefficient functor sends the actual recursive component
-section to a section of the corresponding component of its mapped difference. -/
+/-- A zero-preserving coefficient functor sends the recursive component
+section to a section of the corresponding component of its mapped difference.
+-/
 theorem splitSequentialComplexProductTermSection_map_comp_difference (i : ι) :
     F.map (splitSequentialComplexProductTermSection K s p hpX i) ≫
         ((F.mapHomologicalComplex c).map δ).f i = 𝟙 (F.obj (p.pt.X i)) := by
@@ -50,8 +51,9 @@ theorem splitSequentialComplexProductTermSection_map_comp_difference (i : ι) :
     splitSequentialComplexProductTermSection_comp_difference K b s hs p hpX δ hδ i,
     F.map_id]
 
-/-- The mapped product-difference morphism is epic because its actual component
-sections are preserved by the coefficient functor. -/
+/-- The mapped product-difference morphism is epic because its component
+sections are preserved by the coefficient functor.
+-/
 theorem splitSequentialComplexProductDifference_map_epi :
     Epi ((F.mapHomologicalComplex c).map δ) := by
   constructor
@@ -75,8 +77,9 @@ section AbelianTarget
 
 variable [Abelian D]
 
-/-- In an Abelian target, the mapped actual product difference has its native
-short-exact kernel sequence. Degreewise sections supply epimorphy of the map. -/
+/-- In an Abelian target, the mapped product difference has its short-exact kernel sequence.
+Degreewise sections supply epimorphy of the map.
+-/
 theorem sequentialComplexProductDifference_map_kernelSequence_shortExact
     (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (K : ℕ → HomologicalComplex C c)

@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Toskua. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 module
 
@@ -10,12 +12,12 @@ public import Mathlib.CategoryTheory.Subobject.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Kernels
 
 /-!
-# A finite subobject quotient from an actual mono and epi
+# A subobject quotient from a monomorphism and epimorphism
 
-For an actual mono i : B ⟶ A and an actual epi p : B ⟶ Z, the quotient of
-the represented copy of B by the represented copy of kernel p is canonically Z.
-The representative isomorphisms and both cokernel universal properties construct
-the isomorphism. No quotient-comparison isomorphism is supplied as an input.
+Let i : B ⟶ A be a monomorphism and p : B ⟶ Z an epimorphism in an
+abelian category. The quotient of the subobject represented by i by the
+subobject represented by kernel.ι p ≫ i is isomorphic to Z. The
+isomorphism respects the projection induced by p.
 -/
 
 @[expose] public noncomputable section
@@ -28,15 +30,10 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- The represented kernel quotient is the actual codomain of the epimorphism.
-
-Let i : B ⟶ A be monic and p : B ⟶ Z be epic in an abelian category C.
-Let h be the actual subobject inclusion mk(kernel.ι p ≫ i) ≤ mk i, obtained
-for example from the factor kernel.ι p. The constructed typed isomorphism is
-cokernel(Subobject.ofLE (mk(kernel.ι p ≫ i)) (mk i) h) ≅ Z.
-
-Hypotheses: actual Mono i, Epi p and the displayed subobject relation only.
-Source: native underlyingIso/ofLE, cokernel.mapIso and epiIsCokernelOfKernel.
+/-- Let C be abelian, let i : B ⟶ A be monic and p : B ⟶ Z be epic,
+and let h : Subobject.mk (kernel.ι p ≫ i) ≤ Subobject.mk i.
+For l = Subobject.ofLE (Subobject.mk (kernel.ι p ≫ i)) (Subobject.mk i) h,
+this is an isomorphism cokernel l ≅ Z.
 -/
 def monoEpiSubobjectQuotientIso {A B Z : C} (i : B ⟶ A) [Mono i] (p : B ⟶ Z) [Epi p]
     (h : Subobject.mk (kernel.ι p ≫ i) ≤ Subobject.mk i) :
@@ -62,16 +59,13 @@ def monoEpiSubobjectQuotientIso {A B Z : C} (i : B ⟶ A) [Mono i] (p : B ⟶ Z)
   exact e ≪≫ w
 
 
-/-- The finite quotient isomorphism respects the original epimorphism.
-
-For an actual mono i : B ⟶ A and epi p : B ⟶ Z in an abelian category C,
-let l be the represented kernel inclusion specified by h. The constructed iso χ
-satisfies cokernel.π l ≫ χ.hom = (Subobject.underlyingIso i).hom ≫ p
-as a morphism from the represented copy of B to Z.
-
-Hypotheses: the same actual mono, epi and native subobject relation as the constructor.
-Source: native cokernel.mapIso projection and IsColimit.fac for the epi/kernel cofork.
+/-- Let i : B ⟶ A be monic and p : B ⟶ Z be epic in an abelian C.
+Let h : Subobject.mk (kernel.ι p ≫ i) ≤ Subobject.mk i and put
+l = Subobject.ofLE (Subobject.mk (kernel.ι p ≫ i)) (Subobject.mk i) h.
+The isomorphism χ : cokernel l ≅ Z satisfies
+cokernel.π l ≫ χ.hom = (Subobject.underlyingIso i).hom ≫ p.
 -/
+set_option backward.isDefEq.respectTransparency.types false in
 theorem monoEpiSubobjectQuotientIso_hom {A B Z : C}
     (i : B ⟶ A) [Mono i] (p : B ⟶ Z) [Epi p]
     (h : Subobject.mk (kernel.ι p ≫ i) ≤ Subobject.mk i) :
@@ -79,7 +73,7 @@ theorem monoEpiSubobjectQuotientIso_hom {A B Z : C}
         (monoEpiSubobjectQuotientIso i p h).hom =
       (Subobject.underlyingIso i).hom ≫ p := by
   dsimp only [monoEpiSubobjectQuotientIso, Iso.trans_hom, cokernel.mapIso_hom]
-  rw [← Category.assoc, cokernel.π_desc, Category.assoc]
+  erw [← Category.assoc, cokernel.π_desc, Category.assoc]
   apply congrArg (fun t => (Subobject.underlyingIso i).hom ≫ t)
   change cokernel.π (kernel.ι p) ≫ (cokernelIsCokernel (kernel.ι p)).desc
     (CokernelCofork.ofπ p (kernel.condition p)) = p

@@ -12,13 +12,13 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Products
 public import Mathlib.CategoryTheory.Preadditive.Basic
 
 /-!
-# Reindexed product differences and actual source squares
+# Reindexed product differences
 
-For an arbitrary index type, a reindexing r and morphisms X(r(a)) → X(a)
-give an actual endomorphism of the chosen product. Its difference from
-identity has the original projection-minus-bond formula. A family map
-intertwining the bonds intertwines these difference operators. Only the
-particular products are required.
+For a family X, a reindexing r, and bond maps X(r(a)) ⟶ X(a), the chosen
+product has a reindexed shift and its difference from the identity. The
+projection formula is projection minus shifted projection followed by
+the bond. A family map intertwining the bonds also intertwines these
+difference operators.
 -/
 
 @[expose] public noncomputable section
@@ -34,15 +34,17 @@ open CategoryTheory CategoryTheory.Limits
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {α : Type w}
 
-/-- The actual reindexed product difference is identity minus the native
-product map whose a-projection uses the r(a)-projection and the bond b(a).
-No kernel, exactness, or invertibility property is part of this definition. -/
+/-- The reindexed product difference is identity minus the product map whose a-projection uses the
+r(a)-projection and the bond b(a).
+No kernel, exactness, or invertibility property is part of this definition.
+-/
 def reindexedDifference (X : α → C) [HasProduct X]
     (r : α → α) (b : ∀ a, X (r a) ⟶ X a) : ∏ᶜ X ⟶ ∏ᶜ X :=
   𝟙 (∏ᶜ X) - Pi.map' r b
 
-/-- Every original projection reads the actual difference as its own
-projection minus the reindexed projection followed by the original bond. -/
+/-- Every projection reads the difference as its own
+projection minus the reindexed projection followed by the bond.
+-/
 @[reassoc]
 lemma reindexedDifference_π (X : α → C) [HasProduct X]
     (r : α → α) (b : ∀ a, X (r a) ⟶ X a) (a : α) :
@@ -51,14 +53,16 @@ lemma reindexedDifference_π (X : α → C) [HasProduct X]
   simp only [reindexedDifference, Preadditive.sub_comp,
     Category.id_comp, Pi.map'_comp_π]
 
-/-- Identity reindexing with identity bonds gives the actual zero operator.
-This also records that the product difference need not be invertible. -/
+/-- Identity reindexing with identity bonds gives the zero operator.
+This also records that the product difference need not be invertible.
+-/
 lemma reindexedDifference_id (X : α → C) [HasProduct X] :
     reindexedDifference X id (fun a => 𝟙 (X a)) = 0 := by
   rw [reindexedDifference, Pi.map'_id_id, sub_self]
 
-/-- A pointwise original square of bonds gives the actual square of product
-differences. The family map is arbitrary and need not be invertible. -/
+/-- A pointwise square of bonds gives the square of product
+differences. The family map is arbitrary and need not be invertible.
+-/
 lemma reindexedDifference_map (X Y : α → C) [HasProduct X] [HasProduct Y]
     (r : α → α) (bX : ∀ a, X (r a) ⟶ X a) (bY : ∀ a, Y (r a) ⟶ Y a)
     (a : ∀ i, X i ⟶ Y i)
@@ -73,8 +77,9 @@ lemma reindexedDifference_map (X Y : α → C) [HasProduct X] [HasProduct Y]
   simp only [reindexedDifference, Preadditive.sub_comp, Preadditive.comp_sub,
     Category.id_comp, Category.comp_id, hshift]
 
-/-- Two successive original bond squares retain their order in the product
-difference rectangle. This uses the actual two family maps and their squares. -/
+/-- Two successive bond squares retain their order in the product
+difference rectangle. This uses the two family maps and their squares.
+-/
 lemma reindexedDifference_map_comp (X Y Z : α → C)
     [HasProduct X] [HasProduct Y] [HasProduct Z]
     (r : α → α) (bX : ∀ i, X (r i) ⟶ X i)

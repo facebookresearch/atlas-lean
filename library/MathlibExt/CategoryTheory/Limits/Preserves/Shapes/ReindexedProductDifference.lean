@@ -14,14 +14,13 @@ public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Mathlib.CategoryTheory.Comma.Arrow
 
 /-!
-# Coefficient comparison of actual product differences
+# Coefficient comparison of reindexed product differences
 
-The native product comparison intertwines an additive functor's image of
-an original difference and the difference of the original mapped bonds.
-The square does not require product preservation. Preserving the one
-original discrete product diagram makes that comparison an isomorphism
-and gives an actual isomorphism of the two arrows. Source maps, arbitrary
-coefficient transformations, and composed functors retain their order.
+The product comparison intertwines an additive functor's image of the
+difference with the difference defined by the mapped bonds. If the functor
+preserves the discrete product diagram, the comparison is an isomorphism.
+The module also gives compatibility with family maps, natural coefficient
+transformations, and composition of functors.
 -/
 
 @[expose] public noncomputable section
@@ -38,16 +37,19 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   {D : Type u₂} [Category.{v₂} D] [Preadditive D]
   {α : Type w}
 
-/-- An additive coefficient maps the original difference to identity minus
-the image of its native shifted product map, before any product comparison. -/
+/-- An additive coefficient maps the difference to identity minus
+the image of its shifted product map, before any product comparison.
+-/
 lemma map_reindexedDifference (H : C ⥤ D) [H.Additive]
     (X : α → C) [HasProduct X] (r : α → α) (b : ∀ a, X (r a) ⟶ X a) :
     H.map (reindexedDifference X r b) =
       𝟙 (H.obj (∏ᶜ X)) - H.map (Pi.map' r b) := by
   rw [reindexedDifference, H.map_sub, H.map_id]
 
-/-- The native product comparison retains the actual mapped shifted bonds.
-It is an ordinary comparison square, with no preservation or isomorphism input. -/
+omit [Preadditive C] [Preadditive D] in
+/-- The product comparison retains the mapped shifted bonds.
+It is an ordinary comparison square, with no preservation or isomorphism input.
+-/
 lemma piComparison_reindexedShift (H : C ⥤ D)
     (X : α → C) [HasProduct X] [HasProduct (fun a => H.obj (X a))]
     (r : α → α) (b : ∀ a, X (r a) ⟶ X a) :
@@ -65,8 +67,9 @@ lemma piComparison_reindexedShift (H : C ⥤ D)
     _ = (piComparison H X ≫ Pi.map' r (fun a => H.map (b a))) ≫ Pi.π _ a := by
       rw [Category.assoc, Pi.map'_comp_π, ← Category.assoc, piComparison_comp_π]
 
-/-- The actual product comparison intertwines the original mapped difference
-with the difference of mapped bonds. Only additivity and the two products occur. -/
+/-- The product comparison intertwines the mapped difference
+with the difference of mapped bonds. Only additivity and the two products occur.
+-/
 lemma piComparison_reindexedDifference (H : C ⥤ D) [H.Additive]
     (X : α → C) [HasProduct X] [HasProduct (fun a => H.obj (X a))]
     (r : α → α) (b : ∀ a, X (r a) ⟶ X a) :
@@ -77,8 +80,10 @@ lemma piComparison_reindexedDifference (H : C ⥤ D) [H.Additive]
     Preadditive.sub_comp, Preadditive.comp_sub, Category.id_comp, Category.comp_id,
     piComparison_reindexedShift H X r b]
 
-/-- Original family maps retain the native coefficient-comparison square.
-The particular source and target products are enough; the map is arbitrary. -/
+omit [Preadditive C] [Preadditive D] in
+/-- Family maps retain the coefficient-comparison square.
+The particular source and target products are enough; the map is arbitrary.
+-/
 lemma piComparison_map (H : C ⥤ D) (X Y : α → C)
     [HasProduct X] [HasProduct Y]
     [HasProduct (fun a => H.obj (X a))] [HasProduct (fun a => H.obj (Y a))]
@@ -97,8 +102,10 @@ lemma piComparison_map (H : C ⥤ D) (X Y : α → C)
     _ = (piComparison H X ≫ Pi.map (fun i => H.map (a i))) ≫ Pi.π _ i := by
       rw [Category.assoc, Pi.map_π, ← Category.assoc, piComparison_comp_π]
 
+omit [Preadditive C] [Preadditive D] in
 /-- An arbitrary coefficient transformation retains product comparison at
-the original product object and each original factor; invertibility is unnecessary. -/
+the product object and each factor; invertibility is unnecessary.
+-/
 lemma piComparison_natTrans {H G : C ⥤ D} (η : H ⟶ G)
     (X : α → C) [HasProduct X]
     [HasProduct (fun a => H.obj (X a))] [HasProduct (fun a => G.obj (X a))] :
@@ -114,9 +121,9 @@ lemma piComparison_natTrans {H G : C ⥤ D} (η : H ⟶ G)
     _ = (piComparison H X ≫ Pi.map (fun a => η.app (X a))) ≫ Pi.π _ a := by
       rw [Category.assoc, Pi.map_π, ← Category.assoc, piComparison_comp_π]
 
-/-- Arbitrary coefficient transformations intertwine the actual
-mapped differences by naturality of each original bond. No component isomorphism
-or exactness condition is assumed. -/
+omit [Preadditive C] in
+/-- Arbitrary coefficient transformations intertwine the mapped differences by naturality of each bond.
+-/
 lemma reindexedDifference_natTrans {H G : C ⥤ D}
     (η : H ⟶ G) (X : α → C)
     [HasProduct (fun a => H.obj (X a))] [HasProduct (fun a => G.obj (X a))]
@@ -128,27 +135,38 @@ lemma reindexedDifference_natTrans {H G : C ⥤ D}
   exact reindexedDifference_map _ _ r _ _ (fun a => η.app (X a))
     (fun a => η.naturality (b a))
 
-/-- Preservation of the actual original discrete product diagram earns an
+/-- Preservation of the discrete product diagram earns an
 isomorphism of the mapped difference arrow and the difference of mapped bonds.
-The isomorphisms come from native product preservation, not from input charts. -/
+The isomorphisms come from product preservation, not from input charts.
+-/
 def preserves_reindexedDifference_arrowIso (H : C ⥤ D) [H.Additive]
     (X : α → C) [HasProduct X] [HasProduct (fun a => H.obj (X a))]
     [PreservesLimit (Discrete.functor X) H]
     (r : α → α) (b : ∀ a, X (r a) ⟶ X a) :
-    Arrow.mk (H.map (reindexedDifference X r b)) ≅
-      Arrow.mk (reindexedDifference (fun a => H.obj (X a)) r (fun a => H.map (b a))) :=
-  Arrow.isoMk (PreservesProduct.iso H X) (PreservesProduct.iso H X)
-    (by simpa only [PreservesProduct.iso_hom] using
-      (piComparison_reindexedDifference H X r b).symm)
+    Arrow.mk (T := D)
+        (H.map (reindexedDifference (C := C) X r b) :
+          H.obj (∏ᶜ X) ⟶ H.obj (∏ᶜ X)) ≅
+      Arrow.mk (T := D)
+        (reindexedDifference (C := D) (fun a => H.obj (X a)) r
+          (fun a => H.map (b a)) :
+          (∏ᶜ fun a => H.obj (X a)) ⟶ (∏ᶜ fun a => H.obj (X a))) :=
+  Arrow.isoMk (PreservesProduct.iso H X) (PreservesProduct.iso H X) (by
+    change (PreservesProduct.iso H X).hom ≫
+        reindexedDifference (C := D) (fun a => H.obj (X a)) r (fun a => H.map (b a)) =
+      H.map (reindexedDifference (C := C) X r b) ≫ (PreservesProduct.iso H X).hom
+    rw [PreservesProduct.iso_hom]
+    exact (piComparison_reindexedDifference H X r b).symm)
 
 variable {E : Type u₃} [Category.{v₃} E]
 
-/-- Two successive coefficient functors retain the actual ordered product
+/-- Two successive coefficient functors retain the ordered product
 comparison. This square uses their three particular products, independently
-of whether either functor preserves the original product. -/
+of whether either functor preserves the product.
+-/
 lemma piComparison_comp_functor (H : C ⥤ D) (G : D ⥤ E)
     (X : α → C) [HasProduct X] [HasProduct (fun a => H.obj (X a))]
-    [HasProduct (fun a => G.obj (H.obj (X a)))] :
+    [HasProduct (fun a => G.obj (H.obj (X a)))]
+    [HasProduct (fun a => (H ⋙ G).obj (X a))] :
     piComparison (H ⋙ G) X =
       G.map (piComparison H X) ≫ piComparison G (fun a => H.obj (X a)) := by
   apply Pi.hom_ext

@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Toskua. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Toskua
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
 -/
 module
 
@@ -10,14 +12,12 @@ public import Mathlib.CategoryTheory.Preadditive.Basic
 public import Mathlib.Tactic.Abel
 
 /-!
-# An explicit section of a sequential product-difference map
+# A section of a sequential product difference
 
-For an actual product cone with its universal property and actual sections of the
-bond maps, a recursive family of morphisms constructs a right inverse of the
-first-minus-shift product map. Every coordinate uses only a finite recursion.
-
-The projection equations specify the original map; its section is derived here.
-No exactness of infinite products, boundedness or replacement isomorphism is used.
+For a limiting sequential fan and sections of its bond maps, a finite
+recurrence defines the coordinates of a section of the first-minus-shift
+operator. The product lift of those coordinates is a right inverse, so
+the difference operator is an epimorphism.
 -/
 
 @[expose] public noncomputable section
@@ -31,28 +31,21 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 
-/-- Recursive coordinates for an actual sequential product section.
-
-Let K : ℕ → C in a preadditive category, let p : Fan K have vertex P = p.pt,
-and write π_n = p.π.app (Discrete.mk n). For actual maps s_n : K_n ⟶ K_{n+1},
-this constructs x_n : P ⟶ K_n by x_0 = 0 and x_{n+1} = (x_n − π_n) ≫ s_n.
-
-Hypotheses: the displayed category, actual cone and maps only.
-Source: finite recursion on the natural-number coordinate.
+/-- Let C be preadditive, K : ℕ → C, and p : Fan K with vertex P.
+Write π_n = p.proj n and let s_n : K_n ⟶ K_(n+1).
+The coordinates x_n : P ⟶ K_n are defined by x_0 = 0 and
+x_(n+1) = (x_n − π_n) ≫ s_n.
 -/
 def splitSequentialProductCoordinate (K : ℕ → C)
     (s : ∀ n : ℕ, K n ⟶ K (n + 1)) (p : Fan K) :
     ∀ n : ℕ, p.pt ⟶ K n
   | 0 => 0
   | n + 1 =>
-    (splitSequentialProductCoordinate K s p n - p.π.app (Discrete.mk n)) ≫ s n
+    (splitSequentialProductCoordinate K s p n - p.proj n) ≫ s n
 
-/-- The initial recursive coordinate is the zero morphism.
-
-For C,K,s,p as above, the typed identity is x_0 = 0 : P ⟶ K_0.
-
-Hypotheses: the preceding actual cone and maps.
-Source: the initial clause of the recursive construction.
+/-- Let K : ℕ → C in a preadditive category, p : Fan K with vertex P,
+and s_n : K_n ⟶ K_(n+1). The recursively defined coordinates satisfy
+x_0 = 0 : P ⟶ K_0.
 -/
 @[simp]
 theorem splitSequentialProductCoordinate_zero (K : ℕ → C)
@@ -60,71 +53,56 @@ theorem splitSequentialProductCoordinate_zero (K : ℕ → C)
     splitSequentialProductCoordinate K s p 0 = 0 :=
   rfl
 
-/-- Each successive coordinate is the original finite recurrence.
-
-For C,K,s,p and n : ℕ as above, the typed identity is
-x_{n+1} = (x_n − π_n) ≫ s_n : P ⟶ K_{n+1}.
-
-Hypotheses: no infinite-product universal property is needed for these coordinates.
-Source: the successor clause of the recursive construction.
+/-- Let K : ℕ → C in a preadditive category, p : Fan K with vertex P,
+π_n = p.proj n, and s_n : K_n ⟶ K_(n+1). For every n : ℕ, the recursive
+coordinates satisfy x_(n+1) = (x_n − π_n) ≫ s_n : P ⟶ K_(n+1).
 -/
 @[simp]
 theorem splitSequentialProductCoordinate_succ (K : ℕ → C)
     (s : ∀ n : ℕ, K n ⟶ K (n + 1)) (p : Fan K) (n : ℕ) :
     splitSequentialProductCoordinate K s p (n + 1) =
-      (splitSequentialProductCoordinate K s p n - p.π.app (Discrete.mk n)) ≫ s n :=
+      (splitSequentialProductCoordinate K s p n - p.proj n) ≫ s n :=
   rfl
 
-/-- The actual product universal property assembles the recursive coordinates.
-
-In the same C,K,s,p context, let hp : IsLimit p be the actual native product
-universal property. This constructs R : P ⟶ P as hp.lift of the fan with
-coordinates x_n. No right-inverse or model-comparison conclusion is an input.
-
-Hypotheses: the actual IsLimit datum hp for the original cone p.
-Source: the native limit lift applied to the recursive coordinate family.
+/-- Let K : ℕ → C in a preadditive category, let p : Fan K have vertex P
+and limiting structure hp, and let s_n : K_n ⟶ K_(n+1).
+The map R : P ⟶ P is the product lift of the recursively defined coordinates
+x_0 = 0 and x_(n+1) = (x_n − p.proj n) ≫ s_n.
 -/
 def splitSequentialProductSection (K : ℕ → C)
     (s : ∀ n : ℕ, K n ⟶ K (n + 1)) (p : Fan K) (hp : IsLimit p) :
     p.pt ⟶ p.pt :=
   hp.lift (Fan.mk p.pt (splitSequentialProductCoordinate K s p))
 
-/-- The assembled section has precisely the constructed coordinates.
-
-For C,K,s,p,hp and n : ℕ as above, the typed result is
-R ≫ π_n = x_n : P ⟶ K_n. This is the original product projection equation.
-
-Hypotheses: the actual product universal property hp.
-Source: IsLimit.fac for the displayed recursive fan.
+/-- Let K : ℕ → C in a preadditive category, let p : Fan K have vertex P
+and limiting structure hp, and let s_n : K_n ⟶ K_(n+1).
+For the recursively defined coordinates x_n and their product lift R,
+R ≫ p.proj n = x_n for every n : ℕ.
 -/
 @[reassoc]
 theorem splitSequentialProductSection_projection (K : ℕ → C)
     (s : ∀ n : ℕ, K n ⟶ K (n + 1)) (p : Fan K) (hp : IsLimit p) (n : ℕ) :
-    splitSequentialProductSection K s p hp ≫ p.π.app (Discrete.mk n) =
+    splitSequentialProductSection K s p hp ≫ p.proj n =
       splitSequentialProductCoordinate K s p n := by
   exact hp.fac (Fan.mk p.pt (splitSequentialProductCoordinate K s p)) (Discrete.mk n)
 
-/-- The recursive section is an actual right inverse of first minus shift.
-
-Let b_n : K_{n+1} ⟶ K_n and s_n : K_n ⟶ K_{n+1} satisfy the actual section
-laws s_n ≫ b_n = 𝟙 K_n. Let δ : P ⟶ P be the original product map with
-δ ≫ π_n = π_n − π_{n+1} ≫ b_n. The constructed R then satisfies
-R ≫ δ = 𝟙 P : P ⟶ P.
-
-Hypotheses: actual product data, bond sections and original projection equations.
-Source: the coordinate recurrence, the product universal property and finite cancellation.
+/-- Let K : ℕ → C in a preadditive category and let p : Fan K be limiting
+with vertex P and projections π_n. Let b_n : K_(n+1) ⟶ K_n and
+s_n : K_n ⟶ K_(n+1) satisfy s_n ≫ b_n = 𝟙 K_n.
+If δ : P ⟶ P satisfies δ ≫ π_n = π_n − π_(n+1) ≫ b_n for every n,
+the recursive product lift R satisfies R ≫ δ = 𝟙 P.
 -/
 theorem splitSequentialProductSection_comp_difference (K : ℕ → C)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n)
     (s : ∀ n : ℕ, K n ⟶ K (n + 1))
     (hs : ∀ n : ℕ, s n ≫ b n = 𝟙 (K n))
     (p : Fan K) (hp : IsLimit p) (δ : p.pt ⟶ p.pt)
-    (hδ : ∀ n : ℕ, δ ≫ p.π.app (Discrete.mk n) =
-      p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n) :
+    (hδ : ∀ n : ℕ, δ ≫ p.proj n =
+      p.proj n - p.proj (n + 1) ≫ b n) :
     splitSequentialProductSection K s p hp ≫ δ = 𝟙 p.pt := by
   let R := splitSequentialProductSection K s p hp
   let x := splitSequentialProductCoordinate K s p
-  let π := fun n : ℕ => p.π.app (Discrete.mk n)
+  let π : ∀ n : ℕ, p.pt ⟶ K n := fun n => p.proj n
   apply hp.hom_ext
   intro j
   rcases j with ⟨n⟩
@@ -145,33 +123,22 @@ theorem splitSequentialProductSection_comp_difference (K : ℕ → C)
     _ = π n := by abel
     _ = 𝟙 p.pt ≫ π n := (Category.id_comp (π n)).symm
 
-/-- The original product-difference map is an epimorphism.
-
-For the same C,K,b,s,hs,p,hp,δ,hδ data, the conclusion is Epi δ. Cancellation
-is proved through the actual constructed section R; no surjectivity or epimorphism
-of δ is assumed. The result can be applied degreewise to an actual complex tower.
-
-Hypotheses: the actual bond sections and projection equations of the preceding result.
-Source: the constructed identity R ≫ δ = 𝟙 P and categorical cancellation.
+/-- Let K : ℕ → C in a preadditive category and let p : Fan K be limiting
+with vertex P and projections π_n. Suppose s_n ≫ b_n = 𝟙 K_n and
+δ ≫ π_n = π_n − π_(n+1) ≫ b_n for the displayed bond maps and δ : P ⟶ P.
+Then δ is epic, since its recursive product lift R satisfies R ≫ δ = 𝟙 P.
 -/
 theorem splitSequentialProductDifference_epi (K : ℕ → C)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n)
     (s : ∀ n : ℕ, K n ⟶ K (n + 1))
     (hs : ∀ n : ℕ, s n ≫ b n = 𝟙 (K n))
     (p : Fan K) (hp : IsLimit p) (δ : p.pt ⟶ p.pt)
-    (hδ : ∀ n : ℕ, δ ≫ p.π.app (Discrete.mk n) =
-      p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n) :
+    (hδ : ∀ n : ℕ, δ ≫ p.proj n =
+      p.proj n - p.proj (n + 1) ≫ b n) :
     Epi δ := by
   let R := splitSequentialProductSection K s p hp
   have hR : R ≫ δ = 𝟙 p.pt :=
     splitSequentialProductSection_comp_difference K b s hs p hp δ hδ
-  refine ⟨?_⟩
-  intro Z a b h
-  calc
-    a = (R ≫ δ) ≫ a := by rw [hR, Category.id_comp]
-    _ = R ≫ (δ ≫ a) := Category.assoc _ _ _
-    _ = R ≫ (δ ≫ b) := congrArg (fun t => R ≫ t) h
-    _ = (R ≫ δ) ≫ b := (Category.assoc _ _ _).symm
-    _ = b := by rw [hR, Category.id_comp]
+  exact epi_of_epi_fac hR
 
 end CategoryTheory.Limits
