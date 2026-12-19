@@ -17,3 +17,5 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 - [An orthonormal eigenbasis gives essential self-adjointness](essential-self-adjointness-from-an-orthonormal-eigenbasis.md)
 - [A local power series and a spectral-distance bound for the resolvent of a closed operator](local-resolvent-series-and-distance-to-the-spectrum.md)
 - [Spectral partners of a closed operator](spectral-partners-of-a-closed-operator/README.md)
+- [Nonclosability of a point-evaluation form](nonclosability-of-a-point-evaluation-form/README.md)
+- [Graph closure under orthogonal decomposition](graph-closure-under-orthogonal-decomposition/README.md)

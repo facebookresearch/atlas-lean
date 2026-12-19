@@ -30,7 +30,7 @@ The proof uses the implicit function theorem and the envelope kernel for the val
 
 ## Main results
 
-* [`Domains.Economics.FlowUtilitySingleCrossing.flowUtility_optimalAction_increasing_singleCrossing`](https://github.com/facebookresearch/atlas-lean/blob/main/Domains/Economics/FlowUtilitySingleCrossing.lean).
+* [`Domains.Economics.FlowUtilitySingleCrossing.flowUtility_optimalAction_increasing_singleCrossing`](https://github.com/facebookresearch/atlas-lean/blob/main/library/Domains/Economics/FlowUtilitySingleCrossing.lean).
 
 Source: P. Eső and B. Szentes, "Dynamic contracting: An irrelevance theorem",
 _Theoretical Economics_ 12(1) (2017), 109–139, https://doi.org/10.3982/te2127,
