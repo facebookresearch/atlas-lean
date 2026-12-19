@@ -22,15 +22,13 @@ $$\bigl\lvert \mathrm{gr}_Y(x, x') - \log \lvert w_y(x) - w_y(x') \rvert \bigr\r
 - [Bound for the Arakelov form in the cusp charts of a Belyi cover](../arakelov-invariants/arakelov-form-in-cusp-charts.md)
 
 The other inputs are listed under Expansion.
+- [The smaller cusp discs cover a Belyi curve](smaller-cusp-discs-cover.md)
+- [Transition derivative bound for lifted cusp charts](lifted-cusp-chart-transition-bound.md)
+- [Radius loss for the smaller cusp discs](smaller-cusp-disc-radius-loss.md)
 
 ## Expansion
 
-The proof checks that the cusp charts, with $r_1$, $M = 4d \exp(3\pi)$ and $c_1 = 128 \exp(3\pi)
-d^4 / (\pi^2 g)$ for $d = \deg \pi$, form a Merkl atlas. A good expansion has pages for: Lemma
-3.4.1, $\lvert dz_\kappa / dz_{\kappa'} \rvert \le 4 \exp(3\pi/2)$ on $B_\kappa \cap B_{\kappa'}$
-(p. 108); the covering of $Y$ by the $V_y^{r_1}$, from $X(2) = \bigcup_\kappa B_\kappa^{s_1}$; the
-bound $n \le 3d$ on the number of cusps and $1/(1 - r_1) \le d / (1 - s_1)$; and the numerical
-inequality that bounds Merkl's constant by $6378027 \, d^5 / g$ (pp. 110–111).
+The proof uses the cusp charts as a Merkl atlas. The smaller cusp discs cover $Y$, the transition bound on $X(2)$ gives $M=4d\exp(3\pi)$ on the lifted overlaps, and the radius-loss bound controls $1/(1-r_1)$ in terms of $d=\deg\pi$ and $s_1$. With the Arakelov density bound $c_1=128\exp(3\pi)d^4/(\pi^2g)$ supplied by Proposition 3.4.3, the remaining steps are the cusp count $n\le 3d$ and the numerical comparison of Merkl’s expression with $6378027\,d^5/g$.
 
 ## Sources
 
