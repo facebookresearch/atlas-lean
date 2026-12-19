@@ -18,19 +18,18 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Real
 
-/-- **An exponential two-point score attains the biased noise boundary.**
-At log odds $u>0$ and $1<p<2$, give the rarer atom mass $a=1/(1+e^u)$ and value
-$e^{u/p}$; give the other value $e^{-u/p}$. The raw $p$-moment is one. For squared
-noise multiplier $r$, the second moment after retaining the mean is $M^2+rV$, where
-$M,V$ are the original mean and variance. This equals one at
-$r=\sinh(u-u/p)/\sinh(u/p)$ and exceeds one for every larger $r$.
+/-- **An exponential two-point function is an equality case and fails for every larger $r$.**
+Let $u>0$ and $1<p<2$. Give the rarer atom mass $a=1/(1+e^u)$ and value $h=e^{u/p}$, and give
+the other atom mass $1-a$ and value $l=e^{-u/p}$. Then $ah^p+(1-a)l^p=1$. Set $M=ah+(1-a)l$,
+$V=a(1-a)(h-l)^2$ and $R=\sinh(u-u/p)/\sinh(u/p)$. Then $0<V$ and $0<R<1$, and for every real
+$r$, $M^2+rV=1$ if and only if $r=R$, and $M^2+rV>1$ if and only if $r>R$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.20(b,h), pp. 318–319, which asks to check the nonconstant
 exponential equality witness for the biased two-point inequality and rule out larger noise
-coefficients. Its unit p-moment normalization, cubature over the two atoms, and exact failure
-for all larger squared coefficients are proved here. Sufficiency of the coefficient on every
-input is not claimed. -/
+coefficients. In the source's notation, $M^2+rV$ is $\mu^2+\delta^2 r$. Its unit p-moment
+normalization, the two-point evaluation of both sides, and exact failure for all larger squared
+coefficients are proved here. Sufficiency of the coefficient on every input is not claimed. -/
 theorem biased_exponential_sharpness_witness {u p : ℝ} (hu : 0 < u) (hp : p ∈ Set.Ioo (1 : ℝ) 2) :
     let a := 1/(1+exp u)
     let h := exp (u/p)
