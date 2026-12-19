@@ -31,6 +31,7 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)
 
 - [Chromatic descent, Lubin–Tate realization, and telescopes](chromatic-descent-and-telescopes/README.md)
+- [The Brown–Peterson localization theorem](brown-peterson-localization-theorem.md)
 
 ## Sources
 
