@@ -52,3 +52,23 @@ that does not change either quantity.
 
 - [Poisson equations with a reachable boundary](exists-unique-poisson.md)
 - [Second-order expansion of absorption probabilities in a parameter](is-big-o-lim-under-pow-apply-sub-sub.md)
+
+## Consecutive Discordance Pair Inverse
+
+- [Consecutive Discordance Pair Inverse](consecutive-discordance-pair-inverse/README.md)
+
+## Finite Exit Label Independence Test
+
+- [Finite Exit Label Independence Test](finite-exit-label-independence-test/README.md)
+
+## Stationary Destination Acceptance Inverse
+
+- [Stationary Destination Acceptance Inverse](stationary-destination-acceptance-inverse/README.md)
+
+## Stationary Origin Rerouting Inverse
+
+- [Stationary Origin Rerouting Inverse](stationary-origin-rerouting-inverse/README.md)
+
+## Survival Censored Endpoint Scales
+
+- [Survival Censored Endpoint Scales](survival-censored-endpoint-scales/README.md)
