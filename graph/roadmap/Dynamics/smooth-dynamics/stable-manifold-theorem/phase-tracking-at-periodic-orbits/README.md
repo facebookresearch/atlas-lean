@@ -7,3 +7,4 @@ These pages concern trajectories tracking a periodic solution at a fixed phase, 
 - [The stable and unstable manifolds of the orbit are invariant unions of phase fibers](transport-of-the-phase-fibers.md)
 - [Approach to a hyperbolic periodic orbit entails exponential tracking with a phase](approach-to-the-orbit-implies-asymptotic-phase.md)
 - [Parameter-dependent local charts for the stable and unstable manifolds of a periodic orbit](local-manifold-charts-for-a-parameter-family.md)
+- [Uniform smallness of the nonlinear remainder along a periodic orbit](uniform-smallness-of-the-periodic-remainder.md)
