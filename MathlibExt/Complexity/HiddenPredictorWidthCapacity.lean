@@ -58,21 +58,29 @@ private theorem distinctEdges {I : Type*} [Fintype I] (r c : I → ℝ) (inj : F
     ((tendsto_const_nhds (x:=(0:ℝ))).congr (fun t => (norm t).symm))
   have nz : c j≠0 := (mem_filter.mp jm).2; exact nz (by simpa using J)
 
-/-- **How much hidden counter width can a stationary branch trace conceal?**
-A saturating up/down predictor with $2h$ states predicts taken in its upper half. For a
-persistent iid branch type let $r$ be its less-likely outcome probability divided by its
-more-likely one. Geometric stationary weights give the signed accuracy (twice correct
-probability minus one) as $D(r)(1-r^h)/(1+r^h)$, where $D(r)=(1-r)/(1+r)$. A fair type
-contributes zero. The hardware secretly multiplies each announced half-width by $k$.
-Compare with a proposed multiplier $K$. Index the union of effective decay rates by
-distinct $t_i$ strictly between zero and one: the two catalogues use raw odds $t_i^K$
-and $t_i^k$ respectively, so their effective odds are both $t_i^{kK}$. Unused entries
-have zero mass. On *any* strictly increasing sequence of announced widths, agreement
-forces the rival mass at each effective rate to equal the displayed weight $u_i$.
-If the initial workload has total nonfair mass one, a rival with at most unit nonfair
-mass exists exactly when $K\le k$; the remaining mass is placed on fair branches.
-A rival with no fair component exists only at the true multiplier. Branch orientation
-is not identified. The deterministic odds endpoint zero is excluded.
+-- Model behind the statement (not proved here): a saturating up/down predictor with $2h$
+-- states predicts taken in its upper half. For a persistent iid branch type whose
+-- less-likely to more-likely outcome odds are $r$, geometric stationary weights give the
+-- signed accuracy (twice the probability of a correct prediction minus one)
+-- $D(r)(1-r^h)/(1+r^h)$, and a fair type gives zero. The hardware multiplies each announced
+-- half-width by $k$; a rival explanation proposes a multiplier $K$. Branch orientation is
+-- not identified by these readings.
+
+/-- **Sparse stationary accuracy reads identify the largest possible counter-width multiplier.**
+Let $I$ be a finite index type, let $t:I\to(0,1)$ be injective, let the workload masses
+$w_i\ge0$ satisfy $\sum_i w_i=1$, let $k,K$ be positive integers, and let $(h_j)_{j\in\mathbb N}$
+be a strictly increasing sequence of natural numbers (the announced half-widths). Put
+$D(r)=(1-r)/(1+r)$ and $r_i=t_i^{kK}$, and for real masses $v$ and an exponent $d$ define the
+readings $R_d(v)_j=\sum_i v_i\,D(t_i^d)\,(1-r_i^{h_j})/(1+r_i^{h_j})$. Set
+$u_i=w_i\,D(t_i^K)/D(t_i^k)$. Then:
+1. real masses $v$ satisfy $R_K(w)_j=R_k(v)_j$ for all $j$ if and only if $v_i=u_i$ for all $i$;
+2. some $v$ with all $v_i\ge0$, $\sum_i v_i\le1$ and $R_K(w)_j=R_k(v)_j$ for all $j$ exists
+   if and only if $K\le k$;
+3. some $v$ with all $v_i\ge0$, $\sum_i v_i=1$ and $R_K(w)_j=R_k(v)_j$ for all $j$ exists if
+   and only if $K=k$.
+The reading of a branch type with odds ratio $r\in(0,1)$ at half-width $h$ is taken to be
+$D(r)(1-r^h)/(1+r^h)$, and fair branches read zero, so $1-\sum_i v_i$ is the mass left to
+fair branches.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent outcomes conditional on the
