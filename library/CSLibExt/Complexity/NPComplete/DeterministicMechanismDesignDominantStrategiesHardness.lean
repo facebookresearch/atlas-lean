@@ -18,7 +18,6 @@ import CSLibExt.Computability.Complexity.Karp.CliqueVerify
 import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ScanIterate
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Tactic.DeriveFintype
 
@@ -73,8 +72,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.DeterministicMechanismDesignDomin
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan scan_length_le isPolyTime_iter)
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open Cslib.Complexity.Karp (pairs adjBits)
-open Cslib.Complexity.DenseSAT.Converter (delimit_eq bitEncode_cons bitEncode_eq_flatMap
-  length_bitEncode_list)
+open Cslib.Complexity.DenseSAT.Converter (delimit_eq bitEncode_cons bitEncode_eq_flatMap)
 
 /-! ### The walker
 
