@@ -12,6 +12,12 @@ For each real $0<\rho<1$, the function $|x|_\rho=\sup_n |x_n|\rho^n$ is a multip
 
 - [Teichmüller expansion of Witt vectors over a perfect ring](ring-r-and-b-dr/witt-vectors-of-a-perfect-ring.md)
 
+## Proof depends on
+
+- [The Frobenius of a Teichmüller representative](../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for Frobenius on the individual Teichmüller terms
+- Bounds on the Witt carries in sums and products, and the dominant-term argument for multiplicativity of the radius norms.
+- Extension of the radius-changing maps to the completions and identification of the closed positive subring.
+
 ## Expansion
 
 - Control the Teichmüller coordinates of a sum and a product at each radius, including the no-cancellation argument for multiplicativity.

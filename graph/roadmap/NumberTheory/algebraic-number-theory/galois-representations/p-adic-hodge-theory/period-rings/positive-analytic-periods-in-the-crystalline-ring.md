@@ -17,11 +17,14 @@ $$
 
 - [The fraction field of R is algebraically closed](ring-r-and-b-dr/frac-r-is-algebraically-closed.md)
 - [Fontaine's map θ and its surjectivity](ring-r-and-b-dr/fontaine-s-map-theta.md)
+- [The Frobenius of a Teichmüller representative](../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for compatibility on the dense Witt subring
+- Comparison of the single-radius completions with the divided power lattice and continuity of crystalline Frobenius for that lattice.
 
 ## Expansion
 
 - Compare the divided power completion with the completions for single radii on either side of it.
 - Identify the compatible intersection of the Frobenius images by tracking these radii under iteration.
+- Use the topology on $B_{\mathrm{cris}}^+$ with zero-neighbourhood basis $p^m A_{\mathrm{cris}}$ for integers $m\ge 0$. Check that the extension $\iota$ of the inclusion satisfies $\iota\circ\varphi=\varphi\circ\iota$ by continuity and comparison on $W(R)[1/p]$.
 
 ## Sources
 

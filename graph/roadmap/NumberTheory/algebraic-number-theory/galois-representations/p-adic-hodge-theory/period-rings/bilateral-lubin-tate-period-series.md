@@ -17,6 +17,12 @@ Here $[\cdot]$ is the Teichmüller lift, a negative exponent index $n$ specifies
 - [Analytic period rings in Witt coordinates](analytic-period-rings-in-witt-coordinates.md)
 - [Teichmüller expansion of Witt vectors over a perfect ring](ring-r-and-b-dr/witt-vectors-of-a-perfect-ring.md)
 
+## Proof depends on
+
+- [The Frobenius of a Teichmüller representative](../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for reindexing the terms after applying $\varphi^h$
+- Convergence of both tails for each radius and comparison of the sum with the logarithm of the Lubin–Tate lift, including linearity and bijectivity (Fargues and Fontaine, Theorem 4.6 and the formulas after Remark 4.7).
+- The Newton polygon criterion for membership in $B^+$ and its application to the positive eigenvalue slope (Fargues and Fontaine, Corollary 1.15(2)).
+
 ## Expansion
 
 - Treat the two tails separately in each radius norm. Identify the resulting map with the logarithm of the Lubin–Tate lift of a point of the special fiber.

@@ -21,6 +21,14 @@ The first map out of a nonzero term extends precomposition with the quotient $E\
 - [The Lubin–Tate law for the unramified logarithm](lubin-tate-law-for-the-unramified-logarithm.md)
 - [Exact pair of maps and exact sequences of groups](../../../../../Algebra/modules/exact-sequence-groups.md)
 
+## Proof depends on
+
+- [Power series identities over complete non-archimedean fields](../../../../p-adic-numbers/power-series-identities-over-complete-nonarchimedean-fields.md), for evaluation of convergent formal identities
+- The structure of the finite $p^n$-torsion of $\Gamma$ and the transition maps given by multiplication by $p$.
+- Identification of the kernel of $\ell$ on $M$ with the union of the finite torsion groups.
+- Surjectivity of $\ell$ onto $C$ and existence of compatible division points in $M$.
+- Identification of compatible torsion sequences after rationalization with the kernel of logarithmic evaluation on $V$.
+
 ## Expansion
 
 - Describe the finite $p^n$-torsion and the transition maps that compute $T$.
