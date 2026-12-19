@@ -10,7 +10,8 @@ with equality if and only if $F=\mathbb E F+\int g\,d(\eta-\lambda)$ for some $g
 
 ## Expansion
 
-Define iterated difference operators and prove the Fock space representation E[F^2] = sum over n >= 0 of (1/n!) times the squared L^2(lambda^n) norm of E[D^n F]. Deduce the chaos expansion F = E F + sum over n >= 1 of I_n(f_n) with f_n = (1/n!) E[D^n F] and orthogonal chaoses of variance n! ||f_n||^2. Then Var F = sum over n >= 1 of n! ||f_n||^2, while E integral of (D_x F)^2 lambda(dx) = sum over n >= 1 of n times n! ||f_n||^2, because D_x I_n(f_n) = n I_{n-1}(f_n(x, .)). Since n >= 1 for every term, the inequality follows, with equality exactly when f_n = 0 for all n >= 2, that is, when F - E F lies in the first chaos.
+
+The iterated add-one differences define the kernels in the Fock space isometry and in the Wiener–Itô chaos expansion. Orthogonality of the multiple integrals expresses the variance as the sum of the squared norms of the nonconstant chaos components. It remains to establish the action of the add-one difference on each chaos and justify the passage from finite chaos sums to arbitrary square-integrable Poisson functionals, including when the add-one energy is infinite. The resulting energy identity weights the variance contribution of order $n$ by $n$; comparing the two series gives the inequality and leaves only the first chaos in the equality case.
 
 ## Depends on
 
@@ -20,6 +21,9 @@ Define iterated difference operators and prove the Fock space representation E[F
 
 - [Mecke equation](../poisson-point-processes/lintegral-lintegral-mecke.md)
 - [Slivnyak's theorem on Palm distributions of Poisson processes](slivnyak-palm-distribution-of-poisson-process.md)
+- [Fock space isometry for Poisson functionals](poisson-fock-space-isometry.md)
+- [Orthogonality of compensated Poisson multiple integrals](poisson-multiple-integral-orthogonality.md)
+- [Wiener–Itô chaos expansion for Poisson functionals](poisson-wiener-ito-chaos-expansion.md)
 
 ## Sources
 
