@@ -49,3 +49,5 @@
 - [Exists assignment misses le](exists-assignment-misses-le.md)
 - [Exists assignment seven eighths](exists-assignment-seven-eighths.md)
 - [Exists width Four counterexample](exists-width-four-counterexample.md)
+- [To Formula](to-formula.md)
+- [Algorithm](algorithm.md)
