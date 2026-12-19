@@ -19,3 +19,5 @@ Classical MDS, Isomap geodesic approximation, Hessian eigenmaps, minimax manifol
 - [Geodesic distortion from chord bounds](geodesic-distortion-from-chord-bounds.md)
 - [Schoenberg-Young-Householder characterization behind classical MDS](schoenberg-euclidean-distance-matrix-characterization.md)
 - [Testing the manifold hypothesis](testing-the-manifold-hypothesis.md)
+- [Local tangent graph under a unit reach bound](local-tangent-graph-under-a-unit-reach-bound.md)
+- [Manifold net size under a lower reach bound](manifold-net-size-under-a-lower-reach-bound.md)
