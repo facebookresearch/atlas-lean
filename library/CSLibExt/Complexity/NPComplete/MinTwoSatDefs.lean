@@ -23,9 +23,8 @@ public import CSLibExt.Logics.Propositional.CNF.Semantics
 /-!
 # MINIMUM 2-SATISFIABILITY: definitions
 
-These are the definitions that the `theorem_wanted` statement of
-`WantedExt.Complexity.NPComplete.MinTwoSatWanted` uses, moved here from that module so that its
-proof can import them from `CSLibExt`.
+These are the definitions used by `CSLibExt.Complexity.NPComplete.MinTwoSatMemNP` (membership in
+NP) and `CSLibExt.Complexity.NPComplete.MinTwoSatHardness` (the reduction from SAT).
 
 A 2-CNF formula (every clause has at most two literals) and a bound `K`. The question is
 whether some assignment satisfies at most `K` clauses.
