@@ -161,13 +161,6 @@ theorem rayGenerators_mem_of_isRayElementOne (m : Modulus K) (x : Kˣ)
       coprimeFractionalIdeals m) ∈ rayGenerators m :=
   ⟨x, hx, rfl⟩
 
-theorem mem_rayGroup_of_isRayElementOne (m : Modulus K) (x : Kˣ)
-    (hx : IsRayElementOne m x) :
-    (⟨toPrincipalIdeal (𝓞 K) K x,
-      Subgroup.mem_comap.mp hx.1⟩ :
-      coprimeFractionalIdeals m) ∈ rayGroup m :=
-  Subgroup.subset_closure (rayGenerators_mem_of_isRayElementOne m x hx)
-
 theorem rayGroup_closure_le {m : Modulus K}
     {H : Subgroup (coprimeFractionalIdeals m)}
     (h : rayGenerators m ⊆ (↑H : Set _)) : rayGroup m ≤ H :=
