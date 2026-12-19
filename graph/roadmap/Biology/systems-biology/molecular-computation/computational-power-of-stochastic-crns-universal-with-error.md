@@ -3,7 +3,13 @@
 This node collects the computational power of stochastic chemical reaction networks, after Soloveichik, Cook,
 Winfree and Bruck.
 
+## Proof depends on
+
+- [Exact-state reachability in stochastic CRNs is decidable](stochastic-crn-exact-state-reachability-decidable.md)
+- [Confluent stochastic CRNs have decidable acceptance and rejection](confluent-stochastic-crns-decidable-acceptance-and-rejection.md)
+
 ## Expansion
+
 
 A sound expansion has separate pages for:
 
@@ -18,6 +24,8 @@ A sound expansion has separate pages for:
 A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
 - Statement prerequisite: Turing machine.
+
+The zero-error pages distinguish exact-state reachability from species producibility and use species producibility to decide acceptance and rejection under the confluent output convention with computable input encodings. The Turing-machine definition, bounded-error simulation, and undecidability of probability questions remain outside this expansion.
 
 ## Depends on
 
