@@ -4,7 +4,7 @@ These pages cover operators compact relative to a self-adjoint generator, the lo
 
 - [Compactness relative to a self-adjoint generator](compactness-relative-to-a-self-adjoint-generator.md)
 - [An operator in the Heisenberg picture](an-operator-in-the-heisenberg-picture.md)
-- [Mean-square decay on the continuous spectral subspace](mean-square-decay-on-the-continuous-spectral-subspace.md)
+- [Mean-square decay on the continuous spectral subspace](continuous-subspace-time-average.md)
 - [Shifted unitary time average at an eigenvalue](shifted-unitary-time-average-at-an-eigenvalue.md)
 - [Long-time average retains whole eigenvalue blocks](long-time-average-retains-whole-eigenvalue-blocks.md)
 - [Iterated averages recover the spectral type projections](iterated-averages-recover-the-spectral-type-projections.md)
