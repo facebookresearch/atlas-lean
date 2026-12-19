@@ -14,3 +14,5 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Potential automorphy theorem for regular algebraic polarized Galois representations](potential-automorphy-theorem.md)
 - [Global Langlands correspondence for GLᵣ over function fields (Drinfeld, L. Lafforgue)](laurent-lafforgue-global-langlands-glr-function-fields.md)
 - [Vincent Lafforgue's automorphic-to-Galois correspondence for reductive groups over function fields](vincent-lafforgue-automorphic-to-galois-function-fields.md)
+- [Iterated Hecke stack with level structure](iterated-hecke-stack-with-level-structure.md)
+- [Disjoint-block factorization of iterated Beilinson–Drinfeld Grassmannians](iterated-beilinson-drinfeld-grassmannian-factorization.md)

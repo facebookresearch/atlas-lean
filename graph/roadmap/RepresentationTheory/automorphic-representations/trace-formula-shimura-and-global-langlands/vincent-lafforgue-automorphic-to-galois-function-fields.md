@@ -21,7 +21,7 @@ Key conceptual innovation: unlike the $\mathrm{GL}_r$ trace-formula proof, V. La
 
 ## Expansion
 
-Break into: (1) moduli stacks $\mathrm{Cht}_{G, I, N}$ of $G$-shtukas with multiple legs indexed by a finite set $I$ and bounded by a tuple $W \in \mathrm{Rep}({}^L G^I)$ via the geometric Satake equivalence; (2) partial Frobenius morphisms and Eichler–Shimura relations on $H_c^*(\mathrm{Cht}_{G, I, N}, \mathrm{IC}_W)$ via Drinfeld's lemma; (3) definition and commutativity of the excursion operators $S_{I, W, x, \xi, (\gamma_i)}$ on cuspidal automorphic forms; (4) V. Lafforgue's reconstruction theorem recovering a semisimple $\widehat{G}$-representation from its compatible system of $\widehat{G}$-invariant functions on tuples (generalizing Taylor's pseudocharacters); and (5) verification of Satake compatibility at unramified places $v \in X - N$.
+The iterated Hecke stack supplies the chains of modifications with level structure, and the Grassmannian factorization separates their local models over disjoint blocks of legs. What remains is to impose the Frobenius condition defining shtukas, describe the Satake bounds and coalescence on cohomology, and obtain the Galois action using partial Frobenius, the Eichler–Shimura relations, and Drinfeld's lemma. The construction and commutativity of the excursion operators, reconstruction of semisimple parameters from invariant functions of tuples, and comparison with spherical Hecke operators at unramified places also remain.
 
 ## Depends on
 
@@ -33,6 +33,8 @@ Break into: (1) moduli stacks $\mathrm{Cht}_{G, I, N}$ of $G$-shtukas with multi
 
 - [Geometric Satake equivalence (Mirković–Vilonen)](../geometric-langlands/geometric-satake-equivalence.md), for realizing $W \in \mathrm{Rep}(\widehat{G}^I)$ as perverse sheaves on the Beilinson–Drinfeld Grassmannian bounding $G$-shtukas
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for identifying single-leg excursion operators with spherical Hecke operators via trace of Frobenius
+- [Iterated Hecke stack with level structure](iterated-hecke-stack-with-level-structure.md), for the chains of bundle modifications in the definition of a multi-leg shtuka
+- [Disjoint-block factorization of iterated Beilinson–Drinfeld Grassmannians](iterated-beilinson-drinfeld-grassmannian-factorization.md), for separating the local modification data at disjoint blocks of legs
 
 ## Sources
 
