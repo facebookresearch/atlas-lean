@@ -9,3 +9,4 @@ A radical tower adjoins chosen roots. The splitting field of a polynomial, by co
 - [Solvability descends to a polynomial that splits in a solvable splitting field](solvability-in-a-solvable-splitting-field.md)
 - [Adjoining a prime radical preserves and reflects solvability of a polynomial Galois group](adjoining-one-prime-radical.md)
 - [A radical tower in characteristic zero has a solvable normal enlargement](normal-enlargement-of-a-radical-tower.md)
+- [Conjugate radical generators can be adjoined in tower order](conjugate-radical-generators-in-tower-order.md)
