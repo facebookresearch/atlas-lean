@@ -30,49 +30,58 @@ rev = "v4.36.0"
 # Reusable, proved mathematics that extends Mathlib.
 [[lean_lib]]
 name = "MathlibExt"
+srcDir = "library"
 globs = ["MathlibExt.+"]
 
 # Reusable, proved computer-science developments extending CSLib.
 [[lean_lib]]
 name = "CSLibExt"
+srcDir = "library"
 globs = ["CSLibExt.+"]
 
 # Reusable, proved physics developments extending Physlib.
 [[lean_lib]]
 name = "PhyslibExt"
+srcDir = "library"
 globs = ["PhyslibExt.+"]
 
 # Proved domain models built on the mathematics, CS, and physics libraries.
 [[lean_lib]]
 name = "Domains"
+srcDir = "library"
 globs = ["Domains.+"]
 
 # Established results whose Lean implementation or proof is deferred.
 [[lean_lib]]
 name = "WantedExt"
+srcDir = "library"
 globs = ["WantedExt.+"]
 leanOptions = { weak.linter.privateModule = false }
 
 # Tests and diagnostics for MathlibExt. `lake test` builds this library.
 [[lean_lib]]
 name = "MathlibExtTest"
+srcDir = "library/tests"
 globs = ["MathlibExtTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
 
 # Tests and diagnostics for CSLibExt.
 [[lean_lib]]
 name = "CSLibExtTest"
+srcDir = "library/tests"
 globs = ["CSLibExtTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
 
 # Tests and diagnostics for domain models.
 [[lean_lib]]
 name = "DomainsTest"
+srcDir = "library/tests"
 globs = ["DomainsTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
 
 # Tests and diagnostics for PhyslibExt.
 [[lean_lib]]
 name = "PhyslibExtTest"
+srcDir = "library/tests"
 globs = ["PhyslibExtTest.+"]
 leanOptions = { weak.linter.mathlibStandardSet = false, weak.linter.privateModule = false, pp.mvars.anonymous = false }
