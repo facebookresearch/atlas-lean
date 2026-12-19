@@ -17,7 +17,6 @@ statements use cartesian categories with finite limits, with the exponential obj
 - [Kock Lawvere Alg Hom](kock-lawvere-alg-hom.md)
 - [Has Unique Affine Expansion](has-unique-affine-expansion.md)
 - [Affine Map](affine-map.md)
-- [Kock Lawvere](kock-lawvere.md)
 - [Constant Part](constant-part.md)
 - [Slope](slope.md)
 - [The object D of first-order infinitesimals](first-order-infinitesimals.md)
