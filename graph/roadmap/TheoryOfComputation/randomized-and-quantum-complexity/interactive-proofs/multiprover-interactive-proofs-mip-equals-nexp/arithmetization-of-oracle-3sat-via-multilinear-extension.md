@@ -19,13 +19,14 @@ Because $\tilde{A}$ agrees with $A$ at every Boolean point $i \in \{0,1\}^m$, th
 ## Depends on
 
 - [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
-- [The sum-check protocol](../the-sum-check-protocol.md)
+- [The sum-check protocol](../sum-check-protocol.md)
 - [Multilinear extension of a Boolean function](../../../hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Proof depends on
 
 - [$\mathrm{NEXP}$-completeness of Oracle 3-SAT](oracle-3sat-nexp-completeness.md)
-- [The sum-check protocol](../the-sum-check-protocol.md)
+- [Perfect completeness of the sum-check protocol](../sum-check-perfect-completeness.md)
+- [Soundness of the sum-check protocol](../sum-check-soundness.md)
 - [Multilinear extension of a Boolean function](../../../hierarchy-theorems-and-barriers/algebrization-barrier/multilinear-ext.md)
 
 ## Sources
