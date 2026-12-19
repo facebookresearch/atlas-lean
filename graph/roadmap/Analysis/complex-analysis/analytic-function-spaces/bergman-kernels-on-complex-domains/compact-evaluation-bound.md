@@ -16,10 +16,7 @@ For a nonempty $K$, if a closed polydisc of common coordinate radius $r>0$ cente
 
 - [Iterated integral over a polydisc](../../several-complex-variables/hartogs-theorem-on-separate-analyticity/hartogs-polydisc-integral.md): the integral appearing in the volume mean identity used on p. 161; the linked definition is not the mean-value theorem.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): apply in the volume $L^2$ space of the centered polydisc, pairing the function with the constant one.
-
-## Expansion
-
-Attach the polydisc volume mean identity used in Lemma 5.2.1, p. 161, whose proof is posed in Exercise 1.2.10, p. 26.
+- [Volume mean-value identity on a polydisc](polydisc-volume-mean-value.md): expresses the value at the center as a volume average before applying Cauchy–Schwarz.
 
 ## Related topics
 
