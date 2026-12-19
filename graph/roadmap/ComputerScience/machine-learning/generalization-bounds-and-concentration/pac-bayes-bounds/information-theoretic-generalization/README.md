@@ -2,7 +2,11 @@
 
 Algorithm-dependent generalization bounds beyond uniform convergence: the Donsker–Varadhan decoupling lemma, Xu–Raginsky mutual-information bounds, individual-sample mutual information, Steinke–Zakynthinou conditional mutual information and evaluated CMI, Gaussian PAC-Bayes sharpness bounds, and spectrally normalized margin bounds for deep networks.
 
+- [Joint law of a sample and a learned hypothesis](sample-hypothesis-law.md)
+- [Law of the learned hypothesis](hypothesis-law.md)
 - [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
+- [Ghost-sample identity for the expected population risk](ghost-sample-identity.md)
+- [Expected generalization error as a ghost-sample difference](ghost-sample-difference.md)
 - [Information-theoretic decoupling lemma via Donsker–Varadhan](decoupling-lemma-via-donsker-varadhan.md)
 - [Xu–Raginsky mutual-information generalization bound](xu-raginsky-mutual-information-generalization-bound.md)
 - [Individual-sample mutual-information generalization bound](individual-sample-mutual-information-bound.md)
