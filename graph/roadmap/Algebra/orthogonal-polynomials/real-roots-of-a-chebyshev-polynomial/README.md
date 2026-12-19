@@ -4,7 +4,7 @@ Let $n$ be a natural number and let $T_n$ be the real Chebyshev polynomial of th
 
 ## Idea
 
-For $n>0$, the angles lie strictly between zero and $\pi$, where cosine is injective. Multiplying each angle by $n$ gives an odd multiple of $\pi/2$, so the resulting roots are distinct.
+For $n>0$ and $0\le k<n$, put $\theta_k=(2k+1)\pi/(2n)$. Since $n\theta_k$ is an odd multiple of $\pi/2$, the identity $T_n(\cos\theta_k)=\cos(n\theta_k)$ makes $\cos\theta_k$ a root. The $n$ angles are distinct and lie in $(0,\pi)$, where cosine is injective, so their cosines are distinct. A polynomial of degree $n$ has at most $n$ roots counted with multiplicity. These roots therefore exhaust $T_n$ and each is simple.
 
 ## Statements
 

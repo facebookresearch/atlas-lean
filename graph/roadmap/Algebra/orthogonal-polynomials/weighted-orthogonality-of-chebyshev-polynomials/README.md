@@ -4,7 +4,7 @@ Let $m,n$ be distinct natural numbers, and let $T_m,T_n$ denote the real Chebysh
 
 ## Idea
 
-Under x=cos θ this weight gives the ordinary angular measure and the two polynomials become distinct cosine modes.
+Under the substitution $x=\cos\theta$, the Chebyshev weight gives ordinary angular measure on $[0,\pi]$. The two polynomials become $\cos(m\theta)$ and $\cos(n\theta)$, whose product integrates to zero for distinct natural indices.
 
 ## Statements
 
