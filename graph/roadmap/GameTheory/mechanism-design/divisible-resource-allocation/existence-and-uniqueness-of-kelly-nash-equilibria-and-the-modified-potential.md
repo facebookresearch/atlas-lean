@@ -12,7 +12,7 @@ A user's first-order condition with price anticipation is $U_i'(d_i)(1 - d_i/C) 
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/karush-kuhn-tucker-inequality.md)
 - [Kelly competitive equilibria exist and are socially optimal](kelly-competitive-equilibria-exist-and-are-socially-optimal.md)
 
 ## Sources

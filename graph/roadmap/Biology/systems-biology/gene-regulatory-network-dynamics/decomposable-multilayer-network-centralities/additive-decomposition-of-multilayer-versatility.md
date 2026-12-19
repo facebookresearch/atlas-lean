@@ -26,13 +26,13 @@ Statement prerequisites:
 
 The source's claims beyond the statement above, quoted from Kumar et al. (2023):
 
-- Methods, "Decomposability of MultiCens centrality measures", Theorem 2 (Decomposability of MultiCens): "In a multilayer network, versatility can be decomposed into local and global centrality, and global centrality into layer-specific centrality of all layers. Furthermore, layer-specific centrality of any layer can be decomposed into the query-set centrality of sets that collectively partition the nodes in the layer."
+- Methods, "Decomposability of MultiCens centrality measures", Theorem 2 (Decomposability of MultiCens): in a multilayer network, versatility splits into local and global centrality, global centrality splits into the layer-specific centralities of all the layers, and the layer-specific centrality of any layer splits in turn into the query-set centralities of sets that together partition that layer's nodes.
 
-- Methods, proof of Lemma 5: "Since $l$, $g$, and $x$ are centrality vectors, they are scale-agnostic, so the constant factor $(L + 1)$ on the right side of the equation can be ignored."
+- Methods, proof of Lemma 5: $l$, $g$ and $x$, being centrality vectors, do not depend on scale, so the factor $(L + 1)$, a constant, on the equation's right-hand side may be disregarded.
 
-- Methods, "Multilayer network representation": "In this work, we assume our multilayer network to be undirected; thus $M$, $A$, $C$, and $A[i,i]$ for each $i$ are symmetric matrices."
+- Methods, "Multilayer network representation": the multilayer network is taken to be undirected, so that $M$, $A$, $C$ and every $A[i,i]$ are symmetric matrices.
 
-- Methods, proof of Lemma 1: "We know that $(A + C)$ is a row stochastic matrix and the product $(p(A + C))$ can have maximum eigenvalue, $|\lambda'| < 1$."
+- Methods, proof of Lemma 1: $(A + C)$ is a row stochastic matrix, and the largest eigenvalue that the product $(p(A + C))$ can have satisfies $|\lambda'| < 1$.
 
 ## Sources
 

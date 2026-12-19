@@ -14,15 +14,15 @@ In particular, $\mathrm{DR}_g(0, \dots, 0) = (-1)^g \lambda_g$, and $\mathrm{DR}
 ## Depends on
 
 - [Additive generation of $R^*(\overline{\mathcal{M}}_{g,n})$ by decorated boundary strata](decorated-strata-additive-generators.md)
-- [Weighted Graph Class](../../../not-yet-classified/pixton-chow-operators/weighted-graph-class.md)
-- [Polynomiality of Pixton's weighting sums](../../../not-yet-classified/pixton-polynomiality.md)
+- [Weighted Graph Class](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/weighted-graph-class.md)
+- [Polynomiality of Pixton's weighting sums](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-polynomiality.md)
 
 ## Proof depends on
 
 - [Additive generation of $R^*(\overline{\mathcal{M}}_{g,n})$ by decorated boundary strata](decorated-strata-additive-generators.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](lambda-classes-on-mbar-gn.md)
-- [Weighted Graph Class](../../../not-yet-classified/pixton-chow-operators/weighted-graph-class.md)
-- [Polynomiality of Pixton's weighting sums](../../../not-yet-classified/pixton-polynomiality.md)
+- [Weighted Graph Class](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/weighted-graph-class.md)
+- [Polynomiality of Pixton's weighting sums](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-polynomiality.md)
 
 ## Expansion
 
