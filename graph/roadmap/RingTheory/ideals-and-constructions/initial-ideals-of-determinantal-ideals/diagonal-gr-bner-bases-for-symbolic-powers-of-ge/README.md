@@ -25,6 +25,8 @@ For a matrix of independent variables, a diagonal term order makes the main diag
 - [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md)
 - [Dominance order on bitableau shapes](dominance-order-on-bitableau-shapes.md)
 - [Determinantal weights characterize shape dominance](determinantal-weights-characterize-shape-dominance.md)
+- [Multiplying a standard bitableau by the corner entry](multiplying-by-the-corner-entry.md)
+- [The corner entry is a non-zero-divisor modulo the weighted sum of determinantal products](corner-entry-non-zero-divisor.md)
 
 ## Sources
 
