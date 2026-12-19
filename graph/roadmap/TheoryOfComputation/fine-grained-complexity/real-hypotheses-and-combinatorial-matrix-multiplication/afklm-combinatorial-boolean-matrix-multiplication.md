@@ -16,7 +16,7 @@ By the subcubic equivalence of Vassilevska Williams and Williams it suffices to 
 
 - [Abboud–Fischer–Kelley–Lovett–Meka: efficient grid-regularity decomposition with quasipolynomially many parts](afklm-grid-regularity-decomposition.md)
 - [Strassen's 1969 bound on the matrix multiplication exponent](../../algebraic-complexity/matrix-multiplication-exponent/strassen1969-upper.md)
-- [Grid norms and grid regularity of Boolean matrices (Kelley–Lovett–Meka)](grid-norms-and-grid-regularity.md)
+- [Regular matrices have uniform products (Kelley–Lovett–Meka)](grid-regular-product-uniform.md)
 
 ## Sources
 
