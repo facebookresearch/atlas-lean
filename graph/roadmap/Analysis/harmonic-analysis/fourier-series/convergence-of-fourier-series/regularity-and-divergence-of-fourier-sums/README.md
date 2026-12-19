@@ -6,3 +6,4 @@ Pointwise convergence at a differentiability point, uniform convergence under a 
 - [Uniform Fourier convergence for periodic Lipschitz functions](uniform-fourier-convergence-for-periodic-lipschitz-functions.md)
 - [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)
 - [Everywhere Fourier divergence for an integrable function](everywhere-fourier-divergence-for-an-integrable-function.md)
+- [Sine and cosine decomposition of the weighted Dirichlet kernel](weighted-dirichlet-kernel-decomposition.md)
