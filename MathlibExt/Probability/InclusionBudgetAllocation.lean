@@ -26,9 +26,10 @@ namespace MathlibExt.Probability.InclusionBudgetAllocation
 open Finset
 variable {I R : Type*} [Fintype I] [Fintype R]
 
-/-- **Inverse-probability total.** For one realized sample, multiply every coordinate value
-by its inclusion indicator and divide by its individual inclusion probability. Add across the
-finite population to estimate its total, not its mean.
+/-- **Inverse-probability total.** For real families $z_r(i)$, $q_i$ and $x_i$ over a finite
+index set, the value at $r$ is $\sum_i z_r(i)\,(x_i/q_i)$, with Lean's convention $x/0 = 0$.
+When $z_r$ is the inclusion indicator of a realized sample and $q_i$ the inclusion probability
+of $i$, this is the inverse-probability estimate of the total $\sum_i x_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. Vadhan studies
@@ -36,21 +37,27 @@ averages from pairwise independent draws. The estimator here allows arbitrary po
 rates. -/
 noncomputable def estimate (z : R → I → ℝ) (q x : I → ℝ) (r : R) := ∑ i, z r i*(x i/q i)
 
-/-- **Risk functional.** For positive coordinate inclusion probabilities in a finite
-population, each squared value contributes its square times the inverse rate minus one.
-This describes sampling without repeated selections at an individual coordinate.
+/-- **Risk functional.** For real families $x_i$ and $q_i$ over a finite index set, the risk is
+$\sum_i x_i^2\,(q_i^{-1} - 1)$, with Lean's convention $0^{-1} = 0$ (so a coordinate with
+$q_i = 0$ contributes $-x_i^2$).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. The source uses
 pairwise independence to remove covariance terms. This unequal-rate risk formula is local. -/
 noncomputable def risk (x q : I → ℝ) := ∑ i, (x i)^2*((q i)⁻¹-1)
 
-/-- **Exact expectation and risk from inclusion moments.** For a finite seed law and finite
-population with positive inclusion rates, assume the weighted first moments equal those rates,
-the diagonal second moments equal the first, and distinct-coordinate second moments factor.
-Then the estimate is unbiased and its mean squared deviation is the risk functional. These
-moment identities cover pairwise independent Bernoulli inclusions; mutual independence is
-unnecessary. Algebraically only normalization of the real seed weights is used.
+/-- **Exact expectation and risk from inclusion moments.** Let $R$ and $I$ be finite, let
+$p : R \to \mathbb{R}$ be real weights (of any sign) with $\sum_r p_r = 1$, let
+$z : R \to I \to \mathbb{R}$ be real, and let $q_i > 0$ for every $i$. Assume
+$\sum_r p_r z_r(i) = q_i$ and $\sum_r p_r z_r(i)^2 = q_i$ for every $i$, and
+$\sum_r p_r z_r(i) z_r(j) = q_i q_j$ for $i \ne j$. Then for every real $x$ two weighted-sum
+identities hold: $\sum_r p_r\,\mathrm{estimate}(r) = \sum_i x_i$ and
+$\sum_r p_r\,(\mathrm{estimate}(r) - \sum_i x_i)^2 = \sum_i x_i^2\,(q_i^{-1} - 1)$.
+
+When $p$ is a probability law (nonnegative weights) and each $z_r(i) \in \{0, 1\}$ is the
+indicator that $i$ is included, the hypotheses say that $i$ is included with probability $q_i$
+and that inclusions are pairwise independent; the identities then say that the estimate is
+unbiased and that its variance is the risk.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. The proof of
@@ -85,13 +92,15 @@ theorem exact_risk (p : R → ℝ) (h1 : ∑ r, p r = 1) (z : R → I → ℝ) (
     simp_rw [e,← sum_mul,cov]; simp only [ite_mul,zero_mul,sum_ite_eq,mem_univ,ite_true]
     field_simp [(hq i).ne']
 
-/-- **Optimal capped allocation and a quantitative gap.** Give each finite coordinate a
-strictly positive envelope and choose a positive scale. Include coordinate $i$ with probability
-$\min(1,a_i/t)$ and set the budget to the sum of those probabilities. Against every positive
-allocation at most one with the same total, the worst-case risk for values bounded by the
-envelopes is smaller by at least a weighted squared distance between allocations. Equality
-forces the same allocation. This is a budget parametrized by scale, not a claim that a given
-scale uses the entire population.
+/-- **Optimal capped allocation and a quantitative gap.** Let $I$ be finite, let $a_i > 0$ be
+envelopes, let $t > 0$, and set $s_i = \min(1, a_i/t)$. Let $q$ satisfy $0 < q_i \le 1$ for
+every $i$ and $\sum_i q_i = \sum_i s_i$. Then:
+* for every real $x$ with $|x_i| \le a_i$ for all $i$,
+  $\mathrm{risk}(x, q) \le \mathrm{risk}(a, q)$, so $\mathrm{risk}(a, q)$ is the worst-case risk
+  of $q$ over the envelopes;
+* $\mathrm{risk}(a, s) + \sum_i (a_i/s_i)^2 (q_i - s_i)^2 / q_i \le \mathrm{risk}(a, q)$;
+* the two worst-case risks are equal, $\mathrm{risk}(a, s) = \mathrm{risk}(a, q)$, if and only if
+  $q = s$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Proposition 3.28 and its proof, pp. 68–69; Definition 3.29, p. 71. The source's
