@@ -28,7 +28,8 @@ Here $\mathcal R_S$ is the unnormalized Rademacher average on the triples and $\
 
 - [Rademacher generalization bound for bounded function classes](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/rademacher-generalization-bound.md)
 - [Hoeffding's inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
-- Vector contraction for Rademacher averages (Theorem A.3 in the supplement cited below).
+- [Vector contraction for Rademacher averages](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/vector-contraction-for-rademacher-averages.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../../Analysis/hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 
 ## Sources
 
