@@ -21,5 +21,5 @@
 ## Volterra convolution equations
 
 - [Volterra integral equation with a convolution kernel](volterra-equation-with-a-convolution-kernel.md)
-- [Laplace transform of a Volterra convolution equation](laplace-transform-of-a-volterra-equation.md)
+- [Laplace transform of a Volterra convolution equation](volterra-transform-with-an-eventual-exponential-bound.md)
 - [Volterra equation with a hyperbolic sine kernel](volterra-equation-with-a-hyperbolic-sine-kernel.md)
