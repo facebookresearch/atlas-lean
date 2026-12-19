@@ -11,9 +11,15 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - [Strict comparison of tracial ranks in the matrix stabilization](strict-comparison-of-tracial-ranks.md).
 - [Uniform tracial quotient and all-order trace splitting](uniform-tracial-quotient-and-trace-splitting.md).
 
+## Proof depends on
+
+- [Approximate identities give the unit of the uniform tracial ultrapower](approximate-identity-unit-of-uniform-tracial-ultrapower.md)
+- [A single fixed-fraction projection gives all-order trace splitting](single-fixed-fraction-projection-gives-all-order-trace-splitting.md)
+
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: for each free ultrafilter $\omega$, uniform trace splitting of every positive finite order in the stated uniform tracial quotient.
+
+The linked results describe the unit of the tracial ultrapower built from bounded sequences in $A$ and reduce all-order splitting there, for each fixed free ultrafilter, to constructing one central projection that cuts all limit traces by the same nontrivial fraction. What remains is to obtain such a projection under the stated stably projectionless and strict comparison hypotheses using the cited preprint, and to check that the passage to the unitization-based quotient preserves the unit, constant images, and limit traces.
 
 ## Sources
 
