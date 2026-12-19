@@ -44,6 +44,7 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 The companion results on changing ideals concern whether a pair is Henselian. The construction here starts with an arbitrary pair instead.
 - [The tensor product of two étale neighborhoods is a common refinement](tensor-product-common-refinement.md)
 - [Parallel maps of étale neighborhoods have an étale coequalizer](etale-coequalizer-of-parallel-maps.md)
+- [Étale neighborhoods preserve quotients by powers of the ideal](etale-neighborhood-quotients-by-powers.md)
 
 ## Sources
 
