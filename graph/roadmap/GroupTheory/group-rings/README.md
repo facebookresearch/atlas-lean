@@ -25,3 +25,4 @@ Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit 
 - [Trace and augmentation rank for torsion-free group rings, as a statement](torsion-free-bass-trace-rank-and-idempotents.md)
 - [The class sums form a basis of the center of the group algebra](class-sums-form-a-basis-of-the-center-of-the-group-algebra.md)
 - [Kourovka 15.42: the Ore condition for the group algebra of Thompson's group F](kourovka15-problem42/README.md)
+- [The commutator quotient of a complex group algebra](complex-group-algebra-commutator-quotient.md)
