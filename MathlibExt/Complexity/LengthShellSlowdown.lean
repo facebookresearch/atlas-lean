@@ -78,7 +78,8 @@ theorem mean_eq (n k : ℕ) : mean n k (time n) =
     simp [time, h, (mem_erase.mp hi).1]
   rw [hsum, sum_const, nsmul_eq_mul, hr]; simp [time,z,pow_mul, add_comm]
 
-/-- **Quadratic slowdown destroys every polynomial bound on the conditional mean.**
+/-- **Quadratic slowdown of the one-exception clock breaks every polynomial bound on its
+conditional mean.**
 For the one-exception clock the mean time at each width $n$ is at most $n+1$, whereas the mean
 square is greater than $2^n$ for $n\ge1$. For any fixed real coefficient $C$ and natural degree
 $d$, the mean square eventually exceeds $C n^d$. Thus a polynomial bound on the conditional
