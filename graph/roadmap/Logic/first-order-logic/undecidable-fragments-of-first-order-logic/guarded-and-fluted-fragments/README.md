@@ -4,6 +4,8 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 
 - [Fluted fragment](fluted-fragment.md)
 - [Guarded fragment of first-order logic](guarded-fragment.md)
+- [Guarded bisimulation](guarded-bisimulation.md)
+- [Guarded formulas are invariant under guarded bisimulation](guarded-bisimulation-invariance.md)
 - [Two-variable guarded fragment](two-variable-guarded-fragment.md)
 - [Two-variable fluted logic with equality and two transitive relations is undecidable](two-variable-fluted-logic-with-equality-and-two.md)
 - [Two-variable fluted logic with three transitive relations is undecidable](two-variable-fluted-logic-with-three-transitive.md)

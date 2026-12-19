@@ -16,7 +16,7 @@ Percentage quantifiers say that exactly $q$ percent of the elements of a finite 
 - [The functionality sentence](functionality-sentence.md)
 - [The functionality sentence forces its relation F to be a partial function](functionality-sentence-forces-a-partial-function.md)
 - [In a structure with at least two elements, every partial function extends to a model of the functionality sentence](partial-functions-extend-to-models-of-the-functionality-sentence.md)
-- [Finite satisfiability of the three-variable guarded fragment with local percentage quantifiers is undecidable](gf3-with-local-percentage-quantifiers-is-undecidable.md)
+- [Finite satisfiability of the three-variable guarded fragment with local percentage quantifiers is undecidable](gf3-local-percentage-quantifiers-undecidable.md)
 
 ## Sources
 
