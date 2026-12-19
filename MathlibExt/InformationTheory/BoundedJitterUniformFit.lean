@@ -50,13 +50,18 @@ private theorem low_window {B z t x : ℝ} (pB : 0 < B) (B1 : B ≤ 1) (pz : 0 �
   · linarith only [min_le_right (x/L) 1,ez]
 
 /-- **The best uniform fit when only a jitter cap and mean magnitude are known.**
-A unit-half-width uniform reading receives independent additive noise. Its absolute magnitude
-has any finite law supported on $[0,B]$ with mean $m$, where $0<m<B\le1$. Approximate the
-absolute reading's CDF by that of a centered uniform with half-width $1+t$, $0\le t\le B$.
-The worst absolute CDF error, over both the input noise law and the cutoff, is the larger of
-$(1-m)t/(1+t)$ and $m(B-t)/(2B)$. A constant noise magnitude attains the positive extreme;
-a mixture of zero and $B$ attains the negative one. The unique minimax padding equates these
-terms, at the positive root of the quadratic below.
+A reading uniform on $[-1,1]$ receives independent additive noise. Its absolute magnitude
+has any finite law supported on $[0,B]$ with mean $m$, where $0<m<B\le1$. For a fixed noise
+magnitude $z$, the CDF of the absolute reading at $x\ge0$ is $\min(x,1,(1+x-z)/2)$; for a
+law of the magnitude it is the corresponding mixture of these. Approximate it
+by the CDF of the absolute value of a centered uniform with half-width $1+t$ (the uniform
+law on $[0,1+t]$), namely $\min(x/(1+t),1)$, where $0\le t\le B$. For every such law and
+every cutoff $x\ge0$, the absolute CDF error is at most the larger of $A(t)=(1-m)t/(1+t)$
+and $D(t)=m(B-t)/(2B)$. The constant noise magnitude $m$ exceeds the fit by exactly $A(t)$
+at cutoff $1-m$, and the law with weights $1-m/B$ on $0$ and $m/B$ on $B$ falls short of it
+by exactly $D(t)$ at cutoff $1+t$. There is a $k\in(0,B)$ with
+$mk^2+(2B(1-m)+m(1-B))k=mB$ and $A(k)=D(k)$, and the larger of $A(k)$ and $D(k)$ is
+strictly smaller than the larger of $A(t)$ and $D(t)$ for every other $t\in[0,B]$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §2.4, p. 29, for adding noise independently of a signal.
