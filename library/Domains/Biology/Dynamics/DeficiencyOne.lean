@@ -141,17 +141,14 @@ theorem reactionVector_mem_linkageClassStoichiometricSubspace
     (fun s => (N.prod r s : ℝ) - N.src r s) ∈ N.linkageClassStoichiometricSubspace θ :=
   Submodule.subset_span ⟨⟨r, hr⟩, rfl⟩
 
-theorem linkageClassStoichiometricSubspace_le (θ : N.linkageGraph.ConnectedComponent) :
-    N.linkageClassStoichiometricSubspace θ ≤ N.stoichiometricSubspace :=
-  Submodule.span_mono fun _ ⟨r, hr⟩ => ⟨r.1, hr⟩
-
 /-- **The stoichiometric subspace is the sum of the linkage-class stoichiometric subspaces**,
 `𝒮 = ∑_θ 𝒮_θ`.
 
 Source: Feinberg (1987). -/
 theorem stoichiometricSubspace_eq_iSup :
     N.stoichiometricSubspace = ⨆ θ, N.linkageClassStoichiometricSubspace θ := by
-  refine le_antisymm (Submodule.span_le.2 ?_) (iSup_le linkageClassStoichiometricSubspace_le)
+  refine le_antisymm (Submodule.span_le.2 ?_)
+    (iSup_le fun _ => Submodule.span_mono fun _ ⟨r, hr⟩ => ⟨r.1, hr⟩)
   rintro _ ⟨r, rfl⟩
   exact Submodule.mem_iSup_of_mem (N.linkageClassOf r)
     (reactionVector_mem_linkageClassStoichiometricSubspace rfl)

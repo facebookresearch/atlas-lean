@@ -416,11 +416,6 @@ theorem eq_of_isRoot_of_re_eq_zero {z : ℂ}
 the equilibrium level `μ`; it passes through `i√3` where `a(μ) = 2`. -/
 noncomputable def hopfEigenvalue (n : ℕ) (μ : ℝ) : ℂ := rootPlus (gain n μ)
 
-lemma hopfEigenvalue_eq (n : ℕ) (μ : ℝ) :
-    hopfEigenvalue n μ =
-      ((-1 + gain n μ / 2 : ℝ) : ℂ) + ((√3 / 2 * gain n μ : ℝ) : ℂ) * Complex.I := by
-  apply Complex.ext <;> simp [hopfEigenvalue, rootPlus]
-
 /-- The derivative of the loop gain at `μ ≥ 0`: `a'(μ) = n² μⁿ⁻¹ / (1 + μⁿ)²`, with the natural
 subtraction `n - 1 = 0` for `n = 0` (the expression is then `0`). -/
 lemma hasDerivAt_gain (n : ℕ) {μ : ℝ} (hμ : 0 ≤ μ) :
@@ -445,7 +440,7 @@ theorem hasDerivAt_hopfEigenvalue (n : ℕ) {μ : ℝ} (hμ : 0 ≤ μ) :
   have him := HasDerivAt.mul_const (HasDerivAt.ofReal_comp (HasDerivAt.const_mul (√3 / 2) hg))
     Complex.I
   convert HasDerivAt.add hre him using 1
-  funext y; rw [hopfEigenvalue_eq]; rfl
+  funext y; apply Complex.ext <;> simp [hopfEigenvalue, rootPlus]
 
 /-- **Nonzero crossing speed.** For `n ≥ 1` and `μ > 0` the real part of the eigenvalue curve
 increases with speed `a'(μ) / 2 > 0`. -/

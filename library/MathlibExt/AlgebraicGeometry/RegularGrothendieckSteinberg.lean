@@ -74,10 +74,6 @@ theorem determinant_quadratic (A : Mat 2) (z : ℂ) :
     smul_eq_mul, mul_one, mul_zero, sub_zero, quadratic]
   ring
 
-theorem quadratic_charpoly (A : Mat 2) (z : ℂ) :
-    A.charpoly.eval z = quadratic A z := by
-  simp [Matrix.charpoly_fin_two, quadratic]
-
 abbrev SpectralCover := {p : RegularMatrix × ℂ // quadratic p.1.val p.2 = 0}
 abbrev spectralSpace : TopCat.{0} := TopCat.of SpectralCover
 
@@ -169,7 +165,7 @@ theorem spectral_fibre_nonempty (A : RegularMatrix) :
     norm_num)
   refine ⟨z, ?_⟩
   change A.val.charpoly.eval z = 0 at hz
-  rwa [quadratic_charpoly] at hz
+  simpa [Matrix.charpoly_fin_two, quadratic] using hz
 
 abbrev SteinbergKernel := SpectralSteinberg → ℚ
 
