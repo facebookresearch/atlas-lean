@@ -16,10 +16,13 @@ The stabilizer of $\Gamma$ has bounded degree—that is, one bound works for all
 
 - Blanc–Stampfli, Theorem 1(i), p. 2: the stabilizer of a fence permits a triangular automorphism with an arbitrary polynomial added to the second coordinate. This gives unbounded degrees in fence coordinates. A fixed polynomial conjugation preserves boundedness, by the degree bound for composition.
 - Blanc–Stampfli, Corollary 3.9 and proof of Theorem 1, p. 13: for a curve not equivalent to a fence, a change of completion makes its stabilizer act by automorphisms of the completed pair. Lemma 2.6, p. 4, identifies the two possible ambient groups as affine automorphisms or triangular automorphisms of bounded degree.
+- [Fence stabilizers contain shears of unbounded degree](fence-shears-unbounded-degree.md)
+- [Degree bounds for automorphisms of natural completions](natural-completion-degree-bounds.md)
 
 ## Expansion
 
-Prove the two implications using the fence calculation and the bound after changing completion, as in the proof of Theorem 1.
+
+For a fence, use the shears to obtain unbounded degrees and use the composition bound to transport unboundedness through a fixed polynomial conjugation. For a curve not equivalent to a fence, it remains to explain how Blanc–Stampfli’s Corollary 3.9 gives one change of coordinates and one natural completion in which every stabilizer element extends to a boundary-preserving automorphism. The degree bound for that completion then applies to the whole stabilizer and transports back to the original coordinates.
 
 ## Sources
 
