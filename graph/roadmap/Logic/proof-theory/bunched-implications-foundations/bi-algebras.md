@@ -4,7 +4,7 @@ A BI-algebra is defined as a Heyting algebra equipped with an additional residua
 
 A *BI-algebra* is a structure $(A, \le, \wedge, \vee, \to, \top, \bot, \ast, \mathrm{I}, \mathrel{-\!\!\ast})$ such that
 
-1. $(A, \le, \wedge, \vee, \to, \top, \bot)$ is a [Heyting algebra](../../propositional-logic/intuitionistic-propositional-logic/heyting-algebra-semantics-of-ipc.md): a lattice with greatest element $\top$ and least element $\bot$ in which $c \wedge a \le b$ exactly when $c \le a \to b$, for all $a, b, c \in A$;
+1. $(A, \le, \wedge, \vee, \to, \top, \bot)$ is a [Heyting algebra](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/heyting-algebra-semantics-of-ipc.md): a lattice with greatest element $\top$ and least element $\bot$ in which $c \wedge a \le b$ exactly when $c \le a \to b$, for all $a, b, c \in A$;
 2. $(A, \ast, \mathrm{I})$ is a commutative monoid whose operation is monotone, $a \le a'$ and $b \le b'$ giving $a \ast b \le a' \ast b'$;
 3. $\ast$ is residuated with residual $\mathrel{-\!\!\ast}$ for the same order: $c \ast a \le b$ exactly when $c \le a \mathrel{-\!\!\ast} b$, for all $a, b, c \in A$.
 
@@ -14,7 +14,7 @@ An *interpretation* in a BI-algebra $A$ assigns an element $[\![p]\!]_A$ to each
 
 ## Depends on
 
-- [Heyting algebra semantics of intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/heyting-algebra-semantics-of-ipc.md)
+- [Heyting algebra semantics of intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/heyting-algebra-semantics-of-ipc.md)
 - [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md)
 - [Formulas and bunches of BI](formulas-and-bunches-of-bi.md)
 
