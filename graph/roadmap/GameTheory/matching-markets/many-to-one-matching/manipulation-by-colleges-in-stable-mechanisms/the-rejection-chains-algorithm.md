@@ -9,16 +9,8 @@ Fix a [college-admissions market](college-admissions-with-responsive-preferences
     - if $c'$ finds $s$ unacceptable, or has no vacant position and prefers each of its current students to $s$, it rejects $s$, and the round continues with $s$;
     - otherwise $c'$ accepts $s$. If $c'$ was full, it rejects its $P_{c'}$-least student, who becomes the new $s$, and the round continues; if $c'$ had a vacant position, end the round and return to step 2.
 
-The algorithm stops either at step 2 with $B^i_c = \varnothing$, when it *does not return to* $c$, or when some student would apply to $c$, when it *returns to* $c$.
-
-## Depends on
-
-- [The student-optimal stable mechanism](the-student-optimal-stable-mechanism.md)
-
-## Proof depends on
-
-None: a definition has no proof.
+The algorithm stops either at step 2 with $B^i_c = \varnothing$, when it *does not return to* $c$, or when some student would apply to $c$, when it *returns to* $c$. Its result is its state at the end: the matching, the applications made, and whether it returned to $c$.
 
 ## Sources
 
-- Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Appendix B.1.2, Algorithm 1; read in the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>
+- Fuhito Kojima and Parag A. Pathak, "Incentives and stability in large two-sided matching markets", American Economic Review 99 (2009), 608–627, Appendix B.1.2, Algorithm 1; locators follow the published article as posted by MIT Economics and its online appendix on the American Economic Association site. <https://doi.org/10.1257/aer.99.3.608>
