@@ -26,8 +26,11 @@ where $\Phi$ is the standard normal distribution function. The formula includes 
 means.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.7, (7.40), p. 134, for the value. The half-line identity and the
-translation to arbitrary ordered means are derived here.
+of August 16, 2024, §7.7, (7.40), p. 134, for the value when the means are $0$ and $\mu$. The
+half-line is the set $\{p>q\}$ that attains the supremum in the proof of Theorem 7.7(a), (7.18),
+pp. 122–123 (not read; unverified). Arbitrary means follow by translation invariance (data
+processing, Theorem 7.4, (7.15), p. 120, applied to a translation and its inverse)
+(not read; unverified).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_shift_variation (a b : ℝ) (hab : a ≤ b) (v : ℝ≥0) (hv : 0 < v) :
     let m := (a+b)/2
