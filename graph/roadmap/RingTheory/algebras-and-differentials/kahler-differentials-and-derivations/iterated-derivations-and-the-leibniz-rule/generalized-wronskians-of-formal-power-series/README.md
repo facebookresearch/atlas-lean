@@ -15,3 +15,5 @@ Mixed formal derivatives give more than one possible Wronskian for a family of s
 
 - [Wronskian of a finite family of polynomials](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-wronskians/polynomial-wronskian.md)
 - [Folded Wronskian criterion for linear independence](../../../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/folded-reed-solomon-and-multiplicity-codes/folded-wronskian-criterion-for-linear-independence.md)
+- [Finiteness of admissible mixed-partial row choices](finite-mixed-partial-row-choices.md)
+- [Leading monomial of a generalized Wronskian](leading-monomial-of-a-generalized-wronskian.md)

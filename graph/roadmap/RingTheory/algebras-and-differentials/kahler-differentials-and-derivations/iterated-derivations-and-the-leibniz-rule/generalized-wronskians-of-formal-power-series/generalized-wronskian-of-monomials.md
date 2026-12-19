@@ -26,6 +26,10 @@ In particular the generalized Wronskian is not $0$ if all $c_j$ are different fr
 - [Formal differentiation in one chosen variable](../../../../formal-power-series/partial-derivatives-of-multivariate-power-series/formal-partial-derivative/first-partial-as-a-derivation.md), for the derivative of a monomial
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
+## Proof
+
+In row $s$ and column $j$, differentiation gives zero if some $\alpha^{(s)}_i$ exceeds $d_{ji}$; the corresponding product of falling factorials is also zero. Otherwise the entry is $c_j\prod_{i=1}^m\prod_{r=0}^{\alpha^{(s)}_i-1}(d_{ji}-r)$ times the monomial with exponent $d_j-\alpha^{(s)}$. A nonzero permutation term of $D$ uses each row and column once, so $\sigma$ is the exponent of the same term of the generalized Wronskian. The signed coefficients of these terms sum to $c_1c_2\cdots c_n\,D$ in $K$. If every permutation term of $D$ is zero, both determinants vanish; if one is not zero, $\sigma$ has nonnegative coordinates and the coefficient sum gives the formula.
+
 ## Expansion
 
 Source check: compare the formula with the monomial case of the proof of Theorem 3 in the article cited below.
@@ -36,5 +40,5 @@ Source check: compare the formula with the monomial case of the proof of Theorem
 
 ## Sources
 
-- Alin Bostan and Philippe Dumas, [*Wronskians and linear independence*](https://doi.org/10.4169/000298910X515785), *The American Mathematical Monthly* **117** (2010), no. 8, 722–727; in [arXiv:1301.6598v1](https://arxiv.org/pdf/1301.6598v1), monomial case of the proof of Theorem 3, pp. 4–5: background, for generalized Wronskians of monomials.
+- Alin Bostan and Philippe Dumas, [*Wronskians and linear independence*](https://doi.org/10.4169/000298910X515785), *The American Mathematical Monthly* **117** (2010), no. 8, 722–727; in [arXiv:1301.6598v1](https://arxiv.org/pdf/1301.6598v1), monomial case of the proof of Theorem 3, pp. 4–5: background, for generalized Wronskians of monomials; p. 5, the monomial factorization in and around equation (4), for the formula with nonzero coefficients and pairwise distinct exponents in characteristic zero; p. 2, proof of Lemma 1, for the ordinary derivative and falling-factorial convention.
 - The formula in this form and its proof are derived here.
