@@ -15,3 +15,4 @@ Combines [Hochschild calculus and Calabi–Yau structures](../hochschild-calculu
 - [Abouzaid's $A_\infty$-equivalence $CW^*_b(T^*_q Q) \simeq C_{-*}(\Omega_q Q)$](abouzaid-a-infinity-equivalence-for-cotangent-fibers.md)
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
 - [Homotopy equivalence of exact nearby Lagrangians in cotangent bundles](nearby-lagrangian-homotopy-equivalence-application.md)
+- [Annulus comparison for the cotangent-fiber open–closed map](annulus-comparison-for-cotangent-fiber-open-closed-map.md)
