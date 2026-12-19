@@ -25,6 +25,7 @@ Fubini's theorem and the Radon–Nikodym theorem.
 - [Monotonicity of a measure](measure-mono.md): for all sets, measurable or not.
 - [Countable subadditivity of a measure](measure-i-union-le.md): for all sets, measurable or not.
 - [Almost everywhere](ae.md): properties that fail only on a set of measure zero.
+- [Continuous functions agree on open sets from almost-everywhere equality](continuous-functions-agree-on-open-sets-from-almost-everywhere-equality.md)
 - [σ-finite measure](sigma-finite.md): $X$ is a countable union of sets of finite measure.
 - [Counting measure of a measurable set](counting-measure.md): counts the points in the set.
 - [Point mass on a measurable set](dirac-measure.md): puts the entire mass at one point.
