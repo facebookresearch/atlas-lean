@@ -20,10 +20,12 @@ where $\lambda_{D,k}(\Omega)$ is the $k$-th eigenvalue of the Laplacian with neg
 - [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
 - [Rellich–Kondrachov compactness theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/rellich-kondrachov-compactness-on-domains.md): strong convergence in the volume norm preserves orthonormality of a finite family of limiting modes.
 - [Sobolev trace theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md): the bounded trace operator identifies the weak limit of the traces; the penalty forces those traces to zero on the Robin portion.
+- [Boundary trace bound for a normalized Robin eigenmode](boundary-trace-bound-for-a-normalized-robin-eigenmode.md)
+- [Zero-trace subsequence for a fixed Robin eigenmode](zero-trace-subsequence-for-a-fixed-robin-eigenmode.md): successive applications to the first $k$ modes give a common subsequence.
 
 ## Expansion
 
-To complete the fixed-index compactness argument, attach a common subsequence for the first $k$ modes and a lower energy bound for every linear combination of their limits; p. 362 gives the single-mode step, not this $k$-dimensional completion.
+The boundary trace estimate and single-mode compactness lemma give a normalized zero-trace limit along a subsequence of any given sequence of positive Robin parameters tending to infinity. Applying the lemma successively to the first $k$ modes of an $L^2(\Omega)$-orthonormal eigenfamily gives a common subsequence; strong $L^2(\Omega)$ convergence preserves orthonormality. It remains to show that every nonzero vector in the limiting span has Dirichlet Rayleigh quotient at most $\lim_{\alpha\to+\infty}\lambda_k(\alpha,D)$. Ivrii’s single-mode argument on p. 362 does not give this trial-space bound.
 
 ## Sources
 
