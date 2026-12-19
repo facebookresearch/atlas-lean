@@ -19,6 +19,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §4.3.1, Construction 4.26, p. 104. Vadhan gives the adjacency rule with zero fixed under inversion
 and describes expansion. The short-return identities and exceptional-prime counts are local
 results; this formalization does not prove a uniform spectral gap.
+
+Readings of the trace identities (not part of their statements): by `return_probability`, the
+trace of the $n$th power of the adjacency matrix is the number of pairs of a start and a word of
+$n$ port labels that returns to the start. In these counts the three immediate backtracks at each
+vertex give the term $3p$ of the second moment, and both oriented choices of a pair of coincident
+ports are counted. For the third moment, the all-forward and all-backward words close only at
+$p=3$, and words with two translations and one inversion bring in the discriminant eight. At
+$p=2$ the adjacency matrix has one inversion loop at each vertex and two labels to the other
+vertex, and the traces $2,10,26$ do not come from the odd-prime formulas evaluated at two.
 -/
 
 public section
@@ -95,8 +104,8 @@ theorem collisions (x : ZMod p) : (x⁻¹ = x ↔ x = 0 ∨ x = 1 ∨ x = -1) �
 /-- **Two-step return count at a fixed residue.**
 For a prime $p$ and start $x$, exactly three label pairs immediately retrace their first
 port. Add two for each equality $x^{-1}=x+1$ or $x^{-1}=x-1$, and two more when $2=0$
-in the field (the translation labels then have the same endpoint). A uniform choice of two
-labels divides this diagonal adjacency entry by nine to obtain the return probability.
+in the field. This is the diagonal entry at $x$ of the square of the adjacency matrix of
+`graph p`, which counts port multiplicities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104, defines three moves. The fixed-start coincidence corrections
@@ -171,8 +180,8 @@ private lemma cycle_sq : cycle p * cycle p = shift p 2 + shift p (-2) + 1 + 1 :=
 /-- **First and second trace moments at odd primes.**
 For the three-port adjacency $A$ on an odd prime cycle with inverse chords,
 $\operatorname{tr} A=3$ and $\operatorname{tr}(A^2)=3p+4(1+(5/p))$, where $(5/p)$ is the
-Legendre symbol (zero when $p=5$). These count labeled closed walks summed over starting
-vertices; they are not simple-loop or distinct-neighbor counts.
+Legendre symbol (zero when $p=5$). Here $A$ is the adjacency matrix of `graph p`, which counts
+port multiplicities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104, defines the three moves. These exact finite traces and the
@@ -189,9 +198,8 @@ theorem first_two (hp : p ≠ 2) : (graph p).adjMatrix.trace = 3 ∧
 
 /-- **Third labeled return moment at odd primes.**
 For an odd prime $p$, the trace of the cube of the three-port adjacency is
-$27+6(8/p)+2p\,\mathbf1_{p=3}$. The all-forward and all-backward triples close at $p=3$;
-two translations and one inversion involve the discriminant eight. This counts labeled
-walks including degeneracies and loops, not six times the number of simple triangles.
+$27+6(8/p)+2p\,\mathbf1_{p=3}$, where $(8/p)$ is the Legendre symbol and the adjacency matrix
+of `graph p` counts port multiplicities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104, specifies the graph. The three-step moment, cyclic word
@@ -215,10 +223,9 @@ theorem third (hp : p ≠ 2) : ((graph p).adjMatrix ^ 3).trace =
   simp only [mul_add, trace_add, mul_one, one, neg, fixed_trace p hp]; ring
 
 /-- **The second adjacency moment by residue modulo five.**
-For every odd prime $p$, the excess over the $3p$ immediate backtracks is eight if
-$p\equiv1,4\pmod5$, four if $p\equiv0\pmod5$ (the prime five), and zero otherwise. Both
-oriented choices of a pair of coincident ports are counted. These are adjacency moments,
-not moments of the transition normalized by three.
+For every odd prime $p$, the trace of the square of the adjacency matrix of `graph p` (port
+multiplicities counted, not normalized by three) is $3p$ plus eight if $p\equiv1,4\pmod5$, plus
+four if $p\equiv0\pmod5$ (the prime five), and plus zero otherwise.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104, specifies the graph. The mod-five split follows here from the
@@ -234,9 +241,8 @@ theorem second_by_residue (hp : p ≠ 2) : ((graph p).adjMatrix ^ 2).trace =
     norm_num at lr ⊢ <;> rw [lr] <;> norm_num
 
 /-- **Characteristic two has coincident translations everywhere.**
-At $p=2$, each vertex has one inversion loop and two distinct labels going to the other vertex.
-The first three adjacency traces are $2,10,26$, respectively. In particular this is not the
-odd-prime discriminant formula evaluated at two.
+At $p=2$, the traces of the first three powers of the adjacency matrix of `graph 2` are
+$2,10,26$, respectively.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104. This is a direct count for the three-port interpretation at
@@ -276,7 +282,7 @@ private lemma action (n : ℕ) (x : F p) (f : F p → ℝ) :
 For a prime $p$ and any length $n$, choose the initial residue uniformly and the $n$ port labels
 independently uniformly. The probability of returning to the initial residue is the sum of the
 per-vertex returning-word counts divided by $p3^n$, or equivalently the trace of the $n$th
-power of the normalized walk matrix divided by $p$. The zero-step return has probability one.
+power of the normalized walk matrix divided by $p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.1, Construction 4.26, p. 104. This exact label count for finite walks on the specified graph
