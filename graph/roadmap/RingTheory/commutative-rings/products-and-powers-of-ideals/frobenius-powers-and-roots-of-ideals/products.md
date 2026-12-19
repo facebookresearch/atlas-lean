@@ -16,10 +16,12 @@ The product on the right is an ordinary ideal product; the assertion is an inclu
 
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
+- [Frobenius power of an ideal](bracket-power.md)
+- [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md)
 
 ## Expansion
 
-The proof needs the product rule for bracket powers: the Frobenius power of a product is the product of the Frobenius powers.
+- Prove that the [Frobenius power](bracket-power.md) of a product of ideals satisfies $(IJ)^{[q]}=I^{[q]}J^{[q]}$ for all ideals $I$ and $J$ of $R$ (used without proof in Blickle, Mustață and Smith, 2007, §2.1, proof of Lemma 2.4(3)).
 
 ## Related results
 
