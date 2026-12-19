@@ -10,10 +10,12 @@ Euler's even-value formula and the transcendence of $\pi$ give a uniform answer 
 - [Transcendence of positive even zeta values](even-zeta-transcendence.md)
 - [Apéry's irrationality theorem for $\zeta(3)$](apery-zeta-three-irrational.md)
 - [Apéry and Beukers methods for $\zeta(2)$ and $\zeta(3)$](apery-and-beukers-methods/README.md)
+- [Distribution of Hurwitz zeta values at integer arguments](hurwitz-zeta-distribution.md)
 - [Hypergeometric linear forms in odd zeta values](hypergeometric-linear-forms/README.md)
 - [Ball–Rivoal's dimension bound for odd zeta values](ball-rivoal-dimension-bound.md)
 - [Infinitely many odd zeta values are irrational](infinitely-many-odd-zeta-irrational.md)
 - [Zudilin's four-value irrationality theorem](zudilin-four-odd-values.md)
+- [Primorial bounds for the Fischler–Sprang–Zudilin construction](fsz-primorial-bounds.md)
 - [Fischler–Sprang–Zudilin's irrationality-count bound](fischler-sprang-zudilin-count.md)
 - [Two irrational odd zeta values at arguments from $5$ through $35$](lai-zhou-two-values.md)
 
