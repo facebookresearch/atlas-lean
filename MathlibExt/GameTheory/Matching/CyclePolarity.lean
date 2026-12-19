@@ -20,12 +20,13 @@ Compare two stable partial matchings of the same finite market with strict prefe
 partners and remaining single. Follow the first matching from side A to B, then the second
 back to A. This is a permutation when common singles are fixed. On each changed cycle all
 A participants favor the same matching and both of their B partners favor the other.
-Different cycles need not favor the same matching.
+The theorems do not compare different cycles; the test file gives an example where two cycles
+favor opposite matchings.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.2, p. 189, asks for opposite preferences
-along the preferred matching. The permutation, two-way correspondence and cycle results
-for finite markets with singles are proved here.
+along the preferred matching. The permutation and cycle results for finite markets with
+singles are proved here.
 -/
 
 @[expose] public section
@@ -158,11 +159,12 @@ private theorem at_first_edge (hμ : IsStableSingle p q μ) (hν : IsStableSingl
 Let $M,N$ be stable partial matchings on finite sides A and B for the same strict orders,
 with being single included. Suppose $a$ and $b$ are partners in either $M$ or $N$. Then
 $a$ strictly favors $M$ over $N$ if and only if $b$ strictly favors $N$ over $M$.
-The assertion is false on both sides of the equivalence for a pair common to both matchings.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Sources: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.2, p. 189, asks for the forward direction
-on an $M$ edge. The converse and the comparison on either matching's edges are proved here. -/
+on an $M$ edge. The converse follows from the bijection lemma of D. Gale and M. Sotomayor,
+"Ms. Machiavelli and the Stable Matching Problem", *Amer. Math. Monthly* 92 (1985), 261–268,
+Lemma 1, p. 263 (not read; unverified). -/
 theorem edge_prefers_iff (hμ : IsStableSingle p q μ) (hν : IsStableSingle p q ν) {a : A} {b : B}
     (m : μ a = some b ∨ ν a = some b) : (p a).lt (μ a) (ν a) ↔ (q b).lt (ν.symm b) (μ.symm b) := by
   rcases m with m | n
@@ -177,9 +179,11 @@ preferring $N$. Sending an A participant to its partner under either $M$ or $N$ 
 bijection onto the latter group: no improving participant is single under either assignment.
 The target uses `some` to embed the B group in the space of optional partners.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.2, p. 189, asks about partners under $M$.
-The two exact bijections in the partial-matching model are proved here. -/
+Sources: D. Gale and M. Sotomayor, "Ms. Machiavelli and the Stable Matching Problem",
+*Amer. Math. Monthly* 92 (1985), 261–268, Lemma 1, p. 263 (not read; unverified), gives these
+bijections for stable matchings with unmatched agents treated as self-matched.
+A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Exercise 10.2, p. 189, asks about partners under $M$. -/
 theorem improving_bijections (hμ : IsStableSingle p q μ) (hν : IsStableSingle p q ν) :
     let S := {a | (p a).lt (μ a) (ν a)}
     let T := {b | (q b).lt (ν.symm b) (μ.symm b)}
