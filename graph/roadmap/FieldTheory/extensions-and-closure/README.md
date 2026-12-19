@@ -6,6 +6,7 @@ Algebraic field extensions and closures: minimal polynomials, separable and pure
 - [Algebraic extensions and degree](algebraic-extensions-and-degree/README.md)
 - [Linearly disjoint field extensions](linearly-disjoint-field-extensions/README.md)
 - [Minimal polynomials and integrality](minimal-polynomials-and-integrality/README.md)
+- [Additive subgroups of fields closed under inversion](inversion-invariant-additive-subgroups/README.md)
 - [Algebraic closures and algebraically closed fields](algebraic-closures/README.md)
 - [Separable and purely inseparable extensions](separable-and-purely-inseparable-extensions/README.md)
 - [Intermediate fields and adjunction](intermediate-fields-and-adjunction/README.md)
