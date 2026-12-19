@@ -20,14 +20,25 @@ All three vanish at the center.
 
 ## Depends on
 
-- [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md): the squared radius is one on the boundary but variable in the interior.
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the open ball, harmonicity requires the Euclidean Laplacian to vanish.
+- [Euclidean three-space](../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
+- [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md)
+- [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
-- [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md): both $yz$ and $xyz$ have zero Laplacian. For a homogeneous harmonic polynomial $H$ of degree $m$, the product rule gives $\Delta(QH)=6H+4(x\partial_x+y\partial_y+z\partial_z)H=(4m+6)H$. Now $\Delta(x^2yz)=2yz$ and $\Delta(x^3yz)=6xyz$. With $H=yz$ or $xyz$ the divisors in the product rule are $14$ and $18$, so the corrections have coefficients $2/14=1/7$ and $6/18=1/3$. Each parenthesized term is therefore harmonic, and the added lower-degree terms restore the traces at $Q=1$. Evaluating a homogeneous term of degree $m$ at $\rho(a,b,c)$ multiplies its value at $(a,b,c)$ by $\rho^m$.
-- [Uniqueness for the Dirichlet problem for Poisson's equation](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md): apply Dirichlet uniqueness with zero forcing to conclude that each polynomial is the only solution with its boundary trace.
+- [Uniqueness for the Dirichlet problem for Poisson's equation](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=289), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). The Dirichlet solutions, homogeneous harmonic terms and spherical-coordinate expressions are posed as an exercise in Chapter 8, Problem 3(i)–(iii), data (c), (g) and (j), printed p. 279.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=289), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Chapter 8, Problem 3(i)–(iii), data (c), (g) and (j), printed p. 279, which poses these three Dirichlet problems in the unit ball, and their spherical-coordinate form, as an exercise and gives no solutions.
+
+The main result is derived here.
+
+## Expansion
+
+A good expansion links:
+
+- Euler's identity $x\partial_xP+y\partial_yP+z\partial_zP=mP$ for a homogeneous polynomial $P$ of degree $m$ on all of $\mathbb R^3$, extending [Euler's identity in coordinates](../../real-functions/multivariable-calculus/euler-s-identity-for-positively-homogeneous-func/sum-mul-fderiv-single.md) beyond the positive orthant.
+- The identity $\Delta(QH)=(4m+6)H$ for a homogeneous harmonic polynomial $H$ of degree $m$ on $\mathbb R^3$.
+- A page for spherical coordinates $(x,y,z)=\rho(\sin\phi\cos\theta,\sin\phi\sin\theta,\cos\phi)$ on $\mathbb R^3$.
