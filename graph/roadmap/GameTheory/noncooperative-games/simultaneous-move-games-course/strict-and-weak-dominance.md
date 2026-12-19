@@ -91,7 +91,7 @@ Now let $b$ be the action in the support of $q$ that was removed *earliest*, and
 
 ## Library pointers
 
-- [Strict, weak and ε-strict dominance by mixed strategies](../nash-s-theorem/dominance-and-iterated-deletion/strict-weak-and-strict-dominance-by-mixed-strategies.md).
+- [Strict dominance by a mixed strategy](../nash-s-theorem/dominance-and-iterated-deletion/strict-weak-and-strict-dominance-by-mixed-strategies.md).
 - [A strictly dominant strategy strictly dominates each alternative](../nash-s-theorem/is-strictly-dominated-by-mixed-single.md).
 - [Mixed Nash equilibria put zero weight on strictly dominated strategies](../nash-s-theorem/dominance-and-iterated-deletion/mixed-nash-equilibria-put-zero-weight-on-strictly-dominated-strategies.md) and [strictly dominated actions are not played in a pure Nash equilibrium](../nash-s-theorem/strictly-dominated-actions-are-never-played-in-equilibrium.md).
 - Lean names: [`MathlibExt.GameTheory.StrategicGame.IsStrictlyDominatedByMixed`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/MixedStrategyDominance.lean#L57) and [`MathlibExt.GameTheory.StrategicGame.IsWeaklyDominatedByMixed`](https://github.com/facebookresearch/atlas-lean/blob/23bc3e90da93a818cc762d19c84d167b037d114f/MathlibExt/GameTheory/MixedStrategyDominance.lean#L68). Both restrict the opponents through an optional family of sets and compare against the restricted opponent profiles; they place no restriction on the support of the dominating mixture, so in a restricted game the support condition above is a separate hypothesis. Also `MathlibExt.GameTheory.DominantStrategy.IsStrictlyDominant.isStrictlyDominatedByMixed_single`.

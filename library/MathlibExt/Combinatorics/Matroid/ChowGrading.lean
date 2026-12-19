@@ -27,7 +27,7 @@ basic structure of the graded ring.
 ## Main results
 
 * `isHomogeneous_chowIdeal`: the Chow ideal is homogeneous for the grading of `ℝ[x_F]` by degree.
-* `instGradedAlgebraGradedPiece`, `isInternal_gradedPiece`: the pieces `A^q(M)_ℝ` grade
+* `instGradedAlgebraGradedPiece`: the pieces `A^q(M)_ℝ` grade
   `A*(M)_ℝ`; `one_mem_gradedPiece_zero`, `mul_mem_gradedPiece`.
 * `finiteDimensional_gradedPiece`: for a finite matroid each `A^q(M)_ℝ` is finite dimensional.
 * `gradedPiece_zero`, `gradedPiece_one`, `gradedPiece_succ_eq_span`, `gradedPiece_eq_span_prod`,
@@ -100,12 +100,6 @@ polynomial ring $\mathbb{R}[x_F]$ (`MvPolynomial (ProperFlat M) ℝ`, one variab
 nonempty proper flat $F$ of $M$) by the Chow ideal $I_M + J_M$ (`chowIdeal M`). -/
 noncomputable instance instGradedAlgebraGradedPiece : GradedAlgebra (gradedPiece M) :=
   (isHomogeneous_chowIdeal M).gradedAlgebra
-
-/-- For a matroid $M$, the Chow ring `ChowRing M` is the internal direct sum of its graded pieces
-$A^q(M)_{\mathbb{R}}$
-(`gradedPiece M q`), $q \in \mathbb{N}$. -/
-theorem isInternal_gradedPiece : DirectSum.IsInternal (gradedPiece M) :=
-  DirectSum.Decomposition.isInternal _
 
 /-- For a matroid $M$, the unit of the Chow ring `ChowRing M` lies in its degree-zero piece
 $A^0(M)_{\mathbb{R}}$
@@ -595,7 +589,8 @@ is finite dimensional. -/
 theorem finiteDimensional_chowRing [M.Loopless] {r : ℕ} (hr : M.eRank = r + 1) :
     FiniteDimensional ℝ (ChowRing M) := by
   have htop : (⨆ q ∈ Finset.range (r + 1), gradedPiece M q) = ⊤ := by
-    rw [eq_top_iff, ← (isInternal_gradedPiece M).submodule_iSup_eq_top, iSup_le_iff]
+    rw [eq_top_iff, ← (DirectSum.Decomposition.isInternal (gradedPiece M)).submodule_iSup_eq_top,
+      iSup_le_iff]
     intro q
     by_cases hq : q < r + 1
     · exact le_iSup₂_of_le (f := fun q (_ : q ∈ Finset.range (r + 1)) => gradedPiece M q) q
