@@ -2,7 +2,7 @@
 
 For a proper convex functional $\mathcal{R} : X \to (-\infty, \infty]$ on a real Banach space and a subgradient $\xi \in \partial \mathcal{R}(v)$, the generalized Bregman distance measures the nonnegative gap between $\mathcal{R}(u)$ and its supporting affine minorant at $v$.
 
-Let $X$ be a real Banach space with continuous dual $X^*$, and let $\mathcal{R} : X \to (-\infty, \infty]$ be a proper convex functional. For $v \in \mathcal{D}(\mathcal{R})$ with nonempty [convex subdifferential](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md) $\partial \mathcal{R}(v) \subseteq X^*$ and a chosen subgradient $\xi \in \partial \mathcal{R}(v)$, the **generalized Bregman distance** from $v$ to $u \in X$ with respect to $\xi$ is
+Let $X$ be a real Banach space with continuous dual $X^*$, and let $\mathcal{R} : X \to (-\infty, \infty]$ be a proper convex functional. For $v \in \mathcal{D}(\mathcal{R})$ with nonempty [convex subdifferential](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md) $\partial \mathcal{R}(v) \subseteq X^*$ and a chosen subgradient $\xi \in \partial \mathcal{R}(v)$, the **generalized Bregman distance** from $v$ to $u \in X$ with respect to $\xi$ is
 
 $$
 D_{\mathcal{R}}^{\xi}(u, v) := \mathcal{R}(u) - \mathcal{R}(v) - \langle \xi, u - v \rangle_{X^*, X} \in [0, \infty],
@@ -18,12 +18,12 @@ When $\mathcal{R}$ is Gâteaux differentiable at $v$, $\partial \mathcal{R}(v) =
 
 ## Depends on
 
-- [Subdifferential of a convex function](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 - [Bregman divergence (prox-function) of a distance-generating function](../../convex-analysis-and-variations/optimization-algorithms/mirror-descent/bregman.md)
 
 ## Proof depends on
 
-- [Subdifferential of a convex function](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 

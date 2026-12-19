@@ -18,7 +18,7 @@ $$
 - [Closability and closure of a semibounded quadratic form](closure-of-a-semibounded-form.md)
 - [The form completion of a nonnegative operator embeds in the Hilbert space](embedding-of-the-operator-form-completion.md)
 - [Bounded Hermitian quadratic form and its norm](ambient-norm-bound-for-a-hermitian-form.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
@@ -31,7 +31,7 @@ Attach Theorem 2.14, p. 81, and the identification of the spectral form domain w
 
 ## Related topics
 
-- [Representation of a densely defined closed nonnegative form](../../closed-nonnegative-form-representation.md)
+- [Representation of a densely defined closed nonnegative form](../../spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
 - [Numerical radius of a self-adjoint operator](../../numerical-range-and-numerical-radius/numerical-radius-eq-norm-of-is-self-adjo.md)
 
 ## Sources
