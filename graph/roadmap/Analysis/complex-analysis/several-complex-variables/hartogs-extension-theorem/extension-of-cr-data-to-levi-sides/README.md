@@ -6,3 +6,4 @@ These pages concern uniqueness from an open boundary patch, the side of holomorp
 - [One-sided Lewy extension of smooth CR data](one-sided-extension-by-levi-sign.md)
 - [Mixed Levi signature gives extension to a full neighborhood](extension-through-a-mixed-sign-hypersurface.md)
 - [Smooth CR data extend into a bounded strongly convex domain](extension-into-a-strongly-convex-domain.md)
+- [Holomorphic extension at a boundary point with a negative Levi eigenvalue](holomorphic-extension-at-a-negative-levi-eigenvalue.md)
