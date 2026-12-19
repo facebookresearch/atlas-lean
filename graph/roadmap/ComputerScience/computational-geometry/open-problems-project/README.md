@@ -7,3 +7,4 @@ The numbers refer to [The Open Problems Project](https://topp.openproblem.net/pr
 - [Sites, arrangements and subdivisions](sites-and-subdivisions/README.md)
 - [Polygon and surface algorithms](polygon-and-surface-algorithms/README.md)
 - [Geometric optimization and complexity](optimization-and-complexity/README.md)
+- [Open conjectures](open-conjectures/README.md)

@@ -14,3 +14,4 @@
 - [States reached along a schedule in test-and-set consensus are reachable](reachable-run.md)
 - [Safety of test-and-set consensus](safety.md)
 - [Wait-free termination of test-and-set consensus](decision-is-some-of-three-le-count.md)
+- [Open conjectures](open-conjectures/README.md)
