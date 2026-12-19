@@ -8,3 +8,4 @@ These pages concern the displacement of a saddle’s stable and unstable branche
 - [The homoclinic Melnikov integral is the first variation of signed splitting](first-variation-of-the-homoclinic-displacement.md)
 - [Changing the base point translates the forcing phase and rescales the integral](change-of-base-point-along-the-loop.md)
 - [A simple Melnikov zero gives a transverse homoclinic orbit of the return map](transverse-homoclinic-orbit-from-a-simple-zero.md)
+- [Accumulated divergence along a homoclinic orbit](accumulated-divergence-along-a-homoclinic-orbit.md)
