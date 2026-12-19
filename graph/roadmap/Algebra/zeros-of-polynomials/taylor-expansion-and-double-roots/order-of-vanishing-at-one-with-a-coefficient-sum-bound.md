@@ -29,6 +29,8 @@ $$
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficient representation over $\mathbb C$; [L1 norm as a sum over the support](../l1-norm-and-root-bounds-for-polynomials/l1-norm-def.md) applies here to $P-a_0$ with the complex modulus.
 - Order at $1$ means divisibility by powers of $x-1$; [Double root criterion in divisibility form](sq-dvd-iff-eval-and-derivative-eval-eq-z.md) treats the power $k=2$.
+- [Maximum vanishing order under a coefficient sum bound](maximum-vanishing-order-under-a-coefficient-sum-bound.md)
+- [Minimum degree for strict separation on integer samples](minimum-degree-for-strict-separation-on-integer-samples.md)
 
 ## Proof depends on
 
@@ -36,10 +38,13 @@ $$
 - Lemma 3.5 (v1, p. 4) expresses divisibility by $(x-1)^k$ as the vanishing of $\sum_{j=0}^n a_j S(j)$ for every test polynomial $S$ of degree less than $k$.
 - Lemma 3.6 (v1, pp. 5, 9) applies Hölder's inequality to these sums to compare the attainable order with the least degree of a separating test polynomial.
 - Lemma 3.10 (v1, pp. 5, 10) uses a rescaled first-kind Chebyshev polynomial for $n>1$ and $1<1/L<2$, with the interval estimate in [Bound for the monic Chebyshev polynomial on the interval](../../../Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/abs-eval-chebyshev-monic-le.md) adjusted for its leading coefficient.
+- [Vanishing at one and coefficient moment identities](vanishing-at-one-and-coefficient-moment-identities.md)
+- [Real polynomial witness for a lower bound on vanishing order](real-polynomial-witness-for-a-lower-bound-on-vanishing-order.md)
 
 ## Expansion
 
-Formalize the two extremal definitions and the first bound in Theorem 2.2, retaining the strict sample inequality and the endpoint $L=1$.
+
+The two extremal definitions isolate the coefficient constraint and the strict sample inequality. The coefficient-moment criterion and the real-polynomial witness supply the starting points for the comparison and the lower bound, respectively. Derive the comparison from the moment criterion, turn the witness estimate into the stated lower bound for $L<1$, establish the upper bound with the rescaled Chebyshev separator for $n>1$, and handle $n=1$ and $L=1$ separately.
 
 ## Sources
 
