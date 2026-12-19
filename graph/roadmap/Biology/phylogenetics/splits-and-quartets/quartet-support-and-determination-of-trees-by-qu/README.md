@@ -27,3 +27,4 @@
 - [Empirical quartet frequencies eventually recover the species quartets](positive-quartet-margin-and-eventual-strict-plur.md)
 
 - [Consistency of exact quartet-support maximization for the unrooted species tree](consistency-of-exact-quartet-support-maximizatio.md)
+- [Uniform unrooted quartet law for two unresolved species trees](uniform-unrooted-quartet-law-for-two-unresolved-species-trees.md)
