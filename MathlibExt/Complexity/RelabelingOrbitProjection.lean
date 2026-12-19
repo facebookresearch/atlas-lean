@@ -28,10 +28,9 @@ is unique. Averaging the squared change of $f$ under a uniform group element and
 input gives exactly twice its mean squared distance to $A$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 1.30(a–c), p. 39, which introduces relabeling Boolean
-coordinates and asks about Fourier coefficients and a canonical form. The squared-distance
-identities and unique optimal invariant real score for a finite group action are proved here;
-the mean need not belong to the orbit and is not the exercise's canonical representative. -/
+May 2021 arXiv edition, Exercise 1.30(a–c), p. 39, for the setting of relabeling Boolean
+coordinates. The squared-distance identities and the unique optimal invariant real score for a
+finite group action are derived here. -/
 theorem relabeling_orbit_projection {G X : Type*} [Group G] [Fintype G] [Fintype X] [Nonempty X]
     [MulAction G X] (f : X → ℝ) :
     let A := fun x : X => 𝔼 g : G, f (g • x)
