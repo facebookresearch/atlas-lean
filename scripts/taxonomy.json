@@ -7632,6 +7632,7 @@
   "CSLibExt/MachineLearning/PACLearning/GrowthFunction": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "CSLibExt/MachineLearning/PACLearning/HalfspaceVCDim": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "CSLibExt/MachineLearning/PACLearning/KCNFElimination": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Learning k-CNF by elimination"},
+  "CSLibExt/MachineLearning/PACLearning/MulticlassWeakLearning": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "CSLibExt/MachineLearning/PACLearning/Natarajan": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Sample complexity and combinatorial dimensions"},
   "CSLibExt/MachineLearning/PACLearning/NearestNeighbor": {"to": "ComputerScience/machine-learning/pac-learning", "title": "1-nearest-neighbor rule"},
   "CSLibExt/MachineLearning/PACLearning/NearestNeighborBound": {"to": "ComputerScience/machine-learning/pac-learning", "title": "1-nearest-neighbor classification"},
