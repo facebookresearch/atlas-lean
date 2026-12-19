@@ -4,3 +4,4 @@ Intervals and order-connected sets, locally finite orders, the covering relation
 
 - [Maximal chains and Hasse paths](maximal-chains-and-hasse-paths/README.md)
 - [Closed real intervals as countable intersections of open intervals](real-interval-forms/README.md)
+- [Intervals in product, sum and discrete orders](intervals-in-constructed-and-discrete-orders/README.md)
