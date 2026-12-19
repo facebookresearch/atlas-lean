@@ -10,7 +10,8 @@ $$
 
 ## Depends on
 
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-proper-outputs.md)
+- [Expected risk](../../../../generalization-bounds-and-concentration/risk.md)
 
 ## Proof depends on
 

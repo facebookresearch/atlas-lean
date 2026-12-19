@@ -13,7 +13,7 @@ $$
 ## Depends on
 
 - [Computable family of binary hypothesis classes](computable-family-of-binary-hypothesis-classes.md)
-- [Learners and agnostic PAC learnability](../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 
 ## Proof depends on
 

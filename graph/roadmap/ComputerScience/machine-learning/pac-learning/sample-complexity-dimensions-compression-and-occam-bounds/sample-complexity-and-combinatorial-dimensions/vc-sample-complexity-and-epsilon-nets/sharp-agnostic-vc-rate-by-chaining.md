@@ -1,9 +1,9 @@
 # Sharp agnostic sample complexity of VC classes by chaining
 
-Let $C$ be a class of functions from a countable domain with measurable singletons to $\{0,1\}$, with the $0$-$1$ loss, of VC dimension $d < \infty$. There is an absolute constant $C_2 > 0$ such that
+Let $C$ be a nonempty class of functions from a countable domain with measurable singletons to $\{0,1\}$, with the $0$-$1$ loss, of VC dimension $d < \infty$. There is an absolute constant $C_2 > 0$ such that
 
 1. for $d \ge 1$, $C$ has the uniform convergence property with sample complexity $m^{\mathrm{UC}}_C(\varepsilon, \delta) \le C_2 \frac{d + \log(1/\delta)}{\varepsilon^2}$;
-2. $C$ is agnostically PAC learnable with sample complexity $m_C(\varepsilon, \delta) \le C_2 \frac{d + \log(1/\delta)}{\varepsilon^2}$, with no logarithmic factor in $1/\varepsilon$ (Shalev-Shwartz and Ben-David, Theorem 6.8, items 1 and 2, upper bounds), and every empirical risk minimizer is an agnostic PAC learner from $m^{\mathrm{UC}}_C(\varepsilon/2, \delta)$ examples (Corollary 4.4).
+2. $C$ is agnostically PAC learnable with sample complexity $m_C(\varepsilon, \delta) \le \max\bigl\{1,\, C_2 \frac{d + \log(1/\delta)}{\varepsilon^2}\bigr\}$, with no logarithmic factor in $1/\varepsilon$ (Shalev-Shwartz and Ben-David, Theorem 6.8, items 1 and 2, upper bounds), and every empirical risk minimizer is an agnostic PAC learner at every positive sample size $m \ge m^{\mathrm{UC}}_C(\varepsilon/2, \delta)$ (Corollary 4.4).
 
 ## Proof sketch
 
@@ -16,7 +16,7 @@ $\mu^m(\{S : \exists g \in G,\ |\tfrac{1}{m}\#\{i : g(S_i) = 1\} - \mu(g = 1)| \
 
 - [VC classes have uniform convergence (upper half of the quantitative fundamental theorem)](../../../../generalization-bounds-and-concentration/vc-and-natarajan-classes/vc-classes-have-uniform-convergence.md)
 - [Uniform convergence property and eps-representative samples](../../../agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 
 ## Proof depends on
 

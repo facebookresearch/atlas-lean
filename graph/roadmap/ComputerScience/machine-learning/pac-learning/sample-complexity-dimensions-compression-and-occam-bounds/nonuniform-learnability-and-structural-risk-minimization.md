@@ -24,8 +24,7 @@ rule is a nonuniform learner, which must meet the bound for every confidence par
 
 ## Depends on
 
-
-- [Learners and agnostic PAC learnability](../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 - [Uniform convergence property and eps-representative samples](../agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
 - [Nonuniform learnability for binary classification](../nonuniform-learnability.md)
 
