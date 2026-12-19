@@ -17,7 +17,6 @@ The nodes are chosen together from **one** $p$, with each root available as ofte
 
 ## Proof depends on
 
-- [Testing a family of characteristic polynomials modulo the denominator](family-test.md), for the full family of monic polynomials.
 - [Testing one matrix class on the root multiset](fixed-root-test.md), for each individual characteristic polynomial.
 - [Monicity of the characteristic polynomial of a matrix](monicity-of-the-matrix-characteristic-polynomial.md)
 - [Degree of the characteristic polynomial of a matrix](degree-of-the-matrix-characteristic-polynomial.md)
@@ -25,7 +24,6 @@ The nodes are chosen together from **one** $p$, with each root available as ofte
 - [Testing a predicate on a union](testing-on-a-union.md), for testing the matrix-value condition on each class.
 - [A denominator for a polynomial over a localization](a-denominator-for-a-polynomial-over-a-localization.md), for a common denominator of the coefficients.
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
-- [Every polynomial over a field has a splitting field](../../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 - [Counting roots after extending coefficients to an algebraically closed field](root-count-over-an-algebraically-closed-algebra.md), to count root occurrences rather than distinct roots.
 - [A splitting field inside a given extension](splitting-subfield-generated-by-the-roots.md), for a splitting field inside the chosen closure.
 - [Transport of the roots of a split polynomial](transport-of-a-split-root-multiset.md)
