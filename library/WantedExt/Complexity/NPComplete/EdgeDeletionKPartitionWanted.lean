@@ -95,11 +95,6 @@ noncomputable def edgeDeletionKPartitionDec (k : ℕ) :
   | some i => decide (WellFormed i ∧ EdgeDeletionKPartitionFeasible k i)
   | none => false
 
-/-- **EDGE DELETION k-PARTITION belongs to NP for every fixed `k ≥ 2`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted edgeDeletionKPartition_mem_NP (k : ℕ) (_hk : 2 ≤ k) :
-    edgeDeletionKPartitionDec k ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to EDGE DELETION k-PARTITION for every fixed `k ≥ 2`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
