@@ -19,3 +19,5 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Dini parametrization is injective up to the rim](dini-parametrization-injective.md)
 - [The coordinate differential of the Dini parametrization](dini-coordinate-differential.md)
 - [The tangent block of the normal endpoint differential](normal-endpoint-tangent-block.md)
+- [The Gauss–Weingarten formula along a curve](gauss-weingarten-along-a-curve.md)
+- [Symmetry of the vector-valued second fundamental form](second-fundamental-form-symmetry.md)
