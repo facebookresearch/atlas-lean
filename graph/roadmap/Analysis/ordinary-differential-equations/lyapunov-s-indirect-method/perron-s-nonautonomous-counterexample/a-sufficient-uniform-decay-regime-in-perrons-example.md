@@ -10,6 +10,7 @@ Here the bound $|h(t)-h(s)|\le\sqrt2\,|t-s|$ controls the linear propagator for 
 
 ## Proof depends on
 
+- [Exponential decay under a locally linearly bounded nonlinear perturbation](../../contractive-solutions/exponential-decay-under-a-locally-linearly-bounded-nonlinearity.md): Teschl's Theorem 3.26, which also gives global forward existence. Apply it to the system shifted to start at a positive time $t_0$: that page assumes $A$ continuous on $[0,\infty)$, and Perron's coefficient $\sin(\log t)+\cos(\log t)$ has no limit as $t\downarrow0$.
 - [Linear propagator and decay from a fixed time](linear-propagator-and-decay-from-a-fixed-time.md)
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): the derivative of $h$ is the sum of the sine and cosine of $\log t$, bounded in absolute value by $\sqrt2$.
 - [Variation of constants for time-varying linear systems](../../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md)

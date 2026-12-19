@@ -6,7 +6,7 @@ $$\frac12<\alpha<\frac12+\frac14e^{-\pi}.$$
 
 Every solution of the linearized equation decays exponentially as $t\to\infty$ from a fixed starting time. In contrast, every solution of the full equation with $u(t)=c_1e^{-\alpha t}$ and $c_1\ne0$ is unbounded as $t\to\infty$, regardless of $c_2$.
 
-Thus exponential decay of each linearized solution cannot replace the hypothesis $\|\Pi(t,s)\|\le C e^{-a(t-s)}$ with the same $C,a>0$ for every $t\ge s$ in the perturbation theorem. Here $\Pi(t,s)$ sends linear data at $s$ to their value at $t$, and its norm is the operator norm for the Euclidean vector norm.
+Thus exponential decay of each linearized solution cannot replace the hypothesis $\|\Pi(t,s)\|\le C e^{-a(t-s)}$ with the same $C,a>0$ for every $t\ge s$ in [the perturbation theorem](../../contractive-solutions/exponential-decay-under-a-locally-linearly-bounded-nonlinearity.md). Here $\Pi(t,s)$ sends linear data at $s$ to their value at $t$, and its norm is the operator norm for the Euclidean vector norm.
 
 ## Depends on
 
