@@ -2,27 +2,15 @@
 
 A discounted-sum automaton with multiple discount factors is a nondeterministic automaton whose transitions carry a rational weight and a rational discount factor greater than one; a run's value is its sum of weights, each divided by the product of the discount factors before it, and a word's value is the infimum over its runs.
 
-A *nondeterministic discounted-sum automaton with multiple discount factors* (NMDA), on finite or on infinite words, is a tuple $\mathcal A=(\Sigma,Q,\iota,\delta,\gamma,\rho)$ with a finite alphabet $\Sigma$, a finite set $Q$ of states, a set $\iota\subseteq Q$ of initial states, a transition relation $\delta\subseteq Q\times\Sigma\times Q$, a weight function $\gamma:\delta\to\mathbb Q$ and a discount-factor function $\rho:\delta\to\mathbb Q\cap(1,\infty)$. A run is a sequence $p_0\sigma_0p_1\sigma_1\cdots$ with $p_0\in\iota$ and $(p_i,\sigma_i,p_{i+1})\in\delta$; writing $r[i]$ for its $i$-th transition, the value of a run $r$ of length $|r|\le\infty$ is
+A *nondeterministic discounted-sum automaton with multiple discount factors* (NMDA), on finite or on infinite words, is a tuple $\mathcal A=(\Sigma,Q,\iota,\delta,\gamma,\rho)$ with a finite alphabet $\Sigma$, a finite state set $Q$ (either set may be empty), a possibly empty set $\iota\subseteq Q$ of initial states, a transition relation $\delta\subseteq Q\times\Sigma\times Q$, a weight function $\gamma:\delta\to\mathbb Q$ and a discount-factor function $\rho:\delta\to\mathbb Q\cap(1,\infty)$. A run, finite or infinite, is a sequence $p_0\sigma_0p_1\sigma_1\cdots$ with $p_0\in\iota$ and $(p_i,\sigma_i,p_{i+1})\in\delta$; there is no acceptance condition or requirement that a state have a successor for every letter. A run on the empty word consists of just one initial state. With transitions indexed from $0$, writing $r[i]$ for transition $i$, the value of a run $r$ is
 
 $$
-\mathcal A(r)=\sum_{i=0}^{|r|-1}\gamma(r[i])\prod_{j=0}^{i-1}\frac{1}{\rho(r[j])},
+\mathcal A(r)=\sum_{0\le i<|r|}\gamma(r[i])\prod_{j=0}^{i-1}\frac{1}{\rho(r[j])},
 $$
 
-and the value of $\mathcal A$ on a word $w$ is $\mathcal A(w)=\inf\{\mathcal A(r): r \text{ a run on } w\}$. The NMDA is *integral* if all discount factors are integers, and *deterministic* (a DMDA) if $|\iota|=1$ and each state has at most one successor per letter. When $\rho$ is constant, equal to $\lambda$, it is a $\lambda$-NDA (a classical discounted-sum automaton).
+where the empty sum is $0$, the empty product is $1$, and for an infinite run the sum goes over all nonnegative integers and [converges](../summable-term.md). The value of $\mathcal A$ on a word $w$ is $\mathcal A(w)=\inf\{\mathcal A(r): r \text{ a run on } w\}$ in the extended reals, which is $+\infty$ when $w$ has no run. The NMDA is *integral* if all discount factors are integers, and *deterministic* (a DMDA) if $|\iota|=1$ and each state has at most one successor per letter. When $\rho$ is constant, equal to some rational $\lambda > 1$, it is a $\lambda$-NDA (a classical discounted-sum automaton). The requirement $\lambda>1$ also applies to an automaton with no transitions.
 
-For NMDAs $\mathcal A,\mathcal B$ on the same kind of words, *non-strict containment* asks whether $\mathcal A(w)\le\mathcal B(w)$ for all words $w$, *strict containment* whether $\mathcal A(w)<\mathcal B(w)$ for all $w$, and *equivalence* whether $\mathcal A(w)=\mathcal B(w)$ for all $w$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Discount factors greater than one divide later weights; some authors use factors in $(0,1)$ and multiply instead. On infinite words the value of every run converges because the weights are bounded and every discount factor exceeds one.
+For NMDAs $\mathcal A,\mathcal B$ over the same alphabet, choose either all finite words or all infinite words. In the containment convention of Boker and Hefetz, $\mathcal B$ is *contained in* $\mathcal A$ if $\mathcal A(w)\le\mathcal B(w)$ for every word $w$ of the chosen kind, and *strictly contained in* $\mathcal A$ if the inequality is strict for every such word. They are *equivalent* if $\mathcal A(w)=\mathcal B(w)$ for every such word.
 
 ## Sources
 
