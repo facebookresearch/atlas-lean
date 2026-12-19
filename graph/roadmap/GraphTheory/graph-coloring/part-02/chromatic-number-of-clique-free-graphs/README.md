@@ -1,4 +1,4 @@
-# Erdos Problem920
+# Chromatic number of clique-free graphs
 
 - [F](f.md)
 - [Conjecture](conjecture.md)

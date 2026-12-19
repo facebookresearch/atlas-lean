@@ -10,7 +10,7 @@ Because left and right multiplications commute, and by the total no-conjugacy co
 
 ## Depends on
 
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 - [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
 
 ## Sources

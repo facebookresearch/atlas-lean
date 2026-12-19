@@ -19,4 +19,4 @@
 - [Subgraphs of large cochromatic number](subgraphs-of-large-cochromatic-number/README.md)
 - [Triangle-free subgraphs of large chromatic number](triangle-free-subgraphs-of-large-chromatic-numbe/README.md)
 - [Brooks' theorem](brooks.md)
-- [Erdős's theorem on graphs of high girth and high chromatic number](erdos-high-girth-chromatic.md)
+- [Graphs of high girth and high chromatic number](graphs-of-high-girth-and-high-chromatic-number/README.md)

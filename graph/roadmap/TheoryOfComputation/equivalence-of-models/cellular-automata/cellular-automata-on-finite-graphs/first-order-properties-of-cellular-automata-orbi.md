@@ -16,7 +16,7 @@ sentence whose model checking problem on a connected graph of degree at most $D$
 ## Depends on
 
 - [Cellular automata on labeled graphs and first-order logic on their orbits](cellular-automata-on-labeled-graphs-and-first-or.md)
-- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 - [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

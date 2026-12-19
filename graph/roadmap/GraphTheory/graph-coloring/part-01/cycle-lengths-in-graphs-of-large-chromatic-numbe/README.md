@@ -11,3 +11,5 @@
 - [Resolution of the Erdős–Hajnal odd cycle problem (Liu–Montgomery)](conjecture-holds.md)
 - [Statement of Erdős Problem 63](conjecture-3.md)
 - [Erdős Problem 63 (Liu–Montgomery)](conjecture-holds-2.md)
+- [Erdos Problem921](erdos-problem921/README.md)
+- [Erdos Problem58](erdos-problem58/README.md)

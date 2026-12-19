@@ -10,12 +10,12 @@ Note that $S$ need not generate $G$ and may be empty (giving the edgeless graph 
 
 ## Depends on
 
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 - [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
 
 ## Proof depends on
 
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 - [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
 
 ## Sources

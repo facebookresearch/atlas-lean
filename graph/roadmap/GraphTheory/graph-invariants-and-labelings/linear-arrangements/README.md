@@ -1,4 +1,4 @@
-# Linear Arrangement
+# Linear arrangements
 
 - [Linear Arrangement Cost](linear-arrangement-cost.md)
 - [Linear Arrangement Level](linear-arrangement-level.md)

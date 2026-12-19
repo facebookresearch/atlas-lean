@@ -19,7 +19,7 @@ The source's claims beyond the statement above. Section 3 describes an ouroboros
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
-- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md)
 
 ## Proof depends on
 

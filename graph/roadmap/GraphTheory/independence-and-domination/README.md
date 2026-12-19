@@ -16,3 +16,4 @@ Independent sets, cliques and dominating sets in graphs, with bounds on their si
 - [Vertex covers](vertex-covers/README.md)
 - [High-degree vertices lie in every small vertex cover](mem-of-card-le-of-lt-degree.md)
 - [Logarithmic independence bound for clique-free graphs](logarithmic-independence-bound-clique-free.md)
+- [Defective Clique](exists-mem-common-neighbors-of-ncard-edg.md)

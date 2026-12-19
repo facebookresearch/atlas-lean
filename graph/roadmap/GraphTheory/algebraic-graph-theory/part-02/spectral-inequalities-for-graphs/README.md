@@ -6,3 +6,4 @@
 - [Conjugate degree sequence](conjugate-degree.md)
 - [Grone–Merris conjecture](grone-merris-majorization.md)
 - [Grone–Merris theorem (Bai)](grone-merris-majorization-holds.md)
+- [Grone Merris](grone-merris/README.md)

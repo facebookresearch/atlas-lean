@@ -18,4 +18,4 @@ Cayley trees of free groups, free actions on graphs, the characterization of fre
 
 - [Schreier index formula](../subgroups-of-free-groups/schreier-index-formula.md): the rank of a finite-index subgroup of a free group.
 - [Kurosh subgroup theorem](../free-products/kurosh-subgroup-theorem.md): subgroups of free products.
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md): the Cayley digraph.
+- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/cayley-graphs-and-digraphs/directed-cayley-graph.md): the Cayley digraph.

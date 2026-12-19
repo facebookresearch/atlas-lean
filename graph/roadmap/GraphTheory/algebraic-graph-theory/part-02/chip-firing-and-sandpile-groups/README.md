@@ -1,4 +1,4 @@
-# Sandpile
+# Chip-firing and sandpile groups
 
 ## Sandpile
 

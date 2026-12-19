@@ -23,7 +23,7 @@ Vertex, edge, list and fractional colorings of graphs and the chromatic number, 
 - [Subgraphs of large cochromatic number](part-01/subgraphs-of-large-cochromatic-number/README.md)
 - [Triangle-free subgraphs of large chromatic number](part-01/triangle-free-subgraphs-of-large-chromatic-numbe/README.md)
 - [Brooks' theorem](part-01/brooks.md)
-- [Erdős's theorem on graphs of high girth and high chromatic number](part-01/erdos-high-girth-chromatic.md)
+- [Graphs of high girth and high chromatic number](part-01/graphs-of-high-girth-and-high-chromatic-number/README.md)
 
 ## [Part 2 of 2](part-02/README.md)
 
@@ -39,5 +39,8 @@ Vertex, edge, list and fractional colorings of graphs and the chromatic number, 
 - [Strong coloring](part-02/strong-coloring/README.md)
 - [Five color theorem](part-02/five-color-theorem.md)
 - [Mycielski's theorem](part-02/mycielski-theorem.md)
+- [Chromatic number of geometric intersection graphs](part-02/chromatic-number-of-geometric-intersection-graph/README.md)
+- [Chromatic number of clique-free graphs](part-02/chromatic-number-of-clique-free-graphs/README.md)
+- [Chromatic number of unit-distance graphs](part-02/chromatic-number-of-unit-distance-graphs/README.md)
 - [Linear list-chromatic bound in clique-minor order](linear-list-chromatic-hadwiger-bound.md)
 - [Computable colorings of recursive graphs](computable-colorings-of-recursive-graphs/README.md)
