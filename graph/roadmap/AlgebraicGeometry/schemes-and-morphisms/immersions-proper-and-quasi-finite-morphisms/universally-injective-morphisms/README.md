@@ -1,6 +1,6 @@
 # Universally injective morphisms
 
-A scheme morphism X → Y is universally injective if for every morphism Y′ → Y the projection X ×ᵧ Y′ → Y′ is injective on points.
+A scheme morphism $f:X→Y$ is universally injective if for every morphism $Y'→Y$ the projection $X×_Y Y'→Y'$ is injective on points.
 
 ## Idea
 
