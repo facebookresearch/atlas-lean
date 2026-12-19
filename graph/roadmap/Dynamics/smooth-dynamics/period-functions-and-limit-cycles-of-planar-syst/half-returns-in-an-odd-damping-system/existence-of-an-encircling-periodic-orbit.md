@@ -13,10 +13,15 @@ Consider $x'=y-f(x)$, $y'=-x$ with the inner and outer sign conditions and odd $
 - [Smooth dependence on initial data](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md): for the $C^1$ field the local flow is jointly $C^1$ in time and initial height near the reference crossing, as required by the implicit function theorem.
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): at the crossing of the vertical axis, $x^{\prime}=P(h)\ne0$, so the equation for the hitting time is transverse.
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): apply to $-\Delta$, negative at the smaller height and positive at the larger one, to obtain a zero of $\Delta$.
+- [Two crossings of the outer section](two-crossings-of-the-outer-section.md)
+- [Energy change on the two inner legs](energy-change-on-the-two-inner-legs.md)
+- [Energy loss between the outer crossings](energy-loss-between-the-outer-crossings.md)
+- [Backward exclusion of outer graph contact](backward-exclusion-of-outer-graph-contact.md)
 
 ## Expansion
 
-Attach the large-height comparison (7.29)–(7.31), including the backward hit of the positive vertical axis from a hypothetical outer graph contact with $x>\beta$ in the finite-limiting-height case and the estimate $\Delta_2\to-\infty$ left to the reader there (§7.2, pp. 218–219).
+
+The two outer-section crossings split the energy change into the three contributions in (7.29)–(7.31). The inner contributions vanish when the second crossing ordinate tends to $-\infty$, while the middle contribution stays bounded away from zero on the negative side. When the second crossing ordinate has a finite limit, the backward axis-hit argument rules out graph contact to the right of $x=\beta$ for trajectories starting at or below that limit. To complete this case, establish $\Delta_2(h)\to-\infty$ as asked after (7.31) in §7.2, p. 219.
 
 ## Sources
 

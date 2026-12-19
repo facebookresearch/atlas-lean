@@ -8,3 +8,7 @@ These pages cover excursions between the vertical half-axes of a planar oscillat
 - [Energy change in a half-return](energy-change-in-a-half-return.md)
 - [Existence of an encircling periodic orbit](existence-of-an-encircling-periodic-orbit.md)
 - [Uniqueness and attraction from nonzero states](uniqueness-and-attraction-from-nonzero-states.md)
+- [Two crossings of the outer section](two-crossings-of-the-outer-section.md)
+- [Energy change on the two inner legs](energy-change-on-the-two-inner-legs.md)
+- [Energy loss between the outer crossings](energy-loss-between-the-outer-crossings.md)
+- [Backward exclusion of outer graph contact](backward-exclusion-of-outer-graph-contact.md)
