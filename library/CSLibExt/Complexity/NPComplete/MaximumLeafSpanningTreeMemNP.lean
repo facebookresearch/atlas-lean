@@ -236,7 +236,7 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   exact this
 
 /-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
@@ -417,7 +417,7 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
 /-- Equal pairs, read on `delimit e ++ f`. -/
 private def pairEqRaw (e f : List Bool) : Bool :=
