@@ -100,7 +100,9 @@ theorem norm_sq_le_log {σ : ℝ} (hk : 1 ≤ k) (hσ : (k : ℝ) ≤ σ)
   have ht : 0 ≤ (p : ℝ) ^ (-σ) := by positivity
   have hterm := eulerTerm_prime_pow (N := N) σ hp hpN hlm hlm'
   have hs : Summable fun e ↦ ‖PowerSeries.completeHomogeneousTwo e l m‖ ^ 2 *
-      ((p : ℝ) ^ (-σ)) ^ e := (summable_pow hF hp).congr hterm
+      ((p : ℝ) ^ (-σ)) ^ e :=
+    (show Summable fun e ↦ eulerTerm a b N σ (p ^ e) from
+      hF.comp_injective (Nat.pow_right_injective hp.two_le)).congr hterm
   obtain ⟨hx, hlt⟩ := norm_sq_mul_le hp hk (hlm' ▸ hb) hσ
   have hloc := RankinLocalFactor.le_log_tsum l m ht hlt hs
   rw [← tsum_congr hterm, hlm, hlm'] at hloc
