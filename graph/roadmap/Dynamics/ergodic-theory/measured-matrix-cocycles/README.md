@@ -6,3 +6,5 @@ A matrix assigned to each point of a probability space acts on vectors as the ba
 - [Which vectors grow at which rates?](lyapunov-flags.md)
 - [Transporting Lyapunov flags and changing the clock](transport-and-returns.md)
 - [A lower bound from rotating a stretch](rotation-bound.md)
+- [Uniform growth or an invariant subbundle](uniform-growth-or-invariant-subbundle.md)
+- [A faster subbundle has an invariant complement](faster-subbundle-invariant-complement.md)
