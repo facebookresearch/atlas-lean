@@ -15,7 +15,7 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Agnostic online learning with Littlestone dimension](agnostic-online-learning-with-littlestone-dimension.md)
 - [The Littlestone dimension is the optimal mistake bound](the-littlestone-dimension-is-the-optimal-mistake-bound.md)
 - [Agnostic online learnability is characterized by the Littlestone dimension](agnostic-online-learnability-is-characterized-by-the-littlestone-dimension.md)
-- [Regularized Follow-the-Leader / Online Mirror Descent regret](regularized-follow-the-leader-online-mirror-descent-regret.md)
+- [Regularized follow-the-leader and online mirror descent](regularized-follow-the-leader-and-mirror-descent/README.md)
 - [Online classification protocol, mistakes and regret](online-classification-protocol-mistakes-and-regret.md)
 - [Mistakes of a deterministic online learner](mistakes.md)
 - [Expected number of mistakes of a randomized online learner](expected-mistakes.md)

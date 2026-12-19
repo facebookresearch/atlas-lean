@@ -4,9 +4,19 @@ Let $K$ be a subset of a real normed space, $\psi : K \to \mathbb{R}$ a regulari
 
 ## Depends on
 
-- [Regularized Follow-the-Leader / Online Mirror Descent regret](../regularized-follow-the-leader-online-mirror-descent-regret.md)
+- [Cum Obj](cum-obj.md)
+- [Is FTRLRun](is-ftrlrun.md)
+
+## Proof depends on
+
+None.
+
+## Background
+
+- [Regularized follow-the-leader on linearized losses](../regularized-follow-the-leader-and-mirror-descent/regularized-follow-the-leader-on-linearized-losses.md)
 
 ## Sources
 
-- Francesco Orabona, "A Modern Introduction to Online Learning", lecture notes, 2019.
-- Elad Hazan, "Introduction to Online Convex Optimization", MIT Press, 2022.
+- Francesco Orabona, "A Modern Introduction to Online Learning", lecture notes, 2019 (not read; unverified).
+- Elad Hazan, "Introduction to Online Convex Optimization", MIT Press, 2022 (not read; unverified).
+- For the linearized update: E. Hazan, *Introduction to Online Convex Optimization*, second edition, [author’s text, arXiv:1909.05207v3 (2023)](https://arxiv.org/pdf/1909.05207v3), §5.2.1, Algorithm 13, p. 74.
