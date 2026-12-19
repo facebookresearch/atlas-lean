@@ -18,10 +18,14 @@ By contrast, for ranks $m, n > 1$ (the source's convention is that free groups h
 ## Proof depends on
 
 - [A finitely presented group with solvable word problem and unsolvable order and power problems](../../../presentations-and-decision-problems/conjugacy-order-and-power-problems/order-and-power-problems/solvable-word-problem-unsolvable-order-power.md)
+- [Finite generation of the fiber subgroup of a finite presentation](presentation-fiber-subgroup-finitely-generated.md)
+- [Fixed subgroup of a basis permutation times a conjugation](basis-permutation-conjugation-fixed-subgroup.md)
+- [Trivial cyclic intersection with a presentation fiber subgroup](presentation-fiber-cyclic-intersection.md)
 
 ## Expansion
 
-Let $G = \langle X \mid R\rangle$ be finitely presented and $w$ a word in $X$, written $w = z^k$ with $z$ not a proper power. On $F_X \times F_X$ take $\Phi(x, y) = (x\varphi, y\lambda_z)$, where $\varphi$ permutes the letters with no fixed letter and $\lambda_z$ is conjugation by $z$. The fibre subgroup $\{(u, v) : u =_G v\}$ is finitely generated, and its intersection with $\mathrm{Fix}(\Phi)$ equals its intersection with $\langle (1, z)\rangle$, which is trivial exactly when $z$, equivalently $w$, has infinite order in $G$. So the problem would decide the order problem of finitely presented groups, which is undecidable (Baumslag, Boone and Neumann). A good expansion also links the finite generation of the fibre subgroup $\{(u, v) : u =_G v\}$ for finitely presented $G$.
+
+For a finite presentation $G = \langle X \mid R\rangle$, Carvalho's reduction uses the [finitely generated fiber subgroup](presentation-fiber-subgroup-finitely-generated.md) of pairs with the same image in $G$. It realizes $\langle(1,z)\rangle$ as the [fixed subgroup of a basis permutation times a conjugation](basis-permutation-conjugation-fixed-subgroup.md), then uses the [cyclic intersection criterion](presentation-fiber-cyclic-intersection.md) to detect whether $z$ has infinite order in $G$. To complete the algorithmic reduction, give a procedure that produces a finite generating list for the fiber subgroup from the presentation, and spell out how to obtain $w=z^k$ with $z$ not a proper power, treating separately the case where $w$ represents the identity in the free group.
 
 ## Sources
 
