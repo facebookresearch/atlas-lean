@@ -240,12 +240,6 @@ noncomputable def pfdComponentEquiv (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
     have hout : pfdFace P D.out.out = D.out := D.out.out_eq
     simpa only [pfdComponentMap, C, hout] using hdual
 
-lemma pfd_numDualClusters_eq_faceComponents (P : PlanarZ2Subgraph)
-    (K : SimpleGraph P.V) (hKP : K ≤ P.G) :
-    Nat.card (pfdClosedDual P K).ConnectedComponent =
-      Nat.card (whb_faceRegion (jei_pushGraph P K)).ConnectedComponent := by
-  rw [Nat.card_congr (pfdComponentEquiv P K hKP)]
-
 /-- The planar subgraph with the same vertices and only the edges of `K`. -/
 def pfdOpenPlanar (P : PlanarZ2Subgraph) (K : SimpleGraph P.V) (hKP : K ≤ P.G) :
     PlanarZ2Subgraph where
@@ -277,7 +271,7 @@ lemma pfd_numFaceComponents_eq_faceCount (P : PlanarZ2Subgraph)
 lemma pfd_numDualClusters_eq_faceCount (P : PlanarZ2Subgraph)
     (K : SimpleGraph P.V) (hKP : K ≤ P.G) :
     Nat.card (pfdClosedDual P K).ConnectedComponent = faceCount K := by
-  rw [pfd_numDualClusters_eq_faceComponents P K hKP,
+  rw [← Nat.card_congr (pfdComponentEquiv P K hKP),
     pfd_numFaceComponents_eq_faceCount P K hKP]
 
 lemma pfd_clusterEuler (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)

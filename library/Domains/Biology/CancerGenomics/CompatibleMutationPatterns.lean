@@ -107,14 +107,6 @@ theorem isIndepSet_iff_pairwise {S : Type*} (I : Set (Finset S)) :
     (incompatGraph S).IsIndepSet I ↔ I.Pairwise Compatible := by
   simp only [SimpleGraph.IsIndepSet, adj_iff_not_compatible, not_not]
 
-/-- For finite `S`, the complement of `I` among all tumour patterns covers every conflict edge
-if and only if the members of `I` are pairwise compatible. -/
-theorem isVertexCover_compl_iff_pairwise {S : Type*} [Fintype S] [DecidableEq S]
-    (I : Finset (Finset S)) :
-    (incompatGraph S).IsVertexCover (Iᶜ : Finset (Finset S)) ↔ (I : Set (Finset S)).Pairwise
-      Compatible := by
-  rw [Finset.coe_compl, SimpleGraph.isVertexCover_compl, isIndepSet_iff_pairwise]
-
 section Likelihood
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
@@ -253,7 +245,8 @@ theorem perfectPhylogeny_vertexCover_duality {S M : Type} [Fintype S] [Decidable
   dsimp only
   refine ⟨reliabilityWeight_nonneg hp, exists_perfectPhylogeny_iff_compatible I, ?_,
     maxCompatibleWeight_eq_total_sub_minCoverWeight _, ?_⟩
-  · exact ((incompatGraph S).mem_vertexCoverFinsets).trans (isVertexCover_compl_iff_pairwise I)
+  · rw [(incompatGraph S).mem_vertexCoverFinsets, Finset.coe_compl,
+      SimpleGraph.isVertexCover_compl, isIndepSet_iff_pairwise]
   · rw [exists_perfectPhylogeny_iff_compatible, ← mem_compatibleFamilies]
     exact optimal_iff_compl_optimal _ _
 
