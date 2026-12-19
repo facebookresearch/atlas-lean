@@ -23,3 +23,5 @@ Bayesian inference and nonparametric priors: the Dirichlet process and stick-bre
 - [Posterior predictive tail area](posterior-predictive-tail-area.md)
 - [Bayesian filtering equations](bayesian-filtering-equations.md)
 - [Karhunen–Loève expansion of a Gaussian random series](karhunen-loeve-expansion-of-a-gaussian-random-series.md)
+- [Foundations and posterior asymptotics](foundations-and-posterior-asymptotics/README.md)
+- [Nonparametric priors and posterior rates](nonparametric-priors-and-posterior-rates/README.md)
