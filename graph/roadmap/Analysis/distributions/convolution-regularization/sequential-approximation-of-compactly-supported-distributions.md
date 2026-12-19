@@ -11,7 +11,7 @@ For smooth $h$ this value is $\langle T,\chi h\rangle$, independent of the compa
 
 ## Depends on
 
-- [Complex Distribution](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md)
+- [Complex Distribution](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distributions-and-tempered-holomorphic/tempered-distribution-section-models/complex-distribution.md)
 - [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md): extends the pairing to smooth functions.
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)

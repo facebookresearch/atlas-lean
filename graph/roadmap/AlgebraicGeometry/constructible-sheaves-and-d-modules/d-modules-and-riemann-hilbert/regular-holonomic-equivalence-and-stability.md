@@ -17,12 +17,12 @@ If $X$ is complete, a holonomic $\mathcal{D}_X$-module $\mathcal{M}$ is regular 
 ## Depends on
 
 - [Bernstein's inequality and finite length of holonomic $\mathcal{D}_X$-modules](bernstein-inequality-and-holonomic-d-modules.md)
-- [Is Regular Holonomic](../../not-yet-classified/regular-holonomic-models/is-regular-holonomic.md)
+- [Is Regular Holonomic](regular-holonomic-models/is-regular-holonomic.md)
 
 ## Proof depends on
 
 - [Bernstein's inequality and finite length of holonomic $\mathcal{D}_X$-modules](bernstein-inequality-and-holonomic-d-modules.md)
-- [Is Regular Holonomic](../../not-yet-classified/regular-holonomic-models/is-regular-holonomic.md)
+- [Is Regular Holonomic](regular-holonomic-models/is-regular-holonomic.md)
 
 ## Sources
 

@@ -26,13 +26,13 @@ A good expansion contains:
 - [Bernstein's inequality and finite length of holonomic $\mathcal{D}_X$-modules](bernstein-inequality-and-holonomic-d-modules.md)
 - [Kashiwara–Mebkhout regular Riemann–Hilbert correspondence](riemann-hilbert-correspondence-regular-holonomic.md)
 - [Lagrangian microsupport of $\mathbb{R}$- and $\mathbb{C}$-constructible sheaves](../kashiwara-schapira-microsupport/microsupport-of-constructible-sheaves.md)
-- [Actual holonomic reconstruction is Iso](../../not-yet-classified/native-enhanced-riemann-hilbert/actual-holonomic-reconstruction-is-iso.md)
+- [Actual holonomic reconstruction is Iso](../enhanced-ind-sheaves-and-the-irregular-riemann-h/native-enhanced-riemann-hilbert/actual-holonomic-reconstruction-is-iso.md)
 
 ## Proof depends on
 
 - [Kashiwara–Mebkhout regular Riemann–Hilbert correspondence](riemann-hilbert-correspondence-regular-holonomic.md)
 - [Kashiwara's constructibility theorem and microsupport–characteristic variety identity](kashiwara-constructibility-and-microsupport-comparison.md)
-- [Actual holonomic reconstruction is Iso](../../not-yet-classified/native-enhanced-riemann-hilbert/actual-holonomic-reconstruction-is-iso.md)
+- [Actual holonomic reconstruction is Iso](../enhanced-ind-sheaves-and-the-irregular-riemann-h/native-enhanced-riemann-hilbert/actual-holonomic-reconstruction-is-iso.md)
 
 ## Sources
 

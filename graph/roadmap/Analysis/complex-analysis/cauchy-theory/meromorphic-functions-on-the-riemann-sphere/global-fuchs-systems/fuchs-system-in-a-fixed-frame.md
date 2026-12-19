@@ -11,7 +11,7 @@ Write a complex linear differential system as $w^{\prime}(z)=A(z)w(z)$, where $w
 
 ## Related topics
 
-- [Regular Singular At Infinity](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/regular-singular-at-infinity.md): the connection criterion asks for a lattice preserved by a logarithmic operator; it is not a test for entries of the displayed coefficient matrix to have at most a simple pole in a specified frame.
+- [Regular Singular At Infinity](../../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/d-modules-and-riemann-hilbert/regular-singular-connections/regular-singular-at-infinity.md): the connection criterion asks for a lattice preserved by a logarithmic operator; it is not a test for entries of the displayed coefficient matrix to have at most a simple pole in a specified frame.
 
 ## Sources
 

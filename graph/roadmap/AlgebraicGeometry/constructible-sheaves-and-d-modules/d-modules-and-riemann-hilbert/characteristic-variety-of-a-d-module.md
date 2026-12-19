@@ -35,7 +35,7 @@ Moreover, $\operatorname{Ch}(\mathcal{M}) = \emptyset$ if and only if $\mathcal{
 ## Depends on
 
 - [Coherence of $\mathcal{D}_X$ and existence of good filtrations](existence-of-good-filtrations.md)
-- [Good Filtration](../../not-yet-classified/geometric-dmodule-filtrations/good-filtration.md)
+- [Good Filtration](geometric-dmodule-filtrations/good-filtration.md)
 
 ## Proof depends on
 

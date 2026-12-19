@@ -1,4 +1,4 @@
-# Intersection Complexes
+# Intersection complexes and intermediate extension
 
 - [Derived Restriction](derived-restriction.md)
 - [Perverse Restriction](perverse-restriction.md)

@@ -34,8 +34,8 @@ $$
 - [Kashiwara's constructibility theorem and microsupport–characteristic variety identity](kashiwara-constructibility-and-microsupport-comparison.md)
 - [Functorial microsupport bounds under direct and inverse images](../kashiwara-schapira-microsupport/functorial-microsupport-estimates.md)
 - [Perverse Sheaf](../constructible-complexes-and-rational-perverse-sh/perverse-sheaf.md)
-- [Regular singular full faithful](../../not-yet-classified/regular-singular-riemann-hilbert/regular-singular-full-faithful.md)
-- [Regular singular essentially surjective](../../not-yet-classified/regular-singular-riemann-hilbert/regular-singular-essentially-surjective.md)
+- [Regular singular full faithful](regular-singular-riemann-hilbert/regular-singular-full-faithful.md)
+- [Regular singular essentially surjective](regular-singular-riemann-hilbert/regular-singular-essentially-surjective.md)
 
 ## Sources
 

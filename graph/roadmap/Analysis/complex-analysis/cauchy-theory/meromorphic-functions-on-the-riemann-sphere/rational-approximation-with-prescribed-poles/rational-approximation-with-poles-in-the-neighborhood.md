@@ -8,9 +8,9 @@ Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ co
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability at every point of the open neighborhood.
 - [Chordal distance on the Riemann sphere](../../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md): the spherical topology on $\widehat{\mathbb C}=\mathbb C\cup\{\infty\}$.
-- [Rational Functions](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md)
-- [Finite Local Ring](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/finite-local-ring.md): a rational function has no pole at a finite point precisely when it is regular there.
-- [Infinity Local Ring](../../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/infinity-local-ring.md): regularity is also required at infinity if infinity is not an allowed pole.
+- [Rational Functions](../../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/d-modules-and-riemann-hilbert/regular-singular-connections/rational-functions.md)
+- [Finite Local Ring](../../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/d-modules-and-riemann-hilbert/regular-singular-connections/finite-local-ring.md): a rational function has no pole at a finite point precisely when it is regular there.
+- [Infinity Local Ring](../../../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/d-modules-and-riemann-hilbert/regular-singular-connections/infinity-local-ring.md): regularity is also required at infinity if infinity is not an allowed pole.
 - [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
 
 ## Proof depends on
