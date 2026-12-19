@@ -3,6 +3,7 @@
 Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement property, generic complex $4n - 4$) and bi-Lipschitz stability (whereas Alaifari–Grohs show Gabor stability constants on finite-dimensional subspaces can grow exponentially with dimension), infinite-dimensional instability and Cheeger bounds, two-pulse Gaussian STFT instability versus global uniqueness, lattice, holomorphic, and shift-invariant phase retrieval, and Banach-lattice disjoint-support characterizations.
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
+- [One period of interval Schrödinger intensity determines the initial state up to phase](phase-retrieval-from-interval-schrodinger-intensity.md)
 - [Real complement property and the $2n - 1$ injectivity threshold](real-complement-property-characterization.md)
 - [Generic $4n - 4$ injectivity bound for complex phase retrieval](complex-phase-retrieval-generic-injectivity-4n-4.md)
 - [Bi-Lipschitz stability of injective finite-dimensional phase retrieval](finite-dimensional-phase-retrieval-bi-lipschitz-stability.md)
