@@ -10,7 +10,6 @@ These are counts of polynomials, not counts of witnesses. In particular the seco
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8, for Eisenstein’s coefficient test.
 
 ## Proof depends on
 

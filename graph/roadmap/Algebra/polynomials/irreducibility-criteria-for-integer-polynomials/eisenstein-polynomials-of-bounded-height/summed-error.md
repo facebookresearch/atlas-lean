@@ -10,8 +10,7 @@ $$\sum_{s=2}^{H}\frac{2^{\omega(s)}}{s}=O\!\left((\log H)^2\right).$$
 
 ## Depends on
 
-- [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
-- [Dirichlet's asymptotic for the divisor summatory function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/residues-of-rounded-quotients-n-k/divisor-summatory-asymptotic.md), for the divisor summatory estimate used in degree two.
+None; the statement uses only $\omega$ and $\tau$, which it defines.
 
 ## Proof depends on
 

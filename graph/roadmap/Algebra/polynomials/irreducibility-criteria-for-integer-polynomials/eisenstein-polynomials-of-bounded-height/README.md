@@ -28,7 +28,6 @@ How often does Eisenstein’s criterion apply in an integer coefficient box? A s
 
 - [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8, for Eisenstein’s coefficient test.
 - [Dumas irreducibility criterion](../irreducible-of-dumas-padic-criterion.md)
-- [Irreducibility of unit trinomials](https://github.com/facebookresearch/atlas-lean/blob/af5d156aa1cf126de7ea74a835d8e329040c4051/graph/roadmap/Algebra/polynomials/irreducibility-criteria-for-integer-polynomials/irreducibility-of-unit-trinomials/README.md), for a sparse-polynomial irreducibility test, not a height-box count.
 
 ## Sources
 

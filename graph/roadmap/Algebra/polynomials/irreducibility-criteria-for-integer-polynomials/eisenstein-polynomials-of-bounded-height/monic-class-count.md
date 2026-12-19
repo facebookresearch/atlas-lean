@@ -4,7 +4,7 @@ For fixed $d\ge2$ and integers $1\le s\le H$, the monic coefficient class satisf
 
 $$\#\mathcal G_d(s,H)=\frac{2^dH^d\varphi(s)}{s^{d+1}}+O\!\left(\frac{H^{d-1}2^{\omega(s)}}{s^{d-1}}\right).$$
 
-Here $\varphi$ is the totient and $\omega(s)$ counts distinct prime factors. All coefficients below the leading one are divisible by $s$; the quotient $a_0/s$ must be coprime to $s$. The leading coefficient contributes no choice.
+Here $\varphi$ is the totient and $\omega(s)$ counts distinct prime factors. All coefficients below the leading one are divisible by $s$; the quotient $a_0/s$ must be coprime to $s$. The leading coefficient contributes no choice. The implied constant depends only on $d$: the estimate holds uniformly in $s$ and $H$ with $1\le s\le H$.
 
 ## Depends on
 

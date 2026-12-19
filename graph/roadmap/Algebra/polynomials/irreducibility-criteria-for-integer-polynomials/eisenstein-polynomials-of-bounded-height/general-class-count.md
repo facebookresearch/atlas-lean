@@ -4,7 +4,7 @@ For fixed $d\ge2$ and integers $1\le s\le H$, the coefficient class with variabl
 
 $$\#\mathcal H_d(s,H)=\frac{2^{d+1}H^{d+1}\varphi(s)^2}{s^{d+2}}+O\!\left(\frac{H^d}{s^{d-1}}\,2^{\omega(s)}\right).$$
 
-Here $\varphi$ is Euler’s totient and $\omega(s)$ counts distinct prime factors. There are two coprimality conditions: one on $a_0/s$ and one on $a_d$.
+Here $\varphi$ is Euler’s totient and $\omega(s)$ counts distinct prime factors. There are two coprimality conditions: one on $a_0/s$ and one on $a_d$. The implied constant depends only on $d$: the estimate holds uniformly in $s$ and $H$ with $1\le s\le H$.
 
 ## Depends on
 

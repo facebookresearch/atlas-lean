@@ -12,7 +12,6 @@ Each product is subtracted from one. The extra totient factor in the second sum 
 
 - [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-- [The two coefficient boxes for counting Eisenstein polynomials](coefficient-boxes.md)
 
 ## Proof depends on
 

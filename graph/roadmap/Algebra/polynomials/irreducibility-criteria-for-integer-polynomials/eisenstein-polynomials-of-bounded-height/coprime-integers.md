@@ -4,6 +4,8 @@ For integers $s\ge1$ and $H\ge1$, let $\varphi(s,H)$ count the integers $a$ with
 
 $$\varphi(s,H)=\frac{2H\varphi(s)}{s}+O\!\left(2^{\omega(s)}\right).$$
 
+The implied constant is absolute, uniform in $s$ and $H$.
+
 ## Depends on
 
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
