@@ -17,7 +17,6 @@ second-order arithmetic and System F.
 - [Definable connectives and data types in System F](definable-connectives-and-data-types-in-system-f.md)
 - [Language of second-order arithmetic](language-of-second-order-arithmetic.md)
 - [Second-order arithmetic with full comprehension](second-order-arithmetic-with-full-comprehension.md)
-- [Provably recursive functions of second-order arithmetic](provably-recursive-functions-of-second-order-arithmetic.md)
 
 ## Proof depends on
 
@@ -28,7 +27,7 @@ second-order arithmetic and System F.
 
 - Check a complete proof of the equivalence for arbitrary finite arity with the iterator before the initial value, using term and type β-conversion.
 - Check which normalization claim for a fixed defining term the proof formalizes in second-order arithmetic.
-- Check the arithmetic signature as well as the totality condition: the linked $\Sigma^0_1$ graph criterion uses a symbol for exponentiation, so a proof in a different language needs a comparison of the two formulations.
+- State provable totality in second-order arithmetic from a fixed source: a $\Sigma^0_1$ graph criterion whose bounded matrix uses the number terms of the theory in which existence and uniqueness of the output are proved, or a translation between signatures that preserves that proof obligation.
 
 ## Sources
 

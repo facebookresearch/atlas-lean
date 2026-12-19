@@ -10,7 +10,6 @@ Type assignment for pure λ-terms with second-order polymorphic types: its relat
 - [Typability and type checking in System F are undecidable](typability-and-type-checking-in-system-f-are.md)
 - [Language of second-order arithmetic](language-of-second-order-arithmetic.md)
 - [Second-order arithmetic with full comprehension](second-order-arithmetic-with-full-comprehension.md)
-- [Provably recursive functions of second-order arithmetic](provably-recursive-functions-of-second-order-arithmetic.md)
 - [Girard's definability theorem for System F](girard-s-definability-theorem-for-system-f.md)
 - [Second-order intuitionistic propositional logic](second-order-intuitionistic-propositional-logic.md)
 - [Curry–Howard correspondence for second-order propositional logic](curry-howard-correspondence-for-second-order-logic.md)
