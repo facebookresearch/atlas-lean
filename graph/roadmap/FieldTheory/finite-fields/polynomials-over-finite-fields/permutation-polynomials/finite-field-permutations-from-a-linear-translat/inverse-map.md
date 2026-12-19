@@ -17,10 +17,12 @@ $$T^{-1}(y)=y-\frac{\gamma}{1+b}\,f(y).$$
 - [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), for the order of $1+b$ when $b\ne0$.
 
 Kyureghyan’s Lemma 4 gives the coefficient of $\gamma f(x)$ in the displacement after repeated applications of $T$; Theorem 4 uses the preceding iterate of the identity return to obtain the inverse.
+- [Iterates of a finite-field map defined by a linear translator](iterate-formula.md), for the displacement coefficient in each positive iterate.
 
 ## Expansion
 
-Formalize the inverse from the iterate formula in Kyureghyan, §2, Lemma 4 and Theorem 4 (pp. 6–7).
+
+The [iterate formula](iterate-formula.md) gives the displacement coefficient in every positive iterate (Kyureghyan, §2, Lemma 4, p. 6). To formalize Theorem 4 (p. 7), use the bijectivity criterion and identify the iterate immediately before a return to the identity: the return at the characteristic of $E$ when $b=0$, or at the multiplicative order of $1+b$ in $K^\times$ when $b\ne0$.
 
 ## Related results
 
