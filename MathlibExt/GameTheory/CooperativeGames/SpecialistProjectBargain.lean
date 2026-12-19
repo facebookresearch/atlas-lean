@@ -18,10 +18,10 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.SpecialistProjectBargain
 open Finset
 
-/-- **The two utilities of a realized specialist project.** One partner gets the
-scale $z$, between zero and one; the other's output is $1-z^2$. A true flag puts
-the first partner on residual output, and a false flag puts the second there.
-Money transfers and independent disposal bonuses are not part of the menu.
+/-- **The two utilities of a realized specialist project.** For a real scale $z$, one
+partner gets $z$ and the other's output is $1-z^2$. A true flag puts the first partner
+on residual output, giving the pair $(1-z^2, z)$, and a false flag puts the second
+there, giving $(z, 1-z^2)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 12.4.4, p. 211, takes feasible utilities
@@ -79,13 +79,16 @@ private theorem productBound (x y k t : ℝ) (xn : 0 ≤ x) (yn : 0 ≤ y) (kp :
 
 /-- **An outside option first changes the lottery weights, then removes the lottery.**
 Suppose the first partner gets $0≤d<1$ on disagreement and the second gets zero.
-A finite lottery may choose both the mode and its scale in each state. The product
-uses *expected* utilities above disagreement, not an average of realized products.
-For $d≤1/4$ all positive-mass projects in an optimal lottery use scale $1/2$;
-the total probability of placing the first partner on residual output is exactly
-$1/2+2d$. For $d>1/4$ only residual output for the first partner is optimal, always
-at scale $t=\sqrt{(1-d)/3}$. The respective products are $((5/4-d)/2)^2$ and
-$2t^3$. Both regimes admit a lottery with at most two states, allowing zero mass.
+A finite lottery has nonnegative weights summing to one and chooses, in each state,
+a mode and a scale in $[0,1]$ for `project`. Only lotteries giving the first partner
+an expected utility $X$ of at least $d$ are compared, and the product is
+$(X-d)Y$, where $Y$ is the second partner's expected utility. Let $t=\sqrt{(1-d)/3}$.
+The product never exceeds $W$, where $W=((5/4-d)/2)^2$ for $d≤1/4$ and $W=2t^3$ for
+$d>1/4$. For $d≤1/4$ a lottery attains $W$ exactly when all its positive-mass projects
+use scale $1/2$ and it places the first partner on residual output with total
+probability $1/2+2d$. For $d>1/4$ a lottery attains $W$ exactly when every
+positive-mass project places the first partner on residual output at scale $t$.
+In both regimes some lottery with two states, allowing zero mass, attains $W$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 12.4.4, p. 211, gives the product above
