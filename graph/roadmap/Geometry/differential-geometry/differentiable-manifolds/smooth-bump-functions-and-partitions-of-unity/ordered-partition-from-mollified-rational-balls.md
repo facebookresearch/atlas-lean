@@ -32,7 +32,7 @@ Put $P_0=1$ and $P_k=\prod_{j=1}^k(1-g_j)$. Then $\varphi_k=P_{k-1}-P_k$ and $\s
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the convolution with a ball indicator, integrate over the fixed three-quarter ball. Difference quotients of each derivative of the translated kernel are bounded there by the supremum of the next derivative. The ball has finite measure, so differentiation passes under the integral at every order.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): finitely many open half-balls cover the compact set. Take the largest of their indices; on their union the corresponding initial product is zero and all later terms vanish on an open neighborhood. For an empty compact set the assertion is vacuous.
 
 ## Sources
