@@ -172,7 +172,7 @@ public theorem zeckAdicPrefixValue_succ (m : ℕ) (x : ℕ → Bool) :
 namespace zeckNIZ_cylinder_shift
 
 /-- The prefix value of order $m$ only depends on the digits $x_2, \dots, x_{m+1}$. -/
-private theorem prefixValue_congr {m : ℕ} {x x' : ℕ → Bool}
+public theorem prefixValue_congr {m : ℕ} {x x' : ℕ → Bool}
     (h : ∀ i, 2 ≤ i → i ≤ m + 1 → x i = x' i) :
     zeckAdicPrefixValue m x = zeckAdicPrefixValue m x' :=
   Finset.sum_congr rfl fun i hi => by
