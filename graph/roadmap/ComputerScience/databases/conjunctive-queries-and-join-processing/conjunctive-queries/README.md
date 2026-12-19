@@ -4,6 +4,7 @@
 - [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
 - [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md)
 - [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md)
+- [Bag containment of conjunctive queries implies set containment, but not conversely](bag-containment-implies-set-containment.md)
 - [Bag equivalence of conjunctive queries](bag-equivalence-of-conjunctive-queries.md)
 - [Matching body positions after a variable map](matching-body-positions-after-a-variable-map.md)
 - [Mutual surjections on query occurrences](mutual-surjections-on-query-occurrences.md)
