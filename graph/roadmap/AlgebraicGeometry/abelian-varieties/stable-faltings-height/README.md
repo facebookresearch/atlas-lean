@@ -9,3 +9,5 @@
 - [Raynaud's estimate for the Faltings height under isogeny](raynaud-isogeny-estimate/README.md)
 - [Faltings height of an abelian subvariety](faltings-height-of-abelian-subvariety.md)
 - [The top differential line of a smooth group scheme](top-differential-line-of-a-smooth-group-scheme.md)
+- [A semi-abelian model gives the relative identity component of the Néron model](semi-abelian-model-and-neron-identity-component.md)
+- [Base change of the Néron identity component in semistable reduction](neron-identity-component-base-change.md)
