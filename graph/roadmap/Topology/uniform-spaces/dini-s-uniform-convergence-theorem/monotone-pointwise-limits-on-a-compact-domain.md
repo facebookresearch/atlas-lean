@@ -1,6 +1,6 @@
 # Monotone pointwise limits on a compact domain
 
-Let $I$ be preordered, $X$ compact, and $G$ a lattice-ordered normed additive abelian group with solid norm (domination in lattice absolute value implies domination in norm). Suppose $(F_i:X\to G)$ is pointwise monotone increasing in $i$, each $F_i$ is continuous, and along the upper-tail filter $F_i(x)$ tends to $f(x)$ for every $x$. If $f$ is continuous, convergence is uniform on $X$.
+Let $I$ be a preordered index set, $X$ a compact topological space, and $G$ a lattice-ordered normed additive abelian group with solid norm (domination in lattice absolute value implies domination in norm). Suppose the maps $F_i:X\to G$ are continuous and satisfy $F_i(x)\le F_j(x)$ whenever $i\le j$. If they converge pointwise along the upper-tail filter on $I$ to a continuous map $f:X\to G$, then they converge uniformly to $f$ on $X$.
 
 ## Sources
 

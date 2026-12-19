@@ -1,6 +1,6 @@
 # The uniform Lebesgue number lemma
 
-If $K$ is a compact subset of a uniform space $X$ and $(U_i)$ is a family of open subsets covering $K$, there is an entourage $V$ such that for each $x\in K$ some $U_i$ contains the entire $V$-ball about $x$.
+If $K$ is a compact subset of a uniform space $X$ and $(U_i)$ is a family of open subsets covering $K$, there is an entourage $V$ such that for each $x\in K$ some $U_i$ contains the entire $V$-ball about $x$, namely $\{y\in X:(y,x)\in V\}$.
 
 ## Idea
 

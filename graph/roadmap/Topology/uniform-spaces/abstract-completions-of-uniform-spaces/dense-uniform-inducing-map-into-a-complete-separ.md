@@ -1,6 +1,6 @@
 # Dense uniform-inducing map into a complete separated space
 
-An abstract completion of a uniform space $X$ consists of a space $Y$, a map $j:X\to Y$, and a uniform structure on $Y$ that is complete and $T_0$. The uniformity on $X$ must be the pullback along $j$ of that on $Y$, and $j(X)$ must be dense in $Y$.
+An abstract completion of a uniform space $X$ consists of a complete separated ($T_0$) uniform space $Y$ and a map $j:X\to Y$. Separation means distinct points of $Y$ have different neighbourhood filters. The uniformity on $X$ must be the pullback of that on $Y$ along $j$, and $j(X)$ must be dense in $Y$.
 
 ## Sources
 

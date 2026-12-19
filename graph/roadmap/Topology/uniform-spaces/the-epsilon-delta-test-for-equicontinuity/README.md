@@ -1,6 +1,6 @@
 # The epsilon–delta test for equicontinuity
 
-For a family $(F_i)$ between pseudometric spaces, equicontinuity at $x_0$ is equivalent to this: for each $\varepsilon>0$ some $\delta>0$ works for every $x$ and every $i$, in that $d(x,x_0)<\delta$ implies $d(F_i(x_0),F_i(x))<\varepsilon$.
+Let $(X,d_X)$ and $(Y,d_Y)$ be pseudometric spaces, $x_0\in X$, and $(F_i:X\to Y)_{i\in I}$ a family of maps. The family is equicontinuous at $x_0$ exactly when for each real $\varepsilon>0$ some real $\delta>0$ satisfies the following: whenever $d_X(x,x_0)<\delta$, one has $d_Y(F_i(x_0),F_i(x))<\varepsilon$ for every $i\in I$.
 
 ## Idea
 

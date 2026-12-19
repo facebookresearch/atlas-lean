@@ -1,6 +1,6 @@
 # Hausdorff completion by Cauchy filters
 
-For a uniform space $X$, its Hausdorff completion is the separation quotient of the space of Cauchy filters on $X$. Thus its points are Cauchy filters modulo topological indistinguishability in that space.
+Let $X$ be a uniform space. Give its space of Cauchy filters the uniformity generated, for each entourage $U$ of $X$, by the set of pairs $(F,G)$ for which $U\in F\times G$. Here $F\times G$ is the product filter: membership means that $U$ contains some rectangle $A\times B$ with $A\in F$ and $B\in G$. The Hausdorff completion of $X$ is the quotient of this space identifying $F$ and $G$ exactly when every entourage of $X$ belongs to $F\times G$.
 
 ## Idea
 

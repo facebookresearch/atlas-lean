@@ -1,6 +1,6 @@
 # Complete subsets of separated uniform spaces are closed
 
-In a $T_0$ uniform space, a complete subset is closed. Completeness here means that a Cauchy filter concentrated on the subset converges to a point of that subset.
+In a separated ($T_0$) uniform space $X$, every complete subset $S$ is closed. Here separated means distinct points have different neighbourhood filters; complete means that every Cauchy filter on $X$ containing $S$ converges to a point of $S$.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Exact equality as a test of closeness
 
-A uniform space has discrete uniformity when its uniform structure is the discrete one: the entourages are precisely the sets of pairs containing the diagonal.
+A uniform space $X$ has discrete uniformity when its entourages are exactly the subsets of $X\times X$ containing the diagonal $\{(x,x):x\in X\}$.
 
 ## Sources
 
