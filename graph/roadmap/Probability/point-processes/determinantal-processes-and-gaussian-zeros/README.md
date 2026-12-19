@@ -13,3 +13,5 @@ Structure theorems for determinantal point processes: Bernoulli decomposition of
 - [Cycle formula for cumulants of determinantal linear statistics](determinantal-linear-statistic-cumulant-cycle-formula.md)
 - [Cumulant growth bound for determinantal linear statistics](determinantal-linear-statistic-cumulant-growth-bound.md)
 - [Gaussian convergence from vanishing high-order cumulants](gaussian-convergence-from-vanishing-high-order-cumulants.md)
+- [Conditioning a finite projection determinantal law on one coordinate](finite-projection-law-coordinate-conditioning.md)
+- [Weak convergence of determinantal laws under strong convergence of projections](projection-determinantal-law-weak-convergence.md)
