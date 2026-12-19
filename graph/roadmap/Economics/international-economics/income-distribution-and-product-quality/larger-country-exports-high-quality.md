@@ -16,7 +16,7 @@ be the domestic sales of a firm of country $k$, so that each of its varieties se
 ## Proof depends on
 
 - [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

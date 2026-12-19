@@ -24,7 +24,7 @@ Here $|A|$ is Lebesgue volume and $\mathcal H^{n-1}$ is normalized Hausdorff mea
 ## Proof depends on
 
 - [Change of variables on an injective differentiable image](../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
-- [Fubini's theorem for iterated integrals](../integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 

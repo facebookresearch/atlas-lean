@@ -25,7 +25,7 @@ of this module are unaffected by the move.
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
 export MathlibExt.Probability.OrderStatistics (
-  highestBid secondHighestBid highestBid_nonneg secondHighestBid_nonneg lt_highestBid_iff
+  highestBid secondHighestBid secondHighestBid_nonneg lt_highestBid_iff
   le_highestBid_iff lt_secondHighestBid_iff secondHighestBid_le_highestBid
   continuous_highestBid continuous_secondHighestBid measurable_highestBid
   measurable_secondHighestBid setOf_highestBid_lt setOf_secondHighestBid_le pi_highestBid_lt
