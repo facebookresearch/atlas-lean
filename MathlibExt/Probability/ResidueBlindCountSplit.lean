@@ -24,11 +24,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 namespace MathlibExt.Probability.ResidueBlindCountSplit
 open Finset PowerSeries
 
+-- Reading `p` as a count's generating series, multiplying `arm m t p` by a second count's
+-- generating series gives the total-count histogram restricted to that first-count residue
+-- under independence; nothing here proves this reading.
 /-- **Size coefficients retained by a residue audit of one count.**
-Keep coefficients at indices with the named remainder and set all others to zero.
-Multiplying this table by a second count's generating series gives the total-count
-histogram restricted to that first-count residue under independence. The selection
-itself does not renormalize the retained mass.
+For a real power series $p$ and natural numbers $m,t$, the $i$-th coefficient is that of
+$p$ when $i \bmod m = t$ and $0$ otherwise; for $m=0$ only the coefficient of index $t$ is
+kept, since $i \bmod 0 = i$. The selection itself does not renormalize the retained mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan treats independent repetitions. This audit of a summand in
@@ -83,7 +85,7 @@ private theorem selectMul (m t : ℕ) (p v : PowerSeries ℝ)
 
 /-- **Two blank-residue audits locate exactly the factors movable between hidden counts.**
 Two independent-count models have identical total-size histograms. At each of two
-known moduli at least two, the only extra histogram records total size when the first
+known moduli, the only extra histogram records total size when the first
 count is a multiple of that modulus. The instruments need not see the same trials.
 Matching just these two extra histograms is equivalent to transferring one common
 series between summands, supported only on multiples of the least common multiple.
@@ -97,13 +99,13 @@ No degree bound, analytic convergence or nonnegativity is needed for the inferen
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan discusses independence in repeated trials. The
 factor-transfer classification and the unobserved fine residue histograms are proved here. -/
-theorem splitAudit (a b : ℕ) (p q u v : PowerSeries ℝ)
+theorem splitAudit (m n : ℕ) (p q u v : PowerSeries ℝ)
     (start : constantCoeff p ≠ 0) (cancel : constantCoeff v ≠ 0) (total : p * q = u * v) :
-    let m := a+2; let n := b+2; let L := m.lcm n
+    let L := m.lcm n
     let matchZero := arm m 0 p*q=arm m 0 u*v ∧ arm n 0 p*q=arm n 0 u*v
     (matchZero ↔ ∃ f : PowerSeries ℝ, u=p*f ∧ q=v*f ∧ ∀ i, ¬L ∣ i → coeff i f=0) ∧
       (matchZero → ∀ t, arm L t p*q=arm L t u*v) := by
-  intro m n L matchZero
+  intro L matchZero
   obtain ⟨V,Veq⟩ : IsUnit v := isUnit_iff_constantCoeff.mpr (isUnit_iff_ne_zero.mpr cancel)
   let f : PowerSeries ℝ := q * ↑V⁻¹
   have back : q=v*f := by rw [← Veq]; dsimp only [f]; simp [mul_left_comm]

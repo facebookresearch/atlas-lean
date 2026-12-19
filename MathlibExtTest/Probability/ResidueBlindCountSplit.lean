@@ -26,7 +26,7 @@ open MathlibExt.Probability.ResidueBlindCountSplit PowerSeries
 example (k : ℕ) :
     arm 6 k (1 : PowerSeries ℝ) * (1 + X^6) = arm 6 k (1 + X^6) * 1 := by
   let f : PowerSeries ℝ := 1 + X^6
-  have th := splitAudit 0 1 (1 : PowerSeries ℝ) f f 1 (by simp) (by simp) (by simp)
+  have th := splitAudit 2 3 (1 : PowerSeries ℝ) f f 1 (by simp) (by simp) (by simp)
   apply th.2 _ k
   apply th.1.mpr
   refine ⟨f, by simp, by simp, ?_⟩
