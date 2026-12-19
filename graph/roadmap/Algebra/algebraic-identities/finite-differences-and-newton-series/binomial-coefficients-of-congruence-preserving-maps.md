@@ -24,16 +24,20 @@ Then $f$ is congruence preserving **if and only if** $[L_k]_m$ divides $a_k$ in 
 - [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md), for the residue rings and reduction modulo a divisor of $m$.
 - [Binomial polynomial](../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/binomial-polynomial.md), with shift zero and degree $k$, evaluated at the nonnegative representative before reduction.
 - [Least common multiple of $1, \dots, n$](../../../NumberTheory/algebraic-number-theory/discriminants-ramification/discriminants-of-truncated-logarithmic-polynomia/truncated-log-lcm.md), including the empty least common multiple $L_0=1$.
+- [Unique binomial expansion on finite residue representatives](unique-binomial-expansion-on-finite-residue-representatives.md), for existence and uniqueness of the coefficients.
 
 ## Proof depends on
 
 - Cégielski–Grigorieff–Guessarian, arXiv v1, Theorem 2.5, p. 3: evaluation at $0,\ldots,n-1$ determines the coefficients successively, since $\binom{x}{k}=0$ for $x<k$ and $\binom{k}{k}=1$.
 - Cégielski–Grigorieff–Guessarian, v1, Lemmas 3.3–3.5, p. 5, supply the divisibility estimates for weighted binomial coefficients and their differences used in the proof of Theorem 3.2, pp. 5–7.
 - [Bézout’s identity for a greatest common divisor](../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), over $\mathbb Z$, for the least-common-multiple divisibility step in $\mathbb Z/m\mathbb Z$ (v1, Lemma 3.6, p. 5).
+- [Weighted binomial divisibility for a short gap](weighted-binomial-divisibility-for-a-short-gap.md), for indices above the smaller representative.
+- [Divisibility of differences of weighted binomial coefficients](divisibility-of-differences-of-weighted-binomial-coefficients.md), for indices at or below the smaller representative.
+- [Combining integer divisors in a residue ring](combining-integer-divisors-in-a-residue-ring.md), for passing from individual divisors to their least common multiple.
 
 ## Expansion
 
-Formalize Theorem 3.2 on the finite list of representatives, using the binomial coefficients from Theorem 2.5. Keep divisibility of the expansion coefficients in the target ring, including when $m=1$.
+Use the unique binomial expansion, the two weighted-binomial estimates, and the residue-ring least-common-multiple lemma to prove the coefficient criterion. For necessity, derive the coefficient divisibilities from congruence preservation by induction. For sufficiency, treat every positive divisor of $m$ that divides the difference of the chosen representatives, not only pairs whose difference itself divides $m$. Keep coefficient divisibility in $\mathbb Z/m\mathbb Z$, including when $m=1$.
 
 ## Sources
 
