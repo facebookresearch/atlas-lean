@@ -14,7 +14,7 @@ At depth $x$ the temperature oscillation has amplitude $A_0e^{-\beta x}$ and lag
 ## Proof depends on
 
 - [Bounded complex amplitude for periodic heat conduction](bounded-complex-temperature-amplitude.md): use the real part of the bounded depth amplitude multiplied by the time factor.
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar law factors the field into its real amplitude and $e^{i(\omega t-\beta x)}$.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/commuting-matrix-exponentials/exponential-product-law.md): the scalar law factors the field into its real amplitude and $e^{i(\omega t-\beta x)}$.
 - [Identities of planar rotation matrices](../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): rotation of a real amplitude through $\omega t-\beta x$ has real part equal to that amplitude times the cosine of the angle.
 
 ## Sources

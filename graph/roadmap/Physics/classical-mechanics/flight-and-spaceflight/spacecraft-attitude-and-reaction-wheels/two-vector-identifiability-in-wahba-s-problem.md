@@ -44,7 +44,7 @@ For the last statement, $L(A_0) = 0 \le L(A)$ for all $A$, so $A_0$ is a minimiz
 - [Rotations in odd dimension fix a unit vector](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/fixed-vectors-of-orthogonal-transformations/exists-dot-product-self-eq-one-and-mul-v.md)
 - [Rodrigues matrix of an axis-angle rotation](../../../../Analysis/not-yet-classified/quaternion-rotation-axis-angle/rot-matrix-axis-angle.md)
 - [Oriented cross product in Euclidean three-space](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md)
-- [An orthogonal map transforms cross products with its determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
+- [An orthogonal map transforms cross products with its determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/minors-and-cofactors/cross-products-under-a-real-3-3-matrix/mul-vec-cross-mul-vec-of-mem-orthogonal.md)
 
 ## Sources
 

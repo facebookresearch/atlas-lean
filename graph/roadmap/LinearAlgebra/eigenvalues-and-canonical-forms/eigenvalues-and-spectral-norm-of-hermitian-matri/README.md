@@ -34,6 +34,6 @@ The eigenvalues of a Hermitian matrix are real; the largest and smallest, $\lamb
 
 ## Related topics
 
-- [Determinant of the matrix exponential](../../determinants-and-matrix-identities/matrix-exponential/README.md)
+- [Determinant of the matrix exponential](../../determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/README.md)
 - [Matrix concentration inequalities](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/README.md)
 - [Eigenvalue inequalities and perturbation](../../../Analysis/operator-theory/eigenvalue-inequalities/README.md)

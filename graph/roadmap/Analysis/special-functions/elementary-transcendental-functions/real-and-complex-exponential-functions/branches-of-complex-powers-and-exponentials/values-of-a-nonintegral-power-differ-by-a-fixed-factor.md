@@ -9,7 +9,7 @@ Fix $b\in\mathbb C\setminus\mathbb Z$ and $z\ne0$. The values of $z^b$ are $\exp
 
 ## Proof depends on
 
-- [The exponential product law](../../../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): for complex scalars viewed as one-by-one matrices, adding $2\pi i b$ to the exponent multiplies the value by $\exp(2\pi i b)$.
+- [The exponential product law](../../../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/commuting-matrix-exponentials/exponential-product-law.md): for complex scalars viewed as one-by-one matrices, adding $2\pi i b$ to the exponent multiplies the value by $\exp(2\pi i b)$.
 
 ## Expansion
 

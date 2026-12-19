@@ -18,7 +18,7 @@ where $e^{tM}$ and $e^{tN}$ are [matrix exponentials](../../../Analysis/complex-
 - [Monotonicity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
 - [Derivative of the exponential curve in a Banach algebra](../../../Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/derivative-of-the-exponential-curve-in-a-banach-algebra.md)
 - [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
-- [Intertwining passes to the exponential](../../determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
+- [Intertwining passes to the exponential](../../determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)

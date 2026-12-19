@@ -13,13 +13,13 @@ Let $(V, \omega)$ be a $2n$-dimensional real symplectic vector space ($n \ge 1$)
 
 - [Compatible and tame almost complex structures on a symplectic vector space](compatible-almost-complex-structure.md)
 - [Linear Darboux theorem](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/exists-is-symplectic-basis.md)
-- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
+- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
 
 ## Proof depends on
 
 - [Compatible and tame almost complex structures on a symplectic vector space](compatible-almost-complex-structure.md)
 - [Linear Darboux theorem](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/exists-is-symplectic-basis.md)
-- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
+- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
 
 ## Sources
 

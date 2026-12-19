@@ -1,4 +1,4 @@
-# Compound
+# Compound matrices and the Cauchy–Binet formula
 
 - [Compound](compound.md)
 - [Compound apply](compound-apply.md)

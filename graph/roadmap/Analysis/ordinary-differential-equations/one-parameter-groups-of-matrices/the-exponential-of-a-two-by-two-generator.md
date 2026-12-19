@@ -19,11 +19,11 @@ Here $\cosh z=(e^z+e^{-z})/2$ and $\sinh z=(e^z-e^{-z})/2$. Both coefficients of
 
 ## Proof depends on
 
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar matrix $\delta I$ commutes with $B$. Its exponential is $e^\delta I$, so it remains to compute $\exp B$. Matrix multiplication gives $B^2=(\gamma^2+bc)I$. Thus $B^{2k}=\Delta^{2k}I$ and $B^{2k+1}=\Delta^{2k}B$. Group the absolutely convergent matrix exponential series by parity. The even coefficients sum to $\cosh\Delta$; the odd coefficients multiplying $B$ sum to $S(\Delta)$, whose constant term is $1$.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/commuting-matrix-exponentials/exponential-product-law.md): the scalar matrix $\delta I$ commutes with $B$. Its exponential is $e^\delta I$, so it remains to compute $\exp B$. Matrix multiplication gives $B^2=(\gamma^2+bc)I$. Thus $B^{2k}=\Delta^{2k}I$ and $B^{2k+1}=\Delta^{2k}B$. Group the absolutely convergent matrix exponential series by parity. The even coefficients sum to $\cosh\Delta$; the odd coefficients multiplying $B$ sum to $S(\Delta)$, whose constant term is $1$.
 
 ## Related topics
 
-- [Exponential of a nilpotent matrix](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md): if the discriminant vanishes, it is the trace-free part $B$, not necessarily $A$, whose square is zero.
+- [Exponential of a nilpotent matrix](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md): if the discriminant vanishes, it is the trace-free part $B$, not necessarily $A$, whose square is zero.
 
 ## Sources
 

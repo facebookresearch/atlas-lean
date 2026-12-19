@@ -9,12 +9,12 @@ Let $n \ge 1$ and let $A \in \mathbb{C}^{n \times n}$. For $B \in \mathbb{C}^{n 
 ## Depends on
 
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/commuting-matrix-exponentials/exponential-product-law.md): the matrix exponential is the sum of the series with terms $X^k/k!$.
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant of $A$.
 
 ## Proof depends on
 
-- [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): identity (3.23) rules out singular exponentials.
+- [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/matrix-det-exp-eq-exp-trace.md): identity (3.23) rules out singular exponentials.
 - [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): the block reduction in (3.202).
 - [Real Jordan form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/real-jordan-form.md): the real-block construction on pp. 108–109.
 

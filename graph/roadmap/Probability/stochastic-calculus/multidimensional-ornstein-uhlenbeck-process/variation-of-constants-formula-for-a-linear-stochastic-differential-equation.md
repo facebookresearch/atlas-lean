@@ -21,9 +21,9 @@ a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic int
 
 - [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
 - [Forward uniqueness of the Duhamel solution](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/duhamel-s-formula/forward-duhamel-eq-on.md)
-- [Operator and matrix exponentials agree](../../../LinearAlgebra/determinants-and-matrix-identities/exp-to-clm.md)
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
-- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
+- [Operator and matrix exponentials agree](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/exp-to-clm.md)
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/commuting-matrix-exponentials/exponential-product-law.md)
+- [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md)
 - [The flow of a bounded linear operator solves the linear equation](../../../Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/has-deriv-at-linear-flow.md)
 - [Derivative of a function into a product of normed spaces](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-function-into-a-product.md)
 - [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)

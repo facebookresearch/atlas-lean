@@ -17,7 +17,7 @@ $$X(x)=A_0 e^{-(1+i)\beta x}.$$
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): substitution of the time factor gives the equation for $X$.
 - [Decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md): the modulus of the decaying depth factor tends to zero, while that of its reciprocal is unbounded.
-- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar case separates the real and imaginary exponents of each depth mode.
+- [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/commuting-matrix-exponentials/exponential-product-law.md): the scalar case separates the real and imaginary exponents of each depth mode.
 - [Identities of planar rotation matrices](../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md): the factor $e^{\pm i\beta x}$ is a rotation and has modulus one.
 
 ## Expansion

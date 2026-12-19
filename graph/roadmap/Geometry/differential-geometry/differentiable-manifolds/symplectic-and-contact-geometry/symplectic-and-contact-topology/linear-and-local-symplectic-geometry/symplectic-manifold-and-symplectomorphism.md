@@ -19,13 +19,13 @@ Let $M$ be a Hausdorff, second-countable smooth ($C^\infty$) manifold without bo
 - [Symplectic 2-form fields](../../darboux-s-theorem/is-symplectic-on.md)
 - [Two-forms as fields of bilinear forms](../../weinstein-conjecture/two-form.md)
 - [Even finrank](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/even-finrank.md)
-- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
+- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
 
 ## Proof depends on
 
 - [Symplectic 2-form fields](../../darboux-s-theorem/is-symplectic-on.md)
 - [Even finrank](../../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/even-finrank.md)
-- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
+- [Symplectic matrices have determinant one](../../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-special-matrices/determinant-of-symplectic-matrices/symplectic-matrix-det.md)
 
 ## Sources
 

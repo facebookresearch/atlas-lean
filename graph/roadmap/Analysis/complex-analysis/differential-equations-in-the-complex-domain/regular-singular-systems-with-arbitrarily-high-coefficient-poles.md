@@ -17,7 +17,7 @@ The system $w'=A_m(z)w$ has a regular singularity at zero: on a slit punctured d
 ## Proof depends on
 
 - [A regular singular point permits at most poles in the coefficient matrix](regular-singular-systems-have-meromorphic-coefficients.md): use the factorization identity from the proof: $U_m' U_m^{-1}$ has diagonal entries $0,m/z$ and $z^{-1}U_m M U_m^{-1}$ has off-diagonal entries $z^{-m-1},z^{m-1}$ in that order. Their sum is $A_m$.
-- [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): $\det U_m=z^m$ is nonzero on the punctured disc, and the exponential is invertible there, so the two columns do form a fundamental matrix.
+- [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/exponential-of-a-matrix/matrix-exponential/matrix-det-exp-eq-exp-trace.md): $\det U_m=z^m$ is nonzero on the punctured disc, and the exponential is invertible there, so the two columns do form a fundamental matrix.
 
 ## Sources
 
