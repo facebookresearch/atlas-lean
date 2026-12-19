@@ -21,6 +21,8 @@ Factor Ryan Williams's polynomial-method algorithm into four modular components:
 3. *Razborov–Smolensky probabilistic polynomial approximation*: approximate the depth-$3$ comparison circuit over $\mathbb{F}_2$ by a random polynomial of degree $O(\log^2 d)$ with error at most $1 / (10 d)$.
 4. *Fast rectangular matrix multiplication over $\mathbb{F}_2$*: evaluate the probabilistic polynomial simultaneously on all $n^2$ output pairs via Coppersmith's $O(n^{2 + o(1)})$ rectangular matrix multiplication for inner dimension $n^{0.1}$, saving a factor of $d = 2^{\Omega(\sqrt{\log n})}$.
 
+Blocking reduces the square min-plus product to rectangular min-plus products. At the other end of the algorithm, Coppersmith's bound gives the cost of ordinary rectangular products over $\mathbb{F}_2$ once the inner dimension is small enough. The steps connecting these two results remain to be expanded: Fredman's preprocessing for real weights, the comparison circuit, its probabilistic polynomial approximation, and the batching and error analysis. The Chan–Williams derandomization also remains to be expanded.
+
 ## Depends on
 
 - [The 3SUM, APSP and Orthogonal Vectors hypotheses](../fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
@@ -30,6 +32,8 @@ Factor Ryan Williams's polynomial-method algorithm into four modular components:
 
 - [The 3SUM, APSP and Orthogonal Vectors hypotheses](../fine-grained-hypotheses/the-3sum-apsp-and-orthogonal-vectors-hypotheses.md)
 - [Subcubic equivalence of APSP, Min-Plus Product, and Negative Triangle](subcubic-equivalence-of-apsp-and-negative-triangle.md)
+- [Blocking a square min-plus product into rectangular products](blocking-square-min-plus-products.md)
+- [Fast rectangular matrix multiplication over $\mathbb{F}_2$ at inner dimension $n^{1/10}$](rectangular-matrix-multiplication-over-f2.md)
 
 ## Sources
 
