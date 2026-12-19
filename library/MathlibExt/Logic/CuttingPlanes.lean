@@ -145,7 +145,10 @@ def IsFacelikeSPTree {n : ℕ} : SPTree n → Prop
 
 /-- **Facelike Stabbing Planes refutation.** A Stabbing Planes tree $T$ on $n$ variables is a
 facelike Stabbing Planes refutation of $F$ if it is a valid Stabbing Planes refutation of $F$
-over $[0, 1]^n$ and every internal query of $T$ is facelike at its node's polytope.
+over $[0, 1]^n$ (so at every leaf there exists a nonnegative real linear combination of the box
+inequalities $0 \le x_i \le 1$, the input inequalities in $F$, and the path inequalities yielding
+$0 \ge 1$, with the multipliers required only to exist and not stored in the tree) and every
+internal query of $T$ is facelike at its node's polytope.
 
 Source: [N. Fleming, M. Göös, R. Impagliazzo, T. Pitassi, R. Robere, L.-Y. Tan, and A. Wigderson,
 *On the Power and Limitations of Branch and Cut* (§1.1, p. 6:4; §3.1, Definition 9,

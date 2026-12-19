@@ -15,8 +15,10 @@ public import MathlibExt.Logic.CuttingPlanes
 /-!
 # Cutting planes equal facelike stabbing planes
 
-States the polynomial equivalence between Cutting Planes (CP) and facelike Stabbing Planes (SP)
-over finite systems of integer linear inequalities in the unit cube $[0, 1]^n$.
+States the two-way polynomial simulation between Cutting Planes (CP) and facelike Stabbing Planes
+(SP) over finite systems of integer linear inequalities in the unit cube $[0, 1]^n$: SP tree-node
+count is bounded by a polynomial in CP line count alone, while CP line count is bounded by a
+polynomial in the dimension $n$ and the SP tree-node count together.
 
 ## References
 
@@ -32,9 +34,11 @@ namespace MathlibExt.Logic.CuttingPlanes
 
 open MathlibExt.Logic.StabbingPlanesProofSystemWanted
 
-/-- **Cutting planes equal facelike stabbing planes.** The proof systems Cutting Planes (CP) and
-facelike Stabbing Planes (SP) over finite systems of integer linear inequalities in $[0, 1]^n$ are
-polynomially equivalent in proof size.
+/-- **Cutting planes equal facelike stabbing planes.** Over finite systems of integer linear
+inequalities in the unit cube $[0, 1]^n$, Cutting Planes (CP) and facelike Stabbing Planes (SP)
+simulate each other with two distinct polynomial size bounds: the SP tree-node count $|T|$ is
+bounded by a polynomial in the CP line count $|\pi|$ alone, whereas the CP line count $|\pi|$ is
+bounded by a polynomial in the dimension $n$ and the SP tree-node count $|T|$ together.
 
 For any $n \in \mathbb{N}$ and any finite system $F$ of integer linear inequalities
 $a \cdot x \ge b$ in $n$ variables, let $P_F \subseteq [0, 1]^n$ be the polytope cut out by $F$
@@ -45,14 +49,16 @@ combination of two earlier lines, or is obtained from an earlier line $a_0 \cdot
 dividing $a_0$ by a strictly positive integer $d$ dividing every entry of $a_0$ and rounding the
 right-hand side up to $\lceil b_0 / d \rceil$; its size is the number of lines $|\pi|$. A
 Stabbing Planes refutation of $F$ is a binary tree $T$ rooted at $F$ whose internal nodes branch
-on integer queries $(a \cdot x \le b - 1,\ a \cdot x \ge b)$ and whose leaves carry nonnegative
-real linear combinations of the box inequalities and path inequalities yielding $0 \ge 1$; its
-size $|T|$ is the number of tree nodes. Such a refutation is facelike if at every internal node
-with polytope $P$, at least one of $P \cap \{x \in \mathbb{R}^n : a \cdot x \le b - 1\}$ and
+on integer queries $(a \cdot x \le b - 1,\ a \cdot x \ge b)$ and at each of whose leaves there
+exists a nonnegative real linear combination of the box inequalities $0 \le x_i \le 1$, the input
+inequalities in $F$, and the path inequalities yielding $0 \ge 1$ (the tree stores the inequality
+sets and queries, not the multipliers); its size $|T|$ is the number of tree nodes. Such a
+refutation is facelike if at every internal node with polytope $P$, at least one of
+$P \cap \{x \in \mathbb{R}^n : a \cdot x \le b - 1\}$ and
 $P \cap \{x \in \mathbb{R}^n : a \cdot x \ge b\}$ is an exposed subset of $P$ (empty, or the set
 of maximizers on $P$ of a continuous linear functional, i.e., a face of $P$).
 
-The statement asserts two polynomial simulations with natural-coefficient polynomials:
+The statement asserts two separate polynomial simulations with natural-coefficient polynomials:
 
 1. There exists a polynomial $p_1 \in \mathbb{N}[X]$ such that for every $n \in \mathbb{N}$, every
    finite system $F$ in $n$ variables, and every Cutting Planes refutation $\pi$ of $F$, there is a
@@ -64,19 +70,23 @@ The statement asserts two polynomial simulations with natural-coefficient polyno
 The universal quantifiers cover all $n \in \mathbb{N}$ (including $n = 0$) and all finite systems
 $F$ (including $F = \emptyset$ and systems with integer solutions in $[0, 1]^n$, for which both
 implications hold vacuously by soundness). In the second direction the polynomial takes $n + |T|$
-because a single-node Stabbing Planes leaf certificate may combine all $n$ box inequalities at
-once, whereas each Cutting Planes linear combination combines two lines.
+rather than $|T|$ alone because a single-node Stabbing Planes leaf certificate may combine all $n$
+box inequalities at once, whereas each binary Cutting Planes linear combination combines two lines.
 
-Departures from the source: (a) size measure: the source measures a Stabbing Planes refutation by
-the bit-length of its encoding (CCC 2021, §2, p. 6:9; arXiv:2102.05019v2, §2, p. 8) and a Cutting
-Planes proof by its number of lines; here $|T|$ is the number of tree nodes and the bound in the
-second direction depends on $n + |T|$, both derived here from the source's query-counting proofs
-(CCC 2021, Lemma 12: $O(n)$ Cutting Planes lines per pathlike query, and Lemma 14;
-arXiv:2102.05019v2, Lemmas 3.4 and 3.6); (b) setting: the source states Theorem 1 for arbitrary
-systems of integer linear inequalities without box axioms in Cutting Planes (CCC 2021, §1,
-p. 6:2; arXiv:2102.05019v2, §1, p. 1), whereas here every system is read inside $[0, 1]^n$ with
-the box inequalities $0 \le x_i \le 1$ available to both systems, matching the unit-cube Stabbing
-Planes model.
+Departures from the source: the source does not state this exact built-in-box, node-count variant
+verbatim. (a) Polytope convention: the source defines Cutting Planes and Stabbing Planes for
+general polytopes presented as finite lists of integer linear inequalities without built-in box
+axioms in Cutting Planes (CCC 2021, §1, p. 6:2, §2, pp. 6:8–6:9; arXiv:2102.05019v2, §1, p. 1,
+§2, pp. 7–8), adding $0 \le x_i \le 1$ explicitly only for CNF translations; here every system
+$F$ is read inside the unit cube $[0, 1]^n$ with the box inequalities $0 \le x_i \le 1$ built into
+both systems, matching the unit-cube Stabbing Planes model. (b) Size measure: the source measures
+a Stabbing Planes refutation by the bit-length needed to encode the entire proof tree (CCC 2021,
+§2, p. 6:9; arXiv:2102.05019v2, §2, p. 8) and a Cutting Planes proof by its number of lines
+(CCC 2021, §2, p. 6:9; arXiv:2102.05019v2, §2, p. 8); here $|T|$ is the number of tree nodes
+(without leaf multipliers or coefficient bit-lengths) and the SP-to-CP bound depends on both $n$
+and $|T|$, matching the source's $O(n)$ Cutting Planes lines per pathlike query (CCC 2021, §2,
+p. 6:8, and §3.1, Lemmas 12 and 14, pp. 6:10–6:12; arXiv:2102.05019v2, §2, p. 7, and §3.1,
+Lemmas 3.4 and 3.6, pp. 9–11).
 
 Source: [N. Fleming, M. Göös, R. Impagliazzo, T. Pitassi, R. Robere, L.-Y. Tan, and A. Wigderson,
 *On the Power and Limitations of Branch and Cut* (§1.1, Theorem 1, p. 6:4; §2, pp. 6:8–6:9; §3.1,
