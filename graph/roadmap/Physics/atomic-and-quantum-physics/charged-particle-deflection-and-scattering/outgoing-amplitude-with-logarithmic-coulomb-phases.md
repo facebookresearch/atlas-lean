@@ -19,7 +19,7 @@ The logarithms are real. This convention fixes the signs of both radial phases.
 ## Depends on
 
 - [Regular wave for a Coulomb centre](regular-wave-for-a-coulomb-centre.md)
-- [Principal argument](../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-argument.md)
+- [Principal argument](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-argument.md)
 
 ## Proof depends on
 
@@ -27,8 +27,8 @@ The logarithms are real. This convention fixes the signs of both radial phases.
 - [Recurrence of the gamma function](../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 - [Conjugation of the complex gamma function](../../../Analysis/special-functions/gamma-function/euler-gamma-function/conjugation-of-the-complex-gamma-function.md)
 - [The complex gamma function has no zeros away from its poles](../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
-- [Imaginary Axis Product](../../../Analysis/not-yet-classified/gamma-one-add-mul-i-mul-gamma-one-sub-mu.md)
-- [Addition law for the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Imaginary Axis Product](../../../Analysis/special-functions/gamma-function/gamma-one-add-mul-i-mul-gamma-one-sub-mu.md)
+- [Addition law for the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
 
 ## Expansion
 

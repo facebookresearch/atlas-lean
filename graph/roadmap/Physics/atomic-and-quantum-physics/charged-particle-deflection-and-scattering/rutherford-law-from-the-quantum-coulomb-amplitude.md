@@ -18,7 +18,7 @@ This is the classical Rutherford formula with $b=|\kappa|/E$. The squared modulu
 
 ## Proof depends on
 
-- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
 
 ## Sources
 

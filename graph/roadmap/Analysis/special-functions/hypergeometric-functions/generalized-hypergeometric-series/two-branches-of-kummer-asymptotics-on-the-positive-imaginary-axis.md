@@ -17,7 +17,7 @@ Here $\Gamma$ is Euler's gamma function and $(u)_s$ denotes the rising factorial
 
 - [Generalized hypergeometric function](generalized-hypergeometric-value.md)
 - [Generalized hypergeometric coefficient](generalized-hypergeometric-coefficient.md)
-- [Principal value of a complex power](../../elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
+- [Principal value of a complex power](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
 
 ## Proof depends on
 
