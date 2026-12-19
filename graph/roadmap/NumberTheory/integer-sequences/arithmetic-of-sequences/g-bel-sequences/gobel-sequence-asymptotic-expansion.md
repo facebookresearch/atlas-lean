@@ -1,8 +1,9 @@
 # Asymptotic expansion of the $(k, l)$-Göbel sequence
 
-Let $k, l \ge 2$ be natural numbers
-and let $g_{k,l}$ be the $(k, l)$-Göbel sequence. There are a real number $C > 1$ and real numbers
-$a_1, a_2, \dots$ such that for every natural number $R$, as $n \to \infty$,
+For every natural number $k \ge 2$ there are real coefficients $a_1, a_2, \dots$ depending only on $k$.
+For each natural number $l \ge 2$, let $g_{k,l}$ be the $(k, l)$-Göbel sequence. There is a real number
+$C > 1$, which may depend on $k$ and $l$, such that for every natural number $R$, as $n \to \infty$,
+the expansion is
 
 $$
 g_{k,l}(n) - C^{k^n} n^{1/(k-1)} \Bigl(1 + \sum_{r=1}^{R} \frac{a_r}{n^r}\Bigr) =
