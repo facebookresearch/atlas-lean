@@ -92,9 +92,10 @@ $(q-1)r^2\le p-1$, stated without division to include $p=q=1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Fact 10.7(1–4), p. 288, and Exercises 9.9–9.11, pp. 271–272, for the
-scaling, centering, monotonicity and necessary bounds. The proof here treats nonzero finite-
-support inputs and finite exponents explicitly; the numeric restrictions are not attributed to
-the identically zero input. -/
+scaling, centering, monotonicity and necessary bounds. Proved here for finitely supported laws
+with positive weights and finite real exponents $1\le p\le q$. The norm bound is stated in the
+multiplied form $r\|X\|_q\le\|X\|_p$, and the bound $(q-1)r^2\le p-1$ is stated only for inputs
+that are not identically zero. -/
 theorem affine_test_obstructions {A : Type*} [Fintype A] (w X : A → ℝ) (hw : ∀ i, 0 < w i)
     (law : (∑ i, w i) = 1) (p q : ℝ) (hp : 1 ≤ p) (pq : p ≤ q) (r : Set.Ico (0 : ℝ) 1) :
     let N := fun (k : ℝ) (z : A → ℝ) => (∑ i, w i*|z i|^k)^(1/k)
