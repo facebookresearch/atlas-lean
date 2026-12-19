@@ -34,10 +34,13 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for each fixed smooth approximant the gradient term multiplied by the bounded capacitary cutoffs tends to zero along an almost-everywhere convergent subsequence.
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): once the outer-measure property of capacity is available, the exhaustion combines its null pieces.
 - [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): distance to the complement of the larger exhaustion set gives the Lipschitz cutoff used to test the capacity of the smaller interior piece.
+- [Small bounded cutoffs in a fixed Sobolev gradient term](small-bounded-cutoffs-in-a-fixed-sobolev-gradient-term.md)
+- [Compact interior support gives zero Sobolev boundary values](../../../function-spaces/sobolev-embedding-theorem/zero-extension-and-interior-approximation/compact-interior-support-gives-zero-boundary-values.md)
 
 ## Expansion
 
-Supply the bounded admissible cutoffs and the $L^p$-to-a.e. subsequence for each fixed smooth approximant, then the distance-cutoff exhaustion and countable subadditivity of Sobolev capacity used in Theorem 4.38 (pp. 118–119).
+
+The fixed-gradient estimate supplies an almost-everywhere convergent subsequence and controls the term in which a bounded cutoff multiplies the gradient of a fixed smooth test function. Use Remark 4.2 to choose the admissible cutoffs, then control the other product terms and apply the compact-interior support lemma on $\Omega\setminus E$. For the converse, use distance cutoffs on an interior exhaustion and combine the resulting capacity-zero pieces by countable subadditivity.
 
 ## Sources
 
