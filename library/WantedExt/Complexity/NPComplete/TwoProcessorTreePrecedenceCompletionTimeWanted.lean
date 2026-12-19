@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME is NP-complete
+# SAT reduction to two-processor tree-precedence scheduling with total completion time
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
@@ -30,7 +30,7 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletio
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime
 
 /-!
-# TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME is NP-complete
+# SAT reduction to two-processor tree-precedence scheduling with total completion time
 
 This is the variant of SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME ([SS13]) with precedence
 constraints, equal weights, `m = 2`, and an in-tree or out-tree partial order.
@@ -57,15 +57,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+SAT (`Cslib.CookLevin.satDec`). Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeMemNP`.
 -/
-
-/-- **TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME belongs to NP.**
-A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoProcessorTreePrecedenceCompletionTime_mem_NP :
-    twoProcessorTreePrecedenceCompletionTimeDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME.**
 The reduction is polynomial-time and preserves the decision on every bit string.
