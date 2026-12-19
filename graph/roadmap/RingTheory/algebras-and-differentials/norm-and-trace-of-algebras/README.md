@@ -1,4 +1,5 @@
 # Norm and trace of algebras
+- [Self-dual normal bases of finite fields](self-dual-normal-bases-of-finite-fields/README.md)
 
 - [Discriminants of power bases](discriminants-of-power-bases/README.md)
 - [The norm commutes with base change](norm-base-change.md)
