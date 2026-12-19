@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# B-BALANCED CUT is NP-complete
+# B-BALANCED CUT belongs to NP
 
 Source:
 P. Crescenzi and V. Kann (eds.), *A compendium of NP optimization problems*, entry
@@ -22,18 +22,14 @@ Information Processing Letters 42 (1992), 153-159, doi:10.1016/0020-0190(92)9014
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.BBalancedCut
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BBalancedCut
 
 /-!
-# B-BALANCED CUT is NP-complete
+# B-BALANCED CUT belongs to NP
 
 INSTANCE: a graph `G = (V, E)`, a vertex-weight function `w : V → ℕ`, an edge-cost function
 `c : E → ℕ`, a rational `b` with `0 < b ≤ 1/2`, and a positive integer `K`.
@@ -59,60 +55,14 @@ The instance is decoded from a bitstring with the repository's canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states only membership in `Cslib.Complexity.NP`.
+`CSLibExt.Complexity.NPComplete.BBalancedCut` defines the decision problem and proves the
+polynomial-time many-one reduction from SAT.
 -/
-
-/-- An instance: the vertex count `n`, the vertex weights, the edges `(u, v, c(e))`, the balance
-`b = p / q` as `(p, q)`, and the bound `K`. -/
-abbrev BBalancedCutInstance := ℕ × List ℕ × List (ℕ × ℕ × ℕ) × (ℕ × ℕ) × ℕ
-
-/-- Well-formedness of an instance: one weight per vertex; every edge joins two different
-vertices below `n`, with at most one edge per unordered pair; `0 < b ≤ 1/2`; and `0 < K`. -/
-def WellFormed (i : BBalancedCutInstance) : Prop :=
-  i.2.1.length = i.1 ∧ i.2.2.1.Nodup ∧
-    (∀ e ∈ i.2.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1) ∧
-    (∀ e1 ∈ i.2.2.1, ∀ e2 ∈ i.2.2.1,
-      (e1.1 = e2.1 ∧ e1.2.1 = e2.2.1 ∨ e1.1 = e2.2.1 ∧ e1.2.1 = e2.1) → e1 = e2) ∧
-    0 < i.2.2.2.1.1 ∧ 2 * i.2.2.2.1.1 ≤ i.2.2.2.1.2 ∧ 0 < i.2.2.2.2
-
-/-- The total weight `w(S)` of a set `S` of vertices. -/
-def weight (i : BBalancedCutInstance) (S : Finset ℕ) : ℕ :=
-  ∑ v ∈ S, i.2.1.getD v 0
-
-/-- The weight of the cut `C`: the total cost of the edges with exactly one endpoint in `C`. -/
-def cutCost (i : BBalancedCutInstance) (C : Finset ℕ) : ℕ :=
-  ((i.2.2.1.filter fun e => decide (e.1 ∈ C) ≠ decide (e.2.1 ∈ C)).map fun e => e.2.2).sum
-
-/-- There is a cut `C ⊆ V` with `min {w(C), w(V − C)} ≥ b · w(V)` and weight at most `K`. -/
-def BBalancedCutFeasible (i : BBalancedCutInstance) : Prop :=
-  ∃ C : Finset ℕ, (∀ v ∈ C, v < i.1) ∧
-    i.2.2.2.1.1 * weight i (Finset.range i.1) ≤
-      i.2.2.2.1.2 * min (weight i C) (weight i (Finset.range i.1 \ C)) ∧
-    cutCost i C ≤ i.2.2.2.2
-
-open Classical in
-/-- B-BALANCED CUT as a decision problem over bitstrings. -/
-noncomputable def bBalancedCutDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := BBalancedCutInstance) x with
-  | some i => decide (WellFormed i ∧ BBalancedCutFeasible i)
-  | none => false
 
 /-- **B-BALANCED CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted bBalancedCut_mem_NP :
     bBalancedCutDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to B-BALANCED CUT.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM B-BALANCED CUT; Garey, Johnson
-and Stockmeyer (1976); Bui and Jones (1992). -/
-public theorem_wanted satDec_polyManyOneRed_bBalancedCut :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec bBalancedCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.BBalancedCut
