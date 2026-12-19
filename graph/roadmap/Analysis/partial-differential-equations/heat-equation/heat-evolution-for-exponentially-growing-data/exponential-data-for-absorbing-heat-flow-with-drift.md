@@ -6,7 +6,7 @@ $$
  u_\varepsilon(x,t)=e^{(c\varepsilon+k\varepsilon^2)t}\left[e^{-\varepsilon x}\Phi\!\left(\frac{x-d_\varepsilon t}{s}\right)-e^{(c/k+\varepsilon)x}\Phi\!\left(\frac{-x-d_\varepsilon t}{s}\right)\right].
 $$
 
-At fixed $x,t>0$ its limit as $\varepsilon\downarrow0$ is the solution for constant initial temperature one and the same zero wall value:
+At fixed $x,t>0$ its limit as $\varepsilon\downarrow0$ is a bounded classical solution for constant initial temperature one and the same zero wall value:
 
 $$
  u_0(x,t)=\Phi\!\left(\frac{x-ct}{s}\right)-e^{cx/k}\Phi\!\left(\frac{-x-ct}{s}\right).
@@ -16,14 +16,27 @@ The initial trace is asserted for $x>0$ only: the initial and boundary values di
 
 ## Depends on
 
-- [Gaussian solution of the diffusion equation on the line](../fick-diffusion/gauss.md): write $G_t(z)=e^{-z^2/(4kt)}/\sqrt{4\pi kt}$ for the unit-mass Gaussian; its standard deviation is $s$.
-- [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md): the time derivative in the convection–diffusion equation is at fixed $x$, not along a moving observer.
+- [Standard normal CDF](../../../../Probability/central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
+- [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
 
 ## Proof depends on
 
-- [Integrability against the time-one Gaussian after an affine change](integrable-heat-kernel-mul-affine.md): put $a=c/(2k)$ and $u=e^{ax-ka^2t}v$. Substitution reduces the equation to $v_t=kv_{xx}$ with zero wall value. Oddly extend $e^{-(a+\varepsilon)y}$ from $y>0$ and convolve it with $G_t$. The extension can jump at zero and may grow exponentially at infinity, but the Gaussian and its derivatives dominate this growth at every positive time. Thus differentiating the convolution gives the classical equation in the interior. Oddness gives the zero wall trace. Written back on the half-line the integral is $e^{ax-ka^2t}\int_0^\infty [G_t(x-y)-G_t(x+y)]e^{-(a+\varepsilon)y}\,dy$. Its integrand is nonnegative, and dropping the image term bounds it above by $\int_0^\infty G_t(x-y-ct)e^{-\varepsilon y}\,dy\le1$.
-- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md): for a real number $z$ and $d=a+\varepsilon$, completing the square gives $\int_0^\infty G_t(z-y)e^{-dy}\,dy=e^{-dz+kd^2t}\Phi((z-2kdt)/s)$. Evaluate this at $z=x$ and $z=-x$ and subtract to obtain the formula with the displayed sign of $c$. At fixed $x>0$ the first Gaussian tail tends to one and the second to zero as $t\downarrow0$, giving the initial trace. Continuity of the expression in $\varepsilon$ gives the stated positive-time limit; the same calculation with $\varepsilon=0$ verifies the limiting equation and traces.
+- [Gaussian solution of the diffusion equation on the line](../fick-diffusion/gauss.md)
+- [Integrability against the time-one Gaussian after an affine change](integrable-heat-kernel-mul-affine.md)
+- [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+
+## Expansion
+
+A good expansion links:
+
+- [The heat kernel has total mass one](../integral-heat-kernel.md), for the unit mass of the Gaussian kernel $e^{-z^2/(4kt)}/\sqrt{4\pi kt}$.
+- [The heat kernel is positive](../heat-kernel-pos.md), for the positivity of that kernel.
+- A page stating that $\Phi$ is smooth with derivative the standard normal density, and that $\Phi$ tends to $0$ at $-\infty$ and to $1$ at $+\infty$.
+- A page for the exact solutions $e^{\alpha x+\beta t}\,\Phi\big((\sigma x-\gamma t)/s\big)$, $\sigma=\pm1$, of $u_t+cu_x=ku_{xx}$ for $t>0$, when $\beta+c\alpha-k\alpha^2=0$ and $\gamma=\sigma(c-2k\alpha)$.
+- A page for the half-line integral of the Gaussian kernel against an exponential, $\int_0^\infty G_t(z-y)e^{-dy}\,dy=e^{-dz+kd^2t}\,\Phi\big((z-2kdt)/s\big)$ with $G_t(z)=e^{-z^2/(4kt)}/\sqrt{4\pi kt}$.
+- A page for the image representation $u_\varepsilon(x,t)=e^{ax-ka^2t}\int_0^\infty[G_t(x-y)-G_t(x+y)]\,e^{-(a+\varepsilon)y}\,dy$ with $a=c/(2k)$, and the bounds $0<u_\varepsilon<1$ on $x,t>0$.
+- A page defining a classical solution of the convection–diffusion equation on the quarter plane $x,t>0$ with a zero wall value and an initial trace on $x>0$, as one-sided limits.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=133), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Chapter 3, Problem 7(c), printed p. 123. Solving the Dirichlet problem for exponential data and finding its zero-exponent limit are posed as an exercise in Problem 7(c). Problem 6(d)–(e), pp. 122–123, gives the exponential substitution, Problem 2(a), p. 121, specifies Dirichlet continuation, and the Gaussian evolution formula is §3.2.4, pp. 111–112.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=133), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Chapter 3, for the setting and conventions used here: the Dirichlet problem on the half-line for exponential data, and the question of its zero-exponent limit, are posed as an exercise in Problems to Chapter 3, Problem 7(c), printed p. 123; the exponential substitution is Problem 6(d)–(e), p. 123; Dirichlet continuation is specified in Problem 2(a), p. 121; and the Gaussian evolution formula on the line is Theorem 3.1.3, formulas (3.1.14)–(3.1.15), §3.1.2, p. 103. The main result is derived here.
