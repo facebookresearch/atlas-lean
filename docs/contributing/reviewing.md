@@ -42,7 +42,7 @@ imports `WantedExt`.
 | `WantedExt` | Target statements: established results awaiting Lean proofs, and open problems | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
 | `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each mirrors | That library and what it may import |
 
-`WantedExt` follows [WantedExt/README.md](../../WantedExt/README.md), and
+`WantedExt` follows [library/WantedExt/README.md](../../library/WantedExt/README.md), and
 `PhyslibExt` Physlib's conventions ([Coding style](code-style.md#coding-style)).
 A pull request leaves nothing it proves in `WantedExt`, under any name.
 
@@ -129,8 +129,8 @@ Hold a graph PR, as [Graph PRs](working.md#graph-prs) defines it, against the
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 
 A Lean pull request leaves its new declarations' pages, rows, folder-list
-items, placements and digests to the next graph-sync batch: don't ask it for
-them. Check that it follows [Say how a pull request touches the
+items and placements to the next graph-sync batch: don't ask it for them.
+Check that it follows [Say how a pull request touches the
 graph](working.md#say-how-a-pull-request-touches-the-graph) and
 [Changed declarations](graph-in-pull-requests.md#changed-declarations). Its
 docstrings matter most: no later review compares the batch's pages with the
