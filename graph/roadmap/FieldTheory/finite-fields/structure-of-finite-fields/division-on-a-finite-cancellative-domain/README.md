@@ -1,6 +1,6 @@
 # Division on a finite cancellative domain
 
-Let $R$ be a finite ring with decidable equality and $0\ne1$, in which multiplication by any nonzero element cancels on both sides. The construction equips the same carrier, with its given addition, multiplication, zero and one, with a division-ring structure. Inversion sends zero to zero; for a nonzero element $a$ it selects the inverse by solving the multiplication equation with right-hand side $1$ using the finite carrier. Commutativity is not assumed.
+Let $R$ be a finite ring with decidable equality and $0\ne1$, in which multiplication by any nonzero element cancels on both sides. The construction equips the same carrier, with its given addition, multiplication, zero and one, with a division-ring structure. Using the given finite enumeration of $R$, inversion sends $0$ to $0$ and sends each nonzero $a$ to the solution $b\in R$ of $ab=1$. Commutativity is not assumed.
 
 ## Idea
 
