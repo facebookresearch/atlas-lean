@@ -1,0 +1,25 @@
+# A small factor value when the product is a prime multiple
+
+Let $g,h\in\mathbb Z[X]$ have positive degree. Suppose that $m$ is an integer, $p$ is a positive prime and $q$ is a nonzero integer such that
+
+$$
+(gh)(m)=pq.
+$$
+
+Then at least one of $g(m)$ and $h(m)$ divides $q$. For such a value $a$ one has $0<|a|\le |q|$.
+
+## Depends on
+
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
+- Divisibility in the integers, with divisors of either sign.
+
+## Proof depends on
+
+- [Prime elements in a commutative monoid with zero](../../../divisibility-and-gcd/prime-elements.md)
+- Evaluation of a product, cancellation of a nonzero integer and the absolute value bound for a divisor of a nonzero integer.
+
+## Sources
+
+- Anca Iuliana Bonciocat and Nicolae Ciprian Bonciocat, [*The Irreducibility of Polynomials That Have One Large Coefficient and Take a Prime Value*](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/75F0D5BFE575274DC80E5FD5A2109424/S0008439500014739a.pdf/irreducibility_of_polynomials_that_have_one_large_coefficient_and_take_a_prime_value.pdf), *Canadian Mathematical Bulletin* **52** (2009), no. 4, 511–520, [doi:10.4153/CMB-2009-052-9](https://doi.org/10.4153/CMB-2009-052-9), proof of Lemma 1.1, p. 515, opening factorization and divisibility step.
+- Mathlib: [Int.natAbs_le_of_dvd_ne_zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Basic.lean#L86 "Int.natAbs_le_of_dvd_ne_zero") for the absolute value bound.
