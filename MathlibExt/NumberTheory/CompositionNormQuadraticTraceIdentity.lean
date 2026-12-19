@@ -16,14 +16,15 @@ import Mathlib.Tactic.LinearCombination
 namespace MetaMathlibExt
 
 /-- **An element of a composition algebra satisfies its trace–norm quadratic equation.**
-Let $N$ be the nondegenerate multiplicative quadratic norm of a unital composition algebra
-in characteristic different from two. With the unhalved polar form $B$ and trace $T(x)=B(x,1)$,
-every element satisfies $x x-T(x)x+N(x)1=0$. Multiplication need not be associative.
+Let $A$ be a unital, not necessarily associative ring that is also a vector space over a field $F$,
+and let $N$ be a quadratic form on $A$ over $F$ that is multiplicative, $N(xy)=N(x)N(y)$, and whose
+unhalved polar form $B(x,y)=N(x+y)-N(x)-N(y)$ is nondegenerate. With the trace $T(x)=B(x,1)$,
+every element satisfies $x x-T(x)x+N(x)1=0$.
 
 Source: P. L. Clark, [*Supplementary Lecture Notes on Elliptic Curves*](https://web.archive.org/web/20210107203142id_/http://math.uga.edu/~pete/8430Elliptic_Curves.pdf),
 §7.2, Theorem 7.6, pp. 47–48. -/
-public theorem composition_norm_quadratic_trace_identity (F A : Type*) [Field F] [NeZero (2 : F)]
-    [NonAssocRing A] [Module F A] [SMulCommClass F A A] [IsScalarTower F A A]
+public theorem composition_norm_quadratic_trace_identity (F A : Type*) [Field F]
+    [NonAssocRing A] [Module F A]
     (N : QuadraticForm F A) (nd : N.polarBilin.Nondegenerate)
     (hm : ∀ x y, N (x * y) = N x * N y) (x : A) :
     x * x - (N.polarBilin x 1) • x + N x • (1 : A) = 0 := by
