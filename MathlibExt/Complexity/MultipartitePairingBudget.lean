@@ -37,10 +37,13 @@ For $q>0$ classes whose sizes $b$ sum to $2s$, the recursion `orientedClassPairi
 most $(4(1-1/q))^s(s!)^2$. For four classes of size two its value is $60\cdot2^4\cdot4!$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.38(a,c), p. 278, which asks for the four-pair-class count and
-an upper bound via the choices after each pairing. The bound for the recursion, for any class
-sizes of total $2s$, and its value at four classes of size two are proved here; the source's
-matching count itself is not formalized. -/
+May 2021 arXiv edition, Exercise 9.38(a), (c), p. 278. The bound follows the hint to
+Exercise 9.38(c), which bounds the number of choices for the next edge, after $t$ edges of a
+perfect matching are chosen, by $\frac{2r-1}{r}(rk-t)^2$, the worst case being an equal spread
+of the used vertices over the $q = 2r$ parts. The source applies this to the matching count
+$|\mathcal M|$ for $q = 2r$ parts of size $k$. Here it is stated for the recursion, for any
+$q > 0$ and any class sizes of total $2s$. Exercise 9.38(a) states $|\mathcal M| = 60$ for
+$q = 4$, $k = 2$. The relation of the recursion to $|\mathcal M|$ is not formalized. -/
 theorem multipartite_pairing_budget :
     (∀ {q s : ℕ}, 0 < q → ∀ b : Fin q → ℕ, (∑ i,b i)=2*s →
       (orientedClassPairings s b : ℝ) ≤ (4*(1-1/(q:ℝ)))^s*(s.factorial:ℝ)^2) ∧
