@@ -6,6 +6,7 @@
 - [Initial relative fitness from an allele-frequency trajectory](initial-relative-fitness-from-an-allele-frequency-trajectory.md)
 - [Likelihood inference for selection in Wright–Fisher diffusions](likelihood-inference-for-selection-in-wright-fisher-diffusions/README.md)
 - [Forward recursion for allele-frequency time series with absorbing transitions](temporal-sampling-likelihood.md)
+- [Likelihood of allele counts on an absorbing frequency grid](absorbing-grid-likelihood.md)
 
 ## Further mathematical reading
 
