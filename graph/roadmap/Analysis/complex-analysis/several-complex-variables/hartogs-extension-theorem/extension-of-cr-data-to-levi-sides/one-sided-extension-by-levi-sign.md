@@ -16,10 +16,11 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and $p\in M$. There is
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../../cauchy-theory/maximum-modulus-principle.md): using one positive square in boundary normal coordinates, take complex line slices on the negative side with their entire relative boundary on the compact approximation patch. Apply the boundary maximum principle to differences of the approximating polynomials on each slice.
 - [Weierstrass convergence theorem in several variables](../../locally-uniform-limits-of-holomorphic-functions/differentiable-on-of-tendsto-locally-uni.md): the slice estimates make the approximating polynomials uniformly Cauchy on the negative side; their limit is holomorphic on its interior.
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): the same polynomials converge uniformly on the union of the negative side and the boundary patch, since they converge uniformly to $f$ on the compact approximation patch. Their limit is continuous on that union and has trace $f$. Replacing $r$ by $-r$ gives the opposite-sign case.
+- [Local polynomial approximation of smooth CR functions](local-polynomial-approximation-of-smooth-cr-functions.md): choose the compact boundary patch before choosing the CR function, then approximate that function uniformly on the patch by holomorphic polynomials.
 
 ## Expansion
 
-Attach the local polynomial approximation on a data-independent compact neighborhood (Theorem 3.3.1, p. 117) and the Levi normal coordinates producing the slice boundaries in the proof of Theorem 3.4.1, pp. 126–127.
+The Baouendi–Trèves theorem supplies the compact approximation patch independently of the CR data. Construct Levi normal coordinates and show that the relevant complex line slices on the negative side have their entire relative boundary in that patch.
 
 ## Sources
 
