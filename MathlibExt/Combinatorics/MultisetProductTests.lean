@@ -60,7 +60,7 @@ public theorem stream (z a : F) (A B : Multiset F) : fingerprint z 0 = 1 ∧
 
 /-- **List-stream implementation.** Starting with any previous field state $u$, fold over
 the incoming items in list order, multiplying by $z-a$ at each step. The final state is
-$u$ times the multiset fingerprint, so permutations of the stream cannot change it.
+$u$ times the multiset fingerprint of the items.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.3, p. 13, uses an evaluation oracle. This left-to-right scalar update
@@ -131,8 +131,7 @@ public theorem residual_degree (L R : Multiset F) :
 variable [DecidableEq F]
 
 /-- **Agreement seeds.** For field-valued bags $A,B$ and a finite sampling alphabet $S$
-in the field, keep precisely the seeds returning equal scalar products. If the bags agree,
-all seeds pass, so the test has no false rejection.
+in the field, keep precisely the seeds returning equal scalar products.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.3, p. 13, accepts on zero. The set here records acceptance of the evaluated
@@ -202,8 +201,7 @@ public theorem count (S : Finset F) {A B : Multiset F} (hAB : A ≠ B) :
 /-- **Amplification with independent seeds and with sampling without replacement.** For
 bags $A,B$, let $b$ be the number of agreeing seeds in a finite nonempty $S$. Among the
 $|S|^r$ ordered independent draws exactly $b^r$ pass every comparison. Alternatively, among
-all equally likely $r$-subsets for $r≤|S|$, exactly $\binom br$ pass. The latter error is
-zero once $r>b$, even if one draw can collide.
+all equally likely $r$-subsets for $r≤|S|$, exactly $\binom br$ pass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.3 and Lemma 2.4, pp. 13–14, analyze a single random evaluation. These two
@@ -234,8 +232,7 @@ public theorem repeat_laws (S : Finset F) (hS : S.Nonempty) (A B : Multiset F) (
 
 /-- **Common-symbol multiplicity does not amplify its collision contribution.**
 Over a field, for any residual bags $L,R$, inserting any positive number of copies of $a$ into
-both augments their agreement seeds only by the possible point $a$ in the sampling set $S$. If
-$a$ already was an agreement, the agreement set is unchanged.
+both augments their agreement seeds only by the possible point $a$ in the sampling set $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Lemma 2.4, p. 14, bounds roots by degree. The exact effect of an arbitrarily repeated
