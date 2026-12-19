@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Binomial coefficients by recursion](binomial-coefficient-recursion.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 

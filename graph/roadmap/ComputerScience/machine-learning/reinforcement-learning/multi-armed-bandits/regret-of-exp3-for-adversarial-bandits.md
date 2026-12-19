@@ -23,9 +23,9 @@ R_n \le \sqrt{2nk \log k} \quad \text{for } \eta = \sqrt{2\log(k)/(nk)},
 $$
 
 where $\log$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) and
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) and
 $\sqrt{\cdot}$ the
-[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 
 ## Remarks
 

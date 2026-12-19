@@ -63,7 +63,6 @@ theorem coloredFiniteMZV_zero (p N : ℕ) (k : Fin 0 → ℕ) (α : Fin 0 → ZM
     ⟨fun a => Fin.elim0 a, fun i => Fin.elim0 i⟩]
   simp
 
-
 /-- **Wieferich's criterion for the first case of Fermat's Last Theorem.** Let $p$ be a prime
 that is not a Wieferich prime, that is, $p^2 \nmid 2^{p-1} - 1$. Then there are no integers
 $x, y, z$ with $p \nmid xyz$ and $x^p + y^p = z^p$.
@@ -73,21 +72,6 @@ Level N*, INTEGERS 24 (2024), Article A22, Theorem 2 (`integers-2024-A22-thm-2`)
 public theorem_wanted fermat_first_case_of_not_isWieferichPrime {p : ℕ} (hp : p.Prime)
     (hW : ¬ p.IsWieferichPrime) (x y z : ℤ) (hxyz : ¬ (p : ℤ) ∣ x * y * z) :
     x ^ p + y ^ p ≠ z ^ p
-
-/-- **A small odd $k$ with $p \nmid B_{p-k}$.** For every prime $p \ge 11$ there is an odd
-integer $k \ge 3$ such that $p$ does not divide the numerator of the Bernoulli number $B_{p-k}$
-and $k \le (p-3)/2$ if $p \equiv 1 \pmod 4$, while $k \le (p-5)/2$ if
-$p \equiv 3 \pmod 4$.
-
-Equivalently, the least such odd $k$ is at most this bound. Since $p - k$ is even and at least
-$2$, the convention for $B_1$ does not matter.
-
-Source: Seki, *Regular Primes, Non-Wieferich Primes, and Finite Multiple Zeta Values of
-Level N*, INTEGERS 24 (2024), Article A22, Proposition 5 (`integers-2024-A22-prop-5`). -/
-public theorem_wanted exists_odd_not_dvd_bernoulli_num_le {p : ℕ} (hp : p.Prime) (hp11 : 11 ≤ p) :
-    ∃ k, Odd k ∧ 3 ≤ k ∧ ¬ (p : ℤ) ∣ (bernoulli' (p - k)).num ∧
-      k ≤ if p % 4 = 1 then (p - 3) / 2 else (p - 5) / 2
-
 
 /-- **Regular and non-Wieferich primes give non-vanishing finite multiple zeta values.**
 (i) Suppose that infinitely many odd primes $p$ are regular, in the sense that $p$ does not
