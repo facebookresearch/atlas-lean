@@ -1,17 +1,16 @@
 # Regular Sturm–Liouville equation
 
-On a finite interval with endpoints $a<b$, take real coefficients $p\in C^1[a,b]$ and $q,r\in C[a,b]$, with $p$ and $r$ strictly positive everywhere on $[a,b]$. The regular Sturm–Liouville equation with parameter $z\in\mathbb C$ is
+Let $a<b$ be real numbers and let $p,q,r:\mathbb R\to\mathbb R$ be real coefficients with $p\in C^1[a,b]$, $q,r\in C[a,b]$, and $p(x)>0$ and $r(x)>0$ for every $x\in[a,b]$. For $z\in\mathbb C$, the regular Sturm–Liouville equation with parameter $z$ is the condition on a state $(y,w)$ of complex-valued functions $y,w:\mathbb R\to\mathbb C$ that holds exactly when
+
+- $y\in C^2[a,b]$;
+- $w(x)=p(x)\,y'(x)$ for every $x\in[a,b]$, where at the endpoints $y'$ is the derivative within $[a,b]$; and
+- for every $x$ with $a<x<b$,
 
 $$
--(p y')'+q y=z r y \qquad (a<x<b),
+-(p y')'(x)+q(x)\,y(x)=z\,r(x)\,y(x),\qquad y'(x)=\frac{w(x)}{p(x)},\qquad w'(x)=\bigl(q(x)-z\,r(x)\bigr)\,y(x).
 $$
 
-for a complex-valued $C^2$ solution $y$. In first-order notation its state is $(y,w)$, with $w=p y'$, and its equations are $y'=w/p$ and $w'=(q-zr)y$.
-
-## Depends on
-
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+Derivatives are taken with respect to the real variable $x$.
 
 ## Sources
 
