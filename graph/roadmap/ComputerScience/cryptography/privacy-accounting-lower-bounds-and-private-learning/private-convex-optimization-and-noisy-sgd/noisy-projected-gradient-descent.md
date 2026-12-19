@@ -26,9 +26,10 @@ Privacy: each step releases a gradient of $\ell_2$-sensitivity at most $2Ln$ plu
 
 - [Tight privacy amplification by subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
 - [Advanced composition](../../differential-privacy/differentially-private-pi-advanced.md)
-- [Regularized Follow-the-Leader / Online Mirror Descent regret](../../../machine-learning/online-learning-and-boosting/regularized-follow-the-leader-online-mirror-descent-regret.md)
+- [Online convex optimization protocol and projected online gradient descent](../../../machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/online-convex-optimization-and-projected-ogd.md) for the projection step.
+- The last-iterate estimate for projected stochastic gradient descent with a second-moment bound (Bassily, Smith and Thakurta, Lemma 2.5).
 
 ## Sources
 
-- R. Bassily, A. Smith, A. Thakurta, "Differentially Private Empirical Risk Minimization: Efficient Algorithms and Tight Error Bounds", FOCS (2014), arXiv:1405.7085, Algorithm 1, Theorems 2.1 and 2.4 and Lemma 2.5.
-- M. Bun, T. Steinke, "Concentrated Differential Privacy: Simplifications, Extensions, and Lower Bounds", TCC (2016), arXiv:1605.02065.
+- R. Bassily, A. Smith, A. Thakurta, "Differentially Private Empirical Risk Minimization: Efficient Algorithms and Tight Error Bounds", FOCS (2014) (not read; unverified). [Author version, arXiv:1405.7085v2](https://arxiv.org/pdf/1405.7085v2), Algorithm 1, Theorems 2.1 and 2.4 and Lemma 2.5; p. 8 for the use of Lemma 2.5 in the proof of Theorem 2.4.
+- M. Bun, T. Steinke, "Concentrated Differential Privacy: Simplifications, Extensions, and Lower Bounds", TCC (2016), arXiv:1605.02065 (not read; unverified).
