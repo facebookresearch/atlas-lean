@@ -27,3 +27,7 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Independent commuting derivations with a coordinate-free joint kernel](commuting-locally-nilpotent-derivations.md)
 - [Difference equations in sequences](difference-equations-in-sequences/README.md)
 - [Theories of polynomial rings](theories-of-polynomial-rings/README.md)
+- [Irreducibility of the Apéry polynomials (conjecture)](oeis-a005258/README.md)
+- [Irreducibility of polynomials with squared central binomial coefficients (conjecture)](oeis-a115257/README.md)
+- [Schur factorial polynomials in prime-power degree](schur-factorial-irreducible-prime-power.md)
+- [Irreducibility of the cuboid polynomials (Sharipov's conjectures)](third-cuboid-conjecture/README.md)
