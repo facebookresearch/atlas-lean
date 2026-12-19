@@ -13,6 +13,8 @@
 - [Register transducer synthesis from data-word specifications](register-transducer-synthesis-from-data-word.md)
 - [Register transducer synthesis from nondeterministic register automata is undecidable](synthesis-from-nondeterministic-register-automata.md)
 - [Register transducer synthesis from universal register automata is undecidable](synthesis-from-universal-register-automata.md)
+- [Echoing every datum of a finite prefix infinitely often is not realizable by a register transducer](the-infinitely-often-copy-specification-is-not-realizable.md)
+- [A specification built from a universal register automaton is realizable exactly when the automaton accepts some finite word](a-ura-specification-realizable-exactly-when-a-finite-word-ura-is-nonempty.md)
 - [Symmetric synthesis for a two-process pipeline is undecidable](symmetric-synthesis-for-a-two-process-pipeline.md)
 - [Synthesis for six-player Petri games with local safety is undecidable](synthesis-for-six-player-petri-games-is-undecid.md)
 - [Token rings and isomorphic and parameterized realizability](token-rings-and-isomorphic-and-parameterized-rea.md)
