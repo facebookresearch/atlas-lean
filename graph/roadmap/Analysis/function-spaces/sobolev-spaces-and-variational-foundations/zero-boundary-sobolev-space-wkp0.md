@@ -20,13 +20,17 @@ equipped with its dual operator norm $\|f\|_{W^{-1,p'}(U)} = \sup \{\langle f, v
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+
+## Related topics
+
+- [Minimum-norm representation of a Sobolev functional](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/coefficient-arrays-for-sobolev-duals/minimum-norm-representation-of-a-sobolev-functional.md): for $1<p<\infty$, represent a member of $W^{-1,p'}(U)$ by an array of $L^{p'}$ coefficients.
 
 ## Sources
 

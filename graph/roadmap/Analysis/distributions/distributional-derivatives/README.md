@@ -9,3 +9,5 @@
 - [Testing an equation in double-divergence form](testing-an-equation-in-double-divergence-form.md)
 - [A function with vanishing weak third derivative on $(0,1)$ is a.e. a polynomial of degree at most $2$ on $[0,1]$](ae-eq-quadratic-of-integral-mul-iterated.md)
 - [Higher-order weak derivatives of Sobolev functions](higher-order-sobolev-differentiation/README.md)
+- [Densities from lower-orthant masses](densities-from-lower-orthant-masses/README.md)
+- [Weak differentiation on the real line](weak-differentiation-on-the-real-line/README.md)
