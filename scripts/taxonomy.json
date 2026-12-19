@@ -12779,7 +12779,7 @@
   "Mathlib/Order/Restriction": {"to": "Order/ordered-sets", "title": "Directed and inverse systems of sets"},
   "Mathlib/Order/SaddlePoint": {"to": "Order/ordered-sets", "title": "Saddle points"},
   "Mathlib/Order/ScottContinuity": {"to": "Order/fixed-points-domain-theory", "title": "Scott-continuous maps and least fixed points"},
-  "Mathlib/Order/SemiconjSup": {"to": "Order/ordered-sets/order-categories", "title": "Order right adjoints defined by lower fibres"},
+  "Mathlib/Order/SemiconjSup": {"to": "Order/ordered-sets", "title": "Semiconjugacy of actions on ordered sets"},
   "Mathlib/Order/Set": {"to": "Order/ordered-sets", "title": "Adjoining top and bottom elements"},
   "Mathlib/Order/SetAccumulate": {"to": "Order/lattices-boolean-algebras", "title": "Partial suprema and disjointed sequences"},
   "Mathlib/Order/SetDissipate": {"to": "Order/lattices-boolean-algebras", "title": "Partial suprema and disjointed sequences"},
