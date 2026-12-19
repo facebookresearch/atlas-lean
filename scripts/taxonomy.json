@@ -17072,7 +17072,7 @@
   "Mathlib/Order/SetAccumulate": {"to": "Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins", "title": "Partial suprema and disjointed sequences"},
   "Mathlib/Order/SetDissipate": {"to": "Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins", "title": "Partial suprema and disjointed sequences"},
   "Mathlib/Order/SetIsMax": {"to": "Order/ordered-sets/chains-directed-sets-and-maximality", "title": "Minimal and maximal elements"},
-  "Mathlib/Order/SetNotation": {"to": "Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins", "title": "Suprema and infima of indexed families"},
+  "Mathlib/Order/SetNotation": {"title": "Indexed suprema from set suprema", "to": "Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins"},
   "Mathlib/Order/Setoid": {"to": "SetTheory/sets-functions-relations", "title": "Equivalence relations and set partitions"},
   "Mathlib/Order/Shrink": {"to": "Order/ordered-sets/order-constructions-on-types", "title": "Order comparison on a chosen small copy"},
   "Mathlib/Order/Sigma": {"to": "Order/ordered-sets/order-constructions-on-types", "title": "Disjoint weak comparison on dependent pairs"},
