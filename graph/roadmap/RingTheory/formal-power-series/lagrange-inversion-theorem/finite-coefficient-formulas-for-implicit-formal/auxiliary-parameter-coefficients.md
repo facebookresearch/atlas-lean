@@ -23,13 +23,15 @@ where $\zeta$ names the first indeterminate in the coefficient on the right.
 
 ## Proof depends on
 
+- [Regrouping a formal series by a distinguished variable](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/series-in-one-distinguished-variable.md)
+- [Joint and iterated coefficients of a formal series](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/joint-and-iterated-series-coefficients.md)
 - [Lagrange–Bürmann formula from the fixed-point equation alone](../fps-lagrange-burmann-coeff.md), applied in a new variable $t$ over the coefficient ring of series in $w$.
 - [The coefficient of a multivariate formal substitution](../coefficientwise-substitution-of-power-series/coefficient-formula.md)
 - [Finiteness of the contributions to one coefficient](../coefficientwise-substitution-of-power-series/finite-contributions.md)
 
 ## Expansion
 
-Identify the coefficients of series regrouped by the first variable with the corresponding joint coefficients. Track formal differentiation and substitution through this identification, then use Lagrange–Bürmann over $R[[w]]$ for each positive power of $t$.
+Show that regrouping by the first variable takes formal partial differentiation in that variable to univariate differentiation. Separately prove compatibility with substitution of the auxiliary solution, using finiteness of the contributions to each coefficient. Apply Lagrange–Bürmann over $R[[w]]$ and recover the joint coefficients by iterated extraction.
 
 ## Sources
 
