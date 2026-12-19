@@ -18,6 +18,13 @@ private def alternate : Machine (Bool ⊕ Bool) := ⟨fun n => .inl (n % 2 == 0)
   | .inl b => .inr (.inr false,.inr b)
   | .inr b => .inl b⟩
 private def loopM : Machine Unit := ⟨fun _ => (),fun _ => .inr ((),())⟩
+-- A root whose left child rejects and whose right child accepts.
+private def forkM : Machine (Option Bool) := ⟨fun _ => none,fun
+  | none => .inr (some false,some true)
+  | some b => .inl b⟩
+-- An accepting halt at depth `D` on the left spine; every right child rejects at once.
+private def depthM (D : ℕ) : Machine ℕ := ⟨fun _ => 0,fun k =>
+  if k = D then .inl true else if D < k then .inl false else .inr (k+1,D+1)⟩
 #guard boundary 0 == 2
 #guard boundary 1 == 512
 #guard branch (fun _ => alternate) 2 [] == (false,0)
@@ -28,3 +35,9 @@ private def loopM : Machine Unit := ⟨fun _ => (),fun _ => .inr ((),())⟩
 #guard branch (fun _ => alternate) 512 [false] == (true,3)
 #guard branch (fun _ => loopM) 3 [] == (true,17)
 #guard branch (fun _ => loopM) 512 [] == (true,1023)
+-- An accepting endpoint sweep: with the choice `[false]` the unchosen right child is still
+-- inspected, so the sweep at length 3 accepts and endpoint 512 rejects after 3 inspections.
+#guard branch (fun _ => forkM) 512 [false] == (false,3)
+-- The endpoint sweep at length 3 has fuel 9: a halt at depth 9 is seen, one at depth 10 is not.
+#guard branch (fun _ => depthM 9) 512 [] == (false,19)
+#guard branch (fun _ => depthM 10) 512 [] == (true,19)

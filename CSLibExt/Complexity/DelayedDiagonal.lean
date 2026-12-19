@@ -15,10 +15,14 @@ import Mathlib.Tactic.Linarith
 /-!
 # Unary stages of delayed nondeterministic diagonalization
 
-Copy the next unary answer in the interior of each stage. At its final length there is room
-to inspect *both* subtrees of every branch at the first length, and negate their disjunction.
-No pointwise nondeterministic complementation is assumed. A bounded search selects the stage
-without constructing enormous future endpoints on short inputs.
+In the interior of each stage, run a branch at the next unary length for at most $(n+1)^2$
+transitions, accepting on timeout. At its final length there is room to inspect *both*
+subtrees of every branch at the first length $a+1$ for at most $(a+1)^2$ transitions, counting
+a timeout as rejection, and negate their disjunction. These bounded verdicts copy and
+complement ordinary acceptance only where every branch halts within the bound (the `settled`
+hypotheses of `stage_equations`). No pointwise nondeterministic complementation is assumed. A
+bounded search selects the stage without constructing enormous future endpoints on short
+inputs.
 -/
 
 @[expose] public section
@@ -139,9 +143,9 @@ private theorem mono {C} (M : Machine C) {k m} (le : k ≤ m) (s : C) (h : settl
 
 /-- **Boundaries for an integral delayed-diagonal schedule.**
 Start at two. The next boundary after $a$ is $2^{(a+1)^2}$; stage $i$ covers the lengths
-strictly above its boundary through the next boundary inclusive. The last length pays for
-exhaustive binary simulation at the first length. Short input lengths zero through two are
-outside the schedule.
+strictly above its boundary through the next boundary inclusive. The last length pays for a
+simulation of every branch at the first length $a+1$, cut off after $(a+1)^2$ transitions.
+Short input lengths zero through two are outside the schedule.
 
 Source: integer schedule defined here for Arora–Barak, joint 8 January 2007 draft, §3.3,
 Theorem 3.3 proof, pp. 67–68, <https://theory.cs.princeton.edu/complexity/book.pdf>.
