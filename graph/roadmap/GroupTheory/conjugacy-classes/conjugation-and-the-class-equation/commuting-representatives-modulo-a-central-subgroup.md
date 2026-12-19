@@ -2,13 +2,15 @@
 
 Let $H$ be a subgroup of the center of $G$. Suppose there is a choice of one representative in $G$ for each coset in $G/H$ such that any two chosen representatives commute. Then $G$ is abelian.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Center of a group](../../group-basics/group-center.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 - [Abelian group](../../group-basics/abelian-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Center of a group](../../group-basics/group-center.md)
 
