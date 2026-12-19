@@ -32,6 +32,8 @@ In a tripod with three unit arms, the two sides leaving a leaf coincide at first
 - Under that one-vertex equality, matching arclength along all segments from the vertex to the opposite side gives a marked isometry of the solid Euclidean triangle onto the ambient convex hull.
 - Such a filling exists if and only if one distance from a vertex to a point strictly inside the opposite side matches the model, equivalently if and only if one chord joining the open interiors of two different sides has model length.
 
+The angular triangle inequality controls the sum of germ angles when a third segment is inserted. Alexandrov’s lemma relates a change in the finite comparison angle at a base endpoint to the angle sum at the cut point in the two comparison triangles. The remaining steps are to isolate equality along an ordered subdivision, construct the marked isometry onto the convex hull, and derive the tests using one interior opposite-side distance or one interior chord.
+
 ## Depends on
 
 - [CAT(0) metric spaces](is-catzero.md)
@@ -41,6 +43,8 @@ In a tripod with three unit arms, the two sides leaving a leaf coincide at first
 ## Proof depends on
 
 - [Identification of the zero-curvature model angle with the Euclidean angle](../../alexandrov-curvature-bounds/euclidean-four-point-comparison/comparison-angle-zero-eq-angle.md)
+- [Triangle inequality for Alexandrov angles](alexandrov-angle-triangle-inequality.md)
+- [Alexandrov’s lemma for a point on a side](alexandrov-lemma-for-a-point-on-a-side.md)
 
 ## Sources
 
