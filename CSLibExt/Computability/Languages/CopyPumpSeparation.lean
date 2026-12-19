@@ -28,8 +28,7 @@ def block (p : ℕ) : List Bool := List.replicate p false ++ [true]
 
 /-- **Two marked unary blocks form a square exactly at equal lengths.**
 A word made by concatenating blocks of indices $p$ and $q$ is two identical words precisely
-when $p=q$. The root must end at a marker and contain just one marker; no separate delimiter
-outside the binary alphabet is assumed.
+when $p=q$. No separate delimiter outside the binary alphabet is assumed.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
@@ -119,15 +118,15 @@ theorem early_pump :
   exact (cut p x y z he hlen hy).2 (by simpa only [List.append_assoc] using mem)
 
 /-- **A legal synchronized two-factor pump on the very same square.**
-For $p\ge3$, choose the zero immediately before the first marker and the zero immediately after
-it as the two pumped substrings. Their combined length is positive and their span is three.
-Every common exponent $i$, including zero, produces the square of the block of index $p-1+i$.
-Subtraction of natural lengths is truncated. This is a witness that this word does not refute
-the context-free pumping condition, not a claim that the copy language is context-free.
+For $p\ge3$, the square of the block of index $p$ has a decomposition $uvxyz$ with $|vy|\ge1$
+and $|vxy|\le p$ such that, for every common exponent $i$, including zero, the pumped word
+$uv^ixy^iz$ is the square of the block of index $p-1+i$. This is a witness that this word does
+not refute the context-free pumping condition, not a claim that the copy language is
+context-free.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, §3.8.2, second example, p. 130, displays this simultaneous decomposition and
+29 August 2024, §3.8.2, second example, p. 130, displays such a simultaneous decomposition and
 contrasts it with the separated four-run witness. The explicit root at every exponent is derived
 here. -/
 theorem paired_pump (p : ℕ) (hp : 3 ≤ p) :
