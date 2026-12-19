@@ -33,16 +33,17 @@ private noncomputable def num : ℕ → ℝ[X]
 
 /-- **The compact exponential mollifier has polynomial derivative numerators.**
 On $|x|<1$ set $b(x)=\exp(-1/(1-x^2))$, extending it by zero elsewhere. This even,
-nonnegative function is smooth and has positive finite integral. For each $k$, the
-$k$th derivative inside the interval is $b(x)P_k(x)/(1-x^2)^{2k}$ for a real polynomial.
+nonnegative function is nonzero exactly on $|x|<1$, is smooth and has positive finite
+integral. For each $k$, the $k$th derivative inside the interval is
+$b(x)P_k(x)/(1-x^2)^{2k}$ for a real polynomial.
 Normalizing by the integral gives mass one; each derivative of this density is uniformly
 bounded and is nonzero somewhere.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.40(a–d), p. 380, which asks for the parity, smoothness,
-polynomial derivative formulas and normalization of the compact exponential bump. The derivative
-numerator recurrence and uniform boundedness and nonvanishing of each derivative of the
-normalized density are proved here. -/
+May 2021 arXiv edition, Exercise 11.40(a–d), p. 380, which asks for the parity and
+nonnegativity, the polynomial form of the derivatives on $(-1,1)$, smoothness, the normalization,
+and the finiteness and positivity of $\|\tilde b^{(k)}\|_\infty$. The exact support $(-1,1)$ is
+derived here. -/
 theorem exponential_mollifier_jets :
     let b := fun x : ℝ => expNegInvGlue (1-x^2)
     let c := ∫ x : ℝ, b x
