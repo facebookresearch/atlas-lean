@@ -15,6 +15,7 @@ Use the definition of II$_1$-factor stability in Definition 1.3 of Scott Atkinso
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Hilbert–Schmidt stability of a countable group](hilbert-schmidt-stability-of-a-countable-group.md)
 
 ## Proof depends on
 
@@ -22,7 +23,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [ordinary Hilbert–Schmidt stability definition](hilbert-schmidt-stability-of-a-countable-group.md) requires the approximating representations to stay in the original matrix dimensions; it is not the flexible formulation mentioned above. Spaas gives [stability for chordal right-angled Artin groups](hilbert-schmidt-stability-of-chordal-right-angled-artin-groups.md) and an [obstruction for graphs with an induced square](induced-square-obstruction-to-hilbert-schmidt-stability.md). Neither applies to the pentagon: it has no chord and contains no induced square. Spaas, Remark 12 (p. 6), describes ordinary Hilbert–Schmidt stability for right-angled Artin groups on cycles of length at least five as apparently open. What remains is to spell out the II$_1$-factor lifting question using Atkinson's Definition 1.3 and to supply a proof or counterexample for the pentagon, separately from the flexible Hilbert–Schmidt question.
 
 ## Sources
 

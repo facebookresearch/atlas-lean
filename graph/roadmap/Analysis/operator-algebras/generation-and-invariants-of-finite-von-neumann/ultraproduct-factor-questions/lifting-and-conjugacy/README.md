@@ -8,3 +8,6 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 33: Nonamenable factors with unique ultrapower embeddings](nonamenable-factors-with-unique-ultrapower-embeddings.md) (Open (source-reported))
 - [Problem 34: Automorphism conjugacy and the hyperfinite factor](automorphism-conjugacy-and-the-hyperfinite-factor.md) (Open (source-reported))
 - [Problem 35: II₁-factor stability of the pentagon right-angled Artin group](factor-stability-of-the-pentagon-artin-group.md) (Open (source-reported))
+- [Hilbert–Schmidt stability of a countable group](hilbert-schmidt-stability-of-a-countable-group.md)
+- [Hilbert–Schmidt stability of chordal right-angled Artin groups](hilbert-schmidt-stability-of-chordal-right-angled-artin-groups.md)
+- [An induced square obstructs Hilbert–Schmidt stability of a right-angled Artin group](induced-square-obstruction-to-hilbert-schmidt-stability.md)
