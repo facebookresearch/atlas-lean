@@ -1,22 +1,15 @@
 # Reciprocal amplitude on dilating transport characteristics
 
-Consider the real semilinear transport equation $u_t+x u_x=-u^2$. On a characteristic $x=s e^t$, wherever a classical solution is nonzero its reciprocal satisfies
+Consider the real semilinear transport equation $u_t+xu_x=-u^2$. A classical solution on an open region of the $(x,t)$-plane is a real-valued $C^1$ function on the region satisfying the equation at every point of it. Along a characteristic $x=se^t$, on any nonempty open time interval $J$ such that the points $(se^t,t)$ with $t\in J$ lie in the region and the solution vanishes at none of them, there is a constant $c$ with $1/u(se^t,t)=t+c$ for all $t\in J$.
 
-$$\frac{1}{u(se^t,t)}=t+F(s),$$
+For an open set of labels $S$ and a nonempty open time interval $J$, write $\Omega_{S,J}=\{(x,t):xe^{-t}\in S,\ t\in J\}$. A function vanishing nowhere on $\Omega_{S,J}$ is a classical solution there if and only if there is a $C^1$ function $F$ on $S$ such that $t+F(xe^{-t})\ne0$ on $\Omega_{S,J}$, $1/u(se^t,t)=t+F(s)$ for $s\in S$ and $t\in J$, and $u(x,t)=1/(t+F(xe^{-t}))$ on $\Omega_{S,J}$.
 
-with an integration constant for each characteristic segment. Equivalently the local nonzero profiles are $u(x,t)=1/(t+F(xe^{-t}))$, with $F$ continuously differentiable and the denominator nonzero on the region considered. For constant initial data $u(x,0)=-1$ the solution is $u(x,t)=1/(t-1)$ on the time interval through zero, $t<1$. Its value diverges to $-\infty$ as $t\uparrow1$. The reciprocal representation concerns nonzero branches; it does not rule out the zero solution.
+The constant profile $F(s)=-1$ gives the classical solution $u(x,t)=1/(t-1)$ for $t<1$, with $u(x,0)=-1$ and $u(x,t)\to-\infty$ as $t\uparrow1$. Every classical solution on $\mathbb R\times(-\infty,1)$ with value $-1$ at $t=0$ equals $1/(t-1)$ for $t<1$. The identically zero function is a classical solution on the whole $(x,t)$-plane.
 
-## Depends on
+## Remarks
 
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the classical solution is real $C^1$ on the open spacetime region under consideration, and $F$ is $C^1$ on its local interval of labels.
-
-## Proof depends on
-
-- [The exponential path solves the linear growth equation](exponential-growth-path/exp-growth-path-has-deriv-at.md): with growth rate one the spatial curve has velocity $x$ and initial label $s=xe^{-t}$.
-- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): put $w(t)=u(se^t,t)$. The chain rule gives $w'=u_t+se^t u_x=-w^2$ on the characteristic. Where $w\ne0$, reciprocal differentiation gives $(1/w)'=-w'/w^2=1$.
-- [Zero derivative within a closed interval gives a constant function](../linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $1/w-t$ is constant on each connected nonzero characteristic segment. Locally, choose a common time slice $t=\tau$; then $F(s)=1/u(se^\tau,\tau)-\tau$ is $C^1$ in $s$. For initial data $u(x,0)=-1$, taking $\tau=0$ gives $F(s)=-1$ for every label.
+The source's claims beyond the statement above. The source finds the general solution $u=(t+\varphi(xe^{-t}))^{-1}$ by integrating along the characteristics $x=Ce^t$, and for $u(x,0)=-1$ obtains $u=(t-1)^{-1}$, which blows up at $t=1$ (Ivrii, 2021, Example 2.1.6, p. 31).
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=41), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.5, Example 2.1.6, p. 31, following the semilinear characteristic reduction on p. 30. The nonzero qualification is needed for the reciprocal substitution in the printed solution.
-- The [derivative of a nonvanishing reciprocal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Inv.lean#L111-L114) is an input to the calculation, not a formalization of the PDE example.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=41), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.1.5, Example 2.1.6, p. 31, following the semilinear characteristic reduction on p. 30. The characterization on $\Omega_{S,J}$, the uniqueness on $\mathbb R\times(-\infty,1)$ and the zero solution are this formalization's.
