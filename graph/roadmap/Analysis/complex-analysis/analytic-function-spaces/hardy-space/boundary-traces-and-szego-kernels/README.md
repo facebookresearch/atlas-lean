@@ -6,3 +6,4 @@ These pages describe the boundary trace space of a bounded smooth domain, evalua
 - [Interior Poisson evaluation is a bounded functional on the boundary Hardy space](interior-evaluation-of-boundary-data.md)
 - [The boundary Szegő kernel represents the Poisson evaluation functional](szego-boundary-kernel.md)
 - [Compact-uniform expansion of the interior Szegő kernel in a boundary orthonormal basis](interior-basis-expansion.md)
+- [The Szegő diagonal is the sum of squared moduli of interior basis values](szego-diagonal-basis-values.md)
