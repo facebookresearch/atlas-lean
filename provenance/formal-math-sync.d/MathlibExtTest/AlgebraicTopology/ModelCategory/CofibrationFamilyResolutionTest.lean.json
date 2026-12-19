@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExtTest/AlgebraicTopology/ModelCategory/CofibrationFamilyResolutionTest.lean",
+      "disposition": "diverged",
+      "published_sha256": "d990860ebdea57aa2ba2dec425703c2fde689305474093d6d4b184c9fdd57422",
+      "upstream_sha256": "5cbe5f3a072a3a0f8d1ef29a3f00b729e3581e9138408f4dfdf72457cb1bd6c3",
+      "upstream_commit": "290ce6981c6a215c5892666d549a63ed130bd178",
+      "backport": "pending",
+      "rationale": "Retain the original importing client, including the empty-family and arbitrary-arrow weak-class checks, at its recorded per-file source origin. Current Main global upstream pin is unchanged; no later synchronization is claimed."
+    }
+  ]
+}
