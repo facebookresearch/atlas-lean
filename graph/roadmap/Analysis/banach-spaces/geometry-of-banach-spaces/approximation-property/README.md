@@ -11,3 +11,6 @@
 - [Cotype of a Banach space and its dual under the approximation property, as a statement](cotype-of-a-space-and-its-dual-characterizes-k-convexity.md)
 - [Bounded approximation obstructions for discrete Lipschitz-free spaces, as a statement](discrete-lipschitz-free-obstructions.md)
 - [Quantitative bounded-approximation renorming of real ℓ¹](quantitative-l-one-renorming.md)
+- [Lipschitz-free space of a pointed metric space](lipschitz-free-space.md)
+- [Uniformly discrete metric space](uniformly-discrete-metric-space.md)
+- [Lipschitz-free spaces over uniformly discrete metric spaces have the approximation property](uniformly-discrete-free-space-has-approximation-property.md)
