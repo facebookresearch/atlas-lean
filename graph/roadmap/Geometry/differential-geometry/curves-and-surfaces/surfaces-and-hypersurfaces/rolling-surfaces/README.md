@@ -6,3 +6,5 @@ As one surface moves against another, the point touching the support changes on 
 - [Rotation in the tangent and normal spaces](rotation-tests.md)
 - [Recovering a roll from its initial position](initial-alignment.md)
 - [Following tangent planes along a surface and its Gauss image](moving-planes.md)
+- [A parallel normal field through each initial vector](parallel-normal-field-initial-value.md)
+- [Differentiating parallel transport back to a fixed fibre](parallel-transport-fixed-fibre-derivative.md)
