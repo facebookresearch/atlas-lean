@@ -1,18 +1,11 @@
 # Minimizations of a conjunctive query are isomorphic
 
-Any two minimizations of a conjunctive query $q$ are isomorphic. Consequently any two
-[cores](minimizations-and-cores-of-conjunctive-queries.md) of $q$ are isomorphic, so the core of $q$ is unique up to
-renaming of variables. In the proof, homomorphisms in both directions between two minimizations are bijections on
-variables, since a non-surjective or non-injective one would yield an equivalent query with fewer atoms.
+Let $S$ be a [schema](../schema.md) and $q$ a conjunctive [query](../query.md). Any two [minimizations](../is-minimization.md) $q_1$ and $q_2$ of $q$ over $S$ are [isomorphic](../iso.md). Minimizations are admissible over $S$ by definition.
 
-## Depends on
+## Related topics
 
-- [Minimizations and cores of conjunctive queries](minimizations-and-cores-of-conjunctive-queries.md)
-
-## Proof depends on
-
-- [Homomorphism theorem for conjunctive queries with constants](homomorphism-theorem-for-conjunctive-queries-with-constants.md)
-- [Every conjunctive query has a core, and every core is a minimization](every-conjunctive-query-has-a-core-and-cores-are-minimizations.md)
+- [Minimizations and cores of conjunctive queries](minimizations-and-cores-of-conjunctive-queries.md): a minimization of $q$ is an equivalent query over $\mathbf S$ with the fewest body atoms, and a core of $q$ is a sub-body that receives a head-fixing homomorphism from $q$ and admits none to a smaller sub-body.
+- [Every conjunctive query has a core, and every core is a minimization](every-conjunctive-query-has-a-core-and-cores-are-minimizations.md): every conjunctive query has a core, and every core of $q$ is a minimization of $q$.
 
 ## Sources
 
