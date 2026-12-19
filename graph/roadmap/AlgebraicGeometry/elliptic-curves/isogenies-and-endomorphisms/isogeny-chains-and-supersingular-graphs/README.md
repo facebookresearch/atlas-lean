@@ -20,3 +20,4 @@ Cyclic isogenies of prime-power degree and their factorization into chains witho
 - [Subgroups of order equal to the exponent in a rank-two prime-power group](subgroup-count-in-rank-two-prime-power-group.md) — Sum the counts over all invariant-factor types of the prescribed order.
 - [Extending a cyclic isogeny kernel by one step](extend-cyclic-isogeny-kernel-prefix.md) — any separable quotient by the next subgroup image has degree $\ell$ and gives the next prefix kernel.
 - [A backtrack kills the source's prime torsion](backtracking-kills-source-prime-torsion.md) — a step followed by its dual up to isomorphism forces the composite to kill all source $\ell$-torsion.
+- [A rational kernel generator gives an isogeny chain over the finite field](rational-kernel-generator-gives-finite-field-isogeny-chain.md)

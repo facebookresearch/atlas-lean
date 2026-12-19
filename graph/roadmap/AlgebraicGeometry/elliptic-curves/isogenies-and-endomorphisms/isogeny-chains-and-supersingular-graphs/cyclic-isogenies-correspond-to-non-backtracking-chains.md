@@ -26,6 +26,8 @@ In particular, if $\varphi_n\circ\cdots\circ\varphi_1=\varphi'_n\circ\cdots\circ
 
 The composite of a chain without backtracking is cyclic, and every cyclic isogeny arises; equivalent chains have composites that differ by $\iota_m$. For injectivity, the kernel of the partial composite $\varphi_i\circ\cdots\circ\varphi_1$ is a subgroup of order $\ell^i$ of the cyclic group $C=\ker(\varphi_m\circ\cdots\circ\varphi_1)$, and a cyclic group of order $\ell^m$ has exactly one subgroup of each order $\ell^i$; so the partial kernels are determined by $C$, and separable isogenies with equal kernels differ by isomorphisms, which assemble into the $\iota_i$. This is the uniqueness of the composition series of a cyclic group that Charles, Goren and Lauter invoke. They state their Proposition 1 under the standing assumption $p\equiv 1\pmod{12}$ of their Section 5, which the proof does not use; Costache, Feigon, Lauter, Massierer and Puskás state the correspondence with no congruence condition.
 
+Over a finite field, [a rational kernel generator lets every step be chosen over the base field](rational-kernel-generator-gives-finite-field-isogeny-chain.md) (Costache et al., Lemma 4.2 and Remark 4.3). This special case does not address descent when the generator is not rational.
+
 ## Sources
 
 - Anamaria Costache, Brooke Feigon, Kristin Lauter, Maike Massierer, Anna Puskás, "Ramanujan graphs in cryptography", in *Research Directions in Number Theory (Women in Numbers IV)*, Association for Women in Mathematics Series 19, Springer (2019) 1–40, [doi:10.1007/978-3-030-19478-9_1](https://doi.org/10.1007/978-3-030-19478-9_1); numbers from arXiv:1806.05709v2, Corollary 4.5.
