@@ -55,11 +55,12 @@ class RenderReport:
     """What a render produced, and what it could not resolve."""
 
     output_dir: Path
-    pages: int = 0
+    #: The articles the data describes.
     nodes: int = 0
-    linked: int = 0
+    #: The files written, the manifest included.
+    files: int = 0
     unresolved: list[str] = field(default_factory=list)
-    """A message for each published declaration not found, or defined more than once, in the sources."""
+    """A message for each statement's declaration not found, or defined more than once, in the sources."""
     warnings: list[str] = field(default_factory=list)
 
 

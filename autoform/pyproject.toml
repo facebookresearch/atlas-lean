@@ -7,16 +7,13 @@ name = "autoform"
 version = "0.7.0"
 description = "ATLAS-Lean's contributor tool: claim, hand in, review and land work, and check and render the graph"
 license = "Apache-2.0"
+# Lake reads TOML 1.0, which the standard library's tomllib parses below 3.15.
 requires-python = ">=3.11,<3.15"
 dependencies = [
-    "psutil>=5.9",
-    # Lake 4.32 reads TOML 1.0. Tomli 2.4 enables TOML 1.1 syntax, so use the
-    # same pinned 1.0 parser on every supported Python version.
-    "tomli>=2.3.1,<2.4",
-    # The blueprint checks predict what the generated MkDocs site publishes.
-    # Anchor prediction runs the configured renderer itself rather than
-    # approximating it, so these are runtime requirements, not build extras.
-    # Pinned to the Pages workflow's versions, so checks judge the published page.
+    # The blueprint checks predict what the site publishes. Anchor prediction
+    # runs the site's Markdown renderer itself rather than approximating it, so
+    # these are runtime requirements, not build extras. Pinned to the versions
+    # the graph's scripts render with (scripts/requirements-blueprint.txt).
     "markdown==3.10.3",
     "pymdown-extensions==11.0.1",
     # Evidence is judged on what a browser shows. That needs HTML5 tree
@@ -31,18 +28,9 @@ dependencies = [
 autoform = "autoform_cli.__main__:main"
 
 [project.optional-dependencies]
-# Empty, and used by nothing since the plugin launch commands went; kept only so uv.lock
-# (whose provides-extras lists it) stays in step. Drop it with the next lock refresh.
-repl = []
-browser = [
-    "playwright==1.62.0",
-]
 dev = [
-    "mkdocs>=1.6,<2",
-    "mkdocs-material>=9.5,<10",
-    "mkdocs-literate-nav>=0.6,<1",
     "pytest>=7.0",
-    # Runs the real-Lean skeleton tests on every CI core.
+    # Runs the suite on every CI core.
     "pytest-xdist>=3.6,<4",
     "ruff>=0.4",
 ]

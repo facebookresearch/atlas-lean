@@ -1,9 +1,8 @@
 """Resolve blueprint ``lean:`` declarations to their source location.
 
-Scanning the project's own Lean files keeps two promises at once: a proved node
-can link to the line that proves it, and a ``lean:`` name that resolves to
-nothing is a validation error rather than a broken link -- the job
-``leanblueprint checkdecls`` does for LaTeX blueprints.
+Scanning the project's own Lean files makes a ``lean:`` name that resolves to
+nothing a validation error -- the job ``leanblueprint checkdecls`` does for
+LaTeX blueprints.
 
 The scanner is a lexical pass, not an elaborator. It tracks ``namespace`` and
 comment nesting and stops at ``#exit``, which is enough for declarations
@@ -12,14 +11,12 @@ rather than guessing.
 
 Indexing reads the whole Lean root or nothing (the user-facing rules are in
 ``autoform_cli/reference/validation-and-audit.md``). Besides ``.lean`` files,
-the walk reads only ``manifest.json``, to recognize skeleton and review packet
-output folders, and ``publication.json``, to recognize rendered sites; every
-command skips the same folders, so ``render`` and the other commands index the
-same files. ``render`` marks the site it is writing before it copies any file
-into it, so a command that indexes during a render skips it too. ``mkdocs
-build`` empties ``site/`` and then copies files in name order, so ``site/`` can
-hold copies before its ``publication.json``, which is why a command that
-indexed during the build must run again. A capture that sees Lean inputs
+the walk reads only ``manifest.json``, to recognize the packet and passage
+folders the former skeleton and review commands wrote, and ``publication.json``,
+to recognize the folders ``render`` writes; every command skips the same
+folders, so ``render`` and the other commands index the same files. ``render``
+marks the output it is writing before it writes any file into it, so a command
+that indexes during a render skips it too. A capture that sees Lean inputs
 change is retried; folders the walk skips and files other than ``.lean``
 sources may change during a capture.
 
@@ -51,15 +48,11 @@ import re
 import stat
 import time
 import unicodedata
-from collections.abc import Callable, Iterable, Iterator, Mapping
-from contextlib import contextmanager
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from itertools import takewhile
 from pathlib import Path, PurePosixPath
-from urllib.parse import quote_from_bytes
 
-from . import _directory_binding as directory_binding
-from ._fs import directory_path, path_is
+from ._fs import directory_path, lexical_absolute_path
 from ._tree_snapshot import (
     BoundDirectoryTree,
     OpaqueDirectoryMarker,
@@ -96,12 +89,6 @@ _SCANNED_LINE = re.compile(
     rf"\s*(?:#exit|namespace|section|mutual|end|@\[|{_SECTION_MODIFIERS}|{_DECLARATION_MODIFIERS}"
     rf"|{_DECLARATION_KEYWORDS})"
 )
-#: What may start a line indented no deeper than a declaration and still belong to it: an alternative,
-#: a ``where`` block, a trailing clause (not the ``deriving instance`` command) or a closing bracket,
-#: which starts no command.
-_CONTINUATION = re.compile(r"\s*(?:[|)\]}⟩⦄]|(?:where|deriving(?!\s+instance\b)|termination_by|decreasing_by)\b)")
-#: An ``open`` command's namespaces, up to the clause, if any, that limits what it opens.
-_OPEN = re.compile(r"^[ \t]*open[ \t]+(?:scoped[ \t]+)?([^\n(]*)", re.MULTILINE)
 # Core command heads and their modifiers cannot supply a declaration's name.
 # Compare complete identifiers: `open'`, `Qualified.open` and `«open»` are names.
 # These cover the core command parsers and their stock syntax extensions. The
@@ -161,36 +148,34 @@ _IGNORED_DIRECTORIES = frozenset(
 )
 # ``Build`` can be a Lean namespace directory, so only this spelling is ignored.
 _EXACT_IGNORED_DIRECTORIES = frozenset({"build"})
-#: A packet tree still being staged beside its destination, skipped by name,
-#: so a stage an older writer left without its manifest is not project source.
+#: A packet tree the former skeleton and review commands were still staging
+#: beside its destination, skipped by name, so a stage they left without its
+#: manifest is not project source.
 _OUTPUT_STAGE = re.compile(r"\A\..+\.autoform-stage-[0-9a-f]{16}\Z")
+#: The manifest of a packet or passage folder those commands wrote: its
+#: ``.lean`` files are copies of declarations, never sources.
 _MANAGED_OUTPUT_MANIFEST = "manifest.json"
 _MANAGED_OUTPUT_MANIFEST_BYTE_LIMIT = 16 * 1024 * 1024
-# Skeleton manifests grow with the declaration set, and their sorted schema key
-# follows the entries, so their classification bound is intentionally larger.
-_SNAPSHOT_ATTEMPTS = 3
-_SNAPSHOT_RETRY_DELAY_SECONDS = 0.05
-#: Known schemas of the skeleton command's packet and passage manifests.
-PACKET_SCHEMA = "autoform-skeleton-packets/v2"
-PASSAGE_SCHEMA = "autoform-skeleton-passages/v2"
-REVIEW_PACKET_SCHEMA = "autoform-review-packets/v1"
-MANAGED_OUTPUT_SCHEMAS = frozenset(
+#: The ``kind`` and ``schema`` of each manifest they wrote.
+_IGNORED_OUTPUT_SCHEMAS = frozenset(
     {
         ("packets", "autoform-skeleton-packets/v1"),
-        ("packets", PACKET_SCHEMA),
+        ("packets", "autoform-skeleton-packets/v2"),
         ("passages", "autoform-skeleton-passages/v1"),
-        ("passages", PASSAGE_SCHEMA),
+        ("passages", "autoform-skeleton-passages/v2"),
+        ("packets", "autoform-review-packets/v1"),
     }
 )
-#: Render marks each finished site with this manifest. ``mkdocs`` copies it
+_SNAPSHOT_ATTEMPTS = 3
+_SNAPSHOT_RETRY_DELAY_SECONDS = 0.05
+#: Render marks each finished output with this manifest. ``mkdocs`` copied it
 #: into its own output, so both folders hold rendered copies, never sources.
 PUBLICATION_MANIFEST = "publication.json"
-#: v3 adds the shared dependency explorer to v2's inventoried site and hashes
-#: the blueprint under a label of its own.
+#: v3 hashes the blueprint under a label of its own; it marked the book of
+#: MkDocs pages render once wrote, and marks its data-only output now.
 PUBLICATION_SCHEMA = "autoform-publication/v3"
-#: Sites render may replace: each records a file inventory to check first.
+#: Outputs render may replace: each records a file inventory to check first.
 _REPLACEABLE_SCHEMAS = frozenset({"autoform-publication/v2", PUBLICATION_SCHEMA})
-_IGNORED_OUTPUT_SCHEMAS = MANAGED_OUTPUT_SCHEMAS | {("packets", REVIEW_PACKET_SCHEMA)}
 
 @dataclass(frozen=True, slots=True)
 class Alias:
@@ -235,7 +220,6 @@ class SourceIndex:
     #: binds the name outside its module (not private, not wanted). A name
     #: declared more than once without such a unique one selects nothing.
     declarations: dict[str, Declaration]
-    source_digest: str
     line_counts: dict[Path, int] = field(default_factory=dict)
     #: Every declaration of each name declared more than once, by path and line.
     duplicates: dict[str, tuple[Declaration, ...]] = field(default_factory=dict)
@@ -302,7 +286,6 @@ class IndexedSourceSnapshot:
 
     index: SourceIndex
     revision: str
-    generation_revision: str = ""
     source_files: tuple[tuple[Path, bytes], ...] = ()
 
 
@@ -353,7 +336,7 @@ def resolve_lean_root(lean_root: str | Path) -> Path:
     """
 
     try:
-        given = directory_binding.lexical_absolute_path(lean_root)
+        given = lexical_absolute_path(lean_root)
         # As a blueprint root is resolved, so paths under both compare by spelling.
         root = directory_path(given) or given.resolve()
         metadata = os.stat(root)
@@ -383,7 +366,7 @@ def index_project(
     sources cannot be read.
     """
     root_path = resolve_lean_root(root)
-    requested_root = directory_binding.lexical_absolute_path(root)
+    requested_root = lexical_absolute_path(root)
     remapped_exclusions = tuple(
         _remap_resolved_root_exclusion(requested_root, root_path, value)
         for value in exclude_roots
@@ -541,7 +524,7 @@ def _open_stable_project_sources(
 def _lasting_root_failure(root: str | Path) -> str | None:
     """Name a stable root-kind failure after retryable bind errors are exhausted."""
 
-    path = directory_binding.lexical_absolute_path(root)
+    path = lexical_absolute_path(root)
     try:
         metadata = os.stat(path, follow_symlinks=False)
     except FileNotFoundError:
@@ -567,7 +550,7 @@ def open_project_sources(
     retry may clear.
     """
 
-    root_path = directory_binding.lexical_absolute_path(root)
+    root_path = lexical_absolute_path(root)
     try:
         tree = BoundDirectoryTree(root_path)
     except TreeChangedError:
@@ -586,31 +569,6 @@ def open_project_sources(
         tree.close()
         raise
     return BoundProjectSources(root_path, tree)
-
-
-@contextmanager
-def bind_project_source_snapshot(
-    root: str | Path,
-    *,
-    exclude_roots: Iterable[str | Path] = (),
-    limits: TreeCaptureLimits = TreeCaptureLimits(),
-) -> Iterator[tuple[BoundProjectSources, IndexedSourceSnapshot]]:
-    """Retain and yield one initially stable source generation.
-
-    Initial bind or capture races get the same bounded retry and sanitized
-    failure as :func:`snapshot_project_sources`; the successful binding stays
-    open so a caller can verify and recapture it after using the evidence.
-    """
-
-    bound, snapshot = _open_stable_project_sources(
-        root,
-        exclude_roots=tuple(exclude_roots),
-        limits=limits,
-    )
-    try:
-        yield bound, snapshot
-    finally:
-        bound.close()
 
 
 def _project_exclusions(
@@ -696,14 +654,6 @@ def _is_lean_source_name(name: str) -> bool:
     return len(name) > len(".lean") and name.endswith(".lean")
 
 
-def _lean_stem(name: str) -> str:
-    """The last module component of a source file called ``name``: not
-    ``PurePath.stem``, which from Python 3.14 keeps all of ``..lean``, nor
-    ``with_suffix("")``, which rejects its stem ``.`` before 3.14."""
-
-    return name.removesuffix(".lean")
-
-
 def _lean_snapshot_includes(
     relative: PurePosixPath,
     mode: int,
@@ -711,8 +661,8 @@ def _lean_snapshot_includes(
 ) -> bool:
     if _lean_path_is_excluded(relative, excluded):
         return False
-    # The suffix is compared exactly, as Lake's module globs, skeleton and the
-    # servers do, so ``A.LEAN`` is not a Lean source even on a case-insensitive
+    # The suffix is compared exactly, as Lake's module globs and the servers
+    # do, so ``A.LEAN`` is not a Lean source even on a case-insensitive
     # volume where ``import A`` could open it.
     if stat.S_ISLNK(mode):
         # Editor lock links (``.#Name.lean``) are never read, so they are skipped;
@@ -777,19 +727,16 @@ def _indexed_source_snapshot(
             # Lean declares no name its grammar refuses, such as `$typeName.x` in a syntax quotation.
             if _CONTINUATION_IDENTIFIER.fullmatch(declaration.name):
                 by_name.setdefault(declaration.name, []).append(declaration)
-    source_digest = digest.hexdigest()
     return IndexedSourceSnapshot(
         SourceIndex(
             root=root,
             declarations={
                 name: selected for name, same in by_name.items() if (selected := _select(same)) is not None
             },
-            source_digest=source_digest,
             line_counts=line_counts,
             duplicates={name: tuple(same) for name, same in by_name.items() if len(same) > 1},
         ),
-        source_digest,
-        snapshot.generation_revision,
+        digest.hexdigest(),
         tuple(source_files),
     )
 
@@ -797,35 +744,23 @@ def _indexed_source_snapshot(
 def _spelling_pattern(names: Iterable[str]) -> re.Pattern[bytes]:
     """Find what a source declaring one of ``names`` must hold: a name's last component, unquoted, in UTF-8."""
 
-    return _longest_spellings(parts[-1].strip("«»").encode("utf-8") for parts in map(_name_parts, names) if parts)[0]
+    return _longest_spellings(parts[-1].strip("«»").encode("utf-8") for parts in map(_name_parts, names) if parts)
 
 
-def _longest_spellings(spellings: Iterable[bytes]) -> tuple[re.Pattern[bytes], dict[bytes, tuple[bytes, ...]]]:
-    """Match the longest of ``spellings`` starting where a search finds one, and list each one's prefixes.
+def _longest_spellings(spellings: Iterable[bytes]) -> re.Pattern[bytes]:
+    """Match the longest of ``spellings`` starting where a search finds one.
 
     The spellings form a trie, so a search costs about the same however many
-    there are. A match also holds the spellings that are its prefixes, which
-    the map lists for each spelling, itself included; searching again from the
-    byte after a match's start finds those that start inside it. With no
-    spellings the pattern matches nothing.
+    there are. With no spellings the pattern matches nothing.
     """
 
-    spellings = set(spellings)
     trie: dict = {}
-    for spelling in spellings:
+    for spelling in set(spellings):
         node = trie
         for byte in spelling:
             node = node.setdefault(byte, {})
         node[None] = {}
-    prefixes: dict[bytes, tuple[bytes, ...]] = {}
-    for spelling in spellings:
-        node, held = trie, [b""] if None in trie else []
-        for end, byte in enumerate(spelling, 1):
-            node = node[byte]
-            if None in node:
-                held.append(spelling[:end])
-        prefixes[spelling] = tuple(held)
-    return re.compile(_trie_expression(trie) if trie else rb"(?!)"), prefixes
+    return re.compile(_trie_expression(trie) if trie else rb"(?!)")
 
 
 def _trie_expression(node: dict) -> bytes:
@@ -1359,28 +1294,6 @@ _ID_LETTER = (
 _ID_REST = rf"[{_ID_LETTER}0-9'!?\u2080-\u2089\u2090-\u209c\u1d62-\u1d6a\u2c7c]*"
 _ID_COMPONENT = rf"(?:{_QUOTED_COMPONENT}|[{_ID_LETTER}]{_ID_REST})"
 _CONTINUATION_IDENTIFIER = re.compile(rf"{_ID_COMPONENT}(?:\.{_ID_COMPONENT})*")
-#: The names a binder introduces: before the colon of a bracketed binder, after ``fun``, a quantifier, a big
-#: operator, ``let`` or ``have``, or before the bar of a set-builder or subtype. An instance binder with no name
-#: binds none. Tactics, where ``obtain`` and ``rintro`` bind, are never linked.
-_BINDER = re.compile(
-    rf"(?:[(\[{{⦃]\s*((?:{_ID_COMPONENT}\s+)*{_ID_COMPONENT})\s*:(?!=)"
-    rf"|(?:\b(?:fun|let|have)\b|[λ∀∃∑∏⋃⋂⨆⨅])!?\s*((?:{_ID_COMPONENT}\s+)*{_ID_COMPONENT})"
-    rf"|{{\s*((?:{_ID_COMPONENT}\s+)*{_ID_COMPONENT})\s*(?:\||//))"
-)
-#: Where a pattern binds names: a match alternative before its ``=>``, or an anonymous constructor after ``fun``,
-#: ``λ``, ``let`` or ``have``.
-_PATTERN = re.compile(
-    r"\|(?!\|)([^|\n]*?)=>|(?:\b(?:fun|let|have)\b|λ)\s*(⟨[^\n]*?)(?:=>|↦|:=|$)", re.MULTILINE
-)
-#: The indent of a ``where`` block's first line, whose fields and local helpers are names it declares.
-_WHERE = re.compile(r"\bwhere[ \t]*\n([ \t]+)")
-#: A name in a pattern that is no part of a dotted name, so neither a constructor nor a field.
-_PATTERN_NAME = re.compile(rf"(?<![\w.'!?»]){_ID_COMPONENT}(?![\w.'!?«])")
-#: The modules an ``import`` command names.
-_IMPORT = re.compile(r"^[ \t]*(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?([^\n]*)", re.MULTILINE)
-#: Lean's ASCII identifiers (isIdFirstAscii and isIdRestAscii): the only module
-#: names a library index holds.
-_ASCII_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_'!?]*")
 _NAME_TOKEN = re.compile(r"(?:«[^«»]*»|[^\s:(){}\[\]⦃⦄,«»])+")
 
 
@@ -1395,20 +1308,6 @@ def _unquoted_parts(name: str) -> tuple[str, ...]:
 
     parts = [part[1:-1] if part[:1] == "«" else part for part in _name_parts(name)]
     return tuple(parts[1:] if len(parts) > 1 and parts[0] == "_root_" else parts)
-
-
-def _is_name(value: object) -> bool:
-    """Whether ``value`` is one Lean name by this grammar, holding no control character.
-
-    :func:`_unquoted_parts` does not check: it reads ``Nat..add_comm`` and
-    ``«Nat.add_comm`` as ``Nat.add_comm`` too.
-    """
-
-    return (
-        type(value) is str
-        and _CONTINUATION_IDENTIFIER.fullmatch(value) is not None
-        and not any(unicodedata.category(character) == "Cc" for character in value)
-    )
 
 
 #: What follows ``class``: the ``abbrev`` or ``inductive`` of ``class abbrev C`` and ``class inductive D``, if
@@ -1625,494 +1524,15 @@ def declaration_names(lean: str) -> list[str]:
     return _DECLARATION_NAME.findall(lean)
 
 
-def declaration_text(lines: list[str], declaration: Declaration, masked: list[str] | None = None) -> str:
-    """``declaration`` as written in ``lines``, its file's lines: the lines :func:`declaration_span` gives."""
-
-    start, end = declaration_span(lines, declaration, masked)
-    return "\n".join(lines[start:end])
-
-
-def declaration_span(lines: list[str], declaration: Declaration, masked: list[str] | None = None) -> tuple[int, int]:
-    """Where ``declaration`` lies in ``lines``, its file's lines, as a slice of them: from its attributes and
-    modifiers on the lines above its keyword, if any, to its own last line.
-
-    The index records only where a declaration starts. It ends before the next line indented no deeper
-    than its keyword's that is not an alternative, a ``where`` block, a trailing clause or a closing
-    bracket: a comment, an attribute, the next command or an ``end``. A body written at that indent is
-    cut short there. When the keyword ends its line, the line holding the name is its own, whatever its
-    indent. ``masked`` is ``lines`` without comments and with literals blanked, as the index reads them;
-    it is worked out from ``lines`` when not given.
-    """
-
-    start = declaration.line - 1
-    indent = len(lines[start]) - len(lines[start].lstrip())
-    # An attribute line can end in a comment, as the index, which reads lines without their comments, allows.
-    while start and (head := lines[start - 1].split("--", 1)[0]).strip() and _MODIFIER_LINE.fullmatch(head):
-        start -= 1
-    end = declaration.line
-    if masked is None:
-        masked = _without_lean_comments("\n".join(lines), mask_literals=True).split("\n")
-    declaration_match = _DECLARATION.match(masked[declaration.line - 1])
-    rest = declaration_match and (
-        _CLASS_VARIANT.match(declaration_match.group(2) or "")[2]
-        if declaration_match.group(1) == "class"
-        else declaration_match.group(2)
-    )
-    if declaration_match and not rest:
-        # The keyword ends its line, so the name opens the next one that holds more than a comment, perhaps at the
-        # keyword's column.
-        end = next((number for number, line in enumerate(masked[end:], end + 1) if line.strip()), end)
-    for number, line in enumerate(lines[end:], end + 1):
-        if line.strip():
-            if len(line) - len(line.lstrip()) <= indent and not _CONTINUATION.match(line):
-                break
-            end = number
-    return start, end
-
-
-def _opened(text: str) -> list[tuple[int, list[str]]]:
-    """Each ``open`` command in *text*: its line and the namespaces it opens, scoping ignored."""
-
-    text = _without_lean_comments(text, mask_literals=True)
-    found = []
-    for match in _OPEN.finditer(text):
-        names = re.split(r"\s(?:hiding|renaming|in)\b", match[1])[0]
-        found.append((text.count("\n", 0, match.start()) + 1, _CONTINUATION_IDENTIFIER.findall(names)))
-    return found
-
-
-def bound_names(text: str) -> frozenset[str]:
-    """The local names the binders, patterns and ``where`` block in *text*, Lean, introduce."""
-
-    # A big operator's binders end at its ``in``: ``∑ i in range n``.
-    bound = {
-        name
-        for match in _BINDER.finditer(text)
-        for name in takewhile(lambda name: name != "in", match[match.lastindex].split())
-    }
-    bound.update(name for match in _PATTERN.finditer(text) for name in _PATTERN_NAME.findall(match[match.lastindex]))
-    if where := _WHERE.search(text):
-        bound.update(re.findall(rf"^{where[1]}({_ID_COMPONENT})", text[where.start() :], re.MULTILINE))
-    return frozenset(bound)
-
-
-#: The ``.ilean`` format :meth:`SourceLinker.names` reads, which Lean writes since v4.27.0.
-_ILEAN_VERSION = 5
-#: The largest ``.ilean`` file read, as the audit caps them.
-_ILEAN_LIMIT = 16 * 1024 * 1024
-#: How many files' ``.ilean`` data stays read at once.
-_ILEAN_FILES = 16
-#: Where an ``.ilean`` file records each usage of a constant, by line and column: its length, full name and module.
-_Usages = dict[int, dict[int, tuple[int, str, str]]]
-#: Explicit universes after a name, which an ``.ilean`` range takes in at a usage and at a structure's declaration,
-#: though not at a theorem's or a definition's: ``TopCat.{u}``.
-_UNIVERSES = re.compile(r"\.\{[^{}]*\}\Z")
-#: The declarations an ``.ilean`` file records a definition for, at their name, so a file without one is older
-#: than its source. An alias or a wanted declaration may declare no constant of its own, and is read by its usages.
-_RECORDED = frozenset(
-    {"theorem", "lemma", "def", "abbrev", "instance", "structure", "class", "inductive", "opaque", "axiom", "field"}
-)
-#: What, just before or just after a recorded name's range, would make it part of a longer name.
-_NAME_BEFORE = re.compile(r"[\w.'!?»]")
-_NAME_AFTER = re.compile(r"[\w'!?«]|\.(?!\{)")
-#: Dot notation after a name: a dot and the start of the name after it, not universes or a numbered field.
-_DOTTED = re.compile(r"\.(?:[^\W\d]|«)")
-
-
-def _utf16_index(text: str, units: int) -> int | None:
-    """The index in *text* after its first *units* UTF-16 code units, or ``None`` if that falls inside a character
-    or past its end: an ``.ilean`` file counts columns in UTF-16, and Python counts code points."""
-
-    count = 0
-    for index, character in enumerate(text):
-        if count == units:
-            return index
-        count += 2 if ord(character) > 0xFFFF else 1
-    return len(text) if count == units else None
-
-
-def declared_name(constant: str) -> str:
-    """*constant* as its declaration names it: Lean names a private one ``_private.<module>.0.<name>``."""
-
-    parts = _name_parts(constant)
-    if parts[:1] == ["_private"]:
-        for index, part in enumerate(parts[1:], 1):
-            if part.isdigit():
-                return ".".join(parts[index + 1 :])
-    return constant
-
-
-def _ends_with(name: str, written: str) -> bool:
-    """Whether *written*, a name as written, is whole components at the end of *name*."""
-
-    tail = _unquoted_parts(written)
-    return bool(tail) and _unquoted_parts(name)[-len(tail) :] == tail
-
-
-def _ilean_range(value: object) -> tuple[int, int, int] | None:
-    """An ``.ilean`` file's range on one line, ``[line, start, line, end, ...]``, as its line and columns."""
-
-    if isinstance(value, list) and len(value) >= 4 and all(type(number) is int for number in value[:4]):
-        if value[0] == value[2] and 0 <= value[1] < value[3]:
-            return value[0], value[1], value[3]
-    return None
-
-
-def _ilean_records(data: dict[str, object]) -> tuple[_Usages, dict[tuple[str, ...], tuple[int, int, int]]]:
-    """An ``.ilean`` file's usages of constants on one line, the longest where two start together, and where it
-    records each constant it defines, at its name, by its declared name's components. Entries of another shape are
-    skipped."""
-
-    usages: _Usages = {}
-    recorded: dict[tuple[str, ...], tuple[int, int, int]] = {}
-    references = data.get("references")
-    for key, entry in references.items() if isinstance(references, dict) else ():
-        try:
-            constant = json.loads(key)["c"]
-            name, module = constant["n"], constant["m"]
-        except (ValueError, TypeError, KeyError, RecursionError):
-            continue
-        if not isinstance(name, str) or not isinstance(module, str) or not isinstance(entry, dict):
-            continue
-        if (definition := _ilean_range(entry.get("definition"))) is not None:
-            recorded[_unquoted_parts(declared_name(name))] = definition
-        found = entry.get("usages")
-        for usage in found if isinstance(found, list) else ():
-            if (place := _ilean_range(usage)) is not None:
-                line, start, end = place
-                row = usages.setdefault(line, {})
-                if start not in row or row[start][0] < end - start:
-                    row[start] = (end - start, name, module)
-    return usages, recorded
-
-
-def _declares(line: str, start: int, end: int, name: str) -> bool:
-    """Whether *line* holds *name* whole at the UTF-16 columns *start* to *end*, where an ``.ilean`` file records a
-    declaration's name."""
-
-    begin, stop = _utf16_index(line, start), _utf16_index(line, end)
-    if begin is None or stop is None:
-        return False
-    if (universes := _UNIVERSES.search(line, begin, stop)) is not None:
-        stop = universes.start()
-    return (
-        _ends_with(name, line[begin:stop])
-        and not (begin and _NAME_BEFORE.match(line, begin - 1))
-        and not _NAME_AFTER.match(line, stop)
-    )
-
-
-@dataclass(frozen=True, slots=True)
-class SourceLinker:
-    """Build permalinks into, and excerpts of, the project's Lean sources."""
-
-    index: SourceIndex
-    repository_url: str | None = None
-    ref: str | None = None
-    links_blueprint: bool = False
-    """True when the blueprint's files are in ``ref``'s commit too, so links into it show the published bytes."""
-    spellings: Mapping[str, str] = field(default_factory=dict)
-    """Committed path of each repository path whose name Git stores under another spelling."""
-    root_prefix: str = ""
-    """The Lean root's path below the repository's top level, or empty at the top level."""
-    sources: Mapping[Path, bytes] = field(default_factory=dict)
-    """Each captured Lean file's bytes, by its path below the Lean root."""
-    ileans: Path | None = None
-    """A Lean build's ``lib/lean`` directory, whose ``.ilean`` files say which constant each name in a source file
-    means (:meth:`names`). Without it, a name is looked up among the project's declarations (:meth:`resolve`)."""
-    _lines: dict[Path, tuple[list[str], list[str]]] = field(default_factory=dict, repr=False, compare=False)
-    _opens: dict[Path, list[tuple[int, list[str]]]] = field(default_factory=dict, repr=False, compare=False)
-    _imports: dict[Path, frozenset[Path]] = field(default_factory=dict, repr=False, compare=False)
-    _modules: dict[str, list[Path]] = field(default_factory=dict, repr=False, compare=False)
-    _direct: dict[Path, list[Path]] = field(default_factory=dict, repr=False, compare=False)
-    _ilean_data: dict[Path, tuple[_Usages, dict[tuple[str, ...], tuple[int, int, int]]] | None] = field(
-        default_factory=dict, repr=False, compare=False
-    )
-    _ilean_notes: dict[Path, str] = field(default_factory=dict, repr=False, compare=False)
-    _ilean_stale: dict[Path, set[str]] = field(default_factory=dict, repr=False, compare=False)
-    _ilean_missing: set[Path] = field(default_factory=set, repr=False, compare=False)
-    _project_modules: dict[str, bool] = field(default_factory=dict, repr=False, compare=False)
-
-    def excerpt(self, name: str) -> tuple[Declaration, str] | None:
-        """*name*'s declaration and its text as written, or ``None`` if *name* or its file was not captured
-        or its file's lines cannot be counted as the index counts them."""
-        declaration = self.index.find(name)
-        if declaration is None or declaration.path not in self.sources:
-            return None
-        if declaration.path not in self._lines:
-            text = self.sources[declaration.path].decode("utf-8", "replace")
-            # The index also ends a line at a lone carriage return, which Lean allows only in a literal or a
-            # comment; rather than count lines as it does, a file holding one shows no declarations.
-            lines = [] if re.search("\r(?!\n)", text) else [line.removesuffix("\r") for line in text.split("\n")]
-            masked = _without_lean_comments("\n".join(lines), mask_literals=True).split("\n")
-            self._lines[declaration.path] = (lines, masked)
-        lines, masked = self._lines[declaration.path]
-        return (declaration, declaration_text(lines, declaration, masked)) if declaration.line <= len(lines) else None
-
-    def resolve(self, written: str, within: Declaration) -> tuple[Declaration, str] | None:
-        """The declaration *written*, a name in *within*'s text, refers to, and the part of *written* that
-        names it, or ``None``: in ``Base.succ`` that part is ``Base``, and ``.succ`` is a field or dot
-        notation on it.
-
-        Look among the project's own declarations: in each namespace around *within*, innermost first, as Lean
-        does, then the root, then each namespace an ``open`` above it names, taking the first that *within* can
-        see (:meth:`_visible`); Lean weighs the root and the opens together. ``None`` if that is *within*
-        itself, which its own name and a recursive call name, or if the index holds two it can see, which Lean
-        would reject. The index knows no Mathlib names, no local names and no ``variable`` binders; callers
-        skip what :func:`bound_names` finds.
-        """
-        if within.path not in self._opens:
-            self._opens[within.path] = _opened(self.sources.get(within.path, b"").decode("utf-8", "replace"))
-        opened = [name for line, names in self._opens[within.path] if line <= within.line for name in names]
-        parts = _name_parts(within.name)[:-1]
-        spaces = [".".join(parts[:count]) for count in range(len(parts), -1, -1)]
-        spaces += [f"{space}.{name}".lstrip(".") for name in opened for space in spaces]
-        written_parts = _name_parts(written)
-        for count in range(len(written_parts), 0, -1):
-            prefix = ".".join(written_parts[:count])
-            if prefix.startswith("_root_."):
-                candidates = [prefix.removeprefix("_root_.")]
-            else:
-                candidates = [f"{space}.{prefix}" if space else prefix for space in spaces]
-            for candidate in candidates:
-                found = self.index.occurrences(candidate)
-                seen = [declaration for declaration in found if self._visible(declaration, within, prefix)]
-                if within in found or len(seen) > 1:
-                    return None
-                if seen:
-                    return seen[0], prefix
-        return None
-
-    def _visible(self, declaration: Declaration, within: Declaration, written: str) -> bool:
-        """Whether Lean, reading *within*, sees *declaration* as *written*: one above it in its file, or one
-        neither private nor a wanted placeholder in a file it imports, directly or through others. A protected
-        one needs its last namespace written."""
-        if declaration.protected and len(_name_parts(written)) < 2:
-            return False
-        if declaration.path == within.path:
-            return declaration.line < within.line
-        return (
-            not declaration.private
-            and declaration.keyword not in _WANTED_KEYWORDS
-            and declaration.path in self._imported(within.path)
-        )
-
-    def _imported(self, path: Path) -> frozenset[Path]:
-        """The captured files *path* imports, directly or through others."""
-        if not self._modules:
-            for source in self.sources:
-                # A module is named from its package's source root, which can lie below the Lean root.
-                parts = (*source.parts[:-1], _lean_stem(source.name))
-                for start in range(len(parts)):
-                    self._modules.setdefault(".".join(parts[start:]), []).append(source)
-        if path not in self._imports:
-            seen: set[Path] = set()
-            pending = [path]
-            while pending:
-                current = pending.pop()
-                if current not in self._direct:
-                    text = self.sources.get(current, b"").decode("utf-8", "replace")
-                    commands = _IMPORT.findall(_without_lean_comments(text, mask_literals=True))
-                    modules = [module for command in commands for module in command.split()]
-                    self._direct[current] = [source for module in modules for source in self._modules.get(module, ())]
-                fresh = [source for source in self._direct[current] if source not in seen]
-                seen.update(fresh)
-                pending += fresh
-            self._imports[path] = frozenset(seen)
-        return self._imports[path]
-
-    def location(self, name: str) -> Declaration | None:
-        return self.index.find(name)
-
-    def declared_in(self, name: str, module: str) -> Declaration | None:
-        """The project's declaration *name*, if the index files it in *module*'s file, as an ``.ilean`` file names
-        a constant's module; ``None`` if it files none, or one in another file, such as a public declaration that
-        shares a private one's name."""
-        declaration = self.index.find(name)
-        if declaration is None:
-            return None
-        wanted = _unquoted_parts(module)
-        parts = (*declaration.path.parts[:-1], _lean_stem(declaration.path.name))
-        return declaration if wanted and parts[-len(wanted) :] == wanted else None
-
-    def names(self, declaration: Declaration, text: str) -> dict[int, tuple[int, str, str]] | None:
-        """Where *text* names a constant, by the build's ``.ilean`` file: at each offset into *text* where one
-        starts, its written name's length there, its full name and its module. *text* is *declaration*'s text as
-        :meth:`excerpt` gives it. Only a usage whose written name is whole components ending the constant's name
-        counts, so notation such as ``ℕ`` and a usage a stale file misplaces are left out. So is one the source writes
-        on past a dot with nothing counted after it, where Lean records the dot notation's own name (``mp`` in
-        ``Nat.succ_le.mp`` is ``Iff.mp``), and so is each name before it in that chain: the source has changed since
-        the build, as from ``Nat`` to ``Nat.Primes``, or from ``Base.succ`` to a ``Base.succ.pos`` declared since,
-        or the name after the dot failed, as in a tactic alternative that failed.
-
-        ``None`` without :attr:`ileans` or a readable ``.ilean`` file of the format Lean writes now for
-        *declaration*'s file, or when that file is older than the declaration, as after an edit since the build: it
-        records the name outside the declaration's lines or where the source no longer has it whole, or records no
-        place for a kind of declaration Lean always records. A caller then links as without one. Any other declaration
-        the file has no place for, such as a ``proof_wanted``, which declares nothing, is read by its usages alone. The
-        file counts columns in UTF-16 code units, converted here line by line. Lean records a bare ``@X`` from the ``@``
-        and again from the name; the ``@`` is left out here, so both start at the name.
-        """
-        lines, masked = self._lines.get(declaration.path, (None, None))
-        data = None if self.ileans is None or lines is None else self._ilean(declaration.path)
-        if data is None or lines is None or masked is None:
-            return None
-        usages, recorded = data
-        start, end = declaration_span(lines, declaration, masked)
-        place = recorded.get(_unquoted_parts(declaration.name))
-        if (
-            declaration.keyword in _RECORDED
-            if place is None
-            else not (start <= place[0] < end and _declares(lines[place[0]], place[1], place[2], declaration.name))
-        ):
-            self._ilean_stale.setdefault(declaration.path, set()).add(declaration.name)
-            return None
-        found: dict[int, tuple[int, str, str]] = {}
-        dotted: list[tuple[int, int]] = []
-        offset = 0
-        for number, written in enumerate(text.split("\n"), start):
-            for column, (length, constant, module) in usages.get(number, {}).items():
-                begin, stop = _utf16_index(written, column), _utf16_index(written, column + length)
-                if begin is None or stop is None:
-                    continue
-                if written[begin : begin + 1] == "@":
-                    begin += 1
-                if (universes := _UNIVERSES.search(written, begin, stop)) is not None:
-                    stop = universes.start()
-                if begin < stop and _ends_with(declared_name(constant), written[begin:stop]):
-                    found[offset + begin] = (stop - begin, constant, module)
-                    if _DOTTED.match(written, stop):
-                        dotted.append((offset + begin, offset + stop + 1))
-            offset += len(written) + 1
-        for at, rest in sorted(dotted, reverse=True):
-            if rest not in found:
-                found.pop(at, None)
-        return found
-
-    def in_project(self, module: str) -> bool:
-        """Whether *module*, as an ``.ilean`` file names a constant's module, is the project's: one the build in
-        :attr:`ileans` holds, as Lake builds each package the project depends on in a directory of its own."""
-        if module not in self._project_modules:
-            parts = _unquoted_parts(module)
-            built = self.ileans.joinpath(*parts[:-1], f"{parts[-1]}.ilean") if self.ileans and parts else None
-            self._project_modules[module] = built is not None and built.is_file()
-        return self._project_modules[module]
-
-    def ilean_warnings(self) -> list[str]:
-        """What render reports about :attr:`ileans`: each file whose ``.ilean`` data it set aside, the declarations
-        it found the build older than, and the files with a Lean block it found none for."""
-        notes = [self._ilean_notes[path] for path in sorted(self._ilean_notes)]
-        for path in sorted(self._ilean_stale):
-            names = sorted(self._ilean_stale[path])
-            listed = ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
-            them = "it" if len(names) == 1 else "them"
-            notes.append(
-                f"{path.as_posix()}: its .ilean file does not record {listed} where the file declares {them}, as after "
-                f"an edit since the build, so the Lean shown for {them} links as without one"
-            )
-        if self.ileans is not None and self._ilean_missing and not self.ileans.is_dir():
-            notes.append(
-                f"{self.ileans} is not a directory, so no .ilean file was read and the names in Lean blocks link as "
-                "without a build"
-            )
-        elif missing := sorted(self._ilean_missing - self._ilean_notes.keys()):
-            listed = ", ".join(path.as_posix() for path in missing[:3]) + (", …" if len(missing) > 3 else "")
-            files, their = ("file", "its") if len(missing) == 1 else ("files", "their")
-            notes.append(
-                f"{len(missing)} Lean {files} with a Lean block had no .ilean file in the build given, so {their} "
-                f"names link as without one: {listed}"
-            )
-        return notes
-
-    def _ilean(self, path: Path) -> tuple[_Usages, dict[tuple[str, ...], tuple[int, int, int]]] | None:
-        """*path*'s ``.ilean`` data, read once while it stays among the :data:`_ILEAN_FILES` files used last."""
-        if path in self._ilean_notes or path in self._ilean_missing:
-            return None
-        if path in self._ilean_data:
-            # The file used last goes last, so the one dropped below is the one used longest ago.
-            self._ilean_data[path] = self._ilean_data.pop(path)
-        else:
-            self._ilean_data[path] = self._read_ilean(path)
-            if len(self._ilean_data) > _ILEAN_FILES:
-                del self._ilean_data[next(iter(self._ilean_data))]
-        return self._ilean_data[path]
-
-    def _read_ilean(self, path: Path) -> tuple[_Usages, dict[tuple[str, ...], tuple[int, int, int]]] | None:
-        """*path*'s ``.ilean`` file in :attr:`ileans`, found by the module its path names below some source root,
-        whose ``module`` field must say so, and that no other captured file names; ``None``, with a note, when it is
-        missing, too large, unreadable or of another format."""
-        assert self.ileans is not None
-        parts = (*path.parts[:-1], _lean_stem(path.name))
-        shown = path.as_posix()
-        for start in range(len(parts)):
-            if start and Path(*parts[start:-1], f"{parts[-1]}.lean") in self.sources:
-                continue
-            candidate = self.ileans.joinpath(*parts[start:-1], f"{parts[-1]}.ilean")
-            try:
-                if not path_is(candidate, stat.S_ISREG):  # one it cannot examine is unreadable, not missing
-                    continue
-                if candidate.stat().st_size > _ILEAN_LIMIT:
-                    self._ilean_notes[path] = (
-                        f"{shown}: its .ilean file is over the {_ILEAN_LIMIT // (1024 * 1024)} MiB render reads, so "
-                        "its Lean blocks link as without one"
-                    )
-                    return None
-                data = json.loads(candidate.read_bytes())
-            except (OSError, ValueError, RecursionError):
-                data = None
-            if not isinstance(data, dict):
-                self._ilean_notes[path] = (
-                    f"{shown}: its .ilean file cannot be read, so its Lean blocks link as without one"
-                )
-                return None
-            if (version := data.get("version")) != _ILEAN_VERSION:
-                described = f"format {version}" if type(version) is int else "of an unknown format"
-                self._ilean_notes[path] = (
-                    f"{shown}: its .ilean file is {described}, and render reads format {_ILEAN_VERSION}, so its Lean "
-                    "blocks link as without one"
-                )
-                return None
-            if not isinstance(module := data.get("module"), str) or _unquoted_parts(module) != parts[start:]:
-                continue
-            return _ilean_records(data)
-        self._ilean_missing.add(path)
-        return None
-
-    def url(self, name: str) -> str | None:
-        """Return a permanent link to *name*, or ``None`` if it cannot be built."""
-        declaration = self.index.find(name)
-        if declaration is None or not self.repository_url or not self.ref:
-            return None
-        encoded_ref = quote_from_bytes(os.fsencode(self.ref), safe="")
-        relative = declaration.path.as_posix()
-        if self.root_prefix:
-            relative = f"{self.root_prefix}/{relative}"
-        path = "/".join(
-            quote_from_bytes(os.fsencode(part), safe="")
-            for part in self.spellings.get(relative, relative).split("/")
-        )
-        return f"{self.repository_url}/blob/{encoded_ref}/{path}#L{declaration.line}"
-
-
 __all__ = [
     "IndexedSourceSnapshot",
     "Alias",
     "Declaration",
     "LeanSourceError",
-    "MANAGED_OUTPUT_SCHEMAS",
-    "PACKET_SCHEMA",
-    "PASSAGE_SCHEMA",
     "PUBLICATION_MANIFEST",
     "PUBLICATION_SCHEMA",
-    "REVIEW_PACKET_SCHEMA",
     "SourceIndex",
-    "SourceLinker",
-    "bind_project_source_snapshot",
-    "bound_names",
     "declaration_names",
-    "declaration_span",
-    "declaration_text",
-    "declared_name",
     "index_failure_message",
     "index_project",
     "resolve_lean_root",

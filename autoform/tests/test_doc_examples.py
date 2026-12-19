@@ -8,40 +8,24 @@ import re
 import shlex
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
-# Lake reads TOML 1.0, as the pinned tomli does; from Python 3.15 tomllib parses 1.1.
-import tomli
 
 from autoform_cli.graph import load_graph
 from autoform_cli.markdown import markdown_anchors, markdown_links
 from autoform_cli.ui.render import render_site
 from autoform_cli.status import derive
-from tests.test_lean_sources import _git_commit
 
 
-_HREF = re.compile(r'href="([^"]+)"')
 _EXAMPLE = Path("tests/fixtures/cabannes-thesis-project")
 
 
 def _cli_reference(repo_root: Path) -> list[Path]:
     """The CLI reference: autoform_cli/README.md and its contract pages in autoform_cli/reference/."""
     return [repo_root / "autoform_cli/README.md", *sorted((repo_root / "autoform_cli/reference").glob("*.md"))]
-
-
-def test_integrated_landing_retains_authored_title_with_generated_hide_metadata(tmp_path: Path) -> None:
-    from autoform_cli.ui.render import _integrated_page
-
-    page = _integrated_page(
-        '---\ntitle: "Authored mathematical library"\nhide:\n  - navigation\n---\n'
-        '<div><h1>Authored mathematical library</h1></div>\n',
-        page=tmp_path / "README.md", destination=tmp_path,
-        payload=tmp_path / "dependencies.json", scope="roadmap",
-    )
-    assert 'data-page-title="Authored mathematical library"' in page
-    assert 'data-page-title="Index"' not in page
 
 
 def test_the_example_is_the_partial_thesis_slice_its_readme_describes(repo_root: Path) -> None:
@@ -68,7 +52,7 @@ def test_the_example_is_the_partial_thesis_slice_its_readme_describes(repo_root:
     )
 
     toolchain = (example / "lean-toolchain").read_text(encoding="utf-8").strip()
-    lakefile = tomli.loads((example / "lakefile.toml").read_text(encoding="utf-8"))
+    lakefile = tomllib.loads((example / "lakefile.toml").read_text(encoding="utf-8"))
     manifest = json.loads((example / "lake-manifest.json").read_text(encoding="utf-8"))
     assert toolchain == "leanprover/lean4:v4.32.2"
     requirements = {entry["name"]: entry for entry in lakefile["require"]}
@@ -79,48 +63,19 @@ def test_the_example_is_the_partial_thesis_slice_its_readme_describes(repo_root:
     assert lakefile["lean_lib"][0]["srcDir"] == "src"
 
 
-def test_the_example_static_site_contract(repo_root: Path, tmp_path: Path) -> None:
-    """The example renders whole: every declaration resolves, its chapter's links land, the explorer pages
-    carry no Mermaid, and its site config names its own repository. tests/ui checks what render writes."""
-    example = tmp_path / "consumer-project"  # links need a commit holding the rendered inputs
+def test_the_example_renders_whole(repo_root: Path, tmp_path: Path) -> None:
+    """The example renders whole: every declaration resolves, the catalog lists every article, and the publication
+    record names no path of the machine that rendered it. tests/ui checks what render writes."""
+    example = tmp_path / "consumer-project"
     shutil.copytree(repo_root / _EXAMPLE, example)
-    subprocess.run(["git", "init", "-q"], cwd=example, check=True)
-    ref = _git_commit(example, "consumer fixture")
     site = tmp_path / "site-src"
 
-    report = render_site(
-        example / "blueprint",
-        site,
-        lean_root=example,
-        repository_url="https://github.com/owner/repo",
-        ref=ref,
-    )
+    report = render_site(example / "blueprint", site, lean_root=example)
 
     assert report.unresolved == []
     assert str(example) not in (site / "publication.json").read_text(encoding="utf-8")
-    chapter_path = site / "roadmap/infimum-loss/README.md"
-    for href in _HREF.findall(chapter_path.read_text(encoding="utf-8")):
-        if href.startswith(("http", "#")):
-            continue
-        linked = (chapter_path.parent / href.split("#")[0]).resolve()
-        # Raw HTML links already name the final MkDocs extension; the renderer
-        # tree still contains the Markdown source at this stage.
-        if not linked.is_file() and linked.name == "index.html":
-            linked = linked.with_name("README.md")
-        elif not linked.is_file() and linked.suffix == ".html":
-            linked = linked.with_suffix(".md")
-        assert linked.is_file(), href
-    for generated_page in [site / "dependencies.md", *(site / "dependencies").rglob("*.md")]:
-        document = generated_page.read_text(encoding="utf-8")
-        assert "```mermaid" not in document
-        assert 'class="bp-dag-viewer"' in document
-        assert "blueprint-dag.js" not in document
-
-    mkdocs = (example / "mkdocs.yml").read_text(encoding="utf-8")
-    # Material renders repo_url as the header link, so it must be the project's
-    # own repository.
-    assert "repo_url: https://github.com/VivienCabannes/cabannes-thesis" in mkdocs
-    assert "javascripts/blueprint-dag.js" not in mkdocs
+    catalog = json.loads((site / "dependencies/index.json").read_text(encoding="utf-8"))
+    assert {node["id"] for node in catalog["nodes"]} == set(load_graph(example / "blueprint").nodes)
 
 
 def _tracked_markdown(repo_root: Path) -> list[Path]:

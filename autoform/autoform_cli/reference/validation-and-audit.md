@@ -18,7 +18,7 @@ article graph must be acyclic: maps may relate two containers both ways.
 
 A path with a part starting with `.` is hidden, so a dependency on it, or through it, fails.
 A local `## Sources` link must open a file inside the blueprint that is neither hidden nor a
-view render generates, such as `structure.md`. A hidden note under `sources/` only warns,
+view render once generated, such as `structure.md`. A hidden note under `sources/` only warns,
 but must be committed, since only a repository link reaches it.
 
 Warnings do not change the exit status, so two effects are easy to miss. A broken link that
@@ -27,11 +27,11 @@ any modifiers, is none of `abbrev`, `axiom`, `class`, `corollary`, `def`, `defin
 `example`, `inductive`, `instance`, `irreducible_def`, `lemma`, `opaque`, `proposition`,
 `structure` and `theorem`: render captions it as written, and `audit` skips its kind check.
 
-`check` also reads each page as `render` would publish it, and warns about markup that could
+`check` also reads each page as the site would show it, and warns about markup that could
 run script or pass for the site's own: raw HTML, character references, attribute lists,
 fences left open, and links to anything but the site's own pages and `http:`, `https:` or
-`mailto:` addresses. Until it is fixed, `render` shows that page, or that statement in its
-box, as typed. A complete HTML comment outside code is fine, and left out of the page.
+`mailto:` addresses. Until it is fixed, the site shows that page, or that statement, as
+typed. A complete HTML comment outside code is fine, and left out of the page.
 `--no-site-warnings` leaves these warnings to `render`.
 
 ### The Lean index
@@ -40,10 +40,9 @@ box, as typed. A complete HTML comment outside code is fine, and left out of the
 it cannot read, and on a `.lean` entry that is a symbolic link or special file.
 Fix the permissions, or move the entry out of the root or into a folder every
 command skips: `.direnv`, `.git`, `.lake`, `.obsidian`, `.trash`, `.venv`,
-`build` (in lowercase only), a folder with its own `.git`, a rendered site, or a
-skeleton or review packet. No option excludes others. `render` without
-`--lean-root` reads the blueprint's parent folder. A command that runs during
-`mkdocs build` may index the site's copies, so rerun it.
+`build` (in lowercase only), a folder with its own `.git`, `render`'s output, or a
+packet the former `skeleton` and `review` commands wrote. No option excludes
+others. `render` without `--lean-root` reads the blueprint's parent folder.
 
 The index is a lexical scan, up to any `#exit`, for `theorem`, `lemma`, `def`,
 `abbrev`, `instance`, `structure`, `class`, `inductive`, `opaque`, `axiom`,
@@ -109,8 +108,8 @@ catalog limits, where it gives each declaration's `name`, `option`, `value`,
 `location` (the `set_option`'s `path:line`, relative to the Lean root) and
 `scope` (`file`, `section`, `declaration` or `proof`).
 
-- `atlas-omission`, `invalid-pinned-list`, `invalid-implementation-note`:
-  `check`'s warnings about `atlas.json`, a pinned name list or a note.
+- `atlas-omission`, `invalid-implementation-note`: `check`'s warnings about
+  `atlas.json` or a note.
 - `site-heading`, `site-reading`: a heading, or a coverage link, that the site
   reads otherwise than Autoform.
 - `decomposed-without-declaration`: a `DECOMPOSED` row's links that reach no

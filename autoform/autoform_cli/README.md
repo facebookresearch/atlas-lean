@@ -3,7 +3,7 @@
 Autoform helps you plan mathematics to formalize in Lean. You write the plan, a *blueprint*,
 as Markdown pages: each page describes a result and links to the results it needs. With the
 commands below you check that blueprint, find the results that are ready to state or prove,
-and build a website from it.
+and write the data a website needs to show it.
 
 ## Articles and containment
 
@@ -36,20 +36,18 @@ the checkout it runs from, as in `autoform 0.7.0 (745a88599469)`.
 
 ### Publishing
 
-Publishing a project runs three steps in order:
+Publishing a project runs two steps in order:
 
 ```bash
 autoform check blueprint --lean-root .
 autoform render blueprint \
   --output site-src --lean-root . --require-declarations
-uv run --with mkdocs --with mkdocs-material --with mkdocs-literate-nav \
-  --with pymdown-extensions mkdocs build --strict
 ```
 
 To preview work in progress, start at `render` and leave out `--require-declarations`. It
 then only warns about a Lean name that does not exist yet, where `check --lean-root .` fails.
 
-[The published site](reference/site.md) says what `render` publishes, and
+[The graph's data](reference/site.md) says what `render` writes, and
 [the website's README](../../web/README.md#graph-data) how ATLAS's website reads it.
 
 ### check
@@ -67,12 +65,6 @@ project's own types, the error gives that type's `path:line`
 ([The Lean index](reference/validation-and-audit.md#the-lean-index)). For any other, a note
 at the end of the output says where a shared library's declaration belongs instead: in the
 article's implementation note.
-
-It also warns about a shared library's declaration that
-[cites a source](reference/search.md#citing-declarations) an unproved article reaches, a
-library index it cannot read or parse, a library with such a declaration that fails
-verification against its checkout, and Lake files it cannot use. These warnings do not
-change the exit status.
 
 `--no-site-warnings` leaves the site's page warnings to a `render` that runs
 next ([Validation](reference/validation-and-audit.md#validation)).
@@ -105,7 +97,7 @@ autoform task context chapter/result . --json
 `task list` returns only what can be done now: the
 [formalizable leaves](reference/blueprint-format.md#assertions-and-derived-status) whose next
 statement or proof phase is unblocked, by the rule behind the derived `can_state` and
-`can_prove` states and the site's Next up card (see
+`can_prove` states (see
 [Open statements](reference/open-statements.md#open-statements)). To see what blocks an
 article, use `task context`, which takes its path-derived node ID or its `article_id`
 ([Task list and context](reference/work.md#task-list-and-context)). `task nodes` lists the
@@ -144,23 +136,16 @@ what the move leaves for you to check.
 
 ### render
 
-Build the site source, with links to Lean declarations at the current commit:
+Write the project map and the dependency catalog that a website reads:
 
 ```bash
 autoform render blueprint --output site-src --lean-root . --require-declarations
 ```
 
-`render` never changes the blueprint. Once the roadmap has articles, the landing page
-combines the mathematical reader and dependency map in one full-page client.
-[The published site](reference/site.md#rendered-pages) gives the rest.
+`render` never changes the blueprint.
+[The graph's data](reference/site.md#files-render-writes) gives the rest.
 
-`--ileans DIR` names a Lean build's `lib/lean` directory, such as
-`.lake/build/lib/lean`. Each name in a statement's Lean then links the
-declaration Lean resolved it to: a project's as above, and a constant of a
-package Mathlib's documentation covers to its page there. A file without usable
-`.ilean` data, or a declaration that data shows to be older than the source,
-links as without the option, with a warning. An edit the data cannot show, such
-as to an `open` line, is not caught, so build first.
+`--ileans DIR` is still accepted, and ignored: the data names no place in a Lean file.
 
 ## Contracts
 
@@ -170,17 +155,14 @@ Each page gives the rules and output formats for one area:
   and the coverage contract.
 - [Validation and audit](reference/validation-and-audit.md): what `check` and `audit` refuse
   or warn about.
-- [Search](reference/search.md): `autoform search`, searching a library the project depends
-  on, and a library declaration that cites a source.
-- [Pinned name lists](reference/pinned-names.md): a library's names at a pinned revision, and
-  what `check` warns about them.
+- [Search](reference/search.md): what `autoform search` matches and ranks, and its JSON.
 - [Annotations](reference/links.md): the literature-links annotations in `blueprint/links/`
   that carry articles' facts.
 - [Open statements](reference/open-statements.md): letting a theorem's statement land before
   its proof, and results that rest on such a statement.
 - [Task lists](reference/work.md): the results ready to state or prove, one article's
   context, and the pages still to break down.
-- [The published site](reference/site.md): what render writes and publishes, MathJax, and
-  subdirectory projects.
+- [The graph's data](reference/site.md): what render writes, the warnings about pages and
+  formulas, and subdirectory projects.
 - [Runtime and publication](reference/runtime-and-publication.md): the graph as Python code
   reads it, and what `render` refuses, records and replaces.

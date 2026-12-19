@@ -24,9 +24,8 @@ from autoform_cli.graph import (
     informal_cycle_warnings,
     load_graph,
 )
-from autoform_cli.ui.graph_views import project_view
 from autoform_cli.runtime import RuntimeProjectionError, load_runtime_graph
-from autoform_cli.status import DECLARATION_LABELS, derive
+from autoform_cli.status import DECLARATION_LABELS
 from tests.blueprint_fixture import _ensure_chapter
 from tests.facts_fixture import edit_annotated, move_annotated, write_annotated
 from tests.unexaminable import unexaminable
@@ -1238,10 +1237,6 @@ def test_accepts_cycle_created_only_by_chapter_contraction(tmp_path: Path) -> No
 
     assert graph.nodes["b/middle"].dependencies == ("a/first",)
     assert graph.nodes["a/last"].dependencies == ("b/middle",)
-    assert {(edge.source, edge.target) for edge in project_view(graph, derive(graph)).edges} == {
-        ("scope:a", "scope:b"),
-        ("scope:b", "scope:a"),
-    }
 
 
 def test_ignores_links_in_code_fences_and_other_sections(tmp_path: Path) -> None:
@@ -1642,9 +1637,7 @@ def test_a_link_in_a_span_the_site_pairs_on_its_line_is_no_dependency(tmp_path: 
 
 
 def test_a_wrapped_sources_link_names_no_cited_passage(tmp_path: Path) -> None:
-    # A review approves the cited passage, so a link check did not read before must not move it (#325).
-    from autoform_cli.skeleton import source_passage
-
+    # A link check did not read before must not become a cited source (#325).
     blueprint = tmp_path / "blueprint"
     (blueprint / "sources").mkdir(parents=True)
     (blueprint / "sources" / "book.txt").write_text("one\ntwo\nthree\nfour\n", encoding="utf-8")
@@ -1658,7 +1651,6 @@ def test_a_wrapped_sources_link_names_no_cited_passage(tmp_path: Path) -> None:
     node = load_graph(blueprint).nodes["result"]
 
     assert (node.sources, node.wrapped_sources) == (("../sources/book.txt#L1-L2",), ("../sources/book.txt#L3-L4",))
-    assert source_passage(node, blueprint) == ("one\ntwo", "sources/book.txt#L1-L2")
 
 
 @pytest.mark.parametrize(
@@ -3178,38 +3170,11 @@ def test_a_tracks_lean_value_other_than_true_or_false_is_ignored_with_a_warning(
     assert "warning: roadmap: tracks_lean accepts only true or false; ignored" in capsys.readouterr().out.splitlines()
 
 
-@pytest.mark.parametrize(("value", "limit"), [(None, 50), ("20", 20), ('"7"', 7)])
-def test_coverage_list_limit_is_read_from_the_roadmap_root(tmp_path: Path, value: str | None, limit: int) -> None:
-    blueprint = tmp_path / "blueprint"
-    setting = "" if value is None else f"coverage_list_limit: {value}\n"
-    _roadmap_page(blueprint, "README.md", f"---\n{setting}---\n\n# Roadmap\n")
-    _node(blueprint, "result.md", "# Result\n", declaration="theorem")
-
-    assert load_graph(blueprint).coverage_list_limit == limit
-
-
-@pytest.mark.parametrize("value", ["0", "-3", "ten", "1.5", "\u0663"])
-def test_a_coverage_list_limit_that_is_not_a_whole_number_from_1_is_ignored_with_a_warning(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str], value: str
-) -> None:
-    blueprint = tmp_path / "blueprint"
-    _roadmap_page(blueprint, "README.md", f"---\ncoverage_list_limit: {value}\n---\n\n# Roadmap\n")
-    _node(blueprint, "result.md", "# Result\n")
-
-    assert load_graph(blueprint).coverage_list_limit == 50
-    assert main(["check", str(blueprint)]) == 0
-    assert (
-        "warning: roadmap: coverage_list_limit accepts only a whole number from 1; ignored"
-        in capsys.readouterr().out.splitlines()
-    )
-
-
 @pytest.mark.parametrize(
     ("key", "value", "kept", "relative", "node_id"),
     [
         ("tracks_lean", "false", True, "result.md", "result"),
         ("tracks_lean", "false", True, "chapter/README.md", "chapter"),
-        ("coverage_list_limit", "5", 50, "result.md", "result"),
     ],
 )
 def test_a_project_setting_outside_the_roadmap_root_is_ignored_with_a_warning(

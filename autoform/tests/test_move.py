@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import errno
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -19,19 +20,25 @@ from autoform_cli import annotation_writer as writer
 from autoform_cli import move
 from autoform_cli.__main__ import main
 from autoform_cli.annotations import read_links
-from autoform_cli.article_identity import _proposed_id
 from autoform_cli.graph import GraphValidationError, load_graph
 from autoform_cli.move import MoveError, apply_move, plan_move
-from autoform_cli.readback import load_readbacks
 from tests.facts_fixture import write_annotated
 from tests.unexaminable import unexaminable
 from tests.test_markdown import ATLAS_FORMULA
 from tests.write_faults import Faults
 
+def _article_id(path_id: str, source_sha256: str) -> str:
+    """The article ID ``autoform migrate`` once proposed for an article that had none."""
+    digest = hashlib.sha256(b"autoform-article-id/v1\0")
+    encoded_path = path_id.encode("utf-8")
+    digest.update(len(encoded_path).to_bytes(8, "big"))
+    digest.update(encoded_path)
+    digest.update(source_sha256.encode("ascii"))
+    return f"af_{digest.hexdigest()[:24]}"
+
+
 RENAME = "rename it (in Git: git mv through a temporary name)"
 CANNOT_NAME = "a path holding '#', '?', ':', '|' or '\\'"
-APPROVED = "---\nreview_approved: sha256:" + "0" * 64 + "\n---\n\n"
-DRIFTS = "its review approval drifts, since this rewrites a link in its title or statement or moves the source passage"
 VAULT = {
     "roadmap/README.md": "# Roadmap\n\n- [Chapter](chapter/README.md)\n",
     "roadmap/chapter/README.md": "# Chapter\n\nIntroduction.\n\n- [Lemma](lemma.md)\n- [Result](result.md)\n",
@@ -101,7 +108,7 @@ def _migrated(blueprint: Path, *articles: str) -> None:
         content = page.read_bytes()
         facts = {**writer.frontmatter_facts(node.id, content.decode("utf-8")), "origin": "cited"}
         # The ID migrate would give an article that has none.
-        facts.setdefault("article_id", _proposed_id(node.id, node.source_sha256))
+        facts.setdefault("article_id", _article_id(node.id, node.source_sha256))
         for path, data in writer.encode(blueprint, page, facts).items():
             if data is None:
                 path.unlink(missing_ok=True)
@@ -488,42 +495,24 @@ def test_a_moved_article_keeps_the_brackets_of_its_display_formula(tmp_path: Pat
     assert all("is left as written" in warning and "math" in warning for warning in left)
 
 
-def test_a_read_back_card_linking_the_article_is_named_and_left(tmp_path: Path) -> None:
-    card = f"{move.READBACKS_DIR}/af_0123456789abcdef01234567/card.md"
-    blueprint = _vault(tmp_path, {card: "# Card\n\nRead from [the lemma](../../roadmap/chapter/lemma.md).\n"})
+@pytest.mark.parametrize(
+    "card",
+    [f"{move._READBACKS_DIR}/af_0123456789abcdef01234567/card.md", f"{move._READBACKS_DIR}/chapter/lemma/card.md"],
+    ids=["named-by-article-id", "named-by-node-id"],
+)
+def test_a_read_back_card_linking_the_article_is_named_and_left(tmp_path: Path, card: str) -> None:
+    # The former read-back command's cards bind their own bytes: a move names one that links to what it moves, and
+    # neither rewrites nor carries it, even one named by the moved article's node ID.
+    up = "../" * card.count("/")
+    blueprint = _vault(tmp_path, {card: f"# Card\n\nRead from [the lemma]({up}roadmap/chapter/lemma.md).\n"})
     before = (blueprint / card).read_bytes()
 
     plan = _move(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/l.md")
 
     assert f"{card}: links to what this moves; read-backs keep their bytes" in plan.warnings
     assert (blueprint / card).read_bytes() == before
-
-
-THEOREM = "roadmap/chapter/theorem.md"
-CITED = {
-    "roadmap/chapter/source#1.txt": "First line.\nSecond line.\n",
-    "roadmap/chapter/cited.md": APPROVED + "# Cited\n\nA claim.\n\n## Sources\n\n- [Source](source%231.txt#L1-L2)\n",
-}
-
-
-@pytest.mark.parametrize(
-    ("extra", "old", "new", "node_id"),
-    [
-        ({THEOREM: APPROVED + "# Theorem\n\nBy [the lemma](lemma.md).\n"}, "lemma.md", "l.md", "theorem"),
-        ({THEOREM: APPROVED + "# On [the lemma](lemma.md)\n\nA claim.\n"}, "lemma.md", "l.md", "theorem"),
-        (CITED, "README.md", "../part/README.md", "cited"),
-    ],
-    ids=["statement", "title", "passage"],
-)
-def test_an_approval_whose_material_the_move_changes_drifts(
-    tmp_path: Path, extra: dict[str, str], old: str, new: str, node_id: str
-) -> None:
-    # A link in the statement or the title, or the place of the passage cited, is part of what the approval hashes.
-    blueprint = _vault(tmp_path, extra, annotated=tuple(extra))
-
-    plan = _plan(blueprint, f"roadmap/chapter/{old}", f"roadmap/chapter/{new}")
-
-    assert f"chapter/{node_id}: {DRIFTS} it cites" in plan.warnings
+    assert sorted(path.relative_to(blueprint).as_posix() for path in (blueprint / move._READBACKS_DIR).rglob("*")
+                  if path.is_file()) == [card]
 
 
 def test_atlas_and_structure_that_name_the_article_are_reported_not_rewritten(tmp_path: Path) -> None:
@@ -1272,22 +1261,15 @@ def test_a_move_the_graph_refuses_once_written_is_undone(tmp_path: Path, monkeyp
 
 
 NOTE = "# Lemma notes\n\nTried induction; see [the result](../../roadmap/chapter/result.md).\n"
-CARD = '---\nschema: autoform-readback/v2\ndeclaration: "Project.lemma"\n---\n\nA card.\n'
-LEGACY_CARD = (
-    '---\nschema: autoform-readback/v1\narticle_id: "af_0123456789abcdef01234567"\ndeclaration: "Project.other"\n'
-    "---\n\nA card.\n"
-)
-#: The lemma's note and card named by its node ID, and those named by an article ID, which name no path.
+#: The lemma's note named by its node ID, and one named by an article ID, which names no path.
 NAMED = {
     ".implementation-notes/chapter/lemma.md": NOTE,
-    "readbacks/chapter/lemma/Project.lemma.md": CARD,
     ".implementation-notes/af_0123456789abcdef01234567.md": "# Other notes\n\nKept.\n",
-    "readbacks/af_0123456789abcdef01234567/Project.other.md": LEGACY_CARD,
 }
 
 
-def test_a_moved_article_takes_its_note_and_cards_named_by_its_node_id(tmp_path: Path) -> None:
-    # They name the article by its path, so they would name nothing once it moves; those named by an article ID stay.
+def test_a_moved_article_takes_its_note_named_by_its_node_id(tmp_path: Path) -> None:
+    # It names the article by its path, so it would name nothing once it moves; one named by an article ID stays.
     blueprint = _vault(tmp_path, {**ANOTHER, **NAMED}, annotated=tuple(ANOTHER))
     kept = {name: data for name, data in _bytes(blueprint).items() if "af_" in name}
 
@@ -1295,28 +1277,20 @@ def test_a_moved_article_takes_its_note_and_cards_named_by_its_node_id(tmp_path:
 
     moved = _bytes(blueprint)
     assert moved[".implementation-notes/lemma.md"] == NOTE.replace("../../roadmap", "../roadmap").encode()
-    assert moved["readbacks/lemma/Project.lemma.md"] == CARD.encode()
     assert not [name for name in moved if "chapter/lemma" in name]
-    assert not (blueprint / ".implementation-notes/chapter").exists() and not (blueprint / "readbacks/chapter").exists()
+    assert not (blueprint / ".implementation-notes/chapter").exists()
     assert {name: data for name, data in moved.items() if "af_" in name} == kept
-    assert sorted(load_readbacks(blueprint)) == [
-        ("af_0123456789abcdef01234567", "Project.other"),
-        ("lemma", "Project.lemma"),
-    ]
     assert not [warning for warning in load_graph(blueprint).warnings if "implementation note" in warning]
 
 
-def test_a_moved_article_leaves_the_notes_and_cards_of_articles_below_its_path(tmp_path: Path) -> None:
-    # roadmap/chapter/lemma/ holds an article of its own, with no README, whose cards sit in the lemma's folder of them.
-    x_card = CARD.replace("Project.lemma", "Project.x")
+def test_a_moved_article_leaves_the_notes_of_articles_below_its_path(tmp_path: Path) -> None:
+    # roadmap/chapter/lemma/ holds an article of its own, with no README, whose note sits in the lemma's folder of them.
     blueprint = _vault(
         tmp_path,
         {
             "roadmap/chapter/lemma/x.md": "# X\n\nAn x.\n",
             ".implementation-notes/chapter/lemma.md": NOTE,
             ".implementation-notes/chapter/lemma/x.md": "# X notes\n\nKept.\n",
-            "readbacks/chapter/lemma/Project.lemma.md": CARD,
-            "readbacks/chapter/lemma/x/Project.x.md": x_card,
         },
     )
 
@@ -1324,35 +1298,15 @@ def test_a_moved_article_leaves_the_notes_and_cards_of_articles_below_its_path(t
 
     moved = _bytes(blueprint)
     assert moved[".implementation-notes/chapter/lemma/x.md"] == b"# X notes\n\nKept.\n"
-    assert moved["readbacks/chapter/lemma/x/Project.x.md"] == x_card.encode()
-    assert sorted(load_readbacks(blueprint)) == [("chapter/lemma/x", "Project.x"), ("lemma", "Project.lemma")]
+    assert moved[".implementation-notes/lemma.md"] == NOTE.replace("../../roadmap", "../roadmap").encode()
 
 
-def test_a_moved_article_takes_its_cards_beside_those_of_articles_below_its_new_path(tmp_path: Path) -> None:
-    # readbacks/chapter/lemma2/ holds the cards of an article in roadmap/chapter/lemma2/, and none of the lemma's.
-    y_card = CARD.replace("Project.lemma", "Project.y")
-    blueprint = _vault(
-        tmp_path,
-        {
-            "roadmap/chapter/lemma2/y.md": "# Y\n\nA y.\n",
-            "readbacks/chapter/lemma2/y/Project.y.md": y_card,
-            "readbacks/chapter/lemma/Project.lemma.md": CARD,
-        },
-    )
-
-    _move(blueprint, "roadmap/chapter/lemma.md", "roadmap/chapter/lemma2.md")
-
-    assert sorted(load_readbacks(blueprint)) == [("chapter/lemma2", "Project.lemma"), ("chapter/lemma2/y", "Project.y")]
-
-
-def test_a_folder_article_takes_its_folders_of_notes_and_cards(tmp_path: Path) -> None:
+def test_a_folder_article_takes_its_folder_of_notes(tmp_path: Path) -> None:
     blueprint = _vault(
         tmp_path,
         {
             ".implementation-notes/chapter.md": "# Chapter notes\n\nPlans.\n",
             ".implementation-notes/chapter/lemma.md": NOTE,
-            "readbacks/chapter/Project.chapter.md": CARD.replace("Project.lemma", "Project.chapter"),
-            "readbacks/chapter/lemma/Project.lemma.md": CARD,
         },
     )
     (blueprint / ".implementation-notes/chapter/empty").mkdir()  # moving whole, it goes too
@@ -1362,8 +1316,7 @@ def test_a_folder_article_takes_its_folders_of_notes_and_cards(tmp_path: Path) -
     moved = _bytes(blueprint)
     assert moved[".implementation-notes/part.md"] == b"# Chapter notes\n\nPlans.\n"
     assert moved[".implementation-notes/part/lemma.md"] == NOTE.replace("chapter/result", "part/result").encode()
-    assert not (blueprint / ".implementation-notes/chapter").exists() and not (blueprint / "readbacks/chapter").exists()
-    assert sorted(load_readbacks(blueprint)) == [("part", "Project.chapter"), ("part/lemma", "Project.lemma")]
+    assert not (blueprint / ".implementation-notes/chapter").exists()
     assert not [warning for warning in load_graph(blueprint).warnings if "implementation note" in warning]
 
 
@@ -1374,19 +1327,10 @@ def test_a_folder_article_takes_its_folders_of_notes_and_cards(tmp_path: Path) -
             ".implementation-notes/other/lemma.md",
             ".implementation-notes/other/lemma.md: exists, so .implementation-notes/chapter/lemma.md cannot move there",
         ),
-        (
-            "readbacks/other/lemma/Project.lemma.md",
-            "readbacks/other/lemma/Project.lemma.md: exists, so readbacks/chapter/lemma/Project.lemma.md cannot move "
-            "there",
-        ),
-        (
-            "readbacks/other/lemma",
-            "readbacks/other/lemma: exists, so readbacks/chapter/lemma cannot move there",
-        ),
     ],
-    ids=["note", "cards", "file-for-cards"],
+    ids=["note"],
 )
-def test_a_note_or_card_already_at_the_new_node_id_refuses_the_move(tmp_path: Path, taken: str, issue: str) -> None:
+def test_a_note_already_at_the_new_node_id_refuses_the_move(tmp_path: Path, taken: str, issue: str) -> None:
     # Another article's, or one left behind: either way, not the moved article's to replace.
     blueprint = _vault(tmp_path, {**ANOTHER, **OTHER, **NAMED, taken: "# Left behind\n\nA note.\n"}, annotated=tuple(ANOTHER))
     before = _bytes(blueprint)
@@ -1406,28 +1350,24 @@ def test_a_note_or_card_already_at_the_new_node_id_refuses_the_move(tmp_path: Pa
             lambda blueprint: (blueprint / ".implementation-notes/chapter/lemma.md").mkdir(parents=True),
             ".implementation-notes/chapter/lemma.md: not a regular file, which a move cannot carry",
         ),
-        (
-            lambda blueprint: (blueprint / "readbacks/chapter/lemma/Project.lemma.md").symlink_to("../../card.md"),
-            "readbacks/chapter/lemma/Project.lemma.md: not a regular file or folder, which a move cannot carry",
-        ),
     ],
-    ids=["linked-note", "folder-note", "linked-card"],
+    ids=["linked-note", "folder-note"],
 )
-def test_a_note_or_card_a_move_cannot_carry_refuses_it(
+def test_a_note_a_move_cannot_carry_refuses_it(
     tmp_path: Path, place: Callable[[Path], None], issue: str
 ) -> None:
     # Folders for them to stand in; the readers skip hidden files.
-    blueprint = _vault(tmp_path, {".implementation-notes/chapter/.keep": "", "readbacks/chapter/lemma/.keep": ""})
+    blueprint = _vault(tmp_path, {".implementation-notes/chapter/.keep": ""})
     place(blueprint)
 
     assert _refused(blueprint, "roadmap/chapter/lemma.md", "roadmap/lemma.md") == [issue]
 
 
-def test_a_move_undone_puts_back_its_note_and_cards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_move_undone_puts_back_its_note(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     blueprint = _vault(tmp_path, {**ANOTHER, **NAMED}, annotated=tuple(ANOTHER))
     before = _bytes(blueprint)
     plan = _plan(blueprint, "roadmap/chapter/lemma.md", "roadmap/lemma.md")
-    assert {".implementation-notes/lemma.md", "readbacks/lemma/Project.lemma.md"} <= {new for _old, new in plan.renamed}
+    assert ".implementation-notes/lemma.md" in {new for _old, new in plan.renamed}
 
     def refused(blueprint_dir: Path) -> None:
         raise GraphValidationError(["lemma: refused"])
@@ -1634,13 +1574,10 @@ def test_a_chapter_readme_that_cannot_be_examined_is_unreadable_on_every_python(
 @pytest.mark.parametrize("follow_symlinks", [None, False], ids=["entry", "entry-not-followed"])
 @pytest.mark.parametrize(
     ("entry", "moved"),
-    [
-        (".implementation-notes/chapter/lemma.md", FOLDER_MOVE),
-        ("readbacks/chapter/lemma/Project.lemma.md", ("roadmap/chapter/lemma.md", "roadmap/lemma.md")),
-    ],
-    ids=["in-a-folder-of-notes", "a-card"],
+    [(".implementation-notes/chapter/lemma.md", FOLDER_MOVE)],
+    ids=["in-a-folder-of-notes"],
 )
-def test_a_note_or_card_that_cannot_be_examined_is_unreadable_on_every_python(
+def test_a_note_that_cannot_be_examined_is_unreadable_on_every_python(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     entry: str,
@@ -1650,9 +1587,7 @@ def test_a_note_or_card_that_cannot_be_examined_is_unreadable_on_every_python(
     # As in a folder that may be listed but not searched. From Python 3.14, is_symlink(), is_dir() and is_file() give
     # False for such an entry, so move called it not a regular file or folder, or carried it unexamined; before 3.14
     # they raised out of move.
-    blueprint = _vault(
-        tmp_path, {".implementation-notes/chapter/lemma.md": NOTE, "readbacks/chapter/lemma/Project.lemma.md": CARD}
-    )
+    blueprint = _vault(tmp_path, {".implementation-notes/chapter/lemma.md": NOTE})
     unexaminable(monkeypatch, blueprint / entry, follow_symlinks=follow_symlinks)
 
     assert _refused(blueprint, *moved) == [f"{entry}: cannot be read: {os.strerror(errno.EACCES)}"]

@@ -28,7 +28,6 @@ from .annotations import DECLARATION_KEYS as _CATALOG_DECLARATION_KEYS
 from .annotations import REJECTED, Drops, article_revision, read_links
 from .annotations import SETTINGS as _SETTINGS
 from .lean import declaration_names
-from .library.pinned_names import PinnedLists, load_pinned_lists, name_warnings
 from .markdown import (
     _CODE_SPAN,
     _INLINE_MATH,
@@ -38,7 +37,6 @@ from .markdown import (
     _definition_span,
     _is_hidden_path,
     _line_links,
-    _link_label,
     _written_column,
     content_lines,
     directory_path,
@@ -84,7 +82,6 @@ _FRONTMATTER_KEYS = frozenset(
         "open_statements",
         "published",
         "tracks_lean",
-        "coverage_list_limit",
     }
 )
 #: The keys of an article's facts, which only its annotation in ``blueprint/links/`` gives; frontmatter keeps settings.
@@ -99,10 +96,6 @@ _FORMALIZED = "formalized"
 _RETRACTED = "retracted"
 _TRUE = frozenset({"true", "yes"})
 _FALSE = frozenset({"false", "no"})
-#: How many statements a coverage row lists beside evidence it keeps, unless
-#: ``roadmap/README.md`` sets ``coverage_list_limit``.
-_COVERAGE_LIST_LIMIT = 50
-
 #: ``## Depends on`` carries the prerequisites needed to *state* a node;
 #: ``## Proof depends on`` carries the extra prerequisites its *proof* needs.
 #: Both are graph edges, mirroring where leanblueprint places ``\uses``.
@@ -175,9 +168,6 @@ class Node:
     #: before, so they warn about a problem with one (#325), and nothing else
     #: reads them.
     wrapped_sources: tuple[str, ...] = ()
-    #: Each ``## Sources`` link that ``sources`` reads, in order, with its label as written between the brackets, such
-    #: as ``Theorem 5.17 (p. 121)``: the locator a source note's Cited by list shows beside the article.
-    source_labels: tuple[tuple[str, str], ...] = ()
     #: The warnings about headings the site reads otherwise than the loader,
     #: which check and render give unless the site shows the article as typed:
     #: one with no space after its ``#`` marks, which only the site reads as a
@@ -199,10 +189,8 @@ class Node:
     #: Presentation only: a collection is transparent in a mathematical
     #: overview; a source is a book or other provenance, not a peer topic.
     navigation: str | None = None
-    #: Hash of the complete review surface a person approved. Unlike the
-    #: skeleton alone, this binds the article, source, and read-backs. Kept as
-    #: written: ``review check`` reports a value that is not the current hash,
-    #: malformed or not, so loading never refuses one.
+    #: Hash of the complete review surface a person approved. Kept as
+    #: written, malformed or not, so loading never refuses one.
     review_approved: str | None = None
 
     @property
@@ -221,9 +209,6 @@ class Graph:
     #: statement may land with a ``sorry`` proof. Absent or ``forbidden`` keeps
     #: the strict policy, where CI rejects every ``sorry``.
     open_statements: bool = False
-    #: ``coverage_list_limit`` in ``roadmap/README.md``: how many statements a
-    #: coverage row lists beside evidence it keeps before it counts the rest.
-    coverage_list_limit: int = _COVERAGE_LIST_LIMIT
     #: Folders whose ``README.md`` says ``published: false``: check validates
     #: them, and render leaves them out of the site.
     unpublished: tuple[Path, ...] = ()
@@ -239,13 +224,10 @@ class Graph:
     #: do not resolve to another article, the heading written below a dependency
     #: heading, where its links count, a later H1, and a wrapped dependency
     #: loading would otherwise refuse, as it does not resolve, names its own
-    #: article or closes a cycle. Last come the pinned name lists' warnings about
-    #: ``mathlib_declaration`` and ``mathlib_file``.
+    #: article or closes a cycle.
     #: :func:`informal_cycle_warnings` adds the links whose target depends on
     #: the article.
     warnings: tuple[str, ...] = ()
-    #: The pinned name lists in ``blueprint/libraries/``, or None without that folder.
-    pinned_names: PinnedLists | None = None
     #: A digest of ``blueprint/links/``, or None without that folder: the
     #: annotations carry articles' facts, so revisions of the graph cover them.
     links_sha256: str | None = None
@@ -291,7 +273,6 @@ class _ParsedNode:
     #: (:mod:`autoform_cli.site_reading`).
     read_links: tuple[tuple[str, int, int, str], ...] = ()
     read_headings: tuple[tuple[int, str, str | None], ...] = ()
-    source_labels: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -335,7 +316,6 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
     policy_page = (blueprint / "roadmap" / "README.md").resolve()
     open_statements = False
     tracks_lean = True
-    coverage_list_limit = _COVERAGE_LIST_LIMIT
     links = read_links(blueprint, {source.path: source.id for source in sources})
     annotated: set[str] = set()
     revisions: dict[str, str] = {}
@@ -425,17 +405,6 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
                     warnings.append(f"{node.id}: tracks_lean accepts only true or false; ignored")
                 else:
                     tracks_lean = tracked.casefold() in _TRUE
-            limit = node.metadata.get("coverage_list_limit")
-            if limit is not None:
-                if canonical != policy_page:
-                    warnings.append(
-                        f"{node.id}: coverage_list_limit is a project setting, read only in roadmap/README.md; "
-                        "ignored here"
-                    )
-                elif not re.fullmatch(r"[1-9][0-9]*", limit):
-                    warnings.append(f"{node.id}: coverage_list_limit accepts only a whole number from 1; ignored")
-                else:
-                    coverage_list_limit = int(limit)
             # A role that describes containers is ignored with a warning on a declaration article (#325).
             if node.metadata.get("navigation", "topic") != "topic" and "declaration" in node.metadata:
                 warnings.append(f"{node.id}: 'navigation' describes containers, not declaration articles; ignored here")
@@ -543,7 +512,6 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
             origin=metadata.get("origin"),
             sources=tuple(dict.fromkeys(parsed_node.source_targets)),
             wrapped_sources=parsed_node.wrapped_sources,
-            source_labels=parsed_node.source_labels,
             site_heading_warnings=site_headings,
             parent=parents[parsed_node.id],
             depth=_article_depth(parsed_node.id, parents),
@@ -586,20 +554,13 @@ def load_graph(blueprint_dir: str | Path, *, frontmatter_facts: bool = False, si
         if site_reading
         else ()
     )
-    pinned_names = load_pinned_lists(blueprint)
-    # With no usable list there is nothing to compare against; each list left out is a problem of its own.
-    if pinned_names is not None and pinned_names.names:
-        for node in nodes.values():
-            warnings.extend(name_warnings(pinned_names, node.id, node.mathlib_declaration, node.mathlib_file))
     return Graph(
         blueprint_dir=blueprint,
         nodes=nodes,
         open_statements=open_statements,
-        coverage_list_limit=coverage_list_limit,
         unpublished=unpublished,
         tracks_lean=tracks_lean,
         warnings=tuple(warnings),
-        pinned_names=pinned_names,
         links_sha256=None if links is None else links.sha256,
         site_reading_warnings=tuple(site_warnings),
     )
@@ -737,11 +698,6 @@ def atlas_omissions(graph: Graph, unpublished: frozenset[str] = frozenset()) -> 
     them, so their entries draw no warning there, as they draw none in check.
     """
     return _atlas_assignments(graph.blueprint_dir, graph.nodes, unpublished)[1]
-
-
-def pinned_list_omissions(graph: Graph) -> tuple[tuple[str, str], ...]:
-    """Name each pinned name list loading left out or skipped records of, and why, for check, render and audit."""
-    return () if graph.pinned_names is None else graph.pinned_names.problems
 
 
 def _atlas_assignments(
@@ -1198,7 +1154,6 @@ def _parse_node(node_id: str, path: Path, text: str) -> tuple[_ParsedNode | None
     alone: dict[str, list[str]] = {section: [] for section in targets}
     read_links: list[tuple[str, int, int, str]] = []
     read_headings: list[tuple[int, str, str | None]] = []
-    source_labels: list[tuple[str, str]] = []
     for start, stop in text_blocks(body):
         block = "\n".join(body[start:stop])
         heading = _HEADING.match(block)
@@ -1258,10 +1213,6 @@ def _parse_node(node_id: str, path: Path, text: str) -> tuple[_ParsedNode | None
             line_links = _line_links(body[start:stop], line_references)
             block_links = _block_links(body[start:stop], references)
             alone[section].extend(target for _, _, target in line_links)
-            if section == _SOURCES_SECTION:
-                source_labels.extend(
-                    (target, _link_label(body[start + index], column)) for index, column, target in line_links
-                )
             targets[section].extend(target for _, _, target in block_links)
             for index, column, target in (*line_links, *block_links):
                 column = _written_column(lines[number + index - 1], body[start + index], column)
@@ -1305,7 +1256,6 @@ def _parse_node(node_id: str, path: Path, text: str) -> tuple[_ParsedNode | None
         tuple(dict.fromkeys(added[_SOURCES_SECTION])),
         tuple(dict.fromkeys(read_links)),
         tuple(read_headings),
-        tuple(source_labels),
     )
     return parsed, []
 
@@ -1722,7 +1672,6 @@ __all__ = [
     "atlas_omissions",
     "catalogs_without_ledger",
     "load_graph",
-    "pinned_list_omissions",
     "unpublished_content",
     "unpublished_setting_issues",
     "unpublished_node_ids",

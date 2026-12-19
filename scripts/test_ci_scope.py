@@ -84,7 +84,7 @@ ENGINE = [
     "autoform/autoform_cli/graph.py",
     "autoform/README.md",
     "autoform/skills/formalize/SKILL.md",
-    "autoform/tests/fixtures/skeleton-project/Skel.lean",
+    "autoform/tests/fixtures/cabannes-thesis-project/src/CabannesThesis.lean",
     "autoform/uv.lock",
     "autoform",
 ]

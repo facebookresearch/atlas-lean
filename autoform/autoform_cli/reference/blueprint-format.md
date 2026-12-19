@@ -49,24 +49,24 @@ to the article and must name another roadmap article:
 Other links are navigation or citations. A link in a code block, an HTML comment
 or raw HTML counts nowhere.
 
-The first H1 is the title. The statement, which `autoform audit` checks and the published
-theorem box shows, is the text up to the first `##` heading, without the title, so a proof
+The first H1 is the title. The statement, which `autoform audit` checks and `autoform search`
+reads, is the text up to the first `##` heading, without the title, so a proof
 sketch needs its own section. Deeper headings do not end the statement. A title written
 below a `##` section ends that section and resumes the statement.
 
 Close every code fence with its own bare line of the same character, length and indent,
-and every HTML comment. Left open, a fence can hide later articles on a chapter page, and
+and every HTML comment. Left open, a fence can turn the rest of the page into code, and
 a comment, even one in an indented code block, hides every later heading and dependency
 link. `check` warns about both, except a comment opened in code.
 
 A container's prose is the book's exposition. A list item that only links a formalizable
-leaf places its statement there in the published chapter; the others follow at the end.
+leaf sets its place in the [reading order](site.md#files-render-writes); the others come last.
 Keep the root article a short preface and table of contents.
 
 ## Areas and navigation
 
 `area` names a mathematical area, such as `Geometry & Topology`, by which the
-project map and Contents group chapters; on a leaf it is only a label.
+project map groups chapters; on a leaf it is only a label.
 `blueprint/atlas.json` can assign areas to node IDs instead. An article's own
 `area` wins, then the first area that lists it:
 
@@ -140,8 +140,7 @@ it. The names below are those Autoform's messages use, not lines to paste into t
   derived `fully_proved` means complete and `sorry`-free.
 - `mathlib: true`: the article restates what `mathlib_declaration` names, which
   `audit` requires. `mathlib_file` is the Mathlib file that declares it, as a
-  portable relative path. [Pinned name lists](pinned-names.md) let `check` look
-  the names up.
+  portable relative path.
 - `origin`: `cited` for a direct source target, which needs a link under
   `## Sources`; `bridged` for a result introduced between source targets;
   `background` for prerequisite mathematics.
@@ -151,15 +150,13 @@ it. The names below are those Autoform's messages use, not lines to paste into t
   someone approved. It shows that surface is unchanged, not who approved it.
 - `area`, `navigation` and `catalog`, described above.
 
-Four settings stay in frontmatter instead, the first three in
+Three settings stay in frontmatter instead, the first two in
 `roadmap/README.md`:
 
 - `open_statements: allowed`: a theorem's statement may land with a `sorry`
   proof. Absent or `forbidden` keeps the strict policy.
 - `tracks_lean: false`: the project writes no Lean, so the site shows no Lean
   progress.
-- `coverage_list_limit: 50`, the default: how many statements the coverage page
-  lists under a row that keeps its evidence before it counts the rest.
 - `published: false`, in the `README.md` of a folder below `roadmap/` or
   `sources/`: the site and the publication hash leave out the folder and
   everything in it. Below `roadmap/` it is still validated, `check` fails on a

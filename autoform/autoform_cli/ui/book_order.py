@@ -1,9 +1,11 @@
-"""The book's reading order: its pages down the containment tree, and every node in the order it is read."""
+"""The book's reading order: its pages down the containment tree, where each chapter's narrative places its
+statements, and every node in the order it is read."""
 
 from __future__ import annotations
 
 import heapq
-from collections.abc import Collection, Mapping
+import re
+from collections.abc import Collection, Iterable, Mapping
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -11,9 +13,17 @@ from .. import status
 from .._fs import relative as _relative
 from .._fs import resolve as _resolve
 from ..graph import Graph, _containers
+from ..markdown import HEADING as _HEADING
+from ..markdown import content_lines as _content_lines
 from ..markdown import outside_fences as _outside_fences
 from ..markdown import published_page
-from .page_links import _MARKDOWN_LINK, _link_mask
+from .page_links import _LINK_LABEL, _MARKDOWN_LINK, _link_mask
+
+#: A slot: a list item that is only a link, which the chapter replaces with the statement it names.
+_ARTICLE_SLOT = re.compile(
+    rf"^(?P<indent>[ \t]*)[-*+]\s+\[(?=[^\]]){_LINK_LABEL}\]"
+    r"\(\s*(?P<target>[^)\s]+)(?:\s+[^)]*)?\)\s*$"
+)
 
 
 def _book_sources(graph: Graph) -> dict[Path, str]:
@@ -63,22 +73,6 @@ def _book_links(source: Path, blueprint: Path, targets: Collection[Path]) -> lis
         return []  # the site leaves out a page that is not UTF-8, as check warns
     _outside_fences(published_page(text), collect, joined=True)
     return linked_sources
-
-
-def _book_page_order(blueprint: Path, destination: Path, graph: Graph, walk: list[Path] | None = None) -> list[Path]:
-    """The landing page, then the book in reading order (:func:`_reading_walk`).
-
-    SUMMARY.md follows this order, and Next up and the search index follow the
-    same walk, so the book reads one way everywhere. A caller that has walked
-    the book already passes *walk*."""
-    landing = (destination / "README.md").resolve()
-    pages = _written(walk if walk is not None else _reading_walk(blueprint, destination, graph))
-    return ([landing] if landing.is_file() else []) + [page for page in pages if page != landing]
-
-
-def _written(walk: list[Path]) -> list[Path]:
-    """The pages of *walk* written so far, resolved."""
-    return [_resolve(output) for output in walk if output.is_file()]
 
 
 def _reading_walk(blueprint: Path, destination: Path, graph: Graph) -> list[Path]:
@@ -226,3 +220,97 @@ def _reading_order(
         return page_rank.get(page, len(page_rank)), str(page or ""), positions.get(node_id, -1)
 
     return sorted(status.topological_order(graph), key=key)
+
+
+def _fallback_order(node_ids: Iterable[str], placed: Collection[str], graph: Graph) -> list[str]:
+    """The cards no authored slot holds, in page order: other statements, then module inventories."""
+    remaining = [node_id for node_id in node_ids if node_id not in placed]
+    # A catalog inventories Lean that already exists, so it is no formalization target.
+    return [node_id for catalog in (None, "module") for node_id in remaining if graph.nodes[node_id].catalog == catalog]
+
+
+def _card_positions(
+    groups: Mapping[str, list[str]],
+    group_pages: Mapping[str, Path],
+    *,
+    graph: Graph,
+    slots: Mapping[Path, list[str]],
+) -> dict[str, int]:
+    """Each card's place on its chapter page: the statements its narrative's *slots* place first, in their order,
+    then the others as :func:`_fallback_order` orders them."""
+    positions: dict[str, int] = {}
+    for group, node_ids in groups.items():
+        placed = slots.get(group_pages[group], [])
+        cards = [*placed, *_fallback_order(node_ids, placed, graph)]
+        positions.update((node_id, position) for position, node_id in enumerate(cards))
+    return positions
+
+
+def _chapter_layout(
+    group: str,
+    node_ids: Iterable[str],
+    narrative: str,
+    *,
+    graph: Graph,
+    blueprint: Path,
+    node_sources: dict[Path, str],
+    targets: dict[str, tuple[Path, str]],
+) -> tuple[int, dict[int, str]]:
+    """Where the book put its own markup in the ``narrative`` of ``group``'s
+    chapter: the line its progress summary went before, after the opening
+    prose and before the first section (the number of lines when it went at
+    the end), and the slot lines, each a standalone link to one of
+    ``node_ids`` that the book replaced with the node's statement, by the node.
+    Check reads each stretch of the narrative between these lines on its own."""
+
+    lines = narrative.splitlines()
+    visible_lines = _content_lines(narrative)
+    lead = len(lines)
+    seen_h1 = False
+    for index, line in enumerate(visible_lines):
+        heading = _HEADING.match(line)
+        if heading is None:
+            continue
+        level = len(heading.group(1))
+        if level == 1:
+            seen_h1 = True
+        elif seen_h1 and level == 2:
+            lead = index
+            break
+    source_dir = graph.nodes[group].path.parent if group in graph.nodes else blueprint / "roadmap"
+    slotted = set(node_ids)
+    anchor_nodes = {targets[node_id][1]: node_id for node_id in slotted if targets[node_id][1]}
+    slots: dict[int, str] = {}
+    for index, visible in enumerate(visible_lines):
+        slot = _ARTICLE_SLOT.match(_link_mask(visible))
+        if slot is None:
+            continue
+        target = visible[slot.start("target") : slot.end("target")]
+        path, separator, fragment = target.partition("#")
+        try:
+            if not path and separator:
+                node_id = anchor_nodes.get(fragment)
+            elif not path or urlsplit(path).scheme or path.startswith("/"):
+                node_id = None
+            else:
+                node_id = node_sources.get(_resolve(source_dir / unquote(path)))
+        except ValueError:  # an unbalanced IPv6 bracket or a decoded NUL names no article
+            node_id = None
+        if node_id is None or node_id not in slotted or node_id in slots.values():
+            continue
+        slots[index] = node_id
+    return lead, slots
+
+
+def _chapter_stretches(narrative: str, lead: int, slots: dict[int, str]) -> list[str]:
+    """Each stretch of ``narrative`` between the lines where the book put its
+    own markup, the slot lines left out, with the lines before it blank so
+    it keeps its line numbers."""
+
+    lines = narrative.splitlines()
+    breaks = sorted({0, lead, *slots, *(index + 1 for index in slots), len(lines)})
+    return [
+        "\n" * start + "".join(f"{line}\n" for line in lines[start:end])
+        for start, end in zip(breaks, breaks[1:])
+        if start not in slots and any(line.strip() for line in lines[start:end])
+    ]

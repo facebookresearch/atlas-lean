@@ -1,17 +1,18 @@
 """Read the Git repository a Lean root lives in.
 
-Render links code to the web only when every Lean file it captured matches the
-one commit its ref names (``render --ref``, else ``detect_ref``); a checkout
-that Git converts, such as an LFS file or a line-end attribute, still matches.
-``verify_repository_snapshot`` resolves that ref and checks the files, and one
-file that does not match drops every code link. ``detect_repository_url`` and
-``detect_ref`` read GitHub Actions' ``GITHUB_REPOSITORY`` and ``GITHUB_SHA``
-when the root lies in ``GITHUB_WORKSPACE``, and ask Git when the root is
-outside it or the variable is empty; ``repository_top_level`` places the root
-in its working tree. Every Git command here runs without the caller's ``GIT_*``
-variables, except ``GIT_CEILING_DIRECTORIES``, so the given directory alone
-selects the repository; ``autoform --version`` runs Git through ``git`` and
-``run_git`` too.
+Render's ``publication.json`` names a commit (``git_ref``) only when every Lean
+file render captured matches the one commit its ref names (``render --ref``,
+else ``detect_ref``) in a repository on the web (``render --repository-url``,
+else ``detect_repository_url``); a checkout that Git converts, such as an LFS
+file or a line-end attribute, still matches. ``verify_repository_snapshot``
+resolves that ref and checks the files, and one file that does not match names
+no commit. ``detect_repository_url`` and ``detect_ref`` read GitHub Actions'
+``GITHUB_REPOSITORY`` and ``GITHUB_SHA`` when the root lies in
+``GITHUB_WORKSPACE``, and ask Git when the root is outside it or the variable
+is empty; ``repository_top_level`` places the root in its working tree. Every
+Git command here runs without the caller's ``GIT_*`` variables, except
+``GIT_CEILING_DIRECTORIES``, so the given directory alone selects the
+repository; ``autoform --version`` runs Git through ``git`` and ``run_git`` too.
 """
 
 from __future__ import annotations
@@ -32,7 +33,6 @@ def verify_repository_snapshot(
     *,
     required_directories: Iterable[Path] = (),
     reasons: list[str] | None = None,
-    spellings: dict[str, str] | None = None,
 ) -> str | None:
     """Return the commit whose tree holds every captured file, byte for byte.
 
@@ -40,11 +40,10 @@ def verify_repository_snapshot(
     accepted by hashing the captured bytes through Git's clean filter. Otherwise
     ``None``, with the first reason appended to *reasons*, naming paths relative
     to the repository only. The shared Git runner strips ambient overrides.
-    Given *spellings*, a file Git committed under another spelling of its name
-    is accepted too, and its committed path recorded there (``_git_tree_oids``).
 
     *root* may be any directory of the working tree: files are compared at their
-    paths from its top level.
+    paths from its top level, or, where macOS Git committed a name under a
+    canonically equivalent spelling, at that one (``_git_tree_oids``).
     """
 
     def refuse(reason: str) -> None:
@@ -71,7 +70,7 @@ def verify_repository_snapshot(
         directories = [path.relative_to(root).as_posix() for path in required_directories]
     except ValueError:
         return refuse("a captured file or directory is outside the repository")
-    blobs = _git_tree_oids(root, commit, tuple(sorted(captured)), spellings)
+    blobs = _git_tree_oids(root, commit, tuple(sorted(captured)))
     if blobs is None:
         return refuse("the commit's tree could not be read")
     for path, data in captured.items():
@@ -95,20 +94,21 @@ def _git_clean_blob_id(root: Path, path: str, data: bytes) -> str | None:
     return output if result.returncode == 0 and output else None
 
 
-def _git_tree_oids(
-    root: Path,
-    commit: str,
-    paths: tuple[str, ...],
-    spellings: dict[str, str] | None = None,
-) -> dict[str, str] | None:
-    """Read raw blob IDs of regular files at exact paths without Git's quoting layer.
+def _git_tree_oids(root: Path, commit: str, paths: tuple[str, ...]) -> dict[str, str] | None:
+    """Read raw blob IDs of regular files at exact paths without Git's quoting layer, by the path asked for.
 
     macOS Git with ``core.precomposeUnicode`` finds a name decomposed on disk
     under the composed spelling it committed, which is not always NFC, and
-    prints that spelling. Given *spellings*, such a record is matched to the
-    path asked for by NFC form, and the committed path recorded under it.
+    prints that spelling. A path no record names exactly takes the one record
+    canonically equivalent to it (the same NFC form), unless another path
+    asked for has that form too or another record does: such a path is left
+    out, so verification refuses it.
     """
 
+    forms: dict[str, int] = {}
+    for path in paths:
+        form = unicodedata.normalize("NFC", path)
+        forms[form] = forms.get(form, 0) + 1
     result: dict[str, str] = {}
     for start in range(0, len(paths), 128):
         batch = paths[start : start + 128]
@@ -119,8 +119,7 @@ def _git_tree_oids(
         )
         if completed.returncode != 0:
             return None
-        asked = set(batch)
-        composed = {} if spellings is None else {unicodedata.normalize("NFC", path): path for path in batch}
+        printed: dict[str, str] = {}
         for record in completed.stdout.split(b"\0"):
             if not record:
                 continue
@@ -128,39 +127,19 @@ def _git_tree_oids(
             fields = header.split()
             if not separator or len(fields) != 3 or fields[0] not in {b"100644", b"100755"}:
                 continue
-            printed = os.fsdecode(encoded_path)
-            path = printed if printed in asked else composed.get(unicodedata.normalize("NFC", printed), printed)
-            result[path] = fields[2].decode("ascii")
-            if spellings is not None and path != printed:
-                spellings[path] = printed
+            printed[os.fsdecode(encoded_path)] = fields[2].decode("ascii")
+        equivalent: dict[str, list[str]] = {}
+        for name in printed:
+            equivalent.setdefault(unicodedata.normalize("NFC", name), []).append(name)
+        for path in batch:
+            if path in printed:
+                result[path] = printed[path]
+                continue
+            form = unicodedata.normalize("NFC", path)
+            names = equivalent.get(form, [])
+            if forms[form] == 1 and len(names) == 1:
+                result[path] = printed[names[0]]
     return result
-
-
-def tracked_files(root: str | Path, commit: str, directory: Path) -> list[str] | None:
-    """Every file *commit* holds below *directory*, a directory of the working
-    tree at *root*, relative to it, in one ``ls-tree``; ``None`` when the tree
-    cannot be read. A submodule's commit is not a file of this repository."""
-
-    top_level = repository_top_level(root)
-    if top_level is None:
-        return None
-    try:
-        prefix = Path(directory).resolve().relative_to(top_level).as_posix()
-    except ValueError:
-        return None
-    # The top level itself is ".", and every file lies below it.
-    paths = () if prefix == "." else ("--", f":(literal){prefix}")
-    completed = run_git(top_level, "ls-tree", "-rz", "--full-tree", commit, *paths)
-    if completed.returncode != 0:
-        return None
-    # By parts, not characters: macOS Git prints the composed form of a name decomposed on disk.
-    depth = 0 if prefix == "." else prefix.count("/") + 1
-    names = []
-    for record in completed.stdout.split(b"\0"):
-        header, separator, path = record.partition(b"\t")
-        if separator and not header.startswith(b"160000 "):
-            names.append(os.fsdecode(path).split("/", depth)[-1])
-    return sorted(names)
 
 
 def detect_repository_url(root: str | Path) -> str | None:
@@ -332,6 +311,5 @@ __all__ = [
     "git",
     "repository_top_level",
     "run_git",
-    "tracked_files",
     "verify_repository_snapshot",
 ]

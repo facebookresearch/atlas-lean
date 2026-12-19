@@ -16,41 +16,35 @@ which changes when it moves.
 
 ## Publication contract
 
-`autoform render` writes the site source, a derived copy of the blueprint, from one read
-of it and one of the Lean sources, so the same inputs and Autoform give the same files.
+`autoform render` writes [the graph's data](site.md#files-render-writes) from one read of the
+blueprint and one of the Lean sources, so the same inputs and Autoform give the same files.
 
 Render leaves out hidden files and folders. A `.autoform` folder fails the render
 rather than leak, as do symbolic links, credentials, logs, provider state, and
 agent and task state outside the folders it leaves out. Render also refuses an
 output folder that overlaps the blueprint, and paths that differ only in case or
-Unicode form from each other or from
-[a file it writes](site.md#files-render-writes).
+Unicode form from each other.
 
 Every render writes `publication.json`, `autoform-publication/v3`, which holds no
 timestamp or absolute path:
 
 - `source_revision` and `lean_source_revision`: hashes of the blueprint and of
   the Lean sources, the latter empty when none is read;
-- `git_ref`: the commit its repository links name, if any;
+- `git_ref`: the commit that holds the Lean sources render read, if one does;
 - `nodes` and `dependencies`: their counts;
 - `coverage`: the [coverage table](blueprint-format.md#coverage)'s counts, hash
   and `complete`;
-- `files`: the hash of each file in the site;
-- `views`: the available views;
+- `files`: the hash of each file in the output;
 - `autoform`: the `version`, `commit` and `source` of the Autoform that ran, best
-  effort;
-- `inventory`: where each blueprint path went, to a site URL (`published`), a
-  repository URL (`linked`) or a reason (`omitted`), with a left-out folder as
-  one key. Its `basis` is `commit` over the verified commit's files, or
-  `capture` over those render read.
+  effort.
 
-Repository links appear only when the Lean bytes match a Git commit available
-locally, which they name by its full ID. Otherwise the site has none, and render
-warns with the first mismatch. Links to blueprint files also need the blueprint
-to match that commit. If render reads no Lean file, the blueprint alone decides.
+`git_ref` is set only when the project has a repository on the web and the Lean bytes
+match a Git commit available locally, which it names by its full ID. Otherwise it is null,
+and render warns with the first mismatch. The blueprint need not match, but if render
+reads no Lean file, the blueprint alone decides.
 
 Render replaces only an empty folder or a complete `autoform-publication/v2` or
-v3 site whose files still match its `publication.json`. It builds the site in a
+v3 output whose files still match its `publication.json`. It builds the new one in a
 hidden `.autoform-publication-*` folder beside the output and swaps it in whole,
 so a failed render changes nothing. A killed one may leave that folder behind.
-It can hold the previous site, so look before deleting it.
+It can hold the previous output, so look before deleting it.

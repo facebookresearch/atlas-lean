@@ -376,12 +376,7 @@ def test_records_carry_an_escaped_title_as_its_page_shows_it_in_the_form_the_map
     assert records[6]["reading_title"] == site_index._reading_label(r"Cost \$5 for $x$")
 
 
-def test_page_escapes_its_links_and_title(tmp_path: Path) -> None:
-    page = project_map.render_page(title='A "map" <b>', map_base="data/", routes="../dependencies/index.json",
-                                   home="../", script="../javascripts/project-map.js", style="../stylesheets/project-map.css",
-                                   mathjax="../javascripts/mathjax.js")
-    assert "<title>A &quot;map&quot; &lt;b&gt; · map</title>" in page
-    assert 'data-map="data/"' in page
+def test_the_map_writes_its_index(tmp_path: Path) -> None:
     written = project_map.write_project_map(tmp_path, project_map.build_project_map(*_library()))
     assert tmp_path / "index.json" in written
     assert json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))["schema"] == project_map.SCHEMA
@@ -427,10 +422,10 @@ def test_generated_parts_never_take_an_authored_id() -> None:
     assert rows["Loose result"] == ["roadmap/loose"] and rows["In it"] == "r"
 
 
-def test_the_map_writes_only_files_render_can_guard() -> None:
+def test_the_map_writes_only_its_index_search_relations_and_part_shards() -> None:
     files = project_map.build_project_map(*_library())
-    assert {f"{project_map.MAP_DIRECTORY}/{name}" for name in files} <= set(project_map.map_paths())
-    assert len(project_map.map_paths()) == 3 + project_map.SHARDS
+    shards = {f"parts/{shard:02x}.json" for shard in range(project_map.SHARDS)}
+    assert set(files) <= {"index.json", "search.json", "relations.json", *shards}
 
 
 def test_a_view_without_one_root_gets_one() -> None:
@@ -452,7 +447,7 @@ def test_a_map_needs_exactly_one_root() -> None:
         project_map.build_project_map([_scope("a", None, "A"), _scope("b", None, "B")], [])
 
 
-def test_a_blueprint_chapter_named_map_keeps_its_page(tmp_path: Path) -> None:
+def test_a_blueprint_chapter_named_map_leaves_the_map_under_dependencies(tmp_path: Path) -> None:
     from tests.project_fixture import new_project
     from autoform_cli.ui.render import render_site
 
@@ -462,10 +457,9 @@ def test_a_blueprint_chapter_named_map_keeps_its_page(tmp_path: Path) -> None:
     (project / "blueprint/map/README.md").write_text("# Maps\n\nCharts and atlases.\n", encoding="utf-8")
     render_site(project / "blueprint", project / "site-src")
     site = project / "site-src"
-    # The chapter's page is the blueprint's; the whole-project map lives under dependencies/, which render owns.
-    assert "# Maps\n\nCharts and atlases." in (site / "map/README.md").read_text(encoding="utf-8")
-    assert not (site / "map/index.html").exists()
-    assert (site / "dependencies/map/index.html").is_file() and (site / project_map.MAP_DIRECTORY / "index.json").is_file()
+    # render writes no page; the whole-project map lives under dependencies/, which render owns.
+    assert not (site / "map").exists()
+    assert (site / project_map.MAP_DIRECTORY / "index.json").is_file()
 
 
 def test_search_table_keeps_where_old_addresses_lead_sorted_and_only_when_some_moved() -> None:

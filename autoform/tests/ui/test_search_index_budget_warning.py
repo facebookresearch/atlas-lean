@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Iterable
 from dataclasses import replace
@@ -24,11 +23,11 @@ def _view(summary: str = "The identity holds.") -> GraphView:
     ), (ViewEdge("b", "a", 2, 3),))
 
 
-def _write(path: Path, view: GraphView, *, warnings: list[str] | None = None, digests: list[str] | None = None) -> Path:
+def _write(path: Path, view: GraphView, *, warnings: list[str] | None = None) -> Path:
     return site_index.write_search_index(
         path, view, context_links={"a": "a.html", "b": "b.html"},
         metadata={"a": {"parent": "b", "scope": "b", "result": True}, "b": {"result": False}},
-        include_relations=True, warnings_out=warnings, sha256_out=digests,
+        warnings_out=warnings,
     )
 
 
@@ -46,9 +45,9 @@ def test_size_note_boundary_without_refusal_truncation_or_wire_changes(
     assert len(baseline) == size
     # Scale only the private note threshold for tiny exact boundary cases.
     monkeypatch.setattr(site_index, "_SEARCH_INDEX_NOTE_BYTES", 1000)
-    warnings, digests = [], []
-    emitted = _write(tmp_path / "warned.json", view, warnings=warnings, digests=digests).read_bytes()
-    assert emitted == baseline and digests == [hashlib.sha256(emitted).hexdigest()]
+    warnings: list[str] = []
+    emitted = _write(tmp_path / "warned.json", view, warnings=warnings).read_bytes()
+    assert emitted == baseline
     assert len(warnings) == int(warns)
     if warns:
         assert f"{size:,} bytes" in warnings[0] and "past 1,000 bytes" in warnings[0]
@@ -81,12 +80,11 @@ def test_the_warning_counts_the_published_bytes_with_their_escapes(tmp_path: Pat
     # The index is ASCII: the title's accents travel as escapes, which the byte count includes.
     assert baseline.isascii() and b"\\u00c9galit\\u00e9" in baseline
     monkeypatch.setattr(site_index, "_SEARCH_INDEX_NOTE_BYTES", len(baseline) - 1)
-    warnings, digests = ["earlier diagnostic"], []
-    target = _write(tmp_path / "captured.json", view, warnings=warnings, digests=digests)
+    warnings = ["earlier diagnostic"]
+    target = _write(tmp_path / "captured.json", view, warnings=warnings)
     assert target.read_bytes() == baseline
     assert warnings[0] == "earlier diagnostic" and len(warnings) == 2
     assert f"{len(baseline):,} bytes" in warnings[1] and f"past {len(baseline) - 1:,} bytes" in warnings[1]
-    assert digests == [hashlib.sha256(baseline).hexdigest()]
 
 
 def test_unsuccessful_write_does_not_claim_a_published_budget_warning(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -117,10 +115,10 @@ def test_graph_publication_forwards_index_warning_without_changing_its_manifest_
         return {node_id: "book.html#" + node_id for node_id in ids}
 
     quiet, warned = tmp_path / "quiet", tmp_path / "warned"
-    baseline = graph_pages.write_graph_pages(graph, states, quiet, node_links=links)
+    baseline = graph_pages.write_graph_data(graph, states, quiet, node_links=links)
     monkeypatch.setattr(site_index, "_SEARCH_INDEX_NOTE_BYTES", 1)
     warnings: list[str] = []
-    produced = graph_pages.write_graph_pages(graph, states, warned, node_links=links, warnings_out=warnings)
+    produced = graph_pages.write_graph_data(graph, states, warned, node_links=links, warnings_out=warnings)
     assert warnings and len(warnings) == 1 and "search index" in warnings[0]
     assert [path.relative_to(quiet) for path in baseline] == [path.relative_to(warned) for path in produced]
     for path in baseline:

@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import bisect
 import html
-import json
 import os
 import re
 from collections import Counter
@@ -151,20 +150,10 @@ _LABEL_ALONE = re.compile(r"^[ ]{0,3}\[[^\[\]]*\]:[ \t]*$")
 #: Inline math, which the site reads right after code spans and before any
 #: link, so a bracket inside it neither opens nor closes one.
 _INLINE_MATH = re.compile(f"(?:{RE_SMART_DOLLAR_INLINE}|{RE_BRACKET_INLINE})")
-#: What opens display math, which the site reads as a block of its own.
-_DISPLAY_MATH = ("$$", "\\[", "\\begin{")
 #: A block the site reads as one display formula, as pymdownx.arithmatex matches
 #: one: from ``$$``, ``\[`` or ``\begin{...}`` at its start to ``$$``, ``\]``
 #: or the matching ``\end{...}`` at its end.
 _DISPLAY_FORMULA = re.compile(rf"(?s)^(?:{RE_DOLLAR_BLOCK}|{RE_BRACKET_BLOCK}|{RE_TEX_BLOCK})[ ]*$")
-#: A plain inline link's destination: a target holding no space, quote,
-#: bracket, angle bracket, parenthesis, backslash, backtick or dollar, then
-#: perhaps a title in double quotes holding none of these but spaces and single
-#: quotes, so the site and :data:`_BLOCK_TARGET` end it where this does.
-_PLAIN_DESTINATION = re.compile(r'\(([^\s()<>\[\]\\"\'`$]+)(?: "[^"()<>\[\]\\`$\n]*")?\)')
-#: A quote or list marker that opens a line, with the space after it.
-_CONTAINER_MARKER = re.compile(r" {0,3}(?:>|(?:[*+-]|\d{1,9}[.)])(?= |$)) ?")
-
 #: A backslash escape that decides whether a bracket opens a link or an image.
 _BRACKET_ESCAPE = re.compile(r"\\[\\\[\]!]")
 
@@ -589,15 +578,6 @@ def _line_links(lines: list[str], references: dict[str, str]) -> list[tuple[int,
             if not any(begin <= start < end for begin, end in code)
         )
     return found
-
-
-def _link_label(line: str, column: int) -> str:
-    """The label of the link whose ``[`` stands at *column* of *line*, as :func:`_line_links` places it, as written
-    between its brackets, which close as :func:`_links` matches them, past code, math and escapes."""
-
-    masked = _BRACKET_ESCAPE.sub(_blank, _INLINE_MATH.sub(_blank, INLINE_CODE.sub(_blank_code, line)))
-    close = _closing_brackets(masked).get(column)
-    return line[column + 1 : close].strip() if close is not None else ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -1317,124 +1297,6 @@ def _site_reading(text: str) -> tuple[Element, set[str]]:
     return root, set(converter.references)
 
 
-def link_destinations(text: str) -> list[tuple[int, int]]:
-    """Where in ``text`` each plain inline link's target stands, as ``(start,
-    end)`` offsets, in the order they stand: targets the site surely reads as
-    links' and shows nowhere.
-
-    A link is plain when it is written on one line, ``[text](target)`` or
-    ``[text](target "title")``, as :data:`_PLAIN_DESTINATION` reads them; its
-    text holds no bracket or backslash outside math and code; and it stands
-    neither inside another bracket nor right after a ``]``, where a label
-    defined anywhere on the page would make it a reference's. Its lines up to
-    the blank ones around them must each be plain too, as :func:`_plain_line`
-    reads one. ``text`` must hold no raw HTML block, no fence opened in a quote
-    or list, since a quote holds the blocks after it across blank lines, and no
-    element whose content a browser reads as text, such as ``<textarea>``.
-    Links are read a block at a time, as :func:`markdown_links` reads them.
-    """
-
-    plain = text.splitlines()
-    lines = content_lines(text)
-    if (
-        any(_raw_html(line) for line in lines)
-        or any(_container_content(line) != line and FENCE.match(_container_content(line)) for line in plain)
-        or _RAW_TEXT_ELEMENT.search(text)
-    ):
-        return []
-    references = link_definitions(lines)
-    # Each run of lines between blank ones, where the site may read a paragraph
-    # however text_blocks reads it, and whether it keeps every target in it.
-    doubtful = [False] * len(plain)
-    index = 0
-    while index < len(plain):
-        stop = index
-        while stop < len(plain) and plain[stop].strip():
-            stop += 1
-        doubtful[index:stop] = [not all(map(_plain_line, plain[index:stop]))] * (stop - index)
-        index = stop + 1
-    # Where each line starts in text.
-    starts = [0]
-    for line in text.splitlines(keepends=True):
-        starts.append(starts[-1] + len(line))
-    found: list[tuple[int, int]] = []
-    for first, stop in text_blocks(lines):
-        if doubtful[first]:
-            continue
-        # The block's lines without their quote markers, as _block_links reads them.
-        unquoted = [_unquoted(line) for line in plain[first:stop]]
-        block = "\n".join(content for content, _ in unquoted)
-        # Code spans, then inline math, are blanked as the site reads them first.
-        shown = _INLINE_MATH.sub(_blank, _CODE_SPAN.sub(_blank_code, block))
-        # Where each line starts in the block and in text.
-        read, written = [0], []
-        for index, (content, _) in enumerate(unquoted, first):
-            read.append(read[-1] + len(content) + 1)
-            written.append(starts[index] + len(plain[index]) - len(content))
-
-        def placed(offset: int) -> int:
-            index = bisect.bisect_right(read, offset) - 1
-            return written[index] + offset - read[index]
-
-        destinations: list[tuple[int, int, int]] = []
-        _links(block, references, destinations=destinations)
-        for begin, opening, end in destinations:
-            before = shown[:begin]
-            escaped = _BRACKET_ESCAPE.sub(_blank, before)
-            destination = _PLAIN_DESTINATION.fullmatch(block, opening, end)
-            if (
-                destination is not None
-                and not {"[", "]", "\\"} & set(shown[begin + 1 : opening - 1])
-                and escaped.count("[") == len(_closing_brackets(escaped))
-                and not before.endswith("]")
-                and not (before[-1:].isspace() and before[:-1].endswith("]"))
-            ):
-                found.append((placed(destination.start(1)), placed(destination.end(1))))
-    return found
-
-
-def _plain_line(line: str) -> bool:
-    """Whether the site reads each link on *line* and on the lines up to the
-    blank ones around it as :func:`link_destinations` does, however it splits
-    them into blocks.
-
-    *line* holds no ``|``, which may start a table, even in code or math, nor a
-    control character, nor ``<`` outside code and math, which may open raw
-    HTML; once its quote and list markers are read, it opens no display math or
-    fence and is indented less than four spaces; it does not end in ``]``;
-    every code span, formula and bracket on it closes there, a code span on
-    every backtick of the run it opens at, no formula spans a code span, which
-    the site reads first and leaves no formula across, and every link's
-    destination is plain.
-    """
-
-    content = _container_content(line)
-    code = _CODE_SPAN.sub(_blank_code, line)
-    shown = _INLINE_MATH.sub(_blank, code)
-    escaped = _BRACKET_ESCAPE.sub(_blank, shown)
-    return not (
-        any(character == "|" or character < " " for character in line)
-        or content.lstrip(" ").startswith(_DISPLAY_MATH)
-        or FENCE.match(content)
-        or _indent(content) >= _CODE_INDENT
-        or line.rstrip().endswith("]")
-        or any(mark in shown for mark in ("`", "$", "\\(", "<"))
-        or any(span[1] and line[span.end(1) : span.end(1) + 1] == "`" for span in _CODE_SPAN.finditer(line))
-        or any(formula.group() != line[formula.start() : formula.end()] for formula in _INLINE_MATH.finditer(code))
-        or escaped.count("[") != len(_closing_brackets(escaped))
-        or any(not _PLAIN_DESTINATION.match(line, close.end() - 1) for close in re.finditer(r"\]\(", shown))
-    )
-
-
-def _container_content(line: str) -> str:
-    """*line* without its quote and list markers."""
-
-    content = line
-    while (marker := _CONTAINER_MARKER.match(content)) is not None:
-        content = content[marker.end() :]
-    return content
-
-
 @dataclass(frozen=True, slots=True)
 class Retargeted:
     """A page's text after :func:`retarget_links`, and what it could not retarget or left as written."""
@@ -1758,29 +1620,6 @@ def render_tree(text: str, *, allow_html: bool = True) -> object | None:
         return None
 
 
-#: What could be markup where render writes a title itself, as references.
-_TITLE_REFERENCES = str.maketrans({character: f"&#{ord(character)};" for character in "&<>\"'`*_[]$\\"})
-
-
-@lru_cache(maxsize=4096)
-def title_text(title: str) -> str:
-    """``title``, Markdown an author wrote, as the plain text a reader sees,
-    with every character that could be markup written as a numeric reference.
-
-    Render writes titles into headings, navigation entries, and page metadata,
-    and the theme prints the last two as they are. A reference reads as its
-    character in all three, so a title only ever reads as text."""
-
-    return name_text(rendered_visible_text(title))
-
-
-def name_text(name: str) -> str:
-    """``name``, such as a file's, with :func:`title_text`'s references and
-    nothing read as Markdown first, so a name that holds a tag shows it."""
-
-    return name.translate(_TITLE_REFERENCES)
-
-
 def rendered_visible_text(value: str, *, formula: Callable[[str], str] | None = None) -> str:
     """Return the text a reader sees once ``value`` is published.
 
@@ -1812,26 +1651,6 @@ def page_title(text: str, *, formula: Callable[[str], str] | None = None) -> str
     return _collapse("".join(_visible_parts(first, hidden=False, formula=formula))) or None
 
 
-def yaml_string(value: str) -> str:
-    """``value`` as a YAML double-quoted string MkDocs reads back as written:
-    JSON's escapes, with a character above U+FFFF as YAML's ``\\U`` escape,
-    since YAML refuses the surrogate pair JSON writes for it."""
-
-    return re.sub(
-        r"\\u(d[89ab][0-9a-f]{2})\\u(d[c-f][0-9a-f]{2})",
-        lambda pair: "\\U%08X" % (0x10000 + ((int(pair[1], 16) - 0xD800) << 10) + (int(pair[2], 16) - 0xDC00)),
-        json.dumps(value),
-    )
-
-
-def header_title(title: str) -> str:
-    """The ``title:`` line of a page's header for ``title``, the text a reader
-    sees: the theme prints a page's metadata as it is, so ``&``, ``<``, ``>``
-    and ``"`` are written as references, in a YAML string."""
-
-    return "title: " + yaml_string(html.escape(title, quote=False).replace('"', "&quot;"))
-
-
 def visible_prose(value: str) -> str:
     """Return the prose a reader sees once ``value`` is published.
 
@@ -1847,31 +1666,6 @@ def visible_prose(value: str) -> str:
         if _local_name(element) in _NON_PROSE_TAGS or "mermaid" in element.get("class", "").split():
             element.set("hidden", "")
     return _collapse("".join(_visible_parts(tree, hidden=False)))
-
-
-#: What may stand between the links of a list that says nothing besides them:
-#: spaces, commas, semicolons, periods and "and".
-_LINK_LIST_JOINERS = re.compile(r"(?:[\s,;.]|\band\b)*", re.IGNORECASE)
-
-
-def only_links(value: str, links: int) -> bool:
-    """Whether a reader sees nothing in ``value`` but ``links`` links, joined
-    by commas, semicolons, periods or "and": no image, no other link, and no
-    other text or mark. False when the renderer cannot process it."""
-
-    tree = render_tree(value)
-    if tree is None:
-        return False
-    seen = 0
-    for element in tree.iter():
-        name = _local_name(element)
-        if name == "img":
-            return False
-        if name == "a":
-            seen += 1
-            element.set("hidden", "")
-    rest = _collapse("".join(_visible_parts(tree, hidden=False)))
-    return seen == links and _LINK_LIST_JOINERS.fullmatch(rest) is not None
 
 
 def has_substance(visible: str) -> bool:
@@ -3293,7 +3087,6 @@ __all__ = [
     "has_substance",
     "is_placeholder",
     "link_definitions",
-    "link_destinations",
     "link_targets",
     "local_target_issue",
     "markdown_anchors",
@@ -3320,13 +3113,8 @@ __all__ = [
     "site_converter",
     "statement_and_notes",
     "text_blocks",
-    "title_text",
-    "name_text",
     "page_title",
-    "header_title",
-    "yaml_string",
     "strip_line_comments",
     "first_unclosed_fence",
-    "only_links",
     "visible_prose",
 ]

@@ -18,7 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import github, picker
-from .lean_probe import SkeletonError, lean_libraries, module_of
+from .lake_config import LakeConfigError, lean_libraries, module_of
 from .picker import Failure
 
 #: What `submission create` reads of the pull request.
@@ -136,19 +136,19 @@ def changed_paths(root: Path, main: str, head: str) -> dict[str, str]:
     return dict(zip(fields[1::2], fields[0::2]))
 
 
-def lean_modules(root: Path, changed: dict[str, str], checked: str, environment: dict[str, str]) -> list[str]:
-    """The library modules the branch adds or modifies, as its Lake configuration's libraries name them: MathlibExt.A.B
-    for library/MathlibExt/A/B.lean, MathlibExtTest.A for library/tests/MathlibExtTest/A.lean. Lake runs a lakefile.lean
-    to read it, so this is held to the rules of the branch's other checks: only while the worktree holds the commit
-    *checked*, Failure otherwise, and in *environment*, which holds no GitHub login."""
+def lean_modules(root: Path, changed: dict[str, str], checked: str) -> list[str]:
+    """The library modules the branch adds or modifies, as lakefile.toml's libraries name them: MathlibExt.A.B for
+    library/MathlibExt/A/B.lean, MathlibExtTest.A for library/tests/MathlibExtTest/A.lean. Like the branch's other
+    checks, this reads the worktree only while it holds the commit *checked*, Failure otherwise. It never starts Lake: a
+    lakefile.lean, which only Lake can read, by running it, is a Failure too."""
     paths = [root / path for path, status in changed.items() if status in ("A", "M") and path.endswith(".lean")]
     if not paths:
         return []
     if not at(root, checked):
         raise Failure(MOVED)
     try:
-        libraries = lean_libraries(root, env=environment)
-    except SkeletonError as error:
+        libraries = lean_libraries(root)
+    except LakeConfigError as error:
         raise Failure(str(error)) from None
     return sorted({module for path in paths if (module := module_of(path, libraries)) is not None})
 
@@ -158,8 +158,7 @@ def plan(root: Path, changed: dict[str, str], main: str, tip: str, checked: str,
     """The checks that apply to what the branch *changed*, and a note for each left out. The public-reference check
     scans the *checked* commit's history that is not yet public (on *main* or the pushed *tip*), with the branch,
     title and body in *metadata*; the local checks, the branch's own, run as ci.yml runs them, in *environment*, which
-    holds no GitHub login (github.without_github_login), or not at all when it is None, without --local-checks. Only
-    with them does planning itself run code of the branch, a lakefile.lean, and under the same rules (lean_modules)."""
+    holds no GitHub login (github.without_github_login), or not at all when it is None, without --local-checks."""
     checks: list[Check] = [
         ("python3 scripts/checks/check_public_references.py",
          lambda: github.public_references(root, main, checked, metadata, [main, tip])),
@@ -169,7 +168,7 @@ def plan(root: Path, changed: dict[str, str], main: str, tip: str, checked: str,
     checks.append(("scripts/check.sh preflight", lambda: subprocess.run(
         ["scripts/check.sh", "preflight"], cwd=root, env=environment, check=False).returncode))
     skipped = []
-    if modules := lean_modules(root, changed, checked, environment):
+    if modules := lean_modules(root, changed, checked):
         checks.append((f"lake build {' '.join(modules)}", lambda: subprocess.run(
             ["lake", "build", *modules], cwd=root, env=environment, check=False).returncode))
     else:

@@ -50,8 +50,8 @@ def author(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     gives the next answer to a head read, and records each other call (`gh`). Each check program records how it
     started (`started`) and what its environment holds of a GitHub login (`environments`: the tokens it has, the
     files of its gh configuration folder, and its HOME), and exits with `exits`' status for it (0 by default), or
-    raises it, or calls it. Lake, asked to translate a lakefile.lean, which runs it, is recorded alike (`translated`,
-    `environments`) where its process would start, and fails to start."""
+    raises it, or calls it. Lake, were it asked to translate a lakefile.lean, which runs it, would be recorded alike
+    (`translated`, `environments`) where its process would start, and would fail to start."""
     hub = serve(tmp_path, monkeypatch, "facebookresearch/atlas-lean", "alice/atlas-lean", "alice/atlas-lean-old")
     git(tmp_path, "init", "-q", "-b", "main", "clone")
     root = Path(git(tmp_path / "clone", "rev-parse", "--show-toplevel"))
@@ -378,32 +378,24 @@ def test_the_checks_run_without_your_github_login(author: SimpleNamespace, monke
 
 
 @pytest.mark.parametrize("toml", [LAKEFILE, None], ids=["beside-lakefile.toml", "alone"])
-def test_lake_translates_a_lakefile_lean_without_your_github_login(
-    author: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, capsys, tmp_path: Path, toml: str | None
-) -> None:
-    (tmp_path / "gh").mkdir()
-    (tmp_path / "gh/hosts.yml").write_text("github.com:\n", encoding="utf-8")
-    monkeypatch.setenv("GH_CONFIG_DIR", str(tmp_path / "gh"))
-    monkeypatch.setenv("GH_TOKEN", "a token")
-    monkeypatch.setenv("GITHUB_TOKEN", "a token")
+def test_a_lakefile_lean_is_refused_without_starting_lake(author: SimpleNamespace, capsys, toml: str | None) -> None:
     tip = _topic(author)
     _commit(author.root, {"lakefile.toml": toml, "lakefile.lean": "", "library/MathlibExt/New.lean": ""})
 
     assert _submit("--local-checks") == 1
 
-    assert author.translated == [(["lake", "translate-config", "toml"], str(author.root))]
-    assert author.environments == [([], [], os.environ["HOME"])]
-    assert "error: lake translate-config failed: " in capsys.readouterr().err
-    assert (author.started, author.gh, _topic(author)) == ([], [], tip)
+    assert f"error: {author.root} has a lakefile.lean, which only Lake can read" in capsys.readouterr().err
+    assert (author.translated, author.started, author.gh, _topic(author)) == ([], [], [], tip)
 
 
 @pytest.mark.parametrize("leave", [
     lambda root: _commit(root, {"lakefile.lean": "-- another commit's\n"}),
     lambda root: (root / "lakefile.lean").write_text("-- not committed\n", encoding="utf-8"),
 ])
-def test_lake_translates_no_lakefile_lean_once_the_worktree_leaves_the_commit_checked(
+def test_the_worktree_is_compared_with_the_commit_checked_before_its_lake_configuration_is_read(
     author: SimpleNamespace, monkeypatch: pytest.MonkeyPatch, capsys, leave
 ) -> None:
+    # Reading the configuration first would refuse the lakefile.lean instead.
     tip = _topic(author)
     _commit(author.root, {"lakefile.lean": "", "library/MathlibExt/New.lean": ""})
     changed_paths = submissions.changed_paths
