@@ -11195,7 +11195,7 @@
   "Mathlib/FieldTheory/AlgebraicClosure": {"to": "FieldTheory/extensions-and-closure", "title": "Relative algebraic closure"},
   "Mathlib/FieldTheory/AxGrothendieck": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Ax–Grothendieck theorem"},
   "Mathlib/FieldTheory/CardinalEmb": {"to": "FieldTheory/extensions-and-closure", "title": "Counting embeddings of algebraic extensions"},
-  "Mathlib/FieldTheory/Cardinality": {"to": "Algebra/rings-and-fields", "title": "The cardinality of a finite field is a prime power"},
+  "Mathlib/FieldTheory/Cardinality": {"to": "Algebra/rings-and-fields", "title": "Cardinalities of fields"},
   "Mathlib/FieldTheory/ChevalleyWarning": {"to": "FieldTheory/finite-fields", "title": "Chevalley–Warning theorem"},
   "Mathlib/FieldTheory/Differential/Basic": {"to": "FieldTheory/transcendental-extensions", "title": "Differential fields"},
   "Mathlib/FieldTheory/Differential/Liouville": {"to": "FieldTheory/transcendental-extensions", "title": "Liouville's theorem on elementary integrals"},
