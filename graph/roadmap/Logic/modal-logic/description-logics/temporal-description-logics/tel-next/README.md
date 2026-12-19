@@ -11,7 +11,7 @@ The temporal description logic TEL◯ combines the lightweight description logic
 - [Derivations from TEL◯ knowledge bases](tel-next-derivation.md)
 - [Entailment in TEL◯ coincides with derivability](entailment-iff-derivable.md)
 - [Temporal atomic query answering](temporal-atomic-query-answering.md)
-- [Linear and semilinear sets of integer vectors](semilinear-sets-of-integer-vectors.md)
+- [Semilinear sets in a commutative additive monoid](semilinear-sets-of-integer-vectors.md)
 - [Ultimately periodic TEL◯-TBoxes](ultimately-periodic-tbox.md)
 - [From future TEL◯-TBoxes to unary conjunctive grammars](future-tbox-to-unary-conjunctive-grammar.md)
 - [From unary conjunctive grammars to future TEL◯-TBoxes](unary-conjunctive-grammar-to-future-tbox.md)
