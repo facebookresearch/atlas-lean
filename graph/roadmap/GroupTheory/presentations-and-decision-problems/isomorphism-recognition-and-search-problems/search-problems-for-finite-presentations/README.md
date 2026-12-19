@@ -7,4 +7,6 @@ Problems that ask to compute a witness from a finite presentation, such as a non
 - [No algorithm finds embeddings between finitely presented groups](no-algorithm-finds-embeddings.md)
 - [A finitely presented group whose embeddable finitely presented groups are not recursively enumerable](embeddable-groups-not-recursively-enumerable.md)
 - [A finitely presented group with unsolvable subgroup identification problem](subgroup-identification-problem-unsolvable.md)
-- [Finite presentations of finitely presentable subgroups cannot be computed in direct products of hyperbolic groups](finite-presentation-problem-unsolvable.md)
+- [Undecidable Betti numbers in hyperbolic products](undecidable-betti-numbers-in-hyperbolic-products.md)
+- [Uniform finite presentation problem unsolvable](uniform-finite-presentation-problem-unsolvable.md)
+- [Uncomputable subgroup Betti numbers in one group](uncomputable-subgroup-betti-numbers-in-one-group.md)
