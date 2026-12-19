@@ -21,7 +21,7 @@ Define local averaging estimators and the three weight conditions. Reduce consis
 ## Proof depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
-- [Plug-in classifier excess risk bound](../bayes-decision-and-discriminant-analysis/plug-in-classifier-excess-risk-bound.md)
+- [Regression error bounds for plug-in classification](../bayes-decision-and-discriminant-analysis/plug-in-regression-error-bounds.md)
 
 ## Sources
 
