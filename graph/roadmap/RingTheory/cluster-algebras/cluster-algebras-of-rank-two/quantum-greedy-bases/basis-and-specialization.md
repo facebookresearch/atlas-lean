@@ -47,6 +47,7 @@ Call a nonzero element *universally positive* if its Laurent coefficients in eve
 - The coefficient ring $D$ consists of finite integer sums of powers $v^j$ with $j\in\mathbb Z$, the one-variable construction in [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md); the torus generators $X_1,X_2$, unlike the coefficient $v$, do not commute with one another.
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md) gives the basis convention: expansions in this family are finite and unique with coefficients in $D$, not merely in $\mathbb Q(v)$.
 - [Rank-two exchange recurrence](../rank-two-seq.md) describes the commutative recurrence; at $v=1$ the displayed exchanges give that recurrence after matching the initial indices, while for indeterminate $v$ the order of the factors matters.
+- [Existence and uniqueness for the greedy coefficient recurrence](../the-greedy-basis-of-a-rank-two-cluster-algebra/pointed-coefficients-determine-a-greedy-element.md) defines the commutative greedy element $x[a_1,a_2]$: the unique element of the commutative algebra $\mathcal A(b,c)$ pointed at $(a_1,a_2)$ whose coefficients satisfy the greedy recurrence (Theorem 1.3, p. 2).
 - The [Gaussian binomial coefficient](../../../../Combinatorics/symmetric-functions-q-analogues/gaussian-binomial-coefficients/gauss-binom.md) uses the ordinary parameter $Q$; for $0\le k\le M$ the symmetric coefficient above is $w^{-k(M-k)}$ times that Gaussian coefficient at $Q=w^2$.
 
 ## Proof depends on
@@ -55,14 +56,14 @@ Call a nonzero element *universally positive* if its Laurent coefficients in eve
 - Proposition 5.1 compares the quasi-greedy elements with the standard monomial basis after extending scalars to $\mathbb Q[v^{\pm1}]$, and Theorem 5.8 identifies the upper and lower constructions with the integral greedy elements used in the mutation-independent basis.
 - Corollary 4.6 identifies the elements indexed by nonnegative combinations of two adjacent denominator vectors with the corresponding normalized cluster monomials.
 - The normalized monomials and their coefficients are bar-fixed; at $v=1$ the [Gaussian binomial coefficient](../../../../Combinatorics/symmetric-functions-q-analogues/gaussian-binomial-coefficients/gauss-binom.md) becomes an ordinary binomial and the recurrence becomes the commutative one, so a sum of two universally positive elements would specialize to a forbidden positive decomposition of the corresponding greedy element (pp. 21–22).
+- [The greedy elements form a positive integral basis](../the-greedy-basis-of-a-rank-two-cluster-algebra/positivity-and-the-integral-basis.md) gives the indecomposability of the commutative greedy elements (Theorem 1.4(d), p. 3), the premise of that specialization argument (p. 22).
 
 ## Expansion
 
-Formalize the symmetric quantum binomials, the two simultaneous recurrence conditions and the bar normalization before comparing the integral basis with its specialization.
+Formalize the symmetric quantum binomials, the two simultaneous recurrence conditions and the bar normalization before comparing the integral basis with its specialization. A good expansion also links a page for the quantum Laurent phenomenon in rank two (Theorem 1.5, p. 4), which makes the Laurent coefficients in every adjacent cluster and the change of initial cluster meaningful; no page states it yet.
 
 ## Related results
 
-- [The greedy elements form a positive integral basis](https://github.com/facebookresearch/atlas-lean/blob/0da422847b73d94e1c9ffdab53a79fbf8683a766/graph/roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/the-greedy-basis-of-a-rank-two-cluster-algebra/positivity-and-the-integral-basis.md) treats the commutative specialization, for which all greedy elements are universally positive.
 - [Greedy elements and theta functions in rank two](https://github.com/facebookresearch/atlas-lean/blob/d03fdfe919587939975a5e97da771cfba82f2b5e/graph/roadmap/RingTheory/cluster-algebras/cluster-algebras-of-rank-two/greedy-and-theta-bases/greedy-element-equals-theta-function.md) compares two constructions in the commutative algebra, not a quantum theta basis.
 
 ## Sources
