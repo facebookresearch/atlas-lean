@@ -18,10 +18,12 @@ For a commutative ring $R$ with identity, let $N$ denote its nilradical, the ide
 - [The nilradical of a commutative ring is the intersection of its prime ideals](../prime-ideals-and-radicals/nilradical-intersection-of-primes.md)
 - [Radical of an ideal](../products-and-powers-of-ideals/radical-of-ideal.md)
 - [Ideal of a ring](../ideal.md)
+- [Testing a nilradical-clean decomposition on the prime spectrum](nilradical-clean-decomposition-on-the-prime-spectrum.md)
+- [Principal vanishing loci and idempotent-generated powers](principal-vanishing-loci-and-idempotent-generated-powers.md)
 
 ## Expansion
 
-The remaining prerequisite identifies the basic opens determined by idempotents in the prime spectrum.
+The prime-spectrum test turns the two conditions on a clean decomposition into an equality between a principal vanishing locus and an idempotent basic open. The second lemma turns that equality into an idempotent generator for a positive power of the principal ideal. The remaining step is to prove that such powers exist for every principal ideal exactly when every prime ideal is maximal.
 
 ## Related results
 
