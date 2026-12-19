@@ -27,7 +27,7 @@ The SFTs produced by the reductions are two-dimensional. A further reduction giv
 ## Proof depends on
 
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/totality-and-finiteness-index-sets-are-complete.md)
+- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](../../../degrees-and-hierarchies/arithmetical-hierarchy/tot-is-pi02-complete-and-fin-is-sigma02-complete.md)
 
 ## Expansion
 
