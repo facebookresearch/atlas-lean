@@ -95,8 +95,9 @@ private theorem passes_of_preserves {A : Matrix ι ι ℂ} (h : ∀ v, energy (A
 /-- **Sparse probes characterize a unitary matrix.**
 A complex square matrix $A$ on any finite index set is unitary exactly when all basis probes
 have squared output length one and both probes $e_i+e_j,e_i+\mathrm i e_j$ have squared output
-length two for each $i\ne j$. The second phase detects imaginary as well as real cross terms.
-The equivalence includes dimensions zero and one.
+length two for each $i\ne j$. The real-sum probe $e_i+e_j$ detects the real part of the inner
+product of columns $i$ and $j$, and the imaginary-phase probe $e_i+\mathrm i e_j$ detects its
+imaginary part. The equivalence includes dimensions zero and one.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
