@@ -16,7 +16,7 @@ $$
 
 - [Real $n$-space with the Euclidean norm](../rn.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 - [Weak partial derivative on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [Smooth test functions](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/smooth-test-space.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)

@@ -25,7 +25,7 @@ Attach the equivalence in Lemma 6.17, pp. 170–171, between singular Weyl seque
 
 ## Related topics
 
-- [Essential Spectrum add compact](../../../not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md): invariance in the Calkin quotient is stated there for bounded operators, not as an intersection of ordinary spectra of sums on a possibly proper domain.
+- [Essential Spectrum add compact](../essential-spectrum/essential-spectrum-add-compact.md): invariance in the Calkin quotient is stated there for bounded operators, not as an intersection of ordinary spectra of sums on a possibly proper domain.
 - [Singular sequences and the essential spectrum of a self-adjoint operator](../../spectral-theory/spectrum-of-self-adjoint-operators/singular-sequences.md): the bounded self-adjoint case relates singular sequences, the discrete spectrum and inversion on the complement of the kernel.
 
 ## Sources

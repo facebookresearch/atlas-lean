@@ -7,7 +7,7 @@ $$\tilde x \in x_0 + \mathcal{K}, \qquad \|x_* - \tilde x\|_A = \min_{x \in x_0 
 ## Depends on
 
 - [Projection method](projection-method.md)
-- [Energy norm](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/energy-norm.md)
+- [Energy norm](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/energy-norm.md)
 
 ## Sources
 
