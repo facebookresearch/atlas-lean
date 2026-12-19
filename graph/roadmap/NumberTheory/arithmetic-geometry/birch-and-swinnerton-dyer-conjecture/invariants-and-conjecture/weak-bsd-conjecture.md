@@ -21,6 +21,8 @@ This is an open conjecture (one of the Clay Millennium Prize Problems). Known pa
 
 The general case $\operatorname{ord}_{s = 1} L(E, s) \ge 2$ remains open.
 
+Wiles formulates the conjecture using an [incomplete $L$-series](incomplete-elliptic-curve-l-series.md), omitting the Euler factors at primes dividing twice the discriminant of the chosen Weierstrass cubic (introduction, PDF pp. 1–2). In that formulation, [central nonvanishing implies rank zero](rank-zero-from-central-nonvanishing.md). The [Gross–Zagier–Kolyvagin rank-one implication](../../rank-eq-one-of-simple-zero-l-series.md) covers the simple-zero case (Wiles, §2, PDF pp. 3–4).
+
 ## Depends on
 
 - [Mordell–Weil rank of an elliptic curve](../../mordell-weil-rank-of-an-elliptic-curve.md), for the algebraic rank $\operatorname{rk} E(\mathbb{Q})$
