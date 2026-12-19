@@ -6,6 +6,7 @@
 - [Epsilon characterization of approximate eigenvalues](is-approximate-eigenvalue-iff-forall-eps.md)
 - [Scalar shifts of a normal operator are normal](is-star-normal-smul-one-sub.md)
 - [Spectral values of a normal operator are approximate eigenvalues](is-approximate-eigenvalue-of-mem-spectru.md)
+- [Spectral spacing and norm averaging of bounded observables](spectral-spacing-and-norm-averaging-of-bounded-observables.md)
 - [Approximate eigenvalues lie in the spectrum](mem-spectrum-of-is-approximate-eigenvalu.md)
 - [Spectrum of a normal operator equals its approximate point spectrum](mem-spectrum-iff-is-approximate-eigenval.md)
 - [Weyl's criterion for self-adjoint operators](mem-spectrum-iff-is-approximate-eigenval-2.md)
