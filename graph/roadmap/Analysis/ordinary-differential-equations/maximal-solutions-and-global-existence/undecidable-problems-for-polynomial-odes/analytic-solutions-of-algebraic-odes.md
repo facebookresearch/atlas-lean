@@ -17,10 +17,12 @@ admit a real analytic solution $y$ on $[0, \infty)$? It remains undecidable when
 ## Proof depends on
 
 - [Nonnegativity, positivity and zeros of one-variable sine expressions are undecidable](../../../real-functions/undecidable-problems-for-elementary-functions/sign-and-zeros-of-one-variable-sine-terms.md)
+- [The arctangent satisfies an algebraic differential equation and tends to pi over two](arctangent-algebraic-differential-equation-limit.md)
 
 ## Expansion
 
-The idea of the proof is to take a function built from the sine function, as in Richardson's theorem, for which one cannot decide whether it is everywhere positive, and to show that its reciprocal satisfies an algebraic differential equation; the details of the encoding are in the source. A good expansion links a page for the closure of the class of differentially algebraic functions under the operations used. To avoid $\pi$ among the coefficients, Denef and Lipshitz used that $\tan^{-1} x$ satisfies an algebraic differential equation and tends to $\pi/2$ as $x \to +\infty$; Laczkovich's elimination of $\pi$ is an alternative.
+
+The reduction starts from a sine expression whose positivity is undecidable and uses an algebraic differential equation for its reciprocal. To avoid putting $\pi$ in the coefficients, Denef and Lipshitz use [the arctangent and its limit at positive infinity](arctangent-algebraic-differential-equation-limit.md). Laczkovich's method for eliminating $\pi$ is an alternative. The full reduction requires the closure steps for the sine expression and its reciprocal, the construction that uses the arctangent limit, and a precise account of the local-uniqueness restriction.
 
 ## Sources
 
