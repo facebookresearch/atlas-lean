@@ -26,8 +26,8 @@ is at most the product of their original second moments.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.35, p. 277, which asks for the mixed even-moment inequality
-at correlation 1/√(2r−1). The product estimate with possibly different functions and the zero-
-norm case are proved here. -/
+at correlation 1/√(2r−1). The source poses this as an exercise; the proof here combines the
+Hypercontractivity Theorem with the weighted AM–GM inequality. -/
 theorem mixed_noisy_score_moments {n r : ℕ} (hr : 0 < r) (f : Fin r → BoolCube n → ℝ) :
     let ρ := (sqrt (2*(r:ℝ)-1))⁻¹
     (𝔼 x, ∏ i, (boolNoiseOp ρ (f i) x)^2) ≤ ∏ i, (𝔼 x, (f i x)^2) := by
