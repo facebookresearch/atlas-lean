@@ -7,3 +7,4 @@ These pages describe inverse branches on evenly covered neighborhoods, their con
 - [A holomorphic cover of a simply connected base has one sheet](simply-connected-base.md)
 - [A holomorphic universal cover factors through another holomorphic cover](universal-cover-factors-through-another-cover.md)
 - [Holomorphic universal covers are equivalent over their common base](universal-covers-equivalent-over-the-base.md)
+- [A holomorphic right inverse of a covering map has closed image in the covering domain](closed-image-of-a-holomorphic-covering-section.md)
