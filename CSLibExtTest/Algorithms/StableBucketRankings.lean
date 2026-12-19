@@ -48,4 +48,37 @@ public theorem replacement :
     simpa only [p, show (S ∩ T).card = 1 by decide, show S.card = 2 by decide,
       show T.card = 2 by decide, Nat.cast_one, Nat.cast_ofNat, max_self] using H
 
+-- Importing-module use of the deletion rule: for any shared ranking, if the winner on the
+-- full menu survives the removal of server `2`, it still wins on `{0, 1}`.
+example (σ : Perm (Fin 3))
+    (h : (ranked σ).pick univ univ_nonempty ∈ ({0, 1} : Finset (Fin 3))) :
+    (ranked σ).pick {0, 1} (by decide) = (ranked σ).pick univ univ_nonempty :=
+  rank_stable σ univ {0, 1} univ_nonempty (by decide) (subset_univ _) h
+
+-- Constructing a concrete coupling of the uniform laws on `{0, 1}` and `{1, 2}`: mass `1/2`
+-- on the pair `(1, 1)` and `1/2` on `(0, 2)`; its trace is `1/2`.
+example :
+    let p (U : Finset (Fin 3)) (x : Fin 3) : ℝ := if x ∈ U then 1 / U.card else 0
+    let C : Fin 3 → Fin 3 → ℝ := fun i j ↦ if (i = 1 ∧ j = 1) ∨ (i = 0 ∧ j = 2) then 1/2 else 0
+    Couples (p {0, 1}) (p {1, 2}) C ∧ ∑ i, C i i = 1 / 2 := by
+  intro p C
+  refine ⟨⟨fun i j ↦ ?_, fun i ↦ ?_, fun j ↦ ?_⟩, ?_⟩
+  · dsimp only [C]; split_ifs <;> norm_num
+  · fin_cases i <;> simp [p, C]
+  · fin_cases j <;> simp [p, C]
+  · simp [C, Fin.sum_univ_three]
+
+-- Unpacking a coupling: its row and column sums are the prescribed marginals, so its total
+-- mass is the total mass of either marginal.
+example (u v : Fin 3 → ℝ) (C : Fin 3 → Fin 3 → ℝ) (hC : Couples u v C) :
+    ∑ i, u i = ∑ j, v j := by
+  obtain ⟨-, rows, cols⟩ := hC
+  simp_rw [← rows, ← cols]
+  exact Finset.sum_comm
+
+-- Diagonal mass is not agreement probability without normalisation: the zero matrix couples
+-- the zero marginals.
+example : Couples (fun _ : Fin 1 ↦ (0 : ℝ)) (fun _ ↦ 0) (fun _ _ ↦ 0) :=
+  ⟨fun _ _ ↦ le_rfl, fun _ ↦ by simp, fun _ ↦ by simp⟩
+
 end CslibTest.Algorithms.StableBucketRankings

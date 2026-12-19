@@ -48,7 +48,7 @@ There is no restriction on the new winner when the previous one has been removed
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, pp. 66–67, uses a static table. This stability condition is imposed here for a fixed key
 as the available buckets vary. -/
-public def Stable (c : Rule X) := ∀ (S T : Finset X) (hs : S.Nonempty) (ht : T.Nonempty),
+@[expose] public def Stable (c : Rule X) := ∀ (S T : Finset X) (hs : S.Nonempty) (ht : T.Nonempty),
   T ⊆ S → c.pick S hs ∈ T → c.pick T ht = c.pick S hs
 
 /-- **First available server in a ranking.**
@@ -159,7 +159,15 @@ private theorem least (σ : Perm X) (S : Finset X) (hs : S.Nonempty) (a : X) :
     intro y hy; obtain ⟨x, hx, rfl⟩ := mem_image.mp hy; exact h x hx
 
 omit [Fintype X] in
-private theorem rank_stable (σ : Perm X) : Stable (ranked σ) := by
+/-- **A ranking is deletion consistent.**
+For every permutation $σ$ of a linearly ordered server universe, the rule `ranked σ` (choose the
+server of least permuted rank) is stable: for nonempty menus $T⊆S$, if the winner in $S$ belongs
+to $T$, it is also the winner in $T$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.3, pp. 66–67, concerns fixed buckets. This stability of ranking rules for changing menus is
+proved here. -/
+public theorem rank_stable (σ : Perm X) : Stable (ranked σ) := by
   intro S T hs ht sub ha; apply (least ..).mpr
   exact ⟨ha, fun x hx ↦ ((least ..).mp rfl).2 x (sub hx)⟩
 
@@ -235,13 +243,17 @@ public theorem churn (S T : Finset X) (h : S.Nonempty) (k : T.Nonempty) :
   rw [← he, card_compl, Nat.cast_sub (card_le_univ _), sub_div, div_self (by positivity)]
 
 /-- **Coupling with prescribed marginals.**
-A nonnegative real matrix gives paired old and new winners on a finite universe. Its row
-and column sums must be the prescribed one-server probabilities. Agreement is its trace.
+For real functions $u,v$ on a finite universe, a real matrix $C$ couples them when every entry
+is nonnegative, each row sum $\sum_j C_{ij}$ equals $u_i$ and each column sum $\sum_i C_{ij}$
+equals $v_j$. No normalisation is required: for instance $u=v=0$ and $C=0$ satisfy it. When $u$
+and $v$ are probability vectors (nonnegative, total mass one), $C$ is a joint law of the old and
+new winners with these marginals and its trace $\sum_i C_{ii}$ is the probability that they
+agree; in general the trace is only the diagonal mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.3, pp. 66–67, treats static hashing. This comparison allows any joint reassignment having
 the required marginals, not just stable rankings. -/
-public def Couples (u v : X → ℝ) (C : X → X → ℝ) : Prop :=
+@[expose] public def Couples (u v : X → ℝ) (C : X → X → ℝ) : Prop :=
   (∀ i j, 0 ≤ C i j) ∧ (∀ i, ∑ j, C i j = u i) ∧ (∀ j, ∑ i, C i j = v j)
 
 omit [LinearOrder X] in
