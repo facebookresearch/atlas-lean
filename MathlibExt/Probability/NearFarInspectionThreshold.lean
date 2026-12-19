@@ -29,11 +29,13 @@ open Filter Finset Topology
 private noncomputable def hat (l k : ℕ) : ℝ := max 0 (1-(k:ℝ)/l)
 
 /-- **One-sided survival counts from a uniformly located inspection in a random interval.**
-The length distribution here is that of the interval *seen by the inspection*, already
-weighted by length. Conditional on a positive length $l$, an inspected slot is uniform
-among its $l$ positions. Either side contains at least $k$ slots with marginal probability
-$(1-k/l)_+$. Allow countably many length types and require a finite inspected length
-moment of the indicated integer order. At order zero this adds nothing to normalization.
+`feasible h f` holds when there are weights $w_i\ge0$ ($i\in\mathbb N$) with $\sum_i w_i=1$
+and positive integer lengths $l_i$ with $\sum_i w_i l_i^h<\infty$ such that
+$f(k)=\sum_i w_i\max(0,1-k/l_i)$ for every $k\in\mathbb N$. Here $h$ is the order of the length
+moment, and $f(k)$ is the probability that a given side of the inspected slot holds at least
+$k$ slots: the weights describe the length of the interval seen by the inspection, already
+weighted by length, and given length $l$ the inspected slot is uniform among its $l$
+positions. At order zero the moment condition adds nothing to normalization.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan models sampling from finite uniform seeds. The uniformly
@@ -210,18 +212,17 @@ private theorem counter {h : ℕ} {a : ℝ} (ap : 0 < a) (ao : a < 1) (low : (2 
     rw [f,g,←mul_assoc,←mul_assoc,scale]; ring
 
 /-- **A length moment determines the sharp reporting threshold for a hidden inspection side.**
-At a uniform slot in an interval, report the larger of the elapsed and remaining slot
-counts with probability $q$, and otherwise report the smaller. The label of the choice
-is hidden. Assume $0<q<1/2$ and a finite moment of order $h$ of the *inspected* length.
-All integer report tails determine the one-sided tail for every such length mixture
-exactly when $2q(1+2^h)≥1$, including equality. The near-side tail is $f(2k)$; by
-inclusion-exclusion the far-side tail is $2f(k)-f(2k)$. Below the cutoff two genuine
-length mixtures with the required moment agree on every report but have different
-one-sided tails. The ambiguity uses unbounded lengths, not an arbitrary signed solution.
+Let $h\in\mathbb N$ and $0<q<1/2$. Let $f$ and $g$ be one-sided tails satisfying `feasible h`.
+At a uniform slot in an interval, report the larger of the elapsed and remaining slot counts
+with probability $q$, and otherwise the smaller, without saying which. The report is at least
+$k$ with probability $2qf(k)+(1-2q)f(2k)$ under $f$, and likewise under $g$. For all such $f$
+and $g$, equality of these report tails for every $k\in\mathbb N$ forces $f=g$ if and only if
+$1\le 2q(1+2^h)$. So below this cutoff some two such tails $f\ne g$ have equal report tails.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan discusses sampling with finite uniform seeds. The near/far
 observation formula and moment-dependent sharp identifiability threshold are local. -/
+-- Below the cutoff, the ambiguous pair built in the proof uses unbounded lengths.
 theorem threshold (h : ℕ) (q : ℝ) (pos : 0 < q) (minority : q < 1 / 2) :
     (∀ f g : ℕ → ℝ,feasible h f → feasible h g →
       (∀ k,2*q*f k+(1-2*q)*f (2*k)=2*q*g k+(1-2*q)*g (2*k)) → f=g) ↔
