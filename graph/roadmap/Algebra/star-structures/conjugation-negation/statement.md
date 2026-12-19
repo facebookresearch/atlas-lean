@@ -1,4 +1,4 @@
-# Conjugation with argument reversal — definition
+# Conjugation-negation — definition
 
 Let $G$ be an additive group, let $R$ be a commutative semiring with an additive, product-reversing involution $r\mapsto r^*$, and let $f:G\to R$. Conjugation-negation sends $f$ to the function on $G$ whose value at $x$ is $f(-x)^*$.
 
