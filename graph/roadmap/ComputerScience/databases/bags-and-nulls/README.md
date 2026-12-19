@@ -13,7 +13,7 @@
 - [Conditional tables are a strong representation system for relational algebra](conditional-tables-are-a-strong-representation-system.md)
 - [Codd tables are a weak representation system exactly up to selection and projection](codd-tables-weak-representation-system-for-selection-projection.md)
 - [Possible-answer membership over Codd tables is NP-complete](possible-answer-membership-over-codd-tables-is-np-complete.md)
-- [Repairs and consistent query answering under primary keys](repairs-and-consistent-query-answering-under-primary-keys.md)
+- [Consistent query answering under primary keys](consistent-query-answering-under-primary-keys/README.md)
 - [Grouping and aggregation semantics](grouping-and-aggregation-semantics.md)
 - [Naive evaluation computes certain answers for UCQs](naive-evaluation-computes-certain-answers-for-ucqs.md)
 - [SQL nulls and three-valued logic](sql-nulls-and-three-valued-logic.md)
