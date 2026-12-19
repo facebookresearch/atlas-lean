@@ -95,14 +95,14 @@ explicit legality checking and the empty-trace convention are defined here. -/
 For a deterministic automaton and input word $w$, acceptance with every state visited is
 equivalent to existence of a locally checked covering annotation projecting onto $w$. Whenever
 such an annotation exists it is unique. The convention counts the initial visit before the
-first symbol, so an accepting singleton automaton covers its state even on empty input.
+first symbol.
 
 Source: Hopcroft, Motwani and Ullman, *Introduction to Automata Theory, Languages, and
 Computation*, third edition, Pearson New International Edition, §4.2, Example 4.17 and
 Figure 4.7, pp. 144–147, <https://pearson.de/media/muster/ext/9781292056166.pdf>
 (publisher sample, PDF dated February 2024).
 The figure projects legal covering transitions onto their inputs. The existence-and-uniqueness
-refinement, including the singleton empty trace, is proved here. -/
+refinement is proved here. -/
 theorem projection (w : List A) :
     (w ∈ covering M ↔ ∃ t ∈ annotated M, t.map (fun e => e.2.1) = w) ∧
     (w ∈ covering M ↔ ∃! t, t ∈ annotated M ∧ t.map (fun e => e.2.1) = w) := by
@@ -167,17 +167,18 @@ private theorem check_spec [DecidableEq Q] (q : Option Q) (t : List (Tag A Q)) :
       split <;> simp_all [linked]; grind
 
 /-- **Regularity before and after erasing state annotations.**
-Given a DFA on $m$ states with decidable state equality, the covering language and its checked
-annotated language are both regular. The direct covering monitor has $m2^m$ possible register
-values (not necessarily reachable or minimal). An annotation checker can reject an invalid
-start, a broken adjacent join or an illegal transition even if the erased word is accepted.
+Given a DFA on $m$ states with decidable state equality, the monitor accepts exactly the
+covering language, and the covering language and its checked annotated language are both
+regular. The direct covering monitor has $m2^m$ possible register values (not necessarily
+reachable or minimal).
 
 Source: Hopcroft, Motwani and Ullman, *Introduction to Automata Theory, Languages, and
 Computation*, third edition, Pearson New International Edition, §4.2, Example 4.17 and
 Figure 4.7, pp. 144–147, <https://pearson.de/media/muster/ext/9781292056166.pdf>
 (publisher sample, PDF dated February 2024).
-The book proves regularity of the covering language and the restricted annotated language. The
-state bound $m2^m$ for this unminimized monitor and the all-triples checker are proved here. -/
+The equality of the monitor's language with the covering language, and the count $m2^m$ of its
+state type, are derived here; the source proves regularity of the covering language and of the
+annotated language over transition symbols. -/
 theorem regular_and_size [Fintype Q] [DecidableEq Q] :
     (monitor M).accepts = covering M ∧ (annotated M).IsRegular ∧ (covering M).IsRegular ∧
       Fintype.card (Q × Finset Q) = Fintype.card Q * 2 ^ Fintype.card Q := by
