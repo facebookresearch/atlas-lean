@@ -242,7 +242,7 @@ private theorem safe_le {q n w} (T : ℕ) (s : State q n w) (h : safe T s) :
 
 /-- **Initial simulator state for a $T$-move alternating run.**
 Use $2T+1$ blank binary work cells and begin at their center, with the input head at zero.
-No branch of at most $T$ moves can reach beyond this work window. Initialize the stack empty.
+This leaves $T$ cells on each side of the starting cell. Initialize the stack empty.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §5.3–5.3.1, pp. 95–96, Theorem 5.12,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -262,17 +262,17 @@ transitions in this implementation. -/
 @[no_expose] def afterTicks {q n} (M : Machine q) (x : Vector Bool n) (T j : ℕ) :=
   ticks (step M x) j (initial M n T)
 
-/-- **An alternating polynomial-time run has a deterministic polynomial-workspace evaluator.**
-The simulator reaches the empty-stack verdict of the bounded alternating computation in at most
-$3\cdot2^T-2$ stack transitions. At *every* tick its state fits in
-$(T+1)(5T+q+n+8)$ bits on input length $n$ with $q$ control states. The time bound counts
-stack macros (including a configuration copy), not unit tape steps. Polynomial space, not
-polynomial deterministic time, is the consequence. The stop clock is an external observation
-bound; a simulator can stop at the empty-stack verdict instead of storing it.
+/-- **Time and space bounds for the clocked verdict of the stack simulator.**
+Let $c$ be the start configuration. From its initial state, the simulator reaches an
+empty-stack state carrying the clocked verdict `accepts M x T c` after at most $3\cdot2^T-2$
+stack transitions. At *every* tick its state fits in $(T+1)(5T+q+n+8)$ bits on input length
+$n$ with $q$ control states. The time bound counts stack macros (including a configuration
+copy), not unit tape steps.
 
 Source: Arora–Barak, 8 January 2007 joint draft, §5.3.1, Theorem 5.12 and the AP-to-PSPACE
-direction of its proof, p. 96, <https://theory.cs.princeton.edu/complexity/book.pdf>. This
-verifies that direction for this local model, not a canonical machine-class equality. -/
+direction of its proof, p. 96, <https://theory.cs.princeton.edu/complexity/book.pdf>. The
+source evaluates bounded alternating computations recursively; the time and space bounds of
+this stack simulator are proved here. -/
 theorem simulate {q n} (M : Machine q) (x : Vector Bool n) (T : ℕ) :
     let c : Config q n (2*T) := (M.start,0,⟨T,by omega⟩,Vector.replicate _ false)
     (∃ j, j+2 ≤ 3*2^T ∧ afterTicks M x T j = (.inl (accepts M x T c),[])) ∧
@@ -356,7 +356,7 @@ private theorem time_correct {q n w} (M : Machine q) (x : Vector Bool n) (d : �
 If all source branches halt within the horizon, the designated simulator state at exactly
 $3\,2^T-2$ macrosteps has an empty stack and a Boolean verdict. It is true iff the start has
 a finite accepting proof tree. Thus the artificial false verdict for a live timeout has no
-effect under the time promise. The simulator may instead stop on its first such final state.
+effect under the time promise.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §5.3–5.3.1, pp. 95–96, Theorem 5.12,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
