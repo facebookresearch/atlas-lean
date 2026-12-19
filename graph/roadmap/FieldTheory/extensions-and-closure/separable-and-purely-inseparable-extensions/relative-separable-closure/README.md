@@ -4,7 +4,7 @@ For an extension $E/F$, its relative separable closure is the intermediate field
 
 ## Idea
 
-Membership is decided one element at a time using its minimal polynomial; all arithmetic on accepted elements is inherited from the ambient extension.
+In characteristic $p>0$, consider an element outside the base with minimal polynomial $X^p-a$. The derivative is zero, so the polynomial is not coprime to its derivative. Such an element is algebraic but is [excluded from the relative separable closure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/PurelyInseparable/PerfectClosure.lean#L125 "separableClosure_inf_perfectClosure").
 
 ## Statements
 

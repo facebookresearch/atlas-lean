@@ -4,7 +4,7 @@ Let $K$ be a commutative ring and $L$ a ring with a $K$-algebra structure. Put $
 
 ## Idea
 
-Individual elements may require different numbers of powering steps. The question here is whether a single number works for the entire algebra.
+For $e=0$ there is no powering step: the test asks whether every element is already in the image of the base. Larger exponents allow elements to enter the image later, but require one bound that works for them all.
 
 ## Statements
 

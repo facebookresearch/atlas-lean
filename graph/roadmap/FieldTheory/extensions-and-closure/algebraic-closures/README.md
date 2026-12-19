@@ -7,5 +7,5 @@ Algebraically closed fields, existence and classification of algebraic closures,
 - [Embeddings of a countable field into an uncountable algebraically closed field differ by an automorphism](exists-ring-equiv-comp-eq-of-countable.md)
 - [Every field has an algebraic closure](algebraic-closure-existence.md)
 - [Equinumerous uncountable algebraically closed fields of characteristic zero are isomorphic](equinumerous-uncountable-algebraically-closed-fi/README.md)
-- [Nonnegative elements admit nth roots](nonnegative-elements-admit-nth-roots/README.md)
+- [Nonnegative elements in a real closed ordered field have roots of every positive integer order](nonnegative-elements-in-a-real-closed-ordered-fi/README.md)
 - [Partially defined field embeddings](partially-defined-field-embeddings/README.md)

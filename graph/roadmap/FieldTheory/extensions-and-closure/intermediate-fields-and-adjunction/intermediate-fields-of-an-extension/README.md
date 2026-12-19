@@ -4,7 +4,7 @@ Let $L/K$ be a field extension. An intermediate field consists of a $K$-subalgeb
 
 ## Idea
 
-Think of testing a proposed carrier inside the larger field: one uses the ambient operations rather than inventing multiplication or inversion for its elements.
+Inside the rational function field $K(t)$, the polynomial ring $K[t]$ contains the constants and is closed under sums and products. It is not an intermediate field: it contains $t$ but not $1/t$.
 
 ## Statements
 
@@ -12,4 +12,4 @@ Think of testing a proposed carrier inside the larger field: one uses the ambien
 
 ## In Mathlib
 
-- [Transport an intermediate field along the upper map of a field tower](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IntermediateField/ExtendRight.lean#L47 "IntermediateField.extendRight")
+- [Transport an intermediate field along the upper map of a field tower](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IntermediateField/ExtendRight.lean#L47 "IntermediateField.extendRight") — uses the same intermediate field farther up a tower by taking its image under the upper field embedding.

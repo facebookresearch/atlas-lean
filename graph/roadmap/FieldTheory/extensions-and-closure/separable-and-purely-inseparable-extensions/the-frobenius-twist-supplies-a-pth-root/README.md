@@ -4,7 +4,7 @@ Let $k$ be a field of exponential characteristic $p$, meaning $p=1$ in character
 
 ## Idea
 
-Keep the two copies of the underlying field apart. The root map uses the same underlying element, while the algebra map on the other side uses Frobenius.
+An element $x$ can play two roles in the copied field: as a copied element it still has value $x$, but as a scalar from the base it has value $x^p$. This is why the power on one side matches the structure map on the other.
 
 ## Statements
 

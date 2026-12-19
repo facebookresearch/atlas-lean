@@ -12,4 +12,4 @@ The root must lie in the given field. Compare this with constructing a larger fi
 
 ## In Mathlib
 
-- [Roots of unity when the order is nonzero in the separably closed field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RootsOfUnity/AlgebraicallyClosed.lean#L29 "IsSepClosed.hasEnoughRootsOfUnity")
+- [Roots of unity when the order is nonzero in the separably closed field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/RootsOfUnity/AlgebraicallyClosed.lean#L29 "IsSepClosed.hasEnoughRootsOfUnity") — applies the separably closed field’s splitting property to roots of unity: if the image of $n$ in the field is nonzero, then $X^n-1$ is [separable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Separable.lean#L411 "Polynomial.separable_X_pow_sub_C").

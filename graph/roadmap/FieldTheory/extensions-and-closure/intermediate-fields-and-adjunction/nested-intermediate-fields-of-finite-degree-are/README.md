@@ -1,4 +1,4 @@
-# Degrees detect equality of nested intermediate fields
+# Nested intermediate fields of finite degree are equal exactly when their degrees agree
 
 Let $F$ and $E$ be intermediate fields of a field extension $L/K$, with $F\subseteq E$. Suppose $E$ is finite-dimensional over $K$. Then $F=E$ if and only if $[F:K]=[E:K]$, where the degrees are vector-space dimensions over $K$. No finiteness assumption on $L/K$ is required.
 

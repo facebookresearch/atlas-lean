@@ -4,7 +4,7 @@ Let $K$ and $L$ be fields with a specified $K$-algebra structure on $L$, and let
 
 ## Idea
 
-Splitting alone does not test the size of the extension: the definition also asks whether the roots generate the whole algebra.
+For $f=X-1$ the root already belongs to $K$. Although $f$ also splits in every larger field, that root generates only $K$; the larger field is not needed to split $f$.
 
 ## Statements
 

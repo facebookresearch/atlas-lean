@@ -4,7 +4,7 @@ For two extensions $E/F$ and $K/F$, a partial lift into $K$ consists of an inter
 
 ## Idea
 
-A partial embedding records both the map and how much of the source field is available to it; extending the domain is part of extending the lift.
+A lift can start on the base field. To extend it across a new algebraic element, one must choose an image that respects the polynomial relations already fixed by the map on the smaller domain.
 
 ## Statements
 
