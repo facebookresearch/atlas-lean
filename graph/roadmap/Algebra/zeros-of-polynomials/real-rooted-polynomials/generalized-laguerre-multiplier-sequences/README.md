@@ -16,6 +16,7 @@ A diagonal operator scales each member of the generalized Laguerre basis by a pr
 - [Proper position of two real polynomials](proper-position-in-one-variable.md)
 - [The Hermite–Biehler test for proper position](hermite-biehler-for-proper-position.md)
 - [The symbol test for preservation of real zeros](symbol-test-for-real-zero-preservers.md)
+- [No internal gap in a classical multiplier sequence](support-of-classical-multipliers.md)
 - [No internal gap in the support of a Laguerre preserver](support-of-laguerre-preservers.md)
 
 ## Calculating the symbol
