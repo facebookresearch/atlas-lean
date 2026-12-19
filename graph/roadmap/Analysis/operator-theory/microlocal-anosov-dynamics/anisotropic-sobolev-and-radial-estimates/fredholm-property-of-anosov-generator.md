@@ -17,11 +17,7 @@ $$
 
 ## Expansion
 
-A complete expansion of this theorem should supply:
-
-- **Semigroup bound on $H^{sG}$:** prove that $\varphi_{-t}^*$ ($t \ge 0$) forms a strongly continuous semigroup on $H^{sG}(M; \mathcal{E})$ with exponential norm bound $\|\varphi_{-t}^*\|_{H^{sG}} \le C e^{C_1 t}$ via Egorov conjugation using that $H_p G$ is bounded above on $\{|\xi| \ge 1\}$ (from $H_p m \le 0$ and boundedness of $H_p \log|\xi|$), giving invertibility for $\operatorname{Im}\lambda > C_1$.
-- **Closed range and finite-dimensional kernel/cokernel:** apply the global a priori estimate for $\mathbf{P} - \lambda$ and $\mathbf{P}^* - \bar{\lambda}$ together with compact embedding $H^{sG} \hookrightarrow H^{-N}$ to establish Fredholmness and index $0$ on $\Omega_{C_0}$.
-- **Analytic Fredholm Theorem:** apply the Analytic Fredholm Theorem to the holomorphic index-$0$ Fredholm family $\mathbf{P} - \lambda$ on the connected domain $\Omega_{C_0}$ to obtain the meromorphic inverse with finite-rank poles.
+For the pullback on differential forms, the absorbed inverse supplies an invertible comparison operator: at fixed semiclassical scale the absorber is smoothing, so removing it is a compact perturbation and preserves the Fredholm index. The forward Laplace identity gives high-half-plane injectivity in an ordinary negative-order Sobolev space; index zero then yields surjectivity. For a general smooth bundle lift, supply the corresponding propagation and adjoint estimates and the high-half-plane inverse, and complete the index-zero and analytic Fredholm arguments on the fixed graph domain.
 
 ## Depends on
 
@@ -34,6 +30,8 @@ A complete expansion of this theorem should supply:
 - [Duality and compact inclusions of anisotropic Sobolev spaces](dual-anisotropic-sobolev-pairing.md)
 - [Atkinson's compact-parametrix characterization](../../compact-and-fredholm/atkinson-compact-parametrix.md)
 - [Fredholm index is constant on preconnected families](../../compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/index-eq-of-preconnected.md)
+- [Invertibility of the semiclassically absorbed Anosov generator](invertibility-of-semiclassically-absorbed-anosov-generator.md)
+- [High-half-plane injectivity of the Anosov generator](high-half-plane-injectivity-of-anosov-generator.md)
 
 ## Sources
 
