@@ -8,3 +8,4 @@ The error of the composite trapezoidal rule for a function holomorphic on a stri
 - [Horizontal-edge bound for the trapezoidal error](horizontal-edge-bound-for-the-trapezoidal-error.md)
 - [Endpoint mismatch on a complex strip](endpoint-mismatch-on-a-complex-strip.md)
 - [Vertical-edge identity for the trapezoidal error](vertical-edge-identity-for-the-trapezoidal-error.md)
+- [Unit shift of the trapezoidal contour kernel](unit-shift-of-the-trapezoidal-contour-kernel.md)
