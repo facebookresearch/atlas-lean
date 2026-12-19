@@ -24,10 +24,13 @@ Both averages are on the same ball. No global integrability or boundary conditio
 - [Shifted superlevel bound from a half-volume zero set](shifted-superlevel-bound-from-a-half-volume-zero-set.md): for each $j\in\mathbb Z$ clip $2^{1-j}v-1$ to $[0,1]$, obtaining $v_j$. Take $a=(v_j)_B$ and $\lambda=1/2$. On $A_j=\{2^j<v\le2^{j+1}\}\cap B$ the clipped value is one; the shifted strict superlevel then has threshold $1/4$.
 - [Ball mean oscillation bounded by the gradient potential](ball-mean-oscillation-bounded-by-the-gradient-potential.md): put $q=n/(n-1)$. The potential bound for $v_j$, Remark 5.23(2), and the weak maximal estimate give $|A_j|\le C(n)2^{-jq}(\int_{A_{j-1}}|\nabla v|)^q$. Since $v\le2^{j+1}$ on $A_j$, the integral of $v^q$ over $B$ is **at most** $\sum_j2^{(j+1)q}|A_j|$. The strips are disjoint, and the sum of the $q$-th powers of their gradient masses is bounded by the $q$-th power of the total mass.
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): combine the estimates for the two median parts and replace the median by the mean, using that the absolute difference of the two centers is bounded by the mean absolute deviation from the median.
+- [Weak gradient of a dyadic Sobolev clip](weak-gradient-of-a-dyadic-sobolev-clip.md): the clipped gradient has magnitude $2^{1-j}|\nabla v|$ on the preceding strip and vanishes almost everywhere outside it.
+- [Endpoint measure bound for a dyadic strip on a ball](endpoint-measure-bound-for-a-dyadic-strip-on-a-ball.md): the weak maximal estimate at the shifted threshold $1/4$ bounds each strip by the preceding strip's gradient mass to the power $n/(n-1)$, with the dyadic scaling factor.
 
 ## Expansion
 
-Supply the endpoint maximal estimate for the clipped functions and the localized weak-derivative identity on adjacent dyadic strips used in Theorem 5.28, pp. 138–139.
+
+The dyadic clip identity and the endpoint strip estimate supply the gradient localization and weak maximal steps in the proof of Theorem 5.28. Justify the passage from smooth functions to local $W^{1,1}$ data in the same-ball gradient potential estimate (Kinnunen, §5.3, Remark 5.23(1), pp. 134–135).
 
 ## Sources
 
