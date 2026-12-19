@@ -58,8 +58,9 @@ budgets, sums take their maximum, and exponentiation multiplies by the given exp
 Cancellation is allowed, so this need not be the actual degree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.5(2), p. 42, asks to reduce formulas to one variable. This bound on formal
-degrees supplies a radix without expanding the input formula. -/
+§2.5, Problem 2.5(2), p. 42, asks to reduce formulas to one variable. By `budget_ok` the
+budget bounds the total degree of the formal polynomial, so it supplies a radix without
+expanding the input formula. -/
 @[expose] public def Expr.budget : Expr F I → ℕ
   | .const _ => 0 | .var _ => 1 | .add f g => max f.budget g.budget
   | .mul f g => f.budget + g.budget | .pow f e => e * f.budget
@@ -69,8 +70,8 @@ $i$ to $X^{B^i}$. The output has one variable and retains all original internal 
 The map computes exponents but never expands a power into a string of multiplications.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.5(2), p. 42, asks for a deterministic reduction. The explicit syntax
-transformation and its exponent-box certificate are provided here. -/
+§2.5, Problem 2.5(2), p. 42, asks for a deterministic reduction. Here the reduction is an
+explicit syntax map; `reduction` proves that it preserves nonzeroness and bounds the degree. -/
 @[expose] public def Expr.pack (B : ℕ) : Expr F (Fin n) → Expr F Unit
   | .const a => .const a | .var i => .pow (.var ()) (B ^ i.val)
   | .add f g => .add (f.pack B) (g.pack B) | .mul f g => .mul (f.pack B) (g.pack B)
@@ -87,10 +88,18 @@ private theorem subst_eq (f : Expr F (Fin n)) (B : ℕ) :
     substHom F n B (formal f) = uni (f.pack B) := by
   induction f <;> simp_all [substHom, formal, uni, Expr.eval, Expr.pack]
 
-private theorem budget_ok (f : Expr F (Fin n)) : (formal f).totalDegree ≤ f.budget := by
+/-- **The budget bounds the formal degree.** For any field $F$ and formula $f$ in $n$
+variables, the total degree of the formal polynomial of $f$ (its evaluation in
+`MvPolynomial (Fin n) F`) is at most `f.budget`.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §2.5,
+Problem 2.5(2), p. 42, asks to reduce formulas to one variable. This degree bound for the
+syntactic budget is derived here. -/
+public theorem budget_ok (f : Expr F (Fin n)) :
+    (f.eval MvPolynomial.C MvPolynomial.X).totalDegree ≤ f.budget := by
   induction f with
-  | const a => simp [formal, Expr.eval, Expr.budget]
-  | var i => simp [formal, Expr.eval, Expr.budget]
+  | const a => simp [Expr.eval, Expr.budget]
+  | var i => simp [Expr.eval, Expr.budget]
   | add f g hf hg => exact (MvPolynomial.totalDegree_add _ _).trans (max_le_max hf hg)
   | mul f g hf hg => exact (MvPolynomial.totalDegree_mul _ _).trans (Nat.add_le_add hf hg)
   | pow f e hf => exact (MvPolynomial.totalDegree_pow _ _).trans (Nat.mul_le_mul_left _ hf)
@@ -241,8 +250,9 @@ public theorem bad_irreducibles [DecidableEq F] (f : Expr F Unit) (S : Finset F[
   simpa [mul_comm] using sum_le_sum (fun g hg ↦ (hT g hg).2.2)
 
 /-- **Fixed-degree monic sampling.** Over a field $F$, a seed of $d$ field elements gives
-$X^d$ minus the polynomial of degree below $d$ with those coefficients. This parametrizes
-monic degree-$d$ moduli, not all degree-at-most-$d$ polynomials and not just irreducibles.
+$X^d$ minus the polynomial of degree below $d$ with those coefficients. By `modulus_spec`
+the result is monic of degree exactly $d$; it is not an arbitrary polynomial of degree at most
+$d$, and it need not be irreducible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.5(1), p. 42, samples a bounded-degree polynomial. Here the leading coefficient is
@@ -250,7 +260,13 @@ fixed and only the lower coefficients are sampled. -/
 public noncomputable def modulus {d : ℕ} (a : Fin d → F) : F[X] :=
   X ^ d - ((degreeLTEquiv F d).symm a).val
 
-private theorem modulus_spec {d : ℕ} (a : Fin d → F) :
+/-- **The sampled modulus is monic of degree $d$.** Over a field $F$, for every seed
+$a$ of $d$ field elements, `modulus a` is monic and has natural degree exactly $d$.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §2.5,
+Problem 2.5(1), p. 42, samples a bounded-degree polynomial. This property of the fixed-degree
+monic sampler is derived here. -/
+public theorem modulus_spec {d : ℕ} (a : Fin d → F) :
     (modulus a).Monic ∧ (modulus a).natDegree = d := by
   have h := mem_degreeLT.mp ((degreeLTEquiv F d).symm a).property
   have h' : (-((degreeLTEquiv F d).symm a).val).degree < d := by simpa using h
