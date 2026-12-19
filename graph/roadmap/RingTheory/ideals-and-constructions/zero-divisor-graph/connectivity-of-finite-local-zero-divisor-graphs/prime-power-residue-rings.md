@@ -19,10 +19,12 @@ The numerical statement concerns the graph on **nonzero** zero divisors and the 
 - [One annihilator witness forces equality of the cut parameters](annihilator-witness.md)
 - [The annihilator count for a finite local ring](common-annihilator.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [An annihilator witness in a local principal ideal ring](principal-ideal-ring-annihilator-witness.md)
 
 ## Expansion
 
-The maximal ideal in the residue ring is principal, so its generator supplies the annihilator witness. The remaining arithmetic is the count of the nonzero multiples of $p^{n-1}$ modulo $p^n$.
+
+The principal ideal ring lemma supplies the annihilator witness used in the cut-parameter equality criterion. For $R=\mathbb Z/p^n\mathbb Z$, the remaining steps are to identify the maximal ideal and count the nonzero elements of its annihilator.
 
 ## Sources
 
