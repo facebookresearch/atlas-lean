@@ -17,14 +17,15 @@ public import Mathlib.Probability.HasLaw
 /-!
 # Limit theorems for the spatial mutation model with increasing rates
 
-The six limit theorems of Chao and Schweinsberg for the model of
+Five limit theorems of Chao and Schweinsberg for the model of
 `Domains.Biology.CancerGenomics.SpatialMutationModel`: cells on the torus of volume `N`,
 independent Poisson mutation processes of rates `μ_i` per unit volume (`IsSpatialMutationModel`),
 mutant balls growing at speed `α`, and asymptotically increasing rates
 `μ_1 ≲ μ_2 ≲ ⋯` (`AsympIncreasing`). All limits are taken as `N → ∞`.
 
-* **Slow mutation** (Theorem 1): if `μ_1 ≪ α / N^{(d+1)/d}` and `μ_i / μ_1 → c_i ∈ (0, ∞]`,
-  then `N μ_1 σ_k` converges in distribution to a sum of independent exponential variables.
+The slow-mutation limit (Theorem 1) is proved in
+`Domains.Biology.CancerGenomics.SpatialMutationSlow`.
+
 * **Fast later mutations** (Theorem 2): if `μ_1 ≫ α / N^{(d+1)/d}` and
   `μ_2 ≫ (N μ_1)^{d+1} / α^d`, then `N μ_1 σ_k` converges in distribution to `Exp(1)`.
 * **Nucleation** (Theorem 3) and **mixed** (Theorem 4) regimes: `P(σ_k > β_k t)` and
@@ -46,31 +47,6 @@ open Domains.Biology.CancerGenomics.SpatialMutationModel
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.SpatialMutationModelWanted
-
-/-- **Waiting time for `k` mutations under slow mutation** (Theorem 1 of the source). Let
-`d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial mutation
-model under the probability measure `P` (`IsSpatialMutationModel`) whose rates increase
-asymptotically (`AsympIncreasing`, equation (2)), and let `μ_1 ≪ α / N^{(d+1)/d}`. Let `k ∈ ℕ`
-and `c i ∈ (0, ∞]` with `μ_i / μ_1 → c i` for every `i ∈ {1, …, k}`. Let `W 1, …, W k` be
-independent random variables under a probability measure `P'`, `W i` exponential of rate
-`c i` (`expMeasure`) when `c i < ∞` and `W i = 0` when `c i = ∞`. Then `N μ_1 σ_k` converges in
-distribution to `W 1 + ⋯ + W k`.
-
-Source: B. Chao and J. Schweinsberg, "A spatial mutation model with increasing mutation rates",
-J. Appl. Probab. 60(4) (2023) 1157–1180 (arXiv:2108.09590v1), Theorem 1. -/
-theorem_wanted tendstoInDistribution_waitingTime_slow {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} (hd : 1 ≤ d) {α : ℕ → ℝ}
-    (hα : ∀ N, 0 < α N) {μ : ℕ → ℕ → ℝ} (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
-    {η : ℕ → ℕ → Ω → Measure (SpaceTime d)} (hM : IsSpatialMutationModel P d μ η)
-    (hinc : AsympIncreasing μ) (hslow : MuchLess (fun N => μ N 1) (fillingThreshold d α))
-    {k : ℕ} {c : ℕ → ℝ≥0∞} (hc : ∀ i ∈ Finset.Icc 1 k, 0 < c i ∧
-      Tendsto (fun N => ENNReal.ofReal (μ N i / μ N 1)) atTop (𝓝 (c i)))
-    {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
-    {W : ℕ → Ω' → ℝ} (hWind : iIndepFun (fun i : Finset.Icc 1 k => W i) P')
-    (hWexp : ∀ i ∈ Finset.Icc 1 k, c i ≠ ⊤ → HasLaw (W i) (expMeasure (c i).toReal) P')
-    (hWzero : ∀ i ∈ Finset.Icc 1 k, c i = ⊤ → W i = 0) :
-    TendstoInDistribution (fun (N : ℕ) ω => (N : ℝ) * μ N 1 * waitingTime α η N k ω) atTop
-      (fun ω' => ∑ i ∈ Finset.Icc 1 k, W i ω') (fun _ => P) P'
 
 /-- **Waiting time for `k` mutations when later mutations are fast** (Theorem 2 of the source).
 Let `d ≥ 1`, let `α N > 0` and `μ N i > 0` for all `N` and all `i ≥ 1`, let `η` be a spatial
