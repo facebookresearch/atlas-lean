@@ -8,7 +8,7 @@ The appended minor has only one index position, with row index $m$ and column in
 
 ## Depends on
 
-- [The straightening law for standard bitableaux](straightening-law.md), for the order on minors and the definition of a standard bitableau.
+- [The straightening law for standard bitableaux](straightening-standard-products.md), for the order on minors and the definition of a standard bitableau.
 
 ## Sources
 

@@ -24,7 +24,7 @@ The straightening law gives a basis of $R$ consisting of standard bitableaux, re
 
 ## Proof depends on
 
-- [The straightening law for standard bitableaux](straightening-law.md)
+- [The straightening law for standard bitableaux](straightening-standard-products.md)
 - [Straightening does not decrease shape](straightening-does-not-decrease-shape.md)
 - [Multiplying a standard bitableau by the corner entry](multiplying-by-the-corner-entry.md)
 

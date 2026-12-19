@@ -16,7 +16,7 @@ The ideal $I_t$ is prime in $R$.
 ## Proof depends on
 
 - [The minor ideal as the span of the ordered minors](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal-eq-span-ordered.md)
-- [The straightening law for standard bitableaux](straightening-law.md)
+- [The straightening law for standard bitableaux](straightening-standard-products.md)
 - [Straightening does not decrease shape](straightening-does-not-decrease-shape.md)
 - [Induction by inverting the corner entry](induction-lemma-inverting-corner.md)
 
