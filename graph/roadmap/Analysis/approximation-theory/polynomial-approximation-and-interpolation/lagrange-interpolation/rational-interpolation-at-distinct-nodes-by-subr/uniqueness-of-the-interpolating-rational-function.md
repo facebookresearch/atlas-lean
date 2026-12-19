@@ -8,16 +8,16 @@ There is at most one such element of $K(X)$. Thus two admissible pairs $(A_1,B_1
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): use the usual degree and evaluation in $K[X]$, with the zero polynomial allowed under either degree bound.
-- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md): here $K(X)$ is the fraction field of $K[X]$.
+- [Field](../../../../../Algebra/rings-and-fields/field.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): use the usual degree and evaluation in $K[X]$, with the zero polynomial allowed under either degree bound.
+- [Fraction classes of an integral domain form a field](../../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md): here $K(X)$ is the fraction field of $K[X]$.
 
 ## Proof depends on
 
-- [Degree bound for a product of polynomials](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/degree-bound-for-a-product-of-polynomials.md): each cross product has degree at most $a+b$.
-- [Evaluation of a polynomial product](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/evaluation-of-a-polynomial-product.md): both cross products have value $y_i B_1(x_i)B_2(x_i)$ at the $i$th node.
-- [Lagrange interpolation over a field](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): uniqueness of a polynomial of degree less than the number of distinct nodes, applied to the two cross products.
-- [Equality of polynomial fractions by cross multiplication](../../../../FieldTheory/transcendental-extensions/equality-of-polynomial-fractions.md): the denominators are nonzero polynomials since they are nonzero at the first node.
+- [Degree bound for a product of polynomials](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/degree-bound-for-a-product-of-polynomials.md): each cross product has degree at most $a+b$.
+- [Evaluation of a polynomial product](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/evaluation-of-a-polynomial-product.md): both cross products have value $y_i B_1(x_i)B_2(x_i)$ at the $i$th node.
+- [Lagrange interpolation over a field](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): uniqueness of a polynomial of degree less than the number of distinct nodes, applied to the two cross products.
+- [Equality of polynomial fractions by cross multiplication](../../../../../FieldTheory/transcendental-extensions/equality-of-polynomial-fractions.md): the denominators are nonzero polynomials since they are nonzero at the first node.
 
 ## Related results
 
