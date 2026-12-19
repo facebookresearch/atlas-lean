@@ -21,7 +21,7 @@ namespace DiscreteFiberBundleTest
 -- and openness of all singleton sets do not give a single model on the disconnected base.
 private def twoRanks (i : Fin 3) : Bool := decide (i = 0)
 
-private theorem notCharts (F : Type*) [TopologicalSpace F] [DiscreteTopology F] :
+private theorem notCharts (F : Type*) [TopologicalSpace F] :
     IsCoveringMap twoRanks ∧ ¬ (∀ b, ∃ t : Trivialization F twoRanks, b ∈ t.baseSet) := by
   refine ⟨.of_discreteTopology _, fun h ↦ ?_⟩
   obtain ⟨t, ht⟩ := h false; obtain ⟨s, hs⟩ := h true

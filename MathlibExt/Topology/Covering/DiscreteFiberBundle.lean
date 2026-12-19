@@ -57,8 +57,7 @@ private theorem charts_of_equiv [DiscreteTopology F] (hp : IsCoveringMap p)
 
 /-- **Which coverings are bundles with a fixed discrete fiber?** A projection admits bundle
 charts with discrete model fiber $F$ around every base point exactly when it is a covering
-and each of its fibers has the cardinality of $F$. Distinct components may have different
-numbers of sheets, so the fixed-fiber condition cannot in general be dropped.
+and each of its fibers has the cardinality of $F$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.42, p. 377, for discrete-fiber bundles and coverings with
@@ -78,8 +77,8 @@ namespace FiberFamily
 variable (p) (F)
 
 /-- **Topology on the total space of the actual fibers.** Give pairs $(b,e)$ with $p(e)=b$
-the topology induced by sending $(b,e)$ to $e$. This is generally not the disjoint-union
-topology of the individual fibers. The choice of model fiber does not affect the topology.
+the topology induced by sending $(b,e)$ to $e$. The choice of model fiber does not affect the
+topology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.42, p. 377, for a covering as a discrete-fiber bundle.
@@ -91,8 +90,7 @@ attribute [local instance] topology
 
 /-- **Recovering a space from the total space of its fibers.** The family of subspace fibers
 of a map has a total space canonically homeomorphic to the original space when equipped
-with the topology induced by forgetting the base coordinate. The projection is the original
-map under this homeomorphism.
+with the topology induced by forgetting the base coordinate.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Example 4.42, p. 377, for the discrete-bundle setting.
@@ -211,8 +209,8 @@ theorem isClopen_sheetStratum (hp : IsCoveringMap p) (b : B) : IsClopen (sheetSt
 
 /-- **A covering is a discrete bundle on each sheet-number stratum.** Restrict a covering
 to the base points whose fibers have the same cardinality as the fiber over a chosen point.
-This locus is both open and closed, and the restriction is a bundle with that chosen fiber
-as model. This applies also when the base is disconnected and the sheet numbers are infinite.
+The restriction is a bundle with that chosen fiber as model. This applies also when the base is
+disconnected and the sheet numbers are infinite.
 
 Source: The stratum-wise construction is derived here from the constant sheet-number
 criterion of A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
