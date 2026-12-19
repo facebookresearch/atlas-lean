@@ -24,6 +24,8 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 
 - [Monoid actions and restrictions](monoid-actions-and-restrictions/README.md)
 
+- [Orbits, stabilizers and blocks](orbits-stabilizers-and-blocks/README.md)
+
 ## In Mathlib
 
 - [Orbit–stabilizer theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L184 "MulAction.card_orbit_mul_card_stabilizer_eq_card_group")
