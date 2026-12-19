@@ -10968,6 +10968,7 @@
   "Mathlib/GroupTheory/Submonoid/Centralizer": {"to": "GroupTheory/semigroups-and-monoids/commutation-ideals-and-units", "title": "Centralizer submonoids"},
   "Mathlib/GroupTheory/Submonoid/Inverses": {"to": "GroupTheory/semigroups-and-monoids", "title": "Submonoids of inverses"},
   "Mathlib/GroupTheory/Subsemigroup": {"to": "GroupTheory/semigroups-and-monoids/commutation-ideals-and-units", "title": "Centres of unital multiplicative structures"},
+  "Mathlib/GroupTheory/Subsemigroup/Centralizer": {"to": "GroupTheory/semigroups-and-monoids/commutation-ideals-and-units", "title": "Centralizer submonoids"},
   "Mathlib/GroupTheory/Sylow": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Sylow theorems"},
   "Mathlib/GroupTheory/Torsion": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Torsion groups and torsion subgroups"},
   "Mathlib/GroupTheory/Transfer": {"to": "GroupTheory/sylow-and-hall-subgroups", "title": "Transfer and Burnside's normal complement theorem"},

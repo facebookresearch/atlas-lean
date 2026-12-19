@@ -1,6 +1,6 @@
 # The induced homomorphism on unit groups
 
-For monoids $M,N$, any map $f:M\to N$ preserving multiplication and identity induces a homomorphism from the unit group of $M$ to that of $N$. A unit represented by $u$ with inverse $v$ is sent to the unit with value $f(u)$ and inverse $f(v)$.
+Let $M$ and $N$ be monoids and let $f:M\to N$ preserve multiplication and identity. It induces a homomorphism from the group of units of $M$ to the group of units of $N$: if $u,v\in M$ satisfy $uv=vu=1$, the unit with value $u$ and inverse $v$ is sent to the unit with value $f(u)$ and inverse $f(v)$.
 
 ## Idea
 

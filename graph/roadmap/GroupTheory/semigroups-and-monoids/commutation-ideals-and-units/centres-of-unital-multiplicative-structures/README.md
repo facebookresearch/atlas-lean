@@ -1,6 +1,6 @@
 # Centres of unital multiplicative structures
 
-Let $M$ have a binary multiplication with a two-sided identity, not necessarily associative. Its centre is the submonoid with the inherited multiplication and identity consisting of all $z$ such that, for all $x,y\in M$, one has $zx=xz$, $z(xy)=(zx)y$ and $(xy)z=x(yz)$.
+Let $M$ be a set with a binary multiplication and a two-sided identity $1$. The multiplication need not be associative. The centre is the submonoid of all $z\in M$ satisfying $zx=xz$, $z(xy)=(zx)y$ and $(xy)z=x(yz)$ for every $x,y\in M$. It uses the multiplication and identity of $M$.
 
 ## Idea
 

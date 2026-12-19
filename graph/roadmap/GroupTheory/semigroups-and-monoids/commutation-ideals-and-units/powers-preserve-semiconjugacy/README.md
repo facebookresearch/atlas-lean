@@ -1,6 +1,6 @@
 # Powers preserve semiconjugacy
 
-Let $a,x,y$ be elements of a monoid such that $ax=ya$. Then $ax^n=y^n a$ for every natural number $n$, including zero. No inverse of $a$ is required.
+Let $a,x,y$ belong to a monoid. To say that $a$ semiconjugates $x$ to $y$ means that $ax=ya$. If this holds, then $ax^n=y^n a$ for every natural number $n$, including zero. No inverse of $a$ is required.
 
 ## Idea
 

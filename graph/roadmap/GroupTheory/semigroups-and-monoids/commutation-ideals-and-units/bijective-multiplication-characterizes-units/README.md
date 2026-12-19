@@ -1,6 +1,6 @@
 # Bijective multiplication characterizes units
 
-Let $M$ be a monoid and $a\in M$. The element $a$ has a two-sided inverse if and only if the function $M\to M$, $x\mapsto ax$, is bijective.
+Let $M$ be a monoid with identity $1$, and let $a\in M$. Then $a$ is a unit (there is a $b\in M$ with $ab=ba=1$) if and only if left multiplication $x\mapsto ax$ is a bijection from $M$ to itself.
 
 ## Idea
 

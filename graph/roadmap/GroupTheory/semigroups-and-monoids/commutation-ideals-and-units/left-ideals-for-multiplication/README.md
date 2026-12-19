@@ -14,7 +14,7 @@ Sources:
 ## Statements
 
 - [Subsets closed under arbitrary left multiplication](subsets-closed-under-arbitrary-left-multiplicati.md)
-- [Left multiples of generators describe a generated ideal](left-multiples-of-generators-describe-a-generate.md) — This constructs the least ideal containing a set of generators in the associative unital case.
+- [Left multiples of generators describe a generated ideal](left-multiples-of-generators-describe-a-generate.md) — In a monoid, this identifies the elements of the generated left ideal: they are precisely the left multiples of the generators.
 
 ## In Mathlib
 
