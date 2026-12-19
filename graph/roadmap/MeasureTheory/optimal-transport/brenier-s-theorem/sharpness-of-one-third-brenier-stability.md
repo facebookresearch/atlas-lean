@@ -9,10 +9,15 @@ Delalande and Mérigot (2023) proved Hölder stability estimates for Brenier map
 ## Depends on
 
 - [Wasserstein distance](../wasserstein-distances/wasserstein-distance/wasserstein.md), in the finite-cost quadratic specialization.
+- [Linearized quadratic transport distance](linearized-quadratic-transport-distance.md).
 
 ## Proof depends on
 
 - [Brenier's theorem](brenier.md).
+
+## Expansion
+
+The [linearized quadratic transport distance](linearized-quadratic-transport-distance.md) identifies the right-hand side as the distance obtained by comparing the two Brenier maps on the same source. The sharpness argument still needs an explicit pair of three-atom targets, verification of their optimal graph couplings, and an upper bound on the positive target Wasserstein distance together with a lower bound on the map discrepancy that rules out every exponent greater than $1/3$.
 
 ## Sources
 

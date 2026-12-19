@@ -25,6 +25,7 @@ everywhere.
 - [Brenier's theorem](brenier.md)
 - [One-third stability of Brenier maps, as a statement](one-third-stability-of-brenier-maps.md)
 - [Three-atom sharpness of one-third Brenier stability, as a statement](sharpness-of-one-third-brenier-stability.md)
+- [Linearized quadratic transport distance](linearized-quadratic-transport-distance.md)
 
 ## Sources
 
