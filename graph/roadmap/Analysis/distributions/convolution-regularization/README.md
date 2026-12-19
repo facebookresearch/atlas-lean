@@ -7,3 +7,5 @@ These pages cover convolution with compactly supported smooth kernels, derivativ
 - [Support bound for convolution of a distribution with a test function](support-of-a-test-function-regularization.md)
 - [Testing a distribution after mollification](reflected-test-kernel-pairing-for-a-regularized-distribution.md)
 - [Approximation of compactly supported distributions by test functions](sequential-approximation-of-compactly-supported-distributions.md)
+- [Smoothness of a distribution pairing with a properly supported test family](smoothness-of-properly-supported-test-pairing.md)
+- [Proper projection for translates of a compactly supported test function](proper-projection-for-translates-of-a-compactly-supported-test-function.md)
