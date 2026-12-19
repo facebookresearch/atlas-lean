@@ -25,10 +25,16 @@ The implication covers $\alpha=0$, $\varepsilon=0$, and $q=\infty$.
 - [Multilinear restriction estimates with scale loss](multilinear-restriction-scale-loss.md)
 - [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
 
+## Proof depends on
+
+- [Thickened-surface formulation of multilinear restriction](thickened-surface-multilinear-restriction.md)
+- [Finite-measure formulation of multilinear Kakeya](finite-measure-multilinear-kakeya.md)
+- [Small-ball averaging of multilinear restriction](small-ball-averaging-multilinear-restriction.md)
+- [Local Fourier energy bound for a single restriction cap](restriction-cap-local-fourier-energy.md)
+
 ## Expansion
 
-- Prove that $R^*(2\times\cdots\times2\to q;\alpha)$ holds if and only if $\|\prod_{j=1}^d\widehat{f_j}\|_{L^{q/d}(B(0,R))}\le CR^{\alpha-d/2}\prod_{j=1}^d\|f_j\|_2$ for all $R\ge1$ and all $f_j$ supported in $\Sigma_j(U_j)+O(R^{-1})$ (Bennett–Carbery–Tao, Section 2, the uncertainty lemma, stated with a reference to Tao, Vargas and Vega, Proposition 4.3).
-- Prove that $K^*(1\times\cdots\times1\to q;\varepsilon)$ is equivalent to the same estimate for finite measures convolved with the characteristic functions of tubes (Bennett–Carbery–Tao, Section 2, stated without proof as following from density arguments).
+The [thickened-surface equivalence](thickened-surface-multilinear-restriction.md) and the [finite-measure Kakeya equivalence](finite-measure-multilinear-kakeya.md) state the two reformulations used in the proof. The [small-ball averaging estimate](small-ball-averaging-multilinear-restriction.md) and the [single-cap energy bound](restriction-cap-local-fourier-energy.md) isolate the analytic steps at radius $R^{1/2}$. It remains to prove the two equivalences, justify the passage from averaged smoothing to a sum of cap energies, and apply the finite-measure Kakeya estimate at width $R^{-1/2}$ after rescaling to obtain the loss $\alpha/2+\varepsilon/4$.
 
 ## Sources
 
