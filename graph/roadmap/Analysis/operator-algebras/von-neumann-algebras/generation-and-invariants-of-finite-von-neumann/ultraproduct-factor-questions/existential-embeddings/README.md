@@ -15,3 +15,4 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 14, second question: Existentially closed factors not isomorphic to group von Neumann algebras](existentially-closed-factor-not-from-a-group.md) (Open (source-reported))
 - [Free complement of the rank-two commutator](free-complement-of-the-rank-two-commutator.md)
 - [Free group factors of closed orientable surface groups](free-group-factors-of-closed-orientable-surface-groups.md)
+- [Tracial ultrapowers do not split as nontrivial free products](tracial-ultrapowers-do-not-split-as-nontrivial-free-products.md)
