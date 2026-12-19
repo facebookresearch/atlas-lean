@@ -81,4 +81,41 @@ example : 3 ∈ basePhiOccurrences 2 [1, 0, 0] :=
   (basePhi_short_end_blocks_zero 3 (by norm_num)).2.2.2.2.2.1.mpr
     ⟨1, le_rfl, by norm_num [generalizedBeatty, floor_goldenRatio]⟩
 
+/-- Bergman's theorem at $N = 7$: the number $7$ has a base phi expansion. -/
+example : ∃ S, IsBasePhiExpansion 7 S := exists_isBasePhiExpansion 7
+
+/-- The expansion $\{0\}$ of $1$ has the digit $1$ at position $0$, so its window coordinate
+$t = a\varphi - b$ exceeds $1$. -/
+example : ∃ a b c : ℤ, (1 : ℤ) = a + b + c ∧ 1 < a * φ - b := by
+  obtain ⟨a, b, c, -, -, h, -, -, -, -, d0, -⟩ := BasePhiWindow.window isBasePhiExpansion_one
+  exact ⟨a, b, c, by exact_mod_cast h, d0 (by simp)⟩
+
+/-- For the expansion $\{0\}$ of $1$ and its window triple $(1, 0, 0)$, the coordinate
+$t = 1 \cdot \varphi - 0$ is $\varphi$ times the conjugate $\psi^0 = 1$ of the positive part. -/
+example : ((1 : ℤ) : ℝ) * φ - ((0 : ℤ) : ℝ) =
+    φ * ∑ i ∈ ({0} : Finset ℤ).filter (fun i => 0 ≤ i), ψ ^ i := by
+  have hφ1 := Real.one_lt_goldenRatio
+  have hφ2 := Real.goldenRatio_lt_two
+  exact BasePhiWindow.coord_eq_mul_sum isBasePhiExpansion_one (a := 1) (b := 0) (c := 0)
+    (by norm_num) (by push_cast; linarith) (by push_cast; linarith) (by push_cast; linarith)
+    (by push_cast; linarith) (fun _ => by push_cast; norm_num)
+
+/-- A triple in the window with sum $2$ is $(0, 1, 1)$: the window triple of the expansion
+$\{1, -2\}$ of $2$, whose positive part is $\varphi = 0 + 1 \cdot \varphi$. -/
+example {a b c : ℤ} (h : a + b + c = 0 + 1 + 1) (h1 : -φ < a * φ - b) (h2 : a * φ - b < φ + 1)
+    (h3 : 0 ≤ c * φ - b) (h4 : c * φ - b < φ) (h5 : 1 < a * φ - b → c * φ - b < 1) :
+    a = 0 ∧ b = 1 ∧ c = 1 := by
+  have hφ1 := Real.one_lt_goldenRatio
+  have hφ2 := Real.goldenRatio_lt_two
+  exact BasePhiWindow.window_unique h h1 h2 h3 h4 h5 (by push_cast; linarith)
+    (by push_cast; linarith) (by push_cast; linarith) (by push_cast; linarith)
+    (by push_cast; intro h; linarith)
+
+/-- In the Bergman set $\{-2, 0, 2\}$, the sum $\psi^0 + \psi^2$ over the elements $i \ge 0$ lies
+in $(\varphi - 1, \varphi)$, since $0$ is an element. -/
+example : φ - 1 < ∑ i ∈ ({-2, 0, 2} : Finset ℤ).filter (fun i => 0 ≤ i), ψ ^ (i - 0) ∧
+    ∑ i ∈ ({-2, 0, 2} : Finset ℤ).filter (fun i => 0 ≤ i), ψ ^ (i - 0) < φ :=
+  (BasePhiConjugate.sum_zpow_sub_bounds (S := {-2, 0, 2}) (by simp [IsBergmanExpansion]) 0).1
+    (by simp)
+
 end MathlibExtTest.NumberTheory.Digits.BasePhiStructureBasePhiShortEndBlocks

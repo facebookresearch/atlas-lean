@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiShortEndBlocks
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiEndBlocksLucasWythoff
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNegativePartsSurject
@@ -105,46 +106,6 @@ public theorem_wanted generalizedBeatty_comp_wythoff (p q r : ℤ) (n : ℕ) (hn
     generalizedBeatty p q r ⌊(n : ℝ) * φ⌋₊ = generalizedBeatty (p + q) p (r - p) n ∧
       generalizedBeatty p q r (⌊(n : ℝ) * φ⌋₊ + n) =
         generalizedBeatty (2 * p + q) (p + q) r n
-
-/-- **End blocks ending in $0$ are Lucas–Wythoff sequences.** Let $\varphi$ be the golden ratio
-and $L_n$ the Lucas numbers. For integers $p, q, r$ let $V(p, q, r)$ be the set of the integers
-$p \lfloor n\varphi \rfloor + qn + r$ with $n \ge 1$, and $V_0(p, q, r)$ the same set with
-$n \ge 0$. For a word $w = w_{m-1} \cdots w_0$ of length $m$ over the natural numbers, let $R_w$ be
-the set of natural numbers $N$ with a base phi expansion whose digit at position $i$ is $1$
-exactly when $w_i = 1$, for $i = m - 1, \dots, 0$. Then:
-(1) for every word $w = w_{m-1} \cdots w_0$ of length $m \ge 2$ with letters in $\{0, 1\}$, no two
-consecutive letters $1$, $w_0 = 0$ and $w \ne 0^m$, there is an integer $\gamma \le 0$ such that
-every natural number $N \ge 1$ lies in $R_w$ if and only if it lies in
-$V(L_{m-2}, L_{m-3}, \gamma)$ when $w_{m-1} = 0$, respectively in $V(L_{m-1}, L_{m-2}, \gamma)$
-when $w_{m-1} = 1$;
-(2) for every $m \ge 1$ and every natural number $N \ge 1$, $N \in R_{0^{2m}}$ if and only if
-$N \in V(L_{2m}, L_{2m-1}, 1) \cup V_0(L_{2m-1}, L_{2m-2}, 0)$, and $N \in R_{0^{2m+1}}$ if and
-only if $N \in V_0(L_{2m+1}, L_{2m}, 0) \cup V(L_{2m}, L_{2m-1}, 1)$; moreover
-$V(L_{2m}, L_{2m-1}, 1)$ and $V_0(L_{2m-1}, L_{2m-2}, 0)$ are disjoint, and
-$V_0(L_{2m+1}, L_{2m}, 0)$ and $V(L_{2m}, L_{2m-1}, 1)$ are disjoint.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 7 (`integers-2024-A24-thm-7`). -/
-public theorem_wanted basePhi_end_blocks_lucasWythoff :
-    (∀ w : List ℕ, 2 ≤ w.length → (∀ d ∈ w, d ≤ 1) →
-      List.IsChain (fun a b => ¬ (a = 1 ∧ b = 1)) w → w.getLast? = some 0 →
-      w ≠ List.replicate w.length 0 →
-        ∃ γ : ℤ, γ ≤ 0 ∧ ∀ N : ℕ, 1 ≤ N →
-          (N ∈ basePhiOccurrences (w.length - 1) w ↔
-            (N : ℤ) ∈ (if w.head? = some 0 then
-              beattySet (lucasNumber (w.length - 2)) (lucasNumber (w.length - 3)) γ
-            else beattySet (lucasNumber (w.length - 1)) (lucasNumber (w.length - 2)) γ))) ∧
-    ∀ m : ℕ, 1 ≤ m → ∀ N : ℕ, 1 ≤ N →
-      (N ∈ basePhiOccurrences (2 * m - 1) (List.replicate (2 * m) 0) ↔
-        (N : ℤ) ∈ beattySet (lucasNumber (2 * m)) (lucasNumber (2 * m - 1)) 1 ∪
-          beattySet₀ (lucasNumber (2 * m - 1)) (lucasNumber (2 * m - 2)) 0) ∧
-      (N ∈ basePhiOccurrences (2 * m) (List.replicate (2 * m + 1) 0) ↔
-        (N : ℤ) ∈ beattySet₀ (lucasNumber (2 * m + 1)) (lucasNumber (2 * m)) 0 ∪
-          beattySet (lucasNumber (2 * m)) (lucasNumber (2 * m - 1)) 1) ∧
-      Disjoint (beattySet (lucasNumber (2 * m)) (lucasNumber (2 * m - 1)) 1)
-        (beattySet₀ (lucasNumber (2 * m - 1)) (lucasNumber (2 * m - 2)) 0) ∧
-      Disjoint (beattySet₀ (lucasNumber (2 * m + 1)) (lucasNumber (2 * m)) 0)
-        (beattySet (lucasNumber (2 * m)) (lucasNumber (2 * m - 1)) 1)
 
 
 /-- **Recursive structure of the negative parts of base phi expansions.** Let $n \ge 1$, let $L_k$
