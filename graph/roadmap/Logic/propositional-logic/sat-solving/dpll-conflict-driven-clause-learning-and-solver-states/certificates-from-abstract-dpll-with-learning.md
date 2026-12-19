@@ -15,13 +15,11 @@ Part 1 and the unsatisfiability claim of part 2 are the [final-state theorem](fi
 
 - [Abstract DPLL with learning](abstract-dpll-with-learning.md)
 - [Final states of abstract DPLL with learning](final-states-of-abstract-dpll-with-learning.md)
+- [Recorded clause reasons for abstract DPLL](recorded-clause-reasons-for-abstract-dpll.md)
 
 ## Expansion
 
-This page becomes ready once these are stated:
-
-- the recording discipline as a refinement of the transition system, with each Learn and Backjump step carrying a resolution derivation (statement prerequisite);
-- the construction of the refutation from the recorded derivations at FailState, by resolving the final conflicting clause against the reasons of the level-0 literals (proof prerequisite).
+The reason-annotated trail records the clause that justifies each propagation, including the literal appended by Backjump, and retains reasons for surviving entries even if their clauses are forgotten. The remaining statement prerequisite is to specify the resolution derivations carried by Learn and Backjump. The remaining proof prerequisite is to assemble those derivations and resolve the final decision-free conflict against its recorded reasons to obtain the empty clause.
 
 ## Sources
 

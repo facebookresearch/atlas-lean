@@ -25,3 +25,4 @@ Abstract DPLL with learning as a transition system and DPLL search trees; trails
 - [Empowering conflict clauses have trivial resolution derivations](empowering-conflict-clauses-have-trivial-resolution-derivations.md)
 - [Clause learning p-simulates general resolution](clause-learning-p-simulates-general-resolution.md)
 - [Abstract DPLL and failing search trees](abstract-dpll-and-failing-search-trees/README.md)
+- [Recorded clause reasons for abstract DPLL](recorded-clause-reasons-for-abstract-dpll.md)
