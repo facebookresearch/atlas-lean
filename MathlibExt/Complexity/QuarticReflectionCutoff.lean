@@ -27,7 +27,8 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 arXiv edition, Exercise 10.14, p. 316, referring to inequality (10.20) in the proof of
 Lemma 10.43, p. 303. Exercise 10.14 states that the largest such $c$ is the smaller real root
 of $c^4-2c^3-2c+1$, $c\approx .435$, and leaves the proof to the reader. The proof, the closed
-form of $L$, the second real root $H$ and the ordering $0<L<1<H$ are derived here. -/
+forms of $L$ and $H$, the fact that they are the only real roots, and the bound $1<H$ are derived
+here. -/
 theorem quartic_reflection_cutoff :
     let s := 1 + sqrt 3
     let L := (s - sqrt (s^2-4))/2
