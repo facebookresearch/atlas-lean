@@ -4,7 +4,7 @@ Write $\mathbb N=\{0,1,2,\ldots\}$. For $S\subseteq\mathbb N$ and $n\in\mathbb N
 
 ## Idea
 
-For denominations $3$ and $5$, seven cannot be formed, but eight, nine and ten can. Adding threes then covers every larger amount. The definition singles out seven, not the first obtainable amount.
+For denominations $3$ and $5$, seven cannot be formed, but eight, nine and ten can. Adding threes then covers every larger amount. The definition singles out seven, the largest amount that cannot be formed, not eight, the first amount from which every larger amount can be.
 
 ## Statements
 
