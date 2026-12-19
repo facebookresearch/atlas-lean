@@ -32,7 +32,7 @@ Supply the Boolean-spectrum separation and clopen characterization used in (13.2
 ## Related results
 
 - [Stone representation theorem](../../../Order/lattices-boolean-algebras/stone-representation-theorem.md), for an embedding of a Boolean algebra into a power set. Here the representing space is specified and the map is onto its clopen sets.
-- [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md), for the order isomorphism $e\mapsto D(e)$ for idempotents of any commutative ring with identity.
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [PrimeSpectrum.isIdempotentElemEquivClopens](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Spectrum/Prime/Topology.lean#L1402 "PrimeSpectrum.isIdempotentElemEquivClopens"), the order isomorphism from the idempotents of any commutative ring with identity to the clopen subsets of its prime spectrum.
 
 ## Sources
 
