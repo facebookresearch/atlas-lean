@@ -6,6 +6,8 @@ For the decision problem without rejection, see [The Bayes classifier is optimal
 
 - [Audibert-Tsybakov fast rates for plug-in classifiers under the margin condition](audibert-tsybakov-fast-plug-in-rates.md)
 - [Bickel-Levina: the independence rule beats Fisher's LDA in high dimensions](bickel-levina-independence-rule-high-dimensions.md)
+- [Rank bound for between-class scatter](between-class-scatter-rank.md)
+- [Maximum of Fisher's multiclass trace criterion](fisher-multiclass-trace-maximum.md)
 - [Risk of a binary score with a reject option](binary-reject-option-risk.md)
 - [Generalized hinge loss for classification with rejection](generalized-hinge-loss.md)
 - [Minimum of the conditional generalized hinge risk](conditional-generalized-hinge-minimum.md)
@@ -19,7 +21,6 @@ For the decision problem without rejection, see [The Bayes classifier is optimal
 - [Recovering Chow's error probability from the rejection curve](chow-error-from-rejection.md)
 - [Chow's error and rejection probabilities at two thresholds](chow-threshold-comparison.md)
 - [Additional error per rejection avoided by Chow's rule](chow-error-per-rejection-avoided.md)
-- [Fisher's linear discriminant maximizes the between-to-within class variance ratio](fisher-linear-discriminant-optimality.md)
 - [Generative and discriminative fitting criteria](ng-jordan-fitting-criteria.md)
 - [Label-dependent mass near the naive Bayes threshold](ng-jordan-margin-mass.md)
 - [Mammen-Tsybakov minimax rates for smooth discrimination analysis](mammen-tsybakov-smooth-discrimination-rates.md)
