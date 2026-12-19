@@ -16,11 +16,13 @@ namespace InformationTheory
 open Finset
 
 /-- **Two independent noisy binary reads have the variation information of the better read.**
-Draw a fair bit and pass it independently through two binary symmetric channels with crossover
-probabilities $a,b\in[0,1]$. Measure dependence by total variation between the joint law and
-the product of its marginals. For either read by itself this information is $|1/2-a|$ or
-$|1/2-b|$ respectively. For their ordered pair it is the maximum of these quantities: an
-equally noisy second read does not increase this particular measure of dependence.
+Draw a fair bit $X$ and pass it through two binary symmetric channels with crossover
+probabilities $a,b\in[0,1]$, conditionally independent given $X$, to get reads $A$ and $B$; the
+two-read kernel $P_{(A,B)\mid X}$ is a probability kernel. For an output $Y$, measure dependence
+by the total variation distance (half the $\ell^1$ distance) between the joint law $P_{X,Y}$ and
+the product $P_X P_Y$ of its marginals. For $Y=A$ this is $|1/2-a|$, for $Y=B$ it is $|1/2-b|$,
+and for the ordered pair $Y=(A,B)$ it is $\max(|1/2-a|,|1/2-b|)$: the value of the read with the
+larger $|1/2-d|$, which need not be the read with the smaller crossover $d$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.35, p. 181, asks for the fair-bit equality when the two
