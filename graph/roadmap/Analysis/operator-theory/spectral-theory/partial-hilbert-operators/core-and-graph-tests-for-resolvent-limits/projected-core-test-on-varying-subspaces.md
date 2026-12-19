@@ -18,7 +18,7 @@ The eventual domain condition is tested separately on each core vector.
 ## Proof depends on
 
 - [Inner product on a finite ℓ² product of inner product spaces](../../../../hilbert-spaces/hilbert-direct-sum-finite.md): extend $A_n$ by zero on the orthogonal complement; there its resolvent at $i$ acts as multiplication by $i$.
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md): on the dense set the resolvents are uniformly bounded, so vectorwise convergence extends to all of $H$.
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): on the dense set the resolvents are uniformly bounded, so vectorwise convergence extends to all of $H$.
 
 ## Expansion
 
