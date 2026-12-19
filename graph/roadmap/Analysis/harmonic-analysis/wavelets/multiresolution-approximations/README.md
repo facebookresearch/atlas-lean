@@ -6,6 +6,8 @@ A [multiresolution approximation](is-multiresolution-approximation.md) of $L^2(\
 - [Scaling function of a multiresolution approximation](exists-scaling-function.md)
 - [Wavelet orthonormal basis of a multiresolution approximation](exists-wavelet-hilbert-basis.md)
 
+- [Finite wavelet refinement coefficients](finite-wavelet-refinement-coefficients/README.md)
+
 ## Related topics
 
 - [Haar system](../haar-system/README.md): the multiresolution approximation by step functions on dyadic intervals, with scaling function $\mathbf{1}_{[0,1)}$ and the Haar wavelet.
