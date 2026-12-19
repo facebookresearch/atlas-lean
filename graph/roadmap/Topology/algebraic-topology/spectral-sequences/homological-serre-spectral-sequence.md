@@ -29,8 +29,15 @@ In total degree $n$, the limiting entry at $(s,n-s)$ is the quotient of the imag
 - [Exact couples](../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md): the long exact sequences of consecutive stages assemble the first page and its connecting maps.
 - [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md): the lift-and-boundary formula, applied with coefficients in $R$, defines the connecting map for each skeletal pair.
 - [Excision in relative singular homology](../homology-cohomology/excision.md): it separates the relative groups into the contributions over individual cells.
+- [The first page of the Serre filtration over characteristic disks](serre-first-page-over-characteristic-disks.md), for the first page with trivial action.
+- [The first differential of the Serre spectral sequence is the cellular boundary](serre-first-differential-is-cellular-boundary.md), for the first differential with trivial action.
+- [Cellular chains compute singular homology](../homology-cohomology/cellular-homology.md), for the homology of the first page.
 
 ## Expansion
+
+- Prove that $(X,X_p)$ is $p$-connected and $(X_p,X_{p-1})$ is $(p-1)$-connected for a fibration $\pi\colon X\to B$ over a path-connected CW complex with $X_p=\pi^{-1}(B^p)$, by homotopy lifting, so that $E^1_{p,q}=H_{p+q}(X_p,X_{p-1};G)$ vanishes unless $p,q\ge0$ (stated without proof in Hatcher, 2010, §1.1, p. 8).
+- Prove that the spectral sequence of this filtration with coefficients in $G$ converges to $H_*(X;G)$, as $X_p\hookrightarrow X$ induces isomorphisms on $H_n(-;G)$ for $n<p$ and $X_p=\varnothing$ for $p<0$ (Hatcher, 2010, §1.1, p. 8, by Proposition 1.2, p. 6).
+- Prove that $E^2_{p,q}\cong H_p(B;H_q(F;G))$ when $\pi_1(B)$ acts trivially on $H_*(F;G)$: by the [first-page](serre-first-page-over-characteristic-disks.md) and [first-differential](serre-first-differential-is-cellular-boundary.md) pages, the first page with $d^1$ is the cellular chain complex of $B$ with coefficients in $H_q(F;G)$ (Hatcher, 2010, §1.1, proof of Theorem 1.3, p. 11).
 
 Separate the calculation of the homology of a skeletal pair over a
 single characteristic disk. Use homotopy lifting and the exact
@@ -46,3 +53,4 @@ the two edge maps by the maps of filtered spaces.
 - Haynes Miller, [*Lectures on Algebraic Topology II*](https://ocw.mit.edu/courses/18-906-algebraic-topology-ii-spring-2020/resources/mit18_906s20_ch4/), Chapter 4, Theorem 24.1 for a Serre fibration and the fibre local coefficient system.
 - Allen Hatcher, [*Spectral Sequences in Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf), §1.1, Theorem 1.3 and “Local Coefficients,” for the theorem and the skeletal construction.
 - John McCleary, [*A User’s Guide to Spectral Sequences*](https://doi.org/10.1017/CBO9780511626289.007), second edition, for the Leray–Serre construction and edge homomorphisms.
+- Allen Hatcher, *Spectral Sequences in Algebraic Topology*, Chapter 1, version of 7 March 2010, the author's file <https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf> read as the Internet Archive capture of 11 January 2025 <https://web.archive.org/web/20250111035949id_/https://pi.math.cornell.edu/~hatcher/SSAT/SSch1.pdf> (SHA-256 d34a09b4559eade18dac2c01f6718d4689c5f565d9dc252c3a67de0167520eca): §1.1, Proposition 1.2, p. 6, and Theorem 1.3 and its proof, pp. 8 and 11–13.
