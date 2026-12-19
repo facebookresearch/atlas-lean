@@ -5,6 +5,7 @@ There is a data structure supporting updates and queries in $O(1)$ time in the s
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 
 ## Proof depends on
 
