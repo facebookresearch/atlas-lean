@@ -16,13 +16,14 @@ Scope and warning for general reductive groups: the naive statement that every c
 
 ## Expansion
 
-Break into: (1) local temperedness characterization for unramified representations of $\mathrm{GL}_n(K_v)$ ($\lvert \alpha_{v,i} \rvert = 1$) and archimedean places (Langlands parameters with bounded image); (2) equivalence with Deligne's bound $\lvert a_p \rvert \le 2 p^{(k-1)/2}$ for holomorphic cusp forms via adelization; (3) reduction of the conjecture for $\mathrm{GL}_n$ to Langlands functoriality of all symmetric powers $\mathrm{Sym}^m$ (Langlands 1970); and (4) distinction from general reductive groups via Arthur parameters and the Howe–Piatetski-Shapiro counterexample on $\mathrm{Sp}_4$.
+The weight-one case gives a classical instance of the unit-modulus condition: away from the level, both Hecke roots are roots of unity. The remaining steps are to give the local temperedness criteria at unramified finite and archimedean places, explain the adelic interpretation of Deligne’s higher-weight bound, state the hypotheses and argument for the symmetric-power reduction, and explain why the cuspidal statement for general reductive groups fails using Arthur parameters and the Howe–Piatetski-Shapiro counterexample.
 
 ## Depends on
 
 - [Jacquet–Shalika bounds on Satake parameters](../automorphic-representations-of-gl-n/jacquet-shalika-bounds.md), for the unconditional Jacquet–Shalika bound $\lvert \alpha_{v,i} \rvert < q_v^{1/2}$
 - [Tempered and unitary representations of GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/tempered-and-unitary-representations-of-gl-n.md), for the classification of tempered representations of $\mathrm{GL}_n$
 - [Satake pairs with a given local exponent](../../../NumberTheory/modular-forms-q-series/modular-forms/ramanujan-petersson-conjecture/is-satake-pair.md), for the classical Satake-pair formulation of the Ramanujan–Petersson bound
+- [Ramanujan–Petersson bound for weight-one Hecke eigenforms](ramanujan-petersson-bound-weight-one.md)
 
 ## Proof depends on
 
