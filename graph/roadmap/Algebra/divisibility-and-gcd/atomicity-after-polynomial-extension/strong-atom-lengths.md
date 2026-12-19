@@ -20,7 +20,7 @@ These are existence statements about a factorization of each $f$, not bounds on 
 
 ## Depends on
 
-- [Perfect field](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-field.md) describes the field hypothesis; [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md) gives the construction of $R$ from $T$ and $I$.
+- [Perfect field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-field.md) describes the field hypothesis; [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md) gives the construction of $R$ from $T$ and $I$.
 - [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md) gives the principal ideal $(a)$ used in the atom condition, whereas [Irreducible elements in a monoid](../irreducible-elements.md) gives the unit-factor condition for a strong atom.
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $R$ and $R[t]$, used for nonzero nonunits, for the strong-atom condition and for the unit coefficients of case 1.
 - [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the hypothesis that $F$ has characteristic $p>0$.
@@ -29,7 +29,7 @@ These are existence statements about a factorization of each $f$, not bounds on 
 ## Proof depends on
 
 - Lemma 2.1 identifies the nonunits of $R$ as nilpotents and gives the local ring structure used to pass to $R/M$.
-- Proposition 2.2 uses that [Frobenius on a perfect field is bijective](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md) and the divisibility of the exponents by $p$ to take nonassociate $p$th roots of nonzero nonunits.
+- Proposition 2.2 uses that [Frobenius on a perfect field is bijective](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md) and the divisibility of the exponents by $p$ to take nonassociate $p$th roots of nonzero nonunits.
 - Lemma 2.3 tracks a surviving monomial of least total exponent in a nonzero product, controlling the possible $t$-degrees of unit coefficients in its factors.
 - Proposition 2.4 supplies a linear strong atom on two fresh variables, used in Theorem 2.6 to replace a splitting in $M[t]$ by a product of two strong atoms.
 - Proposition 2.5 bounds the length in the unit-coefficient case by reducing modulo $M$ and taking the degree in $F[t]$.
