@@ -1,17 +1,17 @@
 # Reciprocity of the Green kernel with Dirichlet and Robin boundary parts
 
-Let $\Omega\subset\mathbb R^n$, $n\ge2$, be a bounded domain with smooth boundary. Consider a real Green kernel $G(x,y)$ for $\Delta$ with homogeneous Dirichlet conditions on one boundary part and homogeneous Robin conditions on the rest. For each interior pole $y$, the kernel in the variable $x$ is the free-space fundamental solution for $\Delta$ at $y$ plus a harmonic correction. Every pole uses the same boundary partition and the same real Robin coefficient $\alpha$:
+Let $\Omega\subset\mathbb R^n$, $n\ge2$, be a bounded domain with smooth boundary. Split $\partial\Omega$ into a Dirichlet part and a Robin part, each a union of connected components of $\partial\Omega$ (either may be empty), and let the Robin coefficient $\alpha$ be a continuous real-valued function on the Robin part (a constant included). Let $E$ be the free-space fundamental solution for $\Delta$. Consider a real Green kernel $G(x,y)$ for $\Delta$ such that, for each interior pole $y$, the correction $G(\cdot,y)-E(\cdot-y)$ is harmonic in $\Omega$ and lies in $C^1(\overline\Omega)$. Every pole uses the same boundary partition and the same coefficient $\alpha$:
 
 $$G(\cdot,y)=0\quad\text{on the Dirichlet part},\qquad \partial_{\nu}G(\cdot,y)-\alpha G(\cdot,y)=0\quad\text{on the Robin part},$$
 
-where $\nu$ points into the domain. Assume the classical Green kernel exists, with the boundary regularity needed for Green’s identity away from the pole. Then for every pair of distinct interior points $x,y$,
+where $\nu$ points into the domain. Then for every pair of distinct interior points $x,y$,
 
 $$G(x,y)=G(y,x).$$
 
 ## Depends on
 
 - [Free-space fundamental solution of the negative Laplacian](free-space-fundamental-solution.md): the singular part for $\Delta$ is the negative of the linked fundamental solution for $-\Delta$; its pole has unit mass.
-- [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md): on the boundary away from the poles use classical traces in Green’s identity; no existence or regularity claim for an arbitrary boundary interface is made.
+- [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md): the correction $G(\cdot,y)-E(\cdot-y)$ is assumed to lie in $C^1(\overline\Omega)$, so classical boundary traces enter Green’s identity; no existence claim for such a kernel is made.
 - [Normal derivative along a defining function](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/normal-deriv.md): use a normalized defining-function gradient for the outward normal and reverse it for the inward unit normal here. The Robin derivative acts on the first kernel variable.
 
 ## Proof depends on
