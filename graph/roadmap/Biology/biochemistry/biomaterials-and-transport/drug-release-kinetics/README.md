@@ -2,6 +2,8 @@
 
 Exact diffusion-controlled release solutions, Higuchi moving-front models, surface erosion, and the empirical power-law and Weibull fits that are often mistaken for them.
 
+- [Sine coefficients of a constant initial datum](sine-coefficients-of-a-constant-initial-datum.md)
+- [Series solution of Dirichlet diffusion in a slab](series-solution-of-dirichlet-diffusion-in-a-slab.md)
 - [Fickian release from a slab into a perfect sink](fickian-release-from-a-slab.md)
 - [Fickian release from a sphere into a perfect sink](fickian-release-from-a-sphere.md)
 - [Higuchi pseudo-steady-state moving-front release model](higuchi-moving-front-release-model.md)
