@@ -14,14 +14,16 @@ public import Mathlib.Computability.Partrec
 public import Mathlib.Order.Bounds.Defs
 public import CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast
 public import CSLibExt.Logic.AssociativeNormalModalLogicIsAssociativeNormalIff
+public import CSLibExt.Logic.AssociativeNormalModalLogicLogicDecidableIff
 
 /-!
 # Associative normal modal logic
 
-Equations, decidability on codes and effective translations between formulas and equations for
+Effective translations between formulas and equations, and the powerset-union frame and logic, for
 the existing binary-diamond language and Boolean semigroups. Syntactic normality, the algebraic
 semantics in Boolean semigroups and the algebraic completeness theorem `mem_iff_varietyValid` are in
-`CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast`.
+`CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast`; equations, codes, decidability on codes and
+`logicDecidable_iff` are in `CSLibExt.Logic.AssociativeNormalModalLogicLogicDecidableIff`.
 -/
 
 @[expose] public section
@@ -30,45 +32,11 @@ namespace AssociativeModalLogic.Wanted
 
 open Cslib.Logic.Modal (Proposition)
 
-/-- **Equations.** An equation is a pair of terms in the Boolean-algebra-with-operator language.
-Truth and meet are derived from falsehood, complement, and join. -/
-abbrev Equation := Formula ℕ × Formula ℕ
-
-/-- **Equational theory of the variety of a logic.** The equational theory of `V_L`, with both terms
-evaluated under the same valuation. -/
-def EquationalTheory (L : Set (Formula ℕ)) (e : Equation) : Prop :=
-  ∀ (A : Type) [BooleanAlgebra A] (B : BooleanSemigroup A), InVariety L B →
-    ∀ v : ℕ → A, algebraEval B v e.1 = algebraEval B v e.2
-
 /-- **Formula to equation.** Translate a formula to the equation asserting that its value is top. -/
 def formulaToEquation (φ : Formula ℕ) : Equation := (φ, .not .false)
 
 /-- **Equation to formula.** Translate an equation to the bi-implication of its two terms. -/
 def equationToFormula (e : Equation) : Formula ℕ := Proposition.iff e.1 e.2
-
-/-- **Formula codes.** A structural natural-number encoding of formulas, with distinct constructor
-tags. -/
-def formulaCode : Formula ℕ → ℕ
-  | .atom n => Nat.pair 0 n
-  | .false => Nat.pair 1 0
-  | .not φ => Nat.pair 2 (formulaCode φ)
-  | .or φ ψ => Nat.pair 3 (Nat.pair (formulaCode φ) (formulaCode ψ))
-  | .triangle _ args => Nat.pair 4 (Nat.pair (formulaCode (args false))
-      (formulaCode (args true)))
-
-/-- **Equation codes.** Encode an equation by pairing the codes of its two terms. -/
-def equationCode (e : Equation) : ℕ := Nat.pair (formulaCode e.1) (formulaCode e.2)
-
-/-- **Decidable logic.** Decidability means a total computable Boolean test on formula codes,
-correct on all formulas; behavior on codes that do not encode formulas is immaterial. -/
-def LogicDecidable (L : Set (Formula ℕ)) : Prop :=
-  ∃ d : ℕ → Bool, Computable d ∧ ∀ φ, d (formulaCode φ) = true ↔ φ ∈ L
-
-/-- **Decidable equational theory.** Decidability of the equational theory means a total computable
-test on equation codes. -/
-def EquationalTheoryDecidable (L : Set (Formula ℕ)) : Prop :=
-  ∃ d : ℕ → Bool, Computable d ∧
-    ∀ e, d (equationCode e) = true ↔ EquationalTheory L e
 
 /-- **Effective equivalence of a logic and its equational theory.** Computable translations
 on codes between formulas and equations preserve validity in both directions. -/
@@ -98,16 +66,5 @@ https://doi.org/10.1017/jsl.2026.10256; Proposition 2.3, numbered as in
 https://arxiv.org/abs/2506.16366v2. -/
 theorem_wanted effectiveEquivalence_of_isAssociativeNormal (L : Set (Formula ℕ))
     (hL : IsAssociativeNormal L) : EffectiveEquivalence L
-
-/-- **Decidability of an associative logic and of its equational theory.** An associative
-normal modal logic `L` is decidable exactly when the equational theory of its variety `V_L` is
-decidable, both on natural-number codes.
-
-Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Proposition 2.3 (the final sentence), numbered as in
-https://arxiv.org/abs/2506.16366v2. -/
-theorem_wanted logicDecidable_iff (L : Set (Formula ℕ)) (hL : IsAssociativeNormal L) :
-    LogicDecidable L ↔ EquationalTheoryDecidable L
 
 end AssociativeModalLogic.Wanted
