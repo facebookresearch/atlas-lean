@@ -30,13 +30,13 @@ and let $\bar{w}_\alpha(t)$ solve the corresponding linearized flow for $\bar{h}
 
 - [Empirical neural tangent kernel](../ntk.md)
 - [Gradient-flow identity for the neural tangent kernel](../gradient-flow-identity.md)
-- [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Proof depends on
 
 - [Empirical neural tangent kernel](../ntk.md)
 - [Gradient-flow identity for the neural tangent kernel](../gradient-flow-identity.md)
-- [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 

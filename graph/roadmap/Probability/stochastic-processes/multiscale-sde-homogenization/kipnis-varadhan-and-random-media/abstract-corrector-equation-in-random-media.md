@@ -24,12 +24,12 @@ and the symmetric effective diffusivity matrix $D_{\mathrm{eff}}$ satisfies the 
 ## Depends on
 
 - [Stationary ergodic random medium and environment-viewed-from-the-particle process](stationary-ergodic-random-medium-and-environment-process.md)
-- [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
+- [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
 
 ## Proof depends on
 
 - [Stationary ergodic random medium and environment-viewed-from-the-particle process](stationary-ergodic-random-medium-and-environment-process.md)
-- [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
+- [Existence and uniqueness of weak solutions of the abstract Poisson problem](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/exists-unique-weak-solution.md)
 
 ## Sources
 

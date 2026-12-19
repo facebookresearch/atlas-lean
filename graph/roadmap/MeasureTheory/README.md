@@ -20,7 +20,7 @@ measurability](lebesgue-measure/lebesgue-measurability/README.md)); the [monoton
 theorem](integration/monotone-convergence-theorem/README.md), [Fatou's
 lemma](integration/nonnegative-lebesgue-integral/fatou-s-lemma/README.md) and the dominated convergence theorem; Egorov's theorem and the
 Borel–Cantelli lemma; Tonelli's and Fubini's theorems (their $\sigma$-finiteness hypothesis is shown
-necessary in [Fubini–Tonelli theorem](integration/fubini-tonelli-theorem/README.md)); [Hölder's](lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/README.md) and
+necessary in [Fubini–Tonelli theorem](integration/product-measures-and-iterated-integrals/fubini-tonelli-theorem/README.md)); [Hölder's](lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/README.md) and
 [Minkowski's](lp-spaces/triangle-inequality-for-lp-seminorms/README.md) inequalities and the [completeness of
 $L^p$](lp-spaces/completeness-of-lp-spaces/README.md); the [Lebesgue differentiation
 theorem](differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/README.md) and
@@ -38,4 +38,3 @@ the almost everywhere differentiability of monotone functions.
 - [Differentiation of real functions](real-functions/README.md)
 - [Optimal transport](optimal-transport/README.md)
 - [Geometric measure theory](geometric-measure-theory/README.md)
-- [Not yet classified](not-yet-classified/README.md)

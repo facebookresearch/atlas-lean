@@ -3,6 +3,7 @@
 - [Erdős Problem 115 on derivatives on connected lemniscates](connected-lemniscate-derivative-bound.md)
 - [Erëmenko–Lempert bound on derivatives on connected lemniscates](connected-lemniscate-derivative-bound-ho.md)
 - [Open lemniscate of a polynomial](lemniscate.md)
+- [Each component of an open polynomial lemniscate has a zero](each-component-of-an-open-polynomial-lemniscate-has-a-zero.md)
 - [Erdős Problem 1046 on connected lemniscates](connected-lemniscate-in-disc-radius-two.md)
 - [Pommerenke's theorem on connected lemniscates](connected-lemniscate-in-disc-radius-two-2.md)
 - [Erdős Problem 116: polynomial lower bound for lemniscate area](lemniscate-area-polynomial-lower-bound.md)

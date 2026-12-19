@@ -4,3 +4,4 @@
 - [Graph isomorphism is in NP and coAM](graph-iso-in-np-coam.md)
 - [Directed graph non-isomorphism as a decision problem](graph-non-iso-dec.md)
 - [Graph non-isomorphism is in AM](graph-noniso-in-am.md)
+- [Open conjectures](open-conjectures/README.md)

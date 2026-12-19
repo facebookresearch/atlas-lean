@@ -20,3 +20,4 @@ Subgroup and element structure inside free and free metabelian groups: rank, ine
 - [Marshall Hall's free-factor theorem](hall-free-factor-theorem.md)
 - [Schreier bases and presentations of subgroups](schreier-bases-and-subgroup-presentations/README.md)
 - [Schreier index formula](schreier-index-formula.md)
+- [Subgroup separability of free groups](rose-separation/README.md)

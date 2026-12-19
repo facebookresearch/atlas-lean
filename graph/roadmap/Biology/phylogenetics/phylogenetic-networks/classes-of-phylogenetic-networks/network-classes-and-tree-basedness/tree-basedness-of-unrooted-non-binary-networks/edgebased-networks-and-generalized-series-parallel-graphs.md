@@ -4,7 +4,7 @@
 
 **Theorems.**
 
-1. A connected graph $G$ is a GSP graph if and only if it is loopless and can be reduced to $K_2$ by all four restriction operations; equivalently, if and only if it is loopless and edgebased. Since GSP graphs are recognized in linear time, edgebasedness of a network is decidable in linear time.
+1. A connected graph $G$ is a GSP graph if and only if it is loopless and can be reduced to $K_2$ by all four restriction operations; for a connected graph with at least two leaves, equivalently, if and only if it is loopless and edgebased. Since GSP graphs are recognized in linear time, edgebasedness of a network is decidable in linear time.
 2. If $G$ is edgebased, then *every* sequence of restriction operations following the leaf shrinking procedure ends at $K_2$; the order of operations does not matter.
 3. A proper unrooted phylogenetic network with at least two leaves that is edgebased is tree-based. The converse fails.
 4. A proper unrooted network with at least two leaves is edgebased if and only if every non-trivial blob is edgebased.

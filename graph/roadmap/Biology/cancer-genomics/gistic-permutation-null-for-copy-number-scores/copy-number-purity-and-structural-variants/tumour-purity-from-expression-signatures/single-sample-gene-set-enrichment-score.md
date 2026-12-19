@@ -10,13 +10,13 @@ $$\mathrm{ES}(S) = \sum_{k=1}^{N} \big( F_S(k) - F_{S^c}(k) \big).$$
 
 ## Remarks
 
-The source's claims beyond the statement above. "By performing single-sample gene set-enrichment analysis (ssGSEA), we calculate stromal and immune scores to predict the level of infiltrating stromal and immune cells and these form the basis for the ESTIMATE score to infer tumour purity in tumour tissue" (K. Yoshihara et al., Nature Communications 4 (2013) 2612, Introduction, reference numbers omitted).
+The source's claims beyond the statement above. Single-sample gene set-enrichment analysis (ssGSEA) yields stromal and immune scores that predict how far stromal and immune cells infiltrate, and these scores underlie the ESTIMATE score, from which the purity of tumour tissue is inferred (K. Yoshihara et al., Nature Communications 4 (2013) 2612, Introduction, reference numbers omitted).
 
-"For a given sample, gene expression values were rank-normalized and rank-ordered. The empirical cumulative distribution functions of the genes in the signature and the remaining genes were calculated. A statistic was calculated by an integration of the difference between the empirical cumulative distribution function, which is similar to the one used in gene set-enrichment analysis but based on absolute expression rather than differential expression" (Yoshihara et al., Methods, "ESTIMATE").
+In each sample, the gene expression values are rank-normalized and put in rank order; the empirical cumulative distribution functions are computed for the signature genes and for the other genes; and the statistic integrates how these two empirical cumulative distribution functions differ, much as in gene set-enrichment analysis, but using absolute expression in place of differential expression (Yoshihara et al., Methods, "ESTIMATE").
 
-"We defined ssGSEA based on the signatures related to stromal tissue and immune cell infiltration as stromal and immune scores and combined the stromal and immune scores as the ‘ESTIMATE score’" (Yoshihara et al., Methods, "ESTIMATE").
+The stromal and immune scores are the ssGSEA scores of the signatures for stromal tissue and for immune-cell infiltration, and their combination is the ESTIMATE score (Yoshihara et al., Methods, "ESTIMATE").
 
-"This procedure is similar to GSEA but the list is ranked by absolute expression (in one sample)." "Note that the exponent of this quantity (α) is set to ¼, and adds a modest weight to the rank. In the regular GSEA a similar enrichment score is used, but the weight is typically set to 1" (D. A. Barbie et al., Nature 462 (2009) 108–112, Methods, "Signature Projection Method", read in the author manuscript PMC2783335).
+The procedure resembles GSEA, except that the list is ordered by absolute expression within one sample; the exponent α of this quantity equals ¼, which weights the rank modestly, whereas regular GSEA uses an analogous enrichment score with a weight that is usually 1 (D. A. Barbie et al., Nature 462 (2009) 108–112, Methods, "Signature Projection Method", read in the author manuscript PMC2783335).
 
 ## Sources
 
