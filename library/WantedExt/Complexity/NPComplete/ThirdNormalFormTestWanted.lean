@@ -76,12 +76,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted thirdNormalFormTest_mem_NP :
     thirdNormalFormTestDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to THIRD NORMAL FORM TEST.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Jou and Fischer (1982). -/
-public theorem_wanted satDec_polyManyOneRed_thirdNormalFormTest :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec thirdNormalFormTestDec
-
 end MetaMathlibExt.Complexity.NPComplete.ThirdNormalFormTest
