@@ -35,7 +35,11 @@ is the block length and tends to infinity along the family. The asymptotic bound
 
 * Venkatesan Guruswami, Atri Rudra, "Explicit codes achieving list decoding capacity:
   error-correction with optimal redundancy", arXiv:cs/0511072v2 (version of 8 October 2007),
-  Theorems 4.3 and 4.4.
+  Theorems 4.3 and 4.4; journal version: IEEE Transactions on Information Theory 54(1) (2008)
+  (not read; unverified).
+* Venkatesan Guruswami, Atri Rudra, "Explicit capacity-achieving list-decodable codes",
+  Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC 2006), pp. 1–10
+  (not read; unverified).
 -/
 
 namespace Cslib.CodingTheory.FoldedReedSolomon
@@ -86,7 +90,10 @@ Source: Venkatesan Guruswami, Atri Rudra, "Explicit codes achieving list decodin
 error-correction with optimal redundancy", arXiv:cs/0511072v2, version of 8 October 2007
 (Theorem 4.4: codes of rate at least $R$ list decoded from a $1 - R - \varepsilon$ fraction of
 errors, with the bounds recalled above; Theorem 4.3: the folded codes and bounds that its proof
-instantiates). -/
+instantiates). Journal version: IEEE Transactions on Information Theory 54(1) (2008)
+(not read; unverified). Preliminary version: Venkatesan Guruswami, Atri Rudra, *Explicit
+capacity-achieving list-decodable codes*, Proceedings of the 38th Annual ACM Symposium on Theory
+of Computing (STOC 2006), pp. 1–10 (not read; unverified). -/
 public theorem_wanted achieves_list_decoding_capacity :
     ∃ (s : ℝ → ℕ) (a b c : ℝ → ℝ),
       (fun ε => (s ε : ℝ)) =Θ[𝓝[>] 0] (fun ε => 1 / ε ^ 2) ∧
