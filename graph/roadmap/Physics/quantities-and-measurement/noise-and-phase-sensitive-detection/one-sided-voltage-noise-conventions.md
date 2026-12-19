@@ -22,6 +22,14 @@ $$
 
 The positive argument of $S_{\mathrm{em}}$ labels the radiation frequency. With the Fourier sign above the source emits at negative argument of $C$.
 
+## Depends on
+
+None
+
+## Proof depends on
+
+None
+
 ## Sources
 
 - A. A. Clerk et al., [*Introduction to quantum noise, measurement, and amplification*](https://arxiv.org/pdf/0810.4729v2#page=54), *Rev. Mod. Phys.* 82 (2010), 1155–1208, arXiv:0810.4729v2, Appendix A.1, (A1) and (A4)–(A7), and A.3, (A25)–(A27), for stationary noise, the ideal white spectrum and filter normalization.
