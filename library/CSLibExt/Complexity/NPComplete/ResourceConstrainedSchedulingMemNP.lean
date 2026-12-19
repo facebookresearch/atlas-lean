@@ -839,7 +839,7 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
+theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
