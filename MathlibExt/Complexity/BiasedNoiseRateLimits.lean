@@ -18,15 +18,11 @@ namespace MathlibExt.Complexity
 open Real Filter Set
 open scoped Topology
 
-private lemma near : Tendsto (fun x : ℝ => sinh x/x) (𝓝[≠] 0) (𝓝 1) := by
-  have d := (hasDerivAt_sinh (0:ℝ)).tendsto_slope
-  apply (show Tendsto (slope sinh 0) (𝓝[≠] 0) (𝓝 1) by simpa using d).congr
-  intro x; simp [slope_def_field]
-
 private lemma smallArg {l : Filter ℝ} {f : ℝ → ℝ} (h : Tendsto f l (𝓝 0))
     (pos : ∀ᶠ x in l, 0 < f x) :
     Tendsto (fun x => sinh (f x)/f x) l (𝓝 1) :=
-  near.comp (tendsto_nhdsWithin_iff.mpr ⟨h,pos.mono fun _ hx => hx.ne'⟩)
+  (Asymptotics.isEquivalent_iff_tendsto_one (pos.mono fun _ hx => hx.ne')).mp
+    (Real.isEquivalent_sinh.comp_tendsto h)
 
 /-- **The sharp biased two-point rate has distinct fair, rare and large-exponent limits.**
 Let $u>0$ be log odds, $a=1/q$ with $q>2$, $b=1-a$, and $l(u)=1/(1+e^u)$ the smaller
@@ -39,7 +35,11 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 arXiv edition, Exercise 10.18(b), p. 317, which asks for four asymptotics of the
 discrete-alphabet hypercontractive rate. The limits at zero and infinite log odds and at
 infinite exponent, plus the rare-atom scale of the large-exponent prefactor, are proved here in
-the log-odds parametrization; the hypercontractive inequality is not reproved. -/
+the log-odds parametrization; the hypercontractive inequality is not reproved. The source
+states the fourth asymptotic in square-root form, with $\log(1/l(u))$ in place of $u$. Since
+$\log(1/l(u))=u+\log(1+e^{-u})$, the ratio $\log(1/l(u))/u$ tends to one, and $u/\sinh u$ and
+$2l(u)u$ are both positive for $u>0$, so taking square roots turns the fourth limit here into
+that form. -/
 theorem biased_noise_rate_limits :
     let R := fun (u q : ℝ) => sqrt (sinh (u/q)/sinh ((1-1/q)*u))
     let l := fun u : ℝ => 1/(1+exp u)
