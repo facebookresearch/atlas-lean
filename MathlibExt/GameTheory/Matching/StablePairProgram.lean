@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.GameTheory.Matching.TwoSidedMatching
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Data.Matrix.PEquiv
 import Mathlib.Tactic
 
 /-!
@@ -35,15 +36,10 @@ open MathlibExt.Order MathlibExt.GameTheory.Matching.RuralHospitals Finset
 
 variable {A B : Type*}
 
-/-- **Binary incidence of a partial assignment.**
-For any partial one-to-one assignment from A to B, its entry at $(i,j)$ is one if $i$ is
-assigned to $j$, and zero otherwise. An unmatched participant has no unit entry.
-
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.12, pp. 190–191, specifies the binary
-variables; the encoding of partial bijections is defined here. -/
-noncomputable def incidence (μ : A ≃. B) (i : A) (j : B) : ℝ := by
-  classical exact if μ i = some j then 1 else 0
+/-- `incidence μ` is Mathlib's `PEquiv.toMatrix μ` with real entries, using classical
+decidable equality on the column type. -/
+scoped notation:max "incidence " μ:max =>
+  (@PEquiv.toMatrix _ _ ℝ (fun a b => Classical.propDecidable (a = b)) _ _ μ)
 
 /-- **Mass on one strict side of a preference cutoff.**
 For a finite type, a binary relation $T$, a real vector $z$ and an index $a$, sum $z_i$
@@ -226,7 +222,7 @@ private theorem cell_cut {I : Type*} [Fintype I] (T : StrictTotalOrder I) (o : O
 
 omit [Fintype A] [Fintype B] in
 private theorem col_cell (μ : A ≃. B) (j : B) : (fun i => incidence μ i j) = cell (μ.symm j) := by
-  classical funext i; simp [incidence, cell, μ.eq_some_iff]
+  classical funext i; simp [PEquiv.toMatrix_apply, cell, μ.eq_some_iff]
 
 private theorem beats {I : Type*} (T : StrictTotalOrder I) {u v : Option I} (ne : u ≠ v)
     (h : ¬ (withSingleLast T).lt u v) : (withSingleLast T).lt v u :=
@@ -269,7 +265,8 @@ theorem incidence_iff (μ : A ≃. B) : Feasible p q (incidence μ) ↔
   · intro h; exact ⟨fun i => ir (p i) (μ i), fun j => ir (q j) (μ.symm j),
       fun i j => (pair_iff μ i j).mp (h.pair i j)⟩
   · intro h
-    refine ⟨fun i j => by unfold incidence; split <;> norm_num, fun i => cell_sum (μ i), ?_,
+    refine ⟨fun i j => by simp only [PEquiv.toMatrix_apply, Option.mem_def]; split <;> norm_num,
+      fun i => cell_sum (μ i), ?_,
       fun i j => (pair_iff μ i j).mpr (h.2.2 i j)⟩
     intro j; rw [show (∑ i, incidence μ i j) = ∑ i, cell (μ.symm j) i from
       congrArg (fun f => ∑ i, f i) (col_cell μ j)]
@@ -315,21 +312,22 @@ theorem binary_iff : (Feasible p q x ∧ ∀ i j, x i j = 0 ∨ x i j = 1) ↔
         (pick_iff _ (hx.nonneg i) (hx.row i) j).symm⟩
     have decode (i : A) (j : B) : μ i = some j ↔ x i j = 1 := pick_iff _ (hx.nonneg i) (hx.row i) j
     have inc : incidence μ = x := by
-      funext i j; unfold incidence; split <;> rename_i h
+      funext i j; simp only [PEquiv.toMatrix_apply, Option.mem_def]; split <;> rename_i h
       · exact ((decode i j).mp h).symm
       · exact ((binary i j).resolve_right (fun one => h ((decode i j).mpr one))).symm
     refine ⟨μ, ⟨(incidence_iff μ).mp (inc ▸ hx), inc⟩, ?_⟩
     intro ν hv; apply PEquiv.ext; intro i
     have ident (j : B) : ν i = some j ↔ μ i = some j := by
       have eq := congrFun (congrFun hv.2 i) j
-      rw [decode, ← eq]; by_cases h : ν i = some j <;> simp [incidence, h]
+      rw [decode, ← eq]; by_cases h : ν i = some j <;> simp [PEquiv.toMatrix_apply, h]
     cases n : ν i with
     | none => cases m : μ i with
               | none => rfl
               | some j => exact ((Option.some_ne_none j) (((ident j).mpr m).symm.trans n)).elim
     | some j => exact ((ident j).mp n).symm
   · rintro ⟨μ, ⟨stable, rfl⟩, _⟩
-    exact ⟨(incidence_iff _).mpr stable, fun i j => by unfold incidence; split <;> simp⟩
+    exact ⟨(incidence_iff _).mpr stable, fun i j => by
+      simp only [PEquiv.toMatrix_apply, Option.mem_def]; split <;> simp⟩
 
 /-- **Complementary slackness for the stated fractional certificate.**
 Let $x$ be feasible for strict complete preferences in a finite market. Each positive row

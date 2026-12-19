@@ -50,7 +50,7 @@ example : Feasible rowOrder colOrder half ∧
   · simpa [half] using (fractional_optimal half_ok).2.1 y hy
   · rintro ⟨μ, eq⟩; have e := congrFun (congrFun eq false) false
     classical
-    unfold incidence at e; split at e <;> norm_num [half] at e
+    simp only [PEquiv.toMatrix_apply, Option.mem_def] at e; split at e <;> norm_num [half] at e
 
 private def only : StrictTotalOrder Unit where
   lt _ _ := False
@@ -61,6 +61,6 @@ private def only : StrictTotalOrder Unit where
 example : let x := incidence (PEquiv.refl Unit)
     cut only.lt (x ()) () + cut only.lt (fun i => x i ()) () = 0 ∧
       cover (fun _ => only) (fun _ => only) x () () = 1 := by
-  classical norm_num [cover, cut, only, incidence]
+  classical norm_num [cover, cut, only, PEquiv.toMatrix_apply]
 
 end MathlibExtTest.GameTheory.Matching.StablePairProgram
