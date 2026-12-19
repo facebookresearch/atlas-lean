@@ -84,9 +84,9 @@ units $a$ modulo $m$ with $c-a$ also a unit is $\prod_{p^e\parallel m}p^{e-1}(p-
 where $\delta_p=1$ if $p\mid c$ and $\delta_p=2$ otherwise. Modulo $45$ this is $24$, $18$, $12$
 or $9$ according as $15\mid c$, only $3\mid c$, only $5\mid c$, or neither.
 
-Source: K. Conrad, [*Gauss and Jacobi sums*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
-Theorem 3.17(1), pp. 9–10, and the proof of Theorem 3.15, pp. 8–9. The general target
-and the four counts modulo $45$ are derived here. -/
+Source: [K. Conrad, *Gauss and Jacobi sums on finite fields and Z/mZ* (Theorem 3.17(1), pp. 9–10,
+and the proof of Theorem 3.15, pp. 8–9)][conradGaussJacobiSums]. The general target and the four
+counts modulo $45$ are derived here. -/
 public theorem principal_jacobi_fibers_over_composite_moduli (m c : ℕ) (hm : 0 < m) :
     let J (n : ℕ) := Nat.card {a : ZMod n // IsUnit a ∧ IsUnit ((c : ZMod n) - a)}
     J m = m.factorization.prod (fun p e ↦ p ^ (e - 1) * (if p ∣ c then p - 1 else p - 2)) ∧
