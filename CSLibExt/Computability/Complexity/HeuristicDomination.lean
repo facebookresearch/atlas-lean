@@ -29,10 +29,9 @@ Boolean decision rule $A$, and a polynomial $p$ with nonnegative real coefficien
 error is the possibly infinite sum of $\mu(x)p(|x|)$ over the words on which $A(x)\ne L(x)$.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Definitions 15.6 and 15.10 and Theorem 15.11, pp. 274, 276–277,
+8 January 2007 web draft, Definition 15.10, pp. 276–277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text requires finite total error weighted by every polynomial in input length and
-transfers this heuristic condition through a length-balanced dominated reduction. The
+The text requires finite total error weighted by every polynomial in input length. The
 extended-real weighted sum using polynomials with nonnegative real coefficients and
 probability mass on finite bitstrings is defined here. -/
 @[expose] noncomputable def weightedError (μ : PMF (List Bool)) (L A : List Bool → Bool)
@@ -47,10 +46,9 @@ empty output. For every polynomial $p$ with nonnegative real coefficients the su
 $\mu(x)p(|x|)$ over its mistakes on $L$ is finite. The same machine works for all $p$.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Definitions 15.6 and 15.10 and Theorem 15.11, pp. 274, 276–277,
+8 January 2007 web draft, Definition 15.10, pp. 276–277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text requires finite total error weighted by every polynomial in input length and
-transfers this heuristic condition through a length-balanced dominated reduction. The
+The text requires finite total error weighted by every polynomial in input length. The
 first-output-bit convention and deterministic single-tape implementation for all weights are
 specified here. -/
 @[expose] def HeuristicPolyTime (L : List Bool → Bool) (μ : PMF (List Bool)) : Prop :=
@@ -66,10 +64,8 @@ for every input and $(f_*\mu)(y)\le \nu(y)d(|y|)$ for every output. The mass $(f
 sums $\mu$ over the whole fiber of $y$; injectivity and efficient sampling are not required.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Definitions 15.6 and 15.10 and Theorem 15.11, pp. 274, 276–277,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text requires finite total error weighted by every polynomial in input length and
-transfers this heuristic condition through a length-balanced dominated reduction. The source
+8 January 2007 web draft, Definition 15.6, p. 274, and Definition 15.5, p. 273
+(not read; unverified), <https://theory.cs.princeton.edu/complexity/book.pdf>. The source
 bounds length by a power relation and domination by a polynomial factor; general polynomial
 majorants allowing a constant at zero are used here. -/
 @[expose] def IsDominatedReduction (f : List Bool → List Bool) (L K : List Bool → Bool)
@@ -102,12 +98,11 @@ $d\cdot(p\circ b)$-weighted error of $A$ under $\nu$. All three polynomials have
 real coefficients. Weighted error sums mass times the length weight at each misclassified word.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Definitions 15.6 and 15.10 and Theorem 15.11, pp. 274, 276–277,
+8 January 2007 web draft, proof of Theorem 15.11, p. 277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text requires finite total error weighted by every polynomial in input length and
-transfers this heuristic condition through a length-balanced dominated reduction. The explicit
-product-composition majorant $d\cdot(p\circ b)$ for the two sums over complete fibers is
-proved here. -/
+The bound is the chain of inequalities in that proof, with general polynomial majorants $b,d$
+in place of the source's power bound on lengths and polynomial domination factor, stated for an
+arbitrary decision rule $A$; that generalization is derived here. -/
 theorem weightedError_comp_le {μ ν : PMF (List Bool)} {f : List Bool → List Bool}
     {L K : List Bool → Bool} (hcorrect : ∀ x, L x = K (f x)) {b d : Polynomial ℝ≥0}
     (hlen : ∀ x, (x.length : ℝ≥0) ≤ b.eval ((f x).length : ℝ≥0))
@@ -142,12 +137,10 @@ has such an algorithm under $\mu$. A weight is evaluated at word length, and the
 reads the first output bit as the answer (false for empty output).
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Definitions 15.6 and 15.10 and Theorem 15.11, pp. 274, 276–277,
+8 January 2007 web draft, Theorem 15.11, p. 277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text requires finite total error weighted by every polynomial in input length and
-transfers this heuristic condition through a length-balanced dominated reduction. Transfer for
-this concrete machine model and these polynomial majorants, including length zero, is proved
-here. -/
+The proof is adapted from the source's proof; the concrete machine model and the general
+polynomial majorants, including length zero, are derived here. -/
 theorem IsDominatedReduction.heuristicPolyTime {f : List Bool → List Bool}
     {L K : List Bool → Bool} {μ ν : PMF (List Bool)} (hr : IsDominatedReduction f L K μ ν)
     (ht : HeuristicPolyTime K ν) : HeuristicPolyTime L μ := by
