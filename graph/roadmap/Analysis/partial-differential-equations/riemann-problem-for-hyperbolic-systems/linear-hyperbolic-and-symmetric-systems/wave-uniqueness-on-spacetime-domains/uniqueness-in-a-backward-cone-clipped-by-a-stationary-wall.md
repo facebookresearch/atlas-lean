@@ -15,6 +15,7 @@ Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, extending
 - [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)
 - [Laplace–Beltrami operator](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): use the Euclidean metric in the spatial variables.
 - [Normal Derivative](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
+- [Zero wave-energy flux through a stationary wall](zero-wave-energy-flux-through-a-stationary-wall.md): use the vanishing wall term in the time-truncated energy balance.
 
 ## Proof depends on
 
@@ -28,7 +29,7 @@ Let $u$ be a real classical solution of $u_{tt}-c^2\Delta_xu=0$ there, extending
 
 ## Expansion
 
-Attach the time-truncated balance of pp. 291–292 with zero bottom energy, a nonnegative outgoing cone contribution and zero undivided stationary-wall flux under the pointwise alternative in Theorem 9.2.4.
+Complete the balance on the region below each horizontal cut $0<T<\tau$. Justify the divergence theorem at the intersections of the faces, or pass to the limit from regular cuts. Use the zero bottom data, the outgoing sign on the cone and the wall argument restricted to times below $T$. Deduce that the energy on the cap is zero and use continuity there before integrating along each vertical segment.
 
 ## Related topics
 
@@ -36,4 +37,4 @@ Attach the time-truncated balance of pp. 291–292 with zero bottom energy, a no
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=302), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §9.2.4, Theorem 9.2.4 and its wall-flux proof, p. 292; time-slice argument in §9.2.3, p. 291, and local energy identity (9.2.2), p. 289.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=302), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 19 December 2026), §9.2.4, Theorem 9.2.4 and its wall-flux proof, p. 292; time-slice argument in §9.2.3, p. 291, and local energy identity (9.2.2), p. 289.
