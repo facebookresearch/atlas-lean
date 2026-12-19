@@ -6,6 +6,7 @@ A real function $k$ on $X \times X$ is a positive-definite kernel when every ker
 - [Aronszajn's theorem](is-pos-def-kernel-iff-exists-feature-map.md)
 - [Feature map of a positive-definite kernel](exists-feature-map-of-is-pos-def-kernel.md)
 - [Inner products of features form a positive-definite kernel](is-pos-def-kernel-of-eq-inner.md)
+- [The next matrix moment and the dimension of a unitary realization](next-matrix-moment-and-dimension-of-a-unitary-realization.md)
 - [A positive-definite kernel is a positive semidefinite matrix on the whole set](pos-semidef-of-is-pos-def-kernel.md)
 
 ## Related topics
