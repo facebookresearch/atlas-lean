@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C^n$ be open, let $X$ be an irreducible complex analytic 
 
 ## Depends on
 
-- [Zero Set](../../complex-analysis/several-complex-variables/analytic-nullstellensatz/zero-set.md): $X$ is relatively closed and locally given by the common zeros of finitely many holomorphic functions. Irreducibility here is global: $X$ is not a union of two proper analytic subvarieties of $U$. No local irreducibility at $p$ is required.
+- [Is Analytic Set](../../../AlgebraicGeometry/not-yet-classified/analytic-cycle-pairings/is-analytic-set.md) and [Irreducible Analytic](../../../AlgebraicGeometry/not-yet-classified/analytic-cycle-pairings/irreducible-analytic.md): applied with the charted space taken to be $U$, they give an irreducible analytic subvariety of $U$. $X$ is relatively closed in $U$ and near each point is the common zero set of finitely many holomorphic functions. Irreducibility is global: $X$ is not the union of two analytic subvarieties of $U$ each properly contained in $X$ (Lebl, Definition 6.7.1, p. 193). No local irreducibility at $p$ is required.
 - [Is Plurisubharmonic](../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md): the linked notion gives the complex-line test for continuous functions. Here $u$ is upper semicontinuous, may take $-\infty$, and on each affine complex line it satisfies subharmonic comparison with functions harmonic on a disc and continuous up to its boundary.
 
 ## Proof depends on
