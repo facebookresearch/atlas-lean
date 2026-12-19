@@ -28,17 +28,17 @@ The source's claims beyond the statement above. For $V = \mathbb{Q}_p(1)$, on a 
 
 ## Depends on
 
-- [Fundamental exact sequence of p-adic Hodge theory](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/fundamental-exact-sequence.md)
-- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-subgroups.md)
-- [de Rham representations](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/de-rham-representations.md)
-- [Crystalline representations](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/crystalline-representations.md)
+- [Fundamental exact sequence of p-adic Hodge theory](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/fundamental-exact-sequence.md)
+- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-subgroups.md)
+- [de Rham representations](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/de-rham-representations.md)
+- [Crystalline representations](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/crystalline-representations.md)
 - [The p-adic exponential on a neighbourhood of zero](../../../p-adic-numbers/p-adic-exponential.md)
 
 ## Proof depends on
 
-- [Fundamental exact sequence of p-adic Hodge theory](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/fundamental-exact-sequence.md)
-- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-subgroups.md)
-- [Bloch–Kato dimension formula](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
+- [Fundamental exact sequence of p-adic Hodge theory](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/fundamental-exact-sequence.md)
+- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-subgroups.md)
+- [Bloch–Kato dimension formula](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
 - [The p-adic exponential on a neighbourhood of zero](../../../p-adic-numbers/p-adic-exponential.md)
 
 ## Sources

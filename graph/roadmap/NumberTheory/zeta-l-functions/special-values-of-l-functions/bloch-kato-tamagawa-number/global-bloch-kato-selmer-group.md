@@ -22,13 +22,13 @@ $$
 
 ## Depends on
 
-- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-subgroups.md)
-- [Integral Bloch–Kato conditions and their duality](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/integral-bloch-kato-conditions.md)
+- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-subgroups.md)
+- [Integral Bloch–Kato conditions and their duality](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/integral-bloch-kato-conditions.md)
 
 ## Proof depends on
 
-- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-subgroups.md)
-- [Integral Bloch–Kato conditions and their duality](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/integral-bloch-kato-conditions.md)
+- [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-subgroups.md)
+- [Integral Bloch–Kato conditions and their duality](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/integral-bloch-kato-conditions.md)
 
 ## Sources
 

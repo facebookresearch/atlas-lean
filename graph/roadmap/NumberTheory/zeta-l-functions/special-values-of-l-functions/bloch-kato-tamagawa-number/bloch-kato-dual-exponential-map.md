@@ -33,14 +33,14 @@ By Bloch–Kato orthogonality ($H^1_e(G_K, V)^\perp = H^1_g(G_K, V^*(1))$), the 
 ## Depends on
 
 - [Bloch–Kato exponential map](bloch-kato-exponential-map.md)
-- [Bloch–Kato orthogonality](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-orthogonality.md)
-- [Bloch–Kato dimension formula](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
+- [Bloch–Kato orthogonality](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-orthogonality.md)
+- [Bloch–Kato dimension formula](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
 
 ## Proof depends on
 
 - [Bloch–Kato exponential map](bloch-kato-exponential-map.md)
-- [Bloch–Kato orthogonality](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-orthogonality.md)
-- [Bloch–Kato dimension formula](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
+- [Bloch–Kato orthogonality](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-orthogonality.md)
+- [Bloch–Kato dimension formula](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
 
 ## Sources
 

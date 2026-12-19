@@ -34,14 +34,14 @@ This is an umbrella theorem of $p$-adic Iwasawa theory. A formalizable expansion
 
 - [Bloch–Kato exponential map](bloch-kato-exponential-map.md)
 - [Bloch–Kato dual exponential map](bloch-kato-dual-exponential-map.md)
-- [Crystalline representations](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/crystalline-representations.md)
-- [(φ, Γ)-modules and p-adic differential equations](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/phi-gamma-modules-and-p-adic-differential-equations.md)
+- [Crystalline representations](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/crystalline-representations.md)
+- [(φ, Γ)-modules and p-adic differential equations](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/phi-gamma-modules-and-p-adic-differential-equations.md)
 
 ## Proof depends on
 
 - [Bloch–Kato exponential map](bloch-kato-exponential-map.md)
 - [Bloch–Kato dual exponential map](bloch-kato-dual-exponential-map.md)
-- [(φ, Γ)-modules and p-adic differential equations](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/phi-gamma-modules-and-p-adic-differential-equations.md)
+- [(φ, Γ)-modules and p-adic differential equations](../../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/phi-gamma-modules-and-p-adic-differential-equations.md)
 
 ## Sources
 

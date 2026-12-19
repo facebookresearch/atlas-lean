@@ -37,7 +37,7 @@ This is an umbrella theorem bridging algebraic $K$-theory, continuous cohomology
 
 - [Borel regulator map and higher regulators](borel-regulator-map.md)
 - [Functional equation of Hecke L-functions](../../dirichlet-l-functions/hecke-l-function-functional-equation.md)
-- [Siegel sets and reduction theory for adelic groups](../../../algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md)
+- [Siegel sets and reduction theory for adelic groups](../../../algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/reduction-theory-for-adelic-groups.md)
 
 ## Sources
 

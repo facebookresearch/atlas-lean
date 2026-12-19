@@ -14,13 +14,13 @@ be the *Casimir operator* of $(V, \rho)$. Then:
 
 ## Depends on
 
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Trace form of a representation of a Lie algebra](trace-form.md)
 - [Representation of a Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra-representation.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
-- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis.md)
+- [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis.md)
 
 ## Proof depends on
 

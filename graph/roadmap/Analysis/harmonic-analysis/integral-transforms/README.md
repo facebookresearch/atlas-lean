@@ -14,8 +14,10 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [Uniqueness of Laplace and Mellin transforms](uniqueness-of-laplace-and-mellin-transforms/README.md)
 - [Ramanujan's master theorem](ramanujan-master-theorem.md)
 - [The z-transform: region of convergence, shifts and convolution](z-transform-region-of-convergence-shift-and-convolution.md)
+- [Two-sided Stieltjes inversion for a complex measure](two-sided-stieltjes-inversion-for-a-complex-measure.md)
 
 - [Meromorphic continuation of the Gaussian Laplace Mellin transform](meromorphic-continuation-of-the-gaussian-laplace/README.md)
 - [Convergence of the tilted Gaussian Mellin integral](mellin-convergent-gaussian-laplace.md)
 - [Mellin transform of a positive scaled Gaussian](has-mellin-exp-neg-mul-sq.md)
 - [Power series for a tilted Gaussian Mellin transform](has-sum-gaussian-laplace-mellin.md)
+- [Lipschitz Radon](exists-set-lipschitz-radon.md)

@@ -14,5 +14,5 @@ A graduate-to-frontier roadmap for special values of motivic and arithmetic $L$-
 - [Riemann zeta function](../riemann-zeta/README.md)
 - [Dirichlet characters and L-functions](../dirichlet-l-functions/README.md)
 - [Axiomatic L-functions](../axiomatic-l-functions/README.md)
-- [p-adic Hodge theory](../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/README.md)
+- [p-adic Hodge theory](../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/README.md)
 - [Birch and Swinnerton-Dyer conjecture](../../arithmetic-geometry/birch-and-swinnerton-dyer-conjecture/README.md)

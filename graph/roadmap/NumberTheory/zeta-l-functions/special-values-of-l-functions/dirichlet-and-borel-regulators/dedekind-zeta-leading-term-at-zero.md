@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Analytic class-number formula at s = 1](analytic-class-number-formula-at-one.md)
-- [Dirichlet's unit theorem: the logarithmic image of the units is a full lattice](../../../algebraic-number-theory/discriminants-ramification/dirichlet-unit-theorem.md)
+- [Dirichlet's unit theorem: the logarithmic image of the units is a full lattice](../../../algebraic-number-theory/discriminants-ramification/units-of-number-fields/dirichlet-unit-theorem.md)
 - [The class group of a number field is finite](../../../algebraic-number-theory/number-fields-embeddings/class-group-finite.md)
 - [Meromorphic continuation of Hecke L-functions](../../dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md)
 - [Functional equation of Hecke L-functions](../../dirichlet-l-functions/hecke-l-function-functional-equation.md)
