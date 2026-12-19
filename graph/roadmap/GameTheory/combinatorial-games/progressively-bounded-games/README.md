@@ -1,4 +1,4 @@
-# No Repeat Horizon
+# Progressively bounded games
 
 - [A legal continuation without repeated states](legal.md)
 - [Remaining horizon from a visited set](length-add-seen-le.md)
