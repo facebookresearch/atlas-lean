@@ -17,7 +17,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic
 
 /-!
-# The explicit unit and ramified cubic factors in the pure cubic field of six
+# Two and three as cubes times an explicit unit in the pure cubic field of six
 
 The two cubes give the rational primes two and three up to inverse powers of one integral
 unit. The two cubic minimal polynomials are certified by reduction modulo thirteen.
@@ -34,7 +34,7 @@ open Polynomial
 
 private noncomputable abbrev cub (R : Type*) [CommRing R] (a b c : ℤ) : R[X] :=
   X^3+C (a:R)*X^2+C (b:R)*X+C (c:R)
-private lemma mon {R : Type*} [CommRing R] [Nontrivial R] (a b c : ℤ) : (cub R a b c).Monic := by
+private lemma mon {R : Type*} [CommRing R] (a b c : ℤ) : (cub R a b c).Monic := by
   dsimp [cub]; monicity!
 private instance : Fact (Nat.Prime 13) := ⟨by decide⟩
 private lemma irr (a b c : ℤ) (h : ∀ z : ZMod 13, z^3+a*z^2+b*z+c ≠ 0) :
@@ -47,7 +47,7 @@ private lemma irr (a b c : ℤ) (h : ∀ z : ZMod 13, z^3+a*z^2+b*z+c ≠ 0) :
   simpa [cub] using (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast
     (mon a b c : (cub ℤ a b c).Monic).isPrimitive).mp hi
 
-/-- **The ramified factors of two and three in the pure cubic field of six.**
+/-- **Two and three as cubes times an explicit unit in the pure cubic field of six.**
 Let $\theta^3=6$ in a field containing $\mathbb Q$, and put $u=109+60\theta+33\theta^2$ and
 $\pi=3+2\theta+\theta^2$. Then $u$ is a unit of $\mathbb Z[\theta]$, with inverse
 $1-6\theta+3\theta^2$, and $2=(2-\theta)^3u$, $3=\pi^3u^{-1}$. The minimal polynomials of
