@@ -35,11 +35,11 @@ private lemma chooseRatio (n k l : ℕ) (hn : k + l ≤ n) :
     have d : 0<(n:ℝ)-l := sub_pos.mpr (by exact_mod_cast (by omega : l<n))
     field_simp; ring
 
-/-- **Separating two uniform subsets gives the finite-population factor in the level moment bound.**
+/-- **The six-block ratio is a squared trinomial coefficient times $\binom{n-k}k/\binom nk$.**
 Put $k=3j$ and $n\ge2k$. The six-block multinomial from disjoint labeled $j$-sets, divided
 by $\binom nk^2$, equals $(k!/(j!)^3)^2$ times $D=\binom{n-k}k/\binom nk$. This factor
-lies between $1-k^2/(n-k+1)$ and $e^{-k^2/n}$ for $n>0$. Thus at fixed $j$ the ratio
-tends to its stated factorial prefactor, without a dimension-independent asymptotic assumption.
+lies between $1-k^2/(n-k+1)$ and $e^{-k^2/n}$ for $n>0$, and is at most one. Thus at fixed $j$
+the ratio tends to its stated factorial prefactor as $n\to\infty$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.3(a–b), pp. 270–271, which asks to estimate a six-block
