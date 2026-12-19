@@ -8,7 +8,7 @@ By LP duality the integrality-gap condition says no hyperplane separates $x/\alp
 
 ## Depends on
 
-- [Universally truthful and truthful-in-expectation randomized mechanisms](../dsic-characterizations/universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
+- [Universally truthful randomized mechanisms](../dsic-characterizations/universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
 - [Vickrey–Clarke–Groves theorem](../vickrey-clarke-groves-mechanisms/is-incentive-compatible-groves.md)
 - [Integrality gaps of linear programming relaxations](../../../ComputerScience/approximation-algorithms/lp-based-approximation/integrality-gaps-of-linear-programming.md)
 

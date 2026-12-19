@@ -20,7 +20,7 @@ For sharpness take bids $(1,2)$. With probability $1/2$ the bidders are separate
 
 - [Digital goods auction and single-price benchmarks](digital-goods-auction-and-single-price-benchmarks.md)
 - [Profit extraction for digital goods](profit-extraction-for-digital-goods.md)
-- [Universally truthful and truthful-in-expectation randomized mechanisms](../dsic-characterizations/universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
+- [Universally truthful randomized mechanisms](../dsic-characterizations/universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
 
 ## Proof depends on
 
