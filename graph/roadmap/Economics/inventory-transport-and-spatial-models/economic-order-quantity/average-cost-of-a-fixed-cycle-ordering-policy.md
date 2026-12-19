@@ -18,7 +18,7 @@ $$
 
 ## Proof depends on
 
-None.
+- [Integral quadratic](../../../Analysis/real-functions/integration/definite-integrals-of-elementary-functions/integral-quadratic.md), with $A = \lambda T$, $B = -\lambda$ and $C = 0$, for the average stock over a cycle: on $[0, T)$ the stock equals the affine function $t \mapsto \lambda(T - t)$, whose integral from $0$ to $T$ is $\lambda T^2/2$. The reset to $\lambda T$ at $t = T$ changes the integrand at a single point, which does not change the integral.
 
 ## Remarks
 

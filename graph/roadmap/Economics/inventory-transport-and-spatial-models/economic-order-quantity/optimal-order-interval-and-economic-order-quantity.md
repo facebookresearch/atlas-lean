@@ -32,7 +32,7 @@ and the minimal average cost is $a(T^\star) = \sqrt{2Kh\lambda}$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Writing $e(x) = (x + 1/x)/2$, the average cost satisfies $a(T) = a(T^\star)\,e(T/T^\star)$, and $e(x) \ge 1$ with its minimum at $x = 1$ (§1.2, equation (8), p. 4). The optimal cost per cycle, $a(T^\star)\,T^\star$, equals $2K$ (§1.3, equation (13), p. 5). With a finite production rate $\mu > \lambda$ the optimal interval becomes $\sqrt{2K/(h\lambda)}\,\sqrt{1/(1 - \lambda/\mu)}$ and the minimal cost $\sqrt{2Kh\lambda}\,\sqrt{1 - \lambda/\mu}$ (§1, equations (2) to (4), p. 2).
+The source's claims beyond the statement above. Writing $e(x) = (x + 1/x)/2$, the average cost satisfies $a(T) = a(T^\star)\,e(T/T^\star)$, and $e(x) \ge 1$ for every $x > 0$, with its minimum at $x = 1$ (§1.2, equation (8), p. 4). The optimal cost per cycle, $a(T^\star)\,T^\star$, equals $2K$ (§1.3, equation (13), p. 5). With a finite production rate $\mu > \lambda$ the optimal interval becomes $\sqrt{2K/(h\lambda)}\,\sqrt{1/(1 - \lambda/\mu)}$ and the minimal cost $\sqrt{2Kh\lambda}\,\sqrt{1 - \lambda/\mu}$ (§1, equations (2) to (4), p. 2).
 
 ## Sources
 
