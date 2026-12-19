@@ -12,7 +12,9 @@ import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCo
 
 /-!
 Smoke tests for Stage 3 (`3-COLOR` to `3-DIMENSIONAL MATCHING`) and the combined combinatorial
-reduction `colorToMPM` to `PMPM2|chains; p_i=1|Σw_iC_i`.
+reduction `colorToMPM` to `PMPM2|chains; p_i=1|Σw_iC_i`:
+- yes-instance: 3 vertices with one edge `(0, 1)`;
+- no-instance: `K_4`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ColorToFourBin
