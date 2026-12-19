@@ -22,9 +22,10 @@ import Mathlib.Tactic.Positivity
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Lemma 4.8, p. 85; §6.4, Problem 6.4, pp. 204–205. Vadhan relates collision to Euclidean
-distance and asks for a Rényi-to-ordinary extraction implication and seed-length results. The
-operator converse and its sharp finite example are proved here, with no general seed-length
-construction or lower bound.
+distance and asks for a Rényi-to-ordinary extraction implication and seed-length results.
+Definition 2.50 and the paragraph after it, §2.4.2, p. 37 (restated in §4.1, p. 84), give the
+converse for regular digraphs by testing near uniform. No general seed-length construction or
+lower bound is given.
 -/
 
 set_option linter.style.whitespace true
@@ -118,8 +119,11 @@ without division and therefore includes uniform inputs and zero operators.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Lemma 4.8 and the proof of Theorem 4.6, pp. 85–86, express spectral contraction for a square walk
-via collision excess. The rectangular converse using arbitrarily small admissible perturbations
-is proved here; it is not the converse of Problem 6.4(1). -/
+via collision excess. Definition 2.50 and the paragraph after it, §2.4.2, p. 37 (restated in
+§4.1, p. 84), show for a regular digraph that the ratio over probability distributions equals the
+ratio over vectors orthogonal to uniform, by taking $\pi=u+\alpha x$ for small $\alpha$. This
+theorem applies that argument to a seed table that maps uniform to uniform; it is not the
+converse of Problem 6.4(1). -/
 theorem local_iff [Nonempty X] [Nonempty S] [Nonempty Y] (table : X → S → Y)
     (hbal : push table (unif X) = unif Y) (gain radius : ℝ) (hr : 0 < radius) :
     (∀ f : X → ℝ, ∑ x, f x = 0 → energy (push table f) ≤ gain * energy f) ↔
