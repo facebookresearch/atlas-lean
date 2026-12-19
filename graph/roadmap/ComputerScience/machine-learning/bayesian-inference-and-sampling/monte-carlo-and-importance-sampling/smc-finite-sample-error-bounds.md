@@ -1,6 +1,6 @@
 # Finite-sample error bounds for sequential Monte Carlo samplers
 
-The question is how to control the mean square error at fixed time when incremental weights can vanish. Consider measurable spaces $E_0,\ldots,E_T$ with reference measures, target densities $\pi_t=\gamma_t/Z_t$ with $0<Z_t=\int\gamma_t<\infty$, and forward and backward Markov kernels $K_t,L_{t-1}$. For $1\le t\le T$ require the measure $\gamma_t(dy)L_{t-1}(y,dx)$ to have density $0\le w_t(x,y)\le C_t<\infty$ with respect to $\gamma_{t-1}(dx)K_t(x,dy)$, writing $\gamma_t(dy)$ for the unnormalized measure.
+The question is how to control the mean square error at fixed time when incremental weights can vanish. Consider measurable spaces $E_0,\ldots,E_T$ with reference measures, target densities $\pi_t=\gamma_t/Z_t$ with $0<Z_t=\int\gamma_t<\infty$, and forward and backward Markov kernels $K_t,L_{t-1}$. For $1\le t\le T$ require the measure $\gamma_t(dy)L_{t-1}(y,dx)$ to have density $0\le w_t(x,y)\le C_t<\infty$ with respect to $\gamma_{t-1}(dx)K_t(x,dy)$, writing $\gamma_t(dy)$ for the unnormalized measure. Fix a version of each $w_t$ that is measurable on all of $E_{t-1}\times E_t$ and satisfies $0\le w_t\le C_t$ everywhere, for instance with $w_t(x,y)=0$ whenever $\gamma_{t-1}(x)=0$: the uniform fallback below can choose a parent where $\gamma_{t-1}$ vanishes, and there the density identity does not fix the next weight.
 
 Start $N\ge1$ independent particles from $\pi_0$ without initial resampling. Propagate them independently given their parents using $K_t$, and weight each pair by $w_t$. Before the next propagation sample parents independently with replacement in proportion to these weights, uniformly if their total is zero. For bounded measurable $f:E_T\to\mathbb R$, let $F_T^N$ be the final weighted average before resampling, set to zero for zero final total weight. At $T=0$ use the initial sample mean.
 
@@ -19,8 +19,6 @@ where $\pi_T(f)=\int f\,d\pi_T$, $\|f\|_\infty=\sup_x|f(x)|$ and $c_T$ should de
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Multinomial distribution](../../../../Probability/distributions/discrete/multinomial-distribution/multinomial.md)
-- [Sequential Monte Carlo samplers](sequential-monte-carlo-samplers.md)
-- [Weighted particle approximation of a sequential Monte Carlo target](smc-weighted-particle-approximation.md)
 
 ## Proof depends on
 
@@ -31,6 +29,10 @@ where $\pi_T(f)=\int f\,d\pi_T$, $\|f\|_\infty=\sup_x|f(x)|$ and $c_T$ should de
 - Control the resampling, propagation and normalization errors to obtain an explicit $c_T$ and convergence in probability for each fixed test; consistency of self-normalized importance sampling for independent samples does not give the required rate.
 - Treat $T=0$ using the variance of the initial sample mean.
 - Determine whether the probability of a zero total weight at some step through $T$ is at most $\exp(-\kappa N)$ for a constant $\kappa>0$ independent of $N$, and specify the hypotheses needed.
+
+## Related topics
+
+- [Sequential Monte Carlo samplers](sequential-monte-carlo-samplers.md) and [Weighted particle approximation of a sequential Monte Carlo target](smc-weighted-particle-approximation.md): the sampler on a common space with positive weights, a different algorithm.
 
 ## Sources
 

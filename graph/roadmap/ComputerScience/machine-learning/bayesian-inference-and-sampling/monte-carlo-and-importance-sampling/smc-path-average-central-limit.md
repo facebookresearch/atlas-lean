@@ -11,6 +11,11 @@ $$
 
 Here $\Rightarrow$ denotes convergence in distribution and $\mathcal N(0,0)$ is the point mass at zero. The last term uses the identity operator, including when $n=1$.
 
+## Expansion
+
+- Record the conditional central limit step. Given the weighted particle system at time $s-1$, before selection, the $N$ pairs formed by an ancestor draw and its mutation are independent and identically distributed; treat each pair as one draw. The step needs a central limit theorem for such conditionally independent arrays, with a Lindeberg or Liapunov condition and conditional variances converging in probability, including a zero limiting variance, combined with the limit already obtained at time $s-1$ through conditional characteristic functions (Chopin, Appendix A.1, Lemma A.1, (17)–(22), pp. 17–19, which applies the central limit theorem for triangular arrays of independent variables conditionally, citing Billingsley (1995), p. 362 (not read; unverified)). The [Lindeberg–Feller theorem](../../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md) for independent rows does not apply directly, and the [martingale central limit theorem under the conditional-variance normalization](../../../../Probability/central-limit-theorems/martingale-clt-under-the-conditional-variance-no/tendsto-in-distribution-martingale-cond.md) gives only the unconditional limit of one step. Add a page for the conditional step and link it under `## Proof depends on`.
+- Do not route the induction through the average after resampling: the moment condition on $v_sh$ in $\Phi_s$ does not make $h$ square integrable under the resampled target.
+
 ## Depends on
 
 - [Sequential Monte Carlo samplers](sequential-monte-carlo-samplers.md)
@@ -23,8 +28,6 @@ Here $\Rightarrow$ denotes convergence in distribution and $\mathcal N(0,0)$ is 
 
 ## Proof depends on
 
-- Convergence of the empirical conditional moments used in the mutation and selection steps (Chopin, Appendix A.1, (17)–(22) and Lemma A.3).
-- [Lindeberg–Feller central limit theorem](../../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md)
 - [Cramér–Wold device](../../../../Probability/convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md)
 - [Lévy's continuity theorem](../../../../Probability/characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
