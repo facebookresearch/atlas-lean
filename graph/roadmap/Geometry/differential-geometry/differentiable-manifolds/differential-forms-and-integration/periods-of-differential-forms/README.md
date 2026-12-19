@@ -4,6 +4,7 @@ A closed form can be tested by integrating it over cycles. Start with a parametr
 
 - [Integrating a differential form on parametrised cubes](integration-on-parametrised-cubes.md)
 - [Detecting and prescribing real cohomology classes by their periods](detecting-and-prescribing-periods.md)
+- [A period from the difference of local primitives](period-from-local-primitives.md)
 
 ## Sources
 
