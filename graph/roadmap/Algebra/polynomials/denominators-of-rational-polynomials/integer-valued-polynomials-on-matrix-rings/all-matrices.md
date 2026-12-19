@@ -10,7 +10,8 @@ The nodes are chosen together from **one** $p$, with each root available as ofte
 
 - [Scalar polynomials taking integral matrix values](matrix-values.md)
 - [Matrices with prescribed characteristic polynomial](prescribed-polynomial.md)
-- [Polynomial divided differences at possibly repeated nodes](polynomial-differences.md)
+- [Divided differences as formal polynomial quotients](formal-divided-difference.md)
+- [Symmetry of polynomial divided differences](divided-difference-symmetry.md)
 - [Reading route: core graduate commutative algebra](../../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §6, for an integrally closed domain inside its fraction field.
 - [The elements integral over a commutative ring form a subalgebra](../../../../RingTheory/integral-extensions/algebraic-integers-ring.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)

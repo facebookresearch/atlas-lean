@@ -13,7 +13,9 @@ A scalar polynomial over the fraction field of a domain may take matrices over t
 ## From remainders to roots
 
 - [Descending modular divisibility by a monic polynomial](monic-contraction.md)
-- [Polynomial divided differences at possibly repeated nodes](polynomial-differences.md)
+- [A linear factor of a polynomial minus its value](linear-factor-of-value-difference.md)
+- [Divided differences as formal polynomial quotients](formal-divided-difference.md)
+- [Symmetry of polynomial divided differences](divided-difference-symmetry.md)
 - [Newton coefficients on an ordered list with repetitions](newton-coefficients.md)
 - [Testing one matrix class on the root multiset](fixed-root-test.md)
 
