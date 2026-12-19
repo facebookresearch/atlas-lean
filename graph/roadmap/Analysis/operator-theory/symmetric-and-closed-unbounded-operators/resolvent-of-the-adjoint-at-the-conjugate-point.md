@@ -8,10 +8,9 @@ At every such $z$ the bounded operators satisfy
 
 $$R_{A^*}(\overline z)=R_A(z)^*.$$
 
-Thus complex conjugation relates the resolvent sets of two operators; it need not preserve the resolvent set of $A$ itself.
-
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set $\rho$ of a closed densely defined operator.
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): $A^*$ is the Hilbert adjoint with its own domain.
 - [Closedness of a partial linear map](../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): the graph of the given operator is closed in the product Hilbert space.
 - [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md): the adjoint on the right is the everywhere-defined adjoint of a bounded operator.
