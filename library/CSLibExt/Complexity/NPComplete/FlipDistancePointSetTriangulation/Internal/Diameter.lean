@@ -22,9 +22,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Polynomial diameter bound for the triangulation flip graph
 
-Internal proof that the flip graph of any well-formed point-set triangulation instance on `n`
-points in general position has diameter at most `n * n` (`exists_walk_le_sq`), by lifting the
-points to a generic perturbation of the paraboloid `z = x ^ 2 + y ^ 2` (argument derived here):
+Internal proof that the flip graph of any point set of `n` points in general position has diameter
+at most `n * n` (`exists_walk_le_sq_of_triangulation`, instantiated to `T₁ i` and `T₂ i` in
+`exists_walk_le_sq`).
+
+The quadratic upper bound on the flip distance between triangulations of an `n`-point set is due to
+C. L. Lawson, *Software for C¹ surface interpolation*, in J. Rice, ed., *Mathematical Software III*,
+Academic Press, New York (1977), pp. 161–194 (not read; unverified), as credited by A. Lubiw and
+V. Pathak, *Flip Distance Between Two Triangulations of a Point-Set is NP-complete*,
+arXiv:1205.2425v1 (2012), §1.2, p. 2. The generic lifting argument below is derived here, lifting
+the points to a generic perturbation of the paraboloid `z = x ^ 2 + y ^ 2`:
 
 * affine height interpolation `planeHeight` over noncollinear triangles via barycentric
   coordinates, and the shared-edge comparison formula `planeHeight_sub_of_shared_edge`;
@@ -138,7 +145,7 @@ theorem planeHeight_sub_of_shared_edge {n : ℕ} {pts : Fin n → ℝ × ℝ} {h
   dsimp only [planeHeight] at h1 ⊢
   linarith
 
--- Symmetry of the coplanarity condition across a shared edge.
+-- `d` lies strictly below the plane of `abc` iff `c` lies strictly below the plane of `bad`.
 theorem planeHeight_lt_symm {n : ℕ} {pts : Fin n → ℝ × ℝ} {h : Fin n → ℝ} {a b c d : Fin n}
     (ho1 : 0 < Orient pts a b c) (ho2 : 0 < Orient pts b a d) :
     h d < planeHeight pts h a b c (pts d) ↔ h c < planeHeight pts h b a d (pts c) := by
@@ -152,6 +159,7 @@ theorem planeHeight_lt_symm {n : ℕ} {pts : Fin n → ℝ × ℝ} {h : Fin n �
     exact div_neg_of_neg_of_pos (by linarith) ho2
   constructor <;> intro hlt <;> nlinarith
 
+-- Symmetry of the coplanarity condition across a shared edge.
 theorem planeHeight_eq_symm_cd {n : ℕ} {pts : Fin n → ℝ × ℝ} (hgp : GeneralPosition pts)
     {h : Fin n → ℝ} {a b c d : Fin n}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
@@ -176,7 +184,7 @@ theorem planeHeight_eq_symm_cd {n : ℕ} {pts : Fin n → ℝ × ℝ} (hgp : Gen
 
 /-! ### Generic strictly convex lifting -/
 
--- No four lifted points are coplanar.
+-- For points in general position, no four lifted points are coplanar.
 def GenericHeight {n : ℕ} (pts : Fin n → ℝ × ℝ) (h : Fin n → ℝ) : Prop :=
   ∀ a b c d : Fin n, a ≠ b → b ≠ c → a ≠ c → d ≠ a → d ≠ b → d ≠ c →
     planeHeight pts h a b c (pts d) ≠ h d
@@ -1173,7 +1181,7 @@ private theorem planeHeight_le_of_shared_edge {n : ℕ} {pts : Fin n → ℝ × 
     mul_nonpos_of_nonneg_of_nonpos hb3 (by linarith)
   linarith
 
--- Flipping a reflex edge lowers `triHeight` pointwise on `convexHull ℝ (range pts)`.
+-- Flipping a reflex edge does not raise `triHeight` pointwise on `convexHull ℝ (range pts)`.
 theorem triHeight_flip_le {i : FlipDistancePointSetTriangulationInstance}
     (hgp : GeneralPosition (point (pointSet i))) (hn : 3 ≤ i.1) {h : Fin i.1 → ℝ}
     {T : SimpleGraph (Fin i.1)} (hT : IsTriangulation i T) {a b c d : Fin i.1}
