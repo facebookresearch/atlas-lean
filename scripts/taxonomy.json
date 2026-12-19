@@ -17551,7 +17551,7 @@
   "Mathlib/Topology/UniformSpace/Closeds": {"to": "Topology/uniform-spaces", "title": "Hausdorff uniformity on closed sets"},
   "Mathlib/Topology/UniformSpace/Compact": {"to": "Topology/uniform-spaces", "title": "Compact uniform spaces"},
   "Mathlib/Topology/UniformSpace/CompactConvergence": {"to": "Topology/uniform-spaces", "title": "Topology of compact convergence"},
-  "Mathlib/Topology/UniformSpace/CompareReals": {"to": "SetTheory/number-systems/rational-cauchy-completeness", "title": "Construction and field structure of the real numbers"},
+  "Mathlib/Topology/UniformSpace/CompareReals": {"to": "SetTheory/number-systems/rational-cauchy-completeness", "title": "Uniform equivalence of two real completions"},
   "Mathlib/Topology/UniformSpace/CompleteSeparated": {"to": "Topology/uniform-spaces", "title": "Hausdorff completion of uniform spaces"},
   "Mathlib/Topology/UniformSpace/Completion": {"to": "Topology/uniform-spaces", "title": "Hausdorff completion of uniform spaces"},
   "Mathlib/Topology/UniformSpace/Defs": {"to": "Topology/uniform-spaces", "title": "Uniform spaces and uniform continuity"},
