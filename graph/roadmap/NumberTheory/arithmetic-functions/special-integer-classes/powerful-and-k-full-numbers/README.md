@@ -12,3 +12,5 @@
 - [Monotonicity of $k$-fullness in $k$](is-kfull-mono.md)
 - [For $k \ge 2$, $k$-full numbers are $2$-full](is-kfull-of-two-le.md)
 - [The $2$-full numbers](is-kfull-two.md)
+- [The indicator of powerful numbers as a Möbius sum](powerful-indicator-as-mobius-sum.md)
+- [Dirichlet series of the powerful numbers](powerful-dirichlet-series.md)
