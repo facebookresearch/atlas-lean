@@ -216,9 +216,9 @@ mass function to the existing binary law. The site type itself need not be finit
 are the finite subsets, including the empty set, and when the site type is infinite no infinite
 subset is an outcome.
 
-Source: Borcea, Brändén and Liggett, [§2.1, pp. 4–5](https://arxiv.org/pdf/0707.2340v2#page=5),
-identify subsets of a finite ground set with binary configurations. This map implements that
-identification in the finite case. -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, pp. 4–5)][borcea2008negative] identify subsets of a finite ground set with
+binary configurations. This map implements that identification in the finite case. -/
 noncomputable def ofSubsetPMF (p : PMF (Finset F)) : BinaryCylinderLaw F :=
   (p.map (fun S i ↦ decide (i ∈ S))).toMeasure.toProbabilityMeasure
 
@@ -237,7 +237,8 @@ For a probability mass function on the subsets of a finite ground set, its binar
 polynomial is the sum of the squarefree monomials indexed by those subsets, with coefficients
 their atom probabilities. The empty subset contributes its probability as the constant term.
 
-Source: Borcea, Brändén and Liggett, [§2.1, formula (1), p. 5](https://arxiv.org/pdf/0707.2340v2#page=5). -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, formula (1), p. 5)][borcea2008negative]. -/
 theorem generatingPolynomial_ofSubsetPMF (p : PMF (Finset F)) :
     (ofSubsetPMF p).generatingPolynomial =
       ∑ S : Finset F, C ((p S).toReal : ℂ) * ∏ i ∈ S, X i := by
@@ -278,7 +279,8 @@ private theorem monomial_expansion (p : PMF (Finset F)) :
 For a finite subset law, the coefficient with exponent one at the sites of $S$ and zero
 elsewhere equals the probability of exactly $S$, not the probability of containing $S$.
 
-Source: Borcea, Brändén and Liggett, [§2.1, formula (1), p. 5](https://arxiv.org/pdf/0707.2340v2#page=5). -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, formula (1), p. 5)][borcea2008negative]. -/
 theorem coeff_generatingPolynomial_ofSubsetPMF (p : PMF (Finset F)) (S : Finset F) :
     (ofSubsetPMF p).generatingPolynomial.coeff (∑ i ∈ S, Finsupp.single i 1) =
       ((p S).toReal : ℂ) := by
@@ -292,9 +294,9 @@ theorem coeff_generatingPolynomial_ofSubsetPMF (p : PMF (Finset F)) (S : Finset 
 For a random subset of a finite ground set, its generating polynomial is homogeneous of degree
 $k$ exactly when every subset of size different from $k$ has probability zero.
 
-Source: Borcea, Brändén and Liggett, [§2.1, formula (1), p. 5](https://arxiv.org/pdf/0707.2340v2#page=5),
-for the identification of atoms with squarefree coefficients; the fixed-size criterion follows
-here by comparing their degrees. -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, formula (1), p. 5)][borcea2008negative], for the identification of atoms with
+squarefree coefficients; the fixed-size criterion follows here by comparing their degrees. -/
 theorem homogeneous_ofSubsetPMF_iff (p : PMF (Finset F)) (k : ℕ) :
     (ofSubsetPMF p).generatingPolynomial.IsHomogeneous k ↔ ∀ S ∈ p.support, S.card = k := by
   classical
@@ -319,9 +321,9 @@ variables of blocks containing it turns the subset polynomial into the joint gen
 function of the block counts. The exponent for a block is the size of its intersection with
 the sampled subset. The blocks need not cover the ground set and may even overlap.
 
-Source: Borcea, Brändén and Liggett, [§2.1, p. 5](https://arxiv.org/pdf/0707.2340v2#page=5),
-for the subset generating polynomial. The substitution for possibly overlapping blocks is
-derived here. -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, p. 5)][borcea2008negative], for the subset generating polynomial. The
+substitution for possibly overlapping blocks is derived here. -/
 theorem eval_blockCounts {J : Type*} [Fintype J] (p : PMF (Finset F)) (A : J → Finset F)
     (z : J → ℂ) :
     eval (fun i ↦ ∏ j, if i ∈ A j then z j else 1) (ofSubsetPMF p).generatingPolynomial =
@@ -340,10 +342,12 @@ For a selection of disjoint blocks, the generating function of their total occup
 obtained by setting the variables on their union to $z$ and the remaining variables to one.
 The union need not cover the ground set.
 
-Source: Borcea, Brändén and Liggett, [§2.1, formula (1), p. 5, and Definitions 2.9–2.10, p. 9](https://arxiv.org/pdf/0707.2340v2#page=9),
-for the generating polynomial and stability criterion; Karlin, Klein and Oveis Gharan,
-[§2.4, pp. 7 and 9](https://arxiv.org/pdf/2007.01409v6#page=9), for homogeneity and the
-intersection counts. The finite-support and disjoint-union identities are proved here. -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, formula (1), p. 5, and Definitions 2.9–2.10, p. 9)][borcea2008negative], for the
+generating polynomial and stability criterion; [A. R. Karlin, N. Klein and S. Oveis Gharan, *A
+(Slightly) Improved Approximation Algorithm for Metric TSP* (§2.4, pp. 7 and
+9)][karlin2023improved], for homogeneity and the intersection counts. The finite-support and
+disjoint-union identities are proved here. -/
 theorem stronglyRayleigh_subset_spec (p : PMF (Finset F)) (k : ℕ) :
     ((ofSubsetPMF p).StronglyRayleighFinite ↔ ∀ z : F → ℂ, (∀ i, 0 < (z i).im) →
       (∑ S : Finset F, ((p S).toReal : ℂ) * ∏ i ∈ S, z i) ≠ 0) ∧
@@ -368,9 +372,10 @@ block counts a sampled subset contributes the block variables raised to its resp
 occupancy counts. This polynomial is real stable if the original law is strongly Rayleigh;
 a block may be empty or contain several sites, so the result need not be multiaffine.
 
-Source: Borcea, Brändén and Liggett, [§2.1, formula (1), and Definition 2.10](https://arxiv.org/pdf/0707.2340v2#page=9),
-for the subset polynomial and its stability test. The labelled-partition specialization is
-deduced here by identifying variables. -/
+Source: [J. Borcea, P. Brändén and T. M. Liggett, *Negative Dependence and the Geometry of
+Polynomials* (§2.1, formula (1), and Definition 2.10)][borcea2008negative], for the subset
+polynomial and its stability test. The labelled-partition specialization is deduced here by
+identifying variables. -/
 theorem stronglyRayleigh_blockPolynomial {J : Type*} [Fintype J] [DecidableEq J]
     (p : PMF (Finset F)) (h : (ofSubsetPMF p).StronglyRayleighFinite) (label : F → J) :
     let q := rename label (ofSubsetPMF p).generatingPolynomial
