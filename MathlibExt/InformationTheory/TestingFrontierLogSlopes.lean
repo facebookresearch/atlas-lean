@@ -27,8 +27,10 @@ $-\int_0^1\log B'(u)\,du=\sum_i p_i\log(p_i/q_i)=D(p\Vert q)$ in nats. Tied slop
 Sources: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.8, (III.1), p. 331, for the integral formula, and
 Theorem 14.11, p. 284 (not read; unverified), for the optimality of the threshold test. The
-specialization to finitely many atoms of positive mass and the explicit sorted-atom polygon are
-derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+statement is the case of finitely many atoms of positive mass; for such atoms, the threshold
+test of Theorem 14.11 and Remark 14.1, p. 285 (not read; unverified), where the lower boundary
+of the testing region is the convex hull of the threshold points, give the sorted-atom polygon
+$B$. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem testing_frontier_log_slopes (n : ℕ) (p q : ℕ → ℝ) (pp : ∀ i < n, 0 < p i)
     (qp : ∀ i < n, 0 < q i) (pn : ∑ i ∈ range n, p i = 1) (qn : ∑ i ∈ range n, q i = 1)
     (sorted : ∀ i j, i ≤ j → j < n → q i / p i ≤ q j / p j) :
