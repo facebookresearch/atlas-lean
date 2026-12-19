@@ -182,7 +182,9 @@ theorem pattern_iff (p : Fin 6 → ℕ) :
 Fix natural first-place counts $x\ge y\ge z$ for $A,B,C$. There exists a strict-ballot profile
 with these totals in which $C$ beats both rivals and $A$ wins a permitted runoff by strictly
 beating $B$ exactly when $x<y+z$. At $y=z$ an admission tie can be resolved to leave $C$ out;
-at $y>z$ its exclusion is forced. The construction allows any finite number of voters.
+at $y>z$ its exclusion is forced. No electorate size is fixed in advance: the number of voters
+is $x+y+z$, so not every size admits the failure (with four voters, $x \ge 2$ forces
+$x \ge y+z$).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.1, p. 231, asks for an example; the
@@ -210,13 +212,13 @@ theorem totals_realizable_iff (x y z : ℕ) (hxy : y ≤ x) (hyz : z ≤ y) :
 /-- **Sharp electorate bounds in the three cutoff regimes.**
 Suppose three candidates have natural first-place counts $x\ge y\ge z$ and the third is a
 strict Condorcet winner. Then there are at least three voters. If $y>z$, at least five are needed;
-if also $x>y$, at least nine are needed. The triples $(1,1,1)$, $(2,2,1)$ and $(4,3,2)$,
-respectively, attain the three bounds, with ties needed at the qualification cutoff only in
-the first case.
+if also $x>y$, at least nine are needed. This theorem states only these lower bounds; profiles
+attaining them, with first-place totals $(1,1,1)$, $(2,2,1)$ and $(4,3,2)$, are separate
+witnesses (`nine_voters` for the last).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.1, p. 231, does not ask for minimality.
-These bounds and their sharpness under the stated tie assumptions are proved here. -/
+These lower bounds under the stated tie assumptions are proved here. -/
 theorem electorate_bounds (p : Fin 6 → ℕ) (hxy : votes p 1 none ≤ votes p 0 none)
     (hyz : votes p 2 none ≤ votes p 1 none) (ch : Champion p 2) :
     let x := votes p 0 none; let y := votes p 1 none; let z := votes p 2 none
