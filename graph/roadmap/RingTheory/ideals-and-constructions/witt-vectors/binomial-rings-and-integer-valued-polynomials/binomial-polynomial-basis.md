@@ -19,10 +19,11 @@ The polynomials $b_n$ for $n\geq0$ form a basis of the underlying $\mathbb Z$-mo
 
 - [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Normalized falling-factorial polynomials are integer-valued](normalized-falling-factorials-are-integer-valued.md)
 
 ## Expansion
 
-The missing input is the integral expansion in the falling-factorial polynomials, with uniqueness, recalled by Xantcha, §3, p. 9, and Horel, proof of Proposition 2.1, p. 4.
+The [integer-valuedness lemma](normalized-falling-factorials-are-integer-valued.md) establishes that every $b_n$ belongs to $\operatorname{Int}(\mathbb Z)$. The remaining step is to prove that every element is a finite integral linear combination of the $b_n$ and that its coefficients are unique. Horel cites Elliott, Lemma 2.2, for this direct-sum decomposition in §2, proof of Proposition 2.2, p. 4.
 
 ## Sources
 
