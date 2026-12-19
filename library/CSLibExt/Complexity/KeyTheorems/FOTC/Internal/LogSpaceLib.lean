@@ -1348,7 +1348,7 @@ theorem compile_runsInSpace {R : ℕ} {L : Type} (hR : 0 < R) (P : RegProg R L) 
         Nat.mul_le_mul_left R (by omega)
     _ = 2 * R * Nat.log 2 (x.length + 1) + 3 * R := by ring
 
--- Section 5: Exact simulation equivalence (`compile_accepts_iff`) and `mem_NL_of_regProg`.
+-- Section 5: Deterministic run paths, initialization, and shared rewind lemmas.
 
 theorem relatesInSteps_of_halted {R : ℕ} {Q : Type} {M : MultiTapeNTM R Bool Q}
     {x : List Bool} {n : ℕ} {c₁ c₂ : Cfg R Bool Q x} (hh : c₁.Halted)
@@ -1853,7 +1853,7 @@ theorem detPath_init_nonempty {R : ℕ} {L : Type} (hR : 0 < R) (P : RegProg R L
     detPath_trans (detPath_trans (detPath_trans (detPath_trans hp1 hstep1) hp2) hp3) hp4,
     hq5, hinp5, hready5⟩
 
--- Shared rewind lemmas (`rew1` and `rew2`) and macro-step lemmas for all 12 instructions.
+-- Shared rewind lemmas (`rew1` and `rew2`).
 
 theorem detPath_rew1 {R : ℕ} {L : Type} (hR : 0 < R) (P : RegProg R L) {x : List Bool}
     (r : Fin R) (dst : L) (regs : Fin R → Fin (2 ^ x.length.size)) (d : ℕ)
