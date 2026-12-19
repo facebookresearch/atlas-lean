@@ -22,6 +22,12 @@ while the number of eigenvalues satisfying $\lambda_k(N, W) \ge 1 - \varepsilon$
 
 - [Slepian discrete prolate spheroidal sequences (DPSS)](discrete-prolate-spheroidal-sequences.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
+- [Finite-sample bound for the DPSS transition count](dpss-finite-sample-transition-count.md)
+- [Exponential bounds on the DPSS eigenvalue tails](dpss-eigenvalue-tail-bounds.md)
+
+## Expansion
+
+The exterior sinc Gram limit and the singular-value counting lemma give a finite-sample upper bound on the width of the transition. The exponential tail bounds quantify how close the eigenvalues are to $1$ and $0$ on either side of $2NW$. A separate fixed-bandwidth asymptotic argument is needed for the logistic limit and the exact leading coefficient of the transition count.
 
 ## Sources
 
