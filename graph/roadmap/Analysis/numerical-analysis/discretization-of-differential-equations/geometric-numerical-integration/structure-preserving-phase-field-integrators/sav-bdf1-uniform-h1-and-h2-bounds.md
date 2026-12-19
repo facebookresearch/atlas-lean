@@ -8,9 +8,9 @@ $$
 E[v] = \int_\Omega \Bigl(\frac{\lambda}{2} v^2 + \frac{1}{2} |\nabla v|^2\Bigr)\,dx + E_1[v],
 $$
 
-with chemical potential $\mu = -\Delta u + \lambda u + g(u)$. The $L^2$ gradient flow is $u_t = -\mu$, with periodic, homogeneous Dirichlet ($u = 0$) or homogeneous Neumann ($\partial_{\boldsymbol n} u = 0$) boundary conditions; the $H^{-1}$ gradient flow is $u_t = \Delta \mu$, with periodic or homogeneous Neumann ($\partial_{\boldsymbol n} u = \partial_{\boldsymbol n} \mu = 0$) boundary conditions. The value $\lambda = 0$ is allowed except for $L^2$ flows without a maximum principle, such as a non-polynomial potential under periodic or Neumann conditions, where $\lambda > 0$ is assumed.
+with chemical potential $\mu = -\Delta u + \lambda u + g(u)$. The $L^2$ gradient flow is $u_t = -\mu$, with periodic, homogeneous Dirichlet ($u = 0$) or homogeneous Neumann ($\partial_{\boldsymbol n} u = 0$) boundary conditions; the $H^{-1}$ gradient flow is $u_t = \Delta \mu$, with periodic or homogeneous Neumann ($\partial_{\boldsymbol n} u = \partial_{\boldsymbol n} \mu = 0$) boundary conditions. For periodic conditions, $\Omega$ is instead a box $(0, L_1) \times \dots \times (0, L_d)$, not a domain with smooth boundary, and all functions are $L_i$-periodic in $x_i$; the source lists periodic conditions in (1.4) without describing the periodic domain, and this description is this page's reading. The initial datum $u^0$ satisfies the boundary condition imposed on $u$: it is periodic, vanishes on $\partial\Omega$ (Dirichlet), or, when $u^0 \in H^3$ or $H^4$, satisfies $\partial_{\boldsymbol n} u^0 = 0$ (Neumann, either flow; for $u^0 \in H^1$ the Neumann condition imposes nothing); the source assumes only $u^0 \in H^1$, $H^3$ or $H^4$, and this compatibility condition is this page's addition. Take $\lambda > 0$ for the $L^2$ flow with periodic or Neumann conditions, and $\lambda \ge 0$ otherwise. The source also allows $\lambda = 0$ for those $L^2$ flows when a maximum principle holds (footnote 1, p. 2896) and derives (1) below (its (2.9)) from the energy law (1.8), which for $\lambda = 0$ controls $\nabla u^n$ and $r^n$ but not the mean value of $u^n$; requiring $\lambda > 0$ there is this page's restriction.
 
-Growth conditions on $g$, for some constant $C$:
+Growth conditions on $g$, for some constant $C$, each a hypothesis only where a statement below names it ((G2) is used only for the $H^{-1}$ flow):
 
 - (G1) $|g'(x)| < C(|x|^p + 1)$ for all $x \in \mathbb{R}$, with $p > 0$ arbitrary if $d = 1, 2$ and $0 < p < 4$ if $d = 3$;
 - (G2) $|g''(x)| < C(|x|^{p'} + 1)$ for all $x \in \mathbb{R}$, with $p' > 0$ arbitrary if $d = 1, 2$ and $0 < p' < 3$ if $d = 3$.
@@ -39,7 +39,7 @@ $$
 \|\Delta u^n\|^2 + \frac{\Delta t}{2} \sum_{k=0}^{n} \|\Delta^2 u^k\|^2 \le C(M)(T + 1) + \|\Delta u^0\|^2 + \Delta t\, \|\Delta^2 u^0\|^2 .
 $$
 
-**(3) $H^2$ bound for the $L^2$ flow.** If $g$ satisfies (G1) and $u^0 \in H^3(\Omega)$, then for every $T > 0$, every $\Delta t > 0$ and every integer $n \ge 0$ with $n \Delta t \le T$,
+**(3) $H^2$ bound for the $L^2$ flow with periodic or Neumann conditions.** If $g$ satisfies (G1) and $u^0 \in H^3(\Omega)$, then for every $T > 0$, every $\Delta t > 0$ and every integer $n \ge 0$ with $n \Delta t \le T$,
 
 $$
 \|\Delta u^n\|^2 + \frac{\Delta t}{2} \sum_{k=0}^{n} \|\nabla \Delta u^k\|^2 \le C(M)(T + 1) + \|\Delta u^0\|^2 + \Delta t\, \|\nabla \Delta u^0\|^2 .
@@ -59,7 +59,7 @@ Here $\|\cdot\|$ is the $L^2(\Omega)$ norm, $M$ is the constant of (1), and $C(M
 
 ## Remarks
 
-The source's claims beyond the statement above. The source derives (1) from the discrete energy law of the scheme (Section 1, (1.8), and Section 2.1, (2.9)). It proves (2) (Lemma 2.4) from a bound on $\|\nabla g(u)\|$ and $\|\Delta g(u)\|$ by fractional powers of higher norms of $u$ (Lemma 2.3), and states that the proof of (3) (Lemma 2.7) is essentially the same, leaving it to the reader. With these bounds it proves convergence of the scheme as $\Delta t \to 0$, without error rates, for the piecewise constant and piecewise linear interpolants of $(u^n, r^n)$ (Section 3): for the $H^{-1}$ flow under the hypotheses of (2), strongly in $L^2(0, T; H^{4-\epsilon})$ (Theorem 3.1); for the $L^2$ flow under the hypotheses of (3), strongly in $L^2(0, T; H^{3-\epsilon})$ (Theorem 3.2); and for the $L^2$ flow with only $u^0 \in H^1$, under (G1) and $F'' \ge -c_1$ for a constant $c_1 > 0$, strongly in $L^2(0, T; H^{1-\epsilon})$ (Theorem 3.3).
+The source's claims beyond the statement above. The source derives (1) from the discrete energy law of the scheme (Section 1, (1.8), and Section 2.1, (2.9)). It proves (2) (Lemma 2.4) from a bound on $\|\nabla g(u)\|$ and $\|\Delta g(u)\|$ by fractional powers of higher norms of $u$ (Lemma 2.3), and states that the proof of (3) (Lemma 2.7) is essentially the same, leaving it to the reader; it states (3) also for homogeneous Dirichlet conditions, which this page leaves out. With these bounds it proves convergence of the scheme as $\Delta t \to 0$, without error rates, for the piecewise constant and piecewise linear interpolants of $(u^n, r^n)$ (Section 3): for the $H^{-1}$ flow under the hypotheses of (2), strongly in $L^2(0, T; H^{4-\epsilon})$ (Theorem 3.1); for the $L^2$ flow with (G1) and $u^0 \in H^3$, strongly in $L^2(0, T; H^{3-\epsilon})$ (Theorem 3.2); and for the $L^2$ flow with only $u^0 \in H^1$, under (G1) and $F'' \ge -c_1$ for a constant $c_1 > 0$, strongly in $L^2(0, T; H^{1-\epsilon})$ (Theorem 3.3).
 
 ## Sources
 
