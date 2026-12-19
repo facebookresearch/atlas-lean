@@ -6,7 +6,7 @@ $$\Gamma \vdash_N A \iff \Gamma \vdash_S A.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Remark 1.1.12 (p. 13) states that the equivalence proof remains valid when additional non-logical axioms are added to the systems, where in the natural deduction system such axioms may appear as top formulas and are not counted as assumptions.
+The source's claims beyond the statement above. Remark 1.1.12 (p. 13) notes that the same equivalence argument carries over if both calculi are extended by the same collection of non-logical axioms, with any such axiom allowed to stand at a leaf of a natural deduction tree without being treated as an open assumption.
 
 ## Depends on
 
