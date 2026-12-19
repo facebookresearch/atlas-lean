@@ -10,6 +10,7 @@ Identifiability of population size histories from the expected site frequency sp
 - [Folded-spectrum identifiability for piecewise families with growing pieces](folded-sfs-identifiability.md)
 - [Identifiability is not stable estimation](identifiability-is-not-stable-estimation.md)
 - [Bhaskar–Song identifiability theorems with the source's sign-change count](bhaskar-song-identifiability-with-the-source-sign-change-count.md)
+- [Fixed-rate scale ambiguity of the normalized expected spectrum](normalized-sfs-fixed-rate-scale-ambiguity.md)
 
 ## Sources
 
