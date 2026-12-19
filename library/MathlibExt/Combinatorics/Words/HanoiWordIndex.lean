@@ -20,8 +20,7 @@ namespace HanoiWord
 For an input with first symbol $a$, expand its tail once, then put $a$ between two copies
 of that expansion. The empty source has empty output.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 17, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 17, p. 12)][erickson2018models].
 This is the recursion named hanoi in the exercise. -/
 def expand {A : Type*} : List A → List A
   | [] => []
@@ -31,8 +30,7 @@ def expand {A : Type*} : List A → List A
 For every source of length $n$, the expanded length plus one equals $2^n$. Thus no
 subtraction convention is needed when the source is empty.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 17, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 17, p. 12)][erickson2018models].
 The exercise asks for the length identity; the proof uses the defining recursion. -/
 theorem size {A : Type*} (w : List A) : (expand w).length + 1 = 2^w.length := by
   induction w with
@@ -44,8 +42,7 @@ Use zero-based addressing. Compare the index with the length of the left copy, c
 from the tail length. At its right boundary return the current symbol. In either copy
 continue on the tail with the adjusted index. Reading an empty source returns no symbol.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 17, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 17, p. 12)][erickson2018models].
 This descent algorithm is supplied here for the exercise's expansion. -/
 def readAt {A : Type*} : List A → Nat → Option A
   | [], _ => none
@@ -57,8 +54,7 @@ For every word and every natural index (also out-of-range ones), the recursive a
 lookup agrees with direct indexing of the expanded word. Each call takes at most one
 recursive branch on a shorter source; no unit-cost assumption about exponentiation is needed.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-Exercise 17, p. 12, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
+Source: [J. Erickson, *Models of Computation* (Lecture 1, Exercise 17, p. 12)][erickson2018models].
 The lookup correctness is derived here; only the recursive word and its length are requested
 by the source. -/
 theorem lookup {A : Type*} (w : List A) (i : Nat) : readAt w i = (expand w)[i]? := by
