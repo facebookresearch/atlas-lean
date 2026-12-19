@@ -33,10 +33,6 @@ variable {α Q S : Type*} [Fintype α] [Fintype Q] [Fintype S]
 section FiniteWords
 variable [MeasurableSpace (List α)] [MeasurableSingletonClass (List α)]
 
-/-- Positive reachability of a stop from every live state of a finite chain implies
-almost sure termination: the first-hit masses sum to one. -/
-theorem_wanted stopping_probability (M : StoppingSource α S) : IsProbabilityMeasure M.wordLaw
-
 /-- Such a stopping time has a finite mean, even without a positive one-step chance
 of stopping from the initial state. -/
 theorem_wanted expectedLength_lt_top (M : StoppingSource α S) : M.expectedLength < ⊤
