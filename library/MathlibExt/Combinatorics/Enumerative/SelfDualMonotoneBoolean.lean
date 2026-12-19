@@ -97,13 +97,13 @@ maximal linked family (`Maximal Set.Intersecting 𝒰`). `Φ(π, Λ_n)` is the s
 
 ## Unused hypotheses
 
-The following hypotheses are kept so that the statements match the source,
-but the proofs do not use them:
-* `Monotone f` and `Monotone g` in Lemma 2, the premise `Monotone f` of the
-  second part of Lemma 5, and `Monotone b` in Lemma 8;
-* `1 ≤ n` in Theorem 9, so both parts of Theorem 9 also hold for `n = 0`;
+The following hypotheses are kept in the remaining theorems where noted so that
+the statements match the source, although the proofs do not use them:
+* the premise `Monotone f` of the second part of Lemma 5;
 * `a|b|c|a*|b*|c* ≤ h` in the first part of Theorem 12, and `h* ≤ h` in the
   first part of Theorem 14, which follow from the other hypotheses.
+(Lemma 2, Lemma 8, and Theorem 9 omit the unneeded monotonicity and `1 ≤ n`
+premises directly.)
 -/
 
 namespace MetaMathlibExt
@@ -184,8 +184,7 @@ theorem booleanFunctionDual_inf (n : ℕ) (f g : (Fin n → Bool) → Bool) :
       booleanFunctionDual n f ⊔ booleanFunctionDual n g :=
   funext fun _ => compl_inf
 
-set_option linter.unusedVariables false in
-/-- **Lemma 2 (parts 2-4).** For `f, g ∈ D_n`: if `f ≤ g` then `g* ≤ f*`;
+/-- **Lemma 2 (parts 2-4).** For Boolean functions `f, g`: if `f ≤ g` then `g* ≤ f*`;
 `(f | g)* = f* & g*`; `(f & g)* = f* | g*`.
 
 Part 1 (`f** = f`) is `MetaMathlibExt.booleanFunctionDual_dual`, already
@@ -197,7 +196,7 @@ Monotone Boolean Functions*, Journal of Integer Sequences 28 (2025), Article
 
 Proves `Wanted` entry `booleanFunctionDual_antitone_sup_inf`. -/
 theorem booleanFunctionDual_antitone_sup_inf (n : ℕ)
-    (f g : (Fin n → Bool) → Bool) (hf : Monotone f) (hg : Monotone g) :
+    (f g : (Fin n → Bool) → Bool) :
     (f ≤ g → booleanFunctionDual n g ≤ booleanFunctionDual n f) ∧
       booleanFunctionDual n (f ⊔ g) =
         booleanFunctionDual n f ⊓ booleanFunctionDual n g ∧
@@ -350,8 +349,7 @@ theorem card_weight_lt_eq_card_weight_gt (n : ℕ) :
   generalize 2 ^ n = N at hle ⊢
   exact and_congr_right fun _ => by omega
 
-set_option linter.unusedVariables false in
-/-- **Lemma 8.** For `b ∈ D_n`: `b ≤ b*` only if `ℓ(b) ≤ 2^{n-1}`; if
+/-- **Lemma 8.** For a Boolean function `b`: `b ≤ b*` only if `ℓ(b) ≤ 2^{n-1}`; if
 `ℓ(b) = 2^{n-1}` and `b ≤ b*` then `b = b*`; if `b` is self-dual then
 `ℓ(b) = 2^{n-1}`; `ℓ(b*) = 2ⁿ - ℓ(b)`, hence
 `|{f ∈ D_n | ℓ(f) < 2^{n-1}}| = |{f ∈ D_n | ℓ(f) > 2^{n-1}}|`.
@@ -365,7 +363,7 @@ Monotone Boolean Functions*, Journal of Integer Sequences 28 (2025), Article
 
 Proves `Wanted` entry `monotoneBooleanFunction_weight_dual`. -/
 theorem monotoneBooleanFunction_weight_dual (n : ℕ)
-    (b : (Fin n → Bool) → Bool) (hb : Monotone b) :
+    (b : (Fin n → Bool) → Bool) :
     (b ≤ booleanFunctionDual n b →
         2 * Nat.card {x // b x = true} ≤ 2 ^ n) ∧
       (2 * Nat.card {x // b x = true} = 2 ^ n →
@@ -926,21 +924,22 @@ theorem card_selfDualMonotone_succ_le (n : ℕ) :
   exact Nat.card_le_card_of_injective (Subtype.map id fun _ h => h.1)
     (Subtype.map_injective _ Function.injective_id)
 
-set_option linter.unusedVariables false in
 open Classical in
-/-- **Theorem 9.** For `n ≥ 1`,
+/-- **Theorem 9.** For every `n : ℕ`,
 `λ_{n+1} = λ_n + ∑_{b ∈ R_n, ℓ(b) < 2^{n-1}, b ≤ b*} γ(b)` and
 `λ_{n+1} ≤ λ_n + (d_n - λ_n) / 2 = (d_n + λ_n) / 2`.
 
-Stated for `n ≥ 1` (for `n = 0`, `2^{n-1}` is not an integer); the bound is
-stated as `2 λ_{n+1} ≤ d_n + λ_n`; `ℓ(b) < 2^{n-1}` is `2 ℓ(b) < 2ⁿ`.
+Using the doubled-weight comparison `2 ℓ(b) < 2ⁿ` in place of `ℓ(b) < 2^{n-1}` and
+`2 λ_{n+1} ≤ d_n + λ_n`, both parts hold for every `n : ℕ`, including `n = 0` (where
+`d_0 = 2`, `λ_0 = 0`, only the constant-false function satisfies `2 ℓ(b) < 1`, and
+`λ_1 = 1`).
 
 Source: Bartłomiej Pawelski and Andrzej Szepietowski, *Counting Self-Dual
 Monotone Boolean Functions*, Journal of Integer Sequences 28 (2025), Article
 25.6.5, Theorem 9 (`jis-2025-25.6.5-thm-9`).
 
 Proves `Wanted` entry `card_selfDualMonotone_succ_eq_add`. -/
-theorem card_selfDualMonotone_succ_eq_add (n : ℕ) (hn : 1 ≤ n) :
+theorem card_selfDualMonotone_succ_eq_add (n : ℕ) :
     (∀ reps : Finset ((Fin n → Bool) → Bool), (∀ b ∈ reps, Monotone b) →
         (∀ f : (Fin n → Bool) → Bool, Monotone f →
           ∃! b, b ∈ reps ∧ ∃ π : Equiv.Perm (Fin n),
@@ -969,9 +968,9 @@ theorem card_selfDualMonotone_succ_eq_add (n : ℕ) (hn : 1 ≤ n) :
     congr 1
     · refine Nat.card_congr (Equiv.subtypeEquivRight fun b => ?_)
       have hw := monotoneBooleanFunction_weight_dual n b
-      refine ⟨fun ⟨⟨hm, hle⟩, hlt⟩ => ⟨hm, (hw hm).2.1
-          (by have := (hw hm).1 hle; omega) hle⟩,
-        fun ⟨hm, heq⟩ => ⟨⟨hm, heq.le⟩, by have := (hw hm).2.2.1 heq; omega⟩⟩
+      refine ⟨fun ⟨⟨hm, hle⟩, hlt⟩ => ⟨hm, hw.2.1
+          (by have := hw.1 hle; omega) hle⟩,
+        fun ⟨hm, heq⟩ => ⟨⟨hm, heq.le⟩, by have := hw.2.2.1 heq; omega⟩⟩
     · exact Nat.card_congr (Equiv.subtypeEquivRight fun b => by tauto)
   refine ⟨fun reps hreps huniq => ?_, ?_⟩
   · rw [hsplit]
@@ -997,7 +996,7 @@ theorem card_selfDualMonotone_succ_eq_add (n : ℕ) (hn : 1 ≤ n) :
           (Monotone f ∧ ¬2 * Nat.card {x // f x = true} < 2 ^ n) ∧
             2 * Nat.card {x // f x = true} = 2 ^ n} :=
       Nat.card_le_card_of_injective (Subtype.map id fun f h => by
-        have := (monotoneBooleanFunction_weight_dual n f h.1).2.2.1 h.2
+        have := (monotoneBooleanFunction_weight_dual n f).2.2.1 h.2
         simp only [id]
         exact ⟨⟨h.1, by omega⟩, this⟩)
         (Subtype.map_injective _ Function.injective_id)

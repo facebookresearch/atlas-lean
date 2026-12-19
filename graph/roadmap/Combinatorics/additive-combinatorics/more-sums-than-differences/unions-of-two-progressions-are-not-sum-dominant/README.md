@@ -24,7 +24,7 @@
 - [Size of a progression's self-sum](card-real-apset-add-self.md)
 - [Cardinalities of sums and differences against an initial integer interval](card-add-real-interval-set-eq-card-sub.md)
 - [Lower bound for progression-minus-interval differences](two-mul-add-two-le-card-real-apset-sub-r.md)
-- [An interval and a later rational-step progression with no integer term are not MSTD](not-is-mstdset-interval-ap-real-rat-diff.md)
+- [An interval and a later rational-step progression are not MSTD](not-is-mstdset-interval-ap-real-rat-diff.md)
 - [Uniqueness of a nonnegative integer point for a rational difference](eq-of-add-mul-rat-mem-nat.md)
 - [An interval and a later rational-step progression with an integer term are not MSTD](not-is-mstdset-interval-ap-real-rat-diff-2.md)
 - [An interval and a later progression with non-integer start and small step are not MSTD](not-is-mstdset-interval-ap-real-rat-diff-3.md)
