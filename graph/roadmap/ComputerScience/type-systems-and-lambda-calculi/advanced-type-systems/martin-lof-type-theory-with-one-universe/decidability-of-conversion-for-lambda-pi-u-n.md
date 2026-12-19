@@ -11,7 +11,7 @@ $\Gamma \vdash t : A$ and $\Gamma \vdash u : A$ it is decidable whether $\Gamma 
 
 - [Soundness of algorithmic conversion for dependent type theory](../soundness-of-algorithmic-conversion-for.md)
 - [Completeness of algorithmic conversion for λΠUN](completeness-of-algorithmic-conversion-for-lambda.md)
-- [Decidability of algorithmic conversion for λΠUN](decidability-of-algorithmic-conversion-for-lambda.md)
+- [Decidability of algorithmic conversion for λΠUN](deciding-algorithmic-conversion.md)
 
 ## Sources
 
