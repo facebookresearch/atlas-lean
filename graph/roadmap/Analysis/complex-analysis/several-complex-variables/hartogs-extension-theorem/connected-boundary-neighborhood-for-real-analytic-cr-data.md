@@ -25,7 +25,7 @@ There are a connected open neighborhood $V$ of $\overline U$ and a compact set $
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the boundary and the closure of $U$ are compact.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): a finite choice of smaller boundary balls inside the local extension balls.
-- [Identity theorem for agreement on a sequence](../../cauchy-theory/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): uniqueness on transverse complex lines through a common real hypersurface patch.
+- [Identity theorem for agreement on a sequence](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/identity-theorem-for-agreement-on-a-sequence.md): uniqueness on transverse complex lines through a common real hypersurface patch.
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): agreement on an open set determines the extensions on the connected intersection of two balls and determines the glued function on the connected boundary neighborhood.
 - [Holomorphic coefficient sheaf condition](../../../../AlgebraicGeometry/not-yet-classified/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): gluing the compatible restrictions on the boundary balls.
 
