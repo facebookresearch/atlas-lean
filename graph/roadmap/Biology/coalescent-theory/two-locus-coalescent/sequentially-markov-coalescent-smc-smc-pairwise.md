@@ -39,7 +39,7 @@ For SMC′, removing self-events gives visible-change rate $\rho t(1-a(t))$ and 
 
 ## Expansion
 
-Separate the kernel definitions, nonexplosion, event-kernel detailed balance, semigroup reversibility and visible-change law into their own statements in a full treatment. The stationary-law argument above applies to both kernels; no simulation is used in place of SMC′ invariance. These are approximations to recombining genealogies, not a claim that the full ancestral recombination graph is Markovian along the chromosome.
+Separate the SMC candidate-event kernel definition and the explicit kernel representations for both models, including the mass of the SMC′ diagonal atom. State nonexplosion from every positive starting height, detailed balance of both candidate-event kernels, and reversibility and exponential invariance of both continuous-distance semigroups as separate results. The invariance argument must cover SMC′ analytically rather than by simulation. State the SMC′ visible-change rate, conditional transition kernel, and invariant law of the visible-change chain, distinguishing that law from the distribution at the first future event seen from an arbitrary coordinate. These results concern approximations to recombining genealogies and do not assert that the full ancestral recombination graph is Markovian along the chromosome.
 
 ## Proof depends on
 
@@ -48,6 +48,10 @@ Separate the kernel definitions, nonexplosion, event-kernel detailed balance, se
 ## Related topics
 
 - [States of the two-locus ancestral process](two-locus-state.md)
+
+## Depends on
+
+- [Pairwise SMC′ height kernel at a candidate recombination](smc-prime-transition-densities/pairwise-smc-prime-candidate-kernel.md)
 
 ## Sources
 
