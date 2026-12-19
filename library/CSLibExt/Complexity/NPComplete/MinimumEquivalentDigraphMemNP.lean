@@ -437,7 +437,7 @@ private def canonArcs : List Bool → List Bool :=
 
 /-- A bit string that decodes to a list is the concatenation of the frames of raw payloads, one
 per element, each decoding to its element. -/
-private theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
+theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
     (h : bitDecode r = some as) :
     ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
       List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
