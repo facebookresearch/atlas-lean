@@ -47,10 +47,15 @@ lemma missed_tip (U : I → Set X) (x : X) : (x, none) ∈ missed U ↔ x ∉ �
   simp [missed, tail]
 
 /-- **A failed finite-subcover test has a marked closed witness in the product.**
-Suppose an open family indexed by $I$ covers the fiber over $y$ and no finite subfamily does.
-There is a closed relation in the source times the finite-subset probe whose image contains
-$(y, F)$ at every finite tag and omits $(y, \infty)$, although the latter lies in its closure.
-
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
+Let $f:X\to Y$ be a map between topological spaces, $y\in Y$, and $(U_i)_{i\in I}$ open
+subsets of $X$ that cover $f^{-1}(y)$ while no finite subfamily does. Let
+$M\subseteq X\times P_I$ be the complement of $\bigcup_i U_i\times T_i$, where
+$T_i=\{\infty\}\cup\{F : i\in F\}$. Then $M$ is closed, and its image under
+$f\times\mathrm{id}_{P_I}$ contains $(y,F)$ for every finite $F\subseteq I$, does not contain
+$(y,\infty)$, and has $(y,\infty)$ in its closure.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

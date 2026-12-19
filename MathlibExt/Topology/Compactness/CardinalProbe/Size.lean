@@ -34,8 +34,12 @@ lemma first_countable_iff (Z : Type*) [TopologicalSpace Z] :
     exact ⟨ℕ, mk_nat.le, B, hB.toHasBasis⟩
 
 /-- **The finite-tag probe has precisely the character of its infinite index set.**
-For infinite $I$ and infinite $\kappa$, all points of the probe have a neighborhood basis
-of size at most $\kappa$ if and only if $|I|\le\kappa$.
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
+For infinite $I$ and an infinite cardinal $\kappa$ (in the universe of $I$), every point of
+$P_I$ has a neighborhood basis indexed by a set of cardinality at most $\kappa$ if and only if
+$|I|\le\kappa$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

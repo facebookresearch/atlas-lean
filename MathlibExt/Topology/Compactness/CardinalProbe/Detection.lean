@@ -35,10 +35,14 @@ private lemma closed_slice {P : Type*} [TopologicalSpace P] (p : P) {f : X → Y
   rw [read]; exact image.preimage (continuous_id.prodMk continuous_const)
 
 /-- **A finite-subset tail probe detects closed maps with initially κ-compact fibers.**
-For an infinite index set of cardinality $\kappa$, take the isolated finite tags and the
-extra point whose neighborhoods contain all extensions of a finite tag. The product of a map
-with the identity on this space is closed exactly when the map is closed and each fiber
-has finite subcovers for all open covers of cardinality at most $\kappa$.
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
+Let $I$ be infinite, of cardinality $\kappa$, and let $f:X\to Y$ be any map between
+topological spaces. Then $f\times\mathrm{id}_{P_I}$ is a closed map if and only if $f$ is
+closed and every fiber $f^{-1}(y)$ is initially $\kappa$-compact: every family of open subsets
+of $X$ indexed by a set of cardinality at most $\kappa$ (in the universe of $I$) that covers
+the fiber has a finite subfamily that covers it.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
@@ -55,9 +59,13 @@ theorem probe_iff (I : Type u) [Infinite I] (f : X → Y) :
   · rintro ⟨c, fib⟩; exact closed_product c fib local_size
 
 /-- **The single cardinal probe tests every parameter of bounded local character.**
-For infinite $\kappa$, closedness of a map times the identity on the finite-tag probe of
-size $\kappa$ is equivalent to closedness for all parameter spaces in the probe's universe
-having local bases of size at most $\kappa$.
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
+Let $I$ be infinite and let $f:X\to Y$ be any map between topological spaces. Then
+$f\times\mathrm{id}_{P_I}$ is a closed map if and only if $f\times\mathrm{id}_Z$ is a closed
+map for every topological space $Z$ in the universe of $I$ in which every point has a
+neighborhood basis indexed by a set of cardinality at most $|I|$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

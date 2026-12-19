@@ -59,9 +59,11 @@ lemma local_size [Infinite I] : LocalSize (#I) (Option (Finset I)) := by
     rw [at_tag]; constructor; intro A; simp [singleton_subset_iff]
 
 /-- **The finite-subset probe is Hausdorff and has exactly one nonisolated point.**
-On the finite subsets of an infinite set $I$, add a point whose neighborhoods include all
-sufficiently large tags in the inclusion order. Distinct points have disjoint neighborhoods;
-every finite tag is isolated and the added point is not isolated.
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
+For infinite $I$, the space $P_I$ is Hausdorff, and a point of $P_I$ is isolated (its
+singleton is open) if and only if it is not $\infty$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

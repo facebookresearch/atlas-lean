@@ -61,9 +61,13 @@ lemma ordinal_cover (o : Ordinal.{u}) (lim : Order.IsSuccLimit o) (κ : Cardinal
     ⟨transport e.toHomeomorph, transport e.toHomeomorph.symm⟩).trans eq
 
 /-- **The ordinal projection passes the finite-tag test exactly below the ordinal's cofinality.**
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
 Give $[0, \lambda)$ its ordinal order topology, with $\lambda$ a nonzero limit ordinal. For
-an infinite set $I$, projection from its product with the finite-subset probe onto the probe
-is closed precisely when $|I|<\mathrm{cf}(\lambda)$. It fails at equality as well as above.
+an infinite set $I$ (in the universe of $\lambda$), the projection
+$[0,\lambda)\times P_I\to P_I$ is closed precisely when $|I|<\mathrm{cf}(\lambda)$. It fails
+at equality as well as above.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

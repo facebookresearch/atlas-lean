@@ -41,9 +41,12 @@ private lemma away_finite {S : Set (Option (Finset I))} (c : IsCompact S)
   convert op.preimage (continuous_subtype_val (p := (· ∈ S))) using 1; ext; simp [Subtype.ext_iff]
 
 /-- **A compact subset of the finite-tag probe has only finitely many points outside each tail.**
-A set containing the extra point is compact if and only if, for every finite constraint
-$F$, only finitely many of its tags fail to contain $F$. A set omitting the extra point is
-compact exactly when finite.
+Here $P_I$ is the set of finite subsets of $I$ together with one extra point $\infty$; every
+finite subset is an isolated point, and the neighborhoods of $\infty$ are exactly the sets
+that contain $\infty$ and, for some finite $F\subseteq I$, every finite $G\supseteq F$.
+For finite $F\subseteq I$, the tail of $F$ is $T_F=\{\infty\}\cup\{G : F\subseteq G\}$. A subset
+$S$ of $P_I$ is compact if and only if $S$ is finite when it does not contain $\infty$, and
+$S\setminus T_F$ is finite for every finite $F\subseteq I$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
