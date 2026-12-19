@@ -15,10 +15,7 @@ The same quotient applies in either open half-plane.
 ## Proof depends on
 
 - [Resolvent identity for endpoint Green kernels](resolvent-identity-for-endpoint-green-kernels.md): set $y=x$ and $w=\bar z$.
-
-## Expansion
-
-Attach the conjugation property of the endpoint solutions from Lemma 9.8, (9.30), p. 226, used with (9.28) in the substitution giving (9.36), p. 229.
+- [Local holomorphic choice of a separated endpoint solution](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/analytic-choices-of-sturm-liouville-solutions/local-holomorphic-choice-of-a-separated-endpoint-solution.md): the choice at each end is compatible with complex conjugation.
 
 ## Sources
 
