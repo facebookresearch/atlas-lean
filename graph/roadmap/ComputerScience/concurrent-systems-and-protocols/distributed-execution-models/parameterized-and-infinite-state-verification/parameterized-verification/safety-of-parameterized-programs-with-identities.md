@@ -17,12 +17,12 @@ Without identities the picture changes: for anonymous crowds communicating by re
 ## Proof depends on
 
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Neighbor addressing in an identity-indexed process array](identity-indexed-array-neighbor-addressing.md)
+- [Tape-cell states in a parameterized process array](tape-cell-states-in-a-process-array.md)
 
 ## Expansion
 
-Given a Turing machine $M$ and an input $x$, the template simulates one tape cell: it stores whether the head is on the cell, the current tape symbol, and the control state of $M$ when the head is there, and it passes the head to its left or right neighbor by message passing. If $M$ accepts $x$, it uses only finitely many cells, say $N$, and the crowd of $N$ processes reaches a configuration in which some process holds an accepting control state of $M$; if $M$ does not accept $x$, no crowd ever does. Taking the accepting states as unsafe reduces acceptance of Turing machines to parameterized reachability.
-
-A good expansion first fixes a model in which the sketch is a theorem, for example a linear array of copies of one finite automaton whose moves are internal moves or synchronous send-right/receive-from-left handshakes guarded by the tests $i = 1$ and $i = N$, with all processes starting in the initial state, and cites a source that states the result for that model.
+The proof dependencies define left and right neighbor addresses and the local state that represents a tape cell. To complete the reduction, fix an operational model that initializes the array for the input and specifies how the head transfers between neighbors, including what happens at the endpoints. Then show that every accepting machine run can be reproduced in a sufficiently large array and that no array can reach an unsafe state without a corresponding accepting machine run.
 
 ## Sources
 
