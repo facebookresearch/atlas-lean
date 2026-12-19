@@ -67,17 +67,20 @@ private lemma iid_moments {A : Type*} [Fintype A] (p : A → ℝ) (hp : ∀ a, 0
       change _ + V = _; push_cast; ring
 
 /-- **A persistent mixture can produce a quadratic term in block varentropy.**
-Choose one of two full-support finite iid sources with probabilities $a,1-a$ and keep its
-tag visible for the whole block of length $n$. If the letter entropies are $H_p,H_q$ and
-the letter varentropies are $V_p,V_q$, the variance of the actual block surprisal is
-$n[aV_p+(1-a)V_q]$ plus $a(1-a)[n(H_p-H_q)+\log((1-a)/a)]^2$. This includes the selector's
-own information and does not assume the untagged observations determine the component.
+Let $p$ and $q$ be probability vectors with all entries strictly positive on two finite
+alphabets, let $0<a<1$ and let $n \ge 0$ be a block length. The tagged block law gives a block
+$x$ from the first alphabet the weight $a\prod_i p(x_i)$ and a block $y$ from the second the
+weight $(1-a)\prod_i q(y_i)$, so the source tag stays visible. With natural logarithms, write
+$H_p=-\sum_x p(x)\log p(x)$ and $V_p=\sum_x p(x)(-\log p(x)-H_p)^2$ for the letter entropy
+and varentropy, and likewise $H_q, V_q$. Then the tagged weights sum to one, the mean block
+surprisal is $\mu=a(nH_p-\log a)+(1-a)(nH_q-\log(1-a))$, and the variance of the block
+surprisal is $n[aV_p+(1-a)V_q]$ plus $a(1-a)[n(H_p-H_q)+\log((1-a)/a)]^2$. For $n=0$ only the
+tag remains.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §6.3, Example 6.2(b), p. 110, and Exercise II.2, p. 265, study a selector
-fixed across a source block. The exact finite variance decomposition for tagged iid sources
-is derived here; no untagged information-spectrum limit is claimed.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024 (§6.3, Example 6.2(b), p. 110; Exercise II.2, p. 265)](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf)
+study a selector fixed across a source block. The exact finite variance decomposition for
+tagged iid sources is derived here; no untagged information-spectrum limit is claimed. -/
 public theorem mixture_block_varentropy {X Y : Type u} [Fintype X] [Fintype Y]
     (p : X → ℝ) (q : Y → ℝ) (hp : ∀ x, 0 < p x) (hq : ∀ y, 0 < q y)
     (pn : ∑ x, p x = 1) (qn : ∑ y, q y = 1) (a : ℝ) (ha : a ∈ Set.Ioo 0 1) (n : ℕ) :
