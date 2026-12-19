@@ -20,7 +20,7 @@ Both error bounds are uniform over the indicated integers $N$ as $n\to\infty$, f
 ## Proof depends on
 
 - [Mean and variance of the Boltzmann size](boltzmann-size-moments.md)
-- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 
 ## Related statements
 
