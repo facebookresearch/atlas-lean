@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Coding.AdditiveFoldedMultiplier
 public import CSLibExt.Coding.FoldedReedSolomon
 public import Mathlib.Algebra.Field.ZMod
 
@@ -26,32 +27,20 @@ public section
 namespace Cslib.CodingTheory.AdditiveFold
 
 open Polynomial
-
-/-- **Weighted forward difference of a polynomial.**
-Over any field $F$, define $L(f)$ by multiplying $X$ by the increment $f(X+1)-f(X)$. The
-operator is linear over $F$, so its $t$th power is an endomorphism too; power zero means the
-identity.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
-Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, defines $L(f)=X(f(X+1)-f(X))$ over
-the prime field. Here the same formula defines a linear endomorphism over any field. -/
-@[expose] noncomputable def op (F : Type*) [Field F] : Module.End F F[X] where
-  toFun f := X * (f.comp (X + 1) - f)
-  map_add' f g := by simp only [add_comp]; ring
-  map_smul' c f := by simp only [smul_eq_C_mul, mul_comp, C_comp, RingHom.id_apply]; ring
+open Cslib.CodingTheory.AdditiveFoldedMultiplier (forward)
 
 /-- **Value of the difference operator.**
 For a field $F$, a polynomial $f$ over $F$ and $x\in F$, evaluating $L(f)$ at $x$ requires only
-$f(x)$ and $f(x+1)$; the weight multiplying their difference is $x$. Here $L(f)$ is $X$ times
-the increment $f(X+1)-f(X)$.
+$f(x)$ and $f(x+1)$; the weight multiplying their difference is $x$. Here $L$ is
+`AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X$ times the increment $f(X+1)-f(X)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, defines the polynomial operator
 over the prime field. Here its evaluation identity is recorded over an arbitrary field. -/
-theorem eval_op {F : Type*} [Field F] (f : F[X]) (x : F) :
-    ((op F) f).eval x = x * (f.eval (x + 1) - f.eval x) := by simp [op, eval_comp]
+theorem eval_forward {F : Type*} [Field F] (f : F[X]) (x : F) :
+    ((forward F) f).eval x = x * (f.eval (x + 1) - f.eval x) := by
+  simp [forward, taylor_apply, eval_comp]
 
 /-- **Regular block start.**
 For $a$ in a field and width $m$, require $a+j\ne0$ whenever $j+1<m$. Thus the weight at the
@@ -148,7 +137,8 @@ theorem block_recursion {F : Type*} [Field F] (a : F) (m : ℕ) (h : Regular a (
 Let $F$ be a field, $f\in F[X]$, and $a$ a regular start for width $m$. At each $t<m$ the
 transformed block of values $f(a+j)$ has entry $(L^t f)(a)$. No degree restriction on $f$ is
 needed. A start is regular when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in
-its block.
+its block. Here $L$ is `AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X$ times the
+increment $f(X+1)-f(X)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -156,7 +146,8 @@ version of August 26, 2025, §17.5, Exercise 17.5(a), p. 368, asks that one map 
 sample vectors to iterates for every polynomial. The proof here works over any field at a
 regular start. -/
 theorem blockEquiv_eval {F : Type*} [Field F] (a : F) (m : ℕ) (h : Regular a m) (f : F[X])
-    (t : Fin m) : blockEquiv a m h (fun j ↦ f.eval (a + j.val)) t = ((op F ^ t.val) f).eval a := by
+    (t : Fin m) :
+    blockEquiv a m h (fun j ↦ f.eval (a + j.val)) t = ((forward F ^ t.val) f).eval a := by
   induction m generalizing f with
   | zero => exact t.elim0
   | succ m ih =>
@@ -167,10 +158,10 @@ theorem blockEquiv_eval {F : Type*} [Field F] (a : F) (m : ℕ) (h : Regular a m
         (f.eval (a + (j.succ.val : F)) - f.eval (a + (j.castSucc.val : F)))) i = _
       have hd (j : Fin m) : (a + j.val) *
           (f.eval (a + (j.succ.val : F)) - f.eval (a + (j.castSucc.val : F))) =
-          ((op F) f).eval (a + j.val) := by simp [eval_op, add_assoc]
+          ((forward F) f).eval (a + j.val) := by simp [eval_forward, add_assoc]
       rw [show (fun j : Fin m ↦ (a + j.val) *
         (f.eval (a + (j.succ.val : F)) - f.eval (a + (j.castSucc.val : F)))) = _ from funext hd,
-        ih hm ((op F) f) i]
+        ih hm ((forward F) f) i]
       rw [Fin.val_succ, pow_succ]; rfl
 
 /-- **Coordinatewise linear change of block alphabet.**
@@ -222,8 +213,8 @@ noncomputable def evaluationCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → 
 
 /-- **Iterated-difference code.**
 Over a field $F$, for $N$ starts $a_i$, block width $m$ and strict degree limit $k$, evaluate
-$L^t f$ at $a_i$ for $0\le t<m$ and $\deg f<k$. These words form a linear subspace. Here $L(f)$
-is $X$ times the increment $f(X+1)-f(X)$.
+$L^t f$ at $a_i$ for $0\le t<m$ and $\deg f<k$. These words form a linear subspace. Here $L$ is
+`AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X$ times the increment $f(X+1)-f(X)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -232,15 +223,15 @@ encoding at the prescribed prime-field starts. Here its image is defined as a li
 with arbitrary starts and degree cutoff. -/
 noncomputable def operatorCode {F : Type*} [Field F] {N : ℕ} (a : Fin N → F) (m k : ℕ) :=
   (degreeLT F k).map (LinearMap.pi (fun i : Fin N ↦ LinearMap.pi (fun t : Fin m ↦
-    (aeval (a i)).toLinearMap.comp (op F ^ t.val))))
+    (aeval (a i)).toLinearMap.comp (forward F ^ t.val))))
 
 /-- **The coordinate change sends each folded encoding to its iterated differences.**
 Over a field $F$, let $a_i$ be $N$ starts, each regular at width $m$, and let $f\in F[X]$ be any
 polynomial. Fold the evaluations of $f$ at the points $a_i+j$, $0\le j<m$, into $N$ blocks and
 apply the blockwise coordinate change. The result is the word whose entry at block $i$ and
 position $t<m$ is $(L^t f)(a_i)$. No degree restriction on $f$ is needed. A start is regular
-when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block. Here $L(f)$ is
-$X$ times the increment $f(X+1)-f(X)$.
+when $a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block. Here $L$ is
+`AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X$ times the increment $f(X+1)-f(X)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -251,7 +242,7 @@ theorem wordEquiv_foldWord_encode {F : Type*} [Field F] {N : ℕ} (a : Fin N →
     (h : ∀ i, Regular (a i) m) (f : F[X]) :
     wordEquiv a m h (FoldedReedSolomon.foldWord
       (ReedSolomon.encode (fun t : Fin (N * m) ↦ a t.divNat + t.modNat.val) f)) =
-      fun i t ↦ ((op F ^ t.val) f).eval (a i) := by
+      fun i t ↦ ((forward F ^ t.val) f).eval (a i) := by
   funext i t
   change blockEquiv (a i) m _ (fun j ↦ f.eval (a (finProdFinEquiv (i, j)).divNat +
     ((finProdFinEquiv (i, j)).modNat.val : F))) t = _
@@ -265,8 +256,8 @@ theorem wordEquiv_foldWord_encode {F : Type*} [Field F] {N : ℕ} (a : Fin N →
 Over a field $F$, for $N$ regular starts at width $m$, transforming the entire additive-folded
 code of polynomials of degree below $k$ gives exactly the iterated-difference code with the same
 starts and degree bound. This is an equality of linear subspaces. A start is regular when
-$a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block. Here $L(f)$ is $X$
-times the increment $f(X+1)-f(X)$.
+$a+j\ne0$ for every adjacent pair of sample positions $j,j+1$ in its block. Here $L$ is
+`AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X$ times the increment $f(X+1)-f(X)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -311,7 +302,8 @@ $N=\max\{p-1,0\}/m$ starts $1+mi$, the displayed linear equivalence preserves bl
 distance on all received words, sends the additive-folded encoding of every polynomial $f$ to
 the word of values $(L^t f)(1+mi)$, and maps the additive-folded polynomial code onto the
 iterated-$L$ code. Here $\max\{p-1,0\}$ is an exact natural subtraction. The equivalence itself
-works for every $k$. Here $L(f)$ is $X$ times the increment $f(X+1)-f(X)$.
+works for every $k$. Here $L$ is `AdditiveFoldedMultiplier.forward (ZMod p)`, which sends $f$ to
+$X$ times the increment $f(X+1)-f(X)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -325,7 +317,7 @@ theorem prime_schedule_equivalence {p m : ℕ} [Fact p.Prime] (hm : m ∣ p - 1)
     (∀ x y, hammingDist (M x) (M y) = hammingDist x y) ∧
       (∀ f : (ZMod p)[X], M (FoldedReedSolomon.foldWord (ReedSolomon.encode
         (fun t : Fin ((p - 1) / m * m) ↦ a t.divNat + t.modNat.val) f)) =
-          fun i t ↦ ((op (ZMod p) ^ t.val) f).eval (a i)) ∧
+          fun i t ↦ ((forward (ZMod p) ^ t.val) f).eval (a i)) ∧
       (evaluationCode a m k).map M.toLinearMap = operatorCode a m k :=
   ⟨hammingDist_wordEquiv _ _ _, wordEquiv_foldWord_encode _ _ _, map_evaluationCode _ _ _ _⟩
 

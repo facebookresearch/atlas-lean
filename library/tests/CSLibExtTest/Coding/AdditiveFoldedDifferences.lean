@@ -33,12 +33,12 @@ example : let h : Regular (4 : F) 3 := regular_prime_starts (p := 7) (m := 3) (b
 -- Starting at zero breaks invertibility already at width two. The polynomials 0 and X
 -- give different sample blocks (0,0) and (0,1), but identical operator blocks at zero.
 example : ¬ ∃ T : (Fin 2 → F) ≃ₗ[F] (Fin 2 → F), ∀ f : F[X],
-    T (fun j ↦ f.eval (j.val : F)) = fun t ↦ ((op F ^ t.val) f).eval 0 := by
+    T (fun j ↦ f.eval (j.val : F)) = fun t ↦ ((Cslib.CodingTheory.AdditiveFoldedMultiplier.forward F ^ t.val) f).eval 0 := by
   rintro ⟨T, h⟩
   have same : T (fun j ↦ (0 : F[X]).eval (j.val : F)) = T (fun j ↦ (X : F[X]).eval j.val) := by
     rw [h 0, h X]
     funext t
-    fin_cases t <;> simp [eval_op]
+    fin_cases t <;> simp [eval_forward]
   have impossible := congrFun (T.injective same) (1 : Fin 2)
   simp at impossible
 
