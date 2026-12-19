@@ -16,3 +16,4 @@ comparison of small sections with lattices attached to coordinate rings.
 - [Moriwaki's generalized Hodge index theorem](generalized-hodge-index-theorem.md)
 - [Small sections and lattices of homogeneous coordinate rings](small-sections-and-coordinate-lattices.md)
 - [Lower bound for small-section counts in the smooth case](smooth-case-small-section-count-lower-bound.md)
+- [Moriwaki's arithmetic Nakai–Moishezon criterion](moriwaki-arithmetic-nakai-moishezon-criterion.md)
