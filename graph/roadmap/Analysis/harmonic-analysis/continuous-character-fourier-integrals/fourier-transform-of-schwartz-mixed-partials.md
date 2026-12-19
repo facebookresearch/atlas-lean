@@ -27,10 +27,11 @@ $$
 ## Proof depends on
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Partial derivatives are continuous linear operators on the Schwartz space](../../distributions/tempered-distributions/definitions-and-examples/differentiation-is-continuous-on-schwartz-space.md)
 
 ## Expansion
 
-Attach the coordinate integration-by-parts formula for a Schwartz function against a Fourier character used in the proof of Teschl's Lemma 7.1, p. 188.
+- Prove that $\int_{\mathbb R^n}e^{-ix\cdot\xi}\,\partial_jf(x)\,dx=i\xi_j\int_{\mathbb R^n}e^{-ix\cdot\xi}f(x)\,dx$ for every smooth $f:\mathbb R^n\to\mathbb C$ satisfying the Schwartz condition, every $\xi\in\mathbb R^n$ and every $j\in\{1,\ldots,n\}$ (Teschl, 2014, proof of Lemma 7.1, p. 188).
 
 ## Sources
 
