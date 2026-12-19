@@ -13,7 +13,7 @@ For $p\in M$ the germ of such a set at $p$ records it only up to equality on a n
 - [Fréchet derivative at a point](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
-- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): use the regular zero-level condition in the underlying real space, with $r$ real-analytic here.
+- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): use the regular zero-level condition in the underlying real space, with $r$ real-analytic here.
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): real analyticity is order $\omega$ over $\mathbb R$.
 
 ## Sources
