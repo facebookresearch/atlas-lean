@@ -17,3 +17,4 @@
 ## Strategic Game
 
 - [Is Nash of is Maximal Improvement Path](is-nash-of-is-maximal-improvement-path.md)
+- [Open conjectures](open-conjectures/README.md)
