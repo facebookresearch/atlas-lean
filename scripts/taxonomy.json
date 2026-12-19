@@ -518,7 +518,9 @@
     {"slug": "ergodic-theory", "title": "Ergodic theory", "description": "Ergodic theory studies measure-preserving transformations and their statistical behaviour: ergodic averages, recurrence, mixing and the structure of measure-preserving actions.", "msc": ["37A05", "37A25", "37A30", "37A15"], "subfields": [
      {"slug": "ergodic-theorems-and-averages", "title": "Ergodic theorems and ergodic averages", "description": "Pointwise and mean ergodic theorems for measure-preserving maps and flows: Birkhoff, von Neumann and Kingman theorems, maximal inequalities, orbit averages in discrete and continuous time, and polynomial and bilinear ergodic averages. Recurrence, mixing and entropy stay in the parent field."}
     ]},
-    {"slug": "topological-symbolic-dynamics", "title": "Topological and symbolic dynamics", "description": "Topological dynamics studies continuous maps of topological spaces through orbits, periodic points and recurrence, and symbolic dynamics studies shift spaces and cellular automata on sequences of symbols.", "msc": ["37B10", "37B15", "37B20", "37C25"], "subfields": []},
+    {"slug": "topological-symbolic-dynamics", "title": "Topological and symbolic dynamics", "description": "Topological dynamics studies continuous maps of topological spaces through orbits, periodic points and recurrence, and symbolic dynamics studies shift spaces and cellular automata on sequences of symbols.", "msc": ["37B10", "37B15", "37B20", "37C25"], "subfields": [
+     {"slug": "actions-orbits-and-limit-sets", "title": "Actions, orbits and limit sets", "description": "Fixed points, flows and actions on topological spaces: invariant sets, orbit closures and dense orbits, minimality, topological transitivity and omega-limit sets."}
+    ]},
     {"slug": "low-dimensional-dynamics", "title": "Low-dimensional dynamics", "description": "Low-dimensional dynamics covers maps of the interval and circle, continued-fraction-type maps, flows in the plane and homeomorphisms of surfaces.", "msc": ["37E05", "37E30", "37E35"], "subfields": [
      {"slug": "ulam-method-and-doubling-map", "title": "Ulam's method and the doubling map", "description": "Ulam's method on a uniform mesh of the unit interval: cells, step densities, the transfer step, stochastic transition matrices and convergence for expanding maps, with the doubling map, its invariant Lebesgue measure and its Ulam matrix."}
     ]},
@@ -10517,19 +10519,19 @@
   "Mathlib/Dynamics/Ergodic/Function": {"to": "Dynamics/ergodic-theory", "title": "Ergodic transformations and invariant functions"},
   "Mathlib/Dynamics/Ergodic/MeasurePreserving": {"to": "Dynamics/ergodic-theory/ergodic-theorems-and-averages", "title": "Measure-preserving transformations"},
   "Mathlib/Dynamics/Ergodic/RadonNikodym": {"to": "Dynamics/ergodic-theory", "title": "Radon–Nikodym derivatives of invariant measures"},
-  "Mathlib/Dynamics/FixedPoints/Basic": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Fixed points and supports of self-maps"},
-  "Mathlib/Dynamics/FixedPoints/Defs": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Fixed points and supports of self-maps"},
-  "Mathlib/Dynamics/FixedPoints/Prufer": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Invariant sets under iteration"},
-  "Mathlib/Dynamics/FixedPoints/Support": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Fixed points and supports of self-maps"},
-  "Mathlib/Dynamics/FixedPoints/Topology": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Fixed points and supports of self-maps"},
-  "Mathlib/Dynamics/Flow": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Flows and invariant sets"},
-  "Mathlib/Dynamics/Minimal": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Minimal group actions"},
+  "Mathlib/Dynamics/FixedPoints/Basic": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Fixed points of a self-map"},
+  "Mathlib/Dynamics/FixedPoints/Defs": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Fixed points of a self-map"},
+  "Mathlib/Dynamics/FixedPoints/Prufer": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Translations preserving a power-invariant set"},
+  "Mathlib/Dynamics/FixedPoints/Support": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Fixed points of a self-map"},
+  "Mathlib/Dynamics/FixedPoints/Topology": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Fixed points of a self-map"},
+  "Mathlib/Dynamics/Flow": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Flows on topological spaces"},
+  "Mathlib/Dynamics/Minimal": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Minimal monoid actions"},
   "Mathlib/Dynamics/Newton": {"to": "Analysis/numerical-analysis", "title": "Newton's method"},
-  "Mathlib/Dynamics/OmegaLimit": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Omega-limit sets"},
+  "Mathlib/Dynamics/OmegaLimit": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Omega-limit sets"},
   "Mathlib/Dynamics/PeriodicPts": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Periodic points and minimal periods"},
   "Mathlib/Dynamics/SymbolicDynamics/Basic": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Full shift and cellular automata"},
   "Mathlib/Dynamics/TopologicalEntropy": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Topological entropy"},
-  "Mathlib/Dynamics/Transitive": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Topological transitivity"},
+  "Mathlib/Dynamics/Transitive": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Topologically transitive actions"},
   "Mathlib/FieldTheory/AbelRuffini": {"to": "FieldTheory/galois-theory/finite-galois-extensions", "title": "Solvability by radicals"},
   "Mathlib/FieldTheory/AbsoluteGaloisGroup": {"to": "FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups", "title": "Infinite Galois theory"},
   "Mathlib/FieldTheory/AlgebraicClosure": {"to": "FieldTheory/extensions-and-closure", "title": "Relative algebraic closure"},
@@ -13423,7 +13425,7 @@
   "Mathlib/Topology/InductiveDimension": {"to": "Topology/general-topology", "title": "Covering and inductive dimension"},
   "Mathlib/Topology/Inseparable": {"to": "Topology/general-topology", "title": "Specialization and topological indistinguishability"},
   "Mathlib/Topology/Instances/AddCircle/Defs": {"to": "Topology/topological-groups", "title": "Circle group"},
-  "Mathlib/Topology/Instances/AddCircle/DenseSubgroup": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Minimality of irrational rotations"},
+  "Mathlib/Topology/Instances/AddCircle/DenseSubgroup": {"to": "Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets", "title": "Dense rotations of a circle"},
   "Mathlib/Topology/Instances/AddCircle/Real": {"to": "Topology/topological-groups", "title": "Circle group"},
   "Mathlib/Topology/Instances/CantorSet": {"to": "Topology/descriptive-set-theory", "title": "Cantor’s ternary set"},
   "Mathlib/Topology/Instances/Complex": {"to": "Topology/topological-rings-fields", "title": "Closed subfields and continuous endomorphisms of ℂ"},
