@@ -17,7 +17,8 @@ The construction of an output manifold from a good fit is carried out separately
 
 ## Expansion
 
-Approximate manifolds in $\mathcal G(d,V,\tau)$ by point clouds and reduce uniform convergence of $\mathcal L$ to uniform bounds for $k$-means-type losses, bounding a fat-shattering dimension via random projection and the Sauer–Shelah lemma and integrating a Dudley-type entropy bound. For the test, translate optimization over manifolds into optimization over sections of a disc bundle built from cylinder packets, optimize local sections over constrained spaces of $C^2$ jets, and patch them with a partition of unity; only inner products of samples are needed.
+
+The tangent graph and net-size bound explain how reach controls local geometry and how the volume bound limits the number of net points. The remaining statistical steps are to use finite approximations to compare squared losses and to prove uniform convergence for the resulting $k$-means losses, using random projection, the Sauer–Shelah lemma, and a Dudley-type entropy integral. The algorithmic argument still needs the construction of disc bundles from cylinder packets, the optimization over local jets, and the gluing of local sections by a partition of unity.
 
 ## Depends on
 
@@ -26,6 +27,7 @@ None.
 ## Proof depends on
 
 - [Vapnik-Chervonenkis inequality: uniform convergence from the growth function](../../pac-learning/sample-complexity-and-combinatorial-dimensions/vc-sample-complexity-and-epsilon-nets/vapnik-chervonenkis-inequality.md)
+- [Manifold net size under a lower reach bound](manifold-net-size-under-a-lower-reach-bound.md)
 
 ## Sources
 

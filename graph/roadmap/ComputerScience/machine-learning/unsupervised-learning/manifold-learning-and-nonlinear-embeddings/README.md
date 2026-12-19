@@ -9,3 +9,5 @@ Classical MDS, Isomap geodesic approximation, Hessian eigenmaps, minimax manifol
 - [Random projections of smooth manifolds](random-projections-of-smooth-manifolds.md)
 - [Schoenberg-Young-Householder characterization behind classical MDS](schoenberg-euclidean-distance-matrix-characterization.md)
 - [Testing the manifold hypothesis](testing-the-manifold-hypothesis.md)
+- [Local tangent graph under a unit reach bound](local-tangent-graph-under-a-unit-reach-bound.md)
+- [Manifold net size under a lower reach bound](manifold-net-size-under-a-lower-reach-bound.md)
