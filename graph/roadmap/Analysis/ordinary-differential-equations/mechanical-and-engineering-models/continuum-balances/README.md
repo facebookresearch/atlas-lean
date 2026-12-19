@@ -3,6 +3,7 @@
 ## B.1. The one-dimensional integral balance
 
 - [Discrete Balance apply](discrete-balance-apply.md)
+- [Recovering a thermal tree from leaf transfer data](recovering-a-thermal-tree-from-leaf-transfer-data.md)
 - [Oriented integral balance law](has-deriv-at-integral-of-local-conservat.md)
 
 ## B.2. Divergence-form diffusion with variable diffusivity
