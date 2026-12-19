@@ -13,12 +13,20 @@ At the center the values are $3/5$ and $4/15$ respectively.
 ## Depends on
 
 - [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
 - [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
 - [Uniqueness for the Dirichlet problem for Poisson's equation](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md)
+
+## Expansion
+
+A good expansion links:
+
+- the product rule for the Laplacian, $\Delta(PR)=R\,\Delta P+2\nabla P\cdot\nabla R+P\,\Delta R$, for real polynomials;
+- Euler's identity $x\cdot\nabla P=dP$ for a homogeneous polynomial $P$ of degree $d$, and $P(\rho v)=\rho^dP(v)$;
+- the uniqueness of the homogeneous components of a polynomial.
 
 ## Sources
 
