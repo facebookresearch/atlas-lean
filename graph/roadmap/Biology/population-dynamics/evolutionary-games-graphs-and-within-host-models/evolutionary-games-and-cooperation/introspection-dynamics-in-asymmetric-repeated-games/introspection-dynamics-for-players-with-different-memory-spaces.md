@@ -1,37 +1,28 @@
 # Introspection dynamics for players with different memory spaces
 
-**Strategy spaces.** In the infinitely repeated donation game with benefit $b$ and cost $c$, a memory-one strategy is a vector $p = (p_{CC}, p_{CD}, p_{DC}, p_{DD}) \in [0, 1]^4$, where $p_{ij}$ is the probability of cooperating after a round in which the focal player played $i$ and the co-player played $j$. Three nested memory spaces are compared (Schmid et al. 2022, eqs. (10)–(12)):
+**Strategy spaces.** In the infinitely repeated donation game with benefit $b$ and cost $c$, a memory-one strategy is a vector $p = (p_{CC}, p_{CD}, p_{DC}, p_{DD}) \in [0, 1]^4$, where $p_{ij}$ is the probability of cooperating after a round in which the focal player played $i$ and the co-player played $j$. Three nested memory spaces are compared (Schmid et al. 2022, eqs. (10)–(12), as their text describes them):
 
 - memory-one strategies $M = [0, 1]^4$;
 - reactive strategies $R = \{p \in M : p_{CC} = p_{DC},\ p_{CD} = p_{DD}\}$, which condition only on the co-player's last move;
 - unconditional strategies $U = \{p \in M : p_{CC} = p_{CD} = p_{DC} = p_{DD}\}$.
 
-For strategies $p, q$ whose outcome chain (the [Markov matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md) on the outcomes $CC, CD, DC, DD$) is primitive, the long-run payoff of player $1$ is $\pi_1 = v \cdot (b - c, -c, b, 0)$, where $v$ is the unique stationary distribution (eqs. (13)–(14)), equivalently the [Press–Dyson determinant ratio](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md) (eqs. (15)–(16)).
+The uniform distribution on $M$ is the product of four uniform distributions on $[0, 1]$; on $R$ it is the image of the uniform distribution on $[0, 1]^2$ under $(x, y) \mapsto (x, y, x, y)$, and on $U$ the image of the uniform distribution on $[0, 1]$ under $x \mapsto (x, x, x, x)$.
 
-**Introspection dynamics** (eqs. (5)–(6)). Two players, restricted to memory spaces $S_1, S_2 \in \{M, R, U\}$ (possibly different), start from strategies $p_1 \in S_1$, $p_2 \in S_2$. At each time step one player $i$, chosen uniformly, draws a uniformly random alternative $p_i' \in S_i$ and switches to it with probability
+**Payoffs.** A state is a pair $(p_1, p_2)$ of vectors of $\mathbb{R}^4$, indexed as memory-one strategies. Player $i$'s payoff in the state $(p_1, p_2)$ is the [Press–Dyson determinant ratio](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md) $\pi_i = D(p_1, p_2, \Pi_i)/D(p_1, p_2, \mathbf 1)$ (eqs. (15)–(16)), with $\Pi_1 = (b - c, -c, b, 0)$ and $\Pi_2 = (b - c, b, -c, 0)$, taken to be $0$ where $D(p_1, p_2, \mathbf 1) = 0$.
+
+**Introspection dynamics** (eqs. (5)–(6)). For real $b$, $c$, $\beta$ and memory spaces $S_1, S_2 \in \{M, R, U\}$ (possibly different) of the two players, introspection dynamics is the Markov kernel on states that, from $(p_1, p_2)$, chooses a player $i$ with probability $1/2$, draws an alternative $p_i'$ from the uniform distribution on $S_i$, and replaces $p_i$ by $p_i'$ with probability
 
 $$\varrho = \frac{1}{1 + e^{-\beta(\pi_i' - \pi_i)}},$$
 
-where $\pi_i$ and $\pi_i'$ are the payoffs of the current and the alternative strategy against the co-player's current strategy and $\beta \ge 0$ is the strength of selection. After $T$ steps the payoff of memory space $S_i$ against $S_j$ is the time average
+and otherwise stays, where $\pi_i$ and $\pi_i'$ are player $i$'s payoffs before and after the replacement; $\beta$ is the strength of selection. Along a path $\omega$ of states, player $i$'s time-averaged payoff over $T$ steps is
 
-$$\bar\pi_{S_i S_j} = \frac{1}{T} \sum_{t = 1}^{T} \pi_{ij}(t).$$
+$$\bar\pi_i = \frac{1}{T} \sum_{t = 1}^{T} \pi_i(\omega(t)).$$
 
-The $3 \times 3$ matrix $(\bar\pi_{S_i S_j})$ then serves as the payoff matrix of a replicator equation $\dot x_{S_i} = x_{S_i}(f_{S_i} - \bar f)$ on the simplex of memory-space frequencies, with $f_{S_i} = \sum_j \bar\pi_{S_i S_j} x_{S_j}$ (eqs. (21)–(24)).
+For a $3 \times 3$ real matrix $A = (\bar\pi_{S_k S_l})$ of payoffs of the memory spaces against each other, the fitness of memory-space frequencies $x$ is $f = A x$, and the memory spaces evolve by the [replicator equation](../../../replicator-dynamics/is-solution.md) $\dot x_{S_k} = x_{S_k}(f_{S_k} - \bar f)$ for $t \ge 0$, started on the simplex (eqs. (21)–(24)).
 
-## Depends on
+## Related topics
 
-- [Markov Matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md)
-- [Press–Dyson determinant lemma](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
-- [Solution of the replicator equation](../../../replicator-dynamics/is-solution.md)
-
-## Proof depends on
-
-- [Existence of a stationary distribution](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/exists-stationary.md)
-- [Uniqueness of the stationary distribution of a primitive chain](../../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/stationary-unique.md)
-
-## Remarks
-
-The switching probability is the logistic (Fermi) function of the payoff gain: it equals $1/2$ for every proposal when $\beta = 0$, so learning is pure drift, and as $\beta \to \infty$ it tends to $1$ for strict improvements and to $0$ for strict losses, so learning becomes a random-order best-improvement walk. Because each player compares a counterfactual strategy against the co-player's actual current strategy, no shared strategy pool is needed, which is why this update suits asymmetric games in which the two players cannot even represent each other's strategies. Since $U \subset R \subset M$, a larger memory never restricts a player, yet in the reported tournaments with $\beta = 100$ and $c/b \in \{0.1, \dots, 0.9\}$ the reactive player obtains a higher time-averaged payoff than its memory-one opponent, $\bar\pi_{R,M} > \bar\pi_{M,R}$ (Table 1): a smaller space concentrates exploration on the strategies that matter against a learner, while self-play still favours larger memory ($\bar\pi_{M,M} > \bar\pi_{R,R} > \bar\pi_{U,U}$, Table 3).
+- [The Press–Dyson payoff on primitive chains](../payoff-eq-dot-product-of-is-primitive.md): for strategies $p_1, p_2 \in [0, 1]^4$ whose outcome chain (the [Markov matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md) on the outcomes $CC, CD, DC, DD$) is primitive, $\pi_i = v \cdot \Pi_i$ for a stationary distribution $v$ of that chain (eqs. (13)–(14)).
 
 ## Sources
 
