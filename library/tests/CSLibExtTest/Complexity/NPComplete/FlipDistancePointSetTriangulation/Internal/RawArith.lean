@@ -72,6 +72,11 @@ example : coordEqRaw (encPt 5 2 0 3) (encPt 3 0 2 5) = true := by decide
 example : coordEqRaw (encPt 5 2 0 3) (encPt 4 2 0 3) = false := by decide
 -- `coordEqRaw` is not a validity check: empty inputs compare equal despite failing to decode.
 example : bitDecode (α := (ℕ × ℕ) × (ℕ × ℕ)) [] = none ∧ coordEqRaw [] [] = true := by decide
+-- A truncated frame is read as its partial payload rather than `[]`, so two invalid inputs can
+-- also compare unequal.
+example : firstFrame [true, true] = [true] ∧
+    bitDecode (α := (ℕ × ℕ) × (ℕ × ℕ)) [true, true, true, true] = none ∧
+    coordEqRaw [true, true, true, true] [] = false := by decide
 
 -- Orientation sign on CCW, CW and collinear triples (including negative coordinates).
 private def ptO : List Bool := encPt 0 0 0 0
