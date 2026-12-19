@@ -13,15 +13,15 @@ $$\inf_{B_{\delta R}}u\le1\quad\Longrightarrow\quad\sup_{B_{\delta R/4}}u\le K.$
 ## Depends on
 
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md): set the lower-order coefficients to zero. The opposite overall sign gives the same homogeneous equation.
-- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): measurability of the coefficient field.
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smooth means $C^\infty$ on the open ball.
+- [Measurable function](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): measurability of the coefficient field.
+- [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smooth means $C^\infty$ on the open ball.
 
 ## Proof depends on
 
-- [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): choose the starting level so the sum of the later step lengths is at most $\delta R/4$.
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the closed ball of radius $\delta R/2$ is compact and lies inside $B_{7R}$.
-- [The continuous image of a compact space is compact](../../../../Topology/compactness/compact-image.md): the continuous solution is bounded on that closed ball, ruling out geometric growth there.
+- [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): choose the starting level so the sum of the later step lengths is at most $\delta R/4$.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): the closed ball of radius $\delta R/2$ is compact and lies inside $B_{7R}$.
+- [The continuous image of a compact space is compact](../../../../../Topology/compactness/compact-image.md): the continuous solution is bounded on that closed ball, ruling out geometric growth there.
 
 ## Expansion
 

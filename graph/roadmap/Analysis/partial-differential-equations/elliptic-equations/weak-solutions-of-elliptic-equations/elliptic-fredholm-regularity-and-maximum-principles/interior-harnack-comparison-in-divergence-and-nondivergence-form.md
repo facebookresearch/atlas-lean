@@ -18,7 +18,7 @@ This generalizes Harnack's inequality for harmonic functions from the Laplacian 
 
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md)
 - [Weak solution of a divergence-form elliptic equation](../is-weak-solution-on.md)
-- [Essential supremum of a function](../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md): use the essential bounds for weak solutions, with the infimum obtained by negation.
+- [Essential supremum of a function](../../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md): use the essential bounds for weak solutions, with the infimum obtained by negation.
 
 ## Proof depends on
 
