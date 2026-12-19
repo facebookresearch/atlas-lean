@@ -10,6 +10,7 @@ $$\operatorname{Re}C_\varepsilon(v,w)=G_\varepsilon(v+\varepsilon,w)-G_\varepsil
 
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [Discrete analyticity and boundary data of Kenyon’s coupling function](kenyon-discrete-coupling-boundary-data.md)
+- [Kenyon’s finite Dirichlet Green function with unit-current normalization](kenyon-dirichlet-green-unit-current.md)
 
 ## Proof depends on
 
@@ -17,7 +18,7 @@ $$\operatorname{Re}C_\varepsilon(v,w)=G_\varepsilon(v+\varepsilon,w)-G_\varepsil
 
 ## Expansion
 
-State existence and uniqueness for the graph Dirichlet Green function with the positive graph Laplacian and boundary $Y$.
+The [finite Dirichlet Green-function definition](kenyon-dirichlet-green-unit-current.md) specifies the positive graph Laplacian, the zero boundary values on $Y$, and the unit point source. Establish existence and uniqueness for this finite Dirichlet problem to identify the real part of the coupling function with the difference of the two point-source solutions.
 
 ## Sources
 
