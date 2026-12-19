@@ -37,3 +37,5 @@
 - [Key-finding algorithm](find-key.md)
 - [The key-finding algorithm returns a candidate key](find-key-is-candidate-key.md)
 - [Every superkey contains a candidate key](exists-is-candidate-key-subset.md)
+- [Sagiv-Delobel-Parker-Fagin: dependency implication equals propositional implication](sagiv-delobel-parker-fagin-fd-logic-equivalence.md)
+- [Fagin and Beeri-Dowd-Fagin-Statman: Armstrong relations for functional dependencies](beeri-dowd-fagin-statman-armstrong-relations.md)

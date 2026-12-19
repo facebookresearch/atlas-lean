@@ -101,3 +101,8 @@
 - [Decode Fact](decode-fact.md)
 - [Decode Data](decode-data.md)
 - [Has Stable Model On](has-stable-model-on.md)
+- [Nonmonotonic reasoning and knowledge compilation](nonmonotonic-reasoning-and-compilation/README.md)
+- [Cosmadakis-Gaifman-Kanellakis-Vardi: boundedness and containment of monadic Datalog are decidable](cosmadakis-et-al-monadic-datalog.md)
+- [Benedikt-Bourhis-Senellart: containment of monadic Datalog is 2EXPTIME-complete](benedikt-bourhis-senellart-monadic-containment.md)
+- [Afrati-Cosmadakis-Yannakakis: Datalog with inequalities does not capture monotone PTIME](afrati-cosmadakis-yannakakis-datalog-vs-ptime.md)
+- [Kolaitis-Vardi: Datalog and existential k-pebble games](kolaitis-vardi-datalog-pebble-games.md)

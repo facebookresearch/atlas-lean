@@ -28,3 +28,8 @@
 - [Support select](support-select.md)
 - [Restrictions mem of mem join](restrictions-mem-of-mem-join.md)
 - [Support rename](support-rename.md)
+- [Deutch-Milo-Roy-Tannen: circuits for Datalog provenance](deutch-milo-roy-tannen-provenance-circuits.md)
+- [Amsterdamer-Deutch-Tannen: provenance for aggregate queries via semimodules](amsterdamer-deutch-tannen-aggregate-provenance.md)
+- [Buneman-Khanna-Tan: why- and where-provenance](buneman-khanna-tan-why-where-provenance.md)
+- [Green: containment of conjunctive queries on annotated relations](green-containment-annotated-relations.md)
+- [Gradel-Tannen: semiring provenance for first-order logic](gradel-tannen-semiring-provenance-fo.md)

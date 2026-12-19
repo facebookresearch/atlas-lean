@@ -18,3 +18,5 @@
 - [Count Encoded](count-encoded.md)
 - [Count Encoded encode](count-encoded-encode.md)
 - [Counting positive partitioned 2-CNF is #P-complete](count-encoded-sharp-pcomplete.md)
+- [Lineage and knowledge compilation](lineage-and-knowledge-compilation/README.md)
+- [Fink-Olteanu: dichotomy for queries with negation on probabilistic databases](fink-olteanu-negation-dichotomy.md)

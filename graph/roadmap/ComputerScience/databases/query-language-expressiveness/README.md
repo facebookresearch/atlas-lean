@@ -18,3 +18,5 @@
 - [Witness in Level](witness-in-level.md)
 - [Witness free Vars](witness-free-vars.md)
 - [Strict language separation for iterated bindings](witness-language-separation.md)
+- [Completeness, aggregates and constraint databases](completeness-aggregates-and-constraints/README.md)
+- [XML and tree-structured data](xml-and-tree-structured-data/README.md)

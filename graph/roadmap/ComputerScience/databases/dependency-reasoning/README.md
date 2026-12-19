@@ -37,3 +37,8 @@
 - [Subset](subset.md)
 - [The chase of `{R(a, b)}` under `R(2) ⊆ R(1)` has no finite chase sequence](not-nonempty-finite-chase-sequence.md)
 - [The chase of `{R(a, b)}` under `R(2) ⊆ R(1)` is infinite](infinite-result.md)
+- [Existential rules and guarded logics](existential-rules-and-guarded-logics/README.md)
+- [Ontology-mediated query answering](ontology-mediated-query-answering/README.md)
+- [Petrov: join dependencies have no finite axiomatization](petrov-join-dependencies-not-axiomatizable.md)
+- [Casanova-Fagin-Papadimitriou: inclusion dependencies with FDs are not finitely axiomatizable](casanova-fagin-papadimitriou-fd-ind-axioms.md)
+- [Fagin: degrees of acyclicity for hypergraphs and database schemes](fagin-degrees-of-acyclicity.md)
