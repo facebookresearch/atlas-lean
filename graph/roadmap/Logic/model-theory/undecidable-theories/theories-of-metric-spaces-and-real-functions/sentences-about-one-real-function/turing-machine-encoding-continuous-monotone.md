@@ -2,7 +2,7 @@
 
 Blank-tape halting of a Turing machine is captured by satisfiability of an $\mathrm{FS}$ sentence in some continuous monotone real function having finitely many intervals of constancy.
 
-**Lemma (Friedman and Seress).** Let $F$ be the family of all [continuous](../../../../../Topology/topological-spaces/continuous-map.md) monotone functions from $\mathbb{R}$ to $\mathbb{R}$ that are constant on an arbitrary finite number of intervals. Given a Turing machine $T$ with tape symbols $\{a_0, \dots, a_h\}$ (where $a_0$ is the blank symbol) and states $\{q_0, q_1, \dots, q_k\}$ (where $q_0$ is the initial state and $q_1$ is the final state), one can construct an [FS sentence](fs-language-and-separated-sentences.md) $\varphi(T)$ such that $(\exists f \in F)\,\varphi(T)$ is true if and only if $T$, started with an empty tape, halts after finitely many steps (Cantone, Omodeo and Spartà, 2012, Section 1.3, p. 328).
+**Lemma (Friedman and Seress).** Let $F$ be the family of all [continuous](../../../../../Topology/topological-spaces/continuous-map.md) monotone functions from $\mathbb{R}$ to $\mathbb{R}$ that are constant on an arbitrary finite number of intervals. Given a Turing machine $T$ with tape symbols $\{a_0, \dots, a_h\}$ (where $a_0$ is the blank symbol) and states $\{q_0, q_1, \dots, q_k\}$ (where $q_0$ is the initial state and $q_1$ is the final state), one can effectively construct (via a computable map $T \mapsto \varphi(T)$) an [FS sentence](fs-language-and-separated-sentences.md) $\varphi(T)$ such that $(\exists f \in F)\,\varphi(T)$ is true if and only if $T$, started with an empty tape, halts after finitely many steps (Cantone, Omodeo and Spartà, 2012, Section 1.3, p. 328).
 
 ## Depends on
 
