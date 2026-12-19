@@ -21,10 +21,14 @@ Here $\widetilde H$ is reduced simplicial homology with the augmentation in degr
 - The Taylor resolution has a basis indexed by subsets of the minimal generators, each labeled by its lcm (pp. 522, 526).
 - The proof on p. 523 uses the Bruns–Herzog formula and a simplicial comparison to compute the Betti number from subsets of the generators dividing $m$ whose lcm is strictly below $m$.
 - Björner’s crosscut theorem, as invoked on pp. 523–524, identifies the homotopy type of that subcomplex with the order complex of the open interval.
+- [Strict-lcm complex](strict-lcm-complex.md)
+- [Multigraded Betti numbers from the strict-lcm complex](betti-numbers-from-the-strict-lcm-complex.md)
+- [Homotopy comparison for the strict-lcm complex](strict-lcm-complex-open-interval-homotopy.md)
 
 ## Expansion
 
-Formalize Theorem 2.1 using the augmented chain complex, separating the nonbottom formula from vanishing in the bottom and nonlattice multidegrees.
+
+For a nonbottom multidegree, compute the Betti number using the strict-lcm complex, then compare that complex with the order complex of the open interval. The remaining steps are to give the augmented-chain derivation of the strict-lcm Betti formula and to justify vanishing in the bottom and nonlattice multidegrees using the Taylor resolution.
 
 ## Sources
 
