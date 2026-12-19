@@ -36,6 +36,7 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 - [Adically complete modules](../../local-rings/adic-and-derived-completion/adic-completion/adically-complete-module.md)
 - [Idempotents of the closed fibre lift uniquely](../henselian-rings-and-hensel-s-lemma/exists-unique-is-idempotent-elem-mk-eq-o.md)
 - [Coprime monic factorizations lift in products of Henselian pairs](lifting-monic-factorizations-in-products.md)
+- [Henselianity of the quotient pair for a sum of ideals](henselian-quotient-pair-for-a-sum-of-ideals.md)
 
 ## Sources
 
