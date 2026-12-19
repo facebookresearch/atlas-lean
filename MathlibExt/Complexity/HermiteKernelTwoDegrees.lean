@@ -29,10 +29,11 @@ private lemma lower (n : ℕ) : derivative (hermite (n+1)) = (n+1 : ℕ) * hermi
       derivative_natCast_mul,hermite_succ n]; push_cast; ring
 
 /-- **Two consecutive Hermite polynomials determine the finite Hermite kernel.**
-For probabilists' Hermite polynomials put $K_m(x,y)=\sum_{j=0}^m H_j(x)H_j(y)/j!$.
-Multiplication by $x-y$ gives the antisymmetric product at degrees $m+1,m$, divided by
-$m!$. At $x=y$ this quotient is replaced by the corresponding derivative in the first
-argument. The resulting diagonal value is at least one.
+Let $H_j$ be the probabilists' Hermite polynomials, $m$ a natural number and $y$ a real
+number. Put $K_m(x,y)=\sum_{j=0}^m H_j(x)H_j(y)/j!$ and, for fixed $y$,
+$F_y(x)=(H_{m+1}(x)H_m(y)-H_m(x)H_{m+1}(y))/m!$. Then $(x-y)K_m(x,y)=F_y(x)$ for every real
+$x$, so $K_m(x,y)=F_y(x)/(x-y)$ when $x\ne y$. On the diagonal, $K_m(y,y)=F_y'(y)$, the derivative
+of $F_y$ with respect to $x$ at $x=y$, and $K_m(y,y)\ge1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.10(a–b), pp. 370–371, asks for differentiation and the

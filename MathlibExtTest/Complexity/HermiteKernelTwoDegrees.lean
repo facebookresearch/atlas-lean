@@ -24,3 +24,21 @@ example (m : ℕ) (x : ℝ) :
   rw [h.2.1] at pos
   rw [div_eq_mul_inv] at pos
   exact pos_of_mul_pos_left pos (by positivity)
+
+-- Degree zero, diagonal branch: the derivative form gives `K₀(y,y) = 1`.
+example (y : ℝ) :
+    (deriv (fun z : ℝ => aeval z (hermite 1)) y * aeval y (hermite 0) -
+      deriv (fun z : ℝ => aeval z (hermite 0)) y * aeval y (hermite 1)) /
+      (Nat.factorial 0 : ℝ) = 1 := by
+  rw [← (hermite_kernel_two_degrees 0 y).2.1]; simp
+
+-- Degree two, off-diagonal branch through the first conjunct: `(2 - 4) K₂(2,4) = -63`.
+example : (2 - 4 : ℝ) *
+    ∑ j ∈ range 3, aeval (2 : ℝ) (hermite j) * aeval (4 : ℝ) (hermite j) / j.factorial = -63 := by
+  rw [(hermite_kernel_two_degrees 2 4).1 2]
+  norm_num [hermite_succ, Nat.factorial]
+
+-- The same fixture on the diagonal: `K₂(2,2) = 19/2`.
+example : ∑ j ∈ range 3, aeval (2 : ℝ) (hermite j) * aeval (2 : ℝ) (hermite j) / j.factorial =
+    19 / 2 := by
+  norm_num [Finset.sum_range_succ, hermite_succ, Nat.factorial]
