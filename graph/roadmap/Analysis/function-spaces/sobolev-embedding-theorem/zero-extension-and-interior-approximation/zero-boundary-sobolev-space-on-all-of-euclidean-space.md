@@ -20,10 +20,13 @@ In particular every $u\in W^{1,p}(\mathbb R^n)$ can be approximated in its $W^{1
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Triangle inequality for the $L^p$ seminorm](../../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
 - [The closure of a subset of a topological space is closed](../../../../Topology/topological-spaces/closure-is-closed.md)
+- [Expanding-ball cutoffs with uniformly bounded gradients](expanding-ball-cutoffs-with-uniformly-bounded-gradients.md)
+- [Sobolev-norm convergence under expanding-ball cutoffs](sobolev-norm-convergence-under-expanding-ball-cutoffs.md)
 
 ## Expansion
 
-Attach the expanding-ball cutoffs with uniformly bounded gradients and the weak product rule for estimating the cutoff error in Kinnunen, Lemma 1.28, pp. 24–25.
+
+The expanding-ball cutoffs and the convergence estimate using the weak product rule give compactly supported approximants that converge in $W^{1,p}(\mathbb R^n)$. To conclude, apply the compact-interior-support criterion to put each cutoff product in $W^{1,p}_0(\mathbb R^n)$, then use closedness in $W^{1,p}(\mathbb R^n)$ to put the limit there.
 
 ## Sources
 
