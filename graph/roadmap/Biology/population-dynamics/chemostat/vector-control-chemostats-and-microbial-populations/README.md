@@ -8,3 +8,4 @@
 - [Sex-structured sterile insect model with residual fertility](sex-structured-sterile-insect-model-with-residual-fertility/README.md)
 - [Stochastic chemostat models](stochastic-chemostat-models/README.md)
 - [Within-host resistance by mutation and plasmid transfer](within-host-resistance-by-mutation-and-plasmid-transfer/README.md)
+- [Eventual biomass persistence in the single-species chemostat](eventual-biomass-persistence-in-the-single-species-chemostat.md)
