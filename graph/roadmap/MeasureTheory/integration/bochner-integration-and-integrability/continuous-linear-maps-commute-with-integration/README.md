@@ -1,6 +1,6 @@
 # Continuous linear maps commute with integration
 
-Let $E$ and $F$ be complete normed spaces over a real-like or complex-like field, equipped also with their real normed space structures. For a continuous linear map $L:E→F$ over that field and a $μ$-integrable $E$-valued function $f$, the Bochner integral of $L∘f$ equals $L$ of the integral of $f$.
+Fix a measure $μ$. Let $E$ and $F$ be complete normed spaces over a real-like or complex-like field, each also carrying a real normed space structure. For a continuous linear map $L:E→F$ over that field and a $μ$-integrable $E$-valued function $f$, the Bochner integral of $L∘f$ equals $L$ of the integral of $f$.
 
 ## Idea
 

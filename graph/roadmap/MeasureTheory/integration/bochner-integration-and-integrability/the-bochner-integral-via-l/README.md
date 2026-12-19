@@ -1,6 +1,6 @@
 # The Bochner integral via L¹
 
-Let $f$ take values in a real Banach space and be integrable with respect to $μ$. Its Bochner integral equals the value of the integration operator on $L¹(μ)$ at the class represented by $f$.
+Let $μ$ be a measure and $f$ an integrable function into a real Banach space. Its Bochner integral equals the value of the integration operator on $L¹(μ)$, the space of integrable functions modulo almost-everywhere equality, at the class represented by $f$.
 
 ## Idea
 
@@ -12,4 +12,4 @@ Two integrable representatives equal almost everywhere determine the same input 
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/Integral/Bochner/L1`: integration on L¹ classes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/L1.lean#L534 "MeasureTheory.L1.integral")
+- [`MeasureTheory.L1.integral`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/L1.lean#L534 "MeasureTheory.L1.integral") — integration on L¹ classes.

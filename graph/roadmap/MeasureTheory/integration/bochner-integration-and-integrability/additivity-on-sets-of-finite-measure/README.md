@@ -4,7 +4,7 @@ Given a measure $μ$ and an additive monoid, a set function $T$ into that monoid
 
 ## Idea
 
-The qualifier refers to the mass of the sets used in the test. The definition does not prescribe the value of the function on a set of infinite mass.
+For the Bochner integral, a set of finite mass supplies a weight: a vector on that set contributes its value multiplied by the mass. When the set is partitioned into two disjoint measurable pieces, additivity ensures that this contribution does not depend on the partition.
 
 ## Statements
 

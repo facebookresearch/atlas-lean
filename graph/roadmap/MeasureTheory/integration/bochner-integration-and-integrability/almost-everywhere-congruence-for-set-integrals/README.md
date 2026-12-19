@@ -1,6 +1,6 @@
 # Almost-everywhere congruence for set integrals
 
-Let $S$ be measurable and let $f,g$ take values in a real normed space. If for $μ$-almost every $x$ membership in $S$ implies $f(x)=g(x)$, their Bochner integrals over $S$ are equal.
+Let $μ$ be a measure, let $S$ be measurable and let $f,g$ take values in a real normed space. If for $μ$-almost every $x$ membership in $S$ implies $f(x)=g(x)$, their Bochner integrals over $S$ are equal.
 
 ## Idea
 
