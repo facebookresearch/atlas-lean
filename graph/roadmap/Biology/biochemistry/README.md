@@ -17,6 +17,7 @@ Molecular biochemistry connects amino-acid chemistry, binding, folding and membr
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Degradation and detoxification](degradation-and-detoxification/README.md): reactions of single enzymes that break down or remove compounds.
 - [Purine synthesis](purine-synthesis/README.md): enzyme steps of making IMP de novo and by salvage of hypoxanthine.
+- [Nucleotide synthesis](nucleotide-synthesis/README.md): enzyme steps of making AMP and GMP from IMP, reducing ribonucleotides with thioredoxin, and making dTMP with folate regeneration.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
 - [Glycerolipid synthesis](glycerolipid-synthesis/README.md): net reactions and ATP-equivalent costs of making triacylglycerol and phosphatidylcholine.
 
