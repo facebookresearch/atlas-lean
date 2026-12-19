@@ -48,8 +48,7 @@ abbrev IntervalFamily {B : Type*} (h : B → I) := {z : B × I // z.2 ≤ h z.1}
 namespace IntervalFamily
 variable {B : Type*} [TopologicalSpace B] (h : B → I)
 
-/-- **Projection of a variable-height interval family.** Send $(b,y)$ to $b$; the bottom
-point $(b,0)$ gives a section, including at points where the fiber is a singleton.
+/-- **Projection of a variable-height interval family.** Send $(b,y)$ to $b$.
 
 Source: This projection is defined here for the problem posed as Exercise 9 in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -174,7 +173,7 @@ private theorem sum3 (p : Triangle) : p.weights 0 + p.weights 1 + p.weights 2 = 
 
 /-- **Affine projection from the standard triangle to its bottom edge.** In barycentric
 coordinates $(u,v,w)$ the projection has edge coordinate $v+cw$, where $0\le c\le1$ is
-the chosen image of the third vertex. The vertices of the bottom edge map to 0 and 1.
+the chosen image of the third vertex.
 
 Source: The fibration problem for a linear triangle projection is posed as Exercise 9 in
 A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
@@ -212,9 +211,9 @@ private theorem le_cap {a t w : ℝ} (ha : 0 ≤ a) (ht : 0 ≤ t) (hw : w ≤ 1
   · simp [eq, hw, ht]
   · rw [le_div_iff₀ (lt_of_le_of_ne ha (Ne.symm eq)), mul_comm]
 
-/-- **Height of a triangle fiber.** Over an edge coordinate $t$, the possible third
-barycentric weights $w$ form the closed interval from zero to the greatest $w\in[0,1]$
-satisfying $cw\le t$ and $(1-c)w\le1-t$. This height is continuous in $t$, including
+/-- **Height of a triangle fiber.** For an edge coordinate $t$, the height is the greatest
+$w\in[0,1]$ satisfying $cw\le t$ and $(1-c)w\le1-t$, namely $\min(1,t/c,(1-t)/(1-c))$
+where a ratio with zero denominator is read as $1$. It is continuous in $t$, including
 when the third vertex projects to either endpoint of the base edge.
 
 Source: The height formula is derived here for the triangle problem posed as Exercise 9
@@ -323,11 +322,10 @@ theorem exists_regularLift (c : I) {X : Type*} [TopologicalSpace X]
     change min ((model c (g z.2)).val.2 : ℝ) _ = _
     rw [(model_apply c _).2]
 
-/-- **The projected base edge is fixed pointwise.** A time $t$ parametrizes the point
-with barycentric weights $(1-t,t,0)$ on the edge opposite the third vertex. Projecting it
-back to its edge coordinate gives $t$ for every choice of the third vertex's image.
+/-- **The bottom edge of the triangle as a path.** A time $t$ parametrizes the point
+with barycentric weights $(1-t,t,0)$ on the edge opposite the third vertex.
 
-Source: The edge parametrization and its formula are given here for the projection posed
+Source: The edge parametrization is given here for the projection posed
 as Exercise 9 in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §4.3, p. 419. -/
 def edge : C(I, StdSimplex ℝ (Fin 3)) :=
@@ -338,6 +336,13 @@ theorem edge_weights (t : I) : (edge t).weights 0 = 1 - t.val ∧
     (edge t).weights 1 = t.val ∧ (edge t).weights 2 = 0 := by
   simp [edge, StdSimplex.duple, unitInterval.coe_symm_eq]
 
+/-- **The projected base edge is fixed pointwise.** Projecting the point with barycentric
+weights $(1-t,t,0)$ back to its edge coordinate gives $t$ for every choice $c$ of the third
+vertex's image.
+
+Source: This formula is derived here for the projection posed as Exercise 9 in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §4.3, p. 419. -/
 @[simp] theorem project_edge (c t : I) : project c (edge t) = t := by
   apply Subtype.ext; change (edge t).weights 1 + c.val * (edge t).weights 2 = t.val
   rw [(edge_weights t).2.1, (edge_weights t).2.2]; ring
