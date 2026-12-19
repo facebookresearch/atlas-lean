@@ -31,15 +31,20 @@ $$
 
 ## Expansion
 
-Lower bound: construct a packing of row-sparse subspaces on the Grassmannian, separating variable selection (the logarithmic term) from estimation within the selected coordinates (the $d$ term), and apply Fano's method with Kullback–Leibler bounds for Gaussian models in the class; Conditions 1–3 keep the construction inside the sparse high-dimensional regime. Upper bound: combine the curvature inequality $\|\sin\Theta(\hat S,S)\|_F^2\lesssim\langle\Sigma,\Pi_S-\Pi_{\hat S}\rangle/(\lambda_d-\lambda_{d+1})$ with a bound on $\langle\hat\Sigma-\Sigma,\Pi_{\hat S}-\Pi_S\rangle$ over the sparse class using sub-Gaussian chaining over a set of random diameter, which is why the result is stated in probability.
+
+The [row-sparse empirical estimator](row-sparse-empirical-pca-estimator.md) specifies the optimization problem used in the upper bound. For the lower bound, the [local Stiefel Fano bound](local-stiefel-embedding-fano-bound.md) converts a separated family of frames into a risk bound; the remaining steps are the variable-selection and fixed-support packings and the embedding-radius choices that enforce the sparsity budget. For the upper bound, [trace curvature](top-eigenspace-trace-curvature.md) and the [variational sin θ inequality](variational-sin-theta-inequality.md) reduce the loss to a sample covariance fluctuation evaluated at the constrained solution. The localized empirical-process bounds and the peeling argument over projection distances remain to be supplied.
 
 ## Depends on
 
 - [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
+- [Row-sparse empirical principal subspace estimator](row-sparse-empirical-pca-estimator.md)
 
 ## Proof depends on
 
 - [Davis–Kahan sin θ theorem with a population eigengap](../../../../Analysis/numerical-analysis/eigenvalue-error-bounds/davis-kahan-sin-theta-theorem.md)
+- [Fano bound for the local Stiefel embedding](local-stiefel-embedding-fano-bound.md)
+- [Trace curvature at the leading eigenspace](top-eigenspace-trace-curvature.md)
+- [Variational sin θ inequality for a competing subspace](variational-sin-theta-inequality.md)
 
 ## Sources
 
