@@ -16,10 +16,14 @@ import Mathlib.Tactic
 /-!
 # Cyclic gaps determine minima under affine permutations
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5, Construction 3.23 and Proposition 3.24, p. 65. The textbook samples all slopes to obtain
-pairwise independent hash outputs. Here nonzero slopes give permutations; the cyclic gap law and
-the deviation from exact minwise sampling are proved here, not stated by the proposition.
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5, Construction 3.23 and Proposition 3.24, p. 65, for the affine construction and its
+pairwise independent outputs (there with all slopes; here nonzero slopes give permutations);
+A. Z. Broder, M. Charikar, A. M. Frieze and M. Mitzenmacher, "Min-wise independent
+permutations", STOC 1998, §4, proof of Theorem 11 and Theorem 12 (not read; unverified), and
+T. Bohman, C. Cooper and A. Frieze, "Min-wise independent linear permutations", *Electron. J.
+Combin.* 7 (2000), #R26, §2, eqs. (3)–(4) (not read; unverified), for minima under this family
+and the cyclic gap law.
 -/
 
 open Finset Equiv
@@ -43,9 +47,10 @@ private theorem app (a : (ZMod p)ˣ) (b x : ZMod p) : affine a b x = (a : ZMod p
 member whose image has the smallest canonical residue, not the smallest field element of
 $T$ before permutation. The inverse affine map converts the least rank back to its key.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Proposition 3.24, p. 65, concerns prescribed values at two fixed inputs. A minimum over a
-whole set is the different statistic defined here. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Construction 3.23, p. 65, for the affine maps; A. Z. Broder, M. Charikar, A. M. Frieze
+and M. Mitzenmacher, "Min-wise independent permutations", STOC 1998, §4 (not read; unverified),
+for the minimum of a set under this family. -/
 @[expose] public def winner (a : (ZMod p)ˣ) (b : ZMod p) (T : Finset (ZMod p)) (h : T.Nonempty) :=
   let r (x : ZMod p) := (affine a b x).val
   (affine a b).symm (((T.image r).min' (h.image r) : ℕ) : ZMod p)
@@ -70,9 +75,12 @@ private theorem win_iff (a : (ZMod p)ˣ) (b : ZMod p) {T : Finset (ZMod p)} (h :
 distance from $ax$ to another point of $aT$, using canonical residues modulo $p$. Including
 $p$ as a candidate makes the singleton gap exactly $p$. The definition does not use the offset.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Construction 3.23, p. 65, uses field arithmetic. These cyclic gaps describe the
-conditional minimum law derived here, not a claim in the construction. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Construction 3.23, p. 65, for the affine maps; T. Bohman, C. Cooper and A. Frieze,
+"Min-wise independent linear permutations", *Electron. J. Combin.* 7 (2000), #R26, §2,
+eqs. (3)–(4) (not read; unverified), and A. Z. Broder, M. Charikar, A. M. Frieze and
+M. Mitzenmacher, "Min-wise independent permutations", STOC 1998, §4, proof of
+Theorem 11 (not read; unverified), for these cyclic gaps. -/
 @[expose] public def gap (a : (ZMod p)ˣ) (T : Finset (ZMod p)) (x : ZMod p) : ℕ :=
   (insert p ((T.erase x).image fun y ↦ ((a : ZMod p) * (x - y)).val)).min' (insert_nonempty ..)
 
@@ -87,9 +95,12 @@ private theorem before {u v : ZMod p} (hne : u ≠ v) : u.val ≤ v.val ↔ u.va
 field elements and a unit slope $a$. The affine permutation with offset $b$ chooses $x$ if
 and only if the shifted residue $ax+b$ lies strictly below the preceding gap at $ax$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Proposition 3.24, p. 65, does not order the outputs. The interval criterion follows here
-by comparing the canonical residues across wraparound. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Construction 3.23, p. 65, for the affine maps; T. Bohman, C. Cooper and A. Frieze,
+"Min-wise independent linear permutations", *Electron. J. Combin.* 7 (2000), #R26, §2,
+eqs. (3)–(4) (not read; unverified), and A. Z. Broder, M. Charikar, A. M. Frieze and
+M. Mitzenmacher, "Min-wise independent permutations", STOC 1998, §4, proof of
+Theorem 11 (not read; unverified), for this interval criterion. -/
 public theorem interval (a : (ZMod p)ˣ) (b : ZMod p) {T : Finset (ZMod p)} {x : ZMod p}
     (hx : x ∈ T) : winner a b T ⟨x, hx⟩ = x ↔ (affine a b x).val < gap a T x := by
   rw [win_iff a b (show T.Nonempty from ⟨x, hx⟩) hx, gap, lt_min'_iff]; constructor
@@ -107,9 +118,12 @@ public theorem interval (a : (ZMod p)ˣ) (b : ZMod p) {T : Finset (ZMod p)} {x :
 /-- **Exact conditional minimum probability.** At fixed nonzero slope $a$, exactly
 $g_a(T,x)$ of the $p$ offsets choose $x∈T$. Thus its conditional probability is $g_a(T,x)/p$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Construction 3.23, p. 65, allows uniform offsets. The gap count at each fixed unit slope
-is obtained here by a bijection with a residue interval. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Construction 3.23, p. 65, for the affine maps with uniform offsets; T. Bohman, C. Cooper
+and A. Frieze, "Min-wise independent linear permutations", *Electron. J. Combin.* 7 (2000),
+#R26, §2, eqs. (3)–(4) (not read; unverified), and A. Z. Broder, M. Charikar, A. M. Frieze and
+M. Mitzenmacher, "Min-wise independent permutations", STOC 1998, §4, proof of
+Theorem 11 (not read; unverified), for the gap count at each fixed slope. -/
 public theorem offset_law (a : (ZMod p)ˣ) {T : Finset (ZMod p)} {x : ZMod p} (hx : x ∈ T) :
     let C := (univ.filter fun b ↦ winner a b T ⟨x, hx⟩ = x).card
     C = gap a T x ∧ (C : ℚ) / Fintype.card (ZMod p) = (gap a T x : ℚ) / p := by
@@ -249,9 +263,11 @@ $T=\{-1,0,1\}$. Its middle key $0$ wins for exactly $m(m+1)$ of the $p(p-1)$ aff
 The count sums the shorter of the two opposite arcs at each unit slope; after division the
 probability is $(p+1)/(4p)$, not $1/3$ unless $p=3$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Proposition 3.24, p. 65, does not analyze minima. This progression formula is derived
-here from the cyclic gap law of the conditioned family. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Construction 3.23, p. 65, for the affine maps; A. Z. Broder, M. Charikar, A. M. Frieze
+and M. Mitzenmacher, "Min-wise independent permutations", STOC 1998, §4, Theorem 12 and its
+proof (not read; unverified), for this setting: a symmetric progression with middle key $0$,
+counted by the shorter of the two arcs. -/
 public theorem middle (m : ℕ) (hp : p = 2 * m + 1) :
     let T : Finset (ZMod p) := {-1, 0, 1}
     let N := (univ.filter fun s : (ZMod p)ˣ × ZMod p ↦
