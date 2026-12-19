@@ -12,11 +12,13 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.List.Destutter
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureGeneralizedBeattyDiffEqFibInf
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsComplete
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasSplitting
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOneZerosOne
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiShortEndBlocks
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZerosDot
@@ -67,16 +69,6 @@ theorem generalizedBeatty_one (p q r : ℤ) : generalizedBeatty p q r 1 = p + q 
       simpa [one_add_one_eq_two] using Real.goldenRatio_lt_two⟩
   simp [generalizedBeatty, h]
 
-/-- **Terms of a generalized Beatty sequence from index zero.** For integers $p$, $q$ and $r$, this
-is the set of integers $p \lfloor n\varphi \rfloor + qn + r$ for all natural numbers $n \ge 0$,
-where $\varphi$ is the golden ratio: the set of values $V(p, q, r)(n)$, $n \ge 0$, of the
-generalized Beatty sequence $V(p, q, r)$, which the paper denotes $V_0(p, q, r)$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Section 6 (definition of `V₀`). -/
-noncomputable def beattySet₀ (p q r : ℤ) : Set ℤ :=
-  Set.range (generalizedBeatty p q r)
-
 /-- **The value at one is a term of a generalized Beatty sequence.** Let $\varphi$ be the golden
 ratio. For all integers $p, q, r$, the number $p + q + r$ is a term
 $p \lfloor n \varphi \rfloor + q n + r$, $n \ge 1$, of the generalized Beatty sequence
@@ -111,24 +103,6 @@ public theorem_wanted generalizedBeatty_comp_wythoff (p q r : ℤ) (n : ℕ) (hn
       generalizedBeatty p q r (⌊(n : ℝ) * φ⌋₊ + n) =
         generalizedBeatty (2 * p + q) (p + q) r n
 
-/-- **First differences of a generalized Beatty sequence.** Let $\varphi$ be the golden ratio, for
-integers $p, q, r$ let $V(p, q, r)$ be the sequence $n \mapsto p\lfloor n\varphi \rfloor + qn + r$
-on the natural numbers, and let $x_0 x_1 x_2 \cdots$ be the infinite Fibonacci word. For all
-integers $p, q, r$ and every $n \ge 1$, the difference $V(p, q, r)(n+1) - V(p, q, r)(n)$ equals
-$p + q$ if $x_{n-1} = 1$ and $2p + q$ if $x_{n-1} = 0$. Conversely, for all integers $a, b$ and
-every sequence $v$ of integers indexed by the natural numbers such that, for every $n \ge 1$,
-$v(n+1) - v(n)$ equals $b$ if $x_{n-1} = 1$ and $a$ if $x_{n-1} = 0$, there is an integer $r'$
-with $v(n) = V(a - b, 2b - a, r')(n)$ for every $n \ge 1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 5 (`integers-2024-A24-lem-5`). -/
-public theorem_wanted generalizedBeatty_diff_eq_fibInf (p q r : ℤ) :
-    (∀ n : ℕ, 1 ≤ n → generalizedBeatty p q r (n + 1) - generalizedBeatty p q r n =
-      if fibInf (n - 1) then p + q else 2 * p + q) ∧
-    ∀ (a b : ℤ) (v : ℕ → ℤ),
-      (∀ n : ℕ, 1 ≤ n → v (n + 1) - v n = if fibInf (n - 1) then b else a) →
-        ∃ r' : ℤ, ∀ n : ℕ, 1 ≤ n → v n = generalizedBeatty (a - b) (2 * b - a) r' n
-
 
 /-- **The digit blocks $10 \cdot 1$ and $00 \cdot 1$ around the radix point.** Let $\varphi$ be the
 golden ratio, let $N \ge 1$ and let $S$ be a base phi expansion of $N$, with digits $d_i$
@@ -142,28 +116,6 @@ public theorem_wanted basePhi_digits_dot_one (N : ℕ) (hN : 1 ≤ N) (S : Finse
     (hS : IsBasePhiExpansion N S) :
     ¬ HasDigitBlock S 1 [1, 0, 1] ∧
       (HasDigitBlock S 1 [0, 0, 1] ↔ (N : ℤ) ∈ beattySet 3 1 1)
-
-/-- **End blocks of length at most three ending in $0$.** Let $\varphi$ be the golden ratio.
-For integers $p, q, r$ let $V(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 1\}$ and
-$V_0(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 0\}$. For a word $w$ of length $\ell$
-let $R_w$ be the set of natural numbers having a base phi expansion whose digits
-$d_{\ell-1} \cdots d_0$ at positions $\ell - 1, \dots, 0$ spell $w$. Then for every natural number
-$N \ge 1$: $N \in R_0$ if and only if $N \in V(-1, 3, 0)$; $N \in R_{00}$ if and only if
-$N \in V_0(1, 2, 0) \cup V(3, 1, 1)$; $N \in R_{10}$ if and only if $N \in V(1, 2, -1)$;
-$N \in R_{010}$ if and only if $N \in V(1, 2, -1)$; $N \in R_{000}$ if and only if
-$N \in V_0(4, 3, 0) \cup V(3, 1, 1)$; and $N \in R_{100}$ if and only if $N \in V(3, 1, -1)$.
-Moreover $V_0(1, 2, 0)$ and $V_0(4, 3, 0)$ are each disjoint from $V(3, 1, 1)$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Proposition 2 (`integers-2024-A24-prop-2`). -/
-public theorem_wanted basePhi_short_end_blocks_zero (N : ℕ) (hN : 1 ≤ N) :
-    (N ∈ basePhiOccurrences 0 [0] ↔ (N : ℤ) ∈ beattySet (-1) 3 0) ∧
-    (N ∈ basePhiOccurrences 1 [0, 0] ↔ (N : ℤ) ∈ beattySet₀ 1 2 0 ∪ beattySet 3 1 1) ∧
-    (N ∈ basePhiOccurrences 1 [1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
-    (N ∈ basePhiOccurrences 2 [0, 1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
-    (N ∈ basePhiOccurrences 2 [0, 0, 0] ↔ (N : ℤ) ∈ beattySet₀ 4 3 0 ∪ beattySet 3 1 1) ∧
-    (N ∈ basePhiOccurrences 2 [1, 0, 0] ↔ (N : ℤ) ∈ beattySet 3 1 (-1)) ∧
-    Disjoint (beattySet₀ 1 2 0) (beattySet 3 1 1) ∧ Disjoint (beattySet₀ 4 3 0) (beattySet 3 1 1)
 
 /-- **Short prefixes of the negative parts of base phi expansions.** Let $\varphi$ be the golden
 ratio. For integers $p, q, r$ let $V(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 1\}$
@@ -232,26 +184,6 @@ public theorem_wanted basePhi_positive_part_eq_zeckendorf (N : ℕ) (S : Finset 
       ((Nat.zeckendorf
           (N + ((Finset.Icc 1 N).filter (fun n => generalizedBeatty 3 1 1 n < N)).card)).map
         (fun k : ℕ => (k : ℤ) - 2)).toFinset
-
-/-- **Short end blocks.** Let $\varphi$ be the golden ratio. For integers $p, q, r$ let
-$V(p, q, r)$ be the set of the integers $p \lfloor n\varphi \rfloor + qn + r$ with $n \ge 1$, and
-$V_0(p, q, r)$ the same set with $n \ge 0$. Then for every natural number $N \ge 1$:
-some base phi expansion of $N$ has digit $1$ at position $0$ if and only if
-$N \in V_0(1, 2, 1)$; some base phi expansion of $N$ has digits $1, 0$ at positions $1, 0$ if
-and only if $N \in V(1, 2, -1)$; some base phi expansion of $N$ has digits $0, 0, 0$ at
-positions $1, 0, -1$ if and only if $N \in V_0(1, 2, 0)$; and some base phi expansion of $N$
-has digits $0, 0, 1$ at positions $1, 0, -1$ if and only if $N \in V(3, 1, 1)$.
-
-In the paper's notation: $R_1 = V_0(1, 2, 1)$, $R_{10} = V(1, 2, -1)$,
-$R_{00 \cdot 0} = V_0(1, 2, 0)$ and $R_{00 \cdot 1} = V(3, 1, 1)$, on the numbers $N \ge 1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 6 (`integers-2024-A24-thm-6`). -/
-public theorem_wanted basePhi_short_end_blocks (N : ℕ) (hN : 1 ≤ N) :
-    (N ∈ basePhiOccurrences 0 [1] ↔ (N : ℤ) ∈ beattySet₀ 1 2 1) ∧
-    (N ∈ basePhiOccurrences 1 [1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
-    (N ∈ basePhiOccurrences 1 [0, 0, 0] ↔ (N : ℤ) ∈ beattySet₀ 1 2 0) ∧
-    (N ∈ basePhiOccurrences 1 [0, 0, 1] ↔ (N : ℤ) ∈ beattySet 3 1 1)
 
 /-- **End blocks ending in $0$ are Lucas–Wythoff sequences.** Let $\varphi$ be the golden ratio
 and $L_n$ the Lucas numbers. For integers $p, q, r$ let $V(p, q, r)$ be the set of the integers

@@ -18,7 +18,7 @@ where for $t < 0$ the integral is oriented, $\int_{-t}^{t} = -\int_{t}^{-t}$.
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

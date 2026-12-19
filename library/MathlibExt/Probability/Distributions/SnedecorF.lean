@@ -219,10 +219,13 @@ private lemma snedecorF_kernel_eq {d₁ d₂ : ℕ} (h₁ : 0 < d₁) (h₂ : 0 
 `V₁ ~ χ²_{d₁}` and `V₂ ~ χ²_{d₂}` with `d₁, d₂ ≥ 1`, `(V₁ / d₁) / (V₂ / d₂)` has law
 `snedecorFMeasure d₁ d₂`. -/
 theorem map_div_chiSquare_eq_snedecorF {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {d₁ d₂ : ℕ} (h₁ : 0 < d₁) (h₂ : 0 < d₂)
+    {P : Measure Ω} {d₁ d₂ : ℕ} (h₁ : 0 < d₁) (h₂ : 0 < d₂)
     {V₁ V₂ : Ω → ℝ} (hV₁ : HasLaw V₁ (chiSquareMeasure d₁) P)
     (hV₂ : HasLaw V₂ (chiSquareMeasure d₂) P) (hV : IndepFun V₁ V₂ P) :
     P.map (fun ω => (V₁ ω / d₁) / (V₂ ω / d₂)) = snedecorFMeasure d₁ d₂ := by
+  -- `P` is a probability measure because its push-forward under `V₁` is `χ²_{d₁}`.
+  have : IsProbabilityMeasure P :=
+    hV₁.isProbabilityMeasure_iff.mpr (isProbabilityMeasure_chiSquareMeasure h₁)
   have hd₁ : (0 : ℝ) < d₁ := by exact_mod_cast h₁
   have hd₂ : (0 : ℝ) < d₂ := by exact_mod_cast h₂
   set g : ℝ × ℝ → ℝ := fun p => (p.1 / d₁) / (p.2 / d₂) with hg_def

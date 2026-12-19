@@ -1,5 +1,11 @@
 # Irreducibility criteria for integer polynomials
+## Prime-power constant terms
 
+- [Factorization of integer trinomials with prime-power constant term](factorization-of-integer-trinomials-with-prime-p/README.md)
+
+## Other irreducibility criteria
+
+- [Irreducibility from one integer value and a gap between root moduli](irreducibility-from-one-value-and-a-root-gap/README.md)
 - [Cohn's irreducibility criterion](cohn-criterion.md)
 - [An irreducibility test from two integer values and an Apollonius circle](two-value-apollonius-criterion.md)
 - [Density of shifted Eisenstein polynomials](density-of-shifted-eisenstein-polynomials/README.md)
