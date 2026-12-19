@@ -21,7 +21,7 @@ correspondence between stabilizer codes and symplectic self-orthogonal binary co
 
 ## Proof depends on
 
-- [Qudit Pauli operators over a finite field](qudit-pauli-operators-over-a-finite-field.md): the commutation criterion identifies the centralizer with the trace-symplectic dual
+- [Commutation in the qudit error group](qudit-pauli-commute-iff.md): the commutation criterion identifies the centralizer with the trace-symplectic dual
 
 ## Sources
 
