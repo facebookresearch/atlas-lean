@@ -12,6 +12,11 @@ so the number of distinct terms decreases at every step.
 - [Infinite run of the functional-dependency chase](infinite-run-of-the-fd-chase.md)
 - [Chase homomorphism of a successful functional-dependency chase sequence](chase-homomorphism-of-a-successful-fd-chase-sequence.md)
 
+## Proof depends on
+
+- [The chosen replacement is applicable at each index of an infinite run](../step-2.md)
+- [Image of a successful chase homomorphism](../map-hom.md)
+
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Lemmas 10.6, 10.7 and 10.9 (image equality) (pp. 72–73); proofs deferred there to the chase for equality-generating dependencies.
