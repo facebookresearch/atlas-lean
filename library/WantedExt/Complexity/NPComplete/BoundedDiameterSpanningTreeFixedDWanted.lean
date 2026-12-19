@@ -62,11 +62,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **BOUNDED DIAMETER SPANNING TREE belongs to NP for every fixed `D ≥ 4`, even with edge weights
-1 or 2.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted boundedDiameterSpanningTreeFixedD_mem_NP (D : ℕ) (hD : 4 ≤ D) :
-    boundedDiameterSpanningTreeFixedDDec D ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to BOUNDED DIAMETER SPANNING TREE for every fixed `D ≥ 4`, even with edge
 weights 1 or 2.** The reduction is polynomial-time and preserves the decision on every bit string.
 
