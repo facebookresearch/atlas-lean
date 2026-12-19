@@ -23,12 +23,15 @@ where $\tau_{ij} = d_{ij} / v_{\mathrm{cond}} \ge 0$ are tract-length conduction
 - [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
 - [Pos Semidef Laplacian](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/pos-semidef-laplacian.md)
 - [Rank Laplacian add Card connected Compon](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/rank-laplacian-add-card-connected-compon.md)
+- [Kuramoto order parameter (complex phase centroid)](kuramoto-order-parameter.md)
 
 ## Expansion
 
 1. Verify invariance of the synchronous solution $\theta_i(t) = (1 + \varepsilon c)t$ under $H(0) = 0$ (with $c = 0$) or uniform strength $d_i \equiv d$ (with $c = H(0)d$), and compute the transverse Jacobian $-\varepsilon H'(0) L$.
 2. Show exponential transverse stability via the combinatorial Fiedler eigenvalue $\mu_2(L) > 0$ when $H'(0) > 0$ and instability when $H'(0) < 0$.
 3. Formulate the perturbed phase-locked equilibrium problem and metastable order-parameter dynamics when $\sum_j W_{ij} H(-\tau_{ij})$ varies across regions.
+
+   Use the modulus of the [Kuramoto order parameter (complex phase centroid)](kuramoto-order-parameter.md)'s complex centroid as the coherence observable.
 
 ## Sources
 
