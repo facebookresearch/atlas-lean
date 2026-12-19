@@ -12,7 +12,7 @@ Let $(N, M_0)$ be a [free-choice net](subclasses-of-petri-nets.md) whose net is 
 ## Proof depends on
 
 - [Extended free-choice nets](state-machines-marked-graphs-and-free-choice-nets/extended-free-choice-nets.md)
-- [The siphon–trap property implies liveness for free-choice nets](state-machines-marked-graphs-and-free-choice-nets/siphon-trap-property-implies-liveness-for-free-choice-nets.md)
+- [Free-choice nets with the siphon–trap property are live](state-machines-marked-graphs-and-free-choice-nets/liveness-from-the-siphon-trap-property/free-choice-nets-with-the-siphon-trap-property-are-live.md)
 - [Live free-choice nets have the siphon–trap property](state-machines-marked-graphs-and-free-choice-nets/live-free-choice-nets-have-the-siphon-trap-property.md)
 
 ## Sources

@@ -17,7 +17,7 @@ Efficient structure theory for three classes of nets: liveness, boundedness and 
 - [Allocations of clusters](allocations-of-clusters.md)
 - [Circuit-free allocations avoiding the maximal trap](circuit-free-allocations-avoiding-the-maximal-trap.md)
 - [Allocation lemma for live free-choice nets](allocation-lemma-for-free-choice-nets.md)
-- [The siphon–trap property implies liveness for free-choice nets](siphon-trap-property-implies-liveness-for-free-choice-nets.md)
+- [Liveness from the siphon–trap property](liveness-from-the-siphon-trap-property/README.md)
 - [Live free-choice nets have the siphon–trap property](live-free-choice-nets-have-the-siphon-trap-property.md)
 - [Non-liveness of free-choice nets is NP-complete](non-liveness-of-free-choice-nets-is-np-complete.md)
 - [S-components of a net](s-components.md)

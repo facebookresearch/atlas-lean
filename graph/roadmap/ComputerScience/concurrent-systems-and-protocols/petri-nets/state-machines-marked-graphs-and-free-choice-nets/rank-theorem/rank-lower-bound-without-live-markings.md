@@ -20,7 +20,7 @@ Since a positive S-invariant bounds every marking, not being well formed means h
 - [Linearly dependent allocated transitions carry a semi-positive T-invariant](linear-dependence-of-allocated-transitions.md)
 - [Allocations pointing to a set of clusters](allocations-pointing-to-a-set-of-clusters.md)
 - [Circuit-free allocations avoiding the maximal trap](../circuit-free-allocations-avoiding-the-maximal-trap.md)
-- [The siphon–trap property implies liveness for free-choice nets](../siphon-trap-property-implies-liveness-for-free-choice-nets.md)
+- [The siphon–trap property implies liveness for extended free-choice nets](../liveness-from-the-siphon-trap-property/siphon-trap-sufficiency.md)
 
 ## Sources
 

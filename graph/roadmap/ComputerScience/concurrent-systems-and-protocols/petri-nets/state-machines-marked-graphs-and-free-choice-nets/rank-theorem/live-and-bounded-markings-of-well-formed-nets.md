@@ -15,7 +15,7 @@ Let $N$ be an [extended free-choice net](../extended-free-choice-nets.md) whose 
 
 - [Minimal siphons of a well-formed free-choice net are traps](minimal-siphons-of-well-formed-nets-are-traps.md)
 - [Live free-choice nets have the siphon–trap property](../live-free-choice-nets-have-the-siphon-trap-property.md)
-- [The siphon–trap property implies liveness for free-choice nets](../siphon-trap-property-implies-liveness-for-free-choice-nets.md)
+- [The siphon–trap property implies liveness for extended free-choice nets](../liveness-from-the-siphon-trap-property/siphon-trap-sufficiency.md)
 - [A connected live bounded net is strongly connected](../s-component-bounds/strong-connectivity-of-live-bounded-nets.md)
 - [S-components cover the places of a live bounded extended free-choice net](../s-component-bounds/s-coverability-of-live-bounded-nets.md)
 - [An S-component cover bounds every marking of a strongly connected extended free-choice net](../s-component-bounds/boundedness-from-an-s-component-cover.md)
