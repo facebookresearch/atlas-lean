@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.InformationTheory.AWGNCapacityValue
+public import Mathlib.Probability.ProductMeasure
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 @[expose] public section
@@ -45,3 +46,66 @@ theorem normalized_low_power_limit (N : ℝ≥0) (hN : 0 < N) :
   · convert ht using 1; field_simp
 
 end MathlibExt.InformationTheory.EnergyPerBit
+
+namespace InformationTheory.EnergyLimitedCode
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+
+/-- **Unlimited-duration code.** An encoder assigns an infinite input word to each of $M$
+messages. A measurable decoder maps the entire output sequence to a message.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definitions 21.1 and 21.3. -/
+structure Code (X Y : Type*) [MeasurableSpace Y] (M : ℕ) where
+  encode : Fin M → ℕ → X
+  decode : (ℕ → Y) → Fin M
+  measurable_decode : Measurable decode
+
+/-- **Average decoding error.** For $M>0$ equiprobable messages, average the probability that
+the decoder returns an incorrect message under the product of the one-use output laws. The
+channel is required to be Markov so that these laws are probabilities. For $M=0$ the empty
+average is zero by convention.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definitions 21.1 and 21.3. -/
+noncomputable def Code.error {M : ℕ} (C : Code X Y M) (W : Kernel X Y)
+    [IsMarkovKernel W] : ℝ :=
+  (∑ m, (Measure.infinitePi fun j => W (C.encode m j)).real {y | C.decode y ≠ m}) / M
+
+/-- **Per-codeword cost budget.** Every message has total cost at most $E$, where total cost
+is the extended nonnegative sum of the individual costs over all uses.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 21.3. -/
+def Code.within {M : ℕ} (C : Code X Y M) (cost : X → ℝ≥0) (E : ℝ≥0) : Prop :=
+  ∀ m, (∑' j, (cost (C.encode m j) : ℝ≥0∞)) ≤ E
+
+/-- **Minimum energy for a Gaussian code.** For noise variance $N$, take the infimum of
+per-codeword energy budgets allowing $k$ bits to be decoded with average error at most
+$\epsilon$. Energy is the sum of squared input amplitudes. An empty feasible set has infinite
+infimum.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 21.1. -/
+noncomputable def leastEnergy (N : ℝ≥0) (k : ℕ) (ε : ℝ) : ℝ≥0∞ :=
+  ⨅ (E : ℝ≥0) (_ : ∃ C : Code ℝ ℝ (2 ^ k), C.within (fun x => (x ^ 2).toNNReal) E ∧
+    C.error (MathlibExt.InformationTheory.AWGNCapacityValue.awgnKernel N) ≤ ε), (E : ℝ≥0∞)
+
+/-- **Log message size at a cost budget.** Take the supremum of $\ln M$ over codes of positive
+size $M$ whose every codeword meets budget $E$ and whose average error is at most $\epsilon$.
+
+Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
+Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
+version of August 16, 2024, Definition 21.3. -/
+noncomputable def bestLogSize (W : Kernel X Y) [IsMarkovKernel W] (cost : X → ℝ≥0)
+    (E : ℝ≥0) (ε : ℝ) : ℝ≥0∞ := ⨆ (M : ℕ) (_ : 0 < M) (C : Code X Y M)
+      (_ : C.within cost E) (_ : C.error W ≤ ε), ENNReal.ofReal (Real.log M)
+
+end InformationTheory.EnergyLimitedCode
