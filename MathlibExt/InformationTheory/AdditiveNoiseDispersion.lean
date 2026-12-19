@@ -15,7 +15,8 @@ namespace InformationTheory
 
 open Real Finset
 
-/-- **Dispersion of an additive channel vanishes exactly for uniform noise on its support.**
+/-- **Uniform-input information variance of a finite additive-noise channel vanishes exactly
+for uniform noise on its support.**
 Let a finite additive commutative group of size $m$ carry a uniform input, and let the output
 be the sum of that input and independent noise with law $p$. In every input row the information
 density has mean $C=\sum_z p_z\log(mp_z)$ and variance $V=\sum_z p_z(\log(mp_z)-C)^2$,
@@ -26,7 +27,9 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §22.5, Theorem 22.2 and Remarks 22.1–22.2, pp. 435–436, give the single-use
 variance and uniform noise on a subset as a zero-dispersion example. This formalization computes
 each finite additive row and proves the converse: zero variance forces uniformity on the
-support. It does not prove an operational normal approximation.
+support. Theorem 22.2 takes the channel dispersion under a capacity-achieving input; since the
+uniform input achieves capacity for such channels, this $V$ is that dispersion, but this
+identification is not proved here. Nor is an operational normal approximation.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem additive_noise_dispersion {G : Type*} [Fintype G] [AddCommGroup G] (p : G → ℝ)
     (hp : ∀ z, 0 ≤ p z) (pn : ∑ z, p z = 1) :
