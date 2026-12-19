@@ -7,3 +7,4 @@
 - [Schinzel's theorem on squares of sparse polynomials](conjecture-holds.md)
 - [Sparsity of polynomial roots of monic equations](sparsity-of-polynomial-roots-of-monic-equations.md)
 - [Coefficient norms of perfect roots](coefficient-norms-of-perfect-roots/README.md)
+- [Explicit sparsity bounds for inner factors](explicit-sparsity-bounds-for-inner-factors/README.md)
