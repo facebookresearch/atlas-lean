@@ -1,0 +1,96 @@
+{
+  "scope": "Native first-quadrant partial-total five-term sequence, successor-map/opposite compatibility and a nonzero finite differential client",
+  "Source": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralObject/EndpointStabilizationCore.lean",
+      "sha256": "275ef0790aa6ef5fd3dd37c0c938278e3ca5590a5e7ae8a3cb078038cfeec4ab",
+      "pre_graph_source_sha256": "275ef0790aa6ef5fd3dd37c0c938278e3ca5590a5e7ae8a3cb078038cfeec4ab"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalEndpointVanishing.lean",
+      "sha256": "bb478c25f1625af1237a47199e2adb929908f796c2621072ddea0ed4fd806abc",
+      "pre_graph_source_sha256": "bb478c25f1625af1237a47199e2adb929908f796c2621072ddea0ed4fd806abc"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequence/FirstQuadrantD2KernelCokernel.lean",
+      "sha256": "a764b8aa994647f6c143578fd470fd5f6e86c6de97d65830f6352fdf325495f4",
+      "pre_graph_source_sha256": "a764b8aa994647f6c143578fd470fd5f6e86c6de97d65830f6352fdf325495f4"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalLowDegreeFiltration.lean",
+      "sha256": "73d17fb649285096a7ef1973e1ae7d3a49c881ef7b287749d28dd53dd7e5a5e4",
+      "pre_graph_source_sha256": "73d17fb649285096a7ef1973e1ae7d3a49c881ef7b287749d28dd53dd7e5a5e4"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalFiveTerm.lean",
+      "sha256": "2e652fab8f3dbfdf30d8368ce79aa032d554e99a4234972308182c50ae6e9886",
+      "pre_graph_source_sha256": "2e652fab8f3dbfdf30d8368ce79aa032d554e99a4234972308182c50ae6e9886"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/UnopHomologyNaturality.lean",
+      "sha256": "cf3ce465ec044738958f086755c31a23c58e6f1efce169ec50b461d73278cf5b",
+      "pre_graph_source_sha256": "cf3ce465ec044738958f086755c31a23c58e6f1efce169ec50b461d73278cf5b"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/GenericSpectralSequenceMapCompatibility.lean",
+      "sha256": "c4644ce7898bab292a29e6c1dbfa6dce05f4fcb68fadcc357a9282a35882058f",
+      "pre_graph_source_sha256": "c4644ce7898bab292a29e6c1dbfa6dce05f4fcb68fadcc357a9282a35882058f"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Functor/NonnegativeEIntNaturality.lean",
+      "sha256": "93633be9d16ecc7e5434c2ff053cdc16dc64ef7812d56d956bd66b7c89b0afb1",
+      "pre_graph_source_sha256": "93633be9d16ecc7e5434c2ff053cdc16dc64ef7812d56d956bd66b7c89b0afb1"
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Triangulated/SpectralObjectPrecompNaturality.lean",
+      "sha256": "cea8944bef24ca28c504b8e89c35b003282d0e462771c88d4f321c37cf07acd4",
+      "pre_graph_source_sha256": "cea8944bef24ca28c504b8e89c35b003282d0e462771c88d4f321c37cf07acd4"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalSpectralSequenceNaturality.lean",
+      "sha256": "0f7bf2cd05e5aeda2c5ebab615c7402870c7812414223b9106c527979bd48643",
+      "pre_graph_source_sha256": "0f7bf2cd05e5aeda2c5ebab615c7402870c7812414223b9106c527979bd48643"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequence/StartingPage.lean",
+      "sha256": "803d86c35c81958910f34db3e27d7eaaa85e56b77296216d3dfc63d0795b1146",
+      "pre_graph_source_sha256": "803d86c35c81958910f34db3e27d7eaaa85e56b77296216d3dfc63d0795b1146"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalFirstPageRowNaturality.lean",
+      "sha256": "2a021fe600f416e3df3c6c2fbb54a837b0a57a1d6a0fd586ea0337f475faf1c1",
+      "pre_graph_source_sha256": "2a021fe600f416e3df3c6c2fbb54a837b0a57a1d6a0fd586ea0337f475faf1c1"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/PartialTotalEndpointHomologyNaturality.lean",
+      "sha256": "f69542541bcd0a718193f56ca26e6006fe46e2d24d874bc263dfdb63426aa23b",
+      "pre_graph_source_sha256": "f69542541bcd0a718193f56ca26e6006fe46e2d24d874bc263dfdb63426aa23b"
+    },
+    {
+      "path": "MathlibExt/Algebra/Homology/SpectralSequence/Opposite.lean",
+      "sha256": "9474dd11dbaeeed8e9959255382886a9f24db1742a3122f1179be6ce13c722e5",
+      "pre_graph_source_sha256": "9474dd11dbaeeed8e9959255382886a9f24db1742a3122f1179be6ce13c722e5"
+    },
+    {
+      "path": "MathlibExtTest/Algebra/Homology/PartialTotalNativeD2Tests.lean",
+      "sha256": "f23991d2d767f16992e82789ee53a23fbc451d8589b014d53f72d1dc361c6af1",
+      "pre_graph_source_sha256": "f23991d2d767f16992e82789ee53a23fbc451d8589b014d53f72d1dc361c6af1"
+    }
+  ],
+  "source_snapshots": {
+    "full_source_sha256": "10da5049f834d463e243d3109f97cadf88fe60dfd93229a67fb20f92f401d4f5",
+    "source_input_receipt_sha256": "e6eb6b2c49e123882841095fd10b7de97ace97cdeadfd536ba8776688bf8d2e9",
+    "first_source_unit_sha256": "706d5ed5f2288a14cb8e868fcea796b8b50375f95624909a997e8e4f31c92453"
+  },
+  "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "actual_public_source_base": "8f0192d677028b79dd11a6ddbfb184fc5f3166d1",
+  "history_preservation": "All original APIs, proof bodies, client cases and immutable source histories are retained. The old opposite module remains a canonical facade for homologyUnop_hom_naturality and every page/map transport API; no obsolete public deletion links are introduced.",
+  "module_extractions": [
+    "The native endpoint-padding definitions form their own core module.",
+    "Non-E2 row/interval and endpoint-homology naturality precede their later coefficient/stable-page facades.",
+    "The shared native homology-unop naturality helper is exported once, through the canonical old opposite facade."
+  ],
+  "Native": "UNPERFORMED at source preparation",
+  "validation": "Actual native/Main providers and source proof scripts; no compilation or independent review claim.",
+  "workflow_metadata_location": "Graph and Place directives are PR-body metadata only; Lean docstrings remain mathematical."
+}
