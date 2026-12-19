@@ -1,6 +1,7 @@
 # Geometry of finite-dimensional ℓ^p spaces
 
 - [Distance in a finite $\ell_1$ product](distance-in-a-finite-l1-product.md)
+- [Product topology on $\mathrm{PiLp}$](euclidean-topology.md)
 - [The vector $(1, 1)$ in $\ell^p_2$](lp-two-plus.md)
 - [The vector $(1, -1)$ in $\ell^p_2$](lp-two-minus.md)
 - [Sum of $(1, 1)$ and $(1, -1)$ in $\ell^p_2$](lp-two-plus-add-lp-two-minus.md)
