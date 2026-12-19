@@ -19,16 +19,32 @@ By contrast, over deterministic one-counter automata, model checking these logic
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [One-counter automata](one-counter-automaton.md)
+- [Deterministic one-counter automata](deterministic-one-counter-automaton.md)
+- [LTL with registers](ltl-with-registers.md)
+- [Model checking one-counter automata against LTL with registers](model-checking-one-counter-automata-against-ltl-with-registers.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial-time many-one reducibility](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/polytime-many-one.md)
 
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Purification for LTL with registers](purification-for-ltl-with-registers.md)
 
 ## Expansion
 
-The finitary bound reduces the halting problem for Minsky machines, the infinitary one their recurrence problem. The one-register freeze formula describes a run of the Minsky machine, coding counter values by repetitions of data values, as in the Demri–Lazić reduction for satisfiability; that reduction alone allows incrementing errors, because the logic cannot say that each decremented datum occurred earlier, and the one-counter automaton is used to exclude such faulty decrements. A purification lemma (Lemma 5 of the source) removes state atoms. The upper bounds hold because a finite accepting run is coded by a natural number, and an infinite one by a function $\mathbb N\to\mathbb N$ whose conditions are arithmetical. A good expansion links pages for the analytical hierarchy, its level $\Sigma^1_1$ and the reductions that define hardness for it, which the statement uses.
+- Define, for a finite alphabet $\Sigma$, the formulas of first-order logic with data equality $\mathrm{FO}^\Sigma(\sim,<,+1)$ by $\varphi ::= a(x) \mid x \sim y \mid x < y \mid x = y+1 \mid \neg\varphi \mid \varphi \wedge \varphi \mid \exists x\, \varphi$ with $a \in \Sigma$, interpreted on a data word $\sigma$ under a map $u$ from variables to positions of $\sigma$: $a(x)$ holds when $\sigma(u(x)) = a$, $x \sim y$ when $u(x) \sim_\sigma u(y)$, $x < y$ and $x = y + 1$ compare the positions $u(x)$ and $u(y)$, and $\exists x$ ranges over the positions of $\sigma$ (Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, §2.3).
+- Define the finitary [resp. infinitary] model-checking problem of one-counter automata against first-order logic with data equality: given a one-counter automaton $\mathcal A$ with set of states $Q$ and a sentence $\varphi$ of $\mathrm{FO}^Q(\sim,<,+1)$, is there a finite [resp. infinite] accepting run $\rho$ of $\mathcal A$, read as a data word, with $\rho \models \varphi$ (Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, §2.3).
+- Define the restrictions of these model-checking problems to sentences with at most $n$ variables, and their pure versions, whose sentences have no atomic formulas $a(x)$ (Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, §2.3).
+- Define a one-counter automaton $(Q,q_I,\delta,F)$ to be weakly deterministic when for every state $q$ and transitions $(q,l,q'), (q,l',q'') \in \delta$, $l = l'$ implies $q' = q''$ (Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, §4, before Theorem 21).
+- Define PSPACE-completeness: a problem is PSPACE-complete when it lies in [PSPACE](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md) and every problem in PSPACE has a [polynomial-time many-one reduction](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/polytime-many-one.md) to it (used without proof in Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, Theorem 14).
+- Define the finitary satisfiability problem for LTL with registers: given a finite alphabet $\Sigma$ and a formula $\varphi$ of LTL with registers over $\Sigma$, is there a finite data word $\sigma$ with $\sigma, 0 \models \varphi$ (Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, §2.2).
+- Prove that finitary satisfiability of LTL with registers restricted to one register is decidable (used without proof in Demri, Lazić and Sangnier, 2010, arXiv:0810.5517v2, Theorem 1, citing Demri and Lazić, Theorem 5.2).
 
 ## Sources
 
 - S. Demri, R. Lazić and A. Sangnier, "Model checking memoryful linear-time logics over one-counter automata", *Theoretical Computer Science* 411(22–24), pp. 2298–2316, 2010, doi:[10.1016/j.tcs.2010.02.021](https://doi.org/10.1016/j.tcs.2010.02.021); read in arXiv:0810.5517v2 ([arXiv](https://arxiv.org/abs/0810.5517v2)), whose numbering is used: the definitions of one-counter automata, LTL with registers and the model checking problems, Theorem 1, Lemma 5 (purification), Theorems 14 and 15 and Corollary 16 (deterministic automata), Theorems 17–19, Corollary 20 and Theorem 21.
+- S. Demri and R. Lazić, "LTL with the freeze quantifier and register automata", *ACM Transactions on Computational Logic* 10(3), 2009, Theorem 5.2.
+- arXiv:0810.5517v2 (2010), read; published as S. Demri, R. Lazić and A. Sangnier, *Theoretical Computer Science* 411(22–24), pp. 2298–2316, 2010.
