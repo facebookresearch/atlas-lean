@@ -103,10 +103,6 @@ weights (Bouveret and Lemaître, Section 3; Feige, Sapir and Tauber, Introductio
 noncomputable def orderedValuation (v : ι → γ → ℝ) (i : ι) (k : Fin (Fintype.card γ)) : ℝ :=
   v i (sortingEquiv v i k)
 
--- The values of the ordered instance do not increase.
-theorem orderedValuation_antitone (v : ι → γ → ℝ) (i : ι) : Antitone (orderedValuation v i) :=
-  Tuple.antitone_sortDesc fun k => v i ((Fintype.equivFin γ).symm k)
-
 -- Any listing of the goods along which agent `i`'s values do not increase gives the ordered
 -- values.
 theorem orderedValuation_eq_of_antitone (v : ι → γ → ℝ) (i : ι) (σ : Fin (Fintype.card γ) ≃ γ)
@@ -334,7 +330,7 @@ private theorem orderedValuation_le_pickAt (v : ι → γ → ℝ) (A' : Fin (Fi
     (by omega)
   obtain ⟨j, hj, rfl⟩ := mem_map.mp htT
   have h1 : orderedValuation v (A' k) k ≤ orderedValuation v (A' k) j :=
-    orderedValuation_antitone v (A' k) (mem_Iic.mp hj)
+    (Tuple.antitone_sortDesc fun m => v (A' k) ((Fintype.equivFin γ).symm m)) (mem_Iic.mp hj)
   exact h1.trans ((pickAt_spec v A' k).2 _ htS)
 
 end ChoosingSequence
@@ -426,7 +422,8 @@ theorem ordered_instance_reduction [Fintype ι] [Nonempty ι] [DecidableEq ι]
         ∀ i, α * maximinShare v i ≤ value v (choosingAllocation v A') i) := by
   have hmms : ∀ i, maximinShare (orderedValuation v) i = maximinShare v i := fun i =>
     maximinShare_eq_of_equiv v (orderedValuation v) (sortingEquiv v i) i fun _ => rfl
-  refine ⟨fun i => ⟨orderedValuation_antitone v i, sortingEquiv v i, fun _ => rfl⟩, hmms,
+  refine ⟨fun i => ⟨Tuple.antitone_sortDesc fun k => v i ((Fintype.equivFin γ).symm k),
+    sortingEquiv v i, fun _ => rfl⟩, hmms,
     value_le_value_choosingAllocation v, fun α A' hA' i => ?_⟩
   rw [← hmms i]
   exact (hA' i).trans (value_le_value_choosingAllocation v A' i)

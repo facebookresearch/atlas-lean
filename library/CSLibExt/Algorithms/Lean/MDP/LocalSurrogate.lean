@@ -70,9 +70,7 @@ A supremum over an empty set of states is `0`.
 * `policyObjective_eq_add_sum_visitationFrequency`: the performance difference lemma
   `η(π') = η(π) + ∑ s, ρ_{π'}(s) ∑ a, π'(a | s) A^π(s, a)`, from
   `performance_difference_initial`; the surrogate replaces `ρ_{π'}` by `ρ_π`.
-* `tvDist_le_maxTVDist` and `klDiv_le_maxKLDiv`: each state's distance is at most the maximal one;
-  `exists_maxTVDist_eq` and `exists_maxKLDiv_eq`: over a finite nonempty set of states the two
-  suprema are attained, so they are maxima.
+* `tvDist_le_maxTVDist`: each state's total variation distance is at most the maximal one.
 
 ## References
 
@@ -349,11 +347,6 @@ theorem tvDist_le_maxTVDist (π π' : StochasticPolicy S A) (s : S) :
       exact MathlibExt.Probability.FiniteTransport.tvDist_le_one ⟨π.prob_nonneg s, π.sum_prob s⟩
         ⟨π'.prob_nonneg s, π'.sum_prob s⟩⟩ s
 
--- Over a finite nonempty set of states, the maximal total variation distance is attained.
-theorem exists_maxTVDist_eq [Finite S] [Nonempty S] (π π' : StochasticPolicy S A) :
-    ∃ s, MathlibExt.Probability.MarkovMixing.tvDist (π.prob s) (π'.prob s) = maxTVDist π π' :=
-  exists_eq_ciSup_of_finite
-
 variable [MeasurableSpace A]
 
 /-- **Maximal Kullback–Leibler divergence between two stochastic policies.** For stochastic
@@ -376,16 +369,6 @@ noncomputable def maxKLDiv [MeasurableSingletonClass A] (π π' : StochasticPoli
   ⨆ s, klDiv (stdSimplexMeasure (π s)) (stdSimplexMeasure (π' s))
 
 variable [MeasurableSingletonClass A]
-
--- Each state's divergence is at most the maximal one.
-theorem klDiv_le_maxKLDiv (π π' : StochasticPolicy S A) (s : S) :
-    klDiv (stdSimplexMeasure (π s)) (stdSimplexMeasure (π' s)) ≤ maxKLDiv π π' :=
-  le_iSup (fun s => klDiv (stdSimplexMeasure (π s)) (stdSimplexMeasure (π' s))) s
-
--- Over a finite nonempty set of states, the maximal divergence is attained.
-theorem exists_maxKLDiv_eq [Finite S] [Nonempty S] (π π' : StochasticPolicy S A) :
-    ∃ s, klDiv (stdSimplexMeasure (π s)) (stdSimplexMeasure (π' s)) = maxKLDiv π π' :=
-  exists_eq_ciSup_of_finite
 
 -- The law of a probability vector `p` gives a set `B` the mass `∑ a ∈ B, p(a)`.
 private theorem stdSimplexMeasure_apply (p : Convexity.StdSimplex ℝ A) (B : Set A) :
