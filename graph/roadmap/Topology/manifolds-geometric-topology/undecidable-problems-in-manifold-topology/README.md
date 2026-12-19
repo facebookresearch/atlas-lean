@@ -14,3 +14,5 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
 - [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
+- [Reduction from the word problem to triviality with vanishing low-degree group homology](word-problem-reduction-to-triviality-with-vanishing-group-homology.md)
+- [Effective homology-sphere realization of the word-problem family](effective-homology-sphere-realization-of-word-problem-family.md)
