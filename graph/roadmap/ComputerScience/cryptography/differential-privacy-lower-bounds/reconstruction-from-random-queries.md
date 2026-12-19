@@ -9,8 +9,18 @@ The true database and the output both fit a $\tfrac12 + \eta$ fraction of the an
 ## Depends on
 
 - [Differential privacy](../differential-privacy/differentially-private.md)
-- [Dinur–Nissim reconstruction attack](../differential-privacy/dinurnissim-reconstruction-attack.md)
+- [Blatant non-privacy](../differential-privacy/blatant-non-privacy-and-distortion-of-subset.md)
+
+## Proof depends on
+
+- The interval probability bound for sums of independent fair signs scaled by two (Dwork and Roth, Lemma 8.3).
+- [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
+
+## Related topics
+
+- [Reconstruction from all subset sums](../differential-privacy/dinur-nissim/all-subset-sums.md)
 
 ## Sources
 
-- Cynthia Dwork and Aaron Roth, "The Algorithmic Foundations of Differential Privacy", Foundations and Trends in Theoretical Computer Science 9(3–4), 2014, §8.1, Theorem 8.2.
+- Cynthia Dwork and Aaron Roth, [*The Algorithmic Foundations of Differential Privacy*](https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf), Foundations and Trends in Theoretical Computer Science 9(3–4), 2014, §8.1, Theorem 8.2, Lemma 8.3 and their proofs, pp. 161–163, and §8.3, p. 170 (attribution).
