@@ -15,8 +15,8 @@ Here $m$ is the mass in the relative motion equation and $a$ is the screening le
 
 ## Proof depends on
 
-- [Integrability of a decaying complex exponential](../../../Analysis/real-functions/integration/improper-integrals/integrability-of-a-decaying-complex-exponential.md)
-- [Integral of a decaying complex exponential](../../../Analysis/real-functions/integration/improper-integrals/integral-of-a-decaying-complex-exponential.md)
+- [Integrability of a decaying complex exponential](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integrability-of-a-decaying-complex-exponential.md)
+- [Integral of a decaying complex exponential](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-complex-exponential.md)
 
 ## Sources
 
