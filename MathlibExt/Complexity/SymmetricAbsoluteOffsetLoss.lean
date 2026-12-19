@@ -17,12 +17,16 @@ import Mathlib.Tactic
 namespace MathlibExt.Analysis
 open Finset
 
-/-- **The offsets minimizing absolute loss form a closed interval for a symmetric score.**
-Suppose a permutation of a finite sample space preserves positive weights
-and sends the real score $z$ to $-z$. At offset $b$, the excess over the unshifted mean absolute
-score is the mean of $\max(0,|b|-|z|)$. It vanishes exactly when $|b|$ is no greater than
-$|z|$ at every sample point. Both the absolute loss and the second moment are unchanged
-when the offset receives an independent fair sign, as for an affine sum of uniform bits.
+/-- **The offsets minimizing weighted absolute loss for a symmetric score.**
+Let $I$ be a finite index type with positive weights $w_i$ and real scores $z_i$, and let $e$ be
+a permutation of $I$ with $w_{e(i)}=w_i$ and $z_{e(i)}=-z_i$ for every $i$. For an offset $c$
+write $L(c)=\sum_i w_i|c+z_i|$ and $Q(c)=\sum_i w_i(c+z_i)^2$; these are weighted sums, and
+weighted means when the weights sum to one. Then for every real $b$:
+$L(b)=(L(b)+L(-b))/2$ and $Q(b)=(Q(b)+Q(-b))/2$, so both are unchanged when the offset
+receives an independent fair sign; $L(b)-L(0)=\sum_i w_i\max(0,|b|-|z_i|)$, which is
+nonnegative; and $L(b)=L(0)$ holds exactly when $|b|\le|z_i|$ for every $i$. Hence, when $I$ is
+nonempty, the minimizing offsets are those with $|b|\le\min_i|z_i|$; when $I$ is empty, every
+offset minimizes $L$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.5(a), p. 134, which asks for preservation of the first
