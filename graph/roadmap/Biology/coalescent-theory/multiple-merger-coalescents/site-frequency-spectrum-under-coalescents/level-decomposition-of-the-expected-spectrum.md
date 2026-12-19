@@ -9,16 +9,30 @@ and hence the [expected site frequency spectrum](expected-sfs.md) is $E[\xi_i] =
 ## Depends on
 
 - [Generator of the Λ-coalescent block-counting process](../../coalescents/block-counting-generator.md)
+- [Embedded jump probabilities of the Λ-coalescent block-counting process](embedded-block-counting-jump-probabilities.md)
+- [Green function of the Λ-coalescent block-counting process](block-counting-green-function.md)
+- [First-jump recursion for the block-counting Green function](block-counting-green-function-recursion.md)
+- [Conditional branch-size probabilities at a coalescent level](conditional-branch-size-probabilities.md)
+- [Boundary conditions for conditional branch-size probabilities](conditional-branch-size-boundaries.md)
+- [Appendix recursion for conditional branch-size probabilities](conditional-branch-size-recursion.md)
 - [Expected length of branches subtending i sample copies](expected-length.md)
 - [Expected site frequency spectrum under a Λ-coalescent](expected-sfs.md)
+- [The expected branch length is the whole occupation sum](expected-length-eq-sum.md)
+- [First-step decomposition of the expected branch lengths](expected-length-eq.md)
+
+## Proof depends on
+
+- The Appendix proof of the expected-spectrum proposition, identified by the source as a decomposition according to the level where a mutation arises.
+- The Appendix proposition giving the recursion for $p^{(n)}[k,b]$.
 
 ## Expansion
 
-1. The block-counting process of a $\Lambda$-coalescent and its [generator](../../coalescents/block-counting-generator.md).
-2. The Green function $g(n, m)$, its first-jump recursion, and the visited levels $\{k : g(n, k) > 0\}$.
-3. The probability $p^{(n)}[k, i]$ at visited levels and its recursion over visited levels.
-4. The level decomposition: summing, over the levels $k$, the expected time at level $k$ times the expected number $k\,p^{(n)}[k, i]$ of branches at that level subtending $i$ leaves, and its agreement with the occupation sum of the block-size jump chain.
-5. The source's recursions for variances and covariances, and $\Xi$-coalescent analogues, as separate statements.
+1. Give a source-stated treatment of visited levels: relate $g(n,k)>0$ to positive probability that the block-counting process reaches $k$, and address conditional probabilities at levels reached with probability zero. Levels that are skipped must not leave undefined terms in the spectrum sum.
+2. State and justify the branch-size recursion over visited levels, including all conditioning denominators and zero-probability intermediate levels.
+3. Establish the displayed level decomposition of $\mathbb E[L_i]$ over visited levels.
+4. Identify that decomposition with the [block-size jump-chain occupation sum](expected-length-eq-sum.md) and the [first-step definition of expected length](expected-length-eq.md).
+5. Put every step of the expected-spectrum proposition's Appendix proof on dependency pages, including the mutation contribution at each level.
+6. State the variance and covariance recursions and the $\Xi$-coalescent analogues as separate results with settled sources and their own proof dependencies.
 
 ## Sources
 
