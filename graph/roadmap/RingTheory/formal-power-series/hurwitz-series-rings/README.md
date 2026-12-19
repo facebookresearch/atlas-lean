@@ -21,3 +21,4 @@
 ## What changes in positive characteristic?
 
 For a field of prime characteristic $p$, the Hurwitz series with a single $1$ in position one is nonzero, but its $p$th power is zero. In particular its ring of Hurwitz series is not a domain. See G. Ng, [*Taylor Morphisms*](https://arxiv.org/pdf/2308.11731v3), *Journal of Algebra* **701** (2026), 219–255, DOI `10.1016/j.jalgebra.2026.04.028`. Locators in arXiv:2308.11731v3: remark after Example 4.4, p. 8, in one variable.
+- [Coefficients of a Hurwitz product with a shifted factor](coefficients-of-a-hurwitz-product-with-a-shifted-factor.md)
