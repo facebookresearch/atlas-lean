@@ -16,9 +16,13 @@ It vanishes exactly when $Q=0$. Thus even a datum that is zero outside a bounded
 - [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 
+## Proof depends on
+
+- [Pointwise far-field comparison of logarithmic kernels](pointwise-far-field-comparison-of-logarithmic-kernels.md)
+
 ## Expansion
 
-Attach a justification of the fixed-height far-field comparison used in Remark 5.3.5(b), p. 202, which identifies the growing term without a dominated-remainder estimate.
+The pointwise kernel comparison accounts for each fixed integration point. To justify the far-field formula for rapidly decreasing data, control the integrated logarithmic remainder as $|x|\to\infty$ at fixed height, including the contribution from integration points that move with $x$.
 
 ## Sources
 
