@@ -82,6 +82,8 @@ The folder has pages for:
 - [Stable image of normalized Frobenius modulo p](stable-image-of-normalized-frobenius-modulo-p.md)
 - [Higher slope from a vanishing Frobenius iterate modulo p](higher-slope-from-a-vanishing-frobenius-iterate-modulo-p.md)
 - [Higher-slope vector by successive approximation](higher-slope-vector-by-successive-approximation.md)
+- [Frobenius eigenspace model for Colmez's constraint space](colmez-constraint-space-frobenius-model.md)
+- [Coordinate splitting for dependent parameters in Colmez's lemma](colmez-dependent-parameter-splitting.md)
 
 ## Sources
 
