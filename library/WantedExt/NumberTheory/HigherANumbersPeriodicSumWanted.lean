@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberD
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaPeriodic
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountREqSucc
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -44,6 +45,8 @@ periods (`basePDigit`, `basePPeriod`, `basePDelay`), the rounding indicator `δ`
 `a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). The
 theorem `higherANumberLatticeCount_period_small_d` is proved in
 `MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`,
+`higherANumberLatticeCount_r_eq_succ` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountREqSucc`,
 `sum_higherANumberDelta_by_exponent` in
 `MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`,
 `sum_higherANumberDelta_eq` in
@@ -266,27 +269,6 @@ public theorem_wanted higherANumberLatticeCount_eq_explicit_linear_add_periodic 
         ν (n + Nat.lcm (basePPeriod p (towerGamma p d r)⁻¹) 2) = ν n) ∧
       ∀ L' : ℕ, 0 < L' → (∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n → ν (n + L') = ν n) →
         Nat.lcm (basePPeriod p (towerGamma p d r)⁻¹) 2 ∣ 2 * L'
-
-/-- **The lattice-point count for $r = p + 1$.** Let $p$ be a prime and $d$ a natural number
-dividing $p - 1$. Put $\tau = (p + 1)/d$ and $\gamma = ((p - 1)(p + 1) + (p + 1))/d$, the value
-at $r = p + 1$ of $\gamma = ((p - 1) r + (p + 1))/d$, and write $a^{p+1}(X_n)$ for the
-lattice-point expression of Theorem 1 with $r = p + 1$. Then for every $n \ge 1$,
-$$
-a^{p+1}(X_n) = \tfrac12 (\tau^{-1} - \gamma^{-1}) p^{2n} + \tfrac12 (p - 1)(\tau^{-1} - 1).
-$$
-
-In the paper's terms: for $r = p + 1$ the linear coefficient $\lambda_r$ vanishes, and the
-periodic part $\nu_r(n) = \tfrac12 (p - 1)(\tau^{-1} - 1)$ is constant (minimal period $1$) for
-$n \ge 1$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 7 (`integers-2026-A78-cor-7`). -/
-public theorem_wanted higherANumberLatticeCount_r_eq_succ (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) (n : ℕ) (hn : 1 ≤ n) :
-    higherANumberLatticeCount p d (p + 1) n =
-      1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d (p + 1))⁻¹) * (p : ℚ) ^ (2 * n) +
-        1 / 2 * ((p : ℚ) - 1) * ((towerTau p d)⁻¹ - 1)
 
 /-- **The linear coefficient times a period is an integer.** Let $p$ be a prime, let $d$ be a
 natural number dividing $p - 1$, let $r \ge 1$, let $\tau = (p + 1)/d$ and
