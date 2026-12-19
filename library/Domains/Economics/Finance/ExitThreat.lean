@@ -581,9 +581,6 @@ theorem setIntegral_Ici_pos {x : ℝ} (hx : (x : EReal) < m.δbar) : 0 < ∫ δ 
   m.setIntegral_id_pos (le_max_right x 0) (lt_add_one _) (m.max_zero_lt hx)
     fun _ hz => (le_max_left x 0).trans hz.1.le
 
-theorem cutoffSaleBad_nonneg (x : ℝ) : 0 ≤ m.cutoffSaleBad x :=
-  div_nonneg (m.setIntegral_id_nonneg _) (m.denom_pos x).le
-
 theorem cutoffSaleBad_of_nonpos {x : ℝ} (hx : x ≤ 0) : m.cutoffSaleBad x = 0 := by
   rw [cutoffSaleBad, setIntegral_measure_zero _ (m.measure_Iic_eq_zero hx), zero_div]
 
@@ -595,7 +592,7 @@ theorem cutoffSaleBad_mono : Monotone m.cutoffSaleBad := by
   intro x y hxy
   by_cases hx : m.μ (Iic x) = 0
   · rw [cutoffSaleBad, setIntegral_measure_zero _ hx, zero_div]
-    exact m.cutoffSaleBad_nonneg y
+    exact div_nonneg (m.setIntegral_id_nonneg _) (m.denom_pos y).le
   have hθ := m.θ_pos
   have hθ1 := m.θ_lt_one
   have hFx : 0 < m.μ.real (Iic x) := ENNReal.toReal_pos hx (measure_ne_top _ _)

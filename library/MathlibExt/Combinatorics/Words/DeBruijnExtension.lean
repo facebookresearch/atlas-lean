@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.List.Rotate
+public import Mathlib.Data.Vector.Defs
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Hall.Finite
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.List.DropRight
 import Mathlib.Data.List.Infix
 import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.List.Rotate
 import Mathlib.Order.Interval.Finset.Nat
 
 /-!
@@ -44,6 +45,12 @@ is `Option α`: the new symbol is `none`, and an old symbol `a` is `some a`.
   nonempty alphabet, every de Bruijn sequence `v` of order `n` over `α` is, with its symbols
   written in `Option α`, a subsequence of a de Bruijn sequence `w` of order `n` over `Option α`
   in which every `n + 2k - 1` cyclically consecutive symbols contain `none`.
+* `IsDeBruijn.exists_bijective_heads` (Becher and Cortés, Lemma 1): in a de Bruijn sequence of
+  order `m + 1`, one edge can be chosen in each of the `k ^ m` blocks of `k` consecutive edges so
+  that the head words of the chosen edges are all the words of length `m`, each once.
+* `IsDeBruijn.exists_option_extension_of_heads`: for any such choice of heads, the extension in
+  which the circular sequence of edges is that of `v` with a closed walk through the words with
+  `none` inserted right after each chosen edge.
 
 ## Implementation notes
 
@@ -1224,6 +1231,246 @@ private theorem none_mem_cyclicWindow_of_nextNone {M : ℕ} {L : List (Option α
     rw [List.getElem?_eq_getElem hlt] at hc
     exact Option.some.inj hc
 
+-- The windows of a word spliced at every unit, in their order: each unit contributes the windows
+-- of its block and then those of its old piece.
+private theorem units_windows_eq {m : ℕ} (c : List α) (Y B z : ℕ → List α) (S : ℕ)
+    (hc : c.length = m)
+    (hz : ∀ j < S, (c ++ (List.range j).flatMap Y).rtake m = z j)
+    (hB : ∀ j < S, (z j ++ B j).rtake m = z j) :
+    ∀ t ≤ S, windows (m + 1) (c ++ (List.range t).flatMap (fun j => B j ++ Y j)) =
+      (List.range t).flatMap fun j =>
+        windows (m + 1) (z j ++ B j) ++ windows (m + 1) (z j ++ Y j) := by
+  have hrt := units_windows c Y B z S hz hB
+  intro t
+  induction t with
+  | zero =>
+    intro _
+    simp [windows, hc]
+  | succ t ih =>
+    intro ht
+    have hzt : (c ++ (List.range t).flatMap fun j => B j ++ Y j).rtake m = z t := by
+      rw [(hrt t (by omega)).1, hz t (by omega)]
+    rw [flatMap_range_succ, flatMap_range_succ, ← List.append_assoc, windows_append, ih (by omega),
+      hzt, ← List.append_assoc, windows_append (z t ++ B t), hB t (by omega)]
+
+-- The symbols of a circular word over two consecutive stretches.
+private theorem cyclicWindow_add (w : List α) (i a b : ℕ) :
+    cyclicWindow w i (a + b) = cyclicWindow w i a ++ cyclicWindow w (i + a) b := by
+  unfold cyclicWindow
+  rw [List.range_add, List.filterMap_append, List.filterMap_map]
+  congr 2
+  funext j
+  simp only [Function.comp_apply, Nat.add_assoc]
+
+-- A factor of a word that does not reach its end is a cyclic window.
+private theorem drop_take_eq_cyclicWindow {w : List α} {i L : ℕ} (h : i + L ≤ w.length) :
+    (w.drop i).take L = cyclicWindow w i L := by
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · simp [cyclicWindow]
+  have hw : w ≠ [] := by
+    rintro rfl
+    simp at h
+    omega
+  apply List.ext_getElem
+  · simp only [List.length_take, List.length_drop, length_cyclicWindow hw]
+    omega
+  · intro j h1 h2
+    rw [getElem_cyclicWindow hw]
+    simp only [List.getElem_take, List.getElem_drop]
+    congr 1
+    rw [Nat.mod_eq_of_lt]
+    simp only [List.length_take, List.length_drop] at h1
+    omega
+
+-- Cyclic windows commute with renaming the symbols.
+private theorem cyclicWindow_map {β : Type*} (f : α → β) (w : List α) (i m : ℕ) :
+    cyclicWindow (w.map f) i m = (cyclicWindow w i m).map f := by
+  unfold cyclicWindow
+  rw [List.map_filterMap]
+  congr 1
+  funext j
+  simp [List.getElem?_map]
+
+-- The windows of a cyclic window are cyclic windows.
+private theorem windows_cyclicWindow {w : List α} (hw : w ≠ []) (i m L : ℕ) :
+    windows (m + 1) (cyclicWindow w i L) =
+      (List.range (L - m)).map fun t => cyclicWindow w (i + t) (m + 1) := by
+  unfold windows
+  rw [length_cyclicWindow hw, show L + 1 - (m + 1) = L - m by omega]
+  apply List.map_congr_left
+  intro t ht
+  rw [List.mem_range] at ht
+  apply List.ext_getElem
+  · simp only [List.length_take, List.length_drop, length_cyclicWindow hw]
+    omega
+  · intro j h1 h2
+    simp only [List.getElem_take, List.getElem_drop]
+    rw [getElem_cyclicWindow hw, getElem_cyclicWindow hw]
+    congr 2
+    omega
+
+-- Shifting the start of a periodic sequence rotates the list of its values.
+private theorem isRotated_map_range_add {β : Type*} (N K : ℕ) (g : ℕ → β)
+    (hg : ∀ x, g (x % N) = g x) :
+    ((List.range N).map fun i => g (i + K)) ~r ((List.range N).map g) := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  have : ((List.range N).map fun i => g (i + K)) = ((List.range N).map g).rotate (K % N) := by
+    apply List.ext_getElem
+    · simp
+    · intro i h1 h2
+      simp only [List.getElem_map, List.getElem_range, List.getElem_rotate, List.length_map,
+        List.length_range]
+      rw [← hg (i + K)]
+      congr 1
+      rw [Nat.add_mod i (K % N), Nat.mod_mod, ← Nat.add_mod]
+  rw [this]
+  exact List.IsRotated.symm (⟨K % N, rfl⟩ :
+    ((List.range N).map g) ~r ((List.range N).map g).rotate (K % N))
+
+-- Rotating a list of lists rotates its concatenation.
+private theorem IsRotated.flatten' {β : Type*} {L L' : List (List β)} (h : L ~r L') :
+    L.flatten ~r L'.flatten := by
+  obtain ⟨r, rfl⟩ := h
+  rw [List.rotate_eq_drop_append_take_mod, List.flatten_append]
+  conv_lhs => rw [← List.take_append_drop (r % L.length) L]
+  rw [List.flatten_append]
+  exact List.isRotated_append
+
+-- Moving the head of each item of a concatenation to the tail of the previous one.
+private theorem flatMap_range_append_shift {β : Type*} (f g : ℕ → List β) (N : ℕ) :
+    (List.range N).flatMap (fun x => f x ++ g x) ++ f N =
+      f 0 ++ (List.range N).flatMap (fun x => g x ++ f (x + 1)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [flatMap_range_succ, flatMap_range_succ]
+    calc _ = ((List.range N).flatMap (fun x => f x ++ g x) ++ f N) ++ (g N ++ f (N + 1)) := by
+          simp only [List.append_assoc]
+      _ = _ := by rw [ih]; simp only [List.append_assoc]
+
+-- Insertions before the items of a circular sequence are insertions after the previous items.
+private theorem isRotated_insert_shift {β : Type*} (f g : ℕ → List β) (N : ℕ) (hf : f N = f 0) :
+    (List.range N).flatMap (fun x => f x ++ g x) ~r
+      (List.range N).flatMap (fun x => g x ++ f (x + 1)) := by
+  rcases N with _ | N
+  · simp
+  have h1 : (List.range (N + 1)).flatMap (fun x => f x ++ g x) =
+      f 0 ++ (g 0 ++ (List.range N).flatMap (fun x => f (x + 1) ++ g (x + 1))) := by
+    rw [List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
+    simp only [List.append_assoc, Nat.succ_eq_add_one]
+  have h2 : (List.range (N + 1)).flatMap (fun x => g x ++ f (x + 1)) =
+      (g 0 ++ (List.range N).flatMap (fun x => f (x + 1) ++ g (x + 1))) ++ f (N + 1) := by
+    rw [List.range_succ_eq_map, List.flatMap_cons, List.flatMap_map]
+    have := flatMap_range_append_shift (fun x => f (x + 1)) (fun x => g (x + 1)) N
+    simp only [List.append_assoc, Nat.succ_eq_add_one, zero_add] at this ⊢
+    rw [this]
+  rw [h1, h2, hf]
+  exact List.isRotated_append
+
+-- Cutting a sequence into consecutive pieces, each preceded by an insertion, is inserting before
+-- the first item of each piece.
+private theorem flatMap_units_eq {β : Type*} (S : ℕ) (s : ℕ → ℕ) (D : ℕ → List β) (e : ℕ → β)
+    (ins : ℕ → List β) (hs : ∀ j < S, s j < s (j + 1)) (hins : ∀ j < S, ins (s j) = D j)
+    (hnil : ∀ j < S, ∀ y, s j < y → y < s (j + 1) → ins y = []) :
+    ∀ t ≤ S, (List.range t).flatMap (fun j =>
+        D j ++ (List.range (s (j + 1) - s j)).map fun x => e (s j + x)) =
+      (List.range (s t - s 0)).flatMap fun x => ins (s 0 + x) ++ [e (s 0 + x)] := by
+  have hmono : ∀ t ≤ S, s 0 ≤ s t := by
+    intro t
+    induction t with
+    | zero => intro _; exact le_rfl
+    | succ t ih => intro ht; have := hs t (by omega); have := ih (by omega); omega
+  intro t
+  induction t with
+  | zero => intro _; simp
+  | succ t ih =>
+    intro ht
+    have h0 := hmono t (by omega)
+    have hst := hs t (by omega)
+    rw [flatMap_range_succ, ih (by omega),
+      show s (t + 1) - s 0 = (s t - s 0) + (s (t + 1) - s t) by omega, List.range_add,
+      List.flatMap_append, List.flatMap_map]
+    congr 1
+    have hR : ((List.range (s (t + 1) - s t)).flatMap fun x =>
+          ins (s 0 + (s t - s 0 + x)) ++ [e (s 0 + (s t - s 0 + x))]) =
+        (List.range (s (t + 1) - s t)).flatMap fun x => ins (s t + x) ++ [e (s t + x)] := by
+      apply List.flatMap_congr
+      intro x _
+      rw [show s 0 + (s t - s 0 + x) = s t + x by omega]
+    rw [hR]
+    obtain ⟨b, hb⟩ : ∃ b, s (t + 1) - s t = b + 1 := ⟨s (t + 1) - s t - 1, by omega⟩
+    have hrest : ((List.range b).flatMap fun x => ins (s t + (x + 1)) ++ [e (s t + (x + 1))]) =
+        (List.range b).map fun x => e (s t + (x + 1)) := by
+      rw [List.map_eq_flatMap]
+      apply List.flatMap_congr
+      intro x hx
+      rw [List.mem_range] at hx
+      rw [hnil t (by omega) (s t + (x + 1)) (by omega) (by omega), List.nil_append]
+    rw [hb, List.range_succ_eq_map, List.flatMap_cons, List.map_cons, List.flatMap_map,
+      List.map_map, Nat.add_zero, hins t (by omega)]
+    simp only [Function.comp_def, Nat.succ_eq_add_one]
+    rw [hrest]
+    simp
+
+-- Consecutive windows of a word overlap in all but one symbol.
+private theorem windows_isChain (m : ℕ) (L : List α) :
+    (windows (m + 1) L).IsChain fun x y => x.tail = y.dropLast := by
+  unfold windows
+  rw [List.isChain_map, List.isChain_range]
+  intro t ht
+  apply List.ext_getElem
+  · simp only [List.length_tail, List.length_dropLast, List.length_take, List.length_drop]
+    omega
+  · intro j h1 h2
+    simp only [List.getElem_tail, List.getElem_dropLast, List.getElem_take, List.getElem_drop]
+    congr 1
+    omega
+
+-- Concatenating a family of lists that are empty except at one index.
+private theorem flatMap_ite_eq {β γ : Type*} [DecidableEq γ] (X : γ → List β) (j : γ) :
+    ∀ l : List γ, l.Nodup → j ∈ l → (l.flatMap fun i => if i = j then X i else []) = X j := by
+  intro l
+  induction l with
+  | nil => intro _ h; simp at h
+  | cons a l ih =>
+    intro hnd hj
+    rw [List.flatMap_cons]
+    by_cases ha : a = j
+    · subst ha
+      have hrest : (l.flatMap fun i => if i = a then X i else []) = [] := by
+        rw [List.flatMap_eq_nil_iff]
+        intro i hi
+        have : i ≠ a := by
+          rintro rfl
+          exact (List.nodup_cons.1 hnd).1 hi
+        simp [this]
+      simp [hrest]
+    · simp only [ha, ite_false, List.nil_append]
+      exact ih (List.nodup_cons.1 hnd).2 ((List.mem_cons.1 hj).resolve_left (Ne.symm ha))
+
+-- The concatenation of `X i` over the indices `i` satisfying a test that only `j` passes.
+private theorem flatten_ofFn_ite_eq {β : Type*} {S : ℕ} (p : Fin S → Prop) [DecidablePred p]
+    (X : Fin S → List β) (j : Fin S) (hp : ∀ i, p i ↔ i = j) :
+    (List.ofFn fun i => if p i then X i else []).flatten = X j := by
+  have : (fun i => if p i then X i else []) = fun i => if i = j then X i else [] := by
+    funext i
+    by_cases h : i = j
+    · simp [h, (hp j).2 rfl]
+    · have h' : ¬ p i := (hp i).not.2 h
+      simp [h, h']
+  rw [this, List.ofFn_eq_map, ← List.flatMap_def]
+  exact flatMap_ite_eq X j _ (List.nodup_finRange S) (List.mem_finRange j)
+
+-- The concatenation of `X i` over the indices `i` satisfying a test that none passes.
+private theorem flatten_ofFn_ite_nil {β : Type*} {S : ℕ} (p : Fin S → Prop) [DecidablePred p]
+    (X : Fin S → List β) (hp : ∀ i, ¬ p i) :
+    (List.ofFn fun i => if p i then X i else []).flatten = [] := by
+  rw [List.flatten_eq_nil_iff]
+  intro l hl
+  obtain ⟨i, rfl⟩ := List.mem_ofFn.1 hl
+  simp [hp i]
+
 variable [Fintype α] [DecidableEq α]
 
 private theorem petal_spread {m : ℕ} {P : List.Vector α m → List (Option α)} (hP : PetalInv m P)
@@ -1300,16 +1547,25 @@ private theorem nodup_petal_block {m : ℕ} {P : List.Vector α m → List (Opti
   rw [petalEdges, List.nodup_flatMap] at hPE
   exact hPE.1 u (Finset.mem_toList.2 (Finset.mem_univ u))
 
--- The theorem for `n = m + 1`, with the spacing stated at every position.
-omit [DecidableEq α] in
-private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsDeBruijn (m + 1) v) :
-    ∃ w : List (Option α), IsDeBruijn (m + 1) w ∧ (v.map some).Sublist w ∧
-      ∀ i, none ∈ cyclicWindow w i (m + 2 * Fintype.card α) := by
+-- The extension with the petal of each chosen vertex spliced into the old sequence, in a section
+-- chosen by `q`; its circular sequence of edges is that of the old sequence with the petal of
+-- `g j` inserted right before the edge at position `q j`.
+private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List α}
+    (hv : IsDeBruijn (m + 1) v) (g : Fin (Fintype.card α ^ m) → List.Vector α m)
+    (hg : Function.Bijective g) (q : Fin (Fintype.card α ^ m) → ℕ)
+    (hq1 : ∀ j : Fin (Fintype.card α ^ m), (j : ℕ) * Fintype.card α ≤ q j)
+    (hq2 : ∀ j : Fin (Fintype.card α ^ m), q j < (j : ℕ) * Fintype.card α + Fintype.card α)
+    (hq3 : ∀ j, cyclicWindow v (q j) m = (g j).toList) :
+    ∃ (w : List (Option α)) (P : List.Vector α m → List (Option α)), PetalInv m P ∧
+      IsDeBruijn (m + 1) w ∧ (v.map some).Sublist w ∧
+      (∀ i, none ∈ cyclicWindow w i (m + 2 * Fintype.card α)) ∧
+      ((List.range w.length).map fun i => cyclicWindow w i (m + 1)) ~r
+        ((List.range v.length).flatMap fun i => cyclicWindow (v.map some) i (m + 1) ::
+          (List.ofFn fun j : Fin (Fintype.card α ^ m) => if (i + 1) % v.length = q j then
+            windows (m + 1) (emb (g j) ++ P (g j)) else []).flatten) := by
   classical
   have hk : 0 < Fintype.card α := Fintype.card_pos
   obtain ⟨P, hP, hcomp⟩ := exists_petals (α := α) m
-  obtain ⟨g, hg, hsec⟩ := exists_matching hv hk
-  choose q hq1 hq2 hq3 using hsec
   have hS : 0 < Fintype.card α ^ m := Nat.pow_pos hk
   have hvlen : v.length = Fintype.card α ^ m * Fintype.card α := by rw [hv.1, pow_succ]
   have hNpos : 0 < v.length := by rw [hvlen]; exact Nat.mul_pos hS hk
@@ -1417,6 +1673,7 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
     simp only [z, B, hj, dite_true]
     exact hP.closed _
   obtain ⟨hcl', hwin⟩ := units_windows (c.map some) Y' B z _ hz hB _ le_rfl
+  have hord := units_windows_eq (c.map some) Y' B z _ (by simp [hclen]) hz hB _ le_rfl
   have hVflat : (List.range (Fintype.card α ^ m)).flatMap Y' = V.map some := by
     rw [hY'flat, htel _ le_rfl, hdS, ← hVlen, List.take_length]
   have hwin' := hwin []
@@ -1529,12 +1786,193 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
     exact petal_head hP _
   have hspread : ∀ i, none ∈ cyclicWindow w i (m + 2 * Fintype.card α) :=
     none_mem_cyclicWindow_of_nextNone hwne hw0 hnn
+  -- the edges of the new word, in their circular order
+  have hvsne : v.map some ≠ [] := by simpa using hvne
+  have hO : ∀ j (hj : j < Fintype.card α ^ m), windows (m + 1) (z j ++ Y' j) =
+      (List.range (d (j + 1) - d j)).map fun x =>
+        cyclicWindow (v.map some) (q ⟨j, hj⟩ + x) (m + 1) := by
+    intro j hj
+    have hdj1 : d (j + 1) ≤ v.length := by
+      by_cases h : j + 1 < Fintype.card α ^ m
+      · exact (hdlt _ h).le
+      · rw [show j + 1 = Fintype.card α ^ m by omega, hdS]
+    have hst := (hdstep j hj).1
+    have hY : Y j = cyclicWindow v (q ⟨j, hj⟩ + m) (d (j + 1) - d j) := by
+      simp only [Y]
+      rw [drop_take_eq_cyclicWindow (by rw [hVlen]; omega), ← hVdef, cyclicWindow_rotate,
+        show d j + (q ⟨0, hS⟩ + m) = q ⟨j, hj⟩ + m by
+          rw [hdj j hj]; have := hqge ⟨j, hj⟩; omega]
+    have hzY : z j ++ Y' j = (cyclicWindow v (q ⟨j, hj⟩) (m + (d (j + 1) - d j))).map some := by
+      simp only [z, Y', hj, dite_true, emb]
+      rw [cyclicWindow_add, List.map_append, hq3, hY]
+    rw [hzY, ← cyclicWindow_map, windows_cyclicWindow hvsne,
+      show m + (d (j + 1) - d j) - m = d (j + 1) - d j by omega]
+  have hmain : windows (m + 1) (c.map some ++ w) = (List.range (Fintype.card α ^ m)).flatMap
+      fun j => windows (m + 1) (z j ++ B j) ++ windows (m + 1) (z j ++ Y' j) := by
+    rw [← hwdef]
+    exact hord
+  -- the starts of the old pieces, and the petals inserted before the edges
+  have hqlt : ∀ j : Fin (Fintype.card α ^ m), q j < v.length := by
+    intro j
+    have h2 := hq2 j
+    have : (j : ℕ) * Fintype.card α + Fintype.card α ≤ v.length := by
+      rw [hvlen, ← Nat.succ_mul]
+      exact Nat.mul_le_mul_right _ j.2
+    omega
+  have hqinj : ∀ i j : Fin (Fintype.card α ^ m), q i = q j → i = j := by
+    intro i j hij
+    have h1 := hq1 i
+    have h2 := hq2 i
+    have h3 := hq1 j
+    have h4 := hq2 j
+    apply Fin.ext
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
+    · have : ((i : ℕ) + 1) * Fintype.card α ≤ (j : ℕ) * Fintype.card α :=
+        Nat.mul_le_mul_right _ hlt
+      rw [Nat.add_mul, Nat.one_mul] at this
+      omega
+    · have : ((j : ℕ) + 1) * Fintype.card α ≤ (i : ℕ) * Fintype.card α :=
+        Nat.mul_le_mul_right _ hlt
+      rw [Nat.add_mul, Nat.one_mul] at this
+      omega
+  let D : Fin (Fintype.card α ^ m) → List (List (Option α)) := fun j =>
+    windows (m + 1) (emb (g j) ++ P (g j))
+  let ins : ℕ → List (List (Option α)) := fun y =>
+    (List.ofFn fun j => if y % v.length = q j then D j else []).flatten
+  let s : ℕ → ℕ := fun j => q ⟨0, hS⟩ + d j
+  have hsq : ∀ j (hj : j < Fintype.card α ^ m), s j = q ⟨j, hj⟩ := by
+    intro j hj
+    simp only [s]
+    rw [hdj j hj]
+    have := hqge ⟨j, hj⟩
+    omega
+  have hs : ∀ j < Fintype.card α ^ m, s j < s (j + 1) := by
+    intro j hj
+    rw [hsq j hj]
+    by_cases hj1 : j + 1 < Fintype.card α ^ m
+    · rw [hsq (j + 1) hj1]
+      have h2 := hq2 ⟨j, hj⟩
+      have h3 := hq1 ⟨j + 1, hj1⟩
+      simp only at h2 h3
+      rw [Nat.add_mul, Nat.one_mul] at h3
+      omega
+    · simp only [s]
+      rw [show j + 1 = Fintype.card α ^ m by omega, hdS]
+      have := hqlt ⟨j, hj⟩
+      omega
+  have hins : ∀ j < Fintype.card α ^ m, ins (s j) = windows (m + 1) (z j ++ B j) := by
+    intro j hj
+    rw [hsq j hj]
+    simp only [ins]
+    rw [Nat.mod_eq_of_lt (hqlt _), flatten_ofFn_ite_eq _ _ ⟨j, hj⟩ fun i =>
+      ⟨fun h => (hqinj _ _ h).symm, fun h => by rw [h]⟩, hblk j hj]
+  have hnil : ∀ j < Fintype.card α ^ m, ∀ y, s j < y → y < s (j + 1) → ins y = [] := by
+    intro j hj y hy1 hy2
+    simp only [ins]
+    apply flatten_ofFn_ite_nil
+    intro i hi
+    have hs0 : s 0 = q ⟨0, hS⟩ := by simp only [s, hd0, Nat.add_zero]
+    have hsS : s (j + 1) ≤ q ⟨0, hS⟩ + v.length := by
+      by_cases hj1 : j + 1 < Fintype.card α ^ m
+      · rw [hsq (j + 1) hj1]
+        have := hqlt ⟨j + 1, hj1⟩
+        omega
+      · simp only [s]
+        rw [show j + 1 = Fintype.card α ^ m by omega, hdS]
+    have hqi := hqge i
+    by_cases hyN : y < v.length
+    · rw [Nat.mod_eq_of_lt hyN] at hi
+      rw [hsq j hj] at hy1
+      -- `q i` would lie strictly between two consecutive starts
+      by_cases hij : (i : ℕ) ≤ j
+      · have hle : q i ≤ q ⟨j, hj⟩ := by
+          rcases Nat.lt_or_eq_of_le hij with hlt | heq
+          · have h2 := hq2 i
+            have h3 := hq1 ⟨j, hj⟩
+            have : ((i : ℕ) + 1) * Fintype.card α ≤ j * Fintype.card α :=
+              Nat.mul_le_mul_right _ hlt
+            rw [Nat.add_mul, Nat.one_mul] at this
+            simp only at h3
+            omega
+          · have : i = ⟨j, hj⟩ := Fin.ext heq
+            rw [this]
+        omega
+      · have hj1 : j + 1 < Fintype.card α ^ m := by omega
+        rw [hsq (j + 1) hj1] at hy2
+        have hge : q ⟨j + 1, hj1⟩ ≤ q i := by
+          rcases Nat.lt_or_eq_of_le (show j + 1 ≤ (i : ℕ) by omega) with hlt | heq
+          · have h2 := hq2 ⟨j + 1, hj1⟩
+            have h3 := hq1 i
+            have : ((j + 1 : ℕ) + 1) * Fintype.card α ≤ i * Fintype.card α :=
+              Nat.mul_le_mul_right _ hlt
+            rw [Nat.add_mul, Nat.one_mul] at this
+            simp only at h2
+            omega
+          · have : (⟨j + 1, hj1⟩ : Fin _) = i := Fin.ext heq
+            rw [this]
+        omega
+    · have hkN : Fintype.card α ≤ v.length := by
+        rw [hvlen]
+        exact Nat.le_mul_of_pos_left _ hS
+      have hq0 := hq₀k
+      rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hi
+      omega
+  have hreidx := flatMap_units_eq (Fintype.card α ^ m) s (fun j => windows (m + 1) (z j ++ B j))
+    (fun y => cyclicWindow (v.map some) y (m + 1)) ins hs hins hnil _ le_rfl
+  have hs0 : s 0 = q ⟨0, hS⟩ := by simp only [s, hd0, Nat.add_zero]
+  have hsS : s (Fintype.card α ^ m) - s 0 = v.length := by
+    rw [hs0]
+    simp only [s, hdS]
+    omega
+  rw [hsS, hs0] at hreidx
+  have hmain' : windows (m + 1) (c.map some ++ w) = (List.range v.length).flatMap fun x =>
+      ins (q ⟨0, hS⟩ + x) ++ [cyclicWindow (v.map some) (q ⟨0, hS⟩ + x) (m + 1)] := by
+    rw [hmain, ← hreidx]
+    apply List.flatMap_congr
+    intro j hj
+    rw [List.mem_range] at hj
+    rw [hO j hj, show s (j + 1) - s j = d (j + 1) - d j by simp only [s]; omega, hsq j hj]
+  have hper : ins (q ⟨0, hS⟩ + v.length) = ins (q ⟨0, hS⟩ + 0) := by
+    simp only [ins, Nat.add_mod_right, Nat.add_zero]
+  have hrot1 := isRotated_insert_shift (fun x => ins (q ⟨0, hS⟩ + x))
+    (fun x => [cyclicWindow (v.map some) (q ⟨0, hS⟩ + x) (m + 1)]) v.length hper
+  let H : ℕ → List (List (Option α)) := fun y => cyclicWindow (v.map some) y (m + 1) :: ins (y + 1)
+  have hHper : ∀ x, H (x % v.length) = H x := by
+    intro x
+    simp only [H, ins]
+    rw [show cyclicWindow (v.map some) (x % v.length) (m + 1) =
+        cyclicWindow (v.map some) x (m + 1) by
+          have := cyclicWindow_mod (v.map some) x (m + 1)
+          rwa [List.length_map] at this,
+      show (x % v.length + 1) % v.length = (x + 1) % v.length by
+        rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]]
+  have hshift : ((List.range v.length).flatMap fun x =>
+        [cyclicWindow (v.map some) (q ⟨0, hS⟩ + x) (m + 1)] ++ ins (q ⟨0, hS⟩ + (x + 1))) ~r
+      (List.range v.length).flatMap H := by
+    have h := IsRotated.flatten' (isRotated_map_range_add v.length (q ⟨0, hS⟩) H hHper)
+    rw [← List.flatMap_def, ← List.flatMap_def] at h
+    convert h using 2
+    funext x
+    simp only [H, List.singleton_append]
+    rw [show q ⟨0, hS⟩ + x = x + q ⟨0, hS⟩ by omega,
+      show q ⟨0, hS⟩ + (x + 1) = x + q ⟨0, hS⟩ + 1 by omega]
+  have hwrot : ((List.range w.length).map fun i => cyclicWindow w i (m + 1)) ~r
+      windows (m + 1) (c.map some ++ w) := by
+    rw [windows_closed_eq hwne (by simp [hclen]) hclw]
+    exact (isRotated_map_range_add w.length _ (fun i => cyclicWindow w i (m + 1))
+      (fun x => cyclicWindow_mod w x (m + 1))).symm
+  have hedges : ((List.range w.length).map fun i => cyclicWindow w i (m + 1)) ~r
+      (List.range v.length).flatMap H := by
+    refine hwrot.trans ?_
+    rw [hmain']
+    exact hrot1.trans hshift
   -- back to the given representative of the old circular word
   rw [← hVdef, List.map_rotate, ← List.rotate_mod, List.length_map,
     List.rotate_eq_drop_append_take (by rw [List.length_map]; exact (Nat.mod_lt _ hNpos).le),
     List.append_sublist_iff] at hsub
   obtain ⟨W1, W2, rfl, h1, h2⟩ := hsub
-  refine ⟨W2 ++ W1, ?_, ?_, ?_⟩
+  refine ⟨W2 ++ W1, P, hP, ?_, ?_, ?_, ?_⟩
   · rw [← List.rotate_append_length_eq]
     exact (isDeBruijn_rotate_iff hwne _).2 hwdb
   · rw [← List.take_append_drop ((q ⟨0, hS⟩ + m) % v.length) (v.map some)]
@@ -1542,6 +1980,24 @@ private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsD
   · intro i
     rw [← List.rotate_append_length_eq, cyclicWindow_rotate]
     exact hspread _
+  · have hr : ((List.range (W2 ++ W1).length).map fun i => cyclicWindow (W2 ++ W1) i (m + 1)) ~r
+        ((List.range (W1 ++ W2).length).map fun i => cyclicWindow (W1 ++ W2) i (m + 1)) := by
+      rw [← List.rotate_append_length_eq W1 W2, List.length_rotate]
+      simp only [cyclicWindow_rotate]
+      exact isRotated_map_range_add _ _ (fun i => cyclicWindow (W1 ++ W2) i (m + 1))
+        (fun x => cyclicWindow_mod _ x _)
+    exact hr.trans hedges
+
+-- The theorem for `n = m + 1`, with the spacing stated at every position.
+omit [DecidableEq α] in
+private theorem exists_extension {m : ℕ} [Nonempty α] {v : List α} (hv : IsDeBruijn (m + 1) v) :
+    ∃ w : List (Option α), IsDeBruijn (m + 1) w ∧ (v.map some).Sublist w ∧
+      ∀ i, none ∈ cyclicWindow w i (m + 2 * Fintype.card α) := by
+  classical
+  obtain ⟨g, hg, hsec⟩ := exists_matching hv Fintype.card_pos
+  choose q hq1 hq2 hq3 using hsec
+  obtain ⟨w, -, -, h1, h2, h3, -⟩ := exists_extension_of_matching hv g hg q hq1 hq2 hq3
+  exact ⟨w, h1, h2, h3⟩
 
 end Assembly
 
@@ -1570,5 +2026,166 @@ public theorem IsDeBruijn.exists_option_extension [Fintype α] [Nonempty α] {n 
   refine ⟨w, h1, h2, fun i _ => ?_⟩
   rw [show m + 1 + 2 * Fintype.card α - 1 = m + 2 * Fintype.card α by omega]
   exact h3 i
+
+/-- **One distinct head word in each block of a de Bruijn sequence.** Let `α` be a finite
+nonempty alphabet with `k = Fintype.card α` symbols, let `m ≥ 0`, and let `v` be a de Bruijn
+sequence of order `m + 1` over `α`, read circularly. Cut the `k ^ (m + 1)` positions of `v` into
+the `k ^ m` blocks of `k` consecutive positions `j k, …, j k + k - 1`. Then there are a bijection
+`g` from the blocks onto the words of length `m` over `α` and, for each block `j`, a position
+`p j` of that block such that `g j` is the head of the edge of `v` at `p j`: the `m` symbols of
+`v` at the positions `p j + 1, …, p j + m`, read circularly.
+
+Source: V. Becher and L. Cortés, "Extending de Bruijn sequences to larger alphabets",
+*Information Processing Letters* 168 (2021), 106085; arXiv:1907.00056v2, Section 2, Lemma 1. The
+proof uses Hall's marriage theorem (`Finset.all_card_le_biUnion_card_iff_existsInjective'`). -/
+public theorem IsDeBruijn.exists_bijective_heads [Fintype α] [Nonempty α] {m : ℕ} {v : List α}
+    (hv : IsDeBruijn (m + 1) v) :
+    ∃ (g : Fin (Fintype.card α ^ m) → List.Vector α m) (p : Fin (Fintype.card α ^ m) → ℕ),
+      Function.Bijective g ∧ ∀ j : Fin (Fintype.card α ^ m), (j : ℕ) * Fintype.card α ≤ p j ∧
+        p j < (j : ℕ) * Fintype.card α + Fintype.card α ∧
+        cyclicWindow v (p j + 1) m = (g j).toList := by
+  have hvne : v ≠ [] := by
+    rw [← List.length_pos_iff, hv.1]
+    exact Nat.pow_pos Fintype.card_pos
+  have hv' : IsDeBruijn (m + 1) (v.rotate 1) := (isDeBruijn_rotate_iff hvne 1).2 hv
+  obtain ⟨g, hg, hsec⟩ := exists_matching hv' Fintype.card_pos
+  choose p hp1 hp2 hp3 using hsec
+  refine ⟨g, p, hg, fun j => ⟨hp1 j, hp2 j, ?_⟩⟩
+  rw [← hp3 j, cyclicWindow_rotate]
+
+/-- **Becher–Cortés extension with the petals spliced at chosen heads.** Let `α` be a finite
+nonempty alphabet with `k = Fintype.card α` symbols, let `m ≥ 0`, and let `v` be a de Bruijn
+sequence of order `m + 1` over `α`, read circularly, with its `k ^ (m + 1)` positions cut into the
+`k ^ m` blocks of `k` consecutive positions `j k, …, j k + k - 1`. Let `g` be a bijection from the
+blocks onto the words of length `m` over `α`, and for each block `j` let `p j` be a position of
+that block such that `g j` is the head of the edge of `v` at `p j`: the `m` symbols of `v` at the
+positions `p j + 1, …, p j + m`, read circularly. Then there are a de Bruijn sequence `w` of order
+`m + 1` over `Option α`, the alphabet `α` enlarged by the new symbol `none`, and for each block `j`
+a list `D j` of words of length `m + 1` over `Option α`, such that
+* `v`, with each symbol `a` written `some a`, is a subsequence of `w`;
+* every `m + 2k` cyclically consecutive symbols of `w` contain `none`;
+* each `D j` is a nonempty closed walk at the word `g j` in the de Bruijn graph: each of its words
+  contains `none`, each word after the first begins with the last `m` symbols of the word before
+  it, its first word begins with `g j` and its last word ends with `g j`, symbols written
+  `some a`; and
+* the circular sequence of the words of length `m + 1` of `w` (its edges, one at each position, read
+  circularly) is, up to rotation, the sequence of the edges of `v`, symbols written `some a`, with
+  the walk `D j` inserted right after the edge at position `p j`, for each block `j`.
+
+Source: V. Becher and L. Cortés, "Extending de Bruijn sequences to larger alphabets",
+*Information Processing Letters* 168 (2021), 106085; arXiv:1907.00056v2, Section 2, Definitions
+1-6, Lemma 1 and the proof of Theorem 1. -/
+public theorem IsDeBruijn.exists_option_extension_of_heads [Fintype α] [Nonempty α] {m : ℕ}
+    {v : List α} (hv : IsDeBruijn (m + 1) v)
+    (g : Fin (Fintype.card α ^ m) → List.Vector α m) (hg : Function.Bijective g)
+    (p : Fin (Fintype.card α ^ m) → ℕ)
+    (hp : ∀ j : Fin (Fintype.card α ^ m),
+      (j : ℕ) * Fintype.card α ≤ p j ∧ p j < (j : ℕ) * Fintype.card α + Fintype.card α)
+    (hpg : ∀ j, cyclicWindow v (p j + 1) m = (g j).toList) :
+    ∃ (w : List (Option α)) (D : Fin (Fintype.card α ^ m) → List (List (Option α))),
+      IsDeBruijn (m + 1) w ∧ (v.map some).Sublist w ∧
+      (∀ i, none ∈ cyclicWindow w i (m + 2 * Fintype.card α)) ∧
+      (∀ j : Fin (Fintype.card α ^ m), D j ≠ [] ∧ (∀ x ∈ D j, x.length = m + 1 ∧ none ∈ x) ∧
+        (D j).IsChain (fun x y => x.tail = y.dropLast) ∧
+        (D j).head?.map (List.take m) = some ((g j).toList.map some) ∧
+        (D j).getLast?.map List.tail = some ((g j).toList.map some)) ∧
+      ((List.range w.length).map fun i => cyclicWindow w i (m + 1)) ~r
+        ((List.range v.length).flatMap fun i => cyclicWindow (v.map some) i (m + 1) ::
+          (List.ofFn fun j : Fin (Fintype.card α ^ m) => if i = p j then D j else []).flatten) := by
+  classical
+  have hvne : v ≠ [] := by
+    rw [← List.length_pos_iff, hv.1]
+    exact Nat.pow_pos Fintype.card_pos
+  have hv' : IsDeBruijn (m + 1) (v.rotate 1) := (isDeBruijn_rotate_iff hvne 1).2 hv
+  have hq3 : ∀ j, cyclicWindow (v.rotate 1) (p j) m = (g j).toList := fun j => by
+    rw [cyclicWindow_rotate, hpg j]
+  obtain ⟨w', P, hP, hdb, hsub, hspread, hedges⟩ :=
+    exists_extension_of_matching hv' g hg p (fun j => (hp j).1) (fun j => (hp j).2) hq3
+  let D : Fin (Fintype.card α ^ m) → List (List (Option α)) := fun j =>
+    windows (m + 1) (emb (g j) ++ P (g j))
+  have hw'ne : w' ≠ [] := by
+    rw [← List.length_pos_iff, hdb.1]
+    exact Nat.pow_pos Fintype.card_pos
+  -- the old word is a subsequence of a rotation of the new one
+  have hrot1 : (v.rotate 1).map some = (v.map some).drop 1 ++ (v.map some).take 1 := by
+    rw [List.map_rotate, List.rotate_eq_drop_append_take]
+    rw [List.length_map]
+    exact List.length_pos_iff.2 hvne
+  rw [hrot1, List.append_sublist_iff] at hsub
+  obtain ⟨W1, W2, rfl, h1, h2⟩ := hsub
+  have hw : W2 ++ W1 = (W1 ++ W2).rotate W1.length := (List.rotate_append_length_eq W1 W2).symm
+  have hwne : W2 ++ W1 ≠ [] := by
+    rw [hw]
+    exact fun h => hw'ne (List.rotate_eq_nil_iff.1 h)
+  have hN : 0 < v.length := List.length_pos_iff.2 hvne
+  refine ⟨W2 ++ W1, D, ?_, ?_, ?_, fun j => ?_, ?_⟩
+  · rw [hw]
+    exact (isDeBruijn_rotate_iff hw'ne _).2 hdb
+  · rw [← List.take_append_drop 1 (v.map some)]
+    exact h2.append h1
+  · intro i
+    rw [hw, cyclicWindow_rotate]
+    exact hspread _
+  · -- the petal of `g j` is a closed walk at `g j` through the words with the new symbol
+    have hlen : (emb (g j) ++ P (g j)).length = m + (P (g j)).length := by
+      rw [List.length_append, length_emb]
+    have hPpos := List.length_pos_iff.2 (hP.nonempty (g j))
+    have hDlen : (D j).length = (P (g j)).length := by
+      simp only [D, length_windows, hlen]
+      omega
+    have hDne : D j ≠ [] := by
+      rw [← List.length_pos_iff, hDlen]
+      exact hPpos
+    refine ⟨hDne, fun x hx => ⟨length_of_mem_windows hx, hP.new x (mem_petalEdges.2 ⟨g j, hx⟩)⟩,
+      windows_isChain m _, ?_, ?_⟩
+    · rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (List.length_pos_iff.2 hDne)]
+      simp only [Option.map_some, D, windows, List.getElem_map, List.getElem_range,
+        List.drop_zero, List.take_take, Nat.min_eq_left (Nat.le_succ m)]
+      rw [List.take_left' (length_emb (g j))]
+      rfl
+    · have hlast : (D j).getLast? =
+          some ((emb (g j) ++ P (g j)).drop ((P (g j)).length - 1)) := by
+        rw [List.getLast?_eq_getElem?, hDlen, List.getElem?_eq_getElem (by rw [hDlen]; omega)]
+        simp only [D, windows, List.getElem_map, List.getElem_range]
+        congr 1
+        apply List.take_of_length_le
+        rw [List.length_drop, hlen]
+        omega
+      rw [hlast, Option.map_some]
+      congr 1
+      rw [List.tail_drop, show (P (g j)).length - 1 + 1 = (P (g j)).length by omega]
+      have := hP.closed (g j)
+      rw [List.rtake, hlen, show m + (P (g j)).length - m = (P (g j)).length by omega] at this
+      exact this
+  · -- the edges, in their circular order
+    have hr : ((List.range (W2 ++ W1).length).map fun i => cyclicWindow (W2 ++ W1) i (m + 1)) ~r
+        ((List.range (W1 ++ W2).length).map fun i => cyclicWindow (W1 ++ W2) i (m + 1)) := by
+      rw [hw, List.length_rotate]
+      simp only [cyclicWindow_rotate]
+      exact isRotated_map_range_add _ _ (fun i => cyclicWindow (W1 ++ W2) i (m + 1))
+        (fun x => cyclicWindow_mod _ x _)
+    refine hr.trans (hedges.trans ?_)
+    let Hh : ℕ → List (List (Option α)) := fun y => cyclicWindow (v.map some) y (m + 1) ::
+      (List.ofFn fun j : Fin (Fintype.card α ^ m) =>
+        if y % v.length = p j then D j else []).flatten
+    have hHh : ∀ x, Hh (x % v.length) = Hh x := by
+      intro x
+      simp only [Hh, Nat.mod_mod]
+      rw [show cyclicWindow (v.map some) (x % v.length) (m + 1) =
+          cyclicWindow (v.map some) x (m + 1) by
+            have := cyclicWindow_mod (v.map some) x (m + 1)
+            rwa [List.length_map] at this]
+    have h := IsRotated.flatten' (isRotated_map_range_add v.length 1 Hh hHh)
+    rw [← List.flatMap_def, ← List.flatMap_def] at h
+    rw [List.length_rotate]
+    convert h using 1
+    · apply List.flatMap_congr
+      intro i _
+      simp only [Hh]
+      rw [List.map_rotate, cyclicWindow_rotate]
+    · apply List.flatMap_congr
+      intro i hi
+      rw [List.mem_range] at hi
+      simp only [Hh, Nat.mod_eq_of_lt hi]
 
 end MetaMathlibExt.DeBruijnExtension

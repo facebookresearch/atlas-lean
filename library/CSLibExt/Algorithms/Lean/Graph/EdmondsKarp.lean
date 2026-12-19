@@ -332,6 +332,15 @@ theorem shortestPath_sound {n : Nat} {graph : DirectedAdjacency (Fin n)}
     exact (distance_eq_some_iff_shortest graph source sink distance).mpr
       ⟨shortestWalk, minimal⟩
 
+/-- **A shortest path has at most as many vertices as the graph.** Let $G$ be a finite directed
+graph on the vertices $\{0, \dots, n - 1\}$ and let $s$ and $t$ be vertices. If the breadth-first
+shortest-path search in $G$ from $s$ to $t$ returns a list $P$ of vertices, then $P$ has at most
+$n$ entries. -/
+theorem length_le_of_shortestPath {n : Nat} {graph : DirectedAdjacency (Fin n)}
+    {source sink : Fin n} {path : List (Fin n)}
+    (result : shortestPath graph source sink = some path) : path.length ≤ n := by
+  simpa using (shortestPath_sound result).1.2.length_le_card
+
 /-- **The shortest-path search succeeds exactly when the sink is reachable.** Let $G$ be a finite
 directed graph on the vertices $\{0, \dots, n - 1\}$ and let $s$ and $t$ be vertices. The
 breadth-first shortest-path search in $G$ from $s$ to $t$ returns some path if and only if $t$ is
@@ -376,6 +385,15 @@ def pathEdges {V : Type*} : List V → List (V × V)
 private theorem pathEdges_cons {V : Type*} (first second : V) (rest : List V) :
     pathEdges (first :: second :: rest) =
       (first, second) :: pathEdges (second :: rest) := rfl
+
+/-- **Number of edges of a path.** A list of vertices $v_0, \dots, v_k$ has $k$ consecutive pairs:
+its list of edges has one entry fewer than the list itself, and the empty list has no edges. -/
+theorem length_pathEdges {V : Type*} : ∀ path : List V, (pathEdges path).length = path.length - 1
+  | [] => rfl
+  | [_] => rfl
+  | _ :: second :: rest => by
+      rw [pathEdges_cons, List.length_cons, length_pathEdges (second :: rest)]
+      simp
 
 /-- **Residual capacity.** Let $c$ be a capacity matrix with natural-number entries and $f$ an
 integer matrix (the flow) on the vertices $0, \dots, n - 1$. The residual capacity of an ordered
