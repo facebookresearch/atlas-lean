@@ -21,7 +21,9 @@ Let $A:\mathcal D(A)\to X$ be a closed linear operator on a Banach space $X$, so
 
 ## Sources
 
-- T. Masso-Rivetti, [*Semigroups of Contractions on Banach Spaces and Some Applications*](https://www3.nd.edu/~lnicolae/Tony_thesis.pdf), University of Notre Dame senior thesis (2024), §1.3, Definition 1.25, p. 19.
+- C. Shalizi, [*Convergence of Feller Processes*](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-15.pdf#page=3), Carnegie Mellon 36-754, Spring 2006, Lecture 15, §15.2, Definitions 167 and 168, p. 82 (closure of the restricted graph).
+- B. Baeumer, M. Kovács, M. M. Meerschaert, R. L. Schilling and P. Straka, [*Reflected spectrally negative stable processes and their governing equations*](https://www.stt.msu.edu/~mcubed/ReflectedStable.pdf#page=3), Trans. Amer. Math. Soc. 368 (2016), p. 229, paragraph immediately before (2.5) (simultaneous approximation for a closed linear operator).
+- Supplementary only (acceptance not verified): T. Masso-Rivetti, [*Semigroups of Contractions on Banach Spaces and Some Applications*](https://www3.nd.edu/~lnicolae/Tony_thesis.pdf), University of Notre Dame senior thesis (2024), §1.3, Definition 1.25, p. 19.
 
 ## Related topics
 
