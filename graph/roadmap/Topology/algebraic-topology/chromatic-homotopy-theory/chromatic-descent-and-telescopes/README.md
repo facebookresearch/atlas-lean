@@ -15,3 +15,7 @@ This chapter extends Chromatic homotopy theory with Nishida nilpotence, Morava s
 - [Finite chromatic localization](finite-chromatic-localization.md)
 - [Height-one telescope theorem](height-one-telescope-theorem.md)
 - [Ravenel telescope conjecture](ravenel-telescope-conjecture.md)
+- [Presentation of the graded Morava stabilizer algebra](morava-stabilizer-algebra-presentation.md)
+- [Specializing Morava stabilizer Ext at v_n = 1](morava-stabilizer-ext-specialization.md)
+- [Profinite duality for the strict Morava stabilizer](strict-morava-stabilizer-hopf-duality.md)
+- [The grading of the Morava stabilizer algebra from conjugation](morava-stabilizer-grading-from-conjugation.md)
