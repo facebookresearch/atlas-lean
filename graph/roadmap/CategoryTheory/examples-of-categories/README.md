@@ -10,3 +10,4 @@ Particular categories and kinds of categories: the categories of types, of categ
 - [One-object category of a monoid](single-object-category.md)
 - [Functor from a one-object category given by endomorphisms](single-object-functor.md)
 - [Pushouts of types](pushouts-of-types/README.md)
+- [Pointed set](pointed-set.md)
