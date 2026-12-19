@@ -192,9 +192,10 @@ private lemma reglim : Tendsto regular.convs atTop (𝓝 (Real.exp 1)) := by
   exact div_le_self (abs_nonneg _) q
 
 /-- **Euler's continued fraction for e with its exact every-third-convergent error.**
-The continued fraction $[2;1,2,1,1,4,1,1,6,\ldots]$ converges to $e$. In the equivalent
-padded indexing $[1;0,1,1,2,1,1,4,\ldots]$, write $P_j,Q_j$ for the continuants. Then
-$Q_{3n}e-P_{3n}$ is exactly the integral of $e^t t^n(t-1)^n/n!$ on the unit interval.
+The continued fraction $[2;1,2,1,1,4,1,1,6,\ldots]$ converges to $e$. For the padded
+continued fraction $[1;0,1,1,2,1,1,4,\ldots]$, write $P_j,Q_j$ for its continuants. Then for
+every $n\ge0$, $Q_{3n}e-P_{3n}$ is exactly the integral of $e^t t^n(t-1)^n/n!$ on the unit
+interval.
 
 Source: William Stein, *Elementary Number Theory: Primes, Congruences, and Secrets*,
 §§5.4.1–5.4.3, pp. 107–110, <https://wstein.org/ent/ent.pdf>. The boundary identity
