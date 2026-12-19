@@ -26,7 +26,7 @@ In Gromov's proof, any symplectic embedding of a slightly smaller closed ball $\
 ## Proof depends on
 
 - [Monotonicity lemma for $J$-holomorphic curves](../pseudoholomorphic-curves-and-gromov-witten-theory/monotonicity-lemma-for-j-holomorphic-curves.md)
-- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
+- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/compactness-of-stable-holomorphic-maps.md)
 - [Transversality and regular moduli spaces of simple $J$-holomorphic curves](../pseudoholomorphic-curves-and-gromov-witten-theory/transversality-and-regular-moduli-spaces-of-simple-j-holomorphic-curves.md)
 - [Genus-zero Gromov–Witten invariants and quantum cohomology](../pseudoholomorphic-curves-and-gromov-witten-theory/genus-zero-gromov-witten-invariants-and-quantum-cohomology.md)
 

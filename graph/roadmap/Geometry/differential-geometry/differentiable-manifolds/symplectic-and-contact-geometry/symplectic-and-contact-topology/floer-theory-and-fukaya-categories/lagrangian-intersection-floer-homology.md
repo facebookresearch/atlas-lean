@@ -23,13 +23,13 @@ Then:
 - [Weinstein's Lagrangian neighborhood theorem](../linear-and-local-symplectic-geometry/weinstein-lagrangian-neighborhood-theorem.md)
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](../hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-diffeomorphism-group.md)
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](../pseudoholomorphic-curves-and-gromov-witten-theory/nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
-- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
+- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/compactness-of-stable-holomorphic-maps.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 
 ## Proof depends on
 
 - [Weinstein's Lagrangian neighborhood theorem](../linear-and-local-symplectic-geometry/weinstein-lagrangian-neighborhood-theorem.md)
-- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
+- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/compactness-of-stable-holomorphic-maps.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 
 ## Expansion

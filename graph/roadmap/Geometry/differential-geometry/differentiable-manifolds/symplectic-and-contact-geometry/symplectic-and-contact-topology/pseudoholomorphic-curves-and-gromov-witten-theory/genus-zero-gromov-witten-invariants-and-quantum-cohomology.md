@@ -16,12 +16,12 @@ A closed $2n$-dimensional symplectic manifold $(M, \omega)$ is **semipositive** 
 
 ## Depends on
 
-- [Gromov compactness theorem](gromov-compactness-theorem.md)
+- [Gromov compactness theorem](compactness-of-stable-holomorphic-maps.md)
 - [Transversality and regular moduli spaces of simple $J$-holomorphic curves](transversality-and-regular-moduli-spaces-of-simple-j-holomorphic-curves.md)
 
 ## Proof depends on
 
-- [Gromov compactness theorem](gromov-compactness-theorem.md)
+- [Gromov compactness theorem](compactness-of-stable-holomorphic-maps.md)
 - [Transversality and regular moduli spaces of simple $J$-holomorphic curves](transversality-and-regular-moduli-spaces-of-simple-j-holomorphic-curves.md)
 
 ## Expansion
