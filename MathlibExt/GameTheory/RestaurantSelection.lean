@@ -21,9 +21,11 @@ A legal move keeps all locations on one side of an affine line and discards the 
 The two sides must have equal size. A fair coin selects which player chooses the move.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, asks to extend the proof of
-Theorem 9.2.1 to the fair-turn game on $2^n$ distinct planar restaurants in which a line halves
-the board. The exact value and optimal-side correspondence are proved here. -/
+authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, and Theorem 9.2.1, p. 173: the
+exercise poses the fair-turn game on $2^n$ distinct planar restaurants in which a line halves the
+board, and asks to extend Theorem 9.2.1 to it; for this game the theorem's two conclusions are the
+mean value and the correspondence of optimal sides. The existence of a strict bisecting line on
+every positive even board is proved here; the book assumes such a line. -/
 
 @[expose] public section
 
@@ -175,10 +177,9 @@ payoff $f(z)$, and the second its negative. The value is the first player's expe
 under optimal play, with each player optimizing after seeing the toss; for $n=0$ no move is made.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, asks to extend the proof of
-Theorem 9.2.1 to the fair-turn game on $2^n$ distinct planar restaurants in which a line halves
-the board. The backward-induction value is defined here and its exact formula is proved here.
--/
+authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, and Theorem 9.2.1, p. 173: the
+exercise poses the fair-turn game on $2^n$ distinct planar restaurants in which a line halves the
+board, and asks to extend Theorem 9.2.1 to it. -/
 noncomputable def value (f : ℝ × ℝ → ℝ) :
     (n : ℕ) → (S : Finset (ℝ × ℝ)) → S.card = 2 ^ n → ℝ
   | 0, S, _ => ∑ p ∈ S, f p
@@ -195,10 +196,9 @@ mean of $f$ over $S$. Each move retains one strict side of a legal bisecting lin
 pays its own score; no tie-breaking rule or probability law on the final point is assumed.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, asks to extend the proof of
-Theorem 9.2.1 to the fair-turn game on $2^n$ distinct planar restaurants in which a line halves
-the board. The arithmetic-mean formula for the opening and every power-of-two subposition is
-proved here. -/
+authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, and Theorem 9.2.1, p. 173: the
+exercise poses the fair-turn game on $2^n$ distinct planar restaurants in which a line halves the
+board, and asks to extend Theorem 9.2.1 to it. -/
 theorem value_eq_mean (f : ℝ × ℝ → ℝ) (n : ℕ) (S : Finset (ℝ × ℝ)) (h : S.card = 2 ^ n) :
     value f n S h = (∑ p ∈ S, f p) / 2 ^ n := by
   induction n generalizing S with
@@ -231,10 +231,9 @@ The comparison includes ties. The players can thus use the same line and keep op
 it does not say that their optimal retained sets coincide.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, asks to extend the proof of
-Theorem 9.2.1 to the fair-turn game on $2^n$ distinct planar restaurants in which a line halves
-the board. The optimality equivalence for complementary retained sides, including ties at
-intermediate positions, is proved here. -/
+authors’ version of 13 December 2016, Exercise 9.1(a), p. 176, and Theorem 9.2.1, p. 173: the
+exercise poses the fair-turn game on $2^n$ distinct planar restaurants in which a line halves the
+board, and asks to extend Theorem 9.2.1 to it. -/
 theorem optimal_opposite_sides (f : ℝ × ℝ → ℝ) (n : ℕ) (S : Finset (ℝ × ℝ))
     (hs : S.card = 2 ^ (n + 1)) (t : moves S) :
     let child (w : moves S) := value f n w.val ((playable_round S n hs).2 _ w.prop)
