@@ -8,3 +8,5 @@
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Mutation-age benchmark on simulated and inferred topologies](mutation-age-benchmark-on-simulated-and-inferred-topologies.md)
+- [Triplet topology error rate](triplet-topology-error-rate.md)
