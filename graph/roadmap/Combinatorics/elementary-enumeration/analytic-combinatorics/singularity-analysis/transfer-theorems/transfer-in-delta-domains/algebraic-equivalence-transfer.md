@@ -17,13 +17,13 @@ where equivalence means that the ratio tends to $1$, and $n^{a-1}$ uses real $\l
 ## Depends on
 
 - [Delta domains](delta-domain.md)
-- [Algebraic and logarithmic model functions](algebraic-logarithmic-models.md)
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
-- [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
+- [Algebraic and logarithmic model functions](../algebraic-logarithmic-models.md)
+- [Wiman Taylor coefficient](../../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [The complex gamma function has no zeros away from its poles](../../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 
 ## Proof depends on
 
-- [Coefficient expansion of an algebraic power](algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../algebraic-power-coefficients.md)
 - [Little-o transfer in a Delta domain](little-o-transfer-in-a-delta-domain.md)
 
 ## Sources
