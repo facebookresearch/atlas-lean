@@ -4,7 +4,7 @@ The objects are Boolean rings, in which every element is idempotent under multip
 
 ## Idea
 
-Idempotence is a property of each ring, not an additional operation a morphism has to specify.
+In a Boolean ring every element already satisfies $a^2=a$. Any unital ring map between Boolean rings is therefore a morphism here: applying the map to that equality preserves it without imposing a new condition on the map.
 
 ## Statements
 

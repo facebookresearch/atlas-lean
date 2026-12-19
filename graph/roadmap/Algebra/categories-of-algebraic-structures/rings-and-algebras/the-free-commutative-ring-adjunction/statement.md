@@ -1,4 +1,4 @@
-# Free commutative rings and sets — definition
+# The free commutative ring adjunction — definition
 
 The free commutative ring functor on sets is left adjoint to the underlying-set functor. A choice of target element for each generator extends uniquely to a unital homomorphism from the free commutative ring.
 
