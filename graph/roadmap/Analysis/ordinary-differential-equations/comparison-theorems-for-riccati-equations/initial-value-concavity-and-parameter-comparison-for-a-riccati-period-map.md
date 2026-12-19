@@ -11,7 +11,7 @@ Let $u(t;x,h)$ start at $u(0;x,h)=x$. Where this solution exists through time $1
 ## Depends on
 
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the initial-state and parameter derivatives of the scalar return take the other variable as fixed.
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the sensitivities are expressed by integrals on a finite time interval.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the sensitivities are expressed by integrals on a finite time interval.
 
 ## Proof sketch
 

@@ -29,7 +29,7 @@ The assignment is linear in $K$. It is norm-decreasing for the operator norm and
 - [Contractivity of finite coordinate projections](../../../not-yet-classified/basis-approximation/proj-bounds.md): bound those sums by the squared norm of the projected vector before integrating.
 - [Compactness of a norm limit of sums of rank-one maps](../../../not-yet-classified/finite-rank-closure/topological-closure-finite-rank-submodul.md): each separated kernel gives a map of rank at most one, and the target $L^2$ space is complete.
 - [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): the case $p=q=2$ bounds the row integral.
-- [A product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): apply it to $|K|^2$ to recover the kernel norm from row norms.
+- [A product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): apply it to $|K|^2$ to recover the kernel norm from row norms.
 
 ## Sources
 
