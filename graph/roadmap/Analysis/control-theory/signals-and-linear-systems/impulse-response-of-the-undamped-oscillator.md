@@ -33,7 +33,13 @@ The initial velocity describes the instant just before the impulse. The impulse 
 - [One-sided Laplace transform of a sine](one-sided-laplace-transform-of-a-sine.md) identifies the transform of the positive-time branch after scaling.
 - [Uniqueness on a real Laplace ray](../../harmonic-analysis/integral-transforms/uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md) identifies the continuous inverse of exponential order, including its value at zero.
 
+## Related topics
+
+- [Transfer function of an undamped oscillator](../../ordinary-differential-equations/mechanical-and-engineering-models/undamped-oscillator-response/transfer-function-of-an-undamped-oscillator.md) uses the same $H(s)$ to relate the transforms of the input and the displacement for an oscillator starting from rest.
+
 ## Sources
+
+Lebl treats the impulse under an integral (§6.4.2, p. 314). The test-function formulation of $D^2h+\omega_0^2h=\delta_0$ is our interpretation of the velocity jump described in Remark 6.4.2.
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), 6th ed., version 6.12 (11 December 2026), §6.4.3, Example 6.4.2, equation (6.3) and Remark 6.4.2, p. 316, for the response and the initial velocity convention. See §6.1.1, Theorem 6.1.1, p. 295, for scaling and §6.1.2, Theorem 6.1.3, p. 297, for uniqueness.
 - Haynes Miller, [*The Laplace transform and generalized functions*](https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/916ffb3f993faa81d4f51fddd18ef591_MIT18_03S10_chapter_21.pdf), MIT 18.03, Spring 2010, §21.7, pp. 110–111, for the change of velocity caused by an impulse of prescribed strength.
