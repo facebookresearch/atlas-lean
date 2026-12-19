@@ -15,7 +15,7 @@ Use zero for the root of a zero count. The count is on a sphere in the free grou
 - [Normal subgroup](../../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
 - [Reduced-word normal form of an element of a free group](../../../../GroupTheory/free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
-- [Limit superior of the termwise roots](../../../../Analysis/not-yet-classified/limsup-root-test/root-limsup.md), with term of index $j$ equal to $a_{j+1}$
+- [Limit superior of the termwise roots](../../../../Analysis/sequences-and-series/convergence/convergence-tests/limsup-root-test/root-limsup.md), with term of index $j$ equal to $a_{j+1}$
 
 ## Proof depends on
 
