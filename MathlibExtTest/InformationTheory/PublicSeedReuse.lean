@@ -34,7 +34,7 @@ is uniform on all 100 symbols and the other uniform on 99. With iid draws, TV is
 $(1-(99/100)^t)/2$. It is $1/200$ at one use, exceeds $47/100$ at 300 uses and tends to $1/2$.
 
 Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012, §6.3.2, p. 191, describes a same-hash block application; this
+published December 2012, §6.3.1, p. 191, describes a same-hash block application; this
 particular iid pair of conditional laws and its limiting error are calculated here. -/
 theorem amplification :
     let T := (univ : Finset (Fin 100)).erase 0
