@@ -11,3 +11,4 @@ These pages cover convolution with compactly supported smooth kernels, derivativ
 - [Approximation of compactly supported distributions by test functions](sequential-approximation-of-compactly-supported-distributions.md)
 - [Smoothness of a distribution pairing with a properly supported test family](smoothness-of-properly-supported-test-pairing.md)
 - [Proper projection for translates of a compactly supported test function](proper-projection-for-translates-of-a-compactly-supported-test-function.md)
+- [Test-function convergence of reflected-kernel Riemann sums](test-function-convergence-of-reflected-kernel-riemann-sums.md)
