@@ -17,11 +17,15 @@ In particular the $\mathrm{FO}^3$ theory of the basic logic is undecidable, wher
 
 ## Proof depends on
 
+- [Regular languages are Σ₂-definable with three variables in the logic of subwords](regular-languages-are-sigma-2-definable-in-subword-logic.md)
+- [Short constant words are Σ₂-definable up to renaming and mirroring in the pure logic of subwords](short-constant-words-definable-in-pure-subword-logic.md)
+- [A variant of the Post correspondence problem with fixed pairs is undecidable](variant-pcp-with-fixed-pairs-is-undecidable.md)
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
-## Expansion
+## Proof sketch
 
-Clause 1 encodes the Post correspondence problem. The key observation is that, in the basic logic, membership of a word in certain regular languages and the projection of a word onto a subalphabet can be defined by $\Sigma_2 \cap \mathrm{FO}^3$ formulas (Lemma 3.3); an instance $(u_1, v_1), \dots, (u_n, v_n)$ then has a solution iff there are words $x \in (1u_1 + \cdots + nu_n)^+$ and $x' \in (1v_1 + \cdots + nv_n)^+$ with equal projections onto the index letters $\{1, \dots, n\}$ and onto the PCP alphabet, which is a $\Sigma_2$ sentence. Clause 2 removes the constants: a $\Sigma_2$ formula of the pure logic defines all letters and the needed constant words up to an automorphism (mirroring) of the structure, using Simon's congruence (Lemmas 4.2 and 4.3). Clause 3 reduces instead from a variant of PCP that is undecidable for a fixed alphabet and fixed pairs, with only a prefix word as input (Lemma 4.5).
+For clause 1, an instance $(u_1, v_1), \ldots, (u_n, v_n)$ over $\Gamma$ has a solution iff, over the alphabet $\Gamma \cup \{1, \ldots, n\}$, there are words $x \in (1u_1 + \cdots + nu_n)^+$ and $x' \in (1v_1 + \cdots + nv_n)^+$ with equal projections onto $\{1, \ldots, n\}$ and onto $\Gamma$; regular membership is $\Sigma_2 \cap \mathrm{FO}^3$-definable over an enlarged alphabet, and so are projections, which gives a $\Sigma_2 \cap \mathrm{FO}^3$ sentence. For clause 2, the constants of that sentence are replaced by variables pinned down by the formula defining short constant words; mirroring does not change the truth of the sentence. For clause 3, the same encoding applied to the variant problem with fixed pairs has a fixed alphabet, with $w$ encoded through a renamed copy of $\Gamma$.
 
 ## Sources
 
