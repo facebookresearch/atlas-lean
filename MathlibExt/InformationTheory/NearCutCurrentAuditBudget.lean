@@ -36,17 +36,16 @@ private theorem cell_of_box (f : ℕ → ℕ → ℤ) (i j : ℕ) :
 /-- **Only neighboring threshold pairs need direction tags in a banded flow audit.**
 An ordered finite state space has $n$ states numbered from zero. A nonnegative integer flow
 table has equal incoming and outgoing totals at each state and no jump longer than $b$ sites.
-The single-endpoint marginal counts are known. For every two prefix thresholds the meter gives
-the forward rectangle count plus its reverse. A selected menu of ordered threshold pairs also
+The single-endpoint marginal counts are known. For every two prefix thresholds $k$ and $l$ in
+$\{0, \dots, n\}$, equal ones included, the meter gives the forward rectangle count plus its
+reverse. A selected menu of ordered threshold pairs also
 gives the forward count. All compatible tables are identifiable precisely when, for each pair
 of distinct internal cuts less than $b$ apart, at least one orientation belongs to the menu.
 Each missing such pair hides a stationary alternative with unchanged marginals even if every
 other unordered cut pair is oriented. No tag is required at distance exactly $b$.
 
-Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, Exercise I.32, p. 181, for finite-state Markov observations.
-Proved here: directional completeness for cumulative banded flows and a localized obstruction.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: Proved here: directional completeness for cumulative banded flows and a localized
+obstruction. -/
 public theorem near_cut_current_audit_budget (n b : ℕ) (E : ℕ → ℕ → Prop) :
     let C := fun (f : ℕ → ℕ → ℤ) k l => ∑ i ∈ Finset.range k,∑ j ∈ Finset.range l,(f i j : ℤ)
     let good := fun (f : ℕ → ℕ → ℤ) => (∀ i < n,∀ j < n,0≤f i j ∧ (i+b < j ∨ j+b < i → f i j=0)) ∧
