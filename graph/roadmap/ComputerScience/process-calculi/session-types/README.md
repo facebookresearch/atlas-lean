@@ -24,4 +24,4 @@ Session types for the π-calculus: binary protocols and their duality, linear en
 - [Balancing of deconfined global types is undecidable](balancing-of-global-types-is-undecidable.md)
 - [Equality of session types with arithmetic refinements is undecidable](arithmetic-refinement-type-equality-undecidable.md)
 - [Two-counter session types](two-counter-session-types.md)
-- [Formation, equivalence and duality of two-counter session types are undecidable](formation-equivalence-and-duality-of-two-counter.md)
+- [Decision problems for two-counter session types](two-counter-decision-problems/README.md)
