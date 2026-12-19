@@ -18,3 +18,4 @@
 - [Rényi moment of shifted Gaussians](renyi-moment-gaussian-real.md)
 - [Rényi divergence of shifted Gaussians](renyi-div-gaussian-real.md)
 - [Gaussian Rényi bound](renyi-div-gaussian-real-le.md)
+- [Countable Renyi Divergence](countable-renyi-divergence/README.md)
