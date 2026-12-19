@@ -14,7 +14,7 @@ If $G$ and $H$ differ only in row $i$, then $CG - CH = C_{:,i}\,(g_i - h_i)^{\ma
 
 ## Depends on
 
-- [Frobenius norm](../../../Analysis/partial-differential-equations/hessian-estimates-for-the-equation/frobenius-norm.md)
+- [Frobenius norm](../../../Analysis/partial-differential-equations/elliptic-equations/hessian-estimates-for-the-equation/frobenius-norm.md)
 
 ## Proof depends on
 

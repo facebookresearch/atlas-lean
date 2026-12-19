@@ -4,9 +4,9 @@ A *dynamic topological structure* is a pair $\mathfrak{F} = (\mathfrak{T}, f)$ o
 
 ## Remarks
 
-The first source requires the map to be a homeomorphism: "In this paper, by a *dynamic topological structure* (or DTS, for short) we understand a pair of the form $\mathfrak{F} = \langle \mathfrak{T}, f \rangle$, where $\mathfrak{T}$ is a topology on a space $T$ (that is, $\emptyset, T \in \mathfrak{T}$ and $\mathfrak{T}$ is closed under arbitrary unions and finite intersections) and $f$ is a homeomorphism (i.e., a bijective continuous and open mapping) on $\mathfrak{T}$.", with the footnote "In a more general setting, $f$ can be a continuous mapping." (Konev, Kontchakov, Wolter and Zakharyaschev, p. 3).
+The first source requires the map to be a homeomorphism (Konev, Kontchakov, Wolter and Zakharyaschev, p. 3).
 
-The second source allows continuous maps: "dynamic topological structures (DTS) $\mathfrak{D} = (\mathfrak{T}, g)$, where $\mathfrak{T} = (\Delta, \mathbb{I})$ is a topological space with an interior operator $\mathbb{I}$ and $g$ is a continuous function on $\mathfrak{T}$ which 'moves' the points of $\mathfrak{T}$ in each discrete unit of time." (Gabelaia, Kurucz, Wolter and Zakharyaschev, p. 24).
+The second source allows continuous maps: its dynamic topological structures (DTS) are pairs $\mathfrak{D} = (\mathfrak{T}, g)$ of a topological space $\mathfrak{T} = (\Delta, \mathbb{I})$, with interior operator $\mathbb{I}$, and a continuous function $g$ on $\mathfrak{T}$ that shifts the points of $\mathfrak{T}$ at each discrete time step (Gabelaia, Kurucz, Wolter and Zakharyaschev, p. 24).
 
 ## Depends on
 

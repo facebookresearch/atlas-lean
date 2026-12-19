@@ -15,8 +15,8 @@ The proof follows Beame's encoding proof of Razborov's version of the switching 
 
 Statement prerequisites:
 
-- [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
-- [Restriction of a CNF formula by a literal](../../../Logic/propositional-logic/conjunctive-normal-form/restrict-2.md)
+- [CNF formula](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md)
+- [Restriction of a CNF formula by a literal](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/restrict-2.md)
 
 ## Sources
 

@@ -1,7 +1,25 @@
 # Schur–Weyl duality
 
+For a finite-dimensional vector space $V$ over a field of characteristic zero, the commuting actions of $S_n$ and $\mathrm{GL}(V)$ decompose $V^{\otimes n}$ into tensor products of Specht modules with their multiplicity spaces. The [Schur Space](../../../TheoryOfComputation/algebraic-complexity/border-complexity-and-geometric-complexity-theory/schur-space.md) and [Schur Action](../../../TheoryOfComputation/algebraic-complexity/border-complexity-and-geometric-complexity-theory/schur-action.md) pages describe the complex multiplicity space and its general linear action. Over an algebraically closed field of characteristic zero, Schur polynomials give the character of each nonzero multiplicity space. Determinant twists extend the partition labels to all dominant integral weights.
+
 - [Permutation action of the symmetric group on tensor powers](sym-action.md)
 - [Diagonal action of the general linear group on tensor powers](gl-action.md)
 - [Schur–Weyl duality: the symmetric group side](sym-action-range-eq-centralizer-gl-actio.md)
 - [Schur–Weyl duality: the general linear side](gl-action-range-eq-centralizer-sym-actio.md)
+- [The enveloping algebra generates the full commutant of the symmetric group on tensor space](enveloping-algebra-on-tensor-space.md)
+- [The Schur functor attached to a symmetric-group representation](schur-functor.md)
+- [Schur–Weyl decomposition of a tensor power](tensor-space-decomposition.md)
+- [Schur functors of a single row and a single column](row-and-column-schur-functors.md)
+- [The Schur polynomial as a quotient of alternants](schur-polynomial.md)
+- [Expansion of a product of power sums in Schur polynomials](power-sums-in-schur-polynomials.md)
+- [Principal specialization of a Schur polynomial](principal-specialization.md)
+- [Trace of a permutation followed by a diagonal tensor action](trace-on-permuted-tensors.md)
+- [Schur modules: vanishing and the Weyl character formula](weyl-character-formula.md)
+- [The dimension formula for a Schur module](schur-module-dimension.md)
+- [Partition labels for irreducible constituents of tensor powers](irreducibles-in-tensor-powers.md)
+- [Adding a full column twists a Schur module by the determinant](determinant-twist.md)
+- [Algebraic representations of the general linear group](algebraic-representation.md)
+- [Determinant twists for dominant integral weights](dominant-integral-weights.md)
+- [Complete reducibility and classification of algebraic representations of GL(V)](classification-of-algebraic-representations.md)
+- [The algebraic Peter–Weyl decomposition for GL(V)](coordinate-ring-decomposition.md)
 - [$(\mathrm{GL}_m, \mathrm{GL}_n)$ duality on symmetric algebras of tensor products](gl-m-gl-n-howe-duality.md)
