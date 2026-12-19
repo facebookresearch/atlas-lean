@@ -56,6 +56,6 @@ Section 6.5.3 gives the estimate but not the full time analysis.
   cell search, [§6.5.3, general algorithms](https://lavalle.pl/planning/node306.html), first
   paragraph, for the parameters and total time, and [footnote 6.10](https://lavalle.pl/planning/footnode.html#foot28945)
   for the constant in the exponent.
-- LaValle attributes the application to J. T. Schwartz and M. Sharir, *On the Piano Movers' Problem:
-  II. General techniques for computing topological properties of algebraic manifolds*, Communications
-  on Pure and Applied Mathematics 36 (1983), pp. 345–398 (not read; unverified).
+- LaValle attributes the application to J. T. Schwartz and M. Sharir, *On the “piano movers” problem.
+  II. General techniques for computing topological properties of real algebraic manifolds*, Advances
+  in Applied Mathematics 4(3) (1983), pp. 298–351 (not read; unverified).
