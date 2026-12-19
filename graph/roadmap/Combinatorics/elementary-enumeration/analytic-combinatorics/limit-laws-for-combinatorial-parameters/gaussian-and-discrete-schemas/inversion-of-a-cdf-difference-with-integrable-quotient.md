@@ -22,7 +22,7 @@ Neither law needs a finite mean, and $f$ and $g$ need not be integrable separate
 ## Proof depends on
 
 - [Interval inversion of a characteristic function](../../../../../Probability/characteristic-functions/gil-pelaez-inversion-formula/char-fun-interval-inversion.md): keep both half-atom terms at the endpoints.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the difference of the two truncated integrands is bounded in modulus by $2|q|$ before the factor $1/(2\pi)$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the difference of the two truncated integrands is bounded in modulus by $2|q|$ before the factor $1/(2\pi)$.
 - [Riemann–Lebesgue lemma on $\mathbb R^n$](../../../../../Analysis/function-spaces/fourier-sobolev-spaces/riemann-lebesgue-on-euclidean-space.md): continuity and decay of the integral as a function of its frequency.
 
 ## Sources

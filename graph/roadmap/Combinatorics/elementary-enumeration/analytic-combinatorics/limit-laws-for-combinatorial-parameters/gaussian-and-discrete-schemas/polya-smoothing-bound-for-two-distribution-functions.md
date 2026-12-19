@@ -18,7 +18,7 @@ Here $\|u\|_\infty=\sup_{x\in\mathbb R}|u(x)|$. The nonnegative Lebesgue integra
 
 - [Pólya's distribution](polya-distribution.md)
 - [Convolution of probability measures](../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/conv.md)
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): identify each smoothed distribution function by integrating the indicator of a half-line under the product law.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): identify each smoothed distribution function by integrating the indicator of a half-line under the product law.
 - [Characteristic function of a sum of independent random vectors](../../../../../Probability/characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md): multiply each characteristic function by the triangular cutoff.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Smoothing by Pólya's distribution and the distance between distribution functions](smoothing-by-polya-distribution.md)
