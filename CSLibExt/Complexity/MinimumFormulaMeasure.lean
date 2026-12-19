@@ -89,9 +89,8 @@ private theorem total {n : ℕ} (f : Table(n + 1)) : ∃ k, Has f k := by
 
 /-- **The canonical formula measure from minimum gate size.**
 For a truth table on $n+1$ bits, take the least possible number of binary gates in a formula
-representing it and add one. Only positive or negative input literals may be leaves. The
-positive input width guarantees that even constant functions can be represented without
-allowing constant leaves. This is a minimum over trees, not over circuits with sharing.
+representing it and add one. Only positive or negative input literals may be leaves. This is
+a minimum over trees, not over circuits with sharing.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
@@ -150,8 +149,7 @@ theorem formal_laws (n : ℕ) :
 
 /-- **Exactly the literals attain canonical cost one.**
 For a positive-width truth table $f$, the canonical measure is one if and only if $f$ is a
-coordinate projection or its complement. In particular a constant function does not count as
-a free literal: its representation must contain a binary gate.
+coordinate projection or its complement.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
