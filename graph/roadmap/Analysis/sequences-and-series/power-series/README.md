@@ -20,3 +20,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 ## Geometric series in several variables
 
 - [The geometric series on the unit polydisc](the-geometric-series-on-the-unit-polydisc.md)
+
+## Differential equations for power series
+
+- [The normalized differential equation determines the exponential series](the-normalized-differential-equation-determines-the-exponential-series.md)
