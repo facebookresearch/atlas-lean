@@ -22,10 +22,9 @@ Here $J(R)$ denotes the Jacobson radical.
 
 - [Units characterization of the Jacobson radical of a commutative ring](../../jacobson-radical-unit-characterization.md)
 - [Pseudo-radical of a commutative ring](pseudo-radical.md)
-
-## Expansion
-
-The finite product of the chosen regular elements must again be regular, so it can be used in the prime-ideal avoidance step.
+- [Nonvanishing of a finite product of regular elements](finite-product-nonvanishing.md)
+- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md)
+- [Ideal of a ring](../../ideal.md)
 
 ## Sources
 
