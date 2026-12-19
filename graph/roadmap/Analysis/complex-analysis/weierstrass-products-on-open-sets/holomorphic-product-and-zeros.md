@@ -11,10 +11,8 @@ Let $U\subseteq\mathbb C$ be open and each $f_n:U\to\mathbb C$ holomorphic. Assu
 ## Proof depends on
 
 - [Locally uniform limits of holomorphic functions are holomorphic](../cauchy-theory/locally-uniform-limit-of-holomorphic.md): apply to the holomorphic partial products once uniform convergence on compact subsets has been obtained.
-
-## Expansion
-
-Attach the uniform product convergence from absolute convergence (Propositions 8.1.7–8 and Exercises 8.1.1–2, p. 198) and pointwise nonvanishing when no factor vanishes (Proposition 8.1.4, p. 197).
+- [Uniform limit of a uniformly absolutely convergent complex product](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/uniform-limit-of-an-absolutely-convergent-complex-product.md)
+- [A zero limit of an absolutely convergent complex product requires a zero factor](zero-factor-in-an-absolutely-convergent-product.md)
 
 ## Sources
 
