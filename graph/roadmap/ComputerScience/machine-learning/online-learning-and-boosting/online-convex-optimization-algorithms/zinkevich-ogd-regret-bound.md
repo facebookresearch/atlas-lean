@@ -1,23 +1,15 @@
 # Zinkevich's regret bound for projected online gradient descent
 
-Let $K$ have diameter at most $D$, let the subgradients satisfy $\|g_t(x)\| \le G$ on $K$, and run projected online gradient descent from $x_0 \in K$. For every $u \in K$ and $T \ge 1$:
+Let $K$ be a subset of a real inner product space $E$ with diameter at most $D$: $\|x - y\| \le D$ for all $x, y \in K$. Let $Q : E \to E$ take values in $K$ and satisfy $\|Q(y) - z\| \le \|y - z\|$ for every $y \in E$ and $z \in K$ (a [Pythagorean projection](online-convex-optimization-and-projected-ogd.md) onto $K$). For every round $t = 0, 1, \ldots$ let $f_t : E \to \mathbb{R}$ and $g_t : E \to E$ satisfy, for all $x, y \in K$,
 
-1. with $\eta_t = 1/\sqrt{t+1}$, $\sum_{t<T}(f_t(x_t) - f_t(u)) \le \frac{D^2\sqrt{T}}{2} + \left(\sqrt{T} - \frac12\right)G^2$;
-2. with the constant step $\eta = D/(G\sqrt{T})$ (for $D, G > 0$), the regret is at most $GD\sqrt{T}$.
+$$f_t(x) + \langle g_t(x), y - x\rangle \le f_t(y) \qquad \text{and} \qquad \|g_t(x)\| \le G.$$
 
-## Proof sketch
+From $x_0 \in K$, let $x_{t+1} = Q(x_t - \eta_t\, g_t(x_t))$ be the iterates of [projected online gradient descent with step sizes](../anytime-online-gradient-descent/ogd-iter-varying.md) $\eta_t$. For $u \in K$ and an integer $T \ge 1$ write $R_T(u) = \sum_{t=0}^{T-1}(f_t(x_t) - f_t(u))$ for the regret. Then:
 
-The projection inequality gives $2\eta_t\langle g_t, x_t - u\rangle \le \|x_t - u\|^2 - \|x_{t+1} - u\|^2 + \eta_t^2 G^2$. Dividing by $2\eta_t$, summing, and using that $1/\eta_t$ is nondecreasing telescopes the distance terms to at most $D^2/(2\eta_{T-1})$; then $\sum_{t<T} 1/\sqrt{t+1} \le 2\sqrt{T} - 1$ gives item 1, and a constant step balances the two terms in item 2.
-
-## Depends on
-
-- [Online convex optimization protocol and projected online gradient descent](online-convex-optimization-and-projected-ogd.md)
-
-## Proof depends on
-
-- [Anytime regret of online gradient descent](../anytime-online-gradient-descent/ogd-regret-anytime.md)
+1. with $\eta_t = 1/\sqrt{t+1}$, $R_T(u) \le \frac{D^2\sqrt{T}}{2} + \left(\sqrt{T} - \frac12\right)G^2$;
+2. if $D > 0$ and $G > 0$, with the constant step $\eta_t = D/(G\sqrt{T})$, $R_T(u) \le GD\sqrt{T}$.
 
 ## Sources
 
-- Martin Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent", Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003.
+- Martin Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent", Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003, Section 2, Algorithm 1 and Theorem 1. Theorem 1 gives the first bound in Euclidean space, with rounds starting at one and $\eta_t = t^{-1/2}$, for the Euclidean projection onto a nonempty closed bounded convex set and differentiable convex costs; the second bound is derived here by balancing the fixed-step estimate.
 - Elad Hazan, "Introduction to Online Convex Optimization", MIT Press, 2022.
