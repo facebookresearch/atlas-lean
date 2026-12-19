@@ -12,17 +12,22 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
 
-/-! # Pairwise deletion agreement for a family of permutation words -/
+/-! # Pairwise deletion agreement for a family of permutation words
+
+A word in which every name of a finite roster occurs exactly once is recorded by its strict
+comparison on each ordered pair of names; on a finite roster the relations satisfying `word`
+are exactly the orders of such permutation words. -/
 
 @[expose] public section
 namespace DeletionClique
 open Finset
 variable {I : Type*}
 
-/-- **A permutation word is recorded by its strict comparison on each ordered pair of names.**
-On the common finite roster no name precedes itself; on two different names exactly one
-orientation holds. Comparisons are transitive. This representation does not add occurrence
-tags or allow a name to repeat.
+/-- **A strict total order on names, written as a Boolean comparison.**
+For any type $I$ of names, a relation $r : I \to I \to \mathrm{Bool}$ satisfies `word r` when
+no name precedes itself ($r\,i\,i$ is false), exactly one orientation holds on two different
+names ($r\,j\,i = \lnot\, r\,i\,j$ for $i \ne j$), and comparisons are transitive ($r\,i\,j$ and
+$r\,j\,k$ true give $r\,i\,k$ true).
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
@@ -31,10 +36,9 @@ supplies indexed words. The comparison representation is local. Defined here. -/
 def word (r : I → I → Bool) := (∀ i, r i i = false) ∧
   (∀ i j, i ≠ j → r j i= !(r i j)) ∧ ∀ i j k, r i j = true → r j k = true → r i k = true
 
-/-- **Erasing a name discards precisely the comparisons incident with it.**
-Two words on the same roster have the same residual order when both endpoints of every
-retained comparison are different from the erased name and every such comparison agrees.
-Erasing a name does not renumber or relabel any of the other names.
+/-- **Two comparisons agree after erasing a name.**
+For a name $i$ and any two relations $p, q : I \to I \to \mathrm{Bool}$, `erase i p q` holds
+when $p\,a\,b = q\,a\,b$ for all names $a$ and $b$ different from $i$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
@@ -76,14 +80,15 @@ private theorem six : ∀ C : Finset (Bool × Bool × Bool),
     (∃ x ∈ C, ∃ y ∈ C, x.1 ≠ y.1) → (∃ x ∈ C, ∃ y ∈ C, x.2.1 ≠ y.2.1) →
     (∃ x ∈ C, ∃ y ∈ C, x.2.2 ≠ y.2.2) → C = small ∨ C = large := by decide +kernel
 
-/-- **Without a common erasure the family is exactly one cyclic triple.**
-A nonempty finite roster supports a finite family of strict permutation words. Each pair
-agrees after erasing some one name, possibly a different name for every pair. If no single
-name works throughout, there are three distinct exceptional names. All comparisons with an
-outside endpoint are constant. On the three cyclically listed pairs the word codes are exactly
-the three patterns having one true bit or exactly the three having two true bits. The family
-has exactly three words. Each outside name is on the same side of all three exceptional names
-in every word, so the exceptional triple is consecutive in its common surrounding context.
+/-- **Without a common erasure the family has three words and a three-name core.**
+Let $I$ be a nonempty type of names and $F$ a finite set of relations on $I$, each satisfying
+`word`. Suppose each pair $p, q \in F$ satisfies `erase i p q` for some name $i$, possibly a
+different name for every pair, but no single name $i$ satisfies `erase i p q` for all
+$p, q \in F$. Then there are three distinct names $a, b, c$ such that: $F$ has exactly three
+elements; for every name $x$ outside $\{a, b, c\}$, the comparisons $p\,x\,y$ (any $y$) are
+the same for all $p \in F$; for such $x$ and every $p \in F$, $p\,x\,a = p\,x\,b = p\,x\,c$;
+and either every $p \in F$ has exactly one true value among $p\,a\,b$, $p\,b\,c$, $p\,c\,a$,
+or every $p \in F$ has exactly two.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
@@ -189,11 +194,11 @@ theorem exception [Nonempty I] (F : Finset (I → I → Bool)) (words : ∀ p �
     · left; intro p hp; have m:=each hp; rw [h] at m; dsimp [small,enc,code] at m; grind
     · right; intro p hp; have m:=each hp; rw [h] at m; dsimp [large,enc,code] at m; grind
 
-/-- **Four distinct pairwise one-deletion neighbors must have a single common deleted name.**
-A finite family contains at least four distinct permutation words on one finite nonempty
-roster. For each pair of words some one-name deletion makes them agree. Then one name can be
-deleted from every word to produce the same residual order; the deletion does not depend on
-the pair. No common deletion witness is assumed at the outset.
+/-- **Four pairwise one-deletion neighbors must have a single common deleted name.**
+Let $I$ be a nonempty type of names and $F$ a finite set of at least four relations on $I$,
+each satisfying `word`. If each pair $p, q \in F$ satisfies `erase i p q` for some name $i$
+(possibly depending on the pair), then one name $i$ satisfies `erase i p q` for all
+$p, q \in F$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, indexed string positions and subsequences, pp. 6–7,
