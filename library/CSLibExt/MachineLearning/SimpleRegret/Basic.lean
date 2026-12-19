@@ -53,7 +53,7 @@ arm whose reward law has no finite mean has mean $0$.
 ## References
 
 * [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and continuous-armed
-  bandits* (Section 2, pp. 4–5, and Section 3, p. 6)][pure2011bubeck]
+  bandits* (Section 2, pp. 4–5, and Section 3, pp. 6–8)][pure2011bubeck]
 -/
 
 @[expose] public section
@@ -71,8 +71,8 @@ arm $I_{t+1}$ of round $t + 1$ from a probability distribution that depends on t
 first $t$ rounds, their arms and rewards. The recommendation strategy gives, for every number
 $n \ge 0$ of rounds, a Markov kernel from the histories of $n$ rounds to the arms: after the
 history $h$ of the first $n$ rounds, the recommendation $J_n$ is drawn from the probability
-distribution $p_n(h)$ over the arms, measurably in $h$. Both choices may therefore randomize, given
-the history, and a deterministic recommendation is the case where every $p_n(h)$ is a point mass.
+distribution $p_n(h)$ over the arms, measurably in $h$. Both choices may randomize, given the
+history, and a deterministic recommendation is the case where every $p_n(h)$ is a point mass.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 2 and Figure 1, pp. 4–5)][pure2011bubeck], where the rounds are
@@ -101,8 +101,8 @@ noncomputable def forecastLaw (ν : StochasticBandit k) (F : Forecaster k) (n : 
     Measure (History k n × Fin k) :=
   canonicalLaw ν F.allocation n ⊗ₘ F.recommendation n
 
-instance (ν : StochasticBandit k) (F : Forecaster k) (n : ℕ) :
-    IsProbabilityMeasure (forecastLaw ν F n) := by
+instance instIsProbabilityMeasureForecastLaw (ν : StochasticBandit k) (F : Forecaster k)
+    (n : ℕ) : IsProbabilityMeasure (forecastLaw ν F n) := by
   unfold forecastLaw
   infer_instance
 
@@ -116,10 +116,8 @@ choices may use an external randomization. With $\mu^* = \max_i \mu_i$ and
 $\Delta_i = \mu^* - \mu_i$, the simple regret after round $n$ is
 
 $$
-r_n = \mu^* - \mu_{J_n} = \Delta_{J_n},
+r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}.
 $$
-
-and the cumulative regret after round $n$ is $R_n = \sum_{t = 1}^{n} (\mu^* - \mu_{I_t})$.
 
 Here $r_n$ is a function of the pair of the history of the first $n$ rounds and the recommended
 arm, whose joint law is that of the forecaster; the arms are numbered $0, \dots, k - 1$, $n = 0$ is
@@ -141,8 +139,7 @@ R_n = \sum_{t = 1}^{n} (\mu^* - \mu_{I_t}) = \sum_{t = 1}^{n} \Delta_{I_t},
 $$
 
 the sum of the gaps of the arms pulled, a function of the arms alone and not of the rewards; it is
-$0$ for $n = 0$. Unlike the simple regret $r_n$, it charges every round, so $R_n$ differs in
-general from $r_1 + \dots + r_n$.
+$0$ for $n = 0$.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 2, p. 5)][pure2011bubeck]. -/
@@ -195,9 +192,10 @@ $$
 $$
 
 where $p_{j,n}$ is the probability that the recommendation after the history of the first $n$
-rounds is arm $j$, a random variable of that history, and the expectations are taken under the
-canonical bandit model of the allocation policy. No assumption on the reward laws is needed, as the
-simple regret takes finitely many values; an arm whose reward law has no finite mean has mean $0$.
+rounds is arm $j$, a random variable of that history. The expectation $\mathbb{E}[r_n]$ is taken
+under the joint law of the history of the first $n$ rounds and the recommendation, and each
+$\mathbb{E}[p_{j,n}]$ under the canonical bandit model of the allocation policy. No assumption on
+the reward laws is needed; an arm whose reward law has no finite mean has mean $0$.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 3, pp. 7–8)][pure2011bubeck], which writes
@@ -293,7 +291,8 @@ private theorem pullFrequencies_apply_of_ne_zero [NeZero k] {n : ℕ} (hn : n �
     lintegral_finset]
   simp
 
-instance [NeZero k] (n : ℕ) : IsMarkovKernel (pullFrequencies (k := k) n) := by
+instance instIsMarkovKernelPullFrequencies [NeZero k] (n : ℕ) :
+    IsMarkovKernel (pullFrequencies (k := k) n) := by
   by_cases hn : n = 0
   · simp only [pullFrequencies, hn, ↓reduceIte]
     infer_instance
@@ -329,11 +328,10 @@ $$
 \mathbb{E}[r_n] = \frac{\mathbb{E}[R_n]}{n},
 $$
 
-where $R_n$ is the cumulative regret of the history of the first $n$ rounds; for reward laws with
-finite means, $\mathbb{E}[R_n]$ is the regret of $\pi$ over $n$ rounds. It holds because, given
-the history, the expected gap of the recommendation is
-$\sum_i \frac{T_i(n)}{n} \Delta_i = \frac{R_n}{n}$. No assumption on the reward laws is needed for
-the first identity.
+where $R_n$ is the cumulative regret of the history of the first $n$ rounds. The expectation
+$\mathbb{E}[r_n]$ is taken under the joint law of the history of the first $n$ rounds and the
+recommendation, and $\mathbb{E}[R_n]$ under the canonical bandit model of $\pi$. No assumption on
+the reward laws is needed; an arm whose reward law has no finite mean has mean $0$.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 3, p. 6)][pure2011bubeck], which states it for rewards in
