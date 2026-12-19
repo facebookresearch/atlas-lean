@@ -8,13 +8,23 @@ Let $D_a=\{(x,y):(x-a)^2+y^2\le1\}$ for $a=1$ or $a=2$. The harmonic polynomials
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 - [Strong maximum principle for planar harmonic functions](eq-on-of-is-max-on-complex.md)
 - [Fermat's theorem at a local maximum](../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
+
+## Expansion
+
+A good expansion links:
+
+- The extrema of a harmonic function over a closed disk that is nonconstant on it are attained only on the boundary circle.
+- Parametrization of the circle $(x-a)^2+y^2=1$ by $(a+t,\pm\sqrt{1-t^2})$, $t\in[-1,1]$.
+- The unique maximizer of $(a+t)\sqrt{1-t^2}$ on $[-1,1]$, the root $c_a$ of $2t^2+at-1=0$ in $(-1,1)$.
+- The restriction of $x^2-y^2$ to the circle as a quadratic in $t$, with its maximum at $t=1$ and its minimum at $t=-a/2$.
+- Symmetry of $D_a$ under $(x,y)\mapsto(x,-y)$, which changes the sign of $xy$.
 
 ## Sources
 
