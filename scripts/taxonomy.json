@@ -27568,7 +27568,6 @@
   "WantedExt/Complexity/KeyTheorems/AMSubsetPi2Wanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Arthur–Merlin and Merlin–Arthur classes"},
   "WantedExt/Complexity/KeyTheorems/AlgebrizationWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Algebrization barrier"},
   "WantedExt/Complexity/KeyTheorems/BPPSubsetBQPWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
-  "WantedExt/Complexity/KeyTheorems/BPPSubsetPSPACEWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error probabilistic classes RP and BPP"},
   "WantedExt/Complexity/KeyTheorems/BQPSubsetPPWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/Complexity/KeyTheorems/BQPSubsetPSPACEWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/Complexity/KeyTheorems/BinaryMultigraphApproximateCountingWanted": {"to": "TheoryOfComputation/counting-complexity", "title": "Deterministic approximate counting in binary multigraphs"},
