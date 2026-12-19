@@ -1,6 +1,6 @@
 # The coordinate pairing on basis vectors
 
-For a module over a commutative semiring with a basis $(b_i)$ on an index type with decidable equality, the functional assigned by the basis-induced dual map to $b_i$ evaluates at $b_j$ to one when $i=j$ and zero otherwise.
+Let $(b_i)$ be a basis of a module $M$ over a commutative semiring $R$, with decidable equality on its index type. The basis-induced dual map (`Module.Basis.toDual`) sends a vector of $M$ to a linear functional on $M$ using its basis coordinates. For a basis vector $b_i$, that functional takes value one at $b_i$ and zero at $b_j$ for $j\ne i$.
 
 ## Idea
 
@@ -8,4 +8,4 @@ Testing on the basis isolates an individual coefficient. The identity matrix of 
 
 ## Statements
 
-- [The matrix of a basis-induced dual map](the-matrix-of-a-basis-induced-dual-map.md) (`Module.Basis.toDual_apply`)
+- [The matrix of a basis-induced dual map](the-matrix-of-a-basis-induced-dual-map.md)

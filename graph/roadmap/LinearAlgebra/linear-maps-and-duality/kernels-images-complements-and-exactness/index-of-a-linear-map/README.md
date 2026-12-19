@@ -8,4 +8,4 @@ In finite dimensions a failure of injectivity contributes positively, whereas a 
 
 ## Statements
 
-- [Kernel rank minus cokernel rank](kernel-rank-minus-cokernel-rank.md) (`LinearMap.index`)
+- [Kernel rank minus cokernel rank](kernel-rank-minus-cokernel-rank.md)

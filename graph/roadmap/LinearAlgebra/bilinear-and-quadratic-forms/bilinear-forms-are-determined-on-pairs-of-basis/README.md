@@ -8,7 +8,7 @@ Expand the first argument and then the second in the basis. Bilinearity expresse
 
 ## Statements
 
-- [An equality test on a basis](an-equality-test-on-a-basis.md) (`LinearMap.BilinForm.ext_basis`)
+- [An equality test on a basis](an-equality-test-on-a-basis.md)
 
 ## In Mathlib
 

@@ -8,4 +8,4 @@ Changing either representative changes the value by a pairing involving a discar
 
 ## Statements
 
-- [Pairings that vanish on discarded directions](pairings-that-vanish-on-discarded-directions.md) (`LinearMap.liftQ₂`)
+- [Pairings that vanish on discarded directions](pairings-that-vanish-on-discarded-directions.md)

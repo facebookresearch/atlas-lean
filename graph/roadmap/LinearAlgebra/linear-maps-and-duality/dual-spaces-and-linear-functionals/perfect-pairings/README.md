@@ -8,4 +8,4 @@ Nondegeneracy alone only separates vectors. Perfection also requires every scala
 
 ## Statements
 
-- [Both induced maps to the dual are bijections](both-induced-maps-to-the-dual-are-bijections.md) (`LinearMap.IsPerfPair`)
+- [Both induced maps to the dual are bijections](both-induced-maps-to-the-dual-are-bijections.md)
