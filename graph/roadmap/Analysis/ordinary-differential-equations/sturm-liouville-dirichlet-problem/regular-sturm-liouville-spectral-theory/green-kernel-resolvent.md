@@ -25,7 +25,9 @@ is the inverse of $L-zI:D(L)\to H_0$: it maps $H_0$ onto $D(L)$, with $(L-zI)R_z
 
 ## Expansion
 
-Attach the Lagrange identity and its endpoint boundary terms used to verify the inverse formula (Teschl, §5.4, (5.56)–(5.57) and (5.69), pp. 157, 159).
+- Prove the Lagrange identity $\int_c^d g\,(Lf)\,r\,dx=W_c(g,f)-W_d(g,f)+\int_c^d(Lg)\,f\,r\,dx$ for $f,g\in C^2([a,b],\mathbb C)$ and $a\le c<d\le b$, where $W_x(g,f)=g(x)\,p(x)f'(x)-p(x)g'(x)\,f(x)$ (Teschl, 2012, §5.4, (5.56), pp. 156–157).
+- Prove that $W_a(u_a(z),f)=-\mathrm{BC}_a(f)$ for $f\in C^2([a,b],\mathbb C)$ (used without proof in Teschl, 2012, §5.4, proof of (5.69), p. 159).
+- Prove that $W_b(u_b(z),f)=-\mathrm{BC}_b(f)$ for $f\in C^2([a,b],\mathbb C)$ (used without proof in Teschl, 2012, §5.4, proof of (5.69), p. 159).
 
 ## Sources
 
