@@ -35,3 +35,12 @@ example :
     h.2.1.trans info, h.2.2.trans info⟩
   change (((5 : ℕ).choose 2 : ℝ) * W p 2) = 10 * W p 2
   norm_num [Nat.choose]
+
+-- The same value through the Fisher-information definition under counting measure.
+example : MathlibExt.Probability.Statistics.FisherInformation.fisherInformation
+    (MeasureTheory.Measure.count : MeasureTheory.Measure (Fin 6))
+    (fun (t : ℝ) (k : Fin 6) => ((5 : ℕ).choose k : ℝ) * (t ^ (k : ℕ) * (1 - t) ^ (5 - (k : ℕ))))
+    (1 / 4) = 80 / 3 := by
+  rw [(InformationTheory.binomial_count_fisherInformation 5 (1 / 4) (by norm_num)
+    (by norm_num)).2]
+  norm_num

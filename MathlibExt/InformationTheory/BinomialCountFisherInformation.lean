@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Nat.Choose.Sum
+public import MathlibExt.Probability.Statistics.FisherInformation
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import MathlibExt.Probability.Distributions.BinomialMoments
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -147,5 +149,45 @@ theorem binomial_count_fisher_information (n : ℕ) (p : ℝ)
         have hkn : k ≤ n := Nat.lt_succ_iff.mp (mem_range.mp hk)
         rw [(scores k hkn).2]
       _ = _ := hs
+
+-- A positive differentiable mass turns `(m')² / m` into `m · (log m)'²`.
+private lemma sq_deriv_div_eq {m : ℝ → ℝ} {p : ℝ} (hd : DifferentiableAt ℝ m p)
+    (h : m p ≠ 0) : deriv m p ^ 2 / m p = m p * deriv (fun t => Real.log (m t)) p ^ 2 := by
+  rw [deriv.log hd h]; field_simp
+
+/-- **Fisher information of a Bernoulli sample and of its success count.**
+
+Let $n$ be a natural number and $0 < p < 1$. Under counting measure on the subsets $S$ of
+`Fin n`, the family of masses $t^{|S|}(1-t)^{n-|S|}$ has Fisher information
+(`FisherInformation.fisherInformation`) $n/(p(1-p))$ at $p$. Under counting measure on
+`Fin (n + 1)`, the family of masses $\binom nk t^k(1-t)^{n-k}$ also has Fisher information
+$n/(p(1-p))$ at $p$.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part VI, Exercise VI.7(b), p. 663, asks to compare the Fisher information
+in a Bernoulli sample and its binomial success count. Both values are computed here for
+parameters strictly between zero and one.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+theorem binomial_count_fisherInformation (n : ℕ) (p : ℝ) (hp : 0 < p) (hp' : p < 1) :
+    MathlibExt.Probability.Statistics.FisherInformation.fisherInformation
+        (Measure.count : Measure (Finset (Fin n)))
+        (fun t S => t ^ S.card * (1 - t) ^ (n - S.card)) p = (n : ℝ) / (p * (1 - p)) ∧
+    MathlibExt.Probability.Statistics.FisherInformation.fisherInformation
+        (Measure.count : Measure (Fin (n + 1)))
+        (fun t k => (n.choose k : ℝ) * (t ^ (k : ℕ) * (1 - t) ^ (n - k))) p =
+      (n : ℝ) / (p * (1 - p)) := by
+  have h := binomial_count_fisher_information n p hp hp'
+  dsimp only at h
+  obtain ⟨-, h1, h2⟩ := h
+  have hq : 0 < 1 - p := sub_pos.mpr hp'
+  simp only [MathlibExt.Probability.Statistics.FisherInformation.fisherInformation,
+    integral_count]
+  constructor
+  · rw [← h1]
+    refine sum_congr rfl fun S _ => sq_deriv_div_eq (by fun_prop) (by positivity)
+  · rw [← h2, ← Fin.sum_univ_eq_sum_range]
+    refine sum_congr rfl fun k _ => sq_deriv_div_eq (by fun_prop) ?_
+    have hc : 0 < (n.choose k : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos (Nat.lt_succ_iff.mp k.isLt))
+    positivity
 
 end InformationTheory
