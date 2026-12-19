@@ -59,12 +59,15 @@ private lemma nonprincipal_P : ¬P.IsPrincipal := by
   have bad : (1:A) ∈ RingHom.ker v := le (ht ▸ Submodule.mem_top)
   simp at bad
 
-/-- **Two copies of a nonprincipal ramified ideal have an explicit basis.**
-In $A=\mathbb Z[\sqrt{-5}]$ put $g=1+\sqrt{-5}$ and $h=1-\sqrt{-5}$.
-The ideal $P=(2,g)$ is nonprincipal, but $P\oplus P$ is free: its two columns can
-be taken to be $(2,h)$ and $(g,4)$, whose determinant is $8-gh=2$.
+-- Background, not proved here: `P` is the prime of `A` above `2`, which ramifies, `P^2=(2)`.
+-- The two columns have determinant `8-gh=2`.
+/-- **Two copies of a nonprincipal ideal over two have an explicit basis.**
+In $A=\mathbb Z[\sqrt{-5}]$ put $g=1+\sqrt{-5}$ and $h=1-\sqrt{-5}$, and let $P=(2,g)$.
+Then $P$ is not principal, and there is an $A$-linear equivalence $e:A\times A\to P\times P$
+with $e(x,y)=(2x+gy,\ hx+4y)$ for all $x,y\in A$; so $P\times P$ is free with basis
+$e(1,0)=(2,h)$ and $e(0,1)=(g,4)$.
 
-Source: Keith Conrad, [*Ideal classes and relative integers*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/relativeintandidealclasses.pdf), Example 9, pp. 3–4, states the nonprincipality of $P$ and freeness of its double. The displayed basis and determinant are derived here. -/
+Source: Keith Conrad, [*Ideal classes and relative integers*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/relativeintandidealclasses.pdf), Example 9, pp. 3–4, states the nonprincipality of $P$ and freeness of its double. The explicit basis is derived here. -/
 public theorem minus_five_ramified_ideal_double_basis :
     let A := Zsqrtd (-5); let g : A := ⟨1,1⟩; let h : A := ⟨1,-1⟩
     let P : Ideal A := Ideal.span {2,g}
