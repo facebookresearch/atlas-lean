@@ -1,7 +1,7 @@
 # The Deligne–Serre theorem on modular forms of weight one
 
 The proof of
-[Galois representations attached to weight-one eigenforms (Deligne–Serre)](../../../not-yet-classified/exists-galois-rep-trace-det-frob-of-weig.md),
+[Galois representations attached to weight-one eigenforms (Deligne–Serre)](../exists-galois-rep-trace-det-frob-of-weig.md),
 following §§5–8 of P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974),
 507–530 ([doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277)). For a cusp form $f$ of type $(1, \varepsilon)$
 on $\Gamma_0(N)$ that is an eigenvector of the $T_p$, $p \nmid N$, a bound of Rankin for the mean square of the

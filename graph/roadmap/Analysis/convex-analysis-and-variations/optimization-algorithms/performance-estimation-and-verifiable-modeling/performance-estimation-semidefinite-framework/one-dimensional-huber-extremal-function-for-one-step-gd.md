@@ -32,7 +32,7 @@ $$
 ## Proof depends on
 
 - [The class of smooth strongly convex functions](../function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
-- [Convexity is monotonicity of the gradient](../../../first-order-conditions-for-convexity/convex-iff-monotone-gradient.md)
+- [Convexity is monotonicity of the gradient](../../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/convex-iff-monotone-gradient.md)
 - [Dual sum-of-squares certificate for one-step gradient descent](one-step-gradient-descent-pep-dual-certificate.md)
 
 ## Sources
