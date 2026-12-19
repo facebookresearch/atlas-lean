@@ -1,6 +1,6 @@
 # Tensor products of module presheaves
 
-Take the commutative ring sections and both module carriers in the same universe $u$. For a presheaf of commutative rings $R$, the tensor of two $R$-module presheaves has values $M(U)\otimes_{R(U)} N(U)$. Restriction on a pure tensor restricts its two factors to the new object and tensors them there.
+Fix a category $C$, a presheaf of commutative rings $R$ on $C$, and two presheaves $M,N$ of $R$-modules. The ring and module carriers lie in the same universe $u$. At each object $U$, their tensor has value $M(U)\otimes_{R(U)}N(U)$. Along an arrow $V\to U$, it restricts a pure tensor by restricting its two factors and tensoring them over $R(V)$.
 
 ## Idea
 
