@@ -119,9 +119,15 @@ private lemma values :
   all_goals ring_nf
 
 /-- **The signed Gauss table of the four characters modulo eight.**
-In order of their values on $1,3,5,7$, the four rows are $++++,+-+-,+--+,++--$. The last
-two are primitive and have Gauss sums $\sqrt8,i\sqrt8$; the first two sums vanish. At
-frequency two the second row has Gauss sum $4i$ despite vanishing at the argument two.
+There is an enumeration $\chi_0,\chi_1,\chi_2,\chi_3$ of the four complex Dirichlet characters
+modulo $8$ such that each $\chi_j$ vanishes on the even residues and takes the values
+$++++,\ +-+-,\ +--+,\ ++--$ on $1,3,5,7$, in that order. Moreover, $\chi_0$ is the
+principal character, $\chi_1(a)=\chi_4(a \bmod 4)$, $\chi_2=\chi_8$ and $\chi_3=\chi_8'$
+(Mathlib's `ZMod.χ₄`, `ZMod.χ₈` and `ZMod.χ₈'`, with integer values cast to $\mathbb{C}$).
+Exactly $\chi_2$ and $\chi_3$ are primitive. Writing
+$G_k(\chi)=\sum_{a \bmod 8}\chi(a)\,e^{2\pi i k a/8}$, the Gauss sums at frequency one are
+$G_1(\chi_0)=G_1(\chi_1)=0$, $G_1(\chi_2)=\sqrt8$ and $G_1(\chi_3)=i\sqrt8$, and at
+frequency two $G_2(\chi_1)=4i$.
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
 Examples 3.4 and 3.11, pp. 5, 7. -/
@@ -129,14 +135,29 @@ public theorem mod_eight_character_gauss_table : ∃ c : Fin 4 ≃ DirichletChar
     (∀ j : Fin 4, ∀ a : ZMod 8, c j a =
       (((![![0,1,0,1,0,1,0,1], ![0,1,0,-1,0,1,0,-1], ![0,1,0,-1,0,-1,0,1],
         ![0,1,0,1,0,-1,0,-1]] : Fin 4 → Fin 8 → ℤ) j a : ℤ) : ℂ)) ∧
+    c 0 = 1 ∧
+    (∀ a : ZMod 8, c 1 a = (ZMod.χ₄ (ZMod.castHom (by decide : 4 ∣ 8) (ZMod 4) a) : ℂ)) ∧
+    (∀ a : ZMod 8, c 2 a = (ZMod.χ₈ a : ℂ)) ∧
+    (∀ a : ZMod 8, c 3 a = (ZMod.χ₈' a : ℂ)) ∧
     (∀ j : Fin 4, (c j).IsPrimitive ↔ 2 ≤ j.val) ∧
     (∀ j : Fin 4, gaussSum (c j) ZMod.stdAddChar =
       (![0, 0, (Real.sqrt 8 : ℂ), Real.sqrt 8 * I] : Fin 4 → ℂ) j) ∧
     gaussSum (c 1) (ZMod.stdAddChar.mulShift (2 : ZMod 8)) = 4 * I := by
   classical
   let equiv := Equiv.ofBijective ch classif
-  refine ⟨equiv,?_,primitive,?_,values.2.2.2.2⟩
+  refine ⟨equiv,?_,?_,?_,?_,?_,primitive,?_,values.2.2.2.2⟩
   · intro i a; change ((row i a:ℤ):ℂ)=_; rfl
+  · refine MulChar.ext fun u => ?_
+    change ((row 0 u:ℤ):ℂ)=_
+    rw [MulChar.one_apply_coe, (show ∀ v : (ZMod 8)ˣ, row 0 v=1 by decide +kernel) u]
+    norm_num
+  · intro a; change ((row 1 a:ℤ):ℂ)=_
+    rw [(show ∀ b : ZMod 8, row 1 b=ZMod.χ₄ (ZMod.castHom (by decide : 4 ∣ 8) (ZMod 4) b) by
+      decide +kernel) a]
+  · intro a; change ((row 2 a:ℤ):ℂ)=_
+    rw [(show ∀ b : ZMod 8, row 2 b=ZMod.χ₈ b by decide +kernel) a]
+  · intro a; change ((row 3 a:ℤ):ℂ)=_
+    rw [(show ∀ b : ZMod 8, row 3 b=ZMod.χ₈' b by decide +kernel) a]
   · intro i; change gaussSum (ch i) _=_; fin_cases i
     exacts [values.1,values.2.1,values.2.2.1,values.2.2.2.1]
 
