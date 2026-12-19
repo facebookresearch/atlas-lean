@@ -17,7 +17,8 @@ namespace InformationTheory.SensorDesign
 
 variable {I S : Type*} [Fintype I] [DecidableEq I] [DecidableEq S]
 
-/-- Chance that every sensor in a named subset succeeds under a latent mixture. -/
+/-- For real rates `p` and weights `w` on the target `none` and the rivals `some i`, and a finite
+sensor set `D`, the sum over components `i` of `w i * ∏ s ∈ D, p i s`. -/
 @[expose] public noncomputable def moment (p : Option I → S → ℝ) (w : Option I → ℝ)
     (D : Finset S) :=
   ∑ i, w i * ∏ s ∈ D, p i s
@@ -95,7 +96,10 @@ private theorem splitMass (p : Option I → S → ℝ) (w : Option I → ℝ) (n
       simp [moment,add_mul,Finset.sum_add_distrib], zero,add_zero]
   · intro e; have eq : h none+w none=h none := (div_left_inj₀ mp.ne').mp e; exact nw (by linarith)
 
-/-- Every rate table satisfying the design promises uniquely determines the target mass. -/
+/-- For every rate table `p` with values in [0, 1] such that each rival's rate differs from the
+target's on every sensor of its menu `t i`, any two strictly positive probability vectors `u`
+and `v` on the target and the rivals with `moment p u D = moment p v D` for every finite sensor
+set `D` satisfy `u none = v none`. -/
 @[expose] public def isolates (t : I → Finset S) : Prop := ∀ p : Option I → S → ℝ,
   (∀ i s, p i s ∈ Set.Icc (0:ℝ) 1) → (∀ i, ∀ s ∈ t i, p none s ≠ p (some i) s) →
   ∀ u v, law u → law v → (∀ D, moment p u D=moment p v D) → u none=v none
