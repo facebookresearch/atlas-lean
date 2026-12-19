@@ -33,3 +33,5 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 - [Weight-multiplicity identity for a tensor product](tensor-weight-multiplicity-identity.md)
 - [The simple coroots form a basis](simple-coroot-basis.md)
 - [Fundamental weights](fundamental-weights.md)
+- [The weight lattice in fundamental-weight coordinates](weight-lattice-coordinates.md)
+- [The root lattice in fundamental-weight coordinates](root-lattice-coordinates.md)
