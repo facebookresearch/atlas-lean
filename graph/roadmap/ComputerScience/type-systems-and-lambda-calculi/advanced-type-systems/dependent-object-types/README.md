@@ -17,4 +17,5 @@ The calculus $D_{<:}$, a syntactic subset of the dependent object types (DOT) ca
 - [The normal form of D<: subtyping derives the same judgments as D<:](normal-form-of-d-sub-subtyping-is-equivalent.md)
 - [The translation into D<: reflects subtyping](translation-into-d-sub-reflects-subtyping.md)
 - [Subtyping in D<: is undecidable](subtyping-in-d-sub-is-undecidable.md)
-- [Typing in D<: is undecidable](typing-in-d-sub-is-undecidable.md)
+- [Tag typing in D<: reflects arrow-free F-sub subtyping](tag-typing-reflects-subtyping.md)
+- [Undecidability of type checking in D<:](type-checking-undecidability.md)
