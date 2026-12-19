@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.Data.Fintype.Pi
+public import MathlibExt.InformationTheory.MethodOfTypes
 import Mathlib.Analysis.Convex.Jensen
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
@@ -17,7 +18,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Linarith
 
 namespace InformationTheory
-open Real Finset
+open Real Finset MathlibExt.InformationTheory.MethodOfTypes
 variable {A : Type*} [Fintype A] [DecidableEq A]
 
 private def N {n : ℕ} (w : Fin n → A) (a : A) : ℝ := ∑ i, if w i=a then 1 else 0
@@ -69,12 +70,36 @@ private lemma del_mean (p : A → ℝ) (pn : ∑ a, p a = 1) (n : ℕ) (j : Fin 
   simp only [Fin.insertNthEquiv_apply,Fin.removeNth_insertNth,prob,mul_assoc,
     ←mul_sum,←sum_mul,pn,one_mul]
 
+omit [Fintype A] in
+private lemma empirical_seqType_eq {n : ℕ} (w : Fin n → A) (a : A) :
+    empirical (seqType w) a = N w a / (n:ℝ) := by
+  rw [empirical, count_seqType, Fintype.card_subtype]
+  simp [N, Finset.sum_boole]
+
+/-- **Expected plug-in entropy.** For a weight function `p` on a finite alphabet and a sample
+size `n`, the sum over all words `w` of length `n` of `∏ᵢ p (wᵢ)` times the Shannon entropy in
+nats of the empirical distribution of `w`, that is, `∑ₐ negMulLog (empirical (seqType w) a)`,
+where `empirical (seqType w) a` is the number of positions of `w` holding `a`, divided by `n`;
+unobserved letters contribute `negMulLog 0 = 0`. When `p` is a probability vector, this is the
+expected plug-in entropy of `n` independent draws from `p`. For `n = 0` it is `0`.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §13.4, pp. 251–252.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+@[expose] public noncomputable def expectedEmpiricalEntropy (p : A → ℝ) (n : ℕ) : ℝ :=
+  ∑ w : Fin n → A, (∏ i, p (w i)) * ∑ a, negMulLog (empirical (seqType w) a)
+
+private lemma expectedEmpiricalEntropy_eq (p : A → ℝ) (n : ℕ) :
+    expectedEmpiricalEntropy p n = ∑ w : Fin n → A, wt p w * hword w := by
+  simp only [expectedEmpiricalEntropy, hword, wt, empirical_seqType_eq]
+
+-- The proof compares each longer word to all of its single-deletion subwords, before averaging
+-- over words.
 /-- **The expected plug-in entropy increases strictly with sample size for a nonconstant source.**
-Draw independent letters from a common finite-alphabet law and compute Shannon entropy in
-nats from the empirical frequencies, counting unobserved letters as zero. Adding one more
-sample cannot reduce the expected estimate. For every positive sample size the increase is
-strict if two different letters have positive mass. The proof compares each longer word to
-all of its single-deletion subwords, before averaging over words.
+Let `p` be a probability vector on a finite alphabet (nonnegative entries summing to `1`), and
+let `expectedEmpiricalEntropy p n` be the expected Shannon entropy in nats of the empirical
+distribution of `n` independent draws from `p`. For sample sizes `n ≥ 1` it is monotone in `n`,
+and it is strictly increasing in `n ≥ 1` if two different letters have positive mass under `p`.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §13.4, (13.21) and Lemma 13.2, pp. 251–252, analyze the bias and its
@@ -82,12 +107,14 @@ first-order asymptotic through the empirical divergence. Finite-sample monotonic
 strict increase under nondegeneracy are derived here, without requiring full support.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem empirical_entropy_monotonicity (p : A → ℝ) (hp : ∀ a, 0 ≤ p a) (pn : ∑ a, p a = 1) :
-    let E := fun n : ℕ => ∑ w : Fin n → A, (∏ i,p (w i))*∑ a,negMulLog
-      ((∑ i, if w i=a then (1:ℝ) else 0)/(n:ℝ))
-    Monotone (fun n : ℕ => E (n + 1)) ∧
-      ((∃ a b, a≠b ∧ 0<p a ∧ 0<p b) → StrictMono (fun n : ℕ => E (n + 1))) := by
+    Monotone (fun n : ℕ => expectedEmpiricalEntropy p (n + 1)) ∧
+      ((∃ a b, a≠b ∧ 0<p a ∧ 0<p b) →
+        StrictMono (fun n : ℕ => expectedEmpiricalEntropy p (n + 1))) := by
   classical
-  intro E
+  let E := fun n : ℕ => ∑ w : Fin n → A, wt p w * hword w
+  suffices h : Monotone (fun n : ℕ => E (n + 1)) ∧
+      ((∃ a b, a≠b ∧ 0<p a ∧ 0<p b) → StrictMono (fun n : ℕ => E (n + 1))) by
+    simpa only [E, ← expectedEmpiricalEntropy_eq] using h
   have step (n : ℕ) (hn : 0 < n) : E n ≤ E (n + 1) ∧
       ((∃ a b, a≠b ∧ 0<p a ∧ 0<p b) → E n < E (n + 1)) := by
     let L := fun w : Fin (n + 1) → A => (∑ j : Fin (n + 1),hword (j.removeNth w))/((n:ℝ)+1)
