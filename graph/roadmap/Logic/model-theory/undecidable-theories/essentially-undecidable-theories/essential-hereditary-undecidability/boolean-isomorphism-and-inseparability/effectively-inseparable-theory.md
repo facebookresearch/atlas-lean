@@ -1,6 +1,6 @@
 # Effectively inseparable theory
 
-Let $U$ be a [consistent](../../../../../first-order-logic/g-del-s-completeness-theorem/consistent.md) recursively enumerable first-order theory in a finite signature $L$ (with axiom codes [recognizable by a multi-stack machine](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md), under a bijective computable coding of $L$-sentences by natural numbers). Write $U_{\mathfrak{p}} = \{\ulcorner \varphi \urcorner \mid U \vdash \varphi\}$ and $U_{\mathfrak{r}} = \{\ulcorner \varphi \urcorner \mid U \vdash \neg \varphi\}$ for the sets of codes of theorems and refutable sentences of $U$ under classical first-order [provability](../../../../../first-order-logic/first-order-natural-deduction/provable.md). The theory $U$ is *effectively inseparable* when $U_{\mathfrak{p}}$ and $U_{\mathfrak{r}}$ are [effectively inseparable sets](../../../../../propositional-logic/undecidable-substructural-calculi/commutative-action-logic/effectively-inseparable-sets.md) (with respect to the enumeration $(W_u)_{u \in \mathbb{N}}$ fixed on that page).
+Let $U$ be a [consistent](../../../../../first-order-logic/g-del-s-completeness-theorem/consistent.md) recursively enumerable first-order theory in a finite signature $L$ (with axiom codes [recognizable by a multi-stack machine](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md), under a bijective computable coding of $L$-sentences by natural numbers). Write $U_{\mathfrak{p}} = \{\ulcorner \varphi \urcorner \mid U \vdash \varphi\}$ and $U_{\mathfrak{r}} = \{\ulcorner \varphi \urcorner \mid U \vdash \neg \varphi\}$ for the sets of codes of theorems and refutable sentences of $U$ under classical first-order [provability](../../../../../first-order-logic/first-order-natural-deduction/provable.md). The theory $U$ is *effectively inseparable* when $U_{\mathfrak{p}}$ and $U_{\mathfrak{r}}$ are [effectively inseparable sets](../../../../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/commutative-action-logic/effectively-inseparable-sets.md) (with respect to the enumeration $(W_u)_{u \in \mathbb{N}}$ fixed on that page).
 
 The definition applies to consistent recursively enumerable theories, as in Section 2.4 of the source.
 
@@ -13,7 +13,7 @@ The source's claims beyond the statement above. Visser notes that the partial re
 - [Provability from a set of formulas](../../../../../first-order-logic/first-order-natural-deduction/provable.md)
 - [Consistent set of formulas](../../../../../first-order-logic/g-del-s-completeness-theorem/consistent.md)
 - [Recognizability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [Effectively inseparable sets](../../../../../propositional-logic/undecidable-substructural-calculi/commutative-action-logic/effectively-inseparable-sets.md)
+- [Effectively inseparable sets](../../../../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/undecidable-substructural-calculi/commutative-action-logic/effectively-inseparable-sets.md)
 
 ## Proof depends on
 
