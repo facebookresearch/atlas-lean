@@ -17,7 +17,6 @@ The vanishing ideal of a finite set of distinct rational points over a field nee
 ## Related results
 
 - [Generator minus its representation in a monomial basis](../interpolation-defect.md) starts from a chosen monomial basis; the fiber construction determines the lexicographic basis from the points.
-- [The coordinate polynomials form a Gröbner basis for every monomial order](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/universal-groebner-basis.md) and [Generators of the multiset-grid ideal and its unique bounded remainder](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/generators-and-normal-form.md) concern Cartesian multiset grids. Here the points are distinct and need not form a product, and the variable order is fixed.
 
 ## Sources
 

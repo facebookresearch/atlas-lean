@@ -10,7 +10,6 @@ form a $k$-vector space basis of $k[X_1,\ldots,X_n]/I(A)$. Thus in dimension $n>
 
 - [The staircase assigned to a finite set of rational points](fiber-recursion.md)
 - [Monomial order](../../gr-bner-bases/monomial-order.md)
-- [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 
 ## Proof depends on
@@ -19,8 +18,11 @@ form a $k$-vector space basis of $k[X_1,\ldots,X_n]/I(A)$. Thus in dimension $n>
 - [Finite exponent staircases and their outside corners](staircases-and-corners.md)
 - [Division algorithm for multivariate polynomials](../../gr-bner-bases/division-algorithm.md)
 - [Ideal membership by remainder zero](../../gr-bner-bases/mem-iff-remainder-eq-zero.md)
+- [Adding staircases by summing column heights](adding-columns.md), with the fiber recursion, for the count $|D(A)|=|A|$.
+- [Distinct maximal ideals are comaximal](../../../commutative-rings/operations-on-ideals/distinct-maximal-ideals-are-comaximal.md), for the maximal ideals of the distinct points of $A$.
+- [Chinese remainder theorem for pairwise comaximal ideals](../../../commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md), for $\dim_k k[X_1,\ldots,X_n]/I(A)=|A|$: evaluation at the points of $A$ is onto $k^A$.
 
-The corner relations are starting points for Lederer’s induction, not an assumption that the interpolants already form a Gröbner basis; the leading-term result of Theorem 1 is needed before applying the standard-monomial basis argument.
+The corner relations, multiplied by monomials and combined with the translate description of the complement of $D(A)$, show that every exponent outside $D(A)$ is the leading monomial of an element of $I(A)$; the division algorithm then shows that the classes of $X^\alpha$ with $\alpha\in D(A)$ span the quotient. They are linearly independent, and $D(A)$ is exactly the set of standard exponents, because both counts equal $|A|$.
 
 ## Expansion
 
@@ -29,8 +31,6 @@ Identify the recursively determined staircase with the quotient basis using Lede
 ## Related results
 
 - [Generator minus its representation in a monomial basis](../interpolation-defect.md)
-- [Generators of the multiset-grid ideal and its unique bounded remainder](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/generators-and-normal-form.md)
-- [The coordinate polynomials form a Gröbner basis for every monomial order](https://github.com/facebookresearch/atlas-lean/blob/5c9784419f7b8de38ad50545c8421d8f6928be27/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/vanishing-ideals-of-cartesian-multiset-grids/universal-groebner-basis.md)
 
 ## Sources
 
