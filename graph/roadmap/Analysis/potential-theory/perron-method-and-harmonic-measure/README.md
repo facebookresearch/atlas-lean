@@ -1,6 +1,7 @@
 # Perron method and harmonic measure
 
 - [Superharmonic functions](is-superharmonic-on.md)
+- [Boundary histograms from extremal disc temperatures](boundary-histograms-from-extremal-disc-temperatures.md)
 - [Upper Perron solution](upper-perron-solution.md)
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 - [Comparison of subharmonic and harmonic functions](subharmonic-comparison-with-harmonic-functions.md)
