@@ -17,3 +17,4 @@
 - [Continuous semimartingales, Burkholder–Davis–Gundy inequalities, and Girsanov theory](continuous-semimartingales-bdg-and-girsanov/README.md)
 - [Feynman–Kac representation, Stroock–Varadhan martingale problems, and SDE duality](feynman-kac-and-stroock-varadhan/README.md)
 - [Malliavin calculus and the rough-path SDE bridge](malliavin-calculus-and-rough-sdes/README.md)
+- [Diagonal concentration of a path-law product forces a common Dirac mass](diagonal-concentration-of-path-law-product.md)
