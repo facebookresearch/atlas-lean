@@ -1,4 +1,4 @@
-# The prefix $x_k(0:n)$
+# The prefix $x_k[0:n)$
 
 For natural numbers $k$ and $n$, let $\tau_k$ be the
 substitution $k \mapsto k\,1$, $i \mapsto i + 1$ for $i \ne k$, applied letter by letter to

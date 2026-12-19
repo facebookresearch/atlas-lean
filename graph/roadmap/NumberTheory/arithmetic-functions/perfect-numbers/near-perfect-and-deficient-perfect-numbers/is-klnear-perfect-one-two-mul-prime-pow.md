@@ -1,4 +1,4 @@
-# The only $(1,\ell)$-near-perfect number of the form $2p^a$ is $18$
+# The only $[1,\ell]$-near-perfect number of the form $2p^a$ is $18$
 
 For natural numbers
 $\ell$ and $n$, say that $n$ is $[1,\ell]$-near-perfect when some divisor $d$ of $n$ with $d < n$
