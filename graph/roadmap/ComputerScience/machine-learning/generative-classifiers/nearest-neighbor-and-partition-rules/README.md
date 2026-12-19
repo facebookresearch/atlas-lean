@@ -11,3 +11,7 @@ Universal consistency of local averaging classifiers (Stone, k-NN, kernel and hi
 - [Strong universal consistency of the k-nearest-neighbor rule](strong-universal-consistency-of-k-nearest-neighbors.md)
 - [Strong universal consistency of the moving-window kernel classifier](strong-consistency-of-kernel-classification-rule.md)
 - [Universal Bayes consistency in metric spaces via nearest-neighbor compression](universal-bayes-consistency-in-metric-spaces.md)
+- [Two-index nearest-neighbor sample compression](two-index-nearest-neighbor-sample-compression.md)
+- [Agnostic generalization bound for two-index nearest-neighbor compression](agnostic-two-index-compression-bound.md)
+- [OptiNet scale selection for nearest-neighbor classification](optinet-scale-selection.md)
+- [Fixed-radius missing mass of a sample](fixed-radius-missing-mass.md)

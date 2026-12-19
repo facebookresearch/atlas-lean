@@ -10,15 +10,20 @@ A nearest-neighbor sample-compression rule is strongly universally Bayes consist
 
 ## Expansion
 
-Define sample-compression schemes and their generalization bounds, and the 1-NN classifier on a $\gamma$-net of the sample with majority labels. Prove a compression-based bound for the net classifier's risk and select the scale $\gamma$ by minimizing the bound. Show approximation: for every distribution on a separable set and every $\varepsilon$, some scale gives a net classifier with risk within $\varepsilon$ of $L^*$. For part 2 use a measurable-cardinal argument; for part 3 exhibit the Preiss-type construction where Lebesgue differentiation fails.
+
+The compression and OptiNet pages specify how to encode the relabeled net and choose its scale. The bound page states the uniform risk guarantee and its sublinear-size limit; the missing-mass page defines the coverage term used in the consistency proof. To finish the proof, develop the compression-bound argument, control the missing mass and fixed-scale net size, and use Lipschitz approximation to obtain a fixed-scale candidate whose bound is near Bayes risk, then pass to the selected scale and almost-sure convergence. The measurable-cardinal necessity argument and the Preiss-type counterexample for k-NN also remain.
 
 ## Depends on
 
 - [Littlestone-Warmuth compression bound in the realizable setting](../../pac-learning/sample-compression-schemes/realizable-compression-bound.md)
+- [Two-index nearest-neighbor sample compression](two-index-nearest-neighbor-sample-compression.md)
+- [OptiNet scale selection for nearest-neighbor classification](optinet-scale-selection.md)
 
 ## Proof depends on
 
 - [Littlestone-Warmuth compression bound in the realizable setting](../../pac-learning/sample-compression-schemes/realizable-compression-bound.md)
+- [Agnostic generalization bound for two-index nearest-neighbor compression](agnostic-two-index-compression-bound.md)
+- [Fixed-radius missing mass of a sample](fixed-radius-missing-mass.md)
 
 ## Sources
 
