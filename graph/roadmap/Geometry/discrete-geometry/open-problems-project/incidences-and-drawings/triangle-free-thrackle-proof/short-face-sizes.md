@@ -14,10 +14,7 @@ Let $G$ be a finite simple, $2$-connected, triangle-free graph on $n>3$ vertices
 
 - [Faces of a parity embedding have even size](even-faces.md).
 - [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md): Proposition 1 identifies the short walks as cycles.
-
-## Expansion
-
-Record the exclusion of $4$-cycles in thrackles (Lovász–Pach–Szegedy, Lemma 2.1(i)) as the remaining forbidden-cycle prerequisite.
+- [A thrackleable graph contains no four-cycle](../thrackles-have-no-four-cycle.md): Lemma 2.1(i) excludes size $4$, the remaining even size below $6$.
 
 ## Sources
 
