@@ -9,7 +9,7 @@ Then $f$ is reducible in $\mathbb Z[[X]]$ **if and only if** it is reducible in 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), with the same polynomial viewed over the integers and over the $p$-adic integers.
-- [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for the coefficients of the polynomial factors.
+- [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md), for the coefficients of the polynomial factors.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md), for factorization into nonunits. An integer formal power series is a unit exactly when its constant term is $1$ or $-1$ (Birmajer–Gil–Weiner, §2(i), p. 2).
 
 ## Proof depends on

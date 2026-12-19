@@ -22,8 +22,7 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 - [Modular curves and Hecke operators of level $N$](modular-curves-and-hecke-operators-of-level-n/README.md)
 - [The Dedekind eta function and eta products](dedekind-eta-function-and-eta-products/README.md)
 - [Modular forms for cocompact groups](modular-form-eq-const-and-eq-zero-of-is.md)
-- [Sturm bound for arithmetic subgroups](sturm-bound-of-is-arithmetic.md)
-- [Sturm bound for Γ₀(N)](sturm-bound-gamma0.md)
+- [Sturm bounds for modular forms](sturm-bounds-for-modular-forms/README.md)
 - [Peaked exponents for Siegel units](exists-peaked-exponent.md)
 
 - [Automorphic forms on adelic GL₂](automorphic-forms-on-adelic-gl/README.md)
