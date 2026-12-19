@@ -55,11 +55,12 @@ private lemma delta (S T : Finset E) (w : E → ℝ) :
   rw [e₁] at a; rw [e₂] at b; linarith
 
 omit [Fintype E] in
-/-- **One adversarial table attains every pairwise loss.** On a finite set of indexed edges,
-fix a candidate crossing set and any competitor. Each price is independently bounded between
-its nominal weight and its scaled upper limit. The least possible advantage of the candidate
-is exactly the nominal cost of edges it alone cuts minus the scaled cost of those cut only by
-the competitor. The same stressed prices attain this value for *all* competitors.
+/-- **One adversarial table attains every pairwise loss.** Fix finite sets `S` (the
+candidate) and `T` (a competitor) of edge indices, nonnegative weights `w i ≥ 0` for every
+index, and a cap `γ ≥ 1`. Consider all price tables `p` with `w i ≤ p i ≤ γ * w i` for every
+index. The least value of `∑ i ∈ S, p i - ∑ i ∈ T, p i` over these tables exists and equals
+`∑ i ∈ S \ T, w i - γ * ∑ i ∈ T \ S, w i`. It is attained by the table `stress S w γ`, which
+does not depend on `T`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. The unweighted cut definition is
@@ -82,10 +83,11 @@ theorem worst (S T : Finset E) (w : E → ℝ) (hw : ∀ i, 0 ≤ w i) (γ : ℝ
     · exact sum_le_sum fun i _ ↦ (h i).2
 
 /-- **Exact stability certificate for a graph cut.** With nonnegative weights on finitely
-many edges and a scaling cap at least one, a cut stays optimal for every independent legal
-weight change precisely when each competitor's exclusive nominal weight, scaled by the cap,
-is at most the candidate's exclusive nominal weight. Ties count as optimal and complementary
-vertex colorings represent the same crossing set.
+many edges and a scaling cap `γ ≥ 1`, a cut stays optimal for every weight table `p` with
+`w i ≤ p i ≤ γ * w i` for every edge `i` (so no weight decreases) precisely when each
+competitor's exclusive nominal weight, scaled by the cap, is at most the candidate's exclusive
+nominal weight. Ties count as optimal and complementary vertex colorings represent the same
+crossing set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Computational Problem 2.38 asks
