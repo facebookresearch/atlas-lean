@@ -21,6 +21,7 @@ No algorithm decides, for a digitized quantum control problem with finitely many
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Diophantine equations as bosonic digitized control](diophantine-equations-as-bosonic-digitized-control.md)
 
 ## Remarks
 
@@ -30,8 +31,9 @@ The source further asserts that preparing a target state is uncomputable as well
 
 ## Expansion
 
-Applying the displacement $\hat{D}_l$ to a coherent state shifts its $l$-th amplitude by $1$, so a policy that uses $\hat{D}_l$ exactly $x_l$ times turns the vacuum into the coherent state $|x_1, \dots, x_n\rangle$, the order of the controls being irrelevant, and every policy produces a state of this form. Since $\hat{a}_l |\alpha_1, \dots, \alpha_n\rangle = \alpha_l |\alpha_1, \dots, \alpha_n\rangle$, the objective at that state is $-|D(x_1, \dots, x_n)|^2$, a nonpositive integer, which vanishes exactly at a solution and is otherwise at most $-1$; this gives both equivalences. By the Davis–Putnam–Robinson–Matiyasevich theorem every recursively enumerable set is Diophantine, so solvability of Diophantine equations in nonnegative integers is undecidable (Hilbert's tenth problem), because the halting set is recursively enumerable and not decidable. A good expansion adds and links pages for the two facts about multimode coherent states used here: they are eigenvectors of the annihilation operators, and the displacement $\hat{D}_l$ shifts the $l$-th amplitude by $1$. For the first, the single-mode coherent state of the pinned Physlib and its eigenvector property under the annihilation operator are a starting point.
+- Prove that for every policy $\mathbf{p}$ of the bosonic control problem, $J_{\hat O}(\mathbf{p})$ is a nonpositive integer (stated without proof in Bondar and Pechen, 2020, arXiv:1907.10082v2, paragraph on $\varepsilon$-accuracy after Theorem 1).
 
 ## Sources
 
 - D. I. Bondar and A. N. Pechen, "Uncomputability and complexity of quantum control", *Scientific Reports* 10, 2020, article 1195, doi:10.1038/s41598-019-56804-1; read in arXiv:1907.10082v2, whose numbering is used: the definition of digitized quantum control, Theorem 1 (the reduction of Diophantine equations to multimode coherent-state control) with the paragraph on $\varepsilon$-accuracy before it and the discussion after it, the section "Uncomputability and complexity of digitized quantum control", and Theorems 2 and 3 of the Methods section.
+- arXiv:1907.10082v2 (2020), read; published as D. I. Bondar and A. N. Pechen, *Scientific Reports* 10 (2020), article 1195.
