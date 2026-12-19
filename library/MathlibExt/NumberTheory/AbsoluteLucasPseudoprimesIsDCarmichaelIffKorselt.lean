@@ -17,8 +17,9 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Williams' Korselt criterion for $D$-Carmichael numbers
 
-An odd composite $n$ coprime to $D$ is a $D$-Carmichael number exactly when it is squarefree and
-$p - \left(\frac{D}{p}\right)$ divides $n - \left(\frac{D}{n}\right)$ for every prime $p \mid n$.
+Fix an integer $D$ congruent to $0$ or $1$ modulo $4$. An odd composite $n$ coprime to $D$ is a
+$D$-Carmichael number exactly when it is squarefree and $p - \left(\frac{D}{p}\right)$ divides
+$n - \left(\frac{D}{n}\right)$ for every prime $p \mid n$.
 
 The divisibility at each prime comes from the two-prime module. Modulo $p$, the quotient of the
 characteristic roots of every Lucas sequence of discriminant $D$ with $p \nmid Q$ has order

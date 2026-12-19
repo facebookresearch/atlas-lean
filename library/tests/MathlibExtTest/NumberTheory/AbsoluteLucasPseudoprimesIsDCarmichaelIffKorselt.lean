@@ -18,14 +18,12 @@ import Mathlib.Tactic.Simproc.Factors
 
 * For $D = 1$ every Jacobi symbol is $1$, and the criterion is Korselt's: the Carmichael number
   $561 = 3 \cdot 11 \cdot 17$ is a $1$-Carmichael number.
-* Ballot's example: $377 = 13 \cdot 29$ is not a $5$-Carmichael number, since
-  $\left(\frac{5}{377}\right) = -1$ and $29 - \left(\frac{5}{29}\right) = 28$ does not divide
-  $378$.
+* $377 = 13 \cdot 29$ is not a $5$-Carmichael number, since $\left(\frac{5}{377}\right) = -1$
+  and $29 - \left(\frac{5}{29}\right) = 28$ does not divide $378$.
 
 ## References
 
-* [C. Ballot, *On Absolute Lucas Pseudoprimes* (Theorem 1 and the example $n = 377$ after it,
-  p. 3)][ballot2026absolute]
+* [C. Ballot, *On Absolute Lucas Pseudoprimes* (Theorem 1, p. 3)][ballot2026absolute]
 -/
 
 namespace MathlibExtTest.NumberTheory.AbsoluteLucasPseudoprimesIsDCarmichaelIffKorselt
