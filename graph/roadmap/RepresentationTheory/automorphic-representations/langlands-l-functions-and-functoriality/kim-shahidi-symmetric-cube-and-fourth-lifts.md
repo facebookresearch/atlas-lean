@@ -14,7 +14,8 @@ Let $K$ be a number field and let $\pi = \bigotimes'_v \pi_v$ be a cuspidal auto
 
 ## Expansion
 
-Break into: (1) Kim–Shahidi functoriality of the Rankin–Selberg product $\mathrm{GL}_2 \times \mathrm{GL}_3 \to \mathrm{GL}_6$ using the exceptional group $E_6$ in the Langlands–Shahidi method and the $\mathrm{GL}_6$ converse theorem; (2) extraction of $\mathrm{Sym}^3(\pi)$ on $\mathrm{GL}_4$ from decomposing $\pi \boxtimes \mathrm{Sym}^2(\pi)$ as $\mathrm{Sym}^3(\pi) \boxplus (\pi \otimes \omega_\pi)$; (3) Kim's exterior-square transfer $\bigwedge^2 \colon \mathrm{GL}_4 \to \mathrm{GL}_6$ via $E_7$ and extraction of $\mathrm{Sym}^4(\pi)$ on $\mathrm{GL}_5$; (4) cuspidality criteria for $\mathrm{Sym}^3$ and $\mathrm{Sym}^4$ via Kim–Shahidi (Duke Math. J. 2002); and (5) applying Luo–Rudnick–Sarnak for $\mathrm{GL}_5$ to $\mathrm{Sym}^4(\pi)$ to obtain $3/26$, refined to $7/64$ by Kim–Sarnak (over $\mathbb{Q}$) and Blomer–Brumley (over general $K$).
+
+The [Kim–Shahidi tensor-product transfer from GL₂ × GL₃ to GL₆](kim-shahidi-gl2-gl3-tensor-product-transfer.md) now has a separate statement, including the local parameter at every place. The remaining steps are the Langlands–Shahidi and converse-theorem argument for that transfer, extraction of the symmetric cube using the symmetric-square lift, Kim’s exterior-square transfer and extraction of the symmetric fourth, the cuspidality criteria, and the derivation and refinement of the [Luo–Rudnick–Sarnak bound](luo-rudnick-sarnak-bounds-for-gln.md) in this setting.
 
 ## Depends on
 
@@ -29,6 +30,7 @@ Break into: (1) Kim–Shahidi functoriality of the Rankin–Selberg product $\ma
 - [Langlands–Shahidi method for meromorphic continuation of automorphic L-functions](langlands-shahidi-meromorphic-continuation.md), for proving niceness of twisted $L$-functions via $E_6$, $E_7$, and $E_8$
 - [Cogdell–Piatetski-Shapiro converse theorem for GLₙ](cogdell-piatetski-shapiro-converse-theorem-gln.md), for deducing automorphy of $\mathrm{Sym}^3(\pi)$ and $\mathrm{Sym}^4(\pi)$
 - [Jacquet–Shalika bounds on Satake parameters](../automorphic-representations-of-gl-n/jacquet-shalika-bounds.md), for converting automorphy of $\mathrm{Sym}^4(\pi)$ into the exponent $7/64$
+- [Kim–Shahidi tensor-product transfer from GL₂ × GL₃ to GL₆](kim-shahidi-gl2-gl3-tensor-product-transfer.md), for the ambient transfer used to extract the symmetric cube
 
 ## Sources
 

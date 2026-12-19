@@ -14,3 +14,4 @@ Godement–Jacquet global L-functions for GLₙ, general automorphic Langlands a
 - [Generalized Ramanujan–Petersson conjecture for GLₙ](ramanujan-petersson-conjecture-for-gln.md)
 - [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
 - [Luo–Rudnick–Sarnak bounds toward the Ramanujan–Petersson conjecture for GLₙ](luo-rudnick-sarnak-bounds-for-gln.md)
+- [Kim–Shahidi tensor-product transfer from GL₂ × GL₃ to GL₆](kim-shahidi-gl2-gl3-tensor-product-transfer.md)
