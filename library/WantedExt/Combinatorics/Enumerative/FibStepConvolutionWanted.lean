@@ -30,6 +30,8 @@ are `compProdSum`, and ordinary generating functions are
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib`.
 `compProdSum_pell_fibStep` is proved in
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep`.
+`sum_trib_mul_tetra_eq` is proved in
+`MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumTribMulTetraEq`.
 Two printed statements are
 corrected, each found numerically and checked against the
 paper's own derivations: Theorem 8's inner coefficients
@@ -50,6 +52,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolution
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTribonacciTetranacci
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumTribMulTetraEq
 public import MathlibExt.NumberTheory.PellNumberSequence
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionTetranacciPentanacci
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumEven
@@ -77,25 +80,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
-
-/-- **Convolution of the Fibonacci 3-step and 4-step numbers as a sum weighted by powers of 2.**
-Let $T_j$ and $Q_j$ be the Fibonacci $3$-step and $4$-step numbers, where the Fibonacci $k$-step
-numbers start $0, 1$ and each later term is the sum of the $k$ terms before it (terms of negative
-index being $0$). For every natural number $n$,
-
-$$\sum_{j=0}^{n+2} T_j \, Q_{n+2-j} = \sum_{j=0}^{n} 2^j \bigl(T_{n+1-j} - Q_{n-j}\bigr).$$
-
-This is the case $m = 4$ of the paper's Theorem 12 with $n$ replaced by $n + 2$. The paper prints
-$Q_{n-j}$ in place of $Q_{n+2-j}$ on the left; as printed, the identity fails at $n = 0$, where
-the left side is $0$ and the right side is $1$.
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 13. -/
-theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
-    ∑ j ∈ Finset.range (n + 3), fibStep 3 j * fibStep 4 (n + 2 - j) =
-      ∑ j ∈ Finset.range (n + 1), 2 ^ j *
-        (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
 
 /-- **Convolution of the Pell numbers with the Fibonacci numbers.** Let $\mathcal{P}_j$ be the
 Pell numbers ($\mathcal{P}_0 = 0$, $\mathcal{P}_1 = 1$,

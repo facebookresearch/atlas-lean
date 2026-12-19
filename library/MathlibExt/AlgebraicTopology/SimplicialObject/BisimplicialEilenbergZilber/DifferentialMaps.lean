@@ -224,15 +224,13 @@ private theorem rightBoundaryIndex_succAbove_cast {p q : ℕ}
     (Fin.cast rfl
       (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex t b)).succAbove k =
       (AlgebraicTopology.EilenbergZilber.Shuffle.rightBoundaryIndex t b).succAbove
-        (Fin.cast (by omega) k) := by
-  apply Fin.ext
-  simp only [Fin.succAbove, Fin.val_cast, Fin.val_castSucc, Fin.val_succ,
-    apply_ite Fin.val]
-  split_ifs
-  all_goals simp_all [Fin.lt_def]
-  omega
+        (Fin.cast (by omega) k) :=
+  rfl
 
-private theorem rightBoundary_innerHom_eq {p q : ℕ}
+/-- The face map at the right-boundary index of a shuffle `t`, followed by the second
+projection of the right-boundary shuffle, is the second projection of `t` followed by the
+face map at `b`. -/
+theorem δ_comp_rightBoundaryShuffle_rightHom {p q : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
     (b : Fin (q + 2)) :
     SimplexCategory.δ
@@ -253,7 +251,9 @@ private theorem rightBoundary_innerHom_eq {p q : ℕ}
     (AlgebraicTopology.EilenbergZilber.Shuffle.rightHom_rightBoundaryShuffle_succAbove
       t b k)
 
-private theorem rightBoundary_outerHom_eq {p q : ℕ}
+/-- The face map at the right-boundary index of a shuffle `t`, followed by the first
+projection of the right-boundary shuffle, is the first projection of `t`. -/
+theorem δ_comp_rightBoundaryShuffle_leftHom {p q : ℕ}
     (t : AlgebraicTopology.EilenbergZilber.Shuffle p q)
     (b : Fin (q + 2)) :
     SimplexCategory.δ
@@ -289,7 +289,7 @@ theorem diagonalBoundaryMapPositive_rightBoundary (p q : ℕ)
   rw [AlgebraicTopology.Bisimplicial.map_comp]
   simp only [Category.comp_id]
   exact congrArg₂ (AlgebraicTopology.Bisimplicial.map B)
-    (rightBoundary_outerHom_eq t b) (rightBoundary_innerHom_eq t b)
+    (δ_comp_rightBoundaryShuffle_leftHom t b) (δ_comp_rightBoundaryShuffle_rightHom t b)
 
 /-- The signed contribution of a left-boundary face. -/
 theorem shuffleBoundaryTermPositive_leftBoundary (p q : ℕ)
