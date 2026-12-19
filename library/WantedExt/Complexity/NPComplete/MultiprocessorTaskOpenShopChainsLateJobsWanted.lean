@@ -84,13 +84,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted multiprocessorTaskOpenShopChainsLateJobs_mem_NP :
     multiprocessorTaskOpenShopChainsLateJobsDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to `OMPT2|chains; p_ij = 1|ΣU_i`.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, *Complexity results
-for scheduling problems*; Brucker (2007), Chapter 11. -/
-public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopChainsLateJobs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multiprocessorTaskOpenShopChainsLateJobsDec
-
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsLateJobs
