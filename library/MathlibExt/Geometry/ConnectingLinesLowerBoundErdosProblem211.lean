@@ -1,18 +1,21 @@
 /-
-Copyright (c) 2026 Codex and Boris Alexeev. Released under the Apache 2.0 license
-(https://www.apache.org/licenses/LICENSE-2.0), as stated in the header of
-`src/latest/ErdosProblems/Erdos211.lean` in plby/lean-proofs (commit f5b3589b536939182bca10e40366452cb6ddc0ec),
-from which this file is taken with the changes listed below.
+Copyright (c) 2026.
+Released under the Apache 2.0 license (https://www.apache.org/licenses/LICENSE-2.0), as stated
+in the header of `src/latest/ErdosProblems/Erdos211.lean` in plby/lean-proofs (commit
+f5b3589b536939182bca10e40366452cb6ddc0ec), from which this file is taken with the changes listed
+below.
 Authors: Codex, Boris Alexeev
 -/
 
 /-
 Original license (from the source file): Apache 2.0. Note: This file has been modified.
-Taken from `src/latest/ErdosProblems/Erdos211.lean` (plby/lean-proofs, commit f5b3589b536939182bca10e40366452cb6ddc0ec).
-Changes: the `module` header and `public import`s, the namespace `MathlibExt.Geometry`, and the import of
-`MathlibExt.Geometry.SzemerediTrotter` in place of the upstream `Util.IncidenceGeometry.SzemerediTrotter`
-(this file's `SzemerediTrotter` adapter wraps its statement). The statements of `connectingLines` and
-`connectingLinesAtLeastLinearInKN` are written for this repository.
+Taken from `src/latest/ErdosProblems/Erdos211.lean` (plby/lean-proofs, commit
+f5b3589b536939182bca10e40366452cb6ddc0ec). Changes: the `module` header and `public import`s,
+the namespace `MathlibExt.Geometry.ConnectingLinesLowerBoundErdosProblem211` (upstream has
+none), and the import of `MathlibExt.Geometry.SzemerediTrotter` in place of the upstream
+`Util.IncidenceGeometry.SzemerediTrotter` (this file's `SzemerediTrotter` adapter wraps its
+statement). The statements of `connectingLines` and `connectingLinesAtLeastLinearInKN` are
+written for this repository.
 -/
 
 /-
@@ -45,8 +48,9 @@ import Std.Tactic.BVDecide.Normalize.Prop
 Erdős Problem 211: let `1 ≤ k < n`. Given `n` points in `ℝ²` with at most `n - k` on any line,
 there are `≫ k n` lines containing at least two of the points (Beck; Szemerédi and Trotter).
 
-The proof is taken, with the changes listed in the header, from the formalization of Erdős Problem 211
-in https://github.com/plby/lean-proofs (`ErdosProblems/Erdos211.lean`, by Codex and Boris Alexeev):
+The proof is taken, with the changes listed in the header, from the formalization of Erdős
+Problem 211 in https://github.com/plby/lean-proofs (`ErdosProblems/Erdos211.lean`, by Codex and
+Boris Alexeev):
 a two-term rich-line estimate from the Szemerédi–Trotter theorem
 `MathlibExt.Geometry.SzemerediTrotter.szemerediTrotter`, integrated into Beck's two-extremes
 dichotomy, and a collision count among lines joining a large collinear subset to outside points.
