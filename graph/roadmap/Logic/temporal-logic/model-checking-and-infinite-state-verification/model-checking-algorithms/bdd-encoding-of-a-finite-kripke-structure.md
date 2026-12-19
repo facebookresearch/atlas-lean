@@ -25,7 +25,7 @@ A *BDD encoding* of $M$ (with respect to $\mathrm{enc}, \bar v, \bar v'$) consis
 
 ## Remarks
 
-The source's claims beyond the statement above. Katoen (Lecture 18, slides 7/47-8/47) chooses $n \ge \lceil \log_2 |S| \rceil$ for a nonempty finite transition system, describes bit vectors in $\{0, 1\}^n \setminus \mathrm{enc}(S)$ as unreachable pseudo-states, and represents sets of states and the transition relation by characteristic switching functions $\chi_T : \{0, 1\}^n \to \{0, 1\}$ and $\Delta : \{0, 1\}^{2n} \to \{0, 1\}$. Katoen (Lecture 19, slides 20/40 and 28/40) notes that the interleaved variable ordering $v_1 < v'_1 < \dots < v_n < v'_n$ yields compact ROBDDs for binary relations and that a single shared OBDD can store $R$, the atomic-proposition sets and the satisfaction sets of all subformulas.
+The source's claims beyond the statement above. Katoen (Lecture 18, slides 7/47-8/47) chooses $n \ge \lceil \log_2 |S| \rceil$ for a nonempty finite transition system, describes bit vectors in $\{0, 1\}^n \setminus \mathrm{enc}(S)$ as unreachable pseudo-states, and represents sets of states and the transition relation by characteristic switching functions $\chi_T : \{0, 1\}^n \to \{0, 1\}$ and $\Delta : \{0, 1\}^{2n} \to \{0, 1\}$. Katoen (Lecture 19, slides 20/40 and 28/40) describes placing each next-state variable immediately after its current-state counterpart ($v_1 < v'_1 < \dots < v_n < v'_n$) as a common practice when encoding transitions, and notes that a single shared OBDD can store $R$, the atomic-proposition sets and the satisfaction sets of all subformulas.
 
 ## Depends on
 
