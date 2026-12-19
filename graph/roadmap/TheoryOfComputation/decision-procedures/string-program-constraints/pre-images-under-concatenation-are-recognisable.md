@@ -1,22 +1,12 @@
 # Pre-images of regular languages under concatenation are recognisable
 
-The pairs of words whose concatenation a finite automaton accepts form a finite union of products of regular languages, one product for each state of the automaton.
-
 Let $\Sigma$ be a finite alphabet and $A = (Q, q_0, F, \delta)$ a nondeterministic one-way finite automaton over $\Sigma$, with $\delta \subseteq Q \times \Sigma \times Q$, whose language $L(A)$ is the set of words that label a path of transitions from $q_0$ to a state of $F$. For $p \in Q$ and $P \subseteq Q$ write $A(p, P) = (Q, p, P, \delta)$ for $A$ with initial state $p$ and final states $P$. The pre-image of $L(A)$ under concatenation $\circ$ is
 
 $$
 \mathrm{Pre}_{\circ}(L(A)) = \{(u, v) \in \Sigma^* \times \Sigma^* : uv \in L(A)\} = \bigcup_{q \in Q} L(A(q_0, \{q\})) \times L(A(q, F)).
 $$
 
-So $\mathrm{Pre}_{\circ}(L(A))$ is a recognisable binary relation, a finite union of products of two regular languages, and the pairs of automata $(A(q_0, \{q\}), A(q, F))$ for $q \in Q$, computed from $A$, represent it.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Each language $L(A(q_0, \{q\}))$ and $L(A(q, F))$ is regular, so $\mathrm{Pre}_{\circ}(L(A))$ is a recognisable binary relation, a finite union of products of two regular languages, and the pairs of automata $(A(q_0, \{q\}), A(q, F))$ for $q \in Q$, computed from $A$, represent it.
 
 ## Sources
 
