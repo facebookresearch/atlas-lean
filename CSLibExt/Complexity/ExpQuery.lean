@@ -16,6 +16,8 @@ import Mathlib.Tactic.Ring
 The query contains a transition table, an input, and a unary exponent, not a unary *clock*.
 The table is decoded as the universal single-tape code used in the library. The outer simulator
 explores both choices at a fork and runs the indicated deterministic computation at every query.
+The costs in this file are accounting functions fixed by the definitions (the second components
+of `answer` and `simulate`); no theorem here relates them to the steps of a machine.
 -/
 
 @[expose] public section
@@ -161,8 +163,9 @@ private def toll (n : ℕ) := 20*(n+1)^3*2^n
 /-- **Execute a query without an oracle.**
 Parse and re-encode to enforce canonical framing. Charge cubic parsing/validation allowance
 in the request length, simulate $2^e$ single-tape transitions with a full-table scan allowance
-each, then inspect the final output. The charge is for word/stack operations and bit positions,
-not a unit-cost operation performing exponentiation and the whole computation at once.
+each, then inspect the final output. The second component is a charge fixed by this definition:
+$4(n+1)^3$ for a request of length $n$, plus the charge of the timed run when the request is
+canonical. It is an accounting value, not a proved running time.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §3.5, Claim 3.8(3), p. 71,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -176,15 +179,16 @@ decoder and timed single-tape subroutine are supplied here. -/
       let (b,c) := localRun P x e; (b,setup+c)
     else (false,setup)
 
-/-- **The simulation answers exactly EXPCOM, with exponential rather than free query cost.**
-For *every* request word of length $n$, the answer equals the existential encoded-computation
-specification and costs at most $20(n+1)^3 2^n$ charged units. In particular, the bound does
-not require that the queried computation accepts, or that the request is well formed.
+/-- **The query executor decides EXPCOM, with a bound on its charge.**
+For *every* request word of length $n$, the Boolean answer is true exactly when the word is a
+yes query, and the charge (the second component of `answer`) is at most $20(n+1)^3 2^n$. In
+particular, the bound does not require that the queried computation accepts, or that the
+request is well formed.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §3.5, Claim 3.8(3), p. 71,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source simulates a nondeterministic caller of the exponential computation oracle. The
-explicit cost bound is proved for the charged interpreter used here. -/
+bound concerns the charge defined here, not a running time. -/
 theorem answer_spec (y : List Bool) : ((answer y).1 = true ↔ Member y) ∧
     (answer y).2 ≤ 20*(y.length+1)^3*2^y.length := by
   have round (P : Code) (x : W) (e : ℕ) : (answer (packet P x e)).1 = true ↔
@@ -350,25 +354,27 @@ reference semantics for the concrete bounded caller are defined here. -/
 
 /-- **Deterministically exhaust the caller branches and execute every adaptive query.**
 At a fork simulate both children from the same saved frame. At a query run the bounded
-single-tape interpreter on the encoded request and continue on its actual answer. Charge for
-preserving the frame, copying the query, finite control, and both recursively explored branches.
-No exponential-time oracle appears in the implementation.
+single-tape interpreter on the encoded request and continue on its actual answer. The second
+component is a charge fixed by the definition: amounts for preserving the frame, copying the
+query and finite control, plus the charges of the executed queries and of both explored branches.
+It is an accounting value, not a proved running time.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §3.5, upper-inclusion proof of Claim 3.8(3),
 p. 71, <https://theory.cs.princeton.edu/complexity/book.pdf>. The caller uses two binary stacks
-and a finite instruction directory; the estimate is in the specified charged word/stack model. -/
+and a finite instruction directory. -/
 @[no_expose] def simulate {q} (M : Caller q) (x : List Bool) (T : ℕ) : Bool × ℕ :=
   explore M T (M.start,x,[],[])
 
-/-- **Single-exponential simulation of polynomially bounded EXPCOM queries.**
-For every caller and input, the computed Boolean is true exactly for ideal accepting runs.
-With $D=|x|+2T$ the total charge is at most $2^{T+4D+9}$, including the complete branching
-search and the generation and execution of every oracle request. Thus polynomial $T$ yields an
-exponent polynomial in input length. Neither the chosen queries nor their answers are supplied
-in advance, and no consistency assumption about a proposed answer transcript is required.
+/-- **Exhaustive simulation of an EXPCOM caller: correctness and a bound on its charge.**
+For every caller, input $x$ and move bound $T$, the Boolean computed by `simulate` is true
+exactly when `accepts` holds, that is, when some branch of at most $T$ moves accepts with the
+queries answered by EXPCOM membership. With $D=|x|+2T$, the charge computed by `simulate` (its
+second component) is at most $2^{T+4D+9}$.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §3.5, Claim 3.8(3), p. 71,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This is the deterministic upper simulation of the nondeterministic caller for this concrete caller model, not all three class identities. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source's claim is an exponential
+running-time bound for such a simulation; this theorem does not formalize it, since the charge
+here is an accounting function that no theorem relates to machine steps. -/
 theorem elimination {q} (M : Caller q) (x : List Bool) (T : ℕ) :
     ((simulate M x T).1 = true ↔ accepts M x T) ∧
     (simulate M x T).2 ≤ 2^(T+4*(x.length+2*T)+9) := by
