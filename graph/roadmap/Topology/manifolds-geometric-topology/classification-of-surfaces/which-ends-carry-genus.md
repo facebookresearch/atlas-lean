@@ -39,6 +39,7 @@ In the line model keep the tori at the nonnegative indices but replace each nega
 ## Proof depends on
 
 - [Classification of compact surfaces](classification-of-surfaces.md) gives the compact models only. For the finite cores, use compact connected orientable triangulated surfaces with boundary: in the orientable normal form the genus and number of contours determine the Euler characteristic (Gallier–Xu, §6.2). The infinite-surface comparison instead uses the marked-pair theorem stated above.
+- [Computing the end space from a compact exhaustion](ends-from-compact-exhaustion.md) justifies computing the full end space from the chosen cores.
 
 ## Sources
 

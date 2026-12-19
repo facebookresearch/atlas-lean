@@ -14,3 +14,4 @@
 ## Noncompact surfaces
 
 - [Which ends carry genus?](which-ends-carry-genus.md)
+- [Computing the end space from a compact exhaustion](ends-from-compact-exhaustion.md)
