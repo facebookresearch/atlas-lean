@@ -18,6 +18,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
 
 - [Sharp scalar Lieb–Thirring bound on the line, as a statement](sharp-one-dimensional-scalar-lieb-thirring.md)
+- [Kato–Herbst sharp relativistic Coulomb inequality](kato-herbst-relativistic-coulomb-inequality.md)
 - [Pseudodifferential calculus and $L^2$ positivity estimates](pseudodifferential-calculus/README.md)
 - [Elliptic pseudodifferential operators and Fredholm index](elliptic-pseudodifferential-operators/README.md)
 - [Fourier integral operators and propagation of singularities](fourier-integral-operators/README.md)
