@@ -20,7 +20,7 @@ In the proof of Proposition C.1 (Appendix C, p. 291) the source fixes no coding 
 - [The tiling sentence of a set of tiles](tiling-sentence.md)
 - [General one-dimensional fragment of first-order logic](general-one-dimensional-fragment.md)
 - [The satisfiability problem of the general one-dimensional fragment](satisfiability-problem-of-gf1.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

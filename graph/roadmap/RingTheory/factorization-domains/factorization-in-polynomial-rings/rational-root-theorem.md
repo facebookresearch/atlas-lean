@@ -8,7 +8,7 @@ Let $f = a_m X^m + a_{m-1} X^{m-1} + \dots + a_0$ be a polynomial with integer c
 
 ## Proof depends on
 
-- [Divisibility of a product through the gcd](../../../NumberTheory/primes-primality/divisibility-factorization/int-dvd-mul-iff-div-gcd-dvd.md)
+- [Divisibility of a product through the gcd](../../../NumberTheory/primes-primality/divisibility-factorization/divisor-sets-gcds-and-least-common-multiples/int-dvd-mul-iff-div-gcd-dvd.md)
 
 ## Remarks
 

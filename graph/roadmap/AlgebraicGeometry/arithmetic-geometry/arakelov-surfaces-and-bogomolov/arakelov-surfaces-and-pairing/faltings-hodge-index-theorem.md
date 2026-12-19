@@ -29,7 +29,7 @@ This is an umbrella theorem with two classical proof paths: Faltings's original 
 
 - [Invariance of the Arakelov pairing under linear equivalence](invariance-of-arakelov-pairing-under-linear-equivalence.md)
 - [Faltings–Hriljac theorem](../neron-tate-heights-and-faltings-theory/faltings-hriljac-theorem.md)
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+- [The Néron–Tate height of an abelian variety over a number field](../../../abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md)
 
 ## Sources
 

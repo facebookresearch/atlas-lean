@@ -30,10 +30,10 @@ Both conditions are identities in the rational function field $K(x)$.
 
 ## Proof depends on
 
-- [Fixed subfield of a monoid action](../../galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md), for invariance of a rational function under the four iterates.
+- [Fixed subfield of a monoid action](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md), for invariance of a rational function under the four iterates.
 - [The extension degree given by a reduced rational function](extension-degree.md), for the degree of $K(x)$ over $K(N/D)$.
-- [Artin's degree formula for a fixed field](../../galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md) and [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md), for identifying the fixed field of the cyclic action.
-- [Every field has an algebraic closure](../../extensions-and-closure/algebraic-closure-existence.md), for the finite-pole argument that makes the representing function a polynomial.
+- [Artin's degree formula for a fixed field](../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md) and [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md), for identifying the fixed field of the cyclic action.
+- [Every field has an algebraic closure](../../extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the finite-pole argument that makes the representing function a polynomial.
 
 ## Expansion
 
