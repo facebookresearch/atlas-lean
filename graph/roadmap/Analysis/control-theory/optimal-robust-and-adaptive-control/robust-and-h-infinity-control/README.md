@@ -6,3 +6,4 @@ Induced gains of causal operators, the small-gain theorem, dissipation inequalit
 - [Small-gain inverse for causal bounded operators](small-gain-inverse-for-causal-bounded-operators.md)
 - [Incremental small-gain theorem](incremental-small-gain-theorem.md)
 - [The bounded-real lemma](the-bounded-real-lemma.md)
+- [Schur-complement form of the bounded-real LMI](schur-complement-form-of-the-bounded-real-lmi.md)
