@@ -30176,7 +30176,7 @@
   "WantedExt/Physics/GroupAffineSystemsWanted": {"to": "Physics/classical-mechanics", "title": "Robot estimation and SLAM"},
   "WantedExt/Physics/HahnSpinEchoWanted": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "WantedExt/Physics/HelmholtzOutgoingGreensWanted": {"to": "Physics/waves-and-acoustics", "title": "Acoustic Helmholtz equation and Green's-function radiation", "folder": "acoustic-helmholtz-and-radiation"},
-  "WantedExt/Physics/IsotropicElasticModuliWanted": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
+  "MathlibExt/Physics/IsotropicElasticModuli": {"to": "Physics/elasticity-and-structures", "title": "Isotropic elastic energy"},
   "WantedExt/Physics/JeansInstabilityWanted": {"to": "Physics/astrophysics", "title": "Galactic dynamics"},
   "WantedExt/Physics/JointTorqueLimitsWanted": {"to": "Physics/classical-mechanics", "title": "Mathematics of mechatronics", "folder": "mechatronics"},
   "WantedExt/Physics/JosephsonPhaseEquationsWanted": {"to": "Physics/quantum-mechanics", "title": "Postulates of finite-dimensional quantum mechanics"},
