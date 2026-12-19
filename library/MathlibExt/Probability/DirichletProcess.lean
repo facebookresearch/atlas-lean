@@ -220,7 +220,9 @@ theorem measurable_stickBreakingMeasure :
 /-- A **stick-breaking process** on the probability space `(Ω, μ)`: independent proportions
 `βₖ ∈ [0, 1]` (almost surely, with arbitrary laws), i.i.d. atoms `atom k` with law `H`, and the
 proportion sequence independent of the atom sequence. Ishwaran–James (2001) take
-`βₖ ∼ Beta(aₖ, bₖ)`; Sethuraman's Dirichlet process is `IsDirichlet`. -/
+`βₖ ∼ Beta(aₖ, bₖ)`; Sethuraman's Dirichlet process is `IsDirichlet`. The independence of the
+proportions already forces `μ` to be a probability measure (`iIndepFun.isProbabilityMeasure`), so
+the results below do not assume it separately. -/
 structure StickBreakingProcess (μ : Measure Ω) (X : Type*) [MeasurableSpace X] where
   /-- The stick-breaking proportions. -/
   β : ℕ → Ω → ℝ
@@ -285,8 +287,9 @@ theorem measurable_G : Measurable P.G :=
     (measurable_pi_iff.2 P.measurable_atom))
 
 /-- The base measure is a probability measure. -/
-theorem isProbabilityMeasure_H [IsProbabilityMeasure μ] : IsProbabilityMeasure P.H :=
-  (P.hasLaw_atom 0).isProbabilityMeasure_iff.1 inferInstance
+theorem isProbabilityMeasure_H : IsProbabilityMeasure P.H := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
+  exact (P.hasLaw_atom 0).isProbabilityMeasure_iff.1 inferInstance
 
 private theorem integral_prod_range [IsProbabilityMeasure μ] {f : ℕ → Ω → ℝ}
     (hf : iIndepFun f μ) (hm : ∀ j, Measurable (f j)) (k : ℕ) :
@@ -312,8 +315,9 @@ private theorem iIndepFun_comp_β (g : ℕ → ℝ → ℝ) (hg : ∀ j, Measura
   P.iIndepFun_β.comp g hg
 
 /-- `E[∏_{j<k} (1 - βⱼ)] = ∏_{j<k} (1 - E[βⱼ])`. -/
-theorem integral_remainder [IsProbabilityMeasure μ] (k : ℕ) :
+theorem integral_remainder (k : ℕ) :
     μ[P.remainder k] = ∏ j ∈ range k, (1 - μ[P.β j]) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have h := integral_prod_range (P.iIndepFun_comp_β (fun _ x ↦ 1 - x) fun _ ↦ by fun_prop)
     (fun j ↦ measurable_const.sub (P.measurable_β j)) k
   simp_rw [P.integral_one_sub_β] at h
@@ -338,26 +342,29 @@ private theorem integral_mul_prod_range [IsProbabilityMeasure μ] {u v : ℝ →
   simpa [g, prod_range_succ, mul_comm, prod_ite_of_false hk] using h
 
 /-- **Mean of a stick-breaking weight**: `E[πₖ] = E[βₖ] ∏_{j<k} (1 - E[βⱼ])`. -/
-theorem integral_weight [IsProbabilityMeasure μ] (k : ℕ) :
+theorem integral_weight (k : ℕ) :
     μ[P.weight k] = μ[P.β k] * ∏ j ∈ range k, (1 - μ[P.β j]) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   simp_rw [← P.integral_one_sub_β]
   exact P.integral_mul_prod_range (u := fun x ↦ x) (v := fun x ↦ 1 - x) measurable_id
     (by fun_prop) k
 
 /-- **Second moment of a stick-breaking weight**:
 `E[πₖ²] = E[βₖ²] ∏_{j<k} E[(1 - βⱼ)²]`. -/
-theorem integral_weight_sq [IsProbabilityMeasure μ] (k : ℕ) :
+theorem integral_weight_sq (k : ℕ) :
     μ[fun ω ↦ P.weight k ω ^ 2] =
       μ[fun ω ↦ P.β k ω ^ 2] * ∏ j ∈ range k, μ[fun ω ↦ (1 - P.β j ω) ^ 2] := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   simp_rw [weight, stickWeight, stickRemainder, mul_pow, ← prod_pow]
   exact P.integral_mul_prod_range (u := fun x ↦ x ^ 2) (v := fun x ↦ (1 - x) ^ 2)
     (by fun_prop) (by fun_prop) k
 
 /-- If the expected leftover stick `∏_{j<k} (1 - E[βⱼ])` tends to `0`, the pieces sum to `1`
 almost surely. -/
-theorem ae_hasSum_weight [IsProbabilityMeasure μ]
+theorem ae_hasSum_weight
     (h : Tendsto (fun k ↦ ∏ j ∈ range k, (1 - μ[P.β j])) atTop (𝓝 0)) :
     ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1 := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hRm : ∀ k, Measurable (P.remainder k) := fun k ↦
     Finset.measurable_fun_prod (f := fun j ω ↦ 1 - P.β j ω) (range k) fun j _ ↦
       measurable_const.sub (P.measurable_β j)
@@ -435,9 +442,10 @@ private theorem lintegral_indicator_atom {C : Set X} (hC : MeasurableSet C) (k :
 
 /-- **Mean of the random measure**: if the pieces sum to `1` almost surely, then
 `E[G(A)] = H(A)` for every measurable `A`. -/
-theorem lintegral_G_apply [IsProbabilityMeasure μ] (h : ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1)
+theorem lintegral_G_apply (h : ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1)
     {A : Set X} (hA : MeasurableSet A) :
     ∫⁻ ω, P.G ω A ∂μ = P.H A := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hterm : ∀ k, ∫⁻ ω, ENNReal.ofReal (P.weight k ω) * A.indicator 1 (P.atom k ω) ∂μ =
       (∫⁻ ω, ENNReal.ofReal (P.weight k ω) ∂μ) * P.H A := fun k ↦ by
     rw [← P.lintegral_indicator_atom hA k]
@@ -455,11 +463,12 @@ theorem lintegral_G_apply [IsProbabilityMeasure μ] (h : ∀ᵐ ω ∂μ, HasSum
 `E[G(A) G(B)] = (1 - s) H(A) H(B) + s H(A ∩ B)` with `s = ∑ₖ E[πₖ²]` (`sumSqWeight`, at most
 `1` under this hypothesis): two draws from `G` pick the same piece with probability `s`, and
 otherwise land on two independent atoms. -/
-theorem lintegral_G_mul_G [IsProbabilityMeasure μ]
+theorem lintegral_G_mul_G
     (h : ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1) {A B : Set X} (hA : MeasurableSet A)
     (hB : MeasurableSet B) :
     ∫⁻ ω, P.G ω A * P.G ω B ∂μ =
       (1 - P.sumSqWeight) * P.H A * P.H B + P.sumSqWeight * P.H (A ∩ B) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   classical
   have hmw : ∀ k, Measurable fun ω ↦ ENNReal.ofReal (P.weight k ω) := fun k ↦
     ENNReal.measurable_ofReal.comp (P.measurable_weight k)
@@ -665,8 +674,9 @@ theorem integral_β (hP : P.IsDirichlet α) (k : ℕ) : μ[P.β k] = 1 / (1 + α
 
 /-- **Mean of a Dirichlet-process weight** (Sethuraman 1994): `E[πₖ] = αᵏ / (1 + α)^(k+1)`
 (`α^{k-1} / (1 + α)^k` for Sethuraman's `π_k`, indexed from `1`). -/
-theorem integral_weight [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) (k : ℕ) :
+theorem integral_weight (hP : P.IsDirichlet α) (k : ℕ) :
     μ[P.weight k] = α ^ k / (1 + α) ^ (k + 1) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hm := hP.integral_β
   rw [P.integral_weight, hm k]
   simp_rw [hm, prod_const, card_range]
@@ -676,8 +686,9 @@ theorem integral_weight [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) (k : �
 
 /-- **The Dirichlet-process weights sum to `1` almost surely** (Sethuraman 1994): the leftover
 stick tends to `0`. -/
-theorem ae_hasSum_weight [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
+theorem ae_hasSum_weight (hP : P.IsDirichlet α) :
     ∀ᵐ ω ∂μ, HasSum (fun k ↦ P.weight k ω) 1 := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   refine P.ae_hasSum_weight ?_
   simp_rw [hP.integral_β, prod_const, card_range]
   have h1 : (0 : ℝ) < 1 + α := by linarith [hP.pos]
@@ -688,21 +699,24 @@ theorem ae_hasSum_weight [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
     positivity
 
 /-- A Dirichlet process is almost surely a probability measure. -/
-theorem ae_isProbabilityMeasure_G [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
+theorem ae_isProbabilityMeasure_G (hP : P.IsDirichlet α) :
     ∀ᵐ ω ∂μ, IsProbabilityMeasure (P.G ω) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   filter_upwards [hP.ae_hasSum_weight, ae_all_iff.2 P.ae_mem_Icc] with ω h1 h2
   exact isProbabilityMeasure_stickBreakingMeasure h2 h1 _
 
 /-- **Mean of the Dirichlet process** (Ferguson 1973): `E[G(A)] = H(A)`. -/
-theorem lintegral_G_apply [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) {A : Set X}
-    (hA : MeasurableSet A) : ∫⁻ ω, P.G ω A ∂μ = P.H A :=
-  P.lintegral_G_apply hP.ae_hasSum_weight hA
+theorem lintegral_G_apply (hP : P.IsDirichlet α) {A : Set X}
+    (hA : MeasurableSet A) : ∫⁻ ω, P.G ω A ∂μ = P.H A := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
+  exact P.lintegral_G_apply hP.ae_hasSum_weight hA
 
 /-- Two draws from a Dirichlet process pick the same piece with probability `1 / (1 + α)`:
 `∑ₖ E[πₖ²] = 1 / (1 + α)`. This is the probability that the second customer of the Chinese
 restaurant process with parameter `α` joins the first one's table. -/
-theorem sumSqWeight_eq [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
+theorem sumSqWeight_eq (hP : P.IsDirichlet α) :
     P.sumSqWeight = ENNReal.ofReal (1 / (1 + α)) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hα := hP.pos
   have h1 : (0 : ℝ) < 1 + α := by linarith
   set c : ℝ := 2 / ((1 + α) * (2 + α))
@@ -739,10 +753,11 @@ theorem sumSqWeight_eq [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) :
 
 /-- **Mixed second moment of the Dirichlet process** (Ferguson 1973):
 `E[G(A) G(B)] = (α H(A) H(B) + H(A ∩ B)) / (α + 1)`. -/
-theorem lintegral_G_mul_G [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) {A B : Set X}
+theorem lintegral_G_mul_G (hP : P.IsDirichlet α) {A B : Set X}
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     ∫⁻ ω, P.G ω A * P.G ω B ∂μ =
       (ENNReal.ofReal α * P.H A * P.H B + P.H (A ∩ B)) / ENNReal.ofReal (α + 1) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hα := hP.pos
   have h1 : (0 : ℝ) < α + 1 := by linarith
   rw [P.lintegral_G_mul_G hP.ae_hasSum_weight hA hB, hP.sumSqWeight_eq]
@@ -762,9 +777,10 @@ theorem lintegral_G_mul_G [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) {A B
 i.i.d. draws from a Dirichlet process `G`, then `P(X₁ ∈ A, X₂ ∈ B) = E[G(A) G(B)]` equals
 `∫_A P(X₂ ∈ B | X₁ = x) dH(x)` with the predictive law
 `polyaUrnPredictive α H ![x] = (α H + δₓ) / (α + 1)`. -/
-theorem lintegral_G_mul_G_eq_predictive [IsProbabilityMeasure μ] (hP : P.IsDirichlet α)
+theorem lintegral_G_mul_G_eq_predictive (hP : P.IsDirichlet α)
     {A B : Set X} (hA : MeasurableSet A) (hB : MeasurableSet B) :
     ∫⁻ ω, P.G ω A * P.G ω B ∂μ = ∫⁻ x in A, polyaUrnPredictive α P.H ![x] B ∂P.H := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hpt : ∀ x, polyaUrnPredictive α P.H ![x] B =
       (ENNReal.ofReal α * P.H B + B.indicator 1 x) * (ENNReal.ofReal (α + 1))⁻¹ := by
     intro x
@@ -782,9 +798,10 @@ theorem lintegral_G_mul_G_eq_predictive [IsProbabilityMeasure μ] (hP : P.IsDiri
 
 /-- **Variance of the Dirichlet process** (Ferguson 1973):
 `Var(G(A)) = H(A) (1 - H(A)) / (α + 1)`. -/
-theorem variance_G_apply [IsProbabilityMeasure μ] (hP : P.IsDirichlet α) {A : Set X}
+theorem variance_G_apply (hP : P.IsDirichlet α) {A : Set X}
     (hA : MeasurableSet A) :
     Var[fun ω ↦ (P.G ω A).toReal; μ] = P.H.real A * (1 - P.H.real A) / (α + 1) := by
+  have : IsProbabilityMeasure μ := P.iIndepFun_β.isProbabilityMeasure
   have hα := hP.pos
   have := P.isProbabilityMeasure_H
   have hYm : Measurable fun ω ↦ P.G ω A := (Measure.measurable_coe hA).comp P.measurable_G
