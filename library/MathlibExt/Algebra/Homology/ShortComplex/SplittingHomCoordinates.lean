@@ -43,7 +43,7 @@ Source: derived here. -/
 def homCoordinates : (P ⟶ S.X₂) →+ (P ⟶ S.X₁) × (P ⟶ S.X₃) where
   toFun x := (x ≫ s.r, x ≫ S.g)
   map_zero' := by
-    apply Prod.ext <;> exact Limits.zero_comp _
+    apply Prod.ext <;> exact Limits.zero_comp
   map_add' x y := by
     apply Prod.ext <;> exact Preadditive.add_comp _ _ _ _ _ _
 
@@ -54,9 +54,9 @@ def homCoordinates : (P ⟶ S.X₂) →+ (P ⟶ S.X₁) × (P ⟶ S.X₃) where
 Source: derived here. -/
 def homReconstruction : (P ⟶ S.X₁) × (P ⟶ S.X₃) →+ (P ⟶ S.X₂) where
   toFun x := x.1 ≫ S.f + x.2 ≫ s.s
-  map_zero' := by simp only [Limits.zero_comp, add_zero]
+  map_zero' := by simp only [Prod.fst_zero, Prod.snd_zero, Limits.zero_comp, add_zero]
   map_add' x y := by
-    simp only [Preadditive.add_comp]
+    simp only [Prod.fst_add, Prod.snd_add, Preadditive.add_comp]
     abel
 
 /-- The reconstruction recovers every morphism to the middle object from its coordinates.
