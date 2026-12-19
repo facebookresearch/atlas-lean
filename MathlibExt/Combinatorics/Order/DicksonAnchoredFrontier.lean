@@ -12,7 +12,14 @@ public import Mathlib.Order.WellFoundedSet
 public import Mathlib.Data.Finset.NatAntidiagonal
 public import Mathlib.Data.Set.Card
 
-/-! # Recovering minimal vectors from coordinate slices -/
+/-!
+# Recovering minimal vectors from coordinate slices
+
+Remarks (checked in the tests or the proofs, not stated by the theorems): being a slice minimum
+does not by itself make a candidate globally minimal; in dimension zero the candidate collection
+consists of the anchor alone; and the planar bound is attained by the set of all pairs whose
+sum is $a+b$, the witness used in the proof of `sharp_planar_bound`.
+-/
 
 public section
 
@@ -94,8 +101,7 @@ private theorem minima_finite [Finite ι] (P : (ι → ℕ) → Prop) : {x | Min
 /-- **Pruning the finite slice candidates gives the entire frontier.**
 Fix finitely many coordinates, a set $S$ of vectors of nonnegative integers, and any $q\in S$.
 Collect the anchor and the local minima in the slices below $q$ in at least one coordinate.
-This collection is finite. Its minimal members are exactly the minimal members of $S$; merely
-being a slice minimum does not suffice. In dimension zero the collection consists of the anchor.
+This collection is finite, and its minimal members are exactly the minimal members of $S$.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
@@ -136,14 +142,15 @@ private theorem same_second {S : Set (ℕ × ℕ)} {p r : ℕ × ℕ}
 
 /-- **Sharp anchored bound on a planar Pareto frontier.**
 For any set $S$ of pairs of nonnegative integers containing $(a,b)$, its coordinatewise minimal
-points form a finite set of cardinality at most $a+b+1$. The anchor need not be minimal. The
-bound is attained, for every anchor, by the set of all pairs whose sum is $a+b$.
+points form a finite set of cardinality at most $a+b+1$. The anchor need not be minimal. For
+every anchor $(a,b)$ the bound is attained: some set containing $(a,b)$ has exactly $a+b+1$
+minimal points.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
 29 August 2024, §2.10.1, Theorem 2.10.2 and Lemma 2.10.3, pp. 77–78. The book proves finite
 minimality by slicing below a minimal vector; the optimized count in dimension two and its
-attaining antidiagonal are derived here, allowing zero coordinates. -/
+attainment are derived here, allowing zero coordinates. -/
 theorem sharp_planar_bound (q : ℕ × ℕ) :
     (∀ S : Set (ℕ × ℕ), q ∈ S → {p | Minimal (· ∈ S) p}.Finite ∧
       {p | Minimal (· ∈ S) p}.ncard ≤ q.1 + q.2 + 1) ∧
