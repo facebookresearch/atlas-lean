@@ -8,3 +8,4 @@ Winfree isochrons, Malkin's adjoint characterization of infinitesimal phase resp
 - [Linear stability criterion for in-phase and anti-phase locking of two neural oscillators](two-neuron-phase-locking-stability-criterion.md)
 - [Axonal conduction-delay phase shift in weakly coupled neural oscillators](conduction-delay-phase-lag-shift-in-oscillators.md)
 - [Synchrony stability of weakly coupled neural oscillators on a structural connectome](macroscale-connectome-phase-network-synchrony.md)
+- [Kuramoto order parameter (complex phase centroid)](kuramoto-order-parameter.md)
