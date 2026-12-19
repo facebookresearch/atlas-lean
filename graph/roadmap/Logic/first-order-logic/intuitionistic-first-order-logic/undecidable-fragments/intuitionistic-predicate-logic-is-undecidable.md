@@ -13,7 +13,7 @@ Both clauses follow from the undecidability of provability for $\Delta_2$ formul
 
 ## Proof depends on
 
-- [Intuitionistic provability of Δ₂ formulas in the Mints hierarchy is undecidable](intuitionistic-provability-of-delta-2-formulas.md)
+- [Intuitionistic provability of Δ₂ formulas in the Mints hierarchy is undecidable](delta-2-intuitionistic-provability-undecidable.md)
 
 ## Sources
 

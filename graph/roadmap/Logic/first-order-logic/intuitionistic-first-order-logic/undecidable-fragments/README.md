@@ -4,7 +4,10 @@ Quantified intuitionistic logic over a relational language, the Mints hierarchy 
 
 - [Quantified intuitionistic logic $\mathbf{QInt}$](quantified-intuitionistic-logic-qint.md)
 - [Mints hierarchy of implicational-universal formulas](mints-hierarchy-of-implicational-universal.md)
-- [Intuitionistic provability of Δ₂ formulas in the Mints hierarchy is undecidable](intuitionistic-provability-of-delta-2-formulas.md)
+- [Solvability of deterministic tiling puzzles is undecidable](solvability-of-deterministic-tiling-puzzles-is-undecidable.md)
+- [Deterministic tiling puzzles reduce to intuitionistic provability of Δ₂ formulas](tiling-puzzles-reduce-to-delta-2-provability.md)
+- [Eliminating binary predicates from easy formulas preserves intuitionistic provability](eliminating-binary-predicates-from-easy-formulas.md)
+- [Intuitionistic provability of Δ₂ formulas in the Mints hierarchy is undecidable](delta-2-intuitionistic-provability-undecidable.md)
 - [Provability in intuitionistic predicate logic is undecidable](intuitionistic-predicate-logic-is-undecidable.md)
 - [The two-variable fragment of intuitionistic predicate logic](two-variable-qint/README.md)
 - [Positive two-variable intuitionistic logic with one monadic letter is undecidable](positive-two-variable-intuitionistic-logic-with.md)
