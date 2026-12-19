@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [Complex Square Matrix](../../not-yet-classified/crouzeix-constant/complex-square-matrix.md)
+- [Complex Square Matrix](../../operator-theory/spectral-theory/crouzeix-constant/complex-square-matrix.md)
 - [Matrix Operator](../linear-systems-and-fundamental-matrices/matrix-operator.md): matrix–vector multiplication; the linked page gives the real case, and here the action is over $K$.
 - [Linear map](../../../Algebra/modules/linear-map.md): the fixed map $x\mapsto Ax$.
 - [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): differentiation of the state with respect to time.

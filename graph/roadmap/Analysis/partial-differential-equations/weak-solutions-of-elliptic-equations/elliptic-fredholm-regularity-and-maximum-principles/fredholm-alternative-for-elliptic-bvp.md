@@ -19,7 +19,7 @@ Moreover, the set of real eigenvalues $\Sigma$ for which $Lu = \lambda u$ has a 
 
 - [Gårding energy inequality for divergence-form elliptic bilinear forms](garding-energy-inequality-for-elliptic-forms.md)
 - [Rellich–Kondrachov compactness theorem on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/rellich-kondrachov-compactness-on-domains.md)
-- [Solution of a coercive variational problem](../../../numerical-analysis/c-a-s-lemma/variational-solution.md)
+- [Solution of a coercive variational problem](../../../numerical-analysis/discretization-of-differential-equations/c-a-s-lemma/variational-solution.md)
 - [Fredholm alternative, Riesz–Schauder form](../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md)
 - [Riesz–Schauder theorem on a Hilbert space](../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/range-eq-orthogonal-ker-adjoint.md)
 - [Fredholm index is constant along a globally continuous path](../../../operator-theory/compact-and-fredholm/homotopy-invariance-of-the-fredholm-index/index-eq-of-continuous-path.md)
