@@ -16,15 +16,15 @@ The integral is taken in $H$.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md): the scalar Gaussian identity is proved here by specializing the linked density. Driver, §47.6.2, (47.10), p. 986 (not read; unverified).
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
-- [Scalar coefficient identity of the spectral integral](../../../not-yet-classified/integral/inner-spectral-integral-apply.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Scalar coefficient identity of the spectral integral](../../../operator-theory/spectral-theory/integral/inner-spectral-integral-apply.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 
