@@ -25,28 +25,27 @@ The proof of soundness forces every block of a successful certificate to be the 
 namespace Cslib.Complexity.Checkpoint
 
 /-- **Local binary machine with a bounded work window.**
-For $q$ live labels there are two more labels, $q$ for acceptance and $q+1$ for rejection.
-The fixed transition table reads a bit or endmarker on the read-only input and a bit on the work
-tape. It chooses the next label, the new work bit and the two head moves. A move is stay, left
-or right, encoded by no bit, false or true. The initial live label is fixed independently of size.
+A machine has $q$ live labels and two more labels, $q$ and $q+1$. It consists of an initial
+live label and a transition table, which sends a live label, an input symbol (a bit, or no bit
+for the endmarker) and a work bit to a next label among the $q+2$, a new work bit and two
+optional bits, the input-head and work-head moves.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source verifies a deterministic computation by checking successive configurations. The
-finite table, bounded binary tapes and clamped head movement are specified here. -/
+finite table and bounded binary tapes are specified here. -/
 structure Machine (q : ℕ) where
   start : Fin q
   table : Fin q → Option Bool → Bool → Fin (q + 2) × Bool × Option Bool × Option Bool
 
 /-- **Checkpoint configuration.**
 On $n$ read-only input bits and $w+1$ mutable work cells, keep the finite control and both head
-positions. The input head may be just past the last bit. Zero initializes every work cell; at
-either boundary head motion is clamped. Both halting labels are absorbing.
+positions and the contents of the work cells. The input head may be just past the last bit.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source verifies a deterministic computation by checking successive configurations. The
-finite binary configuration and its absorbing halting labels are defined here. -/
+finite binary configuration is defined here. -/
 structure Config (q n w : ℕ) where
   label : Fin (q + 2)
   input : Fin (n + 1)
@@ -69,14 +68,20 @@ private def start : Config q n w :=
 private def yes (c : Config q n w) := decide (c.label.val = q)
 
 /-- **Bounded-work machine verdict at a clock.**
-For a fixed machine, an $n$-bit word, $w+1$ work cells and $t$ local steps, start with both heads
-at zero and all work bits false. Return true exactly when the control is at its accepting label
-after the $t$ steps. A rejecting or still-running machine yields false.
+For a fixed machine, an $n$-bit word, $w+1$ work cells and $t$ local steps, start at the
+machine's initial label with both heads at zero and all work bits false. One step at a live label
+reads the input bit under the input head (no bit when the head is just past the last bit) and
+the work bit under the work head, applies the table, writes the new work bit at the work head,
+and moves each head: no bit stays, false moves left and true moves right, clamped at either
+boundary. At the labels $q$ and $q+1$ a step changes nothing, so both are absorbing. Return true
+exactly when the label is $q$ (accepting) after the $t$ steps; the rejecting label $q+1$ or a
+live label yields false.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §5.4, Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source verifies a deterministic computation by checking successive configurations. The
-fixed-clock acceptance predicate for this bounded-work machine is defined here. -/
+fixed-clock acceptance predicate for this bounded-work machine, with its clamped head movement
+and absorbing halting labels, is defined here. -/
 @[no_expose] def acceptsAt (w t : ℕ) : Bool := yes ((tick M x)^[t] (start (n := n) (w := w) M))
 
 -- One-hot headers allow a simple serial decoder. Invalid encodings never pass all comparisons.
@@ -166,8 +171,10 @@ private theorem replay_eq (h : ℕ) (c : Config q n w) :
   | succ h ih => simp [replay,ih,Function.iterate_succ_apply]
 
 /-- **One universal branch of a bit-checkpoint verifier.**
-For $b>0$ segments of $h$ ticks each, a certificate lists $b$ fixed-size bit records. Each has
-one-hot control and input- and work-head fields, then the work bits. On challenge $i<b$ the
+For $b>0$ segments of $h$ ticks each, a certificate lists $b$ fixed-size bit records. Each
+record is laid out as control, input-head and work-head header fields (one-hot in an honest
+certificate; the first set bit of each field is decoded, $0$ if none), then the work bits. On
+challenge $i<b$ the
 checker reads through record $i$, decodes the preceding record (or the fixed initial state),
 replays $h$ local transitions, and compares the full result against record $i$. The final
 challenge also demands acceptance. The second result counts witness bits traversed, header probes
@@ -193,9 +200,8 @@ private theorem check_iff {b} (cs : Fin b → Block q n w) (h) (i : Fin b) :
 
 /-- **All checkpoint challenges pass exactly for an accepting computation.**
 For a deterministic binary machine on a fixed word, with $w+1$ work cells and $b>0$, the run
-accepts by tick $bh$ exactly when some $b$-block bit certificate passes every segment challenge.
-Malformed claimed records need no promise: agreement with the start and with the preceding
-segment forces each block in a passing certificate to encode the actual run.
+is at its accepting label at tick $bh$ exactly when some $b$-block bit certificate passes every
+segment challenge. Malformed claimed records need no promise.
 
 Source: Arora–Barak, 8 January 2007 web draft, §5.4, Claim 5.14.1, p. 97,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the existential-checkpoint,
@@ -283,10 +289,10 @@ private theorem picks (b : ℕ) (hb : 0 < b) (i : Fin b) : (choose b hb (· == i
 
 /-- **An alternating verifier using only bit choices.**
 For positive $n$, existentially choose the checkpoint bits and universally choose a string of
-$n^6$ selector bits. Its first set bit gives a segment index, with zero as the default. This
-accepts exactly the inputs accepted at time $n^{12}$ with $n^2+1$ work cells. Charging all
-existential and universal bit choices, selector decoding and segment verification gives at most
-$(4q+39)n^8$ operations on each branch, in the indexed cost model above.
+$n^6$ selector bits. Its first set bit gives a segment index, with zero as the default. The
+result is the verdict of that segment's challenge (with $n^2+1$ work cells and $n^6$ ticks per
+segment), paired with an operation count: the $n^6$ certificate records at full width, the $n^6$
+selector bits, the selector scan and the challenge's own count.
 
 Source: concrete bit-choice specialization of Arora–Barak, 8 January 2007 web draft, §5.4,
 Claim 5.14.1, p. 97, <https://theory.cs.princeton.edu/complexity/book.pdf>. The source gives
