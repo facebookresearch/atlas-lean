@@ -17,13 +17,21 @@ In spherical coordinates $x=\rho\sin\phi\cos\theta$, $y=\rho\sin\phi\sin\theta$,
 ## Depends on
 
 - [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
 
 ## Proof depends on
 
 - [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
 - [Uniqueness for the Dirichlet problem for Poisson's equation](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-closure-of-neg-laplacian-eq.md)
+
+## Expansion
+
+A good expansion links:
+
+- the Laplacian of $x^aQ^b$ for integers $a,b\ge0$: $\Delta(x^aQ^b)=a(a-1)x^{a-2}Q^b+2b(2a+2b+1)x^aQ^{b-1}$;
+- the Legendre polynomials $P_1,P_3,P_5$, with $H_j=\rho^jP_j(x/\rho)$ for $\rho>0$;
+- harmonicity of the zonal polynomials $H_1,H_3,H_5$ on $\mathbb R^3$.
 
 ## Sources
 
