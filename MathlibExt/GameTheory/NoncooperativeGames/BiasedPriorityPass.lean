@@ -16,29 +16,38 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.BiasedPriorityPass
 
-/-- **Chance that the first customer gets the unit.** Each customer independently
-buys a pass, with probabilities $x,y$. A sole buyer goes first; when both buy or
-neither buys, the first customer wins with the same probability $q$. Each values
-the unit at one and pays the posted price whenever it buys, including if it loses.
+/-- **Chance that the first customer gets the unit.** For real numbers $q, x, y$,
+$\mathrm{wins}(q,x,y) = x(1-y) + q\,(xy + (1-x)(1-y))$. When $q, x, y \in [0,1]$,
+this is the probability that the first of two customers gets the unit when they buy
+passes independently with probabilities $x$ and $y$, a sole buyer gets it, and when
+both or neither buy the first gets it with probability $q$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independent
-randomization. The pass, fallback allocation and payment are specified here. -/
+randomization. The pass and the fallback allocation are specified here. -/
 def wins (q x y : ℝ) := x * (1 - y) + q * (x * y + (1 - x) * (1 - y))
 
-/-- **The best guaranteed pass receipts have two incompatible allocation limits.**
-Fix the favored customer's fallback chance at two thirds. Below a fee of one third
-both buy; strictly between one and two thirds they mix, with total purchase rate
-one. Above two thirds nobody buys. At either boundary the seller must allow the
-least favorable equilibrium. Thus two thirds is the supremum of the guaranteed
-receipts but no fee attains it. For every small positive $e$, prices $1/3-e/2$
-and $2/3-e$ yield the same receipts $2/3-e$; at the first the favored customer
-wins with probability two thirds, whereas at the second its winning probability
-is $4e-3e²$. The claim compares all independent mixed unilateral deviations.
+/-- **Guaranteed receipts from a common pass price.** Two customers each value one
+unit at $1$. At price $p$ the first buys a pass with probability $x$ and the second
+with probability $y$, independently, with $x, y \in [0,1]$; a buyer pays $p$ whether
+or not it gets the unit. A sole buyer gets the unit; when both or neither buy, the
+first gets it with probability $2/3$. So the first gets it with probability
+$W(x,y) = x(1-y) + \tfrac{2}{3}(xy + (1-x)(1-y))$. The payoffs are $W(x,y) - px$ and
+$1 - W(x,y) - py$, and $(x,y)$ is an equilibrium at price $p$ if neither customer
+gains by changing its own probability to any other value in $[0,1]$. Let $G(p) = 2p$
+for $p < 1/3$, $G(p) = p$ for $1/3 \le p < 2/3$ and $G(p) = 0$ for $p \ge 2/3$. Then:
+- for every $p \ge 0$, $G(p)$ is the least value of $p(x+y)$ over the equilibria at
+  price $p$;
+- for $1/3 < p < 2/3$ the only equilibrium is $(2-3p,\ 3p-1)$;
+- $2/3$ is the least upper bound of $G(p)$ over $p \ge 0$, and $G(p) < 2/3$ for every
+  $p \ge 0$;
+- for every $e \in (0, 1/3)$: $G(1/3 - e/2) = G(2/3 - e) = 2/3 - e$; $(1,1)$ is an
+  equilibrium at price $1/3 - e/2$, with $W(1,1) = 2/3$; and $(3e,\ 1-3e)$ is an
+  equilibrium at price $2/3 - e$, with $W(3e, 1-3e) = 4e - 3e^2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares alternative
-choices. The pass prices, equilibria and guaranteed receipts are derived here. -/
+authors' 13 December 2016 edition, Definition 4.3.5, p. 83, compares mixed unilateral
+deviations. The pass prices, equilibria and guaranteed receipts are derived here. -/
 theorem market : let I := Set.Icc (0 : ℝ) 1; let W := wins (2 / 3)
     let eq := fun p x y => x ∈ I ∧ y ∈ I ∧
       (∀ z ∈ I, W z y - p * z≤W x y - p * x) ∧ (∀ z ∈ I, 1 - W x z - p * z≤1 - W x y - p * y)
