@@ -31,6 +31,10 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Proportional representation and metric distortion](proportional-representation-and-distortion/README.md)
 - [Aggregation theorems: Condorcet winners, impartiality and binary evaluations](aggregation-theorems/README.md)
 - [Bibliography: social choice, voting and fair division, 2001–2026](bibliography-2001-2026-social-choice.md)
+- [Nonnegative additive valuation of indivisible goods](nonnegative-additive-valuation.md)
+- [Strong envy-freeness up to any good](strong-envy-freeness-up-to-any-good.md)
+- [Binary perturbation preserves strict bundle comparisons](efx-perturbation-preserves-comparisons.md)
+- [Reduction of three-agent strong EFX to distinct bundle values](efx-nondegenerate-reduction.md)
 
 ## Related topics
 
