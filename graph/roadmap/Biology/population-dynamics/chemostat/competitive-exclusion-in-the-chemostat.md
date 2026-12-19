@@ -6,12 +6,16 @@ For $N$ species competing for one nutrient in a chemostat with a common removal 
 
 - [Global dynamics of the single-species chemostat](global-dynamics-of-the-single-species-chemostat.md)
 
+## Proof depends on
+
+- [Biomass-proportion dynamics in the multispecies chemostat](vector-control-chemostats-and-microbial-populations/multispecies-chemostat-biomass-proportion-dynamics.md)
+- [Persistence of total biomass in the multispecies chemostat](vector-control-chemostats-and-microbial-populations/multispecies-chemostat-total-biomass-persistence.md)
+- [Normalized substrate supply in the multispecies chemostat](vector-control-chemostats-and-microbial-populations/multispecies-chemostat-substrate-supply-normalization.md)
+- [Species-ratio dynamics in the multispecies chemostat](vector-control-chemostats-and-microbial-populations/multispecies-chemostat-species-ratio-dynamics.md)
+
 ## Expansion
 
-1. The model, with break-even concentrations as in the [single-species chemostat](global-dynamics-of-the-single-species-chemostat.md).
-2. The conservation relaxation $s + \sum_i x_i \to S_{in}$ and the persistence of total biomass when $\lambda_1 < S_{in}$ (Lemma 1).
-3. The inductive comparison argument of Rapaport and Veruete on the proportions of species $n, n - 1, \dots, 2$, and the Lyapunov-function proof of Hsu, Hubbell and Waltman for Monod rates.
-4. Extinction of species that cannot grow at $S_{in}$, and ties $\lambda_i = \lambda_j$ (Section 3.5 of the source), as separate statements.
+Use the [single-species substrate balance](chemostat-total-substrate-reduction.md) as a model for summing the multispecies equations. The biomass-proportion equations, persistence bound, normalized substrate supply, and species-ratio equation provide the starting point for the comparison proof. The remaining steps are the extinction estimate at and above the feed threshold, the substrate bounds and backward induction that eliminate competitors, and the final convergence of the substrate and surviving species. Ties above the smallest break-even concentration and the Monod Lyapunov proof are separate cases to develop.
 
 ## Sources
 
