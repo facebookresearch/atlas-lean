@@ -4,7 +4,7 @@ The polynomial $c(x) = \sum_r x^{|A| - r}$, the sum over the $1 \le r \le |A|$ s
 
 ## Remarks
 
-Odlyzko defines the correlation $XY$ of words $X$ and $Y$ as "a binary string of the same length as X. The i-th bit (from the left) of XY is determined by placing Y under X so that the leftmost character of Y is under the i-th character (from the left) of X, and checking whether the characters in the overlapping segments of X and Y are identical", and "The autocorrelation of a word X is just XX, the correlation of X with itself", read "as a polynomial in the variable t, with the most significant bits being the ones on the left" (Section 3); the page's $c(x)$ is that polynomial for $X = Y = A$ with its coefficients reversed, see the Expansion.
+Odlyzko (Section 3) defines the correlation $XY$ of words $X$ and $Y$ as a binary string as long as X: its i-th bit from the left is found by setting Y below X with the first character of Y under the i-th character of X and testing whether X and Y agree wherever they overlap. The autocorrelation of X is XX, its correlation with itself; the bit string is read as a polynomial in t, with its leftmost bit the most significant (Section 3); the page's $c(x)$ is that polynomial for $X = Y = A$ with its coefficients reversed, see the Expansion.
 
 ## Expansion
 
