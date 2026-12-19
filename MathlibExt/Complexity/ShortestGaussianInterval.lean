@@ -21,10 +21,14 @@ Among intervals of the same positive half-width, the standard normal assigns max
 only to the one centered at zero. If the desired mass is $p\in(0,1)$, the minimal half-width
 is the $(1+p)/2$ quantile. An interval of this width reaches the target only at center zero.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Notation 11.1, p. 328, introduces the standard Gaussian density and cdf.
-The optimization of interval mass at fixed length and the dual shortest interval at prescribed
-mass, including uniqueness, are proved here. -/
+The non-strict maximization of interval mass at fixed half-width at center zero is the
+one-dimensional case of Anderson's theorem: T. W. Anderson, "The integral of a symmetric
+unimodal function over a symmetric convex set and some probability inequalities",
+Proc. Amer. Math. Soc. 6 (1955), 170–176 (not read; unverified). The strict uniqueness at fixed
+half-width and the dual shortest interval at prescribed mass, including uniqueness, are proved
+here. -/
 theorem shortest_gaussian_interval (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
     let F := cdf (gaussianReal 0 1)
     let M := fun c h : ℝ => F (c+h)-F (c-h)
