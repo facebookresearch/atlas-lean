@@ -8,3 +8,5 @@ These pages cover exceptional sets for Sobolev capacity, convergence off sets of
 - [Existence of a quasicontinuous Sobolev representative](existence-of-a-quasicontinuous-sobolev-representative.md)
 - [Capacity of an open set after null deletion](capacity-of-an-open-set-after-null-deletion.md)
 - [Quasieverywhere uniqueness of quasicontinuous functions](quasieverywhere-uniqueness-of-quasicontinuous-functions.md)
+- [Sobolev capacity is an outer measure](sobolev-capacity-is-an-outer-measure.md)
+- [Sobolev capacity bound for a dyadic increment set](sobolev-capacity-bound-for-a-dyadic-increment-set.md)
