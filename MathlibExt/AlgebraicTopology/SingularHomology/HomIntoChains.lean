@@ -55,8 +55,7 @@ online edition, §3.1, Exercise 4, p. 205, for the chain complex. -/
 
 /-- **The integer source recovers integral singular chains.** For every topological space $X$,
 evaluation at $1$ identifies the chain complex $\operatorname{Hom}(\mathbb Z,C_*(X;\mathbb Z))$
-with $C_*(X;\mathbb Z)$, naturally in $X$. In particular its homology in every degree is
-ordinary integral singular homology.
+with $C_*(X;\mathbb Z)$, naturally in $X$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, Exercise 4, p. 205, which asks for the homology. The chain-level natural
@@ -170,8 +169,7 @@ private theorem divisible_characters (G : AddCommGrpCat.{u}) [DivisibleBy G ℤ]
 
 /-- **Finite cyclic and rational sources give zero chains.** For every topological space $X$,
 every $n\ge0$, and every $m>0$, both $\operatorname{Hom}(\mathbb Z/m,C_n(X;\mathbb Z))$ and
-$\operatorname{Hom}(\mathbb Q,C_n(X;\mathbb Z))$ are zero. In particular neither complex has
-nonzero homology in any degree.
+$\operatorname{Hom}(\mathbb Q,C_n(X;\mathbb Z))$ are zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, Exercise 4, p. 205, which asks for these homology groups. -/
@@ -182,6 +180,13 @@ theorem homIntoSingularChains_zmod_rat (X : TopCat.{u}) (n m : ℕ) [NeZero m] :
       fun x => isOfFinAddOrder_of_finite (x : ULift.{u} (ZMod m))) X n,
     zeroTerm _ (divisible_characters (AddCommGrpCat.of (ULift.{u} ℚ))) X n⟩
 
+/-- **Finite cyclic and rational sources give zero homology.** For every topological space $X$,
+every $n\ge0$, and every $m>0$, the degree-$n$ homology of both chain complexes
+$\operatorname{Hom}(\mathbb Z/m,C_*(X;\mathbb Z))$ and
+$\operatorname{Hom}(\mathbb Q,C_*(X;\mathbb Z))$ is zero.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §3.1, Exercise 4, p. 205, which asks for these homology groups. -/
 theorem isZero_homIntoSingularChains_zmod_rat_homology (X : TopCat.{u}) (n m : ℕ) [NeZero m] :
     IsZero (((homIntoSingularChains (AddCommGrpCat.of (ULift.{u} (ZMod m)))).obj X).homology n) ∧
       IsZero (((homIntoSingularChains (AddCommGrpCat.of (ULift.{u} ℚ))).obj X).homology n) :=
