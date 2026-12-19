@@ -31680,7 +31680,6 @@
   "WantedExt/Complexity/NPComplete/CostParametricLinearProgrammingFixedQWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Linear, integer and quadratic programming"},
   "WantedExt/Complexity/NPComplete/CostParametricLinearProgrammingWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Linear, integer and quadratic programming"},
   "WantedExt/Complexity/NPComplete/CountryRoadWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles/pencil-puzzles-and-latin-square-completion", "title": "Country Road"},
-  "WantedExt/Complexity/NPComplete/CoupledTaskSchedulingWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Special scheduling models"},
   "WantedExt/Complexity/NPComplete/CoveringByCliquesWanted": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques", "title": "Clique, independent set and vertex cover"},
   "WantedExt/Complexity/NPComplete/CoveringByCompleteBipartiteSubgraphsWanted": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination/cliques-independent-sets-and-bicliques", "title": "Biclique edge cover"},
   "WantedExt/Complexity/NPComplete/CoveringIntegerProgrammingWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Covering integer programming"},
