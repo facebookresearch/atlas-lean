@@ -13,7 +13,18 @@
 
 ## Explicit coordinates for the ball
 
-- [The unit sphere in Lewy hypersurface coordinates](the-unit-sphere-in-lewy-hypersurface-coordinates.md)
+- [Lewy coordinate map](lewy-coordinate-map.md)
+- [Biholomorphism of the Lewy coordinate domains](biholomorphism-of-the-lewy-coordinate-domains.md)
+- [Defining function identity in Lewy coordinates](defining-function-identity-in-lewy-coordinates.md)
+- [Sphere and ball in Lewy coordinates](sphere-and-ball-in-lewy-coordinates.md)
+- [Levi form at the origin of the Lewy hypersurface](levi-form-at-the-origin-of-the-lewy-hypersurface.md)
+
+## Calculus for the Lewy coordinates
+
+- [Differentiability of a continuous affine map](differentiability-of-a-continuous-affine-map.md)
+- [Differentiability of a pointwise reciprocal](differentiability-of-a-pointwise-reciprocal.md)
+- [Differentiability of pointwise scalar multiplication](differentiability-of-pointwise-scalar-multiplication.md)
+- [Squared norm of a complex number](squared-norm-of-a-complex-number.md)
 
 ## Holomorphic extension from slices
 
