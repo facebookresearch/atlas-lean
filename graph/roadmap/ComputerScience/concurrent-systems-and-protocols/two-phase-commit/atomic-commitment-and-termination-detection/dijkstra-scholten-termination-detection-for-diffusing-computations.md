@@ -11,7 +11,7 @@ At the end of every finite execution, including one with no steps:
 - For every possible next event, restricting outgoing messages to neighbours in the [Network](network.md) discards nothing.
 - If the root is passive with zero deficit ([Detected](detected.md)), every process is passive and every channel is empty, including those carrying acknowledgements ([Quiescent](quiescent.md)).
 
-Consider any infinite execution in which every process takes infinitely many steps with empty input and every message in transit is eventually delivered from its sender to its recipient. Let $N$ be any time from which all processes remain passive and no further basic message is sent ([Stopped](stopped.md)). Basic messages may still be in transit at $N$. There is a time $K \ge N$ such that at every time from $K$ onwards the root detects termination, the system is quiescent, all deficits are zero and no process has a parent.
+Consider any infinite execution in which every process takes infinitely many steps with empty input, and in which, whenever a message value is in the channel from one process to another at some time, the recipient takes a step at that time or later that delivers that value from that sender. One such delivery meets this requirement for all identical copies of the value in that channel. Let $N$ be any time from which all processes remain passive and no further basic message is sent ([Stopped](stopped.md)). Basic messages may still be in transit at $N$. There is a time $K \ge N$ such that at every time from $K$ onwards the root detects termination, the system is quiescent, all deficits are zero and no process has a parent.
 
 ## Sources
 
