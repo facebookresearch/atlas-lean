@@ -13,7 +13,7 @@ with inverses in $\mathbb Q[[t]]$.
 
 ## Proof depends on
 
-- [Bipartite Pólya enumeration of AT/GC alternations in circular DNA](../../../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/statistical-and-combinatorial-genomic-data-analysis/necklace-counting-of-base-pair-alternations/bipartite-polya-enumeration-of-at-gc-alternations-in-circular-dna.md)
+- [Pólya enumeration for a partition-preserving action](../../../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/statistical-and-combinatorial-genomic-data-analysis/necklace-counting-of-base-pair-alternations/polya-enumeration-for-a-partition-preserving-action.md)
 - [Ordinary generating function of a sequence class](../ordinary-symbolic-method/sequence-generating-function.md)
 
 ## Sources

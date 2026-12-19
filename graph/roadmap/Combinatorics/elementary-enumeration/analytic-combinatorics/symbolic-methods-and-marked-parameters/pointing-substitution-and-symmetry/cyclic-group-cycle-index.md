@@ -8,7 +8,7 @@ where $d$ ranges over the positive divisors of $m$ and $\varphi$ is Euler's toti
 
 ## Depends on
 
-- [Bipartite Pólya enumeration of AT/GC alternations in circular DNA](../../../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/statistical-and-combinatorial-genomic-data-analysis/necklace-counting-of-base-pair-alternations/bipartite-polya-enumeration-of-at-gc-alternations-in-circular-dna.md)
+- [Pólya enumeration for a partition-preserving action](../../../../../Biology/bioinformatics/networks-gene-sets-and-microbial-communities/statistical-and-combinatorial-genomic-data-analysis/necklace-counting-of-base-pair-alternations/polya-enumeration-for-a-partition-preserving-action.md)
 - [Full cycle type of a permutation of a finite set, fixed points included](../../../../../GroupTheory/permutation-groups/symmetric-groups/permutation-cycle-type.md)
 - [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
