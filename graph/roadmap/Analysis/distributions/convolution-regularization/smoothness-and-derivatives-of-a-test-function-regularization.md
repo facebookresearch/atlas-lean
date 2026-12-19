@@ -18,10 +18,8 @@ Here $\partial^\alpha T$ is the distribution whose value on a test $h$ is $(-1)^
 
 - [The full derivative of a distribution](../distributional-derivatives/exists-fderiv-distribution.md): the sign in the distributional derivative.
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md): convergence on a common compact support.
-
-## Expansion
-
-Attach the differentiation rule for a parameter-dependent test pairing under the proper-projection hypothesis in Dyatlov’s Proposition 6.3, pp. 68–69.
+- [Smoothness of a distribution pairing with a properly supported test family](smoothness-of-properly-supported-test-pairing.md)
+- [Proper projection for translates of a compactly supported test function](proper-projection-for-translates-of-a-compactly-supported-test-function.md)
 
 ## Sources
 
