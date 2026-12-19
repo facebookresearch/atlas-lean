@@ -16,13 +16,14 @@ import Mathlib.Tactic
 
 open Set MeasureTheory ProbabilityTheory
 open scoped unitInterval
-open MathlibExt.GameTheory.EndpointLotteries
+open MathlibExt.GameTheory.EndpointLotteries MathlibExt.GameTheory.CompactMixedMinimax
 
 namespace MathlibExtTest.EndpointLotteries
 
 -- Length measure is optimal for the column player, but not for the row player.
 example : let U := (volume : Measure I).toProbabilityMeasure
-    (∀ μ, separation μ U ≤ 1 / 2) ∧ ¬ (∀ ν, 1 / 2 ≤ separation U ν) := by
+    (∀ μ, expectedGain distanceGain μ U ≤ 1 / 2) ∧
+      ¬ (∀ ν, 1 / 2 ≤ expectedGain distanceGain U ν) := by
   intro U
   constructor
   · apply (distance_column_optimal_iff U).2

@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Analysis.Convex.Function
+public import MathlibExt.GameTheory.CompactMixedMinimax
 import Mathlib.Topology.Sion
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
@@ -25,6 +26,8 @@ open Set MeasureTheory ProbabilityTheory
 open scoped unitInterval
 
 namespace MathlibExt.GameTheory.EndpointLotteries
+
+open MathlibExt.GameTheory.CompactMixedMinimax
 
 private theorem int_cont {μ : Measure I} [IsFiniteMeasure μ] {f : I → ℝ} (hc : Continuous f) :
     Integrable f μ := hc.integrable_of_hasCompactSupport (.of_compactSpace _)
@@ -92,17 +95,24 @@ theorem exists_endpoint_pure_saddle (A : ℝ → ℝ → ℝ)
     simpa only [integral_const, probReal_univ, one_smul, Pi.add_apply, integral_add
       (hI₁.const_mul p) (hI₀.const_mul (1-p)), integral_const_mul] using le
 
-/-- **Expected absolute separation on the unit interval.**
-The two coordinates are drawn independently from Borel probability measures $\mu$ and $\nu$ on
-$[0,1]$. The row player's payoff is the expectation of their absolute difference; the column
-player pays this amount to the row player.
+/-- **The absolute-distance gain on the unit square.**
+The continuous function on $[0,1]^2$ sending $(x,y)$ to $|x-y|$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
-Exercise 2.24, p. 54, specifies the pure distance payoff. Its iterated integral for independent
-randomizations is the formulation used here. -/
-noncomputable def separation (μ ν : ProbabilityMeasure I) : ℝ :=
-  ∫ x : I, ∫ y : I, |(x : ℝ) - y| ∂(ν : Measure I) ∂(μ : Measure I)
+Exercise 2.24, p. 54, specifies the distance payoff. -/
+-- With `CompactMixedMinimax.expectedGain` it gives the expected payoff of the distance game.
+def distanceGain : C(I × I, ℝ) := ⟨fun z => |(z.1 : ℝ) - z.2|, by fun_prop⟩
+
+-- `expectedGain` integrates over the row law inside; Fubini gives the other order.
+private theorem expectedGain_distance (μ ν : ProbabilityMeasure I) :
+    expectedGain distanceGain μ ν =
+      ∫ x : I, ∫ y : I, |(x : ℝ) - y| ∂(ν : Measure I) ∂(μ : Measure I) := by
+  have hc : Continuous (fun z : I × I => |(z.1 : ℝ) - z.2|) := by fun_prop
+  have hf : Integrable (fun z : I × I => |(z.1 : ℝ) - z.2|) ((μ : Measure I).prod ν) :=
+    hc.integrable_of_hasCompactSupport (.of_compactSpace _)
+  rw [eq_comm]
+  exact integral_integral_swap hf
 
 private noncomputable def half : I := ⟨1/2, by constructor <;> norm_num⟩
 private noncomputable abbrev pure (y : I) : ProbabilityMeasure I := ⟨Measure.dirac y, inferInstance⟩
@@ -110,19 +120,23 @@ private noncomputable abbrev ends (p : I) : ProbabilityMeasure I :=
   ⟨bernoulliMeasure (1 : I) 0 p, inferInstance⟩
 
 private theorem pure_col (μ : ProbabilityMeasure I) (y : I) :
-    separation μ (pure y) = ∫ x : I, |(x : ℝ) - y| ∂(μ : Measure I) := by
+    expectedGain distanceGain μ (pure y) = ∫ x : I, |(x : ℝ) - y| ∂(μ : Measure I) := by
+  rw [expectedGain_distance]
   change (∫ x : I, ∫ z : I, |(x : ℝ) - z| ∂Measure.dirac y ∂(μ : Measure I)) = _
   simp only [integral_dirac]
 
 private theorem pure_row (ν : ProbabilityMeasure I) (x : I) :
-    separation (pure x) ν = ∫ y : I, |(x : ℝ) - y| ∂(ν : Measure I) := by
+    expectedGain distanceGain (pure x) ν = ∫ y : I, |(x : ℝ) - y| ∂(ν : Measure I) := by
+  rw [expectedGain_distance]
   exact integral_dirac _ _
 
 private theorem integral_one_sub (ν : ProbabilityMeasure I) :
     (∫ y : I, 1 - (y : ℝ) ∂(ν : Measure I)) = 1 - ∫ y : I, (y : ℝ) ∂(ν : Measure I) := by
   rw [integral_sub (integrable_const _) (int_cont continuous_subtype_val)]; simp
 
-private theorem equalizes (ν : ProbabilityMeasure I) : separation (ends half) ν = 1/2 := by
+private theorem equalizes (ν : ProbabilityMeasure I) :
+    expectedGain distanceGain (ends half) ν = 1/2 := by
+  rw [expectedGain_distance]
   change (∫ x : I, _ ∂(bernoulliMeasure (1 : I) 0 half)) = _
   rw [integral_bernoulliMeasure]
   have a (y : I) : |1 - (y : ℝ)| = 1 - y := abs_of_nonneg (sub_nonneg.mpr y.2.2)
@@ -130,7 +144,8 @@ private theorem equalizes (ν : ProbabilityMeasure I) : separation (ends half) �
   simp only [Set.Icc.coe_one, Set.Icc.coe_zero, zero_sub, abs_neg, a, b, smul_eq_mul, half]
   rw [integral_one_sub]; ring
 
-private theorem midpoint_upper (μ : ProbabilityMeasure I) : separation μ (pure half) ≤ 1/2 := by
+private theorem midpoint_upper (μ : ProbabilityMeasure I) :
+    expectedGain distanceGain μ (pure half) ≤ 1/2 := by
   rw [pure_col]
   calc _ ≤ ∫ _ : I, (1/2 : ℝ) ∂(μ : Measure I) :=
           integral_mono (int_cont (continuous_subtype_val.sub continuous_const).abs)
@@ -139,27 +154,31 @@ private theorem midpoint_upper (μ : ProbabilityMeasure I) : separation μ (pure
        _ = _ := by simp
 
 private theorem at_zero (μ : ProbabilityMeasure I) :
-    separation μ (pure 0) = ∫ x : I, (x : ℝ) ∂(μ : Measure I) := by
+    expectedGain distanceGain μ (pure 0) = ∫ x : I, (x : ℝ) ∂(μ : Measure I) := by
   rw [pure_col]; simp only [Set.Icc.coe_zero, sub_zero, fun (x : I) => abs_of_nonneg x.2.1]
 
 private theorem at_one (μ : ProbabilityMeasure I) :
-    separation μ (pure 1) = 1 - ∫ x : I, (x : ℝ) ∂(μ : Measure I) := by
+    expectedGain distanceGain μ (pure 1) = 1 - ∫ x : I, (x : ℝ) ∂(μ : Measure I) := by
   rw [pure_col, ← integral_one_sub]
   apply integral_congr_ae; filter_upwards with x
   simp only [Set.Icc.coe_one, abs_of_nonpos (sub_nonpos.mpr x.2.2), neg_sub]
 
-private theorem swap (μ ν : ProbabilityMeasure I) : separation μ ν = separation ν μ := by
-  have hc : Continuous (fun z : I × I => |(z.1 : ℝ) - z.2|) := by fun_prop
-  have hf : Integrable (fun z : I × I => |(z.1 : ℝ) - z.2|) ((μ : Measure I).prod ν) :=
-    hc.integrable_of_hasCompactSupport (.of_compactSpace _)
-  unfold separation
-  rw [integral_integral_swap hf]
-  simp only [abs_sub_comm]
+private theorem swap (μ ν : ProbabilityMeasure I) :
+    expectedGain distanceGain μ ν = expectedGain distanceGain ν μ := by
+  rw [expectedGain_distance]
+  unfold expectedGain
+  congr 1
+  funext x
+  congr 1
+  funext y
+  exact abs_sub_comm _ _
 
-private theorem nonneg (μ ν : ProbabilityMeasure I) : 0 ≤ separation μ ν :=
-  integral_nonneg fun _ => integral_nonneg fun _ => abs_nonneg _
+private theorem nonneg (μ ν : ProbabilityMeasure I) : 0 ≤ expectedGain distanceGain μ ν := by
+  rw [expectedGain_distance]
+  exact integral_nonneg fun _ => integral_nonneg fun _ => abs_nonneg _
 
-private theorem bounded (μ ν : ProbabilityMeasure I) : separation μ ν ≤ 1 := by
+private theorem bounded (μ ν : ProbabilityMeasure I) : expectedGain distanceGain μ ν ≤ 1 := by
+  rw [expectedGain_distance]
   have inner (x : I) : (∫ y : I, |(x : ℝ) - y| ∂(ν : Measure I)) ≤ 1 := by
     have hi := int_cont (μ := (ν : Measure I))
       ((continuous_const (y := (x : ℝ))).sub continuous_subtype_val).abs
@@ -173,10 +192,10 @@ private theorem bounded (μ ν : ProbabilityMeasure I) : separation μ ν ≤ 1 
 
 /-- **Value one half for the absolute-distance game.**
 Two players choose independently from the real unit interval according to Borel probability
-laws. The first maximizes the expected absolute difference and the second minimizes it. Giving
-both endpoints equal mass yields exactly $1/2$ against every column law; choosing the midpoint
-with certainty limits every row law to at most $1/2$. These strategies therefore attain the
-zero-sum value $1/2$.
+laws. The first maximizes the expected absolute difference, `expectedGain distanceGain`, and
+the second minimizes it. Giving both endpoints equal mass yields exactly $1/2$ against every
+column law; choosing the midpoint with certainty limits every row law to at most $1/2$. These
+strategies therefore attain the zero-sum value $1/2$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -184,36 +203,40 @@ Exercise 2.24, p. 54, first part, asks for the value. The two strategy witnesses
 row equalization identity for every Borel opponent are proved here. -/
 theorem distance_value_half :
     let h : I := ⟨1 / 2, by constructor <;> norm_num⟩
-    (⨆ μ, ⨅ ν, separation μ ν) = 1 / 2 ∧ (⨅ ν, ⨆ μ, separation μ ν) = 1 / 2 ∧
-    (∀ ν, separation ⟨bernoulliMeasure 1 0 h, inferInstance⟩ ν = 1 / 2) ∧
-    ∀ μ, separation μ ⟨Measure.dirac h, inferInstance⟩ ≤ 1 / 2 := by
+    (⨆ μ, ⨅ ν, expectedGain distanceGain μ ν) = 1 / 2 ∧
+    (⨅ ν, ⨆ μ, expectedGain distanceGain μ ν) = 1 / 2 ∧
+    (∀ ν, expectedGain distanceGain ⟨bernoulliMeasure 1 0 h, inferInstance⟩ ν = 1 / 2) ∧
+    ∀ μ, expectedGain distanceGain μ ⟨Measure.dirac h, inferInstance⟩ ≤ 1 / 2 := by
   let : Nonempty (ProbabilityMeasure I) := ⟨pure half⟩
-  have lo μ : BddBelow (Set.range (separation μ)) := ⟨0, Set.forall_mem_range.mpr (nonneg μ)⟩
-  have hi ν : BddAbove (Set.range (fun μ => separation μ ν)) :=
+  have lo μ : BddBelow (Set.range (expectedGain distanceGain μ)) :=
+    ⟨0, Set.forall_mem_range.mpr (nonneg μ)⟩
+  have hi ν : BddAbove (Set.range (fun μ => expectedGain distanceGain μ ν)) :=
     ⟨1, Set.forall_mem_range.mpr (fun μ => bounded μ ν)⟩
-  have row μ : (⨅ ν, separation μ ν) ≤ 1/2 := (ciInf_le (lo μ) (pure half)).trans (midpoint_upper μ)
-  have col ν : 1/2 ≤ ⨆ μ, separation μ ν :=
+  have row μ : (⨅ ν, expectedGain distanceGain μ ν) ≤ 1/2 :=
+    (ciInf_le (lo μ) (pure half)).trans (midpoint_upper μ)
+  have col ν : 1/2 ≤ ⨆ μ, expectedGain distanceGain μ ν :=
     (equalizes ν).symm.le.trans (le_ciSup (hi ν) (ends half))
   refine ⟨le_antisymm (ciSup_le row) ?_, le_antisymm ?_ (le_ciInf col), equalizes, midpoint_upper⟩
-  · have witness := le_ciSup (f := fun μ => ⨅ ν, separation μ ν)
+  · have witness := le_ciSup (f := fun μ => ⨅ ν, expectedGain distanceGain μ ν)
       ⟨1/2, Set.forall_mem_range.mpr row⟩ (ends half)
     simpa only [equalizes, ciInf_const] using witness
-  · have witness := ciInf_le (f := fun ν => ⨆ μ, separation μ ν)
+  · have witness := ciInf_le (f := fun ν => ⨆ μ, expectedGain distanceGain μ ν)
       ⟨1/2, Set.forall_mem_range.mpr col⟩ (pure half)
     exact witness.trans (ciSup_le midpoint_upper)
 
 /-- **All optimal row lotteries in the absolute-distance game.**
 Let $\mu$ be a Borel probability law on $[0,1]$ used by the maximizing player; the minimizing
 player independently chooses any Borel probability law on the same interval. The expected
-payoff $|x-y|$ is at least $1/2$ against every opponent if and only if $\mu$ is the fair
-lottery on the two endpoints. Thus the maximizing law at the game value is unique.
+payoff of $|x-y|$, `expectedGain distanceGain μ ν`, is at least $1/2$ against every opponent
+law $\nu$ if and only if $\mu$ is the fair lottery on the two endpoints. Thus the maximizing
+law at the game value is unique.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 Exercise 2.24, p. 54, asks for the distance game's value. This characterization of every
 optimal maximizing law, including uniqueness, is derived here. -/
 theorem distance_row_optimal_iff (μ : ProbabilityMeasure I) :
-    (∀ ν, 1 / 2 ≤ separation μ ν) ↔
+    (∀ ν, 1 / 2 ≤ expectedGain distanceGain μ ν) ↔
       (μ : Measure I) = bernoulliMeasure 1 0 ⟨1 / 2, by constructor <;> norm_num⟩ := by
   constructor
   · intro opt
@@ -251,16 +274,17 @@ theorem distance_row_optimal_iff (μ : ProbabilityMeasure I) :
 
 /-- **All optimal column lotteries in the absolute-distance game.**
 A minimizing Borel probability law $\nu$ on the real unit interval keeps the expected absolute
-difference at most $1/2$ against every independently randomized maximizing law on that interval
-if and only if its mean is $1/2$. In particular a pure midpoint is optimal, but the minimizing
-player need not use a pure strategy.
+difference, `expectedGain distanceGain μ ν`, at most $1/2$ against every independently
+randomized maximizing law $\mu$ on that interval if and only if its mean is $1/2$. In
+particular a pure midpoint is optimal, but the minimizing player need not use a pure strategy.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 Exercise 2.24, p. 54, first part, specifies the game and asks for its value. The mean criterion
 for the entire set of minimizing strategies is derived here. -/
 theorem distance_column_optimal_iff (ν : ProbabilityMeasure I) :
-    (∀ μ, separation μ ν ≤ 1 / 2) ↔ (∫ y : I, (y : ℝ) ∂(ν : Measure I)) = 1 / 2 := by
+    (∀ μ, expectedGain distanceGain μ ν ≤ 1 / 2) ↔
+      (∫ y : I, (y : ℝ) ∂(ν : Measure I)) = 1 / 2 := by
   constructor
   · intro opt
     have u := opt (pure 0); rw [swap, at_zero] at u
@@ -285,6 +309,7 @@ theorem distance_column_optimal_iff (ν : ProbabilityMeasure I) :
     have hc : Continuous (fun z : I × I => |(z.1 : ℝ) - z.2|) := by fun_prop
     have hf : Integrable (fun z : I × I => |(z.1 : ℝ) - z.2|) ((μ : Measure I).prod ν) :=
       hc.integrable_of_hasCompactSupport (.of_compactSpace _)
+    rw [expectedGain_distance]
     exact (integral_mono hf.integral_prod_left (integrable_const (1/2 : ℝ)) inner).trans_eq
       (by simp)
 
