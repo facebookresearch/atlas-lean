@@ -14,4 +14,5 @@
 ## Variation of parameters for scalar equations
 
 - [Scalar linear ordinary differential equation](scalar-linear-ordinary-differential-equation.md)
+- [Wronskian increment for a forced Sturm–Liouville equation](wronskian-increment-for-forced-sturm-liouville.md)
 - [Variation of parameters for a second-order linear equation](particular-solution-by-variation-of-parameters.md)
