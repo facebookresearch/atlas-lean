@@ -8,4 +8,4 @@ First-order theories of graphs and of classes of finite structures, and their qu
 - [The ∃∀-theory of finite nice bipartite graphs is hereditarily undecidable](sigma-2-theory-of-restricted-finite-bipartite.md)
 - [Theories of finite graphs of degree at most 3 and of finite sets with two permutations are hereditarily undecidable](theories-of-finite-graphs-of-degree-at-most.md)
 - [The theory of all finite graphs is hereditarily undecidable](theory-of-all-finite-graphs-is-hereditarily.md)
-- [The theory of graphs is hereditarily undecidable](theory-of-graphs-is-hereditarily-undecidable.md)
+- [Theory of graphs](theory-of-graphs/README.md)
