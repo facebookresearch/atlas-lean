@@ -30,3 +30,5 @@
 - [Mouse coat-color phenotype map](mouse-coat-color-phenotype-map.md)
 - [Summer squash fruit-color phenotype map](summer-squash-fruit-color-phenotype-map.md)
 - [Shepherd's purse seed-shape phenotype map](shepherds-purse-seed-shape-phenotype-map.md)
+- [Equally likely gamete patterns under independent assortment](equally-likely-gamete-patterns.md)
+- [The F2 product rule across independently assorting loci](f2-product-rule-across-independent-loci.md)
