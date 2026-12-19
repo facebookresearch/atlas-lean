@@ -17,4 +17,3 @@ be complemented at all is in [Boolean closure of Büchi automata](../boolean-clo
 - [Permutation Word](permutation-word.md)
 - [Permutation Word not mem](permutation-word-not-mem.md)
 - [Factorial le card of complement](factorial-le-card-of-complement.md)
-- [Michel's factorial lower bound](michel-lower-bound.md)
