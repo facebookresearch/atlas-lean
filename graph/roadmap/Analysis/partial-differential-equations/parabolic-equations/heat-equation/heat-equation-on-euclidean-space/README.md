@@ -5,6 +5,7 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Gaussian bounds on spatial growth](gaussian-bounds-on-spatial-growth.md)
 - [Gaussian convolution factors of a finite Gaussian mixture](anisotropic-gaussian-factors-of-a-heat-mixture.md)
 - [Short-time heat convolution for data of Gaussian growth](short-time-heat-convolution-for-gaussian-growth-data.md)
+- [A self-similar heat profile for linearly vanishing diffusivity](similarity-profile-for-linearly-degenerate-diffusion.md)
 - [Initial trace of heat convolution for data of Gaussian growth](initial-trace-for-gaussian-growth-data.md)
 - [Duhamel formula for the forced heat equation on Euclidean space](duhamel-formula-for-the-forced-heat-equation.md)
 - [Finite-mass similarity profiles for diffusion with a power-law coefficient](finite-mass-similarity-for-power-law-diffusion.md)
