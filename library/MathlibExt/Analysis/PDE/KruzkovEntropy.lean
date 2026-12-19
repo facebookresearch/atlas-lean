@@ -8,21 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import MathlibExt.Analysis.PDE.PoissonDirichlet
-public import MathlibExt.Analysis.PDE.ScalarConservationLaw
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Distribution.TestFunction
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Basic.Real.Sign
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.MeasureTheory.Function.LocallyIntegrable
-public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Measure.Prod
+public import MathlibExt.Analysis.PDE.ScalarConservationLaw
 
 /-!
 # Kružkov entropy solutions of scalar conservation laws
@@ -62,7 +49,7 @@ variables, _Math. USSR-Sb._ 10 (1970), 217–243, §2, Definition 1, (2.1)–(2.
 
 Source: C. M. Dafermos, _Hyperbolic Conservation Laws in Continuum Physics_, 4th ed.,
 Springer, 2016, §6.2 (https://doi.org/10.1007/978-3-662-49451-6). -/
-public def_wanted IsKruzkovEntropySolution {n : ℕ} (T : ℝ) (F : ℝ → E n) (u₀ : E n → ℝ)
+public def IsKruzkovEntropySolution {n : ℕ} (T : ℝ) (F : ℝ → E n) (u₀ : E n → ℝ)
     (u : E n → ℝ → ℝ) : { P : Prop //
       P ↔ (1 ≤ n ∧
         0 < T ∧
@@ -79,6 +66,7 @@ public def_wanted IsKruzkovEntropySolution {n : ℕ} (T : ℝ) (F : ℝ → E n)
         ∃ N : Set ℝ, N ⊆ Ioo 0 T ∧ volume N = 0 ∧
           ∀ R : ℝ, 0 < R →
             Tendsto (fun t => ∫ x in {x | ‖x‖ ≤ R}, |u x t - u₀ x|)
-              (𝓝[>] 0 ⊓ 𝓟 Nᶜ) (𝓝 0)) }
+              (𝓝[>] 0 ⊓ 𝓟 Nᶜ) (𝓝 0)) } :=
+  ⟨_, Iff.rfl⟩
 
 end MathlibExt.Analysis.KruzkovEntropyWanted
