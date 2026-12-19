@@ -15,3 +15,7 @@ Combines [Hochschild calculus and Calabi–Yau structures](../hochschild-calculu
 - [Abouzaid's $A_\infty$-equivalence $CW^*_b(T^*_q Q) \simeq C_{-*}(\Omega_q Q)$](abouzaid-a-infinity-equivalence-for-cotangent-fibers.md)
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
 - [Homotopy equivalence of exact nearby Lagrangians in cotangent bundles](nearby-lagrangian-homotopy-equivalence-application.md)
+- [Split-generation of the geometric diagonal by product Lagrangians](ganatra-geometric-diagonal-split-generation.md)
+- [Ganatra's two-output disk map is a closed bimodule morphism](ganatra-two-output-disk-bimodule-morphism.md)
+- [The first-order Calabi–Yau map agrees with the quilt functor](ganatra-first-order-calabi-yau-quilt-comparison.md)
+- [The equivariant Floer unit determines the smooth Calabi–Yau class](ganatra-equivariant-unit-calabi-yau-class.md)
