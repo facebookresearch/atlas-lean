@@ -1,6 +1,6 @@
 # Guarded bisimulation
 
-Guarded bisimulations generalize modal bisimulations to arbitrary relational structures by matching guarded tuples, those whose elements lie in a single atomic fact or a singleton set, through partial isomorphisms satisfying back-and-forth conditions.
+Guarded bisimulations generalize modal bisimulations to arbitrary relational structures by matching guarded tuples, those whose support (set of components) is itself a singleton or is contained in a true relational tuple, through partial isomorphisms satisfying back-and-forth conditions. Because the initial position is not required to be guarded, in a nonempty structure with no true relational facts the empty tuple can still be the initial position without being guarded.
 
 Let $\sigma$ be a purely relational signature with equality, consisting of relation symbols $R_i$ of arity $r_i \ge 0$ for $i \in I$, and let $\mathfrak A = (A, (R_i^{\mathfrak A})_{i \in I})$ and $\mathfrak B = (B, (R_i^{\mathfrak B})_{i \in I})$ be $\sigma$-structures. For a tuple $\mathbf a = (a_1, \dots, a_k) \in A^k$ ($k \ge 0$), write $[\mathbf a] = \{a_1, \dots, a_k\} \subseteq A$ for the set of its components, with $[()] = \emptyset$ for the empty tuple $()$.
 
