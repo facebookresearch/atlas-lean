@@ -23,10 +23,12 @@ $$
 
 - [Smoothness and derivatives of a distribution convolved with a test function](smoothness-and-derivatives-of-a-test-function-regularization.md)
 - [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md)
+- [Test-function convergence of reflected-kernel Riemann sums](test-function-convergence-of-reflected-kernel-riemann-sums.md)
 
 ## Expansion
 
-Attach convergence of the kernel’s Riemann sums in the test-function topology from Dyatlov’s (6.23), p. 72.
+
+Use the reflected-kernel Riemann-sum lemma for the common compact support and uniform convergence of all derivatives. To finish the proof, apply continuity of the distribution to pass to the limit in the pairing, then use linearity and smoothness of the regularization to identify the paired sums as scalar Riemann sums for the integral.
 
 ## Sources
 

@@ -7,3 +7,4 @@ These pages cover convolution with compactly supported smooth kernels, derivativ
 - [Support bound for convolution of a distribution with a test function](support-of-a-test-function-regularization.md)
 - [Testing a distribution after mollification](reflected-test-kernel-pairing-for-a-regularized-distribution.md)
 - [Approximation of compactly supported distributions by test functions](sequential-approximation-of-compactly-supported-distributions.md)
+- [Test-function convergence of reflected-kernel Riemann sums](test-function-convergence-of-reflected-kernel-riemann-sums.md)
