@@ -17,10 +17,8 @@ Conversely, each closed linear subspace $M$ of $H$ is the range of a unique orth
 ## Proof depends on
 
 - [A complete subspace has an orthogonal projection](../of-complete-space.md): the decomposition used to construct the projection
-
-## Expansion
-
-Attach the algebraic range–kernel decomposition of an idempotent (Theorem 8.2, pp. 187–188) and the closedness of orthogonal complements (Hunter and Nachtergaele, §6.2, Theorem 6.12, p. 130; G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§1.3, opening paragraph before Theorem 1.7, p. 49](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=61)), both used in the proof of Theorem 8.5(a) (p. 189).
+- [Range–kernel decomposition of a projection](range-kernel-decomposition-of-a-projection.md)
+- [Closedness of orthogonal complements](closedness-of-orthogonal-complements.md)
 
 ## Sources
 
