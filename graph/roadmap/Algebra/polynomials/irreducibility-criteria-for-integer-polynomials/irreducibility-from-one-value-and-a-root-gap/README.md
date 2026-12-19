@@ -2,7 +2,10 @@
 
 A polynomial with integer coefficients takes the value $pq$ at an integer $m$, where $p$ is prime and $q$ is a nonzero integer of either sign. In a factorization over the integers, one factor value would divide $q$. Root bounds can rule this out for every factor of positive degree and hence give irreducibility over the rationals.
 
-- [An annulus without roots gives an irreducibility test](annulus.md)
+- [A small factor value when the product is a prime multiple](a-factor-value-dividing-the-cofactor.md)
+- [Root distances on either side of a gap in moduli](distance-on-either-side-of-the-gap.md)
+- [A lower bound for an integer polynomial evaluated away from its roots](evaluation-away-from-all-roots.md)
+- [An annulus without roots gives an irreducibility test](irreducibility-from-a-root-free-annulus.md)
 - [An interior coefficient dominating the other terms](interior-coefficient.md)
 - [A dominant constant coefficient and a single integer value](dominant-constant.md)
 - [A dominant leading coefficient and a single integer value](dominant-leading.md)

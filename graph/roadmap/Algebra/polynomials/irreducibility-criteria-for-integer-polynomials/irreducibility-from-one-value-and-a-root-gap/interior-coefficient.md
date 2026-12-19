@@ -16,7 +16,7 @@ then $f$ is irreducible in $\mathbb Q[X]$. The exponent is the difference of the
 
 ## Proof depends on
 
-- [An annulus without roots gives an irreducibility test](annulus.md)
+- [An annulus without roots gives an irreducibility test](irreducibility-from-a-root-free-annulus.md)
 - The weighted root estimate in Bonciocat–Bonciocat, Theorem 1.2 (p. 512, proof pp. 515–516), is the additional input. The paragraph before Corollary 1.3 on p. 513 chooses weights proportional to the absolute coefficients other than the selected one.
 
 ## Expansion
