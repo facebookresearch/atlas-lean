@@ -27,14 +27,20 @@ $$y'' = \frac{1}{2}\!\left(\frac{1}{y} + \frac{1}{y-1} + \frac{1}{y-x}\right)(y'
 
 - [Isomonodromic deformations and Stokes matrices of Dubrovin's connection](isomonodromic-deformations-of-dubrovin-connection.md)
 - [Semisimple Frobenius manifolds, canonical coordinates, and Darboux–Egoroff equations](semisimple-frobenius-manifolds-and-canonical-coordinates.md)
+- [Schlesinger residue estimates near zero for Painlevé VI](painleve-vi-schlesinger-residue-estimates.md)
+- [Fixed-coordinate Schlesinger limit as two poles coalesce](painleve-vi-fixed-coordinate-schlesinger-limit.md)
+- [Rescaled Schlesinger limit near the coalescing poles](painleve-vi-rescaled-schlesinger-limit.md)
 
 ## Expansion
+
 
 This frontier node is still to be expanded into modular steps:
 
 - reduction of the $3 \times 3$ $\mathfrak{so}_3$-valued Schlesinger/Darboux–Egoroff system to the $2 \times 2$ Fuchsian system with four regular singularities $(0, 1, x, \infty)$ via the Jimbo–Miwa–Okamoto / Laplace-transform equivalence (Dubrovin 1996, Appendix E; Dubrovin–Mazzocco 2000, §1);
 - derivation of the exact Painlevé VI parameter tuple $(\frac{(2\mu_0-1)^2}{2}, 0, 0, \frac{1}{2})$ and inversion formula recovering the WDVV prepotential $F(t^1, t^2, t^3)$ from $y(x)$ (Dubrovin–Mazzocco 2000, §1–§2);
 - classification of finite orbits of the $3$-strand braid group $B_3$ acting on $3 \times 3$ upper-triangular Stokes matrices $S$ via Markov triples (Dubrovin–Mazzocco 2000, Theorem 0.1).
+
+For a power-law branch at $x=0$, the Schlesinger residue estimates give two three-pole Fuchsian limits: one at fixed spectral coordinate and one in the coordinate rescaled by $x$. The connection matrix at zero for the fixed-coordinate limit matches the rescaled fundamental matrix to the original solution normalized at infinity (Dubrovin–Mazzocco, §2.1.4, Theorem 2.3; §2.2, Lemmas 2.5–2.6 and equation (2.48)). These limits supply inputs to the monodromy calculation; the reduction, parameter derivation, prepotential reconstruction, and finite-orbit classification remain separate steps.
 
 ## Sources
 
