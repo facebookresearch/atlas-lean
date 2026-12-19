@@ -480,6 +480,20 @@ private theorem countCheck_canonArcs {x : List Bool} {E : List (ℕ × ℕ)}
     simp only [List.length_cons, List.length_nil, beq_iff_eq, decide_eq_false_iff_not, not_le]
     omega
 
+/-- A polynomial-time test on bit strings for distinct pairs: on every string that decodes
+as a list of pairs of naturals it accepts exactly when that list has no duplicates. -/
+theorem exists_polyNodupPairs :
+    ∃ test : List Bool → Bool, IsPolyTime test ∧ ∀ x (E : List (ℕ × ℕ)),
+      bitDecode x = some E → (test x = true ↔ E.Nodup) := by
+  refine ⟨fun x => Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false
+    (canonArcs x) [true, true], ?_, fun x E h => ?_⟩
+  · exact (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
+      (Cslib.Complexity.PolynomialEncoding.FrameMap.polyFrameMap arcStep arcFinish
+        (false, false, none))
+      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
+      (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
+  · simp only [countCheck_canonArcs h, decide_eq_true_iff]
+
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
 private def checkRaw (x w : List Bool) : Bool :=
   allF arcOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
