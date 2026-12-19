@@ -1,6 +1,6 @@
 # Hamilton–Jacobi equation for the action along extremals
 
-Fix an initial time $t_0$ and an initial position $q_0$ in a configuration coordinate chart. Let $L(q,v,t)$ be a smooth Lagrangian for which the velocity-to-momentum map $p=\partial_v L$ is locally invertible, and let $H(q,p,t)=p\cdot v-L(q,v,t)$ on the chosen branch. Suppose a smooth family of Euler–Lagrange trajectories $\gamma_{q,t}$ joins $(q_0,t_0)$ to $(q,t)$ for final points and times in an open set with $t>t_0$. Define the action on that family by
+Fix an initial time $t_0$ and an initial position $q_0$ in a configuration coordinate chart, and let $L(q,v,t)$ be a smooth Lagrangian. An Euler–Lagrange trajectory is a $C^2$ path $\gamma$ with $\frac{d}{ds}\partial_{v^k}L(\gamma(s),\dot\gamma(s),s)=\partial_{q^k}L(\gamma(s),\dot\gamma(s),s)$ for each coordinate index $k$. Suppose a smooth family of Euler–Lagrange trajectories $\gamma_{q,t}$ joins $(q_0,t_0)$ to $(q,t)$ for final points and times in an open set with $t>t_0$. Assume that $\partial_v^2 L$ is nonsingular at each $(q,\dot\gamma_{q,t}(t),t)$, and put $p(q,t)=\partial_v L(q,\dot\gamma_{q,t}(t),t)$. Near each $(q,p(q,t),t)$ define $H(q,p,t)=p\cdot v-L(q,v,t)$, where $v$ is the local inverse of $v\mapsto\partial_v L(q,v,t)$ that sends $p(q,t)$ to the terminal velocity $\dot\gamma_{q,t}(t)$. Define the action on that family by
 
 $$S(q,t)=\int_{t_0}^{t} L(\gamma_{q,t}(s),\dot\gamma_{q,t}(s),s)\,ds.$$
 
@@ -13,6 +13,7 @@ The action is evaluated along the chosen smooth family, not along arbitrary path
 ## Depends on
 
 - [Legendre transform and hyperregular Lagrangians](legendre-transform-and-hyperregular-lagrangian.md): use the local inverse of the fiber derivative at fixed time; a global diffeomorphism is not required.
+- [Euler–Lagrange equation](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md): the equations that define the trajectories, taken coordinate by coordinate.
 - [Variational extremum](../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/is-variational-extremum.md): stationarity of the action with fixed endpoints gives the interior equations, taken coordinate by coordinate.
 
 ## Proof depends on
