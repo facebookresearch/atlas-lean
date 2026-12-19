@@ -6,3 +6,6 @@ Algebraically closed fields, existence and classification of algebraic closures,
 - [Algebraic closure and polynomial roots](algebraic-closure-and-polynomial-roots/README.md)
 - [Embeddings of a countable field into an uncountable algebraically closed field differ by an automorphism](exists-ring-equiv-comp-eq-of-countable.md)
 - [Every field has an algebraic closure](algebraic-closure-existence.md)
+- [Equinumerous uncountable algebraically closed fields of characteristic zero are isomorphic](equinumerous-uncountable-algebraically-closed-fi/README.md)
+- [Nonnegative elements admit nth roots](nonnegative-elements-admit-nth-roots/README.md)
+- [Partially defined field embeddings](partially-defined-field-embeddings/README.md)
