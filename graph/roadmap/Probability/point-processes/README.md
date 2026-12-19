@@ -23,3 +23,4 @@ Poisson processes on the line and Poisson point processes on general spaces (arr
 - [Determinantal spectral processes and Tracy–Widom edge universality](determinantal-spectral-processes/README.md)
 - [Determinantal processes and Gaussian analytic zeros](determinantal-processes-and-gaussian-zeros/README.md)
 - [Palm calculus and point processes](palm-calculus-and-point-processes/README.md)
+- [Non-stationary and time-series causal discovery](non-stationary-time-series-causal-discovery/README.md)
