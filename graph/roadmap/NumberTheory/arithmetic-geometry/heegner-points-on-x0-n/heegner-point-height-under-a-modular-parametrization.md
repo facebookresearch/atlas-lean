@@ -5,7 +5,7 @@ elliptic curve over $\mathbb{Q}$ with a [modular parametrization](../../modular-
 $\pi \colon X_0(N) \to E$ over $\mathbb{Q}$ sending the cusp $\infty$ to $O$, and let $\omega$ be a Néron differential of $E$,
 normalized so that $\pi^*(\omega) = c\, \omega_f$ with an integer $c > 0$, where $\omega_f = 2\pi i f(z)\, dz$. Let $K$ be an
 imaginary quadratic field whose discriminant $D$ is odd, prime to $N$ and a square modulo $4N$, $H$ its Hilbert class field,
-$x$ a [Heegner point of discriminant $D$](galois-and-atkin-lehner-action-on-heegner-points.md), $c_1 \in J_0(N)(H)$ the sum of
+$x$ a [Heegner point of discriminant $D$](simple-transitivity-on-heegner-points.md), $c_1 \in J_0(N)(H)$ the sum of
 the conjugates under $\operatorname{Gal}(H/K)$ of the class of $(x) - (\infty)$, and $c_{1, f}$ its projection to the
 $f$-isotypical component. Then the point
 
@@ -24,7 +24,7 @@ $$
 ## Depends on
 
 - [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\pi$ and $c$
-- [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
+- [Galois orbits and prime choices for Heegner points](galois-orbits-and-prime-choices-for-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $f$-isotypical component
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for normalized newforms
@@ -32,7 +32,7 @@ $$
 ## Proof depends on
 
 - [Heegner points are rational over the Hilbert class field](rationality-of-heegner-points.md), for $x^\sigma$ and $P_K \in E(K)$
-- [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the independence of $x$ up to sign
+- [Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md), for the independence of $x$ up to sign
 
 The rest of its proof is that of the source below.
 

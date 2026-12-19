@@ -3,7 +3,7 @@
 Let $N > 1$, let $K$ be an imaginary quadratic field whose discriminant $D$ is odd, prime to $N$ and a square modulo
 $4N$, with $u$ as for the [theta series](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/theta-series-of-an-ideal-class.md),
 let $H$ be its Hilbert class field, $J$ the Jacobian of $X_0(N)$, and $x$ a
-[Heegner point of discriminant $D$](galois-and-atkin-lehner-action-on-heegner-points.md). Let $c \in J(H)$ be the class of
+[Heegner point of discriminant $D$](simple-transitivity-on-heegner-points.md). Let $c \in J(H)$ be the class of
 $(x) - (\infty)$, let $\sigma \in \operatorname{Gal}(H/K)$ correspond to the ideal class $\mathcal{A}$, and let
 $\langle \cdot, \cdot \rangle$ be the [Néron–Tate height pairing](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
 on $J$ over $H$. Then
@@ -26,7 +26,7 @@ continued to $s = 1$.
 
 ## Depends on
 
-- [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
+- [Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md), for the Heegner points and the action of $\operatorname{Gal}(H/K)$
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
 - [Hecke endomorphisms $\xi_n$ of the Jacobian of a modular curve](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for the $T_m$
 - [Rankin $L$-series of a newform and an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/rankin-l-series-of-a-newform-and-an-ideal-class.md)
