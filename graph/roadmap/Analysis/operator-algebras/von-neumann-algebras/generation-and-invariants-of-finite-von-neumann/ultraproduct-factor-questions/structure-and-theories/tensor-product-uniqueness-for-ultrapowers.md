@@ -19,10 +19,11 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Tensor indecomposability of tracial ultrapowers](tensor-indecomposability-of-tracial-ultrapowers.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+By [tensor indecomposability of tracial ultrapowers](tensor-indecomposability-of-tracial-ultrapowers.md), neither product in Problem 49 can itself be a single tracial ultrapower of a $\mathrm{II}_1$ factor. What remains is to prove or refute that an isomorphism between the two products forces $N_i$ to be elementarily equivalent to $M_{\sigma(i)}$ for both $i=1,2$ under a single permutation $\sigma$ of $\{1,2\}$.
 
 ## Sources
 
