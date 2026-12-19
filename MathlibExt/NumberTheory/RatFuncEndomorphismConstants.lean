@@ -61,14 +61,15 @@ private lemma fixed {K : Type*} [Field K] (f : RatFunc K →+* RatFunc K)
   intro x; rw [hv]; exact congrArg C (DFunLike.congr_fun (rigid g) x)
 
 /-- **Unital endomorphisms of the two rational-function fields fix every constant.**
-Every unital ring endomorphism of $\mathbb R(t)$ fixes every real constant, and every unital ring
-endomorphism of $\mathbb Q_p(t)$ fixes every $p$-adic constant. No linearity over the constants,
-surjectivity or continuity is assumed.
+Every unital ring endomorphism $f$ of $\mathbb R(t)$ maps each constant rational function $C(x)$,
+for $x\in\mathbb R$, to itself; and for every prime $p$, every unital ring endomorphism $f$ of
+$\mathbb Q_p(t)$ maps each constant rational function $C(x)$, for $x\in\mathbb Q_p$, to itself.
+No linearity over the constants, surjectivity or continuity is assumed.
 
 Source: Keith Conrad, [*Field automorphisms of ℝ and ℚₚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/autRandQp.pdf), Theorems 5.1–5.3, pp. 4–5 (rational-function extension). -/
-public theorem real_padic_ratfunc_endomorphisms_fix_constants (p : ℕ) [Fact p.Prime] :
+public theorem real_padic_ratfunc_endomorphisms_fix_constants :
     (∀ f : RatFunc ℝ →+* RatFunc ℝ, ∀ x : ℝ, f (C x)=C x) ∧
-    (∀ f : RatFunc ℚ_[p] →+* RatFunc ℚ_[p], ∀ x : ℚ_[p], f (C x)=C x) := by
+    ∀ (p : ℕ) [Fact p.Prime], ∀ f : RatFunc ℚ_[p] →+* RatFunc ℚ_[p], ∀ x : ℚ_[p], f (C x)=C x := by
   constructor
   · intro f; apply fixed f _ (fun g => Subsingleton.elim ..); intro x
     have nonneg (x : ℝ) (hx : 0≤x) : ∃ c, f (C x)=C c := by
@@ -78,7 +79,7 @@ public theorem real_padic_ratfunc_endomorphisms_fix_constants (p : ℕ) [Fact p.
     by_cases h : 0≤x
     · exact nonneg x h
     · obtain ⟨c,e⟩ := nonneg (-x) (by linarith); exact ⟨-c,by simpa using congrArg Neg.neg e⟩
-  · intro f; apply fixed f _ Padic.ringHom_eq_id; intro x
+  · intro p _ f; apply fixed f _ Padic.ringHom_eq_id; intro x
     have integral (z : ℤ_[p]) : ∃ c, f (C (z:ℚ_[p]))=C c := by
       let v := 1+(p:ℤ_[p])*z
       obtain ⟨c,hc⟩ : ∃ c, f (C (v:ℚ_[p]))=C c := by
