@@ -25,7 +25,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [three-handle exclusion theorem](three-handle-limits-without-diffuse-property-t-subalgebras.md) rules out diffuse subalgebras with intrinsic property $(T)$ under a hypothesis on the starting factor. It does not rule out diffuse subalgebras whose inclusion in the limit has relative property $(T)$. The first question asks whether the relative exclusion can hold together with a unique sequential commutation orbit; the second asks whether the same two conditions can hold in a factor with the Haagerup property.
 
 ## Sources
 
