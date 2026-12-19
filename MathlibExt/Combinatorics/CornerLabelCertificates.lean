@@ -14,7 +14,20 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Rat.Defs
 import Mathlib.Tactic
 
-/-! # Corner certificates for rectangular map labels -/
+/-!
+# Corner certificates for rectangular map labels
+
+This module proves a finite certificate characterization for placing axis-parallel
+rectangular labels with a corner at each anchor; it proves no complexity result.
+
+Relation to the encoded model `MapLabelingFourPositionFeasible` in
+`CSLibExt.Complexity.NPComplete.MapLabelingFourPositionDefs` (not proved here): that model
+uses integer points, square labels of side $p/q$ for all points, and corner bits in `Fin 2`.
+Specializing this module to those inputs, the lower corner of label $j$ on an axis is the
+coordinate minus $(p/q)$ times its bit, and the pair test on that axis says the difference of
+two such corners has absolute value at least $p/q$; multiplied by $q$, this is the encoded
+model's inequality.
+-/
 
 @[expose] public section
 
@@ -65,8 +78,9 @@ where the other begins on at least one axis. Boundary contact is allowed.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.5.4, Map labeling, p. 235,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the chosen
-interpretation of nonoverlap for positive dimensions. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source does not
+specify whether boundary contact is allowed; allowing edge and corner contact is a convention
+here. -/
 def separated (p w q d : ℚ × ℚ) : Bool := decide
   (p.1+w.1 ≤ q.1 ∨ q.1+d.1 ≤ p.1 ∨ p.2+w.2 ≤ q.2 ∨ q.2+d.2 ≤ p.2)
 
@@ -91,15 +105,18 @@ private theorem separated_iff (p w q d : Point) (hw : 0 < w.1 ∧ 0 < w.2)
   rw [ex]; simp only [separated,decide_eq_true_eq]; grind
 
 /-- **A two-bit certificate per label is sound and complete.**
-For $n$ rational anchors with positive widths and heights, an orientation vector passes all
-pair tests exactly when the corresponding open rectangle interiors are disjoint. A feasible
-set of anchored lower corners exists precisely when at least one orientation vector passes.
-There are $4^n$ vectors, including the unique empty vector for an empty input.
+Take $n$ anchors with rational coordinates and, for each, a rectangle width and height, all
+positive. There are exactly $4^n$ orientation vectors (two bits per anchor). Some orientation
+vector passes the separation test for every pair of distinct labels, with lower corners
+recovered from the bits, if and only if some choice of lower corners anchored at the given
+points makes the open rectangles of every two distinct labels disjoint.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 §6.5.4, Map labeling, p. 235,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This proves a finite
-certificate characterization, not a hardness theorem. -/
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The source specifies
+the placement problem. Positive widths and heights, fixed axes, rational coordinates and
+allowing edge or corner contact are conventions here; the source does not specify the contact
+convention. The certificate characterization and the count are derived here. -/
 theorem certificates (n : Nat) (a w : Fin n → ℚ × ℚ) (hw : ∀ i, 0 < (w i).1 ∧ 0 < (w i).2) :
     (Fintype.card (Fin n → Bool × Bool) = 4^n) ∧
     ((∃ c : Fin n → Bool × Bool, ∀ i j, i ≠ j →
