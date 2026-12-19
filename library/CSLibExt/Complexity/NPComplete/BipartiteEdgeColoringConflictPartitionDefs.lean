@@ -41,12 +41,10 @@ bitstrings decoding to malformed instances, are no-instances.
 
 ## References
 
-* D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 5 (1984), 147-160,
-  doi:10.1016/0196-6774(84)90045-2, Section 2, entry CHROMATIC INDEX (not read; unverified).
-* A. A. Bertossi, "An NP-complete coloring problem in bipartite graphs", manuscript (1983)
-  (not read; unverified).
-* D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 2 (1981), 393-405,
-  doi:10.1016/0196-6774(81)90037-7, problem [5] CHROMATIC INDEX (not read; unverified).
+* [D. S. Johnson, *The NP-completeness column: an ongoing guide* (J. Algorithms 5, 1984,
+  Section 2, entry CHROMATIC INDEX)][johnson1984npcolumn] (not read; unverified).
+* [D. S. Johnson, *The NP-completeness column: an ongoing guide* (J. Algorithms 2, 1981,
+  problem [5] CHROMATIC INDEX)][johnson1981npcolumn] (not read; unverified).
 -/
 
 @[expose] public section

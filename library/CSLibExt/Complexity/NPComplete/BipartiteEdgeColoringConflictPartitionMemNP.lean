@@ -9,21 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartitionDefs
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Tactic.Linarith
 
 /-!
 # BIPARTITE EDGE COLORING WITH CONFLICT PARTITION belongs to NP
 
-A certificate for an instance `((n, es, K), labels)` packs two raw parts `delimit w₁ ++ w₂`:
+A certificate `w` for an instance `((n, es, K), labels)` packs two raw parts `delimit w₁ ++ w₂`:
 
+* The verifier `verify` checks `(undelimit w).isSome`, so the outer self-delimiting frame around
+  `w₁` must be complete. In particular, on an edgeless yes-instance the packed witness is `[false]`
+  (`delimit [] ++ []`), while unframed inputs such as `[]` and `[true]` are rejected.
 * `w₁` is a sparse `2`-coloring certificate for `(n, es, 2)` checked by
   `GraphColoring.Verification.gcCheck`. Passing `gcCheck` establishes that `es` is a simple edge
   list on `Fin n` (`EdgeColoring.WellFormed`, in particular `es.Nodup`) and that
@@ -36,16 +39,8 @@ A certificate for an instance `((n, es, K), labels)` packs two raw parts `delimi
 All parts of the verifier are built in polynomial time from
 `GraphColoring.Verification.isPolyTime_gcCheck`,
 `Cslib.Complexity.PolynomialEncoding.FrameLoop` and
-`Cslib.Complexity.PolynomialEncoding.StreamScan`.
-
-## References
-
-* D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 5 (1984), 147-160,
-  doi:10.1016/0196-6774(84)90045-2, Section 2, entry CHROMATIC INDEX (not read; unverified).
-* A. A. Bertossi, "An NP-complete coloring problem in bipartite graphs", manuscript (1983)
-  (not read; unverified).
-* D. S. Johnson, "The NP-completeness column: an ongoing guide", J. Algorithms 2 (1981), 393-405,
-  doi:10.1016/0196-6774(81)90037-7, problem [5] CHROMATIC INDEX (not read; unverified).
+`Cslib.Complexity.PolynomialEncoding.StreamScan`. The problem definition and literature references
+live in `CSLibExt.Complexity.NPComplete.BipartiteEdgeColoringConflictPartitionDefs`.
 -/
 
 @[expose] public section
@@ -58,9 +53,9 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The edge-coloring check on decoded instances -/
 
-/-- A record `((u, v), (lbl, col))`: an edge `(u, v)`, its partition label `lbl`, and its color
-`col`. -/
-private abbrev EdgeRec := (ℕ × ℕ) × (ℕ × ℕ)
+-- A record `((u, v), (lbl, col))`: an edge `(u, v)`, its partition label `lbl`, and its color
+-- `col`.
+abbrev EdgeRec := (ℕ × ℕ) × (ℕ × ℕ)
 
 /-- Two records pass when they carry the same ordered edge, or carry neither a shared endpoint nor
 a shared partition label, or carry distinct colors. -/
@@ -227,22 +222,22 @@ private theorem checkColoring_complete {i : BipartiteEdgeColoringConflictPartiti
 
 /-! ### The verifier on raw bit strings -/
 
-/-- Raw encoding of the 2-coloring instance `(n, es, 2)` extracted from an instance bit string. -/
-private def graph2 (x : List Bool) : List Bool :=
+-- Raw encoding of the 2-coloring instance `(n, es, 2)` extracted from an instance bit string.
+def graph2 (x : List Bool) : List Bool :=
   delimit (firstFrame (firstFrame x)) ++
     (delimit (firstFrame (afterFrame (firstFrame x))) ++ bitEncode (2 : ℕ))
 
-private def edgeEqRaw (_ e r : List Bool) : Bool :=
+def edgeEqRaw (_ e r : List Bool) : Bool :=
   decide (decodeNat (firstFrame e) = decodeNat (firstFrame (firstFrame r))) &&
   decide (decodeNat (afterFrame e) = decodeNat (afterFrame (firstFrame r)))
 
-private def labelEqRaw (_ l r : List Bool) : Bool :=
+def labelEqRaw (_ l r : List Bool) : Bool :=
   decide (decodeNat l = decodeNat (firstFrame (afterFrame r)))
 
-private def colorLtRaw (k r : List Bool) : Bool :=
+def colorLtRaw (k r : List Bool) : Bool :=
   decide (decodeNat (afterFrame (afterFrame r)) < decodeNat k)
 
-private def pairOkRaw (r s : List Bool) : Bool :=
+def pairOkRaw (r s : List Bool) : Bool :=
   (decide (decodeNat (firstFrame (firstFrame r)) = decodeNat (firstFrame (firstFrame s))) &&
    decide (decodeNat (afterFrame (firstFrame r)) = decodeNat (afterFrame (firstFrame s)))) ||
   !(decide (decodeNat (firstFrame (firstFrame r)) = decodeNat (firstFrame (firstFrame s))) ||
@@ -252,18 +247,21 @@ private def pairOkRaw (r s : List Bool) : Bool :=
     decide (decodeNat (firstFrame (afterFrame r)) = decodeNat (firstFrame (afterFrame s)))) ||
   !decide (decodeNat (afterFrame (afterFrame r)) = decodeNat (afterFrame (afterFrame s)))
 
-private def checkColoringRaw (x w₂ : List Bool) : Bool :=
+def checkColoringRaw (x w₂ : List Bool) : Bool :=
   !(afterFrame (afterFrame (firstFrame x))).isEmpty &&
   all2 edgeEqRaw [] (firstFrame (afterFrame (firstFrame x))) w₂ &&
   all2 labelEqRaw [] (afterFrame x) w₂ &&
   allF colorLtRaw (afterFrame (afterFrame (firstFrame x))) w₂ &&
   allF (fun w r => allF pairOkRaw r w) w₂ w₂
 
-/-- **The verifier.** The instance and the second certificate component decode, the first
-certificate component passes `GraphColoring.Verification.gcCheck` on `(n, es, 2)`, and the second
-passes the conflict-partition edge-coloring check. -/
-private def verify (q : List Bool × List Bool) : Bool :=
+-- The verifier. Given an instance bit string `q.1` and a certificate bit string `q.2`, accepts when
+-- `q.1` decodes as an instance, `q.2` begins with a complete self-delimiting frame
+-- (`(undelimit q.2).isSome`, packing `delimit w₁ ++ w₂`), `w₂ = afterFrame q.2` decodes as a list
+-- of edge records, `w₁ = firstFrame q.2` passes `GraphColoring.Verification.gcCheck` on
+-- `(n, es, 2)`, and `w₂` passes the conflict-partition edge-coloring check on `q.1`.
+def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := BipartiteEdgeColoringConflictPartitionInstance) q.1).isSome &&
+  (undelimit q.2).isSome &&
   (bitDecode (α := List EdgeRec) (afterFrame q.2)).isSome &&
   GraphColoring.Verification.gcCheck (graph2 q.1) (firstFrame q.2) &&
   checkColoringRaw q.1 (afterFrame q.2)
@@ -425,7 +423,10 @@ private theorem polyVerify : IsPolyTime verify := by
         (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
   have h := combine Bool.and
     (combine Bool.and
-      (combine Bool.and (hInst _ hX) (hRecs _ hW₂))
+      (combine Bool.and
+        (combine Bool.and (hInst _ hX)
+          (hW.comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyUndelimitIsSome))
+        (hRecs _ hW₂))
       hGC)
     (polyCheckColoringRaw hX hW₂)
   refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
@@ -545,13 +546,13 @@ public theorem bipartiteEdgeColoringConflictPartition_mem_NP :
         simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
           Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
         nlinarith
-      · simp only [verify, hx, Option.isSome_some, firstFrame_delimit, afterFrame_delimit,
-          w₂, bitDecode_bitEncode, hw₁Ok, Bool.true_and]
+      · simp only [verify, hx, Option.isSome_some, undelimit_delimit, firstFrame_delimit,
+          afterFrame_delimit, w₂, bitDecode_bitEncode, hw₁Ok, Bool.true_and]
         rw [checkColoringRaw_eq hx (bitDecode_bitEncode rs)]
         exact checkColoring_complete hw hClen hCbound hCconf
     · rintro ⟨w, -, hv⟩
       simp only [verify, hx, Option.isSome_some, Bool.true_and, Bool.and_eq_true] at hv
-      obtain ⟨⟨hdec, hgc⟩, hcol⟩ := hv
+      obtain ⟨⟨⟨-, hdec⟩, hgc⟩, hcol⟩ := hv
       obtain ⟨rs, hrs⟩ := Option.isSome_iff_exists.mp hdec
       have hgcDec : GraphColoring.graphColoringDec (graph2 x) = true := by
         cases hcs : bitDecode (α := List (ℕ × ℕ)) (firstFrame w) with

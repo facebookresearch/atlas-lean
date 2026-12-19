@@ -27,9 +27,8 @@ bitstrings decoding to malformed instances, are no-instances.
 
 ## References
 
-* M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), EDGE COLORING
-  (not read; unverified).
-* I. Holyer, "The NP-completeness of edge-coloring" (1981) (not read; unverified).
+* [I. Holyer, *The NP-completeness of edge-coloring* (§1, p. 718; §4, Theorem,
+  pp. 719-720)][holyer1981edgecoloring].
 -/
 
 @[expose] public section
