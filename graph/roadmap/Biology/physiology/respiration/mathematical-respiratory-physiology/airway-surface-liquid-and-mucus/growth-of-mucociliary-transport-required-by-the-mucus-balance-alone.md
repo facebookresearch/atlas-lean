@@ -1,6 +1,6 @@
 # Growth of mucociliary transport required by the mucus balance alone
 
-In the thin-layer form of the [mucus volume balance in a bronchial generation](mucus-volume-balance-in-a-bronchial-generation.md),
+In the thin-layer form of the [mucus volume balance in a bronchial generation](mucus-volume-balance-in-a-bronchial-generation.md), whose left-hand side is the [thin-layer net mucus volume rate](thin-mucus-balance.md),
 
 $$4\pi R_{E_{i+1}}\, \delta_{\mu_{i+1}} v_{\mu_{i+1}} - 2\pi R_{E_i}\, \delta_{\mu_i} v_{\mu_i} - E_i + B_i = 0 ,$$
 
@@ -18,6 +18,7 @@ concludes that ciliary transport alone cannot balance the mucus volume; that com
 
 - [Mucus volume balance in a bronchial generation](mucus-volume-balance-in-a-bronchial-generation.md), for the balance
   equation
+- [Thin Mucus Balance](thin-mucus-balance.md), for its thin-layer form
 
 ## Proof depends on
 
