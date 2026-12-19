@@ -1,6 +1,6 @@
 # Semilinear separation
 
-A separating invariant must contain every reachable point. If it is closed, it must also contain every limit of reachable points. The proof for [nine matrices in dimension three](../invariants-of-loops/closed-semilinear-invariants-nine-3x3-matrices.md) uses such a limit. The [two-matrix theorem without closedness](../invariants-of-loops/semilinear-invariants-for-two-matrices.md) instead starts from instances in which the target lies outside the closure of the reachable set.
+A separating invariant must contain every reachable point. If it is closed, it must also contain every limit of reachable points. The proof for [nine matrices in dimension three](../invariants-of-loops/closed-separation/undecidability.md) uses such a limit. The [two-matrix theorem without closedness](../invariants-of-loops/semilinear-invariants-for-two-matrices.md) instead starts from instances in which the target lies outside the closure of the reachable set.
 
 - [Nine word matrices for infinite Post correspondence](word-matrices.md)
 - [Encoding nine matrices by a shift and an apply matrix](shift-and-apply.md)

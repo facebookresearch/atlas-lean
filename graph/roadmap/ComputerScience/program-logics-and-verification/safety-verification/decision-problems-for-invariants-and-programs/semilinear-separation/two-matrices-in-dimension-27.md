@@ -18,7 +18,7 @@ Algebraic numbers are given by minimal polynomials and approximations isolating 
 ## Proof depends on
 
 - [Undecidability of infinite Post correspondence with nine pairs](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/the-infinite-post-correspondence-problem-is-unde.md)
-- [Closed separation for nine matrices in dimension three](../invariants-of-loops/closed-semilinear-invariants-nine-3x3-matrices.md)
+- [Closed separation for nine matrices in dimension three](../invariants-of-loops/closed-separation/undecidability.md)
 - [Packing preserves closed semilinear separation](closed-separation-under-packing.md)
 
 ## Expansion
