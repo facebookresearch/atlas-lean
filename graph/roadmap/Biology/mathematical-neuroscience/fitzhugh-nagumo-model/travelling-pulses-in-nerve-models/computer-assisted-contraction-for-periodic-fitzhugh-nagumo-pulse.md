@@ -1,6 +1,6 @@
 # Computer-assisted contraction and sign change for the periodic FitzHugh-Nagumo pulse
 
-Fix $\epsilon = 1/100$, $\gamma = 5$, $a = 1/10$, $\ell = 128$, $\rho = \log(1 + 2^{-10})$, and $\delta = 2^{-60}$. In the space $\mathcal{F}_0$ and operator $\mathcal{N}_c$ of the [fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md), define the inner product $Q(g, h) = \sum_{k=-\infty}^\infty g_k h_k$ on Fourier coefficients, write $B_s(q) = \{g \in \mathcal{F}_0 : \lVert g - q \rVert < s\}$, and equip [bounded linear operators](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md) on $\mathcal{F}_0$ with the operator norm $\lVert \cdot \rVert$. Given Fourier polynomials $p_0, p_1 \in \mathcal{F}_0$ with $Q(p_1, p_1) = 1$ and a bounded linear operator $A$ on $\mathcal{F}_0$, define $\mathbb{P}g = g - Q(g, p_1)p_1$, $\mathcal{N}'_c(g) = \mathbb{P}\mathcal{N}_c(g)$, and the quasi-Newton map
+Fix $\epsilon = 1/100$, $\gamma = 5$, $a = 1/10$, $\ell = 128$, $\rho = \log(1 + 2^{-10})$, and $\delta = 2^{-60}$. In the space $\mathcal{F}_0$ and operator $\mathcal{N}_c$ of the [fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md), define the inner product $Q(g, h) = \sum_{k=-\infty}^\infty g_k h_k$ on Fourier coefficients, write $B_s(q) = \{g \in \mathcal{F}_0 : \lVert g - q \rVert < s\}$, and equip [bounded linear operators](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md) on $\mathcal{F}_0$ with the operator norm $\lVert \cdot \rVert$. Given Fourier polynomials $p_0, p_1 \in \mathcal{F}_0$ with $Q(p_1, p_1) = 1$ and a bounded linear operator $A$ on $\mathcal{F}_0$, define $\mathbb{P}g = g - Q(g, p_1)p_1$, $\mathcal{N}'_c(g) = \mathbb{P}\mathcal{N}_c(g)$, and the quasi-Newton map
 
 $$\mathcal{M}_c(h) = h + \mathcal{N}'_c(p_0 + Ah) - (p_0 + Ah), \qquad h \in \mathcal{F}_0.$$
 
@@ -11,7 +11,7 @@ $$\lVert \mathcal{M}_c(0) \rVert < \varepsilon, \qquad \lVert D\mathcal{M}_c(h) 
 ## Depends on
 
 - [Fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on

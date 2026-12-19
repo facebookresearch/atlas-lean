@@ -10,14 +10,14 @@ Thus for every such $u$, $\sqrt{|q|}\,u$ lies in $L^2(0,1)$. This is the inclusi
 
 - [Spectral form domain and quadratic form of a self-adjoint operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Dirichlet operator and potential domains on the unit interval](dirichlet-operator-and-potential-domains.md)
-- [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
+- [Sobolev space $H^1(U)$](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../../function-spaces/sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/discretization-of-differential-equations/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): in one dimension the continuous representative of an $H^1$ function on the closed interval is bounded; apply the real statement to its real and imaginary parts.
+- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): in one dimension the continuous representative of an $H^1$ function on the closed interval is bounded; apply the real statement to its real and imaginary parts.
 - [An essentially bounded multiple of an $L^2$ function is in $L^2$](../multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md): multiply the $L^2$ function $\sqrt{|q|}$ by the bounded representative of $u$.
 
 ## Expansion

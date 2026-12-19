@@ -9,16 +9,16 @@ If $K$ is also bounded on the whole Hilbert space, this holds for every $\psi\in
 ## Depends on
 
 - [Compactness relative to a self-adjoint generator](compactness-relative-to-a-self-adjoint-generator.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
-- [Finite complex coefficient measure of a PVM](../../scalar-measure/scalar-measure.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md)
+- [Finite complex coefficient measure of a PVM](../../spectral-measures-and-integrals/scalar-measure/scalar-measure.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Compact operators are norm limits of finite-rank operators](../../../compact-and-fredholm/finite-rank-approximation-of-compact-operators/exists-tendsto-finite-rank-approx.md): approximate compact operators in norm after testing finite-rank operators; for $\psi\in D(A)$ factor through a compact $KR_A(z)$, and for bounded $K$ extend by density.
-- [Scalar coefficient identity of the spectral integral](../../integral/inner-spectral-integral-apply.md): each evolving matrix coefficient is the Fourier transform of its spectral coefficient measure. For $w=P^{\rm c}\psi$ the mass of any such coefficient measure at $\lambda$ is $\langle v,P_A(\{\lambda\})w\rangle=0$, since $P_A(\{\lambda\})w=0$.
+- [Scalar coefficient identity of the spectral integral](../../spectral-measures-and-integrals/integral/inner-spectral-integral-apply.md): each evolving matrix coefficient is the Fourier transform of its spectral coefficient measure. For $w=P^{\rm c}\psi$ the mass of any such coefficient measure at $\lambda$ is $\langle v,P_A(\{\lambda\})w\rangle=0$, since $P_A(\{\lambda\})w=0$.
 
 ## Expansion
 

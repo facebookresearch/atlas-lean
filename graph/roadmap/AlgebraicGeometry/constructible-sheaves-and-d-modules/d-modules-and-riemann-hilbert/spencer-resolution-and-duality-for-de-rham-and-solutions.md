@@ -33,14 +33,14 @@ $$
 ## Depends on
 
 - [Coherence of $\mathcal{D}_X$ and existence of good filtrations](existence-of-good-filtrations.md)
-- [Actual Ordinary DR](../../not-yet-classified/native-ordinary-drsol-models/actual-ordinary-dr.md)
-- [Actual Ordinary Sol](../../not-yet-classified/native-ordinary-drsol-models/actual-ordinary-sol.md)
+- [Actual Ordinary DR](../native-ordinary-drsol-models/actual-ordinary-dr.md)
+- [Actual Ordinary Sol](../native-ordinary-drsol-models/actual-ordinary-sol.md)
 
 ## Proof depends on
 
 - [Sheaf of linear differential operators $\mathcal{D}_X$ and order filtration](sheaf-of-differential-operators-and-order-filtration.md)
-- [Actual Ordinary DR](../../not-yet-classified/native-ordinary-drsol-models/actual-ordinary-dr.md)
-- [Actual Ordinary Sol](../../not-yet-classified/native-ordinary-drsol-models/actual-ordinary-sol.md)
+- [Actual Ordinary DR](../native-ordinary-drsol-models/actual-ordinary-dr.md)
+- [Actual Ordinary Sol](../native-ordinary-drsol-models/actual-ordinary-sol.md)
 
 ## Sources
 
