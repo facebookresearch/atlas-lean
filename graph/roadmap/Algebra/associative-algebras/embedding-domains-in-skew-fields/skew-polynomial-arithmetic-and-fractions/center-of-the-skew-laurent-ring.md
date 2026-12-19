@@ -21,10 +21,10 @@ This is the ordinary Laurent polynomial ring inside $B$ consisting of finite sum
 - [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [A coefficient test for central skew Laurent polynomials](coefficient-test-for-laurent-centrality.md)
 
 ## Proof depends on
 
+- [A coefficient test for central skew Laurent polynomials](coefficient-test-for-laurent-centrality.md)
 - [The integer powers of a group element that equal the identity are the multiples of its order](../../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md)
 - Cancellation of a nonzero coefficient in a field, and equality of automorphisms by equality on every scalar.
 
