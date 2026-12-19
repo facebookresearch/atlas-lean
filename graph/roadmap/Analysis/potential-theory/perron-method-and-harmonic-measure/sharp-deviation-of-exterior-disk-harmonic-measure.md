@@ -26,6 +26,15 @@ The second supremum is not attained at any finite $r>a$. Thus the worst error ov
 - [Weak maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
 - [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
 
+## Expansion
+
+A good expansion links:
+
+- A page stating that the bounded exterior harmonic extension of continuous data on $|w|=a$ is given at $z=re^{i\theta}$ by the exterior Poisson integral with density $P_q(\phi-\theta)=\frac{1-q^2}{1-2q\cos(\phi-\theta)+q^2}$, $q=a/r$, against uniform measure.
+- A page stating that a bounded function continuous on $|w|\ge a$, harmonic on $|w|>a$ and zero on $|w|=a$ vanishes identically.
+- A page stating that $\frac1{2\pi}\int_{-\beta}^{\beta}P_q(t)\,dt=1-\beta/\pi$ for $\beta=\arccos q$.
+- A page stating that, for a continuous real $f$ with $\int f\,dm=0$ on a circle with uniform measure $m$, $\sup_E\left|\int_E f\,dm\right|=\int f^+\,dm$ over Borel sets $E$, and the supremum of $\left|\int gf\,dm\right|$ over continuous real $g$ with $\|g\|_\infty\le1$ is $\int|f|\,dm$, attained by no such $g$ when $f$ takes both signs.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=239), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.4.2, Exercise 6.4.2(a), (6.4.16)–(6.4.18), printed pp. 229–230, for the setting: the bounded solution of the Dirichlet problem outside a disk. The main result is derived here.
