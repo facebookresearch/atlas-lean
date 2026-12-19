@@ -251,11 +251,9 @@ serves both algorithms, where the standard derives $e$ from the hash in each alg
 (§6.4.1, Step 2, and §6.4.2, Step 3) in wording that differs between the two. That verification
 succeeds on the values signing outputs is
 [S. D. Galbraith, *Mathematics of Public Key Cryptography*, extended and corrected version 2.0,
-as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2012mathematics], an
+as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2018mathematics], an
 exercise stated for an element of prime order $r$ in a group with a map $F$ to
-$\mathbb{Z}/r\mathbb{Z}$, which the source leaves to the reader; the proof is derived here. The
-published edition is Cambridge University Press (2012), doi:10.1017/CBO9781139012843, whose
-numbering may differ (not read; unverified). -/
+$\mathbb{Z}/r\mathbb{Z}$, which the source leaves to the reader; the proof is derived here. -/
 theorem verify_of_signAttempt_eq_some {K M : Type*} [Field K] [DecidableEq K]
     (E : WeierstrassCurve K) (G : E.toAffine.Point) (n : ℕ) (hn : n.Prime)
     (hOrder : addOrderOf G = n) (convert : K → ℕ) (e : M → ℕ) (d : Scalar n) (message : M)
@@ -320,11 +318,9 @@ required, and one map $e$ serves both algorithms, where the standard derives $e$
 each algorithm (§6.4.1, Step 2, and §6.4.2, Step 3) in wording that differs between the two.
 That verification succeeds on the values signing outputs is
 [S. D. Galbraith, *Mathematics of Public Key Cryptography*, extended and corrected version 2.0,
-as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2012mathematics], an
+as posted by the author (§22.2.2, Exercise 22.2.9, p. 486)][galbraith2018mathematics], an
 exercise stated for an element of prime order $r$ in a group with a map $F$ to
-$\mathbb{Z}/r\mathbb{Z}$, which the source leaves to the reader; the proof is derived here. The
-published edition is Cambridge University Press (2012), doi:10.1017/CBO9781139012843, whose
-numbering may differ (not read; unverified). -/
+$\mathbb{Z}/r\mathbb{Z}$, which the source leaves to the reader; the proof is derived here. -/
 theorem ecdsa_verify_of_mem_support_sign {K M : Type*} [Field K] [Fintype K] [DecidableEq K]
     (E : WeierstrassCurve K) [E.IsElliptic] (n : ℕ) (hn : n.Prime) (G : E.toAffine.Point)
     (hOrder : addOrderOf G = n) (cofactor : ℕ)
