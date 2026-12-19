@@ -12,10 +12,7 @@ Let $A_n,A$ be self-adjoint on a separable complex Hilbert space $H$, fix $z\in\
 
 - [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/hilbert-adjoint-operator.md)
 - [Strong operator convergence characterized by weak operator convergence](../../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md): the adjoint-times-operator products are weakly convergent by the first resolvent identity at $z$ and its conjugate; equivalently the squared norms converge on each vector.
-
-## Expansion
-
-Attach the conjugate-parameter resolvent identity (2.72), (2.84), used to obtain convergence of the vector norms in Lemma 6.37, p. 181.
+- [Squared norm from a conjugate resolvent pair](squared-norm-from-a-conjugate-resolvent-pair.md)
 
 ## Sources
 
