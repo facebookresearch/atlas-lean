@@ -14,10 +14,12 @@ Write $h_k(M)$ for the dimension of the space of harmonic functions on $M$ of po
 ## Proof depends on
 
 - Construct one complete metric with a positive subunit asymptotic volume ratio; realize enough independent global harmonic functions with exact degree, not degree plus an error.
+- [Cross-section eigenvalue lower bound for harmonic growth dimension](harmonic-growth-dimension-lower-bound.md)
 
 ## Expansion
 
-Compare the Cartesian formulas to intrinsic APIs, and isolate the harmonic separation construction and the proof of independence.
+
+The [dimension count on a tangent cone](harmonic-growth-dimension-on-tangent-cone.md) includes modes at the growth cutoff. On the original manifold, the cross-section eigenvalue lower bound uses a strictly smaller cutoff; it does not show that modes at the cutoff give global functions with the same growth bound. The remaining work is to construct the complete metric on $\mathbb R^n$ specified in the statement, verify its local agreement with the Euclidean metric, nonnegative Ricci curvature, and positive subunit asymptotic volume ratio, relate its Cartesian formulas to the intrinsic ones, and prove the required count of independent global harmonic functions of growth at most the chosen integer degree.
 
 ## Sources
 
