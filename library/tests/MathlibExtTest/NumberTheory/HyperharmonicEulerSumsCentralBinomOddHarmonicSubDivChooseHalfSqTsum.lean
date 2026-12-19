@@ -29,6 +29,20 @@ namespace HyperharmonicEulerSumsCentralBinomOddHarmonicSubDivChooseHalfSqTsum
 
 open MetaMathlibExt Real
 
+-- Both the basic beta value and the first partial derivative are visible to clients.
+example : realBeta 1 1 = 1 := by
+  rw [realBeta, Real.Gamma_add_one one_ne_zero, Real.Gamma_one]
+  norm_num
+
+example : HasDerivAt (fun t : ℝ => (realBeta t 1 : ℂ)) (-1) 1 := by
+  have h := hasDerivAt_realBeta_ofReal 1 1 one_pos one_pos
+  have hh : ∀ n : ℕ, (1 : ℂ) ≠ -n := by
+    intro n hn
+    have hr := congrArg Complex.re hn
+    norm_num at hr
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  simpa [realBeta, Real.Gamma_add_one one_ne_zero, Complex.digamma_apply_add_one _ hh] using h
+
 private lemma odd_two : oddMultipleHarmonic 1 2 = 8 / 3 := by
   rw [oddMultipleHarmonic, Finset.powersetCard_one, Finset.sum_map,
     show Finset.Icc (1 : ℕ) 2 = {1, 2} by decide]
