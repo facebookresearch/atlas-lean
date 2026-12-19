@@ -319,10 +319,10 @@ theorem row_marginal_prices {V : I → I → ℝ} (pos : ∀ i j, 0 ≤ V i j) (
     rw [M.apply_symm_apply] at t; dsimp [p, u]; linarith [boundU (M.symm j)]
 
 /-- **Lowest original prices still support an optimum after zeroing a buyer's row.**
-For nonnegative square valuations use the optimal row-marginal split associated to any
+For finite nonnegative square valuations use the optimal row-marginal split associated to any
 original maximizing assignment. Replace buyer $i$'s utility and valuation row by zero,
 keeping every other utility and all original prices. This split supports every maximizing
-assignment of the modified market. The preserved prices need not be its lowest prices.
+assignment of the modified market.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Claim 17.2.8, p. 303, identifies the remaining minimum
