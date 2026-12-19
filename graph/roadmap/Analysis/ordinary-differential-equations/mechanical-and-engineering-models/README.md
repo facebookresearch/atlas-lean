@@ -14,3 +14,4 @@
 - [Harmonic forcing of coupled spring systems](harmonic-forcing-of-coupled-spring-systems/README.md)
 - [A cubic velocity term turns a linear center into a spiral source](a-cubic-velocity-term-turns-a-linear-center-into-a-spiral-source.md)
 - [Square-wave forcing of an undamped oscillator](square-wave-forcing-of-an-undamped-oscillator/README.md)
+- [Squared distance is nondecreasing for the cubic velocity oscillator](squared-distance-is-nondecreasing-for-the-cubic-velocity-oscillator.md)
