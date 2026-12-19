@@ -18,10 +18,11 @@ The condition covers $h(u)=C\sqrt u$. In particular it covers the Wright–Fishe
 - [Ito formula for Ito processes (time-dependent, localized)](../it-s-formula/ito-formula-for-ito-processes-time-dependent-loc.md)
 - [Strong solutions of SDEs with Lipschitz coefficients](../sde-lipschitz-exists-unique.md)
 - [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Bound on the Itô correction for the Yamada–Watanabe smoothed difference](yamada-watanabe-ito-correction-bound.md)
 
 ## Expansion
 
-A full proof applies Itô's formula to $\varphi_n(X_t-Y_t)$ with the [approximating functions](yamada-watanabe-approximating-functions-determin.md), localized at exit times of compacts. The second-order term is at most $\frac12\mathbb E\int_0^t\varphi_n''(X_s-Y_s)\,h(|X_s-Y_s|)^2\,ds\le t/n$; the stochastic integral has mean zero after localization; and the drift term is at most $L\int_0^t\mathbb E|X_s-Y_s|\,ds$. Letting $n\to\infty$ and applying the [Gronwall inequality](../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md) to $u(t)=\mathbb E|X_{t\wedge\tau}-Y_{t\wedge\tau}|$ gives $X=Y$ up to each localizing time, and continuity of paths gives indistinguishability.
+The [Itô correction bound](yamada-watanabe-ito-correction-bound.md) controls the second-order term by $t/k$ at smoothing index $k$. To complete the proof, use the same compact-exit stopping time for both solutions, justify that the stopped stochastic integral has mean zero, and bound the stopped drift in terms of the expected absolute stopped difference. Then pass from the smooth approximations to the absolute value, apply Gronwall’s inequality, and remove the stopping to obtain indistinguishability.
 
 ## Sources
 
