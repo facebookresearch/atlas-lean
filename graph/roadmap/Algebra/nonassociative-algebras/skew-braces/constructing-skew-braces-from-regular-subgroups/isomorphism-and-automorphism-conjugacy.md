@@ -19,6 +19,12 @@ Thus the isomorphism classes correspond to the orbits under this conjugation act
 - [Automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for relabelings preserving the fixed group law.
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), applied to both operations.
 - [Conjugate of a subgroup](../../../../GroupTheory/permutation-groups/finite-permutation-groups/intersections-of-conjugate-soluble-subgroups/conjugate-subgroup.md), inside the holomorph, using conjugators $(\varphi,1)$.
+- [Holomorph of a group](../../../../GroupTheory/automorphisms/automorphism-groups/elementary-examples-and-holomorphs/holomorph-of-a-group.md), the group whose regular subgroups correspond to the laws.
+- [Action of a monoid or a group on a set](../../../../GroupTheory/permutation-groups/group-actions/group-action.md), for the action of the holomorph that defines regularity and for the conjugation action.
+- [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), for the orbits of the conjugation action that match the isomorphism classes.
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md), for the regular subgroups of the holomorph.
+- [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md), for the correspondence between laws and regular subgroups.
+- [Group](../../../../GroupTheory/group-basics/group.md), for the fixed group and the second group laws on it.
 
 ## Proof depends on
 

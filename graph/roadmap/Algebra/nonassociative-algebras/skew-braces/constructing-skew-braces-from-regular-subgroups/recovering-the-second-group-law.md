@@ -21,6 +21,9 @@ makes $(A,\cdot,\circ)$ a skew left brace, and $a\mapsto(f_a,a)$ identifies the 
 - [Holomorph of a group](../../../../GroupTheory/automorphisms/automorphism-groups/elementary-examples-and-holomorphs/holomorph-of-a-group.md), written with the automorphism coordinate first rather than last.
 - [Action of a monoid or a group on a set](../../../../GroupTheory/permutation-groups/group-actions/group-action.md), for regularity under the displayed action.
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the identification of $H$ with the second group.
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md), for the regular subgroups of the holomorph.
+- [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md), for the second-coordinate map restricted to a regular subgroup.
+- [Group](../../../../GroupTheory/group-basics/group.md), for the fixed group and the second group law.
 
 ## Proof depends on
 
