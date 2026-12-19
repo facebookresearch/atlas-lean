@@ -51,10 +51,11 @@ private lemma sameNorm {K : Type*} [Field K] [NumberField K] {I J : Ideal (𝓞 
   rw [Ideal.absNorm_eq_one_iff.mp n] at hd; simpa using hd
 
 /-- **The primes two and three ramify differently in the cubic defined by X³ − 9X − 6.**
-Let $K=\mathbb Q(\theta)$ with $\theta^3-9\theta-6=0$. In its ring of integers,
-$2$ has one simple and one double prime factor of norm two. The ideal $(3)$ is the cube
-of one norm-three prime. The principal ideals of $\theta$ and $\theta\pm3$ mark which
-prime above two occurs in each case.
+Let $K$ be a number field generated over $\mathbb Q$ by an algebraic integer $\theta$ whose
+minimal polynomial is $X^3-9X-6$. Then the ring of integers $\mathcal O_K$ has distinct prime
+ideals $P$ and $Q$ of norm two and a prime ideal $R$ of norm three such that, writing $(x)$ for the
+principal ideal of $x$, $(2)=PQ^2$, $(3)=R^3$, $(\theta)=PR$ and $(\theta-3)=(\theta+3)=QR$.
+The last two identities tell the simple factor $P$ of $2$ apart from the double factor $Q$.
 
 Source: Keith Conrad, [*Discriminants and ramified primes*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/disc.pdf), Example 1.2, p. 1. -/
 public theorem cubic_nine_six_ramification_two_three {K : Type*} [Field K] [NumberField K]
