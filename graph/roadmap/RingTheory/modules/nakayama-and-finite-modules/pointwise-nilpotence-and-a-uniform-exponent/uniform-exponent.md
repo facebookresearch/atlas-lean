@@ -5,7 +5,7 @@ Let $R$ be a commutative semiring with identity and let $M$ be a finitely genera
 - There is a natural number $N$ such that $f^N$ is the zero endomorphism of $M$.
 - For each $x\in M$ there is a natural number $n$, possibly depending on $x$, such that $f^n(x)=0$.
 
-Here powers mean iterated composition. Finite generation is required, but a basis for $M$ is not.
+Here powers mean iterated composition. The module need not be free or have a basis.
 
 ## Sources
 
