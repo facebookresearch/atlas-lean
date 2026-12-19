@@ -15,7 +15,7 @@ the discriminant of the lattice $\mathbb{Z} + \mathbb{Z}\tau$, with the second e
 [Jacobi's product formula](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md).
 For each embedding $\sigma : L \to \mathbb{C}$ choose $\tau_\sigma \in \mathbb{H}$ with
 $E_\sigma(\mathbb{C}) \cong \mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau_\sigma)$ as complex Lie groups, which
-the [complex uniformization](complex-uniformization.md) provides.
+the [complex uniformization](complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md) provides.
 
 **Theorem** (Silverman, Proposition 1.1; Barquero-Sanchez, Cadwallader, Cannon, Genao and Masri,
 equation (6.2))**.** For every elliptic curve $E$ over a number field $L$,
@@ -68,8 +68,8 @@ The theorem computes the height over $L$, not the stable height; the two are com
   $\Delta_{E/L}$
 - [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
   for $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}$
-- [Complex uniformization of elliptic curves](complex-uniformization.md), for the existence of the
-  $\tau_\sigma$ and for item 3, by which their lattices are homothetic
+- [Uniformization of a complex elliptic curve by a normalized period lattice](complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for the $\tau_\sigma$
+- [Isomorphism classes of elliptic curves from complex lattices](complex-period-uniformization/classification-of-complex-lattice-curves.md), for homothety of the lattices
 - [Homothety of the lattices of two points of the upper half-plane](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/is-homothetic-of-tau-iff.md), by which
   the $\tau_\sigma$ differ by elements of $\mathrm{SL}_2(\mathbb{Z})$
 - [Invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),

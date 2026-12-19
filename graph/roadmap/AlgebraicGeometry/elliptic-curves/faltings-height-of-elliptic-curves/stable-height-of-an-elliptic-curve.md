@@ -5,7 +5,7 @@ $h_F(E)$ be its [stable Faltings height](../../abelian-varieties/stable-faltings
 and for $\tau \in \mathbb{H}$ let $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2$ and
 $j(\tau) = 1728\, g_2(\tau)^3 / \Delta(\tau)$, as in
 [Silverman's formula](faltings-height-in-terms-of-discriminant-and-periods.md) and the
-[complex uniformization](complex-uniformization.md). For each embedding $\iota : k \to \mathbb{C}$
+[complex uniformization](complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md). For each embedding $\iota : k \to \mathbb{C}$
 choose $\tau_\iota \in \mathbb{H}$ with $j(\tau_\iota) = \iota(j)$, and for each finite place $v$ of $k$
 let $\| \cdot \|_v$ be Deligne's absolute value at $v$, the one given by a maximal ideal $\mathfrak{p}$
 of $\mathcal{O}_k$: $\| x \|_v = (N\mathfrak{p})^{-\operatorname{ord}_{\mathfrak{p}}(x)}$ for $x \ne 0$, where
@@ -41,7 +41,7 @@ that Deligne gives for the minimum of $h_{\mathrm{geom}}$.
 - [Stable Faltings height](../../abelian-varieties/stable-faltings-height/faltings-height.md), for $h_F(E)$
 - [Faltings height of an elliptic curve in terms of its discriminant and periods](faltings-height-in-terms-of-discriminant-and-periods.md),
   for $\Delta(\tau)$ and its normalization
-- [Complex uniformization of elliptic curves](complex-uniformization.md), for $j(\tau)$ and the
+- [The $j$-invariant is surjective on the upper half-plane](../../../NumberTheory/modular-forms-q-series/modular-forms/surjectivity-of-the-modular-j-function/surjective-j-invariant-of-tau.md), for $j(\tau)$ and the
   existence of $\tau_\iota$
 
 ## Proof depends on
@@ -53,7 +53,7 @@ that Deligne gives for the minimum of $h_{\mathrm{geom}}$.
   $h_F(E) = h_{\mathrm{Fal}}(E_{k'}/k')$ over an extension $k'$ with semistable reduction everywhere
 - [Minimal Weierstrass models and the identity component of the Néron model](minimal-weierstrass-model-and-neron-model.md),
   item 2, for $\Delta_{E/k} = \mathcal{O}_k$ under good reduction everywhere
-- [Complex uniformization of elliptic curves](complex-uniformization.md), item 3,
+- [Equality of $j$ on the upper half-plane](../../../Analysis/special-functions/elliptic-functions/jinvariant-determines-homothety/j-invariant-of-tau-eq-iff.md),
   [homothety of the lattices of two points of the upper half-plane](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/is-homothetic-of-tau-iff.md), and
   [invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
   for the independence of the archimedean terms from the choice of $\tau_\iota$, so that the terms of

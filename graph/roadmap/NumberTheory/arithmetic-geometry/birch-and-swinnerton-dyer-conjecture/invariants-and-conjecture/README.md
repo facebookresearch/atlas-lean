@@ -4,6 +4,8 @@ Global minimal Weierstrass models over $\mathbb{Q}$, Kodaira–Néron special fi
 
 - [Global minimal Weierstrass model over Q](global-minimal-weierstrass-model-over-q.md)
 - [Kodaira–Néron classification of special fibers and Tate's algorithm](kodaira-neron-reduction-classification.md)
+- [Real components and the sign of the minimal discriminant](real-components-and-the-discriminant-sign.md)
+- [Translation invariance of the real Weierstrass differential](translation-invariance-of-the-real-weierstrass-differential.md)
 - [Néron differential and real period of an elliptic curve over Q](neron-differential-and-real-period.md)
 - [Local Tamagawa number of an elliptic curve](local-tamagawa-number.md)
 - [Finiteness and Kodaira-type bounds for local Tamagawa numbers](tamagawa-number-finiteness-and-bounds.md)
