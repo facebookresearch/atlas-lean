@@ -20589,6 +20589,7 @@
   "MathlibExt/FieldTheory/Galois/SpeiserDescent": {"to": "FieldTheory/galois-theory/hilbert-90-and-galois-descent", "title": "Galois descent"},
   "MathlibExt/FieldTheory/Galois/TensorProductDecomposition": {"to": "FieldTheory/galois-theory/finite-galois-extensions", "title": "Finite-Galois self-tensor decomposition"},
   "MathlibExt/FieldTheory/Galois/UnitsContinuousModule": {"to": "FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups", "title": "Infinite Galois theory"},
+  "MathlibExt/FieldTheory/HahnSeriesRatAlgClosed": {"to": "FieldTheory/extensions-and-closure/algebraic-closures", "title": "Puiseux's theorem"},
   "MathlibExt/FieldTheory/HermiteDickson": {"to": "FieldTheory/finite-fields/polynomials-over-finite-fields", "title": "Permutation polynomials"},
   "MathlibExt/FieldTheory/IntermediateField/AdjoinRange": {"to": "FieldTheory/extensions-and-closure/intermediate-fields-and-adjunction", "title": "Finite-dimensionality of generated intermediate fields"},
   "MathlibExt/FieldTheory/IntermediateField/AdjoinSimpleConstantsSpan": {"to": "FieldTheory/extensions-and-closure/intermediate-fields-and-adjunction", "title": "Adjoin simple constants span"},
