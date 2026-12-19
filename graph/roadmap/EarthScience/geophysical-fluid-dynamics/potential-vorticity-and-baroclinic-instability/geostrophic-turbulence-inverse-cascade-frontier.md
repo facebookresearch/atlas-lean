@@ -9,15 +9,26 @@ This frontier node covers the statistical mechanics and spectral cascade theory 
 - [Energy and enstrophy conservation in a quasigeostrophic channel](../quasigeostrophic-energy-and-enstrophy/energy-and-enstrophy-conservation-in-a-quasigeostrophic-channel.md)
 - [Phillips two-layer baroclinic instability and critical vertical shear](phillips-baroclinic-instability-critical-shear.md)
 - [Eliassen–Palm flux and the Charney–Drazin non-acceleration theorem](eliassen-palm-flux-and-non-acceleration-theorem.md)
+- [Spherical spectral conservation of energy and squared vorticity](spherical-spectral-energy-vorticity-conservation.md)
+- [Fjortoft's three-mode energy redistribution rule](fjortoft-three-mode-energy-redistribution.md)
+- [Fjortoft's obstruction to one-way spectral band transfer](fjortoft-one-way-spectral-band-transfer-obstruction.md)
+- [Fjortoft's high-degree energy fraction bound](fjortoft-high-degree-energy-fraction-bound.md)
 
 ## Proof depends on
 
 - [Energy and enstrophy conservation in a quasigeostrophic channel](../quasigeostrophic-energy-and-enstrophy/energy-and-enstrophy-conservation-in-a-quasigeostrophic-channel.md)
 - [Phillips two-layer baroclinic instability and critical vertical shear](phillips-baroclinic-instability-critical-shear.md)
+- [Spherical spectral conservation of energy and squared vorticity](spherical-spectral-energy-vorticity-conservation.md)
+- [Fjortoft's three-mode energy redistribution rule](fjortoft-three-mode-energy-redistribution.md)
+- [Fjortoft's obstruction to one-way spectral band transfer](fjortoft-one-way-spectral-band-transfer-obstruction.md)
+- [Fjortoft's high-degree energy fraction bound](fjortoft-high-degree-energy-fraction-bound.md)
 
 ## Expansion
 
+
 A complete expansion splits this umbrella node into: (1) Fjortoft's (1953) wavenumber-centroid theorem proving that simultaneous conservation of $\sum_k E_k$ and $\sum_k k^2 E_k$ forces energy to move to larger scales when enstrophy moves to smaller scales; (2) Kraichnan (1967) and Charney's (1971) inertial-range scalings ($k^{-5/3}$ inverse energy cascade and $k^{-3}$ forward enstrophy cascade); (3) Salmon's (1980) baroclinic-to-barotropic energy conversion inequality in two-layer QG turbulence; and (4) the Rhines (1975) wave–turbulence crossover wavenumber $k_R = \sqrt{\beta/(2U)}$ (length scale $L_R = \sqrt{2U/\beta}$) and zonal jet spacing.
+
+Fjortoft's spherical spectral conservation laws (§ I, pp. 225–226, equations (1)–(14)) give three constraints on redistribution. In a nonzero three-degree exchange, the middle degree has the opposite energy change from both outer degrees (p. 227, equations (18)–(19)). When only finitely many degrees change, the changes cannot be nonpositive at every degree $q\le N$ and nonnegative at every degree $q>N$ for a positive integer cutoff $N$, unless all changes vanish (p. 227, equations (21)–(23)). The conserved mean spectral weight bounds the energy fraction above a cutoff when the mean lies below the smallest weight above that cutoff (p. 229, equations (34) and (44)). The Kraichnan–Charney inertial-range spectra, Salmon's two-layer baroclinic-to-barotropic energy transfer, and the Rhines wave–turbulence crossover and its relation to zonal jet spacing remain outside this expansion.
 
 ## Sources
 
