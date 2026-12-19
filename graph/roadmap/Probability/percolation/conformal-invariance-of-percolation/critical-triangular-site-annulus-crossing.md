@@ -18,7 +18,9 @@ The constants are independent of the mesh, center and radii in this range. The s
 
 ## Expansion
 
-- Add pages, each with its source, for the inputs of the proof that no page states: the Russo–Seymour–Welsh lower bound for critical site percolation on the triangular lattice (Sun's references [23, 47] for Theorem 3.7); and the independence of the crossing events over the disjoint annuli of fixed modulus that fit between radii $r$ and $R$, which turns the single-annulus bound into the factor $(r/R)^\varepsilon$.
+- Prove that, for critical Bernoulli($1/2$) site percolation on the triangular lattice of mesh $\delta$, the probability of an open crossing between the length-$m$ sides of an $m\times n$ discrete rectangle is bounded below by a positive constant depending only on $m/n$ (used without proof in Sun, 2011, §3.2, p. 173, citing L. Russo, *A note on percolation*, 1978, and P. D. Seymour and D. J. A. Welsh, *Percolation probabilities on the square lattice*, 1978).
+- Prove that there are $p_0>0$ and $c_0$ such that, for critical Bernoulli($1/2$) site percolation on the triangular lattice of mesh $\delta$, every $w\in\mathbb C$ and every $\rho\ge c_0\delta$, the annulus centered at $w$ with radii $\rho$ and $3\rho$ contains a circuit of closed sites around $w$ with probability at least $p_0$ (not covered in Sun, 2011, §3.2).
+- Prove that, for critical Bernoulli($1/2$) site percolation on the triangular lattice of mesh $\delta$, the events that the disjoint half-open annuli $\{z:3^jr\le|z-w|<3^{j+1}r\}$, $0\le j<k$, contain circuits of closed sites around $w$ are independent (not covered in Sun, 2011, §3.2).
 
 ## Sources
 
