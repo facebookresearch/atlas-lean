@@ -1,6 +1,6 @@
 # Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature
 
-On a locally finite simple graph, Ollivier–Ricci edge curvature admits an integer-valued Kantorovich–Rubinstein dual over $1$-Lipschitz potentials, satisfies $\kappa_\alpha(u, v) \le 1$, and obeys the Jost–Liu triangle lower bound in the non-lazy case.
+On a locally finite simple graph, Ollivier–Ricci edge curvature admits an integer-valued Kantorovich–Rubinstein dual over $1$-Lipschitz potentials and obeys the Jost–Liu triangle lower bound in the non-lazy case.
 
 Let $G = (V, E)$ be a locally finite simple connected graph without isolated vertices, let $u \sim v$ be an edge ($d_G(u, v) = 1$), and let $\alpha \in [0, 1)$.
 
@@ -8,7 +8,7 @@ Let $G = (V, E)$ be a locally finite simple connected graph without isolated ver
 
 $$\kappa_\alpha(u, v) = 1 - \sup_{\substack{\psi \colon V \to \mathbb{R} \\ |\psi(x) - \psi(y)| \le d_G(x, y)}} \left(\sum_{z \in V} \psi(z)\, m_u^\alpha(z) - \sum_{z \in V} \psi(z)\, m_v^\alpha(z)\right),$$
 
-and the supremum is attained by an integer-valued $1$-Lipschitz potential $\psi$ determined by its values on the closed $1$-neighborhood of $\{u, v\}$ (Bourne–Cushing–Liu–Münch–Peyerimhoff 2018, Lemma 3.3).
+and the supremum is attained by an integer-valued $1$-Lipschitz potential $\psi$ (Bourne–Cushing–Liu–Münch–Peyerimhoff 2018, arXiv:1704.04398v2 Lemma 3.3), with the transport objective depending only on the values of $\psi$ on the closed $1$-neighborhood of $\{u, v\}$.
 
 **Jost–Liu triangle lower bound.** Let $d_u = \deg(u) \ge 1$, $d_v = \deg(v) \ge 1$, and let $\#(u, v) = |N(u) \cap N(v)|$ be the number of triangles containing $\{u, v\}$. For the non-lazy walk ($\alpha = 0$),
 

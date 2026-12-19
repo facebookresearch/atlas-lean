@@ -4,11 +4,11 @@ On the Lorentz hyperboloid model $\mathbb{H}^n \subset \mathbb{R}^{1, n}$, ortho
 
 Let $\mathbb{R}^{1, n} = \mathbb{R} \times \mathbb{R}^n$ be [Lorentzian space](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/minkowski-space-and-causal-cones/minkowski.md) with Lorentz bilinear form $\langle x, y\rangle_{\mathcal{L}} = -x_0 y_0 + \sum_{i=1}^n x_i y_i$, and let $\mathbb{H}^n = \{x \in \mathbb{R}^{1, n} : \langle x, x\rangle_{\mathcal{L}} = -1,\; x_0 > 0\}$ be the [hyperboloid model](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/hyperboloid-model/hyperboloid.md) (isometric to the [Poincaré ball](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/poincare-ball-model/isometry-equiv-hyperboloid.md)) with distance $d_{\mathbb{H}^n}(x, y) = \operatorname{arcosh}(-\langle x, y\rangle_{\mathcal{L}})$.
 
-1. *Tangent space and orthogonal projection:* At $x \in \mathbb{H}^n$, $T_x \mathbb{H}^n = \{v \in \mathbb{R}^{1, n} : \langle x, v\rangle_{\mathcal{L}} = 0\}$ carries the positive-definite inner product $\langle u, v\rangle_x = \langle u, v\rangle_{\mathcal{L}}$ and norm $\|v\|_{\mathcal{L}} = \sqrt{\langle v, v\rangle_{\mathcal{L}}}$. The Lorentz-orthogonal projection of $u \in \mathbb{R}^{1, n}$ onto $T_x \mathbb{H}^n$ is
+**Tangent space and orthogonal projection.** At $x \in \mathbb{H}^n$, $T_x \mathbb{H}^n = \{v \in \mathbb{R}^{1, n} : \langle x, v\rangle_{\mathcal{L}} = 0\}$ carries the positive-definite inner product $\langle u, v\rangle_x = \langle u, v\rangle_{\mathcal{L}}$ and norm $\|v\|_{\mathcal{L}} = \sqrt{\langle v, v\rangle_{\mathcal{L}}}$. The Lorentz-orthogonal projection of $u \in \mathbb{R}^{1, n}$ onto $T_x \mathbb{H}^n$ is
 
 $$\operatorname{proj}_x(u) = u + \langle x, u\rangle_{\mathcal{L}}\, x.$$
 
-2. *Exponential and logarithmic maps:* For $v \in T_x \mathbb{H}^n$, set $\exp_x(0) = x$ and for $v \ne 0$,
+**Exponential and logarithmic maps.** For $v \in T_x \mathbb{H}^n$, set $\exp_x(0) = x$ and for $v \ne 0$,
 
 $$\exp_x(v) = \cosh(\|v\|_{\mathcal{L}})\, x + \sinh(\|v\|_{\mathcal{L}})\, \frac{v}{\|v\|_{\mathcal{L}}} \in \mathbb{H}^n.$$
 
@@ -16,7 +16,7 @@ For $y \in \mathbb{H}^n$, set $\log_x(x) = 0$ and for $y \ne x$ (so $\alpha = -\
 
 $$\log_x(y) = \frac{\operatorname{arcosh}(\alpha)}{\sqrt{\alpha^2 - 1}}\, (y - \alpha x) \in T_x \mathbb{H}^n.$$
 
-3. *Parallel transport:* For $x, y \in \mathbb{H}^n$ (with $\alpha = -\langle x, y\rangle_{\mathcal{L}} \ge 1$) and $v \in T_x \mathbb{H}^n$, parallel transport along the unique minimizing geodesic from $x$ to $y$ (algebraically rewriting Equation (15) in Appendix A.2 of Chami et al., arXiv:1910.12933v1, in terms of $\alpha$) is the linear isometry
+**Parallel transport.** For $x, y \in \mathbb{H}^n$ (with $\alpha = -\langle x, y\rangle_{\mathcal{L}} \ge 1$) and $v \in T_x \mathbb{H}^n$, parallel transport along the unique minimizing geodesic from $x$ to $y$ (algebraically rewriting Equation (15) in Appendix A.2 of Chami et al., arXiv:1910.12933v1, in terms of $\alpha$) is the linear isometry
 
 $$\mathrm{PT}_{x \to y}(v) = v + \frac{\langle y, v\rangle_{\mathcal{L}}}{1 + \alpha}\, (x + y) \in T_y \mathbb{H}^n.$$
 

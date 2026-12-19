@@ -4,8 +4,9 @@ As a function of the idleness parameter $\alpha \in [0, 1]$, the Ollivier–Ricc
 
 Let $G = (V, E)$ be a locally finite simple graph without isolated vertices and let $u \sim v$ be an edge with degrees $d_u = \deg(u) \ge 1$ and $d_v = \deg(v) \ge 1$. Extend [Ollivier–Ricci curvature](ollivier-ricci-curvature.md) continuously to $\alpha = 1$ by setting $\kappa_1(u, v) = 0$ (since $m_u^1 = \delta_u$, $m_v^1 = \delta_v$, and $W_1(\delta_u, \delta_v) = 1$). Then:
 
-1. *Concavity and piecewise linearity:* The function $\alpha \mapsto \kappa_\alpha(u, v)$ is concave and piecewise linear on $[0, 1]$ with at most three linear pieces (and at most two pieces whenever $d_u = d_v$).
-2. *Linearity near $\alpha = 1$:* Setting $\alpha_0 = \frac{1}{\max(d_u, d_v) + 1} \in (0, 1/2]$, the function $\alpha \mapsto \kappa_\alpha(u, v)$ is linear on $[\alpha_0, 1]$:
+**Concavity and piecewise linearity.** The function $\alpha \mapsto \kappa_\alpha(u, v)$ is concave and piecewise linear on $[0, 1]$ with at most three linear pieces (and at most two pieces whenever $d_u = d_v$).
+
+**Linearity near $\alpha = 1$.** Setting $\alpha_0 = \frac{1}{\max(d_u, d_v) + 1} \in (0, 1/2]$, the function $\alpha \mapsto \kappa_\alpha(u, v)$ is linear on $[\alpha_0, 1]$:
 
 $$\kappa_\alpha(u, v) = \frac{1 - \alpha}{1 - \alpha_0}\, \kappa_{\alpha_0}(u, v) \qquad \text{for all } \alpha \in [\alpha_0, 1].$$
 

@@ -2,7 +2,7 @@
 
 Balanced Forman curvature refines combinatorial Forman curvature on a simple graph by accounting for triangles and $4$-cycles with degree-balanced normalization, staying strictly above $-2$ and providing a lower bound on Lin–Lu–Yau curvature.
 
-Let $G = (V, E)$ be a simple graph and let $\{i, j\} \in E$ be an edge with degrees $d_i = \deg(i) \ge 1$ and $d_j = \deg(j) \ge 1$. Define:
+Let $G = (V, E)$ be a finite connected simple graph and let $\{i, j\} \in E$ be an edge with degrees $d_i = \deg(i) \ge 1$ and $d_j = \deg(j) \ge 1$. Define:
 
 - $\#_\triangle(i, j) = |N(i) \cap N(j)|$, the number of triangles containing $\{i, j\}$;
 - $S_1(i) = N(i) \setminus (N(j) \cup \{j\})$ and $S_1(j) = N(j) \setminus (N(i) \cup \{i\})$;
@@ -17,7 +17,7 @@ where the final $4$-cycle term is taken to be $0$ whenever $\#_\square^i(i, j) +
 
 ## Depends on
 
-- [Forman–Ricci combinatorial curvature of cell complexes and graphs](forman-ricci-combinatorial-curvature.md)
+- [Forman–Ricci combinatorial curvature of graphs](forman-ricci-combinatorial-curvature.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
 
 ## Proof depends on
@@ -27,5 +27,5 @@ where the final $4$-cycle term is taken to be $0$ whenever $\#_\square^i(i, j) +
 
 ## Sources
 
-- J. Topping, F. Di Giovanni, B. P. Chamberlain, X. Dong, and M. M. Bronstein, [Understanding over-squashing and bottlenecks on graphs via curvature](https://openreview.net/forum?id=7UmjRGzp-A), *International Conference on Learning Representations (ICLR 2022)*, 2022, Definition 1 and Theorem 2.
+- J. Topping, F. Di Giovanni, B. P. Chamberlain, X. Dong, and M. M. Bronstein, [Understanding over-squashing and bottlenecks on graphs via curvature](https://openreview.net/forum?id=7UmjRGzp-A), *International Conference on Learning Representations (ICLR 2022)*, 2022, §2.1, Definition 1, Definition 4, Remark 10, and Theorem 2.
 - R. Forman, [Bochner's method for cell complexes and combinatorial Ricci curvature](https://doi.org/10.1007/s00454-002-0743-x), *Discrete & Computational Geometry* 29 (2003), 323–374, §3.

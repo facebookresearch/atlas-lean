@@ -7,7 +7,7 @@ Synthetic and combinatorial Ricci curvature on graphs: $\alpha$-lazy Ollivier–
 - [Concavity and piecewise linearity of the Ollivier–Ricci idleness function](ollivier-ricci-idleness-concavity.md)
 - [Lin–Lu–Yau limit Ricci curvature of a graph](lin-lu-yau-limit-ricci-curvature.md)
 - [Limit-free graph-Laplacian characterization of Lin–Lu–Yau curvature](lin-lu-yau-laplacian-limit-characterization.md)
-- [Forman–Ricci combinatorial curvature of cell complexes and graphs](forman-ricci-combinatorial-curvature.md)
+- [Forman–Ricci combinatorial curvature of graphs](forman-ricci-combinatorial-curvature.md)
 - [Balanced Forman curvature of a graph edge](balanced-forman-curvature.md)
 - [Discrete Bonnet–Myers diameter theorem for Ollivier–Ricci curvature](discrete-bonnet-myers-diameter-bound.md)
 - [Discrete Lichnerowicz spectral-gap theorem for graph curvature](discrete-lichnerowicz-spectral-gap-bound.md)

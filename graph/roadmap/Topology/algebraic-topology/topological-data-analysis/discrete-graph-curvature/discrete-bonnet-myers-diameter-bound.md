@@ -4,11 +4,11 @@ If every edge of a connected locally finite graph has strictly positive Ollivier
 
 Let $G = (V, E)$ be a connected locally finite simple graph without isolated vertices, endowed with the shortest-path hop metric $d_G$.
 
-1. *Fixed idleness $\alpha \in [0, 1)$:* If $\kappa_\alpha(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$ (which extends to all distinct vertex pairs via locality on $1$-geodesic graphs, Ollivier 2009, Proposition 19), then $G$ is finite and its diameter satisfies
+**Fixed idleness $\alpha \in [0, 1)$.** If $\kappa_\alpha(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$ (which extends to all distinct vertex pairs via locality on $1$-geodesic graphs, Ollivier 2009, Proposition 19), then $G$ is finite and its diameter satisfies
 
 $$\operatorname{diam}(G) = \sup_{x, y \in V} d_G(x, y) \le \frac{2(1 - \alpha)}{k_0}.$$
 
-2. *Lin–Lu–Yau limit form:* If $\kappa_{\mathrm{LLY}}(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$, then $G$ is finite and
+**Lin–Lu–Yau limit form.** If $\kappa_{\mathrm{LLY}}(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$, then $G$ is finite and
 
 $$\operatorname{diam}(G) \le \frac{2}{k_0}.$$
 

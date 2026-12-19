@@ -4,11 +4,11 @@ A uniform positive lower bound $k_0 > 0$ on the Ollivier–Ricci or Lin–Lu–Y
 
 Let $G = (V, E)$ be a finite connected simple graph with $|V| \ge 2$, let $P_\alpha$ be the transition matrix of the $\alpha$-lazy simple random walk ($\alpha \in [0, 1)$), and let $\Delta_{\mathrm{rw}} = I - P_0$ be the [random-walk graph Laplacian](../../../../GraphTheory/algebraic-graph-theory/part-02/laplacian-scores-of-weighted-graph-signals/random-walk.md) with real eigenvalues $0 = \lambda_0 < \lambda_1(\Delta_{\mathrm{rw}}) \le \dots \le \lambda_{|V|-1}(\Delta_{\mathrm{rw}}) \le 2$.
 
-1. *Fixed idleness $\alpha \in [0, 1)$:* If $\kappa_\alpha(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$ (extending to all distinct vertex pairs by locality on $1$-geodesic graphs, Ollivier 2009, Proposition 19), then the smallest positive eigenvalue of $I - P_\alpha = (1 - \alpha)\Delta_{\mathrm{rw}}$ satisfies
+**Fixed idleness $\alpha \in [0, 1)$.** If $\kappa_\alpha(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$ (extending to all distinct vertex pairs by locality on $1$-geodesic graphs, Ollivier 2009, Proposition 19), then the smallest positive eigenvalue of $I - P_\alpha = (1 - \alpha)\Delta_{\mathrm{rw}}$ satisfies
 
 $$\lambda_1(I - P_\alpha) \ge k_0, \qquad \text{and hence} \qquad \lambda_1(\Delta_{\mathrm{rw}}) \ge \frac{k_0}{1 - \alpha}.$$
 
-2. *Lin–Lu–Yau limit form:* If $\kappa_{\mathrm{LLY}}(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$, then
+**Lin–Lu–Yau limit form.** If $\kappa_{\mathrm{LLY}}(u, v) \ge k_0 > 0$ for every edge $\{u, v\} \in E$, then
 
 $$\lambda_1(\Delta_{\mathrm{rw}}) \ge k_0.$$
 

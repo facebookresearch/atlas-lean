@@ -1,6 +1,6 @@
 # Bonnabel's almost-sure convergence of Riemannian stochastic gradient descent
 
-On a connected Riemannian manifold with injectivity radius uniformly bounded below, exponential-map or $C^2$-retraction Riemannian stochastic gradient descent with Robbins–Monro step sizes, compactly confined iterates, and uniformly bounded stochastic gradients converges almost surely to stationary points.
+On a connected Riemannian manifold with injectivity radius uniformly bounded below, exponential-map or $C^2$-retraction Riemannian stochastic gradient descent with Robbins–Monro step sizes, compactly confined iterates, and uniformly bounded stochastic gradients has $f(w_t)$ converging and $\|\operatorname{grad} f(w_t)\|_{w_t} \to 0$ almost surely.
 
 Let $(M, g)$ be a connected smooth Riemannian manifold whose injectivity radius is uniformly bounded below by $I > 0$ on $M$, and let $f(w) = \mathbb{E}_{z}[Q(w, z)]$ be a $C^3$ expectation objective with unbiased stochastic Riemannian gradient $H(z, w) = \operatorname{grad}_w Q(w, z) \in T_w M$ ($\mathbb{E}_z[H(z, w)] = \operatorname{grad} f(w)$). Let $(z_t)_{t \ge 0}$ be i.i.d. samples and let $(\gamma_t)_{t \ge 0}$ be positive deterministic step sizes satisfying the Robbins–Monro conditions
 
@@ -12,9 +12,7 @@ $$\|H(z, w)\|_w \le A \qquad \text{for all } w \in K \text{ and all } z.$$
 
 Then almost surely,
 
-$$f(w_t) \text{ converges} \qquad \text{and} \qquad \lim_{t \to \infty} \|\operatorname{grad} f(w_t)\|_{w_t} = 0,$$
-
-generalizing Euclidean [stochastic gradient descent convergence](../../../../Analysis/convex-analysis-and-variations/gradient-descent/integral-sgd-average-sub-le.md) to smooth curved manifolds.
+$$f(w_t) \text{ converges} \qquad \text{and} \qquad \lim_{t \to \infty} \|\operatorname{grad} f(w_t)\|_{w_t} = 0.$$
 
 ## Depends on
 
@@ -22,7 +20,6 @@ generalizing Euclidean [stochastic gradient descent convergence](../../../../Ana
 - [Riemannian gradient](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-gradient-and-hessian/riemannian-gradient.md)
 - [Injectivity Radius](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/injectivity-radius.md)
 - [Is Riemannian Exp](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/is-riemannian-exp.md)
-- [Convergence of stochastic gradient descent](../../../../Analysis/convex-analysis-and-variations/gradient-descent/integral-sgd-average-sub-le.md)
 
 ## Proof depends on
 

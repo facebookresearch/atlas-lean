@@ -2,7 +2,7 @@
 
 For an $L$-retraction-smooth objective bounded below on a Riemannian manifold, constant-step retraction gradient descent $x_{k+1} = R_{x_k}(-\eta \operatorname{grad} f(x_k))$ with $\eta = 1/L$ decreases the objective monotonically and finds an $\varepsilon$-stationary point within $O(L(f(x_0) - f_{\inf}) / \varepsilon^2)$ iterations.
 
-Let $(M, g)$ be a smooth Riemannian manifold equipped with a global [retraction](riemannian-retraction-and-second-order-retraction.md) $R \colon TM \to M$, and let $f \in C^1(M)$ be bounded below by $f_{\inf} > -\infty$. Assume $f$ is *$L$-retraction-smooth* ($L > 0$), meaning every pullback $f \circ R_x$ satisfies
+Let $(M, g)$ be a smooth Riemannian manifold equipped with a global [retraction](riemannian-retraction-and-second-order-retraction.md) $R \colon TM \to M$, and let $f \in C^\infty(M)$ be smooth and bounded below by $f_{\inf} > -\infty$. Assume $f$ is *$L$-retraction-smooth* ($L > 0$), meaning every pullback $f \circ R_x$ satisfies
 
 $$f\bigl(R_x(v)\bigr) \le f(x) + \langle \operatorname{grad} f(x), v\rangle_x + \frac{L}{2}\, \|v\|_x^2 \qquad \text{for all } x \in M,\; v \in T_x M.$$
 
@@ -27,5 +27,4 @@ In particular, for $\eta = 1/L$ and any $\varepsilon > 0$, RGD achieves $\|\oper
 
 ## Sources
 
-- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 4, §4.3–§4.4, Proposition 4.7 and Corollary 4.9 (under assumptions A4.1–A4.3).
-- P.-A. Absil, R. Mahony, and R. Sepulchre, [*Optimization Algorithms on Matrix Manifolds*](https://doi.org/10.1515/9781400830244), Princeton University Press, 2008, Chapter 4, §4.3.
+- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 4, §4.3–§4.4, Propositions 4.7–4.8 and Corollary 4.9 (under assumptions A4.1–A4.3).

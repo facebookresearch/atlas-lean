@@ -21,6 +21,7 @@ Fix $c > 0$ on the Poincaré ball $\mathbb{B}_c^n$ with [Möbius gyrovector oper
 ## Expansion
 
 To expand this frontier geometric-ML architecture umbrella into formalizable leaves:
+
 1. Gyrovector identities for Möbius matrix–vector multiplication $M^{\otimes_c}$ (associativity, rotation equivariance, and $c \to 0^+$ Euclidean limit recovering ordinary linear layers; Ganea–Bécigneul–Hofmann 2018, §3.2, Lemma 6).
 2. Closed-form distance $d_c(x, H_{a, p}^c) = \frac{1}{\sqrt{c}} \operatorname{arsinh}\!\left(\frac{2\sqrt{c}|\langle -p \oplus_c x, a\rangle|}{(1 - c\|-p \oplus_c x\|^2)\|a\|}\right)$ from a point to a hyperbolic hyperplane (Ganea–Bécigneul–Hofmann 2018, Theorem 5).
 3. Hyperbolic graph convolutional aggregation on $\mathbb{H}^n$ (Chami–Ying–Ré–Leskovec 2019, §4.3), together with Riemannian gradient computation on the Lorentz model (Nickel–Kiela 2018, §3.2).
