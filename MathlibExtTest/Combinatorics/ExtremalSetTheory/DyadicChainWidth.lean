@@ -16,3 +16,11 @@ open DyadicWidth
 #guard bucket 15 == 7
 example {a b : Nat} (ha : 0 < a) (hb : 0 < b) (le : a ≤ 100) (eq : bucket a = bucket b) :
     a ∣ b ∨ b ∣ a := (chain (n:=50) ha hb le eq).2
+-- Equality certificate: the antichain `{3, 4}` in `{1, ..., 4}` has size 2,
+-- so its buckets fill `{0, 1}`.
+example : ({3, 4} : Finset Nat).image bucket = Finset.range 2 :=
+  (width 2 {3, 4} (by decide) (by decide)).2.1.mp (by decide)
+-- Empty case: `n = 0` and `S = ∅`.
+example : (∅ : Finset Nat).card ≤ 0 ∧ ((∅ : Finset Nat).image bucket = Finset.range 0) :=
+  let w := width 0 ∅ (by simp) (by simp)
+  ⟨w.1, w.2.1.mp rfl⟩

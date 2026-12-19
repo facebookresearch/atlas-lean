@@ -19,9 +19,10 @@ import Mathlib.Tactic
 namespace DyadicWidth
 
 /-- **The odd-core bucket of a positive integer.**
-Remove all powers of two and divide the resulting odd integer by two, rounding down.
-Thus the odd cores 1, 3, 5 and so on receive consecutive bucket numbers starting at zero.
-The bounds and comparisons below concern positive integers only.
+For a positive integer $x = 2^k m$ with $m$ odd, the bucket is $(m-1)/2$, so the odd cores
+1, 3, 5 and so on receive consecutive bucket numbers starting at zero. Separately,
+$\mathrm{bucket}(0) = 0$ (the definition divides the part of $x$ prime to two, which is $0$ for
+$x = 0$, by two, rounding down).
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 1, Exercise 1.8, p. 19,
@@ -34,8 +35,8 @@ private theorem core {x : Nat} (h : 0 < x) : ordCompl[2] x = 2*bucket x+1 := by
   unfold bucket; omega
 
 /-- **Two positive entries in the same bucket are comparable by divisibility.**
-The smaller power of two multiplying their common odd core divides the larger power. In
-the interval from one to $2n$ both entries have bucket number strictly below $n$.
+Let $x, y > 0$ have the same bucket and let $x \le 2n$ (no bound on $y$ is needed). Then the
+bucket of $x$ is strictly below $n$, and $x$ divides $y$ or $y$ divides $x$.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 1, Exercise 1.8, p. 19,
@@ -54,10 +55,11 @@ theorem chain {x y n : Nat} (hx : 0 < x) (hy : 0 < y) (bound : x ≤ 2 * n)
   · exact Or.inr (mul_dvd_mul_right (pow_dvd_pow 2 le) _)
 
 /-- **Sharp width and saturation of the odd-core buckets.**
-Any subset $S$ of the positive interval ending at $2n$ with no distinct comparable elements
-has at most $n$ elements. At equality its bucket image is all of $0,\ldots,n-1$ and each
-bucket contains only one member of $S$. The $n$ integers strictly above $n$ form a witness
-to sharpness; these claims also hold for the empty interval.
+Let $S$ be a finite set of integers in $\{1,\ldots,2n\}$ that is a divisibility antichain
+(if $x, y \in S$ and $x$ divides $y$ then $x = y$). Then $S$ has at most $n$ elements; the
+bucket map is injective on $S$; and the bucket image of $S$ is all of $\{0,\ldots,n-1\}$ if and
+only if $S$ has exactly $n$ elements. Moreover, among the $n$ integers $n+1,\ldots,2n$ none
+divides another, so the bound is sharp. All of this holds for every $n$, including $n = 0$.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Chapter 1, Exercise 1.8, p. 19,
