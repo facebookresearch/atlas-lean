@@ -14,3 +14,7 @@ Smooth link cobordisms, Carter-Saito movie moves, Bar-Natan's dotted-cobordism c
 - [Sign discrepancy in standard untwisted Khovanov movie assignments](sign-discrepancy-in-untwisted-khovanov-functoriality.md)
 - [Sign-corrected strict functoriality of Khovanov homology](clark-morrison-walker-disoriented-functoriality.md)
 - [Khovanov's universal rank-two Frobenius extension](universal-frobenius-extension-and-bar-natan-deformation.md)
+- [Kh-simplicity of planar pairings](bar-natan-kh-simplicity-of-pairings.md)
+- [Kh-simplicity under tangle isotopy](bar-natan-kh-simplicity-under-tangle-isotopy.md)
+- [Kh-simplicity under adjunction of a boundary crossing](bar-natan-kh-simplicity-under-boundary-crossing.md)
+- [Reversible Carter-Saito movie moves on the formal bracket](bar-natan-reversible-movie-moves.md)
