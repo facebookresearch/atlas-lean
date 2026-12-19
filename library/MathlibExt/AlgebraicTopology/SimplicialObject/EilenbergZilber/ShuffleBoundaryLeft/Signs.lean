@@ -15,43 +15,6 @@ public import MathlibExt.AlgebraicTopology.SimplicialObject.EilenbergZilber.Shuf
 namespace AlgebraicTopology.EilenbergZilber.Shuffle
 
 variable {p q : ℕ}
-private theorem card_crossings_map_succAbove {n : ℕ} (r : Fin (n + 1))
-    (l rset : Finset (Fin n)) :
-    (((Finset.map r.succAboveEmb l) ×ˢ
-        (Finset.map r.succAboveEmb rset)).filter fun ij => ij.2 < ij.1).card =
-      ((l ×ˢ rset).filter fun ij => ij.2 < ij.1).card := by
-  have hprod :
-      (Finset.map r.succAboveEmb l) ×ˢ (Finset.map r.succAboveEmb rset) =
-        Finset.map (r.succAboveEmb.prodMap r.succAboveEmb) (l ×ˢ rset) := by
-    exact (Finset.prodMap_map_product r.succAboveEmb r.succAboveEmb l rset).symm
-  rw [hprod]
-  rw [Finset.filter_map, Finset.card_map]
-  apply congrArg Finset.card
-  apply Finset.filter_congr
-  intro ij hij
-  change r.succAbove ij.2 < r.succAbove ij.1 ↔ ij.2 < ij.1
-  exact r.succAboveOrderEmb.lt_iff_lt
-
-private theorem card_crossings_map_finCongr {m n : ℕ} (h : m = n)
-    (l rset : Finset (Fin m)) :
-    (((Finset.map (finCongr h).toEmbedding l) ×ˢ
-        (Finset.map (finCongr h).toEmbedding rset)).filter fun ij =>
-          ij.2 < ij.1).card =
-      ((l ×ˢ rset).filter fun ij => ij.2 < ij.1).card := by
-  have hprod :
-      (Finset.map (finCongr h).toEmbedding l) ×ˢ
-          (Finset.map (finCongr h).toEmbedding rset) =
-        Finset.map ((finCongr h).toEmbedding.prodMap
-          (finCongr h).toEmbedding) (l ×ˢ rset) := by
-    exact (Finset.prodMap_map_product _ _ _ _).symm
-  rw [hprod, Finset.filter_map, Finset.card_map]
-  apply congrArg Finset.card
-  apply Finset.filter_congr
-  intro ij hij
-  change (finCongr h ij.2).val < (finCongr h ij.1).val ↔ ij.2 < ij.1
-  change ij.2.val < ij.1.val ↔ ij.2.val < ij.1.val
-  rfl
-
 private theorem card_inserted_crossings {n : ℕ} (r : Fin (n + 1))
     (s : Finset (Fin n)) :
     ((({r} : Finset (Fin (n + 1))) ×ˢ
@@ -111,38 +74,6 @@ private theorem card_crossings_insert_succAbove {n : ℕ} (r : Fin (n + 1))
     exact r.succAbove_ne i (hii.trans hiInserted)
   rw [Finset.card_union_of_disjoint hdisj]
   rw [card_inserted_crossings, card_crossings_map_succAbove]
-  omega
-
-private theorem card_left_filter_add_card_right_filter (t : Shuffle p q)
-    (k : Fin (p + q + 1)) :
-    (t.leftPositions.val.filter fun i => i.val < k.val).card +
-        (t.rightPositions.val.filter fun i => i.val < k.val).card = k.val := by
-  have hdisj : Disjoint t.leftPositions.val t.rightPositions.val := by
-    rw [Finset.disjoint_left]
-    intro i hiLeft hiRight
-    exact (mem_rightPositions_iff_not_mem_leftPositions t i).mp hiRight hiLeft
-  have hunion : t.leftPositions.val ∪ t.rightPositions.val = Finset.univ := by
-    ext i
-    by_cases hi : i ∈ t.leftPositions
-    · constructor
-      · intro h
-        exact Finset.mem_univ i
-      · intro h
-        exact Finset.mem_union.mpr (Or.inl hi)
-    · have hiRight := (mem_rightPositions_iff_not_mem_leftPositions t i).mpr hi
-      constructor
-      · intro h
-        exact Finset.mem_univ i
-      · intro h
-        exact Finset.mem_union.mpr (Or.inr hiRight)
-  have hdisjFilter :
-      Disjoint
-        (t.leftPositions.val.filter fun i => i.val < k.val)
-        (t.rightPositions.val.filter fun i => i.val < k.val) :=
-    hdisj.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
-  rw [← Finset.card_union_of_disjoint hdisjFilter]
-  rw [← Finset.filter_union, hunion]
-  rw [Fin.card_filter_val_lt]
   omega
 
 private theorem card_leftPositions_lt_leftPosition (t : Shuffle p q)
