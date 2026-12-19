@@ -25,13 +25,13 @@ the elements of $\text{Ш}(K, A)(m)$ that become divisible by $m$ over $G_S$.
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $G_S$, $A_m$ and $\text{Ш}_S(K, A)$
 - [Local classes orthogonal to the Selmer group](local-classes-orthogonal-to-the-selmer-group.md), for the choice of $S$ and the notation $K_S$, $G_S$, $A_m$
 - [Tate–Shafarevich groups of Galois modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/tate-shafarevich-groups.md), for $\text{Ш}^2(G_S, A_m)$
-- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the connecting maps
+- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the connecting maps
 
 ## Proof depends on
 
 - [The reduction lemma for isogenies over the ring of S-integers](../selmer-and-shafarevich-tate-groups/reduction-lemma-for-isogenies.md), for the surjectivity of multiplication by $m$ on $A(K_S)$
-- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the long exact cohomology sequence
-- [Functoriality and the connecting homomorphisms](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/functoriality-and-connecting-homomorphisms.md), for its compatibility with restriction
+- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the long exact cohomology sequence
+- [Functoriality and the connecting homomorphisms](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/functoriality-and-connecting-homomorphisms.md), for its compatibility with restriction
 - [The m-primary Shafarevich–Tate and Selmer groups do not depend on S](../selmer-and-shafarevich-tate-groups/shafarevich-tate-group-does-not-depend-on-s.md), for the remark after the proof
 
 ## Sources

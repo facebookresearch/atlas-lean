@@ -11,9 +11,9 @@ For self-adjoint factors $A_j$ and a real polynomial $P$, the operator $T_P$ on 
 
 ## Proof depends on
 
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md): represent each factor by a real multiplication operator; take the product of the representations, retaining any spectral multiplicities.
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md): represent each factor by a real multiplication operator; take the product of the representations, retaining any spectral multiplicities.
 - [Dense factor spans generate a dense completed tensor span](../../../../hilbert-spaces/hilbert-tensor-products/dense-span-completed-tmul.md): apply ordinary tensor span density on bounded spectral cutoffs, where the polynomial multiplier is bounded; mere ambient density without cutoffs does not prove graph-norm density.
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Expansion
 

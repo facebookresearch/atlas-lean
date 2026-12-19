@@ -10,7 +10,7 @@ The equation is elliptic where $|v|<c$. Where $|v|>c$, the principal form has on
 
 - [Speed of sound in an ideal gas](speed-of-sound-in-an-ideal-gas.md): the sound speed is compared with the magnitude of the flow velocity; no particular ideal-gas formula for that speed is required here.
 - [Directional derivative from the gradient](../../../Analysis/real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): the directional differential $v\cdot\nabla$ uses the Euclidean pairing.
-- [Nondivergence-form second-order uniformly elliptic operator](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/nondivergence-uniformly-elliptic-operator.md): the type test concerns the principal coefficient matrix at the point. A uniform ellipticity constant on the entire domain is not assumed.
+- [Nondivergence-form second-order uniformly elliptic operator](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/nondivergence-uniformly-elliptic-operator.md): the type test concerns the principal coefficient matrix at the point. A uniform ellipticity constant on the entire domain is not assumed.
 
 ## Proof depends on
 
