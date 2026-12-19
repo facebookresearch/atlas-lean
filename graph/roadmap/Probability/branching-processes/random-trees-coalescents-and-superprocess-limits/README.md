@@ -14,3 +14,4 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Distinct-particle pair measure for the stochastic coalescent](coalescent-distinct-particle-pair-measure.md)
 - [Monotone coupling of Norris's truncated coalescents](norris-truncated-coalescent-coupling.md)
 - [Drift and quadratic variation of the truncated coalescent](norris-truncated-coalescent-martingale.md)
+- [Fourth-moment bound for super-Brownian test-function increments](super-brownian-fourth-moment-increment-bound.md)
