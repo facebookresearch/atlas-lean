@@ -25,10 +25,11 @@ and over `z`, followed by the dual ascent step `y ← y + ρ (A x + B z - c)`. T
 theorem (Boyd, Parikh, Chu, Peleato and Eckstein, §3.2, proved in Appendix A) says that if `f`
 and `g` are closed, proper and convex and the unaugmented Lagrangian `L₀` has a saddle point, then
 the residual `A xᵏ + B zᵏ - c` tends to `0` and the objective `f xᵏ + g zᵏ` tends to the optimal
-value. The statement below is the special case of real-valued convex `f` and `g` on
-finite-dimensional real inner product spaces (real-valued convex functions there are continuous,
-hence closed and proper); the iterates are taken as given minimizers, so no claim is made about
-the solvability of the subproblems.
+value. The theorem below holds on arbitrary real inner product spaces for convex `f : E → ℝ` and
+`g : F → ℝ` and continuous linear `A, B` without assuming finite dimension or closedness: it takes
+the saddle point and minimizing iterates as hypotheses, so no claim is made about subproblem
+solvability. In the finite-dimensional special case, real-valued convex functions are continuous,
+hence closed and proper.
 -/
 
 @[expose] public section
@@ -92,8 +93,9 @@ private theorem energy_drop {ρ gap : ℝ} (hρ : 0 < ρ) (u b r d : P)
 
 end
 
-/-- **Convergence of ADMM.** Let `E`, `F`, `P` be finite-dimensional real inner product spaces,
-`f : E → ℝ` and `g : F → ℝ` convex, `A : E →L[ℝ] P`, `B : F →L[ℝ] P`, `c : P` and `ρ > 0`, and
+/-- **Convergence of ADMM.** Let `E`, `F`, `P` be real inner product spaces (not necessarily
+finite-dimensional), `f : E → ℝ` and `g : F → ℝ` convex, `A : E →L[ℝ] P`, `B : F →L[ℝ] P`
+continuous linear, `c : P` and `ρ > 0`, and
 write `L_ρ(x, z, y) = f x + g z + ⟪y, A x + B z - c⟫ + (ρ / 2) ‖A x + B z - c‖²`. Suppose the
 unaugmented Lagrangian `L₀` has a saddle point `(x⋆, z⋆, y⋆)`:
 `L₀(x⋆, z⋆, y) ≤ L₀(x⋆, z⋆, y⋆) ≤ L₀(x, z, y⋆)` for all `x, z, y`. If the sequences `xᵏ, zᵏ, yᵏ`
@@ -107,11 +109,13 @@ Statistical Learning via the Alternating Direction Method of Multipliers", *Foun
 Trends in Machine Learning* 3(1), 2011, §3.1 (eqs. (3.1)–(3.4)), §3.2 (Assumptions 1 and 2,
 residual and objective convergence) and Appendix A (proof);
 https://stanford.edu/~boyd/papers/pdf/admm_distr_stats.pdf.
-Real-valued `f`, `g` are a special case of Assumption 1. -/
+The proof assumes the saddle point and minimizing iterates directly without closedness or finite
+dimension; in finite dimension, real-valued convex `f`, `g` are automatically closed and proper
+(a special case of Assumption 1). -/
 public theorem admm_residual_and_objective_convergence
-    {E F P : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
-    [NormedAddCommGroup P] [InnerProductSpace ℝ P] [FiniteDimensional ℝ P]
+    {E F P : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    [NormedAddCommGroup P] [InnerProductSpace ℝ P]
     {f : E → ℝ} {g : F → ℝ} (hf : ConvexOn ℝ Set.univ f) (hg : ConvexOn ℝ Set.univ g)
     (A : E →L[ℝ] P) (B : F →L[ℝ] P) (c : P) {ρ : ℝ} (hρ : 0 < ρ)
     {xs : E} {zs : F} {ys : P}
