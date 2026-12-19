@@ -40,9 +40,11 @@ private theorem disc_le (a : ℝ) {r s : ℝ} (rs : r ≤ s) : disc a r ⊆ disc
 
 /-- **The Niemytzki topology.**
 
-Points of positive height have their ordinary topology. An open set containing a boundary
-point must also contain a whole positive-diameter open disc tangent there. Different
-boundary points are not required to occur together in any such neighborhood.
+The carrier is the disjoint union of the real boundary line and the open upper
+half-plane. A set is open exactly when its positive-height part is open in the ordinary
+topology of the open upper half-plane and, for each boundary point $a$ it contains, there is
+$r>0$ such that it contains every point $(u,h)$ with $h>0$ and $(u-a)^2+h^2<rh$ (the open
+disc of diameter $r$ tangent to the boundary at $a$).
 
 Source: W. Bielas, [*On some modifications of the Niemytzki plane*](https://arxiv.org/abs/2506.01707),
 abstract only, for the tangent-disc description. -/
@@ -80,7 +82,7 @@ private lemma open_patch (a r : ℝ) (hr : 0 < r) : IsOpen ({mark a} ∪ up '' d
 
 /-- **Continuity at the interior and along tangent discs.**
 
-A map from the Niemytzki plane to a metric space is continuous if and only if its
+A map from the Niemytzki plane to a pseudometric space is continuous if and only if its
 restriction to the positive-height half-plane is ordinarily continuous and, at each
 boundary point, its values throughout a sufficiently small tangent disc are as close as
 desired to the boundary value.
@@ -218,8 +220,7 @@ Two sets of labelled boundary points have disjoint open neighborhoods in the who
 Niemytzki plane exactly when each label set has an ordinary real $G_\delta$ envelope
 missing the other set. The envelopes may intersect away from the marks.
 Equivalently, the sets must be disjoint
-and both be relatively $G_\delta$ in their union with its ordinary topology (and hence
-both relatively $F_\sigma$, being complements there).
+and both be relatively $G_\delta$ in their union with its ordinary topology.
 
 Source: Open-separation test derived here. W. Bielas,
 [*On some modifications of the Niemytzki plane*](https://arxiv.org/abs/2506.01707), abstract
