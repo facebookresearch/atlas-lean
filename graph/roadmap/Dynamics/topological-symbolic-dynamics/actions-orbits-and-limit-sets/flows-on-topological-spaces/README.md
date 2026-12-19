@@ -4,7 +4,7 @@ For a topological time type with addition and zero and a topological state space
 
 ## Idea
 
-Advancing from a starting state for two successive time intervals has the same effect as advancing once for the combined interval. Invertibility is not part of the definition.
+When time is an additive group, the time-$t$ map is a homeomorphism: flowing for time $-t$ gives its inverse. With natural-number time there need not be a backward step. Invertibility is not part of the definition.
 
 ## Statements
 
