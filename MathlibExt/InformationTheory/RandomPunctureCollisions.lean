@@ -12,6 +12,9 @@ public import Mathlib.InformationTheory.Hamming
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Finset.Pi
+public import MathlibExt.Probability.Distributions.Hypergeometric
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
 import Mathlib.Tactic
 
 /-!
@@ -30,11 +33,12 @@ open Finset
 variable {I J A : Type*} [Fintype I] [LinearOrder I] [Fintype J] [DecidableEq J] [DecidableEq A]
 
 /-- **Retain the selected coordinates of every encoded label.**
+For each label $i$ this is Mathlib's restriction `T.restrict (C i)` of the encoding to $T$.
 The output coordinates are indexed by members of $T$, not by the original ambient type.
 Nothing requires the input encoder to be injective, and labels are never merged in counts.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133; the restricted encoding is the operation analyzed here. -/
-def restrict (C : I → J → A) (T : Finset J) (i : I) : T → A := fun j ↦ C i j.val
+abbrev restrict (C : I → J → A) (T : Finset J) (i : I) : T → A := T.restrict (C i)
 
 /-- **Disagreement support of a pair of labels.**
 Collect the original coordinates at which the two encoded symbols differ. Its cardinality
@@ -172,27 +176,23 @@ theorem exists_good (C : I → J → A) (s d : ℕ)
   obtain ⟨T, hT, lt⟩ := exists_lt_of_sum_lt H
   exact ⟨T, (mem_powersetCard.mp hT).2, (no_violations C T d).1.mp (by omega)⟩
 
-/-- **Avoidance probability under a uniform mask.**
-When $s\le n$, the probability of missing every coordinate of a fixed support of size $h$
-is $\binom{n-h}s/\binom ns$. For $h=0$ this is one, so identical words do not escape the
-collision count just because their distinct labels have identical images.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133; this normalized avoidance term is derived for joint puncturing. -/
-noncomputable def avoid (n s h : ℕ) := ((n - h).choose s : ℝ) / n.choose s
-
 private abbrev miss (D T : Finset J) : ℝ := if (T ∩ D).card = 0 then 1 else 0
 private lemma miss_avg (D : Finset J) (s : ℕ) :
-    (masks J s).expect (miss D) = avoid (Fintype.card J) s D.card := by
+    (masks J s).expect (miss D) =
+      ProbabilityTheory.hypergeometricReal (Fintype.card J) D.card s 0 := by
   simp only [expect_eq_sum_div_card, miss, sum_boole, hypergeom, Nat.zero_le, ite_true,
-    Nat.choose_zero_right, one_mul, Nat.sub_zero, card_powersetCard, card_univ, avoid]
+    Nat.choose_zero_right, one_mul, Nat.sub_zero, card_powersetCard, card_univ,
+    ProbabilityTheory.hypergeometricReal, Nat.cast_one]
 omit [Fintype J] in
 private lemma hit_union (D E T : Finset J) : miss D T * miss E T = miss (D ∪ E) T := by
   simp only [miss, card_eq_zero, ← disjoint_iff_inter_eq_empty, disjoint_union_right]
   split_ifs <;> simp_all
 
 /-- **Collision mean, second raw moment and variance.**
-Let $X$ count unordered pairs of distinct labels that agree on the chosen mask. Write
-$H(D)$ for the avoidance probability. The mean is $a=\sum_p H(D_p)$; the raw second
+Let $X$ count unordered pairs of distinct labels that agree on a uniformly chosen mask of
+$s\le n$ coordinates, where $n$ is the length. For a support $D$ (so $|D|\le n$) write
+$H(D)$ for `hypergeometricReal n |D| s 0` $=\binom{n-|D|}s/\binom ns$, the probability that the
+mask misses $D$. The mean is $a=\sum_p H(D_p)$; the raw second
 moment is $b=\sum_p\sum_q H(D_p\cup D_q)$ and the variance is $b-a^2$. The latter sum
 uses ordered pairs of unordered pairs, including repeated pairs and pairs sharing a label.
 
@@ -201,7 +201,7 @@ the finite joint moments here count random collisions of labeled words, without 
 independent pair tests. -/
 theorem moments (C : I → J → A) (s : ℕ) (hs : s ≤ Fintype.card J) :
     let K := (univ : Finset J).powersetCard s; let P := univ.filter (fun p : I × I ↦ p.1 < p.2)
-    let H := fun D : Finset J ↦ avoid (Fintype.card J) s D.card
+    let H := fun D : Finset J ↦ ProbabilityTheory.hypergeometricReal (Fintype.card J) D.card s 0
     let a := ∑ p ∈ P, H (support C p); let b := ∑ p ∈ P, ∑ q ∈ P, H (support C p ∪ support C q)
     let X := fun T ↦ (violations C T 1 : ℝ)
     K.expect X = a ∧ (K.expect fun T ↦ X T ^ 2) = b ∧
@@ -223,11 +223,14 @@ theorem moments (C : I → J → A) (s : ℕ) (hs : s ≤ Fintype.card J) :
 /-- **Bounds for the probability that puncturing loses injectivity.**
 Put $P=\Pr[X>0]$, $a=E[X]$ and $b=E[X^2]$ for the collision count above. Then $P\le a$,
 $a^2\le Pb$ and $3a-b\le2P$. The forms avoid division by zero, including when no two
-labels can collide. No assumptions on how the disagreement supports overlap are needed.
+labels can collide. No assumptions on how the disagreement supports overlap are needed. The
+hypothesis $s\le n$ is not used by the proof: for $s>n$ there are no masks and $P$, $a$ and $b$
+are all zero. It is kept because only for $s\le n$ is there a uniform law on the masks, so that
+$P$, $a$ and $b$ are a probability and moments.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.5(1), p. 134;
 these first- and second-moment risk bounds are derived here under the fixed-size mask law. -/
-theorem risk (C : I → J → A) (s : ℕ) (hs : s ≤ Fintype.card J) :
+theorem risk (C : I → J → A) (s : ℕ) (_hs : s ≤ Fintype.card J) :
     let K := (univ : Finset J).powersetCard s; let X := fun T ↦ (violations C T 1 : ℝ)
     let P := (K.filter (fun T ↦ ¬ Function.Injective (restrict C T))).card / (K.card : ℝ)
     let a := K.expect X; let b := K.expect fun T ↦ X T ^ 2
@@ -295,18 +298,51 @@ theorem injective_count (C : I → J → A) (s : ℕ) :
       Function.Injective (restrict C T)).card : ℤ) =
       ∑ j ∈ range (P.card + 1), (-1 : ℤ) ^ j *
         ∑ U ∈ P.powersetCard j, ((Fintype.card J - (U.biUnion (support C)).card).choose s : ℤ) := by
-  intro P; let K := masks J s
-  have H (j : ℕ) : (∑ T ∈ K, ((violations C T 1).choose j : ℤ)) =
-      ∑ U ∈ P.powersetCard j, ((Fintype.card J - (U.biUnion (support C)).card).choose s : ℤ) := by
-    exact_mod_cast joint C s j
-  simp_rw [← H, mul_sum]; rw [sum_comm]; change ((K.filter _).card : ℤ) = _
-  rw [← sum_boole]; apply sum_congr rfl; intro T _; let x := violations C T 1
-  have hx : x ≤ P.card := card_le_card (filter_subset _ _)
-  have eq : (if x = 0 then (1 : ℤ) else 0) = ((-1 : ℤ) + 1) ^ x := by cases x <;> simp
-  simp only [← (no_violations C T 1).2]; change (if x = 0 then (1 : ℤ) else 0) = _
-  rw [eq, add_pow]; simp only [one_pow, mul_one]
-  apply sum_subset (range_mono (Nat.succ_le_succ hx)); intro j _ hj
-  rw [Nat.choose_eq_zero_of_lt (show x < j by simpa using hj)]; simp
+  intro P
+  -- Universe: the size-`s` masks; event of a pair: the masks that collapse it.
+  let S : I × I → Finset {T : Finset J // T.card = s} := fun p ↦
+    univ.filter fun T ↦ Disjoint T.1 (support C p)
+  have mem_inf (t : Finset (I × I)) (g : I × I → Finset {T : Finset J // T.card = s})
+      (x : {T : Finset J // T.card = s}) : x ∈ t.inf g ↔ ∀ p ∈ t, x ∈ g p := by
+    classical
+    induction t using Finset.induction_on with
+    | empty => simp
+    | insert q t _ ih => simp [inf_insert, ih]
+  have count (q : Finset J → Prop) [DecidablePred q] :
+      #(univ.filter fun T : {T : Finset J // T.card = s} ↦ q T.1) =
+        #(((univ : Finset J).powersetCard s).filter q) := by
+    apply card_nbij (fun T ↦ T.1)
+    · intro T hT
+      exact mem_filter.mpr ⟨mem_powersetCard.mpr ⟨subset_univ _, T.2⟩, (mem_filter.mp hT).2⟩
+    · exact Subtype.val_injective.injOn
+    · intro T hT; obtain ⟨hs, hq⟩ := mem_filter.mp hT
+      exact ⟨⟨T, (mem_powersetCard.mp hs).2⟩, by simpa using hq, rfl⟩
+  have inter (t : Finset (I × I)) :
+      #(t.inf S) = (Fintype.card J - (t.biUnion (support C)).card).choose s := by
+    have e : t.inf S = univ.filter fun T ↦ Disjoint T.1 (t.biUnion (support C)) := by
+      ext x; simp [mem_inf, S, disjoint_biUnion_right]
+    rw [e]
+    have hc := count (fun T ↦ Disjoint T (t.biUnion (support C)))
+    calc _ = #(((univ : Finset J).powersetCard s).filter fun T ↦
+          Disjoint T (t.biUnion (support C))) := by convert hc using 2
+      _ = _ := by
+        simpa [disjoint_iff_inter_eq_empty, ← card_eq_zero] using
+          hypergeom (t.biUnion (support C)) s 0
+  have lhs : #(((univ : Finset J).powersetCard s).filter fun T ↦
+      Function.Injective (restrict C T)) = #(P.inf fun p ↦ (S p)ᶜ) := by
+    have e : P.inf (fun p ↦ (S p)ᶜ) =
+        univ.filter fun T : {T : Finset J // T.card = s} ↦ Function.Injective (restrict C T.1) := by
+      ext x
+      simp only [mem_inf, mem_compl, S, mem_filter, mem_univ, true_and,
+        ← (no_violations C _ 1).2, violations, card_eq_zero, filter_eq_empty_iff, Nat.lt_one_iff,
+        disjoint_iff_inter_eq_empty, P]
+    rw [e]; convert (count _).symm
+  rw [lhs, inclusion_exclusion_card_inf_compl, ← sum_fiberwise_of_maps_to (g := Finset.card)
+    (t := range (#P + 1)) fun t ht ↦ mem_range.mpr
+      (Nat.lt_succ_of_le (card_le_card (mem_powerset.mp ht)))]
+  apply sum_congr rfl; intro j _; rw [← powersetCard_eq_filter, mul_sum]
+  apply sum_congr rfl; intro U hU
+  rw [(mem_powersetCard.mp hU).2, inter]
 
 private lemma common {V : Type*} [Fintype V] (x y : V → A) (t : ℕ)
     (h : hammingDist x y < 2 * t - 1) : ∃ z, hammingDist x z < t ∧ hammingDist y z < t := by
