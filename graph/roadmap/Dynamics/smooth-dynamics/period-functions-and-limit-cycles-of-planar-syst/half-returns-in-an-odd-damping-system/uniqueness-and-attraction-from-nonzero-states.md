@@ -19,10 +19,13 @@ The origin itself remains at rest. The conclusion is convergence to the orbit as
 - [Energy change in a half-return](energy-change-in-a-half-return.md)
 - [Finite axis hits of a right-half-plane excursion](finite-axis-hits-of-a-right-half-plane-excursion.md)
 - [Continuous dependence on initial data](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-locally-lipsc.md): after the successive crossings approach the closing height, pass from axis points to the intervening arcs.
+- [Strict decrease of the half-return energy change](strict-decrease-of-the-half-return-energy-change.md)
+- [Monotone convergence of unsigned axis heights](monotone-convergence-of-unsigned-axis-heights.md)
 
 ## Expansion
 
-Attach the monotonicity comparison of the energy change above the reference excursion and the resulting monotone convergence of the unsigned successive axis heights to the unique closing height, p. 219.
+
+For continuously differentiable damping, the strict energy comparison and the monotone convergence of unsigned crossing heights establish the unique closing height and convergence at the axis crossings. To finish the attraction argument, show that the crossing times tend to infinity and use continuous dependence to control the distance to the periodic orbit uniformly along each intervening arc.
 
 ## Sources
 
