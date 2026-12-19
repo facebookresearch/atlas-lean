@@ -27,3 +27,4 @@ For pinned character-theory foundations in Mathlib, see [`Representation.charact
 - [Airy spectral curve topological recursion and Witten–Kontsevich correlators](airy-spectral-curve-and-witten-kontsevich-correlators.md)
 - [Lambert spectral curve and topological recursion for simple Hurwitz numbers](lambert-spectral-curve-and-simple-hurwitz-recursion.md)
 - [Eynard's intersection-number formula for topological recursion](eynard-tautological-intersection-formula-for-tr.md)
+- [Moduli of finite-group covers with prescribed local monodromy](moduli-of-finite-group-covers-with-prescribed-local-monodromy.md)
