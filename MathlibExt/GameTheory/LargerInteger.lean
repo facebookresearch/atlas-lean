@@ -146,7 +146,7 @@ theorem pure_reply_limits (ν : ProbabilityMeasure ℕ) :
 
 /-- **When the best reply in the larger-integer game is attained.**
 Against a fixed countably additive law $\nu$ on positive integers, a first-player law attains
-the supremum payoff $1$ exactly when $\nu$ puts all mass below some finite upper bound. Indices
+expected gain $1$ exactly when $\nu$ puts all mass below some finite upper bound. Indices
 start at zero: index $k$ means the positive integer $k+1$. Regardless of support, if a proposed
 first-player law has expected gain less than one then every sufficiently large pure choice
 strictly improves that gain. The players choose independently, the higher choice wins one,
@@ -188,8 +188,8 @@ higher integer wins one and equal integers tie. Let $G(\mu,\nu)$ be the first pl
 gain. For every fixed row law the infimum over columns is $-1$, and for every fixed column law
 the supremum over rows is $1$. Thus the lower value $\sup_\mu\inf_\nu G$ is $-1$ and the upper
 value $\inf_\nu\sup_\mu G$ is $1$. Because the second player's own gain is $-G$, the guaranteed
-lower payoff in each player's own units is $-1$. A single opposing reply need not attain an
-inner extremum. The index $k$ encodes the positive integer $k+1$.
+lower payoff in each player's own units is $-1$. The index $k$ encodes the positive integer
+$k+1$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
