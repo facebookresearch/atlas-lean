@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Int.Basic
 
 /-!
 # Subword histories: scattered counts with sums and products
+
+This module proves `Cslib.SubwordHistoryWanted.extended_subwordHistory_eval`.
 
 A subword history over an alphabet is a formal expression built from words
 (monomials) by negation, sum and product. Its value in a word replaces each
@@ -132,6 +133,23 @@ public def IsLetterRestricted {T : Type*} : SubwordHistory T → Prop
   | .add SH₁ SH₂ => IsLetterRestricted SH₁ ∧ IsLetterRestricted SH₂
   | .mul SH₁ SH₂ => IsLetterRestricted SH₁ ∧ IsLetterRestricted SH₂
 
+section Helpers
+
+private theorem eval_natMul {T : Type*} [DecidableEq T] (SH : SubwordHistory T) (w : List T) :
+    ∀ n : ℕ, eval (natMul n SH) w = (n : ℤ) * eval SH w
+  | 0 => by simp [natMul, zeroSH, eval, scatteredCount]
+  | n + 1 => by
+    rw [natMul, eval, eval_natMul SH w n, Int.natCast_add, Int.natCast_one, Int.add_mul,
+      Int.one_mul, Int.add_comm]
+
+private theorem eval_powSH {T : Type*} [DecidableEq T] (SH : SubwordHistory T) (w : List T) :
+    ∀ e : ℕ, eval (powSH SH e) w = (eval SH w) ^ e
+  | 0 => by simp [powSH, eval, scatteredCount]
+  | e + 1 => by
+    rw [powSH, eval, eval_powSH SH w e, Int.pow_succ, Int.mul_comm]
+
+end Helpers
+
 /-- **Values of scalar multiples and powers of subword histories.** Scalar
 multiples and powers of subword histories evaluate as expected: for a history
 `SH` with value `α` in `w`, an integer `c` and `e ≥ 0`, `c(SH)` has value
@@ -139,9 +157,17 @@ multiples and powers of subword histories evaluate as expected: for a history
 Source: S. Seki, "Absoluteness of subword inequality is undecidable",
 Theoretical Computer Science 418:116–120, 2012, doi:10.1016/j.tcs.2011.10.017,
 Proposition 1 of arXiv:1108.2758v1. -/
-public theorem_wanted extended_subwordHistory_eval {T : Type*} [DecidableEq T]
+public theorem extended_subwordHistory_eval {T : Type*} [DecidableEq T]
     (SH : SubwordHistory T) (c : ℤ) (e : ℕ) (w : List T) :
     eval (scalarMul c SH) w = c * eval SH w ∧
       eval (powSH SH e) w = (eval SH w) ^ e
+    := by
+  refine ⟨?_, eval_powSH SH w e⟩
+  unfold scalarMul
+  split
+  next hc => rw [eval_natMul, Int.toNat_of_nonneg hc]
+  next hc =>
+    rw [eval, eval_natMul, Int.ofNat_natAbs_of_nonpos (by omega), Int.neg_mul,
+      Int.neg_neg]
 
 end Cslib.SubwordHistoryWanted
