@@ -23,10 +23,12 @@ entropy. At fixed $s$ its largest value is $(1-s)\log 2$, attained only when the
 inputs share their remaining mass equally. The unrestricted capacity is one bit and requires
 zero weight on the confusion symbol.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003). The mutual information formula, constrained and unrestricted capacity
-values, and equality conditions for this three-input channel are proved here. The statement
-and proof here are this formalization’s own. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, online
+version 7.2 (2005), §10.6, p. 169, and §10.10, solution to Exercise 10.4, (10.27), p. 173,
+gives the mutual information $H_2(p_0 + p_?/2) - p_?$ in bits and the one-bit capacity,
+attained with no use of the confusion input. The maximum at fixed confusion mass, its equality
+condition and the uniqueness of the capacity-achieving law are derived here.
+<https://www.inference.org.uk/itprnn/book.pdf> -/
 public theorem ternary_confusion_capacity :
     let W := fun (x : Option Bool) (y : Bool) => x.elim (1 / 2:ℝ) (fun z => if z = y then 1 else 0)
     let p := fun (s r : ℝ) (x : Option Bool) => x.elim s (fun z => if z then r else 1 - s - r)
