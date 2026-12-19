@@ -15,4 +15,4 @@ open BooleanCube Finset
 open scoped BigOperators
 
 example (S : Finset (Fin 8)) (hs : S.card=3) :=
-  (exact_majority_spectrum 4 S).2 (by rw [hs]; decide)
+  (majority_coeff_with_distinguished_voter 4 S).2 (by rw [hs]; decide)
