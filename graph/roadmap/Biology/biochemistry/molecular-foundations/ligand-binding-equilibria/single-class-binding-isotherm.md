@@ -16,16 +16,6 @@ Moreover:
 2. $\theta([L]) = 1/2$ if and only if $[L] = K_d$;
 3. for every $[L] \ge 0$, $\theta([L])$ agrees with the [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md) $h([L])$ at Hill coefficient $n = 1$ and half-saturation constant $K_d$ (using $x^1 = x$ for $x \ge 0$, including $0^1 = 0$).
 
-## Depends on
-
-- [One-step mass-action ligand-binding model](one-step-mass-action-binding-model.md)
-- [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
-
-## Proof depends on
-
-- [One-step mass-action ligand-binding model](one-step-mass-action-binding-model.md)
-- [Hill response function](../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
-
 ## Remarks
 
 The argument $[L]$ is the **free** ligand concentration; when total ligand $L_T$ is prescribed and binding depletes the ligand, the exact equilibrium is given by [exact equilibrium binding under ligand depletion](exact-binding-under-ligand-depletion.md). The lemma governs site occupancy; a measured downstream response need not be proportional to occupancy.
