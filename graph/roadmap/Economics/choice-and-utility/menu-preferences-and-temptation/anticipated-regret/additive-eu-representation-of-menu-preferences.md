@@ -14,11 +14,13 @@ An *additive EU representation* of a preference $\succsim$ on menus is a finite,
 
 **Theorem.** $\succsim$ has an additive EU representation if and only if it satisfies weak order, strong continuity and independence.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 This is the representation theorem of Dekel, Lipman and Rustichini (2001, Theorem 1), in the form proved in the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007), as Sarver states it.
 
