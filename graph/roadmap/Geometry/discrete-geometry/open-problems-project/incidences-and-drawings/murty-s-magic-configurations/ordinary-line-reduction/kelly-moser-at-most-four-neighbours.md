@@ -12,7 +12,7 @@ If a line of S is a neighbour of exactly four points of P, those points form a q
 
 ## Proof depends on
 
-- [Incidences on a line neighbouring three points](kelly-moser-three-common-neighbours.md)
+- [Incidences on a line neighbouring three points](kelly-moser-three-common-neighbours-incidences.md)
 
 ## Sources
 
