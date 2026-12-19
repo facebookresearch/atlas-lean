@@ -6,16 +6,7 @@ Let $G$ be a finite group. For any symmetric generating set $S \subseteq G \setm
 
 $$\mathrm{diam}(G) := \max_{\substack{S \subseteq G \setminus \{1\} \\ S = S^{-1},\ \langle S \rangle = G}} \mathrm{diam}\bigl(\mathrm{Cay}(G, S)\bigr),$$
 
-with $\mathrm{diam}(G) = 0$ when $|G| = 1$. Since $G$ is finite, the collection of generating subsets is finite and nonempty (containing $G \setminus \{1\}$), so the maximum is well-defined and finite.
-
-## Depends on
-
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/actions-and-coarse-geometry/hilbert-space-compression/word-dist.md)
-
-## Proof depends on
-
-None.
+with $\mathrm{diam}(G) = 0$ when $|G| = 1$.
 
 ## Sources
 
