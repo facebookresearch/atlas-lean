@@ -1,6 +1,6 @@
 # Charlier determinants are orthogonal for the reciprocal determinant weight
 
-Let $a$ be a nonzero real number and $F=\{f_1<\cdots<f_k\}$ a finite set of positive integers. With $u_F=\sum_{f\in F}f-\binom{k+1}{2}$, take the index set
+Let $a$ be a nonzero real number and $F=\{f_1<\cdots<f_k\}$ a finite set of positive integers, possibly empty (then $k=0$ and $\Omega_F^a=1$). With $u_F=\sum_{f\in F}f-\binom{k+1}{2}$, take the index set
 
 $$\sigma_F=\{u_F,u_F+1,\ldots\}\setminus\{u_F+f:f\in F\}.$$
 
@@ -19,6 +19,8 @@ Here $\delta_x$ is unit mass at $x$: orthogonality means that the integral of $c
 - [Even runs characterize positivity of the shifted Charlier measure](even-runs-and-the-casorati-sign.md), for admissibility, the normalization and the Casorati determinant; the present statement also permits negative parameters.
 - [Binomial polynomial](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/binomial-polynomial.md), for the falling binomial polynomials.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the two shifted determinants.
+- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md), for $\delta_x$.
+- [Vector measures, including real and complex measures](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/scalar-measure.md), for $\omega_{a;F}$ as a real-valued measure that may be signed.
 
 ## Proof depends on
 

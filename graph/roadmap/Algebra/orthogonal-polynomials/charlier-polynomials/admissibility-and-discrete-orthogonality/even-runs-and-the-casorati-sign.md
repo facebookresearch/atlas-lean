@@ -1,6 +1,6 @@
 # Even runs characterize positivity of the shifted Charlier measure
 
-Let $a>0$ be real. List a finite set of positive integers as $F=\{f_1<\cdots<f_k\}$, and put $u_F=\sum_{f\in F}f-\binom{k+1}{2}$. Call $F$ *admissible* if each maximal run of consecutive integers in $F$ has even length.
+Let $a>0$ be real. List a finite set of positive integers as $F=\{f_1<\cdots<f_k\}$, and put $u_F=\sum_{f\in F}f-\binom{k+1}{2}$. The set $F$ may be empty, with $k=0$, $u_F=0$ and the empty determinant equal to $1$. Call $F$ *admissible* if each maximal run of consecutive integers in $F$ has even length.
 
 Use the Charlier normalization
 
@@ -23,11 +23,13 @@ The third condition is strict and tests adjacent values, not just whether the de
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for polynomials over the real numbers.
 - [Binomial polynomial](../../../../Combinatorics/polytopes-simplicial-complexes/ehrhart-polynomials-with-roots-on-the-canonical/binomial-polynomial.md), with zero translation, for $\binom{x}{j}$.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinant of the shifted evaluations.
+- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md), for $\delta_x$.
+- [Vector measures, including real and complex measures](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/scalar-measure.md), for $\rho_a^F$ as a real-valued measure that may be signed.
 
 ## Proof depends on
 
 - Durán, proof of Lemma 4.3 (v3, pp. 23–24): the sign of $\prod_{f\in F}(x-f)$ on the nonnegative integers detects the parity of the consecutive runs.
-- Durán, Lemmas 2.7–2.8, duality (3.14) and norm formula (4.1): the signs of the norms for the modified Charlier measure translate into signs of consecutive Casorati determinants. For the reverse implication, the moment-determinacy argument uses the entire Fourier transform of $\rho_a^F$ (pp. 23–24).
+- Durán, Lemmas 2.7–2.8 (p. 11), duality (3.14) and norm formula (4.1): the signs of the norms for the modified Charlier measure translate into signs of consecutive Casorati determinants. For the reverse implication, the moment-determinacy argument uses the entire Fourier transform of $\rho_a^F$ (pp. 23–24).
 
 ## Expansion
 
