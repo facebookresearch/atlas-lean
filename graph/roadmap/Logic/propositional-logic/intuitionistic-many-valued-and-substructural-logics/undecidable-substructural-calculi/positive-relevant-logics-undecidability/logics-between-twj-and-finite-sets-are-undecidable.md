@@ -8,7 +8,7 @@ $$
 \mathsf{TWJ}^+ \subseteq \mathsf L \subseteq \mathrm{Log}(\mathcal P_{\mathrm{fin}}(\mathbb N), \cup, \varnothing).
 $$
 
-Then $\mathsf L$ is not decidable: the set of codes of the members of $\mathsf L$ is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Then $\mathsf L$ is not decidable: the set of codes of the members of $\mathsf L$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that formulas of $\mathcal L$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -19,7 +19,7 @@ The source's claims beyond the statement above. The statement is Theorem 6.1 (p.
 ## Depends on
 
 - [Positive relevant logics and Routley–Meyer frames](../positive-relevant-logics-and-routley-meyer-frames.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -28,10 +28,10 @@ The source's claims beyond the statement above. The statement is Theorem 6.1 (p.
 - [If TWJ⁺ does not derive the tiling formula of a finite set of Wang tiles, the set tiles every octant](twj-refutations-give-octant-tilings.md)
 - [If a finite set of Wang tiles tiles the plane, the semilattice frame of finite sets of natural numbers refutes its tiling formula](plane-tilings-refute-the-tiling-formula-on-finite-sets.md)
 - [A finite set of Wang tiles tiles the plane iff it tiles every octant](tiling-the-plane-iff-tiling-every-octant.md)
-- [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
-- [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

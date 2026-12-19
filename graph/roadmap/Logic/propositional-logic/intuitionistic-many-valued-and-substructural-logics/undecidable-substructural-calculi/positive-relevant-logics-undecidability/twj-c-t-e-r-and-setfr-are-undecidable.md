@@ -2,7 +2,7 @@
 
 The positive relevant logics $\mathsf{TWJ}^+$, $\mathsf{C}^+$, $\mathsf{T}^+$, $\mathsf{E}^+$ and $\mathsf{R}^+$, and the logic $\mathsf{SetFr}$ of Routley–Meyer set frames, are undecidable.
 
-Let $\mathcal L$ be the set of formulas built from the propositional letters $p_0, p_1, \dots$ by $\wedge$, $\vee$ and $\to$. Let $\mathsf{TWJ}^+, \mathsf C^+, \mathsf T^+, \mathsf E^+, \mathsf R^+ \subseteq \mathcal L$ be the [positive relevant logics](../positive-relevant-logics-and-routley-meyer-frames.md) of these names, and let $\mathsf{SetFr} \subseteq \mathcal L$ be the set of formulas valid on every Routley–Meyer set frame, an $\mathsf R^+$-frame $(K, \cdot, N)$ with $x \cdot x \subseteq N \cdot x$ for every $x \in K$. Then none of the six sets $\mathsf{TWJ}^+$, $\mathsf C^+$, $\mathsf T^+$, $\mathsf E^+$, $\mathsf R^+$ and $\mathsf{SetFr}$ is decidable: for each of them, the set of codes of its members is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\mathcal L$ be the set of formulas built from the propositional letters $p_0, p_1, \dots$ by $\wedge$, $\vee$ and $\to$. Let $\mathsf{TWJ}^+, \mathsf C^+, \mathsf T^+, \mathsf E^+, \mathsf R^+ \subseteq \mathcal L$ be the [positive relevant logics](../positive-relevant-logics-and-routley-meyer-frames.md) of these names, and let $\mathsf{SetFr} \subseteq \mathcal L$ be the set of formulas valid on every Routley–Meyer set frame, an $\mathsf R^+$-frame $(K, \cdot, N)$ with $x \cdot x \subseteq N \cdot x$ for every $x \in K$. Then none of the six sets $\mathsf{TWJ}^+$, $\mathsf C^+$, $\mathsf T^+$, $\mathsf E^+$, $\mathsf R^+$ and $\mathsf{SetFr}$ is decidable: for each of them, the set of codes of its members is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that formulas of $\mathcal L$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -13,7 +13,7 @@ The source's claims beyond the statement above. The statement is Theorem 6.4 (p.
 ## Depends on
 
 - [Positive relevant logics and Routley–Meyer frames](../positive-relevant-logics-and-routley-meyer-frames.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

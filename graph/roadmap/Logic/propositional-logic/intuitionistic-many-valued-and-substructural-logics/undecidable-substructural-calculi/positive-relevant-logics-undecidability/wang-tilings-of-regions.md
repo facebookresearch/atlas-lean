@@ -2,7 +2,7 @@
 
 A finite set of Wang tiles tiles a set of lattice points when the points can be given tiles of the set so that any two tiles at horizontally or vertically adjacent points of the set have the same colour on their common edge.
 
-A [Wang tile](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) is here a quadruple $t = (t_W, t_E, t_N, t_S) \in \mathbb N^4$, read as a unit square whose west, east, north and south edges have the colours $t_W$, $t_E$, $t_N$ and $t_S$. Let $\mathcal W \subseteq \mathbb N^4$ be a finite set of tiles and $D \subseteq \mathbb Z^2$. A *$\mathcal W$-tiling of $D$* is a map $\tau : D \to \mathcal W$, written $\tau(s) = (\tau_W(s), \tau_E(s), \tau_N(s), \tau_S(s))$, such that for all $(m, n) \in \mathbb Z^2$
+A [Wang tile](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) is here a quadruple $t = (t_W, t_E, t_N, t_S) \in \mathbb N^4$, read as a unit square whose west, east, north and south edges have the colours $t_W$, $t_E$, $t_N$ and $t_S$. Let $\mathcal W \subseteq \mathbb N^4$ be a finite set of tiles and $D \subseteq \mathbb Z^2$. A *$\mathcal W$-tiling of $D$* is a map $\tau : D \to \mathcal W$, written $\tau(s) = (\tau_W(s), \tau_E(s), \tau_N(s), \tau_S(s))$, such that for all $(m, n) \in \mathbb Z^2$
 
 $$
 \tau_E(m, n) = \tau_W(m + 1, n) \ \text{ if } (m, n), (m + 1, n) \in D, \qquad \tau_N(m, n) = \tau_S(m, n + 1) \ \text{ if } (m, n), (m, n + 1) \in D.
@@ -18,7 +18,7 @@ The source's claims beyond the statement above. The source describes a Wang tile
 
 ## Depends on
 
-- [Wang tiles and valid tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
+- [Wang tiles and valid tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 
 ## Proof depends on
 
