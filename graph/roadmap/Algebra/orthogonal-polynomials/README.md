@@ -18,3 +18,7 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)
 - [Meixner-type characterization of Riordan orthogonal polynomial arrays](riordan-coeff-orth-equiv.md)
 - [Shifted Legendre polynomials](shifted-legendre-polynomials/README.md)
+- [Cosine of a multiple angle via Chebyshev polynomials](cosine-of-a-multiple-angle-via-chebyshev-polynom/README.md)
+- [Real roots of a Chebyshev polynomial](real-roots-of-a-chebyshev-polynomial/README.md)
+- [The Chebyshev recurrence](the-chebyshev-recurrence/README.md)
+- [Weighted orthogonality of Chebyshev polynomials](weighted-orthogonality-of-chebyshev-polynomials/README.md)
