@@ -63,14 +63,4 @@ checkable in polynomial time. -/
 public theorem_wanted kChinesePostman_mem_NP :
     kChinesePostmanDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to k-CHINESE POSTMAN.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Frederickson, Hecht and Kim (1978) (abstract), which lists
-the minimax $k$-person Chinese postman problem among the NP-complete routing problems it treats; the
-problem is MINIMUM K-CHINESE POSTMAN PROBLEM of Crescenzi and Kann's compendium. -/
-public theorem_wanted satDec_polyManyOneRed_kChinesePostman :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec kChinesePostmanDec
-
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman
