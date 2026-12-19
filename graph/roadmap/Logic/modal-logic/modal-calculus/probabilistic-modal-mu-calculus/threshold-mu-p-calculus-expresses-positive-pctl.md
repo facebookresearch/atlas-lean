@@ -9,11 +9,11 @@ t(\phi_1\,\mathsf U\,\phi_2)&=\mu X.\bigl(t(\phi_2)\vee(t(\phi_1)\wedge\bigcirc 
 t(\phi_1\,\mathsf W\,\phi_2)&=\nu X.\bigl(t(\phi_2)\vee(t(\phi_1)\wedge\bigcirc X)\bigr).
 \end{aligned}$$
 
-On every labeled countable, finitely branching [discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md) $M$, a state $s$ satisfies $\phi$ if and only if $\llbracket t(\phi)\rrbracket^M(s)=1$. The two until clauses use the same least- and greatest-fixed-point unfoldings as the encoding of CTL in the ordinary μ-calculus.
+On every labeled countable, finitely branching [discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md) $M$, a state $s$ satisfies $\phi$ if and only if $\llbracket t(\phi)\rrbracket^M(s)=1$. The two until clauses use the same least- and greatest-fixed-point unfoldings as the encoding of CTL in the ordinary μ-calculus.
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [Positive-form PCTL with weak until on Markov chains](positive-form-pctl-with-weak-until.md)
 - [The threshold μp-calculus](threshold-mu-p-calculus.md)
 
@@ -24,7 +24,7 @@ On every labeled countable, finitely branching [discrete-time Markov chain](../.
 - [The until probability operator](until-probability-operator.md)
 - [Until probability is the least fixed point](until-probability-is-the-least-fixed-point.md)
 - [Invariance probability is the greatest fixed point](invariance-probability-is-the-greatest-fixed-point.md)
-- [Cylinder probabilities](../../../temporal-logic/probabilistic-model-checking/path-measure-cylinder.md)
+- [Cylinder probabilities](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/path-measure-cylinder.md)
 - [Finite additivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
 - [Continuity of measures from below and from above](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md)
 - [The greatest fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md)

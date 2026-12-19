@@ -10,3 +10,4 @@
 - [Thresholds: VC dimension one but Littlestone dimension $d$ on $2^d$ points and infinite on the unit interval](thresholds-littlestone-dimension.md)
 - [Littlestone's Winnow mistake bound $\alpha k(\log_\alpha\theta + 1) + n/\theta$](winnow-mistake-bound.md)
 - [The optimal mistake bound for k-literal monotone disjunctions is $\Theta(k \log(n/k))$](monotone-disjunctions-optimal-mistake-bound.md)
+- [Sequential complexity and expert aggregation](sequential-complexity-and-expert-aggregation/README.md)
