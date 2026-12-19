@@ -20,4 +20,3 @@ The Cramér distance and the projection onto a fixed grid of returns used by cat
 - [Sample-based categorical policy evaluation converges](categorical-policy-evaluation-converges.md)
 - [Greedy actions stabilise in categorical Q-learning](categorical-q-learning-greedy-actions.md)
 - [Sample-based categorical Q-learning converges on a uniform grid](categorical-q-learning-uniform-grid.md)
-- [Categorical Q-learning on nonuniform grids](categorical-q-learning-nonuniform-grids.md)

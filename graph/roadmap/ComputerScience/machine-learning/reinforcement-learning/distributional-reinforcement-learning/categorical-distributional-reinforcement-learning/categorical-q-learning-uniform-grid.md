@@ -16,6 +16,7 @@ Every greedy policy for $\eta^*_{\mathcal C}$ equals $\pi^*$.
 
 ## Depends on
 
+- [Greedy actions stabilise in categorical Q-learning](categorical-q-learning-greedy-actions.md)
 - [Sample-based categorical evaluation and Q-learning with mixture updates](categorical-evaluation-with-mixture-updates.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
 - [Categorical projection onto a fixed grid](categorical-projection.md)
