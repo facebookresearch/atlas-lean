@@ -4,3 +4,4 @@ The least exponents in a cluster variable’s Laurent expansion detect which oth
 
 - [What a denominator coordinate tells us about two cluster variables](denominator-coordinate-trichotomy.md)
 - [Pairwise compatible cluster variables lie in a common cluster](pairwise-compatibility-and-common-clusters.md)
+- [A compatible variable extends a subset of a cluster](compatible-variable-extends-cluster-subset.md)

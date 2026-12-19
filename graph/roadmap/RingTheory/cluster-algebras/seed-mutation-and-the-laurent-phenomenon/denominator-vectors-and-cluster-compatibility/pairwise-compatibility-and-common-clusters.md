@@ -18,10 +18,12 @@ In particular, if each pair of variables in a collection occurs in some cluster,
 
 - [What a denominator coordinate tells us about two cluster variables](denominator-coordinate-trichotomy.md), for compatibility of variables taken from one cluster.
 - Cao–Li, Lemma 7.3 (v2, pp. 20–21), extends a subset of a cluster by a variable compatible with every member of that subset: a possibly different cluster contains the enlarged set. This is the step that cannot be inferred from pairwise co-occurrence alone in an arbitrary set system.
+- [A compatible variable extends a subset of a cluster](compatible-variable-extends-cluster-subset.md), for the step that adds one variable while keeping all variables already placed.
 
 ## Expansion
 
-Use Lemma 7.3 successively to put the variables in one cluster. A proper subset of a cluster can then be enlarged there, which yields the maximality statement.
+
+Start with the empty subset of any cluster. After placing $x_1,\ldots,x_k$ in a cluster, apply the one-variable extension lemma to that subset and $x_{k+1}$; pairwise compatibility supplies its hypothesis even if the witnessing cluster changes at each step. Conversely, variables in one cluster are pairwise compatible, and a proper subset can be enlarged within that cluster. The remaining proof expansion is to develop the principal-coefficient argument for the extension lemma, including how the projected $g$-vector comparison leads to a cluster-monomial comparison.
 
 ## Sources
 
