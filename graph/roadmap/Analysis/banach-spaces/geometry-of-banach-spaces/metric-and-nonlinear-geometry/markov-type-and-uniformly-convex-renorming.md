@@ -8,9 +8,19 @@ This is the statement that this holds if and only if $X$ admits a real seminorm 
 
 Naor (2012) writes that "the following question remains open. Question 4. Does there exist a Banach space $(X, \|\cdot\|_X)$ with Markov type $p > 1$ yet $(X, \|\cdot\|_X)$ does not admit a uniformly smooth norm?" A proof has been claimed in an OpenAI preprint, "Nontrivial Markov Type Forces Superreflexivity" (23 September 2026), whose abstract states: "This answers Naor’s question: every real Banach space with nontrivial Markov type admits an equivalent uniformly smooth norm."
 
+## Depends on
+
+- [Markov type of a metric space](markov-type-of-a-metric-space.md)
+
+## Proof depends on
+
+- [Pisier’s power-type smooth renorming theorem](pisier-power-type-smooth-renorming.md)
+- [An equivalent power-type smooth norm implies Markov type](power-type-smooth-renorming-implies-markov-type.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+
+The Markov type definition and the steps from uniformly smooth renorming to nontrivial Markov type are covered. Add a standalone definition of uniformly convex renorming, the link between uniformly convex and uniformly smooth renorming, and the intermediate results in the preprint’s argument from nontrivial Markov type to renormability.
 
 ## Sources
 
