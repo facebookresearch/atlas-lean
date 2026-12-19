@@ -1,6 +1,6 @@
 # Definition of dependent sums of subsets
 
-Given a set $S$ of indices and, for every index $i$, a subset $T_i$ of the fibre at $i$, the dependent sum consists of pairs $(i,x)$ with $i$ in $S$ and $x$ in $T_i$.
+Let $I$ be an index type and let $A_i$ be a type for each $i\in I$. Given a subset $S\subseteq I$ and subsets $T_i\subseteq A_i$, their dependent sum consists of the pairs $(i,x)$ such that $i\in S$ and $x\in T_i$.
 
 ## Sources
 

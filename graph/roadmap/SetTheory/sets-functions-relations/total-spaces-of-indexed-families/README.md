@@ -12,4 +12,4 @@ Remembering the base point distinguishes equal-looking elements coming from diff
 
 ## In Mathlib
 
-- [Recovering a dependent pair from its two projections](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Sigma/Basic.lean#L65 "Sigma.eta").
+- [Recovering a total-space element from its base point and fibre value](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Bundle.lean#L86 "Bundle.TotalSpace.eta").

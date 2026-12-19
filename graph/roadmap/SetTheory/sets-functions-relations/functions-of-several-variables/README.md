@@ -4,7 +4,7 @@ For a natural number $n$, an ordered family of $n$ input types and a result type
 
 ## Idea
 
-Application consumes one argument at a time; the residual value can itself still be a function.
+Application consumes one argument at a time; the residual value can itself still be a function. [Finitary operations](../finitary-operation.md) specialise this construction to one common type for the inputs and output.
 
 ## Statements
 
