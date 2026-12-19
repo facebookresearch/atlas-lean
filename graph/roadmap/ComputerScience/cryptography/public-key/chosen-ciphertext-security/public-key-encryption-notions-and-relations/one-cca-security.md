@@ -1,12 +1,32 @@
-# 1CCA security of public-key encryption
+# Single-challenge, non-adaptive and multi-challenge chosen-ciphertext security of public-key encryption
 
-A public-key scheme is *1CCA secure* if every efficient adversary has negligible advantage in the experiment where it receives the public key, may query a decryption oracle, submits one equal-length challenge pair $(m_0, m_1)$, receives $c^* = E(pk, m_b)$, may query decryption of every ciphertext other than $c^*$, and outputs a guess for $b$. *Non-adaptive* CCA allows decryption queries only before the challenge. *Batch* or *multi-challenge* CCA allows polynomially many challenge pairs under a common bit, with decryption of all challenge ciphertexts forbidden.
+For a family of public-key schemes `Sch n` on bitstrings, the
+predicate: every efficient adversary has negligible advantage `|Pr[b̂ = b] - 1/2|` in the
+bit-guessing game, where a uniform bit `b` is drawn and the experiment `pubCCAVariantExp` with
+bit `b` is run.
 
-## Depends on
+In the experiment the adversary receives the public key and queries a challenger.
+- A challenge query is a pair `(m₀, m₁)` of messages of the same length; the challenger returns
+  an encryption of `m_b` under the public key.
+- A decryption query is a ciphertext; the challenger returns its decryption under the secret
+  key, or `⊥` when it is a ciphertext already returned for a challenge query. So a challenge
+  ciphertext is never decrypted once it has been returned.
+- At the end the adversary outputs a guess `b̂` for the bit.
 
-- [Public-key CCA experiment](../../../security-games/generic-security-games/pub-cca-game.md)
+The variant `v` restricts the queries.
+- `single` (1CCA): one challenge query, with decryption queries before and after it.
+- `nonAdaptive`: one challenge query, with every decryption query before it.
+- `multiChallenge`: polynomially many challenge queries under the common bit `b`,
+  with decryption queries before, between and after them.
+
+An efficient adversary is a polynomial `budget` and two polynomial-time functions of the view
+(`IsPolyTime`), `next` choosing the next query and `guess` the final bit. At parameter `n` it has
+`budget n` uniform random bits and makes at most `budget n` queries, each of length at most
+`budget n`. A query outside its variant's rules, or a challenge pair of unequal lengths, ends the
+interaction, after which the adversary can only guess. Correctness and efficiency of the scheme
+itself are separate properties.
 
 ## Sources
 
-- D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", draft textbook, version 0.6, 2023.
-- J. Katz and Y. Lindell, "Introduction to Modern Cryptography", 3rd edition, CRC Press, 2020.
+- D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (January 2023): Section 12.1, Attack Game 12.1 and Definition 12.1 (pp. 467–468) for the multi-challenge notion and Definition 12.2 (p. 468) for 1CCA, in the bit-guessing version of (12.1) and (12.2) (p. 469), whose advantage is half that of those definitions; and Section 12.11, Exercise 12.28 (p. 522), for the non-adaptive notion. There the adversary may not submit a challenge ciphertext for decryption; here such a query is answered with `⊥`.
+- For 1CCA: J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, third edition, CRC Press, 2020, Chapter 12, chosen-ciphertext security of public-key encryption (not read; unverified).

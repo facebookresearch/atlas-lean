@@ -160,12 +160,16 @@ An efficient adversary is a polynomial `budget` and two polynomial-time function
 interaction, after which the adversary can only guess. Correctness and efficiency of the scheme
 itself are separate properties.
 
-Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6
-(January 2023): Section 12.1, Attack Game 12.1 and Definition 12.1 (pp. 467–468) for the
-multi-challenge notion and Definition 12.2 (p. 468) for 1CCA, in the bit-guessing version of
-(12.1) and (12.2) (p. 469), whose advantage is half that of those definitions; and Section 12.11,
-Exercise 12.28 (p. 522), for the non-adaptive notion. There the adversary may not submit a
-challenge ciphertext for decryption; here such a query is answered with `⊥`. -/
+Sources:
+- D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6
+  (January 2023): Section 12.1, Attack Game 12.1 and Definition 12.1 (pp. 467–468) for the
+  multi-challenge notion and Definition 12.2 (p. 468) for 1CCA, in the bit-guessing version of
+  (12.1) and (12.2) (p. 469), whose advantage is half that of those definitions; and Section 12.11,
+  Exercise 12.28 (p. 522), for the non-adaptive notion. There the adversary may not submit a
+  challenge ciphertext for decryption; here such a query is answered with `⊥`.
+- For 1CCA: J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, third edition, CRC
+  Press, 2020, Chapter 12, chosen-ciphertext security of public-key encryption
+  (not read; unverified). -/
 def pubCCAVariantSecure (v : PubCCAVariant)
     (Sch : (n : ℕ) → PKEScheme (List Bool) (List Bool) (List Bool) (List Bool)) : Prop :=
   ∀ (budget : Polynomial ℕ) (next : PubCCAView → Bool × Bool × List Bool × List Bool)
