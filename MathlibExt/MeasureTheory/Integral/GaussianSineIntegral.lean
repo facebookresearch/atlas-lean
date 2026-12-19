@@ -98,7 +98,8 @@ $y\mapsto w(y)e^{\sin(x+y)}(\cos^2(x+y)-\sin(x+y))$ is integrable, and the deriv
 $F'$ (Mathlib's `deriv F`) has derivative at $x$ equal to its integral.
 
 Source: R. F. Bass, *Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.32, p. 69,
-for the Gaussian case; the extension to an arbitrary integrable weight is derived here. -/
+poses the first derivative in the Gaussian case; this second-derivative formula and the extension
+to an arbitrary integrable weight are derived here. -/
 theorem hasDerivAt_deriv_weighted_exp_sin {μ : Measure ℝ} {w : ℝ → ℝ} (hw : Integrable w μ)
     (x : ℝ) : Integrable (fun y ↦ w y * curvature (x + y)) μ ∧
       HasDerivAt (deriv (fun z ↦ ∫ y, w y * profile (z + y) ∂μ))
