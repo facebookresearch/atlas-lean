@@ -1,6 +1,6 @@
 # Lists left unchanged by destuttering
 
-Given a decidable binary relation, destuttering a list with that relation returns the original list exactly when consecutive entries already form a chain for the relation.
+For a decidable binary relation $R$, destuttering leaves the empty list empty. On a nonempty list it keeps the first entry, then scans from left to right, keeping an entry $b$ exactly when $R(a,b)$ holds for the last entry $a$ kept. The result equals the original list exactly when $R(x,y)$ holds for every adjacent pair $x,y$ in the original list, in that order.
 
 ## Sources
 

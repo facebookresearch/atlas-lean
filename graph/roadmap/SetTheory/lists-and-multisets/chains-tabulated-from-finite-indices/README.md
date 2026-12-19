@@ -1,6 +1,6 @@
 # Chains tabulated from finite indices
 
-The list tabulated from a function on the first $n$ natural indices is a chain for a relation $r$ exactly when $r(f(i),f(i+1))$ holds for every natural $i$ with $i+1<n$.
+Let $n$ be a natural number, $f$ a function from the natural indices $i<n$ to a type $A$, and $r$ a binary relation on $A$. Tabulate $f$ in index order to form the list $(f(0),\ldots,f(n-1))$, empty when $n=0$. This list is a chain for $r$, meaning that $r$ holds from each entry to the next, exactly when $r(f(i),f(i+1))$ holds for every natural number $i$ with $i+1<n$.
 
 ## Idea
 

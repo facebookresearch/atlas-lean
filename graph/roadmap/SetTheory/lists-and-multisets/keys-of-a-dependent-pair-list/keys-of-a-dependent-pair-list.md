@@ -1,6 +1,6 @@
 # Keys of a dependent pair list
 
-The keys of a list of dependent pairs are obtained by mapping the first projection over the list, retaining the order and multiplicities of the indices.
+In a dependent pair $(k,v)$, the first component $k$ is the key and the type of the value $v$ may depend on $k$. The keys of a list of such pairs are obtained by taking the first component of each pair, retaining the order and multiplicities of the keys.
 
 ## Sources
 
