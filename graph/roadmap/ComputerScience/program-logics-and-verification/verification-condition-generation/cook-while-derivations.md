@@ -27,6 +27,10 @@ Given a proof system $T$ for $L_2$, a triple is **derivable over $T$** if it end
 
 - [Truth of a first-order Hoare triple for a while program](truth-of-first-order-while-triples.md)
 
+## Proof depends on
+
+This definition has no proof prerequisites.
+
 ## Sources
 
 - S. A. Cook, [*Soundness and completeness of an axiom system for program verification*](https://www.cs.utoronto.ca/~sacook/homepage/soundness.pdf), *SIAM Journal on Computing* 7(1), 1978, §3, pp. 72–73 (substitution and lists), §4, pp. 75–77, items 3–7 and 11, and §5, p. 79 (formal proofs).

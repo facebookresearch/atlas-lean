@@ -13,6 +13,14 @@ The while fragment has the following commands, without declarations or procedure
 
 For assertions $P,Q$ and a command $A$, the triple $P\{A\}Q$ is **true in $I$** if the following holds for every $\delta$ covering the free variables of $P,Q$ and all variables of $A$, and every initial state $s$: if $P$ holds at $s$ and execution of $A$ terminates at $s'$, then $Q$ holds at $s'$ with the same $\delta$. No final state is required for a nonterminating execution.
 
+## Depends on
+
+No separate prerequisites. The languages, interpretation, states and commands are defined above. First-order arithmetic is only an example.
+
+## Proof depends on
+
+This definition has no proof prerequisites.
+
 ## Sources
 
 - S. A. Cook, [*Soundness and completeness of an axiom system for program verification*](https://www.cs.utoronto.ca/~sacook/homepage/soundness.pdf), *SIAM Journal on Computing* 7(1), 1978, §§2 and 3, pp. 71–74, and §5, p. 78, definition of truth for triples. The full language also permits blocks with declarations and non-recursive procedures.
