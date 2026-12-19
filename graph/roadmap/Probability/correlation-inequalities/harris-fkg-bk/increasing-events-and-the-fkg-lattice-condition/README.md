@@ -11,3 +11,4 @@
 - [An event is increasing iff its indicator is monotone](is-increasing-iff-indicator-monotone.md)
 - [FKG lattice condition](fkglattice-condition.md)
 - [Log-modular weights satisfy the FKG lattice condition](of-log-modular.md)
+- [Monotonic](monotonic/README.md)

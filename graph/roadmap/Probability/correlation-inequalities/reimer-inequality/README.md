@@ -12,3 +12,6 @@ Reimer's inequality for arbitrary events and its proof machinery: configurations
 - [Down-compression and disjoint pairs](down-compression-and-disjoint-pairs/README.md)
 - [Events determined by disjoint coordinate sets](events-determined-by-disjoint-coordinate-sets/README.md)
 - [Reimer's inequality, product-weight form](reimer-wprob-core.md)
+- [Butterfly double covers and weight-preserving injections](butterfly-double-covers-and-weight-preserving-in/README.md)
+- [Slice induction for Reimer's inequality](slice-induction-for-reimer-s-inequality/README.md)
+- [Swap injections and orbit counting](swap-injections-and-orbit-counting/README.md)

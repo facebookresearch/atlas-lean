@@ -25,3 +25,6 @@
 - [First family in the box-compression counterexample](reimer-step-cex-a.md)
 - [Second family in the box-compression counterexample](reimer-step-cex-b.md)
 - [Down-compression can shrink the disjoint-union family](reimer-step-box-compression-false.md)
+- [Box Down Compression Counterexample](box-down-compression-counterexample/README.md)
+- [Reimer Compression Marginals](reimer-compression-marginals/README.md)
+- [Reimer Symmetric Box Compression](reimer-symmetric-box-compression/README.md)

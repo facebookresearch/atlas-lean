@@ -1,4 +1,4 @@
-# Tree Percolation
+# Percolation on trees
 
 - [Binomial Offspring PMF](binomial-offspring-pmf.md)
 - [Tree GF](tree-gf.md)

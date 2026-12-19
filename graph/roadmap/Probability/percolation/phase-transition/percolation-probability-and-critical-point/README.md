@@ -18,3 +18,4 @@
 - [Percolation probability on the parameter interval](theta-on-unit.md)
 - [Continuity of $\theta$ away from $p_c$](theta-continuous-on-ne-pc.md)
 - [Right-continuity of $\theta$ at $p_c$](theta-continuous-within-at-pc.md)
+- [Sharp Threshold](sharp-threshold/README.md)
