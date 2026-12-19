@@ -7,6 +7,7 @@ Primality and irreducibility need not agree. In $\mathbb Z[\sqrt{-5}]$, the irre
 - [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Unique factorization tested by products of primes](prime-factor-test.md)
+- [Factorisation of individual germ-like Hahn series](factorisation-of-germ-like-series/README.md)
 - [Kaplansky’s prime-ideal criterion for unique factorization](kaplansky-criterion.md)
 
 ## Localizing and recovering factorization
