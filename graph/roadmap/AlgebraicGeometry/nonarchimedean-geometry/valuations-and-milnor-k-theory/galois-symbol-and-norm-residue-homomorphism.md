@@ -11,14 +11,14 @@ $$h_{F, m}^n : K_n^M(F) / m K_n^M(F) \longrightarrow H^n(G_F, \mu_m^{\otimes n})
 ## Depends on
 
 - [Milnor $K$-groups of a field](milnor-k-groups-of-a-field.md)
-- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md)
-- [Hilbert's Theorem 90 for Galois extensions](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/hilbert-s-theorem-90-for-galois-extensions.md)
+- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md)
+- [Hilbert's Theorem 90 for Galois extensions](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/hilbert-s-theorem-90-for-galois-extensions.md)
 - [Kummer homomorphism](../../../RepresentationTheory/group-cohomology/kummer-classes-in-first-galois-cohomology/kummer-hom.md)
 
 ## Proof depends on
 
 - [Steinberg symbol identities and graded-commutativity of $K_*^M(F)$](steinberg-symbol-identities-in-milnor-k-theory.md)
-- [Hilbert's Theorem 90 for Galois extensions](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/hilbert-s-theorem-90-for-galois-extensions.md)
+- [Hilbert's Theorem 90 for Galois extensions](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/hilbert-s-theorem-90-for-galois-extensions.md)
 
 ## Sources
 

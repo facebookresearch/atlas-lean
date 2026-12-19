@@ -1,6 +1,9 @@
 # Dedekind–Mertens for formal power series
 
 The coefficients of a formal series generate an ideal in the base ring. For two series over a commutative Noetherian ring, the content of their product is related to the product of their contents by an exact equality after multiplication by an ideal power. A bound on polynomial degree is not needed: the exponent uses local generating sets of the second coefficient ideal.
+- [Initial coefficient ideals stabilize](initial-coefficient-ideal-stabilization.md)
+- [Regrouping a series tail into unit factors](tail-regrouping-into-unit-factors.md)
+- [Scalars in a shifted-unit expansion belong to the content](shifted-unit-scalars-in-content.md)
 
 ## Coefficients and unit series
 

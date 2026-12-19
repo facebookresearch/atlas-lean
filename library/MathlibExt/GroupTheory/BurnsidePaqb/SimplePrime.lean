@@ -257,7 +257,7 @@ theorem cor6_of_prime_pow_class {G : Type} [Group G] [Fintype G] [IsSimpleGroup 
           · refine ⟨((Module.finrank ℂ ↥(Irr.repBundle G c).1 / rr : ℕ) : ℂ) *
               Irr.charFun G c g, ?_, ?_⟩
             · rw [hchar g]
-              exact (isIntegral_natCast _).mul (character_isIntegral _ _)
+              exact (isIntegral_natCast _).mul (Representation.isIntegral_character _ _)
             · have hdm : rr * (Module.finrank ℂ ↥(Irr.repBundle G c).1 / rr)
                   = Module.finrank ℂ ↥(Irr.repBundle G c).1 :=
                 Nat.mul_div_cancel' hdiv

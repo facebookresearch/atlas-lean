@@ -46,19 +46,7 @@ private lemma hasProd_euler_mod_four (k : ℕ) (hk : k ≠ 0) :
   have hcont : Continuous (map (Int.castRingHom (ZMod 4))) :=
     continuous_pi fun d => (continuous_of_discreteTopology (f := fun z : ℤ =>
       (z : ZMod 4))).comp (continuous_apply d)
-  have hprod : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1)))
-      (qEulerProduct k) := by
-    rw [qEulerProduct_eq_expand k hk]
-    have hcontExpand : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-      rw [continuous_iff_continuousAt]
-      intro F
-      rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-      intro n
-      by_cases hd : k ∣ n
-      · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-      · simp [coeff_expand, hd]
-    simpa only [Function.comp_def, map_sub, map_one, map_pow, expand_X, ← pow_mul] using
-      (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hcontExpand
+  have hprod := hasProd_qEulerProduct k hk
   simpa only [Function.comp_def, map_sub, map_one, map_pow, map_X] using
     hprod.map red hcont
 

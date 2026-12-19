@@ -16,7 +16,7 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.SpecialFunctions.Stirling
+import MathlibExt.Analysis.SpecialFunctions.StirlingBounds
 
 /-!
 # Schröder's exponential series
@@ -211,44 +211,6 @@ private noncomputable def schroder_majorant (R : ℝ) (k : ℕ) : ℝ :=
   if k = 0 then 1
   else R * (R + (k : ℝ)) ^ (k - 1) * Real.exp (-1) ^ k / (Nat.factorial k : ℝ)
 
-private lemma schroder_exp_base_le (R : ℝ) (hR : 0 ≤ R) (k : ℕ) (hk : 1 ≤ k) :
-    (1 + R / (k : ℝ)) ^ k ≤ Real.exp R := by
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hbase : (1 : ℝ) + R / (k : ℝ) ≤ Real.exp (R / (k : ℝ)) := by
-    simpa [add_comm] using Real.add_one_le_exp (R / (k : ℝ))
-  calc
-    (1 + R / (k : ℝ)) ^ k ≤ (Real.exp (R / (k : ℝ))) ^ k :=
-      pow_le_pow_left₀ (add_nonneg zero_le_one (div_nonneg hR hkpos.le)) hbase k
-    _ = Real.exp R := by
-      rw [← Real.exp_nat_mul]
-      congr 1
-      rw [mul_comm, div_mul_cancel₀ _ hkpos.ne']
-
-private lemma schroder_factorial_stirling_bound (k : ℕ) (hk : 1 ≤ k) :
-    (k : ℝ) ^ k / (Nat.factorial k : ℝ) ≤
-      Real.exp 1 ^ k / Real.sqrt (2 * Real.pi * (k : ℝ)) := by
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero (by omega)
-  have hstirling := Stirling.le_factorial_stirling k
-  have hsqrt : 0 < Real.sqrt (2 * Real.pi * (k : ℝ)) := by
-    apply Real.sqrt_pos.mpr
-    exact mul_pos (by linarith [Real.pi_pos]) hkpos
-  have hfactorial : 0 < (Nat.factorial k : ℝ) := by positivity
-  have hexp : 0 < Real.exp 1 := Real.exp_pos 1
-  have hpow : (k : ℝ) ^ k = ((k : ℝ) / Real.exp 1) ^ k * Real.exp 1 ^ k := by
-    rw [← mul_pow, div_mul_cancel₀ _ hexp.ne']
-  have hmul : Real.sqrt (2 * Real.pi * (k : ℝ)) *
-        ((k : ℝ) / Real.exp 1) ^ k * Real.exp 1 ^ k ≤
-      (Nat.factorial k : ℝ) * Real.exp 1 ^ k :=
-    mul_le_mul_of_nonneg_right hstirling (pow_nonneg hexp.le k)
-  rw [div_le_iff₀ hfactorial, div_mul_eq_mul_div, le_div_iff₀ hsqrt, hpow]
-  calc
-    ((k : ℝ) / Real.exp 1) ^ k * Real.exp 1 ^ k *
-        Real.sqrt (2 * Real.pi * (k : ℝ)) =
-      Real.sqrt (2 * Real.pi * (k : ℝ)) * ((k : ℝ) / Real.exp 1) ^ k *
-        Real.exp 1 ^ k := by ring
-    _ ≤ (Nat.factorial k : ℝ) * Real.exp 1 ^ k := hmul
-    _ = Real.exp 1 ^ k * (Nat.factorial k : ℝ) := by ring
-
 private lemma schroder_rpow_three_halves (x : ℝ) (hx : 0 < x) :
     x * Real.sqrt x = x ^ (3 / 2 : ℝ) := by
   rw [show (3 / 2 : ℝ) = 1 + 1 / 2 by ring, Real.rpow_add hx, Real.rpow_one,
@@ -285,7 +247,7 @@ private lemma schroder_majorant_summable (R : ℝ) (hR : 0 ≤ R) :
       exact hpow.symm
     have hNkpow : (R + (k : ℝ)) ^ k =
         (1 + R / (k : ℝ)) ^ k * (k : ℝ) ^ k := by rw [hNk, mul_pow]
-    have hstir := schroder_factorial_stirling_bound k hk
+    have hstir := Stirling.pow_div_factorial_le_exp_pow_div_sqrt k hk
     have hstir' : (k : ℝ) ^ k / (Nat.factorial k : ℝ) * Real.exp (-1) ^ k ≤
         1 / Real.sqrt (2 * Real.pi * (k : ℝ)) := by
       have hnonneg : 0 ≤ Real.exp (-1) ^ k := by positivity
@@ -316,7 +278,8 @@ private lemma schroder_majorant_summable (R : ℝ) (hR : 0 ≤ R) :
             (1 / Real.sqrt (2 * Real.pi * (k : ℝ)))) / (R + (k : ℝ)) := by
         apply div_le_div_of_nonneg_right _ hRk.le
         apply mul_le_mul_of_nonneg_left _ hR
-        exact mul_le_mul (schroder_exp_base_le R hR k hk) hstir'
+        exact mul_le_mul
+          (Real.one_add_div_pow_le_exp ((neg_nonpos.mpr (Nat.cast_nonneg _)).trans hR)) hstir'
           (by positivity) (Real.exp_pos _).le
       _ ≤ R * Real.exp R / Real.sqrt (2 * Real.pi * (k : ℝ)) / (k : ℝ) := by
         have hnum : 0 ≤ R * Real.exp R / Real.sqrt (2 * Real.pi * (k : ℝ)) := by
