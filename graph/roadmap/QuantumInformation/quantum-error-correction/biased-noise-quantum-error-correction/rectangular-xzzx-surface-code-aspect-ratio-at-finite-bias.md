@@ -1,14 +1,14 @@
 # Rectangular unrotated $XZZX$ surface code aspect ratio at finite bias
 
-For the $XZZX$ surface code with rectangular boundaries on the lattice orientation in which high-rate Pauli-$Z$ error strings align along one direction only (which Bonilla Ataides et al. call a rectangle on a rotated lattice geometry), equating leading-order $Z$ and $X$ failure rates yields $d_Z / d_X \approx 1 - \log\eta / \log p$.
+For an open rectangular $XZZX$ surface-code patch oriented so that dominant Pauli-$Z$ error strings run exclusively along one lattice axis, balancing leading-order low-rate logical $Z$ and $X$ failure estimates gives aspect ratio $d_Z / d_X \approx 1 - \log\eta / \log p$.
 
-For the $XZZX$ surface code with rectangular boundaries on the lattice orientation in which high-rate Pauli-$Z$ error strings align along one direction only (Bonilla Ataides et al. 2021, Fig. 1h; the orientation the source calls a rectangle "on a rotated lattice geometry"), let $d_X$ ($d_Z$) be the least weight of a logical operator made of only Pauli-$X$ (Pauli-$Z$) operators. Assuming high-rate errors at rate $p_{h.r.} \sim p$ and low-rate errors at rate $p_{l.r.} \sim p / \eta$, and approximating the logical failure rates by $P_{h.r.} \sim p^{d_Z / 2}$ and $P_{l.r.} \sim (p / \eta)^{d_X / 2}$ (entropy terms neglected, low error rates), equating them gives
+Consider an open rectangular $XZZX$ surface-code patch whose boundary orientation aligns dominant Pauli-$Z$ error chains along a single axis (Bonilla Ataides et al. 2021, Fig. 1h, referred to there as a rectangular patch on the rotated lattice geometry). Let $d_Z$ and $d_X$ denote the minimum weights of purely-$Z$ and purely-$X$ nontrivial logical operators, respectively. Under biased Pauli noise with high-rate probability $p_{\mathrm{hr}} \sim p$ and low-rate probability $p_{\mathrm{lr}} \sim p / \eta$, dropping entropic multiplicities in the low-rate regime approximates the logical failure probabilities along the two directions by $P_{\mathrm{hr}} \sim p^{d_Z / 2}$ and $P_{\mathrm{lr}} \sim (p / \eta)^{d_X / 2}$. Equating these leading exponents yields the target aspect ratio
 
 $$
 \frac{d_Z}{d_X} \approx 1 - \frac{\log \eta}{\log p}
 $$
 
-(Bonilla Ataides et al. 2021, Results, Eq. (4)); for $p \sim 1\%$ and $\eta \sim 100$ this gives $d_X \sim d_Z / 2$. With this geometry one side of the lattice can be reduced by a factor $O(1 / \log \eta)$.
+(Bonilla Ataides et al. 2021, Results, Eq. (4)). At $p \sim 1\%$ and $\eta \sim 100$, this relation gives $d_X \sim d_Z / 2$; more generally, tailoring the rectangular dimensions shortens the low-rate side by a factor $O(1 / \log \eta)$.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia and B. J. Brown, *The XZZX surface code*, Nat. Commun. 12 (2021), 2172, Results, Eq. (4) and Fig. 1h. [https://doi.org/10.1038/s41467-021-22274-1](https://doi.org/10.1038/s41467-021-22274-1)
+- J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia and B. J. Brown, *The XZZX surface code*, Nat. Commun. 12 (2021), 2172 (`arXiv:2009.07851v3`), Results, Eq. (4) and Fig. 1h. [https://doi.org/10.1038/s41467-021-22274-1](https://doi.org/10.1038/s41467-021-22274-1), [https://arxiv.org/abs/2009.07851v3](https://arxiv.org/abs/2009.07851v3)

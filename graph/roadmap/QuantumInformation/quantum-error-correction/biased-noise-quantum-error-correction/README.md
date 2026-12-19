@@ -17,7 +17,7 @@ Under asymmetric dephasing noise ($\eta = p_Z / (p_X + p_Y) \gg 1$), tailoring s
 - [Aliferis–Preskill asymmetric concatenated threshold under biased noise](aliferis-preskill-biased-noise-concatenated-threshold.md)
 - [Concatenated bosonic cat and outer thin rotated surface-code architecture](concatenated-cat-and-outer-surface-code-architecture.md)
 - [Bias-tailored hypergraph-product and lifted-product quantum LDPC codes](bias-tailored-hypergraph-and-lifted-product-qldpc-codes.md)
-- [Pure-dephasing syndrome decoupling and distance lower bound in bias-tailored qLDPC codes](pure-dephasing-distance-enhancement-in-bias-tailored-qldpc-codes.md)
+- [Pure-dephasing syndrome decoupling in bias-tailored qLDPC codes](pure-dephasing-distance-enhancement-in-bias-tailored-qldpc-codes.md)
 - [Circuit-level biased-noise qLDPC and concatenated bosonic thresholds](circuit-level-biased-noise-qldpc-and-concatenated-bosonic-thresholds.md)
 
 ## Related topics
@@ -28,6 +28,6 @@ Under asymmetric dephasing noise ($\eta = p_Z / (p_X + p_Y) \gg 1$), tailoring s
 
 ## Sources
 
-- J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia and B. J. Brown, *The XZZX surface code*, Nat. Commun. 12 (2021), 2172. [https://doi.org/10.1038/s41467-021-22274-1](https://doi.org/10.1038/s41467-021-22274-1)
+- J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia and B. J. Brown, *The XZZX surface code*, Nat. Commun. 12 (2021), 2172 (`arXiv:2009.07851v3`). [https://doi.org/10.1038/s41467-021-22274-1](https://doi.org/10.1038/s41467-021-22274-1), [https://arxiv.org/abs/2009.07851v3](https://arxiv.org/abs/2009.07851v3)
 - J. Guillaud and M. Mirrahimi, *Repetition cat qubits for fault-tolerant quantum computation*, Phys. Rev. X 9 (2019), 041053. [https://doi.org/10.1103/PhysRevX.9.041053](https://doi.org/10.1103/PhysRevX.9.041053)
-- J. Roffe, L. Z. Cohen, A. O. Quintavalle, D. Chandra and E. T. Campbell, *Bias-tailored quantum LDPC codes*, Quantum 7 (2023), 1005 (`arXiv:2202.01702`). [https://doi.org/10.22331/q-2023-05-15-1005](https://doi.org/10.22331/q-2023-05-15-1005)
+- J. Roffe, L. Z. Cohen, A. O. Quintavalle, D. Chandra and E. T. Campbell, *Bias-tailored quantum LDPC codes*, Quantum 7 (2023), 1005 (`arXiv:2202.01702v3`). [https://doi.org/10.22331/q-2023-05-15-1005](https://doi.org/10.22331/q-2023-05-15-1005), [https://arxiv.org/abs/2202.01702v3](https://arxiv.org/abs/2202.01702v3)

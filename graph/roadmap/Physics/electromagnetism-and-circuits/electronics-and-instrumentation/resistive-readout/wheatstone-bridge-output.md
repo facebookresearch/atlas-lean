@@ -2,15 +2,15 @@
 
 A Wheatstone bridge compares the midpoints of two voltage dividers driven by the same source. The ordered pair of detector terminals matters: exchanging those terminals reverses the sign of the reading.
 
-An ideal DC source sets the top rail to $E\in\mathbb R$ and the bottom rail to zero. The left leg runs from the top rail through resistor $A$ to midpoint $L$, then through $B$ to the bottom rail. The right leg runs through $C$, midpoint $M$, and $D$ in that order. All four resistors are positive, linear and ohmic. An open-circuit voltage detector draws no current between the midpoints. Define the output as the potential at $L$ minus the potential at $M$.
+The circuit has four nodes, the bottom rail, the top rail and the midpoints $L$ and $M$, and five branches. Each branch carries a current from its first node to its second, and its voltage is the potential at its first node minus the potential at its second. The left leg runs from the top rail through resistor $A$ to midpoint $L$, then through $B$ to the bottom rail. The right leg runs through $C$, midpoint $M$, and $D$ in that order. An ideal DC voltage source of value $E\in\mathbb R$ runs from the top rail to the bottom rail. All four resistances are positive. The data are constant in time, and the potentials and currents satisfy: the bottom rail is at potential zero; at each node the currents leaving it and the currents entering it balance, with no external injection; each resistor's voltage is its resistance times its current; the source's voltage is $E$. There is no capacitor, no inductor and no detector branch, so no detector current couples the legs. Define the output as the potential at $L$ minus the potential at $M$.
 
-Current balance makes the current in the left leg $E/(A+B)$ and the current in the right leg $E/(C+D)$. The midpoint potentials are the drops across the two bottom resistors. Applying the unloaded divider rule to each leg gives
+Then the top rail is at potential $E$. The current in $A$ and in $B$ is $E/(A+B)$, and the current in $C$ and in $D$ is $E/(C+D)$. The midpoint potentials are the drops across the two bottom resistors, $B$ times its current at $L$ and $D$ times its current at $M$, that is, $EB/(A+B)$ at $L$ and $ED/(C+D)$ at $M$. The output is
 
 $$
-V_{\rm out}=E\left(\frac{B}{A+B}-\frac{D}{C+D}\right).
+V_{\rm out}=E\left(\frac{B}{A+B}-\frac{D}{C+D}\right),
 $$
 
-For example, with four equal arms both midpoints sit at $E/2$, so the detector reads zero even when the source is on. The formula assumes that the detector draws no current.
+and the reading with the terminals exchanged is $-V_{\rm out}$. If all four resistances are equal, both midpoints are at potential $E/2$ and the output is zero.
 
 ## Sources
 

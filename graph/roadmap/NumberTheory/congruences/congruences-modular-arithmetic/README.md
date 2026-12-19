@@ -18,6 +18,6 @@ Congruences for factorials, quotients and power sums (Wilson, Wolstenholme, Ferm
 - [Wolstenholme's theorem](wolstenholme-s-theorem/README.md)
 - [Counting natural numbers in an integer residue class](count-int-mod-eq-card.md)
 - [Inverting doubling modulo an odd modulus](two-mul-mod-eq-iff-of-odd.md)
-- [Order of a coprime residue](mul-ord-mod-eq-order-of-nat-cast.md)
+- [Order of a residue](mul-ord-mod-eq-order-of-nat-cast.md)
 - [Power sums vanish modulo a prime](power-sum-vanishing-mod-prime.md)
 - [Supercongruences](supercongruences/README.md)

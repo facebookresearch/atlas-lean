@@ -7,14 +7,13 @@ and the Lean declarations its pages credit, in seconds rather than the hours of 
 It checks only what the change from REV to HEAD (or --head) touches, as `git diff -M --name-status` lists it, and,
 like graph_batch.math_issues, reports only what the change introduces: what the base already had is left out. It
 reads both commits from Git's objects alone, as data, and never checks one out or runs anything of it, so a trusted
-checkout of main can check a pull request's merge commit (docs/infra/website.md, Checking a pull request's pages). It
+checkout of main can check a pull request's merge commit. It
 never fetches a missing object either: it refuses a partial clone (`--filter=blob:none`) before reading anything, and
 exits 2, as it needs a clone that has the blobs of both commits; it runs git with lazy fetching off besides.
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
 `--files -` reads the list from standard input, one path a line.
 
-Errors are what the site's build (Blueprint Pages: `build the wiki` and `check the cards`) fails on or publishes
-broken, on what the change touches:
+Errors are what the site's build fails on or publishes broken, on what the change touches:
 
 - a changed page that Autoform's check of what the site may publish refuses (sync_wiki.published), which the site
   shows as typed, with no link or heading; a changed page that is a symbolic link or in a folder that is one;
@@ -44,7 +43,8 @@ broken, on what the change touches:
 - a changed path with a `..`, `.` or empty part, or an absolute one, which a crafted tree may hold and no checkout
   writes: the check reads nothing of it.
 
-Warnings: a page or folder the change adds that its folder page does not list; a folder the change adds whose name is
+Warnings: a page or folder the change adds that its folder page does not list (a part of a folder split into parts is
+listed by the heading that links it, as the sync writes one); a folder the change adds whose name is
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
 but for generate_wiki.slugify's cut at 48 characters or the letters that are not ASCII, which slugify drops, so that
 the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
@@ -54,21 +54,22 @@ section); a `_defaults.json` that differs from this checkout's; a changed page o
 than 20,000 characters or with more than 3,000 links, which it does not read, nor such a page that may link to what
 the change removes; and, for each declaration a row of the base credits whose statement (a theorem's type; any other
 declaration's whole text, value, fields or constructors included, but for the proofs in it, a def's or an abbrev's
-value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or
-docstring the change edits in a Lean file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the
-change leaves the page as it was ("linked page not updated": check that the page still states what the declaration
-states, and if not fix it as docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those
-Lean files are read, at both commits, with Autoform's source index of a folder holding just them; a removed name, or the
-target of an alias, is looked for in the head's other Lean files before it counts as removed or as unknown.
+value built by a tactic block aside, and names compared up to their namespaces; an alias's, what it names) or, when the
+row feeds its page from it (`from: docstring`) at the base or the head, docstring the change edits in a Lean file of
+MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the change leaves the page as it was ("linked page
+not updated": check that the page still states what the declaration states, and if not fix it as
+docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those Lean files are read, at both
+commits, with Autoform's source index of a folder holding just them; a removed name, or the target of an alias, is
+looked for in the head's other Lean files before it counts as removed or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
-extensions (see blueprint-pages.yml).
+It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
+scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
+from autoform/ and those Markdown extensions (AutoformBot's locked environment has them).
 """
 
 from __future__ import annotations
@@ -107,9 +108,10 @@ else:
 # to them fails the tests rather than this check.
 IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
-                  "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner", "CreditError"),
+                  "blocks", "PART_HEADING", "masked_item", "ITEM_LABEL", "held_name", "LINKS", "LINKS_FILE",
+                  "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
-    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
+    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "module_parts", "safe_math_markdown", "source_folder"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
     "graph_folder": ("ROADMAP", "at", "laid_out", "rebase"),
     "autoform_cli.lean": ("index_project",),
@@ -241,6 +243,32 @@ class GitError(RuntimeError):
     """A git command that failed: the check cannot run."""
 
 
+# The bytes of paths that one git command takes on its command line. Linux limits a command's arguments and
+# environment together to 2 MiB (ARG_MAX): a change of tens of thousands of files, such as a move of the libraries,
+# is read in several commands of at most this many bytes of paths each.
+PATH_BYTES = 100_000
+
+
+def batched(paths: tuple[str, ...]) -> list[tuple[str, ...]]:
+    """*paths* in their order, in runs of at most PATH_BYTES bytes (a longer path alone); one empty run when there are
+    none, so that a command without paths still runs, once. Paths that take several runs must be plain: a pathspec
+    with magic (a leading ":") may be an exclusion, which git applies to all of a command's pathspecs, not to its own
+    run, so such paths are refused (GitError) rather than read wrong; in one run they go to git as they are."""
+    runs, run, size = [], [], 0
+    for path in paths:
+        length = len(os.fsencode(path)) + 1
+        if run and size + length > PATH_BYTES:
+            runs.append(tuple(run))
+            run, size = [], 0
+        run.append(path)
+        size += length
+    runs.append(tuple(run))
+    if len(runs) > 1 and any(path.startswith(":") for path in paths):
+        raise GitError(f"{len(paths)} paths take {len(runs)} git commands, and some have pathspec magic (a leading "
+                       "\":\"), which one command alone reads right")
+    return runs
+
+
 class Git:
     """The repository this checkout is, read with git: commits, trees and blobs as data, each blob read once."""
 
@@ -283,13 +311,19 @@ class Git:
         return sha
 
     def tree(self, commit: str, *paths: str) -> dict[str, tuple[str, str, str]]:
-        """Each entry below *paths* in *commit*: its mode, type and object, by path from the repository's root."""
+        """Each entry below *paths* in *commit*: its mode, type and object, by path from the repository's root, in
+        git's order (by path, bytewise) however many commands the paths take (batched)."""
+        runs = batched(paths)
+        records = [record for run in runs
+                   for record in self.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", *run).split(b"\0")
+                   if record]
+        if len(runs) > 1:
+            records.sort(key=lambda record: record.partition(b"\t")[2])
         found = {}
-        for record in self.run("ls-tree", "-r", "-z", "--full-tree", commit, "--", *paths).split(b"\0"):
-            if record:
-                meta, _, raw = record.partition(b"\t")
-                mode, kind, oid = meta.decode("ascii").split(" ")
-                found[os.fsdecode(raw)] = (mode, kind, oid)
+        for record in records:
+            meta, _, raw = record.partition(b"\t")
+            mode, kind, oid = meta.decode("ascii").split(" ")
+            found[os.fsdecode(raw)] = (mode, kind, oid)
         return found
 
     def sizes(self, oids) -> dict[str, int]:
@@ -357,15 +391,16 @@ class Git:
         return found
 
     def grep(self, commit: str, patterns: list[str], *paths: str) -> set[str]:
-        """The files under *paths* at *commit* that hold any of *patterns*, as fixed strings."""
+        """The files under *paths* at *commit* that hold any of *patterns*, as fixed strings, however many commands
+        the paths take (batched)."""
         patterns = [pattern for pattern in dict.fromkeys(patterns) if pattern and "\n" not in pattern]
         if not patterns:
             return set()
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt") as listed:
             listed.write("\n".join(patterns) + "\n")
             listed.flush()
-            output = self.run("grep", "-l", "-z", "-I", "-F", "--no-color", "-f", listed.name, commit, "--", *paths,
-                              ok=(0, 1))
+            output = b"".join(self.run("grep", "-l", "-z", "-I", "-F", "--no-color", "-f", listed.name, commit, "--",
+                                       *run, ok=(0, 1)) for run in batched(paths))
         prefix = f"{commit}:"
         return {name.removeprefix(prefix) for name in (os.fsdecode(raw) for raw in output.split(b"\0")) if name}
 
@@ -813,7 +848,8 @@ class Scope:
 
 
 def in_libraries(path: str | None) -> bool:
-    return bool(path) and path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES and "/" in path
+    parts = wiki.module_parts(path) if path and path.endswith(".lean") else ()
+    return len(parts) > 1 and parts[0] in LIBRARIES
 
 
 def safe(path: str) -> bool:
@@ -1052,7 +1088,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        website/hooks/card_pages.py keeps on its page."""
+        the site keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:
@@ -1595,7 +1631,8 @@ class Check:
             words = sorted({word.rsplit(".", 1)[-1] for name in unresolved
                             for word in re.findall(r":=\s*([\w.'«»]+)", "\n".join(
                                 after_lines[after[name][0]][after[name][1] - 1:after[name][1] + 2]))})
-            others = sorted(path for path in self.git.grep(self.head.commit, words, *LIBRARIES)
+            others = sorted(path for path in self.git.grep(self.head.commit, words,
+                                                           *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in heads) if words else []
             if others:
                 wider, wider_lines = index(self.head.commit, heads + others[:200])
@@ -1659,7 +1696,8 @@ class Check:
         if removed:
             # A name the change's files no longer declare may be declared in another file of the head.
             short = {name.rsplit(".", 1)[-1].strip("«»") for name in removed}
-            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short), *LIBRARIES)
+            others = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
+                                                           *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in {new for _, new in files})
             if others:
                 elsewhere, _ = index(self.head.commit, others[:200])
@@ -1678,12 +1716,20 @@ class Check:
                     self.error("lean", row.where, f"{what} {name}, which the change removes or renames ({path}): "
                                f"update or remove the {entry} in the same pull request; one that names a declaration "
                                "the Lean lacks stops every graph-sync batch", pages=(page,) if page else ())
+        fed_at_head = {self.head.page_of(r)
+                       for rows in self.credited_by(self.head, {n for n, w, _ in edited if w == ["docstring"]}).values()
+                       for r, how in rows if how == "credit" and own_extension(r.data).get("from") == "docstring"}
         for name, what, where in edited:
             for row, how in credited.get(name, []):
                 page = self.base.page_of(row)
                 if how != "credit" or not page:
                     continue
                 if page in self.changed_pages or page in self.removed_pages:
+                    continue
+                if what == ["docstring"] and own_extension(row.data).get("from") != "docstring" \
+                        and page not in fed_at_head:
+                    # A page linked by hand, at the base and the head, does not render its declaration's docstring:
+                    # an edit of the docstring alone cannot leave the page stating something else.
                     continue
                 self.warning("lean", page, f"linked page not updated: it credits {name}, whose "
                              f"{' and '.join(what)} the change edits ({where}); check that the page still states "
@@ -1704,6 +1750,10 @@ class Check:
                         copy = Path(folder) / "README.md"
                         copy.write_text(text, encoding="utf-8")
                         listed_cache[readme] = {unquote(link) for link in sync.listed_links(copy)}
+                    # A folder split into parts lists each part by the heading that links it, "## [Part N of M]
+                    # (part-NN/README.md)", as the sync writes it (sync_wiki.PART_HEADING; none in code or a comment).
+                    listed_cache[readme] |= {heading.group(2) for block in sync.blocks(text)
+                                             if (heading := sync.PART_HEADING.match(block))}
             return listed_cache[readme]
 
         taxonomy = None
@@ -2014,8 +2064,11 @@ def card_warnings(side: Side, folder: str) -> list[str]:
     if statements is None:
         found.append("the card has no `## Statements` section listing its pages")
     else:
-        linked = [posixpath.normpath(posixpath.join(folder, unquote(match.group(1))))
-                  for match in re.finditer(r"(?m)^- \[[^\]]*\]\(([^()\s#]+\.md)\)", statements)]
+        # Each item read as the sync reads one (masked_item, ITEM_LABEL), so that a bracket in a code span or a formula
+        # of its label, which the site reads before the link, an escaped one, or a matched pair ends no link's text.
+        linked = [posixpath.normpath(posixpath.join(folder, unquote(line[match.start(1):match.end(1)])))
+                  for line in statements.split("\n")
+                  if (match := re.match(rf"- \[{sync.ITEM_LABEL}\]\(([^()\s#]+\.md)\)", sync.masked_item(line)))]
         counts = Counter(linked)
         for page in sorted(set(pages) - set(counts)):
             found.append(f"the card's `## Statements` does not list {posixpath.basename(page)}")
