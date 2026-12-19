@@ -23,14 +23,11 @@ Because $(\mathbb R^3, \xi_{\mathrm{std}})$ is contactomorphic to $(S^3 \setminu
 
 - [Contact manifolds, contact structures, and contactomorphisms](contact-manifold-and-contact-structure.md)
 - [Overtwisted disks and the tight versus overtwisted dichotomy](tight-and-overtwisted-contact-three-manifolds.md)
+- [Bennequin's bound on the Thurston–Bennequin number of Legendrian links in standard contact $S^3$](thurston-bennequin-bound-for-legendrian-links-in-standard-s3.md)
 
 ## Expansion
 
-An expansion of Bennequin's tightness theorem separates:
-
-- **Transverse knots and Alexander's braid theorem in $(\mathbb R^3, \xi_{\mathrm{std}})$:** putting any transverse knot into closed braid position around the $z$-axis while tracking its self-linking number $\operatorname{sl}(K) = w - b$ (writhe minus braid index);
-- **Braid-foliation analysis of a spanning Seifert surface** $\Sigma$: Birman–Menasco / Bennequin reduction of the singular foliation induced by the open-book pages $\{\theta = \text{const}\}$ on $\Sigma$, establishing Bennequin's inequality $\operatorname{sl}(K) \le -\chi(\Sigma)$ (Bennequin 1983; Geiges, §4.6);
-- **Deduction of tightness:** since $\partial D_{\mathrm{OT}}$ has $\operatorname{tb}(\partial D_{\mathrm{OT}}) = 0$ and $\operatorname{rot}(\partial D_{\mathrm{OT}}) = 0$, its transverse push-off is a transverse unknot bounding the disk $D_{\mathrm{OT}}$ with self-linking number $\operatorname{sl} = \operatorname{tb} - \operatorname{rot} = 0 > -1$, contradicting Bennequin's inequality $\operatorname{sl}(K) \le -\chi(D_{\mathrm{OT}}) = -1$.
+- Prove that $(\mathbb R^3, \xi_{\mathrm{std}})$ is contactomorphic to the complement of a point in $(S^3, \xi_{\mathrm{std}})$ (used without proof in Bennequin, *Entrelacements et équations de Pfaff*, n° 25, citing Erlandsson).
 
 ## Sources
 
