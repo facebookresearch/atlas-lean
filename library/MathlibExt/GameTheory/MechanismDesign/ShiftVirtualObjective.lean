@@ -134,49 +134,6 @@ private lemma vTail_shift_le {r : ℝ → ℝ} {a z : ℝ} (h : TailShape r a)
 
 end TailShapeLemmas
 
-/-- `∏ xᵢ - ∏ yᵢ ≤ Σ (xᵢ - yᵢ)` for `0 ≤ yᵢ ≤ xᵢ ≤ 1`. -/
-private theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
-    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
-  | 0, _, _, _, _, _ => by simp
-  | n + 1, x, y, hy, hyx, hx1 => by
-    rw [Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.sum_univ_succ]
-    have ih := prod_sub_prod_le_sum (fun i => x i.succ) (fun i => y i.succ) (fun i => hy _)
-      (fun i => hyx _) (fun i => hx1 _)
-    have hX : ∏ i : Fin n, x i.succ ≤ 1 :=
-      Finset.prod_le_one₀ (fun i _ => (hy _).trans (hyx _)) (fun i _ => hx1 _)
-    have hY : 0 ≤ ∏ i : Fin n, y i.succ := Finset.prod_nonneg fun i _ => hy _
-    have h0 := hy 0
-    have h01 := hyx 0
-    have hx0 := hx1 0
-    have hS : 0 ≤ ∑ i : Fin n, (x i.succ - y i.succ) :=
-      Finset.sum_nonneg fun i _ => sub_nonneg.mpr (hyx _)
-    have e : x 0 * ∏ i : Fin n, x i.succ - y 0 * ∏ i : Fin n, y i.succ =
-        (x 0 - y 0) * ∏ i : Fin n, x i.succ +
-          y 0 * (∏ i : Fin n, x i.succ - ∏ i : Fin n, y i.succ) := by
-      ring
-    have h1 := mul_le_mul_of_nonneg_left hX (sub_nonneg.mpr h01)
-    have h2 := mul_le_mul_of_nonneg_left ih h0
-    have h3 : y 0 * ∑ i : Fin n, (x i.succ - y i.succ) ≤ ∑ i : Fin n, (x i.succ - y i.succ) := by
-      nlinarith
-    linarith
-
-private lemma integrableOn_one_sub_prod {n : ℕ} {G : Fin n → ℝ → ℝ} (hm : ∀ i, Measurable (G i))
-    (hG : ∀ i x, G i x ∈ Icc (0 : ℝ) 1) (hi : ∀ i, IntegrableOn (G i) (Ioi 0)) :
-    IntegrableOn (fun x => 1 - ∏ i, (1 - G i x)) (Ioi 0) := by
-  refine (integrable_finsetSum Finset.univ fun i _ => hi i).mono' ?_ ?_
-  · exact (measurable_const.sub (Finset.measurable_prod _ fun i _ =>
-      measurable_const.sub (hm i))).aestronglyMeasurable
-  · refine Eventually.of_forall fun x => ?_
-    have hle := prod_sub_prod_le_sum (fun _ => (1 : ℝ)) (fun i => 1 - G i x)
-      (fun i => by linarith [(hG i x).2]) (fun i => by linarith [(hG i x).1]) (fun _ => le_rfl)
-    have hnn : 0 ≤ 1 - ∏ i, (1 - G i x) := by
-      have : ∏ i, (1 - G i x) ≤ 1 := Finset.prod_le_one₀ (fun i _ => by linarith [(hG i x).2])
-        (fun i _ => by linarith [(hG i x).1])
-      linarith
-    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-    simp only [Finset.prod_const_one, sub_sub_cancel] at hle
-    simpa only [Finset.sum_apply] using hle
-
 /-- **The shift step does not lower the virtual objective.** Let `rᵢ` be continuous and concave on
 `[0, 1]` with `rᵢ(0) ≥ 0`, nondecreasing on `[0, aᵢ]` and linear from `(aᵢ, rᵢ(aᵢ))` to `(1, 0)`,
 with `0 < aᵢ < 1`, and let `0 ≤ zᵢ ≤ aᵢ`. Then

@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing.Monotonicity
 public import MathlibExt.GameTheory.MechanismDesign.SellQuantileLimit
 public import Mathlib.Topology.MetricSpace.Sequences
 
@@ -16,6 +15,7 @@ public import Mathlib.Topology.MetricSpace.Sequences
 
 /-! # Parameter-independent pieces of the Case I.1 one-step argument (JQ §4.3)
 
+* `apCurve_mono`: pointwise larger curves earn at least as much at every price `p ≥ 0`.
 * `eventually_apCurve_lt` gives an upper bound on curve-level anonymous revenue along uniformly
   convergent continuous curves with nonnegative intercepts and prices tending to a positive limit.
 * `eventually_tail` gives a uniform bound at high prices when the sum of the limiting intercepts
@@ -58,6 +58,20 @@ lemma one_sub_prod_le_sum {N : ℕ} (x : Fin N → ℝ) (hx : ∀ i, x i ∈ Icc
   have := prod_sub_prod_le_sum (fun _ => (1 : ℝ)) (fun i => 1 - x i)
     (fun i => by linarith [(hx i).2]) (fun i => by linarith [(hx i).1]) (fun _ => le_rfl)
   simpa using this
+
+/-- For `N` curves `rr i, ss i` with `0 ≤ rr i 0`, `rr i q ≤ ss i q` on `[0, 1]`, and `p ≥ 0`,
+`apCurve rr p ≤ apCurve ss p`. -/
+theorem apCurve_mono {N : ℕ} {rr ss : Fin N → ℝ → ℝ} (h0 : ∀ i, 0 ≤ rr i 0)
+    (hle : ∀ i, ∀ q ∈ Icc (0 : ℝ) 1, rr i q ≤ ss i q) {p : ℝ} (hp : 0 ≤ p) :
+    apCurve rr p ≤ apCurve ss p := by
+  have hs0 : ∀ i, 0 ≤ ss i 0 := fun i => (h0 i).trans (hle i 0 ⟨le_rfl, zero_le_one⟩)
+  have hle1 : ∀ i, sellQuantile (ss i) p ≤ 1 := fun i =>
+    csSup_le ⟨0, zero_mem_sellSet (hs0 i) p⟩ fun q hq => hq.1.2
+  have hmono : ∀ i, sellQuantile (rr i) p ≤ sellQuantile (ss i) p := fun i =>
+    sellQuantile_mono (h0 i) (hle i) p
+  unfold apCurve
+  refine mul_le_mul_of_nonneg_left (sub_le_sub_left ?_ 1) hp
+  exact Finset.prod_le_prod₀ (fun i _ => by linarith [hle1 i]) fun i _ => by linarith [hmono i]
 
 /-- **Joint upper semicontinuity of curve-level anonymous revenue.** For curves `rr i`
 continuous on `[0, 1]` with `0 ≤ rr i 0`, families `R n i` continuous on `[0, 1]` with `0 ≤ R n
