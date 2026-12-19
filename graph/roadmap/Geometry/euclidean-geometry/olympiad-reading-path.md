@@ -44,7 +44,7 @@ Use the related problems in Zhao's handout as capstones: the symmedian section i
 
 For each problem, record the exact configuration, construct or justify every named point, separate existence from uniqueness, and list the canonical results used. Test an equilateral, isosceles, right-angle and limiting configuration when each is compatible with the hypotheses. These checks help detect a wrong statement; they do not replace proof. Reuse a general theorem when it already implies the problem rather than create a parallel formalization target.
 
-The [polygons](../polygon-geometry/polygons/README.md), [solid and spherical geometry](solid-and-spherical/README.md), [isometries and symmetry](isometries-and-symmetry/README.md), and [foundations and constructions](foundations-and-constructions/README.md) guides extend this path to spatial problems, transformations and exact constructibility. The [Gauss–Wantzel theorem](../../FieldTheory/galois-theory/gauss-wantzel-theorem-on-constructible-polygons/gauss-wantzel-constructible-polygon.md) remains in its field-theory home.
+The [polygons](../polygon-geometry/polygons/README.md), [solid and spherical geometry](solid-and-spherical/README.md), [isometries and symmetry](isometries-and-symmetry/README.md), and [foundations and constructions](foundations-and-constructions/README.md) guides extend this path to spatial problems, transformations and exact constructibility. The [Gauss–Wantzel theorem](../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/gauss-wantzel-theorem-on-constructible-polygons/gauss-wantzel-constructible-polygon.md) remains in its field-theory home.
 
 ## Sources
 

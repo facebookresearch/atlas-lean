@@ -11,12 +11,12 @@ For $a=\|A\|>0$ take unit $x_n$ with $\|Ax_n\|\to a$; compactness applied to the
 ## Depends on
 
 - [Eigenvector of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
-- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-iff-continuous.md): once boundedness is known, (5.40) gives continuity of $A$.
-- [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): for a unit vector $x$, $\|A^2x\|\le\|A\|^2$, the bound used in the squared-residual estimate on p. 150.
+- [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-iff-continuous.md): once boundedness is known, (5.40) gives continuity of $A$.
+- [The operator norm is submultiplicative](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): for a unit vector $x$, $\|A^2x\|\le\|A\|^2$, the bound used in the squared-residual estimate on p. 150.
 
 ## Expansion
 
