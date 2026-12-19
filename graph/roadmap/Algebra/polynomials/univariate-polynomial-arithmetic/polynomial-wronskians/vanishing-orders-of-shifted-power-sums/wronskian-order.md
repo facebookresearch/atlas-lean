@@ -30,7 +30,7 @@ Formalize Lemma 2.5 (v2, p. 6) with the nonvanishing criterion of Proposition 2.
 ## Related results
 
 - [Wronskian of a family of monomials](https://github.com/facebookresearch/atlas-lean/blob/7fd83945c53b3a77d0a0483a1e934fd63427c535/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-wronskians/wronskian-of-a-family-of-monomials.md)
-- [An independent family of formal power series has a nonzero generalized Wronskian](https://github.com/facebookresearch/atlas-lean/blob/e6c748df337d38e2b3e299df2181e1f70cb59316/graph/roadmap/RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/generalized-wronskians-of-formal-power-series/independence-gives-a-nonzero-wronskian.md), for a nonvanishing criterion using generalized Wronskians rather than this valuation estimate.
+- [An independent family of formal power series has a nonzero generalized Wronskian](../../../../../RingTheory/algebras-and-differentials/iterated-derivations-and-the-leibniz-rule/generalized-wronskians-of-formal-power-series/nonvanishing-for-independent-formal-series.md), for a nonvanishing criterion using generalized Wronskians rather than this valuation estimate.
 
 ## Sources
 
