@@ -32,3 +32,4 @@
 - [A ridge penalty makes the Poisson inversion of block counts stable](ridge-penalty-stabilizes-poisson-inversion-of-block-counts.md)
 - [Pairwise product of spectrum composite likelihoods](pairwise-sfs-composite-likelihood-product.md)
 - [A fastsimcoal2 conditional-maximization step](fastsimcoal-conditional-maximization-step.md)
+- [Called-genotype spectra in the low-depth comparison](called-genotype-spectra-in-the-low-depth-comparison.md)
