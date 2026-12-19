@@ -151,6 +151,26 @@ example : ∃ p : (flipGraph sqInst).Walk (T₁ sqInst) (T₂ sqInst),
     p.length ≤ sqInst.1 * sqInst.1 :=
   exists_walk_le_sq sq_wellFormed
 
+-- Affine height interpolation and shared-edge comparison on the 4-point square.
+example :
+    let h : Fin sqInst.1 → ℝ := fun v => if v = 1 ∨ v = 3 then 1 else 0
+    planeHeight (point (pointSet sqInst)) h 0 2 3 (point (pointSet sqInst) 0) = h 0 ∧
+    planeHeight (point (pointSet sqInst)) h 0 2 3
+      ((1 - (1 / 2 : ℝ)) • point (pointSet sqInst) 0 +
+        (1 / 2 : ℝ) • point (pointSet sqInst) 2) = 0 ∧
+    planeHeight (point (pointSet sqInst)) h 2 0 1 (point (pointSet sqInst) 1) -
+      planeHeight (point (pointSet sqInst)) h 0 2 3 (point (pointSet sqInst) 1) = 2 := by
+  intro h
+  have ho1 : Orient (point (pointSet sqInst)) 0 2 3 ≠ 0 := by
+    norm_num [Orient, point, coord, cross]
+  have ho2 : Orient (point (pointSet sqInst)) 2 0 1 ≠ 0 := by
+    norm_num [Orient, point, coord, cross]
+  refine ⟨planeHeight_left ho1, ?_, ?_⟩
+  · rw [planeHeight_on_edge ho1 (1 / 2 : ℝ)]
+    norm_num [h]
+  · rw [planeHeight_sub_of_shared_edge ho1 ho2]
+    norm_num [bary1, bary2, bary3, planeHeight, h, point, coord, cross]
+
 -- Existence of a generic strictly convex height function on the 4-point square.
 example : ∃ h : Fin sqInst.1 → ℝ,
     GenericHeight (point (pointSet sqInst)) h ∧
