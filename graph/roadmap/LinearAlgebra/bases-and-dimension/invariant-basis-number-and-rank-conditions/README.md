@@ -12,5 +12,4 @@ It is the number of coordinates, not the coordinates themselves, that must be pr
 
 ## In Mathlib
 
-- [`commRing_strongRankCondition`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/StrongRankCondition.lean#L39 "commRing_strongRankCondition"): the strong rank condition for a nontrivial commutative ring.
 - [`invariantBasisNumber_iff_matrix`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/InvariantBasisNumber.lean#L49 "invariantBasisNumber_iff_matrix"): testing invariant basis number with rectangular matrices.
