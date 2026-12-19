@@ -19,7 +19,7 @@ INSTANCE: a collection `C` of subsets of a finite set `S`, all `c ∈ C` with `|
 QUESTION: is there a partition of `S` into two subsets `S₁` and `S₂` such that no subset in `C`
 is entirely contained in either `S₁` or `S₂`?
 
-This is the restriction of `WantedExt.Complexity.NPComplete.SetSplittingWanted` to sets of at
+This is the restriction of `CSLibExt.Complexity.NPComplete.SetSplittingDefs` to sets of at
 most three elements. The instance type, the parent well-formedness condition and the question
 are that module's (`SetSplitting.SetSplittingInstance`, `SetSplitting.WellFormed`,
 `SetSplitting.SetSplittingFeasible`): `S = {0, ..., n - 1}`, the sets are duplicate-free lists
