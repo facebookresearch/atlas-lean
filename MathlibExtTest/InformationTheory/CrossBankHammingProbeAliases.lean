@@ -15,8 +15,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](
 https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming
-distance. The example computes one unnormalized two-bank count. -/
+published December 2012 version, §5.1, indexed word agreement, pp. 132–134. Vadhan defines
+relative Hamming distance. The example computes one unnormalized two-bank count. -/
 
 namespace CrossBankHammingProbeAliasesTest
 open MathlibExt.InformationTheory.CrossBankHammingProbeAliases
