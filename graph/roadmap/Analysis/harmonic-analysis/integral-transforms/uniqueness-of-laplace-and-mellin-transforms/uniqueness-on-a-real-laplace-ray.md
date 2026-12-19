@@ -20,7 +20,7 @@ Supply a proof of the one-sided injectivity result asserted in Lebl’s Theorem 
 ## Related topics
 
 - [Uniqueness of the Laplace transform](eq-of-laplace-eq-of-bounded-on-strips.md): a bilateral uniqueness result from a common entire function on opposite half-planes.
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md): that theorem identifies measures rather than the point values of functions.
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md): that theorem identifies measures rather than the point values of functions.
 
 ## Sources
 

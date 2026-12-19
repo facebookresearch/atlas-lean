@@ -11,7 +11,7 @@ $$\mathbb{E}(N_T) = \frac{T}{\mu}\qquad\text{for every } T \ge 0.$$
 ## Proof depends on
 
 - [Renewal processes](../../../../Probability/point-processes/renewal-processes/renewal-processes.md), for the event times as sums of independent intervals.
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md), to identify the mean count from its transform.
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md), to identify the mean count from its transform.
 
 ## Expansion
 
