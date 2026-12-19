@@ -13,7 +13,8 @@ public import MathlibExt.Geometry.CanonicalContactUnitTangent
 /-!
 # Tests for the Sasaki metric and the Liouville form
 
-No finite-dimensionality or completeness instance for the model of the unit bundle is assumed.
+The examples bound the Liouville form by the Sasaki metric, check orthogonality for vertical
+velocities, and specialize the connection identity to a parallel test field.
 -/
 
 @[expose] public section
