@@ -44,9 +44,9 @@ Problem 6.10, pp. 207–208, uses binary addition for its pad example. Here the 
 an arbitrary finite abelian group. -/
 def shift (p : G → ℝ) (a x : G) : ℝ := p (x-a)
 
-/-- **Average over the allowed message subgroup.** For finite $H$ average the shifted laws
-with equal weights. With an independent uniform message this is the unconditioned output law;
-it preserves the quotient marginal, not necessarily uniform on the whole finite group.
+/-- **Average over the allowed message subgroup.** For finite $H$ this is the equal-weight
+average of the shifted laws `shift p h` over $h\in H$: its value at $x$ is
+$\frac{1}{|H|}\sum_{h\in H} p(x-h)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.10, p. 208, mentions uniform binary keys. The comparison with the coset average of an
@@ -181,7 +181,7 @@ private lemma jensen_shift (H : AddSubgroup G) [Fintype H] (p : G → ℝ) :
   exact (div_le_div_of_nonneg_right (sum_le_sum fun x _ ↦ hx x) (by norm_num)).trans_eq (by
     rw [← sum_div]; dsimp [k]; ring)
 
-/-- **Average pairwise discrepancy and the sharp worst-shift comparison.** For a finite
+/-- **Average pairwise discrepancy and the worst-shift comparison.** For a finite
 abelian group and subgroup, let $d$ be TV from the coset average, $A$ the mean TV over a
 single uniform shift, and $W$ the worst shift. The mean over two independent uniform messages
 is exactly $A$; one has $d\le A\le W\le 2d$. The worst shift is attained by an allowed
@@ -247,11 +247,10 @@ theorem coset_profiles (H : AddSubgroup G) [Fintype H] (p : G → ℝ) :
     rw [tvDist_eq_sum_abs_sub_div_two]; simp_rw [he,abs_div,abs_of_pos hk]; rw [← sum_div]; ring
 
 open scoped Classical in
-/-- **Point masses and the lower comparison constant.** Take the normalized point mass at zero
-on a nontrivial finite abelian group of order $N$ and allow the full message group. Its flat
-law is uniform. The distance to that law is $1-1/N$, while every nonzero shift has distance
-one. Across cyclic groups of growing order this shows why no constant less than one can bound
-the flat-law distance by that constant times the worst shift for all finite groups.
+/-- **Distances of the point mass at zero.** Take the normalized point mass at zero on a
+finite abelian group of order $N$ and allow the full message group. Its distance to its flat
+law is $1-1/N$, while every nonzero shift has distance one. So for this law the ratio of the
+flat-law distance to the distance of any nonzero shift is $1-1/N$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.10, p. 208, gives the uniform binary pad as a zero-error example, not these extremal
