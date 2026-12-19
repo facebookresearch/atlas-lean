@@ -13,10 +13,12 @@ Let $M\subseteq\mathbb C^n$ be a smooth real hypersurface and suppose its Levi f
 ## Proof depends on
 
 - [One-sided Lewy extension of smooth CR data](one-sided-extension-by-levi-sign.md): choose a one-sided holomorphic extension first. On that side there is still a negative tangential direction for its oriented defining function; the interior extension principle carries the holomorphic function through the hypersurface. Its trace agrees with the original data by continuity.
+- [Holomorphic extension at a boundary point with a negative Levi eigenvalue](holomorphic-extension-at-a-negative-levi-eigenvalue.md): after extending the CR data to $r<0$ using the positive eigenvalue, use the negative eigenvalue for the same defining function $r$ to continue across the boundary.
 
 ## Expansion
 
-Attach the negative-Levi-direction extension theorem (Theorem 2.3.11) at the final step of the mixed-sign proof on p. 127.
+
+The tomato can principle supplies continuation from the chosen side to a full neighborhood. The remaining steps are the proof of one-sided Lewy extension with the prescribed continuous trace and the proof of the tomato can principle via the quadratic boundary normal form, extension to the Hartogs figure's hull, and agreement on the interior overlap.
 
 ## Sources
 
