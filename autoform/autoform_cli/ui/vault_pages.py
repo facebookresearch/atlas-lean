@@ -16,6 +16,7 @@ from ..library.pinned_names import FOLDER as PINNED_NAMES_FOLDER
 from ..markdown import (
     PAGE_HEADER,
     PAGE_SUFFIXES,
+    published_markdown,
     published_page,
     quoted_destinations,
     statement_and_notes,
@@ -37,7 +38,7 @@ from .page_links import (
     _source_href,
     _SourceBase,
 )
-from .publishable import publishable_article, shown_as_typed
+from .publishable import layout_warnings, publishable_article, shown_as_typed
 from .site_files import (
     _IMAGE_SUFFIXES,
     _STATIC_SUFFIXES,
@@ -257,6 +258,16 @@ def _publication(
         )
         return rewritten, dropped
 
+    def prints(source: Path, page: Path, *, whole: bool) -> str | None:
+        """What the site prints of a page, whose layout warnings a worker can
+        find: the page whole, or a leaf's boxes. None for a chapter's page,
+        whose stretches only this loop finds, and for the landing page, which
+        gets none."""
+
+        if (source.parent == blueprint and source.name == "README.md") or (whole and page in chapters):
+            return None
+        return _page_pool.PAGE if whole else _page_pool.BOXES
+
     def published(text: str, source: Path, page: Path, *, whole: bool = True) -> tuple[str, tuple[str, ...]]:
         """The page ``text`` is published as, or the part of ``page`` it is
         unless ``whole``, and what keeps it from being published as written.
@@ -264,14 +275,15 @@ def _publication(
         its lines, so each stretch between is read too, as it sits there. Its
         notation goes straight to the warnings."""
 
-        # Both branches call _read_page from this frame, where the reader
-        # measures the recursion headroom its workers match.
-        prepared = reader.take(text, source, page) if reader is not None else None
+        # Both branches call _read_page from this frame, and _lay_out after,
+        # where the reader measures the recursion headroom its workers match.
+        prepared = reader.take(text, source, page, prints(source, page, whole=whole)) if reader is not None else None
+        laid_out = None
         if prepared is None:
             rewritten, dropped = rewrite(text, source, page)
             page_text, found, notation = _read_page(rewritten)
         else:
-            rewritten, dropped, read = prepared
+            rewritten, dropped, read, laid_out = prepared
             page_text, found, notation = read if read is not None else _read_page(rewritten)
         group = chapters.get(page) if whole else None
         if group is not None:
@@ -286,11 +298,25 @@ def _publication(
                 node_sources=node_sources,
                 targets=targets,
             )
-            for stretch in _chapter_stretches(narrative, *layout):
+            stretches = _chapter_stretches(narrative, *layout)
+            for stretch in stretches:
                 found += _read_page(stretch)[1]
         found = tuple(dict.fromkeys(found))
         label = node_sources.get(_resolve(source)) or _relative(source, blueprint).as_posix()
         warnings.extend(f"{label}: {issue}" for issue in (*found, *notation))
+        landing = source.parent == blueprint and source.name == "README.md"
+        if not found and not landing:
+            # What the site prints: a chapter's stretches, a leaf's boxes, any
+            # other page whole. The landing page prints only the README's title
+            # and lead. A worker has found the layout of most node pages already.
+            if laid_out is None:
+                if group is not None:
+                    printed = stretches
+                else:
+                    pieces = [markdown for _part, markdown in published_markdown(page_text)]
+                    printed = pieces[:1] if whole else pieces[1:]
+                laid_out = _lay_out(text, printed)
+            warnings.extend(f"{label}: {issue}" for issue in laid_out)
         warnings.extend(
             f"{label}: shows {target!r}, which the site links in the repository rather than copying, so it keeps "
             "only the image's text"
@@ -304,7 +330,7 @@ def _publication(
             "only the link's text"
             for target in dict.fromkeys(dropped)
         )
-        if found and source.parent == blueprint and source.name == "README.md":
+        if found and landing:
             # The landing page takes only the title and the lead, and escapes both.
             warnings.append(f"{label}: the landing page shows only its title and lead, as text")
         elif found:
@@ -331,16 +357,30 @@ def _publication(
         for node_id, node in graph.nodes.items()
         if node.path in snapshot
     ]
+    leaves = {
+        node_id
+        for node_id, node, _captured in pages
+        if (node.formalizable or node.catalog is not None) and node_id not in containers
+    }
     reader = _page_pool.reader(
-        ((captured.decode("utf-8"), node.path, targets[node_id][0]) for node_id, node, captured in pages),
+        (
+            (
+                captured.decode("utf-8"),
+                node.path,
+                targets[node_id][0],
+                prints(node.path, targets[node_id][0], whole=node_id not in leaves),
+            )
+            for node_id, node, captured in pages
+        ),
         rewrite,
         articles=len(pages),
         read=publishable_article,
+        lay_out=layout_warnings,
     )
     coded: list[str] = []
     try:
         for node_id, node, captured in pages:
-            leaf = (node.formalizable or node.catalog is not None) and node_id not in containers
+            leaf = node_id in leaves
             text, found = published(captured.decode("utf-8"), node.path, targets[node_id][0], whole=not leaf)
             if found:
                 unavailable_source_ids.add(node_id)
@@ -518,6 +558,15 @@ def _read_page(text: str) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     except RecursionError:
         finding = "the page nests lists deeper than the site's Markdown converter can read; flatten it"
         return published_page(text), (finding,), ()
+
+
+def _lay_out(text: str, printed: list[str]) -> tuple[str, ...]:
+    """:func:`~autoform_cli.ui.publishable.layout_warnings` of the page
+    ``text`` for the pieces the site ``printed`` of it, from a frame as deep
+    as :func:`_read_page`'s, so the pieces a page's read has just converted are
+    laid out from its HTML."""
+
+    return layout_warnings(text, printed)
 
 
 def _left_out(
