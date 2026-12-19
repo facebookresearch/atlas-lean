@@ -23,3 +23,6 @@
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [Diploid identity-by-descent coefficients](diploid-identity-by-descent-coefficients.md)
+- [Offspring inbreeding from distinct diploid parents](offspring-inbreeding-from-distinct-parents.md)
+- [Diploid identity-by-descent recursion for distinct individuals](diploid-identity-by-descent-recursion.md)
