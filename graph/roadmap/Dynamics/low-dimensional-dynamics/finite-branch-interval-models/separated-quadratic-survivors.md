@@ -20,6 +20,7 @@ For $Q_a(x)=ax(1-x)$ with $a>4$, some points leave $[0,1]$ on the first step. Th
 
 - [Finite forward generators](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Entropy of a Bernoulli shift](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-bernoulli-shift.md)
+- [Monotone escape below the quadratic map's fixed points](monotone-escape-below-quadratic-fixed-points.md)
 
 ## Sources
 
