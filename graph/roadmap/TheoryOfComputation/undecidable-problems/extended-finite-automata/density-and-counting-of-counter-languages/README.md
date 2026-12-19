@@ -21,7 +21,6 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Displacements](displacements.md)
 - [Is Reversal Bounded](is-reversal-bounded.md)
 - [Unambiguous reversal bounded strongly counting regular](unambiguous-reversal-bounded-strongly-co.md)
-- [Counting-regular languages](counting-regular-and-slender-languages.md)
 - [Slender languages](slender-languages.md)
 - [Suffix-density is undecidable for reversal-bounded counter languages](suffix-density-of-counter-languages.md)
 - [Prefix-density is undecidable for one-counter one-reversal languages](prefix-density-of-ncm-1-1-languages.md)
