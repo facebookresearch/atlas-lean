@@ -17,6 +17,9 @@ For a minimal finite dependent subset $B$, put $n=\operatorname{lcm}_{b\in B} n_
 
 - Lemma 2.1 (pp. 2–3) shows that for $\gcd(d,n)=1$ the maps $x\mapsto 1+dx$ and $x\mapsto -x$ generate, from $0$, all residues modulo $n$.
 - Applying Galois automorphisms and complex conjugation to the minimal relation gives an invertible Vandermonde system ([Fourier matrix times its inverse is the identity](../../../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/fourier-matrix-mul-inv.md)); the resulting vanishing subsums force each automorphism to multiply all of $B$ by the same root of unity, so ratios of its elements lie in the fixed field $K$ by [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), contradicting pairwise independence (§2, pp. 3–4).
+- [Splitting field of a family of real radical binomials](real-radical-binomial-splitting-field.md)
+- [An affine map and negation reach every residue](affine-map-and-negation-orbit.md)
+- [Galois multiplier subsums vanish in a real radical relation](real-radical-galois-multiplier-subsums.md)
 
 ## Related results
 
@@ -24,7 +27,8 @@ For a minimal finite dependent subset $B$, put $n=\operatorname{lcm}_{b\in B} n_
 
 ## Expansion
 
-Formalize the implication from pairwise linear independence to the vanishing of all coefficients in every finite relation, with each element's power allowed to be different.
+
+The splitting-field lemma supplies a common field and a primitive root of unity. The affine orbit and Fourier lemmas show that each subsum grouped by an automorphism’s multiplier vanishes. Reduce a hypothetical dependence to one of least finite support, use the vanishing subsums to force a common multiplier on that support for each automorphism, and apply fixed-field descent to the ratio of two distinct members to contradict pairwise independence.
 
 ## Sources
 
