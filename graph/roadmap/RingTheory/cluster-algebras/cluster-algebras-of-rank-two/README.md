@@ -25,6 +25,7 @@ phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 - [Exchange relation of the rank-two recurrence](rank-two-seq-mul-add-two.md)
 - [The greedy basis of a rank-two cluster algebra](the-greedy-basis-of-a-rank-two-cluster-algebra/README.md)
 - [Positivity of the rank-two recurrence](rank-two-seq-pos.md)
+- [Greedy and theta bases](greedy-and-theta-bases/README.md)
 - [Exchange matrix of $\mathcal{A}(b, c)$](rank-two-matrix.md)
 - [The exchange matrix of $\mathcal{A}(b, c)$ is skew-symmetrizable](is-skew-symmetrizable-rank-two-matrix.md)
 - [Seed mutation in rank two is the rank-two recurrence](mutate-seq-rank-two-matrix.md)
