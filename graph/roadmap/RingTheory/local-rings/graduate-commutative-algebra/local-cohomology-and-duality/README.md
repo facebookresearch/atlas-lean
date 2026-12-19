@@ -20,3 +20,4 @@ $\operatorname{Ext}$ into the dualizing complex.
 - [Canonical trace and the conductor](canonical-trace-and-the-conductor/README.md)
 - [Local duality for a Cohen–Macaulay local ring](local-duality-cohen-macaulay.md)
 - [Minimal multiplicity and the almost Gorenstein property](minimal-multiplicity-and-the-almost-gorenstein-property.md)
+- [Local cohomology of a normalized dualizing complex](local-cohomology-of-normalized-dualizing-complex.md)
