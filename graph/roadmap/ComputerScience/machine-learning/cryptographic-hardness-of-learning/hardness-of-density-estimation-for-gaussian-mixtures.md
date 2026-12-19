@@ -20,6 +20,13 @@ A good expansion adds pages for:
 - the truncation bound for $H_{w,\beta,\gamma}$ to its $2k+1$ central components (Bruna–Regev–Song–Tang, Claim 5.4);
 - a quantitative analysis of the ratio test that turns an accurate density estimate into a distinguisher with non-negligible advantage.
 
+- Prove that for $\beta \in (0, 1/32)$ and $\gamma \ge 1$, $\Delta(H_{w,\beta,\gamma}, D_{\mathbb R^n}) > 1/2$ (Bruna, Regev, Song and Tang, 2020, arXiv:2005.09595v2, Claim 5.3 and its proof, pp. 18–19).
+- Prove that a discrete Gaussian $X \sim D_{\mathbb Z, s}$ satisfies $\Pr[|X| > k] \le 2 \exp(-\pi k^2 / s^2)$ (used without proof in Bruna, Regev, Song and Tang, 2020, arXiv:2005.09595v2, proof of Claim 5.4, p. 19, citing Micciancio and Peikert, 2012).
+- Prove that for $\beta \in (0, 1)$, $\gamma \ge 1$ and every positive integer $k$, the truncation $H^{(k)}$ of $H_{w,\beta,\gamma}$ to its central $2k + 1$ components satisfies $\Delta(H_{w,\beta,\gamma}, H^{(k)}) \le 2 \exp(-\pi k^2 / (\beta^2 + \gamma^2))$ (Bruna, Regev, Song and Tang, 2020, arXiv:2005.09595v2, Claim 5.4 and its proof, p. 19).
+- Prove that for $k \ge 2\gamma\sqrt{g(n)/\pi}$ the joint laws of $\exp(g(n))$ samples from $H_{w,\beta,\gamma}$ and from $H^{(k)}$ are within total variation distance $2\exp(-g(n)) \le 2\exp(-4\pi)$ (Bruna, Regev, Song and Tang, 2020, arXiv:2005.09595v2, proof of Proposition 5.2, p. 18).
+- Prove that the density estimator run on samples from $H_{w,\beta,\gamma}$ outputs with constant probability an $f$ with $\Delta(f, H_{w,\beta,\gamma}) < 2\delta$ (stated without proof in Bruna, Regev, Song and Tang, 2020, arXiv:2005.09595v2, proof of Proposition 5.2, p. 18).
+- Prove that, given such an estimate, accepting $P = D_{\mathbb R^n}$ exactly when $f(x)/D(x) \in [1 - \sqrt\delta, 1 + \sqrt\delta]$ for each of $1/(6\sqrt\delta)$ independent points $x \sim D_{\mathbb R^n}$ distinguishes $H_{w,\beta,\gamma}$ from $D_{\mathbb R^n}$ with probability at least $2/3$ (stated without proof in Bruna, Regev, Song and Tang, 2020, arXiv:2005.09595v2, proof of Proposition 5.2, p. 18).
+
 ## Depends on
 
 - [Homogeneous continuous learning with errors (hCLWE)](homogeneous-continuous-lwe.md)
@@ -34,3 +41,4 @@ A good expansion adds pages for:
 
 - Joan Bruna, Oded Regev, Min Jae Song, Yi Tang, "Continuous LWE", ACM STOC 2021; numbers from arXiv:2005.09595v2: Definition 5.1, Proposition 5.2 and Claims 5.3–5.4, and Corollary 4.2.
 - Aparna Gupte, Neekon Vafa, Vinod Vaikuntanathan, "Continuous LWE is as Hard as LWE & Applications to Learning Gaussian Mixtures", IEEE FOCS 2022; numbers from arXiv:2204.02550v3, Section 6.
+- arXiv:2005.09595v2 (2020), read; published as J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE*, Proceedings of the 53rd ACM STOC (2021). The step locators follow this version.
