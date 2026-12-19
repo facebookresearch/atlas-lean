@@ -25,4 +25,5 @@ Membership problems for finitely generated submonoids, rational subsets and pref
 - [Positivity of elements is undecidable in some hyperbolic group](positivity-undecidable-hyperbolic-group.md)
 - [Some direct power of the Heisenberg group has a submonoid with undecidable membership](submonoid-membership-heisenberg-direct-power.md)
 - [Submonoid membership is undecidable in the braid groups B_n for n at least 4](submonoid-membership-undecidable-braid-groups.md)
-- [The identity and group problems for semigroups of braids on five strands are undecidable](identity-and-group-problems-in-b5-undecidable.md)
+- [The identity and group problems for semigroups of braids on five strands are undecidable](identity-and-group-problems-for-braids-on-five-strands-are-undecidable.md)
+- [Two free subgroups of rank two generate their direct product in B5](free-subgroups-generating-a-direct-product-in-b5.md)
