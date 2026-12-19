@@ -13,12 +13,20 @@ The squared loss is convex and nonnegative in $w$ with derivative $(\langle w, \
 ## Depends on
 
 - [Ridge objective](../least-squares-ridge-and-lasso-regression/ridge.md)
-- [Convex-Lipschitz-bounded and convex-smooth-bounded learning problems](../../pac-learning/learnability-of-convex-problems/convex-lipschitz-bounded-and-convex-smooth-bounded-learning.md)
+- [Expected risk](../../generalization-bounds-and-concentration/risk.md)
+- [Empirical risk](../../generalization-bounds-and-concentration/empirical-risk.md)
+- [Squared loss](../bayes-estimators-for-squared-and-absolute-loss/sq-loss.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 
 ## Proof depends on
 
 - [Stability and oracle inequality of RLM for smooth nonnegative losses](smooth-loss-rlm-stability-and-oracle-inequality.md)
 
+## Related topics
+
+- [Convex-smooth-bounded learning problems](../../pac-learning/learnability-of-convex-problems/convex-smooth-bounded-learning.md)
+
 ## Sources
 
-- S. Shalev-Shwartz and S. Ben-David, "Understanding Machine Learning: From Theory to Algorithms", Cambridge University Press, 2014.
+- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press, 2014 ([authors' copy](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf)), §13.1.1, equation (13.3) and Theorem 13.1 for Euclidean ridge regression; §13.4, Corollary 13.11 for the smooth loss bound.

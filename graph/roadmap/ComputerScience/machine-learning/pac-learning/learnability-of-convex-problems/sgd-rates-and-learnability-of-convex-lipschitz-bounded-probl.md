@@ -21,7 +21,15 @@ A sound expansion has separate pages for:
 
 ## Depends on
 
-- [Convex-Lipschitz-bounded and convex-smooth-bounded learning problems](convex-lipschitz-bounded-and-convex-smooth-bounded-learning.md)
+- [Convex-Lipschitz-bounded learning problems](convex-lipschitz-bounded-learning.md)
+- [Expected risk](../../generalization-bounds-and-concentration/risk.md)
+- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Defining property of the convex projection](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-spec.md)
+
+## Proof depends on
+
+- [Variational inequality for the convex projection](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md)
+- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 
 ## Related topics
 
@@ -29,4 +37,4 @@ A sound expansion has separate pages for:
 
 ## Sources
 
-- Understanding Machine Learning: From Theory to Algorithms — Shalev-Shwartz, Ben-David / Cambridge University Press, Theorem 14.8, Sec 14.5, Theorem 14.11. <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>
+- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press, 2014 ([authors' copy](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf)), Theorems 14.8 and 14.11, §14.4.1, Lemma 14.9 for projection, §14.5 for learning with SGD, and §13.7, Exercise 1 for the use of Markov's inequality.
