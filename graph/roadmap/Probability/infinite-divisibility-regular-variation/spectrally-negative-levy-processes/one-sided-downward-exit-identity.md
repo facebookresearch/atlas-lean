@@ -11,7 +11,7 @@ $$E_x\bigl[e^{-q\tau_0^-}\mathbf 1_{\{\tau_0^- < \infty\}}\bigr] = Z^{(q)}(x) - 
 
 ## Proof depends on
 
-- [Wiener–Hopf factorization for spectrally negative Lévy processes](wiener-hopf-factorization-for-spectrally-negative-levy-processes.md): the law of $-\inf_{s \le e_q} X_s$ at an independent exponential time $e_q$ of rate $q$, $P(-\inf_{s \le e_q} X_s \in dx)$ $= \frac{q}{\Phi(q)}W^{(q)}(dx) - qW^{(q)}(x)\,dx$ on $[0, \infty)$. Then $E_x[e^{-q\tau_0^-}\mathbf 1_{\{\tau_0^- < \infty\}}]$ $= P(-\inf_{s \le e_q} X_s > x)$, which integrates to the stated formula.
+- [Law of the infimum at an exponential time](wiener-hopf-laws/law-of-the-infimum-at-an-exponential-time.md): the law of $-\inf_{s \le e_q} X_s$ at an independent exponential time $e_q$ of rate $q$, $P(-\inf_{s \le e_q} X_s \in dx)$ $= \frac{q}{\Phi(q)}W^{(q)}(dx) - qW^{(q)}(x)\,dx$ on $[0, \infty)$. Then $E_x[e^{-q\tau_0^-}\mathbf 1_{\{\tau_0^- < \infty\}}]$ $= P(-\inf_{s \le e_q} X_s > x)$, which integrates to the stated formula.
 
 ## Sources
 
