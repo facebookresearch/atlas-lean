@@ -2,7 +2,9 @@
 
 `IsUniformArray U μ` says
 that every `U n j` is measurable, that the family `(U n j)` indexed by `(n, j) : ℕ × ℕ` is
-independent under `μ`, and that each `U n j` has law `volume.restrict (Icc 0 1)`.
+independent under `μ`, and that each `U n j` has law `volume.restrict (Icc 0 1)`. The
+independence already forces `μ` to be a probability measure (`iIndepFun.isProbabilityMeasure`),
+so the results below take it from `hU` rather than as a separate instance.
 
 ## Sources
 
