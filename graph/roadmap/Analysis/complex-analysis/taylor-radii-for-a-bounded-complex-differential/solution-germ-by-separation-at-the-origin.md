@@ -20,16 +20,15 @@ The power is taken with the logarithm that is zero at $1$. The formula describes
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Fundamental theorem of contour integration](../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): apply to a primitive of the separated power in a neighborhood of $w=0$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): compose the primitive with the solution.
 - [Derivative of a fixed complex power of a function](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/derivative-of-a-fixed-complex-power-of-a-function.md): differentiate the power of the affine state variable.
-- [Adding exponents of a principal power](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/adding-exponents-of-a-principal-power.md): combine the powers of the same nonzero base when multiplying by the field.
+- [Adding exponents of a principal power](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/adding-exponents-of-a-principal-power.md): first use `Complex.mul_cpow` to separate the positive factor $1/2$ from $1+w/\delta$ in the field. Then use `Complex.cpow_add` for the opposite powers of the same nonzero base $1+w/\delta$.
 - [Equal derivatives with a common initial value](../../calculus-in-normed-spaces/frechet-derivatives/equal-derivatives-with-a-common-initial-value.md): compare the primitive along a solution with the identity map at zero.
 - [Iterating principal powers in the logarithm strip](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/iterating-principal-powers-without-changing-the-logarithm-branch.md): invert the separated power locally, respecting the half-open strip.
 
 ## Expansion
 
-Give the normalized primitive of the reciprocal field in the state disc, with value zero at the origin. Check its derivative on the chosen branch. Fix the integration constant along a solution using the initial value, and justify both local power compositions in the logarithm strip. Verify that the displayed germ stays in the state disc on a sufficiently small time disc. The example gives the solution formula but not these intermediate calculations.
+Give the normalized primitive of the reciprocal field in the state disc, with value zero at the origin. Check its derivative on the chosen branch. Compare the composition of the primitive with the solution to the identity using their equal derivatives and common initial value, and justify both local power compositions in the logarithm strip. Verify that the displayed germ stays in the state disc on a sufficiently small time disc. The example gives the solution formula but not these intermediate calculations.
 
 ## Sources
 
