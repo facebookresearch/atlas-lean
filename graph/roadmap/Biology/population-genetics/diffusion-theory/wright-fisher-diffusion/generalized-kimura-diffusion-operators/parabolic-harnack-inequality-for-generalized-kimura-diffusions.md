@@ -1,4 +1,4 @@
-# Parabolic Harnack inequality for generalized Kimura diffusions
+# Metric and Hölder estimates for generalized Kimura diffusions
 
 A **generalized Kimura diffusion operator** $L$ on a compact manifold with corners $P$ is a degenerate elliptic operator that, in adapted local coordinates $(x;y) \in S_{n,m} = \mathbb R_+^n \times \mathbb R^m$ near a corner of codimension $n$, has the form
 
@@ -16,13 +16,13 @@ $$\int_{B^i_r} |u - u_{B^i_r}|^2\, d\mu \le C r^2 \int_{B^i_r} \langle A\nabla u
 
 The measure is not Ahlfors regular: $\mu(B_r)$ scales with different powers of $r$ at different boundary strata.
 
-**Theorem (Harnack inequality; Epstein–Mazzeo, Theorem 4.1).** Suppose the $b_i$ are continuously differentiable functions of $(x;y)$, bounded below by a positive constant and constant outside a compact set, $X$ is a continuous compactly supported vector field satisfying the paper's integrability bound near the boundary, and $c$ is bounded, measurable and compactly supported. Let $V_X$ be the first-order term defined by $X$. There is a constant $C$ such that for every $r > 0$, every center $(x;y)$ and every non-negative weak solution of $\partial_t u = (L_Q - V_X - c)u$ in $W = (t-4r^2, t) \times B^i_{2r}(x;y)$,
-
-$$\sup_{W^-} u \le C \inf_{W^+} u, \qquad W^+ = (t-r^2,t)\times B^i_r(x;y), \quad W^- = (t-3r^2, t-2r^2)\times B^i_r(x;y).$$
-
-**Corollary (Hölder continuity; Epstein–Mazzeo, Corollary 4.1).** With $c = 0$, there are $\gamma > 0$ and $C$ such that every weak solution of $\partial_t u = (L_Q - V_X)u$ in $W$ satisfies, for $(s_j, x_j;y_j) \in (t-r^2,t)\times B^i_r(x;y)$,
+**Corollary (Hölder continuity; Epstein–Mazzeo, Corollary 4.1).** Suppose the $b_i$ are positive continuously differentiable functions of $(x;y)$, constant outside a compact set, and $X$ is a continuous compactly supported vector field satisfying the paper's integrability bound near the boundary; let $V_X$ be the first-order term defined by $X$. There are $\gamma > 0$ and $C$ such that for every center $(x;y)$, every $r > 0$ and every $t$, every weak solution of $\partial_t u = (L_Q - V_X)u$ in $W=(t-4r^2,t)\times B^i_{2r}(x;y)$ satisfies, for $(s_j, x_j;y_j) \in (t-r^2,t)\times B^i_r(x;y)$,
 
 $$|u(s_1,x_1;y_1) - u(s_2,x_2;y_2)| \le C \sup_W |u| \left( \frac{|s_1 - s_2|^{1/2} + \rho_i((x_1;y_1),(x_2;y_2))}{r} \right)^{\gamma}.$$
+
+## Remarks
+
+The source's claims beyond the statement above. Epstein and Mazzeo state that for nonnegative weak solutions with a bounded, compactly supported potential, the supremum on the earlier cylinder is bounded by a constant times the infimum on the later cylinder, uniformly in the intrinsic radius (arXiv:1406.1426v2, Theorem 4.1, Eqs. (142)–(144)).
 
 ## Depends on
 
@@ -30,8 +30,8 @@ $$|u(s_1,x_1;y_1) - u(s_2,x_2;y_2)| \le C \sup_W |u| \left( \frac{|s_1 - s_2|^{1
 
 ## Expansion
 
-The proof follows Moser's iteration in the form developed by Grigor'yan, Saloff-Coste and Sturm for Dirichlet spaces: volume doubling plus a scale-invariant Poincaré inequality for intrinsic balls imply a local Sobolev inequality, which drives mean-value estimates for sub- and supersolutions and, through the Bombieri–Giusti lemma, the Harnack inequality. The main work is the Poincaré inequality near corners, where the weighted measure $x_i^{b_i - 1}dx_i$ is handled by one-dimensional weighted inequalities with constants uniform for weights in a compact subset of $(0,\infty)$, and the singular lower-order terms produced by variable weights are absorbed by a small multiple of the Dirichlet form. Positivity of the weights is essential: along boundary faces where a weight vanishes the structure of the heat kernel is radically different, and these arguments do not apply.
+Epstein and Mazzeo's proof follows Moser's iteration in the form developed by Grigor'yan, Saloff-Coste and Sturm for Dirichlet spaces: volume doubling plus a scale-invariant Poincaré inequality for intrinsic balls imply a local Sobolev inequality, which drives mean-value estimates for sub- and supersolutions and, through the Bombieri–Giusti lemma, the Harnack inequality. The main work is the Poincaré inequality near corners, where the weighted measure $x_i^{b_i - 1}dx_i$ is handled by one-dimensional weighted inequalities with constants uniform for weights in a compact subset of $(0,\infty)$, and the singular lower-order terms produced by variable weights are absorbed by a small multiple of the Dirichlet form. Positivity of the weights is essential: along boundary faces where a weight vanishes the structure of the heat kernel is radically different, and these arguments do not apply.
 
 ## Sources
 
-- C. L. Epstein and R. Mazzeo, *Harnack inequalities and heat-kernel estimates for degenerate diffusion operators arising in population biology*, *Applied Mathematics Research eXpress* 2016(2) (2016), 217–280, <https://doi.org/10.1093/amrx/abw002>; preprint arXiv:1406.1426, <https://doi.org/10.48550/arXiv.1406.1426>.
+- C. L. Epstein and R. Mazzeo, *Harnack inequalities and heat-kernel estimates for degenerate diffusion operators arising in population biology*, *Applied Mathematics Research eXpress* 2016(2) (2016), 217–280, <https://doi.org/10.1093/amrx/abw002>; preprint arXiv:1406.1426v2, <https://doi.org/10.48550/arXiv.1406.1426>: Proposition 3.1, Theorem 3.1, Theorem 4.1 and Corollary 4.1, numbered as in the preprint.
