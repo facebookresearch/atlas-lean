@@ -41,10 +41,10 @@ def edges : Fin 3 → List (Fin 3) → List (Fin 3 × Fin 3)
   | _,[] => []
   | a,b::w => (a,b)::edges b w
 
-/-- **A path census counts the directed transitions out of each named state.**
-Start in state zero of a three-state homogeneous source. The supplied finite word lists
-successive visited states, not including the initial state. Count every adjacent transition,
-including loops and the initial transition from zero. All three states may be revisited.
+/-- **A path census counts the transitions between each ordered pair of states.**
+For a word $w = (w_1, \dots, w_n)$ over $\{0,1,2\}$, set $w_0 = 0$. For states $i, j$, the
+census of $w$ at $(i, j)$ is the number of $t \in \{0, \dots, n-1\}$ with $w_t = i$ and
+$w_{t+1} = j$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -165,10 +165,10 @@ private theorem weight (n : ℕ) (c : Tab) :
 
 /-- **Fairness under all positive row laws balances each individual transition census.**
 At one fixed horizon take a finite list-set of distinct three-state paths starting in zero,
-and assign each a signed integer score. If its expected score is zero under every positive
-homogeneous transition table with row sums one, the signed total is zero separately in each
-observed census. In particular scores of positive one, negative one and zero test equal bit
-masses for a possibly unresolved reader; no frequencies or endpoint are supplied to it.
+and assign each a signed integer score. If its expected score is zero under every transition
+table with positive rational entries and row sums one, the signed total is zero separately in
+each observed census. In particular scores of positive one, negative one and zero test equal
+bit masses for a possibly unresolved reader.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -340,9 +340,9 @@ private theorem finish (n : ℕ) (s : W → ℤ) (g : Good n s) :
 The three-state source starts at zero; the other two names may be interchanged throughout
 an input without affecting the output. One reader uses zero for undecided and either sign
 for a released bit. Releases persist under every one-symbol extension. At each horizon its
-two signed masses agree for every positive homogeneous stochastic table. In any named
-transition census all still-undecided paths lie in at most one anonymous orbit: two
-unrelated paths of that census never both remain available for pairing.
+two signed masses agree for every transition table with positive rational entries and row
+sums one. In any named transition census all still-undecided paths lie in at most one
+anonymous orbit: two unrelated paths of that census never both remain available for pairing.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -383,16 +383,15 @@ theorem reader : ∃ f : List (Fin 3) → ℤ,
     simpa [orbit,tw,rename] using (S n).property.2 u un v vn same uz vz
 
 
-/-- **All anonymous orbits meeting a named census contribute equally many paths to it.**
-Take two distinct three-state words from the same transition census, starting in zero. Neither
-is its own image under the swap of the other state names. Their two renamed images have the
-same census, which is either the original one for both or a different one for both. Thus a
-named census has one or two realizations of each pattern it contains, with no mixed sizes.
+/-- **Distinct same-census words are moved by the swap, and their images share a census.**
+Let $u \ne v$ be words over $\{0,1,2\}$ with the same census, and let
+$\sigma$ swap the letters $1$ and $2$. Then $\sigma(u) \ne u$, $\sigma(v) \ne v$, and
+$\sigma(u)$ and $\sigma(v)$ have the same census.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies state-labelled
-draws. The uniform orbit size is local. Proved here. -/
+draws. The swap property is local. Proved here. -/
 theorem twinsInType {u v : List (Fin 3)} (same : census u = census v) (different : u ≠ v) :
     let flip:=fun w : List (Fin 3) => w.map (Equiv.swap 1 2)
     flip u ≠ u ∧ flip v ≠ v ∧ census (flip u) = census (flip v) :=
