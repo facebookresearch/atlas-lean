@@ -18,10 +18,14 @@ open Finset
 open scoped BigOperators
 
 /-- **A parity on each fiber gives a bent table exactly when its frequency labels are bijective.**
-Let $L$ assign a frequency to each point of a second $n$-cube and let $g$ have sign values.
-The table $g(y)\chi_{L(y)}(x)$ has flat product spectrum of magnitude $2^{-n}$ precisely for
-bijective $L$. Its coefficient at $(A,B)$ is a fiber sum over $L(y)=A$; hence a permutation
-reads the coefficient from one inverse label, including its sign.
+Let $L$ assign a coordinate subset to each point of the $n$-cube and let $g$ be a function on
+the cube with $|g(y)|=1$ for every $y$. For coordinate subsets $A,B$ let
+$H(A,B)=\mathbb E_y\,\mathbb E_x\,g(y)\chi_{L(y)}(x)\chi_A(x)\chi_B(y)$, the product Walsh
+coefficient of the table $g(y)\chi_{L(y)}(x)$, with $x,y$ independent uniform sign vectors and
+$\chi_B$ the product of the signs in $B$. Then
+$H(A,B)=2^{-n}\sum_{y:L(y)=A}g(y)\chi_B(y)$ for all $A,B$; $|H(A,B)|=2^{-n}$ for all $A,B$
+exactly when $L$ is bijective; and if $y$ is the only point with label $L(y)$, then
+$H(L(y),B)=2^{-n}g(y)\chi_B(y)$ for every $B$, whatever the other fibres are.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.18, p. 165, asks for bentness after permuting the second
