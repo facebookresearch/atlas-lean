@@ -60,11 +60,6 @@ def_wanted native_space_chart_restriction_system
     (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}] : ChartRestrictionSystem O
 
 
-/-- Adapt the native pseudo-coherent/finite-Tor criterion to the exact bounded-flat affine presentation. -/
-theorem_wanted native_relative_perfect_affine_criterion (A B : CommRingCat.{u}) (α : A ⟶ B)
-    (hflat : RingHom.Flat α.hom) (K : CochainComplex (ModuleCat.{u} B) ℤ) :
-  IsCanonicalRelativePerfect α hflat K ↔ HasRelativePerfectPresentation α K
-
 /-- Both space criteria use the same native X_T object, actual chart restrictions and native A-Tor complexes. -/
 theorem_wanted native_space_relative_perfect_criterion
     (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}]
