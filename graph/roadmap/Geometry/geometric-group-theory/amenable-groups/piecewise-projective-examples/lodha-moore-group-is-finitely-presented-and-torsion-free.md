@@ -19,10 +19,12 @@ The Lodha-Moore group $G_0 = \langle a, b, c \rangle$ admits a finite presentati
 - [Lodha-Moore group of piecewise projective homeomorphisms](lodha-moore-piecewise-projective-group.md)
 - [Monod's piecewise projective groups contain no non-abelian free subgroup](monod-piecewise-projective-groups-have-no-free-subgroups.md)
 - [Thompson's group $F$ by its standard presentation](../../branch-and-thompson-groups/thompson-s-group-f/thompson-f.md)
+- [Depth expansion of a localized Lodha-Moore generator](lodha-moore-localized-generator-depth-expansion.md)
 
 ## Expansion
 
-Split out: (1) conjugation via the Minkowski / continued-fraction homeomorphism $\Phi \colon 2^{\mathbb{N}} \to [0, \infty]$ identifying $\langle a, b \rangle$ with Thompson's group $F$ (sending $a, b$ to the standard binary-tree generators $x, x_1$) and $c$ with $y_{10}$ (Lodha–Moore Proposition 3.1); (2) the infinite presentation $R_0$ on generators $X \cup Y_0$ indexed by finite binary strings and reduction of $R_0$ to $9$ relations in $a, b, c$ (Lodha–Moore Section 3); (3) rewriting every $S_0$-word to a sufficiently expanded standard form and showing every nontrivial expanded standard form acts nontrivially on $2^{\mathbb{N}}$, proving sufficiency of the relations (Lodha–Moore Theorem 3.3 and Section 5, Lemmas 5.2–5.11); and (4) torsion-freeness from $G_0 \le \mathrm{Homeo}^+(\mathbb{R})$ and absence of $F_2$ from Monod's Theorem 2.
+
+Use the continued-fraction intertwining identities of Proposition 3.1 to identify $a,b,c$ with $x,x_1,y_{10}$, and develop the reduction of $R_0$ to nine relations. The depth-expansion lemma handles a single letter $y_s^{\pm1}$; the remaining standard-form steps are to expand arbitrary words and show that a sufficiently expanded word with a nonempty $Y_0$-part cannot represent an element of Thompson's group $F$. Explain torsion-freeness from the action by increasing homeomorphisms of the real line and apply the linked theorem of Monod to rule out $F_2$.
 
 ## Sources
 
