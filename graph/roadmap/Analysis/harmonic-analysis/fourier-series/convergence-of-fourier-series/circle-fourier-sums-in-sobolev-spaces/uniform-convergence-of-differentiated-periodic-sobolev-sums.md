@@ -17,7 +17,7 @@ converge uniformly as $N\to\infty$. Here the factor is one for $q=0$. The limits
 
 - [Bounded test criterion for a weak derivative on the circle](bounded-test-criterion-for-a-weak-derivative-on-the-circle.md): identifies the weak derivative tested by the trigonometric polynomials.
 - [Interchange of limits and derivatives at interior points](../../../../real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): apply on intervals to the real and imaginary parts of the symmetric partial sums.
-- [Uniform truncation error for periodic Sobolev data](uniform-truncation-error-for-periodic-sobolev-data.md): apply Lemma 7.8 at the remaining order $s-q>1/2$ to the Fourier coefficients of the $q$th derivative.
+- [Uniform truncation error for periodic Sobolev data](periodic-sobolev-fourier-sums-in-the-uniform-norm.md): apply Lemma 7.8 at the remaining order $s-q>1/2$ to the Fourier coefficients of the $q$th derivative.
 
 ## Sources
 
