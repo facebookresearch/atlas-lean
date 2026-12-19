@@ -27,3 +27,6 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [Weil–Petersson volumes of bordered hyperbolic surfaces and Mirzakhani's recursion](weil-petersson-volumes-and-mirzakhani-recursion.md)
 - [Hirota bilinear equations for KdV $\tau$-functions](hirota-bilinear-equations-for-kdv-tau-function.md)
 - [Explicit genus-$1$ and genus-$2$ descendant formulas from the string, dilaton, and KdV equations](intersection-numbers-in-genus-one-and-two.md)
+- [Strebel differentials with prescribed perimeters](strebel-differentials-with-prescribed-perimeters.md)
+- [The critical ribbon graph and its face perimeters](strebel-critical-graph-and-face-perimeters.md)
+- [Reconstructing a Strebel surface from a metric ribbon graph](strebel-surface-from-metric-ribbon-graph.md)
