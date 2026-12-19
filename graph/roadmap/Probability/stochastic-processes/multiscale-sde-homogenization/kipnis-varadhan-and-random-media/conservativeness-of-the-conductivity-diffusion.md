@@ -13,7 +13,7 @@ For almost every $\omega$ the process has infinite lifetime under $P_x^\omega$ f
 ## Proof depends on
 
 - [Translation of the conductivity heat kernels](translation-of-conductivity-kernels.md)
-- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion

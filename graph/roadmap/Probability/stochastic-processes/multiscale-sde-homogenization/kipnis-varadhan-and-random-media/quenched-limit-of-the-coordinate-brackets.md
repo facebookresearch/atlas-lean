@@ -22,8 +22,8 @@ almost surely and in $L^1$ under $P_0^\omega$.
 
 ## Proof depends on
 
-- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
-- [Scheffé's lemma](../../../../MeasureTheory/integration/scheff-s-lemma/scheffe-lemma.md)
+- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Scheffé's lemma](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/scheff-s-lemma/scheffe-lemma.md)
 - [Harmonic coordinate martingale and its bracket](harmonic-coordinate-martingale.md)
 - [Ergodicity of the medium along the conductivity diffusion](ergodicity-for-the-conductivity-diffusion.md)
 
