@@ -293,7 +293,9 @@ def oracle (a b : E → Fin n) (w : E → ℕ) (A B : Finset (Fin n))
   oracleWith (fun c s t ↦ residualCut c (edmondsKarp c s t) s) a b w A B hA hB
 
 /-- **A correct two-vertex cut oracle separates terminal sets optimally.**
-If the single contracted query returns a minimum source–sink cut, its pullback contains $A$,
+Let $A$ and $B$ be disjoint, nonempty terminal sets of vertices in a finite undirected
+multigraph with natural edge weights. Contract $A$ and $B$ onto their least vertices $s$ and
+$t$. If the single contracted query returns a minimum source–sink cut, its pullback contains $A$,
 avoids $B$, and minimizes the total weight of the labelled boundary. Correctness on unrelated
 queries is unnecessary: in particular a randomized backend's success on this input suffices.
 Weights may be zero and need not satisfy a size bound for correctness.
@@ -391,11 +393,14 @@ private theorem one_batch (F : CallCost) (calls : List (ℕ × ℕ)) :
     exact (Nat.add_le_add_left ih _).trans (F.combine ..)
 
 /-- **Total oracle time for size-bounded batches of maximum-flow queries.**
-For each fixed positive size multiplier $c$ there is a constant $K$, independent of the
-input and batch count, such that $k$ batches cost at most $K k F(n,m)$ whenever each has at
-most $cn$ vertices and $cm$ edges in total. The bound is on the sum over all individual
-queries, not their maximum. This sum also covers a linear pass over their edges. Empty
-batches and an empty schedule are allowed.
+Let the cost $F(n,m)$ of a query with $n$ vertices and $m$ edges satisfy $m \le F(n,m)$, be
+jointly superadditive, $F(n,m) + F(v,e) \le F(n+v, m+e)$, and for each positive integer $c$
+admit a constant $K_c$ with $F(cn, cm) \le K_c F(n,m)$ for all $n, m$. Then for each positive
+integer $c$ there is a constant $K$, independent of the input and batch count, such that the
+queries of $k$ batches cost at most $K k F(n,m)$ in total whenever each batch has at most $cn$
+vertices and $cm$ edges in total, and this total is at least the total number of edges. The
+bound is on the sum over all individual queries, not their maximum. Empty batches and an empty
+schedule are allowed.
 
 Source: Li and Panigrahi, [proof of Theorem 2.2, pp. 8–9](https://arxiv.org/pdf/2111.02008v2#page=9),
 for batching disjoint isolating-cut instances. This inequality for arbitrary query sizes and
