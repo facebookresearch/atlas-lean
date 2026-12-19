@@ -14,7 +14,7 @@ That is, given $W = j$ the triple $(c_j, c_k, Y)$ has the law of $(X, \bar X, Y)
 
 ## Remarks
 
-The source's claims beyond the statement above. The lecture notes: "in Theorem 15.1 and Theorem 15.2 we only need the random codewords to be pairwise independent" (note after Theorem 15.2, p. 158). The book: "DT bound and Shannon's bound both hold without change if we generate $\{c_i\}$ by any other (non-iid) procedure with a prescribed marginal and pairwise independent codewords" (Section 18.3, p. 357 of the copy read).
+The source's claims beyond the statement above. The lecture notes observe that, for Theorems 15.1 and 15.2, it suffices that the random codewords be pairwise independent (note after Theorem 15.2, p. 158). The book adds that the dependence-testing bound and Shannon's bound stay valid unchanged when the codewords $\{c_i\}$ are drawn by any other procedure, not necessarily i.i.d., that gives them the prescribed marginal and makes them pairwise independent (Section 18.3, p. 357 of the copy read).
 
 ## Depends on
 

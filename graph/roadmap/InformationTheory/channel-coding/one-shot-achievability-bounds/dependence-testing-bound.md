@@ -12,7 +12,7 @@ The page assumes $M \ge 2$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "Theorem 17 is, in fact, equivalent to the following result. Theorem 18: For any distribution $P_X$ on $\mathsf A$, there exists a code with $M$ codewords and average probability of error not exceeding $\epsilon \le \mathbb P\big[i(X; Y) \le \log \frac{M - 1}{2}\big] + \frac{M - 1}{2} \mathbb P\big[i(X; \bar Y) > \log \frac{M - 1}{2}\big]$ where $P_{XY\bar Y}(a, b, c) = P_X(a) P_{Y \mid X}(b \mid a) P_Y(c)$" (Section III-C, (70), p. 16 of the copy read), and "We refer to the bound in Theorems 17 and 18 as the dependence testing bound because the right side of (70) is equal to $\frac{M + 1}{2}$ times the Bayesian minimal error probability of a binary hypothesis test of dependence" (Remark 5, pp. 17–18).
+The source's claims beyond the statement above. Polyanskiy, Poor and Verdú observe that their Theorem 17 is equivalent to their Theorem 18: for every input distribution $P_X$ on $\mathsf A$, some code with $M$ codewords has average error probability $\epsilon \le \mathbb P\big[i(X; Y) \le \log \frac{M - 1}{2}\big] + \frac{M - 1}{2} \mathbb P\big[i(X; \bar Y) > \log \frac{M - 1}{2}\big]$, where $\bar Y$ has law $P_Y$ and is independent of $(X, Y)$ (Section III-C, (70), p. 16 of the copy read). Their Remark 5 explains why they call the bound of Theorems 17 and 18 a dependence testing bound: $\frac{2}{M + 1}$ times the right side of (70) is the smallest error probability that a Bayesian test can reach when it decides whether a pair comes from $P_{XY}$, which has prior probability $\frac{2}{M + 1}$, or from $P_X P_Y$, which has prior probability $\frac{M - 1}{M + 1}$ (pp. 17–18).
 
 ## Depends on
 

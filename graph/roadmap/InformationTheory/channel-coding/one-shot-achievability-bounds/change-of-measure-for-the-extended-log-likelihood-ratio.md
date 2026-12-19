@@ -16,7 +16,7 @@ The page assumes that $\mu$ is σ-finite and that $h$ is measurable with values 
 
 ## Remarks
 
-The source's claims beyond the statement above. "When $P \ll Q$ it is clear that $T(x) = \log \frac{dP}{dQ}(x)$ for $P$- and $Q$-almost every $x$" (Section 14.2, p. 281 of the copy read).
+The source's claims beyond the statement above. The source observes that when $P \ll Q$ the function $T$ agrees with $\log \frac{dP}{dQ}$ at $P$-almost every and at $Q$-almost every point (Section 14.2, p. 281 of the copy read).
 
 ## Depends on
 

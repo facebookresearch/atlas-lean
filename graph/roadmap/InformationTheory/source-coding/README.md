@@ -10,7 +10,7 @@ Lossless compression of information sources by variable-length codes, including 
 - [Shannon's source coding theorem](shannon-s-source-coding-theorem/README.md)
 - [Kraft's inequality for prefix codes](kraft-mcmillan-lengths.md)
 
-- [Covering lemma](covering-lemma.md)
+- [Covering lemma](covering-lemma/README.md)
 - [Fixed-length source coding](fixed-length-source-coding/README.md)
 - [Achievability of the rate-distortion function](achievability-of-the-rate-distortion-function.md)
 - [Converse for lossy source coding](converse-for-lossy-source-coding.md)
