@@ -19,8 +19,6 @@ A sum of two units can fail to be invertible. Unit-additivity permits that failu
 
 ## Related results
 
-- [Monoid algebras as graded direct sums](https://github.com/facebookresearch/atlas-lean/blob/5bc947b5211863f265b7b36d80889d52f3c2c83e/graph/roadmap/Algebra/graded-structures/monoid-algebras-as-graded-direct-sums/README.md) and [The natural component is the image of a coefficient insertion](https://github.com/facebookresearch/atlas-lean/blob/5bc947b5211863f265b7b36d80889d52f3c2c83e/graph/roadmap/Algebra/graded-structures/monoid-algebras-as-graded-direct-sums/natural-component-at-one-exponent.md) describe the grading by basis exponents.
-- [Homogeneous products and degree-zero projection](https://github.com/facebookresearch/atlas-lean/blob/dd4aacdd89c3b2b7af097ad50994e9a4038fcf97/graph/roadmap/Algebra/graded-structures/homogeneous-products-and-degree-zero-projection/README.md) and [Additive projection onto a homogeneous component](https://github.com/facebookresearch/atlas-lean/blob/dd4aacdd89c3b2b7af097ad50994e9a4038fcf97/graph/roadmap/Algebra/graded-structures/homogeneous-products-and-degree-zero-projection/projecting-to-one-degree.md) distinguish taking a single component from a multiplicative projection onto degree zero.
 - [The augmentation ideal of a finite p-group in characteristic p is nilpotent](../../../RepresentationTheory/representations-of-groups/modular-representations-of-finite-groups/augmentation-ideal-of-a-p-group-is-nilpotent.md) is a different, stronger nilpotence statement with a **finite** group and field coefficients. The criterion here does not assume a finite group.
 
 ## Sources

@@ -25,11 +25,6 @@ The exponent here may depend on $g$. The computation is in $B[G]$, of characteri
 
 The missing proof input for the basis-difference identity in Epstein–Shapiro, Theorem 3.6 (p. 10), is the iterated Frobenius power identity in characteristic $p$, not a nilpotent power of the whole augmentation ideal.
 
-## Related results
-
-- [Frobenius powers of sums of commuting elements](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/powers-of-commuting-sums.md)
-- [The natural component is the image of a coefficient insertion](https://github.com/facebookresearch/atlas-lean/blob/5bc947b5211863f265b7b36d80889d52f3c2c83e/graph/roadmap/Algebra/graded-structures/monoid-algebras-as-graded-direct-sums/natural-component-at-one-exponent.md)
-
 ## Sources
 
 - N. Epstein and J. Shapiro, [*Rings where a non-nilpotent sum of units is a unit*](https://arxiv.org/pdf/2307.11036v6), Journal of Algebra 672 (2025), 120–144; arXiv:2307.11036v6, proof of Theorem 3.6, final paragraph on p. 10, for the characteristic-$p$ calculation on the basis differences.

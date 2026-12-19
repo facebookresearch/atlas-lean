@@ -29,10 +29,6 @@ In the second case the identity has order $1=p^0$. The power of $p$ bounding the
 
 The remaining necessity input is the positivity criterion for the torsion-free quotient in Epstein–Shapiro, Proposition 3.4 (p. 9) and Theorem 3.6 (p. 10); the prime-order obstruction alone does not exclude infinite order.
 
-## Related results
-
-- [Monoid algebras as graded direct sums](https://github.com/facebookresearch/atlas-lean/blob/5bc947b5211863f265b7b36d80889d52f3c2c83e/graph/roadmap/Algebra/graded-structures/monoid-algebras-as-graded-direct-sums/README.md)
-
 ## Sources
 
 - N. Epstein and J. Shapiro, [*Rings where a non-nilpotent sum of units is a unit*](https://arxiv.org/pdf/2307.11036v6), Journal of Algebra 672 (2025), 120–144; arXiv:2307.11036v6, Corollary 3.7, p. 11; Theorem 3.6 and proof, p. 10, and Definition 3.1, p. 8, for the group specialization and the elementwise torsion convention.

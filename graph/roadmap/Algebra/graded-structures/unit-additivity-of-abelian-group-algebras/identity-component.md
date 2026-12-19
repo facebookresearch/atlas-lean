@@ -1,6 +1,6 @@
 # Unit-additivity descends to the identity component
 
-Let a commutative monoid $M$ with identity $1_M$ grade a commutative ring with identity: its additive group decomposes as $R=\bigoplus_{a\in M}R_a$ and $R_aR_b\subseteq R_{ab}$. If $R$ is unit-additive, its subring $R_{1_M}$ is unit-additive. In particular, for the natural grading of a group algebra $A[G]$ of an abelian group over a commutative coefficient ring, this component is the copy of $A$ supported at the identity of $G$.
+Let a cancellative commutative monoid $M$ with identity $1_M$ grade a commutative ring with identity: its additive group decomposes as $R=\bigoplus_{a\in M}R_a$ and $R_aR_b\subseteq R_{ab}$. Cancellation makes $R_{1_M}$ a subring of $R$ containing its identity. If $R$ is unit-additive, so is $R_{1_M}$. In particular, for the natural grading of a group algebra $A[G]$ of an abelian group over a commutative coefficient ring, this component is the copy of $A$ supported at the identity of $G$.
 
 ## Depends on
 
@@ -16,13 +16,6 @@ Let a commutative monoid $M$ with identity $1_M$ grade a commutative ring with i
 ## Expansion
 
 For the descent implication of Epstein–Shapiro, Proposition 3.2 (p. 8), the needed component rule is that multiplication by an identity-degree element preserves each degree; multiplicativity of the projection is not needed.
-
-## Related results
-
-- [Monoid algebras as graded direct sums](https://github.com/facebookresearch/atlas-lean/blob/5bc947b5211863f265b7b36d80889d52f3c2c83e/graph/roadmap/Algebra/graded-structures/monoid-algebras-as-graded-direct-sums/README.md)
-- [The natural component is the image of a coefficient insertion](https://github.com/facebookresearch/atlas-lean/blob/5bc947b5211863f265b7b36d80889d52f3c2c83e/graph/roadmap/Algebra/graded-structures/monoid-algebras-as-graded-direct-sums/natural-component-at-one-exponent.md)
-- [Additive projection onto a homogeneous component](https://github.com/facebookresearch/atlas-lean/blob/dd4aacdd89c3b2b7af097ad50994e9a4038fcf97/graph/roadmap/Algebra/graded-structures/homogeneous-products-and-degree-zero-projection/projecting-to-one-degree.md)
-- [Homogeneous products and degree-zero projection](https://github.com/facebookresearch/atlas-lean/blob/dd4aacdd89c3b2b7af097ad50994e9a4038fcf97/graph/roadmap/Algebra/graded-structures/homogeneous-products-and-degree-zero-projection/README.md)
 
 ## Sources
 
