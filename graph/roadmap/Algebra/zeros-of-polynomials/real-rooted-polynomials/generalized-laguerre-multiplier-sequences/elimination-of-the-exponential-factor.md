@@ -14,12 +14,12 @@ Let $\alpha>-1$ be real. From a real sequence $(a_k)_{k\ge0}$ form the binomial 
 
 - [Confinement of the zeros of the weighted series](zeros-of-the-weighted-series.md)
 - [The first two coefficients in the polynomial variable](two-coefficients-of-the-symbol.md)
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/finite-zeros-in-ball-of-not-identically.md), on a disc containing the closed interval.
+- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md), on a disc containing the closed interval.
 - [Identity theorem for analytic functions](../../../../Analysis/complex-analysis/cauchy-theory/identity-theorem-for-analytic-functions.md)
 - [Hurwitz’s theorem on zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/normal-families/hurwitz-zero-count.md), for the specialization of the linear truncation at $x=i$.
 - [The Hermite–Biehler test for proper position](hermite-biehler-for-proper-position.md), for the interlacing degree bound.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Modulus of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Modulus of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
 
 ## Expansion
 

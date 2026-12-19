@@ -20,7 +20,7 @@ $$
 - [Cauchy's estimate for derivatives](../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/cauchy-estimate-for-derivatives.md), to pass the inequality for logarithmic derivatives from real-rooted polynomials to their limit.
 - [Real-rooted polynomials](../is-real-rooted.md)
 - [Nonconstant complex polynomials have a root](../roots-ne-zero-of-nat-degree-pos.md)
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/finite-zeros-in-ball-of-not-identically.md), for the isolated zero at the midpoint when present.
+- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md), for the isolated zero at the midpoint when present.
 - [Binomial inversion](../../../../Combinatorics/stirling-bell-eulerian/bernoulli-euler-genocchi/carlitz-q-bernoulli-polynomials/binomial-inversion-iff.md), to exclude an identically zero series.
 
 ## Sources

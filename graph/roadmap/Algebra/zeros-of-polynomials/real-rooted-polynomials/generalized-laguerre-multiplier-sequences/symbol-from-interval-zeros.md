@@ -21,14 +21,14 @@ A nonzero constant $p$ is allowed. There is no monicity requirement.
 
 - [The Laguerre symbol in terms of formal derivatives](derivatives-in-the-laguerre-symbol.md)
 - [Nonconstant complex polynomials have a root](../roots-ne-zero-of-nat-degree-pos.md)
-- [Four criteria for an algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md), over the complex numbers.
+- [Four criteria for an algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md), over the complex numbers.
 - [Binomial inversion](../../../../Combinatorics/stirling-bell-eulerian/bernoulli-euler-genocchi/carlitz-q-bernoulli-polynomials/binomial-inversion-iff.md), for nonvanishing of the series.
 - [The polynomial shift is the Taylor shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md)
 - [Comparing repeated ordinary differentiation with a Hasse derivative](../../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
 - [The stable factor associated with an interval zero](stable-factor-for-an-interval-zero.md)
 - [Laguerre’s reciprocal rising products as multipliers](reciprocal-rising-products.md)
 - [Acting on one variable by a nonnegative multiplier sequence](nonnegative-multipliers-in-one-variable.md), acting on the polynomial factor in the first variable.
-- [Compound-interest limit for the exponential in a Banach algebra](../../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-smul-pow.md), for the exponential factor, on compact sets with the supremum norm.
+- [Compound-interest limit for the exponential in a Banach algebra](../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-smul-pow.md), for the exponential factor, on compact sets with the supremum norm.
 - [Stable polynomials](../../stable-polynomials/is-stable.md), for products of the factors.
 
 ## Sources

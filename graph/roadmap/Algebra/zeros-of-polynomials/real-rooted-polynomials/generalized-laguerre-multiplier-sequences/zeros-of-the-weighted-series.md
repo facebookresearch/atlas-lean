@@ -16,7 +16,7 @@ Let $\alpha>-1$ be real. From a real sequence $(a_k)_{k\ge0}$ form the binomial 
 - [The first two coefficients in the polynomial variable](two-coefficients-of-the-symbol.md), for the unreflected inequality.
 - [Hurwitz’s theorem on zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/normal-families/hurwitz-zero-count.md), to exclude nonreal zeros of a nonzero limit.
 - [Binomial inversion](../../../../Combinatorics/stirling-bell-eulerian/bernoulli-euler-genocchi/carlitz-q-bernoulli-polynomials/binomial-inversion-iff.md), to exclude an identically zero series.
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/finite-zeros-in-ball-of-not-identically.md), for isolation of the zeros.
+- [A holomorphic function not identically zero has finitely many zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md), for isolation of the zeros.
 
 ## Sources
 
