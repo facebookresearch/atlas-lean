@@ -64,6 +64,12 @@ linked below.
   quotient by a finite locally free group scheme (van der Geer–Moonen, Proposition (7.4), which is
   stated over a base), the core of the identification $\operatorname{Ker}(\hat f) \cong
   \operatorname{Ker}(f)^D$
+- [Smoothness of the torsion Picard functor of an abelian scheme](smoothness-of-the-torsion-picard-functor.md)
+- [Torsion-freeness of the Néron–Severi group of an abelian variety](torsion-freeness-of-the-neron-severi-group.md)
+
+## Expansion
+
+The construction uses two separate inputs: smoothness of the relative torsion Picard functor, and its equality with the identity-component functor by torsion-freeness of the Néron–Severi groups of the geometric fibres. The remaining step is to separate the general-base dual-isogeny theorem: the dual map is an isogeny and its kernel is the Cartier dual of the original kernel.
 
 ## Sources
 
