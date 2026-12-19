@@ -66,9 +66,13 @@ theorem criterion (g : I → V) (S : Finset I) (i : I) :
     exact ⟨f,0,fun j hj ↦ inc (subset_span ⟨j,hj,rfl⟩),nz⟩
 
 open Classical in
-/-- **Exact rank increment on revealing one coordinate.** In a finite-dimensional space over
-a field the new visible rank grows by one exactly for an ambiguous symbol. An already visible
-symbol, a repeated column, or a zero column makes no extra contribution.
+/-- **Exact rank increment on revealing one coordinate.** Let $g$ be a family of generator
+columns in a finite-dimensional space over a field, $S$ a finite revealed set and $i$ a
+coordinate. The rank of the columns indexed by $S\cup\{i\}$ is the rank of the columns
+indexed by $S$, plus one if $g_i$ lies outside the span of the columns indexed by $S$ (by
+`criterion`, exactly when symbol $i$ is ambiguous given $S$), and plus zero otherwise. So a
+zero column, or a copy of a column already revealed, adds zero, while the first revealed copy
+of a nonzero column outside the current span adds one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.4(2)–(4), pp. 160–161. The exact one-symbol rank increment is derived here; it is
@@ -124,12 +128,16 @@ theorem area (g : I → V) (S : Finset I) (L : List I) :
 
 
 open Classical in
-/-- **Area across reveal levels.** For $n$ generator columns in a finite-dimensional space
-over a field, order the coordinates by any finite distribution on permutations. At level $j$,
-observe its first $j$ coordinates, then ask whether the symbol at position $j$ is still
-ambiguous. The sum of these $n$ probabilities equals the full column rank. Uniform permutations
-give the discrete erasure-area identity, but independence and uniformity of the order are not
-needed. For signed weights the same algebra uses only their unit sum.
+/-- **Area across reveal levels.** Let $g$ be $n$ generator columns in a finite-dimensional
+space over a field, let $o_r$, for $r$ in a finite index set, be orders (permutations) of the
+$n$ coordinates, and let $p_r$ be rational weights with $\sum_r p_r=1$; the weights need not
+be nonnegative. For each zero-based level $j<n$, reveal the $j$ coordinates
+$o_r(0),\dots,o_r(j-1)$ preceding the target $o_r(j)$ (the target itself is not revealed),
+and let $a_j$ be the total weight of the $r$ for which symbol $o_r(j)$ is ambiguous given
+them. Then $a_0+\dots+a_{n-1}$ equals the rank of all $n$ columns. When the weights are
+nonnegative, $a_j$ is the probability that the target at level $j$ is ambiguous; for instance,
+for the uniform distribution on all orders and $n>0$, the sum of these probabilities is the
+rank and their mean is the rank divided by $n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.4(2)–(4), pp. 160–161. The source asks about a systematic projection. The
