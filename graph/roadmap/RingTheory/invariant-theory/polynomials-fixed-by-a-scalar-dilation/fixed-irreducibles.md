@@ -15,7 +15,7 @@ Here $d$ ranges over positive divisors of $m$ coprime to $k$, $\varphi$ denotes 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Irreducible elements in a monoid](../../../Algebra/divisibility-and-gcd/irreducible-elements.md)
 - [Euler's totient function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
-- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+- [Möbius function](../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 
 ## Proof depends on
 

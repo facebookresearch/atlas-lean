@@ -5,7 +5,7 @@ Let $T$ be a bounded self-adjoint operator on $L^2(\mathbb R^n)$ that maps real 
 ## Depends on
 
 - [Preserving and improving positivity in $L^2$](preserving-and-improving-positivity-in-l2.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 
