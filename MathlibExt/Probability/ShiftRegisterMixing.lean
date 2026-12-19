@@ -10,8 +10,9 @@ module
 
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
-import Mathlib.Analysis.Convex.Mul
-import Mathlib.Analysis.Convex.Jensen
+public import MathlibExt.Probability.MarkovMixing
+import Mathlib.Analysis.Convex.Birkhoff
+import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Tactic
 
 /-!
@@ -88,10 +89,11 @@ private lemma once (f : (Fin n → A) → ℝ) (x : Fin n → A) :
   rw [sum_comm]; simp
 
 omit [Nonempty A] in
-/-- **Powers average over actual input streams.** For any real observable on length-$n$ words
-over a finite nonempty alphabet with decidable equality, any start $x$ and $t≥0$, the ordinary
-matrix power averages that observable over all $q^t$ ordered input streams. No power law for
-the terminal distribution is assumed.
+/-- **Matrix powers sum an observable over input streams.** Let $A$ be a finite alphabet of size
+$q$ with decidable equality (it may be empty), $P$ the one-step kernel on length-$n$ words, $f$
+a real observable on those words, $x$ a start and $t \ge 0$. Then $(P^t f)(x)$ equals the sum of
+$f(\mathrm{run}(x, w))$ over all ordered input words $w \in A^t$, divided by $q^t$ (with
+division by zero read as zero). The probabilistic reading is in `row_law`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Theorem 4.6, p. 85, provides the general spectral-walk context. This exact path evaluation
@@ -108,18 +110,21 @@ theorem action (f : (Fin n → A) → ℝ) (x : Fin n → A) (t : ℕ) :
     simp only [Fin.snocEquiv, Equiv.coe_fn_mk, snoc, ← sum_div, div_div, pow_succ]; ring
 
 /-- **Reachable cylinder.** On finite words over a finite alphabet with decidable equality,
-the candidate endpoints from $x$ at time $t$ are obtained by varying the last $\min(t,n)$
-symbols. The membership criterion below identifies the fixed prefix with the old suffix.
+the cylinder of $x$ at time $t$ is the set of words $\mathrm{run}(x, w)$ for all input words
+$w$ of length $\min(t,n)$, that is, the words obtained from $x$ by shifting and filling the last
+$\min(t,n)$ symbols freely.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.1, Definition 4.7, p. 85, defines the positive support. The concrete finite cylinder is
-identified with that support here. -/
+§4.1, Definition 4.7, p. 85, defines the positive support. For a nonempty alphabet, `row_law`
+identifies this cylinder with that support. -/
 @[expose] def cylinder (x : Fin n → A) (t : ℕ) := univ.image (run x (t := min t n))
 
 omit [Nonempty A] in
-/-- **Suffix-prefix compatibility and exact support size.** For finite words on a finite
-nonempty alphabet with decidable equality, an endpoint $y$ belongs to the cylinder exactly
-when $y_i=x_{i+t}$ wherever $i+t<n$; its cardinality is $q^{\min(t,n)}$ for every $t≥0$.
+/-- **Suffix-prefix compatibility and cylinder size.** For a finite alphabet of size $q$ with
+decidable equality (it may be empty), a length-$n$ word $y$ belongs to the cylinder of $x$ at time
+$t$ exactly when $y_i=x_{i+t}$ for every $i$ with $i+t<n$, and the cylinder has $q^{\min(t,n)}$
+elements, for every $t≥0$. This is a counting statement only; its link with transition
+probabilities is `row_law`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.7 and Lemma 4.8, pp. 85–86, concern support and collision. The suffix
@@ -169,9 +174,11 @@ private lemma sat (x y : Fin n → A) (s : ℕ) :
   rw [tot]; field_simp [(qpos A).ne']
 
 /-- **Exact row law at every time.** For every length $n$, time $t$, and register start $x$
-over a finite nonempty alphabet with decidable equality, the row at $t$ is uniform on its
-compatible suffix-prefix cylinder: mass $q^{-\min(t,n)}$ there and zero elsewhere. Thus the
-$n$th power already has all rows uniform, including on the unique empty word at $n=0$.
+over a finite nonempty alphabet of size $q$ with decidable equality, the entry $(P^t)_{x,y}$ is
+$q^{-\min(t,n)}$ if $y$ lies in the cylinder of $x$ at time $t$ and $0$ otherwise. By `action`,
+this row is the law of the register started at $x$ after $t$ independent uniform letters, so
+that law is uniform on the cylinder; in particular every row of $P^t$ is uniform for $t \ge n$,
+including on the unique empty word at $n=0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.7 and Lemma 4.8, pp. 85–86, give general support and collision notions; this
@@ -185,8 +192,8 @@ theorem row_law (x y : Fin n → A) (t : ℕ) : (kernel A n ^ t) x y =
 
 /-- **Exact collision and total-variation profiles.** For a length-$n$ shift register over a
 finite nonempty alphabet of size $q$ with decidable equality, put $m=\min(t,n)$. From every
-point start the collision probability after $t$ steps is $1/q^m$, and total variation distance
-to uniform is $1-q^m/q^n$, with total variation defined by half the counting $ℓ^1$ distance.
+point start the collision probability after $t$ steps is $1/q^m$, and the total variation
+distance `MarkovMixing.tvDist` from the time-$t$ row to the uniform law is $1-q^m/q^n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Definition 4.7 and Lemma 4.8, pp. 85–86, define collision probability and characterize
@@ -194,7 +201,7 @@ equality in the support bound. The time-dependent collision and variation formul
 concrete register are obtained here. -/
 theorem profiles (x : Fin n → A) (t : ℕ) : let k := (Fintype.card A : ℝ) ^ (min t n)
     let N := (Fintype.card A : ℝ) ^ n; let p := (kernel A n ^ t) x
-    (∑ y, p y ^ 2) = k⁻¹ ∧ (∑ y, |p y - N⁻¹|) / 2 = 1 - k / N := by
+    (∑ y, p y ^ 2) = k⁻¹ ∧ MarkovMixing.tvDist p (fun _ ↦ N⁻¹) = 1 - k / N := by
   intro k N p; let S := cylinder A x t
   have cc : (S.card : ℝ) = k := by dsimp [S, k]; exact_mod_cast (support A x x t).2
   have tot : (Fintype.card (Fin n → A) : ℝ) = N := by simp [N]
@@ -206,7 +213,7 @@ theorem profiles (x : Fin n → A) (t : ℕ) : let k := (Fintype.card A : ℝ) ^
   constructor
   · rw [← sum_add_sum_compl S]; simp +contextual [on, off, cc]
     field_simp
-  · rw [← sum_add_sum_compl S]
+  · rw [MarkovMixing.tvDist_eq_sum_abs_sub_div_two, ← sum_add_sum_compl S]
     simp +contextual [on, off, cc, co, abs_of_nonneg (inv_nonneg.mpr hN.le),
       abs_of_nonneg (sub_nonneg.mpr ((inv_le_inv₀ hN hk).mpr bound))]
     field_simp; ring
@@ -289,6 +296,7 @@ theorem witness (a b : A) (hab : a ≠ b) (ht : t < n) :
     exact (coord A (⟨t, ht⟩ : Fin n) (fun z ↦ g z * g z)).trans
       (coord A (⟨0, by omega⟩ : Fin n) _).symm
 
+open scoped Matrix.Norms.L2Operator in
 omit [Nonempty A] in
 /-- **Least centered singular bound for every matrix power.** On length-$n$ words over a
 finite alphabet with at least two letters and decidable equality, the smallest nonnegative
@@ -303,13 +311,12 @@ theorem optimal [Nontrivial A] (n t : ℕ) :
   split_ifs with ht
   · have ds := (doublyStochastic ℝ _).pow_mem (stochastic A n) t
     refine ⟨⟨zero_le_one, fun x _ ↦ ?_⟩, ?_⟩
-    · have h i := (Even.convexOn_pow (𝕜 := ℝ) even_two).map_sum_le (p := x)
-          (fun j _ ↦ ds.1 i j) (sum_row_of_mem_doublyStochastic ds i) (fun _ _ ↦ Set.mem_univ _)
-      have e := sum_le_sum (s := univ) fun i _ ↦ h i
-      simp only [smul_eq_mul] at e
-      rw [sum_comm (f := fun i j ↦ (kernel A n ^ t) i j * x j ^ 2)] at e
-      simpa only [dotProduct, mulVec, ← sum_mul, sum_col_of_mem_doublyStochastic ds,
-        one_mul, one_pow, sq] using e
+    · have h := Matrix.l2_opNorm_mulVec (kernel A n ^ t) ((EuclideanSpace.equiv _ ℝ).symm x)
+      have h' := h.trans (mul_le_of_le_one_left (norm_nonneg _)
+        (Matrix.l2_opNorm_le_one_of_mem_doublyStochastic ds))
+      have sq := pow_le_pow_left₀ (norm_nonneg _) h' 2
+      rw [EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq] at sq
+      simpa [dotProduct, pow_two] using sq
     · intro l hl; obtain ⟨a, b, hab⟩ := exists_pair_ne A
       obtain ⟨hm, pos, _, eq⟩ := witness A a b hab ht
       have z := hl.2 _ hm; rw [eq] at z
