@@ -36,6 +36,7 @@ Local nilpotence means that repeated differentiation stops on each individual el
 ## Related results
 
 For the ambient Leibniz identity, see [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md).
+- [A unit derivative forces uniqueness of polynomial expressions](unit-derivative-polynomial-uniqueness.md)
 - [Intersections of kernels of locally nilpotent derivations are factorially closed](intersections-of-locally-nilpotent-kernels.md)
 
 ## Sources
