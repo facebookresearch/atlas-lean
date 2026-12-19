@@ -51,3 +51,5 @@ Relations between formal theories and their structures: first-order languages of
 - [Undecidable theories](undecidable-theories/README.md)
 - [Computable structure theory](computable-structure-theory/README.md)
 - [Categoricity, stability and Morley's theorem](categoricity-and-stability/README.md)
+- [Artin–Schreier criterion for Laurent series exponents](artin-schreier-criterion-for-laurent-series-exponents.md)
+- [Existential undecidability for Laurent series fields with a named generator and subgroup](existential-undecidability-of-cyclic-laurent-series-expansions.md)
