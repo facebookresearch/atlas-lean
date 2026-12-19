@@ -270,17 +270,20 @@ private lemma cut (g : Fin 6) :
 length $g\ge1$ is an integer function $\phi$ on $0,\ldots,g$ starting at zero whose
 successive increments are zero or one. Put $f=\max\{i:\phi(i)=i\}$, $a=g-\phi(g)$, and
 $C=g(g+1)/2-\sum_{i=1}^g\phi(i)$. For fixed $f<g$, let $m=g-f$ and $1\le a\le m$. The
-codimension enumerator is
-$$\sum_{\phi\text{ with } f,a}T^{C}=T^{m+a(a-1)/2}{m-1\brack a-1}_T.$$
-Here ${n\brack r}_T$ is the Gaussian binomial polynomial, determined by ${n\brack0}_T=1$,
-zero for $r>n$, and ${n\brack r}_T={n-1\brack r}_T+T^{n-r}{n-1\brack r-1}_T$ for $1\le r\le
-n$. The ordinary sequence alone has $f=g$, $a=C=0$.
+codimension enumerator satisfies, for every natural number $T$,
 
-Every integer from $m+a(a-1)/2$ to $m+(a-1)(2m-a)/2$ occurs; each endpoint is attained once.
-The multiplicities at $C$ and $(a+1)m-C$ agree. With $f=0$ and $C\le2g-2$, the counts for
+$$\sum_{\phi\text{ with } f,a}T^{C}=T^{m+a(a-1)/2}{m-1\brack a-1}_T.$$
+
+Here ${n\brack r}_T$ is the Gaussian binomial coefficient at $T$, determined by ${n\brack0}_T=1$,
+zero for $r>n$, and ${n\brack r}_T={n-1\brack r}_T+T^{n-r}{n-1\brack r-1}_T$ for $1\le r\le
+n$. The ordinary sequence $\phi(i)=i$ has $C=0$.
+
+The values of $C$ that occur are exactly the integers from $m+a(a-1)/2$ to $m+(a-1)(2m-a)/2$;
+each endpoint is attained once. For every integer $c$ in this range, the numbers of sequences
+with $C=c$ and with $C=(a+1)m-c$ agree. With $f=0$ and $C\le2g-2$, the counts for
 $g=5,6,7,8,9,10$ are respectively $5,7,10,14,19,25$.
 
-Source: Valentijn Karemaker, [Geometry and arithmetic of moduli spaces of abelian varieties in positive characteristic](https://swc-math.github.io/aws/2024/2024KaremakerNotes.pdf#page=20), §2.4, Definition 2.46 and Theorem 2.51(1),(5),(6), pp. 18–20. The refined enumerator, its support and cutoff counts are derived here.
+Source: Valentijn Karemaker, [Geometry and arithmetic of moduli spaces of abelian varieties in positive characteristic](https://swc-math.github.io/aws/2024/2024KaremakerNotes.pdf#page=20), §2.4, Definition 2.46 and Theorem 2.51(1),(5),(6), pp. 18–20. The refined enumerator, its support, its symmetry, the endpoint multiplicities and the cutoff counts are derived here.
 -/
 public theorem joint_codimension_enumerator_for_elementary_ekedahl_oort_sequences
     (f r s : ℕ) :
