@@ -22,6 +22,13 @@ import Mathlib.Tactic.Linarith
 The compiled program has a fixed directory independent of the input length. Each outer read
 starts a fresh evaluation of the inner reader at the requested address. The return continuation
 has only three cases: zero, one and end-of-word. No intermediate output tape is allocated.
+When the requested address is at most polynomial in the input length, `counter_fits` bounds the
+binary width of each counter by a logarithm of the input length.
+
+All results here concern the register model `Implicit`. This file proves no relation between
+`Implicit` and the multi-tape classes `LogSpace`, `LogSpaceComputable` and `LogSpaceRed` of
+`CSLibExt/Computability/Complexity/Classes.lean`. Arora–Barak's Lemma 4.15 for those classes is
+stated, without proof, in `WantedExt/Complexity/KeyTheorems/LogSpaceReductionWanted.lean`.
 -/
 
 @[expose] public section
@@ -69,13 +76,12 @@ inductive Instr (Q R : Type) where
 /-- **A uniform finite reader directory.**
 One start label and one instruction for each control label specify a program. In the space
 statements both the label set $Q$ and register set $R$ are finite and fixed across input lengths.
-To request output position $j$, all counters start at $j$; positions are zero-based.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.4, Definition 4.14 and Lemma 4.15, pp. 84–85,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The book uses a work tape to answer bit and length queries. The fixed register directory,
-numerical address convention and initial register assignment are defined here. -/
+The book uses a work tape to answer bit and length queries. The fixed register directory is
+defined here. -/
 structure Reader (Q R : Type) where
   start : Q
   code : Q → Instr Q R
@@ -193,12 +199,12 @@ private theorem simulate {F : Reader P R} {G : Reader Q S} {x y B D q v out}
 A bit-string function has polynomial output length and one fixed finite reader for every input
 and output address. On a word $x$ and zero-based address $j$, the reader must return exactly
 the addressed bit, or end-of-word. All counters, including input addresses, stay below or equal
-to $(|x|+j+2)^a$ for a fixed exponent. Thus polynomially bounded addresses require only
-logarithmically many bits per counter. The numerical address is supplied in the initial bank.
+to $(|x|+j+2)^a$ for a fixed exponent. The run starts at the reader's start label with every
+counter equal to $j$.
 
-Source: register version of Arora–Barak, 8 January 2007 web draft, Definition 4.14, p. 84,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The book uses binary-string TM queries
-for bit and length predicates; this definition uses a single three-valued indexed reply. -/
+Source: defined here, after the bit and length queries of Arora–Barak, 8 January 2007 web
+draft, Definition 4.14, p. 84, <https://theory.cs.princeton.edu/complexity/book.pdf>, which are
+answered by logarithmic-space Turing machines rather than by this register model. -/
 def Implicit (f : List Bool → List Bool) : Prop :=
   (∃ a : ℕ, ∀ x, (f x).length ≤ (x.length+2)^a) ∧
   ∃ (P R : Type) (_ : Finite P) (_ : Finite R) (M : Reader P R) (a : ℕ), ∀ x j,
@@ -212,15 +218,13 @@ private theorem absorb {N u v a b : ℕ} (hn : 2 ≤ N) (hu : u ≤ N ^ a) (hv :
   have h2 := Nat.pow_le_pow_right h (show b ≤ a+b by omega)
   rw [pow_succ]; nlinarith [Nat.mul_le_mul_left (N^(a+b)) hn]
 
-/-- **Implicit readers are closed under composition without buffering the intermediate word.**
-For polynomial-length functions $f,g$ with uniform bounded-counter readers, the composite
-$g\circ f$ again has such a reader. Its finite control stores a suspended return label while
-servicing a virtual input read. The proof bounds both register banks and the recomputed addresses
-on every terminating run constructed for every input, including queries past the output end.
+/-- **Implicit readers are closed under composition.**
+For functions $f,g$ satisfying `Implicit` (polynomial output length and one fixed finite reader
+with polynomially bounded counters), the composite $g\circ f$ again satisfies `Implicit`.
 
-Source: Arora–Barak, 8 January 2007 web draft, §4.4, Lemma 4.15, pp. 84–85,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the composition step in the
-specified register model, without assuming an equivalence with a tape-based complexity class. -/
+Source: derived here, adapting the proof of Arora–Barak, 8 January 2007 web draft, §4.4,
+Lemma 4.15 and Figure 4.3, pp. 84–85, <https://theory.cs.princeton.edu/complexity/book.pdf>,
+from logarithmic-space Turing machines to this register model. -/
 theorem compose_implicit {f g} (hf : Implicit f) (hg : Implicit g) : Implicit (g ∘ f) := by
   obtain ⟨⟨a,flen⟩,P,R,iP,iR,F,b,rf⟩ := hf
   obtain ⟨⟨c,glen⟩,Q,S,iQ,iS,G,d,rg⟩ := hg
@@ -255,14 +259,15 @@ theorem compose_implicit {f g} (hf : Implicit f) (hg : Implicit g) : Implicit (g
     rw [initEq] at result; exact result
 
 /-- **Transitivity and decision preimages for implicit reductions.**
-Call a reduction a polynomial-length implicitly readable map preserving membership in both
-directions. Two such reductions compose. If the target language has an implicitly readable
-one-bit characteristic word, the source has one too. Both conclusions use one fixed finite
-register directory for all words and all bit queries, including end-of-word replies.
+For predicates $A,B,C$ on bit strings, call a reduction from $A$ to $B$ a map $f$ satisfying
+`Implicit` with $A(x)\iff B(f(x))$ for every $x$. First, reductions from $A$ to $B$ and from $B$
+to $C$ give a reduction from $A$ to $C$. Second, given a reduction from $A$ to $B$ and a Boolean
+function $b$ such that $x\mapsto[b(x)]$ satisfies `Implicit` and $B(x)\iff b(x)=\mathrm{true}$
+for every $x$, there is a Boolean function $a$ with the same two properties for $A$.
 
-Source: Arora–Barak, 8 January 2007 web draft, §4.4, Lemma 4.15(a,b), pp. 84–85,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source states logspace many-one
-transitivity and closure of L under those reductions. These are their indexed-register forms. -/
+Source: derived here, adapting the proof of Arora–Barak, 8 January 2007 web draft, §4.4,
+Lemma 4.15(a,b), pp. 84–85, <https://theory.cs.princeton.edu/complexity/book.pdf>, from
+logarithmic-space Turing machines to this register model. -/
 theorem reduction_laws (A B C : List Bool → Prop) :
     ((∃ f, Implicit f ∧ ∀ x, A x ↔ B (f x)) → (∃ g, Implicit g ∧ ∀ y, B y ↔ C (g y)) →
       ∃ h, Implicit h ∧ ∀ x, A x ↔ C (h x)) ∧
@@ -276,12 +281,9 @@ theorem reduction_laws (A B C : List Bool → Prop) :
 /-- **A digit-width budget for polynomial output addresses.**
 Suppose the input length is $n$, the requested bit address satisfies $j\le(n+2)^c$, and a
 counter is bounded by $(n+j+2)^a$. Then its value fits in
-$1+a(c+2)\lceil\log_2(n+2)\rceil$ binary bits. With a fixed number of registers this bounds
-all counter storage logarithmically, even when one reader computes another reader's input.
+$1+a(c+2)\lceil\log_2(n+2)\rceil$ binary bits.
 
-Source: explicit counter accounting for Arora–Barak, 8 January 2007 web draft, §4.4, proof of
-Lemma 4.15, pp. 84–85, <https://theory.cs.princeton.edu/complexity/book.pdf>. The source gives
-a logarithmic space order, not this numerical register-width bound. -/
+Source: derived here. -/
 theorem counter_fits {n j v a c : ℕ} (hj : j ≤ (n + 2) ^ c) (hv : v ≤ (n + j + 2) ^ a) :
     v < 2 ^ (1 + a * (c + 2) * Nat.clog 2 (n + 2)) := by
   have h := absorb (N := n+2) (u := j) (v := n+2) (a := c) (b := 1) (by omega) hj (by simp)
