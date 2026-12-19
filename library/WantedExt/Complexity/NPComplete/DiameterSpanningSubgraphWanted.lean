@@ -71,13 +71,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted diameterSpanningSubgraph_mem_NP :
     diameterSpanningSubgraphDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to DIAMETER SPANNING SUBGRAPH.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM DIAMETER SPANNING SUBGRAPH;
-Plesník (1981). -/
-public theorem_wanted satDec_polyManyOneRed_diameterSpanningSubgraph :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec diameterSpanningSubgraphDec
-
 end MetaMathlibExt.Complexity.NPComplete.DiameterSpanningSubgraph
