@@ -29,5 +29,22 @@ example : (45 : ℤ) ∈ curvatureSet ⟦seed⟧ := by
     exact ⟨s, rfl⟩
   · decide
 
+-- Infinitely many packings have at least a constant times the square root of N missing
+-- curvatures up to N.
+example : {A : PrimitiveApollonianCirclePacking |
+    Real.sqrt =O[Filter.atTop] missingCurvatures A}.Infinite := theorem_1_3
+
+-- 36 is a missing curvature of the seed packing: it is a square, and the reflected
+-- curvature 12 is congruent to it modulo 24.
+example : (36 : ℤ) ∈ missingCurvatureSet ⟦seed⟧ := by
+  refine ⟨by decide, by simpa [seed] using theorem_1_6 6, 12, ?_, by decide⟩
+  let s : TransformationGroup :=
+    ⟨S₄, Subgroup.mem_sup_left (Subgroup.subset_closure (by simp))⟩
+  simp only [curvatureSet, Set.mem_iUnion, Set.mem_range]
+  refine ⟨s • seed, ?_, 3, ?_⟩
+  · rw [MulAction.orbitRel.Quotient.orbit_mk]
+    exact ⟨s, rfl⟩
+  · decide
+
 end LocalGlobalApollonianCirclePackings
 end MathlibExt.NumberTheory.LocalGlobalApollonianCirclePackingsWanted
