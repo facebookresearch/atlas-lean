@@ -17,6 +17,8 @@ A clean decomposition writes a ring element as the sum of an invertible element 
 - [Clean decompositions relative to an ideal](relative.md)
 - [The nilradical cleanness criterion for every prime ideal to be maximal](nilradical.md)
 - [Clean decompositions relative to the Jacobson radical](jacobson.md)
+- [Local rings are clean](local-rings-are-clean.md)
+- [Local–global solvability over algebras of a clean ring](clean-ring-local-global-solvability.md)
 
 ## Sources
 
