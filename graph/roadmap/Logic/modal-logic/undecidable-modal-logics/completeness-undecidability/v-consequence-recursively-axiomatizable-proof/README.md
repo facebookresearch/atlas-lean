@@ -1,6 +1,6 @@
-# Consequence over completely additive algebras: the steps
+# Consequence over completely additive algebras: theorem and proof steps
 
-Steps realizing Holliday and Litak's argument (§6.3) that [consequence over completely additive algebras is recursively axiomatizable](../v-consequence-recursively-axiomatizable.md): translate modal formulas to universally closed equations in the first-order correspondence language of Boolean algebras with operators, reduce $\mathcal V$-consequence to first-order semantic consequence over the finite theory of $\mathcal V$-BAOs, and apply first-order strong completeness; here that effective calculus is realized by first-order natural deduction with decidable proof checking.
+Steps realizing Holliday and Litak's argument (§6.3) that [consequence over completely additive algebras is recursively axiomatizable](v-consequence-is-recursively-axiomatizable.md): translate modal formulas to universally closed equations in the first-order correspondence language of Boolean algebras with operators, reduce $\mathcal V$-consequence to first-order semantic consequence over the finite theory of $\mathcal V$-BAOs, and apply first-order strong completeness; here that effective calculus is realized by first-order natural deduction with decidable proof checking.
 
 - [First-order correspondence language for Boolean algebras with operators](bao-first-order-language.md)
 - [First-order axiom system for completely additive BAOs](v-bao-first-order-theory.md)
@@ -8,6 +8,7 @@ Steps realizing Holliday and Litak's argument (§6.3) that [consequence over com
 - [Modal validity in a BAO as satisfaction of a universally closed equation](modal-validity-as-first-order-equation.md)
 - [Consequence over completely additive BAOs as first-order semantic consequence](v-consequence-as-first-order-consequence.md)
 - [Proof checking for first-order natural deduction over a finite language is decidable](natural-deduction-proof-checking-decidable.md)
+- [Consequence over completely additive algebras is recursively axiomatizable](v-consequence-is-recursively-axiomatizable.md)
 
 ## Sources
 
