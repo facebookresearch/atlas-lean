@@ -13,7 +13,7 @@ public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 
 /-!
-# Excluded roots of a unit in the pure cubic field of radicand five
+# Excluded roots of a unit in the order $\mathbb Z[\sqrt[3]{5}]$
 
 ## References
 
