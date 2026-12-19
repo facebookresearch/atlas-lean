@@ -90,7 +90,7 @@ private lemma line_bound : ∃ a : ℝ, 1 ≤ a ∧ ∀ᶠ R : ℝ in atTop, ∀
   exact (le_mul_of_one_le_right (norm_nonneg _) hnorm).trans (hbound.trans (by
     rw [mul_comm C]; gcongr))
 
-/-- The completed zeta function stays away from zero just to the left of the line. -/
+/-- The pole-removed zeta function stays away from zero just to the left of the line. -/
 private lemma strip_bound {R P δ : ℝ} (hR : 2 ≤ R) (hP : 1 ≤ P)
     (hd : 80 * R ^ 2 ≤ P) (hδ : δ = 1 / (4 * P ^ 2))
     (hline : ∀ s : ℂ, s.re = 1 → |s.im| ≤ R → ‖(riemannZeta₁ s)⁻¹‖ ≤ P)
