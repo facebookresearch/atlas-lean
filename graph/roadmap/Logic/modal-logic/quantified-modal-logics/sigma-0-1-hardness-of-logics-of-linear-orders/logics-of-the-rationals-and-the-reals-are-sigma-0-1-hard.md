@@ -21,10 +21,12 @@ The source's claims beyond the statement above. The page reads hardness with man
 ## Proof depends on
 
 - [Satisfiability is Π⁰₁-hard for logics between $\mathbf{L}(W, R)$ and $\mathbf{L}_c(W, R)$ of a linear order with an infinite ascending chain](satisfiability-is-pi-0-1-hard-over-linear-orders.md)
+- [The modal successor test on natural-number columns](modal-successor-test-on-natural-number-columns.md)
+- [Exact separator counts decode the monadic predicates](exact-separator-counts-decode-the-monadic-predicates.md)
 
 ## Expansion
 
-The step to expand is that of Theorem 5.2, on which the corollary rests: the elimination of the binary letter, at the element of the domain that bears no tile (pp. 10 and 12). A good expansion links a page whose proof of Theorem 5.2, or of its cases for $\mathbb{Q}$ and $\mathbb{R}$ with their two orders, covers that element.
+The [modal successor test](modal-successor-test-on-natural-number-columns.md) verifies the binary-letter substitution on natural-number columns and identifies the missing case $(-1,0)$. The [separator-count decoding](exact-separator-counts-decode-the-monadic-predicates.md) shows how the next construction reads the predicate interpretations supplied to it; it does not supply the missing witness. The remaining obligation is to justify binary-letter elimination at the untiled element in a proof of Theorem 5.2, or directly for the rational and real frames with both orders and both domain conventions.
 
 ## Sources
 
