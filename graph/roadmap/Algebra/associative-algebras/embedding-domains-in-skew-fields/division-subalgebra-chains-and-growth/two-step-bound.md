@@ -17,10 +17,13 @@ $$K=D_0\subseteq D_1\subseteq\cdots\subseteq D_m\subseteq Q(A).$$
 - The word-growth argument on p. 7 uses the left-handed version of Remark 1: at an infinite left-dimensional step, words of length at most $n$ in a finite division-generating set containing $1$ supply $n$ elements independent over the preceding division ring.
 - For the first two steps, take $b_1,\ldots,b_n$ in $D_1$ independent over $K$ and $a_1,\ldots,a_n$ in $D_2$ left-independent over $D_1$; grouping a relation among the products $b_j a_i$ first by $i$ gives a [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) over $K$ of size $n^2$ in word length at most $2n$, so $\operatorname{GKdim}_K(D_2)\ge2$.
 - Theorem 1.3 then makes $Q(A)$ finite-dimensional on the left over $D_2$, precluding a third division subalgebra of infinite left dimension over $D_2$.
+- [Quadratic word growth from two infinite left-dimensional steps](quadratic-word-growth-from-two-steps.md)
+- [Finite left dimension over a division subalgebra of GK dimension at least two](finite-left-dimension-over-gk-two.md)
 
 ## Expansion
 
-Formalize the left-linear independence estimate for words and apply the finite-index conclusion to rule out a chain of three infinite steps.
+
+The left-independent word estimate and the quadratic growth lemma isolate how the first two steps force $\operatorname{GKdim}_K(D_2)\ge 2$. Bell’s finite-left-dimension theorem then rules out a third step. Expand the argument for the word-length cutoff and the denominator-clearing, independent-product, and filtration-growth estimates used in the finite-left-dimension theorem (Bell, Lemmas 2.1–2.3 and proof of Theorem 1.3, pp. 3–6).
 
 ## Related results
 
