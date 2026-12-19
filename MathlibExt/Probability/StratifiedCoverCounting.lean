@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Sigma
@@ -20,22 +21,21 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30. Vadhan samples uniformly from tagged
 clause–assignment occurrences and keeps first witnesses. The fixed per-clause sampling plan here
-is different, and its variance and integer optimum are proved here without claiming that unknown
-allocation parameters can be found efficiently.
+is different, and its variance is proved here without claiming that unknown allocation
+parameters can be found efficiently. The integer optimum is credited in the docstrings of
+`allocation` and `optimal`.
 -/
 
 @[expose] public section
 namespace ProbabilityTheory.StratifiedCoverCounting
 open Finset
+open scoped BigOperators
 
-/-- **Uniform mean on a finite type.** Divide the sum of a real-valued statistic by the
-number of outcomes. The statistical interpretation requires at least one outcome; on an
-empty type the totalized quotient is zero.
+-- Proof-internal uniform mean; the public statements use Mathlib's `𝔼 x, g x`.
+private noncomputable def mean {A : Type*} [Fintype A] (g : A → ℝ) := (∑ x, g x) / Fintype.card A
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Algorithm 2.35, p. 30, uses uniform occurrence samples. Finite means on product spaces
-are used here for a different sampling scheme. -/
-noncomputable def mean {A : Type*} [Fintype A] (g : A → ℝ) := (∑ x, g x) / Fintype.card A
+private lemma expect_eq {A : Type*} [Fintype A] (g : A → ℝ) : 𝔼 x, g x = mean g :=
+  Fintype.expect_eq_sum_div_card g
 
 private lemma linear {I A : Type*} [Fintype I] [Fintype A] (g : I → A → ℝ) :
     mean (fun x ↦ ∑ i, g i x) = ∑ i, mean (g i) := by
@@ -87,9 +87,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 different finite space at each fixed slot. -/
 theorem independent_slots {J : Type*} [Fintype J] [DecidableEq J] {A : J → Type*}
     [∀ i, Fintype (A i)] [∀ i, Nonempty (A i)] (g : (j : J) → A j → ℝ)
-    (hz : ∀ j, mean (g j) = 0) :
-    mean (fun x : (j : J) → A j ↦ ∑ j, g j (x j)) = 0 ∧
-    mean (fun x : (j : J) → A j ↦ (∑ j, g j (x j))^2) = ∑ j, mean (fun y ↦ (g j y)^2) := by
+    (hz : ∀ j, 𝔼 y, g j y = 0) :
+    𝔼 x : (j : J) → A j, ∑ j, g j (x j) = 0 ∧
+    𝔼 x : (j : J) → A j, (∑ j, g j (x j))^2 = ∑ j, 𝔼 y, (g j y)^2 := by
+  simp only [expect_eq] at hz ⊢
   constructor
   · simp_rw [linear,coord,hz,sum_const_zero]
   · have eq (x : (j : J) → A j) : (∑ j, g j (x j))^2 = ∑ i, ∑ j, g i (x i)*g j (x j) := by
@@ -146,11 +147,12 @@ theorem cover {I X : Type*} [Fintype I] [DecidableEq I] [Fintype X]
     (S : I → Finset X) (hnon : ∀ i, (S i).Nonempty) (owner : X → I) (hm : ∀ x, x ∈ S (owner x))
     (n : I → ℕ) (hn : ∀ i, 0 < n i) :
     let a (i : I) := ((univ.filter fun x ↦ owner x = i).card : ℝ)
-    mean (estimate S owner n) = Fintype.card X ∧
-      mean (fun x ↦ (estimate S owner n x - Fintype.card X)^2) =
+    𝔼 x, estimate S owner n x = Fintype.card X ∧
+      𝔼 x, (estimate S owner n x - Fintype.card X)^2 =
         ∑ i, a i * ((S i).card - a i) / n i := by
   classical
   intro a
+  simp only [expect_eq]
   let J := (i : I) × Fin (n i)
   let A (j : J) := ↥(S j.1)
   let (i : I) : Nonempty ↥(S i) := (hnon i).to_subtype
@@ -172,7 +174,8 @@ theorem cover {I X : Type*} [Fintype I] [DecidableEq I] [Fintype X]
   have moments (j : J) : mean (g j) = 0 ∧ mean (fun x ↦ (g j x)^2) =
       a j.1*((S j.1).card-a j.1)/(n j.1 : ℝ)^2 := by
     simpa only [A,Fintype.card_coe,decide_eq_true_eq,count,g,a] using H j
-  have indep := independent_slots g (fun j ↦ (moments j).1)
+  have indep := independent_slots g (fun j ↦ by rw [expect_eq]; exact (moments j).1)
+  simp only [expect_eq] at indep
   have charge : (∑ j : J, a j.1/n j.1) = Fintype.card X := by
     rw [Fintype.sum_sigma]; simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
     convert sumA using 1; apply sum_congr rfl; intro i _
@@ -195,9 +198,12 @@ theorem cover {I X : Type*} [Fintype I] [DecidableEq I] [Fintype X]
 variance numerators $v_i$ and fixed positive sample counts $n_i$, sum $v_i/n_i$. In the
 cover estimator the numerator is the product of the owned and unowned counts in that row.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, address randomized counting. Optimizing this
-variance over integer stratum allocations is a different calculation performed here. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, address randomized counting.
+T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
+Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
+equations (7)–(13) and Exact Optimal Allocation Algorithm I, for minimizing this objective over
+integer allocations (not read; unverified). -/
 noncomputable def cost {I : Type*} [Fintype I] (v : I → ℝ) (n : I → ℕ) := ∑ i, v i / n i
 
 private noncomputable def saving (v : ℝ) (n : ℕ) := v / (n : ℝ) / (n+1)
@@ -242,9 +248,13 @@ variance numerators, initialize every sample count to one. For each extra draw c
 maximizing $v_i/[n_i(n_i+1)]$ and increment its count. This is a design using known row
 parameters; those are not asserted to be available to a DNF counting algorithm.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Algorithm 2.35, p. 30, samples from the entire tagged population. The marginal-variance
-allocation for fixed row budgets is constructed here. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.3, Algorithm 2.35, p. 30, samples from the entire tagged population, for context.
+T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
+Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
+equations (7)–(13) and Exact Optimal Allocation Algorithm I, for this greedy allocation with
+positive numerators (not read; unverified). Allowing zero numerators and an arbitrary choice among
+tied rows is done here. -/
 noncomputable def allocation {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I]
     (v : I → ℝ) : ℕ → I → ℕ
   | 0 => fun _ ↦ 1
@@ -258,10 +268,13 @@ nonempty row set, nonnegative numerators and $t$ extra draws, the algorithm uses
 $|I|+t$ draws and every row gets at least one. No other positive integer allocation with
 that same sum has smaller total variance. Ties need no special treatment.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Theorem 2.34, p. 29, concerns approximate DNF counting. The integer optimum for the
-alternative stratified estimator is proved here, not a runtime improvement for the book's
-algorithm. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.3.3, Theorem 2.34, p. 29, concerns approximate DNF counting, for context.
+T. Wright, *A Simple Method of Exact Optimal Sample Allocation under Stratification with Any Mixed
+Constraint Patterns*, U.S. Census Bureau Research Report Series (Statistics #2014-07), Section 3,
+equations (7)–(13) and Exact Optimal Allocation Algorithm I, for the optimality of this greedy
+allocation with positive numerators (not read; unverified). The extension to zero numerators and
+arbitrary tie-breaking is proved here. -/
 theorem optimal {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I] (v : I → ℝ)
     (hv : ∀ i, 0 ≤ v i) (t : ℕ) : let n := allocation v t
     (∀ i, 0 < n i) ∧ (∑ i, n i) = Fintype.card I + t ∧

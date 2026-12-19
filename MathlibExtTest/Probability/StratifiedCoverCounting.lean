@@ -16,6 +16,7 @@ import Mathlib.Tactic
 Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012, §2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, count DNF assignments using occurrence samples. The fixed-row budgets below are a local finite diagnostic. -/
 
 open Finset ProbabilityTheory.StratifiedCoverCounting
+open scoped BigOperators
 namespace StratifiedCoverCountingTest
 
 private def rows : Fin 3 → Finset (Fin 6) := ![{0,1},{1,2,3},{2,3,4,5}]
@@ -24,9 +25,9 @@ private def n : Fin 3 → ℕ := ![1,2,3]
 
 -- Each row owns two outcomes, so the three variance numerators are 0, 2 and 4.
 -- Both allocations cost six draws. The row of size two needs no extra draw.
-example : mean (estimate rows owner n) = 6 ∧
-    mean (fun x ↦ (estimate rows owner n x - 6)^2) = 7/3 ∧
-    mean (fun x ↦ (estimate rows owner (fun _ ↦ 2) x - 6)^2) = 3 := by
+example : 𝔼 x, estimate rows owner n x = 6 ∧
+    𝔼 x, (estimate rows owner n x - 6)^2 = 7/3 ∧
+    𝔼 x, (estimate rows owner (fun _ ↦ 2) x - 6)^2 = 3 := by
   have hr : ∀ i, (rows i).Nonempty := by decide +kernel
   have hc : ∀ x, x ∈ rows (owner x) := by decide +kernel
   have a : ∀ i : Fin 3, (univ.filter fun x ↦ owner x = i).card = 2 := by decide +kernel
