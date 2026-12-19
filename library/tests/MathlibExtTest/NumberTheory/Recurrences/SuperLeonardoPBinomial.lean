@@ -36,10 +36,10 @@ example : fibonacciP 2 7 = 6 := by
 
 -- At the last initial index the sum includes the zero term C(1, 2).
 example : superLeonardoP 2 1 (fun i => (i : ℝ) + 1) 2 = 3 := by
-  rw [superLeonardoP_one_succ_eq_sum_choose 2 (by decide)]
+  rw [superLeonardoP_one_succ_eq_sum_choose 2]
   norm_num [Finset.sum_range_succ, Nat.choose]
 
 -- At n = 6 the last summand is nonzero: C(7, 1) + C(5, 2) + C(3, 3) = 18.
 example : superLeonardoP 2 1 (fun i => (i : ℝ) + 1) 6 = 18 := by
-  rw [superLeonardoP_one_succ_eq_sum_choose 2 (by decide)]
+  rw [superLeonardoP_one_succ_eq_sum_choose 2]
   norm_num [Finset.sum_range_succ, Nat.choose]
