@@ -77,9 +77,9 @@ private theorem normalized : ∑' w : Word, ENNReal.ofReal (mass w.1) = 1 := by
   norm_num
 
 /-- **Probability law uniform within each positive word length.**
-Every binary word of length $n\ge1$ receives probability $1/(2^n n(n+1))$. Grouping by length
-gives probability $1/(n(n+1))$ for that length, and those probabilities sum to one. Binary
-words of the same length have equal mass; words of different lengths do not in general.
+Every binary word of length $n\ge1$ receives probability $1/(2^n n(n+1))$, and these
+probabilities sum to one. Binary words of the same length have equal mass; words of different
+lengths do not in general.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 Example 15.3, equations (1)–(2), pp. 270–271,
@@ -122,9 +122,9 @@ theorem shortlex_cdf (k : ℕ) (r : Fin (2 ^ (k + 1))) :
   unfold mass shell; field_simp
 
 /-- **Evaluating the shortlex cumulative mass with rational arithmetic.**
-For a positive-width binary word, return the cumulative probability through that word, including
-its point mass. The rank is zero-based inside its width; the first one-bit word has cumulative
-mass $1/4$, and the last word of width $n$ has cumulative mass $n/(n+1)$.
+For the word of width $k+1$ and zero-based rank $r<2^{k+1}$ inside its width, return the
+rational number $1-1/(k+1)+(r+1)/((k+1)(k+2)2^{k+1})$. By `cumulative_correct` this is the
+cumulative probability through that word in length-first order, including its point mass.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 Example 15.3, equations (1)–(2) and (4)–(5), pp. 270–271,
