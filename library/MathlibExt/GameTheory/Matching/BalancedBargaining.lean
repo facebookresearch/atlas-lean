@@ -12,7 +12,7 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
-import MathlibExt.Analysis.Convex.LinearProgrammingFiniteIndices
+public import MathlibExt.GameTheory.AssignmentGame
 import MathlibExt.Combinatorics.SquareAssignment
 import Mathlib.Tactic
 
@@ -107,6 +107,8 @@ noncomputable def options (V : I → I → ℝ) (p : I → ℝ) (i : I) :=
 With matched pairs on the diagonal, $p$ is stable if each seller's payoff is nonnegative,
 each buyer's payoff $V_{ii}-p_i$ is nonnegative, and those payoffs together cover the value
 of every possible buyer–seller trade. Assigned pair values are split exactly by construction.
+Equivalently (`stable_iff_cover`), the buyer payoffs $V_{ii}-p_i$ and the seller payoffs $p$
+form a cover of the assignment game (`AssignmentGame.Cover`).
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Definition 17.5.1, p. 306, defines stable outcomes.
@@ -115,6 +117,21 @@ structure Stable (V : I → I → ℝ) (p : I → ℝ) : Prop where
   seller : ∀ i, 0 ≤ p i
   buyer : ∀ i, p i ≤ V i i
   cover : ∀ i j, V i j ≤ V i i - p i + p j
+
+omit [Fintype I] in
+/-- **A stable split is a cover of the assignment game.**
+For valuations $V$ with matched pairs on the diagonal and seller payoffs $p$, the split is
+stable if and only if the buyer payoffs $u_i=V_{ii}-p_i$ and the seller payoffs $p$ form a cover
+(`AssignmentGame.Cover`): $u_i\ge0$ and $p_j\ge0$ for all $i,j$, and $V_{ij}\le u_i+p_j$ for
+every buyer $i$ and seller $j$.
+
+Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Definition 17.5.1, p. 306, defines stable outcomes.
+The translation between the diagonal encoding and covers is proved here. -/
+theorem stable_iff_cover {V : I → I → ℝ} {p : I → ℝ} :
+    Stable V p ↔ AssignmentGame.Cover V (fun i => V i i - p i) p :=
+  ⟨fun h => ⟨fun i => sub_nonneg.mpr (h.buyer i), h.seller, h.cover⟩,
+    fun ⟨hu, hp, hc⟩ => ⟨hp, fun i => sub_nonneg.mp (hu i), hc⟩⟩
 
 /-- **The seller payoff that balances one matched pair at its current outside options.**
 Given finite pairs, valuations $V$, current seller payoffs $p$ and selected pair $i$,
@@ -346,65 +363,76 @@ theorem fair_convergence {V : I → I → ℝ} {p : I → ℝ} (hp : Stable V p)
       · rw [step_other _ _ _ _ e]; exact ih j
   exact fun i => le_of_tendsto (tendsto_pi_nhds.mp conv i) (.of_forall fun n => bounded n i)
 
-open scoped Matrix in
+open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction (IsMatching matchingWeight) in
+open MathlibExt.Combinatorics.SquareAssignment (assignmentValue
+  assignmentValue_le_of_forall_permValue_le) in
+-- Complete the 0/1 matrix of a partial matching to a doubly stochastic matrix by spreading the
+-- row deficits over the column deficits. With nonnegative values this only adds weight, and the
+-- completed matrix is worth at most the optimal diagonal.
+private theorem matchingWeight_le_diag (V : I → I → ℝ) (pos : ∀ i j, 0 ≤ V i j)
+    (opt : ∀ M : Equiv.Perm I, (∑ i, V i (M i)) ≤ ∑ i, V i i) {N : I → Finset I}
+    (hN : IsMatching N) : matchingWeight V N ≤ ∑ i, V i i := by
+  classical
+  let X : Matrix I I ℝ := fun i j => if j ∈ N i then 1 else 0
+  have hx (i j : I) : 0 ≤ X i j := by dsimp [X]; split_ifs <;> norm_num
+  have hr (i : I) : ∑ j, X i j ≤ 1 := by
+    have h := hN.2 i; simp only [X, sum_boole, filter_mem_eq_inter, Finset.univ_inter]
+    exact_mod_cast h
+  have hc (j : I) : ∑ i, X i j ≤ 1 := by
+    simp only [X, sum_boole]
+    have h : #(univ.filter fun i => j ∈ N i) ≤ 1 := by
+      refine Finset.card_le_one.mpr fun a ha b hb => ?_
+      by_contra hab
+      exact Finset.disjoint_left.mp (hN.1 (Set.mem_univ a) (Set.mem_univ b) hab)
+        (mem_filter.mp ha).2 (mem_filter.mp hb).2
+    exact_mod_cast h
+  let r i := 1 - ∑ j, X i j
+  let c j := 1 - ∑ i, X i j
+  let D := ∑ i, r i
+  have hr0 i : 0 ≤ r i := sub_nonneg.mpr (hr i)
+  have hc0 j : 0 ≤ c j := sub_nonneg.mpr (hc j)
+  have hD : ∑ j, c j = D := by simp [D, r, c, sum_sub_distrib, sum_comm]
+  let Y : Matrix I I ℝ := fun i j => X i j + r i * c j / D
+  have add0 i j : 0 ≤ r i * c j / D :=
+    div_nonneg (mul_nonneg (hr0 _) (hc0 _)) (sum_nonneg fun i _ => hr0 i)
+  have hY : Y ∈ doublyStochastic ℝ I := by
+    refine mem_doublyStochastic_iff_sum.mpr ⟨fun i j => add_nonneg (hx i j) (add0 i j), ?_, ?_⟩
+    · intro i
+      by_cases h : D = 0
+      · have hi := (sum_eq_zero_iff_of_nonneg (fun k _ => hr0 k)).mp h i (mem_univ _)
+        simpa [Y, h, r] using sub_eq_zero.mp hi |>.symm
+      · simp only [Y, sum_add_distrib, ← sum_div, ← mul_sum, hD, mul_div_cancel_right₀ _ h, r]
+        ring
+    · intro j
+      by_cases h : D = 0
+      · have hj := (sum_eq_zero_iff_of_nonneg (fun k _ => hc0 k)).mp (hD.trans h) j (mem_univ _)
+        simpa [Y, h, c] using sub_eq_zero.mp hj |>.symm
+      · simp only [Y, sum_add_distrib, ← sum_div, ← sum_mul]
+        change (∑ i, X i j) + D * c j / D = 1
+        rw [mul_comm D, mul_div_cancel_right₀ _ h]; dsimp [c]; ring
+  have hw : matchingWeight V N = assignmentValue V X := by
+    simp [matchingWeight, assignmentValue, X, mul_ite, Finset.sum_ite_mem]
+  rw [hw]
+  refine le_trans ?_ (assignmentValue_le_of_forall_permValue_le V (fun σ => opt σ) hY)
+  exact sum_le_sum fun i _ => sum_le_sum fun j _ =>
+    mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (add0 i j)) (pos i j)
+
+open MathlibExt.GameTheory.MechanismDesign.CombinatorialAuction (matchingWeight) in
+-- The optimal diagonal is a maximum matching among partial matchings, so the assignment-game
+-- API gives a stable outcome on it; its seller prices are a stable split.
 private theorem stable_seed (V : I → I → ℝ) (pos : ∀ i j, 0 ≤ V i j)
     (opt : ∀ M : Equiv.Perm I, (∑ i, V i (M i)) ≤ ∑ i, V i i) : ∃ p, Stable V p := by
   classical
-  cases isEmpty_or_nonempty I with
-  | inl _ => exact ⟨0, fun i => isEmptyElim i, fun i => isEmptyElim i, fun i => isEmptyElim i⟩
-  | inr _ =>
-    -- A nonnegative circulation cannot gain value against an optimal diagonal: pad its
-    -- diagonal to constant margins, then compare with the best permutation. Dual potentials
-    -- therefore bound the gain on each edge by a price difference.
-    let A : Matrix I (I × I) ℝ := fun i k =>
-      (if k.2 = i then 1 else 0) - (if k.1 = i then 1 else 0)
-    let c (k : I × I) := V k.1 k.2 - V k.1 k.1
-    have net (i : I) (x : I × I → ℝ) : (A *ᵥ x) i =
-        (∑ k, x (k, i)) - ∑ j, x (i, j) := by
-      simp only [A, Matrix.mulVec, dotProduct, sub_mul, ite_mul, one_mul, zero_mul,
-        Fintype.sum_prod_type, sum_sub_distrib]
-      congr 1
-      · simp
-      · rw [sum_comm]; simp
-    have bound (x : I × I → ℝ) (nn : ∀ k, 0 ≤ x k) (le : ∀ i, (A *ᵥ x) i ≤ 0) : c ⬝ᵥ x ≤ 0 := by
-      let r i := ∑ j, x (i, j)
-      have col (j) : ∑ i, x (i, j) ≤ r j := sub_nonpos.mp ((net j x) ▸ le j)
-      have eq := (sum_eq_sum_iff_of_le (fun j _ => col j)).mp
-        (show (∑ j, ∑ i, x (i, j)) = ∑ j, r j from sum_comm)
-      let b := ∑ i, r i
-      have nonneg (i : I) : 0 ≤ r i := sum_nonneg fun _ _ => nn _
-      have big (i : I) : r i ≤ b := single_le_sum (fun k _ => nonneg k) (mem_univ i)
-      let X : Matrix I I ℝ := fun i j => x (i, j) + if i = j then b - r i else 0
-      obtain ⟨Y, hy, yEq⟩ := (exists_mem_doublyStochastic_eq_smul_iff (M := X)
-        (show 0 ≤ b from sum_nonneg fun k _ => nonneg k)).mpr (by
-          refine ⟨fun i j => add_nonneg (nn _) (by
-            split <;> first | exact sub_nonneg.mpr (big _) | rfl),
-            fun i => ?_, fun j => ?_⟩
-          · simp [X, sum_add_distrib, ← show ∀ i, r i = ∑ j, x (i, j) from fun _ => rfl]
-          · simp [X, sum_add_distrib, eq _ (Finset.mem_univ _)])
-      obtain ⟨M, hM⟩ :=
-        MathlibExt.Combinatorics.SquareAssignment.exists_perm_assignmentValue_le V hy
-      have hY : (∑ i, ∑ j, V i j * Y i j) ≤ ∑ i, V i i := hM.trans (opt M)
-      have scaled : (∑ i, ∑ j, V i j * X i j) ≤ b * ∑ i, V i i := by
-        rw [yEq]; simpa only [Matrix.smul_apply, smul_eq_mul, mul_left_comm _ b, mul_sum] using
-          mul_le_mul_of_nonneg_left hY (sum_nonneg (fun k _ => nonneg k))
-      have expan : (∑ i, ∑ j, V i j * X i j) =
-          (∑ i, ∑ j, V i j * x (i, j)) + (∑ i, V i i * (b - r i)) := by
-        simp [X, mul_add, mul_ite, sum_add_distrib]
-      rw [expan] at scaled
-      simp only [mul_sub, sum_sub_distrib, ← sum_mul] at scaled
-      simp only [dotProduct, Fintype.sum_prod_type, c, sub_mul, sum_sub_distrib, ← mul_sum]
-      dsimp [r] at scaled; linarith
-    obtain ⟨_, p, _, _, pp, dual, _⟩ :=
-      MathlibExt.Analysis.Convex.LPDuality.strong_linear_programming_duality_of_fintype A 0 c
-        ⟨0, fun _ => le_rfl, by simp⟩ ⟨0, bound⟩
-    have diff (i j) : V i j - V i i ≤ p j - p i := by
-      simpa [A, c, Matrix.mulVec, Matrix.transpose, dotProduct, sub_mul, ite_mul, sum_sub_distrib]
-        using dual (i, j)
-    obtain ⟨j, _, least⟩ := exists_min_image univ p univ_nonempty
-    refine ⟨fun k => p k - p j, fun k => sub_nonneg.mpr (least k (Finset.mem_univ _)), ?_, ?_⟩
-    · intro i; linarith [diff i j, pos i j]
-    · intro i k; linarith [diff i k]
+  have hM : AssignmentGame.MaximumMatching V (fun i => {i}) := by
+    refine ⟨⟨fun a _ b _ h => Finset.disjoint_singleton.mpr h, fun i => by simp⟩,
+      fun N hN => ?_⟩
+    have e : matchingWeight V (fun i => {i}) = ∑ i, V i i := by simp [matchingWeight]
+    rw [e]; exact matchingWeight_le_diag V pos opt hN
+  obtain ⟨u, p, ho, hs⟩ := AssignmentGame.exists_stable_of_maximum pos hM
+  have hu (i : I) : u i = V i i - p i := by linarith [ho.split i i (Finset.mem_singleton_self i)]
+  refine ⟨p, stable_iff_cover.mpr ⟨fun i => ?_, ho.price_nonneg, fun i j => ?_⟩⟩
+  · change 0 ≤ V i i - p i; rw [← hu]; exact ho.buyer_nonneg i
+  · change V i j ≤ V i i - p i + p j; rw [← hu]; exact hs i j
 
 -- Initialize by iterating the seller outside options from zero. Every stable split bounds
 -- the iterates above. Their limit is stable and every seller has zero excess there.
