@@ -13,6 +13,7 @@ Cooperative game theory studies games in which coalitions of players can make bi
 - [Cores and Approximate Cores](approximate-cores/README.md)
 - [Cross-Monotonic Cost Sharing and Moulin Mechanisms](cross-monotonic-cost-sharing/README.md)
 - [Exchange Economies and Welfare Theorems](exchange-economies/README.md)
+- [Economic network formation](economic-network-formation/README.md)
 - [Fisher Markets and Gross Substitutes](fisher-markets-and-gross-substitutes/README.md)
 - [Multicast Cost Sharing](multicast-cost-sharing/README.md)
 - [The Nucleolus and NTU Games](nucleolus-and-ntu-games/README.md)
