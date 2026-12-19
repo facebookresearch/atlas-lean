@@ -14,7 +14,6 @@ Michaliszyn, Otop and Witkowski give a universal first-order frame sentence with
 - [Subformula type of a world](unimodal-subformula-type.md)
 - [Positive modal successor checks in the quasi-tree search](quasi-tree-modal-successor-checks.md)
 - [Repetition bound for subformula subsets](subformula-type-repeat-bound.md)
-- [Global satisfiability over Γ₂ is in APSPACE](gamma-two-sat-in-apspace.md)
 - [Global satisfiability over Γ₂ is decidable](gamma-two-global-sat-is-decidable.md)
 
 ## Sources
