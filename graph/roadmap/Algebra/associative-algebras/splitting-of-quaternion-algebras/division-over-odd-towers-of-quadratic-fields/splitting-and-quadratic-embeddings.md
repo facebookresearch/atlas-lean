@@ -25,6 +25,7 @@ If $[E:F]=2$, these conditions are also equivalent to each of the following:
 ## Proof depends on
 
 - [Tensor products with a central simple algebra are simple](../../tensor-products-with-central-simple-algebras-are-simple.md)
+- The center after extending scalars to a field (Voight, Proposition 7.5.3(a)) and preservation of dimension by extending a basis.
 - The classification of quaternion algebras by their ramified places, in particular the local-global criterion for a matrix algebra.
 - The equivalence between a quadratic splitting field and a quadratic subfield of a quaternion algebra, and the decomposition of a separable extension after completion.
 
@@ -34,4 +35,4 @@ Separate the local-global principle in Corollary 14.6.5 from the embedding crite
 
 ## Sources
 
-- John Voight, [*Quaternion algebras*](https://jvoight.github.io/quat-book-v1.0.5.pdf), stable post-publication version 1.0.5 (10 January 2024), §14.4, p. 219, Definition 14.5.1, p. 222, Corollary 14.6.5, pp. 223–224, and Proposition 14.6.7 with proof, p. 224.
+- John Voight, [*Quaternion algebras*](https://jvoight.github.io/quat-book-v1.0.5.pdf), stable post-publication version 1.0.5 (10 January 2024), Proposition 7.5.3, p. 104, Proposition 7.6.1, pp. 105–106, §14.4, (14.4.5) and its discussion, pp. 219–220, Definition 14.5.1, p. 222, Corollary 14.6.5, pp. 223–224, and Proposition 14.6.7 with proof, p. 224.

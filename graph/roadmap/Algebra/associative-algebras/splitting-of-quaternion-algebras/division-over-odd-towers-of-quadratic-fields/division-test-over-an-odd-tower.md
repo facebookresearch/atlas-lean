@@ -25,12 +25,12 @@ The symbols are Legendre symbols. Either equality suffices; a prime dividing $\D
 - As in [Splitting of $H_{a,b}$ by the Hilbert symbol](../nonempty-alg-equiv-matrix-iff-hilbert-sy.md), splitting over a field $E$ means that the quaternion algebra is isomorphic as an $E$-algebra to $M_2(E)$.
 - [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Matrix and division tests for a quaternion algebra](matrix-and-division-tests.md)
-- [Splitting a division quaternion algebra over a local extension](splitting-over-a-local-extension.md)
-- [Splitting over global fields and quadratic embeddings](splitting-and-quadratic-embeddings.md)
 
 ## Proof depends on
 
+- [Matrix and division tests for a quaternion algebra](matrix-and-division-tests.md)
+- [Splitting a division quaternion algebra over a local extension](splitting-over-a-local-extension.md)
+- [Splitting over global fields and quadratic embeddings](splitting-and-quadratic-embeddings.md)
 - [The ramified primes of the quaternion algebra $H_{a,b}$](../quaternion-algebra-ramified-primes.md)
 - [Ramification of $H_{a,b}$ at a prime is detected by the Hilbert symbol](../ramification-and-the-hilbert-symbol.md)
 - [Formula for the $p$-adic Hilbert symbol at an odd prime](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/odd-formula/eq-formula-of-ne-two.md)
@@ -39,19 +39,26 @@ The symbols are Legendre symbols. Either equality suffices; a prime dividing $\D
 - [Sign rule for the real Hilbert symbol](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/the-real-hilbert-symbol/eq-neg-one-iff-both-neg.md)
 - [Decomposition of rational primes in a quadratic field](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md)
 - [Kronecker symbol at a prime](../../../../NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-at-prime.md)
-- [A quaternion is invertible exactly when its norm is nonzero](../invertibility-by-the-symbol-algebra-norm.md)
-- [Quaternion algebras with isotropic norm form split](../nonempty-alg-equiv-matrix-of-norm-form-e.md)
-- Compatibility of the two-parameter quaternion presentation with extension of scalars, and the sum of the local degrees above a place in a finite extension of number fields.
+- Central simplicity of the quaternion presentation with nonzero parameters in characteristic zero (Voight, Proposition 7.6.1), not just the dimension of its underlying vector space.
+- [Tensor products with a central simple algebra are simple](../../tensor-products-with-central-simple-algebras-are-simple.md)
+- The center after scalar extension (Voight, Proposition 7.5.3(a)) and the extension of a vector space basis to a basis over the larger field.
+- [Base change to a finite completion as a product of completions](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/completion-tensor-product-alg-equiv.md) for finite places of number fields.
+- The completion product at an arbitrary place in a finite separable extension (Voight, (14.4.5)), and dimension of a finite product of vector spaces.
 
 ## Expansion
 
 Work out the ramified places of the rational algebra in Lemma 2.5(iii), checking the odd, dyadic and real places separately. Then formalize the quadratic-field test of Proposition 2.6 using the decomposition of primes and the quadratic case of the global splitting criterion. Account for primes dividing the discriminant.
 
-For the odd-degree step of Remark 3.1, attributed there to an exercise of T. Y. Lam, specialize to the number fields in Proposition 3.6. Relate the sum of the local degrees to the parity test for splitting a local division algebra. Check both tower degrees and transport the split or division alternative to the given presentation over $K$.
+For the odd-degree step of Remark 3.1, attributed there to an exercise of T. Y. Lam, specialize to the number fields in Proposition 3.6. Identify the scalar extension using the basis $1,i,j,ij$ and the same multiplication table. Check simplicity, center $K$ and dimension four separately. For a ramified place $v$ of the division algebra over $F$, compute $\sum_{w\mid v}[K_w:F_v]=[K:F]$ by taking dimensions of the completion product. Check oddness in each tower and use just one odd summand in the local splitting test. Treat the initially split case by extending matrix units.
+
+## Related results
+
+- [A quaternion is invertible exactly when its norm is nonzero](../invertibility-by-the-symbol-algebra-norm.md)
+- [Quaternion algebras with isotropic norm form split](../nonempty-alg-equiv-matrix-of-norm-form-e.md)
 
 ## Sources
 
 - Vincenzo Acciaro, Diana Savin, Mohammed Taous and Abdelkader Zekhnini, [*On quaternion algebras over some extensions of quadratic number fields*](https://arxiv.org/pdf/2004.01040v1), arXiv:2004.01040v1 (2020), §1, p. 1, Proposition 2.4, p. 2, Lemma 2.5(iii) and Proposition 2.6, p. 3, Remark 3.1 and the tower conventions, p. 4, and Proposition 3.6 and proof, pp. 4–5. These locators describe the original test and its proposed breakdown. The [listing](https://arxiv.org/abs/2004.01040v1) records no journal reference or acceptance notice.
 - Vincenzo Acciaro, Diana Savin, Mohammed Taous and Abdelkader Zekhnini, [*On quaternion algebras over some extensions of quadratic number fields*](https://doi.org/10.1007/s40590-021-00365-9), *Bol. Soc. Mat. Mex.* (3) **27** (2021), no. 3, Paper 59 (not read; unverified).
-- John Voight, [*Quaternion algebras*](https://jvoight.github.io/quat-book-v1.0.5.pdf), stable post-publication version 1.0.5 (10 January 2024), Proposition 7.6.2, p. 106, Proposition 13.4.4, pp. 202–203, and Corollary 14.6.5 and Proposition 14.6.7, pp. 223–224, for the splitting criteria.
+- John Voight, [*Quaternion algebras*](https://jvoight.github.io/quat-book-v1.0.5.pdf), stable post-publication version 1.0.5 (10 January 2024), Proposition 7.5.3(a)–(b), p. 104, on centers and simplicity, Propositions 7.6.1–7.6.2, pp. 105–106, on quaternion algebras, (14.4.5) and the identification of places, pp. 219–220, for the completion product, and Proposition 13.4.4, pp. 202–203, Corollary 14.6.5 and Proposition 14.6.7, pp. 223–224, for the splitting criteria.
 - Mathlib: [NumberField.classNumber](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/ClassNumber.lean#L65 "NumberField.classNumber") for the class number, [QuaternionAlgebra.finrank_eq_four](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Quaternion.lean#L533 "QuaternionAlgebra.finrank_eq_four") for the dimension with parameters $p,0,q$, [legendreSym.eq_zero_iff](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LegendreSymbol/Basic.lean#L144 "legendreSym.eq_zero_iff") for the zero residue and [Odd.pow](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Parity.lean#L147 "Odd.pow") for the degree in the second tower.
