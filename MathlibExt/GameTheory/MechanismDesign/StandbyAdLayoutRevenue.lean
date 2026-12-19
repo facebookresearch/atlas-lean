@@ -16,12 +16,14 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.StandbyAdLayoutRevenue
 
-/-- **Total pivot receipts with a choice between two layouts.** Three advertisers
-value a click at $1,y,z$ in descending order. A spotlight delivers one unit of
-reach to the top buyer. A double layout delivers $a$ to each of the top two.
-Choose the higher-value layout, keeping the spotlight at ties. A winner pays
-what the other buyers could obtain without it minus their allocated value. The
-planner can change layout when computing either winner's counterfactual.
+/-- **Total pivot receipts with a choice between two layouts.** For real numbers $y,z,a$
+the receipts are $\max(y,a(y+z))$ when $a(1+y)\le 1$, and
+$(\max(y,a(y+z))-ay)+(\max(1,a(1+z))-a)$ otherwise. The formula ranks the buyers as
+$1,y,z$ for every input. When $z\le y\le 1$ it is the total pivot revenue for three
+advertisers valuing a click at $1,y,z$: a spotlight delivers one unit of reach to the top
+buyer, a double layout delivers $a$ to each of the top two, the higher-value layout is
+chosen, keeping the spotlight at ties, and a winner pays what the other buyers could obtain
+without it, with either layout allowed, minus their allocated value.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 15.5, p. 286, asks about slot values
@@ -30,17 +32,17 @@ def receipts (y z a : ℝ) :=
   let noTop := max y (a * (y + z)); let noSecond := max 1 (a * (1 + z))
   if a * (1 + y)≤1 then noTop else (noTop - a * y) + (noSecond - a)
 
-/-- **A standby layout that never serves an ad can be uniquely best for revenue.**
-Assume $0<z<y<1$ and set the two standard slots' reach between one half and one.
-The best receipts equal the largest of $y$, $2z$ and $(y+z)/(1+y)$. The reachable
-tie $a=1/(1+y)$ strictly beats both endpoint layouts exactly if
-$y²<z<y/(1+2y)$; in that case this reach alone is optimal, the actual sale is the
-spotlight, and without its winner both other buyers would be served. Such a third
-bid exists for a given $y$ exactly when the top value exceeds twice the second.
+/-- **Revenue-maximizing reach of a second layout.** Assume $0<z<y<1$ and consider the
+receipts at reach $a$ for click values $1,y,z$. Reach $1/2$ earns $y$, reach $1$ earns $2z$,
+and reach $1/(1+y)$ earns $\max(y,(y+z)/(1+y))$. Over reaches in $[1/2,1]$ the receipts attain
+a greatest value, the largest of $y$, $2z$ and $(y+z)/(1+y)$. The receipts at reach $1/(1+y)$
+exceed both $y$ and $2z$ exactly when $y^2<z<y/(1+2y)$, and in that case $1/(1+y)$ is the
+only reach in $[1/2,1]$ attaining the greatest value. A real number $u$ with $0<u<y$ and
+$y^2<u<y/(1+2y)$ exists exactly when $y<1/2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 15.5, p. 286, gives the click-value
-setting. The reach choice, latent competition and exact bid window are derived here. -/
+setting. The reach choice and exact bid window are derived here. -/
 theorem design (y z : ℝ) (pos : 0 < z) (zy : z < y) (y1 : y < 1) :
     let I := Set.Icc (1 / 2 : ℝ) 1; let A := 1 / (1 + y); let P := A * (y + z)
     let B := max y (max P (2 * z)); let R := receipts y z
