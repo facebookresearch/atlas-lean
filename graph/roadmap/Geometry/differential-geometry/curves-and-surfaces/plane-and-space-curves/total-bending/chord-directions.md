@@ -12,7 +12,7 @@ For these arcs in $\mathbb R^3$, the forward chord gives **one** direction again
 ## Depends on
 
 - [Closed bending, with the seam counted](closed-traversals.md)
-- [Length from speed on a compact arc](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length from speed on a compact arc](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 

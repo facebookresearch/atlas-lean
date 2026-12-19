@@ -5,8 +5,10 @@ A vector $v$ and its scalar spectral measure give coordinates on the part of the
 - [Matching vector tuples by a spectral-commutant unitary](matching-vector-tuples-by-a-spectral-commutant-unitary.md)
 - [Scalar spectral measure of a vector](exists-spectral-measure.md)
 - [When spectral projections are countably additive in operator norm](norm-additivity-of-spectral-projections.md)
+- [Exceptional scalar shifts along a cyclic vector](exceptional-shifts-of-a-cyclic-spectral-vector.md)
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](bounded-self-adjoint-spectral-multiplica.md)
 - [Changing the generator of a cyclic spectral model](changing-the-cyclic-generator.md)
+- [Spectral basis size in two dimensions](spectral-basis-size-in-two-dimensions/README.md)
 
 ## Sources
 
