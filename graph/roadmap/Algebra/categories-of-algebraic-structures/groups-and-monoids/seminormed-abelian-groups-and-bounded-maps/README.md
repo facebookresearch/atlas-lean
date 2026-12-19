@@ -4,7 +4,7 @@ The objects are abelian groups with a seminorm: it vanishes at zero, is invarian
 
 ## Idea
 
-A bounded homomorphism must take a vector of seminorm zero to one of seminorm zero. There is no requirement that its bound be one.
+A bounded homomorphism must take an element of seminorm zero to one of seminorm zero. There is no requirement that its bound be one.
 
 ## Statements
 
