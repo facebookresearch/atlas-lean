@@ -9,5 +9,6 @@ The pages here give heat convolution for data of Gaussian growth, the Duhamel fo
 - [Heat-kernel representation on a bounded cylinder](heat-representation-on-a-bounded-cylinder.md)
 - [Interior smoothness for a heat equation with smooth forcing](interior-smoothness-for-a-heat-equation-with-smooth-forcing.md)
 - [Whole-space maximum principle under a one-sided Gaussian bound](whole-space-maximum-principle-under-gaussian-growth.md)
+- [A parallelogram and diffusivity from retained heat](a-parallelogram-and-diffusivity-from-retained-heat.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](uniqueness-under-gaussian-growth.md)
 - [Tychonoff’s nonuniqueness example for the heat equation](tychonoff-nonuniqueness-for-the-heat-equation.md)
