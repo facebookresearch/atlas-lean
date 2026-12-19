@@ -78,8 +78,7 @@ Let $f$ be a continuous self-map of the standard real $n$-simplex whose image li
 simplicial boundary: at each output at least one weight is zero. Some boundary point $x$ and
 its image have disjoint supports: for every label $i$, either $x_i=0$ or $f(x)_i=0$. On the
 boundary the greatest barycentric $\ell^1$ displacement $\sum_i|x_i-f(x)_i|$ is exactly two.
-In particular no such map fixes the boundary pointwise. For $n=0$ no boundary-valued map
-exists because the sole weight is one.
+In particular no such map fixes the boundary pointwise.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -120,7 +119,7 @@ Fix the standard real simplex with $n+1$ vertices, $n\ge0$. Assume no continuous
 lands in its boundary and fixes every boundary point, where a zero barycentric weight means
 membership in the boundary. Then every continuous self-map of the simplex fixes a point.
 The obstruction is an explicit hypothesis: this implication does not invoke a fixed-point
-theorem. It applies with the preceding disjoint-support obstruction.
+theorem.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
