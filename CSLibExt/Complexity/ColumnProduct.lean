@@ -20,8 +20,9 @@ import Mathlib.Tactic.Linarith
 # Checking a binary product without storing the partial product
 
 Sweep the result columns from low to high. For each column scan all pairs of input positions,
-accumulating one only when their indices name this column and both bits are set. A pair scan
-is slower than the usual diagonal scan but has particularly simple address and space bounds.
+accumulating one only when their indices name this column and both bits are set. A second
+version keeps the column count and the carry in a saturating register. Both checkers are proved
+correct; no space or time bound is stated.
 -/
 
 @[expose] public section
@@ -42,7 +43,8 @@ and is not computed by the product checker.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.2, Example 4.7, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text states the logarithmic-space membership and leaves its verification to the reader.
+The text states the logarithmic-space membership and leaves its verification to the reader;
+that membership in **L** is not proved here.
 The low-bit-first value and padding conventions are defined here. -/
 @[no_expose] def number (x : List Bool) : ℕ := ∑ i ∈ range x.length, digit x i * 2^i
 
@@ -115,7 +117,8 @@ uses counters and a carry; it never constructs either input integer or its whole
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.2, Example 4.7, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text states the logarithmic-space membership and leaves its verification to the reader.
+The text states the logarithmic-space membership and leaves its verification to the reader;
+that membership in **L** is not proved here.
 The indexed column scan is constructed here. -/
 @[no_expose] def check (x y z : List Bool) : Bool := sweep x y z (width x y z) 0 0
 
@@ -126,7 +129,8 @@ of the first two. Carries are propagated between columns, not truncated at the o
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.2, Example 4.7, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text states the logarithmic-space membership and leaves its verification to the reader.
+The text states the logarithmic-space membership and leaves its verification to the reader;
+that membership in **L** is not proved here.
 The correctness result here also covers noncanonical representations and zero extension. -/
 theorem check_correct (x y z : List Bool) :
     check x y z = true ↔ number x * number y = number z := by
@@ -185,41 +189,32 @@ private theorem sweep_refines (x y z : List Bool) (d k : ℕ) (c : Reg (x.length
     have le : (c.val+col x y k)/2 ≤ x.length*y.length := by omega
     simp only [boundedSweep,sweep,eq,ih,store,min_eq_left le]
 
-/-- **Product checker with a finite carry and partial-sum register.**
-For input words $x,y,z$, store each running column count and the carry in the inclusive range
-from zero to $|x||y|$. Saturating writes make the register transition total. The refinement
-proof shows that no necessary bit is lost on the scan started at zero.
+/-- **Product checker with a saturating carry and column-count register.**
+On low-bit-first words $x,y,z$, run the same column scan as the column-by-column checker, but
+hold each running column count and the carry in the range from $0$ to $|x||y|$: every write of
+a value $v$ stores $\min(v, |x||y|)$. The verdict is true when every column matches and the
+final carry is zero.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.2, Example 4.7, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text states the logarithmic-space membership and leaves its verification to the reader.
+The text states the logarithmic-space membership and leaves its verification to the reader;
+that membership in **L** is not proved here.
 The bounded-register implementation for this encoding is defined here. -/
 @[no_expose] def boundedCheck (x y z : List Bool) : Bool :=
   boundedSweep x y z (x.length*y.length) (width x y z) 0 0
 
-/-- **The finite-register checker recognizes multiplication in logarithmic work width.**
-For inputs of total length $N$, the finite-register verdict agrees with unsigned multiplication.
-Every column index up to the scan width, every operand index, and even the unreduced sum of
-two legal accumulator values fit below $2^{2\lceil\log_2(N+2)\rceil+2}$. The tail loops use a
-fixed number of such counters; the inputs are read-only and are not included in work storage.
+/-- **The saturating-register checker recognizes exactly the multiplication triples.**
+For all low-bit-first words $x,y,z$, with no hypotheses, the saturating-register checker
+accepts $(x,y,z)$ if and only if the unsigned value of $z$ equals the product of the unsigned
+values of $x$ and $y$.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.2, Example 4.7, p. 78, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text states the logarithmic-space membership and leaves its verification to the reader.
-The explicit register width and correctness for this indexed implementation are proved here;
-no running time or equivalence with a tape-machine class is asserted. -/
-theorem space_correct (x y z : List Bool) :
-    (boundedCheck x y z = true ↔ number x * number y = number z) ∧
-    let B := 2 ^ (2 * Nat.clog 2 (x.length + y.length + z.length + 2) + 2)
-    max (x.length + y.length) z.length < B ∧ 2 * (x.length * y.length) < B := by
-  constructor
-  · unfold boundedCheck; rw [sweep_refines]; exact check_correct ..
-  · let n := x.length+y.length+z.length+2
-    have hn : n ≤ 2^(Nat.clog 2 n) := Nat.le_pow_clog (by decide) _
-    have hp : x.length*y.length ≤ n*n := Nat.mul_le_mul (by dsimp [n]; omega) (by dsimp [n]; omega)
-    have big : 2*(n*n)+n < 2^(2*Nat.clog 2 n+2) := by
-      rw [pow_add,Nat.mul_comm 2 (Nat.clog 2 n),pow_mul,pow_two]
-      have := Nat.one_le_two_pow (n := Nat.clog 2 n); nlinarith [Nat.mul_le_mul hn hn]
-    dsimp [n] at *; omega
+The text states the logarithmic-space membership and leaves its verification to the reader;
+that membership in **L** is not proved here.
+Correctness for this encoding is proved here; no space or running-time bound is stated. -/
+theorem boundedCheck_correct (x y z : List Bool) :
+    boundedCheck x y z = true ↔ number x * number y = number z := by
+  unfold boundedCheck; rw [sweep_refines]; exact check_correct ..
 
 end Cslib.Complexity.ColumnProduct
