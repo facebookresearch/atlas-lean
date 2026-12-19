@@ -13,11 +13,11 @@ Let $S \subseteq L$ and $T \subseteq R$ be the vertices touching edges where the
 ## Depends on
 
 - [Bipartite Tanner codes on regular bipartite multigraphs](bipartite-tanner-code.md)
-- [Bipartite expander mixing lemma for regular bipartite multigraphs](../../../GraphTheory/graph-families-and-operations/expander-graph-operations/bipartite-expander-mixing-lemma.md)
+- [Nontrivial singular value of the bipartite walk](../../../GraphTheory/graph-families-and-operations/expander-graph-operations/bipartite-expander-mixing/sigma.md)
 
 ## Proof depends on
 
-- [Bipartite expander mixing lemma for regular bipartite multigraphs](../../../GraphTheory/graph-families-and-operations/expander-graph-operations/bipartite-expander-mixing-lemma.md)
+- [Bipartite expander mixing lemma for regular bipartite multigraphs](../../../GraphTheory/graph-families-and-operations/expander-graph-operations/bipartite-expander-mixing/bipartite-expander-mixing-lemma.md)
 
 ## Sources
 
