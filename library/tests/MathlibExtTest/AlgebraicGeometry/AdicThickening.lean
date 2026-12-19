@@ -32,4 +32,4 @@ example {R : Type u} [CommRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) (I :
 example {R : Type u} [CommRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) (I : Ideal R)
     (n : ℕ) :
     adicThickeningι f I n ≫ f = adicThickeningToBase f I n ≫ adicThickeningBase I n :=
-  (isPullback_adicThickening f I n).w
+  (IsPullback.of_hasPullback f (adicThickeningBase I n)).w

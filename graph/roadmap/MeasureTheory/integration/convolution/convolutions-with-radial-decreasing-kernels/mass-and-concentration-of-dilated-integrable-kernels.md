@@ -21,8 +21,8 @@ $$
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): use the dilation $y=tz$ on the whole space and on the complement of a ball.
-- [Dominated convergence theorem along a countably generated filter](../../dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the tail after substitution is dominated by $|K|$ and tends pointwise to zero.
+- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): use the dilation $y=tz$ on the whole space and on the complement of a ball.
+- [Dominated convergence theorem along a countably generated filter](../../convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the tail after substitution is dominated by $|K|$ and tends pointwise to zero.
 
 ## Sources
 

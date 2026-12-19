@@ -13,7 +13,7 @@ For instance, on an interval avoiding zero, $y_1(x)=x$ solves $y''+x^{-1}y'-x^{-
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../continuous-differentiability-on-a-set.md)
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): both integrations use a fixed base point in the same interval.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): both integrations use a fixed base point in the same interval.
 
 ## Proof sketch
 
