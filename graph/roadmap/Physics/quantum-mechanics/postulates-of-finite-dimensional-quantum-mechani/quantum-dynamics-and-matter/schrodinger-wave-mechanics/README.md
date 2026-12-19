@@ -9,6 +9,7 @@ The Schrödinger equation in position space: bound states of the square well, Eh
 - [Finite Square Well Depth Phase](finite-square-well-depth-phase.md)
 - [Finite Square Well Phase](finite-square-well-phase.md)
 - [Bound states of the finite square well](bound-states-of-the-finite-square-well.md)
+- [Discrete energy levels of a confining potential](discrete-energy-levels-of-a-confining-potential.md)
 - [Ehrenfest relations for a particle on the line](ehrenfest-relations-for-a-particle-on-the-line.md)
 - [Time derivative at fixed position](time-partial.md)
 - [Spatial derivative along a coordinate axis at fixed time](spatial-partial.md)
