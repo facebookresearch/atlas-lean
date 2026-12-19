@@ -641,9 +641,6 @@ private lemma sum_range_polya {b w t M : ℕ} (h : b + t + 1 ≤ M) (g : ℕ →
   simp only [mem_range, not_lt] at hm'
   rw [polyaUrnReal_eq_zero_of_lt (by omega), zero_mul]
 
-theorem mutantReplication_nonneg (n m : ℕ) : 0 ≤ mutantReplication n m :=
-  div_nonneg (Finset.sum_nonneg fun _ _ => polyaUrnReal_nonneg _ _ _ _) (Nat.cast_nonneg _)
-
 -- The replication law of the mutant cell is a probability law on `{0, …, 2n}`.
 theorem sum_mutantReplication {n : ℕ} (hn : 1 ≤ n) :
     ∑ m ∈ range (2 * n + 1), mutantReplication n m = 1 := by
@@ -710,7 +707,8 @@ theorem establishmentProb_pos_iff {n : ℕ} (hn : 1 ≤ n) {smin smax : ℝ} (hm
       have hQ0 : extinctionProbability n .random smin smax 0 = 1 :=
         extinctionProbability_hom hn hmin hmin0 hmax.le .random (by simp)
       have hS : ∀ j k, 0 ≤ segregationPair n (mutantReplication n) j k := fun j k =>
-        mul_nonneg (mutantReplication_nonneg _ _) (hypergeometricReal_nonneg _ _ _ _)
+        mul_nonneg (div_nonneg (Finset.sum_nonneg fun _ _ => polyaUrnReal_nonneg _ _ _ _)
+          (Nat.cast_nonneg _)) (hypergeometricReal_nonneg _ _ _ _)
       have hsum := sum_segregationPair n (mutantReplication n)
       rw [sum_mutantReplication hn] at hsum
       -- `P_est = ∑ P(j, k) (1 - Q_j Q_k) ≥ P(1, 0) (1 - Q_1)`

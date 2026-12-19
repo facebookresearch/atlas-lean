@@ -18,7 +18,7 @@ for all $(t, x) \in \mathbb{R}^2$, where integrals whose upper limit is below th
 
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 

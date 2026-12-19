@@ -16,7 +16,7 @@ In terms of a $C$-representation $W$ of $G$ of dimension $d$ (a $d$-dimensional 
 ## Depends on
 
 - [Tate's normalized traces](tate-normalized-traces.md), for $K_\infty$, $K_r$, $\gamma_r$, $R_r$, $X_r$ and the constants $c_1$, $c_2$
-- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochains, here in the non-abelian form for $H^1$ with coefficients in $\mathrm{GL}_d$
+- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochains, here in the non-abelian form for $H^1$ with coefficients in $\mathrm{GL}_d$
 
 ## Proof depends on
 
