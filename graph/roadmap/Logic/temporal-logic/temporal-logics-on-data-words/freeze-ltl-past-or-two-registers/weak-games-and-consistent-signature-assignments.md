@@ -15,12 +15,12 @@ A *weak game* is a tuple $G = \langle P, P_1, P_2, \to, \rho \rangle$ where:
 2. whenever a finite play $\pi \in \tau$ ends at a position $p' \in P_l$ that has at least one successor, $\pi$ has a unique child $\pi p'' \in \tau$ (with $p' \to p''$); if $p'$ has no successor, $\pi$ has no child in $\tau$;
 3. whenever $\pi \in \tau$ ends at a position $p' \in P_{3-l}$, $\tau$ contains $\pi p''$ for every $p'' \in P$ with $p' \to p''$.
 
-The strategy $\tau$ is *positional* if the choice of child $p''$ in (2) depends only on the ending position $p'$. A *play by $\tau$* is either an element of $\tau$ or an infinite sequence whose every nonempty prefix belongs to $\tau$. The strategy $\tau$ is *winning* for player $l$ if every complete play by $\tau$ is winning for player $l$.
+Call $\tau$ *positional* whenever the unique successor $p''$ selected in (2) is determined solely by the last position $p'$ of $\pi$. A play $\pi$ *conforms to* $\tau$ (a *play by $\tau$*) when all of its nonempty finite prefixes lie in $\tau$; equivalently, the finite plays by $\tau$ are the members of $\tau$, and the infinite plays by $\tau$ are the infinite branches through $\tau$. Player $l$ *wins with* $\tau$ (that is, $\tau$ is a *winning strategy* for player $l$) when player $l$ wins every complete play conforming to $\tau$.
 
-**Consistent signature assignments.** Order $\mathbb N \times \mathbb N$ lexicographically: $\langle n, m \rangle < \langle n', m' \rangle$ iff either $n < n'$, or $n = n'$ and $m < m'$, with $\le$ its reflexive closure. A *consistent signature assignment* for $G$ is a function $\alpha : W \to \mathbb N$ defined on a subset $W \subseteq P$ such that:
+**Consistent signature assignments.** Equip $\mathbb N \times \mathbb N$ with the strict lexicographic order $<$, setting $\langle n, m \rangle < \langle n', m' \rangle$ whenever $n < n'$, or both $n = n'$ and $m < m'$, and let $\le$ denote its reflexive closure. A *consistent signature assignment* for $G$ is a function $\alpha : W \to \mathbb N$ defined on a subset $W \subseteq P$ such that:
 
-- for every $p \in W \cap P_1$, there exists $p' \in W$ with $p \to p'$ and $\langle \rho(p'), \alpha(p') \rangle \le \langle \rho(p), \alpha(p) \rangle$, where the inequality is strict if $\rho(p)$ is odd;
-- for every $p \in W \cap P_2$ and every $p' \in P$ with $p \to p'$, we have $p' \in W$ and $\langle \rho(p'), \alpha(p') \rangle \le \langle \rho(p), \alpha(p) \rangle$, where the inequality is strict if $\rho(p)$ is odd.
+- for every $p \in W \cap P_1$, there exists $p' \in W$ with $p \to p'$ and $\langle \rho(p'), \alpha(p') \rangle \le \langle \rho(p), \alpha(p) \rangle$, with strict inequality whenever $\rho(p)$ is odd;
+- for every $p \in W \cap P_2$ and every $p' \in P$ with $p \to p'$, we have $p' \in W$ and $\langle \rho(p'), \alpha(p') \rangle \le \langle \rho(p), \alpha(p) \rangle$, with strict inequality whenever $\rho(p)$ is odd.
 
 Degenerate cases: $P = \emptyset$ is allowed, and the empty function ($W = \emptyset$) is vacuously a consistent signature assignment; a position $p \in P_1$ with no successor cannot belong to $W$, whereas a position $p \in P_2$ with no successor satisfies the second condition vacuously.
 

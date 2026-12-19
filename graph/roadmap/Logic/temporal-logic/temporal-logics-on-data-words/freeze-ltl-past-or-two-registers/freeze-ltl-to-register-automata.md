@@ -21,4 +21,4 @@ None.
 ## Sources
 
 - Stéphane Demri and Ranko Lazić, "LTL with the freeze quantifier and register automata", *ACM Transactions on Computational Logic* 10(3), article 16, pp. 1–30, 2009, doi:10.1145/1507244.1507246 (not read; unverified); arXiv:cs/0610027v3 (<https://arxiv.org/abs/cs/0610027v3>, dated 3 April 2008, 29 pp., accepted April 2008): Section 4, Theorem 4.1 and its proof (p. 16).
-- M. Y. Vardi, "An automata-theoretic approach to linear temporal logic", in *Banff Higher Order Works*, LNCS 1043, Springer, 1996, pp. 238–266 (not read; unverified), cited by Demri and Lazić (p. 16) for the classical LTL-to-alternating-automata translation extended by Theorem 4.1.
+- M. Y. Vardi, "An automata-theoretic approach to linear temporal logic", in *Banff Higher Order Workshop*, LNCS 1043, Springer, 1996, pp. 238–266 (not read; unverified), cited by Demri and Lazić (p. 16) for the classical LTL-to-alternating-automata translation extended by Theorem 4.1.

@@ -4,11 +4,11 @@
 
 1. Over finite words, the nonemptiness problem for Minsky counter automata is $\Sigma^0_1$-complete: it belongs to [$\Sigma^0_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md), and every predicate in $\Sigma^0_1$ [many-one reduces](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to it.
 2. Over infinite words, the nonemptiness problem for Minsky counter automata is [$\Sigma^1_1$-complete](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md): it belongs to $\Sigma^1_1$, and every predicate in $\Sigma^1_1$ many-one reduces to it.
-3. Both lower bounds already hold when restricted to Minsky counter automata with singleton alphabets, no $\varepsilon$-transitions, and $2$ counters. Over finite words, the lower bound also holds with the further determinism restriction that for each location, either there is a single outgoing transition and its instruction is an increment, or there are two outgoing transitions whose instructions are a decrement and a zero test of the same counter.
+3. Both hardness results persist even when the input automaton uses a one-letter alphabet, has no $\varepsilon$-moves, and has only two counters. In the finite-word case, hardness further persists under a deterministic transition format in which every location has either exactly one outgoing edge performing an increment, or exactly two outgoing edges targeting the same counter, one performing a decrement and the other testing for zero.
 
 ## Remarks
 
-The source's claims beyond the statement above. Part (b) of Theorem 2.9 states that for incrementing counter automata (whose counters may erroneously increase at any time), nonemptiness is decidable and not primitive recursive over finite words, and $\Pi^0_1$-complete over infinite words (Section 2.6, Theorem 2.9(b), pp. 12–14).
+The source's claims beyond the statement above. Theorem 2.9(b) treats the variant with spontaneous upward counter faults (incrementing counter automata, in which any counter can gain an arbitrary nonnegative error between steps): its finite-word nonemptiness problem is decidable yet beyond primitive recursive, whereas its infinite-word nonemptiness problem is $\Pi^0_1$-complete (Section 2.6, Theorem 2.9(b), pp. 12–14).
 
 ## Depends on
 
