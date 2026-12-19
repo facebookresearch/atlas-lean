@@ -21,3 +21,4 @@ Classical MDS, Isomap geodesic approximation, Hessian eigenmaps, minimax manifol
 - [Testing the manifold hypothesis](testing-the-manifold-hypothesis.md)
 - [Local tangent graph under a unit reach bound](local-tangent-graph-under-a-unit-reach-bound.md)
 - [Manifold net size under a lower reach bound](manifold-net-size-under-a-lower-reach-bound.md)
+- [Chord bounds for short intrinsic paths of bounded curvature](short-intrinsic-path-chord-bounds.md)

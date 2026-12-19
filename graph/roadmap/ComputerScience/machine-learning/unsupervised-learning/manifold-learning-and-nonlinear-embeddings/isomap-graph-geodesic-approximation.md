@@ -12,7 +12,12 @@ Consequently, for samples from a density bounded below on $M$, if $\varepsilon\t
 
 ## Expansion
 
-Upper bound: take a minimizing geodesic from $x$ to $y$ of length $L=d_M(x,y)$, which is a geodesic segment of the metric space $(M,d_M)$, so points at parameter distance $t$ are at $d_M$-distance $t$; split it into $m=\lceil L/(\varepsilon-2\delta)\rceil$ equal pieces, and replace each interior division point by a sample point within geodesic distance $\delta$; consecutive chosen points are within geodesic, hence Euclidean, distance $L/m+2\delta\le\varepsilon$, so they are joined by edges, and the path length is at most $L+2\delta(m-1)\le L(1+2\delta/(\varepsilon-2\delta))$. Lower bound: for an edge with $\|x-y\|\le\varepsilon<s_0$, branch separation gives $\ell=d_M(x,y)<\pi r_0$; for a unit-speed geodesic $\gamma$ of length $\ell<\pi r_0$ the tangent moves on the unit sphere at speed at most $1/r_0$, so $\langle\gamma'(s),\gamma'(\ell/2)\rangle\ge\cos((s-\ell/2)/r_0)$ and integrating gives $\|x-y\|\ge2r_0\sin(\ell/(2r_0))$ in any dimension, hence $\ell\le\pi\varepsilon/2$ and $\|x-y\|\ge\ell(1-\ell^2/(24r_0^2))\ge\ell(1-\pi^2\varepsilon^2/(96r_0^2))$; sum over the edges of a shortest graph path and use the triangle inequality for $d_M$. For random samples, $\delta$-density holds with high probability by a covering argument.
+
+For the upper bound, adapt the subdivision argument of Arias-Castro and Le Gouic, §3.3, proof of Proposition 1 (arXiv v2, pp. 7–8), to the intrinsic sampling radius and step size here. For distinct $x,y$, divide a minimizing geodesic of length $L=d_M(x,y)$ into $m=\lceil L/(\varepsilon-2\delta)\rceil$ equal pieces. Keep the endpoints and replace each interior division point by a sample point at intrinsic distance at most $\delta$. After omitting consecutive repetitions, the chosen points form a graph walk: each nonzero step has Euclidean length at most $L/m+2\delta\le\varepsilon$. Each interior replacement contributes at most $2\delta$ to the walk-length bound, giving $L+2\delta(m-1)\le L(1+2\delta/(\varepsilon-2\delta))$.
+
+For the lower bound, an edge of Euclidean length $b\le\varepsilon<s_0$ has intrinsic length $\ell<\pi r_0$. The ambient and intrinsic topologies agree on a smooth submanifold (Arias-Castro and Le Gouic, §3.1, Lemma 5, arXiv v2, p. 6). With $\kappa=1/r_0$, the [short-path chord bounds](short-intrinsic-path-chord-bounds.md) give $\ell\le\pi b/2\le\pi\varepsilon/2$ and $b\ge\ell(1-\ell^2/(24r_0^2))$. Substituting the bound on $\ell$, summing over a shortest graph path, and applying the intrinsic triangle inequality gives the stated lower bound.
+
+The two deterministic bounds give uniform ratio convergence under the stated rates. The exact intrinsic-net subdivision estimate and a covering estimate for the random-sample fill distance remain to be developed as separate supporting pages.
 
 ## Depends on
 
@@ -21,6 +26,7 @@ None.
 ## Proof depends on
 
 - [Distance from the start of a geodesic segment](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/dist-left.md)
+- [Chord bounds for short intrinsic paths of bounded curvature](short-intrinsic-path-chord-bounds.md)
 
 ## Sources
 
