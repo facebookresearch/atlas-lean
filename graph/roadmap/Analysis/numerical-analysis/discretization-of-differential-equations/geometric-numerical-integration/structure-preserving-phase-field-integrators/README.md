@@ -11,7 +11,8 @@ Temporal error analysis connects to Mathlib's discrete Gronwall inequality ([`di
 - [Scalar Auxiliary Variable (SAV) reformulation of gradient flows](scalar-auxiliary-variable-sav-reformulation.md)
 - [SAV-BDF1 unconditional modified energy stability](sav-bdf1-unconditional-energy-stability.md)
 - [SAV Crank–Nicolson and SAV-BDF2 unconditional energy stability](sav-crank-nicolson-and-bdf2-energy-stability.md)
-- [Temporal convergence error estimates for SAV schemes](sav-temporal-convergence-error-estimates.md)
+- [Uniform $H^1$ and $H^2$ bounds for the SAV-BDF1 scheme](sav-bdf1-uniform-h1-and-h2-bounds.md)
+- [First-order error estimates for the SAV-BDF1 scheme](sav-bdf1-first-order-error-estimates.md)
 
 ## Related topics
 
