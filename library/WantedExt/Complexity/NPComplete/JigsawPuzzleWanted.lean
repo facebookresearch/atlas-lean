@@ -18,8 +18,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.JigsawPuzzleDefs
+public import CSLibExt.Complexity.NPComplete.JigsawPuzzleHardness
 
 @[expose] public section
 
@@ -54,22 +54,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the remaining half of NP-completeness described in `WantedExt/README.md`:
+membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.JigsawPuzzleHardness`.
 -/
 
 /-- **JIGSAW PUZZLE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem_wanted jigsawPuzzle_mem_NP :
     jigsawPuzzleDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to JIGSAW PUZZLE.** The reduction is polynomial-time and preserves the decision
-on every bit string.
-
-For the underlying NP-hardness result: Demaine and Demaine (2007), Corollary 2. -/
-public theorem_wanted satDec_polyManyOneRed_jigsawPuzzle :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec jigsawPuzzleDec
 
 end MetaMathlibExt.Complexity.NPComplete.JigsawPuzzle
