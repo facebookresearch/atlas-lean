@@ -42,7 +42,7 @@ example : identifies (range 1) [] := (optimal_test_count 0).1
 -- Four equipossible candidate labels still cannot be identified by two adaptively
 -- chosen P/N observations, even though there are four possible binary transcripts.
 example (policy : List Bool → ImpartialGame) :
-    ¬ (∀ G H : ImpartialGame, heapSize G ∈ range 4 → heapSize H ∈ range 4 →
+    ¬ (∀ G H : ImpartialGame, nimber G G.start ∈ range 4 → nimber H H.start ∈ range 4 →
       transcript policy G 2 = transcript policy H 2 → SpragueGrundy.Equiv G H) := by
   intro good; have h := adaptive_count_bound (range 4) 2 policy good
   norm_num at h
