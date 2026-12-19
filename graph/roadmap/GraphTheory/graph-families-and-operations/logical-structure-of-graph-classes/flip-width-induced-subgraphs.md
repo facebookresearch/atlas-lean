@@ -18,7 +18,7 @@ Play a winning strategy on $G$ using the runner's positions in $H$. Whenever the
 
 ## Proof depends on
 
-- [Partition flips of a graph](flip-width-partition-flips.md)
+- [Flips on a bounded vertex partition](flip-breakability-dependence/k-flips.md)
 
 ## Sources
 
