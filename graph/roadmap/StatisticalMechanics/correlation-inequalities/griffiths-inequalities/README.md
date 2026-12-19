@@ -19,6 +19,7 @@
 - [Boltzmann weight with inhomogeneous couplings and site fields](w-j.md)
 - [Partition function with inhomogeneous couplings and site fields](zj.md)
 - [Gibbs expectation with inhomogeneous couplings and site fields](exp-j.md)
+- [Griffiths' first inequality for inhomogeneous couplings](gks-first-j.md)
 - [Griffiths' second inequality for inhomogeneous couplings](gks-second-j.md)
 - [Griffiths monotonicity of correlations in the edge set](griffiths-mono.md)
 - [Edge-removal ratio of partition functions](ghy-zeta.md)
