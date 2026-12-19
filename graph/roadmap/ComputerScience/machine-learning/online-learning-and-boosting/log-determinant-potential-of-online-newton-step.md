@@ -14,7 +14,7 @@ $\lvert A_0 \rvert = \varepsilon^n$.
 
 ## Related topics
 
-- [Online Newton Step for exp-concave losses](online-newton-step-for-exp-concave-losses.md)
+- [Online Newton Step for exp-concave losses](online-convex-optimization-algorithms/ons-regret-le-hazan.md)
 
 ## Sources
 
