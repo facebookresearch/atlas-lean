@@ -27,6 +27,7 @@
 ## Local holomorphic graphs
 
 - [A holomorphic zero set as a graph in prescribed coordinates](a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md)
+- [Slice zeros fill the auxiliary holomorphic graph](slice-zeros-fill-the-auxiliary-holomorphic-graph.md)
 
 ## Removable singularities
 

@@ -10,7 +10,7 @@ Let $U,V\subseteq\mathbb C^n$ be open, with $n\ge1$, and let $F:U\to V$ be a bij
 
 ## Proof depends on
 
-- [Injectivity forces the complex Jacobian to be nonzero in equal dimensions](nonvanishing-of-the-complex-jacobian-under-injectivity.md): the complex derivative is an isomorphism at every source point.
+- [Injectivity forces the complex Jacobian to be nonzero in equal dimensions](jacobian-of-an-injective-holomorphic-map-in-equal-dimensions.md): the complex derivative is an isomorphism at every source point.
 - [Holomorphic functions of several variables are smooth](../../../several-complex-variables/regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md): holomorphicity gives the real differentiability and continuity of the derivative needed for the real inverse function theorem.
 - [Inverse function theorem](../../../../calculus-in-normed-spaces/inverse-function-theorem.md): locally the real derivative of the inverse is the inverse of the complex-linear derivative of $F$, and hence is complex-linear. This gives a holomorphic inverse on a neighborhood of each image point. Bijectivity identifies every local inverse with the restriction of the same $F^{-1}$.
 
