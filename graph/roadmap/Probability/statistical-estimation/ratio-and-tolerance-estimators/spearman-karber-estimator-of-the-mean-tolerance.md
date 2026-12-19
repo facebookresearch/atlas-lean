@@ -10,11 +10,18 @@ $$\Bigl|\hat\mu_{SK} - \int x\, dF(x)\Bigr| \le \frac12\max_i\,(x_{i+1} - x_i),$
 
 since the mass $F(x_{i+1}) - F(x_i)$ of each interval is moved to its midpoint, by at most half its length. The unbiasedness of the estimator for the mean of the interpolated tolerance distribution and its exact variance under binomial sampling are [stated separately](spearman-karber/expect-variance.md).
 
+## Proof depends on
+
+- [Mean tolerance as a weighted sum of interval means](weighted-interval-means.md)
+
 ## Expansion
+
 
 1. The tolerance model and the Spearman–Kärber estimator with the midpoint convention.
 2. The discretization bound, by comparing $\int x\,dF$ with the midpoints interval by interval.
 3. The extension of the dose range when the observed proportions do not reach $0$ and $1$, as a separate statement.
+
+The [weighted interval-mean decomposition](weighted-interval-means.md) gives the exact mean before the midpoint approximation in item 2. The interval-by-interval proof of the half-width bound in item 2 and the dose-range extension in item 3 remain open parts of the expansion.
 
 ## Sources
 
