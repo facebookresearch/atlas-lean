@@ -8,7 +8,7 @@ Rescale so that $d = 0$ and the Nash solution is $(1, 1)$; the supporting line $
 
 ## Depends on
 
-- [Existence and uniqueness of the Nash bargaining solution](../nash-bargaining-solution/existence-of-a-nash-product-maximizer.md)
+- [The Nash product has exactly one maximizer above the disagreement point](../nash-bargaining-solution/unique-maximizer-of-the-nash-product.md)
 
 ## Sources
 

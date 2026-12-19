@@ -22,3 +22,7 @@ Size and structure of A+B, hA and restricted or signed sumsets: Cauchy–Davenpo
 - [Vosper's theorem](vosper-s-theorem/README.md)
 - [Bourgain–Katz–Tao sum-product and subgroup exponential sums](bourgain-sum-product-and-subgroup-sums/README.md)
 - [Cauchy–Davenport–Chowla theorem](cauchy-davenport-chowla.md)
+- [Pair sums in the Boolean cube before and after reduction modulo two](boolean-cube-relation-counts/README.md)
+- [The rich incidence configuration for sums and products](elekes-rich-incidence-configuration.md)
+- [Sharp additive-energy bound from integer representation counts](energy-minimum-at-balanced-fibers.md)
+- [A large additive energy does not force a small doubling constant](large-energy-large-sumset-family.md)

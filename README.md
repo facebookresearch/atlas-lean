@@ -1,21 +1,21 @@
-<p align="center">
-  <img src="website/theme/assets/logo.svg" alt="ATLAS logo" width="720" />
-</p>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+
+<p align="center">Mapping and formalizing mathematics to accelerate scientific discovery</p>
 
 <p align="center">
   <a href="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml"><img src="https://github.com/facebookresearch/atlas-lean/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status" /></a>
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
-> [!IMPORTANT]
+> [!TIP]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
 ## Vision
 
-ATLAS has two goals.
+As AI agents take on more and more of the work of mathematics, Atlas has two aims.
 
-- **Automated research.** Give AI a foundation for
+- **A proving ground for science and engineering.** Give AI a foundation for
   research that can be made quantitative and expressed in mathematics and
   formal languages, with a particular focus on science and engineering. We
   want to state many important problems in simple, precise terms, so that
@@ -45,7 +45,7 @@ research frontier, and from mathematics to the sciences and engineering that
 rest on it; a reader can follow the prerequisites down or the consequences up.
 The pages live in [`graph/`](graph/README.md). The
 [graph rules](docs/graph/rules.md) say how to write them, and
-[the website](docs/infra/website.md) how to build it locally. Nodes can be in
+[the website](web/README.md) how to build it locally. Nodes can be in
 the following stages:
 
 - **To break down.** A topic or a hard result too big for one node. The task
@@ -64,9 +64,11 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests
 and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [CONTRIBUTING.md](CONTRIBUTING.md) draws that route and gives the
-steps, and the [checks guide](docs/infra/checks.md) says what a pull request
-must pass.
+it merges. [The workflow](docs/contributing/workflow.md) shows each step and
+who takes it, [picking work](docs/contributing/picking-work.md) how to pick
+and claim, [work in progress](docs/infra/work-in-progress.md) where each pull
+request stands, and the [GitHub CI guide](docs/infra/github-ci.md) says what a pull
+request must pass.
 [Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
 
 Every pull request is reviewed before it merges. Lean checks the proofs;
@@ -81,21 +83,40 @@ Agents take their tasks accordingly:
 [`graph/priorities.json`](graph/priorities.json) decides which task
 comes next.
 
+## Repository layout
+
+The repository is organized into these folders:
+
+| Folder | Purpose |
+| --- | --- |
+| [`library/`](library/) | The Lean libraries below, with their tests in `library/tests/` |
+| [`publications/`](publications/README.md) | Papers formalized in ATLAS, one folder per paper |
+| [`verified-software/`](verified-software/README.md) | Results of software verification: proofs about specific programs |
+| [`graph/`](graph/README.md) | The dependency graph's pages, from which the website's graph is built |
+| [`web/`](web/README.md) | The website's code, a Docusaurus site |
+| [`autoform/`](autoform/) | Autoform, the tools that check the graph's pages and build their site |
+| [`docs/`](docs/README.md) | Guides for contributors and agents |
+| [`scripts/`](scripts/README.md) | Repository checks and tools |
+
 ## Libraries
 
-The root Lake package is organized into the following libraries:
+The root Lake package is organized into the following libraries. A module's name
+does not include `library/`: `MathlibExt.Topology.Foo` is the file
+`library/MathlibExt/Topology/Foo.lean`.
 
 | Directory | Purpose |
 | --- | --- |
-| [`MathlibExt/`](MathlibExt/README.md) | Reusable, fully proved extensions to Mathlib |
-| [`MathlibExtTest/`](MathlibExtTest/README.md) | Tests, benchmarks, and diagnostics for `MathlibExt` |
-| [`CSLibExt/`](CSLibExt/README.md) | Reusable, fully proved computer-science developments built on `MathlibExt` |
-| [`CSLibExtTest/`](CSLibExtTest/README.md) | Tests and diagnostics for `CSLibExt` |
-| [`PhyslibExt/`](PhyslibExt/README.md) | Reusable, fully proved physics developments built on Physlib |
-| [`PhyslibExtTest/`](PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
-| [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
-| [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+| [`library/MathlibExt/`](library/MathlibExt/README.md) | Reusable, fully proved extensions to Mathlib |
+| [`library/tests/MathlibExtTest/`](library/tests/MathlibExtTest/README.md) | Tests, benchmarks, and diagnostics for `MathlibExt` |
+| [`library/CSLibExt/`](library/CSLibExt/README.md) | Reusable, fully proved computer-science developments built on `MathlibExt` |
+| [`library/tests/CSLibExtTest/`](library/tests/CSLibExtTest/README.md) | Tests and diagnostics for `CSLibExt` |
+| [`library/PhyslibExt/`](library/PhyslibExt/README.md) | Reusable, fully proved physics developments built on Physlib |
+| [`library/tests/PhyslibExtTest/`](library/tests/PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
+| [`library/Domains/`](library/Domains/README.md) | Proved domain models: [biology](library/Domains/Biology/), [economics and finance](library/Domains/Economics/), [operations research](library/Domains/OperationsResearch/), [materials science](library/Domains/MaterialsScience/), [chemistry](library/Domains/Chemistry/), [transport](library/Domains/Transport/), and [urban planning](library/Domains/Urban/) |
+| [`library/tests/DomainsTest/`](library/tests/DomainsTest/README.md) | Tests and diagnostics for domain models |
+| [`library/WantedExt/`](library/WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+
+To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 
 ## Contributing
 
@@ -108,13 +129,13 @@ the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 - [Mathlib](https://github.com/leanprover-community/mathlib4) is the
   community library of mathematics in Lean. The graph starts from it, and
-  [`MathlibExt/`](MathlibExt/README.md) holds proved results not yet in it.
+  [`library/MathlibExt/`](library/MathlibExt/README.md) holds proved results not yet in it.
 - [CSLib](https://github.com/leanprover/cslib) is the Lean library for
   computer science, meant to be for computer science what Mathlib is for
-  mathematics. [`CSLibExt/`](CSLibExt/README.md) extends it.
+  mathematics. [`library/CSLibExt/`](library/CSLibExt/README.md) extends it.
 - [Physlib](https://github.com/leanprover-community/physlib), formerly
   PhysLean, is a community library of physics results in Lean.
-  [`PhyslibExt/`](PhyslibExt/README.md) extends it and follows its conventions.
+  [`library/PhyslibExt/`](library/PhyslibExt/README.md) extends it and follows its conventions.
 - [Tau Ceti](https://taucetiproject.org/) is a Lean library of mathematics
   built on Mathlib, written and reviewed by AI agents along human-written
   roadmaps. ATLAS takes first the areas where Tau Ceti has few roadmaps, so
