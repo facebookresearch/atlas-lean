@@ -11,11 +11,11 @@ Near this chosen gradient the PDE determines the normal component of the initial
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): in a surface chart $s\mapsto\gamma(s)$, differentiate $u\circ\gamma=g\circ\gamma$. Thus $p\cdot\partial_{s_i}\gamma=\partial_{s_i}(g\circ\gamma)$ for every tangent coordinate; only the normal component remains to be chosen.
-- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md): write $p=\nabla_\Sigma g+\alpha\nu$. At the chosen root the derivative of $F$ with respect to $\alpha$ is $F_p\cdot\nu\ne0$. This gives a smooth local root, not a global choice of normal component.
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): write $p=\nabla_\Sigma g+\alpha\nu$. At the chosen root the derivative of $F$ with respect to $\alpha$ is $F_p\cdot\nu\ne0$. This gives a smooth local root, not a global choice of normal component.
 - [Lipschitz Picard–Lindelöf flow confined to a ball](../../../complex-analysis/geometric-function-theory/loewner-equation/local-existence-and-uniqueness-for-the-chordal-l/picard-exists-ball-family-lipschitz.md): on a small closed ball the smooth characteristic vector field is bounded and Lipschitz, so the nearby lifted initial data have local trajectories on a common interval. Uniqueness in that ball follows by the Lipschitz estimate and Grönwall’s inequality.
 - [Smooth dependence on initial data](../../../ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md): the local characteristic flow depends smoothly on its time and initial data. Composing with the lifted surface gives a smooth projected map.
 - [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md): at $t=0$ the surface derivatives of the projection span $T_{x_0}\Sigma$. Its remaining derivative, $\partial_t x=F_p$, has nonzero normal component, so the full Jacobian is invertible.
-- [Gronwall inequality in integral form](../../../ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): apply the integral inequality with zero initial difference to two trajectories for the same initial triple; reverse time for the backward interval.
+- [Gronwall inequality in integral form](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): apply the integral inequality with zero initial difference to two trajectories for the same initial triple; reverse time for the backward interval.
 
 ## Sources
 
