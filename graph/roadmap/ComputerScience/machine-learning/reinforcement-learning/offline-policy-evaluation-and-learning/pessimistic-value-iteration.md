@@ -34,6 +34,8 @@ online reinforcement learning with its sign reversed, and say that this makes th
 implement and compatible with general function approximation (Abstract, p. 1). The source states
 this without proof.
 
+For the linear case, see [Ridge updates for pessimistic value iteration in linear MDPs](linear-pevi-algorithm.md).
+
 ## Sources
 
 - Y. Jin, Z. Yang and Z. Wang, *Is Pessimism Provably Efficient for Offline RL?*, ICML 2021, PMLR 139:5084–5096; arXiv:2012.15085v3, Section 4.1, Algorithm 1 (PEVI), which constructs $\widehat{\mathbb{B}}_h \widehat V_{h+1}$ and $\Gamma_h$ from the dataset of an episodic Markov decision process with rewards in $[0, 1]$ (Section 2.1) at each step.
