@@ -16,7 +16,7 @@ Suppose $u\in W^{1,p}(\mathbb R^n)$ with $1\le p\le\infty$. There is a single re
 ## Proof depends on
 
 - [Nikodym’s characterization by absolute continuity on coordinate lines](nikodym-characterization-on-coordinate-lines.md): on each open cube in a countable exhaustion.
-- [Almost-everywhere properties pass to almost every section](../../../integration/iterated-integrals/almost-everywhere-properties-pass-to-almost-every-section.md): for equality of local representatives at almost every parameter on almost every line in an overlap.
+- [Almost-everywhere properties pass to almost every section](../../../integration/product-measures-and-iterated-integrals/iterated-integrals/almost-everywhere-properties-pass-to-almost-every-section.md): for equality of local representatives at almost every parameter on almost every line in an overlap.
 - [Absolute continuity implies continuity on the interval](../absolute-continuity-on-an-interval/absolute-continuity-implies-continuity.md): on each compact subinterval of a good line section.
 - [Continuous functions agree on open sets from almost-everywhere equality](../../../measures/measures-and-countable-additivity/measures/continuous-functions-agree-on-open-sets-from-almost-everywhere-equality.md): on the open parameter interval in the smaller cube.
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): for the countably many exceptional sets in each direction.
