@@ -67,7 +67,8 @@ III.
 A good expansion has a page for each numbered item, with separate pages for the cup-product formula and
 for the Hilbert symbol. Items 1, 2 and 3 give the existence of the local Artin map and item 4 its
 uniqueness (Milne, Theorem I.1.13). Two further properties of the local Artin map that the global theory
-uses are in [functoriality and explicit reciprocity](local-class-field-theory-functoriality.md).
+uses are [norm compatibility](local-artin-norm-compatibility.md) and
+[explicit reciprocity on roots of unity](cyclotomic-reciprocity.md).
 
 ## Depends on
 
