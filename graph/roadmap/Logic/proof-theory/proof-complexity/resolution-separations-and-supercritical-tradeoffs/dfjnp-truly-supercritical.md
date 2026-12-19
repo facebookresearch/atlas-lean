@@ -13,7 +13,11 @@ The base result is a supercritical width-depth trade-off for resolution: Tseitin
 
 ## Depends on
 
-- [Supercritical trade-offs in proof complexity](supercritical-tradeoff.md)
+- [Refutation](refutation.md)
+- [Refutation Size](refutation-size.md)
+- [Refutation Depth](refutation-depth.md)
+- [Formula Size](formula-size.md)
+- [Is Truly Supercritical Size Depth Tradeoff](is-truly-supercritical-size-depth-tradeo.md)
 
 ## Sources
 
