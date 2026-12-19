@@ -13525,7 +13525,7 @@
   "Mathlib/Topology/MetricSpace/BundledFun": {"to": "Topology/metric-spaces", "title": "Pseudometric spaces"},
   "Mathlib/Topology/MetricSpace/CantorScheme": {"to": "Topology/descriptive-set-theory", "title": "Cantor schemes"},
   "Mathlib/Topology/MetricSpace/CauSeqFilter": {"to": "Topology/metric-spaces", "title": "The metric Cauchy criterion"},
-  "Mathlib/Topology/MetricSpace/Cauchy": {"to": "Topology/metric-spaces", "title": "The metric Cauchy criterion"},
+  "Mathlib/Topology/MetricSpace/Cauchy": {"to": "Topology/metric-spaces", "title": "Cauchy sequences in metric spaces"},
   "Mathlib/Topology/MetricSpace/Closeds": {"to": "Topology/metric-spaces", "title": "Hausdorff distance between sets"},
   "Mathlib/Topology/MetricSpace/Completion": {"to": "Topology/metric-spaces", "title": "Completion of a metric space"},
   "Mathlib/Topology/MetricSpace/Congruence": {"to": "Topology/metric-spaces", "title": "Congruence of point configurations"},
