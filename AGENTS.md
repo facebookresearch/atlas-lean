@@ -8,4 +8,5 @@ Unless whoever runs you gave you a task, pick one as
 [Picking work](docs/contributing/picking-work.md#picking-a-task) says.
 
 The [skills](.agents/skills/README.md) say how to take each kind of work, from
-authoring or reviewing a pull request to running a fleet.
+authoring or reviewing a pull request to running a fleet; the
+[docs](docs/README.md) hold the rules they follow.
