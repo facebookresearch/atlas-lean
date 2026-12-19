@@ -21,10 +21,13 @@ All norms are taken on the **fixed** unit ball, including when the centers appro
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): translating the pole to zero takes $B$ into $B(0,2)$. The integrals of $|z|^{-\alpha p}$ and $|z|^{-(\alpha+1)p}$ over that larger ball are finite and independent of the center.
 - [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md) and [The Euclidean unit ball has finite volume](../../../convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-lt-top.md): a ball of radius $r$ has volume proportional to $r^n$. For $0<\beta<n$, bounding $|x|^{-\beta}$ on successive dyadic annuli in $B(0,2)$ gives a geometric series with ratio $2^{-(n-\beta)}$.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): this finiteness test applies to both $\beta=\alpha p$ and $\beta=(\alpha+1)p$.
+- [Vanishing inner boundary term for an inverse-power pole](vanishing-inner-boundary-term-for-an-inverse-power-pole.md)
+- [Weak gradient of an inverse radial power](../../radial-sobolev-embedding/singular-radial-sobolev-profiles/weak-gradient-of-an-inverse-radial-power.md)
 
 ## Expansion
 
-Attach the single-pole weak-derivative identity across the origin from Example 1.10, (1.11), pp. 6–7, including the vanishing inner boundary term; translation and dilation then give the weak derivatives used in the fixed-ball bounds.
+
+The inner boundary estimate in Example 1.10, equation (1.11), applies because $\alpha<(n-p)/p\le n-1$. Combine it with dominated convergence in the linked single-pole argument to justify the weak gradient across the origin, then spell out how translation and dilation transfer the identity to the fixed unit ball.
 
 ## Sources
 
