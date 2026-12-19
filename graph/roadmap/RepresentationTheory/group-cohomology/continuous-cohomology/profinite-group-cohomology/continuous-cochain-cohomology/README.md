@@ -23,3 +23,5 @@ $\mathbb{Q}_\ell$-vector spaces. For a discrete module it is the
 - [Ranks of ℓ-adic cohomology](ranks-of-l-adic-cohomology.md)
 - [To Rep](to-rep.md)
 - [Homogeneous Cochains Linear Equiv](homogeneous-cochains-linear-equiv.md)
+- [The two-term resolution for an infinite cyclic group](two-term-resolution-for-an-infinite-cyclic-group.md)
+- [Continuous cochains on Z_p with inverse limit coefficients](continuous-cochains-on-z-p-with-inverse-limit-coefficients.md)
