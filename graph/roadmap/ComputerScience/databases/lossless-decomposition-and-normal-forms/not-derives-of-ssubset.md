@@ -1,8 +1,8 @@
 # No proper subset of a minimal cover implies the dependencies it covers
 
-Let $F$ and $G$ be finite sets of functional dependencies over a set $A$ of attributes such that $G$
-is a minimal cover of $F$. Then for every proper subset $G' \subsetneq G$, some dependency of $F$ is
-not derivable from $G'$.
+Let $F$ and $G$ be finite sets of functional dependencies over a set $A$ of attributes with
+decidable equality such that $G$ is a minimal cover of $F$. Then for every proper subset
+$G' \subsetneq G$, some dependency of $F$ is not derivable from $G'$.
 
 ## Sources
 

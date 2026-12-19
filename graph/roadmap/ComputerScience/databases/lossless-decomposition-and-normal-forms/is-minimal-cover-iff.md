@@ -1,7 +1,7 @@
 # Minimal covers through single removals
 
-Let $F$ and $G$ be finite sets of functional dependencies over a set $A$ of attributes. Then $G$ is
-a minimal cover of $F$ if and only if:
+Let $F$ and $G$ be finite sets of functional dependencies over a set $A$ of attributes with
+decidable equality. Then $G$ is a minimal cover of $F$ if and only if:
 
 1. the right side of every dependency of $G$ has exactly one element;
 2. $G$ is equivalent to $F$;

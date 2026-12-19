@@ -1,9 +1,9 @@
 # Prime attribute
 
-Let $F$ be a finite set of functional dependencies over a set $A$ of attributes, and let $S$ be a
-scheme, a finite set of attributes. An attribute $a$ is prime in $S$ for $F$ when $a$ belongs to
-some key of $S$ for $F$, that is, to some set $K \subseteq S$ such that $F$ derives $K \to S$ and
-derives $K' \to S$ for no proper subset $K' \subsetneq K$.
+Let $F$ be a finite set of functional dependencies over a set $A$ of attributes with decidable
+equality, and let $S$ be a scheme, a finite set of attributes. An attribute $a$ is prime in $S$ for
+$F$ when $a$ belongs to some key of $S$ for $F$, that is, to some set $K \subseteq S$ such that $F$
+derives $K \to S$ and derives $K' \to S$ for no proper subset $K' \subsetneq K$.
 
 ## Sources
 

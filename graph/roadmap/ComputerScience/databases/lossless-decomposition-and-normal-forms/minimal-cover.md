@@ -1,8 +1,8 @@
 # Minimal-cover algorithm
 
-Let $l$ be a list of functional dependencies over a finite set $A$ of attributes, $F_l$ the set of
-its dependencies, and $\mathit{attrs}$ a list of attributes. The minimal-cover algorithm runs three
-steps:
+Let $l$ be a list of functional dependencies over a finite set $A$ of attributes with decidable
+equality, $F_l$ the set of its dependencies, and $\mathit{attrs}$ a list of attributes. The
+minimal-cover algorithm runs three steps:
 
 1. it [splits the right sides](split-rhs.md) of $l$ along $\mathit{attrs}$;
 2. it replaces each resulting dependency $X \to \{a\}$ by $X' \to \{a\}$, where $X'$ is obtained by

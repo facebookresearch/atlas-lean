@@ -1,8 +1,8 @@
 # Every finite set of functional dependencies has a minimal cover
 
-Let $A$ be a finite set of attributes. Every finite set $F$ of functional dependencies over $A$ has
-a minimal cover: there is a list of functional dependencies whose set of entries is a minimal cover
-of $F$.
+Let $A$ be a finite set of attributes with decidable equality. Every finite set $F$ of functional
+dependencies over $A$ has a minimal cover: there is a list of functional dependencies whose set of
+entries is a minimal cover of $F$.
 
 ## Sources
 

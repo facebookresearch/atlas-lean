@@ -1,7 +1,7 @@
 # Minimal cover
 
-Let $F$ and $G$ be finite sets of functional dependencies over a set $A$ of attributes. The set $G$
-is a minimal cover of $F$ when:
+Let $F$ and $G$ be finite sets of functional dependencies over a set $A$ of attributes with
+decidable equality. The set $G$ is a minimal cover of $F$ when:
 
 1. every dependency of $G$ has a right side with exactly one attribute;
 2. $G$ is equivalent to $F$: $F$ derives every dependency of $G$ and $G$ derives every dependency of

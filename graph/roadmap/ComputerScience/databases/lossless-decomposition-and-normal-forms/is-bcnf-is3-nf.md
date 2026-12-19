@@ -1,8 +1,8 @@
 # BCNF implies third normal form
 
-Let $F$ be a finite set of functional dependencies over a set $A$ of attributes and $S$ a scheme, a
-finite set of attributes. If $S$ is in Boyce–Codd normal form for $F$, then $S$ is in third normal
-form for $F$.
+Let $F$ be a finite set of functional dependencies over a set $A$ of attributes with decidable
+equality and $S$ a scheme, a finite set of attributes. If $S$ is in Boyce–Codd normal form for $F$,
+then $S$ is in third normal form for $F$.
 
 ## Sources
 
