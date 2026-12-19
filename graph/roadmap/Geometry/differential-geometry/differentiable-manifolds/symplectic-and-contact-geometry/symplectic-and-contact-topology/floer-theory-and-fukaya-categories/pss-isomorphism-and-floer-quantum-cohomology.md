@@ -33,7 +33,7 @@ is an isomorphism of graded $\Lambda_\omega$-modules (with inverse built from op
 - [Genus-zero Gromov–Witten invariants and quantum cohomology](../pseudoholomorphic-curves-and-gromov-witten-theory/genus-zero-gromov-witten-invariants-and-quantum-cohomology.md)
 - [Hamiltonian Floer chain complex and invariance of Floer homology](hamiltonian-floer-chain-complex-and-homology.md)
 - [Morse function](../../../differential-topology/morse-theory/is-morse-function.md)
-- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
+- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/compactness-of-stable-holomorphic-maps.md)
 - [Removal of singularities for $J$-holomorphic curves](../pseudoholomorphic-curves-and-gromov-witten-theory/removal-of-singularities-for-j-holomorphic-curves.md)
 - [Homotopy equivalence of homological complexes](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/homotopy-category-of-complexes/chain-homotopy-equivalence.md)
 - [Homotopic complex maps induce equal homology maps](../../../../../../CategoryTheory/homological-algebra/complexes-and-homology/homotopies-and-cones-of-chain-maps/homotopic-complex-maps-induce-equal-homology-maps.md)
