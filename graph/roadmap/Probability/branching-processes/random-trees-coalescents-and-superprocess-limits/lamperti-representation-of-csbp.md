@@ -10,7 +10,7 @@ Then $Z$ is a continuous-state branching process with branching mechanism $\psi$
 
 ## Expansion
 
-Define continuous-state branching processes by the branching property and the Laplace semigroup solving the Riccati-type equation, and show that conservativeness is equivalent to the stated integral condition. Show that a Lamperti time change of a Levy process killed at zero solves the martingale problem whose generator is x times the Levy generator, with absorption at zero. Prove uniqueness for this martingale problem with exponential test functions, which yields the stated Laplace transform. Construct the inverse map from the branching process to the Levy process stopped at zero via the integrated population as clock.
+The reciprocal-clock identity relates the two time changes. The exponential martingale gives the stopped Laplace equation in Lévy time, and the total-population Laplace transform supplies the hitting-time law in the case where zero can be reached. It remains to identify the full stopped Lévy law, construct the time-changed branching process from the Lévy process and prove uniqueness for its martingale problem, and establish the conservativeness criterion.
 
 ## Depends on
 
@@ -21,6 +21,10 @@ Define continuous-state branching processes by the branching property and the La
 
 - [The generator on exponentials](../feller-branching-diffusion/has-pointwise-generator-exp-neg-mul.md)
 - [Subordinators and the Lévy–Khintchine Laplace exponent](../../infinite-divisibility-regular-variation/levy-processes-and-functional-limits/subordinators-and-laplace-exponent.md)
+- [Reciprocal clocks in the Lamperti transformation](lamperti-reciprocal-clocks.md)
+- [Exponential martingale for a continuous-state branching process](csbp-exponential-martingale.md)
+- [Laplace equation for the Lamperti transform stopped at zero](lamperti-stopped-laplace-equation.md)
+- [Laplace transform of the total integrated population](csbp-total-population-laplace-transform.md)
 
 ## Sources
 

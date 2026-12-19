@@ -10,3 +10,7 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Le Gall's Brownian snake construction of super-Brownian motion](le-gall-brownian-snake.md)
 - [Norris's hydrodynamic limit of the stochastic coalescent](norris-stochastic-coalescent-hydrodynamic-limit.md)
 - [Super-Brownian motion as the scaling limit of branching Brownian particle systems](super-brownian-motion-scaling-limit.md)
+- [Reciprocal clocks in the Lamperti transformation](lamperti-reciprocal-clocks.md)
+- [Exponential martingale for a continuous-state branching process](csbp-exponential-martingale.md)
+- [Laplace equation for the Lamperti transform stopped at zero](lamperti-stopped-laplace-equation.md)
+- [Laplace transform of the total integrated population](csbp-total-population-laplace-transform.md)
