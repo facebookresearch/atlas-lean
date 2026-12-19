@@ -8,3 +8,4 @@ These pages cover angular sine modes and radial powers for the Dirichlet problem
 - [Harmonic response to a ramp on the outer semicircle](harmonic-response-to-a-ramp-on-the-outer-semicircle.md)
 - [Radial Euler basis for a sector mode](radial-euler-basis-for-a-sector-mode.md)
 - [Bounded-end selection for a sector mode](bounded-end-selection-for-a-sector-mode.md)
+- [Fourier sine series of the semicircle ramp](fourier-sine-series-of-the-semicircle-ramp.md)
