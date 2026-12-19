@@ -1,10 +1,10 @@
 # Time factors of positive, zero and negative interval wave modes
 
-Let $u$ be a real classical solution of $u_{tt}=c^2u_{xx}$ on an interval $0<x<L$, with $c,L>0$, initial displacement $g$ and velocity $h$. Assume $u$ and its derivatives through order two extend continuously to the ends. Impose the separated real endpoint conditions
+Let $c,L>0$ and let $u\colon[0,L]\times\mathbb R\to\mathbb R$ have $u$ and all its partial derivatives through order two continuous on $[0,L]\times\mathbb R$, with $u_{tt}=c^2u_{xx}$ on $(0,L)\times\mathbb R$, initial displacement $u(\cdot,0)=g$ and initial velocity $u_t(\cdot,0)=h$. Impose, for every real $t$, the separated real endpoint conditions
 
 $$\alpha_0 u_x(0,t)-\alpha u(0,t)=0,\qquad \beta_0 u_x(L,t)+\beta u(L,t)=0,$$
 
-where neither coefficient pair is zero. Fix a real nonzero spatial eigenfunction $X$ satisfying $-X''=\lambda X$ with these same endpoint conditions. For a spatial profile $v$, set $P_X(v)=\int_0^L vX\,dx/\int_0^L X^2\,dx$, and put $a=P_X(g)$, $d=P_X(h)$. The coefficient $T(t)=P_X(u(\cdot,t))$ is
+where neither coefficient pair is zero. Fix a real nonzero spatial eigenfunction $X\in C^2[0,L]$ satisfying $-X''=\lambda X$ with these same endpoint conditions. For a spatial profile $v$, set $P_X(v)=\int_0^L vX\,dx/\int_0^L X^2\,dx$, and put $a=P_X(g)$, $d=P_X(h)$. For every real $t$, the coefficient $T(t)=P_X(u(\cdot,t))$ is
 
 $$T(t)=\begin{cases}
 a\cos(\omega t)+d\,\sin(\omega t)/\omega,&\lambda>0,\quad\omega=c\sqrt{\lambda},\\
@@ -14,13 +14,13 @@ a\cosh(\eta t)+d\,\sinh(\eta t)/\eta,&\lambda<0,\quad\eta=c\sqrt{-\lambda}.
 
 ## Depends on
 
-- [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): the classical solution and its derivatives have endpoint traces on the interval; the boundary conditions are those stated here.
+- [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): the classical solution and its derivatives have endpoint traces on the interval; the boundary conditions are those stated here. The page defines $C^k(\overline U)$ for bounded $U$; it is used on $(0,L)\times(-\tau,\tau)$ for each $\tau>0$.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the modal coefficient uses the real integral pairing and the squared integral norm; no normalization of the eigenfunction is assumed.
 
 ## Proof depends on
 
 - [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): apply the rule first to $u(x,t)X(x)$ and then to $u_t(x,t)X(x)$ on $[0,L]$. The classical regularity gives both derivatives of the modal coefficient.
-- [Green's second identity](../../potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md): for a classical solution the spatial eigenfunction projection obeys $T^{\prime\prime}=-c^2\lambda T$: the boundary term $[Xu_x-X^{\prime}u]_0^L$ vanishes since the two trace pairs satisfy the same nontrivial linear equation at each end.
+- [Green's second identity](../../potential-theory/green-s-identities-and-green-s-functions/second-green-identity.md), with $n=1$: for a classical solution the spatial eigenfunction projection obeys $T^{\prime\prime}=-c^2\lambda T$: the boundary term $[Xu_x-X^{\prime}u]_0^L$ vanishes since the two trace pairs satisfy the same nontrivial linear equation at each end.
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the time equation is a two-dimensional linear initial-value problem for $(T,T^{\prime})$, with data $(a,d)$. Each displayed expression has those data and solves its equation, which determines the coefficient uniquely.
 
 ## Related topics
