@@ -28,3 +28,4 @@
 - [Covers](covers.md)
 - [Uncovered Set](uncovered-set.md)
 - [The uncovered set is nonempty and contains every Copeland winner, as a statement](uncovered-set-contains-copeland-winners.md)
+- [Voter Participation](voter-participation/README.md)

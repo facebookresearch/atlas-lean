@@ -64,3 +64,4 @@
 - [Measure Real trisection piece](measure-real-trisection-piece.md)
 - [Trisection whole](trisection-whole.md)
 - [Equal trisection of the cake](measure-real-trisection-cake.md)
+- [Moving Knife](moving-knife/README.md)
