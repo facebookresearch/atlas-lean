@@ -27,6 +27,8 @@ namespace Finset
 For natural numbers $n,q$, let a word $a=(a_1,\ldots,a_n)$ have letters in
 $\{0,\ldots,q-1\}$, and write $|a|=\sum_i a_i$. For any element $t$ of a commutative
 semiring, $\sum_a t^{|a|}=(\sum_{j=0}^{q-1}t^j)^n$. The sums include the empty word when $n=0$.
+This is a corollary of Mathlib: `Fintype.sum_pow` at $f(j)=t^j$, followed by
+`Finset.prod_pow_eq_pow_sum`.
 
 Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §2, proof of Proposition 2.5, pp. 11–12, for a ternary alphabet. The general finite-alphabet form is derived here. -/
 public theorem bounded_word_weight_enumerator {R : Type*} [CommSemiring R] (q n : ℕ) (t : R) :
