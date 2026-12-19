@@ -19,22 +19,32 @@ namespace MathlibExt.Complexity
 open Finset Function
 
 /-- **Conditional expectations round independent CSP labels without losing value.**
-Use a finite list of distinct variables and finite nonempty label domain. Each variable has
-its own rational probability law. The score is a weighted sum of local constraint scores;
-each depends only on its specified scope. Independent draws realize the sum of the local
-expectations, which can be evaluated using only the scope variables. Starting from any
-assignment, one can fix the listed variables in order, maximizing the remaining conditional
-value at each choice. It never decreases and ends at the score of an ordinary assignment.
+Let the label set `A` be finite and the constraint set `C` finite. Each variable `i` has a
+rational probability law $p_i$ on `A` (nonnegative, summing to one). Constraint `c` has a
+rational weight $w_c$ and a local score $h_c$ that depends only on the labels of the variables
+in its scope $J_c$; the score of an assignment `y` is $\sum_c w_c h_c(y)$. Averaging a function
+over variable `i` replaces the label of `i` by `a` and takes the $p_i$-weighted sum over `a`.
+For a list `L` of variables, the remaining value of an assignment is the score averaged over the
+variables of `L`, the last one first; when `L` repeats no variable, it is the expected score when
+the labels of the variables of `L` are redrawn independently and every other label is kept. Fix
+a list `l` of variables, possibly with repetitions, and an assignment `x`.
+
+* The remaining value of `x` for `l` equals $\sum_c w_c$ times $h_c$ averaged, at `x`, over the
+  variables of `l` that lie in $J_c$, in their order in `l`.
+* Some assignment `y` has score at least this remaining value and agrees with `x` at every
+  variable outside `l`. For every split of `l` as `pre ++ i :: post` and every label `a`, the
+  remaining value for `post` of `y` with the label of `i` set to `a` is at most that of `y`;
+  this holds for every label `a`, including labels of zero probability under $p_i$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercises 7.20(a) and 7.21, pp. 198–199, which ask for random and
 deterministic rounding of independent CSP labels. The local conditional-value formula and
 monotone fixing certificate are proved here for finite rational weighted constraints; no
 machine-time bound is asserted. -/
-theorem conditional_csp_rounding {V A C : Type*} [DecidableEq V] [Fintype A] [Nonempty A]
+theorem conditional_csp_rounding {V A C : Type*} [DecidableEq V] [Fintype A]
     [Fintype C] (p : V → A → ℚ) (nn : ∀ i a, 0 ≤ p i a) (mass : ∀ i, (∑ a, p i a) = 1)
     (w : C → ℚ) (J : C → Finset V) (h : C → (V → A) → ℚ)
-    (dep : ∀ c, DependsOn (h c) (↑(J c) : Set V)) (l : List V) (nd : l.Nodup) (x : V → A) :
+    (dep : ∀ c, DependsOn (h c) (↑(J c) : Set V)) (l : List V) (x : V → A) :
     let sample := fun i (g : (V → A) → ℚ) y => ∑ a, p i a * g (update y i a)
     let score := fun y => ∑ c, w c * h c y
     let rem := fun L : List V => L.foldr sample score
@@ -83,8 +93,8 @@ theorem conditional_csp_rounding {V A C : Type*} [DecidableEq V] [Fintype A] [No
   | nil => exact ⟨x,le_rfl,fun _ _ => rfl,by simp⟩
   | cons i L ih =>
     obtain ⟨b,_,best⟩ := exists_max_image (univ : Finset A)
-      (fun a => rem L (update x i a)) univ_nonempty
-    obtain ⟨y,bound,same,opt⟩ := ih nd.tail (update x i b)
+      (fun a => rem L (update x i a)) ⟨x i, mem_univ _⟩
+    obtain ⟨y,bound,same,opt⟩ := ih (update x i b)
     have e : rem L y=rem L (update x i b) := forget L (fun j hj => same j hj)
     have e' a : rem L (update y i a)=rem L (update x i a) := by
       apply forget L; intro j hj; by_cases eq : j=i
