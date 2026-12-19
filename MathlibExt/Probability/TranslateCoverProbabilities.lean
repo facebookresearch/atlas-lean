@@ -20,6 +20,9 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 sufficiently dense accepting sets of binary strings can be covered by XOR shifts. The joint miss
 probabilities, exact inclusion–exclusion law and cover-time sum for general offset laws are
 established here.
+
+The cover law depends on the whole overlap pattern of the footprint: the test module gives two
+footprints of equal density with different cover probabilities.
 -/
 
 @[expose] public section
@@ -48,9 +51,12 @@ uniform shifts. The joint test and arbitrary offset law are local. -/
 noncomputable def avoid (p : G → ℝ) (A S : Finset G) : ℝ :=
   ∑ g, if ∀ x ∈ S, x - g ∉ A then p g else 0
 
-/-- **Covered-by-time probability.** Draw a word of $n$ independent offsets with common law
-$p$ on a finite additive group. Sum the product masses of the words that cover every target.
-The formula also assigns the empty word its unit mass when $n=0$.
+/-- **Covered-by-time weight.** For real weights $p$ on a finite additive group, a footprint
+$A$, a target set $T$ and a length $n$, sum the products $\prod_j p(s_j)$ over the words $s$ of
+$n$ offsets whose right translates $A + s_j$ together contain every point of $T$. When $p$ is
+nonnegative with total mass one, this is the probability that $n$ independent draws from $p$
+cover $T$. For $n = 0$ the empty word has product $1$ but covers $T$ only when $T$ is empty, so
+the value is $1$ for empty $T$ and $0$ otherwise.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.3, Theorem 3.14 and its proof, pp. 56–58, give an existence argument using uniform independent
@@ -90,10 +96,11 @@ private theorem indicator (T U : Finset G) (sub : U ⊆ T) :
   rw [← sum_filter,eq]; have h := Finset.sum_powerset_neg_one_pow_card (x := U)
   split_ifs at h ⊢ with e <;> exact_mod_cast h.symm
 
-/-- **Exact translate-cover distribution.** For finite target and footprint sets, sum a
-signed term over all target subsets. Each term is the one-shift avoidance mass raised to the
-number of independent draws, with sign positive at even cardinality. Thus the full footprint
-overlap pattern determines the cover law; density alone does not in general determine it.
+/-- **Exact translate-cover distribution.** For any real weights $p$ on a finite additive group,
+a footprint $A$, a target set $T$ and $n$ draws, `covered p A T n` equals the sum over all
+subsets $S ⊆ T$ of $(-1)^{|S|}$ times the $n$th power of the one-step avoidance weight
+`avoid p A S`. When $p$ is nonnegative with total mass one, this is an inclusion–exclusion
+formula for the probability that $n$ independent draws from $p$ cover $T$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.3, proof of Theorem 3.14, pp. 57–58, uses a union bound to certify a covering tuple of binary
