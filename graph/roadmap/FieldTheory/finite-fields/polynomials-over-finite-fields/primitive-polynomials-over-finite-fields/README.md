@@ -6,6 +6,7 @@
 - [Block companion matrices with a prescribed characteristic polynomial](block-companion-realizations/README.md)
 - [Primitive polynomials are monic](monic.md)
 - [Primitive polynomials are irreducible](irreducible.md)
+- [Lines containing elements of prescribed order](lines-containing-elements-of-prescribed-order/README.md)
 - [Order of the root of a primitive polynomial](root-order-of.md)
 - [Primitive 1-normal elements](primitive-one-normal-elements/README.md)
 - [Defining characterization of primitive polynomials](iff.md)
