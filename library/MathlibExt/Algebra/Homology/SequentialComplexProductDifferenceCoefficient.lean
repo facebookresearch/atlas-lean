@@ -35,8 +35,8 @@ variable (K : ℕ → HomologicalComplex C c)
   (hpX : ∀ i : ι, IsLimit
     (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)))
   (δ : p.pt ⟶ p.pt)
-  (hδ : ∀ n : ℕ, δ ≫ p.π.app (Discrete.mk n) =
-    p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n)
+  (hδ : ∀ n : ℕ, δ ≫ p.proj n =
+    p.proj n - p.proj (n + 1) ≫ b n)
 
 include b s hs hpX hδ
 /-- A zero-preserving coefficient functor sends the recursive component
@@ -93,8 +93,8 @@ theorem sequentialComplexProductDifference_map_kernelSequence_shortExact
       ((F.mapHomologicalComplex c).map
         (sequentialComplexProductDifference K b p hp))).ShortExact := by
   let δ := sequentialComplexProductDifference K b p hp
-  have hδ : ∀ n : ℕ, δ ≫ p.π.app (Discrete.mk n) =
-      p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n :=
+  have hδ : ∀ n : ℕ, δ ≫ p.proj n =
+      p.proj n - p.proj (n + 1) ≫ b n :=
     fun n => sequentialComplexProductDifference_projection K b p hp n
   letI : Epi ((F.mapHomologicalComplex c).map δ) :=
     splitSequentialComplexProductDifference_map_epi F K b s hs p hpX δ hδ

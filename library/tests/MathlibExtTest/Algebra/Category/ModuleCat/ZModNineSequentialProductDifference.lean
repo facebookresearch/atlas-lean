@@ -161,8 +161,9 @@ lemma constant_π (r : ZMod 9) (n : ℕ) : Pi.π X n (constant r) = r := by
   have h := congrArg (fun f : ModuleCat.of (ZMod 9) (ℕ → ZMod 9) ⟶ V =>
     f (show ℕ → ZMod 9 from fun _ => r))
     (ModuleCat.piIsoPi_inv_kernel_ι (R := ZMod 9) X n)
-  simpa only [constant, productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
-    LinearMap.proj_apply] using h
+  change (ConcreteCategory.hom ((ModuleCat.piIsoPi X).inv ≫ Pi.π X n))
+    (show ℕ → ZMod 9 from fun _ => r) = r
+  simpa only [ModuleCat.hom_ofHom, LinearMap.proj_apply] using h
 
 private lemma product_element_ext (x y : productObject)
     (h : ∀ n, Pi.π X n x = Pi.π X n y) : x = y := by
