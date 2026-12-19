@@ -9,11 +9,13 @@ Two countries, Home and Foreign, have endowments of skilled and unskilled labor,
 
     $$\tilde\varphi_i(\varphi_i^*) = \Bigl[\frac{1}{1 - G(\varphi_i^*)}\int_{\varphi_i^*}^\infty \varphi^{\sigma-1}g(\varphi)\,d\varphi\Bigr]^{1/(\sigma-1)}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
