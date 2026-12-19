@@ -16,3 +16,4 @@ Gaussian interpolation and comparison theorems bridging high-dimensional probabi
 - [Scalarization of the auxiliary optimization of a regularized M-estimator](m-estimator-auxiliary-scalarization.md)
 - [Convergence of the scalarized auxiliary optimization of a regularized M-estimator](m-estimator-auxiliary-convergence.md)
 - [Master theorem for the squared error of regularized M-estimators](m-estimator-master-theorem.md)
+- [Max–min upper-tail bound in the Convex Gaussian Min-Max Theorem](cgmt-max-min-upper-tail-bound.md)
