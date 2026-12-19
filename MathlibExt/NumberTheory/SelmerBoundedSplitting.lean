@@ -60,10 +60,12 @@ private lemma cover : ∀ m : Fin 100, ∃ v ∈ pairs, v.1 % (m.val+1) = v.2 % 
   decide +kernel
 
 /-- **No modulus up to one hundred determines the Selmer cubic's root count.**
-For each integer $m$ from $1$ to $100$, two distinct primes $p,q\le211$ other than $23$
-are congruent modulo $m$, but $X^3-X-1$ has different numbers of roots in $\mathbb F_p$
-and $\mathbb F_q$. Since neither prime divides the discriminant $-23$, their residue
-factorization types differ.
+For each integer $m$ from $1$ to $100$, there are primes $p<q\le211$, both different from
+$23$, that are congruent modulo $m$ while $X^3-X-1$ has different numbers of roots in
+$\mathbb F_p$ and $\mathbb F_q$. The declaration certifies these root counts only: the
+source's conclusion about the splitting of $p$ and $q$ in $\mathbb Q(\alpha)$, where
+$\alpha^3=\alpha+1$, additionally needs the Dedekind–Kummer theorem, which this declaration
+does not prove.
 
 Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 4, problem 6, p. 1,
 <https://kskedlaya.org/math204a-fall22/ps4.pdf>. The bounded prime certificates are derived here. -/
