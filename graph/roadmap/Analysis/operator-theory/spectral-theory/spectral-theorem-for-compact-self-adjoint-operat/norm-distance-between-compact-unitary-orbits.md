@@ -1,0 +1,28 @@
+# Operator-norm distance between unitary orbits of compact self-adjoint operators
+
+Let $A$ and $B$ be compact self-adjoint operators on the same infinite-dimensional separable complex Hilbert space $H$. List the positive eigenvalues of $T$ in decreasing order, counting multiplicity, and denote them by $p_j(T)$ for $j\ge1$. Append zeros if the list is finite, including when it is empty. Define $q_j(T)=p_j(-T)$, so the two lists record the signs separately. Then
+
+$$
+ \inf_{U\ \mathrm{unitary}}\|A-UBU^*\|
+ =\max\left\{\sup_{j\ge1}|p_j(A)-p_j(B)|,\ \sup_{j\ge1}|q_j(A)-q_j(B)|\right\}.
+$$
+
+In particular, $A$ lies in the norm closure of the unitary orbit $\{UBU^*:U\ \mathrm{unitary}\}$ of $B$ exactly when their nonzero eigenvalues agree with multiplicities. For actual unitary equivalence, $A=UBU^*$ for some unitary $U$, one additionally needs $\dim\ker A=\dim\ker B$. The zeros appended to a finite list of either sign do **not** count kernel vectors.
+
+## Depends on
+
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a complex Hilbert space.
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): $H$ is assumed separable.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the norm here is the operator norm. Compactness means that the image of the unit ball has compact closure.
+- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/hilbert-adjoint-operator.md): self-adjointness means $T=T^*$, and $UBU^*$ uses the adjoint of $U$. A unitary $U$ is a surjective linear isometry of $H$, with $U^{-1}=U^*$.
+- [Spectral theorem for compact self-adjoint operators (range decomposition form)](spectral-theorem-range-decomposition.md): the eigenspaces and the kernel of a compact self-adjoint operator.
+
+## Proof depends on
+
+- [Maximum principle for compact self-adjoint operators](exists-nonzero-eigenvalue-enumeration.md)
+- [Operator norm of a diagonal operator](../../integral-and-multiplication/diagonal-operators/norm-diagonal-clm.md)
+- [An infinite-dimensional separable Hilbert space admits a Hilbert basis indexed by $\mathbb{N}$](../../../hilbert-spaces/separable-hilbert-spaces/exists-hilbert-basis-nat.md)
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §6.2, Theorem 6.6 and (6.6), printed p. 160, for the setting: the spectral decomposition of a compact self-adjoint operator, with finite multiplicities away from zero, from which the two eigenvalue lists are formed. The main result is derived here.
