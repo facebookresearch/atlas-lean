@@ -12,7 +12,7 @@ import MathlibExt.Combinatorics.DifferenceSetMultiplierConjectureSpence936
 
 namespace MathlibExt.Combinatorics.DifferenceSetMultiplierConjecture
 
-/-- The headline: a `(936, 375, 150)` difference set that is not invariant under `5`. -/
+/-- The headline: a `(936, 375, 150)` difference set for which `5` is not a multiplier. -/
 example : ∃ D : Finset Spence936.G, IsDifferenceSet D 936 375 150 ∧ ¬ IsMultiplier 5 D :=
   Spence936.exists_isDifferenceSet_936_not_isMultiplier_five
 
