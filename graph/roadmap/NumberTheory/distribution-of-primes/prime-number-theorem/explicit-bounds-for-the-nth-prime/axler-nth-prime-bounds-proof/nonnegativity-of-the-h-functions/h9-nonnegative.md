@@ -18,7 +18,7 @@ All terminology is defined in the statement.
 
 - [A lower bound for the derivative of $\Phi$](phi-derivative-lower-bound.md)
 - [A lower bound for $\Phi$](phi-lower-bound.md)
-- [$\Phi(\log\log n)$ is at most $\log p_n$](phi-of-log-log-le-log-nth-prime.md)
+- [$\Phi(\log\log n)$ is at most $\log p_n$](phi-of-log-log-from-dusarts-bound.md)
 
 ## Sources
 
