@@ -30,7 +30,7 @@ The proof tests flatness on finitely generated ideals and uses the tensor-to-pro
 ## Related results
 
 - [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
-- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Projective semimodules are flat](../../modules/flat-modules-and-exact-tensor-products/projective-semimodules-are-flat.md)
 - [Flatness of a direct sum is tested on its summands](../../modules/flat-modules-and-exact-tensor-products/flatness-of-a-direct-sum.md)
 
