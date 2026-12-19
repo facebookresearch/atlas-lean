@@ -27,10 +27,11 @@ In fact, every nonzero $s\in P^*(D)$ satisfies $D[1/s]=K$.
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
+- [A product of generator denominators gives the fraction field](product-of-generator-denominators.md)
 
 ## Expansion
 
-The proof uses localization at the powers of one element, clearing finitely many denominators at once, and the fact that a domain whose only prime ideal is zero is a field.
+The [denominator-product lemma](product-of-generator-denominators.md) gives a single element to invert from any finite list of fraction-field generators. Prime correspondence relates the primes of that localization to the primes that avoid the powers of the chosen element. The remaining proof dependency is the field criterion used when only the zero prime survives: a domain with no nonzero prime ideals is a field.
 
 ## Sources
 

@@ -25,6 +25,7 @@ When does inverting one element of a domain yield its entire fraction field? The
 ## Related results
 
 For the distinct Jacobson-ring condition on all prime quotients, see [Jacobson ring](../jacobson-ring.md). For the existence of a witness in a non-Jacobson ring, see [Non-Jacobson rings have an isolated non-closed point](../exists-is-prime-not-is-maximal-is-field.md).
+- [A product of generator denominators gives the fraction field](product-of-generator-denominators.md)
 
 ## Sources
 
