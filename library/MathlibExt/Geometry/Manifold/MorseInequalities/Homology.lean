@@ -36,8 +36,8 @@ these groups that the proof of the Morse inequalities needs.
 * $S_k(M, \emptyset)$ is the alternating sum of the real Betti numbers of $M$.
 * **Excision.** If $W$ is open, $K \subseteq W$ is closed and $B \setminus A \subseteq K$,
   then $H_k(B, A) \cong H_k(B \cap W, A \cap W)$.
-* **Charts.** An open partial homeomorphism $e$ with $B$ inside its source induces
-  $H_k(B, A) \cong H_k(e(B), e(A))$.
+* **Charts.** An open partial homeomorphism $e$, with $A \subseteq B$ and $B$ inside its source,
+  induces $H_k(B, A) \cong H_k(e(B), e(A))$.
 
 ## Strategy
 
