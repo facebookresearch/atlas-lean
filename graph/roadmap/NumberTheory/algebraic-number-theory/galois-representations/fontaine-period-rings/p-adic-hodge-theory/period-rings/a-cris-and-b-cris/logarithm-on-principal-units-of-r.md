@@ -13,7 +13,9 @@ See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-on
 ## Depends on
 
 - [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for $C$, $R$ and the coordinate $x^{(0)}$
-- [The unit groups of Frac R](../ring-r-and-b-dr/units-of-r.md), for $U_R^+$ and the section of reduction on $\bar k^\times$
+- [Valuation subgroups of Fontaine's unit group](../ring-r-and-b-dr/valuation-subgroups-of-fontaines-unit-group.md)
+- [p-adic exponentiation on principal units of Fontaine's ring](../ring-r-and-b-dr/p-adic-exponentiation-on-principal-units-of-fontaines-ring.md), for the $\mathbb{Z}_p$-powers of principal units; the rationalization $\mathbb{Q}_p\otimes_{\mathbb{Z}_p}U_R^1\simeq U_R^+$ behind $\varepsilon^{\mathbb{Q}_p}$ is a step of its Expansion
+- [The residue section in Fontaine's ring](../ring-r-and-b-dr/residue-section-in-fontaines-ring.md)
 - [The element ε of R and the cyclotomic character](../ring-r-and-b-dr/the-element-epsilon.md), for $\varepsilon^{\mathbb{Z}_p}$
 - [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $\mathbb{Q}_p(1)$
 - [The ring B_dR^+ is a complete discrete valuation ring with residue field C](../ring-r-and-b-dr/b-dr-plus.md), for $\theta$ and the filtration
@@ -25,7 +27,8 @@ See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-on
 
 ## Proof depends on
 
-- [The unit groups of Frac R](../ring-r-and-b-dr/units-of-r.md), for the splitting of $R^\times$, the description of principal units by compatible roots and the scalar extension from $U_R^1$ to $U_R^+$
+- [The multiplicative group of the fraction field of Fontaine's ring](../ring-r-and-b-dr/multiplicative-group-of-the-fraction-field-of-fontaines-ring.md), for the description by compatible coordinates
+- [Residue and principal factors of Fontaine's unit group](../ring-r-and-b-dr/residue-and-principal-factors-of-fontaines-unit-group.md), for the splitting into factors
 - [Fontaine's logarithm](fontaine-logarithm.md), for the series and injectivity on $U_R^1$, the scaling and vanishing formulas (7.13)–(7.14), the value at $\varepsilon$ and the Frobenius formula
 - [The embedding of A_cris](a-cris.md), for the $p$-adic completion and the restriction of $\theta$ to $A_{\mathrm{cris}}$ with values in $\mathcal{O}_C$
 - [Fontaine's map θ and its surjectivity](../ring-r-and-b-dr/fontaine-s-map-theta.md), for the value of $\theta$ on Teichmüller representatives

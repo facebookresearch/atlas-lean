@@ -21,7 +21,7 @@ where the first map out of $\mathbb Q_p$ is the inclusion.
 ## Depends on
 
 - [Fontaine's ring R and its valuation](ring-r-and-b-dr/the-ring-r.md)
-- [Principal units of R](ring-r-and-b-dr/units-of-r.md)
+- [Valuation subgroups of Fontaine's unit group](ring-r-and-b-dr/valuation-subgroups-of-fontaines-unit-group.md)
 - [The system of roots of unity ε](ring-r-and-b-dr/the-element-epsilon.md)
 - [The de Rham period rings](ring-r-and-b-dr/b-dr-plus.md)
 - [The period t](ring-r-and-b-dr/the-element-t.md)

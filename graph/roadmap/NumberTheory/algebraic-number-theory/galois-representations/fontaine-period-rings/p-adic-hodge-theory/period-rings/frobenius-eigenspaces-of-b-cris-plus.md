@@ -36,7 +36,7 @@ For $h=1$ the eigenspaces in the positive crystalline ring have the following de
 ## Depends on
 
 - [Fontaine's ring R and its valuation](ring-r-and-b-dr/the-ring-r.md)
-- [Principal units of R](ring-r-and-b-dr/units-of-r.md)
+- [Valuation subgroups of Fontaine's unit group](ring-r-and-b-dr/valuation-subgroups-of-fontaines-unit-group.md)
 - [The system of roots of unity ε](ring-r-and-b-dr/the-element-epsilon.md)
 - [Fontaine's map θ](ring-r-and-b-dr/fontaine-s-map-theta.md) and [the de Rham period rings](ring-r-and-b-dr/b-dr-plus.md)
 - [The period t](ring-r-and-b-dr/the-element-t.md)

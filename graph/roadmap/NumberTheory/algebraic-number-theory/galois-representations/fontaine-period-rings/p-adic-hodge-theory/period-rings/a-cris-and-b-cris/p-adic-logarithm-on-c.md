@@ -11,7 +11,7 @@ For finite extensions of $\mathbb{Q}_p$, see [The p-adic exponential on a neighb
 - [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for the fields $K$, $\bar K$, $C$ and $\bar k$ and the normalization of $v$.
 - [Principal units of a local ring](../../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units.md), for the level-one subgroup $1 + \mathfrak{m}_C$ of $\mathcal{O}_C^\times$.
 - [Roots of unity](../../../../../../../GroupTheory/semigroups-and-monoids/powers-torsion-and-roots-of-unity/roots-of-unity-in-commutative-monoids/the-subgroup-cut-out-by-a-power-equation.md), for $\mu_{p^m}$ in $\bar K$ and $C$.
-- [The unit groups of Frac R](../ring-r-and-b-dr/units-of-r.md), for the Teichmüller representatives in $W(\bar k) \subset \mathcal{O}_C$.
+- [The residue section in Fontaine's ring](../ring-r-and-b-dr/residue-section-in-fontaines-ring.md), for the Teichmüller representatives in $W(\bar k) \subset \mathcal{O}_C$.
 
 ## Proof depends on
 
