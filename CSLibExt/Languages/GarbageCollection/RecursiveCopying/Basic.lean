@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Std
-
 /-!
 # Tree semantics for recursive copying collection
 
@@ -190,10 +188,5 @@ theorem relocation_preserves {h k : Heap} (f : Nat → Nat)
   induction hv with
   | atom s => exact .atom s
   | cons hc _ _ ihp ihq => exact .cons (image _ _ _ hc) ihp ihq
-
-/-- Atom equality is invariant under address relocation. -/
-theorem relocation_atom_eq (f : Nat → Nat) (x y : Nat) :
-    (mapPtr f (.atom x) = mapPtr f (.atom y)) ↔ x = y := by
-  simp [mapPtr]
 
 end Cslib.GarbageCollection.RecursiveCopying
