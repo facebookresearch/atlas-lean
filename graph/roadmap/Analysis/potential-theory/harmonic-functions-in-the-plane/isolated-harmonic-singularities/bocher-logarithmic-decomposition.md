@@ -18,10 +18,10 @@ It is the remainder $g$ that is harmonic at $p$; the singular term has the indic
 - [Laurent expansion on an annulus](../../../complex-analysis/cauchy-theory/laurent-expansion.md): expand the resulting single-valued derivative on the punctured disc; the primitive of the residue term is a local logarithm.
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): use a rotated slit to take a local primitive of $1/z$; no global logarithm on the punctured disc is assumed.
 - [Riemann's theorem on removable singularities: a function holomorphic on an open set except at one point, and bounded there, extends holomorphically across that point](../../../complex-analysis/cauchy-theory/isolated-singularities/riemann-removable-singularity.md): after multiplying the exponential of the negative holomorphic remainder by an integer power, nonnegativity gives a bounded holomorphic function to which removal applies.
-
-## Expansion
-
-Attach the primitive of the nonresidue terms, the reality of the residue, and the exponential-removal implication used in the proof of Theorem 7.3.2, p. 185; the last implication is posed as an exercise in Exercise 5.2.21, p. 130.
+- [A holomorphic primitive for the nonresidue Laurent terms](primitive-of-nonresidue-laurent-terms.md)
+- [Logarithmic decomposition of a harmonic function on a punctured disc](harmonic-logarithmic-decomposition-on-a-punctured-disc.md)
+- [The exponential of a holomorphic function at an isolated singularity](exponential-at-an-isolated-singularity.md)
+- [Removal of a holomorphic singularity under a logarithmic lower bound on the real part](holomorphic-removal-under-a-logarithmic-lower-bound.md)
 
 ## Sources
 
