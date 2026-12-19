@@ -12,4 +12,4 @@ The direction of the comparison accounts for the apparently reversed terminology
 
 ## In Mathlib
 
-- Testing existence pointwise by a right Kan extension at each localized object: [`CategoryTheory.Functor.HasPointwiseLeftDerivedFunctorAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/Derived/PointwiseLeftDerived.lean#L44 "CategoryTheory.Functor.HasPointwiseLeftDerivedFunctorAt").
+- Pointwise left derivability at a specified $X$: existence of the pointwise right Kan extension along the localization $Q$ at $Q(X)$: [`CategoryTheory.Functor.HasPointwiseLeftDerivedFunctorAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/Derived/PointwiseLeftDerived.lean#L44 "CategoryTheory.Functor.HasPointwiseLeftDerivedFunctorAt").

@@ -12,5 +12,5 @@ The augmentation singles out the original object inside the cohomology; higher d
 
 ## In Mathlib
 
-- Extension of an injective resolution by zero to integer degrees: [`CategoryTheory.InjectiveResolution.cochainComplex`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/Injective/Extend.lean#L39 "CategoryTheory.InjectiveResolution.cochainComplex").
-- Comparing two resolutions of the same object by homotopy equivalence: [`CategoryTheory.InjectiveResolution.homotopyEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean#L188 "CategoryTheory.InjectiveResolution.homotopyEquiv").
+- In a preadditive category with a zero object, extend an injective resolution by zero from natural to integer cochain degrees: [`CategoryTheory.InjectiveResolution.cochainComplex`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/Injective/Extend.lean#L39 "CategoryTheory.InjectiveResolution.cochainComplex").
+- In an abelian category, two injective resolutions of the same object have homotopy-equivalent underlying cochain complexes: [`CategoryTheory.InjectiveResolution.homotopyEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/Injective/Resolution.lean#L188 "CategoryTheory.InjectiveResolution.homotopyEquiv").

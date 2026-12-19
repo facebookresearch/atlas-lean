@@ -12,4 +12,4 @@ When $F$ already inverts $W$, it descends directly. Otherwise the universal comp
 
 ## In Mathlib
 
-- Testing existence pointwise by a left Kan extension at each localized object: [`CategoryTheory.Functor.HasPointwiseRightDerivedFunctorAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/Derived/PointwiseRightDerived.lean#L43 "CategoryTheory.Functor.HasPointwiseRightDerivedFunctorAt").
+- Pointwise right derivability at a specified $X$: existence of the pointwise left Kan extension along the localization $Q$ at $Q(X)$: [`CategoryTheory.Functor.HasPointwiseRightDerivedFunctorAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/Derived/PointwiseRightDerived.lean#L43 "CategoryTheory.Functor.HasPointwiseRightDerivedFunctorAt").
