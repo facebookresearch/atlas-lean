@@ -104,8 +104,7 @@ public theorem pair_counts {x y : F} (hxy : x ≠ y) (u v : F) :
 
 /-- **Triple fiber of the affine family.** With distinct field inputs $x,y$, arbitrary $z$
 and prescribed outputs $u,v,w$, the number of nonzero-slope seeds is zero or one. It is one
-precisely when $u≠v$ and $w=u+(v-u)(z-x)/(y-x)$, equivalently when the two affine ratios
-agree. For three distinct inputs this condition forces all output entries distinct as well.
+precisely when $u≠v$ and $w=u+(v-u)(z-x)/(y-x)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, only prescribes two values. The three-output orbit and its exact
@@ -228,8 +227,7 @@ public theorem completions {A I : Type*} [Fintype A] [DecidableEq A] [Fintype I]
 
 /-- **The ordered pair law agrees with the uniform permutation law.**
 For distinct inputs $x,y$ of a finite field, the fractions of affine seeds and of all
-permutations yielding an ordered target pair $(u,v)$ are equal. The comparison includes $u=v$,
-impossible under both laws.
+permutations yielding an ordered target pair $(u,v)$ are equal, for every $u,v$ including $u=v$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, uses all slopes, so includes collisions. Here the full
@@ -255,7 +253,7 @@ public theorem same_pair_law {x y : F} (hxy : x ≠ y) (u v : F) :
 /-- **Distinct triples: affine orbit versus full permutations.**
 In a field of order $q$, fix three distinct inputs $x,y,z$ and three distinct targets $u,v,w$.
 Exactly $(q-3)!$ full permutations hit that triple, whereas the affine count is one for equal
-ratios and zero for unequal ratios. Over a two-element field there are no such triples.
+ratios and zero for unequal ratios.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, discusses two prescribed values. This comparison at three points
@@ -279,7 +277,7 @@ public theorem triple_comparison {x y z u v w : F} (hxy : x ≠ y) (hxz : x ≠ 
 omit [DecidableEq F] in
 /-- **Exactly the fields of order two and three give all permutations.** Over a finite field
 of order $q$, every permutation is represented by a unique nonzero-slope affine seed if and
-only if $q≤3$. For larger fields seeds still represent distinct functions, but not every one.
+only if $q≤3$. For larger fields the map from seeds to permutations is not bijective.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Construction 3.23, p. 65, defines affine functions. The small-field equality with the
