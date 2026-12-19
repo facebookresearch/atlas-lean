@@ -14,14 +14,17 @@ import Mathlib.Tactic.FinCases
 /-!
 # MINIMUM K-CONNECTED SUBGRAPH NP membership tests
 
-The tests check `minimumKConnectedSubgraphDec` and the polynomial-time verifier given by
+The tests check `minimumKConnectedSubgraphDec` and the existential NP specification given by
 `minimumKConnectedSubgraph_mem_NP` on:
 
 * yes-instances with `K < n` (1-connected edge, 2-connected triangle) and the boundary `K = n`
-  (complete graphs on 2 and 3 vertices);
+  (complete graphs on 2 and 3 vertices), including a noncanonical natural encoding;
 * no-instances (path `P_3` with `K = 2` and with `K = 3`, triangle with budget `B = 2` for `K = 2`);
 * degenerate and malformed instances (empty graph, single vertex, zero parameters, duplicate and
   reversed edges, self-loops, out-of-range endpoints, and undecodable bit strings).
+
+Direct tests of the internal concrete verifier on encoded inputs live in
+`CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphMemNP`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MinimumKConnectedSubgraphMemNP
@@ -260,6 +263,33 @@ example : minimumKConnectedSubgraphDec
   have hw : ¬ WellFormed ((2, [(0, 0)], 1, 1) : MinimumKConnectedSubgraphInstance) := by
     unfold WellFormed; decide
   simp [minimumKConnectedSubgraphDec, bitDecode_bitEncode, hw]
+
+example : minimumKConnectedSubgraphDec
+    (bitEncode ((2, [(0, 2)], 1, 1) : MinimumKConnectedSubgraphInstance)) = false := by
+  classical
+  have hw : ¬ WellFormed ((2, [(0, 2)], 1, 1) : MinimumKConnectedSubgraphInstance) := by
+    unfold WellFormed; decide
+  simp [minimumKConnectedSubgraphDec, bitDecode_bitEncode, hw]
+
+example : minimumKConnectedSubgraphDec
+    (bitEncode ((2, [(2, 1)], 1, 1) : MinimumKConnectedSubgraphInstance)) = false := by
+  classical
+  have hw : ¬ WellFormed ((2, [(2, 1)], 1, 1) : MinimumKConnectedSubgraphInstance) := by
+    unfold WellFormed; decide
+  simp [minimumKConnectedSubgraphDec, bitDecode_bitEncode, hw]
+
+example :
+    let xNoncanon : List Bool := delimit [false] ++ bitEncode (([(0, 1)], 1, 1) :
+      List (ℕ × ℕ) × ℕ × ℕ)
+    xNoncanon ≠ bitEncode edgeK1 ∧
+      bitDecode (α := MinimumKConnectedSubgraphInstance) xNoncanon = some edgeK1 ∧
+      minimumKConnectedSubgraphDec xNoncanon = true := by
+  refine ⟨by decide, by decide, ?_⟩
+  have hdec : bitDecode (α := MinimumKConnectedSubgraphInstance)
+      (delimit [false] ++ bitEncode (([(0, 1)], 1, 1) : List (ℕ × ℕ) × ℕ × ℕ)) = some edgeK1 := by
+    decide
+  have hacc := edgeK1_accepted
+  simpa [minimumKConnectedSubgraphDec, bitDecode_bitEncode, hdec] using hacc
 
 example : minimumKConnectedSubgraphDec [] = false := by
   have hd : bitDecode (α := MinimumKConnectedSubgraphInstance) [] = none := rfl

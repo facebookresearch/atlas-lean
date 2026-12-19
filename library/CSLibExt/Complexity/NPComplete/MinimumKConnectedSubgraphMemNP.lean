@@ -1783,4 +1783,128 @@ public theorem minimumKConnectedSubgraph_mem_NP :
         rw [verify_of_decode hx hw] at hv
         exact check_sound hv
 
+/-! ### Direct tests of the concrete verifier -/
+
+-- Concrete encoded yes-instance with `K < n` (`0 - 1`, `K = 1, B = 1`).
+example :
+    verify
+      (bitEncode ((2, [(0, 1)], 1, 1) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((1, [0], [0, 1], [(0, 1)], [(0, 1, [[]]), (1, 0, [[]])]) : Certificate)) =
+    true := by
+  decide
+
+-- Concrete encoded yes-instance at the boundary `K = n` (`0 - 1`, `K = 2, B = 1`).
+example :
+    verify
+      (bitEncode ((2, [(0, 1)], 2, 1) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((1, [0], [0, 1], [(0, 1)], []) : Certificate)) =
+    true := by
+  decide
+
+-- Concrete encoded yes-instance with `K = 2 < n = 3` (triangle `K_3`, `K = 2, B = 3`).
+set_option maxRecDepth 2048 in
+example :
+    verify
+      (bitEncode ((3, [(0, 1), (1, 2), (0, 2)], 2, 3) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((3, [0, 1, 2], [0, 1, 2], [(0, 1), (1, 2), (0, 2)],
+         [(0, 1, [[], [2]]), (0, 2, [[], [1]]), (1, 0, [[], [2]]),
+          (1, 2, [[], [0]]), (2, 0, [[], [1]]), (2, 1, [[], [0]])]) : Certificate)) =
+    true := by
+  decide
+
+-- Repeating the one direct path (`[[], []]`) for `(0, 1)` on the same triangle is rejected even
+-- though every other part of the certificate is valid.
+set_option maxRecDepth 2048 in
+example :
+    verify
+      (bitEncode ((3, [(0, 1), (1, 2), (0, 2)], 2, 3) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((3, [0, 1, 2], [0, 1, 2], [(0, 1), (1, 2), (0, 2)],
+         [(0, 1, [[], []]), (0, 2, [[], [1]]), (1, 0, [[], [2]]),
+          (1, 2, [[], [0]]), (2, 0, [[], [1]]), (2, 1, [[], [0]])]) : Certificate)) =
+    false := by
+  decide
+
+-- Direct evaluation of `pathsOkRaw` on `[[], [2]]` vs the repeated direct path `[[], []]`.
+example :
+    let ctx : List Bool :=
+      delimit (bitEncode (3 : ℕ)) ++ (delimit (bitEncode (2 : ℕ)) ++
+        (delimit (bitEncode ([0, 1, 2] : List ℕ)) ++
+          (delimit (bitEncode ([(0, 1), (1, 2), (0, 2)] : List (ℕ × ℕ))) ++
+            (delimit (bitEncode (0 : ℕ)) ++ bitEncode (1 : ℕ)))))
+    pathsOkRaw ctx (bitEncode ([[], [2]] : List (List ℕ))) = true ∧
+      pathsOkRaw ctx (bitEncode ([[], []] : List (List ℕ))) = false := by
+  dsimp only
+  decide
+
+-- Noncanonical natural encoding (`[false]` decodes to `2`, whereas `bitEncode 2 = [false, true]`):
+-- accepted on `K < n` and on `K = n` (where `N` is noncanonical `[false]` and `K` is canonical).
+example :
+    let inst : MinimumKConnectedSubgraphInstance := (2, [(0, 1)], 1, 1)
+    let xNoncanon : List Bool := delimit [false] ++ bitEncode (([(0, 1)], 1, 1) :
+      List (ℕ × ℕ) × ℕ × ℕ)
+    let c : Certificate := (1, [0], [0, 1], [(0, 1)], [(0, 1, [[]]), (1, 0, [[]])])
+    xNoncanon ≠ bitEncode inst ∧
+      bitDecode (α := MinimumKConnectedSubgraphInstance) xNoncanon = some inst ∧
+      verify (xNoncanon, bitEncode c) = true := by
+  decide
+
+example :
+    let inst : MinimumKConnectedSubgraphInstance := (2, [(0, 1)], 2, 1)
+    let xNoncanon : List Bool := delimit [false] ++ bitEncode (([(0, 1)], 2, 1) :
+      List (ℕ × ℕ) × ℕ × ℕ)
+    let c : Certificate := (1, [0], [0, 1], [(0, 1)], [])
+    xNoncanon ≠ bitEncode inst ∧
+      bitDecode (α := MinimumKConnectedSubgraphInstance) xNoncanon = some inst ∧
+      verify (xNoncanon, bitEncode c) = true := by
+  decide
+
+-- Noncanonical natural encoding inside the certificate (`m = 2` encoded as `[false]` on `P_3`
+-- with `K = 1, B = 2`).
+set_option maxRecDepth 2048 in
+example :
+    let inst : MinimumKConnectedSubgraphInstance := (3, [(0, 1), (1, 2)], 1, 2)
+    let c : Certificate := (2, [0, 1], [0, 1, 2], [(0, 1), (1, 2)],
+      [(0, 1, [[]]), (0, 2, [[1]]), (1, 0, [[]]), (1, 2, [[]]), (2, 0, [[1]]), (2, 1, [[]])])
+    let wNoncanon : List Bool := delimit [false] ++ bitEncode c.2
+    wNoncanon ≠ bitEncode c ∧
+      bitDecode (α := Certificate) wNoncanon = some c ∧
+      verify (bitEncode inst, wNoncanon) = true :=
+  ⟨by decide, rfl, by decide⟩
+
+-- Out-of-range edge endpoints (second endpoint, then first endpoint) are rejected by `verify`
+-- even when the remaining edges form a valid 1-connected spanning subgraph with valid paths.
+example :
+    verify
+      (bitEncode ((2, [(0, 1), (0, 2)], 1, 1) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((2, [0, 1], [0, 1], [(0, 1)], [(0, 1, [[]]), (1, 0, [[]])]) : Certificate)) =
+    false := by
+  decide
+
+example :
+    verify
+      (bitEncode ((2, [(0, 1), (2, 0)], 1, 1) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((2, [0, 1], [0, 1], [(0, 1)], [(0, 1, [[]]), (1, 0, [[]])]) : Certificate)) =
+    false := by
+  decide
+
+-- Budget exceeded and undecodable instance / certificate bit strings are rejected by `verify`.
+set_option maxRecDepth 2048 in
+example :
+    verify
+      (bitEncode ((3, [(0, 1), (1, 2), (0, 2)], 2, 2) : MinimumKConnectedSubgraphInstance),
+       bitEncode ((3, [0, 1, 2], [0, 1, 2], [(0, 1), (1, 2), (0, 2)],
+         [(0, 1, [[], [2]]), (0, 2, [[], [1]]), (1, 0, [[], [2]]),
+          (1, 2, [[], [0]]), (2, 0, [[], [1]]), (2, 1, [[], [0]])]) : Certificate)) =
+    false := by
+  decide
+
+example :
+    verify ([], bitEncode ((1, [0], [0, 1], [(0, 1)], []) : Certificate)) = false := by
+  decide
+
+example :
+    verify (bitEncode ((2, [(0, 1)], 2, 1) : MinimumKConnectedSubgraphInstance), [true]) =
+    false := by
+  decide
+
 end MetaMathlibExt.Complexity.NPComplete.MinimumKConnectedSubgraph
