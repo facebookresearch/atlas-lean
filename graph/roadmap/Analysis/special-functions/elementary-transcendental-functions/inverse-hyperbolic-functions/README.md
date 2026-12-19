@@ -1,5 +1,7 @@
 # Inverse hyperbolic functions
 
+- [Real inverse hyperbolic sine](arsinh.md)
+- [The real hyperbolic sine and its inverse](sinh-equiv.md)
 - [Logarithmic lower bound for `arsinh`](log-two-mul-le-arsinh.md)
 - [Logarithmic upper bound for `arsinh`](arsinh-le-log-two-mul-add-one.md)
 - [Hyperbolic sine of the inverse hyperbolic cosine](hyperbolic-sine-of-the-inverse-hyperbolic-cosine.md)
