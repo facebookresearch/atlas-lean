@@ -20,3 +20,4 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Green's function and Poisson kernel of a ball](green-and-poisson-kernels-of-a-ball.md)
 - [Boundary gradient of the Green function of the unit ball](boundary-gradient-of-the-unit-ball-green-function.md)
 - [Poisson extension of continuous data on a Euclidean ball](poisson-extension-on-a-ball.md)
+- [Neumann Green correction on a bounded domain](neumann-green-correction-on-a-bounded-domain/README.md)
