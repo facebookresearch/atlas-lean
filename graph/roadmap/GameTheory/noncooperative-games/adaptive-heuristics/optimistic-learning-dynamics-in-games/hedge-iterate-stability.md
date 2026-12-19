@@ -1,19 +1,21 @@
 # Stability of Optimistic Hedge iterates
 
-Let player $i$ run Optimistic Hedge with step size $\eta > 0$ on loss vectors $\ell_i^t \in [0, 1]^{n_i}$, so that $x_i^{t+1}(a) \propto x_i^t(a) \exp\bigl(-\eta\,(2\ell_i^t(a) - \ell_i^{t-1}(a))\bigr)$ on the simplex $\Delta_{n_i}$. Then consecutive iterates have coordinatewise ratios bounded by $\exp(6\eta)$ in both directions:
+Let there be $n$ actions $a \in \{1, \dots, n\}$, and let $\eta \ge 0$ be the step size. Let $\ell_0, \ell_1, \ell_2, \dots \in [0, 1]^n$ be loss vectors: $\ell_t$ is the loss vector of round $t \ge 1$ and $\ell_0$ is the initial prediction. Let $x_1, x_2, \dots \in \mathbb{R}^n$, where $x_1$ has positive coordinates summing to $1$ and, for every $t \ge 1$, [Optimistic Hedge](optimistic-hedge-in-games.md) sets $x_{t+1}$ to the [exponential reweighting](../../no-regret-dynamics/exp-weight.md) of $x_t$ by the exponents $-\eta\,(2\ell_t(a) - \ell_{t-1}(a))$:
 
 $$
-\max\left\{ \left\lVert \frac{x_i^{t}}{x_i^{t+1}} \right\rVert_\infty,\ \left\lVert \frac{x_i^{t+1}}{x_i^{t}} \right\rVert_\infty \right\} \le \exp(6\eta).
+x_{t+1}(a) = \frac{x_t(a) \exp\bigl(-\eta\,(2\ell_t(a) - \ell_{t-1}(a))\bigr)}{\sum_{b} x_t(b) \exp\bigl(-\eta\,(2\ell_t(b) - \ell_{t-1}(b))\bigr)}.
 $$
 
-## Proof sketch
+Then for every $t \ge 1$ and every action $a$, $x_t(a) > 0$, and consecutive iterates satisfy
 
-Each exponent $-\eta(2\ell_i^t(a) - \ell_i^{t-1}(a))$ lies in $[-2\eta, \eta]$, so the unnormalized factor of every action lies in $[e^{-2\eta}, e^{\eta}]$, and so does the normalizer, which is the $x_i^t$-average of these factors. Hence every ratio $x_i^{t+1}(a)/x_i^t(a)$ lies in $[e^{-3\eta}, e^{3\eta}] \subseteq [e^{-6\eta}, e^{6\eta}]$.
+$$
+\exp(-3\eta) \le \frac{x_{t+1}(a)}{x_t(a)} \le \exp(3\eta), \qquad \frac{x_{t+1}(a)}{x_t(a)} \le \exp(6\eta), \qquad \frac{x_t(a)}{x_{t+1}(a)} \le \exp(6\eta).
+$$
 
-## Depends on
+## Related topics
 
-- [Optimistic Hedge in a repeated normal-form game](optimistic-hedge-in-games.md)
+The page [Optimistic Hedge in a repeated normal-form game](optimistic-hedge-in-games.md) defines this update for each player $i$ of a finite game, with step size $\eta > 0$, started from the uniform strategy with $\ell_i^0 = 0$.
 
 ## Sources
 
-- C. Daskalakis, M. Fishelson, N. Golowich, "Near-Optimal No-Regret Learning in General Games", NeurIPS 2021, arXiv:2108.06924, update (1) and the proof of Lemma 4.2.
+- C. Daskalakis, M. Fishelson, N. Golowich, "Near-Optimal No-Regret Learning in General Games", NeurIPS 2021, arXiv:2108.06924 (numbering of v2), §2, update (1), and Appendix C.3, proof of Lemma 4.2. The bound $\exp(3\eta)$, and the extension to any loss sequence in $[0, 1]^n$, any positive first strategy, any initial prediction in $[0, 1]^n$ and $\eta = 0$, are derived here. The source states the bound $\exp(6\eta)$ for this update in a game, started from the uniform strategy with $\ell^0 = 0$.
