@@ -17,18 +17,19 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
-/-- **Positive absolute norms below $2t$ for the radicand $t^2+1$ are squares.**
-Let $t$ be a positive integer. If $n=|x^2-(t^2+1)y^2|$ for integers $x,y$ and
-$0<n<2t$, then $n$ is a perfect square.
+/-- **Absolute norms less than $2t$ for the radicand $t^2+1$ are squares.**
+Let $t$ and $n$ be natural numbers. If $n=|x^2-(t^2+1)y^2|$ for integers $x,y$ and
+$n<2t$, then $n$ is a perfect square. The case $n=0$ is included, and $t>0$ follows from
+$n<2t$.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
 §3.4, Proposition 3.13, p. 43 (Davenport). -/
-public theorem near_square_pell_small_norm_is_square (t n : ℕ) (ht : 0 < t) (_hn : 0 < n)
-    (h : n < 2 * t) (x y : ℤ) (he : (n : ℤ) = |x ^ 2 - ((t : ℤ) ^ 2 + 1) * y ^ 2|) :
+public theorem near_square_pell_small_norm_is_square (t n : ℕ) (h : n < 2 * t)
+    (x y : ℤ) (he : (n : ℤ) = |x ^ 2 - ((t : ℤ) ^ 2 + 1) * y ^ 2|) :
     IsSquare n := by
   let D : ℤ := (t : ℤ)^2+1
   have N : (n:ℤ) < 2*t := by exact_mod_cast h
-  have T : 1 ≤ (t:ℤ) := by exact_mod_cast ht
+  have T : 1 ≤ (t:ℤ) := by exact_mod_cast (show 0 < t by omega)
   suffices aux : ∀ v : ℕ, ∀ u : ℕ, (n:ℤ) = |(u:ℤ)^2-D*(v:ℤ)^2| → IsSquare n by
     apply aux y.natAbs x.natAbs; simpa [D,Int.natCast_natAbs, sq_abs] using he
   intro v; induction v using Nat.strong_induction_on with
