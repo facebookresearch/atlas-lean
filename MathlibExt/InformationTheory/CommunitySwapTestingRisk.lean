@@ -159,12 +159,18 @@ private lemma swap_overlap (r : ℕ) {p q : ℝ} (hp : 0 < p) (hp' : p < 1)
 
 /-- **Optimal two-vertex membership test with a revealed community.**
 
-With $r$ known community members, the two tagged vertices give $r$ independent
-pairs of edge indicators. Under the first hypothesis their success probabilities
-are $(p,q)$ and under the second they are $(q,p)$, with $0<q<p<1$. With equal
-priors, choosing the larger edge count minimizes error among all randomized
-tests; ties may favor the first tag. The minimum is half the overlap of the two
-laws and is at least $\exp(-2r\,d(p\|q))/4$, with binary KL in nats.
+Let $r\ge 0$ and $0<q<p<1$. With $r$ known community members, the two tagged vertices give
+$2r$ edge indicators, one pair per member, and all $2r$ indicators are mutually independent
+under each hypothesis. Under the first hypothesis the first indicator of every pair has
+success probability $p$ and the second has $q$; under the second hypothesis these are
+$(q,p)$. With equal priors, the risk of a randomized test $T$ (the probability of deciding for
+the first hypothesis, with values in $[0,1]$) is half the sum of its two error probabilities.
+The test that decides for the first hypothesis exactly when the first tagged vertex has at
+least as many edges as the second (ties go to the first) has risk $R^*$ equal to half the
+overlap $\sum_x \min(P_1(x),P_2(x))$ of the two laws, and $R^*$ is at most the risk of every
+randomized test. With $A=\sqrt{pq}+\sqrt{(1-p)(1-q)}$ and
+$d(p\|q)=p\log(p/q)+(1-p)\log((1-p)/(1-q))$ (natural logarithms),
+$$\exp(-2r\,d(p\|q))/4 \le A^{4r}/4 \le R^*.$$
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024, §30.3, Remark 30.4, (30.17), p. 591,
