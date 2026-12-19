@@ -25,9 +25,8 @@ starting at $b$ is half the total influence. A test on their endpoints can equiv
 be averaged from the opposite side by transporting the test across the flip.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.10, p. 61, asks for the one-sided pivotal probability and the
-total-influence identity for a uniform sign table. The requested identities and the more general
-equality with arbitrary real edge tests transported across each flip are proved here. -/
+May 2021 arXiv edition, Exercise 2.10, p. 61, for the second and third conclusions (the
+one-sided pivotal probability and the total-influence identity). -/
 theorem directed_pivotal_masses {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1)
     (b : ℝ) (hb : b = 1 ∨ b = -1) :
     let d := fun (i : Fin n) x => f x=b ∧ f (flipCoord x i) ≠ f x
