@@ -15,9 +15,7 @@ None.
 
 ## Proof depends on
 
-- [The rationals are dense in each completion](../../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-and-completions-of-the-rationals/dense-range-embedding.md) (at the infinite place)
-- [Completed field at a rational place](../../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-and-completions-of-the-rationals/completed-field.md) (the completion at the infinite place is $\mathbb R$ with its usual absolute value)
-- [Embedding of the rationals into a completion](../../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/places-and-completions-of-the-rationals/embedding.md) (at the infinite place the embedding sends each rational to itself as a real number)
+- [Rational density in an Archimedean ordered field](../../../../SetTheory/number-systems/archimedean-property-of-the-real-line/rational-density.md) (for the field $\mathbb R$)
 
 ## Sources
 
