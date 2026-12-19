@@ -30,3 +30,5 @@
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)
 - [Lawrence Krammer](lawrence-krammer/README.md)
+- [Dihedral Artin blocks with controlled generator-loop angles](dihedral-artin-cat-zero-block.md)
+- [A compact locally CAT(0) model for XXL Artin groups](xxl-artin-group-locally-cat-zero-model.md)
