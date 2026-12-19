@@ -30,10 +30,10 @@ where the exponent at $q=\infty$ is the limiting value $1$.
 
 - [Marginal and posterior of the labelled mixture](labelled-mixture-posterior.md)
 - [The Bayes threshold recovers the density level set](bayes-threshold-for-density-level-detection.md)
-- [Plug-in classifier excess risk bound](../../generative-classifiers/bayes-decision-and-discriminant-analysis/plug-in-classifier-excess-risk-bound.md): the excess-risk identity.
-- [Density level and classification noise exponents agree](density-level-and-noise-exponents.md)
+- [Excess risk on the density level disagreement set](density-level-excess-risk-identity.md)
+- [Density level and classification noise exponents agree](density-level-and-noise-exponents.md): at $q=\infty$ the posterior margin $|2\eta-1|$ is bounded away from zero almost everywhere for the first marginal.
 - [Bernstein class condition for fast excess-risk rates](../../generalization-bounds-and-concentration/rademacher-and-margin-bounds/localized-rademacher-and-fast-rates/bernstein-class-condition.md): the binary margin bound for finite positive exponents.
 
 ## Sources
 
-- I. Steinwart, D. Hush and C. Scovel, [*A classification framework for anomaly detection*](https://jmlr.org/papers/volume6/steinwart05a/steinwart05a.pdf), Journal of Machine Learning Research 6 (2005), §2, Theorem 10 and its proof, p. 218, with (1), p. 215. For the reverse bound the authors invoke A. B. Tsybakov, *Optimal aggregation of classifiers in statistical learning*, Annals of Statistics 32 (2004), Proposition 1 (not read; unverified).
+- I. Steinwart, D. Hush and C. Scovel, [*A classification framework for anomaly detection*](https://jmlr.org/papers/volume6/steinwart05a/steinwart05a.pdf), Journal of Machine Learning Research 6 (2005), §2, Theorem 10 and its proof, p. 218, with (1), p. 215, and Proposition 9, (4), pp. 217–218. For the reverse bound the authors invoke A. B. Tsybakov, *Optimal aggregation of classifiers in statistical learning*, Annals of Statistics 32 (2004), Proposition 1 (not read; unverified).

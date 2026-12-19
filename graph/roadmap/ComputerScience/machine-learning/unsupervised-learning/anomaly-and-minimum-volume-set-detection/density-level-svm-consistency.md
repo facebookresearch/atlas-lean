@@ -15,8 +15,8 @@ $\mu$ replaced by the empirical mean over $T'$ and regularization parameters $\l
 ## Expansion
 
 - State the weighted hinge-loss objectives (5) and (6) of §3 (p. 219), without and with offset, and their two-sample versions with the empirical mean over $T'$, on a definition page, and link it here.
-- Resolve the direction of the probability limit in Theorem 12 and supply a proof of the risk limit for the paired sample, including the offset and Gaussian cases.
-- Identify the reference term in the offset score of Corollary 13 and justify the transfer to density level error for each score.
+- Establish a valid classification consistency statement for the paired sample, including the offset and Gaussian cases, rather than assuming a correction to Theorem 12.
+- Justify the transfer to density level error separately for each paired score, accounting for the different offset score in Corollary 13.
 
 ## Remarks
 
@@ -29,13 +29,16 @@ $$
 (Q\otimes\mu)^n\{R_P(g_n)\le R_P^*+\varepsilon\}\longrightarrow0.
 $$
 
+This limit is false as printed. The proof sketch on p. 220 does not establish a corrected limit.
 The same passage replaces the growth condition by $n\lambda_n^2/\log n\to\infty$ with
 offset, or by $n\lambda_n^{1+\delta}\to\infty$ for some $\delta>0$ in either case for a
 Gaussian radial basis kernel. The Euclidean form used in §4 (p. 222) is
 $k(x,x')=\exp(-\sigma^2\|x-x'\|^2)$ with parameter $\sigma^2>0$.
-Corollary 13 (p. 220) claims convergence of the density level error to zero in probability
-for both scores, writing the offset score with $T,\mu,\lambda$ and the score without offset
-with $T,T',\lambda_n$.
+
+Corollary 13 (p. 220) claims convergence of the density level error to zero in probability.
+Its score without offset uses $T,T',\lambda_n$, but the offset score uses $T,\mu,\lambda$:
+this is the exact reference expectation in (6), not the empirical mean over $T'$ (p. 219).
+The corollary therefore does not settle consistency for the paired offset score.
 
 ## Depends on
 

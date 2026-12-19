@@ -23,11 +23,11 @@ vanishes if and only if $R_P(f)=R_P^*$.
 ## Proof depends on
 
 - [Marginal and posterior of the labelled mixture](labelled-mixture-posterior.md)
-- [The Bayes threshold recovers the density level set](bayes-threshold-for-density-level-detection.md)
-- [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
-- [Plug-in classifier excess risk bound](../../generative-classifiers/bayes-decision-and-discriminant-analysis/plug-in-classifier-excess-risk-bound.md): the excess-risk identity with $\mathbf{1}_{\{f_n>0\}}$ as the plug-in estimate.
+- [Excess risk on the density level disagreement set](density-level-excess-risk-identity.md)
 - [Absolute continuity between two weighted measures is a support condition](../../../../MeasureTheory/not-yet-classified/weighted-measure-support/with-density-ac-iff-support-imp.md)
-- For finite measures, absolute continuity transfers convergence of set measures to zero.
+- [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
+- [Integrating against a Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
+- [Lower integral on sets of small measure](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/small-set-integral.md): for finite measures $\nu\ll\xi$ and measurable sets $E_n$, $\xi(E_n)\to0$ implies $\nu(E_n)\to0$.
 
 ## Sources
 

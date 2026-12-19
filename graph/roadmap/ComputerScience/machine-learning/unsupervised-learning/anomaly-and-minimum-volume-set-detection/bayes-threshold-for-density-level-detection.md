@@ -23,6 +23,7 @@ Here the binary Bayes rule predicts $1$ when $\eta(x)>1/2$ and $-1$ otherwise.
 ## Proof depends on
 
 - [Marginal and posterior of the labelled mixture](labelled-mixture-posterior.md)
+- [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
 
 ## Sources
 

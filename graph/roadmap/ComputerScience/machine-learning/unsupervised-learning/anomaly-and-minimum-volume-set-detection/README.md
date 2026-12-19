@@ -6,6 +6,7 @@ Minimum-volume sets and generalized quantiles, one-class SVM consistency, the cl
 - [Labelled mixture for density level detection](labelled-mixture-for-density-level-detection.md)
 - [Marginal and posterior of the labelled mixture](labelled-mixture-posterior.md)
 - [The Bayes threshold recovers the density level set](bayes-threshold-for-density-level-detection.md)
+- [Excess risk on the density level disagreement set](density-level-excess-risk-identity.md)
 - [Consistency for density levels and for classification](density-level-risk-equivalence.md)
 - [Density exponent at a level](density-level-exponent.md)
 - [Density level and classification noise exponents agree](density-level-and-noise-exponents.md)
