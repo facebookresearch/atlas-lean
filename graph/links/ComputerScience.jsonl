@@ -31174,3 +31174,4 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/type-systems-and-lambda-calculi/term-to-labeled-derivation.md"}], "id": "af_66624456c6f314608bf79e83", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/type-systems-and-lambda-calculi/labeled-translations-are-inverse.md"}], "id": "af_5195683cb019c7776cd4715f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/type-systems-and-lambda-calculi/implication-detours-and-beta.md"}], "id": "af_b2007d5022d89d99b601885e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/machine-learning/unsupervised-learning/manifold-learning-and-nonlinear-embeddings/short-intrinsic-path-chord-bounds.md"}], "id": "af_e49c0494cb1280aaa7d0a4c6", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}

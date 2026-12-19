@@ -9,3 +9,4 @@ Classical MDS, Isomap geodesic approximation, Hessian eigenmaps, minimax manifol
 - [Random projections of smooth manifolds](random-projections-of-smooth-manifolds.md)
 - [Schoenberg-Young-Householder characterization behind classical MDS](schoenberg-euclidean-distance-matrix-characterization.md)
 - [Testing the manifold hypothesis](testing-the-manifold-hypothesis.md)
+- [Chord bounds for short intrinsic paths of bounded curvature](short-intrinsic-path-chord-bounds.md)
