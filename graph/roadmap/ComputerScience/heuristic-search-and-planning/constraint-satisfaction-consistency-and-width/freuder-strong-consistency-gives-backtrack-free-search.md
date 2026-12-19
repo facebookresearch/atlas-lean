@@ -1,15 +1,6 @@
 # Freuder: strong (w+1)-consistency gives backtrack-free search
 
-Let a binary constraint network have finite, nonempty domains, and let $d$ be an ordering of its
-constraint graph of width $w$. If the network is strongly $k$-consistent for some $k > w$, then a
-search that assigns the variables in the order $d$, giving each variable a value consistent with all
-constraints to the earlier variables, never reaches a variable without such a value; in particular
-the network has a solution, found without backtracking.
-
-## Depends on
-
-- [Strong k-consistency](strong-k-consistency.md)
-- [Constraint graph, orderings and width](constraint-graph-orderings-and-width.md)
+Let a [binary constraint network](../ac-3-algorithm/binary-csp.md) have finitely many variables and finite domains (possibly empty), and let $d$ be an ordering of its variables whose width in the [constraint graph](constraint-graph-orderings-and-width.md) is $w$. If the network is [strongly $k$-consistent](strong-k-consistency.md) within its domains for some $k > w$, then $d$ is [backtrack-free](backtrack-free.md): for every variable $y$, every partial solution that assigns exactly the variables placed before $y$ in $d$ extends to a partial solution that also assigns $y$ a value of its domain. So a search that assigns the variables in the order $d$, giving each variable a value consistent with all constraints to the earlier variables, never reaches a variable without such a value.
 
 ## Sources
 
