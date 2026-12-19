@@ -16,10 +16,7 @@ For $\lambda\le0$ the projection is zero.
 ## Proof depends on
 
 - [Radial Bessel kernel of a free spectral cutoff](radial-bessel-kernel-of-a-free-spectral-cutoff.md): the Bessel order in dimension three is three halves.
-
-## Expansion
-
-Attach the elementary order-three-halves Bessel evaluation used to specialize (7.64) to dimension three on p. 204.
+- [Bessel function of order three halves](bessel-function-of-order-three-halves.md): substitute the positive-argument formula at $z=r\sqrt{\lambda}$. For $\lambda>0$ and $r>0$, the prefactor in (7.64) becomes $(\sqrt{\lambda}/(2\pi r))^{3/2}\sqrt{2/(\pi z)}/z=1/(2\pi^2r^3)$ after factoring out $1/z$ from the trigonometric expression.
 
 ## Sources
 

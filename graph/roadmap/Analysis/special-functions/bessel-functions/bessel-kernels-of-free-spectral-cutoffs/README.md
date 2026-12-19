@@ -9,3 +9,4 @@ These pages compute the radial kernel of an energy cutoff for the free Laplacian
 - [Continuous sine kernel of the free projection on the line](continuous-sine-kernel-of-the-free-projection-on-the-line.md)
 - [Sine-cosine kernel of a three-dimensional energy cutoff](sine-cosine-kernel-of-a-three-dimensional-energy-cutoff.md)
 - [Order-raising integral for the Bessel function of the first kind](order-raising-integral-for-the-bessel-function-of-the-first-kind.md)
+- [Bessel function of order three halves](bessel-function-of-order-three-halves.md)
