@@ -16,22 +16,23 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset
 
-/-- **A best-of-seven final makes it better to meet the strongest team in the semifinal.**
-Normalize the second seed's strength to one. There is one stronger team of strength
-$b>1$ and two equal weaker teams of strength $0<c<1$. Games are independent and a
-team wins in proportion to its strength. The semifinals are single games, but the
-final is best of $2n+1$. Write $W_n(t)$ for beating strength $t$ in that series.
-The sum below adds two games at a time: only a one-game margin can change the old
-majority, giving the binomial increment shown. Playing $b$ in the semifinal yields
-$H_n$; playing either weak team yields $E_n$. Uniformly over those four-team fields,
-$H_n>E_n$ exactly for $n\ge3$. The same strictly ordered strong/weak strengths shown
-below make the weak semifinal preferable for each shorter odd final. The result is
-for the second seed's title probability, not the top seed's or the chance of a
-particular final pairing.
+-- Bracket reading (not part of the statement): normalize the second seed's strength to one;
+-- there is one stronger team of strength `b > 1` and two equal weaker teams of strength
+-- `0 < c < 1`. Games are independent, a team wins in proportion to its strength, the
+-- semifinals are single games and the final is best of `2n+1`. Then `W n t` is the chance of
+-- beating strength `t` in the final (adding two games at a time, only a one-game margin can
+-- change the old majority, which gives the binomial increment), and `H` and `E` are the
+-- second seed's title chances when it meets `b`, resp. a weak team, in its semifinal.
+-- This reading is not proved here.
+/-- **A threshold at $n=3$ for the comparison of $H_n$ and $E_n$.**
+For $n\in\mathbb N$ and real $t>0$ let
+$$W_n(t)=\frac{1}{1+t}+\frac{1-t}{1+t}\sum_{j=0}^{n-1}\binom{2j+1}{j}
+\Bigl(\frac{t}{(1+t)^2}\Bigr)^{j+1},$$
+and for real $b>1$ and $0<c<1$ let $H_n=\frac{W_n(c)}{1+b}$ and
+$E_n=\frac{bW_n(b)+cW_n(c)}{(1+c)(b+c)}$. Then $H_n>E_n$ for every such $b$ and $c$ if and
+only if $n\ge3$. For $b=11/10$ and $c=3/4$, $H_n<E_n$ for $n=0,1,2$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent game outcomes. The sharp
-final-length threshold for the second seed’s opponent choice is proved here. -/
+Source: proved here; the threshold is not taken from a source. -/
 theorem hard_semifinal_seven_game_threshold :
     let W := fun (n : ℕ) (t : ℝ) => 1/(1+t)+(1-t)/(1+t)*
       (∑ j∈range n,((2*j+1).choose j:ℝ)*(t/(1+t)^2)^(j+1))
