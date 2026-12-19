@@ -10,8 +10,12 @@ $(U, V, \sigma)$ of a real $m \times k$ matrix $U$ and a real $n \times k$ matri
 $U^{\mathsf{T}} U = I_k$ and $V^{\mathsf{T}} V = I_k$, and weights $\sigma_1, \dots, \sigma_k \ge 0$,
 in any order and zero weights included, such that
 $G = U \operatorname{diag}(\sigma_1, \dots, \sigma_k) V^{\mathsf{T}}$. Let
-$P(G) = U_r V_r^{\mathsf{T}}$ be the canonical polar factor, built from a compact singular value
-decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$ ($P(0) = 0$). Then:
+$P(G)$ be the canonical polar factor `Matrix.polarFactor`: from the full singular value
+decomposition $G = \tilde U \tilde\Sigma \tilde V^{\mathsf{T}}$ that `real_singular_value_decomposition`
+provides, with $\tilde U$ and $\tilde V$ orthogonal and $\tilde\Sigma$ the $m \times n$ matrix with
+diagonal entries $s_i \ge 0$ and zeros elsewhere, it is $P(G) = \tilde U D \tilde V^{\mathsf{T}}$, where $D$
+is the $m \times n$ matrix with $D_{ii} = 1$ when $s_i > 0$ and all other entries $0$ (so $P(0) = 0$, by `Matrix.polarFactor_zero`).
+Write $G = U_r \Sigma_r V_r^{\mathsf{T}}$ for a compact singular value decomposition of $G$. Then:
 
 1. For every semi-orthogonal $A$,
    $\|A - G\|_F^2 = k - 2 \langle A, G \rangle + \|G\|_F^2$.
@@ -28,10 +32,11 @@ decomposition $G = U_r \Sigma_r V_r^{\mathsf{T}}$ ($P(0) = 0$). Then:
 ## Informally uses
 
 - [Real singular value decomposition](../../singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md):
-  mathematical prerequisite, the decomposition whose thin and compact forms give the minimizers.
+  mathematical prerequisite: thin forms give minimizers by part (2) of `nearest_semi_orthogonal`;
+  $P(G)$ is a minimizer when $r = k$ by part (4).
 - [Duality of the spectral and nuclear norms](../../singular-value-decomposition/duality-of-the-spectral-and-nuclear-norms/spectral-norm-dual-nuclear-norm.md):
-  mathematical prerequisite, the bound $\langle A, G \rangle \le \sigma_1 + \dots + \sigma_k$ for
-  matrices $A$ of spectral norm at most $1$.
+  mathematical prerequisite, the bound $\langle A, G \rangle \le \sigma_1 + \dots + \sigma_k$, which
+  item 2 proves for semi-orthogonal $A$ and every thin singular value decomposition.
 
 ## Sources
 
