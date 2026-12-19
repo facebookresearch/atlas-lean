@@ -11,7 +11,7 @@ for every smooth test compactly supported on the closed quadrant with $v(0,t)=0$
 ## Depends on
 
 - [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md): the linked encoding puts time first; here the ordered coordinates of the plane are written $(x,t)$, with space first.
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

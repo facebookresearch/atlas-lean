@@ -26,7 +26,7 @@ $(H_\sigma, \chi_\sigma)$; this is the identification Gaudron and Rémond fix. L
 \frac{g}{2} \log (2\pi)\bigr) / 2$.
 
 Let $K$ be a finite extension of $k$ and $x \in A(K)$ a point not in the support of $E$, with
-[Néron–Tate height](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md)
+[Néron–Tate height](../../abelian-arithmetic-heights/neron-tate-height.md)
 $\hat h_L(x)$ relative to $L$. For each embedding $\sigma \colon K \hookrightarrow \mathbb{C}$ let
 $z_\sigma \in \mathbb{C}^g$ be a logarithm of $x$, $x = \exp_{A_\sigma}(z_\sigma)$, where
 $A_\sigma$, $F_\sigma$ and the identification are those of the restriction of $\sigma$ to $k$. Then
@@ -74,7 +74,7 @@ Gaudron and Rémond (p. 36) and their §6.1 (pp. 16–17):
   varieties over $k$
 - [A reduced period matrix of a principally polarized complex abelian variety](reduced-period-matrix-of-a-principal-polarization.md),
   for the period matrices $\tau_\sigma$ and the logarithms $z_\sigma$
-- [The Néron–Tate height of an abelian variety over a number field](../../../not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md),
+- [The Néron–Tate height of an abelian variety over a number field](../../abelian-arithmetic-heights/neron-tate-height.md),
   for $\hat h_L$
 
 ## Proof depends on

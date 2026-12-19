@@ -18,7 +18,7 @@ $$f(x_i\mid z_1,\dots,z_n) = \frac{G_i(x_i)\,F_u(x_i)\,F_v(x_i)\,f(x_i)}{L(T)}.$
 
 ## Proof depends on
 
-- [Error of the composite Simpson rule](../../../../../Analysis/numerical-analysis/numerical-quadrature/composite-simpson-rule-error.md)
+- [Error of the composite Simpson rule](../../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/numerical-quadrature/composite-simpson-rule-error.md)
 
 ## Expansion
 
