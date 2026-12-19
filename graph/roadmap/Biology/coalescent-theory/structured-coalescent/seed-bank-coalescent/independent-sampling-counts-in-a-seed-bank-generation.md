@@ -25,10 +25,6 @@ Here $\operatorname{Hyp}_{M,c,yM}$ is the [hypergeometric distribution](../../..
 - The sampling mechanisms in [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md).
 - The proof of Proposition 2.2 in Section 2.1 of the source.
 
-## Expansion
-
-Resolve the dormant-frequency term in the joint transition formula of Proposition 2.2 before stating the complete one-step frequency kernel: its factor involving $V$ must be reconciled with the dormant individuals retained from the preceding generation. Expand the proof of Proposition 2.2 into its sampling and independence steps.
-
 ## Sources
 
 - J. Blath, A. González Casanova, N. Kurt and M. Wilke-Berenguer, “A new coalescent for seed-bank models”, Ann. Appl. Probab. 26(2) (2016), 857–891, <https://doi.org/10.1214/15-AAP1106>, <https://arxiv.org/abs/1411.4747>, Section 2.1, Proposition 2.2.
