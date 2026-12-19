@@ -19,3 +19,6 @@
 - [The Beta-coalescent on a finite sample](beta-2-alpha-alpha-coalescent-n-sample-chains-pa.md)
 - [Beta-coalescents, stable trees and frequency spectra of large samples](branching-tree-connections-and-mutation-asymptotics.md)
 - [Dust criterion for Λ-coalescents](dust-criterion-for-lambda-coalescents.md)
+- [Independent uniform parent choices generate a uniform recursive tree](uniform-recursive-tree-parent-sampling.md)
+- [Joint law of the merger and surviving tree after a uniform edge lift](edge-lift-joint-law.md)
+- [Probability of merging a fixed set of blocks by a uniform edge lift](edge-lift-fixed-merger-probability.md)

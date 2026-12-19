@@ -26,12 +26,9 @@ $n>1$.
 
 - [Number of recursive trees on partition blocks](number-of-recursive-trees-on-a-partition.md)
 - [Counting recursive-tree reconstruction pairs](recursive-tree-reconstruction-count.md)
-
-## Expansion
-
-- Prove that choosing, independently for $2\le j\le b$, the parent of $B_j$ uniformly among $B_1,\ldots,B_{j-1}$ gives the uniform law on recursive trees on $\pi$ (Berestycki, 2009, §6.1.1, paragraph after Definition 6.2).
-- Prove that, for a set $S$ of $k\ge2$ blocks of $\pi$ and a recursive tree $t'$ on the coarser partition $\pi_S$ that merges them, $\mathbb P(\pi'=\pi_S,\ T'=t')=(k-2)!/((b-1)!(b-1))$ (Berestycki, 2009, §6.1.1, proof of Lemma 6.1, eq. (156)).
-- Prove that $\mathbb P(\pi'=\pi_S)=(k-2)!(b-k)!/((b-1)!(b-1))$ (Berestycki, 2009, §6.1.1, eq. (157)).
+- [Independent uniform parent choices generate a uniform recursive tree](uniform-recursive-tree-parent-sampling.md)
+- [Joint law of the merger and surviving tree after a uniform edge lift](edge-lift-joint-law.md)
+- [Probability of merging a fixed set of blocks by a uniform edge lift](edge-lift-fixed-merger-probability.md)
 
 ## Sources
 
