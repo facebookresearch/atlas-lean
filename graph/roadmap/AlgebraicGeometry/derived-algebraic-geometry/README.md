@@ -10,3 +10,5 @@ Algebraic geometry over simplicial commutative rings: derived prestacks and stac
 - [Moduli of objects in dg categories](moduli-of-objects/README.md)
 - [Quasi-coherent sheaves on derived stacks](quasi-coherent-sheaves/README.md)
 - [Shifted symplectic and Lagrangian structures](shifted-symplectic-structures/README.md)
+- [Enhanced perfect DG module categories as inputs to K-theory](enhanced-perf-kmodels/README.md)
+- [Perfect complexes of schemes and derived prestacks as inputs to K-theory](geometric-perf-kfront-doors/README.md)
