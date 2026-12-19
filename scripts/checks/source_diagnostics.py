@@ -32,7 +32,7 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
 from bump.pinned_bump import _strip_lean_comments_and_strings  # noqa: E402
 
 # autoform/ holds AutoformBot, whose Lean files are its test fixtures and probe templates.
-EXCLUDED = {".lake", ".git", "v1", "dependencies", "autoform"}
+EXCLUDED = {".lake", ".git", "dependencies", "autoform"}
 DEFINITION_KINDS = {"def", "abbrev", "structure", "class", "inductive"}
 WANTED_KINDS = {"theorem_wanted", "def_wanted"}
 COMPONENT = r"(?:«[^«»\n]+»|[^\W\d][\w'!?]*)"

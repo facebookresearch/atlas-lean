@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Geometry.MonotonePolygonDefinitions
-public import WantedExt.ComputerScience.PolygonTriangulationWanted
+public import MathlibExt.Geometry.PolygonTriangulation
 
 /-!
 # The reflex test and local convexity of a polygon region

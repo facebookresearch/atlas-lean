@@ -89,12 +89,6 @@ observation balls, with the same volume fraction at positive radii); OpenAI,
 `A_SpherePacking.lean`, lines 72–74. -/
 def upperDensity : ℝ≥0∞ := limsup P.densityAtRadius atTop
 
-/-- **Membership in the occupied region.** A point is occupied exactly when its distance to
-some center is strictly less than half the packing's separation. -/
-lemma mem_occupiedRegion_iff {x : E d} :
-    x ∈ P.occupiedRegion ↔ ∃ c ∈ P.centers, dist x c < P.separation / 2 :=
-  Metric.mem_thickening_iff
-
 /-- **Disjoint open packed balls.** Open balls of radius half the separation about distinct
 centers of a Euclidean packing are disjoint, including if the centers are exactly one
 separation apart. -/
