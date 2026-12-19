@@ -7,6 +7,7 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [Cardinality relations on finite sets of naturals](cardinality-relations-on-finite-sets.md)
 - [Chain logic of the binary tree with MSO on tree levels is undecidable](chain-logic-of-the-binary-tree-with-mso-on.md)
 - [Finite satisfiability of MSO with a non-regular cardinality relation is undecidable](finite-satisfiability-of-mso-with-a-cardinality.md)
+- [Non-definable cardinality relations define quasi-equicardinality on finite orderings](non-definable-cardinality-relations-define-quasi-equicardinality-on-finite-orderings.md)
 - [Monadic second-order logic with the unbounding quantifier](monadic-second-order-logic-with-the-unbounding.md)
 - [Monadic second-order theory of linear orders](monadic-second-order-theory-of-linear-orders.md)
 - [The monadic theory of the real line is undecidable under CH](monadic-theory-of-the-real-line-is-undecidable.md)
