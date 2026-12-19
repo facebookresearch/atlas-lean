@@ -19,10 +19,11 @@ probability, so its chance of matching the first draw is the sum of the squared 
 
 ## References
 
-* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, v0.4, §8.10.4, p. 329
-  (guessing probability).
-* S. Vadhan, *Pseudorandomness*, Definition 4.7, p. 85 (independent collisions and the sum of
-  squares); Definitions 6.7 and 6.9, pp. 171, 173 (bits and point-mass thresholds).
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, v0.4 (§8.10.4, p. 329:
+  guessing probability)][boneh2017graduate]
+* [S. Vadhan, *Pseudorandomness* (Definition 4.7, p. 85: independent collisions and the sum
+  of squares; Definitions 6.7 and 6.9, pp. 171, 173: bits and point-mass
+  thresholds)][vadhan2012pseudorandomness]
 -/
 
 @[expose] public section
@@ -37,12 +38,11 @@ variable {α : Type*}
 let $\gamma=\max_x p(x)$ be its guessing probability. Its min-entropy is
 $H_\infty(p)=-\log_2\gamma$.
 
-Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, v0.4 (2017),
-§8.10.4, p. 329, immediately before Theorem 8.11 (guessing probability).
-[PDF](https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_4.pdf)
+Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, v0.4
+(§8.10.4, p. 329, immediately before Theorem 8.11: guessing probability)][boneh2017graduate].
 
-Source: S. Vadhan, *Pseudorandomness* (2012), Definition 6.7, p. 171 (min-entropy, in bits).
-[PDF](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf)
+Source: [S. Vadhan, *Pseudorandomness* (Definition 6.7, p. 171: min-entropy, in
+bits)][vadhan2012pseudorandomness].
 -/
 noncomputable def minEntropy [Fintype α] [Nonempty α] (p : PMF α) : ℝ :=
   -Real.logb 2 (vulnerability p)
@@ -51,8 +51,8 @@ noncomputable def minEntropy [Fintype α] [Nonempty α] (p : PMF α) : ℝ :=
 finite set and any real $k$, $H_\infty(p)\ge k$ if and only if $p(x)\le 2^{-k}$ for every
 outcome $x$, including those of mass zero.
 
-Source: S. Vadhan, *Pseudorandomness* (2012), Definition 6.9, p. 173 (the point-mass criterion).
-[PDF](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf)
+Source: [S. Vadhan, *Pseudorandomness* (Definition 6.9, p. 173: the point-mass
+criterion)][vadhan2012pseudorandomness].
 -/
 theorem le_minEntropy_iff [Fintype α] [Nonempty α] (p : PMF α) (k : ℝ) :
     k ≤ minEntropy p ↔ ∀ x, (p x).toReal ≤ (2 : ℝ) ^ (-k) := by
@@ -67,9 +67,8 @@ theorem le_minEntropy_iff [Fintype α] [Nonempty α] (p : PMF α) (k : ℝ) :
 /-- **Collision probability.** Independently draw two outcomes with probability mass function $p$.
 Their collision probability is the probability of the diagonal event: the two outcomes are equal.
 
-Source: S. Vadhan, *Pseudorandomness* (2012), Definition 4.7, p. 85
-(agreement of independent samples).
-[PDF](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf)
+Source: [S. Vadhan, *Pseudorandomness* (Definition 4.7, p. 85: agreement of independent
+samples)][vadhan2012pseudorandomness].
 -/
 noncomputable def collisionProbability (p : PMF α) : ℝ :=
   ((p.bind fun x => p.map (Prod.mk x)).toOuterMeasure (Set.diagonal α)).toReal
@@ -77,8 +76,8 @@ noncomputable def collisionProbability (p : PMF α) : ℝ :=
 /-- **Collision probability as a sum of squares.** For a probability mass function $p$ on a
 finite set, the probability that two independent draws agree is $\sum_x p(x)^2$.
 
-Source: S. Vadhan, *Pseudorandomness* (2012), Definition 4.7, p. 85 (the finite sum of squares).
-[PDF](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf)
+Source: [S. Vadhan, *Pseudorandomness* (Definition 4.7, p. 85: the finite sum of
+squares)][vadhan2012pseudorandomness].
 -/
 theorem collisionProbability_eq_sum_sq [Fintype α] (p : PMF α) :
     collisionProbability p = ∑ x, (p x).toReal ^ 2 := by
