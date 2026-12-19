@@ -9,3 +9,4 @@
 - [Entire functions with prescribed zero multiplicities](prescribed-zero-multiplicities.md)
 - [Factorization of an entire function by its zeros and an exponential](factorization-of-an-entire-function-by-its-zeros-and-an-exponential.md)
 - [Entire interpolation on the coordinate axes and the diagonal](entire-interpolation-on-the-coordinate-axes-and-the-diagonal.md)
+- [Extension from one affine line despite nonzero Dolbeault cohomology](extension-from-one-affine-line-despite-nonzero-dolbeault-cohomology.md)
