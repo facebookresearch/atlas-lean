@@ -10,9 +10,14 @@ $$-\infty<\chi(X)\le\chi^*(X,S)-\tfrac12<+\infty.$$
 
 Voiculescu (2002, Section 3.8) described the "Unification problem" of free entropy theory, which "would mean in particular proving general results of the form" $\chi(X_1,\ldots,X_n)=\chi^*(X_1,\ldots,X_n)$. A tuple with both free entropies finite and $\chi\le\chi^*-1/2$ has been claimed in an OpenAI preprint, "A finite-entropy separation of microstates and nonmicrostates free entropy" (25 September 2026).
 
+## Proof depends on
+
+- [Monotonicity of free Fisher information under semicircular perturbation](free-fisher-monotonicity-under-semicircular-perturbation.md)
+
 ## Expansion
 
-Develop the cutoff/moment/volume theory separately from the conjugate-system/Fisher theory. Identify the extended-real subtraction convention before comparing the upper and lower entropy estimates; prove the asserted finite bounds for the same witness.
+
+On the nonmicrostates side, free Fisher information is nonincreasing along the semicircular perturbation, with the perturbation amplitude $t=\sqrt{s}$. The cutoff, moment, and volume estimates and the extended-real convention for subtracting the two integrals remain to be developed. Establish finiteness of both entropies and the half-unit gap for the same witness.
 
 ## Sources
 
