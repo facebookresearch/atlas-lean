@@ -18,10 +18,13 @@ When these hold, the third condition holds at every $z\in\rho(A)$ and the relati
 
 - [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-iff-continuous.md): apply boundedness from continuity to the full-domain composition; on this domain $B$ agrees with its closure on the range of the resolvent.
 - [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): the bound for $BR_A(z)$ controls $Bu$ after writing $u=R_A(z)(A-zI)u$.
+- [Closedness of a full-domain resolvent product](closedness-of-a-full-domain-resolvent-product.md)
+- [First resolvent identity with a left operator factor](first-resolvent-identity-with-a-left-operator-factor.md)
 
 ## Expansion
 
-Attach the closed graph theorem for the everywhere-defined composite with the resolvent (Teschl, Theorem 2.9, p. 75) and the first resolvent identity (2.84), p. 85, for the possibly unbounded reference operator in the last step of Lemma 6.2.
+
+The closedness lemma establishes that the full-domain composite is closed, and the first resolvent identity with a left operator factor transfers boundedness from one resolvent parameter to every other. Attach the closed graph theorem (Teschl, §2.2, Theorem 2.9, p. 75) to deduce boundedness of the closed composite on all of $H$.
 
 ## Sources
 

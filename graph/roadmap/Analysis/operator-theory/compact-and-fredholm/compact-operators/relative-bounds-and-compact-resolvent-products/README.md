@@ -7,3 +7,5 @@ These pages cover relative operator bounds, tests using resolvents, and compactn
 - [Relative bound from resolvents at large parameters](relative-bound-from-high-energy-resolvents.md)
 - [Relative compactness forces relative operator bound zero](relative-compactness-forces-zero-relative-bound.md)
 - [Relative compactness after changing the reference operator](compactness-after-changing-the-reference-operator.md)
+- [Closedness of a full-domain resolvent product](closedness-of-a-full-domain-resolvent-product.md)
+- [First resolvent identity with a left operator factor](first-resolvent-identity-with-a-left-operator-factor.md)
