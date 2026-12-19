@@ -76,7 +76,7 @@ $(u,v)\in K^2$ to $v^2=(u-d-1)(u^2-4d)$ together with one point at infinity (`no
 are given by `edwards_weierstrass_equiv_zero_one`, `edwards_weierstrass_equiv_zero_neg_one` and
 `edwards_weierstrass_equiv_of_ne_zero`.
 
-Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 2](https://math.mit.edu/classes/18.783/2025/LectureNotes2.pdf), Fall 2025, §2.4, pp. 5–6. The inverse coordinates on the nonexceptional chart are derived here. -/
+Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 2](https://math.mit.edu/classes/18.783/2025/LectureNotes2.pdf), Fall 2025, §2.4, pp. 5–6. -/
 public noncomputable def edwards_weierstrass_equiv (d : K) (hd : ¬ IsSquare d) :
     {p : K × K // p.1 ^ 2 + p.2 ^ 2 = 1 + d * p.1 ^ 2 * p.2 ^ 2} ≃
     Option {p : K × K // p.2 ^ 2 = (p.1 - d - 1) * (p.1 ^ 2 - 4 * d)} where
