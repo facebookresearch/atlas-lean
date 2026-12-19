@@ -1,6 +1,6 @@
 # The category of Markov kernels
 
-The category of Markov kernels has all the objects of the category of measurable spaces and s-finite kernels, but retains precisely those arrows whose measure at each input has total mass one. Identities and composition are inherited from the larger category.
+The category of Markov kernels has all the objects of the category of measurable spaces and s-finite kernels, but retains precisely those arrows whose measure at each input has total mass one. Identities and composition are inherited from the larger category. Here an s-finite kernel is a countable sum of finite kernels.
 
 ## Idea
 

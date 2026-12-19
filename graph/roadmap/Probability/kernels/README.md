@@ -1,6 +1,6 @@
 # Markov kernels and disintegration
 
-A kernel assigns a measure to each input. Composition averages successive transitions, while disintegration starts with a joint measure and recovers conditional transitions.
+A kernel assigns a measure to each input so that the mass of each measurable event is a measurable function of the input. Composition averages successive transitions, while disintegration starts with a joint measure and recovers conditional transitions.
 
 - [The category of Markov kernels](the-category-of-markov-kernels/README.md)
 - [The integral formula for kernel composition](the-integral-formula-for-kernel-composition/README.md)

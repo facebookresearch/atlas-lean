@@ -1,6 +1,6 @@
 # Markov kernels
 
-A kernel between measurable spaces is Markov if its value at every input is a probability measure on the output space.
+A kernel assigns a measure to each input so that the mass of every measurable output event varies measurably with the input. It is Markov if its value at every input is a probability measure on the output space.
 
 ## Idea
 
