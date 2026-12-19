@@ -13,10 +13,13 @@ Let $U$ be a plane domain invariant under conjugation. Suppose a real function $
 
 - [Harmonic At comp linear Isometry Equiv iff](../../../../potential-theory/fundamental-solutions-of-the-laplacian/harmonic-at-comp-linear-isometry-equiv-i.md): conjugation is an isometry of the underlying real plane.
 - [Linear combinations of harmonic functions are harmonic](../../../../potential-theory/harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md): negating the reflected function preserves harmonicity on the lower side.
+- [Continuity of odd reflection across the real axis](continuity-of-odd-reflection.md)
+- [Cancellation of semicircle means on the axis of odd reflection](../cancellation-of-semicircle-means-on-the-axis-of-odd-reflection.md)
 
 ## Expansion
 
-Attach cancellation of the two semicircle integrals centered on the real axis and the small-circle mean-value converse for continuous functions in Theorems 7.2.5 and 7.3.3, pp. 177 and 186.
+
+The reflected function is continuous, and the two semicircle integrals cancel on sufficiently small circles centered on the real axis, giving the mean value zero there. Attach Lebl’s local circle mean-value criterion (§7.2.2, Theorem 7.2.5, p. 177): the forward implication supplies the mean-value identity away from the axis, and the converse gives harmonicity on the whole domain.
 
 ## Sources
 
