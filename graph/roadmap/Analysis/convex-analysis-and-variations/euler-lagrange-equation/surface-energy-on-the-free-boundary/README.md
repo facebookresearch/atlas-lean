@@ -7,3 +7,4 @@ These pages cover scalar variational problems with prescribed boundary values on
 - [First variation with inward normal and surface energy](first-variation-with-inward-normal-and-surface-energy.md)
 - [Stationarity determines the free boundary equation](stationarity-determines-the-free-boundary-equation.md)
 - [Robin data from a quadratic surface energy](robin-data-from-a-quadratic-surface-energy.md)
+- [Localizing the scalar free boundary residual](localizing-the-scalar-free-boundary-residual.md)
