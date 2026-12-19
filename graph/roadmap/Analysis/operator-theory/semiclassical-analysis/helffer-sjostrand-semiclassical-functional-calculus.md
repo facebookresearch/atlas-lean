@@ -26,8 +26,8 @@ as $h \to 0^+$ (with $dx\,d\xi$ the canonical Liouville volume form $\omega^n / 
 ## Depends on
 
 - [Semiclassical Weyl quantization and $h$-pseudodifferential operators](semiclassical-weyl-quantization.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
-- [Trace-class operators on an arbitrary Hilbert space](../spectral-theory/trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Trace-class operators on an arbitrary Hilbert space](../spectral-theory/trace-class-and-traces/trace-class-operators.md)
 
 ## Proof depends on
 

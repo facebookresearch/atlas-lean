@@ -35,7 +35,7 @@ The capture problem asks whether the disturbance can force a hit. The safety pro
 
 - [Carathéodory solution of a control-affine system](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/is-solution.md): an integral formulation for a more specific class of dynamics
 - [Zero-sum vaccination game on a hesitancy-structured SIR system](../../../../Biology/epidemiology/epidemic-games/vaccination-strategies-and-epidemic-games/vaccination-hesitancy-differential-game/zero-sum-vaccination-game-on-a-hesitancy-structured-sir-system.md): a differential game with a distributed state
-- [Discrete-time systems and safety](../../../../Analysis/control-theory/discrete-time-systems-and-safety/README.md): simplex safety shields, sampled latency assurance, and maximal controlled invariant sets
+- [Discrete-time systems and safety](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/README.md): simplex safety shields, sampled latency assurance, and maximal controlled invariant sets
 - [Nonlinear controllability and stabilisation](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/README.md): continuous-time control barrier functions and forward invariance
 - [Split conformal prediction](../../../../Probability/hypothesis-testing/split-conformal-prediction/README.md): exchangeable finite-sample marginal coverage lower and upper bounds
 - [Conformal prediction under covariate shift](../../../../Probability/hypothesis-testing/conformal-prediction-under-covariate-shift/README.md): likelihood-ratio weighted conformal prediction
