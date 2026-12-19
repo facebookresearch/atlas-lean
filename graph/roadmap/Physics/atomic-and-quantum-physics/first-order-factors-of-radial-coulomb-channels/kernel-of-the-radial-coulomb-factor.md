@@ -12,7 +12,7 @@ Its squared norm is $\int_0^\infty |u_{\ell,0}(r)|^2\,dr=1$. The measure is the 
 
 - [Maximal first-order radial Coulomb factor](maximal-radial-coulomb-factor.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
