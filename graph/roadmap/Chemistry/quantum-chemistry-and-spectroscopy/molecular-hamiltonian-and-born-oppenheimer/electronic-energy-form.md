@@ -29,7 +29,7 @@ Undergraduate (energy expression) and graduate (form domain). For Coulomb potent
 ## Depends on
 
 - [Clamped-nuclei electronic Hamiltonian](clamped-nuclei-electronic-hamiltonian.md)
-- [Sobolev space $H^1(U)$](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
+- [Sobolev space $H^1(U)$](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 
