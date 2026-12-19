@@ -17,3 +17,6 @@ Categorification of the Jones polynomial via Khovanov's graded rank-two Frobeniu
 - [Reduced Khovanov homology of a based link](reduced-khovanov-homology.md)
 - [Khovanov homology of the unknot and positive Hopf link](khovanov-homology-unknot-and-hopf-link.md)
 - [Khovanov homology detects the unknot (Kronheimer-Mrowka)](khovanov-detects-the-unknot.md)
+- [Reduced singular instanton homology of a marked link](reduced-singular-instanton-homology.md)
+- [Reduced singular instanton homology of the unlink](reduced-instanton-homology-of-the-unlink.md)
+- [Kronheimer–Mrowka spectral sequence for reduced Khovanov cohomology](reduced-khovanov-instanton-spectral-sequence.md)
