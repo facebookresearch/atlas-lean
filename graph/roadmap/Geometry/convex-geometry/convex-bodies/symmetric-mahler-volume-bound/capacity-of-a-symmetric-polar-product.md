@@ -25,7 +25,7 @@ of $K$ is required.
 
 ## Proof depends on
 
-- [Carathéodory's convexity theorem](../../../../Analysis/convex-analysis-and-variations/caratheodory-convexity-theorem.md)
+- [Carathéodory's convexity theorem](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/caratheodory-convexity-theorem.md)
 
 ## Expansion
 

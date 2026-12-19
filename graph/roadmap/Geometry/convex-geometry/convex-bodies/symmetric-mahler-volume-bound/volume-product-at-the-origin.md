@@ -17,7 +17,7 @@ The polar is taken at the origin. There is no factorial in this definition.
 - [Is Convex Body](is-convex-body.md)
 - [Is Origin Symmetric](is-origin-symmetric.md)
 - [Polar Body](polar-body.md)
-- [Polar of a set](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Polar of a set](../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
 - [Euclidean Volume](euclidean-volume.md)
 
 ## Proof depends on

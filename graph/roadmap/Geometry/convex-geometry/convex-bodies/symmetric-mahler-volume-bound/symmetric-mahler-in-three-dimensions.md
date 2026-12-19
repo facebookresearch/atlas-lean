@@ -19,7 +19,7 @@ an invertible linear image of $[-1,1]^3$.
 ## Proof depends on
 
 - [The symmetric Mahler bound in the plane](symmetric-mahler-in-the-plane.md)
-- [Polar of a linear image](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set-image-eq-preimage-adjoint.md)
+- [Polar of a linear image](../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set-image-eq-preimage-adjoint.md)
 
 ## Expansion
 
