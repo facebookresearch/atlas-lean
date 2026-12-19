@@ -11,7 +11,7 @@ module
 public import MathlibExtTest.CategoryTheory.Abelian.IntegralDualNumberNonsplitNativeSequence
 public import MathlibExt.CategoryTheory.Abelian.Ext.LocalTargetUnitReflection
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
-public import Mathlib.Tactic.Omega
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # A noninjective integral target reflects a genuine nonzero extension class
