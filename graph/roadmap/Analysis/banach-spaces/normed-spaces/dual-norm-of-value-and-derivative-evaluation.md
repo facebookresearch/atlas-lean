@@ -11,12 +11,21 @@ Some $f$ with $N(f)=1$ attains this norm exactly when $|A|\ge |B|$. In particula
 ## Depends on
 
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [Normed vector space](normed-space.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page for $C^1([0,1])$ with the norm $\|f\|_\infty+\|f'\|_\infty$ as a [normed vector space](normed-space.md) (Teschl, §0.5, example preceding Theorem 0.29);
+- the bound $|L(f)|\le\max(|A|,|B|)\,N(f)$, with equality at the constant function $1$ when $|A|\ge|B|$;
+- the test functions $\sin(j(x-a))/j$, with value $0$ and derivative $1$ at $a$, giving $\|L\|\ge|B|$ and, multiplied by $j$, unboundedness for the uniform norm when $B\ne0$;
+- the strict inequality $|L(f)|<|B|$ for every $f$ with $N(f)=1$ when $|A|<|B|$.
 
 ## Sources
 
