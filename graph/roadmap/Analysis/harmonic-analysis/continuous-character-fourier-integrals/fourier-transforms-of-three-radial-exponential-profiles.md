@@ -13,8 +13,16 @@ These are ordinary absolutely convergent integrals at every frequency, including
 
 ## Proof depends on
 
-- [Change of variables to spherical coordinates](../../real-functions/multivariable-calculus/integral-comp-spherical-symm.md)
+- [Change of variables to spherical coordinates](../../real-functions/multivariable-calculus/integration-in-several-variables/integral-comp-spherical-symm.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
+
+## Expansion
+
+A good expansion links:
+
+- the integral $\int_0^\infty r^me^{-zr}\,dr=m!/z^{m+1}$ for an integer $m\ge0$ and complex $z$ with $\operatorname{Re}z>0$, with absolute convergence;
+- the invariance of Lebesgue measure on $\mathbb R^3$ under orthogonal maps;
+- the reduction of the transform of a radial function on $\mathbb R^3$ to a one-dimensional sine integral (Ivrii, (5.2.A.8), p. 190).
 
 ## Sources
 
