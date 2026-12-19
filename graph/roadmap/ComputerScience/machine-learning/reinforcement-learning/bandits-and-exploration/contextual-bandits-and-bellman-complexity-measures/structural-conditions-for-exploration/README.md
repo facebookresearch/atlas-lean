@@ -12,3 +12,7 @@ Structural frameworks and algorithms for exploration with function approximation
 - [Finite-horizon value difference as a sum of Bellman errors](episodic-bellman-error-identity.md) — Compares a fixed policy in two models along trajectories from only one model.
 - [Episode-start confidence sets for rewards and transitions](episodic-reward-transition-confidence-sets.md) — Controls empirical reward means and transition distributions at adaptive visit counts.
 - [Summing confidence widths frozen at episode start](sum-episode-frozen-confidence-widths.md) — Bounds the cumulative clipped width for any trajectory of state–action visits.
+- [Simultaneous discrepancy concentration in BiLin-UCB](bilin-ucb-discrepancy-concentration.md)
+- [Feasibility of the optimal hypothesis in BiLin-UCB](bilin-ucb-optimal-hypothesis-feasibility.md)
+- [Optimism of the BiLin-UCB maximizer](bilin-ucb-optimism.md)
+- [Bilinear regret bound for a BiLin-UCB iterate](bilin-ucb-bilinear-regret.md)
