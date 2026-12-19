@@ -4,6 +4,7 @@ Group axioms and homomorphisms, subgroups and their lattice, cosets and index, n
 
 - [Group](group.md)
 - [Subgroup](subgroup.md)
+- [Subgroup constructions and structure](subgroup-constructions-and-structure/README.md)
 - [Normal subgroup](normal-subgroup.md)
 - [Simple group](simple-group.md)
 - [Abelian group](abelian-group.md)
