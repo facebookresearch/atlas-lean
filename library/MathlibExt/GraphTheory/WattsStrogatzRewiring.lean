@@ -260,11 +260,15 @@ slot with probability $p$. On an attempt choose uniformly among vertices other t
 that are not adjacent to it before deletion. If there are none, or the coin fails, keep the old
 edge. This gives a probability distribution on undirected simple graphs.
 
-Source: D. Watts and S. Strogatz, *Collective dynamics of small-world networks*,
-[Figure 1, p. 440](https://www.nature.com/articles/30918/figures/1),
-for the clockwise laps, uniform reconnection, and exclusion of duplicate edges. Their $k$ is
-total degree. The model here tests eligibility before deletion and keeps the edge if there is
-no candidate; the figure does not explicitly specify these conventions. -/
+Sources:
+- D. Watts and S. Strogatz, *Collective dynamics of small-world networks*,
+  [Figure 1, p. 440](https://www.nature.com/articles/30918/figures/1),
+  for the clockwise laps, uniform reconnection, and exclusion of duplicate edges. Their $k$ is
+  total degree. The model here excludes the source itself as a new endpoint, tests eligibility
+  before deletion and keeps the edge if there is no candidate; these are this definition's
+  conventions, which the figure does not explicitly specify.
+- [M. E. J. Newman, *Networks: An Introduction* (Section 15.1)][newman2010networks]
+  (not read; unverified), for the model. -/
 noncomputable def wattsStrogatz (n k : ℕ) [NeZero n] (p : I) : PMF (SimpleGraph (Fin n)) :=
   (visit p (schedule n k) (latticeTarget n k)).map slotGraph
 

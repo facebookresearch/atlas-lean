@@ -38,12 +38,16 @@ The Newman–Watts formula follows identically from $d_v \approx 2k + \mathrm{Po
 
 ## Depends on
 
-- [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+- [Ring lattice](../../not-yet-classified/watts-strogatz-rewiring/ring-lattice.md)
+- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md)
+- [Newman–Watts shortcut graph law](../../not-yet-classified/watts-strogatz-rewiring/newman-watts.md)
 - [Local clustering coefficient](../local-clustering-coefficient.md)
 
 ## Proof depends on
 
-- [Watts–Strogatz small-world network model](watts-strogatz-small-world-model.md)
+- [Ring lattice](../../not-yet-classified/watts-strogatz-rewiring/ring-lattice.md)
+- [Watts–Strogatz graph law](watts-strogatz-small-world-model.md)
+- [Newman–Watts shortcut graph law](../../not-yet-classified/watts-strogatz-rewiring/newman-watts.md)
 - [Local clustering coefficient](../local-clustering-coefficient.md)
 
 ## Remarks
