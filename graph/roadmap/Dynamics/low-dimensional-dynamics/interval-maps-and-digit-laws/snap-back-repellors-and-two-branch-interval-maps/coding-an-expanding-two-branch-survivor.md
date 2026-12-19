@@ -24,7 +24,15 @@ $$
 
 ## Expansion
 
-Attach the inverse-branch cylinders for finite words, their shrinking diameters giving uniqueness of the point in each intersection, and the continuity of coding and decoding from finite prefixes (§11.7, pp. 312–313; §11.4, p. 301).
+- Prove that $F|_{I_i}:I_i\to F(I_i)$ is invertible for each $i\in\{0,1\}$ (stated without proof in Teschl, 2012, Section 11.7, Theorem 11.23).
+- Define the inverse-branch cylinders $I_{s_0,\ldots,s_n}$ for $n\in\mathbb N_0$ and $s_0,\ldots,s_n\in\{0,1\}$ recursively from the given intervals $I_0,I_1$ by $I_{i,s_0,\ldots,s_n}=g_i(I_{s_0,\ldots,s_n})$, where $g_i:F(I_i)\to I_i$ is the inverse of $F|_{I_i}$ for $i\in\{0,1\}$ (Teschl, 2012, Section 11.7, Theorem 11.23).
+- Prove that for each $s\in\{0,1\}^{\mathbb N_0}$ the cylinders $I_{s_0,\ldots,s_n}$ form a nested sequence of nonempty compact intervals (stated without proof in Teschl, 2012, Section 11.7, Theorem 11.23).
+- Prove that for each $s\in\{0,1\}^{\mathbb N_0}$ the lengths $|I_{s_0,\ldots,s_n}|$ tend to zero as $n\to\infty$ (stated without proof in Teschl, 2012, Section 11.7, proof of Theorem 11.23).
+- Prove that every nested sequence of nonempty closed subintervals of a fixed compact interval has nonempty intersection (used without proof in Teschl, 2012, Section 11.4, p. 301).
+- Prove that for every $s\in\{0,1\}^{\mathbb N_0}$ the intersection $\bigcap_{n\in\mathbb N_0}I_{s_0,\ldots,s_n}$ contains exactly one point (Teschl, 2012, Section 11.4, (11.26)).
+- Prove that for $x\in K$, $n\in\mathbb N_0$ and $s_0,\ldots,s_n\in\{0,1\}$, membership $x\in I_{s_0,\ldots,s_n}$ is equivalent to $h(x)_j=s_j$ for every $0\le j\le n$ (Teschl, 2012, Section 11.4, (11.26)).
+- Prove that for each $x\in K$ and $n\in\mathbb N_0$ there is $\delta>0$ such that $h(y)_j=h(x)_j$ for every $y\in K$ with $|x-y|<\delta$ and every $0\le j\le n$ (Teschl, 2012, Section 11.4, p. 301, before Theorem 11.5).
+- Prove that for every $\varepsilon>0$ there is $n\in\mathbb N_0$ such that any $x,y\in K$ with $h(x)_j=h(y)_j$ for $0\le j\le n$ satisfy $|x-y|<\varepsilon$ (Teschl, 2012, Section 11.4, p. 301, before Theorem 11.5).
 
 ## Sources
 
