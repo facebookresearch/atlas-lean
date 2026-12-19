@@ -1,6 +1,6 @@
 # The next hollow box in a locally finite ordered ring
 
-In a partially ordered ring with compatible ordered-ring structure, locally finite intervals and decidable equality, the hollow box of radius $n+1$ equals the finite interval from $-(n+1)$ to $n+1$ with the interval from $-n$ to $n$ removed. Here the boxes are the disjoint layers of the nested symmetric intervals.
+Let $n$ be a natural number, viewed in the ring when used as an endpoint. In a partially ordered ring with compatible ordered-ring structure, locally finite intervals and decidable equality, the hollow box of radius $n+1$ equals the finite closed interval from $-(n+1)$ to $n+1$ with the closed interval from $-n$ to $n$ removed. Here the boxes are the disjoint layers of the nested symmetric intervals.
 
 ## Idea
 

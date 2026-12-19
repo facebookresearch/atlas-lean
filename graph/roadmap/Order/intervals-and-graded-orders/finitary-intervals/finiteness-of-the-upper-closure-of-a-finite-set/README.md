@@ -1,6 +1,6 @@
 # Finiteness of the upper closure of a finite set
 
-In a preorder with finite enumerations of all closed upper rays, the upward closure of every finite subset is finite.
+Let $P$ be a preorder in which every upper ray $\{y\in P:x\le y\}$ has a finite enumeration. If $S\subseteq P$ is finite, its upward closure $\{y\in P:\exists x\in S,\ x\le y\}$ is finite.
 
 ## Idea
 
