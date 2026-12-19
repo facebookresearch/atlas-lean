@@ -846,13 +846,12 @@ theorem im_nonneg_halfplane {u v : HoneycombVertex} (h : cb u ≤ cb v) :
   apply mul_nonneg _ (by positivity)
   exact_mod_cast (show (0 : ℤ) ≤ cb v - cb u by omega)
 
-theorem re_mul_conj_neg_I (z : ℂ) : (z * (starRingEnd ℂ) (-Complex.I)).re = -z.im := by
-  simp [Complex.mul_re]
-
 theorem im_nonpos_halfplane {u v : HoneycombVertex} (h : cb v ≤ cb u) :
     |Complex.arg (dir u v / -Complex.I)| ≤ Real.pi / 2 := by
   apply abs_arg_div_le
-  rw [re_mul_conj_neg_I, dir_im, neg_nonneg]
+  simp only [Complex.mul_re, map_neg, Complex.conj_I, neg_neg, Complex.I_re, Complex.I_im,
+    mul_zero, mul_one, zero_sub]
+  rw [dir_im, neg_nonneg]
   apply mul_nonpos_of_nonpos_of_nonneg _ (by positivity)
   exact_mod_cast (show cb v - cb u ≤ (0 : ℤ) by omega)
 
