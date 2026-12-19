@@ -104,50 +104,6 @@ theorem inducedMap_congr (T : Set D) (s : T) {f g : C(X, Y)} (hf : MapsTo f A B)
     refine ⟨⟨H.toHomotopy.compContinuousMap p.val, fun t ↦ ⟨(H.prop t).1.comp p.2.1, ?_⟩⟩⟩
     change H (t, p.val s) = y; rw [p.2.2]; exact (H.prop t).2
 
--- The sum is specified by representatives, independently in each target: after a surjective
--- parameterization of the domain, read one or the other summand at a prescribed argument.
-def HasConcatFormula {U : Type*} (P : C(D, X) → Prop) (q : U → D) (cut : U → D ⊕ D)
-    (add : Quotient (HomotopicWith.setoid P) → Quotient (HomotopicWith.setoid P) →
-      Quotient (HomotopicWith.setoid P)) : Prop :=
-  ∀ a b : Subtype P, ∃ c : Subtype P,
-    Quotient.mk _ c = add (Quotient.mk _ a) (Quotient.mk _ b) ∧
-    ∀ u, c.val (q u) = (cut u).elim a.val b.val
-
-/-- **Postcomposition preserves relative concatenation.** Suppose two relative class groups
-use the same concatenation rule: in common surjective coordinates on the domain, a sum is
-represented by reading the first or second map at the prescribed argument. Then postcomposition
-by a based map of pairs is an additive homomorphism on these classes. No commutativity is
-required.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §4.1, pp. 343–344, for the relative sum in degree at least two and preservation
-of that sum. The argument here allows any common reparametrization with the stated rule. -/
-def inducedAddHom {U : Type*} (T : Set D) (s : T) (f : C(X, Y)) (h : MapsTo f A B)
-    (e : f x = y) (q : U → D) (hq : Function.Surjective q) (cut : U → D ⊕ D)
-    [AddGroup (Quotient (TR(D, T, s, X, A, x)))] [AddGroup (Quotient (TR(D, T, s, Y, B, y)))]
-    (hX : HasConcatFormula (fun g : C(D, X) ↦ MapsTo g T A ∧ g s = x.val) q cut (· + ·))
-    (hY : HasConcatFormula (fun g : C(D, Y) ↦ MapsTo g T B ∧ g s = y.val) q cut (· + ·)) :
-    Quotient (TR(D, T, s, X, A, x)) →+ Quotient (TR(D, T, s, Y, B, y)) :=
-  AddMonoidHom.mk' (inducedMap T s f h e) (by
-    intro a b
-    induction a using Quotient.inductionOn with | _ a => ?_
-    induction b using Quotient.inductionOn with | _ b => ?_
-    obtain ⟨c, hc, hcr⟩ := hX a b
-    obtain ⟨d, hd, hdr⟩ := hY ⟨f.comp a.val, h.comp a.2.1, (congrArg f a.2.2).trans e⟩
-      ⟨f.comp b.val, h.comp b.2.1, (congrArg f b.2.2).trans e⟩
-    refine ((congrArg (inducedMap T s f h e) hc).symm.trans ?_).trans hd
-    apply congrArg (Quotient.mk _); apply Subtype.ext; apply ContinuousMap.ext
-    intro z; obtain ⟨u, rfl⟩ := hq z
-    change f (c.val (q u)) = d.val (q u)
-    rw [hcr u, hdr u]; cases cut u <;> rfl)
-
-@[simp] theorem inducedAddHom_apply {U : Type*} (T : Set D) (s : T) (f : C(X, Y))
-    (h : MapsTo f A B) (e : f x = y) (q : U → D) (hq : Function.Surjective q) (cut : U → D ⊕ D)
-    [AddGroup (Quotient (TR(D, T, s, X, A, x)))] [AddGroup (Quotient (TR(D, T, s, Y, B, y)))]
-    (hX : HasConcatFormula (fun g : C(D, X) ↦ MapsTo g T A ∧ g s = x.val) q cut (· + ·))
-    (hY : HasConcatFormula (fun g : C(D, Y) ↦ MapsTo g T B ∧ g s = y.val) q cut (· + ·)) (a) :
-    inducedAddHom T s f h e q hq cut hX hY a = inducedMap T s f h e a := rfl
-
 local notation "RP(" X ", " A ", " x ")" =>
   Subtype (fun p : C(I, X) ↦ p 0 ∈ A ∧ p 1 = Subtype.val x)
 local notation "CP(" X ", " A ", " x ")" =>
