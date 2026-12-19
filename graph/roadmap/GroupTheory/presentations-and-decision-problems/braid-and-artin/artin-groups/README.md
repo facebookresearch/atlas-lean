@@ -44,3 +44,7 @@
 - [Comparable conjugates of a standard Artin parabolic are equal](comparable-conjugates-of-standard-parabolics.md)
 - [Canonical retraction onto a standard parabolic of an even Artin group](canonical-even-artin-parabolic-retraction.md)
 - [Properly nested parabolics have properly nested generator sets in even Artin groups](proper-inclusion-of-even-artin-parabolics.md)
+- [Parabolic intersections in even FC-type Artin groups](even-fc-artin-parabolic-intersections.md)
+- [A parabolic intersection criterion for even Artin graphs](even-artin-parabolic-intersection-criterion.md)
+- [Rank reduction for parabolic intersections in even FC-type Artin groups](even-fc-artin-parabolic-rank-reduction.md)
+- [Intersections of conjugates of one generator subgroup in even dihedral Artin groups](even-dihedral-artin-generator-intersection.md)
