@@ -12,6 +12,7 @@ The source's claims beyond the statement above. The lemma also holds when only b
 
 - [Domino-ready region structures](domino-ready-region-structures.md)
 - [Modal logics of topological relations](../modal-logics-of-topological-relations.md)
+- [Euclidean closed hyper-rectangles](../euclidean-hyper-rectangles.md)
 - [Regular closed sets and frames](../topological-logics-with-connectedness-over-eucli/regular-closed-sets-and-frames.md)
 
 ## Proof depends on
