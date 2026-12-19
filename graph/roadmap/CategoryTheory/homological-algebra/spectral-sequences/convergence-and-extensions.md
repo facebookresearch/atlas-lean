@@ -29,14 +29,11 @@ A sequence *collapses* at a page if all subsequent differentials vanish. This id
 ## Proof depends on
 
 - [Exact couples](exact-couples.md): the filtered complex gives a couple whose derived terms encode how earlier filtered homology maps into later filtered homology.
+- [Convergence for finite filtered cochain complexes](filtered-chain-complexes/finite-filtration-cochain-convergence.md)
 
 ## Expansion
 
-Identify the subgroups of cycles and boundaries defining $E_r$ in terms
-of the original differential and filtration. Show that when the filtration
-is finite in each degree the stabilized cycle and boundary quotients give
-the associated graded of the filtration on homology. Treat decreasing
-cochain filtrations with the corresponding reversal of degrees.
+- Prove that reindexing an increasing filtration $F_pC$ of a chain complex that is finite in each degree as the decreasing filtration $F^pC^n=F_{-p}C_{-n}$ of the cochain complex $C^n=C_{-n}$ identifies $E^\infty_{p,n-p}$ with $E_\infty^{-p,p-n}$ and $F_pH_n(C)/F_{p-1}H_n(C)$ with $F^{-p}H^{-n}(C)/F^{-p+1}H^{-n}(C)$ (not covered in The Stacks Project, Section 12.24).
 
 ## Sources
 

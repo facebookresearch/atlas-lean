@@ -13,3 +13,4 @@
 - [First D comp apply](first-d-comp-apply.md)
 - [D₁ class Of](d-class-of.md)
 - [D₁ comp apply](d-comp-apply.md)
+- [Convergence for finite filtered cochain complexes](finite-filtration-cochain-convergence.md)
