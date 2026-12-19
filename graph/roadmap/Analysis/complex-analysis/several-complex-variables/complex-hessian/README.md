@@ -6,7 +6,7 @@
 - [Levi normal form, local convexification and boundary extension](normal-form-and-extension-at-a-levi-direction/README.md)
 - [Real Hessian](real-hessian.md)
 - [Complex Hessian](complex-hessian.md)
-- [Vanishing of the Levi form along a contained complex hypersurface](vanishing-of-the-levi-form-along-a-contained-complex-hypersurface.md)
+- [Vanishing of the Levi form along a contained complex hypersurface](zero-levi-form-on-a-complex-hypersurface-in-a-real-hypersurface.md)
 - [Constant functions have zero real Hessian](real-hessian-const.md)
 - [Constant functions have zero complex Hessian](complex-hessian-const.md)
 
