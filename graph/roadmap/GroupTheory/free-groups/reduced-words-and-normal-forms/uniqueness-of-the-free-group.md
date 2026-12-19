@@ -2,12 +2,14 @@
 
 Let $X$ be a set and let $\iota:X\to F(X)$ be the canonical map into the free group on $X$. Let $F'$ be a group and $\iota':X\to F'$ a map with the same universal property: for every group $G$ and every map $f:X\to G$ there is exactly one group homomorphism $\varphi:F'\to G$ with $\varphi\circ\iota'=f$. Then there is exactly one group isomorphism $\alpha:F(X)\to F'$ with $\alpha\circ\iota=\iota'$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Universal property of the free group on a set](universal-property-of-free-groups.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Universal property of the free group on a set](universal-property-of-free-groups.md)
 
