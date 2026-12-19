@@ -334,9 +334,11 @@ The unit sphere in the first $n$ coordinates embeds as a closed subspace. Its im
 exactly of the unit vectors whose coordinates with indices $j\ge n$ are zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=16),
-online edition, Chapter 0, p. 7, for the exhaustion by equatorial spheres as closed
-subcomplexes; §1.B, Examples 1B.3–1B.4, p. 88, for the coordinate models. The coordinate
-description of the image and the complex model of the closed stages are derived here. -/
+online edition, Chapter 0, Example 0.5, p. 6, for $\mathbb R^\infty=\bigcup_n\mathbb R^n$, and
+p. 7, for the exhaustion by equatorial spheres as closed subcomplexes, which together give the
+coordinate description of the image; §1.B, Example 1B.3, p. 88, for points of the sphere as
+coordinate sequences, and Example 1B.4, p. 88, which regards the same sphere as the unit
+sphere in $\mathbb C^\infty$, for the complex model of the closed stages. -/
 public theorem stage_closedEmbedding_and_range (n : ℕ) : IsClosedEmbedding (stage (K := K) n) ∧
     ∀ x : InfiniteCoordinateSphere K, x ∈ range (stage n) ↔ ∀ i, n ≤ i → x.val i = 0 := by
   constructor
