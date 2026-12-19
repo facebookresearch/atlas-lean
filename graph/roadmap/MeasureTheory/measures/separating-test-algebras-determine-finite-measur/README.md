@@ -4,7 +4,9 @@ Let $X$ be a Polish space with its Borel σ-algebra and $K$ a real-like or compl
 
 ## Idea
 
-For two distinct points, a separating function already distinguishes the Dirac measures at those points: integrating it against either mass reads off the corresponding value. The theorem applies the same separation principle to arbitrary finite measures.
+On $[0,1]$, the function $f(x)=x$ separates points, but its integral is $1/2$ for both $\delta_{1/2}$ and $\tfrac12(\delta_0+\delta_1)$. An algebra containing $f$ also contains $f^2$, whose integrals are $1/4$ and $1/2$, respectively.
+
+In general, choose a compact set outside which both measures have arbitrarily small mass; this is possible for finite Borel measures on a Polish space. Stone–Weierstrass gives uniform approximation on that set by the separating unital algebra closed under conjugation. The proof damps the approximating functions to control their contributions off the compact set, then lets the damping tend to zero. The measures therefore agree on integrals of every bounded continuous function, and [those integrals determine a finite measure](../regular-measures/measures-determined-by-continuous-integrals.md).
 
 ## Statements
 

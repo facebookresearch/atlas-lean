@@ -1,10 +1,10 @@
 # Outer measures from covering costs
 
-Suppose $m$ assigns a value in $[0,∞]$ to every subset of $X$, with $m(∅)=0$. Its induced outer measure assigns to $S$ the infimum of $∑_n m(E_n)$ over all sequences of subsets whose union contains $S$.
+Let $X$ be a set. Suppose $m$ assigns a value in $[0,∞]$ to every subset of $X$, with $m(∅)=0$. Its induced outer measure assigns to $S$ the infimum of $∑_n m(E_n)$ over all sequences of subsets whose union contains $S$.
 
 ## Idea
 
-A cover can replace an expensive set by many cheaper pieces. The infimum allows the costs of successive covers to approach the assigned value even if no single cover attains it.
+Covering a set by itself shows that its induced outer measure is at most its original cost. Conversely, any outer measure bounded by $m$ is bounded by the cost of every countable cover, by countable subadditivity. The induced outer measure is therefore the largest outer measure bounded by $m$.
 
 ## Statements
 
