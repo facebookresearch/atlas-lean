@@ -1,6 +1,7 @@
 # Mechanical and engineering models
 
 - [Heat exchangers with variable properties](heat-exchangers-with-variable-properties/README.md)
+- [Travel-time ray equation and its first integral for a stratified speed](ray-equation-and-first-integral-in-a-stratified-medium.md)
 - [Holonomically constrained mechanical systems](holonomically-constrained-mechanical-systems/README.md)
 - [Kepler's equation](kepler-s-equation/README.md)
 - [Lambert's problem](lambert-s-problem/README.md)
