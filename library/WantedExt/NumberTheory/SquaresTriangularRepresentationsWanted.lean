@@ -18,9 +18,11 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.NumberTheory.SquareRepresentationCongruences
 public import MathlibExt.NumberTheory.SquareRepresentationWindow
 public import MathlibExt.NumberTheory.SquareTriangularRepresentationDivisibility
+public import MathlibExt.NumberTheory.TriangularRepresentationCompositions
 public import MathlibExt.NumberTheory.TriangularRepresentationWindow
 public import MathlibExt.NumberTheory.SquaresTriangularRepresentationsSumOfSquaresRepCountIntegerRoot
 public import MathlibExt.NumberTheory.SquaresTriangularRepresentationsRepCountNeZeroOfWindow
+public import MathlibExt.NumberTheory.SquaresTriangularRepresentationsSumOfTriangularRepCountSucc
 
 /-!
 # Congruences for representations as sums of squares and triangular numbers
@@ -36,7 +38,9 @@ evaluates at arbitrary integers `k` (e.g. `k + r p` with `r ∈ ℤ`); here `k �
 through the integer powers of the units `θ` and `ψ` of `ℤ⟦q⟧`, which agree with
 those polynomial values. The integer-root theorem for sums of squares,
 `sumOfSquaresRepCount_integer_root`, is proved in
-`MathlibExt.NumberTheory.SquaresTriangularRepresentationsSumOfSquaresRepCountIntegerRoot`.
+`MathlibExt.NumberTheory.SquaresTriangularRepresentationsSumOfSquaresRepCountIntegerRoot`, and the
+recurrence `sumOfTriangularRepCount_succ` in
+`MathlibExt.NumberTheory.SquaresTriangularRepresentationsSumOfTriangularRepCountSucc`.
 -/
 
 namespace MetaMathlibExt
@@ -54,23 +58,6 @@ public theorem sumOfTriangularRepCount_one (n : ℕ) :
     sumOfTriangularRepCount 1 n = PowerSeries.coeff n triangularThetaSeries := by
   simp [sumOfTriangularRepCount]
 
-/-- **Logarithmic coefficients of the triangular theta series.** For a natural number $n$, let
-$b_n$ be the rational number
-$b_n = \sum_{d \mid n,\ n/d \text{ odd}} 1/d - \sum_{d \mid n,\ n/d \text{ even}} 1/d$, where $d$
-runs over the positive divisors of $n$; for $n = 0$ the sums are taken to be empty, so $b_0 = 0$.
-
-With $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$, the expansion
-$\log \psi(q) = \sum_{m \ge 1} \log(1 - q^{2m}) - \sum_{m \ge 1} \log(1 - q^{2m-1})$ in the proof
-of Theorem 2 shows that $b_n$ is the coefficient of $q^n$ in $\log \psi(q)$. The printed formula
-of Theorem 2 has the parity condition on $d$ instead of $n/d$, which gives $b_2 = 1/2$ instead
-of $-1/2$.
-
-Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
-Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 2 and its proof. -/
-public def triangularLogCoeff (n : ℕ) : ℚ :=
-  ∑ d ∈ n.divisors, if Odd (n / d) then (1 : ℚ) / d else -((1 : ℚ) / d)
-
 /-- **First logarithmic coefficients of the triangular theta series.** The logarithmic
 coefficients $b_n$ of the triangular theta series satisfy $b_1 = 1$, $b_2 = -1/2$ and
 $b_3 = 4/3$; this matches the expansion
@@ -84,43 +71,6 @@ public theorem triangularLogCoeff_small :
   refine ⟨?_, ?_, ?_⟩ <;>
   · rw [triangularLogCoeff]
     with_unfolding_all decide
-
-/-- **Composition formula for triangular representation numbers.** For an integer $k$, let $t_k(n)$
-be the coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. For
-$m \ge 1$ let
-$b_m = \sum_{d \mid m,\ m/d \text{ odd}} 1/d - \sum_{d \mid m,\ m/d \text{ even}} 1/d$, the
-coefficient of $q^m$ in $\log \psi(q)$. Then for every integer $k$ and natural number $n$,
-
-$$t_k(n) = \sum_{(w_1, \dots, w_l)} \frac{k^l}{l!}\, b_{w_1} \cdots b_{w_l},$$
-
-where the sum runs over all compositions $(w_1, \dots, w_l)$ of $n$, that is, all tuples of positive
-integers with sum $n$, of every length $l$ (for $n = 0$, only the empty composition).
-
-The source prints $b_m$ with the parity condition on $d$ instead of $m/d$; with that coefficient the
-formula fails, giving $t_1(2) = 1$ although $t_1(2) = 0$.
-
-Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
-Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Theorem 2 (`integers-2026-A93-thm-2`). -/
-public theorem_wanted sumOfTriangularRepCount_eq_sum_compositions (k : ℤ) (n : ℕ) :
-    (sumOfTriangularRepCount k n : ℚ) =
-      ∑ c : Composition n, (k : ℚ) ^ c.length / (c.length.factorial : ℚ) *
-        (c.blocks.map triangularLogCoeff).prod
-
-/-- **Recurrence for triangular representation numbers.** For an integer $k$, let $t_k(n)$ be the
-coefficient of $q^n$ in $\psi(q)^k$, where $\psi(q) = \sum_{m \ge 0} q^{m(m+1)/2}$. For $m \ge 1$
-let $b_m = \sum_{d \mid m,\ m/d \text{ odd}} 1/d - \sum_{d \mid m,\ m/d \text{ even}} 1/d$, the
-coefficient of $q^m$ in $\log \psi(q)$. Then for every integer $k$ and natural number $n$,
-
-$$t_k(n + 1) = \sum_{j=0}^{n} \frac{k (j + 1)\, b_{j+1}}{n + 1}\, t_k(n - j).$$
-
-Source: Alegri and Christopher, *On Formulas, Recurrences, and Congruences for
-Representations of Integers as Sums of Squares and Triangular Numbers*, INTEGERS
-26 (2026), Article A93, Corollary 1, second recurrence (`integers-2026-A93-cor-1`). -/
-public theorem_wanted sumOfTriangularRepCount_succ (k : ℤ) (n : ℕ) :
-    (sumOfTriangularRepCount k (n + 1) : ℚ) =
-      ∑ j ∈ Finset.range (n + 1),
-        (k : ℚ) * (j + 1) * triangularLogCoeff (j + 1) / (n + 1) * sumOfTriangularRepCount k (n - j)
 
 end
 

@@ -25,8 +25,19 @@ namespace InducedPointTransportTests
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
   {A : Type uA} {D : Type uD} [Category.{vD} D] [EnrichedOrdinaryCategory V D]
   (f : A → Dᵒᵖ) (a b : InducedCategory Dᵒᵖ f)
-  (h : (InducedCategory.enrichedOrdinaryCategory V f).toEnrichedCategory.Hom a b =
-    ((f b).unop ⟶[V] (f a).unop))
+
+example (g : a ⟶ b) :
+    (InducedCategory.enrichedOrdinaryCategory V f).homEquiv g =
+      eHomEquiv V (C := D) g.hom.unop :=
+  InducedCategory.enrichedOrdinaryCategory_opposite_point V f a b g
+
+example {Z : V} (g : a ⟶ b) (r : ((f b).unop ⟶[V] (f a).unop) ⟶ Z) :
+    (InducedCategory.enrichedOrdinaryCategory V f).homEquiv g ≫ r =
+      eHomEquiv V (C := D) g.hom.unop ≫ r :=
+  InducedCategory.enrichedOrdinaryCategory_opposite_point_assoc V f a b g r
+
+variable (h : (InducedCategory.enrichedOrdinaryCategory V f).toEnrichedCategory.Hom a b =
+  ((f b).unop ⟶[V] (f a).unop))
 
 example :
     (fun g : a ⟶ b => (InducedCategory.enrichedOrdinaryCategory V f).homEquiv g ≫

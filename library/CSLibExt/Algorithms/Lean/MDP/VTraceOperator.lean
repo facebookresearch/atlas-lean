@@ -77,11 +77,6 @@ noncomputable def term (P : Parameters) (M : MDP S A ℝ) (π μ : StochasticPol
   traceProduct P.cBar π μ t h * truncatedRatio P.rhoBar π μ (History.last t h) a *
     (M.reward (History.last t h) a + P.discount * V y - V (History.last t h))
 
--- A truncated weight at a nonnegative level is nonnegative.
-theorem truncatedRatio_nonneg {level : ℝ} (hl : 0 ≤ level) (π μ : StochasticPolicy S A)
-    (x : S) (a : A) : 0 ≤ truncatedRatio level π μ x a :=
-  le_min hl (div_nonneg (π.prob_nonneg x a) (μ.prob_nonneg x a))
-
 -- `μ(a | x) min(level, π(a | x)/μ(a | x)) ≤ π(a | x)`, also when `μ(a | x) = 0`.
 theorem prob_mul_truncatedRatio_le (level : ℝ) (π μ : StochasticPolicy S A) (x : S) (a : A) :
     μ.prob x a * truncatedRatio level π μ x a ≤ π.prob x a := by
@@ -240,7 +235,8 @@ omit [DecidableEq S] in
 theorem traceKernel_nonneg {cbar : ℝ} (hc : 0 ≤ cbar) {M : MDP S A ℝ} (hM : M.Stochastic)
     (π μ : StochasticPolicy S A) (x y : S) : 0 ≤ traceKernel cbar M π μ x y :=
   Finset.sum_nonneg fun a _ =>
-    mul_nonneg (mul_nonneg (μ.prob_nonneg x a) (truncatedRatio_nonneg hc π μ x a)) (hM.1 _ _ _)
+    mul_nonneg (mul_nonneg (μ.prob_nonneg x a)
+      (le_min hc (div_nonneg (π.prob_nonneg x a) (μ.prob_nonneg x a)))) (hM.1 _ _ _)
 
 omit [DecidableEq S] in
 theorem sum_traceKernel_le_one (cbar : ℝ) {M : MDP S A ℝ} (hM : M.Stochastic)
@@ -308,10 +304,11 @@ theorem abs_oneStep_le {rhobar : ℝ} (hρ : 0 ≤ rhobar) (γ : ℝ) {M : MDP S
   calc |oneStep rhobar γ M π μ V x|
       ≤ ∑ a, μ.prob x a * truncatedRatio rhobar π μ x a * B := by
         refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun a _ => ?_)
-        rw [abs_mul, abs_of_nonneg (mul_nonneg (μ.prob_nonneg x a)
-          (truncatedRatio_nonneg hρ π μ x a))]
-        exact mul_le_mul_of_nonneg_left (hinner a)
-          (mul_nonneg (μ.prob_nonneg x a) (truncatedRatio_nonneg hρ π μ x a))
+        have hnn : 0 ≤ μ.prob x a * truncatedRatio rhobar π μ x a :=
+          mul_nonneg (μ.prob_nonneg x a)
+            (le_min hρ (div_nonneg (π.prob_nonneg x a) (μ.prob_nonneg x a)))
+        rw [abs_mul, abs_of_nonneg hnn]
+        exact mul_le_mul_of_nonneg_left (hinner a) hnn
     _ ≤ ∑ a, μ.prob x a * rhobar * B :=
         Finset.sum_le_sum fun a _ => mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_left (min_le_left _ _) (μ.prob_nonneg x a)) hB0

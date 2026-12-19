@@ -19,7 +19,7 @@ Let $c(s)$ be a smooth regular plane curve parametrised by arclength. Write $T=c
 
 ## Proof depends on
 
-- [Length as the integral of speed, including zero speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Length as the integral of speed, including zero speed](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 
 ## Sources
 
