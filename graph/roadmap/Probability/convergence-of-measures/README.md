@@ -49,3 +49,4 @@ Weak convergence and convergence in probability, tightness and Prokhorov's theor
 - [Point masses miss the total variation between two uniform laws on the real line](tsum-singleton-sub-eq-zero-and-two-mul-t.md)
 
 - [Total variation norm of discrete laws is the l1 distance of their masses](tv-dist-to-measure-eq-tsum-abs-sub.md)
+- [Almost-everywhere convergence of real quantiles](ae-tendsto-cdf-quantile.md)

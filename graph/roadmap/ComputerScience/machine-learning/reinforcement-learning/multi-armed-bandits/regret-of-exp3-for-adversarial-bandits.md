@@ -23,9 +23,9 @@ R_n \le \sqrt{2nk \log k} \quad \text{for } \eta = \sqrt{2\log(k)/(nk)},
 $$
 
 where $\log$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) and
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) and
 $\sqrt{\cdot}$ the
-[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 
 ## Remarks
 
@@ -36,12 +36,11 @@ distributions agree. The hypotheses $k \ge 2$ and $n \ge 1$ make the two learnin
 rounds the regret is $0$. The proof gives $R_n \le \log(k)/\eta + \eta n k$ and $R_n \le \log(k)/\eta + \eta n k / 2$
 for every $\eta > 0$; the two learning rates minimize these bounds.
 
-*The textbook statements.* Lattimore and Szepesvári fix the number of arms: "Let $k > 1$ be the number of arms. A
-$k$-armed adversarial bandit is an arbitrary sequence of reward vectors $(x_t)_{t=1}^n$, where $x_t \in [0, 1]^k$"
-(Section 11.1, p. 148). Their Theorem 11.1 (p. 153) reads: "Let $x \in [0, 1]^{n \times k}$ and $\pi$ be the policy of
-Exp3 (Algorithm 9) with learning rate $\eta = \sqrt{\log(k)/(nk)}$. Then, $R_n(\pi, x) \le 2\sqrt{nk \log(k)}$." Their
-Theorem 11.2 (p. 156) reads: "Let $x \in [0, 1]^{n \times k}$ be an adversarial bandit and $\pi$ be the policy of Exp3
-with learning rate $\eta = \sqrt{2 \log(k)/(nk)}$. Then, $R_n(\pi, x) \le \sqrt{2nk \log(k)}$." The statement above
+*The textbook statements.* Lattimore and Szepesvári (Section 11.1, p. 148) fix $k > 1$ arms and call any sequence of
+reward vectors $(x_t)_{t=1}^n$ with $x_t \in [0, 1]^k$ a $k$-armed adversarial bandit. Their Theorem 11.1 (p. 153)
+bounds the regret of Exp3 (Algorithm 9), run on any $x \in [0, 1]^{n \times k}$ with learning rate
+$\eta = \sqrt{\log(k)/(nk)}$, by $R_n(\pi, x) \le 2\sqrt{nk \log(k)}$; their Theorem 11.2 (p. 156) gives, for
+the learning rate $\eta = \sqrt{2 \log(k)/(nk)}$, the bound $R_n(\pi, x) \le \sqrt{2nk \log(k)}$. The statement above
 gives both bounds, for the same $k \ge 2$, and states $n \ge 1$, which the two theorems leave implicit.
 
 ## Proof
