@@ -29,7 +29,7 @@
 
 ## Cooper's construction and the reduction map
 
-- [Satisfaction of a clause](../../../Logic/propositional-logic/conjunctive-normal-form/satisfies-2.md)
+- [Satisfaction of a clause](../../../Logic/propositional-logic/normal-forms-and-cnf-transformations/conjunctive-normal-form/satisfies-2.md)
 - [Root node](root-node.md)
 - [Constant node](const-node.md)
 - [Deterministic gate](gate-node.md)
