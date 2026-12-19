@@ -13,11 +13,13 @@ locally asymptotically stable. At any boundary equilibrium $q$ some allele absen
 $(Wq)_i > \bar w(q)$, since $\sum_i p^*_i (Wq)_i = (Wp^*)^\top q = c > \bar w(q)$ while $(Wq)_i = \bar w(q)$ on the support of $q$; so that allele
 increases when rare and no boundary equilibrium is stable. Boundary faces are invariant.
 
+## Proof depends on
+
+- [Equilibria on a prescribed allele support satisfy a linear system](diploid-equilibrium-prescribed-support-linear-system.md)
+
 ## Expansion
 
-A sound expansion proves that every trajectory started in the interior converges to $p^*$ (a classical result
-attributed to Kingman), and states the converse, that an interior equilibrium is unstable when the quadratic form is
-not negative on the tangent space, with its own page.
+The [fixed-support equations](diploid-equilibrium-prescribed-support-linear-system.md) characterize the candidate equilibria on each face, and the [interior saddle criterion](diploid-interior-fitness-saddle-unstable.md) covers one failure of strict tangent-space negativity. To complete the expansion, prove convergence from every interior start under the stated hypotheses, including exclusion of boundary accumulation, and complete the converse beyond saddles, distinguishing instability from failure of attraction in the degenerate case.
 
 ## Depends on
 
