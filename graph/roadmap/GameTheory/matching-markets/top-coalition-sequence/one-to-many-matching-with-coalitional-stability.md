@@ -4,11 +4,13 @@ Let $F$ be a finite set of firms and $W$ a finite set of workers. Each firm $f$ 
 
 A *matching* $m$ assigns each worker $m(w) \in F \cup \{w\}$ and each firm a set $m(f) \subseteq W$ with $|m(f)| \le q_f$, such that $w \in m(f)$ if and only if $m(w) = f$; write $u_f(m) = \tilde u_f(m(f))$. A *coalitional deviation* of firm $f$ with a set $W' \subseteq W$ is *feasible* if $|W'| \le q_f$ and $f \succ_w m(w)$ for every $w \in W' \setminus m(f)$, and *profitable* if $\tilde u_f(W') > u_f(m)$. A matching $m$ is *stable* if $m(w) \succeq_w w$ for every worker and no firm has a coalitional deviation that is both feasible and profitable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the model uses only finite sets, strict orders and real-valued utilities.
 
-## Proof depends on
+Proof prerequisites:
 
 None: a definition has no proof.
 
