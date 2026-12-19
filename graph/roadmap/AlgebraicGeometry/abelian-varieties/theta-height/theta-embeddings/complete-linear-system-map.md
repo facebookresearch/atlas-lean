@@ -8,7 +8,7 @@ Here **very ample** means that the sections generate $M$ and $\iota_M$ is a clos
 
 ## Depends on
 
-- [Projective space over a field](../../../not-yet-classified/projective-space/projective-space.md)
+- [Projective space over a field](../../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-space/projective-space.md)
 - [Closed immersion by sections](../../../not-yet-classified/polarised-abelian-scheme/closed-immersion-by-sections.md), for the convention using a presentation by sections rather than all sections.
 
 ## Sources

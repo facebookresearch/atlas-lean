@@ -28,7 +28,7 @@ using any common nonzero $s\in U$ and any identification $Q\cong F$.
 - [The rigidified multiplication isomorphism](multiplication-by-r-and-r-torsion-translations.md)
 - [Section maps defined by a good choice](maps-defined-by-a-good-choice.md)
 - [Basis of sections from a good choice](bases-for-sections-of-l-tensor-r-squared.md)
-- [Projective space over a field](../../../not-yet-classified/projective-space/projective-space.md)
+- [Projective space over a field](../../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-space/projective-space.md)
 - [The complete linear system map](complete-linear-system-map.md)
 
 ## Proof depends on
