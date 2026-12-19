@@ -1,6 +1,12 @@
 # Three-layer MDPs with self-loops
 
-Fix positive integers $K,L$ and a discount $0\le\gamma<1$. The first layer is a set $S$ of $K$ states, each with the same set $A$ of $L$ actions. For every $z=(x,a)\in S\times A$ there are two further states $y_z$ and $b_z$, one in each of the other two layers. All these states are distinct and each has just one action. Thus the number of available state-action pairs is $N=3KL$.
+Fix positive integers $K,L$ and a discount $0\le\gamma<1$. The first layer is a set $S$ of $K$ states, each with the same set $A$ of $L$ actions. For every $z=(x,a)\in S\times A$ there are two further states $y_z$ and $b_z$, one in each of the other two layers. All these states are distinct and each has just one action, written $\ast$. Actions are available per state: the set of available pairs is
+
+$$
+Z=\{(x,a):x\in S,\ a\in A\}\cup\{(y_z,\ast):z\in S\times A\}\cup\{(b_z,\ast):z\in S\times A\},
+$$
+
+and transitions and rewards are defined only on $Z$. Thus the number of available state-action pairs is $|Z|=N=3KL$.
 
 For a common parameter $u\in[0,1]$, the process $M(u)$ has the following rewards and transitions:
 
