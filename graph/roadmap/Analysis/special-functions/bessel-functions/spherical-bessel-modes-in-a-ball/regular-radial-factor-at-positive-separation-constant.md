@@ -1,6 +1,6 @@
 # Regular radial factor at positive separation constant
 
-Let $\lambda>0$ be the spatial separation constant of a ball wave, and let $v(x)=P(r)Y(x/r)$ for $0<r<a$, where $Y$ is a nonzero spherical harmonic of degree $\ell$. The radial factor satisfies
+Let $u=Tv$ be a classical product mode with $-\Delta v=\lambda v$ for some $\lambda>0$, and let $v(x)=P(r)Y(x/r)$ for $0<r<a$, where $Y$ is a nonzero spherical harmonic of degree $\ell$. The radial factor satisfies
 
 $$r^2P''+2rP'+\bigl(\lambda r^2-\ell(\ell+1)\bigr)P=0.$$
 
