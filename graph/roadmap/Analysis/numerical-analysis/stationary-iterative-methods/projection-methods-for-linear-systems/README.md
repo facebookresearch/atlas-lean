@@ -14,5 +14,5 @@ A projection method for $Ax = b$ seeks an approximation in an affine search spac
 
 ## Related topics
 
-- [Conjugate gradient method](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md)
+- [Conjugate gradient method](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/README.md)
 - [Kantorovich inequality](../../../inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/kantorovich-inequality.md)
