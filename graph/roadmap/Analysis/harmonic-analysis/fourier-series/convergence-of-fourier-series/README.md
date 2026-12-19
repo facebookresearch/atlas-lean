@@ -4,6 +4,7 @@
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
+- [Fourier coefficients from an integrable right derivative](fourier-coefficients-from-an-integrable-right-derivative.md)
 - [One-sided frequency sums at a jump](one-sided-frequency-sums-at-a-jump.md)
 - [Symmetric finite geometric sum](symmetric-geometric-sum.md)
 - [Complex exponential of an integer multiple](exponential-of-an-integer-multiple.md)

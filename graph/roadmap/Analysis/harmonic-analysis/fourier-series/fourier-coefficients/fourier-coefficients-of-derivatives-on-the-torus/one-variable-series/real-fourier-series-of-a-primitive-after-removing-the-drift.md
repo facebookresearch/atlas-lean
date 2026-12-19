@@ -21,13 +21,11 @@ The coefficients are $a_n=L^{-1}\int_{-L}^L f(t)\cos(n\pi t/L)\,dt$ for $n\ge0$ 
 
 ## Proof depends on
 
-- [Derivative function of a sealed-end mode](../../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode.md) and [Pointwise derivative of a Dirichlet sine eigenfunction](../../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-has-deriv-at.md): the elementary primitives of the two nonconstant modes divide by $q_n$; integrating a sine introduces the minus sign.
 - [Derivative of an interval integral at the upper endpoint](../../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): for locally integrable piecewise smooth data, the indefinite integral has derivative $f(t)$ wherever $f$ is continuous.
-
-## Expansion
-
-Supply the justification for integrating the infinite Fourier series, rather than only its finite partial sums, under Lebl’s hypotheses in §4.3.3, Theorem 4.3.3, p. 212.
+- [Fourier coefficients from an integrable right derivative](../../../convergence-of-fourier-series/fourier-coefficients-from-an-integrable-right-derivative.md): use the continuous periodic primitive of $f-a_0/2$ and its right derivatives, including at jumps of $f$.
+- [Uniform Fourier convergence for periodic Lipschitz functions](../../../convergence-of-fourier-series/regularity-and-divergence-of-fourier-sums/uniform-fourier-convergence-for-periodic-lipschitz-functions.md): after rescaling to period $2\pi$, recover that primitive from the symmetric partial sums.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.11, §4.3.3, Theorem 4.3.3 and the paragraph on the constant mode and periodicity, p. 212; §4.3.2, p. 211, for piecewise smoothness; §4.3.1, p. 208, for the period and coefficients.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), sixth edition, version 6.12 (11 December 2026), §4.3.3, Theorem 4.3.3 and the following paragraph, p. 212 (integrated series, derivative at continuity points and the constant mode); §4.3.2, p. 211 (piecewise smoothness and Theorem 4.3.1); §4.3.1, p. 208 (period rescaling and coefficients).
+- Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Function.Periodic.intervalIntegral_add_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/Periodic.lean#L344) (the integral over a period is independent of its starting point), [`intervalIntegral.integral_hasDerivWithinAt_of_tendsto_ae_right`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean#L857) with the [right-hand filters](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean#L227) and [`HasDerivWithinAt.mono`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/Basic.lean#L370) (the right limit of the integrand gives the right derivative of its primitive).
