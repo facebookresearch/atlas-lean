@@ -25,6 +25,10 @@ Vidal's examples include the singleton classes of the standard Łukasiewicz (MV)
 - [Squared residuum between distinct powers](square-of-residuum-between-powers.md)
 - [For the PCP encoding, a finite successor path suffices](path-countermodel.md)
 - [Reading PCP word codes from a path countermodel](path-countermodel-reads-pcp-words.md)
+- [The three-variable modal encoding of Post correspondence is computable](pcp-modal-encoding-computable.md)
+- [A rooted PCP countermodel has finite root height](pcp-countermodel-finite-root-height.md)
+- [Truth values in rooted PCP countermodels are powers of the common parameter](pcp-countermodel-power-representation.md)
+- [The two word variables agree at the root of a PCP countermodel](pcp-countermodel-root-agreement.md)
 
 ## Sources
 
