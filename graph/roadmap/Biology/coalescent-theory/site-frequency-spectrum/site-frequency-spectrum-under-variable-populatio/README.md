@@ -149,7 +149,6 @@
 - [Abs first Coal Mean sub le](abs-first-coal-mean-sub-le.md)
 - [First Coal Mean eq density](first-coal-mean-eq-density.md)
 - [Class Length representation](class-length-representation.md)
-- [Kl Div site Law le relative Length](kl-div-site-law-le-relative-length.md)
 - [Constant lengths](constant-lengths.md)
 - [Bottleneck length bounds](bottleneck-length-bounds.md)
 - [Kl Div site Law bottleneck le](kl-div-site-law-bottleneck-le.md)
