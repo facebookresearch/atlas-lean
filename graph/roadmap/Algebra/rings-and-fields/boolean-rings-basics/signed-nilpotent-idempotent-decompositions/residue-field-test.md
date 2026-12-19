@@ -23,7 +23,7 @@ In terms of the decomposition property alone, $R$ is weakly nil clean exactly wh
 ## Proof depends on
 
 - [Weak nil cleanness across a nil ideal](nil-quotients.md)
-- [Reduced rings in which every element is a signed idempotent](reduced-rings.md)
+- [Weak nil cleanness in a reduced commutative ring](weak-nil-cleanness-in-a-reduced-ring.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md), for the quotient onto the product of the residue fields at two distinct maximal ideals.
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), applied to zero; when every prime is maximal, it identifies the nilradical with the intersection of the maximal ideals.
 - The proof of Theorem 1.17, pp. 415–416, uses the residue-field embedding of the reduced quotient and the fact that the signed-idempotent condition passes to subrings of a reduced weakly nil clean ring. Two distinct three-element residue fields are ruled out by Proposition 1.9(ii).
