@@ -13,7 +13,7 @@ On the left, $\eta_z$ is tested on vectors in the common kernel $T_zS=\bigcap_{j
 
 ## Depends on
 
-- [Holomorphic forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic forms](../../../../../AlgebraicGeometry/hodge-theory/holomorphic-de-rham/holomorphic-forms.md)
 - [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
 - [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin.md)
 

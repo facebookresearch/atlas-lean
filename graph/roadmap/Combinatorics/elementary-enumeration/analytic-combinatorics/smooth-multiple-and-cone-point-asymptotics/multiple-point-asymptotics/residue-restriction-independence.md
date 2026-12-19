@@ -15,7 +15,7 @@ Then $\iota^*\theta=\iota^*\theta'$ on $S$. The assertion concerns pullbacks, no
 ## Depends on
 
 - [An ordered transverse simple pole and its stratum](ordered-simple-pole-data.md)
-- [Holomorphic forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic forms](../../../../../AlgebraicGeometry/hodge-theory/holomorphic-de-rham/holomorphic-forms.md)
 - [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
 - [Wedge of two alternating forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-fin.md)
 

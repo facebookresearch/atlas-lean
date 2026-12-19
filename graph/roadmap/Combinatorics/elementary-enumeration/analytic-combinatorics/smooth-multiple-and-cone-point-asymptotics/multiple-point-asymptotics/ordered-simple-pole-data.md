@@ -13,7 +13,7 @@ has a transverse simple pole with these sheets when no $Q_j$ divides the germ of
 ## Depends on
 
 - [Multiple points of a pole hypersurface](multiple-points-of-a-pole-hypersurface.md)
-- [Holomorphic forms](../../../../../AlgebraicGeometry/not-yet-classified/holomorphic-de-rham/holomorphic-forms.md)
+- [Holomorphic forms](../../../../../AlgebraicGeometry/hodge-theory/holomorphic-de-rham/holomorphic-forms.md)
 - [Ordered wedge of linear forms](../../../../../LinearAlgebra/multilinear-algebra/exterior-powers-exterior-algebras-and-alternating-maps/exterior-products-of-alternating-maps/wedge-prod.md)
 
 ## Sources
