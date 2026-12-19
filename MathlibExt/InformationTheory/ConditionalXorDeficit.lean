@@ -11,6 +11,7 @@ module
 public import MathlibExt.InformationTheory.ConditionalEntropy
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.MeasureTheory.Integral.Prod
+public import MathlibExt.InformationTheory.MutualInformation
 import MathlibExt.InformationTheory.Pinsker
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -98,11 +99,10 @@ private lemma d_mix {p q : ℝ} (hp : p ∈ Set.Icc 0 1) (hq : q ∈ Set.Icc 0 1
   nlinarith only [hh, h₃]
 
 /-- **Product bound for independent posterior families.**
-Finite side observations have nonnegative masses $w_a,v_b$, and conditional probabilities of
-one $p_a,q_b\in[0,1]$. Under independent draws of the pairs, the expected deficit of the XOR
-is at most $4\ln 2$ times the product of the expected parent deficits. Each conditional XOR
-has probability $p_a(1-q_b)+(1-p_a)q_b$. No per-observation proximity to fairness is needed;
-the weighted inequality does not require the weights to be normalized.
+For finite index types, nonnegative weights $w_a, v_b$ and $p_a, q_b \in [0,1]$,
+$\sum_{a,b} w_a v_b D(p_a(1-q_b)+(1-p_a)q_b) \le 4\ln 2\,(\sum_a w_a D(p_a))(\sum_b v_b D(q_b))$,
+where $D$ is `deficit`. The weights need not be normalized; when
+$\sum_a w_a = \sum_b v_b = 1$ the two sides are expectations under independent draws.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §16.5.2, Lemma 16.5.11(2), pp. 331–334 (upper endpoint on p. 332); §16.8, Exercise 16.16, p.
@@ -175,6 +175,19 @@ pushforward law for the observed XOR is constructed from any two independent joi
 need not be identical. -/
 @[expose] noncomputable def xorLaw {A B : Type*} (P : PMF (A × Bool)) (Q : PMF (B × Bool)) :
     PMF ((A × B) × Bool) := P.bind (fun x ↦ Q.map (fun y ↦ ((x.1, y.1), xor x.2 y.2)))
+
+/-- **The observed XOR law as a pushforward of the product law.**
+For joint laws $P$ on $A\times\mathrm{Bool}$ and $Q$ on $B\times\mathrm{Bool}$, `xorLaw P Q` is
+the image of the independent product law `prodJoint P Q` under
+$((a,u),(b,v)) \mapsto ((a,b), u \mathbin{\mathrm{xor}} v)$. -/
+theorem xorLaw_eq_map_prodJoint {A B : Type*} (P : PMF (A × Bool)) (Q : PMF (B × Bool)) :
+    xorLaw P Q = (prodJoint P Q).map (fun z ↦ ((z.1.1, z.2.1), xor z.1.2 z.2.2)) := by
+  unfold xorLaw prodJoint
+  rw [PMF.map_bind]
+  congr 1
+  funext x
+  rw [PMF.map_comp]
+  rfl
 
 variable {A B : Type*} [Fintype A] [Fintype B]
 
