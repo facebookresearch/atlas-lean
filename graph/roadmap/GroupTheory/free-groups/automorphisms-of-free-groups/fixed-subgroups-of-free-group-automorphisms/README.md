@@ -12,3 +12,6 @@
 - [Decidability of fixed points of free group automorphisms (Kourovka 10.25)](automorphism-fixed-point-decidable.md)
 - [Fixed points of free group automorphisms are decidable (Kourovka 10.25)](automorphism-fixed-point-decidable-holds.md)
 - [Triviality of a fixed subgroup's intersection with a subgroup of F_n × F_m is undecidable](fixed-subgroup-intersection-undecidable.md)
+- [Finite generation of the fiber subgroup of a finite presentation](presentation-fiber-subgroup-finitely-generated.md)
+- [Fixed subgroup of a basis permutation times a conjugation](basis-permutation-conjugation-fixed-subgroup.md)
+- [Trivial cyclic intersection with a presentation fiber subgroup](presentation-fiber-cyclic-intersection.md)
