@@ -21,21 +21,8 @@ size of a tree-like refutation and the maximum width of an input clause.
 namespace MathlibExt.TheoryOfComputation.BenSassonWigdersonWanted
 
 open Cslib.Logic.LegacyPL Cslib.Logic.LegacyPL.CNF
-
-private theorem width_le_of_subset {C D : CNFClause} (h : C ⊆ D) : C.width ≤ D.width :=
-  Finset.card_le_card (fun _ hl ↦ List.mem_toFinset.mpr (h (List.mem_toFinset.mp hl)))
-
-private theorem width_cons_le (l : (ℕ × Bool)) (C : CNFClause) :
-    CNFClause.width (l :: C) ≤ C.width + 1 := by
-  simpa only [CNFClause.width, List.toFinset_cons] using Finset.card_insert_le l C.toFinset
-
-private theorem derivationWidth_le_iff {π : List CNFClause} {w : ℕ} :
-    derivationWidth π ≤ w ↔ ∀ C ∈ π, C.width ≤ w := by
-  induction π with
-  | nil => simp [derivationWidth]
-  | cons C π ih =>
-    change max C.width (derivationWidth π) ≤ w ↔ _
-    simp [max_le_iff, ih]
+open Cslib.Logic.LegacyPL.CNFClause (mem_restrict_or_complement width_cons_le
+  width_le_of_subset)
 
 private theorem maxClauseWidth_restrict_le (φ : CNF) (l : (ℕ × Bool)) :
     (φ.restrict l).maxClauseWidth ≤ φ.maxClauseWidth := by
@@ -91,37 +78,6 @@ private theorem restrict_tree {φ : CNF} {C : CNFClause} (t : ResolutionTree φ 
         (CNFClause.mem_restrict.mpr ⟨hyD, Ne.symm hxy⟩), ?_⟩
       simp only [ResolutionTree.proofSize]
       omega
-
-private abbrev WithinWidth (φ : CNF) (w : ℕ) (C : CNFClause) : Prop :=
-  ∃ t : ResolutionTree φ C, t.proofWidth ≤ w
-
-private theorem WithinWidth.ax {φ : CNF} {w : ℕ} {C : CNFClause}
-    (hC : C ∈ φ) (hw : φ.maxClauseWidth ≤ w) : WithinWidth φ w C :=
-  ⟨.ax hC, derivationWidth_le_iff.mp hw C hC⟩
-
-private theorem WithinWidth.weaken {φ : CNF} {w : ℕ} {C D : CNFClause}
-    (h : WithinWidth φ w C) (hsub : C ⊆ D) (hD : D.width ≤ w) : WithinWidth φ w D := by
-  obtain ⟨t, ht⟩ := h
-  exact ⟨.weaken t hsub, max_le hD ht⟩
-
-private theorem WithinWidth.resolve {φ : CNF} {w x : ℕ} {C D : CNFClause}
-    (hC : WithinWidth φ w C) (hD : WithinWidth φ w D)
-    (hxC : (x, true) ∈ C) (hxD : (x, false) ∈ D)
-    (hw : (CNFClause.resolvent x C D).width ≤ w) :
-    WithinWidth φ w (CNFClause.resolvent x C D) := by
-  obtain ⟨t, ht⟩ := hC
-  obtain ⟨u, hu⟩ := hD
-  exact ⟨.resolve x t u hxC hxD, max_le hw (max_le ht hu)⟩
-
-private theorem mem_restrict_or_complement {x : ℕ} {b : Bool} {C : CNFClause}
-    (hb : (x, b) ∉ C) {l : (ℕ × Bool)} (hl : l ∈ C) :
-    l ∈ C.restrict (x, b) ∨ l = (x, !b) := by
-  by_cases hx : l.1 = x
-  · obtain ⟨y, c⟩ := l
-    change y = x at hx
-    subst y
-    cases b <;> cases c <;> simp_all
-  · exact Or.inl (CNFClause.mem_restrict.mpr ⟨hl, hx⟩)
 
 -- Lift a restricted derivation by adjoining the complementary literal.
 private theorem lift_tree {φ : CNF} {x w : ℕ} {b : Bool} {C : CNFClause}
@@ -283,63 +239,6 @@ private theorem narrow_tree (n : ℕ) :
       · exact combine_branches (b := false) (m := u.proofSize) (k := t.proofSize) (n := n)
           hu'' ht'' (by omega) (by omega) (by omega)
 
-private theorem step_mono {φ : CNF} {π π' : List CNFClause} {C : CNFClause}
-    (h : IsResolutionStep φ π C) (hsub : π ⊆ π') : IsResolutionStep φ π' C := by
-  rcases h with h | ⟨x, D, hD, E, hE, hxD, hxE, rfl⟩ | ⟨D, hD, hsubD⟩
-  · exact Or.inl h
-  · exact Or.inr (Or.inl ⟨x, D, hsub hD, E, hsub hE, hxD, hxE, rfl⟩)
-  · exact Or.inr (Or.inr ⟨D, hsub hD, hsubD⟩)
-
-private theorem derivation_append {φ : CNF} {π ρ : List CNFClause}
-    (hπ : IsResolutionDerivation φ π) (hρ : IsResolutionDerivation φ ρ) :
-    IsResolutionDerivation φ (π ++ ρ) := by
-  intro i hi
-  by_cases h : i < π.length
-  · simpa only [List.getElem_append_left h, List.take_append_of_le_length h.le] using hπ i h
-  · have hle : π.length ≤ i := Nat.le_of_not_lt h
-    have hi' : i - π.length < ρ.length := by simp only [List.length_append] at hi; omega
-    rw [List.getElem_append_right hle, List.take_append]
-    exact step_mono (hρ _ hi') (List.subset_append_right _ _)
-
-private theorem derivation_snoc {φ : CNF} {π : List CNFClause} {C : CNFClause}
-    (hπ : IsResolutionDerivation φ π) (hC : IsResolutionStep φ π C) :
-    IsResolutionDerivation φ (π ++ [C]) := by
-  intro i hi
-  by_cases h : i < π.length
-  · simpa only [List.getElem_append_left h, List.take_append_of_le_length h.le] using hπ i h
-  · have heq : i = π.length := by simp only [List.length_append, List.length_singleton] at hi; omega
-    subst i
-    simpa only [List.take_append_of_le_length le_rfl, List.take_length,
-      List.getElem_append_right le_rfl, Nat.sub_self, List.getElem_singleton] using hC
-
-private theorem flatten_tree {φ : CNF} {C : CNFClause} (t : ResolutionTree φ C) :
-    ∃ π, IsResolutionDerivation φ π ∧ π.getLast? = some C ∧ derivationWidth π ≤ t.proofWidth := by
-  induction t with
-  | @ax C hC =>
-    refine ⟨[C], ?_, rfl, ?_⟩
-    · exact derivation_snoc (π := []) (by simp [IsResolutionDerivation]) (Or.inl hC)
-    · simp [derivationWidth, ResolutionTree.proofWidth]
-  | @weaken C D t hsub ih =>
-    obtain ⟨π, hπ, hlast, hw⟩ := ih
-    refine ⟨π ++ [D], derivation_snoc hπ (Or.inr (Or.inr ⟨C, List.mem_of_getLast? hlast, hsub⟩)),
-      List.getLast?_concat, ?_⟩
-    simp only [derivationWidth_le_iff, List.forall_mem_append, List.forall_mem_singleton,
-      ResolutionTree.proofWidth]
-    exact ⟨fun E hE ↦ (derivationWidth_le_iff.mp hw E hE).trans (le_max_right _ _), le_max_left _ _⟩
-  | @resolve C D x t u hxC hxD ihC ihD =>
-    obtain ⟨π, hπ, hlastπ, hwπ⟩ := ihC
-    obtain ⟨ρ, hρ, hlastρ, hwρ⟩ := ihD
-    have hstep : IsResolutionStep φ (π ++ ρ) (CNFClause.resolvent x C D) :=
-      Or.inr (Or.inl ⟨x, C, List.mem_append_left _ (List.mem_of_getLast? hlastπ),
-        D, List.mem_append_right _ (List.mem_of_getLast? hlastρ), hxC, hxD, rfl⟩)
-    refine ⟨(π ++ ρ) ++ [_], derivation_snoc (derivation_append hπ hρ) hstep,
-      List.getLast?_concat, ?_⟩
-    simp only [derivationWidth_le_iff, List.forall_mem_append, List.forall_mem_singleton,
-      ResolutionTree.proofWidth]
-    exact ⟨⟨fun E hE ↦ le_max_of_le_right (le_max_of_le_left (derivationWidth_le_iff.mp hwπ E hE)),
-      fun E hE ↦ le_max_of_le_right (le_max_of_le_right (derivationWidth_le_iff.mp hwρ E hE))⟩,
-      le_max_left _ _⟩
-
 /-- **Ben-Sasson–Wigderson for tree-like resolution.** If a CNF formula `φ` has a tree-like
 refutation with `S` lines, then it has a resolution refutation of width at most
 `w(φ) + log₂ S`, stated as `2 ^ width ≤ 2 ^ w(φ) · S` (E. Ben-Sasson and A. Wigderson, J. ACM 48
@@ -348,7 +247,7 @@ public theorem tree_refutation_narrow (φ : CNF) (t : ResolutionTree φ []) :
     ∃ π : List CNFClause, IsResolutionRefutation φ π ∧
       2 ^ derivationWidth π ≤ 2 ^ φ.maxClauseWidth * t.proofSize := by
   obtain ⟨u, hu⟩ := narrow_tree t.proofSize t rfl le_rfl
-  obtain ⟨π, hπ, hlast, hw⟩ := flatten_tree u
+  obtain ⟨π, hπ, hlast, hw⟩ := ResolutionTree.exists_derivation_width_le u
   exact ⟨π, ⟨hπ, hlast⟩, (Nat.pow_le_pow_right (by decide) hw).trans hu⟩
 
 end MathlibExt.TheoryOfComputation.BenSassonWigdersonWanted
