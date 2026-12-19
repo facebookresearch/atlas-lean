@@ -5,6 +5,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
+- [Whole-line wave driven by an exponentially decaying cosine profile](wave-response-to-an-exponentially-decaying-drive.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
 ## Related topics
@@ -23,4 +24,3 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 ## Interface measurements
 
 - [Admissible echo records of an equal-time layered string](admissible-echo-records-of-an-equal-time-layered-string.md)
-- [Whole-line wave driven by an exponentially decaying cosine profile](wave-response-to-an-exponentially-decaying-drive.md)
