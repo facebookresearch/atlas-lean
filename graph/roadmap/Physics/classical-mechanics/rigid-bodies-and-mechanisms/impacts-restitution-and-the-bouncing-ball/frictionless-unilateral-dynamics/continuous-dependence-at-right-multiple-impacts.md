@@ -21,10 +21,10 @@ with covectors represented as columns. There is no angle condition at times with
 ## Proof depends on
 
 - [Maximal motion for analytic contact data](maximal-motion-for-analytic-contact-data.md): uniqueness of the identified solution, not compactness or passage through impacts.
-- [Arzelà–Ascoli for curves on a compact interval](../../../../../Analysis/ordinary-differential-equations/picard-iteration/euler-polygons-and-the-peano-theorem/arzela-ascoli-for-curves-on-a-compact-interval.md): extract a uniformly converging subsequence after establishing uniform bounds and equicontinuity.
+- [Arzelà–Ascoli for curves on a compact interval](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/euler-polygons-and-the-peano-theorem/arzela-ascoli-for-curves-on-a-compact-interval.md): extract a uniformly converging subsequence after establishing uniform bounds and equicontinuity.
 - [Vague convergence on compactly supported tests](../../../../../MeasureTheory/measures/regular-measures/vague-limits-of-euclidean-radon-measures/vague-convergence-on-compactly-supported-tests.md): test reaction measures on the interior of the time interval.
 - [Vague subsequence compactness from local mass bounds](../../../../../MeasureTheory/measures/regular-measures/vague-limits-of-euclidean-radon-measures/vague-subsequence-compactness-from-local-mass-bounds.md): extract subsequences for the nonnegative reactions after local mass estimates and localization by compactly supported cutoffs.
-- [Moreau decomposition](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/moreau-decomposition.md): resolve the admissible and polar components in the kinetic metric when identifying the outgoing trace.
+- [Moreau decomposition](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/moreau-decomposition.md): resolve the admissible and polar components in the kinetic metric when identifying the outgoing trace.
 
 ## Expansion
 

@@ -12,12 +12,12 @@ $$
 
 - [Admissible states for unilateral constraints](admissible-states-for-unilateral-constraints.md)
 - [Positive definite matrix](../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
-- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone.md)
+- [Negative polar cone](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/polar-cone.md)
 - [Nearest-point projection onto a convex set](../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
 
 ## Related topics
 
-- [Moreau decomposition](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/moreau-decomposition.md)
+- [Moreau decomposition](../../../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/moreau-decomposition/moreau-decomposition.md)
 - [Compatible frictionless impact law](compatible-frictionless-impact-law.md)
 
 ## Sources
