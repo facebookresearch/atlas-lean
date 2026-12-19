@@ -26,4 +26,4 @@ $$
 
 ## Sources
 
-- Juha Kinnunen, [*Sobolev Spaces*](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf), Department of Mathematics, Aalto University, 2026, §5.1, Definition 5.1, p. 121 (centered maximal function); §5.6, [Remark 5.62, p. 156](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=159) (the limit for the maximal gradient and the input-tail estimate for all finite exponents starting at one).
+- Juha Kinnunen, [*Sobolev Spaces*](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf), Department of Mathematics, Aalto University, 2026 (PDF of 20 September 2026), §5.1, Definition 5.1, p. 121 (centered maximal function); §5.6, [Remark 5.62, p. 156](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=159) (the limit for the maximal gradient and the input-tail estimate for all finite exponents starting at one).
