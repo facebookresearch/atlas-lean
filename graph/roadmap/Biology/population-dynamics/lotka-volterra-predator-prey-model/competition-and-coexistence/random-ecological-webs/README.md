@@ -8,3 +8,5 @@ Spectral stability of large random ecological community matrices: May's circular
 - [Outlier eigenvalue of random community matrices with nonzero mean interaction](nonzero-mean-outlier-eigenvalue-in-random-webs.md)
 - [Almost-sure replacement by log-determinant comparison](log-determinant-replacement.md)
 - [Uniform diagonal shift and the Hurwitz condition](may-hurwitz-spectral-shift.md)
+- [Reciprocal correlation of signed half-normal interaction pairs](signed-half-normal-reciprocal-correlation.md)
+- [Distance bound for an independent-entry random vector](elliptic-law-random-vector-distance-bound.md)

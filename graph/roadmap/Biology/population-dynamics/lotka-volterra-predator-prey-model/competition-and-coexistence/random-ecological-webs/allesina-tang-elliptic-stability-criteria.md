@@ -1,8 +1,8 @@
 # Allesina–Tang elliptic-law stability criteria for structured webs
 
-Introducing pairwise correlation $\rho = \operatorname{Corr}(A_{ij}, A_{ji}) \in [-1, 1]$ between reciprocal ecological interactions deforms May's circular eigenvalue disk into an ellipse with horizontal semi-axis $(1 + \rho)\sigma\sqrt{S C}$, showing that predator–prey antisymmetry ($\rho < 0$) stabilizes ecological webs while mutualism or competition ($\rho > 0$) destabilizes them.
+Under the centred model below with $-1 < \rho < 1$, the limiting bulk has horizontal semi-axis $(1 + \rho)r$; with edge regularity this yields the strict stability tests below.
 
-**Setting.** Let $M_S = -d I_S + A_S$ be the pairwise-correlated random ecological community matrix with fixed $d > 0$, fixed $C \in (0, 1]$, and off-diagonal pairs $(A_{ij}, A_{ji}) = \sigma\sqrt{C}\,(\xi_{ij}, \xi_{ji})$ ($i < j$) drawn i.i.d. from a fixed zero-mean bivariate atom distribution with unit marginal variances, finite fourth moments, and pairwise correlation $\rho = \mathbb{E}[\xi_{ij} \xi_{ji}] \in (-1, 1)$, scaled so $r = \sigma\sqrt{S C} > 0$ stays fixed as $S \to \infty$.
+**Setting.** Let $M_S = -d I_S + A_S$ be the pairwise-correlated random ecological community matrix with fixed $d > 0$, fixed $C \in (0, 1]$, zero diagonal $A_{ii} = 0$, and off-diagonal pairs $(A_{ij}, A_{ji}) = \sigma\sqrt{C}\,(\xi_{ij}, \xi_{ji})$ ($i < j$) drawn i.i.d. from a fixed zero-mean bivariate atom distribution with unit marginal variances, finite fourth moments, and pairwise correlation $\rho = \mathbb{E}[\xi_{ij} \xi_{ji}] \in (-1, 1)$, scaled so $r = \sigma\sqrt{S C} > 0$ stays fixed as $S \to \infty$.
 
 **Theorem (Elliptic-law ecological stability criterion).**
 
@@ -12,11 +12,11 @@ $$\mathcal{E}_\rho = \left\{x + i y \in \mathbb{C} : \frac{x^2}{(1 + \rho)^2} + 
 
 
 
-2. **Correlated stability threshold:** Under edge regularity (no outlier eigenvalues outside $\mathcal{E}_\rho$), the rightmost real part of the spectrum of $M_S$ converges in probability to $-d + (1 + \rho)\sigma\sqrt{S C}$, so local stability requires
+2. **Correlated stability threshold:** Under edge regularity (no outlier eigenvalues outside $\mathcal{E}_\rho$), the rightmost real part of the spectrum of $M_S$ converges in probability to $-d + (1 + \rho)\sigma\sqrt{S C}$, so stability holds with probability tending to one if
 
 $$(1 + \rho)\, \sigma\sqrt{S C} < d.$$
 
-Hence predator–prey antisymmetry ($\rho < 0$) strictly raises the maximum stable diversity $S$ relative to May's $\rho = 0$ bound, whereas symmetric competition or mutualism ($\rho > 0$) strictly lowers it.
+The reverse strict inequality yields instability with high probability; the boundary is undecided. Hence predator–prey antisymmetry ($\rho < 0$) raises the real-valued cutoff for $S$ relative to May's $\rho = 0$ bound when $\sigma$, $C$ and $d$ are held fixed, whereas symmetric competition or mutualism ($\rho > 0$) lowers it.
 
 ## Depends on
 
@@ -27,14 +27,13 @@ Hence predator–prey antisymmetry ($\rho < 0$) strictly raises the maximum stab
 
 - [May's random ecological community matrix ensemble](may-random-community-matrix-model.md)
 - [May's stability–complexity criterion via the circular law](may-stability-complexity-criterion.md)
+- [Reciprocal correlation of signed half-normal interaction pairs](signed-half-normal-reciprocal-correlation.md)
+- [Distance bound for an independent-entry random vector](elliptic-law-random-vector-distance-bound.md)
 
 ## Expansion
 
-Decompose into three self-contained random-matrix sub-results:
 
-1. Nguyen–O'Rourke elliptic law proving weak convergence of the empirical spectral distribution of correlated i.i.d. pair matrices to the uniform distribution on $\mathcal{E}_\rho$ for $\rho \in (-1, 1)$.
-2. Edge convergence of $\max_k \operatorname{Re}(\lambda_k(r^{-1} A_S)) \to 1 + \rho$ under fourth-moment / sub-Gaussian assumptions.
-3. Specialization to predator–prey ($\rho < 0$, e.g. half-normal opposite signs giving $\rho = -2/\pi$) versus symmetric competitive/mutualistic webs ($\rho > 0$).
+The signed half-normal pair calculation establishes the opposite correlations of the predator–prey ensemble and the centered competition–mutualism mixture. Pure competition and pure mutualism in the same construction have nonzero off-diagonal means; see [Outlier eigenvalue of random community matrices with nonzero mean interaction](nonzero-mean-outlier-eigenvalue-in-random-webs.md). The random-vector distance bound supplies one ingredient in the small-singular-value argument for the bulk law. The remaining steps are to establish the elliptic bulk limit and provide a separate no-outlier estimate at the right edge; weak convergence of the empirical spectral distribution alone does not control that edge.
 
 ## Sources
 
