@@ -15,8 +15,8 @@ Let $n \ge 1$ and let $A \in \mathbb{C}^{n \times n}$. For $B \in \mathbb{C}^{n 
 ## Proof depends on
 
 - [Determinant of the matrix exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-det-exp-eq-exp-trace.md): identity (3.23) rules out singular exponentials.
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): the block reduction in (3.202).
-- [Real Jordan form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/real-jordan-form.md): the real-block construction on pp. 108–109.
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): the block reduction in (3.202).
+- [Real Jordan form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/real-jordan-form.md): the real-block construction on pp. 108–109.
 
 ## Sources
 

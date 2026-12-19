@@ -16,7 +16,7 @@ $$w(X \cdot Y) \le \lvert X \rvert\, w(Y) + \lvert Y \rvert\, w(X) .$$
 
 ## Related topics
 
-- [Width mul le](../../not-yet-classified/interval-expressions/width-mul-le.md): the same bound for intervals with rational endpoints.
+- [Width mul le](../interval-expressions/width-mul-le.md): the same bound for intervals with rational endpoints.
 
 ## Sources
 
