@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.InformationTheory.KullbackLeibler.KLFun
 import Mathlib.Tactic
 
 @[expose] public section
@@ -57,21 +58,15 @@ theorem power_mean_tilt_derivative {I : Type*} [Fintype I] [Nonempty I] (w x : I
     have kv : K p=p*A/Z p-log (Z p) := by
       dsimp [K]; simp_rw [lk,mul_sub,sum_sub_distrib,← sum_mul,vm,one_mul]; congr 1
       dsimp [v,A]; rw [mul_sum,sum_div]; apply sum_congr rfl; intro i _; ring
+    have kl i : v p i*log (v p i/w i)-(v p i-w i)=w i*InformationTheory.klFun (v p i/w i) := by
+      simp only [InformationTheory.klFun]; field_simp [(hw i).ne']; ring
     have gap i : 0≤v p i*log (v p i/w i)-(v p i-w i) := by
-      have z := one_sub_inv_le_log_of_pos (div_pos (vp p i) (hw i)); rw [inv_div] at z
-      have e := mul_le_mul_of_nonneg_left z (vp p i).le
-      rw [mul_sub,mul_one,mul_div_cancel₀ _ (vp p i).ne'] at e; linarith
+      rw [kl]; exact mul_nonneg (hw i).le
+        (InformationTheory.klFun_nonneg (div_pos (vp p i) (hw i)).le)
     have eqGap i : v p i*log (v p i/w i)-(v p i-w i)=0 ↔ v p i=w i := by
-      constructor
-      · intro h; by_contra ne
-        have vr : w i/v p i≠1 := by
-          intro e; exact ne (by simpa using ((div_eq_iff (vp p i).ne').mp e).symm)
-        have lt := log_lt_sub_one_of_pos (div_pos (hw i) (vp p i)) vr
-        rw [log_div (hw i).ne' (vp p i).ne'] at lt
-        rw [log_div (vp p i).ne' (hw i).ne'] at h
-        have l := (lt_div_iff₀ (vp p i)).mp (show log (w i)-log (v p i)+1<w i/v p i by linarith)
-        nlinarith only [h,l]
-      · rintro e; rw [e,div_self (hw i).ne',log_one]; ring
+      rw [kl,mul_eq_zero_iff_left (hw i).ne',
+        InformationTheory.klFun_eq_zero_iff (div_pos (vp p i) (hw i)).le,
+        div_eq_one_iff_eq (hw i).ne']
     have total : (∑ i,(v p i*log (v p i/w i)-(v p i-w i)))=K p := by
       rw [sum_sub_distrib,sum_sub_distrib,vm,h₁]; dsimp [K]; ring
     refine ⟨?_,total ▸ sum_nonneg (fun i _ => gap i),?_⟩
