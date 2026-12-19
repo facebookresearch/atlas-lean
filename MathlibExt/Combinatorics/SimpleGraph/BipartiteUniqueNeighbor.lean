@@ -41,6 +41,18 @@ public section
 
 open Finset
 
+/-- **Counting positive and unit weights.** For a finite set $s$ and a natural-number weight
+$g$ on its elements, twice the number of elements of $s$ with positive weight is at most the
+number of elements of $s$ with weight exactly one plus the total weight $\sum_{i\in s} g(i)$. -/
+theorem Finset.two_mul_card_filter_pos_le {ι : Type*} (s : Finset ι) (g : ι → ℕ) :
+    2 * (s.filter fun i => 0 < g i).card ≤ (s.filter fun i => g i = 1).card + ∑ i ∈ s, g i := by
+  -- An element contributes one if its weight is one, and at least two if it is larger.
+  have hweight (i : ι) :
+      2 * (if 0 < g i then 1 else 0) ≤ (if g i = 1 then 1 else 0) + g i := by
+    split_ifs <;> omega
+  simpa only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_boole, Nat.cast_id]
+    using (Finset.sum_le_sum (s := s) fun i _ => hweight i)
+
 namespace SimpleGraph
 
 /-- **Unique-neighbour lemma for bipartite vertex expanders.** Let `G` be a finite simple graph
@@ -78,13 +90,8 @@ theorem unique_neighbor_expansion {V : Type*} [Fintype V] (G : SimpleGraph V)
         rw [← isBipartiteWith_bipartiteAbove hb (hSL hv), card_neighborFinset_eq_degree]
         exact hdeg v (hSL hv)
       _ = _ := by simp [Nat.mul_comm]
-    -- A neighbour contributes one if it is unique, and at least two otherwise.
-    have hweight (v : V) :
-        2 * (if 0 < d S v then 1 else 0) ≤ (if d S v = 1 then 1 else 0) + d S v := by
-      split_ifs <;> omega
-    have hsum : 2 * (N S).card ≤ (U S).card + ∑ v ∈ R, d S v := by
-      simpa only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_boole, Nat.cast_id, N, U]
-        using (Finset.sum_le_sum (s := R) fun v _ => hweight v)
+    have hsum : 2 * (N S).card ≤ (U S).card + ∑ v ∈ R, d S v :=
+      Finset.two_mul_card_filter_pos_le R (d S)
     exact hsum.trans (Nat.add_le_add_left hcount _)
   have hexp (hdeg : ∀ v ∈ L, G.degree v ≤ c) (S : Finset V) (hSL : S ⊆ L) (α : ℝ)
       (hN : α * S.card ≤ (N S).card) : (2 * α - c) * S.card ≤ (U S).card := by

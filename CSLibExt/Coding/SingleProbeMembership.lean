@@ -12,6 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Fin
+import MathlibExt.Combinatorics.SimpleGraph.BipartiteUniqueNeighbor
 import Mathlib.Tactic
 
 /-!
@@ -19,11 +20,12 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.10, pp. 126–127; The exercise asks for one-bit membership from a supplied
-lossless expander with O(ε) error; the finite proof here gives 3ε for 0<ε<1/6. -/
+lossless expander with O(ε) error; the finite proof here gives 3ε for every ε>0, which is below
+one half when ε<1/6. -/
 
 public section
 
-namespace MathlibExt.Combinatorics.Coding.SingleProbeMembership
+namespace CSLibExt.Coding.SingleProbeMembership
 
 open Finset
 variable {X Y : Type*} [DecidableEq X] [DecidableEq Y] {d : ℕ}
@@ -157,12 +159,9 @@ theorem unique_count (f : X → Fin d → Y) (U : Finset X) {ε : ℝ}
     (1 - 2 * ε) * d * U.card ≤ ((nbr f U).filter fun y ↦
       (∑ x ∈ U, (univ.filter fun j ↦ f x j = y).card) = 1).card := by
   let N := nbr f U
-  have hw (y) (hy : y ∈ N) : 2 ≤ (if degree f U y = 1 then 1 else 0) + degree f U y := by
-    have := deg_pos f hy; split <;> omega
-  have hh := sum_le_sum hw
-  simp only [sum_const,nsmul_eq_mul,Nat.cast_id,sum_add_distrib,sum_boole] at hh
-  rw [total f U] at hh
-  have hr : (N.card : ℝ) * 2 ≤ ((N.filter fun y ↦ degree f U y = 1).card : ℝ) + U.card * d := by
+  have hh := Finset.two_mul_card_filter_pos_le (s := N) (degree f U)
+  rw [filter_true_of_mem fun y hy ↦ deg_pos f hy, total f U] at hh
+  have hr : 2 * (N.card : ℝ) ≤ ((N.filter fun y ↦ degree f U y = 1).card : ℝ) + U.card * d := by
     exact_mod_cast hh
   change _ ≤ ((N.filter fun y ↦ degree f U y = 1).card : ℝ)
   change _ ≤ (N.card : ℝ) at h; nlinarith only [h,hr]
@@ -219,18 +218,19 @@ private theorem color (f : X → Fin d → Y) {K : ℕ} {ε : ℝ} (h : expands 
       rw [eq]; exact hl z hz'
 
 /-- **One-bit membership representation for every small stored set.**
-For a lossless left expander of positive degree $d$, assume $0<\varepsilon<1/6$ and $2|S|\le K$.
-There is a Boolean table indexed by right vertices such that, for every query $x$ (inside or
-outside $S$), one read at a uniformly sampled outgoing label is wrong with probability at most
-$3\varepsilon$. The proof assigns bits after protecting heavy outsiders. It does not give a
-construction of the graph or a preprocessing time bound. The bound $\varepsilon<1/6$, which keeps
-the error below one half, is not used by the proof.
+Let $X$ be a finite set of left vertices, $Y$ a set of right vertices, and $f$ give each left
+vertex $d>0$ labelled edges into $Y$ (repeated endpoints allowed). Let $\varepsilon>0$ and $K$
+be such that every set $U$ of at most $K$ left vertices has at least $(1-\varepsilon)d|U|$
+distinct neighbours. Then for every set $S$ of left vertices with $2|S|\le K$ there is a Boolean
+table indexed by right vertices such that, for every query $x$ (inside or outside $S$), at most
+a $3\varepsilon$ fraction of the $d$ labels $j$ give a read $\mathrm{table}(f(x,j))$ different
+from the membership bit of $x$ in $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.10(3)–(4), p. 126; The exercise asks for a layout with O(ε) probe error; here
-one exists for 2|S|≤K, with error ≤3ε when 0<ε<1/6. -/
+one exists for 2|S|≤K, with error ≤3ε for every ε>0. -/
 theorem exists_table [Finite X] (f : X → Fin d → Y) {K : ℕ} {ε : ℝ} (hd : 0 < d)
-    (he : 0 < ε) (_hsmall : ε < 1 / 6)
+    (he : 0 < ε)
     (h : ∀ U : Finset X, U.card ≤ K → (1-ε) * d * U.card ≤ (nbr f U).card)
     (S : Finset X) (hs : 2 * S.card ≤ K) :
     ∃ table : Y → Bool, ∀ x, ((univ.filter fun j ↦ probe f table x j ≠ decide (x ∈ S)).card : ℝ) /
@@ -262,4 +262,19 @@ theorem exists_table [Finite X] (f : X → Fin d → Y) {K : ℕ} {ε : ℝ} (hd
       by_contra hn; have hnot : f x j ∉ nbr f S := by simpa using hn
       exact (mem_filter.mp hj).2 (by simp [probe, table, hnot, hx])
 
-end MathlibExt.Combinatorics.Coding.SingleProbeMembership
+/-- **One-bit membership with error below one half.** Under the hypotheses of `exists_table`
+(a finite left set $X$, degree $d>0$, and at least $(1-\varepsilon)d|U|$ distinct neighbours for
+every set $U$ of at most $K$ left vertices), assume moreover $0<\varepsilon<1/6$. Then for every
+set $S$ with $2|S|\le K$ there is a Boolean table on the right vertices such that, for every
+query $x$, fewer than half of the $d$ labels $j$ give a read $\mathrm{table}(f(x,j))$ different
+from the membership bit of $x$ in $S$. -/
+theorem exists_table_lt_half [Finite X] (f : X → Fin d → Y) {K : ℕ} {ε : ℝ} (hd : 0 < d)
+    (he : 0 < ε) (hsmall : ε < 1 / 6)
+    (h : ∀ U : Finset X, U.card ≤ K → (1-ε) * d * U.card ≤ (nbr f U).card)
+    (S : Finset X) (hs : 2 * S.card ≤ K) :
+    ∃ table : Y → Bool, ∀ x, ((univ.filter fun j ↦ probe f table x j ≠ decide (x ∈ S)).card : ℝ) /
+      d < 1 / 2 := by
+  obtain ⟨table, ht⟩ := exists_table f hd he h S hs
+  exact ⟨table, fun x ↦ (ht x).trans_lt (by linarith)⟩
+
+end CSLibExt.Coding.SingleProbeMembership
