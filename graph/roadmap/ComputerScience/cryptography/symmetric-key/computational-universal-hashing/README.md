@@ -1,7 +1,7 @@
 # Computational Universal Hashing
 
 - [Computational universal hash function](computational-universal-hash.md)
-- [Game characterizations of universal and difference-universal hashing](game-characterizations-of-universal-hashing.md)
+- [Collision-game characterization of universal hashing](game-characterizations-of-universal-hashing.md)
 - [Computational difference unpredictability](computational-difference-unpredictability.md)
 - [Computational universal hashing implies multi-query security](single-to-multi-query-universal-hashing.md)
 - [XOR-hash from a pseudorandom function](xor-hash.md)
@@ -15,7 +15,6 @@
 - [Pair collision success as a count](win-prob-pair-collision-game.md)
 - [Pair-game criterion for computational universality](computationally-universal-iff.md)
 - [Batch-game criterion for multi-query security](multi-query-secure-iff.md)
-- [Collision-game characterization of bounded universality](universal-iff-collision-game.md)
 - [Difference-game characterization of bounded difference universality](difference-universal-iff-difference-game.md)
 - [An optimal deterministic collision adversary](exists-maximizing-collision-pair.md)
 - [An optimal deterministic difference adversary](exists-maximizing-difference-target.md)

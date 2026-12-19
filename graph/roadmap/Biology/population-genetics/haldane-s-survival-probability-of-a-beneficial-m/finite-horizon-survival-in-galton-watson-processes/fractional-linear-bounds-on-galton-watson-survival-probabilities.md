@@ -13,8 +13,8 @@ $$\frac{P_\infty(1-\gamma^n)}{1-\gamma^nP_\infty}\le P^{(n)}\le P_\infty,\qquad\
 **Comparison theorems (Section 4).**
 - Poisson offspring with mean $m>1$: $\varphi_{FL}\le\varphi_{\rm Poi}$ on $[0,1]$, with equality only at $P_\infty$ and $1$, so the bounds hold for every $n$.
 - Binomial offspring $\mathrm{Bin}(k,p)$ with $k\ge2$ and $kp>1$, parameterized by $\xi=P_\infty^{1/k}\in(0,1)$ via $p=(1-\xi)/(1-\xi^k)$: $\varphi_{FL}\le\varphi_{\rm Bin}$ on $[0,1]$, with equality iff $x=P_\infty$ $(=\xi^k)$ or $x=1$.
-- Negative-binomial offspring with pgf $p^r/(1-(1-p)x)^r$, $r\ge2$ and mean $r(1-p)/p>1$, parameterized by $\zeta=P_\infty^{1/r}\in(0,1)$ via $p=\zeta(1-\zeta^r)/(1-\zeta^{r+1})$: $\varphi_{FL}\le\varphi_{\rm NB}$ on $[0,P_\infty]$, with equality iff $x=P_\infty$.
-- For offspring numbers in $\{0,1,2,3\}$ the comparison holds for some distributions and fails for others; an explicit inequality on $p_0$ in terms of $p_2,p_3$ characterizes when the lower bound on $P^{(n)}$ holds for all $n$.
+- Negative-binomial offspring with pgf $p^r/(1-(1-p)x)^r$, an integer $r\ge2$ and mean $r(1-p)/p>1$, parameterized by $\zeta=P_\infty^{1/r}\in(0,1)$ via $p=\zeta(1-\zeta^r)/(1-\zeta^{r+1})$: $\varphi_{FL}\le\varphi_{\rm NB}$ on $[0,P_\infty]$, with equality iff $x=P_\infty$.
+- Write $p_j$ for the probability of $j$ offspring. For offspring numbers in $\{0,1,2,3\}$ with $p_0>0$ and $p_3>0$, the lower bound on $P^{(n)}$ holds for every $n$ exactly when $p_0$ is at least the threshold in Bürger's Eq. (4.37). For offspring numbers in $\{0,1,2\}$ with $p_0>0$, the same lower bound holds for every $n$.
 
 ## Depends on
 
@@ -35,4 +35,5 @@ Seneta's comparison argument: pgfs are increasing, so $\varphi_{FL}\le\varphi$ o
 
 ## Sources
 
-- R. Bürger, "Bounds for survival probabilities in supercritical Galton-Watson processes and applications to population genetics", Journal of Mathematical Biology 92 (2026), article 40, <https://doi.org/10.1007/s00285-026-02349-7>. Numbering as in the preprint arXiv:2503.21403v2, <https://arxiv.org/abs/2503.21403v2>: Proposition 3.1; Theorems 4.1, 4.4 and 4.6 with Corollaries 4.2, 4.5 and 4.7, and Eqs. (4.16) and (4.22) (the parameters $\xi$ and $\zeta$); Theorem 4.11 and Corollary 4.12; Section 5.
+- R. Bürger, "Bounds for survival probabilities in supercritical Galton-Watson processes and applications to population genetics", Journal of Mathematical Biology 92 (2026), article 40, <https://doi.org/10.1007/s00285-026-02349-7>. Numbering as in the preprint arXiv:2503.21403v2, <https://arxiv.org/abs/2503.21403v2>: Proposition 3.1; Theorems 4.1, 4.4 and 4.6 with Corollaries 4.2, 4.5 and 4.7, and Eqs. (4.16) and (4.22) (the parameters $\xi$ and $\zeta$); Eqs. (4.27) and (4.37), Theorem 4.11, Corollary 4.12 and Remark 4.13; Appendix B; Section 5.
+- ATLAS, [fractional-linear comparison for at most three offspring](https://github.com/facebookresearch/atlas-lean/blob/0b2f0d991b6cf00812f3d21a432b211962dc7a43/MathlibExt/Probability/BranchingProcess/FractionalLinearComparison.lean#L700-L711), `fracLinearMatch_le_iff_of_support_subset` (also covers $p_1=0$).

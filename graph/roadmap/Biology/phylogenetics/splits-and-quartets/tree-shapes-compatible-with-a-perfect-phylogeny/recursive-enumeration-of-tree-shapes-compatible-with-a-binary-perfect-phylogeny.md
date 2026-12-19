@@ -4,17 +4,17 @@
 
 Let $S_m$ be the number of unranked unlabeled binary tree shapes with $m$ leaves (Wedderburn–Etherington numbers), $R_m$ the number of ranked tree shapes ($R_1=R_2=1$, $R_{m+1}=\tfrac12\sum_{k=0}^{m-1}\binom{m-1}{k}R_{k+1}R_{m-k}$, the Euler zigzag numbers), $L_m=\prod_{i=2}^m\binom i2=\frac{m!(m-1)!}{2^{m-1}}$ ranked labeled trees and $X_m=(2m-3)!!$ unranked labeled trees. Write $G(\pi)$, $G^R(\pi)$ for the numbers of compatible unranked and ranked unlabeled shapes, and $G^L(\pi)$, $G^X(\pi)$ for ranked and unranked labeled trees compatible with a labeled perfect phylogeny; for a single leaf, $G((m))=S_m$, $G^R((m))=R_m$, $G^L((m))=L_m$, $G^X((m))=X_m$.
 
-**Theorem.** $(\Pi_n\cup\{\emptyset\},\wedge,\vee)$ is a lattice with top element $(n)$ and bottom $\emptyset$. For a binary perfect phylogeny $\pi=(\pi_1,\pi_2)$ with $\pi_i\in\Pi_{n_i}$:
+**Theorem.** The source states that $(\Pi_n\cup\{\emptyset\},\wedge,\vee)$ is a lattice with top element $(n)$ and bottom $\emptyset$; this fails at $n = 10$: $(((1,1),3),5)$ and $((2,(1,2)),5)$ have two incomparable maximal common refinements $(((1,1),(1,2)),5)$ and $(((1,1),3),(2,(1,2)))$, so they have no meet. For a binary perfect phylogeny $\pi=(\pi_1,\pi_2)$ with $\pi_i\in\Pi_{n_i}$:
 
 $$G(\pi)=\begin{cases}G(\pi_1)G(\pi_2)-\tfrac12\,G(\pi_1\wedge\pi_2)\bigl(G(\pi_1\wedge\pi_2)-1\bigr)&\pi_1\wedge\pi_2\ne\emptyset,\\ G(\pi_1)G(\pi_2)&\pi_1\wedge\pi_2=\emptyset,\end{cases}$$
 
-$$G^R(\pi)=\begin{cases}\binom{2n_1-2}{n_1-1}\Bigl(G^R(\pi_1)G^R(\pi_2)-\tfrac12\,G^R(\pi_1\wedge\pi_2)^2\Bigr)&\pi_1\wedge\pi_2\ne\emptyset,\\ \binom{n_1+n_2-2}{n_1-1}G^R(\pi_1)G^R(\pi_2)&\pi_1\wedge\pi_2=\emptyset,\end{cases}$$
+$$G^R(\pi)=\begin{cases}\binom{2n_1-2}{n_1-1}\Bigl(G^R(\pi_1)G^R(\pi_2)-\tfrac12\,G^R(\pi_1\wedge\pi_2)^2\Bigr)&\pi_1\wedge\pi_2\ne\emptyset\quad(\text{for }n_1=n_2\ge2;\ G^R((1,1))=1),\\ \binom{n_1+n_2-2}{n_1-1}G^R(\pi_1)G^R(\pi_2)&\pi_1\wedge\pi_2=\emptyset,\end{cases}$$
 
-and for labeled perfect phylogenies (whose two root subtrees carry disjoint sets of sequences)
+Here $G(\pi_1\wedge\pi_2)$ and $G^R(\pi_1\wedge\pi_2)$ stand for the numbers of unranked and ranked shapes compatible with both $\pi_1$ and $\pi_2$, which equal the counts for the meet when it exists; the case $\pi_1\wedge\pi_2=\emptyset$ is the case of no such shape. For labeled perfect phylogenies (whose two root subtrees carry disjoint sets of sequences)
 
 $$G^L(\pi)=\binom{n_1+n_2-2}{n_1-1}G^L(\pi_1)G^L(\pi_2),\qquad G^X(\pi)=G^X(\pi_1)G^X(\pi_2).$$
 
-In particular, for a cherry $(n_1,n_2)$: $G=S_{n_1}S_{n_2}$ and $G^R=\binom{n_1+n_2-2}{n_1-1}R_{n_1}R_{n_2}$ if $n_1\ne n_2$, and $G=\tfrac12S_{n_1}(S_{n_1}+1)$, $G^R=\tfrac12\binom{2n_1-2}{n_1-1}R_{n_1}^2$ if $n_1=n_2$.
+In particular, for a cherry $(n_1,n_2)$: $G=S_{n_1}S_{n_2}$ and $G^R=\binom{n_1+n_2-2}{n_1-1}R_{n_1}R_{n_2}$ if $n_1\ne n_2$, and $G=\tfrac12S_{n_1}(S_{n_1}+1)$, $G^R=\tfrac12\binom{2n_1-2}{n_1-1}R_{n_1}^2$ (for $n_1 = n_2 \ge 2$; $G^R((1,1)) = 1$) if $n_1=n_2$.
 
 ## Expansion
 

@@ -22,7 +22,7 @@ Osterwalder and Schrader (1975) identified a gap in their 1973 derivation from t
 
 - [Osterwalder–Schrader axioms and reflection positivity](osterwalder-schrader-axioms-and-reflection-positivity.md)
 - [Wightman distributions and the reconstruction theorem](wightman-distributions-and-reconstruction-theorem.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on
 

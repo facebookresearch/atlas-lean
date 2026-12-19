@@ -9,6 +9,7 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 - [McCann's condition for displacement convexity](displacement-convexity/README.md)
 - [Wasserstein gradient flows and the JKO scheme](wasserstein-gradient-flows-and-the-jko-scheme/README.md)
 - [Martingale optimal transport](martingale-optimal-transport/README.md)
+- [Computational and inverse optimal transport](computational-and-inverse-optimal-transport/README.md)
 - [Geometric and dynamic optimal transport](geometric-and-dynamic-optimal-transport/README.md)
 
 ## Related topics
@@ -20,7 +21,7 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 - [Stochastic domination and Strassen's theorem](../../Probability/correlation-inequalities/stochastic-domination-and-strassen-s-theorem/README.md):
   Strassen's theorem is a coupling existence theorem, a transport problem with a cost valued in
   $\{0, 1\}$ (Villani, Chapter 1).
-- [Matrix scaling to doubly stochastic form](../../LinearAlgebra/special-matrices/matrix-scaling-to-doubly-stochastic-form/README.md):
+- [Matrix scaling to doubly stochastic form](../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/stochastic-and-doubly-stochastic-matrices/matrix-scaling-to-doubly-stochastic-form/README.md):
   the entropically regularised discrete transport plan has the form $\operatorname{diag}(u) K \operatorname{diag}(v)$ with
   $K = e^{-C/\varepsilon}$, a matrix scaling computed by Sinkhorn's algorithm (Peyré and Cuturi,
   *Computational Optimal Transport*, Proposition 4.3).
@@ -39,3 +40,5 @@ Couplings of probability measures, transport costs, existence of optimal couplin
 - [Is Coupling iff map](is-coupling-iff-map.md)
 
 - [Transport cost as a sum over ordered pairs](transport-cost-eq-sum-prod.md)
+
+- [Monge minimizers for multimarginal Coulomb transport](monge-minimizers-for-multimarginal-coulomb-trans/README.md)
