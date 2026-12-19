@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.RotationMap
+public import MathlibExt.Combinatorics.RotationMapExpansion
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -26,6 +26,7 @@ public section
 namespace MathlibExt.Combinatorics.ReversiblePort
 
 open Matrix Finset RotationMap ContinuousLinearMap
+open scoped BigOperators
 
 variable {V K : Type*} (P : Equiv.Perm (V × K))
 
@@ -73,10 +74,12 @@ private lemma act (f : V → ℝ) (u : V) : (counts P *ᵥ f) u = ∑ k, f (P (u
   change (∑ v, _ * f v) = _
   rw [← sum_fiberwise' univ (fun k ↦ (P (u, k)).1) f]; simp [counts, nsmul_eq_mul]
 
-/-- **Positive-degree walk matrix in row convention.**
-For a finite port bijection with degree $D>0$ the transition from $u$ to $v$ is the counted
-multiplicity divided by $D$. A row vector evolves as $xM$; its column of coordinates thus
-evolves by $M^{\mathsf T}$. The spectral conclusions assume positive degree.
+/-- **Walk matrix in row convention.**
+For a port bijection with a finite label type of size $D$, the transition from $u$ to $v$ is
+the counted multiplicity times $D^{-1}$. A row vector evolves as $xM$; its column of
+coordinates thus evolves by $M^{\mathsf T}$. Empty labels are allowed: then $D^{-1} = 0^{-1} = 0$
+and $M$ is the zero matrix, which is not stochastic, so reading $M$ as a random walk requires
+$D > 0$. The spectral conclusions assume positive degree.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, pp. 36–37, uses outgoing probabilities and row vectors. Here the matrix is evaluated on
@@ -86,7 +89,9 @@ the given finite port table. -/
 /-- **Exact common-successor multiplicities and normalized product.**
 For a directed port bijection on finite vertex and label types, with decidable vertex equality,
 the paired undirected graph has degree $D^2$ and adjacency $AA^{\mathsf T}$, where $A$ is the
-directed count matrix. In positive degree its normalized transition is $MM^{\mathsf T}$.
+directed count matrix, and $(D^2)^{-1}AA^{\mathsf T} = MM^{\mathsf T}$. This holds for every
+label count, including $D = 0$, where both sides are zero by $0^{-1} = 0$; it is the product of
+walk matrices only in positive degree.
 The summand $A_{uy}A_{vy}$ counts ordered pairs of ports arriving at the same $y$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -193,6 +198,67 @@ theorem centered_square (c : ℝ) (hc : 0 ≤ c) :
   have h : ‖move (squarePorts P)‖ = ‖move P‖ ^ 2 := by
     rw [composite, norm_adjoint_comp_self, sq]
   exact ⟨composite P, h, by rw [h]; exact sq_le_sq₀ (norm_nonneg (move P)) hc⟩
+
+/-- **The paired graph's absolute spectral expansion is the squared directed norm.**
+For a directed regular port bijection on finite vertices with decidable equality and positive
+finite degree, the absolute spectral expansion `walkLambda` of the common-successor rotation
+`square P` equals $\|T\|^2$, where $T$ is the normalized centered row walk `move P`. On an
+empty vertex set both sides are zero.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.5, Problem 2.10(2), p. 44, asks for the square-root relation between the two expansion
+parameters. Here it is stated for the expansion parameter of the rotation-map API. -/
+theorem walkLambda_square : (square P).walkLambda = ‖move P‖ ^ 2 := by
+  rw [← (centered_square P 0 le_rfl).2.1]
+  set R := move (squarePorts P)
+  have hw (x : centered V) : (square P).normalizedWalk x.val.ofLp = (R x).val.ofLp := by
+    funext v
+    rw [normalizedWalk_eq_mulVec, move_val]
+    have e : transition (squarePorts P) = (Fintype.card (K × K) : ℝ)⁻¹ • (square P).adjMatrix :=
+      rfl
+    rw [e, transpose_smul, (square P).adjMatrix_transpose, smul_mulVec, Pi.smul_apply,
+      smul_eq_mul]
+  have hsq (y : centered V) : ∑ i, (y.val.ofLp i) ^ 2 = ‖y‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, Submodule.coe_inner, PiLp.inner_apply]
+    simp only [Real.inner_apply, sq]
+  have key c : (square P).IsWalkBound c ↔ 0 ≤ c ∧ ‖R‖ ≤ c := by
+    rcases isEmpty_or_nonempty V with hV | hV
+    · have hz (x : centered V) : x = 0 := by ext i; exact (IsEmpty.false i).elim
+      have hR : ‖R‖ = 0 :=
+        le_antisymm (R.opNorm_le_bound le_rfl fun x ↦ by simp [hz x]) R.opNorm_nonneg
+      simp [IsWalkBound, hR]
+    have hn : (0 : ℝ) < Fintype.card V := by exact_mod_cast Fintype.card_pos
+    constructor
+    · rintro ⟨hc, h⟩
+      refine ⟨hc, R.opNorm_le_bound hc fun x ↦ ?_⟩
+      have hm : (𝔼 v, x.val.ofLp v) = 0 := by
+        rw [Fintype.expect_eq_sum_div_card]; change (∑ i, x.val i) / _ = 0
+        rw [x.property, zero_div]
+      have h1 := h _ hm
+      simp only [hw, Fintype.expect_eq_sum_div_card, hsq] at h1
+      rw [← mul_div_assoc, div_le_div_iff_of_pos_right hn] at h1
+      exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp
+        (by rw [mul_pow]; exact h1)
+    · rintro ⟨hc, h⟩
+      refine ⟨hc, fun f hf ↦ ?_⟩
+      have hs : ∑ i, f i = 0 := by
+        rw [Fintype.expect_eq_sum_div_card, div_eq_zero_iff] at hf
+        exact hf.resolve_right hn.ne'
+      let x : centered V := ⟨WithLp.toLp 2 f, hs⟩
+      have hb : ‖R x‖ ≤ c * ‖x‖ := (R.le_opNorm x).trans (by gcongr)
+      have h2 : ‖R x‖ ^ 2 ≤ c ^ 2 * ‖x‖ ^ 2 := by
+        rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) hb 2
+      have hwx := hw x
+      have hsx := hsq x
+      have hsr := hsq (R x)
+      change (square P).normalizedWalk f = _ at hwx
+      change ∑ i, f i ^ 2 = _ at hsx
+      simp only [Fintype.expect_eq_sum_div_card, hwx, hsx, hsr]
+      rw [← mul_div_assoc, div_le_div_iff_of_pos_right hn]; exact h2
+  have hset : {c : ℝ | (square P).IsWalkBound c} = Set.Ici ‖R‖ := by
+    ext c; rw [Set.mem_ofPred_eq, key, Set.mem_Ici]
+    exact ⟨fun h ↦ h.2, fun h ↦ ⟨R.opNorm_nonneg.trans h, h⟩⟩
+  rw [walkLambda, hset, csInf_Ici]
 
 /-- **Rayleigh numerator of the paired walk.**
 On finite vertices with decidable equality and positive finite port degree, the centered

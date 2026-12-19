@@ -86,3 +86,15 @@ example : ‖move shift‖ = 1 := by
   apply le_antisymm (contraction_one shift)
   apply (sq_le_sq₀ zero_le_one (norm_nonneg (move shift))).mp
   rwa [one_pow]
+
+-- Zero-label boundary on one vertex: with no labels the transition is the zero matrix (so not
+-- stochastic), while the normalized product identity still holds.
+example (P : Equiv.Perm (Unit × Empty)) : transition P = 0 := by
+  ext u v; simp [transition]
+
+example (P : Equiv.Perm (Unit × Empty)) :
+    (Fintype.card (Empty × Empty) : ℝ)⁻¹ • (square P).adjMatrix = transition P * (transition P)ᵀ :=
+  (square_matrix P).2.2
+
+-- The paired graph's absolute spectral expansion is the squared directed norm.
+example : (square shift).walkLambda = ‖move shift‖ ^ 2 := walkLambda_square shift
