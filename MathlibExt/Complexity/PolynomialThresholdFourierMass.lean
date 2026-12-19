@@ -88,14 +88,13 @@ private lemma unit_first_moment {n k : ℕ} (p : BoolCube n → ℝ) (deg : Mult
 On $n$ fair bits let $p$ be a real score of Fourier degree at most $k$, normalized to
 mean square one. Suppose a sign-valued rule $f$ agrees with the sign of $p$ wherever
 $p$ is nonzero; ties may receive either sign. Then the sum of squared parity correlations
-of $f$ on the nonzero Fourier support of $p$ is at least $\exp(-2k)$. In particular that
-much mass lies on degrees at most $k$.
+of $f$ on the nonzero Fourier support of $p$ is at least $\exp(-2k)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Theorem 5.9, p. 116, and Theorem 9.22, p. 262. The cited theorems concern
-Fourier mass and degree of a sign-representing polynomial. The bound $\exp(-2k)$ on its exact
-nonzero support, with arbitrary tie labels, is proved here. -/
-theorem sharp_threshold_parity_mass {n k : ℕ} (p f : BoolCube n → ℝ)
+2021 arXiv edition, Theorem 5.9, p. 116, and Theorem 9.22, p. 262. Theorem 5.9 states
+$W^{\le k}[f] \ge e^{-2k}$ for a polynomial threshold function of degree $k$; restricting the
+sum to the support of $\hat p$ and allowing arbitrary values where $p = 0$ are derived here. -/
+theorem ptf_fourier_mass_on_support_ge {n k : ℕ} (p f : BoolCube n → ℝ)
     (deg : MultilinearDegreeLE n p k)
     (unit : (𝔼 x, p x ^ 2) = 1) (sg : ∀ x, f x = 1 ∨ f x = -1)
     (aligned : ∀ x, p x ≠ 0 → (f x = 1 ↔ 0 < p x)) :
