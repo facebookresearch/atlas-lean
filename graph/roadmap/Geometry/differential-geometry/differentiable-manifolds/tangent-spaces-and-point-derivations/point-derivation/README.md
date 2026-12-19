@@ -11,6 +11,8 @@ A smooth map $f:M\to M'$ pushes point derivations forward: $v$ at $x$ goes to $g
 ## Statements
 
 - [Point derivation at a point](point-derivation-at-a-point.md) — the definition.
+- [Pushing a point derivation to a specified image point](pushing-a-point-derivation-to-a-specified-image.md)
+- [The chain rule for point derivations](the-chain-rule-for-point-derivations.md)
 
 ## Sources
 

@@ -1,5 +1,7 @@
 # Diffeomorphisms and local diffeomorphisms
 
+Diffeomorphisms are smooth equivalences; local diffeomorphisms have smooth inverses on neighbourhoods.
+
 - [Diffeomorphism](diffeomorphism/README.md)
 - [Local diffeomorphism](local-diffeomorphism/README.md)
 - [An analytic function with nonzero derivative is a local biholomorphism](is-local-diffeomorph-at.md)
