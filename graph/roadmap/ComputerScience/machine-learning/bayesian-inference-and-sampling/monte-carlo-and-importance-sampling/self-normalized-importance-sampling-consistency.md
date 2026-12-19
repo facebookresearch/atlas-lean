@@ -54,7 +54,7 @@ weights $w/Z$ are one; the empirical normalized weights are $1/n$.
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md)
 - [Almost everywhere finiteness of the Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/rn-deriv-lt-top.md)
 - [Recovering an absolutely continuous measure from its derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/with-density-rn-deriv-eq.md)
-- [Uniqueness of densities over a σ-finite measure](../../../../MeasureTheory/integration/recovering-functions-from-their-set-integrals/with-density-eq-iff-of-sigma-finite.md)
+- [Uniqueness of densities over a σ-finite measure](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/with-density-eq-iff-of-sigma-finite.md)
 - [A constant density scales a measure](../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/with-density-const.md)
 - [Change of measure for importance weights](integral-weight-mul.md)
 - [Integrability against a nonzero finite multiple of a measure](../../../../MeasureTheory/integration/integrability-of-sums-and-constant-multiples/integrable-smul-measure.md)
@@ -75,7 +75,7 @@ weights $w/Z$ are one; the empirical normalized weights are $1/n$.
 ## Background
 
 - [Tendsto importance Sampling normalized](tendsto-importance-sampling-normalized.md)
-- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Sources
 

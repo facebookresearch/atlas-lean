@@ -12,7 +12,7 @@ Consider the separated constant-speed system on $t>0$, $x>\mu t$ with initial da
 ## Proof depends on
 
 - [Variation of constants on a compact interval](../../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): the initial-side starting vector for the faster components tends to $G_>(0)$. The wall-side one tends to $C_>^{-1}(H(0)-C_<G_<(0))$. These are equal exactly when $CG(0)=H(0)$. A nonzero component mismatch persists along its corner ray, since the homogeneous scalar multiplier is $e^{-\alpha_jt}\ne0$.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): as the point tends to a point of a corner ray from either side, parameterize the characteristic segments on $[0,1]$. The starting times tend to zero and the segments tend to the same limiting segment. On a compact neighborhood the continuous forcing is bounded, so the weighted forcing integrals have the same limit. The same argument gives continuity within each region.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): as the point tends to a point of a corner ray from either side, parameterize the characteristic segments on $[0,1]$. The starting times tend to zero and the segments tend to the same limiting segment. On a compact neighborhood the continuous forcing is bounded, so the weighted forcing integrals have the same limit. The same argument gives continuity within each region.
 
 ## Sources
 
