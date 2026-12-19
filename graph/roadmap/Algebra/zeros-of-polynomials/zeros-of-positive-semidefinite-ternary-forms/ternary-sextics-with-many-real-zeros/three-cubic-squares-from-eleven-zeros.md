@@ -21,7 +21,7 @@ The eleven points are counted without multiplicity. Nonzero vectors that differ 
 
 - [Hilbert’s three-square theorem for ternary quartics](../hilbert-three-square-theorem/three-quadratic-squares.md)
 - [Diagonalization of quadratic forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Homogeneous weights add under multiplication](../../../polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/weight-of-a-product.md) with weight one on every variable.
 - [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md)
 - The degree of a product of nonzero forms, continuity of polynomial evaluation, and the identification of quadratic polynomials with quadratic forms in the homogeneous degree-two case.

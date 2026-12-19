@@ -14,7 +14,7 @@ If $f$ takes both a positive and a negative value, it has infinitely many real p
 ## Proof depends on
 
 - [Affine coordinates of a projective point](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/affine-cone-coord.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 - Continuity of polynomial evaluation and the existence of infinitely many disjoint parallel segments between two open balls in an affine space of dimension at least two.
 
 ## Sources
