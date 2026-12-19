@@ -12,6 +12,7 @@ The pages here define function elements, direct continuation, continuation along
 - [Generalized analytic function on a plane region](generalized-analytic-function.md)
 - [Homotopy of plane curves with fixed endpoints](homotopy-of-plane-curves-with-fixed-endpoints.md)
 - [Analytic continuation along homotopic curves](continuation-along-homotopic-curves.md)
+- [Focal pairs from the exterior Cauchy transform of ellipses](focal-pairs-from-the-exterior-cauchy-transform-of-ellipses.md)
 - [Monodromy theorem for generalized analytic functions](monodromy-for-generalized-analytic-functions.md)
 - [Global extension of a continuable function element](global-extension-of-a-function-element.md)
 - [A common polydisc that reaches the boundary from a holomorphic hull](a-common-polydisc-that-reaches-the-boundary-from-a-holomorphic-hull.md)
