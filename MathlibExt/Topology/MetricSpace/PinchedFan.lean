@@ -13,7 +13,13 @@ public import Mathlib.Topology.Connected.TotallyDisconnected
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Tactic
 
-/-! # Inner diameters in a planar fan with one pinched end missing -/
+/-! # Inner diameters in a planar fan with one pinched end missing
+
+For a label $a\in[0,1]$, the arm `arm a` traces heights $t\in[0,1]$. All arms meet at both
+ends, and their interior points determine their labels. The punctured fan retains heights
+$0<t\le1$, deleting the common origin. Between points on different arms, the inner-diameter
+distance computed here is in general not the length of a shortest path.
+-/
 
 public noncomputable section
 
@@ -21,12 +27,11 @@ open Set Function Metric Bornology Topology
 
 namespace PinchedFan
 
-/-- **Planar arms meeting at both ends.**
+/-- **Planar arms of a fan.**
 
-An arm with label $a\in[0,1]$ is parametrized by height $t\in[0,1]$: its point is
-$(t,a\min(t,1-t))$. All arms meet at both ends, and their interior points determine
-their labels. The punctured fan retains heights $0<t\le1$, deleting the common origin.
-The ambient distance is the maximum of the two coordinate distances.
+For real numbers $a$ and $t$, `arm a t` is the point $(t,a\min(t,1-t))$ of $\mathbb R^2$,
+whose distance is the maximum of the two coordinate distances. For a label $a\in[0,1]$, the
+heights $t\in[0,1]$ trace the arm with that label.
 
 Source: Planar model derived here. A. Björn, J. Björn and N. Shanmugalingam,
 [*The Mazurkiewicz distance and sets that are finitely connected at the boundary*](https://arxiv.org/abs/1311.5122),
@@ -87,8 +92,8 @@ Take nonempty totally disconnected labels $D\subseteq[0,1]$ and planar arms
 $p_a(t)=(t,a\min(t,1-t))$ for $0<t\le1$. Among connected subsets of their union
 containing $p_a(t)$ and $p_b(s)$, the least diameter in the maximum product metric
 is $|t-s|$ when the labels agree, and $1-\min(t,s)$ otherwise. Thus these formulas
-compute the classical Mazurkiewicz distance (the infimum of those diameters), not the
-length of a shortest path. Heights equal to one are allowed in both formulas.
+compute the classical Mazurkiewicz distance (the infimum of those diameters). Heights equal
+to one are allowed in both formulas.
 
 Source: Fan formulas and attainment derived here. The Mazurkiewicz distance is classical;
 A. Björn, J. Björn and N. Shanmugalingam,

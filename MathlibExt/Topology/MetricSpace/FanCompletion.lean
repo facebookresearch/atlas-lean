@@ -13,7 +13,16 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Topology.MetricSpace.Completion
 import Mathlib.Tactic
 
-/-! # Completing a fan by closing its individual arms -/
+/-! # Completing a fan by closing its individual arms
+
+Through `spike_metric` and `completion_model`, the completion of the punctured fan in its
+inner-diameter distance is identified with the closed-arm model: each label adds exactly one
+endpoint, and sequences that change arms indefinitely add no further points. Under the
+planar comparison `draw`, at any strictly interior height there is one lift for a label in
+$D$ and none for a missing limit label, and if $D$ is nonempty the retained tip has one
+lift. With `ends`, the intrinsic completion of the punctured fan with totally disconnected
+labels in the unit interval is compact exactly when the label set is finite.
+-/
 
 public noncomputable section
 
@@ -123,11 +132,10 @@ theorem spike_metric {D : Set ℝ} (hd : D ⊆ Icc 0 1) (tot : IsTotallyDisconne
     rw [show max (1-t) (1-s) = 1-min t s by grind]
     simpa [Subtype.coe_ne_coe.mpr e] using h
 
-/-- **The complete fan consists of all the closed arms.**
+/-- **Completing the half-open spikes gives the closed spikes.**
 
-The metric completion of the spikes with depths in $[0,1)$ is isometric to the spikes with
-depths in $[0,1]$, with the inclusion preserved pointwise. Each label therefore adds exactly
-one endpoint. There are no additional points from sequences that change arms indefinitely.
+For any index type, the metric completion of the spikes with depths in $[0,1)$ is isometric
+to the spikes with depths in $[0,1]$, by an isometry that fixes each original spike.
 
 Source: Marked completion derived here; the only literature context used is the abstract of
 A. Björn, J. Björn and N. Shanmugalingam,
@@ -220,13 +228,13 @@ private lemma draw_lip {D : Set ℝ} (hd : D ⊆ Icc 0 1) : LipschitzWith 1 (dra
 
 /-- **Range and missing fibers of the planar comparison.**
 
-For any label set $D\subseteq[0,1]$, the closed-arm comparison is $1$-Lipschitz. It is
-bijective from the
-original half-open arms onto the punctured planar fan. Its full range uses the same
-labels with closed height intervals, whereas the planar closure uses all labels in the
-ordinary closure of $D$. Thus the comparison is onto that closure exactly when $D$ is
-closed. At any strictly interior height there is one lift for a label in $D$ and none for
-a missing limit label. If $D$ is nonempty, the retained tip has one lift.
+For any label set $D\subseteq[0,1]$, the closed-arm comparison is $1$-Lipschitz. It sends
+the spike of depth $r\ge0$ at label $a$ to the arm point at height $1-r$, and a point of the
+closed-arm model is an original point (depth in $[0,1)$) exactly when its image is not the
+origin. It is bijective from the original half-open arms onto the punctured planar fan. Its
+range is the union of the arms with labels in $D$ and heights in $[0,1]$, whereas the planar
+closure of the punctured fan is the union of the arms with labels in the closure of $D$ and
+heights in $[0,1]$. Thus the range equals that closure exactly when $D$ is closed.
 
 Source: Range and fiber tests derived here. A. Björn, J. Björn and N. Shanmugalingam,
 [*The Mazurkiewicz distance and sets that are finitely connected at the boundary*](https://arxiv.org/abs/1311.5122),
@@ -318,12 +326,13 @@ private lemma compact_axes (ι : Type*) : CompactSpace cls(ι) ↔ Finite ι := 
 
 /-- **Equilateral ends over the origin and the compactness test.**
 
-In the closed-arm model each arm is an isometric closed unit interval, drawn with its
-original height. Over the deleted origin there is exactly one new endpoint for each label;
-different endpoints have distance one, regardless of how close the planar labels are.
-The intrinsic completion of the punctured fan with totally disconnected labels in the
-unit interval is therefore compact exactly when the label set is finite. The metric
-statements about the coordinate model itself need no topology on the labels.
+Let $D$ be any set of reals. For each label $a\in D$ there is an isometry from $[0,1]$ into
+the closed-arm model whose point at height $t$ is drawn at the arm point at height $t$. Its
+points at heights $t$ and $s$ are at distance $|t-s|$, and points at heights $t$ and $s$ on
+different arms are at distance $1-\min(t,s)$. The points drawn at the origin correspond
+bijectively to the labels, the point for $a$ being the spike of depth one at $a$, and
+different such points are at distance one. The completion of the spikes with depths in
+$[0,1)$ indexed by $D$ is compact if and only if $D$ is finite.
 
 Source: Endpoint and compactness calculations derived here. A. Björn, J. Björn and
 N. Shanmugalingam, [*The Mazurkiewicz distance and sets that are finitely connected at the boundary*](https://arxiv.org/abs/1311.5122),
