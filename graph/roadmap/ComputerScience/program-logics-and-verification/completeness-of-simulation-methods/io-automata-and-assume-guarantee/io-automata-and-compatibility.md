@@ -2,7 +2,7 @@
 
 A Lynch–Tuttle input/output automaton partitions its actions into inputs, outputs, and internal actions, is input-enabled in every state, carries a task partition for fairness, and composes in parallel across any countable strongly compatible family.
 
-An *input/output (I/O) automaton* $A = (\mathrm{sig}(A), \mathrm{states}(A), \mathrm{start}(A), \mathrm{trans}(A), \mathrm{tasks}(A))$ extends an [untimed automaton](../forward-and-backward-simulations/automata-and-trace-inclusion.md) and generalizes binary [input/output automata](../../../process-calculi/input-output-automata/ioautomaton.md) with a task partition and countable composition:
+An *input/output (I/O) automaton* $A = (\mathrm{sig}(A), \mathrm{states}(A), \mathrm{start}(A), \mathrm{trans}(A), \mathrm{tasks}(A))$ extends the structure in [Untimed automata](../forward-and-backward-simulations/untimed-automata.md) and generalizes binary [input/output automata](../../../process-calculi/input-output-automata/ioautomaton.md) with a task partition and countable composition:
 
 1. **Action signature:** $\mathrm{sig}(A) = (\mathrm{in}(A), \mathrm{out}(A), \mathrm{int}(A))$ consists of three pairwise disjoint sets of *input*, *output*, and *internal* actions. Write $\mathrm{ext}(A) = \mathrm{in}(A) \cup \mathrm{out}(A)$, $\mathrm{local}(A) = \mathrm{out}(A) \cup \mathrm{int}(A)$, and $\mathrm{acts}(A) = \mathrm{ext}(A) \cup \mathrm{int}(A)$.
 2. **States and transitions:** $\mathrm{start}(A) \subseteq \mathrm{states}(A)$ is nonempty, and $\mathrm{trans}(A) \subseteq \mathrm{states}(A) \times \mathrm{acts}(A) \times \mathrm{states}(A)$ is **input-enabled**: for each $s \in \mathrm{states}(A)$ and $a \in \mathrm{in}(A)$, some $s' \in \mathrm{states}(A)$ satisfies $(s, a, s') \in \mathrm{trans}(A)$.
@@ -14,14 +14,13 @@ Extending binary [composition of I/O automata](../../../process-calculi/input-ou
 
 ## Depends on
 
-- [Automata and trace inclusion](../forward-and-backward-simulations/automata-and-trace-inclusion.md)
+- [Untimed automata](../forward-and-backward-simulations/untimed-automata.md)
 - [Input/output automaton](../../../process-calculi/input-output-automata/ioautomaton.md)
 - [Strongly compatible signatures](../../../process-calculi/input-output-automata/strongly-compatible.md)
 - [Composition of I/O automata](../../../process-calculi/input-output-automata/compose-automata.md)
 
 ## Proof depends on
 
-- [Automata and trace inclusion](../forward-and-backward-simulations/automata-and-trace-inclusion.md)
 - [Input/output automaton](../../../process-calculi/input-output-automata/ioautomaton.md)
 
 ## Sources

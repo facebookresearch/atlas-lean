@@ -4,6 +4,12 @@ If $A \le_{\ast T} B$, then there is an automaton $C$ with a [forward simulation
 
 ## Depends on
 
+- [Untimed automata](untimed-automata.md)
+- [Execution traces](execution-traces.md)
+- [Finite trace inclusion](finite-trace-inclusion.md)
+- [Determinism of untimed automata](determinism.md)
+- [Finite invisible nondeterminism](finite-invisible-nondeterminism.md)
+- [Forests of executions](forests.md)
 - [Forward simulations are sound for trace inclusion](forward-simulations-are-sound.md)
 - [Backward simulations are sound for trace inclusion](backward-simulations-are-sound.md)
 
@@ -14,4 +20,4 @@ If $A \le_{\ast T} B$, then there is an automaton $C$ with a [forward simulation
 
 ## Sources
 
-- N. Lynch and F. Vaandrager, "Forward and backward simulations, Part I: Untimed systems", *Information and Computation* 121(2):214–233, 1995; author version of the journal paper, October 31, 1994, <https://groups.csail.mit.edu/tds/papers/Lynch/IC95.pdf>, Section 2.3 (canonical automata, Lemma 2.9) and Section 3.4, Theorem 3.22.
+- N. Lynch and F. Vaandrager, *Forward and Backward Simulations, Part I: Untimed Systems*, [author version of 31 October 1994](https://groups.csail.mit.edu/tds/papers/Lynch/IC95.pdf), §2.3 (canonical automata, Lemma 2.9) and §3.4, Theorem 3.22. Published in [*Information and Computation* 121(2), 214–233 (1995)](https://doi.org/10.1006/inco.1995.1134) (not read; unverified).
