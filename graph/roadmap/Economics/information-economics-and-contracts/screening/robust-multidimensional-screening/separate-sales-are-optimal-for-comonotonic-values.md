@@ -4,11 +4,19 @@ In [joint screening with known marginals](joint-screening-with-known-marginals.m
 
 ## Depends on
 
-- [Joint screening with known marginals](joint-screening-with-known-marginals.md)
+- [Screening environment](screening-environment.md): the environments $(\Theta^g, X^g, u^g)$ of the monopoly application
+- [Mechanism of the joint environment](is-joint-mechanism.md): the mechanisms whose revenue is bounded
+- [Joint distributions with given marginals](marginal-set.md): the set $\Pi$
+- [Optimal revenue of a screening problem](optimal-revenue.md): the revenues $R^{\ast g}$, with $R^\ast = \sum_g R^{\ast g}$
+- [Virtual valuation](../../../../GameTheory/mechanism-design/optimal-auctions-and-virtual-valuations/virtual-value.md): the virtual values $\theta^g - (1 - F^g(\theta^g))/f^g(\theta^g)$ whose sign the hypothesis fixes
 
 ## Proof depends on
 
 None.
+
+## Informally uses
+
+- [Joint screening with known marginals](joint-screening-with-known-marginals.md): the source's proof ends by comparing its bound with the revenue of selling the goods separately
 
 ## Sources
 

@@ -2,6 +2,7 @@
 
 - [$(a, b)$-choosability](is-choosable.md)
 - [Erdős Problem 632 (scaling $(a, b)$-choosability)](choosability-scales.md)
+- [List-coloring counterexamples to doubling at every list size from four on](exists-choosable-not-double.md)
 - [Resolution of Erdős Problem 632](choosability-scales-refuted.md)
 - [List chromatic number](list-chromatic-number.md)
 - [A least list-coloring bound gives the list chromatic number](list-chromatic-number-eq-of-is-list-colo.md)

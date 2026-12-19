@@ -15,7 +15,7 @@ $HD$ is an isometry computed by the fast Walsh–Hadamard transform in $O(d\log 
 ## Depends on
 
 - [Distortion of a metric embedding and the Euclidean dimension-reduction function](bi-lipschitz-distortion-of-metric-embeddings.md)
-- [Hadamard matrix](../../../../LinearAlgebra/special-matrices/hadamard-matrices/is-hadamard-matrix.md)
+- [Hadamard matrix](../../../../LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/hadamard-matrices/is-hadamard-matrix.md)
 
 ## Proof depends on
 

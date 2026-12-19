@@ -21,11 +21,14 @@ This sharpens Lange's undecidability result for full first-order logic with majo
 
 ## Proof depends on
 
+
 - [LTL with past-majority or most-frequent-letter operators is undecidable](../../../temporal-logic/extensions-of-ltl-with-counting-and-data/ltl-with-past-majority-or-most-frequent-letter.md)
+- [A two-variable majority sentence defines shadowy words](shadowy-words-definable-with-majority.md)
+- [The translation preserves satisfiability on shadowy words](shadowy-model-translation-correctness.md)
 
 ## Expansion
 
-The formulas used in the undecidability proof for $\mathrm{LTL}_{\mathbf{F}}[\mathbf{M}]$ have only *shadowy* models: words of even length whose even positions carry a letter $\mathit{white}$ and whose odd positions carry a letter $\mathit{shadow}$. Shadowy words are definable in $\mathrm{FO}^2_{\mathrm{Maj}}[<]$ (Lemma 6.1), and an $\mathrm{LTL}_{\mathbf{F}}[\mathbf{M}]$ formula has a shadowy model iff its translation into $\mathrm{FO}^2_{\mathrm{Maj}}[<]$, which extends the standard translation of $\mathrm{LTL}_{\mathbf{F}}$ into $\mathrm{FO}^2[<]$, has a model (Lemma 6.2). This transfers undecidability.
+The remaining premise is that every model of each past-majority LTL formula produced by the two-counter-machine reachability reduction is shadowy. In Section 4.1 the reachability formula includes a conjunct requiring truly shadowy words. Replacing each past-half test by the conjunction of the past-majority tests for its operand and its negation preserves this restriction (Section 2.2 and Corollary 4.7). Thus ordinary satisfiability and shadowy-model satisfiability agree for the reduction outputs. Lemma 6.1 provides the shadowy-word guard in two-variable majority logic, and Lemma 6.2 gives the satisfiability equivalence for the guarded translation, which extends the standard translation of the future-only fragment. Together with the reduction's shadowy-model premise, this equivalence transfers undecidability.
 
 ## Sources
 

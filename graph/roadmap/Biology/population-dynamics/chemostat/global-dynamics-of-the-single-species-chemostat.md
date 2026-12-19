@@ -9,14 +9,16 @@ For the chemostat with dilution rate $D > 0$, feed concentration $S_f > 0$, yiel
 ## Proof depends on
 
 - [Chemostat: the total substrate equivalent relaxes to the feed](chemostat-total-substrate-reduction.md)
+- [Washout of the single-species chemostat](washout-of-the-single-species-chemostat.md)
+- [Convergence to the positive equilibrium of the single-species chemostat](convergence-of-the-single-species-chemostat.md)
 
 ## Expansion
 
-1. The equilibria and the washout threshold: $\lambda < S_f$ exactly when $D < \mu(S_f)$, the critical dilution rate.
-2. The relaxation of the total substrate equivalent to the feed (Lemma 1(1) of the source).
-3. Washout when $\lambda \ge S_f$ (Lemma 1(2)). For $D > \mu(S_f)$ this is strengthened by the [exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md); the boundary case $\lambda = S_f$, that is $D = \mu(S_f)$, gives convergence to washout without an exponential rate.
-4. Global convergence to the positive equilibrium when $\lambda < S_f$ (Proposition 1 with one species).
-5. For the Monod rate, part (ii) is [global convergence of the chemostat](global-convergence-of-the-chemostat.md) and part (i) with $\lambda > S_f$ is the global counterpart of the local [unconditional exponential stability of washout](unconditional-exponential-stability-of-chemostat-washout.md), without a rate.
+- Prove that for strictly increasing $\mu$ with $\mu(0) = 0$, $\lambda < S_f$ holds if and only if $D < \mu(S_f)$ (Rapaport and Veruete, 2019, Section 2, Definition 1).
+
+For $D > \mu(S_f)$ washout is strengthened by the [exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md); the boundary case $\lambda = S_f$, that is $D = \mu(S_f)$, gives convergence to washout without an exponential rate.
+
+For the Monod rate, part (ii) is [global convergence of the chemostat](global-convergence-of-the-chemostat.md) and part (i) with $\lambda > S_f$ is the global counterpart of the local [unconditional exponential stability of washout](unconditional-exponential-stability-of-chemostat-washout.md), without a rate.
 
 ## Sources
 

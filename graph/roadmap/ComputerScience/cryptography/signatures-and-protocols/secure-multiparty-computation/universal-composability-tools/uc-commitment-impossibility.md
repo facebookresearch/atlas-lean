@@ -11,6 +11,7 @@ In the ideal world, the simulator for a corrupted committer driven by the enviro
 - [UC emulation](../uc-emulation.md)
 - [The ideal UC bit-commitment functionality](uc-commitment-functionality.md)
 - [The ideal commitment-with-abort functionality](../../commitment-schemes/commitments-from-oblivious-transfer/ideal-commitment-functionality.md)
+- [Perfect hiding before opening](../../commitment-schemes/the-ideal-commitment-with-abort-functionality/poll-view-committed-eq.md)
 - [Negligible advantage](../../../security-games/asymptotic-security/negligible-adv.md)
 
 ## Sources
