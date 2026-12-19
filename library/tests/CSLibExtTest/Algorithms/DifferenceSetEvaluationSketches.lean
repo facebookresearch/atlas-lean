@@ -14,9 +14,13 @@ import Mathlib.Tactic
 
 /-! # Directed reconciliation and its site-count/denominator boundaries
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012, Lemma 2.4, p. 14, and Construction 5.14 / Proposition 5.15, pp. 139–140.
-These small exact reconciliation examples are supplied here, not examples from the book.
+These small exact reconciliation examples are supplied here; they are not taken from Vadhan's
+book.
+
+## References
+
+* [S. P. Vadhan, *Pseudorandomness* (§2.1, Lemma 2.4, p. 14; §5.1, Construction 5.14 and
+  Proposition 5.15, pp. 139–140)][vadhan2012pseudorandomness]
 -/
 
 open DifferenceSetEvaluationSketches Finset

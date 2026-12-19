@@ -15,10 +15,14 @@ import Mathlib.Tactic
 /-!
 # Exact set reconciliation from monic evaluation sketches
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14; §5.1, Construction 5.14 and Proposition 5.15, pp. 139–140. Vadhan records
-the polynomial root bound and describes full-field Reed–Solomon evaluation. The set-difference
-sketches, uniqueness for directed differences and their sampling conditions are local results.
+Vadhan's *Pseudorandomness* records the polynomial root bound and describes full-field
+Reed–Solomon evaluation. The set-difference sketches, uniqueness for directed differences and
+their sampling conditions are local results.
+
+## References
+
+* [S. P. Vadhan, *Pseudorandomness* (§2.1, Lemma 2.4, p. 14; §5.1, Construction 5.14 and
+  Proposition 5.15, pp. 139–140)][vadhan2012pseudorandomness]
 -/
 
 @[expose] public section
@@ -32,9 +36,10 @@ variable {F : Type*} [Field F]
 /-- **One evaluation symbol.** For a finite set of distinct field keys `S`, send the product
 of `t-a` over its keys at the agreed site `t`. The empty product is one.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Construction 5.14, pp. 139–140, uses polynomial evaluations. This choice of a set's
-characteristic polynomial as message is local. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§5.1, Construction 5.14, pp. 139–140)][vadhan2012pseudorandomness].
+The book uses polynomial evaluations. This choice of a set's characteristic polynomial as message
+is local. -/
 def symbol (S : Finset F) (t : F) : F := ∏ a ∈ S, (t - a)
 
 private noncomputable def poly (S : Finset F) : F[X] := ∏ a ∈ S, (X - C a)
@@ -63,8 +68,8 @@ two set summaries is the quotient for the directed differences alone. A numerato
 legal evaluation site and can give ratio zero. A common key is not a legal raw denominator site
 even if the reduced quotient has no pole there.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, pp. 139–140, treats polynomial evaluations. Cancellation of shared keys and the denominator
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, pp. 139–140)][vadhan2012pseudorandomness].
+The book treats polynomial evaluations. Cancellation of shared keys and the denominator
 condition are part of the reconciliation argument here. -/
 theorem cancel (A B : Finset F) {t : F} (ht : t ∉ B) :
     symbol A t / symbol B t = symbol (A \ B) t / symbol (B \ A) t := by
@@ -107,9 +112,10 @@ then the two numerator sets and the two denominator sets coincide. Equal imbalan
 cross-products have equal degree at most `d`; monicity cancels their leading terms before the
 root bound is applied. This also covers `d=0`, with no evaluation sites.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14; §5.1, Proposition 5.15, p. 140, uses the root bound for ordinary
-polynomial agreement. The directed-set conclusion is local. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§2.1, Lemma 2.4, p. 14; §5.1, Proposition 5.15, p. 140)][vadhan2012pseudorandomness].
+The book uses the root bound for ordinary polynomial agreement. The directed-set conclusion is
+local. -/
 theorem uniqueness (T X Y U V : Finset F) (d : ℕ) (h : Disjoint X Y) (g : Disjoint U V)
     (small : X.card + Y.card ≤ d) (small' : U.card + V.card ≤ d)
     (balance : (X.card : ℤ) - Y.card = (U.card : ℤ) - V.card) (sites : d ≤ T.card)
@@ -130,9 +136,9 @@ theorem uniqueness (T X Y U V : Finset F) (d : ℕ) (h : Disjoint X Y) (g : Disj
 the total-size budget `d`, signed size difference `s`, nonvanishing denominators on `T`, and
 every supplied ratio `r t`. Distinctness of sites is encoded by `Finset`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, pp. 139–140. This finite consistency test for reconciliation is defined here, not a
-Reed–Solomon decoding algorithm from the source. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, pp. 139–140)][vadhan2012pseudorandomness].
+This finite consistency test for reconciliation is defined here, not a Reed–Solomon decoding
+algorithm from the source. -/
 def fits (T : Finset F) (r : F → F) (d : ℕ) (s : ℤ) (xy : Finset F × Finset F) : Bool :=
   decide (Disjoint xy.1 xy.2 ∧ xy.1.card + xy.2.card ≤ d ∧
     (xy.1.card : ℤ) - xy.2.card = s ∧ Disjoint T xy.2 ∧
@@ -155,8 +161,8 @@ each directed difference, returning the first disjoint pair consistent with the 
 `none` if there is no match. This is exhaustive search over candidates, not an efficient
 rational interpolation claim. The key universe may be a proper subset of an infinite field.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, pp. 139–140, uses finite-field evaluation. The reconciliation search, its finite key list
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, pp. 139–140)][vadhan2012pseudorandomness].
+The book uses finite-field evaluation. The reconciliation search, its finite key list
 and its exactness guarantee are local. -/
 def decode (keys : List F) (T : Finset F) (r : F → F) (d : ℕ) (s : ℤ) :
     Option (Finset F × Finset F) :=
@@ -170,9 +176,10 @@ differences, not the common keys. With total difference size at most `d`, at lea
 sites and no denominator key in `T`, search returns exactly the ordered pair `(A∖B,B∖A)`,
 including when both differences are empty.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14, and §5.1, pp. 139–140, supply ordinary polynomial facts. Cancellation,
-monic uniqueness and reconstruction together are proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§2.1, Lemma 2.4, p. 14; §5.1, pp. 139–140)][vadhan2012pseudorandomness].
+These sections supply ordinary polynomial facts. Cancellation, monic uniqueness and reconstruction
+together are proved here. -/
 theorem recover (A B T : Finset F) (keys : List F) (d : ℕ) (sites : d ≤ T.card)
     (away : Disjoint T B) (bound : (A \ B).card + (B \ A).card ≤ d)
     (hx : A \ B ⊆ keys.toFinset) (hy : B \ A ⊆ keys.toFinset) :
@@ -206,8 +213,8 @@ symbols. Given a sender's evaluations `send`, the sender's cardinality `size`, t
 `d` and a finite candidate-key list, reconstruct the directed changes, delete stale keys and add
 new keys. Only values of `send` on `T` are read in the consistency test.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, pp. 139–140, represents a codeword by evaluations. Applying evaluations to transmit set
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, pp. 139–140)][vadhan2012pseudorandomness].
+The book represents a codeword by evaluations. Applying evaluations to transmit set
 changes is the construction here. -/
 def reconcile (B T : Finset F) (keys : List F) (send : F → F) (size d : ℕ) : Option (Finset F) :=
   (decode keys T (fun t => send t / symbol B t) d ((size : ℤ) - B.card)).map
@@ -219,9 +226,10 @@ Over a field $F$, if the supplied cardinality and symbols on `T` come from `A`, 
 receiver reconstructs exactly `A`. Its finite candidate universe need only contain the
 differences; all common keys remain in its local set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, p. 14 and §5.1, pp. 139–140. This receiver-side reconstruction and its side conditions are
-local consequences of the polynomial root bound. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§2.1, p. 14; §5.1, pp. 139–140)][vadhan2012pseudorandomness].
+This receiver-side reconstruction and its side conditions are local consequences of the polynomial
+root bound. -/
 theorem reconcile_spec (A B T : Finset F) (keys : List F) (d : ℕ) (sd : d ≤ T.card)
     (away : Disjoint T B) (h : (A \ B).card + (B \ A).card ≤ d)
     (hx : A \ B ⊆ keys.toFinset) (hy : B \ A ⊆ keys.toFinset) (send : F → F)
@@ -241,8 +249,9 @@ two candidates each disagree with a supplied function at at most `e` sites of `T
 `d+2e` distinct sites suffice for the candidates to coincide. This is a uniqueness certificate,
 not a fast error-correcting algorithm.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Proposition 5.15, p. 140, uses agreement for polynomial codes. The `d+2e` threshold here is
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§5.1, Proposition 5.15, p. 140)][vadhan2012pseudorandomness].
+The book uses agreement for polynomial codes. The `d+2e` threshold here is
 for the pairs of reduced set summaries with known imbalance. -/
 theorem noisy_unique (T X Y U V : Finset F) (d e : ℕ) (r : F → F)
     (h : Disjoint X Y) (g : Disjoint U V) (small : X.card + Y.card ≤ d)
@@ -268,8 +277,8 @@ it. With budget `|T|+1`, the two candidates `(T∪{a},∅)` and `(T∪{b},∅)` 
 same imbalance and pass exactly the same all-zero sketch on `T`. Thus one fewer site cannot
 suffice in general.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Lemma 2.4, p. 14, supplies the root bound. This sharpness family for set sketches is given
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.1, Lemma 2.4, p. 14)][vadhan2012pseudorandomness].
+The book supplies the root bound. This sharpness family for set sketches is given
 here; its denominators are all identically one. -/
 theorem one_short (T : Finset F) {a b : F} (ha : a ∉ T) (hb : b ∉ T) (hne : a ≠ b) :
     let P : Finset F × Finset F := (insert a T, ∅)
