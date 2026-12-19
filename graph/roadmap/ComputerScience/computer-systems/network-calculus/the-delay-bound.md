@@ -1,12 +1,10 @@
 # The delay bound
 
-Assume a flow constrained by an [arrival curve](arrival-curves.md) $\alpha$ traverses a system that offers a [service curve](service-curves.md) $\beta$. Then the virtual delay satisfies $d(t) \le h(\alpha, \beta)$ for all $t$, where $h$ is the [horizontal deviation](min-plus-algebra/vertical-and-horizontal-deviations.md).
+Let $R$ and $R^*$ be the input and output [cumulative flows](network-calculus-arrival-curves-service-curves-a/is-cumulative-flow.md) of a system: nondecreasing functions from $[0, \infty)$ to $[0, \infty)$ with $R(0) = R^*(0) = 0$. Assume that $R$ has the [arrival curve](arrival-curves.md) $\alpha$, a nondecreasing function $[0,\infty)\to[0,\infty)$ with $R(t) - R(s) \le \alpha(t - s)$ for all $s \le t$, and that the system offers the [service curve](service-curves.md) $\beta$, a nondecreasing function $[0,\infty)\to[0,\infty)$ with $\beta(0) = 0$ and $R^*(t) \ge (R \otimes \beta)(t)$ for all $t$, where $\otimes$ is the [min-plus convolution](network-calculus-arrival-curves-service-curves-a/min-plus-conv.md). $(R\otimes\beta)(t)=\inf_{0\le s\le t}(R(t-s)+\beta(s))$. Then the [virtual delay](network-calculus-arrival-curves-service-curves-a/delay.md) $d(t) = \inf\{\tau \ge 0 : R(t) \le R^*(t + \tau)\}$ satisfies
 
-## Depends on
+$$d(t) \le h(\alpha, \beta) \qquad \text{for all } t \ge 0,$$
 
-- [Arrival curves](arrival-curves.md)
-- [Service curves](service-curves.md)
-- [Vertical and horizontal deviations](min-plus-algebra/vertical-and-horizontal-deviations.md)
+where $h(\alpha, \beta) = \sup_{s \ge 0} \inf\{\tau \ge 0 : \alpha(s) \le \beta(s + \tau)\}$ is the [horizontal deviation](network-calculus-arrival-curves-service-curves-a/hdev.md), both infima and the supremum taken in $[0, \infty]$, with the infimum of the empty set equal to $+\infty$. Causality, $R^* \le R$, is not assumed.
 
 ## Sources
 
