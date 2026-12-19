@@ -24,7 +24,7 @@ Any basis of $\operatorname{span}\{v_1,\ldots,v_r\}$ can serve as the columns of
 - [Weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
 - [Weighted scatter matrix](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-scatter.md)
 - [Positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
-- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-a-matrix/rank.md)
+- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 - [Inverse of a square matrix](../../../../LinearAlgebra/matrix-algebra/invertible-matrices/inv.md)
 - [Trace of a square matrix](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace.md)
 - [Basis of a vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
@@ -33,7 +33,7 @@ Any basis of $\operatorname{span}\{v_1,\ldots,v_r\}$ can serve as the columns of
 ## Proof depends on
 
 - [Simultaneous diagonalization by congruence](../../../../LinearAlgebra/bilinear-and-quadratic-forms/simultaneous-diagonalization-by-congruence/simultaneous-diagonalization-pos-def.md)
-- [Existence of the reduced QR factorization](../../../../LinearAlgebra/matrix-decompositions/qr-factorization/exists-qr.md)
+- [Existence of the reduced QR factorization](../../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/exists-qr.md)
 - [Trace of a product in either order](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-mul-comm.md)
 - [Ky Fan maximum principle (upper bound)](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/trace-le-sum-eigenvalues.md)
 - [Is Greatest trace](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/ky-fan-s-trace-maximum-principle/is-greatest-trace.md)

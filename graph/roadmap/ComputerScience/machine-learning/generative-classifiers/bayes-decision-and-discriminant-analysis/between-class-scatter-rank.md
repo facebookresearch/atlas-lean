@@ -12,7 +12,7 @@ has $\operatorname{rank}(S_B)\le K-1$. The class means need not be distinct.
 
 - [Weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
 - [Weighted scatter matrix](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-scatter.md)
-- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-a-matrix/rank.md)
+- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 
 ## Proof depends on
 
