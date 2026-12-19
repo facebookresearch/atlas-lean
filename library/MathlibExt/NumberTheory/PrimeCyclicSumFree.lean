@@ -24,9 +24,8 @@ return to the chosen class.
 
 ## References
 
-* I. Haviv and D. Levy, *Symmetric Complete Sum-free Sets in Cyclic Groups*,
-  [arXiv:1703.04118v2](https://arxiv.org/abs/1703.04118v2), §1, pp. 1–2, discussion immediately
-  before Theorem 1.1 and Theorem 1.1.
+* [I. Haviv and D. Levy, *Symmetric Complete Sum-free Sets in Cyclic Groups*
+  (§1, pp. 1–2, paragraph before Theorem 1.1 and Theorem 1.1)][havivLevy2017SymmetricV2]
 -/
 
 namespace MathlibExt.NumberTheory
@@ -38,11 +37,11 @@ open scoped Pointwise
 cardinality of a subset of $\mathbb Z/p\mathbb Z$ containing no solution to $x+y=z$ is
 $\lfloor(p+1)/3\rfloor$. The three elements need not be distinct.
 
-Source: I. Haviv and D. Levy, *Symmetric Complete Sum-free Sets in Cyclic Groups*,
-[arXiv:1703.04118v2](https://arxiv.org/abs/1703.04118v2), §1, pp. 1–2. The paragraph before
-Theorem 1.1 gives the Cauchy–Davenport upper bound for every prime $p$. Theorem 1.1 recalls
-Yap, Diananda–Yap and Rhemtulla–Street's classification for primes other than $3$; attainment
-for $p=3$ is proved here. -/
+Source: [I. Haviv and D. Levy, *Symmetric Complete Sum-free Sets in Cyclic Groups*
+(§1, pp. 1–2, paragraph before Theorem 1.1 and Theorem 1.1)][havivLevy2017SymmetricV2].
+The paragraph before Theorem 1.1 gives the Cauchy–Davenport upper bound for every prime $p$.
+Theorem 1.1 recalls Yap, Diananda–Yap and Rhemtulla–Street's classification for primes other
+than $3$; attainment for $p=3$ is proved here. -/
 public theorem isGreatest_sumFree_card_zmod (p : ℕ) (hp : p.Prime) :
     IsGreatest {k : ℕ | ∃ S : Finset (ZMod p), IsSumFreeSet (S : Set (ZMod p)) ∧ S.card = k}
       ((p + 1) / 3) := by
