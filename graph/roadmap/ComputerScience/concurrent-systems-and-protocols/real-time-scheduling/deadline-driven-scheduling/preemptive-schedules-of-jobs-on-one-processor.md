@@ -1,8 +1,8 @@
 # Preemptive schedules of jobs on one processor
 
-A *job* $J_j = (r_j, e_j, d_j)$ has a release time $r_j \ge 0$, an execution requirement $e_j \ge 0$ and an absolute deadline $d_j \ge r_j$, with the interpretation that it needs $e_j$ units of processor time within the interval $[r_j, d_j)$. Jobs are *independent*: they share no resource other than the processor and have no precedence constraints.
+A *job* $J = (r, e, d)$ has a release time $r \ge 0$, an execution requirement $e \ge 0$ and an absolute deadline $d \ge r$, all real numbers, with the interpretation that it needs $e$ units of processor time within the interval $[r, d)$; $e = 0$ and $d = r$ are allowed.
 
-A *preemptive schedule* of finitely many jobs $J_1, \dots, J_n$ on one processor is a measurable map $\sigma : [0, \infty) \to \{0, 1, \dots, n\}$, where $\sigma(t) = j \ge 1$ means that $J_j$ executes at time $t$ and $\sigma(t) = 0$ that the processor is idle, such that no job executes before its release: $\sigma(t) = j$ implies $t \ge r_j$. A job may be interrupted and resumed later at no cost. Job $J_j$ *completes* at the least time $C_j \ge r_j$ at which the Lebesgue measure of $\{t < C_j : \sigma(t) = j\}$ equals $e_j$; if there is no such time it never completes. At time $t$ a job is *active* if $r_j \le t$ and it has not completed by $t$. A schedule is *feasible* if every job completes by its deadline, $C_j \le d_j$, and a set of jobs is *feasible* if it has a feasible schedule.
+A *preemptive schedule* of finitely many independent jobs $J_1, \dots, J_n$, $J_j = (r_j, e_j, d_j)$, on one processor is a Lebesgue-measurable map $\sigma : \mathbb{R} \to \{0, 1, \dots, n\}$, where $\sigma(t) = j \ge 1$ means that $J_j$ executes at time $t$ and $\sigma(t) = 0$ that the processor is idle, such that no job executes before its release: $\sigma(t) = j \ge 1$ implies $t \ge r_j$. In particular the processor is idle at every negative time. A job may be interrupted and resumed later at no cost, and a schedule need not meet the deadlines or stop running a job once it has received its execution requirement.
 
 ## Sources
 

@@ -34,7 +34,7 @@ The transform is understood by truncating the $s$-integral and taking its limit 
 
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Expansion
 
