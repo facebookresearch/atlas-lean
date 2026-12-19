@@ -15,7 +15,8 @@ generations, so a pair coalesces at rate $1/2$ instead of $\beta^2 = 1/4$.
 
 ## Depends on
 
-- [Finite-N weak seed-bank ancestral chain with residual ages (bounded-support B)](finite-n-weak-seed-bank-ancestral-chain-with-res.md)
+- [Parent choice in the m-step seed-bank model](m-step-seed-bank-model.md)
+- [Configuration and ancestor count in the weak seed bank](weak-seed-bank-configuration.md)
 
 - [Generator of Kingman's block-counting process](../../ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
 - [Law of the driving step sequence of a Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
@@ -24,6 +25,8 @@ generations, so a pair coalesces at rate $1/2$ instead of $\beta^2 = 1/4$.
 
 ## Proof depends on
 
+- [Markov chain of weak seed-bank configurations](weak-seed-bank-configuration-chain.md)
+- [Multinomial relocation counts in the weak seed bank](weak-seed-bank-relocations.md)
 - [Mohle's separation-of-timescales lemma for finite Markov chains](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Stationary averaging of the pair landing probability in the weak seed-bank model](stationary-averaging-of-the-pair-landing-probabi.md)
 

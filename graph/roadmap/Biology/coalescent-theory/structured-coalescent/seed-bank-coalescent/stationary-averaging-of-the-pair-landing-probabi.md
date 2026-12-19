@@ -1,7 +1,7 @@
 # Stationary averaging of the pair collision probability in the weak seed-bank model
 
 Let $B$ be a random variable on $\{1, \dots, m\}$ with $b_j = \mathbb P(B = j)$, $b_m > 0$ and
-$\gcd \{ j : b_j > 0 \} = 1$, and consider the [ancestral process of the weak seed-bank model](finite-n-weak-seed-bank-ancestral-chain-with-res.md)
+$\gcd \{ j : b_j > 0 \} = 1$, and consider the [space-time urn for the weak seed bank](weak-seed-bank-urn.md)
 with $N \ge 1$ individuals per generation, in which a line of residual age $0$ is relocated $B$
 generations back to a uniform position and merges with any line it lands on.
 
@@ -34,7 +34,12 @@ the chain is periodic and the averaging does not describe two lines started in t
 
 ## Depends on
 
-- [Ancestral process of the weak seed-bank model](finite-n-weak-seed-bank-ancestral-chain-with-res.md)
+- [Space-time urn for the weak seed bank](weak-seed-bank-urn.md)
+- [Configuration and ancestor count in the weak seed bank](weak-seed-bank-configuration.md)
+
+## Proof depends on
+
+- [Multinomial relocation counts in the weak seed bank](weak-seed-bank-relocations.md)
 
 ## Sources
 
