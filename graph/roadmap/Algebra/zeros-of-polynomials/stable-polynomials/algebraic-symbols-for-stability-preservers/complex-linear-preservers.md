@@ -27,10 +27,14 @@ The first alternative includes the zero map: one may take $\ell=0$ and $P=1$. Th
 
 - Borcea–Brändén, Lemmas 2.1–2.2 (pp. 9–10), Proposition 2.4 and Lemma 2.5 (p. 11): the multiaffine symbol criterion and its passage to higher degrees by polarization. The authors give the Lieb–Sokal input in Lemma 2.1 and the Grace–Walsh–Szegő coincidence theorem as Theorem 2.3.
 - Borcea–Brändén, Lemmas 3.1 and 3.2(ii), pp. 12–13: perturbation of the translated product and the dimension bound on a complex space all of whose nonzero members are stable.
+- [A stable algebraic symbol suffices for multiaffine inputs](multiaffine-symbol-sufficiency.md)
+- [Algebraic symbols commute with operator polarization](symbol-of-polarized-operator.md)
+- [Small perturbations of a translated product preserve stability](translated-product-perturbation.md)
+- [Dimension bound for complex spaces of stable polynomials](complex-stable-subspace-dimension.md)
 
 ## Expansion
 
-Formalize the coefficientwise action defining $G_T$, then the equivalence of Theorem 1.1, arXiv:0809.0401v3, p. 4. Allow individual degree bounds to be zero and keep zero outputs distinct from stable symbols.
+The multiaffine symbol criterion and the polarization identity reduce sufficiency to the multiaffine case. For necessity, perturbing a translated product that the map sends to zero forces every nonzero image to be stable, and the dimension bound then gives the rank-at-most-one alternative. Formalize the coefficientwise symbol, supply the Lieb–Sokal and Hurwitz steps in the multiaffine argument and the stability of polarization and diagonal projection, and assemble the equivalence with zero outputs kept distinct from stable symbols.
 
 ## Related results
 
