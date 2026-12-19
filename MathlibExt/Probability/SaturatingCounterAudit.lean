@@ -26,9 +26,12 @@ namespace MathlibExt.Probability.SaturatingCounterAudit
 open Finset Filter Topology
 
 /-- **Histogram of a counter which sometimes reports one tick too few.**
-Zero always reports zero. A true count $k+1$ reports itself with probability $p_k$ and
-otherwise reports $k$. Thus the bottom bin mixes genuine zeros and undercounted ones;
-there is no negative output to distinguish them. The formula also acts on signed changes.
+For all real sequences $p$ and $w$, the sequence `display p w` is given by
+$\mathrm{display}(p,w)_0 = w_0 + (1 - p_0)\,w_1$ and
+$\mathrm{display}(p,w)_{k+1} = p_k\,w_{k+1} + (1 - p_{k+1})\,w_{k+2}$.
+When every $p_k$ lies in $[0, 1]$ and $w$ is a law of the true count, this is the law of the
+report: zero always reports zero, and a true count $k+1$ reports itself with probability $p_k$
+and otherwise reports $k$. The same formula applies to signed changes $w$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan describes comparing finite laws by event probabilities.
@@ -38,14 +41,17 @@ def display (p w : ℕ → ℝ) : ℕ → ℝ
   | k+1 => p k*w (k+1)+(1-p (k+1))*w (k+2)
 
 /-- **Signed invisible count profile fixed by a unit perturbation at zero.**
-Start a signed change with value one at zero and cancel it using count one. At each
-subsequent report bin, only the next count is still free, so there is one continuation.
-All retention probabilities must lie strictly between zero and one for this interpretation.
-The resulting sequence need not be summable and is not itself a probability law.
+For every real sequence $p$, the sequence $d = $ `profile p` is given by $d_0 = 1$,
+$d_1 = -1/(1 - p_0)$ and $d_{k+2} = -p_k\,d_{k+1}/(1 - p_{k+1})$, where division by zero
+gives zero. So if $k$ is the first index with $p_k = 1$, then $d_j = 0$ for every $j > k$.
+When $p_k \ne 1$ for every $k$, each new entry is the unique value that makes the
+corresponding bin of `display p d` vanish, starting from the value one at zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan discusses distinguishing distributions by tests. The
 infinite invisible profile of this saturating counter is defined here. -/
+-- For interior `p` the profile need not be summable (for `p ≡ 1/2` its entries are `±2`),
+-- and then it is not a probability law.
 noncomputable def profile (p : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1
   | 1 => -1/(1-p 0)
@@ -96,15 +102,14 @@ private theorem zeroSum (p : ℕ → ℝ) (ok : ∀ i, 0 < p i ∧ p i < 1) (s :
   apply (tendsto_nhds_unique limit (small.congr (fun n ↦ (eq n).symm))) ▸ s.hasSum
 
 /-- **One signed series decides whether an extra mean audit resolves a saturating count.**
-For a counter with strictly interior, count-dependent retention probabilities, suppose a
-second instrument also gives the mean of a known real score of the true count. Compare
-probability laws for which that mean is absolutely integrable. Two *disjointly supported*
-laws can agree at every reported bin and at the extra audit exactly when the unit invisible
-profile is summable and its score-weighted series sums to zero. Moreover if even two
-different laws give the same data, such a disjoint pair exists, possibly at a different
-shared histogram. The underlying populations can therefore have no mass in common.
-No uniform distance from zero or one is required of the retention sequence beyond the
-stated pointwise conditions, and the supplementary score may itself be unbounded.
+Assume $0 < p_i < 1$ for every $i$ and let $c$ be a real score of the true count. Call
+$x, y$ a fitting pair when both are probability laws on ℕ (nonnegative entries summing to
+one), `display p x = display p y`, and the series $\sum_i c_i x_i$ and $\sum_i c_i y_i$
+converge absolutely to a common value. Two different laws form a fitting pair exactly when
+the unit invisible profile `profile p` is absolutely summable and its score-weighted series
+$\sum_i c_i\,\mathrm{profile}(p)_i$ converges absolutely to zero. Moreover, whenever two
+different laws form a fitting pair, two disjointly supported laws ($x_i y_i = 0$ for every
+$i$) do too, possibly with a different shared histogram.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169. Vadhan defines statistical difference using event probabilities.
