@@ -14,7 +14,7 @@ where $\#(e) = |N(u) \cap N(v)|$ is the number of triangles containing $e$ (Sama
 
 ## Depends on
 
-- [Weighted Laplacian of a multigraph](../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
+None.
 
 ## Proof depends on
 
