@@ -1,24 +1,29 @@
 # Supermodular upper bound on infections under edge deletion in the discrete-time networked SIR model
 
-The discrete-time mean-field networked SIR (D-SIR) model on $n$ nodes evolves the infection and removal probabilities $\mathbf{x}(t), \mathbf{r}(t) \in [0,1]^n$ by
+The discrete-time mean-field networked SIR (D-SIR) model on a nonempty set of $n$ nodes evolves the infection and removal probabilities $\mathbf{x}(t), \mathbf{r}(t)$ [step by step](../../step.md), along a [trajectory](../../trajectory.md), by
 
 $$
 \mathbf{x}(t+1) = \mathbf{x}(t) + (I - X(t) - R(t))\,B\,\mathbf{x}(t) - D\,\mathbf{x}(t), \qquad \mathbf{r}(t+1) = \mathbf{r}(t) + D\,\mathbf{x}(t),
 $$
 
-where $B = (B_{ij})$ holds the infection rates of edges $(j,i)$, $D = \operatorname{diag}(D_i)$ the healing rates, and $X(t) = \operatorname{diag}(\mathbf{x}(t))$, $R(t) = \operatorname{diag}(\mathbf{r}(t))$. Assume $D_i < 1$ and $\sum_j B_{ij} < 1$. For a set $P$ of deleted edges, let $B_{-P}$ set $B_{ij} = 0$ for $(j,i) \in P$, let $M_{-P} = I - D + (I - X(0) - R(0))B_{-P}$, and let $\sigma(P) = \|\mathbf{m}^* - \mathbf{m}(0)\|_1$ be the number of new infections, where $\mathbf{m} = \mathbf{x} + \mathbf{r}$ and $m^*_i = \sup_t m_i(t)$.
+where $B = (B_{ij})$ holds the infection rates of edges $(j,i)$, from node $j$ to node $i$, $D = \operatorname{diag}(D_i)$ the healing rates, and $X(t) = \operatorname{diag}(\mathbf{x}(t))$, $R(t) = \operatorname{diag}(\mathbf{r}(t))$. Assume the parameters are [feasible](../../is-feasible.md): $B_{ij} \ge 0$ and $\sum_j B_{ij} \le 1$, $0 \le D_i \le 1$, $x_i(0) \ge 0$, $r_i(0) \ge 0$ and $x_i(0) + r_i(0) \le 1$ for all $i, j$. For a set $P$ of deleted edges, let [$B_{-P}$](../../delete-edges.md) set $B_{ij} = 0$ for $(j,i) \in P$, let [$M_{-P} = I - D + (I - X(0) - R(0))B_{-P}$](../../transition-matrix.md), and let $\sigma(P) = \|\mathbf{m}^* - \mathbf{m}(0)\|_1$ be the [number of new infections](../../new-infections.md) of the model with rates $B_{-P}$ started at $(\mathbf{x}(0), \mathbf{r}(0))$, where $\mathbf{m} = \mathbf{x} + \mathbf{r}$ and $m^*_i = \sup_t m_i(t)$. Write $\|\cdot\|_\infty$ for the maximum absolute row sum of a matrix and the maximum absolute entry of a vector.
 
-**Theorem.** Let $Q$ be a candidate set of deletable edges and suppose $\|M_{-P}\|_\infty < 1$ for all $P \subseteq Q$, where $\|\cdot\|_\infty$ is the maximum absolute row sum. Then
+**Theorem.** Let $Q$ be a set of edges.
 
-$$
-\sigma(P) \le \hat\sigma(P) = \mathbf{1}^\top (M_{-P} + D - I)(I - M_{-P})^{-1}\,\mathbf{x}(0),
-$$
+1. Suppose $\|M_{-P}\|_\infty < 1$ for all $P \subseteq Q$. Then for every $P \subseteq Q$,
 
-and $\hat\sigma$ is a monotone (non-increasing) supermodular function of $P \subseteq Q$. The norm condition holds whenever there is $\epsilon > 0$ with $(1 - x_i(0) - r_i(0)) \sum_j B_{ij} \le D_i - \epsilon$ for all $i$; then $\|M_{-P}\|_\infty \le 1 - \epsilon$ (the source states this for the spectral norm via Gershgorin's theorem, which bounds eigenvalues but not the spectral norm: with $n = 6$, $D_i = 1/2$, $\mathbf{x}(0) = \mathbf{r}(0) = 0$, $B_{i1} = 0.45$ for $i \ge 2$ and all other $B_{ij} = 0$, the hypothesis holds with $\epsilon = 0.05$ while $\|M_{-\emptyset}e_1\|_2 = \sqrt{0.25 + 5\cdot0.2025} > 1$), $\hat{\mathbf{x}} = 0$ is the unique equilibrium and the system is exponentially stable.
+    $$
+    \sigma(P) \le \hat\sigma(P) = \mathbf{1}^\top (M_{-P} + D - I)(I - M_{-P})^{-1}\,\mathbf{x}(0),
+    $$
 
-## Expansion
+    and the [bound](../../infection-bound.md) $\hat\sigma$ is non-increasing and [supermodular on the subsets of $Q$](../../../../../../ComputerScience/greedy-algorithms-and-matroids/submodular-maximization-and-oracle-complexity/is-supermodular-on.md): $\hat\sigma(P_2) - \hat\sigma(P_2 \cup \{e\}) \le \hat\sigma(P_1) - \hat\sigma(P_1 \cup \{e\})$ whenever $P_1 \subseteq P_2 \subseteq Q$ and $e \in Q \setminus P_2$.
+2. Suppose there is $\epsilon > 0$ with $(1 - x_i(0) - r_i(0)) \sum_j B_{ij} \le D_i - \epsilon$ for all $i$. Then for every set $P$ of edges, $\|M_{-P}\|_\infty \le 1 - \epsilon$, so the hypothesis of item 1 holds for every $Q$; a state $(\mathbf{x}, \mathbf{r})$ is an equilibrium of the model with rates $B_{-P}$ exactly when $\mathbf{x} = 0$; and $\|\mathbf{x}(t)\|_\infty \le (1 - \epsilon)^t \|\mathbf{x}(0)\|_\infty$ for every $t \ge 0$ along the trajectory of that model from $(\mathbf{x}(0), \mathbf{r}(0))$.
 
-Since susceptible fractions only decrease, $\mathbf{x}(t+1) \le M_{-P}\,\mathbf{x}(t)$ entrywise, so the total infection mass is dominated by the Neumann series $\sum_t M_{-P}^t \mathbf{x}(0) = (I - M_{-P})^{-1}\mathbf{x}(0)$, and the new infections per step are $(M_{-P} + D - I)\mathbf{x}(t)$. Deleting edges lowers entries of $M_{-P}$, and each entry of the Neumann series is a sum of products of entries, which gives supermodularity. Minimizing a supermodular surrogate under a cardinality constraint admits greedy algorithms with approximation guarantees, whereas exact minimization of $\sigma$ is NP-hard.
+## Remarks
+
+The source's claims beyond the statement above. After the norm bound of item 2, Yi, Shan, Paré and Johansson state: "Moreover, under this condition, $\hat{x} = 0$ is the unique equilibrium and the system is exponentially stable." (arXiv:2011.11087v1, Section 5, Theorem 5.3).
+
+On the greedy algorithm built on $\hat\sigma$: "The algorithm takes as input the function $\hat\sigma(P)$, the contact graph $G$, initial states of nodes, a candidate set $Q$, and an integer $k$. The algorithm returns a set $P$ such that $\hat\sigma(\emptyset) - \hat\sigma(P) \ge (1 - 1/e)(\hat\sigma(\emptyset) - \hat\sigma(P^*))$, where $P^*$ is the optimal solution for $\sigma(P)$." (arXiv:2011.11087v1, Section 5, after Theorem 5.1, describing its Algorithm 1).
 
 ## Sources
 
