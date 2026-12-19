@@ -6,6 +6,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Entropy, dimension and Lyapunov exponents](entropy-dimension-and-lyapunov-exponents/README.md)
 - [Kolmogorov–Arnold–Moser theorem](kolmogorov-arnold-moser-theorem/README.md)
 - [LaSalle's invariance principle](lasalle-s-invariance-principle/README.md)
+- [Limit sets with varying initial points](limit-sets-with-varying-initial-points/README.md)
 - [Nonlinear dynamics and chaos: from equilibria to the logistic map](logistic-map-bifurcation/README.md)
 - [Period functions and limit cycles of planar systems](period-functions-and-limit-cycles-of-planar-syst/README.md)
 - [Polynomial networks and deficiency](polynomial-networks-and-deficiency/README.md)
@@ -32,4 +33,3 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 ## The fold of the zeros of a one-parameter family
 
 - [Fold of the zeros of a one-parameter family](saddle-node-zeros.md)
-- [Limit sets with varying initial points](limit-sets-with-varying-initial-points/README.md)

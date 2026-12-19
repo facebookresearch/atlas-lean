@@ -26,4 +26,4 @@ Attach a proof of the two inclusions in Teschl’s stated formula (8.4), §8.1, 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.1, pp. 229–230, (8.2)–(8.5) and the description of the connecting orbits after (8.5).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140 (2012), author’s preliminary version, §8.1, pp. 229–230, (8.2)–(8.5) and the description of the connecting orbits after (8.5).

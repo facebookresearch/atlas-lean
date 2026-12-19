@@ -30,4 +30,4 @@ Attach a scalar sign-and-trapping proof on the intervals separated by $-1,0,1$. 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.1, pp. 229–230, (8.3), (8.5), and pp. 231, 233, the half-plane basins of the two endpoint equilibria.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=241), AMS Graduate Studies in Mathematics 140 (2012), author’s preliminary version, §8.1, pp. 229–230, (8.3), (8.5), and pp. 231, 233, the half-plane basins of the two endpoint equilibria.

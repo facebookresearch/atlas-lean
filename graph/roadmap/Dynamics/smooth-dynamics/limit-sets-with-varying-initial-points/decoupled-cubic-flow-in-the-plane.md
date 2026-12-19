@@ -15,4 +15,4 @@ Write $\Phi(t,(a,b))$ for the position at forward time $t$ of the solution start
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=240), AMS Graduate Studies in Mathematics 140, author’s preliminary version, §8.1, p. 229, example (8.3) preceding the setwise limit calculation.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=240), AMS Graduate Studies in Mathematics 140 (2012), author’s preliminary version, §8.1, p. 229, example (8.3) preceding the setwise limit calculation.
