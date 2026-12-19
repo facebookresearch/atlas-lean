@@ -25,7 +25,7 @@ The operator norm uses the inherited Hilbert norm, and $\|Q\|_{S_p}^p=\sum_i s_i
 ## Proof depends on
 
 - The [uniform weighted Schatten moment bound](uniform-weighted-schatten-moment-bound.md), which supplies $W$, $p_*$ and $p_d$ with $D_\mu^{3/4}\le W(\mu)$ and $W(\mu)\|Q_{d,\mu}\|_{S_{p_d}}^{p_d}\le1$ for every $d\ge1$ and every $\mu$ of size $2^d$.
-- The [spectral norm is the largest singular value](../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md), so $\|Q\|_{\mathrm{op}}=s_1(Q)$ for the operator $Q$ on a finite-dimensional Hilbert space. For every real $p>0$ this gives $\|Q\|_{\mathrm{op}}^p=s_1(Q)^p\le\sum_i s_i(Q)^p=\|Q\|_{S_p}^p$, because all the terms are nonnegative. At $p=p_d$ this gives $\|Q_{d,\mu}\|_{\mathrm{op}}^{p_d}\le W(\mu)^{-1}\le D_\mu^{-3/4}$, that is, $\|Q_{d,\mu}\|_{\mathrm{op}}\le D_\mu^{-3/(4p_d)}$.
+- The [spectral norm is the largest singular value](../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md), so $\|Q\|_{\mathrm{op}}=s_1(Q)$ for the operator $Q$ on a finite-dimensional Hilbert space. For every real $p>0$ this gives $\|Q\|_{\mathrm{op}}^p=s_1(Q)^p\le\sum_i s_i(Q)^p=\|Q\|_{S_p}^p$, because all the terms are nonnegative. At $p=p_d$ this gives $\|Q_{d,\mu}\|_{\mathrm{op}}^{p_d}\le W(\mu)^{-1}\le D_\mu^{-3/4}$, that is, $\|Q_{d,\mu}\|_{\mathrm{op}}\le D_\mu^{-3/(4p_d)}$.
 - The [decay exponent comparison](thorp-sweep-decay-exponent-comparison.md), applied with $D=D_\mu\ge1$, $p=p_d$ and $q=p_*$, which gives $D_\mu^{-3/(4p_d)}\le D_\mu^{-3/(4p_*)}$.
 
 ## Sources
