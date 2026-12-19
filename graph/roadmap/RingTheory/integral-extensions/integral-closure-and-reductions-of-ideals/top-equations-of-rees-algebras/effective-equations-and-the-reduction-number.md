@@ -19,12 +19,13 @@ $$
 Q=Q_{\langle r\rangle}+\left(Y^{r+1}-\sum_{i=1}^s X_i F_i\right).
 $$
 
-Thus one additional equation suffices in degree $r+1$, and equations of degree at most $r$ alone do not generate $Q$. The polynomial representing that additional equation need not be unique.
+Thus one additional equation suffices in degree $r+1$, and equations of degree at most $r$ alone do not generate $Q$.
 
 ## Depends on
 
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) specifies the single maximal ideal $\mathfrak m$; the [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) hypothesis is on $R$ itself.
 - [Regular sequence on a module](../../../local-rings/regular-sequence.md) applies first to $R$ over itself and then to $G$ over itself; the degree-one classes in the second sequence belong to the [Associated Graded Module Piece](../../../../Algebra/graded-structures/associated-graded-module-pieces-and-first-order/associated-graded-module-piece.md) for $M=R$ and degree one.
+- [Adic Associated Graded](../../../not-yet-classified/adic-associated-graded/adic-associated-graded.md) is the ring $G$ of $I$, with the multiplication of classes that the second regularity hypothesis uses; each initial form $x_i^*$ is the [Adic Symbol](../../../not-yet-classified/adic-associated-graded/adic-symbol.md) of $x_i$ in degree one, its class modulo $I^2$.
 - [Testing integral dependence over an ideal in its Rees algebra](../rees-criterion.md) describes $R[It]$ inside $R[t]$; here its degree-one generators define the polynomial presentation, without using the integral-dependence test.
 - [Colon of two ideals](../../../commutative-rings/operations-on-ideals/colon-ideal.md) includes the element convention: $(A:y^j)$ consists of $c\in R$ for which $cy^j\in A$. [Reduction of an ideal](../reduction.md) supplies the equality of powers used only in the second assertion.
 
