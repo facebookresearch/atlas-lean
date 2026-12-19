@@ -16,3 +16,4 @@ Periodic honeycomb and kagome one-particle operators, their band eigenvalues and
 - [Kagome nearest-neighbour tight-binding model](kagome-tight-binding.md)
 - [Kagome nearest-neighbour tight-binding model](kagome-nearest-neighbour-tight-binding-model.md)
 - [Kagome flat band](kagome-flat-band.md)
+- [Fourier norm identity on the honeycomb reciprocal torus](honeycomb-cell-fourier-norm.md)
