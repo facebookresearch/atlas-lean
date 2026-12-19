@@ -17,6 +17,8 @@ A permutation character records how many points each group element fixes. Its in
 
 - [Double transitivity and the deleted permutation character](double-transitivity-and-the-deleted-permutation-character.md)
 - [Decomposition of the natural permutation representation of the symmetric group](natural-permutation-representation-of-the-symmetric-group.md)
+- [Multiple transitivity of the alternating group](alternating-group-on-ordered-tuples.md)
+- [Transitivity passes to shorter tuples](transitivity-passes-to-shorter-tuples.md)
 - [Restriction of the standard representation to the alternating group](standard-representation-restricted-to-the-alternating-group.md)
 
 ## Related pages
