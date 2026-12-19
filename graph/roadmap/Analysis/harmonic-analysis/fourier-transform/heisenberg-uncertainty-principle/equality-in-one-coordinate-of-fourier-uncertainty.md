@@ -29,6 +29,16 @@ For $n=1$, $g$ is a constant. For $n>1$ the transverse profile need not be Gauss
 
 - [Minimum uncertainty and free spreading of a Gaussian packet](../../../../Physics/quantum-theory-and-statistics/uncertainty-and-exchange/minimum-uncertainty-and-free-gaussian-spreading.md): in one spatial dimension there is no transverse factor; this page also follows the packet in time.
 
+## Expansion
+
+A good expansion links:
+
+- a page defining the Schwartz space of complex functions on $\mathbb R^n$;
+- a page for the Fourier transform of a partial derivative of a Schwartz function, $\widehat{\partial_j h}(p)=ip_j\widehat h(p)$, in the convention above;
+- a page solving the first-order equation $\partial_sf=(ib-c(s-a))f$ in one coordinate, with the solution's transverse factor;
+- a page for the inequality above on $\mathbb R^n$ in this convention (Teschl, Theorem 7.11, (7.18), printed p. 193), extending [Heisenberg's uncertainty principle in Fourier form](heisenberg-uncertainty-fourier.md);
+- [Integration-by-parts identity for Heisenberg's inequality](schwartz-integral-sq-eq-neg-two-mul.md) and [The Gaussian is a Schwartz function](../../../distributions/schwartz-space/gaussian-mem-schwartz.md).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=205), AMS Graduate Studies in Mathematics 157 (2014), §7.1: the Fourier conventions (7.3)–(7.4), pp. 187–188, and the inequality, Theorem 7.11, (7.18), printed p. 193. The main result, the classification of the equality cases, is derived here.
