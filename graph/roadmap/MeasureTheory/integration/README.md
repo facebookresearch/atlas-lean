@@ -20,6 +20,7 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Interval integrals](interval-integrals/README.md)
 - [Jensen's inequality for integrals](jensen-s-inequality-for-integrals/README.md)
 - [Products of measures with densities](products-of-measures-with-densities/README.md)
+- [Recovering functions from their set integrals](recovering-functions-from-their-set-integrals/README.md)
 - [Scheffé's lemma](scheff-s-lemma/README.md)
 - [Two-point mixtures and the signs of two means](two-point-mixtures-and-the-signs-of-two-means/README.md)
 - [Oriented interval integral](oriented-interval-integral.md)

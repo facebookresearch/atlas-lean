@@ -23,7 +23,7 @@ If moreover $K_t(\theta',\theta)\ge c_t\,\pi(\theta)$ for all $\theta$, all $\th
 ## Proof depends on
 
 - [SMC sampler: unbiasedness of the normalizing-constant estimator](smc-sampler-unbiasedness-of-the-normalizing-cons.md)
-- [Self-normalized importance sampling: ratio consistency, O(1/n) bias, effective sample size](self-normalized-importance-sampling-ratio-consis.md)
+- [Consistency of self-normalized importance sampling and the range of the effective sample size](self-normalized-importance-sampling-consistency.md)
 
 ## Expansion
 

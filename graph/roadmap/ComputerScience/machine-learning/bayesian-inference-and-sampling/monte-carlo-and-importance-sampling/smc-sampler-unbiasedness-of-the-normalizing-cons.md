@@ -16,7 +16,7 @@ satisfies $\mathbb E\,\widehat Z_T=Z_T/Z_0$ for every $N\ge1$. For $T=1$ this is
 
 ## Proof depends on
 
-- [Self-normalized importance sampling: ratio consistency, O(1/n) bias, effective sample size](self-normalized-importance-sampling-ratio-consis.md)
+- [Consistency of self-normalized importance sampling and the range of the effective sample size](self-normalized-importance-sampling-consistency.md)
 - [Change of measure for importance weights](integral-weight-mul.md)
 
 ## Expansion
