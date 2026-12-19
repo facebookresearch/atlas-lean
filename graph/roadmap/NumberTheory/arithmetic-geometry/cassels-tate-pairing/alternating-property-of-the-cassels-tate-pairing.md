@@ -26,6 +26,7 @@ $H^2(G_K, \bar K(X)^\times/\bar K^\times)$ is zero, and so is $\langle a, \varph
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
+- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
 - [Dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the homomorphism $\varphi_L$ (its item 2)
 
 ## Proof depends on

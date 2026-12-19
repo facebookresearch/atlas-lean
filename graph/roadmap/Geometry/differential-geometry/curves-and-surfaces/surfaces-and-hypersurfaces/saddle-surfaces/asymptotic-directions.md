@@ -14,13 +14,13 @@ In a sufficiently small neighbourhood of an interior point of negative Gaussian 
 
 ## Depends on
 
-- [Second fundamental form on tangent vectors to a regular level](../curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [Second fundamental form on tangent vectors to a regular level](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 - [A whole straight line in the graph case](../../../../affine-and-projective-geometry/doubly-ruled-surfaces/line-in-graph.md)
 
 ## Proof depends on
 
 - [Morse normal form at a nondegenerate critical point](../../../differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)
-- [The tangent affine minorant of a differentiable convex function](../../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [The tangent affine minorant of a differentiable convex function](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

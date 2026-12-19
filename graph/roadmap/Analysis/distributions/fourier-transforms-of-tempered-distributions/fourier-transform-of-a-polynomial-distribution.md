@@ -16,7 +16,7 @@ On $\mathbb R$ use the forward Fourier transform with phase $e^{-2\pi i x\xi}$ a
 ## Proof depends on
 
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Fourier transforms of point masses and plane waves](fourier-duality-between-point-masses-and-characters.md): in cycle frequency the point mass at zero transforms to the constant one.
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): inversion on Schwartz tests gives the inverse on distributions. Differentiating the point mass repeatedly corresponds to multiplication by powers of the frequency; inversion and linearity give the stated span for polynomials.
 

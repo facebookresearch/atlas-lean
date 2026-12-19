@@ -17,7 +17,7 @@ The distribution derivative acts on tests by $\langle\partial^\alpha T,\varphi\r
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): each derivative in $k$ of the Fourier kernel produces the corresponding coordinate factor in $x$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): each derivative in $k$ of the Fourier kernel produces the corresponding coordinate factor in $x$.
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): apply differentiation under the test integral to each Schwartz test; its polynomial multiples are integrable. Transposition transfers this test identity to the distributional derivative, and linearity combines the terms of $P$.
 
 ## Sources

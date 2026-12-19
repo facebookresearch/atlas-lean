@@ -1,6 +1,9 @@
 # Chemostat dynamics
 
 - [The chemostat vector field](vector-field.md)
+- [Single-species chemostat with unit yield](single-species-chemostat-with-unit-yield.md)
+- [Uniqueness of the single-species chemostat break-even concentration](uniqueness-of-the-single-species-chemostat-break-even-concentration.md)
+- [Single-species chemostat break-even concentration](single-species-chemostat-break-even-concentration.md)
 - [Washout is a steady state](vector-field-washout.md)
 - [Substrate equivalent of a chemostat state](substrate-equivalent.md)
 - [Rate of change of the substrate equivalent](has-deriv-within-at-substrate-equivalent.md)
@@ -8,6 +11,8 @@
 - [Interior steady state of the chemostat](interior-state.md)
 - [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md)
 - [Exponential attraction to chemostat washout above the critical dilution rate](exponential-attraction-to-chemostat-washout.md)
+- [Washout of the single-species chemostat](washout-of-the-single-species-chemostat.md)
+- [Convergence to the positive equilibrium of the single-species chemostat](convergence-of-the-single-species-chemostat.md)
 - [Global dynamics of the single-species chemostat](global-dynamics-of-the-single-species-chemostat.md)
 - [Competitive exclusion in the chemostat](competitive-exclusion-in-the-chemostat.md)
 

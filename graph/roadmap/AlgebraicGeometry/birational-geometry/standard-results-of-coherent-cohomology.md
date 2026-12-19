@@ -109,12 +109,12 @@ Project, Tags 0E8S, 0BDC and 0BDG).
 - [Finite morphisms are the proper locally quasi-finite morphisms](../schemes-and-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md),
   for the finiteness of a proper morphism with finite fibres, in the proof of the embedding
   criterion 7 (Stacks Project, Tag 0E8S)
-- [Tensoring with a flat module preserves exactness](../../RingTheory/modules/tensor-with-a-flat-module-preserves-exactness.md),
+- [Tensoring with a flat module preserves exactness](../../RingTheory/modules/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md),
   for the exactness of $- \otimes_A B$ for a flat $A$-algebra $B$, which gives $H^q(C^\bullet)
   \otimes_A B \cong H^q(C^\bullet \otimes_A B)$ for the Čech complex $C^\bullet$ of a quasi-coherent
   sheaf, as tensoring with $B$ preserves its cycles and boundaries, in flat base change in 2 (Stacks
   Project, Lemma 30.5.2, Tag 02KH)
-- [The Čech complex of a presheaf](../../CategoryTheory/sites-and-sheaves/cech-complex-of-a-presheaf.md),
+- [The Čech complex of a presheaf](../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/cech-complex-of-a-presheaf.md),
   for the construction of the Čech complex of a finite affine open covering in the separated case,
   where the intersections of the covering are affine; its comparison with the cohomology of a
   quasi-coherent sheaf (Stacks Project, Lemma 30.2.6) is a further step of flat base change in 2
