@@ -173,7 +173,7 @@ theorem submoduleFactorRowMap_square
       submoduleFactorRowMap h h₀ a aP aQ ≫ submoduleFactorRowMap h₀ h₁ g gP gQ := by
   rw [← submoduleFactorRowMap_comp h h' h₁ f b fP fQ bP bQ,
     ← submoduleFactorRowMap_comp h h₀ h₁ a g aP aQ gP gQ]
-  rw [hab]
+  simpa only [hab]
 
 end Square
 
