@@ -142,12 +142,12 @@ private theorem le_prod_apply (B : List Bool) :
 /-- A product `M_b P` of `M₀` or `M₁` with a matrix whose entries are nonnegative and whose diagonal
 entries are positive is not the identity, and it determines `b` and `P`. -/
 private theorem mul_eq_mul_iff {b c : Bool} {P Q : Matrix (Fin 2) (Fin 2) ℤ}
-    (hP0 : ∀ i j, 0 ≤ P i j) (hP1 : ∀ i, 1 ≤ P i i) (hQ0 : ∀ i j, 0 ≤ Q i j)
+    (hP0 : ∀ i j, 0 ≤ P i j) (hP1 : ∀ i, 1 ≤ P i i)
     (hQ1 : ∀ i, 1 ≤ Q i i) :
     (if b then M₁ else M₀) * P ≠ 1 ∧
       ((if b then M₁ else M₀) * P = (if c then M₁ else M₀) * Q ↔ b = c ∧ P = Q) := by
   have := hP0 0 1; have := hP0 1 0; have := hP1 0; have := hP1 1
-  have := hQ0 0 1; have := hQ0 1 0; have := hQ1 0; have := hQ1 1
+  have := hQ1 0; have := hQ1 1
   simp only [Ne, ← Matrix.ext_iff, Fin.forall_fin_two]
   cases b <;> cases c <;> simp [Matrix.mul_apply, Fin.sum_univ_two] <;> omega
 
@@ -161,14 +161,14 @@ private theorem prod_injective :
     | nil => rfl
     | cons c C =>
       obtain ⟨h0, h1⟩ := le_prod_apply C
-      exact absurd h.symm (mul_eq_mul_iff (c := c) h0 h1 h0 h1).1
+      exact absurd h.symm (mul_eq_mul_iff (c := c) h0 h1 h1).1
   | cons b B ih =>
     obtain ⟨hB0, hB1⟩ := le_prod_apply B
     cases C with
-    | nil => exact absurd h (mul_eq_mul_iff (c := b) hB0 hB1 hB0 hB1).1
+    | nil => exact absurd h (mul_eq_mul_iff (c := b) hB0 hB1 hB1).1
     | cons c C =>
-      obtain ⟨hC0, hC1⟩ := le_prod_apply C
-      obtain ⟨rfl, h'⟩ := ((mul_eq_mul_iff hB0 hB1 hC0 hC1).2).1 h
+      obtain ⟨_, hC1⟩ := le_prod_apply C
+      obtain ⟨rfl, h'⟩ := ((mul_eq_mul_iff hB0 hB1 hC1).2).1 h
       rw [ih h']
 
 /-- **Proposition 2.** For a weight matrix whose entries are `1, √2, √3, √5` in some order, the

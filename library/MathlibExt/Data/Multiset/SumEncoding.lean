@@ -268,7 +268,9 @@ private theorem exists_factor_of_injOn {α γ β : Type*}
   have heq : Classical.choose hex = x := hs hmem hx hseq
   simp only [heq]
 
-private theorem ratSum_cast {X : Type*} (f : X → ℚ) (M : Multiset X) :
+/-- Summing the real casts of a rational-valued function over a multiset is the cast
+of the rational sum. -/
+theorem sum_map_ratCast {X : Type*} (f : X → ℚ) (M : Multiset X) :
     (M.map (fun x => (f x : ℝ))).sum = (((M.map f).sum : ℚ) : ℝ) := by
   have hmm : M.map (fun x : X => (f x : ℝ)) =
       (M.map f).map Rat.cast := by
@@ -276,7 +278,9 @@ private theorem ratSum_cast {X : Type*} (f : X → ℚ) (M : Multiset X) :
     rfl
   rw [hmm, ← Rat.cast_multiset_sum]
 
-private theorem vec_sum_apply {X : Type*} {n : ℕ} (fs : X → ℝ)
+/-- If the `i`-th coordinate of `fv x` is `fs x` for every `x`, then the `i`-th coordinate
+of the sum of `fv` over a multiset is the sum of `fs`. -/
+theorem sum_map_apply_eq {X : Type*} {n : ℕ} (fs : X → ℝ)
     (fv : X → Fin n → ℝ) (M : Multiset X) (i : Fin n)
     (h : ∀ x, fv x i = fs x) :
     ((M.map fv).sum) i = (M.map fs).sum := by
@@ -364,7 +368,7 @@ theorem exists_sum_universal_bounded_multiset {X : Type u} [Countable X] (N : �
       (M.map (fun x => (fq x : ℝ))).sum) {M | M.card < N} := by
     intro M1 hM1 M2 hM2 heq
     simp only at heq
-    rw [ratSum_cast fq M1, ratSum_cast fq M2] at heq
+    rw [sum_map_ratCast fq M1, sum_map_ratCast fq M2] at heq
     have hq : (M1.map fq).sum = (M2.map fq).sum :=
       Rat.cast_injective heq
     have heq2 : (fun M : Multiset X => (M.map fq).sum) M1 =
@@ -401,8 +405,8 @@ theorem exists_vec_sum_universal_bounded_multiset {X : Type u} [Countable X]
         (fun x : X => fun _ : Fin n => fs x)).sum) i0 =
         ((M2.map (fun x : X => fun _ : Fin n => fs x)).sum) i0 :=
       congrArg (fun v => v i0) heq
-    rw [vec_sum_apply fs _ M1 i0 (fun x => rfl),
-      vec_sum_apply fs _ M2 i0 (fun x => rfl)] at heq0
+    rw [sum_map_apply_eq fs _ M1 i0 (fun x => rfl),
+      sum_map_apply_eq fs _ M2 i0 (fun x => rfl)] at heq0
     have heq2 : (fun M : Multiset X => (M.map fs).sum) M1 =
         (fun M : Multiset X => (M.map fs).sum) M2 := by
       simp only
@@ -413,7 +417,7 @@ theorem exists_vec_sum_universal_bounded_multiset {X : Type u} [Countable X]
   obtain ⟨φs, hφs⟩ := hsUniv g
   refine ⟨fun v => φs (v i0), fun M hm => ?_⟩
   simp only
-  rw [vec_sum_apply fs _ M i0 (fun x => rfl)]
+  rw [sum_map_apply_eq fs _ M i0 (fun x => rfl)]
   exact hφs M hm
 
 end Multiset
