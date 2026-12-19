@@ -3,7 +3,9 @@
 Let $K\subseteq\mathbb R^d$ be nonempty, bounded, closed and convex. Use the same regularizer $R$
 and step size $\eta>0$ for lazy online mirror descent and regularized follow-the-leader.
 For linear losses $f_s(x)=g_s^\top x$ with $g_s\in\mathbb R^d$, $1\le s\le T$, let $y_t$ be the
-auxiliary points of the lazy run, starting with $\nabla R(y_1)=0$.
+auxiliary points of the lazy run, starting with $\nabla R(y_1)=0$. Assume that the lazy run is
+defined: for $1\le t\le T$ there is a point $y_t$ in the domain of $R$ with
+$\nabla R(y_t)=-\eta\sum_{s=1}^{t-1}g_s$.
 
 The predictions agree in every round $1\le t\le T$:
 

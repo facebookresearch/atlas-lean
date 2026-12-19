@@ -7,7 +7,7 @@ $\|g_t\|_\infty=\max_i |g_t(i)|$.
 
 ## Expansion
 
-- Find a verified local-norm regret bound for agile online mirror descent, checking the constants and the order of the Bregman arguments in the proof of Theorem 5.6.
+- Find a verified local-norm regret bound for agile online mirror descent, stated for runs in which the chosen subgradients and the dual updates exist, checking the constants and the order of the Bregman arguments in the proof of Theorem 5.6.
 - Identify the projections of both entropy updates with the normalized exponential update of Algorithm 15, treating zero comparator coordinates separately from positive iterates.
 - State Corollary 5.7 for $T\ge 1$, $n\ge 2$ and $G_\infty>0$: for $\|g_t\|_\infty\le G_\infty$ and $\eta=\sqrt{\log n/(2T G_\infty^2)}$, the target regret bound is $2G_\infty\sqrt{2T\log n}$.
 

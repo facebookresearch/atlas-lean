@@ -3,7 +3,8 @@
 Let $K\subseteq\mathbb R^d$ be nonempty, bounded, closed and convex. Let $R$ be a strongly convex,
 smooth, twice differentiable regularizer on $K$. Run regularized follow-the-leader on the linearizations
 of bounded convex losses $f_1,\ldots,f_T:K\to\mathbb R$ with $T\ge 1$ and constant step size $\eta>0$.
-Write $g_t$ for the gradient or chosen subgradient at the decision $x_t$.
+Assume that each $f_t$ has a subgradient at the decision $x_t$, and write $g_t$ for the gradient or
+the chosen subgradient there.
 
 For each round there is a Taylor remainder point on the segment from $x_t$ to $x_{t+1}$ for
 $B_R(x_t\Vert x_{t+1})$. Use the local dual norm $\|\cdot\|_t^*$ at any such point.

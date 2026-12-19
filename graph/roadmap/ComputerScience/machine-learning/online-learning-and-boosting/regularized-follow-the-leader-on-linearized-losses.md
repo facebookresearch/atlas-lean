@@ -5,6 +5,7 @@ step size $\eta>0$. Regularized follow-the-leader (RFTL) starts at $x_1=\arg\min
 In round $t=1,\ldots,T$ it plays $x_t$, incurs $f_t(x_t)$ for the revealed bounded convex loss
 $f_t:K\to\mathbb R$, and uses $g_t=\nabla f_t(x_t)$. For a nondifferentiable loss the notation denotes
 a chosen subgradient, so $f_t(x)\ge f_t(x_t)+g_t^\top(x-x_t)$ for every $x\in K$.
+The run is defined only when $f_t$ has a subgradient at $x_t$ in every round; this is assumed.
 
 The input to the RFTL run is the sequence of linear forms $x\mapsto g_t^\top x$:
 

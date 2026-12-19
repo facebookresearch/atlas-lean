@@ -8,7 +8,9 @@ $$
 2B_R(x_t\Vert x_{t+1})=(x_t-x_{t+1})^\top \nabla^2 R(z_t)(x_t-x_{t+1}).
 $$
 
-If the decisions coincide, the segment consists of their common value. For the chosen point, put
+Such a point exists: the segment lies in $K$ by convexity, and Taylor's theorem with the Lagrange
+remainder applies to $R$ restricted to it. If the decisions coincide, the segment consists of their
+common value. For the chosen point, put
 $H_t=\nabla^2 R(z_t)$. The local norm and its dual, for $v,g\in\mathbb R^d$, are
 
 $$
@@ -27,8 +29,8 @@ $$
 
 ## Proof depends on
 
-None.
+- [Taylor's theorem with the Lagrange remainder](../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources
 
-- E. Hazan, *Introduction to Online Convex Optimization*, second edition, [author’s text, arXiv:1909.05207v3 (2023)](https://arxiv.org/pdf/1909.05207v3), §5.1, pp. 72–73, matrix norms and the convention following Definition 5.1.
+- E. Hazan, *Introduction to Online Convex Optimization*, second edition, [author’s text, arXiv:1909.05207v3 (2023)](https://arxiv.org/pdf/1909.05207v3), §5.1, pp. 72–73, matrix norms, the convention following Definition 5.1 and the Taylor expansion giving the point on the segment.

@@ -23,6 +23,11 @@ $$
 
 In both cases project $y_{t+1}$ to obtain $x_{t+1}$.
 
+A run is defined only when every required point exists: a point $y_1$ in the domain of $R$ with
+$\nabla R(y_1)=0$, a subgradient $g_t$ of $f_t$ at $x_t$ in every round, and in every update a point
+$y_{t+1}$ in the domain of $R$ at which $\nabla R$ takes the requested value. Only such runs are
+considered.
+
 ## Depends on
 
 - [Online convex optimization protocol and projected online gradient descent](online-convex-optimization-algorithms/online-convex-optimization-and-projected-ogd.md)

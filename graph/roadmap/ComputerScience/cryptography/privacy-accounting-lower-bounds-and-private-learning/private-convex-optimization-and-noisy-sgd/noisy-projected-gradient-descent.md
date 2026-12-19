@@ -18,6 +18,10 @@ $$
 
 Privacy: each step releases a gradient of $\ell_2$-sensitivity at most $2Ln$ plus Gaussian noise of variance $\sigma^2$ per coordinate, computed on one uniformly sampled example, so privacy amplification by subsampling and advanced composition over the $n^2$ steps give $(\varepsilon,\delta)$-differential privacy for the stated $\sigma$. Utility: $n\, g(w_t, z) + b_t$ is an unbiased estimate of a subgradient of $L(\cdot; S)$ at $w_t$ with second moment at most $n^2L^2 + d\sigma^2$, and the projected stochastic subgradient bound of Shamir and Zhang (Lemma 2.5 of the source) with $T = n^2$ steps gives the stated excess risk.
 
+## Expansion
+
+- The utility proof needs a page for the expected suboptimality of the last iterate of projected stochastic subgradient descent over a closed convex set of bounded diameter, with step sizes $c/\sqrt t$ and a second-moment bound on the subgradient estimates: O. Shamir and T. Zhang, *Stochastic Gradient Descent for Non-smooth Optimization: Convergence Results and Optimal Averaging Schemes*, ICML 2013, PMLR 28, [proceedings copy](https://proceedings.mlr.press/v28/shamir13.pdf), §2 (assumptions) and Theorem 2, p. 4; it is Lemma 2.5 of the source below. Add that page, link it under `## Proof depends on`, and then drop the `not_ready` mark.
+
 ## Depends on
 
 - [Private empirical risk minimization and private stochastic convex optimization](private-erm-and-sco.md)
@@ -27,7 +31,6 @@ Privacy: each step releases a gradient of $\ell_2$-sensitivity at most $2Ln$ plu
 - [Tight privacy amplification by subsampling](../shuffle-model-and-privacy-amplification/privacy-amplification-by-subsampling.md)
 - [Advanced composition](../../differential-privacy/differentially-private-pi-advanced.md)
 - [Online convex optimization protocol and projected online gradient descent](../../../machine-learning/online-learning-and-boosting/online-convex-optimization-algorithms/online-convex-optimization-and-projected-ogd.md) for the projection step.
-- The last-iterate estimate for projected stochastic gradient descent with a second-moment bound (Bassily, Smith and Thakurta, Lemma 2.5).
 
 ## Sources
 
