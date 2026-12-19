@@ -7,19 +7,34 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.Logic.Relation
-public import MathlibExt.LinearAlgebra.Matrix.MMatrix
+public import MathlibExt.LinearAlgebra.Matrix.KronReduction
 
-/-! # Kron reduction of the complex-graph Laplacian -/
+/-!
+# Kron reduction of the complex-graph Laplacian
+
+At a strictly positive species concentration `x`, the complex-graph Laplacian `L x` of a reaction
+network under enzyme kinetics is a column Laplacian: nonnegative diagonal, nonpositive
+off-diagonal entries and zero column sums, with the reaction edge `a → b` encoded by
+`L x b a < 0`. Split the complexes into retained ones `R` and eliminated ones `E`. When from every
+eliminated complex a path of reaction edges leads to a retained complex, the eliminated block of
+`L x` is invertible and its Schur complement is again a column Laplacian on the retained
+complexes (Kron reduction).
+
+## Main results
+
+* `WantedExt.Biology.KronReductionWanted.complexGraphLaplacian_kronReduction`: the Kron reduction
+  of `L x` at every strictly positive `x`, obtained from `Matrix.kronReduction_of_reach`.
+-/
 
 @[expose] public section
 
 namespace WantedExt.Biology.KronReductionWanted
 
-open scoped BigOperators
-
+-- The statement keeps `hdiag`, `[Fintype S]` and `[DecidableEq R]`, which the proof does not use:
+-- `Matrix.kronReduction_of_reach` gives the conclusion from `hoff`, `hcol` and `hescape` alone.
+set_option linter.unusedVariables false in
+set_option linter.unusedDecidableInType false in
+set_option linter.unusedFintypeInType false in
 /-- Kron reduction preserves the column Laplacian of a finite complex graph at every strictly
 positive species concentration. The finite types `S`, `R`, and `E` index species, retained
 complexes, and eliminated complexes respectively; `R ⊕ E` is the vertex partition. Here a column
@@ -41,7 +56,8 @@ https://doi.org/10.48550/arXiv.1212.2438. The source does not prove that the eli
 invertible: its Proposition 4.1 is stated for any subset of vertices, without the path condition
 `hescape`, and prints the diagonal entries of the Schur complement as positive and its off-diagonal
 entries as nonnegative. -/
-theorem_wanted complexGraphLaplacian_kronReduction
+@[nolint unusedArguments]
+theorem complexGraphLaplacian_kronReduction
     {S R E : Type*} [Fintype S] [Fintype R] [Fintype E]
     [DecidableEq R] [DecidableEq E]
     (L : (S → ℝ) → Matrix (R ⊕ E) (R ⊕ E) ℝ)
@@ -57,6 +73,10 @@ theorem_wanted complexGraphLaplacian_kronReduction
         (∀ i, 0 ≤ Lhat i i) ∧
         Lhat.IsZMatrix ∧
         (∀ j, ∑ i, Lhat i j = 0) ∧
-        Fintype.card R = Fintype.card (R ⊕ E) - Fintype.card E
+        Fintype.card R = Fintype.card (R ⊕ E) - Fintype.card E := by
+  intro x hx
+  obtain ⟨hM, hdiag', hZ, hsum⟩ :=
+    Matrix.kronReduction_of_reach (hoff x hx) (hcol x hx) (hescape x hx)
+  exact ⟨hM.isUnit, hdiag', hZ, hsum, by rw [Fintype.card_sum, Nat.add_sub_cancel]⟩
 
 end WantedExt.Biology.KronReductionWanted
