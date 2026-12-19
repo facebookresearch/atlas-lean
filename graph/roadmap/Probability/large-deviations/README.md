@@ -16,3 +16,5 @@ The general principles come first: an LDP transfers along continuous maps (the [
 - [Ben Arous–Guionnet large deviations](ben-arous-guionnet-large-deviations/README.md)
 - [Eyring–Kramers formula](eyring-kramers-formula/README.md)
 - [Multiscale large deviations and control-based importance sampling](multiscale-ldp-and-importance-sampling/README.md)
+- [Abstract and functional large deviation principles](abstract-and-functional-ldps/README.md)
+- [Sharp and moderate deviations](sharp-and-moderate-deviations/README.md)
