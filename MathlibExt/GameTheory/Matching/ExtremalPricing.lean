@@ -18,7 +18,8 @@ import Mathlib.Tactic
 /-!
 # Lowest and highest envy-free prices in a square assignment market
 
-**Envy-free prices have simultaneous extrema and realize a closed interval of rents.**
+**For nonnegative valuations, envy-free prices have simultaneous extrema and realize a closed
+interval of rents.**
 Each buyer receives one item. Prices and assigned net utilities must both be nonnegative;
 there is no fixed row sum or prescribed total rent. The feasible price set is closed under
 coordinatewise minimum, maximum and convex combination. Its least price vector has a zero
@@ -60,7 +61,8 @@ fixing the sum of prices or requiring a zero-priced item for every feasible vect
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Definition 17.2.1, p. 301, defines envy-freeness by
-perfect matching in the demand graph. This set uses the same demand and price floor. -/
+perfect matching in the demand graph; nonnegative prices follow the book's convention in
+Lemma 17.2.2, p. 301. -/
 def prices (V : I → I → ℝ) : Set (I → ℝ) := {p | ∃ M, Supports V p M}
 
 private theorem graph_closed [Finite I] : IsClosed
@@ -190,7 +192,7 @@ omit [Fintype I] in
 /-- **Feasible prices are closed under both pointwise lattice operations.**
 In any finite square real market take two nonnegative price vectors admitting individually
 rational demand matchings. Both their coordinatewise minimum and their coordinatewise
-maximum admit demand matchings. They can use the very same welfare-maximizing assignment.
+maximum admit demand matchings.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Lemma 17.2.4, pp. 301–302, states the two closure
@@ -219,9 +221,7 @@ theorem min_max_prices [Finite I] {V : I → I → ℝ} {p q : I → ℝ}
 omit [Fintype I] in
 /-- **Every convex interpolation of two feasible prices is feasible.**
 In a finite square real market, two feasible price vectors and nonnegative real weights
-summing to one produce a feasible weighted average. The same demand matching can support
-the whole segment; the nonnegative-price and nonnegative-assigned-surplus requirements
-also hold along the segment.
+summing to one produce a feasible weighted average.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, §17.3, pp. 304–305, invokes convexity and interpolates
@@ -297,8 +297,7 @@ theorem lowest_has_zero [Finite I] [Nonempty I] {V : I → I → ℝ} {lo : I �
 /-- **Extremizing the sum of prices characterizes each extremal vector.**
 In a finite square market with nonnegative real valuations, a feasible vector is least
 coordinatewise exactly when it minimizes total price, and greatest exactly when it
-maximizes total price. Thus summing coordinates introduces no tradeoff between items at
-either extremum, even though coordinates of other feasible price vectors can differ.
+maximizes total price.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Corollary 17.2.5(i), p. 302, identifies the lowest
