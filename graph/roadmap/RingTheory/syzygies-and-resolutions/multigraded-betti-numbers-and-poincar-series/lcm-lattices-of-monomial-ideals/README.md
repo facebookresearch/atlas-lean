@@ -4,6 +4,10 @@ The least common multiples of subsets of the minimal generators record the degre
 
 - [Multigraded Betti numbers from open intervals](open-intervals-and-betti-numbers.md)
 - [Relabeling a minimal resolution along an lcm-lattice map](relabeling-a-free-resolution.md)
+- [Relabeling a degree-zero map along an lcm-lattice map](relabeling-a-degree-zero-map.md)
+- [Relabeling respects composition and homogeneous changes of basis](relabeling-respects-composition.md)
+- [Relabeling the Taylor resolution](relabeling-the-taylor-resolution.md)
+- [Relabeling the Taylor splitting](relabeling-the-taylor-splitting.md)
 
 ## Sources
 
