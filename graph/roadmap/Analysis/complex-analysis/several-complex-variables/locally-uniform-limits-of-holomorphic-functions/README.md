@@ -6,3 +6,4 @@
 - [Weierstrass convergence theorem for derivatives](tendsto-locally-uniformly-on-fderiv.md)
 - [Analytic On Nhd of tendsto Locally Uniformly On](analytic-on-nhd-of-tendsto-locally-unifo.md)
 - [Cont Diff On of tendsto Locally Uniformly On](cont-diff-on-of-tendsto-locally-uniforml.md)
+- [Hurwitz’s nonvanishing alternative in several variables](hurwitz-limit-in-several-variables.md)
