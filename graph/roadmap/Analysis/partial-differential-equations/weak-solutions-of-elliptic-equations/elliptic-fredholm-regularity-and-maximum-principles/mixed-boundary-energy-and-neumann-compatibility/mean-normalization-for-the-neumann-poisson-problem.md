@@ -27,7 +27,7 @@ has a solution smooth up to the boundary if and only if $\int_D f\,dx+\int_{\par
 
 ## Expansion
 
-Attach boundary regularity identifying the weak mean-zero solution with the smooth-data Neumann solution; Theorem 7.1.2 states sufficiency on p. 250, but the preceding flux calculation proves only necessity.
+The [mean-zero Neumann Green representation](mean-zero-neumann-green-representation.md) shows why the constant-volume correction term drops out for an existing classical solution with zero spatial mean. To conclude smooth solvability from the variational argument, a Neumann boundary regularity result for smooth data is still needed.
 
 ## Sources
 
