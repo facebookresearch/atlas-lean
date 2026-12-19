@@ -12,6 +12,9 @@ The construction translates $\varphi$ into MSO, quantifies $P$ existentially in 
 
 - [Formulas of the modal μ-calculus](../mu-formula.md)
 - [Bisimulation](../../bisimulation/bisimulation.md)
+- [Craig interpolation property](craig-interpolation-property.md)
+- [Uniform interpolation property](uniform-interpolation-property.md)
+- [Existential bisimulation quantification over a propositional letter](existential-bisimulation-quantification-over-a-propositional-letter.md)
 
 ## Proof depends on
 
@@ -21,7 +24,8 @@ The construction translates $\varphi$ into MSO, quantifies $P$ existentially in 
 
 ## Expansion
 
-Separate pages are needed for Craig and uniform interpolation as properties of a logic, for bisimulation quantifiers, for the Lyndon theorem and for the PDL expressiveness result.
+
+The [Craig interpolation property](craig-interpolation-property.md) specifies the shared vocabulary, the [uniform interpolation property](uniform-interpolation-property.md) specifies the two extremal choices of interpolant, and [existential bisimulation quantification over a propositional letter](existential-bisimulation-quantification-over-a-propositional-letter.md) gives the model condition for forgetting a letter. Develop the ω-expansion argument that the MSO construction yields a strongest implicate, and treat omission of an action label separately. State the Lyndon positivity theorem and distinguish what bisimulation quantification expresses over basic modal logic from what it expresses over propositional dynamic logic (Bradfield and Stirling, §8.3, p. 25 of the authors’ copy).
 
 ## Sources
 
