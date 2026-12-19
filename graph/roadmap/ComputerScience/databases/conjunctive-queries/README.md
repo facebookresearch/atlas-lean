@@ -19,7 +19,7 @@
 - [Containment of conjunctive queries under inclusion dependencies is PSPACE-complete](cq-containment-under-inds-is-pspace-complete.md)
 - [Cores and minimization of conjunctive queries](cores-and-minimization/README.md)
 - [Bag containment of a Boolean UCQ in a Boolean CQ over non-trivial databases is undecidable](bag-containment-of-a-ucq-in-a-cq.md)
-- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
+- [Constant-factor bag containment](constant-factor-bag-containment/README.md)
 - [Bag containment of Boolean CQs up to any factor 1 + ε is undecidable](scaled-bag-containment-of-cqs.md)
 - [Bag containment with one inequality is undecidable](bag-containment-with-one-inequality.md)
 - [Conjunctive regular path queries](conjunctive-regular-path-queries/README.md)
