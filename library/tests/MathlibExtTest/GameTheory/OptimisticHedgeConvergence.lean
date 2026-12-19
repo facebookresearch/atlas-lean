@@ -120,8 +120,8 @@ example (h : (0 : ℝ) < 1 / 10) :
   · simpa using tendsto_pi_nhds.1 ((continuous_fst.tendsto _).comp hconv) 0
   · simpa using tendsto_pi_nhds.1 ((continuous_snd.tendsto _).comp hconv) 0
 
--- The retired wanted statement applies to matching pennies with costs in `[0, 1]`: some positive
--- threshold `η₀` bounds the step sizes for which it guarantees convergence.
+-- The proved wanted statement applies to matching pennies with costs in `[0, 1]` and gives a
+-- positive threshold `η₀`.
 example : ∃ η₀ : ℝ, 0 < η₀ :=
   have h := optimisticHedge_tendsto_of_unique (fun _ => 2) pennies penniesCost penniesCost_mem
     (fun s => by simp [penniesCost]) (fun s => by simp [penniesCost]) uniform uniform

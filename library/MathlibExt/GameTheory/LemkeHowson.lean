@@ -1449,6 +1449,19 @@ private theorem odd_ncard_of_pos (A B : M → N → ℝ) (hA : ∀ i j, 0 < A i 
 
 end Nash
 
+/-- **Expected payoff of the transposed matrix.** Let $M$ and $N$ be finite sets, let $C$ be a
+real matrix with rows indexed by $M$ and columns indexed by $N$, and let $x$ and $y$ be mixed
+strategies, that is probability vectors, on $M$ and on $N$. Then the expected payoff of the
+transpose $C^\top$, whose rows are indexed by $N$, at the pair $(y, x)$ equals the expected
+payoff of $C$ at $(x, y)$: $\sum_j \sum_i y_j C_{ij} x_i = \sum_i \sum_j x_i C_{ij} y_j$, with $i$
+ranging over $M$ and $j$ over $N$.
+
+Source: derived here. -/
+theorem bilinPayoff_swap (C : M → N → ℝ) (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) :
+    bilinPayoff (fun j i => C i j) y x = bilinPayoff C x y := by
+  rw [bilinPayoff_eq_left, bilinPayoff_eq_right]
+  exact sum_congr rfl fun j _ => congrArg _ (sum_congr rfl fun i _ => mul_comm _ _)
+
 section Shift
 
 /-- **Expected payoffs under a constant shift.** Adding `c` to every entry of a payoff matrix
@@ -1456,6 +1469,20 @@ adds `c` to the expected payoff at every pair of mixed strategies. -/
 lemma bilinPayoff_add_const (C : M → N → ℝ) (c : ℝ) (x : StdSimplex ℝ M)
     (y : StdSimplex ℝ N) : bilinPayoff (fun i j => C i j + c) x y = bilinPayoff C x y + c := by
   simp only [bilinPayoff, mul_add, add_mul, sum_add_distrib, ← mul_sum, ← sum_mul,
+    StdSimplex.total_of_fintype, mul_one, one_mul]
+
+/-- **Expected payoffs in a constant-sum game.** Let $M$ and $N$ be finite sets, let $c$ be a
+real number, and let $A$ and $B$ be real matrices with rows indexed by $M$ and columns indexed by
+$N$ such that $A_{ij} + B_{ij} = c$ for every row $i$ and every column $j$. Then for every mixed
+strategy $x$ on $M$ and every mixed strategy $y$ on $N$ (probability vectors on these sets), the
+expected payoff of $B$ at $(x, y)$ is $c$ minus that of $A$:
+$\sum_i \sum_j x_i B_{ij} y_j = c - \sum_i \sum_j x_i A_{ij} y_j$.
+
+Source: derived here. -/
+theorem bilinPayoff_eq_sub_of_add_eq {A B : M → N → ℝ} {c : ℝ} (hAB : ∀ i j, A i j + B i j = c)
+    (x : StdSimplex ℝ M) (y : StdSimplex ℝ N) : bilinPayoff B x y = c - bilinPayoff A x y := by
+  obtain rfl : B = fun i j => c - A i j := funext₂ fun i j => eq_sub_of_add_eq' (hAB i j)
+  simp only [bilinPayoff, mul_sub, sub_mul, sum_sub_distrib, ← mul_sum, ← sum_mul,
     StdSimplex.total_of_fintype, mul_one, one_mul]
 
 /-- **Constant shifts preserve Nash equilibria.** For real payoff matrices `A`, `B` and reals
