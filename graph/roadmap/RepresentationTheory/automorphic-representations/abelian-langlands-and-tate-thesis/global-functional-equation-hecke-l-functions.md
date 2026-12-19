@@ -30,7 +30,7 @@ Boundary conditions: the compactness of $K^\times \backslash \mathbb{A}_K^1$ gua
 - [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for additive duality of $\mathbb{A}_K$ and normalization $\mathrm{vol}(\mathbb{A}_K/K) = 1$
 - [Poisson summation formula for adeles](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-poisson-summation.md), for the adelic Poisson summation formula
 - [Meromorphic continuation of Hecke L-functions](../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/hecke-l-function-meromorphic-continuation.md), for the archimedean factors $L_\infty$ (built from $\Gamma_{\mathbb{R}}$ and $\Gamma_{\mathbb{C}}$) of the completed Hecke $L$-function
-- [Tate's local functional equation](../../../NumberTheory/zeta-l-functions/tate-local-functional-equation.md), for the archimedean local factors $\varepsilon(s, \chi_v, \psi_v)$
+- [Normalization of Tate's local $L$- and $\varepsilon$-factors](../../../NumberTheory/zeta-l-functions/normalization-of-tate-local-factors.md), for the archimedean local factors $\varepsilon(s, \chi_v, \psi_v)$
 
 ## Proof depends on
 
@@ -39,7 +39,7 @@ Boundary conditions: the compactness of $K^\times \backslash \mathbb{A}_K^1$ gua
 - [Global Tate zeta integral and Euler product factorization](global-tate-zeta-integral-and-euler-product.md), for factoring $Z(f, \chi, s)$ and $Z(\hat{f}, \chi^{-1}, 1-s)$
 - [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for dividing out local ratios $Z_v/L_v$ to deduce $\Lambda(s, \chi) = \varepsilon(s, \chi)\Lambda(1-s, \chi^{-1})$
 - [Unramified local Tate zeta computation](unramified-local-tate-zeta-computation.md), for $\varepsilon(s, \chi_v, \psi_v) = 1$ at almost all finite places
-- [Tate's local functional equation](../../../NumberTheory/zeta-l-functions/tate-local-functional-equation.md), for the archimedean local functional equation divided out in the proof
+- [Tate's local functional equation](../../../NumberTheory/zeta-l-functions/tate-equation-with-arbitrary-additive-haar-measure.md), for the archimedean local functional equation divided out in the proof
 
 ## Sources
 
