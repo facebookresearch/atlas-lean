@@ -1,7 +1,10 @@
 # Euler polygons and the Peano theorem
 
 - [Euler polygon of an initial value problem](euler-polygon.md)
-- [Arzelà–Ascoli for curves on a compact interval](arzela-ascoli-for-curves-on-a-compact-interval.md)
+- [Countable dense subsets of compact sets](countable-dense-subsets-of-compact-sets.md)
+- [A uniformly Cauchy diagonal subsequence of curves](uniformly-cauchy-diagonal-subsequence.md)
+- [Completeness of continuous maps for compact convergence](complete-continuous-maps-for-compact-convergence.md)
+- [Arzelà–Ascoli for curves on a compact interval](uniformly-convergent-subsequence-of-curves.md)
 - [Confinement and slope bound for Euler polygons](confinement-and-slope-bound-for-euler-polygons.md)
 - [Integral equation defect of an Euler polygon](integral-equation-defect-of-an-euler-polygon.md)
 - [Subsequential convergence of Euler polygons](subsequential-convergence-of-euler-polygons.md)

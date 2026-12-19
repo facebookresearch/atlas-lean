@@ -25,7 +25,7 @@ In particular, $x(a)=z$ and $x'(t)=f(t,x(t))$ on $I$, with the derivative taken 
 
 - [Confinement and slope bound for Euler polygons](confinement-and-slope-bound-for-euler-polygons.md)
 - [A family of functions with a common Lipschitz constant is uniformly equicontinuous](../../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/lipschitz-family-is-uniformly-equicontinuous.md)
-- [Arzelà–Ascoli for curves on a compact interval](arzela-ascoli-for-curves-on-a-compact-interval.md)
+- [Arzelà–Ascoli for curves on a compact interval](uniformly-convergent-subsequence-of-curves.md)
 - [Integral equation defect of an Euler polygon](integral-equation-defect-of-an-euler-polygon.md)
 
 ## Expansion
