@@ -3,7 +3,7 @@ what it leaves out."""
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -21,7 +21,6 @@ from ..markdown import (
     statement_and_notes,
     statement_code,
 )
-from ..readback import READBACKS_DIR
 from ..tex_macros import TEX_MACROS
 from . import _page_pool, mathjax
 from .chapters import _chapter_layout, _chapter_stretches
@@ -151,8 +150,7 @@ def _publication(
         for source in snapshot
         if _relative(source, blueprint).as_posix() not in written_over
         and (
-            _relative(source, blueprint).parts[:1] == (READBACKS_DIR,)
-            or _relative(source, blueprint).parts[0].casefold() == LINKS_DIR
+            _relative(source, blueprint).parts[0].casefold() == LINKS_DIR
             # MkDocs builds a page only from a suffix spelled in lower case, as .md.
             or (source.suffix not in PAGE_SUFFIXES and source.suffix.lower() not in _STATIC_SUFFIXES)
             or (source.suffix in PAGE_SUFFIXES and not _is_utf8(snapshot[source]))
@@ -324,8 +322,7 @@ def _publication(
 
     articles: dict[Path, str] = {}
     statements: dict[str, tuple[str, str]] = {}
-    # The captured bytes, the state the graph and any review disclosure
-    # describe once capture checks it.
+    # The captured bytes, the state the graph describes once capture checks it.
     pages = [
         (node_id, node, snapshot[node.path])
         for node_id, node in graph.nodes.items()
@@ -389,11 +386,6 @@ def _publication(
             and source.suffix.lower() not in _IMAGE_SUFFIXES
         ):
             linked[source] = _source_href(sources_base, relative.parts[1:])
-            continue
-        # Read-back cards are testimony about a statement, shown in its review
-        # panel under --review, never pages of their own.
-        if relative.parts[:1] == (READBACKS_DIR,):
-            omitted[source] = "review-testimony"
             continue
         # The graph has read atlas.json, and nothing on the site reads it. It may
         # name articles in unpublished folders, so it stays out of the site.
@@ -518,34 +510,3 @@ def _read_page(text: str) -> tuple[str, tuple[str, ...], tuple[str, ...]]:
     except RecursionError:
         finding = "the page nests lists deeper than the site's Markdown converter can read; flatten it"
         return published_page(text), (finding,), ()
-
-
-def _left_out(
-    cited: PurePosixPath,
-    written_over: Collection[str],
-    written_pages: Collection[str] = (),
-    *,
-    sources_linked: bool = False,
-    kept_over: Collection[str] = (),
-) -> bool:
-    """Whether the site leaves out the captured file at ``cited``, a path in
-    the blueprint as captured, as :func:`_publication` does: a file under
-    ``readbacks/`` or ``links/``, the atlas, a file render writes its own over (one of
-    ``written_over``, the :func:`_site_paths`), a page at the URL of one of
-    the ``written_pages``, such as ``dependencies/full.markdown``, a page left
-    out for another page at its name (one of ``kept_over``), or one that
-    is neither a page nor a file the site copies. With ``sources_linked``,
-    every file under ``sources/`` counts as published, on the site or at the
-    verified commit."""
-
-    if sources_linked and cited.parts[:1] == (SOURCES_DIR,):
-        return False
-    return (
-        cited.parts[:1] == (READBACKS_DIR,)
-        or cited.parts[0].casefold() == LINKS_DIR
-        or cited.as_posix().casefold() == "atlas.json"
-        or cited.as_posix() in written_over
-        or _page_url(cited.as_posix()) in written_pages
-        or cited.as_posix() in kept_over
-        or (cited.suffix not in PAGE_SUFFIXES and cited.suffix.lower() not in _STATIC_SUFFIXES)
-    )

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import json
+import os
+import signal
 from pathlib import Path
 
+import pytest
 
 from autoform_cli.__main__ import main
 from tests.facts_fixture import edit_annotated, write_annotated
@@ -304,3 +307,16 @@ def test_check_leaves_the_site_warnings_to_render(tmp_path: Path, capsys) -> Non
     edit_annotated(article, "---\n\n#", "lean: Demo.missing\n---\n\n#")
     assert main(["check", str(blueprint), "--lean-root", str(lean_root), "--no-site-warnings"]) == 1
     assert f"error: result: declaration not found in {lean_root}: Demo.missing" in capsys.readouterr().out
+
+
+@pytest.mark.skipif(os.name != "posix", reason="SIGCHLD is POSIX-specific")
+def test_cli_restores_the_default_sigchld_disposition() -> None:
+    # A launcher that ignores SIGCHLD would have the kernel reap every child,
+    # and Popen would report each exit status, failures included, as 0.
+    previous = signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+    try:
+        with pytest.raises(SystemExit):
+            main(["--help"])
+        assert signal.getsignal(signal.SIGCHLD) == signal.SIG_DFL
+    finally:
+        signal.signal(signal.SIGCHLD, previous)

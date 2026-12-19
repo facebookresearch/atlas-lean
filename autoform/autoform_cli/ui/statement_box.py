@@ -38,7 +38,6 @@ def _render_environment(
     links: Mapping[str, str],
     repo_root: Path,
     statements: dict[str, tuple[str, str]],
-    reviews: dict[str, str],
 ) -> tuple[str, int, list[str]]:
     node_status = statuses[node.id]
     caption = _declaration_label(node)
@@ -138,8 +137,7 @@ def _render_environment(
         "</h4>",
         *_search_names(node),
         *boxed(statement, STATEMENT_BOX),
-        # A review shows a card's Lean in its packet, after the read-back, so the Lean does not frame the testimony.
-        *(_lean_blocks(node, linker, links=links, formalizing=formalizing) if node.id not in reviews else []),
+        *_lean_blocks(node, linker, links=links, formalizing=formalizing),
     ]
     if remainder:
         lines.extend(boxed(remainder, NOTES_BOX))
@@ -147,8 +145,6 @@ def _render_environment(
         lines.append(meta)
     if dependencies:
         lines.append(dependencies)
-    if node.id in reviews:
-        lines.extend(["", reviews[node.id], ""])
     lines.append("</div>")
     return "\n".join(lines), linked, unresolved
 

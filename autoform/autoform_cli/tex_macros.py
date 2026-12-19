@@ -1,9 +1,6 @@
 """The vault's ``tex-macros.json``: the project macros the site's formulas may use.
 
-A blueprint data contract, not site code: review records the macros a
-statement uses as :func:`project_macros` keeps them, so changing the format or
-:data:`NEUTRALISED` changes approval hashes. The site's MathJax configuration
-is built from the same parse.
+The site's MathJax configuration is built from this parse.
 """
 
 from __future__ import annotations
@@ -28,14 +25,6 @@ NEUTRALISED = (
 )
 
 _MACRO_NAME = re.compile(r"[A-Za-z]+")
-
-
-def project_macros(data: bytes | None) -> dict[str, object]:
-    """The macros the site defines from ``data``, a ``tex-macros.json``'s
-    bytes or ``None`` when there is none: those
-    :func:`~autoform_cli.ui.mathjax.mathjax_script` keeps."""
-
-    return _tex_macros(data)[0]
 
 
 def _tex_macros(data: bytes | None) -> tuple[dict[str, object], list[str]]:
@@ -96,5 +85,4 @@ def _unique_names(pairs: list[tuple[str, object]]) -> dict[str, object]:
 __all__ = [
     "NEUTRALISED",
     "TEX_MACROS",
-    "project_macros",
 ]

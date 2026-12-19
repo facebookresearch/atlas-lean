@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import dataclasses
 import hashlib
 import json
 import subprocess
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import pytest
 
@@ -16,12 +15,8 @@ from literature_links import discovery
 from autoform_cli.__main__ import main
 from autoform_cli.annotations import Drops, _annotations, _walk
 from autoform_cli.graph import UNREAD_FACTS, load_graph
-from autoform_cli.review import ReviewError
 from autoform_cli.runtime import load_runtime_graph
 from autoform_cli.search import search_blueprint
-from autoform_cli.skeleton import blueprint_hash
-from autoform_cli.ui.review_panel import _review_disclosures
-from autoform_cli.ui.vault_pages import _left_out
 from autoform_cli.work import work_context
 
 ARTICLE_ID = "af_f8d7b54996f51594f707d44f"
@@ -42,7 +37,6 @@ MATHLIB = {
 }
 #: Another Mathlib declaration in MATHLIB's file.
 SAME_FILE = {**MATHLIB, "location": {**MATHLIB["location"], "declaration": "Subgroup.index_mul_card"}}
-REVIEWED = {"area": "Group theory", "review_approved": "0" * 64}
 BESIDE = (
     "frontmatter beside an annotation is ignored, except coverage_list_limit, open_statements, published, tracks_lean"
 )
@@ -114,7 +108,9 @@ def test_an_article_s_annotations_carry_its_facts(tmp_path: Path) -> None:
                         # A fragment selects nothing on a Lean end, whose location is the selection.
                         {"type": "lean", "uri": "../..#readme", "location": {"declaration": "Groups.card_dvd"}},
                     ],
-                    extensions={"org.autoform": {"origin": "cited", "not_ready": False, "discussion": 42, **REVIEWED}},
+                    extensions={
+                        "org.autoform": {"origin": "cited", "not_ready": False, "discussion": 42, "area": "Group theory"}
+                    },
                 ),
                 # Two Mathlib names in one file give that file, and a query or fragment selects nothing there either.
                 _about(
@@ -160,11 +156,7 @@ def test_an_article_s_annotations_carry_its_facts(tmp_path: Path) -> None:
     )
     assert (lagrange.statement_formalized, lagrange.proof_formalized) == (True, True)
     assert (lagrange.origin, lagrange.not_ready, lagrange.discussion) == ("cited", False, "42")
-    assert (lagrange.area, lagrange.review_approved, graph.nodes["roadmap"].navigation) == (
-        REVIEWED["area"],
-        REVIEWED["review_approved"],
-        "collection",
-    )
+    assert (lagrange.area, graph.nodes["roadmap"].navigation) == ("Group theory", "collection")
     assert (lagrange.mathlib, lagrange.mathlib_declaration, lagrange.mathlib_file) == (
         True,
         "Subgroup.card_subgroup_dvd_card, Subgroup.index_mul_card",
@@ -622,18 +614,6 @@ def test_check_says_nothing_again_that_loading_warns_about(tmp_path: Path, unrea
     assert not [line for line in printed if line.startswith("warning: literature-links:")]
 
 
-def test_review_refuses_annotations_changed_after_its_snapshot(tmp_path: Path) -> None:
-    blueprint = _blueprint(tmp_path, {"result": None})
-    _links(blueprint, {"result.jsonl": [_about("result", kind="lemma")]})
-    earlier = dataclasses.replace(load_graph(blueprint), links_sha256="0" * 64)
-
-    with pytest.raises(ReviewError) as refused:
-        _review_disclosures(blueprint, earlier, None, {}, {}, ())
-    assert [(finding.code, finding.reason.split(" while")[0]) for finding in refused.value.findings] == [
-        ("review-snapshot-changed", "blueprint/links/ changed")
-    ]
-
-
 def test_render_reads_the_annotations_and_never_publishes_them(tmp_path: Path, capsys) -> None:
     blueprint = _blueprint(tmp_path, {"result": None, "drafts/README": "published: false", "drafts/idea": None})
     both = [*_about("result")["subject"], *_about("drafts/idea")["subject"]]
@@ -657,8 +637,6 @@ def test_render_reads_the_annotations_and_never_publishes_them(tmp_path: Path, c
     # A link into the folder keeps only its text, as a link to any file the site leaves out does.
     published = "".join(path.read_text(encoding="utf-8") for path in (tmp_path / "site").rglob("*.md"))
     assert "the notes" in published and "notes.md" not in published
-    # Nor can a review cite a passage from there.
-    assert _left_out(PurePosixPath("links/notes.md"), ())
     # The kind comes from the annotation, so the site counts the article as a result.
     index = json.loads((tmp_path / "site" / "dependencies" / "index.json").read_text(encoding="utf-8"))
     records = {record["id"]: record for record in index["nodes"]}
@@ -667,26 +645,25 @@ def test_render_reads_the_annotations_and_never_publishes_them(tmp_path: Path, c
 
 def test_revisions_cover_the_annotations(tmp_path: Path) -> None:
     blueprint = _blueprint(tmp_path, {"result": None})
-    before = load_runtime_graph(blueprint).source_revision, blueprint_hash(load_graph(blueprint))
+    before = load_runtime_graph(blueprint).source_revision
     folder = _links(blueprint, {"result.jsonl": [_about("result", kind="lemma")]})
-    linked = load_runtime_graph(blueprint).source_revision, blueprint_hash(load_graph(blueprint))
+    linked = load_runtime_graph(blueprint).source_revision
     (folder / "result.jsonl").write_text(json.dumps(_about("result", kind="theorem")) + "\n", encoding="utf-8")
-    edited = load_runtime_graph(blueprint).source_revision, blueprint_hash(load_graph(blueprint))
+    edited = load_runtime_graph(blueprint).source_revision
     # Hidden files are read nowhere, so they change nothing.
     (folder / ".DS_Store").write_bytes(b"\0")
     (folder / ".draft.jsonl").write_text(json.dumps(_about("result", kind="lemma")) + "\n", encoding="utf-8")
     hidden = load_runtime_graph(blueprint).source_revision, load_graph(blueprint).nodes["result"].declaration
     (folder / "result.jsonl").rename(folder / "renamed.jsonl")
-    renamed = load_runtime_graph(blueprint).source_revision, blueprint_hash(load_graph(blueprint))
+    renamed = load_runtime_graph(blueprint).source_revision
     # A defaults file that cannot be used changes what loads below it, though no byte read changes.
     (folder / "nested" / "_defaults.json").mkdir(parents=True)
-    unusable = load_runtime_graph(blueprint).source_revision, blueprint_hash(load_graph(blueprint))
+    unusable = load_runtime_graph(blueprint).source_revision
 
     # Without the folder, the revision is the one main gives.
-    assert before[0] == "0571905d3806a4ac230097caca7aa5b49f3d4753f53172594ac959aca323dd99"
-    assert hidden == (edited[0], "theorem")
-    assert len({before[0], linked[0], edited[0], renamed[0], unusable[0]}) == 5
-    assert len({before[1], linked[1], edited[1], renamed[1], unusable[1]}) == 5
+    assert before == "0571905d3806a4ac230097caca7aa5b49f3d4753f53172594ac959aca323dd99"
+    assert hidden == (edited, "theorem")
+    assert len({before, linked, edited, renamed, unusable}) == 5
 
 
 def test_the_article_revision_covers_its_annotation_and_no_other_line(tmp_path: Path) -> None:

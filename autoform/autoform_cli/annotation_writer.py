@@ -35,7 +35,7 @@ PROJECT_TEMPLATE = {"object": {"type": "lean", "uri": "../../.."}}
 #: Mathlib, with no revision: the loader reads none, and nothing would keep one current.
 MATHLIB_TEMPLATE = {"object": {"type": "lean", "uri": MATHLIB}}
 #: Facts an annotation carries under ``extensions["org.autoform"]``, the flags among them as JSON booleans.
-EXTENSION_KEYS = ("area", "catalog", "discussion", "mathlib", "navigation", "not_ready", "origin", "review_approved")
+EXTENSION_KEYS = ("area", "catalog", "discussion", "mathlib", "navigation", "not_ready", "origin")
 _FLAGS = frozenset({"mathlib", "not_ready"})
 #: The keys of an article's facts: the frontmatter lines stripping removes, so what a write must record or refuse.
 FACT_KEYS = _FACT_KEYS

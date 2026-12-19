@@ -110,12 +110,12 @@ in a moved folder, say), the fragment's slug, and where the ledger rows can go a
 
 `autoform move` reads and rewrites the whole vault on every move, which takes minutes on the full wiki. So each move
 runs in a scratch copy of the vault narrowed to what the moves can touch, chosen with Autoform's own readers for all
-the moves at once (autoform_cli.move): FOLDER with all it holds; what the moves carry, the implementation notes and
-read-back cards named by a moved article's node id and the annotation folders mirroring a moved folder, and what is
-at their destinations; every page and read-back card one of whose links `autoform move` would retarget, keep stale or
-warn about, a link to a carried note or card included (move._pages, move._cards, move._retargeter, which read a
-destination percent-decoded, with its escapes and in any relative spelling); every annotation row it would rebase
-(move._rebaser) and the page of each; the roadmap's root page and the folder pages above what the copy holds, the
+the moves at once (autoform_cli.move): FOLDER with all it holds; what the moves carry, the implementation notes
+named by a moved article's node id and the annotation folders mirroring a moved folder, and what is at their
+destinations; every page one of whose links `autoform move` would retarget, keep stale or warn about, a link to a
+carried note included (move._pages, move._retargeter, which read a destination percent-decoded, with its escapes
+and in any relative spelling); every annotation row it would rebase (move._rebaser) and the page of each; the
+roadmap's root page and the folder pages above what the copy holds, the
 sources, `graph/atlas.json`, and a one-line page for each page those pages link to.
 The files Autoform writes there are copied back, and each links row it rewrote over the checkout's row with its id,
 which must still read as it was copied. Each move checks the claim board `autoform move` reads in the checkout, its
@@ -141,8 +141,7 @@ move's plan changes is kept before apply_move writes it, which writes
 only the plan's changes and each only while it has the bytes the plan read; a file changed between the plan and the
 journal is refused before the move writes anything. The ledger fragment's path is in the journal before the fragment
 is made. After the moves, the pages and rows are read again with Autoform's readers: one that still names what moved
-by its old path, written after the moves read it, undoes the apply. Read-back cards are not read then: `autoform move`
-never rewrites them, and warns that they keep their bytes, which the run reports.
+by its old path, written after the moves read it, undoes the apply.
 
 Refusals write nothing: a FOLDER split into parts already, or that is a card, a subject or the roadmap's root, or
 whose folder page is not simple (sync_wiki.simple_page); an entry that does not exist, a page or folder without an
@@ -1799,7 +1798,7 @@ def move_map(plan_: Plan, vault: Path) -> tuple[dict[str, str], list[tuple[str, 
     """Every file the plan's moves take and where, and every folder they take whole, as absolute paths under *vault*,
     as `autoform move` keys them (autoform_cli.move.plan_move), all the moves at once: the moved pages and folders, and
     what each move carries with them: the article's own annotation files, the annotation folders mirroring a moved
-    folder (move._carried) and the implementation notes and read-back cards named by its node id (move._named_by_id).
+    folder (move._carried) and the implementation notes named by its node id (move._named_by_id).
     What `autoform move` would refuse for one of these, a note at the destination's node id say, is refused here."""
     from autoform_cli import annotation_writer as writer
     from autoform_cli import move
@@ -1893,11 +1892,11 @@ def _scan_rows(path: str) -> list[int]:
 def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
              left: bool = False) -> tuple[list[str], dict[str, list[int]]]:
     """What `autoform move` rewrites or warns about for the plan's moves, read with Autoform's own readers over the
-    files it reads, below the vault: each page or read-back card (autoform_cli.move._pages, _cards) one of whose links
-    it would retarget, keep stale or warn about, link destinations read as it reads them (percent-decoded, `./` and
-    any other relative spelling, escapes); and each annotation file's rows it would rebase, by line. With *maps*, the
+    files it reads, below the vault: each page (autoform_cli.move._pages) one of whose links it would retarget, keep
+    stale or warn about, link destinations read as it reads them (percent-decoded, `./` and any other relative
+    spelling, escapes); and each annotation file's rows it would rebase, by line. With *maps*, the
     move map (move_map) computed before the moves, and *left*, after them: each page with a link that still names what
-    moved, and each row that still does; read-back cards, which `autoform move` never rewrites, are not read then."""
+    moved, and each row that still does."""
     import multiprocessing
     from autoform_cli import move
 
@@ -1905,9 +1904,7 @@ def affected(plan_: Plan, workers: int | None = None, maps: tuple | None = None,
     vault = wiki.VAULT
     _SCAN = maps if maps is not None else move_map(plan_, vault)
     _LEFT = left
-    # After the moves, only the pages `autoform move` rewrites: read-back cards keep their bytes by design (it warns
-    # that they link to what moved), so one that still names an old path is no stale link of this run.
-    pages = [str(path) for path in move._pages(vault) + ([] if left else move._cards(vault))]
+    pages = [str(path) for path in move._pages(vault)]
     issues: list[str] = []
     files = [str(path) for path in move._annotation_files(vault, issues) if path.name.lower().endswith(".jsonl")]
     workers = workers or max(1, min(16, (os.cpu_count() or 1)))
@@ -1948,7 +1945,6 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     """The narrowed copy of the vault in *root*: see the module's docstring."""
     from autoform_cli import move
     from autoform_cli.graph import IMPLEMENTATION_NOTES_DIR
-    from autoform_cli.readback import READBACKS_DIR
 
     vault, real = root / wiki.VAULT.name, wiki.VAULT
     pages: set[str] = set()
@@ -1986,14 +1982,13 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
     for name in ("atlas.json",):
         take(name)
     take_tree("sources")
-    # What `autoform move` carries by the moved articles' node ids (their implementation notes and read-back cards,
-    # move._named_by_id) and the annotation folders that mirror a moved folder (move._carried).
+    # What `autoform move` carries by the moved articles' node ids (their implementation notes, move._named_by_id) and
+    # the annotation folders that mirror a moved folder (move._carried).
     # And what is at the destination's node id, which `autoform move` refuses to move onto.
     for old, new in plan_.moves:
         for path in (old, new):
             node = move._node_id(real / "roadmap" / path, real / "roadmap")
-            for relative in (f"{IMPLEMENTATION_NOTES_DIR}/{node}.md", f"{IMPLEMENTATION_NOTES_DIR}/{node}",
-                             f"{READBACKS_DIR}/{node}"):
+            for relative in (f"{IMPLEMENTATION_NOTES_DIR}/{node}.md", f"{IMPLEMENTATION_NOTES_DIR}/{node}"):
                 take_tree(relative)
             if path.endswith("/README.md"):
                 for top in ("links", "links/mathlib"):
