@@ -14,17 +14,19 @@ where each transfer function $\psi_i : \mathbb{R} \to [0, \infty)$ is globally $
 
 - [Linear multivariate Hawkes self- and mutually exciting spike process](linear-hawkes-spike-process.md)
 - [Spectral-radius stationarity criterion and mean rates of linear Hawkes processes](hawkes-spectral-radius-stationarity-criterion.md)
+- [Initial-history conditions for nonlinear Hawkes stability](nonlinear-hawkes-initial-history-conditions.md)
 
 ## Proof depends on
 
 - [Linear multivariate Hawkes self- and mutually exciting spike process](linear-hawkes-spike-process.md)
 - [Spectral-radius stationarity criterion and mean rates of linear Hawkes processes](hawkes-spectral-radius-stationarity-criterion.md)
+- [Common-Poisson Picard iteration for nonlinear Hawkes processes](nonlinear-hawkes-poisson-picard-iteration.md)
+- [Matrix bound for successive nonlinear Hawkes Picard intensities](nonlinear-hawkes-picard-discrepancy-bound.md)
+- [Convergence of nonlinear Hawkes Picard intensities](nonlinear-hawkes-picard-intensity-convergence.md)
 
 ## Expansion
 
-1. Formulate the Poisson-embedding (thinning) construction of nonlinear multivariate Hawkes processes driven by independent planar unit-rate Poisson random measures on $\mathbb{R} \times [0, \infty)$.
-2. Construct the Picard iteration sequence $N^{(n)}$ on the canonical Poisson space and bound the total-variation intensity discrepancy $\mathbb{E}[|\lambda_i^{(n+1)}(t) - \lambda_i^{(n)}(t)|]$ by the matrix contraction $M$ via the $\alpha_i$-Lipschitz condition.
-3. Prove almost-sure convergence of the coupled Picard iterates when $\rho(M) < 1$ and establish uniqueness of the stationary distribution together with coupling convergence from empty or bounded initial history.
+The common-Poisson Picard construction, its matrix discrepancy bound, and the almost-sure and $L^1$ convergence of the iterated intensities at each fixed time give the candidate stationary intensity. The initial-history conditions distinguish the distribution and total-variation cases. To complete the proof, identify the limiting thinning as a stationary solution, use the moving-window discrepancy bound to establish convergence in distribution and uniqueness among stationary laws with finite firing rates, and use the kernel first-moment condition to establish finite-time coupling for the total-variation conclusion.
 
 ## Sources
 
