@@ -44,7 +44,7 @@ variable {k G : Type u} [CommRing k] [Group G] {H : Subgroup G}
 
 Source: derived here.
 -/
-private theorem transversal_equiv_mul_right (T : H.RightTransversal) (x g : G) :
+public theorem transversal_equiv_mul_right (T : H.RightTransversal) (x g : G) :
     T.2.equiv (x * g) =
       ((T.2.equiv x).1 * T.schreierFactor (T.2.equiv x).2 g,
         T.schreierRep (T.2.equiv x).2 g) := by
@@ -82,7 +82,11 @@ def schreierCoinducedCochainOne (A : Rep k G) (T : H.RightTransversal)
   refine ⟨fun x => A.ρ ((T.2.equiv x).1 : G)
     (f (T.schreierFactor (T.2.equiv x).2 g)), ?_⟩
   intro h x
-  rw [T.2.equiv_mul_left]
+  change A.ρ ((T.2.equiv ((h : G) * x)).1 : G)
+      (f (T.schreierFactor (T.2.equiv ((h : G) * x)).2 g)) =
+    A.ρ (h : G) (A.ρ ((T.2.equiv x).1 : G)
+      (f (T.schreierFactor (T.2.equiv x).2 g)))
+  rw [T.2.equiv_mul_left h x]
   change A.ρ ((h : G) * ((T.2.equiv x).1 : G))
       (f (T.schreierFactor (T.2.equiv x).2 g)) =
     A.ρ (h : G) (A.ρ ((T.2.equiv x).1 : G)
@@ -182,7 +186,14 @@ def schreierCoinducedCochainTwo (A : Rep k G) (T : H.RightTransversal)
     (f (T.schreierFactor (T.2.equiv x).2 g.1,
       T.schreierFactor (T.schreierRep (T.2.equiv x).2 g.1) g.2)), ?_⟩
   intro h x
-  rw [T.2.equiv_mul_left]
+  change A.ρ ((T.2.equiv ((h : G) * x)).1 : G)
+      (f (T.schreierFactor (T.2.equiv ((h : G) * x)).2 g.1,
+        T.schreierFactor
+          (T.schreierRep (T.2.equiv ((h : G) * x)).2 g.1) g.2)) =
+    A.ρ (h : G) (A.ρ ((T.2.equiv x).1 : G)
+      (f (T.schreierFactor (T.2.equiv x).2 g.1,
+        T.schreierFactor (T.schreierRep (T.2.equiv x).2 g.1) g.2)))
+  rw [T.2.equiv_mul_left h x]
   change A.ρ ((h : G) * ((T.2.equiv x).1 : G)) _ =
     A.ρ (h : G) (A.ρ ((T.2.equiv x).1 : G) _)
   rw [map_mul, mul_apply_eq_comp]

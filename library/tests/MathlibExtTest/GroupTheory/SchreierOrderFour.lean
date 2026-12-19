@@ -58,6 +58,8 @@ Source: derived here.
 -/
 def T : H.RightTransversal := by
   refine ⟨{g | g = 1 ∨ g = u}, ?_⟩
+  change Function.Bijective
+    (fun p : H × {g : G // g = 1 ∨ g = u} => (p.1 : G) * (p.2 : G))
   decide
 
 def tOne : (T : Set G) := ⟨1, Or.inl rfl⟩
@@ -94,7 +96,7 @@ Source: derived here.
 def S : (⊥ : Subgroup H).RightTransversal := by
   refine ⟨Set.univ, ?_⟩
   simpa only [Subgroup.coe_bot] using
-    (isComplement_singleton_univ (g := (1 : H)))
+    (Subgroup.isComplement_singleton_univ (g := (1 : H)))
 
 /-- **A nonidentity product representative.** The product coordinates
 \((s,u)\) for \(1\le H\le G\) represent \(3\pmod4\).
