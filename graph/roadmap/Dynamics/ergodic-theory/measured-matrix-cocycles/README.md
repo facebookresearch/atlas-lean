@@ -8,3 +8,4 @@ A matrix assigned to each point of a probability space acts on vectors as the ba
 - [A lower bound from rotating a stretch](rotation-bound.md)
 - [Uniform growth or an invariant subbundle](uniform-growth-or-invariant-subbundle.md)
 - [A faster subbundle has an invariant complement](faster-subbundle-invariant-complement.md)
+- [The limit of the mean block log norms](mean-block-log-norm-limit.md)
