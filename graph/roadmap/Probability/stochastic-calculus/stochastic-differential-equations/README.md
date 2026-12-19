@@ -17,3 +17,4 @@
 - [Continuous semimartingales, Burkholder–Davis–Gundy inequalities, and Girsanov theory](continuous-semimartingales-bdg-and-girsanov/README.md)
 - [Feynman–Kac representation, Stroock–Varadhan martingale problems, and SDE duality](feynman-kac-and-stroock-varadhan/README.md)
 - [Malliavin calculus and the rough-path SDE bridge](malliavin-calculus-and-rough-sdes/README.md)
+- [Bound on the Itô correction for the Yamada–Watanabe smoothed difference](yamada-watanabe-ito-correction-bound.md)
