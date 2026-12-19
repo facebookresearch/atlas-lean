@@ -14,6 +14,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [Reduction of an ideal](reduction.md)
 - [Rank-one Sally modules](rank-one-sally-modules/README.md)
 - [The reduction test for adjoining one element to an ideal](one-element.md)
+- [Computing the core from one minimal reduction](computing-the-core-from-one-minimal-reduction/README.md)
 - [A finite-module test for integral dependence over an ideal](module-test.md)
 - [Reductions in a chain of three ideals](chains.md)
 - [Reductions of a finitely generated ideal and integral dependence](finite-ideal.md)
