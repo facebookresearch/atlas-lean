@@ -17550,7 +17550,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/phylogenetics/versions-of-the-phylogenetic-shapley-value/well-formed-2.md"}], "id": "af_7f8a6a6f96ae3041e4a370f1", "object": [{"location": {"declaration": "WantedExt.Biology.PhylogeneticShapleyVersionsWanted.WellFormed"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/README.md"}], "id": "af_ecb28f30fe87d7a945839a4d"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/README.md"}], "id": "af_d0b7d3324240ef6b8c07d940"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/bernoulli-pressure-difference-across-a-narrowing.md"}], "id": "af_d6504c2eb08262db0096ce05", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/bernoulli-pressure-difference-across-a-narrowing.md"}], "id": "af_d6504c2eb08262db0096ce05", "object": [{"location": {"declaration": "EarthScience.pressure_sub_eq_of_head_eq"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/cardiac-output.md"}], "id": "af_21ebd5d09a3bd564d175a88e", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/frank-starling-mechanism.md"}], "id": "af_5aec5d666fc5c469e399aa5c", "extensions": {"org.autoform": {"not_ready": true}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/circulation/mathematical-hemodynamics/README.md"}], "id": "af_004cb686b510512b5b3ed598"}
