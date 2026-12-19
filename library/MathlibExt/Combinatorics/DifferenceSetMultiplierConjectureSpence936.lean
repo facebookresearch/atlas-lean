@@ -21,11 +21,13 @@ of `D` in exactly `150` ways. The order is `n = 375 - 150 = 225 = 3² · 5²`,
 and the prime `5` divides
 `n` and does not divide `936`, yet `5` is not a multiplier of `D`.
 
-The set is a member of a family in Spence's construction (arXiv:2612.09665, Result 5.1(b), with the
-lift of its Theorem 4.1), which is an unrefereed preprint. The statements below are proved by the
-kernel, with `decide +kernel`, which the nine-block splitting keeps within
-memory. This file does not
-depend on that preprint: its claims are the finite checks here.
+The table was computed from the family Sp of T. Feng, L. Kang, L. Kölsch, B. Schmidt and Q. Xiang,
+*Counterexamples to the multiplier conjecture for abelian difference sets*, arXiv:2612.09665v2
+(2026), an unrefereed preprint: §5.1, family Sp with `d = 1`, lifted by Theorem 4.1 with `Q = 25`
+and `m = 2`; Theorem 2.1 and Table 2, row `(936, 375, 150)`, `p = 5`. Its base is Spence's
+`(36, 15, 6)` difference set, Result 5.1(b) of that preprint. This file does not prove that the
+table is that construction. It checks the table directly: the statements below are proved by the
+kernel, with `decide +kernel`, which the nine-block splitting keeps within memory.
 -/
 
 @[expose] public section
@@ -226,15 +228,17 @@ theorem not_isMultiplier_five : ¬ IsMultiplier 5 D := by
   rw [hsub, ← Bool.not_eq_true, ← mem_D_iff_inMask] at hd'
   exact hd' he
 
-end Spence936
+/-- **Headline.** There is a `(936, 375, 150)` difference set in `(ℤ/3)² × ℤ/104` that is not
+invariant under multiplication by `5`. This contradicts `MultiplierConjecture` at `ℓ = 5`, since
+`5 ∣ 375 - 150 = 225` and `5 ∤ 936`.
 
-/-- **Refutation of the multiplier conjecture, a second family member.** The `(936, 375, 150)`
-difference set `Spence936.D` of `(ℤ/3)² × ℤ/104` has order `n = 225`; the prime `5` divides `n`,
-does not divide `936`, and is not a multiplier of `D`. -/
-theorem multiplierConjecture_refuted_936 : ¬ MultiplierConjecture := by
-  intro h
-  exact Spence936.not_isMultiplier_five
-    (h Spence936.G Spence936.D 936 375 150 Spence936.isDifferenceSet (by decide) (by decide) 5
-      Nat.prime_five (by decide) (by decide))
+Source: T. Feng, L. Kang, L. Kölsch, B. Schmidt and Q. Xiang, *Counterexamples to the multiplier
+conjecture for abelian difference sets*, arXiv:2612.09665v2 (2026), §5.1 (family Sp, `d = 1`),
+Theorem 4.1 (lift with `Q = 25`, `m = 2`), Theorem 2.1 and Table 2. Unrefereed preprint. -/
+theorem exists_isDifferenceSet_936_not_isMultiplier_five :
+    ∃ D : Finset G, IsDifferenceSet D 936 375 150 ∧ ¬ IsMultiplier 5 D :=
+  ⟨Spence936.D, Spence936.isDifferenceSet, Spence936.not_isMultiplier_five⟩
+
+end Spence936
 
 end MathlibExt.Combinatorics.DifferenceSetMultiplierConjecture
