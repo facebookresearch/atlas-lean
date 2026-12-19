@@ -47,8 +47,8 @@ private lemma exists_centered_parts {q α : ℕ} [NeZero α] (r : ZMod q) :
       ZMod.coe_valMinAbs, sub_self]
   rw [Int.ediv_mul_cancel_of_dvd hdvd, sub_add_cancel]
 
-/-- **Joint rounding with an admissible Decompose radix.** Fix an odd prime `q` and a positive even
-`α = 2 * γ₂` dividing `q - 1` with `2 * α < q` throughout. Use the
+/-- **Joint rounding with an admissible Decompose radix.** Fix a positive integer `q` and a
+positive even `α = 2 * γ₂` dividing `q - 1` with `2 * α < q` throughout. Use the
 canonical representative `r.val` in `[0, q)`. Power2Round reconstructs it with radix `2 ^ d`
 and a low part in `(-2 ^ d / 2, 2 ^ d / 2]`, choosing the positive endpoint on a tie.
 The doubled bound below is the interval `(-2 ^ (d - 1), 2 ^ (d - 1)]` for positive `d`
@@ -69,9 +69,11 @@ Sources: Léo Ducas et al., *CRYSTALS-Dilithium: A Lattice-Based Digital Signatu
 IACR Transactions on Cryptographic Hardware and Embedded Systems, 2018(1), §2.4,
 https://doi.org/10.13154/tches.v2018.i1.238-268; National Institute of Standards and Technology,
 *Module-Lattice-Based Digital Signature Standard*, FIPS 204 (2024), §7.4, Algorithms 35–38,
-https://doi.org/10.6028/NIST.FIPS.204. -/
+https://doi.org/10.6028/NIST.FIPS.204.
+The sources take `q` to be an odd prime (`Odd q` already follows from `2 ∣ α ∣ q - 1` and
+`2 * α < q`); the version without primality of `q` is derived here. -/
 public theorem power2Round_decompose_spec {q α : ℕ} [NeZero q] [NeZero α]
-    (hq : q.Prime) (hodd : Odd q) (γ₂ : ℕ) (hα : α = 2 * γ₂)
+    (γ₂ : ℕ) (hα : α = 2 * γ₂)
     (hdvd : α ∣ q - 1) (hsize : 2 * α < q) :
     (∀ (d : ℕ) (r : ZMod q) (hi lo : ℤ),
       power2Round d r = (hi, lo) ↔
@@ -98,8 +100,6 @@ public theorem power2Round_decompose_spec {q α : ℕ} [NeZero q] [NeZero α]
     (∀ (k : ℕ) (v : Fin k → (ZMod q)[X]) (i : Fin k) (j : Fin 256),
       decomposeVector α (fun t ↦ AdjoinRoot.mk _ (v t)) i j =
         decompose α (((v i) %ₘ (X ^ 256 + 1)).coeff j)) := by
-  have _ := hq
-  have _ := hodd
   have hα' : (α : ℤ) = 2 * (γ₂ : ℤ) := by exact_mod_cast hα
   have heven : Even α := ⟨γ₂, by omega⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩

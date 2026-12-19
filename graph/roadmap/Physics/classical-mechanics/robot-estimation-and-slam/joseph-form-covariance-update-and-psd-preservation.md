@@ -2,7 +2,7 @@
 
 For any linear measurement gain matrix $K \in \mathbb{R}^{n \times p}$ (optimal or not), the updated state error covariance equals the symmetric Joseph form $P^+(K) = (I_n - K H) P^- (I_n - K H)^\top + K R K^\top$, which preserves symmetry and positive semidefiniteness for every $K$ and simplifies to $(I_n - K^\star H) P^-$ at the optimal Kalman gain $K^\star$.
 
-Let $x - \hat x^-$ be a zero-mean prior state error with covariance $P^- \in \mathbb{R}^{n \times n}$ ($P^- \succeq 0$), let $z = H x + v$ with $H \in \mathbb{R}^{p \times n}$ and uncorrelated zero-mean measurement noise $v$ having covariance $R \in \mathbb{R}^{p \times p}$ ($R \succeq 0$), and form the linear update $\hat x^+ = \hat x^- + K(z - H\hat x^-)$ using an arbitrary gain $K \in \mathbb{R}^{n \times p}$. Then:
+Let $x - \hat x^-$ be a prior state error with covariance $P^- \in \mathbb{R}^{n \times n}$ ($P^- \succeq 0$), let $z = H x + v$ with $H \in \mathbb{R}^{p \times n}$ and uncorrelated measurement noise $v$ having covariance $R \in \mathbb{R}^{p \times p}$ ($R \succeq 0$), and form the linear update $\hat x^+ = \hat x^- + K(z - H\hat x^-)$ using an arbitrary gain $K \in \mathbb{R}^{n \times p}$. Then:
 
 1. **Exact Joseph-form covariance.** The posterior error $e^+ = x - \hat x^+ = (I_n - K H) e^- - K v$ has exact covariance
 
@@ -41,3 +41,5 @@ Proof prerequisites:
 ## Sources
 
 - T. D. Barfoot, *State Estimation for Robotics*, Cambridge University Press, 2017, [doi:10.1017/9781316671528](https://doi.org/10.1017/9781316671528), Chapter 3, Section 3.3.4, Kalman filter via gain optimization (Joseph form), pp. 69–70.
+
+The source takes zero-mean prior error and measurement noise; the covariance identities without zero-mean assumptions are derived here.
