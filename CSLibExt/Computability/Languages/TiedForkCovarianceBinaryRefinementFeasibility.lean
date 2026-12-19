@@ -58,9 +58,10 @@ def nodes : Tree I → List (Tree I)
   | fork a b => fork a b :: (nodes a ++ nodes b)
 
 /-- **A physical tied fork has one common covariance eigenvalue and a genuine coin bias.**
-Each lower block has a known positive number of leaves. At every new binary fork a real bias
-between zero and one must give the supplied common eigenvalue: multiply its variance by the
-two child masses and their sum. The lower blocks themselves are fixed and are not retested.
+Each lower block $i$ carries a natural-number mass $w_i$ (its number of leaves). One function
+$p$ must give every new binary fork a real bias between zero and one with
+$p(1-p)\,A\,B\,(A+B)$ equal to the supplied eigenvalue $v$, where $A$ and $B$ are the sums
+of $w$ over the two children's fringes. The lower blocks themselves are not retested.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse trees, p. 15,
@@ -202,10 +203,10 @@ private theorem build (w : I → ℕ) (z : ℝ) (t : Tree I) (l : List I) (ok : 
 
 /-- **A tied covariance block admits real fork coins exactly when its descending comb does.**
 The named lower blocks have positive integer leaf masses. Fix a nonnegative repeated eigenvalue
-and a nonempty list of blocks in nonincreasing mass order. A binary refinement with the same
-block inventory in any order has biases in the unit interval giving this eigenvalue at every
-new fork if and only if the single descending comb does. No bound from an untested topology
-is needed. This criterion concerns unresolved refinements, not reconstruction from a simple
+and a nonempty list of blocks in nonincreasing mass order. Some binary refinement with the
+same block inventory, in any order, has biases in the unit interval giving this eigenvalue at
+every new fork if and only if the descending comb has such biases. No bound from an untested
+topology is needed. This criterion concerns unresolved refinements, not reconstruction from a simple
 spectral direction or recovery of unique left and right children.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
@@ -241,11 +242,11 @@ private noncomputable def spread (w : I → ℕ) (f : I → ℝ) (t : Tree I) :=
   raw w (fun i => (f i) ^ 2) (fringe t) - (raw w f (fringe t)) ^ 2 / mass w t
 
 /-- **The block covariance reading adds the independent fork contributions on one leaf score.**
-Give every lower block a positive integer leaf mass and a real score held constant within
-that block. At a fork take the difference of the two child score totals, each multiplied by
-the other child's leaf count. Its square times the reversal variance contributes to the
-quadratic reading; the contributions from the two subtrees add. Lower blocks have no new
-fork to contribute. Supplying every real score specifies the full centered block covariance.
+Give every lower block $i$ a natural-number leaf mass $w_i$ and a real score $f_i$, and take
+any real-valued function $p$ on trees. A lower block reads $0$. A fork with children $a$ and
+$b$ reads the sum of the readings of $a$ and $b$ plus $p(c)\,(1-p(c))\,(Bx-Ay)^2$, where $c$
+is the fork itself, $A$ and $B$ are the sums of $w$ over the fringes of $a$ and $b$, and $x$
+and $y$ are the sums of $w_i f_i$ over those fringes.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse trees, p. 15,
@@ -284,12 +285,13 @@ private theorem telescope (w : I → ℕ) (pos : ∀ i, 0 < w i) (f : I → ℝ)
     rw [←use]; field_simp [an.ne',bn.ne',(add_pos an bn).ne']; ring
 
 /-- **All physically feasible tied refinements give exactly the same entire quadratic reading.**
-Fix positive leaf masses, one common tied eigenvalue, and the same named lower blocks
-in possibly different orders. Two candidate binary refinements satisfy the physical coin
-constraints at every new fork. There are actual bias assignments in the unit interval for
-those forks whose readings agree on every blockwise real score simultaneously. The choices
-are fixed before the score is supplied. A missing refinement cannot be restored by changing
-left/right orientations or complementing any individual coin bias.
+Fix positive leaf masses $w$, one common tied eigenvalue $v$, and two binary refinements
+$t$ and $u$ whose fringes are permutations of each other, both physical for $w$ and $v$.
+Then there are bias assignments $p$ and $q$, in the unit interval at every fork of $t$ and of
+$u$ respectively, such that for every blockwise real score $f$ the readings of $t$ under $p$
+and of $u$ under $q$ agree and equal $v\,(\sum_i w_i f_i^2-(\sum_i w_i f_i)^2/\sum_i w_i)$,
+with sums over the entries of the fringe of $t$. The choices are fixed before the score is
+supplied.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse trees, p. 15,
