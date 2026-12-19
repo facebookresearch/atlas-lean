@@ -44,7 +44,7 @@ Formalize the multiplicity-one Hilbert-function condition for subsets and compar
 ## Related results
 
 - [The Hilbert-function drop records the separator degrees](https://github.com/facebookresearch/atlas-lean/blob/6ccfcdae0e21f6d4409cb37683644cdd313825f0/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/separators-of-fat-point-ideals/hilbert-function-and-separator-degrees.md) compares fat point ideals in ordinary projective space when one multiplicity is lowered.
-- [Waldschmidt constant and resurgences of independent points](https://github.com/facebookresearch/atlas-lean/blob/33bae7baece25c813e3697fc9deac6e471d2bf81/graph/roadmap/RingTheory/ideals-and-constructions/ideals-of-points-and-standard-monomials/symbolic-powers-of-independent-projective-points/waldschmidt-constant-and-resurgences.md) treats linearly independent projective points with the standard grading, not general points in this product.
+- [Waldschmidt constant and resurgences of independent points](../symbolic-powers-of-independent-projective-points/values-for-independent-projective-points.md) treats linearly independent projective points with the standard grading, not general points in this product.
 
 ## Sources
 
