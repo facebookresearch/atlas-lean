@@ -71,7 +71,8 @@ private lemma centered [Fintype Ω] (p : Ω → ℝ) (hp : ∑ o, p o = 1) (f : 
     avg p (fun o ↦ f o - avg p f) = 0 := by
   simp [avg, mul_sub, sum_sub_distrib, ← sum_mul, hp]
 
-/-- **Singleton fibers vanish.** For a word of $k$ coordinate labels, the expectation of the
+/-- **Singleton fibers vanish.** For observations that are $k$-wise independent (`KWise k p X`)
+under weights summing to one, and a word of $k$ coordinate labels, the expectation of the
 corresponding product of centered scores is zero if any label occurs exactly once. The scores
 may take arbitrary real values here: the bounded range is needed only in the tail estimate.
 
@@ -122,8 +123,6 @@ private lemma small_count {t k h : ℕ} (ht : 0 < t) :
 
 /-- **Even centered moment of the sum.** For $t>0$ observations that are $2h$-wise independent
 and have scores in $[0,1]$, the $2h$th moment of the centered sum is at most $t^h h^{2h}$.
-Each surviving ordered word names at most $h$ indices. It can be encoded by an $h$-tuple of
-labels and a map from its $2h$ slots to that tuple; many encodings may specify the same word.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 3.8, p. 77, hints at cancellation in the expanded even moment. The finite word count and
@@ -255,9 +254,7 @@ theorem fair_independent (t k : ℕ) :
 
 /-- **Fair independent bits attain the power of the sample count.** On the uniform binary
 $t$-cube, sum the centered bit values $\pm1/2$. The second moment is exactly $t/4$; the
-$2h$th moment is at least $(t/4)^h$. Thus the exponent $t^h$ in the sum-moment upper bound
-cannot be decreased for fixed positive $h$. This is moment sharpness in order, not a matching
-lower tail estimate at a fixed deviation.
+$2h$th moment is at least $(t/4)^h$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 3.8, p. 77, asks for an upper tail bound. The product-law example and Jensen lower bound
