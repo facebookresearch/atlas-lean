@@ -15,7 +15,7 @@ The corollary takes $T$ to be (H*5), respectively (H*5) and (H*6), which hold in
 
 ## Proof depends on
 
-- [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field-are.md)
+- [Finite subtheories of the theory of the ordered real field are undecidable](finite-subtheories-of-the-real-field/finite-subtheories-of-the-ordered-real-field-are-undecidable.md)
 
 ## Expansion
 

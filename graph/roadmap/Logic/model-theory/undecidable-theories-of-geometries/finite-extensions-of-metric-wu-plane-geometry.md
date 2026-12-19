@@ -13,7 +13,7 @@ A geometric form of Ziegler's theorem: adding to the axioms of metric Wu planes 
 
 ## Proof depends on
 
-- [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field-are.md)
+- [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field/finite-subtheories-of-the-real-field-are-undecidable.md)
 
 ## Expansion
 
