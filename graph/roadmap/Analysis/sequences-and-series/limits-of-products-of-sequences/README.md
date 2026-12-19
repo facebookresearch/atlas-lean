@@ -1,4 +1,4 @@
-# Null Multipliers
+# Limits of products of sequences
 
 - [An unbounded sequence admits a positive null multiplier with unbounded product](exists-antitone-null-multiplier-of-unbou.md)
 - [Detecting boundedness with decreasing positive multipliers](bounded-range-iff-convergent-products-an.md)

@@ -1,4 +1,4 @@
-# Peak Subsequences
+# Bolzano–Weierstrass theorem
 
 - [A nonincreasing subsequence of tail maxima](exists-antitone-subsequence-of-frequent.md)
 - [A strictly increasing subsequence starting on a peak-free tail](exists-strict-mono-subsequence-from-of-n.md)

@@ -76,6 +76,10 @@
 - [Plancherel formula for the noise operator](expect-mul-bool-noise-op-eq-sum.md)
 - [Fourier coefficients of the coordinate Laplacian](bool-fourier-coeff-derivative.md)
 
+## Odd Arity Majority
+
+- [Odd Arity Majority](odd-arity-majority/README.md)
+
 ## Related topics
 
 - [Bonami–Beckner hypercontractivity](../../../../Probability/concentration-inequalities/bonami-beckner-hypercontractivity/README.md): norm bounds for the noise operator $T_\rho$, including small-set expansion for noise stability.

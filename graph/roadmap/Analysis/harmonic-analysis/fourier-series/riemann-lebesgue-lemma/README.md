@@ -9,3 +9,7 @@
 
 - [The Dirichlet kernels have divergent $L^1$ norms and bounded Fourier coefficients](dirichlet-kernels-test-the-circle-coefficient-norm.md)
 - [The Fourier coefficients of integrable circle functions form a proper subspace of $c_0$](proper-range-of-the-circle-fourier-coefficient-map-on-l1.md)
+
+## Slow Coefficient Decay
+
+- [Slow Coefficient Decay](slow-coefficient-decay/README.md)

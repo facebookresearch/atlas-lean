@@ -105,7 +105,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Number Picking](part-02/number-picking/README.md)
 - [Observed Move Information](part-02/observed-move-information/README.md)
 - [Octal Periodicity](part-02/octal-periodicity/README.md)
-- [Odd Arity Majority](part-02/odd-arity-majority/README.md)
 - [Offset Tick Winner](part-02/offset-tick-winner/README.md)
 - [Ordered Instance Reduction](part-02/ordered-instance-reduction/README.md)
 - [Pairwise Elimination](part-02/pairwise-elimination/README.md)

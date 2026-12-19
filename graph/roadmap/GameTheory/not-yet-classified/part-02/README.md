@@ -101,7 +101,6 @@
 - [Number Picking](number-picking/README.md)
 - [Observed Move Information](observed-move-information/README.md)
 - [Octal Periodicity](octal-periodicity/README.md)
-- [Odd Arity Majority](odd-arity-majority/README.md)
 - [Offset Tick Winner](offset-tick-winner/README.md)
 - [Ordered Instance Reduction](ordered-instance-reduction/README.md)
 - [Pairwise Elimination](pairwise-elimination/README.md)

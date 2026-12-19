@@ -23,3 +23,4 @@
 - [Volterra integration on $L^2$](on-l2/README.md)
 - [Expansion of $(XV)^n$ in Bessel numbers](x-mul-volterra-iterate-eq-sum-bessel.md)
 - [Range and inversion in the uniform norm](range-and-inversion-in-the-uniform-norm/README.md)
+- [Volterra Ball](volterra-ball/README.md)

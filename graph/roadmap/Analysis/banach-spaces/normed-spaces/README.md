@@ -10,3 +10,4 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Differentiation under two domain norms](differentiation-under-two-domain-norms.md)
 - [The reciprocal inverse norm is the infimum of the stretches of unit vectors](reciprocal-inverse-norm-as-the-infimum-of-unit-stretches.md)
 - [Two norms on continuous functions](two-norms-on-continuous-functions/README.md)
+- [Metric properties of convex sets in normed spaces](metric-properties-of-convex-sets-in-normed-space/README.md)
