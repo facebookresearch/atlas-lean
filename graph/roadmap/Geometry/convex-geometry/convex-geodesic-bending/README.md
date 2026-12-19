@@ -5,3 +5,4 @@ A geodesic follows a locally straight course on a surface, but its tangent can t
 - [When a geodesic on a convex graph can meet itself](return-on-a-graph.md)
 - [Bounding turn by distance from an interior point](radial-support.md)
 - [What a universal bound for shortest arcs controls](shortest-arc-turn.md)
+- [The sharp chord bound from total curvature](sharp-chord-bound-from-total-curvature.md)
