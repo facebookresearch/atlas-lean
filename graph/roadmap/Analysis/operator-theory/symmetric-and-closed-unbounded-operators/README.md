@@ -14,6 +14,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [Adjoint and closure of the inverse of a densely defined operator](adjoint-and-closure-of-the-inverse.md)
 - [Essentially self-adjoint operator and core](essentially-self-adjoint-operator-and-core.md)
 - [An essentially self-adjoint operator has exactly one self-adjoint extension](essentially-self-adjoint-unique-extension.md)
+- [From the defect phase to the quasiperiodic boundary phase of an interval derivative](defect-phase-and-endpoint-phase-for-the-derivative.md)
 - [The inverse of an injective self-adjoint operator is self-adjoint](inverse-of-an-injective-self-adjoint-operator.md)
 - [A densely defined operator is bounded exactly when its adjoint is bounded and everywhere defined](bounded-iff-adjoint-bounded.md)
 
