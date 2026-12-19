@@ -21,6 +21,10 @@ $$
 - [Regular Sturm–Liouville operator with separated boundary conditions](../regular-sturm-liouville-spectral-theory/separated-boundary-operator.md): the real eigenfunctions and weighted inner product, with boundary conditions written here in terms of the ordinary derivative.
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf#page=279), sixth edition, version 6.12, §5.1.1, (5.2) and the regularity convention after Theorem 5.1.1, pp. 274–275; §5.1.2, pp. 276–277, for the weight; §5.1.4, (5.4), p. 279, for the coefficient.
