@@ -4,5 +4,6 @@ HyperQPTL, HyperLTL with quantification over propositions, and the undecidabilit
 
 - [HyperQPTL](hyperqptl.md)
 - [Realizability of HyperQPTL formulas](realizability-of-hyperqptl-formulas.md)
-- [Realizability of HyperQPTL with one universal trace quantifier is undecidable](realizability-of-hyperqptl-with-one-universal.md)
+- [The Post correspondence problem reduces to realizability of ∀∃ propositional HyperQPTL](pcp-reduces-to-hyperqptl-realizability.md)
+- [Realizability of HyperQPTL with one universal trace quantifier is undecidable](hyperqptl-one-universal-realizability-undecidable.md)
 - [Satisfiability of ∀∃ HyperQPTL is undecidable](satisfiability-of-forall-exists-hyperqptl-is.md)
