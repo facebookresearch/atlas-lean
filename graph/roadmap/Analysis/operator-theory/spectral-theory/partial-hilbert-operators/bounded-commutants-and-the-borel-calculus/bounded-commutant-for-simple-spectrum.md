@@ -5,8 +5,8 @@ Let $A$ be self-adjoint on a nonzero separable complex Hilbert space and have si
 ## Depends on
 
 - [Commutation with a conjugate resolvent pair](commutation-with-a-conjugate-resolvent-pair.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
@@ -15,7 +15,7 @@ Let $A$ be self-adjoint on a nonzero separable complex Hilbert space and have si
 - [Bounded Borel functions preserve commutation](bounded-borel-functions-preserve-commutation.md)
 - [Measurable representatives of essentially bounded functions](../../../integral-and-multiplication/multiplication-operators-on-l/exists-measurable-mem-lp.md): in the cyclic model let $h=B1$. Testing $B\mathbf 1_E=\mathbf 1_Eh$ for Borel $E$ gives $|h|\le\|B\|$ almost everywhere; choose a Borel version and truncate on a null set to make it bounded everywhere.
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md): the multiplier and the given operator agree first on bounded Borel functions in the finite scalar measure space, then on their dense span.
-- [Commutation of two bounded spectral integrals](../../../../not-yet-classified/integral-representation/spectral-integral-commute.md): in the reverse direction the bounded spectral multiplier commutes with both resolvents, also bounded functions of the same spectral measure.
+- [Commutation of two bounded spectral integrals](../../spectral-measures-and-integrals/integral-representation/spectral-integral-commute.md): in the reverse direction the bounded spectral multiplier commutes with both resolvents, also bounded functions of the same spectral measure.
 
 ## Expansion
 

@@ -21,5 +21,5 @@ The measure is Lebesgue measure and no normalizing coefficient multiplies the in
 
 ## Related topics
 
-- [Riesz Kernel](../../../not-yet-classified/higher-dimensional-riesz-transforms-and-uniform/riesz-kernel.md): the vector-valued Riesz-transform kernel is not this scalar fractional integral.
+- [Riesz Kernel](../../higher-dimensional-riesz-transforms-and-uniform/riesz-kernel.md): the vector-valued Riesz-transform kernel is not this scalar fractional integral.
 - [The Newton potential is harmonic away from the origin](../../../potential-theory/fundamental-solutions-of-the-laplacian/newton-potential-harmonic.md): in dimension three the Newton kernel there is a signed constant multiple of the order-two scalar kernel here.
