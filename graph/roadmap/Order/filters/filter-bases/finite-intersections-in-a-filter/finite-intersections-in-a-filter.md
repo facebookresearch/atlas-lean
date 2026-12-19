@@ -1,4 +1,4 @@
-# Membership of finite indexed intersections in filters
+# Finite intersections in a filter
 
 Given a family of subsets and a finite subset of its index type, the intersection over those indices belongs to a filter exactly when every selected subset belongs to it.
 

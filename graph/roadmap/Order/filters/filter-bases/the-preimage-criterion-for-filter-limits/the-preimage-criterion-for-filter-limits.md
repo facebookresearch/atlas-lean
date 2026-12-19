@@ -1,4 +1,4 @@
-# The preimage criterion for convergence of filters
+# The preimage criterion for filter limits
 
 A function tends from filter $F$ to filter $G$ exactly when the preimage of every member of $G$ belongs to $F$.
 

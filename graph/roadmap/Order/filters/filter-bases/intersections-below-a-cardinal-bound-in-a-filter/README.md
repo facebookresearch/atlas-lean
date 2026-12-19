@@ -4,7 +4,7 @@ For a filter $F$ on a type in universe $u$ and a cardinal $c$ in the same univer
 
 ## Idea
 
-Strict inequality matters: even if all smaller intersections are allowed, a collection of size exactly $c$ is not covered by this condition.
+For $c=\aleph_0$, only finite intersections are required, so every filter qualifies. For $c=\aleph_1$, collections of size strictly below the bound are precisely the countable ones: the condition is exactly closure under countable intersections.
 
 ## Statements
 

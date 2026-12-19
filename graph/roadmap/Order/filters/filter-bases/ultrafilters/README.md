@@ -1,6 +1,6 @@
 # Ultrafilters
 
-An ultrafilter is a filter that is proper and admits no strictly finer proper filter. In the filter order this means that whenever a proper filter $G$ satisfies $G\le F$, it also satisfies $F\le G$.
+A filter $F$ on a type is an ultrafilter if it is proper (the empty set is not a member) and no proper filter is strictly finer: whenever a proper filter $G$ satisfies $G\le F$, also $F\le G$.
 
 ## Idea
 
