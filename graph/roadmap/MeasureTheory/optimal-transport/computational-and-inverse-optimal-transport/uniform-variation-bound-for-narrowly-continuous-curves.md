@@ -14,7 +14,7 @@ Indeed each pairing is bounded on the compact time interval. Uniform boundedness
 
 ## Proof depends on
 
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../Analysis/operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md)
 - [Exact variation norm of signed integration](../../integration/compact-riesz-representations/norm-signed-integral-dual-eq-total-varia.md)
 
 ## Sources
