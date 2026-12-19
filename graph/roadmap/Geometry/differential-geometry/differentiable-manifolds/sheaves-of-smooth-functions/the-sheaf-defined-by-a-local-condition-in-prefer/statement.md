@@ -1,0 +1,5 @@
+# Functions satisfying a lifted chart condition form a sheaf
+
+Let $M,N$ be topological spaces in the same universe with charts in topological spaces $H,K$, respectively. Fix structure groupoids on $H,K$ specifying allowed coordinate changes. Let $P(q,S,a)$ be a condition on a map $q:H\to K$, a subset $S\subseteq H$ and a point $a\in H$. Assume it is local at $a$, respects agreement on $S$ and at $a$, and is invariant under the allowed changes of source and target coordinates wherever applicable. This defines a sheaf of sets on $M$. Its sections over an open $U$ are continuous maps $f:U\to N$ for which, at each $x\in U$, the expression of $f$ in the preferred charts at $x,f(x)$ satisfies $P$ at the coordinate of $x$ relative to all of $H$. Restriction is ordinary restriction of functions.
+
+Source: Mathlib, [`StructureGroupoid.LocalInvariantProp.sheaf`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Sheaf/Basic.lean#L79 "StructureGroupoid.LocalInvariantProp.sheaf").
