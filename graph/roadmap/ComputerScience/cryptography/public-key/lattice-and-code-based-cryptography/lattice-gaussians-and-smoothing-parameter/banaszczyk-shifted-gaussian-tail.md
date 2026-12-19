@@ -1,20 +1,20 @@
 # Banaszczyk's shifted Gaussian tail bound
 
-Let $L$ be a full-rank lattice in dimension $n$ (including $n = 0$), $s > 0$, $v$ any shift and $c > 1/\sqrt{2\pi}$. Then
+Let $L$ be a full-rank lattice in a real inner-product space of finite dimension $n$ (including $n = 0$), $s > 0$, $v$ any shift and $c > 1/\sqrt{2\pi}$, and let $\rho_s$ be the Gaussian mass of width $s$ centered at $0$. Then
 
 $$\rho_{s}\bigl(\{x \in L - v : \|x\| > c\,s\sqrt{n}\}\bigr) < \bigl(c\sqrt{2\pi e}\,e^{-\pi c^2}\bigr)^{n}\,\rho_s(L).$$
 
-At $c = 1$ the factor is below $(1/4)^n$ for $n \ge 1$. Banaszczyk (1993, Lemma 1.5) proves this bound for $v \in L$ and, for arbitrary $v$, with an extra factor $2$ on the right; the factor-free form for every shift follows from the two steps of the proof sketch, both of which hold for every $v$.
+Moreover, at $c = 1$: for every $n \ge 1$,
 
-## Proof sketch
+$$\bigl(\sqrt{2\pi e}\,e^{-\pi}\bigr)^{n} < (1/4)^{n}.$$
 
-For $t \in (0, 1)$, compare $\rho_s$ with $\rho_{s/\sqrt{t}}$ on the tail, bound $\rho_{s/\sqrt t}(L - v)$ by $\rho_{s/\sqrt t}(L)$ (mass is maximized at the origin) and by $t^{-n/2}\rho_s(L)$ by Poisson summation, then optimize $t = 1/(2\pi c^2)$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](discrete-gaussian-on-a-lattice.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Shifted lattice Gaussian mass is maximized at the origin](shifted-gaussian-mass-maximized-at-origin.md)
 
