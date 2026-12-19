@@ -142,7 +142,7 @@ private noncomputable def term (δ : ℝ) (b : ℕ → ℝ) (c i : ℕ) :=
   if i = c then b 0 else δ * b (i + 1) / b i
 
 /-- **Telescoping product of the design losses.**
-For $c$ levels, target $\delta$ and positive nested thresholds $b_i$, multiply the first
+For $c$ levels, target $\delta$ and positive thresholds $b_0,\dots,b_c$, multiply the first
 loss $b_0$ by each $\delta b_{i+1}/b_i$. All intermediate thresholds cancel, leaving
 $\delta^c b_c$, or just $\delta^c$ at the usual endpoint $b_c=1$.
 
@@ -160,7 +160,7 @@ theorem telescope (δ : ℝ) (b : ℕ → ℝ) (c : ℕ) (hp : ∀ i ≤ c, 0 < 
     field_simp [(hp c (by omega)).ne']
 
 /-- **Optimality of the balanced design bound.**
-For $0<\delta\le1$ and positive thresholds ending at one, the $c+1$ losses have product
+For $\delta>0$ and positive thresholds ending at one, the $c+1$ losses have product
 $\delta^c$. Their sum is therefore at least $(c+1)\delta^{c/(c+1)}$. This lower bound concerns
 the design expression itself; it is not a lower bound on redundancy of arbitrary codes.
 
@@ -235,7 +235,7 @@ private lemma attenuate {x y A D ε η : ℝ} (hx : x ∈ Set.Icc 0 1) (hD : D �
     mul_le_mul_of_nonneg_left hD.2 hε, mul_le_mul_of_nonneg_right hx.2 hη]
 
 /-- **Feasible nested parameters with finite constituent slack.**
-For $c\ge1$ layers and $0<u\le1$ target $\delta=u^{c+1}$. Use the balanced $b_i$; widths
+For $c$ layers and $0<u\le1$ target $\delta=u^{c+1}$. Use the balanced $b_i$; widths
 $b_{i+1}-b_i$ are nonnegative with suffix rate $1-b_i$. Both inner and outer target distances
 $b_i,\delta/b_i$ are feasible fractions. Suppose inner and outer distance floors $A_i,D_i$
 miss these targets by at most $e,f\ge0$, with $D_i\in[0,1]$, and outer rates $R_i$ are at
