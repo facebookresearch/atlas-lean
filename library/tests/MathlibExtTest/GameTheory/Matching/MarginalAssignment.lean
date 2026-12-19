@@ -17,9 +17,13 @@ Use rows $(8,6)$ and $(5,2)$. The optimal assignment crosses the two buyers, ear
 After zeroing the second row an optimal assignment is diagonal, earning eight. Lowest
 original prices still support that changed assignment, but are not its lowest prices.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Theorem 17.2.6, Claim 17.2.8 and Corollary 17.2.9,
-pp. 302–304, give the marginal and support statements. The numerical market is checked here. -/
+The numerical market is checked here.
+
+## References
+
+* [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Theorem 17.2.6, Claim 17.2.8 and Corollary
+  17.2.9, pp. 302–304)][karlin2016alive] give the marginal and support statements.
+-/
 
 namespace MathlibExtTest.GameTheory.Matching.MarginalAssignment
 

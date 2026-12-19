@@ -26,10 +26,13 @@ The row losses are simultaneous highest buyer utilities. The column losses are s
 highest item prices. The other half of either split follows by subtracting from the value
 on any edge of an optimal assignment. No matched edge or pair of indices is deleted.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Theorem 17.2.6 and Corollary 17.2.9, pp. 302–304,
-state the marginal-welfare formulas. The proof here uses a truncated row and assignment LP
-duality, not an assumption that the original assignment remains optimal.
+The proof here uses a truncated row and assignment LP duality, not an assumption that the original
+assignment remains optimal.
+
+## References
+
+* [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Theorem 17.2.6 and Corollary 17.2.9,
+  pp. 302–304)][karlin2016alive] state the marginal-welfare formulas.
 -/
 
 @[expose] public section
@@ -48,9 +51,9 @@ require nonnegative payoffs on both sides, enough combined payoff to cover every
 exact division of value on each assigned edge. Thus each buyer receives a utility-maximizing
 item and can afford it. There is no prescribed total payment or normalization by a constant.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Definition 17.2.1 and Lemma 17.2.2, p. 301, relate
-nonnegative demand utilities to tight assignment covers. This predicate encodes that split. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 17.2.1 and Lemma 17.2.2,
+p. 301)][karlin2016alive] relate nonnegative demand utilities to tight assignment covers. This
+predicate encodes that split. -/
 structure Split (V : I → I → ℝ) (M : Equiv.Perm I) (u p : I → ℝ) : Prop where
   buyer : ∀ i, 0 ≤ u i
   item : ∀ j, 0 ≤ p j
@@ -63,9 +66,9 @@ exactly when prices are nonnegative, each utility is its buyer's assigned net va
 net value is nonnegative, and no other item gives the buyer a larger net value. The item
 choice permits ties. This identifies the prices in the marginal formulas with demand prices.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Definition 17.2.1 and Lemma 17.2.2, p. 301, give the
-demand and assigned-utility conditions. Their equivalence to this split is checked here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 17.2.1 and Lemma 17.2.2,
+p. 301)][karlin2016alive] give the demand and assigned-utility conditions. Their equivalence to this
+split is checked here. -/
 theorem split_iff_demand {V : I → I → ℝ} {M : Equiv.Perm I} {u p : I → ℝ} : Split V M u p ↔
     (∀ j, 0 ≤ p j) ∧ ∀ i, u i = V i (M i) - p (M i) ∧ 0 ≤ u i ∧ ∀ j, V i j - p j ≤ u i := by
   constructor
@@ -80,9 +83,8 @@ In a square real table $V$ the selected buyer $i$ now values every item at zero.
 buyers' rows are unchanged. A subsequent optimization still ranges over all perfect
 assignments, so the items allocated to the other buyers may change.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Theorem 17.2.6, p. 302, specifies this zero-row market.
-The operation on the full table is defined here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Theorem 17.2.6, p. 302)][karlin2016alive]
+specifies this zero-row market. The operation on the full table is defined here. -/
 noncomputable def zeroRow (V : I → I → ℝ) (i k j : I) : ℝ := by
   classical exact if k = i then 0 else V k j
 
@@ -91,9 +93,9 @@ In a square real table $V$ the selected item $j$ is worth zero to every buyer. T
 columns remain unchanged. This is not removal of both a buyer and its originally assigned
 item, and the modified market may use a different welfare-maximizing assignment.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Corollary 17.2.9, p. 304, specifies the zero-column
-market. It is encoded here by transposing the row operation. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Corollary 17.2.9,
+p. 304)][karlin2016alive] specifies the zero-column market. It is encoded here by transposing the
+row operation. -/
 noncomputable def zeroCol (V : I → I → ℝ) (j : I) := Function.swap (zeroRow (Function.swap V) j)
 
 variable [Fintype I]
@@ -103,9 +105,9 @@ For a finite square real valuation matrix, maximize the sum of assigned entries 
 permutations. This takes the value of an actual perfect assignment, even for a tied
 optimum. With no indices the sole assignment has value zero.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Theorem 17.2.6, p. 302, compares maximum matching
-weights before and after changing valuations. Their finite maximum is defined here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Theorem 17.2.6, p. 302)][karlin2016alive]
+compares maximum matching weights before and after changing valuations. Their finite maximum is
+defined here. -/
 noncomputable def welfare (V : I → I → ℝ) : ℝ := by
   classical exact univ.sup' univ_nonempty (fun M : Equiv.Perm I => ∑ k, V k (M k))
 
@@ -293,10 +295,9 @@ any supporting split of any assignment in the original market, every buyer's uti
 at least as large and every item's price at most as large. The reoptimization is over all
 permutations; the assigned item need not be removed together with the buyer.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Theorem 17.2.6, p. 302, equations (17.5)–(17.6),
-states the utility and externality-price formulas. The simultaneous attainment proof via
-a truncated valuation row is given here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Theorem 17.2.6, p. 302, equations
+(17.5)–(17.6))][karlin2016alive] states the utility and externality-price formulas. The simultaneous
+attainment proof via a truncated valuation row is given here. -/
 theorem row_marginal_prices {V : I → I → ℝ} (pos : ∀ i j, 0 ≤ V i j) (M : Equiv.Perm I)
     (hm : (∑ i, V i (M i)) = welfare V) :
     let u (i : I) := welfare V - welfare (zeroRow V i)
@@ -324,9 +325,9 @@ original maximizing assignment. Replace buyer $i$'s utility and valuation row by
 keeping every other utility and all original prices. This split supports every maximizing
 assignment of the modified market.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Claim 17.2.8, p. 303, identifies the remaining minimum
-cover. Here the tightness on each modified optimum is deduced from the welfare formula. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Claim 17.2.8, p. 303)][karlin2016alive]
+identifies the remaining minimum cover. Here the tightness on each modified optimum is deduced from
+the welfare formula. -/
 theorem support_zero_row [DecidableEq I] {V : I → I → ℝ} (pos : ∀ i j, 0 ≤ V i j)
     (M : Equiv.Perm I) (hm : (∑ k, V k (M k)) = welfare V) (i : I) (N : Equiv.Perm I)
     (hn : (∑ k, zeroRow V i k (N k)) = welfare (zeroRow V i)) :
@@ -369,9 +370,9 @@ The buyer utility on a matched pair is its valuation minus that price. The resul
 supports $M$, dominates all supporting item prices, and gives each buyer its smallest
 supportable utility. Both dominance comparisons include ties and all optimal assignments.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Corollary 17.2.9, p. 304, equations (17.9)–(17.10),
-derives these formulas by symmetry. We implement the transpose and welfare comparison here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Corollary 17.2.9, p. 304, equations
+(17.9)–(17.10))][karlin2016alive] derives these formulas by symmetry. We implement the transpose and
+welfare comparison here. -/
 theorem column_marginal_prices {V : I → I → ℝ} (pos : ∀ i j, 0 ≤ V i j) (M : Equiv.Perm I)
     (hm : (∑ i, V i (M i)) = welfare V) :
     let p (j : I) := welfare V - welfare (zeroCol V j)
