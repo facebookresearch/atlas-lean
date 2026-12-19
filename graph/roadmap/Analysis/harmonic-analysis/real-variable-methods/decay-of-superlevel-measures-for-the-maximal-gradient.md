@@ -22,7 +22,7 @@ $$
 ## Proof depends on
 
 - [Input-tail bound for centered maximal averages](level-set-bounds-for-centered-maximal-averages/input-tail-bound-for-centered-maximal-averages.md): use the input $G$, including at $p=1$.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the integrable majorant for the input tails is $G^p$.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the integrable majorant for the input tails is $G^p$.
 
 ## Sources
 

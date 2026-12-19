@@ -26,7 +26,7 @@ Here set size is Lebesgue measure. The full norm of $v-u$ is its $L^1$ norm plus
 - [Bounded Lipschitz representatives on Euclidean space](../../function-spaces/sobolev-embedding-theorem/lipschitz-representatives-and-gradient-length/bounded-lipschitz-representatives-on-euclidean-space.md): the clipped extension has bounded weak derivatives.
 - [Gradient length from centered oscillations](../../function-spaces/sobolev-embedding-theorem/lipschitz-representatives-and-gradient-length/gradient-length-from-centered-oscillations.md): the gradient of the $2C_n\lambda$-Lipschitz clipped extension has length at most $2C_n\lambda$ almost everywhere, which bounds each weak partial derivative.
 - [Weak gradients of minima and maxima](../../function-spaces/sobolev-spaces-and-variational-foundations/composition-and-truncation/weak-gradients-of-minima-and-maxima.md): use equality of the weak gradients on the coincidence set, locally on bounded balls.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): control the function and gradient integrals on the shrinking exceptional sets.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): control the function and gradient integrals on the shrinking exceptional sets.
 
 ## Sources
 
