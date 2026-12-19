@@ -118,10 +118,9 @@ end gobelSequence_mul_index_congr
 
 open gobelSequence_mul_index_congr
 
-set_option linter.unusedVariables false in
 /-- **Propagation of a congruence along the $(k, l)$-Göbel sequence.** Let $p$ be a prime, let
-$k, l, r \ge 2$ be natural numbers, let $g_{k,l}$ be the $(k, l)$-Göbel sequence, and let $a, b$ be
-natural numbers with $1 \le a < p$ and $b < p$. For rational numbers $x, y$ write
+$k, r \ge 2$ and $l$ be natural numbers, let $g_{k,l}$ be the $(k, l)$-Göbel sequence, and let
+$a, b$ be natural numbers with $1 \le a$. For rational numbers $x, y$ write
 $x \equiv y \pmod{p^r}$ when $x = y$ or $\nu_p(x - y) \ge r$, where $\nu_p$ is the $p$-adic
 valuation on $\mathbb{Q}$. If $g_{k,l}(a) \equiv b p^{r-1} \pmod{p^r}$, then
 $n \, g_{k,l}(n) \equiv a b p^{r-1} \pmod{p^r}$ for every natural number $n$ with $a \le n < p$.
@@ -130,7 +129,7 @@ Source: Gima, Matsusaka, Miyazaki, and Yara, *On Integrality and Asymptotic
 Behavior of the (k, l)-Göbel Sequences*, Journal of Integer Sequences 27 (2024),
 Article 24.8.1, Lemma 20 (`jis-2024-24.8.1-lem-20`). -/
 public theorem gobelSequence_mul_index_congr (p : ℕ) (hp : p.Prime) (k l r a b : ℕ)
-    (hk : 2 ≤ k) (hl : 2 ≤ l) (hr : 2 ≤ r) (ha₁ : 1 ≤ a) (hap : a < p) (hbp : b < p)
+    (hk : 2 ≤ k) (hr : 2 ≤ r) (ha₁ : 1 ≤ a)
     (hg : gobelSequence k l a - b * (p : ℚ) ^ (r - 1) = 0 ∨
       (r : ℤ) ≤ padicValRat p (gobelSequence k l a - b * (p : ℚ) ^ (r - 1)))
     (n : ℕ) (han : a ≤ n) (hnp : n < p) :
