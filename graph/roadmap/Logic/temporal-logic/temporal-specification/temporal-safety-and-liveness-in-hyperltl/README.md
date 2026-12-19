@@ -8,3 +8,7 @@ Temporally safe and temporally live HyperLTL formulas and the arithmetical and a
 - [LTL and HyperLTL specifications](ltl-and-hyperltl-specifications.md)
 - [Temporal liveness HyperLTL formulas](temporal-liveness-hyperltl-formulas.md)
 - [Temporal safety HyperLTL formulas](temporal-safety-hyperltl-formulas.md)
+- [Trace encoding of counter configurations](counter-configuration-trace-encoding.md)
+- [LTL checks a counter-machine step and its countdown](ltl-checks-counter-transitions.md)
+- [One globally operator stitches configuration pairs](hyperltl-stitches-configuration-pairs.md)
+- [Recurring two-counter computations reduce to single-globally specifications](recurring-machines-to-single-globally.md)
