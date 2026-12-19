@@ -27,3 +27,5 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Independent commuting derivations with a coordinate-free joint kernel](commuting-locally-nilpotent-derivations.md)
 - [Difference equations in sequences](difference-equations-in-sequences/README.md)
 - [Theories of polynomial rings](theories-of-polynomial-rings/README.md)
+- [Coefficients of a product of formal power series](coefficient-of-a-series-product.md)
+- [Coefficients after multiplication by a constant series on the left](coefficient-after-left-scaling.md)

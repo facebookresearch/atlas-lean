@@ -5,6 +5,8 @@ Prime and maximal ideals of a commutative ring with identity, the existence of m
 - [Prime ideal of a commutative ring](prime-ideal.md)
 - [Maximal ideal of a commutative ring](maximal-ideal.md)
 - [The preimage of a prime ideal under a ring homomorphism is prime](preimage-of-prime-ideal.md)
+- [Prime kernel of a map to a semiring without zero divisors](prime-kernel.md)
+- [Containment of a radical in a prime ideal](radical-below-a-prime.md)
 - [An ideal is prime if and only if its quotient ring is an integral domain](prime-ideal-iff-quotient-domain.md)
 - [Every maximal ideal of a commutative ring is prime](maximal-ideal-is-prime.md)
 - [Every proper ideal of a commutative ring lies in a maximal ideal](proper-ideal-in-maximal-ideal.md)
