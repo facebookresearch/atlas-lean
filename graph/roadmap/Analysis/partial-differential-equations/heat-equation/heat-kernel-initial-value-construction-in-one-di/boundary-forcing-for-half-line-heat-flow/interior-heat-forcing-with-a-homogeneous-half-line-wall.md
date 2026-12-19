@@ -18,10 +18,11 @@ The elapsed time in the source kernel is $t-\tau$, and both spatial integrals us
 - [Heat Duhamel](../../../heat-kernel-duhamel-integral/heat-duhamel.md): the whole-line operator integrates the heat evolution of each signed source slice for the remaining time; this definition by itself is not a representation or regularity theorem.
 - [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
 - [The heat solution at positive times](../heat-solution-of-pos.md) and [Change of variables in the Lebesgue integral on the line](../../../../real-functions/integration/change-of-variables-on-an-interval.md): in the whole-line Gaussian convolution, split at zero and reflect the negative half. For signed integrable data apply the substitution to positive and negative parts. The reflected source contributes with a minus sign in the odd case and a plus sign in the even case; the same split applies to the initial data.
+- [Truncated integral identity for half-line heat forcing](truncated-integral-identity-for-half-line-heat-forcing.md)
 
 ## Expansion
 
-Attach the half-line representation step from Theorem 3.2.1, p. 110; the stated forcing bounds are working restrictions here, and the theorem gives no regularity argument for an odd continuation with a jump at the wall.
+The truncated integral identity separates the initial-data and source terms without continuing the forcing across the wall, and it retains the contribution from the finite spatial endpoint. It remains to justify the wall and initial traces under the stated hypotheses, show that the spatial endpoint term vanishes at infinity, and remove the terminal time cutoff in both the kernel average and the source integral.
 
 ## Sources
 
