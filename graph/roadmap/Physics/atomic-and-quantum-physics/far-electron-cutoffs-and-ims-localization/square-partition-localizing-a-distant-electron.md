@@ -15,7 +15,7 @@ Here support is the closure of the set on which the function is nonzero. The cut
 ## Proof depends on
 
 - [Directions with a distant electron](directions-with-a-distant-electron.md)
-- [Existence of smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md): on the sphere use the block-coordinate cover; on Euclidean configuration space use the unit ball and the complement of the closed half-unit ball to obtain a $[0,1]$-valued bump supported in the unit ball and equal to one near zero.
+- [Existence of smooth partitions of unity](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md): on the sphere use the block-coordinate cover; on Euclidean configuration space use the unit ball and the complement of the closed half-unit ball to obtain a $[0,1]$-valued bump supported in the unit ball and equal to one near zero.
 
 ## Expansion
 

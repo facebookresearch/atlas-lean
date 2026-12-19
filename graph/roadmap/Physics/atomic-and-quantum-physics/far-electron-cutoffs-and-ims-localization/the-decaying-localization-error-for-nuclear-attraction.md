@@ -12,11 +12,6 @@ For the multipliers use $\phi_j^2 V_j=0$ on $x_j=0$; values on this null set do 
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
-## Proof depends on
-
-- [Square partition localizing a distant electron](square-partition-localizing-a-distant-electron.md): outside the unit ball, a nonzero cutoff in the $j$th term implies $1/|x_j|\le 1/(C|x|)$.
-- [Decay of the far-electron cutoff gradients](decay-of-the-far-electron-cutoff-gradients.md)
-
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=292), AMS Graduate Studies in Mathematics 157, §11.1, p. 277, (11.6)–(11.7); §11.2, (11.14)–(11.16) and the sentence following (11.16) about $K$ vanishing at infinity, pp. 279–280.
