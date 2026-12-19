@@ -16,8 +16,17 @@ The endpoint values refer to that representative. The matching condition does no
 
 - [Parseval's identity on the circle](../../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md): Fourier coefficients and Parseval's identity.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integration by parts for absolutely continuous functions.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): dominated convergence for series.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): dominated convergence for series.
 - [Carathéodory solutions of linear systems with locally integrable inputs](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): the indefinite integral of an integrable function.
+
+## Expansion
+
+A good expansion links:
+
+- strong continuity and unitarity of the periodic translation group on $L^2((0,2\pi),dx)$;
+- the Fourier coefficients of a translate, $c_n(U(t)f)=e^{-int}c_n(f)$;
+- the Fourier coefficients of the derivative of an absolutely continuous $g$ on $[0,2\pi]$, $c_n(g')=in\,c_n(g)+(g(2\pi)-g(0))/(2\pi)$;
+- absolute continuity of the indefinite integral of an integrable function, with that function as its derivative almost everywhere.
 
 ## Sources
 
