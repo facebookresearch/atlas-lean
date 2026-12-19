@@ -12,8 +12,8 @@ where the inverses are for substitution over $E$. Then $\Gamma$ is a one-dimensi
 
 ## Depends on
 
-- [One-dimensional formal group laws](../../../../../RingTheory/formal-power-series/formal-group-law.md)
-- [Commutativity of a formal group law](../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
+- [One-dimensional formal group laws](../../../../../../RingTheory/formal-power-series/formal-group-law.md)
+- [Commutativity of a formal group law](../../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 - [Teichmüller expansion of Witt vectors over a perfect ring](ring-r-and-b-dr/witt-vectors-of-a-perfect-ring.md)
 
 ## Proof depends on

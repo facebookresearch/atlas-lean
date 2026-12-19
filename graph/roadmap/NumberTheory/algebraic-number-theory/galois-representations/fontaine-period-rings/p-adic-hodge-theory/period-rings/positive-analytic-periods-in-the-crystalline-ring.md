@@ -17,7 +17,7 @@ $$
 
 - [The fraction field of R is algebraically closed](ring-r-and-b-dr/frac-r-is-algebraically-closed.md)
 - [Fontaine's map θ and its surjectivity](ring-r-and-b-dr/fontaine-s-map-theta.md)
-- [The Frobenius of a Teichmüller representative](../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for compatibility on the dense Witt subring
+- [The Frobenius of a Teichmüller representative](../../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for compatibility on the dense Witt subring
 - Comparison of the single-radius completions with the divided power lattice and continuity of crystalline Frobenius for that lattice.
 
 ## Expansion

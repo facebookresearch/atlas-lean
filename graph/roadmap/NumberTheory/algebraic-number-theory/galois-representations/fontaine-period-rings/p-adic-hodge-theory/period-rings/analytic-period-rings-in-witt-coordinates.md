@@ -14,7 +14,7 @@ For each real $0<\rho<1$, the function $|x|_\rho=\sup_n |x_n|\rho^n$ is a multip
 
 ## Proof depends on
 
-- [The Frobenius of a Teichmüller representative](../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for Frobenius on the individual Teichmüller terms
+- [The Frobenius of a Teichmüller representative](../../../../../../RingTheory/ideals-and-constructions/frobenius-and-verschiebung-on-witt-vectors/frobenius-teichmuller-eq.md), for Frobenius on the individual Teichmüller terms
 - Bounds on the Witt carries in sums and products, and the dominant-term argument for multiplicativity of the radius norms.
 - Extension of the radius-changing maps to the completions and identification of the closed positive subring.
 

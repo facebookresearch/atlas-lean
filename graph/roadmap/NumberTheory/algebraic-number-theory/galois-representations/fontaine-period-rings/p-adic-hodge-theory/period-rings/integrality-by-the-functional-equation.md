@@ -17,12 +17,12 @@ where the congruences mean coefficientwise membership of the difference in $I^r$
 
 ## Depends on
 
-- [One-dimensional formal group laws](../../../../../RingTheory/formal-power-series/formal-group-law.md)
-- [Commutativity of a formal group law](../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
+- [One-dimensional formal group laws](../../../../../../RingTheory/formal-power-series/formal-group-law.md)
+- [Commutativity of a formal group law](../../../../../../RingTheory/formal-power-series/commutative-formal-group-law.md)
 
 ## Proof depends on
 
-- [A unit derivative gives a unique implicit formal series](../../../../../RingTheory/formal-power-series/lagrange-inversion-theorem/finite-coefficient-formulas-for-implicit-formal/a-unique-solution-with-zero-constant-term.md), for the inverse under substitution, applied to $f(Z)-X$ over $L$
+- [A unit derivative gives a unique implicit formal series](../../../../../../RingTheory/formal-power-series/lagrange-inversion-theorem/finite-coefficient-formulas-for-implicit-formal/a-unique-solution-with-zero-constant-term.md), for the inverse under substitution, applied to $f(Z)-X$ over $L$
 - The coefficient induction for substitution modulo $I^r$, including the Frobenius congruence on coefficients and the use of $sI\subseteq A$ to control denominators.
 
 ## Expansion
