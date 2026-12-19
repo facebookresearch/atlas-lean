@@ -251,10 +251,11 @@ private lemma stable (hr : ∀ i, 0 ≤ r i) (hk : 0 < k) (hp : ∀ i, 0 < e i)
   simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Real.dist_eq, sub_zero, abs_lt] at *
   constructor <;> linarith
 
-/-- With nonnegative growth rates of positive sum and positive common carrying capacity,
-the positive equilibrium is globally asymptotically stable on the nonnegative orthant
-minus zero. Global solutions exist from every nonnegative state, every forward solution
-from a nonzero such state converges, and Lyapunov stability holds on finite segments.
+/-- On a stream network with finitely many patches, nonnegative growth rates of positive
+sum and positive common carrying capacity, the positive equilibrium is globally
+asymptotically stable on the nonnegative orthant minus zero. Global solutions exist from
+every nonnegative state, every forward solution from a nonzero such state converges,
+and Lyapunov stability holds on finite segments.
 
 Source: [T. D. Nguyen et al., *Impact of resource distributions on the competition of species
 in stream environment* (Lemma 2.1, numbering of

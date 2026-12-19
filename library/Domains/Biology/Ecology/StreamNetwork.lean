@@ -104,14 +104,19 @@ theorem detailedBalance (i j : V) : N.rate i j * N.profile i = N.rate j i * N.pr
 
 variable [Fintype V]
 
-/-- The connection operator `L` applied to `u`, including emigration at the source. -/
+/-- On a finite set of patches, the connection operator `L` gives net movement at `i`
+by summing immigration from each patch `j` minus emigration from `i` to `j`. -/
 def movement (u : V → ℝ) (i : V) : ℝ := ∑ j, (N.rate j i * u j - N.rate i j * u i)
 
-/-- Single-species vector field with patch growth rates `r` and common capacity `k`. -/
+/-- On a finite set of patches, the single-species vector field at patch `i` is
+`N.movement u i + r i * u i * (1 - u i / k)`, with growth rates `r` and common capacity `k`.
+The definition allows `k = 0`: Lean then sets `u i / k = 0`, so the local growth term
+is `r i * u i`. -/
 def field (r : V → ℝ) (k : ℝ) (u : V → ℝ) (i : V) : ℝ :=
   N.movement u i + r i * u i * (1 - u i / k)
 
-/-- The profile, at any scale, is a null vector of the connection operator. -/
+/-- On a finite set of patches, every scalar multiple of the geometric profile is a
+null vector of the connection operator. -/
 theorem movement_profile (c : ℝ) (i : V) : N.movement (fun j => c * N.profile j) i = 0 := by
   apply Finset.sum_eq_zero
   intro j _
@@ -124,8 +129,9 @@ private lemma contact_le {u v : V → ℝ} {i : V} (huv : u ≤ v) (hi : u i = v
     rw [hi]
     exact sub_le_sub_right (mul_le_mul_of_nonneg_left (huv j) (N.rate_nonneg j i)) _
 
-/-- For ordered states, if net movement in the larger state is no greater wherever
-both states coincide, then a single coincidence forces equality throughout the network. -/
+/-- For ordered states on a finite set of patches, suppose net movement in the larger
+state is no greater wherever both states coincide. Then a single coincidence forces
+equality throughout the network. -/
 theorem propagate {u v : V → ℝ} (huv : u ≤ v) {a : V} (ha : u a = v a)
     (hflow : ∀ i, u i = v i → N.movement v i ≤ N.movement u i) : u = v := by
   funext b
@@ -154,7 +160,8 @@ private lemma scale_to_contact [Finite V] (N : StreamNetwork V) {u v : V → ℝ
     fun i => (div_le_iff₀ (hv i)).mp (ha i (mem_univ i)), a,
     (div_mul_cancel₀ _ (hv a).ne').symm⟩
 
-/-- Every positive null vector is a positive multiple of the geometric profile.
+/-- On a finite set of patches, every positive null vector of the connection operator
+is a positive multiple of the geometric profile.
 
 Source: [T. D. Nguyen et al., *Impact of resource distributions on the competition of species
 in stream environment* (Lemma 4.3, numbering of
@@ -168,8 +175,8 @@ theorem nullVector {u : V → ℝ} (hu : ∀ i, 0 < u i) (h : N.movement u = 0) 
 
 variable {r : V → ℝ} {k : ℝ}
 
-/-- Scaling a state scales its field linearly except for a quadratic correction from
-local competition. -/
+/-- On a finite set of patches, scaling a state scales its field linearly except for
+a quadratic correction from local competition. -/
 theorem field_scale (v : V → ℝ) (c : ℝ) (i : V) :
     N.field r k (fun j => c * v j) i =
       c * N.field r k v i - r i * c * (c - 1) * (v i)^2 / k := by
@@ -181,8 +188,8 @@ theorem field_scale (v : V → ℝ) (c : ℝ) (i : V) :
   rw [hm]
   ring
 
-/-- The single-species field is cooperative: at each patch where two ordered states
-coincide, the rates of change have the same order. -/
+/-- On a finite set of patches, the single-species field is cooperative: at each patch
+where two ordered states coincide, the rates of change have the same order. -/
 theorem field_contact {u v : V → ℝ} {i : V} (huv : u ≤ v) (hi : u i = v i) :
     N.field r k u i ≤ N.field r k v i := by
   unfold field
@@ -226,9 +233,10 @@ private lemma upper (hr : ∀ i, 0 ≤ r i) (hk : 0 < k) :
   rw [mul_div_cancel_left₀ _ hk.ne']
   exact sub_nonpos.mpr (N.one_le_profile i)
 
-/-- With nonnegative growth rates and positive common capacity, the single-species
-field has a componentwise positive equilibrium. We project a step of the field onto
-a box bounded by two multiples of the null vector and apply Brouwer's theorem. -/
+/-- On a finite set of patches with nonnegative growth rates and positive common
+capacity, the single-species field has a componentwise positive equilibrium. We project
+a step of the field onto a box bounded by two multiples of the null vector and apply
+Brouwer's theorem. -/
 theorem exists_positive_equilibrium (hr : ∀ i, 0 ≤ r i) (hk : 0 < k) :
     ∃ u : V → ℝ, (∀ i, 0 < u i) ∧ N.field r k u = 0 := by
   let := N.connected.nonempty
@@ -268,8 +276,8 @@ theorem exists_positive_equilibrium (hr : ∀ i, 0 ≤ r i) (hk : 0 < k) :
     exact ((lt_of_lt_of_le (lt_min hlt (lt_add_of_pos_right _ h)) (le_max_right _ _)).ne'
       heq).elim
 
-/-- With nonnegative growth rates of positive sum and positive common capacity, the
-single-species field has exactly one positive equilibrium.
+/-- On a finite set of patches with nonnegative growth rates of positive sum and
+positive common capacity, the single-species field has exactly one positive equilibrium.
 
 Source: [T. D. Nguyen et al., *Impact of resource distributions on the competition of species
 in stream environment* (Lemma 2.1, numbering of
@@ -282,10 +290,10 @@ theorem existsUnique_positive_equilibrium (hr : ∀ i, 0 ≤ r i) (hr' : 0 < ∑
   exact le_antisymm (N.compare_positive hr hr' hk hv hu hv'.ge he.le)
     (N.compare_positive hr hr' hk hu hv he.ge hv'.le)
 
-/-- Total biomass at the positive equilibrium of a homogeneous flow stream network
-with nonnegative growth rates of positive sum and common capacity `k > 0` is at most
-`k` times the sum of the geometric profile. If only level-zero patches have resources,
-the equilibrium is exactly `k` times the profile and the bound is attained.
+/-- On a homogeneous flow stream network with finitely many patches, nonnegative growth
+rates of positive sum and common capacity `k > 0`, total biomass at the positive equilibrium
+is at most `k` times the sum of the geometric profile. If only level-zero patches have
+resources, the equilibrium is exactly `k` times the profile and the bound is attained.
 
 Source: [T. D. Nguyen et al., *Impact of resource distributions on the competition of species
 in stream environment* (Theorem 4.4, numbering of
