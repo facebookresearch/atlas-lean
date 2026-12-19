@@ -501,11 +501,6 @@ def vectorRepresentation {G : Type*} [Group G] (R : G →* Matrix.orthogonalGrou
   map_one' := by rw [map_one, Matrix.toLin'_one]; rfl
   map_mul' g h := by rw [map_mul, Matrix.toLin'_mul]; rfl
 
-lemma vectorRepresentation_apply {G : Type*} [Group G]
-    (R : G →* Matrix.orthogonalGroup (Fin 3) ℝ) (g : G) (v : Fin 3 → ℂ) :
-    vectorRepresentation R g v = cartesianMatrix R g *ᵥ v :=
-  Matrix.toLin'_apply _ _
-
 /-- The vector character is the trace of the real Cartesian matrix; in particular it is
 real-valued. -/
 lemma character_vectorRepresentation {G : Type*} [Group G]
@@ -539,8 +534,9 @@ lemma tensorSquareRepresentation_vecMulVec {G : Type*} [Group G]
     (R : G →* Matrix.orthogonalGroup (Fin 3) ℝ) (g : G) (v w : Fin 3 → ℂ) :
     tensorSquareRepresentation R g (vecMulVec v w) =
       vecMulVec (vectorRepresentation R g v) (vectorRepresentation R g w) := by
-  rw [tensorSquareRepresentation_apply, vectorRepresentation_apply, vectorRepresentation_apply,
-    Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_transpose]
+  rw [tensorSquareRepresentation_apply]
+  simp only [vectorRepresentation, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.toLin'_apply]
+  rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, Matrix.vecMul_transpose]
 
 /-- The symmetric `3 × 3` complex matrices, the carrier of the symmetric square. -/
 def symmetricMatrices : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ) where
@@ -608,9 +604,10 @@ lemma quadraticFormOf_tensorSquareRepresentation {G : Type*} [Group G]
     (r : Fin 3 → ℂ) :
     quadraticFormOf (tensorSquareRepresentation R g S) r =
       quadraticFormOf S (vectorRepresentation R g⁻¹ r) := by
-  rw [quadraticFormOf, quadraticFormOf, tensorSquareRepresentation_apply,
-    vectorRepresentation_apply, cartesianMatrix_inv, ← Matrix.mulVec_mulVec,
-    ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
+  rw [quadraticFormOf, quadraticFormOf, tensorSquareRepresentation_apply]
+  simp only [vectorRepresentation, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.toLin'_apply]
+  rw [cartesianMatrix_inv, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+    Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
 
 /-- **IR activity (dipole model, MOD)**: a vibrational mode transforming as the irreducible
 representation `σ` (an irreducible component of the internal-mode representation) is
