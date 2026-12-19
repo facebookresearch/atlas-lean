@@ -32,8 +32,9 @@ masses totaling one, none larger than $1/K$. This is the probability formulation
 $\log_2 K$ bits of min-entropy. At $K=0$ the displayed conditions are infeasible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.3, Proposition 6.11, p. 175, considers bit sources of min-entropy at least $n-1$; the cap
-notation for arbitrary finite sets is defined here. -/
+§6.1.2, Definition 6.9, p. 173 (not read; unverified), and the description of $k$-sources on
+$[N]$ by linear inequalities in the second proof of Lemma 6.10, p. 174 (not read; unverified),
+with $K=2^k$. -/
 def Capped (K : ℕ) (p : X → ℝ) : Prop :=
   (∀ x, 0 ≤ p x ∧ p x ≤ 1 / K) ∧ ∑ x, p x = 1
 
@@ -42,8 +43,9 @@ the output, sum the input weights at every point mapping into $T$. Repeated outp
 retain all their incoming mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.3, proof of Proposition 6.11, p. 175, uses a one-bit output fiber; event mass on arbitrary
-finite alphabets is defined here. -/
+§6.1.1, Definition 6.2, p. 169 (not read; unverified), for event probabilities $\Pr[X\in T]$,
+applied to the output of a map as in the proof of Proposition 6.12, p. 175 (not read;
+unverified). -/
 def event (f : X → Y) (p : X → ℝ) (T : Finset Y) : ℝ :=
   ∑ x ∈ univ.filter (fun x ↦ f x ∈ T), p x
 
