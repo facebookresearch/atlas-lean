@@ -19,15 +19,9 @@ with their inputs, and items 2 and 3 hold with $f(S \times U)$ replaced by
 $\bigcup_{x \in S, u \in U} \mathrm{Post}(x,u)$. Labels are needed in item 1: the sequence of states
 alone does not determine the input word when two inputs give the same successor.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for the pending prerequisite below and
-links it under the dependency sections.
-
-- Statement prerequisite: labelled transition systems and their labelled runs.
-
 ## Depends on
 
+- [Labelled transition systems and labelled runs](state-space-systems/labelled-transition-system.md)
 - [Discrete-time dynamical system (input-driven state-update map)](discrete-time-dynamical-system.md)
 - [Reachable sets, forward invariants and safety for discrete dynamics](reachable-sets-forward-invariants-and-safety-for-discrete-dy.md)
 
