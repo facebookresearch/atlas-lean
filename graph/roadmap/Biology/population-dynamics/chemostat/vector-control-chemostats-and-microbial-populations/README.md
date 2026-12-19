@@ -14,3 +14,4 @@
 - [Persistence of total biomass in the multispecies chemostat](multispecies-chemostat-total-biomass-persistence.md)
 - [Normalized substrate supply in the multispecies chemostat](multispecies-chemostat-substrate-supply-normalization.md)
 - [Species-ratio dynamics in the multispecies chemostat](multispecies-chemostat-species-ratio-dynamics.md)
+- [Eventual biomass persistence in the single-species chemostat](eventual-biomass-persistence-in-the-single-species-chemostat.md)
