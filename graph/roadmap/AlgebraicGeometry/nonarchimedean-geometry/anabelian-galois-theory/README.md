@@ -18,3 +18,4 @@ Bridges the [Neukirch–Uchida theorem](../../../NumberTheory/algebraic-number-t
 - [Recovery of valuations and inertia groups from commuting-liftable subgroups](valuation-recovery-from-commuting-liftable-subgroups.md)
 - [Projective-geometry recovery of additive field structure from Kummer and valuation data](fundamental-theorem-of-projective-geometry-recovery-of-additive-structure.md)
 - [Bogomolov–Pop pro-$\ell$ birational anabelian recovery theorem](bogomolov-pop-birational-anabelian-recovery.md)
+- [Restriction of Kummer characters to divisorial inertia](kummer-restriction-to-divisorial-inertia.md)

@@ -16,10 +16,13 @@ Let $k = \overline{\mathbb{F}}_p$ be an algebraic closure of a finite field, let
 
 - [Recovery of valuations and inertia groups from commuting-liftable subgroups](valuation-recovery-from-commuting-liftable-subgroups.md)
 - [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/bogomolov-pop-graph-injectivity.md)
+- [Restriction of Kummer characters to divisorial inertia](kummer-restriction-to-divisorial-inertia.md)
 
 ## Expansion
 
 Expand into: (1) recovery of the rational Kummer lattice $F^\times / k^\times$ inside $\operatorname{Hom}(\mathcal{G}_F^a, \mathbb{Z}_\ell(1))$ from the $\ell$-adic valuation pairing on quasi-divisorial inertia groups; (2) Bogomolov–Tschinkel's and Pop's group-theoretic detection of algebraically dependent pairs and 1-dimensional function subfields $E/k$ inside $F/k$ via rational quotients of $\mathcal{G}_F^c$; (3) characterization of projective lines $\mathbb{P}(ka + kb)$ inside $\mathbb{P}_k(F)$ using valuation-theoretic line criteria on 1-dimensional subfields (Bogomolov–Tschinkel, Sections 6–8; Pop, Section 5); and (4) application of the Fundamental Theorem of Projective Geometry to reconstruct the additive structure of $F^{\mathrm{perf}}$.
+
+The [Kummer restriction formula](kummer-restriction-to-divisorial-inertia.md) supplies the local divisorial-inertia input for step (1), but steps (1)–(4) remain to be developed.
 
 ## Sources
 
