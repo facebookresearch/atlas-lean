@@ -8,7 +8,7 @@ No arithmetic on entries is involved. The block is selected by the two index tag
 
 ## Statements
 
-- [Row and column sums of index types](row-and-column-sums-of-index-types.md) (`Matrix.fromBlocks`)
+- [Block matrix on disjoint unions of row and column indices](row-and-column-sums-of-index-types.md) (`Matrix.fromBlocks`)
 
 ## In Mathlib
 

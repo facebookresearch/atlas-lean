@@ -1,6 +1,6 @@
 # Matrix rows as linear polynomials
 
-For a matrix $M$ over a commutative semiring with finitely many columns, evaluate the polynomial for row $i$ by substituting the entries of a column $c$ for its variables. The result equals entry $i$ of $Mc$.
+For a matrix $M$ over a commutative semiring with finitely many columns, let $p_i=\sum_j M_{ij}X_j$ be the linear polynomial of row $i$, with one variable $X_j$ for each column $j$. Substituting the entries of a column $c$ for the variables gives $p_i(c)=(Mc)_i$.
 
 ## Idea
 

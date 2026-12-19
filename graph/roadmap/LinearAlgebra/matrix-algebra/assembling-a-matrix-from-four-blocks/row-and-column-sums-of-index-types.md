@@ -1,4 +1,4 @@
-# Row and column sums of index types
+# Block matrix on disjoint unions of row and column indices
 
 Given four matrices over the same entry type, with the top pair sharing row indices, the bottom pair sharing row indices, and each vertical pair sharing column indices, one matrix on the two disjoint unions is formed by using the corresponding block in each of the four cases.
 
