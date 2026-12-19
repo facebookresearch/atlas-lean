@@ -1,39 +1,24 @@
 # Shared recombination endpoints in coalescent IBD simulation
 
-Work at a focal position on a chromosome with crossovers forming a Poisson process along genetic distance (in Morgans) in each meiosis, in a population of constant haploid size scaled by $N$, with Kingman coalescent times measured in units of $N$ generations.
+Work at a focal position on a chromosome, in a population of constant haploid size $N$, with time measured in units of $N$ generations, the time scale of [Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md).
 
-**Segment lengths.** If a lineage descends from an ancestor $Nt$ generations ago, the distance $R$ from the focal position to the first crossover on its right, and the length $W$ of the segment overlapping the focal position, satisfy
+**Segment lengths.** Let a lineage descend from an ancestor $m = Nt \ge 1$ generations ago, $m$ a natural number. In meiosis $i = 1, \dots, m$ let $D_i$ and $E_i$ be the distances (in Morgans) from the focal position to the first crossover on its right and on its left, and assume that these $2m$ distances are independent and exponential with rate $1$, the law of the first point of a rate-one Poisson process of crossovers. Then the distance $R = \min_i D_i$ to the first crossover on the right, and the length $W = L + R$ of the segment overlapping the focal position, where $L = \min_i E_i$, satisfy
 
-$$\Pr(R > w \mid t) = e^{-Ntw}, \qquad \Pr(W > w \mid t) = e^{-Ntw}\,(1 + Ntw), \qquad w \ge 0.$$
+$$\Pr(R > w) = e^{-Ntw}, \qquad \Pr(W > w) = e^{-Ntw}\,(1 + Ntw), \qquad w \ge 0.$$
 
-**Coalescent times.** With $n$ sampled haploids, the expected time until only $k-1$ lineages remain is
+**Coalescent times.** With $n$ sampled haploids and Kingman holding times $T_l$, the time $T^+_{n:k} = \sum_{l=k}^{n} T_l$ until only $k-1$ lineages remain satisfies, for $2 \le k \le n$,
 
 $$\mathbb E[T^+_{n:k}] = \sum_{l=k}^{n} \binom{l}{2}^{-1} = 2\Bigl(\frac{1}{k-1} - \frac1n\Bigr).$$
 
-**Merging of endpoints.** Let haplotypes $a, b$ coalesce into ancestor $c$ at time $u$ and $c$ coalesce with another lineage into $e$ at time $u + v$. The right endpoints accumulated on the branches satisfy $R_{a,c}, R_{b,c} \sim \mathrm{Exp}(u)$ and $R_{c,e} \sim \mathrm{Exp}(v)$, independent. Then $a$ and $b$ carry the same endpoint above $c$ (the shared branch has the first crossover) with probability
+**Merging of endpoints.** Let haplotypes $a, b$ coalesce into ancestor $c$ at time $u$ and $c$ coalesce with another lineage into $e$ at time $u + v$. If the right endpoints accumulated on the branches are independent with $R_{a,c}, R_{b,c} \sim \mathrm{Exp}(u)$ and $R_{c,e} \sim \mathrm{Exp}(v)$, where $u, v > 0$, then $a$ and $b$ carry the same endpoint above $c$ (the shared branch has the first crossover) with probability
 
 $$\Pr\bigl(\min(R_{a,c}, R_{b,c}, R_{c,e}) = R_{c,e}\bigr) = \frac{v}{2u + v}.$$
 
-Setting $u/2 = \mathbb E[T^+_{n:(k+1)}]$ and $v/2 = \mathbb E[T^+_{n:(j+1)}] - \mathbb E[T^+_{n:(k+1)}]$ with $j < k \le n$, this probability equals $\dfrac{1 - j/k}{1 + j/k - 2j/n} = \dfrac{(k-j)n}{nk + nj - 2kj}$, which equals $1$ at $j = 1$, $k = n$ (where $u = 0$) and tends to $1$ whenever $j = o(k)$: haplotypes joined by a recent ancestor almost surely share their endpoints at much older coalescences, so they can be merged into one comparison.
+If $u = 0$, the branches below $c$ carry no crossover: as distances in $[0, \infty]$, $R_{a,c} = R_{b,c} = \infty$ almost surely, and then the minimum is $R_{c,e}$ with probability $1$, whatever $R_{c,e}$. Setting $u/2 = \mathbb E[T^+_{n:(k+1)}]$ and $v/2 = \mathbb E[T^+_{n:(j+1)}] - \mathbb E[T^+_{n:(k+1)}]$ with $1 \le j < k \le n$, the ratio satisfies $\dfrac{v}{2u + v} = \dfrac{1 - j/k}{1 + j/k - 2j/n} = \dfrac{(k-j)n}{nk + nj - 2kj}$; moreover $u = 0$ when $k = n$, and the ratio equals $1$ when $j = 1$ and $k = n$. For any family of triples $1 \le j < k \le n$ along which $j/k \to 0$, $\dfrac{(k-j)n}{nk + nj - 2kj} \to 1$.
 
-**Cost of deep coalescences.** If $B_0 = n$ and $B_j \sim \mathrm{Binomial}(B_{j-1}, 1/2)$ for a bounded index $j \ge 1$ (the subtree sizes under random halving), then $\mathbb E[B_j(B_{j-1} - B_j)] = n(n-1)\,2^{-2j}$ and
+**Cost of deep coalescences.** Let $B_0, B_1, \dots$ be random sizes with $B_0 = n$ almost surely and, given $B_{i-1} = m$, $B_i \sim \mathrm{Binomial}(m, 1/2)$ for every $i \ge 1$ (the subtree sizes under random halving). Then for every $j \ge 1$, $\mathbb E[B_j(B_{j-1} - B_j)] = n(n-1)\,2^{-2j}$. If such sizes are given for every $n$, on probability spaces that may depend on $n$, then for every depth $j_n$ with $1 \le j_n \le J$ for all large $n$ and a fixed $J$, and every sequence $c_n$ that is bounded for large $n$, writing $X_n = B_{j_n}(B_{j_n-1} - B_{j_n})$,
 
-$$\lim_{n \to \infty} \frac{\mathbb E[B_j(B_{j-1} - B_j)] + O(1)\cdot \operatorname{Cov}^{1/2}\bigl(B_j(B_{j-1} - B_j)\bigr)}{n^2/2^{2j}} = 1,$$
-
-so the number of pairwise endpoint comparisons at the oldest coalescences is, with high probability, of the same quadratic order as the worst case.
-
-## Depends on
-
-- [Holding times of Kingman's coalescent](../../kingman-s-coalescent-and-watterson-s-estimator/kingman-times.md)
-
-## Proof depends on
-
-- [Expected coalescent holding time](../../kingman-s-coalescent-and-watterson-s-estimator/integral-t.md)
-- [Sum of reciprocals of binomial coefficients $\binom{k}{2}$](../../kingman-s-coalescent-and-watterson-s-estimator/sum-inv-choose-two.md)
-
-## Expansion
-
-A lineage of age $Nt$ generations has experienced $Nt$ meioses, so crossovers to the right of the focal point arrive at rate $Nt$ per Morgan, giving the exponential tail of $R$; $W$ is the sum of two independent such exponentials (left and right), whose tail is the Gamma(2) formula. The minimum of independent exponentials with rates $u, u, v$ is the one of rate $v$ with probability $v/(2u+v)$; substituting twice the expected coalescent times gives a ratio $(1/j - 1/k)/(1/j + 1/k - 2/n)$ that tends to $1$ when $j/k \to 0$. For the cost bound, $\mathbb E[B(B-1)] = m(m-1)/4$ for $B \sim \mathrm{Binomial}(m, 1/2)$; iterating the law of total expectation gives the exact mean, and recursive application of the law of total covariance shows the standard deviation is $o(n^2)$, because the coefficient of variation of a $\mathrm{Binomial}(m,1/2)$ variable is of order $m^{-1/2}$. Together: comparisons concentrate at old coalescences, where segments are almost never long enough to be detected (so lineages can be pruned) and recent sister haplotypes share endpoints (so they can be merged), which is why such simulation runs in roughly linear time in practice.
+$$\lim_{n \to \infty} \frac{\mathbb E[X_n] + c_n \operatorname{Var}(X_n)^{1/2}}{n^2/2^{2j_n}} = 1.$$
 
 ## Sources
 
