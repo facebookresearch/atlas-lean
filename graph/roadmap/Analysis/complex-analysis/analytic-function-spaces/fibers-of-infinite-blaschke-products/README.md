@@ -4,6 +4,7 @@
 - [Blaschke zeros from multicenter Jensen means](blaschke-zeros-from-multicenter-jensen-means.md)
 - [Blaschke factors](blaschke-factor.md)
 - [Fourier modes of transfer by a finite Blaschke product](fourier-modes-of-transfer-by-a-finite-blaschke-product.md)
+- [Finite Blaschke maps from boundary fixed-point data](finite-blaschke-maps-from-boundary-fixed-point-data.md)
 - [Blaschke products](blaschke-product.md)
 - [Finite Blaschke products from modulus one on the circle](finite-blaschke-products-from-modulus-one-on-the-circle.md)
 - [Boundary fibers and moments of unitary first returns](boundary-fibers-and-moments-of-unitary-first-returns.md)
