@@ -7,3 +7,5 @@ These pages cover the mixed Dirichlet–Robin energy, eigenvalue comparisons on 
 - [Eigenvalue comparison under a larger Robin parameter](eigenvalue-comparison-under-a-larger-robin-parameter.md)
 - [Eigenvalue comparison under a larger Dirichlet part](eigenvalue-comparison-under-a-larger-dirichlet-part.md)
 - [Limit of each eigenvalue under an increasing boundary penalty](limit-of-each-eigenvalue-under-an-increasing-boundary-penalty.md)
+- [Boundary trace bound for a normalized Robin eigenmode](boundary-trace-bound-for-a-normalized-robin-eigenmode.md)
+- [Zero-trace subsequence for a fixed Robin eigenmode](zero-trace-subsequence-for-a-fixed-robin-eigenmode.md)
