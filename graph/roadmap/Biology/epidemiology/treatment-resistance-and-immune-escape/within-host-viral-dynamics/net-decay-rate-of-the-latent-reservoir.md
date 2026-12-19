@@ -9,16 +9,7 @@ with half-life $t_{1/2} = \ln 2 / \delta$ when $\delta > 0$. For interventions a
 1. multiplying the reactivation rate by $\varphi \ge 1$ (a latency-reversing agent) raises the decay rate to $\delta + (\varphi - 1) a$;
 2. reducing proliferation by a fraction $\theta \in [0, 1]$ (an antiproliferative therapy) raises it to $\delta + \theta p$.
 
-Hence the half-life is halved exactly when $\varphi = 1 + \delta/a$, or when $\theta = \delta/p$. Whenever $p \gg a$, a small fractional reduction of proliferation shortens the half-life as much as a large multiplicative increase of reactivation.
-
-## Depends on
-
-- [Basic viral dynamics model and its within-host basic reproductive number](basic-viral-dynamics-model-and-its-reproductive-number.md)
-
-## Proof depends on
-
-- [Uniqueness of the first-order solution](../../../../Chemistry/chemical-kinetics/rate-laws/first-order-sol-unique.md)
-- [Half-life of a first-order reaction](../../../../Chemistry/chemical-kinetics/rate-laws/first-order-sol-half-life.md)
+Hence the half-life is halved exactly when $\varphi = 1 + \delta/a$, or when $\theta = \delta/p$.
 
 ## Proof sketch
 
