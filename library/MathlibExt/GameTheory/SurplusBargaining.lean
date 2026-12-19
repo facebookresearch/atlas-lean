@@ -18,10 +18,14 @@ Singleton coalition worths are measured in transferable units. The utilities use
 product may be quoted in different units, and a bargaining disagreement point need not match
 the two standalone worths.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, Example 12.4.1 and Definition 12.4.2, p. 210;
-Definition 12.4.4 and Exercise 12.b, p. 211. The exercise asks to verify a stated payoff pair
-for the unit-transfer case. The tradeoff, loss identity and core tests are derived here.
+Exercise 12.b of Karlin and Peres asks to verify a stated payoff pair for the unit-transfer
+case. The tradeoff, loss identity and core tests are derived here.
+
+## References
+
+* [A. R. Karlin and Y. Peres, *Game Theory, Alive*
+  (Example 12.4.1 and Definition 12.4.2, p. 210; Definition 12.4.4 and Exercise 12.b,
+  p. 211)][karlin2016alive]
 -/
 
 @[expose] public section
@@ -35,9 +39,9 @@ For utilities $x_0,x_1$ and disagreement utilities $d_0,d_1$, an agreement must 
 each coordinate and use at most $s$ transferable units, with resource use $ax_0+bx_1$. The
 tradeoff interpretation is for positive rates $a,b$; utility levels need not be positive.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Example 12.4.1 and the text after Definition 12.4.2, p. 210, give the region
-at unit rates with strictly positive net surplus. The rate parameters are introduced here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example 12.4.1 and the text after
+Definition 12.4.2, p. 210)][karlin2016alive] give the region at unit rates with strictly positive
+net surplus. The rate parameters are introduced here. -/
 def agreements (a b s : ℝ) (d : Fin 2 → ℝ) : Set (Fin 2 → ℝ) :=
   {x | d 0 ≤ x 0 ∧ d 1 ≤ x 1 ∧ a * x 0 + b * x 1 ≤ s}
 
@@ -46,8 +50,8 @@ For a real disagreement vector $d$ and agreement vector $x$, multiply the two in
 improvements $x_i-d_i$. In a bargaining maximization this function is compared only over the
 specified individually rational region.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Definition 12.4.4 and (12.5), p. 211, give the product objective. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definition 12.4.4 and (12.5),
+p. 211)][karlin2016alive] give the product objective. -/
 def product (d x : Fin 2 → ℝ) : ℝ := (x 0 - d 0) * (x 1 - d 1)
 
 /-- **Maximizing agreements on a linear transfer budget.**
@@ -56,10 +60,10 @@ and no other vector in that region has a larger product of gains over $d$. This 
 allows no feasible agreement, or a singleton with zero gains; it does not impose the usual
 bargaining axiom that a strictly improving agreement exists.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Definitions 12.4.2 and 12.4.4, pp. 210–211, require strict improvement to be
-possible and maximize the Nash product. The set-valued extension at zero or negative surplus
-and the linear budgets with non-unit rates are defined here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Definitions 12.4.2 and 12.4.4,
+pp. 210–211)][karlin2016alive] require strict improvement to be possible and maximize the Nash
+product. The set-valued extension at zero or negative surplus and the linear budgets with non-unit
+rates are defined here. -/
 def maximizing (a b s : ℝ) (d : Fin 2 → ℝ) : Set (Fin 2 → ℝ) :=
   {x | x ∈ agreements a b s d ∧ ∀ y ∈ agreements a b s d, product d y ≤ product d x}
 
@@ -72,9 +76,9 @@ For any real rates $a,b$, budget $s$ and vectors $d,x$, write $D=s-ad_0-bd_1$ fo
 available resources, $u=a(x_0-d_0)$ and $v=b(x_1-d_1)$ for resource gains. The difference
 $D^2-4ab(x_0-d_0)(x_1-d_1)$ equals $(u-v)^2+(s-ax_0-bx_1)(D+u+v)$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 12.b, p. 211, asks to check the stipulated Nash and Shapley point of
-Example 12.4.1. This loss decomposition for arbitrary linear tradeoffs is proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Exercise 12.b, p. 211)][karlin2016alive]
+ask to check the stipulated Nash and Shapley point of Example 12.4.1. This loss decomposition for
+arbitrary linear tradeoffs is proved here. -/
 theorem loss_identity (a b s : ℝ) (d x : Fin 2 → ℝ) :
     let D := s - a * d 0 - b * d 1
     let u := a * (x 0 - d 0); let v := b * (x 1 - d 1)
@@ -98,10 +102,10 @@ maximizer has utilities $d_0+D/(2a),d_1+D/(2b)$; each receives half the surplus 
 units, not necessarily equal utility gains. At $D=0$ this is just disagreement. For $D<0$
 there is no maximizing agreement. Free disposal is allowed; budget exhaustion is a conclusion.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Example 12.4.1, p. 210, assumes positive surplus at unit rates; Exercise
-12.b, p. 211, gives the proposed unit-rate solution for verification. The arbitrary-rate
-maximization and the feasibility boundary, including both degenerate cases, are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example 12.4.1, p. 210; Exercise 12.b,
+p. 211)][karlin2016alive]: the example assumes positive surplus at unit rates and the exercise gives
+the proposed unit-rate solution for verification. The arbitrary-rate maximization and the
+feasibility boundary, including both degenerate cases, are proved here. -/
 theorem maximizing_iff (a b s : ℝ) (ha : 0 < a) (hb : 0 < b) (d : Fin 2 → ℝ) :
     let D := s - a * d 0 - b * d 1
     ((agreements a b s d).Nonempty ↔ 0 ≤ D) ∧ ∀ x : Fin 2 → ℝ,
@@ -146,10 +150,10 @@ The empty coalition is worth zero, the two singleton coalitions have specified r
 $w_0,w_1$, and the grand coalition has real worth $s$. No sign, monotonicity or superadditivity
 hypothesis is built into this encoding.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 12.b, p. 211, asks for a Shapley-value comparison using the
-bargaining data of Example 12.4.1, p. 210. The explicit characteristic function used for
-that comparison and its unrestricted real parameters are specified here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Exercise 12.b, p. 211)][karlin2016alive]
+ask for a Shapley-value comparison using the bargaining data of Example 12.4.1, p. 210. The explicit
+characteristic function used for that comparison and its unrestricted real parameters are specified
+here. -/
 noncomputable def pairGame (w : Fin 2 → ℝ) (s : ℝ) : CoopGame (Fin 2) where
   charFun T := by
     classical exact if 0 ∈ T then (if 1 ∈ T then s else w 0) else if 1 ∈ T then w 1 else 0
@@ -187,10 +191,10 @@ Put $h=ad_0-bd_1-(w_0-w_1)$. Then $y$ is the Shapley allocation exactly when $h=
 the core exactly when $|h|\le s-w_0-w_1$. Thus coincidence and coalitional feasibility have
 different tests, and the latter is impossible for a game with negative cooperative surplus.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 12.b, p. 211, asks to verify coincidence for the unit-transfer
-example with matching disagreement and standalone data. The equivalences for separately chosen
-outside options and non-unit conversion rates, including the exact core test, are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Exercise 12.b, p. 211)][karlin2016alive]
+ask to verify coincidence for the unit-transfer example with matching disagreement and standalone
+data. The equivalences for separately chosen outside options and non-unit conversion rates,
+including the exact core test, are proved here. -/
 theorem resource_comparison (a b s : ℝ) (ha : 0 < a) (hb : 0 < b) (d w x : Fin 2 → ℝ)
     (hx : x ∈ maximizing a b s d) :
     let y : Fin 2 → ℝ := ![a * x 0, b * x 1]
@@ -218,10 +222,10 @@ the set of Nash-product maximizers is exactly the singleton containing the coope
 Shapley allocation. Its coordinates are $(s+d_0-d_1)/2$ and $(s+d_1-d_0)/2$ and it belongs to
 the core. Equality of $s$ and the disagreement sum gives the degenerate point $d$.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 12.b, p. 211, displays the proposed common allocation and asks to
-verify it for Example 12.4.1, p. 210, with positive net surplus. The verification, core
-membership and extension to zero surplus are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Exercise 12.b, p. 211)][karlin2016alive]
+display the proposed common allocation and ask to verify it for Example 12.4.1, p. 210, with
+positive net surplus. The verification, core membership and extension to zero surplus are proved
+here. -/
 theorem unit_transfer (s : ℝ) (d : Fin 2 → ℝ) (hs : d 0 + d 1 ≤ s) :
     maximizing 1 1 s d = {shapleyFormula (pairGame d s)} ∧
     shapleyFormula (pairGame d s) = ![(s + d 0 - d 1) / 2, (s + d 1 - d 0) / 2] ∧
@@ -244,11 +248,11 @@ outside utilities $d_0,d_1$ are nonnegative and $d_0+d_1\le s$. A price in $[1,1
 the maximum-product utility pair exactly when $p=1+(s+d_0-d_1)/2$. Both the price interval and
 individual rationality constrain the implementation.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Example 12.4.1, p. 210, gives the values and alternatives and asks for a
-price. Its agreement-payoff sentence reverses the role labels relative to the stated values.
-Here the seller receives the price and the buyer pays it. The implementing price is derived
-from those valuations and the utility allocation posed in Exercise 12.b, p. 211. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example 12.4.1, p. 210)][karlin2016alive]
+give the values and alternatives and ask for a price. The example's agreement-payoff sentence
+reverses the role labels relative to the stated values. Here the seller receives the price and the
+buyer pays it. The implementing price is derived from those valuations and the utility allocation
+posed in Exercise 12.b, p. 211. -/
 theorem price_iff (s d₀ d₁ p : ℝ) (h₀ : 0 ≤ d₀) (h₁ : 0 ≤ d₁) (hs : d₀ + d₁ ≤ s) :
     (p ∈ Icc 1 (1 + s) ∧ (![p - 1, 1 + s - p] : Fin 2 → ℝ) ∈ maximizing 1 1 s ![d₀, d₁]) ↔
       p = 1 + (s + d₀ - d₁) / 2 := by
