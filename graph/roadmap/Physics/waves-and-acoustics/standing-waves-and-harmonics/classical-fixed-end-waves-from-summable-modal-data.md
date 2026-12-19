@@ -35,6 +35,9 @@ These are sufficient conditions on the two sequences; no converse is asserted.
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md): for the finite partial sums.
 - [Joint regularity of a series with summable derivative bounds](../../../Analysis/calculus-in-normed-spaces/smooth-maps/joint-regularity-of-a-series-with-summable-derivative-bounds.md): with $N=2$ and both time and position as input variables.
 - [Iterated derivatives of a series with summable derivative bounds](../../../Analysis/calculus-in-normed-spaces/smooth-maps/iterated-derivatives-of-a-series-with-summable-derivative-bounds.md): for the first and second derivatives in the equation and the initial velocity.
+
+## Informally uses
+
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): for uniform convergence of the modes and their partial derivatives through order two.
 - [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): for termwise differentiation along coordinate lines.
 
@@ -44,4 +47,4 @@ These are sufficient conditions on the two sequences; no converse is asserted.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=153), Graduate Studies in Mathematics 140 (AMS, 2012), author’s AMS-authorized preliminary version (preface April 2012), §5.1, (5.1), p. 141, for the fixed-end model; (5.9) and Lemma 5.1, (5.10)–(5.11), pp. 142–143, for the modes, joint regularity, equation and boundary values; [(5.12)–(5.15), p. 143](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=154), for the initial traces and the velocity normalization.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=152), Graduate Studies in Mathematics 140 (AMS, 2012), author’s AMS-authorized preliminary version (preface April 2012), §5.1, (5.1), p. 141, for the fixed-end model; (5.9) and Lemma 5.1, (5.10)–(5.11), pp. 142–143, for the modes, joint regularity, equation and boundary values; [(5.12)–(5.15), p. 143](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=154), for the initial traces and the velocity normalization.
