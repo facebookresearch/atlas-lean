@@ -20,7 +20,7 @@ The multiplier is the kernel mass $\|K\|_1=\int_{\mathbb R^n}K(y)\,dy$; the kern
 ## Proof depends on
 
 - [Mass and concentration of dilated integrable kernels](mass-and-concentration-of-dilated-integrable-kernels.md): mass conservation and the tail estimate control the error for a continuous compactly supported function, and the tail also controls bounded data after localization.
-- [Maximal bound for radial decreasing convolutions](maximal-bound-for-radial-decreasing-convolutions.md): bounds the maximal convolution error by the centered maximal function of the approximation error.
+- [Maximal bound for radial decreasing convolutions](maximal-estimate-for-dilates-of-a-radial-kernel.md): bounds the maximal convolution error by the centered maximal function of the approximation error.
 - [Smooth compactly supported functions are dense in $L^p$](../../../lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): gives continuous compactly supported approximations in the finite-exponent spaces.
 
 ## Expansion

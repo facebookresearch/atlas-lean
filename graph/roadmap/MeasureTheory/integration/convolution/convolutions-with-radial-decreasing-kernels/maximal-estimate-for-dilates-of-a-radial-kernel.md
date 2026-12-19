@@ -23,18 +23,20 @@ Here $0\cdot\infty=0$. At any scale where the signed convolution $(K_t*f)(x)=\in
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Mollification](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): on the whole space this gives the real-valued convolution formula at absolute convergence; the extended nonnegative integral above also covers infinite values.
+- [Radial approximation by concentric ball indicators](radial-approximation-by-concentric-ball-indicators.md)
+- [Maximal estimate for finite sums of ball indicators](maximal-estimate-for-finite-sums-of-ball-indicators.md): apply first to bounded truncations of the absolute input.
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): a positive multiple of a ball indicator gives a multiple of a centered ball average after substitution.
-- [Integral of a constant on a set](../../nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): each ball indicator contributes its volume to the mass of a radial step kernel.
+- [Haar measure of a dilate](../../../haar-measure/haar-measure-of-a-dilate.md): the exceptional set for kernel approximation remains null after any fixed dilation.
 - [Monotone convergence theorem with suprema](../../monotone-convergence-theorem/lintegral-i-sup.md): passes from nonnegative radial step kernels to the integral against $|f(x-\cdot)|$.
 - [Norm of an integral](../../nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): at absolute convergence, the nonnegative integral bounds the absolute signed convolution.
 
 ## Expansion
 
-Supply the approximation of a nonnegative radial nonincreasing kernel by increasing positive sums of concentric ball indicators up to null sets, as used in Theorem 3.13 (p. 66).
+For each fixed $x$ and $t$, pass from the finite sums to the kernel and from bounded truncations to the extended input using nonnegative integrals. Keep the null set for the kernel separate from the quantifiers over points and scales. Treat zero mass when $Mf(x)=\infty$ and distinguish a defined extended signed integral from the case of two infinite parts. The norm bound for Bochner integrals only covers the absolutely integrable case.
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§3.3, Theorem 3.13 and its proof, pp. 65–66](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=68); [§2.1, Definition 2.1 and Remarks 2.2(1)–(2), pp. 33–34](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=36) for the centered maximal function, and [§3.1, Definition 3.1 and the integrability convention, pp. 57–58](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=60).
+- Juha Kinnunen, *Real Analysis*, Aalto University, 2026 (PDF of 2 April 2026), [§3.3, Theorem 3.13 and its proof, pp. 65–66](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=68); [§2.1, Definition 2.1 and Remarks 2.2(1)–(2), pp. 33–34](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=36) for the centered maximal function, and [§3.1, Definition 3.1 and the integrability convention, pp. 57–58](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=60). See also [Remark 3.2, p. 57](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=60) for measurability at a fixed point. The treatment of an undefined signed integral and the zero-mass case is not explicit in Theorem 3.13.
+- Mathlib, [`MeasureTheory.lintegral_congr_ae`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean#L277-L278) for replacing a nonnegative integrand almost everywhere.
