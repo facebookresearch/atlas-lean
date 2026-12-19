@@ -1,6 +1,6 @@
 # Multilinear maps
 
-Given a family of modules over a semiring and a target module, a multilinear map takes an indexed tuple to a target element. With all other positions fixed, it is additive and respects multiplication by a scalar in each position.
+Let $\sigma:R\to S$ be a homomorphism of semirings, let $(M_i)_{i\in I}$ be a family of $R$-modules, and let $N$ be an $S$-module. A multilinear map over $\sigma$ is a function from the tuples $\prod_{i\in I}M_i$ to $N$ that is additive in each input separately. Multiplying one input by $r\in R$, with the others held fixed, multiplies the output by $\sigma(r)$.
 
 ## Idea
 
