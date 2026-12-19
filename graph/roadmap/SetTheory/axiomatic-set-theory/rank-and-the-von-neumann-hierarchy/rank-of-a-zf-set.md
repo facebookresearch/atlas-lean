@@ -1,6 +1,6 @@
 # Ordinal rank of a ZF set
 
-Let $V$ be the universe of pure sets in Zermelo–Fraenkel set theory (represented in Lean by the quotient `ZFSet` of well-founded trees by extensional equivalence at a fixed universe level). The *ordinal rank* $\operatorname{rank}(x)$ of a set $x \in V$ is the ordinal defined by well-founded recursion on membership as the least ordinal strictly above the ranks of all members of $x$:
+Let `ZFSet` be the type-theoretic model of Zermelo-Fraenkel sets given by the quotient of well-founded trees by extensional equivalence at a fixed universe level. The *ordinal rank* $\operatorname{rank}(x)$ of a set $x \in \mathrm{ZFSet}$ is the ordinal (at the same universe level) defined by well-founded recursion on membership as the least ordinal strictly above the ranks of all members of $x$:
 
 $$\operatorname{rank}(x) = \sup_{y \in x}\,(\operatorname{rank}(y) + 1),$$
 

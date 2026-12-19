@@ -11,7 +11,7 @@ Partial, strict and total orders, dense linear orders, monotone maps and sequenc
 - [Partially ordered set](partial-order.md)
 - [Zorn's lemma](zorns-lemma.md)
 - [Well-founded induction](well-founded-induction.md)
-- [A function into a well-founded preorder attains a minimal value on every nonempty predicate](exists-minimal-for-well-founded.md)
+- [Minimal and maximal elements](minimal-and-maximal-elements/README.md)
 - [Every nonempty set of natural numbers has a least element](well-ordering-naturals.md)
 - [Least upper bound of a subset](supremum.md)
 - [Order extension theorem](order-extension-theorem/README.md)

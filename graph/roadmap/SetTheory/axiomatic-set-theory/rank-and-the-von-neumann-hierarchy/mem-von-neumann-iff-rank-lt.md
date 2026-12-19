@@ -1,6 +1,6 @@
 # Membership in a von Neumann stage is characterized by ordinal rank
 
-Let $(V_\alpha)_{\alpha \in \mathrm{On}}$ be the von Neumann cumulative hierarchy of pure sets (`ZFSet` at a fixed universe level), defined by transfinite recursion as $V_\alpha = \bigcup_{\beta < \alpha} \mathcal{P}(V_\beta)$ (so $V_0 = \emptyset$, $V_{\alpha + 1} = \mathcal{P}(V_\alpha)$ for every ordinal $\alpha$, and $V_\lambda = \bigcup_{\beta < \lambda} V_\beta$ for every limit ordinal $\lambda$). For every ordinal $\alpha$ and every set $x$,
+Let $(V_\alpha)_{\alpha \in \mathrm{On}}$ be the von Neumann cumulative hierarchy inside `ZFSet` at a fixed universe level, defined by transfinite recursion on type-theoretic ordinals at that level as $V_\alpha = \bigcup_{\beta < \alpha} \mathcal{P}(V_\beta)$ (so $V_0 = \emptyset$, $V_{\alpha + 1} = \mathcal{P}(V_\alpha)$ for every ordinal $\alpha$, and $V_\lambda = \bigcup_{\beta < \lambda} V_\beta$ for every limit ordinal $\lambda$). For every ordinal $\alpha$ and every set $x \in \mathrm{ZFSet}$,
 
 $$x \in V_\alpha \iff \operatorname{rank}(x) < \alpha,$$
 

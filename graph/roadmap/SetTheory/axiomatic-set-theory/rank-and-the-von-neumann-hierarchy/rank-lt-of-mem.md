@@ -1,6 +1,6 @@
 # Every member of a ZF set has strictly smaller ordinal rank
 
-Let $x$ and $y$ be sets in the universe of pure sets in Zermelo–Fraenkel set theory (`ZFSet` at a fixed universe level). If $y \in x$, then
+Let $x$ and $y$ be sets in `ZFSet` (the quotient of well-founded trees by extensional equivalence at a fixed universe level). If $y \in x$, then
 
 $$\operatorname{rank}(y) < \operatorname{rank}(x),$$
 
