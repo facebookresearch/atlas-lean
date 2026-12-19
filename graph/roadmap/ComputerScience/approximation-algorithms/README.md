@@ -28,6 +28,7 @@ Polynomial-time algorithms with proved approximation ratios for NP-hard optimiza
 
 - [Approximation ratio of the greedy superstring algorithm](approximation-ratio-of-the-greedy-superstring-algorithm.md)
 - [A fully polynomial-time approximation scheme for knapsack](fptas-for-the-knapsack-problem.md)
+- [Exact dynamic program for knapsack over non-dominated pairs](knapsack-dynamic-program-over-non-dominated-pairs.md)
 - [Randomized metric k-median approximation below two](randomized-metric-k-median-below-two.md)
 - [Exact-budget metric k-median recovery from distinct proxies](exact-budget-k-median-proxy-recovery.md)
 - [Deterministic metric k-median approximation within arbitrary positive slack of 1 + 2/e, as a statement](deterministic-metric-k-median-approximation.md)
