@@ -17,10 +17,11 @@ and equality holds if and only if $G$ is cyclic. In particular, the comparison i
 
 - [Cyclic prime-factorization formula](cyclic-factorization-formula.md)
 - [Normal cyclic Sylow bound](normal-cyclic-sylow-bound.md)
+- [Sum of element orders in a semidirect product with a cyclic Sylow kernel](../element-orders/semidirect-product-cyclic-sylow-order-sum.md)
 
 ## Expansion
 
-Expand the induction on the group order from the cited proof, including the large-order-element argument that produces a normal cyclic Sylow subgroup, and track the equality case through the quotient. The cyclic formulas alone do not compare an arbitrary group with a cyclic one.
+The semidirect-product formula makes the centralizer contribution explicit in the normal cyclic Sylow step. To complete the induction on the group order, show how a large-order element produces a normal cyclic Sylow subgroup and explain how equality in the Sylow and quotient comparisons forces the group to be cyclic.
 
 ## Sources
 
