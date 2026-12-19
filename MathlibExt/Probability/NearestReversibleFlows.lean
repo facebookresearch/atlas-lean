@@ -19,6 +19,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2, discussion of directed and undirected walk matrices, pp. 35–36; Definition 2.50, p. 37.
 Vadhan relates graph edges to one-step walk probabilities and considers regular graphs. The two
 metric minimizations over reversible traffic with prescribed stationary weights are derived here.
+
+Application: under the hypotheses of `feasible` (nonnegative traffic whose row and column sums
+both equal a strictly positive mass vector), the symmetrization is itself feasible, so dividing
+its rows by the masses gives a stochastic kernel satisfying detailed balance; `absolute` and
+`quadratic` then compare it with symmetric competitors.
 -/
 
 @[expose] public section
@@ -63,7 +68,7 @@ private lemma doubled (g : I → I → ℝ) : (2:ℝ)*(∑ i, ∑ j,g i j) = ∑
 symmetric competitor has total absolute correction at least half the sum of the absolute
 directional imbalances. It attains that bound exactly when each competitor entry lies between
 the two original directional entries. In particular the arithmetic symmetrization attains
-it, though it need not be the only minimizer with prescribed row masses.
+it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, discussion of directed and undirected walk matrices, pp. 35–36; Definition 2.50, p. 37.
@@ -94,7 +99,7 @@ theorem absolute (F G : I → I → ℝ) (hg : ∀ i j, G i j = G j i) :
 /-- **Squared-flow projection.** On a finite state space the squared distance of the original
 traffic to any symmetric competitor splits into the cost of its antisymmetric part and the
 squared distance between the competitor and the symmetrization. Thus the latter is the unique
-squared-cost minimizer, also among feasible reversible flows when the marginals agree.
+squared-cost minimizer among symmetric real tables.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, discussion of directed and undirected walk matrices, pp. 35–36; Definition 2.50, p. 37.
