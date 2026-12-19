@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import MathlibExt.Probability.MarkovChain.FirstEntryTime
+import MathlibExt.Probability.MarkovChain.AbsorptionProbability
 import Mathlib.Tactic
 
 /-!
@@ -31,8 +33,10 @@ open Finset Matrix
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (P : Matrix V V ℝ)
 
-/-- **Uniform fundamental matrix.** For a real row kernel on a nonempty finite set of $N$
-vertices with decidable equality, form $Z=(I-P+J)^{-1}$, where every entry of $J$ is $1/N$.
+/-- **Uniform fundamental matrix.** For any real square matrix $P$ on a finite set of $N$
+vertices with decidable equality, form $Z=(I-P+J)^{-1}$, where every entry of $J$ is $1/N$ and the
+inverse is Mathlib's totalised one: if $I-P+J$ is singular, $Z$ is the zero matrix and not a
+genuine inverse. For example, for the identity kernel on two states $I-P+J=J$ is singular.
 Invertibility is proved for irreducible doubly stochastic kernels below, not postulated.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -58,8 +62,9 @@ first-hit tails. -/
 
 /-- **Probability of no hit through time $n$.** For a finite row kernel with decidable vertex
 equality, start at $i$ and fix target $j$. Sum the actual length-$n$ word weights whose
-arrivals all avoid $j$, returning zero if $i=j$. For a stochastic kernel this is
-$\Pr_i(T_j>n)$, not merely the probability that the final vertex is not $j$.
+arrivals all avoid $j$, returning zero if $i=j$. For an arbitrary real matrix this is a raw
+sum, not a probability. For a doubly stochastic kernel, whose word weights form a probability
+law (`law`), it is $\Pr_i(T_j>n)$, not merely the probability that the final vertex is not $j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 p. 35, uses the event of visiting a vertex. The finite tail here uses its
@@ -68,9 +73,12 @@ complement with the initial state included. -/
   if i = j then 0 else ∑ w : Fin n → V, if ∀ k, w k ≠ j then weight P i n w else 0
 
 /-- **Mean first hitting time.** For a finite nonempty state space with decidable equality,
-start at $i$ and fix $j$. Use the nonnegative integer-time tail sum $\sum_{n≥0}\Pr_i(T_j>n)$.
-In particular the diagonal is zero, not a positive return time. Summability is proved below
-under irreducibility and double stochasticity, so divergent series are not used as means.
+start at $i$ and fix $j$. Take the real sum over $n \ge 0$ of `tailProb P j i n`, which is
+$\sum_{n≥0}\Pr_i(T_j>n)$ for a doubly stochastic kernel. Lean's `tsum` of a divergent series is
+$0$: for the identity kernel on two states and $i \ne j$ every tail is $1$ and the hitting time
+is infinite, yet this value is $0$. It is the finite expected first-hitting time only where the
+tails are summable, which is proved below under irreducibility and double stochasticity. With
+the time-zero convention the diagonal is zero, not a positive return time.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 and Theorem 2.49 p. 35, bound a hitting threshold rather than giving this
@@ -109,22 +117,16 @@ private lemma step {i j : V} (h : i ≠ j) (n : ℕ) :
 
 variable [Nonempty V]
 
+-- Constancy of harmonic functions, from the maximum principle `Matrix.eq_of_harmonic` with the
+-- singleton boundary `{j}`.
+omit [Nonempty V] in
 private lemma harmonic (hp : P ∈ doublyStochastic ℝ V) (hr : Reach P) (f : V → ℝ)
-    (hf : P *ᵥ f = f) (i j : V) : f i = f j := by
-  obtain ⟨m, hm⟩ := Finite.exists_max f
-  have fixed (n : ℕ) : P ^ n *ᵥ f = f := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ', ← mulVec_mulVec, ih, hf]
-  have all (x : V) : f m = f x := by
-    obtain ⟨n, hn⟩ := hr m x; have ds := (doublyStochastic ℝ V).pow_mem hp n
-    have zero : ∑ k, (P ^ n) m k * (f m - f k) = 0 := by
-      simp only [mul_sub, sum_sub_distrib, ← sum_mul, sum_row_of_mem_doublyStochastic ds, one_mul]
-      change f m - (P ^ n *ᵥ f) m = 0; rw [fixed, sub_self]
-    have eq := (sum_eq_zero_iff_of_nonneg (fun k _ ↦ mul_nonneg (ds.1 m k)
-      (sub_nonneg.mpr (hm k)))).mp zero x (mem_univ _)
-    exact sub_eq_zero.mp ((mul_eq_zero.mp eq).resolve_left hn.ne')
-  exact (all i).symm.trans (all j)
+    (hf : P *ᵥ f = f) (i j : V) : f i = f j :=
+  Matrix.eq_of_harmonic (mem_doublyStochastic_iff_mem_rowStochastic_and_mem_colStochastic.mp hp).1
+    (B := {j}) (fun x _ ↦ (hr x j).imp fun _ h ↦ ⟨j, rfl, h⟩) (g := fun _ ↦ f j)
+    (fun x _ ↦ (congrFun hf x).symm)
+    (fun x _ ↦ by rw [← sum_mul, sum_row_of_mem_doublyStochastic hp, one_mul])
+    (fun b hb ↦ by rw [hb]) i
 
 private lemma inverse (hp : P ∈ doublyStochastic ℝ V) (hr : Reach P) : IsUnit (D P).det := by
   apply ((D P).isUnit_iff_isUnit_det).mp; apply mulVec_injective_iff_isUnit.mp
@@ -183,20 +185,19 @@ private lemma solves (hp : P ∈ doublyStochastic ℝ V) (hr : Reach P) (j : V) 
     simp [mul_sub, sum_sub_distrib, ← sum_mul, sum_row_of_mem_doublyStochastic hp]
   rw [trans, e]; dsimp [H, J]; field_simp [Fintype.card_ne_zero]; ring
 
+-- Uniqueness, again from `Matrix.eq_of_harmonic` with the singleton boundary `{j}`.
+omit [Nonempty V] in
 private lemma unique (hp : P ∈ doublyStochastic ℝ V) (hr : Reach P) (j : V) {f g : V → ℝ}
     (hf : Sol P j f) (hg : Sol P j g) : f = g := by
-  let v := f - g
-  have off (i) (hi : i ≠ j) : (P *ᵥ v) i = v i := by
-    simp only [v, mulVec_sub, Pi.sub_apply]; linarith only [hf.2 i hi, hg.2 i hi]
-  have sum : (∑ i, ((P *ᵥ v) i - v i)) = 0 := by
-    rw [sum_sub_distrib, sum_mulVec_of_mem_doublyStochastic hp, sub_self]
-  rw [sum_eq_single j (fun i _ h ↦ sub_eq_zero.mpr (off i h)) (by simp)] at sum
-  have fix : P *ᵥ v = v := funext fun i ↦ by
-    by_cases e : i = j
-    · subst i; exact sub_eq_zero.mp sum
-    · exact off i e
-  apply sub_eq_zero.mp; change v = 0
-  funext i; have h := harmonic P hp hr v fix i j; simpa [v, hf.1, hg.1] using h
+  have e := Matrix.eq_of_harmonic
+    (mem_doublyStochastic_iff_mem_rowStochastic_and_mem_colStochastic.mp hp).1 (B := {j})
+    (fun x _ ↦ (hr x j).imp fun _ h ↦ ⟨j, rfl, h⟩) (f := f - g) (g := 0)
+    (fun x hx ↦ by
+      have := hf.2 x hx; have := hg.2 x hx
+      simp only [Pi.sub_apply, mul_sub, sum_sub_distrib]
+      change _ = (P *ᵥ f) x - (P *ᵥ g) x; linarith)
+    (fun x _ ↦ by simp) (fun b hb ↦ by rw [hb]; simp [hf.1, hg.1])
+  funext i; exact sub_eq_zero.mp (e i)
 
 private lemma finite_mean (hp : P ∈ doublyStochastic ℝ V) (hr : Reach P) (j : V) :
     (∀ i, Summable (tailProb P j i)) ∧ Sol P j (fun i ↦ mean P i j) := by
@@ -330,5 +331,61 @@ theorem random_target (hp : P ∈ doublyStochastic ℝ V) (hr : ∀ i j, ∃ n :
   simp_rw [hitting_formula P hp hr]; rw [← mul_sum, sum_sub_distrib,(fundamental_law P hp hr).2.1 i]
   change (Fintype.card V : ℝ) * ((fundamental P).trace - 1) / _ = _
   field_simp [Fintype.card_ne_zero]
+
+/-- **The tail-sum mean is the path-space mean first entry time.** Let `P` be a stochastic matrix
+on the finite state space `{0, …, M}` whose real matrix is doubly stochastic, and assume every
+ordered pair of states $i,j$ has some $n$ with $P^n(i,j)>0$. Let `ℙ_i` be the law on path space of
+its Markov chain started at `i` (the canonical Markov chain measure) and
+$T_j=\inf\{n\ge 0 : X_n=j\}$ the first entry time into $\{j\}$, with $\inf\emptyset=\infty$
+(Mathlib's `hittingAfter`). Then `mean P.toMatrix i j` equals the mean $E_i T_j$, that is, the
+`ℝ≥0∞`-valued integral of $T_j$ under `ℙ_i`, converted to a real number.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2, Definition 2.48 p. 35, uses the event of visiting a vertex. This identification of the
+tail-sum mean with the path-space expectation is proved here. -/
+theorem mean_eq_lintegral_hittingAfter {M : ℕ} (P : StochasticMatrix M)
+    (hp : P.toMatrix ∈ doublyStochastic ℝ (Fin (M + 1)))
+    (hr : ∀ i j, ∃ n : ℕ, 0 < (P.toMatrix ^ n) i j) (i j : Fin (M + 1)) :
+    mean P.toMatrix i j = (∫⁻ ω, ENat.toENNReal
+      (MeasureTheory.hittingAfter (fun n (ω : ℕ → Fin (M + 1)) => ω n) {j} 0 ω)
+        ∂MarkovChainConstruction.markovChainMeasure (FiniteMarkovChain.finiteChainKernel P)
+          (MeasureTheory.Measure.dirac i)).toReal := by
+  -- Reachability gives entry into `{j}` with positive probability, hence almost surely.
+  have hT := FiniteMarkovChain.ae_hittingAfter_lt_top P {j} fun x _ ↦ by
+    obtain ⟨n, hn⟩ := hr x j
+    have h1 := FiniteMarkovChain.measureReal_eval_eq_matPow P n x j
+    rw [StochasticMatrix.matPow_eq_pow] at h1
+    refine lt_of_lt_of_le (pos_iff_ne_zero.mpr fun h0 ↦ ?_)
+      (MeasureTheory.measure_mono (s := {ω : ℕ → Fin (M + 1) | ω n = j}) fun ω (hω : ω n = j) ↦
+        (FiniteMarkovChain.hittingAfter_coord_lt_top_iff _ ω).2 ⟨n, hω⟩)
+    rw [h0, ENNReal.toReal_zero] at h1; exact hn.ne h1
+  -- Both functions solve the first-step system, whose solution `lintegral_hittingAfter_unique`
+  -- shows to be unique.
+  have hs := ((first_step P.toMatrix hp hr j).2 (fun x ↦ mean P.toMatrix x j)).mp rfl
+  exact congrFun ((FiniteMarkovChain.lintegral_hittingAfter_unique P {j} hT).2.2.2 _
+    (fun x hx ↦ hs.2 x hx) (fun a ha ↦ (Set.mem_singleton_iff.mp ha) ▸ hs.1)) i
+
+/-- **Uniform random target for the path-space first entry time.** Let `P` be a stochastic matrix
+on the finite state space `{0, …, M}` whose real matrix is doubly stochastic, and assume every
+ordered pair of states $i,j$ has some $n$ with $P^n(i,j)>0$. Let `ℙ_i` be the law on path space of
+its Markov chain started at `i` and $T_j=\inf\{n\ge 0 : X_n=j\}$ the first entry time into
+$\{j\}$, with $\inf\emptyset=\infty$. For every start $i$, the average over the $M+1$ targets
+$j$ of the mean $E_i T_j$ (the `ℝ≥0∞`-valued integral of $T_j$ under `ℙ_i`, converted to a real
+number) equals $\operatorname{tr}(Z)-1$, where $Z$ is `fundamental P.toMatrix`, the totalised
+inverse of $I-P+J$ and every entry of $J$ is $1/(M+1)$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2 Theorem 2.49 p. 35, and §2.5 Problem 2.10(3) pp. 44–45 give hitting-time context. The
+random-target identity and its trace constant are proved here. -/
+theorem random_target_hittingAfter {M : ℕ} (P : StochasticMatrix M)
+    (hp : P.toMatrix ∈ doublyStochastic ℝ (Fin (M + 1)))
+    (hr : ∀ i j, ∃ n : ℕ, 0 < (P.toMatrix ^ n) i j) (i : Fin (M + 1)) :
+    (∑ j, (∫⁻ ω, ENat.toENNReal
+      (MeasureTheory.hittingAfter (fun n (ω : ℕ → Fin (M + 1)) => ω n) {j} 0 ω)
+        ∂MarkovChainConstruction.markovChainMeasure (FiniteMarkovChain.finiteChainKernel P)
+          (MeasureTheory.Measure.dirac i)).toReal) / (M + 1) =
+      (fundamental P.toMatrix).trace - 1 := by
+  simp_rw [← mean_eq_lintegral_hittingAfter P hp hr]
+  simpa using random_target P.toMatrix hp hr i
 
 end MathlibExt.Probability.UniformTargetHitting
