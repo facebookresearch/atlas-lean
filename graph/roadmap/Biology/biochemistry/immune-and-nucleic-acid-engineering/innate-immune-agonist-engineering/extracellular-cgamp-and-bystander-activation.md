@@ -19,6 +19,7 @@ Graduate level. The page separates a mechanism from the therapy built on it, so 
 
 - [The cGAS-STING axis as an engineering target](./cgas-sting-sensing-axis.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
+- [Macrophage phospho-STING fraction](./macrophage-phospho-sting-fraction.md)
 
 ## Proof depends on
 
@@ -26,7 +27,7 @@ None.
 
 ## Expansion
 
-A model would require: export and import fluxes per cell with transporter-specific kinetics and stated cell types; extracellular degradation; a spatial component, since "proximal" is geometric; and a threshold for downstream activation. Supplying those would make bystander activation quantitative; without them it supports qualitative reasoning only.
+The [macrophage phospho-STING fraction](./macrophage-phospho-sting-fraction.md) quantifies recipient-cell signaling in one murine tumor model. It does not measure how much cGAMP entered those cells or how it reached them. A quantitative account of bystander activation still lacks cell-type-specific export and import kinetics, an extracellular degradation rate, spatial dependence, and a threshold linking exposure to activation.
 
 ## Sources
 

@@ -13,6 +13,7 @@ Turning the cGAS-STING axis into a therapeutic target: agonist delivery constrai
 - [Pairing immunogenic cell death with STING activation in one carrier-free conjugate](./immunogenic-cell-death-with-sting-activation.md)
 - [Cancer cells as a depot: host-cell dependence of a nanoparticle immunotherapy](./nanoparticle-depot-and-host-cell-dependence.md)
 - [The paracrine transfer effect as a nanomedicine design concept](./paracrine-transfer-effect.md)
+- [Macrophage phospho-STING fraction](macrophage-phospho-sting-fraction.md)
 - [Fixed-window proportionality of measured export](fixed-window-export-proportionality.md)
 - [Why cGAMP itself is a poor drug: charge, cell entry and degradation](cgamp-charge-entry-and-enpp1-degradation.md)
 - [Intravenous cyclic dinucleotides: uptake and circulatory half-life](intravenous-cyclic-dinucleotide-constraints.md)
