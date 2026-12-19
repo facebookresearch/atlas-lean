@@ -15,3 +15,6 @@ Projective points can carry multiplicities that specify orders of vanishing.
 - [Symbolic powers of plane star configurations](symbolic-powers-of-plane-star-configurations/README.md)
 - [Symbolic cube of the dual Hesse point ideal](symbolic-cube-of-the-dual-hesse-point-ideal/README.md)
 - [Vanishing ideals of Cartesian multiset grids](vanishing-ideals-of-cartesian-multiset-grids/README.md)
+- [Division by Fermat binomials gives the projective reduction of a monomial](fermat-division-of-monomials.md)
+- [Projective reduction detects membership in the Fermat ideal](projective-reduction-and-fermat-ideal-membership.md)
+- [Fermat binomials generate the vanishing ideal of projective rational points](fermat-generators-of-projective-vanishing-ideal.md)

@@ -24,10 +24,14 @@ $$
 - Mercier–Rolland's generator theorem over $\mathbb F_q$, as recalled by Beelen–Datta–Ghorpade in Theorem 2.5 (arXiv v2, p. 6), and the latter authors' extension to algebraic coefficient fields in Corollary 2.6 (pp. 6–7).
 - [Division algorithm for multivariate polynomials](../gr-bner-bases/division-algorithm.md) and Beelen–Datta–Ghorpade's Corollary 2.4 (v2, p. 6), for the zero remainder of members of the Fermat ideal under the prescribed variable order.
 - [Buchberger's criterion](../gr-bner-bases/is-groebner-basis-of-s-polynomial.md), applied to the S-polynomials of the Fermat binomials. For other variable orders the proof of Theorem 2.8 (v2, p. 7) uses permutation of the variables, which permutes the binomials up to sign.
+- [Division by Fermat binomials gives the projective reduction of a monomial](fermat-division-of-monomials.md)
+- [Projective reduction detects membership in the Fermat ideal](projective-reduction-and-fermat-ideal-membership.md)
+- [Fermat binomials generate the vanishing ideal of projective rational points](fermat-generators-of-projective-vanishing-ideal.md)
 
 ## Expansion
 
-Formalize the projective reduction used in Proposition 2.3 and Corollary 2.4 (v2, pp. 5–6). For Theorem 2.8, distinguish the reduced-basis test in the prescribed order from the transfer of the Gröbner-basis property to an arbitrary term order.
+
+The monomial division and ideal membership lemmas identify projective reduction with the Fermat remainder, and the generator theorem identifies the Fermat ideal with the vanishing ideal. It remains to spell out the Buchberger and reducedness checks in the prescribed variable order and to show separately how permutation of the variables, with the resulting sign changes, transfers the Gröbner-basis property to an arbitrary term order.
 
 ## Sources
 
