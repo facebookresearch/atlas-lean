@@ -11,11 +11,11 @@ Then
 
 $$W_n=\frac{Z_n\cdot u}{\rho^n}$$
 
-is a nonnegative martingale for the natural filtration that converges almost surely and in $L^2$ to a limit $W$, and
+is a nonnegative martingale for the natural filtration $\mathcal F_n=\sigma(Z_0,\ldots,Z_n)$ that converges almost surely and in $L^2$ to a limit $W$, and
 
-$$\frac{Z_n}{\rho^n}\longrightarrow W\,v\qquad\text{almost surely}.$$
+$$\frac{Z_n}{\rho^n}\longrightarrow W\,v^{\mathsf T}\qquad\text{almost surely}.$$
 
-For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit](galton-watson-martingale-w-n-z-n-m-n.md) with $u=v=1$ and $\rho=m$.
+For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md) with $u=v=1$ and $\rho=m$, the mean number of children $M_{11}$.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit]
 
 ## Proof depends on
 
-- [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale-w-n-z-n-m-n.md)
+- [The Galton–Watson martingale and its finite-variance limit](galton-watson-martingale/second-moments-of-the-galton-watson-martingale.md)
 
 ## Sources
 

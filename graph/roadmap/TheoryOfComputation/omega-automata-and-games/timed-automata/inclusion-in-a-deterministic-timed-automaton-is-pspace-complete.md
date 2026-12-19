@@ -16,7 +16,7 @@ $\mathcal{A}_1$ is deterministic, because emptiness of deterministic timed autom
 ## Proof depends on
 
 - [Deterministic timed Muller automata are closed under Boolean operations](deterministic-timed-muller-automata-are-closed-under-boolean.md)
-- [Region abstraction decides reachability for timed automata](../../../Logic/temporal-logic/timed-and-infinite-state-verification/region-abstraction-decides-reachability-for.md)
+- [Region abstraction decides reachability for timed automata](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/region-abstraction-decides-reachability-for.md)
 
 ## Sources
 
