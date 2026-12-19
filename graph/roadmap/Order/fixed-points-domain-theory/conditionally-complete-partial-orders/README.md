@@ -4,7 +4,7 @@ A conditionally complete partial order has a partial order and two operations as
 
 ## Idea
 
-Every conditionally complete lattice satisfies these laws. A [directed-complete partial order](../directed-complete-partial-orders/README.md) already supplies the supremum half. The conditional laws do not require every pair to have a join: a pair of incomparable elements is not directed within itself.
+Every conditionally complete lattice satisfies these laws. A [directed-complete partial order](../directed-complete-partial-orders/directed-complete-partial-orders.md) already supplies the supremum half. The conditional laws do not require every pair to have a join: a pair of incomparable elements is not directed within itself.
 
 ## Statements
 
