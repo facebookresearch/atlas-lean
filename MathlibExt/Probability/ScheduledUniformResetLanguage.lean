@@ -50,20 +50,23 @@ private theorem combine {I : Type*} [Fintype I] (j c e : ℚ) (u v y z : I → �
     _ = ((Fintype.card I : ℚ)*j)*j+(c*e*(∑ t,v t*y t))*u i*z k := by ring
     _ = _ := by rw [mass,one_mul]
 
-/-- **Any directed adjacency rule can govern exactly which walk schedules avoid a uniform reset.**
-Given a finite alphabet and any relation on ordered pairs of letters, assign one strictly
-positive rational doubly stochastic transition table to each letter on twice as many
-states as the alphabet plus a sentinel pair. Apply the tables in the order of a nonempty
-word. If the word contains any forbidden adjacent pair then every starting state ends
-uniformly. Otherwise a specified entry differs from uniform by exactly half the inverse
-state count times the inverse state count to the number of subsequent letters. This entry
-starts at the positive copy of the first letter and ends at the positive sentinel. Thus no
-length or global word condition beyond the prescribed adjacent pairs can force a reset.
-The relation can have loops, isolated letters, cycles and asymmetric edges.
+/-- **Doubly stochastic tables that reset to uniform on forbidden adjacent pairs.**
+Let $A$ be a finite alphabet and $E$ any relation on $A$; call a consecutive pair $(x, y)$
+of letters of a word forbidden when $E(x, y)$ fails. Take the $N = 2(|A| + 1)$ states
+consisting of a positive and a negative copy of each letter and of one extra sentinel.
+Then there is, for each letter $a$, a transition table $K_a$ on these states whose entries
+are strictly positive rationals and whose rows and columns each sum to $1$, such that for
+every letter $a$ and every word $v$ with $n$ letters, the product $T$ of the tables of the
+letters of the word $a v$, taken in the order of the word, satisfies the following. If
+the word $a v$ has no forbidden consecutive pair, the entry of $T$ in the row of the
+positive copy of $a$ and the column of the positive sentinel equals
+$1/N + \frac{1}{2N} N^{-n}$. If the word $a v$ has a forbidden consecutive pair, every
+entry of $T$ equals $1/N$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50, p. 37. Vadhan defines a contraction parameter for finite walks. The
-simultaneous positive kernels realizing an arbitrary exact-reset language are constructed here.
+simultaneous positive kernels realizing the reset language of an arbitrary adjacency rule
+are constructed here.
 -/
 theorem program {A : Type*} [Fintype A] [DecidableEq A] (E : A → A → Prop) :
     let I := Option A × Bool
