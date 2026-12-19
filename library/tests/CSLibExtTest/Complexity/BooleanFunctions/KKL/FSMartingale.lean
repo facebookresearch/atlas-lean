@@ -58,7 +58,6 @@ example :
               / fsm2_dampWeight (3 / 4) (Real.sqrt 3 / 2) andFun e) :=
   fsm2_logGain_capped (by norm_num) (by norm_num) (by positivity) rho_le_one (by norm_num) le_rfl
     rho_sq andFun (by rw [totalInfl_andInd_p]; norm_num) (by rw [maxInfl_andInd_p]; norm_num)
-    (by rw [maxInfl_andInd_p]; norm_num)
 
 /-- `ptn_RhoOptimise (1/2)` holds vacuously: no `p` lies in `(1/2, 1/2)`. -/
 example : ptn_RhoOptimise (1 / 2) := by

@@ -136,10 +136,10 @@ theorem fsm2_dampWeight_pos {p ρ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hρ : 0 < 
       · exact hσ2pos
     positivity
 
-/-- The log-sum inequality for the influences against the damped influences, over the coordinates of
-  positive influence. -/
-theorem fsm2_logSum_gain {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hρ : 0 < ρ) (_h1 : ρ ≤ 1)
-    (_hq1 : 1 ≤ q) (_hq2 : q ≤ 2) (_hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p))
+/-- The log-sum inequality for influences against damped influences over the coordinates of
+positive influence, assuming `0 < p < 1`, `ρ > 0`, and positive total influence on that
+support. -/
+theorem fsm2_logSum_gain {p ρ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hρ : 0 < ρ)
     (φ : ConfigSpace ι → Bool)
     (_hpos : 0 < ∑ e ∈ univ.filter (fun e : ι =>
         0 < OSSS.infl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) e),
@@ -204,14 +204,16 @@ theorem fsm2_dampSupp_cap [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 
   intro e _
   exact fsm2_dampWeight_le_hc hp0 hp1 h0 h1 hq1 hq2 hρsq φ e
 
-/-- The capped log-sum estimate: `(∑ₑ Infₑ) · (2/q - 1) · log (1 / δ) ≤ ∑ₑ Infₑ · log (Infₑ /
-  Dₑ(ρ))` (over coordinates of positive influence), with `δ = maxₑ Infₑ ∈ (0, 1)`. -/
+/-- The capped log-sum estimate: for `0 < p < 1`, `0 < ρ ≤ 1`, `1 ≤ q ≤ 2` with
+`ρ ^ 2 = (q - 1) * 4 * p * (1 - p)`, positive total influence `∑ₑ Infₑ > 0`, and
+`δ = maxₑ Infₑ > 0`, we have
+`(∑ₑ Infₑ) · (2/q - 1) · log (1 / δ) ≤ ∑ₑ Infₑ · log (Infₑ / Dₑ(ρ))` over coordinates of
+positive influence. -/
 theorem fsm2_logGain_capped [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (hρ : 0 < ρ) (h1 : ρ ≤ 1) (hq1 : 1 ≤ q) (hq2 : q ≤ 2)
     (hρsq : ρ ^ 2 = (q - 1) * 4 * p * (1 - p)) (φ : ConfigSpace ι → Bool)
     (hTpos : 0 < totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0))
-    (hδ0 : 0 < maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0))
-    (_hδ1 : maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) < 1) :
+    (hδ0 : 0 < maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)) :
     totalInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)
         * (2 / q - 1)
         * Real.log (1 / maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0))
@@ -243,7 +245,7 @@ theorem fsm2_logGain_capped [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p 
     · intro e' _; exact fsm2_dampWeight_nonneg p ρ φ e'
     · exact ⟨e, by rw [htdef, Finset.mem_filter]; exact ⟨Finset.mem_univ e, he.2⟩,
         fsm2_dampWeight_pos hp0 hp1 hρ φ e he.2⟩
-  have hgain := fsm2_logSum_gain hp0 hp1 hρ h1 hq1 hq2 hρsq φ hTtpos
+  have hgain := fsm2_logSum_gain hp0 hp1 hρ φ hTtpos
   have hδpow : 0 < δ ^ (2 / q - 1) := Real.rpow_pos_of_pos hδ0 _
   have hlogbound : T * (2 / q - 1) * Real.log (1 / δ)
       ≤ Tt * Real.log (Tt / D) := by
