@@ -1,40 +1,33 @@
 # Haldane linearisation and diagonalisation of discrete-time single-crossover recombination
 
-**Model.** Sites $0,1,\dots,n$ carry types from finite sets $X_0,\dots,X_n$; the $n$ links between neighbouring sites form the set $L=\{\tfrac12,\tfrac32,\dots,n-\tfrac12\}$. A population is a probability measure $p$ on $X=X_0\times\dots\times X_n$. For a link $\alpha$, the *recombinator* $R_\alpha(p)=(\pi_{<\alpha}p)\otimes(\pi_{>\alpha}p)$ replaces $p$ by the product of its marginals left and right of $\alpha$; for $G\subseteq L$, $R_G$ is the composition over $\alpha\in G$. In discrete time with *single crossovers*, an offspring is a crossover at link $\alpha$ with probability $\rho_\alpha>0$ for every link $\alpha\in L$, with $\sum_\alpha\rho_\alpha\le1$, giving
+**Model.** Sites $0,1,\dots,n$ carry types from finite sets $X_0,\dots,X_n$; the $n$ links between neighbouring sites are indexed by $k \in \{0, \dots, n-1\}$, link $k$ lying between sites $k$ and $k+1$ (the source's $\alpha = k + \tfrac12$). A population is a probability distribution $p$ on $X=X_0\times\dots\times X_n$. For a set $G$ of links there is the [recombinator](../../linkage-disequilibrium-and-haldane-s-map-functio/recombinator.md) $R_G$. Crossover probabilities satisfy $\rho_k>0$ at every link and $\sum_k\rho_k\le1$, and one generation of [single-crossover recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombination-step.md) is
 
-$$p_{t+1}=\Phi(p_t):=p_t+\sum_{\alpha\in L}\rho_\alpha\bigl(R_\alpha-\mathbb 1\bigr)(p_t).$$
+$$\Phi(p)=p+\sum_{k}\rho_k\bigl(R_{\{k\}}(p)-p\bigr).$$
 
-The *linkage-disequilibrium operators* are $T_G=\sum_{H\supseteq G}(-1)^{|H\setminus G|}R_H$, so $R_H=\sum_{G\supseteq H}T_G$ (Möbius inversion).
+The [linkage-disequilibrium operators](../../linkage-disequilibrium-and-haldane-s-map-functio/ld-operator.md) are $T_G=\sum_{H\supseteq G}(-1)^{|H\setminus G|}R_H$.
 
-**Theorem (linearisation).** For every $G\subseteq L$,
+**Theorem.** For every population $p$:
 
-$$T_G\circ\Phi=\sum_{K\supseteq G}z(G,K)\,T_K$$
+1. (recombinators) $R_{\{k\}}(p)$ is the product of the marginals of $p$ on the sites at or before link $k$ and on the sites after it; $R_\varnothing(p)=p$; and $R_{G\cup\{k\}}(p)=R_{\{k\}}(R_G(p))$, so $R_G$ is the composition of the $R_{\{k\}}$, $k\in G$.
+2. (Möbius inversion) $R_H(p)=\sum_{G\supseteq H}T_G(p)$.
+3. (linearisation) $T_G(\Phi(p))=\sum_{K\supseteq G}z(G,K)\,T_K(p)$, with the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/lin-coeff.md) $z$.
+4. (diagonalisation) $U_G(\Phi(p))=\lambda_G\,U_G(p)$ for the [operators](../../linkage-disequilibrium-and-haldane-s-map-functio/eigen-operator.md) $U_G=\sum_{H\supseteq G}c(G,H)\,T_H$, and $T_G(p)=\sum_{H\supseteq G}c^*(G,H)\,U_H(p)$.
+5. (solution) $\Phi^t(p)=\sum_G a_G(t)\,R_G(p)$ for every $t$, with the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/solution-coeff.md)
 
-with explicit coefficients; in particular $z(\varnothing,\varnothing)=1-\sum_\alpha\rho_\alpha$, and $z(G,K)$ factorizes over the segments $I_0^G,\dots,I_{|G|}^G$ into which $G$ cuts $L$.
+    $$a_G(t)=\sum_{M\subseteq G}(-1)^{|G\setminus M|}\sum_{H\subseteq M}\sum_{K\subseteq H}c(H,M)\,\lambda_H^t\,c^*(K,H).$$
 
-**Theorem (diagonalisation).** The triangular system has eigenvalues
+6. If every block of $G$ has at most two inner links (every segment into which $G$ cuts the links contains at most two links), then $T_G(\Phi(p))=\lambda_G\,T_G(p)$.
+7. (limit) $R_{L}(p)$ is the product of the one-site marginals of $p$, and there are $C$ and $0\le r<1$ with $\sum_x\bigl|\Phi^t(p)(x)-R_{L}(p)(x)\bigr|\le C\,r^t$ for every $t$: convergence to linkage equilibrium, exponentially fast.
 
-$$\lambda_G=z(G,G)=\prod_{i=0}^{|G|}\Bigl(1-\sum_{\alpha\in I_i^G}\rho_\alpha\Bigr),$$
+Moreover $z(\varnothing,\varnothing)=1-\sum_k\rho_k$; for $G\subseteq K$, $z(G,K)$ is the product over the [blocks](../../../../Combinatorics/integer-compositions/compositions-of-integers/blocks.md) $B$ of $G$ of the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/lin-coeff-in.md) $z^{(B)}(\varnothing,K\cap I_B)$ of the subsystems $B$, where $I_B$ is the set of links inside $B$; and $z(G,G)=\lambda_G$, where the [eigenvalue](../../linkage-disequilibrium-and-haldane-s-map-functio/eigenvalue.md)
 
-the probability of no further crossover inside any segment, and $\lambda_G<\lambda_H$ for $G\subsetneq H$ (this strict ordering, which makes the recursion for $c(G,H)$ well defined, uses $\rho_\alpha>0$ for every link). The operators $U_G=\sum_{H\supseteq G}c(G,H)T_H$ with $c(G,G)=1$ and
+$$\lambda_G=\prod_{B\in\mathrm{blocks}(G)}\Bigl(1-\sum_{k\in I_B}\rho_k\Bigr)$$
 
-$$c(G,H)=\frac{\sum_{H\supsetneq K\supseteq G}c(G,K)\,z(K,H)}{\lambda_G-\lambda_H}\qquad(H\supsetneq G)$$
+is the probability that independent single-crossover events, one in each block of $G$ with the [crossover law](../../linkage-disequilibrium-and-haldane-s-map-functio/crossover-law.md), all [avoid](../../linkage-disequilibrium-and-haldane-s-map-functio/avoids.md) the links inside their blocks (no further crossover inside any segment of $G$). Also $\lambda_G<\lambda_H$ for $G\subsetneq H$; the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/eigen-coeff.md) $c$ satisfy $c(G,G)=1$ and
 
-satisfy $U_G\circ\Phi=\lambda_GU_G$. Hence $p_t=\sum_Ga_G(t)R_G(p_0)$ with
+$$c(G,H)=\frac{\sum_{H\supsetneq K\supseteq G}c(G,K)\,z(K,H)}{\lambda_G-\lambda_H}\qquad(H\supsetneq G);$$
 
-$$a_G(t)=\sum_{M\subseteq G}(-1)^{|G\setminus M|}\sum_{H\subseteq M}\sum_{K\subseteq H}c(H,M)\,\lambda_H^t\,c^*(K,H),$$
-
-where $c^*$ are the coefficients of the inverse transformation. If every segment of $G$ contains at most two links, $T_G$ is already an eigenvector: $T_G(\Phi(p))=\lambda_GT_G(p)$.
-
-**Limit.** $p_t\to R_L(p_0)=\bigotimes_{i=0}^n\pi_ip_0$ (linkage equilibrium) exponentially fast.
-
-## Depends on
-
-## Proof depends on
-
-## Expansion
-
-In continuous time the flow commutes with every recombinator and the solution is $\sum_G\tilde a_G(t)R_G(p_0)$ with product-form coefficients $\prod_{\alpha\notin G}e^{-\tilde\rho_\alpha t}\prod_{\beta\in G}(1-e^{-\tilde\rho_\beta t})$. In discrete time $[R_G,\Phi]\ne0$ unless $L\setminus G$ is contiguous, because two crossovers in one generation cannot occur but can occur over two generations. The commutator is computed explicitly, giving the triangular linear system in the $T_G$; triangularity and distinct eigenvalues make the diagonalisation possible, though the coefficients $c(G,H)$ must be computed recursively rather than in closed form.
+and the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/inv-coeff.md) $c^*$ of the inverse transformation satisfy $c^*(G,G)=1$ and $c^*(G,K)=-\sum_{K\supsetneq H\supseteq G}c^*(G,H)\,c(H,K)$ for $K\supsetneq G$.
 
 ## Sources
 
