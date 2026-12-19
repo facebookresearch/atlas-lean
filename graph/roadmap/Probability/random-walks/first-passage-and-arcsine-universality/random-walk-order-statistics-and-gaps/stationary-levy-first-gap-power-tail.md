@@ -33,7 +33,13 @@ These are large-gap limits after the trajectory length tends to infinity at fixe
 
 ## Expansion
 
-State the uniform integrable bounds for rescaling the renewal integrals and identify the limiting beta integral and its constant. The density statement needs the first ladder-height density asymptotics, not differentiation of an unspecified $o(1)$ survival error.
+- Prove that the functions $x\mapsto\delta^{1+\mu/2}f(\delta(1+x))\,U(\delta x)$ on $(0,\infty)$, for $\delta\ge1$, have a common integrable majorant (not covered in Majumdar, Mounaix and Schehr, 2014, §III.B).
+- Prove that $\int_0^\infty x^{\mu/2}(1+x)^{-1-\mu}\,dx=\Gamma(1+\mu/2)\,\Gamma(\mu/2)/\Gamma(1+\mu)$ (stated without proof in Majumdar, Mounaix and Schehr, 2014, §III.B, after Eqs. (47) and (48)).
+- Prove that $\dfrac{\Gamma(1+\mu)\sin(\pi\mu/2)}{\pi\,\Gamma(1+\mu/2)}\cdot\dfrac{\Gamma(1+\mu/2)\,\Gamma(\mu/2)}{\Gamma(1+\mu)}=\dfrac1{\Gamma(1-\mu/2)}$ (Majumdar, Mounaix and Schehr, 2014, §III.B, Eq. (48), with the reflection formula after Eq. (47)).
+- Prove that the first [strict ascending ladder height](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md) $H$ has density $\delta\mapsto\int_{[0,\infty)}f(\delta+y)\,dU(y)$ on $(0,\infty)$ (used without proof in Godrèche and Luck, 2025, §2, Eq. (17), citing C. Godrèche, S. N. Majumdar and G. Schehr, *Exact statistics of record increments of random walks and Lévy flights*, 2016).
+- Prove that $\int_{[0,\infty)}f(\delta+y)\,dU(y)\sim\dfrac{\mu\,a^{\mu/2}}{2\,\Gamma(1-\mu/2)}\,\delta^{-1-\mu/2}$ as $\delta\to\infty$ (stated without proof in Majumdar, Mounaix and Schehr, 2014, §III.B, Eq. (47)).
+
+The density statement needs the first ladder-height density asymptotics, not differentiation of an unspecified $o(1)$ survival error.
 
 ## Depends on
 
