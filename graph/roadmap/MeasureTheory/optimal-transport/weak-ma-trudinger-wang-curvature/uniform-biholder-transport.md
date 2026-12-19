@@ -12,10 +12,16 @@ Figalli, Gallouët and Rifford (2015) give (MTW) and the convexity of all inject
 
 - [Riemannian volume](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 - [Convexity of tangent injectivity domains under weak MTW, as a statement](weak-mtw-implies-convex-tangent-injectivity-domains.md)
+- [Transport continuity for the quadratic geodesic cost](quadratic-geodesic-transport-continuity.md)
 
 ## Proof depends on
 
 - [Convexity of tangent injectivity domains under weak MTW, as a statement](weak-mtw-implies-convex-tangent-injectivity-domains.md)
+- [Existence and uniqueness for the quadratic geodesic Monge problem](quadratic-geodesic-monge-existence-uniqueness.md)
+
+## Expansion
+
+The quadratic Monge theorem supplies a measurable optimizer and uniqueness up to a source-null set. The [surface continuity criterion](transport-continuity-criterion-on-surfaces.md) gives continuity in dimension two under weak MTW and convexity of every tangent injectivity domain, without providing a quantitative modulus. The remaining proof must identify the prescribed endpoint with the Riemannian exponential, establish tangent injectivity-domain convexity without a nonfocality assumption, and obtain a homeomorphism with common Hölder bounds for the map and its inverse uniformly over the admissible density pairs.
 
 ## Sources
 
