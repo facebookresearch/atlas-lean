@@ -30,21 +30,6 @@ namespace MetaMathlibExt
 
 open Filter
 
-/-- **Integers whose sum of divisors has many divisors.** Let $\sigma(n)$ be the sum of the
-positive divisors of $n$ and $\tau(m)$ the number of positive divisors of $m$. There is a constant
-$C$ such that for every real $x \ge 10$, the number of integers $1 \le n \le x$ with
-$\tau(\sigma(n)) > \exp(\sqrt{\log x})$ is at most $C x / (\log x)^2$.
-
-Source: Florian Luca and Makoko Campbell Manape, *On the Euler Function of Linearly Recurrence
-Sequences*, Fibonacci Quarterly 62 (2024), Article 62-4/luca09162024rev2,
-Lemma 4 (`fq-2024-luca09162024rev2-lem-4`). -/
-public theorem_wanted card_divisors_sigma_gt_exp_sqrt_log_le :
-    ∃ C : ℝ, ∀ x : ℝ, 10 ≤ x →
-      ((Finset.Icc 1 ⌊x⌋₊).filter (fun n =>
-          Real.exp (Real.sqrt (Real.log x)) <
-            ((Nat.divisors (ArithmeticFunction.sigma 1 n)).card : ℝ))).card ≤
-        C * x / Real.log x ^ 2
-
 /-- **Schmidt's bound on the zeros of a linear recurrence.** Let $(U_n)_{n \ge 1}$ be a sequence
 of complex numbers satisfying $U_{m+k} = c_0 U_m + c_1 U_{m+1} + \dots + c_{k-1} U_{m+k-1}$ for
 all $m \ge 1$, with complex coefficients $c_i$, where the order $k$ of this recurrence is minimal
