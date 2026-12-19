@@ -24,7 +24,9 @@ actual representative in the localization at the point.
 namespace MathlibExt.NumberTheory
 open Polynomial WeierstrassCurve.Affine
 noncomputable section
-/-- The local-ring witness for the two expressions and its residue at the marked prime. -/
+/-- For a commutative ring $R$, a prime ideal $I$ and elements $x,y\in R$, the image of $1+x^2$
+in the localization $R_I$ is a unit, and some $r\in R_I$ satisfies $r(1+x^2)=3$ and $ry^2=3x$
+in $R_I$ and has residue $3$ in the residue field of $R_I$. -/
 @[expose] public def CubicFractionValueThree {R : Type*} [CommRing R] (I : Ideal R) [I.IsPrime]
     (x y : R) : Prop :=
   let L := Localization.AtPrime I
@@ -33,12 +35,16 @@ noncomputable section
     IsLocalRing.residue L r = 3
 
 /-- **The fraction 3x/y² is regular at the origin on y²=x³+x and has value three there.**
-The residue is computed in the quotient by the maximal ideal of the local ring, while the
-equality of the two displayed rational expressions takes place in the function field.
+Let $K$ be any field, $R$ the coordinate ring of the curve $y^2=x^3+x$ over $K$, and $x,y\in R$
+the classes of the coordinates. There is a ring map $\mathrm{ev}\colon R\to K$, evaluation at
+the origin, with $\mathrm{ev}(x)=\mathrm{ev}(y)=0$ and $\mathrm{ev}(1+x^2)=1$. In the fraction
+field of $R$, $3x/y^2=3/(1+x^2)$. The kernel $I$ of $\mathrm{ev}$ is a prime ideal, the image
+of $1+x^2$ in the localization $R_I$ is a unit, and some $r\in R_I$ satisfies $r(1+x^2)=3$
+and $ry^2=3x$ and has residue $3$ in the residue field of $R_I$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 5,
 Example 5.3, p. 2, <https://math.mit.edu/classes/18.783/2017/LectureNotes5.pdf>. -/
-public theorem regular_value_three_at_cubic_two_torsion (K : Type*) [Field K] [NeZero (2 : K)] :
+public theorem regular_value_three_at_cubic_two_torsion (K : Type*) [Field K] :
     let W : WeierstrassCurve.Affine K := ⟨0,0,0,1,0⟩
     let R := W.CoordinateRing
     let x := CoordinateRing.XClass W 0
