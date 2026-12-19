@@ -1,20 +1,12 @@
 # AEP and typical sets (finite iid)
 
-For i.i.d. $X_1, \dots, X_n$ with law $p$ on a finite alphabet, $\varepsilon > 0$, $n \ge 1$, base-2 logarithms, and the typical
-set $A_\varepsilon^{(n)}$ of strings with positive probability and $\lvert -\frac1n \log p(x^n) - H(p) \rvert \le \varepsilon$:
+For i.i.d. $X_1, \dots, X_n$ with law $p$ on a finite alphabet, $\varepsilon > 0$, base-2 logarithms, the [entropy](../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md) $H(p)$ in bits, and the typical
+set $A_\varepsilon^{(n)}$ of strings with positive [product probability](../channel-coding/random-coding-bound-and-gallager-s-exponent/block-input-prob.md) $p^{\otimes n}(x^n)$ and $\lvert -\frac1n\log p^{\otimes n}(x^n)-H(p)\rvert\le\varepsilon$, using $z/0=0$ for the empty block:
 
 1. $\Pr(X^n \in A_\varepsilon^{(n)}) \to 1$ as $n \to \infty$;
-2. $\lvert A_\varepsilon^{(n)} \rvert \le 2^{n(H(p) + \varepsilon)}$ for every $n$;
-3. $\lvert A_\varepsilon^{(n)} \rvert \ge (1 - \varepsilon)\, 2^{n(H(p) - \varepsilon)}$ for all $n$ large enough that
-   $\Pr(A_\varepsilon^{(n)}) \ge 1 - \varepsilon$.
-
-## Depends on
-
-- [Shannon entropy](../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
-
-## Proof depends on
-
-- [L² weak law of large numbers](../../Probability/laws-of-large-numbers/l2-weak-law-of-large-numbers/l2-weak-law.md)
+2. $\lvert A_\varepsilon^{(n)} \rvert \le 2^{n(H(p) + \varepsilon)}$ for every $n \ge 1$;
+3. $\lvert A_\varepsilon^{(n)} \rvert \ge (1 - \varepsilon)\, 2^{n(H(p) - \varepsilon)}$ for every $n \ge 1$ with
+   $\Pr(X^n \in A_\varepsilon^{(n)}) \ge 1 - \varepsilon$.
 
 ## Sources
 
