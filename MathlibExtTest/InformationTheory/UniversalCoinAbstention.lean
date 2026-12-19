@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.InformationTheory.UniversalCoinAbstention
+meta import MathlibExt.InformationTheory.UniversalCoinAbstention
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -70,5 +71,36 @@ theorem one_toss :
     have a : cell f 0 0 = 1 := by dsimp only [f]; decide
     have b : cell f 0 1 = 0 := by dsimp only [f]; decide
     omega
+
+-- Two tosses, two outputs: the two single-head words get distinct labels and the two extreme
+-- words abstain.
+#guard (rule 2 2 {0}).isSome && (rule 2 2 {1}).isSome
+#guard rule 2 2 {0} != rule 2 2 {1}
+#guard rule 2 2 ∅ == none && rule 2 2 univ == none
+
+-- Conditioned on success at the interior bias `1/3`, each of the two labels has probability `1/2`.
+example (y : Fin 2) : atom (rule 2 2) (1/3) y / (∑ z, atom (rule 2 2) (1/3) z) = 1/2 := by
+  have fair := (fair_iff (rule 2 2)).mpr (fun j _ y z ↦ by rw [cells_rule, cells_rule])
+  have H := optimal (rule 2 2) (by decide) fair
+  have hs : (∑ z, atom (rule 2 2) (1/3) z) = 4/9 := by
+    rw [(H.2.2 (1/3) (by constructor <;> norm_num)).2]
+    norm_num [weight, sum_range_succ, Nat.choose]
+  rw [conditional (rule 2 2) y (fun z ↦ H.2.1 _ z y) (by rw [hs]; norm_num)]
+  norm_num
+
+-- An empty block is accepted for one output and abstains for more than one.
+#guard rule 0 1 ∅ == some 0
+
+example (M : ℕ) (hM : 1 < M) : rule 0 M ∅ = none := by
+  cases h : rule 0 M ∅ with
+  | none => rfl
+  | some y =>
+    have hc := cells_rule (n := 0) (M := M) 0 y
+    have hmem : (∅ : Word 0) ∈ (slice 0 0).filter (rule 0 M · = some y) := by
+      simp [slice, h]
+    have hpos : 0 < ((slice 0 0).filter (rule 0 M · = some y)).card := card_pos.mpr ⟨_, hmem⟩
+    change 0 < cell (rule 0 M) 0 y at hpos
+    rw [hc, Nat.choose_zero_right, Nat.div_eq_of_lt hM] at hpos
+    exact absurd hpos (lt_irrefl 0)
 
 end UniversalCoinAbstentionTest

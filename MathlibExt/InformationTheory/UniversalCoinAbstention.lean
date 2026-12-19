@@ -27,8 +27,10 @@ import Mathlib.Tactic.Ring
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170. Vadhan uses parity blocks for approximate extraction from
-independent bits with bounded biases. This exact fixed-block success frontier uses a common
-unknown bias and permits abstention; it is a separate statement proved here.
+independent bits with bounded biases. Separately, the same edition, p. 167 (not read;
+unverified), gives von Neumann's single-pair procedure, the case $n=M=2$ up to label names.
+Neither is the general fixed-block success frontier, which uses a common unknown bias and
+permits abstention; it is proved here.
 -/
 
 set_option linter.style.whitespace true
@@ -199,8 +201,10 @@ sum of $M\lfloor\binom nj/M\rfloor p^j(1-p)^{n-j}$. This also covers the two det
 biases by evaluation of the same polynomial, without requiring conditioning there.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Proposition 6.5, p. 170, concerns approximate extraction without abort. The universal upper bound
-and simultaneous attainment at every common bias are derived here. -/
+p. 167 (not read; unverified), gives von Neumann's single-pair procedure, the case $n=M=2$ up
+to label names. The same edition, Proposition 6.5, p. 170, concerns approximate extraction
+without abort. The general universal upper bound and simultaneous attainment at every common
+bias are derived here. -/
 theorem optimal (f : Word n → Option (Fin M)) (hM : 0 < M)
     (fair : ∀ p : ℝ, 0 < p → p < 1 → ∀ y z, atom f p y = atom f p z) :
     (∀ j ≤ n, ∀ y, cell f j y ≤ n.choose j / M) ∧
@@ -236,9 +240,11 @@ private lemma total_weight (n : ℕ) (p : ℝ) :
   rw [show p+(1-p) = 1 by ring, one_pow] at h
   simpa only [weight, mul_comm (n.choose _ : ℝ)] using h.symm
 
-/-- **Abort mass is the complement of success.** The iid weight law on the finite block is
-normalized. All words terminate in exactly one branch, so the failure probability is one
-minus the sum of the successful atom masses. This includes rules that never succeed.
+/-- **Abort mass is the complement of success.** For every rule $f$ on blocks of $n$ tosses
+and every real $p$, the sum of the word weights $p^{|w|}(1-p)^{n-|w|}$ over the words on which
+$f$ abstains equals one minus the sum over all outputs of their atoms. This is an algebraic
+identity for every real $p$, including rules that never succeed; the weights are probabilities
+only for $0\le p\le1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.5, p. 170, uses approximate output without abort. This identity accounts for the
@@ -255,10 +261,12 @@ theorem abort_mass (f : Word n → Option (Fin M)) (p : ℝ) :
     ← sum_add_distrib]; apply sum_congr rfl; intro w _
   cases f w <;> simp [sum_ite_eq]
 
-/-- **Minimum failure at each common bias.** The leftover words at weight $j$ have multiplicity
-$\binom nj\bmod M$. Consequently the weighted sum of these remainders is the actual abort
-probability of the rank rule, including when some types are divisible by $M$. For any other
-universally fair rule the abort mass is at least this sum by the success bound above.
+-- With `optimal` and `abort_mass`, any rule fair at every interior bias aborts with at least
+-- this mass at each `p ∈ [0, 1]`.
+/-- **Abort mass of the rank rule.** For $M>0$ and $0\le p\le1$, the sum of the word weights
+over the words on which the rank rule abstains is
+$\sum_{j=0}^n(\binom nj\bmod M)\,p^j(1-p)^{n-j}$, including when some types are divisible by
+$M$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.5, p. 170, concerns approximate extraction from independent bits. This remainder
@@ -273,9 +281,11 @@ theorem remainders (n M : ℕ) (hM : 0 < M) (p : ℝ) (hp : p ∈ Set.Icc 0 1) :
     exact_mod_cast Nat.div_add_mod (n.choose j) M
   push_cast; linear_combination weight n p j * h.symm
 
-/-- **Exact conditional law on success.** If a universally fair rule has positive success
-probability at an interior bias and $M>0$, conditioning on success gives every symbol
-probability $1/M$. No conditional distribution is asserted at probability-zero success.
+/-- **Exact conditional law on success.** Fix a rule $f$, a real $p$ and an output $y$ (so
+$M>0$). If every output's atom at this $p$ equals that of $y$ and their sum is positive, then
+the atom of $y$ divided by that sum is $1/M$. Only equality at the given $p$ is assumed, not
+fairness at every bias, and $p$ need not lie in $(0,1)$. Nothing is asserted when the sum is
+not positive.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Proposition 6.5, p. 170, guarantees approximate unconditional output. This conditional
