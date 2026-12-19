@@ -29,7 +29,8 @@ General one-dimensional $\beta$-ensembles exhibit universal bulk local statistic
 - [Schwinger–Dyson (loop) equations for one-dimensional beta-ensembles](loop-equations-for-one-dimensional-beta-ensembles.md)
 - [Johansson central limit theorem for linear statistics of beta-ensembles](johansson-clt-for-beta-ensemble-linear-statistics.md)
 - [Leblé–Serfaty large deviation principle for Coulomb and Riesz gases](leble-serfaty-ldp-for-coulomb-gases.md)
-- [Next-order free energy expansion for log, Coulomb, and Riesz gases](leble-serfaty-next-order-free-energy-expansion.md)
+- [Next-order partition-function expansion for logarithmic gases](next-order-free-energy/logarithmic-partition-function-expansion.md)
+- [Next-order partition-function expansion for Riesz gases](next-order-free-energy/riesz-partition-function-expansion.md)
 
 ## Expansion
 
