@@ -15,7 +15,7 @@ Here $\nu_2(q-1)$ is the exponent of $2$ in $q-1$. The class of $X$ is nonzero f
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md), for the class of $X$ modulo $(P)$.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), in the unit group of the residue field.
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the meaning of $\nu_2$ at $q-1$.
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the meaning of $\nu_2$ at $q-1$.
 
 ## Proof depends on
 

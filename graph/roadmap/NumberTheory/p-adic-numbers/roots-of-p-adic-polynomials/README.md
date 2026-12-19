@@ -15,3 +15,4 @@ Roots of polynomials over p-adic and complete nonarchimedean fields: Hensel lift
 - [Schur's theorem on prime divisors of polynomial values](prime-divisors-of-values/README.md)
 - [An isolated root disc retains its total multiplicity under small monic perturbations](ultrametric-root-cluster.md)
 - [Roots of Gauss's quintic in the 241-adic integers](value-fibers-of-gausss-quintic-over-the241-adic/README.md)
+- [p-adic valuations of polynomials](p-adic-valuations-of-polynomials/README.md)

@@ -15,7 +15,7 @@ Conventions: the fields $K_n$ for $n > 0$ are totally imaginary, not abelian ove
 - [Diophantine subsets of a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [The ring of p-adic integers](../../p-adic-numbers/p-adic-integers.md)
+- [The ring of p-adic integers](../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 - [Topological group](../../../Topology/topological-groups/topological-group.md)
 
 ## Proof depends on
