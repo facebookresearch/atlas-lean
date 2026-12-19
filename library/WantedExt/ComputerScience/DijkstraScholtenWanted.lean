@@ -143,22 +143,37 @@ def Stopped {P Q M : Type*} {G : Digraph P} (π : Protocol G Q M) (active : Q �
   ∀ n, N ≤ n → (∀ i, ¬active ((Cs n).state i).localState) ∧
     (basicStep π (es n).proc ((Cs n).state (es n).proc) (es n).delivered).2 = 0
 
-/-- **Termination detection guarantee of the Dijkstra–Scholten overlay.** In a finite network
-with a designated root, initially only the root is active, and a passive process cannot become
-active or send a basic message without receiving one. The overlay retains the acknowledgement
-of the engaging message, immediately acknowledges non-engaging messages, and detaches when
-passive with zero outgoing deficit. Reachable configurations satisfy exact deficit accounting
-and the rooted parent-tree invariant; the root's passive, zero-deficit test implies global
-quiescence. In every reliable, fairly scheduled execution (`Protocol.IsAdmissible`), once the
-underlying computation is passive and sends no more basic messages, the overlay eventually
-drains: all deficits and parent obligations vanish, all channels empty, and the root detects
-termination permanently. Finiteness, root-only initiation, reliable delivery, and fair local
-steps are the standard diffusing-computation hypotheses; reverse communication edges carry
-acknowledgements. Quiescence here includes both basic and acknowledgement messages.
+/-- **Termination detection guarantee of the Dijkstra–Scholten overlay.** Let `π` be a protocol
+on a finite directed network `G` with a designated root, with decidable equality of processes and
+of basic messages, and let `active` say which local states are active. Every allowed initial
+state of a process is active exactly when the process is the root (`hinit`), and on empty input a
+passive process stays passive and sends no basic message (`hdiffusing`). The overlay runs on `G`
+with reverse edges added for acknowledgements; it retains the acknowledgement of the engaging
+message, acknowledges every other basic message at once, and detaches when passive with zero
+deficit.
 
-E. W. Dijkstra and C. S. Scholten, “Termination Detection for Diffusing Computations”,
-Information Processing Letters (1980); F. Mattern, “Algorithms for Distributed Termination
-Detection”, Distributed Computing (1987). -/
+At the end of every finite execution of the overlay: deficits are accounted exactly
+(`Accounting`); the parent pointers form a tree rooted at the root (`ParentTree`); for every
+possible next event, keeping only the messages addressed to network neighbours discards nothing
+that `step` sends; and the root's test, passive with zero deficit (`Detected`), implies that
+every process is passive and every channel, acknowledgements included, is empty (`Quiescent`).
+
+Let `Cs`, `es` be an infinite execution that is admissible (`Protocol.IsAdmissible`): every
+process takes infinitely many events delivering no message, and whenever a message value is in
+the channel from `i` to `j` at time `n`, some event of `j` at a time `k ≥ n` delivers that value
+from `i`. One such delivery meets the requirement for all identical copies of the value in that
+channel. If from time `N` on every process is passive and no basic message is sent (`Stopped`),
+then there is `K ≥ N` such that at every time from `K` on the root detects termination, the
+system is quiescent, every deficit is zero and no process has a parent.
+
+Source: [E. W. Dijkstra and C. S. Scholten, *Termination detection for diffusing computations*
+(invariants P0–P4, Theorems 1 and 2)][dijkstra1979ewd687a], which uses edge deficits and an
+environment node without incoming edges that starts the computation once; the source does not
+treat the local counters, batched deliveries, neighbour filter or scheduling conditions here.
+The EWD archive bibliography lists it as published in [E. W. Dijkstra and C. S. Scholten,
+*Termination detection for diffusing computations*][dijkstra1980termination] (not read;
+unverified). See also [F. Mattern, *Algorithms for distributed termination
+detection*][mattern1987termination] (not read; unverified). -/
 theorem_wanted terminationDetection_guarantee
     {P Q M : Type*} [Fintype P] [DecidableEq P] [DecidableEq M]
     {G : Digraph P} (π : Protocol G Q M) (active : Q → Prop) (root : P)
