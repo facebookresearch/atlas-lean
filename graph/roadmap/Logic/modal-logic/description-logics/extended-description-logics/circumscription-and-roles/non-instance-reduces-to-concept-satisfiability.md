@@ -9,6 +9,7 @@ Let $\mathrm{Circ}_{CP}(\mathcal T,\mathcal A)$ be an ALC or ALCI cKB, let $C$ b
 - [ALCI concepts](alci-concepts.md)
 - [TBox](../../../alc-description-logic/tbox.md)
 - [ABox](../../../alc-description-logic/abox.md)
+- [Concept satisfiability with respect to a circumscribed knowledge base](concept-satisfiability-in-a-ckb.md)
 
 ## Proof depends on
 
@@ -16,7 +17,8 @@ None.
 
 ## Expansion
 
-The source states the equivalence without a separate proof. Record the projection and extension of preferred models when a fresh minimized concept name is added with a single ABox assertion.
+
+The satisfiability definition identifies the required witness: an element of $X\sqcap\neg C$ in a preferred model of the augmented knowledge base. It remains to prove that preferred models extend by interpreting $X$ as the singleton naming $a$'s denotation, and that every preferred model of the augmented knowledge base has this singleton interpretation and reduces to a preferred model of the original knowledge base.
 
 ## Sources
 
