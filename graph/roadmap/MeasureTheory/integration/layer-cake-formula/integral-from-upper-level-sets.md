@@ -1,0 +1,9 @@
+# The integral from upper level sets
+
+Let $μ$ be a measure on a measurable space $X$, and let $f:X→ℝ$ be almost everywhere measurable and almost everywhere nonnegative with respect to $μ$. Then
+
+$$\int_X \max(f(x),0)\,dμ(x) = \int_{(0,\infty)} μ(\{x\in X:f(x)\ge t\})\,dt.$$
+
+Both integrals are nonnegative integrals with values in $[0,∞]$; the height variable on the right carries Lebesgue measure.
+
+Source: Mathlib, [`MeasureTheory.lintegral_eq_lintegral_meas_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Layercake.lean#L443 "MeasureTheory.lintegral_eq_lintegral_meas_le").
