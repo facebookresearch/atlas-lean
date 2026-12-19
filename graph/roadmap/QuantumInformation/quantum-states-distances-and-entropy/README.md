@@ -28,6 +28,10 @@
 - [Trace distance as optimal equal-prior discrimination bias](trace-distance-operational-form.md)
 - [Russo–Dye formula for the induced trace norm](russo-dye-trace-norm.md)
 - [Trace distance contracts under positive trace-preserving maps](trace-distance-positive-map-contractivity.md)
+- [Separable states are the convex hull of pure product states](separable-states-convex-hull.md)
+- [Compactness of separable states](compactness-of-separable-states.md)
+- [Entanglement of bipartite density operators](entanglement-of-bipartite-density-operators.md)
+- [Pure product states have Schmidt rank one](pure-product-states-schmidt-rank-one.md)
 
 ## Sources
 
