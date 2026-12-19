@@ -17,3 +17,6 @@ The structure theory of a finite field: its number of elements, the polynomial $
 - [$X^{p^n} - X$ is the product of the monic irreducibles over $\mathbb{F}_p$ of degree dividing $n$](x-pow-p-pow-n-sub-x-is-product-of-irreducibles.md)
 - [Over a finite field there is a monic irreducible polynomial of every degree](irreducible-polynomials-of-every-degree.md)
 - [Gauss's formula for the number of monic irreducible polynomials over $\mathbb{F}_q$](gauss-formula-for-irreducible-polynomials.md)
+- [Trace as a sum of Frobenius powers](trace-as-a-sum-of-frobenius-powers/README.md)
+- [Valuations are trivial on finite-field scalars](valuations-are-trivial-on-finite-field-scalars/README.md)
+- [All nonzero residues modulo a prime are roots of unity](all-nonzero-residues-modulo-a-prime-are-roots-of/README.md)
