@@ -25,3 +25,4 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 - [Semialgebraicity of positive definite forms of fixed degree](semialgebraicity-of-positive-definite-forms.md)
 - [The unit joint-spectral-radius threshold is undecidable for two rational matrices](undecidable-unit-threshold-for-two-rational-matrices.md)
 - [Unbounded Lyapunov complexity in dimension 47](unbounded-lyapunov-complexity-in-dimension-47.md)
+- [Kozyakin's stable parameter set has infinitely many connected components](infinitely-many-components-of-kozyakins-stable-parameter-set.md)
