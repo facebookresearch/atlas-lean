@@ -15,11 +15,12 @@ For deterministic specification automata with input-driven outputs, in which eve
 
 ## Proof depends on
 
-None.
+- [Universality of register automata reduces to register transducer synthesis](register-automata-universality-reduces-to-synthesis.md)
+- [Universality of nondeterministic register automata over finite data words is undecidable](universality-of-register-automata-undecidable.md)
 
-## Expansion
+## Proof sketch
 
-The reduction is from universality of nondeterministic register automata over finite data words, undecidable by Neven, Schwentick and Vianu. Given such an automaton $A$, the specification $S=S_1\cup S_2\cup T$ reads a finite data word $w$, a separator $\#$, and then: $S_1$ allows outputs that swap the first two labels read after $\#$; $S_2$ allows the identity after $\#$ when $w\in L(A)$; $T$ allows the identity on inputs without $\#$, so the domain is total. Each part, hence $S$, is NRA-definable. If $A$ is universal, the identity, a one-register transducer, realizes $S$. Otherwise, for $w\notin L(A)$ a realizer would have to output the second label after $\#$ before reading it. Since a single register suffices in the positive case, the reduction also proves the bounded statement.
+By the lemma, a nondeterministic register automaton is universal if and only if the computed specification is realizable by a register transducer, and also if and only if it is realizable by one with $k$ registers, for any fixed $k \ge 1$, since the identity uses one register. Universality is undecidable, so both realizability problems are undecidable (Theorems 3.1 and 3.2 of the source).
 
 ## Sources
 
