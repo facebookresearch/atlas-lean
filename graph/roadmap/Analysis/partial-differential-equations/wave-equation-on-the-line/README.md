@@ -18,6 +18,10 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Duhamel's formula (variation of constants)](../../ordinary-differential-equations/duhamel-variation-of-constants.md): the same principle for linear ordinary differential equations.
 - [The travelling wave $A \cos(kx - ckt)$ solves the wave equation](../../../Physics/waves-and-acoustics/travelling-wave-solutions-of-the-wave-equation/wave-travelling-solves.md)
 
+## Explicit forcing terms
+
+- [Forced Cauchy problems](forced-cauchy-problems/README.md)
+
 ## Sources
 
 - B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California San Diego (June 9, 2003), §37.1 and §37.1.1, pp. 791–796.
