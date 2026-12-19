@@ -1,6 +1,6 @@
-# Localization criteria for prime avoidance by a nonempty family of prime ideals
+# Localization criteria for prime avoidance by a family of prime ideals
 
-Let $R$ be a commutative ring with $1\ne 0$. Fix a nonempty subset $\Lambda$ of $\operatorname{Spec}(R)$, with no finiteness assumption. Put
+Let $R$ be a commutative ring with $1\ne 0$. Fix a subset $\Lambda$ of $\operatorname{Spec}(R)$, with no finiteness assumption. Put
 
 $$
 U=\bigcup_{\mathfrak p\in\Lambda}\mathfrak p,\qquad W=R\setminus U,\qquad A=W^{-1}R.
@@ -25,6 +25,7 @@ Both equalities compare sets of prime ideals in $R$. In the second condition it 
 ## Depends on
 
 - The base is a nonzero [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). Condition 1 quantifies over every [Ideal of a ring](../../../commutative-rings/ideal.md); the members of $\Lambda$ satisfy [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md).
+- $A$ is the case $M=R$ of [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md).
 - Use [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) for $c$. The term [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) in condition 2 applies in $A$.
 - [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md) gives the classical finite-family result; Chen’s criterion tests a given family even when that result does not apply.
 
