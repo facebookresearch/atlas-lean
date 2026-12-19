@@ -8,3 +8,4 @@ These pages cover the tangential Fourier modes of the upper half-plane Robin pro
 - [Zero-frequency condition for inward Neumann data](zero-frequency-condition-for-inward-neumann-data.md)
 - [Logarithmic potential for inward Neumann data](logarithmic-potential-for-inward-neumann-data.md)
 - [Total inward flux and horizontal logarithmic growth](total-inward-flux-and-horizontal-logarithmic-growth.md)
+- [Pointwise far-field comparison of logarithmic kernels](pointwise-far-field-comparison-of-logarithmic-kernels.md)
