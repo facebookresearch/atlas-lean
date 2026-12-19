@@ -1084,7 +1084,7 @@ in `Fin (n + 1)` and append any preference `a : Fin (n + 1)`. The resulting sequ
 parking function of length `n + 1`.
 
 Source: [Cruz et al., *On Some Discrete Statistics of Parking Functions*
-(§1, p. 2)][cruz2024parking] gives the sorted-preference criterion. The extension by an
+(§1, p. 3)][cruz2024parking] gives the sorted-preference criterion. The extension by an
 arbitrary preference is derived here from its counting form. -/
 public theorem IsParkingFunction.snoc_castSucc_comp {n : ℕ} {f : Fin n → Fin n}
     (hf : IsParkingFunction n f) (a : Fin (n + 1)) :
@@ -1104,7 +1104,7 @@ one and append the preference zero. The resulting sequence is a parking function
 `n + 1`.
 
 Source: [Cruz et al., *On Some Discrete Statistics of Parking Functions*
-(§1, p. 2)][cruz2024parking] characterizes parking functions by their sorted preferences.
+(§1, p. 3)][cruz2024parking] characterizes parking functions by their sorted preferences.
 The extension is derived here by reversing the sequence and applying the prepend-zero criterion. -/
 public theorem IsParkingFunction.snoc_succ_comp_zero {n : ℕ} {f : Fin n → Fin n}
     (hf : IsParkingFunction n f) :
