@@ -17,5 +17,5 @@ Any two distinct vertices can be joined by a path of at most three edges. A path
 
 ## Sources
 
-- S. Spiroff and C. Wickham, [*A Zero Divisor Graph Determined by Equivalence Classes of Zero Divisors*](https://doi.org/10.1080/00927872.2010.488675), *Communications in Algebra* **39** (2011), no. 7, 2338–2348, [journal copy on Spiroff’s website](https://home.olemiss.edu/~spiroff/SpiroffWickhamCommAlg.pdf), Definition 1.1 and Lemma 1.2, pp. 2339–2340, for the graph and the adjacency of associated primes used in the proof; path convention and Proposition 1.4, p. 2340, for the bound.
-- S. Spiroff and C. Wickham, [*A zero divisor graph determined by equivalence classes of zero divisors*](https://arxiv.org/pdf/0801.0086v2), arXiv:0801.0086v2 (17 August 2009), Definition 1.1 and Lemma 1.2, p. 2; Proposition 1.4, p. 3.
+- S. Spiroff and C. Wickham, [*A zero divisor graph determined by equivalence classes of zero divisors*](https://arxiv.org/pdf/0801.0086v2), arXiv:0801.0086v2 (17 August 2009), Definition 1.1, Lemma 1.2 and the path convention, p. 2; Proposition 1.4, p. 3.
+- S. Spiroff and C. Wickham, [*A Zero Divisor Graph Determined by Equivalence Classes of Zero Divisors*](https://doi.org/10.1080/00927872.2010.488675), *Communications in Algebra* **39** (2011), no. 7, 2338–2348 (publication credit).

@@ -19,5 +19,5 @@ Degree counts distinct neighbors, with value $\infty$ for an infinite neighborho
 
 ## Sources
 
-- S. Spiroff and C. Wickham, [*A Zero Divisor Graph Determined by Equivalence Classes of Zero Divisors*](https://doi.org/10.1080/00927872.2010.488675), *Communications in Algebra* **39** (2011), no. 7, 2338–2348, [journal copy on Spiroff’s website](https://home.olemiss.edu/~spiroff/SpiroffWickhamCommAlg.pdf), Definition 1.1, p. 2339; degree and neighborhood conventions, pp. 2340 and 2342; §2, Proposition 2.1 and the use of infinite degrees in Proposition 2.2, p. 2343. The two elements in Proposition 2.1 represent vertices.
-- S. Spiroff and C. Wickham, [*A zero divisor graph determined by equivalence classes of zero divisors*](https://arxiv.org/pdf/0801.0086v2), arXiv:0801.0086v2 (17 August 2009), Proposition 2.1, pp. 5–6, and Proposition 2.2, p. 6.
+- S. Spiroff and C. Wickham, [*A zero divisor graph determined by equivalence classes of zero divisors*](https://arxiv.org/pdf/0801.0086v2), arXiv:0801.0086v2 (17 August 2009), Definition 1.1 and the degree convention, p. 2; Proposition 2.1, pp. 5–6, for comparison on vertices, and Proposition 2.2, p. 6, for infinite degree.
+- S. Spiroff and C. Wickham, [*A Zero Divisor Graph Determined by Equivalence Classes of Zero Divisors*](https://doi.org/10.1080/00927872.2010.488675), *Communications in Algebra* **39** (2011), no. 7, 2338–2348 (publication credit).
