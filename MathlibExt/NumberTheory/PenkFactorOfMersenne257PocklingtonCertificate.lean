@@ -26,9 +26,10 @@ private theorem certify {P t q b r : ℕ} (qprime : q.Prime) (small : t < q) (po
 
 set_option exponentiation.threshold 257 in
 /-- **Penk's divisor of the 257th Mersenne number is prime.**
-For $P=535006138814359$, the known part $2328563701$ of $P-1$ exceeds its cofactor.
-Base three supplies the two modular residues and the coprimality certificate needed by
-Pocklington. Finally $2^{257}-1$ is a proper multiple of $P$.
+Let $P=535006138814359$ and $q=2328563701$. Then $q$ is prime, $P-1=229758\,q$ and
+$q^2>P$; moreover $3^{P-1}\equiv1\pmod P$, $3^{229758}\equiv202700052670019\pmod P$ and
+$\gcd(202700052670018,P)=1$. Hence $P$ is prime (by Pocklington's criterion), and $P$ divides
+$2^{257}-1$ with $P<2^{257}-1$, so $P$ is a proper divisor of $2^{257}-1$.
 
 Source: K. Conrad, [*Perfect numbers and Mersenne primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/perfect-numbers-mersenne.pdf),
 p. 3, last paragraph before References. Penk's divisor is stated; its Pocklington primality
