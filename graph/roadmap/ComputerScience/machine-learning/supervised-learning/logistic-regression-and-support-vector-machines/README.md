@@ -15,6 +15,11 @@ With a kernel $k$, the linear predictor $x \mapsto x^{\mathsf T} w$ is replaced 
 
 - [Soft-margin support vector machine objective with offset](svm-risk.md)
 - [The support vector expansion](exists-eq-kernel-expansion-of-is-minimiz.md)
+- [Hard-margin SVM programs](hard-margin-svm-programs.md)
+- [Support vector certificate for homogeneous hard-margin SVM](hard-margin-svm-certificate.md)
+- [Separability with a margin and a radius bound](separability-with-margin-and-radius.md)
+- [Margin bound for homogeneous hard-margin SVM](hard-margin-svm-error-bound.md)
+- [Slack and hinge formulations of affine soft-margin SVM](soft-margin-svm-slacks.md)
 - [Hard-margin SVM and margin-based sample complexity](hard-margin-svm-and-margin-based-sample-complexity.md)
 - [Fit](fit.md)
 - [Primal Point](primal-point.md)

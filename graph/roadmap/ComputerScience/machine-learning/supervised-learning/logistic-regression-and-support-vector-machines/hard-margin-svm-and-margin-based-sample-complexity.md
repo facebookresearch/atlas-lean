@@ -4,20 +4,18 @@ This node collects the hard-margin and soft-margin SVM results.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+Show that the homogeneous hard-margin SVM program has exactly one minimizer for every nonempty, completely linearly separable binary sample.
 
-1. **Hard-SVM program.** For linearly separable data, $\min \lVert w \rVert^2$ subject to $y_i \langle w, x_i \rangle \ge 1$
-   (homogeneous form) has a unique solution, and by the KKT conditions it is a nonnegative combination of the
-   support vectors $y_i x_i$ with active constraints.
-2. **Margin generalization.** If $D$ is separable with margin $\gamma > 0$ (some unit $u$ with
-   $y \langle u, x \rangle \ge \gamma$ almost surely) and $\lVert x \rVert \le \rho$ almost surely, then for every
-   $\delta \in (0,1)$, with probability at least $1 - \delta$ over $m$ samples, the 0-1 error of the hard-SVM output is at
-   most $\sqrt{4(\rho/\gamma)^2/m} + \sqrt{2\log(2/\delta)/m}$, independent of the dimension.
-3. **Soft-SVM** as regularized loss minimization with the hinge loss, with its own guarantee.
+## Depends on
 
-## Proof depends on
-
-- [Generalization bound for norm-bounded linear predictors with Lipschitz loss](../../generalization-bounds-and-concentration/generalization-bound-for-norm-bounded-linear-predictors-with.md)
+- [Is Completely Separable](../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
+- [Hard-margin SVM programs](hard-margin-svm-programs.md)
+- [Separability with a margin and a radius bound](separability-with-margin-and-radius.md)
+- [Soft-margin support vector machine objective](svm-objective.md)
+- [Support vector certificate for homogeneous hard-margin SVM](hard-margin-svm-certificate.md)
+- [Margin bound for homogeneous hard-margin SVM](hard-margin-svm-error-bound.md)
+- [Slack and hinge formulations of affine soft-margin SVM](soft-margin-svm-slacks.md)
+- [Oracle inequality for Soft-SVM](../regularized-loss-minimization-and-sgd/soft-svm-oracle-inequality.md)
 
 ## Related topics
 
@@ -25,4 +23,4 @@ A sound expansion has separate pages for:
 
 ## Sources
 
-- Understanding Machine Learning: From Theory to Algorithms — Shalev-Shwartz, Ben-David / Cambridge University Press, Ch 15: Theorem 15.4, Corollary 15.7; Theorem 26.13 referenced. <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>
+- S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory to Algorithms*, Cambridge University Press, 2014 (author copy), §15.1, (15.2), (15.3), Definition 15.3 and Theorem 15.4, pp. 204–206; §15.2, Claim 15.5, (15.6) and Corollary 15.7, pp. 207–208; §26.3, Theorem 26.13 and its proof, pp. 384–385. <https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/understanding-machine-learning-theory-algorithms.pdf>
