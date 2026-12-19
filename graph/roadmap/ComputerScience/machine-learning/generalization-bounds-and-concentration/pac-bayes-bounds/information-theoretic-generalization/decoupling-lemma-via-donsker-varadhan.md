@@ -2,9 +2,9 @@
 
 For any joint pair $(X, Y)$ with finite mutual information and independent copy $(\bar{X}, \bar{Y})$ with the same marginals, if $f(\bar{X}, \bar{Y})$ is $\sigma$-sub-Gaussian, then the expectation gap is at most $\sqrt{2 \sigma^2 I(X; Y)}$.
 
-Let $(X, Y)$ be a pair of random variables taking values in measurable spaces $\mathcal{X} \times \mathcal{Y}$ with joint law $P_{X, Y}$ and marginals $P_X, P_Y$, and let $(\bar{X}, \bar{Y}) \sim P_X \otimes P_Y$ be independent with the same marginals. Let $I(X; Y) = D_{\mathrm{KL}}(P_{X, Y} \,\|\, P_X \otimes P_Y)$ denote their mutual information in $[0, \infty]$.
+Let $(X, Y)$ be a pair of random variables taking values in measurable spaces $\mathcal{X} \times \mathcal{Y}$ with joint law $P_{X, Y}$ and marginals $P_X, P_Y$, and let $(\bar{X}, \bar{Y}) \sim P_X \otimes P_Y$ be independent with the same marginals. Let $I(X; Y) = D_{\mathrm{KL}}(P_{X, Y} \,\|\, P_X \otimes P_Y)$ be their mutual information in nats, using natural logarithms. The [mutual information in bits](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md) is $I(X;Y)/\ln 2$.
 
-Let $f : \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$ be a measurable function such that $f(\bar{X}, \bar{Y})$ is $\sigma$-sub-Gaussian for some $\sigma \ge 0$:
+Let $f : \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$ be a measurable function such that $f(\bar{X}, \bar{Y})$ is $\sigma$-sub-Gaussian for some $\sigma \ge 0$. For each real $\lambda$, the centered exponential moment is finite and satisfies
 
 $$
 \log \mathbb{E}\Bigl[\exp\Bigl(\lambda \bigl(f(\bar{X}, \bar{Y}) - \mathbb{E}[f(\bar{X}, \bar{Y})]\bigr)\Bigr)\Bigr] \le \frac{\lambda^2 \sigma^2}{2} \qquad \text{for all } \lambda \in \mathbb{R}.
@@ -16,7 +16,7 @@ $$
 \bigl|\mathbb{E}[f(X, Y)] - \mathbb{E}[f(\bar{X}, \bar{Y})]\bigr| \le \sqrt{2 \sigma^2 I(X; Y)}.
 $$
 
-The proof applies the Donsker–Varadhan variational inequality to $g = \lambda (f - \mathbb{E}[f(\bar{X}, \bar{Y})])$ for every $\lambda \in \mathbb{R}$:
+After establishing integrability under the joint law by truncating $|f|$, the proof applies the Donsker–Varadhan inequality to $g = \lambda (f - \mathbb{E}[f(\bar{X}, \bar{Y})])$ for every $\lambda \in \mathbb{R}$ to obtain
 
 $$
 \lambda \bigl(\mathbb{E}[f(X, Y)] - \mathbb{E}[f(\bar{X}, \bar{Y})]\bigr) \le I(X; Y) + \frac{1}{2} \lambda^2 \sigma^2,
@@ -24,16 +24,10 @@ $$
 
 and optimizes over $\lambda$.
 
-## Depends on
+## Informally uses
 
-- [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Donsker–Varadhan variational formula](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/kl-div-eq-i-sup.md)
-
-## Proof depends on
-
-- [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Donsker–Varadhan variational formula](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/kl-div-eq-i-sup.md)
-- [Donsker–Varadhan inequality for bounded test functions](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integral-sub-log-integral-exp-le-to-real.md)
+- [Donsker–Varadhan inequality for bounded test functions](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integral-sub-log-integral-exp-le-to-real.md) for the truncations.
+- [Donsker–Varadhan inequality, integral form](../../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integral-sub-log-integral-exp-le-integra.md) for the centered expectation gap.
 
 ## Sources
 
