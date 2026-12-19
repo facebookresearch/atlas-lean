@@ -9,20 +9,30 @@ A zero at $0$ contributes a factor $z$. If the list is empty, $f$ is the constan
 ## Depends on
 
 - [Open unit disc](../../geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
-- [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
-- [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
+- [Is Plane Domain](../../geometric-function-theory/univalent-functions/hayman-problem694-source-formulation/is-plane-domain.md)
+- [Multiplicity of a root of $f = w$](../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md)
 - [Blaschke factors](blaschke-factor.md)
 
 ## Proof depends on
 
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../../cauchy-theory/finite-zeros-in-ball-of-not-identically.md)
-- [The divided differences of a holomorphic function are holomorphic](../../cauchy-theory/isolated-singularities/differentiable-on-iterate-dslope.md)
+- [A holomorphic function not identically zero has finitely many zeros in a disc](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md)
+- [The divided differences of a holomorphic function are holomorphic](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/differentiable-on-iterate-dslope.md)
 - [A holomorphic map into a strictly convex space is constant if its norm attains a maximum on a connected open set](../../cauchy-theory/maximum-modulus-principle.md)
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md)
 
 ## Related topics
 
 - [Nonconstant holomorphic functions of modulus one on the unit circle cover the unit disc](../../geometric-function-theory/ball-subset-image-of-norm-eq-one-on-sphe.md): under the same circle condition the image of a nonconstant function contains the unit disc; that statement does not identify the function.
+
+## Expansion
+
+A good expansion links:
+
+- Maximum modulus on the closed disc: a function continuous on the closed unit disc and holomorphic inside has its largest modulus on the unit circle.
+- Dividing out finitely many zeros: if $f$ has zeros $a_1,\ldots,a_m$ in the open disc, counted with multiplicity, then $f=\prod_j(z-a_j)\,h$ with $h$ holomorphic near the closed disc and zero-free there.
+- Zero-free functions of modulus one on the circle: a function holomorphic near the closed unit disc, without zeros there and of modulus one on the unit circle, is a unimodular constant.
+- [Riemann's theorem on removable singularities](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/riemann-removable-singularity.md)
+- [Blaschke products](blaschke-product.md)
 
 ## Sources
 
