@@ -432,9 +432,10 @@ private theorem mem_of_hereditary (Φ : GraphProperty) (hHer : IsHereditary Φ)
 that can be tested in polynomial time.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem inducedSubgraphWithPropertyPi_mem_NP (Φ : GraphProperty)
-    (hHer : IsHereditary Φ) (_hNontriv : IsNontrivial Φ)
+    (hHer : IsHereditary Φ) (hNontriv : IsNontrivial Φ)
     (hPoly : propertyDec Φ ∈ MetaMathlibExt.ComplexityTheory.P) :
-    inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP :=
-  mem_of_hereditary Φ hHer hPoly
+    inducedSubgraphWithPropertyPiDec Φ ∈ Cslib.Complexity.NP := by
+  have _ := hNontriv
+  exact mem_of_hereditary Φ hHer hPoly
 
 end MetaMathlibExt.Complexity.NPComplete.InducedSubgraphWithPropertyPi
