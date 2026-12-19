@@ -13,10 +13,13 @@ Let $U,U'\subseteq\mathbb C^n$ be open sets with smooth boundaries, $p\in\partia
 - [The inertia does not depend on the defining function for the chosen side](defining-function-invariance.md): one may use the target defining function and its pullback.
 - [Complex Hessian of a defining function under a biholomorphic change](complex-hessian-pullback.md): the pullback form is the conjugate-transpose congruence on the corresponding tangent spaces.
 - [Homeomorphism](../../../../../Topology/topological-spaces/homeomorphism.md) and [Boundary of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): the map takes relative frontiers in the two open neighborhoods to one another, so the pulled-back defining function cuts out the correct boundary and side.
+- [A biholomorphism induces an isomorphism on holomorphic tangent spaces](biholomorphism-holomorphic-tangent-isomorphism.md)
+- [Hermitian congruence preserves inertia on corresponding subspaces](hermitian-inertia-on-corresponding-subspaces.md)
 
 ## Expansion
 
-Attach the isomorphism of the type $(1,0)$ tangent spaces under the differential (Proposition 2.3.2, p. 65) and the complex Hermitian inertia law on those subspaces used in Theorem 2.3.8, p. 72.
+
+The tangent-space isomorphism and the restricted Hermitian inertia law compare the Levi forms for a target defining function and its pullback. Complete [same-side defining-function invariance](defining-function-invariance.md) to make this comparison independent of those choices.
 
 ## Sources
 
