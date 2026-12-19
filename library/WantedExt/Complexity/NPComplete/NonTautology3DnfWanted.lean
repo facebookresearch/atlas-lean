@@ -56,12 +56,4 @@ checkable in polynomial time. -/
 public theorem_wanted nonTautology3Dnf_mem_NP :
     nonTautology3DnfDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to NON-TAUTOLOGY OF 3DNF.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [LO8], comment; Cook (1971). -/
-public theorem_wanted satDec_polyManyOneRed_nonTautology3Dnf :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec nonTautology3DnfDec
-
 end MetaMathlibExt.Complexity.NPComplete.NonTautology3Dnf
