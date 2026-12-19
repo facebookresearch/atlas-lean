@@ -22,6 +22,7 @@
 
 ## Wronskians of scalar differential equations
 
+- [Liouville's formula for the Wronski determinant of a linear system](liouville-formula-for-the-wronski-determinant.md)
 - [Abel’s identity for solutions of a scalar linear equation](abel-identity-for-scalar-solutions.md)
 - [Testing independence of solutions at one point](independence-of-solutions-from-one-wronskian.md)
 - [Recovering a differential expression from an augmented Wronskian](augmented-wronskian-recovers-the-differential-expression.md)
