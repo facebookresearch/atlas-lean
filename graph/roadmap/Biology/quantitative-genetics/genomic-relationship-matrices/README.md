@@ -37,7 +37,6 @@
 - [Ld Residual Matrix](ld-residual-matrix.md)
 - [Empirical Variance](empirical-variance.md)
 - [Total Residual Variance](total-residual-variance.md)
-- [Ld Residual GRM](ld-residual-grm.md)
 - [Ld Residual Cov](ld-residual-cov.md)
 - [Ld Residual orthogonal](ld-residual-orthogonal.md)
 - [LD-residual genetic relationship matrix](ld-residual-genetic-relationship-matrix.md)
