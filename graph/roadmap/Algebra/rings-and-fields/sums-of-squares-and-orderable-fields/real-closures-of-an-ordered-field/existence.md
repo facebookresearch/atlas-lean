@@ -8,7 +8,7 @@ For any ordered field $(K,P)$, there exists a field extension $R/K$ that is alge
 
 ## Proof depends on
 
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for an ambient algebraic closure of the base.
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for an ambient algebraic closure of the base.
 - [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for transitivity of algebraicity in a tower and the algebraic-closure facts in §2.
 - [Partially ordered set](../../../../Order/ordered-sets/partial-order.md), for inclusion of the ordered intermediate fields, respecting their orders.
 - [Zorn's lemma](../../../../Order/ordered-sets/zorns-lemma.md), for a maximal such ordered intermediate field.
