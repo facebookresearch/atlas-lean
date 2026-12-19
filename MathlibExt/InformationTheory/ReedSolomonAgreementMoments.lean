@@ -101,10 +101,10 @@ private lemma double_count (v : Fin n ↪ F) (r : Fin n → F) (j : ℕ) :
   simp_rw [← card_powersetCard, one, card_filter]; rw [sum_comm]
 
 /-- **Binomial agreement moments at an arbitrary received word.**
-Over a finite field with $q$ elements, sum $\binom{A}{j}$ over all degree-bounded messages, where
-$A$ is the number of matching sites with the fixed word. For $j\le k$ this equals $\binom nj
-q^{k-j}$. The identity also holds when $j>n$ in this range: both sides vanish. At order zero it
-counts every message.
+Over a finite field with $q$ elements, at $n$ distinct sites, sum $\binom{A}{j}$ over all
+degree-bounded messages, where $A$ is the number of matching sites with the fixed word. For
+$j\le k$ this equals $\binom nj q^{k-j}$. The identity also holds when $j>n$ in this range: both
+sides vanish. At order zero it counts every message.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15, p. 140
 and §5.2, Definition 5.18, p. 141; the exact binomial moments here refine the agreement statistic,
@@ -119,10 +119,10 @@ theorem moments (v : Fin n ↪ F) (r : Fin n → F) (j : ℕ) (hj : j ≤ k) :
        _ = _ := by simp [U, card_powersetCard]
 
 /-- **An overdetermined fiber has zero or one message.**
-Over a finite field with $q$ elements, at $j\ge k$ specified sites, interpolate the received
-symbols using the unique polynomial of degree below $j$. Exactly one message matches when that
-polynomial has degree below $k$, and none matches otherwise. This test concerns the chosen sites
-only.
+Over a finite field with $q$ elements, with $n$ distinct sites, at $j\ge k$ specified sites,
+interpolate the received symbols using the unique polynomial of degree below $j$. Exactly one
+message matches when that polynomial has degree below $k$, and none matches otherwise. This test
+concerns the chosen sites only.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15, p. 140; the root-count principle there motivates uniqueness. The exact consistency test at arbitrary subsets is given here. -/
 theorem large_fiber (v : Fin n ↪ F) (r : Fin n → F) (s : Finset (Fin n)) (hs : k ≤ s.card) :
@@ -148,9 +148,9 @@ theorem large_fiber (v : Fin n ↪ F) (r : Fin n → F) (s : Finset (Fin n)) (hs
     exact mem_degreeLT.mp ((degreeLTEquiv F k).symm m).property
 
 /-- **Higher moments count consistent subsets.**
-Over a field, for $j\ge k$ the moment at any received word is exactly the number of size-$j$
-subsets on which the interpolation test passes. Unlike the lower moments, these counts can depend
-on the center. In particular this formula counts zero when no subset is compatible.
+Over a finite field with $q$ elements, at $n$ distinct sites, for $j\ge k$ the moment at any
+received word is exactly the number of size-$j$ subsets on which the interpolation test passes. In
+particular this formula counts zero when no subset is compatible.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2, Definition 5.18, p. 141; this center-dependent moment identity is proved here rather than asserted by the list definition. -/
 theorem higher (v : Fin n ↪ F) (r : Fin n → F) (j : ℕ) (hj : k ≤ j) :
@@ -171,10 +171,10 @@ theorem symbol (m : Fin k → F) (x : F) : (poly m).eval x = ∑ i, m i * x ^ (i
   simp only [eval_finsetSum, eval_monomial]
 
 /-- **Moment sequence at an encoded word, including the zero word.**
-Over a finite field with $q$ elements, if the received word is itself encoded by a message, the
-low-order moment formula extends to every $j$ with natural subtraction in $q^{k-j}$. For $j>k$
-each consistent subset has a unique matching message and, at this center, every subset is
-consistent. This differs from the higher moments of an external deep hole.
+Over a finite field with $q$ elements, at $n$ distinct sites, if the received word is itself
+encoded by a message, the low-order moment formula extends to every $j$ with natural subtraction
+in $q^{k-j}$. For $j>k$ each consistent subset has a unique matching message and, at this center,
+every subset is consistent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15, p. 140; the source's distance is a codeword-to-codeword property. The complete moment sequence at encoded centers is computed here. -/
 theorem at_codeword (v : Fin n ↪ F) (u : Fin k → F) (j : ℕ) :
@@ -191,10 +191,10 @@ theorem at_codeword (v : Fin n ↪ F) (u : Fin k → F) (j : ℕ) :
     rw [large_fiber v r s hk]; exact ite_eq_left (eq ▸ hd)
 
 /-- **Factorial-moment upper bounds for lists.**
-Over a finite field with $q$ elements, for a fixed received word keep messages with at least $T$
-matching sites. Each such message contributes at least $\binom Tj$ to moment $j\le k$. When $j\le
-T$ the positive divisor gives an integer quotient bound, usable at any threshold (including zero
-with $j=0$).
+Over a finite field with $q$ elements, at $n$ distinct sites, for a fixed received word keep
+messages with at least $T$ matching sites. Each such message contributes at least $\binom Tj$ to
+moment $j\le k$. When $j\le T$ the positive divisor gives an integer quotient bound, usable at any
+threshold (including zero with $j=0$).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15(3), p. 140
 and §5.2, Definition 5.18, p. 141; this bound uses subset moments and is not the Johnson bound
@@ -223,9 +223,9 @@ theorem strict_cutoff (v r : Fin n → F) (m : Fin k → F) {ε : ℝ} (he : 0 �
 
 omit [Fintype F] in
 /-- **Every center can be matched in at least the smaller of the dimension and length.**
-Over a field, prescribe any $\min(k,n)$ sites and interpolate. There always exists a message
-agreeing there, even when $k=0$ or when $k$ exceeds the number of sites. Thus every received word
-has distance at most $n-\min(k,n)$ from the message image.
+Over a field, with $n$ distinct sites, prescribe any $\min(k,n)$ of them and interpolate. There
+always exists a message agreeing there, even when $k=0$ or when $k$ exceeds the number of sites.
+Thus every received word has distance at most $n-\min(k,n)$ from the message image.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15, p. 140; the source gives the distance between codewords, whereas this interpolation bound concerns distance to an arbitrary received word. -/
 theorem attainable (v : Fin n ↪ F) (r : Fin n → F) (k : ℕ) :
@@ -238,10 +238,9 @@ theorem attainable (v : Fin n ↪ F) (r : Fin n → F) (k : ℕ) :
 
 omit [Fintype F] in
 /-- **Exact maximum agreement at a degree-$k$ center.**
-Over a finite field with $q$ elements, evaluate a polynomial of degree exactly $k$ at the sites
-(in particular any monic one of that degree). Its difference from a message is nonzero of degree
-$k$. No message agrees more than $\min(k,n)$ times and some message attains equality. Hence such
-centers are deep holes attaining the preceding worst-case distance bound.
+Over a field, evaluate a polynomial of degree exactly $k$ at $n$ distinct sites (in particular any
+monic one of that degree). No message agrees more than $\min(k,n)$ times, and some message agrees
+exactly $\min(k,n)$ times.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15(2), p. 140;
 the source uses a root bound for distance between codewords. Here that argument is applied to an
@@ -275,10 +274,10 @@ private lemma binom_expand {R : Type*} [CommRing R] (U : R) {a k : ℕ} (ha : a 
   simp [h]
 
 /-- **Recover the generating function when all agreements are at most $k$.**
-Over a finite field with $q$ elements, fix any received word with this cap. Sum $T^A$ over
-messages according to their agreement counts $A$. The polynomial is exactly the sum of the known
-binomial moments times $(T-1)^j$ for $0\le j\le k$. This inversion can be evaluated in any
-commutative ring.
+Over a finite field with $q$ elements, at $n$ distinct sites, fix any received word with this cap.
+Sum $T^A$ over messages according to their agreement counts $A$. The polynomial is exactly the sum
+of the known binomial moments times $(T-1)^j$ for $0\le j\le k$. This inversion can be evaluated
+in any commutative ring.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15 and §5.2, Definition 5.18, pp. 140–141; this moment-inversion identity is proved here, not asserted in the source. -/
 theorem inverted {R : Type*} [CommRing R] (T : R) (v : Fin n ↪ F) (r : Fin n → F)
@@ -291,10 +290,11 @@ theorem inverted {R : Type*} [CommRing R] (T : R) (v : Fin n ↪ F) (r : Fin n �
   rw [← mul_sum, ← Nat.cast_sum, moments v r j (by simpa using hj)]
 
 /-- **Full agreement distribution of a degree-$k$ center.**
-Over a field, for $r_i=g(v_i)$ with $\deg g=k$, the exact count at agreement $a$ is the signed
-binomial sum below. Terms with $j<a$ vanish, as do terms with $j>n$. Hamming distance is $n-a$.
-The expression is an integer because inversion uses signs, but equals a natural count. There is
-no monicity or restriction to a full-length evaluation set.
+Over a finite field with $q$ elements, at $n$ distinct sites $v_i$, for $r_i=g(v_i)$ with
+$\deg g=k$, the exact count at agreement $a$ is the signed binomial sum below. Terms with $j<a$
+vanish, as do terms with $j>n$. Hamming distance is $n-a$. The expression is an integer because
+inversion uses signs, but equals a natural count. There is no monicity or restriction to a
+full-length evaluation set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15, p. 140; the distance statement there concerns codewords. This entire external-center distribution is obtained here by binomial inversion. -/
 theorem distribution (v : Fin n ↪ F) (g : F[X]) (hg : g.degree = k) (a : ℕ) :
@@ -315,8 +315,7 @@ theorem distribution (v : Fin n ↪ F) (g : F[X]) (hg : g.degree = k) (a : ℕ) 
 /-- **Hamming distance shells, including out-of-range requests.**
 Over a finite field with $q$ elements, at every received word, the count at distance $s\le n$ is
 the count at agreement $n-s$. Distances above $n$ give zero, not the zero-agreement count from
-truncated subtraction. This turns the signed inversion at a deep hole into its full distance
-distribution.
+truncated subtraction.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15 and §5.2, Definition 5.18, pp. 140–141; this converts the local agreement enumerator into mismatch counts at a fixed center. -/
 theorem distance_shell (v r : Fin n → F) (k s : ℕ) :
@@ -332,10 +331,10 @@ theorem distance_shell (v r : Fin n → F) (k s : ℕ) :
     specialize H m; simp only [hammingDist, ne_eq] at he; omega
 
 /-- **Closest shell and the impossible high-agreement tail.**
-Over a finite field with $q$ elements, for a received word from an exact degree-$k$ polynomial,
-precisely $\binom nk$ messages agree at $k$ sites and none agree more. For $k\le n$ this is the
-nearest shell, meeting the order-$k$ moment bound. If $k>n$ the displayed count is zero, not a
-nearest-shell claim.
+Over a finite field with $q$ elements, at $n$ distinct sites, for a received word from an exact
+degree-$k$ polynomial, precisely $\binom nk$ messages agree at $k$ sites and none agree more. For
+$k\le n$ this is the nearest shell. If $k>n$ the displayed count is zero, not a nearest-shell
+claim.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Proposition 5.15, p. 140 and §5.2, Definition 5.18, p. 141; these sharp external-center counts are local consequences of interpolation and the root bound. -/
 theorem last_shell (v : Fin n ↪ F) (g : F[X]) (hg : g.degree = k) :
