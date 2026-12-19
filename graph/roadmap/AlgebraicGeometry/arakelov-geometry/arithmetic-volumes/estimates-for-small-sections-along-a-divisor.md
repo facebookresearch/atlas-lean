@@ -33,21 +33,14 @@ $N \to \infty$.
 
 ## Expansion
 
-A good expansion has pages, each from a source that proves its statement, for the two results
-above: Moriwaki's small-section Bertini theorem (Moriwaki, "Arithmetic Bogomolov–Gieseker's
-inequality", Theorem 5.3) with its use in Yuan §2.3.3; and the uniform asymptotics of distortion
-functions in the form Yuan quotes as his Theorem 2.11, with the twist $\bar{\mathcal{E}}$ and the
-remainder $O(1/N)$, on which the
-[distortion bound for a twisted difference](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md)
-and the
-[effective distortion estimate](small-sections-along-a-divisor-proof/effective-distortion-estimate-for-a-difference-of-positive-line-bundles.md)
-rest. The other estimates of Yuan's proof and of Moriwaki's §1 have pages under
-[the steps](small-sections-along-a-divisor-proof/README.md), except Yuan's Proposition 2.13, which
-is a case of [Gromov's inequality](../gromov-inequality.md).
+
+The [normalized curvature volume form](normalized-curvature-volume-form.md) specifies the probability measure in Yuan's asymptotic, and the [distortion function](distortion-function-of-a-hermitian-line-bundle.md) gives the basis-independent definition with respect to that measure. Two theorem pages remain: Moriwaki's small-section Bertini theorem, with its proof in Theorem 5.3 of *Arithmetic Bogomolov–Gieseker's inequality* and its application in Yuan §2.3.3; and the uniform distortion asymptotic for a fixed twist $\bar{\mathcal E}$ with relative error $O(1/N)$, quoted in Yuan's Theorem 2.11. Moriwaki's *Continuity of volumes on arithmetic varieties*, §1.2, quotes the untwisted asymptotic rather than proving the fixed-twist result. The [remaining estimates](small-sections-along-a-divisor-proof/README.md) include the [distortion bound for a twisted difference](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md) and the [effective distortion estimate](small-sections-along-a-divisor-proof/effective-distortion-estimate-for-a-difference-of-positive-line-bundles.md); Yuan's Proposition 2.13 is a case of [Gromov's inequality](../gromov-inequality.md).
 
 ## Depends on
 
 - [Positivity of hermitian line bundles](../positivity-of-hermitian-line-bundles.md)
+- [Normalized curvature volume form](normalized-curvature-volume-form.md)
+- [Distortion function of a hermitian line bundle](distortion-function-of-a-hermitian-line-bundle.md)
 
 ## Proof depends on
 
