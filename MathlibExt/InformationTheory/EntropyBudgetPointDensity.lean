@@ -26,9 +26,10 @@ optimization applies to any real entropy offset $h$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §24.1.5, (24.7) and the displays after it, p. 483, for the high-rate
-entropy and distortion functionals, the Jensen lower bound $2^{-2R}2^{2h(X)}/12$ and its
-attainment by the uniform quantizer, i.e. a constant point density, stated approximately and in
-base 2. The natural-log form and the almost-sure equality case $L=\exp(R-h)$ are derived here.
+entropy and distortion functionals, the Jensen lower bound and its attainment by the uniform
+quantizer, i.e. a constant point density. The book states these approximately, with log and exp
+to a generic common base, which includes the natural-log form used here. It does not state the
+almost-sure equality case $L=\exp(R-h)$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem entropy_budget_point_density {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (h R : ℝ) :
