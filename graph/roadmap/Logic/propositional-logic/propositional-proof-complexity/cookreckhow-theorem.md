@@ -15,7 +15,7 @@ A polynomial bound lets a nondeterministic machine guess a short proof word and 
 
 ## Proof depends on
 
-- [coNP-completeness of UNSAT](../../../TheoryOfComputation/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
+- [coNP-completeness of UNSAT](../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
 
 ## Sources
 

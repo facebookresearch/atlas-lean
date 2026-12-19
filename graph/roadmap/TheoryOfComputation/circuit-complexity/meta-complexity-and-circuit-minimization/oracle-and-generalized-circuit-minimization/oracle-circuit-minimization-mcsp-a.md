@@ -21,7 +21,7 @@ The source warns that intuition is a poor guide when comparing $\mathrm{MCSP}^A$
 - [Oracle circuits and local circuit classes](../../hardness-magnification/oracle-circuits-and-local-circuit-classes.md)
 - [PSPACE](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
-- [TQBF is PSPACE-complete](../../../completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Proof depends on
 

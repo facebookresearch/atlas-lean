@@ -18,7 +18,7 @@ $\Sigma_2^p$-complete.
 ## Proof depends on
 
 - [Containment of an SPJ query in an SPJU query is in NP](containment-of-an-spj-query-in-an-spju-query-is-in-np.md)
-- [$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$](../../../TheoryOfComputation/completeness-other-classes/quantified-boolean-formulas-with-bounded-alterna/qsat-k-sigma-k-complete.md)
+- [$\mathrm{QSAT}_k$ is $\Sigma_k^p$-complete, uniformly in $k$](../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/quantified-boolean-formulas-with-bounded-alterna/qsat-k-sigma-k-complete.md)
 
 ## Sources
 

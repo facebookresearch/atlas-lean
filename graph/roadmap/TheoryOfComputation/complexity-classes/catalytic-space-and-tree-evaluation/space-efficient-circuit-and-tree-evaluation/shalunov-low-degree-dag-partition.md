@@ -16,7 +16,7 @@ First cut a topological ordering of $G$ into consecutive intervals of size at mo
 
 Proof prerequisites:
 
-- [The Circuit Value Problem](../../../completeness-other-classes/circuit-value-problem/cvp-dec.md)
+- [The Circuit Value Problem](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/circuit-value-problem/cvp-dec.md)
 
 ## Sources
 

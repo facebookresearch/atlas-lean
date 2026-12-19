@@ -14,7 +14,7 @@ The problem of deciding whether an ALC concept is satisfiable with respect to th
 
 - [Finite tree model property of ALC](finite-tree-model-property-of-alc.md)
 - [Savitch's theorem: NPSPACE = PSPACE](../../../TheoryOfComputation/complexity-classes/savitch.md)
-- [TQBF is PSPACE-complete](../../../TheoryOfComputation/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
+- [TQBF is PSPACE-complete](../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/true-quantified-boolean-formulas/tqbf-pspace-complete.md)
 
 ## Sources
 

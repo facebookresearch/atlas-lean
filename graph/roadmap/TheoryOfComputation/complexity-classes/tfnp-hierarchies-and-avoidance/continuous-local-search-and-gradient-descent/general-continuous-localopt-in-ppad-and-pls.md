@@ -13,7 +13,7 @@ PPAD: the map $F=\Pi_D\circ g$ is a continuous self-map of the compact convex se
 
 ## Proof depends on
 
-- [END-OF-THE-LINE is total](../../../completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
+- [END-OF-THE-LINE is total](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
 
 ## Sources
 

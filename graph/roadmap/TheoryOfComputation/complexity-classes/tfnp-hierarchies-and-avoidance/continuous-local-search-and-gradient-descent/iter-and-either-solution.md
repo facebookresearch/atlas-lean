@@ -8,7 +8,7 @@
 
 ## Depends on
 
-- [END-OF-THE-LINE is total](../../../completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
+- [END-OF-THE-LINE is total](../../../computational-complexity/reductions-and-completeness/completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
 - [The class PLS of polynomial local search problems](../../total-search-problems/the-class-pls-of-polynomial-local-search.md)
 
 ## Sources

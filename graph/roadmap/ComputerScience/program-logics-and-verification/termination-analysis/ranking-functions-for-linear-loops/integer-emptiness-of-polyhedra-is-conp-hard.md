@@ -8,7 +8,7 @@ The problem of deciding, given $B \in \mathbb{Z}^{m \times n}$ and $b \in \mathb
 
 ## Proof depends on
 
-- [Unsatisfiability is coNP-complete](../../../../TheoryOfComputation/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
+- [Unsatisfiability is coNP-complete](../../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/unsatisfiability/unsat-conp-complete.md)
 
 ## Sources
 

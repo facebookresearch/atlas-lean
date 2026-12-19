@@ -28,7 +28,7 @@ P-completeness of the general circuit value problem does not by itself give hard
 
 ## Related topics
 
-- [The Circuit Value Problem is P-complete](../../../TheoryOfComputation/completeness-other-classes/circuit-value-problem/cvp-p-complete.md)
+- [The Circuit Value Problem is P-complete](../../../TheoryOfComputation/computational-complexity/reductions-and-completeness/completeness-other-classes/circuit-value-problem/cvp-p-complete.md)
 
 ## Sources
 
