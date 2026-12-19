@@ -16,7 +16,7 @@ import Mathlib.Tactic
 namespace BooleanCube
 open Finset
 
-/-- **Parity tests determine the optimal change in stability between two correlations.**
+/-- **Degree-wise criterion for the change in noise stability between two correlations.**
 Fix a dimension $n$ and correlations $0\le a\le b\le1$. The increment of noise stability
 is nonnegative. It is at most $C$ times the uniform variance for every real score exactly
 when $C\ge b^k-a^k$ for each integer $1\le k\le n$. In particular, for $b<1$ one may take
@@ -24,8 +24,9 @@ $C=(b-a)/(1-b)$ independently of the dimension. The degree test is vacuous in di
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.46, p. 64, which asks for a variance-scaled Lipschitz bound
-at nonnegative correlations below one. The characterization of every admissible dimension-
-dependent constant by parity tests, including the endpoint at one, is proved here. -/
+at nonnegative correlations below one. The characterization of every admissible
+dimension-dependent constant by the degree-wise criterion, including the endpoint at one, is
+derived here. -/
 theorem two_correlation_stability_bound (n : ℕ) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
     (hb : b ≤ 1) :
     (∀ f : BoolCube n → ℝ, 0 ≤ boolNoiseStab b f - boolNoiseStab a f) ∧
