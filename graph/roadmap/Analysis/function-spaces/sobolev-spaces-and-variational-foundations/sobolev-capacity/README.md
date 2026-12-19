@@ -13,3 +13,4 @@ These pages cover the first-order inhomogeneous Sobolev capacity, its admissible
 - [Full Sobolev energy of a maximum and minimum](sobolev-max-min-energy-identity.md)
 - [One-step energy bound for adjoining a capacity test function](running-max-energy-increment.md)
 - [Telescoping energy bound for running maxima of capacity test functions](running-max-telescoping-bound.md)
+- [Weak gradient of Sobolev clipping to the unit interval](weak-gradient-of-sobolev-clipping-to-the-unit-interval.md)
