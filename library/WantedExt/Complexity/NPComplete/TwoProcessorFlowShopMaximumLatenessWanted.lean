@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS is NP-complete
+# SAT reduces to TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS
 
 Source:
 J. K. Lenstra, A. H. G. Rinnooy Kan, and P. Brucker, "Complexity of machine scheduling
@@ -31,7 +31,7 @@ public import CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLateness
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLateness
 
 /-!
-# TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS is NP-complete
+# SAT reduces to TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS
 
 INSTANCE: a set of jobs `J₁, …, Jₙ` in a two-machine flow shop, job `Jⱼ` consisting of an
 operation on machine `M₁` with processing time `pⱼ₁` followed by an operation on machine `M₂`
@@ -57,15 +57,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.TwoProcessorFlowShopMaximumLatenessMemNP`. This module states the
+remaining polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- **TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoProcessorFlowShopMaximumLateness_mem_NP :
-    twoProcessorFlowShopMaximumLatenessDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to TWO-PROCESSOR FLOW-SHOP MAXIMUM LATENESS.** The reduction is polynomial-time
 and preserves the decision on every bit string.
