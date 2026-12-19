@@ -58,4 +58,29 @@ example : tvDist (mass (modulo 2 5)) (fun _ ↦ (5 : ℝ)⁻¹) = 3/5 ∧
   have hv := (variation_min _).2.mpr h; have hc := (collision_min _).2.mpr h
   norm_num at hv hc; exact ⟨by simpa only [one_div] using hv, hc⟩
 
+-- A divisible case: four inputs onto two outputs. The residue map is balanced and attains
+-- distance zero, while a constant map is not balanced and stays at positive distance.
+example : tvDist (mass (modulo 4 2)) (fun _ ↦ (2 : ℝ)⁻¹) = 0 ∧
+    ¬Balanced (fun _ : Fin 4 ↦ (0 : Fin 2)) ∧
+    0 < tvDist (mass (fun _ : Fin 4 ↦ (0 : Fin 2))) (fun _ ↦ (2 : ℝ)⁻¹) := by
+  have hv := (variation_min (modulo 4 2)).2.mpr (modulo_fibers 4 2).2
+  have nb : ¬Balanced (fun _ : Fin 4 ↦ (0 : Fin 2)) := by
+    intro h; have := h 1; revert this; decide
+  have lt := (variation_min (fun _ : Fin 4 ↦ (0 : Fin 2))).1.lt_of_ne
+    (fun e ↦ nb ((variation_min _).2.mp e.symm))
+  norm_num at hv lt
+  exact ⟨by simpa only [one_div] using hv, nb, by simpa only [one_div] using lt⟩
+
+-- Positive and negative uses of `exact_iff`.
+example : ∃ f : Fin 6 → Fin 3, mass f = fun _ ↦ (3 : ℝ)⁻¹ := (exact_iff 6 3).mpr ⟨2, rfl⟩
+example : ¬∃ f : Fin 4 → Fin 3, mass f = fun _ ↦ (3 : ℝ)⁻¹ :=
+  fun h ↦ absurd ((exact_iff 4 3).mp h) (by decide)
+
+-- Empty input: every residue fiber is empty and the map is balanced, but `3 ∣ 0` gives no
+-- uniform image, since every mass is `0` by totalisation; hence `exact_iff` needs `N > 0`.
+example : (∀ y : Fin 3, fiber (modulo 0 3) y = 0) ∧ Balanced (modulo 0 3) ∧
+    ∀ f : Fin 0 → Fin 3, mass f ≠ fun _ ↦ (3 : ℝ)⁻¹ := by
+  refine ⟨fun y ↦ by simpa using (modulo_fibers 0 3).1 y, (modulo_fibers 0 3).2, ?_⟩
+  intro f h; have := congrFun h 0; norm_num [mass] at this
+
 end UniformFiberRoundingTest

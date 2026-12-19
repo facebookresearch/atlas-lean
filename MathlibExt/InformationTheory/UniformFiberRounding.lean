@@ -47,8 +47,10 @@ Lemma 6.8, p. 172, discusses deterministic images and their support. The finite 
 representation for this optimization is used here. -/
 def fiber (f : Fin N → Fin M) (y : Fin M) : ℕ := #{x | f x = y}
 
-/-- **Output mass of a deterministic uniform input.** For positive $N$, sum the $1/N$ input
-atoms in each fiber. The comparison law on positive $M$ has constant mass $1/M$.
+/-- **Output mass of a deterministic uniform input.** The mass of an output $y$ is the size of
+its fiber divided by $N$; for positive $N$ this sums the $1/N$ input atoms in the fiber. For
+$N = 0$ every mass is $0$, by Lean's convention $x/0 = 0$: there is no uniform law on an empty
+input. The comparison law on positive $M$ has constant mass $1/M$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Definition 6.2, p. 169, compares finite laws; the atom formula here specializes deterministic
@@ -205,13 +207,13 @@ theorem variation_min [NeZero N] [NeZero M] (f : Fin N → Fin M) :
     exact ⟨H.1, forall_congr' fun y ↦ (abs_chord (fiber f y) q hp hlt).2⟩
 
 /-- **Reduction modulo the target size.** Read the input as its ordinary integer index and
-return its residue modulo $M>0$. This is a single deterministic map, not a randomized mixture
-of choices of which fibers to round up.
+return its residue modulo $M>0$, as `Fin.ofNat M`. This is a single deterministic map, not a
+randomized mixture of choices of which fibers to round up.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Lemma 6.8, p. 172, concerns deterministic processing. The specific modulo construction attaining
 the finite optima is used here, not attributed to the lemma. -/
-def modulo (N M : ℕ) [NeZero M] (x : Fin N) : Fin M := ⟨x.val % M, Nat.mod_lt _ (NeZero.pos M)⟩
+abbrev modulo (N M : ℕ) [NeZero M] (x : Fin N) : Fin M := Fin.ofNat M x.val
 
 private def blocks (N M : ℕ) : ((Fin (N/M) × Fin M) ⊕ Fin (N%M)) ≃ Fin N :=
   ((finProdFinEquiv.sumCongr (Equiv.refl _)).trans finSumFinEquiv).trans
@@ -270,9 +272,11 @@ theorem exact_iff (N M : ℕ) [NeZero N] [NeZero M] :
     simp only [mass, (modulo_fibers N M).1 y, hz, Nat.not_lt_zero, ↓reduceIte, Nat.add_zero]
     field_simp; rw [mul_comm]; exact_mod_cast he
 
-/-- **Min-entropy of the deterministic output, in bits.** On nonempty input and output types
-this is minus the binary logarithm of the largest output atom, equivalently $\log_2(N/L)$
-for largest fiber size $L$. This objective alone need not characterize balanced fibers.
+/-- **Min-entropy of the deterministic output, in bits.** The value is $\log_2(N/L)$ for the
+largest fiber size $L$; on nonempty input and output types this is minus the binary logarithm of
+the largest output atom. For $N = 0$ the value is $0$, by Lean's conventions $x/0 = 0$ and
+$\log 0 = 0$, not because there is a uniform law on an empty input. This objective alone need
+not characterize balanced fibers.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Lemma 6.8, p. 172, states monotonicity and the support bound; here the
