@@ -27,6 +27,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingTotalCompletionDefs
+public import CSLibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingTotalCompletionHardness
 
 @[expose] public section
 
@@ -72,23 +73,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states membership in `Cslib.Complexity.NP`, one of the two halves of NP-completeness
+described in `WantedExt/README.md`. The theorem
+`satDec_polyManyOneRed_unitPrecedenceParallelBatchingTotalCompletion` is proved in the module
+`UnitPrecedenceParallelBatchingTotalCompletionHardness` of `CSLibExt.Complexity.NPComplete`.
 -/
 
 /-- **PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|ΣC_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted unitPrecedenceParallelBatchingTotalCompletion_mem_NP :
     unitPrecedenceParallelBatchingTotalCompletionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|ΣC_i`.** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust's classification (reduction from
-`P|prec;p_i=1|ΣC_i`, Lenstra and Rinnooy Kan 1978). -/
-public theorem_wanted satDec_polyManyOneRed_unitPrecedenceParallelBatchingTotalCompletion :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec unitPrecedenceParallelBatchingTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingTotalCompletion
