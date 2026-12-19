@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/RingTheory/HopfAlgebra/HomTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "28d82e92a616bfb9d4f3aa58b2c87a487e3e9227f03b40e6ab72abc63b9da502", "rationale": "Import the native primitive predicate directly and test antipode naturality on nonzero group-algebra coefficients over ZMod6 with a lifted target carrier, primitive obstruction and zero-divisor products. Preserve all nine assertions."}
+  ]
+}

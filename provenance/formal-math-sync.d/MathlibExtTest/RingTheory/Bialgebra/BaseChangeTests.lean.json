@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExtTest/RingTheory/Bialgebra/BaseChangeTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d8c4ad5caf3c4ddd806e671fa6ee0adba1a844f918eb18fed416fbad76078eb8", "rationale": "Retain all nonflat quotient-tower, matrix, coproduct and independent-universe group-algebra checks; use typed tensor-product sign multiplication rather than an implicit-coordinate rewrite."}
+  ]
+}
