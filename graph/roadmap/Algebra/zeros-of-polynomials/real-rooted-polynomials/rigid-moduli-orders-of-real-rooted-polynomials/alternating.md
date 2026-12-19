@@ -23,4 +23,4 @@ Formalize the induction using the two smallest root magnitudes and the coefficie
 
 ## Sources
 
-- Vladimir P. Kostov, [*Hyperbolic polynomials and rigid moduli orders*](https://arxiv.org/pdf/2008.11415v1), Publ. Math. Debrecen 100 (2022), 119–128; arXiv:2008.11415v1, §1, Notation 1 and Theorem 1(2), pp. 2–3, including its table by degree modulo four; §3, proof of part (2), pp. 5–6.
+- Vladimir P. Kostov, *Hyperbolic polynomials and rigid orders of moduli*, Publ. Math. Debrecen 100 (2022), 119–128; preprint version [*Hyperbolic polynomials and rigid moduli orders*](https://arxiv.org/pdf/2008.11415v1), arXiv:2008.11415v1, §1, Notation 1 and Theorem 1(2), pp. 2–3, including its table by degree modulo four; §3, proof of part (2), pp. 5–6.

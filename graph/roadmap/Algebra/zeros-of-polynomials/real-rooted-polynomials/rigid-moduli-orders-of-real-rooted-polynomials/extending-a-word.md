@@ -21,4 +21,4 @@ Formalize the small-parameter linear factors that insert at the two ends of the 
 
 ## Sources
 
-- Vladimir P. Kostov, [*Hyperbolic polynomials and rigid moduli orders*](https://arxiv.org/pdf/2008.11415v1), Publ. Math. Debrecen 100 (2022), 119–128; arXiv:2008.11415v1, §1, Remark 1, p. 2, and its use in §3, proof of Theorem 1(1), p. 5.
+- Vladimir P. Kostov, *Hyperbolic polynomials and rigid orders of moduli*, Publ. Math. Debrecen 100 (2022), 119–128; preprint version [*Hyperbolic polynomials and rigid moduli orders*](https://arxiv.org/pdf/2008.11415v1), arXiv:2008.11415v1, §1, Remark 1, p. 2, and its use in §3, proof of Theorem 1(1), p. 5.

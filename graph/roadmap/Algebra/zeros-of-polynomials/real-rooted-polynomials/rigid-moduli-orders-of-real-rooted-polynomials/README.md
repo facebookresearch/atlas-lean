@@ -25,4 +25,4 @@ Take a real polynomial with positive leading coefficient, all coefficients nonze
 
 ## Sources
 
-- Vladimir P. Kostov, [*Hyperbolic polynomials and rigid moduli orders*](https://arxiv.org/pdf/2008.11415v1), Publ. Math. Debrecen 100 (2022), 119–128; arXiv:2008.11415v1, §1, Definitions 1–2, Remark 1, Notation 1 and Theorem 1 with its table, pp. 1–3; §3, pp. 5–6.
+- Vladimir P. Kostov, *Hyperbolic polynomials and rigid orders of moduli*, Publ. Math. Debrecen 100 (2022), 119–128; preprint version [*Hyperbolic polynomials and rigid moduli orders*](https://arxiv.org/pdf/2008.11415v1), arXiv:2008.11415v1, §1, Definitions 1–2, Remark 1, Notation 1 and Theorem 1 with its table, pp. 1–3; §3, pp. 5–6.
