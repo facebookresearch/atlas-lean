@@ -9,7 +9,7 @@ Let $U$ be a domain in the complex plane. The following conditions are equivalen
 5. Every holomorphic function on $U$ has integral zero around every cycle in $U$.
 6. For each $p\notin U$ and every cycle $\Gamma$ in $U$, one has $\int_\Gamma dz/(z-p)=0$.
 
-A cycle is a chain equivalent, under integration against continuous functions, to a finite integer combination of closed piecewise $C^1$ paths. A primitive of $f$ is a function $F$ with $F'=f$ throughout $U$; a different primitive may be chosen for each exterior point in condition 4.
+A cycle is a chain equivalent, under integration against continuous functions, to a finite integer combination of closed piecewise $C^1$ paths, each regular on its smooth pieces: its derivative, including the one-sided velocities at the break points, is nowhere zero. A primitive of $f$ is a function $F$ with $F'=f$ throughout $U$; a different primitive may be chosen for each exterior point in condition 4.
 
 ## Depends on
 
@@ -36,4 +36,4 @@ A cycle is a chain equivalent, under integration against continuous functions, t
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=101), v1.10 (November 5, 2026), §4.3, Proposition 4.3.6 and its proof, printed pp. 101–102. The homology convention is Definition 4.3.1, p. 99; the primitive construction and holomorphic logarithm are Theorem 4.3.3 and Corollary 4.3.4, pp. 100–101. For cycles and the winding integral see Definitions 3.2.5 and 4.1.1.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=101), v1.10 (November 5, 2026), §4.3, Proposition 4.3.6 and its proof, printed pp. 101–102. The homology convention is Definition 4.3.1, p. 99; the primitive construction and holomorphic logarithm are Theorem 4.3.3 and Corollary 4.3.4, pp. 100–101. For cycles and the winding integral see Definitions 3.2.5 and 4.1.1. Paths are regular in the sense of Definition 3.1.1, p. 52 (not read; unverified).
