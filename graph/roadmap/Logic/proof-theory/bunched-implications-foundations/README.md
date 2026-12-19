@@ -32,6 +32,9 @@ The literature on BI contains several algebraic and relational semantics, some o
 - [The BI term resource monoid without bottom or disjunction](bi-disjunction-free-term-monoid.md)
 - [Forcing in the BI term model without bottom or disjunction](bi-disjunction-free-term-forcing.md)
 - [Elementary resource completeness without bottom or disjunction](bi-disjunction-free-completeness.md)
+- [Closed branches in TBI](closed-branches-in-tbi.md)
+- [Proofs in the resource tableau calculus TBI](proofs-in-the-resource-tableau-calculus-tbi.md)
+- [Soundness of TBI for basic Grothendieck resource models](soundness-of-tbi-for-basic-grothendieck-resource-models.md)
 
 ## Sources
 
