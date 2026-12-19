@@ -15,11 +15,12 @@ Graphs here are finite simple graphs, so $\mathrm{Forb}(\mathcal F)$ is given by
 
 ## Proof depends on
 
+- [Tiling reduces to joint embedding for hereditary classes of colored graphs](tiling-reduces-to-joint-embedding-for-colored-graphs.md)
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 
-## Expansion
+## Proof sketch
 
-The proof reduces the tiling problem for the quadrant $\mathbb N^2$ (Berger), given by finitely many tile types and forbidden horizontal and vertical adjacencies. It is first carried out for graphs with finitely many unary predicates (colors). One builds a colored graph $A^*$ representing a grid and a colored graph $B^*$ representing a supply of tiles, and chooses finitely many forbidden configurations such that a joint embedding of $A^*$ and $B^*$ encodes a tiling; conversely, if the tiling problem has a solution, the class admits a joint embedding procedure for all pairs. Thus the class $\mathcal G_{\mathcal T}$ built from a tiling problem $\mathcal T$ has the JEP iff $\mathcal T$ has a solution (Proposition 3.2). The colors are then removed: each color is replaced by attaching a member of an infinite antichain of $2$-connected graphs with base points, which yields a reduction to hereditary classes of plain graphs preserving the JEP (Section 4). Failure of the JEP is recursively enumerable (Section 2 of the source): if $A$ and $B$ embed jointly into some $C \in \mathrm{Forb}(\mathcal F)$, they embed jointly into the induced subgraph of $C$ on the union of the two images, which lies in $\mathrm{Forb}(\mathcal F)$ and has at most $|A| + |B|$ vertices, so it suffices to search finitely many candidates for each pair.
+By the proposition, the JEP for the classes $\mathcal G_{\mathcal T}$ is undecidable as $\mathcal T$ varies. The colors are then removed: each color is replaced by attaching a member of an infinite antichain of $2$-connected graphs with base points (the wheel graphs $W_{2i+5}$, in which every edge lies in a triangle), which gives finitely constrained hereditary classes of plain graphs whose JEP is equivalent to that of the colored class (Lemma 4.14 and Fact 4.16 of the source).
 
 ## Sources
 
