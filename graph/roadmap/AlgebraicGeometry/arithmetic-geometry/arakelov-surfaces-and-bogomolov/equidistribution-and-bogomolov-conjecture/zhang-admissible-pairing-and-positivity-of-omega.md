@@ -15,22 +15,29 @@ $$
 
 ## Expansion
 
+
 A formalizable breakdown requires:
 
 - Chinburg–Rumely capacity theory and Zhang's harmonic analysis / admissible Green functions on metrized dual graphs $\Gamma_v$ of semistable models;
 - Zhang's local invariant $\epsilon_v(C) \ge 0$ and the comparison formula between $\omega_a^2$ and $(\overline{\omega}_{\mathcal{X}/\mathcal{O}_K}^2)_{\mathrm{Ar}}$ (Zhang 1993, Theorem 5.5);
 - Zhang's Gross–Schoen cycle formula relating $\omega_a^2$ to the canonical height of the modified diagonal cycle on $C^3$ (Zhang 2010).
 
+Ullmo's §2.1, Lemmas 2.1 and 2.2, supplies two height inputs to the positivity argument: uniform approximation by Arakelov model heights and the Abel–Jacobi height identity when the admissible self-intersection is zero.
+
 ## Depends on
 
 - [Ullmo's theorem: the Bogomolov conjecture for curves](ullmo-bogomolov-conjecture-for-curves.md)
 - [Faltings–Hriljac theorem](../neron-tate-heights-and-faltings-theory/faltings-hriljac-theorem.md)
 - [Faltings' bounds for the self-intersection of the dualizing sheaf](../../../algebraic-curves/arakelov-invariants-of-curves/faltings-self-intersection-bounds.md)
+- [Uniform model approximation of the admissible dualizing height](uniform-model-approximation-of-admissible-dualizing-height.md)
+- [Abel–Jacobi height identity at zero admissible self-intersection](abel-jacobi-height-identity-at-zero-admissible-self-intersection.md)
 
 ## Proof depends on
 
 - [Ullmo's theorem: the Bogomolov conjecture for curves](ullmo-bogomolov-conjecture-for-curves.md)
 - [Faltings' bounds for the self-intersection of the dualizing sheaf](../../../algebraic-curves/arakelov-invariants-of-curves/faltings-self-intersection-bounds.md)
+- [Uniform model approximation of the admissible dualizing height](uniform-model-approximation-of-admissible-dualizing-height.md)
+- [Abel–Jacobi height identity at zero admissible self-intersection](abel-jacobi-height-identity-at-zero-admissible-self-intersection.md)
 
 ## Sources
 
