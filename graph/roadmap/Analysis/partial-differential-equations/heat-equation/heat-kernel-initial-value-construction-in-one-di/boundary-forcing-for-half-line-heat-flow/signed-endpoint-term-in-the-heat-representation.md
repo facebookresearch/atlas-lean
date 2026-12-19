@@ -18,10 +18,11 @@ The kernel derivative is in the source coordinate at $y=0$, not in the observati
 - [Boundary values and masses of the reflected kernels](boundary-values-and-masses-of-the-reflected-kernels.md)
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integration of a derivative in the Green identity.
 - [Product rule in integral form](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/add-integral-mul-add-integral.md): Ivrii integrates once in time and twice in the source coordinate in deriving (3.2.13).
+- [Finite-strip Green identity for reflected heat kernels](finite-strip-green-identity-for-reflected-heat-kernels.md): isolates the upper-end boundary term before the spatial cutoff is removed.
 
 ## Expansion
 
-Supply the justification at spatial infinity under Remark 3.2.1(d) and for the moving-time Gaussian limit in the derivation of (3.2.13), pp. 108–109; the text takes the terminal limit but supplies no spatial cutoff estimates.
+The finite-strip Green identity gives the signed boundary terms before taking limits. Pass to the wall and initial slice using the stated traces, justify removal of the upper spatial cutoff under the sub-Gaussian bound in Remark 3.2.1(d), and justify the moving-time Gaussian limit in the derivation of (3.2.13).
 
 ## Sources
 

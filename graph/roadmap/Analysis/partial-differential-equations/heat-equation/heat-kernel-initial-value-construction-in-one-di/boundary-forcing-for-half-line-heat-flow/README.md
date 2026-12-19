@@ -8,3 +8,4 @@ These pages cover reflected heat kernels on the positive half-line, the endpoint
 - [Signed endpoint term in the heat representation](signed-endpoint-term-in-the-heat-representation.md)
 - [Temperature and inward derivative forcing in heat flow](temperature-and-inward-derivative-forcing-in-heat-flow.md)
 - [Interior heat forcing with a homogeneous half-line wall](interior-heat-forcing-with-a-homogeneous-half-line-wall.md)
+- [Finite-strip Green identity for reflected heat kernels](finite-strip-green-identity-for-reflected-heat-kernels.md)
