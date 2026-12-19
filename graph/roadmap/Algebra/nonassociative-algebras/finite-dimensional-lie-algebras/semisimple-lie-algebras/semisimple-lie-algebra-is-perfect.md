@@ -1,18 +1,6 @@
 # A semisimple Lie algebra equals its derived algebra
 
-Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional semisimple Lie algebra over $k$. Then $[\mathfrak g, \mathfrak g] = \mathfrak g$, where $[\mathfrak g, \mathfrak g]$ is the subspace of $\mathfrak g$ spanned by all brackets $[x, y]$ with $x, y \in \mathfrak g$.
-
-## Depends on
-
-- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
-- [Field](../../../rings-and-fields/field.md)
-- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
-
-## Proof depends on
-
-- [Characterization of semisimplicity by finite products of simple factors](semisimple-iff-product-of-simple.md)
-- [Simple Lie algebra](../../simple-lie-algebra.md)
+Let $k$ be a [field](../../../rings-and-fields/field.md) of characteristic $0$ and $\mathfrak g$ a [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) [semisimple](semisimple-lie-algebra.md) [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md) over $k$. Then $[\mathfrak g, \mathfrak g] = \mathfrak g$, where $[\mathfrak g, \mathfrak g]$ is the subspace of $\mathfrak g$ spanned by all brackets $[x, y]$ with $x, y \in \mathfrak g$.
 
 ## Sources
 
