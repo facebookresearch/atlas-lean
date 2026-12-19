@@ -33,6 +33,8 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Irreducibility of polynomials with squared central binomial coefficients (conjecture)](oeis-a115257/README.md)
 - [Schur factorial polynomials in prime-power degree](schur-factorial-irreducible-prime-power.md)
 - [Irreducibility of the cuboid polynomials (Sharipov's conjectures)](third-cuboid-conjecture/README.md)
+- [Coefficients of a product of formal power series](coefficient-of-a-series-product.md)
+- [Coefficients after multiplication by a constant series on the left](coefficient-after-left-scaling.md)
 - [Evaluating after substitution in the first variable](evaluating-after-fixing-the-first-variable.md)
 - [Functions polynomial of bounded degree along lines are polynomial functions](exists-mv-polynomial-eval-eq-of-forall-l.md)
 - [Presentations of finite-dimensional algebras by polynomial relations](finite-basis-presentation/README.md)

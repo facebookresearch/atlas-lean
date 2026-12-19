@@ -26,7 +26,7 @@ The powers are ideal powers in $R$; the zeroth power is $R$. The exponent is gov
 - [Localizing a Noetherian commutative semiring preserves Noetherianity](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/localizations.md)
 - [An ideal is the intersection of its contracted localizations at maximal ideals](../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/eq-i-inf-comap-map-localization-maximal.md)
 - [Content estimates for the sum and product of two series](sum-and-product-estimates.md)
-- [Multiplication by a series of unit content preserves content](unit-content-factor.md)
+- [Multiplication by a series of unit content preserves content](content-preserved-by-a-unit-content-series.md)
 - [Finite expansions with shifted unit series](finite-unit-series-expansions.md)
 - [Pseudodegree of a formal power series](pseudodegree.md)
 - [A small change to a series preserves the content comparison](perturbing-a-series.md)
@@ -42,4 +42,5 @@ The powers are ideal powers in $R$; the zeroth power is $R$. The exponent is gov
 
 ## Sources
 
-- N. Epstein and J. Shapiro, [*A Dedekind–Mertens theorem for power series rings*](https://arxiv.org/pdf/1402.1100v2), arXiv:1402.1100v2 (8 October 2014), §2, Theorem 2.6, p. 5, with the double induction and the two estimates on pp. 5–7. Published in *Proceedings of the American Mathematical Society* 144 (2016), 917–924.
+- N. Epstein and J. Shapiro, [*A Dedekind–Mertens theorem for power series rings*](https://arxiv.org/pdf/1402.1100v2), arXiv:1402.1100v2 (8 October 2014), §2, Theorem 2.6, p. 5, with the double induction and the two estimates on pp. 5–7. The [arXiv listing](https://arxiv.org/abs/1402.1100) records acceptance for *Proceedings of the American Mathematical Society* in the comments to the 8 October 2014 version (listing read 19 December 2026).
+- N. Epstein and J. Shapiro, [*A Dedekind–Mertens theorem for power series rings*](https://doi.org/10.1090/proc/12661), *Proceedings of the American Mathematical Society* 144 (2016), 917–924 (not read; unverified).
