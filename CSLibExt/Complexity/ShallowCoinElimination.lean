@@ -73,8 +73,7 @@ def size : {I O : Type} → Net I O → ℕ
   | _, _, @Net.bank _ _ _ v => ∑ i, (v i).size
 
 /-- **Layer depth.** Wiring is depth zero; AND, OR and NOT take one layer. Series schedules the
-second circuit after the first and parallel members run together. This layer depth bounds every
-gate path, even if some outputs could be computed earlier.
+second circuit after the first and parallel members run together.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.3, p. 236, defines path depth. Here this compositional schedule is counted explicitly, with
