@@ -63,6 +63,16 @@ theorem.
 - [Grothendieck's existence theorem](../deformations-and-p-divisible-groups/grothendieck-existence-theorem.md), for the algebraization of a
   proper formal scheme with an ample invertible sheaf (item 3) and of the closed subscheme of its
   boundary (item 1)
+- [Relatively complete models exist after scaling the polarization](existence-of-relatively-complete-models.md)
+- [Quotients of a relatively complete model modulo powers of the ideal](quotients-of-a-relatively-complete-model-modulo-powers-of-the-ideal.md)
+- [Algebraization of the quotient of a relatively complete model](algebraization-of-the-quotient-of-a-relatively-complete-model.md)
+- [Smoothness descends along an étale map of completions](smoothness-descends-along-an-etale-map-of-completions.md)
+- [Homomorphisms of tori preserving the periods extend to the quotients](homomorphisms-of-tori-preserving-periods-extend-to-the-quotients.md)
+
+## Expansion
+
+- Prove that for a polarization $\phi$ of $Y$ and every point $s \in S$, the set $Y_1 = \{y \in Y : \mathcal X^{\phi(y)}(y) \notin \mathfrak m_s\}$ is a direct summand of $Y$ (stated without proof in Mumford, 1972, Corollary 4.11, p. 261).
+- Prove that, with $Y_1$ as above, the torsion of the fibre $G_s$ fits into an exact sequence $0 \to (\text{torsion of } \tilde G_s) \to (\text{torsion of } G_s) \to Y_1 \otimes \mathbb Q/\mathbb Z \to 0$ (Mumford, 1972, Corollary 4.11, p. 261).
 
 ## Sources
 
