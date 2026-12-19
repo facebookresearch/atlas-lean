@@ -36,9 +36,10 @@ noncomputable def fair (f : List Bool → ℝ) : ℕ → List Bool → ℝ
   | n+1,h => (fair f n (false::h)+fair f n (true::h))/2
 
 /-- **Pathwise coverage by predictable even-odds bit stakes.**
-Starting from the supplied cash, a stake chosen before reading a bit is subtracted
-on zero and added on one. With no bits left, cash must cover the terminal payment.
-There is no bound on an individual stake and no early exercise.
+Histories store the most recent bit first. With $k+1$ bits left at history $h$ and cash $c$,
+the stake is $s(k+1,h)$: a zero leads to history `false :: h` with cash $c-s(k+1,h)$, and a one
+to `true :: h` with cash $c+s(k+1,h)$; the predicate holds when it holds at both. With no bits
+left, `covers f s 0 h c` is $f(h)\le c$. There is no bound on an individual stake.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, variance formula preceding Lemma 3.27, p. 68. Vadhan considers fair random bits. This
@@ -48,9 +49,9 @@ def covers (f : List Bool → ℝ) (s : ℕ → List Bool → ℝ) : ℕ → Lis
   | n+1,h,c => covers f s n (false::h) (c-s (n+1) h) ∧ covers f s n (true::h) (c+s (n+1) h)
 
 /-- **Expected sum of squared stakes over the remaining fair-bit path.**
-At a fork charge the square of the predictable stake and average the two remaining
-charges. No charge is made at a terminal history; large stakes on rare histories
-are weighted by their probabilities rather than by a uniform cap on each stake.
+With $k+1$ bits left at history $h$ (most recent bit first), `energy s (k + 1) h` is
+$s(k+1,h)^2$ plus the average of `energy s k (false :: h)` and `energy s k (true :: h)`. With no
+bits left it is $0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, variance formula preceding Lemma 3.27, p. 68. Vadhan discusses second moments of real
@@ -81,19 +82,19 @@ private theorem floorExists (f : List Bool → ℝ) (n h) (c : ℝ) (hc : fair f
   obtain ⟨t,_,eq⟩ := intermediate_value_Icc (min_le_left c l) (cont n h).continuousOn ⟨lo,upper n h⟩
   exact ⟨t,eq⟩
 
-/-- **One payoff floor determines the least fair-bit trading energy and controls stake errors.**
-Fix a finite horizon, a starting bit history, a real payment on its continuations and
-initial cash at least the fair mean payment. Among all predictable signed stakes that
-cover every terminal payment, the minimum expected sum of squared stakes equals the
-variance of the payment raised to a common floor. The floor makes its mean equal to
-the supplied cash. A strategy attains this cost. For *every* other cover at that cash,
-the excess energy bounds the expected sum of squared differences of the actual stakes
-at the visited forks. This compares whole strategies under one energy budget, not
-just terminal wealths or feasibility under separate limits on individual stakes.
+/-- **A payoff floor gives a cover with variance energy and controls stake errors.**
+Let $n\in\mathbb N$, let $h$ be a bit history, let $f$ be a real payment on histories and let
+$c$ be a real number with $\mathrm{fair}(f,n,h)\le c$. Then there are a real floor $t$ and
+stakes $b$ such that, writing $Y=\max(t,f)$:
+$\mathrm{fair}(Y,n,h)=c$; $b$ covers $f$ from $h$ with cash $c$ over $n$ bits;
+$\mathrm{energy}(b,n,h)=\mathrm{fair}(Y^2,n,h)-c^2$, the variance of $Y$ under $n$ fair bits
+since its mean is $c$; and for every stakes $s$ that cover $f$ from $h$ with cash $c$ over $n$
+bits, $\mathrm{energy}(s-b,n,h)+\mathrm{energy}(b,n,h)\le\mathrm{energy}(s,n,h)$, where $s-b$
+is the stakes $(k,x)\mapsto s(k,x)-b(k,x)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, variance formula preceding Lemma 3.27, p. 68. Vadhan gives the second-moment formula for
-variance in introducing Chebyshev’s inequality. The minimum pathwise-cover energy and
+variance in introducing Chebyshev’s inequality. The floored cover, its energy and the
 quantitative strategy comparison are proved here. -/
 theorem frontier (f : List Bool → ℝ) (n : ℕ) (h : List Bool) (c : ℝ) (hc : fair f n h ≤ c) :
     ∃ (t : ℝ) (b : ℕ → List Bool → ℝ),
