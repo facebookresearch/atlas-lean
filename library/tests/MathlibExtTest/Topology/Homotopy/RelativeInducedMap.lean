@@ -70,4 +70,19 @@ example {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {A : Set X} {B :
         (GenLoop.mapOfEq (relativePathMap f hf e) (relativePathMap_base f hf e) b)⟧ := by
   intro a b; rw [inducedHom_mk, GenLoop.mapOfEq_transAt]
 
+-- The disk-model map of the identity is the identity, and every disk-model map fixes `0`.
+example {n : ℕ} {X : Type*} [TopologicalSpace X] {A : Set X} (x : A)
+    (s : Set.ofPred fun z : Subtype (Membership.mem
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)) ↦ ‖Subtype.val z‖ = 1)
+    (a : DiskClass s x) :
+    diskInducedMap s (ContinuousMap.id X) (mapsTo_id A) (x := x) (y := x) rfl a = a := by
+  change inducedMap _ s (ContinuousMap.id X) (mapsTo_id A) rfl a = a
+  rw [inducedMap_id]; rfl
+
+example {n : ℕ} {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {A : Set X} {B : Set Y}
+    (x : A) (y : B) (s : Set.ofPred fun z : Subtype (Membership.mem
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)) ↦ ‖Subtype.val z‖ = 1)
+    (f : C(X, Y)) (h : MapsTo f A B) (e : f x = y) :
+    diskInducedMap s f h e 0 = 0 := by simp
+
 end MathlibExtTest.RelativeInducedMap

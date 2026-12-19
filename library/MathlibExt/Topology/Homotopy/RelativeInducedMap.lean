@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Topology.Homotopy.HomotopyGroupTrivial
+public import MathlibExt.Topology.Homotopy.RelativeHomotopyCompression
 
 /-!
 # Maps induced on relative homotopy by maps of pairs
@@ -103,6 +104,39 @@ theorem inducedMap_congr (T : Set D) (s : T) {f g : C(X, Y)} (hf : MapsTo f A B)
     apply Quotient.sound
     refine ⟨⟨H.toHomotopy.compContinuousMap p.val, fun t ↦ ⟨(H.prop t).1.comp p.2.1, ?_⟩⟩⟩
     change H (t, p.val s) = y; rw [p.2.2]; exact (H.prop t).2
+
+section Disk
+
+variable {n : ℕ}
+
+local notation "𝔻" =>
+  Subtype (Membership.mem (Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1))
+local notation "∂𝔻" => (Set.ofPred fun z : 𝔻 ↦ ‖Subtype.val z‖ = 1)
+
+/-- **Induced map on disk-model relative homotopy classes.** Fix a boundary point $s$ of the
+Euclidean unit disk $D^n$. A continuous map $f:(X,A,x)\to(Y,B,y)$, with $f(A)\subseteq B$ and
+$f(x)=y$, sends the class in `DiskClass s x` of a map $g:(D^n,S^{n-1},s)\to(X,A,x)$ to the
+class in `DiskClass s y` of $f\circ g$. It is `inducedMap` for the disk, its boundary sphere
+and $s$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §4.1, pp. 343–344, for relative disk classes and the map of a pair. -/
+def diskInducedMap (s : ∂𝔻) (f : C(X, Y)) (h : MapsTo f A B) (e : f x = y) :
+    DiskClass s x → DiskClass s y :=
+  inducedMap ∂𝔻 s f h e
+
+/-- **The disk-model induced map preserves the distinguished class.** For a boundary point $s$
+of $D^n$ and a continuous map $f:(X,A,x)\to(Y,B,y)$, the induced map `DiskClass s x →
+DiskClass s y` sends the class $0$ of the constant map at $x$ to the class $0$ of the constant
+map at $y$.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §4.1, pp. 343–344, for relative disk classes and the map of a pair. -/
+@[simp] theorem diskInducedMap_zero (s : ∂𝔻) (f : C(X, Y)) (h : MapsTo f A B) (e : f x = y) :
+    diskInducedMap s f h e 0 = 0 :=
+  inducedMap_const ∂𝔻 s f h e
+
+end Disk
 
 local notation "RP(" X ", " A ", " x ")" =>
   Subtype (fun p : C(I, X) ↦ p 0 ∈ A ∧ p 1 = Subtype.val x)
