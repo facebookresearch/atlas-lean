@@ -35,7 +35,7 @@ example : let A := (greedy H 1 0 2 (roster orderF 2)).1
   have h := ordinary_lists H 1 0 2 (roster orderF 2) (by
     intro a; exact List.mem_ofFn.mpr ⟨finFunctionFinEquiv (fun j ↦ orderF.symm (a j)), by simp⟩)
     (fun s _ ↦ (Pi.basisFun F (Fin 2)).linearIndependent.comp _ Subtype.val_injective)
-    (by rw [ZMod.card, Fintype.card_fin]; decide) y
+    (by rw [Hamming.card_ball, ZMod.card, Fintype.card_fin, Fintype.card_fin]; decide) y
   have hall (i : Fin 2) : hammingDist y (output H A (some i)) = 0 := by
     fin_cases i <;> simp [y, he]
   change (univ.filter fun i ↦ hammingDist y (output H A (some i)) ≤ 0).card < 2 at h

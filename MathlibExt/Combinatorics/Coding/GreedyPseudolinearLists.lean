@@ -28,14 +28,14 @@ namespace InformationTheory.GreedyPseudolinear
 open Finset Matrix
 
 /-- **Residual suffix volume.**
-With $q$ symbols, radius $e$, $k$ remaining positions and $u$ mismatches already spent, count
-suffixes that stay within the budget. A match consumes nothing; each of the other $q-1$ symbols
-adds one mismatch. At zero remaining positions an over-budget prefix counts as zero. The
-multiplicity is $\max\{q-1,0\}$ for natural $q$.
+For natural numbers $q$ and $e$, define $V(k,u)$ by recursion on $k$: $V(0,u)=1$ if $u\le e$
+and $V(0,u)=0$ otherwise, and $V(k+1,u)=V(k,u)+\max\{q-1,0\}\,V(k,u+1)$. Here $k$ plays the
+role of the number of remaining positions and $u$ of the mismatches already spent against the
+radius $e$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.11(4), p. 154; The conditional-expectation hint concerns constructing the pseudolinear encoder.
-Here suffixes within a remaining Hamming budget are counted recursively, with one matching and q−1
-mismatching choices at the next symbol. -/
+Here the recursion is defined for this construction, with one matching and q−1 mismatching
+choices at the next symbol. -/
 @[expose] def volume (q e : ℕ) : ℕ → ℕ → ℕ
   | 0, u => if u ≤ e then 1 else 0
   | k + 1, u => volume q e k u + (q - 1) * volume q e k (u + 1)
@@ -205,14 +205,15 @@ private lemma build_bound (H : M → Fin r → F) (L e : ℕ)
 
 /-- **Greedy matrix and row-evaluation counter.**
 With finite field $F$, assign each ordinary message an $r$-symbol vector via $H$. For $n$ output
-positions, radius $e$ and witness size $L$, choose each coefficient row to minimize the sum of
-residual-volume products over all centers and $L$-element subsets of messages. Use the given row
-roster for tie breaking. The counter charges one score per roster entry at each output position;
-no completion matrix is enumerated by the construction.
+positions, radius $e$ and witness size $L$, choose each coefficient row as the first entry of the
+supplied roster that minimizes the sum of residual-volume products over all centers and
+$L$-element subsets of messages; when the roster contains every row, this is a minimum over all
+rows, and an empty roster gives zero rows. The counter charges one score per roster entry at each
+output position.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.11(4), p. 154; The exercise asks to construct a list-decodable pseudolinear code.
-Here rows are chosen one at a time by minimum residual-volume score, with ties broken by a
-supplied list of rows and one charge per candidate score. -/
+Here rows are chosen one at a time as the first roster entry of minimum residual-volume score,
+with one charge per candidate score. -/
 def greedy (H : M → Fin r → F) (n e L : ℕ) (rows : List (Fin r → F)) :
     Matrix (Fin n) (Fin r) F × ℕ :=
   build H L e rows n (fun i (y : Fin n → F) ↦ y i) (fun _ _ ↦ 0)
@@ -275,7 +276,8 @@ private lemma start_value (F : Type*) [Fintype F] (L e n : ℕ) :
 /-- **Zero bad witnesses at the finite counting threshold.**
 Let $F$ be a finite field of size $q$. Let $M$ index ordinary messages, with independent feature
 vectors on each $L$-subset in $F^r$. For any complete candidate-row roster, if
-$q^n\binom{|M|}{L}V^L<q^{Ln}$ with $V$ the radius-$e$ ball volume, the greedy matrix has no center
+$q^n\binom{|M|}{L}V^L<q^{Ln}$, where $V$ is the number of words of $F^n$ within Hamming distance
+$e$ of the zero word, the greedy matrix has no center
 with $L$ ordinary messages in its ball. Distances are for the actual matrix map.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.11(4), p. 154; The exercise asks for derandomization at the stated asymptotic rate.
@@ -285,11 +287,13 @@ radius-e ball of volume V. -/
 theorem ordinary_lists (H : M → Fin r → F) (n e L : ℕ) (rows : List (Fin r → F))
     (hrows : ∀ a, a ∈ rows) (hi : ∀ S : Finset M, S.card = L →
       LinearIndependent F (fun i : S ↦ H i.val))
-    (ht : Fintype.card F ^ n * ((Fintype.card M).choose L * volume (Fintype.card F) e n 0 ^ L) <
+    (ht : Fintype.card F ^ n *
+        ((Fintype.card M).choose L * (Hamming.ball (0 : Fin n → F) e).card ^ L) <
       Fintype.card F ^ (L * n)) (y : Fin n → F) :
     (univ.filter fun m ↦ hammingDist y (output H (greedy H n e L rows).1 (some m)) ≤ e).card <
       L := by
   classical
+  rw [← volume_ball e (0 : Fin n → F)] at ht
   let A := (greedy H n e L rows).1
   let d (y : Fin n → F) (m : M) := hammingDist y (output H A (some m))
   have h := build_bound H L e hi rows hrows n (fun i (y : Fin n → F) ↦ y i) (fun _ _ ↦ 0)
@@ -325,11 +329,11 @@ Over a numbered finite field $F$ of size $q$, construct the $n$-row greedy matri
 features independent on each $L$-subset of ordinary messages. If the initial count
 $q^n\binom{|M|}{L}V^L$ is strictly below $q^{Ln}$, every radius-$e$ list contains at most $L$
 message indices, including the extra zero message. Here $V$ is the cardinality of a radius-$e$
-Hamming ball. The threshold is sufficient, not necessary.
+Hamming ball. The theorem claims only that the threshold suffices.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.11(4), p. 154; The exercise asks for a pseudolinear code with list cap L.
 Here the finite potential bound excludes L ordinary messages at any center, leaving room for the
-distinguished zero message; the counting threshold is sufficient, not necessary. -/
+distinguished zero message. -/
 theorem list_bound {q : ℕ} (ord : Fin q ≃ F) (H : M → Fin r → F) (n e L : ℕ)
     (hi : ∀ S : Finset M, S.card = L → LinearIndependent F (fun i : S ↦ H i.val))
     (ht : q ^ n * ((Fintype.card M).choose L * (Hamming.ball (0 : Fin n → F) e).card ^ L) <
@@ -342,7 +346,7 @@ theorem list_bound {q : ℕ} (ord : Fin q ≃ F) (H : M → Fin r → F) (n e L 
   let good := univ.filter fun m ↦ hammingDist y (output H A (some m)) ≤ e
   have hq : Fintype.card F = q := by simpa using Fintype.card_congr ord.symm
   have hh : good.card < L := ordinary_lists H n e L _ (roster_mem ord) hi (by
-    rw [volume_ball e (0 : Fin n → F), hq]; exact ht) y
+    rw [hq]; exact ht) y
   have sub : (univ.filter fun m ↦ hammingDist y (output H A m) ≤ e) ⊆
       insert none (good.image some) := by
     intro m hm; cases m with
