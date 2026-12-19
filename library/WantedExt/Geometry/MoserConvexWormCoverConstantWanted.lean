@@ -44,7 +44,6 @@ open MeasureTheory Set
 
 namespace MoserConvexWormCoverConstant
 
-
 /-- **Statement of Gerriets' upper bound $0.3214$ for convex worm covers.** The proposition that
 Moser's convex worm cover constant, the infimum of the areas of convex planar sets containing a
 rotated and translated copy of every planar curve of length $1$, is at most $0.3214$.
@@ -230,7 +229,6 @@ theorem nonconvexUpperBoundPloymaklamWichiramala2018_of_cover
     nonconvexUpperBoundPloymaklamWichiramala2018 :=
   nonconvexUpperBound_of_cover (by norm_num) h
 
-
 /-- **Gerriets' upper bound for the convex worm cover constant.** Moser's convex worm cover
 constant, the infimum of the areas of convex planar sets containing a rotated and translated copy
 of every planar curve of length $1$, is at most $0.3214$.
@@ -273,15 +271,6 @@ is at most $\pi/12$.
 Source: Optimization Problems, constant 13a, closed claim `upperBoundPiOverTwelve`.
 -/
 theorem_wanted upperBoundPiOverTwelve_holds : upperBoundPiOverTwelve
-
-/-- **Wetzel's 1973 lower bound for the convex worm cover constant.** Let $\mu$ be the convex
-worm cover constant, the infimum of the areas of the nonempty convex sets
-$\Omega \subseteq \mathbb{C}$ such that every continuous curve $\gamma : [0, 1] \to \mathbb{C}$ of
-length exactly $1$ can be moved into $\Omega$ by a rotation followed by a translation. Then
-$0.2194 \le \mu$.
-
-Source: Optimization Problems, constant 13a, closed claim `lowerBoundWetzel1973`. -/
-theorem_wanted lowerBoundWetzel1973_holds : lowerBoundWetzel1973
 
 /-- **Khandhawit–Sriswasdi 2009 lower bound for the convex worm cover constant.** Let $\mu$ be
 the convex worm cover constant, the infimum of the areas of the nonempty convex sets
