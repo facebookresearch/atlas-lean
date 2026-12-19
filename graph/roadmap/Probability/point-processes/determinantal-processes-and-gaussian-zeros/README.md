@@ -6,3 +6,5 @@ Structure theorems for determinantal point processes: Bernoulli decomposition of
 - [Lyons: determinantal probability measures are negatively associated](lyons-determinantal-negative-association.md)
 - [Peres-Virag: zeros of the hyperbolic Gaussian analytic function are determinantal](peres-virag-hyperbolic-gaf-zeros.md)
 - [Soshnikov's central limit theorem for linear statistics of determinantal processes](soshnikov-clt-determinantal-linear-statistics.md)
+- [Conditioning a finite projection determinantal law on one coordinate](finite-projection-law-coordinate-conditioning.md)
+- [Weak convergence of determinantal laws under strong convergence of projections](projection-determinantal-law-weak-convergence.md)
