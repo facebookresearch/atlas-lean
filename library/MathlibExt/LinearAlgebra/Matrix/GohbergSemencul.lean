@@ -151,11 +151,9 @@ matrix with first column $v$, $Jv$ for reversal, and $Zv=(0,v_0,\ldots,v_{n-1})^
 downward shift. Then $T^{-1}=x_0^{-1}[L(x)L(Jy)^T-L(Zy)L(ZJx)^T]$. The upper factors are
 ordinary transposes: in the second factor the shift is applied *after* reversing $x$.
 
-Source: M. H. Gutknecht and M. Hochbruck, *The Stability of Inversion Formulas for Toeplitz
-Matrices*, Linear Algebra and its Applications 223–224 (1995), 307–324,
-doi:10.1016/0024-3795(94)00218-3, systems (2.3)–(2.4), p. 309, coefficient indexing, p. 310,
-and Theorem 2.3, equation (2.11), p. 312
-(https://people.math.ethz.ch/~mhg/pub/mhg-published/58-GutHoc95-LAA223-224.pdf).
+Source: [M. H. Gutknecht and M. Hochbruck, *The Stability of Inversion Formulas for Toeplitz
+Matrices* (systems (2.3)–(2.4), p. 309; coefficient indexing, p. 310; Theorem 2.3, equation
+(2.11), p. 312)][gutknecht1995toeplitzstability].
 The real case is used here. In the first upper factor, the printed interior diagonal entry
 $\eta_n$ is read as $\eta_{n-1}$, as required by its first row and Toeplitz structure. -/
 theorem inv_eq_gohberg_semencul {n : ℕ} (T : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
