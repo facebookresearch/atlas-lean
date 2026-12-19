@@ -1,6 +1,6 @@
 # The logic of a class of region structures with a domino-ready member is undecidable
 
-Let $\mathcal{S} \subseteq \mathcal{RS}$ be a class of [general region structures](general-region-structures.md) of which some member is [domino ready](domino-ready-region-structures.md). Then the logic $L_{\mathrm{RCC8}}(\mathcal{S})$ of the [modal logics of topological relations](../modal-logics-of-topological-relations.md) is undecidable: membership of a formula of $\mathcal{L}_{\mathrm{RCC8}}$ in $L_{\mathrm{RCC8}}(\mathcal{S})$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\mathcal{S} \subseteq \mathcal{RS}$ be a class of [general region structures](general-region-structures.md) of which some member is [domino ready](domino-ready-region-structures.md). Then the [logic](general-region-structures.md) $L_{\mathrm{RCC8}}(\mathcal{S})$ is undecidable: membership of a formula of $\mathcal{L}_{\mathrm{RCC8}}$ in $L_{\mathrm{RCC8}}(\mathcal{S})$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the formulas of $\mathcal{L}_{\mathrm{RCC8}}$, over the variables $p_1, p_2, \dots$, are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -14,7 +14,6 @@ The source's claims beyond the statement above. Region structures whose regions 
 
 - [General region structures](general-region-structures.md)
 - [Domino-ready region structures](domino-ready-region-structures.md)
-- [Modal logics of topological relations](../modal-logics-of-topological-relations.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

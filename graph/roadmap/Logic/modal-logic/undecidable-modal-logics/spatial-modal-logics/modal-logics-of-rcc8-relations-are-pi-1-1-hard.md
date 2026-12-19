@@ -2,9 +2,11 @@
 
 For full concrete region structures of regular closed or convex regions, the modal logic of the RCC8 relations is $\Pi^1_1$-hard and hence not recursively enumerable, so it has no recursive axiomatization.
 
-**Theorem (Lutz and Wolter).** The [modal logics of topological relations](modal-logics-of-topological-relations.md) $L_{\mathrm{RCC8}}(\mathcal{TOP})$ and $L_{\mathrm{RCC8}}(\mathbb{R}^n, U_n)$ with $U_n \in \{\mathbb{R}^n_{\mathrm{reg}}, \mathbb{R}^n_{\mathrm{conv}}\}$ and $n \geq 1$ are $\Pi^1_1$-hard: every $\Pi^1_1$ set many-one reduces to each of them. In particular none of them is recursively enumerable.
+**Theorem (Lutz and Wolter).** Over the countably infinite set of propositional variables $p_1, p_2, \dots$ for $\mathcal{L}_{\mathrm{RCC8}}$, the [modal logics of topological relations](modal-logics-of-topological-relations.md) $L_{\mathrm{RCC8}}(\mathcal{TOP})$ (via [validity over $\mathcal{TOP}$](rcc8-validity-over-top.md)) and $L_{\mathrm{RCC8}}(\mathbb{R}^n, U_n)$ with $U_n \in \{\mathbb{R}^n_{\mathrm{reg}}, \mathbb{R}^n_{\mathrm{conv}}\}$ and $n \geq 1$ (via [validity over full Euclidean region families](rcc8-validity-over-euclidean-regions.md)) are $\Pi^1_1$-hard: every $\Pi^1_1$ set of natural numbers many-one reduces to the set of codes of formulas in each of them. In particular none of them is recursively enumerable (not [recognizable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)).
 
-By contrast, the logics of substructures of these concrete region structures are recursively enumerable (for $\mathbb{R}^n_{\mathrm{reg}}$ and $\mathbb{R}^n_{\mathrm{rect}}$; open for $\mathbb{R}^n_{\mathrm{conv}}$), so restricting to substructures lowers the complexity from $\Pi^1_1$-hard to r.e., although these logics stay undecidable.
+The page assumes that the formulas of $\mathcal{L}_{\mathrm{RCC8}}$, over the countably infinite set of propositional variables $p_1, p_2, \dots$, are coded by natural numbers through an effective coding computable in both directions: the code of a formula is computable from the formula, and from a natural number one can compute whether it codes a formula and, if it does, recover the formula.
+
+By contrast, under the same coding over $p_1, p_2, \dots$, the logics of substructures of these concrete region structures are recursively enumerable (for $\mathbb{R}^n_{\mathrm{reg}}$ and $\mathbb{R}^n_{\mathrm{rect}}$; open for $\mathbb{R}^n_{\mathrm{conv}}$), so restricting to substructures lowers the complexity from $\Pi^1_1$-hard to r.e., although these logics stay undecidable.
 
 ## Depends on
 
