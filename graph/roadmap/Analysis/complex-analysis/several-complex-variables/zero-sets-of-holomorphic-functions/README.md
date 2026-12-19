@@ -39,3 +39,7 @@
 ## Defining equations at a crossing
 
 - [Three defining equations for two crossing complex lines](three-defining-equations-for-two-crossing-lines.md)
+
+## Regular points and dimension of analytic sets
+
+- [Regular points and dimension of complex analytic sets](regular-points-and-dimension/README.md)
