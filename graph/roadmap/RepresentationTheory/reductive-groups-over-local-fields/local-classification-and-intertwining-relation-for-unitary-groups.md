@@ -36,13 +36,14 @@ of Theorem 5.0.5).
 
 ## Expansion
 
-A good expansion has definition pages for extended pure inner twists, local Arthur parameters, their centralizers and
-the groups $S^\natural_\psi$, and statement pages for the local classification and for the local intertwining relation, each citing the
-source below with locators.
+The definition of a local Arthur parameter separates the extra Arthur factor from the local Langlands group. The induction and pairing pages explain how bounded Levi packets supply the packets and pairings for parameters in $\Psi^+(G^*)$. The remaining pieces are dedicated definitions of extended pure inner twists and the dual centralizer quotients, and statement and proof-dependency pages for the local classification and the local intertwining relation.
 
 ## Depends on
 
 - [Linear algebraic groups over local fields and their groups of rational points](linear-algebraic-groups-over-local-fields.md), for unitary groups and their inner forms as groups of rational points over a local field; the extended pure inner twists, Arthur parameters, dual groups and the groups $S^\natural_\psi$ are the node's own definitions, as the Expansion says
+- [Local Arthur parameters for quasi-split unitary groups](local-arthur-parameters-for-quasi-split-unitary-groups.md)
+- [Induction of local Arthur packets for unitary groups](induction-of-local-arthur-packets-for-unitary-groups.md)
+- [Pairing for induced local Arthur packets of unitary groups](pairing-for-induced-local-arthur-packets-of-unitary-groups.md)
 
 ## Proof depends on
 
