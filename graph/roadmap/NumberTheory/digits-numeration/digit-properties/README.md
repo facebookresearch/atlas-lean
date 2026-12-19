@@ -25,3 +25,5 @@ Digit sums and products, Niven, happy, Kaprekar, Keith numbers, comma sequences,
 - [Densities of integers with leading digit one](leading-one-densities/README.md)
 - [Iterated digit-sum maps reaching a multiple (conjecture)](oeis-a100800/README.md)
 - [Ternary minus binary digit sums (conjecture)](oeis-a180017/README.md)
+
+- [Base expansions of natural numbers](base-expansions-of-natural-numbers/README.md)
