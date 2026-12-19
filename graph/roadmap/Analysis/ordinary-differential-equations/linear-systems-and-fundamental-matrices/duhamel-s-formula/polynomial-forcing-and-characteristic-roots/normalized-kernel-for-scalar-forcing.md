@@ -19,10 +19,12 @@ as $x_h$ ranges over the homogeneous solutions. For $n=1$ the zero-derivative li
 
 - [Duhamel's formula (variation of constants)](../../../duhamel-variation-of-constants.md): the forcing enters the last coordinate of the companion system; take the first coordinate of (3.48).
 - [Global existence and uniqueness for homogeneous linear ODEs](../../exists-unique-has-deriv-at-eq-continuous.md)
+- [Normalized kernel as a companion evolution entry](normalized-kernel-as-a-companion-evolution-entry.md)
 
 ## Expansion
 
-Supply the reduction of the normalized scalar kernel to the first coordinate of the companion evolution in (3.48); proving (3.57) is posed as an exercise in Problem 3.21, p. 80.
+
+The companion evolution lemma identifies the normalized kernel as the first coordinate of the homogeneous solution starting from the last basis vector. To finish the reduction in Teschl's Problem 3.21, p. 80, show that the scalar forcing becomes a vector supported in the last coordinate, then take the first coordinate of the oriented integral in (3.48), p. 72. Check both directions of the correspondence between the forced system and the scalar equation.
 
 ## Sources
 
