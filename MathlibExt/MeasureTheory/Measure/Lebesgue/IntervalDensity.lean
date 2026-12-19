@@ -18,7 +18,8 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Work with the real ratio of the Lebesgue measure inside $(x-t,x+t)$ to its length.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 4B,
+4.22–4.24, pp. 112–113.
 -/
 
 @[expose] public section
@@ -32,8 +33,8 @@ namespace Real
 $E$ has density $d\in\mathbb R$ at $x$ means that $|E\cap(x-t,x+t)|/(2t)$ tends to $d$ as
 $t$ tends to zero through positive numbers, where the numerator is Lebesgue outer measure.
 
-Source: introduced here.
-See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 4B,
+Definition 4.22, p. 112. -/
 def HasIntervalDensity (E : Set ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun t ↦ volume.real (E ∩ Ioo (x - t) (x + t)) / (2 * t)) (𝓝[>] 0) (𝓝 d)
 
@@ -46,7 +47,9 @@ private lemma volume_real_Icc_inter_Ioo (a b c d : ℝ) :
 /-- **Density of a closed interval, including its endpoints.** If $a<b$, the density of $[a,b]$
 at $x$ is one for $a<x<b$, one half at $a$ or $b$, and zero outside $[a,b]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 4B,
+Example 4.23, p. 112, stated there for $[0,1]$; the case of a general interval $[a,b]$
+with $a<b$ is derived here. -/
 theorem hasIntervalDensity_Icc {a b : ℝ} (hab : a < b) (x : ℝ) :
     HasIntervalDensity (Icc a b) x
       (if x ∈ Ioo a b then 1 else if x = a ∨ x = b then 1 / 2 else 0) := by
@@ -89,7 +92,8 @@ For a Lebesgue measurable subset
 $E\subseteq\mathbb R$, almost every $x$ has the following density for $E$: one if $x\in E$,
 zero if $x\notin E$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
+Source: Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Section 4B,
+4.24 (Lebesgue Density Theorem), p. 113. -/
 theorem ae_hasIntervalDensity_indicator {E : Set ℝ} (hE : NullMeasurableSet E volume) :
     ∀ᵐ x, HasIntervalDensity E x (E.indicator (fun _ ↦ (1 : ℝ)) x) := by
   obtain ⟨B, _, hm, heq⟩ := hE.exists_measurable_subset_ae_eq
