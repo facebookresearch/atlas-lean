@@ -25,7 +25,7 @@ A mode exists for a given $n$ if and only if
 
 $$n^2=\frac{V^2}{b^2}\big[(kb-1)^2-e^{-2kb}\big].$$
 
-A growing mode exists if and only if $(1-q)^2<e^{-2q}$. This holds throughout $0<q\le 1$, since $e^{-q}>1-q$. For $q>1$ the condition is $q-1<e^{-q}$. Thus the unstable band is exactly $0<q<q_*$, where $q_*$ is the unique positive root of
+A growing mode exists if and only if $(1-q)^2<e^{-2q}$. Equivalently, the unstable band is $0<q<q_*$, where $q_*$ is the unique positive root of
 
 $$q-1=e^{-q}.$$
 
@@ -46,8 +46,6 @@ None.
 ## Remarks
 
 The source's claims beyond the statement above. Rayleigh estimates the peak growth at $kb\approx0.8$ and the cutoff at $kb\approx1.3$ (p. 480, table after (30) and following paragraph). Chua gives about $0.4$ and $0.64$, respectively, using $\alpha=kb/2$ (pp. 26–27).
-
-For comparison, bisecting $q-1=e^{-q}$ on $[1,2]$ gives $q_*\approx1.2785$ with $q$ based on the full thickness $b$.
 
 ## Sources
 
