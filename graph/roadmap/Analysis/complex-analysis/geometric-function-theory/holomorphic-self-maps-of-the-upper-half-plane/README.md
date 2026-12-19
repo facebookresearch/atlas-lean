@@ -2,6 +2,7 @@
 
 - [Parabolic, strictly hyperbolic and elliptic Mobius transformations](parabolic-strictly-hyperbolic-and-elliptic-mobiu/README.md)
 - [Schwarz lemma on the upper half-plane](norm-le-norm-cayley-of-upper-half-plane.md)
+- [Two-sided continuation of a Borel transform detects gaps in the support](two-sided-continuation-across-a-gap-in-the-support.md)
 - [Derivative bound at $i$ for a self-map of the upper half-plane](norm-deriv-i-le-sqrt-three-halves-of-map.md)
 - [Differentiating a Herglotz integral off its support](differentiating-a-herglotz-integral-off-its-support.md)
 - [Iterates of a self-map of the upper half-plane fixing $i$](tendsto-iterate-two-mul-i-of-fixed-i.md)

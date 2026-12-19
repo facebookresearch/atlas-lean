@@ -35,6 +35,7 @@ space of newforms (Chapter I, §9, after (9.2)).
 
 ## Depends on
 
+- [Theta series of an ideal class](theta-series-of-an-ideal-class.md)
 - [Rankin $L$-series of a newform and an ideal class](rankin-l-series-of-a-newform-and-an-ideal-class.md)
 - [Petersson pairing of cusp forms for Γ₀(N)](../modular-forms/petersson-inner-product/petersson.md)
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for the newforms and oldforms
