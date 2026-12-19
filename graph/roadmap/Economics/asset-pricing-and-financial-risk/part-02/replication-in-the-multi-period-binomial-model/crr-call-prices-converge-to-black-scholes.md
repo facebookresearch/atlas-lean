@@ -22,6 +22,9 @@ $d_1 = (\log(S_0/K) + (r + \sigma^2/2) T)/(\sigma\sqrt T)$ and $d_2 = d_1 - \sig
 - [Lindeberg condition for a triangular array](../../../../Probability/central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-condition-triangular.md)
 - [Convergence in distribution through bounded continuous functions](../../../../Probability/convergence-of-measures/convergence-in-distribution-and-bounded-continuous-functions/weak-convergence-bounded-continuous.md)
 - [Convergence to a continuous distribution function is uniform](../../../../Probability/distributions/distribution-functions/uniform-convergence-of-distribution-functions/convergence-to-a-continuous-distribution-function-is-uniform.md)
+- [Binomial distribution of a sum of i.i.d. Bernoulli variables](../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/bernoulli-sum-pmf-iid.md)
+- [Continuity of the Gaussian distribution function](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/continuous-cdf-gaussian-real.md)
+- [Symmetry of the standard normal distribution function](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/cdf-gaussian-real-neg.md)
 
 ## Sources
 
