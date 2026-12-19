@@ -1,0 +1,278 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Indecomposability over the max-min semiring
+
+Statements from Benjamin Baily, Justine Dell, Henry L. Fleischmann, Faye Jackson, Ethan Pesikoff,
+Steven J. Miller and Luke Reifenberg, *Indecomposability Over the Max-Min Semiring*, Journal of
+Integer Sequences 28 (2025), Article 25.2.7.
+
+A polynomial or power series over the max-min semiring `(ℕ, max, min)` is recorded by its
+coefficient sequence `ℕ → ℕ`. Addition is the pointwise maximum (`⊔` on functions) and the product
+is the max-min convolution `(g ⊗ h)ₖ = max_{i + j = k} min(gᵢ, hⱼ)`. Lunar numbers in base `b`
+are the polynomials with coefficients in `{0, …, b - 1}`; a lunar number with `n` digits is a
+digit string `a : Fin n → Fin b` whose leading digit `a (n - 1)` is nonzero (degree `n - 1`).
+Boolean polynomials are recorded by their supports `A ⊆ ℕ`: the product of two Boolean
+polynomials has support the sumset `A + B`, and `|f|` is `A.card`.
+
+The definitions follow the arXiv version of the paper (arXiv:2111.09786, titled *Irreducibility
+Over the Max-Min Semiring*), where the JIS "indecomposable" is called "irreducible" and the JIS
+`ℒ_b^n` is the set of degree-`n` polynomials of `ℬ_b[x]`. The quantitative statements of
+Section 2 (Proposition 21 to Lemma 28) follow the JIS text, where `ℒ_b^n` is the set of lunar
+numbers of degree at most `n`, recorded by digit strings `Fin (n + 1) → Fin b`. Proposition 20
+(Hoeffding's inequality) is the proved `ProbabilityTheory.hoeffding_bernoulli_sum_abs_tail`.
+-/
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
+public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposability
+public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarHoeffdingExtremalSetNcardLe
+public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelBound
+public import MathlibExt.Combinatorics.Additive.MaxMinIndecomposabilityLunarLevelDecomposableSetNcardLe
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Pointwise Filter Topology
+
+/-- **Almost all max-min polynomials are indecomposable.** Fix an integer $b \ge 2$. For each
+$n$, among the polynomials of degree $n$ with coefficients in $\mathcal{B}_b = \{0, \dots, b - 1\}$,
+that is, coefficient strings $(a_0, \dots, a_n)$ with $a_n \ne 0$, the proportion of those that
+are indecomposable over the max-min semiring tends to $1$ as $n \to \infty$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 11
+(`jis-2025-25.2.7-thm-11`). -/
+public theorem_wanted maxMin_indecomposable_density {b : ℕ} (hb : 2 ≤ b) :
+    Tendsto (fun n : ℕ =>
+      ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0 ∧ IsMaxMinIndecomposable (digitSeq a)}.ncard
+          : ℝ) /
+        ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0}.ncard : ℝ))
+      atTop (𝓝 1)
+
+/-- **Asymptotic count of lunar primes.** Fix an integer $b \ge 2$. For $n \ge 1$ let $\pi_b(n)$
+be the number of digit strings $(a_0, \dots, a_{n-1})$ with $a_k \in \{0, \dots, b - 1\}$ and
+leading digit $a_{n-1} \ne 0$ whose coefficient sequence $(a_0, \dots, a_{n-1}, 0, 0, \dots)$ is a
+lunar prime of base $b$; these are the prime lunar numbers of base $b$ with $n$ digits. Then
+$\pi_b(n) \sim (b - 1)^2 b^{n-2}$ as $n \to \infty$, as conjectured by Applegate, LeBrun and
+Sloane.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Corollary 12
+(`jis-2025-25.2.7-cor-12`). -/
+public theorem_wanted lunar_prime_count_isEquivalent {b : ℕ} (hb : 2 ≤ b) :
+    Asymptotics.IsEquivalent atTop
+      (fun n : ℕ =>
+        ({a : Fin n → Fin b | digitSeq a (n - 1) ≠ 0 ∧ IsLunarPrime b (digitSeq a)}.ncard : ℝ))
+      (fun n : ℕ => ((b : ℝ) - 1) ^ 2 * (b : ℝ) ^ n / (b : ℝ) ^ 2)
+
+/-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
+nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
+sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
+max-min product of coefficient sequences $f$ and $g$. Then for all $f$ and $g$,
+$d(f) \oplus d(g) = d(f \oplus g)$ and $d(f) \otimes d(g) = d(f \otimes g)$.
+
+This is Theorem 15 (Applegate, LeBrun and Sloane, prime promotion), stated for every nondecreasing
+map on $\mathbb{N}$; a base-$b$ digit map, a nondecreasing map on the digits, extends to such a map.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 15
+(`jis-2025-25.2.7-thm-15`). -/
+public theorem_wanted digitMap_lunar_hom {d : ℕ → ℕ} (hd : Monotone d) (f g : ℕ → ℕ) :
+    (d ∘ f) ⊔ (d ∘ g) = d ∘ (f ⊔ g) ∧ maxMinMul (d ∘ f) (d ∘ g) = d ∘ maxMinMul f g
+
+/-- **Counting Boolean factor pairs with a small sumset.** Let $n$ and $k$ be natural numbers with
+$0 < k \le n$, and let $d > 0$ be a real number. Then the number of pairs $(A, B)$ of finite sets
+of natural numbers such that $0 \in A$, the largest element of $A$ is $k$, the largest element of
+$B$ is $n - k$, and $|A + B| \le |A| + |B| + d$, where $A + B = \{a + b : a \in A, b \in B\}$ is
+the sumset, is at most $n^{2d+2} 2^k$.
+
+This is Lemma 19 for Boolean polynomials $f$ and $g$ recorded by their supports $A$ and $B$: the
+conditions say that $f$ has nonzero constant term, $\deg f = k$ and $\deg g = n - k$, and the
+support of their max-min product $f \otimes g$ is $A + B$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Lemma 19
+(`jis-2025-25.2.7-lem-19`). -/
+public theorem_wanted boolean_close_factor_pairs_card_le {n k : ℕ} (hk : 0 < k) (hkn : k ≤ n)
+    {d : ℝ} (hd : 0 < d) :
+    ({p : Finset ℕ × Finset ℕ | 0 ∈ p.1 ∧ k ∈ p.1 ∧ (∀ x ∈ p.1, x ≤ k) ∧
+        n - k ∈ p.2 ∧ (∀ y ∈ p.2, y ≤ n - k) ∧
+        ((p.1 + p.2).card : ℝ) ≤ p.1.card + p.2.card + d}.ncard : ℝ) ≤
+      (n : ℝ) ^ (2 * d + 2) * 2 ^ k
+
+/-- **Level counts of $1 \oplus 2x^2$ in base $3$.** For the base-$3$ lunar number
+$f = 1 \oplus 2x^2$ of degree at most $2$, with digits $1, 0, 2$, exactly two digits are at least
+$1$ and exactly one digit is at least $2$: $|f_1| = 2$ and $|f_2| = 1$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Section 2, Definitions 13 and 16. -/
+public theorem lunarLevelCount_example :
+    lunarLevelCount 1 (![1, 0, 2] : Fin 3 → Fin 3) = 2 ∧
+      lunarLevelCount 2 (![1, 0, 2] : Fin 3 → Fin 3) = 1 := by
+  decide
+
+/-- **Decomposable lunar numbers.** For natural numbers $b$ and $n$, let $\mathcal{L}_b^n$ be the
+set of lunar numbers of base $b$ and degree at most $n$, that is, polynomials
+$c_0 \oplus c_1 x \oplus \dots \oplus c_n x^n$ with digits $c_k \in \{0, \dots, b - 1\}$. The set
+$\Sigma_b^n$ of decomposable lunar numbers consists of the $h \in \mathcal{L}_b^n$ that factor as
+$h = f \otimes g$ under the max-min product, with $f, g \in \mathcal{L}_b^n$ each having at least
+two nonzero digits.
+
+A monomial is $t x^m$ with $t \in \{0, \dots, b - 1\}$, so the factors are exactly the
+non-monomials. Every factor of a nonzero lunar number of degree at most $n$ lies in
+$\mathcal{L}_b^n$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Section 2, before Proposition 21. -/
+public def lunarDecomposableSet (b n : ℕ) : Set (Fin (n + 1) → Fin b) :=
+  {h | ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
+    maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}
+
+public theorem digitSeq_one_one_zero_mul :
+    maxMinMul (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) (digitSeq (![1, 1, 0] : Fin 3 → Fin 2)) =
+      digitSeq (![1, 1, 1] : Fin 3 → Fin 2) := by
+  funext k
+  rcases k with _ | _ | _ | k
+  · decide
+  · decide
+  · decide
+  · have h1 : digitSeq (![1, 1, 1] : Fin 3 → Fin 2) (k + 3) = 0 :=
+      digitSeq_of_le _ (Nat.le_add_left 3 k)
+    rw [h1, maxMinMul]
+    refine le_antisymm (Finset.sup_le fun p hp => ?_) (Nat.zero_le _)
+    rw [Finset.mem_antidiagonal] at hp
+    have hor : 2 ≤ p.1 ∨ 2 ≤ p.2 := by
+      by_contra hcon
+      obtain ⟨h1, h2⟩ := not_or.mp hcon
+      have g1 : p.1 ≤ 1 := Nat.le_of_lt_succ (lt_of_not_ge h1)
+      have g2 : p.2 ≤ 1 := Nat.le_of_lt_succ (lt_of_not_ge h2)
+      have hle : p.1 + p.2 ≤ 2 := Nat.add_le_add g1 g2
+      have hge : 3 ≤ p.1 + p.2 := by
+        rw [hp]
+        exact Nat.le_add_left 3 k
+      have hcon' : (3 : ℕ) ≤ 2 := le_trans hge hle
+      exact absurd hcon' (by decide)
+    rcases hor with h | h
+    · have : digitSeq (![1, 1, 0] : Fin 3 → Fin 2) p.1 = 0 := by
+        rcases Nat.lt_or_ge p.1 3 with h3 | h3
+        · rw [show p.1 = 2 from le_antisymm (Nat.le_of_lt_succ h3) h]
+          decide
+        · exact digitSeq_of_le _ h3
+      simp [this]
+    · have : digitSeq (![1, 1, 0] : Fin 3 → Fin 2) p.2 = 0 := by
+        rcases Nat.lt_or_ge p.2 3 with h3 | h3
+        · rw [show p.2 = 2 from le_antisymm (Nat.le_of_lt_succ h3) h]
+          decide
+        · exact digitSeq_of_le _ h3
+      simp [this]
+
+/-- **A decomposable lunar number in base 2.** In base $2$, the lunar number with digit string
+$(1, 1, 1)$, that is $1 \oplus x \oplus x^2$ with $\oplus$ the lunar sum (digitwise maximum), lies
+both in the set $\Sigma_2^2$ of decomposable lunar numbers of degree at most $2$ and in the set
+$\mathcal{D}_2^2$ of level-decomposable lunar numbers of degree at most $2$.
+
+A factorization witnessing both is $1 \oplus x \oplus x^2 = (1 \oplus x) \otimes (1 \oplus x)$,
+where $\otimes$ is the max-min product and $1 \oplus x$ has digit string $(1, 1, 0)$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Section 2, before Proposition 21 and Remark 22. -/
+public theorem mem_lunarDecomposableSet_example :
+    (![1, 1, 1] : Fin 3 → Fin 2) ∈ lunarDecomposableSet 2 2 ∧
+      (![1, 1, 1] : Fin 3 → Fin 2) ∈ lunarLevelDecomposableSet 2 2 :=
+  ⟨⟨![1, 1, 0], ![1, 1, 0], by decide, by decide, digitSeq_one_one_zero_mul⟩,
+    ⟨![1, 1, 0], ![1, 1, 0], by decide, by decide, digitSeq_one_one_zero_mul⟩⟩
+
+/-- **An example of a Hoeffding extremal lunar number.** In base $2$, the zero lunar number of
+degree at most $2$ (the digit string $(0, 0, 0)$) lies in the $1$-Hoeffding extremal set
+$\mathcal{H}_2^2(1)$: for the level $i = 1$, the number $|0_1|$ of its digits that are at least
+$1$ is $0$, and $\left|0 - (2 - 1) \cdot 2 / 2\right| = 1 > 1/2$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Definition 23. -/
+public theorem zero_mem_lunarHoeffdingExtremalSet :
+    (0 : Fin 3 → Fin 2) ∈ lunarHoeffdingExtremalSet 2 2 1 := by
+  refine ⟨1, le_rfl, le_rfl, Or.inl ?_⟩
+  have : lunarLevelCount 1 (0 : Fin 3 → Fin 2) = 0 := by decide
+  rw [this]
+  norm_num
+
+/-- **Upper bound on the number of decomposable lunar numbers.** Fix an integer $b \ge 2$. There
+is a constant $C > 0$ such that for every integer $n \ge 2$ and all reals $d > 0$ and $v > 0$, the
+set $\Sigma_b^n$ of decomposable lunar numbers of base $b$ and degree at most $n$ satisfies
+$$|\Sigma_b^n| \le C b^{n+1} \Big(n^2 e^{-d^2/(4(n+2))} + n^{2d+4} 2^{d/2-(n+1)/3} +
+v n^{2d+2} 2^v b^{d/2-n/b} + n^2 2^{-v}\Big).$$
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Proposition 21 (`jis-2025-25.2.7-prop-21`). -/
+public theorem_wanted lunarDecomposableSet_ncard_le {b : ℕ} (hb : 2 ≤ b) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ d v : ℝ, 0 < d → 0 < v →
+      ((lunarDecomposableSet b n).ncard : ℝ) ≤ C * (b : ℝ) ^ (n + 1) *
+        ((n : ℝ) ^ 2 * Real.exp (-d ^ 2 / (4 * (n + 2))) +
+          (n : ℝ) ^ (2 * d + 4) * (2 : ℝ) ^ (d / 2 - (n + 1) / 3) +
+          v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v * (b : ℝ) ^ (d / 2 - n / b) +
+          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v))
+
+/-- **Decomposable lunar numbers with a low-degree factor.** Let $b \ge 2$ and $n$ be natural
+numbers and let $d > 0$ and $v > 0$ be reals. Count the lunar numbers $h$ of base $b$ and degree at
+most $n$ that lie in $\Sigma_b^n \setminus \mathcal{H}_b^n(d)$ (decomposable but not $d$-Hoeffding
+extremal) and can be written as $h = f \otimes g$, with $\otimes$ the max-min product, where $f$
+and $g$ are lunar numbers of base $b$ and degree at most $n$, each with at least two nonzero
+digits, and every digit $f_k$ with $k > v$ is zero. Their number is at most
+$v \, n^{2d+3} \, 2^v \, (b - 1)^{(b-1)n/b + d/2}$.
+
+The factorization is required to be nontrivial, as in the source's proof; if trivial
+factorizations $h = (b - 1) \otimes h$ counted, the claim would fail at $b = 2$, $n = 2$, $d = 5$,
+$v = 10^{-4}$: the lunar number with digit string $(1, 1, 1)$, that is $1 \oplus x \oplus x^2$
+with $\oplus$ the lunar sum (digitwise maximum), lies in $\Sigma_2^2 \setminus \mathcal{H}_2^2(5)$,
+but the bound is $8192 \cdot 10^{-4} \cdot 2^{10^{-4}} < 1$.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Lemma 27 (`jis-2025-25.2.7-lem-27`). -/
+public theorem_wanted lunar_low_degree_factor_ncard_le {b : ℕ} (hb : 2 ≤ b) (n : ℕ) {d v : ℝ}
+    (hd : 0 < d) (hv : 0 < v) :
+    ({h | h ∈ lunarDecomposableSet b n \ lunarHoeffdingExtremalSet b n d ∧
+        ∃ f g : Fin (n + 1) → Fin b, 2 ≤ lunarLevelCount 1 f ∧ 2 ≤ lunarLevelCount 1 g ∧
+          (∀ k : Fin (n + 1), v < (k : ℝ) → (f k : ℕ) = 0) ∧
+          maxMinMul (digitSeq f) (digitSeq g) = digitSeq h}.ncard : ℝ) ≤
+      v * (n : ℝ) ^ (2 * d + 3) * (2 : ℝ) ^ v * ((b : ℝ) - 1) ^ (((b : ℝ) - 1) * n / b + d / 2)
+
+/-- **Bound on decomposable lunar numbers neither level decomposable nor extremal.** Fix an integer
+$b \ge 2$. For a natural number $n$ let $\mathcal{I}_b^n = \Sigma_b^n \setminus \mathcal{D}_b^n$,
+where $\Sigma_b^n$ is the set of decomposable lunar numbers of base $b$ and degree at most $n$ and
+$\mathcal{D}_b^n$ the set of level-decomposable ones, and for a real $d$ let $\mathcal{H}_b^n(d)$
+be the set of $d$-Hoeffding extremal ones. There is a constant $C > 0$ such that for every natural
+number $n$ and all reals $d > 0$ and $v > 0$,
+$$|\mathcal{I}_b^n \setminus \mathcal{H}_b^n(d)| \le
+C \Big(v n^{2d+2} 2^v b^{(b-1)n/b + d/2} + n^2 2^{-v} b^{n+1}\Big).$$
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7,
+Lemma 28 (`jis-2025-25.2.7-lem-28`). -/
+public theorem_wanted lunarIndecomposableLevel_diff_ncard_le {b : ℕ} (hb : 2 ≤ b) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ d v : ℝ, 0 < d → 0 < v →
+      (((lunarDecomposableSet b n \ lunarLevelDecomposableSet b n) \
+          lunarHoeffdingExtremalSet b n d).ncard : ℝ) ≤
+        C * (v * (n : ℝ) ^ (2 * d + 2) * (2 : ℝ) ^ v *
+            (b : ℝ) ^ (((b : ℝ) - 1) * n / b + d / 2) +
+          (n : ℝ) ^ 2 * (2 : ℝ) ^ (-v) * (b : ℝ) ^ (n + 1))
+
+end
+
+end MetaMathlibExt
