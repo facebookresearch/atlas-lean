@@ -12,7 +12,7 @@ $$
 \psi(x,y,z)=e^{ikz}e^{-\pi\eta/2}\Gamma(1+i\eta)\,{}_1F_1(-i\eta;1;ik(r-z)).
 $$
 
-Here $\Delta$ is the sum of the three second coordinate derivatives, $\Gamma$ is Euler's gamma function and ${}_1F_1$ is the complex confluent hypergeometric function. The incident wave has unit leading amplitude.
+Here $\Delta$ is the sum of the three second coordinate derivatives, $\Gamma$ is Euler's gamma function and ${}_1F_1$ is the complex confluent hypergeometric function. The incident branch has unit leading amplitude at each fixed polar angle $0<\theta<\pi$.
 
 ## Depends on
 
@@ -21,6 +21,7 @@ Here $\Delta$ is the sum of the three second coordinate derivatives, $\Gamma$ is
 ## Proof depends on
 
 - [Kummer equation for the complex hypergeometric series](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/kummer-equation-for-the-complex-hypergeometric-series.md)
+- [Two branches of Kummer asymptotics on the positive imaginary axis](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/two-branches-of-kummer-asymptotics-on-the-positive-imaginary-axis.md): for the incident normalization at $R=k(r-z)\to+\infty$.
 
 ## Expansion
 

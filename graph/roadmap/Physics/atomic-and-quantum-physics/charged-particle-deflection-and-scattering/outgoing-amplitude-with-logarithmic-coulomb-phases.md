@@ -1,13 +1,13 @@
 # Outgoing amplitude with logarithmic Coulomb phases
 
-Let $m,\hbar,k>0$, $\kappa\in\mathbb R\setminus\{0\}$, $E=\hbar^2 k^2/(2m)$ and $\eta=m\kappa/(\hbar^2 k)$. Consider the regular Coulomb wave for the potential $\kappa/r$, normalized to unit incident amplitude along the positive $z$ axis. At fixed polar angle $0<\theta<\pi$, put $z=r\cos\theta$ and $R=k(r-z)$. As $r\to\infty$, the incident and outgoing branches have the respective leading forms
+Let $m,\hbar,k>0$, $\kappa\in\mathbb R\setminus\{0\}$, $E=\hbar^2 k^2/(2m)$ and $\eta=m\kappa/(\hbar^2 k)$. Consider the regular Coulomb wave for the potential $\kappa/r$, normalized to unit incident amplitude along the positive $z$ axis. Restrict attention to fixed polar angles $0<\theta<\pi$, excluding both the forward and backward directions. Put $z=r\cos\theta$ and $R=k(r-z)$. As $r\to\infty$, the regular wave has the expansion
 
 $$
-e^{i(kz+\eta\log R)},\qquad
-f(\theta)\frac{e^{i(kr-\eta\log(2kr))}}{r}.
+\psi=e^{i(kz+\eta\log R)}\left(1+\frac{\eta^2}{iR}\right)
++f(\theta)\frac{e^{i(kr-\eta\log(2kr))}}{r}+o(r^{-1}).
 $$
 
-The **Coulomb scattering amplitude** is the coefficient of the second branch, not the coefficient of every term of order $1/r$. With $\sigma_0=\operatorname{Arg}\Gamma(1+i\eta)$ it is
+The **Coulomb scattering amplitude** is the outgoing coefficient after subtraction of the incident branch through order $1/r$, including its $\eta^2/(iR)$ correction. With $\sigma_0=\operatorname{Arg}\Gamma(1+i\eta)$ it is
 
 $$
 f(\theta)=-\frac{\eta}{2k\sin^2(\theta/2)}
@@ -32,7 +32,7 @@ The logarithms are real. This convention fixes the signs of both radial phases.
 
 ## Expansion
 
-Track the powers of $iR$ in each branch separately. Retain the first inverse-power correction to the incident branch before extracting the outgoing coefficient. Control the errors at each fixed nonforward angle, and convert the gamma quotient to the phase $2\sigma_0$.
+Track the powers of $iR$ in each branch separately. Retain the first inverse-power correction to the incident branch before extracting the outgoing coefficient. Control the errors at each fixed angle in $(0,\pi)$, and convert the gamma quotient to the phase $2\sigma_0$.
 
 ## Sources
 
