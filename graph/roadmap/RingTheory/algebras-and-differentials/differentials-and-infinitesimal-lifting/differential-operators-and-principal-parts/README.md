@@ -1,6 +1,8 @@
 # Finite-order differential operators and modules of principal parts
 
 What replaces a linear map when multiplication by a scalar need not commute with the map? Differential order measures this failure by successive commutators. Principal parts turn that order bound into an ordinary linear factorization. The two tensor factors play different roles: the first acts on the output, while the second acts on the input.
+- [The left first jet module of a module](first-jet-module.md)
+- [First principal parts in jet coordinates](principal-parts-jet-comparison.md)
 
 ## Order and representation
 
