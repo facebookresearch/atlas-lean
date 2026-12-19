@@ -2,7 +2,7 @@
 
 - [Folded Reed-Solomon codes](folded-reed-solomon-codes.md)
 - [Univariate multiplicity codes](univariate-multiplicity-codes.md)
-- [Guruswami-Rudra: folded Reed-Solomon codes achieve list-decoding capacity](guruswami-rudra-folded-reed-solomon-capacity.md)
+- [Guruswami–Rudra: folded Reed–Solomon codes achieve list-decoding capacity](guruswami-rudra-folded-reed-solomon-capacity.md)
 - [Folded Wronskian criterion for linear independence](folded-wronskian-criterion-for-linear-independence.md)
 - [List recovery and relaxed generalized Singleton bounds](list-recovery-of-folded-codes.md)
 - [Subspace designs](subspace-designs.md)
