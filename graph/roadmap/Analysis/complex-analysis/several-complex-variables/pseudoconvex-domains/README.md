@@ -40,3 +40,7 @@
 ## Explicit exhaustion functions
 
 - [Radial exhaustions on the unit ball and on complex space](radial-exhaustions-on-the-unit-ball-and-on-complex-space.md)
+
+## Continuation along analytic discs
+
+- [A common local continuation radius along a limiting analytic disc](a-common-local-continuation-radius-along-a-limiting-analytic-disc.md)
