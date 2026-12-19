@@ -29,15 +29,15 @@ from any natural starting value tend to infinity.
 
 namespace MetaMathlibExt
 
--- The hypothesis `2 ≤ k` matches the source; the one-step bound does not need it.
-set_option linter.unusedVariables false in
-/-- **Iterates of the Maximum Nim map $h_k$ tend to infinity.** Let $k \ge 2$ be a natural
+/-- **Iterates of the Maximum Nim map $h_k$ tend to infinity.** Let $k$ be a natural
 number and let $h_k$ be the map $x \mapsto x + \lfloor x/(k-1) \rfloor + 1$ on the natural numbers.
 For every natural number $x_0$, the iterates $h_k^p(x_0)$ tend to infinity as $p \to \infty$.
+The source states this for $k \ge 2$; since $h_k(x) \ge x + 1$ for every $k$, the cases $k \le 1$
+(where Lean's natural-number division gives $\lfloor x/0 \rfloor = 0$) are included here.
 
 Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
         INTEGERS 24 (2024), Article G5, Lemma 6(iii) (`integers-2024-G5-lem-6`). -/
-public theorem maximumNimH_iterate_tendsto_atTop (k x₀ : ℕ) (hk : 2 ≤ k) :
+public theorem maximumNimH_iterate_tendsto_atTop (k x₀ : ℕ) :
     Filter.Tendsto (fun p => Nat.iterate (maximumNimH k) p x₀)
       Filter.atTop Filter.atTop := by
   have hstep (x : ℕ) : x + 1 ≤ maximumNimH k x := by

@@ -17,9 +17,9 @@ open MetaMathlibExt
 
 -- Even at the smallest allowed k and with seed zero, the orbit eventually exceeds any bound.
 example (m : ℕ) : ∀ᶠ p in Filter.atTop, m ≤ Nat.iterate (maximumNimH 2) p 0 :=
-  Filter.tendsto_atTop.mp (maximumNimH_iterate_tendsto_atTop 2 0 le_rfl) m
+  Filter.tendsto_atTop.mp (maximumNimH_iterate_tendsto_atTop 2 0) m
 
 -- The orbit from a nonzero seed eventually meets a fixed threshold and stays above it.
 example : ∃ N : ℕ, ∀ p ≥ N, 100 ≤ Nat.iterate (maximumNimH 3) p 2 :=
   Filter.eventually_atTop.mp
-    (Filter.tendsto_atTop.mp (maximumNimH_iterate_tendsto_atTop 3 2 (by decide)) 100)
+    (Filter.tendsto_atTop.mp (maximumNimH_iterate_tendsto_atTop 3 2) 100)
