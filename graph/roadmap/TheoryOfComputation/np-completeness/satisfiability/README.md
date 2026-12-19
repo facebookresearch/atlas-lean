@@ -3,6 +3,7 @@
 Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence, monotone, not-all-equal and 1-in-3 SAT, MAX-SAT, MAX-2SAT, MIN-ONES, circuit SAT, binary CSP and betweenness.
 
 - [1-in-3 SAT](1-in-3-sat/README.md)
+- [2+2-SAT](2-2-sat/README.md)
 - [3-SAT with bounded occurrences](3-sat-with-bounded-occurrences/README.md)
 - [3-satisfiability](3-satisfiability/README.md)
 - [Betweenness](betweenness/README.md)
