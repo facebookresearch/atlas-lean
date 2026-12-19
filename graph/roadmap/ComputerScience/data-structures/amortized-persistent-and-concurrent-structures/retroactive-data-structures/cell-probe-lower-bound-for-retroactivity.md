@@ -5,6 +5,7 @@ In the setting of Demaine, Iacono and Langerman's Theorem 3, there is a word-reg
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 - Word registers start at zero. An update assigns a word or the sum or product of two registers to a named register; a query reads a named register.
 - [The cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md)
 - [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)

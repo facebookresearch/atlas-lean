@@ -5,6 +5,7 @@ Suppose each operation of a RAM data structure takes at most $T(n)$ time in the 
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 
 ## Proof depends on
 

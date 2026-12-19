@@ -9,6 +9,7 @@ A cut $i$ is a **bridge** if $Q_i\subseteq Q_{\mathrm{now}}$. Both $0$ and $m$ a
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 
 ## Proof depends on
 
