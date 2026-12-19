@@ -8,8 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Modal.Hilbert
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-! # Binary certificates for a unary proof-length bound
 
@@ -171,10 +169,9 @@ private theorem lines_of {p : F} (h : Derivable ∅ p) : ∃ r, valid (p::r) := 
     refine ⟨(.imp a b :: l) ++ (a::r),valid_append hl hr,Or.inr (Or.inl ⟨a,?_,?_⟩)⟩ <;> simp
   | nec _ ih => obtain ⟨r,hr⟩ := ih; exact ⟨_ ,hr,Or.inr (Or.inr ⟨_,by simp,rfl⟩)⟩
 
-/-- **Bit length of a sequence of Hilbert proof lines.**
-Write the self-delimiting formulas consecutively with the conclusion first. Its justification
-may refer only to formulas strictly later in this stored order (earlier in the derivation).
-Shared lines cost their written size once, not once per reference.
+/-- **Bit encoding of a list of proof lines.**
+Concatenate the self-delimiting words `formulaCode` of the formulas in the list, in their
+stored order. Any list of formulas is encoded; no validity is required.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §2.7.2, p. 58,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -186,6 +183,9 @@ line. -/
 A formula has a valid list derivation concluding it, with at most $n$ bits in its written
 formulas. Valid lines are one of the four native Hilbert schemes, modus ponens on two
 earlier lines, or necessitation of an earlier line. There are no extra axioms or hypotheses.
+The list is stored with the conclusion first, so each line's justification refers only to
+lines strictly later in the list (earlier in the derivation). A line may serve as a premise
+any number of times, and its bits are counted once.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §2.7.2, p. 58,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -208,8 +208,7 @@ theorem exists_budget (p : Formula (List Bool)) : (∃ n, Bounded p n) ↔ Deriv
   · intro h; obtain ⟨r,hr⟩ := lines_of h; exact ⟨_,r,hr,le_rfl⟩
 
 /-- **A formula paired with its unary proof budget.**
-Place the self-delimiting conclusion before a suffix of exactly $n$ ones. Ill-formed formulas
-and budget suffixes containing zero are rejected, not interpreted as proofs with a different bound.
+Place the self-delimiting conclusion before a suffix of exactly $n$ ones.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §2.7.2, p. 58,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -235,9 +234,11 @@ private theorem header_sound {x : W} {p : F} {n : ℕ} (h : header x = some (p, 
     exact e.symm
 
 /-- **Check a proof word against a unary-budget instance.**
-Inspect at most the supplied budget plus one witness bit before discarding an oversize proof.
-Decode all lines, check the last-derived formula, and search only already justified lines for
-possible premises. No certificate annotations are assumed for finding the two modus ponens premises.
+Inputs that are not of the form `instanceWord p n` (ill-formed formulas, budget suffixes
+containing zero) are rejected, as is any witness longer than the budget. Decode all lines,
+check the last-derived formula, and search only already justified lines for possible
+premises. No certificate annotations are assumed for finding the two modus ponens premises.
+No bound on the running time of this check is proved.
 
 Source: verifier for Arora–Barak, joint 8 January 2007 draft, §2.7.2, displayed THEOREMS on
 p. 58, <https://theory.cs.princeton.edu/complexity/book.pdf>. The formal system instantiated
@@ -251,8 +252,8 @@ here is propositional modal K, not Peano arithmetic or set theory. -/
 /-- **Bounded Hilbert provability has exactly the advertised binary certificates.**
 On every input word, some certificate passes iff the input encodes a formula and a unary
 bound admitting a valid derivation within that bound. Every passing certificate is itself
-within the input's length, including on malformed attempts. This is a verification, not a
-polynomial-time algorithm for deciding bounded provability without the proof.
+within the input's length, including on malformed attempts. No running-time bound is proved
+for `verify`, and no algorithm for deciding bounded provability without the proof is given.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §2.7.2, p. 58,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The concrete proof system, word format
@@ -279,126 +280,5 @@ theorem bounded_iff (x : List Bool) :
     refine ⟨w,?_⟩; change (dump (p::r)).length ≤ n at le
     simp [verify,header_ok,w,proofWord,eq,le,valid_ok,h]
   · intro w h; obtain ⟨p,n,rfl,_,le⟩ := only w h; simp [instanceWord]; omega
-
-private def lookup (a : F) : List F → Bool × ℕ
-  | [] => (false,1)
-  | b::r => if a = b then (true,1) else let z := lookup a r; (z.1,1+z.2)
-private theorem lookup_spec (a : F) (r : List F) : (lookup a r).1 = r.contains a ∧
-    (lookup a r).2 ≤ r.length+1 := by
-  induction r with
-  | nil => simp [lookup]
-  | cons b r ih => by_cases e : a = b <;> simp [lookup,e,ih.1]; omega
-private def findMP (p : F) (all : List F) : List F → Bool × ℕ
-  | [] => (false,1)
-  | a::r =>
-    let hit := match a with
-      | .imp b c => if c = p then lookup b all else (false,1)
-      | _ => (false,1)
-    if hit.1 then (true,hit.2+1) else let z := findMP p all r; (z.1,hit.2+1+z.2)
-private theorem mp_spec (p : F) (xs r : List F) :
-    (findMP p xs r).1 = (r.any fun f => match f with
-      | .imp a b => b == p && xs.contains a | _ => false) ∧
-    (findMP p xs r).2 ≤ r.length*(xs.length+2)+1 := by
-  induction r with
-  | nil => simp [findMP]
-  | cons a r ih =>
-    have simple : 1+1+(findMP p xs r).2 ≤ (r.length+1)*(xs.length+2)+1 := by
-      rw [Nat.succ_mul]; omega
-    cases a with
-    | atom | bot | box => simpa [findMP,ih.1] using simple
-    | imp a b =>
-      have h := lookup_spec a xs
-      by_cases eq : b = p
-      · subst b; have len : (Formula.imp a p :: r).length*(xs.length+2) =
-            r.length*(xs.length+2)+(xs.length+2) := Nat.succ_mul ..
-        cases hit : (lookup a xs).1 <;>
-          simp only [findMP,len,ite_true,Bool.false_eq_true,ite_false,List.any_cons,
-            beq_self_eq_true,Bool.true_and,←h.1,hit,Bool.false_or,Bool.true_or,ih.1,
-            true_and] <;> omega
-      · simpa [findMP,eq,ih.1] using simple
-private def oneLine (p : F) (xs : List F) : Bool × ℕ :=
-  let mp := findMP p xs xs
-  let nec := match p with | .box a => lookup a xs | _ => (false,1)
-  (ax p || mp.1 || nec.1,12+mp.2+nec.2)
-private theorem one_spec (p : F) (r : List F) :
-    (oneLine p r).1 = lineCheck r p ∧ (oneLine p r).2 ≤ (r.length+5)^2 := by
-  have h := mp_spec p r r
-  cases p with
-  | atom | bot | imp => simp only [oneLine,lineCheck,h.1,true_and]; nlinarith only [h.2]
-  | box a => have l := lookup_spec a r; simp only [oneLine,lineCheck,h.1,l.1,true_and]
-             nlinarith only [h.2,l.2]
-private def audit : List F → Bool × ℕ
-  | [] => (true,1)
-  | p::r => let z := audit r; let h := oneLine p r; (h.1 && z.1,h.2+z.2+1)
-private theorem audited (r : List F) : (audit r).1 = validB r ∧ (audit r).2 ≤ (r.length+5)^3 := by
-  induction r with
-  | nil => decide
-  | cons a r ih => have h := one_spec a r
-                   simp only [audit,validB,h.1,ih.1,true_and,List.length_cons]
-                   nlinarith only [h.2,ih.2,Nat.zero_le (r.length^2),Nat.zero_le r.length]
-
-/-- **Audit the bounded proof with explicitly charged backward premise searches.**
-The charge includes a fixed scheme-matching allowance, actual serial lookups for necessitation
-and modus ponens, and a fresh scan of all possible implication lines. Each counted comparison
-is charged up to the input length plus one word positions after the canonical-code length
-check. Framing, parsing and re-encoding use a separate quadratic allowance. An oversize proof
-is rejected before parsing it; no bound on the attempted witness is a premise.
-
-Source: explicit verifier accounting for Arora–Barak, joint 8 January 2007 draft, §2.7.2,
-p. 58, <https://theory.cs.princeton.edu/complexity/book.pdf>. Counts are model charges,
-not a measurement of Lean runtime or primitive TM instructions. -/
-@[no_expose] def inspect (x w : List Bool) : Bool × ℕ :=
-  let setup := 8*(x.length+2)^2
-  match header x with
-  | none => (false,setup)
-  | some (p,n) => if !(w.drop n).isEmpty then (false,setup) else match parse n n w with
-    | some (a::r) => if a == p && proofWord (a::r) == w then
-        let z := audit (a::r); (z.1,setup+(x.length+1)*z.2) else (false,setup)
-    | _ => (false,setup)
-
-/-- **One bounded proof word can be verified at polynomial charged cost.**
-For every input and arbitrary attempted proof, the charged audit agrees with the binary
-checker and costs at most $10(|x|+6)^4$. The bound relies on the unary budget in the input:
-accepted serialization has no more lines than bits and no more bits than that budget. It is
-a verifier bound, not a bound on how many candidates must be tried in a decision procedure.
-
-Source: verification direction of Arora–Barak, joint 8 January 2007 draft, §2.7.2, p. 58,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The modal calculus and charged
-comparison/word model are specified above; the result does not cover every formal system. -/
-theorem inspect_bound (x w : List Bool) : (inspect x w).1 = verify x w ∧
-    (inspect x w).2 ≤ 10*(x.length+6)^4 := by
-  have base : 8*(x.length+2)^2 ≤ 10*(x.length+6)^4 := by
-    nlinarith only [Nat.zero_le (x.length^4),Nat.zero_le (x.length^3),
-      Nat.zero_le (x.length^2),Nat.zero_le x.length]
-  cases eq : header x with
-  | none => simpa only [inspect,verify,eq,true_and] using base
-  | some z =>
-    obtain ⟨p,n⟩ := z
-    have le : n ≤ x.length := by rw [header_sound eq]; simp [instanceWord]
-    by_cases bad : (!(w.drop n).isEmpty) = true
-    · simpa only [inspect,verify,eq,bad,ite_true,true_and] using base
-    · have budget : w.length ≤ n := by simpa using bad
-      cases ep : parse n n w with
-      | none =>
-        simpa only [inspect,verify,eq,bad,Bool.false_eq_true,ite_false,ep,true_and] using base
-      | some ls => cases ls with
-        | nil =>
-          simpa only [inspect,verify,eq,bad,Bool.false_eq_true,ite_false,ep,true_and] using base
-        | cons a r =>
-          by_cases ok : (a == p && proofWord (a::r) == w) = true
-          · obtain ⟨_,code⟩ := Bool.and_eq_true_iff.mp ok
-            have len := line_count (a::r); change _ ≤ (proofWord (a::r)).length at len
-            rw [beq_iff_eq.mp code] at len
-            have cap := (audited (a::r)).2.trans
-              (Nat.pow_le_pow_left (by omega : (a::r).length+5 ≤ x.length+5) 3)
-            have cost := Nat.mul_le_mul_left (x.length+1) cap
-            simp only [inspect,verify,eq,bad,Bool.false_eq_true,ite_false,ep,ok,ite_true,
-              audited,Bool.true_and,true_and]
-            nlinarith only [cost,Nat.zero_le (x.length^4),Nat.zero_le (x.length^3),
-      Nat.zero_le (x.length^2),Nat.zero_le x.length]
-          · have fail : (a == p && proofWord (a::r) == w) = false := Bool.eq_false_iff.mpr ok
-            simp only [inspect,verify,eq,bad,Bool.false_eq_true,ite_false,ep,fail,
-              Bool.false_and,true_and]
-            exact base
 
 end Cslib.Complexity.BoundedProof

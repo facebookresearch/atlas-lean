@@ -33,5 +33,3 @@ private def headerF := instanceWord goalF proofBits.length
 #guard !(verify (instanceWord (.box p) 80) (proofWord [.box p]))
 #guard verify (instanceWord (Formula.axiomK p q) 128) (proofWord [Formula.axiomK p q])
 #guard verify (instanceWord (.imp p.neg.neg p) 128) (proofWord [.imp p.neg.neg p])
-#guard (inspect headerF proofBits).1
-#guard !(inspect headerF (proofWord [goalF,B])).1
