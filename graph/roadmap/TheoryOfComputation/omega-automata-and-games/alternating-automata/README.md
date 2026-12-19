@@ -7,6 +7,7 @@ infinite words, alternating Büchi automata are translated into nondeterministic
 (Miyano and Hayashi).
 
 - [Alternating automata on finite words](alternating-automata-on-finite-words.md)
+- [Runs of alternating automata on finite words](finite-word-runs.md)
 - [Alternating automata recognize exactly the regular languages](alternating-automata-recognize-exactly-the-regular.md)
 - [Alternating automata are exponentially more succinct than nondeterministic automata](alternating-automata-are-exponentially-more-succinct.md)
 - [Complementing alternating automata by dualization](complementing-alternating-automata-by-dualization.md)
