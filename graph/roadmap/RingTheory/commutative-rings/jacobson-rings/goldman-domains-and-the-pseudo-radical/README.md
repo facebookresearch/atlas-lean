@@ -25,6 +25,9 @@ When does inverting one element of a domain yield its entire fraction field? The
 ## Related results
 
 For the distinct Jacobson-ring condition on all prime quotients, see [Jacobson ring](../jacobson-ring.md). For the existence of a witness in a non-Jacobson ring, see [Non-Jacobson rings have an isolated non-closed point](../exists-is-prime-not-is-maximal-is-field.md).
+- [The polynomial quotient adjoining an inverse](polynomial-quotient-adjoining-an-inverse.md)
+- [Primes strictly below the inverse-relation ideal are zero](primes-below-the-inverse-relation-ideal.md)
+- [Scaling a ring generator of a field to an integral element](scaling-a-ring-generator-to-an-integral-element.md)
 
 ## Sources
 
