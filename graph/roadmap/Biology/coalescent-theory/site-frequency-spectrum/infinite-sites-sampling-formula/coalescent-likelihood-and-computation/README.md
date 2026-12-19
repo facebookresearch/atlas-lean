@@ -49,3 +49,4 @@ For countable histories, [importance sampling](../../../../../ComputerScience/ma
 - [Switch-error rate between diploid phase configurations](switch-error-rate.md)
 - [Phase invariance of the SMC++ likelihood](smcpp-phase-invariant-likelihood.md)
 - [The simulated switch-error channel for a haplotype pair](simulated-switch-error-channel.md)
+- [Conditional spectrum likelihood across chromosome sample sizes](conditional-spectrum-likelihood-across-sample-sizes.md)
