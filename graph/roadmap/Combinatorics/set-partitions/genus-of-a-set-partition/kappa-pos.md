@@ -1,7 +1,8 @@
 # `κ_g(n)` is positive in its range
 
-**`κ_g(n)` is positive in its range** (Li–Reidys 2016, Theorem 3): for `g ≥ 1` and
-`2g ≤ n < 3g`, `0 < κ_g(n)`.
+**`κ_g(n)` is positive in its range** (Li–Reidys 2016, Theorem 3): for
+`2g ≤ n < 3g`, `0 < κ_g(n)`. These bounds force `g ≥ 1`, which the source assumes; this is
+derived here.
 
 ## Sources
 
