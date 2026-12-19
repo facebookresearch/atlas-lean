@@ -7,14 +7,14 @@ For a commutative ring $R$ with identity, let $M$ and $N$ be faithfully flat $R$
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Faithfully flat module](faithfully-flat-module.md)
-- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md), with the identity map of $R$ as the scalar homomorphism.
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md), with the identity map of $R$ as the scalar homomorphism.
 
 ## Proof depends on
 
 - [Faithful flatness tested on nonzero modules](faithful-flatness-and-nonzero-modules.md)
 - [Flatness of a tensor product with scalars acting on the first factor](flatness-of-a-tensor-product.md), with both scalar rings equal to $R$.
 - [Detecting whether the right tensor factor is nonzero](nonzero-right-tensor-factor.md), for each of the two faithfully flat factors.
-- [Reassociating a tensor product of three modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md), with an arbitrary test module as the third factor.
+- [Reassociating a tensor product of three modules](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/associativity.md), with an arbitrary test module as the third factor.
 
 ## Sources
 
