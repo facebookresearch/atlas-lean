@@ -23,7 +23,6 @@ EM is a minorize–maximize (MM) algorithm. For any distribution $q$ on the late
 - [The EM inequality](em-q-sub-le-log-lik-sub.md)
 - [The EM theorem](log-lik-le-of-em-q-le.md)
 - [EM iterates have monotone likelihood](log-lik-iterate-monotone.md)
-- [Haplotype-frequency EM from unphased genotypes](haplotype-frequency-em-from-unphased-genotypes-a.md)
 - [Genotype likelihoods from sequencing reads](genotype-likelihoods-from-sequencing-reads-with.md)
 
 ## Positive-weight EM step for mixture weights
@@ -39,6 +38,14 @@ EM is a minorize–maximize (MM) algorithm. For any distribution $q$ on the late
 - [Posterior-average step for mixture weights](weight-step.md)
 - [Entries of the posterior-average weight step](weight-step-apply.md)
 - [The posterior-average step maximizes the EM objective over weights](em-q-le-weight-step.md)
+
+## Haplotype frequencies from unphased genotypes
+
+- [Compatible haplotype pairs for an unphased genotype](compatible-haplotype-pairs.md)
+- [Probability of an unphased genotype under random mating](unphased-genotype-probability.md)
+- [Posterior haplotype counts from unphased genotypes](posterior-haplotype-counts.md)
+- [The EM update for haplotype frequencies](haplotype-frequency-m-step.md)
+- [Likelihood ascent and phase ambiguity in haplotype EM](likelihood-and-phase-in-haplotype-em.md)
 
 ## Related topics
 
