@@ -18,10 +18,15 @@ namespace BooleanCube
 open Finset
 
 /-- **A stability chord detects energy above the first and second Walsh levels.**
-Take $0\le a<b$ and $0<u<1$, using the stability polynomial outside the correlation range.
-Its chord gap at $ua+(1-u)b$ is at least $u(1-u)(a-b)^2W_2$. Equality in this lower bound
-means there are no coefficients above degree two. The gap itself vanishes precisely when
-there are no coefficients above degree one.
+Let `f` be a real-valued function on the `n`-dimensional Boolean cube, with Fourier
+coefficients $\hat f(S)$ under the uniform normalization ($\hat f(S)$ is the uniform average
+of $f\chi_S$), and put $W_2=\sum_{|S|=2}\hat f(S)^2$. Write $\mathrm{Stab}_\rho[f]$ for its
+noise stability (`boolNoiseStab`), which equals $\sum_S\rho^{|S|}\hat f(S)^2$; it is
+evaluated here at arbitrary nonnegative reals $\rho$, not only on $[0,1]$, where it has its
+probabilistic meaning. Let $0\le a<b$ and $0<u<1$ be reals and
+$D=u\,\mathrm{Stab}_a[f]+(1-u)\,\mathrm{Stab}_b[f]-\mathrm{Stab}_{ua+(1-u)b}[f]$. Then
+$D\ge u(1-u)(a-b)^2W_2$; equality holds exactly when $\hat f(S)=0$ for every $S$ with
+$|S|>2$; and $D=0$ exactly when $\hat f(S)=0$ for every $S$ with $|S|>1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.41, p. 64, which asks for convexity of noise stability on
