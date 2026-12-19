@@ -19,14 +19,14 @@ is a coequalizer diagram in the category $\mathrm{Sh}((\mathrm{Sch}/S)_{\mathrm{
 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Characterizations of representable diagonals for sheaves on schemes](representable-diagonal-equivalences-for-sheaves.md)
-- [Etale Equivalence Presentation](../../not-yet-classified/etale-space-presentations/etale-equivalence-presentation.md)
-- [Quotient Sheaf](../../not-yet-classified/etale-space-presentations/quotient-sheaf.md)
+- [Etale Equivalence Presentation](../etale-space-presentations/etale-equivalence-presentation.md)
+- [Quotient Sheaf](../etale-space-presentations/quotient-sheaf.md)
 
 ## Proof depends on
 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Characterizations of representable diagonals for sheaves on schemes](representable-diagonal-equivalences-for-sheaves.md)
-- [Descent Hom Equiv](../../not-yet-classified/etale-space-presentations/descent-hom-equiv.md)
+- [Descent Hom Equiv](../etale-space-presentations/descent-hom-equiv.md)
 
 ## Sources
 
