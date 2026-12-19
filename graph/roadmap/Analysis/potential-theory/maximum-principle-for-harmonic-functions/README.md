@@ -25,6 +25,7 @@ every dimension are stated as well.
 - [Weak maximum principle for subharmonic functions](exists-mem-frontier-is-max-on-of-laplaci.md)
 - [Weak maximum principle for harmonic functions](exists-mem-frontier-is-max-on-of-harmoni.md)
 - [Weak minimum principle for harmonic functions](exists-mem-frontier-is-min-on-of-harmoni.md)
+- [Extrema of two harmonic quadratics on offset unit disks](extrema-of-two-harmonic-quadratics-on-offset-disks.md)
 - [Uniqueness for the Dirichlet problem for Poisson's equation](eq-on-closure-of-neg-laplacian-eq.md)
 - [Mean-value property of harmonic functions, and its converse](harmonic-on-nhd-iff-forall-average-close.md)
 - [Strong maximum principle for harmonic functions](eq-on-closure-of-is-max-on-harmonic-on-n.md)
