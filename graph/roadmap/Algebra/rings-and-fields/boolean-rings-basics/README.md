@@ -28,6 +28,10 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 
 Burris–Sankappanavar, Theorem 2.3(c), shows that changing structures in both directions recovers the original operations. For the underlying lattice notion, see [Boolean algebra](../../../Order/lattices-boolean-algebras/boolean-algebra.md). For the ring axioms, see [Ring with identity](../ring-with-identity.md).
 
+## Cards
+
+- [Idempotents as ordered complementary pairs](idempotents-as-ordered-complementary-pairs/README.md)
+
 ## Sources
 
 - Stanley Burris and H. P. Sankappanavar, [*A Course in Universal Algebra*](https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), Millennium Edition, 2012 update, Chapter IV, §2, Definition 2.1, Lemma 2.2, Theorem 2.3 and Exercise 2, pp. 122–126.
