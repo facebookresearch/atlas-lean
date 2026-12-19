@@ -27,3 +27,6 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [Weil–Petersson volumes of bordered hyperbolic surfaces and Mirzakhani's recursion](weil-petersson-volumes-and-mirzakhani-recursion.md)
 - [Hirota bilinear equations for KdV $\tau$-functions](hirota-bilinear-equations-for-kdv-tau-function.md)
 - [Explicit genus-$1$ and genus-$2$ descendant formulas from the string, dilaton, and KdV equations](intersection-numbers-in-genus-one-and-two.md)
+- [Finite ELSV inversion for descendant intersections](finite-elsv-inversion-for-descendant-intersections.md)
+- [The descendant free energy as the stable Hurwitz constant term](descendant-free-energy-as-stable-hurwitz-constant-term.md)
+- [The first Hurwitz KP equation in stable descendant coordinates](first-hurwitz-kp-equation-in-stable-descendant-coordinates.md)
