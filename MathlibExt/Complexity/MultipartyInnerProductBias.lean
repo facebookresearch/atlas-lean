@@ -133,8 +133,10 @@ on the intersection is the absolute mean of the corresponding parity sign times
 the intersection indicator. Its $2^k$-th power is at most $(1-2^{-k})^n$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-The statement and proof here are this formalization’s own. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644),
+Chapter 5, Lemma 5.7 and its proof (not read; unverified). The lemma states the weaker bound
+$e^{-n/4^{k}}$ for $k+1$ players; the bound on the $2^k$-th power above is the inequality its
+proof establishes. -/
 theorem multiparty_inner_product_bias (n k : ℕ)
     (L : Fin (k + 1) → (Fin (k + 1) → BoolCube n) → Bool)
     (locality : ∀ i x y, (∀ j, j ≠ i → x j = y j) → L i x = L i y) :
