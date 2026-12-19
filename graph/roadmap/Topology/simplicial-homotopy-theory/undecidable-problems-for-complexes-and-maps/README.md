@@ -16,3 +16,7 @@ Extendability of maps between finite simplicial complexes, the minimal genus of 
 - [The generator a in Gordon’s presentation is a commutator](gordon-a-commutator.md)
 - [The generator b in Gordon’s presentation is a commutator](gordon-b-commutator.md)
 - [The surface attachment in the minimal-genus reduction](minimal-genus-reduction-complex.md)
+- [Extension to an even-dimensional sphere realizes symmetric quadratic systems](even-sphere-extension-realizes-symmetric-quadratic-systems.md)
+- [Extension to a wedge of two odd-dimensional spheres realizes skew quadratic systems](odd-sphere-wedge-extension-realizes-skew-quadratic-systems.md)
+- [Independence of equation classes in the fixed-source extension construction](independent-equation-classes-in-fixed-source-extension.md)
+- [A fixed mapping-cylinder pair realizes quadratic systems](fixed-mapping-cylinder-pair-realizes-quadratic-systems.md)

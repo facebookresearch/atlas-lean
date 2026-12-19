@@ -21,10 +21,13 @@ Conventions: by companion results of the same group of authors, for $(k-1)$-conn
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Extension to an even-dimensional sphere realizes symmetric quadratic systems](even-sphere-extension-realizes-symmetric-quadratic-systems.md)
+- [Extension to a wedge of two odd-dimensional spheres realizes skew quadratic systems](odd-sphere-wedge-extension-realizes-skew-quadratic-systems.md)
+- [A fixed mapping-cylinder pair realizes quadratic systems](fixed-mapping-cylinder-pair-realizes-quadratic-systems.md)
 
 ## Expansion
 
-The proof converts a system of quadratic Diophantine equations, whose solvability is undecidable by the negative solution of Hilbert's tenth problem (Matiyasevich, building on Davis, Putnam and Robinson), into an instance of the extension problem. In the simplest case, the fixed-target version with $k$ even and $Y = S^k$, the space $X$ is homotopy equivalent to a wedge of $k$-spheres and $A$ is a wedge of $(2k-1)$-spheres. A map $X \to S^k$ is determined up to homotopy by the degrees $x_1, \dots, x_r$ of its restrictions to the $k$-spheres, and $f$ is specified by integers $b_q$ such that its restriction to the $q$-th sphere of $A$ is $b_q [\iota, \iota]$, where the Whitehead square $[\iota, \iota]$ has infinite order in $\pi_{2k-1}(S^k)$. The pair $(X, A)$ is built so that the extension given by $x$ restricts on the $q$-th sphere of $A$ to $\sum_{i<j} a^{(q)}_{ij} x_i x_j [\iota, \iota]$, so an extension exists exactly when the quadratic system $\sum_{i<j} a^{(q)}_{ij} x_i x_j = b_q$ is solvable. The constructions are carried out with simplicial sets and converted to simplicial complexes by subdivision; the fixed-source version encodes the equations in $f$ and $Y$ instead. A good expansion links the undecidability of such quadratic systems, the computation of the relevant homotopy classes through Whitehead products, and the conversion from simplicial sets to simplicial complexes.
+The fixed-target reductions turn the degrees of maps on a wedge of spheres into integer unknowns. For even $k$, the coefficients of one infinite-order Whitehead square give the symmetric quadratic equations. For odd $k$, the mixed Whitehead product in a wedge of two spheres gives the skew equations, and doubling the input coefficients kills the self-product terms. The fixed-source reduction instead attaches cells to the target to encode the coefficients while keeping the classes that record the equations integrally independent. To obtain the undecidability theorem, one must also establish undecidability for the two restricted forms of quadratic systems and construct the finite simplicial instances effectively, preserving extendability, source dimension, and the required fixed target or pair.
 
 ## Sources
 
