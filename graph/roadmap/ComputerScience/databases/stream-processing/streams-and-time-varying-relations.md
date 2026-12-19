@@ -29,6 +29,10 @@ instant $\tau \in \mathbb{N}$ to a finite bag relation $R(\tau)$ on $U$, called 
 
 - [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Arasu, S. Babu and J. Widom, *The CQL continuous query language: semantic foundations and query

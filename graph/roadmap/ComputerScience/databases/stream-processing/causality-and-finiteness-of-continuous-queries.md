@@ -81,4 +81,4 @@ finite schemas.
   <https://www.vldb.org/pvldb/vol16/p1601-budiu.pdf>
 - Finite-support closure of the positive bag relational algebra operators (`select`, `project`,
   `join`, `union`, `rename`): formalized in `Cslib.Databases.bagRelationalAlgebra`
-  (`CSLibExt/Databases/BagRelationalAlgebra.lean`).
+  (`library/CSLibExt/Databases/BagRelationalAlgebra.lean`).
