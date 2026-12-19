@@ -1,0 +1,26 @@
+# Implementation and robust mechanism design
+
+Flagship mathematical results and companion definitions in implementation and robust mechanism design.
+
+- [Subgame-perfect implementation](subgame-perfect-implementation.md)
+- [Bayesian monotonicity](bayesian-monotonicity.md)
+- [Virtual implementation](virtual-implementation.md)
+- [Moore-Repullo condition C suffices for SPE implementation](moore-repullo-spe-sufficiency.md)
+- [Every SCF is SPE-implementable with a transferable private good](moore-repullo-spe-with-money.md)
+- [Abreu-Sen necessary condition for SPE implementation](abreu-sen-spe-condition-alpha.md)
+- [Full characterization of Nash implementation](moore-repullo-nash-characterization.md)
+- [Two-person Nash implementation](dutta-sen-two-person-nash.md)
+- [Undominated Nash implementation](palfrey-srivastava-undominated-nash.md)
+- [Jackson characterization of Bayesian implementation](jackson-bayesian-implementation.md)
+- [Bayesian implementation under nonexclusive information](postlewaite-schmeidler-nei-bayesian.md)
+- [Bayesian implementation in exchange economies](palfrey-srivastava-exchange-bayesian.md)
+- [Virtual Nash implementation of every SCF](abreu-sen-virtual-nash.md)
+- [Virtual implementation in iterated strict dominance](abreu-matsushima-virtual-dominance.md)
+- [Exact implementation with small fines](abreu-matsushima-exact-implementation.md)
+- [Characterization of virtual Bayesian implementation](serrano-vohra-virtual-bayesian.md)
+- [Robust virtual implementation](bergemann-morris-robust-virtual.md)
+- [Rationalizable implementation needs strict Maskin monotonicity](bmt-rationalizable-implementation.md)
+- [Undominated Nash implementation is not robust](chung-ely-near-complete-information.md)
+- [Fragility of subgame-perfect implementation](afhkt-spe-information-perturbation.md)
+- [Continuous implementation requires Maskin monotonicity](oury-tercieux-continuous-implementation.md)
+- [Maxmin foundation of dominant-strategy auctions](chung-ely-maxmin-dominant-strategy.md)

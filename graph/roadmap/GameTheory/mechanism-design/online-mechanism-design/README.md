@@ -14,3 +14,4 @@
 - [Monotone online policies with critical payments are truthful](monotone-online-policies-with-critical-payments-are-truthful.md)
 - [Greedy expiring-items auction is truthful and 2-competitive](greedy-expiring-items-auction-is-truthful-and-2-competitive.md)
 - [Agent-independent price schedules give truthful online mechanisms](agent-independent-price-schedules-give-truthful-online-mechanisms.md)
+- [Incentive compatibility and multi-item design](incentive-compatibility-and-multi-item/README.md)

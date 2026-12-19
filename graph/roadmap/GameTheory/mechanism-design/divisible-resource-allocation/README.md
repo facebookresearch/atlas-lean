@@ -13,3 +13,4 @@
 - [Allocation is Feasible](allocation-is-feasible.md)
 - [Social optimality of a price-taking allocation](is-social-optimum-of-is-price-taking-equ.md)
 - [Is Price Anticipating Equilibrium iff](is-price-anticipating-equilibrium-iff.md)
+- [Implementation and robust mechanism design](implementation-and-robust-design/README.md)
