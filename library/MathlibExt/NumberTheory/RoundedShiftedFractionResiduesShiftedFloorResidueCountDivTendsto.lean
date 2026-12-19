@@ -485,7 +485,7 @@ private theorem residue_integral_tendsto (r m : ℕ) (hr : 2 ≤ r) (hrm : r ≤
     Tendsto (fun n : ℕ => (shiftedFloorResidueCount n α ν r m : ℝ) / n) atTop
       (𝓝 (∫ x in (0 : ℝ)..1, (1 - x) * x ^ ((r : ℝ) - 1 - α) / (1 - x ^ m))) := by
   simpa only [add_right_comm (r : ℝ) _ (1 : ℝ),
-    tsum_alternating_inv_eq_integral r m hr hrm α hα₀ hα₁] using
+    tsum_alternating_inv_eq_integral r m hr hrm α hα₁] using
     residue_series_tendsto r m hr hrm α ν hα₀ hα₁ hν₀ hν₁
 
 private theorem residue_one_tendsto (m : ℕ) (hm : 0 < m) (α ν : ℝ)

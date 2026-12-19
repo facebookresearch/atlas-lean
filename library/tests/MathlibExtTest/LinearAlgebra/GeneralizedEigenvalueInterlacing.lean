@@ -27,7 +27,7 @@ example (t : ℝ) (ht : 0 ≤ t) : -t ≤ 0 ∧ 0 ≤ t := by
       C 4 * ((X - C (t : ℂ)) * (X - C (-t : ℂ))) := by
     simp [det_fin_two, A, B, map_ofNat]
     ring
-  apply MetaMathlibExt.generalizedEigenvalue_interlacing 1 (by decide) A B hA hB
+  apply MetaMathlibExt.generalizedEigenvalue_interlacing 1 A B hA hB
     ![t, -t] ?_ ?_ (fun _ => 0) antitone_const ?_ 0
   · intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all

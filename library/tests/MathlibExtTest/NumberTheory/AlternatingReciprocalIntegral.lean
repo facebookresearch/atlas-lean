@@ -11,9 +11,9 @@ module
 import MathlibExt.Analysis.ScalarCalculus
 import MathlibExt.NumberTheory.AlternatingReciprocalIntegral
 
--- At the lower bounds r = m = 2 and α = 0, the integrand simplifies away from x = 1.
+-- For r = m = 2 and α = 0, the integrand simplifies away from x = 1.
 example : ∑' i : ℕ, (1 / (2 + (i : ℝ) * 2) - 1 / (3 + (i : ℝ) * 2)) = 1 - Real.log 2 := by
-  have h := MetaMathlibExt.tsum_alternating_inv_eq_integral 2 2 le_rfl le_rfl 0 le_rfl zero_lt_one
+  have h := MetaMathlibExt.tsum_alternating_inv_eq_integral 2 2 le_rfl le_rfl 0 zero_lt_one
   norm_num at h
   simp only [one_div]
   rw [h]

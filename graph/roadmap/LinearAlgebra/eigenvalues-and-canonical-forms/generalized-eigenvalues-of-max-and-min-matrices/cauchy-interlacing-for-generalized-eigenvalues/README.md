@@ -1,6 +1,6 @@
 # Cauchy interlacing for generalized eigenvalues
 
-Let $n \ge 1$, let $A$ be a Hermitian and $B$ a positive definite complex $(n+1) \times (n+1)$ matrix,
+Let $n$ be a nonnegative integer, let $A$ be a Hermitian and $B$ a positive definite complex $(n+1) \times (n+1)$ matrix,
 and let $A'$ and $B'$ be their leading principal $n \times n$ submatrices. If
 $\lambda_1 \ge \dots \ge \lambda_{n+1}$ are the roots of $\det(A - XB)$ and
 $\lambda'_1 \ge \dots \ge \lambda'_n$ those of $\det(A' - XB')$, each counted with multiplicity, then
