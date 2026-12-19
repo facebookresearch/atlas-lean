@@ -27,4 +27,7 @@ Quantitative calibration of surrogate losses, Bregman and f-divergence character
 - [Hoeffding decomposition of empirical excess ranking risk](hoeffding-decomposition-of-empirical-excess-ranking-risk.md)
 - [Inverse score-gap moments bound the bipartite ranking projection variance](inverse-score-gap-moments-bound-ranking-projection-variance.md)
 - [A projected-variance VC tail bound for ranking empirical risk minimization](projected-variance-vc-tail-bound-for-ranking-erm.md)
+- [Hinge and zero-one loss have proportional divergence generators](hinge-and-zero-one-divergence-generators.md)
+- [Reflected convex conjugate of the hinge divergence generator](hinge-divergence-reflected-conjugate.md)
+- [A nonconvex margin loss with the hinge divergence generator](nonconvex-loss-with-hinge-divergence.md)
 - [Excess risk for margin losses](margin-loss-comparison/README.md)
