@@ -21,6 +21,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
+import MathlibExt.InformationTheory.LeftoverHash
 
 /-!
 # One-bit inner-product extraction from two independent finite sources
@@ -184,9 +185,7 @@ theorem collision_bound (p q : (Fin n → ZMod 2) → ℝ) (hp : ∑ x, p x = 1)
   have hQ : 0 ≤ Q := sum_nonneg fun _ _ ↦ sq_nonneg _
   have hN : (0 : ℝ) ≤ 2^n := by positivity
   have H := cs univ q (bias p); rw [parseval] at H
-  have hc : Q ≤ c := by
-    rw [← one_mul c, ← hq, sum_mul]; exact sum_le_sum fun y _ ↦ by
-      rw [sq]; exact mul_le_mul_of_nonneg_left (cap y) (hn y)
+  have hc : Q ≤ c := InformationTheory.collision_le_of_le q hn hq c cap
   refine ⟨?_, div_le_div_of_nonneg_right (sqrt_le_sqrt
     (mul_le_mul_of_nonneg_left hc (mul_nonneg hN hP))) (by norm_num), ?_⟩
   · change _ ≤ Q * (2^n * P) at H; rw [h, mul_comm (2^n*P)]
@@ -296,11 +295,8 @@ theorem entropy_caps (p q : (Fin n → ZMod 2) → ℝ) (hp : ∑ x, p x = 1) (h
     (hpk : ∀ x, p x ≤ (2 : ℝ) ^ (-k)) (hql : ∀ y, q y ≤ (2 : ℝ) ^ (-l)) :
     tvDist (sharedMass q (bitLaw p)) (sharedMass q (fun _ _ ↦ 1/2)) ≤ √((2 : ℝ)^(n-k-l)) / 2 := by
   obtain ⟨h₁,h₂,_⟩ := collision_bound p q hp hq hqn hql
-  have hc : (∑ x, p x ^ 2) ≤ (2 : ℝ) ^ (-k) := by
-    calc
-      _ ≤ ∑ x, p x * (2 : ℝ)^(-k) := sum_le_sum fun x _ ↦ by
-        rw [sq]; exact mul_le_mul_of_nonneg_left (hpk x) (hpn x)
-      _ = _ := by rw [← sum_mul, hp, one_mul]
+  have hc : (∑ x, p x ^ 2) ≤ (2 : ℝ) ^ (-k) :=
+    InformationTheory.collision_le_of_le p hpn hp _ hpk
   apply (h₁.trans h₂).trans; apply div_le_div_of_nonneg_right (sqrt_le_sqrt _) (by norm_num)
   rw [sub_eq_add_neg, sub_eq_add_neg, Real.rpow_add (by norm_num : (0 : ℝ) < 2),
     Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_natCast]; gcongr
