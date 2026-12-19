@@ -21,8 +21,9 @@ None.
 
 ## Proof depends on
 
-None.
+- Expansion of a vector into its individual cell contributions (`LinearMap.sum_single_apply` in Mathlib).
 
 ## Sources
 
+- The Mathlib Community, *Mathlib*, [`LinearMap.sum_single_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Pi.lean#L118-L119), `Mathlib/LinearAlgebra/Pi.lean`, lines 118–119 at the linked revision (coordinate expansion only).
 - J. Bloch-Johnson et al., [*The Green’s Function Model Intercomparison Project (GFMIP) Protocol*](https://centaur.reading.ac.uk/115194/), J. Adv. Model. Earth Syst. 16 (2024), e2023MS003700, §1, p. 2 (flux sign), §2, pp. 3–5 (response assumptions and controls), (2) on p. 5 and the unnumbered identity immediately following it on p. 6; §2.1, p. 8 (global flux). Here their scalar observable is $N$, and $L(e_i)$ represents the partial derivative in (2) under linearity. The mean in the denominator excludes land and ice, unlike the global temperature used for the feedback parameter $\lambda$ on p. 2. This identity does not assert that the estimates in (3) and (5) are exact.
