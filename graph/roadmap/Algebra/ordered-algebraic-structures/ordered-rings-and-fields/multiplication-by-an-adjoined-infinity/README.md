@@ -1,6 +1,6 @@
 # Multiplication by an adjoined infinity
 
-For a type with decidable equality and multiplication with absorbing zero, right multiplication by top in the extension with top sends zero to zero and every other value to top.
+Let $A$ have decidable equality and a multiplication with absorbing zero, and write $A\cup\{\top\}$ for its extension by a new element $\top$. For every element $a$ of this extension, $a\top=0$ if $a=0$, and $a\top=\top$ otherwise.
 
 ## Idea
 

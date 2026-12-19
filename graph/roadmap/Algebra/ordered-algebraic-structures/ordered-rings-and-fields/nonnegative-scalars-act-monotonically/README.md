@@ -1,6 +1,6 @@
 # Nonnegative scalars act monotonically
 
-Suppose scalars and points are preordered, the scalars have zero, and a scalar multiplication is given (no action laws are required). The nonnegative-scalar monotonicity condition says that x ≤ y implies a • x ≤ a • y whenever 0 ≤ a.
+Let $R$ and $M$ be preordered types, let $R$ have a zero, and let $a\mathbin{\bullet}x$ denote a specified scalar multiplication $R\times M\to M$. The nonnegative-scalar monotonicity condition says that for all $a\in R$ and $x,y\in M$, if $0\le a$ and $x\le y$, then $a\mathbin{\bullet}x\le a\mathbin{\bullet}y$. No action laws are assumed.
 
 ## Idea
 
