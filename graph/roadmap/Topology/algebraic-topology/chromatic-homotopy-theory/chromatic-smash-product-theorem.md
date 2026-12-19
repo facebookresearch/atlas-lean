@@ -22,21 +22,12 @@ retains heights $0$ through $n$.
 ## Proof depends on
 
 - [The thick subcategory theorem](thick-subcategory-theorem.md), for the step from a finite type-zero prenilpotent spectrum to the $p$-local sphere.
+- [A finite prenilpotent witness for smashing localization](finite-prenilpotent-witness-for-smashing.md)
+- [A uniform Adams vanishing line implies prenilpotence](uniform-adams-vanishing-line-implies-prenilpotence.md)
 
 ## Expansion
 
-The map $X\to L_n\mathbb S\wedge X$ is already an $E(n)$-equivalence;
-the remaining assertion is locality of its target. In the
-Hopkins–Ravenel proof as presented by Ravenel, work with the equivalent
-Bousfield class of $L_nBP$. Separate the finite construction of
-$L_nBP$-nilpotent objects (and the implied locality after smashing)
-from the prenilpotent reduction for the sphere. For that reduction,
-construct a finite $p$-local spectrum of type zero with torsion-free
-homology and prove the uniform horizontal vanishing line in its
-$L_nBP$-based Adams spectral sequence after smashing with arbitrary
-finite spectra. This last input is obtained from the Morava stabilizer
-group's cohomology and its action on the cohomology of the chosen
-finite example.
+The map $X\to L_n\mathbb S\wedge X$ is already an $E(n)$-equivalence; the issue is locality of its target (Ravenel, §8.2, pp. 90–91). Work with $L_nBP$ in the same Bousfield class, where $BP$ is the Brown–Peterson spectrum. The finite-witness criterion reduces smashing to finding one nonzero finite $p$-local spectrum with torsion-free homology that is $L_nBP$-prenilpotent. The Adams criterion explains why a single finite-page horizontal vanishing bound, valid after smashing the witness with every finite spectrum, suffices for prenilpotence. The remaining step is to construct the witness and verify its prenilpotence using the height-by-height Ext criterion and the Morava stabilizer group calculations (Ravenel, Lemma 8.3.1 and §§8.3–8.5).
 
 ## Sources
 
