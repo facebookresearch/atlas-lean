@@ -4,8 +4,8 @@ For a finite decidable index type over a partially ordered semiring with order-c
 
 ## Idea
 
-The two tests impose a normalization on every row and on every column. Neither test by itself forces the other.
+Fixing the all-ones column says each row sums to one; fixing the all-ones row says each column sums to one. Neither test by itself forces the other.
 
 ## Statements
 
-- [Nonnegative matrices preserving both unit vectors](nonnegative-matrices-preserving-both-unit-vector.md) (`doublyStochastic`)
+- [Nonnegative matrices fixing the all-ones vector on both sides](nonnegative-matrices-preserving-both-unit-vector.md) (`doublyStochastic`)
