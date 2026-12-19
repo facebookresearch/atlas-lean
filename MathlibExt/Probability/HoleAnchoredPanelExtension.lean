@@ -17,6 +17,11 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan models sampling with finite random seeds. The anchored
 reconstruction of longer exchangeable row laws is derived here.
+
+Reading: at one length, $w_i$ is the weight of each individual binary word with $i$ ones (not
+the whole count-layer mass), and deleting one draw adds two adjacent per-word weights, which is
+the operator $(Df)_i = f_i + f_{i+1}$. A zero weight at index $r$ anchors the continuation to
+longer words.
 -/
 
 @[expose] public section
@@ -45,12 +50,11 @@ private theorem split (w : ℕ → ℝ) (r i : ℕ) : step w r i+step w r (i+1)=
     rw [show r+(i-r)=i by omega]; dsimp only [post]; ring
 
 /-- **Anchored continuation of exchangeable binary word weights across extra draws.**
-At one length, $w_i$ is the weight of each individual word with $i$ ones, not the
-whole count-layer mass. To add a draw, put zero at the chosen index $r$ in the new row.
-Solve outward to both ends by subtracting the newly computed adjacent weight from the
-old one. Iterate for the requested number of extra draws. Negative results are kept:
-they are certificates that the requested continuation cannot be a probability law when
-the original row has a hole at $r$. Only the finite range through the panel length is used.
+For an index $r$ and a sequence $w : \mathbb{N} \to \mathbb{R}$, write $c_k$ for
+`continuation r w k`. It is defined by recursion on $k$: $c_0 = w$; $c_{k+1}(r) = 0$;
+$c_{k+1}(i) = c_k(i) - c_{k+1}(i+1)$ for $i < r$; and $c_{k+1}(i+1) = c_k(i) - c_{k+1}(i)$
+for $i \ge r$. So $c_{k+1}(i) + c_{k+1}(i+1) = c_k(i)$ at every index. The values are defined
+at every index and may be negative.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan formulates samplers using finite seeds. The hole-anchored
@@ -93,14 +97,11 @@ private theorem firstChild {n r : ℕ} (rn : r ≤ n) (w h : ℕ → ℝ)
   · simpa [Nat.add_sub_of_le le] using R (i-r) (by omega)
 
 /-- **One impossible count makes every longer exchangeable extension unique, if it exists.**
-Take a count-symmetric row of individual word weights through length $n$.
-At some index $r$ the weight is zero. For any proposed enlargement by $k$ positions,
-the anchor selects a signed continuation; unrestricted signed extensions need not be
-unique. Deleting the extra positions gives back the known weights. Every
-nonnegative candidate giving those marginals must equal it at every index through $n+k$.
-Consequently nonnegativity of just the final computed row decides feasibility; it is not
-necessary to test every intermediate row. Deleting a position adds two adjacent per-word
-weights, so a normalized initial row needs no additional normalization in an extension.
+Let $n, r, k$ be natural numbers with $r \le n$, and let $w : \mathbb{N} \to \mathbb{R}$ be any
+sequence with $w_r = 0$. Write $(Df)_i = f_i + f_{i+1}$ and $c$ for `continuation r w k`.
+Then $(D^k c)_i = w_i$ for every $i$. Moreover, a sequence $h$ with $h_i \ge 0$ for all
+$i \le n+k$ satisfies $(D^k h)_i = w_i$ for all $i \le n$ if and only if $h_i = c_i$ for all
+$i \le n+k$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan models sampling with finite random seeds. The
