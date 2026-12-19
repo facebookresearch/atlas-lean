@@ -14,7 +14,6 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlin
 import MathlibExt.Combinatorics.Enumerative.Partition.OverpartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -142,9 +141,13 @@ private lemma count_mod_three (n : ℕ) (hn : n % 4 = 3) :
     squareTheta_product_support n hn, Int.cast_zero] at hc
   exact (ZMod.intCast_eq_intCast_iff _ _ 3).mp hc
 
-private abbrev red4 := map (Int.castRingHom (ZMod 4))
+namespace RegularCubicOverlined
 
-private abbrev red2 := map (Int.castRingHom (ZMod 2))
+/-- The ring homomorphism reducing each integer power series coefficient modulo four. -/
+abbrev red4 := map (Int.castRingHom (ZMod 4))
+
+/-- The ring homomorphism reducing each integer power series coefficient modulo two. -/
+abbrev red2 := map (Int.castRingHom (ZMod 2))
 
 private noncomputable def dissectionDenom : ℤ⟦X⟧ :=
   𝔣 1 * 𝔣 2 ^ 2 * 𝔣 3 * 𝔣 4 ^ 2 * 𝔣 6 ^ 2 * 𝔣 12 ^ 2
@@ -270,12 +273,8 @@ private lemma pair_inverse_expand :
 
 private lemma base_mod_four (n : ℕ) : regularCubicOverlinedCount 3 (8 * n + 3) ≡
     2 * coeff n (𝔣 4 * 𝔣 6) [ZMOD 4] := by
-  have hpow (k : ℕ) (hk : 0 < k) : red2 (𝔣 (2 * k)) = red2 (𝔣 k) ^ 2 := by
-    rw [← map_pow]
-    ext j
-    simp only [red2, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
-    simpa [Nat.mul_comm] using (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-      Nat.prime_two hk (by decide) (by decide) (by decide) j).symm
+  have hpow (k : ℕ) (hk : 0 < k) : red2 (𝔣 (2 * k)) = red2 (𝔣 k) ^ 2 :=
+    map_qEulerProduct_double_zmod_two k hk
   have h2 := hpow 1 (by decide)
   have h4 := hpow 2 (by decide)
   have h6 := hpow 3 (by decide)
@@ -384,7 +383,8 @@ private lemma base_mod_four (n : ℕ) : regularCubicOverlinedCount 3 (8 * n + 3)
   unfold Int.ModEq at *
   omega
 
-private lemma reconstruct_pentagonal (m x : ℕ) (hx : x ^ 2 = 24 * m + 1) :
+/-- If $x^2=24m+1$ for natural numbers $m,x$, then $m=z(3z-1)/2$ for some integer $z$. -/
+lemma reconstruct_pentagonal (m x : ℕ) (hx : x ^ 2 = 24 * m + 1) :
     m ∈ Set.range pentagonal := by
   have hr : x % 6 = 1 ∨ x % 6 = 5 := by
     have h : (x % 6) ^ 2 % 6 = 1 := by
@@ -409,17 +409,24 @@ private lemma reconstruct_pentagonal (m x : ℕ) (hx : x ^ 2 = 24 * m + 1) :
     apply Int.natCast_inj.mp
     nlinarith
 
-private lemma pentagonal_completed_square (z : ℤ) :
+/-- For every integer $z$, the generalized pentagonal number $P(z)=z(3z-1)/2$ satisfies
+$24P(z)+1=|6z-1|^2$. -/
+lemma pentagonal_completed_square (z : ℤ) :
     24 * pentagonal z + 1 = (6 * z - 1).natAbs ^ 2 := by
   apply Int.natCast_inj.mp
   push_cast
   rw [sq_abs]
   linear_combination 12 * two_mul_natCast_pentagonal z
 
-private noncomputable def squareSeries (k : ℕ) (hk : k ≠ 0) : (ZMod 2)⟦X⟧ :=
+/-- For a positive integer $k$, the series $q^k f_{24k}$ over $\mathbb F_2$, with
+$f_d=\prod_{m\ge 1}(1-q^{dm})$. -/
+noncomputable def squareSeries (k : ℕ) (hk : k ≠ 0) : (ZMod 2)⟦X⟧ :=
   expand k hk (X * expand 24 (by decide) (red2 (𝔣 1)))
 
-private lemma squareSeries_coeff (k : ℕ) (hk : k ≠ 0) (n : ℕ) :
+/-- For positive $k$ and natural $n$, the coefficient of $q^n$ in $q^k f_{24k}$ modulo two
+is one if $k$ divides $n$ and $n/k$ is a square congruent to one modulo $24$, and zero
+otherwise. -/
+lemma squareSeries_coeff (k : ℕ) (hk : k ≠ 0) (n : ℕ) :
     coeff n (squareSeries k hk) =
       if k ∣ n ∧ n / k % 24 = 1 ∧ IsSquare (n / k) then 1 else 0 := by
   classical
@@ -450,7 +457,9 @@ private lemma squareSeries_coeff (k : ℕ) (hk : k ≠ 0) (n : ℕ) :
         simp [hm, hd, hr]
   · simp [hd]
 
-private lemma square_residue (r : ℕ) (h2 : r % 2 ≠ 0) (h3 : r % 3 ≠ 0) :
+/-- If a natural number $r$ is divisible by neither two nor three, then $r^2\equiv 1$
+modulo $24$. -/
+lemma square_residue (r : ℕ) (h2 : r % 2 ≠ 0) (h3 : r % 3 ≠ 0) :
     r ^ 2 ≡ 1 [MOD 24] := by
   have h : r % 24 % 2 ≠ 0 ∧ r % 24 % 3 ≠ 0 := by omega
   change r ^ 2 % 24 = 1
@@ -459,8 +468,11 @@ private lemma square_residue (r : ℕ) (h2 : r % 2 ≠ 0) (h3 : r % 3 ≠ 0) :
   generalize r % 24 = j at *
   interval_cases j <;> norm_num at *
 
-private lemma scaled_squareSeries (p : ℕ) [Fact p.Prime] (hs : p ^ 2 ≡ 1 [MOD 24])
-    (k : ℕ) (hk : k ≠ 0) (hk24 : k ∣ 24) (n : ℕ) :
+/-- Let $p$ be prime with $p^2\equiv 1\pmod{24}$ and let $k$ be a positive integer coprime
+to $p$. For all $n\ge 0$, the coefficients of degrees $p^2 n$ and $n$ in $q^k f_{24k}$ agree
+modulo two. -/
+lemma scaled_squareSeries (p : ℕ) [Fact p.Prime] (hs : p ^ 2 ≡ 1 [MOD 24])
+    (k : ℕ) (hk : k ≠ 0) (hkp : k.Coprime p) (n : ℕ) :
     coeff (p ^ 2 * n) (squareSeries k hk) = coeff n (squareSeries k hk) := by
   by_cases hd : k ∣ n
   · obtain ⟨m, rfl⟩ := hd
@@ -480,13 +492,11 @@ private lemma scaled_squareSeries (p : ℕ) [Fact p.Prime] (hs : p ^ 2 ≡ 1 [MO
         exact ⟨p * y, by ring⟩
     simp only [squareSeries_coeff, dvd_mul_right, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hk),
       true_and, hr, ht]
-  · have hm := (hs.of_dvd hk24).mul_right n
-    have hp : ¬ k ∣ p ^ 2 * n := by
-      have hr : (p ^ 2 * n) % k = n % k := by simpa [Nat.ModEq] using hm
-      exact fun h ↦ hd (Nat.dvd_of_mod_eq_zero (by rw [← hr]; exact Nat.mod_eq_zero_of_dvd h))
-    simp [squareSeries_coeff, hd, hp]
+  · simp [squareSeries_coeff, hd, (hkp.pow_right 2).dvd_mul_left]
 
-private lemma squareSeries_nonzero (k : ℕ) (hk : k ≠ 0) (n : ℕ)
+/-- For positive $k$ and natural $n$, if the coefficient of $q^n$ in $q^k f_{24k}$ modulo
+two is nonzero, then $n=kx^2$ for some natural number $x$. -/
+lemma squareSeries_nonzero (k : ℕ) (hk : k ≠ 0) (n : ℕ)
     (hn : coeff n (squareSeries k hk) ≠ 0) : ∃ x : ℕ, n = k * x ^ 2 := by
   rw [squareSeries_coeff] at hn
   split_ifs at hn with h
@@ -497,85 +507,6 @@ private lemma squareSeries_nonzero (k : ℕ) (hk : k ≠ 0) (n : ℕ)
     simpa [pow_two, Nat.mul_comm] using hd.symm
   · contradiction
 
-private lemma norm_coordinates (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
-    (hleg : legendreSym p (-6) = -1) (x y : ℕ) (hd : p ∣ 4 * x ^ 2 + 6 * y ^ 2) :
-    p ∣ x ∧ p ∣ y := by
-  have hz := (ZMod.natCast_eq_zero_iff _ _).mpr hd
-  push_cast at hz
-  have h2 : (2 : ZMod p) ≠ 0 := by
-    exact_mod_cast (ZMod.natCast_eq_zero_iff 2 p).not.mpr
-      (fun h ↦ by have := Nat.le_of_dvd (by decide : 0 < 2) h; omega)
-  have hy : (y : ZMod p) = 0 := by
-    by_contra hn
-    apply (legendreSym.eq_neg_one_iff p).mp hleg
-    refine ⟨2 * (x : ZMod p) / y, ?_⟩
-    push_cast
-    field_simp
-    linear_combination -hz
-  have hx : (x : ZMod p) = 0 := by
-    have hsq : ((2 : ZMod p) * x) ^ 2 = 0 := by
-      rw [hy] at hz
-      linear_combination hz
-    exact (mul_eq_zero.mp (sq_eq_zero_iff.mp hsq)).resolve_left h2
-  exact ⟨(ZMod.natCast_eq_zero_iff _ _).mp hx, (ZMod.natCast_eq_zero_iff _ _).mp hy⟩
-
-private noncomputable def normSeries : (ZMod 2)⟦X⟧ :=
-  squareSeries 4 (by decide) * squareSeries 6 (by decide)
-
-private lemma norm_descent (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
-    (hs : p ^ 2 ≡ 1 [MOD 24]) (hleg : legendreSym p (-6) = -1) (n : ℕ) (hn : p ∣ n) :
-    coeff n normSeries = coeff n (expand (p ^ 2) (by have := (Fact.out : p.Prime).pos; positivity)
-      normSeries) := by
-  rw [normSeries, map_mul (expand (p ^ 2) _) _ _, coeff_mul, coeff_mul]
-  apply Finset.sum_congr rfl
-  rintro ⟨i, j⟩ hij
-  have hsum := Finset.mem_antidiagonal.mp hij
-  by_cases h : p ^ 2 ∣ i ∧ p ^ 2 ∣ j
-  · obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := h
-    rw [coeff_expand_mul, coeff_expand_mul,
-      scaled_squareSeries p hs 4 (by decide) (by decide),
-      scaled_squareSeries p hs 6 (by decide) (by decide)]
-  · have hzero : coeff i (squareSeries 4 (by decide)) *
-        coeff j (squareSeries 6 (by decide)) = 0 := by
-      by_contra hz
-      obtain ⟨x, rfl⟩ := squareSeries_nonzero 4 (by decide) i (left_ne_zero_of_mul hz)
-      obtain ⟨y, rfl⟩ := squareSeries_nonzero 6 (by decide) j (right_ne_zero_of_mul hz)
-      obtain ⟨hx, hy⟩ := norm_coordinates p hp hleg x y (hsum ▸ hn)
-      exact h ⟨dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hx 2) _,
-        dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hy 2) _⟩
-    rw [hzero, eq_comm]
-    by_cases hi : p ^ 2 ∣ i
-    · rw [coeff_expand_of_not_dvd _ _ _ (show ¬ p ^ 2 ∣ j from fun hj ↦ h ⟨hi, hj⟩), mul_zero]
-    · rw [coeff_expand_of_not_dvd _ _ _ hi, zero_mul]
-
-private lemma norm_iteration (p : ℕ) [Fact p.Prime] (hp : 5 ≤ p)
-    (hs : p ^ 2 ≡ 1 [MOD 24]) (hleg : legendreSym p (-6) = -1) (δ n : ℕ) :
-    coeff (p ^ (2 * δ) * n) normSeries = coeff n normSeries := by
-  induction δ with
-  | zero => simp
-  | succ δ ih =>
-    rw [show p ^ (2 * (δ + 1)) * n = p ^ 2 * (p ^ (2 * δ) * n) by
-      rw [Nat.mul_succ, pow_add]; ring]
-    rw [norm_descent p hp hs hleg _ (dvd_mul_of_dvd_left (dvd_pow_self p (by decide)) _),
-      coeff_expand_mul, ih]
-
-private lemma norm_coeff (n : ℕ) : coeff (24 * n + 10) normSeries =
-    ((coeff n (𝔣 4 * 𝔣 6) : ℤ) : ZMod 2) := by
-  have hs : normSeries = expand 24 (by decide) (red2 (𝔣 4 * 𝔣 6)) * X ^ 10 := by
-    rw [normSeries, squareSeries, squareSeries, map_mul, map_mul, expand_X, expand_X]
-    have h4 : expand 4 (by decide) (expand 24 (by decide) (red2 (𝔣 1))) =
-        expand 24 (by decide) (red2 (𝔣 4)) := by
-      rw [qEulerProduct_eq_expand 4 (by decide), ← qEulerProduct_one, map_expand,
-        ← expand_mul, ← expand_mul]
-    have h6 : expand 6 (by decide) (expand 24 (by decide) (red2 (𝔣 1))) =
-        expand 24 (by decide) (red2 (𝔣 6)) := by
-      rw [qEulerProduct_eq_expand 6 (by decide), ← qEulerProduct_one, map_expand,
-        ← expand_mul, ← expand_mul]
-    rw [h4, h6, map_mul, map_mul]
-    ring
-  rw [hs, coeff_mul_X_pow, coeff_expand_mul]
-  rfl
-
 private lemma base_mod_twelve (n : ℕ) : regularCubicOverlinedCount 3 (8 * n + 3) ≡
     6 * coeff n (𝔣 4 * 𝔣 6) [ZMOD 12] := by
   have h3 := count_mod_three (8 * n + 3) (by omega)
@@ -583,15 +514,168 @@ private lemma base_mod_twelve (n : ℕ) : regularCubicOverlinedCount 3 (8 * n + 
   unfold Int.ModEq at *
   omega
 
-private lemma count_from_norm (k : ℕ) (hk : k % 8 = 3) (v : ℤ)
-    (hv : coeff (3 * k + 1) normSeries = (v : ZMod 2)) :
-    regularCubicOverlinedCount 3 k ≡ 6 * v [ZMOD 12] := by
-  obtain ⟨n, rfl⟩ : ∃ n, k = 8 * n + 3 := ⟨k / 8, by omega⟩
-  rw [show 3 * (8 * n + 3) + 1 = 24 * n + 10 by ring, norm_coeff] at hv
-  have h := base_mod_twelve n
-  have he := (ZMod.intCast_eq_intCast_iff _ _ 2).mp hv
-  unfold Int.ModEq at *
-  omega
+section
+
+variable (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0)
+
+/-- For positive integers $a,b$ and any $n\ge 0$, the coefficient of degree $24n+a+b$ in
+$q^{a+b}f_{24a}f_{24b}$ modulo two equals the reduction modulo two of the coefficient of
+degree $n$ in $f_a f_b$, where $f_k=\prod_{m\ge1}(1-q^{km})$. -/
+lemma norm_coeff (n : ℕ) :
+    coeff (24 * n + (a + b)) (squareSeries a ha * squareSeries b hb) =
+      ((coeff n (𝔣 a * 𝔣 b) : ℤ) : ZMod 2) := by
+  have hx (k : ℕ) (hk : k ≠ 0) : squareSeries k hk =
+      expand 24 (by decide) (red2 (𝔣 k)) * X ^ k := by
+    rw [squareSeries, map_mul, expand_X, mul_comm, qEulerProduct_eq_expand k hk,
+      ← qEulerProduct_one, map_expand, ← expand_mul, ← expand_mul]
+    simp only [Nat.mul_comm k 24, red2]
+  rw [hx a ha, hx b hb, mul_mul_mul_comm, ← pow_add, ← map_mul, ← map_mul,
+    coeff_mul_X_pow, coeff_expand_mul]
+  rfl
+
+variable (p : ℕ) [Fact p.Prime] (hs : p ^ 2 ≡ 1 [MOD 24])
+    (hleg : legendreSym p (-(a * b : ℤ)) = -1)
+
+include hs hleg in
+/-- For positive integers $a,b$ and a prime $p$ with $p^2\equiv1\pmod{24}$ and
+$\left(\frac{-ab}{p}\right)=-1$, put $F(q)=q^{a+b}f_{24a}f_{24b}$ modulo two, where
+$f_k=\prod_{m\ge1}(1-q^{km})$. For each nonnegative multiple $n$ of $p$, the coefficients
+of degree $n$ in $F(q)$ and $F(q^{p^2})$ agree.
+
+This generalizes the descent for $4x^2+6y^2$ in the proof of
+`regularCubicOverlinedCount_three_prime_mod_twelve` in this module. -/
+lemma norm_descent (n : ℕ) (hn : p ∣ n) :
+    coeff n (squareSeries a ha * squareSeries b hb) =
+      coeff n (expand (p ^ 2) (pow_ne_zero _ (Fact.out : p.Prime).ne_zero)
+        (squareSeries a ha * squareSeries b hb)) := by
+  have prime : p.Prime := Fact.out
+  have hab : ¬ p ∣ a * b := by
+    intro h
+    have h0 := (legendreSym.eq_zero_iff p (-(a * b : ℤ))).mpr (by
+      simpa using (ZMod.natCast_eq_zero_iff _ _).mpr h)
+    omega
+  have hpa := prime.coprime_iff_not_dvd.mpr (fun h : p ∣ a ↦ hab (dvd_mul_of_dvd_left h b))
+  have hpb := prime.coprime_iff_not_dvd.mpr (fun h : p ∣ b ↦ hab (dvd_mul_of_dvd_right h a))
+  rw [map_mul (expand (p ^ 2) _) _ _, coeff_mul, coeff_mul]
+  apply Finset.sum_congr rfl
+  rintro ⟨i, j⟩ hij
+  have hsum := Finset.mem_antidiagonal.mp hij
+  by_cases h : p ^ 2 ∣ i ∧ p ^ 2 ∣ j
+  · obtain ⟨⟨u, rfl⟩, ⟨v, rfl⟩⟩ := h
+    rw [coeff_expand_mul, coeff_expand_mul,
+      scaled_squareSeries p hs a ha hpa.symm, scaled_squareSeries p hs b hb hpb.symm]
+  · have hzero : coeff i (squareSeries a ha) * coeff j (squareSeries b hb) = 0 := by
+      by_contra hz
+      obtain ⟨x, rfl⟩ := squareSeries_nonzero a ha i (left_ne_zero_of_mul hz)
+      obtain ⟨y, rfl⟩ := squareSeries_nonzero b hb j (right_ne_zero_of_mul hz)
+      have hd : p ∣ a * x ^ 2 + b * y ^ 2 := hsum ▸ hn
+      -- Multiply the form by a to complete the first square.
+      have hd' : (p : ℤ) ∣ ((a * x : ℕ) : ℤ) ^ 2 - (-(a * b : ℤ)) * (y : ℤ) ^ 2 := by
+        convert Int.natCast_dvd_natCast.mpr (dvd_mul_of_dvd_right hd a) using 1
+        push_cast
+        ring
+      obtain ⟨hx, hy⟩ := legendreSym.prime_dvd_of_eq_neg_one hleg hd'
+      have hx' := hpa.dvd_mul_left.mp (Int.natCast_dvd_natCast.mp hx)
+      have hy' := Int.natCast_dvd_natCast.mp hy
+      exact h ⟨dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hx' 2) _,
+        dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd hy' 2) _⟩
+    rw [hzero, eq_comm]
+    by_cases hi : p ^ 2 ∣ i
+    · rw [coeff_expand_of_not_dvd _ _ _ (show ¬ p ^ 2 ∣ j from fun hj ↦ h ⟨hi, hj⟩), mul_zero]
+    · rw [coeff_expand_of_not_dvd _ _ _ hi, zero_mul]
+
+include hs hleg in
+/-- Let $a,b$ be positive integers and $p$ a prime with $p^2\equiv1\pmod{24}$ and
+$\left(\frac{-ab}{p}\right)=-1$. For all natural numbers $\delta,n$, the coefficients of
+degrees $p^{2\delta}n$ and $n$ in $q^{a+b}f_{24a}f_{24b}$ agree modulo two. -/
+lemma norm_iteration (δ n : ℕ) :
+    coeff (p ^ (2 * δ) * n) (squareSeries a ha * squareSeries b hb) =
+      coeff n (squareSeries a ha * squareSeries b hb) := by
+  induction δ with
+  | zero => simp
+  | succ δ ih =>
+    rw [show p ^ (2 * (δ + 1)) * n = p ^ 2 * (p ^ (2 * δ) * n) by
+      rw [Nat.mul_succ, pow_add]; ring]
+    rw [norm_descent a b ha hb p hs hleg _ (dvd_mul_of_dvd_left (dvd_pow_self p (by decide)) _),
+      coeff_expand_mul, ih]
+
+end
+
+/-- Let $a,b$ be positive integers, $p\ge5$ prime with $\left(\frac{-ab}{p}\right)=-1$,
+$r,s$ natural numbers with $a+b=3r+s$, and $c$ an integer. Write $u_n$ for the coefficient of
+$q^n$ in $f_a f_b$, with $f_k=\prod_{m\ge1}(1-q^{km})$. Suppose an integer sequence $F$ satisfies
+$F(8n+r)\equiv c u_n\pmod{2c}$ for all $n\ge0$. Then for all natural numbers $\delta,n$,
+writing $B(P)=((a+b)P-s)/3$,
+$$F(8p^{2\delta}n+B(p^{2\delta}))\equiv c u_n\pmod{2c},$$
+and for $1\le t\le p-1$,
+$$F(8p^{2\delta+2}n+8p^{2\delta+1}t+B(p^{2\delta+2}))\equiv0\pmod{2c}.$$
+Congruence modulo zero means equality.
+
+This extends the prime-power argument for `regularCubicOverlinedCount_three_prime_mod_twelve`
+in this module to the diagonal form $ax^2+by^2$. -/
+theorem count_from_norm (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) (p : ℕ) [Fact p.Prime]
+    (hp : 5 ≤ p) (hleg : legendreSym p (-(a * b : ℤ)) = -1)
+    (F : ℕ → ℤ) (r s : ℕ) (c : ℤ) (hrs : a + b = 3 * r + s)
+    (hbase : ∀ n, F (8 * n + r) ≡ c * coeff n (𝔣 a * 𝔣 b) [ZMOD c * 2]) (δ : ℕ) :
+    (∀ n : ℕ, F (8 * p ^ (2 * δ) * n + ((a + b) * p ^ (2 * δ) - s) / 3) ≡
+        c * coeff n (𝔣 a * 𝔣 b) [ZMOD c * 2]) ∧
+      ∀ n t : ℕ, 1 ≤ t → t ≤ p - 1 →
+        F (8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t +
+          ((a + b) * p ^ (2 * δ + 2) - s) / 3) ≡ 0 [ZMOD c * 2] := by
+  have prime : p.Prime := Fact.out
+  have hs : p ^ 2 ≡ 1 [MOD 24] := by
+    apply square_residue <;> intro h
+    · have := prime.eq_one_or_self_of_dvd 2 (Nat.dvd_of_mod_eq_zero h)
+      omega
+    · have := prime.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h)
+      omega
+  have shift (P : ℕ) (hP : P ≡ 1 [MOD 24]) :
+      ∃ j, ((a + b) * P - s) / 3 = 8 * j + r ∧ (a + b) * P = 24 * j + (a + b) := by
+    have he : P = 24 * (P / 24) + 1 := by
+      have : P % 24 = 1 := hP
+      omega
+    have h : (a + b) * P = 24 * ((a + b) * (P / 24)) + (a + b) := by
+      linear_combination (a + b) * he
+    exact ⟨(a + b) * (P / 24), by omega, h⟩
+  have transfer (k : ℕ) (v : ℤ) (hv : coeff (24 * k + (a + b))
+      (squareSeries a ha * squareSeries b hb) = (v : ZMod 2)) :
+      F (8 * k + r) ≡ c * v [ZMOD c * 2] := by
+    rw [norm_coeff] at hv
+    exact (hbase k).trans ((ZMod.intCast_eq_intCast_iff _ _ 2).mp hv).mul_left'
+  have hP : p ^ (2 * δ) ≡ 1 [MOD 24] := by simpa [pow_mul] using hs.pow δ
+  constructor
+  · intro n
+    obtain ⟨j, hj, he⟩ := shift _ hP
+    rw [hj, show 8 * p ^ (2 * δ) * n + (8 * j + r) = 8 * (p ^ (2 * δ) * n + j) + r by ring]
+    apply transfer
+    rw [show 24 * (p ^ (2 * δ) * n + j) + (a + b) = p ^ (2 * δ) * (24 * n + (a + b)) by
+      linear_combination -he, norm_iteration a b ha hb p hs hleg, norm_coeff]
+  · intro n t ht hlt
+    have hQ : p ^ (2 * δ + 2) ≡ 1 [MOD 24] := by simpa [pow_add] using hP.mul hs
+    obtain ⟨j, hj, he⟩ := shift _ hQ
+    let k := p ^ (2 * δ + 2) * n + p ^ (2 * δ + 1) * t + j
+    let m := p * (24 * n + (a + b)) + 24 * t
+    have hk : 24 * k + (a + b) = p ^ (2 * δ) * (p * m) := by
+      dsimp only [k, m]
+      rw [pow_add] at he
+      rw [pow_add, pow_add]
+      linear_combination -he
+    have hpm : ¬ p ^ 2 ∣ p * m := by
+      dsimp only [m]
+      rw [pow_two, Nat.mul_dvd_mul_iff_left prime.pos,
+        Nat.dvd_add_right (dvd_mul_right p _), prime.dvd_mul]
+      rintro (hd | hd)
+      · exact prime.not_dvd_one ((hs.dvd_iff hd).mp (dvd_pow_self p (by decide)))
+      · have := Nat.le_of_dvd ht hd
+        omega
+    rw [hj, show 8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t + (8 * j + r) =
+      8 * k + r by dsimp only [k]; ring]
+    refine (transfer k 0 ?_).trans (by simp)
+    rw [hk, norm_iteration a b ha hb p hs hleg,
+      norm_descent a b ha hb p hs hleg (p * m) (dvd_mul_right _ _),
+      coeff_expand_of_not_dvd _ _ _ hpm, Int.cast_zero]
+
+end RegularCubicOverlined
 
 /-- **Congruences modulo 12 for 3-regular cubic partitions with odd parts overlined.** Let
 $a_3(n)$ be the number of $3$-regular cubic partitions of $n$ with odd parts overlined, and let
@@ -615,78 +699,14 @@ public theorem regularCubicOverlinedCount_three_prime_mod_twelve (p : ℕ) [Fact
         regularCubicOverlinedCount 3 (8 * p ^ (2 * δ + 2) * n + 8 * p ^ (2 * δ + 1) * t +
           (10 * p ^ (2 * δ + 2) - 1) / 3) ≡ 0 [ZMOD 12]
     := by
-  have prime : p.Prime := Fact.out
-  have h2 : p % 2 ≠ 0 := by
-    intro h
-    have := prime.eq_one_or_self_of_dvd 2 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have h3 : p % 3 ≠ 0 := by
-    intro h
-    have := prime.eq_one_or_self_of_dvd 3 (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have hs := square_residue p h2 h3
-  have hP : p ^ (2 * δ) ≡ 1 [MOD 24] := by simpa [pow_mul] using hs.pow δ
-  have hQ : p ^ (2 * δ + 2) ≡ 1 [MOD 24] := by
-    rw [show 2 * δ + 2 = 2 * (δ + 1) by ring]
-    simpa [pow_mul] using hs.pow (δ + 1)
-  constructor
-  · intro n
-    let P := p ^ (2 * δ)
-    have hr : P % 24 = 1 := hP
-    have hB : 3 * ((10 * P - 1) / 3) + 1 = 10 * P := by omega
-    change regularCubicOverlinedCount 3 (8 * P * n + (10 * P - 1) / 3) ≡ _ [ZMOD 12]
-    apply count_from_norm _ (by
-      simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_self, zero_mul, Nat.zero_mod, zero_add]
-      omega)
-    have he : 3 * (8 * P * n + (10 * P - 1) / 3) + 1 = P * (24 * n + 10) := by
-      linear_combination hB
-    change coeff (3 * (8 * P * n + (10 * P - 1) / 3) + 1) normSeries = _
-    rw [he, norm_iteration p hp hs hleg δ, norm_coeff]
-  · intro n t ht hlt
-    let P := p ^ (2 * δ)
-    let Q := p ^ (2 * δ + 2)
-    let m := p * (24 * n + 10) + 24 * t
-    have hr : Q % 24 = 1 := hQ
-    have hB : 3 * ((10 * Q - 1) / 3) + 1 = 10 * Q := by omega
-    have hpow1 : p ^ (2 * δ + 1) = P * p := by simp [P, pow_add]
-    have hpow2 : Q = P * p ^ 2 := by simp [P, Q, pow_add]
-    have he : 3 * (8 * Q * n + 8 * p ^ (2 * δ + 1) * t + (10 * Q - 1) / 3) + 1 =
-        P * (p * m) := by
-      calc
-        _ = 24 * Q * n + 24 * p ^ (2 * δ + 1) * t + 10 * Q := by linear_combination hB
-        _ = P * (p * m) := by rw [hpow1, hpow2]; dsimp only [m]; ring
-    have h24 : ¬ p ∣ 24 := by
-      intro hd
-      have h := hs.of_dvd hd
-      change p ^ 2 % p = 1 % p at h
-      rw [Nat.mod_eq_zero_of_dvd (dvd_pow_self p (by decide)), Nat.mod_eq_of_lt (by omega)] at h
-      omega
-    have hm : ¬ p ∣ m := by
-      intro hm
-      have hbase : p ∣ p * (24 * n + 10) := dvd_mul_right _ _
-      have hprod : p ∣ 24 * t := by
-        simpa [m] using (Nat.dvd_sub hm hbase)
-      rcases prime.dvd_mul.mp hprod with h | h
-      · exact h24 h
-      · have := Nat.le_of_dvd (by omega : 0 < t) h
-        omega
-    have hpm : ¬ p ^ 2 ∣ p * m := by
-      intro h
-      obtain ⟨j, hj⟩ := h
-      have hp0 : 0 < p := prime.pos
-      have he : m = p * j := by
-        apply Nat.eq_of_mul_eq_mul_left hp0
-        linear_combination hj
-      exact hm ⟨j, he⟩
-    change regularCubicOverlinedCount 3
-      (8 * Q * n + 8 * p ^ (2 * δ + 1) * t + (10 * Q - 1) / 3) ≡ 0 [ZMOD 12]
-    apply count_from_norm _ (by
-      simp only [Nat.add_mod, Nat.mul_mod, Nat.mod_self, zero_mul, Nat.zero_mod, zero_add]
-      omega) 0
-    rw [he, norm_iteration p hp hs hleg δ,
-      norm_descent p hp hs hleg (p * m) (dvd_mul_right _ _),
-      coeff_expand_of_not_dvd _ _ _ hpm]
-    rfl
+  have h2 : ((2 : ℤ) : ZMod p) ≠ 0 := by
+    norm_cast
+    exact (ZMod.natCast_eq_zero_iff 2 p).not.mpr (Nat.not_dvd_of_pos_of_lt (by decide) (by omega))
+  have h : legendreSym p (-(4 * 6 : ℤ)) = -1 := by
+    rw [show -(4 * 6 : ℤ) = -6 * 2 ^ 2 by norm_num, legendreSym.mul, hleg,
+      legendreSym.sq_one' p h2, mul_one]
+  exact RegularCubicOverlined.count_from_norm 4 6 (by decide) (by decide) p hp h
+    (regularCubicOverlinedCount 3) 3 1 6 rfl RegularCubicOverlined.base_mod_twelve δ
 
 end
 

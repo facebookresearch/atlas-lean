@@ -50,4 +50,12 @@ example : regularCubicOverlinedCount 3 2019 ≡ 0 [ZMOD 12] ∧
     (by decide) thirteen_nonsquare 0).2
   exact ⟨h 1 1 (by decide) (by decide), h 1 12 (by decide) (by decide)⟩
 
+-- The scale 18 is coprime to 13 but does not divide 24. Its first term survives
+-- scaling by 13², while the square 3² fails the residue condition.
+open MetaMathlibExt.RegularCubicOverlined in
+example : coeff (13 ^ 2 * 18) (squareSeries 18 (by decide)) = 1 ∧
+    coeff (9 * 18) (squareSeries 18 (by decide)) = 0 := by
+  rw [scaled_squareSeries 13 (by decide) 18 (by decide) (by decide)]
+  norm_num [squareSeries_coeff]
+
 end MathlibExtTest.Combinatorics.Enumerative.Partition.RegularCubicOverlinedRegularCubicOverlinedCountThreePrimeModTwelve
