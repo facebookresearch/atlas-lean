@@ -17,10 +17,9 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 - [Identity theorem for agreement on a sequence](identity-theorem-for-agreement-on-a-sequence.md)
 - [Holomorphy and derivative of the principal logarithm on the slit plane](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-
-## Expansion
-
-Attach the real-part maximum argument for a nonconstant holomorphic function on a disc (Lebl, proof of Theorem 7.1.11, p. 170), continuity of holomorphic functions (Proposition 2.1.3, p. 27), and the product rule (Proposition 2.2.4(ii), p. 31).
+- [Maximum principle for the real part of a holomorphic function on a disc](maximum-real-part-on-a-disc.md)
+- [Holomorphic functions are continuous](../cauchy-riemann-equations/holomorphic-implies-continuous.md)
+- [Product rule for holomorphic functions](../../../calculus-in-normed-spaces/frechet-derivatives/product-rule-holomorphic.md)
 
 ## Sources
 
