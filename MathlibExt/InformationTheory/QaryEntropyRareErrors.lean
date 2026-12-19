@@ -45,8 +45,8 @@ base-$q$ entropy to $p\log_q(1/p)$ tends to one as $p$ tends to zero through pos
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Proposition 3.3.8, p. 66, for the order estimate; the ratio
-limit is proved here. -/
+version of August 26, 2025, §3.3, Proposition 3.3.8, p. 66, for the order estimate, and the
+bounds (3.32)–(3.33) in its proof, p. 67, which give the ratio limit. -/
 public theorem tendsto_normalized_qaryEntropy_div_rare_term {q : ℕ} (hq : 2 ≤ q) :
     Tendsto (fun p : ℝ ↦ (qaryEntropy q p / log q) / (p * log (1 / p) / log q))
       (𝓝[>] 0) (𝓝 1) := by
