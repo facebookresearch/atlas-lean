@@ -1,8 +1,6 @@
 # The metric Cauchy criterion
 
-For a net $u$ in a pseudometric space, indexed by a nonempty join semilattice, the net is Cauchy if and only if for each $\varepsilon>0$ there is an index $N$ such that $d(u_m,u_n)<\varepsilon$ whenever $m,n\ge N$.
-
-For a sequence $u$ in a normed field, this Cauchy condition is equivalent to the following norm test: for each $\varepsilon>0$ there is $i$ such that $\lVert u_j-u_i\rVert<\varepsilon$ for every $j\ge i$.
+Let $(X,d)$ be a pseudometric space, let $I$ be a nonempty partially ordered index set in which every pair has a least upper bound, and let $u:I\to X$ be a net. Then the net is Cauchy if and only if for each $\varepsilon>0$ there is an index $N$ such that $d(u_m,u_n)<\varepsilon$ whenever $m,n\ge N$.
 
 ## Idea
 

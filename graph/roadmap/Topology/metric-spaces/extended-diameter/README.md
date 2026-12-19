@@ -1,6 +1,6 @@
 # Extended diameter
 
-Given any extended distance on $X$, the diameter of $S\subseteq X$ is the supremum in $[0,\infty]$ of all $d(x,y)$ with $x,y\in S$. The empty supremum is zero. The definition needs no triangle inequality.
+Given a type $X$ and a function $d:X\times X\to[0,\infty]$, the diameter of $S\subseteq X$ is the supremum in $[0,\infty]$ of all $d(x,y)$ with $x,y\in S$. The empty supremum is zero. The definition needs no triangle inequality.
 
 ## Idea
 

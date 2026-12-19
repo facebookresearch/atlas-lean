@@ -1,6 +1,6 @@
 # The polygon inequality for a chain of points
 
-In a topological space with a weak extended pseudometric $d$, take any sequence $x_n$ and natural numbers $m\le n$. Then $d(x_m,x_n)\le\sum_{i=m}^{n-1}d(x_i,x_{i+1})$, using extended nonnegative distances and the empty sum when $m=n$.
+Let $d:X\times X\to[0,\infty]$ vanish on the diagonal, be symmetric and satisfy the triangle inequality. Take any sequence $(x_n)$ in $X$ and natural numbers $m\le n$. Then $d(x_m,x_n)\le\sum_{i=m}^{n-1}d(x_i,x_{i+1})$, using extended nonnegative distances and the empty sum when $m=n$.
 
 ## Idea
 

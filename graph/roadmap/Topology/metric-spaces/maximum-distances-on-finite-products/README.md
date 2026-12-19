@@ -1,6 +1,6 @@
 # Maximum distances on finite products
 
-Let $(X_i)_{i\in I}$ be a family with extended distance functions indexed by a finite type. The extended distance between tuples $f,g$ in the product is the maximum of the coordinate distances $d_i(f(i),g(i))$, using zero when $I$ is empty.
+Let $I$ be a finite index type. For each $i\in I$, let $X_i$ be a type equipped with a function $d_i:X_i\times X_i\to[0,\infty]$. The extended distance between tuples $f,g$ in the product is the maximum of the coordinate distances $d_i(f(i),g(i))$, using zero when $I$ is empty.
 
 ## Idea
 
