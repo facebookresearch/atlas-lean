@@ -9,8 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Neuroscience.NeuronalLeastAction
-public import WantedExt.Analysis.EulerLagrangeWanted
-import all WantedExt.Analysis.EulerLagrangeWanted
+public import MathlibExt.Analysis.Calculus.EulerLagrange
 public import Mathlib
 
 @[expose] public section
@@ -109,7 +108,7 @@ The trajectories, input, targets and transfer function are `C²`, and discounted
 integrals exist. These regularity assumptions justify the derivatives and finite-interval
 first variations. The scalar specialization uses `IsVariationalExtremum`,
 `lagrangianPartialX` and `lagrangianPartialV` from the Euler–Lagrange prerequisite,
-and records its equation witness through `❰euler_lagrange_equation❱`.
+and records its equation witness through `euler_lagrange_equation`.
 
 For any finite reference time `t₀`, the integration constant is `g(t₀)` and the gradient,
 which equals the error-recursion residual, decays exponentially. Initialization at negative
@@ -144,7 +143,7 @@ public theorem_wanted neuronal_least_action_dynamics {n m : ℕ} (M : Network n 
       ∃ hEquation : ∀ t ∈ Set.Ioo a b,
         lagrangianPartialX (coordinateLagrangian M u i) (fun s => z s i) t =
           deriv (lagrangianPartialV (coordinateLagrangian M u i) (fun s => z s i)) t,
-      hEquation = ❰euler_lagrange_equation❱ (coordinateLagrangian M u i)
+      hEquation = euler_lagrange_equation (coordinateLagrangian M u i)
         (fun t => z t i) hab hL (hCoordinates i) hExt) ∧
     (∀ t i,
       lagrangianPartialX (coordinateLagrangian M u i) (fun s => z s i) t =
