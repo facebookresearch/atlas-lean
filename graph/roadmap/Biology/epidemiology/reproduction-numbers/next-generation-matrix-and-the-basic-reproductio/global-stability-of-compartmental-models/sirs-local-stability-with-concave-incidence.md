@@ -26,11 +26,11 @@ Then:
 - [Routh–Hurwitz: a real 2 × 2 matrix is Hurwitz iff tr M < 0 < det M](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-hurwitz-iff-trace-neg-and-det-pos.md), for the passage in Theorem 3.4(i), p. 118, from those inequalities to negative real parts of the eigenvalues.
 - [Lyapunov's indirect method on ℝ × ℝ](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-locally-exponentially-stable-of-has-f.md), for the passage from a Hurwitz Jacobian to asymptotic stability.
 - Theorem 3.4(ii), p. 118: the disease-free eigenvalues and the stable-node conclusion for $R_0<1$.
+- [Jacobian determinant and trace at a SIRS endemic equilibrium](sirs-endemic-jacobian-determinant-and-trace.md).
 
 ## Expansion
 
 - Resolve the parameter conventions named in the model definition, including those used in the strict Jacobian and eigenvalue inequalities.
-- Provide a dependency page for the model-specific Jacobian determinant and trace inequalities.
 - Complete the proof obligations inherited from Lemmas 3.1 and 3.3.
 - Account for the source's asymptotic-stability claim at $R_0=1$. Its displayed disease-free eigenvalue $(R_0-1)(\delta+\mu)$ is zero there; the strict-threshold linearization argument does not settle this case. Preserve the stated $R_0\le1$ threshold.
 
