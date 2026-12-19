@@ -15,13 +15,13 @@ Then $P$ is jointly $C^\infty$ on $\mathbb R\times(\mathbb R^n\setminus\{0\})$. 
 ## Depends on
 
 - [Fundamental solution of the heat equation](../heat-kernel.md): for $t>0$ use $\Phi(t/2,z)$. The values at nonpositive times are prescribed separately.
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): use every finite order on the indicated open set.
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): use every finite order on the indicated open set.
 
 ## Proof depends on
 
-- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the single term $s^N/N!$ bounds $e^s$ from below for $s>0$. Take $s=c/t$ with $c>0$ on a neighbourhood separated from the pole.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): at a point $(0,z)$ with $z\ne0$, test the zero linear map against the remainder for each extended derivative.
-- [The derivative criterion for one more order on an open set](../../../calculus-in-normed-spaces/smooth-maps/derivative-criterion-on-an-open-set.md): pass from differentiability and regularity of the derivative to the next order.
+- [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the single term $s^N/N!$ bounds $e^s$ from below for $s>0$. Take $s=c/t$ with $c>0$ on a neighbourhood separated from the pole.
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): at a point $(0,z)$ with $z\ne0$, test the zero linear map against the remainder for each extended derivative.
+- [The derivative criterion for one more order on an open set](../../../../calculus-in-normed-spaces/smooth-maps/derivative-criterion-on-an-open-set.md): pass from differentiability and regularity of the derivative to the next order.
 
 ## Sources
 
