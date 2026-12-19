@@ -22,3 +22,6 @@ Two-, three- and four-square theorems, Jacobi-type counts, Gaussian and Hurwitz 
 - [Two-square representations of a square](representation-number-two-square-arg.md)
 - [Integers represented by a square plus twice a square](sq-add-two-mul-sq-rep-iff.md)
 - [A continued-fraction convergent giving a two-square representation of a prime](two-squares-via-convergent.md)
+
+- [The prime-factor criterion for two squares](the-prime-factor-criterion-for-two-squares/README.md)
+- [Euler’s four-square product identity](euler-s-four-square-product-identity/README.md)
