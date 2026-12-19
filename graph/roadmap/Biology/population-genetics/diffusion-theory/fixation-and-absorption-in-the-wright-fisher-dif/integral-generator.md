@@ -12,6 +12,6 @@ $$
 = \int_\Omega f(X_t)\, d\mu - \int_\Omega f(X_0)\, d\mu,
 $$
 
-where $L_\sigma$ is the [backward generator](../wright-fisher-diffusion/generator.md). When $\mu$ is a
+where $L_\sigma$ is the [backward generator](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator.md). When $\mu$ is a
 probability measure, this says $\mathbb{E}\bigl[\int_0^t (L_\sigma f)(X_s)\, ds\bigr] =
 \mathbb{E}[f(X_t)] - \mathbb{E}[f(X_0)]$.
