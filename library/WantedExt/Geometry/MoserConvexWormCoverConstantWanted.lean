@@ -44,7 +44,6 @@ open MeasureTheory Set
 
 namespace MoserConvexWormCoverConstant
 
-
 /-- **Statement of Gerriets' upper bound $0.3214$ for convex worm covers.** The proposition that
 Moser's convex worm cover constant, the infimum of the areas of convex planar sets containing a
 rotated and translated copy of every planar curve of length $1$, is at most $0.3214$.
@@ -230,20 +229,12 @@ theorem nonconvexUpperBoundPloymaklamWichiramala2018_of_cover
     nonconvexUpperBoundPloymaklamWichiramala2018 :=
   nonconvexUpperBound_of_cover (by norm_num) h
 
-
 /-- **Gerriets' upper bound for the convex worm cover constant.** Moser's convex worm cover
 constant, the infimum of the areas of convex planar sets containing a rotated and translated copy
 of every planar curve of length $1$, is at most $0.3214$.
 
 Source: Optimization Problems, constant 13a, closed claim `upperBoundGerriets1972`. -/
 theorem_wanted upperBoundGerriets1972_holds : upperBoundGerriets1972
-
-/-- **Gerriets–Poole upper bound for the convex worm cover constant.** Moser's convex worm cover
-constant, the infimum of the areas of convex planar sets containing a rotated and translated copy
-of every planar curve of length $1$, is at most $0.2861$.
-
-Source: Optimization Problems, constant 13a, closed claim `upperBoundGerrietsPoole1974`. -/
-theorem_wanted upperBoundGerrietsPoole1974_holds : upperBoundGerrietsPoole1974
 
 /-- **Norwood–Poole–Laidacker upper bound for the convex worm cover constant.** Moser's convex
 worm cover constant, the infimum of the areas of convex planar sets containing a rotated and
