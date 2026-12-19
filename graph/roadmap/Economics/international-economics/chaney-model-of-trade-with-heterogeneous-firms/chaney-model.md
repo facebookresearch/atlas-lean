@@ -10,11 +10,13 @@ $$U = q_0^{\mu_0} \prod_{h=1}^{H} \Bigl(\int_{\Omega_h} q_h(\omega)^{(\sigma_h -
 - There is no free entry: the mass of potential entrants of each sector in country $n$ is proportional to $w_n L_n$. Each worker of $n$ owns $w_n$ shares of a global fund that collects all firms' profits and pays them out as dividends in units of the numeraire, so that country $j$'s income is $Y_j = w_j L_j (1 + \pi)$, with $\pi$ the dividend per share; $Y = \sum_k Y_k$ is world output.
 - Trade barriers are high enough that the productivity threshold of every pair of countries exceeds $1$: in each sector some firms of every country do not export to any given destination.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 No page: the statement is self-contained.
 
-## Proof depends on
+Proof prerequisites:
 
 No page: a definition has no proof.
 
