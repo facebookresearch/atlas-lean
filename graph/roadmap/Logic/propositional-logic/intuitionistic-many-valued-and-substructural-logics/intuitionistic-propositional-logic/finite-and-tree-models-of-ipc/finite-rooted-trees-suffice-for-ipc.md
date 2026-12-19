@@ -15,7 +15,7 @@ Let $\varphi$ be a formula built from propositional variables with $\wedge$, $\v
 ## Proof depends on
 
 - [Kripke soundness of intuitionistic propositional logic](../kripke-soundness-of-ipc.md)
-- [Finite model property of intuitionistic propositional logic](finite-model-property-of-ipc.md)
+- [Finite model property of intuitionistic propositional logic](ipc-has-the-finite-model-property.md)
 - [Forcing is unchanged in generated submodels](generated-submodels-preserve-forcing.md)
 - [P-morphisms of Kripke models preserve forcing](p-morphisms-preserve-forcing.md)
 
