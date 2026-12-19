@@ -16,5 +16,5 @@ Archimedean ordered groups and fields, Archimedean classes and the Hahn embeddin
 - [The interval test for the integer floor](the-interval-test-for-the-integer-floor/README.md)
 - [The isomorphism between complete ordered fields](the-isomorphism-between-complete-ordered-fields/README.md)
 - [The standard part from an upper real cut](the-standard-part-from-an-upper-real-cut/README.md)
-- [Uniqueness of maps to an Archimedean ordered field](uniqueness-of-maps-to-an-archimedean-ordered-fie/README.md)
+- [Uniqueness of maps to Archimedean fields](uniqueness-of-maps-to-archimedean-fields/README.md)
 - [Natural-valued floor and ceiling](natural-valued-floor-and-ceiling/README.md)

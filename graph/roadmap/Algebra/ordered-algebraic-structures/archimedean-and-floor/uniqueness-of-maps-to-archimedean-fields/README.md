@@ -1,4 +1,4 @@
-# Uniqueness of maps to an Archimedean ordered field
+# Uniqueness of maps to Archimedean fields
 
 There is at most one order-preserving ring homomorphism from a field equipped with a linear order to a strictly ordered Archimedean field with linear order.
 
@@ -8,7 +8,7 @@ Order-preserving ring maps agree on the rationals. The Archimedean target leaves
 
 ## Statements
 
-- [Uniqueness of maps to an Archimedean ordered field](statement.md) — `OrderRingHom.subsingleton`.
+- [Uniqueness of maps to Archimedean fields](statement.md) — `OrderRingHom.subsingleton`.
 
 ## In Mathlib
 
