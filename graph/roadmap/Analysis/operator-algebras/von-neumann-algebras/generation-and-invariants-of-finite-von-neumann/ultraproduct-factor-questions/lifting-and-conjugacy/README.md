@@ -12,3 +12,7 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Hilbert–Schmidt stability of a countable group](hilbert-schmidt-stability-of-a-countable-group.md)
 - [Hilbert–Schmidt stability of chordal right-angled Artin groups](hilbert-schmidt-stability-of-chordal-right-angled-artin-groups.md)
 - [An induced square obstructs Hilbert–Schmidt stability of a right-angled Artin group](induced-square-obstruction-to-hilbert-schmidt-stability.md)
+- [Closedness of liftable tuples](closedness-of-liftable-tuples.md)
+- [Orthogonal lifts of finite-dimensional subalgebras](orthogonal-lifts-of-finite-dimensional-subalgebras.md)
+- [Orthogonal finite-dimensional lifts of amenable subalgebras](orthogonal-finite-dimensional-lifts-of-amenable-subalgebras.md)
+- [Finite-spectrum lifts of independent unitaries](finite-spectrum-lifts-of-independent-unitaries.md)
