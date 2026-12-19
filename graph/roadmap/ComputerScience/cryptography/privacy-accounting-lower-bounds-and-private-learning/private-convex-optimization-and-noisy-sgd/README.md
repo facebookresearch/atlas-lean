@@ -2,8 +2,7 @@
 
 - [Excess Empirical Risk](excess-empirical-risk.md)
 - [Excess Population Risk](excess-population-risk.md)
-- [Private ERM and DP-SCO setup](private-erm-and-sco-setup.md)
-- [Private empirical risk minimization and private stochastic convex optimization](private-erm-and-sco.md)
+- [Private ERM and DP-SCO setup](private-erm-and-sco.md)
 - [Differentially private stochastic gradient descent](dp-sgd.md)
 - [Optimal excess empirical risk for private convex empirical risk minimization](private-erm-optimal-rates.md)
 - [Private stochastic convex optimization has the non-private rate in the common regime](dp-sco-optimal-rate.md)
