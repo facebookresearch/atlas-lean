@@ -18,6 +18,8 @@ import Mathlib.Tactic.FieldSimp
 
 ## References
 
+* A. Sutherland, *18.783 Elliptic Curves*, Fall 2025, Lecture 21, Lemma 21.8 and
+  Corollary 21.9 (not read; unverified).
 * A. Sutherland, *18.783 Elliptic Curves*, Fall 2025, Lecture 22, proof of Theorem 22.5.
 -/
 
@@ -93,7 +95,7 @@ Let $p$ be prime. The number of one-dimensional $\mathbb F_p$-subspaces of $\mat
 that are stable under $(x,y)\mapsto(-y,x)$ is $1$ if $p=2$, $2$ if $p\equiv1\pmod4$, and $0$
 otherwise.
 
-Source: derived here; motivated by the case $D=-4$ of the count of index-$\ell$ sublattices in the proof of Theorem 22.5 of A. Sutherland, [*18.783 Elliptic Curves*, Lecture 22](https://math.mit.edu/classes/18.783/2025/LectureNotes22.pdf), Fall 2025, p. 3. -/
+Source: the case $D=-4$ of Lemma 21.8 and Corollary 21.9 of A. Sutherland, *18.783 Elliptic Curves*, Lecture 21, Fall 2025, p. 6 (not read; unverified), written in the coordinates $\mathbb Z[i]/p\mathbb Z[i]\cong\mathbb F_p^2$; used in the proof of Theorem 22.5 of A. Sutherland, [*18.783 Elliptic Curves*, Lecture 22](https://math.mit.edu/classes/18.783/2025/LectureNotes22.pdf), Fall 2025, p. 3. -/
 public theorem card_quarterTurn_stable_lines_zmod (p : ℕ) [hp : Fact p.Prime] :
     Nat.card {L : Submodule (ZMod p) (ZMod p × ZMod p) // Module.finrank (ZMod p) L = 1 ∧
       ∀ v ∈ L, (-v.2, v.1) ∈ L} = if p = 2 then 1 else if p % 4 = 1 then 2 else 0 := by
