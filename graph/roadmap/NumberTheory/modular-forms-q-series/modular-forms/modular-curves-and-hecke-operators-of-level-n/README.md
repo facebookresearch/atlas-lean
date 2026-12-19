@@ -13,3 +13,4 @@ The congruence subgroups $\Gamma_0(N)$ and $\Gamma_1(N)$, cusp forms, the modula
 - [Hecke operators are adjoint under the period pairing](hecke-operators-and-the-period-pairing.md)
 - [The symbol $(1 + p - T_p)\{\alpha, \infty\}$ is integral](one-plus-p-minus-tp-of-a-cusp-symbol.md)
 - [The Manin–Drinfeld theorem for $X_0(N)$](manin-drinfeld-theorem-for-x0-n.md)
+- [Shimura's double-coset correspondence between modular curves](shimura-double-coset-correspondence.md)

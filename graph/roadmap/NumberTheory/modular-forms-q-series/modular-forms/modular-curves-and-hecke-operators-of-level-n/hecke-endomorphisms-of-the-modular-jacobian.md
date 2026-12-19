@@ -40,6 +40,7 @@ identity.
 - [Pushforward on Jacobians](../../../../AlgebraicGeometry/algebraic-curves/jacobians-of-compact-riemann-surfaces/pushforward.md)
 - [Hecke operators $T_n$ on weight-two cusp forms for a group of level $N$](hecke-operators-of-level-n-steps/hecke-operators-of-level-n.md), for the double cosets $\Gamma \beta \Gamma$
 - [Homomorphisms of abelian schemes and commutativity](../../../../AlgebraicGeometry/abelian-varieties/homomorphisms-of-abelian-schemes.md), for endomorphisms of $J$
+- [Shimura's double-coset correspondence between modular curves](shimura-double-coset-correspondence.md)
 
 ## Proof depends on
 
@@ -47,19 +48,8 @@ This node has no prerequisites.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- the compact Riemann surface $\mathfrak{H}^*/\Gamma'$ of a finite-index subgroup $\Gamma'$ of
-  $\mathrm{SL}_2(\mathbb{Z})$ and the holomorphic maps $\pi_1$, $\pi_2$, with the finiteness of
-  $\Gamma_\alpha$ in $\Gamma$;
-- the identification of $J(\mathbb{C})$, for the standard model of $X_\Gamma$, with the Jacobian of
-  $\mathfrak{H}^*/\Gamma$, through which an endomorphism of the complex Jacobian is an endomorphism of
-  $J_{\mathbb{C}}$;
-- Weil's homomorphism of Jacobians attached to a correspondence, and its agreement with
-  $(\pi_2)_* \circ \pi_1^*$;
-- the rationality of the $\{\Gamma \alpha \Gamma\}$ over $\mathbb{Q}$ for the standard model, which
-  makes each $\xi_n$ an endomorphism of $J$ over $\mathbb{Q}$ and which Shimura (1973) uses in the
-  proof of Theorem 1 (p. 526) without a locator.
+The correspondence used here is the equal-group case of [Shimura's double-coset correspondence between modular curves](shimura-double-coset-correspondence.md). The remaining steps are to establish the finite index of $\Gamma_\alpha$ and construct the two holomorphic maps on the compactified quotients; identify the complex Jacobian of the standard model with the analytic Jacobian; verify that Weil's correspondence homomorphism agrees with pullback followed by pushforward; and justify descent of the resulting Hecke endomorphisms to $\mathbb{Q}$.
 
 ## Sources
 
