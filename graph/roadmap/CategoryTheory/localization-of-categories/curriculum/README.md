@@ -59,7 +59,7 @@ A *localizer* is a category with a class of morphisms. A morphism of localizers 
 - Monoidal structure: when $W$ is compatible with the tensor product, the localization inherits a monoidal structure, [CategoryTheory.Localization.Monoidal.toMonoidalCategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/Monoidal/Basic.lean#L100 "CategoryTheory.Localization.Monoidal.toMonoidalCategory").
 - Triangulated structure (Verdier localization) is in [the triangulated-categories guide](../../triangulated-categories/curriculum/README.md).
 
-Further developments in this wiki: [Original Equivalence](../../not-yet-classified/original-equivalence/README.md), [Original Bifibrant Comparison](../../not-yet-classified/original-bifibrant-comparison/README.md) and [Parametrized Hom Extension](../../not-yet-classified/parametrized-hom-extension/README.md).
+Further developments in this wiki: [Original Equivalence](../original-equivalence/README.md), [Original Bifibrant Comparison](../original-bifibrant-comparison/README.md) and [Parametrized Hom Extension](../parametrized-hom-extension/README.md).
 
 ## Scope boundaries
 
