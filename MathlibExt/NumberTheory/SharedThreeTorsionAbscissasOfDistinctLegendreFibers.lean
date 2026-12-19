@@ -527,13 +527,15 @@ private lemma ex23 :
   by unfold fixes den; decide +kernel
 
 /--
-**Shared three-torsion abscissas on two Legendre fibers.** Let $E_t:y^2=x(x-1)(x-t)$ for
-$t\notin\{0,1\}$. Its duplication map on the projective line is
-$f_t(x)=(x^2-t)^2/(4x(x-1)(x-t))$. The finite fixed points over an algebraic closure are the
-abscissas of nonzero three-torsion. For distinct smooth parameters $s,t$ in characteristic
-zero or a prime greater than five, a finite $x$ is fixed by both maps exactly when
+**Shared three-torsion abscissas on two Legendre fibers.** Let $K$ be an algebraically closed
+field in which $2\ne0$ and $3\ne0$. For $t\in K$ let $E_t:y^2=x(x-1)(x-t)$ and let
+$f_t(x)=(x^2-t)^2/(4x(x-1)(x-t))$ be its duplication map on abscissas. Call $x\in K$ a finite
+fixed point of $f_t$ when $4x(x-1)(x-t)\ne0$ and $f_t(x)=x$. For every $t\in K$, including the
+singular cubics $t=0,1$, the finite fixed points of $f_t$ are exactly the abscissas of the
+nonsingular affine points $P$ of $E_t$ with $3P=0$. For distinct parameters
+$s,t\in K\setminus\{0,1\}$, an $x\in K$ is a finite fixed point of both maps exactly when
 $$s+t=6x^2-4x^3,\qquad st=4x^3-3x^4.$$
-Over an algebraic closure at most two abscissas are shared. The unique unordered pair with
+In $K$ at most two abscissas are shared. The unique unordered pair $\{s,t\}$ with
 two is $\{(1+\sqrt2)/2,(1-\sqrt2)/2\}$, and its abscissas are $(1\pm\sqrt3)/2$.
 
 For a prime $p\ge7$, count unordered pairs in $\mathbf F_p\setminus\{0,1\}$ with distinct
