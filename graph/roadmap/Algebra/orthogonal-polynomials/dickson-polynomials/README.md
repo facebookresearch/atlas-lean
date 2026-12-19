@@ -26,6 +26,14 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [Iterating a power map on a monoid](iterated-power-map.md)
 - [Frobenius powers from multiplying a Dickson index](prime-power-index-and-iterated-composition.md)
 
+## Inverse pairs over finite fields
+
+- [Inverse-pair images of roots of unity](inverse-pair-images.md)
+- [When two inverse pairs have the same sum](inverse-pair-fibres.md)
+- [Intersections of inverse-pair images](inverse-pair-intersection.md)
+- [Inclusion of inverse-pair images detects divisibility](inverse-pair-inclusion.md)
+- [Two inverse-pair images cover the finite field](inverse-pair-cover.md)
+
 ## Applications over fields
 
 - [The value set of a first-kind Dickson polynomial at parameter one](image-at-parameter-one.md)
