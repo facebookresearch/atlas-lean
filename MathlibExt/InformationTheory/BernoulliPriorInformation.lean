@@ -58,7 +58,10 @@ is $1/(6n)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part II, Exercise II.16(b), p. 269, asks to compute the empirical
-estimator's Bayes risk. The predictive masses are proved here. Part (a) of the exercise, that
+estimator's Bayes risk. Remark 13.5, eq. (13.30), p. 254, gives the mass $1/(\binom nw(n+1))$
+of a word with $w$ ones under the uniform prior; summing over the $\binom nk$ words with $k$ ones
+gives the uniform count mass $1/(n+1)$, the normalization of the matching assignment (13.7),
+pp. 246–247 (not read; unverified). Part (a) of the exercise, that
 counting ones preserves the information about the parameter, is not formalized here, and no
 asymptotic minimax redundancy conclusion is asserted.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
