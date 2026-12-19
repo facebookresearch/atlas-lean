@@ -15,8 +15,9 @@ $$
 
 The complex comparison in degree two is only up to sign. The image of $\mu$
 generates $\widetilde{KO}^0(S^4)$, and $\varphi_8(\lambda)$
-is the real Bott generator of $\widetilde{KO}^0(S^8)$ whose complexification
-is $x^4$. Products on the sphere side are reduced external products.
+is the real Bott generator of $\widetilde{KO}^0(S^8)$ in Hu's convention,
+using the positive volume module in degree eight. Products on the sphere
+side are reduced external products.
 
 ## Depends on
 
@@ -35,10 +36,11 @@ is $x^4$. Products on the sphere side are reduced external products.
 
 Separate the two Hopf line calculations from compatibility with complexification.
 For degree four use the square of the real generator, without fixing its sign.
-For degree eight use the normalization by the fourth power of the complex class.
+For degree eight identify the difference class of the positive volume module with the Bott class.
 
 ## Sources
 
 - B. R. Williams, [*The ABS construction*](https://brianrwilliams.github.io/ma726/notes/abs.pdf), MA726, Spring 2025, §4.1, (31)–(32), p. 9, for the complex generator.
-- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, Theorem 2.33, p. 13, Proposition 2.35 in degree eight, p. 14, and the proof of Theorem 4.23, pp. 25–26, for the real generators and the comparison by complexification.
+- Y. Kewang, [*Clifford Algebras and Bott Periodicity*](https://math.uchicago.edu/~may/REU2021/REUPapers/Kewang.pdf), University of Chicago REU, 14 October 2022, Theorem 2.33, p. 13, for the real square, and the proof of Theorem 4.23, p. 26, for the degree-one Hopf line.
+- J. Hu, [*Invariants of Real Vector Bundles*](https://www.math.stonybrook.edu/alumni/2023-Jiahao-Hu.pdf), PhD dissertation, Stony Brook University, December 2023 (accepted by the Graduate School, p. ii), §3.6.2, pp. 31–32, §3.7.1, pp. 33–34, and the paragraph before Theorem 6.1, p. 69, for the difference class and the degree-eight Bott generator.
 - M. Karoubi, [*K-teorija. Vvedenie*](https://webusers.imj-prg.fr/%7Emax.karoubi/Publications/26bis.pdf), Mir (1981), Theorem III.5.19, pp. 184–186, for the coefficient maps.
