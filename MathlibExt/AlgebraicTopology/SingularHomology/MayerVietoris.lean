@@ -198,6 +198,26 @@ theorem singularMayerVietoris_exact (n : ℕ) :
   exact (AddCommGrpCat.epi_iff_surjective _).mp
     (@epi_of_epi _ _ _ _ _ (piecesIso G U 0).hom (second G U 0) hcomp)
 
+/-- **The singular Mayer–Vietoris exact sequence for an open cover.** Let $X=A\cup B$ with
+$A,B$ open, and let $G$ be an abelian group. For each $n\ge0$ the six terms of the sequence
+from $H_{n+1}(A\cap B;G)$ through $H_n(X;G)$, with connecting map
+`singularMayerVietorisBoundary`, are exact at the four interior terms. In each degree the
+first arrow is $(i_*,-j_*)$ from the intersection to the direct sum and the second is the sum
+of the two inclusions into $X$. In degree zero this last map is onto.
+
+Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §2.2, pp. 149–150 (Mayer–Vietoris), pp. 153–154 (coefficients). -/
+theorem singularMayerVietoris_exact_of_isOpen {X : TopCat.{u}} {A B : Set X} (hA : IsOpen A)
+    (hB : IsOpen B) (hAB : A ∪ B = Set.univ) (n : ℕ) :
+    let U : OrderedTwoSetCover.{u} := ⟨X, A, B, by rw [hA.interior_eq, hB.interior_eq, hAB]⟩
+    let Hk := fun k : ℕ => (singularHomologyFunctor.{u} AddCommGrpCat.{u} k).obj G
+    let a := fun k => biprod.lift ((Hk k).map (interToLeft.app U))
+      (-((Hk k).map (interToRight.app U)))
+    let b := fun k => biprod.desc ((Hk k).map (leftToSpace.app U)) ((Hk k).map (rightToSpace.app U))
+    (ComposableArrows.mk₅ (a (n + 1)) (b (n + 1)) (singularMayerVietorisBoundary G U n)
+      (a n) (b n)).Exact ∧ Function.Surjective (b 0) :=
+  singularMayerVietoris_exact G _ n
+
 private def squareMap {D : Type*} [Category D] [Abelian D]
     {I A B X I' A' B' X' : D} {i : I ⟶ A} {j : I ⟶ B} {l : A ⟶ X} {r : B ⟶ X}
     {i' : I' ⟶ A'} {j' : I' ⟶ B'} {l' : A' ⟶ X'} {r' : B' ⟶ X'}
