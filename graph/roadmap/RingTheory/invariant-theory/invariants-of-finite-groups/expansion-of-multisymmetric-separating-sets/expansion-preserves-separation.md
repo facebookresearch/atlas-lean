@@ -1,6 +1,6 @@
 # Expanding multisymmetric invariants preserves separation
 
-Let $K$ be any field, let $n\ge 1$, and set $V=K^n$. On $V^m$ the symmetric group $S_n$ acts by applying the **same** permutation of the $n$ coordinates to each of the $m$ vectors. Write $x_i^{(j)}$ for coordinate $i$ of vector $j$. The multisymmetric polynomials form the invariant ring $K[V^m]^{S_n}$ in these $nm$ variables.
+Let $K$ be any field, let $n\ge 1$, and set $V=K^n$. On $V^m$ the symmetric group $S_n$ acts by applying the **same** permutation of the $n$ coordinates to each of the $m$ vectors. Write $x_i^{(j)}$ for coordinate $i$ of vector $j$. The polynomials in these $nm$ variables fixed by this action are called multisymmetric; they make up $K[V^m]^{S_n}$.
 
 Call a subset of this invariant ring *separating* if every pair of points of $V^m$ distinguished by an invariant is distinguished by an element of the subset. For this finite group, this means distinguishing any two $K$-points in distinct orbits.
 
