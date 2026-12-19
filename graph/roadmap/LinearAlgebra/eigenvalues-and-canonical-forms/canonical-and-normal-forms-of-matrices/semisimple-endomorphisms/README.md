@@ -12,4 +12,4 @@ An $R[X]$-submodule is an $f$-invariant submodule. A direct-sum decomposition in
 
 ## In Mathlib
 
-- [Collapse of generalized eigenspaces under finite semisimplicity (`Module.End.IsFinitelySemisimple.genEigenspace_eq_eigenspace`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Eigenspace/Semisimple.lean#L62 "Module.End.IsFinitelySemisimple.genEigenspace_eq_eigenspace").
+- [`Module.End.IsFinitelySemisimple.genEigenspace_eq_eigenspace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Eigenspace/Semisimple.lean#L62 "Module.End.IsFinitelySemisimple.genEigenspace_eq_eigenspace"): collapse of generalized eigenspaces under finite semisimplicity.

@@ -12,5 +12,5 @@ For a second basis the same array is a change-of-basis matrix. For a dependent f
 
 ## In Mathlib
 
-- [Transposing the coordinate matrix for the dual map (`LinearMap.toMatrix_transpose`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Dual.lean#L32 "LinearMap.toMatrix_transpose").
-- [The bilinear matrix–column action underlying coordinate formulas (`Matrix.mulVecBilin`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/ToLin.lean#L112 "Matrix.mulVecBilin").
+- [`LinearMap.toMatrix_transpose`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Dual.lean#L32 "LinearMap.toMatrix_transpose"): transposing the coordinate matrix for the dual map.
+- [`Matrix.mulVecBilin`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/ToLin.lean#L112 "Matrix.mulVecBilin"): the bilinear matrix–column action underlying coordinate formulas.
