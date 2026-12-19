@@ -13,10 +13,11 @@ Let $R$ be a commutative local ring. Suppose $I=(a_1,\ldots,a_k)$ needs at least
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Unit determinant of the local generator replacement matrix](unit-determinant-of-local-generator-replacement-matrix.md)
 
 ## Expansion
 
-Use minimality of the generating list to control the coefficient matrix modulo the maximal ideal. Its determinant is a unit by the permutation expansion, and the Cramer/adjugate identity is needed to get each of the first generators back into $J$.
+From $J+(a_k)=I$, write each $a_i$ with $i<k$ as a multiple of $a_k$ plus an element of $J$. Express those elements of $J$ in the first $k-1$ generators to obtain a coefficient matrix $M$. The coefficient congruences and determinant expansion show that $\det(M)$ is a unit. The remaining step is to spell out the Cramer identity expressing each $\det(M)a_i$ as an $R$-linear combination of the entries of $M(a_1,\ldots,a_{k-1})^{\mathsf T}$, all of which lie in $J$.
 
 ## Sources
 
