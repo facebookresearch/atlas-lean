@@ -14,7 +14,10 @@ The following are equivalent: $E_x[\tau_x^+]<\infty$ for some $x$; $E_x[\tau_x^+
 
 ## Expansion
 
-State three intermediate results of the cited proofs, each with its source page. Theorem 5.5.7 (Durrett, p. 302): for a recurrent state $x$ and $T=\inf\{n\ge1:X_n=x\}$, the excursion measure $\mu_x(y)=\sum_{n\ge0}P_x(X_n=y,\,T>n)$ is a stationary measure. Theorem 5.5.9 (p. 304): an irreducible recurrent chain has a stationary measure that is unique up to constant multiples. Theorem 5.5.10 (p. 305): if a stationary distribution $\pi$ exists, every state $y$ with $\pi(y)>0$ is recurrent; its proof (pp. 305–306) uses Theorem 5.3.1 (p. 282).
+- Prove that if $P_x(T_x<\infty)=1$, where $T_z=\inf\{n\ge1:X_n=z\}$ for each state $z$, then $\mu_x(y)=\sum_{n\ge0}P_x(X_n=y,\,T_x>n)$ satisfies $\sum_{y\in S}\mu_x(y)P(y,z)=\mu_x(z)$ for every $z\in S$ (Durrett, 2019, Theorem 5.5.7, pp. 302–303).
+- Prove that if $P_x(T_x<\infty)=1$, then $\mu_x(y)<\infty$ for every $y\in S$ (Durrett, 2019, technical note after the proof of Theorem 5.5.7, pp. 303–304).
+- Prove that if the chain is irreducible and $P_z(T_z<\infty)=1$ for every state $z$, then any two functions $\nu_1,\nu_2:S\to[0,\infty)$ with $\sum_{y\in S}\nu_i(y)P(y,z)=\nu_i(z)$ for all $z$ and $\nu_2\ne0$ satisfy $\nu_1=c\,\nu_2$ for some constant $c\ge0$ (Durrett, 2019, Theorem 5.5.9, p. 304).
+- Prove that if $\pi$ is a stationary probability, then $P_y(T_y<\infty)=1$ for every state $y$ with $\pi(y)>0$ (Durrett, 2019, Theorem 5.5.10, pp. 305–306).
 
 ## Sources
 
