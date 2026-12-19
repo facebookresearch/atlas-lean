@@ -26,11 +26,12 @@ In the first case $i^{\mathcal T}_{0,\alpha} : \mathcal M \to \mathcal M^{\mathc
 - [Fine extender sequences and premice](fine-extender-sequences-and-premice.md)
 - [Extenders used in a comparison of premice are pairwise incompatible](comparison-lemma-for-premice-proof/comparison-extenders-pairwise-incompatible.md)
 - [Comparison of premice stops before θ⁺](comparison-lemma-for-premice-proof/comparison-stops-before-theta-plus.md)
+- [First projectum, standard parameter, and core in close extender ultrapowers](successor-fine-structure-in-close-extender-ultrapowers.md)
 
 ## Expansion
 
-- Missing proof subresult: preservation of degree, projecta, standard parameters and cores along non-dropping branches (source Theorem 3.8; proof omitted there, referred to Mitchell–Steel 1994, 4.7), using Lemma 2.23 (Mitchell–Steel 4.5–4.6).
-- Missing definitions inherited from the premouse page: n-soundness for n > 1 (Mitchell–Steel 1994, §2).
+- [First projectum, standard parameter, and core in close extender ultrapowers](successor-fine-structure-in-close-extender-ultrapowers.md) covers the degree-zero case of Steel’s Lemma 2.23. The positive-degree case still needs the higher-degree fine-structure definitions, including $n$-soundness for $n>1$, and the corresponding ultrapower definitions (Mitchell–Steel 1994, §§2, 4).
+- Preservation of degree, projecta, standard parameters, and cores along non-dropping branches still needs the argument of Steel’s Theorem 3.8, whose proof Steel refers to Mitchell–Steel (1994), 4.7.
 
 ## Sources
 
