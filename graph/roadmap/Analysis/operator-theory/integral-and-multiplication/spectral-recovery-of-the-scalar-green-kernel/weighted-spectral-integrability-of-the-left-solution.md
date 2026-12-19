@@ -14,9 +14,12 @@ The integration is over energy, at a fixed spatial point. The statement is about
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
-## Expansion
+## Proof depends on
 
-Attach the weighted-measure growth test of Lemma 3.30 (p. 127) and the high-energy estimates for the left solution and the Weyl coefficient in (9.79)–(9.80), p. 239, used just before (9.84).
+- [Weighted measure integrability from imaginary-axis growth](weighted-measure-integrability-from-imaginary-axis-growth.md)
+- [Positive-energy asymptotics of the left solutions](positive-energy-asymptotics-of-the-left-solutions.md)
+- [High-energy asymptotics of the Weyl coefficient](high-energy-asymptotics-of-the-weyl-coefficient.md)
+- [Imaginary-axis estimate for the diagonal spectral measure](imaginary-axis-estimate-for-the-diagonal-spectral-measure.md)
 
 ## Sources
 
