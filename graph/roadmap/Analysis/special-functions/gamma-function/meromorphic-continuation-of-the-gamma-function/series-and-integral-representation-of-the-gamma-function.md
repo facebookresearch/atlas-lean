@@ -10,9 +10,9 @@ This is an identity of meromorphic functions on the plane: it agrees with $\int_
 
 ## Depends on
 
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
-- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md): both sides define meromorphic functions on the plane.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md): both sides define meromorphic functions on the plane.
 
 ## Proof depends on
 

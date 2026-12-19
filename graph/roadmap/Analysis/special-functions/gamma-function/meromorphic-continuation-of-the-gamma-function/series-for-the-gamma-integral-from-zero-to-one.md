@@ -10,15 +10,15 @@ The integral is the limit with lower endpoint $\varepsilon\downarrow0$; the sum 
 
 ## Depends on
 
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
 
 ## Proof depends on
 
-- [Power series of the exponential function](../../elementary-transcendental-functions/real-exponential-power-series.md): expand $e^{-x}$ on the integration interval.
+- [Power series of the exponential function](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): expand $e^{-x}$ on the integration interval.
 - [Modulus of a complex power of a positive real](../../../../NumberTheory/zeta-l-functions/dirichlet-l-functions/perron-s-formula/norm-cpow-of-real.md): control the complex power at zero using its real exponent.
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): integrability at zero of the real power that bounds the Taylor partial sums.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): pass from finite Taylor polynomials to the integral of their limit.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): pass from finite Taylor polynomials to the integral of their limit.
 
 ## Expansion
 

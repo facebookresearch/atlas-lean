@@ -10,9 +10,9 @@ Thus the coefficient of $(s+n)^{-1}$ is nonzero and there are no higher negative
 
 ## Depends on
 
-- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md)
-- [Multiplicity of a pole](../../../complex-analysis/entire-functions/tur-n-s-three-value-problem/pole-mult.md): simple means pole multiplicity one.
-- [Residue of a function at a point](../../../complex-analysis/cauchy-theory/residue-theorem/residue.md): the residue at each indicated point.
+- [Meromorphic function on a region](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
+- [Multiplicity of a pole](../../../complex-analysis/entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/pole-mult.md): simple means pole multiplicity one.
+- [Residue of a function at a point](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md): the residue at each indicated point.
 - [Principal part with finitely many coefficients](../../../complex-analysis/entire-functions/mittag-leffler-theorem/principal-part.md): the negative-power terms at a pole.
 
 ## Proof depends on
@@ -20,10 +20,10 @@ Thus the coefficient of $(s+n)^{-1}$ is nonzero and there are no higher negative
 - [The upper tail of the gamma integral is entire](entire-upper-tail-of-the-gamma-integral.md): contributes to the holomorphic remainder at each pole.
 - [A series and integral representation of the gamma function](series-and-integral-representation-of-the-gamma-function.md): isolate the term with denominator $s+n$.
 - [A dominated series of holomorphic functions is holomorphic](../../../complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md): the remaining summands have a holomorphic sum near the chosen pole.
-- [Residue sub inv](../../../complex-analysis/cauchy-theory/residues/residue-sub-inv.md): the reciprocal linear factor with coefficient one has residue one.
-- [Residue const mul](../../../complex-analysis/cauchy-theory/residues/residue-const-mul.md): the coefficient scales the residue.
-- [Residue eq zero of eventually differentiable At](../../../complex-analysis/cauchy-theory/residues/residue-eq-zero-of-eventually-differenti.md): the holomorphic remainder has residue zero.
-- [The residue is additive](../../../complex-analysis/cauchy-theory/residues/residue-add.md): add the singular term and the holomorphic remainder.
+- [Residue sub inv](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-sub-inv.md): the reciprocal linear factor with coefficient one has residue one.
+- [Residue const mul](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-const-mul.md): the coefficient scales the residue.
+- [Residue eq zero of eventually differentiable At](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-eq-zero-of-eventually-differenti.md): the holomorphic remainder has residue zero.
+- [The residue is additive](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residues/residue-add.md): add the singular term and the holomorphic remainder.
 
 ## Sources
 

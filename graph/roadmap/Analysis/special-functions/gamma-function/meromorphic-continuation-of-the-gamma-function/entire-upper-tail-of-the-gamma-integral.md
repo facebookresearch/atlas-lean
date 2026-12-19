@@ -10,8 +10,8 @@ exists. The function $H:\mathbb C\to\mathbb C$ is entire.
 
 ## Depends on
 
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the logarithm used for powers of positive real integration variables.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the truncated integrals are taken over oriented real intervals.
 - [Entire functions](../../../complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md): complex differentiability for every value of the parameter.
 
 ## Proof depends on
