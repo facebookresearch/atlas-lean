@@ -7,6 +7,6 @@ $J$ the [Brusselator Jacobian](brusselator-jacobian.md). Then
 $$\operatorname{tr} J - k^2 (d_u + d_0) < 0,$$
 
 that is, the
-[mode matrix](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/mode-matrix.md)
+[mode matrix](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/mode-matrix.md)
 $J - k^2 \operatorname{diag}(d_u, d_0)$ has negative trace. Its determinant is $0$ by the choice of
 $d_0$, so its eigenvalues are $0$ and this negative trace.

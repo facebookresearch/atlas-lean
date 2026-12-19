@@ -19,7 +19,7 @@ the nonzero entries of $\xi$ naming the terms present. For example, $\xi = (0, D
 
 ## Expansion
 
-The product rule gives $(u u_x)_x = u_x^2 + u u_{xx}$ and $(u^2u_x)_x = 2uu_x^2 + u^2u_{xx}$. The regression needs only the form of the Fisher–KPP equation, not results about its [travelling waves](../../../pattern-formation/fisher-kpp-travelling-waves/README.md). In part 2 the residual vector vanishes at $(r, D)$, and the normal equations $\Theta^\top\Theta \xi = \Theta^\top u_t$ have a unique solution exactly when $\Theta$ has full column rank. With few time samples or noisy data the estimated derivatives are biased, which is why pruning and repeated splitting are needed in practice.
+The product rule gives $(u u_x)_x = u_x^2 + u u_{xx}$ and $(u^2u_x)_x = 2uu_x^2 + u^2u_{xx}$. The regression needs only the form of the Fisher–KPP equation, not results about its [travelling waves](../../../pattern-formation/travelling-waves-fronts-and-excitable-pulses/fisher-kpp-travelling-waves/README.md). In part 2 the residual vector vanishes at $(r, D)$, and the normal equations $\Theta^\top\Theta \xi = \Theta^\top u_t$ have a unique solution exactly when $\Theta$ has full column rank. With few time samples or noisy data the estimated derivatives are biased, which is why pruning and repeated splitting are needed in practice.
 
 ## Sources
 

@@ -15,9 +15,9 @@ the generator of $S_A$. Assume $\det J > 0$ (with $\operatorname{tr} J < 0$ belo
 stable without diffusion) and:
 
 - **spectral input:** $\operatorname{tr} J < 0$, $d_u, d_v \ge 0$, $L \ge 0$, and the mode with the
-  [Neumann wavenumber](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
+  [Neumann wavenumber](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
   $k_n = n\pi/L$ is
-  [linearly unstable](../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md):
+  [linearly unstable](../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/is-unstable-mode.md):
   the mode matrix $J - k_n^2 D$, with $D = \operatorname{diag}(d_u, d_v)$, has a complex eigenvalue
   with positive real part;
 - **kinetics:** $f : \mathbb{R}^2 \to \mathbb{R}^2$ is continuous and Lipschitz on every closed ball

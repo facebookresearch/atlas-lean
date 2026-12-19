@@ -11,7 +11,7 @@ solves the insulated-end heat problem with initial profile $x\mapsto\cos(q_nx)$.
 ## Depends on
 
 - [Heat problem on an interval with insulated ends](insulated-interval-heat-problem.md)
-- [Neumann wavenumber on an interval](../../../../../Biology/pattern-formation/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
+- [Neumann wavenumber on an interval](../../../../../Biology/pattern-formation/turing-instability-and-diffusion-driven-patterns/turing-patterns-and-diffusion-driven-instability/neumann-wavenumber.md)
 - [Sealed-end cosine mode of a cable](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode.md): the spatial factor.
 - [Real Exp Solution](../../../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the scalar time factor.
 
