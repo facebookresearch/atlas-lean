@@ -19,7 +19,7 @@ $$
 
 ## Proof depends on
 
-- [De Giorgi–Nash–Moser interior Hölder regularity](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/de-giorgi-nash-moser-holder-regularity.md)
+- [De Giorgi–Nash–Moser interior Hölder regularity](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/de-giorgi-nash-moser-holder-regularity.md)
 - [Weak harmonicity of corrected coordinates](weak-harmonic-coordinates.md)
 - [Conservativeness of the conductivity diffusion](conservativeness-of-the-conductivity-diffusion.md)
 - [Ergodicity of the medium along the conductivity diffusion](ergodicity-for-the-conductivity-diffusion.md)
