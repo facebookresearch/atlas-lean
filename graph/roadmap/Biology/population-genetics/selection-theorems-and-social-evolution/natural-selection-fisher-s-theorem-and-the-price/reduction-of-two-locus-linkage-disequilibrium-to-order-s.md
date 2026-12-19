@@ -51,8 +51,9 @@ $$|d_i(t)| \le |d_i(0)|\, \gamma^t + s \rho_i \left(\frac{1 - \gamma^t}{1 - \gam
 
 ## Proof sketch
 
-Nagylaki's proof, written out for two loci. For two loci the only proper subset of the loci that contains the
-first locus is the first locus itself, so his sums over such subsets have one term, with weight $c$. Put
+Nagylaki's proof, written out for two loci, except for the bound on the allele-frequency changes, which is the
+page's own calculation. For two loci the only proper subset of the loci that contains the first locus is the
+first locus itself, so his sums over such subsets have one term, with weight $c$. Put
 $q_i = p^{(1)}_{i_1} p^{(2)}_{i_2}$, so that $d_i = p_i - q_i$, (18), and let $w_{ij} = W_{ij} - \bar W$, (6a), be
 the fitness perturbation. Since the fitnesses are positive, so is $\bar W$
 ([positivity of diploid mean fitness](diploid-mean-fitness-pos.md)), and by (21) every ratio $W_{ij}/\bar W$ lies
@@ -74,9 +75,10 @@ that the remainder is $O(s)$; this is (32) for two loci. In the same way the sel
 $\bar W^{-1} p_i (W_i - \bar W) = p_i \sum_j (w_{ij}/\bar W)\, p_j$ of the recursion is $O(s)$, so
 $\Delta p_i = -c\, d_i + O(s)$.
 
-For the marginals, sum the recursion over the gametes that carry a given allele, which needs no symmetry of the
-fitnesses. Summed over $i_2$ with $i_1$ fixed, the neutral terms $c\, d_i$ cancel, since the disequilibria of
-$A^{(1)}_{i_1}$ sum to zero over the alleles at the second locus, (19)
+For the marginals, Nagylaki obtains (24) from his allele-frequency recursion (15) and (22) (p. 633). The page uses
+its own calculation instead, which needs no symmetry $W_{ij} = W_{ji}$ of the fitnesses: sum the recursion over the
+gametes that carry a given allele. Summed over $i_2$ with $i_1$ fixed, the neutral terms $c\, d_i$ cancel, since
+the disequilibria of $A^{(1)}_{i_1}$ sum to zero over the alleles at the second locus, (19)
 ([disequilibria sum to zero over the second-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-snd.md)).
 What remains of $\Delta p^{(1)}_{i_1}$, the summed selection terms and remainders, is a sum of products of two
 frequencies, each multiplied by a ratio $w/\bar W$, so it is $O(s)$. Summed over $i_1$ with $i_2$ fixed, the same
@@ -107,8 +109,9 @@ smallest recombination frequency between two of the loci, which for two loci is 
 ## Sources
 
 - T. Nagylaki, "The evolution of multilocus systems under weak selection", *Genetics* 134 (1993), 627–647,
-  <https://doi.org/10.1093/genetics/134.2.627>, read in the scan of the printed article in PubMed Central,
-  <https://pmc.ncbi.nlm.nih.gov/articles/PMC1205503/>: the model, set up for any number of loci and taken here for
+  <https://doi.org/10.1093/genetics/134.2.627>, read in the scan of the printed article that Europe PMC serves as a
+  PDF for PubMed Central record PMC1205503, <https://europepmc.org/articles/PMC1205503?pdf=render>: the model, set
+  up for any number of loci and taken here for
   two, with its hypotheses on the fitnesses, the deviations (6) and the recursion (11), p. 629; the allele-frequency
   recursion (15), the linkage disequilibria (16)–(19), the selection intensity (20), its bounds (21), the order
   symbols (22) and (24) and the meaning of weak selection, p. 633; the recursion (30)–(35) for the linkage
