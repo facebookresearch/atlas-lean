@@ -17,16 +17,17 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Real Finset Set
 
-/-- **A normalized noisy second moment admits an optimizer on every finite positive alphabet.**
-For positive weights $w_i$ of total one, put $G(f)=r^2 E[f^2]+(1-r^2)(Ef)^2$ with
-$0<r<1$. Its unit level is compact. For $p>0$ there is a point $h$ on this level such
-that $E|f|^p\ge E|h|^p G(f)^{p/2}$ for every $f$. Equality is attained at $h$, so its
-moment really is the best constant. This assertion does not prescribe the range of $h$.
+/-- **The weighted $p$-moment attains its minimum on the unit level of a noisy second moment.**
+Let $I$ be finite, let $w_i > 0$ be weights with $\sum_i w_i = 1$, write $E[g] = \sum_i w_i g_i$,
+and fix $0 < r < 1$ and $p > 0$. Put $G(f) = r^2 E[f^2] + (1 - r^2)(E f)^2$ (the constraint) and
+$F(f) = E|f|^p$ (the objective), and let $S = \{f \mid G(f) = 1\}$. Then $S$ is compact; every
+$f \in S$ satisfies $|f_i| \le 1/(r\sqrt{w_i})$ for every $i$; and there is $h \in S$ with
+$F(h) \le F(f)$ for every $f \in S$ and $F(h)\,G(f)^{p/2} \le F(f)$ for every $f$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 10.19(b), p. 317, which asks to prove attainment of the minimum
-for the normalized noisy two-norm on a finite positive alphabet. The explicit coordinate box,
-compact level set and sharp homogeneous inequality for the attained minimum are proved here. The
+May 2021 arXiv edition, Exercise 10.19(b), p. 317, which minimizes the $p$-norm subject to the
+noisy two-norm being one, on a finite alphabet with a positive law. The coordinate box, compact
+level set and sharp homogeneous inequality for the attained minimum are proved here. The
 characterization by two values from later parts is not claimed. -/
 theorem finite_noise_norm_attainment {I : Type*} [Fintype I] (w : I → ℝ) (wp : ∀ i, 0 < w i)
     (sum : ∑ i, w i = 1) {p r : ℝ} (hp : 0 < p) (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
