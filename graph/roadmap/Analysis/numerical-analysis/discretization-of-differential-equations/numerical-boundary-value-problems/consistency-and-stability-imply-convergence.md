@@ -11,7 +11,7 @@ Other pages state these related results. [Discrete stability estimate](norm-disc
 ## Related topics
 
 - [Convergence of the five-point Laplacian](convergence-of-the-five-point-laplacian.md): the model instance.
-- [Lax equivalence theorem](../stability-of-finite-difference-schemes/lax-equivalence-theorem.md): the counterpart for time-stepping schemes.
+- [Lax equivalence theorem](../finite-difference-and-finite-volume-schemes/stability-of-finite-difference-schemes/lax-equivalence-theorem.md): the counterpart for time-stepping schemes.
 
 ## Sources
 
