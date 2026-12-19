@@ -1,6 +1,6 @@
-# Well-quasi-orders and partially well-ordered sets
+# Well-quasi-ordered relations
 
-A relation on a type is well-quasi-ordered if every sequence of its elements has positions $m<n$ with the earlier value related to the later one. Applied to the relation restricted to the members of a subset, this is the partially well-ordered condition on that subset. Reflexivity and transitivity are not hypotheses in this definition.
+A relation on a type is well-quasi-ordered if every sequence of its elements has positions $m<n$ with the earlier value related to the later one. Reflexivity and transitivity are not hypotheses in this definition.
 
 ## Sources
 

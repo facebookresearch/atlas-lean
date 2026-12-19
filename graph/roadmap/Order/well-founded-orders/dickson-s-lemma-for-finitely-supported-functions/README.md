@@ -4,7 +4,7 @@ Let the index type be finite and the coefficient type be a preorder with a zero 
 
 ## Idea
 
-With a finite index set a finitely supported function can be read as a tuple; the zero is needed for the representation, not as a least-element assumption.
+With a finite index set a finitely supported function can be read as a tuple; the zero is needed for the representation, not as a least-element assumption. See also [Dickson's lemma for finite products of well-quasi-orders](../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/dickson-s-lemma.md).
 
 ## Statements
 

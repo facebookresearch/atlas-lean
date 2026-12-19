@@ -4,7 +4,7 @@ For multisets on a preorder, $M$ is strictly below $N$ in the multiset extension
 
 ## Idea
 
-The size can increase during a descent: one removed entry may be replaced by several smaller ones. No matching of occurrences one-to-one is required.
+The size can increase during a descent: one removed entry may be replaced by several smaller ones. No matching of occurrences one-to-one is required. See also [The Dershowitz–Manna multiset ordering is well-founded](../../../Logic/first-order-logic/term-rewriting/termination/the-multiset-extension-preserves-well-foundedness.md).
 
 ## Statements
 
