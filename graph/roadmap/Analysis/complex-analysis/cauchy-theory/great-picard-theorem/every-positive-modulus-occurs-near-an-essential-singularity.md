@@ -4,10 +4,11 @@ Let $U\subseteq\mathbb C$ be open, $p\in U$, and let $f:U\setminus\{p\}\to\mathb
 
 $$\{\,|f(z)|:0<|z-p|<r\,\}$$
 
-is either $(0,\infty)$ or $[0,\infty)$. The second alternative occurs exactly when $f$ has a zero in that punctured disc. Both alternatives are possible, even on arbitrarily small punctured discs.
+is either $(0,\infty)$ or $[0,\infty)$. The second alternative occurs exactly when $f$ has a zero in that punctured disc. Both alternatives are possible.
 
 ## Depends on
 
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): $f$ is complex differentiable at every point of the open set $U\setminus\{p\}$.
 - [Essential isolated singularity](is-essential-isolated-singularity-at.md): at the missing point there is neither a holomorphic filling nor a pole.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the disc has positive radius and the center is not tested.
 - [Modulus of a complex number](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): the set records absolute values, not the complex values themselves.
@@ -24,4 +25,4 @@ is either $(0,\infty)$ or $[0,\infty)$. The second alternative occurs exactly wh
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=130), v1.10 (November 5, 2026), §5.2. The range and the request for both examples are posed as an exercise in Exercise 5.2.23(a)–(b), printed p. 130. Theorem 5.2.7, p. 129, gives density on punctured discs. The example following Definition 5.2.6, p. 128, treats $e^{1/z}$; §1.2.4, pp. 17–18, gives nonvanishing and periodicity of the exponential. Subtracting one to realize the other endpoint case is our verification.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=130), v1.10 (November 5, 2026), §5.2. The range and the request for both examples are posed as an exercise in Exercise 5.2.23(a)–(b), printed p. 130. Theorem 5.2.7, p. 129, gives density on punctured discs. The example following Definition 5.2.6, p. 128, treats $e^{1/z}$; §1.2.4, pp. 17–18, gives nonvanishing and periodicity of the exponential.
