@@ -17,7 +17,7 @@ open Real Finset Set
 
 -- The forward minimum ranges over strictly positive laws: in the source a law with a zero
 -- gives infinite forward divergence, while Lean's `x / 0 = 0` would give a finite value.
-/-- **The optimal Pearson center depends on which argument is averaged.**
+/-- **Forward and reverse Pearson centers of a finite channel.**
 Let a probability vector $w$ weight the rows of a strictly positive finite channel $P$.
 For output symbol $y$ put $a_y=\sqrt{\sum_x w_xP_x(y)^2}$ and
 $b_y=(\sum_x w_x/P_x(y))^{-1}$. Among strictly positive output laws $q$, the minimum of the
