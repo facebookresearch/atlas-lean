@@ -96,7 +96,8 @@ theorem sequentialComplexProductDifference_map_kernelSequence_shortExact
   have hδ : ∀ n : ℕ, δ ≫ p.proj n =
       p.proj n - p.proj (n + 1) ≫ b n :=
     fun n => sequentialComplexProductDifference_projection K b p hp n
-  letI : Epi ((F.mapHomologicalComplex c).map δ) :=
+  letI : Epi ((F.mapHomologicalComplex c).map
+      (sequentialComplexProductDifference K b p hp)) :=
     splitSequentialComplexProductDifference_map_epi F K b s hs p hpX δ hδ
   exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _)
     (by infer_instance) (by infer_instance)
