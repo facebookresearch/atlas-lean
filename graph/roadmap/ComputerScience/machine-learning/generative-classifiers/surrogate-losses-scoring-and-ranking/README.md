@@ -23,4 +23,8 @@ Quantitative calibration of surrogate losses, Bregman and f-divergence character
 - [Bipartite ranking regret of a probability estimate](plug-in-ranking-regret-bound.md)
 - [Population regret of a strongly proper composite loss](population-regret-strongly-proper-composite.md)
 - [Bipartite ranking regret bound for strongly proper composite losses](strongly-proper-composite-ranking-bound.md)
+- [Disjoint-pair Rademacher bound for ranking empirical risk minimization](disjoint-pair-rademacher-bound-for-ranking-erm.md)
+- [Hoeffding decomposition of empirical excess ranking risk](hoeffding-decomposition-of-empirical-excess-ranking-risk.md)
+- [Inverse score-gap moments bound the bipartite ranking projection variance](inverse-score-gap-moments-bound-ranking-projection-variance.md)
+- [A projected-variance VC tail bound for ranking empirical risk minimization](projected-variance-vc-tail-bound-for-ranking-erm.md)
 - [Excess risk for margin losses](margin-loss-comparison/README.md)
