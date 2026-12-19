@@ -1,8 +1,15 @@
 # Error order under uniform inverse stability
 
-An eventual uniform inverse bound
-transfers a big-O bound on the consistency residual norm to the solution error norm.
-For example, a residual of order `O(h^p)` yields a solution error of the same order.
+Let $l$ be a filter on an index type $\iota$.
+For each $i \in \iota$ let $X_i$ and $Y_i$ be real normed spaces, which may depend on $i$, let
+$L_i : X_i \to Y_i$ be a continuous linear equivalence, and let $u_i \in X_i$ and $f_i \in Y_i$;
+let $r : \iota \to \mathbb R$ be a rate. Suppose that for some real constant $C \ge 0$ the operator
+norms satisfy $\|L_i^{-1}\|_{\mathcal L(Y_i, X_i)} \le C$ for every $i$ in some member of $l$, and
+that $\|L_i u_i - f_i\|_{Y_i} = O(r_i)$ along $l$. Then $\|u_i - L_i^{-1} f_i\|_{X_i} = O(r_i)$
+along $l$. For example, with $l$ the limit $h \to 0$ and $r_h = h^p$, a consistency residual with
+an $O(h^p)$ upper bound gives an error with an $O(h^p)$ upper bound. The conclusion is an upper
+bound only: it gives no matching lower bound on the error, and it gives convergence of the error
+to zero only for a rate that tends to zero.
 
 ## Sources
 
