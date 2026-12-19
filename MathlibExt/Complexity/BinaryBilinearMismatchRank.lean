@@ -51,10 +51,12 @@ rank of $x\mapsto(B-C)(x,\cdot)$. Rank zero gives certainty of agreement, rank o
 has error $1/4$, and every nonzero rank has error at least $1/4$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 7.18(b), p. 198, which asks for certainty in the matching
-rank-one case and acceptance at most three quarters otherwise. The exact error as a function of
-the discrepancy rank for any two bilinear forms on finite binary spaces is proved here; no
-property-testing algorithm or hardness reduction is claimed. -/
+May 2021 arXiv edition, Exercise 7.18(b), p. 198, which asks for certain acceptance when the
+tested form equals the rank-one form $\gamma\gamma^{\top}$ (including $\gamma = 0$) and acceptance
+at most three quarters otherwise. In that matching case the discrepancy $B-C$ is zero, so it has
+rank zero, even when $\gamma\gamma^{\top}$ itself has rank one. The exact error $(1-2^{-r})/2$ as a
+function of the discrepancy rank, for any two bilinear forms on finite binary spaces, is derived
+here; no property-testing algorithm or hardness reduction is claimed. -/
 theorem binary_bilinear_mismatch_rank {V W : Type*} [AddCommGroup V] [AddCommGroup W]
     [Module (ZMod 2) V] [Module (ZMod 2) W] [Fintype V] [Fintype W]
     (B C : V →ₗ[ZMod 2] W →ₗ[ZMod 2] ZMod 2) :
