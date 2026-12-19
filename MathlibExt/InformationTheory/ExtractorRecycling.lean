@@ -41,7 +41,8 @@ variable {A Z B V : Type*} [Fintype A] [Fintype Z] [Fintype B] [Fintype V]
 /-- **Output mass with an independent uniform seed.**
 For finite input, seed and output alphabets $A,Z,B$, a table $E:A\times Z\to B$ and input
 mass function $p$, the mass at $b$ is the sum over $a$ of $p(a)$ times the fraction of seeds
-$z$ with $E(a,z)=b$. This is a probability law when $p$ is one and $Z$ is nonempty.
+$z$ with $E(a,z)=b$. This is a probability law on $B$ when $p$ is nonnegative with total mass
+one and $Z$ is nonempty.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Lemma 16.49 and equation (21), p. 314,
