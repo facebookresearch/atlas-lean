@@ -2,6 +2,7 @@
 
 Bertrand-type and Breusch theorems, Ramanujan primes, prime gaps, bounded gaps, Sylvester–Schur on prime factors of consecutive products.
 
+- [Bertrand's postulate](bertrand-postulate.md)
 - [Bonse's inequality](bonse-s-inequality/README.md)
 - [Breusch's theorem on primes between x and 9x/8](breusch-s-theorem-on-primes-between-x-and-9x-8/README.md)
 - [Differences of primes](differences-of-primes/README.md)
