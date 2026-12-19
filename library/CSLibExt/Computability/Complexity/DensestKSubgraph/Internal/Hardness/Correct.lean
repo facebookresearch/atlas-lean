@@ -42,7 +42,9 @@ private theorem edges_sublist (n : ℕ) (bits : List Bool) :
       · simpa [markedEdges] using (ih w).cons a
       · simpa [markedEdges] using (ih w).cons_cons a
 
-private theorem mem_edges {n u v : ℕ} {bits : List Bool}
+/-- With one bit for each pair, the oriented pair `(u, v)` with `u < v < n` occurs in
+`edgesOfBits n bits` exactly when its adjacency bit is true. -/
+public theorem mem_edges {n u v : ℕ} {bits : List Bool}
     (hb : bits.length = (pairs n).length) (huv : u < v) (hv : v < n) :
     (u, v) ∈ edgesOfBits n bits ↔ adjBits n bits u v = true := by
   have hkeys : ((pairs n).zip bits).map Prod.fst = pairs n := List.map_fst_zip (by omega)
@@ -68,7 +70,9 @@ private theorem mem_edges {n u v : ℕ} {bits : List Bool}
     subst b
     exact ⟨((u, v), true), he, rfl⟩
 
-private theorem edge_increasing {n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
+/-- Every pair in the edge list extracted from any bit string is strictly increasing with
+both endpoints below the vertex count. -/
+public theorem edge_increasing {n : ℕ} {bits : List Bool} {e : ℕ × ℕ}
     (he : e ∈ edgesOfBits n bits) : e.1 < e.2 ∧ e.2 < n := by
   have h : e ∈ pairs n := (edges_sublist n bits).subset he
   obtain ⟨u, v⟩ := e
