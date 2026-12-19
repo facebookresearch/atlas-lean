@@ -12,6 +12,7 @@ public import CSLibExt.Coding.ReedMuller
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.LinearAlgebra.StdBasis
+import Mathlib.FieldTheory.ChevalleyWarning
 import Mathlib.Tactic
 
 /-!
@@ -67,32 +68,6 @@ theorem pullback (x : V m) (L : V k →ₗ[B] V m) {w : V m → B}
   refine mem_code_iff.mpr ⟨bind₁ g p, (subst_deg g deg p).trans hp, fun t ↦ ?_⟩
   rw [← hw, ← aeval_eq_eval, aeval_bind₁]; simp_rw [ev]; rfl
 
-/-- **Low degree has zero sum over a binary parameter cube.**
-Let $k$ be the number of binary variables. For a polynomial of total degree strictly below
-$k$, each monomial misses a variable. Summing over that variable doubles the contribution,
-which is zero in the field. This argument does not assume a reduced polynomial representative.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140;
-this parity identity is proved here, not the field-size-dependent distance statement of
-Proposition 5.17. -/
-theorem cube_sum (p : MvPolynomial (Fin k) B) (hp : p.totalDegree < k) :
-    (∑ t : V k, eval t p) = 0 := by
-  classical
-  conv_lhs => enter [2, t]; rw [p.as_sum, map_sum]
-  rw [sum_comm]; apply sum_eq_zero; intro s hs
-  have small : s.support.card < k := lt_of_le_of_lt (calc
-    s.support.card = ∑ _i ∈ s.support, 1 := by simp
-    _ ≤ s.sum (fun _ v ↦ v) := sum_le_sum fun i hi ↦
-        Nat.one_le_iff_ne_zero.mpr (Finsupp.mem_support_iff.mp hi)
-    _ ≤ p.totalDegree := le_totalDegree hs) hp
-  obtain ⟨i, hi⟩ : ∃ i, i ∉ s.support := by
-    by_contra! all; have eq : s.support = univ := eq_univ_of_forall all; simp [eq] at small
-  simp_rw [eval_monomial, Finsupp.prod_pow, ← mul_sum, ← Fintype.prod_sum (fun i (b : B) ↦ b ^ s i)]
-  have zero : (∑ b : B, b ^ s i) = 0 := by
-    have h₂ : (2 : B) = 0 := by decide
-    simpa [Finsupp.notMem_support_iff.mp hi, ZMod.card] using h₂
-  rw [prod_eq_zero (mem_univ i) zero, mul_zero]
-
 /-- **Frame for an injective binary flat.**
 The ordered directions of a $k$-dimensional flat in dimension $m$ are encoded by an
 injective linear map from the whole parameter cube. This type excludes collapsed flats.
@@ -133,7 +108,9 @@ theorem parity (x : V m) (L : Frame k m) (w y : V m → B) (hw : w ∈ code B (F
   · rintro h; obtain ⟨t, ht, e⟩ := mem_image.mp h
     exact (mem_erase.mp ht).1 (inj (e.trans (by simp [site])))
   · obtain ⟨p, hp, h⟩ := mem_code_iff.mp (pullback x L.val hw)
-    have eq := cube_sum p (hp.trans_lt hd); simp_rw [h] at eq
+    -- Chevalley–Warning's vanishing sum at `ZMod 2`, where `(q - 1) * card (Fin k) = k`.
+    have eq := MvPolynomial.sum_eval_eq_zero p (by simpa [ZMod.card] using hp.trans_lt hd)
+    simp_rw [h] at eq
     have hsum := (sum_erase_add univ (fun t ↦ w (site t)) (mem_univ 0)).trans eq
     have clean : (∑ t ∈ T, w (site t)) = w x := by
       simp only [site, map_zero, add_zero] at hsum
