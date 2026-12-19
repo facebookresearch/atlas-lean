@@ -24,10 +24,9 @@ is an irreducible character of $G$ whose restriction to $H$ is $\varphi$.
 - [Frobenius reciprocity for characters](../../../characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md)
 - [Orthogonality of irreducible characters](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)
-
-## Expansion
-
-Attach Proposition 2.2.3 and the norm-one criterion for generalized characters used in the proof of Theorem 2.2.5.
+- [Induction followed by restriction for class functions vanishing at the identity](restriction-of-induced-zero-at-identity-class-functions.md)
+- [The corrected induction of a Frobenius complement character has norm one](corrected-complement-induction-norm-one.md)
+- [A generalized character of norm one is a signed irreducible character](generalized-character-norm-one.md)
 
 ## Sources
 
