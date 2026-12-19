@@ -20,10 +20,10 @@ Conventions: natural density among the primes means $\lim_{X \to \infty} \#\{p \
 - [An elliptic curve that keeps its positive rank makes a ring of integers Diophantine in a larger one](rank-preserving-elliptic-curve-gives-diophantine.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-
-## Expansion
-
-Hilbert's tenth problem is undecidable over $\mathcal{O}_K$ for $K = \mathbb{Q}(\zeta_3)$, an imaginary quadratic field. The extension $L_p/K$ is cubic. For a Mordell curve $E : y^2 = x^3 + a$ and its cubic twists $E_1 : y^2 = x^3 + ap^2$ and $E_2 : y^2 = x^3 + ap^4$, which become isomorphic to $E$ over $L_p$, the source's identity (2.1) gives $\operatorname{rk} E(L_p) = \operatorname{rk} E(K) + \operatorname{rk} E_1(K) + \operatorname{rk} E_2(K)$; so for a curve $E$ of positive rank over $\mathbb{Q}$ whose two cubic twists by $p$ have rank $0$, $\operatorname{rk} E(L_p) = \operatorname{rk} E(K) > 0$, and Shlapentokh's criterion makes $\mathcal{O}_K$ Diophantine over $\mathcal{O}_{L_p}$ (Section 2.1 and Lemma 2.1 of the source). The source chooses such curves using results on which integers are sums of two rational cubes: for $p \equiv 2, 5 \pmod 9$ the cube-sum problem for $9p$ and $9p^2$ (Lemma 3.1(a)), and for $p \equiv 4, 7 \pmod 9$ and $p \equiv 8 \pmod 9$ the cube-sum problem for $\ell p$ and $\ell p^2$ with auxiliary primes $\ell$ (Lemma 3.1(b) and Lemma 3.2). The residue classes covered have combined density $5/6$ among the primes. A good expansion links the undecidability of Hilbert's tenth problem over $\mathcal{O}_{\mathbb{Q}(\zeta_3)}$ (Denef's theorem for quadratic extensions of totally real fields), the rank identity (2.1) of the source with Lemma 2.1, and the rank results of Lemmas 3.1 and 3.2 that give the residue classes.
+- [Hilbert's tenth problem is undecidable over the ring of integers of Q(ζ3, ∛p) for primes p ≡ 2, 4, 5, 7 mod 9](h10-over-q-zeta3-cube-root-p-for-p-2-4-5-7-mod-9.md)
+- [Hilbert's tenth problem is undecidable over the ring of integers of Q(ζ3, ∛p) for density one of the primes p ≡ 8 mod 9](h10-over-q-zeta3-cube-root-p-for-density-one-of-p-8-mod-9.md)
+- [Prime number theorem in arithmetic progressions](../../distribution-of-primes/primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/prime-number-theorem-arithmetic-progress.md)
+- [Prime number theorem](../../distribution-of-primes/prime-number-theorem/prime-number-theorem/prime-number-theorem.md)
 
 ## Sources
 
