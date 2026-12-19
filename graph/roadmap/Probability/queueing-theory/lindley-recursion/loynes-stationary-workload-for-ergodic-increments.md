@@ -6,7 +6,7 @@ Proof. Started empty at time $-N$, the recursion gives at time $0$ the value $\m
 
 ## Proof depends on
 
-- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md): the ergodic theorem for the shift, forward and for the reversed sequence.
+- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md): the ergodic theorem for the shift, forward and for the reversed sequence.
 
 ## Expansion
 

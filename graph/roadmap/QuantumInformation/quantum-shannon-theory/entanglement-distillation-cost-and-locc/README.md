@@ -13,5 +13,5 @@ LOCC and separable operations, Nielsen's majorization theorem for pure-state tra
 
 ## Related topics
 
-- [Majorization](../../../LinearAlgebra/not-yet-classified/majorization/README.md): majorization and unitary-conjugation characterizations used in Nielsen's theorem.
+- [Majorization](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/majorization/README.md): majorization and unitary-conjugation characterizations used in Nielsen's theorem.
 - [Quantum Foundations](../../quantum-foundations/README.md): Schmidt decomposition, purification, Bell states, teleportation, and superdense coding.
