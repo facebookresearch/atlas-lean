@@ -4,5 +4,6 @@
 - [Coefficients of a weighted derivation](coeff-weighted-derivation.md)
 - [Demazure roots without saturation](demazure-roots-without-saturation/README.md)
 - [Weighted derivation of a basis term](weighted-derivation-single.md)
+- [Sums of fiber-type derivations](sums-of-fiber-type-derivations/README.md)
 - [Weighted derivation with zero weight](weighted-derivation-zero.md)
 - [Homogeneous locally nilpotent derivations of toric semigroup algebras](homogeneous-locally-nilpotent-derivations-of-toric-semigroup-algebras.md)
