@@ -40,10 +40,12 @@ number $n$, let $L$ be the least common multiple of the integers from $1$ throug
 Then $L\int_0^1 P(x)^{2n}\,dx$ is a positive integer. In particular the integral is at
 least $1/L$, including when $P$ is constant.
 
-Source: posed as an exercise in N. Elkies, *Čebyšev (and von Mangoldt and Stirling)*, Exercise 7,
-p. 6,
-<https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf>. The explicit integrality
-certificate for the lower bound is derived here. -/
+Sources: posed as an exercise in N. Elkies, *Čebyšev (and von Mangoldt and Stirling)*,
+Exercise 7, p. 6, <https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf>. Clearing
+denominators with $\operatorname{lcm}(1,\dots,m+1)$ in the integral over $[0,1]$ of an integer
+polynomial of degree $m$ is the integrality step of the Gelfond–Schnirelman method; see
+I. E. Pritsker, *The Gelfond–Schnirelman method in prime number theory*, Canad. J. Math. 57
+(2005), 1080–1101, §1 (not read; unverified). -/
 public theorem even_power_integral_certificate (P : ℤ[X]) (hP : P ≠ 0) (n : ℕ) :
     let L := Nat.lcmUpto (2*n*P.natDegree+1)
     let I := ∫ x : ℝ in 0..1, (aeval x P)^(2*n)
