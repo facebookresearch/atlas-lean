@@ -24,6 +24,8 @@ The coefficients of a formal series generate an ideal in the base ring. For two 
 ## Related results
 
 - [The Dedekind–Mertens content formula](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md), for ordinary polynomials.
+- [Subadditivity of formal power series content](content-subadditivity.md)
+- [Product inclusion for formal power series content](content-product-inclusion.md)
 
 ## Sources
 
