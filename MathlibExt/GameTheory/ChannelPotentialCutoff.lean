@@ -116,7 +116,8 @@ private lemma obstruction {i j : Fin n} (hne : i ≠ j) :
 For $n$ players choosing independently in $[0,1]$ and receiving zero upon overload, a real
 payoff potential exact for every unilateral deviation exists iff $n\le1$. For any two distinct
 players, start from zero and successively set their rates to one and one half, then remove
-the first and second rates in order. The movers' signed payoff changes sum to $-1/4$.
+the first and second rates in order. The movers' changes in zero-on-overload payoff (after
+minus before) sum to $-1/4$.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Example 4.5.1, p. 90 (zero payoff above capacity), and Exercise 4.23, p. 98 (exact-potential question). The obstruction on the independent strategy cube and the population threshold are proved here. -/
 theorem cutoff_exact_iff : ((∃ Φ, IsExactPotential (throughput (n := n)) Φ) ↔ n ≤ 1) ∧
@@ -245,7 +246,7 @@ for the zero-on-overload payoffs iff all rates equal $1/(n+1)$ or every player f
 rate at least one from the other players alone. In the latter case no unilateral rate change
 can earn positive throughput. The Nash comparison allows even changes that overload the channel.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Example 4.5.1, p. 90 (cutoff and symmetric equilibrium). The full equivalence, including overloaded profiles and their distinction from potential maximizers, is proved here. -/
+Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Example 4.5.1, p. 90 (cutoff and symmetric equilibrium). The full equivalence, including overloaded profiles, is proved here. -/
 theorem cutoff_nash (s : Fin n → unitInterval) : IsPureNash (fun i t => -throughput i t) s ↔
     (∀ i, (s i : ℝ) = 1 / ((n : ℝ) + 1)) ∨ ∀ i, 1 ≤ (∑ j, (s j : ℝ)) - (s i : ℝ) := by
   constructor
@@ -298,11 +299,11 @@ private lemma quadratic_nonneg {s : Fin n → unitInterval} (hs : total s ≤ 1)
   change 0 ≤ total s - (total s ^ 2 + _) / 2
   nlinarith [mul_nonneg nonneg (sub_nonneg.mpr hs)]
 
-/-- **Strict improvements raise rank, but not all cutoff equilibria maximize it.**
+/-- **Strict improvements raise rank, whose unique maximizer is the symmetric profile.**
 For any finite number $n$ of players independently choosing rates in $[0,1]$, every strictly
 profitable unilateral move for zero-on-overload utility strictly increases the piecewise
 ranking. Its unique global maximizer has every rate $1/(n+1)$. In particular overload does
-not maximize rank, even when no player can escape it unilaterally.
+not maximize rank.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Example 4.5.1, p. 90 (throughput rule), and Exercise 4.23, p. 98 (exact-potential question). The weaker improvement ranking on the whole cube and its unique maximizer are proved here. -/
 theorem ranking_properties (s : Fin n → unitInterval) :
