@@ -105,10 +105,9 @@ private theorem integrate_line {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     _ ≤ ∫ ω, N ω ∂P := (div_le_iff₀ hs).mpr (by simpa only [mul_comm] using hmean)
 
 /-- **Gaussian entries force a rectangular matrix to have large mean operator norm.**
-Suppose each entry of an `m`-by-`n` real matrix has the standard normal law and both dimensions
-are positive. Its Euclidean operator norm is integrable and its expectation is at least
-`√(2/π) * max (√m) (√n)`. This also bounds it below by `√(2/π) * (√m + √n) / 2`.
-No independence between entries is needed for this direction.
+Let `A` be a random `m`-by-`n` real matrix with `m` and `n` positive, each of whose entries has
+the standard normal law (the entries may be dependent). Then the Euclidean operator norm of `A`
+is integrable, and its expectation is at least `√(2/π) * max (√m) (√n)`.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise V.29(d), p. 553, asks for the lower bound in (V.12) for an iid
