@@ -34,7 +34,7 @@ Under the regularity hypotheses (H1)–(H5) of the Leblé–Serfaty large deviat
 
 ## Proof depends on
 
-- [Leblé–Serfaty large deviation principle for Coulomb and Riesz gases](leble-serfaty-ldp-for-coulomb-gases.md)
+- [Leblé–Serfaty large deviation principle for tagged empirical fields](leble-serfaty-tagged-empirical-field-ldp.md)
 
 ## Expansion
 
