@@ -1,11 +1,6 @@
 # Discontinuity of the principal logarithm on the cut
 
-For each real $x<0$ there exists $\varepsilon>0$ such that, for every $\delta>0$, some $z\in\mathbb C\setminus\{0\}$ satisfies both $|z-x|<\delta$ and $|\operatorname{Log}z-\operatorname{Log}x|\geq\varepsilon$, where $\operatorname{Log}$ is the principal logarithm.
-
-## Depends on
-
-- [Principal logarithm](principal-logarithm.md)
-- [Modulus of a complex number](modulus-in-cartesian-coordinates.md)
+For each real $x<0$ there exists $\varepsilon>0$ such that, for every $\delta>0$, some $z\in\mathbb C\setminus\{0\}$ satisfies both $|z-x|<\delta$ and $|\operatorname{Log}z-\operatorname{Log}x|\geq\varepsilon$, where $\operatorname{Log}$ is the [principal logarithm](principal-logarithm.md) and $|\cdot|$ the [modulus](modulus-in-cartesian-coordinates.md).
 
 ## Sources
 
