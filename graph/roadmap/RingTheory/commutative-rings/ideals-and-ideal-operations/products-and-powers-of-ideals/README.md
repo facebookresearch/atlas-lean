@@ -16,5 +16,6 @@
 - [Bounding the number of residue classes modulo an ideal power](finite-indices-of-ideal-products-and-powers/README.md)
 - [Divided powers on ideals](divided-powers-on-ideals/README.md)
 - [Saturated powers of sums in tensor products](saturated-powers-of-sums-in-tensor-products/README.md)
+- [Monomial ideals with nine-generator squares](monomial-ideals-with-nine-generator-squares/README.md)
 - [Two-absorbing ideals](two-absorbing-ideals/README.md)
 - [Containments for coordinate simplex ideals](containments-for-coordinate-simplex-ideals/README.md)
