@@ -15,4 +15,4 @@ If $e$ and $f$ are parallel, both rules apply, to different line edges. The resu
 ## Sources
 
 - J. McDonald, [On Galvin orientations of line graphs and list-edge-colouring](https://arxiv.org/abs/1508.01820v1), §2, p. 3 (the up/down rule, specialized here to a bipartition).
-- O. V. Borodin, A. V. Kostochka and D. R. Woodall, [List edge and list total colourings of multigraphs](https://doi.org/10.1006/jctb.1997.1780), §2, p. 187, the relation “sees” before Lemma 1.1 (including parallel edges; the two sides have interchangeable names).
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, *List edge and list total colourings of multigraphs*, J. Combin. Theory Ser. B 71 (1997), §2, p. 187 (not read; unverified).
