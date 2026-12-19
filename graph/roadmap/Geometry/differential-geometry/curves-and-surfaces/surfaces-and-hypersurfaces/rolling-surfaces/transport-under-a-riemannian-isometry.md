@@ -16,7 +16,7 @@ $$U_{f\circ c}(t,s)\circ df_{c(s)}=df_{c(t)}\circ U_c(t,s).$$
 
 ## Expansion
 
-Track the pullback connection and uniqueness of the transported field in local frames. The differentials occur at different points unless the path closes.
+Track the pullback connection and uniqueness of the transported field in local frames. The two differentials are evaluated at the same point exactly when $c(s)=c(t)$. In this case compare the return maps by conjugation with $df_{c(s)}$.
 
 ## Sources
 

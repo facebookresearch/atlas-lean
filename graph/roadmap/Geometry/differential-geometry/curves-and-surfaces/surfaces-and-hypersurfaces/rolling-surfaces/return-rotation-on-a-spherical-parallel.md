@@ -1,6 +1,6 @@
 # Return rotation on a spherical parallel
 
-On the outward-oriented round unit sphere, go east once along a parallel of northern geographic latitude $0<\theta<\pi/2$. Relative to the local frame of the parallel, a nonzero parallel tangent vector turns clockwise through $2\pi\sin\theta$ on this circuit. Its return angle is $2\pi(1-\sin\theta)$ modulo $2\pi$.
+On the outward-oriented round unit sphere, go east once along a parallel of northern geographic latitude $0<\theta<\pi/2$. Use the outward-positive orthonormal frame whose first vector points east along the parallel and whose second points north along the meridian. The change in a continuous lift of the angle of a nonzero parallel tangent vector in this frame is $-2\pi\sin\theta$. Its return angle is $2\pi(1-\sin\theta)$ modulo $2\pi$.
 
 ## Depends on
 
@@ -18,6 +18,7 @@ On the outward-oriented round unit sphere, go east once along a parallel of nort
 
 - Write $c(\phi)=(\sin\beta\cos\phi,\sin\beta\sin\phi,\cos\beta)$ in terms of colatitude $0<\beta<\pi$ and increasing longitude $0\le\phi\le2\pi$. For $\beta<\pi/2$ find the meridian tangents' intersection at height $1/\cos\beta$ and compare the tangent planes with those of the cone of half-angle $\pi/2-\beta$. Keep the north cap on the left.
 - Recover the angle $2\pi(1-\cos\beta)$ modulo $2\pi$ in both hemispheres, tracking the change of orientation under equatorial reflection. Treat the equator separately and test the sign for reversed traversal.
+- Use arbitrarily small northern caps to rule out an isometry from any open spherical neighbourhood onto a planar region. Compare the return maps around the cap boundaries with those in the Euclidean plane and move the pole by a rotation.
 
 ## Sources
 

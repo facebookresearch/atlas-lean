@@ -9,13 +9,13 @@ Let two smooth embedded surfaces $S_1,S_2$ without boundary in $\mathbb R^3$ sha
 
 ## Proof depends on
 
-- [Tangent planes at one-sided contact](../curvature-of-hypersurfaces/support-comparison.md)
+- [Comparing the bending of sheets in one-sided contact](../curvature-of-hypersurfaces/support-comparison.md)
 - [Local defining function](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
-- [Transport in common tangent planes](transport-in-common-tangent-planes.md)
+- [Parallel tangent field along a surface path](../turning-and-parallel-transport/parallel-tangent-field.md)
 
 ## Expansion
 
-Pass to the local hypothesis that $S_2$ stays on one closed side of $S_1$ near each point of the arc. Use a local defining function restricted to the second sheet to test tangency at each contact. Compare the linear tangent planes without imposing matching orientations.
+Pass to the local hypothesis that $S_2$ stays on one closed side of $S_1$ near each point of the arc. Use a local defining function restricted to the second sheet to test tangency at each contact. Use the parallel field equation $P_{E(t)}v'(t)=0$ for the common translated plane $E(t)$, where $P_{E(t)}$ denotes orthogonal projection. Compare solutions with the same initial value without choosing matching orientations.
 
 ## Sources
 
