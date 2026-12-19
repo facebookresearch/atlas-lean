@@ -33,7 +33,7 @@ $$
 ## Depends on
 
 - [Du–Ju–Li–Qiao abstract discrete maximum bound principle for ETD schemes](du-ju-li-qiao-abstract-discrete-mbp-etd.md)
-- [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](../../../../partial-differential-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/allen-cahn-and-cahn-hilliard-energy-dissipation.md)
+- [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](../../../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/allen-cahn-and-cahn-hilliard-energy-dissipation.md)
 
 ## Proof depends on
 

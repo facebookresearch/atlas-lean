@@ -5,7 +5,7 @@ Let $U\subsetneq\mathbb C^n$ be a domain admitting a continuous real plurisubhar
 ## Depends on
 
 - [Hull tested by plurisubharmonic functions on an open set](plurisubharmonic-hull.md)
-- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/not-yet-classified/hermitian-local-chern-models/is-plurisubharmonic.md)
+- [Is Plurisubharmonic](../../../../../AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights/model-metrics-and-local-chern-currents/hermitian-local-chern-models/is-plurisubharmonic.md)
 - [Compact space](../../../../../Topology/topological-spaces/compact-space.md)
 
 ## Proof depends on

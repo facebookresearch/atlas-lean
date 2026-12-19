@@ -5,15 +5,15 @@ Let $A$ be self-adjoint and $B$ bounded on a separable complex Hilbert space. If
 ## Depends on
 
 - [Commutation with a conjugate resolvent pair](commutation-with-a-conjugate-resolvent-pair.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 
 - [Domain intertwining test for resolvent commutation](domain-intertwining-test-for-resolvent-commutation.md): transfers commutation to every resolvent point, including both members of a nonreal conjugate pair.
 - [Uniform approximation by a resolvent coordinate](uniform-approximation-by-a-resolvent-coordinate.md): use a nonreal conjugate pair on the real line.
-- [Contractive linear map of bounded spectral integration](../../integral/spectral-integral-clm.md): uniform approximation transfers commutation from resolvent polynomials to continuous functions vanishing at infinity.
+- [Contractive linear map of bounded spectral integration](../../spectral-measures-and-integrals/integral/spectral-integral-clm.md): uniform approximation transfers commutation from resolvent polynomials to continuous functions vanishing at infinity.
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): for each $u$, approximate $f$ in $L^2(\mu_u+\mu_{Bu})$ so the same approximants converge on both vectors.
 
 ## Sources

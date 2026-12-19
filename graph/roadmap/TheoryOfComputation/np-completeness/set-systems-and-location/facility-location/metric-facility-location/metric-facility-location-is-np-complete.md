@@ -16,7 +16,7 @@ The proof has two independent parts: [METRIC FACILITY LOCATION belongs to NP](me
 - [METRIC FACILITY LOCATION belongs to NP](metric-facility-location-mem-np.md)
 - [SAT reduces to METRIC FACILITY LOCATION](sat-dec-poly-many-one-red-metric-facilit.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
