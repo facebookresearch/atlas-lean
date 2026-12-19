@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.ZeroSumLP
-import MathlibExt.Analysis.Convex.StdSimplexWeights
+public import MathlibExt.Analysis.Convex.StdSimplexWeights
 import Mathlib.Tactic
 
 /-!
@@ -39,24 +39,108 @@ def board (w : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
 
 private abbrev Law (n : ℕ) := StdSimplex ℝ (Fin n)
 
+/-- **Reduced matrix of the four-site game.** For real adjacency payoff $w$, the two-by-two
+matrix with rows $(1/2,w/2)$ and $(w/2,(1+w)/2)$; its first action is the outer class (the two
+endpoints) and its second the inner class (the two interior sites).
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Exercise 2.16(b), p. 53, asks whether the game at $w=1/2$
+reduces to two actions. This matrix for any real adjacency payoff is defined here. -/
+def reduced (w : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![1 / 2, w / 2; w / 2, (1 + w) / 2]
+
+/-- **Lift of a two-action lottery to the four sites.** A lottery $p$ on the outer and inner
+classes gives the four-site lottery with weights $(p_0/2,p_1/2,p_1/2,p_0/2)$: choose a class with
+law $p$, then a site of that class uniformly. -/
+def lift (p : StdSimplex ℝ (Fin 2)) : StdSimplex ℝ (Fin 4) :=
+  StdSimplex.ofWeights ![p.weights 0 / 2, p.weights 1 / 2, p.weights 1 / 2, p.weights 0 / 2]
+    (by
+      have := p.weights_nonneg 0; have := p.weights_nonneg 1
+      intro i; fin_cases i <;> simp <;> linarith)
+    (by
+      have total := p.total_of_fintype; simp only [Fin.sum_univ_two] at total
+      simp [Fin.sum_univ_four]; linarith)
+
+/-- **Aggregation of a four-site lottery by classes.** A lottery $q$ on the four sites gives
+the two-action lottery with weights $(q_0+q_3,q_1+q_2)$, the masses of the outer and inner
+classes. -/
+def aggregate (q : StdSimplex ℝ (Fin 4)) : StdSimplex ℝ (Fin 2) :=
+  StdSimplex.ofWeights ![q.weights 0 + q.weights 3, q.weights 1 + q.weights 2]
+    (by
+      have := q.weights_nonneg 0; have := q.weights_nonneg 1
+      have := q.weights_nonneg 2; have := q.weights_nonneg 3
+      intro i; fin_cases i <;> simp <;> linarith)
+    (by
+      have total := q.total_of_fintype; simp only [Fin.sum_univ_four] at total
+      simp [Fin.sum_univ_two]; linarith)
+
+/-- **Aggregating a lifted lottery returns it.** For every lottery $p$ on two actions,
+`aggregate (lift p) = p`. -/
+theorem aggregate_lift (p : StdSimplex ℝ (Fin 2)) : aggregate (lift p) = p := by
+  apply StdSimplex.ext; ext i; fin_cases i <;> simp [aggregate, lift]
+
 /-- **Two-action reduction by outer and inner sites.** For the four-site game with real
-adjacency payoff $w$, choose an outer or inner site class using any two-action lottery and
-then choose uniformly within it. Against any opposing lottery, aggregate its weights on each
-class. The resulting payoff uses the two-by-two matrix with rows $(1/2,w/2)$ and
-$(w/2,(1+w)/2)$. The identity holds whether it is the row or column player who mixes uniformly
-within the classes.
+adjacency payoff $w$, a lottery $p$ on two actions and any lottery $q$ on the four sites, the
+payoff of `lift p` against $q$ equals the payoff of $p$ against `aggregate q` in the
+`reduced w` game, and the same holds when the column player plays `lift p` and the row player
+plays $q$: $q\cdot(M\,\mathrm{lift}(p))=\mathrm{aggregate}(q)\cdot(R\,p)$, where $M$ is the
+four-site matrix and $R$ the reduced one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 2.16(b), p. 53, asks whether the game at $w=1/2$
 reduces to two actions. These payoff identities against arbitrary opponents and the reduced
 matrix for any real adjacency payoff are proved here. -/
 theorem class_payoffs (w : ℝ) (p : StdSimplex ℝ (Fin 2)) (q : StdSimplex ℝ (Fin 4)) :
-    let z := ![p.weights 0 / 2, p.weights 1 / 2, p.weights 1 / 2, p.weights 0 / 2]
-    let y := ![q.weights 0 + q.weights 3, q.weights 1 + q.weights 2]
-    let B : Matrix (Fin 2) (Fin 2) ℝ := !![1 / 2, w / 2; w / 2, (1 + w) / 2]
-    z ⬝ᵥ (board w *ᵥ q.weights) = p.weights ⬝ᵥ (B *ᵥ y) ∧
-      q.weights ⬝ᵥ (board w *ᵥ z) = y ⬝ᵥ (B *ᵥ p.weights) := by
-  constructor <;> simp [board, dotProduct, mulVec, Fin.sum_univ_two, Fin.sum_univ_four] <;> ring
+    (lift p).weights ⬝ᵥ (board w *ᵥ q.weights) =
+        p.weights ⬝ᵥ (reduced w *ᵥ (aggregate q).weights) ∧
+      q.weights ⬝ᵥ (board w *ᵥ (lift p).weights) =
+        (aggregate q).weights ⬝ᵥ (reduced w *ᵥ p.weights) := by
+  constructor <;>
+    simp [lift, aggregate, board, reduced, dotProduct, mulVec, Fin.sum_univ_two,
+      Fin.sum_univ_four] <;> ring
+
+private def cls : Fin 4 → Fin 2 := ![0, 1, 1, 0]
+
+private theorem lift_vecMul (w : ℝ) (p : StdSimplex ℝ (Fin 2)) (j : Fin 4) :
+    ((lift p).weights ᵥ* board w) j = (p.weights ᵥ* reduced w) (cls j) := by
+  fin_cases j <;>
+    simp [lift, board, reduced, cls, vecMul, dotProduct, Fin.sum_univ_two, Fin.sum_univ_four] <;>
+    ring
+
+private theorem board_mulVec_lift (w : ℝ) (q : StdSimplex ℝ (Fin 2)) (i : Fin 4) :
+    (board w *ᵥ (lift q).weights) i = (reduced w *ᵥ q.weights) (cls i) := by
+  fin_cases i <;>
+    simp [lift, board, reduced, cls, mulVec, dotProduct, Fin.sum_univ_two, Fin.sum_univ_four] <;>
+    ring
+
+/-- **The reduced game has the same value, and its optima lift.** For every real adjacency
+payoff $w$, the four-site game and the `reduced w` game have the same value; every maximin
+lottery $p$ of the reduced game lifts to a maximin lottery `lift p` of the four-site game, and
+every minimax lottery $q$ of the reduced game lifts to a minimax lottery `lift q` of the
+four-site game.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' 13 December 2016 edition, Exercise 2.16(b), p. 53, asks whether the game at $w=1/2$
+reduces to two actions. This game-level reduction for any real adjacency payoff is proved
+here. -/
+theorem reduced_value (w : ℝ) :
+    matrixGameValue (board w) = matrixGameValue (reduced w) ∧
+      (∀ p, IsMaximinStrategy (reduced w) p → IsMaximinStrategy (board w) (lift p)) ∧
+      (∀ q, IsMinimaxStrategy (reduced w) q → IsMinimaxStrategy (board w) (lift q)) := by
+  obtain ⟨x, y, hx, hy, -, -⟩ := exists_isRowLPOptimal_isColLPOptimal (by decide) (by decide)
+    (reduced w)
+  obtain ⟨p₀, -, hp₀⟩ := hx.exists_isMaximinStrategy
+  obtain ⟨q₀, -, hq₀⟩ := hy.exists_isMinimaxStrategy
+  have row : ∀ p, IsMaximinStrategy (reduced w) p →
+      ∀ j, matrixGameValue (reduced w) ≤ ((lift p).weights ᵥ* board w) j := fun p hp j => by
+    rw [lift_vecMul]; exact (isMaximinStrategy_iff (by decide) (by decide) _ p).mp hp _
+  have col : ∀ q, IsMinimaxStrategy (reduced w) q →
+      ∀ i, (board w *ᵥ (lift q).weights) i ≤ matrixGameValue (reduced w) := fun q hq i => by
+    rw [board_mulVec_lift]; exact (isMinimaxStrategy_iff (by decide) (by decide) _ q).mp hq _
+  have hv := (matrixGameValue_eq_of_certificate _ _ (row p₀ hp₀) (col q₀ hq₀)).1
+  refine ⟨hv, fun p hp => ?_, fun q hq => ?_⟩
+  · exact (matrixGameValue_eq_of_certificate _ _ (row p hp) (col q₀ hq₀)).2.1
+  · exact (matrixGameValue_eq_of_certificate _ _ (row p₀ hp₀) (col q hq)).2.2
 
 private def outer (w : ℝ) := 1 / (2 * (2 - w))
 private def inner (w : ℝ) := (1 - w) / (2 * (2 - w))
