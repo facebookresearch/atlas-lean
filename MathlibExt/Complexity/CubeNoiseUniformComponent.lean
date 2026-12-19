@@ -18,11 +18,19 @@ open Finset
 open scoped BigOperators
 
 /-- **The least cube-noise transition determines its largest common uniform component.**
-For $|\rho|\le1$ every row of the $n$-bit noise kernel dominates $c$ times the uniform
-law, where $c=(1-|\rho|)^n$. No larger constant works, even for any one fixed starting
-point. The noisy value of a nonnegative table is at least $c$ times its average, so it is
-strictly positive for a nonzero table when $|\rho|<1$. The oscillation of a noisy table
-with values in $[l,u]$ is at most $(1-c)(u-l)$.
+Let $n\ge0$ and $|\rho|\le1$. Write $\sigma(\text{true})=1$, $\sigma(\text{false})=-1$, let
+$K(x,y)=\prod_i(1+\rho\,\sigma(x_i)\sigma(y_i))/2$ be the $n$-bit noise kernel, so that the noisy
+value of a real table $f$ at $x$ is $T_\rho f(x)=\sum_y K(x,y)f(y)$, and let $c=(1-|\rho|)^n$ with
+$0^0=1$. For $n=0$ the cube has one point and $c=1$ for every such $\rho$, including $\rho=\pm1$;
+for $n>0$ the endpoints $\rho=\pm1$ give $c=0$. Then:
+1. for every starting point $x$, $c$ is the greatest real $a$ with $a/2^n\le K(x,y)$ for all $y$;
+   so the smallest entry of each row of $K$ equals $c/2^n$, and for the point mass at a $y$
+   attaining it, the bound in (2) holds with equality at $x$;
+2. for every nonnegative table $f$ and every $x$, $T_\rho f(x)\ge c\,\mathbb{E}_y f(y)$;
+3. if $|\rho|<1$, then $T_\rho f(x)>0$ for every nonnegative table $f$ with some positive value and
+   every $x$;
+4. for every table $f$ with values in $[l,u]$ and all $x,z$,
+   $|T_\rho f(x)-T_\rho f(z)|\le(1-c)(u-l)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.31, p. 63, which asks for positivity preservation and strict
