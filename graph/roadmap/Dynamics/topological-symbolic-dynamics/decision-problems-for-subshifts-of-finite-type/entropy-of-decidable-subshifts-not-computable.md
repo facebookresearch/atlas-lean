@@ -28,10 +28,12 @@ Then the entropies of decidable $f$-irreducible $d$-dimensional subshifts are ex
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Independent-line extensions preserve subshift entropy](../topological-entropy/independent-line-extensions-preserve-entropy.md)
 
 ## Expansion
 
-The entropy of a decidable subshift is always $\Pi_1$-computable, since $h(\Sigma) = \inf_n \log_2 \#\mathcal{L}_n(\Sigma)/n^d$ and each term is computable from the decision procedure. For the converse the source uses bounded density subshifts (subshifts of $\{0, 1\}^{\mathbb{Z}}$ in which every word of length $n$ has at most $p_n$ symbols $1$, for a sequence $p$), with density bounds built from $f$ and from a computable sequence of upper approximations of $\alpha$; decidability, $f$-irreducibility and entropy $\alpha$ are then checked for this subshift, and the result is extended to every $d \ge 2$. Since there are $\Pi_1$-computable reals that are not computable, for instance $\sum_k \varepsilon_k 2^{-k}$ with $\varepsilon_k = 0$ exactly when the $k$-th Turing machine halts on the empty input, no algorithm computes the entropy of all decidable $f$-irreducible subshifts. The threshold is sharp: if $\sum f(n)/n^2$ converges at a computable rate, an algorithm computes the entropy of $f$-irreducible decidable subshifts (Theorems 3.5 and 3.6 of the source), for example for $f(n) = n/(\log_2 n)^{1+\varepsilon}$.
+
+The infimum formula for cube-pattern counts gives the upper semicomputability of the entropy of a decidable subshift. For the converse, Theorem 3.7 constructs a one-dimensional bounded-density subshift with prescribed positive $\Pi_1$-computable entropy; the construction and its decidability, $f$-irreducibility, and entropy estimates remain to be expanded. The independent-line lemma supplies the entropy identity for the passage to higher dimensions in Section 3.3.11, leaving the checks that the extension preserves decidability and $f$-irreducibility. Realizing a noncomputable $\Pi_1$-computable real then rules out an entropy algorithm for the class.
 
 ## Sources
 
