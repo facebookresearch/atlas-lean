@@ -2,7 +2,7 @@
 
 Let $E$ be an elliptic curve over $\mathbb{Q}$ of conductor $N$, let $f$ be its
 newform and $\varphi \colon X_0(N) \to E$ a
-[modular parametrization](../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md)
+[modular parametrization](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md)
 with $\varphi(\infty) = O$, and let $\omega$ be the Néron differential of $E$ with $\varphi^*(\omega) = c\,\omega_f$,
 $c > 0$, where $\omega_f = 2\pi i f(z)\,dz$. Let $K$ be an imaginary quadratic field as for
 [the Heegner point](heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md): its discriminant $D_K$ is not $-3$ or $-4$ and every prime
@@ -39,14 +39,14 @@ Gross and Zagier assume throughout that the discriminant is odd (Chapter I, §3,
 
 - [Quadratic Dirichlet character of a fundamental discriminant](../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for $\varepsilon_K$
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for $y_K$
-- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../modular-forms-q-series/modular-forms/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$, $f$ and the constant $c$
+- [Modular parametrization of an elliptic curve over $\mathbb{Q}$](../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/modular-parametrization-of-an-elliptic-curve.md), for $\varphi$, $f$ and the constant $c$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the continuation of $L(E, s)$
 - [The Néron–Tate height of an abelian variety over a number field](../../AlgebraicGeometry/abelian-varieties/abelian-arithmetic-heights/neron-tate-height.md), for the canonical height of $E$ over $K$
 - [Continuation, functional equation and central vanishing of the Rankin $L$-series](../modular-forms-q-series/rankin-method-and-holomorphic-projection/continuation-and-central-vanishing-of-rankin-l-series.md), for the continuation of $L(E/K, s)$, which is the Rankin $L$-series $L(f, \chi, s)$ of the trivial character $\chi$ (Gross and Zagier, Chapter V, §2, p. 310)
 
 ## Proof depends on
 
-- [Decomposition of rational primes in a quadratic field](../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the comparison of the splitting condition with Gross and Zagier's: for $D_K$ prime to $N$, a prime $\ell \mid N$ splits in $K$ exactly when $\left(\frac{D_K}{\ell}\right) = 1$, from which, with Hensel's lemma, $D_K$ is a square modulo $4N$
+- [Decomposition of rational primes in a quadratic field](../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the comparison of the splitting condition with Gross and Zagier's: for $D_K$ prime to $N$, a prime $\ell \mid N$ splits in $K$ exactly when $\left(\frac{D_K}{\ell}\right) = 1$, from which, with Hensel's lemma, $D_K$ is a square modulo $4N$
 - [Hensel's lemma with a derivative bound](../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/exists-is-root-of-two-mul-add-val-deriva.md), for that step: applied in $\mathbb{Z}_\ell$ to $X^2 - D_K$, with $a_0$ a square root of $D_K$ modulo $\ell$ for odd $\ell \mid N$, and with $a_0 = 1$ for $\ell = 2$, where $D_K \equiv 1 \pmod 8$ as $2$ splits, it makes $D_K$ a square in $\mathbb{Z}_\ell$, hence modulo every power of $\ell$; and $D_K \equiv 1 \pmod 4$ as $D_K$ is odd
 - [Unit groups of imaginary quadratic fields](../algebraic-number-theory/quadratic-fields/schatunowsky-type-theorems/imag-quadratic-units-is-cyclic-card.md), for $u_K = 1$: the unit group of $\mathcal{O}_K$ has order $2$ as $D_K \ne -3, -4$, so the factor $u_K^2$ of Gross and Zagier's formula is $1$
 - [Gross–Zagier theorem for eigencomponents](heegner-points-on-x0-n/gross-zagier-theorem-for-eigencomponents.md), applied to the trivial character, with the heights over $H$ equal to $h$ times those over $K$ (Gross and Zagier, Chapter I, §6, p. 230)

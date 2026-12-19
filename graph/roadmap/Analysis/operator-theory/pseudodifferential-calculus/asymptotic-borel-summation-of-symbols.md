@@ -23,7 +23,7 @@ for a fixed cutoff $\chi \in C^\infty(\mathbb{R}^n)$ vanishing for $|\xi| \le 1/
 ## Proof depends on
 
 - [Hörmander symbol classes $S^m_{\rho,\delta}$](hormander-symbol-classes.md)
-- [Borel's lemma](../../real-functions/differential-calculus/borel-jet-real.md)
+- [Borel's lemma](../../real-functions/differential-calculus/smooth-functions-and-higher-derivatives/borel-jet-real.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../distributions/test-function-partition-of-unity.md)
 
 ## Sources

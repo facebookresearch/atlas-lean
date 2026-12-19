@@ -12,7 +12,7 @@ $$\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}
   = (2\pi)^{12} \, q \prod_{n \ge 1} (1 - q^n)^{24}, \qquad q = e^{2\pi i \tau},$$
 
 the discriminant of the lattice $\mathbb{Z} + \mathbb{Z}\tau$, with the second equality
-[Jacobi's product formula](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md).
+[Jacobi's product formula](../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md).
 For each embedding $\sigma : L \to \mathbb{C}$ choose $\tau_\sigma \in \mathbb{H}$ with
 $E_\sigma(\mathbb{C}) \cong \mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau_\sigma)$ as complex Lie groups, which
 the [complex uniformization](complex-uniformization.md) provides.
@@ -66,7 +66,7 @@ The theorem computes the height over $L$, not the stable height; the two are com
   group law of $\mathcal{E}$ and its zero section $\varepsilon$
 - [Minimal discriminant of an elliptic curve over a number field](../reduction-of-elliptic-curves/minimal-discriminant.md), for
   $\Delta_{E/L}$
-- [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md),
+- [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md),
   for $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2 = (2\pi)^{12} \eta(\tau)^{24}$
 - [Complex uniformization of elliptic curves](complex-uniformization.md), for the existence of the
   $\tau_\sigma$ and for item 3, by which their lattices are homothetic
