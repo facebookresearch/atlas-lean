@@ -30,12 +30,18 @@ At every radius $r>0$, $F$ has derivative $C r^k e^{-r^2/2}$. For $k>0$ this der
 its unique maximum over positive radii at $\sqrt k$. For $k=0$ it decreases strictly on positive
 radii.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.17(a–b), (11.46), p. 372: the exercise gives (11.46) as the
 Gaussian surface area of the centred ball $B_r$ of radius $r$ in dimension $n=k+1$ and states that
-it is maximized at $r=\sqrt{n-1}$ (as $r\to 0^+$ when $n=1$). That (11.46) is the radial
-derivative of the Gaussian measure of $B_r$ is derived here; its equality with the Gaussian
-surface area of Definition 11.48 is not formalized. -/
+it is maximized at $r=\sqrt{n-1}$ (as $r\to 0^+$ when $n=1$). By the last sentence of
+Definition 11.48 (p. 345) and the definition (11.13) of Gaussian Minkowski content (p. 344),
+this surface area is the $\liminf$ of $(\gamma(B_{r+\epsilon/2})-\gamma(B_{r-\epsilon/2}))/\epsilon$
+as $\epsilon\to0^+$, the symmetric difference quotient of the Gaussian measure of $B_r$.
+Example 11.50 (p. 345) attributes the formula to K. Ball, "The reverse isoperimetric problem for
+Gaussian measure", *Discrete Comput. Geom.* 10 (1993), p. 412, which gives it as
+$n v_n r^{n-1}e^{-r^2/2}/(\sqrt{2\pi})^n$ and its maximum at $r=\sqrt{n-1}$
+(not read; unverified). The theorem computes the derivative directly and does not formalize
+Definition 11.48. -/
 theorem gaussian_ball_radial_slope (k : ℕ) :
     let E := EuclideanSpace ℝ (Fin (k+1))
     let F := fun r : ℝ => (stdGaussian E).real (ball 0 r)
