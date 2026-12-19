@@ -9,3 +9,4 @@ These pages cover generating functions for local changes of Hamiltonian coordina
 - [Coordinate derivatives for a momentum–position generator](coordinate-derivatives-for-a-momentum-position-generator.md)
 - [Local transformation from a momentum–position generator](local-transformation-from-a-momentum-position-generator.md)
 - [Endpoint term for an exact momentum-form difference](endpoint-term-for-an-exact-momentum-form-difference.md)
+- [Differential of the momentum–position pairing](differential-of-the-momentum-position-pairing.md)
