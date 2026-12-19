@@ -10,10 +10,12 @@ This scaling needs the random-mixing hypothesis. In households models naive bran
 
 ## Expansion
 
-1. Scaling of the mean offspring matrix by $1 - p$ under uniform vaccination with equal vaccine response, primitivity of $(1 - p)M$ for $p < 1$, and its Perron root $(1 - p)\rho_M$ as the strictly dominant eigenvalue.
-2. The extinction criterion for a primitive, nonsingular multitype branching process at and below criticality.
-3. The critical fraction $1 - 1/\rho_M$; vaccination of selected types calls for the type reproduction number instead.
-4. For households models, the insufficiency in general of uniform vaccination of a fraction $1 - 1/R_0$ (Ball, Pellis and Trapman 2016), as a separate statement.
+The mean-matrix scaling under uniform vaccination, the critical fraction and the household comparisons are on their own pages: [Uniform vaccination scales the mean offspring matrix](uniform-vaccination-scales-the-mean-offspring-matrix.md), [Critical coverage and extinction under uniform vaccination](critical-coverage-and-extinction-under-uniform-vaccination.md), [Perfect-vaccine-associated household reproduction number](perfect-vaccine-associated-household-reproduction-number.md), [Household vaccine-associated reproduction number compared with R0](household-vaccine-reproduction-number-compared-with-r0.md), [Household critical coverage compared with one minus inverse R0](household-critical-coverage-compared-with-one-minus-inverse-r0.md).
+
+Remaining:
+
+1. The extinction criterion for a primitive, nonsingular multitype branching process at and below criticality. Pellis, Ball and Trapman (2012, Section 2.2) state it with a citation to their reference [28] and no proof; it is named under Proof depends on of the [critical coverage page](critical-coverage-and-extinction-under-uniform-vaccination.md).
+2. Vaccination of selected types only, for which Section 2.2 of Pellis, Ball and Trapman (2012) points to the type reproduction number instead of $R_0$.
 
 ## Sources
 
