@@ -91,7 +91,7 @@ private def leafOk (T : List (ℕ × ℕ)) (v : ℕ) : Bool :=
     T.all fun e => T.all fun f => !touches v e || !touches v f || decide (e = f)
 
 /-- The list `l` is nonempty, and its keys followed by the key of `s` increase strictly. -/
-private def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
+def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
   decide (l.length = (l.tail ++ [s]).length) &&
     (l.zip (l.tail ++ [s])).all fun p => decide (key p.1 < key p.2)
 
@@ -107,7 +107,7 @@ private def check (i : MaximumLeafSpanningTreeInstance) (c : Certificate) : Bool
 
 /-- A list ascends towards `s` exactly when it is nonempty, its keys increase strictly, and they
 stay below the key of `s`. -/
-private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
+theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
     ascending key l s = true ↔
       l ≠ [] ∧ (l.map key).Pairwise (· < ·) ∧ ∀ a ∈ l, key a < key s := by
   cases l with
