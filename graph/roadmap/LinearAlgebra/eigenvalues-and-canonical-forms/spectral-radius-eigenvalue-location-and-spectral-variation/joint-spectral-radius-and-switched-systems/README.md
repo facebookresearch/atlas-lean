@@ -20,6 +20,7 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 - [Exact radius for a projected rational rotation](exact-radius-for-a-projected-rational-rotation.md)
 - [Fourth-order growth for projected rotations](fourth-order-growth-for-projected-rotations.md)
 - [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
+- [Kozyakin's stable parameter set has infinitely many connected components](infinitely-many-components-of-kozyakins-stable-parameter-set.md)
 - [Semialgebraic subsets of the real line](semialgebraic-subsets-of-the-real-line.md)
 - [A polynomial lift of Kozyakin's matrix pair](polynomial-lift-of-kozyakins-matrix-pair.md)
 - [A parameter test for Kozyakin's matrix pair](parameter-test-for-kozyakins-matrix-pair.md)

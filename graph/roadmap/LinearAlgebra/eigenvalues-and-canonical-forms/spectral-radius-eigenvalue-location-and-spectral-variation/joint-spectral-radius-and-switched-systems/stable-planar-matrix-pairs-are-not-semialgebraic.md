@@ -16,6 +16,7 @@ is not semialgebraic. Here $\rho(A,B)$ is the joint spectral radius of the pair.
 ## Proof depends on
 
 - [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
+- [Kozyakin's stable parameter set has infinitely many connected components](infinitely-many-components-of-kozyakins-stable-parameter-set.md): the pairs $(A_1(t),A_2(t))$ of that family meet the set in infinitely many separate pieces of the parameter line, while a semialgebraic subset of $\mathbb R$ has finitely many components.
 - [Semialgebraic subsets of the real line](semialgebraic-subsets-of-the-real-line.md)
 - [Kozyakin's family is a semialgebraic curve of matrix pairs](kozyakins-family-is-a-semialgebraic-curve.md)
 
