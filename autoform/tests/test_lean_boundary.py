@@ -1,25 +1,15 @@
-"""Process and import boundaries that a review can miss.
+"""The process boundary that a review can miss.
 
-Within autoform_cli/, only lean_probe.py looks programs up on PATH or starts a
-process other than Git or taskkill, so every Lean and Lake run gets its
-timeouts, output caps and descendant cleanup. lean_probe.py imports nothing
-from autoform_cli, so any module can import it without a cycle. It loads
-autoform_cli/_process.py by path, from beside itself, so that file imports only
-the standard library and psutil, and under `python -m autoform_cli` a
-consumer's own module of the same name is never the one that runs.
+No module in autoform_cli/ looks a program up on PATH or starts a process other
+than Git or taskkill: Autoform runs no Lean or Lake of its own.
 """
 
 from __future__ import annotations
 
 import ast
-import os
-import re
-import subprocess
-import sys
 from collections import Counter
 from pathlib import Path
 
-_RUNNER = "autoform_cli/lean_probe.py"
 # Programs any module may start, named by the literal first element of the argument list.
 # taskkill stops a Git command's process tree on Windows (claims.py).
 _ANY_MODULE = {"git", "taskkill"}
@@ -107,83 +97,21 @@ def _process_starts(path: Path, where: str) -> list[tuple[int, str, str | None]]
     return found
 
 
-def test_only_lean_probe_starts_programs_other_than_git(repo_root: Path) -> None:
-    assert (repo_root / _RUNNER).is_file(), f"{_RUNNER} is gone; point this test at the module that now starts Lean"
-    kinds = {name for _, name, _ in _process_starts(repo_root / _RUNNER, _RUNNER)}
-    assert kinds == {"subprocess.Popen", "shutil.which"}, (
-        f"the scan of {_RUNNER} sees {sorted(kinds)}, not its Popen and shutil.which calls;"
-        " fix the scanner, or update this set if the runner changed"
-    )
-    found = []
+def test_no_module_starts_programs_other_than_git(repo_root: Path) -> None:
+    found, git_runs = [], []
     for path in sorted((repo_root / "autoform_cli").rglob("*.py")):
         where = path.relative_to(repo_root).as_posix()
-        if where == _RUNNER:
-            continue
-        found += [
-            f"{where}:{line}: {name}({program or '...'})"
-            for line, name, program in _process_starts(path, where)
-            if name == "shutil.which" or program not in _ANY_MODULE
-        ]
+        for line, name, program in _process_starts(path, where):
+            if name == "shutil.which" or program not in _ANY_MODULE:
+                found.append(f"{where}:{line}: {name}({program or '...'})")
+            elif program == "git":
+                git_runs.append(where)
+    # The scan must see the Git runs it allows, or a broken scanner would pass.
+    assert "autoform_cli/_repository.py" in git_runs, (
+        f"the scan sees no git run in autoform_cli/_repository.py, only in {sorted(set(git_runs))}; fix the scanner,"
+        " or point this check at the module that now runs Git"
+    )
     assert not found, (
-        f"only {_RUNNER} may search PATH or start a program other than git or taskkill;"
-        ' elsewhere, name the program as a literal, as in ["git", ...]:\n' + "\n".join(found)
-    )
-
-
-def test_lean_probe_imports_nothing_from_autoform_cli(repo_root: Path) -> None:
-    found = []
-    for node in ast.walk(ast.parse((repo_root / _RUNNER).read_text(encoding="utf-8"), _RUNNER)):
-        if isinstance(node, ast.Import):
-            names = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            names = ["." * node.level + (node.module or "")]
-        else:
-            continue
-        found += [f"{_RUNNER}:{node.lineno}: {name}" for name in names if re.match(r"\.|autoform_cli(\.|$)", name)]
-    assert not found, f"{_RUNNER} must import nothing from autoform_cli, so any module can import it:\n" + "\n".join(
-        found
-    )
-
-
-def test_autoform_cli_loads_process_helpers_from_beside_itself(repo_root: Path, tmp_path: Path) -> None:
-    # `-c` puts the working directory first on sys.path, as `python -m autoform_cli` does,
-    # unless PYTHONSAFEPATH is set.
-    (tmp_path / "_process.py").write_text('raise SystemExit("consumer _process imported")\n', encoding="utf-8")
-    program = (
-        "import sys\n"
-        "import autoform_cli.__main__\n"  # every startup import, not just lean_probe's
-        # and what the render and check handlers import
-        "import autoform_cli.ui.render\n"
-        "from autoform_cli import lean_probe\n"
-        "print(lean_probe._process_helpers.__file__)\n"
-        "print('_process' in sys.modules)\n"
-    )
-    result = subprocess.run(
-        [sys.executable, "-c", program],
-        cwd=tmp_path,
-        env={k: v for k, v in os.environ.items() if k != "PYTHONSAFEPATH"} | {"PYTHONPATH": str(repo_root)},
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, result.stderr
-    helpers, consumer_imported = result.stdout.splitlines()
-    assert Path(helpers).resolve() == repo_root / "autoform_cli" / "_process.py"
-    assert consumer_imported == "False"
-
-
-def test_process_helpers_import_only_the_standard_library_and_psutil(repo_root: Path) -> None:
-    where = "autoform_cli/_process.py"
-    allowed = sys.stdlib_module_names | {"psutil"}
-    found = []
-    for node in ast.walk(ast.parse((repo_root / where).read_text(encoding="utf-8"), where)):
-        if isinstance(node, ast.Import):
-            names = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            names = ["." * node.level + (node.module or "")]
-        else:
-            continue
-        found += [f"{where}:{node.lineno}: {name}" for name in names if name.partition(".")[0] not in allowed]
-    assert not found, (
-        f"autoform_cli loads {where} by path, so it may import only the standard library and psutil:\n"
-        + "\n".join(found)
+        "no autoform_cli module may search PATH or start a program other than git or taskkill;"
+        ' name the program as a literal, as in ["git", ...]:\n' + "\n".join(found)
     )

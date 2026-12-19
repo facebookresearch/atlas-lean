@@ -17,7 +17,7 @@ does. `links/roadmap/_defaults.json`, as
 | a `lean` end whose `uri` is the project, the blueprint's parent folder | `lean:`, each end's `location.declaration`, the credited one first: the end with `role` `states`, or the only end if it has no role; a module catalog credits every end |
 | `status` `formalized`, `stated` or `retracted`, beside a credited end and no other Lean end with `role` `states` | `statement: formalized` with `proof: formalized` unless `kind` is a definition's or `axiom`; `statement: formalized`; `statement: retracted` |
 | `kind`, and `id` when it starts with `af_` | `declaration:` as written, and `article_id:` |
-| `extensions["org.autoform"]`: `origin`, `not_ready`, `mathlib`, `discussion`, `review_approved`, `area`, `catalog`, `navigation` | the same keys; `not_ready` and `mathlib` are JSON booleans |
+| `extensions["org.autoform"]`: `origin`, `not_ready`, `mathlib`, `discussion`, `area`, `catalog`, `navigation` | the same keys; `not_ready` and `mathlib` are JSON booleans |
 | a `lean` end whose `uri` is `https://github.com/leanprover-community/mathlib4` | `mathlib_declaration:`, and `mathlib_file:` from the first end's `module` |
 
 Loading never refuses a vault over the folder: every fact it leaves out draws a

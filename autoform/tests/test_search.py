@@ -745,7 +745,6 @@ def test_search_cli_emits_stable_json(tmp_path: Path, capsys) -> None:
         "not_ready": False,
         "origin": None,
         "proof": None,
-        "review_approved": None,
         "shared_title": False,
         "source_targets": [],
         "state": "can_prove",
@@ -778,7 +777,7 @@ def test_a_catalog_hit_says_it_is_a_module_inventory(tmp_path: Path, capsys) -> 
     }
 
 
-_ASSERTED = ("statement", "proof", "origin", "not_ready", "review_approved", "discussion", "area", "navigation")
+_ASSERTED = ("statement", "proof", "origin", "not_ready", "discussion", "area", "navigation")
 
 
 def _asserted(project: Path, query: str, capsys) -> dict[str, dict[str, object]]:
@@ -804,7 +803,6 @@ def test_a_hit_carries_the_facts_its_article_asserts(tmp_path: Path, capsys) -> 
             "not_ready: true",
             "discussion: https://example.invalid/thread",
             "area: Convexity",
-            f"review_approved: {'0' * 64}",
         ),
     )
     _article(
@@ -824,7 +822,6 @@ def test_a_hit_carries_the_facts_its_article_asserts(tmp_path: Path, capsys) -> 
         "statement": "retracted",
         "origin": "cited",
         "not_ready": True,
-        "review_approved": "0" * 64,
         "discussion": "https://example.invalid/thread",
         "area": "Convexity",
     }
@@ -856,7 +853,6 @@ def test_a_hit_carries_the_facts_an_annotation_records(tmp_path: Path, capsys) -
             "org.autoform": {
                 "origin": "bridged",
                 "not_ready": True,
-                "review_approved": "1" * 64,
                 "discussion": "https://example.invalid/review",
                 "area": "Analysis",
             }
@@ -879,7 +875,6 @@ def test_a_hit_carries_the_facts_an_annotation_records(tmp_path: Path, capsys) -
         "proof": "formalized",
         "origin": "bridged",
         "not_ready": True,
-        "review_approved": "1" * 64,
         "discussion": "https://example.invalid/review",
         "area": "Analysis",
         "navigation": None,

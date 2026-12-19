@@ -18,7 +18,6 @@ from ..coverage import CoverageSummary
 from ..graph import Graph
 from ..lean import PUBLICATION_MANIFEST, PUBLICATION_SCHEMA, SourceLinker
 from ..markdown import PAGE_SUFFIXES
-from ..readback import READBACKS_DIR
 from .capture import _FOLDER_REASONS
 from .markdown_html import _as_published
 from .site_files import _GENERATED_FILES
@@ -94,16 +93,15 @@ def _inventory(
     every file render captured and each entry it skipped (basis ``capture``).
     On either basis a hidden folder, or one capture leaves out, is one key,
     naming nothing in it, and so is each place in ``links/`` and
-    ``links/mathlib/`` where a left-out folder's annotations are kept, and in
-    ``readbacks/`` its cards under node ids.
+    ``links/mathlib/`` where a left-out folder's annotations are kept.
 
     The reasons: ``hidden``, ``unpublished``, ``mkdocs-excluded`` (a top-level
     ``templates/``, or a page MkDocs builds at the URL of another it keeps),
     ``generated`` (a name render writes or has retired, or a page at the URL
     of one of render's pages), ``mathjax-config`` (read into the
-    site's script), ``review-testimony`` (read-back cards), ``graph-input``
-    (read by the graph only), ``not-utf8``, ``canvas``, ``unsupported-type`` and
-    ``not-captured`` (in the commit, not in the tree render read).
+    site's script), ``graph-input`` (read by the graph only), ``not-utf8``,
+    ``canvas``, ``unsupported-type`` and ``not-captured`` (in the commit, not
+    in the tree render read).
     """
 
     def url(page: Path, anchor: str = "") -> str:
@@ -147,18 +145,14 @@ def _inventory(
         return name, "generated" if len(parts) == 1 and name in _GENERATED_FILES else "not-captured"
 
     def folded(name: str, reason: str) -> tuple[str, str]:
-        """The key and reason for a file the graph or a review reads: an annotation file's name, where the writer
-        keeps a left-out folder's annotations, or a card's, under a node id, names an article the site leaves out."""
+        """The key and reason for a file the graph reads: an annotation file's name, where the writer keeps a
+        left-out folder's annotations, names an article the site leaves out."""
         parts = name.split("/")
         composed = unicodedata.normalize("NFC", name)
         for place in (f"{LINKS_DIR}/{MATHLIB_DIR}/", f"{LINKS_DIR}/"):
             for folder, kept in folders.items():
                 if composed.startswith(f"{place}{folder}/"):
                     return "/".join(parts[: place.count("/") + folder.count("/") + 1]), kept
-        # A node id is the article's path below roadmap/.
-        for folder, kept in folders.items():
-            if folder.startswith("roadmap/") and composed.startswith(f"{READBACKS_DIR}/{folder[len('roadmap/') :]}/"):
-                return "/".join(parts[: folder.count("/") + 1]), kept
         return name, reason
 
     if tracked is None:

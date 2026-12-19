@@ -101,7 +101,6 @@ class SearchHit:
     proof: str | None
     origin: str | None
     not_ready: bool
-    review_approved: str | None
     discussion: str | None
     area: str | None
     navigation: str | None
@@ -131,7 +130,6 @@ class SearchHit:
             "not_ready": self.not_ready,
             "origin": self.origin,
             "proof": self.proof,
-            "review_approved": self.review_approved,
             "shared_title": self.shared_title,
             "source_targets": list(self.source_targets),
             "state": self.state,
@@ -241,7 +239,6 @@ def search_blueprint(
             proof="formalized" if asserted.proof_formalized else None,
             origin=node.origin,
             not_ready=asserted.not_ready,
-            review_approved=article.review_approved,
             discussion=article.discussion,
             area=article.recorded_area,
             navigation=article.navigation,

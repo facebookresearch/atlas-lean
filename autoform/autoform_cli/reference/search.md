@@ -39,8 +39,8 @@ and no path outside the project. A hit carries `node_id`, `article_id`,
 (`module` for a module inventory), `state`, `statement_text` (the authored
 Markdown), `lean_targets` (all of them), `mathlib`, `mathlib_declarations`,
 `mathlib_file`, the recorded `statement` (`formalized` or `retracted`), `proof`
-(`formalized`), `origin`, `not_ready`, `review_approved`, `discussion`, `area`
-(not one `atlas.json` assigns) and `navigation`, `source_targets` (as the
+(`formalized`), `origin`, `not_ready`, `discussion`, `area` (not one
+`atlas.json` assigns) and `navigation`, `source_targets` (as the
 article writes them, once each, only http(s) links and paths inside the
 blueprint), `used_by` (the first ten dependents by node ID, through statement or
 proof), `used_by_count` (all of them), `shared_title` (advisory: another article

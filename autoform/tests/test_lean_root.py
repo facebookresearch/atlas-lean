@@ -107,8 +107,7 @@ def test_index_project_refuses_an_unusable_root(unusable_root: tuple[Path, str])
 # One case per command code path, each with a root that command misreported
 # before it called resolve_lean_root. The unknown-home cases pin that check and
 # render resolve the root before anything expands it, which would raise a raw
-# RuntimeError. render's and skeleton's other messages are pinned in
-# tests/ui/test_render.py and tests/test_skeleton.py.
+# RuntimeError. render's other messages are pinned in tests/ui/test_render.py.
 @pytest.mark.parametrize(
     ("arguments", "unusable_root", "code", "expected"),
     [

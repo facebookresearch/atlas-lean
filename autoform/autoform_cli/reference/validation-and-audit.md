@@ -72,12 +72,11 @@ Lean indexing reads the whole Lean root or nothing. It stops with an error when
 an entry it must read cannot be read safely: a `.lean` file that cannot be read,
 a folder that cannot be listed or searched, a `.lean` entry that is a symbolic
 link or a special file (editor lock links named `.#*.lean` are skipped), or an
-unreadable `manifest.json` or `publication.json` below the root, in any folder
-the walk enters, even one of unrelated files; other files are never read. To
-clear a stop, fix the permissions, or move the entry out of the Lean root or
-into a folder every command skips: `.direnv`, `.git`, `.lake`, `.obsidian`,
-`.trash`, `.venv`, `build`, a skeleton or review packet output folder, or a
-folder below the root that holds a `.git` entry or a complete
+unreadable `publication.json` below the root, in any folder the walk enters,
+even one of unrelated files; other files are never read. To clear a stop, fix
+the permissions, or move the entry out of the Lean root or into a folder every
+command skips: `.direnv`, `.git`, `.lake`, `.obsidian`, `.trash`, `.venv`,
+`build`, or a folder below the root that holds a `.git` entry or a complete
 `publication.json`, such as a rendered site or the `mkdocs` copy of one. There
 is no command-line option to exclude other folders. These names match in any
 letter case, `build` only in lowercase; the `.lean` suffix must match exactly,

@@ -1642,9 +1642,7 @@ def test_a_link_in_a_span_the_site_pairs_on_its_line_is_no_dependency(tmp_path: 
 
 
 def test_a_wrapped_sources_link_names_no_cited_passage(tmp_path: Path) -> None:
-    # A review approves the cited passage, so a link check did not read before must not move it (#325).
-    from autoform_cli.skeleton import source_passage
-
+    # A wrapped link, which check did not read before #325, names no cited passage.
     blueprint = tmp_path / "blueprint"
     (blueprint / "sources").mkdir(parents=True)
     (blueprint / "sources" / "book.txt").write_text("one\ntwo\nthree\nfour\n", encoding="utf-8")
@@ -1658,7 +1656,6 @@ def test_a_wrapped_sources_link_names_no_cited_passage(tmp_path: Path) -> None:
     node = load_graph(blueprint).nodes["result"]
 
     assert (node.sources, node.wrapped_sources) == (("../sources/book.txt#L1-L2",), ("../sources/book.txt#L3-L4",))
-    assert source_passage(node, blueprint) == ("one\ntwo", "sources/book.txt#L1-L2")
 
 
 @pytest.mark.parametrize(
@@ -1927,7 +1924,6 @@ _FRONTMATTER_FACTS = {
     "not_ready": "true",
     "origin": "cited",
     "discussion": "https://example.com/result",
-    "review_approved": "0" * 64,
 }
 
 
