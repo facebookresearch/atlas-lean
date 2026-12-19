@@ -70,7 +70,7 @@ private theorem copDivide (d a b : ℤ) (hc : IsCoprime a b) :
   · rintro ⟨v, h⟩; apply co.dvd_of_dvd_mul_right; refine ⟨-v - 1, ?_⟩; linear_combination -h
   · rintro ⟨v, h⟩; refine ⟨-v * a - 1, ?_⟩; linear_combination -a * h
 
-private theorem roundTrip {d : ℕ} {a b : ℤ} (_hne : a ≠ b) (h : (a - b) ∣ b - (d : ℤ) * a) :
+private theorem roundTrip {d : ℕ} {a b : ℤ} (h : (a - b) ∣ b - (d : ℤ) * a) :
     a * (entry d a b + d) = b * (entry d a b + 1) := by
   have e := Int.ediv_mul_cancel h
   unfold entry; linear_combination e
@@ -171,7 +171,6 @@ private theorem returns (d n : ℕ) (hd : 2 ≤ d) (top : d ≤ 513) (hn : 0 < n
     have an : a ≠ 0 := by
       intro h; rw [h, zero_mul] at ab
       rcases mul_eq_zero.mp ab.symm with z | z <;> omega
-    have m := N n;
     have hpow : a ^ (N n) * (x + (d : ℤ)) ^ (N n) = b ^ (N n) * (x + 1) ^ (N n) := by
       simpa only [mul_pow] using congrArg (fun z : ℤ ↦ z ^ (N n)) ab
     have ret : a ^ (N n) * (y + (d : ℤ)) = b ^ (N n) * (y + 1) := by
@@ -226,21 +225,15 @@ private theorem returns (d n : ℕ) (hd : 2 ≤ d) (top : d ≤ 513) (hn : 0 < n
         first
         | exact ha.2.2.1
         | exact ha.2.2.1.symm
-    have pos : A ^ (N n) - B ^ (N n) > 0 :=
-      Nat.sub_pos_of_lt (Nat.pow_lt_pow_left ha.2.1 (pow_ne_zero _ (by decide)))
     have de := deltaAbs hn ha.2.1 o;
-    have ne : a ^ (N n) ≠ b ^ (N n) := by
-      intro h; rw [h, sub_self, Int.natAbs_zero] at de
-      omega
-    have nz : a ≠ b := fun h ↦ ne (congrArg (fun v : ℤ ↦ v ^ (N n)) h)
     have dd : a ^ (N n) - b ^ (N n) ∣ (d : ℤ) - 1 := by
       apply Int.natAbs_dvd_natAbs.mp; rw [de];
       have e : ((d : ℤ) - 1).natAbs = d - 1 := by omega
       simpa only [e] using dv
     have ab :=
-      roundTrip (d := d) nz
+      roundTrip (d := d)
         ((copDivide _ _ _ cp).mpr (dvd_trans (sub_dvd_pow_sub_pow _ _ _) dd));
-    have ret := roundTrip (d := d) ne ((copDivide _ _ _ cp.pow).mpr dd)
+    have ret := roundTrip (d := d) ((copDivide _ _ _ cp.pow).mpr dd)
     have e1 := congrArg Prod.fst pt; have e2 := congrArg Prod.snd pt;
     change entry d a b = x at e1; change entry d (a ^ (N n)) (b ^ (N n)) = y at e2;
     rw [e1] at ab; rw [e2] at ret
@@ -259,10 +252,9 @@ private theorem returns (d n : ℕ) (hd : 2 ≤ d) (top : d ≤ 513) (hn : 0 < n
     apply mul_left_cancel₀ (pow_ne_zero (N n) bn);
     linear_combination (x + (d : ℤ)) ^ (N n) * ret - (y + (d : ℤ)) * eq
 
-private theorem late {d n x y : ℕ} (hn : 4 ≤ n) (hd : d ≤ 513) (hp : (x, y) ∈ pool n)
-    (dv : x ^ (N n) - y ^ (N n) ∣ d - 1) (dl : 2 ≤ d) : False := by
+private theorem late {n x y : ℕ} (hn : 4 ≤ n) (hp : (x, y) ∈ pool n) : False := by
   have h := of_decide_eq_true ((memPool _ _ _).mp hp).2; change 0 < y ∧ y < x ∧ _ at h;
-  have e := grow x y (N n) h.2.1 h.1; have a := Nat.le_of_dvd (show 0 < d - 1 by omega) dv;
+  have e := grow x y (N n) h.2.1 h.1;
   have b : 16 ≤ N n := Nat.pow_le_pow_right (by
   decide : 0 < (2 : ℕ)) hn
   have q : (2 ^ 16 : ℕ) ≤ 2 ^ (N n) := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) b; omega
@@ -1585,6 +1577,6 @@ public theorem integral_returns_of_conjugated_squaring :
       exact511⟩
   intro n hn d dl dh x y h; have z := (returns d n dl dh (by
   omega) x y).mp h
-  obtain ⟨A, B, hp, hv, _⟩ := memBuild.mp z; exact late hn dh hp hv dl
+  obtain ⟨A, B, hp, _⟩ := memBuild.mp z; exact late hn hp
 
 end MetaMathlibExt
