@@ -19,7 +19,7 @@ with $[u]_{C^{0,\alpha}(B_{R/2}(x_0))} \le C R^{-\alpha - n/2} \|u\|_{L^2(B_R(x_
 ## Proof depends on
 
 - [Caccioppoli energy inequality for divergence-form elliptic equations](caccioppoli-inequality-for-divergence-elliptic.md)
-- [Harnack inequality for second-order uniformly elliptic equations](harnack-inequality-for-uniformly-elliptic-operators.md)
+- [Harnack inequality for second-order uniformly elliptic equations](interior-harnack-comparison-in-divergence-and-nondivergence-form.md)
 - [Sobolev–Gagliardo–Nirenberg embedding on bounded C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/gagliardo-nirenberg-sobolev-embedding-on-domains.md)
 - [Poincaré–Wirtinger inequality on bounded connected C¹ domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/poincare-wirtinger-inequality-on-domains.md)
 
