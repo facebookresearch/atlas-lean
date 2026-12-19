@@ -44,7 +44,6 @@ Comparisons between an online stopping rule and a prophet who sees all values in
 - [Expected maximum bounded by a threshold and the total excess](integral-max-le-threshold-add-excess.md)
 - [Payoff bound at an arbitrary cutoff](single-threshold-reward-cutoff-bound.md)
 - [Strict cutoff bound in terms of the expected maximum](single-threshold-reward-strict-cutoff-bo.md)
-- [Median threshold when the total excess is large](single-threshold-prophet-median-strict.md)
 - [Median threshold when the total excess is small](single-threshold-prophet-median-nonstric.md)
 - [The factor one half is sharp in the prophet inequality](single-threshold-prophet-two-prize-sharp.md)
 
