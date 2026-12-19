@@ -15,14 +15,24 @@ $V$ in $K(g^{1/n})$, the covering of Milne's proof, and it is étale over $V$ ex
 normalization is.
 
 This is the key step of Milne's proof of his Lemma III.9.2: for the "if", the discrete valuation
-ring $\mathcal{O}_{V, Z}$ at the generic point of every prime divisor $Z$ is unramified in $L$, and the
+ring $\mathcal{O}_{V, Z}$ at the generic point of every prime divisor $Z$ is unramified in $L$
+([A Kummer extension is unramified at a prime divisor where the valuation is divisible by n](kummer-extension-unramified-at-prime-divisors.md)), and the
 purity theorem of Zariski and Nagata, which Milne cites from SGA 1, X 3.1, extends étaleness from
-codimension one; for the "only if", an $n$-th root of $g$ in an unramified extension of
-$\mathcal{O}_{V, Z}$ has valuation $\operatorname{ord}_Z(g)/n$.
+codimension one (its pointwise form is [Purity of ramification locus](../etale-fundamental-group/purity-of-ramification-locus.md)); for the "only if", an $n$-th root of $g$ in an unramified extension of
+$\mathcal{O}_{V, Z}$ has valuation $\operatorname{ord}_Z(g)/n$, so that $n$ divides
+$\operatorname{ord}_Z(g)$, as in Milne's proof.
 
 ## Expansion
 
 This node is still to be broken down. A good expansion states and links:
+
+- the purity theorem: for a quasi-finite dominant morphism $f \colon X \to Y$ of integral schemes,
+  with $X$ normal and $Y$ regular and locally noetherian, the set of points of $X$ where $f$ is not
+  étale, if it is not all of $X$, has codimension one in $X$ at each of its points (SGA 1, X,
+  Théorème 3.1, which is recalled there without proof), applied to the connected components of
+  $V'$, which are étale over $V$ at their generic points as $L$ is separable over $K$;
+
+## Remarks
 
 - the computation at a prime divisor $Z$ with $\operatorname{ord}_Z(g) = n m$: for a uniformizer
   $\pi$ of $\mathcal{O}_{V, Z}$, $g \pi^{-nm}$ is a unit $u$ and $T \mapsto \pi^m T$ identifies $L$ with
@@ -32,11 +42,6 @@ This node is still to be broken down. A good expansion states and links:
   on an affine open where $n$ is invertible and $g h^{-n}$ is a unit $u$, for some
   $h \in K^\times$, a morphism into that open with an $n$-th root of $u$ lifts uniquely to the
   normalization of $V$ in $L$, with $h^{-1} T$ pulling back to that root;
-- the purity theorem: for a quasi-finite dominant morphism $f \colon X \to Y$ of integral schemes,
-  with $X$ normal and $Y$ regular and locally noetherian, the set of points of $X$ where $f$ is not
-  étale, if it is not all of $X$, has codimension one in $X$ at each of its points (SGA 1, X,
-  Théorème 3.1, which is recalled there without proof), applied to the connected components of
-  $V'$, which are étale over $V$ at their generic points as $L$ is separable over $K$;
 - the converse through the valuations: if $\mathcal{O}_{V, Z}$ is unramified in a factor of $L$ in
   which $T$ is an $n$-th root of $g$, the normalized valuation $w$ there extends
   $\operatorname{ord}_Z$, and $n \, w(T) = \operatorname{ord}_Z(g)$.
@@ -45,6 +50,15 @@ This node is still to be broken down. A good expansion states and links:
 
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
   for varieties over a field
+
+## Proof depends on
+
+- [A Kummer extension is unramified at a prime divisor where the valuation is divisible by n](kummer-extension-unramified-at-prime-divisors.md),
+  for the "if" at each prime divisor
+- [Purity of ramification locus](../etale-fundamental-group/purity-of-ramification-locus.md), for
+  the pointwise purity statement
+- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md),
+  for the degree of $K(g^{1/n})$
 
 ## Sources
 
@@ -56,3 +70,5 @@ This node is still to be broken down. A good expansion states and links:
   Mathematics 224, Springer, 1971; read in the annotated edition of the Société Mathématique de
   France (Documents Mathématiques 3, 2003), arXiv:math/0206203v2, whose page numbers are given:
   Exposé X, Théorème de pureté 3.1 (Zariski–Nagata) and Corollaire 3.2, p. 212.
+- The Stacks Project, Lemma 58.28.3 (Tag 0EA4), <https://stacks.math.columbia.edu/tag/0EA4>:
+  purity of ramification locus, the pointwise form.

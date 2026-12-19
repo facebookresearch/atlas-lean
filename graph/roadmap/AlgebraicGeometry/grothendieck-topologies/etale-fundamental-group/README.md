@@ -11,6 +11,7 @@ and 11.
 - [The étale fundamental group and first étale cohomology with finite coefficients](etale-fundamental-group-and-first-cohomology.md)
 - [Finite étale coverings of a connected scheme form a Galois category](galois-category-of-finite-etale-coverings/README.md)
 - [Torsors under a finite abelian group and first étale cohomology](torsors-and-first-etale-cohomology/README.md)
+- [Purity of ramification locus](purity-of-ramification-locus.md)
 - [The comparison `M_Y ≅ α⁻¹ M_X ≅ (α⁻¹)_* M_X`, on adjuncts](hom-equiv-constant-sheaf-pullback-iso-in.md)
 - [Cohomology Pullback apply](cohomology-pullback-apply.md)
 - [Cohomology Pullback comp mk₀](cohomology-pullback-comp-mk.md)
