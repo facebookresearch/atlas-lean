@@ -23,6 +23,16 @@ $$
 - [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md)
 - [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
 
+## Expansion
+
+A good expansion links:
+
+- [The sine Hilbert basis of $L^2([0, 1])$](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md), rescaled to $(0,L)$, for the Dirichlet modes;
+- the cosines $\cos(n\pi x/L)$, $n\ge0$, form an orthogonal basis of $L^2(0,L)$ (no page yet);
+- the odd and even extensions of $\sin(n\pi x/L)$ and $\cos(n\pi x/L)$ to the circle of length $2L$, and their expansion in the characters $e^{in\pi x/L}$ (no page yet);
+- [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md), on $\mathbb Z/q\mathbb Z$, for the coefficients $c_r$;
+- the action of the reflection $Rf(x)=f(L-x)$ on the modes, $\sigma R\varphi_n=(-1)^n\varphi_n$ (no page yet).
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=224), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §6.2.1, (6.2.1)–(6.2.9), printed pp. 213–214, for the interval equation and its modal phases. Examples 4.2.1–4.2.2, (4.2.3)–(4.2.8), printed p. 132, give the Dirichlet and Neumann frequencies and modes; §§4.5.2–4.5.3, printed pp. 158–160, describe the even and odd periodic continuations. The main result is derived here.
