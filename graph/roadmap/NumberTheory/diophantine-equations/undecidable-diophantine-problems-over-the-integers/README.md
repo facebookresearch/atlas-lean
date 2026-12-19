@@ -2,6 +2,7 @@
 
 Undecidability of Hilbert's tenth problem with few unknowns and bounded degree over the integers, the natural numbers and the Gaussian integers, of Diophantine sentences with restricted quantifier prefixes over the integers, the natural numbers and the positive integers, of Diophantine equations with unknowns restricted to squares or polygonal numbers, and of Diophantine problems over arithmetic structures on the positive integers.
 
+- [Hilbert's tenth problem over the integers is undecidable](h10-over-z.md)
 - [The Diophantine problem over the positive integers with addition and x·2^y is undecidable](diophantine-problem-over-addition-and-x-2-y.md)
 - [Diophantine equations with unknowns restricted to squares or polygonal numbers are undecidable with seventeen or eighteen unknowns](diophantine-equations-over-squares-and-polygonal-numbers.md)
 - [Diophantine sentences over the positive integers with prefix ∃∃∀∃ are undecidable](exists-exists-forall-exists-over-n-undecidable.md)
