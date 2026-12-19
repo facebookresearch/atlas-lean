@@ -13,7 +13,7 @@ Let $L \in \mathsf{NTIME}[n^d]$, let $L'$ be decided by a nondeterministic machi
 Statement prerequisites:
 
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
-- [Deterministic time classes on multi-tape machines](../../../complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md)
+- [Deterministic time classes on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dtime.md)
 
 ## Sources
 

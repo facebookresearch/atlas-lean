@@ -27,10 +27,10 @@ $$0 = -ru_2\rho(a)V_i + \{r(V_{i+1} - V_i) + (V_{i-1} - V_i)\}\frac{N - i}{ir + 
 These are (3)–(5) and (7) of Iwasa, Michor and Nowak (pp. 1573–1574). Their Moran process has $N$ cells; at each
 step one cell, chosen with probability proportional to fitness, gives rise to an offspring, subject to possible
 mutation, and one cell chosen at random dies (p. 1572). The case of usual interest to them is $r \le 1$ with
-$a > 1$ (p. 1572). They assume throughout that the population size is below one over the type 0 to type 1 mutation
-rate, so that the evolutionary dynamics can be approximated by a Markov process passing from a population made only
-of type 0 cells, to one made only of type 1 cells, to one made only of type 2 cells (p. 1572). In that
-approximation, with the forward equation (1), $R$ is the rate of the transition from all type $0$ to all type $2$
+$a > 1$ (p. 1572). Throughout they take the population to be smaller than the reciprocal of the type 0 to type 1
+mutation rate, so that the population's evolution can be treated, approximately, as a Markov process going from an
+all-type-0 population to an all-type-1 one and then to an all-type-2 one (p. 1572). In that
+approximation, with the forward equation (1), $R$ is the rate at which the process moves from all type $0$ to all type $2$
 that never visits all type $1$, the stochastic tunnel (p. 1573). For a given trajectory $Y$, $1 - P$ is their
 probability of appearance and fixation of a type $2$ mutant, whose exponent multiplies the cumulative number of type
 $1$ cells by $ru_2$ and by $\rho(a)$, the probability of fixation of one type $2$ cell in a population of type $0$
