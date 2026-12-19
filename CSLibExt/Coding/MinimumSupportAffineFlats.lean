@@ -167,7 +167,7 @@ noncomputable def indicator (a : V m) (D : Submodule B (V m)) (x : V m) : B := b
 /-- **Cardinality and intrinsic direction of a coset indicator.**
 For every binary subspace $D$ and base point $a$ in the $m$-cube, its indicator has weight
 $2^{\dim D}$ and period space exactly $D$. Thus the directions can be recovered from the
-word itself even though the choice of $a$ is not unique.
+word itself; the base point $a$ need not be unique.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140; this geometry of binary coset indicators is established here. -/
 theorem shape (a : V m) (D : Submodule B (V m)) :
@@ -262,7 +262,7 @@ theorem classify (hr : r ≤ m) (w : V m → B) :
 /-- **No overcount from descriptions of the same affine flat.**
 In the binary $m$-cube two coset indicators are equal exactly when the direction spaces
 agree and their base points differ by a direction. For each fixed direction $D$, the
-number of distinct words obtained as the base point varies is $2^{m-\dim D}$, not $2^m$.
+number of distinct words obtained as the base point varies is $2^{m-\dim D}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140;
 this equality test and count concern the local coset description of minimum supports. -/
