@@ -35,9 +35,6 @@ variable (d : ℕ → ℕ)
 
 def denominator (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, d i
 
-lemma denominator_next (n : ℕ) : denominator d (n + 1) = denominator d n * d n :=
-  Finset.prod_range_succ ..
-
 lemma denominator_const (a n : ℕ) : denominator (fun _ => a) n = a ^ n := by
   simp [denominator]
 
@@ -51,7 +48,7 @@ private lemma lattices_mono (hd : ∀ n, 0 < d n) : Monotone fun n =>
   apply monotone_nat_of_le_succ; intro n; apply zmultiples_le.mpr
   refine ⟨(d n : ℤ), ?_⟩
   change (d n : ℚ) * (denominator d (n + 1) : ℚ)⁻¹ = _
-  rw [denominator_next, Nat.cast_mul]
+  rw [denominator, Finset.prod_range_succ, ← denominator, Nat.cast_mul]
   have h : (d n : ℚ) ≠ 0 := by exact_mod_cast (hd n).ne'
   field_simp
 
@@ -76,7 +73,8 @@ def fractionTower (hd : ∀ n, 0 < d n) : Coordinates (fractions d) where
   next n := by
     apply Subtype.ext
     change (d n : ℚ) * (denominator d (n + 1) : ℚ)⁻¹ = _
-    rw [denominator_next, Nat.cast_mul]; have h : (d n : ℚ) ≠ 0 := by exact_mod_cast (hd n).ne'
+    rw [denominator, Finset.prod_range_succ, ← denominator, Nat.cast_mul]
+    have h : (d n : ℚ) ≠ 0 := by exact_mod_cast (hd n).ne'
     field_simp
   covers x := by
     obtain ⟨n, hn⟩ := (mem_fractions d hd x).mp x.property
