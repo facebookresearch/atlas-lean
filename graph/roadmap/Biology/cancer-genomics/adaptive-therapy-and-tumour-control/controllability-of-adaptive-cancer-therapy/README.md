@@ -829,7 +829,6 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 
 - [Well-posedness of the elastic phase-field tumour system](exists-unique-weak-solution.md)
 - [Existence of an optimal therapy in the elastic phase-field tumour model](exists-is-optimal-2.md)
-- [Sparsity of optimal drug schedules in an elastic phase-field tumour model](is-optimal-adjoint-first-order-sparsity.md)
 - [Large `L¹` weights switch the cytotoxic drug off](exists-gamma-is-optimal-w-eq-zero.md)
 - [Large `L¹` weights switch the nutrient-modulating drug off](exists-gamma-is-optimal-w-eq-zero-2.md)
 
