@@ -56,7 +56,7 @@ theorem mem_D_iff_inMask (x : G) : x ∈ D ↔ inMask x = true := by
   simp [D]
 
 /-- The bridge from pairs to shifts, as in the `765` module. -/
-private lemma diffCount_eq_card_filter (E : Finset G) (g : G) :
+lemma diffCount_eq_card_filter (E : Finset G) (g : G) :
     diffCount E g = (E.filter fun a => a - g ∈ E).card := by
   unfold diffCount
   refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
