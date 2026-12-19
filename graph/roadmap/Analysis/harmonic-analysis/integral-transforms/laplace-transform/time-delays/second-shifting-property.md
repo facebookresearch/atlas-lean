@@ -11,13 +11,13 @@ $$\mathcal Lg(s)=e^{-as}F(s).$$
 - [Exponential order at positive infinity](../../uniqueness-of-laplace-and-mellin-transforms/exponential-order-at-positive-infinity.md)
 - [Time shift of a signal](../../../../control-theory/signals-and-linear-systems/shift.md): apply the shift to the signal extended by zero to negative time, not to an arbitrary extension.
 - [Unit step path](../../../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/step-ind.md): the gate includes its starting point, so $g(a)=f(0)$.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): here the finite-interval integrals use ordinary length measure and integrable integrands.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): here the finite-interval integrals use ordinary length measure and integrable integrands.
 
 ## Proof depends on
 
 - [Convergence of the Laplace transform under exponential growth](../laplace-convergent-of-is-big-o-exp.md): piecewise continuity gives local integrability.
 - [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): translation sends $[0,R-a]$ to $[a,R]$ with derivative one.
-- [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): scalar exponential addition under translation.
+- [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): scalar exponential addition under translation.
 
 ## Related topics
 

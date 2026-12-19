@@ -26,7 +26,7 @@ criterion does not apply.
 The lower-left entry is $\partial_X$ of the substrate equation, $-\mu(S_f)/y$; the Jacobian printed in
 the source exercise below has the opposite sign there, while differentiating Equation 10.18 gives the
 entry above. The conclusion follows from the
-[linearized stability principle](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md) applied to the right-hand side, which is smooth near
+[linearized stability principle](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md) applied to the right-hand side, which is smooth near
 $(0, S_f)$ because $K_s + S > 0$ there.
 
 ## Depends on
@@ -34,7 +34,7 @@ $(0, S_f)$ because $K_s + S > 0$ there.
 ## Proof depends on
 
 - [Chemostat equilibria and the washout threshold](chemostat-equilibria-and-washout.md), for washout as a steady state
-- [Linearized stability principle](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md), for exponential decay at an equilibrium with Hurwitz linearization
+- [Linearized stability principle](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/global-solution-decay-of-has-fderiv-at.md), for exponential decay at an equilibrium with Hurwitz linearization
 
 ## Sources
 
