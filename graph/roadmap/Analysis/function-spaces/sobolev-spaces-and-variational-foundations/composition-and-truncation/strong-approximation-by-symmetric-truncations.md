@@ -20,7 +20,7 @@ For a one-sided cutoff at $c\in\mathbb R$, the assertion is local: $\min(u,c)\in
 ## Proof depends on
 
 - [Weak gradients of minima and maxima](weak-gradients-of-minima-and-maxima.md): restrict to relatively compact open subsets before taking minima and maxima with constants; the clipped function has magnitude at most $|u|$ and its weak gradient has magnitude at most $|\nabla u|$ globally.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the value and gradient errors tend to zero almost everywhere; their $p$-powers have integrable majorants proportional to $|u|^p$ and $|\nabla u|^p$, respectively.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the value and gradient errors tend to zero almost everywhere; their $p$-powers have integrable majorants proportional to $|u|^p$ and $|\nabla u|^p$, respectively.
 
 ## Sources
 

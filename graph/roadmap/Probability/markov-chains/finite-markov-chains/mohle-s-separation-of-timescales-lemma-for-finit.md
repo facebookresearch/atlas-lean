@@ -12,7 +12,7 @@ The last two expressions agree because $P^2=P$ and $PG=GP=G$. At $t=0$ the left 
 
 ## Proof depends on
 
-- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): used after complexification to bound the powers of the transient matrix.
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md): used after complexification to bound the powers of the transient matrix.
 
 ## Expansion
 
@@ -63,7 +63,7 @@ These are stochastic for $N\ge1$, $P=\begin{bmatrix}1&0\\1&0\end{bmatrix}$, and 
 
 ## Background
 
-- [Compound-interest limit in a Banach algebra](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md): the special case $A=P=I$.
+- [Compound-interest limit in a Banach algebra](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md): the special case $A=P=I$.
 
 ## Sources
 

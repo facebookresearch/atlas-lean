@@ -11,8 +11,8 @@ $$
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Normed vector space](../normed-space.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 
@@ -20,5 +20,5 @@ $$
 
 ## Related topics
 
-- [Compact Support Inner Product Space](../../../not-yet-classified/completion/compact-support-inner-product-space.md): the integral pairing on compactly supported continuous functions for a regular measure, without a full-support assumption.
-- [Compact Support L2 Seminorm sq](../../../not-yet-classified/completion/compact-support-l2-seminorm-sq.md)
+- [Compact Support Inner Product Space](../../../operator-algebras/internal-tensor-products/completion/compact-support-inner-product-space.md): the integral pairing on compactly supported continuous functions for a regular measure, without a full-support assumption.
+- [Compact Support L2 Seminorm sq](../../../operator-algebras/internal-tensor-products/completion/compact-support-l2-seminorm-sq.md)
