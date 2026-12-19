@@ -36,7 +36,7 @@ $$
 0<|z|<\min_{0\ne\lambda\in\Lambda}|\lambda|.
 $$
 
-The coefficient of $z^{2n}$ is the $a_n$ of the [recurrence for the even Laurent coefficients](../../../../NumberTheory/not-yet-classified/weierstrass-even-laurent-coefficient-rec.md) for $n\ge1$.
+The coefficient of $z^{2n}$ is the $a_n$ of the [recurrence for the even Laurent coefficients](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/weierstrass-even-laurent-coefficient-rec.md) for $n\ge1$.
 
 The total complex function and a meromorphic map to the sphere use different conventions at a pole. In the parametrization of the cubic it is the point at infinity that represents the zero class. The coordinates $X=\wp_L$, $Y=\wp'_L$ correspond to $x=X$, $y=Y/2$ on the short Weierstrass equation.
 

@@ -11,12 +11,12 @@ In this normalization the lattice cubic is $Y^2=4X^3-g_2(\tau)X-g_3(\tau)$, with
 ## Depends on
 
 - [The j-invariant of the elliptic curve of a lattice](j-invariant-of-the-lattice-cubic.md)
-- [Jacobi's product formula for the discriminant of a lattice](../../../../NumberTheory/modular-forms-q-series/modular-forms/lattice-discriminant-eta-product.md)
+- [Jacobi's product formula for the discriminant of a lattice](../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md)
 - [The Weierstrass map as an isomorphism of complex Lie groups](weierstrass-map-as-a-complex-lie-isomorphism.md)
 
 ## Proof depends on
 
-- [The $j$-invariant is surjective on the upper half-plane](../../../../NumberTheory/modular-forms-q-series/modular-forms/surjectivity-of-the-modular-j-function/surjective-j-invariant-of-tau.md)
+- [The $j$-invariant is surjective on the upper half-plane](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/surjectivity-of-the-modular-j-function/surjective-j-invariant-of-tau.md)
 - [The j-invariant classifies elliptic curves in characteristic different from two and three](geometric-isomorphism-criterion-for-elliptic-curves.md)
 - [Every lattice is homothetic to the lattice of a point of the upper half-plane](../../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/form-classes-and-proper-ideal-classes/exists-is-homothetic-of-tau.md)
 - [Isomorphism classes of elliptic curves from complex lattices](classification-of-complex-lattice-curves.md)
