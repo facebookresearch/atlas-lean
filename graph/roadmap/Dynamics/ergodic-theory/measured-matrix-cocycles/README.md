@@ -6,3 +6,4 @@ A matrix assigned to each point of a probability space acts on vectors as the ba
 - [Which vectors grow at which rates?](lyapunov-flags.md)
 - [Transporting Lyapunov flags and changing the clock](transport-and-returns.md)
 - [A lower bound from rotating a stretch](rotation-bound.md)
+- [The limit of the mean block log norms](mean-block-log-norm-limit.md)
