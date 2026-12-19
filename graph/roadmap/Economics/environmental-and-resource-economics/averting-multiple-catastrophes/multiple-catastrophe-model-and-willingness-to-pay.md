@@ -20,7 +20,7 @@ $$
 C_t^\theta = e^{g\theta t} \sum_{m \in \mathbb{N}^N} \prod_{i=1}^N \Big( \mathbf 1\{Q_i(t) = m_i\} \prod_{n=1}^{m_i} Y_{i,n} \Big),
 $$
 
-a sum of nonnegative terms, so [Tonelli's theorem](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^N$ lets the expectation pass inside the sum. Each term involves the finite family $Q_1(t), \dots, Q_N(t)$ and $Y_{i,n}$, $n \le m_i$. That family is independent, so its [joint law is the product of the individual laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), and Tonelli's theorem for that product gives the expectation of the term as $\prod_i P(Q_i(t) = m_i)\,(\mathbb{E}\, Y_{i,1})^{m_i}$. Since $Q_i(0) = 0$ almost surely, $Q_i(t)$ has the Poisson law of mean $\lambda_i t$, and summing over $m$ gives
+a sum of nonnegative terms, so [Tonelli's theorem](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) for $P$ and counting measure on $\mathbb{N}^N$ lets the expectation pass inside the sum. Each term involves the finite family $Q_1(t), \dots, Q_N(t)$ and $Y_{i,n}$, $n \le m_i$. That family is independent, so its [joint law is the product of the individual laws](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md), and Tonelli's theorem for that product gives the expectation of the term as $\prod_i P(Q_i(t) = m_i)\,(\mathbb{E}\, Y_{i,1})^{m_i}$. Since $Q_i(0) = 0$ almost surely, $Q_i(t)$ has the Poisson law of mean $\lambda_i t$, and summing over $m$ gives
 
 $$
 \mathbb{E}\, C_t^\theta = e^{g\theta t} \prod_{i=1}^N \sum_{m_i \ge 0} e^{-\lambda_i t} \frac{(\lambda_i t)^{m_i}}{m_i!} (\mathbb{E}\, Y_{i,1})^{m_i} = e^{g\theta t} \prod_{i=1}^N e^{\lambda_i t(\mathbb{E}\, Y_{i,1} - 1)} = e^{t\kappa(\theta)},
@@ -58,8 +58,8 @@ Since $1 - \eta < 0$, the map $u \mapsto (1 - u)^{1-\eta}$ is increasing on $[0,
 ## Proof depends on
 
 - [Joint law of a finite independent family of random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
+- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources
 

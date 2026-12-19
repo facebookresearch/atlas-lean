@@ -5,6 +5,7 @@ import copy
 import gzip
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,15 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import work_tasks  # noqa: E402
+
+
+def setUpModule():
+    # In GitHub Actions, the failure paths these tests take would print error annotations on the run; the tests of
+    # those annotations set GITHUB_ACTIONS themselves.
+    patch = mock.patch.dict(os.environ)
+    patch.start()
+    unittest.addModuleCleanup(patch.stop)
+    os.environ.pop("GITHUB_ACTIONS", None)
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "work"
 COMMIT = "c" * 40

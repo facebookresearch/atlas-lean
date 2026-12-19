@@ -14,6 +14,7 @@ for the point mass at $0$, $\varphi \equiv 1$, and with $a = -1$, $b = 1$ the in
 ## Statements
 
 - [Inversion formula for characteristic functions](levy-inversion-formula.md)
+- [Characteristic functions determine finite measures](char-fun-determines-finite-measures.md)
 
 ## Background
 
