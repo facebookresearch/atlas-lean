@@ -9,6 +9,10 @@ An integer pair fixes the leading normalization of a Laurent expansion, but that
 
 - [Rank-two exchange recurrence](../rank-two-seq.md)
 - [Laurent phenomenon in rank two](../../seed-mutation-and-the-laurent-phenomenon/rank-two-seq-mem-laurent-subalgebra.md)
+- [Three-cluster positivity bounds pointed coefficients](three-cluster-positivity-bounds-pointed-coefficients.md)
+- [Rank-two cluster reflections act on greedy elements](rank-two-cluster-reflections-act-on-greedy-elements.md)
+- [Compatible pairs give the Laurent expansion of a greedy element](compatible-pair-laurent-expansion-of-a-greedy-element.md)
+- [Greedy elements have triangular expansions in standard monomials](greedy-elements-have-triangular-standard-monomial-expansions.md)
 
 ## Sources
 
