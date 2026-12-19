@@ -18,7 +18,6 @@ Networks 14 (1984), 507-513, doi:10.1002/net.3230140403.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.EvenLengthPathDefs
 
@@ -53,26 +52,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `evenLengthPathDec` in `Cslib.Complexity.NP`, and a
-polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `evenLengthPathDec` from
-SAT (`Cslib.CookLevin.satDec`), which is already proved NP-complete.
-`Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the reduction into
-NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
+The module states the remaining half of NP-completeness described in `WantedExt/README.md`:
+membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.EvenLengthPathHardness`.
 -/
 
 /-- **EVEN LENGTH PATH (directed) belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem_wanted evenLengthPath_mem_NP :
     evenLengthPathDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EVEN LENGTH PATH (directed).** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: LaPaugh and Papadimitriou (1984); Johnson (1982), problem
-[3]. -/
-public theorem_wanted satDec_polyManyOneRed_evenLengthPath :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec evenLengthPathDec
 
 end MetaMathlibExt.Complexity.NPComplete.EvenLengthPath
