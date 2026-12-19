@@ -37,13 +37,13 @@ open scoped ENNReal NNReal
 
 namespace ProbabilityTheory
 
-/- For independent strongly measurable real random variables `W j` under a probability measure,
-if `1 ≤ ∫ exp (t * W j)` for every `j` and every `exp (t * ∑_{j ≤ i} W j)` is integrable, then
-`i ↦ exp (t * ∑_{j ≤ i} W j)` is a submartingale for the natural filtration of `W`. The lower
-bound holds, for instance, when `W j` is integrable with mean `0` and `exp (t * W j)` is
-integrable, since `1 + x ≤ exp x`. -/
+/- For independent strongly measurable real random variables `W j` under a measure `μ` (their
+independence makes `μ` a probability measure), if `1 ≤ ∫ exp (t * W j)` for every `j` and every
+`exp (t * ∑_{j ≤ i} W j)` is integrable, then `i ↦ exp (t * ∑_{j ≤ i} W j)` is a submartingale
+for the natural filtration of `W`. The lower bound holds, for instance, when `W j` is integrable
+with mean `0` and `exp (t * W j)` is integrable, since `1 + x ≤ exp x`. -/
 theorem submartingale_exp_mul_sum_of_iIndepFun
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {W : ℕ → Ω → ℝ} (hWsm : ∀ j, StronglyMeasurable (W j))
     (hWindep : iIndepFun W μ) {t : ℝ}
     (hint : ∀ i, Integrable (fun ω ↦ Real.exp (t * ∑ j ∈ Finset.range (i + 1), W j ω)) μ)
@@ -51,6 +51,7 @@ theorem submartingale_exp_mul_sum_of_iIndepFun
     Submartingale
       (fun i ω ↦ Real.exp (t * ∑ j ∈ Finset.range (i + 1), W j ω))
       (Filtration.natural W hWsm) μ := by
+  have : IsProbabilityMeasure μ := hWindep.isProbabilityMeasure
   let 𝒢 := Filtration.natural W hWsm
   let M := fun i ω ↦ Real.exp (t * ∑ j ∈ Finset.range (i + 1), W j ω)
   have hWadp : StronglyAdapted 𝒢 W := Filtration.stronglyAdapted_natural hWsm
