@@ -53,11 +53,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **NO-WAIT FLOW-SHOP SCHEDULING belongs to NP for every fixed number `m ≥ 4` of processors.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted noWaitFlowShopFixedProcessors_mem_NP (m : ℕ) (hm : 4 ≤ m) :
-    noWaitFlowShopFixedProcessorsDec m ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to NO-WAIT FLOW-SHOP SCHEDULING for every fixed number `m ≥ 4` of processors.**
 The reduction is polynomial-time and preserves the decision on every bit string.
 
