@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Probability.CDF
 public import Mathlib.MeasureTheory.Measure.Real
+public import MathlibExt.Probability.CdfContinuityPoints
 import Mathlib.Tactic
 
 @[expose] public section
@@ -17,14 +18,7 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Function MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology
-
-private lemma left {μ : Measure ℝ} [IsProbabilityMeasure μ] (x : ℝ) :
-    μ.real (Iio x)=leftLim (cdf μ : ℝ → ℝ) x := by
-  have non : 0≤leftLim (cdf μ : ℝ → ℝ) x :=
-    ge_of_tendsto ((cdf μ).mono.tendsto_leftLim x) (Eventually.of_forall (cdf_nonneg μ))
-  rw [measureReal_def]; conv_lhs => rw [← measure_cdf μ]
-  rw [StieltjesFunction.measure_Iio _ (tendsto_cdf_atBot μ),
-    sub_zero, ENNReal.toReal_ofReal non]
+open MathlibExt.Probability.CdfContinuityPoints (measureReal_Iio_eq_leftLim_cdf)
 
 /-- **Uniform CDF error controls interval tests even when both laws have atoms.**
 Suppose two real probability laws differ by at most $e$ on every closed lower ray.
@@ -45,11 +39,12 @@ theorem interval_test_transfer (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [
         err (Ioc a b) ≤ 2*e ∧ err (Ioo a b) ≤ 2*e := by
   intro err
   have lt x : err (Iio x)≤e := by
-    dsimp only [err]; rw [left,left]; apply le_of_tendsto
+    dsimp only [err]; rw [measureReal_Iio_eq_leftLim_cdf,measureReal_Iio_eq_leftLim_cdf]
+    apply le_of_tendsto
       (((cdf μ).mono.tendsto_leftLim x).sub ((cdf ν).mono.tendsto_leftLim x)).abs
     exact Eventually.of_forall fun t => by simpa only [cdf_eq_real] using h t
   have compl {s : Set ℝ} (meas : MeasurableSet s) : err sᶜ=err s := by
-    simp only [err,measureReal_compl meas,probReal_univ]
+    simp only [err,probReal_compl_eq_one_sub meas]
     rw [show (1-μ.real s)-(1-ν.real s)= -(μ.real s-ν.real s) by ring,abs_neg]
   refine ⟨fun x => ⟨lt x,by simpa only [← compl_Iio,compl measurableSet_Iio] using lt x,
     by simpa only [← compl_Iic,compl measurableSet_Iic] using h x⟩,?_⟩

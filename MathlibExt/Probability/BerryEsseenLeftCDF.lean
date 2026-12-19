@@ -60,9 +60,8 @@ theorem leftRightCDFErrorEquivalence_holds : leftRightCDFErrorEquivalence := by
   have hG : Continuous (G : ℝ → ℝ) := continuous_cdf_gaussianReal 0 one_ne_zero
   have hFnonneg (x : ℝ) : 0 ≤ leftLim (F : ℝ → ℝ) x :=
     ge_of_tendsto (F.mono.tendsto_leftLim x) (Eventually.of_forall (cdf_nonneg ν))
-  have hIio (x : ℝ) : ν.real (Iio x) = leftLim (F : ℝ → ℝ) x := by
-    rw [measureReal_def, ← measure_cdf ν, StieltjesFunction.measure_Iio _ (tendsto_cdf_atBot ν),
-      sub_zero, ENNReal.toReal_ofReal (hFnonneg x)]
+  have hIio (x : ℝ) : ν.real (Iio x) = leftLim (F : ℝ → ℝ) x :=
+    MathlibExt.Probability.CdfContinuityPoints.measureReal_Iio_eq_leftLim_cdf ν x
   have hL : BddAbove (range fun x : ℝ => |leftLim (F : ℝ → ℝ) x - G x|) := by
     refine ⟨1, ?_⟩
     rintro _ ⟨x, rfl⟩

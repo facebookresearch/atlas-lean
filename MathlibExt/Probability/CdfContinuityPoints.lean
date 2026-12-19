@@ -38,6 +38,8 @@ and is not claimed here.
 
 * `MathlibExt.Probability.CdfContinuityPoints.measure_singleton_eq_cdf_sub_leftLim`:
   the atom `μ {x}` is the jump `cdf μ x - leftLim (cdf μ) x` of the cdf.
+* `MathlibExt.Probability.CdfContinuityPoints.measureReal_Iio_eq_leftLim_cdf`:
+  `μ.real (Iio x) = leftLim (cdf μ) x`.
 * `MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero`:
   `cdf μ` is continuous at `x` iff `μ {x} = 0`.
 * `MathlibExt.Probability.CdfContinuityPoints.cdf_continuousAt_singleton_null`:
@@ -66,6 +68,17 @@ theorem measure_singleton_eq_cdf_sub_leftLim
     μ {x} = ENNReal.ofReal (cdf μ x - Function.leftLim (cdf μ) x) := by
   have h := StieltjesFunction.measure_singleton (cdf μ) x
   rwa [measure_cdf] at h
+
+/-- **Strict lower rays have the left limit of the cdf as mass.** Let $\mu$ be a probability
+measure on $\mathbb{R}$ with cumulative distribution function $F(y) = \mu((-\infty, y])$. For every
+$x \in \mathbb{R}$, the real mass $\mu((-\infty, x))$ equals the left limit
+$F(x^-) = \lim_{y \to x^-} F(y)$. -/
+theorem measureReal_Iio_eq_leftLim_cdf (μ : Measure ℝ) [IsProbabilityMeasure μ] (x : ℝ) :
+    μ.real (Iio x) = Function.leftLim (cdf μ) x := by
+  have non : 0 ≤ Function.leftLim (cdf μ) x :=
+    ge_of_tendsto ((cdf μ).mono.tendsto_leftLim x) (Eventually.of_forall (cdf_nonneg μ))
+  rw [measureReal_def]; conv_lhs => rw [← measure_cdf μ]
+  rw [StieltjesFunction.measure_Iio _ (tendsto_cdf_atBot μ), sub_zero, ENNReal.toReal_ofReal non]
 
 /-- **The cdf is continuous exactly at the non-atoms.** Let $\mu$ be a probability measure on
 $\mathbb{R}$ with cumulative distribution function $F(y) = \mu((-\infty, y])$. For every
