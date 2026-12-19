@@ -29,7 +29,8 @@ bound, controls only the single time $t = n$, and with second term $2b'x/3$ inst
 above improves on it in both respects (Remark 3, p. 35). The source proves the second bound with Freedman's maximal
 tail bound for martingales, and the first with the same martingale argument, started from the one-step bound
 $\mathbb{E}\big[e^{\lambda(U - \mu) - \lambda^2 g(\lambda b'')\mathbb{E}[U^2]}\big] \le 1$ for $\lambda > 0$, where
-$g(r) = (e^r - 1 - r)/r^2$ (proof of Lemma 5, pp. 34–35).
+$g(r) = (e^r - 1 - r)/r^2$ for $r \ne 0$ (proof of Lemma 5, pp. 34–35). The source writes only this quotient; this
+page sets $g(0) = 1/2$, its continuous extension, which the one-step bound needs when $b'' = 0$.
 
 ## Depends on
 
@@ -46,5 +47,5 @@ $g(r) = (e^r - 1 - r)/r^2$ (proof of Lemma 5, pp. 34–35).
 ## Sources
 
 - J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; authors' copy, whose numbering and pages are used here: <https://sites.ualberta.ca/~szepesva/papers/ucbtuned-journal.pdf>. Lemma 5 (Section A.3, p. 34), its proof (pp. 34–35) and Remark 3 (p. 35).
-- D. A. Freedman, "On tail probabilities for martingales", *The Annals of Probability* 3(1) (1975), 100–118 (not read; unverified): Result (1.6), which the proof of Lemma 5 in the first source applies.
-- J.-Y. Audibert, *PAC-Bayesian statistical learning theory*, PhD thesis, Universités Paris 6 and Paris 7 (2004) (not read; unverified): Chapter 2, Inequality (8.2) and Remark 8.1, which the first source cites for the one-step bound in the Remarks.
+- D. A. Freedman, "On tail probabilities for martingales", *The Annals of Probability* 3(1) (1975), 100–118, Result (1.6) (not read; unverified), which the proof of Lemma 5 in the first source applies.
+- J.-Y. Audibert, *PAC-Bayesian statistical learning theory*, PhD thesis, Universités Paris 6 and Paris 7 (2004), Chapter 2, Inequality (8.2) and Remark 8.1 (not read; unverified), which the first source cites for the one-step bound in the Remarks.
