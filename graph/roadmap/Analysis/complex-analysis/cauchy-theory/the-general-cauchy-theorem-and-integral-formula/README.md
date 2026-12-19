@@ -12,6 +12,7 @@
 - [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](curve-integral-dslope-eq-zero-and-cauchy.md)
 - [Holomorphic integrals agree on cycles with the same exterior winding numbers](holomorphic-integrals-agree-on-cycles-with-the-same-exterior-winding-numbers.md)
 - [Null-homology of the unit circle depends on the ambient open set](null-homology-of-the-unit-circle-depends-on-the-ambient-open-set.md)
+- [Right-endpoint chord sums for a Cauchy integral](right-endpoint-chord-sums-for-a-cauchy-integral.md)
 
 ## Deformation of closed contours
 
