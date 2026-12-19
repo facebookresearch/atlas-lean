@@ -15,3 +15,4 @@ comparison of small sections with lattices attached to coordinate rings.
 - [Yuan's inequality for arithmetic volumes](yuan-inequality.md)
 - [Moriwaki's generalized Hodge index theorem](generalized-hodge-index-theorem.md)
 - [Small sections and lattices of homogeneous coordinate rings](small-sections-and-coordinate-lattices.md)
+- [Lower bound for small-section counts in the smooth case](smooth-case-small-section-count-lower-bound.md)

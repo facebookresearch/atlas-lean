@@ -125,6 +125,11 @@ distinguished.
 - [Moriwaki's generalized Hodge index theorem](generalized-hodge-index-theorem.md)
 - [Gromov's inequality](../gromov-inequality.md)
 - [Small elements of normed lattices](../small-elements-of-normed-lattices.md)
+- [Lower bound for small-section counts in the smooth case](smooth-case-small-section-count-lower-bound.md)
+
+## Expansion
+
+The [smooth-case count bound](smooth-case-small-section-count-lower-bound.md) isolates the estimate for sup-norm small sections before passage to arithmetic volume in the proof underlying target 4. The expansion still needs the polynomial restriction and chart-to-section comparisons, including fixed twists and normalization, the identification of coordinate smallness with the supremum norm, the finiteness and packing bounds, and the bridge from standard arithmetic intersection numbers to the arbitrary intersection systems in targets 1–4.
 
 ## Sources
 
