@@ -2,6 +2,7 @@
 
 - [Summable families of Hahn series](summable-families-of-hahn-series/README.md)
 - [Coefficientwise derivations of Hahn series](coefficientwise-derivations-of-hahn-series/README.md)
+- [Binomial powers of principal Hahn units](binomial-powers-of-principal-hahn-units/README.md)
 - [Diagonal Laurent-coefficient Hahn series](diagonal-laurent-coefficient-hahn-series/README.md)
 - [Leading terms and cancellation in Hahn series](leading-terms-and-cancellation-in-hahn-series/README.md)
 - [Cardinality and support of Hahn series](cardinality-and-support-of-hahn-series/README.md)
