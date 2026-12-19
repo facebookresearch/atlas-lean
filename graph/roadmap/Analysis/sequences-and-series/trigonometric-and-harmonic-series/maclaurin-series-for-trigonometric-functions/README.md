@@ -1,6 +1,6 @@
 # Maclaurin series for trigonometric functions
 
-At every complex argument the odd alternating factorial series is absolutely convergent and sums to the sine. The other three expansions here give cosine and the hyperbolic pair.
+For every $z\in\mathbb C$, the series $\sum_{n=0}^\infty (-1)^n z^{2n+1}/(2n+1)!$ converges absolutely, with sum $\sin z$. The other three expansions here give cosine and the hyperbolic pair.
 
 ## Idea
 
@@ -9,6 +9,6 @@ Grouping even and odd powers in the exponential series gives the two parities. S
 ## Statements
 
 - [Maclaurin series for complex sine](maclaurin-series-for-complex-sine.md)
-- [Maclaurin series for complex cosine](maclaurin-series-for-complex-cosine.md): the companion expansion with the indicated parity and signs.
-- [Maclaurin series for complex hyperbolic cosine](maclaurin-series-for-complex-hyperbolic-cosine.md): the companion expansion with the indicated parity and signs.
-- [Maclaurin series for complex hyperbolic sine](maclaurin-series-for-complex-hyperbolic-sine.md): the companion expansion with the indicated parity and signs.
+- [Maclaurin series for complex cosine](maclaurin-series-for-complex-cosine.md): even powers, alternating signs.
+- [Maclaurin series for complex hyperbolic cosine](maclaurin-series-for-complex-hyperbolic-cosine.md): even powers, all signs positive.
+- [Maclaurin series for complex hyperbolic sine](maclaurin-series-for-complex-hyperbolic-sine.md): odd powers, all signs positive.
