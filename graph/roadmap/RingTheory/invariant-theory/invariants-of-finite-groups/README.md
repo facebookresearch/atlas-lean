@@ -4,6 +4,7 @@ The fixed subring records the elements unchanged by every symmetry. Products ove
 
 - [The fixed subring of a group action](fixed-subring.md)
 - [The polynomial of the translates of a ring element](polynomial-of-translates.md)
+- [Fixed-vector degrees for cyclic p-groups](fixed-vector-degrees-for-cyclic-p-groups/README.md)
 - [The coefficients of the polynomial of translates are invariant](fixed-coefficients.md)
 - [A ring is integral over the fixed subring of a finite group](integral-over-invariants.md)
 - [The product of all translates lies in the fixed subring](invariance-of-the-group-norm.md)
