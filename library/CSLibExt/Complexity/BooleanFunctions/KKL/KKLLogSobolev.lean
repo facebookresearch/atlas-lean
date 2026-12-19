@@ -94,11 +94,6 @@ theorem kls_fluctWeight_le_pow {ρ : ℝ} (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (φ : 
   rw [← kls_mean_eq_coeff_empty φ] at hbase
   exact hbase
 
-theorem kls_var_nonneg_fourier (φ : ConfigSpace ι → Bool) :
-    0 ≤ ∑ S ∈ (univ.erase (∅ : Finset ι)),
-        (khc_fourierCoeff (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 :=
-  Finset.sum_nonneg (fun _S _ => sq_nonneg _)
-
 theorem kls_W_nonneg (φ : ConfigSpace ι → Bool) :
     0 ≤ ∑ S : Finset ι, 4 * (S.card : ℝ)
         * (khc_fourierCoeff (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 :=
