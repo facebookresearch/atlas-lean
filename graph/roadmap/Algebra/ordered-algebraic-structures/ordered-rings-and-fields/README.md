@@ -6,6 +6,7 @@ Ordered semirings, rings and fields: positivity and monotonicity of multiplicati
 - [Ordered fields and semifields](ordered-fields-and-semifields/README.md)
 - [Proper preorderings and zero support over a field](orderings-of-rings-and-their-support/README.md)
 - [Square of a sum is at most twice the sum of the squares](add-sq-le.md)
+- [Linear extension from the positive cone of a vector lattice](linear-extension-from-the-positive-cone-of-a-vector-lattice.md)
 - [Even integer powers are nonnegative](even-integer-powers-are-nonnegative/README.md)
 - [Idempotent semirings as join semilattices](idempotent-semirings-as-join-semilattices/README.md)
 - [Integer casts respect order](integer-casts-respect-order/README.md)
