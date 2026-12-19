@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Powerset
+public import MathlibExt.Combinatorics.Coding.DisjunctColumns
 import MathlibExt.Combinatorics.BinomialPowerBounds
 
 /-!
@@ -30,18 +31,6 @@ namespace MathlibExt.Combinatorics.Coding.RandomDisjunctMatrix
 open Finset Real
 
 variable {N t d : ℕ}
-
-/-- **Separation by Boolean tests.**
-A matrix with $t$ rows and $N$ columns is $d$-disjunct if for every column $j$ and set of at
-most $d$ competing columns not containing $j$, a row has a one at $j$ and zeros on all
-competitors.
-
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.3.1, Definition 22.3.3, p. 418 (not read; unverified). -/
-def Disjunct (d : ℕ) (M : Fin t → Fin N → Bool) : Prop :=
-  ∀ (j : Fin N) (S : Finset (Fin N)), j ∉ S → S.card ≤ d →
-    ∃ i, M i j = true ∧ ∀ k ∈ S, M i k = false
 
 /-- **Independent Bernoulli row weight.**
 For $0\le p\le1$, a Boolean row on $N$ columns has probability equal to the product of $p$ for
@@ -92,16 +81,19 @@ theorem isolation_mass (p : ℝ) (j : Fin N) (S : Finset (Fin N)) (hj : j ∉ S)
   simp_rw [hv, prod_mul_distrib]
   simp
 
+open Classical in
 /-- **Failure probability.**
-For a matrix $M$ and fixed budget $d$, failure means that $M$ is not $d$-disjunct. With
+For a Boolean matrix $M$ with $t$ rows and $N$ columns and a budget $d$, failure means that the
+column sets $\{i : M_{ij}=1\}$ are not $d$-disjunct (`DisjunctColumns.IsDisjunct`). With
 independent Bernoulli entries of parameter $p\in[0,1]$, sum the atom weights of all failures.
 
 Source: defined here, following the hint of V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §22.7, Exercise 22.4, p. 429, to choose the entries independently. -/
-noncomputable def failure (p : ℝ) (N d t : ℕ) : ℝ := by
-  classical
-  exact ∑ M ∈ univ.filter (fun M : Fin t → Fin N → Bool ↦ ¬Disjunct d M), ∏ i, rowWeight p (M i)
+noncomputable def failure (p : ℝ) (N d t : ℕ) : ℝ :=
+  ∑ M ∈ univ.filter (fun M : Fin t → Fin N → Bool ↦
+      ¬DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) d),
+    ∏ i, rowWeight p (M i)
 
 /-- **Normalization of the matrix distribution.**
 For $t$ rows and $N$ columns, the sum over Boolean matrices of their product weights is one.
@@ -162,19 +154,22 @@ theorem failure_le (hd : d < N) {p : ℝ} (hp : p ∈ Set.Icc 0 1) (t : ℕ) :
     change (∑ M ∈ Fintype.piFinset _, ∏ i, rowWeight p (M i)) = _
     rw [← prod_univ_sum _ (fun (_ : Fin t) r ↦ rowWeight p r)]
     simp [hcard ▸ (show ∑ r ∈ (G j S)ᶜ, rowWeight p r = 1 - p * (1-p)^S.card by linarith)]
-  let B := univ.filter (fun M : Fin t → Fin N → Bool ↦ ¬Disjunct d M)
+  let B := univ.filter (fun M : Fin t → Fin N → Bool ↦
+    ¬DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) d)
   have cov (M) (hM : M ∈ B) : ∃ j ∈ (univ : Finset (Fin N)), M ∈ (T j).biUnion (E j) := by
     have hh := (mem_filter.mp hM).2
-    simp only [Disjunct, not_forall] at hh
-    obtain ⟨j, S, hj, hs, hf⟩ := hh
+    simp only [DisjunctColumns.IsDisjunct, mem_filter, mem_univ, true_and] at hh
+    push Not at hh
+    obtain ⟨S, hs, j, hj, hf⟩ := hh
     have hsub : S ⊆ univ.erase j := fun k hk ↦ mem_erase.mpr ⟨fun e ↦ hj (e ▸ hk), mem_univ _⟩
     obtain ⟨S', hin, hout, hcard⟩ := exists_subsuperset_card_eq hsub hs
       (by simpa using (show d ≤ N - 1 by omega))
     refine ⟨j, mem_univ _, mem_biUnion.mpr ⟨S', mem_powersetCard.mpr ⟨hout, hcard⟩, ?_⟩⟩
     apply Fintype.mem_piFinset.mpr
     intro i
-    exact mem_compl.mpr fun hg ↦ hf ⟨i, (mem_filter.mp hg).2.1, fun k hk ↦
-      (mem_filter.mp hg).2.2 k (hin hk)⟩
+    refine mem_compl.mpr fun hg ↦ ?_
+    obtain ⟨k, hk, hik⟩ := hf i (mem_filter.mp hg).2.1
+    simp [(mem_filter.mp hg).2.2 k (hin hk)] at hik
   calc
     _ ≤ _ := cover_sum B univ (fun j ↦ (T j).biUnion (E j)) W hw cov
     _ ≤ ∑ j, ∑ S ∈ T j, ∑ M ∈ E j S, W M := sum_le_sum fun j _ ↦
@@ -203,8 +198,10 @@ private lemma pair_bound (hd : 0 < d) (hN : d ≤ N) :
     _ = _ := by rw [← exp_add]; congr 1; dsimp [L]; ring
 
 /-- **Explicit existence bound for disjunct matrices.**
-For integers $1\le d\le N$, there is a Boolean matrix on $N$ columns separating every target
-from every set of at most $d$ other columns, with $1+\lceil 8d^2(1+\ln(N/d))\rceil$ rows. For
+For integers $1\le d\le N$, there is a Boolean matrix with $1+\lceil 8d^2(1+\ln(N/d))\rceil$
+rows and $N$ columns whose column sets $\{i : M_{ij}=1\}$ are $d$-disjunct
+(`DisjunctColumns.IsDisjunct`): for every column $j$ and every set of at most $d$ columns
+not containing $j$, some row has a one at $j$ and zeros on that set. For
 $d<N$ take success probability $p=1/(2d)$ for each independent entry; when $d=N$, padded
 singleton tests suffice. The logarithm uses the real ratio, not integer division.
 
@@ -215,7 +212,7 @@ sufficiently large $N$. Here $p=1/(2d)$ for $d<N$ yields the explicit finite pre
 $1+\lceil8d^2(1+\ln(N/d))\rceil$, including $d=N$ by a separate construction. -/
 theorem exists_disjunct (hd : 0 < d) (hN : d ≤ N) :
     ∃ M : Fin (⌈8 * (d : ℝ) ^ 2 * (1 + log ((N : ℝ) / d))⌉₊ + 1) → Fin N → Bool,
-      Disjunct d M := by
+      DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) d := by
   classical
   let L := 1 + log ((N : ℝ) / d)
   let t := ⌈8 * (d : ℝ) ^ 2 * L⌉₊ + 1
@@ -251,7 +248,8 @@ theorem exists_disjunct (hd : 0 < d) (hN : d ≤ N) :
         mul_le_mul (pair_bound hd hlt.le) hmiss (pow_nonneg (by linarith) _) (exp_pos _).le
       _ < 1 := by rw [← exp_add, exp_lt_one_iff]; linarith
     by_contra! hnone
-    have hbad : univ.filter (fun M : Fin t → Fin N → Bool ↦ ¬Disjunct d M) = univ :=
+    have hbad : univ.filter (fun M : Fin t → Fin N → Bool ↦
+        ¬DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) d) = univ :=
       filter_true_of_mem fun M _ ↦ hnone M
     rw [failure, hbad, matrix_sum] at hfail
     exact (lt_irrefl _ hfail)
@@ -259,9 +257,9 @@ theorem exists_disjunct (hd : 0 < d) (hN : d ≤ N) :
       have hL : L = 1 := by simp [L, hd₀.ne']
       rw [hL, mul_one] at ht
       exact_mod_cast (by nlinarith [sq_nonneg ((d : ℝ) - 1)] : (d : ℝ) ≤ t)
-    refine ⟨fun i j ↦ decide (i.val = j.val), fun j S hj _ ↦ ?_⟩
+    refine ⟨fun i j ↦ decide (i.val = j.val), fun S _ j hj ↦ ?_⟩
     refine ⟨⟨j.val, j.isLt.trans_le hdt⟩, by simp, fun k hk ↦ ?_⟩
-    simp only [decide_eq_false_iff_not]
+    simp only [mem_filter, mem_univ, true_and, decide_eq_true_eq]
     exact fun e ↦ hj (Fin.ext e ▸ hk)
 
 end MathlibExt.Combinatorics.Coding.RandomDisjunctMatrix

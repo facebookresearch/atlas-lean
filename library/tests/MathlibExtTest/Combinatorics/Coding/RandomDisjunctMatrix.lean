@@ -24,25 +24,26 @@ public section
 
 namespace RandomDisjunctMatrixTest
 
-open MathlibExt.Combinatorics.Coding.RandomDisjunctMatrix Finset
+open MathlibExt.Combinatorics.Coding.RandomDisjunctMatrix MathlibExt.Combinatorics.Coding Finset
 
-private instance (M : Fin 2 → Fin 2 → Bool) : Decidable (Disjunct 1 M) := by
-  unfold Disjunct
+set_option synthInstance.maxSize 2048 in
+private instance (M : Fin 2 → Fin 2 → Bool) :
+    Decidable (DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) 1) := by
+  unfold DisjunctColumns.IsDisjunct
   infer_instance
 
 /-- **Exact two-column failure probability.**
 With two rows, two columns, bias $1/2$ and competitor budget one, fourteen of sixteen matrices
-fail. The failure probability is $7/8$.
-
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.4, p. 429 (independent diagnostic). -/
+fail. The failure probability is $7/8$; this value is computed here. -/
 theorem fair_failure : failure (1 / 2) 2 1 2 = 7 / 8 := by
-  have hc : #{M : Fin 2 → Fin 2 → Bool | ¬Disjunct 1 M} = 14 := by decide +kernel
+  have hc : #{M : Fin 2 → Fin 2 → Bool |
+      ¬DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) 1} = 14 := by
+    decide +kernel
   have hr (r : Fin 2 → Bool) : rowWeight (1 / 2) r = 1 / 4 := by
     simp [rowWeight, Fin.prod_univ_two]; split <;> split <;> norm_num
   unfold MathlibExt.Combinatorics.Coding.RandomDisjunctMatrix.failure
-  rw [filter_congr_decidable univ (fun M : Fin 2 → Fin 2 → Bool ↦ ¬Disjunct 1 M) _]
+  rw [filter_congr_decidable univ (fun M : Fin 2 → Fin 2 → Bool ↦
+    ¬DisjunctColumns.IsDisjunct (fun j ↦ univ.filter (fun i ↦ M i j = true)) 1) _]
   simp only [hr, prod_const, card_univ, Fintype.card_fin, sum_const, nsmul_eq_mul, hc]
   norm_num
 
