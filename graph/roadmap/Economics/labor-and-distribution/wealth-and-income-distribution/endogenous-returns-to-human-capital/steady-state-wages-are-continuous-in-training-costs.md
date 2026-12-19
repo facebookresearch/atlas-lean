@@ -1,11 +1,13 @@
 
 # Steady-state wages are continuous in training costs
 
-In the [economy with bequests and occupational choice](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md), assume [R] and [E]. Then every steady-state wage function has an equivalent representation that, as a function of training costs, is continuous on $[0, X]$, and it is the only equivalent representation with this property.
+In the [economy with bequests and occupational choice](competitive-equilibrium-with-occupational-choice.md), assume [R] and [E]. Then every steady-state wage function has an equivalent representation that, as a function of training costs, is continuous on $[0, X]$, and it is the only equivalent representation with this property.
 
 ## Depends on
 
-- [Bequests and occupational choice with a continuum of training costs](bequests-and-occupational-choice-with-a-continuum-of-training-costs.md)
+- [Competitive equilibrium with occupational choice](competitive-equilibrium-with-occupational-choice.md)
+- [Occupational-choice economy and steady state](occupational-choice-economy-and-steady-state.md)
+- [Equivalent representation of steady-state wages](equivalent-representation-of-steady-state-wages.md)
 
 ## Proof depends on
 
