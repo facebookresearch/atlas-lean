@@ -263,22 +263,30 @@ A chain starts at 2, ends at 4099, and has strictly increasing primes, each less
 its predecessor. Its minimum length is 13 transitions; exactly 104044 chains have this length.
 At each position the possible primes form the full prime interval between its endpoints:
 $[2,2],[3,3],[5,5],[7,7],[11,13],[19,23],[37,43],[71,83],[137,163],[263,317],[521,631]$,
-$[1031,1259],[2053,2503],[4099,4099]$. Only 2, 3, 5, 7 and 4099 are forced.
-Elkies discusses such chains in connection with Bertrand’s postulate; the fixed endpoint,
-minimum, multiplicity and intermediate primes are derived here.
+$[1031,1259],[2053,2503],[4099,4099]$. The numbers of primes possible at positions
+0, …, 13 are 1, 1, 1, 1, 2, 2, 3, 4, 6, 11, 18, 33, 59 and 1; the number is 1 exactly at
+positions 0 to 3 and 13, whose primes are 2, 3, 5, 7 and 4099.
 
-Source: Noam Elkies, *Čebyšev (and von Mangoldt and Stirling)*,
-[discussion after Exercise 2, p. 4](https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf#page=4). -/
+Source: Noam Elkies, *Čebyšev (and von Mangoldt and Stirling)*, [discussion after
+Exercise 2, p. 4](https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf#page=4).
+Elkies discusses such chains in connection with Bertrand’s postulate and fixes no endpoint;
+the endpoint 4099 is our choice, and the minimum, multiplicity and intermediate primes are
+derived here. -/
 public theorem the_shortest_bertrand_prime_chains_from_2_to_4099 :
     (∀ k : Fin 13, IsEmpty (Walk k.val 2 4099)) ∧
     Nat.card (Walk 13 2 4099) = 104044 ∧
     (∀ (j : I) (p : V), occurs j p ↔ p.val.Prime ∧ low j ≤ p.val ∧ p.val ≤ high j) ∧
-    (∀ (j : I), (vertices j).card = sizes j ∧
-      ((vertices j).card = 1 ↔ j.val ≤ 3 ∨ j.val = 13)) := by
+    (∀ (j : I), Nat.card {p : V // occurs j p} = sizes j ∧
+      (Nat.card {p : V // occurs j p} = 1 ↔ j.val ≤ 3 ∨ j.val = 13)) := by
+  have hv (j : I) : Nat.card {p : V // occurs j p} = (vertices j).card :=
+    (Nat.card_congr (Equiv.subtypeEquivRight (positions j))).trans (Nat.card_eq_finsetCard _)
+  have hc : ∀ j : I, (vertices j).card = sizes j ∧
+      ((vertices j).card = 1 ↔ j.val ≤ 3 ∨ j.val = 13) := by decide +kernel
   have mem : (4099 : V) ∈ vertices 13 := (eligible ..).mpr
     ⟨(testPrime 4099 (by decide)).mp (by decide +kernel), le_rfl, le_rfl⟩
   refine ⟨?_, (counts 13 (by decide) 4099 mem).trans (by decide +kernel),
-    fun j p => (positions j p).trans (eligible j p), by decide +kernel⟩
+    fun j p => (positions j p).trans (eligible j p),
+    fun j => by rw [hv j]; exact hc j⟩
   intro k; constructor; intro w; have H := (front k.val (by omega) 4099 w).2
   have lt := (by decide +kernel : ∀ k : Fin 13, high k.castSucc < 4099) k
   exact (Nat.not_lt_of_ge H) lt
