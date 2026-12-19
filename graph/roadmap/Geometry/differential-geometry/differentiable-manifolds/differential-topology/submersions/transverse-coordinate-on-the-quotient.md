@@ -12,7 +12,6 @@ Only the representatives in $U$ are used in this prescription. The chart domain 
 
 ## Depends on
 
-- [One plaque per equivalence class](one-plaque-per-equivalence-class.md)
 - [Equivalence relation](../../../../../Order/ordered-sets/equivalence-relation.md)
 - [Manifold of smoothness class n](../../smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)
 - [Product of two manifolds](../../smooth-structures/smooth-manifold/product-of-two-manifolds.md)
@@ -28,9 +27,9 @@ Only the representatives in $U$ are used in this prescription. The chart domain 
 - [Open map](../../../../../Topology/topological-spaces/open-and-closed-sets/open-map.md)
 - [Is Open Map of forall is Submersion At](is-open-map-of-forall-is-submersion-at.md)
 
-## Expansion
+## Related results
 
-Check that both projections from $R$ are open and identify the saturation of each open set by means of the two projections. Verify independence of the representative, bijectivity, continuity and openness of the induced coordinate map. Do not assume a smooth structure on the quotient at this stage.
+- [One plaque per equivalence class](one-plaque-per-equivalence-class.md), for the existence of charts with the stated property.
 
 ## Sources
 

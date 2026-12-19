@@ -31,10 +31,15 @@ is smooth. The overlap is measured in the quotient, not by requiring a common re
 - [Exists cont MDiff On section](exists-cont-mdiff-on-section.md)
 - [Composition of submersions](submersion-comp.md)
 - [Cont MDiff iff cont MDiff comp of forall is Submersion At](cont-mdiff-iff-cont-mdiff-comp-of-forall.md)
+- [Chain rule for the derivative](../../derivatives/derivatives-and-tangent-maps-on-manifolds/chain-rule-on-manifolds/chain-rule-for-the-derivative.md)
+- [Surjective mfderiv of section](surjective-mfderiv-of-section.md)
+- [Surjective differential gives a submersion between finite-dimensional manifolds](submersion-at-of-surjective-mfderiv.md)
 
 ## Expansion
 
-Work over the full saturated open set $q^{-1}(O)$. Use the relation restricted to pairs whose first entry lies in $U\cap q^{-1}(O)$ to establish that $\bar\phi\circ q$ on $q^{-1}(O)$ is a surjective submersion. Treat the second coordinate map on the same set and check smoothness of the transition by descent.
+- Set $D=q^{-1}(O)$ and $R_U=R\cap((U\cap D)\times D)$. Check the submersion properties of the restricted projections $p_1:R_U\to U\cap D$ and $p_2:R_U\to D$ and surjectivity of $p_2$.
+- For $F=\bar\phi\circ q$ on $D$, descend smoothness from $F\circ p_2=(\operatorname{pr}_2\circ\phi)\circ p_1$. Use the chain rule to check surjectivity of $dF$ at each point of $D$ and the finite-dimensional criterion to obtain a submersion.
+- Repeat for $\bar\psi\circ q$ using $W$. Descend smoothness of the transition along $F:D\to\bar\phi(O)$.
 
 ## Sources
 
