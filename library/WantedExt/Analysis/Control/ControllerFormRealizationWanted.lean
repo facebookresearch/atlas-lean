@@ -154,7 +154,9 @@ inverse matrix, has entry $\pi^\varphi(s) / q^\varphi(s)$.
 Sources:
 - [T. Başar, S. Meyn and W. R. Perkins, *Lecture Notes on Control System Theory and Design*
   (arXiv version 2: §1.6, p. 13)][basar2024lecture], for the coordinate order of this realization
-  of $\rho / q$ only: where the entries of $A$, $b$ and $c$ sit.
+  of $\rho / q$ only: where the entries of $A$, $b$ and $c$ sit. The matrix printed there shows the
+  last-row entries for $q_3$ and $q_{n-1}$ without a minus sign, an apparent misprint; the signs
+  follow Kia, below.
 - [S. S. Kia, *Linear Systems I*, Lecture 4 (slides 5–10)][kia2018linear], for one input and one
   output, with the coordinates in the reverse order, for the realization of $\pi / q$ with
   constant term $\delta$, including the signs: every coefficient of $q$ enters $A$ negated.
