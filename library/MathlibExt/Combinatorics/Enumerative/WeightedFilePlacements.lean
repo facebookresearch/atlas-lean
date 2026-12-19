@@ -417,20 +417,18 @@ private theorem level_full_to_right {m : ℕ} (hm : 0 < m) {b : List ℕ}
       (hmono (by omega))
   · exact ((Nat.le_div_iff_mul_le hm).1 hlt).trans (hmono hij.le)
 
--- The chosen-level hypothesis already rules out a level rook placement.
--- Keep `hF₀r` in the original public signature.
-set_option linter.unusedVariables false in
 /-- **Size of the block $P(F_0)$.** Let $m \ge 2$, let $B$ be a singleton board for $m$, and call
-the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$ that is
-not an $m$-level rook placement, let $l$ and $c_0$ be its chosen level and the leftmost cell of
-$F_0$ in that level, and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$
-determined by $l$ and $c_0$ has exactly $m^{n-1}$ members.
+the rows $r$ with $\lfloor r/m \rfloor = l$ level $l$. Let $F_0$ be a file placement on $B$, let
+$l$ and $c_0$ be its chosen level and the leftmost cell of $F_0$ in that level (since level $l$
+contains at least two cells of $F_0$, $F_0$ is automatically not an $m$-level rook placement),
+and suppose level $l$ contains $n$ cells of $F_0$. Then the block $P(F_0)$ determined by $l$ and
+$c_0$ has exactly $m^{n-1}$ members.
 
 Source: Kenny Barrese, *Weighted File Placements on Singleton Boards*, INTEGERS 24 (2024),
 Article A58, Lemma 7 (`integers-2024-A58-lem-7`). -/
 public theorem filePlacementBlock_card (m : ℕ) (hm : 2 ≤ m) (b : List ℕ)
     (hb : IsSingletonBoard m b) (F₀ : Finset (ℕ × ℕ)) (hF₀ : F₀ ∈ filePlacements b)
-    (hF₀r : F₀ ∉ levelRookPlacements m b) (l : ℕ) (c₀ : ℕ × ℕ)
+    (l : ℕ) (c₀ : ℕ × ℕ)
     (hl : IsChosenLevelAndLeftmost m F₀ l c₀) (n : ℕ)
     (hn : (F₀.filter fun c => c.2 / m = l).card = n) :
     (filePlacementBlock m b F₀ l c₀).card = m ^ (n - 1) := by

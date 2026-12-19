@@ -335,20 +335,21 @@ private lemma content_eq_iff_sorted_eq {n : ℕ} {α : Type*} [LinearOrder α]
 end sum_ndpf_multisetDescent_eq
 
 open Classical sum_ndpf_multisetDescent_eq in
-set_option linter.unusedVariables false in
 /-- **Counting parking functions with a given descent set by their content.** The descent set
 of a word $w = (w_1, \dots, w_n)$ is $\{i : 1 \le i \le n - 1,\ w_i > w_{i+1}\}$. Let
-$n \in \mathbb{N}$ and $I \subseteq \{1, \dots, n - 1\}$. Then the number of parking functions of
-length $n$ with descent set $I$ equals the sum, over the nondecreasing parking functions $\beta$
-of length $n$, of the number of words of length $n$ with descent set $I$ whose multiset of
-letters is the multiset of entries of $\beta$.
+$n \in \mathbb{N}$ and let $I$ be any finite set of natural numbers (when
+$I \not\subseteq \{1, \dots, n - 1\}$, no word has descent set $I$ and both sides are $0$).
+Then the number of parking functions of length $n$ with descent set $I$ equals the sum, over the
+nondecreasing parking functions $\beta$ of length $n$, of the number of words of length $n$ with
+descent set $I$ whose multiset of letters is the multiset of entries of $\beta$.
 
 Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
 Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
 Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Lemma 17
-(`jis-2024-24.8.6-lem-17`). -/
-public theorem sum_ndpf_multisetDescent_eq (n : ℕ) (I : Finset ℕ)
-    (hI : I ⊆ Finset.Ico 1 n) :
+(`jis-2024-24.8.6-lem-17`).
+The source assumes $I \subseteq \{1, \dots, n - 1\}$; the general case for any finite
+$I \subset \mathbb{N}$ is derived here. -/
+public theorem sum_ndpf_multisetDescent_eq (n : ℕ) (I : Finset ℕ) :
     ∑ β ∈ ndpfSet n, (Finset.univ.filter (fun w : Fin n → Fin n =>
         Finset.univ.val.map w = Finset.univ.val.map β ∧ desSet w = I)).card =
       ((pfSet n).filter (fun f => desSet f = I)).card := by
@@ -609,7 +610,6 @@ public theorem parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
   have hmem : m ∈ I := Finset.max'_mem I hne
   have hm : m ≤ n := (Finset.mem_Ico.mp (hI hmem)).2.le
   have hmax (t) (ht : t ∈ I) : t ≤ m := Finset.le_max' I t ht
-  have hJ : I.erase m ⊆ Finset.Ico 1 n := (Finset.erase_subset m I).trans hI
   have hne' : I ≠ I.erase m := fun h => (Finset.notMem_erase m I) (h ▸ hmem)
   symm
   rw [sub_eq_iff_eq_add]
@@ -626,7 +626,7 @@ public theorem parkingFunction_descentSet_recursion (n : ℕ) (I : Finset ℕ)
         ((sum_prefix_content_eq_card β I hm hmem hmax).trans (card_content_descents_or β I _ hne'))
     _ = _ := by
       rw [Finset.sum_add_distrib, ← Nat.cast_sum, ← Nat.cast_sum,
-        sum_ndpf_multisetDescent_eq n I hI, sum_ndpf_multisetDescent_eq n _ hJ]
+        sum_ndpf_multisetDescent_eq n I, sum_ndpf_multisetDescent_eq n _]
 
 namespace card_peakless_parkingFunction_max_ties
 
