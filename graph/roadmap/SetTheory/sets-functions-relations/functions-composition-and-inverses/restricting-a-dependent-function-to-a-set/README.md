@@ -12,4 +12,4 @@ A family of vectors may have different dimensions at different indices. Restrict
 
 ## In Mathlib
 
-- [Agreement on a set yields equal values at each of its members](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Function.lean#L42 "Set.EqOn.eq_of_mem").
+- [A restricted dependent function equals a given section exactly when their values agree at every point of the set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Restrict.lean#L45 "Set.domRestrict_eq_iff").
