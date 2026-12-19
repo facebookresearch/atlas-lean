@@ -24,6 +24,8 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Markov’s five-dimensional handle construction](markov-five-dimensional-handlebody.md)
 - [The boundaries in Markov’s construction recover the presented group](markov-boundary-fundamental-group.md)
 - [Markov’s boundary lemma in dimension four](markov-boundary-lemma-in-dimension-four.md)
+- [Reduction from the word problem to triviality with vanishing low-degree group homology](word-problem-reduction-to-triviality-with-vanishing-group-homology.md)
+- [Effective homology-sphere realization of the word-problem family](effective-homology-sphere-realization-of-word-problem-family.md)
 - [Skeleton of a finite simplicial complex](simplicial-complex-skeleton.md)
 - [Piecewise-linear embedding into Euclidean space](pl-embedding-in-euclidean-space.md)
 - [Paths avoiding a top simplex can be rerouted through the skeleton](skeleton-minus-simplex-boundary-connected.md)
