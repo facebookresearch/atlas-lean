@@ -13,7 +13,7 @@ If $K$ is also bounded on the whole Hilbert space, this holds for every $\psi\in
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
 - [Finite complex coefficient measure of a PVM](../../../../not-yet-classified/scalar-measure/scalar-measure.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

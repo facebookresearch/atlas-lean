@@ -14,7 +14,7 @@ The boundary derivatives are taken in the second argument, from inside the inter
 
 - [Dirichlet realization of a second-order ordinary differential expression](second-order-dirichlet-realization.md)
 - [Classical Green function for a second-order Dirichlet problem](classical-dirichlet-green-function.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Partial derivative as the derivative of a coordinate slice](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-spec.md)
 
