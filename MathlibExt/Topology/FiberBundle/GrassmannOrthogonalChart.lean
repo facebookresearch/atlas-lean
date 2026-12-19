@@ -97,8 +97,14 @@ public theorem unique_rotation (v w : V k n) : plane w = plane v ↔ ∃! U : O 
   · rintro ⟨U, h, _⟩; rw [← h, rotate_plane]
 
 /-- **Local orthogonal coordinates on ordered frames above the Grassmannian.**
-The inverse image of a reference frame's patch in the space of ordered frames is
-homeomorphic to the patch times the orthogonal matrix group.
+Fix an ordered orthonormal $k$-frame $u = (u_1, \dots, u_k)$ in Euclidean $\mathbb R^n$. Its
+patch is the set of $k$-planes $P$ such that the orthogonal projections of $u_1, \dots, u_k$
+onto $P$ are linearly independent. For such $P$, let $s(P)$ be the frame obtained from these
+projections, in this order, by normalized Gram–Schmidt. Send each ordered orthonormal
+$k$-frame $v$ whose span $P$ lies in the patch to $(P, A)$, where $A$ is the $k \times k$
+matrix with entries $A_{ij} = \langle s(P)_i, v_j \rangle$. This is a homeomorphism from these
+frames onto the patch times $O(k)$. Its inverse sends $(P, U)$ to the frame whose column
+matrix is the column matrix of $s(P)$ times $U$.
 
 Source: Follows A. Hatcher, *Algebraic Topology*, author's online edition, §4.2,
 Example 4.53, pp. 381–382, for the finite real frame-to-plane bundle

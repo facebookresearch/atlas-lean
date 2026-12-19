@@ -88,9 +88,12 @@ public theorem near_mem_patch (u : V k n) (P : RealGrassmannian k n)
   exact independent.map' L.toLinearMap (LinearMap.ker_eq_bot.mpr inj)
 
 /-- **A continuous frame family on the projected-column patch.**
-Fix an ordered orthonormal reference frame. On the patch where its projected columns
-are linearly independent, normalized Gram–Schmidt gives a continuous family of
-ordered orthonormal frames.
+Fix an ordered orthonormal $k$-frame $u = (u_1, \dots, u_k)$ in Euclidean $\mathbb R^n$. Its
+patch is the set of $k$-planes $P$ such that the orthogonal projections
+$\pi_P u_1, \dots, \pi_P u_k$ of $u_1, \dots, u_k$ onto $P$ are linearly independent. To each
+$P$ in the patch, this assigns the ordered orthonormal frame obtained from
+$\pi_P u_1, \dots, \pi_P u_k$, in this order, by normalized Gram–Schmidt. The assignment is
+continuous in $P$.
 
 Source: Follows A. Hatcher, *Algebraic Topology*, author's online edition, §4.2,
 Example 4.53, pp. 381–382, for the finite real frame-to-plane bundle
