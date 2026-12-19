@@ -82,29 +82,10 @@ private def E (d : ℕ) : PS := dil d (PowerSeries.mk fun n => (eisensteinCoeffi
 private def F (d : ℕ) : PS := dil d (PowerSeries.pentagonalSeries ℂ)
 private def etaFour := A 𝐗 F
 
-private lemma nome_dilate {d : ℕ} (hd : d ≠ 0) (z : ℍ) :
-    𝕢 ((heckeDiagMatrix d • z : ℍ) : ℂ) = 𝕢 (z : ℂ) ^ d := by
-  rw [coe_heckeDiagMatrix_smul hd]
-  simp only [Function.Periodic.qParam, ofReal_one, div_one, ← exp_nat_mul]
-  congr 1
-  ring
-
-private lemma dil_spec {d : ℕ} (hd : d ≠ 0) {P : PS} {f : ℍ → ℂ} (h : HasQSeries P f) :
-    HasQSeries (dil d P) (fun z => f (heckeDiagMatrix d • z)) := by
-  rw [dil, dite_eq_left hd]
-  intro z
-  have hi : Function.Injective (fun n : ℕ => d * n) :=
-    fun _ _ hh => Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hd) hh
-  refine (hi.hasSum_iff fun n hn => ?_).mp ?_
-  · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ (by
-      rintro ⟨m, rfl⟩
-      exact hn ⟨m, rfl⟩), zero_mul]
-  · simpa only [Function.comp_def, PowerSeries.coeff_expand_mul, pow_mul, nome_dilate hd]
-      using h (heckeDiagMatrix d • z)
-
 private lemma E_spec {d : ℕ} (hd : d ≠ 0) :
     HasQSeries (E d) (fun z => EisensteinSeries.E2 (heckeDiagMatrix d • z)) := by
-  apply dil_spec hd
+  rw [E, dil, dite_eq_left hd]
+  apply HasQSeries.expand (F := EisensteinSeries.E2) hd
   intro z
   simpa [eisensteinCoefficient_eq, smul_eq_mul, Function.Periodic.qParam, apply_ite] using
     EisensteinSeries.hasSum_qExpansion_E2 z
@@ -117,7 +98,7 @@ private lemma F_spec {d : ℕ} (hd : d ≠ 0) :
     change HasSum _ (𝔣 (𝕢 (z : ℂ)))
     rw [← euler_eq_raw _ hq]
     exact hasSum_eulerFunction_pentagonalSeries hq
-  simpa only [F, nome_dilate hd] using dil_spec hd he
+  simpa only [F, dil, dite_eq_left hd, qparam_dilate hd] using he.expand hd
 
 private lemma X_spec (d : ℕ) : HasQSeries (𝐗 ^ d) (fun z => 𝕢 (z : ℂ) ^ d) := by
   simpa only [map_one, one_mul] using HasQSeries.monomial d 1
@@ -209,13 +190,13 @@ private lemma old_delta {d : ℕ} (hd : d ∣ 15) : IsForm 15 12 (𝐗 ^ d * F d
     one_mul, ModularForm.discriminant_eq_q_prod]
   have he := QPochhammer.hasProd_qPochhammerInf (𝕢 (z : ℂ) ^ d) (𝕢 (z : ℂ) ^ d)
     (by
-      rw [← nome_dilate h]
+      rw [← qparam_dilate h]
       exact Function.Periodic.norm_qParam_lt_one one_pos (heckeDiagMatrix d • z : ℍ).2)
   have hp : (∏' n, (1 - eta_q n (heckeDiagMatrix d • z : ℍ)) ^ 24) =
       (𝔣 (𝕢 (z : ℂ) ^ d)) ^ 24 := by
     refine HasProd.tprod_eq ((he.pow 24).congr_fun fun n => ?_)
-    simp only [eta_q, nome_dilate h, pow_succ' _ n]
-  rw [hp, nome_dilate h]
+    simp only [eta_q, qparam_dilate h, pow_succ' _ n]
+  rw [hp, qparam_dilate h]
   exact ((X_spec d).mul ((F_spec h).pow 24)) z
 
 private lemma level_forms {N d : ℕ} [NeZero N] (h : 15 * d ∣ N) :
@@ -412,8 +393,6 @@ private lemma map_approx {S : Type*} [CommRing S] (f : R →+* S) (b : Bool) (x 
 
 end
 
-private def radix : ℤ := 2 ^ 512
-
 -- The two evaluations need deep recursion through the divisor sums.
 set_option maxRecDepth 10000 in
 private lemma packed :
@@ -466,24 +445,16 @@ private lemma approx_bound (b : Bool) (n : ℕ) (hn : n < 385) :
       (hb n hn).trans_lt (by decide +kernel : _ < radix)
 
 private lemma approx_zero (b : Bool) (n : ℕ) (hn : n < 385) : (approx b 𝐗).coeff n = 0 := by
-  let f : Polynomial ℤ →+* PS :=
-    (PowerSeries.map (Int.castRingHom ℂ)).comp Polynomial.coeToPowerSeries.ringHom
-  have he : (approx b X₀).eval radix = approx b radix := by
-    simpa using map_approx (Polynomial.evalRingHom radix) b Polynomial.X
-  have hd : radix ^ 385 ∣ (approx b X₀).eval radix := by
+  refine coeff_eq_zero_of_packed (x := radix) (pow_pos (by decide) _) (approx_bound b)
+    ?_ ?_ n hn
+  · have he : (approx b X₀).eval radix = approx b radix := by
+      simpa using map_approx (Polynomial.evalRingHom radix) b Polynomial.X
     rw [he]
-    apply Int.dvd_of_emod_eq_zero
     cases b
     · exact packed.2
     · exact packed.1
-  have h := polynomial_coeff_eq_zero_of_eval_dvd radix (pow_pos (by decide) _) 385
-    (approx b X₀) hd (approx_bound b) n hn
-  have hf : f Polynomial.X = 𝐗 := by
-    simp only [f, RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply,
-      Polynomial.coe_X, PowerSeries.map_X]
-  rw [← hf, ← map_approx]
-  simp only [f, RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply,
-    PowerSeries.coeff_map, Polynomial.coeff_coe, h, map_zero]
+  · intro f hf
+    rw [map_approx, hf]
 
 private lemma eisen_coeff {d n : ℕ} (hd : d ≠ 0) (hn : n < 385) :
     (eisen 𝐗 d).coeff n = (E d).coeff n := by
@@ -547,7 +518,7 @@ private lemma scale_series {p : PS} {f : ℍ → ℂ} (n : ℕ) (h : HasQSeries 
 private lemma U_spec {d : ℕ} (hd : d ≠ 0) :
     HasQSeries (U E d) (fun z => U (fun n => 𝐏 (𝕢 (z : ℂ) ^ n)) d) := by
   have h (n : ℕ) (hn : n ≠ 0) : HasQSeries (E n) (fun z => 𝐏 (𝕢 (z : ℂ) ^ n)) := by
-    simpa only [← lambert_eq_e2, nome_dilate hn] using E_spec hn
+    simpa only [← lambert_eq_e2, qparam_dilate hn] using E_spec hn
   have hs := (((h d hd).add (scale_series 3 (h (3 * d) (mul_ne_zero (by decide) hd)))).sub
     (scale_series 5 (h (5 * d) (mul_ne_zero (by decide) hd)))).sub
       (scale_series 15 (h (15 * d) (mul_ne_zero (by decide) hd)))
@@ -570,18 +541,14 @@ private lemma analytic_identity (z : ℍ) :
     Pi.mul_apply, Pi.pow_apply] at hh
   exact hh.unique hasSum_zero
 
-private lemma norm_power {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) : ‖q ^ n‖ < 1 := by
-  rw [norm_pow]
-  exact pow_lt_one₀ (norm_nonneg _) hq hn
-
 private lemma clear_theta (q : ℂ) (hq : ‖q‖ < 1) :
     let a := A q (fun n => 𝔣 (q ^ n))
     a 2 ^ 5 = a 1 ^ 2 * a 4 ^ 2 * (φ q * φ (q ^ 3) * φ (q ^ 5) * φ (q ^ 15)) := by
   have h (d : ℕ) (hd : d ≠ 0) :
       (𝔣 (q ^ (d * 2))) ^ 5 = (𝔣 (q ^ d)) ^ 2 * (𝔣 (q ^ (d * 4))) ^ 2 * φ (q ^ d) := by
-    rw [pow_mul, pow_mul, phi_eq_products _ (norm_power hq hd)]
-    have hn := raw_ne_zero _ (norm_power hq hd)
-    have hm := raw_ne_zero _ (norm_power (norm_power hq hd) (by decide : (4 : ℕ) ≠ 0))
+    rw [pow_mul, pow_mul, phi_eq_products _ (norm_pow_lt_one hq hd)]
+    have hn := raw_ne_zero _ (norm_pow_lt_one hq hd)
+    have hm := raw_ne_zero _ (norm_pow_lt_one (norm_pow_lt_one hq hd) (by decide : (4 : ℕ) ≠ 0))
     field_simp
   have h₁ := h 1 one_ne_zero
   simp only [one_mul, pow_one] at h₁
@@ -624,7 +591,7 @@ public theorem phi_mul_phi_three_mul_phi_five_mul_phi_fifteen_eisenstein
   have hz : 𝕢 (z : ℂ) = q := Function.Periodic.qParam_right_inv one_ne_zero hq0
   let a := A q (fun n => 𝔣 (q ^ n))
   have ha (d : ℕ) (hd : d ≠ 0) : a d ≠ 0 := by
-    have h (n : ℕ) (hn : n ≠ 0) := raw_ne_zero _ (norm_power hq hn)
+    have h (n : ℕ) (hn : n ≠ 0) := raw_ne_zero _ (norm_pow_lt_one hq hn)
     exact mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero d hq0) (h d hd))
       (h (3 * d) (mul_ne_zero (by decide) hd))) (h (5 * d) (mul_ne_zero (by decide) hd)))
         (h (15 * d) (mul_ne_zero (by decide) hd))

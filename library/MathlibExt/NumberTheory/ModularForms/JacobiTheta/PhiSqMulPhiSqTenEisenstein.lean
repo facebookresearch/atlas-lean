@@ -14,7 +14,7 @@ import Mathlib.NumberTheory.ModularForms.Discriminant
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.MDifferentiable
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.LinearAlgebra.Matrix.FixedDetMatrices
-import MathlibExt.NumberTheory.ModularForms.OldForms
+public import MathlibExt.NumberTheory.ModularForms.OldForms
 import MathlibExt.GroupTheory.CyclicSubgroupsZModSquare
 import MathlibExt.NumberTheory.ModularForms.SturmBoundGamma0
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
@@ -685,9 +685,10 @@ private lemma euler_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : eulerFunction q ≠ 0
   · have hs : Summable (fun n : ℕ => q ^ n) := summable_geometric_of_norm_lt_one hq
     exact ((summable_nat_add_iff (f := fun n : ℕ => q ^ n) 1).mpr hs).neg.norm
 
-private lemma qparam_dilate (i : Fin 8) (z : ℍ) :
-    𝕢 ((dilate i • z : ℍ) : ℂ) = 𝕢 (z : ℂ) ^ level i := by
-  rw [dilate_apply]
+/-- Dilation by a positive integer `d` raises the width-one nome to the `d`th power. -/
+public lemma qparam_dilate {d : ℕ} (hd : d ≠ 0) (z : ℍ) :
+    𝕢 ((heckeDiagMatrix d • z : ℍ) : ℂ) = 𝕢 (z : ℂ) ^ d := by
+  rw [coe_heckeDiagMatrix_smul hd]
   simp only [Function.Periodic.qParam, ofReal_one, div_one, ← exp_nat_mul]
   congr 1
   ring
@@ -763,18 +764,18 @@ private lemma HasQSeries.prod {ι : Type*} (s : Finset ι)
     exact (hP i (Finset.mem_insert_self _ _)).mul (ih
       fun j hj => hP j (Finset.mem_insert_of_mem hj))
 
-private lemma HasQSeries.expand (i : Fin 8) {P : PowerSeries ℂ} {F : ℍ → ℂ}
+/-- Expanding a q-series by a positive integer `d` represents the function at `d z`. -/
+public lemma HasQSeries.expand {d : ℕ} (hd : d ≠ 0) {P : PowerSeries ℂ} {F : ℍ → ℂ}
     (hP : HasQSeries P F) :
-    HasQSeries (P.expand (level i) (level_pos i).ne') (F ∘ (dilate i • ·)) := by
+    HasQSeries (P.expand d hd) (fun z => F (heckeDiagMatrix d • z)) := by
   intro z
-  have hinj : Function.Injective (fun n : ℕ => level i * n) :=
-    fun _ _ h => Nat.eq_of_mul_eq_mul_left (level_pos i) h
+  have hinj : Function.Injective (fun n : ℕ => d * n) := mul_right_injective₀ hd
   refine (hinj.hasSum_iff fun n hn => ?_).mp ?_
   · rw [PowerSeries.coeff_expand_of_not_dvd _ _ _ (by
       rintro ⟨m, rfl⟩
       exact hn ⟨m, rfl⟩), zero_mul]
-  · simpa only [Function.comp_def, PowerSeries.coeff_expand_mul, pow_mul, qparam_dilate]
-      using hP (dilate i • z)
+  · simpa only [Function.comp_def, PowerSeries.coeff_expand_mul, pow_mul, qparam_dilate hd]
+      using hP (heckeDiagMatrix d • z)
 
 private noncomputable def eulerSeries (i : Fin 8) : PowerSeries ℂ :=
   (PowerSeries.pentagonalSeries ℂ).expand (level i) (level_pos i).ne'
@@ -783,7 +784,8 @@ private lemma eulerSeries_spec (i : Fin 8) :
     HasQSeries (eulerSeries i) (fun z => eulerFunction (𝕢 (z : ℂ) ^ level i)) := by
   have h : HasQSeries (PowerSeries.pentagonalSeries ℂ) (eulerFunction ∘ (𝕢 ∘ ((↑) : ℍ → ℂ))) :=
     fun z => hasSum_eulerFunction_pentagonalSeries (norm_qparam z)
-  simpa only [eulerSeries, Function.comp_def, qparam_dilate] using h.expand i
+  simpa only [eulerSeries, Function.comp_def, qparam_dilate (level_pos i).ne']
+    using h.expand (level_pos i).ne'
 
 private noncomputable def eisensteinBase : PowerSeries ℂ :=
   PowerSeries.mk fun n => if n = 0 then 1 else -24 * σ 1 n
@@ -796,7 +798,7 @@ private lemma eisensteinSeries40_spec : HasQSeries eisensteinSeries40 eForm := b
   have h : HasQSeries eisensteinBase E2 := fun w => by
     simpa [eisensteinBase, smul_eq_mul, Function.Periodic.qParam] using hasSum_qExpansion_E2 w
   have hsum := hasSum_sum (s := Finset.univ) (fun i (_ : i ∈ (Finset.univ : Finset (Fin 8))) =>
-    ((h.expand i).smul (eCoeff i)) z)
+    ((h.expand (level_pos i).ne').smul (eCoeff i)) z)
   convert hsum using 1
   · ext n
     simp [eisensteinSeries40, Finset.sum_mul, map_sum]
@@ -834,7 +836,7 @@ private lemma etaPowers_eq (s : Fin 8 → ℕ) (hs : 24 ∣ ∑ i, level i * s i
       Function.Periodic.qParam 24 (dilate i • z : ℍ) *
         eulerFunction (𝕢 (z : ℂ) ^ level i) := by
     rw [ModularForm.eta, eulerFunction_eq_tprod (h i)]
-    simp only [eta_q, qparam_dilate]
+    simp only [eta_q, dilate, qparam_dilate (level_pos i).ne']
   simp only [etaPowers, he, mul_pow, Finset.prod_mul_distrib]
   congr 1
   simp only [Function.Periodic.qParam, ofReal_ofNat, ofReal_one, div_one, dilate_apply,
@@ -924,7 +926,8 @@ end CoefficientComputation
 -- Evaluate the truncated polynomials at a large integer radix. The
 -- coefficient bound below allows the modular equality to be decoded
 -- into individual coefficient equalities, even for signed coefficients.
-private def radix : ℤ := 2 ^ 512
+/-- The base `2 ^ 512` for packing signed coefficients of truncated theta identities. -/
+@[expose] public def radix : ℤ := 2 ^ 512
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
@@ -1183,7 +1186,7 @@ private lemma differenceApprox_bdd (n : ℕ) (hn : n < cutoff) :
 
 /-- If `x ^ m` divides `p(x)` and the first `m` coefficients have absolute value
 less than the positive radix `x`, all those coefficients vanish. -/
-public lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
+private lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : ℕ)
     (p : Polynomial ℤ) (hdiv : x ^ m ∣ p.eval x)
     (hb : ∀ n < m, |p.coeff n| < x) :
     ∀ n < m, p.coeff n = 0 := by
@@ -1212,29 +1215,34 @@ public lemma polynomial_coeff_eq_zero_of_eval_dvd (x : ℤ) (hx : 0 < x) (m : �
       rw [he, hc, add_zero, pow_succ', mul_dvd_mul_iff_left (ne_of_gt hx)] at hdiv
       exact hdiv
 
-private lemma differenceApprox_zero (n : ℕ) (hn : n < cutoff) :
-    (differenceApprox 𝐗).coeff n = 0 := by
+/-- If `P` is the image of the integer polynomial `p` in complex power series, a zero
+remainder of `p(x)` modulo `x ^ L` certifies vanishing below degree `L`, provided `x` is
+positive and strictly exceeds the absolute values of those coefficients. -/
+public lemma coeff_eq_zero_of_packed {L : ℕ} {p : Polynomial ℤ} {P : PowerSeries ℂ} {x : ℤ}
+    (hx : 0 < x) (hb : ∀ n < L, |p.coeff n| < x) (hd : p.eval x % x ^ L = 0)
+    (hm : ∀ f : Polynomial ℤ →+* PowerSeries ℂ, f Polynomial.X = 𝐗 → f p = P)
+    (n : ℕ) (hn : n < L) : P.coeff n = 0 := by
   let f : Polynomial ℤ →+* PowerSeries ℂ :=
     (PowerSeries.map (Int.castRingHom ℂ)).comp Polynomial.coeToPowerSeries.ringHom
-  have he : (differenceApprox (Polynomial.X : Polynomial ℤ)).eval radix =
-      differenceApprox radix := by
-    simpa using map_differenceApprox (Polynomial.evalRingHom radix) Polynomial.X
-  have hd : radix ^ cutoff ∣ (differenceApprox (Polynomial.X : Polynomial ℤ)).eval radix := by
-    rw [he]
-    exact @Int.dvd_of_emod_eq_zero (radix ^ cutoff) (differenceApprox radix) packed_coefficients
-  have hr : 0 < radix := by
-    unfold radix
-    exact pow_pos (by decide) _
-  have h := polynomial_coeff_eq_zero_of_eval_dvd radix hr cutoff
-    (differenceApprox (Polynomial.X : Polynomial ℤ)) hd differenceApprox_bdd n hn
+  have h := polynomial_coeff_eq_zero_of_eval_dvd x hx L p (Int.dvd_of_emod_eq_zero hd) hb n hn
   have hf : f Polynomial.X = 𝐗 := by
     simp only [f, RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply,
       Polynomial.coe_X, PowerSeries.map_X]
-  have hm := map_differenceApprox f Polynomial.X
-  rw [hf] at hm
-  rw [← hm]
+  rw [← hm f hf]
   simp only [f, RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply,
     PowerSeries.coeff_map, Polynomial.coeff_coe, h, map_zero]
+
+private lemma differenceApprox_zero (n : ℕ) (hn : n < cutoff) :
+    (differenceApprox 𝐗).coeff n = 0 := by
+  refine coeff_eq_zero_of_packed (x := radix) (pow_pos (by decide) _) differenceApprox_bdd
+    ?_ ?_ n hn
+  · have he : (differenceApprox (Polynomial.X : Polynomial ℤ)).eval radix =
+        differenceApprox radix := by
+      simpa using map_differenceApprox (Polynomial.evalRingHom radix) Polynomial.X
+    rw [he]
+    exact packed_coefficients
+  · intro f hf
+    rw [map_differenceApprox, hf]
 
 private noncomputable def truncIdeal : Ideal (PowerSeries ℂ) := Ideal.span {𝐗 ^ cutoff}
 
@@ -1385,7 +1393,8 @@ private lemma modular_identity (z : ℍ) : combinedForm z = (144 : ℂ) * etaPow
 public lemma raw_ne_zero (q : ℂ) (hq : ‖q‖ < 1) : 𝔣 q ≠ 0 :=
   euler_eq_raw q hq ▸ euler_ne_zero q hq
 
-private lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
+/-- Positive powers of a point of the complex open unit disk remain in the disk. -/
+public lemma norm_pow_lt_one {q : ℂ} (hq : ‖q‖ < 1) {n : ℕ} (hn : n ≠ 0) :
     ‖q ^ n‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) hq hn
@@ -1440,7 +1449,8 @@ private lemma eisenstein_eq (z : ℍ) {q : ℂ} (hQ : 𝕢 (z : ℂ) = q) :
       5 * 𝐏 (q ^ 10) + 10 * 𝐏 (q ^ 20) - 40 * 𝐏 (q ^ 40) := by
   change (∑ i, (eWeight i • eAt i) z) = _
   have he (i : Fin 8) : (eWeight i • eAt i) z = eCoeff i * 𝐏 (q ^ level i) := by
-    simp only [Pi.smul_apply, smul_eq_mul, eWeight, eAt_apply, ← lambert_eq_e2, qparam_dilate, hQ]
+    simp only [Pi.smul_apply, smul_eq_mul, eWeight, eAt_apply, ← lambert_eq_e2,
+      dilate, qparam_dilate (level_pos i).ne', hQ]
     have hd : (level i : ℂ) ≠ 0 := by exact_mod_cast (level_pos i).ne'
     field_simp
   simp only [he, Fin.sum_univ_succ, eCoeff, eisensteinWeights, level, Matrix.cons_val_zero,
