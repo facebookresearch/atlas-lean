@@ -50,10 +50,12 @@ and is not part of this node.
 - [Crystalline representations](crystalline-representations.md), for $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$, whose prismatic forms are among the period sheaves of items 1 and 4 (Bhatt–Scholze 2021, §5 and Construction 6.2)
 - [de Rham representations](de-rham-representations.md), for $B_{\mathrm{dR}}^+$ and $B_{\mathrm{dR}}$ in Fargues's description of item 3 and the de Rham period sheaves of item 4 (Construction 6.4)
 - [Weakly admissible filtered (φ, N)-modules](weakly-admissible-filtered-phi-n-modules.md), for the filtered $\varphi$-modules over $K$ (the case $N = 0$) of Construction 6.5 in item 4, whose filtration Bhatt–Scholze put on $D \otimes_{W(k), \varphi} K$ rather than on the base change $K \otimes_{K_0} D$ used on that page
+- [Prismatic de Rham period sheaves](period-rings/prismatic-de-rham-period-sheaves.md), for the period sheaves of Construction 6.4 used in the filtered-module construction of item 4
 
 ## Proof depends on
 
 - [Crystalline comparison for prismatic cohomology](crystalline-comparison-for-prismatic-cohomology.md), for the Hodge–Tate comparison over a crystalline prism deduced from it (Bhatt–Scholze 2019, Corollary 5.5), through which pass the Hodge–Tate comparison of Theorem 6.3 and the proof of Proposition 7.10 in item 1
+- [Hodge–Tate completion of prismatic Frobenius enlargements](period-rings/hodge-tate-completion-of-prismatic-frobenius-enlargements.md), for the identification of the completed rings used in Construction 6.5 and Remark 6.6 in item 4
 
 ## Expansion
 
@@ -62,6 +64,8 @@ A good expansion also states and links:
 - $p$-adic formal schemes, for the absolute prismatic site and the étale realization of item 2, defined for any $p$-adic formal scheme (Bhatt–Scholze 2021, Definition 2.3 and Construction 4.8); the crystalline realization (Construction 4.12) is defined for quasi-syntomic ones
 - the Cartier isomorphism (as used in Bhatt–Scholze 2019, Corollary 5.5), for the Hodge–Tate comparison over a crystalline prism in item 1
 - the Beilinson fibre sequence of Antieau–Mathew–Morrow–Nikolaus (Bhatt–Scholze 2021, §1.1, citing [AMMN20], and §6.3, citing its Theorem 6.17), for the analytic continuation of Proposition 6.8 and the boundedness of descent data of Proposition 6.10 in item 4
+
+For item 4, the [de Rham period sheaves](period-rings/prismatic-de-rham-period-sheaves.md) are those of Construction 6.4, and the [Hodge–Tate completion isomorphism](period-rings/hodge-tate-completion-of-prismatic-frobenius-enlargements.md) is Lemma 6.7. The crystalline period sheaves, the filtered-module gluing and continuation, and the boundedness of descent data remain to be expanded, as do items 1–3.
 
 ## Sources
 

@@ -75,6 +75,8 @@ The folder has pages for:
 - [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
+- [Prismatic de Rham period sheaves](prismatic-de-rham-period-sheaves.md)
+- [Hodge–Tate completion of prismatic Frobenius enlargements](hodge-tate-completion-of-prismatic-frobenius-enlargements.md)
 
 ## Sources
 
