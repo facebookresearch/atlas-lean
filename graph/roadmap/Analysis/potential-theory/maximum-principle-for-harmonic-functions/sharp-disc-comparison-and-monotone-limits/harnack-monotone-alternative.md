@@ -18,10 +18,7 @@ The terms need not themselves be nonnegative.
 - [Linear combinations of harmonic functions are harmonic](../../harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md): subtract the first term, or take $u_m-u_j$ with $m\ge j$, to obtain nonnegative harmonic functions.
 - [Harnack's inequality for harmonic functions](../harnack-inequality.md): enclose the compact set and comparison point in a relatively compact connected open neighborhood; the same constant compares values of each nonnegative term or difference.
 - [A compact-uniform limit of planar harmonic functions is harmonic](locally-uniform-harmonic-limits.md): in the finite case the compact-uniform Cauchy estimates give a harmonic limit.
-
-## Expansion
-
-Attach the enclosure of a compact set and a comparison point in a relatively compact connected open subset of the domain, as in the proof of Corollary 7.2.8, pp. 180–181.
+- [Connected open enclosure of a compact set and a point](connected-open-enclosure-of-a-compact-set-and-a-point.md)
 
 ## Sources
 
