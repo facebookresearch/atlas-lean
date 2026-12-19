@@ -4,7 +4,7 @@ The Weyl group of a root pairing is the smallest subgroup of its automorphism gr
 
 ## Idea
 
-It records all compositions of the root reflections as symmetries of the full pairing, rather than just as permutations of a chosen base.
+The individual reflections are generators, not the whole group: the subgroup also contains their products, acting as symmetries of the full pairing.
 
 ## Statements
 
