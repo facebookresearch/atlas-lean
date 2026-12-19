@@ -26,3 +26,4 @@ The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, M
 - [Agreement Tests on High-Dimensional Expanders](agreement-tests-on-high-dimensional-expanders/README.md)
 - [SDP Optimality and Approximation Resistance](sdp-optimality-and-approximation-resistance/README.md)
 - [Killed random walks](killed-random-walks/README.md)
+- [Independent-set density gap from the 2-to-2 Games Theorem](independent-set-density-gap-from-two-to-two-games.md)
