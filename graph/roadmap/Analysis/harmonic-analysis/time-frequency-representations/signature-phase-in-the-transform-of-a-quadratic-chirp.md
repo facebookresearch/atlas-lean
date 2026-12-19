@@ -9,14 +9,14 @@ This is an identity of tempered distributions, including when the quadratic form
 ## Depends on
 
 - [Fourier transform on the Schwartz space](../fourier-transform/fourier-transform-clm.md): use the continuous transform on Schwartz tests and then its dual; the frequency on the linked page is $k/(2\pi)$.
-- [Sylvester's law of inertia](../../../LinearAlgebra/bilinear-and-quadratic-forms/sylvester-s-law-of-inertia/sylvester-law-of-inertia.md): the positive and negative counts defining the signature do not depend on the choice of basis.
+- [Tempered distribution](../../distributions/tempered-distributions/definitions-and-examples/tempered-distribution.md): both sides are bounded continuous functions, read as tempered distributions by integration against Schwartz functions, and the transform of a tempered distribution $T$ is $\langle\mathcal F T,\varphi\rangle=\langle T,\mathcal F\varphi\rangle$.
 
 ## Proof depends on
 
 - [The quadratic form of a symmetric matrix in an orthonormal eigenbasis](../../../LinearAlgebra/positive-definite-matrices/von-neumann-s-trace-inequality/inner-to-euclidean-lin-self-eq-sum.md): write $x$ and $k$ in the same real orthonormal eigenbasis of $B$. Lebesgue measure is unchanged and the quadratic form is $\sum_j b_j x_j^2$.
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): after multiplying by $e^{-\varepsilon|x|^2/2}$ with $\varepsilon>0$, the integrand is absolutely integrable and separates into one factor for each eigenvalue.
 - [Fourier transform of a Gaussian on a real inner product space](gaussian-fourier-transform.md): the one-dimensional formula gives $(\varepsilon+ib_j)^{-1/2}\exp[-k_j^2/(2(\varepsilon+ib_j))]$ in each coordinate, with the root continued from the positive real axis. Its prefactor tends to $|b_j|^{-1/2}e^{-i\pi\operatorname{sgn}(b_j)/4}$.
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the frequency side the modulus of the product is at most $\prod_j |b_j|^{-1/2}$, and on the spatial side the damped function has modulus at most one. Pair with integrable Schwartz tests and let $\varepsilon\downarrow0$ on both sides.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on the frequency side the modulus of the product is at most $\prod_j |b_j|^{-1/2}$, and on the spatial side the damped function has modulus at most one. Pair with integrable Schwartz tests, using $\int(\mathcal F u_\varepsilon)\varphi=\int u_\varepsilon\,\mathcal F\varphi$ for the integrable damped function $u_\varepsilon$ (from the product-integral page), and let $\varepsilon\downarrow0$ on both sides.
 
 ## Sources
 
