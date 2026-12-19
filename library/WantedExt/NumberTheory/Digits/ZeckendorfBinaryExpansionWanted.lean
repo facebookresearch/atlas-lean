@@ -37,6 +37,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorf
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfLStarNear
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDecomposition
+public import MathlibExt.NumberTheory.Digits.ZeckendorfReversal
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -324,62 +325,6 @@ public theorem IsLStarFundamentalSequence.pos {L : List ℕ} {Q : ℕ → ℝ}
     (h : IsLStarFundamentalSequence L Q) (n : ℕ) : 0 < Q n :=
   (h.mem_Ioo n).1
 
-/-- **Reversal of the first $n$ entries.** For $n \in \mathbb N$ and a coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, $\mathrm{rev}_n(\varepsilon)$ is the finitely supported
-coefficient function whose entry at index $j$ is $\varepsilon(n - 1 - j)$ for $j < n$ and $0$
-for $j \ge n$ (indices start at $0$). In the paper's one-based indexing this is
-$\mathrm{rev}_n(\varepsilon) = (\varepsilon_n, \dots, \varepsilon_1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 5. -/
-public noncomputable def zeckendorfRev (n : ℕ) (ε : ℕ → ℕ) : ℕ →₀ ℕ :=
-  ∑ j ∈ Finset.range n, Finsupp.single j (ε (n - 1 - j))
-
-/-- **Reversal of the first three entries.** For every coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, $\mathrm{rev}_3(\varepsilon)$ is the finitely supported
-coefficient function with entries $\varepsilon(2)$, $\varepsilon(1)$, $\varepsilon(0)$ at
-indices $0$, $1$, $2$ and $0$ at every other index. In the paper's one-based indexing,
-$\mathrm{rev}_3(\varepsilon) = (\varepsilon_3, \varepsilon_2, \varepsilon_1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 5. -/
-public theorem zeckendorfRev_three (ε : ℕ → ℕ) :
-    zeckendorfRev 3 ε =
-      Finsupp.single 0 (ε 2) + Finsupp.single 1 (ε 1) + Finsupp.single 2 (ε 0) := by
-  simp [zeckendorfRev, Finset.sum_range_succ]
-
-/-- **The coefficient function $\bar\mu$.** Let $E$ be a set of finitely supported coefficient
-functions $\mathbb{N} \to \mathbb{N}$ and $\mu$ a finitely supported coefficient function. If
-$\mu$ has an immediate predecessor $\check\mu$ in $E$ (the largest element of $E$ that is
-$<_a \mu$ in the ascending lexicographic order) and $\check\mu$ has an immediate successor in
-$E$ (the smallest element of $E$ that is $>_a \check\mu$), then $\bar\mu$ is that immediate
-successor; otherwise $\bar\mu = 0$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 20. -/
-public noncomputable def zeckendorfBar (E : Set (ℕ →₀ ℕ)) (μ : ℕ →₀ ℕ) : ℕ →₀ ℕ := by
-  classical
-  exact if h : ∃ μb μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc μb then
-    h.choose else 0
-
-/-- **The bar of a coefficient function is a successor of its predecessor.** Let $E$ be a set of
-finitely supported coefficient functions $\mathbb{N} \to \mathbb{N}$ and $\mu$ a finitely supported
-coefficient function. Call $\nu$ an immediate predecessor of $\mu$ in $E$ if it is a largest
-element of $E$ that is $<_a \mu$ in the ascending lexicographic order, and call $\xi$ an immediate
-successor of $\nu$ in $E$ if it is a smallest element of $E$ that is $>_a \nu$. Let $\bar\mu$ be an
-immediate successor in $E$ of an immediate predecessor of $\mu$ in $E$ if such a pair exists, and
-$\bar\mu = 0$ otherwise. If some immediate predecessor of $\mu$ in $E$ has an immediate successor
-in $E$, then $\bar\mu$ is the immediate successor in $E$ of some immediate predecessor of $\mu$ in
-$E$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 20. -/
-public theorem zeckendorfBar_spec {E : Set (ℕ →₀ ℕ)} {μ : ℕ →₀ ℕ}
-    (h : ∃ μb μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc μb) :
-    ∃ μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc (zeckendorfBar E μ) := by
-  rw [zeckendorfBar, dite_eq_left h]
-  exact h.choose_spec
-
 /-- **$\bar\beta^1$ lies in $\bar E^*$.** For every list $L$ of natural numbers, the maximal
 $L^*$-block starting at index $0$ (the paper's $\bar\beta^1$) belongs to the collection $\bar E^*$
 determined by $L$. This is the case of the definition of $\bar E^*$ with no proper blocks, in
@@ -391,38 +336,6 @@ public theorem maxLStarBlock_zero_mem_lStarClosure (L : List ℕ) :
     maxLStarBlock L 0 ∈ lStarClosure L :=
   mem_lStarClosure_iff.mpr (Or.inr ⟨0, ∅,
     isLStarBlockSum_iff.mpr ⟨by simp, by simp, by simp⟩, by simp, fun _ _ => rfl⟩)
-
-/-- **The map $\overline{\mathrm{rev}}$.** Fix a list $L$, and let $E$ be its periodic Zeckendorf
-collection, $\bar\beta^1$ the maximal $L^*$-block starting at index $0$, $<_d$ the descending
-lexicographic order, $\mathrm{rev}_n$ the reversal of the first $n$ entries, and $\bar\mu$ the
-bar of a finitely supported $\mu$ relative to $E$. For a coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, if $\varepsilon <_d \bar\beta^1$ fails then
-$\overline{\mathrm{rev}}(\varepsilon) = \bar\beta^1$. If $\varepsilon <_d \bar\beta^1$, then
-for each index $i$ the entry of $\overline{\mathrm{rev}}(\varepsilon)$ at $i$ is the eventual
-value, as $n \to \infty$, of the entry of $\mathrm{rev}_n(\overline{\mathrm{rev}_n(\varepsilon)})$
-at $i$ when that entry is eventually constant, and $0$ when it is not.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public noncomputable def zeckendorfRevBar (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
-  classical
-  exact if DescLexLT ε (maxLStarBlock L 0) then
-    fun i => if h : ∃ v, ∀ᶠ n in Filter.atTop,
-        zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n ε)) i = v
-      then h.choose else 0
-  else maxLStarBlock L 0
-
-/-- **$\overline{\mathrm{rev}}$ of a function not below $\bar\beta^1$.** Let $L$ be a list of
-natural numbers, let $\bar\beta^1$ be the maximal $L^*$-block starting at index $0$, let $<_d$ be
-the descending lexicographic order, and let $\overline{\mathrm{rev}}$ be the map determined by
-$L$. For every coefficient function $\varepsilon : \mathbb N \to \mathbb N$ such that
-$\varepsilon <_d \bar\beta^1$ fails, $\overline{\mathrm{rev}}(\varepsilon) = \bar\beta^1$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public theorem zeckendorfRevBar_of_not_descLexLT (L : List ℕ) {ε : ℕ → ℕ}
-    (h : ¬ DescLexLT ε (maxLStarBlock L 0)) : zeckendorfRevBar L ε = maxLStarBlock L 0 := by
-  rw [zeckendorfRevBar, ite_eq_right h]
 
 /-- **The function $\delta_1^\ast$.** Let $L$ and $\tilde L$ be lists of natural numbers and $Q$
 and $\tilde Q$ real sequences with first terms $\omega = Q_0$ and $\tilde\omega = \tilde Q_0$
@@ -614,31 +527,6 @@ Lemma 11 (`integers-2025-A25-lem-11`). -/
 public theorem_wanted mem_lStarClosure_iff_zeckendorfRevBar_eq {L L' : List ℕ}
     (hp : IsPeriodicZeckendorfPair L L') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L') :
     ε ∈ lStarClosure L ↔ zeckendorfRevBar L ε = ε
-
-/-- **$\overline{\mathrm{rev}}$ of the reversal of an element of $\tilde E$ (Lemma 12).** Let $L$
-and $\tilde L$ form a periodic Zeckendorf pair, let $E$ and $\tilde E$ be the periodic Zeckendorf
-collections determined by $L$ and $\tilde L$, and index coefficient functions from $0$. Let
-$\mu \in \tilde E$ and $t \ge 1$ be such that $\mu_{t-1} \ne 0$ and $\mu_j = 0$ for all $j \ge t$.
-Let $\overline{\mathrm{rev}}$ be the map determined by $L$, $\bar\beta^1$ the maximal $L^*$-block
-starting at index $0$, $\mathrm{rev}_t$ the reversal of the first $t$ entries, $\bar\mu$ the bar
-of $\mu$ relative to $E$, $<_a$ the ascending lexicographic order, and $\theta^{t+1}$ the maximal
-$L$-block that vanishes from index $t$ on. If $\mu = \theta^{t+1}$ or $\mu <_a \theta^{t+1}$,
-then $\overline{\mathrm{rev}}(\mathrm{rev}_t(\mu)) = \mathrm{rev}_t(\bar\mu)$; if
-$\theta^{t+1} <_a \mu$, then $\overline{\mathrm{rev}}(\mathrm{rev}_t(\mu)) = \bar\beta^1$.
-
-In the paper $t$ is the order of $\mu$, and $\theta^{t+1}$ appears as the immediate predecessor
-$\hat\beta^{t+1}$ in $E$ of the basis function $\beta^{t+1}$, whose only nonzero entry is a $1$
-at index $t$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 12 (`integers-2025-A25-lem-12`). -/
-public theorem_wanted zeckendorfRevBar_zeckendorfRev_of_order {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {μ : ℕ →₀ ℕ} (hμ : μ ∈ periodicZeckendorfCollection L')
-    {t : ℕ} (ht : 1 ≤ t) (hord : μ (t - 1) ≠ 0 ∧ ∀ j, t ≤ j → μ j = 0) :
-    ((μ = periodicTheta L t ∨ AscLexLT μ (periodicTheta L t)) →
-      zeckendorfRevBar L (zeckendorfRev t μ) =
-        ⇑(zeckendorfRev t (zeckendorfBar (periodicZeckendorfCollection L) μ))) ∧
-    (AscLexLT (periodicTheta L t) μ → zeckendorfRevBar L (zeckendorfRev t μ) = maxLStarBlock L 0)
 
 /-- **Transition from the subcollection count to $\delta^\ast$.** Let $L$ and $\tilde L$ form a
 periodic Zeckendorf pair, with periodic Zeckendorf collections $E \subsetneq \tilde E$, and let
