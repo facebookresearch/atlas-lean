@@ -26,10 +26,12 @@ Umbrella frontier result linking topological band invariants to quantized macros
 
 - [Berry connection, Berry curvature and first Chern number of a two-dimensional Bloch band](berry-connection-curvature-and-band-chern-number.md)
 - [Vanishing current of a filled band and semiclassical hole equivalence](../semiclassical-electron-transport/filled-band-vanishing-current-and-hole-dynamics.md)
+- [Velocity operators of a magnetic Bloch Hamiltonian](magnetic-bloch-velocity-operators.md)
 
 ## Expansion
 
-This umbrella node should be split into three prerequisite pages: (1) definition of the velocity operators $v_j(\mathbf{k}) = \hbar^{-1}\partial_{k_j}H(\mathbf{k})$ and the zero-temperature Kubo linear-response conductivity formula for a gapped periodic fermion system; (2) the off-diagonal Hellmann–Feynman identity relating matrix elements of $\partial_{k_j} H$ to energy differences times eigenvector overlaps, converting the Kubo double sum into the projector commutator trace; and (3) proof of integrality of the Chern number of a smooth rank-$r$ Hermitian projection bundle $P_O : \mathbb{T}^2 \to \mathrm{Proj}_r(\mathbb{C}^N)$ covering degenerate occupied subbands.
+
+The magnetic Bloch velocity identity covers the Hamiltonian-derivative form of the velocity in the periodic electron gas. For the periodic lattice Hamiltonian, establish the corresponding velocity identity and the zero-temperature Kubo formula with the Fermi energy in a gap. Then use the off-diagonal Hellmann–Feynman identity to turn the occupied–unoccupied sum into the occupied-projector commutator trace, and prove integrality of the occupied-bundle Chern number without assuming that the occupied bands are separated from one another.
 
 ## Sources
 
