@@ -22,7 +22,7 @@ Conversely, let $u\in L^p(V)$ agree almost everywhere there with a function $v:\
 
 - [Local smooth approximation of Sobolev functions by mollification](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/friedrichs-mollifier-sobolev-approximation.md): applied after localization, in the first-order $L^1$ Sobolev norm.
 - [Monotone convergence theorem with suprema](../../../integration/monotone-convergence-theorem/lintegral-i-sup.md): sums the nonnegative integrals of successive differences.
-- [Product integral as an iterated integral](../../../integration/iterated-integrals/product-integral-as-an-iterated-integral.md): separates a coordinate from the other variables and reassembles the weak-derivative identity.
+- [Product integral as an iterated integral](../../../integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): separates a coordinate from the other variables and reassembles the weak-derivative identity.
 - [$L^p$ is complete for $1 \le p \le \infty$](../../../lp-spaces/completeness-of-lp-spaces/inst-complete-space.md): gives the $L^1$ limit of the derivatives on a good slice.
 - [Fundamental theorem of calculus for absolutely continuous functions](../fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): relates slice increments to the derivative; in the converse it is applied to a product with a test function.
 

@@ -24,7 +24,7 @@ is an injective bounded linear map into $C_\infty(\mathbb R^n)$. Its supremum no
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [L¹ integral upper bound of a character Fourier value](../../harmonic-analysis/continuous-character-fourier-integrals/norm-fourier-integral-le-integral-norm.md)
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 

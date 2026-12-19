@@ -98,16 +98,6 @@ public theorem_wanted exists_prime_dvd_prod_consecutive_gt_four_point_four_two (
     (hm : 3 < m) (hmn : 4 * m < n) (h150 : 150 ≤ n + m) :
     ∃ p, p.Prime ∧ p ∣ ∏ i ∈ range m, (n + i) ∧ 442 * m < 100 * p
 
-/-- **Central binomial products in the balanced range.** Let $a$ and $b$ be positive integers,
-let $x \ge 2$ be an integer, and put $k = a + b$. If $k \ge 75$, $a \le \tfrac{9}{10}k$ and
-$b \le \tfrac{4}{5}k$, then $\binom{2k}{k} \ne \binom{2a}{a}\binom{x+2b}{b}$.
-
-Source: Meaghan Allen, *Solvability of $\binom{2k}{k} = \binom{2a}{a}\binom{x+2b}{b}$*,
-INTEGERS 26 (2026), Article A26, Lemma 11 (`integers-2026-A26-lem-11`). -/
-public theorem_wanted centralBinom_add_ne_of_balanced (x a b : ℕ) (hx : 2 ≤ x) (ha : 0 < a)
-    (hb : 0 < b) (hk : 75 ≤ a + b) (ha9 : 10 * a ≤ 9 * (a + b)) (hb8 : 5 * b ≤ 4 * (a + b)) :
-    (a + b).centralBinom ≠ a.centralBinom * (x + 2 * b).choose b
-
 /-- **No large solutions of the central binomial product equation with a dominant central factor.**
 For natural numbers $a$, $b$, $x$ with $b \ge 1$, $x \ge 2$, $a + b \ge 150$ and
 $a \ge \frac{171}{121} x$, we have
