@@ -13,6 +13,7 @@ The class of $Y_i$ goes to the chart element $t_i/t_1$. The parameters $t_i$ her
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Affine dilatation ring](ring.md)
 - [The fraction g / a in an affine dilatation ring](div-elem.md)
@@ -27,7 +28,9 @@ The class of $Y_i$ goes to the chart element $t_i/t_1$. The parameters $t_i$ her
 
 ## Expansion
 
-The statement uses polynomial rings in finitely many variables and their quotients, and polynomial rings in several variables have no statement page yet.
+- Prove that $t_1\cdot(t_i/t_1)=t_i$ in $P[I/t_1]$ for $2\le i\le n$ (used without proof in The Stacks project authors, 2026, Tag 0G8R).
+- Prove that $P[Y_2,\ldots,Y_n]/(t_1Y_i-t_i\mid 2\le i\le n)$ has no nonzero element killed by a power of $t_1$ (stated without proof in The Stacks project authors, 2026, Tag 0G8R).
+- Prove that the map becomes an isomorphism after inverting $t_1$ (stated without proof in The Stacks project authors, 2026, Tag 0G8R).
 
 ## Sources
 
