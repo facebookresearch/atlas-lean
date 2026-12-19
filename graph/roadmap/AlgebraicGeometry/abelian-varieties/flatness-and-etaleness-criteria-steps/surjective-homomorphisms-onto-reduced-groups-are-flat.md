@@ -16,8 +16,8 @@ which $f$ is flat, and translations make $f$ flat everywhere.
 ## Depends on
 
 - [Group schemes over a base](group-schemes-over-a-base.md), for homomorphisms of group schemes
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for flatness
+- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
   for smooth targets
 
 ## Proof depends on
@@ -26,9 +26,9 @@ which $f$ is flat, and translations make $f$ flat everywhere.
   for a point of flatness
 - [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
   the affine Noetherian case of the openness of the flat locus, for the translation step
-- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
+- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
   for the translation step
-- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
+- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
   for smooth targets
 
 Its other inputs are listed under Expansion.
@@ -42,7 +42,7 @@ type over a field, from the affine Noetherian case,
 [openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md);
 the translations of a group scheme over a field by its points, and their compatibility with a
 homomorphism; and the
-[density of rational points over an algebraically closed field](../../schemes-and-morphisms/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
+[density of rational points over an algebraically closed field](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md)
 in the closed subsets of a scheme locally of finite type.
 
 ## Sources

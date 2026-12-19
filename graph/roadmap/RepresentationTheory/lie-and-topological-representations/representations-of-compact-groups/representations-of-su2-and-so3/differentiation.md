@@ -10,7 +10,7 @@ Differentiation at the identity followed by complex-linear extension gives an eq
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Lie Module Cat](../../the-linear-category-of-lie-modules/lie-module-cat.md)
 - [Hom](../../the-linear-category-of-lie-modules/hom.md)
-- [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
+- [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
 
 ## Proof depends on
 
