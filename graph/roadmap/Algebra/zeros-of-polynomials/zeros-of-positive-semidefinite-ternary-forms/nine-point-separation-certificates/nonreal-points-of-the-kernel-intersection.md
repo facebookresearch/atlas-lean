@@ -22,6 +22,10 @@ Suppose $f_1,\ldots,f_{n-1}\in H_d$ satisfy $\ell(f_i q)=0$ for all $q\in H_d$ a
 - [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - The unique Cayley–Bacharach relation on the degree $d$ evaluations, and conjugation-compatible representatives and weights.
 
+## Expansion
+
+Choose real representatives for the $k$ real points and paired conjugate representatives for the $m$ nonreal pairs. Normalize the unique complex relation to be fixed under conjugation followed by exchange of paired indices, using the nonzero real or imaginary part with respect to this involution. Check that the fixed target is $\mathbb R^k\times\mathbb C^m$ as a real space and that the normalized relation cuts out one real hyperplane there. Identify the real evaluation image with this hyperplane by averaging a complex preimage of each fixed tuple with its conjugate. Compare the resulting dimension $k+2m-1$ with the bound $k+m$ from the negative directions.
+
 ## Sources
 
 - Grigoriy Blekherman, [*Nonnegative polynomials and sums of squares*](https://arxiv.org/pdf/1010.3465v2), arXiv:1010.3465v2 (8 February 2012), Lemma 2.6, p. 7, Lemma 2.9, p. 8, Lemmas 4.1 and 4.2, pp. 11–12, and Corollaries 4.3 and 4.4, p. 13. The [arXiv listing](https://arxiv.org/abs/1010.3465v2) states that the paper was accepted to the *Journal of the AMS* (arXiv:1010.3465v2, listing read 19 December 2026).

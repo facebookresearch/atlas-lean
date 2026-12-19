@@ -1,6 +1,6 @@
 # Nine-point separation certificates
 
-Evaluations at the intersection of two cubics can distinguish a nonnegative sextic from every sum of cubic squares. The certificate uses a weighted sum of those evaluations.
+Let a nonnegative ternary sextic be given that is not a sum of squares of cubics. A weighted sum of evaluations at the intersection of two cubics separates it from all such sums of squares.
 
 ## Choosing the two cubics
 
