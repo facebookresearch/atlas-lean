@@ -52,6 +52,7 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 - [Seed mutation without frozen variables](../seed-mutation-and-the-laurent-phenomenon/seed-mutation.md), for the coefficient-free exchange.
 - [Laurent phenomenon (coefficient-free)](../seed-mutation-and-the-laurent-phenomenon/laurent-phenomenon.md), for the Laurent phenomenon in the integer-coefficient setting.
 - [Standard monomial basis of the cluster algebra](standard-monomial-basis-of-the-cluster-algebra.md)
+- [Ordering criterion for acyclic exchange matrices](ordering-criterion-for-acyclic-exchange-matrices.md)
 
 ## Sources
 
