@@ -87,19 +87,24 @@ private lemma gaussian_sample_domination (ι : Type*) [Fintype ι] {v : ℝ≥0}
       Finset.prod_le_prod₀ (fun _ _ => zero_le) (fun i _ => pdf_scale_four hv (x i))
     _ = _ := by simp [Finset.prod_mul_distrib]
 
-/-- **Unrestricted Gaussian covariance estimation has infinite worst-case squared risk.**
+/-- **Deterministic estimators of an isotropic Gaussian covariance have infinite worst-case
+squared risk.**
 
-From $n$ independent centered Gaussian vectors in dimension $d>0$, estimate the
-covariance matrix under the sum of squared entrywise errors. Even restricting the
-true covariance to $vI_d$, every coordinatewise measurable estimator has infinite
-supremum risk. More precisely, if $R(v)$ is its nonnegative expected loss, then
-$R(v)+2^{nd}R(4v)\ge 9dv^2/2$ for every positive variance $v$. The observations
-are indexed by sample and coordinate; under $vI_d$ all $nd$ entries are independent.
+Fix a sample size $n$, possibly zero, and a dimension $d>0$. For a variance $v\ge0$ the
+observations are $n$ independent centered Gaussian vectors in dimension $d$ with covariance
+$vI_d$, indexed by sample and coordinate, so that all $nd$ entries are independent centered
+Gaussians of variance $v$ (a point mass at zero when $v=0$). Let $T$ be a deterministic
+matrix-valued estimator each of whose entries is a measurable function of the observations,
+and let $R(v)\in[0,\infty]$ be the expected sum of squared entrywise errors of $T$ against
+$vI_d$. Then $R(v)+2^{nd}R(4v)\ge 9dv^2/2$ for every $v>0$, and the supremum of $R(v)$ over
+all $v\ge0$ is infinite.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part VI, Exercise VI.16(a), p. 667, asks to show infinite minimax risk
-without a covariance bound. The quantitative comparison of two isotropic scales and the
-resulting infinite worst-case risk are proved here.
+without a covariance bound. The exercise's minimax framework also allows randomised estimators
+and general covariances; only deterministic estimators and isotropic covariances are treated
+here, and no infimum over estimators is formalised. The quantitative comparison of two
+isotropic scales and the resulting infinite worst-case risk are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem unrestricted_gaussian_scale_risk {n d : ℕ} (hd : 0 < d)
     (T : (Fin n × Fin d → ℝ) → Matrix (Fin d) (Fin d) ℝ)
