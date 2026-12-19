@@ -68,7 +68,7 @@ private lemma sum_unif (A : Type*) [Fintype A] [Nonempty A] : ∑ x, unif A x = 
   simp [unif, Fintype.card_ne_zero]
 
 /-- **Collision excess is centered energy.**
-Inputs, seeds and outputs range over finite nonempty sets. For a vector of total mass one the
+The alphabet is finite and nonempty. For a vector of total mass one the
 collision sum minus its uniform baseline is exactly the squared norm after subtracting the
 uniform vector. No pointwise sign restriction is needed for this algebraic identity.
 
@@ -170,8 +170,8 @@ theorem probability_iff [Nonempty X] [Nonempty S] [Nonempty Y] (table : X → S 
   ⟨fun h p _ hp ↦ from_signed table hbal h p hp, fun h ↦
     (local_iff table hbal gain 1 zero_lt_one).mpr fun p hpos hp _ ↦ h p (fun x ↦ (hpos x).le) hp⟩
 
-/-- **Collision entropy in bits.** For a probability mass function take the negative base-two
-logarithm of its collision probability (strictly positive at total mass one).
+/-- **Collision entropy in bits.** For a real function $p$ on a finite type, take the negative
+base-two logarithm of its collision sum $\sum_x p(x)^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.4, p. 204, measures both source and output in Rényi entropy; here the finite atom
@@ -198,10 +198,9 @@ private lemma tv_sq [Nonempty X] (p : X → ℝ) (hp : ∑ x, p x = 1) :
   rw [tvDist_eq_sum_abs_sub_div_two]; convert h using 1; ring
 
 omit [DecidableEq Y] in
-/-- **Convert an output entropy deficit to total variation.** For a normalized output table
-on $M>0$ points, a deficit of at most $e$ bits is exactly $M\,\mathrm{CP}\le2^e$.
+/-- **Convert an output entropy deficit to total variation.** For a real function $p$ of total
+mass one on $M>0$ points, a deficit of at most $e$ bits is exactly $M\,\mathrm{CP}\le2^e$.
 It implies TV at most $\sqrt{2^e-1}/2$; for $0\le e\le1$ this is at most $\sqrt e/2$.
-The square-root bound need not be an equality for every law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.4(1), p. 204, asks for ordinary extraction with error $O(\sqrt e)$. The exact base-two
