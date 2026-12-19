@@ -20,7 +20,7 @@ $$
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 The left side of the first-order condition has derivative $\tfrac1n(h' + L h'') + h' < 0$ in $L$, so it has at most one zero; each bank's payoff $l_j h(L)$ is concave in its own loans, since its second derivative $2h' + l_j h''$ is negative, so the first-order condition characterizes the symmetric equilibrium. The implicit function theorem then gives $dL/dn$ by differentiating the first-order condition in $n$, and its sign follows from $h' < 0$ and $h'' < 0$.
 

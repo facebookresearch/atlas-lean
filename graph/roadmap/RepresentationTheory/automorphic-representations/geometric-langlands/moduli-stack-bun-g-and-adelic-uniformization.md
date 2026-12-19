@@ -19,13 +19,13 @@ Let $X$ be a smooth projective geometrically connected curve of genus $g \ge 0$ 
 ## Depends on
 
 - [Meromorphic Group Factorization unique](../../../AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-modifications-of-g-torsors/meromorphic-group-factorization-unique.md), for $G$-torsors and meromorphic modifications along punctured discs
-- [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-points-of-reductive-groups.md), for adelic double-coset quotients $G(F) \backslash G(\mathbb{A}_F) / K$
+- [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-points-of-reductive-groups.md), for adelic double-coset quotients $G(F) \backslash G(\mathbb{A}_F) / K$
 - [Linear algebraic groups over local fields and their groups of rational points](../../reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md), for connected reductive algebraic groups
 
 ## Proof depends on
 
 - [Meromorphic Group Factorization unique](../../../AlgebraicGeometry/moduli-of-bundles/affine-grassmannians/meromorphic-modifications-of-g-torsors/meromorphic-group-factorization-unique.md), for formal gluing of $G$-torsors along punctured formal discs (Beauville–Laszlo)
-- [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-points-of-reductive-groups.md), for identifying adelic double cosets with isomorphism classes of bundles over $\mathbb{F}_q$
+- [Adelic points of reductive groups: the norm-one subgroup and maximal compact subgroups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adelic-groups-and-measures/adelic-points-of-reductive-groups.md), for identifying adelic double cosets with isomorphism classes of bundles over $\mathbb{F}_q$
 
 ## Sources
 

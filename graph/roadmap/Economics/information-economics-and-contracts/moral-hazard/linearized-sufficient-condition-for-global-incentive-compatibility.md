@@ -18,7 +18,7 @@ $$
 f^L(x \mid a, a^*) = f(x \mid a^*) + \sum_{j=1}^m (a_j - a_j^*)\, f_{a_j}(x \mid a^*)
 $$
 
-be the tangent plane of the density in $a$ at $a^*$ (a signed "density" that integrates to one but need not be nonnegative).
+be the tangent plane of the density in $a$ at $a^*$.
 
 **Theorem.** Let $a^* \in \operatorname{int}(A)$ and let $w$ be L-IC$_{a^*}$. If
 
@@ -28,7 +28,13 @@ $$
 
 then $w$ is G-IC$_{a^*}$.
 
-Under L-IC$_{a^*}$ the linearized expected utility $\int v(w) f^L(\cdot \mid a, a^*) - c^L(a \mid a^*)$, with $c^L$ the tangent plane of $c$, is constant in $a$ and equal to $EU(a^*)$; convexity of $c$ gives $c^L \le c$, so the displayed comparison of two "risky prospects" yields $EU(a^*) \ge EU(a)$. This turns validity of the first-order approach into a stochastic-dominance question: for instance, with one signal and one action, convexity of $F(x \mid a)$ in $a$ makes $F^L$ first-order dominate $F$, so every monotone L-IC contract is G-IC.
+## Proof sketch
+
+Let $c^L(a\mid a^*)$ be the tangent plane of $c$ at $a^*$. Subtract $c^L(a\mid a^*)$ from the left-hand side of the theorem's inequality and $c(a)$ from the right-hand side. Convexity gives $c^L(a\mid a^*)\le c(a)$, so the inequality still holds. On the left, the local incentive conditions make the coefficient of each $a_j-a_j^*$ zero. The left-hand side is therefore $EU(a^*)$, and the right-hand side is $EU(a)$ (Kirkegaard, Section 3.1, equations (3)–(5) and Proposition 1, pp. 33–34).
+
+## Remarks
+
+The source's claims beyond the statement above. The linear approximation $f^L$ may take negative values, although its total mass over $X$ is one (Kirkegaard, Section 3.1, p. 33). With a scalar signal and a scalar action, the theorem applies to a nondecreasing wage schedule satisfying the local incentive conditions if $a\mapsto F(x\mid a)$ is convex at every signal threshold $x$. Indeed, the difference $F(x\mid a)-F^L(x\mid a,a^*)$, where $F^L$ is the tangent approximation at $a^*$, is then nonnegative. Integration against the nondecreasing utility of the wage gives the theorem's payoff comparison (Kirkegaard, Section 3.2, p. 34, with the signed-density comparison in Section 3.1, equations (5)–(6)).
 
 ## Depends on
 

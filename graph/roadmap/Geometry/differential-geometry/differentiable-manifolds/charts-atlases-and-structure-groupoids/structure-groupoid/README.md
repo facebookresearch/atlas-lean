@@ -10,7 +10,7 @@ Structomorphisms are the isomorphisms of the theory: homeomorphisms that look li
 
 ## Statements
 
-- [Structure groupoid](structure-groupoid.md) — the definition.
+- [Axioms for admissible coordinate changes](structure-groupoid.md) — the definition.
 - [Charted space with transition maps in a groupoid](transition-maps-in-a-structure-groupoid.md) — what it means for a charted space to carry the structure.
 - [Maximal atlas for a structure groupoid](maximal-atlas-for-a-structure-groupoid.md) — all charts compatible with the atlas.
 - [Structomorphism between charted spaces](structomorphism-between-charted-spaces.md) — the isomorphisms for a groupoid.

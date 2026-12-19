@@ -15,7 +15,7 @@ in $[0, \infty]$. The bound needs no hypothesis on $q$: at $t = 0$ it is an equa
 ## Proof depends on
 
 - [Gross' logarithmic Sobolev inequality](../../../../Probability/concentration-inequalities/transport-cost-inequalities/kl-div-with-density-std-gaussian-le.md)
-- [Lower semicontinuity of the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-of-the-kl-divergence.md)
+- [Lower semicontinuity of the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-of-the-kl-divergence.md)
 
 ## Expansion
 
