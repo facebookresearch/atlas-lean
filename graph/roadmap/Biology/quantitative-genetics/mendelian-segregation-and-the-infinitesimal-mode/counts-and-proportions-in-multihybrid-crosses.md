@@ -22,9 +22,16 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Proof depends on
 
+
+- [Equally likely gamete patterns under independent assortment](equally-likely-gamete-patterns.md)
+- [Mendelian offspring law at one locus](mendel-law.md)
+- [The F2 product rule across independently assorting loci](f2-product-rule-across-independent-loci.md)
+
 ## Expansion
 
 Item 1 is Table 12.5 of the source. Items 2 to 5 are the source's worked statements in the sections "Forked-Line Method" and "Probability Method".
+
+The gamete-pattern lemma explains which allele patterns can occur and why they are equally likely. The F2 product rule combines the one-locus offspring probabilities to justify the trihybrid and tetrahybrid probability calculations in items 2 to 4. A general counting argument remains to show how the ordered pairs of parental gametes in a Punnett square give rise to the distinct genotype and phenotype counts in Table 12.5.
 
 ## Sources
 
