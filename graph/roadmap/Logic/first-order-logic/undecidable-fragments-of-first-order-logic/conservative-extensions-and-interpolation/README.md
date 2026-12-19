@@ -6,4 +6,5 @@ Conservative extensions, Σ-entailment and interpolant existence in decidable fr
 - [Extensions of two-variable or fluted logic with Craig interpolation are undecidable](extensions-of-fo2-or-fluted-logic-with-craig.md)
 - [Interpolant existence in two-variable logic with two equivalence relations](fo2-with-two-equivalence-relations/README.md)
 - [Conservative extensions are undecidable in fragments containing the three-variable guarded fragment](conservative-extensions-in-guarded-fragment.md)
-- [Conservative extensions are undecidable in fragments containing two-variable logic](conservative-extensions-in-two-variable-logic.md)
+- [Bordered domino tiling reduces to FO² non-conservativity](bordered-domino-reduces-to-fo2-nonconservativity.md)
+- [Conservative extensions are undecidable in fragments containing two-variable logic](conservative-extensions-undecidable-above-fo2.md)
