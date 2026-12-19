@@ -18,7 +18,12 @@ Linear instantaneous blind source separation and independent component analysis 
 - [One-unit FastICA fixed-point iteration](fastica-one-unit-fixed-point-iteration.md)
 - [Local stability and cubic convergence of one-unit FastICA](fastica-local-cubic-convergence.md)
 - [Gaussian-mixture AMICA model](amica-mixture-of-gaussians-model.md)
-- [Expectation–maximization updates and monotone likelihood for AMICA](amica-em-monotone-likelihood.md)
+- [Complete-data density of Gaussian-mixture AMICA](amica-complete-data-density.md)
+- [E-step responsibilities of Gaussian-mixture AMICA](amica-e-step-responsibilities.md)
+- [The EM objective of Gaussian-mixture AMICA splits into weight, demixing and component terms](amica-em-objective-decomposition.md)
+- [M-step of Gaussian-mixture AMICA for the mixing weights](amica-m-step-mixing-weights.md)
+- [M-step of Gaussian-mixture AMICA for the subcomponent means and variances](amica-m-step-means-and-variances.md)
+- [One EM step of Gaussian-mixture AMICA does not decrease the log-likelihood](amica-em-step-log-likelihood-monotone.md)
 - [Two-channel kurtosis contrast: its maximizers are the signed mixing columns](two-channel-comon-kurtosis-identifiability-capstone.md)
 - [Hypothesis-removal counterexample: linear mixtures of Gaussian sources are unidentifiable by ICA](two-channel-gaussian-mixture-nonidentifiability.md)
 
