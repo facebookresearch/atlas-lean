@@ -12,23 +12,23 @@ $$
 $$
 
 where $\ln$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) and
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) and
 $e^{x}$ the
-[exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+[exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 
 ## Depends on
 
 - [Exponentially weighted average forecaster with time-varying learning rates](exponentially-weighted-average-forecaster.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 
 - [Exponentially weighted average forecaster with time-varying learning rates](exponentially-weighted-average-forecaster.md)
 - [Mgf le exp of nonneg of le](../../../../Probability/not-yet-classified/part-17/bounded-mgf/mgf-le-exp-of-nonneg-of-le.md)
 - [Finite Jensen inequality for concave functions](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources
 

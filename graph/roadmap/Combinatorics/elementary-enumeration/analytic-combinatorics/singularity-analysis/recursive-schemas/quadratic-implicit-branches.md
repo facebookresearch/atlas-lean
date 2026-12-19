@@ -13,7 +13,7 @@ for a branch of the square root analytic off the ray and a fixed choice of $\gam
 ## Proof depends on
 
 - [Weierstrass preparation theorem](../../../../../Analysis/complex-analysis/several-complex-variables/weierstrass-preparation.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 
 ## Sources
 

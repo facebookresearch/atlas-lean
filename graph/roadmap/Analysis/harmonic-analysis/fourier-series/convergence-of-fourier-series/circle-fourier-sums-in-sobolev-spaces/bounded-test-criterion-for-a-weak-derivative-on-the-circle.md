@@ -9,12 +9,12 @@ In this case the weak derivative is the unique $g\in L^2(\mathbb T)$ such that $
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Unique bounded extension of a bounded linear map from a dense subspace](../../../../operator-theory/bounded-operators/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md): extends the bounded test functional from the dense periodic test subspace.
+- [Unique bounded extension of a bounded linear map from a dense subspace](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md): extends the bounded test functional from the dense periodic test subspace.
 - [Parseval's identity on the circle](../parseval-identity-on-the-circle.md): the weighted square sum makes the derivative coefficients square summable. Parseval and the Fourier rule for differentiating the test function yield the integration-by-parts identity, and Cauchy–Schwarz gives the bound.
 - [Coefficient identity for a $C^1$ periodic function](../../absolutely-convergent-fourier-series/fourier-coeff-on-eq-of-has-deriv-at.md): the normalized coefficients of a differentiated periodic test are obtained by multiplying by $in$; the coefficient at zero vanishes by periodicity.
 - [Fourier series of a square-integrable function converge in L²](../fourier-series-converges-in-l2.md): trigonometric polynomials are dense in the $L^2$ norm, so the periodic $C^1$ test space is dense for the norm in the bound.
