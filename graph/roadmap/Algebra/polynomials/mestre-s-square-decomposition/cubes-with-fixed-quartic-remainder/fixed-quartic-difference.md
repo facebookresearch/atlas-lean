@@ -18,6 +18,7 @@ The last equality is an identity of polynomials, not just equality of their valu
 ## Proof depends on
 
 - In Example 2.2 (pp. 4–5), take $q=p^{2e}=6\lambda+1$ with $e\ge1$ and put $f=(t^2-1)^{2\lambda+1}$ and $g=t^q(t^2-1)$; the Frobenius identity $(t^2-1)^q=t^{2q}-1$ gives the stated difference with $M=2\lambda+1$ tending to infinity.
+- [The fixed quartic pair at an admissible prime power](fixed-quartic-pair-at-an-admissible-prime-power.md)
 
 ## Related results
 
@@ -26,7 +27,8 @@ The last equality is an identity of polynomials, not just equality of their valu
 
 ## Expansion
 
-Formalize the unbounded-degree existence statement over each prime field, retaining the exact quartic and the order of subtraction.
+
+The quartic seed identity and its prime-power normalization give explicit witnesses and their exact degrees. Formalize the unbounded-degree step: for each positive integer $N$, choose a positive integer $e$ such that $q=p^{2e}$ gives $M=(q+2)/3\ge N$, and use the resulting pair over $\mathbb F_p$.
 
 ## Sources
 
