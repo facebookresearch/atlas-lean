@@ -24,3 +24,4 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Vector-valued integrals and distributions on Lie groups](vector-valued-integrals-and-distributions-on-lie-groups.md)
 - [Lie's theorem: a common eigenvector for a solvable Lie algebra](lie-theorem.md)
 - [Discrete modules over topological groups and their invariants functor](discrete-gmodules/README.md)
+- [The archimedean local Hecke algebra is a directed union of idempotent corners](archimedean-hecke-algebra-directed-union-of-corners.md)
