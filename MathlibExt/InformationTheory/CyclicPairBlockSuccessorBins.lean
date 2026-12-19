@@ -13,11 +13,12 @@ import Mathlib.Tactic
 
 namespace InformationTheory
 
-/-- **One lap through named binary-tagged records.** The incoming tag at each record matches the
-current bit; its outgoing tag becomes the new bit. Equal start and end bits close the lap.
+/-- **One lap through named binary-tagged records.** `pairTagLap o a l u v` holds when, starting
+from bit `u` and reading the records of `l` in order, each record's incoming tag `o i` equals the
+current bit, the bit then becomes its outgoing tag `a i`, and the bit after the last record is
+`v`. With `u = v` the lap closes.
 
-Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, Exercise I.32, p. 181, for finite-state transitions. -/
+Source: Defined here. -/
 @[expose] public def pairTagLap {I : Type*} (o a : I → Bool) : List I → Bool → Bool → Prop
   | [],u,v => u=v
   | i::is,u,v => o i=u ∧ pairTagLap o a is (a i) v
@@ -64,18 +65,15 @@ private theorem stock {I : Type*} [DecidableEq I] (S : Finset I) (i : I) :
   · simpa [e] using List.count_eq_zero.mpr (fun m => e (Finset.mem_toList.mp m))
 
 /-- **One cyclic record order realizes all marked-successor frequencies except a trapped stock.**
-A nonempty finite bank has distinct records, each with a marked or unmarked outgoing tag. A
+A finite bank has distinct records, each with a marked or unmarked outgoing tag. A
 cyclic traversal must use every record exactly once. Prescribe *which records*, jointly, have a
 marked predecessor. Such an order exists precisely when the target set has the outgoing marked
 count and is not exactly the proper nonempty set of outgoing marked records. Empty and full
 stocks are allowed. Consequently a vector of desired predecessor counts in a partition into
-bins is feasible if its counts fit the bins and the total stock, unless they force that one
-forbidden set. The first assertion constructs an actual cyclic order, not a union of cycles.
+bins that fits the bins and the total stock is feasible exactly when it does not force that
+one forbidden set. The order is a single cycle through all records.
 
-Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, Exercise I.32, p. 181, for transition frequencies in a finite-state process.
-Proved here: simultaneous named successor assignment and the exceptional binned inventory.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: Proved here. -/
 public theorem cyclic_pair_block_successor_bins {I : Type*} [Fintype I] [DecidableEq I]
     (A C : Finset I) :
     let ok := fun C : Finset I => ∃ l : List I,(∀ i,l.count i=1) ∧ ∃ b : Bool,
