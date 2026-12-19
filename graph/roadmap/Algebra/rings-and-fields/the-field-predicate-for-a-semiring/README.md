@@ -1,6 +1,6 @@
 # The field predicate for a semiring
 
-For a semiring $R$, the field predicate requires that two elements of $R$ are distinct, multiplication is commutative, and for every nonzero $a$ there exists $b$ with $ab=1$. It does not specify an inverse operation.
+For a semiring $R$, the predicate `IsField` means that there exist distinct $x,y\in R$, that $ab=ba$ for all $a,b\in R$, and that for every nonzero $a\in R$ some $b\in R$ satisfies $ab=1$. It asks for existence, not a chosen inverse operation; additive inverses are not part of this semiring predicate.
 
 ## Idea
 
