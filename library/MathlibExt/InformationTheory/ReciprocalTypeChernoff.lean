@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Fintype.Pi
 public import MathlibExt.InformationTheory.ChernoffInformation
+import MathlibExt.InformationTheory.BinaryTypeChernoffDistance
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -29,14 +30,14 @@ row affinities, where an affinity is the sum of square roots of products of the 
 masses. Then $-\log Z(1/2)=B$, $B$ is the maximum of $-\log Z$ on $[0,1]$, and the Chernoff
 information of $P$ and $Q$ in nats (`chernoffInformation`) equals $B$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Remark 16.2, (16.3), pp. 315–316: the remark gives the output laws as
-products of the channel rows, the invariance under $t\leftrightarrow 1-t$, the optimality of
-$t=1/2$ and the value as the sum of the coordinate Bhattacharyya distances. The factorization of
-the word coefficient into the coordinate coefficients is the tensorization of Rényi divergence in
-the same book, §7.12, (7.79), p. 145 (not read; unverified). Positive rows are an added
-hypothesis: the remark allows zero transition probabilities.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (Remark 16.2 and
+(16.3), pp. 315–316)][polyanskiy2024itbook]: the remark gives the output laws as products of the
+channel rows, the invariance under $t\leftrightarrow 1-t$, the optimality of $t=1/2$ and the value
+as the sum of the coordinate Bhattacharyya distances. The factorization of the word coefficient
+into the coordinate coefficients is the tensorization of Rényi divergence in
+[Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (§7.12, (7.79),
+p. 145)][polyanskiy2024itbook] (not read; unverified). Positive rows are an added hypothesis:
+the remark allows zero transition probabilities. -/
 public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J]
     [Fintype Y] [Nonempty Y]
     (a b : J → Bool) (W : Bool → Y → ℝ) (wp : ∀ i y, 0 < W i y) (wn : ∀ i, ∑ y, W i y = 1)
@@ -75,21 +76,39 @@ public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J
         ((if j then (1:ℝ) else 0)-(if i then 1 else 0))*c := by cases i <;> cases j <;> simp [c]
     apply sub_eq_zero.mp; rw [← sum_sub_distrib]
     simp_rw [row,← sum_mul,sum_sub_distrib,same,sub_self,zero_mul]
-  have mid i j : k (1/2) i j = ∑ y,√(W i y * W j y) := by
-    dsimp only [k]; norm_num1; apply sum_congr rfl; intro y _
-    rw [sqrt_mul (wp _ _).le, sqrt_eq_rpow,sqrt_eq_rpow]
-  have val : -log (Z (1/2))=B := by rw [lz]; simp only [mid,B]
-  have p0 z : 0<P z := prod_pos fun i _ => wp _ _
-  have q0 z : 0<Q z := prod_pos fun i _ => wp _ _
-  have bound t : Z (1/2) ≤ Z t := by
-    have h := sum_sq_le_sum_mul_sum_of_sq_le_mul (s := univ)
-      (r := fun z => P z^(1/2:ℝ)*Q z^(1-(1/2:ℝ)))
-      (f := fun z => P z^t*Q z^(1-t)) (g := fun z => P z^(1-t)*Q z^(1-(1-t)))
-      (fun z _ => (mul_pos (rpow_pos_of_pos (p0 _) _) (rpow_pos_of_pos (q0 _) _)).le)
-      (fun z _ => (mul_pos (rpow_pos_of_pos (p0 _) _) (rpow_pos_of_pos (q0 _) _)).le) (by
-        intro z _; rw [mul_mul_mul_comm,← rpow_add (p0 _),← rpow_add (q0 _),mul_pow]
-        norm_num [← sqrt_eq_rpow,sq_sqrt (p0 z).le,sq_sqrt (q0 z).le])
-    change Z (1/2)^2 ≤ Z t*Z (1-t) at h; rw [← sym t] at h; nlinarith [zp t,zp (1/2)]
+  -- The value and the lower bound come from `binary_type_chernoff_distance`, after
+  -- reindexing the positions by `Fin n`.
+  let e := Fintype.equivFin J
+  let u := fun j => a (e.symm j)
+  let v := fun j => b (e.symm j)
+  have cnt (c : J → Bool) :
+      (univ.filter fun j => c (e.symm j) = true).card = (univ.filter fun i => c i = true).card :=
+    Finset.card_equiv e.symm (fun j => by simp)
+  have eq : (univ.filter fun j => u j = true).card = (univ.filter fun j => v j = true).card := by
+    have h := same; simp only [sum_boole, Nat.cast_inj] at h
+    exact (cnt a).trans (h.trans (cnt b).symm)
+  have hb := binary_type_chernoff_distance W wp wn u v eq
+  dsimp only at hb
+  obtain ⟨h1, h2⟩ := hb
+  have reidx t : Z t = chernoffCoeff (fun y : Fin (Fintype.card J) → Y => ∏ i, W (u i) (y i))
+      (fun y => ∏ i, W (v i) (y i)) t := by
+    dsimp only [Z, P, Q, chernoffCoeff]
+    refine Fintype.sum_equiv (Equiv.arrowCongr e (Equiv.refl Y)) _ _ fun z => ?_
+    simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, Function.comp_apply, id_eq, u, v]
+    rw [e.symm.prod_comp (fun i => W (a i) (z i)), e.symm.prod_comp (fun i => W (b i) (z i))]
+  let Bb := ∑ y, √(W false y * W true y)
+  have aff (x x' : Bool) : ∑ y, √(W x y * W x' y) = if x = x' then 1 else Bb := by
+    cases x <;> cases x' <;> simp [Bb, sqrt_mul_self (wp _ _).le, wn, mul_comm]
+  have affp i : 0 < ∑ y, √(W (a i) y * W (b i) y) :=
+    sum_pos (fun y _ => sqrt_pos.mpr (mul_pos (wp _ _) (wp _ _))) univ_nonempty
+  have val : -log (Z (1 / 2)) = B := by
+    rw [reidx, h1]
+    have hprod : (∏ i, ∑ y, √(W (a i) y * W (b i) y)) =
+        Bb ^ (univ.filter fun j => u j ≠ v j).card := by
+      rw [← e.symm.prod_comp (fun i => ∑ y, √(W (a i) y * W (b i) y))]
+      simp only [aff, prod_ite, prod_const_one, one_mul, prod_const, u, v]
+    dsimp only [B]; rw [← log_prod (fun i _ => (affp i).ne'), hprod]
+  have bound t : Z (1 / 2) ≤ Z t := by rw [reidx, reidx, h1]; exact h2 t
   have norm (c : J → Bool) : (∑ z : J → Y,∏ i,W (c i) (z i))=1 := by
     rw [← Fintype.prod_sum]; simp [wn]
   have ci : chernoffInformation P Q = B := by
