@@ -261,7 +261,7 @@ For a nonnegative target $T$ the revenue of the common-price extractor is $T$ if
 most the optimal single-price revenue, and zero otherwise. At a positive target the group
 is nonempty exactly when this revenue benchmark reaches the target. On nonnegative reports
 a zero target serves everyone for free, including bidders reporting zero; in an empty market
-this allocates nothing. Bids equal to a positive sale price pay and receive a copy as usual.
+this allocates nothing.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definition 15.6.5 and Lemma 15.6.6, p. 281 (zero receipts on failure and target guarantee for feasible profiles). The equivalence with the posted-price benchmark, finite-sum receipts and zero-target behavior are proved here. -/
 theorem revenue_certificate {T : ℝ} (ht : 0 ≤ T) (b : I → ℝ) :
