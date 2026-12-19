@@ -112,12 +112,6 @@ congruent copy of every nonempty convex planar set of diameter $1$, is at most $
 Source: Gibbs, An Upper Bound for Lebesgue's Covering Problem (2018). -/
 theorem_wanted gibbs2018UpperBound_holds : gibbs2018UpperBound
 
-/-- **Elekes's disk-and-triangle lower bound.** The Lebesgue universal covering constant (the
-infimum of the areas of universal convex covers) is at least $0.8257$.
-
-Source: Elekes (1994), disk and equilateral triangle lower bound. -/
-theorem_wanted elekes1994DiskTriangleLowerBound_holds : elekes1994DiskTriangleLowerBound
-
 /-- **Elekes's regular-polygon lower bound for Lebesgue's covering problem.** The Lebesgue universal
 covering constant, the infimum of the areas of the nonempty convex sets in the Euclidean plane that
 contain a congruent copy of every nonempty convex planar set of diameter $1$, is at least $0.8271$.
