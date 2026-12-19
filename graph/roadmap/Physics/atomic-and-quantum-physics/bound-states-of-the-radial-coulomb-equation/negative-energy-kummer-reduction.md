@@ -15,9 +15,9 @@ Here the primes on $v$ are derivatives with respect to $x$.
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
-## Expansion
+## Proof depends on
 
-Attach the change-of-variable calculation in the radial differential expression giving the Kummer equation before (10.67), §10.4, p. 268.
+- [Radial Coulomb residual under the negative-energy substitution](negative-energy-radial-residual.md)
 
 ## Sources
 
