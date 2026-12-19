@@ -35,6 +35,8 @@ and [their transition matrix](../../ancestral-lineage-counting-and-tavar-s-formu
 - [F_ST and site frequency spectrum of seed-bank coalescents](fst-and-site-frequency-spectrum-of-seed-bank-coalescents/README.md)
 - [Equilibrium of a single seed-bank lineage](equilibrium-of-a-single-seed-bank-lineage.md)
 - [Generator identity on seed-bank monomials](generator-identity-on-seed-bank-monomials.md)
+- [One-step allele counts in a seed-bank generation](one-step-allele-counts-in-a-seed-bank-generation.md)
+- [One-step seed-bank frequency kernel](one-step-seed-bank-frequency-kernel.md)
 
 ## Sources
 
