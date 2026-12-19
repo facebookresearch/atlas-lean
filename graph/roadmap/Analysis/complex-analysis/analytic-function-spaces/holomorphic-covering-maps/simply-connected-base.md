@@ -14,10 +14,7 @@ Let $p:E\to B$ be a holomorphic covering map between plane domains. If $B$ is si
 - [Global extension of a continuable function element](../analytic-continuation-and-monodromy/global-extension-of-a-function-element.md)
 - [Every local inverse sheet continues along every path in the base](unrestricted-continuation-of-inverse-branches.md): a local inverse can be continued along all paths in the base.
 - [Open mapping theorem for Riemann surfaces](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md): the global inverse branch provided by monodromy has open image; it is nonconstant since its composition with the covering projection is the identity.
-
-## Expansion
-
-Attach the closed-image step: the continuous difference of the composite and the identity has a closed zero set.
+- [A holomorphic right inverse of a covering map has closed image in the covering domain](closed-image-of-a-holomorphic-covering-section.md)
 
 ## Related topics
 
