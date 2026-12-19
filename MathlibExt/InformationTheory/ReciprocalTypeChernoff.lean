@@ -30,11 +30,12 @@ masses. Then $-\log Z(1/2)=B$, $B$ is the maximum of $-\log Z$ on $[0,1]$, and t
 information of $P$ and $Q$ in nats (`chernoffInformation`) equals $B$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Remark 16.2, (16.3), pp. 315–316: the symmetry under $t\leftrightarrow 1-t$
-on $[0,1]$, the optimality of $t=1/2$, and the value as the sum of the coordinate Bhattacharyya
-distances. The factorization of the word coefficient into the coordinate coefficients, the
-symmetry for tilts outside $[0,1]$ and the normalizations are derived here. Positive rows are
-an added hypothesis: the remark allows zero transition probabilities.
+of August 16, 2024, Remark 16.2, (16.3), pp. 315–316: the remark gives the output laws as
+products of the channel rows, the invariance under $t\leftrightarrow 1-t$, the optimality of
+$t=1/2$ and the value as the sum of the coordinate Bhattacharyya distances. The factorization of
+the word coefficient into the coordinate coefficients is the tensorization of Rényi divergence in
+the same book, §7.12, (7.79), p. 145 (not read; unverified). Positive rows are an added
+hypothesis: the remark allows zero transition probabilities.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J]
     [Fintype Y] [Nonempty Y]
