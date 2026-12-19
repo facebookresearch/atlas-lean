@@ -16,8 +16,8 @@ $$
 ## Depends on
 
 - [Forward Ornstein–Uhlenbeck marginal](ou-marginal.md)
-- [Gaussian smoothing](../../../../Analysis/not-yet-classified/gaussian-smoothing/heat.md)
-- [Smooth Functions](../../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/smooth-functions.md)
+- [Gaussian smoothing](../../../../Analysis/partial-differential-equations/gaussian-smoothing/heat.md)
+- [Smooth Functions](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-s-theorem-in-several-variables/smooth-functions.md)
 - [Standard Gaussian measure via its density](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/std-gaussian-density-measure.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Euclidean space $\mathbb{R}^n$](../../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
