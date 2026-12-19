@@ -42,9 +42,10 @@ private lemma normal_llr_split (μ : Measure ℝ) [IsProbabilityMeasure μ]
 /-- **A mean constraint selects a unique translate of the standard normal in relative entropy.**
 Take any probability law on the real line with finite first absolute moment and mean $m$.
 Its KL divergence to the standard normal, in nats, is at least $m^2/2$, with equality exactly
-for the normal law of mean $m$ and variance one. Consequently among laws with $m\ge a$ for
-$a>0$, the minimum is $a^2/2$ and only $N(a,1)$ attains it. Singular laws are included;
-their KL divergence to the standard normal is infinite.
+for the normal law of mean $m$ and variance one. Moreover, for every $a>0$ with $a\le m$, the
+divergence is at least $a^2/2$, it equals $a^2/2$ exactly when the law is $N(a,1)$, and the
+divergence of $N(a,1)$ to the standard normal is $a^2/2$. The statement covers every such law,
+including laws that are not absolutely continuous with respect to Lebesgue measure.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.21(a,b), p. 178, asks to show the lower bound
