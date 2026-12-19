@@ -1,16 +1,6 @@
 # Cauchy sequences under norm domination
 
-Let $N$ and $P$ be norms on a vector space $X$. Suppose $N(v)\le cP(v)$ for some $c>0$ independent of $v\in X$. Any sequence in $X$ that is Cauchy for $P$ is also Cauchy for $N$.
-
-## Depends on
-
-- [Domination by a stronger norm](comparison-by-a-stronger-norm.md)
-- [Normed vector space](../normed-space.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
-
-## Proof depends on
-
-- [Domination by a stronger norm](comparison-by-a-stronger-norm.md)
+Let $N$ and $P$ be [norms](../normed-space.md), or more generally seminorms, on a vector space $X$ over a normed field such as $\mathbb R$ or $\mathbb C$. Suppose $N(v)\le cP(v)$ for some $c>0$ independent of $v\in X$ (for norms: $P$ is [stronger](comparison-by-a-stronger-norm.md) than $N$). Any sequence $(u_n)$ in $X$ that is Cauchy for $P$, meaning that for every $\varepsilon>0$ there is $n_0$ with $P(u_m-u_n)<\varepsilon$ for all $m,n\ge n_0$, is also Cauchy for $N$ in the same sense.
 
 ## Sources
 
