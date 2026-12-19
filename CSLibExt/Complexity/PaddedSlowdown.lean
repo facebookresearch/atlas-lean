@@ -21,6 +21,12 @@ the quantified predicate. The inner program parses three self-delimited fields, 
 as many bits as there are slots, and uses a unary timer to bound its stack-machine simulation
 even on malformed short inputs. The outer program writes those fields before invoking the
 resulting deterministic code. Integer fifth powers express the exponents without rounding.
+
+In the proof of `eliminate`, the constructed program frames the padded query and negates the
+deterministic verdict on the counterexample language, not a single failed universal branch; the
+hypothesis is applied to the counterexample checker after `packet_cost` bounds its cost linearly
+on all packets. Only the lengths of the slot and timer fields of a packet affect the simulated
+matrix, so the checker never compares a large eighth power with a short malformed input.
 -/
 
 @[expose] public section
@@ -266,18 +272,16 @@ private theorem transfer {m n t extra A C : ℕ} (he : extra ≤ A * (n + 1) ^ 8
 
 /-- **Build the linear padded counterexample checker.**
 The scoped program parses the padded data, fits one guessed word to the available slots, runs
-the supplied matrix for the indicated unary fuel and flips its answer. The clock guarantee
-applies even when the fields have unintended lengths or the binary input is malformed.
+the supplied matrix for the indicated unary fuel and flips its answer. Its cost bound is
+`packet_cost`.
 
 Source: explicit linear test for Arora–Barak, 8 January 2007 joint draft, §5.4, Claim 5.14.2,
 pp. 97–98, <https://theory.cs.princeton.edu/complexity/book.pdf>. The source appeals to padding;
-the parsing program and its per-branch bound are provided here. -/
+the parsing program is defined here. -/
 @[no_expose] def counterProgram {q k} (M : Local q k) := inner M
 
 /-- **Frame the fixed pair, universal witness slots and clock.**
 Write the delimited original word, delimited first guess, delimited slot word and timer suffix.
-Only the lengths of the last two fields affect the simulated matrix. The linear program does
-not need to check a large eighth power against a short malformed input before running it.
 
 Source: Arora and Barak, 8 January 2007 web draft, §5.4, Claim 5.14.2, pp. 97–98,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -299,8 +303,8 @@ unfinished verifier run is the convention specified here. -/
 /-- **Linear-time counterexample verification and exact descriptor length.**
 On all inputs $y$ and guessed rows the counterexample checker costs at most $5|y|+6$. On a
 formed packet its existential verdict means that a row of exactly the requested width makes
-the embedded local computation reject. The three framed fields each cost twice their width
-plus a terminator; the final timer is unframed.
+the timed local computation return false (a rejection, or a timeout before halting). The three
+framed fields each cost twice their width plus a terminator; the final timer is unframed.
 
 Source: Arora and Barak, 8 January 2007 web draft, §5.4, Claim 5.14.2, pp. 97–98,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -317,20 +321,17 @@ theorem packet_cost {q k} (M : Local q k) (y r x u slots timer : List Bool) :
 /-- **The reduced verifier that invokes a supplied deterministic counterexample solver.**
 Generate slots for the two rows and the matrix timer from the original input length. Fit the
 one guessed row, frame the padded query, call the solver with no witness, and negate its verdict.
-This program is executable whether or not the supplied solver is correct.
 
 Source: last existential-verifier construction in Arora–Barak, 8 January 2007 joint draft,
 §5.4, proof of Claim 5.14.2, p. 98, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The linear-time padding program and its charge are made explicit here. -/
+The padding program is defined here. -/
 @[no_expose] def reduced (D : Code) (c d h : ℕ) := outer D c d h
 
 /-- **Eliminate the universal row at exponent $48/5$.**
 Assume linear certificate verification can be determinized at exponent $6/5$ in this program
 model. For every fixed matrix and witness/clock coefficients there is one program with just one
 existential witness of length $cn^8$ for the same language. Including the guesses, cost $t$ obeys
-$t^5\le K(n+1)^{48}$ with a constant independent of the input and guess. The program constructs
-the padded query and negates the deterministic *counterexample* verdict, not a single failed
-universal branch. The hypothesis is invoked only after proving a linear bound for all packets.
+$t^5\le K(n+1)^{48}$ with a constant independent of the input and guess.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §5.4, Claim 5.14.2, pp. 97–98,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The book states a conditional TM-class
