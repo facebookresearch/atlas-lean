@@ -20,7 +20,7 @@ and takes at least one failure, so that the source's search above $s/m$ is nonem
 - [Beta law with integer parameters as a density](../../../../Probability/distributions/continuous/beta-measure-nat-eq-with-density.md)
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Binary Relative Entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
