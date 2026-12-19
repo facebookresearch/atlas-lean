@@ -10,14 +10,12 @@ $$
 R=\{v\in V : d_{V/A}(v)=0\}.
 $$
 
-This kernel is a subring containing $A$: the derivation vanishes on $A$, and additivity and the product rule preserve vanishing under sums, differences and products.
-
 **Theorem 5.9 (Olberding).** The ring $R$ is a bad stable domain. For every bad stable domain $R'$ with $A\subseteq R'\subseteq V$, one has $R\subseteq R'$. Thus $R$ is least by inclusion; tight domination is a hypothesis on $V$ over $A$, not an additional test on $R'$.
 
 ## Depends on
 
-- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) and [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) specify the hypotheses on $A$. [Discrete valuation rings dominating a Noetherian local domain](../exists-is-discrete-valuation-ring-domina-3.md) uses ordinary domination, the contraction condition above; the common fraction field and the two conditions on $V/\mathfrak m V$ specify tight domination here (v1, p. 2).
-- [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md) lets us view $A$ and $V$ inside the same field. A DVR here is the valuation ring of a discrete valuation with value group $\mathbb Z$; domination alone does not assert tight domination.
+- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) and [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) specify the hypotheses on $A$. [The domination order on local subrings](../../valuation-subrings-of-field-extensions/domination-of-local-subrings.md) gives ordinary domination, the contraction condition above; the common fraction field and the two conditions on $V/\mathfrak m V$ specify tight domination here (v1, p. 2).
+- [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md) lets us view $A$ and $V$ inside the same field. [Discrete valuation rings](../../discrete-valuation-rings/discrete-valuation-ring.md) specifies $V$ and the excluded case for $A$; domination alone does not assert tight domination.
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md) is applied to the domain $S$. The identity $I^2=iI$ makes $(i)$ a [Reduction of an ideal](../../../integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md) of reduction number at most one; this is the stability criterion for a domain with a unique maximal ideal (v1, pp. 2–4).
 - The normalization consists of the elements of the fraction field integral over $S$, in the sense of [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../../integral-extensions/integral-extension.md). [Finitely generated module](../../../modules/finitely-generated-module.md) describes the finiteness required of $V/\mathfrak m V$ over $A$ and excluded for the normalization over $S$.
 - [Module of Kähler differentials](../../../algebras-and-differentials/differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md) gives $d_{V/A}$ (`KaehlerDifferential.D`): every $A$-derivation from $V$ to a $V$-module factors uniquely through it by a $V$-linear map (v1, p. 3).
