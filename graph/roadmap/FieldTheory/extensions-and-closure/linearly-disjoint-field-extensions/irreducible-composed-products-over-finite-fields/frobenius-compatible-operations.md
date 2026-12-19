@@ -21,8 +21,9 @@ Define the operation on the stable subset and express its compatibility with the
 
 ## Related results
 
-- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](https://github.com/facebookresearch/atlas-lean/blob/c18cb45396115c525de76feb810243cbc235d8e4/graph/roadmap/FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
 
 ## Sources
 
+- A. Munemasa and H. Nakamura, *A Note on the Brawley–Carlitz Theorem on Irreducibility of Composed Products of Polynomials over Finite Fields*, in *Arithmetic of Finite Fields* (WAIFI 2016), Lecture Notes in Computer Science 10064, Springer, pp. 84–92, §1, equation (1) (not read; unverified).
 - A. Munemasa and H. Nakamura, [*A Note on the Brawley–Carlitz Theorem on Irreducibility of Composed Products of Polynomials over Finite Fields*](https://arxiv.org/pdf/1602.02361v1), arXiv:1602.02361v1 (7 February 2016), §1, p. 1, equation (1), for the operation used in the Brawley–Carlitz construction.

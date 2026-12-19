@@ -4,7 +4,7 @@ Fix a diamond product on a nonempty Frobenius-stable set $G\subseteq\overline{\m
 
 $$(f\diamond g)(X)=\prod_{i=1}^{m}\prod_{j=1}^{n}\bigl(X-(a_i\diamond b_j)\bigr).$$
 
-Each pair of indices contributes a factor, even when different pairs yield the same value. Frobenius permutes the factors, so the coefficients lie in $\mathbb F_q$. The degree is $mn$.
+Each pair of indices contributes a factor, even when different pairs yield the same value. The degree is $mn$.
 
 ## Depends on
 
@@ -23,8 +23,9 @@ Define the indexed product of linear factors from Munemasa–Nakamura, §1, pp. 
 ## Related results
 
 - [Polynomial evaluation commutes with the Frobenius power](../../../finite-fields/aeval-pow-card-eq-pow-card.md)
-- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](https://github.com/facebookresearch/atlas-lean/blob/c18cb45396115c525de76feb810243cbc235d8e4/graph/roadmap/FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
 
 ## Sources
 
+- A. Munemasa and H. Nakamura, *A Note on the Brawley–Carlitz Theorem on Irreducibility of Composed Products of Polynomials over Finite Fields*, in *Arithmetic of Finite Fields* (WAIFI 2016), Lecture Notes in Computer Science 10064, Springer, pp. 84–92, §1, the displayed definition of the composed product before Theorem 1.1 (not read; unverified).
 - A. Munemasa and H. Nakamura, [*A Note on the Brawley–Carlitz Theorem on Irreducibility of Composed Products of Polynomials over Finite Fields*](https://arxiv.org/pdf/1602.02361v1), arXiv:1602.02361v1 (7 February 2016), §1, pp. 1–2, the root sets and displayed definition of the Brawley–Carlitz composed product before Theorem 1.1.

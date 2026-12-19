@@ -27,4 +27,5 @@ Introduce the two exact-degree sets and state both cancellation laws with their 
 
 ## Sources
 
+- A. Munemasa and H. Nakamura, *A Note on the Brawley–Carlitz Theorem on Irreducibility of Composed Products of Polynomials over Finite Fields*, in *Arithmetic of Finite Fields* (WAIFI 2016), Lecture Notes in Computer Science 10064, Springer, pp. 84–92, §1, Definition 1.2 and equations (3)–(4) (not read; unverified).
 - A. Munemasa and H. Nakamura, [*A Note on the Brawley–Carlitz Theorem on Irreducibility of Composed Products of Polynomials over Finite Fields*](https://arxiv.org/pdf/1602.02361v1), arXiv:1602.02361v1 (7 February 2016), §1, Definition 1.2 and equations (3)–(4), p. 2.
