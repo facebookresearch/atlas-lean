@@ -28,6 +28,7 @@ $K$, so $H_{\mathcal{O}}$ is irreducible over $\mathbb{Q}$ too.
 
 - [Integer coefficients of the class equation of an imaginary quadratic order](class-equation-integer-coefficients.md), for $H_{\mathcal{O}} \in \mathbb{Z}[X]$, its $h(\mathcal{O})$ distinct roots, and $j(\mathfrak{a})$ being one of them
 - [Galois group of a ring class field](ring-class-field-galois-group.md), for $L/K$ Galois and the transitive action of $\mathrm{Gal}(L/K)$ on the roots
+- [Ring Class Field](ring-class-field.md)
 
 ## Sources
 
