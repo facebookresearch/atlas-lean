@@ -50,8 +50,7 @@ lemma minus_read (x : W) : (minus x).val = if x.val = 0 then 0 else 1 - x.val :=
 
 /-- **Modular addition on the half-open interval is discontinuous exactly along the sum-one seam.**
 In the product of two usual copies of $[0,1)$, addition modulo one is continuous at $(x,y)$
-if and only if $x+y\ne1$. In particular, it is jointly continuous at $(0,0)$ even though it
-is not continuous on the product.
+if and only if $x+y\ne1$. In particular, it is jointly continuous at $(0,0)$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

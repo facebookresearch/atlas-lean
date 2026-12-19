@@ -39,9 +39,10 @@ private lemma dilate_cont (h : Continuous[cut, cut] f) {t : ℝ} (ht : t ∈ W) 
     (fun s => (v s).property))
 
 /-- **Before an input wraps, a cut-continuous endomorphism preserves the real sum without a carry.**
-For continuous cut-to-cut additive endomorphisms, the representatives at $u,v$ and $u+v$
-satisfy ordinary real additivity whenever $u,v\ge0$ and $u+v<1$. The same circle equation
-without continuity would only imply equality modulo an integer.
+Give the period-one circle, on both sides, the topology induced by the representative in
+$[0,1)$. Let $f$ be an additive endomorphism continuous for it and, for real $t$, let
+$H(t)\in[0,1)$ be the representative of $f([t])$. If $u,v\ge0$ and $u+v<1$, then
+$H(u+v)=H(u)+H(v)$ in $\mathbb R$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
