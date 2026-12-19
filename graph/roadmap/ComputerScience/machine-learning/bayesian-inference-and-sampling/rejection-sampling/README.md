@@ -13,5 +13,7 @@
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
 
 - [Local-linear regression adjustment in approximate Bayesian computation](abc-local-linear-regression-adjustment-beaumont.md)
-- [Concentration and asymptotic normality of rejection ABC in the Gaussian location model](abc-posterior-concentration-in-the-gaussian-loca.md)
+- [Rejection ABC weights from a difference of distribution function values](abc-cdf-weights.md)
+- [Rejection ABC acceptance probability for a Gaussian sample mean](gaussian-mean-abc-acceptance.md)
+- [Tolerance limits for rejection ABC with a Gaussian sample mean](gaussian-mean-abc-tolerance-limits.md)
 - [ABC with discrete summaries: exactness at small tolerance and a model-choice counterexample](abc-with-discrete-summaries-exact-limit-and-a-mo.md)
