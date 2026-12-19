@@ -9,7 +9,8 @@ where $\chi \colon G_{K_0} \to \mathbb{Z}_p^\times$ is the cyclotomic character 
 ## Depends on
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
-- [The unit groups of Frac R](units-of-r.md), for the $\mathbb{Z}_p$-module structure of $U_R^1$
+- [Valuation subgroups of Fontaine's unit group](valuation-subgroups-of-fontaines-unit-group.md), for $U_R^1$
+- [p-adic exponentiation on principal units of Fontaine's ring](p-adic-exponentiation-on-principal-units-of-fontaines-ring.md), for the $\mathbb{Z}_p$-action and its restriction to $U_R^1$
 - [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for $\chi$ and $\mathbb{Z}_p(1)$
 
 ## Proof depends on

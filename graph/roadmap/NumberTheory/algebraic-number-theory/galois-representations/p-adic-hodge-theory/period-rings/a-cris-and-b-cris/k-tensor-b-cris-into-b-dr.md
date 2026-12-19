@@ -14,7 +14,7 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang with $K_0 = W(k)[1
 
 - [Injectivity of O_K ⊗_W A_cris → B_dR^+](o-k-tensor-a-cris-into-b-dr-plus.md), for (1): $K \otimes_{K_0} B_{\mathrm{cris}} = (\mathcal{O}_K \otimes_W A_{\mathrm{cris}})[1/p, 1/t]$, since $\mathcal{O}_K$ is free of finite rank over $W$, and a localization of an injective map is injective.
 - [de Rham representations](../../de-rham-representations.md), for $B_{\mathrm{dR}}^{G_K} = K$ (for $K$ finite over $\mathbb{Q}_p$ this is [`B_dR ^ Gal(ℚ̄_p/K) = K`](../../../fontaine-s-map-and-de-rham-period-rings/fixed-points-b-de-rham-eq-range.md)).
-- [The unit groups of Frac R](../ring-r-and-b-dr/units-of-r.md), for (2): $W(k) \subset W(R)$ through $k \subset \bar k \subset R$, so $K_0 \subset L := B_{\mathrm{cris}}^{G_K}$; as $G_K$ acts trivially on $K$, $(K \otimes_{K_0} B_{\mathrm{cris}})^{G_K} = K \otimes_{K_0} L$, which (1) embeds in $B_{\mathrm{dR}}^{G_K} = K$, so $\dim_{K_0} L = 1$.
+- [The residue section in Fontaine's ring](../ring-r-and-b-dr/residue-section-in-fontaines-ring.md), for (2): $W(k) \subset W(R)$ through $k \subset \bar k \subset R$, so $K_0 \subset L := B_{\mathrm{cris}}^{G_K}$; as $G_K$ acts trivially on $K$, $(K \otimes_{K_0} B_{\mathrm{cris}})^{G_K} = K \otimes_{K_0} L$, which (1) embeds in $B_{\mathrm{dR}}^{G_K} = K$, so $\dim_{K_0} L = 1$.
 
 ## Sources
 
