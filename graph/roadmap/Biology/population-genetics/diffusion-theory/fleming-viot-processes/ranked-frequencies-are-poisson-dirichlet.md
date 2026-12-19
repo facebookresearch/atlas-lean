@@ -21,6 +21,8 @@ stationary distribution and is reversible and ergodic.
 
 ## Expansion
 
+- Prove that for a gamma subordinator $(\tau_s)_{s\ge0}$, whose Lévy measure is $x^{-1}e^{-x}\,dx$ on $(0,\infty)$, the jumps $\tau_s-\tau_{s-}$ with $0\le s\le\theta$ form a Poisson point process with intensity measure $\theta x^{-1}e^{-x}\,dx$ (stated without proof in Pitman and Yor, 1997, (8) and (9)).
+
 A sound expansion defines the Poisson–Dirichlet law from the gamma-process construction, proves the
 series representation of the Dirichlet process, and deduces the ranked-mass statement for diffuse
 $\nu_0$; the ranked-frequency diffusion and its stationary law are a separate page.
@@ -35,3 +37,4 @@ $\nu_0$; the ranked-frequency diffusion and its stationary law are a separate pa
   37 (1975), 1–15, <https://doi.org/10.1111/j.2517-6161.1975.tb01024.x>.
 - S. N. Ethier and T. G. Kurtz, "The infinitely-many-neutral-alleles diffusion model", Advances in
   Applied Probability 13 (1981), 429–452, <https://doi.org/10.2307/1426779>.
+- J. Pitman and M. Yor, "The two-parameter Poisson–Dirichlet distribution derived from a stable subordinator", *Annals of Probability* 25(2) (1997), 855–900, <https://doi.org/10.1214/aop/1024404422>, Definition 1, (8)–(9) and Proposition 5 (read in the authors' copy).
