@@ -73,7 +73,7 @@ private theorem alt_of_not_stop {x : ℕ → Bool} {i : ℕ} (h2 : 2 ≤ i) (h :
 
 /-- Bounds on the prefix value of a Zeckendorf-adic integer `x`: the word $x_{m+1} \cdots x_2$
 has value $v_m(x) < F_{m+2}$, and $v_m(x) < F_{m+1}$ when the digit $x_{m+1}$ is $0$. -/
-private theorem prefixValue_bounds {x : ℕ → Bool} (hx : x ∈ zeckAdic) (m : ℕ) :
+public theorem prefixValue_bounds {x : ℕ → Bool} (hx : x ∈ zeckAdic) (m : ℕ) :
     zeckAdicPrefixValue m x < fib (m + 2) ∧
       (x (m + 1) = false → zeckAdicPrefixValue m x < fib (m + 1)) := by
   induction m with
@@ -172,7 +172,7 @@ private theorem odometer_apply_eq_false {x : ℕ → Bool} {K : ℕ} (h : ∀ i 
   · exact h i (by omega) hs
 
 /-- The odometer maps Zeckendorf-adic integers to Zeckendorf-adic integers. -/
-private theorem odometer_mem {x : ℕ → Bool} (hx : x ∈ zeckAdic) : zeckOdometer x ∈ zeckAdic := by
+public theorem odometer_mem {x : ℕ → Bool} (hx : x ∈ zeckAdic) : zeckOdometer x ∈ zeckAdic := by
   classical
   by_cases h : ∃ k, Stop x k
   · have hp := Nat.find_spec h
@@ -284,7 +284,7 @@ private theorem step {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m : ℕ}
 /-- Climbing a tower of order `m`: for a Zeckendorf-adic integer `x`, if `v_m(x) + r < F_{m+1}`,
 or `F_{m+1} ≤ v_m(x)` and `v_m(x) + r < F_{m+2}`, then `T^r x` is Zeckendorf-adic, `T^r` adds `r`
 to `v_m` and keeps the digits from index `m + 1` on. -/
-private theorem climb {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m : ℕ} :
+public theorem climb {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m : ℕ} :
     ∀ r, (zeckAdicPrefixValue m x + r < fib (m + 1) ∨
       (fib (m + 1) ≤ zeckAdicPrefixValue m x ∧ zeckAdicPrefixValue m x + r < fib (m + 2))) →
       zeckOdometer^[r] x ∈ zeckAdic ∧ (∀ k, m + 1 ≤ k → zeckOdometer^[r] x k = x k) ∧
@@ -392,7 +392,7 @@ private theorem hit {x : ℕ → Bool} (hx : x ∈ zeckAdic) (m : ℕ) :
 
 /-- Two Zeckendorf-adic integers `x` and `y` with equal prefix values of order `m` have equal
 digits $x_i = y_i$ for $2 \le i \le m + 1$. -/
-private theorem digits_eq {x y : ℕ → Bool} (hx : x ∈ zeckAdic) (hy : y ∈ zeckAdic) :
+public theorem digits_eq {x y : ℕ → Bool} (hx : x ∈ zeckAdic) (hy : y ∈ zeckAdic) :
     ∀ m, zeckAdicPrefixValue m x = zeckAdicPrefixValue m y →
       ∀ i, 2 ≤ i → i ≤ m + 1 → x i = y i
   | 0, _, i, h2, h1 => absurd h1 (by omega)
@@ -417,7 +417,7 @@ private theorem digits_eq {x y : ℕ → Bool} (hx : x ∈ zeckAdic) (hy : y ∈
 
 /-- For `n < F_{m+1}` the digit sequence `i(n)` is Zeckendorf-adic, vanishes from index `m + 1`
 on, and has prefix value `n` of order `m`. -/
-private theorem ofNat_facts {n m : ℕ} (hn : n < fib (m + 1)) :
+public theorem ofNat_facts {n m : ℕ} (hn : n < fib (m + 1)) :
     zeckAdicOfNat n ∈ zeckAdic ∧ (∀ k, m + 1 ≤ k → zeckAdicOfNat n k = false) ∧
       zeckAdicPrefixValue m (zeckAdicOfNat n) = n := by
   have h0 : zeckAdicOfNat 0 = fun _ => false := by
@@ -490,7 +490,7 @@ public theorem variation_eq {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m n r : �
     hsum _ (show n + r < fib (k + 1) by omega), hsum _ (by omega)]
 
 /-- The cylinders `{v_m = n}` are measurable. -/
-private theorem measurableSet_prefixValue (m n : ℕ) :
+public theorem measurableSet_prefixValue (m n : ℕ) :
     MeasurableSet {x : ℕ → Bool | zeckAdicPrefixValue m x = n} := by
   have hmeas : Measurable fun x : ℕ → Bool => zeckAdicPrefixValue m x := by
     unfold zeckAdicPrefixValue
