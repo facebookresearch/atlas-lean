@@ -48,9 +48,13 @@ divergence of $N(a,1)$ to the standard normal is $a^2/2$. The statement covers e
 including laws that are not absolutely continuous with respect to Lebesgue measure.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.21(a,b), p. 178, asks to show the lower bound
-$(\mathbb E X)^2/2$ and asks for the constrained minimum, its minimizer and uniqueness.
-The equality characterization and attainment for the extended-real KL functional are proved here.
+of August 16, 2024: Part I, Exercise I.21(a,b), p. 178, which asks to show the lower bound
+$(\mathbb E X)^2/2$ and asks for the constrained minimum, its minimizer and uniqueness;
+Theorem 15.11, pp. 303-304 (not read; unverified), which states that the minimizer of the
+divergence under a one-sided mean constraint is unique and is the tilting of the reference law
+along $X$, with the Gaussian tilting example on p. 298 (not read; unverified), which identifies
+the tilts of $N(0,1)$ as $N(\lambda,1)$, and Remark 15.5, p. 304 (not read; unverified), for the
+other tail; and Exercise III.26(a), p. 336 (not read; unverified).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_mean_halfspace_projection (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hi : Integrable (fun x : ℝ => x) μ) :
