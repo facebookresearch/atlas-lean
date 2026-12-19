@@ -80,11 +80,6 @@ noncomputable def clusteringDec :
   | some i => decide (WellFormed i ∧ ClusteringFeasible i)
   | none => false
 
-/-- **CLUSTERING belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted clustering_mem_NP :
-    clusteringDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to CLUSTERING.** The reduction is polynomial-time and preserves the decision on
 every bit string.
 
