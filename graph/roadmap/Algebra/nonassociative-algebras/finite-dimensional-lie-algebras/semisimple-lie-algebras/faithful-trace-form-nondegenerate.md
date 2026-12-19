@@ -14,11 +14,8 @@ Let $k$ be a field of characteristic $0$, $\mathfrak g$ a finite-dimensional sem
 ## Proof depends on
 
 - [Invariance of trace forms and of the Killing form](../../killing-form-associative.md)
+- [The orthogonal complement of an ideal for an invariant form is an ideal](orthogonal-complement-of-an-ideal.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
-
-## Expansion
-
-Attach the ideal property of the orthogonal complement for an invariant form (Milne, Lemma 4.6, p. 41) as a proof prerequisite.
 
 ## Sources
 
