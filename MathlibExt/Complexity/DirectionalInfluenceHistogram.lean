@@ -22,13 +22,19 @@ namespace MathlibExt.Complexity
 open Finset
 open scoped symmDiff
 
-/-- **A random truth table has a binomial number of pivotal pairs in a fixed direction.**
-Write $m$ for the number of inputs after one coordinate is removed. Encode the two slices
-of a truth table by their sets of true entries $A,B$. The coordinate is pivotal on a pair
-exactly when its index belongs to $A\mathbin{\triangle}B$. After fixing either slice,
-precisely $\binom{m}{k}$ slices have $k$ such pairs. Thus under the uniform law the
-conditional and unconditional probabilities are both $\binom{m}{k}/2^m$; for $m>0$ the
-fraction of inputs pivotal is $k/m$. No independence between directions is assumed.
+/-- **Symmetric-difference counts for pairs of subsets of a finite set.**
+Let $I$ be a finite type with $m$ elements and let $k$ be any natural number. For every subset
+$A$ of $I$, exactly $\binom{m}{k}$ subsets $B$ satisfy $|A\mathbin{\triangle}B| = k$, and exactly
+$\binom{m}{k}$ subsets $B$ satisfy $|B\mathbin{\triangle}A| = k$. Hence, among all ordered pairs
+$(A,B)$ of subsets of $I$, the fraction with $|A\mathbin{\triangle}B| = k$ is
+$\binom{m}{k}/2^m$. For $k > m$ these counts and the fraction are $0$; for $m = 0$ the fraction
+is $1$ at $k = 0$ and $0$ otherwise.
+
+Interpretation: take for $I$ the $m$ inputs left after one coordinate of a Boolean cube is
+removed, and for $A,B$ the sets of true entries of the two slices of a truth table. Then
+$|A\mathbin{\triangle}B|$ is the number of input pairs on which that coordinate is pivotal, so
+for $m > 0$ a uniformly random truth table, also conditionally on either slice, has pivotal
+fraction $k/m$ with probability $\binom{m}{k}/2^m$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.12, p. 62, which asks for the mean coordinate and total
