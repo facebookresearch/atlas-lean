@@ -266,7 +266,8 @@ private lemma scan_all :
         · exact scan15
         · exact scan16
 
-/-- The finite Mertens product bound for `10 ≤ n < 65536` when `n + 1` is prime. -/
+/-- For `10 ≤ n < 65536` with `n + 1` prime, the product of `density n` and `log (n + 1)`
+lies in the closed interval `[0.518, 0.585]`. -/
 public theorem small_density_log (n : ℕ) (hn : 10 ≤ n) (hlt : n < 65536) (hp : (n + 1).Prime) :
     0.518 ≤ density n * Real.log (n + 1 : ℝ) ∧ density n * Real.log (n + 1 : ℝ) ≤ 0.585 :=
   (scan_sound (by decide) initial_enclosure scan_all).2 n (Nat.zero_le n) hlt hn hp

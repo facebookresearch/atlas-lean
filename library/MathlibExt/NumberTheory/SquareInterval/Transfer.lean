@@ -83,7 +83,10 @@ private theorem density_logMass_succ_prime {n : ℕ} (hp : (n + 1).Prime) (c : �
   field_simp [hp₀.ne', sub_ne_zero.mpr hp₁.ne']
   ring
 
-/-- Logarithmic mass bounds and a single anchor give two-sided bounds for the Mertens product. -/
+/-- Suppose `log (n + 1) - 1 ≤ logMass n ≤ log n + 0.22` for `n ≥ 65536`.
+At `n = 65536`, assume `density n * (logMass n + 1) ≤ 0.585` and
+`0.518 ≤ density n * (logMass n - 0.22)`. Then `density n * log (n + 1)` lies in
+`[0.518, 0.585]` for every `n ≥ 65536`. -/
 public theorem density_log_of_mass
     (bounds : ∀ n : ℕ, 65536 ≤ n →
       Real.log (n + 1 : ℝ) - 1 ≤ logMass n ∧ logMass n ≤ Real.log n + 0.22)

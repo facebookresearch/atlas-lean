@@ -34,7 +34,7 @@ noncomputable section
 /-- Sum of `log p / (p - 1)` for primes at most `k`. -/
 @[expose] public def logMass (k : ℕ) : ℝ := ∑ p ∈ primesLE k, Real.log p / ((p : ℝ) - 1)
 
-/-- The natural numbers in `(a,a+h]` having no prime divisor at most `k`. -/
+/-- The positive integers in `(a, a + h]` having no prime divisor at most `k`. -/
 @[expose] public def rough (a h : ℝ) (k : ℕ) : Finset ℕ :=
   (Ioc ⌊a⌋₊ ⌊a + h⌋₊).filter fun m => ∀ p ∈ primesLE k, ¬ p ∣ m
 

@@ -71,9 +71,9 @@ private lemma short_cost {V t H S u x L : ℝ} (hL : 0 < L) (ht : 0 < t)
     rw [le_div_iff₀ ha]
     linarith
 
-/-- A positive logarithmic weight times the number of survivors in an interval of length
-`H`, with `log H = L - u`, is bounded using the normalized prime coordinate `x`. Here
-`u` is between `0.518 / 0.585` times `x * L` and `x * L`, and is below `0.84 * L`. -/
+/-- Let `L, t, V > 0`, `H > 1`, `V t = 0.585`, `t ≤ 0.132 L` and `log H = L - u`.
+Assume `0.518 x L ≤ 0.585 u`, `u ≤ x L` and `u < 0.84 L`. If `S` satisfies
+`SieveEstimate V t H S`, then `(1 - u / (0.84 L)) S ≤ H V env(x)`. -/
 public theorem weighted_envelope {V t H S u x L : ℝ} (hL : 0 < L) (ht : 0 < t)
     (hV : 0 < V) (hh : 1 < H) (hr : t ≤ 0.132 * L) (hu : u ≤ x * L)
     (hlo : 0.518 * (x * L) ≤ 0.585 * u) (hhi : u < 0.84 * L)

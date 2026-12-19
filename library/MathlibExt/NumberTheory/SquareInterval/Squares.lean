@@ -175,7 +175,9 @@ private theorem rounding_bound {L : ℝ} (hL : 37 ≤ L) :
       _ = _ := by rw [mul_assoc, ← Real.exp_add, show 0.16 * L + 0.84 * L = L by ring]
   nlinarith only [hcut', hlength, Real.exp_nonneg L]
 
-/-- The large prime squares contribute at most `0.19 * h` after multiplication by `log h`. -/
+/-- Let `a ≥ 0`, `h > 1` and `L = log h ≥ 37`. For a finite set `P` of primes `p ≥ 89`
+with `0.115 L ≤ log p < 0.84 L`, sum over `p ∈ P` the number of multiples of `p²` in
+`(a, a + h]`. Multiplying this sum by `L` gives at most `0.19 h`. -/
 public theorem squares_bound {a h L : ℝ} (ha : 0 ≤ a) (hh : 1 < h) (hl : L = Real.log h)
     (hlarge : 37 ≤ L) (P : Finset ℕ)
     (hp : ∀ p ∈ P, p.Prime ∧ 89 ≤ p ∧ 0.115 * L ≤ Real.log p ∧ Real.log p < 0.84 * L) :

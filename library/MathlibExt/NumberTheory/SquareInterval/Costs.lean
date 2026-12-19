@@ -20,7 +20,8 @@ open Finset
 
 noncomputable section
 
-/-- The primes above `k` with positive logarithmic weight, truncated at `B`. -/
+/-- The primes `k < p ≤ B` satisfying `log p < 0.84 L`. For `L > 0` these are exactly
+the primes in this range with positive logarithmic weight. -/
 @[expose] public def active (L : ℝ) (k B : ℕ) : Finset ℕ :=
   (primesLE B).filter fun p => k < p ∧ Real.log p < 0.84 * L
 

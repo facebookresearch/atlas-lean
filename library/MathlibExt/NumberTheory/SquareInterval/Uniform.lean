@@ -34,7 +34,9 @@ open Finset
 public theorem density_mul_height (k : ℕ) : density k * height k = 0.585 := by
   rw [height, mul_div_cancel₀ _ (density_pos k).ne']
 
-/-- The bounds on the prime product expressed as bounds on the next prime's logarithm. -/
+/-- Assume `0.518 ≤ density n * log (n + 1) ≤ 0.585` for each `n ≥ 10` with `n + 1` prime.
+Then every prime `p ≥ 11` satisfies `0.518 * height (p - 1) ≤ 0.585 * log p` and
+`log p ≤ height (p - 1)`. -/
 public theorem log_vs_height {p : ℕ} (hp : p.Prime) (hp' : 11 ≤ p)
     (hprod : ∀ n : ℕ, 10 ≤ n → (n + 1).Prime →
       0.518 ≤ density n * Real.log (n + 1 : ℝ) ∧ density n * Real.log (n + 1 : ℝ) ≤ 0.585) :
@@ -49,8 +51,9 @@ public theorem log_vs_height {p : ℕ} (hp : p.Prime) (hp' : 11 ≤ p)
     rw [density_mul_height]
     exact hh.2
 
-/-- Sieve bounds for arbitrary real intervals `(a, a+h]`, for cutoffs at least ten,
-assuming the explicit upper bound on the prime product just before each prime. -/
+/-- Assume `log p ≤ height (p - 1)` for each prime `p ≥ 11`. For `a ≥ 0`, `h > 1`
+and `k ≥ 10`, the survivor count in `(a, a + h]` satisfies both the discrepancy estimate
+and the short-interval bound in `SieveEstimate` at density `density k` and scale `height k`. -/
 public theorem uniform_of_height
     (hlog : ∀ p : ℕ, p.Prime → 11 ≤ p → Real.log p ≤ height (p - 1))
     (k : ℕ) (hk : 10 ≤ k) (a h : ℝ) (ha : 0 ≤ a) (hh : 1 < h) :
@@ -76,8 +79,8 @@ private lemma initial_height : height 88 < 4.8 := by
       43, 47, 53, 59, 61, 67, 71, 73, 79, 83} := by decide +kernel
   norm_num [height, density, ht, Finset.prod_insert]
 
-/-- For `L ≥ 37`, the upper estimate on the prime product gives a cutoff `k ≥ 89`
-with reciprocal-density coordinate between `0.13 L` and `0.132 L`. -/
+/-- Assume `log p ≤ height (p - 1)` for every prime `p ≥ 11`. For any `L ≥ 37` there
+is a cutoff `k ≥ 89` with `0.13 L ≤ height k ≤ 0.132 L`. -/
 public theorem exists_cutoff
     (hlog : ∀ p : ℕ, p.Prime → 11 ≤ p → Real.log p ≤ height (p - 1))
     (L : ℝ) (hl : 37 ≤ L) :

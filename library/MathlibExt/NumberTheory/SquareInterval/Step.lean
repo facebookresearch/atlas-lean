@@ -76,7 +76,10 @@ private theorem transition_bound {r : ℝ} (hlo : 0.24 * (10 / 11) ≤ r) (hhi :
   dsimp [a, b] at hsecant
   nlinarith only [hsecant, hlo]
 
-/-- The sieve estimate is preserved by subtracting the count on multiples of the next prime. -/
+/-- Let `V, t > 0`, `V t = 0.585`, `H > 1`, `p ≥ 11`, `log p ≤ t` and `0 ≤ D ≤ S`.
+Assume the sieve estimate at density `V` and scale `t` holds for `S` at length `H`,
+and for `D` at length `H/p` if `H/p > 1`. Then it holds for `S - D` at length `H`,
+with density multiplied and scale divided by `1 - 1/p`. -/
 public theorem sieve_step {V t H S D p : ℝ} (hv : 0 < V) (ht : 0 < t) (he : V * t = 0.585)
     (hH : 1 < H) (hp : 11 ≤ p) (hlog : Real.log p ≤ t) (hds : 0 ≤ D) (hsub : D ≤ S)
     (hparent : SieveEstimate V t H S) (hchild : 1 < H / p → SieveEstimate V t (H / p) D) :

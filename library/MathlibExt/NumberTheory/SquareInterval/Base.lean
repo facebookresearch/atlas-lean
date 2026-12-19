@@ -30,7 +30,8 @@ private lemma mem_rough_iff {a h : ℝ} (ha : 0 ≤ a) (hh : 0 < h) {k n : ℕ} 
   have hab : 0 ≤ a + h := by positivity
   simp only [rough, mem_filter, mem_Ioc, Nat.floor_lt ha, Nat.le_floor_iff hab]
 
-/-- Multiples of a prime above the cutoff correspond to survivors in the rescaled interval. -/
+/-- For `a ≥ 0`, `h > 0` and a prime `p > k`, the number of multiples of `p` surviving
+cutoff `k` in `(a, a + h]` equals the count at the same cutoff in `(a/p, (a + h)/p]`. -/
 public theorem num_mul (a h : ℝ) (ha : 0 ≤ a) (hh : 0 < h) (k p : ℕ)
     (hp : p.Prime) (hlt : k < p) :
     ((#((rough a h k).filter (p ∣ ·)) : ℕ) : ℝ) = num (a / p) (h / p) k := by
@@ -60,7 +61,8 @@ public theorem num_mul (a h : ℝ) (ha : 0 ≤ a) (hh : 0 < h) (k p : ℕ)
     obtain ⟨n, rfl⟩ := (mem_filter.mp hm).2
     exact ⟨n, (hmem n).mpr hm, rfl⟩
 
-/-- At a prime cutoff, the newly excluded terms are counted by rescaling the interval. -/
+/-- Let `a ≥ 0`, `h > 0` and `p = k + 1` be prime. Raising the cutoff from `k` to `p`
+removes as many survivors from `(a, a + h]` as survive cutoff `k` in `(a/p, (a + h)/p]`. -/
 public theorem num_succ (a h : ℝ) (ha : 0 ≤ a) (hh : 0 < h) (k : ℕ)
     (hp : (k + 1).Prime) :
     num a h (k + 1) = num a h k - num (a / (k + 1 : ℕ)) (h / (k + 1 : ℕ)) k := by
@@ -194,7 +196,8 @@ private lemma num_ten_cap (a h : ℝ) (ha : 0 ≤ a) (hh : 1 < h)
         exact Real.exp_le_exp.mpr (le_of_not_ge h5)
     exact hbound (C := 8 / 140) hlog_le (by norm_num) (by linarith only [h140]) (by norm_num)
 
-/-- The interval sieve estimate holds at cutoff ten for intervals of length greater than one. -/
+/-- For `a ≥ 0` and `h > 1`, the survivor count in `(a, a + h]` satisfies `SieveEstimate`
+at cutoff ten, with density `density 10` and scale `height 10`. -/
 public theorem sieve_start (a h : ℝ) (ha : 0 ≤ a) (hh : 1 < h) :
     SieveEstimate (density 10) (height 10) h (num a h 10) := by
   have hh0 : 0 < h := by linarith

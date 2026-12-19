@@ -130,10 +130,9 @@ private lemma charge_sum
       rw [sum_range_sub]
       exact (sub_le_self _ (h0 _)).trans (h1 _)
 
-/-- Assuming the stated prime-product bounds, every interval `(a,a+h]` of logarithmic
-length `log h ≥ 37` contained in `[0,h²]` contains an integer with at most three prime
-factors counted with multiplicity. Only the integer endpoint `⌊a + h⌋₊` needs to be at most
-`h²`, expressed here by an upper bound on its logarithm. -/
+/-- Suppose `0.518 ≤ density n * log (n + 1) ≤ 0.585` for every `n ≥ 10` with `n + 1`
+prime. Let `a ≥ 0`, `h > 1`, `log h ≥ 37` and `log ⌊a + h⌋₊ ≤ 2 log h`. Then
+`(a, a + h]` contains an integer with at most three prime factors counted with multiplicity. -/
 public theorem long_interval_of_product
     (hprod : ∀ n : ℕ, 10 ≤ n → (n + 1).Prime →
       0.518 ≤ density n * Real.log (n + 1 : ℝ) ∧ density n * Real.log (n + 1 : ℝ) ≤ 0.585)

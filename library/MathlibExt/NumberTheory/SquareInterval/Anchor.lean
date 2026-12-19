@@ -317,7 +317,8 @@ private theorem anchor_bounds :
     BoundsAt 65536 ⟨5061322518, 5061328377, 1050905800754, 1052784339808⟩ :=
   certify anchor31 (by decide) (by decide +kernel)
 
-/-- The sieve inequality at 65536 with a subtraction of 0.22 in the lower bound. -/
+/-- At `n = 65536`, `density n * (logMass n + 1) ≤ 0.585` and
+`0.518 ≤ density n * (logMass n - 0.22)`. -/
 public theorem density_anchor :
     density 65536 * (logMass 65536 + 1) ≤ 0.585 ∧
     0.518 ≤ density 65536 * (logMass 65536 - 0.22) := by

@@ -85,8 +85,11 @@ private lemma charge_bound {a h L : ℝ} {k B m : ℕ}
           ⟨(mem_filter.mp hp).2, dvd_of_mem_primeFactors (mem_filter.mp hp).1⟩)
         (fun _ hp _ ↦ wt_nonneg_of_mem_active hden (mem_filter.mp hp).1)
 
-/-- If the logarithmic weights and prime-square penalties total less than `1.619` per
-survivor on average, some survivor has at most three prime factors counted with multiplicity. -/
+/-- Let `a ≥ 0`, `h > 1`, `L = log h`, `⌊a + h⌋₊ ≤ B` and `log B ≤ 2L`. Sum the
+weights of active prime divisors over the survivors in `(a, a + h]`, counting each
+prime once per survivor. Add `1.619` for each multiple of each active prime square in
+the whole interval. If the total is strictly less than `1.619` times the number of
+survivors, some survivor has at most three prime factors counted with multiplicity. -/
 public theorem weighted_extract {a h L : ℝ} {k B : ℕ}
     (ha : 0 ≤ a) (hh : 1 < h) (hl : L = Real.log h) (hb : ⌊a + h⌋₊ ≤ B)
     (hsize : Real.log B ≤ 2 * L)
