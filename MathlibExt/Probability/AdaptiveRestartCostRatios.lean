@@ -43,10 +43,10 @@ structure Attempt (B : Type*) [Fintype B] where
   fail_nonneg : ∀ b, 0 ≤ fail b
   total : success + ∑ b, fail b = 1
 
-/-- **Measure a finite restart policy.** Supply one stage reward, either mean cost or
-success probability, and add its expectation on all attempts reached before the cap. The
-listed history prepends the latest failure. Fresh attempt laws ensure the conditional values
-are those of the chosen cutoff even after exceptional previous failures.
+/-- **Measure a finite restart policy.** Supply a real-valued stage reward on attempts (for
+example mean cost or success probability), and add its expectation on all attempts reached
+before the cap. The listed history prepends the latest failure. Fresh attempt laws ensure the
+conditional values are those of the chosen cutoff even after exceptional previous failures.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.2, discussion of Las Vegas expected running time and Definition 2.15, pp. 20–21. The source
@@ -124,11 +124,15 @@ noncomputable def attempt (times : B → ℕ) (p : B → ℝ) (hp : ∀ b, 0 ≤
   fail_nonneg b := by split_ifs <;> simp [hp]
   total := by rw [← sum_add_distrib,← sumP]; apply sum_congr rfl; intro b _; split_ifs <;> simp
 
-/-- **Optimize over a finite menu of runtime cutoffs.** A fresh integer runtime on a finite
-seed set is truncated at each listed cutoff. Count successes by finishing no later than the
-cutoff and charge the lesser of runtime and cutoff. Assume each cutoff can succeed. A single
-minimizing cutoff then has cost-per-success no worse than any finite adaptive restart policy
-from that menu, even if the failed seed is revealed. Its constant policy attains the bound.
+/-- **Optimize over a finite menu of runtime cutoffs.** Take integer runtimes on a finite
+seed set with nonnegative weights summing to one, and a nonempty finite menu $S$ of cutoffs.
+An attempt at cutoff $t$ succeeds when the runtime is at most $t$ and is charged the lesser of
+runtime and $t$; assume each cutoff in $S$ has positive success probability. Then some
+$t \in S$, with ratio $r$ of mean cost to success probability, satisfies the following for
+every policy that picks cutoffs from $S$ as a function of the history of failed seeds, every
+cap $n$ on the number of attempts and every initial history: $r$ times the policy's success
+probability up to the cap is at most its expected cost up to the cap. When that success
+probability is positive, the policy's cost per success is therefore at least $r$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.2, discussion of Las Vegas expected running time and Definition 2.15, pp. 20–21. The source
