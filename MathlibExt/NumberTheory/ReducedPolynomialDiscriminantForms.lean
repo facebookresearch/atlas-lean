@@ -178,7 +178,7 @@ public theorem cubic_discriminant_reduced_forms_equiv_points {K : Type*} [Field 
   exact ⟨Equiv.ofBijective _ (code_bij h4 a b),rfl,rfl,fun _ ↦ ⟨rfl,rfl⟩⟩
 
 
-/-- **Six reduced forms of cubic discriminant over the field with five elements.**
+/-- **Six reduced forms of discriminant $1-T^3$ over $\mathbb F_5$.**
 Over $\mathbb F_5[T]$ there are six reduced forms of discriminant $1-T^3$, and the affine points
 $(x,y)$ of $y^2=1-x^3$ over $\mathbb F_5$ are $(0,\pm1),(1,0),(3,\pm2)$. By
 `cubic_discriminant_reduced_forms_equiv_points` (with $a=0$, $b=1$) these points correspond to
@@ -361,7 +361,7 @@ private lemma make_sur : Function.Surjective make := by
     · refine ⟨8,unique_tail h4 ?_ ?_⟩ <;> simp [make,row,ha,hB,hr,hs,hu,hv]; ring
     · refine ⟨9,unique_tail h4 ?_ ?_⟩ <;> simp [make,row,ha,hB,hr,hs,hu,hv]; ring
 
-/-- **Ten reduced polynomial forms of quintic discriminant over the field with three elements.**
+/-- **Ten reduced forms of discriminant $1-T^5$ over $\mathbb F_3$.**
 Over $\mathbb F_3[T]$ the discriminant $1-T^5$ admits precisely ten reduced forms $(A,B,C)$.
 The leading polynomials $A$ have degrees zero, one and two with frequencies one, three and six.
 In degree two the pairs $(A,B)$ are $(T^2,\pm1)$, $(T^2-T,\pm(T-1))$ and
