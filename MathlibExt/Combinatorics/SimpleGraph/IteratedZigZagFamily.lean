@@ -154,18 +154,15 @@ def evalTensorFamily (H : RotationMap K L)
   | 0 => twice (fun p ↦ (1, H.rot p))
   | t + 1 => surround H e (twice (parallel (evalTensorFamily H e t)))
 
-/-- **Quadratic oracle-call count in the tensor vertex length.**
+/-- **Exact oracle-call count for the tensor-accelerated family: $3C+2=2\cdot(2^{t+1})^2$.**
 For every base rotation $H$ on $K$ with labels $L$, rebundling bijection $e$ from the eight
 labels to $K$, level $t$ and input $p$, the counted evaluator returns the exact tensor-family
-rotation on $p$. If $C$ is its charge and $b=2^{t+1}-1$ is the number of cloud symbols in a
-vertex (the power is positive), then $3C+2=2(b+1)^2$. Thus doubling the predecessor count
-per tensor step does not cause exponential cost in the *vertex representation length*. No
-spectral assumption or claim about the cost of an individual base call is needed.
+rotation on $p$, and its charge $C$ satisfies $3C+2=2\cdot(2^{t+1})^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.3, Discussion after Construction 4.38, p. 114: the book gives an asymptotic time estimate.
-Here the evaluator is proved to return the tensor-family rotation, with exact count 3C+2=2(b+1)²
-for b=2^(t+1)−1 cloud symbols, not a machine-time bound. -/
+Here the evaluator is proved to return the tensor-family rotation, with exact count
+3C+2=2·(2^(t+1))², not a machine-time bound. -/
 theorem evalTensorFamily_spec (H : RotationMap K L)
     (e : (((L × L) × (L × L)) × ((L × L) × (L × L))) ≃ K) (t : ℕ)
     (p : TensorFamilyVertex K t × (L × L)) :
@@ -186,13 +183,12 @@ theorem evalTensorFamily_spec (H : RotationMap K L)
 For any cloud type $K$ and zero-based level $t$, the ordered tensor-family vertex data are
 bijective with strings of precisely $2^{t+1}-1$ cloud symbols (the power is at least one).
 At a successor, concatenate the encodings of the two predecessors, then append the final
-cloud symbol. Thus for finite $K$ there are $|K|^{2^{t+1}-1}$ vertices. The bijection does not
-assume a spectral property of $K$ or require vertex enumeration.
+cloud symbol.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.3, Construction 4.38, p. 114: the book describes doubly exponential vertex growth. Here a
-concrete bijection flattens a zero-based level-t vertex into exactly 2^(t+1)−1 cloud symbols,
-giving the exact finite cardinality. -/
+concrete bijection flattens a zero-based level-t vertex into exactly 2^(t+1)−1 cloud
+symbols. -/
 @[expose] def tensorVertexCoordinates (K : Type*) : (t : ℕ) →
     TensorFamilyVertex K t ≃ (Fin (2 ^ (t + 1) - 1) → K)
   | 0 => (Equiv.funUnique (Fin 1) K).symm
