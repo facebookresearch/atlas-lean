@@ -8,12 +8,13 @@ Grow one alternating tree per row; maintaining for each unused column the minimu
 
 ## Depends on
 
-- [Correctness of the Hungarian algorithm](../hungarian-algorithm.md)
+- [The Hungarian method for maximum-weight bipartite matching](../weighted-bipartite-matching-and-assignment/hungarian-method-for-maximum-weight-bipartite-matching.md)
+- [The assignment problem as a maximum-weight bipartite matching problem](../weighted-bipartite-matching-and-assignment/assignment-problem-as-maximum-weight-matching.md)
 - [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
-- [Dual certificate for the assignment problem](../dual-certificate-for-the-assignment-problem.md)
+- [Dual certificate for the assignment problem](../weighted-bipartite-matching-and-assignment/dual-certificate-for-the-assignment-problem.md)
 
 ## Sources
 
