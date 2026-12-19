@@ -50,8 +50,7 @@ referring to a code. -/
 
 /-- **Exact question-index budget.**
 There are $16n^3$ ordered indices for $n$-bit words. Repeated positions or functionally
-identical questions can remain in the list. No extra adaptive oracle access is charged or
-needed during decoding.
+identical questions can remain in the list.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7(2), p. 163; it asks for polynomially many questions. The concrete cubic count is derived here. -/
 theorem budget (n : ℕ) : Fintype.card (Fin n × Tag n × Tag n) = 16 * n ^ 3 := by
@@ -106,7 +105,7 @@ private lemma actual_ok {a : Answers n} {x y : Word n} (hf : Fits a x y) (i : Fi
 /-- **One question separates two disjoint pairs.**
 If neither member of the first pair occurs in the second, some question evaluates to true
 on both first words and false on both second words. Repetitions inside either pair are
-allowed. In particular the two pairs cannot explain a common transcript under switching.
+allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7(2), p. 163;
 this separation argument proves the distinguishing property of the three-coordinate questions used
@@ -153,7 +152,7 @@ private def lit (u : Tag n) : ℕ × Bool := (var u.1 u.2.1, !u.2.2)
 /-- **Two-literal constraints for one anchor.**
 Use $2n$ Boolean variables, one bit for each position in each proposed word. For every
 negative reply forbid the simultaneous assignment of the two tagged values. Positive
-replies add no constraint. Consequently a model need not itself be a feasible secret pair.
+replies add no constraint.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7(2), p. 163;
 the exercise points to a coding construction. This width-two constraint decoder is derived here
@@ -253,10 +252,12 @@ private lemma peak (φ : CNF) (k : ℕ) : (pin φ k).2.2 ≤ φ.length + k := by
     · simp [unit]
     · exact (ih _).trans_eq (by simp [unit]; omega)
 
-/-- **Cost of recovering a model at a chosen anchor.**
-The bit-fixing search makes exactly $2n$ decision calls. Its largest solver input has at
-most $16n^2+2n$ clauses: each decision adds at most one unit clause per level. These
-counts do not assume a particular machine implementation of an SCC traversal.
+/-- **Bit-fixing search for a model at a chosen anchor.**
+Starting from `constraints a i`, treat the variables $2n-1,\dots,0$ in turn: add the unit clause
+setting the variable to false if the 2-SAT decision procedure reports the formula with that
+clause satisfiable, and the unit clause setting it to true otherwise. Return the resulting
+assignment (false at every variable $\ge 2n$), the number of 2-SAT decision calls made, and the
+largest clause count of a formula passed to the decision procedure ($0$ if there is none).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7(2), p. 163;
 this additional reconstruction budget is specific to the width-two reduction given here. -/
@@ -294,7 +295,8 @@ private lemma located (a : Answers n) (is : List (Fin n)) : (locate a is).2 ≤ 
 Given the full fixed transcript, scan the $n$ anchors for a satisfiable binary formula.
 At the first such anchor, obtain its $2n$ bits by successively fixing a variable and testing
 2-SAT, then read off the two words. Return their set and the number of 2-SAT decisions.
-The default singleton is also the right result for the unique zero-length word.
+If no anchor gives a satisfiable formula, return the singleton of the all-false word and the
+number of 2-SAT decisions made by the scan.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7(2), p. 163;
 this reconstruction uses a binary constraint reduction, not the list-decoding algorithm mentioned
@@ -314,7 +316,8 @@ budgets count fixed questions and decision calls, not machine instructions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.7(2), pp. 162–163;
 the book asks for polynomially many questions and notes a list of two can suffice. This proves
-both for the explicit tagged family with a separate decision-call bound. -/
+the list bound for the explicit tagged family, whose $16n^3$ questions `budget` counts, with a
+separate decision-call bound. -/
 theorem reconstruct (a : Fin n → Tag n → Tag n → Bool) :
     (decode a).1.card ≤ 2 ∧ (decode a).2 ≤ 3 * n ∧
     ∀ x y, Fits a x y → x ∈ (decode a).1 ∨ y ∈ (decode a).1 := by
