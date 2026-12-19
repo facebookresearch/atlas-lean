@@ -9,6 +9,7 @@
 - [Conditional Mutual Information eq kl Div](conditional-mutual-information-eq-kl-div.md)
 - [Conditional Mutual Information eq kl Div of ae eq](conditional-mutual-information-eq-kl-div-2.md)
 - [Conditional Mutual Information eq kl Div of disintegration](conditional-mutual-information-eq-kl-div-3.md)
+- [Processing one coordinate by a kernel cannot raise conditional mutual information](conditional-mutual-information-processed-le.md)
 
 ## Scaling
 
