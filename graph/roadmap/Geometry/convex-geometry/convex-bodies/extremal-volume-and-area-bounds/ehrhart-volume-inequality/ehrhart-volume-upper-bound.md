@@ -12,6 +12,15 @@ Ehrhart posed the bound as a conjecture in 1964, as Nill and Paffenholz record i
 
 - [Lattice-centered body](is-lattice-centered-body.md)
 
+## Proof depends on
+
+- [Laurent monomial basis for lattice Bergman spaces](laurent-monomial-basis-for-lattice-bergman-spaces.md)
+- [Lower bound for the mean truncated vanishing order](lower-bound-for-mean-truncated-vanishing-order.md)
+
+## Expansion
+
+Chapter 8 of the cited preprint turns the unique-interior-lattice-point hypothesis into a one-dimensional weighted holomorphic space at level one. Its transport potential, Laurent basis, and Taylor coefficient count give a lower bound on the asymptotic mean of the truncated vanishing orders. The remaining steps are the kernel and measure convergence in Lemma 2.2, the construction of the limiting family and transfer of the lower bound to its initial slope in §3, and the convexity and upper-slope argument in §4.
+
 ## Sources
 
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 8 (an unrefereed preprint) (not read; unverified).

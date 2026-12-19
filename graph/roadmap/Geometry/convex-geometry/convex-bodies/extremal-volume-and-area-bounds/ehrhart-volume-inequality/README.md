@@ -19,3 +19,7 @@
 - [Coordinate formula for the barycenter](set-average-id-apply.md)
 - [Lattice-centered body](is-lattice-centered-body.md)
 - [Lattice-centered bodies by first moments](is-lattice-centered-body-iff.md)
+- [Real transport potential for a centered convex body](real-transport-potential-for-a-centered-convex-body.md)
+- [Laurent monomial basis for lattice Bergman spaces](laurent-monomial-basis-for-lattice-bergman-spaces.md)
+- [Taylor codimension bound for lattice Bergman spaces](taylor-codimension-bound-for-lattice-bergman-spaces.md)
+- [Lower bound for the mean truncated vanishing order](lower-bound-for-mean-truncated-vanishing-order.md)
