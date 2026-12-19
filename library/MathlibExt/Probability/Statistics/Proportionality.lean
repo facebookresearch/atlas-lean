@@ -183,10 +183,14 @@ omit [IsProbabilityMeasure μ] in
 /-- For any measure, let `s = Var(A + B) > 0` and `T = Var(A - B) / s`. If also `T > 0`, the
 normalized variance contrast equals `1 - 2 / (1 + 1/T)` (Proposition 1(iii)). Unlike the direct
 variance-ratio formula, this reciprocal form excludes zero difference variance. -/
-theorem proportionality_reciprocal_formula (hs : 0 < Var[A + B; μ])
+theorem proportionality_reciprocal_formula
     (hT : 0 < Var[A - B; μ] / Var[A + B; μ]) :
     let T := Var[A - B; μ] / Var[A + B; μ]
     proportionality μ A B = 1 - 2 / (1 + 1 / T) := by
+  have hs : 0 < Var[A + B; μ] := by
+    refine lt_of_le_of_ne (variance_nonneg _ _) fun h => ?_
+    rw [← h, div_zero] at hT
+    exact lt_irrefl _ hT
   rw [proportionality_variance_ratio_formula hs]
   dsimp only
   set T := Var[A - B; μ] / Var[A + B; μ]

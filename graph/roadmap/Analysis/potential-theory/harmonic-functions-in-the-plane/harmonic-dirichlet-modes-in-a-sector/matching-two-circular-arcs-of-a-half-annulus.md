@@ -9,7 +9,7 @@ Thus $A_n=-B_n=2/[n(2^n-2^{-n})]$. The coefficients come from a sine expansion o
 ## Depends on
 
 - [Zero-edge Dirichlet data in a sector](zero-edge-dirichlet-data-in-a-sector.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

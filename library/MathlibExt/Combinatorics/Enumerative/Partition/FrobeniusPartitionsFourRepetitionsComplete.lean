@@ -3751,6 +3751,18 @@ public theorem frobeniusPartitionRepCount_four_two_dissection :
       𝔣 2 ^ 7 * 𝔣 10 ^ 2 :=
   FrobeniusPartitionsFourRepetitionsComplete.frob_two_dissection_aux
 
+open scoped Classical in
+/-- **A fifth-power Euler product identity with explicit coefficients.** Write
+$f_k = \prod_{i \ge 1} (1 - q^{ki})$ for the Euler products, as integer power series in $q$. Then
+$f_1^5 = f_2^2 \sum_{n \ge 0} c_n q^n$, where $c_n = 6k + 1$ for a chosen integer $k$ with
+$k(3k + 1) = 2n$ when such an integer exists, and $c_n = 0$ otherwise.
+
+Source: derived here; this restates the private lemma `quintuple_product_spec` of this file. -/
+public theorem qEulerProduct_one_pow_five_eq_mul_mk :
+    𝔣 1 ^ 5 = 𝔣 2 ^ 2 * PowerSeries.mk fun n =>
+      if h : ∃ k : ℤ, k * (3 * k + 1) = 2 * (n : ℤ) then 6 * h.choose + 1 else 0 :=
+  FrobeniusPartitionsFourRepetitionsComplete.quintuple_product_spec
+
 end
 
 end MetaMathlibExt

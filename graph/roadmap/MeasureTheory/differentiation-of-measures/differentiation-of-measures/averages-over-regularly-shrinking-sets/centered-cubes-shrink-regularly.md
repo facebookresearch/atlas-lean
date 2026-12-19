@@ -16,8 +16,8 @@ Thus whenever $r_i>0$ tends to zero, the cubes $Q_{r_i}$ shrink regularly to $x$
 ## Proof depends on
 
 - [Real $n$-space with the Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md): summing the squared coordinate bounds gives $|y-x|^2<r^2$ inside the cube.
-- [Product integral as an iterated integral](../../../integration/iterated-integrals/product-integral-as-an-iterated-integral.md): the volume of the coordinate box is the product of its side lengths, $(2r/\sqrt n)^n$.
-- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the open ball has volume $|B(0,1)|r^n$ by translation and dilation; comparison gives the stated ratio.
+- [Product integral as an iterated integral](../../../integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): the volume of the coordinate box is the product of its side lengths, $(2r/\sqrt n)^n$.
+- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the open ball has volume $|B(0,1)|r^n$ by translation and dilation; comparison gives the stated ratio.
 
 ## Sources
 

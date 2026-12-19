@@ -17,7 +17,7 @@ The modification has a law $Q_\nu$ on $D([0,\infty),E)$, the space of paths whos
 - [Operator composition corresponds to kernel composition](markov-kernel-of-positive-operator-comp.md).
 - [Markov kernels are determined by integrals of continuous functions](kernel-ext-of-forall-integral-continuous.md).
 - [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md).
-- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md).
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md).
 - [One-sided limits on rational times for a compact Feller process](one-sided-limits-on-rational-times-for-a-feller-process.md).
 - [Càdlàg paths from left limits along rational times](cadlag-from-left-rational-limits.md).
 - [Uniform small-time kernel tails on a compact state space](uniform-small-time-tail.md).

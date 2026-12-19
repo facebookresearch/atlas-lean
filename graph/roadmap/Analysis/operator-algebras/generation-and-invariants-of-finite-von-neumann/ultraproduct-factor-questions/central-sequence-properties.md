@@ -13,6 +13,9 @@ Uniform super McDuffness is the property of Definition 3.3 in the cited author m
 ## Depends on
 
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
+- [Finite-set property Gamma](property-gamma.md)
+- [Finite-set McDuffness](finite-set-mcduffness.md)
+- [Central-sequence algebra](central-sequence-algebra.md)
 
 ## Proof depends on
 
@@ -21,6 +24,9 @@ No solution to a question is assumed by these definitions.
 ## Expansion
 
 Separate the finite-set Gamma and McDuff conditions, the central-sequence algebra and the uniform super McDuff definition. State each equivalence with its exact separability and ultrafilter hypotheses; retain the finite-set McDuff condition when separability is unstated.
+
+- Define finitary super McDuffness for arbitrary II$_1$ factors (Goldbring, Jekel, Kunnawalkam Elayavalli and Pi, Remark 3.2).
+- Define uniform super McDuffness (Goldbring, Jekel, Kunnawalkam Elayavalli and Pi, Definition 3.3).
 
 ## Sources
 

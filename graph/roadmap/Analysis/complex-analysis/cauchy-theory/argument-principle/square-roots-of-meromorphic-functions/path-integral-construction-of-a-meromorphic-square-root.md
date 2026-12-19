@@ -18,7 +18,7 @@ It defines a holomorphic function on $U$ satisfying $g(z)^2=f(z)$ there. The log
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md): the order at a zero counts its multiplicity.
 - [Multiplicity of a pole](../../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the order of a pole is its multiplicity as a pole.
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the paths have prescribed initial and terminal points.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): each smooth piece uses the oriented parameter integral.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): each smooth piece uses the oriented parameter integral.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the numerator of the logarithmic derivative is the complex derivative.
 
 ## Proof depends on
