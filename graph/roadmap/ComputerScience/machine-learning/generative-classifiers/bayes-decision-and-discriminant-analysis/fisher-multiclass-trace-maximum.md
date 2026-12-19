@@ -1,6 +1,6 @@
 # Maximum of Fisher's multiclass trace criterion
 
-Let $K\ge 2$ and $p\ge 1$ be integers. Let $S_B$ be the between-class scatter matrix of $K$ means in $\mathbb R^p$ with positive class probabilities summing to one. Let $S_W$ be a real symmetric positive definite $p\times p$ within-class matrix. Fix an integer $1\le r\le\operatorname{rank}(S_B)$.
+Let $K\ge 2$ and $p\ge 1$ be integers. Let $S_B$ be the between-class scatter matrix of $K$ means in $\mathbb R^p$ with positive class probabilities summing to one. Let $S_W$ be a real symmetric positive definite $p\times p$ within-class matrix. Fix an integer $1\le r\le\operatorname{rank}(S_B)$. If $S_B=0$, no such $r$ exists and the statement is vacuous.
 
 Choose a basis $v_1,\ldots,v_p$ of generalized eigenvectors with eigenvalues $\lambda_1\ge\cdots\ge\lambda_p$, counted with multiplicity. For $1\le i,j\le p$ require
 
@@ -21,7 +21,6 @@ Any basis of $\operatorname{span}\{v_1,\ldots,v_r\}$ can serve as the columns of
 
 ## Depends on
 
-- [Rank bound for between-class scatter](between-class-scatter-rank.md)
 - [Weighted mean](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-mean.md)
 - [Weighted scatter matrix](../../../../Probability/linear-models-multivariate/weighted-means-and-scatter-matrices/weighted-scatter.md)
 - [Positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
@@ -41,6 +40,7 @@ Any basis of $\operatorname{span}\{v_1,\ldots,v_r\}$ can serve as the columns of
 
 ## Related topics
 
+- [Rank bound for between-class scatter](between-class-scatter-rank.md)
 - [Equality case of the matched-filter bound](../../../../LinearAlgebra/positive-definite-matrices/matched-filter-signal-to-noise-bound/matched-snr-eq-dot-product-inv-mul-vec-i.md)
 
 ## Sources
