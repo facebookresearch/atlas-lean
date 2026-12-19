@@ -32,3 +32,4 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [The Dixmier–Malliavin approximation of the Dirac distribution](dixmier-malliavin-dirac-approximation.md)
 - [Two-term factorization along a complete flow](two-term-factorization-along-a-complete-flow.md)
 - [Assembling one-parameter kernels in Lie group product coordinates](assembling-one-parameter-kernels.md)
+- [Unital corners of the archimedean Hecke algebra](unital-corners-of-the-archimedean-hecke-algebra.md)
