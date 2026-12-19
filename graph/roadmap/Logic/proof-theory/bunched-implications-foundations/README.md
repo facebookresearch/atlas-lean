@@ -7,7 +7,7 @@ Propositional BI, the logic of bunched implications of O'Hearn and Pym: formulas
 - [Cut is admissible in NBI](cut-is-admissible-in-nbi.md)
 - [The sequent calculus LBI](sequent-calculus-lbi.md)
 - [Cut elimination for LBI](cut-elimination-for-lbi.md)
-- [BI is conservative over intuitionistic propositional logic](bi-is-conservative-over-intuitionistic-logic.md)
+- [Conservativity over intuitionistic logic](conservativity-over-intuitionistic-logic/README.md)
 - [BI-algebras](bi-algebras.md)
 - [Soundness and completeness of BI for BI-algebras](soundness-and-completeness-for-bi-algebras.md)
 - [Downward-closed sets of a preordered commutative monoid form a BI-algebra](downsets-of-a-preordered-monoid-form-a-bi-algebra.md)
