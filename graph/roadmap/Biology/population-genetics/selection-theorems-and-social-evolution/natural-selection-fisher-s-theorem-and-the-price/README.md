@@ -43,6 +43,7 @@
 
 - [Diploid two-locus viability selection followed by meiosis](two-locus-viability-selection-with-recombination.md)
 - [A uniform weak-selection bound on two-locus linkage disequilibrium](two-locus-ld-contraction-under-weak-selection.md)
+- [Reduction of two-locus linkage disequilibrium to order $s$ under weak selection](reduction-of-two-locus-linkage-disequilibrium-to-order-s.md)
 
 - [Quasi-linkage equilibrium dynamics of allele frequencies under weak selection](quasi-linkage-equilibrium-under-weak-selection.md)
 - [Two-locus quasi-linkage equilibrium approximation](two-locus-quasi-linkage-equilibrium-approximatio.md)
