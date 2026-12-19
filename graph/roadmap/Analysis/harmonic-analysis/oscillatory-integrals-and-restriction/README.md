@@ -20,6 +20,10 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
 - [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+- [Operator-norm control for perturbed Gaussian matrices](operator-norm-control-for-perturbed-gaussian-matrices.md)
+- [Integer-power product integral for perturbed Gaussian mixtures](integer-power-perturbed-gaussian-product-integral.md)
+- [Gaussian-weighted probability measure for a perturbed mixture](gaussian-weighted-probability-measure.md)
+- [Completion of the square for perturbed Gaussian products](square-completion-for-perturbed-gaussian-products.md)
 
 ## Sources
 
