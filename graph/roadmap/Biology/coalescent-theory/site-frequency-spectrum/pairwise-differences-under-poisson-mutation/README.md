@@ -162,7 +162,14 @@
 - [Mean overlap of the paths of two disjoint pairs](integral-pair-path-overlap-disjoint.md)
 - [Covariance of the pairwise differences of two disjoint pairs](covariance-pair-diff-disjoint.md)
 
-- [Candidate and visible local-tree changes along the chromosome](candidate-vs-visible-local-tree-changes-expected.md)
-- [Finitely many breakpoints and a jointly measurable local-tree field](finitely-many-breakpoints-and-a-jointly-measurab.md)
 - [General Markov mutation along branches and the law of sample types](general-markov-mutation-along-branches-and-sampl.md)
+
+## Recombination along a chromosome
+
 - [Marked whole-chromosome ARG on [0,1) with homogeneous recombination: construction](marked-whole-chromosome-arg-on-0-1-with-homogene.md)
+- [Stopped jump chain of the ancestral line count with recombination](recombination-line-count-jump-chain.md)
+- [Hitting and escaping a lineage count before absorption](recombination-level-hitting.md)
+- [Mean number of visits to a lineage count before absorption](recombination-level-visits.md)
+- [Mean time at a given lineage count before the grand common ancestor](recombination-level-occupation.md)
+- [Finitely many breakpoints and a jointly measurable local-tree field](finitely-many-breakpoints-and-a-jointly-measurab.md)
+- [Candidate and visible local-tree changes along the chromosome](candidate-vs-visible-local-tree-changes-expected.md)
