@@ -12,6 +12,7 @@ public import CSLibExt.Coding.AdditiveFoldedKernel
 import Mathlib.Tactic
 
 open Polynomial Module Cslib.CodingTheory.AdditiveFoldedKernel
+open Cslib.CodingTheory.AdditiveFoldedMultiplier (forward)
 
 namespace CSLibExtTest.Coding.AdditiveFoldedKernel
 
@@ -20,7 +21,7 @@ private noncomputable def A : Fin 2 → F[X] := ![0, 1]
 
 private lemma eqn (f : F[X]) : rootOp A f = X * (taylor 1 f - f) := by
   simp only [rootOp, Fin.sum_univ_two]
-  change 0 * ((diff F ^ 0) f) + 1 * ((diff F ^ 1) f) = _
+  change 0 * ((forward F ^ 0) f) + 1 * ((forward F ^ 1) f) = _
   rw [zero_mul, one_mul, zero_add, pow_one]; rfl
 
 private lemma card_eq (k : ℕ) : Nat.card (solutions A k) = 2 ^ finrank F (solutions A k) := by

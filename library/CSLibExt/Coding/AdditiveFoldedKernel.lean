@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Coding.AdditiveFoldedMultiplier
 public import Mathlib.Algebra.Polynomial.Taylor
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.RingTheory.Polynomial.DegreeLT
@@ -26,21 +27,11 @@ argument includes k=p and a consequent affine-fiber bound.
 namespace Cslib.CodingTheory.AdditiveFoldedKernel
 
 open Module Polynomial Finset
+open Cslib.CodingTheory.AdditiveFoldedMultiplier (forward)
 
 variable {F : Type*} [Field F] {s : ℕ}
 
-/-- **Scaled forward difference.** Over any field $F$, this linear operator on $F[X]$ sends
-$f$ to $X(f(X+1)-f(X))$.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
-Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.5(a),(f), pp. 368, 370. The book defines the
-weighted difference on the prime-field polynomial ring. Here it is defined as a linear operator
-over any field. -/
-@[expose] public noncomputable def diff (F : Type*) [Field F] : Module.End F F[X] :=
-  (LinearMap.mulLeft F X).comp (taylor 1 - LinearMap.id)
-
-private lemma diff_le (f : F[X]) : (diff F f).natDegree ≤ f.natDegree := by
+private lemma forward_le (f : F[X]) : (forward F f).natDegree ≤ f.natDegree := by
   change (X * (taylor 1 f - f)).natDegree ≤ f.natDegree
   by_cases he : taylor 1 f - f = 0
   · simp [he]
@@ -50,9 +41,9 @@ private lemma diff_le (f : F[X]) : (diff F f).natDegree ≤ f.natDegree := by
   rw [degree_taylor] at hd
   exact (natDegree_X_mul he).le.trans (natDegree_lt_natDegree he hd)
 
-private lemma diff_term (a : F) (i : ℕ) :
-    (diff F (C a * X ^ i)).coeff i = (i : F) * a := by
-  have he : diff F (C a * X ^ i) = C a * (X * ((X + 1) ^ i - X ^ i)) := by
+private lemma forward_term (a : F) (i : ℕ) :
+    (forward F (C a * X ^ i)).coeff i = (i : F) * a := by
+  have he : forward F (C a * X ^ i) = C a * (X * ((X + 1) ^ i - X ^ i)) := by
     change (X : F[X]) * (taylor (1 : F) (C a * X ^ i) - C a * X ^ i) = _
     rw [taylor_mul, taylor_C, taylor_X_pow, C_1]; ring
   rw [he, coeff_C_mul]
@@ -62,34 +53,35 @@ private lemma diff_term (a : F) (i : ℕ) :
     rw [coeff_X_mul, coeff_sub, coeff_X_add_one_pow, Nat.choose_succ_self_right, coeff_X_pow,
       ite_eq_right (Nat.ne_of_lt (Nat.lt_succ_self i)), sub_zero, mul_comm]
 
-private lemma diff_coeff {f : F[X]} {d : ℕ} (h : f.natDegree ≤ d) :
-    (diff F f).coeff d = (d : F) * f.coeff d := by
-  have he := congrArg (fun p ↦ (diff F p).coeff d)
+private lemma forward_coeff {f : F[X]} {d : ℕ} (h : f.natDegree ≤ d) :
+    (forward F f).coeff d = (d : F) * f.coeff d := by
+  have he := congrArg (fun p ↦ (forward F p).coeff d)
     (f.as_sum_range_C_mul_X_pow' (n := d + 1) (by omega))
   calc
-    _ = ∑ i ∈ range (d + 1), (diff F (C (f.coeff i) * X ^ i)).coeff d := by
+    _ = ∑ i ∈ range (d + 1), (forward F (C (f.coeff i) * X ^ i)).coeff d := by
       simpa only [map_sum, finsetSum_coeff] using he
-    _ = (diff F (C (f.coeff d) * X ^ d)).coeff d := by
+    _ = (forward F (C (f.coeff d) * X ^ d)).coeff d := by
       apply sum_eq_single d
       · intro i hi hi'
         have hlt : i < d := lt_of_le_of_ne (Nat.le_of_lt_succ (mem_range.mp hi)) hi'
         apply coeff_eq_zero_of_natDegree_lt
-        exact (diff_le _).trans_lt
+        exact (forward_le _).trans_lt
           (((natDegree_C_mul_le ..).trans (natDegree_X_pow i).le).trans_lt hlt)
       · simp
-    _ = _ := diff_term _ _
+    _ = _ := forward_term _ _
 
 private lemma powers {f : F[X]} {d : ℕ} (h : f.natDegree ≤ d) (j : ℕ) :
-    ((diff F ^ j) f).natDegree ≤ d ∧ ((diff F ^ j) f).coeff d = (d : F) ^ j * f.coeff d := by
+    ((forward F ^ j) f).natDegree ≤ d ∧ ((forward F ^ j) f).coeff d = (d : F) ^ j * f.coeff d := by
   induction j with
   | zero => simpa using h
   | succ j ih =>
     rw [pow_succ', mul_apply_eq_comp]
-    exact ⟨(diff_le _).trans ih.1, by rw [diff_coeff ih.1, ih.2, pow_succ', mul_assoc]⟩
+    exact ⟨(forward_le _).trans ih.1, by rw [forward_coeff ih.1, ih.2, pow_succ', mul_assoc]⟩
 
 /-- **Additive-folded root operator.** Over a field $F$, given $s$ polynomial coefficients
-$A_j$, send a polynomial $f$ to $\sum_{j<s}A_j L^j(f)$, where $L(f)=X(f(X+1)-f(X))$ and
-$L^0$ is the identity. This operator is linear over $F$.
+$A_j$, send a polynomial $f$ to $\sum_{j<s}A_j L^j(f)$, where $L$ is
+`AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X(f(X+1)-f(X))$, and $L^0$ is the
+identity. This operator is linear over $F$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -97,11 +89,12 @@ version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exerc
 homogeneous sum of iterated differences with polynomial multipliers over the prime field. Here
 that sum is defined as a field-linear operator over a general field. -/
 @[expose] public noncomputable def rootOp (A : Fin s → F[X]) : Module.End F F[X] :=
-  ∑ j, (LinearMap.mulLeft F (A j)).comp (diff F ^ j.val)
+  ∑ j, (LinearMap.mulLeft F (A j)).comp (forward F ^ j.val)
 
 /-- **Bounded-degree solution space.** For $s$ polynomials $A_j$ over a field and a natural
-$k$, take the kernel of $f↦\sum_j A_j L^j(f)$ on polynomials of degree below $k$, where
-$L(f)=X(f(X+1)-f(X))$. Its elements are actual bounded-degree polynomial solutions.
+$k$, take the kernel of $f↦\sum_j A_j L^j(f)$ on polynomials of degree below $k$, where $L$ is
+`AdditiveFoldedMultiplier.forward F`, which sends $f$ to $X(f(X+1)-f(X))$. Its elements are
+actual bounded-degree polynomial solutions.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -113,13 +106,14 @@ represented as the actual kernel on degree-below-k polynomials over any field. -
   ((rootOp A).domRestrict (degreeLT F k)).ker
 
 private lemma op_apply (A : Fin s → F[X]) (f : F[X]) :
-    rootOp A f = ∑ j, A j * ((diff F ^ j.val) f) :=
+    rootOp A f = ∑ j, A j * ((forward F ^ j.val) f) :=
   LinearMap.sum_apply ..
 
 /-- **Highest possible coefficient of the root equation.** Over a field $F$, let $D$ bound
 the degrees of $s$ coefficient polynomials $A_j$ and let $d$ bound the degree of the message
 $f$. If $B(Z)=\sum_{j<s}[X^D]A_j\,Z^j$, the coefficient at $D+d$ of $\sum_j A_j L^j(f)$ is
-$B(d)[X^d]f$, where $d$ is viewed in $F$ and $L(f)=X(f(X+1)-f(X))$.
+$B(d)[X^d]f$, where $d$ is viewed in $F$ and $L$ is `AdditiveFoldedMultiplier.forward F`, which
+sends $f$ to $X(f(X+1)-f(X))$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -197,7 +191,8 @@ private lemma bound {k : ℕ} (hinj : Function.Injective (fun i : Fin k ↦ (i.v
 /-- **Dimension and size of the additive-folded kernel.** Let $p$ be prime and $0≤k≤p$.
 Take $s$ polynomials $A_0,\ldots,A_{s-1}$ over $\mathbb F_p$, not all zero. The vector
 space of degree-below-$k$ solutions of $\sum_{j<s} A_j L^j(f)=0$ has dimension at most
-$\max(0,s-1)$ and contains at most $p^{\max(0,s-1)}$ polynomials. Here $L(f)=X(f(X+1)-f(X))$.
+$\max(0,s-1)$ and contains at most $p^{\max(0,s-1)}$ polynomials. Here $L$ is
+`AdditiveFoldedMultiplier.forward (ZMod p)`, which sends $f$ to $X(f(X+1)-f(X))$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -221,7 +216,8 @@ public theorem kernel_bound {p k : ℕ} [Fact p.Prime] (hk : k ≤ p) (A : Fin s
 /-- **Affine root equation.** For a prime $p$, a degree cutoff $k≤p$, any $s$ coefficient
 polynomials $A_j$ over $\mathbb F_p$ not all zero, and any polynomial $b$ over the same field,
 the inhomogeneous equation $\sum_j A_j L^j(f)=b$ has at most $p^{\max(0,s-1)}$ solutions of
-degree below $k$. Here $L(f)=X(f(X+1)-f(X))$; the fiber may be empty.
+degree below $k$. Here $L$ is `AdditiveFoldedMultiplier.forward (ZMod p)`, which sends $f$ to
+$X(f(X+1)-f(X))$; the fiber may be empty.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
