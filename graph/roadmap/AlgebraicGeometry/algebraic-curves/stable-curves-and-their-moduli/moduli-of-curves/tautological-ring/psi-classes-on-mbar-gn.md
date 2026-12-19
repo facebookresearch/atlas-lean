@@ -12,15 +12,15 @@ and likewise in rational cohomology $H^2(\overline{\mathcal{M}}_{g,n}, \mathbb{Q
 
 - [Cotangent line bundles $\mathbb{L}_i$ on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/cotangent-line-bundles-on-mbar-gn.md)
 - [Boundary clutching morphisms on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/boundary-clutching-morphisms.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
-- [First Chern](../../../../algebraic-stacks/stack-first-chern-operators/first-chern.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
+- [First Chern](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-first-chern-operators/first-chern.md)
 
 ## Proof depends on
 
 - [Cotangent line bundles $\mathbb{L}_i$ on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/cotangent-line-bundles-on-mbar-gn.md)
 - [Boundary clutching morphisms on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/boundary-clutching-morphisms.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
-- [First Chern](../../../../algebraic-stacks/stack-first-chern-operators/first-chern.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
+- [First Chern](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-first-chern-operators/first-chern.md)
 
 ## Sources
 

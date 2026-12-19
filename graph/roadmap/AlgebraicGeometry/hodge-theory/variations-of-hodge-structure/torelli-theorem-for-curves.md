@@ -15,14 +15,14 @@ is a principally polarized abelian variety of dimension $g$ whose principal pola
 - [Polarized Hodge structures](../kahler-hodge-theory/polarized-hodge-structures.md)
 - [Period map and Griffiths infinitesimal period relation](period-map-and-infinitesimal-period-relation.md)
 - [Jacobian of a compact Riemann surface](../../algebraic-curves/jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/jacobian.md)
-- [Polarization](../../abelian-varieties/polarization.md)
+- [Polarization](../../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md)
 
 ## Proof depends on
 
 - [Polarized Hodge structures](../kahler-hodge-theory/polarized-hodge-structures.md)
 - [Period map and Griffiths infinitesimal period relation](period-map-and-infinitesimal-period-relation.md)
 - [Jacobian of a compact Riemann surface](../../algebraic-curves/jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/jacobian.md)
-- [Polarization](../../abelian-varieties/polarization.md)
+- [Polarization](../../abelian-varieties/rigidity-line-bundles-and-duality/polarization.md)
 
 ## Sources
 

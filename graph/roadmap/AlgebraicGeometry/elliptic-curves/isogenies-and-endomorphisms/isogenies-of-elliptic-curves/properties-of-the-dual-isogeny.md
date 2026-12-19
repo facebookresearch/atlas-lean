@@ -17,7 +17,7 @@ Let $E$, $E'$, $E''$ be elliptic curves over a field $k$, and use the convention
 
 - [Degrees of isogenies multiply under composition](degree-is-multiplicative.md)
 - [Multiplication by m has degree m squared](degree-of-multiplication-by-m.md)
-- [Dual abelian variety](../../../abelian-varieties/dual-abelian-variety.md), its item 3, for the additivity of $f\mapsto f^\vee$
+- [Dual abelian variety](../../../abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), its item 3, for the additivity of $f\mapsto f^\vee$
 - [The principal polarization of an elliptic curve](../../principal-polarization-of-an-elliptic-curve.md), its item 2, for the identification of $E$ with $E^\vee$
 
 ## Expansion

@@ -2,7 +2,7 @@
 
 Let $k$ be an algebraically closed field, $A'$ a simple
 [abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $k$, one whose only
-[abelian subvarieties](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md) are $0$ and $A'$, and
+[abelian subvarieties](../../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md) are $0$ and $A'$, and
 $\beta \colon A' \to B$ a [homomorphism](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md) to an abelian
 variety $B$ over $k$.
 
@@ -17,7 +17,7 @@ component of the kernel used below needs an argument.
 ## Depends on
 
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over a field
-- [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/quotient-by-an-abelian-subvariety.md),
+- [Quotient of an abelian variety by an abelian subvariety](../../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md),
   for abelian subvarieties
 - [Homomorphisms of abelian schemes and commutativity](../../../abelian-varieties/homomorphisms-of-abelian-schemes.md), for
   homomorphisms
@@ -33,7 +33,7 @@ component of the kernel used below needs an argument.
   for the unique irreducible component of the kernel through $0$
 - [Reduced identity component of a closed subgroup of an abelian variety](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/reduced-identity-component-of-a-subgroup.md),
   for the abelian subvariety $(G^0)_{\mathrm{red}}$ and its dimension
-- [Characterizations of isogenies of abelian varieties](../../../abelian-varieties/isogenies-over-a-field/characterizations-of-isogenies.md),
+- [Characterizations of isogenies of abelian varieties](../../../abelian-varieties/rigidity-line-bundles-and-duality/isogenies-over-a-field/characterizations-of-isogenies.md),
   for 2: equal dimensions and a finite kernel make an isogeny
 
 ## Sources

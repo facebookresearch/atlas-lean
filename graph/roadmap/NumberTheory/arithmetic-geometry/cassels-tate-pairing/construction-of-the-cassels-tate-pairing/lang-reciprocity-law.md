@@ -47,7 +47,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/theorem-of-the-cube.md), for the theorem of the square (its item 4), through which $D(\mathfrak{a})$ is principal for $\mathfrak{a} \in Y^0(V_{\bar k})$
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/theorem-of-the-cube.md), for the theorem of the square (its item 4), through which $D(\mathfrak{a})$ is principal for $\mathfrak{a} \in Y^0(V_{\bar k})$
 
 ## Sources
 

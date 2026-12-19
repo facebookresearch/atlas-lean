@@ -12,7 +12,7 @@ Let $\overline{\mathcal{M}}_{g,n}$ be the fibred category over $(\mathrm{Sch}/\m
 ## Depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
-- [Is Deligne Mumford Stack](../../../../algebraic-stacks/general-stack-geometry/is-deligne-mumford-stack.md)
+- [Is Deligne Mumford Stack](../../../../algebraic-stacks/fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-deligne-mumford-stack.md)
 - [Stable Curve Stack Model](../../stable-curve-stack-models/stable-curve-stack-model.md)
 - [Has Dimension](../../stable-curve-stack-models/has-dimension.md)
 
@@ -21,7 +21,7 @@ Let $\overline{\mathcal{M}}_{g,n}$ be the fibred category over $(\mathrm{Sch}/\m
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
 - [Finite automorphism and ampleness criterion for stable curves](finite-automorphism-criterion-for-stable-curves.md)
 - [Deformation theory and dimension $3g - 3 + n$ of $\overline{\mathcal{M}}_{g,n}$](deformation-theory-and-virtual-dimension-of-mbar-gn.md)
-- [Is Deligne Mumford Stack](../../../../algebraic-stacks/general-stack-geometry/is-deligne-mumford-stack.md)
+- [Is Deligne Mumford Stack](../../../../algebraic-stacks/fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-deligne-mumford-stack.md)
 - [Stable Curve Stack Model](../../stable-curve-stack-models/stable-curve-stack-model.md)
 - [Has Dimension](../../stable-curve-stack-models/has-dimension.md)
 

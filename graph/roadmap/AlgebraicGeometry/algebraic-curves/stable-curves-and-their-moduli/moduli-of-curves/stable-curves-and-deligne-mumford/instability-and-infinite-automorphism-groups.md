@@ -14,13 +14,13 @@ In every one of these four cases, the automorphism group scheme of a geometric p
 ## Depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
-- [Is Deligne Mumford Stack](../../../../algebraic-stacks/general-stack-geometry/is-deligne-mumford-stack.md)
+- [Is Deligne Mumford Stack](../../../../algebraic-stacks/fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-deligne-mumford-stack.md)
 
 ## Proof depends on
 
 - [Prestable and stable $n$-marked nodal curves](prestable-and-stable-marked-curve.md)
 - [Finite automorphism and ampleness criterion for stable curves](finite-automorphism-criterion-for-stable-curves.md)
-- [Is Deligne Mumford Stack](../../../../algebraic-stacks/general-stack-geometry/is-deligne-mumford-stack.md)
+- [Is Deligne Mumford Stack](../../../../algebraic-stacks/fppf-stacks-atlases-and-small-sites/general-stack-geometry/is-deligne-mumford-stack.md)
 
 ## Sources
 

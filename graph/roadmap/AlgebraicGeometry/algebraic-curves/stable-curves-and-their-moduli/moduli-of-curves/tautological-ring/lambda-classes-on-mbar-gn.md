@@ -12,15 +12,15 @@ By the rank of $\mathbb{E}$, $\lambda_0 = 1$ and $\lambda_k = 0$ for every $k > 
 
 - [The Hodge bundle $\mathbb{E}$ on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/hodge-bundle-on-mbar-gn.md)
 - [Boundary clutching morphisms on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/boundary-clutching-morphisms.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
-- [Chern Cap](../../../../intersection-theory/integral-chow-chern-models/chern-cap.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
+- [Chern Cap](../../../../intersection-theory/chow-groups-and-intersection-degrees/integral-chow-chern-models/chern-cap.md)
 
 ## Proof depends on
 
 - [The Hodge bundle $\mathbb{E}$ on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/hodge-bundle-on-mbar-gn.md)
 - [Boundary clutching morphisms on $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/boundary-clutching-morphisms.md)
-- [Rational Chow Group](../../../../algebraic-stacks/stack-chow-groups/rational-chow-group.md)
-- [Chern Cap](../../../../intersection-theory/integral-chow-chern-models/chern-cap.md)
+- [Rational Chow Group](../../../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-chow-groups/rational-chow-group.md)
+- [Chern Cap](../../../../intersection-theory/chow-groups-and-intersection-degrees/integral-chow-chern-models/chern-cap.md)
 
 ## Sources
 
