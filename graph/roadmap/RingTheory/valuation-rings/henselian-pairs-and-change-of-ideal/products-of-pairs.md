@@ -15,10 +15,12 @@ For each member $s$ of a set $S$, let $A_s$ be a commutative ring with identity 
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
+- [Coprime monic factorizations lift in products of Henselian pairs](lifting-monic-factorizations-in-products.md)
 
 ## Expansion
 
-For the forward direction one needs the integral coordinate projections. For the reverse direction the proof needs componentwise detection of units, the quotient of a product by the product ideal, and coefficientwise assembly of lifted coprime monic factors of fixed degrees using the factorization criterion for a general pair (Stacks, proof of Lemma 15.11.11 and Definition 15.11.1). A finite-product theorem alone does not supply the arbitrary-product construction.
+
+The factorization-lifting lemma isolates the polynomial step in the converse: the prescribed monic factors give uniform degree bounds for assembling the coordinate lifts. The remaining work is to justify the quotient identification, obtain Jacobson-radical containment from coordinatewise units, and justify integrality of the coordinate projections for the forward direction.
 
 ## Related results
 
