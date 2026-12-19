@@ -31,20 +31,29 @@ authors' 13 December 2016 edition, Section 11.2, p. 200, compares awards as
 assets vary. Random priority and the dollar layout are specified here. -/
 def dollarRow (a b h : ℕ) := a + (if h<b then 1 else 0)
 
-/-- **The least and greatest marginal-dollar chances cannot both equal the claim share.**
-There are $qL+r$ claim units, $q>0$ and $0<r<L$. Priority is drawn before seeing
-the estate. Any finite lottery over valid starts gives some marginal dollar probability
-at most $1/(q+1)$ and another at least $1/q$. Both bounds are sharp for the same
-lottery: choose independently a row $a$ among the first $q$ and an omission $j$
-among $0,\dots,q$, uniformly. Start at offset zero if $a<j$ and at $r$ otherwise.
-The resulting probabilities are $1/(q+1)$ in the longer columns and $1/q$ in the
-shorter columns, for every feasible row. These refer to the marginal awards, not
-the distribution of the eventual estate or the mean total paid to a creditor.
+/-- **Sharp bounds on an undivided claim's chances of the next estate dollar.** Let $q>0$ and
+$0<r<L$. One creditor claims $L$ units and every other creditor one unit, $qL+r$ units in all.
+A priority order serves $aL+b$ units before the long claim, where $a<q$, $b<L$, and $b\le r$
+if $a=q-1$ (a valid start). Then:
+
+1. for a valid start $(a,b)$, the long claim's award $\min(L,t-(aL+b))$ at estate $t$
+   (truncated subtraction) rises by one from $iL+h$ to $iL+h+1$, for $h<L$, exactly when
+   $i$ is `dollarRow a b h`;
+2. for every finitely supported probability distribution on valid starts, the probability
+   that `dollarRow a b 0` is $i$ (by part 1, that the long claim receives the dollar from $iL$
+   to $iL+1$) is at most $1/(q+1)$ for some $i\le q$ with $iL<qL+r$, and the probability that
+   `dollarRow a b r` is $i$ (that it receives the dollar from $iL+r$ to $iL+r+1$) is at least
+   $1/q$ for some $i<q$;
+3. drawing $a<q$ and $j\le q$ independently and uniformly, and starting at $aL$ if $a<j$ and
+   at $aL+r$ otherwise, gives valid starts;
+4. under this draw, for $h<L$, the probability that `dollarRow` at column $h$ is $i$ (that the
+   long claim receives the dollar from $iL+h$ to $iL+h+1$) is $1/(q+1)$ when $h<r$ and
+   $i\le q$, and $1/q$ when $r\le h$ and $i<q$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 11.2, p. 200, discusses allocations
 at different estates. The sharp simultaneous bounds and priority lottery are derived here. -/
-theorem bands (q L r : ℕ) (qq : 0 < q) (rr : 0 < r ∧ r < L) :
+theorem bands (q L r : ℕ) (qq : 0 < q) (hr : 0 < r) (hrL : r < L) :
     let legal := fun a b : ℕ => a<q ∧ b<L ∧ (a + 1=q → b≤r)
     let endow := fun a b t : ℕ => min L (t - (a * L + b))
     let chance := fun {J : Type u} [Fintype J] (w : J → ℝ) (a b : J → ℕ) i h =>
@@ -56,7 +65,8 @@ theorem bands (q L r : ℕ) (qq : 0 < q) (rr : 0 < r ∧ r < L) :
       (endow a b (i * L + h + 1)=endow a b (i * L + h) + 1 ↔ dollarRow a b h=i)) ∧
       (∀ {J : Type u} [Fintype J] (w : J → ℝ) (a b : J → ℕ),
         (∀ j, 0≤w j ∧ legal (a j) (b j)) → (∑ j, w j)=1 →
-          (∃ i<q + 1, chance w a b i 0≤1 / (q + 1)) ∧ (∃ i<q, 1 / (q : ℝ)≤chance w a b i r)) ∧
+          (∃ i<q + 1, i * L < q * L + r ∧ chance w a b i 0≤1 / (q + 1)) ∧
+            (∃ i<q, 1 / (q : ℝ)≤chance w a b i r)) ∧
       (∀ a<q,∀ j≤q, legal a (off a j)) ∧ ∀ i h, h<L →
         (h<r → i≤q → hits i h / ((q : ℝ) * (q + 1))=1 / (q + 1)) ∧
         (r≤h → i<q → hits i h / ((q : ℝ) * (q + 1))=1 / q) := by
@@ -86,7 +96,8 @@ theorem bands (q L r : ℕ) (qq : 0 < q) (rr : 0 < r ∧ r < L) :
     constructor
     · by_contra! none; have strict := sum_lt_sum_of_nonempty
           (s := range (q + 1)) ⟨0, mem_range.mpr (by omega)⟩
-          (fun i hi => none i (mem_range.mp hi))
+          (fun i hi => none i (mem_range.mp hi) (by
+            have := Nat.mul_le_mul_right L (Nat.lt_succ_iff.mp (mem_range.mp hi)); omega))
       simp only [sum_const, card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one, low] at strict
       have eq : ((q : ℝ) + 1) * (1 / (q + 1))=1 := by field_simp
       linarith only [strict, eq]
