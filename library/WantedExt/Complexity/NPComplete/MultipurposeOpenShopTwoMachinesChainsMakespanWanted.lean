@@ -77,13 +77,4 @@ checkable in polynomial time. -/
 public theorem_wanted multipurposeOpenShopTwoMachinesChainsMakespan_mem_NP :
     multipurposeOpenShopTwoMachinesChainsMakespanDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to `OMPM2|chains|C_max`.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Brucker and Knust's classification; Tanaev, Sotskov, and
-Strusevich (1994). -/
-public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopTwoMachinesChainsMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipurposeOpenShopTwoMachinesChainsMakespanDec
-
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesChainsMakespan
