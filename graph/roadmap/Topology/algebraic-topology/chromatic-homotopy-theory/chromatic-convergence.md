@@ -30,19 +30,11 @@ equivalence is stated for finite spectra.
 - [Johnson–Wilson localization is smashing](chromatic-smash-product-theorem.md), for the $BP$-convergence of the localization fibers in Ravenel's argument.
 - [Milnor exact sequence for a tower of spectra](../stable-homotopy-theory/milnor-exact-sequence-of-a-tower.md), for both the tower of fibers and the displayed exact sequence.
 - [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), to conclude vanishing on the tower of fibers once its groups are pro-zero.
+- [The Brown–Peterson localization theorem](brown-peterson-localization-theorem.md)
 
 ## Expansion
 
-Use the fibers $C_nX=\operatorname{fib}(X\to L_nX)$. In Ravenel's
-proof the algebraic localization theorem for $BP$-homology and
-the finite-projective-dimension bound on $BP_*X$ give positive
-$BP$-Adams filtration for $C_{n+1}X\to C_nX$ when $n$ is large. Separate that step from convergence
-and finite Adams filtration in each stem at a fixed stage.
-Composites then raise filtration without bound, so
-$\{\pi_q C_nX\}_n$ is pro-zero for each $q$. Its limit and first
-derived limit vanish; the fiber of the convergence map is therefore
-zero. This argument does not require the tower $\{\pi_q L_nX\}_n$
-itself to have zero first derived limit.
+Write $C_nX=\operatorname{fib}(X\to L_nX)$. The [Brown–Peterson localization theorem](brown-peterson-localization-theorem.md) identifies $BP\wedge L_nX$ with $X\wedge L_nBP$, the comparison used to compute Brown–Peterson homology of the localization fibers. The remaining steps are to prove that $C_{n+1}X\to C_nX$ has positive $BP$-Adams filtration for all sufficiently large $n$ and, separately, that the $BP$-Adams spectral sequence for each fixed fiber converges with finite filtration in each stem. Long composites into a fixed stage then act trivially in each fixed stem, so the tower of fiber homotopy groups is pro-zero. Its limit and first derived limit vanish, which makes the fiber of the convergence map contractible. This does not require the tower $\{\pi_q L_nX\}_n$ itself to have zero first derived limit.
 
 ## Sources
 
