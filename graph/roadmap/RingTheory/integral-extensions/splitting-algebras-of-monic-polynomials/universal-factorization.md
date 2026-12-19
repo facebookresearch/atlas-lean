@@ -18,10 +18,12 @@ The equality is between polynomials over the splitting algebra, not merely a lis
 - [The coefficient presentation of the splitting algebra](presentation.md)
 - [Coefficients of a product of affine linear polynomials](../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [The coefficient ideal detects complete factorizations](coefficient-ideal-factorization.md)
 
 ## Expansion
 
-Use the elementary symmetric coefficient identity in the polynomial ring and pass it through the quotient map.
+
+The [coefficient-ideal criterion](coefficient-ideal-factorization.md) turns vanishing of the defining relations into an equality of polynomials. To finish, apply it to the quotient map in the [coefficient presentation](presentation.md), which sends the coefficient ideal to zero and the indeterminates to the ordered universal roots.
 
 ## Related results
 
