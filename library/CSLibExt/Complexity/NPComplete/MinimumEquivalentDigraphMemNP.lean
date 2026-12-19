@@ -656,7 +656,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
     (h : ∀ a ∈ as, (bitEncode a).length ≤ B) :
     (bitEncode as).length ≤ as.length * (2 * B + 1) := by
   induction as with
