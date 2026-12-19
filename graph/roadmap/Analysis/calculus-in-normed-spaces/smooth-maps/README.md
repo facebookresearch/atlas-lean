@@ -8,3 +8,5 @@ Continuous derivatives of finite order, smooth maps and analytic maps on subsets
 - [Regularity of operator inversion at an isomorphism](regularity-of-operator-inversion.md)
 - [A function analytic at each point of a set is differentiable on it](analytic-on-nhd-differentiable-on.md)
 - [Iterated derivatives in one variable](iterated-derivatives-in-one-variable/README.md)
+- [Smoothness of the one-sided exponential](smoothness-of-the-one-sided-exponential.md)
+- [Failure of analyticity of the one-sided exponential at zero](failure-of-analyticity-of-the-one-sided-exponential-at-zero.md)
