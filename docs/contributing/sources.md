@@ -63,8 +63,9 @@ links unless self-defined.
 ## What settles a claim
 
 Every clause added or changed on a planned page (no Lean link, held pages
-included) rests on a settling source. Review enforces this for each clause
-whose mathematics the PR adds or changes:
+included) rests on a settling source, except the main result of an
+[own result](#own-results-with-no-lean), whose proof review checks instead.
+Review enforces this for each clause whose mathematics the PR adds or changes:
 
 - Refereed work, published books/monographs, accepted theses, and fixed-version
   specifications settle what they prove, define or specify. Fixed-version
@@ -97,9 +98,9 @@ whose mathematics the PR adds or changes:
   first written after listing and the same person (agents under their account
   included) has no earlier GitHub-dated record crediting that work before
   listing (PR, review or merge); maintainers apply this in review.
-- Omit a new planned page until its statement is settled, unless it is an
-  [own result](#own-results-with-no-lean). Unchanged clauses
-  stay, as does what a PR needs to hold back or unlink a declaration.
+- Omit a new planned page until its statement is settled (for an
+  [own result](#own-results-with-no-lean), by its reviewed proof). Unchanged
+  clauses stay, as does what a PR needs to hold back or unlink a declaration.
   Do not hold up an unchanged clause or the restatement a hold or unlink needs.
   Reviewers may open a page-problem issue for unsettled clauses; status updates
   to approved PRs go in follow-ups without blocking. Folder pages are exempt;
@@ -114,8 +115,15 @@ source settles and no Lean proves yet:
   ([Nodes still to expand](../graph/rules.md#nodes-still-to-expand)).
 - Its citation credits each source only for the definitions or conventions it
   supplies, and says the main result is derived here.
-- The PR description carries the proof, and review checks it as part of its
-  verdict. A proof review cannot verify leaves the PR held or closed, never
-  merged.
-- The famous-problem screen and the judgement of significance still apply.
+- The proof goes in the PR description, not on the page, and review checks it
+  as part of its verdict, so the statement rests on a reviewed proof. A proof
+  that review cannot verify leaves the PR held or closed, never merged.
+- The famous-problem screen still applies: a page whose result would settle, or
+  claims progress on, a well-known open problem gets full review before it
+  merges
+  ([Merge checks](../infra/merge-checks.md#before-a-pull-request-joins-a-batch)),
+  and its proof must convince that review. So does the judgement of
+  significance: the reviewer decides whether the result deserves a page of its
+  own, as a statement of interest in itself rather than a step used only inside
+  its proof, a routine special case, or a restatement of an existing page.
 - A later formalisation links the page as usual.
