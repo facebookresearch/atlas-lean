@@ -15,7 +15,8 @@ Necessity follows from the usual shattering lower bound applied to a shattered s
 ## Depends on
 
 - [Partial concept classes and their VC and Littlestone dimensions](partial-concept-class.md)
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
+- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 

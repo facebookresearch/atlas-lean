@@ -18,7 +18,8 @@ $$
 
 ## Depends on
 
-- [Learners and agnostic PAC learnability](../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](../../agnostic-pac-learning-and-uniform-convergence/learners-and-proper-outputs.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 
 ## Proof depends on
 

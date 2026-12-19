@@ -11,12 +11,13 @@ For accuracy $\varepsilon \in (0, 1)$ and failure probability $\delta \in (0, 1)
 
 ## Depends on
 
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Learners and proper outputs for a general loss](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-proper-outputs.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 - [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
 
 ## Proof depends on
 
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+None.
 
 ## Sources
 

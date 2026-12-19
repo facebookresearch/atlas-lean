@@ -16,7 +16,7 @@ The empirical error has sensitivity $1/n$, so the exponential mechanism with par
 
 - [Private PAC learners and their sample complexity](private-pac-learner.md)
 - [Exponential mechanism](../../../../../cryptography/laplace-and-exponential-mechanisms/exp-mechanism.md)
-- [Learners and agnostic PAC learnability](../../../agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
+- [Agnostic PAC learnability with one learner for all sample sizes](../../../agnostic-pac-learning-and-uniform-convergence/agnostic-pac-sample-complexity.md)
 
 ## Proof depends on
 
