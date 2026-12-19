@@ -16,6 +16,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.PrimeFin
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Set.Card
 import Mathlib
 
 /-! # Separate the twenty-four class-number-one quaternion order forms by two norm shells -/
@@ -357,6 +358,47 @@ private theorem axisC (x : ℤ) : x ∈ axis ↔ -8 ≤ x ∧ x ≤ 8 := by
     omega), ?_⟩
     omega
 
+private theorem axisSum {M : Type*} [AddCommMonoid M] (f : ℤ → M) :
+    (axis.map f).sum = ∑ x ∈ Icc (-8 : ℤ) 8, f x := by
+  have hnd : axis.Nodup := by decide
+  have ht : axis.toFinset = Icc (-8 : ℤ) 8 := by
+    ext x; simp [axisC]
+  rw [← ht, List.sum_toFinset _ hnd]
+
+private theorem countMap {α : Type*} (l : List α) (h : α → ℤ) (n : ℤ) :
+    (l.map h).count n = (l.map (fun a ↦ if h a = n then 1 else 0)).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih => by_cases e : h a = n <;> simp [ih, e, add_comm]
+
+private theorem boxC (i : Fin 24) (x y z : ℤ) (h : form i x y z ≤ 16) :
+    x ∈ axis ∧ y ∈ axis ∧ z ∈ axis := by
+  have b := boundC i x y z
+  rw [axisC, axisC, axisC]; constructor
+  · constructor <;> nlinarith [sq_nonneg y, sq_nonneg z]
+  · constructor <;> constructor <;> nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg z]
+
+private theorem fullC (i : Fin 24) (n : ℕ) (hn : n ≤ 16) :
+    Set.encard {v : ℤ × ℤ × ℤ | form i v.1 v.2.1 v.2.2 = n} = shell i n := by
+  have hs : {v : ℤ × ℤ × ℤ | form i v.1 v.2.1 v.2.2 = n} =
+      ↑((Icc (-8 : ℤ) 8 ×ˢ Icc (-8 : ℤ) 8 ×ˢ Icc (-8 : ℤ) 8).filter
+        (fun v ↦ form i v.1 v.2.1 v.2.2 = n)) := by
+    ext ⟨x, y, z⟩
+    simp only [Set.mem_ofPred_eq, coe_filter, mem_product, mem_Icc]
+    constructor
+    · intro e
+      obtain ⟨hx, hy, hz⟩ := boxC i x y z (by rw [e]; exact_mod_cast hn)
+      rw [axisC] at hx hy hz; exact ⟨⟨hx, hy, hz⟩, e⟩
+    · exact fun h ↦ h.2
+  rw [hs, Set.encard_coe_eq_coe_finsetCard, Nat.cast_inj]
+  unfold shell slice
+  rw [card_filter, sum_product, axisSum]
+  refine sum_congr rfl (fun x _ ↦ ?_)
+  rw [sum_product, List.count_flatMap, axisSum]
+  refine sum_congr rfl (fun y _ ↦ ?_)
+  simp only [Function.comp_apply]
+  rw [countMap, axisSum]
+
 private def freq (xs : List ℤ) : Array ℕ :=
   xs.foldl (fun a z ↦ if 0 ≤ z ∧ z ≤ 16 then a.modify z.toNat (fun n ↦ n + 1) else a)
     (Array.replicate 17 0)
@@ -578,14 +620,16 @@ private theorem cmpS :
 /-- **Separate the twenty-four class-number-one quaternion order forms by two norm shells**
 
 For each of the 24 integral ternary forms $Q$ attached to Brzezinski's class-number-one
-quaternion orders, let $r_Q(n)$ count all integer vectors with $Q(x,y,z)=n$. The inequality
-$x^2+y^2+z^2\le4Q(x,y,z)$ makes the counts through 16 finite.
+definite quaternion orders over $\mathbb Z$, let $r_Q(n)$ count all integer vectors with
+$Q(x,y,z)=n$. Every form satisfies $x^2+y^2+z^2\le4Q(x,y,z)$, every integer vector with
+$Q(x,y,z)\le16$ lies in the box $[-8,8]^3$, and for $n\le16$ the count $r_Q(n)$ is finite and
+equals the number of vectors in that box with $Q(x,y,z)=n$.
 
 Among the 276 unordered pairs of forms, the first differing positive shell occurs at $1,2,3,4$
-for $214,54,7,1$ pairs. The last two forms are $x^2+2y^2-2yz+3z^2$ and $x^2+xz+2y^2+3z^2$, of
-reduced discriminants 20 and 22. Their first three counts are $2,2,8$, but the fourth counts
-are 10 and 2. No single height from 1 through 16 separates all 24 forms. Exactly four pairs of
-such heights do so: $(2,9),(5,16),(8,9),(9,16)$.
+for $214,54,7,1$ pairs. The single pair first separated at height 4 consists of
+$x^2+2y^2-2yz+3z^2$ and $x^2+xz+2y^2+3z^2$. Their first three counts are $2,2,8$, but the
+fourth counts are 10 and 2. No single height from 1 through 16 separates all 24 forms.
+Exactly four pairs of such heights do so: $(2,9),(5,16),(8,9),(9,16)$.
 
 Source: John Voight, [*Quaternion Algebras*](https://jvoight.github.io/quat-book.pdf#page=432)
 author edition v1.0.7u (5 August 2026), Theorem 25.4.3 (Brzezinski) and Table 25.4.4, p. 412.
@@ -635,13 +679,15 @@ public theorem
                 shell 20 (j.val + 1) = ![2, 2, 8, 10] j ∧
                   shell 21 (j.val + 1) = ![2, 2, 8, 2] j) ∧
               (∀ a : Fin 16, sep (a.val + 1) (a.val + 1) = false) ∧
-                ∀ a b : Fin 16,
+                (∀ a b : Fin 16,
                   a.val < b.val →
                     (sep (a.val + 1) (b.val + 1) = true ↔
                       (a.val + 1, b.val + 1) ∈
-                        ([(2, 9), (5, 16), (8, 9), (9, 16)] : List (ℕ × ℕ))) := by
+                        ([(2, 9), (5, 16), (8, 9), (9, 16)] : List (ℕ × ℕ)))) ∧
+                  ∀ i (n : ℕ), n ≤ 16 →
+                    Set.encard {v : ℤ × ℤ × ℤ | form i v.1 v.2.1 v.2.2 = n} = shell i n := by
   intro coef form axis slice shell firstAt sep
-  refine ⟨boundC, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨boundC, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i x y z h; have b := boundC i x y z; change MetaMathlibExt.form i x y z ≤ 16 at h
     change x ∈ MetaMathlibExt.axis ∧ y ∈ MetaMathlibExt.axis ∧ z ∈ MetaMathlibExt.axis;
     rw [axisC, axisC, axisC]; constructor
@@ -663,5 +709,6 @@ public theorem
     rw [eqS _ _ (by omega) (by omega)]; exact cmpS.1 a
   · intro a b h; change MetaMathlibExt.sep (a.val + 1) (b.val + 1) = true ↔ _;
     rw [eqS _ _ (by omega) (by omega)]; exact cmpS.2 a b h
+  · exact fullC
 
 end MetaMathlibExt
