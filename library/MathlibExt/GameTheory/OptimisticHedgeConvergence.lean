@@ -63,9 +63,9 @@ starts with uniform play and zero previous loss, converges for every such step s
   multiplicative weights make the losses of the actions in the support of the limit equal
   (`IsPlayerRun.limit`). Such a limit is the equilibrium (`eq_of_limit`): mixing a little of it
   into the equilibrium would give a second equilibrium (`eq_of_equalizes`), because a unique
-  equilibrium is strictly complementary (`lt_of_unique`). Wei et al. state strict
-  complementarity as their Lemma 13; here it is proved from Farkas' lemma
-  `Matrix.exists_nonneg_mulVec_le_iff`.
+  equilibrium is strictly complementary (`lt_of_unique`). Wei et al. obtain this from their
+  Lemma 13, by which every zero-sum matrix game has a strictly complementary equilibrium; here it
+  is proved from Farkas' lemma `Matrix.exists_nonneg_mulVec_le_iff`.
 
 ## References
 

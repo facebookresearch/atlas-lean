@@ -92,9 +92,8 @@ theorem dominance_unique (x y : StdSimplex ℝ (Fin 2)) :
     eq_single_zero_iff]
   norm_num [rowGap, colGap, dominance]
 
--- In matching pennies, optimistic Hedge at the step size `1/8` (which the wanted statement, with
--- its strict bound `η < η₀`, does not cover) plays each first action with probability tending to
--- `1/2`.
+-- In matching pennies, optimistic Hedge at step size `1/8` plays each player's first action with
+-- probability tending to `1/2`.
 example (h : (0 : ℝ) < 1 / 8) :
     Tendsto (fun t => (optimisticHedge 2 (fun _ => 2) penniesCost penniesCost_mem (1 / 8) h).1.1
       t 0 0) atTop (𝓝 (1 / 2)) ∧
@@ -108,8 +107,7 @@ example (h : (0 : ℝ) < 1 / 8) :
   · simpa [uniform] using tendsto_pi_nhds.1 ((continuous_snd.tendsto _).comp hconv) 0
 
 -- In the dominance game, whose equilibrium is pure, optimistic Hedge at step size `1/10` plays the
--- dominant row and the column player's best reply with probabilities tending to `1`, although
--- every iterate is fully mixed.
+-- dominant row and the column player's best reply with probabilities tending to `1`.
 example (h : (0 : ℝ) < 1 / 10) :
     Tendsto (fun t => (optimisticHedge 2 (fun _ => 2) dominanceCost dominanceCost_mem (1 / 10)
       h).1.1 t 0 0) atTop (𝓝 1) ∧
