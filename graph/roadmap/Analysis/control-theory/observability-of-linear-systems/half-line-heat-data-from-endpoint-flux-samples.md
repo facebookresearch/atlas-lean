@@ -12,13 +12,28 @@ This does not give stable inversion in the supremum norm of the samples. In fact
 
 ## Depends on
 
-- [Gaussian solution of the diffusion equation on the line](../../partial-differential-equations/heat-equation/fick-diffusion/gauss.md)
+- [Gaussian solution of the diffusion equation on the line](../../partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss.md)
+- [Reflected heat kernels on the positive half-line](../../partial-differential-equations/parabolic-equations/heat-equation/heat-kernel-initial-value-construction-in-one-di/boundary-forcing-for-half-line-heat-flow/reflected-heat-kernels-on-the-positive-half-line.md)
 
 ## Proof depends on
 
-- [Gauss xderiv value](../../partial-differential-equations/heat-equation/fick-diffusion/gauss-xderiv-value.md)
+- [Gauss xderiv value](../../partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss-xderiv-value.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page stating the endpoint flux formula $t\sqrt{4\pi kt}\,J_g(t)=\int_0^\infty y\,e^{-y^2/(4kt)}g(y)\,dy$ for the reflected Gaussian solution with $g\in L^1$;
+- a page stating that the samples $J_g(T/(n+1))$ are, up to explicit positive factors, the integer Laplace transforms of the push-forward of $y\,e^{-y^2/(4kT)}g(y)\,dy$ under $y\mapsto y^2/(4kT)$;
+- a page stating that a finite signed measure on the half-line with vanishing integer Laplace transforms is zero;
+- a page stating the bound $0\le J_{g_R}(t)\le(R+1)e^{-R^2/(4kT)}/(T\sqrt{4\pi kT})$ for $0<t\le T$, where $g_R$ is the indicator of $[R,R+1]$ and $R^2\ge6kT$;
+- [Gaussian solution of the diffusion equation on the line](../../partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss.md);
+- [Gauss xderiv value](../../partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/gauss-xderiv-value.md);
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md);
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md);
+- [Jordan decomposition of a finite signed measure](../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/README.md).
 
 ## Sources
 
