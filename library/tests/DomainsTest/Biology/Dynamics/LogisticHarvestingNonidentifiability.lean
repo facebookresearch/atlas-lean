@@ -32,22 +32,21 @@ namespace DomainsTest.Biology.LogisticHarvestingNonidentifiability
 
 /-- The harvested and logistic vector fields agree for `λ = 3`, `d = 1`, `K = 10`. -/
 example : (3 : ℝ) * 4 * (1 - 4 / 10) - 1 * 4 = 2 * 4 * (1 - 4 / (20 / 3)) :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 4
 
 /-- The closed form at the interior time `t = 1`. -/
 example : harvestTraj 3 1 10 2 1
     = (20/3) * 2 / (2 + (20/3 - 2) * Real.exp (-2)) := by
   have h := (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)).2.1 1
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.1 1
   simpa using h
 
 /-- The trajectory solves the harvested equation at `t = 1`. -/
 example : HasDerivAt (harvestTraj 3 1 10 2)
     (3 * harvestTraj 3 1 10 2 1 * (1 - harvestTraj 3 1 10 2 1 / 10)
       - 1 * harvestTraj 3 1 10 2 1) 1 :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.1 1
     (by norm_num)
 
@@ -56,27 +55,27 @@ example {C : ℝ → ℝ} (h0 : C 0 = 2)
     (hC : ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt C (3 * C t * (1 - C t / 10) - 1 * C t)
       (Set.Ici 0) t) :
     ∀ t : ℝ, 0 ≤ t → C t = harvestTraj 3 1 10 2 t :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.1 C h0
     hC
 
 /-- `(λ, d, K) = (4, 2, 40/3)` has the same `(Λ, κ) = (2, 20/3)` and trajectory. -/
 example : harvestTraj 4 2 (40/3) 2 = harvestTraj 3 1 10 2 :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.1
     4 2 (40/3) (by norm_num) (by norm_num)
 
 /-- The curve point `μ = 5` has positive parameters and the same trajectory. -/
 example : 0 < (5 : ℝ) ∧ 0 < (5 : ℝ) - 2 ∧ 0 < (20/3 : ℝ) * 5 / 2 ∧
     harvestTraj 5 (5 - 2) ((20/3) * 5 / 2) 2 = harvestTraj 3 1 10 2 :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.2.1
     5 (by norm_num)
 
 /-- Non-identifiability: some distinct positive triple gives the same trajectory. -/
 example : ∃ lam' d' K' : ℝ, 0 < lam' ∧ 0 < d' ∧ 0 < K' ∧
     (lam', d', K') ≠ (3, 1, 10) ∧ harvestTraj lam' d' K' 2 = harvestTraj 3 1 10 2 :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.2.2.1
 
 /-- `(Λ, κ)` is identified by observations at `t = 0, 1, 2`: the trajectory is not
@@ -103,20 +102,20 @@ example (Λ' κ' : ℝ) (hΛ' : Λ' ≠ 0) (hκ' : κ' ≠ 0)
   have h01 : logistic 2 (20/3) 2 0 ≠ logistic 2 (20/3) 2 1 := by
     rw [h0]
     exact Ne.symm h1
-  exact (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  exact (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)).2.2.2.2.2.2.2.1 Λ' κ' 0 1 2 (by norm_num) (by norm_num) (by norm_num)
     hΛ' hκ' (by norm_num) (by norm_num) (by norm_num) e0 e1 e2 ⟨0, 1, h01⟩
 
 /-- With `λ = 3 > 1 = d`, the trajectory tends to `κ = 20/3`. -/
 example : Tendsto (harvestTraj 3 1 10 2) atTop (𝓝 (20/3 : ℝ)) :=
-  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 3 1 10 2 2 (20/3) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.2.2.2.2.1
     (by norm_num)
 
 /-- With `λ = 1 < 3 = d`, the trajectory tends to `0`. -/
 example : Tendsto (harvestTraj 1 3 10 2) atTop (𝓝 0) :=
-  (logistic_harvesting_nonidentifiable 1 3 10 2 (-2) (-20) (by norm_num) (by norm_num)
+  (logistic_harvesting_nonidentifiable 1 3 10 2 (-2) (-20) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)).2.2.2.2.2.2.2.2.2 (by norm_num)
 
