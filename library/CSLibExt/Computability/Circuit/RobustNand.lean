@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.Circuit.Basic
+public import CSLibExt.Crypto.Protocols.ProjectiveGarbling
 public import Mathlib.Algebra.Order.Round
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Analysis.Complex.Trigonometric
@@ -151,13 +152,14 @@ theorem approximates_tanh :
     120 * (3 / 2 - x - y) by ring]
   exact approximates_sigmoid a b x y hx hy
 
-/-- **Labels for two-input gates.** Each label is an operation symbol with arity two.
-Labels distinguish the real gate choices without changing the Boolean wiring.
+/-- **Labels for two-input gates.** This is `Cslib.Crypto.ProjectiveGarbling.binaryBasis` under a
+local name: each label is an operation symbol with arity two. Labels distinguish the real gate
+choices without changing the Boolean wiring.
 
 Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
 <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The labelled two-input gate signature is
 defined here. -/
-abbrev signature (ι : Type*) : Signature := ⟨ι, fun _ => 2⟩
+abbrev signature (ι : Type*) : Signature := Cslib.Crypto.ProjectiveGarbling.binaryBasis ι
 
 /-- **Evaluation of a labeled binary gate.** The operation assigned to a label takes the values
 on pins zero and one, in that order, in an arbitrary carrier.
