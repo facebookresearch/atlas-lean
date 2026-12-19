@@ -39,7 +39,7 @@ Formalize the term count for a chosen numerator and denominator independently of
 
 - [A degree bound from the number of nonconstant terms in a composite polynomial](https://github.com/facebookresearch/atlas-lean/blob/cd7515db4b7edc0dc1c3eae71a6fd888f209a665/graph/roadmap/Algebra/polynomials/squares-of-sparse-polynomials/degree-bounds-for-sparse-polynomial-compositions/degree-bound.md) counts positive exponents of a polynomial, rather than terms in a rational presentation.
 - [Term bounds and finite families for sparse polynomial compositions](https://github.com/facebookresearch/atlas-lean/blob/6582c277a088d4e0ae4707af5f2382cbb24837fc/graph/roadmap/Algebra/polynomials/squares-of-sparse-polynomials/finite-families-of-sparse-compositions/parametrizing-decompositions.md) treats the size and parametrization of polynomial decompositions.
-- [Sparsity of polynomial roots of monic equations](https://github.com/facebookresearch/atlas-lean/blob/2570cd13e07e469c9b288d93c5813bbd08e0990e/graph/roadmap/Algebra/polynomials/squares-of-sparse-polynomials/sparsity-of-polynomial-roots-of-monic-equations.md) bounds the number of terms of a polynomial root, not the degree of an outer rational map.
+- [Sparsity of polynomial roots of monic equations](../term-bound-for-roots-of-monic-equations.md) bounds the number of terms of a polynomial root, not the degree of an outer rational map.
 
 ## Sources
 
