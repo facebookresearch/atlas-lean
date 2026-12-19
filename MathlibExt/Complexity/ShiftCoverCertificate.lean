@@ -107,13 +107,12 @@ theorem cover_gap (S : Finset G) (k : ℕ) :
 Let $n>0$, $k=\lfloor m/n\rfloor+1$ and $k<2^n$. For a set $S$ of $m$-bit strings, a list
 of $k$ XOR offsets can cover the cube if the complement has relative size at most $2^{-n}$.
 No such list exists if $S$ itself has relative size at most $2^{-n}$. The integer conditions
-multiply through by $2^{m+n}$, so they also make sense for $m<n$. The small-set side uses the
-strict inequality on $k$; the large-set side only needs $nk>m$.
+multiply through by $2^{m+n}$, so they also make sense for $m<n$.
 
 Source: Arora and Barak, 8 January 2007 draft, Claims 1–2 in the proof of Theorem 7.18,
 pp. 127–128, <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft writes
 $k=m/n+1$ for polynomially many random bits $m$, with density gap $2^{-n}$. We give the rounded
-witness length and the strict finite-size condition needed for the sparse conclusion. -/
+witness length and the side condition $k<2^n$ used for the sparse conclusion. -/
 theorem binary_cover_gap (m n : ℕ) (hn : 0 < n) (hk : m / n + 1 < 2 ^ n)
     (S : Finset (Fin m → ZMod 2)) :
     (S.card * 2 ^ n ≤ 2 ^ m → ¬∃ u : Fin (m / n + 1) → (Fin m → ZMod 2), Covers S u) ∧
