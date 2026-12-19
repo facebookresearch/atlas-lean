@@ -39,7 +39,7 @@ abbrev Matching (n : ℕ) := {σ : Fin (2 * n) → Fin (2 * n) // IsLinearChordD
 nonempty: reversal pairs each of the `2*n` vertices with its opposite.
 
 Source: derived here. -/
-instance (n : ℕ) : Nonempty (Matching n) :=
+instance instNonemptyMatching (n : ℕ) : Nonempty (Matching n) :=
   ⟨⟨Fin.rev, fun i ↦ ⟨fun h ↦ by
     have he := congrArg Fin.val h
     change 2 * n - (i.val + 1) = i.val at he
@@ -62,8 +62,8 @@ def OccursAt {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (
 starts `i,j` among the `2*n` vertices, `OccursAt M π i j` is decidable.
 
 Source: derived here. -/
-instance {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p)) (i j : Fin (2 * n)) :
-    Decidable (OccursAt M π i j) := by
+instance instDecidableOccursAt {n p : ℕ} (M : Matching n) (π : Equiv.Perm (Fin p))
+    (i j : Fin (2 * n)) : Decidable (OccursAt M π i j) := by
   unfold OccursAt
   infer_instance
 
