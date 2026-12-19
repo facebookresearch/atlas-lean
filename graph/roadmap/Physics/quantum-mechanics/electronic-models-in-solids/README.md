@@ -11,3 +11,6 @@ Periodic-lattice electronic band models and localized-carrier hopping models, wi
 - [Topological band theory](topological-band-theory/README.md)
 - [BCS superconductivity and Ginzburg–Landau theory](superconductivity-bcs-and-ginzburg-landau/README.md)
 - [Optimal hop radius in Mott's three-dimensional hopping model](mott-variable-range-hopping.md)
+- [Regularity of frozen lattice sites](regularity-of-frozen-lattice-sites.md)
+- [Quantitative unique continuation with frozen Bernoulli sites](quantitative-unique-continuation-with-frozen-bernoulli-sites.md)
+- [Near-edge resolvent bound for the planar Anderson–Bernoulli model](planar-anderson-bernoulli-near-edge-resolvent-bound.md)

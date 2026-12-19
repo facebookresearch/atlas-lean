@@ -14,6 +14,19 @@ Ding and Smart prove that, for energies sufficiently close to the edge of the sp
 
 This page records a research direction and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Almost-sure existence of the planar Anderson operator](anderson-operator-exists-ae.md)
+- [Almost-sure spectrum of the planar Anderson operator](almost-sure-spectrum-of-the-planar-anderson-operator.md)
+
+## Proof depends on
+
+- [Near-edge resolvent bound for the planar Anderson–Bernoulli model](electronic-models-in-solids/planar-anderson-bernoulli-near-edge-resolvent-bound.md)
+
+## Expansion
+
+The linked resolvent estimate covers the lower spectral edge for the fair Bernoulli law at unit coupling. Its proof uses quantitative unique continuation that remains valid after conditioning on a regular set of frozen sites. Ding and Smart deduce almost-sure localization on the lower-edge interval from the resolvent estimate (§1.3, proof of Theorem 1.1). This establishes the edge case, not the all-spectrum claim: the roadmap still needs a proof covering energies outside that interval for the chosen law, coupling, and notion of localization.
+
 ## Sources
 
 - J. Ding and C. K. Smart, "Anderson localization at the bottom of the spectrum for the two-dimensional Anderson–Bernoulli model", preprint (2018), abstract. <https://arxiv.org/abs/1809.09041>
