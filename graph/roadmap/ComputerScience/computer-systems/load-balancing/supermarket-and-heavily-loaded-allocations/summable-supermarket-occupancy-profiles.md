@@ -28,7 +28,7 @@ $\|u\|_{1,w}=\sum_{i\ge1}w_i|u_i|$ is finite.
 
 - [Supermarket queueing model SQ(d) and mean-field tail ODEs](supermarket-queueing-model-sq-d.md)
 - [Real sequences](../../../../Analysis/sequences-and-series/limits-of-real-sequences/real-sequence.md)
-- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../Analysis/sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Sources
 

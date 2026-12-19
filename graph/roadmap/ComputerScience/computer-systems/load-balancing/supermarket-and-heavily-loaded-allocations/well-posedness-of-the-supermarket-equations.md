@@ -27,7 +27,7 @@ The initial profile need not have finite support.
 Supply the Picard argument on the profile space. In particular, justify existence
 within $Y$: a solution must preserve the order and bounds on the coordinates and
 remain summable on every finite interval. The hypothesis in
-[Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
+[Global existence and uniqueness for globally Lipschitz ODEs](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md)
 concerns a field on the entire Banach space, not just on $Y$.
 
 ## Sources
