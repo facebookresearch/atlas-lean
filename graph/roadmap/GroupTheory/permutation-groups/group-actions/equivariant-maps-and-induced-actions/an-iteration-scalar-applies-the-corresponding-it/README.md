@@ -1,6 +1,6 @@
 # An iteration scalar applies the corresponding iterate
 
-Fix a function $f:X\to X$. For each natural number $n$, applying the scalar represented by $n$ to a point $x\in X$ gives the $n$-fold iterate of $f$ at $x$. For $n=0$ the point stays fixed.
+Let $X$ be a set, let $f:X\to X$, and write $[n]$ for the iteration scalar labelled by $n\in\mathbb N$. For each $x\in X$, $[n]\cdot x$ is the result of applying $f$ to $x$ exactly $n$ times. In particular, $[0]\cdot x=x$.
 
 ## Idea
 
