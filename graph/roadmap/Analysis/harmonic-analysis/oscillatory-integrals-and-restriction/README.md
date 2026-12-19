@@ -20,6 +20,10 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
 - [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+- [Thickened-surface formulation of multilinear restriction](thickened-surface-multilinear-restriction.md)
+- [Finite-measure formulation of multilinear Kakeya](finite-measure-multilinear-kakeya.md)
+- [Small-ball averaging of multilinear restriction](small-ball-averaging-multilinear-restriction.md)
+- [Local Fourier energy bound for a single restriction cap](restriction-cap-local-fourier-energy.md)
 
 ## Sources
 
