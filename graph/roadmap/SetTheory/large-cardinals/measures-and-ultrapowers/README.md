@@ -15,3 +15,4 @@ A [measurable cardinal](../measurable-cardinal.md) $\kappa$ carries normal measu
 
 - [Martin's analytic determinacy theorem](../../determinacy/borel-and-analytic-determinacy/determined-of-analytic-set-of-is-measura.md): if there is a measurable cardinal, every analytic set of reals is determined.
 - [Weakly compact cardinals](../weak-compactness/README.md): measurable cardinals are weakly compact.
+- [A nontrivial elementary embedding of the universe has a critical point](elementary-embedding-of-the-universe-critical-point.md)

@@ -17,10 +17,14 @@ Statements 2 and 5 quantify over classes. In ZFC they are schemes about definabl
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [A nontrivial elementary embedding of the universe has a critical point](elementary-embedding-of-the-universe-critical-point.md)
 
 ## Expansion
 
+
 A good expansion has pages for: ultrafilters and the ultrapower relations $=^*$ and $\in^*$ on functions with domain $S$; Łoś's theorem as a scheme; well-foundedness, set-likeness and extensionality of $\in^*$ and the Mostowski collapse, with a page for the collapse itself if none exists; the elementarity of $j_U$ and the facts about its critical point; Scott's theorem, which needs a page for the constructible universe $L$ and the minimality of $L$ among inner models; and the embedding characterization in a stated class-theoretic framework. Łoś's theorem holds for every ultrafilter and well-foundedness for every countably complete one (Schlicht, Lemmas 1.1.10 and 1.1.11). The characterization of measurability by a [normal measure](normal-ultrafilter.md) connects with the ultrapower through the identity function on $\kappa$, which for a normal $U$ has $<_U$-rank $\kappa$ (Koepke, Lemma 178) and so represents $\kappa$.
+
+For the embedding-to-measure direction, [critical-point existence](elementary-embedding-of-the-universe-critical-point.md) supplies the least ordinal moved by a nontrivial elementary embedding of the universe. The construction of the measure from that critical point, the ultrapower construction and its critical-point calculation, and the proof of Scott's theorem remain separate steps.
 
 ## Sources
 
