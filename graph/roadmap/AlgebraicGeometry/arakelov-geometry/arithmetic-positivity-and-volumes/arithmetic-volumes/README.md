@@ -17,3 +17,5 @@ comparison of small sections with lattices attached to coordinate rings.
 - [Small sections and lattices of homogeneous coordinate rings](small-sections-and-coordinate-lattices.md)
 - [Lower bound for small-section counts in the smooth case](smooth-case-small-section-count-lower-bound.md)
 - [Moriwaki's arithmetic Nakai–Moishezon criterion](moriwaki-arithmetic-nakai-moishezon-criterion.md)
+- [Normalized curvature volume form](normalized-curvature-volume-form.md)
+- [Distortion function of a hermitian line bundle](distortion-function-of-a-hermitian-line-bundle.md)
