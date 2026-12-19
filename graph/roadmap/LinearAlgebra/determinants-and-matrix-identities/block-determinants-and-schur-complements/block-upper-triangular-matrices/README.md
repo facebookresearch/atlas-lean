@@ -4,7 +4,7 @@ Given a square matrix with zero entries available and a function assigning its i
 
 ## Idea
 
-Indices with the same block label can interact freely. It is only crossing from a lower column block to a higher row block that forces a zero.
+For ordinary ordered block labels, indices with the same label can interact freely. It is only crossing from a lower column block to a higher row block that forces a zero.
 
 ## Statements
 
