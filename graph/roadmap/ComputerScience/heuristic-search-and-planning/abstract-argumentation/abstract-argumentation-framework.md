@@ -7,7 +7,8 @@ An abstract argumentation framework forgets what arguments say and keeps only wh
 - $S$ is *conflict-free* if no $A,B\in S$ satisfy $A$ attacks $B$;
 - an argument $A$ is *acceptable with respect to* $S$ if every argument attacking $A$ is attacked by $S$;
 - $S$ is *admissible* if it is conflict-free and every member of $S$ is acceptable with respect to $S$;
-- a *preferred extension* is an admissible set that is maximal with respect to set inclusion.
+- a *preferred extension* is an admissible set that is maximal with respect to set inclusion;
+- a conflict-free set $S$ is a *stable extension* if it attacks every argument that does not belong to $S$.
 
 The empty set is always admissible.
 
@@ -29,4 +30,4 @@ None.
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2, Definition 2 (argumentation framework), Remark 4 (a set attacks an argument), Definition 5 (conflict-free), Definition 6 (acceptable, admissible), Definition 7 (preferred extension), Examples 3, 8 and 9, the self-attacking framework in the proof of Lemma 15, and Definition 27 (finitary frameworks, p. 330).
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2, Definition 2 (argumentation framework), Remark 4 (a set attacks an argument), Definition 5 (conflict-free), Definition 6 (acceptable, admissible), Definition 7 (preferred extension), Definition 13 (stable extension), Examples 3, 8 and 9, the self-attacking framework in the proof of Lemma 15, and Definition 27 (finitary frameworks, p. 330).
