@@ -47,8 +47,7 @@ def firsts (r : V → Equiv.Perm (Fin (k + 1))) (a : Fin (k + 1)) : ℕ :=
 
 /-- **Directed head-to-head count.**
 For finite voters with strict complete rankings of $k+1$ candidates, count the voters placing
-$a$ above $b$. The reverse entry counts the other side when the candidates differ, and every
-diagonal entry is zero.
+$a$ above $b$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, §13.5, p. 220, gives the pairwise criteria used in
@@ -97,7 +96,7 @@ def Champion (r : V → Equiv.Perm (Fin (k + 1))) (a : Fin (k + 1)) : Prop :=
 /-- **Condorcet first, plurality otherwise.**
 For a finite electorate with complete strict ballots over $k+1$ candidates, select the
 strict Condorcet winner if one exists. Otherwise any candidate attaining the greatest
-first-place count may win. A strict plurality leader is thus the sole fallback selection.
+first-place count may win.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.7, p. 231, specifies the rule and asks for
