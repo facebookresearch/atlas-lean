@@ -98,9 +98,13 @@ $(2d-1)r^2\le1$. The formulation permits either sign of the real multiplier $r$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.36(b), p. 277, which asks for the affine contraction
-threshold under odd- and even-moment hypotheses. The criterion is proved here in integer
-moment form, allowing either sign of the multiplier. Independent relaxability of the
-hypotheses is not claimed. -/
+threshold under odd- and even-moment hypotheses. Its chapter notes attribute the exercise to
+M. Kauers, R. O'Donnell, L.-Y. Tan and Y. Zhou, *Hypercontractive inequalities via SOS, and
+the Frankl–Rödl graph*, arXiv 1212.5324, Section 3 (not read; unverified), which proves the
+sufficiency direction (Theorem 3.2) for $0\le r\le1/\sqrt{2d-1}$ under the same moment
+conditions. The statement also allows a negative multiplier $r$, and writes each even-moment
+bound multiplied by $\binom{2d}{2j}$. Independent relaxability of the hypotheses is not
+claimed. -/
 theorem even_affine_moment_certificate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (X : Ω → ℝ) (d : ℕ) (hd : 0 < d) (hX : MemLp X (2 * d : ℕ) μ)
     (m2 : ∫ ω, X ω ^ 2 ∂μ = 1) (odd : ∀ j < d, ∫ ω, X ω ^ (2 * j + 1) ∂μ = 0)
