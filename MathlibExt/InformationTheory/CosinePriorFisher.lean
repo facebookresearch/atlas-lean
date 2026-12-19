@@ -28,9 +28,9 @@ $J(h^2)=4\int_{-1}^1 h'(x)^2\,dx$, this is the source's squared-cosine minimum r
 such amplitudes; that identity is not formalized here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §29.2, (29.8), p. 579, and (29.13), p. 580; the amplitude form is derived
-here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, §29.2, (29.8), p. 578 (not read; unverified), and (29.13), p. 580,
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>. The lower bound is
+Wirtinger's inequality on $[-1,1]$ with zero endpoint values. -/
 public theorem cosine_prior_fisher :
     let ok := fun h g : ℝ → ℝ => (∀ x, HasDerivAt h (g x) x) ∧ Continuous g ∧
       h (-1) = 0 ∧ h 1 = 0 ∧ (∫ x in (-1 : ℝ)..1, h x ^ 2) = 1
