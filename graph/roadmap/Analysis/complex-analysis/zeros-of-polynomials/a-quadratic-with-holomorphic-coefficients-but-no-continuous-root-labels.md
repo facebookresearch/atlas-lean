@@ -12,8 +12,8 @@ Nevertheless the two coefficient functions obtained from these labels are holomo
 
 ## Proof depends on
 
-- [Multiplication in polar form](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md): write $z=re^{it}$ with $r>0$. Squaring $\sqrt r e^{it/2}$ gives $z$, and factoring $w^2-z$ gives the opposite pair. Their sum and product yield the stated coefficients.
-- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): independent verification: for a proposed continuous label $a$, the function $t\mapsto a(e^{it})e^{-it/2}$ has square $1$ on $[0,2\pi]$. Its values are real, so the intermediate value theorem forces it to be constant. Its endpoint values are opposites, since the parameter returns to $1$ but $e^{-it/2}$ changes sign.
+- [Multiplication in polar form](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/multiplication-in-polar-form.md): write $z=re^{it}$ with $r>0$. Squaring $\sqrt r e^{it/2}$ gives $z$, and factoring $w^2-z$ gives the opposite pair. Their sum and product yield the stated coefficients.
+- [Intermediate value theorem](../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): independent verification: for a proposed continuous label $a$, the function $t\mapsto a(e^{it})e^{-it/2}$ has square $1$ on $[0,2\pi]$. Its values are real, so the intermediate value theorem forces it to be constant. Its endpoint values are opposites, since the parameter returns to $1$ but $e^{-it/2}$ changes sign.
 
 ## Related topics
 
