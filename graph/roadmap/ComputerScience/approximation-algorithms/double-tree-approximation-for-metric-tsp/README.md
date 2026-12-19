@@ -46,3 +46,8 @@
 - [The tour from Prim's tree is a tour](prim-tsptour-is-tour.md)
 - [Edge sums over a parent tree](sum-edge-finset-eq.md)
 - [APPROX-TSP-TOUR with Prim's tree is a 2-approximation](prim-tsptour-two-approx.md)
+
+## Planned results
+
+- [Arora–Mitchell theorem: polynomial-time approximation scheme for Euclidean TSP](arora-mitchell-euclidean-tsp-ptas.md)
+- [Svensson–Tarnawski–Végh theorem: constant-factor approximation for Asymmetric TSP](svensson-tarnawski-vegh-asymmetric-tsp.md)

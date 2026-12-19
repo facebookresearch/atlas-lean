@@ -9,3 +9,4 @@
 - [Valid](valid.md)
 - [Run With Queue](run-with-queue.md)
 - [Run](run.md)
+- [Thorup's theorem: deterministic linear-time single-source shortest paths in undirected graphs](thorup-linear-undirected-sssp.md)

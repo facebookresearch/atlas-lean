@@ -13,3 +13,4 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [Every finite integral domain is a field](finite-integral-domain-field.md)
 - [The Galois field with pⁿ elements](finite-field-existence.md)
 - [Fermat-type power identities in finite fields and their products](pow-card-sub-one/README.md)
+- [Factoring polynomials over finite fields](factoring-polynomials-over-finite-fields/README.md)

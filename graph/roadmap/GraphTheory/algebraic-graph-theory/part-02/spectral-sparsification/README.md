@@ -9,6 +9,7 @@ A graph $H$ is a spectral approximation of $G$ when $L_G \preceq L_H \preceq \ka
 - [Is Spectral Approximation iff pos Semidef](is-spectral-approximation-iff-pos-semide.md)
 - [Batson–Spielman–Srivastava, vector form](exists-sparse-reweighting.md)
 - [Twice-Ramanujan sparsifiers](exists-twice-ramanujan-sparsifier.md)
+- [Spielman–Teng theorem: nearly-linear time solver for graph Laplacian linear systems](spielman-teng-laplacian-solver.md)
 
 ## Related topics
 
