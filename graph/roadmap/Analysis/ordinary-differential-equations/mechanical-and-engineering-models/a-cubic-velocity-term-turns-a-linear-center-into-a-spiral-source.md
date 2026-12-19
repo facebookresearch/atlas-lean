@@ -24,10 +24,12 @@ and eigenvalues $i$ and $-i$. The nonconstant linearized trajectories are circle
 ## Proof depends on
 
 - [Entries of the Jacobian matrix are partial derivatives](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply.md): differentiating the cubic term gives the lower-right entry $3y^2$; the trace vanishes at the origin and the determinant is one.
+- [Squared distance is nondecreasing for the cubic velocity oscillator](squared-distance-is-nondecreasing-for-the-cubic-velocity-oscillator.md)
 
 ## Expansion
 
-Attach the radial monotonicity argument for the nonlinear system, posed as an exercise in Exercise 8.2.5, p. 363.
+
+The squared-distance lemma establishes radial nondecrease. To complete the spiral-source argument, rule out constant radius on any time interval of a nonstationary trajectory, establish local winding, and prove that trajectories starting arbitrarily close to the origin leave a fixed neighborhood.
 
 ## Sources
 
