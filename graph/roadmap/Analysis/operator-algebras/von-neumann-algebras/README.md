@@ -15,3 +15,6 @@ Strong-operator closures, commutants and the bicommutant theorem, Kaplansky dens
 - [The isomorphism problem for free group factors](isomorphism-of-free-group-factors/README.md)
 - [The bidual of the bounded operators on a Hilbert space](operator-bidual/README.md)
 - [Bicommutant theorem in strong topology](strong-closure-eq-bicommutant.md)
+- [Bounded Hochschild cohomology with self coefficients](bounded-hochschild-cohomology-with-self-coefficients.md)
+- [Joint tracial continuity of scalar matrix coefficients of separately normal multilinear maps](joint-tracial-continuity-of-multilinear-matrix-coefficients.md)
+- [Vanishing of bounded Hochschild cohomology for property Γ factors](property-gamma-bounded-hochschild-vanishing.md)
