@@ -10,3 +10,6 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Le Gall's Brownian snake construction of super-Brownian motion](le-gall-brownian-snake.md)
 - [Norris's hydrodynamic limit of the stochastic coalescent](norris-stochastic-coalescent-hydrodynamic-limit.md)
 - [Super-Brownian motion as the scaling limit of branching Brownian particle systems](super-brownian-motion-scaling-limit.md)
+- [Distinct-particle pair measure for the stochastic coalescent](coalescent-distinct-particle-pair-measure.md)
+- [Monotone coupling of Norris's truncated coalescents](norris-truncated-coalescent-coupling.md)
+- [Drift and quadratic variation of the truncated coalescent](norris-truncated-coalescent-martingale.md)
