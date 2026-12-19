@@ -97,6 +97,7 @@ theorem fourFunctorQuotient_not_injective :
   intro hi
   have hz : twoPoint = 0 := by
     apply hi
+    dsimp only
     rw [twoPoint_comp_four, Limits.zero_comp]
   exact twoPoint_ne_zero hz
 
