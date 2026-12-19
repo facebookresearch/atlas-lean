@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # A unique pooled menu calibration with a fixed outside option
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.4, Definition 3.29, p. 71. Vadhan defines samplers on a finite uniform seed space. Existence and uniqueness for pooled menu frequencies and a common outside option are local. -/
+Source: derived here. -/
 
 namespace PooledMenuOutsideFitTest
 open Finset

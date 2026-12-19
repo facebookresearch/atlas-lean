@@ -16,9 +16,7 @@ import Mathlib.Tactic
 /-!
 # A unique pooled menu calibration with a fixed outside option
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan defines samplers on a finite uniform seed space. Existence
-and uniqueness for pooled menu frequencies and a common outside option are local.
+Source: derived here.
 -/
 
 @[expose] public section
@@ -28,19 +26,20 @@ open Finset Real Set Filter
 
 private noncomputable def den {I : Type*} (S : Finset I) (x : I → ℝ) := 1+∑ i∈S,exp (x i)
 
-/-- **Pooled menu counts have a unique common set of positive choice weights.**
-Each menu has observed positive mass on every listed item and on a further outside
-option common to all menus. Every item occurs somewhere. Retain the menu totals and
-pooled counts of each item, not the table of menu-specific counts. There is exactly one
-positive vector of item weights, with outside weight one, whose choices proportional to
-weight within the offered menu reproduce these pooled counts. The original conditional
-preferences need not be proportional or even consistent between two overlapping menus.
-Menus can be disjoint on the ordinary items. No constraint is imposed on a supplied
-count at a cell outside its menu, since such cells do not enter either total.
+-- The menu-specific conditional preferences need not be proportional, or even consistent
+-- between two overlapping menus, and menus can be disjoint on the ordinary items.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29, p. 71. Vadhan models sampling using finite seeds. Existence and
-uniqueness for pooled menu frequencies with a common outside option are derived here. -/
+/-- **Pooled menu counts have a unique common set of positive choice weights.**
+There are finitely many items and finitely many menus; each menu $j$ offers a finite set
+$S_j$ of items and an outside option common to all menus, and every item lies in some menu.
+Each menu has a positive count $w_{j,i}$ on every item $i\in S_j$ and a positive outside count
+$a_j$; counts at items outside $S_j$ enter neither total. Let $M_j=a_j+\sum_{i\in S_j}w_{j,i}$
+be the total of menu $j$ and $T_i=\sum_{j:\,i\in S_j}w_{j,i}$ the pooled count of item $i$.
+There is exactly one vector $r$ of item weights with every $r_i>0$ such that, for every item
+$i$, $\sum_{j:\,i\in S_j}M_j\,r_i/(1+\sum_{k\in S_j}r_k)=T_i$; that is, choosing within each
+offered menu in proportion to weight, with outside weight one, reproduces the pooled counts.
+
+Source: derived here. -/
 theorem fit {I J : Type*} [Finite I] [Fintype J] [DecidableEq I] (S : J → Finset I)
     (w : J → I → ℝ) (a : J → ℝ) (active : ∀ j i, i ∈ S j → 0 < w j i)
     (outside : ∀ j, 0 < a j) (cover : ∀ i, ∃ j, i ∈ S j) :
