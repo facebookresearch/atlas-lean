@@ -14,11 +14,13 @@ Let $U(X) = \sum_{i=0}^m a_i u_i(X)$, $V(X) = \sum_{i=0}^m a_i v_i(X)$, and $W(X
 
 - [Quadratic arithmetic programs (QAP)](quadratic-arithmetic-program.md)
 - [Rank-1 constraint systems](../../relaxed-r1cs-folding-schemes/rank-one-constraint-system.md)
+- [Satisfying pair](../../relaxed-r1cs-folding-schemes/is-satisfying.md)
 
 ## Proof depends on
 
 - [Quadratic arithmetic programs (QAP)](quadratic-arithmetic-program.md)
 - [Rank-1 constraint systems](../../relaxed-r1cs-folding-schemes/rank-one-constraint-system.md)
+- [Satisfying pair](../../relaxed-r1cs-folding-schemes/is-satisfying.md)
 
 ## Sources
 
