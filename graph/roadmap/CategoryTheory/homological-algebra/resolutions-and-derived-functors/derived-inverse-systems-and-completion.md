@@ -45,6 +45,20 @@ Construct natural comparisons under coefficient and indexing functors. Relate co
 maps to actual compatible sections and state when homology commutes with a limit; ordinary
 limit existence does not establish exactness.
 
+### Finite-window image and kernel towers
+
+For a filtered complex and fixed degree, retain its original finite-window homology maps
+to the first filtration grade. Form their actual image objects and the kernels of the
+maps onto those images. Apply the native limit and right-derived-limit sequence to this
+short exact sequence of inverse systems under its stated existence and product hypotheses.
+The connecting map records the obstruction to choosing compatible representatives.
+
+Compare the literal total-cohomology reader with those same finite-window projections.
+A useful lifting criterion proves that its connecting obstruction vanishes on the
+relevant classes. The kernel tower used by this criterion must be identified; a degree-tail
+tower or the pre-coefficient augmentation cokernels cannot silently replace it. Exact
+countable products and a Milnor comparison retain their respective assumptions.
+
 ## Depends on
 
 - [The derived category](../homotopy-and-derived-categories/derived-category.md)
@@ -58,6 +72,14 @@ limit existence does not establish exactness.
 - [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
 - [The ordinary limit universal property](../../limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
+## Publication supplement
+
+15 December 2026. Public source for [native infinity restart](https://github.com/facebookresearch/atlas-lean/pull/54713)
+and [countable-diagram exact target transport](https://github.com/facebookresearch/atlas-lean/pull/54731)
+provides comparison support. Native validation is pending. The actual finite-window
+kernel tower and its compatible-representative connecting obstruction remain distinct
+from finite-start invariance and its preserved infinity quotient.
+
 ## Sources
 
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Spectral Sequences” and “The Derived Category”.
@@ -67,3 +89,12 @@ limit existence does not establish exactness.
 - The Stacks Project, “Derived Completion” ([Tag 091N](https://stacks.math.columbia.edu/tag/091N)) and “Derived completion for Noetherian rings” ([Tag 0BKH](https://stacks.math.columbia.edu/tag/0BKH)), at revision `a04446e57ec1fbc252a871afcec7752fb2807b14`, for general-ring constructions and the hypotheses of the derived-quotient comparison.
 - Jan-Erik Roos, [*Derived functors of inverse limits revisited*](https://doi.org/10.1112/S0024610705022416), Journal of the London Mathematical Society, 2006.
 - Aldridge K. Bousfield and Daniel M. Kan, *Homotopy Limits, Completions and Localizations*, Springer, 1972, [“Homotopy inverse limits”](https://doi.org/10.1007/978-3-540-38117-4_11).
+
+
+## Further public source, 15 December 2026
+
+[Single-complex cycles, adjunctions and local limit APIs](https://github.com/facebookresearch/atlas-lean/pull/54807)
+and the [seventeen-module homological algebra source batch](https://github.com/facebookresearch/atlas-lean/pull/54760)
+provide further comparison interfaces. Native validation is pending. The original
+inverse-system target and compatible lifting conditions in this milestone remain
+explicit requirements.

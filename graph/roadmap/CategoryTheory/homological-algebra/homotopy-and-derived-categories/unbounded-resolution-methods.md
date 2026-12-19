@@ -33,6 +33,20 @@ functors. For composition comparisons, state the acyclicity or model-preservatio
 conditions needed to compute a composite by successive derivation. Begin with module
 categories, then distinguish which arguments extend to other abelian categories.
 
+### Original-resolution and Cartan–Eilenberg comparisons
+
+Keep a specified injective, projective or Cartan–Eilenberg resolution in the computation
+statement. Compare through its original augmentation and chain maps; identify the row
+homology resolutions and the same signed totalization when a bicomplex is used.
+A quasi-isomorphism to a chosen replacement does not make the original terms injective,
+and an objectwise resolution does not establish an unbounded K-property.
+
+Develop coefficient naturality of the original model readers before comparing their
+cohomology. For unrestricted integer-indexed Cartan–Eilenberg totals, separate the
+original-category augmentation comparison, the mapped page identification and the
+compatible cycle-image lifting needed for convergence. Each has its own hypotheses
+and original maps.
+
 ## Depends on
 
 - [The derived category](derived-category.md)
@@ -43,9 +57,26 @@ categories, then distinguish which arguments extend to other abelian categories.
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
 - [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
+## Publication supplement
+
+15 December 2026. The public [supplied resolution model and Ext-action source](https://github.com/facebookresearch/atlas-lean/pull/54727)
+retains actual projective resolutions, augmentations and resolution-map homotopies.
+Native validation is pending. Unbounded K-model existence and the original
+Cartan–Eilenberg convergence argument retain their separate hypotheses and proof obligations.
+
 ## Sources
 
 - Nicolas Spaltenstein, [*Resolutions of unbounded complexes*](https://www.numdam.org/item/CM_1988__65_2_121_0/), Compositio Mathematica, 1988.
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “The Derived Category”.
 - Sergei I. Gelfand and Yuri I. Manin, *Methods of Homological Algebra*, second edition, Springer, 2003, [Introduction to Homotopic Algebra](https://doi.org/10.1007/978-3-662-12492-5_5).
 - The Stacks Project, *Derived Categories*, “K-injective complexes” ([Tag 070G](https://stacks.math.columbia.edu/tag/070G)), at revision `a04446e57ec1fbc252a871afcec7752fb2807b14`.
+
+
+## Further public source, 15 December 2026
+
+[All-integer Cartan–Eilenberg horseshoe data](https://github.com/facebookresearch/atlas-lean/pull/54802)
+provides resolution rows and augmentation maps. [Specified injective-model
+comparisons](https://github.com/facebookresearch/atlas-lean/pull/54795) and [single-complex
+cycles and adjunctions](https://github.com/facebookresearch/atlas-lean/pull/54807) supply
+additional model readers. Native validation is pending; these source batches do not
+discharge the unrestricted convergence or ordinary Postnikov abutment requirements.
