@@ -15,7 +15,7 @@ For a ring map $A\to B$, testing flatness of $B$ over $A$ and testing flatness o
 
 ## The multiplication condition on its own
 
-- [Flatness of the multiplication map after base change](flat-multiplication-after-base-change.md)
+- [Flatness of the multiplication map after base change](flatness-of-the-base-changed-multiplication.md)
 - [Flatness of the multiplication map for a tower of rings](flat-multiplication-in-a-tower.md)
 
 

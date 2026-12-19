@@ -11,3 +11,5 @@
 - [Base Change Augmentation eq equiv Fun](base-change-augmentation-eq-equiv-fun.md)
 - [Ker base Change Augmentation](ker-base-change-augmentation.md)
 - [Ker base Change Augmentation pow eq bot](ker-base-change-augmentation-pow-eq-bot.md)
+- [Cancelling an intermediate scalar extension in a tensor product of algebras](cancel-tensor-base-change.md)
+- [Reassociating tensor products of algebras over two scalar rings](reassociate-algebra-tensors.md)

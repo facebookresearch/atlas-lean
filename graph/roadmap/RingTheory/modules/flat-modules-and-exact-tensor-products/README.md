@@ -15,6 +15,12 @@
 - [Flatness after restriction of scalars](flatness-after-restricting-scalars.md)
 - [Faithful flatness after restriction of scalars](faithful-flatness-after-restricting-scalars.md)
 
+## Flat ring maps
+
+- [Flatness of a ring homomorphism](flat-ring-homomorphism.md)
+- [Tensoring a flat algebra map on the left](tensoring-a-flat-map-on-the-left.md)
+- [Flatness under precomposition by a bijective ring map](precomposition-by-a-ring-isomorphism.md)
+
 ## Further flatness results
 
 - [Fibrewise criterion of flatness for algebras](flat-of-flat-of-flat-fiber.md)
