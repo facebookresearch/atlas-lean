@@ -25,4 +25,5 @@ Green’s identities relate the Laplacian inside a region to normal derivatives 
 - [Boundary gradient of the Green function of the unit ball](boundary-gradient-of-the-unit-ball-green-function.md)
 - [Poisson extension of continuous data on a Euclidean ball](poisson-extension-on-a-ball.md)
 - [Divergence theorem in dimension one](divergence-theorem-in-dimension-one.md)
+- [Spherical averages converge to the center value](shrinking-sphere-average-limit.md)
 - [Neumann Green correction on a bounded domain](neumann-green-correction-on-a-bounded-domain/README.md)
