@@ -21,6 +21,9 @@ The reducedness requirement is part of the second condition; no Noetherian hypot
 
 ## Proof depends on
 
+- [Idempotent generators of finitely generated ideals](../pure-ideals-and-finitely-generated-idempotent-id/idempotent-generator.md)
+- [A pure ideal equals its square](../pure-ideals-and-finitely-generated-idempotent-id/square-of-a-pure-ideal.md)
+- [Idempotents and clopen subsets of the prime spectrum](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotents-and-clopen-subsets.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
 - [Ideal tests for absolute flatness](ideal-tests.md)
 - [Elementwise criterion for pure ideals](../pure-ideals-and-finitely-generated-idempotent-id/pure-iff-forall-exists-eq-mul.md)
@@ -35,7 +38,11 @@ The reducedness requirement is part of the second condition; no Noetherian hypot
 
 ## Expansion
 
-The forward direction of Stacks 092F uses the [idempotent-generator criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/IdempotentFG.lean#L20 "Ideal.isIdempotentElem_iff_of_fg") for finitely generated ideals, [An idempotent $e$ splits the spectrum as $D(e)\amalg D(1-e)$ (Stacks, Tag 00EC, revision 58aa52616ac4dd2abbe09658e4f090f126371076)](https://stacks.math.columbia.edu/tag/00EC), and the [criterion relating closed standard opens to maximality of every prime](https://stacks.math.columbia.edu/tag/04MG). The reverse direction uses [flatness of free modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/Basic.lean#L232 "Module.Flat.of_free") over each field localization, followed by the localization test.
+- Prove that if every $R$-module is flat, then every principal ideal $(f)$ of $R$ equals $(e)$ for an idempotent $e$ (The Stacks Project, Tag 092F, proof of (1) ⇒ (3)).
+- Prove that if every $R$-module is flat, then every standard open $D(f)$ of $\operatorname{Spec}R$ is both open and closed (The Stacks Project, Tag 092F, proof of (1) ⇒ (3), and Tag 00EC).
+- Prove that if every standard open of $\operatorname{Spec}R$ is closed, then every prime ideal of $R$ is maximal (The Stacks Project, Tag 04MG).
+- Prove that a nilpotent $f$ with $(f)=(e)$ for an idempotent $e$ is $0$ (The Stacks Project, Tag 092F, proof of (1) ⇒ (3)).
+- Prove that if every local ring of $R$ at a prime is a field, then every $R$-module is flat (The Stacks Project, Tag 092F, proof of (4) ⇒ (2), and Tag 00HT).
 
 ## Sources
 
