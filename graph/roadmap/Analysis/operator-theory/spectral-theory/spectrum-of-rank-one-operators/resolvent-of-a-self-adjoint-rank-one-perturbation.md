@@ -9,10 +9,11 @@ Here a resolvent is a bounded inverse on $H$ of the shifted operator from its do
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the domain of the original operator is retained when adding this everywhere-defined bounded term.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent sets $\rho(A)$ and $\rho(A_\alpha)$.
 
 ## Proof depends on
 
-- [Square of the operator $x \mapsto f(x)\,y$](smul-right-mul-self.md): let $Qh=\langle\psi,Rh\rangle\psi$, so $Q^2=\langle\psi,R\psi\rangle Q$. On $D(A)$ factor $A_\alpha-zI=(I+\alpha Q)(A-zI)$. If $d\ne0$, multiplication on either side shows $(I+\alpha Q)^{-1}=I-\alpha Q/d$. Applying $R$ after this inverse gives the formula and puts its output in $D(A)$. If $d=0$, then $\psi\ne0$ and $(I+\alpha Q)\psi=0$, so $(A_\alpha-zI)R\psi=0$ with $R\psi\ne0$.
+- [Square of the operator $x \mapsto f(x)\,y$](smul-right-mul-self.md)
 
 ## Related topics
 
@@ -20,4 +21,4 @@ Here a resolvent is a bounded inverse on $H$ of the shifted operator from its do
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Problem 6.4, p. 160. Computing the perturbed resolvent is posed as an exercise in that problem, whose hint is the inverse of an identity plus a rank-one map. The unperturbed resolvent convention is (2.69)–(2.71), p. 83.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=172), AMS Graduate Studies in Mathematics 157 (2014), §6.1, Problem 6.4, p. 160, for the rank-one perturbation $A+\alpha\langle\psi,\cdot\rangle\psi$, whose resolvent the book poses as an exercise; (2.69)–(2.71), p. 83, for the resolvent convention. The main result is derived here.
