@@ -57,8 +57,9 @@ theorem coarsened_label_agreement_spectrum {n : ℕ} {A B : Type*} [Fintype A]
   have gain : coarse-same=𝔼 x,∑ y,K x y*(if f x≠f y ∧ q (f x)=q (f y) then (1:ℝ) else 0) := by
     dsimp only [coarse,same]; rw [← expect_sub_distrib]; apply expect_congr rfl; intro x _
     rw [← sum_sub_distrib]; apply sum_congr rfl; intro y _; by_cases e : f x=f y <;> simp [e]
-  refine ⟨gain,sub_nonneg.mp ?_⟩; rw [gain]; apply expect_nonneg; intro x _; apply sum_nonneg
-  intro y _; apply mul_nonneg _ (by split_ifs <;> norm_num); apply prod_nonneg; intro i _
-  rcases abs_le.mp hr with ⟨l,u⟩; cases a : x i <;> cases b : y i <;> simp [cubeVal] <;> linarith
+  refine ⟨gain,sub_nonneg.mp ?_⟩; rw [gain]; apply expect_nonneg; intro x _
+  -- For fixed `x` the inner sum is the noise operator applied to an indicator of `y`.
+  exact boolNoiseOp_nonneg hr (f := fun y => if f x≠f y ∧ q (f x)=q (f y) then (1:ℝ) else 0)
+    (fun y => by split_ifs <;> norm_num) x
 
 end BooleanCube
