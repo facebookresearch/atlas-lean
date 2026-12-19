@@ -26,10 +26,8 @@ private theorem wrap (b : Bool) (n : Nat) : b :: (block (!b) n ++ [!b]) = block 
 /-- **The wrapping production of one variable.**
 Variable $b$ produces a terminal $b$, the opposite variable and the opposite terminal.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.3.2, Lemma 5.4, pp. 6–7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This is the
-nonempty alternative in each of the two rules. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.3.2, Lemma 5.4 and proof,
+pp. 6–7)][erickson2018models]. This is the nonempty alternative in each of the two rules. -/
 def rule (b : Bool) : ContextFreeRule Bool Bool :=
   ⟨b,[.terminal b,.nonterminal (!b),.terminal (!b)]⟩
 
@@ -37,10 +35,9 @@ def rule (b : Bool) : ContextFreeRule Bool Bool :=
 Choose the start variable by a bit. Each variable $b$ either erases or emits $b$, invokes
 the other variable, and emits the opposite bit. Both start choices use the same four rules.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.3.2, Lemma 5.4, pp. 6–7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. False denotes S and
-true denotes A in the displayed mutual grammar. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.3.2, Lemma 5.4 and proof,
+pp. 6–7)][erickson2018models]. False denotes S and true denotes A in the
+displayed mutual grammar. -/
 abbrev grammar (start : Bool) : ContextFreeGrammar Bool where
   NT := Bool
   initial := start
@@ -86,10 +83,9 @@ With start bit $b$, the derivable words are precisely repetitions of $b$ followe
 opposite. The repetition count is any natural number. Thus starting at S gives the star of
 01 and starting at A gives the star of 10.
 
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
-§5.3.2, Lemma 5.4, pp. 6–7,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The simultaneous
-characterization proves the lemma for both starting variables. -/
+Source: [J. Erickson, *Models of Computation* (Lecture 5, §5.3.2, Lemma 5.4 and proof,
+pp. 6–7)][erickson2018models]. The simultaneous characterization proves the lemma
+for both starting variables. -/
 theorem membership (b : Bool) (w : List Bool) : w ∈ (grammar b).language ↔
     ∃ n : Nat, w = (List.replicate n [b,!b]).flatten := by
   constructor
