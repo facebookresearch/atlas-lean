@@ -21,7 +21,7 @@ In particular, the canonical morphism $B \to BG$ classifies the trivial $G$-tors
 
 - [Equivalence of the group quotient stack with the stack of equivariant torsors](group-quotient-stack-and-torsor-description.md)
 - [Torsor](../../group-schemes/torsors-and-quotients/group-torsor-geometry/torsor.md)
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md)
 
 ## Sources
 

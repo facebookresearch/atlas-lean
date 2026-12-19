@@ -4,7 +4,7 @@ Let $K$ be a number field with ring of integers $\mathcal{O}_K$. A **semi-stable
 $\mathcal{O}_K$ is a smooth commutative separated group scheme $\pi \colon \mathcal{A} \to
 \operatorname{Spec} \mathcal{O}_K$ of finite type such that the components of its fibres are
 extensions of abelian varieties by tori; the fibres need not be connected. A
-[hermitian line bundle](../../../arakelov-geometry/arithmetic-variety.md) $\overline{\mathcal{L}}$
+[hermitian line bundle](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md) $\overline{\mathcal{L}}$
 on $\mathcal{A}$ is **cubist** if the $\mathbb{G}_m$-torsor defined by $\mathcal{L}$ carries a cubist
 structure in the sense of Moret-Bailly given by a section of $\mathcal{D}_3(\mathcal{L})$ of norm
 one: writing $p_I \colon \mathcal{A}^3 \to \mathcal{A}$, $(x_1, x_2, x_3) \mapsto \sum_{i \in I}
@@ -30,7 +30,7 @@ $$\lVert s \rVert_\sigma^2 = \int_{\mathcal{A}_\sigma(\mathbb{C})} \lVert s(x)
 $\mu$ the normalized Haar measure of $\mathcal{A}_\sigma(\mathbb{C})$. The Arakelov degree of a
 hermitian vector bundle $\overline{\mathcal{E}}$ on $\operatorname{Spec} \mathcal{O}_K$ is
 $\widehat{\deg}(\overline{\mathcal{E}}) = \widehat{\deg}(\det \overline{\mathcal{E}})$, the
-[arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-numbers.md) of its
+[arithmetic degree](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md) of its
 determinant with the induced metrics.
 
 Let $A$ be an [abelian variety](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) over $\overline{\mathbb{Q}}$, $L$ an ample
@@ -77,9 +77,9 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Depends on
 
-- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md),
+- [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-variety.md),
   for hermitian line and vector bundles
-- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-numbers.md),
+- [Arithmetic degree and arithmetic intersection numbers](../../../arakelov-geometry/arithmetic-intersection-theory/arithmetic-intersection-numbers.md),
   for the Arakelov degree on $\operatorname{Spec} \mathcal{O}_K$
 - [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties over $\overline{\mathbb{Q}}$
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for
