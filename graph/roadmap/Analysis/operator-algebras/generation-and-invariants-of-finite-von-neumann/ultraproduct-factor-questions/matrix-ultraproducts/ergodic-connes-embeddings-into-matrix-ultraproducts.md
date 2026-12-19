@@ -20,6 +20,7 @@ Here $N^\prime\cap\mathbb M^{\mathcal U}$ denotes the relative commutant $\pi(N)
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Ergodicity of a matrix-ultraproduct embedding](ergodicity-of-a-matrix-ultraproduct-embedding.md)
 
 ## Proof depends on
 
@@ -27,7 +28,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [ergodicity definition](ergodicity-of-a-matrix-ultraproduct-embedding.md) isolates the scalar relative-commutant condition for a chosen unital, normal, trace-preserving $*$-homomorphism. The [special linear group factor case](ergodic-embedding-of-the-special-linear-group-factor.md) uses the same embedding convention and records one positive case from the annotation to Problem 2, not a proof prerequisite. A formal statement of the general question still needs to fix the intended separability scope. The survey leaves the general existence question open.
 
 ## Sources
 
