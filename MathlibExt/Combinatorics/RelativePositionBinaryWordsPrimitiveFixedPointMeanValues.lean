@@ -515,6 +515,7 @@ in the order $a,b$. For every real $u>0$,
 $(p_b(n)-p_a(n))/n$ tends to $u-1/u$ if and only if $(u,1)^T$ is a right eigenvector of $M$.
 
 Source: M. Coons, C. Ramsey and N. Strungaru, *Relative Position in Binary Substitutions*,
+Journal of Integer Sequences 28 (2025), Article 25.1.5,
 [Lemma 32, (4), and Proposition 33, pp. 15–16](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=15),
 for the slope from the normalized Perron vector and the letter frequency from the slope,
 respectively. [Lemma 41, p. 20](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=20)
