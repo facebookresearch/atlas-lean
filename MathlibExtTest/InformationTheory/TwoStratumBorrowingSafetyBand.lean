@@ -14,7 +14,7 @@ import Mathlib.Tactic
 open InformationTheory
 
 -- At n=8 the permissible target coefficients end at 3/8 and 5/8. A target at 1/4
--- therefore forces *some* admissible pair above the homogeneous risk, for every blend.
+-- therefore forces *some* admissible pair above $1/(8n)=1/64$, for every blend.
 example (w : ℝ) :
     ∃ p∈Set.Icc (0:ℝ) 1,∃ q∈Set.Icc (0:ℝ) 1, |p-q|≤1/4 ∧
       1/64 < w^2/8*p*(1-p)+(1-w)^2/8*q*(1-q)+(w-1/4)^2*(p-q)^2 := by

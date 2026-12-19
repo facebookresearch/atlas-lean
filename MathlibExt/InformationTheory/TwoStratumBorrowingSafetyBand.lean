@@ -47,19 +47,20 @@ private theorem blend_worst {A B d : ℝ} (a : 0 ≤ A) (b : 0 ≤ B) (pos : 0 <
     have ct := mul_le_mul_of_nonneg_right (le_max_right 0 k) (sq_nonneg (p-q))
     linarith only [st,ct,mul_nonneg pos.le (sq_nonneg (q-1/2+A*(p-q)/(A+B)))]
 
-/-- **When can two-stratum borrowing meet the homogeneous Bernoulli risk floor?**
-Two independent strata each provide $n>0$ independent Bernoulli observations at rates $p,q$.
-The target puts weight $s\in[0,1]$ on the first rate and the rest on the second. Estimate it
-by the two sample means with first weight $w$. The formulas also allow real extrapolating
-weights $s,w$ outside the unit interval. Allow all rates with $|p-q|\le d$ for
-$0<d\le1/2$. Put $A=w^2/n$, $B=(1-w)^2/n$. The greatest mean squared error equals
-$(A+B)/4+d^2\max(0,(w-s)^2-AB/(A+B))$. A blend meets the best homogeneous worst-case risk
-$1/(8n)$ for this entire family exactly when it uses equal weights and
-$(1/2-s)^2\le1/(8n)$. The radius affects the excess loss but not this safety band.
+-- Reading (not proved in Lean here): for two independent samples of $n$ Bernoulli observations
+-- at rates $p,q$, the blend $w\bar X+(1-w)\bar Y$ of the sample means has mean squared error
+-- $R(p,q)$ for the target $sp+(1-s)q$ (variance plus squared bias). The value $1/(8n)$ is the
+-- worst-case risk of the pooled sample mean.
+/-- **Greatest value of a two-stratum blend score, and when it stays at most $1/(8n)$.**
+Let $n>0$ be a natural number, let $s,w$ be any real numbers, and let $0<d\le1/2$. Put
+$A=w^2/n$ and $B=(1-w)^2/n$, and for $p,q\in[0,1]$ let
+$R(p,q)=A\,p(1-p)+B\,q(1-q)+(w-s)^2(p-q)^2$. Over all such pairs with $|p-q|\le d$, the
+greatest value of $R$ is $(A+B)/4+d^2\max(0,(w-s)^2-AB/(A+B))$, and $R\le 1/(8n)$ on all of
+them exactly when $w=1/2$ and $(1/2-s)^2\le 1/(8n)$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, Exercise VI.7, p. 662, for estimating a Bernoulli parameter.
-Proved here: the sharp two-stratum risk envelope and the target band for safe equal pooling.
+16 August 2024, Exercise VI.7, pp. 662–663, for estimating a Bernoulli parameter.
+Proved here: the greatest value of the score and the band of targets $s$ for equal weights.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem two_stratum_borrowing_safety_band (n : ℕ) (num : 0 < n) (s w d : ℝ)
     (radius : d ∈ Set.Ioc (0 : ℝ) (1 / 2)) :
