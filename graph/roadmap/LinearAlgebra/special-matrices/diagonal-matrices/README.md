@@ -1,6 +1,6 @@
 # Diagonal matrices
 
-Given a type with decidable equality, an entry type with zero, and a family of entries $v_i$, its diagonal matrix has entry $v_i$ at $(i,i)$ and zero at distinct row and column indices.
+Let $I$ be an index type with decidable equality, let $A$ be a type with a specified zero, and let $v:I\to A$ be a family of entries. Its diagonal matrix has entry $v(i)$ at $(i,i)$ for each $i\in I$ and entry zero at $(i,j)$ when $i,j\in I$ are distinct.
 
 ## Idea
 
