@@ -36,7 +36,7 @@ Holding $z$ fixed holds the distribution of the unobservables fixed, so the diff
 
     gives $\beta(x'', x')$.
 
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): exchange of the integrals in $\varepsilon$ and $z$, justified by the integrability hypothesis.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): exchange of the integrals in $\varepsilon$ and $z$, justified by the integrability hypothesis.
 
 ## Sources
 

@@ -179,7 +179,7 @@ example : instEight.MaxDegreeLeEight := by
 example : ¬ instNine.MaxDegreeLeEight := by
   rintro ⟨h, hle⟩
   obtain rfl : h = instNine_valid := rfl
-  have h0 := (instNine.multigraph instNine_valid).degree_le_maxDegree 0
+  have h0 := Finset.sup_le_iff.mp hle 0 (Finset.mem_univ 0)
   rw [← (instNine.multigraph instNine_valid).filter_inc_card 0] at h0
   have : (Finset.univ.filter fun e => (instNine.multigraph instNine_valid).Inc 0 e).card = 9 := by
     decide
