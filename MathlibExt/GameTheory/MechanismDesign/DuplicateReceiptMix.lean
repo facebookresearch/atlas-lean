@@ -27,14 +27,13 @@ authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares unilateral
 choices. The receipt draws and the payment menu are defined here. -/
 def fee (q d x : ℝ) := q * (2 * x * (1 - x) * ((1 + d) / 2) + x ^ 2 * d) + (1 - q) * x * d
 
-/-- **The unique best contract still misses an off-center sourcing target.** For a
-target $t$ between one half and three quarters, choose a differential $0≤d≤1/2$.
-The unknown fresh-draw probability lies between one half and one, inclusively.
-Every rate gives a unique optimal sourcing share. Its greatest absolute deviation
-from the target is realized at an endpoint rate. The smallest achievable worst
-error is $(t-1/2)/3$, and only $d=4(t-1/2)/3$ realizes it. At that setting the
-endpoint mixes bracket $t$ symmetrically. Hence even exact knowledge of both
-suppliers' sampling shares does not remove the effect of unknown receipt reuse.
+/-- **The unique best contract still misses an off-center sourcing target.** Let
+$1/2≤t≤3/4$, $0≤d≤1/2$ and $1/2≤q≤1$. On shares $x∈[0,1]$, the expected payment
+$\mathrm{fee}(q,d,x)$ has the unique maximizer $X(q,d)=1/2+d/(2q)$, which lies in $[0,1]$.
+For each such $d$, the largest value of $|X(q,d)-t|$ over $q∈[1/2,1]$ is attained and equals
+$\max(|X(1,d)-t|,|X(1/2,d)-t|)$. This worst error is at least $E=(t-1/2)/3$, with equality
+exactly when $d=A=4(t-1/2)/3$, which lies in $[0,1/2]$. There $X(1,A)=t-E$ and
+$X(1/2,A)=t+E$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the payoff
