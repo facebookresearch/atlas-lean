@@ -78,12 +78,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES (`P2|chains; rᵢ;
-pᵢ = 1; sizeᵢ|C_max`) belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted twoProcessorConcurrencyUnitChainsReleaseMakespan_mem_NP :
-    twoProcessorConcurrencyUnitChainsReleaseMakespanDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to TWO-PROCESSOR UET CONCURRENT TASK SCHEDULING WITH CHAINS AND RELEASE DATES
 (`P2|chains; rᵢ; pᵢ = 1; sizeᵢ|C_max`).** The reduction is polynomial-time and preserves the
 decision on every bit string.
