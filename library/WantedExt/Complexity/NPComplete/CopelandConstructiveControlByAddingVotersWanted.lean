@@ -60,7 +60,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The remaining reduction is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+Membership in `Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.CopelandConstructiveControlByAddingVotersMemNP`.
+The remaining target is a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
