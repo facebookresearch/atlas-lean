@@ -9,6 +9,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Reflected profiles for a Robin half-line wave](reflected-profiles-for-a-robin-half-line-wave.md)
 - [Time integration exchanges displacement and velocity data for a line wave](time-integration-exchanges-the-two-wave-data.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
+- [Whole-line wave driven by an exponentially decaying cosine profile](wave-response-to-an-exponentially-decaying-drive.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
 ## Related topics
