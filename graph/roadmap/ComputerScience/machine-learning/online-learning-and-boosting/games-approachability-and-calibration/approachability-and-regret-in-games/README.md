@@ -7,6 +7,8 @@ Extensions of Blackwell approachability and regret minimization in games: equiva
 - [Counterfactual reach and utility](counterfactual-reach-and-utility.md)
 - [Average overall regret in extensive-form games](average-overall-regret-in-extensive-games.md)
 - [Immediate counterfactual regret](immediate-counterfactual-regret.md)
+- [Decomposition of full counterfactual regret](full-counterfactual-regret-decomposition.md)
+- [Overall regret from first information sets](overall-regret-from-first-information-sets.md)
 - [Immediate counterfactual regrets bound overall regret](overall-regret-bound-by-immediate-regrets.md)
 - [Realization-weighted average behavior strategy](realization-weighted-average-strategy.md)
 - [Low overall regret gives an approximate Nash equilibrium in extensive-form games](average-regret-and-approximate-nash-equilibrium.md)
