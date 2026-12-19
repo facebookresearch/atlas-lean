@@ -30,7 +30,6 @@
 - [Abs weighted Pairing mul Vec le](abs-weighted-pairing-mul-vec-le.md)
 - [Abs Rayleigh lazy Transition eq](abs-rayleigh-lazy-transition-eq.md)
 - [Absolute Gap nonneg](absolute-gap-nonneg.md)
-- [Contraction Factor spec](contraction-factor-spec.md)
 - [Mean Zero eigenvalues iff of irreducible](mean-zero-eigenvalues-iff-of-irreducible.md)
 - [Spectral Gap eq and lazy](spectral-gap-eq-and-lazy.md)
 - [Matching](matching.md)
