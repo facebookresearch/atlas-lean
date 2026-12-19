@@ -11,13 +11,21 @@ Although the sectors are unbounded, neither the maximum nor the minimum is lost 
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 
 ## Proof depends on
 
 - [Weak maximum principle for harmonic functions](../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-harmoni.md)
 - [Strong maximum principle for planar harmonic functions](../../potential-theory/maximum-principle-for-harmonic-functions/eq-on-of-is-max-on-complex.md)
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+
+## Expansion
+
+A good expansion links:
+
+- the maximum principle on an unbounded closed sector for a harmonic function that tends to $0$ at infinity: a positive maximum over the boundary is the maximum over the sector, attained only on the boundary
+- the maximum of $s\mapsto|e^{-s/m}\sin s|$ on $s\ge0$, attained only at $s=\arctan m$
+- the closed sector $D_m=\{(x,y):|y|\le mx\}$ and its boundary rays as a definition page
 
 ## Sources
 
