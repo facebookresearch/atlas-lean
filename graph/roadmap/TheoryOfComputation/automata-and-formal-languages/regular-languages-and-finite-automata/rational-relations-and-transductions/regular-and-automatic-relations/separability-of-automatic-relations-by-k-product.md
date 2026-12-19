@@ -22,20 +22,49 @@ equals a relation of a bounded class, is decidable for its hierarchy of bounded 
 
 ## Depends on
 
+- [Regular relations](regular-relations.md)
 - [Automatic structure](../../../../undecidable-problems/automata-over-data-and-structures/isomorphism-of-automatic-structures/automatic-structure.md)
+- [Automatic graphs and regular colorings](regular-colorings.md)
+- [Separators with a bounded number of products](product-separators.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [m-complete for the recursively enumerable sets](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-complete.md)
 
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Reversible Turing machines and their configuration graphs](reversible-machine-configurations.md)
+- [Halting of deterministic reversible Turing machines is undecidable](reversible-machine-halting.md)
+- [Regularity of the reachable configurations is undecidable](reachable-regularity.md)
+- [Automatic presentations of configuration graphs](automatic-configuration-graphs.md)
+- [Finding the vertices without predecessors in an automatic graph](vertices-without-predecessors.md)
+- [From reachable regularity to regular coloring of connected graphs](reachable-regularity-to-coloring.md)
+- [Existential projection preserves recursive enumerability](../../../../computability/decidable-and-recognizable-predicates/exists.md)
+- [Symmetric two-product separators from the identity](symmetric-two-product-separators.md)
+- [Two-product separation from the identity and regular two-coloring](two-products-and-regular-colorings.md)
+- [Separability by two products of regular languages is undecidable](two-product-separability.md)
+- [Raising the product bound in a separation problem](padding-product-separators.md)
+- [Decidability transfers along mapping reductions](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Item 1 reduces the *reachable regularity problem*: whether the set of configurations reachable from the initial configuration of a well-founded reversible Turing machine is regular, which is
-undecidable by reduction from the halting problem for deterministic reversible Turing machines (Proposition 4.1), itself undecidable by Lecerf's simulation of Turing machines by reversible ones; a good expansion links a page for that halting problem. The configuration graph of such a machine is an automatic graph that is a disjoint union of paths, and the set of nodes without predecessor is regular, which
-lets regular colorings detect the reachable set. Item 2 reduces item 1: for a symmetric relation $E$, the automatic graph with edges $E$ has a $2$-regular coloring exactly when some $(A \times B) \cup (B \times A)$ with regular $A, B$ separates $E$ from the identity relation: the vertices in neither $A$ nor $B$ are then isolated and can be added to $A$ (Lemma 5.3 and Corollary 5.4), which gives the case $k = 2$ by taking the symmetric closure of the edge relation.
+**Coloring.** In the numbering of arXiv:2305.08727v2, Proposition 4.1 concerns reversible
+halting. Lemma 4.2 reduces it to regularity of the reachable configurations. The lower bound
+in Theorem 4.4 uses Fact 4.3 to connect the paths of the configuration graph after making
+two copies of each vertex. One color on the first copy then picks out the reachable words.
+A clique reserves the extra colors when $k>2$.
+
+For the completeness claim, track the reduction from an r.e.-complete problem through the
+reversible simulation, including the guarantee of connected output. For the upper bound,
+break out the test in Theorem 4.4: enumerate complete deterministic finite automata whose
+states carry colors and check by automaton equivalence whether every edge has differently
+colored endpoints.
+
+**Separation.** Lemma 5.3 and Corollary 5.4 relate regular two-colorings to separation
+from the identity for symmetric relations. Lemma 5.5 uses the symmetric closure of the edge
+relation to obtain the case $k=2$. For larger $k$, the reduction in Theorem 5.6 introduces
+$k-2$ new pairs that must be covered by distinct products.
 
 ## Sources
 
-- P. Barceló, D. Figueira and R. Morvan, "Separating automatic relations", in *48th International Symposium on Mathematical Foundations of Computer Science (MFCS 2023)*, LIPIcs 272, paper 17, 2023, doi:10.4230/LIPIcs.MFCS.2023.17; read in arXiv:2305.08727v2: Theorem 4.4 ($k$-regular colorability) in Section 4.2 with Proposition 4.1 and Lemma 4.2 of Section 4.1, Theorem 5.6 ($k$-PROD separability) and Proposition 5.2 ($k = 1$) in Section 5, Theorem 3.1 (the equivalence) in Section 3, and Corollaries 6.2 and 6.4 (definability) in Section 6, with the numbering of that version.
+- P. Barceló, D. Figueira and R. Morvan, *Separating Automatic Relations*, in *48th International Symposium on Mathematical Foundations of Computer Science (MFCS 2023)*, LIPIcs 272, paper 17, 2023, doi:10.4230/LIPIcs.MFCS.2023.17. All locators refer to the full version [arXiv:2305.08727v2](https://arxiv.org/abs/2305.08727v2): §2 (definitions), §3, Theorem 3.1 (equivalence), §4.1, Proposition 4.1 and Lemma 4.2, §4.2, Fact 4.3 and Theorem 4.4 (colorability), §5, Proposition 5.2 ($k=1$), Lemma 5.3, Corollary 5.4, Lemma 5.5 and Theorem 5.6 (bounded separation), and §6, Corollaries 6.2 and 6.4 (definability).
