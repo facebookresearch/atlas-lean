@@ -47,12 +47,14 @@ def phi41Table : List (ℤ × ℕ × ℕ) := [
   (86812416, 16, 10), (-16625664, 15, 3), (-118457856, 13, 13), (15450112, 12, 6),
   (-8396800, 9, 9), (8060928, 8, 2), (37617664, 5, 5), (-1048576, 1, 1)]
 
-/-- **The Weber modular polynomial $\Phi_{41}$** as a symmetric polynomial function. -/
+/-- **The Weber modular polynomial $\Phi_{41}$.**
+$\Phi_{41}(U, V) = \sum c\,(U^i V^j + U^j V^i)$ over the entries $(c, i, j)$, $i > j$, of
+`phi41Table`, plus $c\,U^i V^i$ for its entries with $i = j$. -/
 def phi41 {R : Type*} [CommRing R] (U V : R) : R :=
   (phi41Table.map fun t => if t.2.1 = t.2.2 then (t.1 : R) * U ^ t.2.1 * V ^ t.2.2
     else (t.1 : R) * (U ^ t.2.1 * V ^ t.2.2 + U ^ t.2.2 * V ^ t.2.1)).sum
 
-/-- Guillera's polynomial `P` as rows `(j, [(c, i), …])`: `P = ∑ c uⁱ vʲ`. -/
+/- Guillera's polynomial `P` as rows `(j, [(c, i), …])`: `P = ∑ c uⁱ vʲ`. -/
 def Prows : PolyCert.Rows := [
   (0, [(1, 42)]),
   (1, [(-1099511627776, 1), (22011707392, 13), (-94044160, 25), (30176, 37)]),
@@ -98,16 +100,18 @@ def Prows : PolyCert.Rows := [
   (41, [(1886, 5), (-1435, 17), (82, 29), (-1, 41)]),
   (42, [(1, 0)])]
 
-/-- The monomials of `P`. -/
+/- The monomials of `P`. -/
 def Pmonos : List PolyCert.Mono := PolyCert.flat Prows
 
-/-- **Guillera's degree-41 polynomial.** -/
+/-- **Guillera's degree-41 polynomial.** The polynomial $P(u, v)$ with
+$P(U^2, V^2) = \Phi_{41}(U, V)\,\Phi_{41}(U, -V)$ (`P41_sq`); it has degree $42$ in each
+variable. -/
 def P41 {R : Type*} [CommRing R] (u v : R) : R := PolyCert.evalM Pmonos u v
 
-/-- `P_u`. -/
+/- `P_u`. -/
 def P41u {R : Type*} [CommRing R] (u v : R) : R := PolyCert.evalM (PolyCert.dU Pmonos) u v
 
-/-- `P_v`. -/
+/- `P_v`. -/
 def P41v {R : Type*} [CommRing R] (u v : R) : R := PolyCert.evalM (PolyCert.dV Pmonos) u v
 
 /-! ### Monomial-list identities, certified by `PolyCert.kronecker_zero` -/
@@ -271,7 +275,7 @@ theorem P41_sq {R : Type*} [CommRing R] (U V : R) :
   exact kron_mul (msq Pmonos) phiMonos (mnegV phiMonos) (10 ^ 19) 85 (by decide +kernel)
     (by decide +kernel) (by decide +kernel) U V
 
-/-- **Symmetry of `P`.** -/
+/-- **Symmetry of `P`.** $P(u, v) = P(v, u)$. -/
 theorem P41_symm {R : Type*} [CommRing R] (u v : R) : P41 u v = P41 v u := by
   rw [P41, P41, evalM_mswap Pmonos u v]
   exact kron_eq Pmonos (mswap Pmonos) (10 ^ 19) 43 (by decide +kernel) (by decide +kernel)

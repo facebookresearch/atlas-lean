@@ -34,7 +34,7 @@ namespace MathlibExt.Analysis.Ramanujan.Chudnovsky
 
 open MathlibExt.Analysis.Ramanujan.ReciprocalPi1103 PolyCert
 
-/-- Terms `(c, [e_w₁, e_a₁, e_a₂, e_a₃, e_w₂, e_b₁, e_b₂, e_b₃])` of `KJ`. -/
+/- Terms `(c, [e_w₁, e_a₁, e_a₂, e_a₃, e_w₂, e_b₁, e_b₂, e_b₃])` of `KJ`. -/
 def KJTerms : List MTerm := [
   (-2, [26, 2, 0, 0, 26, 1, 0, 1]),
   (3, [26, 2, 0, 0, 26, 0, 2, 0]),
@@ -91,17 +91,20 @@ def KJTerms : List MTerm := [
   (-524288, [0, 4, 0, 0, 14, 2, 0, 0]),
   (16777216, [0, 4, 0, 0, 2, 2, 0, 0])]
 
-/-- `KJ(w₁, a₁, a₂, a₃, w₂, b₁, b₂, b₃)`. -/
+/- `KJ(w₁, a₁, a₂, a₃, w₂, b₁, b₂, b₃)`. -/
 def KJ {R : Type*} [CommRing R] (w1 a1 a2 a3 w2 b1 b2 b3 : R) : R :=
   mEval KJTerms [w1, a1, a2, a3, w2, b1, b2, b3]
 
-/-- The numerator of the level-1 invariant. -/
+/- The numerator of the level-1 invariant. -/
 def Nw {R : Type*} [CommRing R] (w : R) : R := w ^ 24 + 6784 * w ^ 12 + 4096
 
-/-- The denominator of the level-1 invariant, up to the factor 2. -/
+/- The denominator of the level-1 invariant, up to the factor 2. -/
 def Dw {R : Type*} [CommRing R] (w : R) : R := w ^ 2 * (w ^ 12 - 64) ^ 2
 
-/-- **The closed form of `KJ`.** -/
+/-- **The closed form of `KJ`.** With $N(w) = w^{24} + 6784 w^{12} + 4096$ and
+$D(w) = w^2 (w^{12} - 64)^2$, `KJ` equals
+$(N(w_1) a_1^4 + D(w_1)(2 a_1 a_3 - 3 a_2^2)) D(w_2) b_1^2
+- (N(w_2) b_1^4 + D(w_2)(2 b_1 b_3 - 3 b_2^2)) D(w_1) a_1^2$. -/
 theorem KJ_eq {R : Type*} [CommRing R] (w1 a1 a2 a3 w2 b1 b2 b3 : R) :
     KJ w1 a1 a2 a3 w2 b1 b2 b3 =
       (Nw w1 * a1 ^ 4 + Dw w1 * (2 * a1 * a3 - 3 * a2 ^ 2)) * Dw w2 * b1 ^ 2 -
@@ -111,7 +114,10 @@ theorem KJ_eq {R : Type*} [CommRing R] (w1 a1 a2 a3 w2 b1 b2 b3 : R) :
   push_cast
   ring
 
-/-- **Covariance of `KJ` under reparametrization**, with weight 6. -/
+/-- **Covariance of `KJ` under reparametrization.** Replacing the jets $(a_1, a_2, a_3)$ and
+$(b_1, b_2, b_3)$ by those of a reparametrized curve with jets $(h_1, h_2, h_3)$, namely
+$(h_1 a_1,\ h_2 a_1 + h_1^2 a_2,\ h_3 a_1 + 3 h_1 h_2 a_2 + h_1^3 a_3)$ and likewise for $b$,
+multiplies `KJ` by $h_1^6$. -/
 theorem KJ_reparam {R : Type*} [CommRing R] (w1 a1 a2 a3 w2 b1 b2 b3 h1 h2 h3 : R) :
     KJ w1 (h1 * a1) (h2 * a1 + h1 ^ 2 * a2) (h3 * a1 + 3 * h1 * h2 * a2 + h1 ^ 3 * a3)
         w2 (h1 * b1) (h2 * b1 + h1 ^ 2 * b2) (h3 * b1 + 3 * h1 * h2 * b2 + h1 ^ 3 * b3) =
@@ -119,20 +125,20 @@ theorem KJ_reparam {R : Type*} [CommRing R] (w1 a1 a2 a3 w2 b1 b2 b3 h1 h2 h3 : 
   rw [KJ_eq, KJ_eq]
   ring
 
-/-- The tangent derivation `D f = P_v f_u - P_u f_v` on monomial lists. -/
+/- The tangent derivation `D f = P_v f_u - P_u f_v` on monomial lists. -/
 def Dl (f : List Mono) : List Mono := lmul (dU f) (dV Pmonos) ++ lneg (lmul (dV f) (dU Pmonos))
 
-/-- `D u = P_v`. -/
+/- `D u = P_v`. -/
 def jetU1 : List Mono := Dl [(1, 1, 0)]
-/-- `D² u`. -/
+/- `D² u`. -/
 def jetU2 : List Mono := Dl jetU1
-/-- `D³ u`. -/
+/- `D³ u`. -/
 def jetU3 : List Mono := Dl jetU2
-/-- `D v = -P_u`. -/
+/- `D v = -P_u`. -/
 def jetV1 : List Mono := Dl [(1, 0, 1)]
-/-- `D² v`. -/
+/- `D² v`. -/
 def jetV2 : List Mono := Dl jetV1
-/-- `D³ v`. -/
+/- `D³ v`. -/
 def jetV3 : List Mono := Dl jetV2
 
 /-! ### Jets as polynomials over `ℤ`

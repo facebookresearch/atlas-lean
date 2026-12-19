@@ -45,7 +45,8 @@ private lemma im_neg_one_div_pos {z : ℂ} (hz : 0 < z.im) : 0 < (-1 / z).im := 
   rw [neg_div, one_div, Complex.neg_im, Complex.inv_im, neg_div, neg_neg]
   exact div_pos hz (Complex.normSq_pos.2 hne)
 
-/-- **$\mathfrak f(\tau^*)^2$ through $\mathfrak f_2(\tau')$.** -/
+/-- **$\mathfrak f(\tau^*)^2$ through $\mathfrak f_2(\tau')$.**
+$\mathfrak f(\tau^*)^2 = e^{-\pi i/12}\,\mathfrak f_2(\tau')^2$. -/
 theorem weberF_tauStar_sq : weberF tauStar ^ 2 = cexp (-(π * I / 12)) * weberF2 tauP ^ 2 := by
   have hP := tauP_im_pos
   have hne : tauP ≠ 0 := fun h => by simp [h] at hP
@@ -76,7 +77,8 @@ private lemma weberF_add_two_mul {z : ℂ} (hz : 0 < z.im) (k : ℕ) :
       pow_succ]
     ring
 
-/-- **$\mathfrak f(41\tau^*)^2$ through $\mathfrak f(\tau')$.** -/
+/-- **$\mathfrak f(41\tau^*)^2$ through $\mathfrak f(\tau')$.**
+$\mathfrak f(41\tau^*)^2 = e^{2\pi i/3}\,\mathfrak f(\tau')^2$. -/
 theorem weberF_forty_one_tauStar_sq :
     weberF (41 * tauStar) ^ 2 = cexp (2 * π * I / 3) * weberF tauP ^ 2 := by
   rw [forty_one_mul_tauStar, show tauP + 40 = tauP + 2 * ((20 : ℕ) : ℂ) by push_cast; ring,

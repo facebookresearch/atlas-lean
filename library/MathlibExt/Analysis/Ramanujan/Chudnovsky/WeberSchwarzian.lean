@@ -301,8 +301,9 @@ private lemma analyticAt_weberF_sq_forty_one {p : ℂ} (hp : 0 < p.im) :
 
 /-- **Identification of a solution with $\mathfrak f(41z)^2$.** Let $W$ be holomorphic on a
 convex open set $U$ of the upper half-plane containing points of arbitrarily large imaginary
-part, satisfy the Schwarzian equation $\mathrm{It}(W) W'^2 + \{W, z\} = 0$ there, and have the
-cusp behaviour $W(z)\,e^{2\pi i \cdot 41 z/24} \to 1$. Then $W(z) = \mathfrak f(41 z)^2$ on $U$. -/
+part, with $W' \ne 0$ on $U$, satisfy the Schwarzian equation
+$\mathrm{It}(W) W'^2 + \{W, z\} = 0$ there, and have the cusp behaviour
+$W(z)\,e^{2\pi i \cdot 41 z/24} \to 1$. Then $W(z) = \mathfrak f(41 z)^2$ on $U$. -/
 theorem eqOn_weberF_sq_forty_one {U : Set ℂ} (hU : IsOpen U) (hc : Convex ℝ U)
     (hUH : U ⊆ upperSet) (hunb : ∀ y : ℝ, ∃ z ∈ U, y < z.im) {W : ℂ → ℂ}
     (hW : DifferentiableOn ℂ W U) (hW' : ∀ z ∈ U, deriv W z ≠ 0)
