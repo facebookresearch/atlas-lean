@@ -18,3 +18,4 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Dini rim is a closed embedded curve](dini-closed-rim.md)
 - [The Dini parametrization is injective up to the rim](dini-parametrization-injective.md)
 - [The coordinate differential of the Dini parametrization](dini-coordinate-differential.md)
+- [The tangent block of the normal endpoint differential](normal-endpoint-tangent-block.md)
