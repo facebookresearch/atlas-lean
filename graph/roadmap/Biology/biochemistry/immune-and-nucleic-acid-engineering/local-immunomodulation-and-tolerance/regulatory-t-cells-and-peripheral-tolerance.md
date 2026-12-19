@@ -17,6 +17,7 @@ Undergraduate level. The page supplies the immunology needed to read the microne
 ## Depends on
 
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
+- [FOXP3–HELIOS marker percentage among live CD4+ cells](./foxp3-helios-marker-percentage.md)
 
 ## Proof depends on
 
@@ -24,7 +25,7 @@ None.
 
 ## Expansion
 
-A quantitative treatment needs: population dynamics for Treg and assayed effectors with recruitment, proliferation and death terms; a chemotaxis description, which requires transport prerequisites; receptor-occupancy models for the relevant chemokine and cytokine receptors; marker-to-function validation such as suppression assays; and a definition of tolerance as a measured state rather than an outcome label.
+The FOXP3–HELIOS marker percentage makes the numerator and denominator explicit for one human cell-population purity check. It does not measure suppressive function or establish tolerance. The remaining steps are marker-to-function validation, a measured criterion for tolerance, and models of cell-population dynamics, chemotaxis and transport, and receptor occupancy.
 
 ## Sources
 
