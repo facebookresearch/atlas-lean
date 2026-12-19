@@ -8,8 +8,11 @@ $p^{(2)}_{i_2} = \sum_{i_1} p_{(i_1, i_2)}$ be the allele frequencies at the
 [first](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst-2.md) and the
 [second](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd-2.md) locus. The fitness
 $W_{ij}(\mathbf p, t)$ of the genotype $ij$ in generation $t$ lies between two positive constants and is
-continuously differentiable in $\mathbf p$; put $W_i = \sum_j W_{ij} p_j$, and let $\bar W = \sum_{i,j} W_{ij} p_i p_j$
-be the [diploid mean fitness](diploid-mean-fitness.md), with the gametes in place of alleles.
+continuously differentiable in $\mathbf p$. The page assumes that $W_{ij}(\mathbf p, t) = W_{ji}(\mathbf p, t)$ for all
+$i$, $j$, $\mathbf p$ and $t$, reading $ij$ as the unordered genotype formed by the gametes $i$ and $j$. Put
+$W_i = \sum_j W_{ij} p_j$ and $\bar W = \sum_{i,j} W_{ij} p_i p_j$; with the gametes in place of alleles, $W_i$ is the
+[marginal fitness](marginal-fitness.md) of $i$ ([for symmetric fitnesses](marginal-fitness-of-symm.md)) and $\bar W$
+the [diploid mean fitness](diploid-mean-fitness.md).
 With recombination frequency $c$ between the two loci, $0 < c < 1$, and $\gamma = 1 - c$, the gametic frequencies
 $p_i'$ of generation $t + 1$ satisfy
 
@@ -41,19 +44,18 @@ $$|d_i(t)| \le |d_i(0)|\, \gamma^t + s \rho_i \left(\frac{1 - \gamma^t}{1 - \gam
 - [Allele frequency at the first of two multi-allelic loci](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-fst-2.md)
 - [Allele frequency at the second of two multi-allelic loci](../../linkage-disequilibrium-and-haldane-s-map-functio/allele-freq-snd-2.md)
 - [Diploid mean fitness under Hardy–Weinberg proportions](diploid-mean-fitness.md)
+- [Marginal fitness of an allele](marginal-fitness.md)
+- [Marginal fitness for symmetric genotype fitnesses](marginal-fitness-of-symm.md)
 
 ## Proof depends on
 
 - [One generation of recombination multiplies each multi-allelic disequilibrium by $1 - r$](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-recombine-2.md)
 - [Positivity of diploid mean fitness](diploid-mean-fitness-pos.md)
-- [Disequilibria sum to zero over the second-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-snd.md)
-- [Disequilibria sum to zero over the first-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-fst.md)
 
 ## Proof sketch
 
-Nagylaki's proof, written out for two loci, except for the bound on the allele-frequency changes, which is the
-page's own calculation. For two loci the only proper subset of the loci that contains the first locus is the
-first locus itself, so his sums over such subsets have one term, with weight $c$. Put
+Nagylaki's proof, written out for two loci. For two loci the only proper subset of the loci that contains the
+first locus is the first locus itself, so his sums over such subsets have one term, with weight $c$. Put
 $q_i = p^{(1)}_{i_1} p^{(2)}_{i_2}$, so that $d_i = p_i - q_i$, (18), and let $w_{ij} = W_{ij} - \bar W$, (6a), be
 the fitness perturbation. Since the fitnesses are positive, so is $\bar W$
 ([positivity of diploid mean fitness](diploid-mean-fitness-pos.md)), and by (21) every ratio $W_{ij}/\bar W$ lies
@@ -75,17 +77,16 @@ that the remainder is $O(s)$; this is (32) for two loci. In the same way the sel
 $\bar W^{-1} p_i (W_i - \bar W) = p_i \sum_j (w_{ij}/\bar W)\, p_j$ of the recursion is $O(s)$, so
 $\Delta p_i = -c\, d_i + O(s)$.
 
-For the marginals, Nagylaki obtains (24) from his allele-frequency recursion (15) and (22) (p. 633). The page uses
-its own calculation instead, which needs no symmetry $W_{ij} = W_{ji}$ of the fitnesses: sum the recursion over the
-gametes that carry a given allele. Summed over $i_2$ with $i_1$ fixed, the neutral terms $c\, d_i$ cancel, since
-the disequilibria of $A^{(1)}_{i_1}$ sum to zero over the alleles at the second locus, (19)
-([disequilibria sum to zero over the second-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-snd.md)).
-What remains of $\Delta p^{(1)}_{i_1}$, the summed selection terms and remainders, is a sum of products of two
-frequencies, each multiplied by a ratio $w/\bar W$, so it is $O(s)$. Summed over $i_1$ with $i_2$ fixed, the same
-holds for $\Delta p^{(2)}_{i_2}$, since the disequilibria of $A^{(2)}_{i_2}$ sum to zero over the alleles at the
-first locus, (19)
-([disequilibria sum to zero over the first-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-fst.md)).
-So both allele frequencies change by $O(s)$, which is Nagylaki's (24), and so does their product $q_i$.
+For the marginals, follow Nagylaki's (12)–(15) (pp. 629 and 633). For an allele $A^{(k)}_{i_k}$ let
+$p^{(k)}_{i_k} W^{(k)}_{i_k}$ be the sum of $W_i p_i$ over the gametes $i$ that carry it, (5b), and
+$w^{(k)}_{i_k} = W^{(k)}_{i_k} - \bar W$ its average excess for fitness, (6c). Over these gametes the two parts of
+$\bar W D_i / c$ have the same sum, $p^{(k)}_{i_k} W^{(k)}_{i_k}$, (13)–(14): for the first locus by regrouping the
+gametes, and for the second locus by regrouping them and using $W_{ij} = W_{ji}$. So the recombination terms cancel,
+$\sum D_i = 0$, (12), and summing the recursion over these gametes gives
+$\bar W \Delta p^{(k)}_{i_k} = p^{(k)}_{i_k} w^{(k)}_{i_k}$, (15). Since $p^{(k)}_{i_k} w^{(k)}_{i_k}$ is the sum of
+$p_i \sum_j w_{ij} p_j$ over these gametes and $|w_{ij}| \le s \bar W$ by (21),
+$|\Delta p^{(k)}_{i_k}| \le s\, p^{(k)}_{i_k}$. So both allele frequencies change by $O(s)$, (24), and so does their
+product $q_i$.
 
 Hence $\Delta d_i = \Delta p_i - \Delta q_i = -c\, d_i + O(s)$, (30)–(32), that is,
 $|d_i' - \gamma\, d_i| \le \rho_i s$ for constants $\rho_i$ as in the statement, which Nagylaki writes as
@@ -111,8 +112,8 @@ smallest recombination frequency between two of the loci, which for two loci is 
 - T. Nagylaki, "The evolution of multilocus systems under weak selection", *Genetics* 134 (1993), 627–647,
   <https://doi.org/10.1093/genetics/134.2.627>, read in the scan of the printed article that Europe PMC serves as a
   PDF for PubMed Central record PMC1205503, <https://europepmc.org/articles/PMC1205503?pdf=render>: the model, set
-  up for any number of loci and taken here for
-  two, with its hypotheses on the fitnesses, the deviations (6) and the recursion (11), p. 629; the allele-frequency
-  recursion (15), the linkage disequilibria (16)–(19), the selection intensity (20), its bounds (21), the order
-  symbols (22) and (24) and the meaning of weak selection, p. 633; the recursion (30)–(35) for the linkage
-  disequilibria, p. 634; and the iterate (42) and the bound (43), p. 635.
+  up for any number of loci and taken here for two, with its hypotheses on the fitnesses, the mean fitnesses (5), the
+  deviations (6), the recursion (11) and the identity (12), p. 629; the allele-frequency recursion (13)–(15), the
+  linkage disequilibria (16)–(18), the selection intensity (20), its bounds (21), the order symbols (22) and (24) and
+  the meaning of weak selection, p. 633; the recursion (30)–(35) for the linkage disequilibria, p. 634; and the
+  iterate (42) and the bound (43), p. 635.
