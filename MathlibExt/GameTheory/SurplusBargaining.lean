@@ -65,11 +65,12 @@ def maximizing (a b s : ℝ) (d : Fin 2 → ℝ) : Set (Fin 2 → ℝ) :=
 
 private abbrev surplus (a b s : ℝ) (d : Fin 2 → ℝ) := s - a * d 0 - b * d 1
 
+-- At positive rates, for an individually rational feasible agreement, both summands on the
+-- right are nonnegative; that sign observation is not part of `loss_identity`.
 /-- **Nash-product loss from imbalance and unspent surplus.**
-At positive rates $a,b$, write $D=s-ad_0-bd_1$ for net available resources, $u=a(x_0-d_0)$
-and $v=b(x_1-d_1)$ for resource gains. The difference $D^2-4ab(x_0-d_0)(x_1-d_1)$ equals
-$(u-v)^2+(s-ax_0-bx_1)(D+u+v)$. For an individually rational feasible agreement both terms
-are nonnegative. The identity itself holds algebraically for any real rates, budget and vectors.
+For any real rates $a,b$, budget $s$ and vectors $d,x$, write $D=s-ad_0-bd_1$ for net
+available resources, $u=a(x_0-d_0)$ and $v=b(x_1-d_1)$ for resource gains. The difference
+$D^2-4ab(x_0-d_0)(x_1-d_1)$ equals $(u-v)^2+(s-ax_0-bx_1)(D+u+v)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 12.b, p. 211, asks to check the stipulated Nash and Shapley point of
