@@ -19,7 +19,7 @@ Thus exponential decay of each linearized solution cannot replace the hypothesis
 
 ## Expansion
 
-Attach the forcing integral on $[Re^{-\pi},Re^{-2\pi/3}]$ for $R=\exp((2n+5/2)\pi)$, whose leading exponent after the outside factor is $(1-2\alpha+e^{-\pi}/2)R$; the earlier arc estimate alone does not cover the full interval of parameters.
+Attach the forcing integral on $[Re^{-\pi},Re^{-2\pi/3}]$ for $R=\exp((2n+5/2)\pi)$, whose exponent after the outside factor is at least $(1-2\alpha+e^{-\pi}/2)R$ up to lower-order terms, since $\sin(\log s)\le-1/2$ and $s\ge Re^{-\pi}$ there; the arc estimate of [A lower bound for the accumulated quadratic forcing](a-lower-bound-for-the-accumulated-quadratic-forcing.md) alone does not cover the full interval of parameters.
 
 ## Sources
 
