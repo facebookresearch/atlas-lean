@@ -27,6 +27,7 @@ Here the gradient, divergence and Laplacian act on space alone.
 - [Speed of sound in an ideal gas](speed-of-sound-in-an-ideal-gas.md): the adiabatic coefficient at equilibrium.
 - [Linearized acoustic equations](../acoustic-helmholtz-and-radiation/linearized-acoustic-helmholtz-equation.md): set both sources to zero.
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Divergence of a vector field](../../../Probability/stochastic-calculus/fokker-planck-equation/divergence.md): spatial divergence at fixed time.
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
 - [Euclidean Laplacian in an orthonormal basis](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
