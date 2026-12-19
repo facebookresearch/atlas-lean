@@ -1,6 +1,6 @@
 # The standard part from an upper real cut
 
-Let K be a linearly ordered field and f an order-preserving ring homomorphism from the real numbers to K. For every x in K its Mathlib standard part is the real infimum of {r : x < f(r)}, with the real infimum operation understood in its totalized sense.
+Let $f:\mathbb R\to K$ be an order-preserving ring homomorphism into a linearly ordered field. For $x\in K$, the real standard part of $x$ equals the infimum of its upper real cut $\{r\in\mathbb R:x<f(r)\}$. Here the infimum is the total real operation: it gives $0$ if the cut is empty or has no real lower bound.
 
 ## Idea
 

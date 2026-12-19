@@ -1,6 +1,6 @@
 # The discrete or dense alternative
 
-A linearly ordered Archimedean additive abelian group with translation-invariant order is either order-isomorphic as an additive group to the integers or is densely ordered.
+Let $G$ be an additive abelian group with a translation-invariant linear order. Suppose $G$ is Archimedean: natural multiples of each positive element reach or exceed every element. Then either $G$ is isomorphic to the integers by an order-preserving additive isomorphism, or its order is dense: between any two distinct elements there lies a third.
 
 ## Idea
 

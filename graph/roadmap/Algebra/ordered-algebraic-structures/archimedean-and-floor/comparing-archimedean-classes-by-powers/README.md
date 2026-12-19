@@ -1,6 +1,6 @@
 # Comparing Archimedean classes by powers
 
-In a linearly ordered abelian group written multiplicatively, the class of a is at most the class of b exactly when some natural power of max(a,a⁻¹) bounds max(b,b⁻¹) above.
+In a linearly ordered abelian group written multiplicatively, let $a,b$ be elements and put $m(x)=\max(x,x^{-1})$. The Archimedean class records growth up to bounds by natural powers: two elements are equivalent when each magnitude is bounded by a natural power of the other. In Mathlib’s order on the classes, the class of $a$ is at most that of $b$ exactly when $m(b)\le m(a)^n$ for some natural number $n$.
 
 ## Idea
 

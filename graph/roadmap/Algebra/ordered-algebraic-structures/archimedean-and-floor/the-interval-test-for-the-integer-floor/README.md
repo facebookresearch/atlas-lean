@@ -1,6 +1,6 @@
 # The interval test for the integer floor
 
-In a ring equipped with a linear order and an integer floor and ceiling structure, the floor of x equals the integer z exactly when z ≤ x < z+1, with the integer embedded in the ring.
+Let $R$ be a ring equipped with a linear order and integer floor and ceiling, and let $x\in R$ and $z\in\mathbb Z$. Write $\bar z$ for the image of $z$ in $R$. Then $\lfloor x\rfloor=z$ exactly when $\bar z\le x<\bar z+1$.
 
 ## Idea
 

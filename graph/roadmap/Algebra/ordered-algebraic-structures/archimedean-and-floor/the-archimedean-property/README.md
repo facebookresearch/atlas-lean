@@ -1,6 +1,6 @@
 # The Archimedean property
 
-A partially ordered additive commutative monoid is Archimedean if for every x and every strictly positive y there is a natural n with x ≤ n • y.
+A partially ordered additive commutative monoid $M$ is Archimedean if for each $x,y\in M$ with $0<y$ there is a natural number $n$ such that $x\le n\mathbin{\bullet}y$, where $n\mathbin{\bullet}y$ is the sum of $n$ copies of $y$ (zero for $n=0$).
 
 ## Idea
 

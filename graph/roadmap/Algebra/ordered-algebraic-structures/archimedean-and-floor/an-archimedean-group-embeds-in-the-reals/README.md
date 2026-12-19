@@ -1,6 +1,6 @@
 # An Archimedean group embeds in the reals
 
-In a linearly ordered Archimedean additive abelian group with translation-invariant order and a designated nonzero element 1 ≥ 0, the canonical order-preserving additive map to the reals normalized by this unit is injective.
+Let $M$ be an additive abelian group with a translation-invariant linear order in which natural multiples of every positive element reach every bound. Choose a nonzero element $e\ge0$ as the distinguished one. The canonical order-preserving additive map from $M$ to the reals, normalized using $e$, is injective.
 
 ## Idea
 
