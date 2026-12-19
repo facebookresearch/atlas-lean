@@ -1,5 +1,6 @@
 # Denominators of rational polynomials
 
+- [Fixed-divisor kernels over valuation domains](fixed-divisor-kernels-over-valuation-domains/README.md)
 - [Denominator of a rational polynomial](polynomial-denominator.md)
 - [Strong atoms of integer-valued polynomials with square-free denominator](strong-atoms-with-square-free-denominator.md)
 - [Powers of binomial polynomials](powers-of-binomial-polynomials/README.md)
