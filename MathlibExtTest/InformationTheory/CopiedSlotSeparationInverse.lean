@@ -18,6 +18,5 @@ example (w W : Fin 5 → ℝ) (w0 : w 0=0) (W0 : W 0=0) (sw : ∑ i,w i=1) (sW :
     ∃ d>0, (∑ i : Fin 5,(2*((1-(1/4))*w i)/((i.val:ℝ)+1)^2)*((i.val+1-d:ℕ):ℝ)) ≠
       ∑ i : Fin 5,(2*((1-(1/3))*W i)/((i.val:ℝ)+1)^2)*((i.val+1-d:ℕ):ℝ) := by
   by_contra! e
-  have h := (copied_slot_separation_inverse w W (1/4) (1/3) (by norm_num) (by norm_num)
-    sw sW).2.1 (fun i hi => by have h : i=0 := Fin.ext hi; simpa [h] using And.intro w0 W0) e
+  have h := (copied_slot_separation_inverse w W (1/4) (1/3) (by norm_num) sw sW).2.1 (fun i hi => by have h : i=0 := Fin.ext hi; simpa [h] using And.intro w0 W0) e
   norm_num at h

@@ -13,6 +13,19 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
 
+/-!
+# Two-slot distance readings
+
+Intended reading of `copied_slot_separation_inverse` (the counting step is not proved here):
+a sampled interval has a random length in $1,\ldots,n$. Its first slot is chosen uniformly;
+with probability $r$ the second slot copies it, and otherwise the second slot is chosen
+uniformly and independently in the same interval. For two independent uniform slots of an
+interval of length $\ell$, the distance is $d\ge1$ with probability $2(\ell-d)_+/\ell^2$, so
+the sum `read` in the theorem is the probability of distance $d\ge1$ under this model. The
+masses describe the sampled intervals, not a time-unbiased renewal law, and the statistic does
+not include either slot location.
+-/
+
 namespace InformationTheory
 
 private def ramp (n d : ℕ) : ℝ := ((n-d : ℕ) : ℝ)
@@ -39,24 +52,25 @@ private theorem cell {n : ℕ} (w : Fin n → ℝ) (r : ℝ) (i : Fin n) :
         ramp (j.val+1) (i.val+2)) := by apply Finset.sum_congr rfl; intros; dsimp [f]; ring
     _ = _ := by simp [kink, Fin.val_eq_val, mul_ite, f]
 
-/-- **Two-slot distance readings separate copied visits from all nonsingleton length masses.**
-A sampled interval has length in $1,\ldots,n$ with an arbitrary probability law on these lengths.
-Choose its first slot uniformly. With fixed probability $r\in[0,1)$ copy that slot; otherwise
-choose the second uniformly and independently in the same interval. Record the absolute slot
-distance. Two such devices give the same probabilities at all positive distances exactly when
-their length masses multiplied by their respective noncopy probabilities agree at every length
-of at least two. If both exclude singleton intervals, the observations recover both the copy
-probability and the whole length law. Otherwise even the two-length experiment can conceal a
-change in the copy rate. The masses describe the sampled intervals, not a time-unbiased renewal
-law. The statistic does not include either slot location.
+/-- **Positive-distance sums determine the noncopy-weighted masses of nonsingleton lengths.**
+Let $w,W$ be real weights on $\{0,\ldots,n-1\}$, each summing to one (not necessarily
+nonnegative); the weight at index $i$ is the mass of length $i+1$. Let $r,R$ be reals with
+$r<1$; $R$ is unrestricted. For weights $p$ on $\{0,\ldots,N-1\}$, a real $a$ and a natural
+number $d$, put
+$\mathrm{read}(p,a,d)=\sum_{i<N}\frac{2(1-a)p_i}{(i+1)^2}\,(i+1-d)_+$, where $(i+1-d)_+$ is
+truncated natural subtraction (zero when $d\ge i+1$). Then:
+(1) $\mathrm{read}(w,r,d)=\mathrm{read}(W,R,d)$ for every $d\ge1$ if and only if
+$(1-r)w_i=(1-R)W_i$ for every index $i\ge1$;
+(2) if $w_0=W_0=0$ (when $n>0$) and these sums agree at every $d\ge1$, then $r=R$ and $w=W$;
+(3) for $n=2$, the weights $1/2,1/2$ with $a=0$ and the weights $0,1$ with $a=1/2$ give the
+same value of the sum at every $d\ge1$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.50, p. 186, for finite sampling with replacement.
 Proved here: the second-difference inverse and the exact confounding with singleton intervals.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem copied_slot_separation_inverse {n : ℕ} (w W : Fin n → ℝ) (r R : ℝ)
-    (rp : r ∈ Set.Ico (0 : ℝ) 1) (Rp : R ∈ Set.Ico (0 : ℝ) 1) (sw : ∑ i, w i = 1)
-    (sW : ∑ i, W i = 1) :
+    (rp : r < 1) (sw : ∑ i, w i = 1) (sW : ∑ i, W i = 1) :
     let read := fun {N : ℕ} (p : Fin N → ℝ) (a : ℝ) (d : ℕ) =>
       ∑ i, (2*((1-a)*p i)/((i.val:ℝ)+1)^2)*((i.val+1-d:ℕ):ℝ)
     ((∀ d > 0,read w r d=read W R d) ↔ ∀ i : Fin n, 0 < i.val → (1-r)*w i=(1-R)*W i) ∧
@@ -84,7 +98,7 @@ public theorem copied_slot_separation_inverse {n : ℕ} (w W : Fin n → ℝ) (r
     rw [← Finset.mul_sum,← Finset.mul_sum,sw,sW,mul_one,mul_one] at sum
     have e : r=R := by linarith only [sum]
     refine ⟨e,?_⟩; subst R; funext i
-    exact mul_left_cancel₀ (sub_pos.mpr rp.2).ne' (eq i)
+    exact mul_left_cancel₀ (sub_pos.mpr rp).ne' (eq i)
   · intro i h; fin_cases i <;> norm_num at *
 
 end InformationTheory
