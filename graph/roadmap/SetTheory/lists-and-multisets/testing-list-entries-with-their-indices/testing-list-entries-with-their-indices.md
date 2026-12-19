@@ -1,6 +1,6 @@
 # Testing list entries with their indices
 
-For a list and starting natural number $n$, a predicate holds of every pair in its indexed enumeration exactly when it holds of the entry at $i$ paired with $n+i$ for every valid natural position $i$.
+Let $l$ be a list, $n$ a natural number and $p$ a predicate on pairs consisting of an entry and a natural number. Enumerating $l$ from $n$ gives the list of pairs $(l_i,n+i)$ in position order, where $l_i$ is the entry at position $i$, starting at zero. The predicate $p$ holds for every pair in this enumeration exactly when $p(l_i,n+i)$ holds for every natural number $i$ strictly less than the length of $l$.
 
 ## Sources
 

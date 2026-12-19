@@ -1,6 +1,6 @@
 # Chains of adjacent list entries
 
-For a relation $R$, a list with head $a$ and tail $l$ is an $R$-chain exactly when $l$ is empty, or $l$ has a head $b$ with $R(a,b)$ and is itself an $R$-chain.
+For a binary relation $R$, a list is an $R$-chain when $R(x,y)$ holds for every two adjacent entries $x,y$, in that order. The empty list is an $R$-chain. A list with head $a$ and tail $l$ is an $R$-chain exactly when $l$ is empty, or $l$ is itself an $R$-chain with first entry $b$ satisfying $R(a,b)$.
 
 ## Idea
 
