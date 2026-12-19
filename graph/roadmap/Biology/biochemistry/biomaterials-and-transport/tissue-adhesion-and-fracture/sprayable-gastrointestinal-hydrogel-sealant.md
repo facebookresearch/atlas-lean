@@ -21,7 +21,10 @@ None.
 
 ## Expansion
 
+
 Quantitative links still missing: a reaction–diffusion model for pepsin penetration with binding (the plateau near 250 µm), a burst-pressure mechanics model relating lesion size, sealant thickness and adhesion, and a degradation model for imine hydrolysis at pH 2 versus 7, each with parameters not reported in the sections read; and a reconciliation of the reported compression toughness units from the stress–strain curves.
+
+The [sealant-to-colon friction coefficient ratio](sealant-to-colon-friction-coefficient-ratio.md) compares surface friction at the tested shear rates; it is distinct from tensile adhesion and burst pressure.
 
 ## Sources
 
