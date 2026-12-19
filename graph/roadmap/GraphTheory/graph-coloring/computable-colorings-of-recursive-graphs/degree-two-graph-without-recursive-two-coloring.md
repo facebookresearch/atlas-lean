@@ -14,7 +14,7 @@ Fix two disjoint recursively enumerable sets $X,Y\subseteq\mathbb{N}$ that are r
 
 The vertices are the triples $(z,m,k)$ with $k\in\{0,1\}$ and $z\notin\{z_0,\ldots,z_{m-1}\}$, together with the triples $(z_m,m,2)$ for even $m$. The edges join $(z,m,k)$ to $(z,m+1,k)$ for $k\in\{0,1\}$ whenever both are vertices, join $(z_m,m,0)$ and $(z_m,m,1)$ to $(z_m,m,2)$ for even $m$, and join $(z_m,m,0)$ to $(z_m,m,1)$ for odd $m$. For each $z$, the vertices $(z,m,0)$ and $(z,m,1)$ form two paths in $m$. If $z=z_m$, both paths stop at $m$ and are joined there: through the extra vertex $(z_m,m,2)$ when $m$ is even, directly when $m$ is odd. The neighbors of a vertex can be read off these rules, so $G$ is highly recursive, and no vertex has more than two neighbors.
 
-Every connected component is a finite path or a one-way infinite path, so $G$ has a proper 2-coloring, and $G$ has edges. In any proper 2-coloring, $(z,0,0)$ and $(z,0,1)$ get the same color when $z\in X$ (they are joined by a path with $2m+2$ edges) and different colors when $z\in Y$ (a path with $2m+1$ edges). A computable proper 2-coloring $c$ would make $\{z : c((z,0,0))=c((z,0,1))\}$ a recursive set containing $X$ and disjoint from $Y$, which is impossible. Hence $\chi_r(G)\ge 3$, and the uniform bound with $k=2$ gives $\chi_r(G)\le 3$.
+Every connected component is a finite path or a one-way infinite path, so $G$ has a proper 2-coloring, and $G$ has edges. In any proper 2-coloring, $(z,0,0)$ and $(z,0,1)$ get the same color when $z\in X$ (they are joined by a path with $2m+2$ edges, where $z=z_m$) and different colors when $z\in Y$ (a path with $2m+1$ edges). A computable proper 2-coloring $c$ would make $\{z : c((z,0,0))=c((z,0,1))\}$ a recursive set containing $X$ and disjoint from $Y$, which is impossible. Hence $\chi_r(G)\ge 3$, and the uniform bound with $k=2$ gives $\chi_r(G)\le 3$.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ Every connected component is a finite path or a one-way infinite path, so $G$ ha
 ## Proof depends on
 
 - [Recursively inseparable sets](../../../Logic/model-theory/undecidable-theories/recursively-inseparable.md)
-- Two disjoint recursively enumerable sets of natural numbers that are recursively inseparable.
+- [Recursively inseparable recursively enumerable sets exist](../../../TheoryOfComputation/degrees-and-hierarchies/productive-creative-simple-and-immune-sets/recursively-inseparable-re-sets-exist.md)
 - [A uniform color bound for highly recursive graphs](uniform-recursive-color-bound.md)
 
 ## Sources
