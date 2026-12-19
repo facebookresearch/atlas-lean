@@ -10,7 +10,7 @@ For a nonempty $K$, if a closed polydisc of common coordinate radius $r>0$ cente
 
 - [The volume Bergman space of a domain in several variables](square-integrable-holomorphic-functions.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md): point evaluation takes values in the scalar field.
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): point evaluation takes values in the scalar field.
 
 ## Proof depends on
 

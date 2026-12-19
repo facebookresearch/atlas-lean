@@ -16,7 +16,7 @@ where $\frac{\partial^2 v}{\partial x^2}(x, y)$ and $\frac{\partial^2 v}{\partia
 
 ## Remarks
 
-The source's claims beyond the statement above. For $v \in C^4(\bar\Omega)$, the source writes the error at each interior mesh point as $\Delta_h v(mh, nh) - \Delta v(mh, nh) = \frac{h^2}{12}\bigl(\frac{\partial^4 v}{\partial x^4}(\xi, nh) + \frac{\partial^4 v}{\partial y^4}(mh, \eta)\bigr)$ for some $\xi$ and $\eta$ (Chapter 2, Section 1, p. 8), from the [error of the second difference quotient](../../numerical-differentiation/second-difference-quotient-error.md) in each variable.
+The source's claims beyond the statement above. For $v \in C^4(\bar\Omega)$, the source writes the error at each interior mesh point as $\Delta_h v(mh, nh) - \Delta v(mh, nh) = \frac{h^2}{12}\bigl(\frac{\partial^4 v}{\partial x^4}(\xi, nh) + \frac{\partial^4 v}{\partial y^4}(mh, \eta)\bigr)$ for some $\xi$ and $\eta$ (Chapter 2, Section 1, p. 8), from the [error of the second difference quotient](../../quadrature-interpolation-and-differentiation/numerical-differentiation/second-difference-quotient-error.md) in each variable.
 
 ## Sources
 

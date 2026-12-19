@@ -12,7 +12,7 @@ the fibre product of schemes over $X$ stays in $\mathrm{F\acute{E}t}_X$.
 
 ## Depends on
 
-- [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
+- [Finite Étale Over](../../etale-fibre-frobenius/finite-etale-over.md), for
   the category $\mathrm{F\acute{E}t}_X$
 - [Étale morphisms of schemes](../../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
   étale morphisms
