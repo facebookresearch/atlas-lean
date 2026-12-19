@@ -6,9 +6,11 @@ Algorithms and statistical models on biological sequences and data: sequence ali
 - [ARACNE gene network reconstruction](aracne-gene-network-reconstruction/README.md)
 - [Optimal leaf ordering of dendrograms](optimal-leaf-ordering-of-dendrograms/README.md)
 - [Profile scores for amino acid substitutions](profile-scores-for-amino-acid-substitutions/README.md)
+- [Search schemes for approximate pattern matching](search-schemes-for-approximate-pattern-matching/README.md)
 
 - [Genome rearrangements](genome-rearrangements/README.md)
 - [Count splitting for latent variable inference](count-splitting-for-latent-variable-inference/README.md)
+- [k-mer spectrum filtering for sequence clustering](k-mer-spectrum-filtering-for-sequence-clustering/README.md)
 - [Duplication–mutation–complementarity network growth](duplication-mutation-complementarity-network-growth/README.md)
 - [IBD sharing HMM with linkage disequilibrium](ibd-sharing-hmm-with-linkage-disequilibrium/README.md)
 - [LD-based haplotype blocks](ld-based-haplotype-blocks/README.md)

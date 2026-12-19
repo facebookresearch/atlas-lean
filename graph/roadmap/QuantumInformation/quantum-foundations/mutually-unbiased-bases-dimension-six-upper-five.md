@@ -7,7 +7,7 @@ Orthonormal bases in complex Euclidean dimension six and squared, rather than un
 
 ## Proof depends on
 
-- [Order-six Hadamard Fourier vanishing](../../LinearAlgebra/special-matrices/order-six-hadamard-fourier-vanishing.md).
+- [Order-six Hadamard Fourier vanishing](../../LinearAlgebra/special-matrices/hadamard-and-complex-hadamard-matrices/order-six-hadamard-fourier-vanishing.md).
 
 The completion of any six mutually unbiased bases to seven, and a seven-basis obstruction that uses simultaneous transition-matrix vanishing and the mixed Gram certificate.
 
