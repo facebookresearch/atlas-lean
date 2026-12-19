@@ -18,7 +18,7 @@ $$\int_{\mathbb R}\psi(x)\,dx=0,\qquad \int_{\mathbb R}x\psi(x)\,dx=0.$$
 
 ## Expansion
 
-Attach a justification of the two vanishing moments asserted for the four-coefficient choice following (7.62), §7.6, p. 181.
+Attach a justification of the two vanishing moments asserted for the four-coefficient choice following (7.62), §7.6, p. 181. The refinement relation alone does not determine $\varphi$, so a good expansion first links a page for the $D_4$ scaling function itself, the function the source associates with these coefficients on printed p. 181, with its existence, integrability and compact support as the source gives them. The two moments can then be computed with the substitution $y=2x-k$ and the finite identities $\sum_k(-1)^kc_{1-k}=0$ and $\sum_k k(-1)^kc_{1-k}=0$.
 
 ## Sources
 
