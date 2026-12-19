@@ -10,7 +10,7 @@ For weighted finite-jump walks let $u_0,\ldots,u_{c-1}$ be the small kernel root
 ## Proof depends on
 
 - [Kernel equation for nonnegative walks](projected-meander-kernel.md)
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md)
 - [Analytic On Nhd of tendsto Locally Uniformly On](../../../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/analytic-on-nhd-of-tendsto-locally-unifo.md)
 
 ## Sources

@@ -29,7 +29,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. In the abstract of the published article, Eilertsen, Tyczynska and Schnell write that they "derive the appropriate “$\varepsilon$” whose magnitude regulates the validity of the QSS reduction employed in the reported experimental procedures", that "[t]he phase plane exhibits a dynamic transcritical bifurcation point in a particular singular limit", and that "[t]he existence of such a bifurcation is relevant because the critical manifold loses normal hyperbolicity and classical Fenichel theory is inapplicable".
+The source's claims beyond the statement above. In the abstract of the published article, Eilertsen, Tyczynska and Schnell write that they derive the suitable $\varepsilon$, whose size governs whether the QSS reduction used in experimental work that has been reported is valid; that in a certain singular limit the phase plane has a dynamic transcritical bifurcation point; and that such a bifurcation matters because there the critical manifold is no longer normally hyperbolic, so that classical Fenichel theory does not apply.
 
 ## Sources
 

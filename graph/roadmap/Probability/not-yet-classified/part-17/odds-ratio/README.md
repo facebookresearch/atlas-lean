@@ -20,6 +20,7 @@
 - [Le selected odds Ratio](le-selected-odds-ratio.md)
 - [Normalized selected odds Ratio le](normalized-selected-odds-ratio-le.md)
 - [Le normalized selected odds Ratio](le-normalized-selected-odds-ratio.md)
+- [The log odds ratio and the interaction term of a log-linear model](log-linear-odds-ratio.md)
 
 ## PMF
 

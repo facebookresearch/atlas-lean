@@ -32,6 +32,8 @@ divisible group, such an element lies in its maximal divisible subgroup.
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
+- [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
+- [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md)
 
 ## Proof depends on
 

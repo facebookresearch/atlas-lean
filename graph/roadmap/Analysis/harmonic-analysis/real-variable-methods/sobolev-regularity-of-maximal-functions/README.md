@@ -1,0 +1,8 @@
+# Sobolev regularity of maximal functions
+
+These pages cover centered Euclidean ball averages, Lipschitz continuity and first-order Sobolev estimates for the associated maximal operator.
+
+- [Centered maximal function on Euclidean space](centered-maximal-function-on-euclidean-space.md)
+- [Lipschitz bound for centered maximal functions](lipschitz-bound-for-centered-maximal-functions.md)
+- [First-order Sobolev bound for the maximal function](first-order-sobolev-bound-for-the-maximal-function.md)
+- [Weak derivatives of the centered maximal function](weak-derivatives-of-the-centered-maximal-function.md)
