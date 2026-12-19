@@ -10,4 +10,5 @@
 - [Delta hedging replicates every path-dependent claim](wealth-hedge-ratio-replicates.md)
 
 - [Cox–Ross–Rubinstein call price](cox-ross-rubinstein-call-price.md)
-- [Cox–Ross–Rubinstein prices converge to the Black–Scholes price](cox-ross-rubinstein-prices-converge-to-black-scholes.md)
+- [Limits of the log-return moments in the Cox–Ross–Rubinstein tree](crr-log-return-moments.md)
+- [Cox–Ross–Rubinstein prices converge to the Black–Scholes price](crr-call-prices-converge-to-black-scholes.md)
