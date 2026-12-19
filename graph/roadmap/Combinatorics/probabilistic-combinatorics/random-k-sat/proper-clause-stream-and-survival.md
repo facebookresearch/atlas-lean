@@ -1,10 +1,19 @@
-# Proper-clause streams, survival and first failure
+# Survival of a proper-clause prefix
 
-A clause is a chosen $k$-element subset of variables with a Boolean sign defined on that subset. Give the finite set of clauses its uniform law and the full clause sequence the infinite product law. Given a finite set $S$ of assignments, survival of the first $g$ clauses means some $a\in S$ satisfies each clause before $g$; the block-kill probability is the probability of the complementary event. The clause-step operator on functions of assignment sets takes the finite average of the value after restricting $S$ to the assignments satisfying the drawn clause. At time zero use the nonempty-set indicator. Its $m$th iterate defines the survival value, and the lifetime is the totalized real sum of those values over $m\ge0$.
+Fix $n,k\in\mathbb N$. A proper $k$-clause on $[n]$ assigns optional Boolean signs to the $n$ variables, with exactly $k$ specified signs. A Boolean assignment satisfies a clause when it agrees with at least one specified sign.
 
-For the first-failure model take $S$ to be all assignments. The first failing prefix order is the infimum in extended naturals of the failing prefix lengths, with infinity if there is none. Apply clipping at the natural floor of $Bn$ before conversion to the reals when clipping is specified; the unbounded model uses the natural projection of the extended order. The variance is the real projection of the extended nonnegative variance.
+Let $S$ be a finite set of Boolean assignments, let $\omega=(\omega_j)_{j\ge0}$ be a stream of proper $k$-clauses, and let $g\in\mathbb N$. The set $S$ **survives the prefix of length $g$** when there is one assignment $a\in S$ such that
+
+$$
+a\text{ satisfies }\omega_j\qquad\text{for every }j<g.
+$$
+
+The same assignment must satisfy every clause in the prefix. In particular, the prefix of length zero survives exactly when $S$ is nonempty.
+
+## Remarks
+
+The source's claims beyond the statement above. The [uniform clause mass](clause-law-apply.md) and [product representation of the stream law](stream-law-eq-infinite-pi.md) have separate pages. So do the [block-kill mass formula](block-kill-probability-eq-mass.md), the [survival value at zero](survival-value-zero.md), [one more survival step](survival-value-succ.md), and the [survival sum for lifetime](lifetime-eq-tsum.md). First failure is characterized by its [lower bounds](le-first-failure-iff.md); its natural and clipped projections are covered by the pages for [infinite failure](unbounded-first-failure-of-top.md), [finite failure](unbounded-first-failure-of-nat.md), [failure after the cutoff](clipped-first-failure-of-cap-le.md), and [failure before the cutoff](clipped-first-failure-of-failure-le.md).
 
 ## Sources
 
-- [Pinned model definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATSharpness.lean#L13-L56)
-- [Pinned model definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATVariance.lean#L11-L52)
+- OpenAI, [SATSharpness.lean, lines 13–56](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATSharpness.lean#L13-L56) and [SATVariance.lean, lines 11–52](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SATVariance.lean#L11-L52), in `openai/math` at commit `3344da59991ed94f9ba711217b29c1d760badfa6`.

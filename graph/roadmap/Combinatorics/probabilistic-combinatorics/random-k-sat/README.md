@@ -7,7 +7,7 @@
 
 - [Proper-clause satisfiability probability](proper-clause-probability.md)
 
-- [Proper-clause streams, survival and first failure](proper-clause-stream-and-survival.md)
+- [Survival of a proper-clause prefix](proper-clause-stream-and-survival.md)
 - [Satisfaction in the signed-support representation](clause-sat-iff-exists-sign.md)
 - [Counting formula for proper-clause satisfiability](proper-sat-prob-eq-card-ratio.md)
 - [No clauses](proper-sat-prob-zero.md)
