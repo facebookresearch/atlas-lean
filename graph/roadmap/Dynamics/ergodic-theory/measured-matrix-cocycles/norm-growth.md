@@ -19,6 +19,7 @@ Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of squa
 - [Almost-sure norm rate for measured real matrices](../../../Biology/population-dynamics/matrix-population-models/furstenberg-kesten.md)
 - [The shift preserves product law](../mixing/measure-preserving-shift.md)
 - [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
+- [The limit of the mean block log norms](mean-block-log-norm-limit.md)
 
 ## Proof depends on
 
