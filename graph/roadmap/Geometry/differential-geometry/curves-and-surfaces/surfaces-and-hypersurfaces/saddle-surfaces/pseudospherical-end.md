@@ -21,6 +21,7 @@ The tractrix pseudosphere swept out for $t>0$, with its rim circle omitted, is a
 
 - [Profiles with prescribed or bounded curvature](../surfaces-of-revolution/curvature-models.md)
 - [Reading lengths from a pair of parameters](../smooth-embedded-surface-patches/length-in-parameters.md)
+- [Principal curvatures near the missing rim of a pseudosphere](pseudosphere-rim-curvatures.md)
 
 ## Sources
 
