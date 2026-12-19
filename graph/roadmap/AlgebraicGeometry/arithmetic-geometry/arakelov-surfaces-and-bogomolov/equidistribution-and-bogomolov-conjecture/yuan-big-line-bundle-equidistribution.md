@@ -10,11 +10,19 @@ $$
 
 ## Expansion
 
-Yuan's proof replaces Zhang's smooth positive-curvature hypothesis with Yuan's bigness inequality for differences of nef Hermitian line bundles, enabling arbitrary continuous perturbations at both archimedean and non-archimedean places. Required sub-nodes include:
+Define adelic metrics on a line bundle over $X$ (used without definition in Yuan, §5.1, citing Zhang).
 
-- Chambert-Loir measures $c_1(\overline{L})_v^d$ on Berkovich spaces $X_v^{\mathrm{an}}$;
-- Yuan's bigness inequality $\widehat{\operatorname{vol}}(\overline{L} - \overline{M}) \ge \overline{L}^{d+1} - (d+1)\overline{L}^d \cdot \overline{M}$ (already in the graph under `arithmetic-volumes/yuan-inequality.md`);
-- variational inequality for continuous model-function perturbations $f$ on $X_v^{\mathrm{an}}$ using Yuan's inequality and density of model functions in $C^0(X_v^{\mathrm{an}})$ (Gubler / Yuan 2008, §3).
+Define semipositive adelic metrics (Yuan, §5.1).
+
+Define integrable adelically metrized line bundles (Yuan, §5.1).
+
+Define the Chambert-Loir measure $c_1(\overline L)_v^d$ on $X_v^{\mathrm{an}}$ (used without definition in Yuan, §5.1, citing Chambert-Loir).
+
+Prove that every finite extension of $K_v$ is isomorphic to the completion of some finite extension of $K$ at a place over $v$ (used without proof in Yuan, §5.1, citing Serre, *Local fields*, p. 30, Exercise 2).
+
+Prove that, if $f$ is a real function on $X_v^{\mathrm{an}}$ that is smooth (extends to a smooth function on a projective manifold containing $X_v(\mathbb C)$) if $v$ is archimedean and a [model function](model-functions.md) if $v$ is non-archimedean, $\epsilon>0$ is real (rational if $v$ is non-archimedean), and $\overline L(\epsilon f)$ is $L$ with the metric $\|s\|'_v=\|s\|_ve^{-\epsilon f}$ at $v$ and the metric of $\overline L$ at every other place, then for every algebraic point $x$, $h_{\overline L(\epsilon f)}(x)=h_{\overline L}(x)+\frac{\epsilon}{\deg(x)}\sum_{z\in O(x)}f(z)$, where $O(x)$ is the Galois orbit of $x$, viewed in $X_v^{\mathrm{an}}$ (stated without proof in Yuan, §5.2).
+
+Prove that, for such $f$ and $\epsilon$, $h_{\overline L(\epsilon f)}(X)=h_{\overline L}(X)+\frac{\epsilon}{\deg_L(X)}\int_{X_v^{\mathrm{an}}}f\,c_1(\overline L)_v^d+O(\epsilon^2)$ (stated without proof in Yuan, §5.2).
 
 ## Depends on
 
@@ -26,8 +34,14 @@ Yuan's proof replaces Zhang's smooth positive-curvature hypothesis with Yuan's b
 
 - [Yuan's inequality for arithmetic volumes](../../../arakelov-geometry/arithmetic-volumes/yuan-inequality.md)
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
+- [Adelic-volume bound for an archimedean twist](archimedean-twisted-adelic-volume-bound.md)
+- [Model functions on a compact strictly analytic Berkovich space](model-functions.md)
+- [Uniform density of model functions](gubler-density-of-model-functions.md)
+- [Global-model realization of formal metrics](global-model-realization-of-formal-metrics.md)
+- [Variational inequality for generic small points](variational-inequality-for-small-points.md)
 
 ## Sources
 
 - Xinyi Yuan, *Big line bundles over arithmetic varieties*, Inventiones Mathematicae 173 (2008), no. 3, 603–649, Theorem 3.1, <https://doi.org/10.1007/s00222-008-0127-9>.
 - Antoine Chambert-Loir, *Mesures et équidistribution sur les espaces de Berkovich*, Journal für die reine und angewandte Mathematik 595 (2006), 215–235, <https://doi.org/10.1515/CRELLE.2006.049>.
+- J.-P. Serre, *Local fields*, Graduate Texts in Mathematics 67, Springer, 1979, Chapter II, Exercise 2, p. 30.
