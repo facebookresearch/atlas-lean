@@ -26,7 +26,7 @@ $$
 
 ## Proof depends on
 
-- [Geselowitz boundary integral equations for piecewise-homogeneous conductors](geselowitz-boundary-integral-equations.md)
+- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md)
 
 ## Sources

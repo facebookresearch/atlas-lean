@@ -4,7 +4,11 @@ Quasistatic electromagnetic forward modeling and linear inverse localization for
 
 - [Quasistatic Maxwell volume-conductor model for EEG and MEG](quasistatic-maxwell-volume-conductor-model.md)
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
-- [Geselowitz boundary integral equations for piecewise-homogeneous conductors](geselowitz-boundary-integral-equations.md)
+- [Potential of a nested piecewise-homogeneous volume conductor](nested-piecewise-homogeneous-conductor-potential.md)
+- [Jump relation of the double-layer potential](double-layer-potential-jump-relation.md)
+- [Representation of a piecewise-harmonic function by its jumps across nested surfaces](piecewise-harmonic-representation-by-interface-jumps.md)
+- [Geselowitz boundary integral equation for the EEG potential](geselowitz-electric-boundary-integral-equation.md)
+- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Equivalent current dipole and infinite-homogeneous-medium fields](current-dipole-forward-potential-and-infinite-field.md)
 - [Sarvas closed-form MEG formula for a spherically symmetric head](sarvas-spherical-head-meg-formula.md)
 - [Magnetic silence of radial and center dipoles in a spherical head](radial-dipole-magnetic-silence-in-sphere.md)
