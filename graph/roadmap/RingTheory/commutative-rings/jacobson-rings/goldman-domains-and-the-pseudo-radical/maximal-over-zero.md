@@ -26,10 +26,14 @@ In the two minimality conditions, the zero prime is not a competitor.
 - [Contraction of the pseudo-radical under an integral extension of domains](integral-contraction.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../maximal-ideal-field.md)
+- [The polynomial quotient adjoining an inverse](polynomial-quotient-adjoining-an-inverse.md)
+- [Primes strictly below the inverse-relation ideal are zero](primes-below-the-inverse-relation-ideal.md)
+- [Scaling a ring generator of a field to an integral element](scaling-a-ring-generator-to-an-integral-element.md)
 
 ## Expansion
 
-The proof uses the quotient by $sX-1$, extension and contraction of polynomial ideals, and the passage from an algebraic generator to a nonzero multiple integral over the base.
+
+The inverse-relation quotient identifies the quotient by $(sX-1)$ with $D[1/s]$, and the prime-ideal lemma rules out strictly smaller nonzero primes. For the reverse implication, scaling the residue of $X$ gives an integral intermediate domain whose fraction field is the given residue field. The remaining step is to show that for the contracted prime $P=M\cap D$, the ideal $P[X]$ is prime but not maximal in $D[X]$, so it is strictly below $M$ and minimality among nonzero primes forces $P[X]=(0)$.
 
 ## Sources
 
