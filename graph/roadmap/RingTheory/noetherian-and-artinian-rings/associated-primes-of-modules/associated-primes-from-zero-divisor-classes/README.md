@@ -4,6 +4,7 @@ Grouping nonzero zero divisors by their annihilators makes each such ideal a sin
 
 - [The graph of zero divisors with equal annihilators identified](graph-of-annihilator-classes.md)
 - [Associated primes at vertices of maximum degree](annihilators-at-maximum-degree.md)
+- [Equal annihilators preserve the zero-product test](zero-product-under-equal-annihilators.md)
 
 ## Related results
 
