@@ -113,8 +113,8 @@ omit [IsStrictOrderedRing K] in
 private theorem table_len (ps : List (Period K)) (k : ℕ) : (table ps k).length = k+1 := by
   induction k <;> simp [table, *]
 
-/-- **All genuine prefix lookups attain their block optimum.** A default lookup does
-not stand in for any out-of-range predecessor in the recurrence.
+/-- **For `j ≤ k ≤ ps.length`, entry `j` of `table ps k` attains its block optimum.**
+A default lookup does not stand in for any out-of-range predecessor in the recurrence.
 
 Source: induction over the materialized prefix table. -/
 theorem table_best (ps : List (Period K)) (k j : ℕ) (jk : j ≤ k) (len : k ≤ ps.length) :

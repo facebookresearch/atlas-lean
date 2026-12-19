@@ -113,8 +113,11 @@ Source: checked interface to the Wagner–Whitin recursion. -/
   | some i => Except.error i
   | none => Except.ok (solve ps)
 
-/-- **Every accepted plan passes physical replay and costs no more than an unrestricted
-competitor.** A rejected plan reports the first invalid input row, not a failed search.
+/-- **Every accepted plan passes zero-inventory replay and costs no more than any plan that
+starts and ends with zero stock.** `checked ps = .error i` exactly when `bad ps = some i`. If
+`checked ps = .ok r`, then `replay true ps r.2 0 0 = some (0, r.1)`. That is, starting from zero
+stock, the actions `r.2` order positively only at zero entering stock, end with zero stock and
+cost `r.1`. Every run on `ps` that starts and ends with zero stock costs at least `r.1`.
 
 Source: `solve_spec`, `bad_spec`, and the independent replay checker. -/
 theorem checked_spec (ps : List (Period K)) :

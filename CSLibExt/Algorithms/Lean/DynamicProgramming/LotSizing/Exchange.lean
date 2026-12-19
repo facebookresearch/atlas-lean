@@ -49,7 +49,8 @@ private theorem carry_affine (ps : List (Period K)) (z : K) :
 
 omit [IsStrictOrderedRing K] in
 /-- **Lot cost is affine in its terminal stock, apart from activation.** The slope is
-the old price plus all intervening holding rates. The intercept below excludes setup.
+the old price plus all intervening holding rates. The intercept
+`b.first.price * need b.rows + carry b.rows 0` excludes setup.
 
 Source: linear holding and procurement charges applied to a carried unit. -/
 theorem Lot.bill_affine (b : Lot K) (z : K) : b.bill z =
@@ -65,8 +66,9 @@ private theorem carry_snoc (ps : List (Period K)) (p : Period K) (z : K) :
   | cons a ps ih => simp [carry,need,ih,List.sum_append,add_assoc]
 
 omit [IsStrictOrderedRing K] in
-/-- **Cost of merging the next period into a lot.** The old lot must carry its next
-demand plus the requested terminal surplus through its original final period.
+/-- **Cost of merging the next period into a lot.** Merging `p` into `b` costs
+`(b.grow p).bill z = b.bill (p.demand + z) + p.hold * z`. The old lot carries `p.demand + z`
+out of its last period, and `z` is held once more at the end of `p`.
 
 Source: exact bill identity for the merge move. -/
 theorem Lot.bill_grow (b : Lot K) (p : Period K) (z : K) :
@@ -78,6 +80,8 @@ theorem Lot.bill_grow (b : Lot K) (p : Period K) (z : K) :
 
 omit [IsStrictOrderedRing K] in
 /-- **A new singleton lot buys exactly its demand and terminal stock.**
+`(Lot.mk p []).bill z = charge p (p.demand + z) z`: the one-period lot at `p` costs the charge
+for ordering `p.demand + z` and ending with `z`.
 
 Source: literal period-charge identity. -/
 theorem bill_one (p : Period K) (z : K) : (Lot.mk p []).bill z = charge p (p.demand+z) z := by
