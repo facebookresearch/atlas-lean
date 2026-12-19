@@ -1,6 +1,8 @@
 # Time delays in the one-sided Laplace transform
 
-These pages cover the time-delay property of the one-sided Laplace transform and its use to calculate the transform of the displacement of a pulse-driven oscillator.
+A rectangular pulse is the difference of two delayed steps. Follow the delay rule to transform the input, then split the motion at the switches to transform the acceleration.
 
 - [Time delay in the one-sided Laplace transform](second-shifting-property.md)
-- [Laplace transform of the rectangular-pulse oscillator displacement](oscillator-driven-by-a-rectangular-pulse.md)
+- [Integration by parts with derivatives only in the interior](integration-by-parts-with-interior-derivatives.md)
+- [Laplace transform of a piecewise continuous second derivative](piecewise-second-derivative.md)
+- [Laplace transform of the rectangular-pulse oscillator displacement](displacement-transform-of-a-pulse-driven-oscillator.md)
