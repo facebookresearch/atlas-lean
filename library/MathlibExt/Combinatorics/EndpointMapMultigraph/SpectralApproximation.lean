@@ -126,7 +126,8 @@ In a finite connected network with strictly positive edge weights, deleting the 
 columns of any nonempty terminal set leaves a positive definite principal Laplacian block.
 The statement includes the empty matrix when every vertex is a terminal.
 
-Source: Durfee, Gao, Goranci and Peng, [arXiv:1906.10530v1, §2, Eq. (1) and the Schur-complement formula, pp. 5–6](https://arxiv.org/pdf/1906.10530v1#page=6),
+Source: [Durfee, Gao, Goranci and Peng, *Fully Dynamic Spectral Vertex Sparsifiers and
+Applications* (§2, Eq. (1) and the Schur-complement formula, pp. 5–6)][durfee2019dynamic],
 for elimination of the nonterminals. Positive definiteness in this endpoint-map formulation,
 including the all-terminal case, is proved here. -/
 theorem nonterminal_laplacian_posDef {V E : Type*} [Fintype V] [DecidableEq V]
@@ -160,8 +161,9 @@ In a finite connected network with strictly positive edge weights and nonempty t
 $T$, fix any real potential on $T$. Its quadratic form under the terminal Schur complement
 is attained as the minimum of the full Laplacian energy over all extensions to the vertices.
 
-Source: G. L. Miller and R. Peng, [*Approximate Maximum Flow on Separable Undirected Graphs*, Lemma B.2, p. 23 and proof p. 30](https://arxiv.org/pdf/1210.5227v1#page=23),
-for the minimum over interior potentials at fixed boundary values. -/
+Source: [G. L. Miller and R. Peng, *Approximate Maximum Flow on Separable Undirected Graphs*
+(Lemma B.2, p. 23 and proof p. 30)][miller2012maxflow], for the minimum over interior
+potentials at fixed boundary values. -/
 theorem schurComplementOnto_energy_isLeast {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E] (end₁ end₂ : E → V) (w : E → ℝ)
     (connected : (underlyingGraph end₁ end₂).Connected) (positive : ∀ e, 0 < w e)
