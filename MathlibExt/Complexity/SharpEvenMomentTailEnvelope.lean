@@ -18,10 +18,12 @@ namespace MathlibExt.Complexity
 open Finset
 
 /-- **Second and fourth moments determine a sharp two-regime upper-tail envelope.**
-For a nonnegative squared score $Y$ with mean one and $E[Y^2]\le B$, the greatest
-possible probability of $Y\ge s$, for $s>1$, equals $1/s$ when $s\le B$. Above $B$ it
-is $(B-1)/((s-1)^2+B-1)$. In either case a law supported on $s$ and one lower point
-attains the stated probability, also when $B=1$.
+Let $B\ge 1$ and $s>1$. Consider the finite probability laws of a random variable $Y\ge 0$
+with $E[Y]=1$ and $E[Y^2]\le B$ (finitely many weights $p_i\ge 0$ summing to one, on values
+$y_i\ge 0$). The maximum over these laws of the probability of $Y\ge s$ is $1/s$ when $s\le B$
+and $(B-1)/((s-1)^2+B-1)$ when $s>B$: every such law gives at most this probability, and a law
+with at most two support points attains it, putting this probability on $s$ and the rest on one
+point $a$ with $0\le a<s$. At $B=1$ this law is the point mass at $1$, and $s$ has zero mass.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 9.3, p. 249, which gives the fourth-moment Markov bound for
