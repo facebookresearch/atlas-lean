@@ -4,7 +4,7 @@ For a list $l$ and natural numbers $m,n$, the first $m$ entries of $l$ form a pr
 
 ## Idea
 
-Once the longer requested segment already gives the whole list, increasing the requested length no longer distinguishes prefixes.
+If $m>n$, the first $m$ entries can be a prefix of the first $n$ only when $n$ already reaches the end, so both prefixes are the whole list.
 
 ## Statements
 
