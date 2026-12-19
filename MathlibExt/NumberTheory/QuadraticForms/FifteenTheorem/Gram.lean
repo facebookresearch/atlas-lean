@@ -1,0 +1,86 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.QuadraticForms.FifteenTheorem.Basic
+
+/-!
+# The fifteen theorem: Gram matrices of vectors
+
+For integer vectors `v 0, …, v (k - 1)` in `ℤⁿ` and an integer matrix `Q`, the Gram matrix
+`gram Q v` has entries `bil Q (v i) (v j)`. Its form is the restriction of the form of `Q` to the
+span of the vectors: `qf Q (∑ i, z i • v i) = qf (gram Q v) z`. Hence whatever `gram Q v`
+represents, `Q` represents; when `Q` is positive definite, the form of `gram Q v` takes no
+negative value, and its entries satisfy the Cauchy–Schwarz inequality.
+-/
+
+@[expose] public section
+
+namespace MathlibExt.NumberTheory.FifteenTheorem
+
+open Matrix
+
+variable {k l n : ℕ}
+
+/-- The Gram matrix of the vectors `v i` under the bilinear form of `Q`. -/
+def gram (Q : Matrix (Fin n) (Fin n) ℤ) (v : Fin k → Fin n → ℤ) : Matrix (Fin k) (Fin k) ℤ :=
+  Matrix.of fun i j => bil Q (v i) (v j)
+
+/-- The matrix whose columns are the vectors `v i`. -/
+def colMat (v : Fin k → Fin n → ℤ) : Matrix (Fin n) (Fin k) ℤ :=
+  Matrix.of fun a i => v i a
+
+theorem colMat_mulVec (v : Fin k → Fin n → ℤ) (z : Fin k → ℤ) :
+    colMat v *ᵥ z = ∑ i, z i • v i := by
+  ext a
+  simp [colMat, mulVec, dotProduct, Finset.sum_apply, mul_comm]
+
+theorem gram_eq (Q : Matrix (Fin n) (Fin n) ℤ) (v : Fin k → Fin n → ℤ) :
+    gram Q v = (colMat v)ᵀ * Q * colMat v := by
+  ext i j
+  simp_rw [Matrix.mul_apply, Finset.sum_mul]
+  simp only [gram, bil, colMat, of_apply, transpose_apply]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+
+/-- The bilinear form of a Gram matrix is that of `Q` on the corresponding combinations. -/
+theorem bil_gram (Q : Matrix (Fin n) (Fin n) ℤ) (v : Fin k → Fin n → ℤ) (z w : Fin k → ℤ) :
+    bil (gram Q v) z w = bil Q (∑ i, z i • v i) (∑ i, w i • v i) := by
+  rw [gram_eq, bil_transpose_mul_mul, colMat_mulVec, colMat_mulVec]
+
+/-- `qf Q (∑ i, z i • v i) = qf (gram Q v) z`. -/
+theorem qf_sum_smul (Q : Matrix (Fin n) (Fin n) ℤ) (v : Fin k → Fin n → ℤ) (z : Fin k → ℤ) :
+    qf Q (∑ i, z i • v i) = qf (gram Q v) z :=
+  (bil_gram Q v z z).symm
+
+/-- Whatever the Gram matrix of some vectors represents, `Q` represents. -/
+theorem Reps.of_gram {Q : Matrix (Fin n) (Fin n) ℤ} {v : Fin k → Fin n → ℤ} {m : ℤ}
+    (h : Reps (gram Q v) m) : Reps Q m := by
+  obtain ⟨z, hz⟩ := h
+  exact ⟨∑ i, z i • v i, by rw [qf_sum_smul, hz]⟩
+
+/-- The Gram matrix of combinations `w j = ∑ i, u j i • v i`. -/
+theorem gram_sum_smul (Q : Matrix (Fin n) (Fin n) ℤ) (v : Fin k → Fin n → ℤ)
+    (u : Fin l → Fin k → ℤ) :
+    gram Q (fun j => ∑ i, u j i • v i) = Matrix.of fun j j' => bil (gram Q v) (u j) (u j') := by
+  ext j j'
+  change bil Q _ _ = bil (gram Q v) _ _
+  rw [bil_gram]
+
+theorem qf_gram_nonneg {Q : Matrix (Fin n) (Fin n) ℤ} (hQ : Q.PosDef) (v : Fin k → Fin n → ℤ)
+    (z : Fin k → ℤ) : 0 ≤ qf (gram Q v) z := by
+  rw [← qf_sum_smul]
+  exact qf_nonneg_of_posDef hQ _
+
+/-- **Cauchy–Schwarz** for the entries of a Gram matrix under a positive definite `Q`. -/
+theorem gram_sq_le {Q : Matrix (Fin n) (Fin n) ℤ} (hQ : Q.PosDef) (v : Fin k → Fin n → ℤ)
+    (i j : Fin k) : gram Q v i j ^ 2 ≤ gram Q v i i * gram Q v j j :=
+  bil_sq_le hQ.isHermitian.isSymm (qf_nonneg_of_posDef hQ) (v i) (v j)
+
+end MathlibExt.NumberTheory.FifteenTheorem
