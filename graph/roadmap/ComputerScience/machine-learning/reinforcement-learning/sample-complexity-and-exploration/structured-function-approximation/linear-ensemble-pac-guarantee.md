@@ -19,7 +19,7 @@ n_{\mathrm{eval}}=\frac{32H^2}{\varepsilon^2}\log\frac{4T}{\delta},
 \qquad n=\frac{1800d^2KH^2}{\varepsilon^2}\log\frac{8dKT}{\delta}.
 $$
 
-With probability at least $1-\delta$, the algorithm stops after at most
+The source claims the following. It is not settled under the hypotheses above: the proof needs a bound on base-model continuation values at the states that $M^\ast$ visits, which these hypotheses do not give (first item under Expansion). With probability at least $1-\delta$, the algorithm stops after at most
 
 $$
 \widetilde O\!\left(\frac{d^3K^2H^2}{\varepsilon^2}\log\frac{dKH}{\delta}\right)
@@ -39,10 +39,12 @@ The source's claims beyond the statement above.
 
 - For [Partition features of a linear combination of base models](../partition-feature.md) with $d$ cells, Modi et al., Corollary 4.2, give the same trajectory bound.
 - For [Global convex combinations as linear combinations of base models](../image-combined-law-single.md), $d=1$ and $\phi\equiv 1$. Modi et al., Corollary 4.3, give a trajectory bound of $\widetilde O((K^2H^2/\varepsilon^2)\log(KH/\delta))$.
+- Both corollaries rest on the proof of Theorem 4.1 and share its open steps listed under Expansion.
 - Modi et al., §4, discussion after Assumption 4.4, describe bilinear, nonconvex constraints in optimistic planning even for finite state and action spaces.
 
 ## Expansion
 
+- Supply the bound on continuation values. The proof takes the vectors of base-model continuation values $\mathbb E_{M_k}[r_h+V_{W,h+1}(s_{h+1})\mid s_h,a_h]$ in $[0,1]^K$ at the states that $M^\ast$ visits (proceedings supplement, Lemma A.3 and the proof of Lemma A.9). The normalisation above bounds total rewards only from $P_1$, and a state that $M^\ast$ reaches but no $M(W)$ reaches from $P_1$ can carry continuation values in $M(W)$ up to $H$. State and use a hypothesis that bounds these values, such as total reward in $[0,1]$ from every state and stage in every $M(W)$, or keep the guarantee open. Enlarging the logarithm in $T$ does not address this step.
 - Settle the number of exploration iterations. The union bound in the proceedings supplement, §A.2, uses the $T$ printed in Theorem 4.1 and (26). Taking logarithms in the volume comparison displayed just before (26) gives only $T\le dK\log(2\sqrt2\,d\sqrt K H/\varepsilon)/\log(5/3)$, with an extra factor $d$ inside the logarithm, and Lemma A.7 prints a third value, $dK\log(2d\sqrt K H/\varepsilon)/\log(5/3)$. Prove the count with the printed $T$, or restate the guarantee with the larger $T$ in the sample sizes.
 - Separate the remaining proof steps listed on [Error estimates and elimination bounds for linear ensembles](linear-ensemble-elimination-bounds.md).
 

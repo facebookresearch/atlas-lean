@@ -12,7 +12,10 @@ Use the algorithm's notation for the optimistic choice $W_t$, policy $\pi_t$, va
 - Separate the stopping guarantee from the lower bound on the prediction error when the test fails, assuming $W^\ast$ survives and each evaluation is accurate to $\varepsilon/4$ for accuracy parameter $\varepsilon$ (Lemma A.5).
 - State the volume reduction for the minimum-volume ellipsoid enclosing the intersection of a centred ellipsoid with a symmetric slab (Lemma A.6, attributed there to Jiang et al., 2017).
 - Give the survival and exploration-count bounds under the estimation conditions (Lemma A.7). The union bound in §A.2 needs at most $T$ exploration iterations for the $T$ of Theorem 4.1, which is the bound printed in (26). Lemma A.7 prints $\log(2d\sqrt K H/\varepsilon)$ in place of $\log(2\sqrt{2K}H/\varepsilon)$, and the volume comparison displayed just before (26) leads to a logarithm with an extra factor $d$. Settle the count with the $T$ of Theorem 4.1, or record that the argument gives only a larger count.
-- State the concentration bound for $\hat v_t$ and the joint bound on the error of $\hat y_t$ and the prediction error of $\hat Z_t$ uniformly over $W\in\mathcal W_0$ (Lemmas A.8 and A.9).
+- State the concentration bound for $\hat v_t$ and the joint bound on the error of $\hat y_t$ and the prediction error of $\hat Z_t$ uniformly over $W\in\mathcal W_0$ (Lemmas A.8 and A.9). Apply each bound to the episodes of one batch conditionally on the history before that batch, since $W_t$ and $\pi_t$ depend on earlier batches.
+- Bound the base-model continuation values used in Lemmas A.3 and A.9 at the states visited in $M^\ast$; the normalisation of total reward from the initial law alone does not give the bound $[0,1]^K$ that those lemmas use.
+- In the volume argument, show that a neighbourhood of $W^\ast$ survives every elimination, and measure volumes relative to the affine subspace of matrices with unit column sums, where $\mathcal W_0$ lies, rather than in all $K\times d$ matrices.
+- Count the final evaluation, after which the algorithm stops, in the union bound over iterations, together with the evaluations and exploration batches of the earlier iterations.
 
 ## Depends on
 
