@@ -24,11 +24,14 @@ Here $f_I$ and $f_{II}$ denote the first and second partial derivatives with res
 
 - Section 3.1, p. 116, Eq. (3.2): the equilibrium incidence equality.
 - Lemma 3.1, p. 116: two applications of the mean value theorem to the function $\tilde f(I)=f(S^*,I,N)$, together with conditions (2.1)–(2.3).
+- [Incidence balance at a SIRS equilibrium](sirs-equilibrium-incidence-balance.md)
+- [An interior SIRS incidence slope equals the equilibrium chord slope](sirs-incidence-interior-chord-slope.md)
+- [Mean-value identity for the change in the SIRS incidence slope](sirs-incidence-slope-change-mean-value.md)
 
 ## Expansion
 
-- Resolve the parameter conventions named in the model definition.
-- Provide pages covering the equilibrium incidence equality and the mean value theorem steps, including the necessary zero-curvature condition for equality.
+
+The model page supplies the parameter conventions, and the equilibrium balance and two mean-value steps establish the slope bound. In the equality case, the second mean-value identity identifies a point of zero curvature. It remains to justify why $f_{II}(S^*,I,N)=0$ for every $I\in(0,I^*)$.
 
 ## Sources
 
