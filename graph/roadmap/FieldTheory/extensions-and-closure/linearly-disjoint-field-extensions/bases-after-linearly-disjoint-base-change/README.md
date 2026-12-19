@@ -1,4 +1,4 @@
-# Bases after linearly disjoint base change
+# Products of independent families in linearly disjoint fields
 
 Let $A$ and $B$ be intermediate fields in $E/F$ that are linearly disjoint over $F$. Given any families $(u_i)$ in $A$ and $(v_j)$ in $B$ which are each linearly independent over $F$, the products $u_iv_j$ indexed by all pairs $(i,j)$ are linearly independent over $F$ in $E$. No finiteness or spanning condition on the families is needed.
 
