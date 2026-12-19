@@ -71,24 +71,30 @@ $\hat v = v_{1/2} + \tfrac h2 f(\hat q)$.
    $A w = \mu w$) has $|\mu| = 1$ if and only if $|h\omega| \le 2$.
 
 Source claims: Theorem 3.5 covers the total angular momentum of an $N$-body system whose pair
-forces depend on the distances (Example 3.2, p. 19, and the paragraph before Theorem 3.5,
+forces depend on the distances (Example 3.2, pp. 18–19, and the paragraph before Theorem 3.5,
 p. 20). For a Hamiltonian $\tfrac12 p^{\mathsf T} M^{-1} p + U(q)$ with a positive definite mass
 matrix $M$, written with $p = Mv$, the first integral that Noether's theorem attaches to a
 continuous symmetry of the Lagrangian has the form $p^{\mathsf T}(Bq + b)$ with $MB$
 skew-symmetric, so the method preserves all these first integrals (the paragraph after
-Theorem 3.5, p. 20, for Hamiltonians of the form (2.8), §2.2, p. 12). Apart from very
-exceptional cases, the energy is not constant along the numerical solutions (Section 3, p. 18).
-In Example 3.4 the matrix of eigenvectors of $A$ is close to the identity for small $h\omega$,
-and the norm of its inverse applied to $(p_n, \omega q_n)$ is conserved (p. 20).
+Theorem 3.5, p. 20, for Hamiltonians of the form (2.8), §2.2, p. 12). Newton already knew
+that the method preserves the angular momentum in the Kepler problem, and used this to prove
+Kepler's second law (the paragraph before Theorem 3.5, p. 20, and Section 1.3, pp. 4–5, where
+the argument is given for variant (B)). Apart from very exceptional cases, the energy is not
+constant along the numerical solutions (Section 3, pp. 17–18). In Example 3.4 the matrix of
+eigenvectors of $A$ is close to the identity for small $h\omega$, and the norm of its inverse
+applied to $(p_n, \omega q_n)$ is conserved (p. 19).
 
 Source: [E. Hairer, C. Lubich and G. Wanner, *Geometric numerical integration illustrated by the
-Störmer–Verlet method* (§3, pp. 18–20)][hairer2003geometric]: the definition (3.1) of a first
-integral; part 1 is Theorem 3.3 with its proof, which shows $b = 0$, $c^{\mathsf T} f = 0$ and
-the preservation of $c^{\mathsf T} v$; part 2 is Theorem 3.5; part 3 is Example 3.4, with the
+Störmer–Verlet method* (§3, pp. 17–20)][hairer2003geometric]: the definition (3.1) of a first
+integral (p. 17); part 1 is Theorem 3.3 with its proof (p. 19), which shows $b = 0$,
+$c^{\mathsf T} f = 0$ and the preservation of $c^{\mathsf T} v$; part 2 is Theorem 3.5 (p. 20) in
+its velocity form $I(q, v) = v^{\mathsf T}(Cq + c)$, with $C$ a constant square matrix and $c$ a
+constant vector, and the theorem's other form $I(p, q) = p^{\mathsf T}(Bq + b)$ for Hamiltonian
+systems is not stated here; part 3 is Example 3.4 (p. 19), with the
 propagation matrix (3.4), the failure of orthogonality and of energy conservation, and the
 characteristic polynomial $\lambda^2 - (2 - h^2\omega^2)\lambda + 1$ whose roots have modulus
 one if and only if $|h\omega| \le 2$. The entries of $A$ are derived here from the method; (3.4)
-as printed in the author version has $h\omega/2$ in place of $h\omega$ in both off-diagonal
+as printed in this edition has $h\omega/2$ in place of $h\omega$ in both off-diagonal
 entries, which does not match its characteristic polynomial. The method is the one-step
 formulation (1.5), variant (A), of Section 1.2 (p. 3). -/
 theorem stormerVerlet_firstIntegrals (h : ℝ) :

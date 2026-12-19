@@ -27,6 +27,18 @@ example (h : ℝ) (q v : Fin 2 → ℝ) :
   simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   ring
 
+-- Part 1: for the constant field `f q = (1, 0)`, `I (q, v) = v 1` (`b = 0`, `c = (0, 1)`) is a
+-- linear first integral, so one step leaves the second velocity component unchanged.
+example (h : ℝ) (q v : Fin 2 → ℝ) :
+    (stormerVerlet (fun _ : Fin 2 → ℝ ↦ ![1, 0]) h (q, v)).2 1 = v 1 := by
+  have := (((stormerVerlet_firstIntegrals h).1 2 (fun _ ↦ ![1, 0])).1 0 ![0, 1]
+    (fun _ _ ↦ by simp [dotProduct, Fin.sum_univ_two])).2.2.2 q v
+  simpa [dotProduct, Fin.sum_univ_two] using this
+
+-- Part 1 forces `b = 0`: the zero field has no linear first integral `b ⬝ᵥ q + c ⬝ᵥ v` with `b ≠ 0`.
+example (b c : Fin 1 → ℝ) (hI : ∀ q v : Fin 1 → ℝ, b ⬝ᵥ v + c ⬝ᵥ (fun _ ↦ 0) q = 0) : b = 0 :=
+  (((stormerVerlet_firstIntegrals 1).1 1 (fun _ ↦ 0)).1 b c hI).1
+
 -- The energy of the oscillator with `ω = h = 1` moves from `1 / 2` to `5 / 8` in one step.
 example : let z := stormerVerlet (fun x : ℝ ↦ -(1 ^ 2 * x)) 1 (0, 1)
     z.2 ^ 2 / 2 + 1 ^ 2 * z.1 ^ 2 / 2 = 5 / 8 := by
