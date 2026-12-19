@@ -1,10 +1,10 @@
 # Sets and their Boolean algebra
 
-A set of elements of a type $A$ is a record with one field, a predicate on $A$. Membership of $a$ means that this predicate holds at $a$.
+A set of elements of a type $A$ is a record with one field, a predicate on $A$. Membership of $a$ means that this predicate holds at $a$. These sets form a complete atomic Boolean algebra ordered by inclusion. Binary meet and join are intersection and union, and complement negates the membership predicate. Meets and joins of arbitrary families are their intersections and unions. The atoms, that is, the minimal nonempty sets, are precisely the singletons.
 
 ## Idea
 
-Pointwise logical operations give the Boolean operations on sets: for example, complement negates membership at each element.
+Pick an element of a nonempty set. Its singleton sits below the set in the inclusion order, and removing that element leaves the empty set. This explains why singletons are the smallest nonempty pieces.
 
 ## Statements
 

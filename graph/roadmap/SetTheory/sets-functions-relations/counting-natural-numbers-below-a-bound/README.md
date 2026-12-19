@@ -1,6 +1,6 @@
 # Counting natural numbers below a bound
 
-Given a decidable predicate on the natural numbers and a natural number $n$, the count is the number of natural numbers strictly below $n$ satisfying the predicate.
+Given a decidable predicate on the natural numbers and a natural number $n$, the count is the number of natural numbers strictly below $n$ satisfying the predicate. Write $c$ for this count and $S$ for the set of all natural numbers satisfying the predicate, with no upper bound imposed. As cardinals, $c\leq |S|$, whether or not $S$ is finite.
 
 ## Idea
 
