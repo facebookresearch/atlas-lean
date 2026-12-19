@@ -14,7 +14,10 @@ Localizer chooses which ball survives; Flipper changes the distances that will d
 - [Flip-flat graph classes](flip-flatness.md)
 - [Flip-flatness characterizes monadic stability](flip-flatness-and-stability.md)
 - [A radius ball meets a scattered set at most once](ball-meets-scattered-set.md)
-- [Monadic stability gives bounded Flipper wins](stability-gives-bounded-wins.md)
+- [Predictable flip-flatness](predictable-flip-flatness.md)
+- [The batched Flipper game](batched-flipper-game.md)
+- [Batched Flipper wins give single-flip wins](batched-wins-give-single-flip-wins.md)
+- [Monadically stable classes have bounded Flipper wins](stable-classes-have-bounded-flipper-wins.md)
 - [Bounded Flipper wins imply monadic stability](bounded-wins-imply-stability.md)
 
 ## Sources
