@@ -25,8 +25,9 @@ namespace MathlibExt.NumberTheory
 open Filter Topology Finset
 
 /-- **Positive upper natural density forces divergence of the reciprocal sum.**
-The upper density here is the limsup of the proportion of integers in $[1,N]$ belonging
-to the set. No natural density is assumed to exist.
+Let $S\subseteq\mathbb N$. If $\limsup_{N\to\infty}|S\cap[1,N]|/N>0$, then
+$\sum_{n\in S,\ n\ge 1}1/n$ diverges. Membership of zero affects neither expression. No
+natural density is assumed to exist.
 
 Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 10, §4,
 Example 6, p. 142. The proof is left as an exercise and is derived here.
