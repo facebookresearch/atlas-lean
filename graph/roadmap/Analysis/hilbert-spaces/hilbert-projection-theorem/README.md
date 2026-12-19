@@ -18,6 +18,8 @@
 ## Orthogonal projections onto subspaces
 
 - [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
+- [Range–kernel decomposition of a projection](range-kernel-decomposition-of-a-projection.md)
+- [Closedness of orthogonal complements](closedness-of-orthogonal-complements.md)
 - [Closed subspaces as ranges of orthogonal projections](closed-subspaces-and-ranges-of-orthogonal-projections.md)
 - [Projection onto the complementary orthogonal summand](projection-onto-the-complementary-summand.md)
 - [Even and odd projections in $L^2(\mathbb{R})$](even-and-odd-projections-on-the-real-line.md)
