@@ -34,7 +34,7 @@ namespace ComplexityTheory.SignedTriangle
 
 open Equiv Finset
 
-/-- **Signed directed triangle with two opposite cycle covers.**
+/-- **Signed directed triangle of the cancellation example.**
 On three ordered vertices there are no loops. The arc from $i$ to $j$ has weight $+1$ for
 $i<j$ and $-1$ for $j<i$. The entries are integers and rows denote the source vertex.
 
@@ -83,7 +83,7 @@ $w$ these two distinct extensions have weights $-w$ and $w$, respectively.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 9.9 and Figure 9.2, pp. 175–176,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source pairs covers of a disjoint
-component; allowing one-way arcs does not introduce a mixed cycle cover. -/
+component; allowing one-way arcs into the triangle is derived here. -/
 theorem extensions (A : Matrix V V ℤ) (B : Matrix V (Fin 3) ℤ) (s : Perm (V ⊕ Fin 3)) :
     let M := Matrix.fromBlocks A B 0 triangle
     ((∏ i, M i (s i)) ≠ 0 ↔ ∃ e : Perm V, (∏ i, A i (e i)) ≠ 0 ∧
@@ -122,8 +122,8 @@ adjoining the triangle is zero. Arbitrary arcs directed from the old graph into 
 harmless provided there are no return arcs. No sign assumption on the old weights is required.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 9.9 and Figure 9.2, pp. 175–176,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The zero permanent for every exterior is
-the source's conclusion; the proof sums all permutation weights with the one-way extension. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source proves the case with no arcs
+between the graph and the triangle ($B=0$); allowing arcs into the triangle is derived here. -/
 theorem permanent_zero [DecidableEq V] (A : Matrix V V ℤ) (B : Matrix V (Fin 3) ℤ) :
     (Matrix.fromBlocks A B 0 triangle).permanent = 0 := by
   classical
