@@ -20,7 +20,7 @@ Let $G$ be a split connected reductive algebraic group over $\mathbb{C}$ (or ove
 
 ## Expansion
 
-Break into: (1) semi-infinite orbits $S_\lambda = LU \cdot t^\lambda$ and hyperbolic localization / Braden's theorem showing $H_c^*(S_\lambda, \mathcal{F})$ concentrates in degree $\langle 2\rho, \lambda \rangle$ and splits $H^*(\mathrm{Gr}_G, \mathcal{F})$ as the direct sum of $H_c^{\langle 2\rho, \lambda \rangle}(S_\lambda, \mathcal{F})$; (2) the Beilinson–Drinfeld fusion Grassmannian $\mathrm{Gr}_{G, X^2}$ over a curve constructing the symmetric commutativity constraint; (3) exactness and monoidality of $H^*(\mathrm{Gr}_G, -)$ and Tannakian reconstruction of a flat affine group scheme $\widetilde{G}_\Lambda$; (4) identification of $\widetilde{G}_\Lambda$ with the split reductive dual group $\widehat{G}_\Lambda$ via its root datum and rank-one calculations; and (5) decategorification via Grothendieck's trace of Frobenius.
+The [integral reconstruction theorem](integral-tannakian-reconstruction-for-the-satake-category.md) and the [Chevalley identification](chevalley-identification-of-the-integral-satake-group.md) separate the existence of the reconstructed group scheme from the calculation of its root datum. What remains is to expand concentration and splitting for the semi-infinite-orbit weight functors, the fusion construction of the symmetry, exactness and monoidality of hypercohomology, the integral reconstruction and root-datum proofs, passage to the stated coefficient rings, and decategorification by Frobenius trace.
 
 ## Depends on
 
@@ -31,6 +31,8 @@ Break into: (1) semi-infinite orbits $S_\lambda = LU \cdot t^\lambda$ and hyperb
 
 - [Convolution category of equivariant perverse sheaves on the affine Grassmannian](convolution-category-of-perverse-sheaves-on-gr-g.md), for semismallness of convolution and fusion commutativity
 - [Affine Grassmannian and spherical Schubert varieties](affine-grassmannian-and-schubert-varieties.md), for Schubert varieties, semi-infinite orbits, and dimension formulas
+- [Integral Tannakian reconstruction for the Satake category](integral-tannakian-reconstruction-for-the-satake-category.md), for reconstructing the flat affine group scheme from integral hypercohomology
+- [Chevalley identification of the integral Satake group](chevalley-identification-of-the-integral-satake-group.md), for identifying the reconstructed group over $\mathbb Z$
 
 ## Sources
 
