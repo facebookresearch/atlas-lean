@@ -27,7 +27,7 @@ private theorem first_ok : Extracts (1/16) 0 F := by
     (by rw [hP.2]; norm_num [Fintype.card_prod]) x (mem_univ _)
   have h (b : Bool) : output F P b = 1/2 := by
     cases b <;> norm_num [output, F, hu, Fintype.sum_prod_type, Fintype.sum_bool]
-  norm_num [tv, h, uniform]
+  norm_num [tv_eq, h, uniform]
 
 -- The second extractor is imperfect on exactly one input: there it always emits false.
 -- Its error for an arbitrary input distribution is precisely half that input's probability.
@@ -39,7 +39,7 @@ private theorem second_tv (P : X → ℝ) (hP : Law P) : tv (output G P) uniform
     change (∑ x, P x * frac G x a) = _
     simp_rw [hfrac, mul_add]; rw [sum_add_distrib, ← sum_mul, hP.2]
     simp [mul_ite]
-  simp only [tv, Fintype.sum_bool, hat]; norm_num [uniform, f, abs_of_nonneg (hP.1 _)]
+  simp only [tv_eq, Fintype.sum_bool, hat]; norm_num [uniform, f, abs_of_nonneg (hP.1 _)]
   ring
 
 -- η=1/4 changes the atom cap from 1/16 to 1/2. The certified pair retains both bits,
@@ -52,7 +52,7 @@ example : Extracts (1/16) (1/2) (fun x (v : Unit × Bool) ↦ (F x v.1, G x v.2)
 -- Failure to account for leaked entropy: repeat the first projection on a uniform source.
 -- Both extractions alone are perfect; the output pair is on the diagonal, at distance 1/2.
 example : tv (output (fun x (v : Unit × Unit) ↦ (F x v.1, F x v.2)) uniform) uniform = 1/2 := by
-  norm_num [tv, output, F, uniform, Fintype.card_prod, Fintype.sum_prod_type, Fintype.sum_bool]
+  norm_num [tv_eq, output, F, uniform, Fintype.card_prod, Fintype.sum_prod_type, Fintype.sum_bool]
 
 -- The exceptional-set bound concerns marginal mass, not the number of exceptional labels.
 -- This observation is true only for input true and one seed in four; the posterior then

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Algebra.BigOperators.Field
+public import MathlibExt.Probability.MarkovMixing
 import Mathlib.Tactic
 
 /-!
@@ -43,14 +44,19 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 law on a nonempty finite alphabet assigns reciprocal cardinality to each atom. -/
 noncomputable def uniform [Fintype X] (_ : X) : ℝ := (Fintype.card X : ℝ)⁻¹
 
-/-- **Total variation on finite tables.** For two probability tables this is half the sum of
-absolute pointwise differences. The same formula also applies to subprobability tables.
+/-- **Total variation on finite tables.** For two real-valued tables on a finite alphabet this
+is `MathlibExt.Probability.MarkovMixing.tvDist`, half the sum of the absolute pointwise
+differences. No normalization is required, so it also applies to subprobability tables.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.4, Lemma 6.38, p. 196, bounds statistical error of the concatenated output. Here the finite
 half-ℓ₁ expression is defined also for subprobability tables used in the conditioning argument.
 -/
-noncomputable def tv [Fintype X] (P R : X → ℝ) : ℝ := (∑ x, |P x - R x|) / 2
+noncomputable abbrev tv [Fintype X] (P R : X → ℝ) : ℝ :=
+  MathlibExt.Probability.MarkovMixing.tvDist P R
+
+private theorem tv_eq [Fintype X] (P R : X → ℝ) : tv P R = (∑ x, |P x - R x|) / 2 :=
+  MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two P R
 
 /-- **Law produced by one independent uniform seed.** For fixed input $x$, count the seeds
 for which the extractor $F$ produces each particular output $a$, divide by the seed-space
@@ -101,7 +107,7 @@ private theorem frac_le [Fintype S] [Nonempty S] [DecidableEq A] (F : X → S �
 
 private theorem scale [Fintype X] (P Q : X → ℝ) {m : ℝ} (hm : 0 ≤ m) :
     tv (fun x ↦ m * P x) (fun x ↦ m * Q x) = m * tv P Q := by
-  simp only [tv, ← mul_sub, abs_mul, abs_of_nonneg hm, ← mul_sum]; ring
+  simp only [tv_eq, ← mul_sub, abs_mul, abs_of_nonneg hm, ← mul_sum]; ring
 
 /-- **A conditioning certificate with an exceptional output set.** Let $P$ be a source law
 with maximum atom at most $u$, let $F$ have independent uniform seed and nonempty output
@@ -176,7 +182,7 @@ theorem extension (F : X → S → A) (G : X → T → B) {u e₁ e₂ η : ℝ}
       M a * e₂ + (if a ∈ bad then M a else 0) := by
     by_cases ha : a ∈ bad
     · rw [ite_eq_left ha]; apply le_trans (b := M a)
-      · unfold tv; apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
+      · rw [tv_eq]; apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
         have hnon (b : B) : 0 ≤ R a b := sum_nonneg fun x _ ↦
           mul_nonneg (mul_nonneg (hP.1 x) ((frac_law F x).1 a)) ((frac_law G x).1 b)
         have hr : ∑ b, R a b = M a := by
@@ -199,7 +205,7 @@ theorem extension (F : X → S → A) (G : X → T → B) {u e₁ e₂ η : ℝ}
   have hsum := sum_le_sum (s := univ) (fun a _ ↦ row a)
   rw [sum_add_distrib, ← sum_mul, hM.2, one_mul, sum_ite_mem, univ_inter] at hsum
   change tv _ _ ≤ _
-  unfold tv; rw [Fintype.sum_prod_type]; simp only [paired, hu]; change
+  rw [tv_eq, Fintype.sum_prod_type]; simp only [paired, hu]; change
     (∑ a, ∑ b, |R a b - uniform a * uniform b|) / 2 ≤ _
   rw [sum_div]; calc _ ≤ ∑ a, (tv (R a) (fun b ↦ M a * uniform b) + |M a - uniform a| / 2) := by
                       apply sum_le_sum; intro a _
@@ -207,20 +213,21 @@ theorem extension (F : X → S → A) (G : X → T → B) {u e₁ e₂ η : ℝ}
                         abs_sub_le (R a b) (M a * uniform b) (uniform a * uniform b)
                       simp only [sum_add_distrib, ← sub_mul, abs_mul, abs_of_nonneg (u_law.1 _),
                         ← mul_sum, u_law.2, mul_one] at ht
-                      dsimp [tv]; linarith
+                      rw [tv_eq]; linarith
                     _ ≤ _ := by
                       rw [sum_add_distrib, ← sum_div]
                       have hfirst := hF P hP hcap
+                      rw [tv_eq] at hfirst
                       change (∑ a, |M a - uniform a|) / 2 ≤ e₁ at hfirst
                       linarith
 
 /-- **Bit-length extension at the residual min-entropy threshold.**
 Let the first output have $m_1$ bits, the first extractor threshold be $k_1$ bits, and
-$0<\eta\le1$. A second extractor for threshold $k_1-m_1-\log_2(1/\eta)$, applied to the *same*
-source with an independent seed, extends the output by its entire output length. The pair is
-within $e_1+e_2+\eta$ of uniform for every source of min-entropy at least $k_1$. The two seed
-lengths add. The bound $\eta\le1$ keeps the threshold loss nonnegative; the proof does not use
-it.
+$0<\eta\le1$, with nonnegative errors $e_1, e_2$ for the two extractors. A second extractor for
+threshold $k_1-m_1-\log_2(1/\eta)$, applied to the *same* source with an independent seed,
+extends the output by its entire output length. The pair is within $e_1+e_2+\eta$ of uniform for
+every source of min-entropy at least $k_1$. The two seed lengths add. The bound $\eta\le1$ keeps
+the threshold loss nonnegative; the proof does not use it.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.4, Lemma 6.38, p. 196: the second threshold is k₁−m₁−log₂(1/ε₃); the seed and output
