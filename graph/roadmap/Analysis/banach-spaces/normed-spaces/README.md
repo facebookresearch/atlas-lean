@@ -8,4 +8,5 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [Unitization and completion of normed algebras](unitization-and-completion-of-normed-algebras/README.md)
 - [The operator norm is approached on the open unit ball](operator-norm-is-approached-on-the-open-unit-ball.md)
 - [Differentiation under two domain norms](differentiation-under-two-domain-norms.md)
+- [The reciprocal inverse norm is the infimum of the stretches of unit vectors](reciprocal-inverse-norm-as-the-infimum-of-unit-stretches.md)
 - [Two norms on continuous functions](two-norms-on-continuous-functions/README.md)
