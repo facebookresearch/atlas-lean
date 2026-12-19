@@ -1,38 +1,24 @@
 # Alon–Chung lemma on induced subgraphs of spectral expanders
 
-In any $D$-regular $(N, D, \lambda)$-expander, every vertex subset $S$ of density $\alpha = |S|/N$ spans at most $\frac{1}{2} D N (\alpha^2 + \lambda \alpha (1 - \alpha))$ edges and has average induced degree within $\lambda D (1 - \alpha)$ of $\alpha D$.
+In any $D$-regular $(N, D, \lambda)$-graph, every vertex subset $S$ of density $\alpha = |S|/N$ spans at most $\frac{1}{2} D N (\alpha^2 + \lambda \alpha (1 - \alpha))$ edges, counted as half the number of internal ports (a fixed port counts one half), and has average induced degree within $\lambda D (1 - \alpha)$ of $\alpha D$.
 
 ## Statement
 
-Let $G = (V, E)$ be a $D$-regular graph on $N \ge 1$ vertices with normalized second-largest eigenvalue magnitude at most $\lambda \in [0, 1]$ (an $(N, D, \lambda)$-expander). For every subset $S \subseteq V$ of size $|S| = \alpha N$ ($\alpha \in [0, 1]$), let $e(S, S) = \mathbf{1}_S^\top A \mathbf{1}_S = \#\{(u, i) \in S \times [D] : \mathrm{Rot}_G(u, i)_1 \in S\}$, where the adjacency matrix $A$ counts parallel edges and loops with multiplicity. Then
+Let $G = (V, E)$ be a $D$-regular graph on $N \ge 1$ vertices with $\lambda \ge 0$ and $\|Ax\|_2 \le D\lambda\|x\|_2$ for every $x$ orthogonal to the all-ones vector, where $A$ is the adjacency matrix and the degree $D$ may be $0$ (an $(N, D, \lambda)$-graph). For every subset $S \subseteq V$ of size $|S| = \alpha N$ ($\alpha \in [0, 1]$), let $e(S, S) = \mathbf{1}_S^\top A \mathbf{1}_S = \#\{(u, i) \in S \times [D] : \mathrm{Rot}_G(u, i)_1 \in S\}$, where the adjacency matrix $A$ counts parallel edges and loops with multiplicity. Then
 
 $$
 \bigl|e(S, S) - \alpha^2 D N\bigr| \le \lambda D N \alpha (1 - \alpha).
 $$
 
-In particular, whenever $S$ is nonempty, the average degree inside $G[S]$ satisfies $|e(S, S)/|S| - \alpha D| \le \lambda D (1 - \alpha)$. If $S$ is an independent set ($e(S, S) = 0$), then $\alpha^2 \le \lambda \alpha (1 - \alpha)$, which yields directly $\alpha(G) \le \lambda N / (1 + \lambda)$ (matching Hoffman's ratio bound when the minimum eigenvalue equals $-\lambda D$).
+In particular, whenever $S$ is nonempty, the average degree inside $G[S]$ satisfies $|e(S, S)/|S| - \alpha D| \le \lambda D (1 - \alpha)$.
 
-## Proof
+## Expansion
 
-Let $\mathbf{1}_S \in \mathbb{R}^V$ be the indicator vector of $S$ and write $\mathbf{1}_S = \alpha \mathbf{1} + v$ with $v \perp \mathbf{1}$. Then
-
-$$
-\|v\|_2^2 = \|\mathbf{1}_S\|_2^2 - \alpha^2 \|\mathbf{1}\|_2^2 = \alpha N (1 - \alpha),
-$$
-
-and since $A \mathbf{1} = D \mathbf{1}$ and $|\langle v, A v \rangle| \le \lambda D \|v\|_2^2$, expanding
-
-$$
-e(S, S) = \langle \mathbf{1}_S, A \mathbf{1}_S \rangle = \alpha^2 D N + \langle v, A v \rangle
-$$
-
-yields $|e(S, S) - \alpha^2 D N| \le \lambda D N \alpha (1 - \alpha)$.
-
-## Depends on
+Statement prerequisites:
 
 - [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
