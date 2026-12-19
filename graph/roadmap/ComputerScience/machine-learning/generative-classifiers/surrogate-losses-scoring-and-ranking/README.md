@@ -2,7 +2,7 @@
 
 Quantitative calibration of surrogate losses, Bregman and f-divergence characterizations, proper composite losses, bipartite ranking risk, and Neyman-Pearson classification.
 
-- [Bregman divergences are exactly the losses minimized by the conditional mean](bregman-divergences-characterize-conditional-mean.md)
+- [Bregman losses and mean prediction](bregman-mean-prediction/README.md)
 - [Clemencon-Lugosi-Vayatis rates for empirical ranking risk minimization](empirical-ranking-risk-u-process-rates.md)
 - [Correspondence between surrogate losses and f-divergences](surrogate-losses-and-f-divergences.md)
 - [Reid-Williamson structure of proper composite losses](proper-composite-binary-losses.md)
