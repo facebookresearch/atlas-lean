@@ -2,6 +2,7 @@
 
 - [Dirac's theorem](dirac.md)
 - [A cyclic listing of the vertices gives a Hamiltonian cycle](of-cyclic-list.md)
+- [Bondy–Chvátal single-edge lemma](is-hamiltonian-sup-edge-iff-of-degree-su.md)
 - [Ore's theorem](ore.md)
 - [Prism-Hamiltonicity conjecture for 3-connected planar graphs](conjecture.md)
 - [Negation of prism-Hamiltonicity for 3-connected planar graphs, as a statement](conjecture-refuted.md)

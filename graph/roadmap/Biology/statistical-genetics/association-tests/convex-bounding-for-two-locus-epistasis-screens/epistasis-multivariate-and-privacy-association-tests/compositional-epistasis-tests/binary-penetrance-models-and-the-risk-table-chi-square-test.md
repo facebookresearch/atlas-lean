@@ -12,7 +12,7 @@ which is asymptotically $\chi^2_1$ under independence of risk group and disease 
 
 ## Depends on
 
-- [Pearson's chi-squared statistic of a 2 × 2 table](../../../../genomic-prediction-from-summary-statistics/pearson2x2.md)
+- [Pearson's chi-squared statistic of a 2 × 2 table](../../../../polygenic-scores/genomic-prediction-from-summary-statistics/pearson2x2.md)
 - [Chi-square distribution](../../../../../../Probability/distributions/continuous/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on
