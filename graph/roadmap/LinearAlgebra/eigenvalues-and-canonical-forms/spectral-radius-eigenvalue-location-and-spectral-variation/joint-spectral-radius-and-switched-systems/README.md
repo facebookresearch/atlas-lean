@@ -23,5 +23,9 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 
 - [The unit joint-spectral-radius threshold by strict rescaling](unit-threshold-by-strict-rescaling.md)
 - [Semialgebraicity of positive definite forms of fixed degree](semialgebraicity-of-positive-definite-forms.md)
-- [The unit joint-spectral-radius threshold is undecidable for two rational matrices](undecidable-unit-threshold-for-two-rational-matrices.md)
+- [Growth from a word above the cut-point](growth-from-a-cutpoint-crossing.md)
+- [A uniform row-sum bound for products with a reset](row-sum-bound-between-resets.md)
+- [The unit threshold under a cyclic shift of blocks](cyclic-block-shift-at-the-unit-threshold.md)
+- [Joint spectral radius of a block upper triangular family](joint-radius-of-block-triangular-families.md)
+- [Undecidability of the unit joint spectral radius bound in dimension 47](undecidable-joint-radius-bound-in-dimension-47.md)
 - [Unbounded Lyapunov complexity in dimension 47](unbounded-lyapunov-complexity-in-dimension-47.md)
