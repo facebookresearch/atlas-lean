@@ -13,9 +13,36 @@ import CSLibExt.Computability.Complexity.Karp.ColorCorrect
 import Mathlib.Tactic.IntervalCases
 
 /-!
-Combinatorial 3-COLOR to GRAPH SQUARE ROOT construction: local tail lemma, structured edge-list
-generators for `target n es`, well-formedness, and the equivalence between 3-colorability and
-existence of a graph square root.
+# Combinatorial 3-COLOR to GRAPH SQUARE ROOT construction
+
+This internal module defines the target graph `target n es` (assembled from 23 structured edge
+buckets), proves its well-formedness (`wellFormed_target`), and proves the equivalence between
+3-colorability of `(n, es)` and existence of a graph square root (`feasible_target_iff`) using a
+local tail lemma (`tail_lemma`).
+
+## Sources and adaptation
+
+The 3-COLOR to SET SPLITTING to GRAPH SQUARE ROOT construction in this module is derived here by
+adapting the tail gadget of Motwani and Sudan and the set-splitting construction of Farzad, Lau,
+Le and Tuy (without the three extra vertices `X`, `S'₁`, `S'₂` that Farzad, Lau, Le and Tuy add
+to enforce girth four in the square root, since GRAPH SQUARE ROOT imposes no girth bound):
+
+- Tail lemma (`tail_lemma`): adapted from R. Motwani and M. Sudan, "Computing Roots of Graphs is
+  Hard", 1994 author manuscript (`https://people.csail.mit.edu/madhu/papers/1994/square.pdf`),
+  Section 4.2, Lemma 4, pp. 6-7 (journal version: *Discrete Applied Mathematics* 54 (1994),
+  81-88, doi:10.1016/0166-218X(94)00023-9 (not read; unverified)); also restated as Lemma 4.1 on
+  p. 405 of Farzad, Lau, Le and Tuy below. Motwani and Sudan assume global connectivity of `G` in
+  the proof of Lemma 4 to deduce that `c` has a neighbor outside `{a, b, c, d}` (p. 6); here
+  `tail_lemma` replaces global connectivity by the explicit local outside-neighbor hypothesis
+  `hcOut : ∃ u, G.Adj c u ∧ u ≠ a ∧ u ≠ b ∧ u ≠ c ∧ u ≠ d`, and states both the inclusion of
+  `H`-neighbors of `d` and the equivalence `H.Adj d x ↔ G.Adj c x` outside `{a, b, c, d}`.
+- Set-splitting construction: adapted from B. Farzad, L. C. Lau, V. B. Le and N. N. Tuy,
+  "Computing Graph Roots Without Short Cycles", STACS 2009 / arXiv:0902.2150
+  (`https://arxiv.org/abs/0902.2150`), Section 4, Lemma 4.1 and Lemmas 4.2-4.3, printed pp.
+  405-406 (which notes on p. 406 that dropping the three girth-four vertices `X`, `S'₁`, `S'₂`
+  recovers the earlier chordal-root construction of Lau and Corneil, cited there as [16, §3.1.1]
+  (not read; unverified)). Here two non-adjacent partition vertices `0, 1` play the role of
+  `S₁, S₂` without `X`, `S'₁`, `S'₂`, and the set-splitting instance encodes 3-COLOR directly.
 -/
 
 set_option autoImplicit false
@@ -28,10 +55,13 @@ open Cslib.Complexity.Karp
 
 /- ### Part 1: Tail lemma and combinatorial reduction from 3-COLOR -/
 
-/- Motwani and Sudan's tail lemma (Lemma 4), stated locally without global connectivity:
-if `a, b, c, d` form a tail in `G` and `c` has at least one neighbor outside `{a, b, c, d}` in `G`,
-then in any square root `H` of `G`, the neighbors of `d` outside `{a, b, c, d}` in `H` are
-precisely the neighbors of `c` outside `{a, b, c, d}` in `G`. -/
+/- Local outside-neighbor form of the tail lemma (adapted from R. Motwani and M. Sudan,
+"Computing Roots of Graphs is Hard", 1994 author manuscript, Section 4.2, Lemma 4, pp. 6-7, and
+Farzad, Lau, Le and Tuy, arXiv:0902.2150, Section 4, Lemma 4.1, p. 405): instead of assuming
+global connectivity of `G` as in Motwani and Sudan's proof (p. 6), we assume directly that `c`
+has at least one neighbor outside `{a, b, c, d}` in `G` (`hcOut`), and conclude both that every
+`H`-neighbor of `d` is either `c` or a `G`-neighbor of `c` outside `{a, b, c, d}`, and that for
+every `x ∉ {a, b, c, d}`, `H.Adj d x ↔ G.Adj c x`. -/
 private theorem tail_lemma {V : Type*} {G H : SimpleGraph V} (hsq : H.square = G)
     {a b c d : V} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d)
@@ -266,7 +296,10 @@ private theorem nodup_esPair {mul addN off1 off2 n : ℕ} {es : List (ℕ × ℕ
 /- Number of vertices in the constructed GRAPH SQUARE ROOT instance. -/
 def numVerts (n : ℕ) (es : List (ℕ × ℕ)) : ℕ := 8 + 7 * n + 12 * es.length
 
-/- The 23 disjoint edge buckets of the constructed GRAPH SQUARE ROOT instance. -/
+/- The 23 edge buckets of the constructed GRAPH SQUARE ROOT instance. The definition accepts
+arbitrary edge lists `es`, and the 23 buckets are pairwise disjoint under the in-range,
+distinct-endpoint hypothesis `∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2` of `wellFormed_target`
+(which permits reversed or repeated valid edges, but not out-of-range endpoints or self-loops). -/
 def targetBuckets (n : ℕ) (es : List (ℕ × ℕ)) : List (List (ℕ × ℕ)) :=
   let E₁ := 3 * n + 4
   let M := 1 + n + 3 * es.length
