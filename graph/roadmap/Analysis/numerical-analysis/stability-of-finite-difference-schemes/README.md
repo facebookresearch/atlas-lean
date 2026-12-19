@@ -13,6 +13,7 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - [Forward-time central-space (FTCS) scheme for the periodic 1D heat equation](periodic-1d-heat-ftcs-scheme.md)
 - [Exact Fourier amplification factor and L²/L∞ stability of periodic 1D FTCS](ftcs-heat-fourier-amplification-and-stability.md)
 - [Local truncation error and Lax–Richtmyer convergence of periodic 1D FTCS](ftcs-heat-consistency-and-lax-richtmyer-convergence.md)
+- [The unique fourth-order mesh ratio for the explicit periodic heat scheme](fourth-order-step-for-periodic-heat-flow.md)
 - [Nyquist-mode instability counterexample for periodic 1D FTCS at r = 3/4](ftcs-heat-nyquist-instability-counterexample.md)
 - [Unconditional L² stability and second-order convergence of Crank–Nicolson](crank-nicolson-periodic-1d-heat-stability.md)
 - [Modified equation analysis of numerical diffusion and dispersion](modified-equation-diffusion-and-dispersion.md)
