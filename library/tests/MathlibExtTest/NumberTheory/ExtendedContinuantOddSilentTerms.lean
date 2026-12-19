@@ -30,7 +30,7 @@ example (x y z : ℤ → ℤ)
     (hwest : ∀ i : ℕ, extendedContinuant x (-(i : ℤ) - 5 - 1) 0 = extendedContinuant z i 0 ∧
       extendedContinuant x (-(i : ℤ) - 5 - 2) 1 = extendedContinuant z ((i : ℤ) - 1) 1) :
     x (-3) * x (-4) = z 0 * x (-1) := by
-  have h := (oddSilent_terms x y z 5 ⟨2, rfl⟩ le_rfl heast hwest).2.1
+  have h := (oddSilent_terms x y z 5 ⟨2, rfl⟩ heast hwest).2.1
   norm_num [extendedContinuant_neg_one, extendedContinuant_zero] at h
   linear_combination h
 
@@ -41,7 +41,7 @@ example (x y z : ℤ → ℤ)
     (hwest : ∀ i : ℕ, extendedContinuant x (-(i : ℤ) - 5 - 1) 0 = extendedContinuant z i 0 ∧
       extendedContinuant x (-(i : ℤ) - 5 - 2) 1 = extendedContinuant z ((i : ℤ) - 1) 1) :
     x (-6) = -z 2 := by
-  have h := (oddSilent_terms x y z 5 ⟨2, rfl⟩ le_rfl heast hwest).2.2.2.2 6 (by decide)
+  have h := (oddSilent_terms x y z 5 ⟨2, rfl⟩ heast hwest).2.2.2.2 6 (by decide)
   rw [show (6 : ℤ) - 5 + 1 = 2 by decide] at h
   exact h
 
@@ -52,7 +52,7 @@ example (x y z : ℤ → ℤ)
     (hwest : ∀ i : ℕ, extendedContinuant x (-(i : ℤ) - 5 - 1) 0 = extendedContinuant z i 0 ∧
       extendedContinuant x (-(i : ℤ) - 5 - 2) 1 = extendedContinuant z ((i : ℤ) - 1) 1) :
     x 7 = y 7 := by
-  have h := (oddSilent_terms x y z 5 ⟨2, rfl⟩ le_rfl heast hwest).1 7
+  have h := (oddSilent_terms x y z 5 ⟨2, rfl⟩ heast hwest).1 7
   simpa using h
 
 end MathlibExtTest.NumberTheory.ExtendedContinuantOddSilentTerms
