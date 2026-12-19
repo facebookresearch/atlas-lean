@@ -55,9 +55,8 @@ the square of its total singleton weight minus the sum of the fourth powers of t
 individual weights. The same identity holds for a real response without a sign restriction.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, proof of the FKN Theorem, displayed variance identity, p. 252. The displayed
-identity concerns the linear part of a Boolean-valued function. The same identity for singleton
-coefficients of any real score is proved here. -/
+2021 arXiv edition, Exercise 1.20, p. 37 (not read; unverified), together with the displayed
+variance identity in the proof of the FKN Theorem, §9.1, p. 252. -/
 theorem squared_first_level_variance {n : ℕ} (f : BoolCube n → ℝ) :
     let a := fun i : Fin n => boolFourierCoeff n f {i}
     let L := fun x : BoolCube n => ∑ i, a i * cubeVal (x i)
