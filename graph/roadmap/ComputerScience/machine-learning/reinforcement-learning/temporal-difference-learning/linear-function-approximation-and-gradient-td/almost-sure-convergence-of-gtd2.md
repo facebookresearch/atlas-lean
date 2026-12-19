@@ -30,8 +30,8 @@ $\theta^*=A^{-1}b$, where $V_{\theta^*}=\Pi T V_{\theta^*}$.
 - [Natural filtration of a process](../../../../../Probability/stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
 - [Conditional expectation given a σ-field](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Positive definite matrix](../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
-- [Hurwitz matrix](../../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md)
-- [Exponential stability of linear differential equations](../../../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
+- [Hurwitz matrix](../../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md)
+- [Exponential stability of linear differential equations](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
 - [The ODE method for stability and convergence of stochastic approximation](../ode-method-two-timescale-and-actor-critic/ode-method-for-stochastic-approximation.md)
 
 The Borkar-Meyn ODE criterion as used in §5 takes the joint vector
