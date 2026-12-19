@@ -19,3 +19,4 @@ Automorphic representations of GLₙ over a number field: Whittaker models and t
 - [Mœglin–Waldspurger classification of the discrete spectrum of GLₙ](moeglin-waldspurger-classification-of-the-discrete-spectrum.md)
 - [The twisted trace formula and the fundamental lemma for cyclic base change of GLₙ](twisted-trace-formula-and-fundamental-lemma-for-base-change.md)
 - [The two Asai representations](asai-representations.md)
+- [The induced quotient of a Mœglin–Waldspurger block](moeglin-waldspurger-block-induced-quotient.md)
