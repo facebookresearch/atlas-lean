@@ -1,0 +1,10 @@
+# Real sequences, subsequences and extremal limits
+
+Convergence of real sequences along subsequences, monotone subsequences, limits superior and inferior and boundedness, and products with null or bounded sequences. Series tests are in the convergence-tests subfield.
+
+- [Convergence along interleaved and sampled subsequences](arithmetic-subsequences/README.md)
+- [Convergence of a sequence and of its squares](convergent-squares/README.md)
+- [Limits superior and inferior of sums](extremal-limit-sums/README.md)
+- [Finite extremal limits and boundedness](finite-extremal-limits/README.md)
+- [Products of sequences with null and bounded factors](null-multipliers/README.md)
+- [Monotone subsequences from peaks](peak-subsequences/README.md)

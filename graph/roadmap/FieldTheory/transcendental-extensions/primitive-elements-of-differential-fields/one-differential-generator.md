@@ -17,7 +17,7 @@ The nonconstant $b$ need not belong to $k$: the conclusion applies even if $D$ v
 ## Proof depends on
 
 - Theorem 1 combines two differential generators, one nonconstant, by a polynomial perturbation that retains their ordinary transcendence degree; the reduction in the proof of Theorem 2 gives $u\in E$ with $\operatorname{trdeg}_k k\langle u\rangle=\operatorname{trdeg}_k E$ (pp. 1–3).
-- The remaining generators are algebraic over $k\langle u\rangle$, so adjoining them as field elements gives a finite separable extension already closed under $D$ by differentiation of their minimal polynomials, and the [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/primitive-element-theorem.md) gives $v$ with $E=k\langle u\rangle(v)$ (p. 3).
+- The remaining generators are algebraic over $k\langle u\rangle$, so adjoining them as field elements gives a finite separable extension already closed under $D$ by differentiation of their minimal polynomials, and the [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md) gives $v$ with $E=k\langle u\rangle(v)$ (p. 3).
 - Pogudin's Wronskian argument (Lemmas 6–9) allows constant coefficients in a polynomial $P$ to be chosen so that $v+P(u)$ distinguishes $(u,v)$ from its other differential conjugates, which makes it a differential generator by Kolchin's embedding criterion as recalled in Lemma 5 (pp. 3–6).
 
 ## Expansion
