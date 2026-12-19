@@ -16,22 +16,26 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Set Finset
 
-/-- **Two wrapped failure counters can certify a single rate only on one side of a boundary.**
-A job keeps one geometric miss rate throughout its run. Report only whether the number
-of misses before success is divisible by two, or in a separate audit by three. If the
-parity-zero probability for its type is $x=1/(1+q)$, where $q$ is its miss rate, the
-second reading is $F(x)=x^2/(1-x+x^2)$. Suppose every type's parity reading belongs to
-$[g,1]$, where $1/2<g<m<1$. A single-rate reference has parity reading $m$. Every
-positive finite mixture matching both its readings must be constant exactly when
-$(1-g)m^2+2gm\ge1$, including equality. Below that boundary a genuine mixture with one
-component at the cutoff $g$ matches both readings. Its other component is uniquely
-$(1-gm)/(g+(1-g)m)$, and its positive mixing weight is fixed by the first reading.
-Thus agreement is not in general evidence of homogeneity even if every rate is capped.
+-- Motivation (not part of the statement): for a job with one geometric miss rate $q$, the
+-- probability that the number of misses before success is divisible by two is $x=1/(1+q)$, and
+-- by three is $F(x)$ below. Nothing in this file proves these two readings; the theorem is about
+-- the function $F$ only.
+/-- **A sharp boundary for matching both means of $x$ and $F(x)=x^2/(1-x+x^2)$ on $[g,1]$.**
+Let $1/2<g<m<1$, let $F(x)=x^2/(1-x+x^2)$, and put $(1-g)m^2+2gm$ for the phase and
+$z=(1-gm)/(g+(1-g)m)$.
+
+The phase is at least $1$ (equality included) if and only if the following holds: for every
+finite index type $I$, positive weights $w_i$ with $\sum_i w_i=1$ and points $x_i\in[g,1]$
+with $\sum_i w_ix_i=m$ and $\sum_i w_iF(x_i)=F(m)$, every $x_i$ equals $m$.
+
+If the phase is less than $1$, then $m<z<1$, and for every $y$ with $m<y<1$ and every real
+$t$: we have $0<t<1$, $(1-t)g+ty=m$ and $(1-t)F(g)+tF(y)=F(m)$ if and only if $y=z$ and
+$t=(m-g)/(z-g)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent attempts conditional on the
-miss rate. The exact homogeneity phase and the two-type alias with a capped rate are proved
-here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, for product distributions of finitely many
+independent coordinates, the setting of the counter model that motivates $F$; that model is not
+formalized here. The boundary and the two-point solution are proved here. -/
 theorem wrapped_counter_rigidity_boundary (g m : ℝ) (lo : 1 / 2 < g) (gm : g < m) (top : m < 1) :
     let D := fun x : ℝ => 1-x+x^2; let F := fun x => x^2/D x
     let phase := (1-g)*m^2+2*g*m
