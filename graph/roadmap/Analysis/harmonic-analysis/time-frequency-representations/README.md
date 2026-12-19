@@ -7,6 +7,7 @@ Translation and modulation operators on $L^2(\mathbb{R}^d)$, the Heisenberg comm
 - [Fourier transform of a Gaussian on a real inner product space](gaussian-fourier-transform.md)
 - [Translation, modulation, and time-frequency shift operators](time-frequency-shift-operators.md)
 - [Heisenberg commutation relations and Fourier intertwining](heisenberg-commutation-relations.md)
+- [When the translates of one function span a dense subspace of $L^2$](density-of-translates-in-the-square-integrable-space.md)
 - [Short-Time Fourier Transform](short-time-fourier-transform.md)
 - [Time-frequency covariance of the Short-Time Fourier Transform](stft-covariance-property.md)
 - [Moyal orthogonality relation for the Short-Time Fourier Transform](moyal-orthogonality-relation.md)
