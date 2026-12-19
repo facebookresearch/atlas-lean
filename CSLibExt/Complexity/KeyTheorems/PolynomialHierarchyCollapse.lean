@@ -576,8 +576,8 @@ preserves membership in both directions. The hierarchy is the union over the fin
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 5.7, p. 94, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text concludes collapse to some level that contains the complete language. The statement
-with a specified level $k$, including $k=0$, is proved here. -/
+The source's proof sketch gives this for the level $i\ge1$ that contains the complete language;
+the case $k=0$, which the source does not define, is derived here. -/
 theorem _root_.Cslib.Complexity.Classes.ph_eq_level_of_complete {k : ℕ} {B : DecisionProblem}
     (hB : B ∈ SigmaK k) (hard : ∀ A ∈ PH, Cslib.Complexity.PolyManyOneRed A B) : PH = SigmaK k :=
   Set.Subset.antisymm (fun A hA => sigmaK_of_polyManyOneRed (hard A hA) hB)
@@ -586,12 +586,12 @@ theorem _root_.Cslib.Complexity.Classes.ph_eq_level_of_complete {k : ℕ} {B : D
 /-- **Existence of a complete problem implies a finite-level collapse.** Suppose there is a
 binary language in the polynomial hierarchy to which every binary language in that hierarchy
 reduces by a deterministic polynomial-time many-one map. Then some finite existential level
-$\Sigma_k^p$ equals the entire hierarchy. No assumption is made about $\mathsf P=\mathsf{NP}$.
+$\Sigma_k^p$ equals the entire hierarchy.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 5.7, p. 94, <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source states collapse if a PH-complete language exists; this is proved here for the
-machine-checked bitstring many-one relations and bounded-witness hierarchy. -/
+The source states this and sketches its proof: the complete language lies in some level
+$\Sigma_i^p$, which is closed under polynomial-time many-one reductions. -/
 theorem _root_.Cslib.Complexity.Classes.exists_level_of_ph_complete
     (hc : ∃ B ∈ PH, ∀ A ∈ PH, Cslib.Complexity.PolyManyOneRed A B) : ∃ k, PH = SigmaK k := by
   obtain ⟨B, hb, h⟩ := hc
