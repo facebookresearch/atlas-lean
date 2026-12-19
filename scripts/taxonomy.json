@@ -29634,7 +29634,6 @@
   "WantedExt/ComputerScience/FeldmanVondrakStabilityWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
   "WantedExt/ComputerScience/FermatFactoringWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/FiniteUnrestrictedCoincidenceWanted": {"to": "ComputerScience/databases", "title": "Dependency reasoning"},
-  "WantedExt/ComputerScience/FramePreservingUpdatesWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Concurrency logics"},
   "WantedExt/ComputerScience/FunctionalEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Chosen-ciphertext security"},
   "WantedExt/ComputerScience/FundamentalLemmaGamePlayingWanted": {"to": "ComputerScience/cryptography/security-games", "title": "Identical-until-bad oracle handlers"},
   "WantedExt/ComputerScience/GallagerHumbletSpiraWanted": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
