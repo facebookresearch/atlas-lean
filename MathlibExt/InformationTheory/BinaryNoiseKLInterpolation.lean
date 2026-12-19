@@ -158,16 +158,18 @@ private lemma frac_chord {c x y l r : ℝ} (hc : 0 ≤ c)
       (mul_nonneg (mul_nonneg hx.le hy.le) hm.le)
   linarith only [hid, hnon]
 
-/-- **Binary relative entropy is convex in squared channel retention.**
+/-- **Binary relative entropy is convex in squared channel retention (interior inputs).**
 Take Bernoulli sources with probabilities $0<p,q<1$. At squared retention
 $x\in[0,1]$, the same binary symmetric channel changes these probabilities
 to $(1+\sqrt{x}(2p-1))/2$ and $(1+\sqrt{x}(2q-1))/2$. The relative entropy
-in nats of the first output from the second is convex as a function of $x$.
+in nats of the first output from the second is convex as a function of $x$ on $[0,1]$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.64(b), p. 191, asks to prove convexity in squared
-retention. Here the two input biases are interior and the full closed noise interval is
-included. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+retention. This is the interior case of that exercise, an auxiliary result: both input
+probabilities lie strictly between zero and one, and every $x$ in the closed interval
+$[0,1]$ is included. Deterministic inputs, which the exercise also covers, are not treated.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem binary_noise_kl_interpolation {p q : ℝ}
     (hp : p ∈ Ioo (0 : ℝ) 1) (hq : q ∈ Ioo (0 : ℝ) 1) :
     ConvexOn ℝ (Icc (0 : ℝ) 1) (fun x =>
