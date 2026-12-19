@@ -1,6 +1,6 @@
 # Counting roots satisfying several strict sign conditions
 
-Let $R$ be a real closed field and $f\in R[X]$ monic. Given $m\ge0$ and weights $g_1,\ldots,g_m\in R[X]$, the number of **distinct** roots $x\in R$ of $f$ for which $g_j(x)>0$ for every $j$ is
+Let $R$ be a real closed field, ordered so that its nonnegative elements are exactly its squares, and let $f\in R[X]$ monic. Given $m\ge0$ and weights $g_1,\ldots,g_m\in R[X]$, the number of **distinct** roots $x\in R$ of $f$ for which $g_j(x)>0$ for every $j$ is
 
 $$\frac{1}{2^m}\sum_{e\in\{1,2\}^m}\operatorname{sg} H\!\left(f,\prod_{j=1}^m g_j^{e_j}\right).$$
 
@@ -9,8 +9,9 @@ The exponents range over $1$ and $2$, not $0$ and $1$. An equality $g_j(x)=0$ fa
 ## Depends on
 
 - [The Hermite form of a monic polynomial with a weight](weighted-form.md)
-- [Rank and signature count roots with a nonvanishing weight](one-condition.md)
 - [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Real closed field](../real-closed-field.md)
+- [In an ordered real closed field the nonnegative elements are the squares](../real-closed-nonnegative-squares.md)
 
 ## Proof depends on
 

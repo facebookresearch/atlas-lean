@@ -1,6 +1,6 @@
 # The signature of the unweighted Hermite form counts real roots
 
-Let $R$ be a real closed field, $C=R(\mathrm i)$, and let $f\in R[X]$ be monic. The rank of the unweighted Hermite form $H(f)=H(f,1)$ is the number of distinct roots of $f$ in $C$. Its signature is the number of distinct roots of $f$ in $R$.
+Let $R$ be a real closed field, ordered so that its nonnegative elements are exactly its squares, let $C=R(\mathrm i)$, and let $f\in R[X]$ be monic. The rank of the unweighted Hermite form $H(f)=H(f,1)$ is the number of distinct roots of $f$ in $C$. Its signature is the number of distinct roots of $f$ in $R$.
 
 No squarefreeness of $f$ is assumed. Each root contributes only once to the count in its respective field, even when its multiplicity in the polynomial is greater than one.
 
@@ -8,7 +8,8 @@ No squarefreeness of $f$ is assumed. Each root contributes only once to the coun
 
 - [The Hermite form of a monic polynomial with a weight](weighted-form.md)
 - [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
-- [Maximal proper preorderings of a field](../maximal-preorderings.md)
+- [Real closed field](../real-closed-field.md)
+- [In an ordered real closed field the nonnegative elements are the squares](../real-closed-nonnegative-squares.md)
 
 ## Proof depends on
 

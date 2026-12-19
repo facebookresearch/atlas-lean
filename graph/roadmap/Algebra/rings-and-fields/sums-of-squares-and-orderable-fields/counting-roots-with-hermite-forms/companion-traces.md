@@ -18,8 +18,8 @@ The characteristic polynomial of the companion matrix is $f$; after triangulariz
 
 ## Expansion
 
-Formalize the triangular companion-matrix trace computation in Schweighofer, Remark 1.6.1(i), pp. 24–25.
+Formalize the triangular companion-matrix trace computation in Schweighofer, Reminder 1.6.1(i), pp. 24–25.
 
 ## Sources
 
-- Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, §1.6, Remark 1.6.1(i), printed pp. 24–25.
+- Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, §1.6, Reminder 1.6.1(i), printed pp. 24–25.
