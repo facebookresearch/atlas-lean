@@ -22,8 +22,10 @@ open Finset
 /-- **The cross-child loss compares an interleaving with a whole-child order.**
 The external word has one binary origin mark per leaf, true for the right child. With the
 left child first, a disagreement is a right mark preceding a left mark. With the right child
-first it is a left mark preceding a right mark. Counts refer to distinct positions, not just
-to distinct values of the leaf symbols.
+first it is a left mark preceding a right mark. `crosses false s` is the number of pairs of
+positions of `s` where a `true` (right) mark precedes a `false` (left) mark, the disagreements
+with the left-child-first order; `crosses true s` counts the pairs of positions where a `false`
+mark precedes a `true` mark, the disagreements with the right-child-first order.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -129,6 +131,7 @@ If every product orientation has an integral demanded count on the full bank, a 
 projection realizes the complete target law, not only its flip marginals. Simultaneously at each
 fork it minimizes the sum of every nondecreasing integer penalty of the cross-child disagreements
 against all projections with those same target counts. Local masses need not be integers.
+Orientation `false` at a fork is the straight (left-child-first) one, scored by `crosses false`.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -199,10 +202,8 @@ theorem projection {I : Type*} [Fintype I] [DecidableEq I] (m : I → ℕ)
   rw [bill,bill]; exact add_le_add_right cheap _
 
 
-/-- **A binary hierarchy has one distinct leaf name per root-to-leaf address.**
-A terminal node consists of one leaf. An ordered fork distinguishes its two child alphabets,
-including when the subtrees have identical shapes. A left or right tag at the fork is part
-of the name, so a permutation of the names is an external order of distinct leaves.
+/-- **A finite binary tree shape.**
+A shape is either a leaf or an ordered fork of a left shape and a right shape.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -227,7 +228,7 @@ def Name : Shape → Type
 /-- **A frontier ticket records a binary interleaving word at every internal node.**
 On a finite ordered hierarchy each fork receives a word and two recursive tickets. False
 requests the next left leaf and true requests the next right leaf. The leaf's ticket is
-empty. Interleavings with the wrong child counts do not encode orders of all leaves.
+empty.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -237,7 +238,7 @@ def Ticket : Shape → Type
   | .leaf => Unit
   | .fork l r => List Bool × Ticket l × Ticket r
 
-/-- **The straight frontier lists all names once in the original child order.**
+/-- **The straight frontier lists the tagged leaf addresses in the original child order.**
 For a finite hierarchy, begin with its only address at each terminal node. At every fork,
 concatenate the tagged addresses of the left child and the tagged addresses of the right.
 
