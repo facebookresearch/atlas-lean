@@ -22,6 +22,7 @@ This field covers algebraic independence, transcendence bases and degree, separa
 - [Algebraic independence of an empty family](algebraic-independence-of-an-empty-family/README.md)
 - [Extending an algebraically independent family](extending-an-algebraically-independent-family/README.md)
 - [Algebraic independence over algebraic bases](algebraic-independence-over-algebraic-bases/README.md)
+- [Common-ratio bases](common-ratio-bases/README.md)
 
 ## Differential fields
 
