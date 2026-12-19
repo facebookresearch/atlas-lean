@@ -16,10 +16,10 @@ import Mathlib.Tactic
 /-!
 # Mean-square risk of averaging samplers
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29 and Theorem 3.30, p. 71. Vadhan defines a one-sided tail requirement for
-bounded real tests and constructs a pairwise independent sampler. The quadratic-risk identity and
-Boolean extremizer here concern a different loss.
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§3.5.4, Definition 3.29 and Theorem 3.30, p. 71)][vadhan2012pseudorandomness]. Vadhan defines a
+one-sided tail requirement for bounded real tests and constructs a pairwise independent sampler. The
+quadratic-risk identity and Boolean extremizer here concern a different loss.
 -/
 
 @[expose] public section
@@ -32,9 +32,9 @@ $p$, rows $d_r$ supplied as data and a test $f$, the sum over seeds of $p_r$ tim
 of $\sum_i d_{r,i} f_i$. When $p$ is nonnegative with total mass one and each row is a seed's
 empirical weights minus the target weights, this is the expected squared error on $f$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29 and Theorem 3.30, p. 71. The book defines a tail guarantee. The
-expectation of squared error is the loss studied here. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§3.5.4, Definition 3.29 and Theorem 3.30, p. 71)][vadhan2012pseudorandomness]. The book defines a
+tail guarantee. The expectation of squared error is the loss studied here. -/
 noncomputable def risk (p : R → ℝ) (d : R → I → ℝ) (f : I → ℝ) :=
   ∑ r, p r * (∑ i, d r i * f i)^2
 
@@ -42,9 +42,9 @@ noncomputable def risk (p : R → ℝ) (d : R → I → ℝ) (f : I → ℝ) :=
 the sum over seeds of $p_r\,d_{r,i}\,d_{r,j}$. When $p$ is nonnegative with total mass one
 this is the expected product of the two errors; the rows need not have mean zero over seeds.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29 and Theorem 3.30, p. 71. The source's sampler need not be expressed as
-this Gram matrix; this notation is defined here. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§3.5.4, Definition 3.29 and Theorem 3.30, p. 71)][vadhan2012pseudorandomness]. The source's sampler
+need not be expressed as this Gram matrix; this notation is defined here. -/
 noncomputable def gram (p : R → ℝ) (d : R → I → ℝ) (i j : I) := ∑ r, p r*d r i*d r j
 
 private def bit (S : Finset I) (i : I) : ℝ := if i ∈ S then 1 else 0
@@ -55,9 +55,9 @@ real seed weights, possibly signed, the weighted risk of the indicator of a set 
 minus the sum of the Gram entries with $i\in S$ and $j\notin S$. No seed-unbiasedness or
 independence between sampled sites is assumed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29 and Theorem 3.30, p. 71. The book considers Boolean sampler tests. This
-exact quadratic-loss identity for signed rows is derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§3.5.4, Definition 3.29 and Theorem 3.30, p. 71)][vadhan2012pseudorandomness]. The book considers
+Boolean sampler tests. This exact quadratic-loss identity for signed rows is derived here. -/
 theorem cut (p : R → ℝ) (d : R → I → ℝ) (h : ∀ r, ∑ i, d r i = 0) (S : Finset I) :
     risk p d (fun i ↦ if i ∈ S then 1 else 0) = -∑ i ∈ S, ∑ j ∈ Sᶜ, gram p d i j := by
   unfold risk gram
@@ -95,9 +95,10 @@ space with nonnegative seed weights, each real test taking values in $[0,1]$ has
 test of at least the same risk. Thus the largest Boolean risk is already the worst risk over
 the whole unit cube. The input rows can be biased and need not have zero sum for this part.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.4, Definition 3.29 and Theorem 3.30, p. 71. Definition 3.29 distinguishes real and Boolean
-tail tests. The extremal equivalence proved here is for squared error only. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§3.5.4, Definition 3.29 and Theorem 3.30, p. 71)][vadhan2012pseudorandomness]. Definition 3.29
+distinguishes real and Boolean tail tests. The extremal equivalence proved here is for squared error
+only. -/
 theorem boolean (p : R → ℝ) (hp : ∀ r, 0 ≤ p r) (d : R → I → ℝ) (f : I → ℝ)
     (hf : ∀ i, f i ∈ Set.Icc 0 1) :
     ∃ S : Finset I, risk p d f ≤ risk p d (fun i ↦ if i ∈ S then 1 else 0) := by

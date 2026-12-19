@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Mean-square risk of averaging samplers
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §3.5.4, Definition 3.29 and Theorem 3.30, p. 71. Vadhan defines a one-sided tail requirement for bounded real tests and constructs a pairwise independent sampler. The quadratic-risk identity and Boolean extremizer here concern a different loss. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§3.5.4, Definition 3.29 and Theorem 3.30, p. 71)][vadhan2012pseudorandomness]. Vadhan defines a
+one-sided tail requirement for bounded real tests and constructs a pairwise independent sampler. The
+quadratic-risk identity and Boolean extremizer here concern a different loss. -/
 
 open MathlibExt.Probability.SamplerRiskCutIdentity Finset
 namespace SamplerRiskCutIdentityTest
