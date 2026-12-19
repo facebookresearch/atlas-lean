@@ -16,3 +16,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Hilbert's tenth problem is undecidable over every infinite finitely generated ring](h10-over-every-finitely-generated-ring.md)
 - [Every Turing degree contains a set of primes whose subring of the rationals has Hilbert's tenth problem as hard as its jump](htp-complete-subrings-of-the-rationals.md)
 - [Existence of rational points with height comparison conditions is undecidable](rational-points-with-height-conditions-undecidable.md)
+- [Two primitive prime divisors from a prime-degree isogeny](two-primitive-prime-divisors-from-a-prime-degree-isogeny.md)
+- [The required denominator primes are computable](required-denominator-primes-are-computable.md)
+- [Diophantine arithmetic on elliptic-curve coordinates approximating positive integers](diophantine-arithmetic-on-approximating-elliptic-curve-coordinates.md)
+- [A Diophantine model of the positive integers implies undecidability over a rational subring](diophantine-model-of-positive-integers-implies-undecidability.md)

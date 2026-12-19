@@ -17,10 +17,15 @@ Conventions: computability of $\mathcal{S}$ and $\mathcal{T}$ makes both rings c
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Two primitive prime divisors from a prime-degree isogeny](two-primitive-prime-divisors-from-a-prime-degree-isogeny.md)
+- [The required denominator primes are computable](required-denominator-primes-are-computable.md)
+- [Diophantine arithmetic on elliptic-curve coordinates approximating positive integers](diophantine-arithmetic-on-approximating-elliptic-curve-coordinates.md)
+- [A Diophantine model of the positive integers implies undecidability over a rational subring](diophantine-model-of-positive-integers-implies-undecidability.md)
 
 ## Expansion
 
-Eisenträger and Everest extend Poonen's method (see [Poonen's theorem on large subrings of the rationals](h10-over-subrings-of-q-inverting-density-one.md)), which models the integers by approximation with multiples of a point of infinite order on a rank-one elliptic curve and which only constrains density-zero sets of primes to lie in, or outside, the set of inverted primes. Using descent on elliptic curves, they arrange such constraints for both rings at once, so that each of $\mathcal{O}_{\mathbb{Q},\mathcal{S}}$ and $\mathcal{O}_{\mathbb{Q},\mathcal{T}}$ carries a Diophantine model of $\mathbb{Z}$, and Matiyasevich's theorem gives undecidability on both sides. A good expansion links pages for Poonen's construction of a Diophantine model of $\mathbb{Z}$ over large subrings of $\mathbb{Q}$, for the descent on elliptic curves that Eisenträger and Everest use, and for the transfer of undecidability along a Diophantine model.
+
+Eisenträger and Everest adapt the approximation method in [Poonen's theorem on subrings inverting a density-one set of primes](h10-over-subrings-of-q-inverting-density-one.md). A [prime-degree isogeny supplies two distinct primitive prime divisors](two-primitive-prime-divisors-from-a-prime-degree-isogeny.md) at sufficiently large indices coprime to its degree, and [reduction modulo primes decides membership in the required denominator-prime sets](required-denominator-primes-are-computable.md). Once the approximating coordinates form a Diophantine set in each ring, [their approximation to the positive integers gives Diophantine addition and multiplication](diophantine-arithmetic-on-approximating-elliptic-curve-coordinates.md), and [the resulting models transfer undecidability](diophantine-model-of-positive-integers-implies-undecidability.md). The remaining steps are to construct the two prime-index sequences, verify that the required and forbidden primes can be assigned consistently to opposite sides of the partition and that the forbidden sets are computable, and obtain the Diophantine domains by controlling the exceptional affine points (Eisenträger–Everest, §§3.1, 3.3–3.4; Shlapentokh, §4.1).
 
 ## Sources
 
