@@ -95,7 +95,9 @@ section Laplacian
 
 variable {K R : Type*} [Fintype K] [DecidableEq K] [Fintype R] (s t : R → K)
 
-/-- The complex-space Laplacian `z ↦ ∑_r a_r z_{s r} (e_{t r} - e_{s r})`. -/
+/-- For a finite family of reactions `r` from `s r` to `t r` with real weights `a r`, the
+complex-space Laplacian sends a real vector `z` to `∑_r a_r z_{s r} (e_{t r} - e_{s r})`,
+where `e_c` is the unit vector at complex `c`. -/
 noncomputable def lap (a : R → ℝ) (z : K → ℝ) : K → ℝ := fun c =>
   ∑ r, a r * z (s r) * ((if t r = c then 1 else 0) - (if s r = c then 1 else 0))
 
@@ -473,11 +475,13 @@ section Concrete
 
 variable {N} (θ : N.linkageGraph.ConnectedComponent)
 
-/-- The source of a reaction of `θ`, as a complex of `θ`. -/
+/-- For a reaction `r` in linkage class `θ`, `sK θ r` is its source complex `N.src r.1`
+viewed as an element of the support of `θ`. -/
 def sK (r : {r // N.linkageClassOf r = θ}) : θ.supp :=
   ⟨⟨N.src r.1, src_mem_complexes r.1⟩, (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).2 r.2⟩
 
-/-- The product of a reaction of `θ`, as a complex of `θ`. -/
+/-- For a reaction `r` in linkage class `θ`, `tK θ r` is its product complex `N.prod r.1`
+viewed as an element of the support of `θ`. -/
 def tK (r : {r // N.linkageClassOf r = θ}) : θ.supp :=
   ⟨⟨N.prod r.1, prod_mem_complexes r.1⟩,
     (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).2 ((linkageClassOf_prod r.1).trans r.2)⟩
@@ -492,8 +496,9 @@ private theorem mk_tK {r : ρ} (c : θ.supp) (hr : N.prod r = c.1.1) :
     tK θ ⟨r, linkageClassOf_eq_of_prod_mem c.2 hr⟩ = c :=
   Subtype.ext (Subtype.ext hr)
 
-/-- Connectedness of a linkage class: a set of its complexes closed in both directions under its
-reactions is empty or everything. -/
+/-- Let `U` be a subset of the finitely many complexes of a linkage class `θ`. If the source
+of each reaction in `θ` belongs to `U` exactly when its product does, then `U` is empty or
+contains every complex of `θ`. -/
 theorem class_hconn [Fintype θ.supp] (U : Finset θ.supp)
     (hU : ∀ r, sK θ r ∈ U ↔ tK θ r ∈ U) :
     U = ∅ ∨ U = Finset.univ := by
@@ -521,8 +526,9 @@ theorem class_hconn [Fintype θ.supp] (U : Finset θ.supp)
   have : d = c' := Subtype.ext (Subtype.ext hdc')
   exact this ▸ hd
 
-/-- A directed reaction path from a complex of a forward-closed set of complexes of `θ` ends in
-that set. -/
+/-- Let `U` be a finite set of complexes of a linkage class `θ`. Suppose each reaction in `θ`
+with source in `U` has its product in `U`. Then every directed reaction path in the network
+starting at a complex of `U` ends at a complex of `U`, including paths of length zero. -/
 theorem lift_reach (U : Finset θ.supp) (hU : ∀ r, sK θ r ∈ U → tK θ r ∈ U) {a b : S → ℕ}
     (h : Relation.ReflTransGen N.Reacts a b) : (∃ c ∈ U, c.1.1 = a) → ∃ d ∈ U, d.1.1 = b := by
   induction h with
@@ -572,7 +578,9 @@ private theorem class_htc [Finite θ.supp] [DecidableEq θ.supp]
   have : d = c' := Subtype.ext (Subtype.ext hdc')
   exact ⟨c', Finset.mem_inter.2 ⟨this ▸ hd, hc'⟩⟩
 
-/-- The monomial `x ^ c = ∏_s x_s ^ c_s` at a complex `c` of `θ`. -/
+/-- For finitely many species, `mono x c` is the monomial `∏_s x_s ^ c_s` at a complex `c`
+of linkage class `θ`, with `c_s` the natural-number coefficient of species `s` in `c`.
+The state `x` may be any real vector. -/
 noncomputable def mono [Fintype S] (x : S → ℝ) (c : θ.supp) : ℝ := ∏ s, x s ^ c.1.1 s
 
 /-- A positive state has positive monomial at every complex of the class. -/
