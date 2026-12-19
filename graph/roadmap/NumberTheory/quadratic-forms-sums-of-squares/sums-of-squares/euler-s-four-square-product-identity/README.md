@@ -6,7 +6,7 @@ $$\begin{aligned}(a^2+b^2+c^2+d^2)(x^2+y^2+z^2+w^2)={}&(ax-by-cz-dw)^2\\&+(ay+bx
 
 ## Idea
 
-The four expressions on the right are bilinear: each uses one entry from each quadruple. The signs pair off the cross terms when the squares are added.
+The four expressions on the right are the coordinates of the quaternion product $(a+bi+cj+dk)(x+yi+zj+wk)$. The quaternion norm is the sum of the squares of the coordinates, so the identity says that this norm is multiplicative.
 
 ## Statements
 
@@ -14,4 +14,4 @@ The four expressions on the right are bilinear: each uses one entry from each qu
 
 ## In Mathlib
 
-- [`Nat.sum_four_squares`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/SumFourSquares.lean#L202 "Nat.sum_four_squares") — lagrange’s representation theorem for natural numbers.
+- [`Nat.euler_four_squares`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/SumFourSquares.lean#L36 "Nat.euler_four_squares") — for natural inputs, the product is the sum of the squares of the absolute values of the four integer bilinear forms.
