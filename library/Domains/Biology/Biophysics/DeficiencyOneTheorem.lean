@@ -96,7 +96,7 @@ section Laplacian
 variable {K R : Type*} [Fintype K] [DecidableEq K] [Fintype R] (s t : R → K)
 
 /-- The complex-space Laplacian `z ↦ ∑_r a_r z_{s r} (e_{t r} - e_{s r})`. -/
-private noncomputable def lap (a : R → ℝ) (z : K → ℝ) : K → ℝ := fun c =>
+noncomputable def lap (a : R → ℝ) (z : K → ℝ) : K → ℝ := fun c =>
   ∑ r, a r * z (s r) * ((if t r = c then 1 else 0) - (if s r = c then 1 else 0))
 
 variable {s t}
@@ -110,7 +110,8 @@ private theorem sum_lap_finset (a : R → ℝ) (z : K → ℝ) (U : Finset K) :
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.sum_ite_eq]
 
-private theorem sum_lap (a : R → ℝ) (z : K → ℝ) : ∑ c, lap s t a z c = 0 := by
+/-- The weighted Laplacian has zero total over all complexes. -/
+theorem sum_lap (a : R → ℝ) (z : K → ℝ) : ∑ c, lap s t a z c = 0 := by
   rw [sum_lap_finset]
   simp
 
@@ -131,8 +132,9 @@ private theorem lap_neg (a : R → ℝ) (w : K → ℝ) : lap s t a (-w) = -lap 
   ring
 
 omit [Fintype K] in
-/-- The positive set of a Laplacian kernel vector is closed under reactions. -/
-private theorem pos_of_lap_eq_zero [Finite K] {a : R → ℝ} (ha : ∀ r, 0 < a r) {w : K → ℝ}
+/-- For finitely many complexes and reactions with strictly positive weights, the positive
+set of a Laplacian kernel vector is closed under reactions. -/
+theorem pos_of_lap_eq_zero [Finite K] {a : R → ℝ} (ha : ∀ r, 0 < a r) {w : K → ℝ}
     (hw : lap s t a w = 0) (r : R) (hr : 0 < w (s r)) : 0 < w (t r) := by
   classical
   have := Fintype.ofFinite K
@@ -472,11 +474,11 @@ section Concrete
 variable {N} (θ : N.linkageGraph.ConnectedComponent)
 
 /-- The source of a reaction of `θ`, as a complex of `θ`. -/
-private def sK (r : {r // N.linkageClassOf r = θ}) : θ.supp :=
+def sK (r : {r // N.linkageClassOf r = θ}) : θ.supp :=
   ⟨⟨N.src r.1, src_mem_complexes r.1⟩, (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).2 r.2⟩
 
 /-- The product of a reaction of `θ`, as a complex of `θ`. -/
-private def tK (r : {r // N.linkageClassOf r = θ}) : θ.supp :=
+def tK (r : {r // N.linkageClassOf r = θ}) : θ.supp :=
   ⟨⟨N.prod r.1, prod_mem_complexes r.1⟩,
     (SimpleGraph.ConnectedComponent.mem_supp_iff _ _).2 ((linkageClassOf_prod r.1).trans r.2)⟩
 
@@ -492,7 +494,7 @@ private theorem mk_tK {r : ρ} (c : θ.supp) (hr : N.prod r = c.1.1) :
 
 /-- Connectedness of a linkage class: a set of its complexes closed in both directions under its
 reactions is empty or everything. -/
-private theorem class_hconn [Fintype θ.supp] (U : Finset θ.supp)
+theorem class_hconn [Fintype θ.supp] (U : Finset θ.supp)
     (hU : ∀ r, sK θ r ∈ U ↔ tK θ r ∈ U) :
     U = ∅ ∨ U = Finset.univ := by
   classical
@@ -521,7 +523,7 @@ private theorem class_hconn [Fintype θ.supp] (U : Finset θ.supp)
 
 /-- A directed reaction path from a complex of a forward-closed set of complexes of `θ` ends in
 that set. -/
-private theorem lift_reach (U : Finset θ.supp) (hU : ∀ r, sK θ r ∈ U → tK θ r ∈ U) {a b : S → ℕ}
+theorem lift_reach (U : Finset θ.supp) (hU : ∀ r, sK θ r ∈ U → tK θ r ∈ U) {a b : S → ℕ}
     (h : Relation.ReflTransGen N.Reacts a b) : (∃ c ∈ U, c.1.1 = a) → ∃ d ∈ U, d.1.1 = b := by
   induction h with
   | refl => exact id
@@ -571,9 +573,10 @@ private theorem class_htc [Finite θ.supp] [DecidableEq θ.supp]
   exact ⟨c', Finset.mem_inter.2 ⟨this ▸ hd, hc'⟩⟩
 
 /-- The monomial `x ^ c = ∏_s x_s ^ c_s` at a complex `c` of `θ`. -/
-private noncomputable def mono [Fintype S] (x : S → ℝ) (c : θ.supp) : ℝ := ∏ s, x s ^ c.1.1 s
+noncomputable def mono [Fintype S] (x : S → ℝ) (c : θ.supp) : ℝ := ∏ s, x s ^ c.1.1 s
 
-private theorem mono_pos [Fintype S] {x : S → ℝ} (hx : ∀ s, 0 < x s) (c : θ.supp) : 0 < mono x c :=
+/-- A positive state has positive monomial at every complex of the class. -/
+theorem mono_pos [Fintype S] {x : S → ℝ} (hx : ∀ s, 0 < x s) (c : θ.supp) : 0 < mono x c :=
   Finset.prod_pos fun s _ => pow_pos (hx s) _
 
 private theorem log_mono_div [Fintype S] {x y : S → ℝ} (hx : ∀ s, 0 < x s) (hy : ∀ s, 0 < y s)
@@ -588,7 +591,7 @@ private theorem log_mono_div [Fintype S] {x y : S → ℝ} (hx : ∀ s, 0 < x s)
 
 /-- The complex-composition map applied to the Laplacian is a weighted sum of reaction
 vectors. -/
-private theorem sum_mul_lap [Fintype θ.supp] [DecidableEq θ.supp]
+theorem sum_mul_lap [Fintype θ.supp] [DecidableEq θ.supp]
     [Fintype {r // N.linkageClassOf r = θ}] (a : {r // N.linkageClassOf r = θ} → ℝ)
     (z : θ.supp → ℝ) (i : S) :
     ∑ c, ((c.1.1 i : ℕ) : ℝ) * lap (sK θ) (tK θ) a z c =
@@ -608,7 +611,8 @@ private theorem sum_mul_lap [Fintype θ.supp] [DecidableEq θ.supp]
   simp [sK, tK]
 
 open Classical in
-private theorem linkageClassField_eq_sum [Fintype S] [Fintype ρ] (k : ρ → ℝ) (x : S → ℝ) (i : S) :
+/-- Each coordinate of the class field is a sum over the reactions in that class. -/
+theorem linkageClassField_eq_sum [Fintype S] [Fintype ρ] (k : ρ → ℝ) (x : S → ℝ) (i : S) :
     N.linkageClassField θ k x i =
       ∑ r : {r // N.linkageClassOf r = θ},
         k r.1 * mono x (sK θ r) * ((N.prod r.1 i : ℝ) - N.src r.1 i) := by
@@ -649,8 +653,10 @@ private theorem sum_mul_log_mono_div [Fintype S] [Fintype θ.supp] (z : θ.supp 
         ring
     _ = 0 := by rw [this, zero_mul]
 
-/-- The deficiency bound `δ_θ ≤ 1` bounds the dimension of `ker Y ∩ Δ_θ` by one. -/
-private theorem finrank_ker_inf_le_one [Finite ρ] [Fintype θ.supp] [DecidableEq θ.supp]
+/-- In a network with finitely many reactions, if the deficiency of a linkage class `θ` is at
+most one, then so is the dimension of the intersection of the kernel of its complex-composition
+map with the span of its incidence vectors `e_{tK θ r} - e_{sK θ r}`. -/
+theorem finrank_ker_inf_le_one [Finite ρ] [Fintype θ.supp] [DecidableEq θ.supp]
     (hδθ : N.linkageClassDeficiency θ ≤ 1) :
     Module.finrank ℝ ↥(LinearMap.ker
         (Matrix.of fun i (c : θ.supp) => ((c.1.1 i : ℕ) : ℝ)).mulVecLin ⊓
