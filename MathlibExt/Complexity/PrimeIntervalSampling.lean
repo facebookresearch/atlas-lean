@@ -187,7 +187,7 @@ private lemma survival (p : ℝ) (hp : p ∈ Set.Icc 0 1) (t : ℕ) :
 /-- **A linear-in-bit-length number of trials suffices.**
 Let $b$ be the binary length of $N$. For all sufficiently large inputs, $16b$ trials on
 independent $b$-bit words fail with probability at most $1/3$. There are $16b^2$ fair bits
-in the whole tape. Each trial inspects at most one candidate; there is no unbounded loop.
+in the whole tape.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.5, Problem 2.11(4), p. 46;
 the sample and tape lengths and their error guarantee are finite consequences proved here,
@@ -299,14 +299,15 @@ theorem selection : ∀ᶠ N : ℕ in atTop, let b := N.size
 
 open MeasureTheory ProbabilityTheory
 
-/-- **One randomized decision trial for comparing the two halves.**
-Flip a fair coin: on the right half report the verifier's answer, on the left report its
-complement. Sample a uniform offset in the selected half. The trial's mean differs from
-$1/2$ by exactly half the difference between the two verifier means, including errors.
+/-- **An identity of half-means for comparing the two halves.**
+For any function $A$ from offsets to the reals and any $a,k$, the average of the complement's
+mean $\mathrm{mean}(1-A,a,k)$ on the left half and of $A$'s mean $\mathrm{mean}(A,a+2^k,k)$ on
+the right half exceeds $1/2$ by half the difference of the two half-means:
+$(\mathrm{mean}(1-A,a,k)+\mathrm{mean}(A,a+2^k,k))/2-1/2
+=(\mathrm{mean}(A,a+2^k,k)-\mathrm{mean}(A,a,k))/2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.5, Problem 2.11(3)–(4), p. 46;
-this comparison trial is a local way to implement the promised decision, not an assumption that
-empirical estimates are exact. -/
+this identity is the arithmetic behind comparing adjacent halves. -/
 theorem trial_mean (A : ℕ → ℝ) (a k : ℕ) :
     (mean (fun r ↦ 1 - A r) a k + mean A (a + 2 ^ k) k) / 2 - 1 / 2 =
       (mean A (a + 2 ^ k) k - mean A a k) / 2 := by
@@ -316,9 +317,7 @@ theorem trial_mean (A : ℕ → ℝ) (a k : ℕ) :
 /-- **Finite majority budget for a noisy verifier or comparison.**
 Take $t>0$ independent binary trials of common mean $p$ separated from $1/2$ by more than
 $γ>0$. Strict majority (ties false) gives the wrong sign with probability at most
-$2/(1+2tγ^2)$. Thus a comparison gap larger than $δ$ permits $γ=δ/2$ and $t\ge10/δ^2$
-for error at most $1/3$. A $1/3$-error primality verifier permits $γ=1/8$ and $t=4096b$
-for error at most $1/(64b)$ when $b>0$. These are trial counts, not machine-time bounds.
+$2/(1+2tγ^2)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.5, Problem 2.11(4), p. 46;
 the task invokes BPP primality testing. This bound accounts for both false positives and false
@@ -344,9 +343,9 @@ theorem majority {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabil
     linarith only [Real.add_one_le_exp (2 * t * γ ^ 2)]
 
 /-- **Concrete verification and comparison repetition counts.**
-For bit length $b>0$, applying the preceding majority bound to $4096b$ verifier runs gives
-error at most $1/(64b)$. Applying it to $10240b^4$ comparison trials at half the promised
-gap gives error at most $1/3$. A comparison trial needs just one (amplified) verifier call.
+For every natural number $b>0$, two numeric inequalities hold: $2/(1+2\cdot 4096b\cdot(1/8)^2)
+\le 1/(64b)$ and $2/(1+2\cdot 10240b^4\cdot(1/(64b^2))^2)\le 1/3$. Their left sides are the
+right side of the majority bound at $t=4096b$, $γ=1/8$ and at $t=10240b^4$, $γ=1/(64b^2)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.5, Problem 2.11(4), p. 46;
 the specific polynomial repetition budgets are sufficient estimates here, not constants stated in
