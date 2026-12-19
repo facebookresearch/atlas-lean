@@ -16454,6 +16454,7 @@
   "Domains/Economics/Finance/PercentAndLogChange": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Asset and portfolio returns"},
   "Domains/Economics/Finance/PortfolioBeta": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Portfolio beta"},
   "Domains/Economics/Finance/PortfolioBetaLeastSquares": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Portfolio beta"},
+  "Domains/Economics/Finance/PortfolioDiversification": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Asset and portfolio returns"},
   "Domains/Economics/Finance/PortfolioLogReturn": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Asset and portfolio returns"},
   "Domains/Economics/Finance/PortfolioReturn": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Asset and portfolio returns"},
   "Domains/Economics/Finance/PutCallParity": {"to": "Economics/asset-pricing-and-financial-risk", "title": "Option payoffs and put–call parity"},
