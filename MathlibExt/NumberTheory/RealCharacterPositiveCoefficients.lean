@@ -14,7 +14,7 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Dirichlet's nonnegative Euler coefficients for a real character
+# Nonnegative Euler coefficients of L(s,χ)L(s,χ₀)/L(2s,χ₀) for a real character
 
 On multiplying by the series supported on squares coprime to the modulus, the coefficient
 identity becomes an equality of Dirichlet convolutions. At a prime with χ(p) = 1 each strictly
@@ -82,9 +82,9 @@ private lemma localId (u c : ℂ)
     simp [recB]
 
 open scoped Classical in
-/-- **The Euler coefficients in Dirichlet's real-character argument.**
+/-- **The Euler coefficients of $L(s,\chi)L(s,\chi_0)/L(2s,\chi_0)$ for a real character.**
 Let $\chi$ be a Dirichlet character modulo $q$ with $\chi^2=1$ (a real character, possibly
-principal), and $c$ the principal character modulo $q$. There is an arithmetic function $b$
+principal), and $c=\chi_0$ the principal character modulo $q$. There is an arithmetic function $b$
 such that, for every $n>0$, $b(n)=2^{\omega(n)}$ if every prime divisor $p$ of $n$ has
 $\chi(p)=1$, and $b(n)=0$ otherwise, where $\omega(n)$ counts distinct prime divisors; and
 the Dirichlet convolution of $b$ with the indicator of squares coprime to $q$ (the function
