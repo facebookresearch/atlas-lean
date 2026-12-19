@@ -44,13 +44,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted maxTwoSat_mem_NP :
     maxTwoSatDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM 2-SATISFIABILITY.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability: A Guide to the Theory of NP-Completeness* (1979), MAXIMUM 2-SATISFIABILITY. -/
-public theorem_wanted satDec_polyManyOneRed_maxTwoSat :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maxTwoSatDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaxTwoSat
