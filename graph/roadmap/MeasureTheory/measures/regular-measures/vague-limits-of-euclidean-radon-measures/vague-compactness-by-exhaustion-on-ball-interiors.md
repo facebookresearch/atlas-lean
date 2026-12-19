@@ -19,18 +19,21 @@ The same subsequence works for every real continuous test of compact support. In
 - [Vague convergence on compactly supported tests](vague-convergence-on-compactly-supported-tests.md)
 - [Regular measure](../radon-measures/regular.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Subsequence compactness for bounded masses on a compact metric space](subsequence-compactness-on-a-compact-metric-space.md)
+- [Positive Riesz representation on Euclidean tests](positive-riesz-representation-on-euclidean-tests.md)
 
 ## Proof depends on
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
-- [Subsequence compactness for bounded masses on a compact metric space](subsequence-compactness-on-a-compact-metric-space.md)
+- [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md): use the Borel sets of each closed ball as a space in its own right.
+- [Locally finite measures on σ-compact pseudometrizable spaces are regular](../outer-regularity-of-lebesgue-measure/of-sigma-compact-space-of-is-locally-finite-measure.md): a finite Borel measure on a compact metric ball meets these hypotheses.
 - [Uniqueness of a Hausdorff limit](../../../../Analysis/sequences-and-series/limits-of-real-sequences/unique-limit.md)
-- [Positive Riesz representation on Euclidean tests](positive-riesz-representation-on-euclidean-tests.md)
 
 ## Expansion
 
-- Supply a single diagonal subsequence for the restrictions to the compact closed balls $K_m=\{x:|x|\le m\}$, $m=1,2,\ldots$, with each row converging against all real continuous tests on $K_m$.
-- Repair the exhaustion in Kinnunen, Theorem 5.15, p. 135, step (6). A limit of restrictions to an open ball may charge its boundary, and the printed differences of successive balls are in reverse order. Establish agreement of the limiting integrals on tests compactly supported inside the smaller ball, without asserting equality on its boundary.
+- On each compact metric subspace $K_m=\{x:|x|\le m\}$, $m=1,2,\ldots$, identify its Borel sets with the ambient Borel subsets of $K_m$. Check that the restrictions are finite regular Borel measures there, with total masses bounded uniformly in the sequence for this $m$, before applying compact extraction.
+- Supply a single diagonal subsequence with each row converging against all real continuous tests on its own $K_m$.
+- Repair the compatibility assertion after the diagonal display in Kinnunen, Theorem 5.15, p. 135, step (6). The support bound uses the closed ball. Restricting the larger limit to the smaller open ball can discard mass on its boundary that the smaller limit retains. The subsequent displayed differences of successive balls are also reversed. Establish agreement on tests compactly supported in the smaller open ball instead.
 - Define the global functional on compactly supported tests, checking independence of the ball, linearity and positivity. Represent it by a Radon measure and identify all test limits along the single subsequence.
 
 ## Sources

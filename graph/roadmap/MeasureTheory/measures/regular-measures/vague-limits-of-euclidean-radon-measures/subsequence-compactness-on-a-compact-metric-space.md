@@ -16,10 +16,10 @@ $$
 - [Borel σ-algebra](../../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Bochner integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Countable dense tests on a compact metric space](countable-dense-tests-on-a-compact-metric-space.md)
 
 ## Proof depends on
 
-- [Countable dense tests on a compact metric space](countable-dense-tests-on-a-compact-metric-space.md)
 - [Positive bounded integration functional on compact continuous functions](../../../integration/compact-riesz-representations/continuous-integral-positive.md)
 - [Sequences in a compact set have convergent subsequences](../../../../Topology/topological-spaces/tendsto-subseq.md)
 - [Cauchy criterion for convergence on the real line](../../../../Analysis/sequences-and-series/limits-of-real-sequences/cauchy-convergence.md)
