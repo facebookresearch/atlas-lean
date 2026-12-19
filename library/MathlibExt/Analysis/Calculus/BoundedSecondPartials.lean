@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Calculus.ContinuousPartialsContDiff
+import MathlibExt.Analysis.Calculus.CoordinateLipschitz
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -33,42 +34,29 @@ namespace BoundedSecondPartials
 local notation "Plane" => (Fin 2 → ℝ)
 private abbrev e (i : Fin 2) : Plane := Pi.single i 1
 
-private theorem axis_step {g D : Plane → ℝ} {j : Fin 2} {M : ℝ≥0}
-    (hd : ∀ x, HasLineDerivAt ℝ g (D x) x (e j)) (hb : ∀ x, |D x| ≤ M) (x : Plane) (t : ℝ) :
-    |g (x + t • e j) - g x| ≤ M * |t| := by
-  have h (s : ℝ) : HasDerivAt (fun r : ℝ => g (x + r • e j)) (D (x + s • e j)) s := by
-    have hs : HasDerivAt (fun r : ℝ => g (x + s • e j + (r - s) • e j)) (D (x + s • e j)) s :=
-      HasDerivAt.comp_sub_const s s (by simpa [HasLineDerivAt] using hd (x + s • e j))
-    convert hs using 2 with r
-    congr 1; rw [sub_smul]; abel
-  have H := convex_univ.norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun s (_ : s ∈ (univ : Set ℝ)) => (h s).hasDerivWithinAt)
-    (fun s _ => hb (x + s • e j)) (mem_univ (0 : ℝ)) (mem_univ t)
-  simpa [Real.norm_eq_abs] using H
-
 variable {f : Plane → ℝ} {g : Fin 2 → Plane → ℝ} {H : Fin 2 → Fin 2 → Plane → ℝ}
   {M : Fin 2 → Fin 2 → ℝ≥0}
 
-private theorem row_bound (h₂ : ∀ i j x, HasLineDerivAt ℝ (g i) (H i j x) x (e j))
-    (hb : ∀ i j x, |H i j x| ≤ M i j) (i : Fin 2) (x y : Plane) :
-    |g i y - g i x| ≤ ∑ j, (M i j : ℝ) * |y j - x j| := by
-  let z := x + (y 0 - x 0) • e 0
-  have hy : z + (y 1 - x 1) • e 1 = y := by
-    funext j; fin_cases j <;> simp [z, e, smul_eq_mul]
-  have h₀ := axis_step (j := 0) (M := M i 0) (h₂ i 0) (hb i 0) x (y 0 - x 0)
-  have h₁ := axis_step (j := 1) (M := M i 1) (h₂ i 1) (hb i 1) z (y 1 - x 1)
-  rw [hy] at h₁
-  calc
-    |g i y - g i x| ≤ |g i y - g i z| + |g i z - g i x| := abs_sub_le _ _ _
-    _ ≤ M i 1 * |y 1 - x 1| + M i 0 * |y 0 - x 0| := add_le_add h₁ h₀
-    _ = _ := by rw [Fin.sum_univ_two, add_comm]
-
-private theorem row_lipschitz (h₂ : ∀ i j x, HasLineDerivAt ℝ (g i) (H i j x) x (e j))
-    (hb : ∀ i j x, |H i j x| ≤ M i j) (i : Fin 2) : LipschitzWith (∑ j, M i j) (g i) := by
-  apply LipschitzWith.of_dist_le_mul; intro y x
-  rw [dist_eq_norm, dist_eq_norm, Real.norm_eq_abs, NNReal.coe_sum, Finset.sum_mul]
-  exact (row_bound h₂ hb i x y).trans (Finset.sum_le_sum fun j _ =>
-    mul_le_mul_of_nonneg_left (norm_le_pi_norm (y - x) j) (M i j).coe_nonneg)
+-- Every coordinate slice of a first partial is differentiable, with derivative bounded by the
+-- corresponding second-partial bound; these are the hypotheses of the `CoordinateLipschitz`
+-- estimates.
+private theorem slice_bounds (h₂ : ∀ i j x, HasLineDerivAt ℝ (g i) (H i j x) x (e j))
+    (hb : ∀ i j x, |H i j x| ≤ M i j) (i : Fin 2) :
+    (∀ z j, Differentiable ℝ (fun t => g i (Function.update z j t))) ∧
+      ∀ z j t, ‖deriv (fun u => g i (Function.update z j u)) t‖ ≤ M i j := by
+  have hd (z : Plane) (j : Fin 2) (t : ℝ) :
+      HasDerivAt (fun u => g i (Function.update z j u)) (H i j (Function.update z j t)) t := by
+    have hs : HasDerivAt (fun r : ℝ => g i (Function.update z j t + (r - t) • e j))
+        (H i j (Function.update z j t)) t :=
+      HasDerivAt.comp_sub_const t t (by simpa [HasLineDerivAt] using h₂ i j (Function.update z j t))
+    convert hs using 2 with r
+    congr 1
+    funext k
+    by_cases hk : k = j
+    · subst hk; simp [e]
+    · simp [e, hk]
+  exact ⟨fun z j t => (hd z j t).differentiableAt, fun z j t => by
+    rw [(hd z j t).deriv, Real.norm_eq_abs]; exact hb i j _⟩
 
 private theorem differential
     (h₁ : ∀ i x, HasLineDerivAt ℝ f (g i x) x (e i))
@@ -76,7 +64,8 @@ private theorem differential
     (hb : ∀ i j x, |H i j x| ≤ M i j) (x : Plane) :
     HasFDerivAt f (∑ i, (ContinuousLinearMap.proj (R := ℝ) i).smulRight (g i x)) x :=
   MetaMathlibExt.hasFDerivAt_of_hasLineDerivAt_single (.of_forall fun y i => h₁ i y)
-    (fun i => (row_lipschitz h₂ hb i).continuous.continuousAt)
+    (fun i => (CoordinateLipschitz.lipschitzWith_sum_of_bounded_coordinate_derivs (M := M i)
+      (slice_bounds h₂ hb i).1 (slice_bounds h₂ hb i).2).continuous.continuousAt)
 
 /-- **Bounded second coordinate partials imply continuous differentiability in the plane.**
 Let $f:\mathbb R^2\to\mathbb R$ have both first partials everywhere. Suppose each first partial
@@ -95,8 +84,10 @@ theorem contDiff_of_bounded_second_partials {f : (Fin 2 → ℝ) → ℝ}
   apply contDiffOn_univ.mp
   apply (MetaMathlibExt.contDiffOn_one_iff_lineDeriv_single isOpen_univ).mpr
   intro i
+  have hs := slice_bounds (fun k j x => (h₂ k j x).hasLineDerivAt) hM i
   exact ⟨fun x _ => h₁ i x,
-    (row_lipschitz (fun k j x => (h₂ k j x).hasLineDerivAt) hM i).continuous.continuousOn⟩
+    (CoordinateLipschitz.lipschitzWith_sum_of_bounded_coordinate_derivs (M := M i) hs.1
+      hs.2).continuous.continuousOn⟩
 
 /-- **Lipschitz bound for the differential from bounded second partials.**
 In the real plane with the maximum norm, suppose $g_i=\partial_i f$ exists everywhere and
@@ -121,7 +112,8 @@ theorem lipschitz_fderiv (h₁ : ∀ i x, HasLineDerivAt ℝ f (g i x) x (Pi.sin
   rw [NNReal.coe_sum, Finset.sum_mul, Finset.sum_mul]
   apply Finset.sum_le_sum; intro i _
   rw [abs_mul, mul_comm, mul_assoc]
-  have hgi := (row_lipschitz h₂ hb i).dist_le_mul y x
+  have hgi := (CoordinateLipschitz.lipschitzWith_sum_of_bounded_coordinate_derivs (M := M i)
+    (slice_bounds h₂ hb i).1 (slice_bounds h₂ hb i).2).dist_le_mul y x
   rw [Real.dist_eq] at hgi
   exact (mul_le_mul_of_nonneg_right hgi (abs_nonneg _)).trans
     (by rw [← mul_assoc]; gcongr; exact norm_le_pi_norm v i)
@@ -156,8 +148,9 @@ theorem abs_linearization_error (h₁ : ∀ i x, HasLineDerivAt ℝ f (g i x) x 
     simp_rw [← mul_sub]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
     unfold K; rw [Finset.mul_sum]; apply Finset.sum_le_sum; intro i _
-    have h := row_bound h₂ hb i x (x + t • v)
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_sub_cancel_left, abs_mul,
+    have h := CoordinateLipschitz.dist_le_sum_of_bounded_coordinate_derivs (M := M i)
+      (slice_bounds h₂ hb i).1 (slice_bounds h₂ hb i).2 (x + t • v) x
+    simp only [Real.dist_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_sub_cancel_left, abs_mul,
       abs_of_nonneg ht] at h
     calc |v i * (g i (x + t • v) - g i x)| ≤ |v i| * (∑ j, (M i j : ℝ) * (t * |v j|)) := by
            rw [abs_mul]; gcongr
