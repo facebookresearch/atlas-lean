@@ -23,6 +23,7 @@ $$
 ## Depends on
 
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) gives the polygon's Plücker algebra from the Ptolemy relations, before the boundary generators are made units (Beyer–Muller, v1, §3.1, pp. 7–8).
+- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) gives the polynomial ring over $\mathbb Z$ in the generators $x_{i,j}$.
 - [Field](../../../Algebra/rings-and-fields/field.md) supplies the inverses in (3.2)–(3.3), and [Induced map on localizations away from an element](../../ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md) applies to evaluation at a point where the product of the boundary values is nonzero (v1, pp. 8–9).
 - [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) are realized here by the polygon diagonals, with clusters indexed by triangulations, as recalled from Fomin–Zelevinsky in Theorem 3.1 (v1, p. 8).
 

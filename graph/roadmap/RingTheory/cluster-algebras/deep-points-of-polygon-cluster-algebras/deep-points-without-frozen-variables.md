@@ -1,6 +1,12 @@
 # Deep points of a coefficient-free cluster algebra of type A
 
-Let $k$ be a field and $n\ge1$. Use a convex polygon with $n+3$ vertices numbered clockwise. The coefficient-free cluster algebra of type $A_n$ is the polygon's Plücker algebra over $\mathbb Z$ with each boundary generator set equal to $1$. Its cluster variables $x_{i,j}$ are the internal diagonals, with $i<j$, and its clusters are the triangulations. A $k$-point is a unital ring map to $k$; it is deep when it sends at least one diagonal of every triangulation to zero.
+Let $k$ be a field and $n\ge1$. Number the vertices of a convex polygon with $n+3$ vertices clockwise from $1$ to $n+3$. The coefficient-free cluster algebra of type $A_n$ is the quotient of the polynomial ring over $\mathbb Z$ in generators $x_{i,j}$, one for each pair $1\le i<j\le n+3$, by the Ptolemy relations
+
+$$
+x_{i,h}x_{j,\ell}=x_{i,j}x_{h,\ell}+x_{i,\ell}x_{j,h}\qquad(i<j<h<\ell)
+$$
+
+together with $x_{i,i+1}=1$ for $1\le i\le n+2$ and $x_{1,n+3}=1$ on the boundary edges. Its cluster variables $x_{i,j}$ are the internal diagonals, with $i<j$, and its clusters are the triangulations. A $k$-point is a unital ring map to $k$; it is deep when it sends at least one diagonal of every triangulation to zero.
 
 There is exactly one deep point if $n\equiv3\pmod 4$, or if $n\equiv1\pmod4$ and $\operatorname{char}(k)=2$. In every other case there are no deep points. In the cases of existence, the unique deep point $p$ is given on the diagonals by
 
@@ -15,6 +21,9 @@ $$
 ## Depends on
 
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) implements the relations $x_{i,j}-1=0$ for the boundary edges, so all edge values in a point of this algebra are $1$ (Beyer–Muller, v1, p. 8).
+- [Multivariate polynomials over a commutative semiring](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) gives the polynomial ring over $\mathbb Z$ in the generators $x_{i,j}$.
+- [Field](../../../Algebra/rings-and-fields/field.md) is the target of the points, and [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) gives the condition $\operatorname{char}(k)=2$.
+- [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) are realized here by the internal diagonals, with clusters indexed by triangulations, as recalled from Fomin–Zelevinsky in Theorem 3.1 (v1, p. 8).
 - Definition 2.3 and the polygon model recalled in Theorem 3.1 (v1, pp. 5, 8) specify which cluster variables must vanish for a point to be deep.
 
 ## Proof depends on
