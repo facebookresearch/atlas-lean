@@ -12,5 +12,5 @@ None beyond the subdivision of $\mathbb{RP}^2$ by finitely many lines: when the 
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (pp. 210–211), the paragraphs on how the lines of $S$ not passing through $p$ divide the plane, and the first sentence of the proof of Theorem 2.1 (p. 211): “In this case the neighbour of $p$ is the only line of $S$ which does not pass through $p$”.
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (pp. 210–211), the paragraphs on how the lines of $S$ not passing through $p$ divide the plane, and the first sentence of the proof of Theorem 2.1 (p. 211) (not read; unverified).
 - O. Veblen and J. W. Young, [*Projective Geometry*, Vol. 2](https://archive.org/details/projectivegeomet02vebluoft), Ginn and Company, 1918, §185: Theorem 72 and its Corollary 2 (pp. 460–461), and Theorem 73 and its Corollary 2 (pp. 462–463).
