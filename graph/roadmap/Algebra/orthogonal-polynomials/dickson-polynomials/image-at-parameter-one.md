@@ -14,6 +14,8 @@ This is a union of sets, not a disjoint union.
 - [Dickson polynomials commute with coefficient maps](coefficient-map.md), to identify the polynomial after reduction and extension of coefficients.
 - [Evaluating a first-kind Dickson polynomial on an inverse pair](inverse-pair.md), for its action on the inverse pairs that define the two image sets.
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
+- [A finite field as two inverse-pair images](finite-field-inverse-pair-images.md)
+- [The Dickson image of an inverse-pair set](dickson-image-of-inverse-pair-set.md)
 
 ## Proof depends on
 
@@ -21,10 +23,8 @@ This is a union of sets, not a disjoint union.
 - [Dickson polynomials commute with coefficient maps](coefficient-map.md)
 
 Bluher’s Lemmas 2.1–2.3 identify the base field with the union of two inverse-pair images and compute the power map on the corresponding cyclic groups of roots of unity.
-
-## Expansion
-
-Formalize the two root-of-unity images in Bluher, Proposition 2.4 (§2, pp. 5–6).
+- [A finite field as two inverse-pair images](finite-field-inverse-pair-images.md)
+- [The Dickson image of an inverse-pair set](dickson-image-of-inverse-pair-set.md)
 
 ## Sources
 
