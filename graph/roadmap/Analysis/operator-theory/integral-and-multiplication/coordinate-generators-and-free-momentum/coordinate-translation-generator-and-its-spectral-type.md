@@ -4,7 +4,7 @@ On complex $L^2(\mathbb R^3)$, fix a standard coordinate vector $e_j$ and consid
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
 - [Infinitesimal generator of a one-parameter unitary group](../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/generator-of-a-one-parameter-unitary-group.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
