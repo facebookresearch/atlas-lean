@@ -99,8 +99,10 @@ def LogicFragment.chainWithSiblings (strong sync : Bool) : LogicFragment :=
 
 /-- Chain logic with monadic second-order quantification on tree levels over a tree iteration
 (weak or strong according to `strong`, without or with the equal-level relation according to
-`sync`), without sibling $\mathcal{L}$-formulas. For `strong = false` and `sync = true`, this is
-the logic of the binary tree $\mathcal{M}^\#_{2,E}$ with MSO on tree levels.
+`sync`), without sibling $\mathcal{L}$-formulas. This value only selects which syntactic atoms and
+quantifiers are permitted; it does not fix an alphabet. Evaluated over the binary alphabet
+`Sig2`/`Interp2` with `strong = false` and `sync = true`, it yields the logic of the binary tree
+$\mathcal{M}^\#_{2,E}$ with MSO on tree levels.
 
 Source: [A. Spelten, W. Thomas and S. Winter, *Trees over Infinite Structures and Path Logics with
 Synchronization* (§1, p. 22; §5, Theorem 14, p. 32)][spelten2011trees]. -/

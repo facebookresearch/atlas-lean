@@ -15,7 +15,10 @@ import MathlibExt.Logic.TreeIterationLogicFragments
 
 Exercises fragment membership (positive and negative cases for each switch), decidability,
 fragment order, theory membership and exclusion across `ChainTheory`, `SiblingChainTheory`,
-`LevelMSOChainTheory`, and `FirstOrderSiblingTheory`, prefix-chain equivalence
+`LevelMSOChainTheory`, and `FirstOrderSiblingTheory`, full level-set semantics on equal-depth
+nodes with distinct parents (neither siblings nor a chain), syntactic rejection of the explicit
+equal-level atom when `sync := false` versus syntactic legality and semantic equivalence of
+expressing equal depth via a level-set quantifier, prefix-chain equivalence
 (`isChainSet_iff_isChain`), and weak-iteration equivalence (`exists_weak_equiv_of_namesElements`)
 on binary (`Sig2`/`Interp2`), empty (`PEmpty`), and mixed-arity ternary (`Fin 3`) alphabets.
 -/
@@ -113,6 +116,99 @@ example : (.nodeAll (.levelAll 0 .falsum) : ChainSentence Sig2 (trivialLogic (Fi
     SiblingChainTheory true true Sig2 Interp2 (trivialLogic (Fin 2)) := by
   intro h
   exact absurd h.1 (by decide)
+
+-- Local test-only formula abbreviations.
+private def notF {sig : AlphabetSignature} {M : Type} {L : AlphabetLogic M} {n m : ℕ}
+    (φ : ChainFormula sig L n m) : ChainFormula sig L n m :=
+  .imp φ .falsum
+
+private def andF {sig : AlphabetSignature} {M : Type} {L : AlphabetLogic M} {n m : ℕ}
+    (φ ψ : ChainFormula sig L n m) : ChainFormula sig L n m :=
+  notF (.imp φ (notF ψ))
+
+private def exNode {sig : AlphabetSignature} {M : Type} {L : AlphabetLogic M} {n m : ℕ}
+    (φ : ChainFormula sig L (n + 1) m) : ChainFormula sig L n m :=
+  notF (.nodeAll (notF φ))
+
+private def exLevel {sig : AlphabetSignature} {M : Type} {L : AlphabetLogic M} {n m : ℕ}
+    (z : Fin n) (φ : ChainFormula sig L n (m + 1)) : ChainFormula sig L n m :=
+  notF (.levelAll z (notF φ))
+
+-- Full level-set semantics: `∃ z, ∃ S ⊆ level z, ∃ x y ∈ S, x ≠ y ∧ ¬∃ p, Child p x ∧ Child p y ∧
+-- ¬(x <+: y) ∧ ¬(y <+: x)`. Witnessed by `S = {[0, 0], [1, 0]}`, two depth-2 nodes with distinct
+-- parents `[0]` and `[1]`, so this fails if `levelAll` were narrowed to sibling sets or chains.
+private def nonSiblingNonChainLevelSentence : ChainSentence Sig2 (emptyLogic (Fin 2)) :=
+  exNode (exLevel 0 (exNode (exNode
+    (andF (.mem 1 0)
+      (andF (.mem 0 0)
+        (andF (notF (.nodeEq 1 0))
+          (andF (.nodeAll (notF (andF (.child 0 2) (.child 0 1))))
+            (andF (notF (.prefix 1 0)) (notF (.prefix 0 1))))))))))
+
+example : nonSiblingNonChainLevelSentence ∈
+    LevelMSOChainTheory false false Sig2 Interp2 (emptyLogic (Fin 2)) := by
+  refine ⟨by decide, ?_⟩
+  intro hZ
+  refine hZ [0, 0] fun hS => ?_
+  have hsub : ({[0, 0], [1, 0]} : Set (List (Fin 2))) ⊆ level ([0, 0] : List (Fin 2)).length := by
+    intro w hw
+    rcases hw with rfl | rfl <;> rfl
+  refine hS {[0, 0], [1, 0]} hsub fun hX => ?_
+  refine hX [0, 0] fun hY => ?_
+  refine hY [1, 0] fun hBody => ?_
+  refine hBody (by simp [ChainFormula.Holds]) fun h2 => ?_
+  refine h2 (by simp [ChainFormula.Holds]) fun h3 => ?_
+  refine h3 (fun heq => by simp [ChainFormula.Holds] at heq) fun h4 => ?_
+  refine h4 (fun p hp => hp fun hpx hpy => ?_) fun h5 => ?_
+  · rcases hpx with ⟨a, ha⟩
+    rcases hpy with ⟨b, hb⟩
+    change ([0, 0] : List (Fin 2)) = p ++ [a] at ha
+    change ([1, 0] : List (Fin 2)) = p ++ [b] at hb
+    cases p with
+    | nil => simp at ha
+    | cons c cs =>
+      cases cs with
+      | nil => simp at ha hb; exact absurd (ha.1.trans hb.1.symm) (by decide)
+      | cons d ds => simp at ha
+  · exact h5
+      (fun h => by rcases h with ⟨t, ht⟩; simp at ht)
+      (fun h => by rcases h with ⟨t, ht⟩; simp at ht)
+
+-- `sync := false` rejects the explicit `E` atom syntactically, while expressing equal depth via
+-- `∃ S ⊆ level x, y ∈ S` remains legal in `chainWithLevelMSO false false` and semantically
+-- equivalent to `E(x, y)`.
+private def explicitEqualLevelFormula : ChainFormula Sig2 (emptyLogic (Fin 2)) 2 0 :=
+  .equalLevel 0 1
+
+private def levelDefinedEqualLevelFormula : ChainFormula Sig2 (emptyLogic (Fin 2)) 2 0 :=
+  exLevel 0 (.mem 1 0)
+
+example : ¬ InFragment (LogicFragment.chainWithLevelMSO false false) explicitEqualLevelFormula := by
+  decide
+
+example : equalLevelSentence ∉ LevelMSOChainTheory false false Sig2 Interp2 (emptyLogic (Fin 2)) := by
+  intro h
+  exact absurd h.1 (by decide)
+
+example : InFragment (LogicFragment.chainWithLevelMSO false false) levelDefinedEqualLevelFormula := by
+  decide
+
+example (v : Fin 2 → List (Fin 2)) (V : Fin 0 → Set (List (Fin 2))) :
+    levelDefinedEqualLevelFormula.Holds Interp2 v V ↔
+      explicitEqualLevelFormula.Holds Interp2 v V := by
+  constructor
+  · intro h
+    by_contra hne
+    apply h
+    intro S hS hv1
+    exact hne (hS hv1).symm
+  · intro heq hall
+    exact hall {v 1} (fun w hw => by rcases hw with rfl; exact heq.symm) rfl
+
+example : (.nodeAll (exLevel 0 (.mem 0 0)) : ChainSentence Sig2 (emptyLogic (Fin 2))) ∈
+    LevelMSOChainTheory false false Sig2 Interp2 (emptyLogic (Fin 2)) := by
+  refine ⟨by decide, fun w hall => ?_⟩
+  exact hall {w} (fun u hu => by rcases hu with rfl; rfl) rfl
 
 -- IsChainSet coincides with IsChain List.IsPrefix: positive and negative concrete witnesses.
 example : IsChainSet ({[], [0], [0, 1]} : Set (List (Fin 2))) := by
