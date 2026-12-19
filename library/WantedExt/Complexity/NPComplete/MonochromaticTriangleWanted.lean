@@ -51,12 +51,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted monochromaticTriangle_mem_NP :
     monochromaticTriangleDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MONOCHROMATIC TRIANGLE.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT6] (S. A. Burr, 1976). -/
-public theorem_wanted satDec_polyManyOneRed_monochromaticTriangle :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec monochromaticTriangleDec
-
 end MetaMathlibExt.Complexity.NPComplete.MonochromaticTriangle
