@@ -17,7 +17,7 @@ The bound counts distinct complex numbers $\alpha$, not pairs $(n,\alpha)$, indi
 - [A repeated root at the first Pell index](first-index.md)
 - [Exact multiplicity at a critical point of the first coordinate](local-multiplicity.md)
 - [Different Pell indices select disjoint root sets](distinct-new-fibers.md)
-- [Primitive cosine factors of the polynomial Pell sequence](cosine-factors.md)
+- [Primitive cosine factors of the polynomial Pell sequence](new-pell-part-and-divisor-product.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../card-roots-le-degree.md)
 
 At roots of $v$ the value of $u$ is $1$ or $-1$, neither of which occurs among the primitive cosine values at index greater than one.
@@ -28,4 +28,5 @@ Combine the two index cases with the degree bound for the zeros of $u'$ in Kalay
 
 ## Sources
 
-- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), Proc. Amer. Math. Soc. 150 (2022), 3771–3785; arXiv:2101.12180v1, introduction, Theorem 0.1, p. 2; §2.2, discussion before Theorem 2.3 and that theorem and proof, pp. 8–9.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://arxiv.org/pdf/2101.12180v1), arXiv:2101.12180v1, introduction, Theorem 0.1, p. 2; §2.2, discussion before Theorem 2.3 and that theorem and proof, pp. 8–9.
+- Nikoleta Kalaydzhieva, [*Properties of solutions to Pell’s equation over the polynomial ring*](https://doi.org/10.1090/proc/15994), Proc. Amer. Math. Soc. 150 (2022), no. 9, pp. 3771–3785 (not read; unverified).
