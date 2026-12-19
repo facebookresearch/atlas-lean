@@ -16,18 +16,23 @@ namespace MathlibExt.Probability
 open Set
 
 /-- **Integer reserves hide a change from two bidders to four on an entire family of auctions.**
-Independent bids take the three prices $0,1,2$. The winner pays the larger of the reserve
-and second bid; no qualifying bid yields no revenue. Write $a,c$ for a bidder's chances
-of bidding zero and of bidding at most one. For $n$ bidders, $J_n(u)$ is the chance that
-exactly one bid exceeds a threshold at which the single-bid cumulative probability is $u$.
-The seller sees only mean revenue, not sale frequencies. Fix the four-bidder zero mass
-$b$ anywhere strictly between zero and one half. There is a unique full-support pair of
-two- and four-bidder catalogues with that $b$ giving identical revenues at reserves
-$0,1,2$. If the four-bidder upper cumulative mass is $s$, the two-bidder upper mass is
-$s^2$; the two-bidder zero mass is below $b^2$. They also agree at *every* reserve
-between zero and one. Yet every reserve strictly between one and two yields strictly
-more for the four-bidder catalogue, with the difference given below. Thus adding even
-one upper interior reserve separates the two populations while any number below one do not.
+Independent, identically distributed bids take the three prices $0,1,2$. The winner pays the
+larger of the reserve and the second bid; a bid qualifies when it is at least the reserve, so
+the item sells at equality, and no qualifying bid yields no revenue. Write $a,c$ for a bidder's
+chances of bidding zero and of bidding at most one. For $n$ bidders put
+$J_n(u)=n(1-u)u^{n-1}$, the chance that exactly one bid exceeds a threshold at which the
+single-bid cumulative probability is $u$. The mean revenue at reserve $r$ is taken to be
+$V_n(a,c;r)=(1-a^n-J_n(a))+(1-c^n-J_n(c))+rJ_n(a)$ for $r\le1$ and
+$V_n(a,c;r)=2(1-c^n-J_n(c))+rJ_n(c)$ for $r>1$. Fix the four-bidder zero chance $b$ with
+$0<b<\tfrac12$.
+
+There are $a$ and $s$ with $0<a<b^2$, $\tfrac12<s<1$, $b<s$ and $a<s^2$ such that the
+two-bidder catalogue with chances $(a, s^2)$ and the four-bidder catalogue with chances
+$(b, s)$ have equal mean revenue at reserves $0, 1, 2$. Among all $A, C, S$ with $0<A<C$ and
+$b<S<1$, the revenues for $(A, C)$ with two bidders and $(b, S)$ with four bidders agree at
+those three reserves only when $(A, C, S) = (a, s^2, s)$. The two catalogues also have equal
+revenue at every reserve in $[0, 1]$, while at every reserve $r$ with $1<r<2$ the four-bidder
+revenue exceeds the two-bidder revenue by exactly $2(2-r)\,s^2(1-s)^2 > 0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent bidder draws. The
