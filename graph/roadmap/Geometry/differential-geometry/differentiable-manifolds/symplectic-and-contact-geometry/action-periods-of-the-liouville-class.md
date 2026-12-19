@@ -23,8 +23,8 @@ Let $Q$ be a smooth manifold of dimension $n\ge1$, $M=T^*Q$ with its Liouville o
 ## Proof depends on
 
 - [The Liouville class of a Lagrangian immersion](liouville-class-of-a-lagrangian-immersion.md), for closedness after pullback by the inclusion
-- [Smooth Singular Chains](../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-chains.md), for the chain model before passing to ordinary homology
-- [Smooth Singular Inclusion](../../../../AlgebraicGeometry/not-yet-classified/smooth-manifold-singular-models/smooth-singular-inclusion.md), for the comparison map on simplices
+- [Smooth Singular Chains](../differential-forms-and-integration/smooth-manifold-singular-models/smooth-singular-chains.md), for the chain model before passing to ordinary homology
+- [Smooth Singular Inclusion](../differential-forms-and-integration/smooth-manifold-singular-models/smooth-singular-inclusion.md), for the comparison map on simplices
 - Still needed over $\mathbb Z$: after compatible subdivision, the inclusion of smooth singular chains into continuous singular chains must induce an isomorphism on $H_1$. Compare piecewise $C^1$ loops with smooth cycles representing the same integral class and check equality of their periods.
 - [Detecting and prescribing real cohomology classes by their periods](../differential-forms-and-integration/periods-of-differential-forms/detecting-and-prescribing-periods.md), for smooth representatives and the real period pairing
 - [De Rham's theorem](../differential-forms-and-integration/compactly-supported-forms-and-duality/de-rham-cohomology/de-rham-theorem.md), for integration and the cochain identity on smooth simplices
