@@ -17,6 +17,7 @@
 - [Which boundary densities maximize the first Steklov eigenvalue of the disk?](optimal-boundary-density-for-a-disk-steklov-level.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
+- [Normal variation of Dirichlet eigenvalues](normal-variation-of-dirichlet-eigenvalues/README.md)
 - [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
 - [Separation in planar parabolic coordinates](separation-in-planar-parabolic-coordinates/README.md)
 - [Separated Dirichlet modes in an ellipse](separated-dirichlet-modes-in-an-ellipse/README.md)
