@@ -12,11 +12,13 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 ## Expansion
 
-Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}}(C) = 0$ by comparing equidistribution limits on $C^g$ and $J_C$ via the sum morphism (Ullmo 1998, §3 and §4). A complete expansion requires:
-
-- constructing from a generic sequence of small points on $C$ a generic sequence of small points on $C^g$ mapping onto $J_C$ under the sum morphism $\phi \colon C^g \to J_C$, $(x_1, \dots, x_g) \mapsto \sum_{i=1}^g j_{D_0}(x_i)$ (Ullmo 1998, §3, Proposition 3.1);
-- applying Szpiro–Ullmo–Zhang equidistribution simultaneously to $C^g$ (with the product measure $\mu_C^{\otimes g}$) and to $J_C$ (with its normalized Haar measure $\mu_{J_C}$);
-- proving that $\phi^*(\mu_{J_C})$ does not coincide with $\mu_C^{\otimes g}$ when $g \ge 2$ by comparing the ramification locus of $\phi$ with the strictly positive Arakelov form $\mu_C$ (Ullmo 1998, §4, Lemme 4.4 and the proof of Théorème 1.1; Zhang 1998 later introduced the difference map $Y^m \to A^{m-1}$ for general subvarieties of abelian varieties).
+- Prove that $\mu^{\mathrm{ess}}_{\hat h}(C)>0$ for the embedding $j_{D_0}$ if and only if $\mu^{\mathrm{ess}}_{\hat h}(C)>0$ for the embedding by a degree-one class $D_0'$ with $(2g-2)D_0'=[\Omega^1_C]$ (used without proof in Ullmo, 1996, arXiv:alg-geom/9606017v1, §1, citing S.-W. Zhang, *Admissible pairing on a curve*, 1993, Theorem 5.6).
+- Prove that, in the notation of [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md) with $X=C$ and $D_0=\Omega^1_C/(2g-2)$, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then $(\omega_a,\omega_a)_a=0$ (used without proof in Ullmo, 1996, arXiv:alg-geom/9606017v1, §2, citing S.-W. Zhang, *Admissible pairing on a curve*, 1993, Theorem 5.6 and Corollary 5.7).
+- Prove that, in the notation of [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md) with $X=C$, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k)$ in $C(\overline K)$ with $h_{\omega_a}(t_k)\to0$ (used without proof in Ullmo, 1996, arXiv:alg-geom/9606017v1, §3, citing S.-W. Zhang, *Admissible pairing on a curve*, 1993, Corollary 5.7).
+- Prove that, in the notation of [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md) with $X=C$, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then the [probability measures](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $\frac{1}{\#O(z_n)}\sum_{z\in O(z_n)}\delta_z$ converge weakly on $J_{\mathbb C}$ to the normalized [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md) $d\mu_H$ (Ullmo, 1996, arXiv:alg-geom/9606017v1, Lemma 4.2).
+- Prove that, in the same notation, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then $\int_{J_{\mathbb C}}f\,d\mu_H=\int_{C_{\mathbb C}^g}(f\circ s)\,\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ for every continuous $f\colon J_{\mathbb C}\to\mathbb R$ (Ullmo, 1996, arXiv:alg-geom/9606017v1, Lemma 4.3).
+- Prove that, in the same notation, if $\mu^{\mathrm{ess}}_{\hat h}(C)=0$ then $s^*d\mu_H=g!\,\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ (Ullmo, 1996, arXiv:alg-geom/9606017v1, Lemma 4.4).
+- Prove that the sum map $s$ of [The sum map fails the pullback Haar measure identity](ullmo-sum-map-pullback-measure-inequality.md) is generically finite of degree $g!$ (stated without proof in Ullmo, 1996, arXiv:alg-geom/9606017v1, proof of Lemma 4.4).
 
 ## Depends on
 
@@ -30,8 +32,13 @@ Ullmo's proof derives a contradiction from assuming $\mu^{\mathrm{ess}}_{\hat{h}
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
 - [Zhang's theorem on successive minima](../neron-tate-heights-and-faltings-theory/zhang-theorem-on-successive-minima.md)
+- [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md)
+- [Equidistribution of small points on a Cartesian power of a curve](ullmo-equidistribution-on-cartesian-power.md)
+- [The sum map fails the pullback Haar measure identity](ullmo-sum-map-pullback-measure-inequality.md)
 
 ## Sources
 
 - Emmanuel Ullmo, *Positivité et discrétion des points algébriques des courbes*, Annals of Mathematics (2) 147 (1998), no. 1, 167–179, Théorème 1.1, <https://doi.org/10.2307/120987>.
 - Shou-Wu Zhang, *Equidistribution of small points on abelian varieties*, Annals of Mathematics (2) 147 (1998), no. 1, 159–165, Lemma 3.1, <https://doi.org/10.2307/120986>.
+- Shou-Wu Zhang, *Admissible pairing on a curve*, Inventiones Mathematicae 112 (1993), no. 1, 171–193, Theorem 5.6 and Corollary 5.7, <https://doi.org/10.1007/BF01232429>.
+- arXiv:alg-geom/9606017v1 (1996), read; published as Emmanuel Ullmo, *Annals of Mathematics* (2) 147 (1998), no. 1, 167–179.
