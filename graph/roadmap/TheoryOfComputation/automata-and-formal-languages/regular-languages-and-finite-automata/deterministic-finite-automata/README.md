@@ -8,4 +8,4 @@ Each input letter selects just one next state. Reading a word therefore traces o
 
 ## Statements
 
-- [Deterministic transition data](deterministic-transition-data.md) (`DFA`)
+- [Deterministic automata](deterministic-transition-data.md) (`DFA`)

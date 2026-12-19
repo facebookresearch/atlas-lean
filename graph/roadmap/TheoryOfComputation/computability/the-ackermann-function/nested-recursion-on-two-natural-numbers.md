@@ -1,4 +1,4 @@
-# Nested recursion on two natural numbers
+# The two-argument Ackermann function
 
 The Ackermann function $A$ takes two natural numbers and is defined by $A(0,n)=n+1$, $A(m+1,0)=A(m,1)$ and $A(m+1,n+1)=A(m,A(m+1,n))$.
 

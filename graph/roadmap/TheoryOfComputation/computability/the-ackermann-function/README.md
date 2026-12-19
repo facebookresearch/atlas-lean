@@ -8,4 +8,4 @@ Moving one column to the right uses the preceding entry as an input to the row a
 
 ## Statements
 
-- [Nested recursion on two natural numbers](nested-recursion-on-two-natural-numbers.md) (`ack`)
+- [The two-argument Ackermann function](nested-recursion-on-two-natural-numbers.md) (`ack`)

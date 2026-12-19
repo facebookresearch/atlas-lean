@@ -8,4 +8,4 @@ Two different runs can read the same word. Following all of them amounts to keep
 
 ## Statements
 
-- [Set-valued transitions and initial states](set-valued-transitions-and-initial-states.md) (`NFA`)
+- [Nondeterministic automata](set-valued-transitions-and-initial-states.md) (`NFA`)

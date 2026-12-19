@@ -1,6 +1,6 @@
 # Many-one reducibility
 
-For predicates $P$ on $X$ and $Q$ on $Y$, suppose the types have natural-number encodings with partial decoders whose decode-and-re-encode operations are primitive recursive (including a code for failure). Then $P$ is many-one reducible to $Q$ if there is a total computable map $f:X\to Y$ with $P(x)$ true exactly when $Q(f(x))$ is true, for every $x$.
+Let $P$ and $Q$ be predicates on types $X$ and $Y$, respectively. Each type has a natural-number encoder and a decoder that either returns an element or fails. Decoding an element’s own code returns that element. For each type, the function on natural numbers that decodes its input and returns $0$ on failure or $1$ plus the decoded element’s code on success must be primitive recursive. Then $P$ is many-one reducible to $Q$ if there is a total computable map $f:X\to Y$ such that $P(x)$ holds exactly when $Q(f(x))$ holds, for every $x\in X$. Computability here means that the lift to natural-number codes is partial recursive: when the input decodes to $x$, it returns the code of $f(x)$; when decoding fails, the lift is undefined.
 
 ## Idea
 
@@ -8,7 +8,7 @@ A decision procedure for the target predicate could be reused without interpreti
 
 ## Statements
 
-- [A computable transformation of inputs](a-computable-transformation-of-inputs.md) (`ManyOneReducible`)
+- [Many-one reducibility of predicates](a-computable-transformation-of-inputs.md) (`ManyOneReducible`)
 
 ## In Mathlib
 

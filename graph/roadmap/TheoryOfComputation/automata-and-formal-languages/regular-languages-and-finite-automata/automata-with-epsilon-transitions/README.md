@@ -8,4 +8,4 @@ The no-letter label is not an extra character in the word: a run may traverse se
 
 ## Statements
 
-- [Transitions that need not consume a letter](transitions-that-need-not-consume-a-letter.md) (`εNFA`)
+- [Nondeterministic automata with epsilon transitions](transitions-that-need-not-consume-a-letter.md) (`εNFA`)

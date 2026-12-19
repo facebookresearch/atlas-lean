@@ -1,4 +1,4 @@
-# Set-valued transitions and initial states
+# Nondeterministic automata
 
 Given an alphabet $A$ and a state type $S$, a nondeterministic automaton specifies a set of starting states, a set of accepting states, and a set of possible next states for each pair of a current state and an input letter. The data need not have finitely many states.
 

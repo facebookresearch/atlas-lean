@@ -8,4 +8,4 @@ The second input fixes the number of recursive stages before evaluation begins. 
 
 ## Statements
 
-- [Primitive recursion with a parameter](primitive-recursion-with-a-parameter.md) (`Nat.Primrec`)
+- [Unary primitive-recursive functions](primitive-recursion-with-a-parameter.md) (`Nat.Primrec`)
