@@ -89,10 +89,10 @@ Physics developments. **Implemented examples:**
 
 **Related mathematical topics:**
 
-- [Linear-system stability](../roadmap/Analysis/ordinary-differential-equations/stability-of-linear-systems/README.md)
+- [Linear-system stability](../roadmap/Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/README.md)
 - [Controllability](../roadmap/Analysis/control-theory/controllability-of-linear-systems/README.md)
 - [Observability](../roadmap/Analysis/control-theory/observability-of-linear-systems/README.md)
 - [Realization theory](../roadmap/Analysis/control-theory/realization-theory/README.md)
-- [Sampled-data systems](../roadmap/Analysis/control-theory/sampled-data-systems/README.md)
+- [Sampled-data systems](../roadmap/Analysis/control-theory/transfer-functions-and-feedback/sampled-data-systems/README.md)
 - [Quantum states, distances and entropy](../roadmap/QuantumInformation/quantum-states-distances-and-entropy/README.md)
 - [Quantum Shannon theory](../roadmap/QuantumInformation/quantum-shannon-theory/README.md)

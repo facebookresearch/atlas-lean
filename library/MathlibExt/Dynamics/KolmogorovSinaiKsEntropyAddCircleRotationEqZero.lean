@@ -50,7 +50,12 @@ open MeasureTheory Filter Topology Finset
 open MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy
 open scoped ENNReal
 
-private lemma mul_negMulLog_div {q c : ℝ} (hc : 0 ≤ c) (hqc : c = 0 → q = 0) :
+/-- For real numbers $q$ and $c \ge 0$ such that $q = 0$ whenever $c = 0$,
+$c \, \varphi(q / c) = \varphi(q) + q \log c$, where $\varphi(t) = -t \log t$ is `Real.negMulLog`,
+with Lean's conventions $q / 0 = 0$ and $\log 0 = 0$.
+
+Source: derived here. -/
+lemma mul_negMulLog_div {q c : ℝ} (hc : 0 ≤ c) (hqc : c = 0 → q = 0) :
     c * Real.negMulLog (q / c) = Real.negMulLog q + q * Real.log c := by
   rcases eq_or_lt_of_le hc with h | h
   · subst h
@@ -63,7 +68,15 @@ private lemma mul_negMulLog_div {q c : ℝ} (hc : 0 ≤ c) (hqc : c = 0 → q = 
           = -(c * (q / c)) * (Real.log q - Real.log c) := by ring
         _ = -q * Real.log q + q * Real.log c := by rw [hcq]; ring
 
-private lemma sum_negMulLog_add_le {ι κ : Type*} [Fintype ι] [Fintype κ] (q : ι → κ → ℝ)
+/-- Let $I$ and $K$ be finite types and let $q_{ik} \ge 0$ be real numbers for $i \in I$ and
+$k \in K$, with row sums $r_i = \sum_k q_{ik}$, column sums $c_k = \sum_i q_{ik}$ and total
+$Q = \sum_{i, k} q_{ik}$. Then
+$\sum_{i, k} \varphi(q_{ik}) + \varphi(Q) \le \sum_i \varphi(r_i) + \sum_k \varphi(c_k)$, where
+$\varphi(t) = -t \log t$ is `Real.negMulLog`. The proof applies Jensen's inequality for the concave
+function $\varphi$ (`Real.concaveOn_negMulLog`) to each row.
+
+Source: derived here. -/
+lemma sum_negMulLog_add_le {ι κ : Type*} [Fintype ι] [Fintype κ] (q : ι → κ → ℝ)
     (hq : ∀ i k, 0 ≤ q i k) :
     ∑ i, ∑ k, Real.negMulLog (q i k) + Real.negMulLog (∑ i, ∑ k, q i k) ≤
       ∑ i, Real.negMulLog (∑ k, q i k) + ∑ k, Real.negMulLog (∑ i, q i k) := by
@@ -116,7 +129,14 @@ private lemma sum_negMulLog_add_le {ι κ : Type*} [Fintype ι] [Fintype κ] (q 
   rw [h3, ← hs_def, h4] at hsum
   linarith
 
-private lemma sum_negMulLog_le_log_card {κ : Type*} (S : Finset κ) (x : κ → ℝ)
+/-- Let $S$ be a finite set and let $x_k \ge 0$ be real numbers for $k \in S$, with sum
+$s = \sum_{k \in S} x_k$. Then $\sum_{k \in S} \varphi(x_k) \le \varphi(s) + s \log |S|$, where
+$\varphi(t) = -t \log t$ is `Real.negMulLog` (for $S = \emptyset$ both sides are $0$). This is
+Jensen's inequality for the concave function $\varphi$ (`Real.concaveOn_negMulLog`) with equal
+weights.
+
+Source: derived here. -/
+lemma sum_negMulLog_le_log_card {κ : Type*} (S : Finset κ) (x : κ → ℝ)
     (hx : ∀ k ∈ S, 0 ≤ x k) :
     ∑ k ∈ S, Real.negMulLog (x k) ≤
       Real.negMulLog (∑ k ∈ S, x k) + (∑ k ∈ S, x k) * Real.log S.card := by
@@ -132,7 +152,12 @@ private lemma sum_negMulLog_le_log_card {κ : Type*} (S : Finset κ) (x : κ →
     mul_negMulLog_div hN.le fun h => absurd h hN.ne'] at h
   exact h
 
-private lemma negMulLog_sum_le {κ : Type*} (S : Finset κ) (x : κ → ℝ)
+/-- Let $S$ be a finite set and let $x_k \ge 0$ be real numbers for $k \in S$. Then
+$\varphi(\sum_{k \in S} x_k) \le \sum_{k \in S} \varphi(x_k)$, where $\varphi(t) = -t \log t$ is
+`Real.negMulLog`.
+
+Source: derived here. -/
+lemma negMulLog_sum_le {κ : Type*} (S : Finset κ) (x : κ → ℝ)
     (hx : ∀ k ∈ S, 0 ≤ x k) :
     Real.negMulLog (∑ k ∈ S, x k) ≤ ∑ k ∈ S, Real.negMulLog (x k) := by
   rw [Real.negMulLog, neg_mul, sum_mul, ← sum_neg_distrib]
@@ -147,7 +172,14 @@ section Partitions
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-private lemma sum_measure_inter [IsFiniteMeasure μ] {ι : Type*} [Fintype ι] {ξ : ι → Set Ω}
+/-- Let $\mu$ be a finite measure on a measurable space $\Omega$ and let $(\xi_i)_{i \in I}$, with
+$I$ a finite type, be a measurable partition of $\Omega$ modulo $\mu$-null sets
+(`IsMeasurablePartition`): measurable sets that are pairwise disjoint up to $\mu$-null sets and
+cover $\Omega$ up to a $\mu$-null set. Then $\sum_{i \in I} \mu(\xi_i \cap B) = \mu(B)$ for every
+measurable set $B \subseteq \Omega$, the measures being taken as real numbers.
+
+Source: derived here. -/
+lemma sum_measure_inter [IsFiniteMeasure μ] {ι : Type*} [Fintype ι] {ξ : ι → Set Ω}
     (hξ : IsMeasurablePartition μ ξ) {B : Set Ω} (hB : MeasurableSet B) :
     ∑ i, (μ (ξ i ∩ B)).toReal = (μ B).toReal := by
   have h1 : μ (B ∩ ⋃ i, ξ i) = μ B := measure_inter_conull hξ.measure_compl_iUnion
@@ -159,7 +191,14 @@ private lemma sum_measure_inter [IsFiniteMeasure μ] {ι : Type*} [Fintype ι] {
   rw [← ENNReal.toReal_sum (fun i _ => measure_ne_top μ _), ← h2, ← h1, Set.inter_iUnion]
   simp_rw [Set.inter_comm B]
 
-private lemma isMeasurablePartition_join {ι κ : Type*} {ξ : ι → Set Ω} {η : κ → Set Ω}
+/-- Let $\mu$ be a measure on a measurable space $\Omega$. If $(\xi_i)_{i \in I}$ and
+$(\eta_k)_{k \in K}$ are measurable partitions of $\Omega$ modulo $\mu$-null sets
+(`IsMeasurablePartition`), then so is their join
+$\xi \vee \eta = (\xi_i \cap \eta_k)_{(i, k) \in I \times K}$. The index types $I$ and $K$ are
+arbitrary.
+
+Source: derived here. -/
+lemma isMeasurablePartition_join {ι κ : Type*} {ξ : ι → Set Ω} {η : κ → Set Ω}
     (hξ : IsMeasurablePartition μ ξ) (hη : IsMeasurablePartition μ η) :
     IsMeasurablePartition μ (fun p : ι × κ => ξ p.1 ∩ η p.2) where
   measurableSet p := (hξ.measurableSet p.1).inter (hη.measurableSet p.2)
@@ -177,7 +216,15 @@ private lemma isMeasurablePartition_join {ι κ : Type*} {ξ : ι → Set Ω} {�
     obtain ⟨⟨i, hi⟩, ⟨j, hj⟩⟩ := h
     exact hx (Set.mem_iUnion.2 ⟨(i, j), hi, hj⟩)
 
-private lemma isMeasurablePartition_iterateJoin {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
+/-- Let $T : \Omega \to \Omega$ preserve a measure $\mu$ on a measurable space $\Omega$ and let
+$(\xi_i)_{i \in I}$, with $I$ countable, be a measurable partition of $\Omega$ modulo $\mu$-null
+sets (`IsMeasurablePartition`). Then for every $n \in \mathbb{N}$ the refinement
+$\xi^n = \xi \vee T^{-1}\xi \vee \dots \vee T^{-(n-1)}\xi$ (`iterateJoin T ξ n`), whose atom for a
+word $w = (w_0, \dots, w_{n-1}) \in I^n$ is $\bigcap_{k < n} T^{-k}\xi_{w_k}$, is again a measurable
+partition of $\Omega$ modulo $\mu$-null sets. For $n = 0$ it has the single atom $\Omega$.
+
+Source: derived here. -/
+lemma isMeasurablePartition_iterateJoin {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
     {ι : Type*} [Countable ι] {ξ : ι → Set Ω} (hξ : IsMeasurablePartition μ ξ) (n : ℕ) :
     IsMeasurablePartition μ (iterateJoin T ξ n) where
   measurableSet w := measurableSet_iterateJoin hT.measurable hξ.measurableSet n w
@@ -208,19 +255,41 @@ private lemma isMeasurablePartition_iterateJoin {T : Ω → Ω} (hT : MeasurePre
 
 variable [IsProbabilityMeasure μ]
 
-private lemma partitionEntropy_congr {ι κ : Type*} [Fintype ι] [Fintype κ]
+/-- Let $\mu$ be a probability measure on a measurable space $\Omega$ and let $(\xi_i)_{i \in I}$
+and $(\eta_k)_{k \in K}$ be families of subsets of $\Omega$ indexed by finite types. If a bijection
+$e : I \to K$ satisfies $\mu(\xi_i) = \mu(\eta_{e(i)})$ for every $i \in I$, then
+$H_\mu(\xi) = H_\mu(\eta)$, where $H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is the
+entropy `partitionEntropy` (with $0 \log 0 = 0$).
+
+Source: derived here. -/
+lemma partitionEntropy_congr {ι κ : Type*} [Fintype ι] [Fintype κ]
     {ξ : ι → Set Ω} {η : κ → Set Ω} (e : ι ≃ κ) (h : ∀ i, μ (ξ i) = μ (η (e i))) :
     partitionEntropy μ ξ = partitionEntropy μ η := by
   unfold partitionEntropy
   exact Fintype.sum_equiv e _ _ fun i => by rw [h]
 
-private lemma partitionEntropy_preimage {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
+/-- Let $T : \Omega \to \Omega$ preserve a probability measure $\mu$ on a measurable space $\Omega$
+and let $(\xi_i)_{i \in I}$, with $I$ a finite type, be measurable sets. Then
+$H_\mu(T^{-1}\xi) = H_\mu(\xi)$, where $T^{-1}\xi = (T^{-1}\xi_i)_{i \in I}$ and
+$H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is the entropy `partitionEntropy`.
+
+Source: derived here. -/
+lemma partitionEntropy_preimage {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
     {ι : Type*} [Fintype ι] {ξ : ι → Set Ω} (hξ : ∀ i, MeasurableSet (ξ i)) :
     partitionEntropy μ (fun i => T ⁻¹' ξ i) = partitionEntropy μ ξ := by
   unfold partitionEntropy
   simp only [hT.measure_preimage (hξ _).nullMeasurableSet]
 
-private lemma partitionEntropy_submod {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
+/-- Let $\mu$ be a probability measure on a measurable space $\Omega$, let $(A_i)_{i \in I}$ and
+$(C_l)_{l \in L}$ be measurable partitions of $\Omega$ modulo $\mu$-null sets
+(`IsMeasurablePartition`) and let $(B_k)_{k \in K}$ be measurable sets, with $I$, $K$ and $L$ finite
+types. Then $H_\mu(A \vee B \vee C) + H_\mu(B) \le H_\mu(A \vee B) + H_\mu(B \vee C)$, where
+$A \vee B \vee C = (A_i \cap B_k \cap C_l)_{(i, k, l)}$, $A \vee B = (A_i \cap B_k)_{(i, k)}$,
+$B \vee C = (B_k \cap C_l)_{(k, l)}$ and $H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is
+the entropy `partitionEntropy`.
+
+Source: derived here. -/
+lemma partitionEntropy_submod {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
     {A : ι → Set Ω} {B : κ → Set Ω} {C : ν → Set Ω} (hA : IsMeasurablePartition μ A)
     (hB : ∀ j, MeasurableSet (B j)) (hC : IsMeasurablePartition μ C) :
     partitionEntropy μ (fun p : ι × κ × ν => A p.1 ∩ B p.2.1 ∩ C p.2.2) +
@@ -248,7 +317,14 @@ private lemma partitionEntropy_submod {ι κ ν : Type*} [Fintype ι] [Fintype �
   rw [e1, e2]
   linarith
 
-private lemma partitionEntropy_le_join {ι κ : Type*} [Fintype ι] [Fintype κ]
+/-- Let $\mu$ be a probability measure on a measurable space $\Omega$, let $(\xi_i)_{i \in I}$ be
+measurable sets and let $(\eta_k)_{k \in K}$ be a measurable partition of $\Omega$ modulo $\mu$-null
+sets (`IsMeasurablePartition`), with $I$ and $K$ finite types. Then
+$H_\mu(\xi) \le H_\mu(\xi \vee \eta)$, where $\xi \vee \eta = (\xi_i \cap \eta_k)_{(i, k)}$ and
+$H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is the entropy `partitionEntropy`.
+
+Source: derived here. -/
+lemma partitionEntropy_le_join {ι κ : Type*} [Fintype ι] [Fintype κ]
     {ξ : ι → Set Ω} {η : κ → Set Ω} (hξ : ∀ i, MeasurableSet (ξ i))
     (hη : IsMeasurablePartition μ η) :
     partitionEntropy μ ξ ≤ partitionEntropy μ (fun p : ι × κ => ξ p.1 ∩ η p.2) := by
@@ -266,14 +342,29 @@ section Chain
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
 omit [MeasurableSpace Ω] in
-private lemma iterateJoin_cons (T : Ω → Ω) {ι : Type*} (ζ : ι → Set Ω) (n : ℕ) (a : ι)
+/-- Let $T : \Omega \to \Omega$ be a map, $(\zeta_i)_{i \in I}$ subsets of $\Omega$,
+$n \in \mathbb{N}$, $a \in I$ and $w = (w_0, \dots, w_{n-1}) \in I^n$. The atom of $\zeta^{n+1}$
+(`iterateJoin T ζ (n + 1)`) for the word $(a, w_0, \dots, w_{n-1})$ is
+$\zeta_a \cap T^{-1}\zeta^n_w$, where $\zeta^n_w = \bigcap_{k < n} T^{-k}\zeta_{w_k}$ is the atom of
+$\zeta^n$ for $w$.
+
+Source: derived here. -/
+lemma iterateJoin_cons (T : Ω → Ω) {ι : Type*} (ζ : ι → Set Ω) (n : ℕ) (a : ι)
     (w : Fin n → ι) :
     iterateJoin T ζ (n + 1) (Fin.cons a w) = ζ a ∩ T ⁻¹' iterateJoin T ζ n w := by
   ext x
   simp [iterateJoin, Fin.forall_fin_succ, Function.iterate_succ_apply]
 
 omit [MeasurableSpace Ω] in
-private lemma iterateJoin_join (T : Ω → Ω) {ι κ : Type*} (ξ : ι → Set Ω) (η : κ → Set Ω)
+/-- Let $T : \Omega \to \Omega$ be a map, let $(\xi_i)_{i \in I}$ and $(\eta_k)_{k \in K}$ be
+subsets of $\Omega$, and let $w = ((i_0, k_0), \dots, (i_{n-1}, k_{n-1}))$ be a word over
+$I \times K$. The atom of $(\xi \vee \eta)^n$ for $w$ is the intersection of the atom of $\xi^n$ for
+$(i_0, \dots, i_{n-1})$ with the atom of $\eta^n$ for $(k_0, \dots, k_{n-1})$. Here
+$\xi \vee \eta = (\xi_i \cap \eta_k)_{(i, k)}$ and the atom of $\zeta^n$ (`iterateJoin T ζ n`) for a
+word $v$ is $\bigcap_{j < n} T^{-j}\zeta_{v_j}$.
+
+Source: derived here. -/
+lemma iterateJoin_join (T : Ω → Ω) {ι κ : Type*} (ξ : ι → Set Ω) (η : κ → Set Ω)
     (n : ℕ) (w : Fin n → ι × κ) :
     iterateJoin T (fun p : ι × κ => ξ p.1 ∩ η p.2) n w =
       iterateJoin T ξ n (fun k => (w k).1) ∩ iterateJoin T η n (fun k => (w k).2) := by
@@ -282,16 +373,31 @@ private lemma iterateJoin_join (T : Ω → Ω) {ι κ : Type*} (ξ : ι → Set 
 
 variable [IsProbabilityMeasure μ]
 
-private lemma partitionEntropy_iterateJoin_succ (T : Ω → Ω) {ι : Type*} [Fintype ι]
+/-- Let $\mu$ be a probability measure on a measurable space $\Omega$, $T : \Omega \to \Omega$ a
+map, $(\zeta_i)_{i \in I}$ subsets of $\Omega$ with $I$ a finite type, and $n \in \mathbb{N}$. Then
+$H_\mu((\zeta_a \cap T^{-1}\zeta^n_w)_{(a, w) \in I \times I^n}) = H_\mu(\zeta^{n+1})$, where
+$\zeta^n_w = \bigcap_{k < n} T^{-k}\zeta_{w_k}$ is the atom of $\zeta^n$ (`iterateJoin T ζ n`) for
+the word $w$ and $H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is the entropy
+`partitionEntropy`.
+
+Source: derived here. -/
+lemma partitionEntropy_iterateJoin_succ (T : Ω → Ω) {ι : Type*} [Fintype ι]
     (ζ : ι → Set Ω) (n : ℕ) :
     partitionEntropy μ (fun p : ι × (Fin n → ι) => ζ p.1 ∩ T ⁻¹' iterateJoin T ζ n p.2) =
       partitionEntropy μ (iterateJoin T ζ (n + 1)) :=
   partitionEntropy_congr (Fin.consEquiv fun _ => ι) fun p => by
     rw [Fin.consEquiv_apply, iterateJoin_cons]
 
-/-- The entropy of the refinements of `ξ` grows at most like those of `η` plus `n` times the
-conditional entropy `H(ξ ∨ η) - H(η)`. -/
-private lemma partitionEntropy_iterateJoin_le {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
+/-- Let $T : \Omega \to \Omega$ preserve a probability measure $\mu$ on a measurable space $\Omega$
+and let $(\xi_i)_{i \in I}$ and $(\eta_k)_{k \in K}$, with $I$ and $K$ finite types, be measurable
+partitions of $\Omega$ modulo $\mu$-null sets (`IsMeasurablePartition`). Then for every
+$n \in \mathbb{N}$, $H_\mu(\xi^n) \le H_\mu(\eta^n) + n (H_\mu(\xi \vee \eta) - H_\mu(\eta))$, where
+$\zeta^n = \zeta \vee T^{-1}\zeta \vee \dots \vee T^{-(n-1)}\zeta$ is `iterateJoin T ζ n`,
+$\xi \vee \eta = (\xi_i \cap \eta_k)_{(i, k)}$ and
+$H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is the entropy `partitionEntropy`.
+
+Source: derived here. -/
+lemma partitionEntropy_iterateJoin_le {T : Ω → Ω} (hT : MeasurePreserving T μ μ)
     {ι κ : Type*} [Fintype ι] [Fintype κ] {ξ : ι → Set Ω} {η : κ → Set Ω}
     (hξ : IsMeasurablePartition μ ξ) (hη : IsMeasurablePartition μ η) (n : ℕ) :
     partitionEntropy μ (iterateJoin T ξ n) ≤ partitionEntropy μ (iterateJoin T η n) +
@@ -361,22 +467,34 @@ section Fano
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-private lemma negMulLog_add_mul_log_le {q c : ℝ} (hq : 0 ≤ q) (hqc : q ≤ c) :
-    Real.negMulLog q + q * Real.log c ≤ c - q := by
-  rcases eq_or_lt_of_le hq with h | h
-  · simp only [← h, Real.negMulLog_zero, zero_mul, add_zero, sub_zero]
-    linarith
-  · have hc : 0 < c := h.trans_le hqc
-    have h1 := Real.log_le_sub_one_of_pos (div_pos hc h)
-    rw [Real.log_div hc.ne' h.ne'] at h1
-    have h2 : q * (Real.log c - Real.log q) ≤ q * (c / q - 1) := mul_le_mul_of_nonneg_left h1 hq
-    have h3 : q * (c / q - 1) = c - q := by field_simp
-    rw [Real.negMulLog]
-    linarith
+/-- For real numbers $0 \le q \le c$, $\varphi(q) + q \log c \le c - q$, where
+$\varphi(t) = -t \log t$ is `Real.negMulLog`. For $c > 0$ this is `Real.negMulLog_le_one_sub_self`,
+which says $\varphi(t) \le 1 - t$ for $t \ge 0$, at $t = q / c$, multiplied by $c$ and rewritten
+with `mul_negMulLog_div`.
 
-/-- **A Fano-type bound.** If `g` matches the atoms of `ξ` injectively with atoms of `η` and
-`δ = ∑ μ(ξ i \ η (g i))`, then `H(ξ ∨ η) - H(η) ≤ δ - δ log δ + δ log |ι × κ|`. -/
-private lemma partitionEntropy_join_sub_le {ι κ : Type*} [Fintype ι] [Fintype κ]
+Source: derived here. -/
+lemma negMulLog_add_mul_log_le {q c : ℝ} (hq : 0 ≤ q) (hqc : q ≤ c) :
+    Real.negMulLog q + q * Real.log c ≤ c - q := by
+  rcases eq_or_lt_of_le (hq.trans hqc) with hc | hc
+  · subst hc
+    have h0 : q = 0 := le_antisymm hqc hq
+    simp [h0]
+  · rw [← mul_negMulLog_div hc.le fun h => absurd h hc.ne']
+    calc c * Real.negMulLog (q / c) ≤ c * (1 - q / c) :=
+          mul_le_mul_of_nonneg_left (Real.negMulLog_le_one_sub_self (div_nonneg hq hc.le)) hc.le
+      _ = c - q := by field_simp
+
+/-- **A Fano-type bound.** Let $\mu$ be a probability measure on a measurable space $\Omega$, let
+$(\xi_i)_{i \in I}$ and $(\eta_k)_{k \in K}$, with $I$ and $K$ finite types, be measurable
+partitions of $\Omega$ modulo $\mu$-null sets (`IsMeasurablePartition`), and let $g : I \to K$ be
+injective. With $\delta = \sum_{i \in I} \mu(\xi_i \setminus \eta_{g(i)})$,
+$H_\mu(\xi \vee \eta) - H_\mu(\eta) \le \delta - \delta \log \delta + \delta \log(|I| \, |K|)$,
+where $\xi \vee \eta = (\xi_i \cap \eta_k)_{(i, k)}$,
+$H_\mu(\zeta) = -\sum_j \mu(\zeta_j) \log \mu(\zeta_j)$ is the entropy `partitionEntropy` and
+$0 \log 0 = 0$.
+
+Source: derived here. -/
+lemma partitionEntropy_join_sub_le {ι κ : Type*} [Fintype ι] [Fintype κ]
     {ξ : ι → Set Ω} {η : κ → Set Ω} (hξ : IsMeasurablePartition μ ξ)
     (hη : IsMeasurablePartition μ η) {g : ι → κ} (hg : Function.Injective g) :
     partitionEntropy μ (fun p : ι × κ => ξ p.1 ∩ η p.2) - partitionEntropy μ η ≤

@@ -12,9 +12,9 @@ Compact support gives two ways to move a form: pull it back when inverse images 
 
 ## Depends on
 
-- [Smooth forms on the whole manifold](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/global-forms.md)
-- [Exterior differentiation of global forms](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/d.md)
-- [The exterior derivative laws, including square-zero](../../../../../AlgebraicGeometry/not-yet-classified/manifold-differential-forms/exterior-theory.md)
+- [Smooth forms on the whole manifold](../manifold-differential-forms/global-forms.md)
+- [Exterior differentiation of global forms](../manifold-differential-forms/d.md)
+- [The exterior derivative laws, including square-zero](../manifold-differential-forms/exterior-theory.md)
 
 ## Proof depends on
 
