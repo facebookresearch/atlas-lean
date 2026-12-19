@@ -17,6 +17,7 @@ Compiling Shor's factoring algorithm onto fault-tolerant hardware turns on qubit
 - [Qubit-count and Toffoli-count upper bounds for $n$-bit Shor factoring](toffoli-and-qubit-count-upper-bounds-for-n-bit-factoring.md)
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
 - [End-to-end fault-tolerant Shor compilation and optimal space-time tradeoffs](end-to-end-fault-tolerant-shor-compilation-and-space-time-tradeoffs.md)
+- [Quantum circuits for elliptic-curve discrete logarithms](quantum-ecdlp-circuits/README.md)
 
 ## Related topics
 
