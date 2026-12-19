@@ -110,37 +110,6 @@ public theorem_wanted boundedSubsetSums_inverse_of_nonneg (A : Finset ℤ) (k α
       (k = 3 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {0, x, y}) ∧
       (k = 4 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {0, x, y, x + y}))
 
-/-- **Inverse theorem for subset sums of a mixed-sign set.** Let $n, p, \alpha, \beta$ be natural
-numbers with $1 \le n \le p$, put $k = n + p$, and assume $1 \le \alpha \le k - 2$,
-$\beta \le k - 2$ and $\alpha + \beta \le k - 1$. Let $A$ be a finite set of integers that does
-not contain $0$ and has exactly $n$ negative and exactly $p$ positive elements, and write $E$ for
-the equation $|\Sigma^{\beta}_{\alpha}(A)| = L(\alpha, \beta, A)$. If $k = 3$, $\alpha = 1$ and
-$\beta = 0$, then $E$ holds if and only if $A = d \cdot \{-1, 1, 2\}$ for some integer $d > 0$.
-If $k = 3$ and $\alpha = \beta = 1$, then $E$ holds if and only if $A = \{x, x + y, y\}$ for some
-integers $x, y$ with $x < 0 < x + y < y$. If $k \ge 4$, then $E$ holds if and only if
-$A = d \cdot \{-n, \dots, -1, 1, \dots, p\}$ for some integer $d > 0$. Here
-$\Sigma^{\beta}_{\alpha}(A)$ is the set of sums of subsets $B \subseteq A$ with
-$\alpha \le |B| \le |A| - \beta$, and $L(\alpha, \beta, A)$ is the mixed-sign bound, which
-depends only on $n$, $p$, $\alpha$ and $\beta$.
-
-The factor $d$ is then the least positive element of $A$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 10 (`integers-2024-A116-thm-10`). -/
-public theorem_wanted boundedSubsetSums_inverse_mixedSign (A : Finset ℤ) (n p α β : ℕ)
-    (hA0 : 0 ∉ A) (hneg : (A.filter (· < 0)).card = n) (hpos : (A.filter (0 < ·)).card = p)
-    (hn : 1 ≤ n) (hnp : n ≤ p) (hα : 1 ≤ α) (hα2 : α + 2 ≤ n + p) (hβ : β + 2 ≤ n + p)
-    (hαβ : α + β + 1 ≤ n + p) :
-    (n + p = 3 → α = 1 → β = 0 →
-      (((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
-        ∃ d : ℤ, 0 < d ∧ A = d • ({-1, 1, 2} : Finset ℤ))) ∧
-    (n + p = 3 → α = 1 → β = 1 →
-      (((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
-        ∃ x y : ℤ, x < 0 ∧ 0 < x + y ∧ x + y < y ∧ A = {x, x + y, y})) ∧
-    (4 ≤ n + p →
-      (((boundedSubsetSums α β A).card : ℤ) = mixedSignSubsetSumBound n p α β ↔
-        ∃ d : ℤ, 0 < d ∧ A = d • (Finset.Icc (-(n : ℤ)) p).erase 0))
-
 /-- **Inverse theorem for subset sums of a mixed-sign set containing zero.** Let $n, p, \alpha,
 \beta$ be natural numbers with $1 \le n \le p$, put $k = n + p + 1$, and assume
 $1 \le \alpha \le k - 2$, $\beta \le k - 2$ and $\alpha + \beta \le k - 1$. Let $A$ be a finite set
