@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.ShortComplex.EndpointFiberMaps
-public import MathlibExtTest.Algebra.Homology.OriginalSplitPointModSixQuotientControls
+public import MathlibExtTest.Algebra.Homology.SplittingHomQuotientModSixControls
 
 /-!
 # Source multiplication on a Mod6 endpoint fiber
@@ -32,7 +32,7 @@ namespace EndpointFiberModSixSource
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ShortComplex
 open CategoryTheory.ShortComplex.Splitting
-open OriginalSplitPointModSixQuotientControls
+open SplittingHomQuotientModSixControls
 
 /-- The zero endpoint representative is supplied by the section.
 
