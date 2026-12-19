@@ -80,22 +80,12 @@ theorem cycleClassMap_epi_of_source_factor
 
 For \(\pi:Z(S)\to H(S)\) monic and \(a:A\to Z(S)\),
 \(\operatorname{Epi}(a\gg\pi)\iff\operatorname{Epi}(a)\).
-The forward implication uses \(\pi(z-a(x))=0\Rightarrow z=a(x)\);
-the reverse implication composes \(a\) with the epimorphism \(\pi\). -/
+The homology projection is already epi, so its mono hypothesis makes it
+an isomorphism by `isIso_of_mono_of_epi`. This is the documented corollary
+`epi_comp_iff_of_isIso a S.homologyπ` after unfolding the class map. -/
 theorem cycleClassMap_epi_iff_cycle_epi [Mono S.homologyπ] :
     Epi (cycleClassMap S a) ↔ Epi a := by
-  constructor
-  · intro h
-    rw [ModuleCat.epi_iff_surjective]
-    intro z
-    obtain ⟨x, hx⟩ := (cycleClassMap_epi_iff S a).mp h z
-    have hinj := (ModuleCat.mono_iff_injective S.homologyπ).mp
-      (inferInstance : Mono S.homologyπ)
-    refine ⟨x, ?_⟩
-    have hz : z - a x = 0 := hinj (hx.trans (map_zero S.homologyπ.hom).symm)
-    exact (sub_eq_zero.mp hz).symm
-  · intro h
-    letI := h
-    infer_instance
+  letI : IsIso S.homologyπ := isIso_of_mono_of_epi S.homologyπ
+  simpa only [cycleClassMap] using epi_comp_iff_of_isIso a S.homologyπ
 
 end CategoryTheory.ShortComplex

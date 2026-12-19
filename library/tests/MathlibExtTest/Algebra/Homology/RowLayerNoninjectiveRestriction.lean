@@ -68,13 +68,21 @@ theorem restricted_scalar_three_at_one :
   change (3 : ZMod 9) * 1 = 3
   exact mul_one _
 
-/-- Restriction retains the nonzero annihilated value three.
+/-- The restricted scalar-three map sends the element three to zero.
 
-The same scalar map sends three to zero, while three itself remains nonzero. -/
+This asserts the annihilation; the following combined control also proves
+that the input is nonzero. -/
 theorem restricted_scalar_three_kills_three :
     ((ModuleCat.restrictScalars.{0} coefficientMap).map
       (ModuleCat.ofHom (LinearMap.mulLeft (ZMod 9) (3 : ZMod 9)))) (3 : ZMod 9) = 0 := by
   change (3 : ZMod 9) * 3 = 0
   norm_num
+
+/-- The annihilated input is a nonzero residue, so this is a genuine restriction control. -/
+theorem restricted_scalar_three_nonzero_killed :
+    (3 : ZMod 9) ≠ 0 ∧
+      ((ModuleCat.restrictScalars.{0} coefficientMap).map
+        (ModuleCat.ofHom (LinearMap.mulLeft (ZMod 9) (3 : ZMod 9)))) (3 : ZMod 9) = 0 :=
+  ⟨by decide, restricted_scalar_three_kills_three⟩
 
 end RowLayerNoninjectiveRestriction
