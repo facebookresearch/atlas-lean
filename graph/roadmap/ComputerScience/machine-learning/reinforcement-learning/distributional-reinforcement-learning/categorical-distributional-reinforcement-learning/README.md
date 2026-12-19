@@ -18,4 +18,6 @@ The Cramér distance and the projection onto a fixed grid of returns used by cat
 - [Averaged projected iterates from the grid endpoints converge monotonically](monotone-averaged-projected-iterates.md)
 - [Categorical evaluation iterates are eventually sandwiched between monotone bounds](sandwich-of-categorical-evaluation-iterates.md)
 - [Sample-based categorical policy evaluation converges](categorical-policy-evaluation-converges.md)
-- [Sample-based categorical Q-learning converges](categorical-q-learning-converges.md)
+- [Greedy actions stabilise in categorical Q-learning](categorical-q-learning-greedy-actions.md)
+- [Sample-based categorical Q-learning converges on a uniform grid](categorical-q-learning-uniform-grid.md)
+- [Categorical Q-learning on nonuniform grids](categorical-q-learning-nonuniform-grids.md)
