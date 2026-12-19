@@ -11,3 +11,6 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Local basin convergence of Wirtinger flow for Gaussian phase retrieval](wirtinger-flow-local-basin-convergence.md)
 - [Gerchberg–Saxton alternating projections and error-reduction monotonicity](gerchberg-saxton-alternating-projections.md)
 - [Local linear convergence of alternating projections for Gaussian phase retrieval](alternating-projections-local-linear-convergence.md)
+- [Scalar phase perturbation bound](scalar-phase-perturbation-bound.md)
+- [Gaussian measurement mass on large-perturbation coordinates](gaussian-measurement-mass-on-large-perturbation-coordinates.md)
+- [Phase-aligned imaginary part on the orthogonal Gaussian sensing range](phase-aligned-imaginary-part-on-orthogonal-gaussian-sensing-range.md)
