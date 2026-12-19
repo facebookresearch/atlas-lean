@@ -21,7 +21,7 @@ import Mathlib.Tactic
 
 ## References
 
-* Keith Conrad, *Applications of Galois theory*, Example 3.6.
+* Keith Conrad, *Applications of Galois theory*, Example 3.6, p. 10.
 -/
 
 open Polynomial Module
@@ -93,9 +93,15 @@ private lemma cubicIr : Irreducible (X^3-3*X-1 : ℚ[X]) := by
     (mon.irreducible_of_irreducible_map _ f ir)
 
 /-- **A conjugate cubic product gives a degree-nine primitive element.**
-For $g^3=3g+1$, multiplying the three cubics attached to the conjugates of $g$
-yields an irreducible nonic over the rationals. For a root $u$ of the marked cubic,
-$g=(u^3-1)/u$, and the two successive field degrees are both three.
+Let $E$ be a field of characteristic zero and let $g, u \in E$ satisfy $g^3 = 3g + 1$ and
+$u^3 = gu + 1$. Put $F = X^9 - 3X^6 - 3X^5 + 2X^3 + 3X^2 - 1 \in \mathbb{Q}[X]$. Then:
+* over $E$, $F$ is the product of the three cubics $X^3 - gX - 1$, $X^3 - (2 - g^2)X - 1$ and
+  $X^3 - (g^2 - g - 2)X - 1$;
+* $F$ is irreducible over $\mathbb{Q}$ and is the minimal polynomial of $u$ over $\mathbb{Q}$;
+* $X^3 - gX - 1$ is irreducible over $\mathbb{Q}(g)$;
+* $g = (u^3 - 1)/u$;
+* $[\mathbb{Q}(g) : \mathbb{Q}] = 3$, $[\mathbb{Q}(u) : \mathbb{Q}] = 9$, and the relative degree
+  of $\mathbb{Q}(u)$ over $\mathbb{Q}(g)$ is $3$.
 
 Source: Keith Conrad, [*Applications of Galois theory*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoisappn.pdf), Example 3.6, p. 10. The recovery formula for the lower generator is derived here. -/
 public theorem nonic_conjugate_cubic_product_tower {E : Type*} [Field E] [CharZero E]
