@@ -40,6 +40,7 @@ What replaces a linear map when multiplication by a scalar need not commute with
 [Module of Kähler differentials](../module-of-kahler-differentials.md) identifies the differential module from the diagonal ideal.
 - [The residue-field diagonal ideal](residue-field-diagonal-ideal.md)
 - [Residue-field diagonal quotients and prime-power quotients](residue-field-diagonal-quotients.md)
+- [A diagonal difference acts by a commutator](diagonal-difference-commutator.md)
 
 ## Sources
 
