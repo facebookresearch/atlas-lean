@@ -42,10 +42,12 @@ private lemma criterion (v : K × K) : pass v ↔ signs v := by
 
 open Classical in
 /-- **Exactly eighteen nonzero bases pass the split-quadratic Miller–Rabin test over seven.**
-Use the $48$ nonzero polynomials $a+bT$ of degree less than two modulo $T(T-1)$.
-Since $49-1=2^4\cdot3$, a nonwitness $a$ has $a^3=1$ or $a^{3\cdot2^j}=-1$ for some $0\le j\le3$.
-Equivalently its values at zero and one are both in $\{1,2,4\}$ or both in
-$\{3,5,6\}$. The counts and exact fractions are derived here from this classification.
+Work over $\mathbb F_7$ modulo $f=T(T-1)$, and call $P=a+bT$ (with $a,b\in\mathbb F_7$) a
+nonwitness when $f$ divides $P^3-1$ or $P^{3\cdot2^j}+1$ for some $0\le j\le3$ (note
+$49-1=2^4\cdot3$). For every $a,b$, the polynomial $P$ is a nonwitness exactly when its values $a$
+at zero and $a+b$ at one are both in $\{1,2,4\}$ or both in $\{3,5,6\}$. Among the $48$ nonzero
+choices of $(a,b)$, exactly $18$ are nonwitnesses, a fraction $18/48=3/8$, and the other $30$ are
+witnesses, a fraction $30/48=5/8$.
 
 Source: K. Conrad, [*Irreducibility tests in Fp[T]*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/irredtestFpT.pdf),
 Example 5.5, p. 8. -/
