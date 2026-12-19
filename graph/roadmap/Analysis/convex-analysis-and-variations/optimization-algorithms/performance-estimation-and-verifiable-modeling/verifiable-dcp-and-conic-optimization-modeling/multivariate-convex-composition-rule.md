@@ -21,7 +21,7 @@ Note the essential role of **extended** monotonicity of $\tilde{h}$: for instanc
 ## Depends on
 
 - [Disciplined Convex Programming curvature, sign, and monotonicity attributes](dcp-curvature-sign-and-monotonicity-algebra.md)
-- [Finite sums of convex functions are convex](../../../convex-on-finset-sum.md)
+- [Finite sums of convex functions are convex](../../../convex-functions/convex-on-finset-sum.md)
 
 ## Proof depends on
 

@@ -20,8 +20,8 @@ which are recognized with a join tree constructed in
 ## Proof depends on
 
 - [Recognizing generalized and fractional hypertreewidth at most two is NP-complete](recognizing-ghw-and-fhw-at-most-two-is-np-complete.md)
-- [3SAT is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-complete.md)
-- [NP-hardness transfers along reductions](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [3SAT is NP-complete](../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/sat3-dec-np-complete.md)
+- [NP-hardness transfers along reductions](../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

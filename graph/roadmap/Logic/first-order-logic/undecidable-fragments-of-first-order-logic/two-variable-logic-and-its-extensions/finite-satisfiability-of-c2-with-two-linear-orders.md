@@ -27,7 +27,7 @@ The source's claims beyond the statement above. Its abstract (p. 1) says that fi
 
 - [Finite satisfiability of FO² with two linear orders and their successors is undecidable](finite-satisfiability-of-fo2-with-two-orders-and-successors.md)
 - [Finite satisfiability of C² with two linear orders and their successors reduces to C² with two linear orders](c2-with-two-successors-reduces-to-two-orders.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

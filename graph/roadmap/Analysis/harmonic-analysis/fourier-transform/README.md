@@ -28,3 +28,4 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 
 - [Restriction and smoothing](restriction-and-smoothing/README.md)
 - [A strict Fourier bound at nonzero frequencies](norm-fourier-lt-of-pos.md)
+- [Box-smoothed interval cutoffs and their Fourier transforms](finite-box-cutoff/README.md)

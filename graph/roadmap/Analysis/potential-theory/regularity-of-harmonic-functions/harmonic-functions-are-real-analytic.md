@@ -17,7 +17,7 @@ $\Omega$. Then $u$ is real-analytic on $\Omega$.
 
 ## Related topics
 
-- [Analytic elliptic regularity](../../partial-differential-equations/analytic-elliptic-regularity.md): analyticity of solutions of elliptic equations with analytic coefficients.
+- [Analytic elliptic regularity](../../partial-differential-equations/elliptic-equations/analytic-elliptic-regularity.md): analyticity of solutions of elliptic equations with analytic coefficients.
 
 ## Sources
 

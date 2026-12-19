@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Singular system of the 1D Dirichlet second-integration operator](second-integration-compact-operator-svd.md)
-- [Existence and uniqueness of the Tikhonov minimizer](../../../../convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
+- [Existence and uniqueness of the Tikhonov minimizer](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
 - [Small-noise bound for Tikhonov regularization](../tikhonov-consistency/consistency-bound.md)
 
 ## Proof depends on

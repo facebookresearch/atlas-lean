@@ -15,3 +15,6 @@ Absolute heights of algebraic numbers, Mahler measure, Lehmer's problem, Dobrowo
 - [ℓ²-height of a point of projective space](l2-height-of-projective-points.md)
 - [Logarithmic height under extension of number fields](log-height-algebra-map.md)
 - [Roots Outside Disk](card-roots-filter-lt-norm-le-log-sup-nor.md)
+- [Perron, Pisot and anti-Pisot numbers](perron-numbers/README.md)
+- [Northcott's theorem for projective heights](projective-northcott/README.md)
+- [Heights of roots and coefficients](root-height-bound/README.md)
