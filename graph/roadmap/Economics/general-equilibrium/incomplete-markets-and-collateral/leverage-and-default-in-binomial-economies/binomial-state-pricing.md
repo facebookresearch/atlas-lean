@@ -14,7 +14,7 @@ is a collateral equilibrium. It has the given consumptions, it trades only $j^*$
 
 **Proof.**
 
-1. By [state prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md), parts 3 and 5, $a > 0$ and $b > 0$, and $\pi'_j = \pi_j$ for every traded $j$. Also $\pi'_{j^*} = (a + b) j^* = \pi_{j^*}$. So $\pi' \in \mathbb{R}^J_+$.
+1. By [state prices of a binomial collateral equilibrium](payoff-cone-of-collateralized-portfolios.md), parts 3 and 5, $a > 0$ and $b > 0$, and $\pi'_j = \pi_j$ for every traded $j$. Also $\pi'_{j^*} = (a + b) j^* = \pi_{j^*}$. So $\pi' \in \mathbb{R}^J_+$.
 
 2. Take $\bar y^h, \bar\varphi^h$ from the [binomial no-default theorem](binomial-no-default-theorem.md). Then $\bigl((p, \pi), (c^h, \bar y^h, \bar\varphi^h)_h\bigr)$ is a collateral equilibrium in which only $j^*$ is traded. Changing $\pi$ to $\pi'$ changes neither the market clearing conditions nor the budget constraints of the plans $(c^h, \bar y^h, \bar\varphi^h)$, because these involve only the price of $j^*$. So each such plan lies in $B_h(p, \pi')$.
 
@@ -36,7 +36,9 @@ Only the prices of contracts that are not traded change. The source notes that t
 ## Proof depends on
 
 - [Binomial no-default theorem](binomial-no-default-theorem.md)
-- [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Payoff cone of collateralized portfolios](payoff-cone-of-collateralized-portfolios.md)
+- [State pricing of binomial collateral equilibria](state-pricing-of-binomial-collateral-equilibria.md)
+- [Positivity of binomial collateral state prices](positivity-of-binomial-collateral-state-prices.md)
 
 ## Sources
 
