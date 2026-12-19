@@ -90,8 +90,7 @@ zero-differential complex.
 
 Source: derived here. -/
 def homologyProjection : K ⟶ ((zeroDifferentialFunctor c).obj R.H) where
-  f i := by
-    simpa only [zeroDifferentialFunctor_obj_X] using (R.splitting₂ i).r ≫ R.p i
+  f i := (R.splitting₂ i).r ≫ R.p i
   comm' := by
     intro i j hij
     obtain rfl := (R.rel_iff i j).mp hij
@@ -105,8 +104,7 @@ zero-differential complex.
 
 Source: derived here. -/
 def homologySection : ((zeroDifferentialFunctor c).obj R.H) ⟶ K where
-  f i := by
-    simpa only [zeroDifferentialFunctor_obj_X] using (R.splitting₁ i).s ≫ R.z i
+  f i := (R.splitting₁ i).s ≫ R.z i
   comm' := by
     intro i j hij
     obtain rfl := (R.rel_iff i j).mp hij
