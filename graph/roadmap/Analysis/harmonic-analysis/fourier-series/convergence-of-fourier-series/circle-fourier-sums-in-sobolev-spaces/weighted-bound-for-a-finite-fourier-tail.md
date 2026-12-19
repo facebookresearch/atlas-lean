@@ -19,16 +19,16 @@ $$
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../convolutions-and-translates-on-the-circle/t.md)
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md): the coefficient of $e^{inx}$ is $a_n/\sqrt{2\pi}$.
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
-- [Real power of a real number](../../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Real power of a real number](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
-- [Modulus of the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): the factors $e^{inx}$ have modulus one.
+- [Modulus of the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): the factors $e^{inx}$ have modulus one.
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the triangle inequality for the finite sum.
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the two real vectors on $F$ have entries $|n|^s|a_n|$ and $|n|^{-s}$.
 

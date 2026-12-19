@@ -13,7 +13,7 @@ Here $k$ is the modulus of the complete elliptic integral of the first kind.
 ## Depends on
 
 - [Oscillation period of a pendulum released from rest](oscillation-period-of-a-pendulum-released-from-rest.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on

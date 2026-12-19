@@ -9,16 +9,16 @@ $$\|S_N-f\|_\infty\le C_s N^{1/2-s}E_s(f)\qquad (N\ge1).$$
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md)
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [A weighted bound for a finite Fourier tail on the circle](weighted-bound-for-a-finite-fourier-tail.md)
 
 ## Proof depends on
 
-- [Riemann sums of an antitone function on a uniform mesh](../../../../sequences-and-series/convergence/sum-integral-comparisons/sum-mul-le-integral-le-sum-mul-of-antito.md): the positive and negative frequencies each give one right sum for $r^{-2s}$ on $[N,M]$.
+- [Riemann sums of an antitone function on a uniform mesh](../../../../sequences-and-series/convergence/convergence-tests/sum-integral-comparisons/sum-mul-le-integral-le-sum-mul-of-antito.md): the positive and negative frequencies each give one right sum for $r^{-2s}$ on $[N,M]$.
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the power integral on $[N,M]$.
 - [Completeness of the complex scalars](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/complex-completeness.md): the complete target for the partial sums.
-- [Existence of a uniform limit from supremum errors](../../../../not-yet-classified/uniform-norm-convergence/exists-uniform-limit-iff-tendsto-sup-nor.md): the Cauchy criterion on the whole circle.
+- [Existence of a uniform limit from supremum errors](../../../../sequences-and-series/convergence/uniform-convergence/uniform-norm-convergence/exists-uniform-limit-iff-tendsto-sup-nor.md): the Cauchy criterion on the whole circle.
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): together these are the supremum-norm completeness step for $C(\mathbb T;\mathbb C)$ in Lemma 7.8.
 - [Monotonicity of the integral of integrable functions](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): comparison of the squared error with its uniform bound.
 - [Integral of a constant](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md): integration of that bound over one period.
