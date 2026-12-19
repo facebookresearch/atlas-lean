@@ -30,16 +30,17 @@ Undergraduate physical chemistry for the life sciences. Osmometry is a classical
 
 - [Mole fraction of a component](../../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
 - [Molar mass of a sample](../../../../Chemistry/amounts-and-stoichiometry/amount-of-substance-and-molar-mass/molar-mass.md)
+- [Ideal-solution solvent chemical potential](ideal-solution-solvent-chemical-potential.md)
 
 ## Proof depends on
 
 - [Chemical potential from the entropy](../../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/chem-pot.md)
+- [Isothermal chemical-potential increment at constant molar volume](isothermal-chemical-potential-increment-at-constant-molar-volume.md)
 
 ## Expansion
 
-Proof route (as in the source's derivation): equilibrium of solvent across the membrane requires $\mu_A^\circ(p)=\mu_A(x_A,p+\Pi)$; with $\mu_A=\mu_A^\circ+RT\ln x_A$ and $(\partial\mu_A/\partial p)_T=\bar V_A$ constant this gives item 1. For item 2, $-\ln x_A=x_B+O(x_B^2)$ with $x_B$ the total solute mole fraction, and $x_B/\bar V_A=c\,(1+o(1))$ in the dilute limit (an $O(c)$ rate would need an additional first-order regularity hypothesis on the solvent molar volume). The number average follows because each retained particle contributes independently to $c$ at leading order. The source writes two intermediate integrals with shorthand limits ($\int_p^{\Pi}$) before giving the correct $\int_p^{p+\Pi}\bar V\,dp=\bar V\Pi$.
 
-Remaining decomposition before the page can be marked ready: (i) a page for the ideal-solution chemical potential of the solvent (the linked page gives chemical potential from entropy, not the mixing form); (ii) a lemma for the pressure derivative $(\partial\mu/\partial p)_T=\bar V$; (iii) the asymptotic estimates in item 2 written with explicit error terms.
+At solvent equilibrium, evaluate the ideal-solution mixing relation on the solution side at pressure $p+\Pi$ and compare with the pure solvent at pressure $p$. The constant-volume pressure-increment lemma gives $\bar V_A\Pi$ for the change in pure-solvent chemical potential, assuming the isothermal pressure-derivative identity. This increment balances $-RT\ln x_A$, giving item 1. Gutow (§1.8, “Derivation of osmotic pressure equation form,” p. 11) then uses the first-order logarithm approximation and identifies $x_B/\bar V_A$ with $c$ in the dilute limit, where $x_B=1-x_A$ is the total solute mole fraction. The number average follows because each retained particle contributes independently to $c$ at leading order. What remains is a thermodynamic justification of the pressure-derivative identity, an explicit bound for the logarithm remainder, and a dilute-volume hypothesis that implies $x_B/\bar V_A=c(1+o(1))$. A relative error of order $O(c)$ rather than $o(1)$ would require an additional first-order regularity hypothesis on the solvent molar volume.
 
 ## Sources
 
