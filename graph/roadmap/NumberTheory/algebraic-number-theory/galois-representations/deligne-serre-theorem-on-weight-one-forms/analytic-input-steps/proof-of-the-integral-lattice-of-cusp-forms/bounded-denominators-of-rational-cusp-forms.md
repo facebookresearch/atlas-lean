@@ -10,7 +10,7 @@ $q$-expansion coefficients of $m \cdot (f|R_d)$ lie in $\mathbb{Z}$.
 Deligne and Serre deduce this from the Tate curve being defined over $\mathbb{Z}((q)) \otimes \mathbb{Q}$ (Remarque 2.8): for a
 form $f$ defined over a ring $R$ they set $f_\infty(q) = f(\mathbf{G}_m/q^{\mathbb{Z}}, \mathrm{Id})/(dt/t)^{\otimes k}$, an element of
 $\mathbb{Z}((q)) \otimes R$ (§2.5), so that for $R = \mathbb{Q}$ its coefficients have a common denominator. Each $f|R_d$ again
-has rational coefficients ([rational structure](rational-structure-on-cusp-forms.md), item 3), and a common multiple of
+has rational coefficients ([Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-q-expansions-and-diamond-operators.md), item 3), and a common multiple of
 the denominators of the finitely many $f|R_d$ is an $m$ as above. They note that for $k \ge 2$ one may instead use
 théorème 3.5.2 of Shimura's book, and bring weight $1$ to weight $13$ by multiplying by $\Delta$ (Remarque 2.8).
 
@@ -22,7 +22,7 @@ théorème 3.5.2 of Shimura's book, and bring weight $1$ to weight $13$ by multi
 
 ## Proof depends on
 
-- [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-structure-on-cusp-forms.md), for the rationality of the coefficients of each $f|R_d$
+- [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-q-expansions-and-diamond-operators.md), for the rationality of the coefficients of each $f|R_d$
 
 ## Expansion
 

@@ -14,8 +14,8 @@ $S(\mathbb{Q})$ over $\mathbb{Q}$.
 The proof is that of (2.7.1)–(2.7.2) in Deligne–Serre. As $R_1$ is the identity, $L \subset S(\mathbb{Q})$. For
 $f \in S(\mathbb{Q})$, [bounded denominators](bounded-denominators-of-rational-cusp-forms.md) give an integer $m \ge 1$ with
 $(mf)|R_d = m (f|R_d)$ integral for every $d$, that is $mf \in L$; so $\mathbb{Q} \otimes_{\mathbb{Z}} L \to S(\mathbb{Q})$ is onto, and
-it is injective since $L$ is a subgroup of the $\mathbb{Q}$-vector space $S(\mathbb{Q})$. By the
-[rational structure](rational-structure-on-cusp-forms.md) on $S$, $S(\mathbb{Q})$ has finite dimension $r = \dim_{\mathbb{C}} S$. A
+it is injective since $L$ is a subgroup of the $\mathbb{Q}$-vector space $S(\mathbb{Q})$. By item 1 of
+[Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-q-expansions-and-diamond-operators.md), $S(\mathbb{Q})$ has finite dimension $r = \dim_{\mathbb{C}} S$. A
 form is determined by its $q$-expansion, so the coefficient maps $f \mapsto a_n$ separate the points of $S(\mathbb{Q})$, and
 $r$ of them, $a_{n_1}, \dots, a_{n_r}$, form a basis of its dual; then $f \mapsto (a_{n_1}, \dots, a_{n_r})$ embeds $L$ into
 $\mathbb{Z}^r$, so $L$ is free of rank at most $r$, and of rank $r$ since it spans $S(\mathbb{Q})$. Finally
@@ -32,7 +32,7 @@ the $n$-th coefficients of all the expansions $(f|R_d)_\infty$.)
 
 ## Proof depends on
 
-- [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-structure-on-cusp-forms.md), for $\dim_{\mathbb{Q}} S(\mathbb{Q}) = \dim_{\mathbb{C}} S$ and $S(K) = K \otimes_{\mathbb{Q}} S(\mathbb{Q})$
+- [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-q-expansions-and-diamond-operators.md), for $\dim_{\mathbb{Q}} S(\mathbb{Q}) = \dim_{\mathbb{C}} S$ and $S(K) = K \otimes_{\mathbb{Q}} S(\mathbb{Q})$
 - [Bounded denominators of cusp forms on Γ₁(N) with rational q-expansions](bounded-denominators-of-rational-cusp-forms.md), for a multiple of each form of $S(\mathbb{Q})$ lying in $L$
 
 ## Sources
