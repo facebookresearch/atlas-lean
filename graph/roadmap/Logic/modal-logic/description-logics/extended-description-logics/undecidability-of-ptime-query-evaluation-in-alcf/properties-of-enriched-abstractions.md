@@ -27,10 +27,13 @@ The source's claims beyond the statement above. By Points (3) and (4), OMQs $(\m
 ## Proof depends on
 
 - [Datalog programs with inequalities over ABoxes](datalog-programs-with-inequalities.md)
+- [Decoding concepts from a Σ-abstraction](decoding-concepts-from-a-sigma-abstraction.md)
+- [A hom-initial model for the auxiliary TBox of an enriched abstraction](hom-initial-model-for-the-auxiliary-tbox.md)
 
 ## Expansion
 
-For Point (3) the proof reads $\mathcal T^{\exists}$ as a TBox of the description logic DL-Lite$_{\mathcal R}$ and uses that every OMQ whose TBox is a DL-Lite$_{\mathcal R}$-TBox and whose query is a PEQ can be rewritten into a union of CQs, a result for which the source cites, on p. 35, articles of Calvanese, De Giacomo, Lembo, Lenzerini and Rosati in the *Journal of Automated Reasoning* 39(3) (2007) and of Artale, Calvanese, Kontchakov and Zakharyaschev in the *Journal of Artificial Intelligence Research* 36 (2009). For Point (4) it maps a model of $\mathcal T' \cup \mathcal T^{\exists}$ and $\mathcal A$ homomorphically into a hom-initial model of $\mathcal T^{\exists}$ and $\mathcal A$ and uses that PEQs are preserved under homomorphisms of interpretations (p. 35). [Unions of conjunctive queries are preserved under homomorphisms](../../../../../ComputerScience/databases/conjunctive-queries/cores-and-minimization/unions-of-conjunctive-queries-are-preserved-under-homomorphisms.md) states the preservation for databases, not for interpretations. A good expansion links pages for DL-Lite$_{\mathcal R}$-TBoxes and the rewritability of their OMQs with PEQs into unions of CQs, and for the preservation of PEQs under homomorphisms of interpretations.
+
+[Decoding concepts from a Σ-abstraction](decoding-concepts-from-a-sigma-abstraction.md) gives the interpretation identity used to pass from a model of the enriched abstraction back to a model of the original TBox. The [hom-initial model for the auxiliary TBox](hom-initial-model-for-the-auxiliary-tbox.md) gives the comparison model used in Point (4). The remaining steps are the reverse model construction used in Points (1) and (2), the DL-Lite$_{\mathcal R}$ syntax and rewriting into unions of conjunctive queries used in Point (3), and the homomorphism into the comparison model and preservation of positive existential queries under that map in Point (4).
 
 ## Sources
 
