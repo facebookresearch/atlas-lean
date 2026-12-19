@@ -36,3 +36,6 @@
 - [Cheeger's inequality](smooth-poincare-constant-le-four-mul-inv.md)
 - [Cheeger's inequality for isotropic log-concave measures](poincare-cheeger-upper-bound.md)
 - [Dimensional KLS constant versus thin-shell variance, up to a squared logarithm](kls-le-thin-shell-variance-log-squared.md)
+- [Dimension Independent KLSBound](dimension-independent-klsbound/README.md)
+- [KLSConstant](klsconstant/README.md)
+- [Log Concave Cheeger Isoperimetric Bound](log-concave-cheeger-isoperimetric-bound/README.md)

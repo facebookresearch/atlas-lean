@@ -32,6 +32,13 @@ reaches arbitrarily high and low levels and hits every real number.
 
 - [Lévy's characterization of multidimensional Brownian motion](levy-characterization-of-brownian-motion.md)
 - [Multidimensional Brownian motion](multidimensional-brownian-motion.md)
+- [Brownian Continuous Modification](brownian-continuous-modification/README.md)
+- [Brownian Dyadic Approximation](brownian-dyadic-approximation/README.md)
+- [Brownian Dyadic Control](brownian-dyadic-control/README.md)
+- [Brownian Modification Law](brownian-modification-law/README.md)
+- [Canonical Brownian Law](canonical-brownian-law/README.md)
+- [Standard Brownian Law](standard-brownian-law/README.md)
+- [Brownian Dyadic Modulus](brownian-continuous-modification-ae-dyad.md)
 - [$d$-dimensional Brownian motion](d-dimensional-brownian-motion.md)
 - [Independent real Brownian motions form a Brownian motion in $\mathbb R^d$](independent-real-brownian-motions-form-a-brownian-motion-in-rd.md)
 - [Brownian motion with drift and diffusion matrix](brownian-motion-with-drift-and-diffusion-matrix.md)

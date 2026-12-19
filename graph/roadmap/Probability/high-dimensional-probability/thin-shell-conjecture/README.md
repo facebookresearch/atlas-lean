@@ -30,3 +30,5 @@
 - [The isotropic cube has normalized radius variance 4/5](uniform-cube-isotropic-variance.md)
 - [Cube lower bound for the thin-shell variance constant](four-fifths-le-thin-shell-variance-const.md)
 - [The thin-shell variance constant is at least 2](two-le-thin-shell-variance-constant.md)
+- [Isotropic Convex Body Variance Conjecture](isotropic-convex-body-variance-conjecture/README.md)
+- [Log Concave Variance Conjecture](log-concave-variance-conjecture/README.md)
