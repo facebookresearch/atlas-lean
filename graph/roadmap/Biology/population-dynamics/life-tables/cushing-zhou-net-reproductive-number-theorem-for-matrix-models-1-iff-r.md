@@ -4,7 +4,7 @@ Let $T = (\tau_{ij})$ be an $m \times m$ transition matrix with $0 \le \tau_{ij}
 
 ## Expansion
 
-1. The model: transition and fertility matrices, the projection matrix, and the hypotheses A1–A3 (compare [Perron–Frobenius](../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md) for primitive matrices).
+1. The model: transition and fertility matrices, the projection matrix, and the hypotheses A1–A3 (compare [Perron–Frobenius](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius.md) for primitive matrices).
 2. The interpretation of $(I - T)^{-1} = \sum_k T^k$ and of $F(I - T)^{-1}$ as the next-generation matrix; $F(I - T)^{-1}$ and $(I - T)^{-1}F$ have the same spectral radius.
 3. The threshold equivalence of $r$ and $R_0$ relative to $1$ (the theorem of Cushing and Zhou, with the further argument of Li and Schneider 2002).
 4. The stability corollary for the linear projection.

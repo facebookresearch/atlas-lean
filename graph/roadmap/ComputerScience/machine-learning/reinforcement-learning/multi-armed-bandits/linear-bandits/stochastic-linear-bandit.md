@@ -23,7 +23,7 @@ such that for every $t \le n$:
 Here $\langle \cdot, \cdot \rangle$ is the standard inner product of $\mathbb{R}^d$, the integral is the
 [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 and $e^x$ is the
-[exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+[exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 
 ## Remarks
 
