@@ -25,8 +25,10 @@ entropy $H_q(p)=p\log_q(q-1)-p\log_q p-(1-p)\log_q(1-p)$, with $0\log_q 0=0$,
 is a continuous strictly increasing bijection from $[0,1-1/q]$ onto $[0,1]$.
 
 Sources: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025,
-Definition 3.3.1 and Figure 3.1, p. 61)][guruswami2025coding] for the definition of $H_q$ for
-integer $q\ge 2$ and $0\le p\le 1$, and for its value $1$ at $1-1/q$;
+Definition 3.3.1 and Figure 3.1, p. 61)][guruswami2025coding] (archived copy of this edition:
+<https://web.archive.org/web/20251207164817/https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>)
+for the definition of $H_q$ for integer $q\ge 2$ and $0\le p\le 1$, and for its value $1$ at
+$1-1/q$;
 [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §3.3.2,
 p. 67)][guruswami2025coding] for the bijection of $[0,1-1/q]$ onto $[0,1]$. Continuity and strict
 increase on $[0,1-1/q]$ are derived here from the natural-logarithm versions in Mathlib,
@@ -61,7 +63,9 @@ entropy restricted to $[0,1-1/q]$: it sends each $y\in[0,1]$ to the unique $p$ i
 with $H_q(p)=y$.
 
 Sources: [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §3.3.2,
-p. 67)][guruswami2025coding] for this inverse, written $H_q^{-1}$ there;
+p. 67)][guruswami2025coding] (archived copy of this edition:
+<https://web.archive.org/web/20251207164817/https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>)
+for this inverse, written $H_q^{-1}$ there;
 [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §10.2,
 pp. 190–191)][guruswami2025coding], where it enters the Zyablov bound. -/
 noncomputable def qaryEntropyInv {q : ℕ} (hq : 2 ≤ q) :

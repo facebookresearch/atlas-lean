@@ -6,4 +6,4 @@ with $H_q(p)=y$.
 
 ## Sources
 
-- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §3.3.2, p. 67)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>) for this inverse, written $H_q^{-1}$ there; [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §10.2, pp. 190–191)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>), where it enters the Zyablov bound.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §3.3.2, p. 67)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>) (archived copy of this edition: <https://web.archive.org/web/20251207164817/https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>) for this inverse, written $H_q^{-1}$ there; [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §10.2, pp. 190–191)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>), where it enters the Zyablov bound.
