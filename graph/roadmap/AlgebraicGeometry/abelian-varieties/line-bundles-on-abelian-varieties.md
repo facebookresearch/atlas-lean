@@ -68,6 +68,11 @@ I.13.10–I.13.11 are the case of kernels of order prime to the characteristic.
 - [Smith normal form with a divisibility chain](../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md),
   for the reduction of a nonsingular integral matrix to elementary divisors, applied to the image of
   $\alpha$ in $\mathbb{Z}^r$, in the degree formula of 4 (van der Geer–Moonen, (11.28) (i))
+- [Degree of the isogeny associated to a line bundle](isogenies-over-a-field/degree-of-the-isogeny-associated-to-a-line-bundle.md), for the degree identity in item 2
+
+## Expansion
+
+The [degree formula for a line-bundle isogeny](isogenies-over-a-field/degree-of-the-isogeny-associated-to-a-line-bundle.md) isolates the second identity in item 2. The [Tate-module criterion for descending a Néron–Severi class](isogenies-over-a-field/tate-module-criterion-for-descending-a-neron-severi-class.md) treats descent over an algebraically closed field along isogenies of invertible degree; it does not replace the scheme-theoretic criterion in item 4. The intersection-number formula, the index theorem and its ampleness consequences, the scheme-valued pairings and general polarization descent, the integral-matrix formulas, and the annihilation of finite subgroup schemes still need separate steps.
 
 ## Sources
 
