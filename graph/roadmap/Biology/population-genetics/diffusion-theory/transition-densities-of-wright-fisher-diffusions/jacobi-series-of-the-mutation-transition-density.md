@@ -1,6 +1,6 @@
 # Jacobi series of the Wright–Fisher transition density with mutation
 
-Let $\theta_1, \theta_2 > 0$, $\theta = \theta_1 + \theta_2$, let $\pi = \mathrm{Beta}(\theta_1, \theta_2)$ with density $\pi(y)$, and let $R_n$ and $\lambda_n = \frac12n(n - 1 + \theta)$ be the [Jacobi eigenbasis](../wright-fisher-diffusion-with-mutation/jacobi-eigenbasis-with-mutation.md) of the generator $L = \frac12x(1 - x)\partial_x^2 + \frac12(\theta_1 - \theta x)\partial_x$. For $t > 0$, $x \in [0, 1]$ and $y \in (0, 1)$ define
+Let $\theta_1, \theta_2 > 0$, $\theta = \theta_1 + \theta_2$, let $\pi = \mathrm{Beta}(\theta_1, \theta_2)$ with density $\pi(y)$, and let $R_n$ and $\lambda_n = \frac12n(n - 1 + \theta)$ be the [Jacobi eigenfunctions and eigenvalues](jacobi-and-gegenbauer-polynomials-on-0-1.md) of the generator $L = \frac12x(1 - x)\partial_x^2 + \frac12(\theta_1 - \theta x)\partial_x$. For $t > 0$, $x \in [0, 1]$ and $y \in (0, 1)$ define
 
 $$f_t(x, y) = \pi(y)\Bigl(1 + \sum_{n \ge 1}e^{-\lambda_nt}R_n(x)R_n(y)\Bigr).$$
 
@@ -13,7 +13,8 @@ This is the eigenfunction expansion (1.3) of Griffiths and Spanò (2010), shown 
 
 ## Depends on
 
-- [Jacobi eigenbasis of the Wright–Fisher generator with mutation](../wright-fisher-diffusion-with-mutation/jacobi-eigenbasis-with-mutation.md)
+- [Orthonormal normalization of shifted Jacobi polynomials](jacobi-and-gegenbauer-polynomials-on-0-1.md)
+- [Completeness of the orthonormal Jacobi polynomials for the Beta law](../wright-fisher-diffusion-with-mutation/completeness-of-the-orthonormal-jacobi-polynomials.md)
 - [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md)
 - [Martingale problem with selection and mutation](../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md)
 
