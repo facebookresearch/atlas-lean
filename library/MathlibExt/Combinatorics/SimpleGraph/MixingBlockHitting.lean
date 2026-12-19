@@ -53,7 +53,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.4.2, p. 36, the random-walk matrix; the book multiplies a probability row by the walk
 matrix; here probability columns use destination-first entries counting uniform outgoing
 labels. -/
-noncomputable def transition (s : V → D → V) : Matrix V V ℝ := of fun y x ↦
+@[expose] noncomputable def transition (s : V → D → V) : Matrix V V ℝ := of fun y x ↦
   ((univ.filter fun d ↦ s x d = y).card : ℝ) / Fintype.card D
 
 omit [Nonempty D] [Fintype V] [Nonempty V] in
