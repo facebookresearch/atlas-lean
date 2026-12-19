@@ -12,8 +12,8 @@ Sampling $f$ only at integer times can give a different answer. The correct obse
 
 ## Proof depends on
 
-- [Tonelli's theorem](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md) integrates the absolute value over times and starting points.
-- [Fubini's theorem](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md) interchanges these integrations for the signed observable.
+- [Tonelli's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) integrates the absolute value over times and starting points.
+- [Fubini's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md) interchanges these integrations for the signed observable.
 - [Integration of discrete time averages on invariant sets](../birkhoff-ergodic-theorem/set-integral-birkhoff-limit.md) identifies the limit after restriction to a finite invariant measure.
 
 ## Expansion

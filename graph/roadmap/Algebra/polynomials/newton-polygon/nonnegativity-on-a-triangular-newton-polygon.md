@@ -21,11 +21,11 @@ Then $f(X)\ge0$ for every $X\in\mathbb R^2$ if and only if the condition for $y$
 ## Depends on
 
 - [Newton support](newton-support.md), [Newton polygon](newton-polygon.md) and [Interior of the Newton polygon](newton-polygon-interior.md) describe the four exponents in (1.1): three triangle vertices and an interior lattice point (v3, p. 1).
-- Iliman–de Wolff, (1.3) (v3, p. 2), uses the unique barycentric weights of the interior point and the [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md) on the positive ratios $b_j/\lambda_j$.
+- Iliman–de Wolff, (1.3) (v3, p. 2), uses the unique barycentric weights of the interior point and the [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md) on the positive ratios $b_j/\lambda_j$.
 
 ## Proof depends on
 
-- The positive rescaling in §3.2 (v3, p. 9) sets the constant coefficient to $\lambda_0$; [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/mul-rpow.md) and $\sum_j\lambda_j=1$ give the same scaling factor for $c$ and $\Theta_f$.
+- The positive rescaling in §3.2 (v3, p. 9) sets the constant coefficient to $\lambda_0$; [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/mul-rpow.md) and $\sum_j\lambda_j=1$ give the same scaling factor for $c$ and $\Theta_f$.
 - In the proof of Theorem 3.8 (v3, p. 13), changing coordinate signs preserves every vertex monomial and can reverse the interior monomial precisely when an exponent of $y$ is odd.
 - Proposition 3.4 and the proof of Theorem 3.8 (v3, pp. 11–14) use the attained minimum at $c=-\Theta_f$ on the positive orthant and compare the polynomial there as $c$ varies.
 
