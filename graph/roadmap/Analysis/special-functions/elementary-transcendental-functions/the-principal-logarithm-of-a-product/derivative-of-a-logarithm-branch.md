@@ -13,7 +13,10 @@ Let $L$ be a branch of the logarithm on a region $U\subseteq\mathbb C$. At every
 
 ## Expansion
 
-Attach the inverse differentiation rule (§2.2, Proposition 2.2.8, pp. 28–29), nonvanishing of the exponential (§3.4, Proposition 3.4.2(e), p. 48), openness of $L(U)$ as required in Proposition 3.5.4 (p. 52), and the restricted inverse identities (§3.6, Exercise 3.6.47, p. 58).
+- Prove that if $G,H\subseteq\mathbb C$ are open, $f\colon G\to H$ is a bijection with inverse $g$, $w_0\in H$, $f$ is differentiable at $g(w_0)$ with $f'(g(w_0))\ne0$ and $g$ is continuous at $w_0$, then $g$ is differentiable at $w_0$ with $g'(w_0)=1/f'(g(w_0))$ (Beck et al., 2025, Proposition 2.2.8).
+- Prove that $\exp w\ne0$ for every $w\in\mathbb C$ (stated without proof in Beck et al., 2025, Proposition 3.4.2).
+- Prove that the image $L(U)$ is open (used without proof in Beck et al., 2025, proof of Proposition 3.5.4).
+- Prove that $\exp$ restricted to $L(U)$ is a bijection onto $U$ with inverse $L$ (stated without proof in Beck et al., 2025, §3.6, Exercise 3.6.47).
 
 ## Sources
 
