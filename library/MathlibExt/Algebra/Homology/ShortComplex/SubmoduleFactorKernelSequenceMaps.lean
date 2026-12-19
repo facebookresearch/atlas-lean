@@ -60,7 +60,7 @@ def factorKernelMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)
       LinearMap.congr_fun (mapQ_factor_comm h h' f hP hQ) m
 
 /-- **The restricted kernel map retains the quotient value.**
-The first component is the restriction of the quotient map to its kernel.
+The induced middle quotient map restricts between the kernels of the two factor maps.
 -/
 @[simp]
 theorem factorKernelMap_coe (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)

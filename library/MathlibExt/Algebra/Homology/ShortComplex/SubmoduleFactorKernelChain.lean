@@ -100,6 +100,7 @@ kernel equation; final surjectivity is obtained on representatives.
 theorem submoduleFactorKernelChain_shortExact (hPQ : P ≤ Q) (hQT : Q ≤ T) :
     (submoduleFactorKernelChain hPQ hQT).ShortExact where
   exact := (ShortComplex.moduleCat_exact_iff _).mpr fun x hx => by
+    change Submodule.factorKernel (hPQ.trans hQT) at x
     have hz : Submodule.factor hPQ (x : M ⧸ P) = 0 :=
       congrArg (fun z : Submodule.factorKernel hQT => (z : M ⧸ Q)) hx
     exact ⟨⟨(x : M ⧸ P), hz⟩, Subtype.ext rfl⟩
@@ -131,6 +132,7 @@ def submoduleFactorKernelChainMap
     apply LinearMap.ext
     intro x
     apply Subtype.ext
+    change Submodule.factorKernel (hPQ.trans hQT) at x
     exact LinearMap.congr_fun (Submodule.mapQ_factor_comm hPQ hPQ' f hP hQ) (x : M ⧸ P)
 
 /-- **The three-stage kernel-chain morphism respects coefficient identities.**
@@ -183,6 +185,6 @@ theorem submoduleFactorKernelChain_singleDelta_naturality
         (submoduleFactorKernelChain_shortExact hPQ' hQT').singleδ :=
   (ShortComplex.ShortExact.singleTriangle.map (submoduleFactorKernelChain_shortExact hPQ hQT)
     (submoduleFactorKernelChain_shortExact hPQ' hQT')
-    (submoduleFactorKernelChainMap hPQ hQT hPQ' hQT' f hP hQ hT)).comm₃.symm
+    (submoduleFactorKernelChainMap hPQ hQT hPQ' hQT' f hP hQ hT)).comm₃
 
 end CategoryTheory.ShortComplex

@@ -90,8 +90,8 @@ theorem tensor_middle_two_w_zero :
     TensorProduct.map (LinearMap.id : N →ₗ[ℤ] N) (coefficient 2).τ₂.hom w = 0 := by
   rw [w, TensorProduct.map_tmul, LinearMap.id_apply]
   change oneFinal ⊗ₜ[ℤ] ((coefficient 2).τ₂ oneMiddle) = 0
-  rw [coefficient_middle_apply, TensorProduct.tmul_smul, oneFinal_two_zero,
-    TensorProduct.zero_tmul]
+  rw [coefficient_middle_apply, TensorProduct.tmul_smul,
+    TensorProduct.smul_tmul', oneFinal_two_zero, TensorProduct.zero_tmul]
 
 /-- **The tensor coefficient destroys this middle-map injectivity.**
 The middle coefficient is injective, but its tensor map identifies

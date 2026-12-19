@@ -90,7 +90,6 @@ theorem relativeQuotientInclusion_exists (h : P ≤ Q) (x : M ⧸ P)
   change ((relativeQuotientKernelEquiv h
     ((relativeQuotientKernelEquiv h).symm k)) : M ⧸ P) = x
   rw [LinearEquiv.apply_symm_apply]
-  rfl
 
 end Submodule
 
@@ -138,7 +137,7 @@ def relativeSubmoduleRowIso (h : P ≤ Q) :
         apply LinearMap.ext
         intro q
         rfl
-      comm₂₃ := by simp only [Category.id_comp, Category.comp_id] }
+      comm₂₃ := by rfl }
   inv :=
     { τ₁ := ModuleCat.ofHom (Submodule.relativeQuotientKernelEquiv h).symm.toLinearMap
       τ₂ := 𝟙 _
@@ -150,22 +149,22 @@ def relativeSubmoduleRowIso (h : P ≤ Q) :
         change (Submodule.relativeQuotientKernelEquiv h
           ((Submodule.relativeQuotientKernelEquiv h).symm k) : M ⧸ P) = (k : M ⧸ P)
         rw [LinearEquiv.apply_symm_apply]
-      comm₂₃ := by simp only [Category.id_comp, Category.comp_id] }
+      comm₂₃ := by rfl }
   hom_inv_id := by
     apply ShortComplex.hom_ext
     · apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro q
       exact (Submodule.relativeQuotientKernelEquiv h).symm_apply_apply q
-    · simp only [Category.comp_id]
-    · simp only [Category.comp_id]
+    · rfl
+    · rfl
   inv_hom_id := by
     apply ShortComplex.hom_ext
     · apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro k
       exact (Submodule.relativeQuotientKernelEquiv h).apply_symm_apply k
-    · simp only [Category.comp_id]
-    · simp only [Category.comp_id]
+    · rfl
+    · rfl
 
 end CategoryTheory.ShortComplex
