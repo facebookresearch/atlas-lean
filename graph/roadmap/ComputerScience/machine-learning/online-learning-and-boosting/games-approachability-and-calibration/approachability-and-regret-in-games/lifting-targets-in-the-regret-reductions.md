@@ -26,7 +26,15 @@ sequences of length $T\ge1$.
 - Transfer the cone guarantee to the original target as in Corollary 18, with a valid oracle for the lifted game and the bound $D_T\le 2R_T/T$ for losses $f_t=-u'(x_t,y_t)$.
 - Check the height-one comparison of the preprint's Lemma 4, with factor $1+\rho(B)$ in place of $2$ for the lift $C_1(B)$.
 - For a nonempty closed bounded convex decision set $K$ in a real Hilbert space and losses in a nonempty bounded set, settle the bound $R_T^*/T\le(1+\rho(K))D_T^*$ for play against $(\langle f,x\rangle,-f)$ with target $C_1(K)^\circ$.
-- For $d\ge 1$ with $S$ and all payoffs in $\{1\}\times\mathbb R^{d-1}$, settle the bound $D_T^*\le(1+\rho(S))R_T^*/T$ for the cone strategy with a valid oracle for $\operatorname{cone}(S)=\{\alpha s:\alpha\ge0,\ s\in S\}$ and losses in $-u(X,Y)$.
+- For $d\ge 1$, take a nonempty closed bounded convex target $S\subseteq\{1\}\times\mathbb R^{d-1}$ and payoffs $u(x,y)$ in the same slice; given a valid halfspace oracle for $\operatorname{cone}(S)=\{\alpha s:\alpha\ge0,\ s\in S\}$, settle the cone strategy's bound $D_T^*\le(1+\rho(S))R_T^*/T$ with the suprema below.
+
+For this last bound, fix the induced loss set $F=\{-u(x,y):x\in X,\ y\in Y\}$.
+For the strategy $A$ and its online learner $L$ the two suprema are
+
+$$
+D_T^*=\sup_{y_{1:T}\in Y^T}D_T(A;y_{1:T}),
+\qquad R_T^*=\sup_{f_{1:T}\in F^T}R_T(L;f_{1:T}).
+$$
 
 ## Depends on
 
@@ -44,8 +52,8 @@ sequences of length $T\ge1$.
 
 ## Proof depends on
 
-- Minimax for a scalar biaffine payoff on nonempty compact convex sets (Corollary 3).
-- Strict separation of a closed convex set from a disjoint compact convex set (Lemma 7, reverse implication).
+- [Sion's minimax theorem in saddle point form](sion-minimax-saddle-point.md) for the scalar biaffine payoff in Corollary 3.
+- [Strict separation of disjoint closed and compact convex sets](strict-separation-closed-compact.md) for the reverse implication of Lemma 7.
 - [Distance to a closed convex cone by polar directions](distance-to-a-cone-by-polar-directions.md)
 - [Bipolar theorem for closed convex cones](../../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone-polar-cone.md)
 

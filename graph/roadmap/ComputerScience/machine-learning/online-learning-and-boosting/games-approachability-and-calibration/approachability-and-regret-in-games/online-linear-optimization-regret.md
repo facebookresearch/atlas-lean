@@ -12,8 +12,12 @@ R_T(L;f_{1:T})=
 -\min_{x\in K}\sum_{t=1}^T\langle f_t,x\rangle.
 $$
 
-The no-regret criterion is $R_T(L;f_{1:T})=o(T)$ along every sequence of
-loss vectors with bounded norms.
+The learner has **no regret** if, for every sequence of loss vectors with
+bounded norms,
+
+$$
+\limsup_{T\to\infty}\frac{R_T(L;f_{1:T})}{T}\le 0.
+$$
 
 ## Depends on
 
@@ -29,4 +33,5 @@ None.
 
 ## Sources
 
-- J. Abernethy, P. L. Bartlett and E. Hazan, [*Blackwell Approachability and No-Regret Learning are Equivalent*](https://proceedings.mlr.press/v19/abernethy11b/abernethy11b.pdf), COLT 2011, PMLR 19, §3, Definition 9 and the no-regret criterion before Theorem 10, p. 33, and §4.2, Figure 2, p. 36, for the compact convex decision set.
+- J. Abernethy, P. L. Bartlett and E. Hazan, [*Blackwell Approachability and No-Regret Learning are Equivalent*](https://proceedings.mlr.press/v19/abernethy11b/abernethy11b.pdf), COLT 2011, PMLR 19, §3, Definition 9, p. 33, for signed regret, and §4.2, Figure 2, p. 36, for the compact convex decision set.
+- M. Balandat, W. Krichene, C. Tomlin and A. Bayen, [*Minimizing Regret on Reflexive Banach Spaces and Nash Equilibria in Continuous Zero-Sum Games*](https://bayen.berkeley.edu/sites/default/files/minimizing_regret.pdf), NIPS 2016, authors' copy, §2, p. 2, immediately before Example 1, for the one-sided criterion with rewards $u_t(x)=-\langle f_t,x\rangle$.

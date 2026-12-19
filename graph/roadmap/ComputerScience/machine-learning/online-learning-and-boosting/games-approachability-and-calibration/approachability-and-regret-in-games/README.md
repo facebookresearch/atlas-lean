@@ -10,6 +10,8 @@ Extensions of Blackwell approachability and regret minimization in games: equiva
 - [Distance to a closed convex cone by polar directions](distance-to-a-cone-by-polar-directions.md)
 - [Regret from an approachability strategy](regret-from-approachability.md)
 - [Approaching a convex cone by online linear optimization](approaching-a-cone-from-regret.md)
+- [Sion's minimax theorem in saddle point form](sion-minimax-saddle-point.md)
+- [Strict separation of disjoint closed and compact convex sets](strict-separation-closed-compact.md)
 - [Halfspace oracles and lifted targets in the regret reductions](lifting-targets-in-the-regret-reductions.md)
 
 ## Other games
