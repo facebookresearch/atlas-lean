@@ -11,3 +11,6 @@
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
 - [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
 - [Separation in planar parabolic coordinates](separation-in-planar-parabolic-coordinates/README.md)
+- [Sobolev boundary trace space as a quotient](sobolev-boundary-trace-quotient.md)
+- [Unique solvability of the scalar conductivity Dirichlet problem](scalar-conductivity-dirichlet-well-posedness.md)
+- [Weak Dirichlet-to-Neumann map for scalar conductivities](weak-scalar-conductivity-dirichlet-to-neumann-map.md)
