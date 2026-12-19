@@ -54,17 +54,6 @@ def ordinaryLinesAtLeastHalf : Prop :=
     ¬ Collinear ℝ (s : Set (EuclideanSpace ℝ (Fin 2))) → s.card ≤ 2 * (ordinaryLines s).ncard
 
 /--
-Resolved true: Motzkin proved `f(n) → ∞`, and Kelly and Moser proved `f(n) ≥ 3n/7`;
-erdosproblems.com/210 lists the problem as proved. Source: T. F. Bloom, Erdős Problems, Problem
-#210, https://www.erdosproblems.com/210 (status PROVED); resolution: T. S. Motzkin, The lines and
-planes connecting the points of a finite set, Trans. Amer. Math. Soc. 70 (1951), 451-464; B. Green
-and T. Tao, On sets defining few ordinary lines, Discrete Comput. Geom. 50 (2013), 409-468, Motzkin:
-f(n) → ∞; Green-Tao (Dirac-Motzkin conjecture for large n): n ≥ n₀ points not all on a line span at
-least n/2 ordinary lines (erdosproblems.com/210), https://doi.org/10.1007/s00454-013-9518-9.
--/
-public theorem_wanted ordinaryLinesTendToInfinity_holds : ordinaryLinesTendToInfinity
-
-/--
 Resolved true: Green and Tao proved that `n` points of `ℝ²` not all on a line, with `n` larger than
 an absolute constant, determine at least `n / 2` ordinary lines (at least `3 ⌊n / 4⌋` for odd `n`);
 `n / 2` is attained for even `n`. Source: T. F. Bloom, Erdős Problems, Problem #210,
