@@ -23,3 +23,5 @@
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [A recessive tester reveals the transmitted allele](recessive-tester-reveals-transmitted-allele.md)
+- [Genotype proportions among yellow F2 pea offspring](genotype-proportions-among-yellow-f2-peas.md)
