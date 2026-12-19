@@ -23,15 +23,15 @@ carrying their $\ell$-adic topologies.
 ## Depends on
 
 - [Cyclotomic character and Tate twists](../cyclotomic-character-and-tate-twists.md), for $V^*(1)$ and $\mathbb{Q}_\ell(1)$
-- [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology
+- [Continuous cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology
 
 ## Proof depends on
 
-- [Continuous cohomology as an inverse limit over finite levels](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology-as-an-inverse-limit.md), for Tate's comparison of continuous cohomology with the inverse limit over finite levels when the cohomology of the open subgroups with $\mathbb{Z}/\ell$-coefficients is finite
+- [Continuous cohomology as an inverse limit over finite levels](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology-as-an-inverse-limit.md), for Tate's comparison of continuous cohomology with the inverse limit over finite levels when the cohomology of the open subgroups with $\mathbb{Z}/\ell$-coefficients is finite
 - [Cohomological dimension and finiteness for p-adic fields](cohomological-dimension-of-p-adic-fields.md), for the finiteness of $H^i(U, \mathbb{Z}/\ell\mathbb{Z})$ for open subgroups $U$ and for $\operatorname{cd}_\ell(G_K) = 2$
 - [Local Tate duality](local-tate-duality.md), applied to $T/\ell^n T$
-- [Finite generation of ℓ-adic cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/finite-generation-of-l-adic-cohomology.md), for the finite generation of $H^i(G_K, T)$
-- [Rational ℓ-adic cohomology](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/rational-l-adic-cohomology.md), for $H^i(G_K, V) \cong H^i(G_K, T) \otimes_{\mathbb{Z}_\ell} \mathbb{Q}_\ell$
+- [Finite generation of ℓ-adic cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/finite-generation-of-l-adic-cohomology.md), for the finite generation of $H^i(G_K, T)$
+- [Rational ℓ-adic cohomology](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/rational-l-adic-cohomology.md), for $H^i(G_K, V) \cong H^i(G_K, T) \otimes_{\mathbb{Z}_\ell} \mathbb{Q}_\ell$
 - [Galois cohomology of roots of unity over a p-adic field](cohomology-of-roots-of-unity-over-p-adic-fields.md), for the isomorphisms $H^2(G_K, \mu_{\ell^m}) \cong \mathbb{Z}/\ell^m\mathbb{Z}$, whose inverse limit is $H^2(G_K, T_\ell(\mu)) \cong \mathbb{Z}_\ell$
 - [Local Euler characteristic formula](local-euler-characteristic-formula.md), applied to $T/\ell^n T$
 
@@ -48,6 +48,8 @@ carrying their $\ell$-adic topologies.
   version 2.3 (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §7, (2.7.5),
   (2.7.6), (2.7.10)–(2.7.12) (continuous cochain cohomology of $\mathbb{Z}_\ell$-modules); (7.3.8) Corollary (the
   Euler characteristic of $\mathbb{Z}_\ell(j)$, equal to $-[k : \mathbb{Q}_p]$ for $\ell = p$).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the duality for $p$-adic representations inside `GlobalTheory.Published.BlochKatoLocal`.
