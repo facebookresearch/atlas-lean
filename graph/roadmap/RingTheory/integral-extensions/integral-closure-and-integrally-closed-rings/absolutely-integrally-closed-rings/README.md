@@ -7,6 +7,7 @@ A monic polynomial over an absolutely integrally closed ring splits without enla
 
 ## Splitting over the ring
 
+- [A product of linear factors indexed by a multiset](linear-factor-product.md)
 - [Absolutely integrally closed ring](definition.md)
 - [A root test for absolute integral closedness](root-test.md)
 
