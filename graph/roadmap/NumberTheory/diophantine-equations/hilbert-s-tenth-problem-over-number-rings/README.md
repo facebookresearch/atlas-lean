@@ -16,3 +16,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Hilbert's tenth problem is undecidable over every infinite finitely generated ring](h10-over-every-finitely-generated-ring.md)
 - [Every Turing degree contains a set of primes whose subring of the rationals has Hilbert's tenth problem as hard as its jump](htp-complete-subrings-of-the-rationals.md)
 - [Existence of rational points with height comparison conditions is undecidable](rational-points-with-height-conditions-undecidable.md)
+- [Integrality at one prime is Diophantine over the rationals](prime-integrality-is-diophantine-over-q.md)
+- [Solvability over a semilocal subring reduces to solvability over the rationals](semilocal-solvability-reduces-to-rational-solvability.md)
+- [Odd primes in denominators of solutions to a quadratic norm equation](odd-primes-in-quadratic-norm-equation-denominators.md)
+- [Infinitely many primes separate one quadratic norm equation from finitely many others](primes-separating-quadratic-norm-equations.md)

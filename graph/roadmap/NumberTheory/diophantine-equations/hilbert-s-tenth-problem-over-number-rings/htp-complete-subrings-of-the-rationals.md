@@ -20,10 +20,14 @@ Since $W'$ is not computable from $W$, for an HTP-complete $W$ the set $HTP(R_W)
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Integrality at one prime is Diophantine over the rationals](prime-integrality-is-diophantine-over-q.md)
+- [Solvability over a semilocal subring reduces to solvability over the rationals](semilocal-solvability-reduces-to-rational-solvability.md)
+- [Odd primes in denominators of solutions to a quadratic norm equation](odd-primes-in-quadratic-norm-equation-denominators.md)
+- [Infinitely many primes separate one quadratic norm equation from finitely many others](primes-separating-quadratic-norm-equations.md)
 
 ## Expansion
 
-The construction is a finite-injury priority argument relative to the oracle $C$. It starts from the set of all primes and removes primes in stages, so the resulting $V$ is $\Pi^0_1$ relative to $C$; the proof then shows $V \le_T C$ and $C \le_T V$. For the $e$-th odd prime $q_e$, call a prime $p$ $q_e$-appropriate when $p$ is odd, $p \neq q_e$ and $-q_e$ is a square modulo $p$; the odd prime factors of the common denominator of a rational solution of $x^2 + q_e y^2 = 1$ are $q_e$-appropriate. Requirement $e$ asks that a polynomial $g_e$, built from $x^2 + q_e y^2 = 1$ with $y > 0$, be solvable in $R_V$ exactly when the $e$-th oracle computation relative to $C$ halts: while the computation has not halted, the requirement removes $q_e$-appropriate primes from $V$, and once it halts, it protects certain $q_e$-appropriate primes so that solutions survive. Julia Robinson's existential definitions of the semilocal subrings $R_{\mathbb{P} \setminus \{p\}}$ in $\mathbb{Q}$ are used to replace each $f_e$ by a $g_e$ adapted to a semilocal subring fixed in advance, which handles the finitely many injuries. A good expansion links pages for the priority construction, for Julia Robinson's existential definitions of the semilocal subrings of $\mathbb{Q}$, and for the $1$-reduction of $W'$ to $HTP(R_W)$ that the requirements produce.
+Miller's Section 2 supplies two ingredients for the proof of Theorem 4.1. Proposition 2.1 and Corollary 2.2 express the restriction to a fixed semilocal subring by polynomial equations over $\mathbb Q$. Lemma 2.4 and Corollary 2.5 identify the odd primes that can occur in solution denominators and let a requirement choose such primes without introducing them for a prescribed finite set of other requirements. What remains is to spell out the oracle priority construction, the finite-stage bound for deciding membership in $V$ from $C$, and the verification that the resulting polynomials give a computable injective reduction from $C'$ to $HTP(R_V)$.
 
 ## Sources
 
