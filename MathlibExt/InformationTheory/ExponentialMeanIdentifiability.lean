@@ -19,9 +19,11 @@ open Finset Real MathlibExt.Probability.FiniteExponentialFamily
 /-- **The mean identifies a finite exponential law even in a redundant parametrization.**
 On a nonempty finite alphabet let the mass at $x$ be proportional to
 $\exp\langle\phi(x),\theta\rangle$. The inner product of two parameters' difference with
-their mean difference equals the sum of their two directed KL divergences in nats. It is
-positive exactly when the parameter difference does not have constant inner product with
-all statistic values. Equal means therefore give identical laws; parameters need not agree.
+their mean difference equals the sum of their two directed KL divergences in nats, so it is
+nonnegative. It is positive exactly when $\langle\phi(x), a-b\rangle$ depends on $x$, where
+$a,b$ are the two parameters. Equal means are equivalent to identical laws, and both hold
+exactly when $\langle\phi(x), a-b\rangle$ does not depend on $x$; the statement does not
+conclude $a = b$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, discussion of Theorem 15.16, (15.35)–(15.37), p. 310, states strict
