@@ -17,6 +17,10 @@ $$\begin{array}{cc} 2, 1 & 4, 0 \\ 1, 0 & 3, 1 \end{array}$$
 - [Pure best responses of player 2](../bimatrix-games-and-the-lemke-howson-algorithm/best-responses-2.md)
 - [Expected payoffs in a bimatrix game](../bimatrix-games-and-the-lemke-howson-algorithm/bilin-payoff.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - V. Conitzer and T. Sandholm, "Computing the optimal strategy to commit to", *Proceedings of the 7th ACM Conference on Electronic Commerce (EC '06)*, ACM, 2006, pp. 82–90, doi:10.1145/1134707.1134717, §2.1, pp. 83–84. Read in the authors' copy, <https://users.cs.duke.edu/~conitzer/commitEC06.pdf>, whose nine unnumbered pages are taken as pp. 82–90.
