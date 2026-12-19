@@ -1277,7 +1277,7 @@ private theorem flatten_disk (x : S2) : flatten x ∈ closedBall (0 : V2) 1 := b
 /-- **Orthogonal projection of normalized unit-sphere area to the plane.**
 In real Euclidean three-space, divide ordinary surface area on the unit sphere by $4\pi$ and
 retain the first two coordinates of each sphere point. The resulting Borel measure on the
-plane is the projected sphere law, not uniform planar area.
+plane is the projected sphere law.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
