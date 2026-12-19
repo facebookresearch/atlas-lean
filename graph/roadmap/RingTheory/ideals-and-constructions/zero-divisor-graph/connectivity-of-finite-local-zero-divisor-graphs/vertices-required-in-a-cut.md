@@ -16,10 +16,12 @@ Let $R$ be a finite commutative local ring with maximal ideal $\mathfrak m$ and 
 - [The nilpotency index of the maximal ideal of a finite local ring](nilpotency-index-of-the-maximal-ideal.md), for the last nonzero power of the maximal ideal.
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
+- [Vertices of a finite local zero-divisor graph](finite-local-zero-divisor-vertices.md)
 
 ## Expansion
 
-Use the nonzero penultimate power of the maximal ideal to produce a common annihilator. In this finite local ring the nonzero zero divisors are exactly the nonzero nonunits in the maximal ideal. If a common annihilator survives, every other surviving vertex is joined to it.
+
+The vertex-set description identifies the vertices with the nonzero elements of the maximal ideal. The nonemptiness step still relies on the common-annihilator argument: the last nonzero power of the maximal ideal is contained in its annihilator. If a nonzero common annihilator survives deletion, the adjacency criterion joins it to every other surviving vertex, so the deletion cannot separate two vertices.
 
 ## Sources
 

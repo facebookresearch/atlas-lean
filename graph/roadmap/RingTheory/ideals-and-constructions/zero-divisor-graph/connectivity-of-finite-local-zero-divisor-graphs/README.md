@@ -29,6 +29,7 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [A surviving neighbor when there is no annihilator witness](surviving-neighbor-without-an-annihilator-witness.md)
 - [Paths to the square of the maximal ideal at nilpotency index four](paths-to-the-square-at-index-four.md)
 - [Paths to a product at nilpotency index at least five](paths-to-a-product-at-index-at-least-five.md)
+- [Vertices of a finite local zero-divisor graph](finite-local-zero-divisor-vertices.md)
 - [Noncompleteness when the maximal ideal has nonzero square](noncomplete-when-maximal-ideal-square-nonzero.md)
 - [Separating vertex sets in a zero-divisor graph](separating-vertex-sets.md)
 - [Inclusion-minimal edge cuts in a zero-divisor graph](inclusion-minimal-edge-cuts.md)
