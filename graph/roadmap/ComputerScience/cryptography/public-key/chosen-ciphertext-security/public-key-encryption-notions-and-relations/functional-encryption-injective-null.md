@@ -8,7 +8,8 @@ Admissibility forces $F(\varepsilon, m_0) = F(\varepsilon, m_1)$, hence $m_0 = m
 
 ## Depends on
 
-- [Functional encryption and its semantic security](functional-encryption.md)
+- [Scheme](../scheme.md)
+- [Functional-encryption semantic-security experiment](../semantic-security-experiment.md)
 
 ## Sources
 

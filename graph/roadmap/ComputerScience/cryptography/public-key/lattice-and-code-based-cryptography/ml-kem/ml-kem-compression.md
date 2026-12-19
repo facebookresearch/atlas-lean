@@ -1,12 +1,16 @@
 # Coefficient compression in ML-KEM
 
-For an odd modulus $q$ (ML-KEM uses $q = 3329$) and a width $d$ with $2^d < q$, ML-KEM compresses $x \in \mathbb{Z}_q$ to $d$ bits and decompresses $y \in \mathbb{Z}_{2^d}$ by
+For a modulus $q$ and a width $d$, ML-KEM compresses a residue modulo $q$ to a residue modulo $2^d$ by rounding $\tfrac{2^d}{q} x$, and decompresses by rounding $\tfrac{q}{2^d} y$.
+
+Let $q \ge 1$ and $d \ge 0$ be natural numbers. For $x \in \mathbb{Z}_q$ and $y \in \mathbb{Z}_{2^d}$, read $x$ and $y$ through their least nonnegative representatives. Let $\lfloor \cdot \rceil$ round a rational number to the nearest integer, with ties rounded up, so that $\lfloor r \rceil = \lfloor r + \tfrac12 \rfloor$. *Compression* and *decompression* are the maps $\mathrm{Compress}_d : \mathbb{Z}_q \to \mathbb{Z}_{2^d}$ and $\mathrm{Decompress}_d : \mathbb{Z}_{2^d} \to \mathbb{Z}_q$ given by
 
 $$
-\mathrm{Compress}_d(x) = \Bigl\lfloor \tfrac{2^d}{q}\, x \Bigr\rceil \bmod 2^d, \qquad \mathrm{Decompress}_d(y) = \Bigl\lfloor \tfrac{q}{2^d}\, y \Bigr\rceil,
+\mathrm{Compress}_d(x) = \Bigl\lfloor \tfrac{2^d}{q}\, x \Bigr\rceil \bmod 2^d, \qquad \mathrm{Decompress}_d(y) = \Bigl\lfloor \tfrac{q}{2^d}\, y \Bigr\rceil \bmod q .
 $$
 
-computed on canonical representatives, where $\lfloor \cdot \rceil$ rounds to the nearest integer with ties rounded up. Both maps act coefficientwise on polynomials in $R_q$. $\mathrm{Decompress}_1$ maps the bit $0$ to $0$ and the bit $1$ to $\lfloor q/2 \rceil = (q+1)/2$, since $q$ is odd.
+## Remarks
+
+On polynomials in $R_q = \mathbb{Z}_q[X]/(X^n + 1)$ the maps act coefficientwise: see [compression of a polynomial class](../compress-polynomial.md) and [decompression of a coefficient vector](../decompress-polynomial.md). The values of $\mathrm{Decompress}_1$ are on the page [one-bit decompression](../decompress-one-bit.md).
 
 ## Sources
 
