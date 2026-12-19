@@ -29,3 +29,4 @@
 - [Kunisky's lower bounds for the Komlós constant in the dimensions $2^k$](kunisky-infinitely-many-dimensions-lower-2.md)
 - [The Komlós conjecture for vector colorings, as a statement](nikolov2013-vector-coloring-bound-holds.md)
 - [Nikolov's bound on vector discrepancy](nikolov2013-vector-discrepancy-upper-bou-2.md)
+- [The smoothed Komlós theorem](tendsto-measure-discrepancy-add-gaussian.md)

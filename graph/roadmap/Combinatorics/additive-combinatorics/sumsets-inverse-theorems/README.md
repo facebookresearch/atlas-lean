@@ -22,3 +22,6 @@ Size and structure of A+B, hA and restricted or signed sumsets: Cauchy–Davenpo
 - [Vosper's theorem](vosper-s-theorem/README.md)
 - [Bourgain–Katz–Tao sum-product and subgroup exponential sums](bourgain-sum-product-and-subgroup-sums/README.md)
 - [Cauchy–Davenport–Chowla theorem](cauchy-davenport-chowla.md)
+- [Energy](mul-energy-inv-right.md)
+- [Sumset size inequalities](sumset-size-inequalities/README.md)
+- [Sumset Selection](exists-small-sumset-cover.md)

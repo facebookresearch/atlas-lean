@@ -19,3 +19,4 @@
 - [A largest progression-free subset is attained](max-card-spec.md)
 - [Progression-free subsets are bounded by the extremal size](card-le-max-card.md)
 - [Contains Mono APof Length](contains-mono-apof-length.md)
+- [Reflection Closed Arithmetic Progression](reflection-closed-iff-eq-empty-or-arithm.md)

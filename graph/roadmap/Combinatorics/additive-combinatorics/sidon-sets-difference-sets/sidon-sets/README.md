@@ -15,3 +15,6 @@
 - [Erdős problem 772: Sidon subsets with a power gain over the square root](sidon-subset-power-gain.md)
 - [Sets with bounded representation counts have Sidon subsets beyond the square root](sidon-subset-beyond-sqrt-holds.md)
 - [Sets with bounded representation counts have Sidon subsets of size n^(1/2 + c)](sidon-subset-power-gain-holds.md)
+- [Erdos Problem863](erdos-problem863/README.md)
+- [Erdos Problem154](erdos-problem154/README.md)
+- [Erdos Problem43](erdos-problem43/README.md)

@@ -19,6 +19,7 @@
 - [Liao's coset-cover bound with exponent 9](liao2024-upper-bound9-holds.md)
 - [Liao's simplified coset-cover bound with exponent 11](liao2024-simplified-upper-bound11-holds.md)
 - [Basis-vector lower bound for coset-cover exponents](basis-vectors-lower-bound1-holds.md)
+- [Small Doubling Affine Dimension](exists-subset-finrank-vector-span-le-of.md)
 
 ## Related topics
 

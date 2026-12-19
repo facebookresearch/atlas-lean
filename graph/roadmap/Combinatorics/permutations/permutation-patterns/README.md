@@ -12,3 +12,5 @@ Classical, consecutive, mesh and signed patterns in permutations and in inversio
 - [Fibonacci count of parity-preserving permutations avoiding $312$ and $231$](fibonacci-card-parity-alternating-avoidi.md)
 - [Nontrivial classes under {1234, 3412}-pattern replacement](card-nontrivial-1234-3412-classes.md)
 - [Peaks of 231-avoiding permutations](card-permutations-avoiding-231-with-peak.md)
+- [Monotone arithmetic progressions in permutations](monotone-arithmetic-progressions-in-permutations/README.md)
+- [Perfectly m-symmetric permutations](perfectly-m-symmetric-permutations/README.md)

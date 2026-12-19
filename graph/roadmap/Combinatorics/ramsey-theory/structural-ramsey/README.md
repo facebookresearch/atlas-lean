@@ -25,3 +25,4 @@ Ramsey's theorem for sets and hypergraphs (including size Ramsey numbers and Par
 - [Quadratic row independence implies a spherical configuration is Ramsey](independent-quadratic-evaluations-imply-ramsey.md)
 - [Finite transitive configurations have Ramsey subsets](subsets-of-finite-transitive-euclidean-ramsey.md)
 - [Twelve spherical points with a fifty-color obstruction](twelve-point-spherical-fifty-colour-obstruction.md)
+- [Hindman's finite sums theorem](hindman-s-finite-sums-theorem/README.md)

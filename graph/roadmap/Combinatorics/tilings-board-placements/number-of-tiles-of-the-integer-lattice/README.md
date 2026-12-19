@@ -1,4 +1,4 @@
-# Lattice Tile Count
+# Number of tiles of the integer lattice
 
 - [Lattice Tile Count](lattice-tile-count.md)
 - [Lattice Tile Count zero dim](lattice-tile-count-zero-dim.md)

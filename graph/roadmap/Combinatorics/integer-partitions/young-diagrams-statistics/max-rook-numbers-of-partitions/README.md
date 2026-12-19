@@ -27,3 +27,4 @@
 - [Parity of $R_3(n)$](max-rook-partition-count-three-mod-two.md)
 - [Parity of the number of partitions with max-rook number 4](max-rook-partition-count-four-mod-two.md)
 - [Parity of the number of partitions with max-rook number 5](max-rook-partition-count-five-mod-two.md)
+- [Rook Parity](rook-parity/README.md)

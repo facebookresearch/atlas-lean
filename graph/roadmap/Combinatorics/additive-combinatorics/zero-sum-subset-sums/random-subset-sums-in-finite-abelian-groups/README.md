@@ -1,4 +1,4 @@
-# Erdos Problem543
+# Random subset sums in finite abelian groups
 
 - [Is Subset Sum Complete](is-subset-sum-complete.md)
 - [Has Random Covering Property](has-random-covering-property.md)

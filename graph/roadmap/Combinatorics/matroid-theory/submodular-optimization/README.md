@@ -11,6 +11,7 @@ Continuous extensions and optimization algorithms for submodular set functions: 
 - [Monotonicity and directional concavity of the multilinear extension](multilinear-extension-monotonicity-and-directional-concavity.md)
 - [Continuous greedy algorithm for monotone submodular maximization](continuous-greedy-algorithm-guarantee.md)
 - [Pipage and swap rounding over matroid polytopes](pipage-and-swap-rounding-for-matroid-submodular-maximization.md)
+- [Symmetric Submodular](exists-monotone-submodular-connectivity.md)
 
 ## Related topics
 

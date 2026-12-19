@@ -24,3 +24,4 @@ Evaluations and bounds of sums of products of binomial coefficients: Chu–Vande
 - [Strehl's identity for the Franel numbers](strehl-franel-binomial-identity.md)
 - [Terminating Chu–Vandermonde specialization](chu-vandermonde-terminating-specializati.md)
 - [Vandermonde's identity](vandermonde-identity.md)
+- [Moments and weighted sums of binomial coefficients](moments-and-weighted-sums-of-binomial-coefficien/README.md)
