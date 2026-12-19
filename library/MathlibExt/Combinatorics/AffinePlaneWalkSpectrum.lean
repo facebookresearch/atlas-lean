@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.AffinePlaneExpander
 public import MathlibExt.Combinatorics.RotationMapExpansion
 public import MathlibExt.Combinatorics.ZigZagExpanderFamily
 import Mathlib.Tactic
@@ -19,24 +20,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §4.5, Problem 4.8, pp. 124–125. The problem asks for regularity and the spectral upper bound and
 suggests squaring the graph. O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag
 graph product, and new constant-degree expanders*, Ann. of Math. 155 (2002), §5.1, Lemma 5.1 and its
-proof, p. 178 (not read; unverified), for the line intersections, the two-step counts and the exact
-norm, and Proposition 5.2 (not read; unverified) for the zig-zag tower. The explicit crossing point,
-the energy identity and its equality case, the witness vector, the closed-form bound and the field
-size threshold are derived here. No infinite family runtime is asserted. -/
+proof, p. 178 (not read; unverified), for the line intersections and the two-step counts, and
+Proposition 5.2 (not read; unverified) for the zig-zag tower. The graph is
+`RotationMap.affinePlane`, whose exact norm $1/\sqrt q$ is `RotationMap.affinePlane_walkLambda_eq`.
+The explicit crossing point, the energy identity and its equality case, the closed-form bound and
+the field size threshold are derived here. No infinite family runtime is asserted. -/
 
 open Finset Matrix Real
 
 namespace MathlibExt.Combinatorics.AffinePlaneWalk
-
-/-- **Line-neighbor rotation.** In the plane over a field $F$, the label $c$ at $(a,b)$ goes
-to $(c,ac-b)$ and has reverse label $a$. A loop uses one label, not two half-edges.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(1), pp. 124–125, specifies the finite-field edge relation and asks for
-regularity. Here the involution records both ends' labels explicitly. -/
-@[expose] public def plane (F : Type*) [Field F] : RotationMap (F × F) F where
-  rot p := ((p.2, p.1.1 * p.2 - p.1.2), p.1.1)
-  rot_rot := by rintro ⟨⟨a, b⟩, c⟩; simp [mul_comm]
 
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F]
 
@@ -48,11 +40,12 @@ $a^2=2b$; this holds also in characteristic two.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.8(1), pp. 124–125, asks for regularity of the line-neighbor graph. Here the
 adjacency multiplicities and distinct neighbor count are explicit. -/
-public theorem neighbors (a b c d : F) : ((plane F).adjMatrix (a, b) (c, d) =
-    if d = a * c - b then 1 else 0) ∧ (univ.image (fun i ↦ ((plane F).rot ((a, b), i)).1)).card =
-      Fintype.card F := by
+public theorem neighbors (a b c d : F) : ((RotationMap.affinePlane F).adjMatrix (a, b) (c, d) =
+    if d = a * c - b then 1 else 0) ∧
+      (univ.image (fun i ↦ ((RotationMap.affinePlane F).rot ((a, b), i)).1)).card =
+        Fintype.card F := by
   constructor
-  · simp only [RotationMap.adjMatrix, plane, card_filter, Prod.mk.injEq]
+  · simp only [RotationMap.adjMatrix, RotationMap.affinePlane, card_filter, Prod.mk.injEq]
     simp [ite_and, eq_comm]
   · rw [card_image_of_injective _ (fun _ _ h ↦ congrArg Prod.fst h), card_univ]
 
@@ -68,7 +61,7 @@ new constant-degree expanders*, Ann. of Math. 155 (2002), §5.1, proof of Lemma 
 read; unverified), gives the intersection sizes. Only the explicit crossing point is derived here.
 -/
 public theorem common_neighbors (a b c d : F) :
-    let N (v : F × F) := univ.image fun i ↦ ((plane F).rot (v, i)).1
+    let N (v : F × F) := univ.image fun i ↦ ((RotationMap.affinePlane F).rot (v, i)).1
     let t := (d - b) / (c - a)
     N (a, b) ∩ N (c, d) = if a = c then (if b = d then N (a, b) else ∅)
       else {(t, a * t - b)} := by
@@ -101,7 +94,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree
 expanders*, Ann. of Math. 155 (2002), §5.1, proof of Lemma 5.1, p. 178 (not read; unverified),
 computes these entries. -/
-public theorem two_step (a b c d : F) : (plane F).square.adjMatrix (a, b) (c, d) =
+public theorem two_step (a b c d : F) : (RotationMap.affinePlane F).square.adjMatrix (a, b) (c, d) =
     if a = c then (if b = d then Fintype.card F else 0) else 1 := by
   rw [RotationMap.adjMatrix_square, Matrix.mul_apply, Fintype.sum_prod_type]
   simp only [(neighbors ..).1, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ite_true]
@@ -113,10 +106,10 @@ public theorem two_step (a b c d : F) : (plane F).square.adjMatrix (a, b) (c, d)
     simp [h, eqn]
 
 private theorem square_apply (x : F × F → ℝ) (a b : F) :
-    ((plane F).square.adjMatrix *ᵥ x) (a, b) = Fintype.card F * x (a, b) +
+    ((RotationMap.affinePlane F).square.adjMatrix *ᵥ x) (a, b) = Fintype.card F * x (a, b) +
       (∑ v, x v) - ∑ t, x (a, t) := by
-  change ∑ v : F × F, (plane F).square.adjMatrix (a, b) v * x v = _
-  have ent (v : F × F) : (plane F).square.adjMatrix (a, b) v =
+  change ∑ v : F × F, (RotationMap.affinePlane F).square.adjMatrix (a, b) v * x v = _
+  have ent (v : F × F) : (RotationMap.affinePlane F).square.adjMatrix (a, b) v =
       (if (a, b) = v then (Fintype.card F : ℝ) else 0) + 1 - (if a = v.1 then 1 else 0) := by
     rcases v with ⟨c, d⟩; rw [two_step]; by_cases ha : a = c <;> by_cases hb : b = d <;> simp [*]
   simp_rw [ent, sub_mul, add_mul, ite_mul, zero_mul, one_mul, sum_sub_distrib, sum_add_distrib]
@@ -133,10 +126,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §4.5, Problem 4.8(1), pp. 124–125, asks for an upper bound. Here self-adjointness and the
 two-step counts give an equality for every input, centered or not. -/
 public theorem energy (x : F × F → ℝ) :
-    let y := (plane F).adjMatrix *ᵥ x
+    let y := (RotationMap.affinePlane F).adjMatrix *ᵥ x
     y ⬝ᵥ y = Fintype.card F * (x ⬝ᵥ x) + (∑ v, x v) ^ 2 - ∑ a, (∑ b, x (a, b)) ^ 2 := by
   intro y
-  have he : y ⬝ᵥ y = x ⬝ᵥ ((plane F).square.adjMatrix *ᵥ x) := by
+  have he : y ⬝ᵥ y = x ⬝ᵥ ((RotationMap.affinePlane F).square.adjMatrix *ᵥ x) := by
     symm
     rw [RotationMap.adjMatrix_square, ← mulVec_mulVec, dotProduct_mulVec, ← mulVec_transpose,
       RotationMap.adjMatrix_transpose]
@@ -159,7 +152,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §4.5, Problem 4.8(1), pp. 124–125, asks for a norm bound. The characterization of equality here
 follows by inspecting the sum of squared fiber sums. -/
 public theorem attains_iff (x : F × F → ℝ) (hx : ∑ v, x v = 0) :
-    let y := (plane F).adjMatrix *ᵥ x
+    let y := (RotationMap.affinePlane F).adjMatrix *ᵥ x
     y ⬝ᵥ y = Fintype.card F * (x ⬝ᵥ x) ↔ ∀ a, ∑ b, x (a, b) = 0 := by
   intro y
   rw [energy, hx, zero_pow (by decide : 2 ≠ 0), add_zero]
@@ -170,61 +163,18 @@ public theorem attains_iff (x : F × F → ℝ) (hx : ∑ v, x v = 0) :
     exact pow_eq_zero_iff (by decide : 2 ≠ 0) |>.mp ha
   · intro h; simp [h]
 
-private theorem scale (F : Type*) [Field F] [Fintype F] :
-    (Fintype.card F : ℝ) * (1 / √(Fintype.card F)) = √(Fintype.card F) := by
-  have hq : (0 : ℝ) < Fintype.card F := by exact_mod_cast Fintype.card_pos
-  rw [mul_one_div, div_eq_iff (Real.sqrt_pos.mpr hq).ne']; nlinarith [Real.sq_sqrt hq.le]
-
 /-- **Absolute normalized spectral bound.** For a finite field of size $q$, on the subspace
 orthogonal to constants, the real adjacency operator has norm at most $\sqrt q$, or at most
 $1/\sqrt q$ after division by the $q$ labels. No bipartiteness or loop deletion is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(1), pp. 124–125, asks for this spectral bound. Here the subtracted fiber
-energies prove it for the actual labeled rotation map. -/
+§4.5, Problem 4.8(1), pp. 124–125, asks for this spectral bound. Here it is read off from the
+exact value `RotationMap.affinePlane_walkLambda_eq`. -/
 public theorem spectral (F : Type*) [Field F] [Fintype F] [DecidableEq F] :
-    (plane F).IsNDLambdaGraph (1 / √(Fintype.card F)) := by
-  refine ⟨by positivity, fun x hx ↦ ?_⟩
-  have h := energy x
-  dsimp only at h
-  rw [hx, zero_pow (by decide : 2 ≠ 0), add_zero] at h
-  rw [scale, Real.sq_sqrt (by positivity)]
-  linarith [sum_nonneg (s := univ) fun a _ ↦ sq_nonneg (∑ b, x (a, b))]
-
-/-- **Sharp norm on the mean-zero subspace.** For every finite field of size $q$, the
-absolute normalized walk norm is exactly $1/\sqrt q$.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(1), pp. 124–125, asks for an upper bound. O. Reingold, S. Vadhan and A. Wigderson,
-*Entropy waves, the zig-zag graph product, and new constant-degree expanders*, Ann. of Math. 155
-(2002), §5.1, Lemma 5.1 and its proof, p. 178 (not read; unverified), gives the exact value. -/
-public theorem exact_norm (F : Type*) [Field F] [Fintype F] :
-    (plane F).walkLambda = 1 / √(Fintype.card F) := by
-  classical
-  let G := plane F
-  have hw := (G.isWalkBound_iff_isNDLambdaGraph _).mpr (spectral F)
-  apply le_antisymm (G.walkLambda_le_of_bound hw)
-  -- A signed pair of intercepts in one slope fiber has nonzero norm and attains the bound;
-  -- it need not be an eigenvector.
-  let x (v : F × F) : ℝ := (if v = (0, 0) then 1 else 0) - (if v = (0, 1) then 1 else 0)
-  have fiber (a : F) : ∑ b, x (a, b) = 0 := by
-    simp [x, Prod.mk.injEq, ite_and, sum_sub_distrib, sum_ite_irrel]
-  have hz : ∑ v, x v = 0 := by rw [Fintype.sum_prod_type]; simp [fiber]
-  have pos : 0 < x ⬝ᵥ x := by
-    apply sum_pos' (fun v _ ↦ mul_self_nonneg (x v))
-    exact ⟨(0, 0), mem_univ _, by simp [x, zero_ne_one]⟩
-  have h := energy x
-  simp only [hz, fiber, zero_pow (by decide : 2 ≠ 0), sum_const_zero, add_zero, sub_zero] at h
-  have lam := (G.isWalkBound_iff_isNDLambdaGraph _).mp G.walkLambda_isLeast.1
-  have hh := lam.2 x hz
-  change ((plane F).adjMatrix *ᵥ x) ⬝ᵥ ((plane F).adjMatrix *ᵥ x) ≤ _ at hh
-  rw [h] at hh
-  have hsq := le_of_mul_le_mul_right hh pos
-  have hq : (0 : ℝ) < Fintype.card F := by exact_mod_cast Fintype.card_pos
-  apply le_of_mul_le_mul_left (a := (Fintype.card F : ℝ)) _ hq
-  rw [scale]
-  have hn := mul_nonneg hq.le lam.1
-  nlinarith [Real.sq_sqrt hq.le, Real.sqrt_nonneg (Fintype.card F)]
+    (RotationMap.affinePlane F).IsNDLambdaGraph (1 / √(Fintype.card F)) := by
+  let G := RotationMap.affinePlane F
+  have h := (G.isWalkBound_iff_isNDLambdaGraph _).mp G.walkLambda_isLeast.1
+  rwa [RotationMap.affinePlane_walkLambda_eq, one_div, Real.sqrt_inv, ← one_div] at h
 
 /-- **Growing the number of vertices at fixed degree.** Start with the square of the
 line-neighbor graph over $F$. At each round zig-zag the current graph with the original,
@@ -238,8 +188,8 @@ read; unverified), build the same zig-zag tower, except that its first step tens
 itself where this one squares it. -/
 @[expose] public def levels (F : Type*) [Field F] :
     (s : ℕ) → RotationMap (RotationMap.ZigZagFamilyVertex (F × F) s) (F × F)
-  | 0 => (plane F).square
-  | s + 1 => (levels F s).zigzag (plane F)
+  | 0 => (RotationMap.affinePlane F).square
+  | s + 1 => (levels F s).zigzag (RotationMap.affinePlane F)
 
 /-- **Parameters after each growth round.**
 Here $F$ is a finite field. For $q=|F|$ and $u=1/\sqrt q$, round $s≥0$ has $(q^2)^{s+1}$

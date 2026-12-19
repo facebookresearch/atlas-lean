@@ -34,7 +34,7 @@ Source: S. P. Vadhan,
 published December 2012, §4.5, Problem 4.8(1), pp. 124–125, asks for regularity and a
 spectral bound. The binary incidences below check the loop and path counting convention. -/
 public theorem binary_counts :
-    let G := plane (ZMod 2)
+    let G := RotationMap.affinePlane (ZMod 2)
     (∀ b, G.adjMatrix (0, b) (0, b) = 1) ∧ G.adjMatrix (1, 0) (1, 0) = 0 ∧
     G.square.adjMatrix (0, 1) (0, 1) = 2 ∧ G.square.adjMatrix (0, 1) (0, 0) = 0 ∧
     G.square.adjMatrix (0, 1) (1, 1) = 1 := by
@@ -55,7 +55,7 @@ published December 2012, §4.5, Problem 4.8(1), pp. 124–125, gives the definin
 intersection in this example is computed over the five-element field here. -/
 public theorem crossing :
     let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-    let G := plane (ZMod 5)
+    let G := RotationMap.affinePlane (ZMod 5)
     let N (v : ZMod 5 × ZMod 5) := univ.image fun i ↦ (G.rot (v, i)).1
     N (2, 1) ∩ N (4, 2) = {(3, 0)} := by
   intro _ G N
