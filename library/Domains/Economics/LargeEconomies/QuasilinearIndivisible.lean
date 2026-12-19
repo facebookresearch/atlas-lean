@@ -87,18 +87,18 @@ variable {G : Type*} [Fintype G] [DecidableEq G]
 -- It carries the product topology and the Lebesgue σ-algebra.
 def TypeSpace (G : Type*) : Type _ := {S : Finset G // S.Nonempty} → ℝ
 
-instance : TopologicalSpace (TypeSpace G) :=
+instance instTopologicalSpaceTypeSpace : TopologicalSpace (TypeSpace G) :=
   inferInstanceAs (TopologicalSpace ({S : Finset G // S.Nonempty} → ℝ))
 
-instance : MeasurableSpace (TypeSpace G) :=
+instance instMeasurableSpaceTypeSpace : MeasurableSpace (TypeSpace G) :=
   inferInstanceAs (MeasurableSpace (NullMeasurableSpace ({S : Finset G // S.Nonempty} → ℝ) volume))
 
-instance : MeasurableSingletonClass (TypeSpace G) :=
+instance instMeasurableSingletonClassTypeSpace : MeasurableSingletonClass (TypeSpace G) :=
   inferInstanceAs
     (MeasurableSingletonClass (NullMeasurableSpace ({S : Finset G // S.Nonempty} → ℝ) volume))
 
 -- Open sets are measurable: Borel sets are Lebesgue measurable.
-instance : OpensMeasurableSpace (TypeSpace G) :=
+instance instOpensMeasurableSpaceTypeSpace : OpensMeasurableSpace (TypeSpace G) :=
   ⟨(OpensMeasurableSpace.borel_le (α := {S : Finset G // S.Nonempty} → ℝ)).trans
     le_eventuallyMeasurableSpace⟩
 
