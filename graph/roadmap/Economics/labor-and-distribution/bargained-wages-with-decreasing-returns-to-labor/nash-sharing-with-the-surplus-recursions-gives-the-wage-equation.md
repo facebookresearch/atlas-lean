@@ -1,7 +1,7 @@
 
 # Nash sharing with the surplus recursions gives the Stole–Zwiebel wage equation
 
-Let $\eta \in (0, 1)$, $\beta \in (0, 1)$, $c \ge 0$, $q \in (0, 1)$, $f \in [0, 1]$, and $b, M, T, I, U' \in \mathbb R$. Here $M$ stands for the marginal product $p x F'(n)$, $T$ for the expected hiring cost saved, $\int_{R_v(n)}^\infty \frac{c}{q}\, dG(x' \mid x)$, and $I$ for the expected marginal surplus in the freeze region, $\int_{R(n)}^{R_v(n)} J(n, x')\, dG(x' \mid x)$. Suppose real numbers $w$, $w_n$, $n$, $J$, $W$ and $\Upsilon$ satisfy
+Let $\eta < 1$, $q > 0$, and $\beta, c, f, b, M, T, I, U' \in \mathbb R$. Here $M$ stands for the marginal product $p x F'(n)$, $T$ for the expected hiring cost saved, $\int_{R_v(n)}^\infty \frac{c}{q}\, dG(x' \mid x)$, and $I$ for the expected marginal surplus in the freeze region, $\int_{R(n)}^{R_v(n)} J(n, x')\, dG(x' \mid x)$. Suppose real numbers $w$, $w_n$, $n$, $J$, $W$ and $\Upsilon$ satisfy
 
 $$J = M - w - w_n n + \beta T + \beta I, \qquad \Upsilon = b + \beta U' + \beta f \frac{\eta}{1 - \eta} \frac{c}{q},$$
 

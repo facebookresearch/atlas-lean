@@ -69,17 +69,10 @@ private theorem naive_result :
   have h := controlReproductionNumber_eq 1 aging death aging contacts unitRate unitRate
     unitRate waning noVaccination naivePopulation
     (by intro k; fin_cases k <;> norm_num [aging])
-    (by intro k; fin_cases k <;> norm_num [death])
-    (by intro k; fin_cases k <;> norm_num [aging])
     (by intro k; norm_num [contacts])
     (by intro j k; norm_num [unitRate])
     (by intro j k; norm_num [unitRate])
-    (by intro j k; norm_num [unitRate])
-    (by intro i k; norm_num [waning])
-    (by intro j k; norm_num [noVaccination])
     (by intro i k; unfold naivePopulation; split_ifs <;> norm_num)
-    (by norm_num [aging, Fin.last])
-    (by intro k; rfl)
     (by intro j k; fin_cases k <;> norm_num [aging, death, unitRate])
     (by norm_num [contactPopulation, agePopulation, contacts, naivePopulation,
       Fin.sum_univ_succ]) naive_equilibrium
@@ -137,17 +130,10 @@ example : vaccination 0 0 = 1 ∧ vaccinatedPopulation 3 0 = 1 ∧
   have h := controlReproductionNumber_eq 1 aging death aging contacts
     vaccinatedSusceptibility unitRate unitRate waning vaccination vaccinatedPopulation
     (by intro k; fin_cases k <;> norm_num [aging])
-    (by intro k; fin_cases k <;> norm_num [death])
-    (by intro k; fin_cases k <;> norm_num [aging])
     (by intro k; norm_num [contacts])
     (by intro j k; unfold vaccinatedSusceptibility; split_ifs <;> norm_num)
     (by intro j k; norm_num [unitRate])
-    (by intro j k; norm_num [unitRate])
-    (by intro i k; norm_num [waning])
-    (by intro j k; unfold vaccination; split_ifs <;> norm_num)
     (by intro i k; unfold vaccinatedPopulation; split_ifs <;> norm_num)
-    (by norm_num [aging, Fin.last])
-    (by intro k; rfl)
     (by intro j k; fin_cases k <;> norm_num [aging, death, unitRate])
     (by norm_num [contactPopulation, agePopulation, contacts, vaccinatedPopulation,
       Finset.sum_add_distrib, Fin.sum_univ_succ]) vaccinated_equilibrium

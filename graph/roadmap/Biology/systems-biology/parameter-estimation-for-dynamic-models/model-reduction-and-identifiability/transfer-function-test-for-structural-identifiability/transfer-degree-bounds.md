@@ -1,12 +1,10 @@
 # Degree bounds for LTI transfer functions
 
-Let `n, k, p > 0`, let `Θ` be nonempty and
-`τ > 0`. For every `θ ∈ Θ`, each entry of `V = C(sI - A)⁻¹x₀` and of `W = C(sI - A)⁻¹B`, in
-lowest terms, has denominator degree at most `n`; if the structure is compartmental, each has
-numerator degree at most `n - 1`. The hypotheses are those of the whole test: positive state,
-output and parameter dimensions, a nonempty open parameter domain, a positive observation
-horizon `τ`, and, when there are no inputs, an initial state that is not an equilibrium
-(`A(θ) x₀(θ) ≠ 0`) for almost every parameter.
+For any natural numbers `n, m, k, p`, any `LTIStructure n m k p` (whose parameter domain `Θ` is
+open by construction), and every `θ ∈ Θ`, each entry of `V = C(sI - A)⁻¹x₀` and of
+`W = C(sI - A)⁻¹B`, in lowest terms, has denominator degree at most `n`; if the structure is
+compartmental, each has numerator degree at most `n - 1` under natural-number subtraction (at
+`n = 0` the transfers are zero, their numerators have `natDegree` zero, and `0 - 1 = 0`).
 
 ## Sources
 
