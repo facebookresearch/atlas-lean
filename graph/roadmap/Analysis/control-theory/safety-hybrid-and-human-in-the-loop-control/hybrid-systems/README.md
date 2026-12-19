@@ -21,7 +21,7 @@
 - [Initialization of rectangular automata is decidable](initialization-of-rectangular-automata-is-decidable.md)
 - [Executions of hybrid automata with half-open domains](executions-with-half-open-domains/README.md)
 - [CTL model checking of singular hybrid automata with two variables is undecidable](ctl-model-checking-of-two-variable-sha.md)
-- [Qualitative reachability for stochastic hybrid systems with simple features is undecidable](stochastic-hybrid-system-reachability.md)
+- [Stochastic hybrid reachability](stochastic-reachability/README.md)
 - [Linear stochastic hybrid systems with exponential delays](linear-stochastic-hybrid-systems-with-exponential-delays.md)
 - [Two-counter machines are simulated almost surely by stochastic hybrid systems](counter-machines-simulated-by-stochastic-hybrid-systems.md)
 - [Qualitative reachability is undecidable for linear stochastic hybrid systems with exponential delays](qualitative-reachability-for-linear-stochastic-hybrid-systems.md)
