@@ -8,3 +8,7 @@ The Cauchy radius is obtained from the moduli of the coefficients. Multipliers c
 ## Related results
 
 - [Root bound by the L1 norm](../aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md)
+- [Coefficient expansion for a multiplier built from leading gaps](leading-gap-multiplier-expansion.md)
+- [Weighted tail bound for the first Cauchy multiplier](weighted-tail-bound-first-cauchy-multiplier.md)
+- [Weighted tail bound for the second Cauchy multiplier](weighted-tail-bound-second-cauchy-multiplier.md)
+- [Weighted tail bound for the third Cauchy multiplier](weighted-tail-bound-third-cauchy-multiplier.md)
