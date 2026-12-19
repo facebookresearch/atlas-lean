@@ -80,11 +80,6 @@ noncomputable def metricDimensionDec :
   | some i => decide (WellFormed i ∧ MetricDimensionFeasible i)
   | none => false
 
-/-- **METRIC DIMENSION belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted metricDimension_mem_NP :
-    metricDimensionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to METRIC DIMENSION.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 
