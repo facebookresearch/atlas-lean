@@ -11,7 +11,7 @@ Here $M'$ is the commutant of $M$, $1$ is the identity on $H$ and the norm is th
 ## Depends on
 
 - [Orthogonal projections in the commutant](projections-in-the-commutant.md)
-- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Sources
 

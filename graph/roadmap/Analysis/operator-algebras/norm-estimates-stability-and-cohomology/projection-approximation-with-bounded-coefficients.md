@@ -12,8 +12,8 @@ The $e_j$ are self-adjoint idempotents, not required to be mutually orthogonal. 
 ## Depends on
 
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Hilbert space adjoint](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Hilbert space adjoint](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 
 ## Expansion
 

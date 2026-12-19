@@ -12,7 +12,7 @@ The norms are operator norms on $H^n$, with $H^0$ the zero space.
 ## Depends on
 
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Finite Hilbert direct sum](../../hilbert-spaces/hilbert-direct-sum-finite.md)
 
 ## Sources

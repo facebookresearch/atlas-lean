@@ -22,7 +22,7 @@ Here $M'$ denotes the commutant and $1$ the identity on $H$. The bound is indepe
 ## Depends on
 
 - [Off-diagonal seminorm of a von Neumann algebra](off-diagonal-seminorm.md)
-- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 

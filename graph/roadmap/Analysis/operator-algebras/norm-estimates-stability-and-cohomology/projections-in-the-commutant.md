@@ -5,8 +5,8 @@ Let $H$ be a complex Hilbert space and $M$ a unital von Neumann algebra of bound
 ## Depends on
 
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Hilbert space adjoint](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Hilbert space adjoint](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 
 ## Sources
 

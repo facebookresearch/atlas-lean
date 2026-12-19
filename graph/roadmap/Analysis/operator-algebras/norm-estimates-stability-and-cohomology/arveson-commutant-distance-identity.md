@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Completely bounded norm of an inner derivation](complete-commutator-norm.md)
-- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operators and their norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 

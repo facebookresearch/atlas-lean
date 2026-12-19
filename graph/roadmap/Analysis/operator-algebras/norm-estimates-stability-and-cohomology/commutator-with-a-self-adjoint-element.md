@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Off-diagonal seminorm of a von Neumann algebra](off-diagonal-seminorm.md)
-- [Hilbert space adjoint](../../operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Hilbert space adjoint](../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 
