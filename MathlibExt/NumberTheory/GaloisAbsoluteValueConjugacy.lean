@@ -47,11 +47,13 @@ private lemma norm_rigid {F E : Type*} [Field F] [Field E] [Algebra F E]
   change u x ^ c=v x at H; simpa only [one,Real.rpow_one] using H
 
 /-- **The Galois group acts transitively on normalized extensions of an absolute value.**
-On a finite Galois extension, two extensions of a fixed nontrivial nonarchimedean
-absolute value are related by an automorphism over the base field. Equivalence of two
-such extensions already implies equality: the normalization cannot change on the base.
+Let `E/F` be a finite Galois extension, let `a` be a nontrivial absolute value on `F`
+satisfying the ultrametric inequality `a (x + y) ≤ max (a x) (a y)`, and let `u`, `v` be
+real absolute values on `E` that both restrict to `a` on `F`. Then two things hold: if `u`
+and `v` are equivalent, they are equal; and there is an automorphism `σ` of `E` over `F`
+with `v x = u (σ x)` for every `x` in `E`.
 
-Source: Keith Conrad, [*Equivalence of absolute values*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/equivabsvalues.pdf), Theorem 3.4, pp. 5–6. The argument comparing products of conjugates by weak approximation is derived here. -/
+Source: Keith Conrad, [*Equivalence of absolute values*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/equivabsvalues.pdf), Theorem 3.4, pp. 5–6. The proof follows the source's comparison of the norm as a product of conjugates after weak approximation. Unlike the source, it also approximates the conjugates of the second extension, so it does not use the non-Archimedean hypothesis; that hypothesis is kept from the source. -/
 public theorem galois_conjugacy_extended_absolute_values {F E : Type*} [Field F] [Field E]
     [Algebra F E] [FiniteDimensional F E] [IsGalois F E] (a : AbsoluteValue F ℝ)
     (hn : a.IsNontrivial) (_hna : ∀ x y, a (x + y) ≤ max (a x) (a y))
