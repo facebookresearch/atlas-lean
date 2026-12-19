@@ -23,7 +23,7 @@ $$
 
 ## Proof depends on
 
-None.
+- [Inverse function theorem on manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md) for the smooth local inverse $\tau_m$ of $x_m$: the differential at $m$ is the orthonormal coordinate isomorphism $T_mM\to\mathbb R^d$.
 
 ## Sources
 

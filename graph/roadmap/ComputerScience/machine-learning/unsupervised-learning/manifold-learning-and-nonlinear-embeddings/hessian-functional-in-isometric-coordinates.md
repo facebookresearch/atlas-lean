@@ -17,6 +17,7 @@ $$
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Hessian functional for Hessian eigenmaps](hessian-eigenmaps-functional.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 - [Riemannian volume](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Map of class C^n between charted spaces](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-maps-between-manifolds/smooth-map-between-manifolds/map-of-class-cn.md)
@@ -27,7 +28,8 @@ $$
 ## Proof depends on
 
 - [Tangent and isometric Hessians have the same Frobenius norm](tangent-and-isometric-hessian-norms.md)
-- Integration against a pushforward measure.
+- [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md) for $\psi^{-1}:M\to\Theta$ and the continuous nonnegative function $h(\theta)=\|\operatorname{Hess}(f\circ\psi)(\theta)\|_F^2$.
+- [Change of variables formula for expected values](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md) in the nonnegative case: $\int_\Theta h\,d\nu=\int_M h\circ\psi^{-1}\,d\mu$, allowing infinite integrals.
 
 ## Sources
 

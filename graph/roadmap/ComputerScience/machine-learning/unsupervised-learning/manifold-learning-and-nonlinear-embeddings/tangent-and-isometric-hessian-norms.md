@@ -20,8 +20,12 @@ $$
 ## Proof depends on
 
 - [The Hessian on Euclidean space is the second derivative](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-gradient-and-hessian/hessian-vector-space-eq-fderiv-fderiv.md)
-- Normality of the ambient accelerations at $m$ of a geodesic and of $t\mapsto\tau_m(tv)$, where $v$ is its initial velocity in tangent coordinates (Appendix, Lemmas 3 and 4).
+- [Length of a path in a manifold](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-distance-and-lengths-of-curves/length-of-a-path-in-a-manifold.md) and [Riemannian extended distance](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-distance-and-lengths-of-curves/riemannian-extended-distance.md) for the implication from local distance preservation to $D\psi(\theta):\mathbb R^d\to T_mM$ being a linear isometry.
+- Normality of the acceleration of a geodesic and zero tangential acceleration at $t=0$ of $\delta(t)=\tau_m(tv)$ for $v\in\mathbb R^d$, with $x_m(\delta(t))=tv$ in the projection chart.
+- Equality of the normal components of acceleration for two $C^2$ curves in $M$ through $m$ with the same initial velocity (Appendix, (A5)).
+- [Fréchet derivative of a composition](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md) and the second-order chain rule for comparing the two Hessian matrices in the tangent basis induced by $D\psi(\theta)$; invariance of the Frobenius norm under orthogonal changes of basis.
 
 ## Sources
 
-- D. L. Donoho and C. Grimes, *Hessian eigenmaps: Locally linear embedding techniques for high-dimensional data*, PNAS 100(10) (2003), 5591–5596, [Appendix, definition of the Hessian in isometric coordinates and Lemma 2, including (A1)–(A4) and Lemmas 3 and 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC156245/#sec19).
+- D. L. Donoho and C. Grimes, *Hessian eigenmaps: Locally linear embedding techniques for high-dimensional data*, PNAS 100(10) (2003), 5591–5596, [§3 (LocISO1), §4 (projection chart), Appendix, Lemma 2 and (A1)–(A4)](https://pmc.ncbi.nlm.nih.gov/articles/PMC156245/#sec19), [Lemmas 3 and 4 and the normal acceleration identity (A5)](https://pmc.ncbi.nlm.nih.gov/articles/PMC156245/#sec21).
+- Mathlib, [`iteratedFDeriv_comp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ContDiff/Comp.lean#L271), for the chain rule at order two.
