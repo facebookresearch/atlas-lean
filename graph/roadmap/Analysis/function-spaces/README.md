@@ -2,6 +2,8 @@
 
 L^p and Sobolev spaces of functions: embeddings (Morrey, Rellich, radial, trace), Ehrling, Agmon, Ladyzhenskaya, Gagliardo–Nirenberg and weighted Hardy–Sobolev inequalities, sup-norm bounds by H¹ energy, L^p limits and weak convergence in L^p.
 
+- [Bessel potential spaces](bessel-potential-spaces/README.md)
+- [Integrability of negative powers of the Japanese bracket](integrability-of-negative-powers-of-the-japanese/README.md)
 - [Fourier Sobolev spaces on $\mathbb R^n$](fourier-sobolev-spaces/README.md)
 - [Gagliardo–Nirenberg inequality](gagliardo-nirenberg-inequality/README.md)
 - [Radial Sobolev embedding](radial-sobolev-embedding/README.md)
