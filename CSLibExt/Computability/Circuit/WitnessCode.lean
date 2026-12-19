@@ -110,7 +110,7 @@ private def interp {n m} (x : Fin n → Bool) (v : List Bool) : Proposition (Fin
   | .imp p q => !(interp x v p) || interp x v q
 
 /-- **Prefix extension for a fixed propositional matrix.**
-With universal row $x$, a prefix $p$ extends when some suffix completes it to exactly $m$
+With universal row $x$, a prefix $w$ extends when some suffix completes it to exactly $m$
 witness bits making the matrix true. The left atom tag reads the universal row and the right
 tag reads the existential row. No uniformity assumption on length-indexed circuits is implicit.
 
@@ -231,7 +231,7 @@ private theorem greedy {n m} (D : ℕ → Decision (Fin n ⊕ Fin m)) (p : Propo
 /-- **A single witness circuit compiled from decision stages.**
 Copy the $m$ prefix circuits in order, linking each prefix port to the already generated choice
 bit. Add one NAND gate with identical operands after each copy to negate its decision. The
-result is an ordinary acyclic NAND program on the universal input alone with $m$ output pins.
+result is a gate list over the universal inputs, with one output pin appended per stage.
 
 Source: constructive decision-to-witness step of Arora–Barak, joint 8 January 2007 draft,
 §6.2, proof of Theorem 6.13, p. 106, <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -258,7 +258,8 @@ $m(g+1)$ gates and has exactly $m$ designated outputs.
 
 Source: Arora–Barak, joint 8 January 2007 web draft, §6.2, Theorem 6.13 proof, p. 106,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The prefix decision circuits are the
-hypothesis; the witness-output circuit and its size bound are conclusions. -/
+hypothesis; the witness-output circuit and its size bound are conclusions. The explicit gate
+bound $m(g+1)$ is derived here; the source states a polynomial bound. -/
 theorem synthesis_correct {n m} (D : ℕ → Decision (Fin n ⊕ Fin m)) (p : Proposition (Fin n ⊕ Fin m))
     (hyp : DecidesZero p D) (g : ℕ) (sz : ∀ i < m, (D i).gates.length ≤ g) :
     (synthesize D).1.length ≤ m*(g+1) ∧ (synthesize D).2.length = m ∧
@@ -386,7 +387,7 @@ The draft gives a quadratic bit allowance; the exact size here is for this selec
 Parse a unary count $s$ not exceeding the supplied cap, require the remaining word to contain
 exactly $(2s+m)(2+n+s)$ selector bits, compute all $m$ output bits on the given $n$-bit input,
 and evaluate the fixed matrix. A noncanonical selector denotes its last marked column, or false
-when unmarked; this can never yield a false positive on an input with no satisfying witness.
+when unmarked.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §6.2, proof of Theorem 6.13, pp. 106–107,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -443,13 +444,14 @@ theorem checker_sound {n m} (p : Proposition (Fin n ⊕ Fin m)) (cap : ℕ)
 Assume the zero-extension queries for the fixed propositional matrix have correct decision
 circuits of at most $g$ gates per stage. Then every universal input has a satisfying witness
 iff there is one bounded circuit description accepted on every universal input. With
-$S=m(g+1)$, the description needs at most $S+1+(2S+m)(2+n+S)$ bits. Soundness of any guessed
-code requires no decision-circuit hypothesis; completeness constructs a single code for all
-inputs, not a new circuit after each input is revealed.
+$S=m(g+1)$, the description needs at most $S+1+(2S+m)(2+n+S)$ bits, and the single
+description works for all universal inputs.
 
 Source: Arora–Barak, joint 8 January 2007 web draft, §6.2, proof of Theorem 6.13, eqs. (2)–(3),
 pp. 106–107, <https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the displayed
-witness-circuit step under explicit prefix-decision assumptions, not the full class collapse. -/
+witness-circuit step under explicit prefix-decision assumptions, not the full class collapse.
+The explicit length bound is derived here for this selector format; the source allows
+$10q(n)^2$ bits. -/
 theorem quantified_interchange {n m} (p : Proposition (Fin n ⊕ Fin m))
     (D : ℕ → Decision (Fin n ⊕ Fin m)) (hyp : DecidesZero p D) (g : ℕ)
     (sz : ∀ i < m, (D i).gates.length ≤ g) :
