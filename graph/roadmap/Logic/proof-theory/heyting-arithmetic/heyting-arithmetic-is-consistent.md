@@ -12,6 +12,7 @@ The page reads the consistency of HA in Sørensen and Urzyczyn's Corollary 11.5.
 
 ## Proof depends on
 
+- [Kleene's enumeration and s-m-n theorems](../../../TheoryOfComputation/computability/kleene-normal-form-and-smn-theorem.md)
 - [Every formula provable in Heyting arithmetic is realizable](realizability-soundness/every-formula-provable-in-heyting-arithmetic-is-realizable.md)
 - [No number realizes ⊥](no-number-realizes-falsum.md)
 

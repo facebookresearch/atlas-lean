@@ -1,6 +1,6 @@
 # Every formula provable in Hilbert-style Heyting arithmetic is realizable
 
-Fix a numbering $e \mapsto \{e\}$ of the partial recursive functions satisfying [Kleene's enumeration and s-m-n theorems](../../../../TheoryOfComputation/computability/kleene-normal-form-and-smn-theorem.md), used as the numbering of [Kleene realizability](../kleene-realizability.md). Let $\varphi$ be a formula of the language of [Heyting arithmetic](../heyting-arithmetic.md). If $\mathrm{HA}_H \vdash \varphi$ in [Hilbert-style Heyting arithmetic](hilbert-style-heyting-arithmetic.md), then $\varphi$ is realizable: if $\varphi$ is closed, some natural number realizes $\varphi$; if the free variables of $\varphi$ are the distinct variables $x_1, \dots, x_k$ with $k \ge 1$, there is a total recursive function $f$ of $k$ arguments such that, for all $n_1, \dots, n_k \in \mathbb{N}$, the number $f(n_1, \dots, n_k)$ realizes the closed formula $\varphi(\underline{n_1}, \dots, \underline{n_k})$, where $\underline{n}$ is the [numeral](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) of $n$.
+Fix a numbering $(e, x_1, \dots, x_k) \mapsto \{e\}(x_1, \dots, x_k)$ ($k \ge 1$) of the partial recursive functions satisfying the enumeration and primitive recursive $S^m_n$ properties of [Kleene's enumeration and s-m-n theorems](../../../../TheoryOfComputation/computability/kleene-normal-form-and-smn-theorem.md), and interpret [Kleene realizability](../kleene-realizability-interpretation.md) using its unary ($k = 1$) application $a \mapsto \{e\}(a)$. Let $\varphi$ be a formula of the language of [Heyting arithmetic](../heyting-arithmetic.md). If $\mathrm{HA}_H \vdash \varphi$ in [Hilbert-style Heyting arithmetic](hilbert-style-heyting-arithmetic.md), then $\varphi$ is realizable (with respect to that numbering): if $\varphi$ is closed, some natural number realizes $\varphi$; if the free variables of $\varphi$ are the distinct variables $x_1, \dots, x_k$ with $k \ge 1$, there is a total recursive function $f$ of $k$ arguments such that, for all $n_1, \dots, n_k \in \mathbb{N}$, the number $f(n_1, \dots, n_k)$ realizes the closed formula $\varphi(\underline{n_1}, \dots, \underline{n_k})$, where $\underline{n}$ is the [numeral](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) of $n$.
 
 ## Remarks
 
@@ -10,7 +10,7 @@ This is the soundness theorem proved directly by induction on the length of a de
 
 - [Heyting arithmetic](../heyting-arithmetic.md)
 - [Hilbert-style Heyting arithmetic](hilbert-style-heyting-arithmetic.md)
-- [Kleene realizability](../kleene-realizability.md)
+- [Kleene realizability interpretation](../kleene-realizability-interpretation.md)
 - [Numerals](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md)
 - [Kleene's enumeration and s-m-n theorems](../../../../TheoryOfComputation/computability/kleene-normal-form-and-smn-theorem.md)
 

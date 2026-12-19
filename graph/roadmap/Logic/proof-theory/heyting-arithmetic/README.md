@@ -5,7 +5,7 @@ Intuitionistic first-order arithmetic: its definition, its disjunction and exist
 - [Heyting arithmetic](heyting-arithmetic.md)
 - [Basic properties of Heyting arithmetic](basic-properties/README.md)
 - [Kreisel's theorem on provably total functions](kreisel-s-theorem-on-provably-total-functions.md)
-- [Kleene realizability](kleene-realizability.md)
+- [Kleene realizability interpretation](kleene-realizability-interpretation.md)
 - [Soundness of Kleene realizability for Heyting arithmetic](realizability-soundness/README.md)
 - [Realizer of the axiom scheme A → B → A](realizer-of-the-first-implicational-axiom-scheme.md)
 - [Realizer of the axiom scheme (A → B → C) → (A → B) → A → C](realizer-of-the-second-implicational-axiom-scheme.md)
