@@ -11,6 +11,7 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Derivatives of pointwise superposition](derivatives-of-pointwise-superposition/README.md)
 - [Directional derivatives on Banach spaces](directional-derivatives-on-banach-spaces/README.md)
 - [Derivative of a product of functions with values in a normed algebra](derivative-of-a-product-in-a-normed-algebra.md)
+- [Derivative of the reciprocal function](derivative-of-the-reciprocal-function.md)
 - [Derivative of a function into a product of normed spaces](derivative-of-a-function-into-a-product.md)
 - [A function with a derivative at a point is continuous there](a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 
