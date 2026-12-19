@@ -21,15 +21,16 @@ open Finset
 Fix a finite nonempty family $A$ in a pseudometric space and a positive scale $e$. A packing
 at scale $s$ separates every two distinct chosen points by distance at least $s$. Write
 $M(s)$ for the largest packing size in $A$, and $L(e)$ for the largest size of an
-$e/2$-packing inside any closed $e$-ball centered in $A$. Then $M(e/2)\le M(e)L(e)$, while
-$L(e)\le M(e/2)$. Thus a large increase in global packing size between these two scales has
-a witness inside one coarse ball. In particular this applies with Hellinger distance.
+$e/2$-packing of points of $A$ inside any closed $e$-ball centered in $A$. Then
+$M(e/2)\le M(e)L(e)$, while $L(e)\le M(e/2)$. Thus a large increase in global packing size
+between these two scales has a witness inside one coarse ball.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §32.2.4, Lemma 32.13, p. 618. The lemma gives a ratio lower bound for local
 packing numbers of a statistical model in Hellinger distance. The finite pseudometric version
 with a witnessing center and the upper bound at half scale is proved here; the latter is not
-attributed to the printed upper bound.
+attributed to the printed upper bound. Unlike the source's Definition 27.1, both global packing
+numbers here use non-strict separation ($\ge$).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem local_packing_ratio {X : Type*} [PseudoMetricSpace X] [DecidableEq X]
     (A : Finset X) (an : A.Nonempty) (e : ℝ) (ep : 0 < e) :
