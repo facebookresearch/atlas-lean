@@ -15,3 +15,5 @@ proper schemes algebraize uniquely.
 - [Crystalline nature of the de Rham cohomology of abelian schemes](crystalline-nature-of-the-de-rham-cohomology-of-abelian-schemes.md)
 - [Deformations of abelian schemes](deformations-of-abelian-schemes.md)
 - [Grothendieck's existence theorem](grothendieck-existence-theorem.md)
+- [Masullo's crystalline site over a divided power base](masullo-crystalline-site.md)
+- [Masullo's crystalline comparison theorem](masullo-crystalline-comparison-theorem.md)
