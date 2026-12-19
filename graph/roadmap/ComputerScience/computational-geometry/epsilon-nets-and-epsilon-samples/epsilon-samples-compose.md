@@ -4,7 +4,7 @@ Let $(X, R)$ be a finite range space with $X$ nonempty, let $C \subseteq X$ be a
 
 ## Depends on
 
-- [ε-net and ε-sample of a range space](epsilon-net.md)
+- [ε-net of a range space](epsilon-net.md)
 
 ## Sources
 

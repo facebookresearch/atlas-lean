@@ -8,7 +8,7 @@ Then $N$ is an $\varepsilon$-net for $x$ with probability at least $1 - \varphi$
 
 ## Depends on
 
-- [ε-net and ε-sample of a range space](epsilon-net.md)
+- [ε-net of a range space](epsilon-net.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ There is a constant $c$ with the following property. Let $(x, R)$ be a finite ra
 
 ## Depends on
 
-- [ε-net and ε-sample of a range space](epsilon-net.md)
+- [ε-net of a range space](epsilon-net.md)
 
 ## Proof depends on
 
