@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
+import MathlibExt.Combinatorics.OddFunctionsFourierWeight
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -86,7 +87,8 @@ theorem antipodal_iff_odd_support (f : BoolCube n → ℝ) :
 interpret true and false as $+1$ and $-1$. Assume that complementing all input bits complements
 the output bit. If the normalized Walsh coefficient at a coordinate set $S$ is nonzero, then
 $|S|$ is odd. The coefficient is the uniform mean of the output sign times the product of the
-input signs indexed by $S$.
+input signs indexed by $S$. This is a corollary of the vanishing of even-size coefficients of
+odd real functions (by `BooleanCube.odd_fourier_weight_and_noise_stability`).
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Lemma 19.15, pp. 393–394,
@@ -95,9 +97,7 @@ theorem odd_of_bifolded_nonzero {g : BoolCube n → Bool}
     (h : ∀ x, g (fun i => !(x i)) = !(g x)) {S : Finset (Fin n)}
     (hne : boolFourierCoeff n (fun x => cubeVal (g x)) S ≠ 0) : Odd S.card := by
   rcases Nat.even_or_odd S.card with he | ho
-  · apply False.elim (hne ?_)
-    apply ((antipodal_iff_odd_support _).1 ?_) S he
-    intro x
+  · refine absurd ((odd_fourier_weight_and_noise_stability n _ fun x => ?_).1 S he) hne
     rw [h]; cases g x <;> simp
   · exact ho
 
