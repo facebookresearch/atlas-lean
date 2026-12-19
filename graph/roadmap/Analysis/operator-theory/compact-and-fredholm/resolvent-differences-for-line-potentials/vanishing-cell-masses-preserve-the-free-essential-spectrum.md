@@ -19,10 +19,13 @@ For the corresponding form sum $H_q$ and free operator $H_0=-d^2/dx^2$ on $L^2(\
 
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md): the limit in operator norm of the compact resolvent differences is compact.
 - [The trace-class ideal and its basis-independent cyclic trace](../../spectral-theory/trace-class-ideal-and-cyclic-trace.md): the compact-interior comparison in Lemma 9.35 yields a trace-class difference; this link gives compactness once trace class is established.
+- [Removing the compact interior gives a trace-class resolvent difference](removing-the-compact-interior-gives-a-trace-class-resolvent-difference.md): compares the full potential with its tail at a common point below both spectra.
+- [Vanishing cell masses give norm convergence of tail resolvents](vanishing-cell-masses-give-norm-convergence-of-tail-resolvents.md): shows that the tail resolvents converge to the free resolvent at a fixed negative point.
 
 ## Expansion
 
-Attach the compact-interior trace-class comparison and small-tail estimate at a common negative point (Lemma 9.35, pp. 251–252; (6.44)), transport to other common points (Lemma 6.21), and Weyl’s theorem (6.35)–(6.36). The one-dimensional free spectrum is given by Teschl, Theorem 7.17, p. 198.
+
+At a sufficiently negative point, the full resolvent minus the tail resolvent is trace class, and the tail resolvents converge in operator norm to the free resolvent. Thus the full-minus-free difference is compact at that point by norm closure of the compact operators. It remains to link the transport identity at other common resolvent points (Teschl, §6.4, Lemma 6.21, p. 172), Weyl’s resolvent criterion (§6.4, Theorem 6.19, (6.35)–(6.36), pp. 171–172), and the free spectrum (§7.3, Theorem 7.17, p. 198).
 
 ## Sources
 
