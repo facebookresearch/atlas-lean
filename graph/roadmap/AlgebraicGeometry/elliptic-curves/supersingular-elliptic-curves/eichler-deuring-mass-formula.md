@@ -8,14 +8,14 @@ $$
 \sum_{[E]}\frac{1}{\#\operatorname{Aut}(E)}=\frac{p-1}{24},
 $$
 
-the sum running over the isomorphism classes of [supersingular](is-supersingular.md) elliptic curves $E$ over $\bar{\mathbb{F}}_p$, and $\operatorname{Aut}(E)$ the [automorphism group](../automorphism-group-of-an-elliptic-curve.md) of $E$. Equivalently, $\sum_{[E]}2/\#\operatorname{Aut}(E)$ is the [Eichler mass](../../../NumberTheory/not-yet-classified/supersingular-jset/eichler-mass.md) of level $1$, $(p-1)\psi(1)/12=(p-1)/12$.
+the sum running over the isomorphism classes of [supersingular](is-supersingular.md) elliptic curves $E$ over $\bar{\mathbb{F}}_p$, and $\operatorname{Aut}(E)$ the [automorphism group](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md) of $E$. Equivalently, $\sum_{[E]}2/\#\operatorname{Aut}(E)$ is the [Eichler mass](../../../NumberTheory/not-yet-classified/supersingular-jset/eichler-mass.md) of level $1$, $(p-1)\psi(1)/12=(p-1)/12$.
 
 For example, for $p=2$ the only class has $j=0$ and $24$ automorphisms; for $p=3$ it has $12$, giving $1/12=2/24$; for $p=11$ the classes $j=1728$ and $j=0$ give $1/4+1/6=10/24$.
 
 ## Depends on
 
 - [Supersingular elliptic curves](is-supersingular.md)
-- [Automorphism groups of elliptic curves](../automorphism-group-of-an-elliptic-curve.md)
+- [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 - [Eichler Mass](../../../NumberTheory/not-yet-classified/supersingular-jset/eichler-mass.md)
 
 ## Proof depends on

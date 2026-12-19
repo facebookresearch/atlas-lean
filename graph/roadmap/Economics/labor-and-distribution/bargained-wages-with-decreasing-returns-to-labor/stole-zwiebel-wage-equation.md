@@ -11,7 +11,7 @@ and it satisfies the *boundary condition* $\lim_{n \to 0^+} w(n)\, n = 0$ on the
 
 ## Remarks
 
-The source's claims beyond the statement above. “Stole and Zwiebel present a game where the bargained wage is the same as the outcome of simple Nash bargaining over the marginal surplus.” — Elsby and Michaels, §I.B, paragraph beginning “To take this into account” (Edinburgh accepted manuscript).
+The source's claims beyond the statement above. Elsby and Michaels, §I.B, paragraph beginning “To take this into account” (Edinburgh accepted manuscript): in Stole and Zwiebel's game the bargained wage coincides with the outcome of a simple Nash bargain over the worker's marginal surplus.
 
 ## Sources
 - M. W. L. Elsby and R. Michaels, "Marginal jobs, heterogeneous firms, and unemployment flows", *American Economic Journal: Macroeconomics* 5(1):1–48, 2013, <https://doi.org/10.1257/mac.5.1.1> (version read: the peer-reviewed version in the University of Edinburgh repository, <https://www.pure.ed.ac.uk/ws/portalfiles/portal/8518753/ELSBY_2013_Marginal_jobs_heterogeneous_firms_and_unemployment_flows.pdf>): Section I (the firm's problem and Stole–Zwiebel bargaining), equation (9) and footnote 16 (the boundary condition). The source derives equation (9) from the bargaining problem in its Proposition 1, under its Assumption 1 on the class of wage bargains and using its Proposition 2, whose proof is in an online appendix; that derivation is not stated here.

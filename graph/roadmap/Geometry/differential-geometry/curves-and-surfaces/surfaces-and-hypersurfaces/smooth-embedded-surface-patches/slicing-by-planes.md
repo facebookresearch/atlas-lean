@@ -17,7 +17,7 @@ For a smooth boundaryless surface in three-space and a fixed unit direction, alm
 ## Proof depends on
 
 - [Sard's theorem for maps into Euclidean space](../../../differentiable-manifolds/differential-topology/sard-s-theorem/sard-theorem.md)
-- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

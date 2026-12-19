@@ -34,8 +34,8 @@ of the page on the stability of the monomorphic states.
 The two inequalities are the conditions (7a) and (7b) of Kidwell, Clegg, Stewart and Prout (p. 178) for the
 instability of the trivial equilibria under their parametrization $w_{f2} = 1 - h_fs_f$, $w_{m2} = 1 - h_ms_m$,
 with $h_m = h_f = \frac12$; they state the same conditions whenever $h_m + h_f = 1$ (p. 180). For weak selection
-"the selection intensities must be of approximately the same magnitude in the sexes" (abstract), and
-"e.g., $s_m, s_f < 0.3$ can maintain variability only if the selection intensities are approximately equal"
+the two sexes need selection intensities of roughly equal size (abstract); for example, with $s_m, s_f < 0.3$
+variability is maintained only when the two selection intensities nearly coincide
 (pp. 174–175). The source takes $s_m, s_f \in (0, 1)$ (p. 173) but also treats $s = 1$, an allele lethal in one
 sex (pp. 173, 175); the statement excludes it. Kidwell, Clegg, Stewart and Prout note that under opposing additive
 selection the polymorphic equilibria are always stable (p. 175).

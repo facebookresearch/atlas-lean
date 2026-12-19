@@ -21,6 +21,7 @@
 - [Is Path Connected closed Annulus](is-path-connected-closed-annulus.md)
 - [Maximum principle on annuli](le-of-le-on-annulus-spheres.md)
 - [Maximum principle with boundary limits](le-zero-of-forall-nhds-within-sphere.md)
+- [Boundary maximum principle for subharmonic functions](subharmonic-boundary-maximum-principle.md)
 - [Sub-mean-value inequality, integral form](le-interval-integral.md)
 - [Continuous subharmonic functions on the plane are subharmonic in the coordinate sense](upper-semicontinuous-and-le-interval-int.md)
 - [Subharmonic functions on the plane](is-subharmonic.md)

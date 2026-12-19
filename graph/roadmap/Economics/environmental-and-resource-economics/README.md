@@ -19,3 +19,8 @@ Mathematical models of natural resources and the environment: optimal extraction
 - [Growth and natural resources](growth-and-resources/README.md)
 - [Bibliography: mathematical environmental and resource economics, 2001–2026](bibliography-2001-2026-environment.md)
 - [Drift, paths and welfare in a shallow lake specification](shallow-lake-model.md)
+- [Global social cost of carbon](global-social-cost-of-carbon.md)
+- [Aggregate surplus of emissions](surplus.md)
+- [Net benefit of a country](net-benefit.md)
+- [Emissions game](emissions-game.md)
+- [Emissions demand](emissions-demand.md)

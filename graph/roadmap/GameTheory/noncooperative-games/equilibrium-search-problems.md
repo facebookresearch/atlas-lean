@@ -11,7 +11,7 @@ statements in a search-problem class are made for their restrictions to candidat
 
 ## Depends on
 
-- [Explicit encoding and size of finite games](explicit-encoding-and-size-of-finite-games.md)
+- [Explicit encoding and size of finite games](explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
 - [Expected payoff of a mixed profile](nash-s-theorem/expected-payoff.md)
 - [Mixed Nash equilibrium](nash-s-theorem/is-mixed-nash.md)
 - [Exact potential of a finite game](potential-games/is-exact-potential-2.md)
