@@ -19,11 +19,13 @@ namespace BooleanCube
 open Finset Real
 open scoped BigOperators
 
-/-- **Mixing translations loses exactly their average divergence from the output density.**
-For a strictly positive cube density $f$ and a shift density $p$, write $h=p*f$ and
-$E(u)=\mathbb E[u\log u]$. Then $E(f)-E(h)$ is the average, under $p$, of the relative
-entropy from each translated $f$ to $h$. The loss is nonnegative and is zero precisely
-when each positive-weight translate equals $h$. For strictly positive $p$ this forces $f=1$.
+/-- **Mixing translations loses exactly the average divergence of the translates relative to
+the output density.** For a strictly positive cube density $f$ and a shift density $p$
+(nonnegative with mean $1$), write $h=p*f$ and $E(u)=\mathbb E[u\log u]$. Then $E(f)-E(h)$ is
+the average, under $p$, of $D(f_y\,\|\,h)=\mathbb E_x[f(x\circ y)\log(f(x\circ y)/h(x))]$, the
+relative entropy of the translate $f_y=f(\cdot\circ y)$ with respect to $h$. The loss is
+nonnegative and is zero precisely when each positive-weight translate equals $h$. For strictly
+positive $p$ the loss is zero exactly when $f=1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 1.26, p. 30, identifies independent addition with density
