@@ -17,7 +17,7 @@ $$
 ## Depends on
 
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

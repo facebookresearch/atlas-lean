@@ -6,6 +6,7 @@ If a node offers $\beta$ as a [strict service curve](strict-service-curves.md) t
 
 - [Strict service curves](strict-service-curves.md)
 - [Service curves](../service-curves.md)
+- [Cumulative flows, backlog and virtual delay](../cumulative-flows-backlog-and-virtual-delay.md)
 
 ## Sources
 
