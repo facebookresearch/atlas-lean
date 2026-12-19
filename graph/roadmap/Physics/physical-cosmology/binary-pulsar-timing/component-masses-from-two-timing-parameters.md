@@ -10,8 +10,8 @@ Fix $P_b>0$, $T_\odot>0$ and $0<e<1$. Suppose $\Omega,\gamma$ are compatible wit
 
 ## Proof depends on
 
-- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-mul.md)
-- [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md)
+- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md)
+- [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-pos-of-pos.md)
 
 ## Sources
 

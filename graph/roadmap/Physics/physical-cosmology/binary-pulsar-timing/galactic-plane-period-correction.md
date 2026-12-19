@@ -18,7 +18,7 @@ The speeds are those of the rotation curve, not measured speeds of the binary an
 
 - [Line-of-sight contribution from Galactic acceleration](galactic-acceleration-contribution.md)
 - [Radial motion of a binary relative to the Solar System](binary-barycenter-line-of-sight.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

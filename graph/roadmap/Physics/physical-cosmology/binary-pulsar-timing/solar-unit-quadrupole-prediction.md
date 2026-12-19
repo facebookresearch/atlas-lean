@@ -17,7 +17,7 @@ $$
 - [Solar time unit in binary pulsar timing](solar-time-in-pulsar-timing.md)
 - [Orbital decay of an eccentric binary by gravitational radiation](orbital-decay-of-an-eccentric-binary.md)
 - [Gravitational radiation from an eccentric Keplerian binary](eccentric-binary-gravitational-radiation.md)
-- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Sources
 

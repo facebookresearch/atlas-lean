@@ -12,14 +12,14 @@ $$
 - [Einstein delay amplitude in binary pulsar timing](binary-einstein-delay.md)
 - [Dimensionless timing parameters for eliminating the masses](dimensionless-pulsar-timing-parameters.md)
 - [Quadrupole period derivative in solar mass units](solar-unit-quadrupole-prediction.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Determining both component masses from two timing parameters](component-masses-from-two-timing-parameters.md)
-- [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/mul-rpow.md)
-- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-mul.md)
-- [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md)
+- [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/mul-rpow.md)
+- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md)
+- [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-pos-of-pos.md)
 
 ## Sources
 

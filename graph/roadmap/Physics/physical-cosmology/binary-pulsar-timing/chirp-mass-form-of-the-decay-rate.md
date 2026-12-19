@@ -17,8 +17,8 @@ where $f$ is the Peters–Mathews eccentricity enhancement.
 ## Proof depends on
 
 - [Chirp Mass eq component](../binary-black-hole-coalescence/chirp-mass-eq-component.md)
-- [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/mul-rpow.md)
-- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-mul.md)
+- [Real power of a product](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/mul-rpow.md)
+- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md)
 
 ## Sources
 

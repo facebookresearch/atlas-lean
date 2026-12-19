@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Solar time unit in binary pulsar timing](solar-time-in-pulsar-timing.md)
-- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Sources
 
