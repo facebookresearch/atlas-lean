@@ -36,7 +36,7 @@ open CategoryTheory CategoryTheory.Limits
 namespace CategoryTheory.SmallObject.CoherentRetracts
 
 variable {C : Type u} [Category.{v} C] {J : Type w}
-  [LinearOrder J] [OrderBot J] [SuccOrder J]
+  [PartialOrder J] [OrderBot J] [SuccOrder J]
   (P : MorphismProperty C) (F : J ⥤ C)
 
 /-- A complete original-index prefix state, including both natural maps,
