@@ -35,7 +35,7 @@ concurrency:
 jobs:
   preflight:
     name: repository integrity
-    # Pull requests skip this job, `graph`, `build` and source-diagnostics.yml's job (a skipped
+    # Pull requests skip this job, `graph` and `build` (a skipped
     # required check counts as passed); merge groups, pushes to main and manual dispatches run them.
     if: github.event_name != 'pull_request'
     # Merge groups run this job, `graph` and `build` on the standard runner, as
