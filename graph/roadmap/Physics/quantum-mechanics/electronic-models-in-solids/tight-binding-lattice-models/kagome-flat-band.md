@@ -37,7 +37,9 @@ Research level. A half-filled flat band of this kind is the design target of kag
 
 ## Proof depends on
 
-None.
+
+- [Kagome plaquette span on a torus](kagome-plaquette-span-on-a-torus.md)
+- [Kagome winding-loop eigenstates](kagome-winding-loop-eigenstates.md)
 
 ## Expansion
 
@@ -50,6 +52,8 @@ $\lambda^3 - (1 + 2p)\lambda - 2p = (\lambda + 1)(\lambda^2 - \lambda - 2p)$ wit
 $-2t$ and using $1 + 8p = 3 + 2\Lambda$ gives the three bands. At $q = 0$, $\Lambda = 3$ and $\epsilon_-(0) = 2t$. The
 operator-level statement needs the Fourier unitary reducing a finite-range periodic hopping operator on
 $\ell^2(\Lambda;\mathbb{C}^3)$ to multiplication by its periodic Bloch matrix, a prerequisite not yet in the graph.
+
+On a finite periodic torus with $N$ unit cells, the [plaquette states](kagome-plaquette-span-on-a-torus.md) span an $(N-1)$-dimensional subspace at energy $2t$ and have zero translation average. The [winding-loop states](kagome-winding-loop-eigenstates.md) instead give two independent zero-momentum eigenvectors at that energy, accounting for the touching in real space (Bergman, Wu and Balents, §II.C, pp. 3–4). The remaining prerequisite for the infinite-lattice statement is a proof that the lattice Fourier transform unitarily takes the hopping operator on $\ell^2(\Lambda;\mathbb{C}^3)$ to multiplication by its periodic Bloch matrix.
 
 ## Sources
 
