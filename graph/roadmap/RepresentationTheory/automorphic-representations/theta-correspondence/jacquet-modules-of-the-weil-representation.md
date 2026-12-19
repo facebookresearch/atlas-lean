@@ -55,10 +55,13 @@ twisted see-saw identity, for the invariant distribution theorem with the cases 
 MVW involution, for Bernstein's second adjointness and for Mínguez's rank filtration, each with a precise
 statement and the sources below.
 
+The [filtration of the doubled degenerate principal series](filtration-of-the-doubled-degenerate-principal-series.md) gives the graded pieces on restriction to the two unitary factors.
+
 ## Depends on
 
 - [Splitting characters and the Weil representation of unitary dual pairs](weil-representation-of-unitary-dual-pairs.md), for the local Weil representation
 - [Parabolic induction and Jacquet functors](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md), for Jacquet modules and induced representations
+- [Filtration of the doubled degenerate principal series](filtration-of-the-doubled-degenerate-principal-series.md), for the graded pieces on restriction to the two unitary factors
 
 ## Proof depends on
 
