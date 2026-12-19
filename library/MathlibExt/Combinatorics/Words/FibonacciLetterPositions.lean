@@ -177,4 +177,24 @@ public theorem fibonacciWord_letterPosition_diff :
       change (↑(start false n + n + 1) : ℤ) - ↑(start false n + 0) = ↑(n + 1)
       omega
 
+/-- **Both letters occur infinitely often in the Fibonacci word.** -/
+public theorem bothLettersInfinite_fibonacciWord : BothLettersInfinite (fun i => !fibInf i) := by
+  obtain ⟨ha, hb, _⟩ := fibonacciWord_letterPosition_diff
+  refine bothLettersInfinite_iff.mpr fun b => ?_
+  by_contra! h
+  have hf : (Set.ofPred fun i => (!fibInf i) = b).Finite := h
+  let n := hf.toFinset.card + 1
+  have hzero : letterPosition (fun i => !fibInf i) b (n + 1) = 0 := by
+    rw [letterPosition_succ, Nat.nth_of_card_le hf (by dsimp [n]; omega)]
+  have hn : 1 ≤ n := by dsimp [n]; omega
+  cases b
+  · have hh := hb n hn
+    change letterPosition (fun i => !fibInf i) false (n + 1) - _ = _ at hh
+    rw [hzero] at hh
+    split at hh <;> omega
+  · have hh := ha n hn
+    change letterPosition (fun i => !fibInf i) true (n + 1) - _ = _ at hh
+    rw [hzero] at hh
+    split at hh <;> omega
+
 end MetaMathlibExt
