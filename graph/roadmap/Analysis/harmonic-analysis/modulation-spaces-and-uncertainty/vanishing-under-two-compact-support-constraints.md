@@ -8,10 +8,10 @@ Let $n\ge1$ and $f\in L^2(\mathbb R^n;\mathbb C)$. If there are compact sets $A,
 - [Subspace with prescribed compact spatial and Fourier supports](simultaneous-spatial-and-frequency-support-constraints.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Linearly independent small translates of a compactly supported function](independent-small-translates-of-a-compactly-supported-function.md)
 
 ## Proof depends on
 
+- [Linearly independent small translates of a compactly supported function](independent-small-translates-of-a-compactly-supported-function.md): the nonzero case gives an infinite independent family in the common support subspace.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): one closed ball contains the spatial supports of the translated functions.
 - [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md): the compactly supported functions are integrable.
 - [$L^2$ Fourier transforms as limits of integrals over balls](../time-frequency-representations/l2-fourier-transforms-as-limits-of-integrals-over-balls.md): the integrals stabilize once the ball contains the spatial support.
