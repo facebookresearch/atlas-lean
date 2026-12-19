@@ -65,9 +65,10 @@ public theorem updates [DecidableEq I] {R : Type*} [CommRing R] (h : I → B) (s
   · simp [sketch, mul_add, sum_add_distrib]
   · simp [sketch, mul_ite]
 
-/-- **Finite weighted expectation.** The weight function is a probability law when
-nonnegative with sum one. Using separate expectations for bucket and sign seeds below
-means their joint distribution is the product law.
+/-- **Finite weighted expectation.** For real weights $p$ and a real function $f$ on a finite
+type, the value is the weighted sum $\sum_s p(s)f(s)$. It is the expectation of $f$ when $p$ is
+nonnegative with sum one; then nesting one such sum over bucket seeds and one over sign seeds,
+as below, is the expectation under the product law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6, p. 76, asks about expectation over sign hashes. Here finite real weights
@@ -82,7 +83,7 @@ ensures normalization. This requires no higher independence.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6, p. 76, prescribes four-wise signs. Here their finite marginals are made
 explicit for the shared-sketch calculation. -/
-public def FourWise (p : S → ℝ) (s : S → I → Bool) : Prop := (∀ z, 0 ≤ p z) ∧
+@[expose] public def FourWise (p : S → ℝ) (s : S → I → Bool) : Prop := (∀ z, 0 ≤ p z) ∧
   ∀ (T : Finset I), T.card ≤ 4 → ∀ a : T → Bool,
     ∑ z ∈ univ.filter (fun z ↦ (fun i : T ↦ s z i) = a), p z = 1 / 2 ^ T.card
 
@@ -207,9 +208,11 @@ public theorem unbiased [LinearOrder I] {p : S → ℝ} {s : S → I → Bool} (
     rw [centered hp (ne_of_lt (mem_filter.mp he).2), mul_zero]
   simpa only [mean, mul_sub, sum_sub_distrib, ← sum_mul, norm, one_mul, sub_eq_zero] using herr
 
-/-- **Unconditional mean with a shared random bucket map.** If the bucket seed weights sum
-to one and the independent sign seed is four-wise fair, any two finite real vectors have
-expected sketch inner product equal to their dot product. No bucket balance is required.
+/-- **Mean with a shared random bucket map.** Let the sign seed weights $p$ be four-wise fair
+and let the bucket seed weights $q$ be real numbers with sum one, not necessarily nonnegative.
+For any two real vectors $x,y$ on the finite ordered key set, the $q$-weighted sum over bucket
+seeds of the $p$-expectation of their sketch inner product equals $\sum_i x_iy_i$. When $q$ is
+also nonnegative, this is the expected estimate under the product of the two laws.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6(1), p. 76, asks for scalar unbiasedness. Here independent bucket randomization
@@ -219,12 +222,17 @@ public theorem joint_mean [LinearOrder I] {p : S → ℝ} {s : S → I → Bool}
     mean q (fun b ↦ mean p (fun z ↦ gram (h b) (s z) x y)) = ∑ i, x i * y i := by
   simp_rw [unbiased hp]; simp only [mean, ← sum_mul, hq, one_mul]
 
-/-- **Exact covariance of two queries on one random sketch.** For finite ordered keys and
-finite buckets, take a four-wise fair sign law and an independent bucket seed law $q$.
-Let $c_{ij}$ be the bucket collision probability for keys $i<j$. For any four real vectors
-$x,y,u,v$, the covariance is the sum of $c_{ij}(x_i y_j+x_j y_i)(u_i v_j+u_j v_i)$.
-No independence between different pairs' bucket collisions is assumed. Pairwise uniform
-bucket values suffice to make each $c_{ij}$ the reciprocal of the bucket count.
+/-- **Weighted covariance identity for two queries on one sketch.** For finite ordered keys
+and finite buckets, let the sign seed weights $p$ be four-wise fair and let $q$ be arbitrary
+real weights on the bucket seeds. For keys $i<j$ let $c_{ij}$ be the total $q$-weight of the
+bucket seeds under which $i$ and $j$ share a bucket, and write $\mathrm{gram}(x,y)$ for the
+sketch inner product of $x$ and $y$. For any four real vectors $x,y,u,v$, the
+$q$-weighted sum over bucket seeds of the $p$-expectation of
+$(\mathrm{gram}(x,y)-\sum_k x_ky_k)(\mathrm{gram}(u,v)-\sum_k u_kv_k)$ equals
+$\sum_{i<j}c_{ij}(x_iy_j+x_jy_i)(u_iv_j+u_jv_i)$. When $q$ is nonnegative with sum one, the left
+side is the covariance of the two estimates under the product law and $c_{ij}$ is the collision
+probability of $i$ and $j$. Nothing is assumed about how collisions of different pairs
+relate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6(1)–(2), p. 76, asks about a scalar second moment and variance bound. The exact
@@ -242,10 +250,11 @@ public theorem covariance [LinearOrder I] {p : S → ℝ} {s : S → I → Bool}
   simp_rw [he, avg_scale]; unfold col coeff; ring
 
 omit [Fintype I] in
-/-- **Pairwise uniform buckets suffice.** For two fixed distinct keys and a nonempty
-finite bucket alphabet of size $m$, if each ordered pair of their bucket values has mass
-$1/m^2$, the collision probability in the covariance formula is $1/m$. Nothing is assumed
-about the bucket values at any third or fourth key.
+/-- **Pairwise uniform buckets give collision weight $1/m$.** Let $q$ be real weights on the
+bucket seeds, let $i,j$ be two keys and let the bucket alphabet be nonempty and finite of size
+$m$. If, for every ordered pair of bucket values $(b,c)$, the seeds with $h(i)=b$ and $h(j)=c$
+have total $q$-weight $1/m^2$, then the seeds with $h(i)=h(j)$ have total $q$-weight $1/m$.
+Nothing is assumed about the bucket values at any other key.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6, p. 76, uses random signs without buckets. The bucket hypothesis here is
@@ -259,11 +268,16 @@ public theorem uniform_collision [Nonempty B] (q : H → ℝ) (h : H → I → B
     simp [ite_and, eq_comm]
   simp_rw [split, avg_sum, hu]; simp [div_eq_mul_inv]; field_simp
 
-/-- **Expected squared Frobenius error of a whole Gram matrix.** Sketch a finite family
-of real vectors using one bucket assignment and one four-wise sign seed for *all* entries.
-At coordinates $i<j$, let $c$ be their collision probability and $X_i,X_j$ the two columns
-of the data matrix. The contribution to total expected squared error is exactly
-$2c(\|X_i\|^2\|X_j\|^2+\langle X_i,X_j\rangle^2)$. Entries need not be independent.
+/-- **Weighted squared Frobenius error of a whole Gram matrix.** Sketch a finite family of
+real vectors $X_r$ with one bucket map and one sign seed for all entries, where the sign seed
+weights $p$ are four-wise fair and the bucket seed weights $q$ are arbitrary reals. For keys
+$i<j$ let $c_{ij}$ be the total $q$-weight of the bucket seeds under which $i$ and $j$ share a
+bucket, and let $X_{\cdot i}=(X_r(i))_r$ be the column at $i$. Then the $q$-weighted sum over
+bucket seeds of the $p$-expectation of $\sum_{r,t}(\mathrm{gram}(X_r,X_t)-\sum_k X_r(k)X_t(k))^2$
+equals
+$\sum_{i<j}2c_{ij}(\|X_{\cdot i}\|^2\|X_{\cdot j}\|^2+\langle X_{\cdot i},X_{\cdot j}\rangle^2)$.
+When $q$ is nonnegative with sum one, the left side is the expected squared Frobenius error
+and $c_{ij}$ is the collision probability of $i$ and $j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6(2), p. 76, asks for a scalar variance bound. The Gram matrix formula here
@@ -289,11 +303,14 @@ public theorem frobenius [LinearOrder I] {J : Type*} [Fintype J] {p : S → ℝ}
   simp_rw [expand, ← mul_sum (a := c), sum_add_distrib, ← mul_sum (a := (2 : ℝ))]
   simp only [sep]; dsimp [c, A, B]; ring
 
-/-- **One simultaneous error guarantee.** Sketch all rows of a finite real data matrix
-with shared buckets and signs. For any positive tolerance, its square times the probability
-that *some* Gram entry errs by at least that tolerance is bounded by the expected squared
-Frobenius error. With four-wise signs the preceding theorem evaluates the latter exactly.
-The pointwise implication used here needs only nonnegative seed weights.
+/-- **One simultaneous error bound.** Sketch all rows $X_r$ of a finite real data matrix with
+shared buckets and signs, and let $p$ (sign seeds) and $q$ (bucket seeds) be nonnegative real
+weights, not necessarily summing to one. For every $\varepsilon>0$, $\varepsilon^2$ times the
+total weight of the seed pairs for which some Gram entry errs by at least $\varepsilon$ in
+absolute value is at most the weighted sum of the squared Frobenius errors
+$\sum_{r,t}(\mathrm{gram}(X_r,X_t)-\sum_k X_r(k)X_t(k))^2$. When $p$ and $q$ also sum to one,
+this bounds $\varepsilon^2$ times the probability, under the product law, that some entry errs
+by at least $\varepsilon$ by the expected squared Frobenius error.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.6(3), p. 76, asks for accuracy of a scalar estimate. This simultaneous
