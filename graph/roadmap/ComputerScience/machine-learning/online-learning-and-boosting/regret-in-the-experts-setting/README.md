@@ -5,7 +5,6 @@
 - [Block learner: running a full-information algorithm on block-averaged losses](block-full-information-learner.md)
 - [Deterministic experts algorithms suffer loss T while the best expert has floor(T/N)](deterministic-experts-lower-bound.md)
 - [No online algorithm competes with the best action sequence](dynamic-regret-lower-bound.md)
-- [Dynamic comparators](dynamic-comparators/README.md)
 - [Greedy (follow-the-leader) loss bound with N experts](greedy-follow-the-leader-loss-bound.md)
 - [Multiplicative weights (polynomial weights) algorithm](polynomial-weights-algorithm.md)
 - [Randomized greedy loss bound $\ln N + (1 + \ln N) L_{\min}$](randomized-greedy-logarithmic-loss-bound.md)
