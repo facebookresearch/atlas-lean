@@ -30,7 +30,7 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Expansion
 
-The table is Table 12.1 of the source, as printed. The text of Section 12.1 gives the flower-color counts, the ratio 3.15 and the reciprocal-cross remark.
+Table 12.1 supplies the counts, and the surrounding text describes the reciprocal flower-color crosses. The [empirical frequency of an F2 pea trait](empirical-frequency-of-an-f2-pea-trait.md) explains how to turn a row's counts into a fraction of observed offspring. The remaining step is to derive the theoretical 3:1 phenotype ratio from the [Mendelian offspring law at one locus](mendel-law.md), making explicit which allele counts give the dominant phenotype.
 
 ## Sources
 

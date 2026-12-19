@@ -23,3 +23,4 @@
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [Empirical frequency of an F2 pea trait](empirical-frequency-of-an-f2-pea-trait.md)
