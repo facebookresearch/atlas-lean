@@ -21,6 +21,13 @@ Consequently, any initialization inside the local basin $d_\sim(z_0, x_0) \le \v
 
 - [Gerchberg–Saxton alternating projections and error-reduction monotonicity](gerchberg-saxton-alternating-projections.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
+- [Scalar phase perturbation bound](scalar-phase-perturbation-bound.md)
+- [Gaussian measurement mass on large-perturbation coordinates](gaussian-measurement-mass-on-large-perturbation-coordinates.md)
+- [Phase-aligned imaginary part on the orthogonal Gaussian sensing range](phase-aligned-imaginary-part-on-orthogonal-gaussian-sensing-range.md)
+
+## Expansion
+
+The scalar phase perturbation bound splits the error in the magnitude projection into two terms. The large-perturbation coordinate estimate controls the exceptional coordinates, and the phase-aligned imaginary-part estimate controls the other term on sensing-range vectors orthogonal to the target measurements (Waldspurger, [arXiv:1609.03088v1](https://arxiv.org/pdf/1609.03088v1), §3.1, equation (8) and Lemmas 3.2–3.4). The proof still needs the Gaussian singular-value bound (Proposition 3.5) and the argument that uses it to transfer those estimates through the pseudoinverse to a uniform signal-space contraction (equations (9)–(12) and the conclusion of Theorem 3.1).
 
 ## Sources
 
