@@ -17,7 +17,7 @@ The original integral does not require excluding either axis or the diagonal $k=
 
 ## Proof depends on
 
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): the measurable kernel has modulus bounded by the unit-square indicator, so the planar product integral equals its iterated integral. At each $0\le x\le1$ the vertical section is $[0,1-x]$.
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): the measurable kernel has modulus bounded by the unit-square indicator, so the planar product integral equals its iterated integral. At each $0\le x\le1$ the vertical section is $[0,1-x]$.
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): for $\ell\ne0$, evaluate the antiderivative $e^{-i\ell y}/(-i\ell)$ between $0$ and $1-x$, then factor the two terms in the outer integral.
 
 ## Related topics

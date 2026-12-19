@@ -22,7 +22,7 @@ The gradient is taken weakly in the three coordinates of electron $j$ only. Both
 - [One-electron lower bound on the form domain](hydrogenic-form-lower-bound.md)
 - [The zero-boundary Sobolev space on Euclidean space](../../../Analysis/function-spaces/sobolev-embedding-theorem/zero-extension-and-interior-approximation/zero-boundary-sobolev-space-on-all-of-euclidean-space.md): with $p=2$, applied to the real and imaginary parts.
 - [Inverse-square Hardy bound in three dimensions](hardy-bound-in-three-dimensions.md)
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources

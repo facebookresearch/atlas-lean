@@ -20,7 +20,7 @@ Fix a real $\beta>1$. Multiplying by $\beta$ and dropping the integer part gives
 ## Proof depends on
 
 - [Entropy from a finite forward generator](../../ergodic-theory/kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
-- [Time averages for an ergodic law](../../ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Time averages for an ergodic law](../../ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 
 ## Sources
 

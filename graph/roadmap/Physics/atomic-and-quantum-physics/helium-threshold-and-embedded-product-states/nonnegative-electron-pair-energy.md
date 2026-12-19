@@ -18,7 +18,7 @@ The maximal domain consists of the square-integrable functions whose product wit
 
 - [Orthogonal coordinate split for two Coulomb particles](../free-center-of-mass-and-coulomb-spectrum/orthogonal-coordinate-split-for-two-coulomb-particles.md): for the relative coordinate $y_2=(x_2-x_1)/\sqrt{2}$.
 - [Inverse-square Hardy bound in three dimensions](hardy-bound-in-three-dimensions.md): on the $y_2$ slices with unit coupling, independently of $\eta$.
-- [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): for squared slice norms with bounded truncations of the multiplier.
+- [Product integral as an iterated integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md): for squared slice norms with bounded truncations of the multiplier.
 - [Fatou's lemma](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md): for removal of the truncations.
 - [The zero-boundary Sobolev space on Euclidean space](../../../Analysis/function-spaces/sobolev-embedding-theorem/zero-extension-and-interior-approximation/zero-boundary-sobolev-space-on-all-of-euclidean-space.md): with $p=2$ in dimension six, applied to the real and imaginary parts.
 - [Hölder’s inequality for nonnegative functions](../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): Cauchy–Schwarz with $p=q=2$ for $|\Psi|$ and $|\Psi|/|x_1-x_2|$.
