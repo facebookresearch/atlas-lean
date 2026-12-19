@@ -256,16 +256,17 @@ $G_r=(r+1)K_{r+1}/t$ has mean zero and a finite second moment. Its mean-square r
 the expectation of $(r+1)((r+1)K_{r+1}+(r+2)K_{r+2})/t^2$ and is at most $(r+1)/t$.
 
 Sources:
-- I. J. Good, [*The population frequencies of species and the estimation of population
-  parameters*, §1, (6) and (9)](https://doi.org/10.1093/biomet/40.3-4.237), credits A. M. Turing
-  for the classical frequency estimator with a fixed sample size.
-- A. Ben-Hamou, S. Boucheron and M. I. Ohannessian, [§5.2, after (5.2), and §5.2.1, (5.3),
-  pp. 21–22](https://arxiv.org/pdf/1412.8652v3#page=21), state Poisson unbiasedness for all
+- [I. J. Good, *The population frequencies of species and the estimation of population
+  parameters* (§1, (6) and (9))][good1953population] credits A. M. Turing for the classical
+  frequency estimator with a fixed sample size.
+- [A. Ben-Hamou, S. Boucheron and M. I. Ohannessian, *Concentration inequalities in the infinite
+  urn scheme for occupancy counts and the missing mass, with applications* (§5.2, after (5.2),
+  and §5.2.1, (5.3), pp. 21–22)][benhamou2014concentration] state Poisson unbiasedness for all
   frequencies and the exact error variance for $r=0$.
-- J. Chang, M. Grabchak and J. Zhang, [§3, (2) and the display after it, p. 5](https://arxiv.org/pdf/2503.14313v2#page=5),
-  give the same count statistic for the fixed-sample asymptotic variance, citing Chang and
-  Grabchak. Its exact mean-risk interpretation at positive frequencies under Poisson sampling
-  and the bound at known exposure are derived here. -/
+- [J. Chang, M. Grabchak and J. Zhang, arXiv:2503.14313v2 (§3, (2) and the display after it,
+  p. 5)][chang2025arxiv250314313] give the same count statistic for the fixed-sample asymptotic
+  variance, citing Chang and Grabchak. Its exact mean-risk interpretation at positive
+  frequencies under Poisson sampling and the bound at known exposure are derived here. -/
 public theorem poissonized_frequency_risk {p : ℕ → ℝ≥0} (hp : HasSum (fun j ↦ (p j : ℝ)) 1)
     (ht : 0 < t) (hC : ∀ j, HasLaw (C j) (poissonMeasure (t * p j)) P) (hi : iIndepFun C P)
     (r : ℕ) :
@@ -306,9 +307,9 @@ vector on a countable alphabet. The mean squared difference between the singleto
 $K_1/t$ and the unseen mass $\sum_{C_j=0}p_j$ is
 $t^{-1}\sum_j p_j(1+tp_j)e^{-tp_j}$.
 
-Source: A. Ben-Hamou, S. Boucheron and M. I. Ohannessian, *Concentration inequalities in the
-infinite urn scheme for occupancy counts and the missing mass, with applications*,
-[§1, expected occupancy counts, p. 3, and §5.2.1, (5.3), p. 22](https://arxiv.org/pdf/1412.8652#page=22).
+Source: [A. Ben-Hamou, S. Boucheron and M. I. Ohannessian, *Concentration inequalities in the
+infinite urn scheme for occupancy counts and the missing mass, with applications* (§1, expected
+occupancy counts, p. 3, and §5.2.1, (5.3), p. 22)][benhamou2014concentration].
 The displayed probability-vector expression combines those two identities. -/
 public theorem poissonized_missing_mass_risk {p : ℕ → ℝ≥0} (hp : HasSum (fun j ↦ (p j : ℝ)) 1)
     (ht : 0 < t) (hC : ∀ j, HasLaw (C j) (poissonMeasure (t * p j)) P) (hi : iIndepFun C P) :
