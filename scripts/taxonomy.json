@@ -32120,7 +32120,6 @@
   "WantedExt/Complexity/NPComplete/MaxCutSplitGraphsWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Maximum cut on restricted graph classes"},
   "WantedExt/Complexity/NPComplete/MaxCutUnitDiskGraphsWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Maximum cut on restricted graph classes"},
   "WantedExt/Complexity/NPComplete/MaxCutWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Maximum cut"},
-  "WantedExt/Complexity/NPComplete/MaxDirectedCutWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Multiway, matching and connected cuts"},
   "WantedExt/Complexity/NPComplete/MaxKCutWanted": {"to": "TheoryOfComputation/np-completeness/graph-coloring-and-partitioning", "title": "Maximum k-cut"},
   "WantedExt/Complexity/NPComplete/MaxNTimesCoverageWanted": {"to": "TheoryOfComputation/np-completeness/set-systems-and-location/covering-packing-and-exact-cover-of-set-systems", "title": "Maximum n-times coverage"},
   "WantedExt/Complexity/NPComplete/MaxSatWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology", "title": "Maximum satisfiability"},
