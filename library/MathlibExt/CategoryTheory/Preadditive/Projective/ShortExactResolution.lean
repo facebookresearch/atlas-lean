@@ -1,0 +1,58 @@
+module
+
+public import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
+public import MathlibExt.Algebra.Homology.HomologySequenceMiddle
+
+public section
+
+universe u v
+
+open CategoryTheory CategoryTheory.Limits
+open HomologicalComplex
+
+namespace CategoryTheory.ShortComplex
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+variable (S : ShortComplex (ChainComplex C ℕ)) (T : ShortComplex C)
+  (hS : S.ShortExact) (hT : T.ShortExact)
+  (φ : S ⟶ T.map (ChainComplex.single₀ C))
+  (h₁ : ∀ q : ℕ, Projective (S.X₁.X q))
+  (h₃ : ∀ q : ℕ, Projective (S.X₃.X q))
+  (hπ₁ : QuasiIso φ.τ₁) (hπ₃ : QuasiIso φ.τ₃)
+
+/-- Construct the middle projective resolution in an augmented short-exact
+diagram of nonnegative chain complexes. The outer terms are projective and the
+two outer augmentations are quasi-isomorphisms. Degreewise splitting gives
+projective middle terms, and the homology sequence gives the middle
+quasi-isomorphism. -/
+noncomputable def projectiveResolutionOfAugmentedShortExact :
+    ProjectiveResolution T.X₂ where
+  complex := S.X₂
+  projective := fun q => by
+    have hq : (S.map (HomologicalComplex.eval C (ComplexShape.down ℕ) q)).ShortExact :=
+      hS.map_of_exact (HomologicalComplex.eval C (ComplexShape.down ℕ) q)
+    letI : Projective (S.X₁.X q) := h₁ q
+    letI : Projective (S.X₃.X q) := h₃ q
+    exact Projective.of_iso ((hq.splittingOfProjective).isoBinaryBiproduct).symm
+      (by infer_instance)
+  hasHomology := fun _ => by infer_instance
+  π := φ.τ₂
+  quasiIso := HomologicalComplex.HomologySequence.quasiIso_τ₂ φ hS
+    (hT.map_of_exact (ChainComplex.single₀ C)) hπ₁ hπ₃
+
+/-- The constructed resolution has the original middle chain complex. -/
+@[simp]
+lemma projectiveResolutionOfAugmentedShortExact_complex :
+    (projectiveResolutionOfAugmentedShortExact S T hS hT φ h₁ h₃ hπ₁ hπ₃).complex =
+      S.X₂ := rfl
+
+/-- The constructed resolution uses the actual middle augmentation. -/
+@[simp]
+lemma projectiveResolutionOfAugmentedShortExact_π :
+    (projectiveResolutionOfAugmentedShortExact S T hS hT φ h₁ h₃ hπ₁ hπ₃).π =
+      φ.τ₂ := rfl
+
+end CategoryTheory.ShortComplex
