@@ -16,6 +16,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Exact tip gradient and integrability threshold for a harmonic slit-disk solution](tip-gradient-of-the-harmonic-slit-disk-solution.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
+- [A sharp three-circle deficit bound for approximation by one harmonic degree](three-circle-deficit-for-harmonic-series.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [A square-root mode where Dirichlet and conormal data meet on a straight edge](square-root-mode-at-a-dirichlet-conormal-junction.md)
 - [Harmonic functions with the same derivatives at a point of a connected open set coincide](harmonic-functions-with-equal-derivatives-at-a-point-coincide.md)
