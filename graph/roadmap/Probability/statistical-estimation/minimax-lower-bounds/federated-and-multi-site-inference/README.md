@@ -19,3 +19,5 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Communication-efficient surrogate likelihood (CSL) for multi-site M-estimation](one-shot-and-surrogate-likelihood-multi-site-estimation.md)
 - [Differentially private federated optimization on heterogeneous data (DP-FedAvg vs DP-SCAFFOLD)](differentially-private-federated-optimization-tradeoff.md)
 - [Communication-efficient multi-center federated Cox survival inference (ODAC)](multi-center-biomedical-federated-survival-inference.md)
+- [Conditional mean of FedAvg virtual local displacements](fedavg-virtual-local-displacement-mean.md)
+- [Local drift controls FedAvg gradient perturbations](fedavg-gradient-perturbation-from-local-drift.md)
