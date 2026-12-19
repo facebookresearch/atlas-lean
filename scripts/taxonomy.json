@@ -14935,7 +14935,7 @@
   "Mathlib/NumberTheory/FactorisationProperties": {"to": "NumberTheory/arithmetic-functions/perfect-numbers", "title": "Abundant, deficient and pseudoperfect numbers"},
   "Mathlib/NumberTheory/Fermat": {"to": "NumberTheory/primes-primality/special-primes", "title": "Fermat numbers"},
   "Mathlib/NumberTheory/FermatPsp": {"to": "NumberTheory/primes-primality/primality-tests-pseudoprimes", "title": "Fermat pseudoprimes"},
-  "Mathlib/NumberTheory/FrobeniusNumber": {"to": "NumberTheory/numerical-semigroups", "title": "Frobenius coin problem"},
+  "Mathlib/NumberTheory/FrobeniusNumber": {"to": "NumberTheory/numerical-semigroups", "title": "Frobenius numbers of generating sets"},
   "Mathlib/NumberTheory/FunctionField": {"to": "NumberTheory/function-fields", "title": "Algebraic function fields"},
   "Mathlib/NumberTheory/FundamentalDiscriminant": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Fundamental discriminants"},
   "Mathlib/NumberTheory/GaussSum": {"to": "NumberTheory/exponential-sums", "title": "Gauss sums of characters"},
