@@ -15,23 +15,22 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Filter Set Topology Finset
 
-/-- **Two batch audits pin the cheapest replay law but cannot stabilize its mean cost.**
-A transaction of length $j$ succeeds only if its $j$ independent checks pass, each with
-probability $q$. Keep the length when replaying it. The single- and double-pass audit
-readings are the first two moments of $q^j$, whereas mean attempts until success are
-the mean of $1/q^j$. Suppose the audit readings come from positive masses $a,b,c$ on
-lengths $0,k,k+1$, with $k\ge1$. Fix a positive extra mean replay cost. With those audits fixed,
-one can realize the extra cost by tiny changes to the three masses and one distant
-length $N$. At that cap this construction minimizes the total probability assigned to
-*any* lengths outside the original three, among all calibrated laws attaining the new
-cost. Thus a vanishing fraction of unexpected transaction lengths suffices even under
-an optimal contamination audit. The proof compares all intermediate lengths, not just
-perturbations supported on a specified four-point set. A zero-length transaction always passes.
+/-- **Two batch audits cannot stabilize the mean replay cost.**
+Let $0<q<1$ and $k\ge1$. A transaction of length $j$ succeeds exactly when its $j$
+independent checks pass, each with probability $q$, and a replay keeps the length. For a
+law on lengths, the single- and double-pass audit readings are the first two moments of
+$q^j$, and the mean number of attempts until success is the mean of $1/q^j$; a zero-length
+transaction always passes. Let the readings $u,v$ and the mean cost $M$ come from positive
+masses $a,b,c$ with $a+b+c=1$ on lengths $0,k,k+1$. Then for every $d>0$, every $e>0$ and
+every $H$, there are a length $N>\max(H,k+1)$ and positive masses $A,B,C,t$ on
+$0,k,k+1,N$, within $e$ of $a,b,c,0$ and summing to $1$, with readings $u,v$ and mean cost
+$M+d$. Moreover, every law on lengths at most $N$ with readings $u,v$ and mean cost $M+d$
+puts mass at least $t$ outside $\{0,k,k+1\}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent checks and replays at fixed
-length. The exact least probability on unexpected lengths for calibrated high-cost laws is
-proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, defines the product distribution
+$\pi^{\otimes n}$, which models $j$ independent checks. The replay model, the audit readings,
+the construction and the least probability outside the three lengths are derived here. -/
 theorem batch_replay_cost_instability (k : ℕ) (pk : 0 < k) (q a b c : ℝ)
     (hq : q ∈ Ioo (0 : ℝ) 1) (pa : 0 < a) (pb : 0 < b) (pc : 0 < c) (unit : a + b + c = 1) :
     let y := q^k; let z := q^(k+1)
