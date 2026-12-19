@@ -8,6 +8,7 @@ Extension of bounded linear maps from dense subspaces, comparison of norms, comp
 - [The bounded operators into a Banach space form a Banach space](bounded-operators-into-a-banach-space-form-a-banach-space.md)
 - [Uniform convergence of bounded operators](uniform-convergence-of-operators.md)
 - [Strong convergence of bounded operators](strong-convergence-of-operators.md)
+- [Adjoint limits for strongly convergent normal operators](adjoint-limits-for-strongly-convergent-normal-operators.md)
 - [Uniform convergence of operators implies strong convergence](uniform-convergence-of-operators-implies-strong-convergence.md)
 - [For a bounded linear operator $A$ on a Banach space, the family $(e^{tA})_{t\in\mathbb{R}}$ is a one-parameter uniformly continuous group](exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
 
@@ -15,4 +16,3 @@ Extension of bounded linear maps from dense subspaces, comparison of norms, comp
 
 - [Uniform boundedness principle](../uniform-boundedness-principle/README.md)
 - [Strongly continuous semigroups and mild solutions](../../../partial-differential-equations/weak-solutions-of-parabolic-equations/strongly-continuous-semigroups-and-mild-solution/README.md)
-- [Adjoint limits for strongly convergent normal operators](adjoint-limits-for-strongly-convergent-normal-operators.md)
