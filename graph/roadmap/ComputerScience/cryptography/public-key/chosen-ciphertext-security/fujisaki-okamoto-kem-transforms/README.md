@@ -1,7 +1,7 @@
 # Modular Fujisaki–Okamoto KEM Transforms
 
 - [KEM–DEM hybrid encryption needs KEM security against distinguishers that see the public key](kem-dem-hybrid-with-public-key.md)
-- [Public-key encryption with explicit coins, $\delta$-correctness and $\gamma$-spreadness](pke-with-explicit-coins.md)
+- [Public-key encryption with explicit coins](pke-with-explicit-coins.md)
 - [Lazy and eager sampling of a random oracle are equivalent](lazy-eager-random-oracle.md)
 - [The derandomizing transform $T$](transform-t.md)
 - [One-wayness from IND-CPA security for large message spaces](one-wayness-from-ind-cpa.md)

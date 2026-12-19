@@ -15,7 +15,9 @@ First replace the implicit-rejection keys $H(s, c)$ by an independent random tab
 ## Depends on
 
 - [The KEM transforms $U^{\perp}$ and $U^{\not\perp}$ and the Fujisaki–Okamoto KEMs](transforms-u-and-fo-kems.md)
-- [Public-key encryption with explicit coins, $\delta$-correctness and $\gamma$-spreadness](pke-with-explicit-coins.md)
+- [Public-key encryption with explicit coins](pke-with-explicit-coins.md)
+- [Correctness by counting failing coins](../delta-correct-iff-coin-count.md)
+- [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 - [CPA experiment for key encapsulation](../../key-encapsulation-and-hybrid-encryption/kem-game.md)
 - [The random oracle model](../../random-oracle-constructions/the-random-oracle-model.md)
 - [Negligible advantage](../../../security-games/asymptotic-security/negligible-adv.md)
