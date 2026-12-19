@@ -15,6 +15,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
 - [Exact tip gradient and integrability threshold for a harmonic slit-disk solution](tip-gradient-of-the-harmonic-slit-disk-solution.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
+- [Compatibility of Neumann data at the two infinite edges of a strip](two-moment-conditions-for-neumann-data-on-a-strip.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
 - [A square-root mode where Dirichlet and conormal data meet on a straight edge](square-root-mode-at-a-dirichlet-conormal-junction.md)
