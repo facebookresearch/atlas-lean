@@ -32,9 +32,11 @@ Shannon entropy in nats equals the natural logarithm of the optimal base.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part II, Exercise II.11, (II.2), p. 267, imposes the half-length digit-sum
-constraint and asks for the limiting compression error. The finite tilted bound, its optimal
-parameter, the tilted law and the maximum entropy under the mean bound are derived here; no
-error-limit claim is made.
+constraint and asks for the limiting compression error. The counting bound is the Chernoff
+bound for uniform digits, Section 15.1, Theorem 15.3(g), p. 293 (not read; unverified). The
+maximum entropy under the mean bound is the case $f(j)=j$, $a=1/2$ of Example 5.2, p. 100
+(not read; unverified), attained by the Gibbs law at the minimizing parameter, Exercise
+III.27(a), p. 336 (not read; unverified); no error-limit claim is made.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem ternary_budget_partition (n : ℕ) :
     let cost := fun (w : Fin n → Fin 3) => ∑ i,(w i).val
