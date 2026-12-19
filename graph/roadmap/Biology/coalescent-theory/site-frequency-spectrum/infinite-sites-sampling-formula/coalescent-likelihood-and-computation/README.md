@@ -18,3 +18,4 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [Conditional spectrum likelihood across chromosome sample sizes](conditional-spectrum-likelihood-across-sample-sizes.md)
