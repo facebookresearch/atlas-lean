@@ -15,4 +15,4 @@ open MetaMathlibExt
 example {F : Type*} [Field F] [Fintype F] [DecidableEq F] (χ : MulChar F ℂ)
     (ψ : AddChar F ℂ) (hψ : ψ ≠ 1) {c : F} (hc : c ≠ 0) (u : F) :
     (∑ a : F, ∑ b : F, χ a * ψ (c * b / a) * ψ (u * a)) = 0 := by
-  simpa using dual_number_gauss_transform_collapses_to_one_unit_fiber χ ψ hψ hc u 0
+  simpa using sum_mulChar_addChar_div_mul_addChar χ ψ hψ hc u 0

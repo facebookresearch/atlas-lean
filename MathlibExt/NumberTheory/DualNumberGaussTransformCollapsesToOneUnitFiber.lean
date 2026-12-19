@@ -14,20 +14,27 @@ public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
-/-! # The full Fourier transform of a character on the dual numbers -/
+/-! # Fourier transform of $\chi(a)\psi(cb/a)$ on $F\times F$
+
+Motivation: writing a dual number over $F$ as $a+b\varepsilon$ with $\varepsilon^2=0$, the
+function $\chi(a)\psi(cb/a)$ (extended by zero when $a=0$) can be read as a character of the
+units of the dual numbers, and $\psi(ua+vb)$ as an additive character. The theorem below is
+the coordinate computation of the corresponding transform; no dual-number statement is made
+in Lean. -/
 
 namespace MetaMathlibExt
 open Finset
 
-/-- **The dual-number Gauss transform is supported on one unit fiber.**
-Write a dual number as $a+b\varepsilon$, with $\varepsilon^2=0$. An invertible element
-has $a\ne0$, and its multiplicative character is $\chi(a)\psi(cb/a)$, extended by zero
-when $a=0$. Summing against $\psi(ua+vb)$ kills every fiber unless $a=-c/v$.
+/-- **Fourier transform of $\chi(a)\psi(cb/a)$ on $F\times F$.** Let $F$ be a finite field
+with $q$ elements, $\chi$ a multiplicative character of $F$ (with $\chi(0)=0$), $\psi$ a
+nontrivial additive character of $F$, and $c\ne0$ (division uses $x/0=0$). For all $u,v\in F$,
+$\sum_{a,b\in F}\chi(a)\psi(cb/a)\psi(ua+vb)$ equals $0$ when $v=0$ and
+$q\,\chi(-c/v)\,\psi(-uc/v)$ when $v\ne0$.
 
 Source: K. Conrad, [*L-functions for Gauss and Jacobi sums*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/LfunctionGaussJacobi.pdf),
 Theorem 2.2 and (2.2), p. 2; [*Gauss and Jacobi sums*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
 Definition 4.13 and Theorem 4.21, pp. 13, 17. The explicit transform is derived here. -/
-public theorem dual_number_gauss_transform_collapses_to_one_unit_fiber {F : Type*}
+public theorem sum_mulChar_addChar_div_mul_addChar {F : Type*}
     [Field F] [Fintype F] [DecidableEq F] (χ : MulChar F ℂ) (ψ : AddChar F ℂ) (hψ : ψ ≠ 1)
     {c : F} (hc : c ≠ 0) (u v : F) :
     (∑ a : F, ∑ b : F, χ a * ψ (c*b/a) * ψ (u*a+v*b)) =
