@@ -8,7 +8,7 @@ is exact. Here $\mathrm{Inf}$ sends $(a_{\bar g})$ to $g \mapsto a_{\bar g}$, an
 
 ## Depends on
 
-- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochains, here in the non-abelian form for $H^1$
+- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochains, here in the non-abelian form for $H^1$
 
 ## Proof depends on
 
