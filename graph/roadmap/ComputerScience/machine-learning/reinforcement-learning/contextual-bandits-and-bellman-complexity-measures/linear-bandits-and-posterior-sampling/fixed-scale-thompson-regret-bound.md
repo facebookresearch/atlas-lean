@@ -18,7 +18,7 @@ $R=0$, for which the scale in §2.2 vanishes. No guarantee at that endpoint is a
 ## Expansion
 
 - Identify a settled range of parameters for the bound that excludes the zero-scale obstruction.
-- Check the self-normalized estimate and Gaussian concentration in Lemma 1 for that range.
+- Check Lemma 1's Gaussian concentration and the step in Appendix A.3 from $\ln(T^3/\delta)$ to $\ln(T^3)\ln(1/\delta)$ in the radius for $E^\mu(t)$, especially as $\delta$ approaches $1$.
 - Establish the anti-concentration needed for Lemma 3, accounting for the additive $1$ in $\ell(T)$ and optimal arms of zero width.
 - Justify the supermartingale property of the adjusted regret process and apply the supermartingale form of Azuma's inequality.
 - Bound the sum of the played widths and combine the probability estimates at confidence $1-\delta$.
@@ -40,9 +40,12 @@ $R=0$, for which the scale in §2.2 vanishes. No guarantee at that endpoint is a
 - [Self-normalized bound for vector-valued martingales](../../sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
 - [Two-sided Gaussian tail](../../../../../Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/gaussian-real-abs-tail.md)
 - [Martingales, submartingales and supermartingales](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
-- The supermartingale tail inequality of Appendix A.2, Lemma 6, and the width sum in Appendix A.5.
+- [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
+- [Cauchy–Schwarz inequality in an inner product space](../../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- The supermartingale tail inequality of Appendix A.2, Lemma 6.
 
 ## Sources
 
 - S. Agrawal and N. Goyal, [*Thompson Sampling for Contextual Bandits with Linear Payoffs*](https://proceedings.mlr.press/v28/agrawal13.pdf), ICML 2013, PMLR 28(3), §§2.1–2.3, Algorithm 1, Theorem 1 and Remark 3 (pp. 129–130, setting and claimed rate); §3.2, Lemmas 1–4 and proof of Theorem 1 (pp. 132–134, proof steps).
 - S. Agrawal and N. Goyal, [supplement to *Thompson Sampling for Contextual Bandits with Linear Payoffs*](https://proceedings.mlr.press/v28/agrawal13-supp.pdf), ICML 2013, Appendix A.2–A.5 (PDF pp. 1–2, concentration, anti-concentration and sum of widths).
+- T. Lattimore and Cs. Szepesvári, [*Bandit Algorithms*](https://tor-lattimore.com/downloads/book/book.pdf), Cambridge University Press, 2020, online edition, §19.3, Lemma 19.4 and (19.11) (pp. 243–245, elliptical potential and Cauchy–Schwarz as an alternative way to sum widths).

@@ -1,7 +1,8 @@
 # Confidence events and saturated arms for fixed-scale Thompson sampling
 
 Consider Gaussian Thompson sampling with fixed scale $v$, dimension $d$, horizon $T$, noise parameter $R$
-and confidence parameter $\delta$. For round $t$ and arm $i$, write
+and confidence parameter $\delta$. In round $t$, evaluate each arm $i$ against the same matrix $B(t)$ of past plays,
+whether or not $i$ is chosen. Write
 
 $$
 s_{t,i}=\sqrt{b_i(t)^\top B(t)^{-1}b_i(t)},\qquad
@@ -31,7 +32,7 @@ An arm outside $C(t)$ is *unsaturated*, including in the case of equality.
 
 - [Contextual bandits with a shared linear payoff parameter](shared-parameter-contextual-bandit.md)
 - [Gaussian Thompson sampling with a fixed scale](fixed-scale-gaussian-thompson-sampling.md)
-- [Quadratic form of an action in the inverse Gram matrix](../../multi-armed-bandits/linear-bandits/elliptical-quadratic.md)
+- [Quadratic form of an action in the inverse Gram matrix](../../multi-armed-bandits/linear-bandits/elliptical-quadratic.md) (the case $i=a(t)$)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 - [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
