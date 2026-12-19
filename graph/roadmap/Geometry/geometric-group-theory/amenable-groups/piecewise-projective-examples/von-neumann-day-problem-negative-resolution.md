@@ -19,7 +19,7 @@ There exists a discrete group (in fact, a finitely presented torsion-free group)
 
 - [The Lodha-Moore group is finitely presented, torsion-free, and has no free subgroup](../piecewise-projective-examples/lodha-moore-group-is-finitely-presented-and-torsion-free.md)
 - [Non-amenability of the Lodha-Moore group](../piecewise-projective-examples/lodha-moore-group-is-non-amenable.md)
-- [Ol'shanskii's non-amenable Tarski monster](../von-neumann-day-and-paradoxicality/olshanskii-non-amenable-tarski-monster.md)
+- [Ol'shanskii's non-amenable Tarski monster](../von-neumann-day-and-paradoxicality/tarski-monster-without-an-invariant-mean.md)
 - [Free Burnside groups of large odd exponent are not amenable](../../../../GroupTheory/periodic-and-locally-finite-groups/free-burnside-groups/free-burnside-nonamenable-holds.md)
 - [Finitely presented non-amenable groups without free subgroups](../von-neumann-day-and-paradoxicality/finitely-presented-nonamenable-no-free-s-2.md)
 
