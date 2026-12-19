@@ -8,10 +8,21 @@ By linearity it suffices to compare each term: the random hyperplane separates $
 
 ## Depends on
 
-- [The semidefinite relaxation of MAX-2SAT](max-two-sat-semidefinite-relaxation.md)
+- [MAX-2SAT instances](../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/maximum-2-satisfiability/max-two-sat-instance.md)
+- [Well-formed MAX-2SAT instances](../../../TheoryOfComputation/np-completeness/satisfiability/boolean-satisfiability-optimization-and-non-tautology/maximum-2-satisfiability/well-formed.md)
+- [Relaxation Value](max-two-sat-semidefinite-relaxation.md)
+- [Epsilon Optimal](epsilon-optimal-2.md)
+- [Sign Assignment](sign-assignment.md)
+- [Satisfied Weight](satisfied-weight-2.md)
+- [Maximum Satisfied Weight](maximum-satisfied-weight.md)
+- [The Goemans–Williamson constant](../goemans-williamson-max-cut-algorithm/gw-constant.md)
 
 ## Proof depends on
 
+- [Clause Score](clause-score-2.md)
+- [Semidefinite relaxation is Greatest and upper bound](semidefinite-relaxation-is-greatest-and.md)
+- [Goemans–Williamson Lemma 3.4, angle form](../goemans-williamson-max-cut-algorithm/gw-constant-mul-le.md)
+- [Goemans–Williamson Lemma 3.5](../goemans-williamson-max-cut-algorithm/lt-gw-constant.md)
 - [Goemans–Williamson Lemma 3.2: probability that a random hyperplane separates two unit vectors](../goemans-williamson-max-cut-algorithm/measure-real-sign-ne.md)
 - [The Goemans–Williamson constant is a lower bound for the ratio](../goemans-williamson-max-cut-algorithm/gw-constant-le.md)
 
