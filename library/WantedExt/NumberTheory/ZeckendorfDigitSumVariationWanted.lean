@@ -13,6 +13,7 @@ public import MathlibExt.NumberTheory.ZeckendorfOdometer
 public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
 public import MathlibExt.NumberTheory.ZeckendorfRenewal
 public import MathlibExt.NumberTheory.ZeckendorfVariationOne
+public import MathlibExt.NumberTheory.ZeckendorfVariationShift
 public import MathlibExt.Probability.MixingCoefficients
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import Mathlib.NumberTheory.Real.GoldenRatio
@@ -68,6 +69,8 @@ The result `zeckOdometer_iterate_block_digits` is not stated here either: it is 
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits`.
 The result `zeckOdometer_stopping_block_one` is not stated here either: it is proved in
 `MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerStoppingBlockOne`.
+The cylinder lift `zeckNIZ_variation_shift` is proved in
+`MathlibExt.NumberTheory.ZeckendorfVariationShift`.
 -/
 
 namespace MetaMathlibExt
@@ -371,32 +374,6 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 (2024), Article 24.3.2, Section 5.1 (characteristic lemma for `NIZ_k`). -/
 public theorem zeckNIZ_subset_zeckCST (r k : ℕ) : zeckNIZ r k ⊆ zeckCST r k :=
   fun _ hx => hx.1
-
-/-- **Lifting a cylinder of $\mathrm{NIZ}_k$ to order $k + 2$ lowers the variation by $1$.**
-Let $\ell \ge 2$, let $r$ satisfy $F_\ell \le r < F_{\ell+1}$, where $F_1 = F_2 = 1, F_3 = 2,
-\dots$ are the Fibonacci numbers, and let $k \ge \ell$. Write $\Delta^{(r)}$ for the variation
-of the Zeckendorf sum of digits under adding $r$ on the Zeckendorf-adic integers $\mathbb{X}$,
-and $\mathrm{NIZ}_k$ for the new-information zone of order $k$ for $r$. Let $y \in \mathbb{X}$
-and $d \in \mathbb{Z}$. Let $C$ be the set of $x \in \mathbb{X}$ with $x_{k+1} = x_k = 0$ and
-$x_i = y_i$ for $2 \le i \le k - 1$, and let $C'$ be the set of $x \in \mathbb{X}$ with
-$x_{k+3} = x_{k+2} = 0$, $x_{k+1} = 1$, $x_k = 0$ and $x_i = y_i$ for $2 \le i \le k - 1$. If
-$C \subseteq \mathrm{NIZ}_k$ and $\Delta^{(r)}(x) = d$ for every $x \in C$, then
-$\Delta^{(r)}(x) = d - 1$ for every $x \in C'$.
-
-In the paper's notation, $C = C_{00 n_{k-1} \cdots n_2}$ and $C' = C_{0010 n_{k-1} \cdots n_2}$
-with $n_i = y_i$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Lemma 35 (`jis-2024-24.3.2-lem-35`). -/
-public theorem_wanted zeckNIZ_variation_shift {r ℓ k : ℕ} (hℓ : 2 ≤ ℓ) (hr : Nat.fib ℓ ≤ r)
-    (hr' : r < Nat.fib (ℓ + 1)) (hk : ℓ ≤ k) {y : ℕ → Bool} (hy : y ∈ zeckAdic)
-    (h : zeckAdic ∩ {x | x (k + 1) = false ∧ x k = false ∧
-      ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i} ⊆ zeckNIZ r k) {d : ℤ}
-    (hd : ∀ x ∈ zeckAdic ∩ {x | x (k + 1) = false ∧ x k = false ∧
-      ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d) :
-    ∀ x ∈ zeckAdic ∩ {x | x (k + 3) = false ∧ x (k + 2) = false ∧ x (k + 1) = true ∧
-      x k = false ∧ ∀ i, 2 ≤ i → i ≤ k - 1 → x i = y i}, zeckAdicVariation r x = d - 1
 
 /-- **Exactly $2r$ new-information cylinders carry each small value.** Let $r \ge 1$, and let
 $F_n$ denote the $n$-th Fibonacci number ($F_1 = F_2 = 1$). There is an integer $D$ such that for

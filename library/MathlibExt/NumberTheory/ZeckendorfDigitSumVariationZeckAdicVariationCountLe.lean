@@ -451,9 +451,10 @@ private theorem truncVariation_eq {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m n 
   rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun i hi => hd i (Finset.mem_Icc.1 hi).1
 
-/-- On a cylinder `{v_m = n}` with `n + r < F_{m+1}`, the variation of a Zeckendorf-adic
-integer is `s(n + r) - s(n)`. -/
-private theorem variation_eq {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m n r : ℕ}
+/-- **Digit-sum variation within a tower.** If a Zeckendorf-adic integer $x$ has prefix value
+$v_m(x) = n$ and $n + r < F_{m+1}$, its variation under addition of $r$ is $s(n+r)-s(n)$,
+where $s$ counts the terms of a natural number's Zeckendorf representation. -/
+public theorem variation_eq {x : ℕ → Bool} (hx : x ∈ zeckAdic) {m n r : ℕ}
     (hv : zeckAdicPrefixValue m x = n) (hnr : n + r < fib (m + 1)) :
     zeckAdicVariation r x = ((zeckendorf (n + r)).length : ℤ) - (zeckendorf n).length := by
   classical
