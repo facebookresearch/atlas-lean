@@ -17,4 +17,4 @@ Basic ($q$-) and multivariate extensions of creative telescoping: $q$-hypergeome
 - [Gaussian binomial coefficient](../../symmetric-functions-q-analogues/gaussian-binomial-coefficients/gauss-binom.md): recursive $q$-binomial coefficients certified by $q$-WZ pairs
 - [Basic hypergeometric series](../../../Analysis/special-functions/hypergeometric-functions/basic-hypergeometric-series/basic-hypergeometric-series.md): analytic $q$-series built from $q$-hypergeometric terms
 - [Rogers–Ramanujan identity (first form)](../../integer-partitions/partition-identities/rogers-ramanujan-difference-two-vs-one-f.md): partition limit of Schur's $q$-Zeilberger polynomial identity
-- [Apéry number](../../../NumberTheory/not-yet-classified/sequences/apery-number.md): binomial-power sequence certified by Apéry's creative-telescoping recurrence
+- [Apéry number](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/sequences/apery-number.md): binomial-power sequence certified by Apéry's creative-telescoping recurrence
