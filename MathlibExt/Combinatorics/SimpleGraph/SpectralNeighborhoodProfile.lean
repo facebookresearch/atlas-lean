@@ -29,9 +29,12 @@ variable {V L : Type*} [Fintype V] [DecidableEq V] [Fintype L]
 
 /-- **Forward matrix of a labeled directed walk.**
 For finite vertex and label sets $V,L$ with decidable vertex equality, let $g(v,l)$ be the
-endpoint of label $l$ at $v$. Entry $(w,v)$ is the fraction of labels at $v$ ending at $w$.
-Parallel labels count separately. For nonempty $L$, multiplying a column distribution by
-this matrix advances it along the outgoing edges (not the reversed edges).
+endpoint of label $l$ at $v$. Entry $(w,v)$ is the number of labels at $v$ ending at $w$,
+divided by $|L|$; parallel labels count separately. When $L$ is empty, this divides by zero,
+which Lean evaluates to zero, so every entry is $0$: on a nonempty vertex set the matrix is then
+not a transition matrix (the expansion theorems below assume nonempty $L$). For nonempty $L$,
+multiplying a column distribution by this matrix advances it along the outgoing edges (not the
+reversed edges).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.1, Proof of Theorem 4.6, pp. 85–86: the book advances a row distribution by πM. Here the

@@ -61,4 +61,26 @@ example : (8 / 3 : ℝ) ≤ (reachable g S 2).card ∧
 example : (2 - (1 / 2 : ℝ)) * (∅ : Finset V).card ≤ (reachable g ∅ 1).card :=
   (neighborhood_at_density g indeg (by norm_num) (by norm_num) half ∅).2 (by decide)
 
+-- A nonempty density cutoff: `{0}` has density `1/3`, and at `α = 1/3` the bound is `2`,
+-- the actual size of its neighborhood.
+example : (S.card : ℝ) / (1 / 3 + (1 - 1 / 3) * (1 / 2) ^ 2) ≤ (reachable g S 1).card ∧
+    (reachable g S 1).card = 2 := by
+  refine ⟨(neighborhood_at_density g indeg (by norm_num) (by norm_num) half S).1 (1 / 3)
+    (by norm_num) (by norm_num [S]), by decide⟩
+
+/-! # Unequal label counts and no holding loop on `Fin 5` -/
+
+-- Two labels go from `v` to `v + 1` and one goes to `v + 2`.
+private def g₅ (v : Fin 5) (l : Fin 3) : Fin 5 := if l.val < 2 then v + 1 else v + 2
+
+-- One step from `{0}` puts mass `2/3` at `1` and `1/3` at `2`, not a uniform law on `{1, 2}`.
+example : (forward g₅ *ᵥ (fun v ↦ if v ∈ ({0} : Finset (Fin 5)) then 1 else 0)) 1 = 2 / 3 ∧
+    (forward g₅ *ᵥ (fun v ↦ if v ∈ ({0} : Finset (Fin 5)) then 1 else 0)) 2 = 1 / 3 := by
+  have h1 : #{l | g₅ 0 l = 1} = 2 := by decide
+  have h2 : #{l | g₅ 0 l = 2} = 1 := by decide
+  constructor <;> simp [mulVec, dotProduct, forward, h1, h2]
+
+-- Without holding loops, exactly two steps from `{0}` reach `{2, 3, 4}` and not `0` or `1`.
+example : reachable g₅ {0} 2 = {2, 3, 4} := by decide
+
 end SpectralNeighborhoodProfileTests
