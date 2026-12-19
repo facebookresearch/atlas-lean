@@ -15,10 +15,7 @@ Let $U\subseteq\mathbb C^n$ be a bounded domain (nonempty, connected and open), 
 - [Cauchy estimates for Taylor coefficients](../../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/norm-iterated-fderiv-div-factorial-le.md): An alternative ball estimate: boundedness of the iterates on one closed ball bounds each fixed Taylor degree independently of the iterate. Lebl uses polydisc estimates; scalar Proposition 1.2.2 applies to each component.
 - [Eventually has Sum taylor Coeff](../../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/eventually-has-sum-taylor-coeff.md): the coefficient expansion represents each component near the fixed point.
 - [Identity theorem for holomorphic maps](../holomorphic-identity-on-connected-comple.md): extend the resulting local equality to the connected domain.
-
-## Expansion
-
-Attach the computation that the lowest nonzero nonlinear homogeneous term of the $j$-th iterate is $j$ times that term of $f$, used with the Cauchy bounds in Theorem 1.5.1, p. 38.
+- [First nonlinear Taylor term of a holomorphic iterate](first-nonlinear-taylor-term-of-an-iterate.md)
 
 ## Sources
 
