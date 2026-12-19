@@ -1,6 +1,6 @@
 # Stability and oracle inequality of Tikhonov-regularized loss minimization
 
-Let $E$ be a real inner product space, $K \subseteq E$ convex, $\ell : E \times Z \to \mathbb{R}$ a loss and $D$ a probability distribution on $Z$. For an integer $m \ge 1$, let $A$ be a regularized loss minimization (RLM) rule: on each sample $S \in Z^m$, $A(S)$ minimizes $L_S(w) + r\|w\|^2$ over $w \in K$, where $L_S$ is the empirical risk and $r > 0$. Write $L_D$ for the expected risk, take $S$ to consist of independent draws from $D$ and assume the losses of the rule's outputs are integrable. Let $S^{(i)}$ denote the sample with coordinate $i$ replaced by a fresh independent draw from $D$.
+Let $E$ be a real inner product space, $K \subseteq E$ convex, $\ell : E \times Z \to \mathbb{R}$ a loss and $D$ a probability distribution on $Z$. For an integer $m \ge 1$, let $A$ be a regularized loss minimization (RLM) rule: on each sample $S \in Z^m$, $A(S)$ minimizes $L_S(w) + r\|w\|^2$ over $w \in K$, where $L_S$ is the empirical risk and $r > 0$. Write $L_D$ for the expected risk, take $S$ to consist of independent draws from $D$, and let $S^{(i)}$ denote the sample with coordinate $i$ replaced by a fresh independent draw $z'$ from $D$. Assume that the training-point losses $\ell(A(S), z_i)$ and $\ell(A(S^{(i)}), z_i)$ and the fresh-point losses $\ell(A(S), z')$ and $\ell(A(S^{(i)}), z')$ are integrable random variables for each $i$.
 
 Let every loss be convex and $\rho$-Lipschitz on $K$, with $\rho \ge 0$. Then $A$ is on-average replace-one stable with rate $2\rho^2/(rm)$ (Shalev-Shwartz and Ben-David, Corollary 13.6), and for every $w \in K$ with integrable loss,
 
@@ -10,7 +10,7 @@ $$
 
 (Corollary 13.8). If $\rho > 0$, $B > 0$ and $r = \sqrt{2\rho^2/(B^2 m)}$, then $\mathbb{E}_S[L_D(A(S))] \le L_D(w) + \rho B\sqrt{8/m}$ for every $w \in K$ with $\|w\| \le B$ (Corollary 13.9).
 
-In particular, in a convex-Lipschitz-bounded problem with $K = H \subseteq \mathbb{R}^d$ and parameters $\rho,B > 0$, take $r = \sqrt{2\rho^2/(B^2m)}$. For every distribution $D$ and every $\varepsilon > 0$, the sample size condition is
+In particular, in a convex-Lipschitz-bounded problem with $K = H \subseteq \mathbb{R}^d$ and parameters $\rho,B > 0$, take $r = \sqrt{2\rho^2/(B^2m)}$. For every distribution $D$ on $Z$ under which the integrability assumptions above hold and $\ell(w,\cdot)$ is integrable for every $w \in H$, and every $\varepsilon > 0$, the sample size condition is
 
 $$
 m \ge \frac{8\rho^2 B^2}{\varepsilon^2}

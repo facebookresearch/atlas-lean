@@ -6,7 +6,9 @@ This node collects stochastic gradient descent guarantees for convex-Lipschitz-b
 
 A sound expansion has separate pages for:
 
-1. **Unprojected SGD** (Shalev-Shwartz and Ben-David, Theorem 14.8): started at $0$ with step size
+1. **Unprojected SGD** (Shalev-Shwartz and Ben-David, Theorem 14.8): the iterates leave $H$, and $0$ need not lie in $H$,
+   so this needs each loss defined, convex and $\rho$-Lipschitz on all of $\mathbb{R}^d$ (at least at every iterate), with
+   subgradients chosen measurably at the iterates. Started at $0$ with step size
    $\eta = B/(\rho\sqrt T)$ and unbiased subgradient estimates of norm at most $\rho$, the averaged iterate has expected
    excess risk at most $B\rho/\sqrt T$ against every $w^*$ with $\lVert w^* \rVert \le B$. The average need not lie in
    the hypothesis class.

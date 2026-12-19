@@ -1,14 +1,14 @@
 # Stability and oracle inequality of RLM for smooth nonnegative losses
 
-Let $E$ be a real inner product space, $K \subseteq E$ convex, $\ell : E \times Z \to \mathbb{R}$ a loss and $D$ a probability distribution on $Z$. For an integer $m \ge 1$, let $A$ be a regularized loss minimization (RLM) rule: on every $S \in Z^m$, $A(S)$ minimizes $L_S(w) + r\|w\|^2$ over $w \in K$, where $L_S$ is the empirical risk and $r > 0$. Draw $S$ independently from $D$ in each coordinate. Independently draw $i$ uniformly from $\{1,\ldots,m\}$ and $z' \sim D$, and write $S^{(i)}$ for $S$ with its $i$-th example replaced by $z'$. Write $L_D$ for the expected risk and assume the losses of the rule's outputs are integrable.
+Let $E$ be a real Hilbert space, $K \subseteq E$ convex, $\ell : E \times Z \to \mathbb{R}$ a loss and $D$ a probability distribution on $Z$. For an integer $m \ge 1$, let $A$ be a regularized loss minimization (RLM) rule: on every $S \in Z^m$, $A(S)$ minimizes $L_S(w) + r\|w\|^2$ over $w \in K$, where $L_S$ is the empirical risk and $r > 0$. Draw $S$ independently from $D$ in each coordinate. Independently draw $i$ uniformly from $\{1,\ldots,m\}$ and $z' \sim D$, and write $S^{(i)}$ for $S$ with its $i$-th example replaced by $z'$. Write $L_D$ for the expected risk. Assume that the training-point losses $\ell(A(S), z_i)$ and $\ell(A(S^{(i)}), z_i)$ and the fresh-point losses $\ell(A(S), z')$ and $\ell(A(S^{(i)}), z')$ are integrable random variables.
 
-Let every loss be convex on $K$, nonnegative on $E$ and differentiable on $E$ with $\beta$-Lipschitz derivative, where $\beta \ge 0$. Suppose $r \ge 2\beta/m$. Then $\mathbb{E}\big[\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)\big] \le \frac{48\beta}{rm}\mathbb{E}_S[L_S(A(S))]$ (Shalev-Shwartz and Ben-David, Corollary 13.7), and for every $w \in K$ with integrable loss
+Let every loss be convex on $K$, nonnegative on $E$ and differentiable on $E$, with gradient $\nabla_w \ell(\cdot, z) : E \to E$ that is $\beta$-Lipschitz, where $\beta \ge 0$. Suppose $r \ge 2\beta/m$. Then $\mathbb{E}\big[\ell(A(S^{(i)}), z_i) - \ell(A(S), z_i)\big] \le \frac{48\beta}{rm}\mathbb{E}_S[L_S(A(S))]$ (Shalev-Shwartz and Ben-David, Corollary 13.7), and for every $w \in K$ with integrable loss
 
 $$
 \mathbb{E}_S\big[L_D(A(S))\big] \le \Big(1 + \frac{48\beta}{rm}\Big)\mathbb{E}_S\big[L_S(A(S))\big] \le \Big(1 + \frac{48\beta}{rm}\Big)\big(L_D(w) + r\|w\|^2\big)
 $$
 
-(Corollary 13.10). If moreover $0 \in K$, $\ell(0, z) \le 1$ for all $z$, $\varepsilon \in (0,1)$, $B > 0$, $m \ge 150\beta B^2/\varepsilon^2$ and $r = \varepsilon/(3B^2)$, then $\mathbb{E}_S[L_D(A(S))] \le L_D(w) + \varepsilon$ for every $w \in K$ with $\|w\| \le B$ (Corollary 13.11). In a convex-smooth-bounded problem with $K = H \subseteq \mathbb{R}^d$ and parameters $\beta,B$, this reads, when the minimum is attained,
+(Corollary 13.10). If moreover $0 \in K$, $\ell(0, z) \le 1$ for all $z$, $\varepsilon \in (0,1)$, $B > 0$, $m \ge 150\beta B^2/\varepsilon^2$ and $r = \varepsilon/(3B^2)$, then $\mathbb{E}_S[L_D(A(S))] \le L_D(w) + \varepsilon$ for every $w \in K$ with $\|w\| \le B$ (Corollary 13.11). In a convex-smooth-bounded problem with $E = \mathbb{R}^d$, $K = H$, parameters $\beta,B$, $0 \in H$ and $\ell(0,z) \le 1$ for all $z$, this reads, for every distribution $D$ on $Z$ under which the integrability assumptions above hold and $\ell(w,\cdot)$ is integrable for every $w \in H$, and when the minimum is attained,
 
 $$
 \mathbb{E}_{S\sim D^m}[L_D(A(S))] \le \min_{w\in H} L_D(w) + \varepsilon.
