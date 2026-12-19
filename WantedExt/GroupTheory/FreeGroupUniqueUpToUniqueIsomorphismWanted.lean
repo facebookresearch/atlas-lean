@@ -1,0 +1,47 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# The free group on a set is unique up to a unique isomorphism
+
+Any group with the universal property of the free group on a set is uniquely
+isomorphic to the free group, by the isomorphism compatible with the canonical
+maps.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.GroupTheory.FreeGroup.Basic
+
+@[expose] public section
+
+namespace MathlibExt.GroupTheory.FreeGroupUniqueUpToUniqueIsomorphismWanted
+
+universe u
+
+/-- **The free group on a set is unique up to a unique isomorphism.** Let $X$ be a type and let
+$F'$ be a group with a map $\iota' : X \to F'$ satisfying the universal property of the free
+group: every map $f : X \to G$ into a group $G$ extends along $\iota'$ to exactly one group
+homomorphism $\varphi : F' \to G$ with $\varphi \circ \iota' = f$. Then there is exactly one
+group isomorphism $\alpha : F(X) \to F'$ with $\alpha \circ \iota = \iota'$, where
+$\iota = \mathrm{FreeGroup.of}$ is Mathlib's canonical map. All types are in one universe,
+as in Mathlib's `IsFreeGroup.ofUniqueLift`.
+
+Sources: J. S. Milne, *Group Theory*, version 4.01 (November 6, 2025), Chapter 2, Remark 2.4
+(p. 34), https://www.jmilne.org/math/CourseNotes/GT.pdf; Clara Löh, *Geometric Group Theory*,
+lecture notes, Universität Regensburg, summer semester 2022 (version of July 29, 2022),
+Proposition 1.2.6 and the paragraph after its proof (pp. 19-20),
+https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf. -/
+public theorem_wanted freeGroup_unique_up_to_unique_isomorphism
+    {X : Type u} {F' : Type u} [Group F'] (ι' : X → F')
+    (huniv : ∀ {G : Type u} [Group G] (f : X → G),
+      ∃! φ : F' →* G, ∀ x, φ (ι' x) = f x) :
+    ∃! α : FreeGroup X ≃* F', ∀ x, α (FreeGroup.of x) = ι' x
+
+end MathlibExt.GroupTheory.FreeGroupUniqueUpToUniqueIsomorphismWanted
