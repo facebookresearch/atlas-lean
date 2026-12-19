@@ -4,6 +4,7 @@ A finite measure on $\mathbb{R}$ supported in a compact interval is determined b
 $\int x^k \, d\mu$, and moment growth of order $C R^{2k}$ forces support in $[-R, R]$. Together they
 give the uniqueness half of the moment method in probability; the semicircle law of random matrix
 theory is the motivating example.
+- [Maximum log-mean density from finite circle moments](maximum-log-mean-density-from-finite-circle-moments.md)
 
 - [Hausdorff moment determinacy on \[0, 1\]](measure-eq-of-forall-integral-pow-eq.md)
 - [Moment bounds confine the support](measure-lt-abs-eq-zero-of-integral-pow-l.md)
