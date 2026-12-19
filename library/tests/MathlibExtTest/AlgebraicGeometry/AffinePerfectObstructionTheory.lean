@@ -11,7 +11,7 @@ module
 import Mathlib.Algebra.DualNumber
 import Mathlib.Algebra.TrivSqZeroExt.Ideal
 import MathlibExt.AlgebraicGeometry.AffinePerfectObstructionTheory
-import MathlibExt.AlgebraicGeometry.AffinePerfectObstructionTheoryPolynomialLiftIndependence
+import MathlibExt.AlgebraicGeometry.AffinePerfectObstructionTheoryLifting
 
 set_option autoImplicit false
 
@@ -258,6 +258,39 @@ theorem vanishing_transfer (T : PerfectObstructionTheory (polyResolution k))
   rw [← polynomial_lift_independence _ T _ (dualExtension_ker_sq k) _ _ C C']
   exact h
 
+-- The constant resolution has equal faces, even when the lift sends X to X + ε.
+example : (extensionCocycle (polyResolution k) (dualExtension k) (dualExtension_ker_sq k)
+    (dualLift k 1)).morphism = 0 := by
+  let Z : CotangentExtensionCocycle (polyResolution k) (dualExtension k) (dualLift k 1) :=
+    { morphism := 0
+      normalization := fun p => by
+        simp only [HomologicalComplex.zero_f_apply, Limits.zero_comp, Limits.comp_zero]
+        change 0 = liftError _ _ _ p
+        symm
+        unfold liftError
+        refine (congrArg (Algebra.Extension.Cotangent.mk (P := dualExtension k)) ?_).trans
+          (map_zero _)
+        exact Subtype.ext (sub_self _) }
+  exact congrArg CotangentExtensionCocycle.morphism (cocycle_unique _ Z)
+
+-- The criterion detects the section of the dual numbers over k[X], with no supplied cocycle.
+example (T : PerfectObstructionTheory (polyResolution k)) (c : MvPolynomial (Fin 1) k) :
+    obstructionClass T (extensionCocycle _ _ (dualExtension_ker_sq k) (dualLift k c)) = 0 :=
+  (vanishing_iff_lift _ T _ (dualExtension_ker_sq k) _ _).mpr
+    ⟨⟨TrivSqZeroExt.inlAlgHom k _ _, AlgHom.ext fun _ => rfl⟩⟩
+
 end Polynomial
+
+open WantedExt.AlgebraicGeometry.AffinePerfectObstructionTheoryWanted
+
+-- Testing the forward implication across two different resolutions and obstruction theories.
+example {B : Type} [CommRing B] [Algebra k B] [Algebra.FiniteType k B]
+    (R S : PolynomialResolution k B) (T : PerfectObstructionTheory R)
+    (U : PerfectObstructionTheory S)
+    (E : Algebra.Extension.{0} k B) (hE : E.ker ^ 2 = ⊥) (L : PolynomialLift R E)
+    (M : PolynomialLift S E) :
+    obstructionClass T (extensionCocycle R E hE L) = 0 ↔
+      obstructionClass U (extensionCocycle S E hE M) = 0 :=
+  (vanishing_iff_lift R T E hE _ _).trans (vanishing_iff_lift S U E hE _ _).symm
 
 end MathlibExtTest.AffinePerfectObstructionTheory
