@@ -46,7 +46,7 @@ vanishing excess risk gives vanishing ranking regret (§1, pp. 1654–1655, and 
 
 - [Bipartite ranking regret of a probability estimate](plug-in-ranking-regret-bound.md)
 - [Jensen's inequality](../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
-- The expressions for risk and optimal risk as expectations of conditional risks (Agarwal, (11)–(12)).
+- [Population regret of a strongly proper composite loss](population-regret-strongly-proper-composite.md)
 
 ## Sources
 

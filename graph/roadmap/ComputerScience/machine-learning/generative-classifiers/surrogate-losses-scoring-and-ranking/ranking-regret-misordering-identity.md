@@ -27,7 +27,8 @@ $\eta(X)=\eta(X')$ contribute zero.
 
 ## Proof depends on
 
-None.
+- [Conditional probabilities of the two opposite label orders](conditional-label-orders.md)
+- [The posterior probability minimizes bipartite ranking risk](posterior-ranking-risk.md)
 
 ## Sources
 
