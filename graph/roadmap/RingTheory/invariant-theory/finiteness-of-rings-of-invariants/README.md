@@ -2,7 +2,14 @@
 
 ## A nonlinear additive group action
 
-- [Six separating invariants in five variables](six-separating-invariants-in-five-variables.md)
+- [The five-variable derivation of Daigle and Freudenburg](five-variable-derivation.md)
+- [The invariant kernel after inverting the first coordinate](kernel-after-inverting-x.md)
+- [The derivation after setting the first coordinate to zero](specialization-at-x-zero.md)
+- [The four-variable kernel on the hyperplane where the first coordinate vanishes](kernel-at-x-zero.md)
+- [The derivation after substituting the product of the first and last coordinates](specialization-at-s-equals-xv.md)
+- [Four generators of the kernel after product substitution](kernel-after-product-substitution.md)
+- [Invariants are constant on the locus where the first two coordinates vanish](kernel-modulo-x-and-s.md)
+- [Six separating invariants in five variables](separation-by-six-kernel-elements.md)
 
 ## Linear actions
 
