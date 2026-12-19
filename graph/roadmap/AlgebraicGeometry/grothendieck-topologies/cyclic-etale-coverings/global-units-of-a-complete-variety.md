@@ -18,6 +18,7 @@ asks only that the image of $n$ in $k$ be nonzero.
 
 ## Depends on
 
+- [Separably closed field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/varieties-over-a-field/is-variety.md),
   for varieties over a field
 
@@ -27,6 +28,7 @@ asks only that the image of $n$ in $k$ be nonzero.
   for the geometric connectedness of $V$
 - [Global sections of a proper, geometrically reduced and geometrically connected scheme over a field](../../schemes-and-morphisms/proper-schemes-over-a-field/global-sections-of-a-proper-geometrically-reduced-connected-scheme.md),
   for $H^0(V, \mathcal{O}_V) = k$
+- [Taking nth roots when the exponent is nonzero in the field](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/taking-nth-roots.md)
 
 ## Sources
 
