@@ -17,3 +17,4 @@ Feichtinger's algebra $S_0(\mathbb{R}^d)$ and its minimality and unconditional P
 - [Minimax recovery across a missing time window](minimax-recovery-across-a-missing-time-window.md)
 - [Essential-support concentration uncertainty for the STFT](stft-essential-support-uncertainty.md)
 - [Gaussian-window STFT of time-frequency shifted Gaussians](gaussian-stft-phase-space-localization.md)
+- [Kernel formula for a Fourier multiplier with square-integrable symbol](fourier-multiplier-kernel-square-integrable-symbol.md)

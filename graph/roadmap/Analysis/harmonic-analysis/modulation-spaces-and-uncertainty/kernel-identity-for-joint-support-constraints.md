@@ -27,10 +27,12 @@ $$
 - [$L^q \subseteq L^p$ for a finite measure and $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/mono-exponent.md)
 - [$L^2$ Fourier transforms as limits of integrals over balls](../time-frequency-representations/l2-fourier-transforms-as-limits-of-integrals-over-balls.md)
 - [Plancherel inner-product identity on $L^2$](../time-frequency-representations/plancherel-inner-product-identity.md)): used after matching the frequency normalization.
+- [Kernel formula for a Fourier multiplier with square-integrable symbol](fourier-multiplier-kernel-square-integrable-symbol.md)
 
 ## Expansion
 
-Attach the precise dilation of the frequency variable and the unitary factor when the cycle-frequency Plancherel identity is applied to the angular-frequency kernel (Teschl, §7.1, pp. 187–190, 193).
+
+The multiplier kernel formula supplies the representation with symbol $\mathbf 1_B$ and input $\mathbf 1_A f$. To finish the square-integrability argument, apply Plancherel to $\mathbf 1_B$ after the change of variables $p=y-x$ in the squared-kernel integral. For the cycle-frequency transform $\mathcal F_{\mathrm{cyc}}$ with phase $e^{-2\pi i\xi\cdot y}$ and no prefactor, Teschl's angular-frequency convention gives $\widehat g(p)=(2\pi)^{-n/2}(\mathcal F_{\mathrm{cyc}}g)(p/(2\pi))$; the squared prefactor cancels the Jacobian $dp=(2\pi)^n\,d\xi$ (§7.1, (7.3) and (7.10), pp. 187 and 190).
 
 ## Sources
 
