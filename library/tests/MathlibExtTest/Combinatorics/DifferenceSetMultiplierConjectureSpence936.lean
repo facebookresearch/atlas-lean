@@ -12,16 +12,21 @@ import MathlibExt.Combinatorics.DifferenceSetMultiplierConjectureSpence936
 
 namespace MathlibExt.Combinatorics.DifferenceSetMultiplierConjecture
 
-/-- The multiplier conjecture for abelian difference sets is proved false by the `(936, 375, 150)`
-set of Spence936, and the refutation is available under its name. -/
-example : ¬ MultiplierConjecture := multiplierConjecture_refuted_936
+/-- The headline: a `(936, 375, 150)` difference set that is not invariant under `5`. -/
+example : ∃ D : Finset Spence936.G, IsDifferenceSet D 936 375 150 ∧ ¬ IsMultiplier 5 D :=
+  Spence936.exists_isDifferenceSet_936_not_isMultiplier_five
 
-/-- The `(936, 375, 150)` set is a difference set in `(ℤ/3)² × ℤ/104`. -/
-example : IsDifferenceSet Spence936.D 936 375 150 := Spence936.isDifferenceSet
+/-- The refutation of the multiplier conjecture, derived here from the headline. The prime `5`
+divides `375 - 150 = 225` and does not divide `936`, so `MultiplierConjecture` would force `5` to be
+a multiplier of `Spence936.D`. -/
+theorem multiplierConjecture_refuted_936 : ¬ MultiplierConjecture := by
+  intro h
+  exact Spence936.not_isMultiplier_five
+    (h Spence936.G Spence936.D 936 375 150 Spence936.isDifferenceSet (by decide) (by decide) 5
+      Nat.prime_five (by decide) (by decide))
 
-/-- The prime `5` divides the order `375 - 150 = 225`, does not divide `936`, and is not a
-multiplier of that set. -/
-example : ¬ IsMultiplier 5 Spence936.D := Spence936.not_isMultiplier_five
+/-- The arithmetic side conditions used above: `5 ∣ 225` and `5 ∤ 936`. -/
+example : 5 ∣ 375 - 150 ∧ ¬ 5 ∣ 936 := by decide
 
 #print axioms multiplierConjecture_refuted_936
 
