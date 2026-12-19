@@ -45,3 +45,4 @@ Asset pricing by absence of arbitrage and the measurement of financial risk: sta
 - [Hansen–Jagannathan bound on the Sharpe ratio](part-02/hansen-jagannathan-bound.md)
 ## Research topics
 - [Portfolio, arbitrage and execution](portfolio-arbitrage-and-execution/README.md)
+- [Arbitrage, equilibrium asset pricing and microstructure](asset-pricing-and-microstructure/README.md)
