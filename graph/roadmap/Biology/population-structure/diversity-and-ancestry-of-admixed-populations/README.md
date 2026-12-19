@@ -4,3 +4,5 @@ Bounds on the heterozygosity of a population formed by admixture of source popul
 
 - [Heterozygosity of admixed populations](heterozygosity-of-admixed-populations/README.md)
 - [Sex-biased admixture on the X chromosome](sex-biased-admixture-on-the-x-chromosome/README.md)
+- [Destination ancestry and arrival time after recombination](recombination-destination-ancestry-and-arrival.md)
+- [Transition rates between ancestry–arrival states](ancestry-arrival-transition-rates.md)
