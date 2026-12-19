@@ -9,7 +9,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Cycle Double Cover](cycle-double-cover/README.md)
 - [Erdos Problem1036](erdos-problem1036/README.md)
 - [Erdos Problem1037](erdos-problem1037/README.md)
-- [Erdos Problem1080](erdos-problem1080/README.md)
 - [Erdos Problem58](erdos-problem58/README.md)
 - [Erdos Problem705](erdos-problem705/README.md)
 - [Erdos Problem71](erdos-problem71/README.md)

@@ -32,3 +32,5 @@
 - [The relabelling isomorphism extends the bijection of base labels](pair-layer-graph-apply-zero.md)
 - [Finite pair-layer graphs of fixed depth and equal initial order are isomorphic](nonempty-iso-pair-layer-graph.md)
 - [Padding preserves the extremal bound for a graph without isolated vertices](extremal-number-le-of-le-of-no-isolated.md)
+- [Erdos Problem571](erdos-problem571/README.md)
+- [Projective Norm Graph](projective-norm-graph/README.md)
