@@ -14,7 +14,7 @@ import Mathlib.Tactic
 
 /-! # Two quadratics on the binary four-cube
 
-Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16 and Proposition 5.17(2), pp. 140–141; the tilted plane and the weight-six comparison are finite examples for the local classification, not examples given in the source.
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16 and Proposition 5.17(2), pp. 140–141)][vadhan2012pseudorandomness]; the tilted plane and the weight-six comparison are finite examples for the local classification, not examples given in the source.
 -/
 
 open Cslib.CodingTheory.ReedMuller MinimumFlats Finset MvPolynomial Module

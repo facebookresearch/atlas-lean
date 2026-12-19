@@ -16,10 +16,10 @@ import Mathlib.Tactic
 /-!
 # Minimum supports of binary Reed–Muller evaluation words
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Construction 5.16 and Proposition 5.17, pp. 140–141.
-Vadhan describes full-grid Reed–Muller evaluation and gives a relative distance bound from the
-degree and field size. The binary minimum-support geometry and equality cases are proved here, not
-claimed in that proposition. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1, Construction 5.16 and Proposition 5.17,
+pp. 140–141)][vadhan2012pseudorandomness]. Vadhan describes full-grid Reed–Muller evaluation and
+gives a relative distance bound from the degree and field size. The binary minimum-support geometry
+and equality cases are proved here, not claimed in that proposition. -/
 
 @[expose] public section
 
@@ -64,9 +64,9 @@ any translate has order at most $r$. The polynomial representative need not be m
 on binary inputs every positive exponent reduces to one. In the expansion of a translated
 squarefree monomial, the full-support term cancels, leaving only proper subsets.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140;
-the construction supplies evaluation-code context. The degree drop for binary differences is
-proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; the construction supplies evaluation-code context. The degree
+drop for binary differences is proved here. -/
 theorem difference (w : V m → B) (hw : w ∈ code B (Fin m) (r + 1)) (v : V m) :
     (fun x ↦ w x + w (x + v)) ∈ code B (Fin m) r := by
   obtain ⟨p, hp, h⟩ := mem_code_iff.mp hw
@@ -86,14 +86,17 @@ theorem difference (w : V m → B) (hw : w ∈ code B (Fin m) (r + 1)) (v : V m)
 For arbitrary binary values at all sites of the $m$-cube, collect the sites with value
 one, equivalently the nonzero values. This finite set has cardinality equal to Hamming weight.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16 and Proposition 5.17(2), pp. 140–141;
-the evaluation model is used here, while this file works with absolute binary support. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16 and Proposition 5.17(2),
+pp. 140–141)][vadhan2012pseudorandomness]; the evaluation model is used here, while this file works
+with absolute binary support. -/
 def supp (w : V m → B) := univ.filter (fun x ↦ w x ≠ 0)
 /-- **The difference support is exactly the symmetric difference.**
 For any binary word on the $m$-cube and any displacement, the translation difference is
 nonzero precisely where the two supports disagree. No code or degree bound is necessary.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140; this support identity is binary arithmetic used in the local classification. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; this support identity is binary arithmetic used in the local
+classification. -/
 theorem difference_support (w : V m → B) (v : V m) :
     supp (fun x ↦ w x + w (x + v)) = symmDiff (supp w) (supp fun x ↦ w (x + v)) := by
   ext x; simp only [Finset.symmDiff_def, mem_union, mem_sdiff, supp, mem_filter, mem_univ, true_and]
@@ -112,9 +115,10 @@ direction $v$, either translating by $v$ fixes the whole word or the two support
 empty intersection. The proof compares the weight of its difference with twice its own
 weight. The order-zero case is the full support and needs no negative-order code.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Proposition 5.17(2), pp. 140–141;
-the book gives a relative distance estimate. The exact binary distance used here is the merged
-theorem, and the translate dichotomy is a local deduction. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Proposition 5.17(2),
+pp. 140–141)][vadhan2012pseudorandomness]; the book gives a relative distance estimate. The exact
+binary distance used here is the merged theorem, and the translate dichotomy is a local deduction.
+-/
 theorem translates (hr : r ≤ m) (w : V m → B) (hw : w ∈ code B (Fin m) r)
     (wt : hammingNorm w = 2 ^ (m - r)) (v : V m) :
     (∀ x, w (x + v) = w x) ∨ Disjoint (supp w) (supp fun x ↦ w (x + v)) := by
@@ -146,7 +150,9 @@ For a word on the binary $m$-cube, take the displacements under which every valu
 unchanged. Periods form a binary linear subspace irrespective of membership in a code:
 addition composes translations and there are just two possible scalars.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140; this period space is introduced here to classify minimal binary supports. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; this period space is introduced here to classify minimal
+binary supports. -/
 def periods (w : V m → B) : Submodule B (V m) where
   carrier := {v | ∀ x, w (x + v) = w x}
   zero_mem' := by simp
@@ -158,9 +164,9 @@ Given a binary subspace $D\le\mathbb F_2^m$ and a base point $a$, the word is on
 when $x-a$ lies in $D$. The description is independent of the choice of a point within
 the same coset; it represents a nonempty flat even when its dimension is zero.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140;
-these binary affine indicators are the candidates in the local characterization, not a family
-identified by the source. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; these binary affine indicators are the candidates in the local
+characterization, not a family identified by the source. -/
 noncomputable def indicator (a : V m) (D : Submodule B (V m)) (x : V m) : B := by
   classical exact if x - a ∈ D then 1 else 0
 
@@ -169,7 +175,9 @@ For every binary subspace $D$ and base point $a$ in the $m$-cube, its indicator 
 $2^{\dim D}$ and period space exactly $D$. Thus the directions can be recovered from the
 word itself; the base point $a$ need not be unique.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140; this geometry of binary coset indicators is established here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; this geometry of binary coset indicators is established here.
+-/
 theorem shape (a : V m) (D : Submodule B (V m)) :
     hammingNorm (indicator a D) = 2 ^ finrank B D ∧ periods (indicator a D) = D := by
   classical
@@ -199,8 +207,9 @@ quotient by $D$: its dimension is the codimension of the flat. There is one poly
 factor of degree at most one per quotient coordinate. Their product evaluates to the
 coset indicator, so this word belongs to the Reed–Muller code of order $\operatorname{codim}D$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140;
-membership via this explicit product for an arbitrary binary affine flat is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; membership via this explicit product for an arbitrary binary
+affine flat is proved here. -/
 theorem equations (a : V m) (D : Submodule B (V m)) : let q := finrank B ((V m) ⧸ D)
     ∃ f : Fin q → MvPolynomial (Fin m) B, (∀ j, (f j).totalDegree ≤ 1) ∧
     (∀ x, eval x (∏ j, f j) = indicator a D x) ∧ indicator a D ∈ code B (Fin m) q := by
@@ -231,9 +240,10 @@ and has absolute weight $2^{m-r}$ iff it is the indicator of a coset of a subspa
 dimension $m-r$. The indicator describes the entire word, since the only nonzero binary
 value is one. No assumption about the support being aligned with coordinate axes is made.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16 and Proposition 5.17(2), pp. 140–141;
-the source gives the evaluation model and a degree-dependent distance estimate. The exact
-classification here is not asserted by that estimate. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16 and Proposition 5.17(2),
+pp. 140–141)][vadhan2012pseudorandomness]; the source gives the evaluation model and a
+degree-dependent distance estimate. The exact classification here is not asserted by that estimate.
+-/
 theorem classify (hr : r ≤ m) (w : V m → B) :
     (w ∈ code B (Fin m) r ∧ hammingNorm w = 2 ^ (m - r)) ↔
     ∃ a : V m, ∃ D : Submodule B (V m), finrank B D = m - r ∧ w = indicator a D := by
@@ -264,8 +274,9 @@ In the binary $m$-cube two coset indicators are equal exactly when the direction
 agree and their base points differ by a direction. For each fixed direction $D$, the
 number of distinct words obtained as the base point varies is $2^{m-\dim D}$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16, p. 140;
-this equality test and count concern the local coset description of minimum supports. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16,
+p. 140)][vadhan2012pseudorandomness]; this equality test and count concern the local coset
+description of minimum supports. -/
 theorem parametrization (a b : V m) (D H : Submodule B (V m)) :
     (indicator a D = indicator b H ↔ D = H ∧ a - b ∈ D) ∧
     (Set.range (fun x ↦ indicator x D)).ncard = 2 ^ (m - finrank B D) := by
@@ -298,9 +309,9 @@ For every binary ambient dimension $m$, order zero has only the all-one word at 
 weight. At order $m$ the minimum words are exactly the individual point indicators.
 When $m=0$ both descriptions give the same unique nonzero word on a one-point cube.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16 and Proposition 5.17(2), pp. 140–141;
-these endpoint statements are consequences of the binary classification here, not of the cited
-relative lower bound. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16 and Proposition 5.17(2),
+pp. 140–141)][vadhan2012pseudorandomness]; these endpoint statements are consequences of the binary
+classification here, not of the cited relative lower bound. -/
 theorem endpoints (w : V m → B) :
     ((w ∈ code B (Fin m) 0 ∧ hammingNorm w = 2 ^ m) ↔ w = 1) ∧
     ((w ∈ code B (Fin m) m ∧ hammingNorm w = 1) ↔
@@ -323,9 +334,9 @@ For $r+1\le m$ and a binary direction space of dimension $m-(r+1)$, the coset in
 belongs to order $r+1$ but not to order $r$. Although different formal polynomials can
 have the same binary evaluations, no representative of order at most $r$ suffices.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.3, Construction 5.16 and Proposition 5.17(2), pp. 140–141;
-exact least binary order is deduced here using the merged exact distance, not the source's
-degree-based lower estimate. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§5.1.3, Construction 5.16 and Proposition 5.17(2),
+pp. 140–141)][vadhan2012pseudorandomness]; exact least binary order is deduced here using the merged
+exact distance, not the source's degree-based lower estimate. -/
 theorem least_order (hr : r + 1 ≤ m) (a : V m) (D : Submodule B (V m))
     (rank : finrank B D = m - (r + 1)) :
     indicator a D ∈ code B (Fin m) (r + 1) ∧ indicator a D ∉ code B (Fin m) r := by
