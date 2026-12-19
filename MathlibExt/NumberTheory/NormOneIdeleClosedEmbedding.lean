@@ -32,7 +32,7 @@ open NumberField IsDedekindDomain Topology Filter Set Function NumberField.Topol
 open scoped RestrictedProduct Topology
 
 variable {K : Type*} [Field K] [NumberField K]
-private abbrev P (K : Type*) [Field K] [NumberField K] := HeightOneSpectrum (𝓞 K)
+private abbrev P (K : Type*) [Field K] := HeightOneSpectrum (𝓞 K)
 private abbrev A (K : Type*) [Field K] [NumberField K] := AdeleRing (𝓞 K) K
 private abbrev I (K : Type*) [Field K] [NumberField K] := TopologicalIdeleGroup (𝓞 K) K
 private noncomputable def val (y : I K) : A K := ((unitsEquiv (𝓞 K) K).symm y).val
@@ -176,7 +176,7 @@ private lemma cover (x : A K) : ∃ (U : Set (A K)) (T : Finset (P K)), IsOpen U
 /-- **The norm-one ideles embed as a closed subspace of the additive adeles.**
 For a number field, forgetting the inverses gives a closed topological embedding of the
 norm-one idele subgroup into its adele ring. Thus the idele and adele topologies agree
-on this subgroup; the whole idele group need not have this property.
+on this subgroup.
 
 Source: Brian Conrad, Math 248A, *A compactness theorem for the idele group*, Lemma 3.1,
 pp. 3–4, <https://math.stanford.edu/~conrad/248APage/handouts/compactidele.pdf>.
