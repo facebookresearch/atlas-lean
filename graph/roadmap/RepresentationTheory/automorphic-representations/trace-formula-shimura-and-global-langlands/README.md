@@ -18,3 +18,5 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Reflex norm of a special pair](shimura-special-pair-reflex-norm.md)
 - [Density of Hecke orbits at finite Shimura level](shimura-hecke-orbit-density.md)
 - [Siegel moduli functor with full similitude level](siegel-full-level-moduli-functor.md)
+- [Iterated Hecke stack with level structure](iterated-hecke-stack-with-level-structure.md)
+- [Disjoint-block factorization of iterated Beilinson–Drinfeld Grassmannians](iterated-beilinson-drinfeld-grassmannian-factorization.md)
