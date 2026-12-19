@@ -29,7 +29,7 @@ For $a\in\Sigma_T$ with concretization $\gamma_T(a)$, define its *canonical repr
 
 ## Proof depends on
 
-- [Strong LP duality in mixed form](../../../../Analysis/not-yet-classified/mixed-form-duality/mixed-strong-duality.md): attainment of the minimum when both $P$ and $D_i$ are nonempty, with all primal variables free and all rows inequalities.
+- [Strong LP duality in mixed form](../../../../Geometry/convex-geometry/linear-and-integer-optimization/mixed-form-duality/mixed-strong-duality.md): attainment of the minimum when both $P$ and $D_i$ are nonempty, with all primal variables free and all rows inequalities.
 
 ## Sources
 
