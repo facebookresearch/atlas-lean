@@ -19,7 +19,7 @@ $\exists x_1 \cdots \exists x_k \bigwedge_i \mathrm{Node}(x_i) \wedge \bigwedge_
 
 ## Proof depends on
 
-- [Parameterized complexity: FPT and W(1)-completeness of Clique](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
+- [Parameterized complexity: FPT and $\mathrm{W}\lbrack 1\rbrack$-completeness of Clique](../../../TheoryOfComputation/complexity-classes/parameterized-complexity/parameterized-clique-w1-complete.md)
 
 ## Sources
 
