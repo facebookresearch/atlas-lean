@@ -13,10 +13,12 @@ Let $(X_t)_{t \in [0, T]}$ be a real continuous adapted process such that for ev
 ## Proof depends on
 
 - [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Positive conditional tube probabilities pass through integration](positive-conditional-tube-probabilities-pass-through-integration.md)
 
 ## Expansion
 
-A proof of part 1 must establish: assuming a tube of paths around $f_\omega$ has conditional probability zero on a set of positive probability, a measurable choice of $f_\omega$, continuously differentiable and $\mathcal F_t$-measurable with $f'_\omega(t) = X_t$, with the selection theorem used stated precisely on its own page; and the contradiction obtained by integrating a tube around $f'_\omega$ for $X$. Part 2 is the remark after the lemma; it follows from part 1 because $\exp$ maps the paths starting at $y$ homeomorphically onto the positive paths starting at $e^y$. Both parts need to be written out. Until these are in place, this page is not ready.
+
+The [conditional tube comparison](positive-conditional-tube-probabilities-pass-through-integration.md) gives the contradiction in part 1 once a zero-mass tube has an $\mathcal F_t$-measurable continuously differentiable center $f$ with $f(t)=Y_t$ and $f'(t)=X_t$. The remaining step in Lemma 4.5 is to justify the smooth approximation with the prescribed initial derivative and the measurable choice of the center. Part 2 still needs the conditional-support argument under the exponential homeomorphism and the path differentiability argument (Section 4.3, paragraph after Lemma 4.5, p. 515).
 
 ## Sources
 
