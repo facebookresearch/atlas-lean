@@ -15,6 +15,7 @@ where $\lambda_k^{(1)}$ are the Chern classes of the weight-$1$ eigensheaf of th
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/psi-classes-on-mbar-gn.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/lambda-classes-on-mbar-gn.md)
+- [Moduli of finite-group covers with prescribed local monodromy](moduli-of-finite-group-covers-with-prescribed-local-monodromy.md)
 
 ## Proof depends on
 
@@ -25,11 +26,14 @@ where $\lambda_k^{(1)}$ are the Chern classes of the weight-$1$ eigensheaf of th
 
 ## Expansion
 
+
 This frontier node is still to be expanded into modular steps:
 
 - moduli stack $\overline{\mathcal{M}}_{g,n}(BG)$ of twisted stable maps to the classifying stack $BG$ for a finite abelian group $G = \mathbb{Z}_r$ and Hurwitz–Hodge bundles $\mathbb{E}_\chi$ (Abramovich–Corti–Vistoli 2003);
 - equivariant virtual localization on moduli of stable maps to the orbifold projective line $\mathbb{P}^1[r, 1]$ yielding the JPT formula (Johnson–Pandharipande–Tseng 2011, Theorem 1);
 - topological recursion for $r$-orbifold Hurwitz numbers on the $r$-Lambert curve $x = -z^r + \ln z$, $y = z$ (Do–Leigh–Norbury 2016).
+
+The [moduli of finite-group covers with prescribed local monodromy](moduli-of-finite-group-covers-with-prescribed-local-monodromy.md) describe the smooth-curve starting point. The remaining steps are the twisted stable-map compactification, the construction of the Hurwitz–Hodge bundles, the relative virtual localization calculation, and the specialization of [Eynard–Orantin topological recursion](eynard-orantin-topological-recursion.md) to the $r$-Lambert curve.
 
 ## Sources
 
