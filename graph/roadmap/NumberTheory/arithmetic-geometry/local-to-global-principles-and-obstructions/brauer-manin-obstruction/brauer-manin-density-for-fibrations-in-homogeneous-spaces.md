@@ -7,7 +7,7 @@ Then $X(\mathbb Q)$ is dense in $X(\mathbb A_{\mathbb Q})^{\operatorname{Br}(X)}
 ## Depends on
 
 - [Integral variety over a field](../../../../AlgebraicGeometry/varieties-and-projective-geometry/birational-maps-and-the-cremona-group/variety.md), for the underlying integral varieties
-- [Projective Line](../../../../AlgebraicGeometry/not-yet-classified/relative-projective-line-models/projective-line.md), for the projective line
+- [Projective Line](../../../../AlgebraicGeometry/enumerative-geometry/relative-maps-and-degenerations/relative-projective-line-models/projective-line.md), for the projective line
 - [Birational map](../../../../AlgebraicGeometry/varieties-and-projective-geometry/birational-maps-and-the-cremona-group/birational-map.md), for the inverse rational maps over the ground field
 - [Manin's Brauer–Manin pairing and Brauer–Manin set](brauer-manin-pairing.md), for the adelic topology and the full Brauer–Manin set
 
