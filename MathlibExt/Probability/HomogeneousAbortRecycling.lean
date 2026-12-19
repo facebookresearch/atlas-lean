@@ -25,12 +25,15 @@ recycling is proved here.
 namespace MathlibExt.Probability.HomogeneousAbortRecycling
 
 /-- **Expected work with independent restarts after a finite number of recycling levels.**
-A base round costs $c$ on average and has two distinct silent outcomes with probabilities
-$u,v$. All other outcomes terminate. One recycling level runs a second independent round
-only after silence. Two different silent types now terminate (their orders are equally
-likely); only two silences of the same type stay silent. Iterate this construction the
-specified number of times, then restart independently after each remaining silence. The
-sum at level zero charges another round precisely when all preceding rounds were silent.
+For all real $u,v,c$, `work 0 u v c` is the `tsum` $\sum_j (u+v)^j c$. It equals
+$c/(1-(u+v))$ when $|u+v|<1$ and is $0$ when $|u+v|\ge 1$, because a non-summable `tsum`
+is $0$. Also `work (k+1) u v c = work k (u^2) (v^2) ((1+u+v) c)`. In the intended model a
+base round costs $c$ on average and has two distinct silent outcomes with probabilities
+$u,v$; all other outcomes terminate. One recycling level runs a second independent round
+only after silence: two different silent types then terminate, and only two silences of
+the same type stay silent. After the given number $k$ of levels, the scheme restarts
+independently after each remaining silence. For probabilities $u,v$ the value is the
+expected work of this scheme whenever $u^{2^k}+v^{2^k}<1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, iid-bit sources and Definition 6.1, pp. 167–168. Vadhan describes pair extraction for iid
@@ -41,9 +44,10 @@ noncomputable def work : ℕ → ℝ → ℝ → ℝ → ℝ
   | k+1, u, v, c => work k (u^2) (v^2) ((1+u+v)*c)
 
 /-- **Reference cost ratio for doubling homogeneous silent blocks at the fair bias.**
-For an initial block width $n≥2$, multiply $(4^m-2)/(4^m-4)$ over successive widths
-$m=n,2n,4n,\ldots$, using one factor per extra recycling level. With no extra level
-the factor is one. This benchmarks relative work, not the extraction rate in bits.
+For every $n$, `factor k n` is the product of $(4^m-2)/(4^m-4)$ over
+$m=n,2n,\ldots,2^{k-1}n$, one factor per extra recycling level; it is $1$ when $k=0$.
+For $n=1$ and $k\ge 1$ the first factor divides by zero, so the value is $0$ by the
+convention $x/0=0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, iid-bit sources and Definition 6.1, pp. 167–168. Vadhan considers unknown iid-bit bias.
@@ -134,13 +138,13 @@ private theorem stepBound {p q : ℝ} (pp : 0 < p) (qp : 0 < q) (sum : p + q = 1
     have h : (4:ℝ)^n=((2:ℝ)^n)^2 := by rw [←pow_mul, Nat.mul_comm, pow_mul]; norm_num
     rw [h]; field_simp; ring
 
-/-- **A fair coin uniquely maximizes the work recovered by deeper silent-block recycling.**
+/-- **A fair coin uniquely maximizes the relative work saved by deeper silent-block recycling.**
 Fix a block length $n≥2$, positive mean round work, and an iid coin with head probability
 strictly between zero and one. Only the all-head and all-tail records are silent. Compare
 independent restart at this cutoff to any positive finite number of recycling levels.
 The ratio of their expected costs is at most the reference product, with equality exactly
-at head probability one half. Thus a bias can make the original wait very long without
-making its *relative* restart penalty worst. Uniformly in the number of extra levels,
+at head probability one half; for every other bias the ratio is strictly below the
+reference product. Uniformly in the number of extra levels,
 multiplying the reference product by $1-4/4^n$ gives at most one. The base round need not
 read all $n$ bits on successful paths; the same base mean work is used for both costs.
 
