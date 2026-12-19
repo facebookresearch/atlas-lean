@@ -15,7 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -381,11 +381,11 @@ private theorem countCheck_canon {α : Type} [BitstringEncoding α] [DecidableEq
 -- A natural `a` below the natural `N`, read on `delimit N ++ a`.
 private def natLtRaw (N a : List Bool) : Bool := decide (decodeNat a < decodeNat N)
 
--- A natural `x` equal to the natural `v`, read on `delimit v ++ x`.
-private def natEqRaw (v x : List Bool) : Bool := decide (decodeNat x = decodeNat v)
+/-- Test equality of the decoded binary naturals in two payloads. -/
+def natEqRaw (v x : List Bool) : Bool := decide (decodeNat x = decodeNat v)
 
--- An arc `q` equal to the pair `k`, read on `delimit k ++ q`.
-private def arcEqRaw (k q : List Bool) : Bool :=
+/-- Compare the endpoint values of two encoded arcs, allowing noncanonical binary names. -/
+def arcEqRaw (k q : List Bool) : Bool :=
   decide (decodeNat (firstFrame q) = decodeNat (firstFrame k)) &&
     decide (decodeNat (afterFrame q) = decodeNat (afterFrame k))
 
@@ -652,6 +652,25 @@ theorem polyNodupNatList {f : List Bool → List Bool} (hf : IsPolyTime f) :
   | some l =>
     have he := countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) h
     simp [he]
+/-- Test distinctness after canonicalising each frame: a single natural when `single` is
+`true`, a pair of naturals otherwise. The list must be checked separately for decodability. -/
+@[no_expose] def nodupRaw (single : Bool) (r : List Bool) : Bool :=
+  FrameCount.countCheck false (frameMap canonStep canonFinish (single, false, none) r) [true, true]
+
+/-- On a decoded list of naturals the single-name test checks `Nodup`. -/
+theorem nodupRaw_nat {r : List Bool} {L : List ℕ} (h : bitDecode r = some L) :
+    nodupRaw true r = decide L.Nodup :=
+  countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) h
+
+/-- On a decoded list of pairs of naturals the pair test checks `Nodup`. -/
+theorem nodupRaw_pair {r : List Bool} {L : List (ℕ × ℕ)} (h : bitDecode r = some L) :
+    nodupRaw false r = decide L.Nodup :=
+  countCheck_canon (fun _ _ hp => scan_canon_pair hp) h
+
+/-- Distinctness of names or pairs of names can be checked in polynomial time. -/
+theorem polyNodupRaw (single : Bool) {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    IsPolyTime fun s => nodupRaw single (f s) :=
+  polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (single, false, none)))
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
