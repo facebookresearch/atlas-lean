@@ -18,6 +18,7 @@ $$
 
 ## Depends on
 
+- [Spherical mean](../spherical-mean.md)
 - [Euclidean three-space](../../../../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
 - [Continuous differentiability on a set](../../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative along a coordinate axis](../../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
