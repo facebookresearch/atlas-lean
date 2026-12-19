@@ -31,7 +31,7 @@ The second-order term is the diffusion $\tfrac{\nu^2}{2}$ times the second diffe
 ## Related topics
 
 - [Godunov's order barrier for linear monotone schemes](godunov-order-barrier-for-linear-monotone-schemes.md)
-- [Lax-Wendroff theorem on conservative schemes](../conservative-finite-volume-schemes/lax-wendroff-theorem-on-conservative-schemes.md): a different result, on limits of conservative schemes for nonlinear conservation laws.
+- [Lax–Wendroff theorem: bounded limits of conservative consistent three-point schemes are weak solutions](../conservative-finite-volume-schemes/lax-wendroff-theorem-limits-of-conservative-schemes.md): a different result, on limits of conservative schemes for nonlinear conservation laws.
 
 ## Sources
 
