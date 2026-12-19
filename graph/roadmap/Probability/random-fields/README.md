@@ -16,3 +16,4 @@ Random fields in discrete and continuous settings: spin and bond configuration s
 - [Gaussian multiplicative chaos and Liouville quantum gravity](gaussian-multiplicative-chaos/README.md)
 - [Brownian loop soups, CLE, and cable-graph isomorphisms](brownian-loop-soups-and-isomorphisms/README.md)
 - [Thick points and Brownian multiplicative chaos](thick-points-and-brownian-chaos/README.md)
+- [Gibbs phases, Glauber dynamics, and interacting particle systems](gibbs-phases-glauber-dynamics-and-ips/README.md)
