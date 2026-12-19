@@ -4,7 +4,7 @@ A set of elements of a type $A$ is a record with one field, a predicate on $A$. 
 
 ## Idea
 
-Pick an element of a nonempty set. Its singleton sits below the set in the inclusion order, and removing that element leaves the empty set. This explains why singletons are the smallest nonempty pieces.
+Every nonempty set contains a singleton. A singleton has no nonempty proper subset, so the minimal nonempty sets are exactly the singletons.
 
 ## Statements
 
