@@ -8,7 +8,7 @@ Deciding whether a nondeterministic Turing machine, on every input word, has no 
 
 - [Non-recurrence of a nondeterministic Turing machine through a state](non-recurrence-through-a-machine-state.md)
 - [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), for the class $\Pi^1_1$
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md), for many-one reductions
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md), for many-one reductions
 
 ## Proof depends on
 

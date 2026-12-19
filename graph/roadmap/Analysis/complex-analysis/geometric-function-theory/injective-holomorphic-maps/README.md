@@ -3,6 +3,8 @@
 ## Complex
 
 - [Injectivity in equal complex dimensions](injectivity-in-equal-complex-dimensions/README.md)
+- [Joukowsky map and the slit plane](joukowsky-map-and-the-slit-plane/README.md)
+- [Image discs and contour reconstruction of inverse values](discs-and-inverse-values/README.md)
 - [The image of an open set under an injective holomorphic map is open](is-open-image-of-inj-on.md)
 - [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
 - [Automorphisms of the complex Euclidean unit ball](automorphisms-of-the-complex-euclidean-unit-ball.md)

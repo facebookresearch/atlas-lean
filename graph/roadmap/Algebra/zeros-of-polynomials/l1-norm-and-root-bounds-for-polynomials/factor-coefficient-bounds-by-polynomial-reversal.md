@@ -13,7 +13,7 @@ The smaller bound is chosen separately for each coefficient, not once for the wh
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb C$. The factor condition means $f=gh$ for some $h\in\mathbb C[X]$.
-- [Modulus of a complex number](../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md), for the coefficients and the two sets of roots.
+- [Modulus of a complex number](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md), for the coefficients and the two sets of roots.
 - [Reciprocal polynomial](../../polynomials/reciprocal-0-1-polynomials/is-reciprocal-poly.md) introduces coefficient reversal over $\mathbb Z$; the same operation is used here over $\mathbb C$, without requiring $f$ to equal its reversal.
 
 ## Proof depends on

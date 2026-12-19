@@ -26,7 +26,7 @@ $N_i$ times in the first $n$ rounds.
 
 - [BAST, the bandit algorithm for smooth trees](bast.md)
 - [Bandit tree search on a binary tree](bandit-tree-search.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

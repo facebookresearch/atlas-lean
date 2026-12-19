@@ -57,7 +57,6 @@ theorem ewt_escapeRow_notMem_of_run {a : Site 2} (Vc : (hypercubicLattice 2).Wal
     {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (hTsub : T ⊆ jil_offSupportInterior Vc)
     {q : Site 2} (hqnT : q ∉ T)
     {lo hi x₁ : ℤ}
-    (hloff : (![lo, q 1] : Site 2) ∉ Vc.support)
     (hlolo : lo ≤ q 0) (hqhi : q 0 ≤ hi) (hx₁lo : lo ≤ x₁) (hx₁hi : x₁ ≤ hi)
     (hrun : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, q 1] : Site 2) ∉ Vc.support) :
     (![x₁, q 1] : Site 2) ∉ T := by
@@ -65,7 +64,7 @@ theorem ewt_escapeRow_notMem_of_run {a : Site 2} (Vc : (hypercubicLattice 2).Wal
   have hq01 : q = ![q 0, q 1] := by ext i; fin_cases i <;> simp
   apply hqnT
   rw [hq01]
-  exact kns_row_complete Vc hsat hTsub hx₁T hloff hx₁lo hx₁hi hlolo hqhi hrun
+  exact kns_row_complete Vc hsat hTsub hx₁T hx₁lo hx₁hi hlolo hqhi hrun
 
 /-- At a least escape site `q`, every interior site `(wx, q 1)` outside `T` whose south neighbor
 lies in the box has that south neighbor `(wx, q 1 - 1)` on the walk. -/
@@ -107,7 +106,6 @@ theorem ewt_runBottom_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Walk a 
     (hqbox : (-M < q 0 ∧ q 0 ≤ M) ∧ (-M < q 1 ∧ q 1 ≤ M))
     (hq1box : -M < q 1 - 1 ∧ q 1 - 1 ≤ M)
     {lo hi : ℤ}
-    (hloff : (![lo, q 1] : Site 2) ∉ Vc.support)
     (hlolo : lo ≤ q 0) (hqhi : q 0 ≤ hi)
     (hrun : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, q 1] : Site 2) ∉ Vc.support)
     (hrunI : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, q 1] : Site 2) ∈ jil_offSupportInterior Vc)
@@ -116,7 +114,7 @@ theorem ewt_runBottom_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Walk a 
     (![x, q 1 - 1] : Site 2) ∈ Vc.support := by
   have hxI : (![x, q 1] : Site 2) ∈ jil_offSupportInterior Vc := hrunI x hxlo hxhi
   have hxnT : (![x, q 1] : Site 2) ∉ T :=
-    ewt_escapeRow_notMem_of_run Vc hsat hTsub hqnT hloff hlolo hqhi hxlo hxhi hrun
+    ewt_escapeRow_notMem_of_run Vc hsat hTsub hqnT hlolo hqhi hxlo hxhi hrun
   exact ewt_escapeRow_down_onSupport Vc hsat M hmin hqbox hxI hxnT ⟨hxbox, hq1box⟩
 
 /-- If a king-saturated set `T` contains `(x, y - 1)` but not the interior site `(x, y + 1)`, then

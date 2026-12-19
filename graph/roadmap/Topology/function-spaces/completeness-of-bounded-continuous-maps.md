@@ -13,7 +13,7 @@ with the supremum taken in the nonnegative extended reals (it is finite for boun
 - [Real $n$-space with the Euclidean norm](../../Analysis/function-spaces/radial-sobolev-embedding/rn.md): the target inherits its distance from this space.
 - [Closed set](../topological-spaces/open-and-closed-sets/closed-set.md): closedness refers to the Euclidean topology on the ambient space.
 - [Continuous map between topological spaces](../topological-spaces/continuous-map.md): use the metric topology on $X$ and the subspace topology on $F$.
-- [Extended supremum norm on a set](../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): apply the supremum norm to the ambient difference $f-g$ on all of $X$.
+- [Extended supremum norm on a set](../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): apply the supremum norm to the ambient difference $f-g$ on all of $X$.
 - [Complete uniform space](../uniform-spaces/complete-space.md): in this metric the completeness criterion is convergence of every Cauchy sequence.
 
 ## Proof depends on
