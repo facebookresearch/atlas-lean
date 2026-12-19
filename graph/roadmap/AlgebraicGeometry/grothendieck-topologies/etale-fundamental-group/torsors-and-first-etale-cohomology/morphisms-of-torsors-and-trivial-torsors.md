@@ -15,7 +15,7 @@ section $s$ gives the morphism $m \mapsto s \cdot m$ from the trivial torsor to 
 
 ## Depends on
 
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md), for $M$-torsors, their
+- [Sheaf Torsor](../../../../CategoryTheory/sites-and-sheaves/torsors-under-a-sheaf-of-modules/sheaf-torsor.md), for $M$-torsors, their
   morphisms and the trivial torsor
 
 ## Sources

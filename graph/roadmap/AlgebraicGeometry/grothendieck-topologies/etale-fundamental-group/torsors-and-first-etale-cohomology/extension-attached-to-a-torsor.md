@@ -29,7 +29,7 @@ $[s] - [s'] \mapsto h$ with $h \cdot s' = s$, written with a right action and ov
 
 ## Depends on
 
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md), for $M$-torsors
+- [Sheaf Torsor](../../../../CategoryTheory/sites-and-sheaves/torsors-under-a-sheaf-of-modules/sheaf-torsor.md), for $M$-torsors
 
 ## Sources
 

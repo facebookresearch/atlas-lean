@@ -23,7 +23,7 @@ point.
   $U \mapsto \operatorname{Hom}_X(U, P)$
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md), for the
   sheaf of locally constant functions
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md), for torsors
+- [Sheaf Torsor](../../../../CategoryTheory/sites-and-sheaves/torsors-under-a-sheaf-of-modules/sheaf-torsor.md), for torsors
 
 ## Sources
 

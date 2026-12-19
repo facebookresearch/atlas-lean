@@ -11,14 +11,14 @@ torsor description used in
 [The étale fundamental group and first étale cohomology with finite coefficients](../etale-fundamental-group-and-first-cohomology.md),
 its item 2. Torsors under a non-abelian finite group are not treated in this folder.
 
-The pages start with torsors under a sheaf of modules on a site, morphisms of torsors and trivial
-torsors, and the class of a torsor, defined through the extension of the constant sheaf it
+The pages start with morphisms of torsors under a sheaf of modules on a site
+([Sheaf Torsor](../../../../CategoryTheory/sites-and-sheaves/torsors-under-a-sheaf-of-modules/sheaf-torsor.md))
+and trivial torsors, and the class of a torsor, defined through the extension of the constant sheaf it
 determines; then the bijection with first cohomology and the Čech description. On the small étale
 site come subcanonicity, the constant sheaf as the sheaf of locally constant functions, the torsor
 of a Galois covering and, conversely, the Galois covering representing a torsor. The last pages
 concern inverse images and change of group.
 
-- [Torsors under a sheaf of modules](torsors-under-a-sheaf-of-modules.md)
 - [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md)
 - [The extension attached to a torsor](extension-attached-to-a-torsor.md)
 - [The class of a torsor](class-of-a-torsor.md)
