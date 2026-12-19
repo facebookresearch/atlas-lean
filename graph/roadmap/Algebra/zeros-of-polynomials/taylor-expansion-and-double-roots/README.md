@@ -7,3 +7,7 @@
 - [Order of vanishing at one with a coefficient sum bound](order-of-vanishing-at-one-with-a-coefficient-sum-bound.md)
 - [A nonvanishing derivative excludes a double root](not-sq-dvd-of-derivative-eval-ne-zero.md)
 - [Repeated roots of the new factors in polynomial Pell solutions](repeated-roots-of-new-polynomial-pell-factors/README.md)
+- [Maximum vanishing order under a coefficient sum bound](maximum-vanishing-order-under-a-coefficient-sum-bound.md)
+- [Minimum degree for strict separation on integer samples](minimum-degree-for-strict-separation-on-integer-samples.md)
+- [Vanishing at one and coefficient moment identities](vanishing-at-one-and-coefficient-moment-identities.md)
+- [Real polynomial witness for a lower bound on vanishing order](real-polynomial-witness-for-a-lower-bound-on-vanishing-order.md)
