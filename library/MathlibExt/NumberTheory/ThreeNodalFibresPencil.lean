@@ -18,7 +18,7 @@ import Mathlib.Tactic
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, II, Example 7.1(c).
+* [J. S. Milne, *Elliptic Curves* (II, Example 7.1(c), p. 78)][milne2021elliptic]
 -/
 
 namespace WeierstrassCurve
@@ -34,7 +34,9 @@ Weierstrass discriminant is $64t^2(t^2-9)^2$, which vanishes exactly at $t=0,\pm
 fiber the node is at $(1,0)$, while in the two other bad fibers it is at $(-2,0)$. At each node the
 total affine surface is singular as well. The translated quadratic term gives two distinct tangents.
 
-Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), II, Example 7.1(c), p. 78. Milne works out the zero fiber; the full parameter list, the checks at the other two fibers and the Weierstrass discriminant normalization are derived here. -/
+Source: [J. S. Milne, *Elliptic Curves* (II, Example 7.1(c), p. 78)][milne2021elliptic]. Milne
+works out the zero fiber; the full parameter list, the checks at the other two fibers and the
+Weierstrass discriminant normalization are derived here. -/
 public theorem three_nodal_fibres_of_factored_cubic_pencil (t : ℂ) :
     let E : WeierstrassCurve ℂ := ⟨0,0,0,-(3+t^2),2-2*t^2⟩
     let F : MvPolynomial (Fin 3) ℂ := X 1^2-(X 0-1+X 2)*(X 0-1-X 2)*(X 0+2)
