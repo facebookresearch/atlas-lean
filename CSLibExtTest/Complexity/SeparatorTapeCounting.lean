@@ -13,9 +13,9 @@ import Mathlib.Tactic
 
 /-! # Overlapping equalities and a broken running-intersection assumption
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
-published December 2012, §3.2, Proposition 3.5, p. 53. The following finite constraint systems,
-message counts and witnesses are examples supplied here.
+The question is motivated by Salil P. Vadhan, *Pseudorandomness*, published December 2012,
+§3.2, Proposition 3.5, p. 53. The following finite constraint systems, message counts and
+witnesses are examples supplied here.
 -/
 
 open SeparatorTapeCounting Finset

@@ -16,10 +16,12 @@ import Mathlib.Tactic
 /-!
 # Counting common tapes by passing separator messages along an interval path
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. Vadhan uses a union bound over inputs to guarantee a common tape at
-sufficiently low per-input error. Exact counting and reconstruction here exploit a prescribed
-window structure and do not require the union bound to succeed.
+The question is motivated by Salil P. Vadhan,
+[*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §3.2, Proposition 3.5, p. 53, which uses a union bound over
+inputs to guarantee a common tape at sufficiently low per-input error. That passage contains
+none of the constructions below: the windowed constraint model, the separator tables, the exact
+count and the reconstruction are derived here.
 -/
 
 @[expose] public section
@@ -33,50 +35,25 @@ local notation "Bag" w => (Fin (w + 1) → Bool) → Bool
 
 /-- **Check original tape positions.** At offset `j`, predicate `P` receives the bits at
 `j,...,j+w`, then advance by one. With `m` constraints starting at zero, this uses only
-positions below `w+m`. Predicates on smaller subintervals can ignore unused inputs.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53, concerns one common tape. Consecutive windows of predicates are the
-additional structural assumption used here. -/
+positions below `w+m`. Predicates on smaller subintervals can ignore unused inputs. -/
 def checks (x : ℕ → Bool) : List (Bag w) → ℕ → Bool
   | [], _ => true
   | P :: ps, j => P (fun i => x (j + i.val)) && checks x ps (j + 1)
 
-/-- **Running intersection.** A variable at position `v` occurs in the bag starting at `i`
-precisely when `i≤v≤i+w`. If it occurs at two starts then it occurs at every intermediate
-start. Once past a bag's leftmost position, that position will never re-enter.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. The interval property used to count without inconsistent reused
-tape bits is proved here, not assumed by the proposition. -/
-theorem consecutive {v i j k w : ℕ} (h : i ≤ j) (h' : j ≤ k) (hi : i ≤ v ∧ v ≤ i + w)
-    (hk : k ≤ v ∧ v ≤ k + w) : j ≤ v ∧ v ≤ j + w := by omega
-
 /-- **Next separator state.** Append the single fresh bit on the right of the current `w`
-separator bits and forget the oldest bit. At `w=0` there is just one separator state.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. The message state and shift are local. -/
+separator bits and forget the oldest bit. At `w=0` there is just one separator state. -/
 def shift (q : Bits w) (b : Bool) : Bits w := fun j => (Fin.snoc q b : Fin (w + 1) → Bool) j.succ
 
 /-- **Direct evaluation on a separator and fresh bits.** One fresh bit is consumed per bag.
 The other inputs of the next predicate come from the shared separator, not another independent
-tape. This semantics is related below to checking a single tape at its original indices.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. This sequential finite semantics for interval constraints is
-supplied here. -/
+tape. This semantics is related below to checking a single tape at its original indices. -/
 def valid : (ps : List (Bag w)) → (Bits w) → (Fin ps.length → Bool) → Bool
   | [], _, _ => true
   | p :: ps, q, r => p (Fin.snoc q (r 0)) && valid ps (shift q (r 0)) (Fin.tail r)
 
 /-- **Shared-variable consistency.** Given arbitrary original bits `x` and offset `j`, use its
 first `w` bits from `j` as the separator and the following `ps.length` bits as fresh choices.
-Sequential evaluation then equals the conjunction of the predicates at their original offsets.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, p. 53. The correspondence between separator messages and actual tape variables is proved
-here for this interval path. -/
+Sequential evaluation then equals the conjunction of the predicates at their original offsets. -/
 theorem original (ps : List (Bag w)) (x : ℕ → Bool) (j : ℕ) :
     valid ps (fun i => x (j + i.val)) (fun t => x (j + w + t.val)) = checks x ps j := by
   induction ps generalizing j with
@@ -99,11 +76,7 @@ theorem original (ps : List (Bag w)) (x : ℕ → Bool) (j : ℕ) :
 
 /-- **Cached separator messages and backpointers.** A finished tail has message one in each
 state. A nonempty tail caches one `(count, first fresh bit)` cell per separator assignment and
-keeps the child cache for reconstruction. The final all-one row is implicit.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53, proves existence by a union bound. These tables implement a
-distinct exact search for the interval special case. -/
+keeps the child cache for reconstruction. The final all-one row is implicit. -/
 inductive Messages (w : ℕ) : ℕ → Type
   | done : Messages w 0
   | layer {m : ℕ} (cells : Vector (ℕ × Bool) (2 ^ w)) (tail : Messages w m) : Messages w (m + 1)
@@ -112,21 +85,14 @@ private def number (w : ℕ) : (Bits w) ≃ Fin (2 ^ w) :=
   ((Equiv.refl (Fin w)).arrowCongr finTwoEquiv.symm).trans finFunctionFinEquiv
 
 /-- **Look up a message.** Read the count and preferred branch from the stored integer-indexed
-cell of a separator word; in the implicit empty tail return the single empty continuation.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, p. 53. This binary-addressed message access is defined here. -/
+cell of a separator word; in the implicit empty tail return the single empty continuation. -/
 def Messages.get : {m : ℕ} → Messages w m → (Bits w) → ℕ × Bool
   | _, .done, _ => (1, false)
   | _, .layer cells _, q => cells[finFunctionFinEquiv (fun i => finTwoEquiv.symm (q i))]
 
 /-- **Build the complete path cache.** Compute the child cache once. For each separator word,
 sum the two allowed fresh-bit continuation counts and store whether the false branch is empty.
-Each transition consults a stored tail value; it does not expand the descendant subtree anew.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. This counted search uses a given path of overlapping local
-predicates, not a constructive bound for arbitrary tape constraints. -/
+Each transition consults a stored tail value; it does not expand the descendant subtree anew. -/
 def build : (ps : List (Bag w)) → Messages w ps.length
   | [] => .done
   | p :: ps =>
@@ -140,11 +106,7 @@ def build : (ps : List (Bag w)) → Messages w ps.length
 /-- **Separator update and cached branch.** For a given shared separator, test both values of
 one fresh bit. Each allowed branch contributes the stored tail count at the shifted separator;
 the preferred branch is false unless its contribution vanishes. The child count is not
-multiplied by the number of ways of choosing bits already fixed in the separator.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. This local update is specific to the consecutive-bag model studied
-here. -/
+multiplied by the number of ways of choosing bits already fixed in the separator. -/
 theorem step (p : Bag w) (ps : List (Bag w)) (q : Bits w) :
     let h (b : Bool) := if p (Fin.snoc q b) then ((build ps).get (shift q b)).1 else 0
     ((build (p :: ps)).get q) = (h false + h true, decide (h false = 0)) := by
@@ -162,11 +124,7 @@ private theorem split_count {k : ℕ} (F : (Fin (k + 1) → Bool) → Bool) :
 
 /-- **Message counts distinct completions.** Conditional on any fixed `w`-bit separator, its
 stored count is exactly the number of fresh bit strings making all remaining bags pass. The
-separator assignment is held once, including when the same bit occurs in many adjacent bags.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. This message invariant is an exact count from the local input
-representation, not a product of independent bag probabilities. -/
+separator assignment is held once, including when the same bit occurs in many adjacent bags. -/
 theorem message_count (ps : List (Bag w)) (q : Bits w) :
     ((build ps).get q).1 = #{r | valid ps q r = true} := by
   induction ps generalizing q with
@@ -179,10 +137,7 @@ theorem message_count (ps : List (Bag w)) (q : Bits w) :
 
 /-- **Follow a successful path.** Read the stored fresh-bit choice and shift the separator to
 reconstruct one suffix. The count theorem below only guarantees a model from positive states.
-No branching search or extra predicate evaluation is needed after the cache has been built.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, p. 53, motivates common tapes. The cached witness procedure is local. -/
+No branching search or extra predicate evaluation is needed after the cache has been built. -/
 def Messages.follow : {m : ℕ} → Messages w m → (Bits w) → (Fin m → Bool)
   | _, .done, _ => Fin.elim0
   | _, .layer cells tail, q =>
@@ -209,20 +164,13 @@ private theorem follow_ok (ps : List (Bag w)) (q : Bits w) (h : 0 < ((build ps).
 
 /-- **Global tape verdict.** For `m` predicates on consecutive `w+1` bit bags, the original
 tape has `w+m` positions. Split it without duplication into the first separator and the fresh
-suffix, and check every bag. With zero bags there are no restrictions on the initial bits.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53, uses one tape for every constraint. This is the fixed interval
-representation used for the exact count here. -/
+suffix, and check every bag. With zero bags there are no restrictions on the initial bits. -/
 def common (ps : List (Bag w)) (x : Fin (w + ps.length) → Bool) : Bool :=
   valid ps (x ∘ Fin.castAdd ps.length) (x ∘ Fin.natAdd w)
 
 /-- **Finite original-coordinate interpretation.** Given an entire `w+m`-bit tape, the verdict
-at the root equals the direct sliding-window test at zero. Totalizing the input by false beyond
-its final index does not make those extra coordinates part of the count.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, p. 53. This finite tape correspondence is shown here. -/
+at the root equals the direct sliding-window test at zero, with the tape padded by `false`
+beyond index `w+m`; the padded values are never read by the verdict. -/
 theorem common_original (ps : List (Bag w)) (x : Fin (w + ps.length) → Bool) :
     common ps x = checks (fun j => if h : j < w + ps.length then x ⟨j, h⟩ else false) ps 0 := by
   let t (j : ℕ) := if h : j < w + ps.length then x ⟨j, h⟩ else false
@@ -235,11 +183,7 @@ theorem common_original (ps : List (Bag w)) (x : Fin (w + ps.length) → Bool) :
 /-- **Count and reconstruct in one computation.** Build one cache for the path and enumerate
 integer addresses of initial separator assignments. Sum the root counts. For a positive root,
 follow the cached pointers and append its fresh bits to the initial state to get one global
-tape; if no root is positive return `none`.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53, gives a nonconstructive common tape under a union-bound hypothesis.
-This conditional counting algorithm needs no such hypothesis. -/
+tape; if no root is positive return `none`. -/
 def solve (ps : List (Bag w)) : ℕ × Option (Fin (w + ps.length) → Bool) :=
   let M := build ps
   let qs := List.ofFn (fun j : Fin (2 ^ w) => fun i => finTwoEquiv (finFunctionFinEquiv.symm j i))
@@ -258,12 +202,8 @@ private theorem root_count (ps : List (Bag w)) :
 
 /-- **Exact global count and successful reconstruction.** For any predicates on a path of
 consecutive bags, the returned number is the cardinality of the set of full tapes satisfying
-all constraints. The optional tape is absent exactly at count zero; every returned tape passes
-the checks on its original coordinates.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. This equivalence and witness use the path structure, rather than
-Vadhan's sufficient small-total-error argument. -/
+all constraints. The optional tape is absent exactly at count zero; every returned tape
+satisfies `common`. -/
 theorem solve_spec (ps : List (Bag w)) :
     (solve ps).1 = #{x | common ps x = true} ∧ ((solve ps).2 = none ↔ (solve ps).1 = 0) ∧
       ∀ x, (solve ps).2 = some x → common ps x = true := by
@@ -284,24 +224,14 @@ theorem solve_spec (ps : List (Bag w)) :
     simpa [common, Function.comp_def] using follow_ok ps q (of_decide_eq_true hp)
 
 /-- **Stored message cells.** Count the lengths of the actual vectors allocated by the cache,
-including the branch bit with each count. The implicit empty-tail message uses no cells.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. This storage metric concerns the local separator solver, not the
-nonconstructive union bound. -/
+including the branch bit with each count. The implicit empty-tail message uses no cells. -/
 def Messages.slots : {k : ℕ} → Messages w k → ℕ
   | _, .done => 0
   | _, .layer cells tail => cells.toArray.size + tail.slots
 
 /-- **Width-sensitive table sizes.** A path with `m` predicates and adjacent overlap `w`
 uses exactly `m*2^w` cached cells. An individual separator count for `m` fresh positions is at
-most `2^m`, whereas brute force on the complete tape ranges over `2^(w+m)` assignments.
-The table construction tries both fresh bits per cell; input-predicate costs and indexing
-implementation are not a machine-time assertion.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.2, Proposition 3.5, p. 53. These are bounds for the interval representation and stored
-witnesses supplied here. -/
+most `2^m`, whereas brute force on the complete tape ranges over `2^(w+m)` assignments. -/
 theorem resources (ps : List (Bag w)) : (build ps).slots = ps.length * 2 ^ w ∧
     (∀ q, ((build ps).get q).1 ≤ 2 ^ ps.length) ∧
       Fintype.card (Fin (w + ps.length) → Bool) = 2 ^ (w + ps.length) := by
