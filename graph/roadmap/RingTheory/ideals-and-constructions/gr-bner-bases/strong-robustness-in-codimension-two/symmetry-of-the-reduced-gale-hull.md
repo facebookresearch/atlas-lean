@@ -17,19 +17,28 @@ $$
 
 ## Depends on
 
+
 - The coefficient ring is a [Field](../../../../Algebra/rings-and-fields/field.md). In [Toric ideal](../../toric-ideals-and-markov-bases/toric-ideal.md) the columns are nonnegative exponent vectors; here the columns may be integral, and the equality $Au=Av$ defines the binomial relations.
 - Over $\mathbb Q$, `LinearMap.finrank_range_add_finrank_ker` gives kernel dimension $n-(n-2)=2$; the linked [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md) states the real and complex cases. The row construction parallels [Gale transform](../../../../Combinatorics/polytopes-simplicial-complexes/gale-diagrams/gale-transform.md), but here one uses an integral basis of the linear relations of $A$, not a real basis of affine relations of a point configuration.
 - $P$ is the smallest [Convex set](../../../../Geometry/convex-geometry/convex-set.md) containing the reduced rows. For [Centrally symmetric set](../../../../Geometry/convex-geometry/convex-bodies/ulam-s-floating-body-problem/is-centrally-symmetric.md) the center can in general be any point; the assertion here uses the specified center $0$.
+- [Reduced Gale diagram in codimension two](reduced-gale-diagram.md)
 
 ## Proof depends on
 
+
 - In the cyclic order of the reduced rays, let $U$ be the union of the Hilbert bases of the cones between adjacent rays (minimal additive generators of their lattice points) and put $H_A=U\cap(-U)$; Lemma 2.7 puts $-\widetilde b_i$ in $H_A$ for every reduced row under strong robustness.
 - By [Extreme points of a convex hull lie in the generating set](../../../../Analysis/convex-analysis-and-variations/convex-hulls-of-finite-sets/extreme-points-of-convex-hull-lie-in-generating-set.md), a vertex $v$ is a reduced row; using the visible lattice points of Proposition 2.4, the proof on pp. 5–6 shows that if $-v$ were not a vertex, reflecting a triangle containing $-v$ would express $v$ as a nontrivial convex combination in $P$.
+- [Hilbert basis of a pointed planar lattice cone](planar-cone-hilbert-basis.md)
+- [Hilbert basis of a reduced Gale diagram](reduced-gale-hilbert-basis.md)
 
 ## Related results
 
 - [When the minors of a two-row monomial matrix form a robust basis](https://github.com/facebookresearch/atlas-lean/blob/fcc0c9b558fc582df7d8c79340138d4eecc0af7a/graph/roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/universal-groebner-bases-of-two-row-monomial-matrices.md) concerns a minimal universal Gröbner basis, not the equality between primitive and indispensable binomials assumed here.
 - [Mixed walks and reduced Gröbner bases of graph toric ideals](https://github.com/facebookresearch/atlas-lean/blob/949dd2adc7e8db92be9b29c8e6afda342205cdbd/graph/roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/mixed-walks-in-graph-toric-ideals.md) tests membership of a primitive walk binomial in a universal Gröbner basis rather than symmetry of a codimension-two diagram.
+
+## Expansion
+
+Supply the necessity direction of Lemma 2.7: strong robustness puts the negative of each reduced row in $H_A$. Its algebraic inputs are the indispensable-binomial criterion in Theorem 2.3 and the primitive-binomial criterion in Corollary 2.5, whose proof also uses Theorem 2.2. Supply the planar visibility characterization in Proposition 2.4 and its use in placing $H_A$ inside the reduced hull. The existing extreme-point link identifies each hull vertex with a reduced row. Complete the geometric argument on pp. 5–6 by justifying that the origin lies in the hull and that a putative nonvertex antipode lies in a triangle with the origin and two reduced rows whose reflection gives a nontrivial convex combination of the original vertex. Pairing all vertices with their negatives then gives symmetry about the origin.
 
 ## Sources
 
