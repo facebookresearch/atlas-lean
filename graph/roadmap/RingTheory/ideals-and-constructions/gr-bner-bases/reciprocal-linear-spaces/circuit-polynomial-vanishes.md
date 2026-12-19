@@ -5,7 +5,7 @@ Let $n$ be a nonnegative integer and $L\subseteq\mathbb{C}^n$ a linear subspace.
 ## Depends on
 
 - [Circuit polynomial of a represented matroid](circuit-polynomial.md)
-- [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md)
+- [Zariski Closure](../../../../AlgebraicGeometry/varieties-and-projective-geometry/affine-tangent/zariski-closure.md)
 - [Affine coordinate ring](../../../../AlgebraicGeometry/varieties-and-projective-geometry/regular-functions-on-algebraic-sets/affine-coordinate-ring.md)
 
 ## Proof depends on

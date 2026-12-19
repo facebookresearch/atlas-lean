@@ -20,11 +20,11 @@ The **Boolean semantics** (Maler and Nickovic, 2004, Section 2; Donzé and Maler
 
 ## Depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 
 ## Proof depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 
 ## Sources
 
