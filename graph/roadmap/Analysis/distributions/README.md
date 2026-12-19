@@ -3,6 +3,7 @@
 Test functions, Schwartz functions, tempered distributions and distributional derivatives: principal values, Plemelj limits, Dirac comb, partitions of unity.
 
 - [Distributional derivatives](distributional-derivatives/README.md)
+- [Convolution regularization of distributions](convolution-regularization/README.md)
 - [Schwartz space](schwartz-space/README.md)
 - [Tempered distributions](tempered-distributions/README.md)
 - [Sokhotski–Plemelj formula](sokhotski-plemelj-formula/README.md)
@@ -15,3 +16,4 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 - [Oscillatory integrals and distributional kernels](oscillatory-integrals-and-kernels/README.md)
 - [Wavefront sets and functorial microlocal calculus](wavefront-sets/README.md)
 - [Worked capstone: wavefront sets and multiplication on the real line](wavefront-sets-worked-capstone/README.md)
+- [Fourier series of periodic distributions](fourier-series-of-periodic-distributions/README.md)
