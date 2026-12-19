@@ -28,6 +28,7 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Maximality of the compact factor in a real adjoint group](adjoint-unitary-subgroup-maximality.md)
 - [Discrete modules over topological groups and their invariants functor](discrete-gmodules/README.md)
 - [The archimedean local Hecke algebra is a directed union of idempotent corners](archimedean-hecke-algebra-directed-union-of-corners.md)
+- [Density of smooth K-finite vectors for real reductive groups](density-of-smooth-k-finite-vectors-for-real-reductive-groups.md)
 
 - [Representations by continuous linear maps](representations-by-continuous-linear-maps/README.md)
 - [Weight spaces of Lie algebra representations](weight-spaces-of-lie-algebra-representations/README.md)
