@@ -1,4 +1,4 @@
-# The absolute integral of a cumulative increment records the magnitude of the shift
+# The absolute increment integral equals the total mass times the magnitude of the shift
 
 For every real $c$, if $\mu$ is a finite Borel measure with cumulative mass
 $F(x)=\mu(({-\infty},x])$, then the integral of $|F(x+c)-F(x)|$ over $x\in\mathbb R$ with respect

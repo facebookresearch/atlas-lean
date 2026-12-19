@@ -2,7 +2,7 @@
 
 For a nonconstant rational function $u=P(t)/Q(t)$ written in lowest terms, the larger
 of the numerator and denominator degrees measures how far $K(u)$ is from $K(t)$:
-it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every intermediate field strictly larger than $K$. Milne’s proof (pp. 119–120) takes a nonconstant coefficient of the minimal polynomial of $t$ over that field. The [formal choice of generator](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Luroth.lean#L83 "RatFunc.Luroth.generator") is zero for the constant field. Bergman’s minimum-height criterion describes other choices.
+it equals $[K(t):K(u)]$. [Lüroth's theorem](../transcendence-bases-and-transcendence-degree/luroth-theorem.md) supplies a generator for every intermediate field strictly larger than $K$. Milne’s proof (pp. 119–120) takes a nonconstant coefficient of the minimal polynomial of $t$ over that field. The [formal choice of generator](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Luroth.lean#L83 "RatFunc.Luroth.generator") is zero for the constant field. Bergman’s minimum-height criterion describes other choices.
 
 ## From a rational function to an extension degree
 
@@ -10,11 +10,14 @@ it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every interm
 - [Nonconstant rational functions are transcendental over the constants](nonconstant-transcendental.md)
 - [The reduced relation polynomial over the generated field is irreducible](irreducible-relation.md)
 - [The extension degree given by a reduced rational function](extension-degree.md)
+- [Normal forms for quadratic rational functions](quadratic-rational-functions.md)
 
 ## From an intermediate field to a generator
 
+- [Common composites of polynomials](common-composites-of-polynomials/README.md)
 - [The indeterminate is algebraic over a nonconstant intermediate field](algebraic-indeterminate.md)
 - [Elements of least positive height generate their intermediate field](minimum-height.md)
+- [Polynomials invariant under a weighted order-four substitution](weighted-order-four-substitution.md)
 
 ## Related statements
 

@@ -30,4 +30,4 @@ Attach Maschke’s semisimplicity theorem (§4.1, Theorem 4.1.1(i), p. 61), the 
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.19, Corollary 5.19.2, p. 125; §5.18, Theorems 5.18.1 and 5.18.4, pp. 122–124, and §5.19, Proposition 5.19.1, p. 124. (not read; unverified)
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.19, Corollary 5.19.2, p. 125; §5.18, Theorems 5.18.1 and 5.18.4, pp. 122–124, and §5.19, Proposition 5.19.1, p. 124.

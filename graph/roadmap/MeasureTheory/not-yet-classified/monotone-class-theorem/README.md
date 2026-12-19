@@ -3,7 +3,7 @@
 ## Monotone classes
 
 - [Monotone class](is-monotone-class.md)
-- [Smallest monotone class containing a family of sets](generate-monotone-class.md)
+- [Intersection of all monotone classes containing a family of sets](generate-monotone-class.md)
 - [The intersection of the monotone classes containing a family is the smallest one](is-least-generate-monotone-class.md)
 - [Every σ-algebra is a monotone class](is-monotone-class-measurable-set.md)
 - [Monotone class theorem](generate-monotone-class-eq.md)
