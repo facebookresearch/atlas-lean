@@ -8,6 +8,7 @@ Let $K$ be a field and $P\subseteq K$. A *proper preordering* of a field is a su
 
 ## Depends on
 
+- [Proper preordering of a commutative ring](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/proper-preordering.md)
 - [Field](../field.md)
 - [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
 - [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
@@ -16,6 +17,7 @@ Let $K$ be a field and $P\subseteq K$. A *proper preordering* of a field is a su
 
 ## Proof depends on
 
+- [A proper preordering of a field has zero support](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/pointed-over-a-field.md)
 - [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
 - [Sums of squares in an ordered semiring are nonnegative](nonnegative.md)
 
@@ -26,4 +28,4 @@ Theorem 1.2.9 uses the cone description of field orders, the intersection $P\cap
 ## Sources
 
 - Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, Proposition 1.1.19, pp. 6–7; Definition 1.2.1, p. 7; Theorem 1.2.9 and proof, p. 9.
-- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, Propositions (28) and (30), p. 252.
+- Christoph Schwarzweller, [*Formally Real Fields*](https://mizar.uwb.edu.pl/fm/2017-25/pdf25-4/realalg2.pdf), *Formalized Mathematics* 25 (2017), 249–259, §3, p. 252: Propositions (28) and (30) identify maximal preorderings with positive cones and field orderings; the observation immediately after (28) identifies maximality with spanning.

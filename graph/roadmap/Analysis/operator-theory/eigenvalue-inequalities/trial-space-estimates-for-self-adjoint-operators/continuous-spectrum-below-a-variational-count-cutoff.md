@@ -20,9 +20,9 @@ The count can therefore be infinite even when $A$ has no eigenvalues below $\lam
 
 ## Proof depends on
 
-- [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md): disjoint spectral windows give orthogonal projections.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): since $s$ is in the spectrum but is not an eigenvalue, it is not an isolated eigenvalue of finite multiplicity, so for every $\varepsilon>0$ the spectral window $P_A((s-\varepsilon,s+\varepsilon))$ has infinite rank (Teschl, §6.4, (6.29)–(6.30)).
-- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md): choose $\varepsilon$ with $s+\varepsilon<\lambda$; every $u$ in the range of that window lies in the operator domain, hence in $Q(A)$, and $q_A(u)\le(s+\varepsilon)\|u\|^2<\lambda\|u\|^2$ when $u\ne0$. Every finite-dimensional subspace of the range is therefore admissible.
+- [Projection-valued measures on a Hilbert space](../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): disjoint spectral windows give orthogonal projections.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): since $s$ is in the spectrum but is not an eigenvalue, it is not an isolated eigenvalue of finite multiplicity, so for every $\varepsilon>0$ the spectral window $P_A((s-\varepsilon,s+\varepsilon))$ has infinite rank (Teschl, §6.4, (6.29)–(6.30)).
+- [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md): choose $\varepsilon$ with $s+\varepsilon<\lambda$; every $u$ in the range of that window lies in the operator domain, hence in $Q(A)$, and $q_A(u)\le(s+\varepsilon)\|u\|^2<\lambda\|u\|^2$ when $u\ne0$. Every finite-dimensional subspace of the range is therefore admissible.
 
 ## Related topics
 

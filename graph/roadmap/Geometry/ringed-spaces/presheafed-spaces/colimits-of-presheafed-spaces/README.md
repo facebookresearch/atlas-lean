@@ -6,6 +6,8 @@ If a category $C$ has all small limits, then every small diagram of $C$-valued p
 
 The underlying space and the sections point in different directions. The underlying space is a colimit of spaces, but the maps on sections go back to the pieces. The existence theorem asks for limits in the category of values, not colimits.
 
+Source: Mathlib, the module documentation of [`Mathlib/Geometry/RingedSpace/PresheafedSpace/HasColimits.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/PresheafedSpace/HasColimits.lean#L13-L33), ll. 13–33.
+
 ## Statements
 
 - [Existence of small colimits](existence.md) — the universal property for compatible maps out of a diagram.

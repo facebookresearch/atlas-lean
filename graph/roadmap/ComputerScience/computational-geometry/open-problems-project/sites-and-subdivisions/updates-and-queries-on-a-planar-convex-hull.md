@@ -9,7 +9,7 @@ Related Atlas material: [Tangents from an external point to a convex polygon](..
 ## Depends on
 
 - [Convex hull of a finite planar point set](../../convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
-- [Amortized cost of an operation](../../../data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 
 ## Proof depends on
 

@@ -15,7 +15,11 @@ Parts 1 and 2 factor $e^{2\pi i \nu n}$ (resp. $e^{2\pi i f t}$) out of the sum 
 
 ## Depends on
 
-- [Discrete-time Fourier transform of absolutely summable sequences](../../../Analysis/harmonic-analysis/fourier-transform/discrete-time-fourier-transform-of-summable-sequences.md): the transform $H$ of an absolutely summable sequence
+- [Discrete-time Fourier transform](../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/dtft.md): the transform $H$ of an absolutely summable sequence
+
+## Proof depends on
+
+- [Discrete-time Fourier transform of absolutely summable sequences](../../../Analysis/harmonic-analysis/fourier-transform/discrete-time-fourier-transform-of-summable-sequences.md): at each real $\nu$, $H(\nu)$ is the absolutely convergent series $\sum_k h_k e^{-2\pi i \nu k}$
 
 ## Sources
 

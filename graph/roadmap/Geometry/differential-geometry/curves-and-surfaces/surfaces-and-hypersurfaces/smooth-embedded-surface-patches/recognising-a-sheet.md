@@ -12,14 +12,14 @@ A subset of three-space is a smooth embedded surface near a point precisely when
 
 ## Depends on
 
-- [Local defining function](../curvature-of-hypersurfaces/is-local-defining-function.md)
+- [Local defining function](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [Injective differential gives an immersion](../../../differentiable-manifolds/differential-topology/immersions/immersion-at-of-injective-mfderiv.md)
 - [Regular level sets are locally graphs](../../../differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-graph.md)
 - [Regular level sets are locally parametrized by immersions](../../../differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-parametrization.md)
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
 
 ## Sources

@@ -12,6 +12,7 @@ Legendre duality, the equivalence of Euler–Lagrange and Hamiltonian dynamics, 
 - [Weinstein splitting and symplectic foliation of Poisson manifolds](symplectic-foliation-and-casimir-invariance.md)
 - [Geometric Hamilton–Jacobi theorem](hamilton-jacobi-equation-and-lagrangian-submanifolds.md)
 - [Jacobi's complete integral theorem](jacobi-complete-integral-theorem.md)
+- [Local generators for canonical transformations](local-generators-for-canonical-transformations/README.md)
 
 ## Related topics
 

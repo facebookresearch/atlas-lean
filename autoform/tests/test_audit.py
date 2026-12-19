@@ -2061,6 +2061,44 @@ def test_audit_allows_a_wide_repository_subject_index(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    ("per_part", "warned"), [pytest.param(15, False, id="30-parts"), pytest.param(16, True, id="32-parts")]
+)
+def test_audit_warns_at_a_level_wider_than_the_project_map_shows(tmp_path: Path, per_part: int, warned: bool) -> None:
+    # Two transparent parts lend their folders to the chapter, which holds 2 articles directly but draws 2 * per_part
+    # parts in the map; the root, whose 33 subjects the map groups by area, is not counted.
+    blueprint = tmp_path / "blueprint"
+    _coverage(blueprint)
+    _article(blueprint, "README.md", depends=False)
+    _article(blueprint, "chapter/README.md", depends=False)
+    for part in (1, 2):
+        _article(blueprint, f"chapter/part-0{part}/README.md", depends=False, navigation="transparent")
+        for index in range(per_part):
+            _article(blueprint, f"chapter/part-0{part}/topic-{index:02d}/README.md", depends=False)
+    for index in range(33):
+        _article(blueprint, f"subject-{index:02d}/README.md", depends=False)
+
+    result = audit_blueprint(blueprint)
+
+    assert result.clean
+    assert [
+        (warning.article_path, warning.code, warning.message)
+        for warning in result.warnings
+        if warning.code == "map-overwide"
+    ] == (
+        [
+            (
+                "roadmap/chapter/README.md",
+                "map-overwide",
+                "32 parts directly below it, more than the 30 the project map shows at one level, so the map shows "
+                "them in groups titled as pages of it; nest some of them in new folders",
+            )
+        ]
+        if warned
+        else []
+    )
+
+
+@pytest.mark.parametrize(
     ("chapters", "leaves", "limit"),
     [
         pytest.param(0, 25, 24, id="flat-root"),
