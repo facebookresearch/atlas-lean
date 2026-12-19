@@ -41,7 +41,6 @@
 - [CBC unchaining inverts chaining](cbc-unchain-cbc-chain.md)
 - [CBC encryption](cbc-encrypt.md)
 - [CBC decryption](cbc-decrypt.md)
-- [CBC mode](cbc-scheme.md)
 - [Correctness of CBC mode](cbc-scheme-correct.md)
 - [CBC chain as an oracle algorithm](chain-q.md)
 - [Run chain Q](run-chain-q.md)
