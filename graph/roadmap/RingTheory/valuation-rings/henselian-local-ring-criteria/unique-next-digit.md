@@ -11,7 +11,7 @@ The quotient on the right belongs to $\mathbb Z_p$. The congruence determines th
 ## Depends on
 
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
-- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
+- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Reduction of p-adic integers modulo a prime power](prime-power-reduction.md)
@@ -27,7 +27,7 @@ The quotient on the right belongs to $\mathbb Z_p$. The congruence determines th
 
 ## Related results
 
-- [One-step Hensel root count](../../../NumberTheory/not-yet-classified/card-hensel-lift-digits.md), for integer polynomials, including the singular case.
+- [One-step Hensel root count](../../../NumberTheory/p-adic-numbers/roots-of-p-adic-polynomials/card-hensel-lift-digits.md), for integer polynomials, including the singular case.
 
 ## Sources
 
