@@ -4,7 +4,7 @@ For ordinals $a$ and $b$, the equality $a+b=b+a$ holds exactly when some ordinal
 
 ## Idea
 
-The same block of order type $c$ is repeated finitely many times in both terms. Zero repetitions are allowed.
+The ordinals $1$ and $\omega$ do not commute: $1+\omega=\omega$, whereas $\omega+1>\omega$. In contrast, $\omega$ and $\omega\cdot 2$ are finite multiples of a common ordinal and add in either order to $\omega\cdot 3$.
 
 ## Statements
 

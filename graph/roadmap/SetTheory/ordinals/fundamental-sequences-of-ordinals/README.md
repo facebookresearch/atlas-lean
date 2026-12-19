@@ -4,7 +4,7 @@ Given ordinals $a,o$ and a function from the ordinals below $a$ to those below $
 
 ## Idea
 
-The sequence $0,1,2,\ldots$ is cofinal below $\omega$, but no finite initial segment of it is. The example shows why the length and the cofinality of the range both matter.
+For $o=\omega\cdot 2$, the identity on the ordinals below $o$ is strictly increasing and cofinal, but its length exceeds $\omega$, the initial ordinal of its cofinality. By contrast, $n\mapsto\omega+n$ for $n<\omega$ is cofinal and has exactly the required length.
 
 ## Statements
 

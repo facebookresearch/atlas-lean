@@ -1,6 +1,6 @@
 # Order isomorphism onto a cofinal subset
 
-Let $A$ be a linearly ordered type whose strict order is well-founded. Assume its order type is at most the least ordinal of cardinality equal to its cofinality. For a cofinal subset $S$ of $A$, the enumeration is an order isomorphism from $A$ onto $S$ with its induced order.
+Let $A$ be a linearly ordered type whose strict order is well-founded. Assume its order type is at most the least ordinal of cardinality equal to its cofinality. For a cofinal subset $S$ of $A$, the enumeration is the unique order isomorphism from $A$ onto $S$ with its induced order.
 
 ## Idea
 

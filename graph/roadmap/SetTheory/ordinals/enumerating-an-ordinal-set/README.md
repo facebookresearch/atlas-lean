@@ -9,3 +9,7 @@ For an unbounded set each step can choose the first member beyond all earlier va
 ## Statements
 
 - [Recursive ordinal enumeration (`Ordinal.enumOrd`)](recursive-ordinal-enumeration.md).
+
+## In Mathlib
+
+- [Enumeration as an order isomorphism onto an unbounded set of ordinals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Ordinal/Enum.lean#L159 "Ordinal.enumOrdOrderIso").
