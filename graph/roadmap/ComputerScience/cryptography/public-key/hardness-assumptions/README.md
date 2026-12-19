@@ -82,5 +82,4 @@ The variable-time definitions use [exact fair-bit sampling with a running-time t
 - [Black Box](black-box.md)
 - [Run](run.md)
 - [Success](success.md)
-- [Shoup Generic Dlog Lower Bound](shoup-generic-dlog-lower-bound.md)
 - [Shoup's generic lower bound for discrete logarithms](shoup-s-generic-lower-bound-for-discrete.md)
