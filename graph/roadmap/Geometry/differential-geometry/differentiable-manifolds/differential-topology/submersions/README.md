@@ -28,4 +28,7 @@
 - [Cont MDiff iff cont MDiff comp of forall is Submersion At](cont-mdiff-iff-cont-mdiff-comp-of-forall.md)
 - [Exists Unique cont MDiff comp eq of forall is Submersion At](exists-unique-cont-mdiff-comp-eq-of-fora.md)
 - [Exists Unique diffeomorph comp eq of forall is Submersion At](exists-unique-diffeomorph-comp-eq-of-for.md)
-- [Godement’s criterion for a smooth quotient by an equivalence relation](smooth-quotients-from-the-orbit-relation.md)
+- [One plaque per equivalence class](one-plaque-per-equivalence-class.md)
+- [A transverse coordinate on the quotient](transverse-coordinate-on-the-quotient.md)
+- [Smooth changes of transverse quotient coordinates](transitions-between-transverse-quotient-charts.md)
+- [Godement’s criterion for a smooth quotient by an equivalence relation](godement-criterion-for-a-smooth-quotient.md)
