@@ -1,6 +1,6 @@
 # The Grassmannian of module quotients
 
-Let $M$ be a module over a commutative ring $R$, and let $k$ be a nonnegative integer. An element of the quotient Grassmannian is a submodule $N⊆M$ such that $M/N$ is finitely generated and projective, and its localization at each prime of $R$ has rank $k$. The rank is imposed on the quotient, not on $N$.
+Let $M$ be a module over a commutative ring $R$, and let $k$ be a nonnegative integer. An element of the quotient Grassmannian is a submodule $N⊆M$ such that $M/N$ is finitely generated and projective, and its localization at each prime of $R$ has rank $k$. The rank is imposed on the quotient, not on $N$. If $R$ has no prime ideals, the rank condition is vacuous.
 
 ## Idea
 
