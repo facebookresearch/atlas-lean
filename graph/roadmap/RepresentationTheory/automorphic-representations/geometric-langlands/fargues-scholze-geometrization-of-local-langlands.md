@@ -15,7 +15,7 @@ Let $E$ be a non-archimedean local field of residue characteristic $p$, let $G$ 
 
 ## Expansion
 
-Break into: (1) construction of the $B_{\mathrm{dR}}^+$-affine Grassmannian $\mathrm{Gr}_G^{B_{\mathrm{dR}}^+}$ (Scholze–Weinstein Berkeley Lectures, Lectures XIX–XX) and its geometric Satake equivalence (Fargues–Scholze, Chapter VI); (2) six-functor formalism for $\ell$-adic sheaves $D_{\mathrm{lis}}(\mathrm{Bun}_G^{\mathrm{FF}})$ (with $\overline{\mathbb{Q}}_\ell$-coefficients) on small v-stacks; (3) geometric Hecke operators $T_V$ on $\mathrm{Bun}_G^{\mathrm{FF}}$ parametrized by $\mathrm{Div}^1 = \mathrm{Spd}(\breve{E})/\varphi^{\mathbb{Z}}$; (4) construction of the moduli stack $Z^1(W_E, \widehat{G})/\widehat{G}$ of $L$-parameters and the spectral action / excursion homomorphism to the Bernstein center $\mathfrak{Z}(G(E))$; and (5) compatibility with the Harris–Taylor / Scholze local Langlands correspondence for $\mathrm{GL}_n$.
+The relative degree-one semi-infinite stratification and the conservativity of the Borel constant term for split groups supply two ingredients for geometric Satake. The remaining steps are the general construction of the $B_{\mathrm{dR}}^+$-affine Grassmannian and its Satake equivalence, the six-functor formalism for lisse $\ell$-adic sheaves, the global Hecke functors on $\mathrm{Bun}_G^{\mathrm{FF}}$, the stack of $L$-parameters and the spectral and excursion constructions, and the comparison with classical local Langlands for $\mathrm{GL}_n$.
 
 ## Depends on
 
@@ -30,6 +30,8 @@ Break into: (1) construction of the $B_{\mathrm{dR}}^+$-affine Grassmannian $\ma
 - [Fargues–Fontaine curve and classification of G-bundles by B(G)](fargues-fontaine-curve-and-bun-g-classification.md), for identifying sheaves on $\mathrm{Bun}_G^b$ with smooth representations of $J_b(E)$
 - [Geometric Satake equivalence (Mirković–Vilonen)](geometric-satake-equivalence.md), for constructing the Hecke action of $\mathrm{Rep}({}^L G)$
 - [Vincent Lafforgue's automorphic-to-Galois correspondence for reductive groups over function fields](../trace-formula-shimura-and-global-langlands/vincent-lafforgue-automorphic-to-galois-function-fields.md), for extracting semisimplified parameters from excursion operators
+- [Semi-infinite strata of the relative degree-one affine Grassmannian](relative-degree-one-affine-grassmannian-semi-infinite-strata.md)
+- [Conservativity of the Borel constant term on the degree-one local Hecke stack](degree-one-local-hecke-stack-constant-term-conservativity.md)
 
 ## Sources
 
