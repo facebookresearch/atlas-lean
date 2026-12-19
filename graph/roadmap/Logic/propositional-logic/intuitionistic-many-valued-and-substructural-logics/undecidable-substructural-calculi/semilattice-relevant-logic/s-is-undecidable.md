@@ -15,7 +15,7 @@ Theorem 6.2 of the source (p. 24): $\mathsf{S}$ is undecidable, which it draws f
 
 ## Proof depends on
 
-- [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](../positive-relevant-logics-above-twj-are.md)
+- [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](../positive-relevant-logics-undecidability/logics-between-twj-and-finite-sets-are-undecidable.md)
 - [System inclusions](../system-inclusions.md)
 - [Logic inclusions](../logic-inclusions.md)
 
