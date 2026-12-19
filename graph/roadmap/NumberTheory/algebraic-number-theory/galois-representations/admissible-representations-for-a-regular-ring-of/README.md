@@ -52,7 +52,7 @@
 - [Duals of admissible representations](is-admissible-dual.md)
 - [`D_S(V*) ≃ D_S(V)*` for admissible representations](periods-dual-bijective-2.md)
 - [Subtype apply](subtype-apply.md)
-- [Subtype injective](subtype-injective.md)
+- [Inclusion of a subtype is injective](subtype-injective.md)
 - [Mk Q apply](mk-q-apply.md)
 - [Mk Q surjective](mk-q-surjective.md)
 - [Exact subtype mk Q](exact-subtype-mk-q.md)

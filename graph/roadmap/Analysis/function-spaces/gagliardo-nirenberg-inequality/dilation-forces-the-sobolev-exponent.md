@@ -29,7 +29,7 @@ The assumed bound, applied to every $u_\lambda$, therefore yields $\|u\|_q\le C\
 
 - [Standard Friedrichs mollifier on Euclidean space](../sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): one choice of a nonzero smooth compactly supported test.
 - [The chain rule for gradients](../../real-functions/multivariable-calculus/gradient/gradient-comp.md): the derivative of the dilation is the scalar $\lambda$ times the identity.
-- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): Lebesgue volume acquires the factor $\lambda^{-n}$ under the substitution $y=\lambda x$.
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): Lebesgue volume acquires the factor $\lambda^{-n}$ under the substitution $y=\lambda x$.
 
 ## Sources
 

@@ -285,8 +285,9 @@ private theorem exists_measurable_ge_param (μ : Measure Ω) [IsProbabilityMeasu
       have hmono : convexDistance (projection (Prod.mk θ ⁻¹' A)) x ≤
           convexDistance (Prod.mk θ ⁻¹' B) x :=
         convexDistance_le_convexDistance_of_subset (hBsub θ) hBne x
+      have hnonneg : 0 ≤ convexDistance (projection (Prod.mk θ ⁻¹' A)) x := Metric.infDist_nonneg
       have hsq := mul_le_mul_of_nonneg_left
-        (pow_le_pow_left₀ (convexDistance_nonneg _ _) hmono 2) (by linarith : (0 : ℝ) ≤ 1 - e)
+        (pow_le_pow_left₀ hnonneg hmono 2) (by linarith : (0 : ℝ) ≤ 1 - e)
       have hreal : exp (convexDistance (Prod.mk θ ⁻¹' A) (Fin.cons ω x) ^ 2 / 4) ≤
           exp ((1 - e) ^ 2 / 4) *
             (exp (convexDistance (sectionAt (Prod.mk θ ⁻¹' A) ω) x ^ 2 / 4) ^ e *
