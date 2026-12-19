@@ -17,10 +17,13 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 - [Monotonicity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md): $N=\bigcap_jG_j$ has capacity at most that of every $G_j$, hence zero; no continuity from above for general sets is needed.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): off $G_j$, the consecutive differences from index $j$ onward have absolute values at most $2^{-i}$, with tail sum $2^{1-m}$ from $i=m\ge j$.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the telescoping tails converge uniformly on each such complement by the summable bound. Completeness of the reals gives the same pointwise limit wherever at least one complement contains the point.
+- [Sobolev capacity is an outer measure](sobolev-capacity-is-an-outer-measure.md)
+- [Sobolev capacity bound for a dyadic increment set](sobolev-capacity-bound-for-a-dyadic-increment-set.md)
 
 ## Expansion
 
-Attach the Sobolev-capacity outer-measure theorem (§4.1, Theorem 4.4) and the absolute-value weak-gradient rule (§2.2, Theorem 2.3 and Remark 2.4(1)) used to estimate the capacities of the increment sets in Theorem 4.22.
+
+The outer-measure theorem supplies monotonicity and countable subadditivity, and the dyadic increment estimate supplies the bound for each open set before taking the tail union. Attach the absolute-value weak-gradient rule (§2.2, Theorem 2.3 and Remark 2.4(1)) that justifies computing the energy of the scaled absolute difference.
 
 ## Sources
 
