@@ -31,3 +31,5 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [Rankin's bound for the mean square of Hecke eigenvalues](rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md)
 - [`heckeMult` is the prime-power extension of `heckeSeq`](hecke-mult-eq-of-prime-power-values.md)
 - [Hecke eigenvalues make the coefficients multiplicative](exists-mul-eq-mul-hecke-mult.md)
+- [The operator $U_p$ on cusp forms at primes dividing the level](up-on-cusp-forms-at-primes-dividing-the-level.md)
+- [Primitive forms are $U_p$-eigenforms at primes dividing the level](primitive-forms-are-up-eigenforms.md)
