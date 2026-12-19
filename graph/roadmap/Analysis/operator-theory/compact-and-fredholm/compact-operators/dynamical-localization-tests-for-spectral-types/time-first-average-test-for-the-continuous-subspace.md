@@ -13,7 +13,7 @@ The time average is of the norm, not a vector average; the time limit is taken b
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

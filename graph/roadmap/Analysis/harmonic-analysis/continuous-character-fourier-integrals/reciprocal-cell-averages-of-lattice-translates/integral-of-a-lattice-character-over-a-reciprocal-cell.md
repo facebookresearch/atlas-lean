@@ -17,7 +17,7 @@ The integration region is a reciprocal basis cell, not a unit-volume cell unless
 ## Proof depends on
 
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): with $k=2\pi E^{-T}\theta$ the volume factor is $(2\pi)^n/|\det E|$. Thus the cell volumes are reciprocal up to $(2\pi)^n$.
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): for $\ell=Em$ the phase is $-2\pi i\,\theta\cdot m$. Integrate one coordinate at a time over the unit cube.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): for $\ell=Em$ the phase is $-2\pi i\,\theta\cdot m$. Integrate one coordinate at a time over the unit cube.
 - [Integral of a Fourier character](../../fourier-series/fej-r-kernel-and-fej-r-s-theorem/integral-fourier.md): each factor is the mean of an integer character on a circle of period one. It vanishes at a nonzero index; all factors are one for the zero vector.
 - [Fourier monomials are orthonormal on the unit torus](../../../../Physics/quantum-field-theory/free-scalar-field/fourier-monomial-orthonormality.md): after the change of variables, compare the character of index $m$ with the constant character. The integral over the open unit cube equals the normalized torus integral because the omitted faces have measure zero. Restoring the Jacobian gives $|Q^*|$ times the Kronecker delta.
 
