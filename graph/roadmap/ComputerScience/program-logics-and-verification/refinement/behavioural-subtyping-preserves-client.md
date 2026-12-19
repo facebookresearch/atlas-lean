@@ -18,10 +18,14 @@ $\mathit{post}_S(\sigma, \sigma')$, and the second condition gives $\mathit{post
 $\mathit{pre}_T \Rightarrow \mathit{pre}_S$ and a post-condition rule $\mathit{post}_S \Rightarrow \mathit{post}_T$ (modulo an abstraction function from subtype to
 supertype values), implies both conditions.
 
+## Proof depends on
+
+- [A subtype call meets the supertype contract](subtype-call-meets-supertype-contract.md)
+
 ## Expansion
 
-Fix a client language with method calls, its semantics and the contract-based call rule, and prove that rule sound for every
-implementation satisfying the contracts, so that the consequence about clients is a theorem rather than a remark.
+
+The signature and method rules explain why a corresponding subtype call from a legal receiver state is admissible and preserves the supertype guarantee after translating the receiver values. The separate theory-containment argument in Liskov and Wing, Section 5.2.2 (pp. 1823–1824), uses the invariant and constraint rules, with the abstraction function and method renaming, to account for preservation of invariant and history properties. To obtain the client partial-correctness result, fix a client language with method calls, give its operational semantics and contract-based call rule, and prove that rule sound for every implementation satisfying the declared contracts.
 
 ## Sources
 
