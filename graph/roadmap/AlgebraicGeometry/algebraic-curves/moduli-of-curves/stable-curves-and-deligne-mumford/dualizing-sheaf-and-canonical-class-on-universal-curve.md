@@ -11,12 +11,12 @@ at every node $e$ in $U$. Taking the Poincaré residue along each smooth section
 ## Depends on
 
 - [Universal curve isomorphism and forgetful morphism $\pi \colon \overline{\mathcal{M}}_{g,n+1} \to \overline{\mathcal{M}}_{g,n}$](universal-curve-and-forgetful-morphism.md)
-- [Is Nodal](../../../not-yet-classified/marked-curve-stabilization/is-nodal.md)
+- [Is Nodal](../../marked-curve-stabilization/is-nodal.md)
 
 ## Proof depends on
 
 - [Universal curve isomorphism and forgetful morphism $\pi \colon \overline{\mathcal{M}}_{g,n+1} \to \overline{\mathcal{M}}_{g,n}$](universal-curve-and-forgetful-morphism.md)
-- [Is Nodal](../../../not-yet-classified/marked-curve-stabilization/is-nodal.md)
+- [Is Nodal](../../marked-curve-stabilization/is-nodal.md)
 
 ## Sources
 
