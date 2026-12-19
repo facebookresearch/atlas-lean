@@ -19,6 +19,14 @@ Suppose $u$ is smooth up to $x=0$ and its derivatives decay rapidly at infinity,
 - [Mode Family iterated Deriv four](beam-modes-simply-supported-mode-and-clamped-fre/mode-family-iterated-deriv-four.md)
 - [Non-stationary phase estimate](../../../Analysis/distributions/oscillatory-integrals-and-kernels/non-stationary-phase-estimate.md)
 
+## Expansion
+
+A good expansion links:
+
+- a page defining the beam equation $u_{tt}+Ku_{xxxx}=0$ on the half-line $x>0$ and its energy $E$ (the linked mode-energy page works on an interval $[0,L]$)
+- a page for the pointwise energy law $\partial_t\tfrac12(u_t^2+Ku_{xx}^2)=K\partial_x(u_{xt}u_{xx}-u_tu_{xxx})$ of this equation
+- a page for differentiating a parameter integral under the integral sign by dominated convergence
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=100), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.7, Problem 2, printed p. 90, for the beam equation $u_{tt}+Ku_{xxxx}=0$ on the half-line, the energy $E$ and the three boundary pairs. That exercise asks for conservation under each of the three pairs.
