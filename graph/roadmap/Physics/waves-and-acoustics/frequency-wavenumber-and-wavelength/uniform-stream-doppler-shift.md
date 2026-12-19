@@ -2,7 +2,7 @@
 
 Let a homogeneous fluid move with constant velocity $\mathbf U\in\mathbb R^3$ relative to a laboratory. Use Galilean coordinates: the event at position $\mathbf x\in\mathbb R^3$ and time $t\in\mathbb R$ in the laboratory has fluid coordinates $\mathbf x'=\mathbf x-\mathbf U t$, $t'=t$.
 
-Fix a plane wave with wavevector $\mathbf k\in\mathbb R^3\setminus\{0\}$. On its chosen dispersion branch let $\Omega_0(\mathbf k)\in\mathbb R$ be its angular frequency in the fluid frame. Assume phase invariance between the frames, with fluid-frame phase
+Fix a plane wave with wavevector $\mathbf k\in\mathbb R^3\setminus\{0\}$. Denote its intrinsic angular frequency on the chosen dispersion branch by $\Omega_0(\mathbf k)\in\mathbb R$. Assume phase invariance between the frames, with fluid-frame phase
 
 $$
 \theta'(\mathbf x',t')=\mathbf k\cdot\mathbf x'-\Omega_0(\mathbf k)t'.
