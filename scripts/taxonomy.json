@@ -20716,6 +20716,7 @@
   "MathlibExt/InformationTheory/PolarTransform": {"to": "InformationTheory/channel-coding", "title": "Binary polar transform"},
   "MathlibExt/InformationTheory/PrefixFree": {"to": "InformationTheory/source-coding", "title": "Prefix codes"},
   "MathlibExt/InformationTheory/ProductKLPinsker": {"to": "InformationTheory/information-inequalities", "title": "KL Tensorization and Product Conditioning"},
+  "MathlibExt/InformationTheory/QaryEntropyInverse": {"to": "InformationTheory/error-correcting-codes", "title": "Code concatenation and the Zyablov bound"},
   "MathlibExt/InformationTheory/RandomCodingBound": {"to": "InformationTheory/channel-coding", "title": "Random coding bound and Gallager's exponent"},
   "MathlibExt/InformationTheory/RankedEntropyBounds": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Infinite-alleles model and homozygosity"},
   "MathlibExt/InformationTheory/RankedEntropyBoundsIthEntry": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Infinite-alleles model and homozygosity"},

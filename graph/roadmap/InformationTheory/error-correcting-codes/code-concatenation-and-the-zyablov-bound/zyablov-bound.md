@@ -12,7 +12,8 @@ is reached or exceeded by $q$-ary linear codes at an unbounded sequence of block
 
 - [Linear code](../linear-codes/linear-code.md)
 - [Minimum distance](../linear-codes/min-dist.md)
-- [Increasing inverse of the q-ary entropy](q-ary-entropy-inverse.md)
+- [Increasing branch of the $q$-ary entropy](q-ary-entropy-inverse.md)
+- [Inverse $q$-ary entropy](qary-entropy-inv.md)
 
 ## Proof depends on
 
