@@ -182,7 +182,8 @@ coordinate $k$ equals $a$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429 (one-hot binary tests). -/
+version of August 26, 2025, §22.4.1, p. 421 (the inner identity code of the Kautz–Singleton
+construction) (not read; unverified). -/
 def test (N q s : ℕ) [NeZero q] (r : Fin s × Fin q) (i : Fin N) : Bool :=
   decide (atCol ((table N q s)[r.1.val]'(by rw [table_length]; exact r.1.isLt)) i.val = r.2)
 
@@ -193,7 +194,7 @@ allowed.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.7, Exercise 22.6, p. 429 (required separation). -/
+version of August 26, 2025, Definition 22.3.3, p. 418 (not read; unverified). -/
 abbrev Disjunct {R : Type*} {N : ℕ} (M : R → Fin N → Bool) (d : ℕ) :=
   ∀ i, ∀ S : Finset (Fin N), i ∉ S → S.card ≤ d → ∃ r, M r i = true ∧ ∀ j ∈ S, M r j = false
 
