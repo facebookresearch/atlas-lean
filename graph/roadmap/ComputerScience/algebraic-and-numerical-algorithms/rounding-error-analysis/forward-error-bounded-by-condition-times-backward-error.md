@@ -1,19 +1,15 @@
 # Forward error bounded by condition times backward error
 
-Let $f : D \to R$ and $\hat f$ be as on the error-notions page, let $x \in D$ and $\eta \ge 0$, and suppose there is a witness
+Let $f : D \to R$ and $\hat f$ be as on the [error-notions page](forward-error-backward-error-and-conditioning-interface.md), let $x \in D$ and $\eta \ge 0$, and suppose there is a witness
 $\Delta x$ with $\lVert \Delta x \rVert \le \eta$, $x + \Delta x \in D$ and $\hat f(x) = f(x + \Delta x)$ (a backward error at most $\eta$ in the
-infimum sense does not by itself provide one). If $\lVert f(x + d) - f(x) \rVert \le \kappa \lVert d \rVert$ for every $d$ with
+infimum sense does not by itself provide one). If $\kappa \ge 0$ and $\lVert f(x + d) - f(x) \rVert \le \kappa \lVert d \rVert$ for every $d$ with
 $\lVert d \rVert \le \eta$ and $x + d \in D$, then $\lVert \hat f(x) - f(x) \rVert \le \kappa\eta$. Relatively, if $x \ne 0$, $f(x) \ne 0$,
-$\lVert \Delta x \rVert \le \eta \lVert x \rVert$ and $\lVert f(x + d) - f(x) \rVert / \lVert f(x) \rVert \le \kappa_{\mathrm{rel}} \lVert d \rVert / \lVert x \rVert$ for every $d$
+$\lVert \Delta x \rVert \le \eta \lVert x \rVert$, $\kappa_{\mathrm{rel}} \ge 0$ and $\lVert f(x + d) - f(x) \rVert / \lVert f(x) \rVert \le \kappa_{\mathrm{rel}} \lVert d \rVert / \lVert x \rVert$ for every $d$
 with $\lVert d \rVert \le \eta \lVert x \rVert$ and $x + d \in D$, then the relative forward error is at most $\kappa_{\mathrm{rel}}\eta$. This is an exact inequality; first-order versions need differentiability and are separate.
 
 ## Proof
 
 Take $d = \Delta x$ in the hypothesis.
-
-## Depends on
-
-- [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning-interface.md)
 
 ## Related topics
 
