@@ -31,7 +31,7 @@ None.
 ## Related topics
 
 - [Simple constraint graph](constraint-graphs-and-orderings/simple-constraint-graph.md)
-- [Ordinary width of a constraint graph](constraint-graph-orderings-and-width.md)
+- [Ordinary width of a constraint graph](constraint-graphs-and-orderings/constraint-width.md)
 
 ## Sources
 
