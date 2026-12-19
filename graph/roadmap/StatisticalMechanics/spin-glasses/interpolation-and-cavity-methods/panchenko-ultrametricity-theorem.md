@@ -19,10 +19,13 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 ## Depends on
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): Ghirlanda–Guerra overlap identities
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Proof depends on
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): conditional replica-overlap law and invariance under random exponential reweighting
+- [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md)
+- [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md)
 
 ## Background
 
@@ -30,10 +33,11 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Expansion
 
-Decompose Panchenko's proof into: (1) invariance of the Ghirlanda–Guerra identities under Bolthausen–Sznitman / cavity exponential tilts by independent Gaussian processes; (2) positivity of the overlap support (Talagrand's positivity principle $R_{1,2} \ge 0$ a.s.); (3) reduction to a finite discrete support of $R_{1,2}$ and the invariance equation for hierarchical cluster weights; (4) deduction of ultrametricity $R_{1,2} \ge \min(R_{1,3}, R_{2,3})$ a.s. from synchronization of the Bolthausen–Sznitman invariance equations.
+- Prove that the identities above for the power test functions $R_{1,n+1}^p$ imply the same identities for bounded [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) test functions of $R_{1,n+1}$ on $[-1,1]$ (not covered in Panchenko, 2015, arXiv:1112.1003v2, Section 1).
 
 ## Sources
 
 - D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Theorem 1, [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).
 - D. Panchenko, "The Parisi formula for mixed $p$-spin models", *Annals of Probability* 42 (2014), 946–966, [doi:10.1214/12-AOP800](https://doi.org/10.1214/12-AOP800).
 - D. Panchenko, *The Sherrington–Kirkpatrick Model*, Springer, 2013, Chapter 2, Theorem 2.14, [doi:10.1007/978-1-4614-6289-7](https://doi.org/10.1007/978-1-4614-6289-7).
+- arXiv:1112.1003v2 (2015), read; published as *Annals of Mathematics* 177 (2013), 383–393.
