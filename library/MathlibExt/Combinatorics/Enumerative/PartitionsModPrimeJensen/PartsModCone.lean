@@ -47,12 +47,12 @@ and every `J ≥ 1`,
 with existential `c_j` and ONE constant in the `O` for the punctured cone (`cone_expansion`).
 
 Route: Euler–Maclaurin to order `N = J + 2` for `x ↦ lf((x+α)w)` (`α > 0`);
-the end terms and the remainder are controlled by `u0 z = lf z + log z` (analytic at `0`, since
-`hh = −log((1−e^{−z})/z)`) and, for `k ≥ 1`, `gk k z = z^k lf^{(k)}(z)` (extending analytically
-through `0` via `ghat`, whereas `gk 0 = lf` has a logarithmic singularity at `0`), bounded
-(resp. linearly bounded) away from `0` on the cone by Cauchy estimates, hence "polynomial +
-O(‖z‖^J)" on
-the whole cone (`ConeExp`). The remainder `∫ P_N (t) w^N lf^{(N)}((t+α)w) dt` is then
+the end terms and the remainder are controlled by `u0 z = lf z + log z` and, for `k ≥ 1`,
+`gk k z = z^k lf^{(k)}(z)` (whereas `gk 0 = lf` has a logarithmic singularity at `0`). Near zero in
+the punctured cone, `u0` agrees with the analytic germ `hh = −log((1−e^{−z})/z)`, and `gk k` for
+`k ≥ 1` agrees with `ghat (k − 1)`. On the cone outside a neighbourhood of zero, `u0` grows at most
+linearly and each such `gk k` is bounded (by Cauchy estimates). This gives `ConeExp J` on the whole
+punctured cone for `J ≥ 1`. The remainder `∫ P_N (t) w^N lf^{(N)}((t+α)w) dt` is then
 `∑_j c_j K_j w^j + O(‖w‖^J)` with `K_j = ∫ P_N (t) (t+α)^{j−N} dt`: this is where the uniformity in
 the
 cone comes from (`C_N` of `EMPort.exists_norm_integral_Ioi_periodizedBernoulli_smul_le` depends on
