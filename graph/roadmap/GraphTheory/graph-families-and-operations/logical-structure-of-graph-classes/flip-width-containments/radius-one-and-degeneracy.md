@@ -15,10 +15,9 @@ In the reverse direction, excluding $K_{t,t}$ makes a radius-one width bound for
 ## Proof depends on
 
 - [Degenerate graphs have degeneracy orderings](../../../graph-coloring/part-01/degeneracy-and-greedy-coloring/exists-degeneracy-ordering.md)
-
-## Expansion
-
-For the reverse implication, state induced-subgraph monotonicity (Lemma 5.7) and the mutual near-twins lemma (Lemma 5.20). In a sufficiently large induced subgraph the latter supplies $t$ vertices with nearly equal neighborhoods; if they all have large degree, their common neighbors give the forbidden biclique (Theorem 6.1).
+- [Isolating vertices by a flip](../flip-width-isolating-vertices.md)
+- [Flip-width does not increase on induced subgraphs](../flip-width-induced-subgraphs.md)
+- [Radius-one flip-width bounds degeneracy in biclique-free graphs](radius-one-flip-width-bounds-degeneracy.md)
 
 ## Sources
 
