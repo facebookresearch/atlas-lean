@@ -22,7 +22,7 @@ separating local stochastic variance, partial-participation client-sampling vari
 
 - [Heterogeneous non-i.i.d. multi-site federated estimation model](federated-non-iid-multi-site-model.md)
 - [Federated Averaging (FedAvg / Local SGD) protocol](fedavg-local-sgd-algorithm.md)
-- [Detailed strongly convex convergence of FedAvg under partial participation](fedavg-strongly-convex-detailed-convergence.md)
+- [Detailed strongly convex convergence of FedAvg under partial participation](strongly-convex-fedavg-rate-and-step-selection.md)
 - [Detailed convex convergence of FedAvg under partial participation](fedavg-convex-detailed-convergence.md)
 - [Detailed non-convex convergence of FedAvg under partial participation](fedavg-nonconvex-detailed-convergence.md)
 
