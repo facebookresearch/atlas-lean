@@ -1,22 +1,15 @@
-# Folded Wronskian criterion for linear independence
+# Folded and classical Wronskian criteria
 
-Let $\gamma \in \mathbb{F}_q^{*}$ have order greater than $k$ and let $f_1, \dots, f_r \in \mathbb{F}_q[x]$ have degree less than $k$. Then $f_1, \dots, f_r$ are linearly independent over $\mathbb{F}_q$ if and only if the *folded Wronskian*
-
-$$
-W_\gamma(f_1, \dots, f_r)(x) = \det\big[ f_j(\gamma^{i} x) \big]_{0 \le i < r,\ 1 \le j \le r}
-$$
-
-is a nonzero polynomial. The analogous statement with derivatives $f_j^{(i)}$ (the classical Wronskian) holds when $\mathrm{char}\,\mathbb{F} \ge k$.
-
-## Proof sketch
-
-A linear dependence among the $f_j$ is a dependence among the columns at every $x$, so the determinant vanishes. Conversely, if $W_\gamma \equiv 0$, the operator $f(x) \mapsto f(\gamma x)$ acting on the span has the property that some nontrivial combination is annihilated by a difference operator of order $< r$; diagonalizing this operator on monomials, whose eigenvalues $\gamma^{e}$ for $e < k$ are distinct by the order assumption, shows that the span has dimension less than $r$.
-
-## Proof depends on
-
-- [Folded Reed-Solomon codes](folded-reed-solomon-codes.md)
+Let $f_1,\ldots,f_r$ be polynomials of degree
+less than $k$ over a finite field $F$, allowing the zero polynomial. For every nonzero $γ$ of
+multiplicative order greater than $k$, the family is linearly independent over $F$ exactly when
+the polynomial determinant with entries $f_j(γ^i X)$, $0 ≤ i < r$, is nonzero. If the
+characteristic is at least $k$, the same criterion uses the ordinary derivatives of orders
+$0,\ldots,r-1$ instead. Both empty determinants are one.
 
 ## Sources
 
-- Venkatesan Guruswami, Swastik Kopparty, "Explicit subspace designs", Combinatorica 36(2) (2016), FOCS (2013).
-- Shashank Srivastava, "Improved list size for folded Reed-Solomon codes", SODA (2025); arXiv:2410.09031.
+- V. Guruswami and S. Kopparty, [*Explicit Subspace Designs*](https://www.math.utoronto.ca/~swastik/subspace-designs.pdf), March 2013, Lemma 10 (p. 7) and Lemma 12 (p. 8). For polynomials of degree below $m$, Lemma 10 states the ordinary criterion when $m$ is strictly smaller than the characteristic, and Lemma 12 states the folded criterion when $m<q$ and the folding element generates the multiplicative group of the field of size $q$. The ordinary boundary $k=\operatorname{char}(F)$ and the empty family are included in the statement requested here. Journal version: Combinatorica 36(2) (2016), 161–185 (not read; unverified). Conference version: FOCS 2013 (not read; unverified).
+- M. A. Forbes and V. Guruswami, [*Dimension Expanders via Rank Condensers*](https://arxiv.org/pdf/1411.7455v1), arXiv:1411.7455v1 (2014), Construction 2.7 and Proposition 6.2. They use order at least $n$ and show that the folded matrix of independent degree-below-$n$ polynomials has nonzero determinant. Here the requested equivalence uses the stricter order hypothesis $k<\operatorname{ord}(\gamma)$.
+- A. Bostan and P. Dumas, [*Wronskians and Linear Independence*](https://arxiv.org/pdf/1301.6598v1), January 24, 2013, discussion following Theorem 2, for the positive-characteristic criterion over the field of constants.
+- [S. Srivastava, *Improved List Size for Folded Reed-Solomon Codes* (§5, Lemma 5.1, p. 9)](<https://arxiv.org/abs/2410.09031v1>), arXiv:2410.09031v1 (2024), for the folded criterion only: Lemma 5.1 states it for polynomials of degree below $Rn$ when the folding element generates the multiplicative group of $\mathbb{F}_q$, and refers to Guruswami and Kopparty for the proof. Conference version: SODA 2025, as the arXiv listing states (not read; unverified).

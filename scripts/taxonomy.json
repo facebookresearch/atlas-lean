@@ -29600,6 +29600,7 @@
   "WantedExt/InformationTheory/CrossSpectralDensityMatrixWanted": {"to": "InformationTheory/signal-processing", "title": "Multivariate neural connectivity and spectral Granger causality", "folder": "multivariate-connectivity-and-spectral-granger"},
   "WantedExt/InformationTheory/FiniteLossySourceConverseWanted": {"to": "InformationTheory/source-coding", "title": "Finite-alphabet rate-distortion theory"},
   "WantedExt/InformationTheory/FixedLengthCRCFramesWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Bit-serial CRC and framing"},
+  "WantedExt/InformationTheory/FoldedWronskianCriterionWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Folded Reed-Solomon and Multiplicity Codes"},
   "WantedExt/InformationTheory/GMMDSConditionWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/GMMDSZeroPatternsWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
   "WantedExt/InformationTheory/GeneralizedSingletonBoundWanted": {"to": "InformationTheory/error-correcting-codes", "title": "Generic Reed-Solomon list-decoding capacity"},
