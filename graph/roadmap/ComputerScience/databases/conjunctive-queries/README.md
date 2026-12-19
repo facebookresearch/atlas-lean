@@ -10,6 +10,7 @@
 - [Conjunctive-query evaluation parameterized by query size is W[1]-complete](cq-evaluation-parameterized-by-query-size-is-w1-complete.md)
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
 - [Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md)
+- [Truth of universal-existential Boolean formulas is $\Pi_2^p$-complete](forall-exists-boolean-formulas-pi2p-complete.md)
 - [Containment of conjunctive queries with inequalities is Π2p-complete](containment-of-cqs-with-inequalities-is-pi2p-complete.md)
 - [Containment of unions of conjunctive queries with inequalities is Π2p-complete](containment-of-ucqs-with-inequalities-is-pi2p-complete.md)
 - [Containment of an SPJ query in an SPJU query is in NP](containment-of-an-spj-query-in-an-spju-query-is-in-np.md)
