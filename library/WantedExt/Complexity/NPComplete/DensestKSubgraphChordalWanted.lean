@@ -19,19 +19,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import CSLibExt.Computability.Complexity.DensestKSubgraph
+public import CSLibExt.Complexity.NPComplete.DensestKSubgraphChordalDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.DensestKSubgraphChordal
-
-open MetaMathlibExt.Complexity.NPComplete.DensestKSubgraph
-  (DensestKSubgraphInstance DensestKSubgraphFeasible)
 
 /-!
 # K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs is NP-complete
@@ -58,32 +50,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the remaining half of NP-completeness described in `WantedExt/README.md`: a
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the parent's (a simple edge list on `0, ..., n - 1`), the
-graph is chordal (no induced cycle of length at least `4`), and `0 < k`, `0 < J`. -/
-def WellFormed (i : DensestKSubgraphInstance) : Prop :=
-  DensestKSubgraph.WellFormed i ∧
-    (∀ m, 4 ≤ m →
-      ¬ (SimpleGraph.cycleGraph m).IsIndContained (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1)) ∧
-      0 < i.2.2.1 ∧ 0 < i.2.2.2
-
-open Classical in
-/-- K-CLUSTER on chordal graphs as a decision problem over bitstrings. -/
-noncomputable def densestKSubgraphChordalDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DensestKSubgraphInstance) x with
-  | some i => decide (WellFormed i ∧ DensestKSubgraphFeasible i)
-  | none => false
-
-/-- **K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted densestKSubgraphChordal_mem_NP :
-    densestKSubgraphChordalDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to K-CLUSTER (DENSEST k-SUBGRAPH) on chordal graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.
