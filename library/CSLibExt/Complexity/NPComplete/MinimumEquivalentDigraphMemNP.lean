@@ -219,7 +219,7 @@ instance, in order. -/
 private abbrev Certificate := List (ℕ × ℕ) × List (List ℕ)
 
 /-- An arc with distinct endpoints below `n`. -/
-private def arcOk (n : ℕ) (e : ℕ × ℕ) : Bool :=
+def arcOk (n : ℕ) (e : ℕ × ℕ) : Bool :=
   decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2)
 
 /-- The check of a certificate against a decoded instance. -/
@@ -668,7 +668,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : L
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
