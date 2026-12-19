@@ -1,0 +1,26 @@
+# Amplitude thresholds for smooth damped Burgers flow
+
+Consider $u_t+uu_x=-u$ on the real line with $u(x,0)=A f(x)$, $A\ge0$. A smooth solution on the indicated time range, with the given smooth initial trace, exists exactly for the following amplitudes (smoothness is meant locally in space and time, with no derivative bound required to be uniform as $|t|$ tends to infinity):
+
+| Profile $f(x)$ | Time range | Allowed $A$ |
+| --- | --- | --- |
+| $\cos(2x)$ | $t\ge0$ | $0\le A\le1/2$ |
+| $\tanh x$ | all real $t$ | $A=0$ |
+| $-\arctan(4x)$ | all real $t$ | $0\le A\le1/4$ |
+| $\sinh(3x)$ | all real $t$ | $A=0$ |
+
+The two positive upper bounds are attained.
+
+## Depends on
+
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+
+## Proof depends on
+
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
+- [Implicit function theorem](../../../real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=50), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Section 2.1, Problem 8, printed pp. 40–41, for the setting: the equation $u_t+uu_x=-u$ with initial data $Af(x)$, $A\ge0$, and the four profiles and time ranges in the table. The main result is derived here.
