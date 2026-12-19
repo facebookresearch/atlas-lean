@@ -20,7 +20,7 @@ Let $\mathfrak P = (\mathfrak T, H, V)$ be a [finite rectangle tiling](../finite
 
 ## Proof depends on
 
-None.
+- [Defect-avoiding coloring of functional $\Sigma_g$-ABoxes](defect-coloring-of-functional-grid-aboxes.md)
 
 ## Sources
 

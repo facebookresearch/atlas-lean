@@ -13,10 +13,7 @@ Let $\mathfrak P$ be a [finite rectangle tiling](../finite-rectangle-tiling-prob
 
 - [TBoxes of ALC, ALCI, ALCF and ALCFI](../tboxes-of-alc-alci-alcf-and-alcfi.md)
 - [The grid TBox without lower- and left-border axioms, and ABox defects](bblw-grid-tbox-and-defects.md)
-
-## Informally uses
-
-- [Defect-free extensional model of the grid TBox without lower- and left-border axioms](defect-free-extensional-model-of-bblw-grid-tbox.md)
+- [Defect-avoiding coloring of functional $\Sigma_g$-ABoxes](defect-coloring-of-functional-grid-aboxes.md)
 
 ## Sources
 

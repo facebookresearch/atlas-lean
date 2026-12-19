@@ -20,12 +20,11 @@ The source's claims beyond the statement above. The source remarks that the deco
 ## Proof depends on
 
 - [The grid TBox without lower- and left-border axioms, and ABox defects](bblw-grid-tbox-and-defects.md)
+- [The Horn reduction of the grid TBox and its ABox closure](horn-reduction-of-the-grid-tbox.md)
+- [Defect-avoiding coloring of functional $\Sigma_g$-ABoxes](defect-coloring-of-functional-grid-aboxes.md)
+- [Consistency of a $\Sigma_g$-ABox w.r.t. the grid TBox and its Horn reduction](consistency-equivalence-of-grid-tbox-and-horn-reduction.md)
 - [Defect-free extensional model of the grid TBox without lower- and left-border axioms](defect-free-extensional-model-of-bblw-grid-tbox.md)
 - [An A,Y-minimal defect-free extensional model of the grid TBox yields a tiled grid](minimal-model-of-bblw-grid-tbox-extracts-grid.md)
-
-## Informally uses
-
-- [The Horn reduction of the grid TBox and its ABox closure](horn-reduction-of-the-grid-tbox.md)
 
 ## Sources
 

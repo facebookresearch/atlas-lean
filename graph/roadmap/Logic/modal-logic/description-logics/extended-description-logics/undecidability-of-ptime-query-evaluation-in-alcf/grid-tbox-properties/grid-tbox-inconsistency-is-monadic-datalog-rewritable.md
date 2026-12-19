@@ -1,6 +1,6 @@
 # Inconsistency of $\Sigma_g$-ABoxes w.r.t. the grid TBox is monadic Datalog≠-rewritable
 
-Let $\mathfrak P$ be a [finite rectangle tiling](../finite-rectangle-tiling-problem.md) instance, $\mathcal T_{\mathfrak P}$ its [grid TBox](../grid-tbox-of-a-tiling-problem.md) and $\Sigma_g$ the signature defined there. Then the [inconsistency of $\Sigma_g$-ABoxes w.r.t. $\mathcal T_{\mathfrak P}$ is monadic $\mathrm{Datalog}^{\neq}$-rewritable](monadic-datalog-inconsistency-rewritability.md): some Boolean monadic [$\mathrm{Datalog}^{\neq}$ program](../datalog-programs-with-inequalities.md) $\Pi$ satisfies, for every $\Sigma_g$-[ABox](../aboxes-under-the-standard-name-assumption.md) $\mathcal A$, $\mathcal A \models \Pi()$ if and only if $\mathcal A$ is not consistent w.r.t. $\mathcal T_{\mathfrak P}$.
+Let $\mathfrak P$ be a [finite rectangle tiling](../finite-rectangle-tiling-problem.md) instance, $\mathcal T_{\mathfrak P}$ its [grid TBox](../grid-tbox-of-a-tiling-problem.md) and $\Sigma_g$ the finite signature defined there. Then the [inconsistency of $\Sigma_g$-ABoxes w.r.t. $\mathcal T_{\mathfrak P}$ is monadic $\mathrm{Datalog}^{\neq}$-rewritable](monadic-datalog-inconsistency-rewritability.md): some Boolean monadic [$\mathrm{Datalog}^{\neq}$ program](../datalog-programs-with-inequalities.md) $\Pi$ satisfies, for every $\Sigma_g$-[ABox](../aboxes-under-the-standard-name-assumption.md) $\mathcal A$, $\mathcal A \models \Pi()$ if and only if $\mathcal A$ is not consistent w.r.t. $\mathcal T_{\mathfrak P}$.
 
 ## Depends on
 

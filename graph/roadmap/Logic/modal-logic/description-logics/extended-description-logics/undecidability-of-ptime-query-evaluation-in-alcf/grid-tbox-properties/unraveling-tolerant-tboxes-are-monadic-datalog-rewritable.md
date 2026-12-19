@@ -1,24 +1,23 @@
 # Every unraveling-tolerant ALCFI-TBox is monadic Datalog≠-rewritable for PEQ
 
-Every [unraveling-tolerant](abox-unraveling-and-unraveling-tolerance.md) [$\mathcal{ALCFI}$-TBox](../tboxes-of-alc-alci-alcf-and-alcfi.md) is monadic [$\mathrm{Datalog}^{\neq}$-rewritable](../datalog-rewritable-tboxes.md) for [PEQ](../positive-existential-and-conjunctive-queries.md).
+Let $\mathcal T$ be an [unraveling-tolerant](abox-unraveling-and-unraveling-tolerance.md) [$\mathcal{ALCFI}$-TBox](../tboxes-of-alc-alci-alcf-and-alcfi.md), $q(\vec x)$ a [PEQ](../positive-existential-and-conjunctive-queries.md), and $\Sigma$ a finite [signature](../aboxes-under-the-standard-name-assumption.md). Then there is a monadic [$\mathrm{Datalog}^{\neq}$ program](../datalog-programs-with-inequalities.md) $\Pi$ such that, for every $\Sigma$-ABox $\mathcal A$ and every tuple $\vec a$ from $\mathsf{Ind}(\mathcal A)$ of the length of $\vec x$, $\mathcal T, \mathcal A \models q(\vec a)$ ($\vec a$ is a [certain answer](../certain-answers-over-a-tbox-and-an-abox.md)) if and only if $\mathcal A \models \Pi(\vec a)$.
 
 ## Remarks
 
-The source's claims beyond the statement above. The proof uses Lemma 4.5 (Section 4, p. 25), which constructs a monadic $\mathrm{Datalog}^{\neq}$-rewriting for every ELIQ using a finite type-set program, and, as the source says, the construction from the proof of Theorem 3.12 (Section 3.3, p. 18) extends it from ELIQs to PEQs (Section 4, p. 25).
+The source's claims beyond the statement above. The source states Theorem 4.6 (Section 4, p. 26) as monadic [$\mathrm{Datalog}^{\neq}$-rewritability](../datalog-rewritable-tboxes.md) for PEQ without naming a finite ABox signature. Its proof uses Lemma 4.5 (Section 4, p. 25), which constructs a monadic $\mathrm{Datalog}^{\neq}$-rewriting for every ELIQ using a finite type-set program, and the construction from the proof of Theorem 3.12 (Section 3.3, p. 18) extends it from ELIQs to PEQs (Section 4, p. 25).
 
 ## Depends on
 
 - [TBoxes of ALC, ALCI, ALCF and ALCFI](../tboxes-of-alc-alci-alcf-and-alcfi.md)
 - [ABox unraveling and unraveling-tolerant TBoxes](abox-unraveling-and-unraveling-tolerance.md)
-- [TBoxes rewritable into Datalog with inequalities](../datalog-rewritable-tboxes.md)
+- [ABoxes and their models under the standard name assumption](../aboxes-under-the-standard-name-assumption.md)
+- [Datalog programs with inequalities over ABoxes](../datalog-programs-with-inequalities.md)
+- [Certain answers to a query over a TBox and an ABox](../certain-answers-over-a-tbox-and-an-abox.md)
 - [Positive existential and conjunctive queries over concept and role names](../positive-existential-and-conjunctive-queries.md)
 
 ## Proof depends on
 
-- [ABoxes and their models under the standard name assumption](../aboxes-under-the-standard-name-assumption.md)
-- [Datalog programs with inequalities over ABoxes](../datalog-programs-with-inequalities.md)
 - [EL and ELI instance queries](../el-and-eli-instance-queries.md)
-- [Certain answers to a query over a TBox and an ABox](../certain-answers-over-a-tbox-and-an-abox.md)
 
 ## Sources
 

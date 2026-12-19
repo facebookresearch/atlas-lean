@@ -9,6 +9,7 @@ Properties of the [grid TBox](../grid-tbox-of-a-tiling-problem.md) $\mathcal T_{
 - [Every unraveling-tolerant ALCFI-TBox is monadic Datalog≠-rewritable for PEQ](unraveling-tolerant-tboxes-are-monadic-datalog-rewritable.md)
 - [The Horn reduction of the grid TBox and its ABox closure](horn-reduction-of-the-grid-tbox.md)
 - [The grid TBox without lower- and left-border axioms, and ABox defects](bblw-grid-tbox-and-defects.md)
+- [Defect-avoiding coloring of functional $\Sigma_g$-ABoxes](defect-coloring-of-functional-grid-aboxes.md)
 - [Defect-free extensional model of the grid TBox without lower- and left-border axioms](defect-free-extensional-model-of-bblw-grid-tbox.md)
 - [An A,Y-minimal defect-free extensional model of the grid TBox yields a tiled grid](minimal-model-of-bblw-grid-tbox-extracts-grid.md)
 - [Consistency of a $\Sigma_g$-ABox w.r.t. the grid TBox and its Horn reduction](consistency-equivalence-of-grid-tbox-and-horn-reduction.md)

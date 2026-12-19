@@ -9,6 +9,10 @@ If $a_A \in A^{\mathcal I}$, then there exist integers $n, m \ge 0$, a subset $\
 3. for all $0 \le i \le n$ and $0 \le j \le m$, $a_{i, j} \in R^{\mathcal I}$ implies $i = n$, $a_{i, j} \in U^{\mathcal I}$ implies $j = m$, and $a_{i, j} \in Y^{\mathcal I}$;
 4. for all $0 \le i \le n$ and $0 \le j \le m$, there is a unique tile type $T_{i, j} \in \mathfrak T$ with $a_{i, j} \in T_{i, j}^{\mathcal I}$, and $(T_{i, j}, T_{i + 1, j}) \in H$ for all $0 \le i < n$ and $0 \le j \le m$, and $(T_{i, j}, T_{i, j + 1}) \in V$ for all $0 \le i \le n$ and $0 \le j < m$.
 
+## Remarks
+
+The source's claims beyond the statement above. The printed source defines its TBox using role names $x^-$ and $y^-$ and indexes all three grid-propagation CIs over triples $(T_i, T_j, T_\ell)$ with both $(T_i, T_j) \in H$ and $(T_i, T_\ell) \in V$ (Section 4, p. 19; Appendix B, pp. 46–48); this page states the lemma for the adapted TBox $\mathcal T_{\mathfrak P}^-$ of [The grid TBox without lower- and left-border axioms, and ABox defects](bblw-grid-tbox-and-defects.md), whose upper- and right-border propagation CIs range over horizontal pairs $(T_i, T_j) \in H$ and vertical pairs $(T_i, T_\ell) \in V$ respectively.
+
 ## Depends on
 
 - [The finite rectangle tiling problem](../finite-rectangle-tiling-problem.md)
