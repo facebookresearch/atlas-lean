@@ -106,9 +106,7 @@ private theorem recurrence (p : S → ℚ) (d : Matrix S S ℚ) (shift : ℕ) :
 On a finite hidden-state space let the rational reset row sum to one, start in that row,
 and use the scaled kernels with the specified signed difference. If the all-true word has
 its fair likelihood at each positive length up to the number of states, then every finite
-bit word has its fair likelihood. In a physical nonnegative machine, checking all words of
-just that terminal length also supplies those prefix probabilities by marginalization.
-Nonnegativity is not needed for the likelihood identity itself.
+bit word has its fair likelihood. No nonnegativity hypothesis is needed.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
@@ -181,11 +179,15 @@ private theorem label {Y : Type*} [Fintype Y] [DecidableEq Y] (c : Y → ℕ) (q
   simp_rw [inner]; simp
 
 /-- **A strictly positive fair-ticket machine can first reveal dependence at the state count.**
-For any natural exponent take that power of two as the number of states and start uniformly.
-One fixed-size fair ticket at every call specifies both an output bit and a next state. Every
-joint cell has positive stock. The associated scaled kernels reproduce these physical stocks
-exactly and have a uniform unconditional reset. Every word shorter than the number of states
-has its independent fair likelihood, yet an all-true word of exactly that length is overweight.
+For a natural number $h$ take $n=2^h$ hidden states and the uniform reset row (each entry
+$1/n$). Then for some natural number $q$ there are a signed difference matrix and, for each
+state, a map from $2^q$ tickets to pairs of an output bit and a next state, with the following
+properties. Each call draws one of $2^q$ equally likely tickets ($q$ fair bits), and the ticket
+fixes both the output bit and the next state. Every (state, bit, next state) cell gets at least
+one ticket. Each entry $K_b(i,j)$ of the scaled kernels $K_b$ built from the uniform reset row
+and the difference matrix is twice the cell's share of the $2^q$ tickets:
+$2\cdot\#\mathrm{cell}(i,b,j)=2^q\cdot K_b(i,j)$. Every word shorter than $n$ has likelihood
+ratio $1$, and the all-true word of length $n$ has likelihood ratio greater than $1$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic computation, p. 116,
