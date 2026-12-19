@@ -51,9 +51,7 @@ noncomputable def freq [Fintype R] (event : Finset R) : ℝ :=
 
 /-- **Ordinary extraction for flat inputs.** For finite seed and output alphabets and a target
 event, compare the labeled incidence fraction from $K$ distinct rows with the output fraction.
-All seeds are used in this count; the observer is not given the seed. This limited hypothesis
-is implied by the usual extractor guarantee, since for $K>0$ each selected atom has mass $1/K$ on
-nonempty alphabets.
+All seeds are used in this count; the observer is not given the seed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.4, Theorem 6.36, pp. 195–198, supplies an explicit ordinary extractor. Here only its finite
@@ -234,11 +232,10 @@ counts calls, not the running time of the supplied procedures. -/
 def tally [Fintype S] (E : Z → S → R) (run : X → R → Bool) (x : X) (z : Z) : ℕ × ℕ :=
   ∑ s, ((if run x (E z s) then 1 else 0), 1)
 
-/-- **A logarithmic seed costs polynomially many evaluations, not more random bits.** For a
+/-- **A logarithmic seed costs polynomially many evaluations.** For a
 $q$-bit starting tape, assume $d\le c\lfloor\log_2(q + 1)\rfloor+b$ for constants $c,b$. The
 vote obtained by tallying equals the amplified answer, and the number of calls is exactly
-$2^d\le2^b(q + 1)^c$. In the rare-tape schedule $q=2r+(2r)^{100}$ this is polynomial in $r$
-for fixed $c,b$; the only freshly sampled bits are the $q$ starting bits.
+$2^d\le2^b(q + 1)^c$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Theorem 6.36, p. 195, gives logarithmic seed length at constant error. The explicit evaluation
@@ -265,7 +262,7 @@ private lemma freq_bounds {A : Type*} [Fintype A] [Nonempty A] (T : Finset A) :
 output alphabets, suppose all but a designated set of starts send a uniform seed to uniform output.
 On any flat set of $K>0$ rows
 the statistical error is at most the size of the defective set divided by $K$. No constraint
-is imposed on its rows. This criterion is used to test imperfect amplification examples.
+is imposed on its rows.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.5, p. 205, asks about amplification using an extractor. This elementary sufficient

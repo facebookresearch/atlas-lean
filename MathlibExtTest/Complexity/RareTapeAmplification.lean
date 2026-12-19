@@ -37,7 +37,7 @@ the error probability decreases as the reciprocal of its size.
 Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012, Problem 6.5, final item, p. 205, asks for amplification. This imperfect
 extractor and its input-dependent exceptional sets are diagnostics supplied here. -/
-theorem two_defects {Z : Type*} [Fintype Z] [DecidableEq Z] [Nonempty Z] (u v : Z) (huv : u ≠ v)
+theorem two_defects {Z : Type*} [Fintype Z] [DecidableEq Z] (u v : Z) (huv : u ≠ v)
     (hsize : 16 ≤ Fintype.card Z) :
     let E := fun z (s : Fin 4) ↦ if z = u then 0 else if z = v then 1 else s
     let run := fun (x : Bool) (s : Fin 4) ↦ x ^^ decide (s = if x then 1 else 0)
