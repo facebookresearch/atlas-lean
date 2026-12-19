@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.FiniteHistogram
 public import CSLibExt.Privacy.DifferentialPrivacyKFold
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -221,10 +222,6 @@ theorem packing_lower_bound_approx_vacuous_of_delta_large {I : Type*} [Fintype I
         mul_le_mul_of_nonneg_left hnonpos hcard0
     _ = 0 := mul_zero _
     _ ≤ 1 := zero_le_one
-
-def histCount {n N : ℕ} (d : Fin n → Fin N) (c : Fin N) : ℕ := (Finset.univ.filter fun i => d i = c).card
-
-noncomputable def histFreq {n N : ℕ} (d : Fin n → Fin N) (c : Fin N) : ℝ := (histCount d c : ℝ) / (n : ℝ)
 
 def histAccurate {n N : ℕ} (α : ℝ) (d : Fin n → Fin N) : Set (Fin N → ℝ) := {v | ∀ c : Fin N, |v c - (histCount d c : ℝ)| ≤ α}
 
