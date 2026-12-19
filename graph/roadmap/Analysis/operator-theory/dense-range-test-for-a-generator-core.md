@@ -12,6 +12,8 @@ The closure here is in the norm of $X$. Equivalently, one may require the range 
 
 ## Depends on
 
+- [Submodule](../../Algebra/modules/submodule.md): a linear subspace over the scalar field.
+- [Closure of a subset](../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
 
 ## Proof depends on
