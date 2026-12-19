@@ -20,10 +20,10 @@ open MeasureTheory ProbabilityTheory Complex
 
 /-- **Gaussian noise scales a plane wave's frequency and damps its amplitude.**
 For real $u,x$ and $-1\le r\le1$, resampling $x$ as $rx+\sqrt{1-r^2}Z$ for a standard
-normal $Z$ transforms $e^{iux}$ into $e^{-u^2(1-r^2)/2+iurx}$. In time $t\ge0$, with
-$r=e^{-t}$, the derivative of this response is the response times $-u^2r^2-iurx$. At the
-initial time this is the right derivative; the displayed formula extends smoothly to all
-real times without interpreting negative time as a resampling law.
+normal $Z$ transforms $e^{iux}$ into $e^{-u^2(1-r^2)/2+iurx}$. With $r=e^{-t}$, the response
+(the expectation itself), as a function of time $t$, has at each $t\ge0$ a derivative within
+$[0,\infty)$ equal to the response times $-u^2r^2-iurx$; at $t=0$ this is the right derivative.
+Nothing is stated for negative times.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 11.12, p. 330, defines the Gaussian noise operator for real
