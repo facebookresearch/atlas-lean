@@ -1,6 +1,6 @@
 # Trade agreements as endogenously incomplete contracts
 
-When writing state variables and policy instruments into a trade agreement is costly, the question is which instruments an agreement should bind. The source's first result, that an agreement constraining only the domestic subsidy while leaving the tariff to discretion cannot improve on the noncooperative outcome, is the card's main statement. A companion page states that, near the noncooperative policies, a constraint on the subsidy alone leaves the terms of trade and Foreign welfare unchanged to first order.
+When writing state variables and policy instruments into a trade agreement is costly, the question is which instruments an agreement should bind. The source's first result is that an agreement constraining only the domestic subsidy while leaving the tariff to discretion cannot improve on the noncooperative outcome. The card's main statement is its first-order form: near the noncooperative policies, a constraint on the subsidy alone leaves the terms of trade and Foreign welfare unchanged to first order. A companion page states the state-by-state version, under a condition on the world price.
 
 ## Idea
 
@@ -8,8 +8,8 @@ Noncooperative policy already handles domestic externalities efficiently and dis
 
 ## Statements
 
-- [An agreement on subsidies alone cannot improve on noncooperation](contracting-on-subsidies-alone-cannot-help.md): the main statement.
-- [Subsidy constraints and the terms of trade](subsidy-constraints-and-the-terms-of-trade.md)
+- [Subsidy constraints and the terms of trade](subsidy-constraints-and-the-terms-of-trade.md): the main statement.
+- [An agreement on subsidies alone that does not raise the world price cannot be optimal](contracting-on-subsidies-alone-cannot-help.md)
 - [Horn–Maggi–Staiger model](horn-maggi-staiger-model.md): the model.
 - [Efficient and noncooperative policies](efficient-and-noncooperative-trade-policies.md)
 
