@@ -1,27 +1,10 @@
 # Adding contracts of a new agent improves every slot
 
-In [matching with slot-specific priorities](matching-with-slot-specific-priorities.md), fix a branch $b$. In the computation of $C_b(Z)$, let $c_s(Z)$ be the contract, possibly null, assigned to slot $s$.
+In [matching with slot-specific priorities](matching-with-slot-specific-priorities.md), let $I$ be the agents, $B$ the branches and $X$ the contracts (any set; only finite sets of contracts are offered), each contract $x$ having an agent $i(x)$ and a branch $b(x)$, and $X_b$ the contracts of branch $b$; $I$, $B$ and $X$ have decidable equality. Fix a branch $b$ with slots $s^1, \dots, s^{q_b}$ in order of precedence, where $q_b$ is a nonnegative integer and the assertions for $q_b = 0$ are vacuous, each slot $s$ with a strict total priority order $\Pi^s$ over $X_b \cup \{\emptyset_s\}$, where $\emptyset_s$ is the null contract. In the computation of the branch's choice $C_b(Z)$ from a finite set $Z \subseteq X$, slot $s^\ell$ takes the element ranked highest by $\Pi^{s^\ell}$ among the null contract together with the contracts of $Z \cap X_b$ whose agents differ from those of the real contracts taken by $s^1, \dots, s^{\ell - 1}$. Let $c_s(Z)$ be the contract, possibly null, assigned to slot $s$, and $C_b(Z)$ the set of the real contracts assigned to the slots of $b$.
 
 1. If $z \in Z$ is not in $C_b(Z)$, then $c_s(Z \setminus \{z\}) = c_s(Z)$ for every slot $s$ of $b$.
-2. If $Y \subseteq X_b$ contains no contract of an agent $i$, and $W \subseteq X_b$ consists of contracts of $i$, then every slot $s$ of $b$ ranks $c_s(Y \cup W)$ weakly above $c_s(Y)$.
-
-## Depends on
-
-- [Matching with slot-specific priorities](matching-with-slot-specific-priorities.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
-
-Let $s^1, \dots, s^q$ be the slots of $b$ in order of precedence. Slot $s^\ell$ takes the best of its null contract and the contracts of the set whose agents were not used by $s^1, \dots, s^{\ell - 1}$.
-
-*Part 1.* By induction on $\ell$, the slots before $s^\ell$ take the same contracts in both computations. So the sets available to $s^\ell$ differ at most by $z$. Slot $s^\ell$ does not take $z$ from $Z$, so it takes the same contract from both.
-
-*Part 2.* Write $c_\ell = c_{s^\ell}(Y)$, $c'_\ell = c_{s^\ell}(Y \cup W)$, and $H_\ell, H'_\ell$ for the agents used by the first $\ell$ slots. By induction on $\ell$, $c'_\ell$ is weakly above $c_\ell$ and $H'_\ell \subseteq H_\ell \cup \{i\}$.
-
-- $Y$ has no contract of $i$. So, by the inclusion for $\ell - 1$, every contract of $Y$ available to $s^\ell$ in the first computation is available in the second. Hence $c'_\ell$ is weakly above $c_\ell$.
-- If $c'_\ell$ is a real contract of an agent other than $i$ that is not in $H_{\ell - 1}$, it was available in the first computation, so $c_\ell$ is weakly above it, and $c'_\ell = c_\ell$. In every case the inclusion persists.
+2. If a finite set $Y \subseteq X_b$ contains no contract of an agent $i$, and a finite set $W \subseteq X_b$ consists of contracts of $i$, then every slot $s$ of $b$ ranks $c_s(Y \cup W)$ weakly above $c_s(Y)$: the two are equal, or $\Pi^s$ ranks $c_s(Y \cup W)$ strictly above $c_s(Y)$.
 
 ## Sources
 
-- Scott Duke Kominers and Tayfun Sönmez, "Matching with slot-specific priorities: Theory", Theoretical Economics 11 (2016), 683–710, Appendix, Lemma A.1 and Claims 2 and 5 (the slot-wise comparisons in the proofs of Lemmas 1 and A.2). <https://doi.org/10.3982/TE1839>
+- Scott Duke Kominers and Tayfun Sönmez, "Matching with slot-specific priorities: Theory", Theoretical Economics 11 (2016), 683–710, Appendix, Claim 1 in the proof of Lemma A.1 (p. 700) and Claim 2 in the proof of Lemma 1 (pp. 700–701). Claim 1 compares deleting a single rejected offer from two nested menus, and Claim 2 adds one contract whose agent is absent from the smaller menu; part 2 here allows a finite set of contracts of that one new agent. <https://doi.org/10.3982/TE1839>
