@@ -10,6 +10,9 @@ module
 
 public import MathlibExt.Probability.Distributions.UniformMGF
 import MathlibExt.Probability.CramerUpperBound
+import MathlibExt.Probability.Distributions.Uniform
+import Mathlib.Analysis.Convex.Integral
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -21,28 +24,26 @@ open scoped Topology
 
 private lemma intervalMgf (t : ℝ) (ht : t ≠ 0) :
     (∫ x in (0:ℝ)..1, exp (t*x)) = (exp t-1)/t := by
-  have d x : HasDerivAt (fun u => exp (t*u)/t) (exp (t*x)) x := by
-    convert (((hasDerivAt_id x).const_mul t).exp.div_const t) using 1
-    · rfl
-    · dsimp; field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => d x)
-      ((by fun_prop : Continuous _).intervalIntegrable _ _)]
-  simp;ring
+  rw [intervalIntegral.integral_comp_mul_left (fun x => exp x) ht, integral_exp]
+  simp [div_eq_inv_mul]
 
 /-- **The optimal exponential tilt of a unit-uniform upper tail is explicit.**
-For independent uniform observations on $[0,1]$, set $g=1/(e-1)$. Among all real tilts $t$,
-$t g-\log E[\exp(tX)]$ has its unique maximum at $t=1$, with positive value $g-\log(e-1)$
-in nats. At every positive sample size $n$ the probability that the sample average reaches
-$g$ is bounded by $\exp[-n(g-\log(e-1))]$. At the mean $1/2$ the corresponding conjugate
-has value zero. These are exact optimizations of the bounds, not lower estimates of the tail.
+Let $X_0, X_1, \dots$ be independent real random variables, each uniform on $[0,1]$. Set
+$g=1/(e-1)$, $a=g-\log(e-1)$ and $J(t,x)=tx-\log E[\exp(tX_0)]$. Then $a>0$; for every real
+$t$, $J(t,g)\le a$, with equality exactly when $t=1$, so $t=1$ is the unique optimizing tilt at
+$g$; at the mean $1/2$, the largest value of $J(t,1/2)$ over real $t$ is $0$ (this clause names
+no unique optimizer and is not a probability estimate); and for every $n>0$ the probability that
+$\sum_{i<n}X_i\ge ng$ is at most $\exp(-na)$. This is a finite upper bound only; no matching
+asymptotic rate is stated.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part III, Exercise III.20, p. 334, asks for the exponential decay rate at
-these two thresholds. The optimizing tilts, their values and the finite Chernoff upper bound
-are proved here; a matching probability lower bound is not asserted.
+these two thresholds. The unique optimizing tilt at $g$, the zero maximal conjugate value at
+$1/2$ and the finite Chernoff upper bound at $g$ are proved here; the matching asymptotic
+probability rate asked for by the exercise is not.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem uniform_mean_tilt_exponent {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (X : ℕ → Ω → ℝ) (hm : ∀ i, Measurable (X i))
+    (X : ℕ → Ω → ℝ) (hm : ∀ i, Measurable (X i))
     (hi : iIndepFun X P) (hu : ∀ i, pdf.IsUniform (X i) (Icc (0 : ℝ) 1) P) :
     let g := 1/(exp 1-1)
     let a := g-log (exp 1-1)
@@ -51,6 +52,9 @@ public theorem uniform_mean_tilt_exponent {Ω : Type*} [MeasurableSpace Ω] {P :
       IsGreatest (Set.range (fun t => J t (1/2))) 0 ∧
       ∀ n : ℕ, 0<n → P.real {ω | (n:ℝ)*g ≤ ∑ i ∈ range n,X i ω} ≤ exp (-(n:ℝ)*a) := by
   intro g a J
+  have := hi.isProbabilityMeasure
+  have ae : ∀ᵐ ω ∂P, X 0 ω ∈ Icc (0 : ℝ) 1 :=
+    ((hu 0).ae_iff (measurableSet_Icc.mem)).mpr (ae_cond_mem measurableSet_Icc)
   let Z := exp 1-1
   have zp : 0<Z := sub_pos.mpr (one_lt_exp_iff.mpr zero_lt_one)
   have gp : 0<g := one_div_pos.mpr zp
@@ -102,21 +106,16 @@ public theorem uniform_mean_tilt_exponent {Ω : Type*} [MeasurableSpace Ω] {P :
     · exact ⟨e ▸ j1.le,fun _ => e,fun _ => e ▸ j1⟩
     · exact ⟨(strict t e).le,fun h => ((strict t e).ne h).elim,fun h => (e h).elim⟩
   · refine ⟨⟨0,j0 _⟩,?_⟩;rintro _ ⟨t,rfl⟩
-    have j : exp (t/2) ≤ m t := by
-      have e : (∫ x in (0:ℝ)..1,exp (t/2)*(1+t*(x-1/2)))=exp (t/2) := by
-        have eq x : exp (t/2)*(1+t*(x-1/2))=(exp (t/2)*t)*x+exp (t/2)*(1-t/2) := by ring
-        simp_rw [eq];rw [intervalIntegral.integral_add
-          ((by fun_prop : Continuous _).intervalIntegrable _ _)
-          ((by fun_prop : Continuous _).intervalIntegrable _ _),
-          intervalIntegral.integral_const_mul,integral_id,
-          intervalIntegral.integral_const];simp;ring
-      rw [← e];apply intervalIntegral.integral_mono_on zero_le_one
-        ((by fun_prop : Continuous _).intervalIntegrable _ _)
-        ((by fun_prop : Continuous _).intervalIntegrable _ _)
-      intro x _
-      rw [show exp (t*x)=exp (t/2)*exp (t*(x-1/2)) by rw [← exp_add];congr 1;ring]
-      apply mul_le_mul_of_nonneg_left _ (exp_pos _).le;linarith [add_one_le_exp (t*(x-1/2))]
-    have l := log_le_log (exp_pos _) j;rw [log_exp] at l;dsimp only [J,cgf];rw [mf];linarith
+    -- Jensen at the mean `1/2` of the uniform law.
+    have cv : ConvexOn ℝ univ (fun x : ℝ => exp (t*x)) :=
+      convexOn_exp.comp_linearMap (LinearMap.mulLeft ℝ t)
+    have jen := cv.map_integral_le (by fun_prop) isClosed_univ (ae.mono fun _ _ => mem_univ _)
+      (Integrable.of_mem_Icc 0 1 (hm 0).aemeasurable ae)
+      (integrable_exp_mul_of_mem_Icc (hm 0).aemeasurable ae)
+    rw [(hu 0).integral_of_Icc zero_lt_one] at jen
+    have j : exp (t/2) ≤ mgf (X 0) P t := by
+      rw [mgf]; convert jen using 2; ring
+    have l := log_le_log (exp_pos _) j;rw [log_exp] at l;dsimp only [J,cgf];linarith
   · intro n hn
     apply MathlibExt.Probability.CramerUpperBound.measure_empiricalMean_le_of_threshold hm hi
       (fun i => (hu i).identDistrib (hu 0)) (t := 1) _ hn
@@ -124,11 +123,6 @@ public theorem uniform_mean_tilt_exponent {Ω : Type*} [MeasurableSpace Ω] {P :
       have le := (le_div_iff₀ nr).mpr
         (by linarith only [show (n:ℝ)*g≤_ from h] : g*n ≤ ∑ i ∈ range n,X i ω)
       rw [div_eq_inv_mul] at le;linarith
-    · apply Integrable.of_bound ((measurable_const.mul (hm 0)).exp.aestronglyMeasurable) (exp 1)
-      have ae : ∀ᵐ ω ∂P, X 0 ω ∈ Icc (0 : ℝ) 1 :=
-        ((hu 0).ae_iff (measurableSet_Icc.mem)).mpr (ae_cond_mem measurableSet_Icc)
-      exact ae.mono fun ω h => by
-        change ‖exp (1*X 0 ω)‖ ≤ exp 1
-        rw [norm_eq_abs,abs_of_pos (exp_pos _),one_mul];exact exp_le_exp.mpr h.2
+    · exact integrable_exp_mul_of_mem_Icc (hm 0).aemeasurable ae
 
 end InformationTheory
