@@ -11,7 +11,7 @@ where $dS$ denotes surface measure. A datum with nonzero integral therefore cann
 ## Depends on
 
 - [Has Smooth Boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Is Outward Unit Normal](../../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/is-outward-unit-normal.md)

@@ -14,7 +14,7 @@ R_n \le 3 \sum_{i=1}^k \Delta_i + \sum_{i : \Delta_i > 0} \frac{16 \log n}{\Delt
 $$
 
 where $\log$ is the
-[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md).
+[real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md).
 
 ## Remarks
 

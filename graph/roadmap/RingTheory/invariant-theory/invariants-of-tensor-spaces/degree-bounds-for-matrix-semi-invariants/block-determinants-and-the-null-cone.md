@@ -20,13 +20,13 @@ These are upper bounds for detecting the zero set, not assertions that the displ
 
 ## Depends on
 
-- [The square Kronecker blow-up](../../../../LinearAlgebra/matrix-algebra/kronecker-blow-ups-and-amplification-of-subspace/kronecker-blowup.md) gives the matrix space spanned by the Kronecker products for the subspace spanned by the $X_i$ (Derksen–Makam, Definitions 2.1–2.2, p. 4).
+- [The square Kronecker blow-up](../../../../LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/kronecker-blow-ups-and-amplification-of-subspace/kronecker-blowup.md) gives the matrix space spanned by the Kronecker products for the subspace spanned by the $X_i$ (Derksen–Makam, Definitions 2.1–2.2, p. 4).
 - Derksen–Makam, §§1.1–1.2 (pp. 1–3), define the action, the determinants and the numerical bounds in Definitions 1.5 and 1.7.
 
 ## Proof depends on
 
 - The determinantal generating family recalled in Theorem 1.4 and Corollary 1.6 (pp. 2–3) detects points outside the null cone without initially bounding the block size.
-- Lemma 2.4 (v1, p. 5) equates a nonzero size-$e$ witness with full blow-up rank $ne$; replacing each $T_i$ by a block-diagonal sum of copies of itself yields, after reindexing, a direct sum of the original witness matrix, so [Rank of a block-diagonal matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-zero-zero.md) lets the descent start above any prescribed $d\ge n-1$ (proof of Theorem 1.8, v1, p. 7).
+- Lemma 2.4 (v1, p. 5) equates a nonzero size-$e$ witness with full blow-up rank $ne$; replacing each $T_i$ by a block-diagonal sum of copies of itself yields, after reindexing, a direct sum of the original witness matrix, so [Rank of a block-diagonal matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-block-matrices-and-the-fixed-rank-locus/rank-from-blocks-zero-zero.md) lets the descent start above any prescribed $d\ge n-1$ (proof of Theorem 1.8, v1, p. 7).
 - The regularity lemma of Ivanyos, Qiao and Subrahmanyam, recalled as Proposition 2.3 (p. 5), makes the maximum rank in a square blow-up divisible by its block size.
 - Corollary 2.8 and Proposition 2.10 (pp. 6–7) use concavity of the maximum rank in each block dimension to descend from full rank at size $d+1$ to full rank at size $d$ when $d\ge n-1$.
 

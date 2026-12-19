@@ -34,3 +34,23 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Bernstein coefficient convergence and positivity](bernstein-coefficient-convergence-and-positivity/README.md)
 
 - [Bernstein degree elevation](bernstein-degree-elevation/README.md)
+
+- [Uniform limits of polynomials of bounded degree](bounded-degree-limits/README.md)
+
+- [B-spline basis functions](bspline/README.md)
+
+- [The Hermite cubic interpolant](hermite-cubic/README.md)
+
+- [Bernstein polynomials with integer coefficients](integer-coefficients/README.md)
+
+- [Polynomial approximation with interpolation at finitely many points](interpolating-approximation/README.md)
+
+- [Continuous functionals determined by their values on monomials](monomial-functionals/README.md)
+
+- [Sparse Energy Bound](norm-to-euclidean-lin-le-of-sparse.md)
+
+- [Uniform approximation by polynomials in the square](polynomial-square/README.md)
+
+- [Interpolation Error](abs-sub-interpolate-le.md)
+
+- [Power Sum](sum-sub-pow-mul-inv-prod-sub-eq-neg-one.md)

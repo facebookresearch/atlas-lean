@@ -57,6 +57,6 @@ Equality constraints are not covered yet: Boyd–Vandenberghe's Slater theorem a
 - [Fenchel–Moreau theorem](../fenchel-moreau-theorem/README.md)
 - [Linear programming](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md)
 - [Moreau decomposition](../moreau-decomposition/README.md)
-- [Newton's method for minimization](../newton-s-method-for-minimization/README.md)
-- [Alternating direction method of multipliers](../alternating-direction-method-of-multipliers/README.md)
-- [Self-concordant functions and barriers](../self-concordant-functions-and-barriers/README.md): the theory of barriers behind interior-point methods; the logarithmic barrier of $m$ linear inequalities is an $m$-self-concordant barrier.
+- [Newton's method for minimization](../optimization-algorithms/newton-s-method-for-minimization/README.md)
+- [Alternating direction method of multipliers](../optimization-algorithms/alternating-direction-method-of-multipliers/README.md)
+- [Self-concordant functions and barriers](../optimization-algorithms/self-concordant-functions-and-barriers/README.md): the theory of barriers behind interior-point methods; the logarithmic barrier of $m$ linear inequalities is an $m$-self-concordant barrier.

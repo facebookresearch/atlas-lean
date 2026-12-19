@@ -13,7 +13,7 @@ Then $v\in W^{1,n}(B)$, but $v\notin L^\infty(B)$: there is no finite bound for 
 
 - [Real $n$-space with the Euclidean norm](../rn.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Essential supremum of a function](../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md)

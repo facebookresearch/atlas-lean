@@ -19,4 +19,4 @@ $$
 
 ## Related topics
 
-- [The Euler tableau gives the explicit Euler step](../../../numerical-analysis/runge-kutta-methods/euler-step.md) — the update at the right endpoint of each segment.
+- [The Euler tableau gives the explicit Euler step](../../../numerical-analysis/discretization-of-differential-equations/runge-kutta-methods/euler-step.md) — the update at the right endpoint of each segment.

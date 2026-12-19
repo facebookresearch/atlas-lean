@@ -23,14 +23,14 @@ The series and disc assertion do not require a spectral point to exist. The ineq
 
 - [The operator norm is submultiplicative](../../bounded-operators/operator-norm-submultiplicative.md): write $R_0=R(z_0)$ and $h=z-z_0$. Repeated composition gives $\|h^jR_0^{j+1}\|\le \|R_0\|(|h|\|R_0\|)^j$.
 - [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md): the scalar majorant is summable. In the complete normed space of bounded operators on $H$, the partial sums $S_n$ therefore have a norm limit $S$.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on any smaller closed disc $|z-z_0|\le r$ with $r\|R_0\|<1$, the summable bounds $\|R_0\|(r\|R_0\|)^j$ apply uniformly to the terms with values in the Banach space of bounded operators on $H$.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on any smaller closed disc $|z-z_0|\le r$ with $r\|R_0\|<1$, the summable bounds $\|R_0\|(r\|R_0\|)^j$ apply uniformly to the terms with values in the Banach space of bounded operators on $H$.
 - [Closedness of a partial linear map](closed-partial-linear-map.md): for $y\in H$ each $S_ny$ lies in $D(A)$. Using $(A-z_0I)R_0=I$ gives $AS_ny=y+hS_{n-1}y+z_0S_ny$ for $n\ge1$. Closedness of the graph yields $Sy\in D(A)$ and $(A-zI)Sy=y$. For $x\in D(A)$, use $R_0(A-z_0I)x=x$ in the same finite sums to get $S(A-zI)x=x$. Thus the sum is the actual resolvent. Every spectral point must lie outside the open disc so obtained.
 - [Analytic On Nhd iff differentiable On of finite Dimensional](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md): the convergent local power series makes the resolvent analytic, hence complex differentiable. The finite-dimensional space here is the scalar parameter space $\mathbb C$, not the Hilbert space or the space of operators.
 
 ## Related topics
 
 - [Resolvent norm bound for a normal operator](../../eigenvalue-inequalities/bauer-fike-theorem/norm-ring-inverse-sub-smul-one-le.md): the bounded normal-operator estimate goes in the opposite direction and has an additional hypothesis.
-- [Ordered first resolvent identity](../../../not-yet-classified/riesz-integral/resolvent-mul-resolvent.md): the algebra identity uses $(zI-A)^{-1}$; here the sign convention is $(A-zI)^{-1}$ and the closed operator may be unbounded.
+- [Ordered first resolvent identity](../../../operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/resolvent-mul-resolvent.md): the algebra identity uses $(zI-A)^{-1}$; here the sign convention is $(A-zI)^{-1}$ and the closed operator may be unbounded.
 
 ## Sources
 

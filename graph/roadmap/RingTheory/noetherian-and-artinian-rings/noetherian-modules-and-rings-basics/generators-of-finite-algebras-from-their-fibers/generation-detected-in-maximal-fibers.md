@@ -11,7 +11,7 @@ For any integer $r\ge 0$ and tuple $(a_1,\ldots,a_r)$ in $A$, the tuple generate
 - [Submodule](../../../../Algebra/modules/submodule.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md)
-- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
+- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
 
 ## Proof depends on
 

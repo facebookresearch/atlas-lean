@@ -18,7 +18,7 @@ There is no additional endpoint condition at infinity, nor one at zero for $\ell
 ## Proof depends on
 
 - [Unitary removal of the three-dimensional radial weight](unitary-removal-of-the-three-dimensional-radial-weight.md): in the free reduced equation at energy zero the two independent powers are $r^{\ell+1}$ and $r^{-\ell}$. They are both square integrable near zero only for $\ell=0$, and at infinity the growing one is never square integrable. In the exceptional channel the boundary vector $r$ has modified Wronskian $ru'-u$ with $u$, so its vanishing is exactly the displayed condition.
-- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../Analysis/numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): apply the local embedding with order two and exponent two on a ball in three dimensions. The continuous representative of the physical field is bounded near the origin: for the free zero-energy solutions in the $\ell=0$ channel, $u=r$ gives bounded $R=u/r$ whereas $u=1$ gives $R=1/r$.
+- [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../Analysis/numerical-analysis/discretization-of-differential-equations/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): apply the local embedding with order two and exponent two on a ball in three dimensions. The continuous representative of the physical field is bounded near the origin: for the free zero-energy solutions in the $\ell=0$ channel, $u=r$ gives bounded $R=u/r$ whereas $u=1$ gives $R=1/r$.
 
 ## Expansion
 

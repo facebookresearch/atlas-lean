@@ -17,14 +17,14 @@ $$
 $$
 
 where $e^{x}$ is the
-[exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+[exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 The prediction $\hat p_t$ is a convex combination of points of $\mathcal{D}$, so it lies in $\mathcal{D}$. With a constant
 rate, $\eta_t = \eta$ for every $t$, this is the exponentially weighted average forecaster with parameter $\eta$.
 
 ## Depends on
 
 - [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 

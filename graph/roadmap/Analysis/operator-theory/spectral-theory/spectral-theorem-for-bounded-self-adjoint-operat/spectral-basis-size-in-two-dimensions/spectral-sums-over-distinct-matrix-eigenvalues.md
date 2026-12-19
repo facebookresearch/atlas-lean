@@ -16,7 +16,7 @@ In particular the integral of the identity function is $A$. For a vector $v\in\m
 
 ## Proof depends on
 
-- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): in orthonormal eigenvector coordinates, a Borel set selects precisely its eigenvalue blocks; orthogonality makes the squared norms add. For an arbitrary complex-valued Borel $g$, only its values at the finitely many eigenvalues enter, so the bounded simple function $\sum_j g(\lambda_j)1_{\{\lambda_j\}}$ gives the same integral.
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): in orthonormal eigenvector coordinates, a Borel set selects precisely its eigenvalue blocks; orthogonality makes the squared norms add. For an arbitrary complex-valued Borel $g$, only its values at the finitely many eigenvalues enter, so the bounded simple function $\sum_j g(\lambda_j)1_{\{\lambda_j\}}$ gives the same integral.
 
 ## Sources
 

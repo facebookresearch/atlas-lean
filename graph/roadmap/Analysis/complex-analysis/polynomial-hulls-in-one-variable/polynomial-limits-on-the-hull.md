@@ -4,7 +4,7 @@ Let $K\subseteq\mathbb C$ be compact. If a sequence of complex polynomials conve
 
 ## Depends on
 
-- [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Polynomial hull of a compact planar set](polynomial-hull.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)

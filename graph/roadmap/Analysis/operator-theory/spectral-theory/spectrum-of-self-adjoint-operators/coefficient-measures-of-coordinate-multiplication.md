@@ -13,7 +13,7 @@ $$
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md)
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
-- [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
+- [Finite complex coefficient measure of a PVM](../scalar-measure/scalar-measure.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 
 ## Proof depends on

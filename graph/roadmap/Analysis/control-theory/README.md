@@ -41,3 +41,11 @@ Mathematical control theory of finite-dimensional systems: controllability of li
 - [Human-in-the-loop control](human-in-the-loop-control/README.md)
 
 - [Rational transfer matrices](rational-transfer-matrices/README.md)
+
+- [Gain condition for delayed car-following](car-following-gain/README.md)
+
+- [All-frequency gain threshold for delayed car-following](car-following-threshold/README.md)
+
+- [The safe backward image of a backup-invariant set is invariant under the backup law](safe-backward-image-backup-invariant.md)
+
+- [Ideal unicycle has no lateral velocity](unicycle-no-lateral-velocity.md)

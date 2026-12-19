@@ -37,7 +37,7 @@ is on the page
 - [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
   with $x = \tfrac c2 (1 - \cos\theta)$, $dx = \tfrac c2 \sin\theta\,d\theta$, the circulation is
   $cU\bigl(A_0 \int_0^\pi (1 + \cos\theta)\,d\theta + \sum_{n=1}^{N} A_n \int_0^\pi \sin n\theta \sin\theta\,d\theta\bigr)$.
-- [Orthonormality of the sine basis on the unit interval](../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md):
+- [Orthonormality of the sine basis on the unit interval](../../../Analysis/ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md):
   after rescaling $\theta = \pi t$, $\int_0^\pi \sin n\theta \sin\theta\,d\theta$ is $\pi/2$ for $n = 1$ and $0$ for
   $n \ge 2$.
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md):

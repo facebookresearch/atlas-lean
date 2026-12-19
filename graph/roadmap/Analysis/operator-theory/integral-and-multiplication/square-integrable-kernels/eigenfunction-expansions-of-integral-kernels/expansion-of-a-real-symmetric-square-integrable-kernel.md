@@ -22,7 +22,7 @@ The convergence is in the product-space norm, not a claim about the values of th
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md): choose real orthonormal bases in the mutually orthogonal eigenspaces, including the null space. Together they span the Hilbert space densely.
 - [A separable Hilbert space admits a countable Hilbert basis](../../../../hilbert-spaces/separable-hilbert-spaces/exists-countable-hilbert-basis.md): each closed eigenspace in this separable Hilbert space admits a real Hilbert basis.
 - [An orthonormal family in a separable space is countable](../../../../hilbert-spaces/separable-hilbert-spaces/countable-of-orthonormal.md): their union is orthonormal, hence countable in the separable Euclidean Lebesgue space.
-- [Proj eq sum rank One](../../../../not-yet-classified/basis-approximation/proj-eq-sum-rank-one.md): the finite sums in the expansion consist of rank-one terms.
+- [Proj eq sum rank One](../../../compact-and-fredholm/basis-approximation/proj-eq-sum-rank-one.md): the finite sums in the expansion consist of rank-one terms.
 
 ## Sources
 

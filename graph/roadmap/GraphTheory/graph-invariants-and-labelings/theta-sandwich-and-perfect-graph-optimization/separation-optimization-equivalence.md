@@ -12,8 +12,8 @@ From separation to optimization: run the central-cut ellipsoid method on $P \cap
 
 ## Proof depends on
 
-- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
-- [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-ratio-lt-exp.md)
+- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [Volume reduction of the ellipsoid method](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-ratio-lt-exp.md)
 - [Polar of a set](../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
 
 ## Sources

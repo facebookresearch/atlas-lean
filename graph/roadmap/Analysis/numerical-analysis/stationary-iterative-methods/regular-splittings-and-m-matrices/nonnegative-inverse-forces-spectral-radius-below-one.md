@@ -12,8 +12,8 @@ The source's claims beyond the statement above. Saad proves the converse using a
 
 ## Proof depends on
 
-- [Neumann series](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md)
-- [I − B is invertible when ρ(B) < 1](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
+- [Neumann series](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/inv-one-sub-nonneg.md)
+- [I − B is invertible when ρ(B) < 1](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-unit-one-sub-of-spectral-radius-lt-on.md)
 - [Powers of a matrix tend to zero exactly when its spectral radius is less than one](../matrix-powers-tend-to-zero.md)
 
 ## Informally uses

@@ -13,7 +13,7 @@ In $L^2(\mathbb R^n)$ let $H_0=-\Delta$ and $H=H_0+V$ on $H^2(\mathbb R^n)$. Ass
 ## Proof depends on
 
 - [Compactness of the channel-localized wave difference](compactness-of-the-channel-localized-wave-difference.md): on the projected singular space the wave terms disappear, leaving a sum of the two matched compact differences multiplied on the left by the projection.
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Compact operators as a closed star ideal](../../../operator-theory/compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md)
 - [Riesz–Schauder theorem, kernel part](../../../operator-theory/compact-and-fredholm/riesz-schauder-theory/finite-dimensional-ker.md): a compact projection has finite-dimensional range because its range is the eigenspace for eigenvalue one; the zero projection has zero range.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): choose a smooth compactly supported energy cutoff equal to one throughout the window. The spectral calculus then identifies the window projection with its product with this cutoff.
 

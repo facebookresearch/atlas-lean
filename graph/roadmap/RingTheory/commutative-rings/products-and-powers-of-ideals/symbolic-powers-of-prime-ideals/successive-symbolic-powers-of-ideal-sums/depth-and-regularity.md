@@ -32,7 +32,7 @@ Depth is measured at the homogeneous maximal ideal of the indicated ring, and $\
 ## Proof depends on
 
 - Theorem 3.4 expresses $H^{(t)}$ as the sum over $i+j=t$ of the products of $I^{(i)}R$ and $J^{(j)}R$, identifying the symbolic powers of $H$ with the binomial sums of the two symbolic filtrations (pp. 8–9).
-- Proposition 3.3 decomposes the successive quotient of these sums as the graded direct sum of $G_i(I)\otimes_k G_j(J)$ for $i+j=n$, with multiplication inducing the summand maps by bilinearity (see [The universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md); pp. 7–8).
+- Proposition 3.3 decomposes the successive quotient of these sums as the graded direct sum of $G_i(I)\otimes_k G_j(J)$ for $i+j=n$, with multiplication inducing the summand maps by bilinearity (see [The universal property of the tensor product of modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md); pp. 7–8).
 - In the proof of Theorem 4.4, depth and regularity each add for these tensor products over $k$, while across their finite direct sum depth takes the minimum and regularity the maximum (p. 13).
 
 ## Expansion

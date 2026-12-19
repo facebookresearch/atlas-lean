@@ -2,7 +2,7 @@
 
 Let $d \ge 1$ and let $\mathcal K \subset \mathbb R^d$ be a set of $N$ points such that the closed Euclidean unit
 ball $\mathbb B$ has the least volume among all
-[ellipsoids](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md) that contain the convex
+[ellipsoids](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md) that contain the convex
 hull of $\mathcal K$. Let $u_1, \dots, u_M$ and $\mu_1, \dots, \mu_M$ be contact points and weights provided by
 [John's theorem for the minimal-volume enclosing ellipsoid](../../../../../Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/john-dvoretzky-and-santalo/john-theorem-for-the-minimal-volume-enclosing-ellipsoid.md)
 for that convex hull, which is a convex body, so that $\sum_{i} \mu_i u_i u_i^{\top} = I_d / d$. The $u_i$ lie in
@@ -27,14 +27,14 @@ P_t = \sum_{x \in \mathcal K} p_t(x)\, x x^{\top},
 $$
 
 where $\exp$ is the
-[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 and $P_t$ is invertible.
 
 ## Depends on
 
-- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid.md)
+- [Ellipsoid with centre $a$ and matrix $A$](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
 - [John's theorem for the minimal-volume enclosing ellipsoid](../../../../../Geometry/convex-geometry/convex-bodies/extremal-volume-and-area-bounds/john-dvoretzky-and-santalo/john-theorem-for-the-minimal-volume-enclosing-ellipsoid.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 

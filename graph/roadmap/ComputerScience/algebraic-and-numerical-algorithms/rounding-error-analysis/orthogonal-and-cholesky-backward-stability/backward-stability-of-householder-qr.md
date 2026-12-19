@@ -13,13 +13,13 @@ where $a_j, \Delta a_j$ denote the $j$-th columns of $A, \Delta A$. Moreover, if
 ## Depends on
 
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
-- [QR factorization by Householder reflections](../../../../LinearAlgebra/matrix-decompositions/qr-factorization/qr-factorization-by-householder-reflections.md)
-- [Is Householder Run](../../../../LinearAlgebra/matrix-decompositions/is-householder-run.md)
+- [QR factorization by Householder reflections](../../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/qr-factorization/qr-factorization-by-householder-reflections.md)
+- [Is Householder Run](../../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/is-householder-run.md)
 
 ## Proof depends on
 
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
-- [Is Householder Run](../../../../LinearAlgebra/matrix-decompositions/is-householder-run.md)
+- [Is Householder Run](../../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/is-householder-run.md)
 
 ## Sources
 

@@ -20,7 +20,7 @@ Thus the convergence is not in norm, and the norm of the weak limit is strictly 
 - [The integral representation of the dual of $L^p$ for $1<p<\infty$](../duality-of-lp-spaces/dual-lp-interior.md)
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](../duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
 - [Comparison of $L^p$ seminorms for $p \le q$](../inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md)
-- [Riemann–Lebesgue lemma on an interval](../../../Analysis/harmonic-analysis/fourier-series/riemann-lebesgue-lemma/tendsto-fourier-coeff-on-cofinite.md)
+- [Riemann–Lebesgue lemma on an interval](../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/riemann-lebesgue-lemma/tendsto-fourier-coeff-on-cofinite.md)
 - [Convergence under every functional gives weak convergence](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-of-forall-tendsto.md): the dual integral tests cover every continuous real linear functional, including at $p=1$.
 
 ## Sources

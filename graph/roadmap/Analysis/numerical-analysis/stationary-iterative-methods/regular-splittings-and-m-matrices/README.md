@@ -14,5 +14,5 @@ For matrices with a sign structure, convergence of a splitting iteration is deci
 
 ## Related topics
 
-- [Nonsingular M-matrices](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/README.md): the eigenvalue definition, with the Neumann series for $(I - K)^{-1}$.
-- [Perron–Frobenius theorem](../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/README.md)
+- [Nonsingular M-matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/m-matrices-and-inverse-positive-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/README.md): the eigenvalue definition, with the Neumann series for $(I - K)^{-1}$.
+- [Perron–Frobenius theorem](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/README.md)

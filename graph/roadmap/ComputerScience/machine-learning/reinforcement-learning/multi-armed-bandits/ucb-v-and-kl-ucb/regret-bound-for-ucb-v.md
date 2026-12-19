@@ -21,7 +21,7 @@ $$
 - [Largest mean of a bandit](../canonical-bandit-model/max-mean.md)
 - [Pull count of an arm](../canonical-bandit-model/pull-count.md)
 - [Regret of a bandit policy](../canonical-bandit-model/regret.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

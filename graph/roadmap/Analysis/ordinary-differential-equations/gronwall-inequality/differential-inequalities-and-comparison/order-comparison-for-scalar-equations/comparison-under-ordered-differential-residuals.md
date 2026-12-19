@@ -13,7 +13,7 @@ Then $x(t)\le y(t)$ throughout $[t_0,T)$. If $x(s)<y(s)$ at any $s$ in that inte
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): on a compact time segment the two graphs have a common state Lipschitz bound $L$. If $x-y$ were positive, take a component of its positive set with left endpoint $a$ and zero gap there. On it $(x-y)^{\prime}\le L(x-y)$; multiplying by $e^{-L(t-a)}$ gives a nonincreasing function starting at zero, a contradiction.
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): on a compact time segment the two graphs have a common state Lipschitz bound $L$. If $x-y$ were positive, take a component of its positive set with left endpoint $a$ and zero gap there. On it $(x-y)^{\prime}\le L(x-y)$; multiplying by $e^{-L(t-a)}$ gives a nonincreasing function starting at zero, a contradiction.
 - [Positivity under a linear lower bound on the derivative](../../pos-of-neg-mul-le-has-deriv-within-at.md): once $d=y-x\ge0$, one has $d^{\prime}\ge-Ld$ on each compact segment. As in the linked positivity principle, $e^{L(t-s)}d(t)$ is nondecreasing there, so positivity at $s$ persists. No infinite-time Lipschitz constant is needed.
 
 ## Related topics

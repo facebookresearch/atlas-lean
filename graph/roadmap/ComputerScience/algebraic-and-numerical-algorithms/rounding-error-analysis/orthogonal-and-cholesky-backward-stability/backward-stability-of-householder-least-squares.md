@@ -18,13 +18,13 @@ $$
 
 - [Backward stability of Householder QR factorization](backward-stability-of-householder-qr.md)
 - [The constant $\gamma_n$ of rounding error analysis](../gamma.md)
-- [Least squares via QR factorization](../../../../LinearAlgebra/matrix-decompositions/linear-least-squares/rss-le-iff-of-qr.md)
+- [Least squares via QR factorization](../../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/rss-le-iff-of-qr.md)
 
 ## Proof depends on
 
 - [Backward stability of Householder QR factorization](backward-stability-of-householder-qr.md)
 - [Backward error of floating-point back substitution](../exists-add-mul-vec-eq-of-is-fl-upper-sol.md)
-- [Least squares via QR factorization](../../../../LinearAlgebra/matrix-decompositions/linear-least-squares/rss-le-iff-of-qr.md)
+- [Least squares via QR factorization](../../../../LinearAlgebra/matrix-decompositions/generalized-inverses-and-least-squares/linear-least-squares/rss-le-iff-of-qr.md)
 
 ## Sources
 

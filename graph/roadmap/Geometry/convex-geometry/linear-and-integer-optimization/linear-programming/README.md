@@ -26,7 +26,7 @@
 - [Weighted vertex cover by the pricing method](../../../../ComputerScience/approximation-algorithms/weighted-vertex-cover-by-the-pricing-method/README.md): a primal–dual approximation algorithm.
 - [Lagrange duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/README.md)
 - [Robust linear programming](../robust-linear-programming/README.md): linear programs whose data lie in uncertainty sets; under ellipsoidal uncertainty the robust counterpart is a conic quadratic program.
-- [Ellipsoid method](../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): the first polynomial-time algorithm for linear programming (Khachiyan, 1979).
+- [Ellipsoid method](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/README.md): the first polynomial-time algorithm for linear programming (Khachiyan, 1979).
 - [Extension complexity of convex polygons](extension-complexity-of-convex-polygons/README.md)
 - [Finitely generated cones are closed](is-closed-hull-finset.md)
 - [Boundary step for a violated halfspace](dot-product-eq-of-is-max-on-inter-halfsp.md)
