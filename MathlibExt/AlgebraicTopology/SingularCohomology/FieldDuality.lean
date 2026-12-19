@@ -204,7 +204,7 @@ private def fieldDualNatural (n : ℕ) :
 
 /-- **Field-valued singular cohomology is the linear dual of homology.** For every space
 $X$, field $k$ and $n\geq0$, the cohomology of the linear dual of its singular $k$-chain
-complex is naturally isomorphic, as a $k$-vector space, to $\operatorname{Hom}_k(H_n(X;k),k)$.
+complex is isomorphic, as a $k$-vector space, to $\operatorname{Hom}_k(H_n(X;k),k)$.
 There is no finite-dimensionality assumption on homology.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
