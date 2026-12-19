@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -502,9 +502,7 @@ private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
     Option.bind_some, GraphColoring.Verification.Top.decode_nat, hE, Option.map_some]
 
-/-- On decoded fields, the graph coloring verifier for `gcInst` checks the given colors
-with both the vertex count and the color bound equal to `n`. -/
-theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
+private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
     (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode E = some es)
     (hC : bitDecode C = some cs) :
     GraphColoring.Verification.gcCheck (gcInst N E) C =
@@ -513,7 +511,7 @@ theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
 
 /-- If `x` decodes to the list `as` and `s` decodes to `b`, then `x` with its first frame dropped,
 followed by the frame of `s`, decodes to `as.tail ++ [b]`. -/
-theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
+private theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
     {b : α} (hx : bitDecode (α := List α) x = some as) (hs : bitDecode (α := α) s = some b) :
     bitDecode (α := List α) (afterFrame x ++ delimit s) = some (as.tail ++ [b]) := by
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
