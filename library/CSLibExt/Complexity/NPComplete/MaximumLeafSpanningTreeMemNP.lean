@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -418,15 +419,15 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
-/-- Equal pairs, read on `delimit e ++ f`. -/
-private def pairEqRaw (e f : List Bool) : Bool :=
+/-- Compare the decoded natural numbers in the first frame and remaining bits of each string. -/
+def pairEqRaw (e f : List Bool) : Bool :=
   decide (decodeNat (firstFrame e) = decodeNat (firstFrame f)) &&
     decide (decodeNat (afterFrame e) = decodeNat (afterFrame f))
 
-/-- The edge `e` lies in the list `es`, read on `delimit es ++ e`. -/
-private def inListRaw (es e : List Bool) : Bool := anyF pairEqRaw e es
+/-- Test whether `es` is a sequence of frames with some payload matching `e` by `pairEqRaw`. -/
+def inListRaw (es e : List Bool) : Bool := anyF pairEqRaw e es
 
 /-- The vertex `v` is an endpoint of the edge `e`, read on `delimit v ++ e`. -/
 private def touchesRaw (v e : List Bool) : Bool :=
@@ -495,7 +496,8 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
+/-- If `E` decodes to `es`, `gcInst N E` decodes to `(decodeNat N, es, decodeNat N)`. -/
+theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     (hE : bitDecode (α := List (ℕ × ℕ)) E = some es) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (gcInst N E) =
       some (decodeNat N, es, decodeNat N) := by
@@ -549,7 +551,8 @@ private theorem frameLt_cons_nil {α : Type} [BitstringEncoding α] {x : List Bo
   have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
   simp [frameLt, Cslib.Complexity.PolynomialEncoding.blocks_delimit, hb, hl]
 
-private theorem pairEqRaw_eq {e f : List Bool} {p q : ℕ × ℕ} (he : bitDecode e = some p)
+/-- When both inputs decode to pairs of naturals, `pairEqRaw` decides their equality. -/
+theorem pairEqRaw_eq {e f : List Bool} {p q : ℕ × ℕ} (he : bitDecode e = some p)
     (hf : bitDecode f = some q) : pairEqRaw e f = decide (p = q) := by
   obtain ⟨he₁, he₂⟩ := decode_pair_fields he
   obtain ⟨hf₁, hf₂⟩ := decode_pair_fields hf
