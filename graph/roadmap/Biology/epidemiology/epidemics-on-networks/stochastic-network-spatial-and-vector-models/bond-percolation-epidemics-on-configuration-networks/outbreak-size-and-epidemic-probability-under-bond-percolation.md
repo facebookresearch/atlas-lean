@@ -28,7 +28,7 @@ $$S = 1 - G_0\big(1 + (u - 1)T\big).$$
 
 ## Depends on
 
-- [Epidemic percolation network for SIR epidemics](../../epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
+- [Epidemic percolation network for SIR epidemics](../../epidemics-on-random-graphs/infected-nodes-are-the-out-component-of-the-imported-infections.md)
 
 ## Expansion
 
