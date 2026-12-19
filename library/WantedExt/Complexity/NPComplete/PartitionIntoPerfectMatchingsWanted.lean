@@ -60,14 +60,6 @@ certificate checkable in polynomial time. -/
 public theorem_wanted partitionIntoPerfectMatchings_mem_NP :
     partitionIntoPerfectMatchingsDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PARTITION INTO PERFECT MATCHINGS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT16]; Schaefer (1978). -/
-public theorem_wanted satDec_polyManyOneRed_partitionIntoPerfectMatchings :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec partitionIntoPerfectMatchingsDec
-
 -- Regression examples for `PartitionIntoPerfectMatchingsFeasible`: every vertex must have
 -- exactly one neighbour in its own block.
 
