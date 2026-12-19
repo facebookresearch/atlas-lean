@@ -111,15 +111,6 @@ private theorem alternatingWord_injective :
   subst m
   cases n <;> simpa [alternatingWord] using congrArg List.head? h
 
-private theorem factorList_succ (n i : ℕ) :
-    factorList thueMorse (n + 1) i = thueMorse i :: factorList thueMorse n (i + 1) := by
-  simp only [factorList, List.ofFn_succ, factor_apply, Fin.val_zero, Nat.add_zero]
-  congr 2
-  funext j
-  change thueMorse (i + (j.val + 1)) = thueMorse (i + 1 + j.val)
-  congr 1
-  omega
-
 private theorem redWord_factor (n i : ℕ) :
     redWord (factorList thueMorse (n + 1) i) = alternatingWord (thueMorse i) (changes n i) := by
   induction n generalizing i with

@@ -26,8 +26,8 @@ the even-start factors give the balanced one.
   INTEGERS 26 (2026), Article A34, pp. 1–15, Theorem 3 (lengths three modulo four),
   using the run analysis in Lemmas 4, 7 and 9. Here the paperfolding recurrences give
   the boundary witnesses directly, without Walnut.
-* The even-index parity calculations follow the private lemma `paperfoldingSeq_even_add`
-  in `MathlibExt.Combinatorics.PaperfoldingReducedComplexity`.
+* The even-index parity calculations follow `paperfoldingSeq_even_add` in
+  `MathlibExt.Combinatorics.ReducedComplexities`.
 -/
 
 namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
