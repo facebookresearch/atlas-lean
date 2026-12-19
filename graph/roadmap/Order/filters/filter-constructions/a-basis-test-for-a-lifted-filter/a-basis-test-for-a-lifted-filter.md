@@ -1,6 +1,6 @@
 # A basis test for a lifted filter
 
-Let $F$ have basis sets $S_i$ at the admissible indices $i$, and let $g$ be monotone from subsets to filters. At each $i$, suppose $g(S_i)$ has basis sets $U_{ij}$ at its admissible indices $j$. A set belongs to the lift of $F$ by $g$ exactly when it contains some $U_{ij}$ with both $i$ and $j$ admissible.
+A family is a basis of a filter if its members belong to the filter and each filter member contains one of them. Let $F$ have basis sets $S_i$ at the admissible indices $i$, and let $g$ be monotone from subsets to filters. At each $i$, suppose $g(S_i)$ has basis sets $U_{ij}$ at its admissible indices $j$. A set belongs to the lift of $F$ by $g$ exactly when it contains some $U_{ij}$ with both $i$ and $j$ admissible.
 
 ## Sources
 
