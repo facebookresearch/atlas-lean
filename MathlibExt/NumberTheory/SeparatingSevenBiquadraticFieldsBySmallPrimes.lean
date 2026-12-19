@@ -181,12 +181,32 @@ private lemma profileEq (j : J) : profile j = profile' j := by
 end StanfordSeven
 open StanfordSeven
 
-/-- **Separating seven biquadratic fields of equal discriminant.**
-The seven products of quadratic integer bases with coprime discriminants $d$ and $32045/d$,
-for $d=5,13,17,29,65,85,145$, all have discriminant $1026882025$. Through $199$ their
-completely split odd unramified prime counts are $8,10,8,8,11,11,11$. The first prime
-cutoff separating all seven is $43$; only four profiles occur through $41$. Exactly the triples
-$\{19,23,43\},\{19,37,43\},\{23,37,43\}$ distinguish all seven at that cutoff.
+-- Number-field reading (not proved here): when $\mathbb Z[\omega]$ is the ring of integers of
+-- $\mathbb Q(\sqrt d)$ and the ring of integers of $\mathbb Q(\sqrt d,\sqrt{d'})$ is the tensor
+-- product, `productGram j` is a Gram matrix of the trace form of that biquadratic field, so its
+-- determinant is the field discriminant; by Dedekind–Kummer, `splits p j` then says that the odd
+-- unramified prime $p$ splits completely in that field.
+/-- **Root-count profiles of seven Kronecker products of quadratic trace forms.**
+Let $d$ run through $5,13,17,29,65,85,145$ (in this order, indexed by $j=0,\dots,6$) and put
+$d'=32045/d$. For a natural number $e$, let $\omega$ be the generator of
+$\mathbb Z[\omega]$ with $\omega^2=\omega+(e-1)/4$ (integer division), let $G_e$ be the
+$2\times2$ integer matrix of traces $\operatorname{tr}(b_kb_l)$ for the basis $b_0=1$,
+$b_1=\omega$, and let $P_j=G_d\otimes G_{d'}$ be the Kronecker product. For a natural number $p$,
+let $r_p(e)$ be the number of residues $x\in\{0,\dots,p-1\}$ with $x^2\equiv x+(e-1)/4\pmod p$,
+and say that $p$ splits for $j$ when $r_p(d)\,r_p(d')=4$. Call $p$ allowed when it is an odd prime
+not dividing $32045$. A set $S$ of natural numbers separates the seven indices when two indices
+$j,j'$ for which every $p\in S$ splits for $j$ exactly when it splits for $j'$ are equal. Then:
+- for each $j$, $d$ and $d'$ are coprime, $dd'=32045$, $\det P_j=1026882025$, and the number of
+  allowed $p\le199$ that split for $j$ is $8,10,8,8,11,11,11$ for $j=0,\dots,6$;
+- the profile of $j$, the list of answers to "does $p$ split for $j$" over the allowed $p\le41$
+  in increasing order, takes exactly $4$ distinct values over the seven indices;
+- for every natural number $n$, the allowed $p\le n$ separate the seven indices if and only if
+  $n\ge43$;
+- no set $\{p,q\}$ of natural numbers $p,q$ (prime or not, possibly equal) separates the seven
+  indices;
+- the allowed $p\le43$ are exactly $3,7,11,19,23,31,37,41,43$, and three distinct numbers among
+  them separate the seven indices if and only if they form $\{19,23,43\}$, $\{19,37,43\}$ or
+  $\{23,37,43\}$.
 
 Source: Brian Conrad, Stanford Math 154, *Discriminant of composite fields*,
 [p. 1](https://math.stanford.edu/~conrad/154Page/handouts/disccomposite.pdf#page=1).
