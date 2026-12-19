@@ -8,7 +8,7 @@ Figure 3 specifies the following choices for a seed $s$, using a pseudorandom ge
 
 - For $u=2^m$ with $0\le m\le\lambda$, use the first $m$ bits of $s$ as the element number. For $m=0$ this selects the sole element.
 - For $u=2^m$ with $m>\lambda$, take the first $m$ bits of a generator output of length $m+\lambda$ on $s$.
-- Otherwise, interpret the generator output on $s$ as an integer and use its residue modulo $u$ as the element number.
+- Otherwise, take a generator $\{0,1\}^\lambda\to\{0,1\}^{\mu}$, interpret its output on $s$ as an integer and use its residue modulo $u$ as the element number. Figure 3 does not fix the output width $\mu$; it is a parameter of the conversion.
 
 ## Depends on
 

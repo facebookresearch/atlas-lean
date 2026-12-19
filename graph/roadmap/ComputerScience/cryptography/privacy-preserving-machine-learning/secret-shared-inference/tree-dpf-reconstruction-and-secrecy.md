@@ -17,7 +17,7 @@ For $\alpha\in\{0,1\}^n$ and $\beta\in\mathbb G$, write $(K_0,K_1)$ for the gene
     \mathrm{Eval}^{\bullet}(0,K_0,x)+\mathrm{Eval}^{\bullet}(1,K_1,x)=f_{\alpha,\beta}(x).
     $$
 
-- **Secrecy.** Under the security assumption above, for each $b\in\{0,1\}$ there is a probabilistic polynomial-time simulator given only $1^\lambda$ and the leakage $(1^n,\mathbb G)$. For every sequence of polynomial-size point function descriptions, its output and $K_b$ are computationally indistinguishable against nonuniform distinguishers. In particular $n$ and $\log_2|\mathbb G|$ are polynomially bounded in $\lambda$.
+- **Secrecy.** Under the security assumption above, for each $b\in\{0,1\}$ there is a probabilistic polynomial-time simulator given only $1^\lambda$ and the leakage $(1^n,\mathbb G)$. For every sequence of polynomial-size point function descriptions, its output and $K_b$ are computationally indistinguishable against nonuniform distinguishers. In particular $n$ and $\log_2|\mathbb G|$ are polynomially bounded in $\lambda$. As in §2, pp. 4–5, the group is given by the orders of its cyclic factors in binary, and one simulator serves all such encodings.
 
 ## Depends on
 
@@ -46,6 +46,7 @@ For $\alpha\in\{0,1\}^n$ and $\beta\in\mathbb G$, write $(K_0,K_1)$ for the gene
 - Starting from $H_n$ of the tree hybrids, keep the visible leaf label determined by the root and the first $n$ words, and replace only the conversion of the hidden fresh seed by a uniform group element.
 - Establish Claim 3.8's advantage bound $<\varepsilon_{\mathrm{Convert}}$ for time $T'\le T-p'(\lambda)$ with polynomial overhead $p'$ under the corresponding strict bound for conversion at budget $T$.
 - Combine the tree steps and this last step to obtain efficient single-key simulation via Claim 3.6's endpoint: an independent uniform root seed, $n$ independent uniform words of $\lambda+2$ bits and an independent uniform group element.
+- Keep this endpoint, a comparison distribution with an exact uniform group element, separate from the simulator. A fair-bit machine with a worst-case polynomial time bound cannot sample an exact uniform element when $|\mathbb G|$ is not a power of two. State the machine model and justify the sampling step in it, either with an output within negligible statistical distance of the endpoint or with a running-time tail as in [Efficient exact sampler on a polynomial input envelope](../../security-games/fair-bit-sampling-with-a-running-time-tail/efficient.md), uniformly over the encodings above.
 - Separately justify a conversion meeting both the pseudorandomness assumption and the call budget in [Key length and generator calls for the two-party tree DPF](tree-dpf-cost.md), including sufficient stretch for negligible reduction bias when the group order is not a power of two.
 
 ## Sources

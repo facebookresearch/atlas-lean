@@ -10,14 +10,14 @@ For $0\le h\le n$, let $H_h$ be the distribution of a single key formed as follo
 
 Thus $H_0$ is the honest marginal. In $H_n$ only the group correction remains to be computed after the fresh seed is drawn.
 
-There is a polynomial $p$ such that, for each $1\le j\le n$ and each nonuniform distinguisher $A$ taking time $T'$, there is a nonuniform distinguisher $B$ taking time at most $T'+p(\lambda)$ with
+Fix polynomials bounding $n$ and the bit length of the encoding of $\mathbb G$ (the orders of its cyclic factors in binary) in terms of $\lambda$. There is a polynomial $p$, depending only on these bounds and on the running times of $G$, $C$ and the group operations, such that, for each $1\le j\le n$ and each nonuniform distinguisher $A$ taking time $T'$, there is a randomized nonuniform distinguisher $B$ taking time at most $T'+p(\lambda)$ with
 
 $$
 \mathrm{Adv}_A(H_{j-1},H_j)
 =\mathrm{Adv}_B(G(U_\lambda),U_{2(\lambda+1)}).
 $$
 
-Here $U_r$ is uniform on $r$ bits and advantage is the absolute difference of acceptance probabilities given $1^\lambda$ and one sample. The reduction may hardwire $(j,b,\alpha,\beta)$. With a generator advantage bound $\varepsilon_{\mathrm{PRG}}$ at budget $T$, the same bound holds for each adjacent pair at $T'\le T-p(\lambda)$: a strict bound gives a strict bound, and a non-strict bound gives a non-strict one.
+Here $U_r$ is uniform on $r$ bits and advantage is the absolute difference of acceptance probabilities given $1^\lambda$ and one sample, taken also over the coins of $B$. The reduction may hardwire $(j,b,\alpha,\beta)$. The equality is for this randomized $B$. For a generator advantage bound $\varepsilon_{\mathrm{PRG}}$ stated for deterministic circuits of size $T$, fixing the coins of $B$ to a value at which its advantage is at least the average gives a deterministic circuit of size at most $T'+p(\lambda)$, so $\mathrm{Adv}_A(H_{j-1},H_j)\le\varepsilon_{\mathrm{PRG}}$ for each adjacent pair at $T'\le T-p(\lambda)$, and $<\varepsilon_{\mathrm{PRG}}$ under a strict bound.
 
 ## Depends on
 
@@ -33,6 +33,8 @@ Here $U_r$ is uniform on $r$ bits and advantage is the absolute difference of ac
 ## Proof depends on
 
 - [Group one-time pad ciphertexts are uniform](../../symmetric-key/one-time-pad-over-a-finite-group/group-otp-ciphertext-dist-eq-uniform.md)
+- [The group one-time pad is perfectly secret](../../symmetric-key/one-time-pad-over-a-finite-group/group-otp-perfectly-secret.md)
+- [Coin fixing: some fixed coins achieve at least the average success](../../security-games/probabilistic-oracle-programs/coin-fixing-lemma.md)
 
 ## Sources
 

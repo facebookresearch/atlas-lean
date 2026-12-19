@@ -15,7 +15,7 @@ $$
 q=\left\lceil\frac{\log_2 u}{\lambda+2}\right\rceil,
 $$
 
-when one conversion uses at most $q$ invocations of $G$. For the one-element group the final word takes zero bits and $q=0$.
+when one conversion uses at most $q$ invocations of $G$. These totals are conditional on that call count and say nothing about the security of the conversion, which is the separate requirement of [Converting a tree DPF seed to a group element](tree-dpf-group-conversion.md); in particular they do not depend on the conversion width $\mu$ there beyond the assumed call count. For the one-element group the final word takes zero bits and $q=0$.
 
 ## Depends on
 
