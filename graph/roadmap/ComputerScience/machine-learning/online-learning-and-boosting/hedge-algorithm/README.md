@@ -36,6 +36,17 @@
 - [Regret of Hedge for losses in the unit interval](regret-le.md)
 - [The $\sqrt{T}$ regret bound of Hedge](regret-le-two-sqrt.md)
 
+## Tracking the best expert
+
+Herbster and Warmuth's Fixed-share algorithm follows each Hedge update by a share update, in which every expert gives
+away the same fraction $\alpha$ of its weight, split evenly among the others; its loss then stays close to that of any sequence of experts
+that switches only a few times.
+
+- [$(c, \eta)$-realizable loss and prediction function](c-eta-realizable-loss-and-prediction-function.md)
+- [$k$-partitions of a trial sequence and their loss](k-partition-of-a-trial-sequence.md)
+- [The Fixed-share algorithm](fixed-share-algorithm.md)
+- [Loss bound of the Fixed-share algorithm against the best $k$-partition](fixed-share-loss-bound.md)
+
 ## Related topics
 
 - [No-regret dynamics](../../../../GameTheory/noncooperative-games/no-regret-dynamics/README.md): when every player of a game runs a no-regret algorithm such as Hedge, play approaches the coarse correlated equilibria, and smoothness bounds the average social cost.
