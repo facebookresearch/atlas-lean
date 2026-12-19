@@ -17,8 +17,7 @@ Compare two complex polynomials by taking their resultants against $X^m-1$ for e
 
 ## Related results
 
-- [Evaluation at the roots of a split polynomial computes the resultant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md) is the general root-product formula used in computing individual terms.
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md) is ordinary reversal, without conjugation.
+- [Evaluation at the roots of a split polynomial computes the resultant](../resultant-as-a-product-of-evaluations.md) is the general root-product formula used in computing individual terms.
 - [Monic rational polynomials determined by resultant magnitudes](../monic-polynomials-determined-by-resultant-magnit/eq-of-forall-abs-resultant-x-pow-add-c-l.md) uses inequalities for absolute resultants against $X^n+c$ over an unbounded set of shifts, rather than equality at the one shift $-1$.
 
 ## Sources

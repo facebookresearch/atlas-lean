@@ -4,7 +4,7 @@ Suppose $f,g\in\mathbb C[X]$ are nonzero, neither has a root of unity as a zero,
 
 $$\alpha_i=\beta_i\quad(1\le i\le s),\qquad \alpha_i=\beta_i^{-1}\quad(s<i\le d).$$
 
-In this matching the number $d-s$ of selected indices is congruent to $\ell_2-\ell_1$ modulo $2$, and
+In this matching the number $d-s$ of inverted indices, those with $\alpha_i=\beta_i^{-1}$, is congruent to $\ell_2-\ell_1$ modulo $2$, and
 
 $$\frac{a}{b}=\prod_{i=s+1}^d\beta_i.$$
 
@@ -13,8 +13,6 @@ Here $d$ counts only the nonzero roots, not the total degree of either polynomia
 ## Depends on
 
 - [The cyclic resultant sequence of a polynomial](cyclic-sequence.md)
-- [Reading cyclic resultants from the roots](root-product.md)
-- [How a zero root changes every cyclic resultant](zero-roots.md)
 
 ## Proof depends on
 

@@ -7,7 +7,6 @@ There is no monic hypothesis. Equality with the ordinary reversal is required of
 ## Depends on
 
 - [The cyclic resultant sequence of a polynomial](cyclic-sequence.md)
-- [Reading cyclic resultants from the roots](root-product.md)
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 
 ## Proof depends on
@@ -21,8 +20,6 @@ Apply Hillar’s reversal comparison and use the nonzero first resultant to excl
 
 ## Related results
 
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md)
-- [Reversal of a product with nonvanishing leading product](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/reversal-of-a-product.md)
 - [Monic rational polynomials determined by resultant magnitudes](../monic-polynomials-determined-by-resultant-magnit/eq-of-forall-abs-resultant-x-pow-add-c-l.md)
 
 ## Sources

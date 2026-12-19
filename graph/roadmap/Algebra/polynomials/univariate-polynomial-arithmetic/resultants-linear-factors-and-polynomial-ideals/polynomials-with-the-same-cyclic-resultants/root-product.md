@@ -12,15 +12,7 @@ In particular, every term of the cyclic resultant sequence is nonzero exactly wh
 
 ## Proof depends on
 
-The proof uses the ordinary evaluation-at-roots formula for the resultant, with the roots counted with multiplicity.
-
-## Expansion
-
-Use the resultant evaluation formula on $X^m-1$ with the root multiset and leading coefficient of Hillar, (3.2), p. 10.
-
-## Related results
-
-- [Evaluation at the roots of a split polynomial computes the resultant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
+- [Evaluation at the roots of a split polynomial computes the resultant](../resultant-as-a-product-of-evaluations.md)
 
 ## Sources
 

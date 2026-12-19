@@ -13,7 +13,6 @@ Here $\operatorname{rev}(u)(X)=X^{\deg u}u(X^{-1})$ is ordinary coefficient reve
 ## Depends on
 
 - [The cyclic resultant sequence of a polynomial](cyclic-sequence.md)
-- [Reading cyclic resultants from the roots](root-product.md)
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
 
 ## Proof depends on
@@ -25,10 +24,6 @@ Here $\operatorname{rev}(u)(X)=X^{\deg u}u(X^{-1})$ is ordinary coefficient reve
 ## Expansion
 
 Formalize the assembly of the reversed factor and the converse product computation in Hillar’s proof of Theorem 1.1, p. 13.
-
-## Related results
-
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md)
 
 ## Sources
 

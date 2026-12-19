@@ -10,19 +10,15 @@ This formula uses the power of the normalized companion matrix and retains the f
 
 - [The cyclic resultant sequence of a polynomial](cyclic-sequence.md)
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-- [Characteristic polynomial of an operator](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 
 ## Proof depends on
 
 - [Reading cyclic resultants from the roots](root-product.md)
-
-## Expansion
-
-Identify the eigenvalues with algebraic multiplicity in the companion determinant of Hillar, §3, pp. 9–10, (3.1)–(3.2).
+- [Characteristic polynomial of an operator](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 
 ## Related results
 
-- [Evaluation at the roots of a split polynomial computes the resultant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
+- [Evaluation at the roots of a split polynomial computes the resultant](../resultant-as-a-product-of-evaluations.md)
 
 ## Sources
 
