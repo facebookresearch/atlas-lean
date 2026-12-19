@@ -1,6 +1,5 @@
 # Gallai-Edmonds Structure and Blossoms
 
-- [Approximate maximum weight matchings in general graphs](approximate-maximum-weight-matching.md)
 - [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
 - [Hopcroft–Karp phase bound in finite general graphs](phase-bound-shortest-augmenting-paths.md)
 - [Alternating forests, flowers and blossoms of a matching](alternating-forests-and-blossoms.md)
@@ -20,7 +19,7 @@
 - [Tutte Deficiency](tutte-deficiency.md)
 - [Tutte deficiency properties](tutte-deficiency-properties.md)
 - [Matching Weight](matching-weight.md)
-- [Is Approximate Maximum Weight Matching](is-approximate-maximum-weight-matching.md)
+- [Is Approximate Maximum Weight Matching](approximate-maximum-weight-matching.md)
 - [Is Approximate Maximum Matching](is-approximate-maximum-matching.md)
 - [Bounded integer weights and exactness of sufficiently accurate approximations](integer-weight-approximation-is-optimal.md)
 - [Is Shortest Augmenting Walk](is-shortest-augmenting-walk.md)

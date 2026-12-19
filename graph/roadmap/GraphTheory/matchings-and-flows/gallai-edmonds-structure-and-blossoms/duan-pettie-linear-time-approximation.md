@@ -14,7 +14,8 @@ The algorithm is a scaling primal-dual method for Edmonds' linear program with o
 
 ## Depends on
 
-- [Approximate maximum weight matchings in general graphs](approximate-maximum-weight-matching.md)
+- [Is Approximate Maximum Weight Matching](approximate-maximum-weight-matching.md)
+- [Matching Weight](matching-weight.md)
 
 ## Proof depends on
 
