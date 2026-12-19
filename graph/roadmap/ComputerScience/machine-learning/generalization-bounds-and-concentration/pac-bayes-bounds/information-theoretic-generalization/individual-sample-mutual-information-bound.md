@@ -21,12 +21,12 @@ so the ISMI bound is always at least as tight as the Xu–Raginsky bound and can
 ## Depends on
 
 - [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
+- [Joint law of a sample and a learned hypothesis](sample-hypothesis-law.md)
+- [Law of the learned hypothesis](hypothesis-law.md)
 - [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
 
 ## Proof depends on
 
-- [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
 - [Information-theoretic decoupling lemma via Donsker–Varadhan](decoupling-lemma-via-donsker-varadhan.md)
 - [Xu–Raginsky mutual-information generalization bound](xu-raginsky-mutual-information-generalization-bound.md)
 
