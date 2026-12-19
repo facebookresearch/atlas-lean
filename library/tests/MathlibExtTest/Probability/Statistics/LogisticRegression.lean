@@ -105,7 +105,6 @@ example {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
     (hmin : ∀ b : EuclideanSpace ℝ (Fin m),
       logisticNLL X y βstar.ofLp ≤ logisticNLL X y b.ofLp)
     {η : ℝ}
-    (hL : 0 < ‖(Matrix.toEuclideanLin X).toContinuousLinearMap‖ ^ 2 / 4)
     (hη : η ∈ Set.Ioc 0
       (1 / (‖(Matrix.toEuclideanLin X).toContinuousLinearMap‖ ^ 2 / 4)))
     {βseq : ℕ → EuclideanSpace ℝ (Fin m)}
@@ -114,7 +113,7 @@ example {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin n → ℝ)
         (βseq k)) (k : ℕ) (hk : 0 < k) :
     logisticNLL X y (βseq k).ofLp - logisticNLL X y βstar.ofLp ≤
       ‖βseq 0 - βstar‖ ^ 2 / (2 * η * (k : ℝ)) :=
-  gd_logisticNLL_rate X y hmin hL hη hβseq k hk
+  gd_logisticNLL_rate X y hmin hη hβseq k hk
 
 
 -- Different signed margins for the two labels; the same ray drives both losses to zero.
