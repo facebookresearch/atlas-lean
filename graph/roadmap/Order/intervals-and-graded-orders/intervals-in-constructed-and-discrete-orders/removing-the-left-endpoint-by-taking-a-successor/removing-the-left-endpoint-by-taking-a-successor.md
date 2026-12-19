@@ -1,6 +1,6 @@
 # Removing the left endpoint by taking a successor
 
-In a linear order with successors, the set interval from the successor of $a$ inclusive to $b$ exclusive is the open interval from $a$ to $b$.
+Let $a$ and $b$ be elements of a linear order with successors. Then $[\operatorname{succ}(a),b)=(a,b)$.
 
 ## Sources
 
