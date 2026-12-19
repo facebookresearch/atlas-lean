@@ -12,14 +12,6 @@ $$K_*^M(F) = T_{\mathbb{Z}}(F^\times) / R = \bigoplus_{n \ge 0} K_n^M(F),$$
 
 whose degree-$n$ component $K_n^M(F)$ is the **$n$-th Milnor $K$-group** of $F$. Thus $K_0^M(F) = \mathbb{Z}$ and $K_1^M(F) \cong F^\times$. The image of $a_1 \otimes \cdots \otimes a_n$ in $K_n^M(F)$ is called a **Milnor symbol** and denoted $\{a_1, \dots, a_n\}$; it is multilinear in each slot (multiplicative-to-additive: $\{a_1 a_1', a_2, \dots\} = \{a_1, a_2, \dots\} + \{a_1', a_2, \dots\}$) and satisfies the Steinberg relation $\{a, 1 - a\} = 0$ for every $a \in F \setminus \{0, 1\}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - John Milnor, *Algebraic $K$-theory and quadratic forms*, Inventiones Mathematicae 9 (1970), 318–344 ([doi:10.1007/BF01425486](https://doi.org/10.1007/BF01425486)), Section 1, pp. 319–320.
