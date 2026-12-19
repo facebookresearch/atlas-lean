@@ -11,12 +11,12 @@ Here isomorphism means that the bounded linear map is bijective and has a bounde
 ## Depends on
 
 - [Periodic pendulum forcing map](periodic-pendulum-forcing-map.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 
 - [Nonresonant forced oscillator](../../../ordinary-differential-equations/exists-unique-periodic-solution-and-is-b.md): this is the nonresonant direction after changing the period to $2\pi$; it does not assert the resonant obstruction.
-- [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
+- [Bounded inverse theorem](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md)
 - [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): at $m=k=A=1$, cosine is a nonzero homogeneous solution.
 
 ## Expansion
