@@ -2,9 +2,15 @@
 
 For an embedded smooth surface in oriented three-space the tangent projector is globally smooth, whether or not the surface admits a unit normal field. The local unit normals can be signed to agree on overlaps exactly when the surface is orientable. In particular a complementary side supplies the choice for a nonempty connected properly embedded surface without boundary.
 
+## Proof depends on
+
+- [Tangent projection for a surface given by one regular equation](regular-system-tangent-projector.md)
+
 ## Expansion
 
+
 - With $A=DX$ of rank two, $P=A(A^TA)^{-1}A^T$ projects orthogonally onto the column plane. On a regular scalar level with derivative row $B$, the same operator is $I-B^T(BB^T)^{-1}B$. These expressions agree across charts and give a smooth global projector even in the absence of a global unit normal.
+  See [Tangent projection for a surface given by one regular equation](regular-system-tangent-projector.md) for the scalar-level calculation; chart compatibility, surjectivity of the normal-line map, and the global orientation and separation arguments are separate steps.
 - If $\nu$ is either local unit normal, $I-P=\nu\nu^T$; on the unit sphere this is $pp^T$ at $p$. More generally, for a nonempty compact smooth embedded hypersurface $M^n\subset\mathbb R^{n+1}$ without boundary, the map $x\mapsto(T_xM)^\perp$ to $\mathbb{RP}^n$ is smooth and onto. Local smooth unit normals represent the same projective point wherever they differ by sign. For each unit vector $v$, the height $x\mapsto v\cdot x$ attains a maximum on $M$; at any maximiser the normal line is $\mathbb R v$. For $n=2$ this gives every unoriented direction in three-space, without choosing a global unit normal.
 - Under a chart transition $\phi$ the cross-product unit normal for $X\circ\phi$ differs from the one for $X$ at the corresponding point by $\operatorname{sgn}(\det D\phi)$. In oriented three-space, the surface admits an atlas with positive transition determinants exactly when the chart normals can be signed to glue to a global smooth unit normal.
 - Given one global choice, all others are obtained by multiplying it by a sign constant on each connected component. A nonempty connected orientable surface has exactly two choices; a disconnected one has independent choices on its components if all are orientable.

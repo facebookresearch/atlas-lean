@@ -15,3 +15,4 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Reading lengths from a pair of parameters](length-in-parameters.md)
 - [Unsigned area on one patch and across charts](unsigned-area.md)
 - [Fundamental forms, Theorema Egregium, and Gauss–Bonnet](fundamental-forms-and-gauss-bonnet/README.md)
+- [Tangent projection for a surface given by one regular equation](regular-system-tangent-projector.md)
