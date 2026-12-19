@@ -181,13 +181,12 @@ private theorem fill (a : ℝ) (ha : a ∈ Icc (1 / 3 : ℝ) 1) :
   refine ⟨⟨by positivity, (div_le_iff₀ hp).mpr (by linarith [ha.1])⟩, ?_⟩
   field_simp
 
-/-- **Unique equilibrium completion of two adjacent positive pollution weights.**
+/-- **Unique equilibrium completion of two adjacent pollution weights in $[1/3,1]$.**
 In the four-position cyclic game, purifying costs one and polluting costs three only in a
 polluting triple centered at oneself. Prescribe pollution probabilities $a,b\in[1/3,1]$ at
-adjacent positions zero and one. There is exactly one independent Nash profile with those
-weights, with the remaining probabilities $(1/3)/a$ and $(1/3)/b$ at two and three. The two
-parameters vary independently and may equal the endpoints. This is an equilibrium of arbitrary
-mixed actions, not just of deviations preserving the two opposite-pair products.
+adjacent positions zero and one. Then there is exactly one independent mixed Nash profile
+(against all mixed unilateral deviations) whose pollution probabilities at positions zero and
+one are $a$ and $b$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Example 4.3.9, p. 85, specifies the cyclic game and notes rotational
@@ -257,13 +256,13 @@ private theorem pair_bounds {a c : ℝ} (ha : a ∈ Icc (0 : ℝ) 1) (hc : c ∈
       rcases mul_eq_zero.mp hz with h₁ | h₂ <;> grind
     · rintro (rfl | rfl) <;> linarith
 
-/-- **Sharp expected pollution counts on the opposite-pair equilibrium family.**
+/-- **Expected pollution counts on the opposite-pair product family.**
 In the four-firm location-sensitive game, suppose the two pairs of opposite pollution
 probabilities each have product $1/3$. Each firm then receives expected payoff $-1$. The
 expected number polluting, summed from the four marginal probabilities, lies between
 $4\sqrt{1/3}$ and $8/3$. Equality below requires and suffices that the two weights within
 each opposite pair coincide. Equality above requires and suffices that each opposite pair
-contains a firm polluting for certain. The alternating pure equilibria are not in this family.
+contains a firm polluting for certain.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Example 4.3.9, p. 85, gives the four-firm local interaction. The bounds,
