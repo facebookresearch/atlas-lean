@@ -12,10 +12,7 @@ Let $G \subseteq \mathbb{C}$ be a region, that is, an open and connected set, an
 
 - [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 - [Complex differentiability implies the Cauchy–Riemann equations](cauchy-riemann-equations-at-a-point.md)
-
-## Expansion
-
-Attach the finite horizontal-and-vertical segment chain in a plane region from Beck et al., Theorem 1.4.16 (§1.4, p. 15).
+- [Finite chains of axis-parallel segments in a plane region](axis-parallel-segment-chains-in-plane-regions.md)
 
 ## Related topics
 
