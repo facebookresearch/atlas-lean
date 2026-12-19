@@ -12,6 +12,7 @@
 
 - [Jacobian matrix of a regular function](jacobian.md)
 - [Composition of regular functions](comp.md)
+- [Chebyshev orbits over finite fields](chebyshev-orbits-over-finite-fields/README.md)
 - [The identity is a left unit for composition](id-comp.md)
 - [The identity is a right unit for composition](comp-id.md)
 - [Associativity of composition of regular functions](comp-assoc.md)
