@@ -24,6 +24,15 @@ All four integrals are absolutely convergent, including at zero frequency.
 - [Circle integrals of functions with simple poles](circle-integral-eq-sum-residue-of-simple.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 
+## Expansion
+
+A good expansion links:
+
+- the Fourier transform of $1/(x^2+a^2)$ for $a>0$ in this normalization (Ivrii, Appendix 5.2.B, Example 5.2.B.1, pp. 193–194);
+- the partial-fraction identity $R_{a,b}(x)=\big((x^2+a^2)^{-1}-(x^2+b^2)^{-1}\big)/(b^2-a^2)$ for $a\ne b$;
+- the residue of $h(z)/(z-z_0)$ at $z_0$ for $h$ holomorphic near $z_0$;
+- the vanishing, as $r\to\infty$, of the integral of $e^{-ikz}g(z)$ over the lower half-circle of radius $r$, for $k>0$ and $|g(z)|=O(|z|^{-2})$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=207), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), problems to §§5.1–5.2, Problem 6(b,c,d,f), printed p. 197, for the four functions; Appendix 5.2.B, Example 5.2.B.1, pp. 193–194, for the normalization of the Fourier transform.
