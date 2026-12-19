@@ -31175,3 +31175,4 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/type-systems-and-lambda-calculi/term-to-labeled-derivation.md"}], "id": "af_66624456c6f314608bf79e83", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/type-systems-and-lambda-calculi/labeled-translations-are-inverse.md"}], "id": "af_5195683cb019c7776cd4715f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/type-systems-and-lambda-calculi/implication-detours-and-beta.md"}], "id": "af_b2007d5022d89d99b601885e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/cryptography/public-key/advanced-encryption-and-pairings/pairing-computation/miller-updates-at-infinity.md"}], "id": "af_1054e3b266fe62bae5990dac", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
