@@ -31,16 +31,16 @@ $$
 
 ## Depends on
 
-- [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
 
 ## Proof depends on
 
 - [Computational adequacy for PCF with the parallel conditional](parallel-pcf-adequacy.md)
-- [Finite elements are definable in PCF with the parallel conditional](finite-elements-are-definable-with-parallel.md)
+- [Finite elements are definable in PCF with the parallel conditional](../finite-elements-are-definable-with-parallel.md)
 
 ## Background
 
-- [The Scott model of PCF is not fully abstract](the-scott-model-of-pcf-is-not-fully-abstract.md)
+- [The Scott model of PCF is not fully abstract](../the-scott-model-of-pcf-is-not-fully-abstract.md)
 
 ## Sources
 

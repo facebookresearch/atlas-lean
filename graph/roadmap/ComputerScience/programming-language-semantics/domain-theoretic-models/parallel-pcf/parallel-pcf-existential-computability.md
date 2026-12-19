@@ -18,8 +18,8 @@ Every term of $\mathcal{L}_{PA+\exists}$ is computable, including the constant $
 
 ## Depends on
 
-- [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
-- [Plotkin's definability theorem](plotkin-s-definability-theorem.md)
+- [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
+- [Plotkin's definability theorem](../plotkin-s-definability-theorem.md)
 
 ## Sources
 

@@ -1,9 +1,7 @@
 # Full abstraction of PCF with the parallel conditional and the existential
 
 Let $\mathcal{L}_{PA+\exists}$ be Plotkin's PCF with both the parallel conditional and the
-continuous existential $\exists : (\iota \to o) \to o$. Reduction is Church–Rosser: any two
-terms obtained from the same term by zero or more reductions can each reduce in zero or
-more steps to a common term.
+continuous existential $\exists : (\iota \to o) \to o$.
 
 For terms $M$ and $N$ of the same type, possibly open, write $M \sqsubseteq_{PA+\exists} N$
 when the following holds for every context $C$ of the extended language making $C[M]$ and
@@ -35,12 +33,19 @@ $$
 
 ## Proof depends on
 
-- [Computational adequacy for PCF with the parallel conditional and the existential](parallel-pcf-existential-adequacy.md)
-- [Finite elements are definable in PCF with the parallel conditional and the existential](parallel-pcf-existential-finite-elements.md)
+- [Computational adequacy for PCF with the parallel conditional and the existential](parallel-pcf/parallel-pcf-existential-adequacy.md)
+- [Finite elements are definable in PCF with the parallel conditional and the existential](parallel-pcf/parallel-pcf-existential-finite-elements.md)
+
+## Remarks
+
+The source's claims beyond the statement above. Plotkin (§5, p. 254) also states the
+Church–Rosser property for reduction of $\mathcal{L}_{PA+\exists}$ terms of type $o$: if
+such a term reduces in zero or more steps to each of two terms, both can reduce in zero or
+more steps to a common term.
 
 ## Related results
 
-- [Full abstraction of PCF with the parallel conditional](parallel-pcf-full-abstraction.md)
+- [Full abstraction of PCF with the parallel conditional](parallel-pcf/parallel-pcf-full-abstraction.md)
 
 ## Sources
 

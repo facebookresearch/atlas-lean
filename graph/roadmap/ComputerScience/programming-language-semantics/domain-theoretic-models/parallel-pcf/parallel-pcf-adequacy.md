@@ -19,7 +19,7 @@ $\mathit{ff}$ and $k_n$ are respectively the two corresponding truth values and 
 
 ## Depends on
 
-- [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ $\mathit{ff}$ and $k_n$ are respectively the two corresponding truth values and 
 
 ## Background
 
-- [Computational adequacy for PCF](../pcf-and-computational-adequacy/adequacy.md)
+- [Computational adequacy for PCF](../../pcf-and-computational-adequacy/adequacy.md)
 
 ## Sources
 

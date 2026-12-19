@@ -18,8 +18,8 @@ $$
 
 ## Depends on
 
-- [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
-- [Plotkin's definability theorem](plotkin-s-definability-theorem.md)
+- [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
+- [Plotkin's definability theorem](../plotkin-s-definability-theorem.md)
 
 ## Proof depends on
 
