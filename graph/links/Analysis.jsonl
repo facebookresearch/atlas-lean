@@ -11544,6 +11544,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/torque-free-rigid-body-motion/README.md"}], "id": "af_7c0a984c96d9c350a487b087"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/kepler-s-equation/README.md"}], "id": "af_8cde93a2c7172bdd7fd2f5ee"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/lambert-s-problem/README.md"}], "id": "af_2e810d502ce0a8be6eb056bc"}
+{"subject": [{"type": "generic", "uri": "../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/recovering-a-potential-well-from-period-and-mean-position.md"}], "id": "af_e57c8afc8c0a37ad5432ed47", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/heat-exchangers-with-variable-properties/README.md"}], "id": "af_ccdee62990374ec659145fc6"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/ordinary-differential-equations/mechanical-and-engineering-models/rocket-ascent-losses/README.md"}], "id": "af_1a22556fd6c6de9494912cda"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/control-theory/optimal-robust-and-adaptive-control/minimum-fuel-space-trajectories/README.md"}], "id": "af_127bcbf48692a6b9846e7901"}
