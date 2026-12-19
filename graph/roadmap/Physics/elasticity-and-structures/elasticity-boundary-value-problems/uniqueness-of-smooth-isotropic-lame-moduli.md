@@ -14,9 +14,14 @@ This is the statement that, if the two full pairings $\Lambda_{\lambda_j,\mu_j}$
 
 Imanuvilov, Uhlmann and Yamamoto (2012, introduction) recalled that, for the three-dimensional case, Nakamura and Uhlmann, and independently Eskin and Ralston, "proved uniqueness for both Lamé coefficients provided that $\mu$ is close to a positive constant"; their own three-dimensional uniqueness result, from partial Cauchy data, also assumes that $\mu$ is a priori close to a constant (abstract). The statement here makes no such assumption. A proof of the statement here has been claimed in an OpenAI preprint, "Global Uniqueness for the Smooth Isotropic Elasticity Inverse Problem" (24 September 2026).
 
+## Proof depends on
+
+- [Classical full Cauchy data for the isotropic Lamé system](classical-full-cauchy-data-for-the-isotropic-lame-system.md)
+- [Boundary traction reciprocity for the isotropic Lamé system](lame-boundary-traction-reciprocity.md)
+
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: the boundary reduction and physical transfer (Section 2); the augmented system and its analytic estimates (Section 3); physical solutions realizing local transport frames (Section 4); the matching of the leading transports (Section 5); the recovery of the coefficients and its finite-type uniqueness lemma (Section 6).
+The classical boundary setup consists of [full displacement–traction data](classical-full-cauchy-data-for-the-isotropic-lame-system.md) and [traction reciprocity](lame-boundary-traction-reciprocity.md). Establish the transfer from the quotient pairing to the classical data and complete the boundary reduction (Section 2 of the cited preprint). Add the augmented system and its analytic estimates (Section 3), physical solutions realizing local transport frames (Section 4), matching of the leading transports (Section 5), and coefficient recovery with its finite-type uniqueness lemma (Section 6).
 
 ## Sources
 
