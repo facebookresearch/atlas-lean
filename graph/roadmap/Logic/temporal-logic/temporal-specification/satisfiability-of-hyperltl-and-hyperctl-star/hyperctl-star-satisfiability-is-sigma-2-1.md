@@ -9,6 +9,7 @@ Here $\Sigma^2_1$ is the class of sets $\{x \in \mathbb N \mid \exists F_0 \cdot
 ## Depends on
 
 - [HyperCTL*](../hyperctl-star.md)
+- [The class Σ²₁ of existential third-order arithmetic](existential-third-order-arithmetic-sigma-2-1.md)
 
 ## Proof depends on
 
