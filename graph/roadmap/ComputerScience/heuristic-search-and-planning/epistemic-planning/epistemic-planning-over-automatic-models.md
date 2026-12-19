@@ -11,7 +11,7 @@ When the initial state may be an infinite S5 model given by an automatic present
 
 ## Proof depends on
 
-- [Rule 110 is computationally universal](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/rule-110-is-computationally-universal.md)
+- [Rule 110 is universal with periodic-background inputs](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/rule-110-periodic-background-universality.md)
 
 ## Expansion
 
