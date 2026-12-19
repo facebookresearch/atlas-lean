@@ -23,6 +23,8 @@ $$E[T_{m,m}] = \int_0^\infty \exp\Bigl(-\binom m2 R(t)\Bigr)\, dt$$
 3. When $E[T_{m,m}] < \infty$, the identity with the [expected time to the first coalescence](first-coal-mean.md) and its [survival-integral form](first-coal-mean-eq-integral.md).
 4. Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
 
+- Prove that $c_m(\eta)=\int_{(0,\infty)}\exp\bigl(-\binom m2R_\eta(s)\bigr)\,ds$ for every real function $\eta$ and every natural number $m$, with the convention that a non-integrable integrand has integral $0$ ([Survival-integral form of the first-coalescence quantity $c_m$](first-coal-mean-eq-integral.md)).
+
 ## Sources
 
 - Original result: A. Polanski and M. Kimmel, New explicit expressions for relative frequencies of single-nucleotide polymorphisms with application to statistical inference on population growth, Genetics 165 (2003), 427–436. <https://doi.org/10.1093/genetics/165.1.427> The formula follows Bhaskar and Song (2014), eq. (3).
