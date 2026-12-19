@@ -1,0 +1,13 @@
+# Converse-theorem reduction for Galois-to-automorphic existence
+
+**Theorem (inductive existence step, Lafforgue, §2.1, p. 388).** Let $X$ be a smooth projective geometrically connected curve over $\mathbb F_q$ with function field $F$ and adèle ring $\mathbb A_F$, let $\ell$ be a prime not dividing $q$, and fix an isomorphism $\overline{\mathbb Q}_\ell\simeq\mathbb C$. Let $r\ge 2$ and assume the global Langlands correspondence, with its local compatibility, for $\mathrm{GL}_m$ over $F$ for all $1\le m<r$. Let $\sigma$ be an irreducible continuous $r$-dimensional $\overline{\mathbb Q}_\ell$-representation of the absolute Galois group of $F$, defined over a finite extension of $\mathbb Q_\ell$, arising from a lisse sheaf on a nonempty open of $X$, and with determinant of finite order. Then there exists a cuspidal automorphic representation $\pi_\sigma$ of $\mathrm{GL}_r(\mathbb A_F)$ with finite-order central character such that at every closed point $v$ where $(\pi_\sigma)_v$ is unramified, $\sigma$ is unramified and the standard local factors satisfy $L_v(\sigma,T)=L_v(\pi_\sigma,T)$ under the chosen coefficient-field isomorphism. The Galois factor is $\det(I_r-T\sigma(\operatorname{Frob}_v^{\mathrm{geom}}))^{-1}$, where $\operatorname{Frob}_v^{\mathrm{geom}}$ is geometric Frobenius; the automorphic factor is the standard factor of the spherical local component.
+
+The Whittaker construction gives the candidate representation. In the converse-theorem test, a cuspidal twist $\pi'$ of smaller rank has a Galois correspondent $\sigma'$ by induction, so the twisted $L$-function is the Galois $L$-function of $\sigma\otimes\sigma'$. Grothendieck’s theory gives polynomiality and the functional equation from Poincaré duality on the curve. Laumon’s product formula gives the constant required in that functional equation. This step uses the correspondence in smaller ranks, not the construction of a Galois representation from a rank-$r$ cusp form.
+
+## Depends on
+
+- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the spherical parameters defining the standard unramified automorphic factor
+
+## Sources
+
+- L. Lafforgue, *Chtoucas de Drinfeld, Formule des Traces d’Arthur-Selberg et Correspondance de Langlands*, ICM 2002, vol. I, pp. 383–400, §§1.1–1.2, pp. 384–385 (Galois representations and local factors); §1.4, p. 387 (matching and local compatibility); §2.1, p. 388 (existence from the lower-rank correspondence, Whittaker models, converse theorem, and product formula) ([PDF](https://arxiv.org/pdf/math/0212399)).
