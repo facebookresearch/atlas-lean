@@ -46,18 +46,22 @@ private lemma outside (p : ℕ → ℝ≥0∞) (pn : ∑' i, p i = 1) (s : Finse
     apply ne_top_of_le_ne_top ENNReal.one_ne_top;rw [←pn];exact sum_le_tsum s
   exact ENNReal.eq_sub_of_add_eq fin total
 
-/-- **Optimal one-to-one binary compression has an exact dyadic tail sum.**
-Order a countable source by decreasing probability, numbering symbols from zero. Index binary
-strings first by length and then lexicographically, starting with the empty string. String
-$j$ has length $\lfloor\log_2(j+1)\rfloor$: its bits follow the leading one of $j+1$.
-The identity assignment minimizes the probability of exceeding each length cutoff among all
-injections into these strings. Its minimum expected length is the sum over $k\ge1$ of the
-source mass at ranks $i+1\ge2^k$. The identity holds even if the expectation is infinite;
-there is no prefix-free requirement.
+/-- **Ranked one-to-one binary compression has an exact dyadic tail sum.**
+Let $p_0\ge p_1\ge\cdots$ be a nonincreasing probability distribution on the natural numbers.
+Index binary strings first by length and then lexicographically, starting with the empty string,
+so that string $j$ has length $\lfloor\log_2(j+1)\rfloor$. Consider assignments $c$ of a string
+index to every symbol that are injective on all symbols, including symbols of probability zero;
+encoders that are injective only on the support of $p$ are not covered. For every such $c$ and
+every $k\ge0$, the probability that $c$ assigns a string longer than $k$ is at least the source
+mass at the ranks $i$ with $i+1\ge2^{k+1}$, which is the same probability for the identity
+assignment. The expected length of the identity assignment, a value in $[0,\infty]$, equals the
+sum over $k\ge0$ of these masses, and it is the least expected length among all such $c$. There
+is no prefix-free requirement.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part II, Exercise II.1, p. 265, asks for the dyadic series for optimal
-mean length. The proof gives the simultaneous tail converse for every injective assignment.
+of August 16, 2024, §10.1, Theorem 10.2 (not read; unverified), for the optimality of the ranked
+assignment at every length cutoff; Part II, Exercise II.1, p. 265, asks for the dyadic series for
+the optimal mean length.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem dyadic_lossless_length_tails (p : ℕ → ℝ≥0∞) (hp : Antitone p) (pn : ∑' i, p i = 1) :
     let len := fun j => Nat.log 2 (j+1)
