@@ -9,14 +9,14 @@ The proof has two independent parts: [MULTIVERSION SERIALIZABILITY belongs to NP
 ## Depends on
 
 - [Multiversion Serializability Dec](multiversion-serializability-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
 - [MULTIVERSION SERIALIZABILITY belongs to NP](multiversion-serializability-mem-np.md)
 - [SAT reduces to MULTIVERSION SERIALIZABILITY](sat-dec-poly-many-one-red-multiversion-s.md)
-- [Cook–Levin theorem](../../../../np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [Cook–Levin theorem](../../../np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
