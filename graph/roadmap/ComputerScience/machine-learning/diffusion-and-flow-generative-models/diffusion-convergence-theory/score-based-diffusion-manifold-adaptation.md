@@ -18,7 +18,7 @@ Let $\mathcal{M} \subset \mathbb{R}^d$ be a compact smooth submanifold of intrin
 - [Wasserstein distance of order $p$](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Early-stopped sampling guarantees for compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-sampling-for-compactly-supported-data.md)
+- [Early-stopped forward marginal of compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-ou-marginal-target.md)
 - [Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup](ou-forward-wasserstein-exponential-contraction.md)
 
 ## Proof depends on
@@ -27,7 +27,7 @@ Let $\mathcal{M} \subset \mathbb{R}^d$ be a compact smooth submanifold of intrin
 - [Triangle inequality for the Wasserstein distance](../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-triangle.md)
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
-- [Early-stopped sampling guarantees for compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-sampling-for-compactly-supported-data.md)
+- [Early-stopped forward marginal of compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-ou-marginal-target.md)
 - [Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup](ou-forward-wasserstein-exponential-contraction.md)
 - [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
 
