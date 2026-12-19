@@ -14,10 +14,11 @@ Let $D\subseteq\mathbb C^n$ be a domain with smooth boundary. If $F$ is continuo
 ## Proof depends on
 
 - [Identity theorem for holomorphic maps](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): on a small ball meeting only the zero boundary patch, extend the function by zero to the exterior. This is continuous and holomorphic wherever it is nonzero. After Radó gives holomorphy on the ball, the identity theorem applies there and then on the connected domain.
+- [Radó’s theorem in several complex variables](rado-theorem-in-several-complex-variables.md)
 
 ## Expansion
 
-Attach the several-variable Radó theorem used to make the zero continuation holomorphic in Proposition 3.2.11, p. 116.
+Radó’s theorem gives holomorphy of the continuous zero continuation in Lebl, §3.2, Proposition 3.2.11 and Figure 3.1 (p. 116). The remaining proof prerequisites are the one-variable Radó theorem and the passage from coordinate slices to joint holomorphy (Lebl, §2.4, Theorem 2.4.12 and Exercise 2.4.31, pp. 88–89).
 
 ## Sources
 
