@@ -12,8 +12,7 @@ Let $K$, $A$, $g$, $L$, $r$, $A_n(K)$ and $t_x$ be as for a
 
 ## Remarks
 
-The source's claims beyond the statement above. Pazuki: "note that any theta structure on
-$L^{\otimes r^2}$ induces a good choice of the $i_x$'s" (§2.3.1, p. 8).
+The source's claims beyond the statement above. Pazuki (§2.3.1, p. 8).
 
 ## Expansion
 

@@ -5,7 +5,7 @@
 - [Weierstrass Cubic to Poly coeff one](weierstrass-cubic-to-poly-coeff-one.md)
 - [Weierstrass Cubic to Poly coeff two](weierstrass-cubic-to-poly-coeff-two.md)
 - [Fin Succ Equiv polynomial](fin-succ-equiv-polynomial.md)
-- [Weierstrass Cubic to Poly monic](weierstrass-cubic-to-poly-monic.md)
+- [A cubic polynomial with leading coefficient one is monic](weierstrass-cubic-to-poly-monic.md)
 - [Weierstrass Cubic to Poly nat Degree](weierstrass-cubic-to-poly-nat-degree.md)
 - [Weierstrass Cubic is Eisenstein At](weierstrass-cubic-is-eisenstein-at.md)
 - [Irreducible weierstrass Cubic to Poly](irreducible-weierstrass-cubic-to-poly.md)
