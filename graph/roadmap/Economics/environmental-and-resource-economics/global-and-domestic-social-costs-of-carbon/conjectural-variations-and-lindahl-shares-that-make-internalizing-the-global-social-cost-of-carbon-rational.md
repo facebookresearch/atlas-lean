@@ -1,6 +1,6 @@
 # Conjectural variations that make internalizing the global social cost of carbon rational
 
-In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), write $A_{-i} = A - \alpha_i$.
+In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), with every $\alpha_i > 0$, write $A_{-i} = A - \alpha_i$.
 
 **Theorem.** Suppose country $i$ conjectures that the others' emissions respond to its own as $\tilde X_{-i} = \gamma_ix_i + \kappa_i$, with $\gamma_i \ge 0$. Its chosen emissions then satisfy $B_i'(x_i) = \alpha_i(1 + \gamma_i)$. It internalizes exactly the GSCC, so that $x_i = x_i^\ast$, if and only if $\gamma_i = A_{-i}/\alpha_i$. If this holds for every country, emissions are efficient.
 

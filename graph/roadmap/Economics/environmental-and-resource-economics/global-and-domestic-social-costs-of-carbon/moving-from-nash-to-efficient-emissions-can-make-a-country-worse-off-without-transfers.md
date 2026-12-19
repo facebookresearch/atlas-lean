@@ -1,6 +1,6 @@
 # Moving from Nash to efficient emissions can make a country worse off without transfers
 
-In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), let $v_i^\ast = B_i(x_i^\ast) - \alpha_iX^\ast$ and $\hat v_i = B_i(\hat x_i) - \alpha_i\hat X$ be country $i$'s net benefits at the efficient and the Nash emissions.
+In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), with $n \ge 2$ countries, every $\alpha_i > 0$, efficient emissions $x^\ast$ and a Nash equilibrium $\hat x$, let $v_i^\ast = B_i(x_i^\ast) - \alpha_iX^\ast$ and $\hat v_i = B_i(\hat x_i) - \alpha_i\hat X$ be country $i$'s net benefits at the efficient and the Nash emissions.
 
 **Theorem.**
 

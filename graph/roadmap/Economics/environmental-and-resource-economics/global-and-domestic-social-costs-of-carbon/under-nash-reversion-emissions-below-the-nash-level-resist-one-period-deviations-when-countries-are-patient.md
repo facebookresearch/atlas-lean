@@ -1,6 +1,6 @@
 # Under Nash reversion, emissions below the Nash level resist one-period deviations when countries are patient
 
-In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), the stage game is repeated in periods $t = 1, 2, \dots$, with common discount factor $\delta \in (0, 1)$. Consider the *Nash reversion* strategies supporting a stationary profile $x = (x_1, \dots, x_n)$: every country plays $x$ until some country deviates, and everyone plays the Nash profile $\hat x$ forever after. Write $v_i(y_i, x_{-i}) = B_i(y_i) - \alpha_i(y_i + X_{-i})$.
+In the setting of [global and domestic social costs of carbon](global-and-domestic-social-costs-of-carbon-in-efficient-and-nash-emissions.md), with $n \ge 2$ countries and every $\alpha_i > 0$, the stage game is repeated in periods $t = 1, 2, \dots$, with common discount factor $\delta \in (0, 1)$. Consider the *Nash reversion* strategies supporting a stationary profile $x = (x_1, \dots, x_n)$: every country plays $x$ until some country deviates, and everyone plays the Nash profile $\hat x$ forever after. Write $v_i(y_i, x_{-i}) = B_i(y_i) - \alpha_i(y_i + X_{-i})$.
 
 **Theorem.**
 
