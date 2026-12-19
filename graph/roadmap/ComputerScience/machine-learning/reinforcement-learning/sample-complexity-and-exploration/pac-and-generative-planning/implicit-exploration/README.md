@@ -1,6 +1,6 @@
 # Implicit exploration in R-max
 
-The adversary can influence which alternative occurs. The guarantee is that against each adversary policy, R-max either earns nearly the benchmark return or has a substantial chance of playing an unknown entry.
+The adversary can influence which alternative occurs. The guarantee is that against each adversary policy, R-max either has an expected $T$-stage average payoff close to the benchmark or has a substantial chance of playing an unknown entry.
 
 - [Probability of playing an unknown entry](unknown-entry-probability.md)
 - [R-max value gap for the induced game](r-max-value-gap.md)
