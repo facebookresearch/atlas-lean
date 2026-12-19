@@ -25,9 +25,16 @@ Then $f$ is a **strong atom** in $\operatorname{Int}(\mathbb Z)$ if and only if 
 - [Denominator of a rational polynomial](polynomial-denominator.md) gives the positive coefficient denominator $b$; Definitions 1.2–1.3 and Remark 1.5 (v3, p. 2) relate standard form, the fixed divisor and image-primitivity.
 - [Irreducible elements in a monoid](../../divisibility-and-gcd/irreducible-elements.md) gives the irreducibility notion, and Definition 1.1 (v3, p. 2) compares factorizations up to permutation and unit multiples.
 - [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) is the graph convention in Definition 2.3(ii), with edges determined by the individual witnesses of Definition 2.1(ii) (v3, p. 3).
+- [Integer-valued rational polynomials in a set of variables](../../../RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/integer-valued-polynomials-on-integer-tuples.md), in its one-variable case, gives the ring $\operatorname{Int}(\mathbb Z)$.
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $\operatorname{Int}(\mathbb Z)$ behind associated elements.
+- [Primitive polynomial](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-polynomial.md) gives the coefficient-gcd condition on the factors $g_i$.
+- [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md) gives $\mathbb Q[x]$ and $\mathbb Z[x]$.
 
 ## Proof depends on
 
+- [A primitive polynomial that divides over the field of fractions divides over the ring](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md)
+- [Irreducible elements of the polynomial ring over a unique factorization domain](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/irreducible-elements-of-the-polynomial-ring.md)
+- [The polynomial ring over a unique factorization domain is a unique factorization domain](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md)
 - Gauss's lemma carries the primitive irreducible factors to $\mathbb Q[x]$, where unique factorization is used to compare their exponents in divisors of powers of $f$ (Lemma 2.5, v3, pp. 4–5).
 - Lemma 2.5(ii) and Theorem 2 (v3, pp. 4–6) give equal numerator exponents along every edge and propagate that equality along paths in the graph.
 - Remark 3.1 and the proof of Theorem 3 (v3, pp. 6–7) use the square-free denominator, a partition with no crossing edge and atomicity of $\operatorname{Int}(\mathbb Z)$ to rule out a strong atom when the graph is disconnected.
