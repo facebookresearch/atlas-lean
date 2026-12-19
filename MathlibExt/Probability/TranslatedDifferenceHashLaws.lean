@@ -11,6 +11,7 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Order.Field.Rat
+public import MathlibExt.Complexity.AffineHash
 import Mathlib.Tactic
 
 /-!
@@ -22,7 +23,7 @@ defines pairwise independence and proves it for random affine maps on a finite f
 shifts of a fixed table and the finite-difference characterization are separate results here.
 -/
 
-open Finset Equiv
+open Finset Equiv MathlibExt.Complexity.AffineHash
 
 namespace MathlibExt.Probability.TranslatedDifferenceHashLaws
 
@@ -52,7 +53,7 @@ local notation "M" => Fintype.card H
 
 /-- **Difference profile.**
 For a finite input group, count the starting points $z$ giving output increment $e$ at
-displacement $d$. Summing over increments accounts for every starting point exactly once.
+displacement $d$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64, tests individual joint atoms. This finite profile counts those
@@ -101,19 +102,34 @@ public theorem marginal (f : G → H) (x : G) (a : H) :
   have h := (joint f x x a a).2
   simpa [profile, diff, Fintype.card_prod, Nat.cast_mul, div_mul_eq_div_div] using h
 
+/-- **Pairwise independence of the translated family, unfolded.**
+For finite additive groups $G,H$ with $|H|=M$ and a function $f : G\to H$, the family of
+translates of $f$, with seed uniform on $G\times H$, is pairwise independent in the sense of
+`IsPairwiseIndependent` exactly when, for all distinct inputs $x,y$ and all targets $a,b$, the
+fraction of seeds $s$ with $f$ translated by $s$ sending $x$ to $a$ and $y$ to $b$ is $1/M^2$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Definition 3.21, p. 64, defines pairwise independence of a hash family. -/
+public theorem isPairwiseIndependent_translate_iff (f : G → H) :
+    IsPairwiseIndependent (translate f) ↔
+      ∀ x y : G, x ≠ y → ∀ a b : H,
+        ((univ.filter fun s ↦ translate f s x = a ∧ translate f s y = b).card : ℚ) /
+          Fintype.card (G × H) = 1 / (M : ℚ) ^ 2 := by
+  simp only [IsPairwiseIndependent, jointProbability, jointCount, Prod.mk.injEq,
+    Fintype.card_prod (α := H), Nat.cast_mul, one_div, sq]
+
 /-- **Pairwise uniformity is equivalent to balanced differences.**
-For distinct inputs, all ordered target pairs have mass $1/M^2$ exactly when, for each
-nonzero displacement, every difference fiber has size $N/M$ (in cross-multiplied form,
-so no divisibility assumption is hidden). Single inputs are always uniform by `marginal`.
+For finite additive groups $G,H$ of orders $N,M$, the translated family of $f$ is pairwise
+independent (at distinct inputs every ordered target pair has probability $1/M^2$) exactly
+when, for each nonzero displacement $d$ and every increment $e$, the profile count at $(d,e)$
+times $M$ equals $N$ (a cross-multiplied form, so no divisibility assumption is hidden).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64, gives the pairwise criterion. This equivalent finite-difference
 test for right translations is proved here. -/
 public theorem balanced (f : G → H) :
-    (∀ x y : G, x ≠ y → ∀ a b : H,
-      ((univ.filter fun s ↦ translate f s x = a ∧ translate f s y = b).card : ℚ) /
-        Fintype.card (G × H) = 1 / (M : ℚ) ^ 2) ↔
-    ∀ d : G, d ≠ 0 → ∀ e : H, profile f d e * M = N := by
+    IsPairwiseIndependent (translate f) ↔ ∀ d : G, d ≠ 0 → ∀ e : H, profile f d e * M = N := by
+  rw [isPairwiseIndependent_translate_iff]
   have eqn (x y : G) (a b : H) := (joint f x y a b).2
   simp_rw [eqn]; have hN : (N : ℚ) ≠ 0 := by positivity
   have hM : (M : ℚ) ≠ 0 := by positivity
@@ -147,8 +163,7 @@ public theorem equal_sizes (f : G → H) (d : G) :
 
 /-- **Collision probability.**
 For any two inputs the chance of equal outputs is the fraction of input shifts whose
-increment is zero. It is independent of the output shift and may vanish even for a family
-whose ordered pair law is far from uniform.
+increment is zero, that is, the profile count at $(y-x,0)$ divided by $N$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, p. 64, distinguishes collision control from prescribed pair probabilities. The precise
@@ -176,6 +191,16 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 uses input and output translations of a fixed function. -/
 @[expose] public def atom (f : G → H) (x y : G) (a b : H) : ℚ :=
   ((univ.filter fun s ↦ translate f s x = a ∧ translate f s y = b).card : ℚ) / Fintype.card (G × H)
+
+/-- **The atom mass is the joint probability of the translated family.**
+For finite additive groups $G,H$, the atom mass of $f$ at inputs $x,y$ and targets $a,b$ equals
+`jointProbability` of the family of translates of $f$ at the same inputs and targets.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§3.5.2, Definition 3.21, p. 64, uses these joint probabilities. -/
+public theorem atom_eq_jointProbability (f : G → H) (x y : G) (a b : H) :
+    atom f x y a b = jointProbability (translate f) x y a b := by
+  simp only [atom, jointProbability, jointCount, Prod.mk.injEq]
 
 /-- **Exact worst absolute pair deviation.**
 For a nontrivial finite input group of order $N$ and a finite output group of order $M$,
@@ -226,17 +251,17 @@ public theorem approximate (f : G → H) (ε : ℚ) :
   · intro h x y hn a b; exact h _ (sub_ne_zero.mpr hn.symm) _
 
 /-- **Permutation differences when the groups have equal order.**
-If input and output groups have the same finite size, all balanced differences are
-bijections, and conversely. The statement concerns each *nonzero* displacement: the
-zero displacement is constant for every base function.
+If the finite groups $G$ and $H$ have the same order $M$, the translated family of
+$f : G\to H$ is pairwise independent (at distinct inputs every ordered target pair has
+probability $1/M^2$) if and only if, for every nonzero displacement $d$, the difference map
+$z\mapsto f(d+z)-f(z)$ is a bijection from $G$ to $H$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, gives unique seeds for affine interpolation. The bijections
 required for translations are the difference maps instead. -/
 public theorem permutations (f : G → H) (hcard : N = M) :
-    (∀ x y : G, x ≠ y → ∀ a b : H, atom f x y a b = 1 / (M : ℚ) ^ 2) ↔
-      ∀ d : G, d ≠ 0 → Function.Bijective (diff f d) := by
-  rw [show (∀ x y : G, x ≠ y → ∀ a b : H, atom f x y a b = 1 / (M : ℚ) ^ 2) ↔ _ from balanced f]
+    IsPairwiseIndependent (translate f) ↔ ∀ d : G, d ≠ 0 → Function.Bijective (diff f d) := by
+  rw [balanced f]
   constructor
   · intro h d hd; apply (Fintype.bijective_iff_surjective_and_card _).mpr; refine ⟨?_, hcard⟩
     intro e; have hh := h d hd e; rw [hcard] at hh
@@ -251,16 +276,17 @@ public theorem permutations (f : G → H) (hcard : N = M) :
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
 
 /-- **Translated squaring in odd order.**
-For a finite field of odd cardinality $q$, every nonzero difference of the square map
-is a permutation, so every prescribed pair at distinct inputs has probability $1/q^2$.
-Indeed the difference has nonzero linear coefficient $2d$ and constant term $d^2$.
+For a finite field $K$ of odd cardinality $q$, the translated family of the square map
+$z\mapsto z^2$ is pairwise independent: at distinct inputs every ordered target pair has
+probability $1/q^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Construction 3.23 and Proposition 3.24, p. 65, use uniform slopes and offsets. The
 translated-square construction and odd-order test are ours. -/
 public theorem odd_square (hq : Odd (Fintype.card K)) :
-    ∀ x y : K, x ≠ y → ∀ a b : K,
-      atom (fun z : K ↦ z ^ 2) x y a b = 1 / (Fintype.card K : ℚ) ^ 2 := by
+    IsPairwiseIndependent (translate fun z : K ↦ z ^ 2) := by
+  -- Every nonzero difference of the square map is a permutation: it is affine with nonzero
+  -- linear coefficient `2 * d` and constant term `d ^ 2`.
   apply (permutations _ rfl).mpr; intro d hd
   have h2 : (2 : K) ≠ 0 := by
     intro he
@@ -273,17 +299,16 @@ public theorem odd_square (hq : Odd (Fintype.card K)) :
   rw [he]; exact e.bijective
 
 /-- **Translated squaring in characteristic two.**
-For a finite field of characteristic two and any displacement $d$, every starting point
-gives the same difference $d^2$. A compatible ordered pair thus has $q$ seeds and any
-incompatible one has none. In particular this is not a pairwise independent family.
+For a finite field $K$ of characteristic two and cardinality $q$, the profile of the square
+map at a displacement $d$ is $q$ at the increment $d^2$ and $0$ at every other increment, and
+the translated family of the square map is not pairwise independent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, proves pairwise independence for the affine family, not for
 input/output translates of squaring. This obstruction is local. -/
 public theorem binary_square [CharP K 2] :
     (∀ d e : K, profile (fun z : K ↦ z ^ 2) d e = if d ^ 2 = e then Fintype.card K else 0) ∧
-    ¬(∀ x y : K, x ≠ y → ∀ a b : K,
-      atom (fun z : K ↦ z ^ 2) x y a b = 1 / (Fintype.card K : ℚ) ^ 2) := by
+    ¬IsPairwiseIndependent (translate fun z : K ↦ z ^ 2) := by
   have he (d z : K) : diff (fun z : K ↦ z ^ 2) d z = d ^ 2 := by
     simp [diff, add_sq, CharP.ofNat_eq_zero K 2]
   constructor
@@ -292,17 +317,16 @@ public theorem binary_square [CharP K 2] :
     exact zero_ne_one (bij.injective ((he 1 0).trans (he 1 1).symm))
 
 /-- **A characteristic-two obstruction for every base function.**
-In a finite field of characteristic two, translating the starting point by $d$ leaves
-the $d$-difference unchanged, for any function from the field to itself. Thus not even a
-different base function can yield pairwise uniformity by these two shifts. This uses equal
-input and output sizes; it is not an obstruction to smaller output alphabets in general.
+Let $K$ be a finite field of characteristic two and $f : K\to K$ any function. For all
+$d,z\in K$ the $d$-difference of $f$ at $d+z$ equals the $d$-difference at $z$, and the
+translated family of $f$ is not pairwise independent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Construction 3.23, p. 65, uses varying field slopes. This obstruction is specific to
 translates of one fixed function and does not apply to that family. -/
 public theorem binary_obstruction [CharP K 2] (f : K → K) :
     (∀ d z, diff f d (d + z) = diff f d z) ∧
-    ¬(∀ x y : K, x ≠ y → ∀ a b : K, atom f x y a b = 1 / (Fintype.card K : ℚ) ^ 2) := by
+    ¬IsPairwiseIndependent (translate f) := by
   have he (d z) : diff f d (d + z) = diff f d z := by
     simp [diff, ← add_assoc, CharTwo.add_self_eq_zero, sub_eq_add_neg, CharTwo.neg_eq, add_comm]
   refine ⟨he, fun h ↦ ?_⟩
