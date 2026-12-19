@@ -10,3 +10,4 @@
 - [Conditional Logistic Matched Sets](conditional-logistic-matched-sets/README.md)
 - [Mantel Haenszel](mantel-haenszel/README.md)
 - [Odds Ratio Collapsibility](odds-ratio-collapsibility/README.md)
+- [Independence outside the hospital under separate admission mechanisms](independence-outside-hospital.md)
