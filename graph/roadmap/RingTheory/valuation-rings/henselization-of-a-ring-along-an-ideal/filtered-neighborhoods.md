@@ -16,10 +16,12 @@ Let $(A,I)$ be a pair and let $\mathcal N(A,I)$ consist of étale $A$-algebras i
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [The tensor product of two étale neighborhoods is a common refinement](tensor-product-common-refinement.md)
+- [Parallel maps of étale neighborhoods have an étale coequalizer](etale-coequalizer-of-parallel-maps.md)
 
 ## Expansion
 
-The filteredness argument in Stacks Lemma 15.12.1 uses tensor products for common refinements and an étale coequalizer for parallel arrows. The proof still needs the stability assertions for base change and maps between étale algebras (Tags 00U2 and 00U7), with the quotient comparison for the resulting objects.
+In the filteredness paragraph of Stacks Project Lemma 15.12.1, the identity $A\to A$ supplies an object, the tensor product supplies a common refinement, and the coequalizer $C\to D$ identifies the parallel arrows. Étaleness of $D$ over $A$ is not enough: to use $C\to D$ as an arrow in $\mathcal N(A,I)$, it remains to verify that the canonical map $A/I\to D/ID$ is an isomorphism.
 
 ## Related results
 
