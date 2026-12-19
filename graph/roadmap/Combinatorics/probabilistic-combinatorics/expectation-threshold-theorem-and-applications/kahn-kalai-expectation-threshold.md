@@ -2,8 +2,9 @@
 
 Let $X$ be finite and let $\mathcal F\subseteq 2^X$ be any family. A cover is a family
 $\mathcal G\subseteq 2^X$ such that each $T\in\mathcal F$ contains some $S\in\mathcal G$.
-Write $q(\mathcal F)$, also denoted $q_c(\mathcal F)$, for the supremum **in $[0,1]$** of the
-parameters $0<p<1$ for which there is a cover of cost $\sum_{S\in\mathcal G}p^{|S|}\le 1/2$.
+The family $\mathcal F$ is *$p$-small* if it has a cover of cost
+$\sum_{S\in\mathcal G}p^{|S|}\le 1/2$. Write $q(\mathcal F)$, also denoted $q_c(\mathcal F)$,
+for the supremum **in $[0,1]$** of the parameters $0<p<1$ for which $\mathcal F$ is $p$-small.
 The supremum is zero if there is no such parameter.
 
 ## Remarks
