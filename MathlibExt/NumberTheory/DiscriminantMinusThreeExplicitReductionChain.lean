@@ -17,9 +17,11 @@ open BinaryQuadraticForm
 open scoped MatrixGroups
 
 /-- **The form $(3,9,7)$ reduces to $(1,1,1)$ in three specified substitutions.**
-The integral shear by $-2$, the determinant-one swap $(x,y)\mapsto(-y,x)$, and the shear by
-$-1$ give successively $(3,-3,1)$, $(1,3,3)$ and the reduced form $(1,1,1)$. The initial
-form has discriminant $-3$ and is properly equivalent to the final form.
+Write $(a,b,c)$ for the form $ax^2+bxy+cy^2$, and for an integer $t$ let the shear by $t$ be
+the substitution $(x,y)\mapsto(x+ty,y)$. The shear by $-2$, the determinant-one swap
+$(x,y)\mapsto(-y,x)$, and the shear by $-1$ give successively $(3,-3,1)$, $(1,3,3)$ and
+$(1,1,1)$, which is Gauss-reduced. The initial form $(3,9,7)$ has discriminant $-3$ and is
+properly equivalent to $(1,1,1)$.
 
 Source: F. Lemmermeyer, [*Elementary Number Theory*](http://www.fen.bilkent.edu.tr/~franz/nth06/nth.pdf),
 Chapter 4, §4.2, example following Proposition 4.6, p. 63. -/
