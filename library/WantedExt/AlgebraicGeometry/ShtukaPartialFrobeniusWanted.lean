@@ -55,20 +55,4 @@ public theorem_wanted pullbackConditions
     (p : ℕ) [Fact p.Prime] (X S : PrimeFieldScheme p) [IsSeparated X.hom] (r : ℕ)
     (A : Shtuka p X S r) : A.PullbackConditions
 
-/-- Partial Frobenius at the pole: let $p$ be a prime, $X$ an $\mathbb{F}_p$-scheme that is proper,
-smooth of relative dimension one and geometrically connected, $S$ a smooth $\mathbb{F}_p$-scheme,
-$r > 0$, and $A$ a right shtuka of rank $r$ on $X \times S$ (rank-$r$ vector bundles $E$, $E'$ with
-injections $j : E \to E'$ and $t : (\mathrm{id} \times \mathrm{Frob}_S)^* E \to E'$ whose cokernels
-are pushforwards of line bundles on $S$ along the graphs of the pole and the zero), such that the
-graphs of the shifted pole $\mathrm{Frob}_X \circ \mathrm{pole}$ and of the zero are disjoint. Then
-the pushout of $t$ and of $(\mathrm{id} \times \mathrm{Frob}_S)^* j$, the second bundle of the
-rotated shtuka, is a vector bundle of rank $r$. -/
-public theorem_wanted partialFrobeniusModification
-    (p : ℕ) [Fact p.Prime] (X S : PrimeFieldScheme p)
-    [IsProper X.hom] [SmoothOfRelativeDimension 1 X.hom]
-    [GeometricallyConnected X.hom] [Smooth S.hom]
-    (r : ℕ) (hr : 0 < r) (A : Shtuka p X S r)
-    (hlegs : Disjoint (Set.range (graph A.rotationPole))
-      (Set.range (graph A.zero))) : IsVectorBundle A.rotationModule r
-
 end WantedExt.AlgebraicGeometry.ShtukaPartialFrobenius
