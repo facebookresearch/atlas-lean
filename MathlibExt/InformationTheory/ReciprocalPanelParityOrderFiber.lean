@@ -11,6 +11,17 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
+/-! # Parity readings of two reciprocal odds pairs
+
+Interpretation (not proved here): four independent votes have success odds proportional to
+$u,1/u,v,1/v$ under a common positive tilt $t$. With $a=u+1/u$, $b=v+1/v$ and the tilt
+coordinate $x=t+1/t\ge2$, the left side of the identity in
+`reciprocal_panel_parity_order_fiber` is the chance that the number of positive votes is odd,
+by the parity formula for independent votes. The theorem then says that this chance peaks at
+$k=\sqrt{ab}$, that its order over tilts determines exactly $ab$, and that three readings at
+$k,2k,3k$ with unknown affine calibration recover the unordered pair $a,b$, while two may not.
+-/
+
 namespace InformationTheory
 
 private noncomputable def oddFour (a b x : ℝ) := (a+b)*x/((x+a)*(x+b))
@@ -22,12 +33,18 @@ private theorem odd_compare {a b x y : ℝ} (pa : 0 < a) (pb : 0 < b) (px : 0 < 
   rw [← sub_nonneg,e,mul_nonneg_iff_of_pos_left (add_pos pa pb)]
 
 /-- **Ordinal parity readings of two reciprocal odds pairs lose one shape parameter.**
-Four independent votes have success odds proportional to $u,1/u,v,1/v$ under a common positive
-tilt. Write $a=u+1/u$, $b=v+1/v$ and use the tilt coordinate $x=t+1/t\ge2$. The chance that the
-number of positive votes is odd has its unique peak at $k=\sqrt{ab}$ in this coordinate.
-The order of all readings depends only on $ab$. At a known common peak, three readings at
-$k,2k,3k$ identify the unordered pair $a,b$ despite an unknown affine offset and positive gain.
-Two readings at $k,2k$ can fail even with the entire ordinal profile fixed.
+Let $R(A,B,x)=\frac{(A+B)\,x}{(x+A)(x+B)}$. For all $u,v,t>0$,
+
+$$\frac12\left(1-\frac{1-tu}{1+tu}\cdot\frac{1-t/u}{1+t/u}\cdot\frac{1-tv}{1+tv}
+\cdot\frac{1-t/v}{1+t/v}\right)
+=R\left(u+\frac1u,\,v+\frac1v,\,t+\frac1t\right).$$
+
+Let $a,b,c,d\ge2$ and $k=\sqrt{ab}$. Then $k\ge2$, and $R(a,b,x)<R(a,b,k)$ for every $x\ge2$
+with $x\ne k$. The functions $R(a,b,\cdot)$ and $R(c,d,\cdot)$ order $[2,\infty)$ alike (for all
+$x,y\ge2$, $R(a,b,x)\le R(a,b,y)$ exactly when $R(c,d,x)\le R(c,d,y)$) if and only if $ab=cd$.
+If $ab=cd$, there are reals $z,Z$ and $g,G>0$ with $z+g\,R(a,b,x)=Z+G\,R(c,d,x)$ for
+$x=k,2k,3k$ if and only if $\{a,b\}=\{c,d\}$. Moreover, there are $z$ and $g>0$ with
+$z+g\,R(2,8,x)=R(4,4,x)$ for $x=4$ and $x=8$ but not for $x=12$ (here $2\cdot8=4\cdot4$, so $k=4$).
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.24, p. 179, for binary observations with a given success probability.
