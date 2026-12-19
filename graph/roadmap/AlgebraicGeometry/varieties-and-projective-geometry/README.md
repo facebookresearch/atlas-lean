@@ -46,3 +46,6 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Terracini's lemma](terracini.md)
 - [Type A2 flag and Bott–Samelson correspondences with nil-Hecke operators](type-a2-flag-correspondences/README.md)
 - [Cyclic quotient charts of weighted projective space](weighted-projective-charts/README.md)
+- [Two cuspidal fibers with different surface tangent spaces](cuspidal-fiber-smooth-and-singular-surfa.md)
+- [The cusp parametrization has no polynomial inverse on geometric points](cuspidal-parametrization-no-polynomial-i.md)
+- [Homogenization and the extra line at infinity of the twisted cubic](twisted-cubic-homogenization-at-infinity.md)

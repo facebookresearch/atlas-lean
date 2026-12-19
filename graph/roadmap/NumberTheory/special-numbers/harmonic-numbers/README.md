@@ -16,3 +16,8 @@ Harmonic, hyperharmonic and multiple harmonic sums, binomial-harmonic identities
 - [Higher-order harmonic numbers](higher-harmonic.md)
 - [Sums of harmonic numbers starting from the second are not integers](harmonic-partial-sum-not-int.md)
 - [The derivative of the gamma function at 1 is minus Euler's constant](gamma-derivative-at-one.md)
+- [Repeated denominators of consecutive harmonic numbers](harmonic-denominator-plateau/README.md)
+- [Nonintegrality for odd step or step two](harmonic-progression-nonintegral.md)
+- [Prime powers in denominators of higher harmonic numbers](higher-harmonic-den-powers/README.md)
+- [Harmonic numbers on the reals](real/README.md)
+- [Kürschák–Obláth obstruction for weighted reciprocals](two-dvd-weighted-harmonic-block-den.md)

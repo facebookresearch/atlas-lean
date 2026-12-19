@@ -7,7 +7,7 @@ assignment is not a value of the meromorphic function at its pole.
 
 ## Proof depends on
 
-- [Dirichlet half-plane nonvanishing](../../dirichlet-l-functions/zeros-of-dirichlet-l-functions/dirichlet-l-zero-free-seven-eighths.md)
+- [Dirichlet half-plane nonvanishing](../../dirichlet-l-functions/zeros-and-the-generalized-riemann-hypothesis/zeros-of-dirichlet-l-functions/dirichlet-l-zero-free-seven-eighths.md)
 
 ## Proof outline
 

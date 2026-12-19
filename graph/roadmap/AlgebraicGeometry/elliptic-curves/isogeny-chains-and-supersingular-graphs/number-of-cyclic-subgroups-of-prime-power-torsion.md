@@ -8,17 +8,17 @@ $$
 \#\{H\le E(\bar k):\#H=\ell^m\}=\frac{\ell^{m+1}-1}{\ell-1},\qquad \#\{H\le E(\bar k):H\cong\mathbb{Z}/\ell^m\mathbb{Z}\}=\ell^m+\ell^{m-1}.
 $$
 
-Equivalently, up to post-composition with an isomorphism of the target, $E$ has $(\ell^{m+1}-1)/(\ell-1)$ separable isogenies of degree $\ell^m$ defined over $\bar k$, of which $\ell^m+\ell^{m-1}$ are [cyclic](cyclic-isogeny.md); these are geometric counts, and over $k$ itself fewer subgroups may be defined. For $m=1$ both counts are $\ell+1$. The cyclic count is the value $\psi(\ell^m)=\ell^{m-1}(\ell+1)$ of the [Dedekind psi function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/dedekind-psi-function/dedekind-psi.md).
+Equivalently, up to post-composition with an isomorphism of the target, $E$ has $(\ell^{m+1}-1)/(\ell-1)$ separable isogenies of degree $\ell^m$ defined over $\bar k$, of which $\ell^m+\ell^{m-1}$ are [cyclic](cyclic-isogeny.md); these are geometric counts, and over $k$ itself fewer subgroups may be defined. For $m=1$ both counts are $\ell+1$. The cyclic count is the value $\psi(\ell^m)=\ell^{m-1}(\ell+1)$ of the [Dedekind psi function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/dedekind-psi-function/dedekind-psi.md).
 
 ## Depends on
 
 - [Cyclic isogeny](cyclic-isogeny.md)
 - [Structure of the prime-power torsion of an elliptic curve](../isogenies-of-elliptic-curves/structure-of-prime-power-torsion.md)
-- [Dedekind psi function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/dedekind-psi-function/dedekind-psi.md)
+- [Dedekind psi function](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/dedekind-psi-function/dedekind-psi.md)
 
 ## Proof depends on
 
-- [Dedekind psi function at prime powers](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/part-01/dedekind-psi-function/dedekind-psi-prime-pow.md)
+- [Dedekind psi function at prime powers](../../../NumberTheory/arithmetic-functions/divisor-totient-functions/totient-functions/dedekind-psi-function/dedekind-psi-prime-pow.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
 - [Invariant factor decomposition of finite abelian groups](../../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md)

@@ -11,7 +11,7 @@ cyclic $N$-isogenies $A \to A/C$.
 Under this bijection the Fricke involution $w_N$ of $X_0(N)$, which sends a cyclic $N$-isogeny
 $\varphi \colon A \to A'$ to its dual $\varphi' \colon A' \to A$, that is, the pair $(A, C)$ to $(A/C, A[N]/C)$, is induced
 by $\tau \mapsto -1/(N\tau)$ on $\mathfrak{H}$, which normalises $\Gamma_0(N)$ by
-[the Fricke matrix page](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md) and so
+[the Fricke matrix page](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md) and so
 acts on $\mathfrak{H}/\Gamma_0(N)$.
 
 In particular the cyclic $N$-isogeny $\mathbb{C}/\mathcal{O}_K \to \mathbb{C}/\mathcal{N}^{-1}$ of the
@@ -34,7 +34,7 @@ expansion states and links what is left, a sourced route for the action of $w_N$
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $X_0(N)$ and its complex points
 - [Congruence subgroup $\Gamma_0(N)$](../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 - [The Heegner isogeny is cyclic of degree $N$](../heegner-point-construction/heegner-isogeny-is-add-cyclic-ker.md), for the point $x_1$
-- [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $\tau \mapsto -1/(N\tau)$ on $\mathfrak{H}/\Gamma_0(N)$
+- [The Fricke matrix normalises $\Gamma_0(N)$ and acts on weight-two cusp forms as an involution](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/fricke-involution-on-weight-two-cusp-forms.md), for $\tau \mapsto -1/(N\tau)$ on $\mathfrak{H}/\Gamma_0(N)$
 
 ## Proof depends on
 
