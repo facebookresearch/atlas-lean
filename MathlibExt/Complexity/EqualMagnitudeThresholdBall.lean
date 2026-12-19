@@ -23,15 +23,17 @@ open scoped symmDiff
 /-- **Equal-magnitude linear thresholds on bits are precisely the Hamming balls.**
 Encode an input by its set of positive coordinates. A strict ball consists of the inputs
 at distance less than a real radius from a fixed center; negative radii and radii exceeding
-the dimension are allowed. An affine score accepts when it is strictly positive. If the
-common weight magnitude is $c>0$, the score equals its offset plus $c(n-2d)$ at distance
-$d$ from the sign center. The distance-$k$ shell there has size $\binom nk$.
+the dimension are allowed. An affine score accepts when it is strictly positive. A set of
+inputs is such a ball exactly when it is the acceptance set of an affine score whose weights
+all have the same absolute value $c\ge0$. For every center $z$ and input $x$, the inner
+product of their $\pm1$ sign vectors is $n-2\,|x \mathbin{\triangle} z|$, where $n$ is the
+dimension, and for every center and every $k$ the inputs at distance exactly $k$ number
+$\binom nk$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.4, p. 61, which asks to characterize Hamming ball indicators
 by threshold scores with equally large absolute weights. The strict-score convention, the
-explicit conversion between the threshold and radius, and the full layer counts about the chosen
-center are proved here. -/
+sign-vector identity, and the layer counts about every center are proved here. -/
 theorem equal_magnitude_threshold_ball {I : Type*} [Fintype I] [DecidableEq I]
     (F : Set (Finset I)) :
     let n := Fintype.card I
