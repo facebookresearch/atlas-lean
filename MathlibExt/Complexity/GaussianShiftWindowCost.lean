@@ -18,11 +18,13 @@ namespace MathlibExt.Complexity
 open Real Set ProbabilityTheory MeasureTheory
 
 /-- **The centered Gaussian interval gives the exact cost of removing a horizontal cdf shift.**
-Write $\Phi$ for the standard normal cdf. Among intervals of width $h\ge0$, the
-largest Gaussian mass is $2\Phi(h/2)-1$. If a function lies between the two shifted
-cdfs with vertical error $e$, its distance from $\Phi$ at every point is at most
-$e+2\Phi(h/2)-1$. With zero vertical slack the horizontal cost is attained by the
-translated cdf itself, so no smaller uniform cost works.
+Write $\Phi$ for the standard normal cdf, let $h\ge0$ and $K=2\Phi(h/2)-1$. The greatest
+value of $\Phi(x+h)-\Phi(x)$ over real $x$ (the Gaussian mass of a window of width $h$) is
+$K$. For every function $G:\mathbb R\to\mathbb R$ and every real $e$ (neither $G$ being a
+cdf nor $e\ge0$ is assumed), if $\Phi(x-h)-e\le G(x)\le\Phi(x+h)+e$ for every real $x$, then
+$|G(x)-\Phi(x)|\le K+e$ for every real $x$. The bound is sharp: every $c$ with
+$|\Phi(x+h)-\Phi(x)|\le c$ for all $x$ satisfies $K\le c$. At zero slack the upper
+translation $G(x)=\Phi(x+h)$ satisfies the hypothesis and $G(-h/2)-\Phi(-h/2)=K$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Corollaries 11.61–11.62 and the intervening Gaussian interval estimate,
