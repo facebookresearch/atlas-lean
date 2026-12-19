@@ -240,9 +240,11 @@ Sources: P. Diaconis and D. Freedman, *Finite exchangeable sequences*, Ann. Prob
 745–764, Theorem 13 (not read; unverified), for the total variation bound $1-\rho$ with the
 empirical mixture. Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
 edition of August 16, 2024, note following Exercise I.52(d), p. 187, relates a finite iid-mixture
-approximation to sampling with and without replacement; see also I.50(a), p. 186. The pointwise
-minorization and the matching lower bound against all finite iid mixtures in the distinct-letter
-case are derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+approximation to sampling with and without replacement; see also I.50(a), p. 186. The matching
+lower bound against all finite iid mixtures in the distinct-letter case is credited to Diaconis
+and Freedman (1980), Proposition 31 (not read; unverified), combined with the value $1-\rho$ of
+the total variation distance between sampling with and without replacement in Exercise I.50(a).
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem exchangeable_empirical_iid_mixture [Nonempty A] {n k : ℕ}
     (hn : 0 < n) (hk : k ≤ n) (F : (Fin n → A) → ℝ)
     (h₀ : ∀ x, 0 ≤ F x) (h₁ : ∑ x, F x = 1)
