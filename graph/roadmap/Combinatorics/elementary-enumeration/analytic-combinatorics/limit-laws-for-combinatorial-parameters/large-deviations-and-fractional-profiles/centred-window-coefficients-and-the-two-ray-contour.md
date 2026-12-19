@@ -21,7 +21,7 @@ $$
 ## Proof depends on
 
 - [Two-ray contour approximation for coefficients of centred semi-large powers](two-ray-approximation-for-centred-semi-large-powers.md)
-- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 - [Real part of a principal complex power with real exponent](real-part-of-a-principal-power.md): estimate the real part in the sectors between a ray and the imaginary axis.
 - [Integrability of a power times a stretched exponential](integrable-power-times-a-stretched-exponential.md): control the tails of the absolute integrals.
