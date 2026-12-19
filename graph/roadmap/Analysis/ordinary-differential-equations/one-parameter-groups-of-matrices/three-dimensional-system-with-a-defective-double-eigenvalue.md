@@ -16,7 +16,7 @@ $$
 
 - [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
 - [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
-- [Real Exp Solution](../stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the real scalar exponentials multiplying the indicated vectors.
+- [Real Exp Solution](../stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/real-exp-solution.md): the real scalar exponentials multiplying the indicated vectors.
 
 ## Proof depends on
 

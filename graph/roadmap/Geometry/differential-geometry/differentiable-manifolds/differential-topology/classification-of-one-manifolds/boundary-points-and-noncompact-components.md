@@ -30,7 +30,7 @@ On this line the interchange is a nonidentity involution. It cannot be increasin
 
 - [Compact subsets of Hausdorff spaces are closed](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 - [Closed subsets of compact spaces are compact](../../../../../Topology/compactness/closed-subset-compact.md)
-- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 - [Connected smooth one-manifolds without boundary](connected-boundaryless-one-manifold-clas.md)
 - [Compact connected smooth one-manifolds with possibly empty boundary](compact-connected-one-manifold-with-boun.md)
