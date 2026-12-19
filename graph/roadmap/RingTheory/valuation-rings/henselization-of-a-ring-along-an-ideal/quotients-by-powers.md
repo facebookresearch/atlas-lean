@@ -22,7 +22,7 @@ Here $I^n A^h$ is the extension of the $n$th power of the original ideal. The ma
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
-- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 
 ## Expansion
 

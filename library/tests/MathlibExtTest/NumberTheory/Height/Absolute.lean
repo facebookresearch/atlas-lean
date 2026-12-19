@@ -17,10 +17,10 @@ open NumberField
 variable {K : Type*} [Field K] [CharZero K] [Algebra ℚ K] [Algebra.IsAlgebraic ℚ K]
 
 example (x : K) : NumberField.primitiveIntMinpoly x ≠ 0 :=
-  NumberField.primitiveIntMinpoly_ne_zero x
+  Polynomial.primPart_ne_zero _
 
 example (x : K) : (NumberField.primitiveIntMinpoly x).IsPrimitive :=
-  NumberField.primitiveIntMinpoly_isPrimitive x
+  Polynomial.isPrimitive_primPart _
 
 example (x : K) :
     (NumberField.primitiveIntMinpoly x).natDegree = (minpoly ℚ x).natDegree :=

@@ -45,9 +45,6 @@ private lemma fibStepGF_sub_two (a : ℕ) :
   have h := fibStepGF_sub_scaled a 2
   linear_combination h
 
-private lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) :=
-  coeff_mk ..
-
 /-- The convolution of the Fibonacci step numbers of orders `a + 2` and `a`. -/
 private def convSum (a t : ℕ) : ℚ :=
   ∑ j ∈ Finset.range (t + 1), (fibStep (a + 2) j : ℚ) * (fibStep a (t - j) : ℚ)

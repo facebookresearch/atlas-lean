@@ -13,7 +13,7 @@ Here a cycle in an open set $U$ is a chain equivalent to a finite integer combin
 ## Proof depends on
 
 - [Curve Integral circle Path](../winding-numbers-of-closed-piecewise-c1-paths/curve-integral-circle-path.md): express the integral defining the winding number about the origin as a circle integral.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): find the velocity of the counterclockwise unit-circle parametrization.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): find the velocity of the counterclockwise unit-circle parametrization.
 
 ## Sources
 

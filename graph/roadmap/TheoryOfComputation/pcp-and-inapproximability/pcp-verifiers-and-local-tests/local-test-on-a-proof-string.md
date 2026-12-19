@@ -8,7 +8,7 @@ The identities for passing, acceptance probability, query trace and seed informa
 
 Statement prerequisites:
 
-- [Blum–Luby–Rubinfeld linearity test](../blum-luby-rubinfeld-linearity-test/blr-test.md)
+- [Blum–Luby–Rubinfeld linearity test](../property-testing-linearity-and-dictator-tests/blum-luby-rubinfeld-linearity-test/blr-test.md)
 
 ## Sources
 

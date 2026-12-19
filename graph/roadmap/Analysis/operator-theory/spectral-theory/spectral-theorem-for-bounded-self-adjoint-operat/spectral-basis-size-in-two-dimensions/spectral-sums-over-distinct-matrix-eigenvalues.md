@@ -8,15 +8,15 @@ In particular the integral of the identity function is $A$. For a vector $v\in\m
 
 ## Depends on
 
-- [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Projection-valued measures on a Hilbert space](../../spectral-measures-and-integrals/projection-valued-measures.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [Orthogonal projection](../../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Proof depends on
 
-- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): in orthonormal eigenvector coordinates, a Borel set selects precisely its eigenvalue blocks; orthogonality makes the squared norms add. For an arbitrary complex-valued Borel $g$, only its values at the finitely many eigenvalues enter, so the bounded simple function $\sum_j g(\lambda_j)1_{\{\lambda_j\}}$ gives the same integral.
+- [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): in orthonormal eigenvector coordinates, a Borel set selects precisely its eigenvalue blocks; orthogonality makes the squared norms add. For an arbitrary complex-valued Borel $g$, only its values at the finitely many eigenvalues enter, so the bounded simple function $\sum_j g(\lambda_j)1_{\{\lambda_j\}}$ gives the same integral.
 
 ## Sources
 

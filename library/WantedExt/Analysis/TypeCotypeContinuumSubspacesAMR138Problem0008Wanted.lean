@@ -40,7 +40,7 @@ for `0 < p ≤ 1`, and failing cotype `2 + ε` implies failing cotype `2 + ε'` 
 accept every real exponent: for `ε ≥ 2` the formula `(∑ ‖xᵢ‖ᵖ)^{1/p}` with `p ≤ 0` is not the norm
 of `ℓ_p` (`HasType ℝ 0` fails, since its right side is the constant `C`), so the restriction also
 keeps degenerate exponents out. Subspaces are closed linear subspaces, isomorphic means linearly
-homeomorphic, and continuum many means a family indexed by a type of cardinality `𝔠`. WantedExt's
+homeomorphic, and continuum many means a family indexed by a type of cardinality `𝔠`. MathlibExt's
 `RademacherEnfloTypeWanted.RademacherEnfloType.IsRademacherType` is the `L^p`-moment form of type
 with an explicit constant, equivalent by Kahane's inequality; cotype has no existing definition, so
 both are stated here in the same `L¹` form.

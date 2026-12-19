@@ -27,3 +27,5 @@ A first graduate course continues with cofinality ([`Ordinal.cof`](https://githu
 - [Sets, functions and relations](sets-functions-relations/README.md)
 - [Finite sets and finite types](finite-sets/README.md)
 - [Axiomatic set theory and models of ZFC](axiomatic-set-theory/README.md)
+- [Finitely supported functions](finitely-supported-functions/README.md)
+- [Ordinals and ordinal arithmetic](ordinals/README.md)
