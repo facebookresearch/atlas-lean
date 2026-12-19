@@ -24,12 +24,7 @@ Internal Stage 1 combinatorial reduction from exact 4-bin packing (`ExactFourBin
 `PMPM2|chains; p_i=1|Σw_iC_i` (`toMPM`), with well-formedness and feasibility equivalence.
 
 The reduction from exact 4-bin packing (skeleton chain of length `p * (B + 8)`, item chains
-`1 -> 2^a -> 1`, weights `W` and `W + 1`, and objective bound `K`) is derived here. In the
-scheduling literature, NP-hardness of `PMPM2|chains; p_i=1|Σw_iC_i` is credited to V. G. Timkovsky
-(1998) (not read; unverified) and, via `P2|chains; p_i=1|Σw_iC_i`, to V. G. Timkovsky (2003)
-(not read; unverified), as listed by P. Brucker and S. Knust, *Complexity results for scheduling
-problems* (not read; unverified). The construction formalized here is not claimed to be
-Timkovsky's.
+`1 -> 2^a -> 1`, weights `W` and `W + 1`, and objective bound `K`) is derived here.
 -/
 
 @[expose] public section
@@ -74,11 +69,13 @@ def itemJobChain (a : ℕ) : List (List (ℕ × List ℕ)) :=
 def itemJobs (as : List ℕ) : List (List (ℕ × List ℕ)) :=
   as.flatMap itemJobChain
 
--- All `2 * p * (B + 8)` jobs of the `toMPM` instance.
+-- All jobs of `toMPM p B as`: length `p * (B + 8) + as.sum + 2 * as.length`
+-- (which equals `2 * p * (B + 8)` when `as.length = 4 * p` and `as.sum = p * B`).
 def allJobs (p B : ℕ) (as : List ℕ) : List (List (ℕ × List ℕ)) :=
   skelJobs p B ++ itemJobs as
 
--- Arc bitmask for the skeleton chain: `p * (B + 8) - 1` ones followed by `false`.
+-- Arc bitmask for the skeleton chain: `p * (B + 8) - 1` ones followed by `false`
+-- (requires `1 ≤ p` so the skeleton is nonempty and ends with the trailing separator `false`).
 def skelMask (p B : ℕ) : List Bool :=
   List.replicate (p * (B + 8) - 1) true ++ [false]
 
@@ -86,7 +83,8 @@ def skelMask (p B : ℕ) : List Bool :=
 def itemMask (as : List ℕ) : List Bool :=
   as.flatMap fun a => List.replicate (a + 1) true ++ [false]
 
--- Combined arc bitmask of length `2 * p * (B + 8)`.
+-- Combined arc bitmask of length `max (p * (B + 8)) 1 + as.sum + 2 * as.length`
+-- (which equals `2 * p * (B + 8)` when `1 ≤ p`, `as.length = 4 * p`, and `as.sum = p * B`).
 def arcMask (p B : ℕ) (as : List ℕ) : List Bool :=
   skelMask p B ++ itemMask as
 
@@ -119,6 +117,9 @@ def allWeights (p B : ℕ) (as : List ℕ) : List ℕ :=
     as.flatMap fun a => List.replicate (a + 1) W ++ [W + 1]
 
 -- The `PMPM2|chains; p_i=1|Σw_iC_i` instance constructed from a 4-bin packing instance.
+-- Domain hypotheses: `1 ≤ p`, `as.length = 4 * p`, and `as.sum = p * B` for `toMPM_wellFormed`;
+-- additionally `∀ a ∈ as, 0 < a` (positive item sizes) for `toMPM_feasible_iff`, because zero-size
+-- items can make the raw scheduling instance feasible when no exact 4-bin packing exists.
 def toMPM (p B : ℕ) (as : List ℕ) :
     MPMParallelTwoMachinesUnitChainsWeightedCompletionInstance :=
   (((2, allJobs p B as, mpmK p B), allArcs p B as), allWeights p B as)
