@@ -2,6 +2,7 @@
 
 Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fredholm operators, shifts and other concrete operators, and eigenvalue inequalities.
 
+- [Symmetric operators on inner product spaces](symmetric-operators-on-inner-product-spaces/README.md)
 - [Spectral theory](spectral-theory/README.md)
 - [Symmetric and closed unbounded operators](symmetric-and-closed-unbounded-operators/README.md)
 - [Compact and Fredholm operators](compact-and-fredholm/README.md)
@@ -24,3 +25,5 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 
 - [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)
 - [Positivity and Schrödinger ground states](positivity-and-schr-dinger-ground-states/README.md)
+- [The closed-graph transform of a closed partial operator](closed-graph-transform/README.md)
+- [Permuted Orthogonal Summands](exists-rat-eq-div-of-permute-orthogonal.md)

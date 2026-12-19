@@ -1,0 +1,28 @@
+# Ideals, multipliers and extensions of C⋆-algebras
+
+Closed ideals and quotients, hereditary subalgebras, compressions modulo ideals, approximate units, multiplier algebras with the strict topology and outer multipliers, and Busby maps of extensions. Compact operators on Hilbert space are under Operator theory.
+
+- [A basis for the canonical approximate-unit filter](a-basis-for-the-canonical-approximate-unit-filte/README.md)
+- [Double centralizers](double-centralizers/README.md)
+- [Multiplication of vanishing functions by bounded functions](bounded-multiplication/README.md)
+- [Bounded functions as multipliers of functions vanishing at infinity](bounded-multiplier-hom/README.md)
+- [Busby maps of C⋆-algebra extensions](busby-defs/README.md)
+- [Strong and weak unitary equivalence of Busby maps](busby-relations/README.md)
+- [The canonical approximate unit of a C⋆-algebra](canonical-approximate-unit/README.md)
+- [Transporting quotients along star-algebra equivalences](comap-equivalence/README.md)
+- [Bounded operators as multipliers of the compact operators](compact-multiplier/README.md)
+- [The outer multipliers of the compact operators and the Calkin algebra](compact-outer-multiplier/README.md)
+- [Compression pairs modulo a closed ideal](compression/README.md)
+- [Directed suprema of closed ideals](directed-sup/README.md)
+- [Quotient equivalences from equal ideals](equivalence/README.md)
+- [Extensions of C⋆-algebras and their endpoint functors](extension/README.md)
+- [Quotients of C⋆-algebras by ideals](ideal-quotient/README.md)
+- [Hereditary star subalgebra](is-hereditary.md)
+- [Multipliers of functions vanishing at infinity as bounded functions](multiplier-equivalence/README.md)
+- [Recovering a bounded function from its multiplier](multiplier-recovery/README.md)
+- [Multiplier algebras and outer multipliers](outer/README.md)
+- [Pairs of a C⋆-algebra and an ideal, and their quotients](quotient/README.md)
+- [Relative annihilators modulo an ideal](relative-annihilator/README.md)
+- [The strict topology on multiplier algebras](strict/README.md)
+- [Projections and unitaries modulo a closed ideal](unitary-compression/README.md)
+- [Unitary classes of Busby maps and liftability](unitary-hom-classes/README.md)
