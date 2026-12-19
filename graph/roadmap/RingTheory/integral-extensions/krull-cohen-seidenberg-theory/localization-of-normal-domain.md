@@ -1,12 +1,6 @@
 # Localizations of a normal domain are normal rings
 
-Let $R$ be a normal domain and $S$ a multiplicatively closed subset of $R$ containing $1$. Then $S^{-1}R$ is a normal ring: at each of its prime ideals its local ring is a normal domain.
-
-## Depends on
-
-- [Normal domain](normal-domain.md)
-- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
-- [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
+Let $R$ be a [normal domain](normal-domain.md) and $S$ a multiplicatively closed subset of $R$ containing $1$. Then the [localization](../../../Algebra/modules/module-localization.md) $S^{-1}R$ is a normal ring: at each of its prime ideals its [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) is a normal domain.
 
 ## Sources
 
