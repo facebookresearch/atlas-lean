@@ -19,7 +19,7 @@ The symbols are Legendre symbols. Either equality suffices; a prime dividing $\D
 
 ## Depends on
 
-- [The discriminant of a quadratic field](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/discr-eq-of-sq-eq.md) specifies the integer $\Delta_F$ used in both [Legendre symbol](../../../../NumberTheory/congruences/power-residues-reciprocity/legendre-symbol-and-euler-s-criterion/legendre-symbol.md) tests.
+- [The discriminant of a quadratic field](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-orders-over-the-integers/discr-eq-of-sq-eq.md) specifies the integer $\Delta_F$ used in both [Legendre symbol](../../../../NumberTheory/congruences/power-residues-reciprocity/legendre-symbol-and-euler-s-criterion/legendre-symbol.md) tests.
 - [Four equivalent characterizations of finite Galois extensions](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md) supplies the field-extension convention, and [Dihedral group](../../../../GroupTheory/group-basics/products-and-standard-examples/dihedral-group.md) fixes the order convention in the first case.
 - [The class group of a number field is finite](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/class-group-finite.md) gives finiteness of $\mathrm{Cl}(\mathcal O_F)$, whose cardinality is $h_F$ (`NumberField.classNumber`); [Everywhere unramified extension](../../../../NumberTheory/algebraic-number-theory/discriminants-ramification/class-field-towers/is-everywhere-unramified.md) describes the unramified condition on $K/F$.
 - As in [Splitting of $H_{a,b}$ by the Hilbert symbol](../nonempty-alg-equiv-matrix-iff-hilbert-sy.md), splitting over a field $E$ means that the quaternion algebra is isomorphic as an $E$-algebra to $M_2(E)$.
@@ -33,11 +33,11 @@ The symbols are Legendre symbols. Either equality suffices; a prime dividing $\D
 - [Splitting over global fields and quadratic embeddings](splitting-and-quadratic-embeddings.md)
 - [The ramified primes of the quaternion algebra $H_{a,b}$](../quaternion-algebra-ramified-primes.md)
 - [Ramification of $H_{a,b}$ at a prime is detected by the Hilbert symbol](../ramification-and-the-hilbert-symbol.md)
-- [Formula for the $p$-adic Hilbert symbol at an odd prime](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/odd-formula/eq-formula-of-ne-two.md)
+- [Formula for the $p$-adic Hilbert symbol at an odd prime](../../../../NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/odd-formula/eq-formula-of-ne-two.md)
 - [Quadratic reciprocity with a prime congruent to one modulo four](../../../../NumberTheory/congruences/power-residues-reciprocity/reciprocity-with-a-prime-one-modulo-four.md)
-- [Formula for the $2$-adic Hilbert symbol](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/two-formula/eq-formula-two.md)
-- [Sign rule for the real Hilbert symbol](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/the-real-hilbert-symbol/eq-neg-one-iff-both-neg.md)
-- [Decomposition of rational primes in a quadratic field](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md)
+- [Formula for the $2$-adic Hilbert symbol](../../../../NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/two-formula/eq-formula-two.md)
+- [Sign rule for the real Hilbert symbol](../../../../NumberTheory/p-adic-numbers/local-fields-units-and-extensions/hilbert-symbol/the-real-hilbert-symbol/eq-neg-one-iff-both-neg.md)
+- [Decomposition of rational primes in a quadratic field](../../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md)
 - [Kronecker symbol at a prime](../../../../NumberTheory/congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-at-prime.md)
 - Central simplicity of the quaternion presentation with nonzero parameters in characteristic zero (Voight, Proposition 7.6.1), not just the dimension of its underlying vector space.
 - [Tensor products with a central simple algebra are simple](../../tensor-products-with-central-simple-algebras-are-simple.md)
