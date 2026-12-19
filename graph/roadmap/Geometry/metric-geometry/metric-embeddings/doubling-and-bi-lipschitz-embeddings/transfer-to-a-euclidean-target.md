@@ -24,8 +24,8 @@ The scale and distortion bound may change. The empty space $X$ and dimension $k=
 ## Proof depends on
 
 - [Euclidean coordinates on a finite-dimensional real topological vector space](euclidean-coordinates-on-a-finite-dimensional-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
-- [Two norms generate the same topology if and only if they are equivalent](../../../../Analysis/operator-theory/bounded-operators/bounded-extension-and-operator-convergence/equivalent-norms-generate-the-same-topology.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
+- [Two norms generate the same topology if and only if they are equivalent](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/equivalent-norms-generate-the-same-topology.md)
 
 ## Sources
 
