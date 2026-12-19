@@ -13,6 +13,7 @@ The construction for SHOIF adapts to two related logics (Rudolph). In SROIF⁻, 
 - [The finite 2RPQ entailment problem for ALCOIF knowledge bases](finite-2rpq-entailment-problem-alcoif.md)
 - [A Post correspondence instance has a solution if and only if its ALCOIF knowledge base does not finitely entail a two-way regular path query](pcp-reduces-to-finite-2rpq-non-entailment-alcoif.md)
 - [The finite 2RPQ entailment problem for ALCOIF knowledge bases is undecidable](finite-2rpq-entailment-from-alcoif-is-undecidable.md)
+- [Out-of-order PCP boundaries give a closed two-way path](out-of-order-pcp-boundaries-give-a-closed-two-way-path.md)
 
 ## Sources
 
