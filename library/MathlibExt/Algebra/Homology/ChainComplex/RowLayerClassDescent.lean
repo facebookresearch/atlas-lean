@@ -1,0 +1,122 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Algebra.Homology.ChainComplex.RowLayerHomologyDetection
+
+/-!
+# Descending original row-cycle maps to layer homology
+
+A map out of original row cycles descends when it kills the original boundaries.
+The construction uses native short-complex homology descent, transported through
+the canonical row and total-layer charts. The closed class epimorphism makes the
+result unique and identifies compatible compositions.
+-/
+
+@[expose] public section
+
+open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex₂
+
+namespace ChainComplex
+
+universe u v
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+variable (Q : ChainComplex (ChainComplex C ℤ) ℕ) (k : ℕ)
+variable [(rowLayerBicomplex Q k).HasTotal (ComplexShape.down ℤ)]
+
+/-- The native row-short-complex cycle chart gives the same cycles as the row.
+
+Its inverse converts short-complex cycles into the original \(Z_p(Q_k)\). -/
+noncomputable abbrev rowLayerOriginalCyclesChart (p : ℤ) :
+    (Q.X k).cycles p ≅ (rowLayerRowShortComplex Q k p).cycles :=
+  (Q.X k).cyclesIsoSc' (p + 1) p (p - 1) (by simp) (by simp)
+
+/-- Killing short-complex boundaries is the independent condition for a row-cycle functional.
+
+For \(a:Z_p(Q_k)\to X\), it requires that the original incoming differential,
+viewed in the native row-cycle chart, has zero composite with \(a\). -/
+def RowCycleBoundaryVanishes (p : ℤ) {X : C} (a : (Q.X k).cycles p ⟶ X) : Prop :=
+  (rowLayerRowShortComplex Q k p).toCycles ≫
+    (rowLayerOriginalCyclesChart Q k p).inv ≫ a = 0
+
+/-- A functional that kills original row boundaries descends to actual layer homology.
+
+The map is constructed by native short-complex homology descent, then transported
+along the row-short-complex isomorphism and total-layer homology chart. -/
+noncomputable def rowLayerDescHomology (p : ℤ) {X : C}
+    (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a) :
+    ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶ X :=
+  (rowLayerTotalHomologyChart Q k p).hom ≫
+    ShortComplex.homologyMap (rowLayerShortComplexIso Q k p).inv ≫
+      (rowLayerRowShortComplex Q k p).descHomology
+        ((rowLayerOriginalCyclesChart Q k p).inv ≫ a) ha
+
+/-- The descended map recovers the original functional on every row cycle class.
+
+The defining equation is \(e_Q\,\operatorname{desc}(a)=a\). -/
+@[reassoc]
+theorem rowLayerCycleClass_descHomology (p : ℤ) {X : C}
+    (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a) :
+    (rowLayerCycleMap Q k p ≫
+      ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homologyπ (p + k)) ≫
+        rowLayerDescHomology Q k p a ha = a := by
+  dsimp only [rowLayerDescHomology]
+  simp only [Category.assoc]
+  rw [rowLayerCycleClass_homologyChart_assoc,
+    ShortComplex.homologyπ_naturality_assoc, ShortComplex.π_descHomology]
+  simp only [rowLayerShortComplexCycleMap, rowLayerOriginalCyclesChart,
+    Category.assoc, ← ShortComplex.cyclesMap_comp_assoc,
+    Iso.hom_inv_id, ShortComplex.cyclesMap_id, Category.id_comp,
+    Iso.hom_inv_id_assoc]
+
+/-- The descent is uniquely characterized by its action on original row-cycle classes.
+
+If \(e_Qb=a\), then \(b=\operatorname{desc}(a)\). -/
+theorem rowLayerDescHomology_unique (p : ℤ) {X : C}
+    (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a)
+    (b : ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶ X)
+    (hb : (rowLayerCycleMap Q k p ≫
+      ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homologyπ (p + k)) ≫ b = a) :
+    b = rowLayerDescHomology Q k p a ha := by
+  apply rowLayerHomology_hom_ext Q k p
+  exact hb.trans (rowLayerCycleClass_descHomology Q k p a ha).symm
+
+/-- Postcomposition of a descended map is computed on the original cycle functional.
+
+For \(u:X\to Y\), the map \(\operatorname{desc}(a)u\) is the unique
+descent of \(au\), with boundary vanishing earned by composition. -/
+theorem rowLayerDescHomology_comp (p : ℤ) {X Y : C}
+    (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a) (u : X ⟶ Y) :
+    rowLayerDescHomology Q k p a ha ≫ u =
+      rowLayerDescHomology Q k p (a ≫ u)
+        (by simpa only [RowCycleBoundaryVanishes, Category.assoc, zero_comp] using
+          congrArg (fun f => f ≫ u) ha) := by
+  apply rowLayerDescHomology_unique Q k p
+  rw [← Category.assoc, rowLayerCycleClass_descHomology]
+
+variable {Q} {R : ChainComplex (ChainComplex C ℤ) ℕ}
+variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
+
+/-- Compatibility of original cycle functionals gives compatibility of their descents.
+
+If \(Z(f)b=a\), then \(\widetilde H(f)\operatorname{desc}(b)=
+\operatorname{desc}(a)\). Both descents require their own original boundary
+conditions, while the homology transport is earned from \(f\). -/
+@[reassoc]
+theorem rowLayerDescHomology_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) {X : C}
+    (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a)
+    (b : (R.X k).cycles p ⟶ X) (hb : RowCycleBoundaryVanishes R k p b)
+    (h : HomologicalComplex.cyclesMap f p ≫ b = a) :
+    rowLayerHomologyTransport (k := k) f p ≫ rowLayerDescHomology R k p b hb =
+      rowLayerDescHomology Q k p a ha := by
+  apply rowLayerDescHomology_unique Q k p a ha
+  rw [← Category.assoc, rowLayerCycleClass_naturality, Category.assoc,
+    rowLayerCycleClass_descHomology, h]
+
+end ChainComplex

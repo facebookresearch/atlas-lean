@@ -1,0 +1,158 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.Algebra.Homology.ChainComplex.RowLayerShortComplexFunctor
+
+/-!
+# Functorial layer homology from the original row map
+
+The short-complex chart gives a homology map between two row-layer totals directly
+from a map of their original rows. The original cycle-to-layer class epimorphism
+commutes with this map. The construction uses the native short-complex homology
+map and the native change-of-adjacent-index charts.
+-/
+
+@[expose] public section
+
+open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex₂
+
+namespace ChainComplex
+
+universe u v
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+variable (Q : ChainComplex (ChainComplex C ℤ) ℕ) (k : ℕ)
+variable [(rowLayerBicomplex Q k).HasTotal (ComplexShape.down ℤ)]
+
+/-- The native adjacent-index chart computes layer homology in the explicit short complex.
+
+It identifies \(H_{p+k}(\operatorname{Tot}L_k(Q))\) with the homology of
+the three terms in degrees \(p+1+k,p+k,p-1+k\). -/
+noncomputable def rowLayerTotalHomologyChart (p : ℤ) :
+    ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ≅
+      (rowLayerTotalShortComplex Q k p).homology :=
+  ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homologyIsoSc'
+    (p + 1 + k) (p + k) (p - 1 + k)
+    (by simp [add_assoc, add_comm, add_left_comm])
+    (by simp [sub_eq_add_neg, add_assoc, add_comm, add_left_comm])
+
+/-- Row cycles map into the explicit short-complex cycles by the canonical inclusion.
+
+The map is the native cycle map of the row-short-complex chart, precomposed with
+the original row's adjacent-index cycle chart. -/
+noncomputable def rowLayerShortComplexCycleMap (p : ℤ) :
+    (Q.X k).cycles p ⟶ (rowLayerTotalShortComplex Q k p).cycles :=
+  ((Q.X k).cyclesIsoSc' (p + 1) p (p - 1) (by simp) (by simp)).hom ≫
+    ShortComplex.cyclesMap (rowLayerShortComplexIso Q k p).hom
+
+/-- The row-short-complex cycle map has the canonical inclusion as its chain-group map.
+
+Its characteristic equation is \(c\iota=\iota_{Q_k}j_Q\). -/
+@[reassoc (attr := simp)]
+theorem rowLayerShortComplexCycleMap_iCycles (p : ℤ) :
+    rowLayerShortComplexCycleMap Q k p ≫
+      (rowLayerTotalShortComplex Q k p).iCycles =
+      (Q.X k).iCycles p ≫ rowLayerInclusion Q k p := by
+  simp only [rowLayerShortComplexCycleMap, Category.assoc,
+    ShortComplex.cyclesMap_i,
+    HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc] <;> rfl
+
+variable {Q} {R : ChainComplex (ChainComplex C ℤ) ℕ}
+variable [(rowLayerBicomplex R k).HasTotal (ComplexShape.down ℤ)]
+
+/-- The canonical short-complex cycle map is natural in the original row map.
+
+For \(f:Q_k\to R_k\), it satisfies \(c_QZ(\operatorname{sc}(f))=Z(f)c_R\). -/
+@[reassoc]
+theorem rowLayerShortComplexCycleMap_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) :
+    rowLayerShortComplexCycleMap Q k p ≫
+      ShortComplex.cyclesMap (rowLayerShortComplexMap (k := k) f p) =
+      HomologicalComplex.cyclesMap f p ≫ rowLayerShortComplexCycleMap R k p := by
+  apply (cancel_mono ((rowLayerTotalShortComplex R k p).iCycles)).1
+  simp only [Category.assoc, ShortComplex.cyclesMap_i,
+    rowLayerShortComplexCycleMap_iCycles,
+    rowLayerShortComplexCycleMap_iCycles_assoc]
+  rw [rowLayerInclusion_shortComplexMap]
+  simpa only [Category.assoc] using
+    congrArg (fun m => m ≫ rowLayerInclusion R k p)
+      (HomologicalComplex.cyclesMap_i f p).symm
+
+/-- A row map gives an actual map between the homology objects of its layer totals.
+
+It is obtained by the native short-complex homology map and the two adjacent-index
+homology charts. There is no separately assumed map on homology. -/
+noncomputable def rowLayerHomologyTransport (f : Q.X k ⟶ R.X k) (p : ℤ) :
+    ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶
+      ((rowLayerBicomplex R k).total (ComplexShape.down ℤ)).homology (p + k) :=
+  (rowLayerTotalHomologyChart Q k p).hom ≫
+    ShortComplex.homologyMap (rowLayerShortComplexMap (k := k) f p) ≫
+      (rowLayerTotalHomologyChart R k p).inv
+
+/-- The identity row map induces the identity on layer homology.
+
+Thus \(\widetilde H(1)=1\). -/
+@[simp]
+theorem rowLayerHomologyTransport_id (p : ℤ) :
+    rowLayerHomologyTransport (k := k) (𝟙 (Q.X k)) p = 𝟙 _ := by
+  simp only [rowLayerHomologyTransport, rowLayerShortComplexMap_id,
+    ShortComplex.homologyMap_id, Category.id_comp, Iso.hom_inv_id]
+
+variable {T : ChainComplex (ChainComplex C ℤ) ℕ}
+variable [(rowLayerBicomplex T k).HasTotal (ComplexShape.down ℤ)]
+
+/-- The earned homology transport respects composition of original row maps.
+
+It satisfies \(\widetilde H(fg)=\widetilde H(f)\widetilde H(g)\),
+by native short-complex functoriality and cancellation of the middle chart. -/
+@[reassoc]
+theorem rowLayerHomologyTransport_comp (f : Q.X k ⟶ R.X k)
+    (g : R.X k ⟶ T.X k) (p : ℤ) :
+    rowLayerHomologyTransport (k := k) (f ≫ g) p =
+      rowLayerHomologyTransport (k := k) f p ≫
+        rowLayerHomologyTransport (k := k) g p := by
+  simp only [rowLayerHomologyTransport, rowLayerShortComplexMap_comp,
+    ShortComplex.homologyMap_comp, Category.assoc, Iso.inv_hom_id_assoc]
+
+/-- The row cycle class map is the same map in the total and explicit short-complex charts.
+
+The equation is \(c_Q\pi_{\rm total}h_Q=c'_Q\pi_{\rm short}\). -/
+@[reassoc]
+theorem rowLayerCycleClass_homologyChart (Q : ChainComplex (ChainComplex C ℤ) ℕ)
+    [(rowLayerBicomplex Q k).HasTotal (ComplexShape.down ℤ)] (p : ℤ) :
+    rowLayerCycleMap Q k p ≫
+      ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homologyπ (p + k) ≫
+        (rowLayerTotalHomologyChart Q k p).hom =
+      rowLayerShortComplexCycleMap Q k p ≫
+        (rowLayerTotalShortComplex Q k p).homologyπ := by
+  rw [rowLayerTotalHomologyChart,
+    HomologicalComplex.π_homologyIsoSc'_hom, ← Category.assoc]
+  congr 1
+  apply (cancel_mono ((rowLayerTotalShortComplex Q k p).iCycles)).1
+  simp only [Category.assoc, HomologicalComplex.cyclesIsoSc'_hom_iCycles,
+    rowLayerCycleMap_iCycles, rowLayerShortComplexCycleMap_iCycles]
+
+/-- The original row-cycle class epimorphism is natural for the earned layer homology map.
+
+The square is \(e_Q\widetilde H(f)=Z(f)e_R\). Its homology map is
+constructed from the original row map, rather than assumed as an outcome. -/
+@[reassoc]
+theorem rowLayerCycleClass_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) :
+    (rowLayerCycleMap Q k p ≫
+      ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homologyπ (p + k)) ≫
+        rowLayerHomologyTransport (k := k) f p =
+      HomologicalComplex.cyclesMap f p ≫ rowLayerCycleMap R k p ≫
+        ((rowLayerBicomplex R k).total (ComplexShape.down ℤ)).homologyπ (p + k) := by
+  apply (cancel_mono (rowLayerTotalHomologyChart R k p).hom).1
+  simp only [rowLayerHomologyTransport, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id]
+  rw [rowLayerCycleClass_homologyChart_assoc, rowLayerCycleClass_homologyChart,
+    ShortComplex.homologyπ_naturality,
+    rowLayerShortComplexCycleMap_naturality_assoc]
+
+end ChainComplex
