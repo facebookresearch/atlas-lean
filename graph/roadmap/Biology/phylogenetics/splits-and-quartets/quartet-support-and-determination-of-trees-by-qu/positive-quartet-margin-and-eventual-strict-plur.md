@@ -16,6 +16,10 @@ alternative. At $t_q = 0$ the margin is $0$, which the hypothesis excludes.
 
 - [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
+## Expansion
+
+The [uniform unrooted quartet law for two unresolved species trees](uniform-unrooted-quartet-law-for-two-unresolved-species-trees.md) illustrates the zero-margin boundary: a rooted internal branch need not give an unrooted quartet a preferred resolution. The positive-margin argument still needs a separate lemma turning almost-sure convergence of the individual resolution frequencies into eventual strict plurality simultaneously for every quartet.
+
 ## Sources
 
 - E. S. Allman, J. H. Degnan and J. A. Rhodes, "Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent", Journal of Mathematical Biology 62 (2011), 833–862, <https://doi.org/10.1007/s00285-010-0355-7> (unrooted quartet probabilities).
