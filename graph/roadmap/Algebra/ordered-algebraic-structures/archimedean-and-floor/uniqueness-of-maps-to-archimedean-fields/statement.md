@@ -1,4 +1,4 @@
-# Uniqueness of maps to an Archimedean ordered field
+# Uniqueness of maps to Archimedean fields
 
 There is at most one order-preserving ring homomorphism from a field equipped with a linear order to a strictly ordered Archimedean field with linear order.
 

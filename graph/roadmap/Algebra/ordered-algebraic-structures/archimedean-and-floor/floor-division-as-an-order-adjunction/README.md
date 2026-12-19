@@ -4,7 +4,7 @@ Let $A,B$ be partially ordered additive commutative monoids with an operation $a
 
 ## Idea
 
-For fixed positive scalar $a$, the rounded quotient is the greatest value $c$ satisfying $a\mathbin{\cdot}c\le b$.
+For the natural numbers acting on themselves by multiplication, $3\mathbin{\bullet}2=6\le 8$, whereas $3\mathbin{\bullet}3=9>8$. The greatest admissible value is $2$, the usual floor quotient of $8$ by $3$.
 
 ## Statements
 
