@@ -410,9 +410,10 @@ namespace SimpleGraph
 
 open Classical in
 /-- **An explicit threshold for the conditional back-degree tail.**
-Suppose $n\ge4$ and a vertex of degree $d$ in a finite simple graph has one-based rank
-$j>40n\log(n)/(d+1)$ in a uniform permutation. Conditional on that exact rank, the probability
-that fewer than $dj/(2n)$ neighbors precede the vertex is at most $n^{-2.4}$.
+Suppose a vertex of degree $d$ in a simple graph on $n\ge4$ vertices has one-based
+rank $j>40n\log(n)/(d+1)$ in a uniform permutation of the vertices. Conditional on that
+exact rank, the probability that fewer than $dj/(2n)$ neighbors precede the vertex is at most
+$n^{-2.4}$.
 
 Source: Assadi and Yazdanyar, [TheoretiCS 5 (2026), Claim 3.3 and its proof, p. 7](https://arxiv.org/pdf/2502.17629v4#page=7),
 for the conditional estimate; the explicit threshold $n\ge4$ and the swap-based proof are
