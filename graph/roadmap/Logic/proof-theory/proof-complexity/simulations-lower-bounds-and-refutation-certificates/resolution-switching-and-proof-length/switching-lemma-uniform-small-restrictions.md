@@ -16,8 +16,8 @@ $$
 
 The source's claims beyond the statement above.
 
-- Definition 3.5 of the source takes $n > 0$ (Section 3.1, p. 7).
-- The source states Corollary 3.7 for every $k$-DNF $F$ with no fixed variable set, under the convention that a set of literals containing a variable and its negation stands for the constant $0$ (Section 2, p. 3; Corollary 3.7, p. 7); the statement above covers only $k$-DNFs with consistent terms and variables in $\{0, \dots, n - 1\}$.
+- Definition 3.5 of the source fixes the $n$-variable universe with $n > 0$ (Section 3.1, p. 7); the statement above additionally includes $n = 0$ (under the convention $0^x = 0$ for $x \ne 0$).
+- The source allows terms containing both a variable and its negation under the convention that such a term stands for the constant $0$ (Section 2, p. 3; Corollary 3.7, p. 7); the statement above restricts to $k$-DNFs with consistent terms.
 - The source's proof of Corollary 3.7 takes $\gamma = (\log_2 e)^k / (4^k k^k 2^{k^2})$ (Section 3.1, p. 7).
 
 ## Sources
