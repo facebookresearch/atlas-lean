@@ -8,7 +8,7 @@ Use a star-like graph where all players crowd a central vertex in equilibrium wh
 
 ## Depends on
 
-- [Valid and basic utility games](valid-and-basic-utility-games.md)
+- [Valid utility games on available actions](valid-and-basic-utility-games.md)
 
 ## Proof depends on
 
