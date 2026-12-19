@@ -21,10 +21,7 @@ These are successive Hilbert-space expansions on vectors. The input coefficients
 - [Kernel of the adjoint of a densely defined operator](../../symmetric-and-closed-unbounded-operators/kernel-of-the-adjoint.md)
 - [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md): write $D(z)=R_1(z)-R_2(z)$. Both inverses send $(A-zI)y$ to $y$ for $y\in D(A)$, so their difference vanishes on the shifted range and by continuity on its closure. Orthogonal decomposition leaves only the projection of the input onto $\operatorname{Ran}(A-zI)^\perp=N_{\bar z}$. The same argument at $\bar z$, together with $D(z)^*=D(\bar z)$, puts the output in $N_z$.
 - [A separable Hilbert space admits a countable Hilbert basis](../../../hilbert-spaces/separable-hilbert-spaces/exists-countable-hilbert-basis.md): expand the projected input in the basis of $N_{\bar z}$ and apply the bounded difference to that norm limit. Each image $D(z)e_j(\bar z)$ has its own expansion in $N_z$, whose coefficients are the differences of the displayed matrix entries.
-
-## Expansion
-
-Attach the adjoint formula $R_\ell(z)^*=R_\ell(\bar z)$ for the resolvent of a self-adjoint operator (Teschl, (2.72), p. 83).
+- [The adjoint of the resolvent of a self-adjoint operator](adjoint-of-a-self-adjoint-resolvent.md): applying the formula to both extensions gives $D(z)^*=D(\bar z)$.
 
 ## Sources
 
