@@ -14,9 +14,17 @@ For each signed frequency the spatial profiles form a complex line. The correspo
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $[0, \pi]$](../../dirichlet-eigenvalues-eq-nat-sq.md)
+- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $[0, \pi]$](../../boundary-value-problems-and-sturm-theory/dirichlet-eigenvalues-eq-nat-sq.md)
+
+## Expansion
+
+A good expansion links:
+
+- uniqueness for $Z''=-\lambda Z$ with $Z(0)=Z'(0)=0$, for complex $\lambda$ and complex-valued $Z\in C^2([0,\pi])$;
+- the zeros of the complex sine: $\sin w=0$ exactly for $w\in\pi\mathbb Z$;
+- the Dirichlet problem $Y''+\lambda Y=0$, $Y(0)=Y(\pi)=0$, for complex $\lambda$ and complex-valued $Y$: nonzero solutions exactly for $\lambda=n^2$, $n\ge1$, spanned by $\sin(nx)$.
 
 ## Sources
 
