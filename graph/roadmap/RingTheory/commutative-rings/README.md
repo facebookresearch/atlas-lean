@@ -25,3 +25,4 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Undergraduate ring theory: a reading guide](undergraduate-ring-theory-reading-guide.md)
 - [Ideal of a ring](ideal.md)
 - [Quotient ring of a commutative ring by an ideal](quotient-ring.md)
+- [Multiplication by the coordinate ideal need not cancel](bivariate-ideal-noncancellation.md)

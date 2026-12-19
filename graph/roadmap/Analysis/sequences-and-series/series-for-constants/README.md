@@ -2,6 +2,9 @@
 
 Series and infinite products evaluating constants: π, Catalan's constant, Euler's constant, √2, ζ(3), reciprocal central binomial sums.
 
+- [Leibniz series for π](leibniz-series-for/README.md)
+- [The Chudnovsky sum](the-chudnovsky-sum/README.md)
+- [Wallis product for π](wallis-product-for/README.md)
 - [Catalan's constant](catalan-s-constant/README.md)
 - [Ramanujan series for the reciprocal of π](ramanujan-series-for-the-reciprocal-of/README.md)
 - [Ramanujan’s 1103 series](ramanujan-s-1103-series/README.md)
