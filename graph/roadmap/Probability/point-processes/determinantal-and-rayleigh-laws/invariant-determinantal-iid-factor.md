@@ -10,7 +10,7 @@ Lyons (2014) records, from earlier work, that for an invariant determinantal pro
 
 ## Proof depends on
 
-- [Invariant strongly Rayleigh laws are equivariant factors of IID, as a statement](invariant-rayleigh-iid-factor.md)
+- [Invariant strongly Rayleigh laws are factors of IID](invariant-strongly-rayleigh-factor-of-iid.md)
 - [Finite positive-contraction determinantal laws are strongly Rayleigh](finite-positive-contraction-law.md)
 
 ## Sources
