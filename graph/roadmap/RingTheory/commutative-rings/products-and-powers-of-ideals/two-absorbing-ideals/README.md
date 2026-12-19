@@ -26,6 +26,9 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 ## Related results
 
 - [Divided-power operations on an ideal](../divided-powers-on-ideals/operations-on-an-ideal.md), a structure on an ideal rather than a test on triple products.
+- [Multiplying a radical element by either minimal prime lands in the ideal](radical-elements-times-minimal-primes.md)
+- [A product in a radical colon with both factors outside the minimal primes](radical-colon-factors-outside-minimal-primes.md)
+- [The sum step transfers colon membership outside the minimal primes](radical-colon-sum-transfer.md)
 
 ## Sources
 
