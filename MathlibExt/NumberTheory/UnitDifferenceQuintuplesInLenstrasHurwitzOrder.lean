@@ -427,11 +427,13 @@ end LenstraQuintic
 open LenstraQuintic
 
 /-- **Height-two unit-difference extensions in Lenstra’s quintic order.**
-In the quintic order defined by $X^5-X^3+X^2-X-1$, exactly $25$ elements of coefficient
-height at most two extend $0,1,\gamma$ by unit differences. Reduction $\gamma\mapsto2$
-modulo five splits them into $12$ elements above $3$ and $13$ above $4$. Exactly $81$
-unordered pairs extend the triple to five. Even without the height bound six elements
-with all differences units are impossible.
+Let $\gamma$ be the class of $X$ in the quintic order $\mathbb Z[X]/(X^5-X^3+X^2-X-1)$, and say
+that $a_0+a_1\gamma+\dots+a_4\gamma^4$ ($a_i\in\mathbb Z$) has height at most two when every
+$|a_i|\le2$. Then $\gamma$ and $\gamma-1$ are units, and exactly $25$ elements $x$ of height at
+most two make $x$, $x-1$ and $x-\gamma$ all units. The reduction modulo five sending $\gamma$
+to $2$ maps $12$ of them to $3$ and $13$ to $4$. Exactly $81$ unordered pairs of these $25$
+elements have a unit difference, so extend $0,1,\gamma$ to five elements with all differences
+units. No six elements of the order have all their differences units.
 
 Source: H. W. Lenstra, Jr., *Euclidean Number Fields 2*, Math. Intelligencer 2 (1980),
 [(11)–(13) and the quintic example, p. 76](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1980e/art.pdf#page=4).
