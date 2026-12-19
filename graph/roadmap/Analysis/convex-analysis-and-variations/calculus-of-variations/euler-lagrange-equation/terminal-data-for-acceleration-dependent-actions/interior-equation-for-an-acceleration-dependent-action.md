@@ -10,7 +10,7 @@ The partial derivatives are evaluated at $(q(t),q'(t),q''(t),t)$ before taking t
 
 - [Scalar acceleration action with terminal cost](scalar-acceleration-action-with-terminal-cost.md)
 - [Partial derivative on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
-- [Test function on an open set](../../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 

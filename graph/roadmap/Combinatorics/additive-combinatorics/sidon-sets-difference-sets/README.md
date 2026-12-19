@@ -16,3 +16,5 @@ Sidon and B_h-sets (bounds, counts, greedy and thick constructions, isolated sum
 - [Singer difference sets](singer-difference-sets/README.md)
 - [Upper bounds for Sidon sets](upper-bounds-for-sidon-sets/README.md)
 - [Singer's difference set theorem](singer-cyclic-difference-set-exists.md)
+- [Sumsets of dense Sidon sets modulo m (Erdős Problem 154)](erdos-problem154/README.md)
+- [Pairs of Sidon sets with disjoint differences (Erdős Problem 43)](erdos-problem43/README.md)
