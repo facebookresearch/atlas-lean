@@ -33,14 +33,13 @@ with the convention $\inf \emptyset = \infty$ if $U$ is non-displaceable.
 - [Gromov width of a symplectic manifold](gromov-width.md)
 - [Gromov's non-squeezing theorem](gromov-non-squeezing-theorem.md)
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](hofer-norm-and-hofer-metric.md)
+- [Folded ball embedding from a disjoining hypersurface](folded-ball-embedding-from-disjunction.md)
+- [Usher's displacement bound for the contractible-orbit Hofer–Zehnder capacity](usher-contractible-orbit-capacity-bound.md)
 
 ## Expansion
 
-An expansion into intermediate results separates:
 
-- **Symplectic suspension of a Hamiltonian isotopy:** constructing the symplectic fiber bundle over a planar disk $D$ of area $\|H\| + \varepsilon$ from a Hamiltonian $H$ displacing an embedded ball $B^{2n}(r) \subset U$ (Lalonde–McDuff 1995, §2);
-- **Embedding a split cylinder / ball into the doubled suspension:** using the displacement condition $\phi(B) \cap B = \emptyset$ to embed a symplectic ball of capacity $\pi r^2$ into a split product $M \times S^2(a)$ of sphere area $2\|H\| + \varepsilon$, then applying Gromov non-squeezing to deduce $2\|H\| \ge \pi r^2$;
-- **Sharp constant-$1$ refinement:** Floer-theoretic spectral invariants on closed symplectic manifolds removing the factor of $1/2$ (Usher 2010, Theorem 1.1).
+The [split-ball lemma](split-ball-embedding.md) isolates the planar construction in Lalonde–McDuff, §2, Lemma 2.1. The [folded embedding](folded-ball-embedding-from-disjunction.md) then puts a ball of capacity $c$ into a product with a disk of area $E+c/2+\varepsilon$, where $E$ is the area budget for the disjoining hypersurface. Product non-squeezing (Lalonde–McDuff, Theorem 1.4) gives $c\le E+c/2+\varepsilon$. The remaining geometric steps are to relate that area budget to Hofer length and to develop the doubled-ball argument for the Euclidean constant-$1$ bound (§2, Proposition 2.2). For closed manifolds, [Usher's bound](usher-contractible-orbit-capacity-bound.md) controls the stronger contractible-orbit Hofer–Zehnder capacity, which dominates Gromov width. His compact-subset supremum is no larger than the infimum over maps displacing all of $U$, since each such map displaces every compact subset of $U$ (§1). The spectral-invariant estimates behind Usher's bound remain to be expanded (§1.2 and §§2–4).
 
 ## Sources
 

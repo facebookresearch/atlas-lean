@@ -17,3 +17,6 @@ Connects with the existing symplectic capacity and packing pages [Gromov width o
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](hofer-norm-and-hofer-metric.md)
 - [Displacement energy and the Lalonde–McDuff energy–capacity inequality](energy-capacity-inequality.md)
 - [Nondegeneracy of Hofer's bi-invariant metric](nondegeneracy-of-hofer-metric.md)
+- [Split-ball embedding over two planar rectangles](split-ball-embedding.md)
+- [Folded ball embedding from a disjoining hypersurface](folded-ball-embedding-from-disjunction.md)
+- [Usher's displacement bound for the contractible-orbit Hofer–Zehnder capacity](usher-contractible-orbit-capacity-bound.md)
