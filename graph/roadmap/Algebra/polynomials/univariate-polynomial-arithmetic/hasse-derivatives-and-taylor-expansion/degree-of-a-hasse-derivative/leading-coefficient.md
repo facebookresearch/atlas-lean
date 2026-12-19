@@ -8,7 +8,7 @@ Here $C:R\to R[X]$ sends a coefficient to its constant polynomial. For $f=0$, bo
 
 ## Related results
 
-- [The Hasse derivative of a monomial](monomials.md)
+- [The Hasse derivative of a monomial](../monomials.md)
 
 ## Sources
 

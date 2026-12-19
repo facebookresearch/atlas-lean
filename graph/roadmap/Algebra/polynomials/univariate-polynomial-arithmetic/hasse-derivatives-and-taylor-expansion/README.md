@@ -10,10 +10,7 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 
 ## Degree and vanishing
 
-- [Hasse derivatives vanish above the natural degree](above-the-degree.md)
-- [An upper bound for the degree of a Hasse derivative](degree-bound.md)
-- [The top Hasse derivative recovers the leading coefficient](leading-coefficient.md)
-- [The exact degree of a Hasse derivative when repeated addition is injective](exact-degree.md)
+- [The degree of a Hasse derivative](degree-of-a-hasse-derivative/README.md)
 
 ## Operations
 

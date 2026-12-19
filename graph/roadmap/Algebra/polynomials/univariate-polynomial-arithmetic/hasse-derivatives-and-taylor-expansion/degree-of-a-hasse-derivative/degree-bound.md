@@ -8,7 +8,7 @@ The right-hand side is $d-k$ when $k\leq d$, and zero otherwise.
 
 ## Related results
 
-- [Reading an individual coefficient of a Hasse derivative](coefficients.md)
+- [Reading an individual coefficient of a Hasse derivative](../coefficients.md)
 
 ## Sources
 
