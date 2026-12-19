@@ -13,7 +13,7 @@ None.
 
 ## Background
 
-- [Regularized follow-the-leader on linearized losses](../regularized-follow-the-leader-on-linearized-losses.md)
+- [Regularized follow-the-leader on linearized losses](../regularized-follow-the-leader-and-mirror-descent/regularized-follow-the-leader-on-linearized-losses.md)
 
 ## Sources
 

@@ -15,13 +15,13 @@ $$
 
 ## Depends on
 
-- [Online convex optimization protocol and projected online gradient descent](online-convex-optimization-algorithms/online-convex-optimization-and-projected-ogd.md)
-- [Is RFTLRun](online-convex-optimization-algorithms/is-rftlrun.md)
+- [Online convex optimization protocol and projected online gradient descent](../online-convex-optimization-algorithms/online-convex-optimization-and-projected-ogd.md)
+- [Is RFTLRun](../online-convex-optimization-algorithms/is-rftlrun.md)
 - [Regularizer and relative diameter in online convex optimization](regularizer-and-relative-diameter.md)
-- [Convex set](../../../Geometry/convex-geometry/convex-set.md)
-- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
-- [Gradient of a function on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
+- [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
+- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
 
 ## Proof depends on
 

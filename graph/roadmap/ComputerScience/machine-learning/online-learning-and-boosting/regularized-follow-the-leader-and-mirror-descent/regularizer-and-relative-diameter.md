@@ -18,9 +18,9 @@ $$
 
 ## Depends on
 
-- [Convex set](../../../Geometry/convex-geometry/convex-set.md)
-- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
-- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
+- [Convex set](../../../../Geometry/convex-geometry/convex-set.md)
+- [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Hessian matrix](../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 
 ## Proof depends on
 
