@@ -29,21 +29,29 @@ namespace MathlibExt.NumberTheory
 open QuadraticAlgebra Complex
 noncomputable section
 
-/-- Degree on the complex torus with integral period module `ℤ[τ]`, measured by the index
-of the image lattice (and zero by convention for the zero multiplier). -/
+/-- The index of the image of multiplication by `u` in the rank-two lattice
+`QuadraticAlgebra ℤ a b`, and `0` for `u = 0`. -/
 public def cmPeriodIndex {a b : ℤ} (u : QuadraticAlgebra ℤ a b) : ℕ :=
   if u = 0 then 0 else
     Nat.card (_ ⧸ LinearMap.range (DistribSMul.toLinearMap ℤ (QuadraticAlgebra ℤ a b) u))
 
 /-- **The rational Rosati norm is the integral period index divided by the denominator squared.**
-For every element of the tensor product, the two characteristic roots are its scalar and its
-Rosati conjugate. Complex conjugation is identified under the nonreal period embedding.
+Let $O=\mathbb Z[\omega]$ with $\omega^2=a+b\omega$, embedded in $\mathbb C$ by a nonreal
+$\tau$ with $\tau^2=a+b\tau$ (the scalar of $x+y\omega$ is $x+y\tau$). For every $\xi$ in
+$\mathbb Q\otimes O$, with image `z` in the rational quadratic algebra and norm $N$: the scalar
+of `star z` is the complex conjugate of the scalar of `z`; $0\le N(z)$; $N(z)=0$ iff $\xi=0$;
+$N(\mathrm{star}\,z)=N(z)$; $N(zw)=N(z)N(w)$ for all `w`; for nonzero integral `u`, the scalar
+of `star u` is `cmPeriodIndex u` divided by the scalar of `u`; both `z` and its Rosati conjugate
+`star z` are roots of `X^2 - (trace z) X + norm z`; some positive integer multiple $dz$ is
+integral; and whenever $dz$ equals an integral `u` with $d>0$, $N(z)=$ `cmPeriodIndex u`$/d^2$.
 The integral degree is a quotient cardinality, not a definition in terms of the norm.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 13,
-Lemmas 13.8 and 13.11, pp. 4–5, <https://math.mit.edu/classes/18.783/2017/LectureNotes13.pdf>.
-This specializes the rational endomorphism algebra to the complex torus of an imaginary
-quadratic order. The denominator and index comparison is supplied here. -/
+Lemmas 13.8 and 13.11, pp. 4–5, <https://math.mit.edu/classes/18.783/2017/LectureNotes13.pdf>;
+the integer-multiple and denominator clauses: p. 3 (the paragraph after Lemma 13.6) and the
+proof of Lemma 13.8. This specializes the rational endomorphism algebra to the complex torus of
+an imaginary quadratic order. In this model the degree is the lattice index `cmPeriodIndex`,
+and its equality with the norm is proved here. -/
 public theorem rosati_norm_and_characteristic_roots_for_cm_quasiendomorphisms
     (a b : ℤ) (τ : ℂ) (hn : τ.im ≠ 0) (hτ : τ * τ = (a : ℂ) + b * τ) :
     let O := QuadraticAlgebra ℤ a b
