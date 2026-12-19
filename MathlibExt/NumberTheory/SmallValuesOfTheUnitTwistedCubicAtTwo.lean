@@ -147,7 +147,7 @@ private lemma census (a b : ℤ) (lo : 1 ≤ b) (hi : b ≤ 100000)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide +kernel) small
 private lemma facts (a b w : ℤ) (h : (a, b, w) ∈ points) :
-    w = form a b ∧ (a.natAbs).Coprime b.natAbs ∧ |w| ≤ b ∧ 2*b ≤ 5*|w| ∧
+    w = form a b ∧ |w| ≤ b ∧ 2*b ≤ 5*|w| ∧
     (2*b = 5*|w| ↔ a = -2 ∧ b = 5) := by
   simp only [points,List.mem_cons,List.not_mem_nil,or_false] at h
   rcases h with h|h|h|h|h <;> cases h <;> decide +kernel
@@ -155,10 +155,11 @@ end StanfordTwist
 open StanfordTwist
 
 /-- **Small values of the unit-twisted cubic at two.**
-For primitive integers $a,b$ with $1\le b\le100000$, exactly five pairs satisfy
-$|F(a,b)|\le b$ for the cubic coefficient of $(1+\sqrt2)(a+b\sqrt2)^3$.
-Their denominators are $5,52,1171,8655,35791$ and their respective values are
-$2,47,624,-8146,25724$. The minimum of $|F|/b$ is $2/5$, attained only at $(-2,5)$.
+Let $F(a,b)=a^3+3a^2b+6ab^2+2b^3$. For all integers $a,b$, $F(a,b)$ is the coefficient of
+$\sqrt2$ in $(1+\sqrt2)(a+b\sqrt2)^3$, computed in $\mathbb{Z}[\sqrt2]$. For integers $a,b$
+with $1\le b\le100000$, $|F(a,b)|\le b$ holds if and only if $(a,b,F(a,b))$ is one of
+$(-2,5,2)$, $(-21,52,47)$, $(-473,1171,624)$, $(-3496,8655,-8146)$, $(-14457,35791,25724)$;
+moreover $2b\le5|F(a,b)|$, with equality if and only if $(a,b)=(-2,5)$.
 
 Source: Brian Conrad, Stanford Math 154, *Diophantine applications of class groups*,
 [§1, pp. 1–2](https://math.stanford.edu/~conrad/154Page/handouts/unitPicex.pdf#page=2).
@@ -166,15 +167,15 @@ The handout obtains the unit-twisted cubic; the bounded classification
 and sharp ratio are derived here. -/
 public theorem small_values_of_the_unit_twisted_cubic_at_two :
     (∀ a b : ℤ, (((⟨1,1⟩ : A) * (⟨a,b⟩ : A)^3).im) = form a b) ∧
-    (∀ a b : ℤ, 1 ≤ b → b ≤ 100000 → a.natAbs.Coprime b.natAbs →
+    (∀ a b : ℤ, 1 ≤ b → b ≤ 100000 →
       (|form a b| ≤ b ↔ (a,b,form a b) ∈ points) ∧
       2*b ≤ 5*|form a b| ∧ (2*b = 5*|form a b| ↔ a = -2 ∧ b = 5)) := by
-  refine ⟨coeff, fun a b lo hi _ => ?_⟩
+  refine ⟨coeff, fun a b lo hi => ?_⟩
   by_cases h : |form a b| ≤ b
   · have m := census a b lo hi h
     have f := facts a b _ m
-    exact ⟨iff_of_true h m,f.2.2.2⟩
-  · have ne : (a,b,form a b) ∉ points := fun m => h (facts a b _ m).2.2.1
+    exact ⟨iff_of_true h m,f.2.2⟩
+  · have ne : (a,b,form a b) ∉ points := fun m => h (facts a b _ m).2.1
     exact ⟨iff_of_false h ne, by omega, by
       constructor
       · omega
