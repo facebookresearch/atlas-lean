@@ -1,6 +1,6 @@
 # Rectangle-DAGs for a total two-party search problem
 
-A labelled directed graph is
+For any two-party search relation `S ⊆ X × Y × O` (totality of `S` is already implied by the existence of a `RectangleDAG` or by the seven conditions), a labelled directed graph is
 represented by `RectangleDAG` exactly when it is acyclic, its root has no incoming edges,
 its out-degree is at most two, every vertex label is a combinatorial rectangle, its root
 label is the full input product, every non-sink rectangle is covered by its children's

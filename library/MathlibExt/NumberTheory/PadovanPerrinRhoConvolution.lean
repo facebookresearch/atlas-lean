@@ -69,8 +69,8 @@ private theorem denominator_mul_rho [CommRing R] (k₁ k₂ : R) (p s : ℕ) (hs
       ring
 
 /-- **Combinatorial expression of the Padovan–Perrin sequences.** Let $R$ be a commutative ring,
-let $k_1, k_2 \in R$, let $p, s$ be positive integers, and let $v \colon \mathbb{N} \to R$ satisfy
-$v(n + s + p) = k_1 v(n + p) + k_2 v(n)$ for every $n$. For $0 \le m \le s + p - 1$ put
+let $k_1, k_2 \in R$, let $p \in \mathbb{N}$ and $s \ge 1$, and let $v \colon \mathbb{N} \to R$
+satisfy $v(n + s + p) = k_1 v(n + p) + k_2 v(n)$ for every $n$. For $0 \le m \le s + p - 1$ put
 $A_m = k_2 v(m) + k_1 v(m + p)$ if $m < s$ and $A_m = k_2 v(m)$ if $m \ge s$. Let $\rho(N, s + p)$
 be the Padovan–Perrin coefficient: $0$ for $N < s + p$, and for $N \ge s + p$ the sum of
 $\binom{a+b}{a} k_1^a k_2^b$ over all $a, b \ge 0$ with $s a + (s + p) b = N - (s + p)$. Then for
@@ -83,13 +83,13 @@ $0$); the constraint used here is the one of the paper's general formula (12).
 
 Source: Elen Viviani Pereira Spreafico, Mustapha Rachidi, and Paula Maria Machado Cruz Catarino,
 *On a Model of (k;p;s)-Generalized Padovan-Perrin and Fibonacci Fundamental System*, INTEGERS 24
-(2024), Article A49, Theorem 3 (`integers-2024-A49-thm-3`). -/
-theorem padovanPerrin_eq_sum_rho [CommRing R] (k₁ k₂ : R) (p s : ℕ) (hp : 0 < p)
+(2024), Article A49, Theorem 3 (`integers-2024-A49-thm-3`).
+The source assumes $p \ge 1$; the case $p = 0$ is derived here. -/
+theorem padovanPerrin_eq_sum_rho [CommRing R] (k₁ k₂ : R) (p s : ℕ)
     (hs : 0 < s) (v : ℕ → R) (hv : (padovanPerrinRecurrence k₁ k₂ p s).IsSolution v) (n : ℕ)
     (hn : s + p ≤ n) :
     v n = ∑ m ∈ Finset.range (s + p), padovanPerrinRho k₁ k₂ p s (n - m) *
       (k₂ * v m + if m < s then k₁ * v (m + p) else 0) := by
-  have _ := hp
   let r := s + p
   let G : PowerSeries R := mk v
   let I : PowerSeries R := mk fun j => if j < r then v j else 0
