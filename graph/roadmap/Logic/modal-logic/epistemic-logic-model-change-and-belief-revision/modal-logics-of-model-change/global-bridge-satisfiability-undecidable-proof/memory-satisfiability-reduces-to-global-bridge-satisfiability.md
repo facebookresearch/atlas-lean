@@ -17,14 +17,12 @@ at some world of some model with initially empty memory, if and only if $\tau(\v
 
 - [Add rel](../add-rel.md)
 - [Update valuation](../update-valuation.md)
+- [Global bridge witnesses for marking an unmarked world](global-bridge-marking-witnesses.md)
 
 ## Expansion
 
-1. The journal proves this lemma as an easier version of its Lemma 29. Adapt that proof (§4.2.1, “Global Sabotage,”
-   Definition 26, Propositions 27–28 and Lemma 29 with its proof, pp. 19–20 of the author-hosted copy) from deleting
-   marking edges to creating them: both directions, including how the structure guarantees a fresh $s$-target for the
-   marking edge of each remembered world.
-2. Show that the normal-form rewrite is effective.
+
+The marking-witness lemma shows that, at an unmarked world, any global bridge step making $\Diamond s$ true must add an edge from that world to an $s$-world. Complete both directions of the depth-bounded induction following the journal’s Lemma 29 (§4.2.1, pp. 19–20). In the reverse direction, resolve the existence of an $s$-target: Definition 34 (§4.2.2, p. 22) rules out nearby $s$-worlds but does not require one to exist anywhere. Also show that the proper-normal-form rewrite is effective.
 
 ## Sources
 

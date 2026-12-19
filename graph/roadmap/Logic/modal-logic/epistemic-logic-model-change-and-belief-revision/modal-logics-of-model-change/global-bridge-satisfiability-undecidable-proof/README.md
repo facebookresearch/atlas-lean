@@ -9,3 +9,4 @@ reflects satisfiability.
 
 - [Translation of memory logic into global bridge logic](global-bridge-translation.md)
 - [Memory satisfiability reduces to global bridge satisfiability](memory-satisfiability-reduces-to-global-bridge-satisfiability.md)
+- [Global bridge witnesses for marking an unmarked world](global-bridge-marking-witnesses.md)
