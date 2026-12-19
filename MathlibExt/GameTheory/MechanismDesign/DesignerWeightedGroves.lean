@@ -18,7 +18,17 @@ A bidder can change its entire reported valuation function. Its utility after th
 still evaluated at its original value, not at the replacement report. The designer's known
 outcome value is a score offset; in the unweighted mechanism it counts toward social surplus.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definitions 16.2.1–16.2.3 and (16.1), pp. 289–290, and Exercises 16.1 and 16.3, p. 297 (designer value and affine-score questions). The score-gap and tie characterizations, zero-weight boundary, and finite constructions on real reports are proved here.
+Sources: Anna R. Karlin and Yuval Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of December 13, 2016,
+Definitions 16.2.1–16.2.3 and (16.1), pp. 289–290, and Exercises 16.1 and 16.3, p. 297
+(designer value and affine-score questions).
+N. Nisan, *Introduction to mechanism design (for computer scientists)*,
+Chapter 9 of *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.5.3,
+Definition 9.30 and Proposition 9.31, p. 228 (not read; unverified),
+covers truthfulness of weighted Groves payments at positive weights. The exact score-gap
+identity with its zero-loss criterion, the zero-weight boundary, and the finite constructions
+on real reports are proved here.
 -/
 
 @[expose] public section
@@ -43,7 +53,15 @@ multiplied by $w_i$, is the original-profile score of the original outcome minus
 outcome. Thus for a score-maximizing selector every such loss is nonnegative; it is zero iff
 the new outcome also maximizes the original score. Other bidders' reports stay fixed.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.3, p. 297 (truthful payment design for a fixed-range affine score). The real-report identity with an own-report-independent term, positive payer weight and exact equality test is proved here. -/
+Sources: Anna R. Karlin and Yuval Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of December 13, 2016,
+Exercise 16.3, p. 297 (truthful payment design for a fixed-range affine score).
+N. Nisan, *Introduction to mechanism design (for computer scientists)*,
+Chapter 9 of *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.5.3,
+Definition 9.30 and Proposition 9.31, p. 228 (not read; unverified),
+covers weighted Groves payments at positive weights. The exact loss identity with an
+own-report-independent term and its zero-loss criterion are proved here. -/
 theorem deviation_score_gap (hh : IndependentOfOwn h) (i : I) (hw : 0 < w i)
     (v : I → A → ℝ) (r : A → ℝ) : let d := update v i r
     let p := weightedGrovesPayment w c h f
@@ -77,10 +95,18 @@ For finitely many bidders reporting arbitrary real-valued functions, choose a hi
 score in a fixed range at every profile. Use the weighted Groves payment at each positive
 weight with an own-report-independent term. Truth is weakly dominant, with arbitrary choice
 among maximizers when all weights are positive. More generally allow nonnegative weights:
-if every zero-weight bidder cannot change the selected outcome and its payment is independent
-of its report, the same result holds. Its charge here is the independent term alone.
+if no zero-weight bidder can change the selected outcome, the same result holds; such a
+bidder's charge is then the independent term alone.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.3, p. 297 (affine-score mechanism design question). The positive-weight result for arbitrary maximizer selection and the zero-weight dummy extension on unrestricted real reports are proved here. -/
+Sources: Anna R. Karlin and Yuval Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of December 13, 2016,
+Exercise 16.3, p. 297 (affine-score mechanism design question).
+N. Nisan, *Introduction to mechanism design (for computer scientists)*,
+Chapter 9 of *Algorithmic Game Theory*, Cambridge University Press, 2007, §9.5.3,
+Definition 9.30 and Proposition 9.31, p. 228 (not read; unverified),
+covers the positive-weight case with any choice among maximizers. The zero-weight dummy
+extension on unrestricted real reports is proved here. -/
 theorem weighted_truthful (hh : IndependentOfOwn h) (H : MaximizesScore f w c)
     (hn : ∀ i, 0 ≤ w i) (dummy : ∀ i, w i = 0 → ∀ v r, f (update v i r) = f v) :
     IsIncentiveCompatible (fun v => (f v : A)) (weightedGrovesPayment w c h f) := by
@@ -93,10 +119,10 @@ private noncomputable def argmax [Finite S] [Nonempty S] (g : S → ℝ) : S :=
 
 /-- **A truthful finite affine maximizer with score-only tie breaking.**
 For finitely many bidders and a fixed nonempty finite range, give each outcome a real offset
-and each bidder a nonnegative weight. There exists a choice rule maximizing the affine score
-that, with weighted Groves payments and any own-report-independent terms, makes truth weakly
-dominant on real valuation reports. A bidder with weight zero cannot change this rule's choice,
-even when multiple outcomes tie.
+and each bidder a nonnegative weight. For any own-report-independent terms, there exists a
+choice rule maximizing the affine score that, with the weighted Groves payments using those
+terms, makes truth weakly dominant on real valuation reports. A bidder with weight zero cannot
+change this rule's choice, even when multiple outcomes tie.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.3, p. 297 (choose a maximizing outcome and design truthful payments). The finite selector, real-report domain and zero-weight tie guarantee are proved here. -/
 theorem exists_weighted_rule [Finite S] [Nonempty S] (hn : ∀ i, 0 ≤ w i) (hh : IndependentOfOwn h) :
@@ -116,7 +142,11 @@ On a fixed finite nonempty outcome range with known real designer value $c(a)$, 
 maximum of $c(a)$ plus all reported values except bidder $i$'s. This term ignores bidder $i$'s
 report, not the outcome-dependent designer value.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definition 16.2.3, (16.1), p. 290 (first term on the full outcome set). The finite fixed-range construction with real-valued reports and its incentive properties are proved here. -/
+Source: Anna R. Karlin and Yuval Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of December 13, 2016,
+Definition 16.2.3, (16.1), p. 290 (first term on the full outcome set). The finite fixed-range
+construction with real-valued reports is introduced here. -/
 noncomputable def designerPivot [Fintype S] [Nonempty S] (c : S → ℝ) (i : I) (v : I → A → ℝ) : ℝ :=
   univ.sup' univ_nonempty fun a : S => c a + othersWelfare v i a
 
@@ -155,9 +185,7 @@ theorem designer_pivot_spec [Fintype S] [Nonempty S]
 /-- **A nonpositive bidder weight can permit an unimplementable score maximizer.**
 With two bidders and two outcomes, use weights one and $k\le0$ and zero outcome offsets. There
 exists a rule maximizing the affine score for every profile of real valuation reports for
-which no real payments make truth weakly dominant. At $k=0$ the rule can use the second
-bidder's report to resolve ties against it. The impossibility already follows from deviations
-between two nonnegative valuation functions with the other bidder reporting zero.
+which no real payments make truth weakly dominant.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 16.3, p. 297, asks for a truthful mechanism for an affine objective. The two-bidder counterexample for an adverse zero-weight tie rule or a negative weight is proved here. -/
 theorem adverse_rule (k : ℝ) (hk : k ≤ 0) :
