@@ -14,6 +14,9 @@ Every convex function $F:H\to\mathbb R$ on a Hilbert space that is lower semicon
 
 Attach proof prerequisites for the passage from norm to weak sequential lower semicontinuity in Hunter and Nachtergaele, §8.6, p. 210 and Exercise 8.19, p. 214.
 
+- Prove that if $(x_n)$ converges weakly to $x$ in a Hilbert space, then there is a sequence of finite convex combinations of the $x_n$ converging to $x$ in norm (Hunter and Nachtergaele, 2001, §8.6, Theorem 8.48 and its proof, p. 210).
+- Prove that a norm-closed convex subset of a Hilbert space is weakly sequentially closed (Hunter and Nachtergaele, 2001, §8.6, paragraph after Theorem 8.48, p. 210).
+
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.6, paragraph after Theorem 8.48, p. 210](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=24). The text states the lower-semicontinuity implication and refers to Exercise 8.19.
