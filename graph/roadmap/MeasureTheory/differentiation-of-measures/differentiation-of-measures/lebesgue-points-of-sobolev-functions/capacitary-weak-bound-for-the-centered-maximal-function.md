@@ -30,10 +30,13 @@ over real $v\in W^{1,p}(\mathbb R^n)$ with $v\ge1$ Lebesgue-almost everywhere on
 ## Proof depends on
 
 - [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md): use the energy of the admissible test $Mu/\lambda$ as an upper bound on the infimum.
+- [Strict superlevel sets of the centered maximal function are open](strict-superlevel-sets-of-the-centered-maximal-function-are-open.md)
+- [Sobolev norm bound for the centered maximal function](sobolev-norm-bound-for-the-centered-maximal-function.md)
 
 ## Expansion
 
-Supply the openness of the strict maximal superlevel set and the Sobolev norm estimate (5.5) from Theorem 5.4 used in Theorem 4.29 (pp. 109, 123).
+
+The openness lemma lets the strict superlevel set serve as its own open neighborhood, so a real-valued representative of $Mu/\lambda$ is admissible there. Estimate (5.5) bounds the coordinate Sobolev norm of this test function. It remains to relate that norm to the full energy defined here using the Euclidean gradient norm.
 
 ## Sources
 
