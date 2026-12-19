@@ -11,7 +11,7 @@ $$\mathcal Lg(s)=e^{-as}F(s).$$
 - [Exponential order at positive infinity](../../uniqueness-of-laplace-and-mellin-transforms/exponential-order-at-positive-infinity.md)
 - [Time shift of a signal](../../../../control-theory/signals-and-linear-systems/shift.md): apply the shift to the signal extended by zero to negative time, not to an arbitrary extension.
 - [Unit step path](../../../../../Probability/central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/step-ind.md): the gate includes its starting point, so $g(a)=f(0)$.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): here the finite-interval integrals use ordinary length measure and integrable integrands.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): here the finite-interval integrals use ordinary length measure and integrable integrands.
 
 ## Proof depends on
 
