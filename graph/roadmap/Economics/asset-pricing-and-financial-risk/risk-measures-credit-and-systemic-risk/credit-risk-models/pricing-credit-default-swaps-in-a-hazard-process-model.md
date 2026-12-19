@@ -45,16 +45,19 @@ These formulas reduce pricing to expectations under the reference information, a
 
 ## Proof depends on
 
+
 - Hazard process of a default time, linked under Depends on: part 1 of its theorem, the key formula for pre-default values (Proposition 2.1).
 - The remaining steps use the prerequisites listed under Expansion.
+- [Valuation of a discounted recovery paid at default](discounted-recovery-at-default.md)
+- [Valuation of discounted dividends paid before default](discounted-dividends-before-default.md)
+- [Ex-dividend price of a defaultable claim](ex-dividend-price-of-a-defaultable-claim.md)
+- [Ex-dividend price of a fixed-spread credit default swap](fixed-spread-cds-valuation.md)
 
 ## Expansion
 
-A sound expansion replaces this node by one result page for each of parts 1–3, each with the hypotheses that part needs, and gives those pages the following prerequisites as pages they link.
+Parts 1 and 2 have separate valuation pages. Part 1 links the recovery and stopped-dividend valuations as well as the survival-conditioning identity. The general predictable default-time projection against $dG$ invoked in both cash-flow calculations is cited, not proved, in equation (8) of the source; the recovery page states the resulting intensity valuation.
 
-- Valuation of a recovery payment at default for an $\mathbb{F}$-predictable recovery process, used in the proof of Proposition 2.1 of the source.
-
-- The analogous formula for a dividend stream paid before default, $\int_{(t, T]} B_u^{-1} (1 - H_u) \, dA_u$.
+For part 3, separate the par-spread quotient in Section 2.1.4 from the mark-to-market identity in Proposition 2.3. The quotient requires a finite, strictly positive premium-leg denominator before maturity, and the market quote applies only before default. The mark-to-market result must treat the inception spread as fixed after inception but measurable at inception. Its unit-premium annuity must count only payments after valuation and before default or maturity: the underlying discounted payment is $\int_{(t,T]}B_u^{-1}\mathbf 1_{\{u<\tau\}}\,du$, zero when $\tau\le t$. At maturity the ex-dividend value is zero; the par-spread quotient has zero denominator there and does not define a spread.
 
 ## Sources
 
