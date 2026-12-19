@@ -21,8 +21,8 @@ Proof of the SDP complementarity equivalence: write $X = R^\top R$ and $S = Q^\t
 ## Depends on
 
 - [Verifiable primal-dual optimality certificates for LP, SOCP, and SDP](conic-primal-dual-optimality-certificates.md)
-- [Real soundness of a rational LP certificate check](../../../rational-lp-gap-checker/real-feasible-and-gap-le-of-checks.md)
-- [Factored certificate gives a lower bound for the semidefinite program](../../../factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
+- [Real soundness of a rational LP certificate check](../../../convex-programs-and-certificates/rational-lp-gap-checker/real-feasible-and-gap-le-of-checks.md)
+- [Factored certificate gives a lower bound for the semidefinite program](../../../convex-programs-and-certificates/factored-semidefinite-programming-lower-bound/factored-certificate-mem-lower-bounds.md)
 
 ## Proof depends on
 

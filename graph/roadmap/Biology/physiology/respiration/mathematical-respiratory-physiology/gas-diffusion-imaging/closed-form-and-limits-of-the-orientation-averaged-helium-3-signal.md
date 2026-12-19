@@ -13,12 +13,12 @@ $$\lim_{b \to 0^+} \mathrm{ADC}(b) = \bar D .$$
 
 - [Anisotropic diffusion model of the helium-3 signal in acinar airways](anisotropic-diffusion-model-of-the-helium-3-signal-in-acinar-airways.md),
   for the signal integral
-- [Complementary error function](<../../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc.md>), for the error function in the statement
+- [Complementary error function](<../../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/erfc.md>), for the error function in the statement
 
 ## Proof depends on
 
-- [Complementary error function](<../../../../../Analysis/partial-differential-equations/heat-equation/fick-diffusion/erfc.md>), for the evaluation of the orientation integral
-- [Parameter derivative of a fixed-interval integral](<../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md>), for the small-b limit
+- [Complementary error function](<../../../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/fick-diffusion/erfc.md>), for the evaluation of the orientation integral
+- [Parameter derivative of a fixed-interval integral](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md), for the small-b limit
 
 ## Expansion
 
