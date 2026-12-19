@@ -4,5 +4,5 @@ Evolutionary distance between two copy-number profiles (CNPs) measured as the ch
 
 - [Unary Transformation Problem](unary-transformation-problem.md)
 - [Strong NP-hardness of copy-number profile transformation, unary form](strongly-nphard-transformation.md)
-- [Strong NP-hardness of the copy-number profile transformation problem](strong-np-hardness-of-copy-number-profile-transformation.md)
+- [Strong NP-hardness of copy-number profile transformation: the model, the result and its pages](strong-np-hardness-of-copy-number-profile-transformation.md)
 - [Flat-interval 2-approximation of copy-number profile distance](flat-interval-2-approximation-of-copy-number-profile-distance.md)
