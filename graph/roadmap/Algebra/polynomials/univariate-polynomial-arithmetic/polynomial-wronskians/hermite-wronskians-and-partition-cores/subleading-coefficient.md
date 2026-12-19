@@ -19,7 +19,8 @@ The sum takes the content (column minus row) of each cell of the **whole** Young
 ## Depends on
 
 - [Factorization of a Hermite Wronskian at the origin](core-factorization.md), for the remainder polynomial, its degree and the normalization with decreasing indices.
-- [Young's lattice](../../../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md) and Bonneux–Dunning–Stevens, (4.21) (v1, p. 19), for the diagram and the sum of its cell contents.
+- [Young's lattice](../../../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md), for the Young diagram of $\lambda$.
+- [Content Sum](../../../../../AlgebraicGeometry/algebraic-curves/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/content-sum.md), for the sum of the contents of the cells of $\lambda$ (the source's $c(\lambda)$, (4.21), v1 p. 19); that page numbers rows and columns from zero, which gives the same sum, since $j-i$ is unchanged when both indices shift by one.
 
 ## Proof depends on
 
