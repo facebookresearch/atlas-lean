@@ -12,7 +12,7 @@ Both formulas are evaluated on trial paths whether or not they satisfy the const
 
 ## Depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md): the positions and velocities lie in the same real coordinate space, here of dimension $m$.
 
 ## Sources

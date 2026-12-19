@@ -8,9 +8,9 @@ The fixed-length problem minimizes $E$ among admissible graphs with $\ell[y]=L$ 
 
 ## Depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Length of a $C^1$ curve](../../../real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): for the plane curve $x\mapsto(x,y(x))$, the Euclidean norm of the velocity gives the length element in both integrals.
+- [Length of a $C^1$ curve](../../../real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): for the plane curve $x\mapsto(x,y(x))$, the Euclidean norm of the velocity gives the length element in both integrals.
 
 ## Sources
 

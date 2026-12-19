@@ -64,7 +64,6 @@ variable {d : ℕ}
 
 theorem gronwall_dct (f f' : ℝ → ℝ) (a p : ℝ) (ha0 : 0 < a) (hap : a < p) (hp1 : p < 1)
     (hcont : ContinuousOn f (Icc a p))
-    (hub : ∀ t ∈ Icc a p, f t ≤ 1)
     (hfa : 0 ≤ f a)
     (hderiv : ∀ t ∈ Ioo a p, HasDerivAt f (f' t) t)
     (hdiff_ineq : ∀ t ∈ Ioo a p, f' t ≥ (1 / (t * (1 - t))) * (1 - f t)) :
@@ -95,8 +94,6 @@ theorem gronwall_dct (f f' : ℝ → ℝ) (a p : ℝ) (ha0 : 0 < a) (hap : a < p
     intro t ht
     have ht0 : (0 : ℝ) < t := lt_trans ha0 ht.1
     have h1t : (0 : ℝ) < 1 - t := by have := ht.2; linarith
-    have htIcc : t ∈ Icc a p := ⟨le_of_lt ht.1, le_of_lt ht.2⟩
-    have hfle : f t ≤ 1 := hub t htIcc
     have hdi := hdiff_ineq t ht
     have hμpos : (0 : ℝ) ≤ t / (1 - t) := by positivity
     have key : (1 / (t * (1 - t))) * (1 - f t) * (t / (1 - t)) = (1 - f t) * (1 / (1 - t) ^ 2) := by
@@ -194,7 +191,7 @@ theorem theta_ge_meanField (q : ℝ≥0) (hq : q ≤ 1)
   have hbound : ∀ n, crossProb d q hq (n + 1) ≥ ((q : ℝ) - a) / ((q : ℝ) * (1 - a)) := by
     intro n
     have hg := gronwall_dct (crossProbReal d (n + 1)) (F' n) a (q : ℝ) ha0 haq hq1
-      (hcont n) (fun t _ => crossProbReal_le_one d (n + 1) t)
+      (hcont n)
       (crossProbReal_nonneg d (n + 1) a) (hderiv n) (hdiffineq n)
     rwa [crossProbReal_eq d (n + 1) q hq] at hg
   exact ge_of_tendsto (tendsto_crossProb_theta q hq) (Filter.Eventually.of_forall hbound)

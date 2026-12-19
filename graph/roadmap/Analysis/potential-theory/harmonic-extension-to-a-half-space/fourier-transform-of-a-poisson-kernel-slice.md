@@ -26,8 +26,8 @@ In particular, the integral of each slice is one, its value at zero frequency.
 
 - [Fourier transform of a Gaussian on a real inner product space](../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md): evaluate the inverse integral of each Gaussian in the representation of the exponential radial multiplier, with frequency measured in radians.
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md): set $m(\xi)=e^{-y|\xi|}$. The inverse angular integral is computed as $P_y(x)=(2\pi)^{-n}\int m(\xi)e^{ix\cdot\xi}\,d\xi$. Both $m$ and the computed $P_y$ are continuous and integrable (the kernel is bounded near zero and decays as $|x|^{-n-1}$). Inverting gives the stated forward transform; in the linked convention $\mathcal F P_y(w)=m(2\pi w)$.
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): at height one, integration of the absolute Gaussian weight over $\xi$ leaves a constant times $e^{-s}s^{(n-1)/2}$, integrable for $s>0$.
-- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): the preceding absolute bound permits interchanging the $s$ and $\xi$ integrals with the complex phase $e^{ix\cdot\xi}$ still present.
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): at height one, integration of the absolute Gaussian weight over $\xi$ leaves a constant times $e^{-s}s^{(n-1)/2}$, integrable for $s>0$.
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): the preceding absolute bound permits interchanging the $s$ and $\xi$ integrals with the complex phase $e^{ix\cdot\xi}$ still present.
 
 ## Expansion
 
