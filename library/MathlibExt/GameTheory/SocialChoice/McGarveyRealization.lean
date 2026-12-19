@@ -67,97 +67,34 @@ private noncomputable def keyT {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x 
   else if a = y then Fintype.card Alt + 1
   else (Fintype.card Alt - 1 - mcgRank a)
 
-private theorem injective_keyF {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x y : Alt) :
-    Function.Injective (keyF x y) := by
+/-- A key that sends `x` and `y` to distinct values `c₀` and `c₁` and every other alternative
+`a` to `g a`, where `g` is injective and never takes the values `c₀` and `c₁`, is injective. -/
+private theorem injective_ite_ite {Alt : Type*} [DecidableEq Alt] {x y : Alt} {c₀ c₁ : ℕ}
+    {g : Alt → ℕ} (hc : c₀ ≠ c₁) (hg : Function.Injective g) (h₀ : ∀ a, g a ≠ c₀)
+    (h₁ : ∀ a, g a ≠ c₁) :
+    Function.Injective fun a => if a = x then c₀ else if a = y then c₁ else g a := by
   intro a b h
-  simp only [keyF] at h
-  by_cases hax : a = x
-  · rw [ite_eq_left hax] at h
-    by_cases hbx : b = x
-    · rw [ite_eq_left hbx] at h
-      exact hax.trans hbx.symm
-    · rw [ite_eq_right hbx] at h
-      by_cases hby : b = y
-      · rw [ite_eq_left hby] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hby] at h
-        have hF : False := by omega
-        exact hF.elim
-  · rw [ite_eq_right hax] at h
-    by_cases hay : a = y
-    · rw [ite_eq_left hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          exact hay.trans hby.symm
-        · rw [ite_eq_right hby] at h
-          have hF : False := by omega
-          exact hF.elim
-    · rw [ite_eq_right hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          have hF : False := by omega
-          exact hF.elim
-        · rw [ite_eq_right hby] at h
-          have hr : mcgRank a = mcgRank b := by omega
-          exact mcgRank_inj hr
+  dsimp only at h
+  split_ifs at h <;> first
+    | exact hg h
+    | exact absurd h hc
+    | exact absurd h.symm hc
+    | exact absurd h (h₀ _)
+    | exact absurd h.symm (h₀ _)
+    | exact absurd h (h₁ _)
+    | exact absurd h.symm (h₁ _)
+    | (subst_vars; rfl)
+
+private theorem injective_keyF {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x y : Alt) :
+    Function.Injective (keyF x y) :=
+  injective_ite_ite (by decide) (fun _ _ h => mcgRank_inj (by omega)) (fun _ => by omega)
+    (fun _ => by omega)
 
 private theorem injective_keyT {Alt : Type*} [Fintype Alt] [DecidableEq Alt] (x y : Alt) :
-    Function.Injective (keyT x y) := by
-  intro a b h
-  have hra : mcgRank a < Fintype.card Alt := mcgRank_lt_card a
-  have hrb : mcgRank b < Fintype.card Alt := mcgRank_lt_card b
-  simp only [keyT] at h
-  by_cases hax : a = x
-  · rw [ite_eq_left hax] at h
-    by_cases hbx : b = x
-    · rw [ite_eq_left hbx] at h
-      exact hax.trans hbx.symm
-    · rw [ite_eq_right hbx] at h
-      by_cases hby : b = y
-      · rw [ite_eq_left hby] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hby] at h
-        have hF : False := by omega
-        exact hF.elim
-  · rw [ite_eq_right hax] at h
-    by_cases hay : a = y
-    · rw [ite_eq_left hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          exact hay.trans hby.symm
-        · rw [ite_eq_right hby] at h
-          have hF : False := by omega
-          exact hF.elim
-    · rw [ite_eq_right hay] at h
-      by_cases hbx : b = x
-      · rw [ite_eq_left hbx] at h
-        have hF : False := by omega
-        exact hF.elim
-      · rw [ite_eq_right hbx] at h
-        by_cases hby : b = y
-        · rw [ite_eq_left hby] at h
-          have hF : False := by omega
-          exact hF.elim
-        · rw [ite_eq_right hby] at h
-          have hr : mcgRank a = mcgRank b := by omega
-          exact mcgRank_inj hr
+    Function.Injective (keyT x y) :=
+  injective_ite_ite (by omega)
+    (fun a b h => mcgRank_inj (by have := mcgRank_lt_card a; have := mcgRank_lt_card b; omega))
+    (fun a => by have := mcgRank_lt_card a; omega) (fun a => by have := mcgRank_lt_card a; omega)
 
 /-- Ballot from an injective key. -/
 private def ballotOf {Alt : Type*} (k : Alt → ℕ) (hinj : Function.Injective k) :
