@@ -246,12 +246,12 @@ private theorem router_frame (c : Fin 4) (v r : List Bool) :
 /-! ### Sums of framed lists of numbers -/
 
 /-- **The sum of a framed list of numbers**, through the base PARTITION-to-SUBSET-SUM map. -/
-private def sumBits (y : List Bool) : List Bool := field true false (reduceToSubsetSum y)
+def sumBits (y : List Bool) : List Bool := field true false (reduceToSubsetSum y)
 
-private theorem isPolyTime_sumBits : IsPolyTime sumBits :=
+theorem isPolyTime_sumBits : IsPolyTime sumBits :=
   MembershipMachine.isPolyTime_reduceToSubsetSum.comp (polyField true false)
 
-private theorem sumBits_flatten (ps : List (List Bool)) :
+theorem sumBits_flatten (ps : List (List Bool)) :
     sumBits (ps.map delimit).flatten = encodeNat (ps.map decodeNat).sum := by
   have h : bitDecode (α := List ℕ) (ps.map delimit).flatten = some (ps.map decodeNat) := by
     rw [decode_list_nat, undelimitBlocks_flatten_delimit]
