@@ -13,14 +13,6 @@ $$
 1. For every $\alpha\in(0,1)$ and every steady state $(p,r)\in\Omega$ at allocation $\alpha$ with positive growth rate, $\frac{p}{K+p}\,r\le\mu^*_{\mathrm{opt}}$.
 2. There is a steady state $(p,r)\in\Omega$ at allocation $\alpha^*_{\mathrm{opt}}$ whose growth rate equals $\mu^*_{\mathrm{opt}}$.
 
-## Depends on
-
-- [Self-replicator model of dynamic resource allocation](self-replicator-model-of-dynamic-resource-allocation.md)
-
-## Proof depends on
-
-- [Steady states of the self-replicator model at constant allocation](steady-states-of-the-self-replicator-model-at-constant-allocation.md)
-
 ## Remarks
 
 *Route in the source.* The source writes the steady-state values $r^*$ and $\mu^*$ as functions of $p^*$ by evaluating $dp/dt=0$, sets $\partial\mu^*/\partial p^*=0$ to determine the maximum growth rate at steady state and the optimal resource allocation bringing it about, and refers to its first supporting text for the computation.
