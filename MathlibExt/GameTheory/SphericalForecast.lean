@@ -18,10 +18,14 @@ The normalization is Euclidean, not the total probability or the maximum coordin
 unit-sum constraint fixes the scale of a probability forecast, so that equal directions imply
 identical reports.
 
-Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Sources: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 16.6, p. 298, asks for propriety of the normed
-score in the open-simplex framework of Definition 16.3.3, p. 294. The strict result on the
-closed simplex, the exact loss and its extremal cases are proved here.
+score in the open-simplex framework of Definition 16.3.3, p. 294.
+T. Gneiting and A. E. Raftery, *Strictly proper scoring rules, prediction, and estimation*, J.
+Amer. Statist. Assoc. 102 (2007), 359–378, Section 3.1 and Example 2, pp. 362–363, for strict
+propriety on the closed simplex, the truthful reward and the expected-score loss
+(not read; unverified). The squared-distance form of the loss and its extremal cases are proved
+here.
 -/
 
 @[expose] public section
@@ -77,11 +81,14 @@ For finite probability distributions $p,q$, the expected reward of report $q$ un
 $p$ is $\sum_i p_i q_i/\|q\|_2$; truth earns $\|p\|_2$. Thus the expected loss from reporting
 $q$ is $\|p\|_2/2$ times the sum of squared coordinate differences between $p/\|p\|_2$ and
 $q/\|q\|_2$. The norm is Euclidean. Coordinates may vanish; both norms are positive because
-each distribution sums to one. No independence of multiple observations is required.
+each distribution sums to one.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 16.6, p. 298, asks for propriety, not a formula for regret. The
-expectation, truthful reward and exact distance identity on the closed simplex are proved here. -/
+Sources: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+13 December 2016, Exercise 16.6, p. 298, asks for propriety, not a formula for regret.
+T. Gneiting and A. E. Raftery, *Strictly proper scoring rules, prediction, and estimation*, J.
+Amer. Statist. Assoc. 102 (2007), 359–378, Section 3.1 and Example 2, pp. 362–363, for the
+truthful reward and the loss (not read; unverified). The rewriting of the loss as a squared
+distance between the normalized vectors is proved here. -/
 theorem expected_and_regret (p q : X → ℝ) (hp : IsSimplex p) (hq : IsSimplex q) :
     expectedScore X score p q = (∑ i, p i * q i) / Real.sqrt (∑ i, q i ^ 2) ∧
     expectedScore X score p p = Real.sqrt (∑ i, p i ^ 2) ∧
@@ -110,10 +117,11 @@ report, even one assigning zero mass to possible outcomes. The reward for outcom
 $q_i/\|q\|_2$. Although rescaling a vector preserves its direction, a probability report has
 fixed total mass, so a different report cannot tie the truthful one.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Sources: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 16.6, p. 298, asks to establish propriety in the setting of
-Definition 16.3.3, p. 294. The strict comparison with all reports on the closed simplex and
-the equality condition are proved here. -/
+Definition 16.3.3, p. 294. T. Gneiting and A. E. Raftery, *Strictly proper scoring rules,
+prediction, and estimation*, J. Amer. Statist. Assoc. 102 (2007), 359–378, Section 3.1 and
+Example 2, pp. 362–363, for strict propriety on the closed simplex (not read; unverified). -/
 theorem strictlyProper : IsStrictlyProper X score := by
   constructor
   · intro p q hp hq; have h := (expected_and_regret p q hp hq).2.2
