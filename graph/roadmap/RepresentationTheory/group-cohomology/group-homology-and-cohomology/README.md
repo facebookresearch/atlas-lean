@@ -27,7 +27,6 @@
 - [Map id nsmul](map-id-nsmul.md)
 - [Cor](cor.md)
 - [Cor naturality](cor-naturality.md)
-- [Map subtype comp cor](map-subtype-comp-cor.md)
 - [Card smul eq zero](card-smul-eq-zero.md)
 - [Card smul apply eq zero](card-smul-apply-eq-zero.md)
 - [Is Zero of bijective card smul](is-zero-of-bijective-card-smul.md)
