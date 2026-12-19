@@ -1,6 +1,6 @@
 # Reaching an indefinitely degree-doubling sequence
 
-Let $f_0\in\mathbb F_2[X]$ be irreducible of degree $n=2^\ell m\ge1$ with $m$ odd. There exists a sequence of irreducible binary polynomials starting at $f_0$ and an index $0\le s\le\ell+3$ such that $f_s$ is of type $(A,n)$ or $(A,2n)$, and for every $i\ge s$,
+Let $f_0\in\mathbb F_2[X]$ be irreducible of degree $n=2^\ell m\ge1$ with $m$ odd. There exists a sequence of irreducible binary polynomials starting at $f_0$ and an index $0\le s\le\ell+3$ such that, for $0\le i<s$, $f_{i+1}$ is an irreducible factor of $f_i^Q$ (possibly $f_i^Q$ itself), $f_s$ is of type $(A,n)$ or $(A,2n)$, and for every $i\ge s$,
 
 $$f_{i+1}=f_i^Q,\qquad \deg(f_{i+1})=2\deg(f_i).$$
 

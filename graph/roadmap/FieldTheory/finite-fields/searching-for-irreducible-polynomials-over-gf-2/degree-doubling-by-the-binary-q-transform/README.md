@@ -24,8 +24,6 @@ The Q-transform has twice the degree of its input, but need not be irreducible. 
 - [Exhaustive inverse test for a binary polynomial modulus](../passes-inverse-test.md)
 - [Inverse test succeeds exactly for irreducible moduli](../passes-inverse-test-iff-irreducible.md)
 - [Exhaustive search returns an irreducible binary modulus](../find-irreducible-modulus-spec.md)
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md), for ordinary coefficient reversal.
-- [Zeros at inverse units under polynomial reversal](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/reciprocal-zeros.md), for inversion of roots of the reciprocal polynomial.
 
 ## Sources
 

@@ -19,10 +19,6 @@ None; this is a definition.
 
 Represent the two substitutions separately. The outer power clears all negative exponents, the leading monomial produces the term of degree twice the input degree, and the substituted argument is unchanged under inversion.
 
-## Related results
-
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md), for ordinary coefficient reversal.
-
 ## Sources
 
 - S. Ugolini, [*Sequences of binary irreducible polynomials*](https://arxiv.org/pdf/1204.6692v2), arXiv:1204.6692v2 (1 September 2012), §1, p. 1, definitions of the transform and the reciprocal. Published in *Discrete Mathematics* 313 (2013), 2656–2662.

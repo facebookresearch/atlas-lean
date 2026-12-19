@@ -21,10 +21,6 @@ For an irreducible input of degree **$n>1$**, the alternatives are a self-recipr
 
 The criterion and the reciprocal-factor dichotomy are previously established results used by the construction. A proof needs to distinguish whether a preimage of a root lies in the original degree-$n$ field or has degree $2n$ over $\mathbb F_2$, and to identify the conjugate sets of inverse preimages. The evaluation identity alone does not prove this dichotomy.
 
-## Related results
-
-- [Zeros at inverse units under polynomial reversal](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/reciprocal-zeros.md), for the distinct ordinary reversal operation on the factors.
-
 ## Sources
 
 - The linear-coefficient criterion of [RRV69] is recalled in S. Ugolini, [*Sequences of binary irreducible polynomials*](https://arxiv.org/pdf/1204.6692v2), arXiv:1204.6692v2 (1 September 2012), §1, Theorem 1.1, p. 1. The factor alternative is recalled there in §3, Lemma 3.1, p. 3, as a special case of Meyn’s Lemma 4. Published in *Discrete Mathematics* 313 (2013), 2656–2662.
