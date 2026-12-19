@@ -39,6 +39,7 @@ work over an algebraically closed field.
 - [Commutators from a matrix hyperplane](commutators-from-a-matrix-hyperplane/README.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Maximal subalgebras surjecting onto each simple factor](maximal-subalgebras-surjecting-onto-each-factor/README.md)
+- [Two-sided ideals of full matrix rings](two-sided-ideals-of-full-matrix-rings/README.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 - [Square-zero rings from minimal subring covers](square-zero-rings-from-minimal-subring-covers/README.md)
 
