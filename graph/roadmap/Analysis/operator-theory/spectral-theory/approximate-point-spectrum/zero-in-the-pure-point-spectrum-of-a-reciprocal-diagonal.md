@@ -1,15 +1,15 @@
 # Zero in the pure point spectrum of a reciprocal diagonal
 
-On $H=\ell^2(\{1,2,\ldots\};\mathbb C)$ let $(Ax)_n=x_n/n$. The real bounded diagonal makes $A$ self-adjoint. Let $H_{\rm ac},H_{\rm sc},H_{\rm pp}$ consist of the vectors whose scalar spectral measures are absolutely continuous, singular continuous and pure point relative to Lebesgue measure, respectively. For each type its component spectrum is the spectrum of the restriction to that reducing subspace. Write $\sigma_{\rm p}(A)$ for the set of eigenvalues, and $\sigma_{\rm pp}(A)$ for the spectrum of the restriction of $A$ to its pure point subspace (the closed span of its eigenvectors). Then
+On $H=\ell^2(\{1,2,\ldots\};\mathbb C)$ let $(Ax)_n=x_n/n$. The real bounded diagonal makes $A$ self-adjoint. Let $H_{\rm ac},H_{\rm sc},H_{\rm pp}$ consist of the vectors whose scalar spectral measures are absolutely continuous or singular continuous relative to Lebesgue measure, or pure point, respectively. For each type its component spectrum is the spectrum of the restriction to that reducing subspace. Write $\sigma_{\rm p}(A)$ for the set of eigenvalues, and $\sigma_{\rm ac}(A)$, $\sigma_{\rm sc}(A)$, $\sigma_{\rm pp}(A)$ for the three component spectra. Then
 
 $$\sigma_{\rm p}(A)=\{1/n:n\ge1\},\qquad \sigma(A)=\sigma_{\rm pp}(A)=\{0\}\cup\{1/n:n\ge1\}.$$
 
-The absolutely continuous and singular continuous parts have empty spectra. In particular, zero belongs to the spectrum of the pure point part without being an eigenvalue. This does not mean that the spectral measure has an atom at zero.
+Moreover $\sigma_{\rm ac}(A)=\sigma_{\rm sc}(A)=\emptyset$. In particular, zero belongs to $\sigma_{\rm pp}(A)$ without being an eigenvalue.
 
 ## Depends on
 
 - [Eigenvalues of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
+- [Scalar spectral measure of a vector](../spectral-theorem-for-bounded-self-adjoint-operat/exists-spectral-measure.md): the measures that define the three subspaces.
 - [Diagonal operator on ℓ²](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md): the coefficients are bounded by one.
 - [Self-adjoint diagonal operators on $\ell^2$](../../integral-and-multiplication/diagonal-operators/is-self-adjoint-diagonal-clm-iff.md): the reciprocal coefficients are real.
 
