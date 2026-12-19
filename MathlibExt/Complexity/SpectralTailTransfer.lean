@@ -71,10 +71,11 @@ $L\ge0$, the discrepancy of its two full-score expectations is bounded by its di
 on the truncated scores plus $2L\sqrt W$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Corollary 11.69 and equation (11.32), pp. 362–363. The book truncates by
-degree for its invariance comparison. The exact omitted-family error and the bound with
-coefficient $2L$ for arbitrary retained families under two finite product sources are proved
-here. -/
+2021 arXiv edition: Remark 11.64, p. 358, for the exact mean-square error of the omitted part,
+and the proof of Corollary 11.69 with equation (11.32), pp. 362–363, for the bound with
+coefficient $2L$. The book truncates by degree and compares Boolean with Gaussian inputs; here
+the retained family is arbitrary and both inputs are finite uniform-seed product sources, and
+the book's argument applies unchanged. -/
 theorem spectral_tail_transfer {A B : Type*} [Fintype A] [Nonempty A] [Fintype B] [Nonempty B]
     {n : ℕ} (X : Fin n → A → ℝ) (Y : Fin n → B → ℝ) (a : Finset (Fin n) → ℝ)
     (K : Finset (Finset (Fin n))) (mX : ∀ i, (𝔼 u, X i u) = 0) (vX : ∀ i, (𝔼 u, X i u ^ 2) = 1)
