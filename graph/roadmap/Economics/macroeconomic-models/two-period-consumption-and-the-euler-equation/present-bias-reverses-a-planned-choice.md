@@ -1,6 +1,6 @@
 # Present bias reverses a planned choice
 
-Take [quasi-hyperbolic discounted utility](quasi-hyperbolic-discounted-utility.md) $U_t = U_t^{\beta, \delta}$ with $\beta = 1/2$ and $\delta = 1$ over periods $0, \dots, T$. Eating candy in period $s$ gives an immediate utility benefit $2$ in period $s$ and a delayed health cost $3$ in period $s + 1$; measured against not eating, whose utility stream is identically $0$, it is the utility stream $e^{(s)}$ with $e^{(s)}_s = 2$, $e^{(s)}_{s+1} = -3$ and $e^{(s)}_r = 0$ for every other period $r$. For every period $t$ with $t + 2 \le T$:
+Take [quasi-hyperbolic discounted utility](quasi-hyperbolic-discounted-utility.md) $U_t = U_t^{\beta, \delta}$ with $\beta = 1/2$ and $\delta = 1$ over periods $0, \dots, T$. Eating candy in period $s$ gives an immediate utility benefit $2$ in period $s$ and a delayed health cost $3$ in period $s + 1$ (placing the cost one period later is this page's timing convention: slide 44 says the cost is delayed but does not give the length of the delay); measured against not eating, whose utility stream is identically $0$, it is the utility stream $e^{(s)}$ with $e^{(s)}_s = 2$, $e^{(s)}_{s+1} = -3$ and $e^{(s)}_r = 0$ for every other period $r$. For every period $t$ with $t + 2 \le T$:
 
 1. Eating today is chosen: $U_t(e^{(t)}) = 2 - \tfrac{1}{2} \cdot 3 = \tfrac{1}{2} > 0$.
 2. Eating in the next period is rejected when planned today: $U_t(e^{(t+1)}) = \tfrac{1}{2} \cdot (2 - 3) = -\tfrac{1}{2} < 0$.
