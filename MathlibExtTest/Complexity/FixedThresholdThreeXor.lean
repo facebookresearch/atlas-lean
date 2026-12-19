@@ -14,7 +14,8 @@ open MathlibExt.Complexity.ThreeXor Finset
 open scoped BigOperators
 
 example {V : Type*} (l : List ((Fin 3 ↪ V) × Bool)) {k : ℕ} (hk : k ≤ l.length) :
-    ∃ out : List ((Fin 3 ↪ (V ⊕ Fin 3)) × Bool), out.length ≤ 9 * l.length ∧
+    (thresholdPadding l k 1 1).length ≤ 9 * l.length ∧
       ((∃ v : V → Bool, k ≤ l.countP (threeXorHolds v)) ↔ ∃ w : V ⊕ Fin 3 → Bool,
-        2 * out.length ≤ 3 * out.countP (threeXorHolds w)) :=
+        2 * (thresholdPadding l k 1 1).length ≤
+          3 * (thresholdPadding l k 1 1).countP (threeXorHolds w)) :=
   fixed_threshold_three_xor l k 1 1 hk (by decide) (by decide)

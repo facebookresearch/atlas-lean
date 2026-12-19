@@ -40,14 +40,32 @@ private lemma copies {I : Type*} (l : List I) (a : I → Bool) (c : ℕ) :
   | zero => simp
   | succ c ih => simp [List.replicate_succ,List.flatten_cons,ih,Nat.succ_mul,Nat.add_comm]
 
+/-- **Padding a ternary parity instance for a fixed threshold.** Let $l$ be a list of $m$
+equations on three distinct Boolean variables of $V$, each with a right-hand bit, and let
+$k,s,t$ be natural numbers. The padded instance on $V$ together with three new variables is
+the concatenation, in this order, of: $st$ copies of $l$, each equation read on the old
+variables with the same right-hand bit; $s(s+t)m+t(s+2t)k$ copies of the equation on the three
+new variables with right-hand side `false`; and $t(s+2t)k$ copies of that equation with
+right-hand side `true`.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 edition, Theorem 7.34, p. 189, states hardness of the fixed-threshold Max-E3-Lin
+approximation problem. This padding is defined here. -/
+def thresholdPadding {V : Type*} (l : List ((Fin 3 ↪ V) × Bool)) (k s t : ℕ) :
+    List ((Fin 3 ↪ (V ⊕ Fin 3)) × Bool) :=
+  (List.replicate (s*t) (l.map fun e => (e.1.trans ⟨Sum.inl, Sum.inl_injective⟩, e.2))).flatten ++
+    List.replicate (s*(s+t)*l.length + t*(s+2*t)*k) (⟨Sum.inr, Sum.inr_injective⟩, false) ++
+    List.replicate (t*(s+2*t)*k) (⟨Sum.inr, Sum.inr_injective⟩, true)
+
 /-- **A fixed threshold for ternary parity equations.** An instance is a list of equations
 on three distinct Boolean variables, with either right-hand side. Fix positive integers
 $s,t$; the target satisfaction fraction is $(s+t)/(s+2t)$. These fractions range over all
 rationals strictly between one half and one. For any instance with $m$ equations and a
-requested count $k\le m$, a padded instance on the old variables and three new ones has at
-most $[st+s(s+t)+2t(s+2t)]m$ equations. Some assignment meets the fixed fraction precisely
-when some original assignment satisfies at least $k$ equations. Constraints are counted with
-multiplicity, and a fraction threshold is compared by cross multiplication.
+requested count $k\le m$, the padded instance `thresholdPadding` on the old variables and
+three new ones has at most $[st+s(s+t)+2t(s+2t)]m$ equations. Some assignment satisfies at
+least the fraction $(s+t)/(s+2t)$ of its equations precisely when some original assignment
+satisfies at least $k$ equations. Constraints are counted with multiplicity, and a fraction
+threshold is compared by cross multiplication.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Theorem 7.34, p. 189, states hardness of the fixed-threshold Max-E3-Lin
@@ -55,13 +73,15 @@ approximation problem. The rational parametrization and explicit finite padding 
 and counts are proved here; no hardness or encoding runtime theorem is claimed. -/
 theorem fixed_threshold_three_xor {V : Type*} (l : List ((Fin 3 ↪ V) × Bool))
     (k s t : ℕ) (hk : k ≤ l.length) (hs : 0 < s) (ht : 0 < t) :
-    ∃ out : List ((Fin 3 ↪ (V ⊕ Fin 3)) × Bool),
-      out.length ≤ (s*t+s*(s+t)+2*t*(s+2*t))*l.length ∧
+    (thresholdPadding l k s t).length ≤ (s*t+s*(s+t)+2*t*(s+2*t))*l.length ∧
       ((∃ v : V → Bool, k ≤ l.countP (threeXorHolds v)) ↔ ∃ w : (V ⊕ Fin 3) → Bool,
-        (s+t)*out.length ≤ (s+2*t)*out.countP (threeXorHolds w)) := by
+        (s+t)*(thresholdPadding l k s t).length ≤
+          (s+2*t)*(thresholdPadding l k s t).countP (threeXorHolds w)) := by
   let c := s*t; let g := s*(s+t)*l.length; let pairs := t*(s+2*t)*k
   let old := (List.replicate c (l.map liftEq)).flatten
   let out := old ++ List.replicate (g+pairs) (fresh V false) ++ List.replicate pairs (fresh V true)
+  have hout : thresholdPadding l k s t = out := rfl
+  rw [hout]
   have len : out.length = c*l.length + g + 2*pairs := by
     simp only [out,old,List.length_append,List.length_replicate,(copies _ (fun _ => true) c).2,
       List.length_map]; omega
@@ -80,7 +100,7 @@ theorem fixed_threshold_three_xor {V : Type*} (l : List ((Fin 3 ↪ V) × Bool))
     rw [identity,show (s+2*t)*(c*h+pairs+g) = (s+2*t)*(pairs+g)+(s+2*t)*c*h by ring,
       Nat.add_le_add_iff_left]
     exact Nat.mul_le_mul_left_iff (by dsimp [c]; positivity)
-  refine ⟨out,?_,?_⟩
+  refine ⟨?_,?_⟩
   · rw [len]; dsimp [c,g,pairs]; nlinarith [Nat.mul_le_mul_left (2*t*(s+2*t)) hk]
   · constructor
     · rintro ⟨v,hv⟩; let w : V ⊕ Fin 3 → Bool := Sum.elim v (fun _ => false)
