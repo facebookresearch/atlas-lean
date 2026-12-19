@@ -15,10 +15,12 @@ import Mathlib.Tactic
 /-!
 # Binary two-expert regret with independent geometric stopping
 
-A round is played before the stopping coin is tossed. Equal binary losses can be combined into
-one outcome: neither the loss difference nor regret changes. The larger cumulative-loss expert
-is designated first, breaking a tie by a fixed order. Regret is against the better single
-expert in hindsight, not a comparator that changes experts round by round.
+A round is played before the stopping coin is tossed. The results concern a recurrence on the
+loss gap and a relative history, in which equal binary losses are one outcome: they change
+neither the loss difference nor regret. A forecaster seeing full labelled histories could tell
+`(0,0)` from `(1,1)`; no theorem here relates the recurrence to expected external regret on such
+histories. The larger cumulative-loss expert is designated first, breaking a tie by a fixed
+order. Regret is against the better single expert in hindsight.
 -/
 
 @[expose] public noncomputable section
@@ -56,14 +58,13 @@ authors' 13 December 2016 edition, Exercise 18.6, p. 332, asks about regret agai
 fixed expert. This binary loss increment is defined here. -/
 def gain : ℕ → ℝ → ℝ | 0, p => 1 - p | _ + 1, p => -p
 
-/-- **Truncated geometric-horizon regret.** Let $b$ be the continuation probability of an
-independent stopping coin tossed after each played round. A history-dependent forecaster $P$
-gives the probability assigned to the currently larger-loss expert. Starting from gap $m$
-and relative loss history $h$ (newest first), compute the expected additional regret with
-at most $n$ further rounds. If `fair` is true the adversary gives exactly one expert a loss,
-using a fair coin; otherwise it takes its best binary outcome each round. Past choices of the
-forecaster enter only through their expected loss, not through an adversary observing the
-current sampled action.
+/-- **Capped regret recurrence.** Let $b$ be a real number (the continuation probability) and
+let $P$ give, for each relative history $h$ (newest outcome first) and gap $m$, the
+probability assigned to the designated higher-loss expert. The value at cap $0$ is $0$. At cap
+$n+1$, put $u=P(h,m)+b\,U$ and $v=$ `gain m (P h m)` $+\,b\,W$, where $U$ is the value at cap
+$n$ after `higher` with gap $m+1$ and $W$ the value at cap $n$ after `lower` with gap
+`down m`. If `fair` is true the value is $(u+v)/2$; otherwise it is the maximum of $u$, $v$
+and $b$ times the value at cap $n$ after `equal` with gap $m$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §18.5.4, pp. 327–328, and Exercise 18.6, p. 332, ask for
@@ -193,18 +194,19 @@ private theorem absolute_bound {b : ℝ} (hb : 0 ≤ b) (ht : b < 1) (P : List O
     · linarith only [e, g, mul_le_mul_of_nonneg_left (ih (lower :: h) (down m)) hb]
     · linarith only [e, mul_le_mul_of_nonneg_left (ih (equal :: h) m) hb]
 
-/-- **Exact two-expert game at a geometric horizon.** Choose $0\le r<1$, continue after each
-round with probability $b=2r/(1+r^2)$, and start from any gap $m$ and relative history. The
-forecaster using the currently worse expert with probability $r^m/2$ keeps the capped worst
-regret below $V_m=r^m(1+r^2)/(2(1-r^2))$. The fair adversary that charges one expert per round
-guarantees any history-dependent probability rule regret converging to that same $V_m$. The
-forecaster's worst-case capped regret therefore also converges to $V_m$. These two limiting
-guarantees certify minimax play, with a first round played even when $b=0$.
+/-- **Exact value of the regret recurrence at a geometric continuation probability.** Let
+$0\le r<1$, $b=2r/(1+r^2)$, $K=(1+r^2)/(2(1-r^2))$, and fix a gap $m$ and relative history
+$h$. The rule $Q$ giving probability $r^j/2$ at gap $j$ takes values in $[0,1]$. For every
+rule $P$ with values in $[0,1]$ and every cap $n$, the values of `capped` (fair: `fair` true;
+worst: `fair` false) satisfy
+$Kr^m-b^nK\le$ fair value of $P$ $\le$ worst value of $P$, worst value of $Q$ $\le Kr^m$, and
+worst value of $P$ $\le 1/(1-b)$. As $n\to\infty$ the fair values of $P$ and the worst values of
+$Q$ both tend to $Kr^m$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 18.6, p. 332, asks for strategies and minimax regret
-with two experts and geometric stopping. The binary game, closed form, policy at every score gap,
-and uniform finite-cap estimates for the after-round convention are proved here. -/
+with two experts and geometric stopping. The recurrence, its closed-form value, the policy at
+every gap and the uniform finite-cap estimates are proved here. -/
 theorem minimax_certificate (r : ℝ) (hr : 0 ≤ r) (ht : r < 1) (P : List Outcome → ℕ → ℝ)
     (valid : ∀ h m, P h m ∈ Set.Icc (0 : ℝ) 1) (h : List Outcome) (m : ℕ) :
     let b := 2 * r / (1 + r ^ 2)
@@ -248,17 +250,15 @@ private theorem worst_mono {b : ℝ} (hb : 0 ≤ b) (P : List Outcome → ℕ �
     · exact max_le_max (add_le_add le_rfl (mul_le_mul_of_nonneg_left (ih _ _) hb))
         (mul_le_mul_of_nonneg_left (ih _ _) hb)
 
-/-- **Minimax regret from tied scores at a specified stopping probability.** Let the probability
-of stopping immediately after each played round be $0<δ≤1$. Starting with the two experts tied,
-the least worst-case expected regret among history-dependent binary-loss forecasters is
-$1/(2\sqrt{δ(2-δ)})$. The worst capped regrets of every admissible policy converge, so this
-compares genuine limits rather than formal solutions of a one-step equation. At $δ=1$ one round
-is played and the value is $1/2$.
+/-- **Least limiting value of the regret recurrence from a tie.** Let $0<δ\le1$ and
+$b=1-δ$. For every rule $P$ with values in $[0,1]$, the worst values `capped false b P n [] 0`
+converge as $n\to\infty$, and the least of these limits over all such rules is
+$1/(2\sqrt{δ(2-δ)})$; at $δ=1$ it is $1/2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 18.6, p. 332, asks for the value and optimal play
-at a geometric horizon. The closed-form value for binary losses, the after-round timing,
-and attainment as a least worst-case limit are proved here. -/
+at a geometric horizon. The closed-form value of the recurrence and its attainment as a least
+limit are proved here. -/
 theorem stopping_value (δ : ℝ) (hδ : 0 < δ) (h1 : δ ≤ 1) :
     IsLeast {L : ℝ | ∃ P : List Outcome → ℕ → ℝ, (∀ h m, P h m ∈ Set.Icc (0 : ℝ) 1) ∧
       Tendsto (fun n => capped false (1 - δ) P n [] 0) atTop (𝓝 L)}
