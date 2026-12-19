@@ -22,7 +22,9 @@ open Finset
 There are $2r+1$ cyclic names and a uniform bank of $M$ tickets. On row $i$ the event for its
 left endpoint is $L_i$ and for its right endpoint is $R_{i+1}$. The two events cannot overlap;
 the unused tickets give the fallback, different in every row. The two tables of endpoint
-stocks are prescribed independently. Agreement at name $i$ is the overlap of $L_i$ and $R_i$.
+stocks are prescribed independently: for every name $i$, the event $L_i$ has $a_i$ tickets and
+the event $R_i$ has $b_i$ tickets; on row $i$ the events $L_i$ and $R_{i+1}$ are disjoint.
+Agreement at name $i$ is the overlap of $L_i$ and $R_i$.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic machines, p. 116,
@@ -148,22 +150,20 @@ private theorem enlarge {M : ℕ} (S T : Finset (Fin M)) (sep : Disjoint S T) (a
     disjoint_union_right.mpr ⟨xt,xd⟩⟩
 
 /-- **One integral odd-ring inequality completes all common-seed agreement budgets.**
-The ring has $2r+1$ names for $r$ at least two. Its finite uniform seed bank is nonempty. Each
-row's two endpoint ticket stocks fit the bank, and all other tickets get its private fallback.
-The two incident endpoint stocks at a name may differ. Prescribe a lower bound on their number
-of agreements no larger than either stock. One bank meets all these lower bounds exactly when
-the sum of the requests is at most $r$ times its size. In particular taking each smaller
-incident stock tests all separate maximal agreements without multiplying the denominator.
+The ring has $2r+1$ names. Its finite uniform seed bank of $M$ tickets is nonempty. Row $i$'s
+two stocks satisfy $a_i + b_{i+1} \le M$, and all other tickets get its private fallback.
+The two incident endpoint stocks at a name may differ. Prescribe a lower bound $h_i$ on their
+number of agreements no larger than either stock $a_i$, $b_i$. One bank meets all these lower
+bounds exactly when the sum of the requests is at most $r$ times its size.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic machines, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies shared random
-executions. The integral ring agreement criterion is local. Proved here. -/
-theorem criterion (r M : ℕ) (long : 2 ≤ r) (pos : 0 < M) (a b h : Fin (2 * r + 1) → ℕ)
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft defines probabilistic
+machines; the shared-seed coupling and the criterion are local. Proved here. -/
+theorem criterion (r M : ℕ) (pos : 0 < M) (a b h : Fin (2 * r + 1) → ℕ)
     (feasible : ∀ i, a i + b (i + 1) ≤ M) (requested : ∀ i, h i ≤ a i ∧ h i ≤ b i) :
     (∃ L R, bank r M a b L R ∧ ∀ i, h i ≤ (L i ∩ R i).card) ↔ (∑ i, h i) ≤ r * M := by
   classical
-  have _ringSize := Nat.mul_le_mul_left 2 long
   constructor
   · rintro ⟨L,R,bk,ok⟩; apply (sum_le_sum (s:=univ) (fun i _ => ok i)).trans
     exact limit _ (fun i => (bk i).2.2.mono inter_subset_left inter_subset_right)
@@ -180,18 +180,18 @@ theorem criterion (r M : ℕ) (long : 2 ≤ r) (pos : 0 < M) (a b h : Fin (2 * r
     simpa only [R,sub_add_cancel] using vs (i - 1)
 
 
-/-- **Deleting a row breaks the first integral obstruction, at every odd ring length.**
-There are $2r+1$ names with $r$ at least two. Give every endpoint of every row $r+1$ tickets
-on a bank of $2r+3$, leaving one private fallback in each row. Maximal agreement at all names
-is impossible by exactly one ticket beyond the total budget. For any named omitted row, all
-other rows can be sampled simultaneously from that same bank and the two endpoint events at
-every remaining shared name coincide. Removing more rows cannot invalidate this realization.
+/-- **Deleting a row breaks a minimal integral obstruction, at every odd ring length.**
+There are $2r+1$ names. Give every endpoint of every row $r+1$ tickets on a bank of $2r+3$,
+leaving one private fallback in each row. The total request $(2r+1)(r+1)$ exceeds the budget
+$r(2r+3)$ by exactly one, and maximal agreement at all names is impossible. For any named
+omitted row, all other rows can be sampled simultaneously from that same bank and the two
+endpoint events at every remaining shared name coincide.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, probabilistic machines, p. 116,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies shared draws. The
-unbounded minimal obstruction is local. Proved here. -/
-theorem critical (r : ℕ) (long : 2 ≤ r) :
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft defines probabilistic
+machines; the shared-seed coupling and the minimal obstruction are local. Proved here. -/
+theorem critical (r : ℕ) :
     let n:=2 * r + 1; let M:=2 * r + 3; let h:=r + 1
     (n * h = r * M + 1) ∧ ¬(∃ L R, bank r M (fun _ => h) (fun _ => h) L R ∧
         ∀ i, h ≤ (L i ∩ R i).card) ∧
@@ -200,7 +200,7 @@ theorem critical (r : ℕ) (long : 2 ≤ r) :
   classical
   intro n M h; have eq : n * h = r * M + 1 := by dsimp [n,h,M]; ring
   refine ⟨eq,?_,?_⟩
-  · rw [criterion r M long (by dsimp [M]; omega) _ _ (fun _ => h) (by dsimp [h,M]; omega)
+  · rw [criterion r M (by dsimp [M]; omega) _ _ (fun _ => h) (by dsimp [h,M]; omega)
       (fun _ => ⟨le_rfl,le_rfl⟩)]
     simp only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_id]
     change ¬n * h ≤ r * M; omega

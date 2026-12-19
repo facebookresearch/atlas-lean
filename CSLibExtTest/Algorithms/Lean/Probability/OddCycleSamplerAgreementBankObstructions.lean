@@ -15,5 +15,5 @@ open RingCouplings Finset
 
 example : ¬∃ L R, bank 2 7 (fun _ => 3) (fun _ => 3) L R ∧
     ∀ i, 3 ≤ (L i ∩ R i).card := by
-  rw [criterion 2 7 (by decide) (by decide) _ _ (fun _ => 3) (by decide) (by decide)]
+  rw [criterion 2 7 (by decide) _ _ (fun _ => 3) (by decide) (by decide)]
   decide
