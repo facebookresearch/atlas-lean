@@ -10,3 +10,8 @@ Bernoulli numbers and polynomials, identities, denominators, Kummer congruences,
 - [Appell sequence](is-appell-sequence.md)
 - [Faulhaber-type summation formula for Bernoulli polynomials](faulhaber-bernoulli-polynomial-sum.md)
 - [Kummer's congruence](kummer-congruence.md)
+- [Denominators of even Bernoulli numbers](bernoulli-denominator-first-index/README.md)
+- [Sign and growth of the even Bernoulli numbers](bernoulli-sign-growth/README.md)
+- [The numerator of the thirty-second Bernoulli number is the unique one divisible by 37](bernoulli-thirty-seven-unique-even-index.md)
+- [Symmetric Pascal identity for even power sums](symmetric-pascal-even-power-sum.md)
+- [Odd power sums are multiples of the triangular number](triangular-dvd-odd-power-sum.md)

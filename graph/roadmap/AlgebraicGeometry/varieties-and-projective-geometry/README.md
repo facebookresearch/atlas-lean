@@ -26,3 +26,6 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Real algebraic geometry](real-algebraic-geometry/README.md)
 - [Chart coordinates generate the ring of a Grassmannian chart](adjoin-eq-top-of-is-open-immersion-of-op.md)
 - [Tangent spaces of determinantal varieties](tangent-spaces-of-determinantal-varieties/README.md)
+- [Two cuspidal fibers with different surface tangent spaces](cuspidal-fiber-smooth-and-singular-surfa.md)
+- [The cusp parametrization has no polynomial inverse on geometric points](cuspidal-parametrization-no-polynomial-i.md)
+- [Homogenization and the extra line at infinity of the twisted cubic](twisted-cubic-homogenization-at-infinity.md)

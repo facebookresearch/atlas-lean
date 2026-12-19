@@ -23,3 +23,4 @@ Growth and value distribution of entire and meromorphic functions: Wiman–Valir
 - [Weierstrass theorem on prescribed simple zeros](weierstrass-factorization.md)
 - [An entire function whose Hadamard convexity slope vanishes on both sides](hadamard-convexity-equality/README.md)
 - [Periodic Entire Fourier](interval-integral-mul-exp-eq-zero-of-per.md)
+- [Explicit uniform tail bound for genus-one factors on a disk](genus-one-product-explicit-tail.md)

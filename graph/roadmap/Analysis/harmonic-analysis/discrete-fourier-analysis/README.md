@@ -21,3 +21,4 @@ Fourier analysis on finite abelian groups and the Boolean cube: DFT and FFT, Pla
 - [Normalization of the discrete Fourier transform](normalization-of-the-discrete-fourier-transform/README.md)
 - [Noisy linearity testing and Walsh moments](noisy-linearity/README.md)
 - [Fourier extension from spheres over finite fields](sphere-extension/README.md)
+- [Chebotarev's theorem on minors of the Fourier matrix](chebotarev-minors/README.md)

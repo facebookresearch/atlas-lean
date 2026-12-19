@@ -8,7 +8,7 @@ $$
 \left\lfloor\frac{p}{12}\right\rfloor+\varepsilon_p,\qquad \varepsilon_p=\begin{cases}0&p\equiv1\pmod{12},\\1&p\equiv5,7\pmod{12},\\2&p\equiv11\pmod{12}.\end{cases}
 $$
 
-For example $p=5,7,11,13$ give $1,1,2,1$. In the notation of the supersingular $j$-invariant pages, this is the number of elements of the [set of supersingular $j$-invariants](../../../NumberTheory/not-yet-classified/supersingular-jset/ss-jset.md) $\operatorname{ssJSet}(p)$, and for every prime $p$ it equals the [supersingular count formula](../../../NumberTheory/not-yet-classified/supersingular-jset/ss-count-formula.md) at level $1$,
+For example $p=5,7,11,13$ give $1,1,2,1$. In the notation of the supersingular $j$-invariant pages, this is the number of elements of the [set of supersingular $j$-invariants](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-jset.md) $\operatorname{ssJSet}(p)$, and for every prime $p$ it equals the [supersingular count formula](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-count-formula.md) at level $1$,
 
 $$
 \operatorname{ssCountFormula}(1,p)=\frac{p-1}{12}+\frac{2-\nu_2(p)}{4}+\frac{2-\nu_3(p)}{3},
@@ -19,8 +19,8 @@ where $\nu_2(p)$ and $\nu_3(p)$ are the numbers of roots of $x^2+1$ and of $x^2+
 ## Depends on
 
 - [Supersingular elliptic curves](is-supersingular.md)
-- [Ss JSet](../../../NumberTheory/not-yet-classified/supersingular-jset/ss-jset.md)
-- [Ss Count Formula](../../../NumberTheory/not-yet-classified/supersingular-jset/ss-count-formula.md)
+- [Ss JSet](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-jset.md)
+- [Ss Count Formula](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-polynomials-and-the-j-function/supersingular-jset/ss-count-formula.md)
 
 ## Proof depends on
 
