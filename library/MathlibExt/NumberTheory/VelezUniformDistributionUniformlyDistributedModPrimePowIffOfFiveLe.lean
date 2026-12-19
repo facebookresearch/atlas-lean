@@ -688,7 +688,7 @@ Further, if `p ≥ 3` then `a ≢ 0 (mod p)` and `E = ord_p(a/2)`, while `E = 1`
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
 Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
-25 (2025), Article A1, Theorem 1.3 (`integers-2025-A1-thm-1-3`). -/
+25 (2025), Article A1, Theorem 1.3 (`integers-2025-A1-thm-1-3`) (not read; unverified). -/
 public theorem uniformlyDistributed_subsequence_residueCount
     {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p e : ℕ}
         [Fact p.Prime] (he : 1 ≤ e)
