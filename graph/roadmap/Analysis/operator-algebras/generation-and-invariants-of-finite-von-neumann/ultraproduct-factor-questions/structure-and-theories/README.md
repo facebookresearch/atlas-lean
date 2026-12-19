@@ -15,3 +15,4 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 48: Non-full fundamental groups of ultrapowers](non-full-fundamental-groups-of-ultrapowers.md) (Open (source-reported))
 - [Problem 49: Tensor-product uniqueness for ultrapowers](tensor-product-uniqueness-for-ultrapowers.md) (Open (source-reported))
 - [Problem 50: Free-product uniqueness for ultrapowers](free-product-uniqueness-for-ultrapowers.md) (Open (source-reported))
+- [Elementary-equivalence matching of finite factor families](elementary-equivalence-matching-of-finite-factor-families.md)
