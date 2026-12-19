@@ -14,17 +14,28 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Fixed string under a spatially uniform cosine force
 
+The forced wave equation, its cosine ansatz and the separate problem from rest.
+
 ## i. Overview
 
 The displacement is a function of position and then time. The equation is imposed for
 positive times only. The cosine ansatz and the initial conditions are separate restrictions
 on solutions, not cumulative requirements.
 
-## ii. Definitions
+## ii. Key results
 
 * `IsUniformlyDrivenString` specifies the field equation, regularity and fixed ends.
 * `IsCosineResponse` tests a spatial profile at the driving frequency.
 * `IsDrivenStringFromRest` adds the two initial conditions to the field equation.
+
+## iii. Table of contents
+
+- A. Driven-string problem
+
+## iv. References
+
+- [Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
+  (§4.7, p. 243; §5.3.1, pp. 286–287)][lebl2026diffyqs].
 -/
 
 @[expose] public section
@@ -32,6 +43,8 @@ on solutions, not cumulative requirements.
 namespace PhyslibExt.ClassicalMechanics.WaveEquation
 
 open Set
+
+/-! ## A. Driven-string problem -/
 
 /-- **Fixed string under a spatially uniform cosine force.** The length `L`, wave speed `a`
 and angular frequency `w` are positive. The displacement `y` is continuous on the closed
@@ -51,8 +64,10 @@ def IsUniformlyDrivenString (L a w F₀ : ℝ) (y : ℝ → ℝ → ℝ) : Prop 
     iteratedDeriv 2 (y x) t = a ^ 2 * iteratedDeriv 2 (fun z => y z t) x + F₀ * Real.cos (w * t)
 
 /-- A cosine particular response for the uniformly driven string: the field with spatial
-profile `X` and time factor `cos(w t)` solves the positive-time problem with fixed ends,
-positive length, speed and angular frequency. No initial conditions are required.
+profile `X` and time factor `cos(w t)` satisfies `IsUniformlyDrivenString`. Length, speed and
+angular frequency are positive. For positive times the field is continuous up to the fixed
+ends and jointly `C²` in the interior, where it solves the forced equation. No initial
+conditions are required.
 
 Source: [Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
 (§5.3.1, (5.7) and the ansatz following (5.8), pp. 286–287)][lebl2026diffyqs]. -/
@@ -60,13 +75,15 @@ def IsCosineResponse (L a w F₀ : ℝ) (X : ℝ → ℝ) : Prop :=
   IsUniformlyDrivenString L a w F₀ (fun x t => X x * Real.cos (w * t))
 
 /-- The uniformly driven fixed string with positive length, speed and angular frequency,
-starting from rest: in addition to the positive-time problem the displacement and its
-right time derivative vanish along the string at time zero. No cosine ansatz is required.
+starting from rest. The field satisfies `IsUniformlyDrivenString`: for positive times it is
+continuous up to the fixed ends and jointly `C²` in the interior, where it solves the forced
+equation. At time zero the displacement and its right time derivative vanish for `0 < x < L`.
+The corner values are not prescribed. No cosine ansatz is required.
 
 Source: [Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§5.3.1, (5.7)–(5.8), pp. 286–287)][lebl2026diffyqs]. -/
+(§4.7, p. 243; §5.3.1, (5.7)–(5.8), pp. 286–287)][lebl2026diffyqs]. -/
 def IsDrivenStringFromRest (L a w F₀ : ℝ) (y : ℝ → ℝ → ℝ) : Prop :=
   IsUniformlyDrivenString L a w F₀ y ∧
-  ∀ x ∈ Icc 0 L, y x 0 = 0 ∧ HasDerivWithinAt (y x) 0 (Ici 0) 0
+  ∀ x ∈ Ioo 0 L, y x 0 = 0 ∧ HasDerivWithinAt (y x) 0 (Ici 0) 0
 
 end PhyslibExt.ClassicalMechanics.WaveEquation
