@@ -10,7 +10,7 @@ For $S=\{v\}$, the partition consists of $\{v\}$, its neighbors and its nonneigh
 
 ## Depends on
 
-- [Partition flips of a graph](flip-width-partition-flips.md)
+- [Flips on a bounded vertex partition](flip-breakability-dependence/k-flips.md)
 
 ## Proof depends on
 
