@@ -30,6 +30,8 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Separating vertex sets in a zero-divisor graph](separating-vertex-sets.md)
 - [Inclusion-minimal edge cuts in a zero-divisor graph](inclusion-minimal-edge-cuts.md)
 - [An annihilator witness in a local principal ideal ring](principal-ideal-ring-annihilator-witness.md)
+- [Cut size bounds the side opposite a dominant vertex](cut-size-bounds-opposite-side.md)
+- [Minimum-degree bound for the size of an edge cut](minimum-degree-bound-for-an-edge-cut.md)
 
 ## Sources
 
