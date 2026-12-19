@@ -39,6 +39,29 @@ example : [] ∈ H.language ∧ [false] ∈ H.language := by
 
 example : H.language = G.language := (preserves G true (by decide)).2 (by decide)
 
+-- In `false → true false true`, the two separated pivot occurrences give exactly four variants,
+-- and the transformed grammar has both rules with exactly one occurrence omitted.
+example : variants (.nonterminal true) [.nonterminal true, .terminal false, .nonterminal true] =
+      ({[.nonterminal true, .terminal false, .nonterminal true],
+        [.terminal false, .nonterminal true], [.nonterminal true, .terminal false],
+        [.terminal false]} :
+        Finset (List (Symbol Bool Bool))) ∧
+    (⟨false,[.terminal false,.nonterminal true]⟩ : ContextFreeRule Bool Bool) ∈ H.rules ∧
+    (⟨false,[.nonterminal true,.terminal false]⟩ : ContextFreeRule Bool Bool) ∈ H.rules := by
+  decide
+
+-- Both one-omitted words are derived directly in the transformed grammar, without `preserves`.
+example : [true, false] ∈ H.language ∧ [false, true] ∈ H.language := by
+  constructor
+  · exact mem_language_iff_yields.mpr (yields_of_rule (g := H)
+      (r := ⟨false,[.nonterminal true,.terminal false]⟩) (by decide)
+      (Yields.nonterminal (g := H) (r := ⟨true,[.terminal true]⟩) (by decide) (.terminal _ .nil)
+        (.terminal _ .nil)))
+  · exact mem_language_iff_yields.mpr (yields_of_rule (g := H)
+      (r := ⟨false,[.terminal false,.nonterminal true]⟩) (by decide)
+      (.terminal _ (Yields.nonterminal (g := H) (r := ⟨true,[.terminal true]⟩) (by decide)
+        (.terminal _ .nil) .nil)))
+
 -- If the pivot itself is the start, its empty derivation can disappear entirely.
 private abbrev onlyEmpty : ContextFreeGrammar Bool := ⟨Unit,(),{⟨(),[]⟩}⟩
 
