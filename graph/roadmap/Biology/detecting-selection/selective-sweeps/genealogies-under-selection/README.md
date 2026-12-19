@@ -5,3 +5,4 @@
 - [Genealogies of soft sweeps](soft-sweeps-and-standing-variation.md)
 - [Allelic genealogies under strong balancing selection](balancing-selection-genealogy.md)
 - [Recurrent selective sweeps give a Λ-coalescent limit](background-selection-and-recurrent-sweeps.md)
+- [Scaled mutation and selection parameters for balanced alleles](scaled-mutation-and-selection-parameters.md)
