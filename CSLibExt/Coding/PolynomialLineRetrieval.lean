@@ -18,9 +18,11 @@ import Mathlib.Tactic
 # Replicated retrieval by interpolation on a single affine line
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), pp. 272–273.
-The exercise asks for a polylogarithmic-server scheme from Reed–Muller codes. The explicit line
-protocol, field-size conditions, individual-server view guarantee and packed communication counts
-are proved here. No collusion guarantee is asserted. -/
+The exercise asks for a polylogarithmic-server scheme from Reed–Muller codes. The line
+construction is in §7.5.1–7.5.2 of the same book: lines and restrictions (pp. 245–246),
+Algorithm 7.43 and the proof of Claim 7.44 (p. 246), and the Boolean hypercube with Lemma 7.47
+(pp. 248–249). The exact field-size condition, the individual-server view and the exact bit
+counts are derived here. No collusion guarantee is asserted. -/
 
 public section
 
@@ -35,15 +37,16 @@ variable {F : Type*} [Field F] {m n d : ℕ}
 Each false coordinate becomes zero and each true coordinate becomes one. At these points
 the server polynomial must return the original bit as a field element.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273; this choice of systematic addresses is part of the construction here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.2, p. 248, which takes the Boolean hypercube as the evaluation points. -/
 @[expose] def address (x : Fin m → Bool) : Fin m → F := fun i ↦ if x i then 1 else 0
 
 /-- **The extension returns the database bit at a Boolean address.**
 For any Boolean table, evaluating its multilinear extension at the embedded word $x$
 returns one or zero according to that entry. This holds also for the zero-dimensional cube.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-agreement on the Boolean cube is established here for the extension used in retrieval. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.2, Lemma 7.47, p. 249. -/
 theorem at_address (f : (Fin m → Bool) → Bool) (x : Fin m → Bool) :
     multilinearExt f (address (F := F) x) = if f x then 1 else 0 := by
   have factor (b : Fin m → Bool) (i : Fin m) :
@@ -56,18 +59,18 @@ theorem at_address (f : (Fin m → Bool) → Bool) (x : Fin m → Bool) :
   · simp
 
 /-- **The field query at one line parameter.**
-For a center $x$, direction $y$ and public parameter $t$, send the vector $x+ty$. The
-same direction is shared by all queries; it is not resampled if it equals zero.
+For a center $x$, direction $y$ and public parameter $t$, send the vector $x+ty$.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273; this specifies the actual requests for the Reed–Muller construction. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.1, the line $\ell_{x,y}$, p. 245. -/
 @[expose] def point (x y : Fin m → F) (t : F) : Fin m → F := fun i ↦ x i + t * y i
 
 /-- **Polynomial seen along a query line.**
 Substitute the affine coordinate polynomials into the Boolean-cube extension of $f$. Each
-summand has one factor per coordinate, so the univariate degree is bounded by $m$.
+summand has one affine factor per coordinate.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-this substitution and its degree estimate implement the requested Reed–Muller retrieval here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.1, restriction of a polynomial to a line, p. 246. -/
 @[expose] noncomputable def restriction (f : (Fin m → Bool) → Bool) (x y : Fin m → F) : F[X] :=
   ∑ b : Fin m → Bool, C (if f b then 1 else 0) * ∏ i : Fin m,
     let v := C (x i) + C (y i) * X
@@ -77,7 +80,8 @@ this substitution and its degree estimate implement the requested Reed–Muller 
 At every field parameter, evaluation of the restricted polynomial gives the actual server
 answer for that point. The degree bound holds even when coordinates or the direction vanish.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273; the identity and uniform degree bound are proved here for all directions. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.1, restriction of a polynomial to a line, p. 246. -/
 theorem restriction_spec (f : (Fin m → Bool) → Bool) (x y : Fin m → F) :
     (restriction f x y).natDegree ≤ m ∧
     ∀ t, (restriction f x y).eval t = multilinearExt f (point x y t) := by
@@ -99,7 +103,8 @@ theorem restriction_spec (f : (Fin m → Bool) → Bool) (x y : Fin m → F) :
 Server $j$ returns the value at $t_j$. Interpolate all $d+1$ answers, then evaluate the
 interpolant at zero. This formula uses no side information about the direction or database.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273; the reconstruction rule here is specified by finite Lagrange interpolation. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.1, Algorithm 7.43, p. 246. -/
 @[expose] noncomputable def recover (t : Fin (d + 1) → F) (a : Fin (d + 1) → F) :=
   (Lagrange.interpolate univ t a).eval 0
 
@@ -108,9 +113,8 @@ If $m\le d$ and the $d+1$ parameters are distinct, the reconstructed field eleme
 requested database bit for every direction. Nonzero parameters are needed later for privacy,
 not for this correctness statement.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-this proves correctness for the specific line protocol here, not error correction from damaged
-replies. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.1, Algorithm 7.43 and the proof of Claim 7.44, p. 246. -/
 theorem decode (f : (Fin m → Bool) → Bool) (x : Fin m → Bool) (y : Fin m → F)
     (t : Fin (d + 1) ↪ F) (hd : m ≤ d) :
     recover t (fun j ↦ multilinearExt f (point (address x) y (t j))) = if f x then 1 else 0 := by
@@ -146,11 +150,10 @@ private noncomputable def lineEquiv (x : Fin m → F) (t : F) (ht : t ≠ 0) :
 An injection names the $n$ entries by $m$-bit addresses (unused addresses get false). The
 coin is one uniform direction in $F^m$. Server $j$ receives only its evaluation point and
 returns one field element computed from its replica. The client tests whether the result
-at zero equals one. Correctness requires distinct nodes and $m\le d$; privacy requires
-that each node be nonzero.
+at zero equals one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-this builds the protocol from the table and the field, without assuming a smooth-code oracle. -/
+the line protocol is Algorithm 7.43, §7.5.1, p. 246, of the same book. -/
 noncomputable def scheme [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) ↪ F) :
     UniformScheme n Bool (Fin (d + 1)) (Fin m → F) F (Fin m → F) Unit := by
   classical
@@ -165,7 +168,7 @@ If $d\ge m$, every database, index, and direction produces its requested bit. No
 coin is discarded, even when every honest reply is made at the requested address itself.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-the perfect-correctness requirement is verified here in the replicated-server scheme API. -/
+the decoding step is Algorithm 7.43, §7.5.1, p. 246, of the same book. -/
 theorem correct [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) ↪ F) (hd : m ≤ d) :
     (scheme name t).PerfectlyCorrect := by
   classical
@@ -177,7 +180,8 @@ For a fixed nonzero server parameter and any requested entry, every query vector
 probability $1/|F|^m$. The affine change of variables is bijective on all directions,
 including zero; distinctness of parameters plays no role in this marginal calculation.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273; this computes the individual query distribution instead of assuming smoothness. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§7.5.1, proof of Claim 7.44, p. 246. -/
 theorem query_mass [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) ↪ F)
     (i : Fin n) (j : Fin (d + 1)) (hj : t j ≠ 0) (q : Fin m → F) :
     (scheme name t).queryLaw j i q = ((Fintype.card F : ℝ≥0∞) ^ m)⁻¹ := by
@@ -190,8 +194,8 @@ responses, being deterministic given the replicated database and query, need no 
 This statement is marginal: it does not assert that queries of different servers are independent.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-the exercise uses noncommunicating servers. This is the privacy guarantee proved by the
-constructed protocol. -/
+the exercise uses noncommunicating servers, with the PIR definition on p. 272. Uniformity of each
+query is in the proof of Claim 7.44, §7.5.1, p. 246, of the same book. -/
 theorem private_query [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) ↪ F)
     (ht : ∀ j, t j ≠ 0) : (scheme name t).PerfectlyPrivate := by
   intro j i k; ext q; rw [query_mass _ _ _ _ (ht j), query_mass _ _ _ _ (ht j)]
@@ -217,11 +221,10 @@ theorem view [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) �
 
 /-- **Enough field elements for distinct private server parameters.**
 A finite field of size $q$ has room for $d+1$ distinct nonzero parameters exactly when
-$d+2\le q$. Only these parameter values must differ; for zero direction the query points
-are all identical, which does not affect honest reconstruction.
+$d+2\le q$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-the field-size threshold is specific to the distinct-node interpolation protocol here. -/
+the exact field-size equivalence is derived here. -/
 theorem nodes_iff (F : Type*) [Field F] [Fintype F] (d : ℕ) :
     (∃ t : Fin (d + 1) ↪ F, ∀ j, t j ≠ 0) ↔ d + 2 ≤ Fintype.card F := by
   classical
@@ -245,7 +248,6 @@ parameters are fixed by the protocol; the locally retained direction is not tran
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(2)–(3), p. 273;
 these finite counts specialize the communication requested there to field-vector queries. -/
 theorem communication [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d + 1) ↪ F) :
-    Fintype.card (Fin (d + 1) × Fin m) = (d + 1) * m ∧ Fintype.card (Fin (d + 1)) = d + 1 ∧
     (scheme name t).communication = (d + 1) *
       (Nat.clog 2 (Fintype.card F ^ m) + Nat.clog 2 (Fintype.card F)) := by
   simp [UniformScheme.communication, uniformCommunication]
@@ -261,7 +263,7 @@ theorem dyadic_cost [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d 
     (scheme name t).communication = (d + 1) * (m + 1) * s ∧
     Nonempty ((Fin (m * s) → Bool) ≃ (Fin m → F)) := by
   constructor
-  · rw [(communication name t).2.2, hq, ← pow_mul, Nat.clog_pow _ _ (by decide),
+  · rw [communication name t, hq, ← pow_mul, Nat.clog_pow _ _ (by decide),
       Nat.clog_pow _ _ (by decide)]; ring
   · exact ⟨Fintype.equivOfCardEq (by simp [hq, ← pow_mul, Nat.mul_comm])⟩
 
@@ -269,13 +271,11 @@ theorem dyadic_cost [Fintype F] (name : Fin n ↪ (Fin m → Bool)) (t : Fin (d 
 For an $n$-bit database let $m=\lceil\log_2 n\rceil$ and $s=\lceil\log_2(m+2)\rceil$. The
 field of size $2^s$ supplies $m+1$ distinct nonzero nodes. This yields perfect correctness
 and single-server privacy with exactly $(m+1)^2s$ communicated bits, at most $(m+1)^3$.
-When $n=2^u$ the dimension is exactly $u$; other lengths may leave some cube addresses unused.
 No efficiency of a party's local evaluation or resistance to collusion is asserted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-it asks for polylogarithmic server and communication bounds. This finite family proves those
-bounds with explicit dimensions and bits; it does not establish the separate constant-server
-tradeoff. -/
+it asks for polylogarithmic server and communication bounds. The exact dimensions and bit
+counts are derived here. -/
 theorem family (n : ℕ) : let m := Nat.clog 2 n
     let s := Nat.clog 2 (m + 2)
     let F := GaloisField 2 s
@@ -306,8 +306,7 @@ all replicated tables. At extension degree $s=\lceil\log_2(m+2)\rceil$ the exact
 cost is $(m+1)^2s$ bits and the direction can be sampled from $ms$ fair bits.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.6(3), p. 273;
-the full-cube specialization gives explicit costs rather than claiming the parameters of a
-constant-server scheme. -/
+the full-cube specialization and its exact costs are derived here. -/
 theorem full_cube (m : ℕ) : let s := Nat.clog 2 (m + 2)
     let F := GaloisField 2 s
     letI := Fintype.ofFinite F

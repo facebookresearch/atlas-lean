@@ -57,7 +57,7 @@ example (db : Fin 4 → Bool) (i : Fin 4) : let p := scheme names.toEmbedding no
 -- Five-element field: each two-coordinate request costs ceil(log₂25)=5 bits, each answer
 -- costs ceil(log₂5)=3 bits, not two rounded-up coordinate costs for the request.
 example : (scheme names.toEmbedding nodes).communication = 24 := by
-  rw [(communication _ _).2.2]; decide
+  rw [communication _ _]; decide
 example (i : Fin 4) (j : Fin 3) (q : Fin 2 → F) :
     (scheme names.toEmbedding nodes).queryLaw j i q = (25 : ℝ≥0∞)⁻¹ := by
   rw [query_mass _ _ _ _ (show nodes j ≠ 0 from (by decide : ∀ a, nodes a ≠ 0) j)]
