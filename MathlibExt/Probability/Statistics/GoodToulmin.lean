@@ -205,14 +205,18 @@ private lemma diffuse (t n : ℝ≥0) (hn : 0 < n) :
 
 /-- **Sharp worst-case risk of unsmoothed Good–Toulmin prediction.**
 For first-batch exposure $n>0$ and follow-up ratio $t\ge0$, take the supremum of the mean
-squared prediction error over all finite alphabets and nonnegative label rates summing to
-$n$, with independent Poisson batches. It is
+squared prediction error over all finite alphabets and nonnegative label rates $q_j$ summing to
+$n$, where the pairs of counts are independent across labels and the pair of label $j$ has law
+$\operatorname{Pois}(q_j)\otimes\operatorname{Pois}(tq_j)$. It is
 $\max\{n(t^2+t),\exp((t^2-1)n)-\exp(-(1+t)n)\}$.
 
 Source: A. Orlitsky, A. T. Suresh and Y. Wu, *Estimating the number of unseen species:
-A bird in the hand is worth log n in the bush*, [§4.1, Lemma 2, p. 9](https://arxiv.org/pdf/1511.07428#page=9),
-prove divergence of the worst-case normalized risk for $t>1$. The exact finite-exposure
-supremum over finite alphabets is not stated in that lemma and is proved here. -/
+A bird in the hand is worth log n in the bush*, arXiv:1511.07428v3,
+[§4.1, Lemma 2, p. 9](https://arxiv.org/pdf/1511.07428v3#page=9). The exact finite-exposure
+supremum over finite alphabets is not stated in that lemma and is derived here.
+
+Source claims: Orlitsky, Suresh and Wu (§4.1, Lemma 2, p. 9) prove that the worst-case
+normalized risk diverges for $t>1$. -/
 public theorem isLUB_poisson_risks (t n : ℝ≥0) (hn : 0 < n) :
     IsLUB {v : ℝ | ∃ (k : ℕ) (q : Fin k → ℝ≥0), ∑ i, q i = n ∧
       v = ∫ c, (predictionError t c) ^ 2 ∂(Measure.pi fun i ↦
