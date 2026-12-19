@@ -32,9 +32,12 @@ of degree at most $k$ still has no coefficients on larger sets in the new basis.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
 2021 arXiv edition, equation (8.5), p. 221, and the displayed formula in Exercise 8.25(b), p.
-238. The exercise asks for a derivative formula in nonidentical biases. Its explicit sum over
-supersets, with true representing the positive sign, and the degree-preservation conclusion are
-proved here. -/
+238. The exercise asks for a derivative formula in nonidentical biases. Definition 8.32 and
+Proposition 8.33, p. 215, with the remark in the chapter introduction, p. 207, that the chapter
+also covers different biases, give the degree-preservation conclusion (not read; unverified).
+Proposition 2.19, p. 47, gives the expansion of a derivative (not read; unverified). The
+explicit sum over supersets, with true representing the positive sign, is derived here from it
+and Exercise 8.25(b). -/
 theorem biased_parity_transport {n : ℕ} (f : BoolCube n → ℝ) (p : Fin n → ℝ)
     (hp : ∀ i, p i ∈ Set.Ioo 0 1) :
     let u := fun i => 2*p i-1
