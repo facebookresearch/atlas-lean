@@ -39,6 +39,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucas
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetOfPEqNegQSubOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasIndexDivisibleSetIffChain
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeDvdDiscr
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeProperties
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetTwoPowOfPTwoModFour
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasPeriodSetOfTwoThreeSmooth
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAllAveragesIntegralOfDvdQ
@@ -76,6 +77,8 @@ The theorem `mem_lucasIndexDivisibleSet_iff_chain` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasIndexDivisibleSetIffChain`.
 The theorem `lucasUPeriod_prime_dvd_discr` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeDvdDiscr`.
+The theorem `lucasUPeriod_prime_properties` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodPrimeProperties`.
 The theorem `lucasAverageSet_two_pow_of_p_two_mod_four` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAverageSetTwoPowOfPTwoModFour`.
 The theorem `mem_lucasPeriodSet_of_two_three_smooth` is proved in
@@ -380,79 +383,6 @@ theorem dvd_lucasPeriodOrbitLcm (params : LucasSequenceParams) (n : ℕ) :
   Finset.dvd_lcm (f := fun i => (lucasUPeriod params)^[i] n)
     (Finset.mem_range.2 (Nat.succ_pos _))
 
-/-- **Periods of a Lucas sequence modulo a prime.** Let $U = U(P, Q)$ be a nondegenerate Lucas
-sequence with discriminant $D = P^2 - 4Q$, and let $p$ be a prime. Write $\pi_U(m)$ and
-$\rho_U(m)$ for the least period and the least restricted period of $U$ modulo $m$, and
-$\left(\frac{x}{p}\right)$ for the Jacobi symbol.
-(i) If $p \nmid 2QD$, then $\rho_U(p) > 1$, $\rho_U(p) \mid p - \left(\frac{D}{p}\right)$,
-$\rho_U(p) \mid \pi_U(p)$ and $\pi_U(p) / \rho_U(p) \mid p - 1$; if $p = 2$ and $2 \nmid QD$,
-then $\pi_U(2) = 3$.
-(ii) If $p \nmid 2QD$, then $\rho_U(p) \mid \left(p - \left(\frac{D}{p}\right)\right) / 2$ if and
-only if $\left(\frac{Q}{p}\right) = 1$.
-(iii) If $p \nmid Q$ and $p \mid D$, then $\rho_U(p) = p$ and $\pi_U(p) \mid p (p - 1)$.
-(iv) If $p \nmid 2Q$ and $\left(\frac{D}{p}\right) = 1$, then $\pi_U(p) \mid p - 1$.
-(v) If $p \nmid 2Q$ and $\left(\frac{D}{p}\right) = -1$, then $\pi_U(p) \mid p^2 - 1$ and every
-prime factor $\ell$ of $\pi_U(p)$ satisfies $2 \ell \le p + 1$.
-(vi) If $p \nmid Q$ and $p \mid D$, then $p \mid \pi_U(p)$ and every prime factor of $\pi_U(p)$
-is at most $p$.
-(vii) If $p \nmid Q$, there is a largest $c \ge 1$ with $\rho_U(p^c) = \rho_U(p)$. If
-$p^c \ne 2$, then $\rho_U(p^i) = p^{\max(i - c, 0)} \rho_U(p)$ for every $i \ge 1$. If
-$p^c = 2$, there is a largest $d \ge 2$ with $\rho_U(2^d) = \rho_U(4)$, and
-$\rho_U(2^i) = 2^{\max(i + 1 - d, 1)} \rho_U(2)$ for every $i \ge 2$.
-(viii) If $p \nmid Q$, there is a largest $e \ge 1$ with $\pi_U(p^e) = \pi_U(p)$. If
-$p^e \ne 2$, then $\pi_U(p^i) = p^{\max(i - e, 0)} \pi_U(p)$ for every $i \ge 1$. If
-$p^e = 2$, there is a largest $g \ge 2$ with $\pi_U(2^g) = \pi_U(4)$, and
-$\pi_U(2^i) = 2^{\max(i + 1 - g, 1)} \pi_U(2)$ for every $i \ge 2$.
-(ix) $\rho_U(1) = \pi_U(1) = 1$.
-
-In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q$. The claim
-$\pi_U(p) / \rho_U(p) \mid p - 1$, printed under "if $p \ge 2$", is stated here under the
-hypothesis $p \nmid 2QD$ of (i).
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 1.4
-(`integers-2024-A36-thm-1-4`). -/
-public theorem_wanted lucasUPeriod_prime_properties (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (p : ℕ) (hp : p.Prime) :
-    (¬ (p : ℤ) ∣ 2 * params.q * (params.p ^ 2 - 4 * params.q) →
-      1 < lucasURestrictedPeriod params p ∧
-      ((lucasURestrictedPeriod params p : ℕ) : ℤ) ∣
-        p - jacobiSym (params.p ^ 2 - 4 * params.q) p ∧
-      lucasURestrictedPeriod params p ∣ lucasUPeriod params p ∧
-      lucasUPeriod params p / lucasURestrictedPeriod params p ∣ p - 1) ∧
-    (p = 2 → ¬ (2 : ℤ) ∣ params.q * (params.p ^ 2 - 4 * params.q) →
-      lucasUPeriod params 2 = 3) ∧
-    (¬ (p : ℤ) ∣ 2 * params.q * (params.p ^ 2 - 4 * params.q) →
-      (((lucasURestrictedPeriod params p : ℕ) : ℤ) ∣
-          (p - jacobiSym (params.p ^ 2 - 4 * params.q) p) / 2 ↔
-        jacobiSym params.q p = 1)) ∧
-    (¬ (p : ℤ) ∣ params.q → (p : ℤ) ∣ params.p ^ 2 - 4 * params.q →
-      lucasURestrictedPeriod params p = p ∧ lucasUPeriod params p ∣ p * (p - 1)) ∧
-    (¬ (p : ℤ) ∣ 2 * params.q → jacobiSym (params.p ^ 2 - 4 * params.q) p = 1 →
-      lucasUPeriod params p ∣ p - 1) ∧
-    (¬ (p : ℤ) ∣ 2 * params.q → jacobiSym (params.p ^ 2 - 4 * params.q) p = -1 →
-      lucasUPeriod params p ∣ p ^ 2 - 1 ∧
-      ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ lucasUPeriod params p → 2 * ℓ ≤ p + 1) ∧
-    (¬ (p : ℤ) ∣ params.q → (p : ℤ) ∣ params.p ^ 2 - 4 * params.q →
-      p ∣ lucasUPeriod params p ∧ ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ lucasUPeriod params p → ℓ ≤ p) ∧
-    (¬ (p : ℤ) ∣ params.q →
-      ∃ c, IsGreatest {c | 1 ≤ c ∧
-          lucasURestrictedPeriod params (p ^ c) = lucasURestrictedPeriod params p} c ∧
-        (p ^ c ≠ 2 → ∀ i, 1 ≤ i →
-          lucasURestrictedPeriod params (p ^ i) = p ^ (i - c) * lucasURestrictedPeriod params p) ∧
-        (p ^ c = 2 → ∃ d, IsGreatest {d | 2 ≤ d ∧
-            lucasURestrictedPeriod params (2 ^ d) = lucasURestrictedPeriod params 4} d ∧
-          ∀ i, 2 ≤ i → lucasURestrictedPeriod params (2 ^ i) =
-            2 ^ max (i + 1 - d) 1 * lucasURestrictedPeriod params 2)) ∧
-    (¬ (p : ℤ) ∣ params.q →
-      ∃ e, IsGreatest {e | 1 ≤ e ∧ lucasUPeriod params (p ^ e) = lucasUPeriod params p} e ∧
-        (p ^ e ≠ 2 → ∀ i, 1 ≤ i →
-          lucasUPeriod params (p ^ i) = p ^ (i - e) * lucasUPeriod params p) ∧
-        (p ^ e = 2 → ∃ g, IsGreatest {g | 2 ≤ g ∧
-            lucasUPeriod params (2 ^ g) = lucasUPeriod params 4} g ∧
-          ∀ i, 2 ≤ i → lucasUPeriod params (2 ^ i) =
-            2 ^ max (i + 1 - g) 1 * lucasUPeriod params 2)) ∧
-    lucasURestrictedPeriod params 1 = 1 ∧ lucasUPeriod params 1 = 1
 
 /-- **Divisibility and multiplicativity of the orbit lcm.** Let $P$ and $Q \ne 0$ be integers and
 $U$ the Lucas sequence given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let
