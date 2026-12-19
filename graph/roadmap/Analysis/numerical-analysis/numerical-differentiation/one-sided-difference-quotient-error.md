@@ -8,7 +8,7 @@ For $h > 0$ this is the forward difference, and with $h$ replaced by $-h$ the ba
 
 ## Proof depends on
 
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources
 
