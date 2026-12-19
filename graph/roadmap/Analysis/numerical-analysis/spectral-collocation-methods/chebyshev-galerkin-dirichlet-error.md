@@ -31,7 +31,7 @@ Since $a_\omega(w, v) = -(w'', v)_\omega$ for $w, v \in V_N$, the discrete equat
 - [Continuity and coercivity of the Chebyshev-weighted Dirichlet form](chebyshev-weighted-dirichlet-form-coercivity.md)
 - [Error of the projection associated with the Chebyshev-weighted Dirichlet form](chebyshev-dirichlet-form-projection-error.md)
 - [Error of the weighted $H^1_0$ Jacobi projection](jacobi-weighted-h10-projection-error.md)
-- [Céa's lemma, infimum form](../c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
+- [Céa's lemma, infimum form](../discretization-of-differential-equations/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
 
 ## Remarks
 
