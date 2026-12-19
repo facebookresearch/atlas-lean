@@ -19,7 +19,8 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Finset Real
 
-/-- **Small negative width forces parity errors in the first two layers of the sparse cube.**
+/-- **Small negative width forces parity errors in the singleton and doubleton layers of the
+sparse cube.**
 For each term of a DNF let its positive and negative literals be sets of bit indices. If
 no term uses more than $w$ negative literals and $n\ge4(w+1)$, under independent bits of
 bias $1/n$ its disagreement probability with odd parity is at least $1/8$. In particular
