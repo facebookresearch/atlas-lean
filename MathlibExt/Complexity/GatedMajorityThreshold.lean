@@ -17,19 +17,21 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open ProbabilityTheory Real Set
 
-/-- **Two outer majority votes force a wide threshold despite the inner majority.**
-For $2m+1$ independent votes of bias $p$, let $H(p)$ be their majority acceptance rate.
-With two more independent votes of the same bias, the majority of those two votes and
-the block result accepts with probability $F(p)=p^2+2p(1-p)H(p)$. This curve increases
-strictly and crosses $1/2$ exactly at $p=1/2$. At levels $\epsilon,1-\epsilon$ its width
-is at least $1-2\sqrt\epsilon$, irrespective of block size. Its central slope is given
-by the middle binomial coefficient.
+/-- **Two extra bits force a wide threshold despite the inner majority.**
+For $2m+1$ independent votes of bias $p$, let $H(p)$ be the probability that at least
+$m+1$ of them accept (the binomial upper tail), and define $F(p)=p^2+2p(1-p)H(p)$. By
+conditioning on two extra independent votes of the same bias, $F(p)$ is the acceptance
+probability of the majority of those two votes and the block result (this link is not
+formalized here). On $[0,1]$ the function $F$ is strictly increasing, maps $[0,1]$ onto
+$[0,1]$, and satisfies $F(p)=1/2$ exactly when $p=1/2$. Its derivative at $p=1/2$ is
+$1+(2m+1)\binom{2m}{m}/(2\cdot 4^m)$. For $0<\epsilon<1/4$ and $p,q\in[0,1]$ with
+$F(p)=\epsilon$ and $F(q)=1-\epsilon$, we have $q-p\ge 1-2\sqrt\epsilon$, whatever $m$ is.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.30(a,d), p. 239, which asks for the critical bias and a
-coarse threshold of a majority gated by two additional bits. The acceptance formula, the central
-derivative and a uniform lower bound on the threshold width are proved here; the influence-
-growth asymptotic is not claimed. -/
+coarse threshold of a majority gated by two additional bits. The central derivative and a
+uniform lower bound on the threshold width are proved here; the influence-growth asymptotic is
+not claimed. -/
 theorem gated_majority_threshold (m : ℕ) :
     let N := 2*m+1
     let H := binomTail N (m+1)
