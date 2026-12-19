@@ -31,11 +31,12 @@ private lemma energy {G : Type*} [AddCommGroup G] [Fintype G] (f : G → ℂ) :
   ring
 
 /-- **The second Gowers norm detects departure from a flat Fourier spectrum.**
-On a finite abelian group of size $N$, let $E$ be the mean squared modulus of a complex
-function. Then $\|f\|_{U^2}^4-E^2/N$ is the sum, over all characters, of the squared deviations
-of their normalized Fourier energies from $E/N$. Thus equality in the lower bound means all
-Fourier magnitudes are the same. The fourth power at every order at least two is also at
-least $E^2/N$.
+Let $G$ be a finite abelian group of size $N$ and $f : G \to \mathbb{C}$. Let
+$E = N^{-1}\sum_x |f(x)|^2$ be the mean squared modulus of $f$, and for each additive character
+$\psi$ of $G$ let its Fourier energy be $a_\psi = |N^{-1}\sum_x \psi(x) f(x)|^2$. Then
+$\|f\|_{U^2}^4 - E^2/N = \sum_\psi (a_\psi - E/N)^2$, the sum running over all characters. Hence
+$\|f\|_{U^2}^4 = E^2/N$ exactly when $a_\psi = E/N$ for every $\psi$. Moreover
+$E^2/N \le \|f\|_{U^k}^4$ for every integer $k \ge 2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.34(b,i), pp. 168–169, which asks for the Fourier fourth-power
