@@ -10,3 +10,4 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Le Gall's Brownian snake construction of super-Brownian motion](le-gall-brownian-snake.md)
 - [Norris's hydrodynamic limit of the stochastic coalescent](norris-stochastic-coalescent-hydrodynamic-limit.md)
 - [Super-Brownian motion as the scaling limit of branching Brownian particle systems](super-brownian-motion-scaling-limit.md)
+- [Fourth-moment bound for super-Brownian test-function increments](super-brownian-fourth-moment-increment-bound.md)
