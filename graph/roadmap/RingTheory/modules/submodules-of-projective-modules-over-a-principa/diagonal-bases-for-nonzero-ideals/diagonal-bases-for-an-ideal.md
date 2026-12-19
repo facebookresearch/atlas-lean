@@ -9,8 +9,8 @@ The two bases use the same index set. The basis $(v_j)$ need not be the initiall
 ## Related results
 
 - [A nonzero ideal has full rank over the base PID](nonzero-ideal-full-rank.md)
-- [Aligned bases for a submodule](https://github.com/facebookresearch/atlas-lean/blob/ba980b418b7fd95412c626d4c7bd4fe30304bd93/graph/roadmap/LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/aligned-bases-for-a-submodule.md)
-- [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
+- [Aligned bases for a submodule](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/aligned-bases-for-a-submodule.md)
+- [Smith normal form with a divisibility chain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 
 ## Sources
 
