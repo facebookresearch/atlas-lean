@@ -28,11 +28,16 @@ three colors leaves every pair of same-colored vertices absent (a proper three-c
 most $\exp(n\log 3-p(n^2/6-n/2))$. Moreover, for every real $C>6\log 3$, this bound taken at
 $p=C/m$ on $m$ vertices, $\exp(m\log 3-(C/m)(m^2/6-m/2))$, tends to zero as $m\to\infty$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.42(a), p. 323, which asks for non-three-colorability with
-high probability at some constant over the vertex count. The explicit constant and the finite
-exponential estimate are proved here; the exercise's statement that the probability of
-three-colorability tends to zero is not stated as a declaration. -/
+high probability at some constant over the vertex count. The finite estimate is the union bound
+over all three-colorings from the exercise's hint, written out for the independent-edge model.
+The constant $6\log 3$ is the $k=3$ case of the threshold $2k\log k$ in D. Achlioptas and
+A. Naor, *The two possible values of the chromatic number of a random graph*, Ann. of Math. 162
+(2005), 1335-1351, Theorem 1 (not read; unverified), which implies that $G(n,C/n)$ is not
+three-colorable with high probability for $C\ge 6\log 3$. The book's notes to this chapter,
+p. 324, cite that work for this exercise (not read; unverified). The exercise's statement that
+the probability of three-colorability tends to zero is not stated as a declaration. -/
 theorem sparse_random_graph_coloring_bound (n : ℕ) {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (absent : Finset (Fin n) → Set Ω)
     (ind : iIndepSet absent μ) (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1)
