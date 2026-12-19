@@ -31,8 +31,8 @@ so their two contributions to the Sasaki metric give a positive definite form. O
 tangent bundle we take `b` to be the projection and `V` the tautological vector.
 
 The dimension bound, boundaryless models and torsion-free assumption specify the geometric
-setting of `canonicalContactStructure`. Their binders are prefixed by `_`: the construction
-itself works for any smooth metric connection, also in smaller dimensions and with corners.
+setting of `canonicalContactStructure`. The underlying construction needs only smoothness
+and metric compatibility of the connection, not these restrictions.
 -/
 
 open MathlibExt.Geometry.MetricCompatibilityShared
@@ -538,14 +538,14 @@ https://doi.org/10.1007/978-1-4612-1600-1; G. P. Paternain, M. Salo, and G. Uhlm
 Inverse Problems: With Emphasis on Two Dimensions*, Cambridge University Press, 2023, §3.6,
 https://doi.org/10.1017/9781009039901. -/
 @[no_expose] public def canonicalContactStructure
-    [_base : I.Boundaryless] [T2Space M] [_unit : I_SM.Boundaryless]
-    (_hdim : 2 ≤ Module.finrank ℝ E)
+    [I.Boundaryless] [T2Space M] [I_SM.Boundaryless]
+    (hdim : 2 ≤ Module.finrank ℝ E)
     (hι : ContMDiff I_SM I.tangent ∞ (smIncl (I := I) (M := M)))
     (hinj : ∀ p : ↥(Manifold.unitTangentBundle I M),
       Function.Injective (mfderiv I_SM I.tangent (smIncl (I := I) (M := M)) p))
     (cov : CovariantDerivative I E (TangentSpace I (M := M)))
     [CovariantDerivative.ContMDiffCovariantDerivative cov ∞]
-    (_htor : cov.torsion = 0) (hmet : IsMetricCompatible cov) :
+    (htor : cov.torsion = 0) (hmet : IsMetricCompatible cov) :
     {p : ((∀ p : ↥(Manifold.unitTangentBundle I M),
               TangentSpace I_SM p →L[ℝ] TangentSpace I (smProj p)) ×
             ContMDiffRiemannianMetric I_SM ∞ E_SM
@@ -576,6 +576,11 @@ https://doi.org/10.1017/9781009039901. -/
             inner ℝ (K q ξ) (K q η)) ∧
       (∀ (q : ↥(Manifold.unitTangentBundle I M)) (ξ : TangentSpace I_SM q),
         α q ξ = inner ℝ (smVec q) (smDProj q ξ))} := by
+  -- Retain the geometric hypotheses of the statement when specializing the general construction.
+  have _ := hdim
+  have _ := htor
+  have _ := (inferInstance : I.Boundaryless)
+  have _ := (inferInstance : I_SM.Boundaryless)
   apply Classical.choice
   -- The immersion forces finite dimension at every point, but the bundle can be empty.
   rcases isEmpty_or_nonempty ↥(Manifold.unitTangentBundle I M) with hempty | hp
