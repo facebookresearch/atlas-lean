@@ -15,10 +15,13 @@ Let $U$ be open in $\mathbb C$. Specify distinct points $c_k\in U$ with no limit
 - [Compact-uniform absolute convergence of a product of holomorphic functions](holomorphic-product-and-zeros.md): apply the convergence and zero criterion to the near-boundary product.
 - [Every infinite subset of a compact space has a limit point](../../../Topology/compactness/compact-implies-limit-point-compact.md): a bounded subsequence uniformly separated from the complement would have a limit point in $U$.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the geometric majorant controls the tail of the factor deviations on each compact subset.
+- [Splitting a zero list by distance to the complement](splitting-a-zero-list-by-distance-to-the-complement.md): the distances to the complement tend to zero in the first list, and the second list, if infinite, escapes to infinity.
+- [A holomorphic product for zeros near the boundary](holomorphic-product-for-zeros-near-the-boundary.md): the product realizes precisely the prescribed orders in the first list.
 
 ## Expansion
 
-Attach the split using distance to the complement and the entire product construction for the remaining zeros escaping to infinity (Theorems 8.2.4 and 8.2.7, p. 201 and pp. 205–206).
+
+The distance-to-complement split and the near-boundary product are accounted for. Attach the entire product with prescribed multiplicities (Theorem 8.2.4, p. 201) for the list escaping to infinity and for the case $U=\mathbb C$.
 
 ## Related topics
 
