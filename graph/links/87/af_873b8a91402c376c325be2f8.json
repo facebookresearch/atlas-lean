@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/proof-complexity/simulations-lower-bounds-and-refutation-certificates/resolution-switching-and-proof-length/switching-lemma-uniform-small-restrictions.md"}], "id": "af_873b8a91402c376c325be2f8", "object": [{"location": {"declaration": "Cslib.Logic.LegacyPL.ResK.switching_lemma_randomRestriction"}}]}
