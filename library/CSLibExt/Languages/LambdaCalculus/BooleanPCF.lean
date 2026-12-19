@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.LambdaCalculus.DeBruijn.Stlc.Syntax
 public import Mathlib.Logic.Relation
 
@@ -221,8 +220,9 @@ $M \longrightarrow^* \mathbf{fail}$. Here Boolean PCF is the call-by-value simpl
 over $\mathbf{unit}$ and $\mathbf{bool}$ with $\mathbf{fix}$, conditionals and $\mathbf{fail}$ of
 `Expr`, `HasType` and `Step` (Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed
 Lambda Calculus*, POPL 2025, arXiv:2411.06086v2, Section 2.1 and Definition 2.1). -/
-def_wanted reachabilityProblem :
+def reachabilityProblem :
     {P : Set {M : Expr // IsProgram M} //
-      ∀ M : {M : Expr // IsProgram M}, M ∈ P ↔ Steps M.val .fail}
+      ∀ M : {M : Expr // IsProgram M}, M ∈ P ↔ Steps M.val .fail} :=
+  ⟨{M | Steps M.val .fail}, fun _ => Iff.rfl⟩
 
 end Cslib.Languages.LambdaCalculus.BooleanPCF
