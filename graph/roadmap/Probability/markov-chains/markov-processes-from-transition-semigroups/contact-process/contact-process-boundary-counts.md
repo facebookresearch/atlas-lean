@@ -47,7 +47,7 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
-- [Strong Markov property of a compact Feller realization](../strong-markov-property-of-a-compact-feller-realization.md) for the process of occupied sites
+- [Strong Markov identity for a compact Feller process](../compact-feller-strong-markov-identity.md) for the process of occupied sites
 - [FKG inequality for increasing events](../../../correlation-inequalities/harris-fkg-bk/fkg-and-holley-inequalities/fkg-inequality-events.md) for finite configurations
 - [A future Poisson increment is independent of the natural past](../../../point-processes/poisson-processes/poisson-martingales/poisson-future-increment-independent-of-past.md)
 

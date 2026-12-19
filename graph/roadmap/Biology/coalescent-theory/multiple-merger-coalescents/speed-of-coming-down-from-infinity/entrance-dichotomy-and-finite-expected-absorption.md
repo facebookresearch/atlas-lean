@@ -30,7 +30,7 @@ about the eventual merger of each fixed finite sample.
 - [Holding times of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-holding-time.md)
 - [The standard exponential clock of the chain's step law](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-step-measure-map-snd.md)
 - [Mean of an exponentially distributed random variable](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-eq-inv-of-exp-measure.md)
-- [Strong Markov property of a compact Feller realization](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/strong-markov-property-of-a-compact-feller-realization.md)
+- [Strong Markov identity for a compact Feller process](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/compact-feller-strong-markov-identity.md)
 - [Kolmogorov's zero–one law for independent σ-algebras](../../../../Probability/foundations/independence-and-zero-one-laws/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md)
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 - [Continuity from below for increasing families of sets](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/tendsto-measure-i-union-at-top.md)
