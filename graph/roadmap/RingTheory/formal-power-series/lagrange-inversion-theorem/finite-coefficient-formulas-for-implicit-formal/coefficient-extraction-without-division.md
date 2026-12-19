@@ -25,10 +25,12 @@ The sum is finite for each $\alpha$ and involves no division by $m$.
 - [A unit derivative gives a unique implicit formal series](a-unique-solution-with-zero-constant-term.md), to identify the substituted universal solution with the specified fixed point.
 
 Sokal first obtains the identity for a power of $\phi$ from the universal formula of Proposition 3.2. Expanding $H$ in powers of its first variable gives equation (3.13). For the coefficient of $w^\alpha$, the degree estimate used there leaves only $m\le2|\alpha|$.
+- [A division-free expansion for positive powers of an implicit series](division-free-expansion-for-positive-powers.md)
 
 ## Expansion
 
-Formalize the coefficient extraction for arbitrary $H$ in Sokal, Theorem 3.5, equation (3.11), p. 13.
+
+The universal forest coefficient formula (3.4) gives the coefficients used to prove the power identity (3.5), whose specialization (3.12) gives the positive monomial case. The forest enumeration underlying (3.4) remains a proof prerequisite. To finish, assemble the identity for arbitrary $H$, separating its constant term in the first variable as in (3.13), and justify the cutoff $m\le 2|\alpha|$ when extracting the coefficient in (3.11).
 
 ## Related results
 
