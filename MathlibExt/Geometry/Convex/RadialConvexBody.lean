@@ -80,8 +80,8 @@ radius $r$ about zero lies inside $K$, and $K$ lies inside the closed ball of ra
 zero. Let $p$ be its Minkowski gauge. There is an ambient homeomorphism taking $K$ onto the
 closed unit ball and its boundary onto the unit sphere. Its forward map sends $x$ to
 $(p(x)/\|x\|)x$, and its inverse sends $y$ to $(\|y\|/p(y))y$, with both maps fixing zero.
-They have global Lipschitz constants at most $3/r$ and $2R+R^2/r$, respectively; these are
-bounds, not optimal constants. The body need not be centrally symmetric.
+They have global Lipschitz constants at most $3/r$ and $2R+R^2/r$, respectively. No
+optimality of these constants is claimed. The body need not be centrally symmetric.
 
 Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -135,7 +135,7 @@ theorem radial_distortion {K : Set E} (hc : Convex ℝ K) (hclosed : IsClosed K)
 Let $K$ be compact and convex in real Euclidean $d$-space and suppose it contains the closed
 hull of a $d$-simplex. There is an ambient homeomorphism sending $K$ onto the closed unit
 ball and its boundary onto the unit sphere. Both directions have finite global Lipschitz
-constants. This includes $d=0$, where the boundaries are empty.
+constants. This includes $d=0$.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
