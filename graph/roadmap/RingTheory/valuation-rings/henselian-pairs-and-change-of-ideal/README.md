@@ -23,6 +23,7 @@ The ideal in a Henselian pair need not be maximal. The distinction matters alrea
 - [An adically complete ring is Henselian at its ideal of completion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Henselian.lean#L153 "IsAdicComplete.henselianRing")
 - [Adically complete modules](../../local-rings/adic-completion/adically-complete-module.md)
 - [Idempotents of the closed fibre lift uniquely](../henselian-rings-and-hensel-s-lemma/exists-unique-is-idempotent-elem-mk-eq-o.md)
+- [Coprime monic factorizations lift in products of Henselian pairs](lifting-monic-factorizations-in-products.md)
 
 ## Sources
 
