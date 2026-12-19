@@ -12,7 +12,7 @@ Consequently the test $D$ that, given $([a]P,[b]P,[c]P)$, outputs whether the tw
 
 ## Depends on
 
-- [Distortion map](distortion-map.md)
+- [Distortion map](distortion-maps.md)
 
 ## Proof depends on
 
