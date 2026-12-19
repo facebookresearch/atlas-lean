@@ -1,7 +1,7 @@
 # The calculus λP
 
-λP is the system of the λ-cube with sorts $*$ and $\square$, the axiom $* : \square$ and the rules $(*, *)$ and $(*, \square)$, as a
-[pure type system](../pure-type-systems-and-the-calculus-of.md): types may depend on terms, but there is no quantification over types. The pages in this folder use a
+λP is the system of the λ-cube with sorts $*$ and $\square$, the axiom $* : \square$ and the rules $(*, *)$ and $(*, \square)$, as in
+[Pure type systems and the calculus of constructions](../pure-type-systems-and-the-calculus-of.md): types may depend on terms, but there is no quantification over types. The dependency erasure and Curry-style pages use a
 restricted presentation without λ-abstractions in constructors, in which every constructor has the form $(\forall x_1{:}\tau_1) \cdots (\forall x_n{:}\tau_n)\, \alpha\, M_1 \cdots M_k$;
 the full system of the cube also has constructor abstractions, for example $\lambda x{:}A.\, A$ in the context $A : *$. Dependent types in normal form have the
 restricted shape, and substituting terms never creates a constructor redex. The raw expressions of the restricted presentation are
@@ -23,4 +23,4 @@ connectives need extensions of the system.
 
 ## Sources
 
-- M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Chapter 10, Definition 10.1.1 (raw expressions and β-reduction), Remark 10.1.2 (no λ-abstractions in constructors), the typing rules of Section 10.2 and Definition 10.2.2; Example 13.6.1 (λP as a system of the λ-cube); Section 10.6 and Example 10.6.1 (λP and first-order logic, and the extension for existential quantification).
+- M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism*, lecture notes, University of Copenhagen, May 1998: Chapter 10, Definition 10.1.1 (raw expressions and β-reduction), Remark 10.1.2 (no λ-abstractions in constructors), the typing rules of Section 10.2 and Definition 10.2.2; Example 13.6.1 (λP as a system of the λ-cube); Section 10.6 and Example 10.6.1 (λP and first-order logic, and the extension for existential quantification) (not read; unverified).
