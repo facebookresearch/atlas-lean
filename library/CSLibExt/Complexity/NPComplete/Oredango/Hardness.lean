@@ -52,9 +52,9 @@ disjoint 32-row band starting at `eRow k 0 = 32 * ones k` and three dedicated ri
 
 1. Choice prelude (`pairBlock` at rows `4c, 4c+1, 4c+2` for `c = 0, 1, 2`): singletons with clues
    `1`, free, `0` at `vCol u c` and `vCol v c` (two circles per row).
-2. Vertex choice (`sk3` at rows `11` and `15`): horizontal side-adjacent length-3 skewers with
-   clue `1` across `vCol u 0, 1, 2` and `vCol v 0, 1, 2`, forcing one of the three color circles to
-   be black.
+2. Vertex choice (`sk3` at rows `11` and `15`): horizontal side-adjacent three-circle (length-2)
+   skewers with clue `1` across `vCol u 0, 1, 2` and `vCol v 0, 1, 2`, forcing one of the three
+   color circles to be black.
 3. Edge conflict (`confBlock` at rows `16 + 4c + {0, 1, 2, 3}` for `c = 0, 1, 2`): another
    `(1, free, 0, free)` block at `vCol u c` and `vCol v c`, together with a forced-black singleton
    at `rCol n k c` in row `16 + 4c + 3`. By row rule (c), the two free endpoints cannot both be
@@ -1904,15 +1904,6 @@ private def emitEdgeRaw (a : List Bool) : List Bool :=
   emitConfRaw (R 20) (R 21) (R 22) (R 23) (uC 1) (vC 1) (rC 1) ++
   emitConfRaw (R 24) (R 25) (R 26) (R 27) (uC 2) (vC 2) (rC 2)
 
-private theorem bitEncode_list_append {α : Type} [BitstringEncoding α] (xs ys : List α) :
-    bitEncode (xs ++ ys) = bitEncode xs ++ bitEncode ys := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    change delimit (bitEncode x) ++ bitEncode (xs ++ ys) =
-      delimit (bitEncode x) ++ bitEncode xs ++ bitEncode ys
-    rw [ih, List.append_assoc]
-
 private theorem encSingRaw_eq (r c : ℕ) (f : Bool) (cl : ℕ) :
     encSingRaw (bitEncode r) (bitEncode c) f cl = delimit (bitEncode (sk1 r c f cl)) := by
   simp [encSingRaw, sk1, bitEncode, toEncoding]
@@ -1936,7 +1927,8 @@ private theorem emitConfRaw_eq (r₀ c₁ c₂ rC : ℕ) :
       (bitEncode c₁) (bitEncode c₂) (bitEncode rC) = bitEncode (confBlock r₀ c₁ c₂ rC) := by
   have hcons (s : List (ℕ × ℕ) × Bool × ℕ) (ss : List (List (ℕ × ℕ) × Bool × ℕ)) :
       bitEncode (s :: ss) = delimit (bitEncode s) ++ bitEncode ss := rfl
-  simp only [emitConfRaw, confBlock, bitEncode_list_append, emitPairRaw_eq, encSingRaw_eq, hcons,
+  simp only [emitConfRaw, confBlock, pairBlock, emitPairRaw, List.cons_append, List.nil_append,
+    encSingRaw_eq, hcons,
     show bitEncode ([] : List (List (ℕ × ℕ) × Bool × ℕ)) = [] from rfl,
     List.append_nil, List.append_assoc]
 
@@ -1955,8 +1947,6 @@ private theorem emitEdgeRaw_eq (n k u v : ℕ) :
     (bitEncode_mul4_add hc).symm
   have hRA (a b : ℕ) : eRow k (a + b) = eRow k a + b := by unfold eRow; omega
   have hVA (w c : ℕ) : vCol w c = vCol w 0 + c := by unfold vCol; omega
-  have hcons (s : List (ℕ × ℕ) × Bool × ℕ) (ss : List (List (ℕ × ℕ) × Bool × ℕ)) :
-      bitEncode (s :: ss) = delimit (bitEncode s) ++ bitEncode ss := rfl
   simp only [emitEdgeRaw, firstFrame_delimit, afterFrame_delimit]
   simp only [hR 0 (by decide), hR 1 (by decide), hR 2 (by decide), hR 4 (by decide),
     hR 5 (by decide), hR 6 (by decide), hR 8 (by decide), hR 9 (by decide), hR 10 (by decide),
@@ -1968,9 +1958,19 @@ private theorem emitEdgeRaw_eq (n k u v : ℕ) :
     hrC 0 (by decide), hrC 1 (by decide), hrC 2 (by decide)]
   simp only [hRA 0 1, hRA 0 2, hRA 4 1, hRA 4 2, hRA 8 1, hRA 8 2, hRA 16 1, hRA 16 2, hRA 16 3,
     hRA 20 1, hRA 20 2, hRA 20 3, hRA 24 1, hRA 24 2, hRA 24 3, hVA _ 1, hVA _ 2,
-    emitPairRaw_eq, emitConfRaw_eq, encTripRaw_eq, edgeSkewers, bitEncode_list_append, hcons,
-    show bitEncode ([] : List (List (ℕ × ℕ) × Bool × ℕ)) = [] from rfl,
-    List.append_nil, List.append_assoc]
+    emitPairRaw_eq, emitConfRaw_eq, encTripRaw_eq, edgeSkewers]
+  change _ =
+    ((((pairBlock (eRow k 0) (vCol u 0) (vCol v 0) ++
+        pairBlock (eRow k 4) (vCol u 1) (vCol v 1) ++
+        pairBlock (eRow k 8) (vCol u 2) (vCol v 2) ++
+        [sk3 (eRow k 11) (vCol u 0), sk3 (eRow k 15) (vCol v 0)] ++
+        confBlock (eRow k 16) (vCol u 0) (vCol v 0) (rCol n k 0) ++
+        confBlock (eRow k 20) (vCol u 1) (vCol v 1) (rCol n k 1) ++
+        confBlock (eRow k 24) (vCol u 2) (vCol v 2) (rCol n k 2)).map bitEncode).map
+      delimit).flatten)
+  simp only [List.map_append, List.flatten_append, List.map_cons, List.map_nil,
+    List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
+  rfl
 
 private theorem polyEmitEdgeRaw : IsPolyTime emitEdgeRaw := by
   have hF := polyFirstFrame
@@ -2110,9 +2110,9 @@ private theorem polyReduceFromGraph :
     have hflat : ∀ (l : List (List (List (ℕ × ℕ) × Bool × ℕ))),
         (l.map bitEncode).flatten = bitEncode l.flatten := by
       intro l
-      induction l with
-      | nil => rfl
-      | cons a l ih => simp only [List.map_cons, List.flatten_cons, ih, bitEncode_list_append]
+      change (l.map fun s => ((s.map bitEncode).map delimit).flatten).flatten =
+        ((l.flatten.map bitEncode).map delimit).flatten
+      simp only [List.map_flatten, List.flatten_flatten, List.map_map, Function.comp_def]
     have hfm : ∀ (l : List ((ℕ × ℕ) × ℕ)) (f : (ℕ × ℕ) × ℕ → List (List (ℕ × ℕ) × Bool × ℕ)),
         l.flatMap f = (l.map f).flatten := fun l f => by
       induction l with
@@ -2166,15 +2166,16 @@ private theorem satDec_polyManyOneRed_oredangoDec :
     simp only [Function.comp_apply, reduceCol, hd, noCol]
     exact hstep _ _ (by decide)
 
-/-- **OREDANGO is NP-hard.** Every decision problem in NP has a polynomial-time many-one reduction
-to OREDANGO.
+/-- **Side-adjacent OREDANGO is NP-hard.** Every decision problem in NP has a polynomial-time
+many-one reduction to the orthogonal-only variant of OREDANGO encoded by `oredangoDec`
+(`SideAdjacent`).
 
 Source: [T. Takahata, N. Minamikawa and T. Okuno, *Computational Complexity and Integer Programming
 Formulation of the Oredango Puzzle* (Section 1, Theorem 1.1, p. 3; Section 2,
 pp. 3-9)][takahata2025oredango]. The source's skewers may also join diagonally adjacent circles
 (Section 1, Figure 1, p. 2), and its reduction produces such skewers (Section 2.2, Figure 6,
-p. 5), so Theorem 1.1 does not cover this side-adjacent form (`SideAdjacent`). Its NP-hardness,
-which implies the source's, is derived here by a reduction from 3-COLOR. -/
+p. 5), so Theorem 1.1 does not cover this side-adjacent form (`SideAdjacent`). Its NP-hardness is
+derived here by a reduction from 3-COLOR. -/
 public theorem oredangoDec_npHard :
     ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
       L ∈ MetaMathlibExt.ComplexityTheory.NP →
