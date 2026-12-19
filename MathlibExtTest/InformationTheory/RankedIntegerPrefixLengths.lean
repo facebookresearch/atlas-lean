@@ -17,3 +17,8 @@ example := by
   have h := ranked_integer_prefix_lengths 2 p (by intro i; dsimp [p]; positivity)
     (by simp [p]) (by intro i j hij; fin_cases i <;> fin_cases j <;> norm_num [p] at *)
   exact And.intro h.2.1 h.2.2.1
+
+-- The infinite-support bound for the second code, for any admissible law.
+example (p : ℕ → ℝ) (hp : ∀ n, 0 ≤ p n) (pn : HasSum p 1) (mono : Antitone p)
+    (hent : Summable fun n => p n * logb 2 (p n)) :=
+  (ranked_integer_prefix_lengths_infinite p hp pn mono hent).2.2.2.2.2.2
