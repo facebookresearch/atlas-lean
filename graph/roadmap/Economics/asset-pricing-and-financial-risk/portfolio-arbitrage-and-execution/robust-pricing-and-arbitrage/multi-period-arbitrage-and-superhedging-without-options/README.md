@@ -15,6 +15,9 @@ The source applies the one-period duality at every node, measurably in the node,
 - [Superhedging from the dynamic programming recursion](superhedging-from-the-dynamic-recursion.md)
 - [Martingale measures with an integrable weight](martingale-measures-with-an-integrable-weight.md)
 - [Nondominated optional decomposition](nondominated-optional-decomposition.md)
+- [One-period no-arbitrage and polar-cone symmetry](one-period-no-arbitrage-and-polar-cone-symmetry.md)
+- [Castaing representation of the one-period polar cone](castaing-representation-of-the-one-period-polar-cone.md)
+- [A Borel graph version of the one-period polar cone](borel-graph-version-of-the-one-period-polar-cone.md)
 
 ## Sources
 
