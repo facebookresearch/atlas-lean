@@ -4,7 +4,7 @@ Let $K$ be a field, $(L_v)$ an indexed family of field extensions of $K$, and $A
 
 ## Idea
 
-Each extension gives a separate test on a class over $K$. A nonzero class can lie in this subgroup only if none of those tests detects it.
+Adding a field extension to the family intersects the old subgroup with one more restriction kernel. The new restriction can detect a previously undetected class, so the subgroup can shrink but cannot grow.
 
 ## Statements
 
