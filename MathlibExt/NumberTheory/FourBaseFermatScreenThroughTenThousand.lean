@@ -61,8 +61,12 @@ private lemma first_screen : screen [2]=first := by
   set_option maxRecDepth 65536 in decide +kernel
 
 /-- **Four Fermat bases detect every composite through ten thousand.**
-Among composites from $4$ through $10000$, base $2$ has twenty-two false positives. Exactly
-seven survive both $2$ and $3$, and none survives all of $2,3,5,7$.
+Say a composite $n$ with $4\le n\le10000$ passes base $a$ when $a^{n-1}\equiv1\pmod n$.
+In increasing order, the composites in this range passing base $2$ are exactly the twenty-two
+numbers $341, 561, 645, 1105, 1387, 1729, 1905, 2047, 2465, 2701, 2821, 3277, 4033, 4369, 4371,
+4681, 5461, 6601, 7957, 8321, 8481, 8911$. Those passing both bases $2$ and $3$ are exactly the
+seven numbers $1105, 1729, 2465, 2701, 2821, 6601, 8911$, and none passes all of the bases
+$2,3,5,7$.
 
 Source: K. Conrad, [*Fermat’s test*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/fermattest.pdf),
 paragraph after Example 2.9, p. 3. The complete base-two list and finite certificates are
