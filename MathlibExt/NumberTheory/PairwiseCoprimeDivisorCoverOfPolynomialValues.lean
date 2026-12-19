@@ -19,12 +19,13 @@ import Mathlib.Algebra.Polynomial.Eval.Coeff
 namespace MetaMathlibExt
 
 /-- **A finite coprime divisor cover of polynomial values has a universal member.**
-Suppose each integer value of an integral polynomial is divisible by at least one of a
-fixed finite set of nonzero, pairwise coprime integers. One member of that set divides
-every value of the polynomial.
+Let $f$ be a polynomial with integer coefficients and let $S$ be a finite set of nonzero integers
+whose distinct members have coprime absolute values; negative members and the units $\pm 1$ are
+allowed. If for every integer $n$ some member of $S$ divides $f(n)$, then a single member of $S$
+divides $f(n)$ for every integer $n$.
 
 Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf),
-Theorem 4.14 and Remark 4.15, p. 8. -/
+Remark 4.15, p. 8, for pairwise coprime moduli; Theorem 4.14 there is the case of primes. -/
 public theorem pairwise_coprime_divisor_cover_of_polynomial_values (f : Polynomial ℤ) (S : Finset ℤ)
     (hn : ∀ m ∈ S, m ≠ 0) (hc : (S : Set ℤ).Pairwise (fun a b ↦ a.natAbs.Coprime b.natAbs))
     (h : ∀ n : ℤ, ∃ m ∈ S, m ∣ f.eval n) : ∃ m ∈ S, ∀ n : ℤ, m ∣ f.eval n := by
@@ -39,7 +40,6 @@ public theorem pairwise_coprime_divisor_cover_of_polynomial_values (f : Polynomi
   have A := (ZMod.natCast_eq_natCast_iff ..).mpr (Z m M)
   simp only [a,dite_eq_left M,ZMod.natCast_zmod_val] at A
   have E := congrArg (fun t : ZMod m.natAbs ↦ f.eval₂ (Int.castRingHom _) t) A
-  change (z:ZMod m.natAbs)=(v m M:ZMod m.natAbs) at A
   have ev (b : ℤ) : f.eval₂ (Int.castRingHom (ZMod m.natAbs)) (b:ZMod m.natAbs)=
       ((f.eval b:ℤ):ZMod m.natAbs) :=
     Polynomial.eval₂_at_apply ..
