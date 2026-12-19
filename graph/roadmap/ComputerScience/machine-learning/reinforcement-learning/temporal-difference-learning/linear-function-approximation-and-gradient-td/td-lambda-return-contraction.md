@@ -23,8 +23,9 @@ The first contraction factor is zero at $\lambda=1$.
 ## Proof depends on
 
 - [A Markov transition is nonexpansive in the stationary norm](transition-nonexpansive-in-stationary-norm.md)
-- [Series for the expected discounted transition cost](discounted-cost-series-in-stationary-norm.md)
+- [Series for the expected discounted transition cost](discounted-cost-series-in-stationary-norm.md), which gives $T^{(1)}J=J^*\in L^2(S,D)$ and the norm bound on the partial cost sums.
 - [Tail of a geometric series](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md)
+- [Fatou's lemma](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md), for the counting sum weighted by $\pi$: for $\lambda<1$ the series defining $T^{(\lambda)}J$ converges at every state, and the norm bounds on its terms pass to the sum.
 
 ## Sources
 

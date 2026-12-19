@@ -20,7 +20,7 @@ T^{(\lambda)}J=(1-\lambda)\sum_{m=0}^{\infty}\lambda^m
 \left(\sum_{k=0}^{m}\gamma^k P^k\bar g+\gamma^{m+1}P^{m+1}J\right),
 $$
 
-where $(Pv)(i)=\sum_j P_{ij}v(j)$ and $P^0$ is the identity. At $\lambda=1$ define $T^{(1)}J=J^*$ for every $J$.
+where $(Pv)(i)=\sum_j P_{ij}v(j)$ and $P^0$ is the identity. At $\lambda=1$ define $T^{(1)}J=J^*$ for every $J$; each value $J^*(i)$ is finite and $J^*\in L^2(S,D)$ by the [series for the expected discounted transition cost](discounted-cost-series-in-stationary-norm.md).
 
 ## Depends on
 
@@ -28,6 +28,7 @@ where $(Pv)(i)=\sum_j P_{ij}v(j)$ and $P^0$ is the identity. At $\lambda=1$ defi
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Markov chain with respect to a filtration](../../../../../Probability/markov-chains/chapman-kolmogorov-equations/is-markov-chain.md)
+- [Series for the expected discounted transition cost](discounted-cost-series-in-stationary-norm.md)
 
 ## Proof depends on
 

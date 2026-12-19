@@ -4,9 +4,9 @@ Convergence and divergence of temporal-difference learning with linear features:
 
 - [Baird's counterexample: divergence of off-policy TD with linear features](baird-counterexample-off-policy-divergence.md)
 - [Convergence of gradient temporal-difference methods (GTD2 and TDC)](convergence-of-gradient-temporal-difference-methods.md)
-- [Stationary norm and TD($\lambda$) return operator](td-lambda-return-operator.md)
 - [A Markov transition is nonexpansive in the stationary norm](transition-nonexpansive-in-stationary-norm.md)
 - [Series for the expected discounted transition cost](discounted-cost-series-in-stationary-norm.md)
+- [Stationary norm and TD($\lambda$) return operator](td-lambda-return-operator.md)
 - [Contraction of the TD($\lambda$) return operator](td-lambda-return-contraction.md)
 - [The discounted cost is the unique fixed point of the TD($\lambda$) return operator](td-lambda-return-fixed-point.md)
 - [Projected TD($\lambda$) fixed point and approximation error](projected-td-lambda-fixed-point.md)
