@@ -8,3 +8,5 @@ These pages cover the logarithmic companion of the regular Bessel solution at po
 - [The free coefficient and the even tail](the-free-coefficient-and-the-even-tail.md)
 - [Harmonic-number normalization of the even tail](harmonic-number-normalization-of-the-even-tail.md)
 - [First difference of the Bessel tail quotient](first-difference-of-the-bessel-tail-quotient.md)
+- [Bessel operator on a shifted Taylor series](bessel-operator-on-a-shifted-taylor-series.md)
+- [Logarithmic forcing in Bessel’s equation](logarithmic-forcing-in-bessels-equation.md)
