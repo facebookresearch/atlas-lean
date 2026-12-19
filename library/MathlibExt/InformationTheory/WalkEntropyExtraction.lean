@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.RotationMapExpansion
+public import MathlibExt.Combinatorics.RotationMapPower
 public import MathlibExt.Probability.MarkovMixing
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
@@ -37,14 +38,14 @@ open scoped BigOperators
 variable {V L : Type*}
 
 /-- **Seeded walk endpoint.** Given a regular multigraph specified by an involutive rotation
-map, start at $x$ and follow the $t$ labels in order. At zero steps the output is $x$ itself.
+map $G$, start at $x$ and follow the $t$ labels in order: the result is the vertex reached by the
+edge with label tuple $s$ at $x$ in the power `G.power t`. At zero steps the output is $x$ itself.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2.2, Theorem 6.22, pp. 183–184; The source takes a power of an expander; here a rotation map
 and an ordered tuple of labels define the endpoint, including the empty walk. -/
-def endpoint (G : RotationMap V L) : (t : ℕ) → V → (Fin t → L) → V
-  | 0, x, _ => x
-  | t+1, x, s => endpoint G t (G.rot (x,s 0)).1 (Fin.tail s)
+abbrev endpoint (G : RotationMap V L) (t : ℕ) (x : V) (s : Fin t → L) : V :=
+  ((G.power t).rot (x, s)).1
 
 /-- **Output mass with independent labels.** For finite vertices and nonempty finite labels,
 weight the starting vertex by the input probability $p(x)$, and average endpoint indicators
@@ -56,17 +57,14 @@ over independent uniform label tuples and a given start distribution. -/
 noncomputable def output [Fintype V] [Fintype L] [DecidableEq V] (G : RotationMap V L)
     (t : ℕ) (p : V → ℝ) (y : V) := ∑ x, p x * 𝔼 s, (if endpoint G t x s = y then (1:ℝ) else 0)
 
-private lemma test_walk [Fintype L] (G : RotationMap V L) (g : V → ℝ) (t : ℕ)
+private lemma test_walk [Finite V] [Fintype L] (G : RotationMap V L) (g : V → ℝ) (t : ℕ)
     (x : V) : (𝔼 s, g (endpoint G t x s)) = (G.normalizedWalk^[t]) g x := by
-  induction t generalizing x with
-  | zero => simp [endpoint]
-  | succ t ih =>
-    let e := Fin.consEquiv (fun _ : Fin (t+1) ↦ L)
-    rw [← Fintype.expect_equiv e (fun s ↦ g (endpoint G (t+1) x (e s)))
-      (fun s ↦ g (endpoint G (t+1) x s)) (fun _ ↦ rfl),
-      ← univ_product_univ, expect_product, Function.iterate_succ_apply']
-    simp only [e, Fin.consEquiv_apply, endpoint, Fin.cons_zero, Fin.tail_cons, ih,
-      Fintype.expect_eq_sum_div_card, RotationMap.normalizedWalk, div_eq_inv_mul]
+  have := Fintype.ofFinite V
+  rcases Nat.eq_zero_or_pos t with rfl | ht
+  · have h0 (s : Fin 0 → L) : endpoint G 0 x s = x := rfl
+    simp [h0]
+  · rw [← (G.spectral_expansion_power t ht).2.1]
+    simp [RotationMap.normalizedWalk, Fintype.expect_eq_sum_div_card, div_eq_inv_mul]
 
 private lemma adjoint [Fintype V] [Nonempty V] [Fintype L] (G : RotationMap V L) (p g : V → ℝ)
     (t : ℕ) : (∑ x, p x * (G.normalizedWalk^[t] g) x) = ∑ x, (G.normalizedWalk^[t] p) x * g x := by

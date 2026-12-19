@@ -69,4 +69,8 @@ theorem lazy_mixes : let p := fun b : Bool ↦ if b then (0:ℝ) else 1
       Fintype.sum_bool, step, p]
   · intro t; rw [output_eq]; exact Function.iterate_fixed (lazyGraph.normalizedWalk_const _) t
 
+-- The endpoint, read from the power graph, follows the labels in order.
+example {V L : Type*} (G : RotationMap V L) (x : V) (s : Fin 2 → L) :
+    endpoint G 2 x s = (G.rot ((G.rot (x, s 0)).1, s 1)).1 := rfl
+
 end WalkEntropyExtractionTest
