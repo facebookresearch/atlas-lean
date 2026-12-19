@@ -6,7 +6,9 @@ $$\emptyset \ne X \subseteq S_1, \qquad S_2 = (S_1 - X) \cup Y, \qquad \forall y
 
 So $S_2$ arises from $S_1$ by replacing a nonempty part by elements each smaller than some removed element. For example, over $(\mathbb{N}, >)$, $\{5, 3, 1, 1\} \succ_{\mathrm{mul}} \{4, 3, 3, 1\}$, replacing $5$ and one $1$ by $4$ and $3$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Abstract reduction system](../abstract-reduction-system.md)
 
