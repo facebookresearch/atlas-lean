@@ -22,8 +22,12 @@ willing receiver: simplicity is preserved, and the receiver-rank sum strictly de
 The process reaches a stable allocation even on unequal sides.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.6, p. 189, defines simplicity and the rank
-objective and asks about a minimizer. The local repair rule and finite-step bound are proved here.
+authors' draft of 13 December 2016, Exercise 10.6, p. 189, defines simplicity and the rank objective
+and asks about a minimizer. The best-willing repair and its preservation of simplicity follow
+M. Sotomayor, *A non-constructive elementary proof of the existence of stable marriages*, Games and
+Economic Behavior 13 (1996), 135–137 (not read; unverified), to whom the book's Notes to Chapter 10,
+pp. 186–187, attribute this proof (not read; unverified). The receiver-rank descent and the
+step-count bounds are derived here.
 -/
 
 @[expose] public section
@@ -39,7 +43,7 @@ variable {A B : Type*}
 Let $p,q$ be the strict preference orders of the proposers and receivers, with any partner
 preferred to being single. A partial one-to-one assignment is simple when every pair that
 strictly prefers one another to their assigned partners has an unmatched proposer. Receivers
-in such a pair may be matched or unmatched. In particular the empty matching is simple.
+in such a pair may be matched or unmatched.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.6, p. 189, defines simplicity; this predicate
@@ -89,8 +93,10 @@ to switch to it, and the reassignment is made. The former partner, if any, is re
 If there is no willing receiver for a given proposer, it cannot make such a step.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.6, p. 189, poses the minimization problem;
-the best-willing step used to prove it is defined here. -/
+authors' draft of 13 December 2016, Exercise 10.6, p. 189, poses the minimization problem. The
+best-willing step follows M. Sotomayor, *A non-constructive elementary proof of the existence of
+stable marriages*, Games and Economic Behavior 13 (1996), 135–137 (not read; unverified), to whom
+the book's Notes to Chapter 10, pp. 186–187, attribute this proof (not read; unverified). -/
 def Repair [DecidableEq A] [DecidableEq B] (p : A → StrictTotalOrder B) (q : B → StrictTotalOrder A)
     (μ ν : A ≃. B) : Prop :=
   ∃ (a : A) (b : B) (free : μ a = none), (withSingleLast (q b)).lt (some a) (μ.symm b) ∧
@@ -131,7 +137,11 @@ with strictly smaller natural-number potential. No equal-size assumption is need
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.6, p. 189, gives the objective and asks for
-stability at a minimum; this local preservation and strict-descent statement is proved here. -/
+stability at a minimum. Preservation of simplicity under the repair follows M. Sotomayor,
+*A non-constructive elementary proof of the existence of stable marriages*, Games and Economic
+Behavior 13 (1996), 135–137 (not read; unverified), to whom the book's Notes to Chapter 10,
+pp. 186–187, attribute this proof (not read; unverified); the strict descent of the receiver-rank
+sum is derived here. -/
 theorem repair_descent (simple : Simple p q μ) (step : Repair p q μ ν) :
     Simple p q ν ∧ potential q ν < potential q μ := by
   classical
@@ -175,8 +185,11 @@ simple partial assignment. Then $\mu$ is individually rational and has no blocki
 Proposers and receivers may be present in different numbers, including zero on either side.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.6, p. 189, asks for this stability statement.
-The proof by a strictly improving best-willing repair is supplied here. -/
+authors' draft of 13 December 2016, Exercise 10.6, p. 189, asks for this stability statement. The
+best-willing repair used in the proof follows M. Sotomayor, *A non-constructive elementary
+proof of the existence of stable marriages*, Games and Economic Behavior 13 (1996),
+135–137 (not read; unverified), to whom the book's Notes to Chapter 10, pp. 186–187, attribute
+this proof (not read; unverified). -/
 theorem minimizer_stable (simple : Simple p q μ)
     (least : ∀ ν, Simple p q ν → potential q μ ≤ potential q ν) :
     IsStableSingle (fun a => withSingleLast (p a)) (fun b => withSingleLast (q b)) μ := by
@@ -209,7 +222,7 @@ theorem exists_minimizer (p : A → StrictTotalOrder B) (q : B → StrictTotalOr
 For finite sides with decidable equality and strict complete lists, begin at any simple
 partial matching $\mu$. There is a sequence of $k$ best-willing repairs to a stable simple
 assignment $\nu$ with $k+R(\nu)\le R(\mu)$, where $R$ sums receiver ranks. The list records
-the successive assignments after the initial one. A stable starting point permits zero steps.
+the successive assignments after the initial one.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.6, p. 189, asks about minimizers; the
@@ -234,7 +247,6 @@ theorem bounded_repairs (simple : Simple p q μ) : ∃ xs : List (A ≃. B),
 In a finite market with strict complete lists and decidable equality on labels, take a
 simple starting assignment and a finite chain of $k$ best-willing repairs. Its last
 assignment is simple, and its receiver-rank sum plus $k$ is at most the starting sum.
-In particular no choice of the next single proposer can cause a repair cycle.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.6, p. 189, gives the rank objective; the
