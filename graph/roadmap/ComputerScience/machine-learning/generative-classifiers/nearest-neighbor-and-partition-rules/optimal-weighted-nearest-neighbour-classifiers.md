@@ -19,15 +19,20 @@ and the ratio of the optimal weighted regret to the optimal unweighted $k$-NN re
 
 ## Expansion
 
-State the regularity assumptions on the densities and the Bayes boundary, and the five conditions defining $W_{n,\beta}$. Derive the asymptotic expansion via a local analysis near $\mathcal S$: a normal approximation to the weighted vote (using condition (v)) yields the variance term and a Taylor expansion of $\eta$ along neighbour distances yields the bias term, whose coefficient $B_2$ may vanish. When $B_2>0$, minimize the quadratic functional under $\sum w_{ni}=1$ by Lagrange multipliers and compare with the unweighted case.
+
+Samworth's Theorem 1 is stated for the restricted risk $R_{\mathcal R}(C)=\mathbb P(C(X)\ne Y,\ X\in\mathcal R)$ and for fixed $\beta\in(0,1/2)$ (Section 2, pp. 2737–2738 and 2740–2741). The linked pages give the regularity conditions, the linear margin bound, the local vote-bias coefficient, and the boundary integrals defining $B_1$ and $B_2$. The remaining steps are to control regret away from the boundary, justify the local Taylor and normal approximations uniformly under the five weight conditions, and integrate across the boundary to obtain the regret expansion. For $B_2>0$, it remains to justify minimization of the leading regret over nonnegative normalized weights and derive the comparison with optimally tuned unweighted $k$-NN (Theorem 2 and Corollary 3, p. 2742).
 
 ## Depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
+- [Samworth's regularity conditions for nearest neighbour regret](samworth-nearest-neighbour-regularity-conditions.md)
+- [Samworth's boundary-integral regret constants](samworth-boundary-integral-regret-constants.md)
 
 ## Proof depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
+- [Samworth's linear margin bound](samworth-linear-margin-bound.md)
+- [Samworth's local vote-bias coefficient](samworth-local-vote-bias-coefficient.md)
 
 ## Sources
 
