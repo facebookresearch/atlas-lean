@@ -16,3 +16,4 @@ Partial, strict and total orders, dense linear orders, monotone maps and sequenc
 - [Order extension theorem](order-extension-theorem/README.md)
 - [Monotone Bounded Small Increment](exists-sum-abs-succ-sub-le-of-monotone-o.md)
 - [The least-upper-bound property](has-least-upper-bound-property.md)
+- [Order homomorphisms and categories of orders](order-categories/README.md)
