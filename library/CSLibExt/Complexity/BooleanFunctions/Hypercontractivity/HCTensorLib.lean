@@ -100,11 +100,12 @@ theorem htl_tensorStep {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (h0 : 0 ≤ ρ
     (hqeq : q = 1 + ρ ^ 2) (H : PBiasedHCLib p) (n : ℕ)
     (ih : ∀ g : (Fin n → Bool) → ℝ, ptn_qnorm p 2 (ptn_kop p ρ g) ≤ ptn_qnorm p q g)
     (f : (Fin (n + 1) → Bool) → ℝ) :
-    ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f := by
-  refine ptn_tensorStep_of_twoPoint hp0 hp1 h0 h1 (htl_one_le_q hqeq) ?_ n ih f
-  intro u v
-  rw [htl_cons_quadform_eq, hqeq]
-  exact H ρ h0 h1 u v
+    ptn_qnorm p 2 (ptn_kop p ρ f) ≤ ptn_qnorm p q f :=
+  ptn_tensorStep_of_twoPoint hp0 hp1 h0 h1 (by rw [hqeq]; positivity) (fun u v hu hv => by
+    have h := H ρ h0 h1 u v
+    rw [← hqeq, abs_of_nonneg hu, abs_of_nonneg hv] at h
+    rw [htl_cons_quadform_eq]
+    exact h) n ih f
 
 /-- Hypercontractivity from the two-point inequality: assuming `PBiasedHCLib p`, the
 noise operator maps `L^q` to `L²` with `q = 1 + ρ²`. -/
