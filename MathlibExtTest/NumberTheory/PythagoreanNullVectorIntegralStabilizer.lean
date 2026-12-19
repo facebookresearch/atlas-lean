@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.PythagoreanNullVectorIntegralStabilizer
 
-#print axioms MathlibExt.NumberTheory.pythagorean_null_vector_integral_stabilizer
+#print axioms MathlibExt.NumberTheory.integral_stabilizer_one_zero_one_iff
