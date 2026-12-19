@@ -24,6 +24,8 @@ $$
 - [Guerra's replica-symmetry-breaking bound for spherical mixed p-spin models](guerra-bound-for-spherical-mixed-p-spin-models.md): the upper bound
 - [Bolthausen–Sznitman invariance of Ruelle probability cascades](ruelle-cascade-bolthausen-sznitman-invariance.md): Bolthausen–Sznitman Gaussian integration over the spherical constraint
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): Gaussian concentration of $N^{-1} \log Z_N$ around its expectation
+- [Finite-grid approximation of spherical overlap arrays](spherical-overlap-array-finite-grid-approximation.md)
+- [Gaussian annulus comparison for spherical cavity integrals](spherical-cavity-gaussian-annulus-comparison.md)
 
 ## Background
 
@@ -32,7 +34,7 @@ $$
 
 ## Expansion
 
-Break into: (1) the Crisanti–Sommers representation of the spherical Parisi formula, the equality of $\inf_x \mathcal P(x)$ and $\inf_\mu \mathcal P_{\mathrm{CS}}(\mu)$ (Talagrand 2006, Theorem 4.1, cited in Chen §1); (2) for even mixtures with an external field $h$, Talagrand's proof (Talagrand 2006), which starts from Guerra's replica-symmetry-breaking interpolation in spherical models (Talagrand 2006, Section 3, cited in Chen §3).
+Chen’s zero-field lower bound uses a Gaussian annulus comparison to pass to a spherical cavity integral and a finite-grid approximation to discretize the limiting overlap arrays. The remaining steps are to give a uniform continuity estimate for the normalized finite-cavity Parisi functional, spell out the equality of the Parisi and Crisanti–Sommers variational infima including the admissible measure class, and develop Talagrand’s interpolation argument for even mixtures with an external field.
 
 ## Sources
 
