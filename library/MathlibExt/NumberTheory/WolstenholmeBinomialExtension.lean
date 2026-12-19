@@ -113,21 +113,23 @@ public theorem choose_mul_prod_ascFactorial (p a k : ℕ) (hp : p.Prime) (hk : 0
     Finset.prod_const, Finset.card_range]
   rw [mul_left_comm, hnat, mul_left_comm]
 
-/-- **Coefficient bound for the divided derivatives $D^n/n!$.** Let $p$ be a prime and $B$ a
-normed vector space over $\mathbb{Q}_p$ whose norm is ultrametric. Let $(a_k)_{k \ge 0}$ be a
+/-- **Coefficient bound for the binomial divided derivatives.** Let $B$ be an ultrametric
+normed additive commutative group. Let $(a_k)_{k \ge 0}$ be a
 sequence in $B$ and $C$ a real number with $\|a_k\| \le C$ for every $k$. Then for all natural
 numbers $n$ and $k$,
-$$\Big\| \binom{k+n}{n} a_{k+n} \Big\| \le C.$$
+$$\Big\| \binom{k+n}{n} \cdot a_{k+n} \Big\| \le C.$$
 
-The vectors $\binom{k+n}{n} a_{k+n}$ are the coefficients of $D^n f / n!$ for
-$f = \sum_k a_k t^k$, so this is the coefficientwise form of the bound $\|D^n / n!\| \le 1$ on
-the Tate algebra $B\{t\}$ with the sup norm.
+Here the $n$-th divided derivative of a formal series $f = \sum_k a_k t^k$ is defined by the
+natural-number binomial action $\sum_k \binom{k+n}{n} \cdot a_{k+n} t^k$, without dividing by
+$n!$ (which need not be invertible in $B$). In the special case where $f$ is a Tate series over
+$\mathbb{Q}_p$ (so $\|a_k\| \to 0$, which is not implied by boundedness alone), this recovers
+the coefficientwise bound $\|D^n f / n!\| \le \|f\|$ on the Tate algebra.
 
 Source: Walid Kehila, *An Extension of Wolstenholme's Theorem by Binomial
 Coefficients*, INTEGERS 26 (2026), Article A32, Lemma 1
 (`integers-2026-A32-lem-1`). -/
-public theorem norm_choose_nsmul_coeff_le {p : ℕ} [Fact p.Prime] {B : Type*}
-    [NormedAddCommGroup B] [NormedSpace ℚ_[p] B] [IsUltrametricDist B] (a : ℕ → B) (C : ℝ)
+public theorem norm_choose_nsmul_coeff_le {B : Type*}
+    [NormedAddCommGroup B] [IsUltrametricDist B] (a : ℕ → B) (C : ℝ)
     (hC : ∀ k, ‖a k‖ ≤ C) (n k : ℕ) :
     ‖(k + n).choose n • a (k + n)‖ ≤ C :=
   (IsUltrametricDist.norm_nsmul_le (a (k + n)) _).trans (hC (k + n))
