@@ -1,6 +1,6 @@
 # LDL factorization of a positive definite matrix
 
-For a real or complex positive definite matrix indexed by a finite linearly ordered type with locally finite lower intervals, its constructed lower factor $L$ and diagonal factor $D$ satisfy $LDL^{\mathrm H}=A$, where the superscript is conjugate transpose.
+For a real or complex positive definite matrix $A$ indexed by a finite linearly ordered type with locally finite lower intervals, its constructed unit lower-triangular factor $L$ and diagonal factor $D$ satisfy $LDL^{\mathrm H}=A$, where the superscript is conjugate transpose.
 
 ## Idea
 
