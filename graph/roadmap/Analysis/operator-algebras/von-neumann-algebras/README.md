@@ -21,3 +21,6 @@ Strong-operator closures, commutants and the bicommutant theorem, Kaplansky dens
 - [Kadison–Kastler distance under near-identity unitary conjugation](kadison-kastler-distance-under-unitary-conjugation.md)
 - [Strong Kadison–Kastler stability for a fixed von Neumann algebra](strong-kadison-kastler-stability.md)
 - [Near-identity unitary conjugacy when one von Neumann algebra is amenable](amenable-kadison-kastler-conjugacy.md)
+- [Bounded Hochschild cohomology with self coefficients](bounded-hochschild-cohomology-with-self-coefficients.md)
+- [Joint tracial continuity of scalar matrix coefficients of separately normal multilinear maps](joint-tracial-continuity-of-multilinear-matrix-coefficients.md)
+- [Vanishing of bounded Hochschild cohomology for property Γ factors](property-gamma-bounded-hochschild-vanishing.md)
