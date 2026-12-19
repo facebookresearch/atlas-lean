@@ -13,6 +13,7 @@ public import Cslib.Computability.Circuit.Composition
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
+public import CSLibExt.MachineLearning.EnergyBased.RBM
 import Mathlib.Tactic
 
 /-!
@@ -33,13 +34,15 @@ namespace OneBitStretchReduction
 local notation "Net" => Circuit signature
 variable {n c : ℕ}
 
-/-- **Bit as an acceptance indicator.** A true outcome contributes one and a false outcome zero
-to a uniform average.
+/-- **Bit as an acceptance indicator.** This is `Cslib.MachineLearning.RBM.bit`: a true outcome
+is one and a false outcome zero, so a uniform average of it is an acceptance rate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.1, pp. 231–232, compares acceptance probabilities. This is the finite-average convention
 here. -/
-def bit (b : Bool) : ℝ := if b then 1 else 0
+abbrev bit (b : Bool) : ℝ := Cslib.MachineLearning.RBM.bit b
+
+private theorem bit_def (b : Bool) : bit b = if b then 1 else 0 := rfl
 
 private theorem meanBool (F : Bool → ℝ) : (𝔼 b, F b) = (F false + F true) / 2 := by
   simp only [expect, card_univ, Fintype.card_bool, Fintype.sum_bool]
@@ -69,7 +72,8 @@ private theorem trial_id (F : Bool → Bool) (t s : Bool) :
     (𝔼 b, bit (oriented s (F b) b == t)) = 1 / 2 + (if s then (1 : ℝ) else -1) *
       (bit (F t) - 𝔼 b, bit (F b)) := by
   simp only [meanBool]
-  cases s <;> cases t <;> cases h : F true <;> cases g : F false <;> norm_num [oriented, bit, h, g]
+  cases s <;> cases t <;> cases h : F true <;> cases g : F false <;>
+    norm_num [oriented, bit_def, h, g]
 
 private theorem trial_mean (f : BooleanFunction n) (D : BitString n → BitString c → Bool → Bool)
     (s : Bool) : (𝔼 x, 𝔼 u, 𝔼 b, bit (oriented s (D x u b) b == f x)) =
@@ -191,9 +195,9 @@ private theorem fixed_spec (D : Net (n + c + 1) 1) (s b : Bool) (u : BitString c
   cases s <;> cases b <;> simp [fixed, oriented, bus_run, sizeB, sizeN, hn] <;> omega
 
 /-- **Nonuniform coin fixing for either sign.** Given a randomized tester `D` and Boolean target
-`f`, fix the orientation to the sign of its graph-vs-uniform gap. Some *single* string of tester
-coins and one trial bit, independent of the input, then give deterministic uniform agreement
-at least $1 / 2+|\mathrm{gap}|$. The circuit uses `D.size+2` gates plus at most one NOT.
+`f`, there are an orientation `s`, one trial bit `b` and a *single* string `u` of tester coins,
+independent of the input, such that the circuit `fixed D s b u` has at most `D.size+3` gates and
+deterministic uniform agreement with `f` at least $1 / 2+|\mathrm{gap}|$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.1, Proposition 7.18, pp. 231–232. The signed identity and this finite restriction budget are
@@ -238,7 +242,7 @@ private theorem from_run {k : ℕ} (s : Bool) (P : Net k 1) (v : BitString k) (b
     Fin.snoc_last]
 
 private theorem random_compare (s p : Bool) : (𝔼 b, bit (oriented s p b)) = 1 / 2 := by
-  rw [meanBool]; cases s <;> cases p <;> norm_num [oriented, bit]
+  rw [meanBool]; cases s <;> cases p <;> norm_num [oriented, bit_def]
 
 /-- **Exact reverse advantage.** Let a predictor with `c` private uniform bits agree with `f`
 on a fraction `a` of uniform seeds and coins. The comparison tester has size `P.size+4`, uses
@@ -258,7 +262,7 @@ theorem reverse_spec (s : Bool) (P : Net (n + c) 1) (f : BooleanFunction n) :
   rw [meanSnoc (F := fun v => 𝔼 u, bit ((fromPredictor s P).eval interpretation
     (Fin.snoc (Fin.append (Fin.init v) u) (v (Fin.last n))) 0))]
   simp only [Fin.init_snoc, Fin.snoc_last, from_run]
-  have flip (q : Bool) : bit (!q) = 1 - bit q := by cases q <;> norm_num [bit]
+  have flip (q : Bool) : bit (!q) = 1 - bit q := by cases q <;> norm_num [bit_def]
   have base (x : BitString n) : (𝔼 b, 𝔼 u : BitString c,
       bit (oriented s (P.eval interpretation (Fin.append x u) 0) b)) = 1 / 2 := by
     rw [expect_comm]; simp only [random_compare, Fintype.expect_const]
@@ -267,7 +271,7 @@ theorem reverse_spec (s : Bool) (P : Net (n + c) 1) (f : BooleanFunction n) :
 
 /-- **Repeating the hard bit fails.** For any Boolean `f` on `n` seed bits, the output word
 `(x,f(x),f(x))` admits a deterministic four-gate test with signed gap exactly `1 / 2`, even when
-`f` is unbounded or the seed length is zero. Only the last two public bits are compared.
+`f` is unbounded or the seed length is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.1, p. 232, observes that the repeated-bit string is not pseudorandom. Here the
@@ -287,8 +291,7 @@ theorem repeated_bit (f : BooleanFunction n) : ∃ C : Net (n + 2) 1, C.size = 4
 
 /-- **Hardness implies security with charged gates.** If every deterministic predictor of
 size at most `t+3` agrees with `f` on at most `1/2+ε` of uniform seeds, every size-`t` test
-with `c` independent private bits has absolute graph-vs-uniform gap at most `ε`. The result
-also holds with randomized-predictor hardness, since it includes deterministic predictors.
+with `c` independent private bits has absolute graph-vs-uniform gap at most `ε`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.1, Proposition 7.18, pp. 231–232, states the implication with the same nonuniform time
