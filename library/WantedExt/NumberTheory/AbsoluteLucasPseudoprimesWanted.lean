@@ -275,17 +275,6 @@ public theorem_wanted isDCarmichael_opposite_signs {D D' : ℤ} {n : ℕ} (h : I
     (∀ p ∈ n.primeFactors, jacobiSym D' p = -jacobiSym D p) ∧ Odd n.primeFactors.card ∧
       ¬ 3 ∣ n
 
-/-- **Three-prime-factor $D$-Carmichael numbers have a single Jacobi sign.** Let $D$ and $D'$ be
-integers and let $n$ be a natural number with exactly three distinct prime factors. If $n$ is both
-$D$-Carmichael and $D'$-Carmichael, then the Jacobi symbols agree:
-$\left(\frac{D}{n}\right) = \left(\frac{D'}{n}\right)$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 13 (`integers-2026-A102-thm-13`). -/
-public theorem_wanted jacobiSym_eq_of_isDCarmichael_three {D D' : ℤ} {n : ℕ}
-    (h3 : n.primeFactors.card = 3) (h : IsDCarmichael D n) (h' : IsDCarmichael D' n) :
-    jacobiSym D n = jacobiSym D' n
-
 end
 
 end MetaMathlibExt
