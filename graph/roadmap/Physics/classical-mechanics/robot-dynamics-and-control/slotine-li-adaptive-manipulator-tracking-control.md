@@ -45,7 +45,7 @@ Thus $V(t) \le V(0)$ on the maximal existence interval, bounding $s$ and $\tilde
 
 - [Passivity-based Slotine–Li trajectory tracking control](passivity-based-slotine-li-trajectory-tracking.md)
 - [Barbalat's lemma](../../../Analysis/control-theory/optimal-robust-and-adaptive-control/adaptive-control/barbalat-s-lemma.md)
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Sources
 
