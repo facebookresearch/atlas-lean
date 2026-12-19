@@ -24,6 +24,10 @@ one committed token at each venue. Count flexible tokens $i$ sent by the larger 
 the first festival and $j$ sent by the smaller to the second. The larger must win
 strictly at a venue to get its audience. The first audience is worth $r$ and the
 second one unit, so the smaller seeks to minimize the larger's combined return.
+For all natural numbers $i$ and $j$, `receipt n r i j` is $r$ if $n\le i+j$, plus $1$ if
+$i+j\le n$. For $i,j\le n$ these are the conditions under which the larger sponsor's $1+i$
+tokens beat the smaller sponsor's $n-j$ at the first festival, and its $1+(n-i)$ tokens beat
+$j$ at the second.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independent
@@ -31,17 +35,20 @@ mixed actions. The sponsorship token contest and tie rule are defined here. -/
 def receipt (n : ℕ) (r : ℝ) (i j : ℕ) :=
   (if n ≤ i + j then r else 0) + (if i + j ≤ n then 1 else 0)
 
-/-- **The extra tokens yield an exponentially small guaranteed premium.** Suppose
-$n$ is nonnegative and $r>1$. Over flexible counts zero through $n$, assign masses proportional
-to $r^i$ for each sponsor, measuring their counts toward opposite festivals. Either
-strategy equalizes the larger sponsor's payoff against every opposing action. It
-is the only distribution on the menu that can guarantee the value from its side.
-The excess above $r$ is $(r-1)/(r^{n+1}-1)$, although the larger sponsor can win
-both audiences against every fixed pure allocation of the smaller one.
+/-- **The extra tokens yield a guaranteed premium of $(r-1)/(r^{n+1}-1)$.** Let $n$ be a
+natural number and $r>1$. Put $S=\sum_{i=0}^n r^i$, $P_i=r^i/S$ and $V=r+1/S$. Call
+$w:\mathbb N\to\mathbb R$ a distribution if $w_i\ge0$ for $i\le n$ and
+$\sum_{i=0}^n w_i=1$; against a count $j$ of the smaller sponsor, the larger sponsor's
+distribution $w$ earns $\sum_{i=0}^n w_i\,\mathrm{receipt}(n,r,i,j)$. Then $P$ is a
+distribution and earns exactly $V$ against every $j\le n$. For every distribution $w$,
+earning at least $V$ against every $j\le n$ holds if and only if $w_i=P_i$ for all $i\le n$,
+and earning at most $V$ against every $j\le n$ holds if and only if $w_i=P_i$ for all
+$i\le n$. Moreover $V-r=(r-1)/(r^{n+1}-1)$, and for every $j\le n$ there is $i\le n$ with
+$\mathrm{receipt}(n,r,i,j)=r+1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, compares alternative
-choices. The two geometric mixtures and their premium are derived here. -/
+choices. The geometric mixture and its premium are derived here. -/
 theorem festivals (n : ℕ) (r : ℝ) (rich : 1 < r) :
     let M := range (n + 1); let S := ∑ i ∈ M, r ^ i; let P := fun i => r ^ i / S; let V := r + 1 / S
     let law := fun w : ℕ → ℝ => (∀ i≤n, 0≤w i) ∧ (∑ i ∈ M, w i)=1
