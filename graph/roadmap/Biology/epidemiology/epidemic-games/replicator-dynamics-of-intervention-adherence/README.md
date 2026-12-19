@@ -5,4 +5,3 @@ Behavioural–epidemiological models in which adherence to a non-pharmaceutical 
 - [Coupled SIRS–replicator model of NPI adherence](coupled-sirs-replicator-model-of-npi-adherence.md)
 - [Solutions of the coupled SIRS–replicator adherence model](is-solution.md)
 - [Feasible solutions of the coupled SIRS–replicator adherence model](exists-is-solution.md)
-- [Equilibria and stability of the coupled SIRS–replicator adherence model](coupled-sirs-replicator-npi-adherence.md)
