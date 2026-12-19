@@ -43,6 +43,17 @@ In the [PAC-Bayes bounds](pac-bayes-bounds/README.md), Catoni's bound for bounde
 - [Two-layer neural networks and Barron space](../supervised-learning/two-layer-neural-networks-and-barron-space/README.md): Rademacher bounds for path-norm balls of two-layer networks and the a priori estimate of the population risk of the path-norm regularized estimator.
 - [Finite-sample expressivity of ReLU networks](../supervised-learning/finite-sample-expressivity-of-relu-networks/README.md): two-layer ReLU networks with $2n + d$ weights fit every labelling of $n$ distinct points, so uniform deviation bounds over such a class cannot explain generalization at that sample size.
 
+## Feature learning at finite width: XOR detection
+
+Brutzkus and Globerson study a convolutional network that detects patterns in pairs of bits. In their first example after Theorem 6.5, both classes have diversity probability $0.98$ and the failure bound for the large network is at most $0.05$ (A. Brutzkus and A. Globerson, [*Why do Larger Models Generalize Better? A Theoretical Perspective via the XOR Problem*](https://proceedings.mlr.press/v97/brutzkus19b/brutzkus19b.pdf), ICML 2019, PMLR 97, §4 and §6.3, first numerical example).
+
+- [XOR detection data and diversity](xor-detection-data.md)
+- [Max-pooling network for XOR detection](xor-detection-network.md)
+- [Training the XOR detector on one example per class](xor-detection-training.md)
+- [Initial filter counts for XOR detection](xor-detection-initial-exploration.md)
+- [Exact recovery and filter alignment from a diverse XOR pair](xor-detection-diverse-recovery.md)
+- [Zero test error for the XOR detector trained on one example per class](xor-detection-zero-test-error.md)
+
 ## Research directions
 
 - [Generalization of trained finite-width neural networks with feature learning](generalization-of-trained-finite-width-networks.md)
