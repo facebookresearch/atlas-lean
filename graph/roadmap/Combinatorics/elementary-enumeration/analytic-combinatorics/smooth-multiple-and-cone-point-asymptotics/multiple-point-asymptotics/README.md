@@ -30,3 +30,4 @@ Local intersections, normal-torus residues and saddle expansions for multivariat
 - [Radical ideals of independent sheet equations](radical-ideals-of-independent-sheets.md)
 - [Local ideal membership after deleting a circuit element](circuit-deletion-ideal-membership.md)
 - [Holomorphic chart for a transverse hypersurface cut](holomorphic-chart-for-a-transverse-hypersurface-cut.md)
+- [Two-node divided difference as a segment integral](two-node-divided-difference-as-a-segment-integral.md)
