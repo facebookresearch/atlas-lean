@@ -35,7 +35,7 @@ $$
 
 ## Expansion
 
-Attach the scalar inequality $ab\le a^2/(4\varepsilon)+\varepsilon b^2$ for nonnegative $a,b$ and $\varepsilon>0$ used in Hunter’s estimate immediately after (6.3), p. 178. (not read; unverified)
+- Prove that $ab\le a^2/(4\varepsilon)+\varepsilon b^2$ for nonnegative $a,b$ and $\varepsilon>0$ (used without proof in Hunter, 2014, §6.1, p. 178).
 
 ## Sources
 
