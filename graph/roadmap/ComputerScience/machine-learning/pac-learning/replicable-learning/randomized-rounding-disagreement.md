@@ -9,9 +9,9 @@ For the threshold, the set of $\theta$ separating $x_1$ and $x_2$ is an interval
 
 Derived (not stated in the cited source, which uses continuous thresholds and offsets): with $\theta_i = a + (b-a)i/N$ for $i$ uniform in $\{0, \dots, N-1\}$, the bits differ with probability at most $|x_1 - x_2|/(b-a) + 1/N$, since at most $N|x_1-x_2|/(b-a) + 1$ of the $N$ grid thresholds lie between $x_1$ and $x_2$. With the shift $iw/N$ for $i$ uniform in $\{0, \dots, N-1\}$, rounded values stay within $w/2$ of $x$ and $x_1, x_2$ fall in different cells with probability at most $|x_1 - x_2|/w + 1/N$, counting shifts with Hermite's identity for sums of floors.
 
-## Depends on
+## Remarks
 
-- [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)
+These lemmas are applied where a replicable algorithm draws its shared seed from one of these uniform laws (see [Replicable algorithms with shared randomness](replicable-algorithms-with-shared-seed.md)); neither the statement nor the proof sketch uses that notion.
 
 ## Sources
 
