@@ -43,16 +43,16 @@ private lemma negLog {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
   rw [log_inv] at high; refine ⟨by simpa [F,sub_nonneg] using low,high.trans_eq ?_⟩
   field_simp; ring
 
-/-- **Calibrating the size and imbalance of the tribes circuit.**
-Let $w\ge1$ and $p=2^{-w}$. Each term in a tribes circuit accepts when its $w$ independent
-fair input bits are all true; terms read disjoint blocks. With $a$ terms the rejection
-probability is $(1-p)^a$. The largest count $s$ for which rejection is at least one half
-is $\lfloor\log(2)/(-\log(1-p))\rfloor$. Its deficit from $\log(2)/p$ lies between
-$\log(2)/2$ and $1+\log(2)$, and rejection exceeds one half by less than $p/(2(1-p))$.
-The logarithm is natural.
+/-- **The largest count $s$ with $(1-p)^s\ge1/2$ for $p=2^{-w}$, and its finite errors.**
+Let $w\ge1$, $p=2^{-w}$ and $s=\lfloor\log(2)/(-\log(1-p))\rfloor$, with the natural
+logarithm. For every natural number $a$, $(1-p)^a\ge1/2$ holds exactly when $a\le s$, so
+$s$ is the largest such count. Moreover $\log(2)/p-s$ is at least $\log(2)/2$ and less than
+$1+\log(2)$, and $(1-p)^s-1/2<p/(2(1-p))$. By Fact 4.10 of the source, $(1-p)^a$ is the
+probability that the width-$w$ tribes function with $a$ blocks is false.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 edition, Definition 4.11, p. 96, chooses the largest tribe count giving acceptance at
+May 2021 edition, Fact 4.10, §4.2 (not read; unverified), gives the probability that the tribes
+function is true. Definition 4.11, p. 96, chooses the largest tribe count giving acceptance at
 most one half. Proposition 4.12, p. 97, states asymptotic size and imbalance estimates. The
 exact floor formula and the finite deficit and imbalance inequalities are proved here. -/
 theorem balanced_tribes_calibration (w : ℕ) (hw : 0 < w) :
