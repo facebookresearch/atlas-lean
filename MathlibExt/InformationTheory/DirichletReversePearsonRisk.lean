@@ -95,10 +95,13 @@ private lemma dirichlet_reciprocal_coordinate {m : ℕ}
 
 /-- **Exact posterior risk and unique Bayes report for reverse Pearson loss.**
 
-For a Dirichlet posterior on $m+1$ categories with shapes $a_i+1>1$, put
-$B=\sum_i a_i$ and $u_i=a_i/B$. The report $u$ is a probability vector with
-posterior reverse Pearson risk $m/B$. Every probability report $q$ has excess
-risk $(B+m)\sum_i(q_i-u_i)^2/a_i$, which vanishes exactly when $q=u$.
+Let $a_0,\dots,a_m>0$ and let $P$ follow the Dirichlet law $\mathrm{Dir}(a+1)$ on $m+1$
+categories, with shapes $a_i+1>1$ (under this law each $P_i>0$ almost surely). For a report
+$q\in\mathbb{R}^{m+1}$, its reverse Pearson risk is
+$R(q)=\mathbb{E}\bigl[\sum_i (q_i-P_i)^2/P_i\bigr]$. Put $B=\sum_i a_i$ and $u_i=a_i/B$.
+Then every $u_i>0$, $\sum_i u_i=1$ and $R(u)=m/B$. Every report $q$ with all $q_i\ge 0$ and
+$\sum_i q_i=1$ satisfies $R(q)=R(u)+(B+m)\sum_i(q_i-u_i)^2/a_i$, hence $R(u)\le R(q)$, with
+$R(q)=R(u)$ exactly when $q=u$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part VI, Exercise VI.6(e,f), (VI.9)–(VI.10), p. 662, asks for the
