@@ -24,10 +24,8 @@ Then all the $A_n$ are strictly positive and the sequence is log-convex: $A_n^2\
 
 - [Generalized hypergeometric coefficient](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/generalized-hypergeometric-coefficient.md), for the ratios of successive $A_n$ and the values of $A_1,A_2$.
 - [Kaluza's bounds for the coefficients of a reciprocal power series](kaluza-coeff-inv-bounds.md), for nonpositivity once the original coefficients are positive and log-convex.
-
-## Expansion
-
-Supply the adjacent-ratio inequality for the hypergeometric coefficients under the two hypotheses of Theorem 3.1, and the degree-two reciprocal identity $d_2=A_1^2-A_2$ used in the proof of Theorem 3.3.
+- [Adjacent ratios of Gauss hypergeometric coefficients](gauss-hypergeometric-adjacent-ratios.md), for log-convexity under the two hypotheses of Theorem 3.1.
+- [Quadratic coefficient of the reciprocal Gauss hypergeometric series](gauss-hypergeometric-reciprocal-quadratic-coefficient.md), for the degree-two obstruction in Theorem 3.3.
 
 ## Sources
 
