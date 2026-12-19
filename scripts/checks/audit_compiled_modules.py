@@ -18,6 +18,22 @@ import time
 
 ROOTS = ('CSLibExt', 'CSLibExtTest', 'MathlibExt', 'MathlibExtTest',
          'PhyslibExt', 'PhyslibExtTest', 'Domains', 'DomainsTest', 'WantedExt')
+
+
+def source_dir(library: str) -> str:
+    """The folder of a library's modules (lakefile.toml's srcDir, as scripts/check_lake_surface.py requires it):
+    library/<name>, or library/tests/<name> for a test library."""
+    return f'library/tests/{library}' if library.endswith('Test') else f'library/{library}'
+
+
+def module_of(path: str) -> str:
+    """The module of a library's Lean file, given by its path relative to the repository root."""
+    parts = path.removesuffix('.lean').split('/')
+    if parts[:2] == ['library', 'tests'] and len(parts) > 2:
+        parts = parts[2:]
+    elif parts[:1] == ['library'] and len(parts) > 1:
+        parts = parts[1:]
+    return '.'.join(parts)
 BATCH_SIZE = 1024
 # Memory allowed per parallel batch. An initial group of 1,024 modules peaks at
 # 5-8 GB resident, nearly all of it mapped .olean pages that parallel batches
@@ -50,12 +66,13 @@ class AuditFailure(RuntimeError):
 def inventory(root: Path) -> list[str]:
     modules = []
     for library in ROOTS:
-        if not (root / library).is_dir() or (root / library).is_symlink():
-            raise AuditFailure(f'audited library directory is missing or symlinked: {library}')
-        for path in sorted((root / library).rglob('*.lean')):
+        folder = root / source_dir(library)
+        if not folder.is_dir() or folder.is_symlink():
+            raise AuditFailure(f'audited library directory is missing or symlinked: {source_dir(library)}')
+        for path in sorted(folder.rglob('*.lean')):
             if path.is_symlink():
                 raise AuditFailure(f'audited source is symlinked: {path}')
-            module = path.relative_to(root).as_posix().removesuffix('.lean').replace('/', '.')
+            module = module_of(path.relative_to(root).as_posix())
             if any(character in module for character in ('\n', '\r', '\0')):
                 raise AuditFailure(f'audited module name contains a line break: {path}')
             modules.append(module)

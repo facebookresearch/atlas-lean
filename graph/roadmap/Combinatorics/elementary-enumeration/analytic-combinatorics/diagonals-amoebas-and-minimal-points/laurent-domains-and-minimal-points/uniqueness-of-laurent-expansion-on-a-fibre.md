@@ -14,7 +14,7 @@ Then $b_k=0$ for every $k\in\mathbb Z^n$.
 
 ## Proof depends on
 
-- [Bounded convergence theorem](../../../../../MeasureTheory/integration/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
+- [Bounded convergence theorem](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/bounded-convergence-theorem/tendsto-integral-of-bounded-convergence.md)
 - [Fourier monomials are orthonormal on the unit torus](../../../../../Physics/quantum-field-theory/free-scalar-field/fourier-monomial-orthonormality.md)
 
 ## Sources
