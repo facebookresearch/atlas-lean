@@ -20,17 +20,21 @@ open Finset
 open scoped symmDiff
 
 /-- **The two-row likelihood test for binary noise is a nearest-input test.**
-Independently flip each input bit with probability $0<p<1/2$. For two inputs $x,y$ the
-largest excess of the first row's probability over the second row's on an event is attained
-by choosing outputs strictly closer to $x$. Outputs equidistant from the inputs contribute
-zero. For opposite inputs the optimum sums the two binomial mass functions' difference over
-weights $k<n-k$, so ties in even dimensions are not counted.
+Fix $n$ and a flip probability $0<p<1/2$. Points of the cube are the subsets of the $n$
+coordinates. For an input $x$ and an output $z$ let $P(x,z)=w(|x\triangle z|)$, where
+$w(k)=p^k(1-p)^{n-k}$: the probability of $z$ when each coordinate of $x$ is flipped
+independently with probability $p$. For every $x$, $\sum_z P(x,z)=1$. For inputs $x,y$ and an
+event $A$ (a set of outputs) let the gain of $A$ be $\sum_{z\in A}\bigl(P(x,z)-P(y,z)\bigr)$.
+For all inputs $x,y$, the event of outputs $z$ with $|x\triangle z|<|y\triangle z|$ has the
+largest gain among all events. For the particular pair where $x$ is the empty set and $y$ is the
+set of all $n$ coordinates, this largest gain equals the sum of
+$\binom nk\bigl(w(k)-w(n-k)\bigr)$ over the $k\in\{0,\dots,n\}$ with $k<n-k$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 2.40, p. 53, specifies the independent-coordinate noise law
 with bit-flip probability (1−ρ)/2. The maximizing signed row-difference event and the exact
-antipodal binomial formula are proved here for flip probability strictly between zero and
-one-half; they are not part of that definition. -/
+binomial formula for the pair of the empty set and the full set are proved here for flip
+probability strictly between zero and one-half; they are not part of that definition. -/
 theorem hamming_noise_row_testing (n : ℕ) (p : ℝ) (hp : p ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
     let w := fun k : ℕ => p^k * (1-p)^(n-k)
     let P := fun x z : Finset (Fin n) => w (x ∆ z).card
