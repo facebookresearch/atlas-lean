@@ -4,7 +4,7 @@ Silverman's formula for the Faltings height of an elliptic curve over a number f
 
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md)
 - [Minimal Weierstrass models and the identity component of the Néron model](minimal-weierstrass-model-and-neron-model.md)
-- [Complex uniformization of elliptic curves](complex-uniformization.md)
+- [Complex uniformization by period lattices](complex-period-uniformization/README.md)
 - [Faltings height of an elliptic curve over its field of definition](faltings-height-over-the-field-of-definition.md)
 - [The Faltings height of an elliptic curve computed with a rational section](faltings-height-with-a-rational-section.md)
 - [The finite places in Silverman's formula for the Faltings height](faltings-height-finite-places.md)

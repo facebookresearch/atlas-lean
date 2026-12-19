@@ -12,7 +12,7 @@ $1/N$, as on [the page on the $\Gamma_0(N)$-orbit of $\tau$](gamma0-preserves-st
 
 ## Proof depends on
 
-- [Complex uniformization of elliptic curves](../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-uniformization.md), for an isomorphism of complex Lie groups $A(\mathbb{C}) \cong \mathbb{C}/\Lambda$ with a lattice $\Lambda$
+- [Uniformization of a complex elliptic curve by a normalized period lattice](../../../AlgebraicGeometry/elliptic-curves/faltings-height-of-elliptic-curves/complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for an isomorphism of complex Lie groups $A(\mathbb{C}) \cong \mathbb{C}/\Lambda$ with a lattice $\Lambda$
 
 ## Sources
 

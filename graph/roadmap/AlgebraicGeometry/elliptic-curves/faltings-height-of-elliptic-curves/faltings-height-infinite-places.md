@@ -9,7 +9,7 @@ $H^0(E, \Omega^1_{E/L})^{\otimes 12}$ given by any Weierstrass equation $W$ of $
 not depend on $W$ ([the invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md)).
 Fix an embedding $\sigma : L \to \mathbb{C}$, let $\beta_\sigma$ be the image of $\beta_E$ in
 $H^0(E_\sigma, \Omega^1)^{\otimes 12}$, and, by the
-[complex uniformization](complex-uniformization.md), choose $\tau \in \mathbb{H}$ and an isomorphism
+[complex uniformization](complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), choose $\tau \in \mathbb{H}$ and an isomorphism
 of $E_\sigma$ with the curve $Y^2 = 4X^3 - g_2(\tau) X - g_3(\tau)$; identify $E_\sigma(\mathbb{C})$
 with $\mathbb{C}/(\mathbb{Z} + \mathbb{Z}\tau)$ through it and $z \mapsto (\wp(z), \wp'(z))$. Let
 $\Delta(\tau) = g_2(\tau)^3 - 27 g_3(\tau)^2$ as in
@@ -47,7 +47,7 @@ $\| \alpha \|_\sigma^2 = \frac{i}{2} \int \alpha \wedge \bar\alpha$.
   for the metrics $\| \cdot \|_\sigma$
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   for $\beta_E$
-- [Complex uniformization of elliptic curves](complex-uniformization.md), for $\tau$, the
+- [Uniformization of a complex elliptic curve by a normalized period lattice](complex-period-uniformization/uniformization-by-a-normalized-period-lattice.md), for $\tau$, the
   isomorphism and the parametrization by $\wp$
 - [Jacobi's product formula for the discriminant of a lattice](../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/kronecker-limit-formulas-and-the-discriminant/lattice-discriminant-eta-product.md),
   for $g_2(\tau)$, $g_3(\tau)$ and $\Delta(\tau)$
@@ -56,7 +56,7 @@ $\| \alpha \|_\sigma^2 = \frac{i}{2} \int \alpha \wedge \bar\alpha$.
 
 - [The invariant differential of a Weierstrass equation](invariant-differential-of-a-weierstrass-equation.md),
   item 3, for the independence of $\beta$ from the Weierstrass equation
-- [Complex uniformization of elliptic curves](complex-uniformization.md), item 1, for the pullback of
+- [Pullback of the invariant differential by the Weierstrass map](complex-period-uniformization/differential-on-the-weierstrass-torus.md), for the pullback of
   $dX/Y$ to $dz$
 - [Area of a fundamental parallelogram](../../../Analysis/special-functions/elliptic-functions/fundamental-parallelograms-of-complex-lattices/area-of-fundamental-parallelogram.md),
   with $\omega_1 = 1$ and $\omega_2 = \tau$, for the area $\operatorname{Im} \tau$
