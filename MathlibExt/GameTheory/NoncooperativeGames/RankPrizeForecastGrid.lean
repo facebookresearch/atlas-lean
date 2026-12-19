@@ -19,10 +19,11 @@ namespace MathlibExt.GameTheory.RankPrizeForecastGrid
 open Finset
 
 /-- **Expected score and closeness prize on a report grid.** Two forecasters assign
-probability $p$ to event one. Reports are $p+id$ at successive nonnegative ticks.
-Pay minus squared forecast error and award bonus $B$ to the closer report, sharing
-it equally at a tie. Against rival tick masses $w$, a higher report wins the prize
-on event one and a lower one on event zero. The prefix mass omits the chosen tick.
+probability $p$ to event one, and the report at tick $i$ is $x=p+id$. Against rival tick
+masses $w$, let $r=\sum_{j<i}w_j+w_i/2$ be the rival's mass below tick $i$ plus half the mass
+at $i$. With bonus $B$, the payoff of tick $i$ is $-p(1-x)^2-(1-p)x^2+B(pr+(1-p)(1-r))$.
+The event-zero share $1-r$ is the rival's chance of a higher report plus half a tie when the
+masses sum to one; this is not assumed.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes independent
@@ -32,12 +33,14 @@ def pay (p d B : ℝ) (w : ℕ → ℝ) (i : ℕ) :=
   (-p) * (1 - x) ^ 2 - (1 - p) * x ^ 2 + B * (p * rank + (1 - p) * (1 - rank))
 
 /-- **Full support alternates between a prize interval and a single prize.** Let
-$p>1/2$, with valid reports from $p$ through $p+nd≤1$, $d,B>0$ and $n≥1$. Set
-$s=d²/(B(2p-1))$ and $T=sn(n+1)$. In a symmetric equilibrium using every tick,
-mass at $j$ is $2js$ plus the initial mass on even ticks and minus it on odd ticks.
-With even $n$, existence requires $T<1<T+2s$ and the initial mass must be $1-T$.
-With odd $n$, existence requires $T=1$ alone and *every* initial mass strictly
-between zero and $2s$ works. Off-menu entries of a mass function are immaterial.
+$p>1/2$, $d>0$, $B>0$, $n\ge1$ and $p+nd\le1$. Set $s=d^2/(B(2p-1))$ and $T=sn(n+1)$.
+Every report $p+id$ with $i\le n$ lies in $[0,1]$. Call $w$ a full-support symmetric
+equilibrium when $w_i>0$ for $i\le n$, $\sum_{i\le n}w_i=1$ and every tick $i\le n$ earns the
+same payoff against $w$. Then $w$ is one if and only if, for some initial mass $a$ with
+$0<a<2s$, $w_j=2js+(-1)^ja$ for $j\le n$, where $T+a=1$ for even $n$ and $T=1$ for odd $n$.
+So for even $n$ an equilibrium exists if and only if $T<1<T+2s$, and then $a=1-T$. For odd
+$n$ one exists if and only if $T=1$, and then every $a$ with $0<a<2s$ gives one. Off-menu
+entries of $w$ are immaterial.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, uses unilateral payoff
