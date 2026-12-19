@@ -20,6 +20,7 @@ Critical Bernoulli($1/2$) site percolation on the triangular lattice, Cardy's fo
 - [Smirnov's separation events and color-switching identity](smirnov-color-switching-separation.md)
 - [Box-crossing control of Smirnov's separation observables](smirnov-observable-holder-bound.md)
 - [Rotated contour comparison for Smirnov's observables](smirnov-rotated-contour-comparison.md)
+- [Identifying the harmonic limit](identifying-the-harmonic-limit/README.md)
 - [Smirnov's harmonic limits in equilateral-triangle coordinates](smirnov-harmonic-triangle-limit.md)
 - [Smirnov's conformally invariant crossing limit](smirnov-cardy-crossing-limit.md)
 - [Convergence of the critical percolation exploration interface to $\mathrm{SLE}_6$](percolation-interface-convergence-to-sle6.md)

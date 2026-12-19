@@ -30,3 +30,4 @@
 ## Continuous arguments along paths
 
 - [Continuous arguments can be chosen uniformly close on nearby paths](continuous-arguments-can-be-chosen-uniformly-close-on-nearby-paths.md)
+- [Winding under a homotopy of closed paths](winding-under-homotopy.md)
