@@ -16,7 +16,7 @@ Then a minimizer is
 
 $$\widehat W \;=\; Q\,D_\lambda^{-1}\,\operatorname{svd}_K\!\bigl(D_\lambda Q^{\top} Y\bigr), \qquad \widehat B^{\top} \;=\; (X^{\top}X + \lambda I_d)^{-1} X^{\top}\bigl(Y - \widehat W\bigr),$$
 
-where $\operatorname{svd}_K$ is the best rank-$K$ approximation in Frobenius norm. It is unique whenever the $K$-th and $(K+1)$-th singular values of $D_\lambda Q^\top Y$ differ. At $\lambda = 0$ the problem has infinitely many solutions, among them principal-component correction followed by regression. Association of marker $j$ is then tested by regressing $y_j$ on $X$ and the estimated scores $\widehat U$, using a Student $t$ test with $n - K - 1$ degrees of freedom for $d = 1$, followed by empirical-null calibration.
+where $\operatorname{svd}_K$ is the best rank-$K$ approximation in Frobenius norm. It is unique whenever the $K$-th and $(K+1)$-th singular values of $D_\lambda Q^\top Y$ differ. Association of marker $j$ is then tested by regressing $y_j$ on $X$ and the estimated scores $\widehat U$, using a Student $t$ test with $n - K - 1$ degrees of freedom for $d = 1$, followed by empirical-null calibration.
 
 ## Depends on
 
