@@ -78,10 +78,6 @@ def PeriodicGraph.openSubgraph (P : PeriodicGraph V)
 noncomputable def PeriodicGraph.root (P : PeriodicGraph V) : V :=
   P.fundamentalDomain_nonempty.choose
 
-lemma PeriodicGraph.root_mem_fundamentalDomain (P : PeriodicGraph V) :
-    P.root ∈ P.fundamentalDomain :=
-  P.fundamentalDomain_nonempty.choose_spec
-
 /-- The open cluster of a vertex: all vertices joined to it by an open path. -/
 def PeriodicGraph.cluster (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) (v : V) : Set V :=
