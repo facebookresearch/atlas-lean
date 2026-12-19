@@ -20,6 +20,7 @@ has $u$ negative roots, $v$ roots at zero and $w$ positive roots, again counted 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with real coefficients, for the two degree-$n$ inputs and the output.
 - [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md), for the ordinary binomial weights in the three coefficient expansions.
 - [Real-rooted polynomials](../is-real-rooted.md), with the root multiset split according to whether a root is below, equal to or above zero.
+- [Schur–Szegő composition](composition.md)
 
 ## Proof depends on
 
@@ -27,10 +28,14 @@ has $u$ negative roots, $v$ roots at zero and $w$ positive roots, again counted 
 - In the proof of Proposition 5 (p. 3), $(1+x)^n$ is the identity for composition and the constant term of a composition is the product of the constant terms.
 - [Roots of a polynomial depend continuously on its coefficients](../../../../Analysis/complex-analysis/zeros-of-polynomials/roots-of-a-polynomial-depend-continuously-on-its-coefficients.md) is used in the deformation to $(1+x)^n$ and the continuity argument for a root at zero in the proof of Proposition 5 (p. 3).
 - [Coefficients of a product of affine linear polynomials](../../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), for the zero-root case in the PR Notes: all coefficients of the strictly negative-rooted factor are nonzero, so the zero multiplicity stays exactly $v$ along the deformation.
+- [Identity for Schur–Szegő composition](identity.md)
+- [Constant term of a Schur–Szegő composition](constant-term.md)
+- [Schur–Szegő composition preserves real-rootedness with a same-sign factor](real-rootedness.md)
 
 ## Expansion
 
-Formalize the three multiplicity counts and their preservation in Proposition 5 for the binomial-weighted composition.
+
+Use the fixed-degree composition, its identity and constant-term formula, and preservation of real-rootedness. Formalize the three root counts with multiplicity, justify the deformation of the strictly negative-rooted factor to $(1+x)^n$, and show that the multiplicity at zero stays exactly $v$. Then use continuity of the roots to prove that the negative and positive counts stay constant along the deformation.
 
 ## Sources
 
