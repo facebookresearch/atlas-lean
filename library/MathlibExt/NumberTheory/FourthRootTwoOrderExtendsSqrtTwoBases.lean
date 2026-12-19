@@ -97,8 +97,7 @@ groups (in particular it is torsion-free) and every $\mathbb Z$-basis of $N$ ext
 $M$. The quotient is additive, not a quotient of rings; the assertion refers to these orders, not
 their normalizations.
 
-Source: Keith Conrad, *Modules over a PID*, Example 2.10, p. 4,
-<https://kconrad.math.uconn.edu/blurbs/linmultialg/modulesoverPID.pdf>. -/
+Source: [K. Conrad, *Modules over a PID* (Example 2.10, p. 4)][conradModulesPID]. -/
 public theorem fourthRootTwo_order_extends_sqrtTwo_bases :
     let β := Real.sqrt 2
     let t := Real.sqrt β
