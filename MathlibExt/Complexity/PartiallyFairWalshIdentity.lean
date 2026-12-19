@@ -18,18 +18,22 @@ namespace BooleanCube
 open Finset Real
 
 /-- **A biased Walsh coefficient is a parity correlation with its tested coordinates made fair.**
-Let $p_i\in(0,1)$ be the probability of a positive sign, $m_i=2p_i-1$, and
-$\sigma_i=2\sqrt{p_i(1-p_i)}$. In the centered, variance-one product basis the coefficient
-at $S$ equals $\prod_{i\in S}\sigma_i$ times the parity correlation with independent fair
-bits on $S$ and the original biases elsewhere. Its magnitude is bounded by that product
-times any uniform magnitude bound for the score. For sign scores the correlation factor is
-one minus twice the disagreement probability under this partially fair law.
+Let $f$ be a real function on the cube $\{\pm1\}^n$, let $p_i\in(0,1)$ be the probability of a
+positive sign at coordinate $i$, $m_i=2p_i-1$, and $\sigma_i=2\sqrt{p_i(1-p_i)}$. Fix a set $S$ of
+coordinates. The coefficient of $f$ at $S$ in the centered, variance-one product basis,
+$C_S=\mathbb{E}_p\bigl[f(x)\prod_{i\in S}(x_i-m_i)/\sigma_i\bigr]$ with $x$ drawn from the product
+law of the $p_i$, equals $\prod_{i\in S}\sigma_i$ times the correlation of $f$ with the parity
+$\chi_S$ under the law with independent fair signs on $S$ and the original biases elsewhere. Hence,
+for this fixed $S$, if $|f(x)|\le B$ for all $x$, then $|C_S|\le B\prod_{i\in S}\sigma_i$. If $f$
+takes only the values $\pm1$, the correlation factor equals one minus twice the probability, under
+the same partially fair law, that $f$ differs from $\chi_S$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.25(c), p. 238, which asks for the coefficient bound on a
-product of interior bit biases, with the book's p denoting the probability of the negative sign.
-Here p denotes the probability of the positive sign. The partially fair comparison law and exact
-distance formula for signs are proved here. -/
+May 2021 arXiv edition, Exercise 8.25(c), p. 238, for the coefficient bound, read pointwise: the
+theorem bounds the coefficient at one fixed $S$ by the product over that $S$. The book's p is the
+probability of the negative sign; here p is the probability of the positive sign. The identity
+with the partially fair law and the disagreement formula for signs are proved here and are not
+credited to that exercise. -/
 theorem partially_fair_walsh_identity {n : ℕ} (p : Fin n → ℝ) (hp : ∀ i, p i ∈ Set.Ioo (0 : ℝ) 1)
     (S : Finset (Fin n)) (f : BoolCube n → ℝ) :
     let w := fun i (b : Bool) => if b then p i else 1 - p i
