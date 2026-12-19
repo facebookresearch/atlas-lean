@@ -84,6 +84,18 @@ theorem quotient_coprime_residue_equiv_apply_mk (hc : ¬ c ≤ q)
       Ideal.Quotient.mk _ (algebraMap O B o) :=
   rfl
 
+/-- **Equal cardinality of residue rings away from a denominator-clearing ideal.** Let $B$ be an
+algebra over $O$, where $O$ and $B$ are commutative rings, with structure map
+$\varphi : O \to B$. Let $\mathfrak q$ be a maximal ideal of $B$ and let $\mathfrak c$ be an
+ideal of $B$ with $\mathfrak c \not\subseteq \mathfrak q$ such that for every $x \in \mathfrak c$
+and every $b \in B$ there is $o \in O$ with $\varphi(o) = xb$. Then
+$O / \varphi^{-1}(\mathfrak q)$ and $B / \mathfrak q$ have the same cardinality, where the
+cardinality of an infinite set is taken to be $0$. -/
+theorem nat_card_quotient_coprime_residue_eq (hc : ¬ c ≤ q)
+    (hclear : ∀ x ∈ c, ∀ b : B, ∃ o : O, algebraMap O B o = x * b) :
+    Nat.card (O ⧸ q.comap (algebraMap O B)) = Nat.card (B ⧸ q) :=
+  Nat.card_congr (quotient_coprime_residue_equiv q c hc hclear).toEquiv
+
 /-- **Equal ideal indices away from a denominator-clearing ideal.** Let $B$ be an algebra over
 $O$, where $O$ and $B$ are commutative rings, with structure map $\varphi : O \to B$. Let
 $\mathfrak q$ be a maximal ideal of $B$ and let $\mathfrak c$ be an ideal of $B$ with

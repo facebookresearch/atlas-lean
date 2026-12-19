@@ -90,7 +90,7 @@ example : algebraMap 𝔹⁺ 𝔹 (logTeichmuller p (untilt_epsilon p)) ∈ bMax
 example : (algebraMap 𝔹⁺ 𝔹 (logTeichmuller p (untilt_epsilon p)))⁻¹ ∈ bMax p :=
   Algebra.subset_adjoin (Or.inr ⟨epsilon p, untilt_epsilon p, epsilon_ne_one p, rfl⟩)
 
-example : bMaxPlus p ≤ bMax p := Algebra.adjoin_mono Set.subset_union_left
+example : bMaxPlus p ≤ bMax p := bMaxPlus_le_bMax p
 
 -- `B_max` is Galois stable and `σ(log [p̃]) - log [p̃] ∈ B_max`.
 example (σ : PadicAlgCl p ≃ₐ[ℚ_[p]] PadicAlgCl p) {x : 𝔹} (hx : x ∈ bMax p) :

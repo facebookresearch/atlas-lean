@@ -22,6 +22,6 @@
 - [Boundary Two exact](boundary-two-exact.md)
 - [Presentation](presentation.md)
 - [Presentation Is Cokernel](presentation-is-cokernel.md)
-- [A short complex whose second map is a cokernel is exact](presentation-exact.md)
+- [Presentation exact](presentation-exact.md)
 - [Presentation Cokernel Iso](presentation-cokernel-iso.md)
 - [Presentation Cokernel Iso π](presentation-cokernel-iso-2.md)

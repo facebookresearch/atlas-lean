@@ -137,7 +137,7 @@
 - [`A_max`](a-max.md)
 - [`B_max^+ = A_max(1/p)`](b-max-plus.md)
 - [`B_max`](b-max.md)
-- [Monotonicity of subalgebra adjunction](b-max-plus-le-b-max.md)
+- [B Max Plus le b Max](b-max-plus-le-b-max.md)
 - [Mem restricted Power Series](mem-restricted-power-series.md)
 - [Algebra Map mem a Max](algebra-map-mem-a-max.md)
 - [Algebra Map mem b Max](algebra-map-mem-b-max.md)

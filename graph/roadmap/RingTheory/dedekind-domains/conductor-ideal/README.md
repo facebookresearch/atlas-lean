@@ -15,7 +15,7 @@
 - [Finiteness of the integral closure via the conductor](integral-closure-bot-conductor-ideal-ne.md)
 - [Residue-ring isomorphism away from a denominator-clearing ideal](quotient-coprime-residue-equiv.md)
 - [The residue-ring isomorphism on residue classes](quotient-coprime-residue-equiv-apply-mk.md)
-- [Equivalent types have equal natural cardinalities](nat-card-quotient-coprime-residue-eq.md)
+- [Equal cardinality of residue rings away from a denominator-clearing ideal](nat-card-quotient-coprime-residue-eq.md)
 - [Equal ideal indices away from a denominator-clearing ideal](card-quot-coprime-residue-eq.md)
 - [Prime ideals stay prime under denominator clearing](is-prime-map-of-coprime-clear-denom.md)
 - [Maximal ideals stay maximal under denominator clearing](is-maximal-map-of-coprime-clear-denom.md)

@@ -103,6 +103,10 @@ def bMax : Subalgebra ℚ_[p] 𝔹 :=
     {z | ∃ (ε : PreTilt 𝓞_ℂ_[p] p) (h : ε.untilt = 1), ε ≠ 1 ∧
       z = (algebraMap 𝔹⁺ 𝔹 (logTeichmuller p h))⁻¹})
 
+/-- For a prime `p`, `B_max^+ ⊆ B_max`. -/
+theorem bMaxPlus_le_bMax : bMaxPlus p ≤ bMax p :=
+  Algebra.adjoin_mono Set.subset_union_left
+
 /-- For a prime `p`, a series `f` over `W(𝓞_ℂ_[p]♭)` lies in `restrictedPowerSeries p` if and only
 if, for every `k`, `p ^ k` divides the coefficients of `f` of large enough degree. -/
 theorem mem_restrictedPowerSeries {f : 𝔸⟦X⟧} :
