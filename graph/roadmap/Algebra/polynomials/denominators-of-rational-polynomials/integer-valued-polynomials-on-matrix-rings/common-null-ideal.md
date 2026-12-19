@@ -11,10 +11,11 @@ Let $R$ be a commutative ring with identity, let $n\ge1$, and fix a monic $p\in 
 ## Proof depends on
 
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
+- [The null ideal of a companion matrix](companion-matrix-null-ideal.md)
 
 ## Expansion
 
-Peruginelli’s proof of Lemma 2.1 (p. 561) needs Cayley–Hamilton for every matrix in the class and the exact null ideal $(p)$ of the companion matrix for the reverse inclusion.
+In Peruginelli’s proof of Lemma 2.1 (§2, p. 561), Cayley–Hamilton shows that every multiple of $p$ vanishes on the entire class. The companion-matrix null-ideal lemma gives the reverse inclusion: a polynomial that vanishes on the class must vanish on the companion matrix of $p$, so it is a multiple of $p$. The remaining prerequisite is the prescribed-characteristic-polynomial setup that places the companion matrix in the class.
 
 ## Sources
 
