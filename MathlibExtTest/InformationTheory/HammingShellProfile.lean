@@ -16,9 +16,10 @@ open scoped Topology
 
 namespace MathlibExtTest.HammingShellProfile
 
-/-- **Ternary radius one quarter.** At length eight the strict ball has 17 words, of which
-16 are outermost. The closed ball has 129 words, of which 112 are outermost. Nevertheless
-both conventions have outer-shell fraction tending to $5 / 6$ along increasing lengths.
+/-- **Ternary radius one quarter.** For $q=3$ at length eight, radius one gives volume 17
+with outer shell 16, and radius two gives volume 129 with outer shell 112. At relative radius
+$1/4$, both the strict cutoff $\lceil n/4\rceil-1$ and the closed cutoff $\lfloor n/4\rfloor$
+have outer-shell fraction tending to $5 / 6$ along increasing lengths.
 
 Source: S. P. Vadhan,
 [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),

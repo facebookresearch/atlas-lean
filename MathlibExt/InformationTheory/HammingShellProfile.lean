@@ -301,9 +301,12 @@ public theorem entropy_limit {q : ℕ} (hq : 2 ≤ q) {δ : ℝ} (hd : δ < 1 - 
   exact (ht.div_const (log q)).congr (fun n ↦ by simp only [logb]; ring)
 
 /-- **The floor and strict cutoffs give the same limits.** Fix $q≥2$ and an interior
-relative radius $0<δ<1-1/q$. For positive length use $\lceil δn\rceil-1$ for strict distance
-and $\lfloor δn\rfloor$ for closed distance. At integral $δn$ these differ by one shell.
-Both conventions have the same limiting outer fraction and base-$q$ entropy exponent.
+relative radius $0<δ<1-1/q$. Let $r_n$ be either the strict cutoff $\lceil δn\rceil-1$ or
+the closed cutoff $\lfloor δn\rfloor$. For $n>0$, a natural number $i$ satisfies $i≤r_n$
+exactly when $i<δn$ for the strict cutoff, and exactly when $i≤δn$ for the closed one. For
+both cutoffs, the ratio of `shell q n r_n` to `volume q n r_n` tends to $1-δ/((1-δ)(q-1))$,
+and the base-$q$ logarithm of `volume q n r_n`, divided by $n$, tends to $H_q(δ)$, that is,
+`qaryEntropy q δ` divided by $\ln q$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Definitions 5.2 and 5.6, pp. 133, 135, use an open relative ball. Here the exact cutoff
