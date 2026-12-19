@@ -135,8 +135,9 @@ theorem realize_comm {X Y : Fin Γ.objectCount} (f : ArrowTerm Γ X Y) :
       simp only [ArrowTerm.realize, Category.assoc]
       rw [ihg, ← Category.assoc, ihf, Category.assoc]
 
+include e in
 /-- Equality of parallel terms is preserved and reflected by a context isomorphism. -/
-theorem realize_equal_iff (e : AssignmentIso a b) {X Y : Fin Γ.objectCount}
+theorem realize_equal_iff {X Y : Fin Γ.objectCount}
     (f g : ArrowTerm Γ X Y) :
     f.realize a = g.realize a ↔ f.realize b = g.realize b := by
   constructor

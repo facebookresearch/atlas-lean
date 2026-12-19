@@ -143,8 +143,7 @@ def withObj (a : Assignment Γ C) (X : C) : Assignment Γ.withObj C where
 def withArrow (a : Assignment Γ C) (X Y : Fin Γ.objectCount) (f : a.obj X ⟶ a.obj Y) :
     Assignment (Γ.withArrow X Y) C where
   obj := a.obj
-  hom := Fin.cases (by simpa [Context.withArrow] using f)
-    (fun i => by simpa [Context.withArrow] using a.hom i)
+  hom := Fin.cases f a.hom
 
 end Assignment
 

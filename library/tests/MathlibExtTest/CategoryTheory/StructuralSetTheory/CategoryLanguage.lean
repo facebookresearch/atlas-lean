@@ -43,7 +43,7 @@ example (X Y : Fin Γ.objectCount) :
   intro f
   rfl
 
--- Every derived propositional connective has its standard classical semantics.
+-- Conjunction and disjunction have their standard classical semantics.
 example (φ ψ : Formula Γ) :
     (φ.and ψ).Realize a ↔ φ.Realize a ∧ ψ.Realize a := by simp
 
