@@ -11,7 +11,8 @@ K(p, q) = p \ln \frac{p}{q} + (1 - p) \ln \frac{1 - p}{1 - q}
 $$
 
 be the Kullback–Leibler divergence between the Bernoulli laws with parameters $p$ and $q$, the
-[binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md).
+[binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md),
+with the convention $0 \ln 0 = 0$.
 Let $b \in (0, 1)$ and $C_b < \infty$ satisfy $\sum_{t \ge 1} \mathbb{P}(N_{1,t} \le t^b) \le C_b$, as
 [the pull counts of the optimal arm](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md) provide. Then for
 every $\varepsilon > 0$ and every arm $a \ne 1$ there are constants $D(\varepsilon, \mu_1, \mu_a)$,
@@ -28,30 +29,70 @@ $$
 - [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
 - [Bernoulli Thompson sampling](thompson-sampling.md)
 - [Bernoulli bandit](bernoulli-environment.md)
+- [Mean of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/mean.md)
 - [Pull count of an arm](../../reinforcement-learning/multi-armed-bandits/canonical-bandit-model/pull-count.md)
 - [Stochastic k-armed bandits: canonical history law](../../reinforcement-learning/multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 - [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
+- [Binary Relative Entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
 
 ## Proof depends on
 
-- [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
-- [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
+- [Reward-stack model of a stochastic bandit](../../reinforcement-learning/multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
+- [Equality in law of the reward-stack and canonical bandit models](../../reinforcement-learning/multi-armed-bandits/equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
+- [Independent Beta draws of Bernoulli Thompson sampling](thompson-draw.md)
+- [Conditional allocation of Bernoulli Thompson sampling in the canonical bandit model](cond-distrib-thompson-sampling.md)
+- [The Bayes-UCB quantile is at most the KL-UCB index](bayes-ucb-quantile-le-kl-ucb-index.md)
+- [Quantile inversion under a continuous cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/cdf-cdf-quantile-eq-of-continuous.md)
+- [Distribution function of a beta law with integer parameters](../../../../Probability/distributions/continuous/beta-measure-nat-real-iic.md)
+- [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
+- [Lower-tail Hoeffding inequality for averages](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-le-neg-le.md)
+- [Convexity of the binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/convexity-of-the-binary-relative-entropy.md)
 
 ## Expansion
 
-A good expansion links pages for the results that the proof (Section 3.2, pp. 4–7) takes from other papers:
+A good expansion links a page for the bound on the last sum in the proof of Lemma 2 of the source
+(§3.2, step 3, p. 7 of the arXiv version). Write $\widehat\mu_{a,s}$ for the mean of the first $s$ rewards of
+arm $a$, $K^+(x, y) = K(x, y)$ for $x \le y$ and $K^+(x, y) = 0$ for $x > y$, and
+$K_{T,a}(\varepsilon) = (1 + \varepsilon)(\ln(T) + \ln\ln(T))/K(\mu_a, \mu_1)$. The bound needed is
 
-- the expression of the distribution function of a beta law with integer parameters through a binomial tail, which the
-  source recalls (Section 2, p. 3) from S. Agrawal and N. Goyal, "Analysis of Thompson sampling for the multi-armed
-  bandit problem", COLT 2012 (not read; unverified), and from E. Kaufmann, O. Cappé and A. Garivier, "On Bayesian upper
-  confidence bounds for bandit problems", AISTATS 2012 (not read; unverified);
-- the comparison of the Bayes-UCB and KL-UCB indices, $q_{a,t} < u_{a,t}$, which the source takes (Section 2, p. 3)
-  from the latter paper (not read; unverified);
-- the bound $D(\varepsilon, \mu_1, \mu_a)$ on the last sum of the proof of Lemma 2, which the source takes (p. 7) from
-  O.-A. Maillard, R. Munos and G. Stoltz, "A finite-time analysis of multi-armed bandits problems with Kullback–Leibler
-  divergences", COLT 2011 (not read; unverified).
+$$
+\sum_{s = \lfloor K_{T,a}(\varepsilon) \rfloor + 1}^{T}
+  \mathbb{P}\left(K^+(\widehat\mu_{a,s}, \mu_1) \le \frac{K(\mu_a, \mu_1)}{1 + \varepsilon/2}\right)
+  \le D(\varepsilon, \mu_1, \mu_a),
+$$
+
+with $D(\varepsilon, \mu_1, \mu_a)$ independent of $T$. The source takes it (p. 7) from O.-A. Maillard, R. Munos and
+G. Stoltz, COLT 2011, whose proof of Theorem 3, steps 4–5 (pp. 504–506), bounds the corresponding sum for the full
+divergence $K$ in place of $K^+$.
+
+## Related topics
+
+- [Bernoulli parameter posterior after an adaptive history](bernoulli-history-posterior.md)
+- [Tail sum for small one-sided empirical KL divergence](one-sided-empirical-kl-tail-sum.md)
 
 ## Sources
 
-- E. Kaufmann, N. Korda and R. Munos, "Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis", in *Algorithmic Learning Theory (ALT 2012)*, Lecture Notes in Computer Science 7568, Springer, 2012, 199–213; the version read is arXiv:1205.4217v2, whose numbering and pages are used here, <https://arxiv.org/abs/1205.4217v2>: the divergence $K(p, q)$ (p. 2), Section 2, the numbering of the arms, the uniform priors, the beta–binomial relation and the comparison of the indices (p. 3), and Section 3.1, Theorem 2 (p. 4), proved in Section 3.2 (pp. 4–7), whose constants are those of its Proposition 1 (p. 4). Theorem 2 takes $b$ and $C_b$ from Proposition 1; the page takes any pair with that summability, which is all the proof (pp. 5–7) uses. Theorem 2 does not state a range of horizons; the page takes $T \ge 2$. The page assumes $\mu_1 < 1$.
+- E. Kaufmann, N. Korda and R. Munos, [*Thompson Sampling: An Asymptotically Optimal Finite Time Analysis*](https://arxiv.org/pdf/1205.4217v2),
+  arXiv:1205.4217v2 (2012), §§1–2 (pp. 1–3) for the model, divergence and priors,
+  §3.1, Proposition 1 and Theorem 2 (p. 4) for the summability condition and pull bound.
+  Theorem 2 refers to the constants of Proposition 1. This page takes any pair satisfying
+  that condition, assumes $\mu_1<1$ and takes $T\ge2$; the theorem states no minimum
+  horizon. In §3.2, step 1 (p. 5) uses the non-strict index comparison, though §2 gives
+  a strict sign. Step 2 (pp. 5–6) uses the beta–binomial identity and Hoeffding's bound;
+  step 3 (pp. 6–7) ends with the sum after (6). Only the existence of $D$ in Theorem 2
+  is asserted here, not the formula following that sum.
+- E. Kaufmann, N. Korda and R. Munos, [*Thompson Sampling: An Asymptotically Optimal Finite-Time Analysis*](https://doi.org/10.1007/978-3-642-34106-9_18),
+  ALT 2012, LNCS 7568, Springer, pp. 199–213 (not read; unverified).
+- S. Agrawal and N. Goyal, [*Analysis of Thompson Sampling for the Multi-armed Bandit Problem*](https://proceedings.mlr.press/v23/agrawal12/agrawal12.pdf),
+  COLT 2012, PMLR 23, §1.2, Algorithm 1 (p. 39.3), for the policy and timing of the draws;
+  Appendix B, Fact 1 (p. 39.14), for the beta–binomial identity.
+- E. Kaufmann, O. Cappé and A. Garivier, [*On Bayesian Upper Confidence Bounds for Bandit Problems*](https://proceedings.mlr.press/v22/kaufmann12/kaufmann12.pdf),
+  AISTATS 2012, PMLR 22, Lemma 1 and the identity preceding (4) (p. 596), for the upper
+  comparison and the beta–binomial identity.
+- O.-A. Maillard, R. Munos and G. Stoltz, [*A Finite-Time Analysis of Multi-armed Bandits Problems with Kullback-Leibler Divergences*](https://proceedings.mlr.press/v19/maillard11a/maillard11a.pdf),
+  COLT 2011, PMLR 19, proof of Theorem 3, steps 4–5 (pp. 504–506), cited on p. 7 of
+  the arXiv version. Step 4 uses a sublevel set of the full divergence, not the
+  one-sided divergence in the last sum of the Thompson sampling proof.
+- A. Garivier and O. Cappé, [*The KL-UCB Algorithm for Bounded Stochastic Bandits and Beyond*](https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf),
+  COLT 2011, PMLR 19, §2 (p. 362), for the convention $0 \ln 0 = 0$.

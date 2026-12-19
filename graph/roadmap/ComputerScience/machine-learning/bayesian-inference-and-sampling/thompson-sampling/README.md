@@ -6,6 +6,8 @@
 - [Finite-time regret bound for Bernoulli Thompson sampling](finite-time-regret-bound-for-bernoulli-thompson-sampling.md)
 - [Pull-count bound for Bernoulli Thompson sampling](pull-count-bound-for-bernoulli-thompson-sampling.md)
 - [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
+- [The Bayes-UCB quantile is at most the KL-UCB index](bayes-ucb-quantile-le-kl-ucb-index.md)
+- [Tail sum for small one-sided empirical KL divergence](one-sided-empirical-kl-tail-sum.md)
 - [Success count of an arm](success-count.md)
 - [Successes are at most pulls](success-count-le-pull-count.md)
 - [Measurability of the success count](measurable-success-count.md)
