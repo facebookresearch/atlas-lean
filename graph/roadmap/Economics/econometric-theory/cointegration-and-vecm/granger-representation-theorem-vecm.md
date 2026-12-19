@@ -27,7 +27,7 @@ where $C_1(L) \varepsilon_t$ is stationary, $X_0^*$ depends on initial values wi
 ## Proof depends on
 
 - [Integrated vector processes and Engle–Granger cointegration](integrated-processes-and-cointegration.md)
-- [Exponential stability of linear difference equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md)
+- [Exponential stability of linear difference equations](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/asymptotic-stability-linear-difference-equations.md)
 
 ## Sources
 

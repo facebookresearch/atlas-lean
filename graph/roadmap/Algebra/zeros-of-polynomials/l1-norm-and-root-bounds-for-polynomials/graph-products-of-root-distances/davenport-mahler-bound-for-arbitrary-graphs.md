@@ -28,8 +28,8 @@ There is no orientation or degree restriction on the graph. The case $r=1$ is in
 - [Product of the edge lengths on polynomial roots](product-of-edge-lengths.md)
 - [Multiplicative Mahler measure as a root product](mahler-measure-as-a-root-product.md)
 - [Absolute subdiscriminant factor](absolute-subdiscriminant-factor.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 

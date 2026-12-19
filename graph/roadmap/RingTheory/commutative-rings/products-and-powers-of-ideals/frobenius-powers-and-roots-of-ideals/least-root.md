@@ -12,10 +12,6 @@ Let $R$ be a regular $F$-finite commutative ring of prime characteristic $p$, an
 
 - [Frobenius powers commute with arbitrary intersections](intersections.md)
 
-## Expansion
-
-For an expansion, take the intersection of all candidate ideals and use preservation of that intersection by the Frobenius power; this establishes leastness, not just minimality.
-
 ## Related results
 
 - [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md)

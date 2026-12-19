@@ -11,7 +11,7 @@ Here $\|B_j\|_2$ is the square root of the sum of the squared moduli of its entr
 ## Depends on
 
 - [Divided-difference matrix on the graph](divided-difference-matrix-on-the-graph.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
