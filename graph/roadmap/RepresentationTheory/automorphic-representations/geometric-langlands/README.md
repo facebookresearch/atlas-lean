@@ -14,3 +14,5 @@ The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, 
 - [Stack of singularities of a quasi-smooth derived Artin stack](stack-of-singularities.md)
 - [Global nilpotent cone for de Rham local systems](de-rham-global-nilpotent-cone.md)
 - [Ind-coherent sheaves with global nilpotent singular support](ind-coherent-nilpotent-support.md)
+- [Integral Tannakian reconstruction for the Satake category](integral-tannakian-reconstruction-for-the-satake-category.md)
+- [Chevalley identification of the integral Satake group](chevalley-identification-of-the-integral-satake-group.md)
