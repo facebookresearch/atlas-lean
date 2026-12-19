@@ -73,25 +73,30 @@ private theorem diagonalProbe (p : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) (m : ℕ) (
   · intro h n nm; exact (orderProbe p hp n f g (fun i hi => (h i (by omega)).le)).2.mpr
       (fun i hi => h i (by omega))
 
-/-- **Any one late price-swap audit resolves a hidden stock cap calibration.**
-A sale starts with one to $M$ units. After $n$ independent prefix customers, each buying
-with probability $p$, swap the order of one high and one low offer. Their expected
-revenue difference is a common positive gain times the probability that exactly one
-unit remains: only that state distinguishes the two orders. Let $f_j$ be the gain times
-the probability of starting with $j+1$ units. The gain is not supplied; any nonzero,
-nonnegative vector on $0,\ldots,M-1$ is a physical scaled stock law. The reading is its
-Bernoulli average below. For **every** higher proposed purchase probability $q$, exactly
-one capped rival fits the first $M$ readings, at depths zero through $M-1$. At *every*
-subsequent depth its predicted gain is strictly smaller. Thus just one extra reading,
-even after an arbitrary gap, identifies both the true purchase rate and the scaled
-stock law among all positive-rate catalogues of the stated cap. The coupled thinning
-and truncation are genuine changes of stock distribution and need not preserve gain.
-The proof does not use the original law's vanishing tail to construct the higher-rate
-rival. It uses the cap on both laws for the final identification.
+-- Pricing reading (not formalized here): a sale starts with one to $M$ units, $n$
+-- independent prefix customers each buy with probability $p$, and the order of one high
+-- and one low terminal offer is then swapped. The expected revenue difference is a common
+-- positive gain times the probability that exactly one unit remains, and $f_j$ is that
+-- gain times the probability of starting with $j + 1$ units, so `R p f n` is the reading
+-- at depth $n$. The proof thins the weights by $p/q$ and then cuts them off at the cap; it
+-- uses the cap on both sequences for the final identification.
+/-- **Any one late reading resolves a capped calibration.** For real $p$ and
+$f : \mathbb{N} \to \mathbb{R}$, let $R_p f(n)$ be the value at $0$ of the $n$-fold iterate
+of the map $g \mapsto (i \mapsto (1 - p)g(i) + p\,g(i + 1))$ applied to $f$; equivalently
+$R_p f(n) = \sum_{k=0}^{n}\binom{n}{k}p^k(1 - p)^{n-k}f(k)$. Fix $M \in \mathbb{N}$, and
+call $f$ admissible if $f \ge 0$, $f(i) = 0$ for all $i \ge M$, and $f(j) > 0$ for some
+$j < M$.
+- For $0 < p < q < 1$ and admissible $f$, there is an admissible $g$ with
+  $R_q g(n) = R_p f(n)$ for all $n < M$ and $R_q g(n) < R_p f(n)$ for every $n \ge M$.
+  Every real sequence $v$ with $v(i) = 0$ for all $i \ge M$ and $R_q v(n) = R_p f(n)$ for
+  all $n < M$ equals $g$.
+- For $p, q \in (0, 1)$ and admissible $f$ and $g$, if $R_p f(n) = R_q g(n)$ for all
+  $n < M$ and for one $h \ge M$, then $p = q$ and $f = g$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent prefix purchase decisions.
-The capped shadow stock law and its strict later revenue gap are proved here. -/
+The capped rival, its strict gap at every later depth and the identification are derived
+here. -/
 theorem late_stock_swap_calibration (M : ℕ) :
     let R := fun (p : ℝ) (f : ℕ → ℝ) (n : ℕ) =>
       ((fun (g : ℕ → ℝ) i => (1-p)*g i+p*g (i+1))^[n]) f 0
