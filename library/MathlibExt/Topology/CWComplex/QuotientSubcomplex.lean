@@ -24,10 +24,9 @@ structure and separation witness can be installed locally to use the ordinary sk
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0,
-  “Quotients”, p. 8, and Appendix, Proposition A.3, p. 522. Page numbers here are those of
-  that edition.
+* [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8; Appendix, Proposition A.3,
+  p. 522)][hatcher2022online]. Page numbers are those of the author's online edition dated
+  26 October 2022.
 -/
 
 noncomputable section
@@ -342,9 +341,9 @@ space with a classical CW structure, $A$ is a subcomplex, and $q:X\to Y$ is a qu
 identifying exactly the equal pairs and pairs of points in $A$. Then $Y$ is normal and $T_1$,
 hence Hausdorff. This includes $A=\varnothing$, when $q$ makes no identifications.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, “Quotients”, p. 8, and Appendix, Proposition A.3, p. 522, for the
-CW quotient construction and the separation properties of CW spaces. -/
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8; Appendix,
+Proposition A.3, p. 522)][hatcher2022online], for the CW quotient construction and the
+separation properties of CW spaces. -/
 public theorem quotientT4Space (A : Subcomplex (univ : Set X)) (q : C(X, Y))
     (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) : T4Space Y := by
   let _ : NormalSpace X := CWComplex.normalSpace_of_univ
@@ -356,8 +355,7 @@ CW space $X$ via a quotient map $q:X\to Y$ making no other identifications. The 
 structure on $Y$ keeps the cells outside $A$ and has one new vertex at the image of a chosen
 point $a\in A$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, “Quotients”, p. 8. -/
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8)][hatcher2022online]. -/
 @[instance_reducible] public def quotientCWComplex (A : Subcomplex (univ : Set X)) (a : A)
     (q : C(X, Y)) (hq : IsQuotientMap q) (hk : ∀ x z, q x = q z ↔ x = z ∨ x ∈ A ∧ z ∈ A) :
     CWComplex (univ : Set Y) := (exists_quotientCWComplex A a q hq hk).choose
@@ -369,8 +367,7 @@ variable (A : Subcomplex (univ : Set X)) (a : A) (q : C(X, Y))
 $A$ of a Hausdorff classical CW space, the $n$-cell labels correspond bijectively to the
 original $n$-cells outside $A$, with one additional label when $n=0$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, “Quotients”, p. 8. -/
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8)][hatcher2022online]. -/
 public def quotientCellEquiv (n : ℕ) : letI := quotientCWComplex A a q hq hk
     QuotientCell A n ≃ cell (univ : Set Y) n :=
   (exists_quotientCWComplex A a q hq hk).choose_spec.choose n
@@ -389,8 +386,7 @@ public def quotientCellEquiv (n : ℕ) : letI := quotientCWComplex A a q hq hk
 of a Hausdorff classical CW space, the $n$-skeleton of the quotient is the image of the
 $n$-skeleton of the original space.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, “Quotients”, p. 8. -/
+Source: [A. Hatcher, *Algebraic Topology* (Chapter 0, “Quotients”, p. 8)][hatcher2022online]. -/
 public theorem quotientCWComplex_skeleton (n : ℕ) :
     letI := quotientCWComplex A a q hq hk
     letI := quotientT4Space A q hq hk
