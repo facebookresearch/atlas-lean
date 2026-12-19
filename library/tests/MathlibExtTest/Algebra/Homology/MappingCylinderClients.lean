@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.MappingCylinderQuasiIso
+import MathlibExt.Algebra.Homology.BrutalTruncationTopCone
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.Single
 meta import Mathlib.Tactic.NormNum
@@ -150,4 +151,165 @@ example : QuasiIso (mappingCylinder.target phi2) :=
 example : QuasiIso (mappingCylinder.projection phi2) :=
   mappingCylinder.projection_quasiIso phi2 incoming
 
+private def firstEndpoint4 :
+    (HomologicalComplex.mappingCylinder phi4).X 0 ⟶ K.X 0 :=
+  homotopyCofiber.sndX (mappingCylinder.arrow phi4) 0 ≫
+    (biprod.fst : K ⊞ K ⟶ K).f 0
+
+private lemma source_firstEndpoint4 :
+    (mappingCylinder.source phi4).f 0 ≫ firstEndpoint4 = 𝟙 (K.X 0) := by
+  simp only [firstEndpoint4, mappingCylinder.source, HomologicalComplex.comp_f,
+    homotopyCofiber.inr, Category.assoc, homotopyCofiber.inrX_sndX_assoc]
+  rw [← HomologicalComplex.comp_f, biprod.inl_fst, HomologicalComplex.id_f]
+
+private lemma target_firstEndpoint4 :
+    (mappingCylinder.target phi4).f 0 ≫ firstEndpoint4 = 0 := by
+  simp only [firstEndpoint4, mappingCylinder.target, HomologicalComplex.comp_f,
+    homotopyCofiber.inr, Category.assoc, homotopyCofiber.inrX_sndX_assoc]
+  rw [← HomologicalComplex.comp_f, biprod.inr_fst, HomologicalComplex.zero_f]
+
+private lemma mapped_source_firstEndpoint4 :
+    (mappingCylinder.source phi2).f 0 ≫ cylinderMap.f 0 ≫ firstEndpoint4 =
+      𝟙 (K.X 0) := by
+  have hs :
+      (mappingCylinder.source phi2).f 0 ≫ cylinderMap.f 0 =
+        (mappingCylinder.source phi4).f 0 := by
+    simpa only [cylinderMap, HomologicalComplex.comp_f, square,
+      HomologicalComplex.id_f, Category.id_comp] using
+      congrArg (fun f : K ⟶ HomologicalComplex.mappingCylinder phi4 => f.f 0)
+        (mappingCylinder.source_map phi2 phi4 incoming square)
+  rw [← Category.assoc, hs, source_firstEndpoint4]
+
+private lemma mapped_target_firstEndpoint4 :
+    (mappingCylinder.target phi2).f 0 ≫ cylinderMap.f 0 ≫ firstEndpoint4 = 0 := by
+  have ht :
+      (mappingCylinder.target phi2).f 0 ≫ cylinderMap.f 0 =
+        phi2.f 0 ≫ (mappingCylinder.target phi4).f 0 := by
+    simpa only [cylinderMap, HomologicalComplex.comp_f, square] using
+      congrArg (fun f : K ⟶ HomologicalComplex.mappingCylinder phi4 => f.f 0)
+        (mappingCylinder.target_map phi2 phi4 incoming square)
+  rw [← Category.assoc, ht, Category.assoc, target_firstEndpoint4, comp_zero]
+
+/-- The mapped combined cylinder point has first endpoint coordinate 2 before
+the target projection. -/
+example :
+    degreeZeroIso.hom.hom
+      (firstEndpoint4.hom ((cylinderMap.f 0).hom (combinedPoint 2 3))) = (2 : ℤ) := by
+  have hs :
+      (cylinderMap.f 0 ≫ firstEndpoint4).hom (sourcePoint 2) =
+        degreeZeroIso.inv.hom 2 := by
+    simpa only [sourcePoint, ModuleCat.hom_comp, LinearMap.comp_apply,
+      ModuleCat.hom_id, LinearMap.id_apply] using
+      ConcreteCategory.congr_hom mapped_source_firstEndpoint4 (degreeZeroIso.inv.hom 2)
+  have ht :
+      (cylinderMap.f 0 ≫ firstEndpoint4).hom (targetPoint 3) = 0 := by
+    simpa only [targetPoint, ModuleCat.hom_comp, LinearMap.comp_apply,
+      ModuleCat.hom_zero, LinearMap.zero_apply] using
+      ConcreteCategory.congr_hom mapped_target_firstEndpoint4 (degreeZeroIso.inv.hom 3)
+  change degreeZeroIso.hom.hom
+    ((cylinderMap.f 0 ≫ firstEndpoint4).hom (sourcePoint 2 + targetPoint 3)) = 2
+  rw [map_add, map_add, hs, ht, map_zero, add_zero]
+  exact coordinate_inverse 2
+
 end MathlibExtTest.MappingCylinderClients
+
+namespace MathlibExtTest.TopCutIntegerBoundary
+
+private abbrev C := ModuleCat.{0} ℤ
+private abbrev Z : C := ModuleCat.of ℤ ℤ
+
+private def term (n : ℤ) : C :=
+  if n = 0 ∨ n = 1 then Z else 0
+
+private def scalarTwo : Z ⟶ Z :=
+  ModuleCat.ofHom ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ))
+
+private lemma scalarTwo_one : scalarTwo.hom 1 = (2 : ℤ) := by
+  change ((2 : ℤ) • (LinearMap.id : ℤ →ₗ[ℤ] ℤ)) 1 = 2
+  simp
+
+private def differential (n : ℤ) : term n ⟶ term (n + 1) :=
+  if hn : n = 0 then
+    eqToHom (by simp [term, hn]) ≫ scalarTwo ≫ eqToHom (by simp [term, hn])
+  else 0
+
+private lemma differential_sq (n : ℤ) :
+    differential n ≫ differential (n + 1) = 0 := by
+  by_cases hn : n = 0
+  · subst n
+    simp [differential]
+  · simp [differential, hn]
+
+private def K : CochainComplex C ℤ :=
+  CochainComplex.of term differential differential_sq
+
+private def zeroChart : K.X 0 ≅ Z := eqToIso (by simp [K, term])
+private def oneChart : K.X 1 ≅ Z := eqToIso (by simp [K, term])
+
+private lemma last_differential :
+    K.d 0 1 = zeroChart.hom ≫ scalarTwo ≫ oneChart.inv := by
+  change CochainComplex.of.d term differential 0 1 = _
+  rw [CochainComplex.of_d]
+  simp [differential, zeroChart, oneChart, term]
+
+private lemma upperZero (j : ℤ) (hj : (1 : ℤ) < j) : IsZero (K.X j) := by
+  have h : ¬ (j = 0 ∨ j = 1) := by omega
+  change IsZero (term j)
+  rw [term, if_neg h]
+  infer_instance
+
+private abbrev lower := CochainComplex.topCutLower K 1
+private abbrev top := CochainComplex.topCutSingle K 1
+private abbrev connecting := CochainComplex.topCutConnecting K 1 upperZero
+
+private def lowerZeroChart : lower.X 0 ≅ Z :=
+  CochainComplex.topCutLowerXIso K 1 0 (by omega) ≪≫ zeroChart
+
+private def shiftedTopZeroChart : (top⟦(1 : ℤ)⟧).X 0 ≅ Z :=
+  top.shiftFunctorObjXIso 1 0 1 (by omega) ≪≫
+    HomologicalComplex.singleObjXSelf (.up ℤ) 1 (K.X 1) ≪≫ oneChart
+
+private def lowerUnit : lower.X 0 := lowerZeroChart.inv.hom 1
+
+private lemma last_connecting_chart :
+    connecting.f 0 ≫ shiftedTopZeroChart.hom =
+      lowerZeroChart.hom ≫ scalarTwo := by
+  have h :
+      connecting.f 0 ≫
+          (top.shiftFunctorObjXIso 1 0 1 (by omega)).hom ≫
+            (HomologicalComplex.singleObjXSelf (.up ℤ) 1 (K.X 1)).hom =
+        (CochainComplex.topCutLowerXIso K 1 0 (by omega)).hom ≫ K.d 0 1 := by
+    simpa only [show (1 : ℤ) - 1 = 0 from rfl] using
+      CochainComplex.topCutConnecting_last_f K 1 upperZero
+  have h' := congrArg (fun f : lower.X 0 ⟶ K.X 1 => f ≫ oneChart.hom) h
+  simpa only [shiftedTopZeroChart, lowerZeroChart, Iso.trans_hom,
+    last_differential, Category.assoc, Iso.inv_hom_id_assoc] using h'
+
+private def boundaryValue : ℤ :=
+  shiftedTopZeroChart.hom.hom (connecting.f 0 |>.hom lowerUnit)
+
+private lemma boundary_value_two : boundaryValue = (2 : ℤ) := by
+  have h := ConcreteCategory.congr_hom last_connecting_chart lowerUnit
+  change boundaryValue = scalarTwo.hom (lowerZeroChart.hom.hom lowerUnit) at h
+  have hu : lowerZeroChart.hom.hom lowerUnit = (1 : ℤ) :=
+    ConcreteCategory.congr_hom lowerZeroChart.inv_hom_id (1 : ℤ)
+  exact (h.trans (congrArg scalarTwo.hom hu)).trans scalarTwo_one
+
+/-- The actual top-cut connecting component reads the last differential,
+multiplication by two, on the chosen lower unit. -/
+example : boundaryValue = (2 : ℤ) := boundary_value_two
+
+/-- This connecting reader is nonzero and distinguishes the actual positive
+boundary from its negative. -/
+example : boundaryValue ≠ 0 ∧ boundaryValue ≠ (-2 : ℤ) := by
+  rw [boundary_value_two]
+  norm_num
+
+/-- Replacing the connecting component by zero would fail its unit reader. -/
+example : connecting.f 0 ≠ 0 := by
+  intro hzero
+  have h := boundary_value_two
+  rw [boundaryValue, hzero, ModuleCat.hom_zero, LinearMap.zero_apply, map_zero] at h
+  norm_num at h
+
+end MathlibExtTest.TopCutIntegerBoundary

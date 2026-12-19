@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.Homotopy.CokernelMap
+public import MathlibExt.Algebra.Homology.ShortComplex.CokernelCompHomology
+public import Mathlib.Algebra.Homology.SingleHomology
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
@@ -201,5 +203,189 @@ example :
 
 example : IsZero (Q.homology 0) := homology_isZero 0
 example : IsZero (Q.homology 1) := homology_isZero 1
+
+namespace CompositeCokernelBoundary
+
+private abbrev A := (ChainComplex.single₀ (ModuleCat R)).obj M
+private def zeroArrow : (0 : ChainComplex (ModuleCat R) ℕ) ⟶ A := 0
+
+private def inclusion : A ⟶ K :=
+  HomologicalComplex.mkHomFromSingle (𝟙 M : M ⟶ K.X 0) (by
+    intro j hj
+    have : j + 1 = 0 := hj
+    omega)
+
+private def singleZeroChart : A.X 0 ≅ M :=
+  HomologicalComplex.singleObjXSelf (.down ℕ) 0 M
+
+private lemma inclusion_zero :
+    inclusion.f 0 = singleZeroChart.hom := by
+  rw [inclusion, HomologicalComplex.mkHomFromSingle_f, Category.comp_id]
+
+private lemma inclusion_mono_component (n : ℕ) : Mono (inclusion.f n) := by
+  by_cases hn : n = 0
+  · subst n
+    rw [inclusion_zero]
+    infer_instance
+  · have h : IsZero (A.X n) :=
+      HomologicalComplex.isZero_single_obj_X (.down ℕ) 0 M n hn
+    have hf :
+        inclusion.f n = h.isoZero.hom ≫ (0 : (0 : ModuleCat R) ⟶ K.X n) :=
+      h.eq_of_src _ _
+    rw [hf]
+    infer_instance
+
+private instance : Mono inclusion := by
+  letI (n : ℕ) : Mono (inclusion.f n) := inclusion_mono_component n
+  exact HomologicalComplex.mono_of_mono_f inclusion
+
+private abbrev pair := ComposableArrows.mk₂ zeroArrow inclusion
+
+private def monoPair :
+    (CategoryTheory.ShortComplex.secondMapMonomorphisms
+      (C := ModuleCat R) (c := .down ℕ)).FullSubcategory :=
+  ⟨pair, by
+    change Mono inclusion
+    infer_instance⟩
+
+private abbrev S :=
+  (CategoryTheory.ShortComplex.cokernelCompMonoFunctor
+    (C := ModuleCat R) (c := .down ℕ)).obj monoPair
+
+private lemma shortExact : S.ShortExact :=
+  CategoryTheory.ShortComplex.cokernelCompMonoFunctor_shortExact monoPair
+
+private def q01 : A ⟶ S.X₁ := cokernel.π zeroArrow
+private def q02 : K ⟶ S.X₂ := cokernel.π (zeroArrow ≫ inclusion)
+private def q12 : K ⟶ S.X₃ := cokernel.π inclusion
+
+private lemma q01_f :
+    q01 ≫ S.f = inclusion ≫ q02 := by
+  exact CategoryTheory.ShortComplex.cokernelCompFunctor_obj_f pair
+
+private lemma q02_g : q02 ≫ S.g = q12 := by
+  exact CategoryTheory.ShortComplex.cokernelCompFunctor_obj_g pair
+
+private def decode01 : S.X₁ ⟶ A :=
+  cokernel.desc zeroArrow (𝟙 A) (by simp [zeroArrow])
+
+private lemma q01_decode : q01 ≫ decode01 = 𝟙 A := by
+  exact cokernel.π_desc _ _ _
+
+private lemma differential_one_zero : K.d 1 0 = 𝟙 M := by
+  change ChainComplex.of.d term differential 1 0 = 𝟙 M
+  rw [ChainComplex.of_d]
+  rfl
+
+private lemma q12_zero_component : q12.f 0 = 0 := by
+  haveI : IsIso (inclusion.f 0) := by
+    rw [inclusion_zero]
+    infer_instance
+  have h : inclusion.f 0 ≫ q12.f 0 = 0 := by
+    simpa only [HomologicalComplex.comp_f, HomologicalComplex.zero_f] using
+      congrArg (fun f : A ⟶ S.X₃ => f.f 0) (cokernel.condition inclusion)
+  rw [← cancel_epi (inclusion.f 0)]
+  simpa only [comp_zero] using h
+
+private def x₁ : M ⟶ S.X₁.X 0 := singleZeroChart.inv ≫ q01.f 0
+private def x₂ : M ⟶ S.X₂.X 1 := q02.f 1
+private def x₃ : M ⟶ S.X₃.X 1 := q12.f 1
+
+private lemma x₃_cycle : x₃ ≫ S.X₃.d 1 0 = 0 := by
+  rw [x₃, q12.comm 1 0, differential_one_zero, id_comp, q12_zero_component]
+
+private lemma lift_middle : x₂ ≫ S.g.f 1 = x₃ := by
+  exact congrArg (fun f : K ⟶ S.X₃ => f.f 1) q02_g
+
+private lemma lift_boundary : x₁ ≫ S.f.f 0 = x₂ ≫ S.X₂.d 1 0 := by
+  have hf : q01.f 0 ≫ S.f.f 0 = inclusion.f 0 ≫ q02.f 0 :=
+    congrArg (fun f : A ⟶ S.X₂ => f.f 0) q01_f
+  calc
+    x₁ ≫ S.f.f 0 = singleZeroChart.inv ≫ q01.f 0 ≫ S.f.f 0 := by
+      rw [x₁, Category.assoc]
+    _ = singleZeroChart.inv ≫ inclusion.f 0 ≫ q02.f 0 := by rw [hf]
+    _ = q02.f 0 := by rw [inclusion_zero, Iso.inv_hom_id_assoc]
+    _ = K.d 1 0 ≫ q02.f 0 := by rw [differential_one_zero, id_comp]
+    _ = x₂ ≫ S.X₂.d 1 0 := by rw [x₂, q02.comm 1 0]
+
+private lemma x₁_cycle : x₁ ≫ S.X₁.d 0 0 = 0 := by
+  rw [S.X₁.shape 0 0 (by decide), comp_zero]
+
+private def inputClass : M ⟶ S.X₃.homology 1 :=
+  S.X₃.liftCycles x₃ 0 rfl x₃_cycle ≫ S.X₃.homologyπ 1
+
+private def outputClass : M ⟶ S.X₁.homology 0 :=
+  S.X₁.liftCycles x₁ 0 rfl x₁_cycle ≫ S.X₁.homologyπ 0
+
+private abbrev connecting :=
+  HomologicalComplex.HomologySequence.cokernelCompδ monoPair 1 0 (by decide)
+
+private lemma connecting_unit : inputClass ≫ connecting = outputClass := by
+  simpa only [inputClass, outputClass, connecting,
+    HomologicalComplex.HomologySequence.cokernelCompδ] using
+    (shortExact.δ_eq 1 0 (by decide) x₃ x₃_cycle x₂ lift_middle
+      x₁ lift_boundary 0 rfl)
+
+private def outputDetector : S.X₁.homology 0 ⟶ M :=
+  homologyMap decode01 0 ≫
+    (HomologicalComplex.singleObjHomologySelfIso (.down ℕ) 0 M).hom
+
+private lemma output_detector : outputClass ≫ outputDetector = 𝟙 M := by
+  have hd : q01.f 0 ≫ decode01.f 0 = 𝟙 (A.X 0) := by
+    simpa only [HomologicalComplex.comp_f, HomologicalComplex.id_f] using
+      congrArg (fun f : A ⟶ A => f.f 0) q01_decode
+  have hd_post :
+      q01.f 0 ≫ decode01.f 0 ≫ singleZeroChart.hom = singleZeroChart.hom := by
+    simpa only [Category.assoc, Category.id_comp] using
+      congrArg (fun f : A.X 0 ⟶ A.X 0 => f ≫ singleZeroChart.hom) hd
+  calc
+    outputClass ≫ outputDetector =
+        x₁ ≫ decode01.f 0 ≫ singleZeroChart.hom := by
+      dsimp only [outputClass, outputDetector]
+      simp only [Category.assoc]
+      rw [HomologicalComplex.homologyπ_naturality_assoc,
+        HomologicalComplex.homologyπ_singleObjHomologySelfIso_hom,
+        HomologicalComplex.singleObjCyclesSelfIso_hom,
+        HomologicalComplex.cyclesMap_i_assoc, HomologicalComplex.liftCycles_i_assoc]
+    _ = singleZeroChart.inv ≫ singleZeroChart.hom := by
+      simp only [x₁, Category.assoc]
+      rw [hd_post]
+    _ = 𝟙 M := singleZeroChart.inv_hom_id
+
+private def connectingValue : R :=
+  outputDetector.hom (connecting.hom (inputClass.hom 1))
+
+private lemma connecting_value_one : connectingValue = 1 := by
+  have h : inputClass ≫ connecting ≫ outputDetector = 𝟙 M := by
+    rw [← Category.assoc, connecting_unit, output_detector]
+  exact ConcreteCategory.congr_hom h (1 : R)
+
+/-- The actual composite-cokernel connecting map sends the projected degree-one
+unit to the degree-zero unit; its detector reads the positive scalar 1. -/
+example : connectingValue = (1 : R) := connecting_value_one
+
+/-- Zero and the negative connecting component give different unit reader values
+over ZMod 6. This detects both a zero replacement and a wrong sign. -/
+example : connectingValue ≠ 0 ∧ connectingValue ≠ (-1 : R) := by
+  rw [connecting_value_one]
+  norm_num [R]
+
+/-- The connecting map itself is nonzero, as witnessed by the actual unit reader. -/
+example : connecting ≠ 0 := by
+  intro hzero
+  have h := connecting_value_one
+  rw [connectingValue, hzero, ModuleCat.hom_zero, LinearMap.zero_apply, map_zero] at h
+  norm_num [R] at h
+
+/-- The functorial connecting component has the same positive unit value. -/
+example :
+    outputDetector.hom
+      (((HomologicalComplex.HomologySequence.cokernelCompδNatTrans
+        (C := ModuleCat R) (c := .down ℕ) 1 0 (by decide)).app monoPair).hom
+          (inputClass.hom 1)) = (1 : R) := by
+  rw [HomologicalComplex.HomologySequence.cokernelCompδNatTrans_app]
+  exact connecting_value_one
+
+end CompositeCokernelBoundary
 
 end CokernelContractibleZModSix
