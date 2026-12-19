@@ -19,10 +19,8 @@ Thus for every such $u$, $\sqrt{|q|}\,u$ lies in $L^2(0,1)$. This is the inclusi
 
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): in one dimension the continuous representative of an $H^1$ function on the closed interval is bounded; apply the real statement to its real and imaginary parts.
 - [An essentially bounded multiple of an $L^2$ function is in $L^2$](../multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md): multiply the $L^2$ function $\sqrt{|q|}$ by the bounded representative of $u$.
-
-## Expansion
-
-Attach the identification of the Dirichlet form domain with the zero-trace Sobolev space and the square-root multiplier domain for the potential form (Teschl, pp. 77 and 174).
+- [Form-norm completion of the interval Dirichlet Laplacian](form-norm-completion-of-the-interval-dirichlet-laplacian.md)
+- [Weighted quadratic form of a real interval multiplier](weighted-quadratic-form-of-a-real-interval-multiplier.md)
 
 ## Sources
 
