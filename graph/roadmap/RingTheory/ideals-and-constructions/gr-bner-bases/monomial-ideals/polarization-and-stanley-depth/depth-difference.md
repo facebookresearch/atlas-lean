@@ -38,6 +38,6 @@ Formalize the two quotients with their respective variable sets and fine grading
 
 ## Sources
 
-- J. Herzog, M. Vladoiu and X. Zheng, *How to compute the Stanley depth of a monomial ideal*, J. Algebra **322** (2009), 3151–3169; Lemma 3.6 in arXiv:0712.2308v1, p. 14, for extending the quotient by a variable absent from the generators.
+- J. Herzog, M. Vladoiu and X. Zheng, *How to compute the Stanley depth of a monomial ideal*, J. Algebra **322** (2009), 3151–3169; Lemma 3.6 in arXiv:0712.2308v1, p. 15, for extending the quotient by a variable absent from the generators (not read; unverified).
 
 - Bogdan Ichim, Lukas Katthän and Julio José Moyano-Fernández, *The behavior of Stanley depth under polarization*, *Journal of Combinatorial Theory, Series A* **135** (2015), 332–347. DOI `10.1016/j.jcta.2015.05.005`; Zbl 1330.13038. Locators for [arXiv:1401.4309v3](https://arxiv.org/abs/1401.4309v3): abstract p. 1 and identification of Corollary 4.4 as the main result p. 2; fine grading and Stanley decompositions pp. 2–3; polarization p. 4; common generator bound, one-step polarization and Proposition 4.1 pp. 7–8; Theorem 4.3 pp. 8–10; Corollary 4.4 p. 10.
