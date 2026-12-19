@@ -173,12 +173,9 @@ semidefinite matrices of the same order. If $A\circ B$ denotes their entrywise p
 $\det(A)\prod_i B_{ii}+\det(B)\prod_i A_{ii}\le\det(A\circ B)+\det(AB)$, where $AB$ is the
 ordinary matrix product. Neither input needs to be invertible.
 
-Source: Y. Li and L. Feng, *An Oppenheim type determinantal inequality for the Khatri-Rao
-product*, Operators and Matrices 15 (2021), no. 2, 693–701
-([DOI](https://doi.org/10.7153/oam-2021-15-47)),
-state this as [Eq. (4), p. 2, arXiv:2003.04522v1](https://arxiv.org/pdf/2003.04522v1#page=2)
-and refer to Styan [16], Theorem 3.7 (not read; unverified). Arbitrary finite labels and
-order zero are derived here. -/
+Source: [Y. Li and L. Feng, *An Oppenheim type determinantal inequality for the Khatri-Rao
+product* (Eq. (4), p. 2)][li2021oppenheim], who refer to Styan [16],
+Theorem 3.7 (not read; unverified). Arbitrary finite labels and order zero are derived here. -/
 public theorem Matrix.PosSemidef.oppenheim_schur_det_hadamard {ι : Type*} [Fintype ι]
     [DecidableEq ι] {A B : Matrix ι ι ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
     A.det * (∏ i, B i i) + B.det * (∏ i, A i i) ≤ (A ⊙ B).det + (A * B).det := by
