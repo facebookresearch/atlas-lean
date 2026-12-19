@@ -7,6 +7,9 @@ Conservative extensions, strong conservative extensions and uniform interpolants
 - [A model conservative extension is a strong conservative extension](model-conservative-extensions-are-strong.md)
 - [A Q¹S5 formula with no uniform interpolant in the signature of a, p₁ and p₂](q1s5-formula-without-uniform-interpolant.md)
 - [A Q¹K formula with no uniform interpolant in the signature of a, p₁ and p₂](q1k-formula-without-uniform-interpolant.md)
+- [Grid relations in the Q¹S5 tiling reduction](q1s5-tiling-grid-relations.md)
+- [The Q¹S5 grid test detects infinite paths or failures of confluence](q1s5-grid-test.md)
+- [Coordinate formulas distinguish points of the Q¹S5 tiling model](q1s5-tiling-model-coordinate-formulas.md)
 
 ## Sources
 
