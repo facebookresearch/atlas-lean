@@ -4,13 +4,14 @@ Let $d\ge1$ be an integer. On $B=\prod_{j=1}^{d}(0,a_j)$ with positive side leng
 
 $$u_m(x)=\prod_{j=1}^{d}\cos(\pi m_j x_j/a_j),\qquad \lambda_m=\pi^2\sum_{j=1}^{d}m_j^2/a_j^2,\qquad m\in\{0,1,2,\ldots\}^d.$$
 
-The functions are smooth on the closed box, have zero normal derivative on each face, and satisfy $-\Delta u_m=\lambda_m u_m$. They form an orthogonal basis of $L^2(B)$; the Neumann spectrum has one entry for each index, including repeats. Zero indices are allowed separately in each coordinate. The all-zero index gives the constant mode at eigenvalue zero.
+The functions are smooth on the closed box, have zero normal derivative on each face, and satisfy $-\Delta u_m=\lambda_m u_m$. They form an orthogonal basis of $L^2(B)$; the Neumann spectrum, the eigenvalues with multiplicity of the self-adjoint operator of the form $v\mapsto\int_B|\nabla v|^2$ on $H^1(B)$, has one entry for each index, including repeats. Zero indices are allowed separately in each coordinate. The all-zero index gives the constant mode at eigenvalue zero.
 
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Normal Derivative](../../../../Biology/population-dynamics/lotka-volterra-predator-prey-model/spatial-and-game-population-dynamics/inverse-problems-for-coupled-reaction-diffusion-systems/normal-derivative.md)
+- [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 

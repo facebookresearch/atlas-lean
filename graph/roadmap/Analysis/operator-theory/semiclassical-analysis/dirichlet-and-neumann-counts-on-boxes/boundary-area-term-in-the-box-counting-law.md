@@ -18,6 +18,7 @@ $N_D$ uses the Dirichlet spectrum of the open box. For $N_N$ the eigenvalues, wi
 - [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
 - [Semiclassical counting coefficient](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/semiclassical-counting-coefficient.md)
+- [Sobolev space $H^1(U)$](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h1-on.md)
 
 ## Proof depends on
 
