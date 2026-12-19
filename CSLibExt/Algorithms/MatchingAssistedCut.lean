@@ -133,10 +133,11 @@ implementation here uses rational comparisons. -/
 def greedy [Fintype I] (E : I → Edge n) (i : Fin n) (r : Bits n) : Bool :=
   decide ((∑ e, (E e).gain i r false) < ∑ e, (E e).gain i r true)
 
-/-- **Conditional expectation equals the potential.** Toss an independent fair orientation
-for each unset block in increasing order. The recursion averages the two continuations and
-returns the actual cut weight when all blocks are fixed. The argument `k` is the number of
-unfixed blocks, and arbitrary placeholders in `r` are harmless.
+/-- **Expected cut weight over fair orientations of the last `k` blocks.** The argument `k` is
+the number of unfixed blocks. With `k = 0` the value is the cut weight of the coloring given by
+`r`. With `k+1` it is the average of the two values at `k` obtained after setting the bit of
+block `n-(k+1)` of `r` to false and to true. So the values of `r` at blocks `n-k, …, n-1` are
+overwritten before the cut is evaluated.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.4.2, Eq. (3.2), p. 61, gives the single-vertex conditional mean. Here the reference experiment
@@ -187,9 +188,9 @@ private theorem start (e : Edge n) (r : Bits n) : 2 * e.potential 0 r =
 
 /-- **Certificate with accumulated comparison loss.** At each block suppose the rejected
 orientation's local score exceeds the chosen one's by at most `2*η(i)`, for every current
-assignment. The final cut then loses at most the sum of `η` from the initial conditional mean.
-Equivalently twice its weight plus twice that sum is at least the total weight plus the
-internal matching weight. This covers arbitrary approximate or nonmonotone decisions.
+assignment. Write `W` for the total weight and `M` for the total weight of internal edges
+(edges joining the two slots of one block). Then the weight of the final cut is at least
+`(W + M)/2 - ∑ i, η i`. This covers arbitrary approximate or nonmonotone decisions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.4.2, Algorithm 3.17, p. 61, makes exact single-vertex comparisons. This weighted blockwise
