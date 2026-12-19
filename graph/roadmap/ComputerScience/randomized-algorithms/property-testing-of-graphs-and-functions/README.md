@@ -19,3 +19,4 @@
 - [Is Plurality](is-plurality.md)
 - [Distance](distance.md)
 - [Distance To Hom](distance-to-hom.md)
+- [Open conjectures](open-conjectures/README.md)

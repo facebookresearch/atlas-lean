@@ -15,3 +15,4 @@
 - [Gaussian Expected Cost eq of Real integral](gaussian-expected-cost-eq-of-real-integr.md)
 - [Abs gaussian Expected Cost sub le](abs-gaussian-expected-cost-sub-le.md)
 - [Gaussian Smoothed Cost bounds](gaussian-smoothed-cost-bounds.md)
+- [Open conjectures](open-conjectures/README.md)
