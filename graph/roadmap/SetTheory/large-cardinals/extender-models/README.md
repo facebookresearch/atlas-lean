@@ -9,3 +9,5 @@ Extenders and their ultrapowers, the fine extender sequences whose levels are th
 - [Agreement of models in an iteration tree](agreement-of-models-in-an-iteration-tree.md)
 - [The extenders of an iteration tree are close to the models they apply to](extenders-of-an-iteration-tree-are-close.md)
 - [The comparison lemma for iterable premice](comparison-lemma-for-premice.md)
+- [Compatibility of pre-extender components](pre-extender-component-compatibility.md)
+- [Normality of pre-extender components](pre-extender-component-normality.md)
