@@ -8,7 +8,10 @@ variables. Suppose that
 - $Z$ consists of pretreatment covariates: no member of $Z$ is a descendant of any member of $X$;
 - $Z$ is S-admissible for the effect of $X$ on $Y$: after deleting arrows into $X$, the set $X\cup Z$ d-separates $Y$ from $S$.
 
-Fix a treatment setting $x$ and take $Z$ discrete. Call a pair of populations inducing
+Fix a treatment setting $x$. Assume that every variable of the common causal model of
+$D$ takes finitely many values, with latent common causes kept as explicit nodes, so that
+in particular $Y$ and $Z$ are finite-valued and the probabilities of individual outcomes
+$y$ determine the law of $Y$. Call a pair of populations inducing
 $D$ *supported* if every assignment $z$ with $P^*(z)>0$ has $P(z\mid\mathrm{do}(x))>0$,
 and assume that the source experiments give the conditional law of $Y$ under
 $\mathrm{do}(x)$ given $Z=z$ for each such $z$. Then the effect of $\mathrm{do}(x)$ on $Y$
@@ -25,6 +28,10 @@ The weights are observational probabilities in the target. A stratum of zero tar
 mass needs no conditional probability. If $Z$ is empty, the sum has one term, with
 weight one.
 
+Pearl and Bareinboim write the formula with sums over $z$ without fixing the value sets of
+the variables. This page states the finite-valued case only; the countable and continuous
+cases are not stated here.
+
 ## Depends on
 
 - [Selection diagrams for two populations](selection-diagrams.md)
@@ -37,11 +44,12 @@ weight one.
 ## Proof depends on
 
 - [Rule 1 of the do-calculus](causal-bayesian-networks/do-calculus-rule1.md) (deletion of observations).
-- [Rule 3 of the do-calculus](causal-bayesian-networks/do-calculus-rule3.md) (deletion of actions).
-- [Splitting a sum by the values on a set of nodes](causal-bayesian-networks/sum-filter-mul-eq-sum-marginal.md) (the law of total probability over the strata of $Z$).
+- [Rule 3 of the do-calculus](causal-bayesian-networks/do-calculus-rule3.md) (deletion of actions; with no other action and no conditioning it gives $P^*(z\mid\mathrm{do}(x))=P^*(z)$ for the set intervention, since $Z$ contains no descendant of $X$).
+- [Splitting a sum by the values on a set of nodes](causal-bayesian-networks/sum-filter-mul-eq-sum-marginal.md) (the law of total probability over the finitely many strata of $Z$).
 
 The rules are used for causal diagrams as in §2.5 of Pearl and Bareinboim (2014);
-the linked statements give the finite Bayesian network versions.
+the linked statements are the finite Bayesian network versions, which apply here
+because every variable, latent and selection variables included, is finite-valued.
 
 ## Sources
 

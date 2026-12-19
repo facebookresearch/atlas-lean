@@ -11,9 +11,14 @@ shown by a bidirected edge between its children.
 The **selection diagram** $D$ retains $G$ and adds an exogenous selection variable
 $S_i$ with an arrow $S_i\to V_i$ wherever the function at $V_i$ or the law of $U_i$
 may differ between populations. Without such an arrow the local mechanism is invariant.
-Write $S$ for the set of these selection variables. The diagram represents the two
-populations by conditioning on their respective settings of $S$ in a common causal
-system, including when interventions are made.
+Write $S$ for the set of these selection variables. The two populations are required to
+be the two settings $S=s$ and $S=s^*$ of one common causal model compatible with $D$, in
+which the selection variables are exogenous; the source and target laws, and their
+versions under every intervention, are the laws of this model conditional on the
+respective setting of $S$. A latent common cause whose law may change is therefore kept as
+an explicit node with its own selection arrow. Apart from what the selection arrows mark,
+the joint law of the background inputs, including their dependence, is the same in both
+populations.
 
 ## Depends on
 
