@@ -27,7 +27,9 @@ statistics (Wainwright, *High-Dimensional Statistics*, 2019, Chapter 2).
 - [Bernstein's moment generating function bound](mgf-le-of-bernstein-condition.md)
 - [Bernstein's inequality under the Bernstein condition](measure-real-abs-ge-le-of-bernstein-cond.md)
 - [Bernstein's inequality](bernstein-inequality.md)
-- [Empirical Bernstein bound for bounded variables](empirical-bernstein-bound-for-bounded-variables.md)
+- [Maximal Bennett bounds for running sums of variables bounded above](maximal-bennett-bounds-for-running-means.md)
+- [Empirical Bernstein bound uniform over a fixed horizon](empirical-bernstein-bound-uniform-over-a-horizon.md)
+- [Empirical Bernstein bound for bounded variables](empirical-bernstein-bound-for-bounded-iid-variables.md)
 
 ## Chi-square and Gaussian concentration
 
