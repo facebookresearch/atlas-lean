@@ -26,10 +26,14 @@ Thus the conclusion is not just that the bracket satisfies the ordinary Leibniz 
 
 - Given integrals $D,E$ for $\delta,\varepsilon$, the authors form their group commutator in two separate parameters (with the convention of [Commutator subgroup of a group](../../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md)): in external-product notation $F=(D\boxtimes E)\circ(D^*\boxtimes E^*)$, where the stars denote inverses, and the coefficients satisfy $F_{(0,1)}=0$ and $F_{(1,1)}=[\delta,\varepsilon]$.
 - Corollary 3.5 factors this bivariate Hasse–Schmidt derivation by directions; the vanishing at $(0,1)$ identifies the first component of the length-$m$ factor for direction $(1,1)$ with $F_{(1,1)}$.
+- [External product of Hasse–Schmidt derivations](external-product-of-hasse-schmidt-derivations.md)
+- [Mixed coefficient of the two-parameter commutator](mixed-coefficient-of-the-two-parameter-commutator.md)
+- [Ordered factorization by bivariate directions](ordered-factorization-by-bivariate-directions.md)
 
 ## Expansion
 
-Construct the two-parameter commutator and isolate the univariate factor that integrates its mixed coefficient, retaining the length in the finite and infinite cases.
+
+The external product and mixed-coefficient calculation give the two-parameter commutator. The ordered factorization identifies its diagonal factor as a length-$m$ integral of the bracket, with compatible truncations giving a single integral when $m=\infty$. What remains is to prove the finite factorization: show that removing the earlier directions leaves a Hasse–Schmidt sequence along the next direction and that the resulting ordered factors are unique.
 
 ## Related results
 
