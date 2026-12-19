@@ -78,16 +78,4 @@ https://doi.org/10.1007/BF01669835.
 public theorem_wanted productAbelianMinimaxCoreNontrivial_holds :
     productAbelianMinimaxCoreNontrivial
 
-/--
-Resolved true: Zaitsev proves that if a group `G = AB` is the product of two abelian minimax
-subgroups, then the derived subgroup of `G` is minimax; the Kourovka Archive records that both parts
-of 4.57 were proved. Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group
-Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems,
-Problem 4.57 (N. F. Sesekin); resolution: D. I. Zaitsev, Products of abelian groups, Algebra and
-Logic 19 (1980), 94-106, Kourovka Archive of Solved Problems, Problem 4.57: Both parts were proved,
-https://doi.org/10.1007/BF01669835.
--/
-public theorem_wanted productAbelianMinimaxDerivedMinimax_holds :
-    productAbelianMinimaxDerivedMinimax
-
 end MathlibExt.GroupTheory.ProductAbelianMinimaxKourovka4Problem57Wanted
