@@ -28,31 +28,23 @@ test functions and for vectors of continuous representations on Fréchet spaces.
 
 ## Expansion
 
-A good expansion has pages for the Schwartz property of the reciprocal infinite products, for the lemma on
-$\delta$ with its support and convergence statements, for the factorization along a flow, for the passage
-to kernels on $G$ in product coordinates, and for the vector form with its seminorm estimates, each citing
-the sources below with locators.
-
-A good expansion also covers these notions of its own statement:
-
-- a definition page for the flow of a complete vector field on a manifold, which the second item uses in Francis's generality.
-
-It also writes out these steps of its own proof:
-
-- the shift of contour across an unbounded region with the decay estimates of the infinite products that it needs (Casselman, §§2, 4 and 5; Francis, Theorem 6 and the rescaling after it), for the Schwartz property of the reciprocal infinite products.
-- the diagonal choice of the coefficients that makes the series converge in each of the countably many seminorms of $V^\infty$ (Casselman, §6), for the vector form.
+The complete-flow definition, the Dirac approximation statement and its rescaling, the two-term factorization with its fixed-support diagonal estimate, and the product-coordinate assembly of kernels are covered. What remains is to prove the Schwartz property of the reciprocal infinite products, including the decay estimates for the unbounded contour shift; to show how those products yield the Dirac approximation; and to give the Fréchet smooth-vector argument with its diagonal seminorm estimates.
 
 ## Depends on
 
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md), for smooth vectors and the integrated action $\pi(f)$ in the vector form
 - [Vector-valued integrals and distributions on Lie groups](../../lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md), for compactly supported distributions and their weak convergence, for the first item
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for one-parameter subgroups and the flows of invariant vector fields, along which the second item is applied
+- [The flow of a complete vector field](flow-of-a-complete-vector-field.md)
 
 ## Proof depends on
 
 - [Fourier transform on the Schwartz space](../../../Analysis/harmonic-analysis/fourier-transform/fourier-transform-clm.md), for the Fourier transform on the Schwartz space of $\mathbb{R}$
 - [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md), for the identification of the transform of the Schwartz function $\psi$ with the continuous integrable reciprocal product $\chi$ whose inverse transform it is, the two sign conventions differing by a reflection under which these functions are even
 - [Lie groups: the exponential map, closed subgroups and maximal compact subgroups](../../lie-and-topological-representations/lie-groups-exponential-map-and-maximal-compact-subgroups.md), for product coordinates of the second kind on a Lie group, $(t_1, \dots, t_d) \mapsto e^{t_1 X_1} \cdots e^{t_d X_d}$, a diffeomorphism near $0$, for the passage to kernels on $G$ with their Jacobian
+- [The Dixmier–Malliavin approximation of the Dirac distribution](dixmier-malliavin-dirac-approximation.md)
+- [Two-term factorization along a complete flow](two-term-factorization-along-a-complete-flow.md)
+- [Assembling one-parameter kernels in Lie group product coordinates](assembling-one-parameter-kernels.md)
 
 ## Sources
 
