@@ -15,6 +15,8 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012, §7.3.1, Proposition 7.14, p. 225, concerns a hybrid upper bound. These exact three-draw calculations check the separate lower bound. -/
 
 open MathlibExt.Probability.TripleSampleSeparation
+open MathlibExt.Probability.MarkovMixing (tvDist)
+open MathlibExt.Probability.FiniteStatisticalDistance (productMass)
 namespace TripleSampleSeparationTest
 
 private def toss (a : ℝ) (b : Bool) := if b then a else 1-a
@@ -32,8 +34,8 @@ example : floorGap (3/7) = 27/49 ∧ floorGap 0 = 0 ∧ floorGap 1 = 1 := by
 
 -- The same lower bound applies to any pair of finite-alphabet probability laws, not just bits.
 example {X : Type} [Fintype X] (p q : X → ℝ) (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
-    (P : ∑ x, p x = 1) (Q : ∑ x, q x = 1) (h : excess p q = 3/7) :
-    27/49 ≤ excess (draws p) (draws q) := by
+    (P : ∑ x, p x = 1) (Q : ∑ x, q x = 1) (h : tvDist p q = 3/7) :
+    27/49 ≤ tvDist (productMass (fun _ : Fin 3 ↦ p)) (productMass (fun _ : Fin 3 ↦ q)) := by
   have H := lower p q hp hq P Q
   rw [h] at H
   have e : Real.sqrt (4-3*(3/7 : ℝ)^2) = 13/7 :=

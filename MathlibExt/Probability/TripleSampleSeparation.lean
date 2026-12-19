@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Fintype.BigOperators
+public import MathlibExt.Probability.FiniteStatisticalDistance
 import Mathlib.Tactic
 
 /-!
@@ -24,6 +25,8 @@ envelope and optimizing Bernoulli laws for three unrestricted observations are p
 @[expose] public section
 namespace MathlibExt.Probability.TripleSampleSeparation
 open Finset
+open MathlibExt.Probability.MarkovMixing (tvDist tvDist_eq_sum_abs_sub_div_two)
+open MathlibExt.Probability.FiniteStatisticalDistance (productMass sum_productMass_eq_one)
 
 /-- **Total positive excess.** On a finite alphabet, sum the positive excess of the second
 table above the first. For probability tables this equals their statistical distance.
@@ -126,9 +129,12 @@ private lemma binary {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
     ↓reduceIte,m,n]; ring_nf at f c ⊢; rw [max_eq_right f,max_eq_left c]; ring
 
 
-/-- **Sharp three-observation lower envelope.** For a single-draw statistical distance $d$ in
-$[0,1]$, this is the least distance after three independent draws. The infimum is attained on
-a binary alphabet, without any assumption that the two one-draw laws are symmetric coins.
+/-- **Sharp three-observation lower envelope.** For a real number $d$, this is
+$d(2+\sqrt{4-3d^2})/3$, where $\sqrt{\cdot}$ is the real square root, which is $0$ for a
+negative argument. For $d$ in $[0,1]$ it is sharp over all pairs of probability laws on finite
+alphabets at one-draw total variation distance $d$: every such pair has three-draw distance at
+least this value (`lower`), and some pair on two symbols has exactly this value (`attainment`).
+It is not the three-draw distance of every such pair.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Lemma 6.3(5)–(7), p. 169, gives data processing and a product upper bound. This exact
@@ -163,10 +169,43 @@ private lemma borders {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) 
   · nlinarith only [h₁,h₂]
   constructor <;> ring_nf at * <;> linarith
 
-/-- **Every pair of finite laws separates by at least the envelope.** Suppose two probability
-tables on one finite alphabet are compared using three independent samples from either table.
-Their statistical distance is at least $d(2+\sqrt{4-3d^2})/3$, where $d$ is their distance
-for one observation. No computational bound is placed on the distinguishing test.
+-- Bridges from the directed excess and the ordered-triple tables to the shared finite APIs
+-- `MarkovMixing.tvDist` (half the `ℓ¹` distance) and `FiniteStatisticalDistance.productMass`.
+private lemma tvDist_eq_excess {X : Type*} [Fintype X] (p q : X → ℝ)
+    (h : ∑ x, p x = ∑ x, q x) : tvDist p q = excess p q := by
+  rw [half_norm p q h, tvDist_eq_sum_abs_sub_div_two]
+  congr 1; exact sum_congr rfl fun x _ ↦ abs_sub_comm _ _
+
+private def triple (X : Type*) : X × X × X ≃ (Fin 3 → X) where
+  toFun x := ![x.1, x.2.1, x.2.2]
+  invFun f := (f 0, f 1, f 2)
+  left_inv _ := rfl
+  right_inv f := by funext i; fin_cases i <;> rfl
+
+private lemma productMass_triple {X : Type*} (p : X → ℝ) (x : X × X × X) :
+    productMass (fun _ : Fin 3 ↦ p) (triple X x) = draws p x := by
+  simp only [productMass, Fin.prod_univ_three]; exact (mul_assoc _ _ _)
+
+private lemma sum_draws {X : Type*} [Fintype X] (p : X → ℝ) (P : ∑ x, p x = 1) :
+    ∑ x, draws p x = 1 := by
+  rw [← sum_productMass_eq_one (p := fun _ : Fin 3 ↦ p) (fun _ ↦ P),
+    ← (triple X).sum_comp]
+  exact sum_congr rfl fun x _ ↦ (productMass_triple p x).symm
+
+private lemma tvDist_productMass {X : Type*} [Fintype X] (p q : X → ℝ) (P : ∑ x, p x = 1)
+    (Q : ∑ x, q x = 1) :
+    tvDist (productMass (fun _ : Fin 3 ↦ p)) (productMass (fun _ : Fin 3 ↦ q)) =
+      excess (draws p) (draws q) := by
+  rw [← tvDist_eq_excess _ _ (by rw [sum_draws p P, sum_draws q Q]),
+    tvDist_eq_sum_abs_sub_div_two, tvDist_eq_sum_abs_sub_div_two, ← (triple X).sum_comp]
+  simp only [productMass_triple]
+
+/-- **Every pair of finite laws separates by at least the envelope.** Let $p$ and $q$ be
+probability laws on a finite alphabet: nonnegative real tables, each summing to $1$. Let $d$ be
+their total variation distance `MarkovMixing.tvDist p q`, half the sum of $|p(x)-q(x)|$. Then the
+total variation distance between the laws of three independent draws from $p$ and from $q$
+(the product tables `FiniteStatisticalDistance.productMass` indexed by `Fin 3`) is at least
+`floorGap d`, that is $d(2+\sqrt{4-3d^2})/3$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Lemma 6.3(5)–(7), p. 169, and §7.3.1, Proposition 7.14, p. 225. The former bounds product
@@ -174,7 +213,9 @@ distance from above; the latter gives computational indistinguishability loss at
 of copies times the initial loss. The statistical lower bound here is separate. -/
 theorem lower {X : Type*} [Fintype X] (p q : X → ℝ) (hp : ∀ x, 0 ≤ p x)
     (hq : ∀ x, 0 ≤ q x) (P : ∑ x, p x = 1) (Q : ∑ x, q x = 1) :
-    floorGap (excess p q) ≤ excess (draws p) (draws q) := by
+    floorGap (tvDist p q) ≤
+      tvDist (productMass (fun _ : Fin 3 ↦ p)) (productMass (fun _ : Fin 3 ↦ q)) := by
+  rw [tvDist_productMass p q P Q, tvDist_eq_excess p q (P.trans Q.symm)]
   obtain ⟨a,b,ha,hab,hb,dist,h⟩ := reduce p q hp hq P Q
   let d := b-a; let t := (a+b)/2; let u := center d
   have h₀ : 0 ≤ d := sub_nonneg.mpr hab
@@ -196,11 +237,13 @@ theorem lower {X : Type*} [Fintype X] (p q : X → ℝ) (hp : ∀ x, 0 ≤ p x)
     change B u d ≤ B t d; dsimp [B]; nlinarith [mul_nonneg (sub_nonneg.mpr (le_of_not_ge hL))
       (sub_nonneg.mpr (le_of_not_ge hR))]
 
-/-- **Binary attainment, including equal and disjoint laws.** For every real $0≤d≤1$ there
-are probability tables on two symbols whose distance is $d$ and whose three-copy distance is
-exactly the lower curve. The optimizing success probabilities can be taken on opposite sides
-of $(4-\sqrt{4-3d^2})/6$ at offsets $d/2$; for intermediate distances their midpoint is not
-one half.
+-- The optimizing success probabilities lie at offsets $d/2$ on either side of
+-- $(4-\sqrt{4-3d^2})/6$; for intermediate distances their midpoint is not one half.
+/-- **Binary attainment, including equal and disjoint laws.** For every real $d$ with
+$0 \le d \le 1$ there are probability laws $p$ and $q$ on `Bool` (nonnegative, each summing to
+$1$) with total variation distance `MarkovMixing.tvDist p q = d` whose three-draw product laws
+(`FiniteStatisticalDistance.productMass` indexed by `Fin 3`) have total variation distance exactly
+`floorGap d`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.3.1, Proposition 7.14, p. 225, proves an upper bound for computational tests on repeated
@@ -208,7 +251,14 @@ independent samples. The optimizing pair for unrestricted statistical distance i
 here. -/
 theorem attainment (d : ℝ) (hd : 0 ≤ d) (hu : d ≤ 1) :
     ∃ p q : Bool → ℝ, (∀ x, 0 ≤ p x) ∧ (∀ x, 0 ≤ q x) ∧ (∑ x, p x) = 1 ∧
-      (∑ x, q x) = 1 ∧ excess p q = d ∧ excess (draws p) (draws q) = floorGap d := by
+      (∑ x, q x) = 1 ∧ tvDist p q = d ∧
+      tvDist (productMass (fun _ : Fin 3 ↦ p)) (productMass (fun _ : Fin 3 ↦ q)) =
+        floorGap d := by
+  suffices H : ∃ p q : Bool → ℝ, (∀ x, 0 ≤ p x) ∧ (∀ x, 0 ≤ q x) ∧ (∑ x, p x) = 1 ∧
+      (∑ x, q x) = 1 ∧ excess p q = d ∧ excess (draws p) (draws q) = floorGap d by
+    obtain ⟨p,q,hp,hq,P,Q,h₁,h₂⟩ := H
+    exact ⟨p,q,hp,hq,P,Q,(tvDist_eq_excess p q (P.trans Q.symm)).trans h₁,
+      (tvDist_productMass p q P Q).trans h₂⟩
   let u := center d; let a := u-d/2; let b := u+d/2
   obtain ⟨lo,half,eqA,eqB⟩ := corner hd hu
   have ha : 0 ≤ a := by dsimp [a,u]; linarith
