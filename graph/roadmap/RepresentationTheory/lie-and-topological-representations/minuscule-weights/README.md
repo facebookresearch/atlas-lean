@@ -21,3 +21,5 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 
 - [Dominant minuscule representatives modulo the root lattice](minuscule-cosets.md)
 - [Nonzero dominant minuscule weights by simple Lie type](minuscule-types.md)
+- [Tensor-product multiplicities for highest-weight modules](highest-weight-tensor-multiplicity.md)
+- [Weight-multiplicity identity for a tensor product](tensor-weight-multiplicity-identity.md)
