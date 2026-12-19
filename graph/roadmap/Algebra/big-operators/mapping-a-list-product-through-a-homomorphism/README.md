@@ -1,6 +1,6 @@
 # Mapping a list product through a homomorphism
 
-For a list in a monoid and any monoid homomorphism f, the product of the list after applying f to every entry equals f of the original product.
+Let $f:M\to N$ be a monoid homomorphism and let $L$ be a list in $M$. Multiplying the images under $f$ of the entries of $L$, in list order, gives $f$ applied to the product of $L$. Each empty product is the identity of its monoid.
 
 ## Idea
 

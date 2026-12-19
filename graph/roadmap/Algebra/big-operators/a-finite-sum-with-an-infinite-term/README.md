@@ -1,6 +1,6 @@
 # A finite sum with an infinite term
 
-In a commutative additive monoid with a top element adjoined as an absorbing summand, the sum of a finite indexed family is top exactly when some summand is top.
+Let $M$ be a commutative additive monoid. Adjoin a new element $\top$ to $M$ that absorbs addition. For a finite index set $S$ and a family $f$ with values in this enlarged type, $\sum_{i\in S}f(i)=\top$ if and only if $f(i)=\top$ for at least one $i\in S$.
 
 ## Idea
 

@@ -1,10 +1,10 @@
 # Averages over finite sets
 
-For a finite set S and values f(i) in a commutative additive monoid with a module structure over the nonnegative rationals, the average over S is the sum of f on S scaled by the reciprocal of |S| in the nonnegative rationals. The empty average is zero.
+Let $S$ be a finite index set and let $f$ have values in a commutative additive monoid that is a module over the nonnegative rationals. Write $|S|$ for the number of indices. The average on $S$ is the scalar multiple $|S|^{-1}\mathbin{\cdot}\sum_{i\in S}f(i)$, with the reciprocal taken in the nonnegative rationals, where $0^{-1}=0$.
 
 ## Idea
 
-The weights are uniform: each index gets the same fraction of the total.
+Each index has weight $1/|S|$, not an equal share of the resulting sum. When $S$ is empty, the same formula gives zero because $0^{-1}=0$ in the nonnegative rationals.
 
 ## Statements
 

@@ -1,10 +1,10 @@
 # Products over a finite family of fibers
 
-Let S be finite and let T(a) be a finite set for each a. For a commutative-monoid-valued function of the dependent pair (a,b), the product over pairs with a in S and b in T(a) equals the product over a in S of the products over b in T(a).
+Let $S$ be a finite set, and for each $a\in S$ let $T(a)$ be a finite set. Let $f$ take each pair $(a,b)$ with $b\in T(a)$ to a commutative monoid. The product of $f(a,b)$ over all these pairs equals $\prod_{a\in S}\bigl(\prod_{b\in T(a)}f(a,b)\bigr)$.
 
 ## Idea
 
-The outer index partitions the pairs into disjoint fibers. Commutativity permits evaluating each fiber first.
+The outer index partitions the pairs into disjoint fibers. Commutativity permits evaluating each fiber first. The reindexing lemmas below handle a related step: replacing the index set by an equivalent description without changing the product.
 
 ## Statements
 

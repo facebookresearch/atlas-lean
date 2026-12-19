@@ -1,6 +1,6 @@
 # Products of commuting entries of a multiset
 
-Given a multiset of elements of a monoid whose distinct occurring elements commute pairwise, its noncommutative product is their product with multiplicities, starting at the identity.
+Let $s$ be a finite multiset of elements of a monoid, so the multiplicity of each element is recorded but not the order. Suppose $ab=ba$ whenever $a$ and $b$ are distinct elements occurring in $s$. Its noncommutative product multiplies the entries with their multiplicities, using the identity for the empty multiset.
 
 ## Idea
 
