@@ -17,3 +17,6 @@ Extends the three-dimensional contact and Reeb pages in [Weinstein conjecture](.
 - [Symplectization and contact-type hypersurfaces](symplectization-and-contact-type-hypersurfaces.md)
 - [Liouville domains and Weinstein domains](liouville-domains-and-weinstein-domains.md)
 - [Weinstein handle attachment and symplectic handlebody structure](weinstein-handle-attachment-and-structure-theorem.md)
+- [Signed index formula for a characteristic foliation](signed-index-formula-for-characteristic-foliations.md)
+- [Vanishing Thurston–Bennequin number for a single boundary sign](vanishing-thurston-bennequin-number-for-a-single-boundary-sign.md)
+- [Giroux–Fuchs cancellation of a same-sign elliptic–hyperbolic pair](giroux-fuchs-characteristic-foliation-cancellation.md)
