@@ -786,21 +786,25 @@ private def census (R Y : List (List ℕ)) : Prop :=
 private lemma countBranch : census branch (branch.map shape) := by
   rw [sizes.2, allShapes]; exact certificates
 
+-- Remarks not stated by any declaration here: equivalently, the ambiguity replaces opposite
+-- pairs by other opposite pairs; changing the generator of the cyclic group multiplies all
+-- branch residues by one common unit and permutes the signature characters accordingly.
 /--
-**When do degree-thirteen cyclic covers have the same signature?** Let $A$ be a multiset of
-$N\ge3$ nonzero residues modulo thirteen whose sum is zero. For $1\le n\le12$ put
+**When do degree-thirteen cyclic covers have the same signature?** For a multiset $A$ of
+nonzero residues modulo thirteen and $1\le n\le12$ put
 $s_A(n)=-1+\frac1{13}\sum_{a\in A}[-na]_{13}$, where $[v]_{13}$ is the least nonnegative
-residue. For two such multisets of equal cardinality the signatures are equal at every $n$
-exactly when
-$$\#_A(r)-\#_A(-r)=\#_B(r)-\#_B(-r)\qquad(1\le r\le6).$$
-Equivalently, the ambiguity consists of replacing opposite pairs by other opposite pairs.
-Changing the generator of the cyclic group multiplies all branch residues by one common unit
-and permutes the signature characters accordingly.
+residue of $v$, and let $\#_A(r)$ be the multiplicity of $r$ in $A$. For any two such
+multisets $A$ and $B$ of equal cardinality, with no condition on their size or sum,
+$s_A(n)=s_B(n)$ for every $n$ exactly when
 
-For $N=6$, there are 952 branch multisets and 86 classes modulo common multiplication by a
-unit. They give 42 signature classes: 34 come from one branch class each, seven from six
-each, and one from ten. The last is the constant signature $s_A(n)=2$. These counts concern
-branch data, not isomorphism classes of the underlying curves.
+$$\#_A(r)-\#_A(-r)=\#_B(r)-\#_B(-r)\qquad(1\le r\le6).$$
+
+There are 952 multisets of six nonzero residues with sum zero, in 86 classes under
+multiplying every residue by a common unit $u$. Grouping the classes by the
+lexicographically least of the vectors $(s_{uA}(1),\dots,s_{uA}(12))$ over the units $u$
+gives 42 groups: 34 of one class, seven of six classes and one of ten classes, the last
+with least vector the constant $2$. These counts concern branch data, not isomorphism
+classes of the underlying curves.
 
 Source: Rachel Pries, [The Torelli locus and Newton polygons](https://swc-math.github.io/aws/2024/2024PriesNotes.pdf#page=61), §§7.2.2–7.3, Lemma 7.2.5, equation (7.5), p. 61, and Remark 7.3.2, p. 62. The opposite-pair criterion at thirteen and six-branch census are derived here.
 -/
