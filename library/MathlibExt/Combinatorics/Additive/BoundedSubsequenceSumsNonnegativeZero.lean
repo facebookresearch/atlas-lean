@@ -33,7 +33,7 @@ namespace MetaMathlibExt
 
 /-- **Lower bound for bounded subsequence sums of a nonnegative sequence containing zero.** Let
 $m \ge 1$, let $t_0, \dots, t_m$ be positive integers, let $h = t_0 + \dots + t_m$, and let
-$\alpha, \beta$ be natural numbers with $1 \le \alpha$, $\beta \le h - 1$ and
+$\alpha, \beta$ be natural numbers with $\beta \le h - 1$ and
 $\alpha + \beta \le h$. Put $\bar r = (h - \alpha - \beta + t_0, t_1, \dots, t_m)$. For integers
 $0 < b_1 < \dots < b_m$, let $\mathcal{A}$ be the sequence in which $0$ occurs $t_0$ times and
 $b_i$ occurs $t_i$ times. Then $|\Sigma^{\beta}_{\alpha}(\mathcal{A})| \ge L(\bar r, h - \beta)$
@@ -42,10 +42,11 @@ is the set of sums of subsequences of $\mathcal{A}$ with at least $\alpha$ and a
 terms, and $L$ is the Yang–Chen bound.
 
 Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 14 (`integers-2024-A116-thm-14`). -/
+(2024), Article A116, Theorem 14 (`integers-2024-A116-thm-14`),
+stated there with $\alpha \ge 1$; the general case is derived here. -/
 public theorem card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 ≤ m)
     (t : Fin (m + 1) → ℕ) (ht : ∀ i, 0 < t i) (h : ℕ) (hh : h = ∑ i, t i) (α β : ℕ)
-    (hα : 1 ≤ α) (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
+    (hβ : β + 1 ≤ h) (hαβ : α + β ≤ h) :
     (∀ b : Fin m → ℤ, StrictMono b → (∀ i, 0 < b i) →
       yangChenBound (Fin.cons (h - α - β + t 0) (Fin.tail t) : Fin (m + 1) → ℕ) (h - β) ≤
         (boundedSubsequenceSums α β
@@ -69,7 +70,7 @@ public theorem card_boundedSubsequenceSums_ge_of_nonneg_zero {m : ℕ} (hm : 1 �
       boundedSubsequenceSums α β (repetitionSequence (Fin.cons 0 b) t) =
         generalizedHFoldSumset (Fin.cons 0 b) r (h - β) :=
     boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem b hb.injective
-      (fun i => (hpos i).ne') t ht h hh α β hα hβ hαβ
+      (fun i => (hpos i).ne') t h hh α β hβ hαβ
   obtain ⟨hlower, heq⟩ :=
     yangChen_card_generalizedHFoldSumset_ge_and_eq_indices r hr (h - β) (by omega) hcap
   constructor

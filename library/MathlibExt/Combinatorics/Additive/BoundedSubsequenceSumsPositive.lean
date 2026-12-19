@@ -54,16 +54,16 @@ public theorem card_boundedSubsequenceSums_ge_of_pos {k : ℕ} (hk : 2 ≤ k)
   have hcap : h - β ≤ ∑ i, r i := by
     simp only [r, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, ← hh]
     omega
-  have hrewrite (b : Fin k → ℤ) (hb : StrictMono b) (hbpos : ∀ i, 0 < b i) :
+  have hrewrite (b : Fin k → ℤ) (hb : StrictMono b) :
       boundedSubsequenceSums α β (repetitionSequence b t) =
         generalizedHFoldSumset (Fin.cons 0 b) r (h - β) :=
     boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_not_mem b hb.injective
-      (fun i => (hbpos i).ne') t ht h hh α β hα hαβ
+      t h hh α β hα hαβ
   obtain ⟨hlower, a, ha, heq⟩ :=
     yangChen_card_generalizedHFoldSumset_ge r hr (h - β) (by omega) hcap
   constructor
   · intro b hb hbpos
-    rw [hrewrite b hb hbpos]
+    rw [hrewrite b hb]
     exact hlower _ (Fin.strictMono_cons.2 ⟨hbpos, hb⟩)
   · let b (i : Fin k) : ℤ := a i.succ - a 0
     have hb : StrictMono b := fun _ _ hij => sub_lt_sub_right (ha (Fin.succ_lt_succ_iff.2 hij)) _
@@ -73,7 +73,7 @@ public theorem card_boundedSubsequenceSums_ge_of_pos {k : ℕ} (hk : 2 ≤ k)
       refine Fin.cases ?_ (fun j => rfl) i
       simp
     refine ⟨b, hb, hbpos, ?_⟩
-    rw [hrewrite b hb hbpos, hshift, card_generalizedHFoldSumset_sub_const]
+    rw [hrewrite b hb, hshift, card_generalizedHFoldSumset_sub_const]
     exact heq
 
 end MetaMathlibExt
