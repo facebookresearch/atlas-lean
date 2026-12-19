@@ -21,3 +21,6 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [Zigzag consistency of a dimer model](zigzag-consistency-of-a-dimer-model.md)
+- [Zigzag consistency implies Jacobi cancellation](zigzag-consistency-implies-jacobi-cancellation.md)
+- [Face-product criterion for a graded gentle category](graded-gentle-face-product-criterion.md)
