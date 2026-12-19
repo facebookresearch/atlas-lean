@@ -1,4 +1,21 @@
 /-
+Copyright (c) 2026 Codex and Boris Alexeev. Released under the Apache 2.0 license
+(https://www.apache.org/licenses/LICENSE-2.0), as stated in the header of
+`src/latest/ErdosProblems/Erdos211.lean` in plby/lean-proofs (commit f5b3589b536939182bca10e40366452cb6ddc0ec),
+from which this file is taken with the changes listed below.
+Authors: Codex, Boris Alexeev
+-/
+
+/-
+Original license (from the source file): Apache 2.0. Note: This file has been modified.
+Taken from `src/latest/ErdosProblems/Erdos211.lean` (plby/lean-proofs, commit f5b3589b536939182bca10e40366452cb6ddc0ec).
+Changes: the `module` header and `public import`s, the namespace `MathlibExt.Geometry`, and the import of
+`MathlibExt.Geometry.SzemerediTrotter` in place of the upstream `Util.IncidenceGeometry.SzemerediTrotter`
+(this file's `SzemerediTrotter` adapter wraps its statement). The statements of `connectingLines` and
+`connectingLinesAtLeastLinearInKN` are written for this repository.
+-/
+
+/-
 Copyright (c) Meta Platforms, Inc. and affiliates.
 All rights reserved.
 
@@ -28,8 +45,8 @@ import Std.Tactic.BVDecide.Normalize.Prop
 Erdős Problem 211: let `1 ≤ k < n`. Given `n` points in `ℝ²` with at most `n - k` on any line,
 there are `≫ k n` lines containing at least two of the points (Beck; Szemerédi and Trotter).
 
-The proof here follows the structure of the formalization of Erdős Problem 211 in
-https://github.com/plby/lean-proofs (`ErdosProblems/Erdos211.lean`, Boris Alexeev and contributors):
+The proof is taken, with the changes listed in the header, from the formalization of Erdős Problem 211
+in https://github.com/plby/lean-proofs (`ErdosProblems/Erdos211.lean`, by Codex and Boris Alexeev):
 a two-term rich-line estimate from the Szemerédi–Trotter theorem
 `MathlibExt.Geometry.SzemerediTrotter.szemerediTrotter`, integrated into Beck's two-extremes
 dichotomy, and a collision count among lines joining a large collinear subset to outside points.
@@ -592,9 +609,9 @@ lemma richLine_square_mass_bound
         field_simp
   simpa [H] using hmass.trans (add_le_add hbase htail)
 
-/-- Beck's many-lines alternative: if every determined line is below the
-`n / R` scale, a fixed positive proportion of the ordered pairs lies on
-lines of richness below `R`. -/
+/-- Beck's many-lines alternative. Assume `B ≥ 0` is a constant for the two-term rich-line
+bound `hrich`, `2 ≤ R`, `2 ≤ #P`, `48 B ≤ R`, and `R * richness P ℓ < #P` for every determined
+line `ℓ`. Then `#P² ≤ 8 R² · #(determinedLines P)`. -/
 lemma square_le_eight_mul_lines_of_bounded_richness
     {B : ℝ} (hB : 0 ≤ B)
     (hrich : ∀ (P : Finset Point) (t : ℕ), 2 ≤ t →
@@ -722,7 +739,7 @@ lemma square_le_eight_mul_lines_of_bounded_richness
 /-- Lines joining a fixed determined line to an outside set: every failure of
 injectivity is charged to an ordered pair of distinct outside points. -/
 lemma cross_pairs_le_lines_add_offDiag
-    (P : Finset Point) (ℓ : Line) (_hℓ : ℓ ∈ determinedLines P)
+    (P : Finset Point) (ℓ : Line)
     (S : Finset Point) (hSP : S ⊆ P)
     (hSout : ∀ p ∈ S, p ∉ (ℓ.1 : Set Point)) :
     richness P ℓ * S.card ≤ (determinedLines P).card + S.offDiag.card := by
@@ -892,7 +909,7 @@ lemma kn_le_eight_mul_R_sq_lines_of_large_line
   have hSout : ∀ p ∈ S, p ∉ (line.1 : Set Point) := by
     intro p hp
     exact (Finset.mem_filter.mp (hSQ hp)).2
-  have hcross := cross_pairs_le_lines_add_offDiag P line hline S hSP hSout
+  have hcross := cross_pairs_le_lines_add_offDiag P line S hSP hSout
   have hs1 : 1 ≤ s := by
     dsimp [s]
     have : 1 ≤ m / 2 := (Nat.le_div_iff_mul_le (by omega)).2 (by omega)
