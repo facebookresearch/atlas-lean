@@ -12,19 +12,24 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic
 
-/-! # Financing a stable bottleneck standard -/
+/-! # Financing a stable bottleneck standard
+
+Every member of a team chooses an effort, and the team's common reliability is the
+smallest individual effort. At a common effort $0 \le z \le 1$ the team succeeds with
+probability $z(2-z)$. A unilateral reduction from a common standard sets the bottleneck. Upward
+deviations can be ignored: a member who raises only its own effort leaves the
+bottleneck where it is and just pays more. Stability of a common standard is therefore
+tested against individual reductions and against joint resets of the common effort. -/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.BottleneckBonusEqualization
 open Finset
 
-/-- **Net payoff from setting the team's bottleneck effort.** At a common effort
-$z$ every member faces success probability $z(2-z)$, the probability of at least
-one success in two independent trials of reliability $z$. The common reliability
-is the smallest individual effort. Member $i$ has monetary stake $v_i$ in success
-and pays $c_i$ per unit of its own effort. A unilateral reduction from a common
-standard sets the bottleneck; unilateral increases cannot help any other member
-still at that standard.
+/-- **Net payoff at a common effort.** For all real $v, c, z$,
+$\mathrm{net}(v,c,z) = v\,z(2-z) - c\,z$. For $0 \le z \le 1$, $z(2-z) = 1-(1-z)^2$
+is the probability that at least one of two independent trials of reliability $z$
+succeeds, so this is the expected payoff, at common effort $z$, of a member with stake
+$v$ in success who pays $c$ per unit of effort.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, compares allocations
@@ -41,13 +46,19 @@ private theorem peak (v c : ℝ) (vc : c < v) (cp : 0 < c) :
   intro x; dsimp [net]; rw [← eq]; ring
 
 /-- **The largest existing stake per cost fixes the cheapest stable bonus pool.**
-Suppose each positive unit cost is strictly below its member's existing success
-stake. Add only nonnegative success bonuses. A common effort from zero to one must
-resist every individual reduction and every common reset that increases aggregate
-payoff. This holds exactly when all supplemented stakes per cost are the same
-number $g$ and effort is $1-1/(2g)$. If $k$ has the largest original ratio $R$,
-the minimum total supplement is $R$ times total cost minus total original stake;
-the memberwise supplements achieving that minimum are unique.
+Let $I$ be a finite set of members, with real stakes $v_i$ and unit costs $c_i$
+satisfying $0 < c_i < v_i$ for every $i$. Let $k$ be a member with the largest ratio
+$R = v_k/c_k$, so $v_i/c_i \le R$ for every $i$; put $C = \sum_i c_i$ and
+$V = \sum_i v_i$. Call bonuses $b_i$ and a common effort $s$ *stable* if every
+$b_i \ge 0$, $0 \le s \le 1$, for every member $i$ and every $0 \le x \le s$,
+$\mathrm{net}(v_i+b_i, c_i, x) \le \mathrm{net}(v_i+b_i, c_i, s)$, and no common
+effort $0 \le x \le 1$ gives a larger total $\sum_i \mathrm{net}(v_i+b_i, c_i, x)$
+than $s$ does. Then:
+* $(b, s)$ is stable if and only if there is $g \ge R$ with $b_i = g\,c_i - v_i$ for
+  every $i$ and $s = 1 - 1/(2g)$;
+* the bonuses $b_i = R\,c_i - v_i$ with effort $1 - 1/(2R)$ are stable;
+* every stable $(b, s)$ has $\sum_i b_i \ge R\,C - V$, with equality if and only if
+  $b_i = R\,c_i - v_i$ for every $i$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, supplies the group
