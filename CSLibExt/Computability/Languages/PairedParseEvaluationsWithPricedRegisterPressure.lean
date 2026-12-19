@@ -61,22 +61,22 @@ the child visited second receives one extra occupied cell. Follow the specified 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies child order. The retained load reading is local. Defined here. -/
+supplies the left-to-right order of children in parse trees. The retained load reading is
+local. Defined here. -/
 def load : (t : Parse) → Menu t → ℕ → Site t → ℕ
   | .tip _, _, x, _ => x
   | .fork _ _ _ _, (b,l,_), x, .inl p => load _ l (if b then x+1 else x) p
   | .fork _ _ _ _, (b,_,r), x, .inr p => load _ r (if b then x else x+1) p
 
 /-- **The bill charges each visited leaf at its actual load and each fork once.**
-For a fixed priced parse, a paired schedule and a natural incoming load, add each terminal's
-specified bill at the first schedule's load and the price of the chosen child ordering.
-The companion's additional retention is complementary along each path, so a charge for it
-can be included in the leaf tariff when the total incoming load of the pair is fixed.
+For a fixed priced parse, a schedule and a natural incoming load, add each terminal's
+specified bill at the schedule's load and the price of the chosen child ordering.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies parse evaluation. The combined price is local. Defined here. -/
+supplies full binary parse trees (Chomsky normal form). The combined price is local.
+Defined here. -/
 def bill : (t : Parse) → Menu t → ℕ → ℤ
   | .tip a, _, x => a x
   | .fork u _ _ _, (false,l,r), x => bill _ l x + bill _ r (x+1) + u
@@ -90,7 +90,7 @@ A terminal pays its supplied integer tariff. Fees and tariffs need not be nonneg
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies binary choices. The minimum bill function is local. Defined here. -/
+supplies the binary branching of parse trees. The minimum bill function is local. Defined here. -/
 def value : Parse → ℕ → ℤ
   | .tip f,x => f x
   | .fork u v l r,x => min (value l x+value r (x+1)+u) (value l (x+1)+value r x+v)
@@ -144,15 +144,16 @@ private theorem ordered (t : Parse) (p : Site t) : Monotone (fun x => load t (pl
           simp only [plan,hx,hy,↓reduceIte,load,Bool.false_eq_true] <;> apply ir a <;> omega
 
 /-- **One load-ordered family of schedules attains every minimum simultaneously.**
-Given any finite priced parse, one can choose a minimizing paired schedule for every natural
-incoming load. At each named leaf the actual first-schedule load is nondecreasing across
+Given any finite priced parse, one can choose a minimizing schedule for every natural
+incoming load. At each named leaf the actual load is nondecreasing across
 this entire family, even if an optimal fork must switch which child is deferred. The claimed
 bill is no greater than that of any competing order at the same load. Convexity is not needed.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies parse schedules. The common monotone realization is local. Proved here. -/
+supplies full binary parse trees (Chomsky normal form). The common monotone realization is
+local. Proved here. -/
 theorem coupled (t : Parse) : ∃ m : ℕ → Menu t,
     (∀ x, bill t (m x) x = value t x) ∧ (∀ x p, value t x ≤ bill t p x) ∧
       ∀ a, Monotone (fun x => load t (m x) x a) := ⟨plan t,attains t,fun x p => least t p x,
