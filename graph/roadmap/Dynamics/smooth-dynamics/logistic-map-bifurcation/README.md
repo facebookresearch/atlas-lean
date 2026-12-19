@@ -22,7 +22,12 @@ Linearize an ODE at an equilibrium by $\dot h=DF(p)h$. Negative real parts of al
 
 Let $x_{n+1}=f_r(x_n)=rx_n(1-x_n)$ with $0\le x_0\le1$ and $0\le r\le4$. Since $0\le x(1-x)\le1/4$, every iterate stays in the interval. Factor the fixed-point equation as $x(r-1-rx)=0$. Zero is fixed; the distinct positive branch exists exactly for $r>1$ and is $p_r=1-1/r$. Substitution into $f_r'(x)=r(1-2x)$ gives $f_r'(p_r)=2-r$.
 
+- [Logistic Map](logistic-map.md)
 - [Fixed points and multipliers of the logistic map](fixed-points.md)
+- [Geometric decay of logistic iterates below parameter one](geometric-decay-below-one.md)
+- [One-step error at the positive logistic fixed point](one-step-error-at-the-positive-fixed-point.md)
+- [Two-step error at the positive logistic fixed point](two-step-error-at-the-positive-fixed-point.md)
+- [Limits of logistic iterates for $1<r\le 3$](limits-above-one-through-three.md)
 
 **At $r=2.8=14/5$**, $p_r=9/14$ and its multiplier is $-4/5$. Sufficiently near iterates alternate sides and converge (unless they land on the point). In a cobweb diagram, move vertically from $y=x$ to $y=f_r(x)$, then horizontally back to $y=x$. The cobweb suggests the alternating approach; the slope bound proves local convergence.
 
@@ -42,7 +47,7 @@ $$
 f_4(h(\theta))=4\sin^2(\pi\theta)\cos^2(\pi\theta)=\sin^2(2\pi\theta)=h(D\theta).
 $$
 
-Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from doubling to the logistic map**, not a conjugacy: $h(\theta)=h(-\theta)$. Interior values have two preimages; zero and one have one each on the circle. Compare the [full tent and quadratic at four](../../low-dimensional-dynamics/finite-branch-interval-models/tent-and-quadratic-at-four.md): its $H(t)=\sin^2(\pi t/2)$ on the **interval** is injective and conjugates the tent map, not circle doubling. See also Weisstein, [“Logistic Map, $r=4$,” equations (4), (7)–(18)](https://mathworld.wolfram.com/LogisticMapR=4.html). In the [interval representative for doubling](../../low-dimensional-dynamics/maps-to-doubling-map.md), identify the endpoints to recover the circle; continuity here refers to the circle topology.
+Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from doubling to the logistic map**, not a conjugacy: $h(\theta)=h(-\theta)$. Interior values have two preimages; zero and one have one each on the circle. Compare the [full tent and quadratic at four](../../low-dimensional-dynamics/finite-branch-interval-models/tent-and-quadratic-at-four.md): its $H(t)=\sin^2(\pi t/2)$ on the **interval** is injective and conjugates the tent map, not circle doubling. See also Weisstein, [“Logistic Map, $r=4$,” equations (4), (7)–(18)](https://mathworld.wolfram.com/LogisticMapR=4.html). In the [interval representative for doubling](../../low-dimensional-dynamics/ulam-method-and-doubling-map/maps-to-doubling-map.md), identify the endpoints to recover the circle; continuity here refers to the circle topology.
 
 1. **Open sets spread.** If $U\subset[0,1]$ is nonempty and relatively open, $h^{-1}(U)$ contains an open arc of positive length. Some power of two times its length is strictly greater than one full turn. Its image under that power of $D$ covers the circle, so $f_4^n(U)=[0,1]$. In particular it meets any nonempty open $V$.
 2. **Periodic points recur densely.** Angles $k/(2^m-1)$ for $m\ge1$ return after $m$ doublings, not necessarily for the first time. Their mesh tends to zero. Every $h^{-1}(U)$ therefore contains one, and its image is a periodic point of $f_4$ in $U$.
@@ -52,4 +57,8 @@ Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from 
 
 **Hand in:** the two multipliers at the positive fixed point, the two-step multiplier of the alternating pair, the commuting identity at four, and one exceptional orbit. Mark which conclusions come from algebra and which ones your plot merely illustrates. These are claims about deterministic maps, not evidence that a measured population follows the recurrence.
 
-- [Logistic Map](logistic-map.md)
+## Period three in the logistic family
+
+- [An explicit logistic three-cycle at four](an-explicit-logistic-three-cycle-at-four.md)
+- [First three-cycle of the logistic family](first-three-cycle-of-the-logistic-family.md)
+- [All least periods from the logistic three-cycle threshold](all-least-periods-above-the-logistic-threshold.md)

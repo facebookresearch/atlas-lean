@@ -91,7 +91,7 @@
 
 ## The total augmentation filtration of a Koszul tensor product
 
-- [Tensor Submodule mono](tensor-submodule-mono.md)
+- [Monotonicity of submodule image under a semilinear map](tensor-submodule-mono.md)
 - [Tensor Submodule bot left](tensor-submodule-bot-left.md)
 - [Tensor Submodule bot right](tensor-submodule-bot-right.md)
 - [Tensor Filtration](tensor-filtration.md)

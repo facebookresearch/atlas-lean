@@ -19,7 +19,7 @@ A full-support Borel probability $\mu$ on a topological space $X$ gives positive
 
 ## Proof depends on
 
-- [Birkhoff's pointwise theorem for an ergodic probability](../../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md) applied to an indicator.
+- [Birkhoff's pointwise theorem for an ergodic probability](../../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md) applied to an indicator.
 - [Density tested on nonempty basis elements](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md) applies to each orbit tail.
 
 ## Sources
