@@ -11,7 +11,7 @@ Here $n$ runs through the positive integers.
 
 ## Depends on
 
-- [Real logarithm](../../elementary-transcendental-functions/real-logarithm/log.md): the exponent uses the real logarithm of a positive integer.
+- [Real logarithm](../../elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the exponent uses the real logarithm of a positive integer.
 
 ## Proof depends on
 

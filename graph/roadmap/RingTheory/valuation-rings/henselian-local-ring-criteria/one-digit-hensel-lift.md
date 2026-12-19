@@ -10,7 +10,7 @@ The quotient on the right belongs to $\mathbb Z_p$. The congruence determines th
 
 ## Depends on
 
-- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
+- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 - [Prime number](../../../NumberTheory/primes-primality/prime-number.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
@@ -19,7 +19,7 @@ The quotient on the right belongs to $\mathbb Z_p$. The congruence determines th
 ## Proof depends on
 
 - [First-order Taylor expansion of a polynomial](../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/exists-unique-taylor-remainder.md)
-- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
+- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 
 ## Expansion

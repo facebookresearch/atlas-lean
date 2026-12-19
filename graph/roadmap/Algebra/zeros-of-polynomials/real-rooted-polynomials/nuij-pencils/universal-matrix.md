@@ -23,8 +23,8 @@ For these parameters one can take $A$ with every diagonal entry equal to $\alpha
 ## Depends on
 
 - [A single polynomial test for a Nuij sequence](single-polynomial-test.md), for the derivative pencil and the meaning of a Nuij sequence.
-- [Characteristic polynomial of an operator](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) and [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the monic polynomial in $z$ represented by the determinant.
-- [Symmetric Toeplitz matrix](../../../../LinearAlgebra/special-matrices/toeplitz-matrices/is-symmetric-toeplitz-matrix.md), here with the extra requirement that all off-diagonal entries share a single value, not merely that each diagonal is constant.
+- [Characteristic polynomial of an operator](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) and [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the monic polynomial in $z$ represented by the determinant.
+- [Symmetric Toeplitz matrix](../../../../LinearAlgebra/special-matrices/toeplitz-block-and-offset-diagonal-means-sample-correlation/toeplitz-matrices/is-symmetric-toeplitz-matrix.md), here with the extra requirement that all off-diagonal entries share a single value, not merely that each diagonal is constant.
 - Kurdyka–Paunescu, Definition 1.3 and (1.3) (v1, p. 2), with the negative-root diagonal convention of §3 (p. 6).
 
 ## Proof depends on
