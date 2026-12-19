@@ -18,7 +18,7 @@ where $C(n,p)$ is independent of $f$ and $\mu$.
 
 - [Weak type one for centered Radon maximal averages](weak-type-one-for-centered-radon-maximal-averages.md)
 - [Layer-cake formula for powers](../../../integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
-- [Tonelli's theorem for iterated integrals](../../../integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Tonelli's theorem for iterated integrals](../../../integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Expansion
 
