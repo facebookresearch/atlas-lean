@@ -150,7 +150,7 @@ private theorem proper {n : ℕ} [NeZero n] (hn : 1 < n) (odd : Odd n) (composit
 /-- **At most half the units pass the Euler–Jacobi test at an odd composite.**
 Let $n>1$ be odd and composite. Twice the number of invertible residue classes passing the
 trial is at most the number of units. Thus a uniform unit detects compositeness with probability
-at least one half; nonunit bases are rejected by the initial gcd check.
+at least one half.
 
 Source: Arora and Barak, 8 January 2007 draft, §7.2.1, p. 118,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the source's half-unit bound. The
@@ -175,11 +175,12 @@ theorem twice_passing_le {n : ℕ} [NeZero n] (hn : 1 < n) (odd : Odd n) (hnp : 
 /-- **Independent uniform bases miss an odd composite with probability at most two to minus k.**
 For odd composite $n>1$, draw $k$ bases uniformly and independently from the full interval
 $1,\ldots,n-1$, not just from the units. The number of ordered sequences on which every base
-passes, multiplied by $2^k$, is at most $(n-1)^k$. With zero trials there is one empty sequence.
+passes, multiplied by $2^k$, is at most $(n-1)^k$.
 
 Source: Arora and Barak, 8 January 2007 draft, §7.2.1, p. 118,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source samples from the full interval
-and notes that repetition amplifies detection. This counts sequences, including nonunits. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>, for the one-trial bound, sampling from the
+full interval and the remark that repetition amplifies detection. The $k$-trial bound, a count of
+sequences in $\{1,\ldots,n-1\}^k$ including nonunits, is derived here. -/
 theorem repeated_bound {n : ℕ} (hn : 1 < n) (odd : Odd n) (hnp : ¬n.Prime) (k : ℕ) :
     let passing := (Ico 1 n).filter (fun a ↦ accepts n a)
     2 ^ k * Fintype.card (Fin k → ↥passing) ≤ (n - 1) ^ k := by
