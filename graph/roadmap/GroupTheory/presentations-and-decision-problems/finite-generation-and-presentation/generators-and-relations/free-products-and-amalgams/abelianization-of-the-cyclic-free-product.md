@@ -2,7 +2,9 @@
 
 Let $m,n>1$ be integers. The abelianization of $(\mathbb Z/m)\ast(\mathbb Z/n)$ is isomorphic to $(\mathbb Z/m)\times(\mathbb Z/n)$ and has order $mn$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Free product of monoids and groups](../../../../free-groups/free-products/free-product.md)
 - [Cyclic group](../../../../group-basics/cyclic-groups/cyclic-group.md)
@@ -11,7 +13,7 @@ Let $m,n>1$ be integers. The abelianization of $(\mathbb Z/m)\ast(\mathbb Z/n)$ 
 - [Isomorphism of groups](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Number of elements of a type, with ∞ for infinite types](../../../../../SetTheory/finite-sets/group-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
 
