@@ -19,11 +19,19 @@ namespace MathlibExt.Complexity
 open Finset
 
 /-- **A downward shift from fixing a monotone block is limited by its nonempty probability.**
-After averaging the outside bits, suppose $F(S)\in[0,1]$ increases with the set of true
-bits in a finite block. Independently, bit $i$ is true with probability $p_i\in[0,1]$.
-Fixing the block cannot reduce acceptance by more than $1-\prod_i(1-p_i)$. Any absolute
-shift larger than this must be upward, and setting all bits true does at least as well.
-The downward bound is exact for the event that the block contains a true bit.
+Let $I$ be a finite block of bits and let bit $i$ be true with probability $p_i\in[0,1]$,
+independently; endpoint biases $0$ and $1$ are allowed. A set $S\subseteq I$ of true bits then
+has probability $w(S)=\prod_{i\in S}p_i\prod_{i\notin S}(1-p_i)$. Let $F(S)\in[0,1]$ be
+monotone in $S$, let $\mu=\sum_S w(S)F(S)$ be its unconditional mean under this product law,
+and let $d=1-\prod_i(1-p_i)$. Then:
+* $\mu-F(S)\le d$ for every $S$;
+* for every $S$ with $|F(S)-\mu|>d$, $|F(S)-\mu|\le F(I)-\mu$;
+* $d\le\sum_i p_i$ (the union bound);
+* the indicator of a nonempty set has mean exactly $d$, so forcing the block all false attains
+  the downward bound for that indicator.
+
+Here $F(S)$ is the value with the block forced to $S$, not a conditional mean: the statements
+hold even for an $S$ of probability zero, where conditioning on $S$ is undefined.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.40, pp. 322–323, which asks for an all-true restriction
