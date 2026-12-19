@@ -21,7 +21,10 @@ The source also characterizes which convex functions arise as $f_\phi$ for its a
 
 ## Expansion
 
+
 Optimize $\gamma(z)$ cell by cell: on a cell with $\pi(z)>0$ the conditional risk is $\pi(z)\inf_\alpha(\phi(\alpha)\mu(z)/\pi(z)+\phi(-\alpha))=-\pi(z)f_\phi(\mu(z)/\pi(z))$, and on a cell with $\pi(z)=0$ it is $\mu(z)\inf_\alpha\phi(\alpha)$; this gives the identity. Substituting $\alpha\to-\alpha$ gives the symmetry, and finiteness of $\phi$ gives finiteness and continuity of $f_\phi$ on $[0,\infty)$. For universal equivalence, compare orderings on two-cell quantizers and use positive homogeneity of the perspective to identify the functions up to affine terms.
+
+The [hinge and zero-one generators](hinge-and-zero-one-divergence-generators.md) illustrate equivalence by positive rescaling. The hinge generator has an explicit [reflected convex conjugate](hinge-divergence-reflected-conjugate.md) and is also realized by a [nonconvex margin loss](nonconvex-loss-with-hinge-divergence.md). These are examples; the general cellwise identity, symmetry, continuity, and both directions of universal equivalence remain to be expanded.
 
 ## Depends on
 
@@ -32,6 +35,7 @@ Optimize $\gamma(z)$ cell by cell: on a cell with $\pi(z)>0$ the conditional ris
 
 - [The I-divergence is the f-divergence of $t \log t$](../../../../InformationTheory/information-inequalities/f-divergences/i-divergence-as-an-f-divergence.md)
 - [Classification-calibrated loss](../../supervised-learning/classification-calibrated-losses/is-classification-calibrated.md)
+- [Optimal conditional surrogate risk](../../supervised-learning/classification-calibrated-losses/opt-risk.md)
 
 ## Sources
 
