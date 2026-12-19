@@ -6,11 +6,11 @@ If $a_0>(n-1)/2$ then $\mathrm{lt}=1$, and if $a_0\le(n-1)/2$ then $\mathrm{rt}=
 
 ## Remarks
 
-CrypTFlow2 defines $\mathrm{DReLU}$ over $\mathbb{Z}_n$ by $\mathrm{DReLU}(a)=1$ if $a<\lceil n/2\rceil$, and gives the case split and the constant test, for rings with an odd number of elements (§3.3). Over $\mathbb{Z}_L$, $L=2^\ell$, where values are encoded in two's complement, it notes $\mathrm{DReLU}(a)=1\oplus\mathrm{MSB}(a)$, with $\mathrm{MSB}(a)$ the most significant bit of $a$ (§1 and §3.2). Its Algorithms 3 and 4 evaluate the tests with [millionaires' comparisons](block-recursive-millionaires-protocol.md).
+CrypTFlow2 defines $\mathrm{DReLU}$ over $\mathbb{Z}_n$ by $\mathrm{DReLU}(a)=1$ if $a<\lceil n/2\rceil$, and gives the case split and the constant test, for rings with an odd number of elements (§3.3). Over $\mathbb{Z}_L$, $L=2^\ell$, where values are encoded in two's complement, it notes $\mathrm{DReLU}(a)=1\oplus\mathrm{MSB}(a)$, with $\mathrm{MSB}(a)$ the most significant bit of $a$ (§1 and §3.2). Its Algorithms 3 and 4 evaluate the tests by calling the [millionaires’ comparison functionality](millionaires-functionality.md).
 
 ## Depends on
 
-None.
+- [Additive secret sharing](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/additive-secret-sharing.md)
 
 ## Proof depends on
 
