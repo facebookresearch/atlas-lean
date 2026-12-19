@@ -149,8 +149,12 @@ The intersection maps to the two pieces by the first inclusion and the negative 
 the two piece inclusions into the union have positive signs.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, pp. 149–150, for the integral singular Mayer–Vietoris sequence and its
-signs. The construction on simplicial subcomplexes with coefficient objects is derived here. -/
+online edition, §2.2, Exercise 37, p. 158 (not read; unverified), for the Mayer–Vietoris
+sequence in simplicial homology of a Δ-complex (a semisimplicial set) that is the union of two
+subcomplexes, whose connecting map this is; pp. 149–150 for the singular sequence and its signs;
+p. 153 (not read; unverified) for arbitrary coefficient groups. Here the chains are the
+unnormalized chains of a simplicial set, with coefficients an object of an abelian category with
+the required coproducts. -/
 def unionBoundary (n : ℕ) : ((A ⊔ B : X.Subcomplex).toSSet).homology R (n + 1) ⟶
     ((A ⊓ B : X.Subcomplex).toSSet).homology R n := (ses A B R).δ (n + 1) n rfl
 
@@ -165,8 +169,12 @@ of inclusions with signs $(+,-)$; the map out of the direct sum of the pieces is
 of the inclusion maps. This last map is an epimorphism in degree zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §2.2, pp. 149–150, for the integral singular sequence. The simplicial-set
-sequence with coefficient objects is derived here. -/
+online edition, §2.2, Exercise 37, p. 158 (not read; unverified), for the Mayer–Vietoris
+sequence in simplicial homology of a Δ-complex (a semisimplicial set) that is the union of two
+subcomplexes; pp. 149–150 for the singular sequence and its signs;
+p. 153 (not read; unverified) for arbitrary coefficient groups. Here the chains are the
+unnormalized chains of a simplicial set, with coefficients an object of an abelian category with
+the required coproducts. -/
 theorem unionMayerVietoris_exact (n : ℕ) :
     let a := fun k => biprod.lift (SSet.homologyMap (homOfLE (inf_le_left : A ⊓ B ≤ A)) R k)
       (-(SSet.homologyMap (homOfLE (inf_le_right : A ⊓ B ≤ B)) R k))
