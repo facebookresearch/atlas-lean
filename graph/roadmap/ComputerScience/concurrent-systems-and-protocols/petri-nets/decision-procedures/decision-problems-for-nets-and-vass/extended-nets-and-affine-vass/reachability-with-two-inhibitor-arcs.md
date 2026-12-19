@@ -14,6 +14,7 @@ The bound counts the inhibitor arcs of the whole net, and the net and both marki
 
 - [Place/transition Petri nets](../../../place-transition-petri-nets.md)
 - [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Unit-weight inhibitor nets](unit-weight-inhibitor-nets.md)
 
 ## Proof depends on
 
@@ -21,7 +22,8 @@ The bound counts the inhibitor arcs of the whole net, and the net and both marki
 
 ## Expansion
 
-An inhibitor arc is an exact test for zero, which ordinary nets cannot perform. A two-counter machine is simulated by a net with one place per control state and one place per counter; routing all zero tests of a counter through a single test transition (the requesting state leaves a return token in an auxiliary place) needs one inhibitor arc per counter, hence two in all. Halting becomes reachability of the marking with one token in the halting state and empty counters. The survey credits the theorem to Hack's thesis; this sketch is the standard idea, not a quotation of it. A good expansion follows a source that proves the theorem with the bound of two inhibitor arcs and links the results its proof uses.
+
+The [unit-weight inhibitor net definition](unit-weight-inhibitor-nets.md) separates the zero tests that govern enabling from the ordinary arcs that govern the marking update. To complete the undecidability proof, a source for the counter-machine reduction is still needed: the proof must show how to share zero tests using just two inhibitor arcs and why reaching the exact target marking is equivalent to a halting run.
 
 ## Sources
 
