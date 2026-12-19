@@ -20,3 +20,4 @@
 - [Nonunital Absorbs](nonunital-absorbs.md)
 - [Specified Jiang–Su inductive limit and spatial tensor models](specified-jiang-su-limit-and-spatial-tensor.md)
 - [Central-sequence character criterion for Jiang–Su absorption](central-sequence-character-criterion-for-jiang-su-absorption.md)
+- [Single-contraction criterion for uniform property Gamma](single-contraction-criterion-for-uniform-property-gamma.md)
