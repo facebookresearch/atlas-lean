@@ -32,6 +32,12 @@ Linear ill-posed operator equations in Hilbert and Banach spaces: Hadamard ill-p
 - [Tikhonov error bound for 1D second integration under a source condition](worked-tikhonov-second-integration-error-bound.md)
 - [Arbitrarily slow convergence for 1D second integration without a source condition](worked-second-integration-no-source-slow-convergence.md)
 
+## Instability of backward heat flow
+
+- [Instability of sine modes for the backward heat equation](unstable-sine-modes-for-the-backward-heat-equation.md)
+- [Mixed-sign diffusion is unstable in both time directions](mixed-sign-diffusion-is-unstable-in-both-time-directions.md)
+- [Instability of backward heat evolution for Schwartz data](backward-heat-instability-for-schwartz-data.md)
+
 ## Related topics
 
 - [Regularization of ill-posed linear equations](../regularization-of-ill-posed-linear-equations/README.md): singular value expansion of a compact operator, the Picard criterion, and Landweber iteration stopped by the discrepancy principle.

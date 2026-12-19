@@ -12,11 +12,11 @@ Each expression $e$ denotes an extended-real function $\llbracket e \rrbracket \
 
 ## Depends on
 
-- [Disciplined Convex Programming curvature, sign, and monotonicity lattices](dcp-curvature-sign-and-monotonicity-algebra.md)
+- [Disciplined Convex Programming curvature, sign, and monotonicity attributes](dcp-curvature-sign-and-monotonicity-algebra.md)
 
 ## Proof depends on
 
-- [Disciplined Convex Programming curvature, sign, and monotonicity lattices](dcp-curvature-sign-and-monotonicity-algebra.md)
+- [Disciplined Convex Programming curvature, sign, and monotonicity attributes](dcp-curvature-sign-and-monotonicity-algebra.md)
 
 ## Sources
 

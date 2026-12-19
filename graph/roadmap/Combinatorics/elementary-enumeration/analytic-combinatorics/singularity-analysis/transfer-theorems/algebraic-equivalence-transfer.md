@@ -24,7 +24,7 @@ where equivalence means that the ratio tends to $1$, and $n^{a-1}$ uses real $\l
 ## Proof depends on
 
 - [Coefficient expansion of an algebraic power](algebraic-power-coefficients.md)
-- [Little-o transfer in a Delta domain](little-o-transfer.md)
+- [Little-o transfer in a Delta domain](little-o-transfer-in-a-delta-domain.md)
 
 ## Sources
 

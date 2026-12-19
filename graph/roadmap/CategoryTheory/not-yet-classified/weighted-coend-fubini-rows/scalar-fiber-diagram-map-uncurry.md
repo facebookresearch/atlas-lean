@@ -1,3 +1,3 @@
-# Scalar Fiber Diagram map uncurry
+# Uncurrying a curried morphism for a closed object
 
-The scalar fiber's uncurried map is the actual original fiber map whiskered by K.
+Let $C$ be a monoidal category and let $A, X, Y$ be objects of $C$ such that $A$ is closed (i.e., tensoring with $A$ on the left has a right adjoint). For every morphism $f : A \otimes X \to Y$, uncurrying the curried morphism $\operatorname{curry}(f) : X \to [A, Y]$ recovers $f$.

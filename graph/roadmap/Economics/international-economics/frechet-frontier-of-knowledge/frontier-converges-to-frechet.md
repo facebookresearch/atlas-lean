@@ -1,6 +1,6 @@
 # The frontier of knowledge converges to a Fréchet distribution
 
-Let $\theta > 0$ and $\beta$ be real numbers. For each time $t \in \mathbb R$ let $F_t$ (the *frontier of knowledge*: the fraction of goods whose best productivity is at most $q$) and $G_t$ (the *source distribution* of insights) be distribution functions on $(0, \infty)$, and let $A_t(z) = \alpha_t z^{-\theta}$, with $\alpha_t > 0$, be the arrival rate of ideas whose original component exceeds $z > 0$. A new idea combining an original component $z$ with an insight $q'$ drawn from $G_t$ has productivity $z q'^{\beta}$, so that the frontier evolves by
+Let $\theta > 0$ and $\beta$ be real numbers. For each time $t \in \mathbb R$ let $F_t$ (the *frontier of knowledge*: the fraction of goods whose best productivity is at most $q$) and $G_t$ (the *source distribution* of insights) be distribution functions on $(0, \infty)$ with $F_t(q) > 0$ for every $q > 0$ (so that $\ln F_t(q)$ is defined), and let $A_t(z) = \alpha_t z^{-\theta}$, with $\alpha_t > 0$, be the arrival rate of ideas whose original component exceeds $z > 0$. A new idea combining an original component $z$ with an insight $q'$ drawn from $G_t$ has productivity $z q'^{\beta}$, so that the frontier evolves by
 
 $$\frac{d}{dt} \ln F_t(q) = -\int_0^\infty A_t\bigl(q/q'^{\beta}\bigr) \, dG_t(q') \qquad (q > 0).$$
 
@@ -28,14 +28,6 @@ so the evolution equation becomes part 1. Integrating part 1 in $t$ from $0$ giv
 $$F_t(\lambda_t^{1/\theta} q) = F_0(\lambda_t^{1/\theta} q) \, e^{-(1 - \lambda_0/\lambda_t) q^{-\theta}}.$$
 
 As $\lambda_t \to \infty$, the first factor tends to $1$ because $F_0$ is a distribution function, and the second tends to $e^{-q^{-\theta}}$.
-
-## Depends on
-
-No page: the statement is self-contained.
-
-## Proof depends on
-
-No page: the proof integrates the linear differential equation for $\ln F_t(q)$ in $t$ and passes to the limit, as shown above.
 
 ## Sources
 

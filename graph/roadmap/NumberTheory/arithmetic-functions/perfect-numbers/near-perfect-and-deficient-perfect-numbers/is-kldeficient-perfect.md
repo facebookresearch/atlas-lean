@@ -1,4 +1,4 @@
-# $(k,\ell)$-deficient-perfect numbers
+# $[k,\ell]$-deficient-perfect numbers
 
 For natural numbers $k$, $\ell$ and $n$, write
 $\sigma_k(n) = \sum_{e \mid n} e^k$. The number $n$ is $[k,\ell]$-deficient-perfect when there is a

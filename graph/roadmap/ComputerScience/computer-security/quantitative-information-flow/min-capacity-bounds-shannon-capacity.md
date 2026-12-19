@@ -10,6 +10,7 @@ The proof bounds $I(X; Y) = \sum_{x, y} p(x, y) \log_2 \frac{p(y \mid x)}{p(y)}$
 
 - [g-leakage and g-capacity](g-leakage-and-g-capacity.md)
 - [Mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md)
+- [Information-theoretic channels](information-theoretic-channels.md)
 
 ## Proof depends on
 

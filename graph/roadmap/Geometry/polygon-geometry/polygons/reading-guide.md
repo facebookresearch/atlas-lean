@@ -27,4 +27,4 @@ The [Miquel point of four lines](complete-quadrilaterals/miquel-point-four-lines
 
 ## 6. Squares on sides
 
-The [Finsler–Hadwiger theorem](finsler-hadwiger-theorem/README.md) and [Van Aubel's theorem](van-aubel-s-theorem/README.md).
+The [Finsler–Hadwiger theorem](square-constructions/finsler-hadwiger-theorem/README.md) and [Van Aubel's theorem](square-constructions/van-aubel-s-theorem/README.md).

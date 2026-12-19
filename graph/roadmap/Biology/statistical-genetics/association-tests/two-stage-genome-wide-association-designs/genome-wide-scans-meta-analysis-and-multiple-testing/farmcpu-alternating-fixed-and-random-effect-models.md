@@ -12,9 +12,9 @@ by the $P$ value of $d_j$. Each pseudo QTN receives, by **substitution**, the mo
 
 $$y_i = u_i + e_i, \qquad u \sim \mathcal{N}(0,\ 2K\sigma_a^2),$$
 
-where the kinship $K$ is computed from the candidate pseudo QTNs only, so the only unknown parameters are $\sigma_a^2$ and $\sigma_e^2$, whatever the number of pseudo QTNs. Candidates are built by dividing the genome into bins and taking the most significant marker of each bin; bin size and number are chosen to optimize the REML criterion, the number of pseudo QTNs is capped by a function of sample size (for example $n/\log_{10}n$), and of two pseudo QTNs with correlation above a threshold (for example $0.7$) the less significant one is dropped.
+where the kinship $K$ is computed from the candidate pseudo QTNs only, so the only unknown parameters are $\sigma_a^2$ and $\sigma_e^2$, whatever the number of pseudo QTNs. Candidates are built by dividing the genome into bins and taking the most significant marker of each bin; bin size and number are chosen to optimize the REML criterion, the number of pseudo QTNs is capped by a function of sample size (for example $\sqrt{n/\log_{10} n}$), and of two pseudo QTNs with correlation above a threshold (for example $0.7$) the less significant one is dropped.
 
-**Iteration.** Start from known candidates (or the empty set); run the FEM with substitution; stop if no marker passes the multiple-testing threshold; otherwise update the pseudo QTNs from the REM and repeat until the set no longer changes or a maximum number of iterations is reached.
+**Iteration.** Start from known candidates (or the empty set); run the FEM with substitution; stop if no marker passes the multiple-testing threshold; otherwise update the pseudo QTNs from the REM, stop if the update adds no new pseudo QTN or a maximum number of iterations is reached, and repeat otherwise.
 
 **Complexity.** For a fixed number of iterations and pseudo QTNs, the FEM scan costs $O(nm)$ and the REM, solved through a low-rank decomposition of the pseudo-QTN genotype matrix, costs $O(n)$, so FarmCPU runs in $O(nm)$ time. Liu et al. estimate FarmCPU's memory use as $O(nt)$ when the dominant storage is the REM genotype table for $n$ individuals and $t$ pseudo QTNs.
 

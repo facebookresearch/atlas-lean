@@ -5,6 +5,7 @@
 - [Rank additivity for the Schur complement](rank-from-blocks-of-is-unit-det.md)
 - [Vanishing of the Schur complement and minimal rank on a block chart](rank-from-blocks-eq-card-iff.md)
 - [A matrix of rank k has an invertible k × k submatrix](exists-is-unit-det-submatrix-of-rank-eq.md)
+- [The rank of a matrix is the largest order of a nonzero minor](rank-is-the-largest-order-of-a-nonzero-minor.md)
 
 ## Defs
 
