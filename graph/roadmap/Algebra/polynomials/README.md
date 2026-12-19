@@ -31,3 +31,6 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Irreducibility of polynomials with squared central binomial coefficients (conjecture)](oeis-a115257/README.md)
 - [Schur factorial polynomials in prime-power degree](schur-factorial-irreducible-prime-power.md)
 - [Irreducibility of the cuboid polynomials (Sharipov's conjectures)](third-cuboid-conjecture/README.md)
+- [A total degree bound for a finite product](total-degree-of-a-product.md)
+- [A degree bound in one variable for a finite product](degree-in-one-variable-of-a-product.md)
+- [Evaluation of a finite product of multivariate polynomials](evaluation-of-a-product.md)
