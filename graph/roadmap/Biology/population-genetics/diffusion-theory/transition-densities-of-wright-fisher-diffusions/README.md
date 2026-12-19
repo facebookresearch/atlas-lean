@@ -22,3 +22,6 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Unique solvability of the Wright–Fisher drift-implicit Euler step](wright-fisher-drift-implicit-euler-step.md)
+- [Uniform fixed-time inverse moments at the Wright–Fisher endpoints](wright-fisher-uniform-endpoint-inverse-moments.md)
+- [Drift integrability for the Wright–Fisher strong error theorem](wright-fisher-transformed-drift-integrability.md)
