@@ -13,7 +13,6 @@ There is a finite $S$ controlling the dual Selmer group for which $\partial_S$ i
 ## Depends on
 
 - [Kolyvagin primes controlling the dual Selmer group](kolyvagin-primes-controlling-the-dual-selmer-group.md)
-- [Residue and sign of the Kolyvagin class at one prime](residue-and-sign-of-the-kolyvagin-class.md)
 - [The Heegner point of an elliptic curve over an imaginary quadratic field](../heegner-points-on-x0-n/heegner-point-of-an-elliptic-curve.md), for the trace to $K$ at conductor one
 - [Ring Class Field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for $H_n$
 - [Analytic continuation and functional equation of the $L$-function of an elliptic curve over $\mathbb{Q}$](../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-an-elliptic-curve.md), for the coefficients $a_\ell$ and the sign over $\mathbb Q$
@@ -21,11 +20,14 @@ There is a finite $S$ controlling the dual Selmer group for which $\partial_S$ i
 
 ## Proof depends on
 
+- [Residue and sign of the Kolyvagin class at one prime](residue-and-sign-of-the-kolyvagin-class.md)
 - [Chebotarev density theorem](../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md), for the Kolyvagin primes
+- Simultaneous choice of the controlling primes with nonzero images of $P_K$ and nonzero values of the same one-prime lift at every other selected prime (Darmon, Proposition 10.23).
+- Two-prime comparison of each paired residue with the value of that fixed lift, and the opposite sign on residues (Darmon, Proposition 10.22).
 
 ## Expansion
 
-- Refine the choice of $S=\{\ell_1,\ldots,\ell_t\}$ so that $P_K$ has nonzero image modulo $p$ at each prime and a suitable one-prime class at $\ell_1$ has nonzero value at the others.
+- Fix the Kummer lift at $\ell_1$ by descent from the derived point, with the sign of the inflated cocycle. Verify the simultaneous choice of $S=\{\ell_1,\ldots,\ell_t\}$ with this lift and use it unchanged for every $j>1$. Distinguish the singular residue at $\ell_1$ from the unramified values at the other primes.
 - Construct the two-prime classes from the product of the derivatives at $\ell_1$ and $\ell_j$ for $j>1$. Prove the residue comparison with the one-prime class and the opposite sign on residues.
 - Calculate both local eigenspace dimensions and establish independence of the single-prime and paired-prime residue vectors in their respective eigenspaces.
 

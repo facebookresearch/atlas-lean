@@ -16,7 +16,6 @@ repeat. It excludes only the finitely many primes dividing $D_K$.
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups/selmer-and-shafarevich-tate-groups.md), for $S^{(p)}(K, E)$
 - [The Selmer exact sequence](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups/selmer-exact-sequence.md), for $\delta$
 - [The mod-$p$ Galois representation](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/gal-rep.md), for the hypothesis $\operatorname{Gal}(\mathbb{Q}(E_p)/\mathbb{Q}) \cong \mathrm{GL}_2(\mathbb{Z}/p\mathbb{Z})$
-- [The residue bound at Kolyvagin primes](residue-bound-at-kolyvagin-primes.md), for the bound under the additional descent hypotheses below
 
 ## Proof depends on
 
@@ -25,6 +24,10 @@ repeat. It excludes only the finitely many primes dividing $D_K$.
 - [Chebotarev density theorem](../../algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md), for the Kolyvagin primes
 - [No rational $p$-torsion under surjective mod-$p$ Galois image](../../../AlgebraicGeometry/elliptic-curves/galois-action-on-torsion-points/no-p-torsion-under-surjective-galois-image.md), for $E(K)_p = 0$
 - [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for the primes dividing $N$, which split and so are unramified and prime to $D_K$, so that $D_K$ is prime to $Np$ when $p \nmid D_K$
+- [The residue bound at Kolyvagin primes](residue-bound-at-kolyvagin-primes.md), for the bound under the additional descent hypotheses below
+- [Wiles's formula for Selmer groups](../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/greenberg-wiles-formula.md), for the order comparison with the dual local conditions after relaxing at the controlling set
+- The Euler characteristic calculation $\chi_{\mathcal L}(K;E[p])=1$ for the Kummer conditions in the restricted case (Darmon, Proposition 10.15).
+- Comparison of the Selmer order with the order of the residue cokernel for a controlling set of good primes under this characteristic condition (Darmon, Theorem 10.14).
 
 ## Expansion
 

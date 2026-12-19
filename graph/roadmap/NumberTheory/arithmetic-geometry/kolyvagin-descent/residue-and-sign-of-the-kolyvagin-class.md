@@ -30,10 +30,12 @@ Moreover $\tau\bar\kappa(\ell)=\varepsilon\bar\kappa(\ell)$.
 
 - [Range kummer Map](../../../AlgebraicGeometry/elliptic-curves/the-kummer-map-of-an-elliptic-curve/range-kummer-map.md), for the ambiguity in a lift
 - [Kolyvagin's derivative operator and complex conjugation](../heegner-point-construction/of-mul-derivative-eq-neg-add-smul-sum-mu.md), for conjugation of the derivative
+- [Places of good reduction](../cassels-tate-pairing/selmer-and-shafarevich-tate-groups/places-of-good-reduction.md), for the vanishing of $H^1(G_v/I_v,E(K_v^{\mathrm{nr}}))$ at a place of good reduction, including $v\mid p$
 
 ## Expansion
 
-- Establish the connecting map over $H_\ell$, inflation and the lift through the global Kummer sequence. Verify the local conditions away from $\ell$, including the places above $p$ and those of bad reduction.
+- Establish the connecting map over $H_\ell$, inflation and the lift through the global Kummer sequence. Treat bad reduction using the imposed local quotient condition. At good places away from $p\ell$, compare the unramified and Kummer conditions.
+- At $v\mid p$, check unramifiedness of the ring class extension and apply the good-reduction vanishing to the inflated class with coefficients in $E$, then local Kummer exactness. Do not use an unramifiedness assertion for $E[p]$ at these places.
 - Identify the local class by evaluation at $\sigma_\ell$ and reduction as in (10.11). Track $n_\ell/p$ and $a_\ell/p$ in the residue computation.
 - Compute conjugation on the derivative using the reflection law, controlling the trace term and torsion before passing to the inflated class.
 
