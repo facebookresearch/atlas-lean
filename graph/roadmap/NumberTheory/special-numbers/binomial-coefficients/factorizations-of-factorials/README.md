@@ -10,3 +10,4 @@
 - [Factoring n! into n large factors: the limit 1/e](largest-least-factor-ratio-tendsto-holds.md)
 - [Factoring n! into n large factors: the deficit below n/e](largest-least-factor-deficit-holds.md)
 - [Erdős Problem 401 (factorials dividing n! times powers of small primes)](factorial-product-divisibility.md)
+- [Factorial Prime Power Comparison](factorial-prime-power-comparison/README.md)

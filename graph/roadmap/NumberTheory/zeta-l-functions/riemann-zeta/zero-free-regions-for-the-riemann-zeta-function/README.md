@@ -11,3 +11,4 @@
 - [Kadiri's zero-free region for the Riemann zeta function](kadiri-zero-free-region.md)
 - [Kadiri's refined zero-free region for the Riemann zeta function](kadiri-zero-free-region-refined.md)
 - [The Riemann zeta zero-free half-plane at 7/8](riemann-zeta-zero-free-seven-eighths.md)
+- [Classical Zero Free Region Constant](classical-zero-free-region-constant/README.md)

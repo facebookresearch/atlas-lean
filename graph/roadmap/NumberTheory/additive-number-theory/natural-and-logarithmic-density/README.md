@@ -25,3 +25,7 @@
 ## Logarithmic density
 
 - [Logarithmic density](has-log-density.md)
+
+## Lower density of relatively dense sets of naturals
+
+- [Relatively Dense Nat Density](eventually-le-card-filter-mem-icc-div-of.md)

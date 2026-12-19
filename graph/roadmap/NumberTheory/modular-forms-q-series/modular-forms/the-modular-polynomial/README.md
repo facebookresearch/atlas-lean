@@ -11,3 +11,7 @@
 - [Real L](real-l.md)
 - [Converges On Punctured Unit Disc](converges-on-punctured-unit-disc.md)
 - [Uniqueness of `q`-expansions](unique.md)
+- [Laurent Coeff](laurent-coeff/README.md)
+- [Phi Gen](phi-gen/README.md)
+- [Symmetry](symmetry/README.md)
+- [Descends](coeff-map-q-twist.md)

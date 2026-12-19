@@ -12,3 +12,4 @@
 - [Conductor exponent of a Galois character](conductor-exponent.md)
 - [Artin conductor of a Galois character](conductor.md)
 - [Primes dividing the Artin conductor are the ramified ones](dvd-conductor-iff-not-is-unramified-at.md)
+- [Finite Ramification Conductors](finite-ramification-conductors/README.md)

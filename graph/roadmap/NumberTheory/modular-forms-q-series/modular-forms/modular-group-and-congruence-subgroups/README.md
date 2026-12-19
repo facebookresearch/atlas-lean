@@ -84,3 +84,4 @@
 - [Double coset decomposition](exists-finset-mul-singleton-mul-eq-i-uni.md)
 - [The intersection with a rational conjugate has finite index in $\Gamma$](rel-index-inf-conj-ne-zero.md)
 - [A double coset of an arithmetic group is a finite union of right cosets](exists-finset-mul-singleton-mul-eq-i-uni-2.md)
+- [Gamma0 Index](gamma0-index/README.md)

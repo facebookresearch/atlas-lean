@@ -18,3 +18,4 @@
 - [The algebraic Mahler measure is at least one](one-le-algebraic-mahler-measure.md)
 - [Absolute logarithmic height from the algebraic Mahler measure](abs-log-height-eq-log-algebraic-mahler-m.md)
 - [One plus the logarithm of a Mahler measure above one is below it](log-algebraic-mahler-measure-add-one-lt.md)
+- [Roots Outside Disk](card-roots-filter-lt-norm-le-log-sup-nor.md)

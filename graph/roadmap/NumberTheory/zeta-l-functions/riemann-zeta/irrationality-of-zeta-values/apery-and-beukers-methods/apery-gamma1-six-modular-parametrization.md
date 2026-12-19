@@ -17,7 +17,7 @@ E(q(t)) = \sum_{n=0}^{\infty} b_n t^n
 E(q(t))\, f(q(t)) = \sum_{n=0}^{\infty} a_n t^n,
 $$
 
-where $(b_n)$ and $(a_n)$ are Apéry's sequences for $\zeta(3)$ (denoted `a` and `b` in [A](../../../../not-yet-classified/sequences/a.md) and [B](../../../../not-yet-classified/sequences/b.md)). Moreover, invariance of $E(\tau)(\zeta(3) - f(\tau))$ under the Fricke involution $\tau \mapsto -1/(6\tau)$ extends $\sum_{n=0}^{\infty} (b_n \zeta(3) - a_n) t^n$ analytically across the branch point $t(i/\sqrt{6}) = (\sqrt{2} - 1)^4$ to the disk $|t| < (\sqrt{2} + 1)^4$, recovering Beukers's modular proof of $\zeta(3) \notin \mathbb{Q}$.
+where $(b_n)$ and $(a_n)$ are Apéry's sequences for $\zeta(3)$ (denoted `a` and `b` in [A](../sequences/a.md) and [B](../sequences/b.md)). Moreover, invariance of $E(\tau)(\zeta(3) - f(\tau))$ under the Fricke involution $\tau \mapsto -1/(6\tau)$ extends $\sum_{n=0}^{\infty} (b_n \zeta(3) - a_n) t^n$ analytically across the branch point $t(i/\sqrt{6}) = (\sqrt{2} - 1)^4$ to the disk $|t| < (\sqrt{2} + 1)^4$, recovering Beukers's modular proof of $\zeta(3) \notin \mathbb{Q}$.
 
 ## Remarks
 
@@ -26,16 +26,16 @@ An analogous modular parametrization on $\Gamma_1(5)$ applies to Apéry's $\zeta
 ## Depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../sequences/a.md)
+- [B](../sequences/b.md)
 - [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [A](../../../../not-yet-classified/sequences/a.md)
-- [B](../../../../not-yet-classified/sequences/b.md)
+- [A](../sequences/a.md)
+- [B](../sequences/b.md)
 - [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 - [Picard–Fuchs differential equations for the Apéry generating functions](apery-picard-fuchs-differential-equations.md)

@@ -21,14 +21,14 @@ Denominator condition: the geometric series converges absolutely precisely when 
 
 ## Depends on
 
-- [Local zeta integral](../../../NumberTheory/not-yet-classified/tate-local/local-zeta.md), for the local zeta integral $Z(\Phi_0, \chi, s)$
-- [Local L-factor](../../../NumberTheory/not-yet-classified/tate-local/local-lfactor-at.md), for the unramified local $L$-factor $(1 - \chi(\varpi) q^{-s})^{-1}$
+- [Local zeta integral](../../../NumberTheory/zeta-l-functions/tate-s-thesis/local-zeta.md), for the local zeta integral $Z(\Phi_0, \chi, s)$
+- [Local L-factor](../../../NumberTheory/zeta-l-functions/tate-s-thesis/local-lfactor-at.md), for the unramified local $L$-factor $(1 - \chi(\varpi) q^{-s})^{-1}$
 - [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for the local functional equation defining $\varepsilon(s, \chi, \psi)$
 
 ## Proof depends on
 
-- [Local zeta integral](../../../NumberTheory/not-yet-classified/tate-local/local-zeta.md), for decomposing $\mathcal{O}_F \setminus \{0\}$ as $\bigsqcup_{n \ge 0} \varpi^n \mathcal{O}_F^\times$
-- [Local Fourier transform](../../../NumberTheory/not-yet-classified/tate-local/tate-fourier.md), for computing the Fourier transform $\widehat{\Phi_0}$ of $\mathbf{1}_{\mathcal{O}_F}$
+- [Local zeta integral](../../../NumberTheory/zeta-l-functions/tate-s-thesis/local-zeta.md), for decomposing $\mathcal{O}_F \setminus \{0\}$ as $\bigsqcup_{n \ge 0} \varpi^n \mathcal{O}_F^\times$
+- [Local Fourier transform](../../../NumberTheory/zeta-l-functions/tate-s-thesis/tate-fourier.md), for computing the Fourier transform $\widehat{\Phi_0}$ of $\mathbf{1}_{\mathcal{O}_F}$
 - [Local functional equation of Tate's thesis](local-functional-equation-tate-thesis.md), for reading off $\varepsilon(s, \chi, \psi)$ from the ratio of $Z(\widehat{\Phi_0}, \chi^{-1}, 1-s)$ and $Z(\Phi_0, \chi, s)$
 
 ## Sources

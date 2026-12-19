@@ -10,3 +10,7 @@
 
 - [The zero Eichler integral](zero.md)
 - [Sums of Eichler integrals](add.md)
+
+## Period Map Hecke
+
+- [Period Map Hecke](period-map-hecke/README.md)

@@ -17,3 +17,4 @@ Covering and exact covering systems of residue classes, minimum moduli, Erd≈ës‚Ä
 - [Exact covering system digraphs](exact-covering-system-digraphs/README.md)
 - [Exact covering systems](exact-covering-systems/README.md)
 - [Minimum modulus of covering systems](minimum-modulus-of-covering-systems/README.md)
+- [Disjoint residue classes](disjoint-residue-classes/README.md)

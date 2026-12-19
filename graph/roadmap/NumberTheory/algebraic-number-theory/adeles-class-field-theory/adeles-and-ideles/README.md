@@ -48,3 +48,5 @@
 - [Norm-one idele class group](norm-one-idele-class-group.md)
 - [Principal ideles are trivial in the norm-one idele class group](norm-one-mk-principal-embedding.md)
 - [The principal ideles are discrete](principal-ideles-discrete.md)
+- [Adelic Box](adelic-box/README.md)
+- [Adelic Periodization](adelic-periodization/README.md)

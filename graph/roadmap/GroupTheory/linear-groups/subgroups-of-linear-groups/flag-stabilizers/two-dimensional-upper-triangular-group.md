@@ -11,7 +11,7 @@ is normal in $B$. As groups, $U\cong(k,+)$ and $B/U\cong k^\times\times k^\times
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Borel subgroup of `GL(2)`](../../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
+- [Borel subgroup of `GL(2)`](../../../../NumberTheory/modular-forms-q-series/modular-forms/automorphic-forms-on-adelic-gl/induced-section/borel-subgroup.md)
 - [Normal subgroup](../../../group-basics/normal-subgroup.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)

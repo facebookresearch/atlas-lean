@@ -10,3 +10,4 @@
 - [Newman's threshold theorem for the de Bruijn–Newman deformation](newman-threshold-theorem.md)
 - [Nonreal zeros of the de Bruijn–Newman deformation at negative times](rodgers-tao-negative-time-wanted.md)
 - [All zeros of the de Bruijn–Newman deformation are real at time 1/5](platt-trudgian-upper-bound-wanted.md)
+- [AMR93 Problem0062](amr93-problem0062/README.md)

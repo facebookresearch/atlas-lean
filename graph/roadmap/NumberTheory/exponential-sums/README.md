@@ -16,3 +16,4 @@ Gauss sums, Weyl and Vinogradov sums, incomplete exponential sums, Burgess bound
 - [Mittou's evaluation of a quadratic sum over congruent pairs](congruent-pair-quadratic-sum-eq-sub-dede.md)
 - [Roots-of-unity filter](roots-filter.md)
 - [Patterson’s first moment for cubic Gauss sums](patterson-s-first-moment-for-cubic-gauss-sums/README.md)
+- [Gauss sums of characters](gauss-sums-of-characters/README.md)

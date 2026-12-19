@@ -310,7 +310,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Nat Interpolation](finite-weighted-power-combination-eq-of.md)
 - [Induction](induction.md)
 - [Under the torsion counts, an additive map that vanishes on Tate modules kills the `p`-power torsion](map-eq-zero-iff.md)
-- [Bezivin Mahler DFinite Wanted](bezivin-mahler-dfinite-rational.md)
 - [Modified Star Left Symmetric](left-symmetric-of-modified-rota-baxter.md)
 - [Tridendriform Weight One](tridendriform-of-rota-baxter.md)
 - [Finset Prod Sign Identity](mul-eq-neg-one-pow-card-inter-mul-symm-d.md)

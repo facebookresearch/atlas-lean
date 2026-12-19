@@ -314,7 +314,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Symmetric Commutator Bound](sum-commutator-norm-sq-le-of-is-symm.md)
 - [Lipschitz Radon](exists-set-lipschitz-radon.md)
 - [Orthonormal Real Span](inner-im-eq-zero-of-mem-closure-span-rea.md)
-- [Roots Outside Disk](card-roots-filter-lt-norm-le-log-sup-nor.md)
 - [Invariant State Unitary](map-unitary-mul-eq-and-map-conj-eq.md)
 - [Log Convex Shift](gamma-mul-gamma-le-gamma-mul-gamma-of-no.md)
 - [Trinomial Two Positive Roots](exists-two-pos-roots-pow-sub-mul-pow-add.md)

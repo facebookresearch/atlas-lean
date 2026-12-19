@@ -13,3 +13,4 @@ Twin primes and Brun's constant, Hardy–Littlewood tuples, Goldbach/Lemoine-typ
 - [Clement's criterion for twin primes](clement-twin-prime-criterion.md)
 - [Friedlander–Iwaniec theorem](friedlander-iwaniec.md)
 - [Lemoine's conjecture up to $10^{13}$](lemoine-of-le-ten-pow-thirteen.md)
+- [Primes of the form n − k²](primes-of-the-form-n-k/README.md)

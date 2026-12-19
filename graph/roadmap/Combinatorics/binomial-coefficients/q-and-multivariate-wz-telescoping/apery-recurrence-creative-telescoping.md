@@ -2,7 +2,7 @@
 
 The Apéry numbers $A_n = \sum_{k=0}^n \binom{n}{k}^2 \binom{n+k}{k}^2$ satisfy $(n+2)^3 A_{n+2} - (2n+3)(17n^2 + 51n + 39) A_{n+1} + (n+1)^3 A_n = 0$ for all $n \ge 0$, certified directly by an explicit creative telescoping pair $(L, G)$.
 
-For every integer $n \ge 0$ and every integer $k \in \mathbb{Z}$ (with $\binom{a}{b} = 0$ outside $0 \le b \le a$), let $F(n, k) = \binom{n}{k}^2 \binom{n + k}{k}^2$ be the summand of the [Apéry number](../../../NumberTheory/not-yet-classified/sequences/apery-number.md) $A_n = \sum_{k=0}^{n} F(n, k)$. Define the second-order recurrence operator
+For every integer $n \ge 0$ and every integer $k \in \mathbb{Z}$ (with $\binom{a}{b} = 0$ outside $0 \le b \le a$), let $F(n, k) = \binom{n}{k}^2 \binom{n + k}{k}^2$ be the summand of the [Apéry number](../../../NumberTheory/zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/sequences/apery-number.md) $A_n = \sum_{k=0}^{n} F(n, k)$. Define the second-order recurrence operator
 
 $$
 L(n, S_n) = (n + 2)^3 S_n^2 - (2n + 3)(17 n^2 + 51 n + 39) S_n + (n + 1)^3,
@@ -41,13 +41,13 @@ for all $n \ge 0$, with initial values $A_0 = 1$ and $A_1 = 5$.
 
 - [Creative telescoping pair (Z-pair)](../wilf-zeilberger-creative-telescoping/creative-telescoping-pair.md)
 - [Inhomogeneous recurrences from finite-range creative telescoping](../wilf-zeilberger-creative-telescoping/inhomogeneous-creative-telescoping-boundaries.md)
-- [Apéry number](../../../NumberTheory/not-yet-classified/sequences/apery-number.md)
+- [Apéry number](../../../NumberTheory/zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/sequences/apery-number.md)
 
 ## Proof depends on
 
 - [Creative telescoping pair (Z-pair)](../wilf-zeilberger-creative-telescoping/creative-telescoping-pair.md)
 - [Inhomogeneous recurrences from finite-range creative telescoping](../wilf-zeilberger-creative-telescoping/inhomogeneous-creative-telescoping-boundaries.md)
-- [Apéry number](../../../NumberTheory/not-yet-classified/sequences/apery-number.md)
+- [Apéry number](../../../NumberTheory/zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/sequences/apery-number.md)
 
 ## Sources
 

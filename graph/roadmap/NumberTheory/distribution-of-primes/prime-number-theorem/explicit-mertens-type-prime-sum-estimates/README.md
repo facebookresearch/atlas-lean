@@ -11,3 +11,5 @@
 - [Tendsto neg log sub one](tendsto-neg-log-sub-one.md)
 - [Exists le prime Sum](exists-le-prime-sum.md)
 - [Upper density from mean-square bounds](upper-density-le-of-mean-square.md)
+- [Prime Reciprocal Bounds](prime-reciprocal-bounds/README.md)
+- [Prime Log Partial Summation](sum-log-div-prime-eq-theta-div-add-integ.md)

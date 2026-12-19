@@ -12,3 +12,4 @@
 - [Both first inverses extremal, odd–odd case](abs-eq-halves-iff-sub-eq-two-of-odd.md)
 - [Both first inverses extremal, odd–even case](abs-eq-halves-iff-eq-two-of-odd-even.md)
 - [First inverses not both extremal, even–odd case](abs-lt-of-even-odd.md)
+- [Modular Inverse Pair Sum](mul-add-mul-eq-one-add-mul-of-modular-in.md)

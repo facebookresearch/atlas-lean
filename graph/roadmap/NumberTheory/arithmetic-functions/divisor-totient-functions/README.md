@@ -46,4 +46,5 @@
 - [Relatively prime subset counts](part-02/mobius-formula-relatively-prime-subset-c.md)
 - [Upper bound for the divisor summatory function](part-02/sum-card-divisors-le.md)
 - [Elementary lower bound for Euler's totient](part-02/totient-mul-one-add-log-ge.md)
+- [Divisor counts of factorials](part-02/divisor-counts-of-factorials/README.md)
 - [Totient-counting asymptotics](totient-counting-asymptotics/README.md)

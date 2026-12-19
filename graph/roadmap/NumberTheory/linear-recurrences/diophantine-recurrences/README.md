@@ -16,3 +16,4 @@ Squares, perfect powers, repdigits, factorials and powers of two among terms of 
 - [Squares in Fibonacci and Lucas sequences](squares-in-fibonacci-and-lucas-sequences/README.md)
 - [Weighted power sums and perfect powers in Lucas sequences](weighted-power-sums-and-perfect-powers-in-lucas/README.md)
 - [Tribonacci numbers that are products of factorials](tribonacci-factorial-product-index-mem.md)
+- [Fourth-order recurrences with square odd-indexed terms](fourth-order-recurrences-with-square-odd-indexed/README.md)

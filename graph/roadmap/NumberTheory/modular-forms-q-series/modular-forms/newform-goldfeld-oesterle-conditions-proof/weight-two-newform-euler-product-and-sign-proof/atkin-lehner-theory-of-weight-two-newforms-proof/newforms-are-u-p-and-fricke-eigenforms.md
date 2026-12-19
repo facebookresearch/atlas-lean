@@ -13,7 +13,7 @@ The form $U_pf$ is then new, and since $U_p$ commutes with every $T_\ell$, $\ell
 ## Depends on
 
 - [Is Gamma0 Newform](../../../oldforms-and-level-raising/is-gamma0-newform.md), for normalized newforms
-- [Hecke operator $U_p$, $p \mid N$](../../../../../not-yet-classified/hecke-operator/hecke-ulin.md), for $U_p$
+- [Hecke operator $U_p$, $p \mid N$](../../../hecke-operators/hecke-operator-2/hecke-ulin.md), for $U_p$
 - [Normalized eigenform of weight 2 on Γ0(N)](../../../normalized-hecke-eigenforms-of-weight-two-on-n/is-normalized-eigenform-iff-hecke-t.md), for the conclusion
 
 ## Proof depends on
@@ -23,9 +23,9 @@ The form $U_pf$ is then new, and since $U_p$ commutes with every $T_\ell$, $\ell
 - [Level-raising map g ↦ g(dτ)](../../../oldforms-and-level-raising/rescale-lin.md), for the spanning set of the old subspace
 - [Atkin–Lehner matrices $W_Q$](../../../atkin-lehner-involutions/atkin-lehner-datum.md) and [Atkin–Lehner slash](../../../atkin-lehner-involutions/al-slash.md), for $W_p$ and the matrix identities of step 1
 - [Petersson inner product of cusp forms](../../../petersson-inner-product/petersson.md), for the adjoint and the orthogonal complement in step 3
-- [Hecke operator $T_p$ on cusp forms of level $N$](../../../../../not-yet-classified/hecke-operator/hecke-tlin.md), for $T_pg$ in step 2
+- [Hecke operator $T_p$ on cusp forms of level $N$](../../../hecke-operators/hecke-operator-2/hecke-tlin.md), for $T_pg$ in step 2
 - [$T_p$ and $U_q$ commute](../../../the-hecke-algebra-of-cusp-forms-on-n/hecke-tlin-hecke-ulin-comm.md), for $T_\ell U_p=U_pT_\ell$
-- [Hecke operator $U_p$, $p \mid N$](../../../../../not-yet-classified/hecke-operator/hecke-ulin.md), for $a_1(U_pf)=a_p(f)$
+- [Hecke operator $U_p$, $p \mid N$](../../../hecke-operators/hecke-operator-2/hecke-ulin.md), for $a_1(U_pf)=a_p(f)$
 
 ## Sources
 

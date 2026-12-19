@@ -15,3 +15,4 @@ Primality criteria (Proth, Pocklington, Lucas–Lehmer), Fermat, Lucas, Frobeniu
 - [Infinitely many Fibonacci pseudoprimes at twice-prime indices](infinitely-many-primes-fibonacci-pseudop.md)
 - [Pocklington's criterion for $N = Kp^e + 1$](pocklington-prime-power-criterion.md)
 - [Proth's theorem](proth-theorem.md)
+- [Prime Product Congruence](prime-iff-prod-pow-add-one-mod-eq-one.md)

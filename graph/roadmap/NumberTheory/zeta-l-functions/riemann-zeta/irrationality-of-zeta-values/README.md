@@ -16,6 +16,10 @@ Euler's even-value formula and the transcendence of $\pi$ give a uniform answer 
 - [Zudilin's four-value irrationality theorem](zudilin-four-odd-values.md)
 - [Fischler–Sprang–Zudilin's irrationality-count bound](fischler-sprang-zudilin-count.md)
 - [Two irrational odd zeta values at arguments from $5$ through $35$](lai-zhou-two-values.md)
+- [Approximation](approximation/README.md)
+- [Integrality](integrality/README.md)
+- [Recurrence](recurrence/README.md)
+- [Sequences](sequences/README.md)
 
 The bounds are stated with their authors and dates, not as claims of optimality. In particular, none of these pages asserts that every odd zeta value is irrational, that an odd zeta value is transcendental, or that the odd values are algebraically independent.
 

@@ -7,3 +7,4 @@
 - [Positivity of the Petersson pairing](petersson-self-pos.md)
 - [Moving a slash across the Petersson pairing, for general subgroups](set-integral-petersson-slash-eq-adjugate.md)
 - [Moving one coset representative across the Petersson pairing](set-integral-petersson-slash-eq-adjugate-2.md)
+- [The Petersson pairing is a Hermitian sesquilinear form](petersson-sesquilinear.md)

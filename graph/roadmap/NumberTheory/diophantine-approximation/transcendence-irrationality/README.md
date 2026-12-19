@@ -14,6 +14,7 @@ Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functi
 - [The square root of 2 is irrational](sqrt-two-irrational.md)
 - [Do rational approximations to pi have eventual lower bounds for every exponent above two?](pi-rational-approximation-eventual-lower-bound.md)
 - [Is the irrationality exponent of pi two?](pi-irrationality-exponent-two.md)
+- [Liouville numbers and transcendental approximation](liouville-numbers-and-transcendental-approximati/README.md)
 
 ## Related topics
 
