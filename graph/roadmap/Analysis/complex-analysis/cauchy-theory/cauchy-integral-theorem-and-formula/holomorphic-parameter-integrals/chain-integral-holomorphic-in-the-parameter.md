@@ -16,7 +16,7 @@ is holomorphic on $U$. Writing $\Gamma=\sum_j n_j\gamma_j$, with each path param
 
 ## Proof depends on
 
-- [Holomorphic dependence after integration over a real interval](interval-integral-holomorphic-in-the-parameter.md): integrate $\psi(z,\gamma(t))\gamma'(t)$ on each closed smooth piece using its own continuous derivative up to the two endpoints, rescale its real interval, and sum with the chain coefficients.
+- [Holomorphic dependence after integration over a real interval](holomorphic-dependence-of-a-unit-interval-integral.md): integrate $\psi(z,\gamma(t))\gamma'(t)$ on each closed smooth piece using its own continuous derivative up to the two endpoints, rescale its real interval, and sum with the chain coefficients.
 
 ## Sources
 
