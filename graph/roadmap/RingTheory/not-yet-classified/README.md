@@ -3,7 +3,6 @@
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Adic Associated Graded](adic-associated-graded/README.md)
-- [Adic Completion Maps](adic-completion-maps/README.md)
 - [Adic Rational Ring Models](adic-rational-ring-models/README.md)
 - [Associated Graded](associated-graded/README.md)
 - [Augmentation](augmentation/README.md)

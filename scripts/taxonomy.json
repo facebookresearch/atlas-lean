@@ -28901,6 +28901,7 @@
   "MathlibExt/RingTheory/AdicCompletion/IsInvariant": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
   "MathlibExt/RingTheory/AdicCompletion/Localization": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
   "MathlibExt/RingTheory/AdicCompletion/RestrictScalars": {"to": "RingTheory/local-rings", "title": "Adic completion: scalars, inverse limits and localization"},
+  "MathlibExt/RingTheory/AdicCompletionMaps": {"to": "RingTheory/local-rings", "title": "Adic completion"},
   "MathlibExt/RingTheory/Adjoin/LinearRelations": {"to": "RingTheory/algebras-and-differentials", "title": "Algebra homomorphisms into an algebraically closed field"},
   "MathlibExt/RingTheory/AdjoinRoot/BitVec": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Binary polynomial arithmetic on bitvectors"},
   "MathlibExt/RingTheory/AdjoinRoot/CoeffNorm": {"to": "RingTheory/ideals-and-constructions", "title": "Coefficient norms in integral polynomial quotients"},
