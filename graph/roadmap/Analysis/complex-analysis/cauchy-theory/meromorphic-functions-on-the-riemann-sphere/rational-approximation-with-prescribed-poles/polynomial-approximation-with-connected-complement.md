@@ -11,7 +11,7 @@ Let $K\subset\mathbb C$ be compact with connected complement in the Riemann sphe
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): complex differentiability at every point of the open neighborhood.
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
+- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform error on $K$ is measured by the supremum of the modulus of the difference.
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ Let $K\subset\mathbb C$ be compact with connected complement in the Riemann sphe
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=209), version 1.10 (November 5, 2026), §9.1, paragraph before Exercise 9.1.3, p. 209, and §9.2, Theorem 9.2.3, p. 212; the compact-set specialization is also used in the proof of Theorem 9.3.5, p. 215.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=212), version 1.10 (November 5, 2026), §9.2, Theorem 9.2.3, p. 212, with $S=\{\infty\}$. The paragraph before Exercise 9.1.3 (§9.1, p. 209) previews the result; the proof of Theorem 9.3.5, p. 215, uses this compact-set specialization.
 
 ## Related topics
 

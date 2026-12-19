@@ -117,8 +117,7 @@ a.atlas-card:hover { border-color: var(--ifm-color-primary); color: var(--atlas-
 
 /* Home: the ATLAS logo and two short lines on one picture, then the bands. */
 .atlas-cover {
-  /* The announcement bar is about 30px; Docusaurus sets its height variable to auto on narrow screens. */
-  min-height: calc(100vh - var(--ifm-navbar-height) - 30px);
+  min-height: calc(100vh - var(--ifm-navbar-height));
   /* The navy of static/img/home-hero.jpg, shown while it loads. */
   background-color: #0f1a2c;
   background-size: cover;
