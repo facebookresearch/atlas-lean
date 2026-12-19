@@ -26,8 +26,7 @@ open Real Set Filter Topology
 
 /-- **Limiting Singleton product.**
 At target relative distance $0\le\delta\le1$ and inner distance $\delta\le x\le1$, take inner
-rate $1-x$ and outer rate $1-\delta/x$. At $x=\delta=0$ take their product to be one; this
-agrees with the limit along positive $x$ at fixed zero target.
+rate $1-x$ and outer rate $1-\delta/x$. At $x=\delta=0$ take their product to be one.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §10.5, Exercise 10.12(4), p. 198, asks for bounds assuming inverse entropy is close to the
@@ -37,12 +36,11 @@ x=δ=0. -/
 
 /-- **Loss from a nonoptimal inner distance.**
 For a nonnegative target $\delta$ and a positive trial distance $x$, the gap from
-$(1-\sqrt\delta)^2$ to the Singleton product is $(x-\sqrt\delta)^2/x$. In particular, the
-gap is never negative and it vanishes precisely at the positive optimizer.
+$(1-\sqrt\delta)^2$ to the Singleton product is $(x-\sqrt\delta)^2/x$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §10.5, Exercise 10.12(4), p. 198, asks for a rate envelope. Here the exact deficit (x−√δ)²/x for
-x>0 identifies the limiting optimizer; this identity is not given in the exercise. -/
+x>0 is proved; this identity is not given in the exercise. -/
 theorem square_gap {δ x : ℝ} (hδ : 0 ≤ δ) (hx : 0 < x) :
     (1 - √δ) ^ 2 - singletonProduct δ x = (x - √δ) ^ 2 / x := by
   unfold singletonProduct; field_simp; nlinarith [Real.sq_sqrt hδ,
@@ -230,13 +228,11 @@ private theorem branch_tail {q : ℕ} (hq : 2 ≤ q) : (1 / (q : ℝ)) ^ 2 ≤ l
 /-- **Uniform finite-alphabet approximation.**
 For all integers $q\ge2$ and all target distances $\delta\in[0,1]$, the optimized normalized
 $q$-ary rate differs from $(1-\sqrt\delta)^2$ by a nonnegative deficit of at most
-$\ln 2/\ln q$. If the square-root witness is above the admissible branch, the target value
-itself is at most $1/q^2$, so no infeasible parameter is used.
+$\ln 2/\ln q$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §10.5, Exercise 10.12(4), p. 198, asks for 1−2√δ−ε≤R_Z≤1−√δ for sufficiently large q. Here the
-deficit from (1−√δ)² is between zero and ln(2)/ln(q) at every q≥2 and δ∈[0,1], including when √δ
-is infeasible. -/
+deficit from (1−√δ)² is between zero and ln(2)/ln(q) at every q≥2 and δ∈[0,1]. -/
 theorem finite_bounds {q : ℕ} (hq : 2 ≤ q) {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
     (1 - √δ) ^ 2 - log 2 / log q ≤ optimum q δ ∧ optimum q δ ≤ (1 - √δ) ^ 2 := by
   obtain ⟨hz, hb, hub⟩ := bounds_aux hq hδ
@@ -280,13 +276,12 @@ theorem optimum_tendsto {δ : ℝ} (hδ : δ ∈ Icc 0 1) :
 /-- **Large-alphabet bounds with prescribed tolerance.**
 Given any $\varepsilon>0$, all sufficiently large alphabets simultaneously satisfy
 $1-2\sqrt\delta-\varepsilon\le R_q(\delta)\le1-\sqrt\delta$ at every $\delta\in[0,1]$,
-where $R_q$ denotes the optimized entropy expression. These inequalities are weaker than the
-uniform approximation to $(1-\sqrt\delta)^2$.
+where $R_q$ denotes the optimized entropy expression.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §10.5, Exercise 10.12(4), p. 198, asks for the envelope under an inverse-entropy approximation.
-Here the stated weaker envelope follows simultaneously for all δ∈[0,1] from a quantitative
-uniform estimate, for each ε>0 and all sufficiently large integer q. -/
+Here the envelope holds simultaneously for all δ∈[0,1], for each ε>0 and all sufficiently large
+integer q. -/
 theorem eventual_envelope {ε : ℝ} (he : 0 < ε) : ∀ᶠ q : ℕ in atTop, ∀ δ ∈ Icc (0 : ℝ) 1,
     1 - 2 * √δ - ε ≤ optimum q δ ∧ optimum q δ ≤ 1 - √δ := by
   filter_upwards [eventually_ge_atTop 2, gap_tendsto.eventually_lt_const he] with q hq hg δ hδ
