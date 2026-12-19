@@ -1,6 +1,10 @@
 # Loss count of an incomplete gene tree under true biological loss
 
-Use the notation of the standard loss count entry: $gt$ is a rooted binary gene tree with $L(gt) \subseteq L(ST)$, $M$ the LCA mapping and $F(u, S)$ the per-node loss term. Now a species missing from $gt$ is interpreted as a genome that has lost the gene (gene birth and death), and the losses are counted on the full species tree $ST$ rather than on $ST(gt)$. A clade of $ST$ is **missing** if it contains no species of $gt$; the maximal missing clades not below $M(r(gt))$ form the set $\mathrm{UMMC}(gt, ST)$ of **upper maximal missing clades**.
+Use the setting of the [standard loss count entry](standard-loss-count-under-taxon-sampling.md): $gt$ is a rooted binary gene tree with $L(gt) \subseteq L(ST)$ and $M$ is the LCA mapping. For an internal node $u$ of $gt$ with children $l, r$ and a species tree $S$, the per-node loss term is
+
+$$F(u, S) = \begin{cases} d(M(r), M(u)) + 1 & M(r) \ne M(u) = M(l),\\ d(M(l), M(u)) + 1 & M(l) \ne M(u) = M(r),\\ d(M(r), M(u)) + d(M(l), M(u)) & M(r) \ne M(u) \ne M(l),\\ 0 & M(r) = M(l) = M(u), \end{cases}$$
+
+where $d(s, s')$ is the number of internal nodes of $S$ on the path from $s$ to $s'$. Now a species missing from $gt$ is interpreted as a genome that has lost the gene (gene birth and death), and the losses are counted on the full species tree $ST$ rather than on $ST(gt)$. A clade of $ST$ is **missing** if it contains no species of $gt$; the maximal missing clades not below $M(r(gt))$ form the set $\mathrm{UMMC}(gt, ST)$ of **upper maximal missing clades**.
 
 Let $L_{bd}(gt, ST)$ be the minimum number of losses without assuming the gene was present at the root of $ST$, and $L^*_{bd}(gt, ST)$ the minimum assuming it was. Theorem 2 (from Chauve et al. and Górecki and Tiuryn) says that the LCA mapping still minimizes duplications and losses under this interpretation, and the duplication nodes are exactly the $v$ with $M(v) \in \{M(l), M(r)\}$.
 
