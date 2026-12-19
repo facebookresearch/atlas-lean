@@ -23,11 +23,19 @@ The source deduces that for every fixed integer $r \ge 2$ it is undecidable, giv
 
 ## Proof depends on
 
-None.
+
+- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [Multiplication of uniform support sizes can be tested by independent copies](uniform-support-size-product.md)
+- [Three disjoint conditional independence tests characterize perfect resolvability](perfect-resolvability-three-tests.md)
+- [A chain of four triples tests equivalence of resolving variables](equivalence-via-resolvable-triples.md)
 
 ## Expansion
 
-The proof reuses the periodic tiling construction behind [the undecidability of affine entropic constraints](affine-entropic-constraints-are-undecidable.md), checking that it uses only conditional independence constraints and constraints forcing variables to be uniform on $2$, $3$, $4$ or $105$ values, and replaces the latter by conditional independence constraints and a single uniform bit. Corollary 3 bounds cardinalities through rational approximations of $\log 3$, and the disjoint form (Corollary 5) uses a polynomial-time reduction from general to disjoint conditional independence statements via perfectly resolvable pairs (Theorem 4 of the source). The variables these constructions build from a periodic tiling are finitely supported. A good expansion links pages for the undecidability of the periodic tiling problem (Gurevich and Koryakov), the replacement of uniformity constraints by conditional independence constraints, and the reduction to disjoint statements.
+The proof reuses the construction behind [affine entropic undecidability](affine-entropic-constraints-are-undecidable.md). Its starting point is Gurevich and Koryakov’s undecidability theorem for periodic Wang tiling with no prescribed bound on the period. The affine undecidability statement does not supply that theorem or the construction details that show that the constraints are all conditional independence tests or uniformity at sizes $2$, $3$, $4$, and $105$, and that a periodic tiling gives finitely supported witnesses, including the auxiliary variables.
+
+The [equal-size test](uniform-support-size-equality.md) lets each two-point uniformity requirement refer to the same distinguished fair bit. The [product test](uniform-support-size-product.md) gives powers by repeating an input. The other fixed uniformity requirements use the divisibility and square-root test, the resulting support-size comparison, and the rational brackets in Section V-A, equation (8). Corollary 3 uses a separate pair of rational bounds around $\log_2 3$ to rule out support size three, together with the support-size power $\lfloor\log_2 r\rfloor$ to transfer the cardinality bound $r$.
+
+The [three-test characterization of perfect resolvability](perfect-resolvability-three-tests.md) and the [four-triple equivalence test](equivalence-via-resolvable-triples.md) are local steps in Theorem 4. The full polynomial-time reduction also uses three informationally equivalent copies of each input variable, adds conditional independence constraints separating each representing pair from the other pairs, and translates every premise and the conclusion to disjoint index sets. Corollary 5 additionally transfers the single bound to one member of the first representing pair and converts constancy of its common variable to independence of the pair.
 
 ## Sources
 
