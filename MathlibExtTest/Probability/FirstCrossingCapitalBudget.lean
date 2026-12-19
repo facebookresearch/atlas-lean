@@ -28,4 +28,29 @@ example : accounts (fun _ _ ↦ 1/2) v (5/2) 1 [] = ![1/2,1/4,0,1/2] := by
 -- A hit at time zero is recorded even if no later step is taken.
 example : accounts (fun _ _ ↦ 1/2) v 1 0 [] = ![1,1,0,0] := by
   funext i; fin_cases i <;> norm_num [accounts,v]
+-- Equality case: capital 1 moves to 2 or 0 after one fair coin, threshold 2. Every account
+-- but the crossing mass is zero, and the crossing mass is `1 / 2 = v [] / t`.
+private noncomputable def vEq : List Bool → ℝ
+  | [] => 1
+  | true::_ => 2
+  | false::_ => 0
+example : accounts (fun _ _ ↦ 1/2) vEq 2 1 [] = ![1/2,0,0,0] := by
+  funext i; fin_cases i <;> norm_num [accounts,next,vEq,Fintype.sum_bool]
+example : (1/2 : ℝ) = vEq [] / 2 := by norm_num [vEq]
+-- Slack only from missed capital: capital 3/2 moves to 2 or 1, threshold 2.
+private noncomputable def vMiss : List Bool → ℝ
+  | [] => 3/2
+  | true::_ => 2
+  | false::_ => 1
+example : accounts (fun _ _ ↦ 1/2) vMiss 2 1 [] = ![1/2,0,1/2,0] := by
+  funext i; fin_cases i <;> norm_num [accounts,next,vMiss,Fintype.sum_bool]
+-- A time-zero hit with a positive remaining horizon: the would-be next-step drift
+-- `3 - next _ [] vHit = 3` is not charged to the loss account.
+private noncomputable def vHit : List Bool → ℝ
+  | [] => 3
+  | _::_ => 0
+example : 3 - next (fun _ _ ↦ (1/2 : ℝ)) [] vHit = 3 := by
+  norm_num [next,vHit,Fintype.sum_bool]
+example : accounts (fun _ _ ↦ 1/2) vHit 2 1 [] = ![1,1,0,0] := by
+  funext i; fin_cases i <;> norm_num [accounts,vHit]
 end FirstCrossingCapitalBudgetTest

@@ -19,6 +19,11 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Lemma 2.20, p. 22. Vadhan states a tail bound at a fixed time for one nonnegative
 variable. The finite adaptive crossing accounting and equality conditions are established here.
+
+This is a stopped-budget refinement of Ville's maximal inequality on finite trees: the
+measure-theoretic finite-horizon bound is `MeasureTheory.Supermartingale.ville_maximal_ineq_finite`
+(in `MathlibExt.Probability.Statistics.Sequential.Ville`), while the three slack accounts and
+the equality criterion are new here.
 -/
 
 @[expose] public section
@@ -36,10 +41,17 @@ history-dependent finite-tree expectation is defined here. -/
 noncomputable def next (p : List B → B → ℝ) (h : List B) (v : List B → ℝ) :=
   ∑ b, p h b * v (b::h)
 
-/-- **First-crossing accounts.** For a finite alphabet and horizon, run until the current
-capital reaches a real threshold or time expires. The four accounts are crossing probability,
-expected overshoot, capital left on misses, and total expected loss of capital at nodes where
-play continued. Normalized nonnegative transition rows give the probabilistic interpretation.
+/-- **First-crossing accounts.** For transition weights `p`, capital `v`, a real threshold `t`,
+a remaining horizon `n` and a history `h` (most recent symbol first), `accounts p v t n h` is a
+vector of four reals: crossing mass, expected overshoot, capital left on misses and expected
+loss before stopping. Play stops at the first history, among the current one and the next `n`
+ones, whose capital satisfies `t ≤ v`; the current history (time zero) and the horizon both
+count. If `t ≤ v h`, the value is `![1, v h - t, 0, 0]`, whatever the remaining horizon. If
+`v h < t` and `n = 0`, it is `![0, 0, v h, 0]`. If `v h < t` and the horizon is `n + 1`, each
+entry is the `next p h`-weighted sum of that entry at the children with horizon `n`, and the
+last entry also adds the one-step drift `v h - next p h v`. So the last entry is the expected
+sum of the drifts `v h' - next p h' v` over the steps actually taken, including on paths that
+never reach `t`; no drift is charged at a history where play has already stopped.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Lemma 2.20, p. 22. The fixed-time tail bound motivates the question. The four stopped
@@ -50,10 +62,11 @@ noncomputable def accounts (p : List B → B → ℝ) (v : List B → ℝ) (t : 
   | n+1,h => if t ≤ v h then ![1,v h-t,0,0] else fun k ↦
       next p h (fun l ↦ accounts p v t n l k) + if k=3 then v h-next p h v else 0
 
-/-- **Exact stopped budget.** On a finite branching tree, at each history and finite horizon
-the initial capital is threshold times crossing mass plus overshoot, capital on misses, and
-expected losses before stopping. This linear identity even allows signed real weights; it
-does not assert positivity of the accounts without the probabilistic hypotheses.
+/-- **Exact stopped budget.** For any real transition weights `p`, any real capital `v`, any
+real threshold `t`, any horizon `n` and any history `h`, the accounts `A = accounts p v t n h`
+satisfy `t * A 0 + A 1 + A 2 + A 3 = v h`: the capital at `h` is the threshold times the
+crossing mass, plus the expected overshoot, the capital left on misses and the expected loss
+before stopping.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Lemma 2.20, p. 22. Lemma 2.20 gives Markov's fixed-time inequality. The exact
@@ -73,11 +86,15 @@ theorem budget (p : List B → B → ℝ) (v : List B → ℝ) (t : ℝ) (n : �
         linear_combination p h b * ih (b::h)
       simp_rw [e]; ring
 
-/-- **Anytime threshold bound and equality.** On a finite tree with nonnegative normalized
-transition rows and nonnegative supermartingale capital, crossing a positive threshold by any
-fixed horizon has probability at most initial capital divided by that threshold. Equality
-holds exactly when the overshoot, missed terminal capital and pre-crossing losses all vanish.
-The same result holds conditionally from any history, without independence of future draws.
+/-- **Anytime threshold bound and equality.** Assume that every transition weight `p h b` is
+nonnegative, that every row sums to one (`∑ b, p h b = 1` for every history `h`), that the
+capital `v` is nonnegative at every history and that `next p h v ≤ v h` at every history. Let
+`t > 0`, let `n` be a horizon and let `h` be any history; write `A = accounts p v t n h`. Then,
+starting from `h` under the supplied transition rows, the crossing mass satisfies
+`0 ≤ A 0 ≤ 1` and `A 0 ≤ v h / t`, where a crossing is `t ≤ v` at any of the times `0, …, n`
+after `h`, the horizon included. Moreover `A 0 = v h / t` if and only if the expected
+overshoot `A 1`, the capital left on misses `A 2` and the expected loss before stopping `A 3`
+are all zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Lemma 2.20, p. 22. The source gives a bound at one time. Its adaptive finite-horizon form
