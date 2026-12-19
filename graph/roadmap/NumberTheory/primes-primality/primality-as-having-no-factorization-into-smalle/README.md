@@ -1,4 +1,4 @@
-# Primality excludes products of smaller factors
+# Primality as having no factorization into smaller factors
 
 A natural number $n$ is prime if and only if $n\ge2$ and there are no natural $a,b<n$ with $ab=n$.
 
