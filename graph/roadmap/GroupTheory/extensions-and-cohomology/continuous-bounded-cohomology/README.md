@@ -18,4 +18,6 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Vanishing of bounded cohomology for higher-rank simple algebraic groups](vanishing-of-bounded-cohomology-for-higher-rank-simple-groups.md)
 - [Restriction isomorphism in bounded cohomology for higher-rank lattices](bounded-cohomology-isomorphism-for-higher-rank-lattices.md)
 - [Monod's CAT(0) superrigidity theorem for irreducible lattices in products](geometric-superrigidity-for-lattices-in-products.md)
+- [Strong rigidity for measure equivalence couplings of products](strong-rigidity-for-measure-equivalence-couplings-of-products.md)
+- [Orbit equivalence superrigidity for products up to commensurability](orbit-equivalence-superrigidity-for-products-up-to-commensurability.md)
 - [Monod-Shalom orbit equivalence superrigidity via bounded cohomology](orbit-equivalence-superrigidity-via-bounded-cohomology.md)
