@@ -25,11 +25,12 @@ None.
 ## Related topics
 
 - [Accuracy, stability and monotonicity of the Lax–Friedrichs scheme](lax-friedrichs-scheme-for-linear-advection.md): its monotonicity clause is the case $K = \{-1, 1\}$, $c_{\pm 1} = (1 \mp \nu)/2$, $|\nu| \le 1$.
-- [Godunov's order barrier for linear monotone schemes](godunov-order-barrier-for-linear-monotone-schemes.md): for such schemes, nonnegative coefficients are exactly monotonicity preservation, and they limit the order of accuracy.
+- [Godunov's order barrier for linear monotone schemes](godunov-order-barrier-for-linear-monotone-schemes.md): on the integer grid $\mathbb{Z}$, nonnegative coefficients are exactly monotonicity preservation for such schemes, and they limit the order of accuracy.
 - [Discrete maximum principle for the θ-scheme for the heat equation](discrete-maximum-principle-for-the-theta-scheme.md): the corresponding bound for the Dirichlet initial-boundary-value problem, including implicit schemes.
 - [Convex-combination form of an FTCS step](../../../ordinary-differential-equations/picard-iteration/time-stepping/numerical-time-stepping-for-odes-and-diffusion/ftcs-step-convex.md) and [FTCS preserves nonnegativity](../../../ordinary-differential-equations/picard-iteration/time-stepping/numerical-time-stepping-for-odes-and-diffusion/ftcs-step-nonneg.md): the periodic heat step with $c = (r, 1 - 2r, r)$, $0 \le r \le \frac12$.
 - [Upwind step preserves nonnegativity](../upwind-advection-of-a-traveling-wave-and-its-nod/upwind-step-nonneg.md), [Upwind step conserves mass](../upwind-advection-of-a-traveling-wave-and-its-nod/upwind-step-mass-eq.md) and [Max-norm nonexpansiveness of the periodic upwind update](../upwind-advection-of-a-traveling-wave-and-its-nod/upwind-norm-le.md): the periodic upwind step with $c = (\nu, 1 - \nu)$, $0 \le \nu \le 1$.
-- [Periodic upwind–diffusion scheme](../upwind-scheme/finite-volume-schemes-for-transport/periodic-upwind-diffusion-scheme.md): the periodic three-point case $c_{-1} = \nu + \mu$, $c_0 = 1 - \nu - 2\mu$, $c_1 = \mu$ with $\nu + 2\mu \le 1$, together with conservation of $\sum_j u^n_j$.
+- [Periodic upwind–diffusion scheme](../upwind-scheme/finite-volume-schemes-for-transport/periodic-upwind-diffusion-scheme.md): the periodic three-point case $c_{-1} = \nu + \mu$, $c_0 = 1 - \nu - 2\mu$, $c_1 = \mu$ with $\nu \ge 0$, $\mu \ge 0$ and $\nu + 2\mu \le 1$, together with conservation of $\sum_j u^n_j$.
+- [Periodic conservation for linear schemes with total weight one](periodic-conservation-for-linear-schemes-with-total-weight-one.md): the conservation of $\sum_j q^n_j$ on the periodic grid, still to be expanded.
 - [Monotone conservative three-point schemes and the Crandall–Tartar L¹ contraction](../conservative-finite-volume-schemes/monotone-conservative-schemes-and-l1-contraction.md): the same bounds for nonlinear monotone three-point schemes in conservation form.
 
 ## Sources
