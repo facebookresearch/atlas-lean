@@ -28,3 +28,7 @@ The holomorph puts a group and all its automorphisms into a single semidirect pr
 ## Characteristic subgroups
 
 A [characteristic subgroup](../../inner-automorphisms-and-characteristic-subgroups/characteristic-subgroup.md) is preserved by every automorphism. [Inner automorphisms and characteristic subgroups](../../inner-automorphisms-and-characteristic-subgroups/README.md) links the results on characteristic subgroups of normal and characteristic subgroups, and on the center. The [commutator subgroup](../../../commutators-and-engel-conditions/commutator-subgroup.md) is characteristic as well: it is the first term after $G$ in [Terms of the derived series are characteristic](../../../soluble-finite-groups/derived-series-and-solvability/terms-of-the-derived-series-are-characteristic.md). See J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Remark 3.7(a–b), pp. 45–46, and Proposition 6.9, p. 92.
+- [Mystic pentagons](mystic-pentagons.md)
+- [There are six mystic pentagons](six-mystic-pentagons.md)
+- [Triangle coloring from a mystic pentagon](triangle-coloring-from-a-mystic-pentagon.md)
+- [The mystic-pentagon construction is a bijection](mystic-pentagon-triangle-division-bijection.md)
