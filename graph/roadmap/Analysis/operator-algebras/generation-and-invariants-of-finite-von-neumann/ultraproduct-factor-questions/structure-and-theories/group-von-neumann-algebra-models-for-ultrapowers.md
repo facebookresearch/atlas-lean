@@ -24,7 +24,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+[Ma’s finite-index obstruction](property-gamma-ultraproducts-exclude-group-von-neumann-algebras.md) rules out group von Neumann algebra models for ultrapowers of property-$\Gamma$ II$_1$ factors along free ultrafilters on $\mathbb N$. This includes $\mathcal R^\omega$ (Ma, §1, p. 2, paragraph after Theorem 1.1). The result does not settle whether a group von Neumann algebra model exists outside those hypotheses.
 
 ## Sources
 
