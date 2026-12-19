@@ -10,3 +10,4 @@ These pages cover reflection on symmetric plane domains, extension across a real
 - [The barred Wirtinger derivative of the conjugate reflection](barred-wirtinger-derivative-of-conjugate-reflection.md)
 - [Vanishing boundary integrals for triangles meeting the real axis](vanishing-boundary-integrals-for-triangles-meeting-the-real-axis.md)
 - [Continuity of odd reflection across the real axis](continuity-of-odd-reflection.md)
+- [Radial formula for reflection across the unit circle](radial-formula-for-unit-circle-reflection.md)
