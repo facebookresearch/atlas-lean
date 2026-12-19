@@ -13,6 +13,8 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Detailed non-convex convergence of FedAvg under partial participation](fedavg-nonconvex-detailed-convergence.md)
 - [Convergence rate of FedAvg under partial participation and heterogeneity](fedavg-convergence-under-partial-participation.md)
 - [SCAFFOLD control-variate federated optimization algorithm](scaffold-control-variate-algorithm.md)
+- [Second-moment bound for the SCAFFOLD server update](scaffold-server-update-second-moment-bound.md)
+- [Control-lag recursion for SCAFFOLD](scaffold-control-lag-recursion.md)
 - [Heterogeneity-independent convergence of SCAFFOLD under partial participation](scaffold-heterogeneity-independent-convergence.md)
 - [Information-theoretic minimax lower bounds for communication-constrained distributed estimation](communication-constrained-distributed-minimax-lower-bound.md)
 - [Communication–privacy–utility Pareto frontier for distributed statistical estimation](distributed-communication-privacy-utility-pareto-frontier.md)
