@@ -54,12 +54,4 @@ checkable in polynomial time. -/
 public theorem_wanted minFeatures_mem_NP :
     minFeaturesDec ∈ Cslib.Complexity.NP
 
-/-- **VERTEX COVER reduces to MIN-FEATURES.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Davies and Russell (1994). -/
-public theorem_wanted vertexCoverDec_polyManyOneRed_minFeatures :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.vertexCoverDec minFeaturesDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinFeatures
