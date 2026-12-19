@@ -10,7 +10,7 @@ Let $X,Y$ be combinatorial classes with ordinary generating functions $H(t),J(t)
 
 ## Proof depends on
 
-- [Ordinary generating function of a sequence class](../ordinary-symbolic-method/sequence-generating-function.md)
+- [Ordinary generating function of a sequence class](../ordinary-symbolic-method/sequence-class-ogf.md)
 
 ## Sources
 
