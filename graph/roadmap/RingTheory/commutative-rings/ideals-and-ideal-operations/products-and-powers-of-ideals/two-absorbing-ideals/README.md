@@ -35,6 +35,7 @@ For a nonzero proper ideal in a nonzero commutative ring with identity, two abso
 - [Multiplying a radical element by either minimal prime lands in the ideal](radical-elements-times-minimal-primes.md)
 - [A product in a radical colon with both factors outside the minimal primes](radical-colon-factors-outside-minimal-primes.md)
 - [The sum step transfers colon membership outside the minimal primes](radical-colon-sum-transfer.md)
+- [Mixed products with one factor in both minimal primes](mixed-products-with-an-intersection-factor.md)
 
 ## Sources
 
