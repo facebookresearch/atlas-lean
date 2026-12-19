@@ -31,3 +31,6 @@ For the decision problem without rejection, see [The Bayes classifier is optimal
 - [Binary excess risk as weighted disagreement](binary-excess-risk-identity.md)
 - [Disagreement at the binary classification threshold](binary-threshold-disagreement.md)
 - [Regression error bounds for plug-in classification](plug-in-regression-error-bounds.md)
+- [Strong density assumption for classification](strong-density-assumption-for-classification.md)
+- [Local polynomial regression estimator](local-polynomial-regression-estimator.md)
+- [Plug-in risk bound from pointwise regression tails](plug-in-risk-bound-from-pointwise-regression-tails.md)
