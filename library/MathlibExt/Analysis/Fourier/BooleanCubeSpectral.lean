@@ -125,6 +125,33 @@ theorem boolDist_le_expect_sq_sub {f g h : BoolCube n → ℝ} (hf : ∀ x, f x 
     nlinarith [hhg x, sq_nonneg (g x)]
   · positivity
 
+/-- **Half-difference of a monotone sign function.** If `f : BoolCube n → ℝ` takes values `±1` and
+is monotone (`f x ≤ f y` whenever `x ≤ y` coordinatewise, with `false < true`), then for every
+coordinate `i` and every point `x`, the half-difference `d = (f x - f x^i)/2` along `i` (where
+`x^i` is `x` with coordinate `i` flipped) satisfies `d · x_i = d²`, with `x_i = ±1` the value of
+coordinate `i`. -/
+theorem halfDiff_mul_cubeVal_eq_sq_of_monotone {f : BoolCube n → ℝ}
+    (hf : ∀ x, f x = 1 ∨ f x = -1) (hmono : Monotone f) (i : Fin n) (x : BoolCube n) :
+    (f x - f (flipCoord x i)) / 2 * cubeVal (x i) = ((f x - f (flipCoord x i)) / 2) ^ 2 := by
+  have hle : ∀ y : BoolCube n, y i = false → f y ≤ f (flipCoord y i) := by
+    intro y hy
+    refine hmono fun j => ?_
+    by_cases hj : j = i
+    · subst hj
+      simp [hy]
+    · simp [flipCoord_apply_of_ne _ hj]
+  symm
+  cases hxi : x i
+  · have h := hle x hxi
+    rw [cubeVal_false]
+    rcases hf x with h1 | h1 <;> rcases hf (flipCoord x i) with h2 | h2 <;>
+      (try rw [h1, h2] at h ⊢) <;> linarith
+  · have h := hle (flipCoord x i) (by simp [hxi])
+    rw [flipCoord_flipCoord] at h
+    rw [cubeVal_true]
+    rcases hf x with h1 | h1 <;> rcases hf (flipCoord x i) with h2 | h2 <;>
+      (try rw [h1, h2] at h ⊢) <;> linarith
+
 /-- **Influences of a monotone Boolean function.** If `f : BoolCube n → ℝ` takes values `±1` and
 is monotone (`f x ≤ f y` whenever `x ≤ y` coordinatewise, with `false < true`, i.e. `-1 < 1`),
 then `Inf_i[f] = f̂({i})` for every coordinate `i` (R. O'Donnell, *Analysis of Boolean
@@ -134,25 +161,8 @@ theorem boolInfluence_eq_boolFourierCoeff_of_monotone {f : BoolCube n → ℝ}
     boolInfluence f i = boolFourierCoeff n f {i} := by
   -- Pointwise, `((f x - f x^i)/2)² = ((f x - f x^i)/2) x_i` by monotonicity.
   have hpt : ∀ x : BoolCube n,
-      ((f x - f (flipCoord x i)) / 2) ^ 2 = (f x - f (flipCoord x i)) / 2 * cubeVal (x i) := by
-    intro x
-    have hle : ∀ y : BoolCube n, y i = false → f y ≤ f (flipCoord y i) := by
-      intro y hy
-      refine hmono fun j => ?_
-      by_cases hj : j = i
-      · subst hj
-        simp [hy]
-      · simp [flipCoord_apply_of_ne _ hj]
-    cases hxi : x i
-    · have h := hle x hxi
-      rw [cubeVal_false]
-      rcases hf x with h1 | h1 <;> rcases hf (flipCoord x i) with h2 | h2 <;>
-        (try rw [h1, h2] at h ⊢) <;> linarith
-    · have h := hle (flipCoord x i) (by simp [hxi])
-      rw [flipCoord_flipCoord] at h
-      rw [cubeVal_true]
-      rcases hf x with h1 | h1 <;> rcases hf (flipCoord x i) with h2 | h2 <;>
-        (try rw [h1, h2] at h ⊢) <;> linarith
+      ((f x - f (flipCoord x i)) / 2) ^ 2 = (f x - f (flipCoord x i)) / 2 * cubeVal (x i) :=
+    fun x => (halfDiff_mul_cubeVal_eq_sq_of_monotone hf hmono i x).symm
   -- `𝔼[f x^i x_i] = -𝔼[f x x_i]`, by the flip symmetry of the uniform average.
   have hflip : 𝔼 x, f (flipCoord x i) * cubeVal (x i) = -𝔼 x, f x * cubeVal (x i) := by
     have h := expect_comp_flipCoord (fun x => f x * cubeVal (x i)) i
