@@ -12297,7 +12297,7 @@
   "Mathlib/RepresentationTheory/Character": {"to": "RepresentationTheory/finite-group-representations", "title": "Characters of representations"},
   "Mathlib/RepresentationTheory/Coinduced": {"to": "RepresentationTheory/representations-of-groups", "title": "Restriction, induction and coinduction of representations"},
   "Mathlib/RepresentationTheory/Coinvariants": {"to": "RepresentationTheory/representations-of-groups", "title": "Invariants and coinvariants of representations"},
-  "Mathlib/RepresentationTheory/Continuous": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Continuous linear representations"},
+  "Mathlib/RepresentationTheory/Continuous": {"to": "RepresentationTheory/lie-and-topological-representations", "title": "Representations by continuous linear maps"},
   "Mathlib/RepresentationTheory/Equiv": {"to": "RepresentationTheory/representations-of-groups", "title": "Permutation and regular representations"},
   "Mathlib/RepresentationTheory/FDRep": {"to": "RepresentationTheory/representations-of-groups", "title": "Categories of linear representations"},
   "Mathlib/RepresentationTheory/FinGroupCharZero": {"to": "RepresentationTheory/finite-group-representations", "title": "Maschke's theorem"},
