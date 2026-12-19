@@ -17,7 +17,7 @@ Moreover:
 ## Proof depends on
 
 - [The long-run supply of capital](the-long-run-supply-of-capital.md): the supply curve $k^s$ and the net capital share.
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): for the crossing of supply and demand.
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): for the crossing of supply and demand.
 - [Linear saving in effective wealth](linear-saving-in-effective-wealth.md): households' optimal policies are the linear rule $c = (r - g)\, x$ with $g = (r - \rho)/\sigma$, a planned statement of this card used as a proof prerequisite.
 
 *Demand.* The factor prices give $\bar w = \sum_z (1 - \alpha_z) \eta_z Y = (1 - \alpha) Y$ and $K = \alpha Y/(r + \delta)$. So capital relative to the wage bill is $k^d(r) = \alpha/((1 - \alpha)(r + \delta))$, which is positive, continuous and strictly decreasing.

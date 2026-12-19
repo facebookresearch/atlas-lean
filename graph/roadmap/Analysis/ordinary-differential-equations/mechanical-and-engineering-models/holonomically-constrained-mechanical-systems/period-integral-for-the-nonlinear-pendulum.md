@@ -12,8 +12,8 @@ The integral denotes the limit, as $b$ increases to $a$ through $0<b<a$, of the 
 
 - [Oscillation period of a pendulum released from rest](oscillation-period-of-a-pendulum-released-from-rest.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): integration up to a cutoff $b<a$ before passing to the limit $b\uparrow a$.
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration up to a cutoff $b<a$ before passing to the limit $b\uparrow a$.
 
 ## Proof depends on
 

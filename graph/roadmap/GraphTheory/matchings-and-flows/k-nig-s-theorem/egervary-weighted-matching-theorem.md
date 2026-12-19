@@ -11,7 +11,7 @@ None.
 ## Proof depends on
 
 - [Fractional matching polytope and Balinski's half-integrality theorem](../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/fractional-matching-polytope-and-half-integrality.md): for bipartite $G$, the polytope $x \ge 0$, $\sum_{e \ni v} x_e \le 1$ is the matching polytope, so the maximum weight is a linear program.
-- [Strong LP duality in mixed form](../../../Analysis/not-yet-classified/mixed-form-duality/mixed-strong-duality.md): its dual is the minimum over $y$.
+- [Strong LP duality in mixed form](../../../Geometry/convex-geometry/linear-and-integer-optimization/mixed-form-duality/mixed-strong-duality.md): its dual is the minimum over $y$.
 
 ## Remarks
 
