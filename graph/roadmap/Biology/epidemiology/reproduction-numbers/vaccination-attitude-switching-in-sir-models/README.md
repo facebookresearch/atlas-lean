@@ -17,7 +17,6 @@
 - [Lifespan-scaled form of the disease-free susceptible fraction](dfe-susceptible-eq-preprint.md)
 - [The Jacobian at the disease-free state](has-fderiv-at-field-dfe.md)
 - [Threshold for the Jacobian matrix at the disease-free state](is-hurwitz-dfe-jacobian-iff.md)
-- [Threshold for every Jacobian of the field at the disease-free state](is-hurwitz-jacobian-iff.md)
 - [An unstable eigenvalue when `R_v > 1`](exists-re-pos-of-one-lt-reproduction-num.md)
 - [The zero eigenvalue at the threshold](zero-mem-spectrum-of-reproduction-number.md)
 - [`R_v` is the spectral radius of the next-generation matrix](reproduction-number-eq-r0.md)
