@@ -15,7 +15,7 @@ has exactly one solution in $U$. Here $U$ is a neighborhood for the periodic $C^
 
 ## Proof depends on
 
-- [Derivative of the pendulum forcing map at rest](derivative-of-the-pendulum-forcing-map.md)
+- [Derivative of the pendulum forcing map at rest](linearization-at-rest-of-the-periodic-pendulum.md)
 - [Resonant periods of the linearized pendulum](resonant-periods-of-the-linearized-pendulum.md)
 - [Inverse function theorem on Banach manifolds, bijective form](../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-bijective-mfderiv.md): use the real periodic Banach spaces as their own model manifolds, with the $C^1$ forcing map and its invertible derivative at zero.
 
