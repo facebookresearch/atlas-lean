@@ -15,3 +15,5 @@ comparison of small sections with lattices attached to coordinate rings.
 - [Yuan's inequality for arithmetic volumes](yuan-inequality.md)
 - [Moriwaki's generalized Hodge index theorem](generalized-hodge-index-theorem.md)
 - [Small sections and lattices of homogeneous coordinate rings](small-sections-and-coordinate-lattices.md)
+- [Normalized curvature volume form](normalized-curvature-volume-form.md)
+- [Distortion function of a hermitian line bundle](distortion-function-of-a-hermitian-line-bundle.md)
