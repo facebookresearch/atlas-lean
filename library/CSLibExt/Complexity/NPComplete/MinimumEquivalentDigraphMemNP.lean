@@ -656,7 +656,9 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
+/-- A list of elements whose encodings have length at most `B` uses at most `2 * B + 1` bits
+per element, including framing. -/
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
     (h : ∀ a ∈ as, (bitEncode a).length ≤ B) :
     (bitEncode as).length ≤ as.length * (2 * B + 1) := by
   induction as with
@@ -668,7 +670,8 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : L
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+/-- The decoded natural needs at most one bit more than its possibly noncanonical input. -/
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
