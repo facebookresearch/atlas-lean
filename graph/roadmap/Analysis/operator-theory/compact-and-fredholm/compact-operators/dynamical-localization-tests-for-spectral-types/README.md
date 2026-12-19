@@ -5,3 +5,4 @@ These pages distinguish pointwise decay on the absolutely continuous subspace, u
 - [Pointwise decay after relative compact localization](pointwise-decay-after-relative-compact-localization.md)
 - [Uniform orbit test for the pure point subspace](uniform-orbit-test-for-the-pure-point-subspace.md)
 - [Time-first average test for the continuous subspace](time-first-average-test-for-the-continuous-subspace.md)
+- [Fixed-localizer mean-norm decay on the continuous subspace](fixed-localizer-mean-norm-decay-on-the-continuous-subspace.md)
