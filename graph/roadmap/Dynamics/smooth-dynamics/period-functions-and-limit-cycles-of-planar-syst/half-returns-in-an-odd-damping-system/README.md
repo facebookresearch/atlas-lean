@@ -14,3 +14,4 @@ These pages cover excursions between the vertical half-axes of a planar oscillat
 - [Energy change on the two inner legs](energy-change-on-the-two-inner-legs.md)
 - [Energy loss between the outer crossings](energy-loss-between-the-outer-crossings.md)
 - [Backward exclusion of outer graph contact](backward-exclusion-of-outer-graph-contact.md)
+- [Shifted-circle confinement of right-half-plane arcs](shifted-circle-confinement-of-right-half-plane-arcs.md)
