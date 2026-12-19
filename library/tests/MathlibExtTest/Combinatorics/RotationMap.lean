@@ -51,4 +51,26 @@ example : (cycle5.zigzag swap2).IsNDLambdaGraph 1 := isNDLambdaGraph_one _
 example : cycle5.adjMatrix.mulVec (1 : Fin 5 → ℝ) = (2 : ℝ) • (1 : Fin 5 → ℝ) := by
   simpa using adjMatrix_mulVec_one cycle5
 
+/-- The derandomized square of the `5`-cycle by the perfect matching on its two labels takes two
+`G`-steps correlated by one `H`-step: from `0` with label `false`, the first step goes forward to
+`1` and arrives with label `true`, the matching turns that label into `false`, and the second step
+goes forward again to `2`, arriving with label `true`. -/
+example : (RozenmanVadhan.derandomized_square (Fin 5) Bool Unit cycle5 swap2).1.rot
+    (0, (false, ())) = (2, (true, ())) := by
+  decide
+
+/-- From `0` with label `true`, both steps go backward: the walk reaches `3`, arriving with label
+`false`. -/
+example : (RozenmanVadhan.derandomized_square (Fin 5) Bool Unit cycle5 swap2).1.rot
+    (0, (true, ())) = (3, (false, ())) := by
+  decide
+
+/-- The rotation law of the derandomized square, read off its defining property. -/
+example (v : Fin 5) (i : Bool) :
+    (RozenmanVadhan.derandomized_square (Fin 5) Bool Unit cycle5 swap2).1.rot (v, (i, ())) =
+      ((cycle5.rot ((cycle5.rot (v, i)).1, (swap2.rot ((cycle5.rot (v, i)).2, ())).1)).1,
+        ((cycle5.rot ((cycle5.rot (v, i)).1, (swap2.rot ((cycle5.rot (v, i)).2, ())).1)).2,
+          (swap2.rot ((cycle5.rot (v, i)).2, ())).2)) :=
+  (RozenmanVadhan.derandomized_square (Fin 5) Bool Unit cycle5 swap2).2 v i ()
+
 end MathlibExtTest.Combinatorics.RotationMap
