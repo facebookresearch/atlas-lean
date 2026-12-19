@@ -15,11 +15,15 @@ is not semialgebraic. Here $\rho(A,B)$ is the joint spectral radius of the pair.
 
 ## Proof depends on
 
-See the missing prerequisites below.
+- [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
+- [Is Semialgebraic preimage](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-projection/is-semialgebraic-preimage.md)
+- [Has Semialgebraic Projections](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/has-semialgebraic-projections.md)
+- [Is Semialgebraic Map](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-maps/is-semialgebraic-map.md)
 
 ## Expansion
 
-A proof needs the alternating stability and instability along Kozyakin’s family and the finiteness of the number of components of a semialgebraic subset of the line (§2, proof of Theorem 3).
+- Prove that a [semialgebraic](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/is-semialgebraic.md) subset of $\mathbb R$ has finitely many connected components (used without proof in Ahmadi and Jungers, 2016, §2, proof of Theorem 3, pp. 8–9).
+- Prove that the map $t\mapsto(A_1(t),A_2(t))$ given by the formulas of [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md), on the set of $t\in[-1,1]$ with $3\pi t^3\ne2$, is a [semialgebraic map](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-maps/is-semialgebraic-map.md) (used without proof in Ahmadi and Jungers, 2016, §2, proof of Theorem 3, pp. 8–9).
 
 ## Sources
 

@@ -63,7 +63,8 @@ namespace VTrace
 theorem traceProduct_nonneg {cbar : ℝ} (hc : 0 ≤ cbar) (π μ : StochasticPolicy S A) :
     ∀ (t : ℕ) (h : History S A t), 0 ≤ traceProduct cbar π μ t h
   | 0, _ => zero_le_one
-  | t + 1, h => mul_nonneg (traceProduct_nonneg hc π μ t h.1) (truncatedRatio_nonneg hc π μ _ _)
+  | t + 1, h => mul_nonneg (traceProduct_nonneg hc π μ t h.1)
+      (le_min hc (div_nonneg (π.prob_nonneg _ _) (μ.prob_nonneg _ _)))
 
 -- The term at time `t` of the series along a trajectory `ω`, whose point at time `n` is
 -- `(x_n, a_n)`: `γ^t (c_0 ⋯ c_{t-1}) ρ_t (r_t + γ V(x_{t+1}) - V(x_t))`.
@@ -86,8 +87,9 @@ theorem abs_term_le (P : Parameters) {M : MDP S A ℝ} (π μ : StochasticPolicy
     (h : History S A t) (a : A) (y : S) :
     |term P M π μ V t h a y| ≤ traceProduct P.cBar π μ t h * (P.rhoBar * B) := by
   have hT := traceProduct_nonneg P.cBar_nonneg π μ t h
-  have hρ := truncatedRatio_nonneg (P.cBar_nonneg.trans P.cBar_le_rhoBar) π μ
-    (History.last t h) a
+  have hρ : 0 ≤ truncatedRatio P.rhoBar π μ (History.last t h) a :=
+    le_min (P.cBar_nonneg.trans P.cBar_le_rhoBar)
+      (div_nonneg (π.prob_nonneg _ _) (μ.prob_nonneg _ _))
   have hδ := hB (History.last t h) a y
   have hρle : truncatedRatio P.rhoBar π μ (History.last t h) a ≤ P.rhoBar := min_le_left _ _
   rw [term, abs_mul, abs_mul, abs_of_nonneg hT, abs_of_nonneg hρ, mul_assoc]

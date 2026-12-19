@@ -1200,9 +1200,6 @@ theorem nonempty_level (k : Fin 3) {i : ℕ} (hi : i ≤ N) : Nonempty {x : Stat
   obtain ⟨l, hlk⟩ := exists_ne k
   exact ⟨⟨edgeState N k l i, edgeState_apply_left (Ne.symm hlk) hi⟩⟩
 
-theorem lowUp_le (k : Fin 3) (x : State N) : lowUp φ N k (x.1 k) ≤ upProb φ N k x :=
-  ciInf_le (Finite.bddBelow_range _) (⟨x, rfl⟩ : {y : State N // y.1 k = x.1 k})
-
 theorem le_lowDown (k : Fin 3) (x : State N) : downProb φ N k x ≤ lowDown φ N k (x.1 k) :=
   le_ciSup (f := fun z : {y : State N // y.1 k = x.1 k} => downProb φ N k z)
     (Finite.bddAbove_range _) ⟨x, rfl⟩
@@ -1284,7 +1281,8 @@ theorem comparison_bounds (hφ : PositiveFitness φ N) (hN : N ≠ 0) (k : Fin 3
   obtain ⟨hl0, hd0, hu0, hD0⟩ := comparison_endpoints hφ k (i := 0) (Or.inl rfl)
   obtain ⟨hlN, hdN, huN, hDN⟩ := comparison_endpoints hφ k (i := N) (Or.inr rfl)
   exact ⟨bdFixationProb_le_fixationProb hφ hN k (fun i hi => (comparison_le hφ k hi).1) hl0 hd0
-      hlN hdN (fun y _ _ => ⟨lowUp_le k y, le_lowDown k y⟩) x,
+      hlN hdN (fun y _ _ => ⟨ciInf_le (Finite.bddBelow_range _)
+        (⟨y, rfl⟩ : {z : State N // z.1 k = y.1 k}), le_lowDown k y⟩) x,
     fixationProb_le_bdFixationProb hφ hN k (fun i hi => (comparison_le hφ k hi).2) hu0 hD0 huN
       hDN (fun y _ _ => ⟨le_highUp k y, highDown_le k y⟩) x⟩
 
@@ -1886,7 +1884,8 @@ theorem fixationProb_coupling_bounds {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : ∀ 
         ⟨fun hc => bdFixationProb_le_fixationProb (hφ N) hN t hle ha0 hb0 haN hbN hc,
           fun hc => fixationProb_le_bdFixationProb (hφ N) hN t hle ha0 hb0 haN hbN hc⟩,
       fun i hi => comparison_le (hφ N) t hi, fun i hi => comparison_endpoints (hφ N) t hi,
-      fun x => ⟨lowUp_le t x, le_lowDown t x, le_highUp t x, highDown_le t x⟩,
+      fun x => ⟨ciInf_le (Finite.bddBelow_range _) (⟨x, rfl⟩ : {z : State N // z.1 t = x.1 t}),
+        le_lowDown t x, le_highUp t x, highDown_le t x⟩,
       comparison_bounds (hφ N) hN t, fun x y hxy => upProb_le_upProb_iff (hφ N) hxy⟩,
     fun f g h hh hgh hfg => ⟨fun N hN hc x => ?_, fun hc a ha x hx => ?_⟩⟩
   · obtain ⟨u', -, hu'⟩ := existsUnique_fixationProb (hφ N) hN t

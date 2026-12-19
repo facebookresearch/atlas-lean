@@ -404,7 +404,7 @@ omit [Countable E] [DecidableEq E] in
 summable sequence of approximations). -/
 theorem ati_aeTail_of_approxFarOut {window : ℕ → Set E}
     (hwindow : Monotone window)
-    {mu : Measure (ConfigSpace E)} [IsFiniteMeasure mu]
+    {mu : Measure (ConfigSpace E)}
     {s : Set (ConfigSpace E)} (happ : AtiApproxFarOut window mu s) :
     ∃ s' : Set (ConfigSpace E), AtiTailEvent window s' ∧ s =ᵐ[mu] s' := by
   have hpos : ∀ n : ℕ, (0 : ℝ≥0∞) < ((2 : ℝ≥0∞)⁻¹) ^ n :=

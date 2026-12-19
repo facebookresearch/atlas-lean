@@ -61,10 +61,13 @@ rules), indexed by a nonempty finite type $\iota$. The regret against the family
 
 $$\max_{j \in \iota} \sum_{t < T} \sum_{i \in K} p_t(i) \bigl(\ell_t(i) - \ell_t(F_j(i))\bigr).$$
 
+The type $K$ may be empty and $T$ may be $0$; then every sum is $0$, and so is the regret.
+
 Source: A. Blum and Y. Mansour, "Learning, Regret Minimization, and Equilibria", Chapter 4 of
 N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), *Algorithmic Game Theory*,
-Cambridge University Press, 2007, Section 4.2, which defines this regret for a finite set of
-memoryless modification rules, probability distributions $p_t$ and losses in $[0, 1]$. -/
+Cambridge University Press, 2007, Section 4.2, pp. 7–8 of the authors' copy (paraphrased: it
+defines this regret for a finite set of memoryless modification rules, probability distributions
+$p_t$ and losses in $[0, 1]$). -/
 def modificationRegret {ι : Type*} [Fintype ι] [Nonempty ι] (F : ι → K → K)
     (play loss : Fin T → K → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun j =>

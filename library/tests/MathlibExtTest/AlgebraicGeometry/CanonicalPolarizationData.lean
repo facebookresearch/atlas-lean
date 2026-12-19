@@ -102,7 +102,7 @@ example {S : Type u} [CommRing S] {A : Scheme.{u}}
     {f : A ⟶ Spec (CommRingCat.of S)} (G : RelativeGroupLaw S f)
     {T : Scheme.{u}} (t : T ⟶ Spec (CommRingCat.of S)) :
     G.mul t (G.one t) (G.one t) = G.one t ∧ negMor G ≫ f = f :=
-  ⟨G.one_mul t (G.one t), negMor_over G⟩
+  ⟨G.one_mul t (G.one t), CategoryTheory.Over.w _⟩
 
 /-- The kernel condition is an equality with the `2`-torsion, not only a
 containment: the identity point lies in the Mumford kernel. -/

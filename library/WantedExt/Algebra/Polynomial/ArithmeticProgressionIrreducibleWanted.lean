@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionAuxiliaryRoot
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionPolynomial
+public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionQuarticFactorization
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionRootNorm
 public import MathlibExt.Algebra.Polynomial.ArithmeticProgressionRootPower
 public import MathlibExt.Algebra.Polynomial.PerronIrreducibility
@@ -45,20 +46,6 @@ open Polynomial
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **The arithmetic-progression quartic is not a product of two quadratics.** Let $a$, $d$ be
-coprime integers with $0 < d \le a$. Then the polynomial
-$a x^4 + (a + d) x^3 + (a + 2d) x^2 + (a + 3d) x + (a + 4d)$ is not the product of two
-polynomials of degree $2$ in $\mathbb{Z}[x]$.
-
-Source: Hiroaki Kakuma, *Irreducibility of Polynomials with Coefficients in a Positive
-Arithmetic Progression*, INTEGERS 26 (2026), Article A92, Theorem 4
-(`integers-2026-A92-thm-4`). -/
-public theorem_wanted arithProgPoly_four_not_mul_quadratics {a d : ℕ} (hd : 0 < d) (had : d ≤ a)
-    (hcop : Nat.Coprime a d) :
-    ¬ ∃ g h : ℤ[X], g.natDegree = 2 ∧ h.natDegree = 2 ∧
-      ∑ i ∈ Finset.range 5, C ((a : ℤ) + i * d) * X ^ (4 - i) = g * h
-
 
 
 /-- **Exact floors at powers of the auxiliary root (all exponents).** Let $m \ge 2$, let $a$, $d$
