@@ -15,6 +15,15 @@ The zero-frequency stationary mode is constant for every $\alpha$. For $\alpha\n
 - [Carathéodory solutions of linear systems with locally integrable inputs](../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
+## Expansion
+
+A good expansion links:
+
+- the general complex-valued solution on an interval of $y''=-\mu^2y$ for $\mu\in\mathbb C\setminus\{0\}$, and of $y''=0$;
+- the solution set of $\sin z=\beta\cos z$ for complex $z$ and real $\beta$: exactly $z\in\arctan\beta+\pi\mathbb Z$;
+- the separation step: for a nontrivial separated product solving $u_{tt}=c^2u_{xx}$ there is $k\in\mathbb C$ with $X''=-k^2X$ and $T''=-c^2k^2T$;
+- the linear independence of $e^{-ickt}$ and $e^{ickt}$ for $k\ne0$.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=152), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026). Problems to Sections 4.1 and 4.2, Problem 9, printed p. 142, for the setting: the wave equation on an interval with a Neumann condition at the left end and the condition $u_x+i\alpha u_t=0$, $\alpha$ real, at the right end. The main result is derived here.
