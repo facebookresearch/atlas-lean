@@ -29,7 +29,7 @@ $$
 
 ## Expansion
 
-1. Give a source or a checked proof for the finite-horizon implication using the robust barrier margin and Boole's inequality for the failure events.
+1. Give a source or a checked proof for the finite-horizon implication. The intended argument works on the intersection of the per-step error events under the trajectory law: on that intersection, a local Lipschitz comparison $h(x_{k+1}) \ge h(\hat f(x_k,u_k)) - L_h\varepsilon_k$ and induction on $k$ keep every state in $C$, and Boole's inequality bounds the probability of the union of the $H$ failure events by $H\delta$. No independence of the events is needed. The deterministic robust CBF result does not apply directly, since it assumes a uniform error envelope over all safe states and actions. A page stating the local Lipschitz comparison for a real-valued Lipschitz function is still missing.
 2. Specify a uniform Gaussian process error bound for deterministic dynamics in a reproducing kernel Hilbert space that covers the states selected by the controller.
 3. Calibrate the errors on exchangeable trajectories under the fixed filtered policy, or use weighted conformal bounds to account for a change of policy.
 
@@ -41,11 +41,11 @@ $$
 
 ## Proof depends on
 
-- [Robust CBF safety filter under bounded learned-dynamics error](robust-cbf-safety-filter-under-learned-dynamics-error.md)
 - [Prob properties](../../../../Probability/distributions/distribution-functions/characterization-of-distribution-functions/prob-properties.md)
 
 ## Background
 
+- [Robust CBF safety filter under bounded learned-dynamics error](robust-cbf-safety-filter-under-learned-dynamics-error.md): the deterministic result under a uniform error envelope
 - [One-step barrier bound under a Gaussian process error box](one-step-gaussian-process-barrier-bound.md)
 - [The Gaussian-process posterior](../../supervised-learning/gaussian-process-regression/cond-distrib-test-given-targets.md)
 - [Split conformal coverage](../../../../Probability/hypothesis-testing/split-conformal-prediction/of-real-one-sub-le-measure-coe-le-split.md)

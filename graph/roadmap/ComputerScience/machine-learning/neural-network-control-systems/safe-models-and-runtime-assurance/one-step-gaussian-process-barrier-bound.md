@@ -6,8 +6,11 @@ posterior mean and standard deviation vectors. Use the multiplier $k_\delta \ge 
 lower barrier estimate $B$ of the affine CBF constraint, with $0 \le \delta,\eta \le 1$.
 
 On a common probability space, let the action $a$ and slack $\epsilon$ satisfy the
-actuator limits and $B(s,a) \ge (1-\eta)h(s) - \epsilon$ at every outcome. Assume the
-events below are measurable and that the box covers all coordinates at this query:
+actuator limits and $B(s,a) \ge (1-\eta)h(s) - \epsilon$ at every outcome. Assume that
+admissible transitions remain in the state space, so $s^+ \in S$ at every outcome. If
+$\mu_d$ and $\sigma_d$ are posterior quantities given observed data, both probabilities below are conditional on the same
+observed data. Assume the events below are measurable and that the box covers all
+coordinates at this fixed query $s$:
 
 $$
 \Pr\bigl(|d(s)-\mu_d(s)| \le k_\delta \sigma_d(s)\bigr) \ge 1-\delta.
@@ -19,7 +22,10 @@ $$
 \Pr\bigl(h(s^+) \ge B(s,a) \ge (1-\eta)h(s)-\epsilon\bigr) \ge 1-\delta.
 $$
 
-For $\epsilon=0$ and $h(s) \ge 0$, this gives $\Pr(h(s^+) \ge 0) \ge 1-\delta$.
+For $\epsilon=0$ and $s \in C$, this gives $\Pr(s^+ \in C) \ge 1-\delta$, since
+$s^+ \in S$ and $h(s^+) \ge (1-\eta)h(s) \ge 0$ on the box event. The bound concerns one
+fixed query; coverage at a fixed query does not by itself give coverage at queries chosen
+adaptively, such as the states along a closed-loop trajectory.
 
 ## Depends on
 
