@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.RingTheory.Binomial
 public import MathlibExt.NumberTheory.HyperharmonicEulerSums
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.SmoothSeries
@@ -44,7 +45,9 @@ namespace MetaMathlibExt
 open Finset Filter MeasureTheory Set
 open scoped Topology
 
-private lemma multichoose_product (r : ℝ) (n : ℕ) :
+/-- For real `r` and natural `n`, the multichoose coefficient is the product of the
+`n` consecutive factors starting at `r`, divided by `n!`. -/
+public lemma multichoose_product (r : ℝ) (n : ℕ) :
     Ring.multichoose r n = (∏ i ∈ range n, (r + i)) / n.factorial := by
   have hprod : (ascPochhammer ℕ n).smeval r = ∏ i ∈ range n, (r + i) := by
     induction n with
@@ -54,10 +57,13 @@ private lemma multichoose_product (r : ℝ) (n : ℕ) :
       simp [Polynomial.smeval_add, Polynomial.smeval_X, Polynomial.smeval_natCast]
   apply (eq_div_iff (by positivity : (n.factorial : ℝ) ≠ 0)).mpr
   rw [mul_comm, ← nsmul_eq_mul, Ring.factorial_nsmul_multichoose_eq_ascPochhammer, hprod]
-private lemma multichoose_nonnegative (r : ℝ) (hr : 0 ≤ r) (n : ℕ) :
+
+/-- For nonnegative real `r`, every multichoose coefficient of `r` is nonnegative. -/
+public lemma multichoose_nonnegative (r : ℝ) (hr : 0 ≤ r) (n : ℕ) :
     0 ≤ Ring.multichoose r n := by
   rw [multichoose_product]
   exact div_nonneg (prod_nonneg fun i _ => add_nonneg hr (Nat.cast_nonneg i)) (by positivity)
+
 private lemma multichoose_mono (r s : ℝ) (hr : 0 ≤ r) (hrs : r ≤ s) (n : ℕ) :
     Ring.multichoose r n ≤ Ring.multichoose s n := by
   rw [multichoose_product, multichoose_product]
@@ -107,8 +113,12 @@ private lemma multichoose_derivative_bound (r ε : ℝ) (hr : 0 < r) (hε : 0 < 
     _ = ε * (∏ i ∈ range n, (r + i)) * ∑ i ∈ range n, (r + i)⁻¹ := by field_simp
     _ ≤ (∏ i ∈ range n, (r + i)) * (1 + ε * ∑ i ∈ range n, (r + i)⁻¹) := by nlinarith
     _ ≤ _ := hprod n
-private noncomputable def realBeta (a b : ℝ) : ℝ :=
+
+/-- The real beta function `B(a, b) = Γ(a) Γ(b) / Γ(a + b)` for real `a` and `b`,
+with division by zero read as zero. -/
+@[expose] public noncomputable def realBeta (a b : ℝ) : ℝ :=
   Real.Gamma a * Real.Gamma b / Real.Gamma (a + b)
+
 private lemma realBeta_cast (a b t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
     ((t ^ (a - 1) * (1 - t) ^ (b - 1) : ℝ) : ℂ) =
       (t : ℂ) ^ ((a : ℂ) - 1) * (1 - (t : ℂ)) ^ ((b : ℂ) - 1) := by
@@ -138,7 +148,10 @@ private lemma realBeta_integral (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     ← Complex.Gamma_ofReal, ← Complex.Gamma_ofReal, ← Complex.Gamma_ofReal,
     Complex.ofReal_add, ← h]
   exact setIntegral_congr_fun measurableSet_Ioo (realBeta_cast a b)
-private lemma multichoose_beta_hasSum (r a : ℝ) (hr : 0 < r) (hr1 : r < 1) (ha : 0 < a) :
+
+/-- For real `0 < r < 1` and `a > 0`, the series of multichoose coefficients of `r`
+weighted by `1 / (n + a)` converges to the beta value `B(a, 1 - r)`. -/
+public lemma multichoose_beta_hasSum (r a : ℝ) (hr : 0 < r) (hr1 : r < 1) (ha : 0 < a) :
     HasSum (fun n : ℕ => Ring.multichoose r n / ((n : ℝ) + a)) (realBeta a (1 - r)) := by
   let F (n : ℕ) (t : ℝ) := Ring.multichoose r n * t ^ (n + a - 1 : ℝ)
   have hterm (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) (n : ℕ) :
@@ -180,6 +193,7 @@ private lemma multichoose_beta_hasSum (r a : ℝ) (hr : 0 < r) (hr1 : r < 1) (ha
   rw [restrict_Ioo_eq_restrict_Ioc, ← intervalIntegral.integral_of_le zero_le_one,
     integral_rpow (Or.inl (by linarith : -1 < (n : ℝ) + a - 1)), sub_add_cancel,
     Real.one_rpow, Real.zero_rpow hn.ne', sub_zero, div_eq_mul_inv, one_div]
+
 private noncomputable def realPsi (a : ℝ) : ℝ := deriv Real.Gamma a / Real.Gamma a
 private lemma realBeta_derivative (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
     HasDerivAt (fun x => realBeta x b) (realBeta a b * (realPsi a - realPsi (a + b))) a := by
@@ -386,7 +400,10 @@ private lemma multichoose_eq_hyperharmonic (r : ℝ) (n : ℕ) :
     Finset.sum_singleton]
   push_cast
   rfl
-private lemma multichoose_half (n : ℕ) :
+
+/-- At `r = 1/2` the `n`-th multichoose coefficient is the central binomial coefficient
+`(2n choose n)` divided by `4^n`. -/
+public lemma multichoose_half (n : ℕ) :
     Ring.multichoose (1 / 2 : ℝ) n = ((2 * n).choose n : ℝ) / 4 ^ n := by
   apply Complex.ofReal_injective
   rw [multichoose_eq_hyperharmonic]
@@ -394,6 +411,7 @@ private lemma multichoose_half (n : ℕ) :
   rw [generalizedHyperharmonic_half_eq, oddMultipleHarmonic_zero]
   push_cast
   ring
+
 private lemma odd_one_range (n : ℕ) :
     oddMultipleHarmonic 1 n = ∑ i ∈ range n, ((1 / 2 : ℝ) + i)⁻¹ := by
   rw [oddMultipleHarmonic, powersetCard_one, sum_map]
