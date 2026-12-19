@@ -75,7 +75,7 @@ example : others (![1, 2, 4] : Fin 3 → ℝ) 0 = 6 := by
 
 /-- A player's deviation does not change the pooled population of the others. -/
 example (σ : Fin 3 → ℝ) (x : ℝ) : others (Function.update σ 1 x) 1 = others σ 1 :=
-  others_update σ 1 x
+  Finset.sum_congr rfl fun _ hℓ ↦ Function.update_of_ne (Finset.ne_of_mem_erase hℓ) _ _
 
 /-! ### A contest with a nonzero alternating advantage -/
 
