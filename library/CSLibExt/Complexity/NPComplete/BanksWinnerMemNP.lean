@@ -671,6 +671,19 @@ theorem nodupRaw_pair {r : List Bool} {L : List (ℕ × ℕ)} (h : bitDecode r =
 theorem polyNodupRaw (single : Bool) {f : List Bool → List Bool} (hf : IsPolyTime f) :
     IsPolyTime fun s => nodupRaw single (f s) :=
   polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (single, false, none)))
+/-- Given a polynomial-time bit-string function `f`, it takes polynomial time to check that
+`f x` decodes as a list of distinct natural numbers. Distinctness is tested on the numbers,
+not their possibly noncanonical encodings. -/
+public theorem polyNodupNat {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    IsPolyTime fun x => (bitDecode (α := List ℕ) (f x)).any fun l => decide l.Nodup := by
+  have h := combine Bool.and (polyDecodable_list polyDecodable_nat _ hf)
+    (polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (true, false, none))))
+  convert h using 1
+  funext x
+  cases hx : bitDecode (α := List ℕ) (f x) with
+  | none => rfl
+  | some l =>
+    exact (countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) hx).symm
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
