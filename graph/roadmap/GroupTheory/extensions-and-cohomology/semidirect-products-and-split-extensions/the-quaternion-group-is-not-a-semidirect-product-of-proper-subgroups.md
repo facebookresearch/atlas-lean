@@ -1,18 +1,6 @@
 # The quaternion group is not a semidirect product of proper subgroups
 
-Let $Q$ be the quaternion group of order $8$. Then $Q$ is not a semidirect product of two proper subgroups: there are no subgroups $N \ne Q$ and $K \ne Q$ of $Q$ with $N$ normal in $Q$, $NK = Q$ and $N \cap K = \{1\}$.
-
-## Depends on
-
-- [Quaternion group](groups-of-small-order/quaternion-group.md), for $Q$
-- [Subgroup](../../group-basics/subgroup.md), for $N$ and $K$
-- [Normal subgroup](../../group-basics/normal-subgroup.md), for the normality of $N$
-- [A group with a normal subgroup and a complement is a semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the internal semidirect-product criterion being ruled out
-
-## Proof depends on
-
-- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
-- [A nonabelian group of order 8 is dihedral or quaternion](groups-of-small-order/nonabelian-groups-of-order-8.md), for the uniqueness of the involution in $Q$
+Let $Q$ be the [quaternion group](groups-of-small-order/quaternion-group.md) of order $8$. Then $Q$ is not a [semidirect product](a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md) of two proper subgroups: there are no [subgroups](../../group-basics/subgroup.md) $N \ne Q$ and $K \ne Q$ of $Q$ with $N$ [normal](../../group-basics/normal-subgroup.md) in $Q$, $NK = Q$ and $N \cap K = \{1\}$.
 
 ## Sources
 
