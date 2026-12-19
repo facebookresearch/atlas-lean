@@ -9,7 +9,7 @@ Thus the exponents from the power trial are $|n|,-|n|,2+|n|,2-|n|$, counted with
 ## Depends on
 
 - [Radial equation for a biharmonic angular mode](radial-equation-for-a-biharmonic-angular-mode.md)
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 

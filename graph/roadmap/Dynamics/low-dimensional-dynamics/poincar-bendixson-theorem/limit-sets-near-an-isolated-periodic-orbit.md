@@ -7,10 +7,10 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [The Euclidean plane](plane.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
 - [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
-- [Has No Isolated Periodic Orbits](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/has-no-isolated-periodic-orbits.md)
+- [Has No Isolated Periodic Orbits](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/has-no-isolated-periodic-orbits.md)
 
 ## Proof depends on
 
