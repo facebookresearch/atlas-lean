@@ -288,14 +288,16 @@ Source: Mohan, Raj Kumar Mistri, Ram Krishna Pandey, *Some Direct and Inverse Pr
 Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 8. -/
 public theorem card_restrictedSignedSumset_ge_of_gap_conditions
     (h : ℕ) (hh : 3 ≤ h) (a : Fin (h + 1) → ℤ) (ha : StrictMono a)
-    (hpos : ∀ i, 0 < a i)
     (hfirst : a ⟨2, by omega⟩ - a ⟨1, by omega⟩ < 2 * a ⟨0, by omega⟩)
     (hgaps : ∀ i : Fin (h - 2),
       a ⟨1, by omega⟩ - a ⟨0, by omega⟩ <
         2 * (a ⟨i + 3, by omega⟩ - a ⟨i + 2, by omega⟩)) :
     ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) ≥
       ((h + 1 : ℕ) : ℤ) ^ 2 + 1 := by
-  have hc := card_signed_of_gaps h (by omega) a ha (hpos _) hfirst (fun i j hi hij => by
+  -- Since `a₂ < a₃`, the first gap condition forces `0 < a₁`.
+  have h12 : a ⟨1, by omega⟩ < a ⟨2, by omega⟩ := ha (Fin.mk_lt_mk.mpr (by omega))
+  have hpos : 0 < a ⟨0, by omega⟩ := by omega
+  have hc := card_signed_of_gaps h (by omega) a ha hpos hfirst (fun i j hi hij => by
     let k : Fin (h - 2) := ⟨i.val - 2, by have := j.isLt; omega⟩
     have ei : (⟨k.val + 2, by have := k.isLt; omega⟩ : Fin (h + 1)) = i := Fin.ext (by
       dsimp [k]; omega)

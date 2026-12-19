@@ -1633,8 +1633,7 @@ theorem tendsto_dfe {p : Parameters} (hp : p.IsAdmissible) (hRc : Rc p ≤ 1)
     ring
   -- the ω-limit points lie in the feasible region, have `S ≤ S*`, and `L = ℓ`
   have hωΩ : ∀ y, MapClusterPt y atTop x → y ∈ feasibleRegion p := fun y hy =>
-    MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy hK.isClosed
-      ((eventually_ge_atTop 0).mono hΩ)
+    hK.isClosed.mem_of_mapClusterPt hy ((eventually_ge_atTop 0).mono hΩ)
   have hωS : ∀ y, MapClusterPt y atTop x → y (.inr 0) ≤ p.Sstar := by
     intro y hy
     refine _root_.le_of_forall_pos_le_add fun η hη => ?_
@@ -1647,19 +1646,16 @@ theorem tendsto_dfe {p : Parameters} (hp : p.IsAdmissible) (hRc : Rc p ≤ 1)
       have := susceptible_sub_le hp hx hΩ t h2
       change x t (.inr 0) ≤ p.Sstar + η
       linarith
-    exact MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy
-      (isClosed_le (continuous_apply _) continuous_const) hev
+    exact (isClosed_le (continuous_apply _) continuous_const).mem_of_mapClusterPt hy hev
   have hcont : Continuous (lyapunov p) := by unfold lyapunov; fun_prop
   have hωL : ∀ y, MapClusterPt y atTop x → lyapunov p y = ℓ := by
     intro y hy
     have hy' := MapClusterPt.continuousAt_comp hcont.continuousAt hy
     refine le_antisymm (_root_.le_of_forall_pos_le_add fun η hη => ?_)
       (_root_.le_of_forall_pos_le_add fun η hη => ?_)
-    · exact MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy'
-        (isClosed_le continuous_id continuous_const)
+    · exact (isClosed_le continuous_id continuous_const).mem_of_mapClusterPt hy'
         (hLlim.eventually (eventually_le_nhds (by linarith : ℓ < ℓ + η)))
-    · have := MathlibExt.Analysis.ODE.mem_of_mapClusterPt_of_eventually_mem hy'
-        (isClosed_le continuous_const continuous_id)
+    · have := (isClosed_le continuous_const continuous_id).mem_of_mapClusterPt hy'
         (hLlim.eventually (eventually_ge_nhds (by linarith : ℓ - η < ℓ)))
       have h' : ℓ - η ≤ lyapunov p y := this
       linarith

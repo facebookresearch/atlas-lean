@@ -10,8 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.LemkeHowson
-public import WantedExt.GameTheory.OptimisticHedgeWanted
-import all WantedExt.GameTheory.OptimisticHedgeWanted
+public import MathlibExt.GameTheory.OptimisticHedgeSmoothness
 
 /-!
 # Last-iterate convergence of optimistic multiplicative weights
@@ -71,8 +70,8 @@ public theorem_wanted optimisticHedge_tendsto_of_unique (n : Fin 2 → ℕ) [∀
     ∃ η₀ : ℝ, 0 < η₀ ∧ ∀ (η : ℝ) (hη : 0 < η), η < η₀ →
       ∃ (T : ℕ) (η' : ℝ), 0 < η' ∧
         ∀ (z : ℕ → ∀ i, Fin (n i) → ℝ) (ℓ : ℕ → ∀ i, Fin (n i) → ℝ),
-          (∀ t, t ≤ T → z t = (❰optimisticHedge❱ 2 n cost hcost η hη).1.1 t ∧
-            ℓ t = (❰optimisticHedge❱ 2 n cost hcost η hη).1.2 t) →
+          (∀ t, t ≤ T → z t = (optimisticHedge 2 n cost hcost η hη).1.1 t ∧
+            ℓ t = (optimisticHedge 2 n cost hcost η hη).1.2 t) →
           (∀ t, T ≤ t → ∀ i, ℓ (t + 1) i = pureCost cost (z t) i ∧
             z (t + 1) i = expWeight (z t i) fun a => -η' * (2 * ℓ (t + 1) i a - ℓ t i a)) →
           Tendsto (fun t => (z t 0, z t 1)) atTop

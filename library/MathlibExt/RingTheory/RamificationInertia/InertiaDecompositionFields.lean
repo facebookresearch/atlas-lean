@@ -65,6 +65,24 @@ theorem le_of_card_subgroupOf_eq {G : Type*} [Group G] {H K : Subgroup G}
   simp only [f, Subtype.mk.injEq] at hg_eq
   rw [← hg_eq]; exact hg_K
 
+/-- **A cardinality index equals one exactly at containment.** Let $H$ and $K$ be subgroups of
+a group $G$ with $H$ finite, and let $n$ be a natural number with $n \cdot |H \cap K| = |H|$.
+Then $n = 1$ if and only if $H \le K$. -/
+private theorem eq_one_iff_le_of_mul_card_subgroupOf_eq {G : Type*} [Group G]
+    {H K : Subgroup G} [Finite H] {n : ℕ}
+    (h : n * Nat.card (H.subgroupOf K) = Nat.card H) :
+    n = 1 ↔ H ≤ K := by
+  have hcard : Nat.card (H.subgroupOf K) = Nat.card (K ⊓ H : Subgroup G) := by
+    rw [← inf_subgroupOf_left H K]
+    exact Nat.card_congr (subgroupOfEquivOfLe inf_le_left).toEquiv
+  rw [hcard] at h
+  -- `n` is the relative index of `K ⊓ H` in `H`, by Mathlib's tower formula for it.
+  have hn : n = K.relIndex H :=
+    mul_right_cancel₀ (right_ne_zero_of_mul (h ▸ Nat.card_pos.ne'))
+      (h.trans (relIndex_mul_card K H).symm)
+  rw [hn]
+  exact relIndex_eq_one
+
 end Subgroup
 
 namespace Ideal
@@ -211,18 +229,8 @@ theorem ramificationIdx_eq_one_iff_inertia_le_fixingSubgroup
     :
     P_E.ramificationIdx A = 1 ↔
       P.inertia (L ≃ₐ[K] L) ≤ E.fixingSubgroup := by
-  have htower := ramificationIdx_mul_card_inertia_subgroupOf P p E C_E P_E
-  constructor
-  · intro he
-    rw [he, one_mul] at htower
-    exact Subgroup.le_of_card_subgroupOf_eq htower
-  · intro hle
-    have hcard_eq : Nat.card ((P.inertia (L ≃ₐ[K] L)).subgroupOf E.fixingSubgroup) =
-        Nat.card (P.inertia (L ≃ₐ[K] L)) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-    rw [hcard_eq] at htower
-    exact mul_right_cancel₀ (Nat.pos_iff_ne_zero.mp Nat.card_pos)
-      (htower.trans (one_mul _).symm)
+  exact Subgroup.eq_one_iff_le_of_mul_card_subgroupOf_eq
+    (ramificationIdx_mul_card_inertia_subgroupOf P p E C_E P_E)
 
 /-- **Ramification index one and the inertia field.**
 Let $L/K$ be a finite Galois extension with Galois group $G$. Let $A$ and $B$ be Dedekind domains
@@ -367,22 +375,9 @@ theorem ramificationIdx_inertiaDeg_eq_one_iff_stabilizer_le_fixingSubgroup
     (P_E.ramificationIdx A = 1 ∧ P_E.inertiaDeg A = 1) ↔
       (@MulAction.stabilizer (L ≃ₐ[K] L) (Ideal B) _
         Ideal.pointwiseMulSemiringAction.toMulAction P) ≤ E.fixingSubgroup := by
-  have htower := ramificationIdx_mul_inertiaDeg_mul_card_stabilizer_subgroupOf K L P p E C_E P_E
-  constructor
-  · intro ⟨he, hf⟩
-    rw [he, hf, mul_one, one_mul] at htower
-    exact Subgroup.le_of_card_subgroupOf_eq htower
-  · intro hle
-    have hcard_eq : Nat.card ((@MulAction.stabilizer (L ≃ₐ[K] L) (Ideal B) _
-          Ideal.pointwiseMulSemiringAction.toMulAction P).subgroupOf E.fixingSubgroup) =
-        Nat.card (@MulAction.stabilizer (L ≃ₐ[K] L) (Ideal B) _
-          Ideal.pointwiseMulSemiringAction.toMulAction P) :=
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-    rw [hcard_eq] at htower
-    have hef : P_E.ramificationIdx A * P_E.inertiaDeg A = 1 :=
-      mul_right_cancel₀ (Nat.pos_iff_ne_zero.mp Nat.card_pos)
-        (htower.trans (one_mul _).symm)
-    exact mul_eq_one.mp hef
+  rw [← mul_eq_one]
+  exact Subgroup.eq_one_iff_le_of_mul_card_subgroupOf_eq
+    (ramificationIdx_mul_inertiaDeg_mul_card_stabilizer_subgroupOf K L P p E C_E P_E)
 
 /-- **Ramification index and inertia degree one and the decomposition field.**
 Let $L/K$ be a finite Galois extension with Galois group $G$. Let $A$ and $B$ be Dedekind domains

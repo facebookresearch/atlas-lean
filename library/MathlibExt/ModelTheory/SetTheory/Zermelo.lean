@@ -464,14 +464,6 @@ theorem replacementSentence_mem_replacementTheory (n : ℕ) (φ : MembershipForm
     replacementSentence n φ ∈ replacementTheory :=
   ⟨n, φ, rfl⟩
 
-/-- Every axiom of Zermelo set theory is an axiom of ZF. -/
-theorem zermeloTheory_subset_zfTheory : zermeloTheory ⊆ zfTheory :=
-  Set.subset_union_left
-
-/-- Every instance of replacement is an axiom of ZF. -/
-theorem replacementTheory_subset_zfTheory : replacementTheory ⊆ zfTheory :=
-  Set.subset_union_right
-
 /-- A structure models Zermelo set theory exactly when it realizes all six individual axioms and
 every instance of separation and membership induction. -/
 theorem model_zermeloTheory_iff (M : Type u) [setMembershipLanguage.Structure M] :

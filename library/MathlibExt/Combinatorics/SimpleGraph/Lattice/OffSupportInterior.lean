@@ -130,7 +130,7 @@ theorem jil_hsegment_mem_floodFill (B : Set (Site 2)) {lo hi y x : ℤ}
   have hxk : x = lo + (k : ℤ) := by rw [hk]; omega
   rw [hxk]
   refine jil_floodFill_run_right B k ?_ ?_
-  · exact ffc_seed_mem_floodFill B (![lo, y] : Site 2)
+  · exact SimpleGraph.Reachable.refl _
   · intro t ht
     refine hoff (lo + (t : ℤ)) (by omega) ?_
     have : (t : ℤ) ≤ (k : ℤ) := by exact_mod_cast ht
@@ -138,11 +138,11 @@ theorem jil_hsegment_mem_floodFill (B : Set (Site 2)) {lo hi y x : ℤ}
 
 /-- Two sites of a horizontal segment avoiding `B` are joined by a lattice path avoiding `B`. -/
 theorem jil_hsegment_reachable_offSupport (B : Set (Site 2)) {lo hi y x₁ x₂ : ℤ}
-    (hloB : (![lo, y] : Site 2) ∉ B)
     (hx₁lo : lo ≤ x₁) (hx₁hi : x₁ ≤ hi) (hx₂lo : lo ≤ x₂) (hx₂hi : x₂ ≤ hi)
     (hoff : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, y] : Site 2) ∉ B) :
     ∃ p : (hypercubicLattice 2).Walk (![x₁, y] : Site 2) ![x₂, y],
       ∀ z ∈ p.support, z ∉ B := by
+  have hloB : (![lo, y] : Site 2) ∉ B := hoff lo le_rfl (le_trans hx₁lo hx₁hi)
   have h1 : (![x₁, y] : Site 2) ∈ ffc_floodFill B (![lo, y] : Site 2) :=
     jil_hsegment_mem_floodFill B hx₁lo hx₁hi hoff
   have h2 : (![x₂, y] : Site 2) ∈ ffc_floodFill B (![lo, y] : Site 2) :=
@@ -151,10 +151,11 @@ theorem jil_hsegment_reachable_offSupport (B : Set (Site 2)) {lo hi y x₁ x₂ 
 
 /-- All sites of a horizontal segment avoiding `Vc` have the same ray-count parity. -/
 theorem jil_hsegment_sameParity {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {lo hi y x : ℤ} (hloB : (![lo, y] : Site 2) ∉ Vc.support)
+    {lo hi y x : ℤ}
     (hxlo : lo ≤ x) (hxhi : x ≤ hi)
     (hoff : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, y] : Site 2) ∉ Vc.support) :
     (Even (jec_rayCount (![lo, y] : Site 2) Vc) ↔ Even (jec_rayCount (![x, y] : Site 2) Vc)) := by
+  have hloB : (![lo, y] : Site 2) ∉ Vc.support := hoff lo le_rfl (le_trans hxlo hxhi)
   have hmem : (![x, y] : Site 2) ∈ ffc_floodFill {p | p ∈ Vc.support} (![lo, y] : Site 2) :=
     jil_hsegment_mem_floodFill {p | p ∈ Vc.support} hxlo hxhi
       (by intro t ht ht'; exact hoff t ht ht')
@@ -168,10 +169,9 @@ theorem jil_hsegment_subset_leftRegion {a : Site 2} (Vc : (hypercubicLattice 2).
     (hoff : ∀ t : ℤ, lo ≤ t → t ≤ hi → (![t, y] : Site 2) ∉ Vc.support)
     (hin : (![x₀, y] : Site 2) ∈ jec_leftRegion Vc) :
     (![x, y] : Site 2) ∈ jec_leftRegion Vc := by
-  have hloB : (![lo, y] : Site 2) ∉ Vc.support := hoff lo le_rfl (le_trans hx₀lo hx₀hi)
   rw [jec_mem_leftRegion] at hin ⊢
-  have hpx₀ := jil_hsegment_sameParity Vc hloB hx₀lo hx₀hi hoff
-  have hpx := jil_hsegment_sameParity Vc hloB hxlo hxhi hoff
+  have hpx₀ := jil_hsegment_sameParity Vc hx₀lo hx₀hi hoff
+  have hpx := jil_hsegment_sameParity Vc hxlo hxhi hoff
   intro h
   exact hin (hpx₀.mp (hpx.mpr h))
 
