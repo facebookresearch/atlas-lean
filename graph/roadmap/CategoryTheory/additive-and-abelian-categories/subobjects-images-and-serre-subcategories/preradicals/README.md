@@ -1,6 +1,6 @@
 # Preradicals
 
-For any category $C$, a preradical is an object of the category of monomorphisms into the identity functor of $C$. It consists of an endofunctor $T$ and a natural transformation $T\to\mathrm{Id}_C$ that is monic in the functor category.
+For an abelian category $C$, a preradical is an object of the category of monomorphisms into the identity functor of $C$. It consists of an endofunctor $T$ and a natural transformation $T\to\mathrm{Id}_C$ that is monic in the functor category.
 
 ## Idea
 
