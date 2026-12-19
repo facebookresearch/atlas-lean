@@ -8,6 +8,7 @@ The pages here define function elements, direct continuation, continuation along
 - [Analytic continuation along a curve](analytic-continuation-along-a-curve.md)
 - [Identity principle for analytic functions on a connected set](identity-principle-for-analytic-functions.md)
 - [Functions that agree near a point have the same power series there](power-series-of-agreeing-functions-are-equal.md)
+- [Gluing Puiseux sheets after a power substitution](gluing-puiseux-sheets-after-a-power-substitution.md)
 - [Uniqueness of analytic continuation along a fixed curve](uniqueness-along-a-fixed-curve.md)
 - [Generalized analytic function on a plane region](generalized-analytic-function.md)
 - [Homotopy of plane curves with fixed endpoints](homotopy-of-plane-curves-with-fixed-endpoints.md)
