@@ -17,10 +17,12 @@ $$\frac{f(x)}{g(x)}=\sum_{n\ge0}q_nx^n.$$
 ## Proof depends on
 
 - [Kaluza's bounds for the coefficients of a reciprocal power series](kaluza-coeff-inv-bounds.md), for the signs of the positive-degree coefficients of the reciprocal denominator.
+- [Reciprocal-weighted formula for quotient coefficients](reciprocal-weighted-formula-for-quotient-coefficients.md)
 
 ## Expansion
 
-Formalize the two coefficient-sign implications of Baricz–Vesti–Vuorinen, Theorem 4.4, p. 14, using the coefficient identity for a product of power series.
+
+Use the reciprocal-weighted formula to isolate the differences $a_k/b_k-a_n/b_n$ for $k<n$. To obtain both implications of Theorem 4.4 (p. 14), combine the sign of each difference with $b_k>0$ and Kaluza’s nonpositivity bound for the reciprocal coefficient of degree $n-k$, then sum the resulting inequalities.
 
 ## Related results
 
