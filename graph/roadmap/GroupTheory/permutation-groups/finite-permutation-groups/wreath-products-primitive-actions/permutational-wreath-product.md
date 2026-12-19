@@ -6,12 +6,6 @@ $$
 (h\cdot f)(i)=f(h^{-1}\cdot i).
 $$
 
-## Depends on
-
-- [Action of a monoid or a group on a set](../../group-actions/group-action.md)
-- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
-- [Semidirect product of groups](../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-
 ## Sources
 
 - P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.3, p. 70, construction before Theorem 3.1.4.
