@@ -28,12 +28,13 @@ import Mathlib.Tactic.Ring
 /-!
 # The `ℓ ℓ*` theorem
 
-**Theorem 4.7 of Regev and Stephens-Davidowitz, arXiv:1611.05979v6** (not read; unverified)
-(`exists_ellNorm_mul_ellNorm_innerPolar_le`): for a
-symmetric convex body `K` in an `n`-dimensional real inner product space (`n ≥ 1`) there is a
-linear map `A` of determinant one with
-`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`,
-where `ℓ_L(B) = (∫ gauge L (B x)² exp (-π ‖x‖²) dx)^{1/2}` (`ellNorm`).
+For a symmetric convex body `K` in an `n`-dimensional real inner product space (`n ≥ 1`) there
+is a linear map `A` of determinant one with
+`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`
+(`exists_ellNorm_mul_ellNorm_innerPolar_le`), where
+`ℓ_L(B) = (∫ gauge L (B x)² exp (-π ‖x‖²) dx)^{1/2}` (`ellNorm`). This bound is stated as
+Theorem 4.7 in O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of
+Mathematics 199 (2024); arXiv:1611.05979v6, Theorem 4.7 (not read; unverified).
 
 The proof combines
 
@@ -47,6 +48,9 @@ The proof combines
   (`DualGauges.exists_euclidean_sqrt`): `‖P‖ ≤ (√n)^{(4/π) arctan r} / r` for every
   `0 < r ≤ 1`, which is at most `2 (log₂ n + 2)` for a suitable `r` (`exists_pisier_radius_sqrt`).
 
+These three steps follow G. Pisier, *The volume of convex bodies and Banach space geometry*,
+Cambridge University Press, 1989, Chapters 2 and 3 (not read; unverified).
+
 `IsSymmBody.exists_ellGauss_mul_le` states the resulting bound `n d^{(4/π) arctan r} / r` for a
 Euclidean structure at any distance `d`, in the normalization of the standard Gaussian measure
 `γ`. The lemmas of `Lewis` and `Pisier` use that normalization (`ellGauss`), while `ellNorm` uses
@@ -55,14 +59,14 @@ the weight `exp (-π ‖x‖²)`; the two differ by the factor `√(2π)` (`ellN
 
 ## References
 
-* T. Figiel, N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*, Israel
-  J. Math. 33 (1979) (not read; unverified).
-* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979)
-  (not read; unverified).
-* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115 (1982)
-  (not read; unverified).
+* T. Figiel and N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*,
+  Israel J. Math. 33 (1979) (not read; unverified).
+* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*,
+  Mathematika 26 (1979) (not read; unverified).
+* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*,
+  Ann. of Math. 115 (1982) (not read; unverified).
 * G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
-  1989 (not read; unverified).
+  1989, Chapters 2 and 3 (not read; unverified).
 * O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
   (2024); arXiv:1611.05979v6, Theorem 4.7 (not read; unverified).
 -/
@@ -105,27 +109,31 @@ variable {K : Set E} (hK : IsSymmBody K)
 include hK
 
 /-- **The $\ell\ell^\ast$ estimate for a Euclidean structure at distance $d$, in Gaussian
-normalization.** Let $E$ be a real inner product space of finite dimension $n \ge 1$, $\gamma$ the
-standard Gaussian measure on $E$ (the probability measure with density
-$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
-that gives the unit cube of an orthonormal basis volume $1$), $K \subseteq E$ a symmetric convex
-body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
-interior, and let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
-$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L$,
-$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes its gauge. Let $d \ge 1$, and suppose that for
-every pair of dual gauges $(N, H)$ on $E$ (nonnegative, continuous, even, subadditive functions,
-each bounded by a multiple of the norm, with $N$ positively homogeneous and
-$\langle x, y\rangle \le N(x) H(y)$) such that $N$ vanishes only at $0$, $N(x) \ge c \lVert x\rVert$
-for some $c > 0$, and $H$ norms $N$ (for every $x$ and every $t < N(x)$ some $z$ has $H(z) \le 1$
-and $t < \langle x, z\rangle$), there is an invertible continuous linear map $S$ with
+normalization.** Let $E$ be a real inner product space of finite dimension $n \ge 1$ with its Borel
+σ-algebra, and $\gamma$ the standard Gaussian measure on $E$, the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$ with respect to the Lebesgue measure that gives the unit
+cube of an orthonormal basis volume $1$. Let $K \subseteq E$ be a symmetric convex body, that is, a
+compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its interior, and let
+$K^\circ$ be its polar body, the set of all $y \in E$ with $\langle k, y\rangle \le 1$ for every
+$k \in K$. For a set $L$, $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes its gauge ($0$ when
+no such $t$ exists). Let $d \ge 1$, and suppose that for every pair of dual gauges $(N, H)$ on $E$
+(nonnegative, continuous, even, subadditive functions, each bounded by a constant multiple of the
+norm, with $N$ positively homogeneous and $\langle x, y\rangle \le N(x) H(y)$) such that $H$ norms
+$N$ (for every $x$ and every real $t < N(x)$ some $z$ has $H(z) \le 1$ and
+$t < \langle x, z\rangle$), there is an invertible continuous linear map $S$ with
 $N(x) \le \lVert S x\rVert \le d \, N(x)$ for every $x$. Then for every real $r$ with $0 < r \le 1$
-there is an invertible continuous linear map $A : E \to E$ with $\det A = 1$ and $\bigl(\int_E
-\lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E \lVert (A^{-1})^T x\rVert_{K^\circ}^2 \,
-d\gamma(x)\bigr)^{1/2} \le n \, d^{(4/\pi) \arctan r} / r$, where $(A^{-1})^T$ is the adjoint of
-$A^{-1}$. -/
+there is an invertible continuous linear map $A : E \to E$ with $\det A = 1$ and
+
+$$
+\Bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\Bigr)^{1/2}
+\Bigl(\int_E \lVert (A^{-1})^T x\rVert_{K^\circ}^2 \, d\gamma(x)\Bigr)^{1/2}
+\le n \, \frac{d^{(4/\pi) \arctan r}}{r},
+$$
+
+where $(A^{-1})^T$ is the adjoint of $A^{-1}$, the integrals are Bochner integrals ($0$ for a
+non-integrable integrand) and $d^{(4/\pi) \arctan r}$ is a real power of $d$. -/
 theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ d)
-    (hSd : ∀ D : DualGauges E, (∀ x, D.N x = 0 → x = 0) →
-      (∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x) → (∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) →
+    (hSd : ∀ D : DualGauges E, (∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) →
         ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧ ∀ x, ‖S x‖ ≤ d * D.N x)
     {r : ℝ} (hr0 : 0 < r) (hr1 : r ≤ 1) :
     ∃ A : E ≃L[ℝ] E, LinearMap.det (A : E →ₗ[ℝ] E) = 1 ∧
@@ -208,16 +216,6 @@ theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ 
           ContinuousLinearMap.le_opNorm _ _
       _ ≤ ‖ContinuousLinearMap.adjoint (A : E →L[ℝ] E)‖ * r₀⁻¹ := by
           gcongr; rw [← hDH] at h1; nlinarith [inv_pos.2 hr₀]
-  have hpos : ∀ x, D.N x = 0 → x = 0 := by
-    intro x hx
-    have h1 := hK.norm_div_le_gauge hR hsub (A x)
-    rw [← hDN, hx, div_le_iff₀ hR, zero_mul] at h1
-    have : A x = 0 := norm_le_zero_iff.1 h1
-    simpa using congrArg A.symm this
-  have hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x := by
-    refine ⟨(CU + 1)⁻¹, by positivity, fun x ↦ ?_⟩
-    rw [inv_mul_le_iff₀ (by positivity)]
-    nlinarith [hUx x, D.N_nonneg x]
   have hnorm : ∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫ := by
     intro x t ht
     obtain ⟨y, hy, hty⟩ := hK.exists_mem_innerPolar_lt (A x) (by rw [← hDN]; exact ht)
@@ -227,7 +225,7 @@ theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ 
       exact gauge_le_one_of_mem hy
     · rw [real_inner_comm, ContinuousLinearMap.adjoint_inner_left, real_inner_comm]
       exact hty
-  obtain ⟨S, hS1, hS2⟩ := hSd D hpos hlow hnorm
+  obtain ⟨S, hS1, hS2⟩ := hSd D hnorm
   have hP := fun {ψ F : E → E} (hψ : MemLp ψ 2 γ) (hF : MemLp F 2 γ) ↦
     D.gaussPair_le S hd hS1 hS2 hr0 hr1 hψ hF
   have hid : MemLp (fun x : E ↦ x) 2 γ := IsGaussian.memLp_two_id
@@ -378,9 +376,10 @@ theorem exists_ellGauss_mul_le (hn : 1 ≤ finrank ℝ E) {d : ℝ} (hd : 1 ≤ 
 
 end IsSymmBody
 
-/-- **Choice of the radius.** For every natural number $n \ge 1$ there is a real number $r$ with
-$0 < r \le 1$ and $(\sqrt{n})^{(4/\pi) \arctan r} / r \le 2 (\log_2 n + 2)$, where the power is a
-real power of the positive number $\sqrt{n}$. -/
+/-- **Choice of the radius in the bound on the Gaussian projection.** For every natural number
+$n \ge 1$ there is a real number $r$ with $0 < r \le 1$ and $(\sqrt{n})^{(4/\pi) \arctan r} / r \le
+2 (\log_2 n + 2)$, where the power is a real power of the positive number $\sqrt{n}$ and $\log_2$ is
+the logarithm to base $2$. -/
 theorem exists_pisier_radius_sqrt (n : ℕ) (hn : 1 ≤ n) :
     ∃ r : ℝ, 0 < r ∧ r ≤ 1 ∧
       (√(n : ℝ)) ^ (4 / Real.pi * Real.arctan r) / r ≤ 2 * (Real.logb 2 n + 2) := by
@@ -432,31 +431,25 @@ theorem exists_pisier_radius_sqrt (n : ℕ) (hn : 1 ≤ n) :
     linarith
 
 /-- **The $\ell\ell^\ast$ theorem.** Let $E$ be a real inner product space of finite dimension
-$n \ge 1$, with Lebesgue measure $dx$ normalized so that the unit cube of an orthonormal basis has
-volume $1$. Let $K \subseteq E$ be a compact convex set with $-x \in K$ for every $x \in K$ and with
-the origin in its interior, and let $K^\circ$ be the polar body of $K$, the set of all $y \in E$
-with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$ and a linear map
-$B : E \to E$, let
-$\ell_L(B) = \bigl(\int_E \lVert Bx\rVert_L^2 \, e^{-\pi\lVert x\rVert^2} \, dx\bigr)^{1/2}$ be the
-$\ell$-norm of $B$ with respect to $L$, where $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ is the
-gauge of $L$ ($0$ when no such $t$ exists), and the integral is a Bochner integral (equal to $0$ if
-the integrand is not integrable; for the two sets used here it is integrable). Then there is an
-invertible linear map $A : E \to E$ with $\det A = 1$ and
+$n \ge 1$ with its Borel σ-algebra, and $dx$ the Lebesgue measure on $E$ that gives the unit cube of
+an orthonormal basis volume $1$. Let $K \subseteq E$ be a compact convex set with $-x \in K$ for
+every $x \in K$ and with the origin in its interior, and let $K^\circ$ be its polar body, the set of
+all $y \in E$ with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$ and a
+linear map $B : E \to E$, let $\ell_L(B) = \bigl(\int_E \lVert Bx\rVert_L^2 \, e^{-\pi\lVert
+x\rVert^2} \, dx\bigr)^{1/2}$ be the $\ell$-norm of $B$ with respect to $L$, where
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ is the gauge of $L$ ($0$ when no such $t$ exists), and
+the integral is a Bochner integral (equal to $0$ if the integrand is not integrable). Then there is
+an invertible linear map $A : E \to E$ with $\det A = 1$ and
 
 $$
 \ell_K(A) \, \ell_{K^\circ}\bigl((A^{-1})^T\bigr) \le \frac{n (\log_2 n + 2)}{\pi},
 $$
 
 where $(A^{-1})^T$ is the adjoint of $A^{-1}$ (its transpose in an orthonormal basis) and $\log_2$
-is the logarithm to base $2$. The proof here combines the existence of a minimizer of $\ell_K$ on
-maps of determinant one together with its first-order condition (Lewis's lemma), a bound on the
-Gaussian projection obtained from a two-constants argument in the unit disc, and John's theorem that
-every norm on $E$ is within a factor $\sqrt{n}$ of a Euclidean norm.
+is the logarithm to base $2$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Theorem 4.7 in Section 4.1, which states this bound for symmetric
-convex bodies in $\mathbb{R}^n$ (with the $\ell$-norm and the polar body defined in the paragraph
-before it) and attributes it to earlier work without proving it (not read; unverified). -/
+199 (2024); arXiv:1611.05979v6, Theorem 4.7 (not read; unverified). -/
 theorem exists_ellNorm_mul_ellNorm_innerPolar_le (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K)
     (hn : 1 ≤ finrank ℝ E) :
@@ -467,18 +460,17 @@ theorem exists_ellNorm_mul_ellNorm_innerPolar_le (K : Set E) (hconv : Convex ℝ
   obtain ⟨r, hr0, hr1, hκ⟩ := exists_pisier_radius_sqrt (finrank ℝ E) hn
   have hn1 : (1 : ℝ) ≤ finrank ℝ E := by exact_mod_cast hn
   have hd : (1 : ℝ) ≤ √(finrank ℝ E : ℝ) := Real.one_le_sqrt.2 hn1
-  have hSd : ∀ D : DualGauges E, (∀ x, D.N x = 0 → x = 0) →
-      (∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x) → (∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) →
+  have hSd : ∀ D : DualGauges E, (∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) →
         ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧
           ∀ x, ‖S x‖ ≤ √(finrank ℝ E : ℝ) * D.N x := by
-    intro D hpos hlow hnorm
+    intro D hnorm
     rcases lt_or_ge (finrank ℝ E) 2 with h1 | h2
     · have h1' : finrank ℝ E = 1 := by omega
-      obtain ⟨S, hS1, hS2⟩ := D.exists_euclidean_of_finrank_eq_one h1' hpos
+      obtain ⟨S, hS1, hS2⟩ := D.exists_euclidean_of_finrank_eq_one h1'
       refine ⟨S, hS1, fun x ↦ (hS2 x).trans_eq ?_⟩
       rw [h1']
       simp
-    · exact D.exists_euclidean_sqrt h2 hlow hnorm
+    · exact D.exists_euclidean_sqrt h2 hnorm
   obtain ⟨A, hA, hle⟩ := hK.exists_ellGauss_mul_le hn hd hSd hr0 hr1
   refine ⟨A, hA, ?_⟩
   rw [ellNorm_eq, ellNorm_eq]

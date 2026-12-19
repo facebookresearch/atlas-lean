@@ -61,10 +61,10 @@ include hK
 
 variable [FiniteDimensional ℝ E]
 
-/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
-body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
-interior. Then the polar body $K^\circ$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$
-for every $k \in K$, is again a symmetric convex body. -/
+/-- **Polar body of a symmetric convex body.** Let $E$ be a finite-dimensional real inner product
+space and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with $-x \in K$ for
+every $x \in K$ and with the origin in its interior. Then the polar body $K^\circ$, the set of all
+$y \in E$ with $\langle k, y\rangle \le 1$ for every $k \in K$, is again a symmetric convex body. -/
 theorem isSymmBody_innerPolar : IsSymmBody (innerPolar K) := by
   obtain ⟨r, hr, hball⟩ := hK.exists_ball_subset
   obtain ⟨R, hR, hsub⟩ := hK.exists_subset_closedBall
@@ -74,12 +74,12 @@ theorem isSymmBody_innerPolar : IsSymmBody (innerPolar K) := by
   · exact mem_interior.2 ⟨ball 0 R⁻¹, ball_subset_innerPolar hR hsub, isOpen_ball,
       mem_ball_self (inv_pos.2 hR)⟩
 
-/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
-body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
-interior. Let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
-$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
-$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
-exists). If $k, w \in E$ and real numbers $s, t$ satisfy $\lVert k\rVert_K < s$ and
+/-- **Inner-product bound from strict gauge bounds.** Let $E$ be a finite-dimensional real inner
+product space and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. Let $K^\circ$ be the polar body
+of $K$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set
+$L \subseteq E$, $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no
+such $t$ exists). If $k, w \in E$ and real numbers $s, t$ satisfy $\lVert k\rVert_K < s$ and
 $\lVert w\rVert_{K^\circ} < t$, then $\langle k, w\rangle \le s t$. -/
 theorem inner_le_of_gauge_lt (k w : E) {s t : ℝ} (hs : gauge K k < s)
     (ht : gauge (innerPolar K) w < t) : ⟪k, w⟫ ≤ s * t := by
@@ -92,13 +92,13 @@ theorem inner_le_of_gauge_lt (k w : E) {s t : ℝ} (hs : gauge K k < s)
   calc s' * (t' * ⟪k0, w0⟫) ≤ s' * (t' * 1) := by gcongr
     _ ≤ s * t := by nlinarith
 
-/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
-body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
-interior. Let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
-$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
-$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
-exists). Then $\langle k, w\rangle \le \lVert k\rVert_K \, \lVert w\rVert_{K^\circ}$ for all
-$k, w \in E$. -/
+/-- **Inner product bounded by the gauges of a body and of its polar.** Let $E$ be a
+finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex body, that is, a
+compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its interior. Let
+$K^\circ$ be the polar body of $K$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$ for
+every $k \in K$. For a set $L \subseteq E$, $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes
+the gauge of $L$ ($0$ when no such $t$ exists). Then $\langle k, w\rangle \le \lVert k\rVert_K \,
+\lVert w\rVert_{K^\circ}$ for all $k, w \in E$. -/
 theorem inner_le_gauge_mul_gauge (k w : E) :
     ⟪k, w⟫ ≤ gauge K k * gauge (innerPolar K) w := by
   set a := gauge K k
@@ -116,11 +116,12 @@ theorem inner_le_gauge_mul_gauge (k w : E) :
   nlinarith
 
 omit [FiniteDimensional ℝ E] in
-/-- Let $E$ be a real inner product space and $K \subseteq E$ a symmetric convex body, that is, a
-compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its interior. Let
-$K^\circ$ be the polar body of $K$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$ for
-every $k \in K$. For a set $L \subseteq E$, $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes
-the gauge of $L$ ($0$ when no such $t$ exists). For every $w \in E$ there is $k \in K$ with
+/-- **Attainment of the polar gauge by a point of the body.** Let $E$ be a real inner product space
+and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with $-x \in K$ for every
+$x \in K$ and with the origin in its interior. Let $K^\circ$ be the polar body of $K$, the set of
+all $y \in E$ with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
+$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
+exists). For every $w \in E$ there is $k \in K$ with
 $\lVert w\rVert_{K^\circ} \le \langle k, w\rangle$. -/
 theorem exists_mem_gauge_innerPolar_le (w : E) :
     ∃ k ∈ K, gauge (innerPolar K) w ≤ ⟪k, w⟫ := by
@@ -137,12 +138,12 @@ theorem exists_mem_gauge_innerPolar_le (w : E) :
       _ ≤ 1 := by rw [inv_mul_le_iff₀ hse]; linarith
   · rw [smul_smul, mul_inv_cancel₀ hse.ne', one_smul]
 
-/-- Let $E$ be a finite-dimensional real inner product space and $K \subseteq E$ a symmetric convex
-body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
-interior. Let $K^\circ$ be the polar body of $K$, the set of all $y \in E$ with
-$\langle k, y\rangle \le 1$ for every $k \in K$. For a set $L \subseteq E$,
-$\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no such $t$
-exists). If $x \in E$ and $t$ is a real number with $t < \lVert x\rVert_K$, then there is
+/-- **Points of the polar body that almost norm a vector.** Let $E$ be a finite-dimensional real
+inner product space and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. Let $K^\circ$ be the polar body
+of $K$, the set of all $y \in E$ with $\langle k, y\rangle \le 1$ for every $k \in K$. For a set
+$L \subseteq E$, $\lVert y\rVert_L = \inf\{t > 0 : y \in tL\}$ denotes the gauge of $L$ ($0$ when no
+such $t$ exists). If $x \in E$ and $t$ is a real number with $t < \lVert x\rVert_K$, then there is
 $y \in K^\circ$ with $t < \langle x, y\rangle$. -/
 theorem exists_mem_innerPolar_lt (x : E) {t : ℝ} (ht : t < gauge K x) :
     ∃ y ∈ innerPolar K, t < ⟪x, y⟫ := by

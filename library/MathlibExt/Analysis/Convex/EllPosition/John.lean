@@ -26,12 +26,15 @@ import Mathlib.Tactic.Ring
 For a norm `N` on an `n`-dimensional real inner product space `E` (`n ≥ 2`) with a dual
 function `H` that norms it, there is a linear isomorphism `S` with `N x ≤ ‖S x‖ ≤ √n N x`.
 In dimension one, `DualGauges.exists_euclidean_of_finrank_eq_one` gives an `S` with
-`‖S x‖ = N x` whenever `N` vanishes only at `0`.
+`‖S x‖ = N x`. That `N` vanishes only at `0` and is bounded below by a multiple of the norm
+follows from the fields of `DualGauges` (`DualGauges.exists_pos_mul_norm_le_N`).
 
-The proof is the maximal-determinant argument credited to F. John (not read; unverified):
-take a linear map `T₀` of maximal determinant among those mapping the Euclidean unit ball into
-the unit ball of `N`. If some `x` had `‖T₀⁻¹ x‖ > √n N x`, the
-map `T₀ (β + (α - β) v vᵀ)` with `v = T₀⁻¹ x / ‖T₀⁻¹ x‖`, `α² = 1 + s`, `β² = 1 - s p`
+The proof is the maximal-determinant argument of John's theorem, as presented in K. Ball,
+*An elementary introduction to modern convex geometry*, Flavors of Geometry, MSRI Publ. 31,
+Cambridge University Press, 1997, Lecture 3 (not read; unverified): take a linear map `T₀` of
+maximal determinant among those mapping the Euclidean unit ball into the unit ball of `N`. If
+some `x` had `‖T₀⁻¹ x‖ > √n N x`, the map `T₀ (β + (α - β) v vᵀ)` with
+`v = T₀⁻¹ x / ‖T₀⁻¹ x‖`, `α² = 1 + s`, `β² = 1 - s p`
 (`p = q / (1 - q)`, `q = N x² / ‖T₀⁻¹ x‖² < 1 / n`) would still map the Euclidean ball into
 the unit ball of `N` (checked against the dual functionals), but would have determinant
 `α β^{n-1} > 1` times that of `T₀`.
@@ -41,7 +44,7 @@ the unit ball of `N` (checked against the dual functionals), but would have dete
 * F. John, *Extremum problems with inequalities as subsidiary conditions*, Studies and Essays
   presented to R. Courant, 1948 (not read; unverified).
 * K. Ball, *An elementary introduction to modern convex geometry*, Flavors of Geometry, MSRI Publ.
-  31, 1997 (not read; unverified).
+  31, Cambridge University Press, 1997, Lecture 3 (not read; unverified).
 -/
 
 @[expose] public section
@@ -65,19 +68,25 @@ noncomputable def rankOnePerturb (v : E) (α β : ℝ) : E →L[ℝ] E :=
   β • ContinuousLinearMap.id ℝ E + (α - β) • (innerSL ℝ v).smulRight v
 
 omit [FiniteDimensional ℝ E] in
-/-- Let $E$ be a real inner product space, $v, u \in E$ and $\alpha, \beta$ real numbers. The linear
-map $R_{v,\alpha,\beta}$ sends $u$ to $\beta u + (\alpha - \beta) \langle v, u\rangle \, v$. -/
+/-- **Value of the rank-one perturbation.** Let $E$ be a real inner product space, $v, u \in E$ and
+$\alpha, \beta$ real numbers. The linear map $R_{v,\alpha,\beta}$ (defined above) sends $u$ to
+$\beta u + (\alpha - \beta) \langle v, u\rangle \, v$. -/
 theorem rankOnePerturb_apply (v : E) (α β : ℝ) (u : E) :
     rankOnePerturb v α β u = β • u + ((α - β) * ⟪v, u⟫) • v := by
   simp [rankOnePerturb, smul_smul]
 
-/-- Let $E$ be a finite-dimensional real inner product space of dimension $n \ge 1$, and let
-$R_{v,\alpha,\beta}(u) = \beta u + (\alpha - \beta) \langle v, u\rangle \, v$. If
-$\lVert v\rVert = 1$ and $\beta > 0$, then $\det R_{v,\alpha,\beta} = \alpha \beta^{n-1}$ for every
-real $\alpha$. -/
-theorem det_rankOnePerturb (hn : 1 ≤ finrank ℝ E) {v : E} (hv : ‖v‖ = 1) (α : ℝ) {β : ℝ}
-    (hβ : 0 < β) :
+/-- **Determinant of the rank-one perturbation.** Let $E$ be a finite-dimensional real inner product
+space of dimension $n$ and let $R_{v,\alpha,\beta}(u) = \beta u + (\alpha - \beta) \langle v,
+u\rangle \, v$ for $u \in E$. If $\lVert v\rVert = 1$ and $\beta > 0$, then $\det R_{v,\alpha,\beta}
+= \alpha \beta^{n-1}$ for every real $\alpha$ (here $n \ge 1$, since $E$ contains the unit vector
+$v$). -/
+theorem det_rankOnePerturb {v : E} (hv : ‖v‖ = 1) (α : ℝ) {β : ℝ} (hβ : 0 < β) :
     LinearMap.det (rankOnePerturb v α β : E →ₗ[ℝ] E) = α * β ^ (finrank ℝ E - 1) := by
+  have hv0 : v ≠ 0 := by
+    rintro rfl
+    simp at hv
+  have := nontrivial_of_ne v 0 hv0
+  have hn : 0 < finrank ℝ E := Module.finrank_pos
   set b := stdOrthonormalBasis ℝ E
   set c : Fin (finrank ℝ E) → ℝ := fun i ↦ ⟪b i, v⟫ with hc
   set c' : Fin (finrank ℝ E) → ℝ := fun i ↦ β⁻¹ * (α - β) * ⟪b i, v⟫ with hc'
@@ -115,11 +124,12 @@ theorem det_rankOnePerturb (hn : 1 ≤ finrank ℝ E) {v : E} (hv : ‖v‖ = 1)
   ring
 
 omit [FiniteDimensional ℝ E] in
-/-- Let $E$ be a real inner product space and
-$R_{v,\alpha,\beta}(u) = \beta u + (\alpha - \beta) \langle v, u\rangle \, v$. Suppose
-$\lVert v\rVert = 1$, and that the real numbers $\alpha, \beta, q$ satisfy $\beta^2 \le \alpha^2$
-and $\beta^2 + (\alpha^2 - \beta^2) q = 1$. Then $\lVert R_{v,\alpha,\beta}(w)\rVert \le 1$ for
-every $w \in E$ with $\lVert w\rVert \le 1$ and $\langle v, w\rangle^2 \le q$. -/
+/-- **Norm bound for the rank-one perturbation near a hyperplane.** Let $E$ be a real inner product
+space and $R_{v,\alpha,\beta}(u) = \beta u + (\alpha - \beta) \langle v, u\rangle \, v$ for
+$u \in E$. Suppose $\lVert v\rVert = 1$, and that the real numbers $\alpha, \beta, q$ satisfy
+$\beta^2 \le \alpha^2$ and $\beta^2 + (\alpha^2 - \beta^2) q = 1$. Then
+$\lVert R_{v,\alpha,\beta}(w)\rVert \le 1$ for every $w \in E$ with $\lVert w\rVert \le 1$ and
+$\langle v, w\rangle^2 \le q$. -/
 theorem norm_rankOnePerturb_le {v w : E} (hv : ‖v‖ = 1) {α β q : ℝ} (hαβ : β ^ 2 ≤ α ^ 2)
     (hkey : β ^ 2 + (α ^ 2 - β ^ 2) * q = 1) (hw : ‖w‖ ≤ 1) (hvw : ⟪v, w⟫ ^ 2 ≤ q) :
     ‖rankOnePerturb v α β w‖ ≤ 1 := by
@@ -137,9 +147,10 @@ theorem norm_rankOnePerturb_le {v w : E} (hv : ‖v‖ = 1) {α β q : ℝ} (hα
   exact (pow_le_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h4
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- Let $n \ge 2$ be a natural number and $q$ a real number with $q > 0$ and $q n < 1$. Then there
-are real numbers $\alpha, \beta$ with $\beta > 0$, $\beta^2 \le \alpha^2$,
-$\beta^2 + (\alpha^2 - \beta^2) q = 1$ and $\alpha \beta^{n-1} > 1$. -/
+/-- **Parameters of the perturbation step in John's theorem.** Let $n \ge 2$ be a natural number and
+$q$ a real number with $q > 0$ and $q n < 1$. Then there are real numbers $\alpha, \beta$ with
+$\beta > 0$, $\beta^2 \le \alpha^2$, $\beta^2 + (\alpha^2 - \beta^2) q = 1$ and
+$\alpha \beta^{n-1} > 1$. -/
 theorem exists_john_params (n : ℕ) (hn : 2 ≤ n) {q : ℝ} (hq0 : 0 < q) (hqn : q * n < 1) :
     ∃ α β : ℝ, 0 < β ∧ β ^ 2 ≤ α ^ 2 ∧ β ^ 2 + (α ^ 2 - β ^ 2) * q = 1 ∧
       1 < α * β ^ (n - 1) := by
@@ -191,35 +202,34 @@ namespace DualGauges
 variable (D : DualGauges E)
 
 omit [FiniteDimensional ℝ E] in
-/-- Let $E$ be a real inner product space and $(N, H)$ a pair of dual gauges on $E$, that is,
-functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then $N(0) = 0$. -/
+/-- **First gauge at the origin.** Let $E$ be a real inner product space and $(N, H)$ a pair of dual
+gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even
+and subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the norm of
+$E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then $N(0) = 0$. -/
 theorem N_zero : D.N 0 = 0 := by
   have := D.N_smul 0 0 le_rfl
   rwa [zero_smul, zero_mul] at this
 
 omit [FiniteDimensional ℝ E] in
-/-- Let $E$ be a real inner product space and $(N, H)$ a pair of dual gauges on $E$, that is,
-functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then $N(cx) = |c| \, N(x)$ for every real $c$
-and every $x \in E$. -/
+/-- **Absolute homogeneity of the first gauge.** Let $E$ be a real inner product space and $(N, H)$
+a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative,
+continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a constant
+multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then
+$N(cx) = |c| \, N(x)$ for every real $c$ and every $x \in E$. -/
 theorem N_smul_abs (c : ℝ) (x : E) : D.N (c • x) = |c| * D.N x := by
   rcases le_or_gt 0 c with hc | hc
   · rw [D.N_smul c x hc, abs_of_nonneg hc]
   · rw [show c • x = (-c) • (-x) by rw [neg_smul_neg], D.N_smul _ _ (by linarith), D.N_neg,
       abs_of_neg hc]
 
-/-- **The one-dimensional case.** Let $E$ be a real inner product space of dimension $1$ and
-$(N, H)$ a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are
-nonnegative, continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a
-constant multiple of the Euclidean norm, and with $\langle x, y\rangle \le N(x) H(y)$ for all
-$x, y$, and suppose $N(x) = 0$ only for $x = 0$. Then there is an invertible continuous linear map
-$S : E \to E$ with $N(x) \le \lVert S x\rVert \le N(x)$, that is, $\lVert S x\rVert = N(x)$, for
+/-- **Euclidean norm matching the first gauge in dimension one.** Let $E$ be a real inner product
+space of dimension $1$ and $(N, H)$ a pair of dual gauges on $E$, that is, functions
+$N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
+positively homogeneous, each bounded by a constant multiple of the norm of $E$, and with
+$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then there is an invertible continuous linear
+map $S : E \to E$ with $N(x) \le \lVert S x\rVert \le N(x)$, that is, $\lVert S x\rVert = N(x)$, for
 every $x \in E$. -/
-theorem exists_euclidean_of_finrank_eq_one (h1 : finrank ℝ E = 1)
-    (hpos : ∀ x, D.N x = 0 → x = 0) :
+theorem exists_euclidean_of_finrank_eq_one (h1 : finrank ℝ E = 1) :
     ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧ ∀ x, ‖S x‖ ≤ D.N x := by
   have : Nontrivial E := Module.nontrivial_of_finrank_pos (by rw [h1]; exact one_pos)
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
@@ -230,7 +240,8 @@ theorem exists_euclidean_of_finrank_eq_one (h1 : finrank ℝ E = 1)
     exact one_ne_zero
   have hspan : Submodule.span ℝ {u} = ⊤ :=
     Submodule.eq_top_of_finrank_eq (by rw [finrank_span_singleton hu0, h1])
-  have hNu : 0 < D.N u := lt_of_le_of_ne (D.N_nonneg u) fun h ↦ hu0 (hpos u h.symm)
+  have hNu : 0 < D.N u :=
+    lt_of_le_of_ne (D.N_nonneg u) fun h ↦ hu0 (D.eq_zero_of_N_eq_zero h.symm)
   have key : ∀ x, ‖D.N u • x‖ = D.N x := by
     intro x
     have hx : x ∈ Submodule.span ℝ {u} := by
@@ -244,19 +255,18 @@ theorem exists_euclidean_of_finrank_eq_one (h1 : finrank ℝ E = 1)
   have hS : ∀ x, S x = D.N u • x := fun x ↦ rfl
   exact ⟨S, fun x ↦ by rw [hS, key], fun x ↦ by rw [hS, key]⟩
 
-/-- **A map of maximal determinant into the unit ball of $N$.** Let $E$ be a finite-dimensional real
-inner product space and $(N, H)$ a pair of dual gauges on $E$, that is, functions
-$N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Suppose $N(x) \ge c \lVert x\rVert$ for every
-$x$, for some $c > 0$. Then there is a continuous linear map $T_0 : E \to E$ with
-$N(T_0 u) \le \lVert u\rVert$ for every $u$ (it maps the Euclidean unit ball into the set where
-$N \le 1$), with $\det T_0 > 0$, and with $\det T \le \det T_0$ for every continuous linear map $T$
-such that $N(T u) \le \lVert u\rVert$ for every $u$. -/
-theorem exists_max_det (hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x) :
+/-- **Map of maximal determinant into the unit ball of the first gauge.** Let $E$ be a
+finite-dimensional real inner product space and $(N, H)$ a pair of dual gauges on $E$, that is,
+functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
+positively homogeneous, each bounded by a constant multiple of the norm of $E$, and with
+$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then there is a continuous linear map
+$T_0 : E \to E$ with $N(T_0 u) \le \lVert u\rVert$ for every $u$ (it maps the Euclidean unit ball
+into the set where $N \le 1$), with $\det T_0 > 0$, and with $\det T \le \det T_0$ for every
+continuous linear map $T$ such that $N(T u) \le \lVert u\rVert$ for every $u$. -/
+theorem exists_max_det :
     ∃ T₀ : E →L[ℝ] E, (∀ u, D.N (T₀ u) ≤ ‖u‖) ∧ 0 < T₀.det ∧
       ∀ T : E →L[ℝ] E, (∀ u, D.N (T u) ≤ ‖u‖) → T.det ≤ T₀.det := by
-  obtain ⟨c, hc, hlowc⟩ := hlow
+  obtain ⟨c, hc, hlowc⟩ := D.exists_pos_mul_norm_le_N
   obtain ⟨C, hC, hleC⟩ := D.N_le
   let 𝒯 : Set (E →L[ℝ] E) := {T | ∀ u, D.N (T u) ≤ ‖u‖}
   have h𝒯closed : IsClosed 𝒯 := by
@@ -293,10 +303,10 @@ theorem exists_max_det (hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x) :
   rw [hdetε] at this
   exact lt_of_lt_of_le (pow_pos hε0 _) this
 
-/-- **The perturbation step in John's theorem.** Let $E$ be a finite-dimensional real inner product
+/-- **Perturbation step in John's theorem.** Let $E$ be a finite-dimensional real inner product
 space of dimension $n \ge 2$ and $(N, H)$ a pair of dual gauges on $E$, that is, functions
 $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
+positively homogeneous, each bounded by a constant multiple of the norm of $E$, and with
 $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Suppose $H$ norms $N$: for every $x \in E$ and
 every real $t < N(x)$ there is $z \in E$ with $H(z) \le 1$ and $t < \langle x, z\rangle$. Let
 $T_0 : E \to E$ be a continuous linear map with $N(T_0 u) \le \lVert u\rVert$ for every $u$ and
@@ -368,7 +378,7 @@ theorem norm_le_sqrt_of_max_det (hn : 2 ≤ finrank ℝ E)
     linarith
   have hdetTp : Tp.det = α * β ^ (finrank ℝ E - 1) := by
     change LinearMap.det (Tp : E →ₗ[ℝ] E) = _
-    rw [hTp, det_rankOnePerturb (by omega) hv α hβ0]
+    rw [hTp, det_rankOnePerturb hv α hβ0]
   have hdetT₁ : (T₀ ∘L Tp).det = T₀.det * Tp.det := by
     change LinearMap.det ((T₀ : E →ₗ[ℝ] E) ∘ₗ (Tp : E →ₗ[ℝ] E)) = _
     rw [LinearMap.det_comp]
@@ -378,25 +388,22 @@ theorem norm_le_sqrt_of_max_det (hn : 2 ≤ finrank ℝ E)
     mul_lt_mul_of_pos_left hdetgt hdet0
   linarith
 
-/-- **John's theorem: a Euclidean norm at distance $\sqrt{n}$.** Let $E$ be a finite-dimensional
-real inner product space of dimension $n \ge 2$ and $(N, H)$ a pair of dual gauges on $E$, that is,
-functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Suppose $N(x) \ge c \lVert x\rVert$ for every
-$x$, for some $c > 0$. Suppose $H$ norms $N$: for every $x \in E$ and every real $t < N(x)$ there is
-$z \in E$ with $H(z) \le 1$ and $t < \langle x, z\rangle$. Then there is an invertible continuous
-linear map $S : E \to E$ with $N(x) \le \lVert S x\rVert \le \sqrt{n} \, N(x)$ for every $x \in E$.
+/-- **John's theorem for dual gauges.** Let $E$ be a finite-dimensional real inner product space of
+dimension $n \ge 2$ and $(N, H)$ a pair of dual gauges on $E$, that is, functions
+$N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
+positively homogeneous, each bounded by a constant multiple of the norm of $E$, and with
+$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Suppose $H$ norms $N$: for every $x \in E$ and
+every real $t < N(x)$ there is $z \in E$ with $H(z) \le 1$ and $t < \langle x, z\rangle$. Then there
+is an invertible continuous linear map $S : E \to E$ with $N(x) \le \lVert S x\rVert \le \sqrt{n} \,
+N(x)$ for every $x \in E$.
 
-Source: a form of John's theorem; F. John, *Extremum problems with inequalities as subsidiary
-conditions*, Studies and Essays Presented to R. Courant on his 60th Birthday, Interscience, 1948
-(not read; unverified).
--/
-theorem exists_euclidean_sqrt (hn : 2 ≤ finrank ℝ E) (hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x)
+Source: K. Ball, *An elementary introduction to modern convex geometry*, Flavors of Geometry, MSRI
+Publications 31, Cambridge University Press, 1997, Lecture 3 (not read; unverified). -/
+theorem exists_euclidean_sqrt (hn : 2 ≤ finrank ℝ E)
     (hnorm : ∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) :
     ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧
       ∀ x, ‖S x‖ ≤ √(finrank ℝ E : ℝ) * D.N x := by
-  obtain ⟨c, hc, hlowc⟩ := hlow
-  obtain ⟨T₀, hT₀, hdet0, hmax⟩ := D.exists_max_det ⟨c, hc, hlowc⟩
+  obtain ⟨T₀, hT₀, hdet0, hmax⟩ := D.exists_max_det
   let T₀e : E ≃L[ℝ] E :=
     (LinearMap.equivOfDetNeZero (T₀ : E →ₗ[ℝ] E) hdet0.ne').toContinuousLinearEquiv
   have hT₀e : ∀ x, T₀e x = T₀ x := fun _ ↦ rfl
@@ -410,11 +417,7 @@ theorem exists_euclidean_sqrt (hn : 2 ≤ finrank ℝ E) (hlow : ∃ c > 0, ∀ 
     have h2 := D.norm_le_sqrt_of_max_det hn hnorm hT₀ hdet0 hmax h1
     rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hx0), inv_mul_le_iff₀ hx0] at h2
     linarith
-  · have hx : x = 0 := by
-      have := hlowc x
-      rw [← hx0] at this
-      have : ‖x‖ = 0 := le_antisymm (by nlinarith [norm_nonneg x]) (norm_nonneg x)
-      exact norm_eq_zero.1 this
+  · have hx : x = 0 := D.eq_zero_of_N_eq_zero hx0.symm
     rw [hx, map_zero, norm_zero, D.N_zero, mul_zero]
 
 end DualGauges

@@ -26,25 +26,29 @@ import Mathlib.Tactic.Ring
 
 Let `N` be a norm on a finite-dimensional real inner product space `E` and `H` a function with
 `⟪x, y⟫ ≤ N x * H y` (for instance the dual norm). Suppose a linear isomorphism `S` satisfies
-`N x ≤ ‖S x‖ ≤ d N x`. Then for every `0 < r ≤ 1` and all `ψ, F ∈ L²(γ; E)`,
+`N x ≤ ‖S x‖ ≤ d N x`. Then for every `0 < r ≤ 1` and all trigonometric polynomials `ψ, G`,
 
-`gaussPair ψ F ≤ d ^ ((4 / π) arctan r) / r · (∫ H (ψ x)² dγ)^{1/2} (∫ N (F x)² dγ)^{1/2}`,
+`|gaussPair ψ G| ≤ d ^ ((4 / π) arctan r) / r · (∫ H (ψ x)² dγ)^{1/2} (∫ N (G x)² dγ)^{1/2}`,
 
-where `gaussPair ψ F = ∫ ⟪ψ x, gaussProj F x⟫ dγ(x)` pairs `ψ` with the Gaussian projection of
-`F`. This is G. Pisier's estimate of the norm of the Gaussian projection on `L²(γ; (E, N))`
-(Pisier 1982; not read; unverified); when `log d ≥ π / 4`, the choice `r = π / (4 log d)`
-gives the bound `(4 e / π) log d`.
+where `gaussPair ψ G` pairs the Gaussian-projection coefficients of `ψ` and `G`;
+`PisierL2` extends the bound to `L²`. This is the estimate for the Gaussian projection on
+`L²(γ; (E, N))` in G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge
+University Press, 1989, Chapter 2 (not read; unverified). When `log d ≥ π / 4`, the choice
+`r = π / (4 log d)` gives the bound `(4 e / π) log d`.
 
 The proof: for trigonometric polynomials the pairing is the derivative at `0` of the entire
-function `TrigPoly.pair ψ G`, which is bounded by `m = ‖ψ‖ ‖G‖` on `[-1, 1]` (Mehler averages
-are contractions of `L²(γ; (E, N))`) and by `d m` on the unit disc (the Hilbert-space bound);
-the two-constants bound and Cauchy's estimate give the claim, and density of trigonometric
-polynomials extends it to `L²`.
+function `TrigPoly.pair ψ G`, which is bounded by `m = ‖ψ‖ ‖G‖` on `[-1, 1]` (the Gaussian
+rotation averages `TrigPoly.mehler`, the classical Mehler operator restricted to trigonometric
+polynomials, are contractions of `L²(γ; (E, N))`) and by `d m` on the unit disc (the
+Hilbert-space bound); the two-constants bound and Cauchy's estimate give the claim.
+
+The fields of `DualGauges` already force `N` to be bounded below by a multiple of the norm:
+`‖x‖² = ⟪x, x⟫ ≤ N x * H x ≤ C N x ‖x‖` (`DualGauges.norm_le_mul_N`).
 
 ## References
 
-* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115 (1982)
-  (not read; unverified).
+* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*,
+  Ann. of Math. 115 (1982) (not read; unverified).
 * G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
   1989, Chapter 2 (not read; unverified).
 -/
@@ -66,7 +70,8 @@ consists of two functions $N, H : E \to \mathbb{R}$ that are nonnegative, contin
 ($N(cx) = c N(x)$ for $c \ge 0$), each of $N$ and $H$ is bounded by a constant multiple of the norm
 of $E$, and $\langle x, y\rangle \le N(x) H(y)$ for all $x, y \in E$. The model case is a norm $N$
 with its dual norm $H(y) = \sup\{\langle x, y\rangle : N(x) \le 1\}$; the definition does not ask
-that $N$ vanish only at $0$, nor that $H$ be homogeneous or exactly the dual of $N$.
+that $H$ be homogeneous or exactly the dual of $N$. That $N(x) = 0$ only for $x = 0$ is not a field:
+it follows from the others, since $\lVert x\rVert^2 \le N(x) H(x) \le C N(x) \lVert x\rVert$.
 
 Source: defined here. -/
 structure DualGauges (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] where
@@ -91,11 +96,11 @@ namespace DualGauges
 
 variable (D : DualGauges E)
 
-/-- Let $E$ be a real inner product space. Let $(N, H)$ be a pair of dual gauges on $E$, that is,
-functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then $|\langle x, y\rangle| \le N(x) H(y)$ for
-all $x, y \in E$. -/
+/-- **Two-sided inner-product bound for dual gauges.** Let $E$ be a real inner product space and
+$(N, H)$ a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are
+nonnegative, continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a
+constant multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$.
+Then $|\langle x, y\rangle| \le N(x) H(y)$ for all $x, y \in E$. -/
 theorem abs_inner_le (x y : E) : |⟪x, y⟫| ≤ N D x * H D y := by
   rw [abs_le]
   constructor
@@ -104,22 +109,62 @@ theorem abs_inner_le (x y : E) : |⟪x, y⟫| ≤ N D x * H D y := by
     linarith
   · exact D.inner_le x y
 
-/-- Let $E$ be a real inner product space. Let $(N, H)$ be a pair of dual gauges on $E$, that is,
-functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then the function $N$ is convex on $E$. -/
+/-- **Convexity of the first gauge.** Let $E$ be a real inner product space and $(N, H)$ a pair of
+dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous,
+even and subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the
+norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then $N$ is a convex
+function on $E$. -/
 theorem convexOn_N : ConvexOn ℝ univ D.N := by
   refine ⟨convex_univ, fun x _ y _ a b ha hb _ ↦ ?_⟩
   calc D.N (a • x + b • y) ≤ D.N (a • x) + D.N (b • y) := D.N_add _ _
     _ = a • D.N x + b • D.N y := by rw [D.N_smul a x ha, D.N_smul b y hb]; rfl
 
-/-- Let $E$ be a real inner product space. Let $(N, H)$ be a pair of dual gauges on $E$, that is,
-functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then the function $x \mapsto N(x)^2$ is convex
-on $E$. -/
+/-- **Convexity of the squared first gauge.** Let $E$ be a real inner product space and $(N, H)$ a
+pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative,
+continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a constant
+multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Then
+$x \mapsto N(x)^2$ is a convex function on $E$. -/
 theorem convexOn_N_sq : ConvexOn ℝ univ (fun x ↦ D.N x ^ 2) :=
   D.convexOn_N.pow (fun x _ ↦ D.N_nonneg x) 2
+
+/-- **Norm bounded by a multiple of the first gauge.** Let $E$ be a real inner product space and
+$(N, H)$ a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are
+nonnegative, continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a
+constant multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$.
+Then there is a real $C \ge 0$ with $\lVert x\rVert \le C \, N(x)$ for every $x \in E$; one may take
+for $C$ any constant with $H(y) \le C \lVert y\rVert$ for all $y$. -/
+theorem norm_le_mul_N : ∃ C, 0 ≤ C ∧ ∀ x, ‖x‖ ≤ C * D.N x := by
+  obtain ⟨C, hC, hle⟩ := D.H_le
+  refine ⟨C, hC, fun x ↦ ?_⟩
+  rcases (norm_nonneg x).lt_or_eq with hx | hx
+  · have h1 : ‖x‖ ^ 2 ≤ D.N x * (C * ‖x‖) := by
+      rw [← real_inner_self_eq_norm_sq]
+      exact (D.inner_le x x).trans (mul_le_mul_of_nonneg_left (hle x) (D.N_nonneg x))
+    nlinarith
+  · rw [← hx]
+    exact mul_nonneg hC (D.N_nonneg x)
+
+/-- **Positive lower bound of the first gauge by the norm.** Let $E$ be a real inner product space
+and $(N, H)$ a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are
+nonnegative, continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a
+constant multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$.
+Then there is a real $c > 0$ with $c \lVert x\rVert \le N(x)$ for every $x \in E$. -/
+theorem exists_pos_mul_norm_le_N : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x := by
+  obtain ⟨C, hC, hle⟩ := D.norm_le_mul_N
+  refine ⟨(C + 1)⁻¹, by positivity, fun x ↦ ?_⟩
+  rw [inv_mul_le_iff₀ (by positivity)]
+  nlinarith [hle x, D.N_nonneg x]
+
+/-- **Nondegeneracy of the first gauge.** Let $E$ be a real inner product space and $(N, H)$ a pair
+of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative,
+continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a constant
+multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. If
+$N(x) = 0$, then $x = 0$. -/
+theorem eq_zero_of_N_eq_zero {x : E} (hx : D.N x = 0) : x = 0 := by
+  obtain ⟨C, -, hle⟩ := D.norm_le_mul_N
+  have h := hle x
+  rw [hx, mul_zero] at h
+  exact norm_le_zero_iff.1 h
 
 end DualGauges
 
@@ -127,8 +172,8 @@ section CauchySchwarz
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-/-- The Cauchy–Schwarz inequality `∫ f g ≤ √(∫ f²) √(∫ g²)` for nonnegative square-integrable
-`f, g`. -/
+/-- The Cauchy–Schwarz inequality `∫ f g ≤ √(∫ f²) √(∫ g²)` for nonnegative square-integrable `f,
+g`. -/
 private theorem integral_mul_le_sqrt_mul_sqrt {f g : α → ℝ} (hf0 : ∀ x, 0 ≤ f x)
     (hg0 : ∀ x, 0 ≤ g x)
     (hfm : AEStronglyMeasurable f μ) (hgm : AEStronglyMeasurable g μ)
@@ -158,17 +203,18 @@ namespace DualGauges
 
 variable (D : DualGauges E)
 
-/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
-measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
-$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
-volume $1$). Let $(N, H)$ be a pair of dual gauges on $E$, that is, functions
-$N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $G$ be a trigonometric polynomial on $E$
-with frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and Gaussian weights
-$w_j = e^{-\lVert t_j\rVert^2/2}$ ($1 \le j \le m$), so that, as a function,
-$G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$. Then
-$x \mapsto N(G(x))^2$ is integrable with respect to $\gamma$. -/
+/-- **Square-integrability of the first gauge of a trigonometric polynomial.** Let $E$ be a
+finite-dimensional real inner product space with its Borel σ-algebra and $\gamma$ the standard
+Gaussian measure on $E$, the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, $n = \dim E$, with respect to the Lebesgue measure that
+gives the unit cube of an orthonormal basis volume $1$. Let $(N, H)$ be a pair of dual gauges on
+$E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and
+subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the norm of
+$E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $G$ be a trigonometric
+polynomial on $E$, given by frequencies $t_j$, cosine coefficients $a_j$ and sine coefficients $b_j$
+in $E$ ($1 \le j \le m$) and evaluated as $G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j +
+\sin\langle x, t_j\rangle\, b_j)$. Then $x \mapsto N(G(x))^2$ is integrable with respect to
+$\gamma$. -/
 theorem integrable_N_sq_eval (G : TrigPoly E) :
     Integrable (fun x ↦ D.N (G.eval x) ^ 2) (stdGaussian E) := by
   obtain ⟨C, hC, hle⟩ := D.N_le
@@ -178,17 +224,18 @@ theorem integrable_N_sq_eval (G : TrigPoly E) :
   exact pow_le_pow_left₀ (D.N_nonneg _)
     ((hle _).trans (mul_le_mul_of_nonneg_left (G.norm_eval_le x) hC)) 2
 
-/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
-measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
-$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
-volume $1$). Let $(N, H)$ be a pair of dual gauges on $E$, that is, functions
-$N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and subadditive, with $N$
-positively homogeneous, each bounded by a constant multiple of the Euclidean norm, and with
-$\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $G$ be a trigonometric polynomial on $E$
-with frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and Gaussian weights
-$w_j = e^{-\lVert t_j\rVert^2/2}$ ($1 \le j \le m$), so that, as a function,
-$G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$. Then
-$x \mapsto H(G(x))^2$ is integrable with respect to $\gamma$. -/
+/-- **Square-integrability of the second gauge of a trigonometric polynomial.** Let $E$ be a
+finite-dimensional real inner product space with its Borel σ-algebra and $\gamma$ the standard
+Gaussian measure on $E$, the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, $n = \dim E$, with respect to the Lebesgue measure that
+gives the unit cube of an orthonormal basis volume $1$. Let $(N, H)$ be a pair of dual gauges on
+$E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and
+subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the norm of
+$E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $G$ be a trigonometric
+polynomial on $E$, given by frequencies $t_j$, cosine coefficients $a_j$ and sine coefficients $b_j$
+in $E$ ($1 \le j \le m$) and evaluated as $G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j +
+\sin\langle x, t_j\rangle\, b_j)$. Then $x \mapsto H(G(x))^2$ is integrable with respect to
+$\gamma$. -/
 theorem integrable_H_sq_eval (G : TrigPoly E) :
     Integrable (fun x ↦ D.H (G.eval x) ^ 2) (stdGaussian E) := by
   obtain ⟨C, hC, hle⟩ := D.H_le
@@ -198,24 +245,30 @@ theorem integrable_H_sq_eval (G : TrigPoly E) :
   exact pow_le_pow_left₀ (D.H_nonneg _)
     ((hle _).trans (mul_le_mul_of_nonneg_left (G.norm_eval_le x) hC)) 2
 
-/-- **Contraction property of Gaussian rotation averages.** Let $E$ be a finite-dimensional real
-inner product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
-density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue
-measure that gives the unit cube of an orthonormal basis volume $1$). Let $(N, H)$ be a pair of dual
-gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even
-and subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the
-Euclidean norm, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $\psi$ be a
-trigonometric polynomial on $E$ with frequencies $s_l$, cosine coefficients $\alpha_l$, sine
-coefficients $\beta_l$ and Gaussian weights $v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with
-frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights $w_j = e^{-\lVert
-t_j\rVert^2/2}$; as a function, $G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x,
-t_j\rangle\, b_j)$, and similarly for $\psi$. For a real $\rho$ with $|\rho| \le 1$ let $G_\rho$ be
-the trigonometric polynomial with frequencies $\rho t_j$ and coefficients $e^{-(1-\rho^2)\lVert
-t_j\rVert^2/2} a_j$, $e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$, that is, $G_\rho(x) = \int_E G(\rho
-x + \sqrt{1-\rho^2}\, y) \, d\gamma(y)$. Then $|\langle \psi, G_\rho\rangle_2| \le \bigl(\int_E
-H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E N(G(x))^2 \, d\gamma(x)\bigr)^{1/2}$, where for
-trigonometric polynomials $\psi$ and $G$ as above $\langle \psi, G\rangle_2$ denotes the closed-form
-Gaussian pairing below, which equals $\int_E \langle \psi(x), G(x)\rangle \, d\gamma(x)$.
+/-- **Contraction bound for Gaussian rotation averages.** Let $E$ be a finite-dimensional real inner
+product space with its Borel σ-algebra and $\gamma$ the standard Gaussian measure on $E$, the
+probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, $n = \dim E$, with respect
+to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$. Let $(N, H)$ be
+a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative,
+continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a constant
+multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $\psi$
+and $G$ be trigonometric polynomials on $E$: $\psi$ given by frequencies $s_l$, cosine coefficients
+$\alpha_l$ and sine coefficients $\beta_l$, and $G$ by frequencies $t_j$, cosine coefficients $a_j$
+and sine coefficients $b_j$, all in $E$; as functions, $\psi(x) = \sum_l (\cos\langle x,
+s_l\rangle\, \alpha_l + \sin\langle x, s_l\rangle\, \beta_l)$ and $G(x) = \sum_j (\cos\langle x,
+t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$. Write $v_l = e^{-\lVert s_l\rVert^2/2}$ and
+$w_j = e^{-\lVert t_j\rVert^2/2}$ for their Gaussian weights. For a real $\rho$ with $|\rho| \le 1$,
+let $G_\rho$ be the trigonometric polynomial with frequencies $\rho t_j$, cosine coefficients
+$e^{-(1-\rho^2)\lVert t_j\rVert^2/2} a_j$ and sine coefficients
+$e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$. Then
+
+$$
+|\langle \psi, G_\rho\rangle_2| \le \Bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\Bigr)^{1/2}
+\Bigl(\int_E N(G(x))^2 \, d\gamma(x)\Bigr)^{1/2},
+$$
+
+where for trigonometric polynomials $\psi$ and $G$ written as above, $\langle \psi, G\rangle_2$ is
+the closed-form sum
 
 $$
 \langle \psi, G\rangle_2 = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
@@ -285,23 +338,29 @@ theorem abs_inner2_mehler_le (ψ G : TrigPoly E) {ρ : ℝ} (hρ : |ρ| ≤ 1) :
     _ ≤ √(∫ x, D.H (ψ.eval x) ^ 2 ∂γ) * √(∫ x, D.N (M x) ^ 2 ∂γ) := h2
     _ ≤ _ := by gcongr
 
-/-- **The Hilbert-space bound for a norm at distance $d$ from a Euclidean one.** Let $E$ be a
-finite-dimensional real inner product space and $\gamma$ the standard Gaussian measure on $E$ (the
-probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with
-respect to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$). Let
-$(N, H)$ be a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are
-nonnegative, continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a
-constant multiple of the Euclidean norm, and with $\langle x, y\rangle \le N(x) H(y)$ for all
-$x, y$, and let $S : E \to E$ be an invertible continuous linear map and $d \ge 0$ a real number
-with $N(x) \le \lVert S x\rVert \le d \, N(x)$ for every $x \in E$. Let $\psi$ be a trigonometric
-polynomial on $E$ with frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients
-$\beta_l$ and Gaussian weights $v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies
-$t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights
-$w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
-$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
-for $\psi$. Then for every complex $z$ with $|z| \le 1$, $|\Pi_{\psi,G}(z)| \le d \bigl(\int_E
-H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E N(G(x))^2 \, d\gamma(x)\bigr)^{1/2}$, where
-$\Pi_{\psi,G}$ is the entire function
+/-- **Hilbert-space bound on the complex pairing function.** Let $E$ be a finite-dimensional real
+inner product space with its Borel σ-algebra and $\gamma$ the standard Gaussian measure on $E$, the
+probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, $n = \dim E$, with respect
+to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$. Let $(N, H)$ be
+a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative,
+continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a constant
+multiple of the norm of $E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let
+$S : E \to E$ be an invertible continuous linear map and $d \ge 0$ a real number with
+$N(x) \le \lVert S x\rVert \le d \, N(x)$ for every $x \in E$. Let $\psi$ and $G$ be trigonometric
+polynomials on $E$: $\psi$ given by frequencies $s_l$, cosine coefficients $\alpha_l$ and sine
+coefficients $\beta_l$, and $G$ by frequencies $t_j$, cosine coefficients $a_j$ and sine
+coefficients $b_j$, all in $E$; as functions, $\psi(x) = \sum_l (\cos\langle x, s_l\rangle\,
+\alpha_l + \sin\langle x, s_l\rangle\, \beta_l)$ and $G(x) = \sum_j (\cos\langle x, t_j\rangle\,
+a_j + \sin\langle x, t_j\rangle\, b_j)$. Write $v_l = e^{-\lVert s_l\rVert^2/2}$ and
+$w_j = e^{-\lVert t_j\rVert^2/2}$ for their Gaussian weights. Then for every complex $z$ with
+$|z| \le 1$,
+
+$$
+|\Pi_{\psi,G}(z)| \le d \Bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\Bigr)^{1/2}
+\Bigl(\int_E N(G(x))^2 \, d\gamma(x)\Bigr)^{1/2},
+$$
+
+where $\Pi_{\psi,G} : \mathbb{C} \to \mathbb{C}$ is the entire function
 
 $$
 \Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
@@ -358,26 +417,33 @@ theorem norm_pair_le (S : E ≃L[ℝ] E) {d : ℝ} (hd : 0 ≤ d) (hS1 : ∀ x, 
         mul_le_mul hA hB (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
     _ = _ := by ring
 
-/-- **Bound on the Gaussian projection, for trigonometric polynomials.** Let $E$ be a
-finite-dimensional real inner product space and $\gamma$ the standard Gaussian measure on $E$ (the
-probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with
-respect to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$). Let
-$(N, H)$ be a pair of dual gauges on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are
-nonnegative, continuous, even and subadditive, with $N$ positively homogeneous, each bounded by a
-constant multiple of the Euclidean norm, and with $\langle x, y\rangle \le N(x) H(y)$ for all
-$x, y$. Let $S : E \to E$ be an invertible continuous linear map and $d \ge 1$ a real number with
-$N(x) \le \lVert S x\rVert \le d \, N(x)$ for every $x \in E$, and let $0 < r \le 1$. Fix the
-orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$
-write $c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the
-coefficients of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not
-integrable). Let $\psi$ be a trigonometric polynomial on $E$ with frequencies $s_l$, cosine
-coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
-$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
-sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
-$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
-for $\psi$. Then $\bigl|\sum_{i,k} c_{ik}(\psi) \, c_{ik}(G)\bigr| \le \frac{d^{(4/\pi) \arctan
-r}}{r} \bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2} \bigl(\int_E N(G(x))^2 \,
-d\gamma(x)\bigr)^{1/2}$. -/
+/-- **Bound on the Gaussian projection for trigonometric polynomials.** Let $E$ be a
+finite-dimensional real inner product space with its Borel σ-algebra and $\gamma$ the standard
+Gaussian measure on $E$, the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, $n = \dim E$, with respect to the Lebesgue measure that
+gives the unit cube of an orthonormal basis volume $1$. Let $(N, H)$ be a pair of dual gauges on
+$E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and
+subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the norm of
+$E$, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $S : E \to E$ be an invertible
+continuous linear map and $d \ge 1$ a real number with $N(x) \le \lVert S x\rVert \le d \, N(x)$ for
+every $x \in E$, and let $0 < r \le 1$. Let $e_1, \dots, e_n$ be the orthonormal basis of $E$ fixed
+once and for all, and for $F : E \to E$ let $c_{ik}(F) = \int_E \langle y, e_i\rangle \langle e_k,
+F(y)\rangle \, d\gamma(y)$ (a Bochner integral, $0$ when the integrand is not integrable). Let
+$\psi$ and $G$ be trigonometric polynomials on $E$: $\psi$ given by frequencies $s_l$, cosine
+coefficients $\alpha_l$ and sine coefficients $\beta_l$, and $G$ by frequencies $t_j$, cosine
+coefficients $a_j$ and sine coefficients $b_j$, all in $E$; as functions, $\psi(x) = \sum_l
+(\cos\langle x, s_l\rangle\, \alpha_l + \sin\langle x, s_l\rangle\, \beta_l)$ and $G(x) = \sum_j
+(\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$. Write
+$v_l = e^{-\lVert s_l\rVert^2/2}$ and $w_j = e^{-\lVert t_j\rVert^2/2}$ for their Gaussian weights.
+Then
+
+$$
+\Bigl|\sum_{i,k} c_{ik}(\psi) \, c_{ik}(G)\Bigr| \le \frac{d^{(4/\pi) \arctan r}}{r}
+\Bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\Bigr)^{1/2}
+\Bigl(\int_E N(G(x))^2 \, d\gamma(x)\Bigr)^{1/2},
+$$
+
+where $d^{(4/\pi) \arctan r}$ is a real power of $d$. -/
 theorem abs_gaussPair_eval_le (S : E ≃L[ℝ] E) {d : ℝ} (hd : 1 ≤ d)
     (hS1 : ∀ x, D.N x ≤ ‖S x‖) (hS2 : ∀ x, ‖S x‖ ≤ d * D.N x) {r : ℝ} (hr0 : 0 < r)
     (hr1 : r ≤ 1) (ψ G : TrigPoly E) :

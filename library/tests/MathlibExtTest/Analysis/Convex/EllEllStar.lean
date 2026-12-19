@@ -25,9 +25,23 @@ example (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K) (hsymm : ∀ x 
   exists_ellNorm_mul_ellNorm_innerPolar_le K hconv hcomp hsymm h0 hn
 
 -- In dimension one a norm is a multiple of the Euclidean norm.
-example (D : DualGauges E) (h1 : finrank ℝ E = 1) (hpos : ∀ x, D.N x = 0 → x = 0) :
+example (D : DualGauges E) (h1 : finrank ℝ E = 1) :
     ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧ ∀ x, ‖S x‖ ≤ D.N x :=
-  D.exists_euclidean_of_finrank_eq_one h1 hpos
+  D.exists_euclidean_of_finrank_eq_one h1
+
+-- The fields of a pair of dual gauges force `N` to be nondegenerate and bounded below.
+example (D : DualGauges E) {x : E} (hx : D.N x = 0) : x = 0 :=
+  D.eq_zero_of_N_eq_zero hx
+
+example (D : DualGauges E) : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x :=
+  D.exists_pos_mul_norm_le_N
+
+-- The Gaussian projection of a dominated measurable map is the vector integral.
+example {F : E → E} (hF : MeasureTheory.AEStronglyMeasurable F (ProbabilityTheory.stdGaussian E))
+    (hFint : MeasureTheory.Integrable (fun y ↦ ‖y‖ * ‖F y‖) (ProbabilityTheory.stdGaussian E))
+    (x : E) :
+    gaussProj F x = ∫ y, inner ℝ y x • F y ∂(ProbabilityTheory.stdGaussian E) :=
+  gaussProj_eq_integral hF hFint x
 
 -- The polar of a symmetric convex body is a symmetric convex body.
 example {K : Set E} (hK : IsSymmBody K) : IsSymmBody (innerPolar K) :=

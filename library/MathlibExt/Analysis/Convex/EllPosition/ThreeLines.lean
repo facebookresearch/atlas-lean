@@ -30,10 +30,12 @@ segment `[-1, 1]` and by `d m` (`d ≥ 1`) on the closed unit disc. Then for `�
 `‖f z‖ ≤ m d ^ ((4 / π) arctan ‖z‖)`, and consequently `‖f' (0)‖ ≤ m d ^ ((4 / π) arctan r) / r`
 for `0 < r ≤ 1`.
 
-The proof maps the strip `0 ≤ re ζ ≤ π / 2` onto the upper half disc by
-`ζ ↦ (e^{iζ} - 1) / (e^{iζ} + 1)` (the line `re ζ = 0` onto the segment `(-1, 1)` and the line
-`re ζ = π / 2` onto the unit circle) and applies Hadamard's three lines theorem; the harmonic
-measure of the circle at `z` is `(2 / π) arg ((1 + z) / (1 - z)) ≤ (4 / π) arctan ‖z‖`.
+The proof maps the open strip `0 < re ζ < π / 2` onto the open upper half disc by
+`ζ ↦ (e^{iζ} - 1) / (e^{iζ} + 1)` (the line `re ζ = 0` onto the open segment `(-1, 1)` and the
+line `re ζ = π / 2` onto the open upper semicircle `{w : ‖w‖ = 1, 0 < im w}`) and applies
+Hadamard's three lines theorem; the harmonic measure of the upper semicircle in the upper half
+disc at `z` is `(2 / π) arg ((1 + z) / (1 - z)) ≤ (4 / π) arctan ‖z‖`. Points of the lower
+half disc are reached through the symmetry `f (conj z) = conj (f z)`.
 
 ## References
 
@@ -84,16 +86,17 @@ private theorem norm_sub_one_le_norm_add_one {w : ℂ} (hw : 0 ≤ w.re) : ‖w 
     nlinarith
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h1
 
-/-- Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If
-$0 \le \operatorname{Re} \zeta \le \pi/2$, then $|\phi(\zeta)| \le 1$. -/
+/-- **Norm bound for the strip-to-disc map.** Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$.
+If $0 \le \operatorname{Re} \zeta \le \pi/2$, then $|\phi(\zeta)| \le 1$. -/
 theorem norm_stripToDisc_le {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.pi / 2) :
     ‖stripToDisc ζ‖ ≤ 1 := by
   have hw := re_cexp_I_mul_nonneg h0 h1
   rw [stripToDisc, norm_div]
   exact div_le_one_of_le₀ (norm_sub_one_le_norm_add_one hw) (norm_nonneg _)
 
-/-- Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If
-$0 \le \operatorname{Re} \zeta \le \pi/2$, then $\phi$ is complex differentiable at $\zeta$. -/
+/-- **Complex differentiability of the strip-to-disc map on the closed strip.** Let
+$\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If $0 \le \operatorname{Re} \zeta \le \pi/2$,
+then $\phi$ is complex differentiable at $\zeta$. -/
 theorem differentiableAt_stripToDisc {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.pi / 2) :
     DifferentiableAt ℂ stripToDisc ζ := by
   have hw := re_cexp_I_mul_nonneg h0 h1
@@ -101,7 +104,8 @@ theorem differentiableAt_stripToDisc {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re �
     (differentiableAt_id.const_mul I).cexp
   exact (hd.sub_const 1).div (hd.add_const 1) (add_one_ne_zero_of_re_nonneg hw)
 
-/-- Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If $\operatorname{Re} \zeta = 0$, then
+/-- **Image of the imaginary axis under the strip-to-disc map.** Let
+$\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If $\operatorname{Re} \zeta = 0$, then
 $\phi(\zeta)$ is a real number $\rho$ with $|\rho| \le 1$. -/
 theorem stripToDisc_of_re_eq_zero {ζ : ℂ} (h : ζ.re = 0) :
     ∃ ρ : ℝ, |ρ| ≤ 1 ∧ stripToDisc ζ = ρ := by

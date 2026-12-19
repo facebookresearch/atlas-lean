@@ -42,64 +42,67 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 namespace TrigPoly
 
-/-- **Sum of two trigonometric polynomials.** Let $E$ be a real inner product space. A trigonometric
-polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
-$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The sum of
-$G$ (with $m$ terms) and $H$ (with $m'$ terms) is the trigonometric polynomial with $m + m'$ terms
-whose frequencies and coefficients are those of $G$ followed by those of $H$.
+/-- **Sum of two trigonometric polynomials.** Let $E$ be any type. A trigonometric polynomial on $E$
+is the data of a number $m \ge 0$ of terms and, for $1 \le j \le m$, a frequency $t_j \in E$, a
+cosine coefficient $a_j \in E$ and a sine coefficient $b_j \in E$. The sum of $G$ (with $m$ terms)
+and $H$ (with $m'$ terms) is the trigonometric polynomial with $m + m'$ terms whose frequencies and
+coefficients are those of $G$ followed by those of $H$; the construction uses no structure on $E$.
+When $E$ is a real inner product space, $G$ defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$, and the sum defines $x \mapsto G(x) + H(x)$
+(proved below).
 
 Source: defined here. -/
 def add (G H : TrigPoly E) : TrigPoly E :=
   ⟨G.m + H.m, Fin.append G.freq H.freq, Fin.append G.cosCoef H.cosCoef,
     Fin.append G.sinCoef H.sinCoef⟩
 
-/-- **Scalar multiple of a trigonometric polynomial.** Let $E$ be a real inner product space. A
-trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine
-coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For a real
-number $c$ and a trigonometric polynomial $G$, this is the trigonometric polynomial with the
-frequencies of $G$ and with coefficients $c a_j$ and $c b_j$.
+/-- **Scalar multiple of a trigonometric polynomial.** Let $E$ be a real inner product space; only
+its structure of real vector space is used. A trigonometric polynomial on $E$ is the data of a
+number $m \ge 0$ of terms and, for $1 \le j \le m$, a frequency $t_j \in E$, a cosine coefficient
+$a_j \in E$ and a sine coefficient $b_j \in E$. For a real number $c$ and a trigonometric polynomial
+$G$, this is the trigonometric polynomial with the frequencies of $G$ and with coefficients $c a_j$
+and $c b_j$. As $G$ defines the function $G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j +
+\sin\langle x, t_j\rangle \, b_j)$, the result defines $x \mapsto c \, G(x)$ (proved below).
 
 Source: defined here. -/
 def smul (c : ℝ) (G : TrigPoly E) : TrigPoly E :=
   ⟨G.m, G.freq, fun j ↦ c • G.cosCoef j, fun j ↦ c • G.sinCoef j⟩
 
-/-- **The zero trigonometric polynomial.** Let $E$ be a real inner product space. A trigonometric
-polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
-$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. This is the
-trigonometric polynomial with no terms ($m = 0$).
+/-- **The zero trigonometric polynomial.** Let $E$ be any type. A trigonometric polynomial on $E$ is
+the data of a number $m \ge 0$ of terms and, for $1 \le j \le m$, a frequency $t_j \in E$, a cosine
+coefficient $a_j \in E$ and a sine coefficient $b_j \in E$. This is the trigonometric polynomial
+with no terms ($m = 0$); it uses no structure on $E$. When $E$ is a real inner product space, it
+defines the zero function (proved below).
 
 Source: defined here. -/
 def zero : TrigPoly E := ⟨0, Fin.elim0, Fin.elim0, Fin.elim0⟩
 
-/-- **A cosine monomial.** Let $E$ be a real inner product space. A trigonometric polynomial $G$ on
-$E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$
-($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For
+/-- **A cosine monomial.** Let $E$ be a normed abelian group; only its zero element is used. A
+trigonometric polynomial on $E$ is the data of a number $m \ge 0$ of terms and, for $1 \le j \le m$,
+a frequency $t_j \in E$, a cosine coefficient $a_j \in E$ and a sine coefficient $b_j \in E$. For
 $t, v \in E$ this is the trigonometric polynomial with one term, of frequency $t$, cosine
-coefficient $v$ and sine coefficient $0$.
+coefficient $v$ and sine coefficient $0$. When $E$ is a real inner product space, it defines the
+function $x \mapsto \cos\langle x, t\rangle \, v$ (proved below).
 
 Source: defined here. -/
 def cosMono (t v : E) : TrigPoly E := ⟨1, fun _ ↦ t, fun _ ↦ v, fun _ ↦ 0⟩
 
-/-- **A sine monomial.** Let $E$ be a real inner product space. A trigonometric polynomial $G$ on
-$E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$
-($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For
+/-- **A sine monomial.** Let $E$ be a normed abelian group; only its zero element is used. A
+trigonometric polynomial on $E$ is the data of a number $m \ge 0$ of terms and, for $1 \le j \le m$,
+a frequency $t_j \in E$, a cosine coefficient $a_j \in E$ and a sine coefficient $b_j \in E$. For
 $t, v \in E$ this is the trigonometric polynomial with one term, of frequency $t$, cosine
-coefficient $0$ and sine coefficient $v$.
+coefficient $0$ and sine coefficient $v$. When $E$ is a real inner product space, it defines the
+function $x \mapsto \sin\langle x, t\rangle \, v$ (proved below).
 
 Source: defined here. -/
 def sinMono (t v : E) : TrigPoly E := ⟨1, fun _ ↦ t, fun _ ↦ 0, fun _ ↦ v⟩
 
-/-- Let $E$ be a real inner product space. A trigonometric polynomial $G$ on $E$ is given by
-frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and
-defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The sum of
-two trigonometric polynomials $G$ and $H$ (the concatenation of their terms) takes the value
-$G(x) + H(x)$ at every $x \in E$. -/
+/-- **Evaluation of a sum of trigonometric polynomials.** Let $E$ be a real inner product space. A
+trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine
+coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j
+(\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The sum of two trigonometric
+polynomials $G$ and $H$ (the concatenation of their terms) takes the value $G(x) + H(x)$ at every
+$x \in E$. -/
 theorem eval_add (G H : TrigPoly E) (x : E) : (G.add H).eval x = G.eval x + H.eval x := by
   change ∑ j : Fin (G.m + H.m), (Real.cos ⟪x, Fin.append G.freq H.freq j⟫ •
       Fin.append G.cosCoef H.cosCoef j + Real.sin ⟪x, Fin.append G.freq H.freq j⟫ •
@@ -107,68 +110,71 @@ theorem eval_add (G H : TrigPoly E) (x : E) : (G.add H).eval x = G.eval x + H.ev
   rw [Fin.sum_univ_add]
   simp [eval, Fin.append_left, Fin.append_right]
 
-/-- Let $E$ be a real inner product space. A trigonometric polynomial $G$ on $E$ is given by
-frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and
-defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For a real
-number $c$, the trigonometric polynomial with the frequencies of $G$ and coefficients $c a_j$,
-$c b_j$ takes the value $c \, G(x)$ at every $x \in E$. -/
+/-- **Evaluation of a scalar multiple of a trigonometric polynomial.** Let $E$ be a real inner
+product space. A trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine
+and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j
+(\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For a real number $c$, the
+trigonometric polynomial with the frequencies of $G$ and coefficients $c a_j$, $c b_j$ takes the
+value $c \, G(x)$ at every $x \in E$. -/
 theorem eval_smul (c : ℝ) (G : TrigPoly E) (x : E) : (G.smul c).eval x = c • G.eval x := by
   simp only [eval, smul, Finset.smul_sum, smul_add]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [smul_comm c (Real.cos _), smul_comm c (Real.sin _)]
 
-/-- Let $E$ be a real inner product space. A trigonometric polynomial $G$ on $E$ is given by
-frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and
-defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The
-trigonometric polynomial with no terms takes the value $0$ everywhere. -/
+/-- **Evaluation of the zero trigonometric polynomial.** Let $E$ be a real inner product space. A
+trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine
+coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j
+(\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The trigonometric polynomial
+with no terms takes the value $0$ everywhere. -/
 theorem eval_zero (x : E) : (zero : TrigPoly E).eval x = 0 := by
   unfold eval zero
   exact Fin.sum_univ_zero _
 
-/-- Let $E$ be a real inner product space. A trigonometric polynomial $G$ on $E$ is given by
-frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and
-defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For
-$t, v \in E$, the one-term trigonometric polynomial with frequency $t$, cosine coefficient $v$ and
-sine coefficient $0$ is the function $x \mapsto \cos\langle x, t\rangle \, v$. -/
+/-- **Evaluation of a cosine monomial.** Let $E$ be a real inner product space. A trigonometric
+polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
+$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For $t, v \in E$, the one-term trigonometric
+polynomial with frequency $t$, cosine coefficient $v$ and sine coefficient $0$ is the function
+$x \mapsto \cos\langle x, t\rangle \, v$. -/
 theorem eval_cosMono (t v x : E) : (cosMono t v).eval x = Real.cos ⟪x, t⟫ • v := by
   change ∑ _j : Fin 1, (Real.cos ⟪x, t⟫ • v + Real.sin ⟪x, t⟫ • (0 : E)) = _
   simp
 
-/-- Let $E$ be a real inner product space. A trigonometric polynomial $G$ on $E$ is given by
-frequencies $t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and
-defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For
-$t, v \in E$, the one-term trigonometric polynomial with frequency $t$, cosine coefficient $0$ and
-sine coefficient $v$ is the function $x \mapsto \sin\langle x, t\rangle \, v$. -/
+/-- **Evaluation of a sine monomial.** Let $E$ be a real inner product space. A trigonometric
+polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
+$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. For $t, v \in E$, the one-term trigonometric
+polynomial with frequency $t$, cosine coefficient $0$ and sine coefficient $v$ is the function
+$x \mapsto \sin\langle x, t\rangle \, v$. -/
 theorem eval_sinMono (t v x : E) : (sinMono t v).eval x = Real.sin ⟪x, t⟫ • v := by
   change ∑ _j : Fin 1, (Real.cos ⟪x, t⟫ • (0 : E) + Real.sin ⟪x, t⟫ • v) = _
   simp
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
-measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
-$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
-volume $1$). A trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine
-and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. Every
-trigonometric polynomial is square-integrable with respect to $\gamma$: it is measurable and
-$\int_E \lVert G(x)\rVert^2 \, d\gamma(x) < \infty$. -/
+/-- **Square-integrability of trigonometric polynomials.** Let $E$ be a finite-dimensional real
+inner product space and $\gamma$ the standard Gaussian measure on $E$, where $E$ carries its Borel
+$\sigma$-algebra: the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$,
+where $n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal
+basis volume $1$. A trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and
+cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) =
+\sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. Every trigonometric
+polynomial is square-integrable with respect to $\gamma$: the function $G$ is $\gamma$-almost
+everywhere strongly measurable and $x \mapsto \lVert G(x)\rVert^2$ is $\gamma$-integrable. -/
 theorem memLp_eval (G : TrigPoly E) : MemLp G.eval 2 (stdGaussian E) :=
   MemLp.of_bound G.continuous_eval.aestronglyMeasurable _ (ae_of_all _ G.norm_eval_le)
 
 /-- **A trigonometric polynomial as an element of $L^2$.** Let $E$ be a finite-dimensional real
-inner product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
-density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue
-measure that gives the unit cube of an orthonormal basis volume $1$). Write $L^2(\gamma; E)$ for the
-Hilbert space of functions $F : E \to E$ with $\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo
-equality $\gamma$-almost everywhere. A trigonometric polynomial $G$ on $E$ is given by frequencies
-$t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the
-function $G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. This
-is the class in $L^2(\gamma; E)$ of the function defined by a trigonometric polynomial.
+inner product space and $\gamma$ the standard Gaussian measure on $E$, where $E$ carries its Borel
+$\sigma$-algebra: the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$,
+where $n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal
+basis volume $1$. Write $L^2(\gamma; E)$ for the Hilbert space of classes, modulo equality
+$\gamma$-almost everywhere, of $\gamma$-almost everywhere strongly measurable functions
+$F : E \to E$ such that $x \mapsto \lVert F(x)\rVert^2$ is $\gamma$-integrable. A trigonometric
+polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
+$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. This is the class in $L^2(\gamma; E)$ of the
+function defined by a trigonometric polynomial.
 
 Source: defined here. -/
 noncomputable def toL2 (G : TrigPoly E) : Lp E 2 (stdGaussian E) := (memLp_eval G).toLp _
@@ -177,15 +183,17 @@ end TrigPoly
 
 variable (E) in
 /-- **The subspace of trigonometric polynomials.** Let $E$ be a finite-dimensional real inner
-product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
-density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue
-measure that gives the unit cube of an orthonormal basis volume $1$). Write $L^2(\gamma; E)$ for the
-Hilbert space of functions $F : E \to E$ with $\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo
-equality $\gamma$-almost everywhere. A trigonometric polynomial $G$ on $E$ is given by frequencies
-$t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the
-function $G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. This
-is the linear subspace of $L^2(\gamma; E)$ formed by the classes of trigonometric polynomials; it is
-closed under sums and real multiples by the two constructions above.
+product space and $\gamma$ the standard Gaussian measure on $E$, where $E$ carries its Borel
+$\sigma$-algebra: the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$,
+where $n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal
+basis volume $1$. Write $L^2(\gamma; E)$ for the Hilbert space of classes, modulo equality
+$\gamma$-almost everywhere, of $\gamma$-almost everywhere strongly measurable functions
+$F : E \to E$ such that $x \mapsto \lVert F(x)\rVert^2$ is $\gamma$-integrable. A trigonometric
+polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
+$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. This is the linear subspace of
+$L^2(\gamma; E)$ formed by the classes of trigonometric polynomials; it is closed under sums and
+real multiples by the two constructions above.
 
 Source: defined here. -/
 noncomputable def trigSubmodule [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] :
@@ -215,11 +223,13 @@ noncomputable def trigSubmodule [FiniteDimensional ℝ E] [MeasurableSpace E] [B
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
-measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
-$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
-volume $1$). Let $g : E \to \mathbb{R}$ be measurable and integrable with respect to $\gamma$, and
-suppose that $\int_E \cos\langle x, t\rangle \, g(x) \, d\gamma(x) = 0$ and
+/-- **Vanishing of an integrable function with zero trigonometric moments.** Let $E$ be a
+finite-dimensional real inner product space and $\gamma$ the standard Gaussian measure on $E$, where
+$E$ carries its Borel $\sigma$-algebra: the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$. Let $g : E \to \mathbb{R}$ be
+measurable and $\gamma$-integrable, and suppose that
+$\int_E \cos\langle x, t\rangle \, g(x) \, d\gamma(x) = 0$ and
 $\int_E \sin\langle x, t\rangle \, g(x) \, d\gamma(x) = 0$ for every $t \in E$. Then $g = 0$ almost
 everywhere with respect to $\gamma$. -/
 theorem ae_eq_zero_of_integral_trig {g : E → ℝ} (hgm : Measurable g)
@@ -291,16 +301,17 @@ theorem ae_eq_zero_of_integral_trig {g : E → ℝ} (hgm : Measurable g)
     rw [this, eq_comm, Real.toNNReal_eq_zero] at hx
     simp only [Pi.zero_apply]; linarith
 
-/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
-measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
-$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
-volume $1$). Write $L^2(\gamma; E)$ for the Hilbert space of functions $F : E \to E$ with
-$\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality $\gamma$-almost everywhere. A
-trigonometric polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine
-coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the function
-$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The
-orthogonal complement in $L^2(\gamma; E)$ of the subspace of classes of trigonometric polynomials is
-$\{0\}$. -/
+/-- **Orthogonal complement of the trigonometric polynomials.** Let $E$ be a finite-dimensional real
+inner product space and $\gamma$ the standard Gaussian measure on $E$, where $E$ carries its Borel
+$\sigma$-algebra: the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$,
+where $n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal
+basis volume $1$. Write $L^2(\gamma; E)$ for the Hilbert space of classes, modulo equality
+$\gamma$-almost everywhere, of $\gamma$-almost everywhere strongly measurable functions
+$F : E \to E$ such that $x \mapsto \lVert F(x)\rVert^2$ is $\gamma$-integrable. A trigonometric
+polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
+$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The orthogonal complement in
+$L^2(\gamma; E)$ of the subspace of classes of trigonometric polynomials is $\{0\}$. -/
 theorem trigSubmodule_orthogonal : (trigSubmodule E)ᗮ = ⊥ := by
   rw [Submodule.eq_bot_iff]
   intro f hf
@@ -331,14 +342,16 @@ theorem trigSubmodule_orthogonal : (trigSubmodule E)ᗮ = ⊥ := by
   simp [hx]
 
 /-- **Density of trigonometric polynomials.** Let $E$ be a finite-dimensional real inner product
-space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
-$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
-that gives the unit cube of an orthonormal basis volume $1$). Write $L^2(\gamma; E)$ for the Hilbert
-space of functions $F : E \to E$ with $\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality
-$\gamma$-almost everywhere. A trigonometric polynomial $G$ on $E$ is given by frequencies
-$t_j \in E$ and cosine and sine coefficients $a_j, b_j \in E$ ($1 \le j \le m$), and defines the
-function $G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The
-classes of trigonometric polynomials are dense in $L^2(\gamma; E)$. -/
+space and $\gamma$ the standard Gaussian measure on $E$, where $E$ carries its Borel
+$\sigma$-algebra: the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$,
+where $n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal
+basis volume $1$. Write $L^2(\gamma; E)$ for the Hilbert space of classes, modulo equality
+$\gamma$-almost everywhere, of $\gamma$-almost everywhere strongly measurable functions
+$F : E \to E$ such that $x \mapsto \lVert F(x)\rVert^2$ is $\gamma$-integrable. A trigonometric
+polynomial $G$ on $E$ is given by frequencies $t_j \in E$ and cosine and sine coefficients
+$a_j, b_j \in E$ ($1 \le j \le m$), and defines the function $G(x) = \sum_j (\cos\langle x,
+t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. The classes of trigonometric polynomials are
+dense in $L^2(\gamma; E)$. -/
 theorem dense_range_toL2 : Dense (Set.range (TrigPoly.toL2 (E := E))) := by
   have h : (trigSubmodule E).topologicalClosure = ⊤ :=
     (Submodule.topologicalClosure_eq_top_iff).2 trigSubmodule_orthogonal
