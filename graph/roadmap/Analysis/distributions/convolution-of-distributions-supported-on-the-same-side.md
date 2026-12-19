@@ -1,10 +1,13 @@
 # Convolution of distributions supported on the same side
 
-Let $S$ and $T$ be distributions on $\mathbb R$. If both supports are bounded below, their distributional convolution $S*T$ is well defined, even if neither support is compact. The same conclusion holds if both supports are bounded above. The bounds for the two distributions need not coincide: in each case one can choose a common containing half-line.
+Fix $\mathbb K=\mathbb R$ or $\mathbb C$, and let $S$ and $T$ be $\mathbb K$-valued distributions on $\mathbb R$ whose supports are both bounded below, say $\operatorname{supp}S\subseteq[a,\infty)$ and $\operatorname{supp}T\subseteq[b,\infty)$; the bounds $a$ and $b$ need not coincide, and neither support need be compact. Then for every $\varphi\in C_c^\infty(\mathbb R)$ the set $(\operatorname{supp}S\times\operatorname{supp}T)\cap\{(x,y):x+y\in\operatorname{supp}\varphi\}$ is compact. Put $(S\ast T)(\varphi)=\langle S\otimes T,\ \chi(x,y)\,\varphi(x+y)\rangle$ for any $\chi\in C_c^\infty(\mathbb R^2)$ equal to $1$ on a neighbourhood of that set. The value does not depend on $\chi$, and $S\ast T$ is a distribution on $\mathbb R$. The same holds when both supports are bounded above.
 
 ## Depends on
 
-- [Vector-valued integrals and distributions on Lie groups](../../RepresentationTheory/lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md): on the additive group $\mathbb R$, a distribution is a continuous linear functional on $C_c^\infty(\mathbb R)$. Its support is the complement of the largest open set on which it vanishes. The compact-support convolution on the linked page uses group multiplication, here addition.
+- [Convergence of test functions](spaces-of-test-functions/convergence-of-test-functions.md): the test space $C_c^\infty(\mathbb R)$ and its topology; a distribution is a continuous linear functional on it.
+- [Complex Distribution](../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md): the complex-valued case.
+- [Compactly supported distributions and finite order](oscillatory-integrals-and-kernels/compactly-supported-distributions.md): the distributional support of $S$ and $T$.
+- [Tensor product of distributions](oscillatory-integrals-and-kernels/tensor-product-of-distributions.md): $S\ast T$ is defined by pairing $S\otimes T$ on the plane.
 
 ## Proof depends on
 
