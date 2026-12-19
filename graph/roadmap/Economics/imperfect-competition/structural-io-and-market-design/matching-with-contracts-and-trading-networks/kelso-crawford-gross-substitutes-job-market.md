@@ -1,27 +1,19 @@
 # Kelso–Crawford many-to-one job-matching market with gross substitutes
 
-The Kelso–Crawford job-matching model pairs firms and workers with endogenous salaries, requiring each firm's optimal hiring correspondence to satisfy the gross-substitutes condition as wages vary.
+The Kelso–Crawford job-matching model pairs firms and workers with endogenous salaries, requiring the hiring set each firm chooses at each salary vector to satisfy the gross-substitutes condition as wages vary.
 
-A **Kelso–Crawford job-matching market** consists of:
+For sets of firms $F$ and workers $W$, not necessarily finite, a **Kelso–Crawford job-matching market** consists of:
 
-- finite disjoint sets of firms $F$ and workers $W$, a bounded discrete grid of feasible salaries $S(f, w)$ for each pair $(f, w) \in F \times W$, and each worker $w$'s utility $u_w(f, s)$ strictly increasing in salary $s$ (together with an unemployment reservation utility);
-- each firm $f$'s quasilinear profit $y_f(A) - \sum_{w \in A} s_w$ over subsets $A \subseteq W$ and salary vectors $s \in \mathbb{R}^W$, yielding a chosen hiring set $C_f(s) \subseteq W$ maximizing $f$'s net profit at salary vector $s$;
-- the **gross-substitutes condition**: for every firm $f$ and every pair of salary vectors $s \le s'$ (coordinatewise), every worker $w \in C_f(s)$ whose salary did not increase ($s_w = s'_w$) remains hired:
+- a finite set $S(f, w) \subseteq \mathbb{R}$ of feasible salaries for each pair $(f, w) \in F \times W$;
+- each worker $w$'s utility $u_w(f, s)$ of working for firm $f$ at salary $s$, strictly increasing in $s$, and her utility of unemployment;
+- each firm $f$'s gross product $y_f(A)$ of each finite set $A \subseteq W$ of workers, its profit from hiring $A$ at the salary vector $s : W \to \mathbb{R}$ being $y_f(A) - \sum_{w \in A} s_w$;
+- for each firm $f$ and salary vector $s$, a chosen hiring set $C_f(s)$ that maximizes this profit over all finite sets of workers;
+- the **gross-substitutes condition** on these chosen sets: for every firm $f$ and every pair of salary vectors $s \le s'$ (coordinatewise), every worker $w \in C_f(s)$ whose salary did not change ($s_w = s'_w$) belongs to $C_f(s')$:
 
     $$
     s \le s', \quad w \in C_f(s), \quad s_w = s'_w \implies w \in C_f(s').
     $$
 
-An individually rational allocation $(\mu, s)$ (assigning each worker to at most one firm at salary $s_w$) lies in the **strict core** (Kelso–Crawford's core) if no firm $f \in F$ and subset $A \subseteq W$ with feasible salaries can make every member of $\{f\} \cup A$ weakly better off and at least one member strictly better off.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
-- Alexander S. Kelso Jr. and Vincent P. Crawford, "Job Matching, Coalition Formation, and Gross Substitutes", *Econometrica* 50(6):1483–1504, 1982, [doi:10.2307/1913392](https://doi.org/10.2307/1913392), Sections 2–3 (pp. 1484–1488).
+- Alexander S. Kelso Jr. and Vincent P. Crawford, "Job Matching, Coalition Formation, and Gross Substitutes", *Econometrica* 50(6):1483–1504, 1982, [doi:10.2307/1913392](https://doi.org/10.2307/1913392), Sections 2–3 (pp. 1484–1488). Kelso and Crawford state the model with finitely many firms and workers and integer salaries, a utility strictly increasing and continuous in the salary, conditions (MP) and (NFL) on gross products, and the gross-substitutes condition (GS) on the set of all profit-maximizing sets of workers (Section 2, pp. 1486–1488); the market above, with the condition on the chosen sets, is introduced here.
