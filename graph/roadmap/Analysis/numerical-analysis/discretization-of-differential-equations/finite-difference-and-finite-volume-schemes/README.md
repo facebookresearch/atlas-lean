@@ -4,7 +4,6 @@ Difference and finite-volume schemes for evolution equations: the CFL condition 
 
 - [Conservative finite-volume schemes](conservative-finite-volume-schemes/README.md)
 - [The CFL bound is necessary for pointwise convergence of explicit advection schemes on the line](cfl-condition-numerical-domain-of-dependence-must-contain-th.md)
-- [Monotone explicit schemes as convex combinations (discrete maximum principle)](remaining-clauses-of-monotone-explicit-schemes-as-convex-com.md)
 - [Nonconvergence of schemes violating the CFL condition](nonconvergence-of-schemes-violating-the-cfl-condition.md)
 - [Upwind scheme](upwind-scheme/README.md)
 - [CFL condition: numerical domain of dependence must contain the true one](cfl-condition-numerical-domain-of-dependence-mus/README.md)
