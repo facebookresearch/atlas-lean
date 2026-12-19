@@ -28,3 +28,6 @@ The finite permutation action, the point stabilizer and the fixed-point-free ele
 - [Kourovka Problem 6.53, second part (right-orderable Frobenius complements)](embeds-in-frobenius-kernel-with-right-or.md)
 - [Embedding of every group in a Frobenius kernel (Kourovka 6.53), as a statement](every-group-embeds-in-frobenius-kernel-h.md)
 - [Bludov's theorem on right-orderable Frobenius complements](embeds-in-frobenius-kernel-with-right-or-2.md)
+- [Induction followed by restriction for class functions vanishing at the identity](restriction-of-induced-zero-at-identity-class-functions.md)
+- [The corrected induction of a Frobenius complement character has norm one](corrected-complement-induction-norm-one.md)
+- [A generalized character of norm one is a signed irreducible character](generalized-character-norm-one.md)
