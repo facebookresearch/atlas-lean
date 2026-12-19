@@ -22,7 +22,7 @@ where the first integral is a pathwise Lebesgue integral and the second is the [
 
 - [The Black–Scholes call price solves the Black–Scholes PDE](black-scholes-call-solves-the-black-scholes-pde.md): the function $f(u, x) = e^{-ru} C(u, x)$ satisfies $\partial_u f + \mu x\,\partial_x f + \frac12\sigma^2 x^2\,\partial_x^2 f = e^{-ru}(\mu - r)\,x\,\partial_x C$ on $[0, T) \times (0, \infty)$.
 - [The spot derivative of the Black–Scholes call price is Φ(d₁)](has-deriv-at-black-scholes-call-s0.md): with maturity $T - t$, it identifies $\partial_s C(t, S_t)$ with $\Phi(d_1(t, S_t))$.
-- [Itô processes and their quadratic variation](../../../../Probability/stochastic-calculus/it-s-formula/ito-processes-and-their-quadratic-variation.md): $S$ is the Itô process $S_t = S_0 + \int_0^t \mu S_u\,du + \int_0^t \sigma S_u\,dW_u$.
+- [Itô processes and their quadratic variation](../../../../Probability/stochastic-calculus/it-s-formula/ito-processes-and-their-quadratic-variation.md): $S$ is the Itô process $S_t = S_0 + \int_0^t \mu S_u\,du + \int_0^t \sigma S_u\,dW_u$, by Itô's formula (next item) applied to $(u, w) \mapsto S_0 \exp\bigl((\mu - \sigma^2/2) u + \sigma w\bigr)$ along $W$.
 - [Itô's formula for Itô processes with locally integrable coefficients](../../../../Probability/stochastic-calculus/it-s-formula/ito-formula-for-ito-processes-time-dependent-loc.md): applied, for fixed $t < T$, to a function of class $C^{1,2}$ on $[0, \infty) \times \mathbb R$ that equals $f$ on $[0, t] \times [1/n, n]$, up to the exit time of $S$ from $[1/n, n]$, and then letting $n \to \infty$.
 
 ## Sources
