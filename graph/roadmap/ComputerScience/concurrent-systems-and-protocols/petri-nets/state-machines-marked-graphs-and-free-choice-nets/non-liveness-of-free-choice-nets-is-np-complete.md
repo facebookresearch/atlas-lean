@@ -12,7 +12,7 @@ The problem that asks, given a net $(N, M_0)$ that is [extended free-choice](ext
 
 ## Proof depends on
 
-- [The siphon–trap property implies liveness for free-choice nets](siphon-trap-property-implies-liveness-for-free-choice-nets.md)
+- [The siphon–trap property implies liveness for extended free-choice nets](liveness-from-the-siphon-trap-property/siphon-trap-sufficiency.md)
 - [Live free-choice nets have the siphon–trap property](live-free-choice-nets-have-the-siphon-trap-property.md)
 - [Cook–Levin theorem: SAT is NP-complete](../../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
 
