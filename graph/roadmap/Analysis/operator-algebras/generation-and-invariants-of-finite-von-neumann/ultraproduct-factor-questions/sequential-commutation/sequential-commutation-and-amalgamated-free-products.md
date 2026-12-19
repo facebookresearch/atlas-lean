@@ -23,6 +23,7 @@ The moment conditions use positive powers. If a convention includes zero in $\ma
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Sequential commutation orbits and diameter](../sequential-commutation-conventions.md)
 - [Finite-order independence and lifting unitaries](../independence-and-lifting-conventions.md)
+- [Vanishing positive conditional moments](vanishing-positive-conditional-moments.md)
 
 ## Proof depends on
 
@@ -30,7 +31,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [vanishing positive conditional moments](vanishing-positive-conditional-moments.md) page isolates the conditions on $u_i$ over $B$ and on $v_i$ over $B^{\mathcal U}$. The chain definition in the survey (p. 3) requires the intermediate unitaries to be Haar but does not impose those conditional-moment conditions on them. Problem 27 (p. 4) cites a result for commutants; a proof or counterexample for the general finite-chain question remains to be supplied.
 
 ## Sources
 
