@@ -16,12 +16,8 @@ The source's claims beyond the statement above. Pazuki (§2.3.1, p. 8).
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links: Mumford's theta group of
-$L^{\otimes r^2}$ and his theta structures, with the good choice that a theta structure induces
-(Mumford, *On the equations defining abelian varieties* I and II, Invent. Math. 1 (1966) and 3
-(1967), as cited by Pazuki, p. 8); the isomorphisms of item 1 (Birkenhake–Lange, Lemma 4.7 (c),
-p. 38, as cited by Pazuki, p. 8); and the derivation of items 2 and 3 from the theorem of the cube,
-from which, with Mumford's theory of theta structures, Pazuki states these remarks follow (p. 8).
+
+The [scalar comparison lemma](character-of-good-choice-comparison-scalars.md) shows that the $r^2$-th powers of the pointwise comparison scalars form a character. Since $A_{r^2}(K)$ is killed by $r^2$, raising the values of this character to the $r^2$-th power gives the $r^4$-th-root bound in item 3. The existence arguments still require an explanation of how the theorem of the cube gives the translation isomorphisms in item 1, and definitions of the theta group and theta structures together with a construction of a good choice over $K$ for item 2.
 
 ## Depends on
 
@@ -31,6 +27,7 @@ from which, with Mumford's theory of theta structures, Pazuki states these remar
 
 - [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md)
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
+- [The character of the good-choice comparison scalars](character-of-good-choice-comparison-scalars.md)
 
 ## Sources
 
