@@ -2,6 +2,10 @@
 
 Additive and Ramsey-type combinatorics inside groups: approximate subgroups and product theorems, small doubling, partitions and colourings of groups, dense and coset-free partitions, subset factorizations, products of large normal subsets.
 
+- [Products of subsets of groups](products-of-subsets-of-groups/README.md)
+- [Products of finite subsets of groups](products-of-finite-subsets-of-groups/README.md)
+- [Cardinalities of set products and translates](cardinalities-of-set-products-and-translates/README.md)
+- [Subsets closed under inversion](subsets-closed-under-inversion/README.md)
 - [Approximate subgroups](approximate-subgroups/README.md)
 - [Coset-free partitions of groups](coset-free-partitions-of-groups/README.md)
 - [Dense partitions of groups](dense-partitions-of-groups/README.md)

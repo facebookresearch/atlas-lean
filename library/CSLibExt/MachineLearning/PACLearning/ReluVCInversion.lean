@@ -13,6 +13,7 @@ public import CSLibExt.MachineLearning.PACLearning.TraceCard
 public import Cslib.MachineLearning.PACLearning.VCDimension
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.Complex.ExponentialBounds
+import MathlibExt.Analysis.SpecialFunctions.Log.Inequalities
 
 /-!
 # VC inversion of the BHLM shatter bound
@@ -92,46 +93,6 @@ private theorem bhlm_pL_ge_twelve (p L : ℕ) (hp : 2 ≤ p)
   have hlt : (p * L) ^ 2 < 12 ^ 2 := Nat.pow_lt_pow_left hc (by norm_num)
   norm_num at hlt
   omega
-
-/-- Strict increase of `x ↦ x * L2 - A * log x` on points above `A / L2`. -/
-private theorem slope_strict_mono (A L2 x x' : ℝ) (hA1 : 1 ≤ A)
-    (hL2 : 0 < L2) (hdiv : A / L2 ≤ x) (hlt : x < x') (hxpos : 0 < x) :
-    x * L2 - A * Real.log x < x' * L2 - A * Real.log x' := by
-  have hApos : (0 : ℝ) < A := lt_of_lt_of_le zero_lt_one hA1
-  have hx'pos : (0 : ℝ) < x' := lt_trans hxpos hlt
-  have hstrict : Real.log (x' / x) < (x' - x) / x := by
-    have hgt : (1 : ℝ) < x' / x := by
-      rw [lt_div_iff₀ hxpos]
-      simpa using hlt
-    have hne : x' / x ≠ 1 := ne_of_gt hgt
-    have hle := Real.log_lt_sub_one_of_pos (div_pos hx'pos hxpos) hne
-    have heq : (x' - x) / x = x' / x - 1 := by
-      rw [sub_div, div_self hxpos.ne']
-    rw [heq]
-    exact hle
-  have hAmul : A * Real.log (x' / x) < A * ((x' - x) / x) :=
-    mul_lt_mul_of_pos_left hstrict hApos
-  have hAx : A / x ≤ L2 := by
-    have h2 : A ≤ x * L2 := by
-      have hdiv' := hdiv
-      rwa [div_le_iff₀ hL2] at hdiv'
-    rwa [div_le_iff₀ hxpos, mul_comm L2 x]
-  have hfin : A * ((x' - x) / x) ≤ (x' - x) * L2 := by
-    have hnn : (0 : ℝ) ≤ x' - x := sub_nonneg.mpr hlt.le
-    calc A * ((x' - x) / x) = (x' - x) * (A / x) := by ring
-      _ ≤ (x' - x) * L2 := mul_le_mul_of_nonneg_left hAx hnn
-  have hchain : A * Real.log (x' / x) < (x' - x) * L2 :=
-    lt_of_lt_of_le hAmul hfin
-  have hlogeq : Real.log (x' / x) = Real.log x' - Real.log x :=
-    Real.log_div hx'pos.ne' hxpos.ne'
-  have hpos : (0 : ℝ) < (x' - x) * L2 - A * (Real.log x' - Real.log x) := by
-    rw [← hlogeq]
-    exact sub_pos.mpr hchain
-  have hdecomp : (x' - x) * L2 - A * (Real.log x' - Real.log x) =
-      (x' * L2 - A * Real.log x') - (x * L2 - A * Real.log x) := by
-    ring
-  rw [hdecomp] at hpos
-  exact sub_pos.mp hpos
 
 /-- Core estimate at the threshold point: for `lp`, `ll` with
 `log 2 ≤ lp`, `0 ≤ ll`, `4 ≤ lp + 2 * ll` and `0 < lp + ll`,
@@ -322,7 +283,7 @@ theorem le_six_mul_log_of_two_pow_le_bhlm (p L n : ℕ) (hp : 2 ≤ p)
       exact hmono
     by_contra hcon
     rw [not_le] at hcon
-    have hslope_lt := slope_strict_mono A (Real.log 2) x1 (n : ℝ)
+    have hslope_lt := Real.mul_sub_mul_log_lt_mul_sub_mul_log A (Real.log 2) x1 (n : ℝ)
       hA1 hpos2 hdiv hcon hx1pos
     have hCpos : (0 : ℝ) < 12 * (L : ℝ) :=
       mul_pos (show (0 : ℝ) < 12 by norm_num) hLpos

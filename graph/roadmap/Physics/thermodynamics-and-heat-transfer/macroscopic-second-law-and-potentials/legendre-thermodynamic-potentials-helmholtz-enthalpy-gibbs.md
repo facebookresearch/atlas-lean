@@ -35,7 +35,7 @@ Each infimum is attained at a unique point: where $\partial_S U=T$ for $F$, wher
 
 ## Proof depends on
 
-- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 
 ## Sources
 

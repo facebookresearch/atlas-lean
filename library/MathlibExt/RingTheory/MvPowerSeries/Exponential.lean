@@ -109,8 +109,11 @@ theorem map_expOfConstantCoeffZero {S : Type*} [CommRing S] [Algebra ℚ S]
       (PowerSeries.exp R).toMvPowerSeries i := by
   rw [expOfConstantCoeffZero_eq_subst, PowerSeries.toMvPowerSeries_eq_subst]
 
-private theorem sum_triangle {M : Type*} [AddCommMonoid M] (N : ℕ)
-    (F : ℕ → ℕ → M) (h : ∀ i j, N ≤ i + j → F i j = 0) :
+/-- **Summing over the antidiagonals below `N`.** If `F i j = 0` whenever `N ≤ i + j`, then the
+sum of `F` over the antidiagonals `i + j = n` for `n < N` equals its sum over the square
+`i, j < N`. -/
+theorem _root_.Finset.sum_range_sum_antidiagonal_eq_sum_range_sum_range {M : Type*}
+    [AddCommMonoid M] (N : ℕ) (F : ℕ → ℕ → M) (h : ∀ i j, N ≤ i + j → F i j = 0) :
     ∑ n ∈ range N, ∑ p ∈ antidiagonal n, F p.1 p.2 =
       ∑ i ∈ range N, ∑ j ∈ range N, F i j := by
   rw [← sum_product' (range N) (range N) F]
@@ -190,7 +193,7 @@ theorem expOfConstantCoeffZero_add {a b : MvPowerSeries σ R}
   unfold expTrunc
   rw [sum_mul_sum, map_sum, map_sum]
   simp only [add_pow_div, map_sum, smul_mul_smul_comm]
-  refine sum_triangle (d.degree + 1)
+  refine sum_range_sum_antidiagonal_eq_sum_range_sum_range (d.degree + 1)
     (fun i j => coeff d
       (((i.factorial : ℚ)⁻¹ * (j.factorial : ℚ)⁻¹) • (a ^ i * b ^ j))) ?_
   intro i j hij

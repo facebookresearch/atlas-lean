@@ -28,6 +28,7 @@ By part 2 of [efficient allocation with a fixed operating set](efficient-allocat
 
 ## Depends on
 
+- [Production network with entry and its efficient allocation](production-network-with-entry-and-efficient-allocation.md)
 - [Efficient allocation with a fixed operating set](efficient-allocation-with-a-fixed-operating-set.md)
 
 ## Proof depends on

@@ -73,14 +73,6 @@ def negPart (x : EuclideanSpace ℝ A) : EuclideanSpace ℝ A := WithLp.toLp 2 f
 /-- The nonpositive orthant. -/
 def orthant : Set (EuclideanSpace ℝ A) := {y | ∀ k, y k ≤ 0}
 
-omit [Fintype A] in
-private theorem sum_apply' {ι : Type*} (s : Finset ι) (f : ι → EuclideanSpace ℝ A) (k : A) :
-    (∑ a ∈ s, f a) k = ∑ a ∈ s, f a k := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [sum_insert ha, sum_insert ha, PiLp.add_apply, ih]
-
 /-- Regret-matching probabilities are nonnegative. -/
 theorem urm_nonneg (x : EuclideanSpace ℝ A) (k : A) : 0 ≤ urm x k := by
   unfold urm
@@ -99,8 +91,8 @@ theorem sum_urm [Nonempty A] (x : EuclideanSpace ℝ A) : ∑ k, urm x k = 1 := 
 `∑ₐ q(a) c(a, b) − (∑ₐ q(a)) c(k, b)`. -/
 theorem mixedPayoff_regretVector_apply (c : A → B → ℝ) (q : A → ℝ) (b : B) (k : A) :
     mixedPayoff (regretVector c) q b k = ∑ a, q a * c a b - (∑ a, q a) * c k b := by
-  simp only [mixedPayoff, sum_apply', PiLp.smul_apply, regretVector, smul_eq_mul, mul_sub,
-    sum_sub_distrib, sum_mul]
+  simp only [mixedPayoff, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, regretVector,
+    smul_eq_mul, mul_sub, sum_sub_distrib, sum_mul]
 
 omit [Fintype A] in
 /-- `x − min(x, 0) = x⁺`. -/
@@ -227,7 +219,7 @@ theorem average_regret_le_of_urm [Nonempty A] (c : A → B → ℝ) {R : ℝ}
       _ ≤ ‖posPart (average y n)‖ := PiLp.norm_apply_le _ _
   have hval : average y n k = (n : ℝ)⁻¹ * ∑ t ∈ range n,
       (∑ a, urm (average y t) a * c a (β t) - c k (β t)) := by
-    rw [average, PiLp.smul_apply, sum_apply', smul_eq_mul]
+    rw [average, PiLp.smul_apply, WithLp.ofLp_sum, Finset.sum_apply, smul_eq_mul]
     congr 1
     refine sum_congr rfl fun t _ => ?_
     rw [hy_eq, mixedPayoff_regretVector_apply, sum_urm, one_mul]
