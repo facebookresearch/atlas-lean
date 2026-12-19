@@ -495,24 +495,25 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [IsContMDiffRiemannianBundle I ∞ E (fun (x : M) ↦ TangentSpace I x)]
 
 variable {E_SM : Type*} [NormedAddCommGroup E_SM] [NormedSpace ℝ E_SM]
+    [FiniteDimensional ℝ E_SM] [CompleteSpace E_SM]
   {H_SM : Type*} [TopologicalSpace H_SM] {I_SM : ModelWithCorners ℝ E_SM H_SM}
   [ChartedSpace H_SM ↥(Manifold.unitTangentBundle I M)]
   [IsManifold I_SM ∞ ↥(Manifold.unitTangentBundle I M)]
 
--- Projection `π : SM → M` from the unit tangent bundle to its base manifold.
+/-- Projection `π : SM → M` from the unit tangent bundle to its base manifold. -/
 def smProj : ↥(Manifold.unitTangentBundle I M) → M :=
   fun p ↦ (p : TangentBundle I M).proj
 
--- The unit vector at a point of `SM`: the fiber component `v` of `(x, v) ∈ SM`.
+/-- The unit vector at a point of `SM`: the fiber component `v` of `(x, v) ∈ SM`. -/
 def smVec (p : ↥(Manifold.unitTangentBundle I M)) :
     TangentSpace I (smProj p) :=
   (p : TangentBundle I M).snd
 
--- Inclusion of the unit tangent bundle `SM` into the tangent bundle `TM`.
+/-- Inclusion of the unit tangent bundle `SM` into the tangent bundle `TM`. -/
 def smIncl : ↥(Manifold.unitTangentBundle I M) → TangentBundle I M :=
   Subtype.val
 
--- Differential `dπ : T SM → TM` of the projection `π : SM → M`.
+/-- Differential `dπ : T SM → TM` of the projection `π : SM → M`. -/
 def smDProj (p : ↥(Manifold.unitTangentBundle I M)) :
     TangentSpace I_SM p →L[ℝ] TangentSpace I (smProj p) :=
   mfderiv I_SM I smProj p
