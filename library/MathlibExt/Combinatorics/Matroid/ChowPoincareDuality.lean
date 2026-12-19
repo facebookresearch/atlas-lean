@@ -276,7 +276,7 @@ private theorem eq_zero_of_deg_mul_of_minors {r : ℕ} (hr : M.eRank = r + 1)
 private theorem isPoincareDualityAlgebra_of_minors {r : ℕ} (hr : M.eRank = r + 1)
     (ih : ∀ N : _root_.Matroid α, N.E.ncard < M.E.ncard → ChowPD N) :
     IsPoincareDualityAlgebra (gradedPiece M) r (chowDegree M hr) where
-  isInternal := isInternal_gradedPiece M
+  isInternal := DirectSum.Decomposition.isInternal _
   one_mem := one_mem_gradedPiece_zero M
   mul_mem := mul_mem_gradedPiece M
   finiteDimensional := finiteDimensional_gradedPiece M
