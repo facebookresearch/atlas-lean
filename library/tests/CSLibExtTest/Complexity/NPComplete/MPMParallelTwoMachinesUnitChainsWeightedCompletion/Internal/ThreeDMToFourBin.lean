@@ -12,7 +12,9 @@ import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCo
 
 /-!
 Smoke tests for Stage 2 of the combinatorial reduction (`3-DIMENSIONAL MATCHING` to
-`ExactFourBin`).
+`ExactFourBin`):
+- yes-instance (`q = 1, cut = 0`, three copies of `(0, 0, 0)`);
+- no-instance (`q = 2, cut = 2`, four even-parity triples on `{0, 1}^3`).
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.ThreeDMToFourBin
