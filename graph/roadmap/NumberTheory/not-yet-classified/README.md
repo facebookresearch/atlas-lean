@@ -307,6 +307,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Even superperfect numbers](even-superperfect-iff.md)
 - [Generalized Ramanujan primes](exists-is-vpramanujan-number-prime-eq.md)
 - [Symmetric Pascal identity for even power sums](symmetric-pascal-even-power-sum.md)
+- [Odd binomial coefficients and the last binary digit](odd-digit-step.md)
 - [Glaisher's count of odd entries in a row of Pascal's triangle](card-odd-choose.md)
 - [Smooth-number counting recursion](card-smooth-numbers-up-to-eq-one-add-sum.md)
 - [Perfect-power bases of prime repunits](exists-eq-prime-pow-of-prime-repunit.md)
@@ -514,3 +515,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Sqrt Fourteen Fundamental Unit](sqrt-fourteen-fundamental-unit/README.md)
 - [Strict Stirling Correction](strict-stirling-correction/README.md)
 - [Unbounded Abc Radical Ratio](unbounded-abc-radical-ratio/README.md)
+- [The shortest shell and the sharp packing fraction of a reduced planar lattice](reduced-planar-lattice-shortest-shell-an.md)

@@ -9,3 +9,4 @@ Normed, Banach and topological vector spaces: duality, weak topologies, geometry
 - [Symmetric hulls of nowhere dense convex sets](symmetric-hulls-of-nowhere-dense-convex-sets/README.md)
 - [Normed spaces](normed-spaces/README.md)
 - [Interpolation of Banach couples](interpolation-of-banach-couples/README.md)
+- [Bifurcation from a solution branch](bifurcation-from-a-solution-branch/README.md)

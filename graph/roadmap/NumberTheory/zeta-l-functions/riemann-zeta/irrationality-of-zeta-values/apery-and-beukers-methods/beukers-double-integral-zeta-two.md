@@ -22,6 +22,8 @@ giving an elementary proof of the irrationality of $\zeta(2)$ via $\varphi^{-5} 
 
 ## Proof depends on
 
+- [Rodrigues’ formula without factorial denominators](../../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/integral-rodrigues-formula.md)
+- [Exact degree of a shifted Legendre polynomial over the integers](../../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/degree-over-the-integers.md)
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Shifted Legendre polynomials](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
 - [Apéry sequences for $\zeta(2)$](apery-zeta-two-sequences.md)

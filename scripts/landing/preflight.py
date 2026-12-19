@@ -7,9 +7,9 @@
 Run main's copy, from a clean checkout of upstream main, never the copy on a pull request's branch:
 a pull request may change this script, and it runs with your GitHub token. `-I` keeps Python from
 importing modules from the script's directory or the environment; it loads merge_areas.py from its own
-folder by path. Its git commands ignore your global git configuration: a proxy must come from the environment
-(https_proxy). When this file or merge_areas.py differs from main's copy, or cannot be checked against it, it does
-not queue.
+folder, and scripts/checks/import_policy.py, by path. Its git commands ignore your global git configuration: a proxy
+must come from the environment (https_proxy). When this file, merge_areas.py or import_policy.py differs from main's
+copy, or cannot be checked against it, it does not queue.
 
 It prints READY or NOT READY, the reason for each failed check, and what to do next. It only reads,
 unless --enqueue is given: then it queues the pull request with GitHub's `enqueuePullRequest`, pinned
@@ -41,10 +41,12 @@ merged. Each removal restarts every build behind it. The checks, in order:
    does anyone who wrote one of its commits. A `[bot]` login is shared by every workflow that posts
    as it, so its approval counts for nothing: it neither approves nor clears a change request, while
    each of its change requests blocks until it is dismissed.
-3. Required checks: every check that main's rules require and pull requests run (guard) passed on the
-   head, in its latest run, reported by the app the rules name. CI skips the others on pull requests
-   (MERGE_GROUP_ONLY): their results at the head count for nothing, and the merge group runs every
-   required check and decides. Advisory checks are never waited for; a failed one is a warning.
+3. Required checks: every check that main's rules require passed on the head, in its latest run that is this
+   pull request's (see Provenance), reported by the app the rules name. A skipped or neutral run passes, as GitHub
+   counts them: CI skips four of them on pull requests, and the merge group runs every required check and decides.
+   A failed, timed-out, cancelled, stale or missing one does not. A commit status of the check's name must not fail
+   or be pending either; as it names no app, it passes, or stands in for a missing run, only for a check whose rule
+   names none. Advisory checks are never waited for; a failed one is a warning.
 4. Conflicts: main, then the head of every queued pull request in queue order, then this one,
    merged with `git merge-tree --write-tree` the way the queue builds its merge groups. A queued
    pull request that conflicts with the entries ahead of it is left out, as the queue removes it.
@@ -54,8 +56,10 @@ merged. Each removal restarts every build behind it. The checks, in order:
    those blockers, or the distinct queues without them (at most 31), would exceed its bound.
 5. Duplicate declarations: the public names that merging this pull request adds to, or moves
    into, a file of MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt.
-   - Such a name counts when the merged tree also declares it in a file that main changed since its
-     merge base with the head, or that a queued pull request changes, or twice in one file.
+   - Such a name counts when the merged tree also declares it elsewhere: in any of main's library
+     files, as main's declaration-name index has it (main_names: every such file at main, however
+     many, so an old merge base needs no merge of main), in a file that a queued pull request
+     changes, or twice in one file. An index that cannot be read fails the check, closed.
    - Names are qualified with their enclosing namespaces. In a `module` file only public
      declarations count.
    - It reads the merge onto the whole queue. If the pull request conflicts with an entry, it reads
@@ -71,20 +75,27 @@ merged. Each removal restarts every build behind it. The checks, in order:
      its class and types. Two new
      anonymous instances of one class in one namespace count as a possible collision. The names that
      `@[to_additive]` without a name, `@[simps]` and similar attributes generate cannot be predicted:
-     they leave the check incomplete.
+     they leave the check incomplete. Main's own such names and markers count as main added them since
+     the merge base (every file main changed since then), and a definition's reserved equation names
+     and a structure's parent projections as all of main has them.
    - Known limitation: the instances that `deriving` generates are not compared (see declarations).
      Lean names them from the elaborated terms; a clash there is rare, and the merge group's build
      reports it.
    - CI imports those libraries together, so a name declared twice fails the merge group that
      brings in the second.
-6. The code behind the required checks: every file that is not data (see is_check_code). A pull
+6. Imports: each Lean file of the audited libraries, test libraries included, that the pull request adds or changes,
+   as its head has it, imports only the libraries that main's import policy allows its own: import_policy.py reads the
+   mayImport table of main's scripts/checks/check_axioms.lean, which the build's compiled audit applies, and those
+   files' import headers, as text. Such a file that is not UTF-8, or not a regular file, fails the check too; a table it
+   cannot read leaves a hand check.
+7. The code behind the required checks: every file that is not data (see is_check_code). A pull
    request that changes one, or this script, needs a maintainer's hand check: the checks may run or
    read it, and its runs used its own copy. The content listed in DATA (the taxonomy,
-   the wiki and mathgraph maps, the card-move ledger, the blueprint's pages and links),
+   the mathgraph map, the card-move ledger, the blueprint's pages and links),
    documentation and Lean modules are data: the merge group checks them with the rest, so a
    change to them, by the pull request, on main or in the queue, counts for neither. Nothing is
    traced, and anything unlisted counts as code: it fails closed.
-7. The merge task, with --merge-task, which --enqueue needs (docs/infra/merging.md#merge-tasks; merge_task): it
+8. The merge task, with --merge-task, which --enqueue needs (docs/infra/merging.md#merge-tasks; merge_task): it
    is open, opened less than 24 hours ago by the login whose token runs preflight, whom main's CODEOWNERS names,
    from a head branch that names its areas; GitHub's search lists it, and no live merge task opened before it names
    one of them; and every path that landing the pull request changes, by its own diff or by its merges into main and
@@ -92,13 +103,19 @@ merged. Each removal restarts every build behind it. The checks, in order:
    task again right before it queues.
 
 --only CHECKS runs the state check and the named ones alone (reviews, checks, conflicts, duplicates,
-workflows), reading only what they need. `--only conflicts` reads the pull request and the queue in
+workflows, imports), reading only what they need. `--only conflicts` reads the pull request and the queue in
 one GraphQL request, plus the sizes of any files a cold clone must download. A partial verdict
 covers its checks, never says to queue, and --enqueue refuses it.
 
 Evidence that cannot be read never passes. That covers main's rules, a queue of more than 500 entries,
-more than ten pages of reviews or checks, and a main that changed more than 3,000 library files since
-the head's merge base. Each makes its check fail or the run stop.
+more than ten pages of reviews or checks, and main's declaration-name index. Each makes its check fail or
+the run stop.
+
+The heads it merges, this pull request's and each queued one's, come from refs/pull/N/head, which it lists first
+(`git ls-remote`, so that it never reads git's error text, whatever its language). GitHub can lack that ref: the head
+that GitHub reports is then fetched by its commit, which must be the second parent of refs/pull/N/merge when that ref
+exists (GitHub drops it while a pull request conflicts). A head it cannot fetch, or one that ref contradicts, makes
+the verdict NOT READY with the reason, and nothing that needs the heads is checked.
 
 Warnings do not block. They advise queueing when the queue is short, so that few entries rebuild behind a
 failure. They cover:
@@ -122,7 +139,10 @@ It needs git 2.45 or later and network access to github.com; set https_proxy if 
 proxy. A full check makes about 10 requests to GitHub's API, --merge-task four more and one per merge task
 found, --only conflicts one, plus the sizes of files a cold clone downloads; it prints how many. Beside the clone,
 a cache keeps what cannot change between runs (blob sizes, the merge of two commits, so the merges of main and the
-queue ahead serve every run until either moves) and main's rules for 10 minutes, which --enqueue reads again.
+queue ahead serve every run until either moves) and main's rules for 10 minutes, which --enqueue reads again. A
+store beside it keeps the declarations of each of main's library files (blob_entries), each entry authenticated
+with a key derived from the GitHub token, which that directory does not hold: the first run, and the first after
+this script or Python changes, read every file, which takes minutes; later runs read only those that changed.
 """
 from __future__ import annotations
 
@@ -133,6 +153,7 @@ import contextlib
 import datetime as dt
 import fnmatch
 import hashlib
+import hmac
 import http.client
 import importlib.util
 import json
@@ -141,7 +162,9 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -150,9 +173,10 @@ from pathlib import Path
 REPO = "facebookresearch/atlas-lean"
 API = "https://api.github.com"
 PIN_FILES = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
-# The required checks that CI skips on pull requests and runs in merge groups (docs/infra/github-ci.md): their
-# results at a pull request's head count for nothing, neither passed nor failed, and the merge group decides.
-MERGE_GROUP_ONLY = ("repository integrity", "build", "check the graph", "source-diagnostics")
+# The conclusions with which a required check's run passes, as GitHub counts them: a skipped run passes too (CI skips
+# four of the required checks on pull requests and runs them in merge groups, docs/infra/github-ci.md), and so does a
+# neutral one.
+PASSED = ("success", "neutral", "skipped")
 ACTIONS_APP_ID = 15368  # GitHub Actions
 # Who may approve a pull request: the rule that summarize_reviews applies, mechanically.
 APPROVAL_RULES = "docs/infra/merging.md, Who may approve"
@@ -201,11 +225,10 @@ CO_AUTHOR = re.compile(r"\s*co-authored-by\s*:[^<>@]*<\s*(?:\d+\+)?([A-Za-z0-9](
                        r"@users\.noreply\.github\.com\s*>\s*", re.I)
 # The checks that --only can select. `state` always runs: the others mean nothing for a closed or queued
 # pull request.
-CHECKS = ("reviews", "checks", "conflicts", "duplicates", "workflows")
+CHECKS = ("reviews", "checks", "conflicts", "duplicates", "workflows", "imports")
 RULES_TTL = 600  # seconds that main's rules are kept between runs, except before an enqueue
 DEFAULT_MAX_FILES = 50
 MAX_QUEUE_PAGES = 5  # of 100 entries
-MAX_MAIN_CHANGES = 3000
 MAX_ALTERNATIVES = 31  # distinct queues without the blockers of left-out entries that are explored
 # The merges (cached ones too) that the blocker searches of left-out entries may make together. It is checked before
 # each search, so the last search may pass it by up to its own merges: at most 13 per entry ahead, plus one. Five
@@ -214,38 +237,38 @@ MAX_ALTERNATIVES = 31  # distinct queues without the blockers of left-out entrie
 MAX_ADMISSION_MERGES = 40000
 MAX_BLOB_BYTES = 8 << 20  # the largest Lean file in the libraries is about 0.4 MB
 # What a simulated merge downloads for git alone to merge, which preflight never reads: graph data files
-# that both sides change, such as a 9.3 MB scripts/wiki-sync.json or a links file, are larger than what it
-# parses. A bound on downloads: a blob the clone already has is merged whatever its size.
+# that both sides change, such as a links file, may be larger than what it parses. A bound on downloads:
+# a blob the clone already has is merged whatever its size.
 MAX_MERGE_BLOB_BYTES = 64 << 20
 MAX_FILES_READ = 20000  # library files whose declarations one change set may need
 MAX_BLOBS_BYTES = 512 << 20
 # The libraries that CI's declaration-collision check imports together (scripts/checks/list_v2_modules.sh).
 # Test modules are built one by one, so two of them may declare the same name.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
-LEAN_PATHSPEC = tuple(f":(glob){library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
+# Their sources are under library/ (lakefile.toml's srcDir).
+LEAN_PATHSPEC = tuple(f":(glob)library/{library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
 ZERO_OID = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 # Modules that about 1,900 other modules import: a change to one's interface rebuilds them in every
 # merge group behind it (measured 23 November 2026).
 HUB_MODULES = (
-    "MathlibExt/Computability/Complexity.lean",
-    "MathlibExt/Computability/BinaryNatEncoding.lean",
-    "CSLibExt/Computability/CookLevin.lean",
-    "CSLibExt/Computability/Complexity/Defs.lean",
-    "CSLibExt/Logics/Propositional/CNF/Basic.lean",
+    "library/MathlibExt/Computability/Complexity.lean",
+    "library/MathlibExt/Computability/BinaryNatEncoding.lean",
+    "library/CSLibExt/Computability/CookLevin.lean",
+    "library/CSLibExt/Computability/Complexity/Defs.lean",
+    "library/CSLibExt/Logics/Propositional/CNF/Basic.lean",
 )
 # Path prefixes of modules that take five minutes or more to build on a CI runner, or that ci.yml
 # builds one at a time for memory ("Build memory-heavy modules one at a time").
 HEAVY_MODULES = (
-    "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
-    "MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
-    "MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
-    "MathlibExtTest/Combinatorics/TensorNetwork/Grid",
-    "MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
-    "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
-    "MathlibExt/NumberTheory/Digits/HappySixMin",
+    "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
+    "library/MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
+    "library/tests/MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
+    "library/tests/MathlibExtTest/Combinatorics/TensorNetwork/Grid",
+    "library/MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
+    "library/PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
+    "library/MathlibExt/NumberTheory/Digits/HappySixMin",
 )
-REFRESH = "merge main into the branch, push, wait for CI, and ask for an approval of the new head"
 
 
 class Failure(Exception):
@@ -437,7 +460,7 @@ def pull_facts(number: int, repo: str, pull: dict | None) -> dict:
     head_repo = (pull.get("headRepository") or {}).get("nameWithOwner")  # none when the fork is gone
     return {"pr": number, "repo": repo, "head": pull["headRefOid"], "node_id": pull.get("id"),
             "title": pull.get("title"), "state": str(pull.get("state") or "").lower(),  # open, closed or merged
-            "draft": pull.get("isDraft"), "base": pull.get("baseRefName"),
+            "draft": pull.get("isDraft"), "base": pull.get("baseRefName"), "head_repo": head_repo,
             "fork": bool(pull.get("isCrossRepository")) or head_repo != repo,
             "mergeable": {"MERGEABLE": True, "CONFLICTING": False}.get(pull.get("mergeable")),
             "mergeable_state": str(pull.get("mergeStateStatus") or "unknown").lower(),
@@ -535,11 +558,24 @@ def get_required(gh: GitHub, branch: str, cache: "Cache | None" = None) -> list[
         return cached
     required: list[dict] = []
     for rule in gh.paged(f"/repos/{gh.repo}/rules/branches/{urllib.parse.quote(branch)}"):
-        if rule.get("type") == "required_status_checks":
-            for check in (rule.get("parameters") or {}).get("required_status_checks") or []:
-                requirement = {"context": check["context"], "integration_id": check.get("integration_id")}
-                if requirement not in required:
-                    required.append(requirement)
+        kind = rule.get("type") if isinstance(rule, dict) else None
+        if not isinstance(kind, str) or not kind.strip():  # read wrong, a rule would drop out of the required set
+            raise Failure(f"main's rules hold a rule that cannot be read: {shown(rule)}")
+        if kind != "required_status_checks":
+            continue  # a rule of another kind
+        parameters = rule.get("parameters")
+        checks = parameters.get("required_status_checks") if isinstance(parameters, dict) else None
+        if not isinstance(checks, list):
+            raise Failure(f"main's rules hold a rule that cannot be read: {shown(rule)}")
+        for check in checks:
+            requirement = {"context": check.get("context"), "integration_id": check.get("integration_id")} \
+                if isinstance(check, dict) else {"context": None, "integration_id": None}
+            app = requirement["integration_id"]
+            if not isinstance(requirement["context"], str) or not requirement["context"] or not (
+                    app is None or type(app) is int and app > 0):
+                raise Failure(f"main's rules name a required check that cannot be read: {shown(check)}")
+            if requirement not in required:
+                required.append(requirement)
     if cache is not None:
         cache.put(key, required, ttl=RULES_TTL)
     return required
@@ -886,10 +922,10 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
     return jobs, unreadable
 
 
-DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
+DATA = ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
         "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
-taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the wiki's
+taxonomy, the mathgraph map, the card-move ledger and its fragments, the wiki's
 links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
 edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
@@ -969,16 +1005,20 @@ class Provenance:
     """Whose GitHub Actions check runs on the head are: "ours" when the workflow run is a pull_request or
     pull_request_target run that GitHub lists with this pull request and this base, "foreign" when it
     lists only other pull requests or another base, else "unknown". Another pull request with the same
-    head can have runs there too. GitHub lists no pull request for a fork's runs, and a fork's branch
-    can back pull requests to different bases, so a fork's runs are unknown. With `workflows` (see
-    workflow_jobs), a run from another workflow file than the one on main that defines the job is
-    foreign, and a job that no workflow on main defines is unknown. At most `budget` workflow runs are
-    read."""
+    head can have runs there too. GitHub lists no pull request for a fork's runs: for a fork's pull request
+    (`head_repo`, the fork it comes from), a run that lists none is ours when it ran on the pull request's
+    `head` from that fork, else unknown. Such a run does not say which base it tested, and a fork's branch
+    can back pull requests to different bases: the merge group, which runs every required check against
+    main, decides. With `workflows` (see workflow_jobs), a run from another workflow file than the one on
+    main that defines the job is foreign, and a job that no workflow on main defines is unknown. At most
+    `budget` workflow runs are read."""
 
     def __init__(self, gh: GitHub, number: int, base_ref: str, budget: int = 20,
-                 workflows: dict[str, set[str]] | None = None, unreadable: set[str] | None = None):
+                 workflows: dict[str, set[str]] | None = None, unreadable: set[str] | None = None,
+                 head: str | None = None, head_repo: str | None = None):
         self.gh, self.number, self.base_ref = gh, number, base_ref
         self.budget, self.runs, self.workflows, self.unreadable = budget, {}, workflows, unreadable or set()
+        self.fork_identity = (head, head_repo) if head and head_repo and head_repo != gh.repo else None  # see whose
 
     def run(self, run_id: int) -> dict | None:
         if run_id not in self.runs:
@@ -1013,9 +1053,11 @@ class Provenance:
                 return "unknown" if path in self.unreadable else "foreign"  # unless that file was not read in full
         if run.get("event") not in ("pull_request", "pull_request_target"):
             return "foreign"
-        associated = run.get("pull_requests") or []
-        if not associated:
-            return "unknown"  # nothing says which pull request, or which base, it tested
+        associated = run.get("pull_requests")
+        if not associated:  # nothing says which pull request, or which base, it tested; for a fork's pull
+            # request, its own head and fork tie a run that lists none, as GitHub lists none for a fork's runs
+            ran = (run.get("head_sha"), (run.get("head_repository") or {}).get("full_name"))
+            return "ours" if associated == [] and self.fork_identity and ran == self.fork_identity else "unknown"
         mine = [pr for pr in associated if pr.get("number") == self.number]
         if not mine:
             return "foreign"  # it lists only other pull requests
@@ -1036,11 +1078,26 @@ class Provenance:
         return None, "none"
 
 
+def _status_outcome(status: dict) -> dict:
+    """A commit status as a check run's status and conclusion: pending is unfinished, success passes, and anything
+    else fails (a status is never skipped or neutral)."""
+    state = status.get("state")
+    if state == "pending":
+        return {"status": "in_progress", "conclusion": None}
+    return {"status": "completed", "conclusion": state if state in ("success", "failure", "error") else "unknown"}
+
+
+def _severity(outcome: dict) -> int:
+    """0 for a passing outcome, 1 for an unfinished one, 2 for a failed one."""
+    return 1 if outcome["status"] != "completed" else 0 if outcome["conclusion"] in PASSED else 2
+
+
 def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict] | None = None,
                      provenance: Provenance | None = None) -> dict:
-    """The latest run of each required check that pull requests run (not MERGE_GROUP_ONLY) from the app that must
-    report it, skipping the runs of other pull requests (see Provenance), and the failed advisory checks. A latest
-    run that cannot be tied to this pull request counts as not passed."""
+    """The latest run of each check that main's rules require from the app that must report it, skipping the runs
+    of other pull requests (see Provenance), and the failed advisory checks. A latest run that cannot be tied to this
+    pull request counts as not passed. A commit status of the check's name names no app: it can hold any check back
+    (fail it, or keep it unfinished), but pass, or stand in for a missing run of, only a check that requires none."""
     latest: dict = {}
     for run in runs:
         for key in (run.get("name"), (run.get("name"), (run.get("app") or {}).get("id"))):
@@ -1049,8 +1106,6 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
     result = []
     for check in required:
         context, app_id = check["context"], check.get("integration_id")
-        if context in MERGE_GROUP_ONLY:  # skipped on pull requests: the merge group runs it
-            continue
         if context == "guard":  # bump-guard.yml's run alone: no other app's check named guard
             if app_id not in (None, ACTIONS_APP_ID):
                 result.append({"name": context, "status": "unknown", "conclusion": None, "url": None,
@@ -1058,30 +1113,29 @@ def summarize_checks(runs: list[dict], required: list[dict], statuses: list[dict
                 continue
             app_id = ACTIONS_APP_ID
         candidates = [r for r in runs if r.get("name") == context and
-                      (not app_id or (r.get("app") or {}).get("id") == app_id)]
+                      (app_id is None or (r.get("app") or {}).get("id") == app_id)]
         if provenance is None:
             run, whose = max(candidates, key=lambda r: r.get("id") or 0, default=None), "ours"
         else:
             run, whose = provenance.latest(candidates)
-        if run and whose == "unknown":  # its outcome still counts against it; only a pass needs tying
-            result.append({"name": context, "status": run.get("status"), "conclusion": run.get("conclusion"),
-                           "provenance": "unknown", "url": run.get("html_url") or run.get("details_url")})
-            continue
+        status = next((s for s in statuses or [] if s.get("context") == context), None)
+        held = _status_outcome(status) if status else None
         if run:
-            found = DETAILS_URL.search(run.get("details_url") or "")
-            result.append({"name": context, "status": run.get("status"), "conclusion": run.get("conclusion"),
-                           "run": int(found.group(1)) if found else None,
-                           "url": run.get("html_url") or run.get("details_url"),
-                           "started_at": run.get("started_at"), "completed_at": run.get("completed_at")})
-            continue
-        # A commit status names no app, so it can only stand in for a check that requires none.
-        status = None if app_id else next((s for s in statuses or [] if s.get("context") == context), None)
-        if status and status.get("state") != "pending":
-            result.append({"name": context, "status": "completed", "conclusion": status.get("state"),
-                           "url": status.get("target_url")})
+            entry = {"name": context, "status": run.get("status"), "conclusion": run.get("conclusion"),
+                     "url": run.get("html_url") or run.get("details_url")}
+            if whose == "unknown":  # its outcome still counts against it; only a pass needs tying
+                entry["provenance"] = "unknown"
+            else:
+                found = DETAILS_URL.search(run.get("details_url") or "")
+                entry.update(run=int(found.group(1)) if found else None, started_at=run.get("started_at"),
+                             completed_at=run.get("completed_at"))
+        elif held and app_id is None:
+            entry = {"name": context, **held, "url": status.get("target_url")}
         else:
-            result.append({"name": context, "status": "in_progress" if status else None, "conclusion": None,
-                           "url": None})
+            entry = {"name": context, "status": None, "conclusion": None, "url": None}
+        if held and _severity(held) > _severity(entry):
+            entry.update(held, url=status.get("target_url"))
+        result.append(entry)
     covered = {c["context"] for c in required}
     advisory_failed = sorted({run["name"] for key, run in latest.items() if isinstance(key, str)
                               and key not in covered and run.get("conclusion") in ("failure", "timed_out")})
@@ -1151,6 +1205,7 @@ class Git:
         self.size_oracle = None  # oids -> their sizes, from the remote, before downloading (see prefetch)
         self.admitted: dict[str, int] = {}  # the blobs this run has downloaded, or is about to, and their sizes
         self.cache = Cache()  # in memory unless main() gives it a file
+        self.names_key: bytes | None = None  # authenticates the store of main's declaration names (blob_entries)
         self.merges = 0  # the merges asked for, cached ones too: the work that bounds a search
         self.version: str | None = None  # git's own, which a merge's result depends on
         self.config_id: str | None = None  # the clone's configuration, likewise
@@ -1217,6 +1272,17 @@ class Git:
 
     def fetch(self, refspecs: list[str]) -> None:
         self.run("fetch", "--quiet", "--no-tags", "--force", "--filter=blob:none", "origin", *refspecs)
+
+    def pull_refs(self, numbers: list[int]) -> dict[str, str]:
+        """The commit that each of these pull requests' refs/pull/N/head and refs/pull/N/merge names on the remote, by
+        ref; a ref the remote lacks is absent."""
+        wanted = {f"refs/pull/{n}/{kind}" for n in numbers for kind in ("head", "merge")}
+        refs = {}
+        for line in self.out("ls-remote", "origin", *sorted(wanted)).splitlines() if wanted else []:
+            sha, _, ref = line.partition("\t")
+            if ref in wanted:  # a pattern also matches the tail of a longer name
+                refs[ref] = sha
+        return refs
 
     def rev_parse(self, ref: str) -> str | None:
         process = self.run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False)
@@ -1356,11 +1422,31 @@ class Git:
                                "cat-file", "-e", oid], capture_output=True,
                               env=dict(self.env, GIT_NO_LAZY_FETCH="1")).returncode == 0
 
-    def prefetch(self, oids: set[str], limit: int | None = None) -> None:
+    def sizes(self, oids: set[str]) -> dict[str, int]:
+        """The size of each of `oids` in the clone, downloading nothing: Failure for one it lacks."""
+        wanted = sorted(set(oids) - {ZERO_OID})
+        if not wanted:
+            return {}
+        checked = subprocess.run(["git", "--git-dir", str(self.dir), "cat-file",
+                                  "--batch-check=%(objectname) %(objectsize)"],
+                                 input="\n".join(wanted) + "\n", text=True, capture_output=True,
+                                 env=dict(self.env, GIT_NO_LAZY_FETCH="1"))
+        sizes = {}
+        for line in checked.stdout.splitlines():
+            oid, _, size = line.partition(" ")
+            if not size.isdigit():  # "<oid> missing"
+                raise Failure(f"git cat-file: object {oid} is missing")
+            sizes[oid] = int(size)
+        if checked.returncode != 0 or sizes.keys() != set(wanted):
+            raise Failure(f"git cat-file: {checked.stderr.strip()[:300] or 'objects are missing'}")
+        return sizes
+
+    def prefetch(self, oids: set[str], limit: int | None = None, budget: bool = True) -> None:
         """Download the missing blobs in one request instead of one request per blob. A pull request
         chooses these files: with `size_oracle` (the sizes GitHub reports, before anything is downloaded),
         none over `limit` (MAX_BLOB_BYTES, or MAX_MERGE_BLOB_BYTES for what only git merges) is fetched
-        and the distinct files of the run may not pass MAX_BLOBS_BYTES."""
+        and the distinct files of the run may not pass MAX_BLOBS_BYTES. Without `budget`, for main's own
+        files (see main_names), which no pull request chooses, nothing is bounded before downloading."""
         limit = MAX_BLOB_BYTES if limit is None else limit
         if not set(oids) - {ZERO_OID}:
             return
@@ -1373,7 +1459,7 @@ class Git:
         else:  # an older git would fetch each missing object to answer: list what the clone has
             have = set(self.out("cat-file", "--batch-check=%(objectname)", "--batch-all-objects").split())
         missing = [oid for oid in wanted if oid not in have]
-        if missing and self.size_oracle is not None:
+        if missing and self.size_oracle is not None and budget:
             sizes = {oid: self.cache.get(f"size:{oid}") for oid in missing}  # a blob's size never changes
             asked = [oid for oid, size in sizes.items() if size is None]
             for oid, size in (self.size_oracle(asked) if asked else {}).items():
@@ -1392,14 +1478,15 @@ class Git:
                      "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin",
                      "origin", input="\n".join(missing[start:start + 5000]) + "\n")
 
-    def blobs(self, oids: set[str]) -> dict[str, str]:
-        """The texts of `oids`. A pull request chooses these files, so their sizes are checked before
-        they are read: none may exceed MAX_BLOB_BYTES, nor the distinct files that one run reads
-        MAX_BLOBS_BYTES. With a size oracle, that holds before anything is downloaded (see prefetch)."""
+    def blobs(self, oids: set[str], budget: bool = True, raw: bool = False) -> dict[str, str] | dict[str, bytes]:
+        """The texts of `oids` (their bytes, with `raw`). A pull request chooses these files, so their sizes are checked
+        before they are read: none may exceed MAX_BLOB_BYTES, nor the distinct files that one run reads
+        MAX_BLOBS_BYTES. With a size oracle, that holds before anything is downloaded (see prefetch).
+        Without `budget`, for main's own files (see main_names), only each file's size is bounded."""
         wanted = sorted(oids - {ZERO_OID})
         if not wanted:
             return {}
-        self.prefetch(set(wanted))  # bounded before downloading; then nothing is fetched on demand below
+        self.prefetch(set(wanted), budget=budget)  # see prefetch; then nothing is fetched on demand below
         quiet = dict(self.env, GIT_NO_LAZY_FETCH="1") if self.guarded() else self.env
         checked = subprocess.run(["git", "--git-dir", str(self.dir), "cat-file", "--batch-check=%(objectname) %(objectsize)"],
                                  input="\n".join(wanted) + "\n", text=True, capture_output=True, env=quiet)
@@ -1413,7 +1500,8 @@ class Git:
                               "that preflight reads")
             if int(size) > MAX_BLOB_BYTES:
                 raise Failure(f"object {oid} is {int(size)} bytes, more than the {MAX_BLOB_BYTES} that preflight reads")
-            self.read[oid] = int(size)
+            if budget:
+                self.read[oid] = int(size)
         if sum(self.read.values()) > MAX_BLOBS_BYTES:  # over the distinct files that this run reads
             raise Failure(f"the files to read add up to {sum(self.read.values())} bytes, more than the "
                           f"{MAX_BLOBS_BYTES} that preflight reads in one run")
@@ -1429,7 +1517,7 @@ class Git:
             if len(header) < 3:  # "<oid> missing": never mistake it for an empty file
                 raise Failure(f"git cat-file: object {header[0]} is missing")
             size = int(header[2])
-            texts[header[0]] = data[pos:pos + size].decode("utf-8", errors="replace")
+            texts[header[0]] = data[pos:pos + size] if raw else data[pos:pos + size].decode("utf-8", errors="replace")
             pos += size + 1
         return texts
 
@@ -2731,7 +2819,8 @@ def placed_declarations(changes: list[tuple[str, str, str]], texts: dict[str, st
 
 
 def is_library_lean(path: str) -> bool:
-    return path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES
+    parts = path.split("/")
+    return path.endswith(".lean") and parts[:1] == ["library"] and len(parts) > 2 and parts[1] in LIBRARIES
 
 
 def head_changes(git: Git, main: str, heads: list[str], lean: bool = True) -> dict[str, list[tuple[str, str, str]]]:
@@ -2919,75 +3008,160 @@ def simulate(git: Git, main: str, entries: list[dict], head: str) -> dict:
     return result
 
 
-def tested_names(git: Git, since: str, head: str) -> set[str] | None:
-    """The names that the head adds or moves: its merge into `since`, its merge base with main. None if that merge
-    cannot be reproduced here."""
-    merged = git.merge_tree(since, head)
-    if not merged["clean"]:
-        return None
-    changes = git.diff_raw(since, merged["tree"])
-    oids = {oid for old, new, _ in changes for oid in (old, new)}
-    git.prefetch(oids)
-    return set(placed_declarations(changes, git.blobs(oids)))
+NAME_BATCH_BYTES = 64 << 20  # the texts of main's files that one read holds at most (see blob_entries)
+
+
+def names_store_key(token: str) -> bytes:
+    """The key that authenticates the store of main's declaration names (see blob_entries), derived from the
+    GitHub token that preflight runs with, which the store's directory does not hold."""
+    return hmac.new(token.encode(), b"atlas-lean-preflight declaration names", "sha256").digest()
+
+
+def blob_entries(git: Git, oids: set[str]) -> dict[str, list[tuple[str, int]]]:
+    """What declarations() reads in each blob of `oids`, which are main's own files or their history, never files
+    a pull request chooses: they are downloaded and read without the run's budget (see blobs), each up to
+    MAX_BLOB_BYTES, and read NAME_BATCH_BYTES at a time. A store beside the clone keeps each blob's entries, so a
+    run parses only blobs it has not read before. A stored entry counts only when it verifies: it carries an
+    HMAC, under `git.names_key` (names_store_key), of this reader (this script, this Python and its Unicode
+    data), its blob and its entries. Anything else is read again from the blob. Without a key no store is read
+    or written. Each run keeps in the store the blobs it asked for alone."""
+    reader = hashlib.sha256(Path(__file__).read_bytes() + f"\0{sys.version}\0{unicodedata.unidata_version}".encode())
+    reader, key, store = reader.hexdigest(), git.names_key, Path(f"{git.dir}.names.json")
+
+    def tag(oid: str, found) -> str:
+        message = json.dumps([reader, oid, found], ensure_ascii=False, separators=(",", ":")).encode()
+        return hmac.new(key, message, "sha256").hexdigest()
+    stored = {}
+    if key:
+        try:
+            saved = json.loads(store.read_text())
+            stored = saved.get("blobs") if isinstance(saved, dict) and saved.get("reader") == reader else {}
+        except (OSError, ValueError):
+            pass  # none yet, or unreadable: read every blob
+        stored = stored if isinstance(stored, dict) else {}
+    wanted = set(oids) - {ZERO_OID}
+
+    def verified(oid: str, item) -> bool:
+        """Whether `item` is the entry this reader stored for `oid` under the key: anything else is a miss."""
+        try:
+            return (isinstance(item, list) and len(item) == 2 and isinstance(item[0], list)
+                    and all(isinstance(e, list) and len(e) == 2 and isinstance(e[0], str) and type(e[1]) is int
+                            for e in item[0])
+                    and isinstance(item[1], str) and re.fullmatch(r"[0-9a-f]{64}", item[1]) is not None
+                    and hmac.compare_digest(item[1], tag(oid, item[0])))
+        except ValueError:  # a name it cannot encode (UnicodeEncodeError)
+            return False
+    known = {oid: stored[oid][0] for oid in wanted if verified(oid, stored.get(oid))}
+    missing = sorted(wanted - known.keys())
+    if len(missing) > 1000:
+        print(f"preflight: reading the declarations of {len(missing)} of main's files; later runs read only the files "
+              "that change", file=sys.stderr)
+    git.prefetch(set(missing), budget=False)
+    sizes, batches, size = git.sizes(set(missing)), [[]], 0
+    for oid in missing:  # a batch at a time, never more than NAME_BATCH_BYTES of text at once
+        if batches[-1] and size + sizes[oid] > NAME_BATCH_BYTES:
+            batches.append([])
+            size = 0
+        batches[-1].append(oid)
+        size += sizes[oid]
+    for batch in batches:
+        for oid, text in git.blobs(set(batch), budget=False).items():
+            known[oid] = [[name, line] for name, line in declarations(text)]
+    if key and (missing or len(stored) != len(known)):
+        temporary = None
+        try:  # through a file it creates here, under a fresh name, never one that a link points to
+            handle, temporary = tempfile.mkstemp(prefix=f"{store.name}.", suffix=".tmp", dir=store.parent)
+            with os.fdopen(handle, "w") as out:
+                json.dump({"reader": reader, "blobs": {oid: [found, tag(oid, found)] for oid, found in known.items()}},
+                          out)
+            os.replace(temporary, store)
+        except OSError:  # a store it cannot write only costs the next run time
+            if temporary:
+                with contextlib.suppress(OSError):
+                    os.unlink(temporary)
+    return {oid: [(name, line) for name, line in found] for oid, found in known.items()}
+
+
+def main_names(git: Git, main: str, since: str) -> tuple[dict[str, list[tuple[str, int]]], dict]:
+    """Main's declaration-name index: what declarations() reads in each library Lean file at `main`, every one of
+    them, however many, by path (blob_entries); and what main added since `since`, the pull request's merge base
+    with it, by name, as placed_declarations has it: every file main changed since then, however many. Failure
+    when a file cannot be read, or when a library path is a symbolic link or a submodule, whose declarations the
+    index would miss: the duplicate check then fails, closed."""
+    files = {}
+    roots = [f"library/{library}" for library in LIBRARIES]
+    for record in git.out("ls-tree", "-r", "-z", main, "--", *roots).split("\0"):
+        meta, _, path = record.partition("\t")
+        if not path:
+            continue
+        mode, kind, oid = meta.split()[:3]
+        if kind != "blob" or mode not in ("100644", "100755"):
+            raise Failure(f"main's {path} is {'a submodule' if kind == 'commit' else 'a symbolic link'}, whose "
+                          "declarations preflight does not read")
+        if is_library_lean(path):
+            files[path] = oid
+    changes = git.diff_raw(since, main)  # a file main deleted since then adds nothing, so it is not read
+    read = blob_entries(git, set(files.values()) | {old for old, new, _ in changes if new != ZERO_OID})
+    added: dict[str, list[tuple[str, int]]] = {}
+    for old, new, path in changes:
+        if new != ZERO_OID:
+            before = collections.Counter(name for name, _ in read.get(old, ()))
+            counts = collections.Counter(name for name, _ in read[new])
+            for name, line in read[new]:
+                if counts[name] > before[name]:
+                    added.setdefault(name, []).append((path, line))
+    return {path: read[oid] for path, oid in files.items()}, added
 
 
 def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries: list[dict],
-                    changes: dict[str, list[tuple[str, str, str]]], tested: set[str] | None = None) -> dict:
+                    changes: dict[str, list[tuple[str, str, str]]]) -> dict:
     """Names that merging this pull request adds to, or moves into, a library Lean file, and that the
-    merged tree declares twice: in another file that main has changed since `since` or a queued pull
-    request changes, or twice in one file.
+    merged tree declares twice: in any other library file of main, as main's declaration-name index has
+    it (main_names), in a file that a queued pull request changes, or twice in one file (private names
+    too, which main's copy of that file may hold). Generated names that cannot be predicted are compared
+    with what the queue and main since `since`, its merge base with main, add, as the merge keeps it.
 
     Each of `merges` is a merge of this pull request (`after`) onto main and some queued entries
     (`before`). Reading the merged tree takes care of what the merge itself does to the other side's
     files, such as a rename or a changed namespace. With no merge to read, as when it conflicts with
-    main, the result is `unavailable` (why): not a merge that adds no declaration."""
+    main, or no index of main, the result is `unavailable` (why): not a merge that adds no declaration."""
     parsed: dict[str, list[tuple[str, int]]] = {}  # one parse per blob for the whole scan
     if not merges:  # no merged tree to read (it conflicts with main): nothing was checked, so nothing passes
-        return {"names": None, "places": False, "found": [], "incomplete": None, "unpredictable": [],
+        return {"names": None, "places": False, "found": [], "unpredictable": [],
                 "unavailable": "there is no merged tree to read"}
     if not any(is_library_lean(path) for merge in merges for _, _, path in git.diff_raw(merge["before"], merge["after"])):
-        return {"names": 0, "found": [], "incomplete": None, "unpredictable": []}  # it places no declaration
+        return {"names": 0, "found": [], "unpredictable": []}  # it places no declaration
+    try:
+        on_files, main_added = main_names(git, main, since)
+    except Failure as error:
+        return {"names": None, "places": False, "found": [], "unpredictable": [],
+                "unavailable": f"main's declaration-name index could not be read ({error})"}
+    index: dict[str, list[tuple[str, int]]] = {}  # main's public names, where it declares them
+    for path, declared in on_files.items():
+        for name, line in declared:
+            if not name.startswith("?"):
+                index.setdefault(name, []).append((path, line))
 
     def parse(texts: dict[str, str], oid: str) -> list[tuple[str, int]]:
         if oid not in parsed:
             parsed[oid] = declarations(texts[oid])
         return parsed[oid]
-    on_main = git.diff_raw(since, main)
-    main_paths = {path for _, _, path in on_main}
-    incomplete = None
-    if len(main_paths) > MAX_MAIN_CHANGES:
-        incomplete = f"main changed {len(main_paths)} library Lean files since {short(since)}"
     entry_paths = {f"#{e['number']}": {path for _, _, path in changes[e["head"]]} for e in entries}
     positions = {f"#{e['number']}": e["position"] for e in entries}
-    found, names, unpredictable, untested, places = [], None, set(), set(), False
+    found, names, unpredictable, places = [], None, set(), False
     # What each queued entry's own diff adds, by name: who to blame for a copy.
     own = {f"#{e['number']}": [c for c in changes[e["head"]] if is_library_lean(c[2])] for e in entries}
     own_oids = {oid for diff in own.values() for old, new, _ in diff for oid in (old, new)}
     git.prefetch(own_oids)
     own_texts = git.blobs(own_oids) if own_oids - {ZERO_OID} else {}
     entry_placed = {label: placed_declarations(diff, own_texts, parsed) for label, diff in own.items()}
-
-    versions: dict[str, tuple] = {}  # path -> its declaration counts on main and at `since`
-
-    def main_adds(path: str, name: str) -> bool:
-        """Whether main declares `name` in `path` more often than it did at `since`."""
-        if path not in main_paths:
-            return False
-        if path not in versions:
-            oids = []
-            for commit in (main, since):
-                found = git.run("rev-parse", "--verify", "--quiet", f"{commit}:{path}", check=False)
-                oids.append(found.stdout.strip() if not found.returncode else "")
-            git.prefetch({oid for oid in oids if oid})
-            texts = git.blobs({oid for oid in oids if oid}) if any(oids) else {}
-            versions[path] = tuple(collections.Counter(n for n, _ in parse(texts, oid)) if oid
-                                   else collections.Counter() for oid in oids)
-        on_main, before = versions[path]
-        return on_main[name] > before[name]
+    main_reserved: dict[str, list[str]] = {}  # main's names that look like those Lean reserves for a definition
+    for name in index:
+        if _RESERVED.search(name):
+            main_reserved.setdefault(_RESERVED.sub("", name), []).append(name)
     for merge in merges:
         mine = git.diff_raw(merge["before"], merge["after"])
-        start = main if incomplete else since  # main since the merge base, and the queue
-        theirs = git.diff_raw(start, merge["before"])
+        theirs = git.diff_raw(main, merge["before"])  # the queue's; main's own names are in its index
         final = {path: new for _, new, path in theirs}
         final.update({path: new for _, new, path in mine})
         oids = {oid for old, new, _ in mine + theirs for oid in (old, new)}
@@ -3003,21 +3177,21 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
                 unpredictable.add(f"a field of {declaration} that it cannot read" if attribute == "structure" else
                                   f"a {command} with no (name := ...) in {namespace or 'the root namespace'}"
                                   if attribute == "syntax" else f"@[{attribute}] on {declaration}")
-            elif tested is not None and not name.startswith("?") and name not in tested:
-                untested.add(name)  # the merge gave it a name or a visibility that the head does not
+
+        def on_main(name: str) -> list[tuple[str, int]]:
+            """Main's copies of `name` in the files that neither the queue nor this merge changes."""
+            return [place for place in index.get(name, ()) if place[0] not in final]
 
         def source_of(path: str, name: str | None = None) -> str | None:
             """Who put the copy of `name` in `path` there: the queued entry whose own diff adds it there,
-            else main if it added it since `since`, else the one entry or main that changed the file,
-            else all of those that did."""
+            else main if main declares it there, else the entries that changed the file."""
             adders = [label for label in merge["entries"]
                       if name and any(p == path for p, _ in entry_placed[label].get(name, []))]
             if adders:
                 return adders[0]
-            if name and main_adds(path, name):
+            if name and any(n == name for n, _ in on_files.get(path, ())):  # main's copy of that file, private too
                 return "main"
             touching = [label for label in merge["entries"] if path in entry_paths[label]]
-            touching += ["main"] if path in main_paths else []
             return " or ".join(touching) if touching else None
 
         where: dict[str, list[tuple[str, int]]] = {}
@@ -3035,6 +3209,8 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
                 copies = [c for c in copies if c[0] == ours[0][0]]
             elif name.startswith("?"):
                 continue
+            else:
+                copies = copies + on_main(name)
             if len(copies) < 2:
                 continue
             path, line = ours[0]
@@ -3059,7 +3235,26 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
                 found.append(record)  # once, though a public field also counts as a label
         # An anonymous instance's generated name is only approximated, so two new anonymous instances of
         # one class in one namespace count as a possible collision.
-        added = placed_declarations(theirs, texts, parsed)
+        added = placed_declarations(theirs, texts, parsed)  # by the queue
+        before_merge = {path: old for old, _, path in mine}  # the other side's copy of each file this merge changes
+
+        def survives(name: str, path: str) -> bool:
+            """Whether main's `name` in `path` is still there after this merge, beyond the copies this pull
+            request adds itself: the copies in the merged file, less the number this merge adds there (not
+            the length of `placed`, which lists every copy of a name whose count grows)."""
+            if path not in final:
+                return True
+
+            def count(oid: str) -> int:
+                return 0 if oid == ZERO_OID else sum(1 for n, _ in parse(texts, oid) if n == name)
+            return min(count(final[path]), count(before_merge.get(path, final[path]))) > 0
+        for name, copies in main_added.items():  # by main since the merge base, as this merge keeps it
+            for path, line in copies:
+                if survives(name, path) and (path, line) not in added.get(name, []):
+                    added.setdefault(name, []).append((path, line))
+        # A definition's reserved equation names and a structure's parent projections: those of all of main.
+        kept = {name for path, declared in on_files.items() for name, _ in declared
+                if name.startswith(("?eqns:", "?toproj:")) and survives(name, path)}
         # A parser named after its syntax is the base or the base with a numeric suffix: a name of that
         # shape on the other side, or another such parser, may be the same declaration.
         def parser_like(base: str, name: str) -> bool:
@@ -3074,7 +3269,8 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
         for key in placed:
             if key.startswith("?parser:"):
                 base = key[len("?parser:"):]
-                near = sorted(n for n in theirs_names if parser_like(base, n)) + \
+                near = sorted({n for n in theirs_names if parser_like(base, n)}
+                              | {n for n in index if parser_like(base, n) and on_main(n)}) + \
                     [f"another parser named after its syntax ({n[len('?parser:'):]})" for n in added
                      if n.startswith("?parser:") and overlap(base, n[len("?parser:"):])]
                 if near:
@@ -3090,20 +3286,20 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
             return owner if re.fullmatch(r"to[^\W\d_][\w']*", last_part or "") and not name.startswith("?toproj") else None
 
         def independent(name: str) -> bool:  # placed on the other side, not only by this pull request
-            return name in added or any(source_of(path, name) for path, _ in where.get(name, []))
-        toproj_added = {n[len("?toproj:"):] for n in added if n.startswith("?toproj:")}
+            return name in added or bool(on_main(name)) or any(source_of(path, name) for path, _ in where.get(name, []))
+        toproj_added = {n[len("?toproj:"):] for n in set(added) | kept if n.startswith("?toproj:")}
         toproj_placed = {n[len("?toproj:"):] for n in placed if n.startswith("?toproj:")}
         for name in placed:
             if (name[:1] != "?" or name.startswith("?local:")) and projection_like(name) in toproj_added:
                 unpredictable.add(f"{name}, which a parent projection of {projection_like(name)} may be named (its parent "
                                   "may be an alias)")
-        for name in theirs_names:
+        for name in theirs_names | (set(index) if toproj_placed else set()):
             if projection_like(name) in toproj_placed and independent(name):
                 unpredictable.add(f"{name}, which a parent projection of {projection_like(name)} may be named (its parent "
                                   "may be an alias)")
-        eqns_added = {n[len("?eqns:"):] for n in added if n.startswith("?eqns:")}
+        eqns_added = {n[len("?eqns:"):] for n in set(added) | kept if n.startswith("?eqns:")}
         theirs_reserved: dict[str, list[str]] = {}  # owner -> its reserved-looking names on the other side
-        for n in theirs_names:
+        for n in theirs_names | {n for listed in main_reserved.values() for n in listed if on_main(n)}:
             if _RESERVED.search(n):
                 theirs_reserved.setdefault(_RESERVED.sub("", n), []).append(n)
         for name in placed:
@@ -3117,7 +3313,7 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
         parsers_placed = [n[len("?parser:"):] for n in placed if n.startswith("?parser:")]
         for key in placed:
             name = key[len("?maybe:"):]
-            if key.startswith("?maybe:") and (name in theirs_names or key in added
+            if key.startswith("?maybe:") and (name in theirs_names or on_main(name) or key in added
                                               or any(parser_like(base, name) for base in parsers_added)):
                 unpredictable.add(f"{name}, which an attribute command may generate, if its target resolves there")
         for marker, copies in added.items():
@@ -3201,15 +3397,7 @@ def find_duplicates(git: Git, main: str, since: str, merges: list[dict], entries
     reported = {(f["name"], f["path"], f["other_path"]) for f in found}
     found = [f for f in found if not any((f["name"][:i], f["path"], f["other_path"]) in reported
                                          for i in range(len(f["name"])) if f["name"][i] == ".")]
-    if tested is None:
-        what = f"the merge of the head into {short(since)} does not merge cleanly here"
-        incomplete = f"{incomplete}; {what}" if incomplete else what
-    if untested:
-        listed = ", ".join(sorted(untested)[:3]) + (" and more" if len(untested) > 3 else "")
-        what = f"merging it gives names that the head does not add ({listed}); they were not looked up in all of main"
-        incomplete = f"{incomplete}; {what}" if incomplete else what
-    return {"names": len(names or ()), "places": places, "found": found, "incomplete": incomplete,
-            "unpredictable": sorted(unpredictable)}
+    return {"names": len(names or ()), "places": places, "found": found, "unpredictable": sorted(unpredictable)}
 
 
 def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
@@ -3217,7 +3405,8 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     """Everything the verdict depends on, read from GitHub and computed in the clone. With `only` (some of
     CHECKS), what those checks need and no more: the reviews for reviews, and nothing else when it is the
     only one; the check runs, main's rules and workflows for checks and workflows; the queue's merges for
-    conflicts, duplicates and workflows. With `task`, the merge task the pull request lands under (merge_task)."""
+    conflicts, duplicates and workflows, and the head's own changes for imports. With `task`, the merge task the
+    pull request lands under (merge_task)."""
     def wanted(*names: str) -> bool:
         return only is None or any(name in only for name in names)
     queue = get_queue(gh, "main", number)  # the pull request comes in the same request (see QUEUE_QUERY)
@@ -3259,10 +3448,8 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     if only is not None and not only - {"reviews"}:  # `--only reviews`: no clone, nothing more to read
         return facts
     required = get_required(gh, facts["base"], git.cache) if reads_runs else []  # what main's rules feed
-    statuses = None
-    if wanted("checks") and any(not c["integration_id"] and c["context"] not in {r.get("name") for r in runs}
-                                for c in required):
-        statuses = gh.get(f"/repos/{gh.repo}/commits/{head}/status").get("statuses")
+    # Every commit status on the head: one named as a required check can hold that check back (summarize_checks)
+    statuses = gh.paged(f"/repos/{gh.repo}/commits/{head}/status", "statuses") if wanted("checks") else None
     git.ensure()
     git.size_oracle = lambda oids: blob_sizes(gh, oids)
     git.fetch([f"+refs/heads/{facts['base']}:refs/preflight/main"])
@@ -3275,11 +3462,12 @@ def gather(gh: GitHub, git: Git, number: int, now: dt.datetime | None = None,
     provenance = None
     if reads_runs:
         workflows, unreadable = workflow_jobs(git, main)
-        provenance = Provenance(gh, number, facts["base"], workflows=workflows, unreadable=unreadable)
+        provenance = Provenance(gh, number, facts["base"], workflows=workflows, unreadable=unreadable,
+                                head=head, head_repo=facts["head_repo"])
         facts["check_workflows"] = sorted({path for context in [c["context"] for c in required]
                                            for path in workflows.get(context, ())} | unreadable)
         facts["checks"] = summarize_checks(runs, required, statuses, provenance)
-    if wanted("conflicts", "duplicates", "workflows"):
+    if wanted("conflicts", "duplicates", "workflows", "imports"):
         compute(git, facts, number, head, main, only)
     return facts
 
@@ -3325,12 +3513,15 @@ def blob_sizes(gh: GitHub, oids: list[str]) -> dict[str, int | None]:
 
 SELF = "scripts/landing/preflight.py"
 AREAS_SCRIPT = "scripts/landing/merge_areas.py"
+POLICY_SCRIPT = "scripts/checks/import_policy.py"
 
 
 def copy_differs(git: Git, main: str) -> bool | None:
-    """Whether this file, or the merge_areas.py it loads, differs from main's copy; None if main has no copy of one."""
+    """Whether this file, or a script it loads (merge_areas.py, import_policy.py), differs from main's copy; None if
+    main has no copy of one."""
     differs = False
-    for name, path in ((SELF, Path(__file__)), (AREAS_SCRIPT, Path(merge_areas.__file__))):
+    for name, path in ((SELF, Path(__file__)), (AREAS_SCRIPT, Path(merge_areas.__file__)),
+                       (POLICY_SCRIPT, Path(import_policy.__file__))):
         found = git.run("rev-parse", "--verify", "--quiet", f"{main}:{name}", check=False)
         on_main = found.stdout.strip()
         if found.returncode or not on_main:
@@ -3339,22 +3530,75 @@ def copy_differs(git: Git, main: str) -> bool | None:
     return differs
 
 
+def fetch_heads(git: Git, heads: dict[int, str]) -> list[str]:
+    """Fetch the head commit of each pull request in `heads` (number: the commit GitHub reports), and say why for each
+    one that cannot be read. By refs/pull/N/head, which ls-remote lists first, so that no fetch asks for a ref GitHub
+    lacks; else by the commit itself, which must then be the second parent of refs/pull/N/merge when that ref exists.
+    A ref that vanishes between the listing and the fetch is listed again, and a head that moved after GitHub was read
+    is fetched by its commit too."""
+    def by_ref() -> tuple[dict[str, str], list[int]]:
+        refs = git.pull_refs(list(heads))
+        return refs, [n for n in heads if f"refs/pull/{n}/head" in refs]
+
+    refs, listed = by_ref()
+    for attempt in (1, 2):
+        try:
+            if listed:
+                git.fetch([f"+refs/pull/{n}/head:refs/preflight/pr/{n}" for n in listed])
+            break
+        except Failure:  # a ref it listed can vanish before the fetch: list again (after two failures, only to check)
+            refs, listed = by_ref()
+            if attempt == 2:
+                listed = []
+
+    def fetched(oid: str) -> str | None:
+        """None once `oid` is in the clone, else why it is not."""
+        if not git.present(oid):
+            try:
+                git.fetch([oid])
+            except Failure as error:
+                return " ".join(str(error).split())[:300]
+        return None
+
+    unread = []
+    for n, sha in heads.items():
+        if f"refs/pull/{n}/head" not in refs:
+            print(f"preflight: GitHub has no refs/pull/{n}/head; fetching that head by its commit", file=sys.stderr)
+        merge = None if n in listed else refs.get(f"refs/pull/{n}/merge")
+        if why := fetched(sha):
+            unread.append(f"#{n}: its head {short(sha)} could not be fetched by its commit ({why})")
+        elif git.rev_parse(sha) != sha:  # in the clone now: no lazy fetch
+            unread.append(f"#{n}: its head {short(sha)} is not a commit")
+        elif merge and (why := fetched(merge)):
+            unread.append(f"#{n}: refs/pull/{n}/merge ({short(merge)}), which its head fetched by its commit must "
+                          f"match, could not be fetched ({why})")
+        elif merge and (second := git.rev_parse(f"{merge}^2")) != sha:
+            unread.append(f"#{n}: its head {short(sha)}, fetched by its commit, is not the second parent of "
+                          f"refs/pull/{n}/merge ({short(second)})")
+    return unread
+
+
 def compute(git: Git, facts: dict, number: int, head: str, main: str, only: frozenset | None = None) -> None:
-    """Add the facts computed in the clone against `main`, as fetched once: the queue simulation, what landing it
-    changes, then, as `only` (see gather) asks, the code behind the checks and duplicates."""
+    """Add the facts computed in the clone against `main`, as fetched once: what the head changes and, as `only` (see
+    gather) asks, its imports, then the queue simulation, what landing it changes, the code behind the checks and
+    duplicates."""
     def wanted(*names: str) -> bool:
         return only is None or any(name in only for name in names)
-    entries = [e for e in facts["queue"]["entries"] if e["number"] != number and e["head"]]
-    git.fetch([f"+refs/pull/{number}/head:refs/preflight/pr/{number}"]
-              + [f"+refs/pull/{e['number']}/head:refs/preflight/pr/{e['number']}" for e in entries])
-    missing = [sha for sha in [head] + [e["head"] for e in entries] if not git.rev_parse(sha)]
-    if missing:  # a head moved after the API read: fetch the exact commits
-        git.fetch(missing)
+    imports_only = only == frozenset({"imports"})  # the head's own changes are all that check reads: no queue, no merge
+    entries = [] if imports_only else [e for e in facts["queue"]["entries"] if e["number"] != number and e["head"]]
     facts["main"] = main
+    unread = fetch_heads(git, {number: head, **{e["number"]: e["head"] for e in entries}})
+    if unread:  # nothing below can read a head that the clone lacks: evaluate fails the run on them
+        facts["unread_heads"] = unread
+        return
     facts["copy_differs"] = copy_differs(git, main)
     facts["contains_queued"] = [e["number"] for e in entries if git.is_ancestor(e["head"], head)]
     changes = head_changes(git, main, [head] + [e["head"] for e in entries], lean=wanted("duplicates"))
     facts["files"] = [path for _, _, path in changes[head]]
+    if wanted("imports"):
+        facts["imports"] = import_violations(git, main, head, changes[head])
+    if imports_only:
+        return
     simulation = simulate(git, main, entries, head)
     facts["simulation"] = simulation
     # What landing it changes, in every merge the queue may make of it: onto main, the queue ahead, and each queue it
@@ -3365,10 +3609,39 @@ def compute(git: Git, facts: dict, number: int, head: str, main: str, only: froz
     if wanted("workflows"):
         code_changes(git, facts, head, main, simulation)
     if wanted("duplicates"):
-        since = git.merge_base(main, head) or main
-        merges = merges_to_read(simulation, main)
-        facts["duplicates"] = find_duplicates(git, main, since, merges, entries, changes,
-                                              tested_names(git, since, head) if merges else None)
+        facts["duplicates"] = find_duplicates(git, main, git.merge_base(main, head) or main,
+                                              merges_to_read(simulation, main), entries, changes)
+
+
+def import_violations(git: Git, main: str, head: str, changes: list[tuple[str, str, str]]) -> dict:
+    """The imports that main's import policy (import_policy, with main's mayImport table) refuses in each Lean file of
+    the audited libraries that the head adds or changes, as the head has it, and the files it cannot read (not UTF-8),
+    or that are not regular files, there; or why it could not check them."""
+    listed = git.out("ls-tree", "-z", main, "--", import_policy.POLICY_PATH).split("\0")
+    entry = next((record.split("\t", 1)[0].split() for record in listed
+                  if record.endswith("\t" + import_policy.POLICY_PATH)), None)
+    if entry is None or entry[0] not in import_policy.FILE_MODES:
+        return {"files": 0, "found": [], "unavailable": f"main has no {import_policy.POLICY_PATH} that is a regular file"}
+    try:
+        policy = import_policy.parse_policy(import_policy.decoded(git.blobs({entry[2]}, budget=False, raw=True)[entry[2]],
+                                                                  import_policy.POLICY_PATH))
+    except import_policy.Unreadable as error:
+        return {"files": 0, "found": [], "unavailable": str(error)}
+    modes = git.changed(git.merge_base(main, head) or main, head)
+    held = [(new, path) for _, new, path in changes if new != ZERO_OID and policy.holds(path)]
+    regular = {path for _, path in held if modes.get(path, ("", ""))[1] in import_policy.FILE_MODES}
+    files = [(new, path) for new, path in held if path.endswith(".lean") or path not in regular]
+    texts = git.blobs({new for new, path in files if path in regular}, raw=True)
+    found = []
+    for new, path in files:
+        try:
+            if path not in regular:
+                raise import_policy.Unreadable(import_policy.NOT_A_FILE)
+            found += [f"{path}:{line}: {message}" for line, message in
+                      policy.violations(path, import_policy.decoded(texts[new], "the file"))]
+        except import_policy.Unreadable as error:
+            found.append(f"{path}: {error}")
+    return {"files": len(files), "found": found}
 
 
 def code_changes(git: Git, facts: dict, head: str, main: str, simulation: dict) -> None:
@@ -3416,16 +3689,16 @@ CLOSURES_QUERY = """query($owner: String!, $name: String!, $number: Int!) { repo
 SEARCHABLE_LOGIN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?")
 
 
-def load_merge_areas():
-    """scripts/landing/merge_areas.py from this checkout: run from main's, as this file is (copy_differs checks
-    both)."""
-    spec = importlib.util.spec_from_file_location("merge_areas", Path(__file__).resolve().parent / "merge_areas.py")
+def load_script(name: str, path: str):
+    """The script at `path`, from this checkout's root: run from main's, as this file is (copy_differs checks it)."""
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parents[2] / path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-merge_areas = load_merge_areas()
+merge_areas = load_script("merge_areas", AREAS_SCRIPT)
+import_policy = load_script("import_policy", POLICY_SCRIPT)
 
 
 def merge_search(gh: GitHub, owners: set[str], since: dt.datetime) -> tuple[set[int], bool]:
@@ -3558,6 +3831,7 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
     checks: list[dict] = []
     warnings: list[str] = []
     only = facts.get("only")
+    fork_gone = facts.get("fork") and not facts.get("head_repo")  # nothing ties its runs to it (see Provenance)
 
     def wanted(name: str) -> bool:
         return only is None or name in only
@@ -3569,10 +3843,10 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
                        "hand_check": hand_check if not ok else False})
 
     def verdict() -> dict:
-        fork = facts.get("fork")
-        if fork:  # never READY, never queued by preflight: see the atlas-merge-task skill
-            check("fork", False, "a fork's pull request: GitHub does not say which pull request a fork's runs "
-                  "tested, so preflight cannot vouch for its checks and does not queue it", hand_check=True)
+        if fork_gone:  # never READY, never queued by preflight: see the atlas-merge-task skill
+            check("fork", False, "a fork's pull request whose fork is gone: GitHub lists no pull request for a "
+                  "fork's runs, and nothing else ties them to this one, so preflight cannot vouch for its checks "
+                  "and does not queue it", hand_check=True)
         ready = all(c["ok"] for c in checks)
         failing = [c for c in checks if not c["ok"]]
         if failing and only is not None:  # a partial verdict never says to queue, not even by hand
@@ -3581,8 +3855,8 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
             next_step = (f"{first}; then " if first else "") + "run preflight without --only before queueing it"
         elif any(c["name"] == "push only" for c in failing):  # never the queue, whatever else fails
             next_step = next(c["next"] for c in failing if c["name"] == "push only")
-        elif failing and all(c.get("hand_check") or (fork and c.get("provenance_only")) for c in failing):
-            what = (["its required checks, on its page"] if fork else []) + \
+        elif failing and all(c.get("hand_check") or (fork_gone and c.get("provenance_only")) for c in failing):
+            what = (["its required checks, on its page"] if fork_gone else []) + \
                    [c["hand_check"] for c in failing if isinstance(c.get("hand_check"), str)]
             next_step = (f"only hand checks remain: skip it, and list it on the merge task's pull request for the "
                          f"core maintainers, who check {'; '.join(what)} (see the atlas-merge-task skill)")
@@ -3682,14 +3956,14 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
         check("reviews", True, f"{approvers} approved {short(head)}, and no reviewer's latest review requests "
               f"changes; {whose}{wrote} ({APPROVAL_RULES})")
 
-    # 3. The required checks that pull requests run (MERGE_GROUP_ONLY are the merge group's alone): guard, which must
-    # be among them, and must have passed in a workflow run of this pull request
+    # 3. Every check main's rules require, by its latest run at the head (a skipped or neutral run passes, see PASSED):
+    # guard, which must be among them, and must have passed in a workflow run of this pull request
     required = (facts.get("checks") or {}).get("required") or []
     guard = next((c for c in required if c["name"] == "guard"), None)
-    failed = [c for c in required if c["status"] == "completed" and c["conclusion"] != "success"]
+    failed = [c for c in required if c["status"] == "completed" and c["conclusion"] not in PASSED]
     unknown = [c for c in required if c.get("provenance") == "unknown" or c["status"] == "unknown"]
     pending = [c for c in required if c["status"] not in ("completed", "unknown")]
-    untied = (None if facts.get("fork") else  # the fork check says what to do
+    untied = (None if fork_gone else  # the fork check says what to do
               "re-run those checks on this pull request (or merge main, push, wait for CI, and ask for an approval "
               "of the new head), then "
               "run preflight again")
@@ -3724,10 +3998,21 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
         check("required checks", False, f"guard's success on {short(head)} names no workflow run of this pull "
               "request", untied)
     else:
-        check("required checks", True, ", ".join(c["name"] for c in required) + " passed; the merge group runs "
-              "every required check")
+        passed_names = [c["name"] for c in required if c["conclusion"] != "skipped"]
+        skipped_names = [c["name"] for c in required if c["conclusion"] == "skipped"]
+        said = [f"{', '.join(names)} {how}" for names, how in ((passed_names, "passed"), (skipped_names, "skipped"))
+                if names]
+        check("required checks", True, "; ".join(said) + "; the merge group runs every required check")
     for name in (facts.get("checks") or {}).get("advisory_failed") or [] if wanted("checks") else []:
         warnings.append(f"the advisory check `{name}` failed on this head")
+
+    # The heads the clone reads (fetch_heads): one it could not fetch, or that refs/pull/N/merge contradicts, leaves
+    # every check below unread, so the run fails on it, closed.
+    if facts.get("unread_heads"):
+        check("heads", False, "preflight could not read the head commit of a pull request that the checks below merge",
+              "run preflight again in a few minutes, as GitHub may still be writing the pull refs; if it persists, "
+              "ask a maintainer to look at the pull requests listed", facts["unread_heads"][:10])
+        return verdict()
 
     # 5. Conflicts
     merged = [e for e in simulation.get("entries") or [] if e["clean"]]
@@ -3797,8 +4082,8 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
         else:
             items.append(f"{d['name']} ({d['path']}:{d['line']}) is also declared on {where} in "
                          f"{d['other_path']}:{d['other_line']}")
-            step = step or (f"{REFRESH}; import main's declaration instead of declaring the name again"
-                            if d["source"] == "main" else
+            step = step or ("import main's declaration instead of declaring the name again, or rename it, push, "
+                            "wait for CI, and ask for an approval of the new head" if d["source"] == "main" else
                             f"wait for {d['source']} to land, then merge main, import its declaration instead of "
                             "declaring the name again, push, wait for CI, and ask for an approval of the new head")
     if unavailable:
@@ -3817,9 +4102,6 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
         step = step or (f"wait for #{other['number']} to land, then merge main, resolve the conflicts, push, "
                         "wait for CI, and ask for an approval of the new head" if other else
                         "wait for the queue to drain, then merge main, resolve the conflicts, and push")
-    if duplicates.get("incomplete"):
-        items.append(f"not compared with main: {duplicates['incomplete']}")
-        step = step or REFRESH
     if candidate.get("unexplored") or (candidate.get("uncertain") and candidate["uncertain"][0].get("unadmitted")):
         items.append("not compared with every queue the merge group may have: some queued pull requests left "
                      "out for a conflict stay if the entries they conflict with leave first (see conflicts)")
@@ -3827,23 +4109,38 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
     if duplicates.get("unpredictable"):
         listed = ", ".join(duplicates["unpredictable"][:3]) + (" and more" if len(duplicates["unpredictable"]) > 3 else "")
         items.append(f"not checked: names that Lean generates for {listed}")
-        step = step or ("check by hand that neither the queued pull requests nor main since its merge base declare "
-                        "those generated names")
+        step = step or "check by hand that neither the queued pull requests nor main declare those generated names"
     if not wanted("duplicates"):
         pass
     elif items:
-        hand = (f"that neither the queued pull requests nor main since its merge base declare the names Lean generates "
-                f"for {listed}" if duplicates.get("unpredictable") and not duplicates["found"]
-                and not duplicates.get("incomplete") and not unavailable and not partial
+        hand = (f"that neither the queued pull requests nor main declare the names Lean generates for {listed}"
+                if duplicates.get("unpredictable") and not duplicates["found"] and not unavailable and not partial
                 else False)  # the one problem left is a hand check
         detail = (f"could not check: {unavailable}" if unavailable else
                   f"{len(duplicates['found'])} of the declarations it adds or moves are also added elsewhere"
-                  + ("; the check is incomplete" if duplicates.get("incomplete") or duplicates.get("unpredictable")
-                     or partial else ""))
+                  + ("; the check is incomplete" if duplicates.get("unpredictable") or partial else ""))
         check("duplicates", False, detail, step, items, hand_check=hand)
     else:
         check("duplicates", True, f"none of the {duplicates['names']} names it adds or moves is added elsewhere"
               if duplicates["names"] else "it adds or moves no declarations")
+
+    # Imports, against main's import policy, which the build's compiled audit applies to every module
+    imports = facts.get("imports") or {"files": 0, "found": [], "unavailable": "preflight has no result"}
+    policy = import_policy.POLICY_PATH
+    if not wanted("imports"):
+        pass
+    elif imports.get("unavailable"):
+        check("imports", False, f"could not check: {imports['unavailable']}", f"check its imports by hand against main's "
+              f"{policy}", hand_check=f"that the Lean files it adds or changes import only what main's {policy} allows")
+    elif imports["found"]:
+        check("imports", False, f"{len(imports['found'])} finding(s) in the Lean files it adds or changes: imports that "
+              f"main's import policy (mayImport in {policy}) refuses, or files that cannot be read",
+              "remove those imports, or move each file to a library that may import them, push, wait for CI, and ask "
+              "for an approval of the new head", imports["found"][:10])
+    else:
+        check("imports", True, f"the {imports['files']} Lean file(s) of the libraries that it adds or changes import "
+              "only what main's import policy allows" if imports["files"] else
+              "it adds or changes no Lean file of the libraries")
 
     # The workflows behind the required checks: a pull request's runs use its own copy of them.
     supplying = facts["changed_workflows"] if "changed_workflows" in facts else \
@@ -3910,8 +4207,9 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
         warnings.append(f"{item}; queue it when the queue is short (it has {queue_length} "
                         "entries now), so that few builds restart behind it if it fails")
     if facts.get("copy_differs"):
-        warnings.append(f"this copy of {SELF} or {AREAS_SCRIPT} differs from main's: run main's copy, from a clean "
-                        "checkout of main (see the atlas-merge-task skill); --enqueue will not queue from this one")
+        warnings.append(f"this copy of {SELF}, {AREAS_SCRIPT} or {POLICY_SCRIPT} differs from main's: run main's copy, "
+                        "from a clean checkout of main (see the atlas-merge-task skill); --enqueue will not queue from "
+                        "this one")
     return verdict()
 
 
@@ -3925,13 +4223,10 @@ def enqueue(gh: GitHub, result: dict, clock=None) -> dict:
     if result.get("only") is not None:
         return {"ok": False, "error": "not queued: the verdict covers only some checks (--only)"}
     facts = result["facts"]
-    if facts.get("fork"):
-        return {"ok": False, "error": "not queued: a fork's pull request needs a maintainer's hand check: list it on "
-                                      "the merge task's pull request (see the atlas-merge-task skill)"}
     if facts.get("copy_differs") is not False:
         why = "differs from main's" if facts.get("copy_differs") else "could not be checked against main's"
-        return {"ok": False, "error": f"not queued: this copy of {SELF} or {AREAS_SCRIPT} {why}; run main's copy, "
-                                      "from a clean checkout of main (see the atlas-merge-task skill)"}
+        return {"ok": False, "error": f"not queued: this copy of {SELF}, {AREAS_SCRIPT} or {POLICY_SCRIPT} {why}; run "
+                                      "main's copy, from a clean checkout of main (see the atlas-merge-task skill)"}
     if not facts.get("merge_task"):
         return {"ok": False, "error": "not queued: no merge task was checked (--merge-task PR)"}
     checked = [(e["number"], e["head"]) for e in facts["queue"]["entries"] if e["number"] != facts["pr"]]
@@ -3950,7 +4245,8 @@ def enqueue(gh: GitHub, result: dict, clock=None) -> dict:
                                     facts["reviews"].get("codeowner_logins") or ())
         counted = {a["id"] for a in facts["reviews"]["approvals"]}  # what READY found: approvals, no change request
         if pr["head"]["sha"] != facts["head"] or pr.get("state") != "open" or pr.get("draft") \
-                or (pr.get("base") or {}).get("ref") != facts["base"]:
+                or (pr.get("base") or {}).get("ref") != facts["base"] \
+                or (pr["head"].get("repo") or {}).get("full_name") != facts.get("head_repo"):  # what tied its runs
             why = "the pull request changed"
         elif reviews["change_requests"] != facts["reviews"]["change_requests"] \
                 or not counted & {a["id"] for a in reviews["approvals"]}:
@@ -4050,6 +4346,7 @@ def main(argv: list[str] | None = None, now: dt.datetime | None = None) -> int:
         return 2
     gh = GitHub(token)
     git = Git(args.git_dir or default_git_dir(), f"https://github.com/{REPO}.git")
+    git.names_key = names_store_key(token)
     try:
         with git.locked():
             git.cache = Cache(Path(f"{git.dir}.cache.json"))
