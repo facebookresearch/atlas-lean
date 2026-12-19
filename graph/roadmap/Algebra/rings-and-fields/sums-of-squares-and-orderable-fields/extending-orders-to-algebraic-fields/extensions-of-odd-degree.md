@@ -17,7 +17,10 @@ In terms of nonnegative cones, for each order cone $P$ on $K$ one can find an or
 
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for turning failure of extension into a weighted-square representation of $-1$.
 - [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md), for the definition of separability.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §3 for perfectness in characteristic zero and §1 for the degree of a simple algebraic extension in terms of its minimal polynomial.
+- [Separability of irreducibles in characteristic zero](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/irreducibles-in-characteristic-zero.md), applied to minimal polynomials: an algebraic extension of a field of characteristic zero is separable.
+- [Minimal polynomial of an algebraic element](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/minimal-polynomial.md), for the minimal polynomial $f$ of the primitive element.
+- [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md), so that $\deg f=[L:K]$ is odd.
+- [A simple algebraic extension is the polynomial ring modulo the minimal polynomial](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/simple-algebraic-extension-as-quotient.md), for writing elements of $L$ as polynomials in the primitive element modulo $f$.
 - [Primitive element theorem for finite separable field extensions](../../../../FieldTheory/extensions-and-closure/primitive-element-theorem.md), for a single generator of the extension.
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for polynomial representatives of elements of the simple extension.
 - [Quotient ring of a commutative ring by an ideal](../../../../RingTheory/commutative-rings/quotient-ring.md), for the quotient of $K[X]$ by the minimal polynomial of the primitive element.
@@ -27,7 +30,7 @@ In terms of nonnegative cones, for each order cone $P$ on $K$ one can find an or
 
 ## Expansion
 
-For Schweighofer’s Theorem 1.3.6 (p. 11), attach the ordered-field characteristic-zero step (Proposition 1.1.7, p. 2), the simple-extension quotient presentation, and the polynomial inputs for noncancellation of the highest terms and selection of an odd-degree irreducible factor.
+For Schweighofer’s Theorem 1.3.6 (p. 11), attach the ordered-field characteristic-zero step (Proposition 1.1.7, p. 2) and the polynomial inputs for noncancellation of the highest terms and selection of an odd-degree irreducible factor.
 
 ## Sources
 
