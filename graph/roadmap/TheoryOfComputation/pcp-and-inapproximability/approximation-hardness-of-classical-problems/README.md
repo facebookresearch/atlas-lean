@@ -49,3 +49,7 @@
 - [Exists assignment misses le](exists-assignment-misses-le.md)
 - [Exists assignment seven eighths](exists-assignment-seven-eighths.md)
 - [Exists width Four counterexample](exists-width-four-counterexample.md)
+- [Affine Assignment](affine-assignment.md)
+- [Affine Assignment List](affine-assignment-list.md)
+- [Satisfied Clause Count](satisfied-clause-count.md)
+- [Four Literal Counterexample](four-literal-counterexample.md)

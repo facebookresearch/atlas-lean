@@ -3558,6 +3558,7 @@
   "WantedExt/TheoryOfComputation/MultiTapeRecognizableBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "R.e. predicates are recognizable by multi-tape machines"},
   "WantedExt/TheoryOfComputation/NisanGeneratorWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Space-Bounded and Small-Bias Generators"},
   "WantedExt/TheoryOfComputation/NisanWigdersonDesignWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Derandomization"},
+  "WantedExt/TheoryOfComputation/ObliviousMaxE3SATWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/OmegaRealizabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/OneTerminalWithNegationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equations with length"},
   "WantedExt/TheoryOfComputation/OneWayCommunicationComplexityWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
