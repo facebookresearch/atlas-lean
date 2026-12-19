@@ -38,7 +38,7 @@ The statements are the positivity proposition and boundedness lemma, the DFE sta
 
 - [Threshold theorem, stability half, conditional decay form](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/global-solution-decay-of-r0-lt-one.md)
 - [Threshold theorem, instability half, spectral form](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/exists-re-pos-jacobian-of-one-lt-r0.md)
-- [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
+- [Lyapunov's indirect method, instability](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ On a real-line fibre, integrating a form from the left produces a primitive cand
 
 ## Proof depends on
 
-- [Interchange of integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Interchange of integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Sources
 
