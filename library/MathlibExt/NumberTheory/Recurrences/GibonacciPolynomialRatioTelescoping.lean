@@ -57,12 +57,11 @@ private theorem summable_ratio_error {u : ℕ → ℝ} {a b c d : ℝ} (ha : a �
 
 end hasSum_gibonacciPoly_pow_ratio_telescoping
 
-set_option linter.unusedVariables false in
 /-- **A telescoping series of powers of gibonacci polynomial ratios.** Let $x > 0$ be real, let
 $\alpha = (x + \sqrt{x^2 + 4})/2$, and let $g_n$ be either the Fibonacci polynomials $f_n(x)$,
 given by $f_0 = 0$ and $f_1 = 1$, or the Lucas polynomials $l_n(x)$, given by $l_0 = 2$ and
-$l_1 = x$, where both satisfy $z_{n+2} = x z_{n+1} + z_n$. Let $k$, $r$, $t$, $\lambda$ be positive
-integers and $p$ a natural number with $t \le 2p$. Then the series
+$l_1 = x$, where both satisfy $z_{n+2} = x z_{n+1} + z_n$. Let $k$, $t$ be positive integers
+and $p$, $r$, $\lambda$ be natural numbers with $t \le 2p$. Then the series
 $$\sum_{n=1}^{\infty} \left[ \left( \frac{g_{(2pn+t-2p)k+r}}{g_{(2pn+t-2p)k}} \right)^{\lambda} -
 \left( \frac{g_{(2pn+t)k+r}}{g_{(2pn+t)k}} \right)^{\lambda} \right]$$
 converges unconditionally, and its sum is
@@ -76,7 +75,7 @@ Generalizations*, The Fibonacci Quarterly 62 (2024), Article koshy11112023, Lemm
 (`fq-2024-koshy11112023-lem-2.1`). -/
 public theorem hasSum_gibonacciPoly_pow_ratio_telescoping (g : ℕ → ℤ[X])
     (hg : g = generalizedFibonacciPolynomial 0 1 X 1 ∨ g = generalizedFibonacciPolynomial 2 X X 1)
-    {x : ℝ} (hx : 0 < x) {k p r t m : ℕ} (hk : 0 < k) (hr : 0 < r) (ht : 0 < t) (hm : 0 < m)
+    {x : ℝ} (hx : 0 < x) {k p r t m : ℕ} (hk : 0 < k) (ht : 0 < t)
     (htp : t ≤ 2 * p) :
     HasSum (fun n : ℕ =>
         (aeval x (g ((2 * p * (n + 1) + t - 2 * p) * k + r)) /
