@@ -14,7 +14,7 @@ By the oracle reduction the problem becomes one query of length $N=2^{O(s)}$ to 
 
 ## Depends on
 
-- [Deterministic space classes on multi-tape machines](../../time-and-space-classes-on-multi-tape-machines/dspace.md)
+- [Deterministic space classes on multi-tape machines](../../machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md)
 - [Nondeterministic, bounded-error, unbounded-error and zero-error catalytic space classes](catalytic-resource-classes.md)
 
 ## Proof depends on

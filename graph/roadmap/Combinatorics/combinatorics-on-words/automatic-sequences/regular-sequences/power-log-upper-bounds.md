@@ -21,4 +21,4 @@ for some $C>0$ and $N\ge 2$. This is the one-sided upper-bound convention of §3
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §3, Corollary E and its proof, using Theorem D and Remark 3.1.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §3, Corollary E and its proof, using Theorem D and Remark 3.1.

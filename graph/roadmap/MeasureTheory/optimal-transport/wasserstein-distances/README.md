@@ -21,3 +21,19 @@ controls the integrals of Lipschitz functions.
   geodesics of $W_2$.
 - [Mean field games](../../../GameTheory/noncooperative-games/mean-field-games/README.md): the existence theory for the mean field game system measures the dependence of the costs on the distribution of players in the Kantorovich–Rubinstein distance $W_1$.
 - [Bootstrap and the Mallows metric](../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/README.md): Bickel and Freedman's Mallows metric $d_p$ is $W_p$; its behaviour under convolution and scaling gives the asymptotic validity of the bootstrap of the mean.
+
+- [Fixed point of a Wasserstein contraction](exists-fixed-point-of-wasserstein-contra.md)
+
+- [Finite moments on a compact metric space](lintegral-edist-rpow-lt-top.md)
+
+- [Wasserstein distances are finite on a compact metric space](wasserstein-lt-top-of-compact-space.md)
+
+- [Wasserstein contraction by a Markov kernel](wasserstein-one-bind-le.md)
+
+- [Kantorovich–Rubinstein bound on a compact metric space](wasserstein-one-le-of-forall-lipschitz.md)
+
+- [Integrals against a measure composed with a kernel](integral-bind.md)
+
+- [A probability measure composed with a Markov kernel](bind.md)
+
+- [The measure of a composition with a Markov kernel](to-measure-bind.md)
