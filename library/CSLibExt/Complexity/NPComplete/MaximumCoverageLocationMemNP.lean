@@ -19,7 +19,8 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+import Mathlib.Algebra.Order.BigOperators.Group.List
+import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -41,11 +42,11 @@ A certificate for an instance `(n, edges, customers, p, W)` consists of:
   (`true`), `walk` is a list of edge steps `(u, w, l)` from `v` to that endpoint, and the cleared
   strict inequality holds for the customer's radius `a_v / b_v`.
 
-Any feasible real facility point on an edge `(a, b)` covers the same customers when shifted to `0`,
-`d`, or the midpoint of the tightest active lower and upper coverage bounds, giving a rational
-coordinate `num / den` whose denominator is at most twice the product of two customer denominators
-and whose numerator is at most `den * d`. Shortening each witness walk to a simple path yields a
-certificate of size at most `120 (|x| + 1)³` bits.
+Any feasible real facility point on an edge `(a, b)` covers every customer that the original point
+covers when shifted to `0`, `d`, or the midpoint of the tightest active lower and upper coverage
+bounds, giving a rational coordinate `num / den` whose denominator is at most twice the product of
+two customer denominators and whose numerator is at most `den * d`. Shortening each witness walk to
+a simple path yields a certificate of size at most `120 (|x| + 1)³` bits.
 
 The verifier reads raw bit strings with polynomial-time loops built from
 `Cslib.Complexity.PolynomialEncoding.FrameLoop` and
@@ -396,63 +397,12 @@ private theorem walk_of_chain {i : MaximumCoverageLocationInstance} (hw : WellFo
       edgeLength_eq_of_mem (u := ⟨u, hu⟩) (v := ⟨b, hb⟩) hw hmem, stepsLen]
     rw [← walkLength, hW]; rfl
 
-private theorem walkLength_append {i : MaximumCoverageLocationInstance} {u v w : Fin i.1}
-    (W₁ : (Graph i).Walk u v) (W₂ : (Graph i).Walk v w) :
-    walkLength i (W₁.append W₂) = walkLength i W₁ + walkLength i W₂ := by
-  simp [walkLength]
-
 /-- Shorten any walk to a simple path of length `< i.1` without increasing its total length. -/
 private theorem walk_shorten {i : MaximumCoverageLocationInstance} {u v : Fin i.1}
     (W : (Graph i).Walk u v) :
-    ∃ W' : (Graph i).Walk u v, W'.length < i.1 ∧ walkLength i W' ≤ walkLength i W := by
-  have hnodup : ∀ {a b : Fin i.1} (W : (Graph i).Walk a b),
-      ∃ W' : (Graph i).Walk a b, W'.support.Nodup ∧ walkLength i W' ≤ walkLength i W := by
-    intro a b W
-    induction W with
-    | nil => exact ⟨.nil, by simp, le_rfl⟩
-    | @cons a b c hadj W ih =>
-      obtain ⟨W₁, hnd, hlen⟩ := ih
-      by_cases ha : a ∈ W₁.support
-      · let W₂ := W₁.dropUntil a ha
-        have hspec := SimpleGraph.Walk.take_spec W₁ ha
-        have hsup : W₁.support = (W₁.takeUntil a ha).support ++ W₂.support.tail := by
-          rw [← SimpleGraph.Walk.support_append, hspec]
-        have hnd₂ : W₂.support.Nodup := by
-          have hsub : W₂.support.Sublist W₁.support := by
-            cases hW₂ : W₂.support with
-            | nil => exact absurd hW₂ (SimpleGraph.Walk.support_ne_nil W₂)
-            | cons x xs =>
-              have hhead : x = a := by
-                have := SimpleGraph.Walk.head_support W₂
-                simpa [hW₂] using this
-              rcases hhead with rfl
-              rw [hsup, hW₂]
-              simp only [List.tail_cons]
-              have hmem_take : x ∈ (W₁.takeUntil x ha).support :=
-                SimpleGraph.Walk.end_mem_support _
-              obtain ⟨l₁, l₂, hl⟩ := List.append_of_mem hmem_take
-              rw [hl, List.append_assoc, List.cons_append]
-              exact (List.Sublist.cons_cons x (List.sublist_append_right l₂ xs)).trans
-                (List.sublist_append_right l₁ _)
-          exact hnd.sublist hsub
-        have hle₂ : walkLength i W₂ ≤ walkLength i (.cons hadj W) := by
-          have hw1 : walkLength i W₁ = walkLength i (W₁.takeUntil a ha) + walkLength i W₂ := by
-            rw [← walkLength_append, hspec]
-          have hwcons : walkLength i (.cons hadj W) =
-              edgeLength i s(a, b) + walkLength i W := by
-            simp [walkLength]
-          omega
-        exact ⟨W₂, hnd₂, hle₂⟩
-      · refine ⟨.cons hadj W₁, ?_, ?_⟩
-        · simpa [SimpleGraph.Walk.support_cons, ha] using hnd
-        · simp only [walkLength, SimpleGraph.Walk.edges_cons, List.map_cons, List.sum_cons]
-          change edgeLength i s(a, b) + walkLength i W₁ ≤ edgeLength i s(a, b) + walkLength i W
-          omega
-  obtain ⟨W', hnd, hle⟩ := hnodup W
-  have hcard : W'.support.length ≤ i.1 := by
-    simpa [Fintype.card_fin] using hnd.length_le_card
-  have hlen := SimpleGraph.Walk.length_support W'
-  exact ⟨W', by omega, hle⟩
+    ∃ W' : (Graph i).Walk u v, W'.length < i.1 ∧ walkLength i W' ≤ walkLength i W :=
+  ⟨W.bypass, by simpa using W.bypass_isPath.length_lt,
+    (W.edges_bypass_sublist_edges.map _).sum_le_sum fun _ _ => Nat.zero_le _⟩
 
 /-! ### Soundness of the decoded check -/
 
