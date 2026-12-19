@@ -38,8 +38,8 @@ not the distribution of the rewards.
 - [Multivariate normal distribution](../../../../../Probability/distributions/continuous/multivariate-normal-distribution/multivariate-gaussian.md)
 - [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on

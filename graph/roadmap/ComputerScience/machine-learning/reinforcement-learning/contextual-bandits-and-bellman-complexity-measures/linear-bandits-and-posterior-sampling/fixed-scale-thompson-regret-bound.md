@@ -28,9 +28,9 @@ $R=0$, for which the scale in §2.2 vanishes. No guarantee at that endpoint is a
 - [Contextual bandits with a shared linear payoff parameter](shared-parameter-contextual-bandit.md)
 - [Gaussian Thompson sampling with a fixed scale](fixed-scale-gaussian-thompson-sampling.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
