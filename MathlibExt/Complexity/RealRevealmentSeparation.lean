@@ -28,16 +28,16 @@ private lemma av3 (f : BoolCube 3 → ℝ) :
 
 /-- **The revealment-weighted Boolean variance bound fails for real leaf scores.**
 On three fair bits the root queries bit 2. Its false branch reads bit 1, then bit 0 only
-if bit 1 is false; its true branch reads bit 0, then bit 1 only if bit 0 is true. In
-lexicographic input order the eight scores are $b+a v$ for
-$v=(0,0,0,0,2,2,0,1)$. For real $a,b$ the variance exceeds the revealment-weighted sum of
-quadratic influences by exactly $a^2/64$. Choosing $a=1/2$ and $b=0$ keeps every score
-in $[0,1]$ and still gives a strict counterexample.
+if bit 1 is false; its true branch reads bit 0, then bit 1 only if bit 0 is true. With
+inputs $(x_0,x_1,x_2)$ in lexicographic order, $x_0$ most significant and false before
+true, the eight scores are $b+a v$ for $v=(0,0,0,0,2,2,0,1)$. For all real $a,b$ the
+variance equals the revealment-weighted sum of quadratic influences plus $a^2/64$, so it
+is strictly larger whenever $a \ne 0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.47, pp. 243–244, which asks for a real-valued counterexample
-to the Boolean OSSS inequality. The explicit adaptive test, its scores and the exact gap
-reported here are this formalization’s construction. -/
+to the Boolean OSSS inequality. The tree has the shape of the source's Figure 8.2 (p. 244);
+its leaf scores and the exact gap $a^2/64$ are derived here. -/
 theorem real_revealment_separation (a b : ℝ) :
     let leaf := fun (v : ℝ) (_ : BoolCube 3) => (b+a*v, (∅ : Finset (Fin 3)))
     let ask := fun (i : Fin 3) (l r : BoolCube 3 → ℝ × Finset (Fin 3)) (x : BoolCube 3) =>
