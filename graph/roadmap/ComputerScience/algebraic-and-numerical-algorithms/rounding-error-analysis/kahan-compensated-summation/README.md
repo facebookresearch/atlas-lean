@@ -4,9 +4,6 @@ Kahan's algorithm carries a rounding correction from one addition to the next. T
 
 - [Kahan's compensated summation algorithm](kahan-summation-algorithm.md)
 - [Relative errors of the operations in Kahan's compensated summation](relative-errors-in-kahan-summation.md)
-- [Forward errors and child errors in Kahan summation](forward-and-child-errors.md)
-- [Local forward error identities in Kahan summation](local-forward-errors.md)
-- [Exact recurrence for the child errors in Kahan summation](child-error-recurrence.md)
 - [Perturbation bound for the sum returned by Kahan summation](returned-sum-perturbation-bound.md)
 
 ## Related topics

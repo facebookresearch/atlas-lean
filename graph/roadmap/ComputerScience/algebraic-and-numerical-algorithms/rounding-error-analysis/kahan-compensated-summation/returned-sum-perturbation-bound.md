@@ -13,7 +13,8 @@ Here the $\delta_j$ are real perturbations of the inputs. The per-input form in 
 ## Expansion
 
 - Give an explicit coefficient $C(N,\varepsilon)$ in $|r|\le C(N,\varepsilon)\sum_j|x_j|$ and specify the range of $N\varepsilon$ for which it holds.
-- Account for the final rounding of $s_N$ and bound all orders from the second onward, distinguishing $s_N$ from $s_N-c_N$; see [Exact recurrence for the child errors in Kahan summation](child-error-recurrence.md) and [Local forward error identities in Kahan summation](local-forward-errors.md).
+- Track the error of every operation through the recurrence of the algorithm, including the final rounding that produces $s_N$, and bound all orders from the second onward. Keep the returned value $s_N$ apart from the corrected value $s_N-c_N$: a bound for $s_N-c_N$ alone does not give the claim for $s_N$.
+- State the recurrences first, as their own pages, from a settled source. Hallman and Ipsen's manuscript, §4.1, (4.2)–(4.6), gives exact recurrences for the forward and child errors, and its Remark 4.3 singles out the final rounding; the manuscript is an unrefereed version.
 
 ## Depends on
 
