@@ -13,7 +13,6 @@ The variable here is the real angle $t$; the formula does not require a choice o
 
 ## Proof depends on
 
-- [Self-inversive polynomials](self-inversive.md)
 - [The symmetry across the unit circle](reciprocal-pairs.md)
 
 ## Expansion

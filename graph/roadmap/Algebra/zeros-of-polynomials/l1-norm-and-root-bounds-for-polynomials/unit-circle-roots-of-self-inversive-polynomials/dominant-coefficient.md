@@ -9,8 +9,6 @@ Suppose $|a_{n-\ell}|>\dfrac{n}{2(n-2\ell)}S_\ell$. In the reflected derivative 
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
-- [Cohn’s disk count for the reflected derivative](cohn.md)
-- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md), for the sum of coefficient moduli before excluding a pair of indices.
 
 ## Proof depends on
 
@@ -20,10 +18,6 @@ Suppose $|a_{n-\ell}|>\dfrac{n}{2(n-2\ell)}S_\ell$. In the reflected derivative 
 ## Expansion
 
 Use the paired coefficient moduli in Vieira, (1.12)–(1.16), pp. 2–3, to verify the strict boundary estimate required by Rouché.
-
-## Related results
-
-- [The strict coefficient test on a disk](https://github.com/facebookresearch/atlas-lean/blob/1bf6ca6411a927c0658ea026c8f98b8d620b24b5/graph/roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/coefficient-test.md)
 
 ## Sources
 

@@ -9,7 +9,6 @@ Then at least $n-2\ell$ roots of $P$ lie on the unit circle. This is a lower bou
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
-- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md), for the sum of coefficient moduli before excluding a pair of indices.
 
 ## Proof depends on
 

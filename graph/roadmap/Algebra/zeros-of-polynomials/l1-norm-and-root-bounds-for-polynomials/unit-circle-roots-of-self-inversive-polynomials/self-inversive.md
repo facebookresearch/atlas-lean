@@ -19,10 +19,6 @@ None; this is a definition.
 
 Identify the conjugated reversal with the reversed conjugate coefficient list in Vieira, (1.2)–(1.3), p. 1.
 
-## Related results
-
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md)
-
 ## Sources
 
 - R. S. Vieira, [*On the number of roots of self-inversive polynomials on the complex unit circle*](https://arxiv.org/pdf/1504.00615v2), Ramanujan J. 42 (2017), 363–369; arXiv:1504.00615v2, (1.1)–(1.3), p. 1.

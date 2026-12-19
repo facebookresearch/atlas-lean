@@ -9,8 +9,6 @@ then $P'$ has $n-\ell-1$ zeros in $|z|<1$ and $\ell$ in $|z|>1$, counted with mu
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
-- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md), for the sum of coefficient moduli before excluding a pair of indices.
-- [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on
 
@@ -19,6 +17,7 @@ then $P'$ has $n-\ell-1$ zeros in $|z|<1$ and $\ell$ in $|z|>1$, counted with mu
 - [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 - [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [A nonvanishing derivative excludes a double root](../../taylor-expansion-and-double-roots/not-sq-dvd-of-derivative-eval-ne-zero.md)
+- [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Expansion
 

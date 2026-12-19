@@ -9,8 +9,6 @@ then exactly $n-2\ell$ roots of $P$ lie on $|z|=1$, and all of these roots are s
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
-- [L1 norm as a sum up to the degree](../l1-norm-eq-sum-range.md), for the sum of coefficient moduli before excluding a pair of indices.
-- [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on
 
@@ -23,10 +21,6 @@ then exactly $n-2\ell$ roots of $P$ lie on $|z|=1$, and all of these roots are s
 ## Expansion
 
 Combine the two open-region counts and the derivative exclusion on the boundary in Vieira’s proof of (1.5), p. 3.
-
-## Related results
-
-- [A successful Pellet test counts roots with multiplicity](https://github.com/facebookresearch/atlas-lean/blob/1bf6ca6411a927c0658ea026c8f98b8d620b24b5/graph/roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/pellet-count.md)
 
 ## Sources
 
