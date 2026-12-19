@@ -26,3 +26,4 @@
 - [Mean pedigree inbreeding under Wright–Fisher mating](mean-pedigree-inbreeding-under-random-mating.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
 - [Empirical frequency of an F2 pea trait](empirical-frequency-of-an-f2-pea-trait.md)
+- [Joint genotype distribution in the dihybrid F2](joint-genotype-distribution-in-the-dihybrid-f2.md)
