@@ -7,52 +7,39 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Immerman: FO + transitive closure is NL on ordered structures
-
-Source:
-N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983).
+# First-order logic with transitive closure on ordered graphs: definitions
 -/
 module
 
-public import Batteries.Util.ProofWanted
+public import Mathlib.Logic.Relation
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Classes
+
+/-!
+# First-order logic with transitive closure on ordered graphs: definitions
+
+Finite ordered graphs (`TCOrderedGraph`), their row-major edge relation (`tcEdge`),
+the syntax and semantics of first-order logic with the tuple transitive-closure operator
+(`TCFO`, `tcBase`, `tcEval`, `tcSat`), two example formulas (`tcParamExample`,
+`tcPairExample`), bitstring encodings of graph classes (`tcEncodings`: any bitstring that
+decodes via `bitDecode` to a graph `(n, T) ∈ K` with `T.length = n * n`, including
+non-canonical numeric payloads), and `FO + TC` definability (`tcDefinable`). These are the
+definitions that the statement of `MetaMathlibExt.Complexity.KeyTheorems.FOTC.fo_tc_eq_nl`
+(`CSLibExt.Complexity.KeyTheorems.FOTC`) uses; they keep their full names so declaration links
+resolve.
+
+## References
+
+The tuple transitive-closure operator `TC` is from
+[N. Immerman, *Languages That Capture Complexity Classes* (§3, p. 6)][immerman1987languages].
+The ordered-graph representation with a row-major edge table, the de Bruijn conventions,
+the bitstring encoding `tcEncodings`, and the separate empty-structure Boolean in
+`tcDefinable` are fixed here.
+-/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.FOTC
-
-open Cslib.Complexity.Classes
-open MetaMathlibExt.ComplexityTheory
-
-/-!
-# Immerman: FO + transitive closure is NL on ordered structures
-
-A class `K` of finite ordered graphs is in `NL` (the set of its bitstring encodings is in
-`NL`) iff it is definable in first-order logic with the transitive-closure operator
-(`FO + TC`). Ordered graphs are graphs on the domain `Fin n` with the numeric order as a
-distinguished relation: relation symbol `0` is `<`, symbol `1` is the edge relation.
-`TC φ (xs, ys)` holds when the tuple `ys` is reachable from the tuple `xs` along
-`φ`-steps, where `φ` defines a binary relation on tuples of arity `a = |xs| = |ys|`:
-in the body, de Bruijn variables `0, …, a - 1` are the source-tuple components,
-variables `a, …, 2 * a - 1` are the target-tuple components, and variables
-`≥ 2 * a` are outer variables shifted by `2 * a` (index `j` in the body is outer
-variable `j - 2 * a`). Reachability includes the length-zero path, and
-mismatched endpoint-tuple lengths evaluate to `False`. Tuple closure is
-essential for the `NL` characterization: configurations with `n ^ d` states
-are represented by `d`-tuples, so a binary relation on single domain elements
-(with paths of at most `n` vertices) would give only a restricted unary-arity
-fragment, and the order does not provide an injection of all fixed-length
-tuples back into an `n`-element domain. As with `FO + LFP`, the order
-rigidifies the structures, so no isomorphism-closure hypothesis is needed.
-Encodings are canonical: the edge table has length exactly `n * n`, so
-trailing bits cannot encode extra information invisible to `tcEval`; the
-empty structure (`n = 0`) is handled by a separate Boolean in the
-definability clause.
--/
 
 /-- **Ordered graphs for first-order logic with transitive closure.** An ordered graph is
 encoded as a pair $(n, e)$ of a natural number $n$, the domain size, and a finite list $e$ of
@@ -176,17 +163,5 @@ $(n, T)$ satisfies $\varphi$, and if $n = 0$, then $(n, T) \in K$ exactly when $
 def tcDefinable (K : Set TCOrderedGraph) : Prop :=
   ∃ φ, ∃ emptyIn : Bool, ∀ G : TCOrderedGraph, G.2.length = G.1 * G.1 →
     (G ∈ K ↔ (if h : 0 < G.1 then tcSat G h φ else emptyIn = true))
-
-/-- **Immerman: FO + transitive closure is NL on ordered structures.** For every set $K$ of
-finite ordered graphs, the decision problem of the encodings of $K$ (the bitstrings that decode
-to a member $(n, T)$ of $K$ whose edge table $T$ has length exactly $n^2$) belongs to
-$\mathrm{NL}$ if and only if $K$ is definable in first-order logic with transitive closure.
-
-Source: N.
-Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983). -/
-public theorem_wanted fo_tc_eq_nl :
-    ∀ K : Set TCOrderedGraph,
-      (tcEncodings K ∈ NL ↔ tcDefinable K)
 
 end MetaMathlibExt.Complexity.KeyTheorems.FOTC
