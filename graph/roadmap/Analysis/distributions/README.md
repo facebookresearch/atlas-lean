@@ -6,6 +6,7 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 - [Convolution regularization of distributions](convolution-regularization/README.md)
 - [Schwartz space](schwartz-space/README.md)
 - [Tempered distributions](tempered-distributions/README.md)
+- [Fourier transforms of tempered distributions](fourier-transforms-of-tempered-distributions/README.md)
 - [Sokhotski–Plemelj formula](sokhotski-plemelj-formula/README.md)
 - [Test-function pullbacks](test-function-pullbacks/README.md)
 - [Spaces of test functions](spaces-of-test-functions/README.md)
