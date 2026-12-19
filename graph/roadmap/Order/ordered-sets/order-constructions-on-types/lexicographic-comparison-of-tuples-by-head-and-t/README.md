@@ -1,6 +1,6 @@
 # Lexicographic comparison of tuples by head and tail
 
-Give each fibre of a tuple of length $n+1$ a binary relation. Two tuples formed by prepending heads to tails compare lexicographically exactly when their heads are related, or their heads are equal and their tails compare lexicographically, using index order and the corresponding fibre relations.
+Let $n$ be a natural number. At each of the $n+1$ positions choose a type and a binary relation on its elements. Two tuples formed by prepending heads to tails compare lexicographically exactly when their heads are related, or their heads are equal and their tails compare lexicographically, using index order and the corresponding fibre relations.
 
 ## Idea
 

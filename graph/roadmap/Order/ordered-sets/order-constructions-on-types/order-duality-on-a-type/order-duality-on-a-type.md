@@ -1,6 +1,6 @@
 # Order duality on a type
 
-The order-dual tag has the same carrier as the original type. Its induced weak comparison reverses the arguments of the original weak comparison.
+The order-dual tag has the same carrier as the original type.
 
 ## Sources
 

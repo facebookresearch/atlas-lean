@@ -1,10 +1,10 @@
 # Order duality on a type
 
-The order-dual tag has the same carrier as the original type. Its induced weak comparison reverses the arguments of the original weak comparison.
+The order-dual tag has the same carrier as the original type.
 
 ## Idea
 
-A lower bound in the original order is an upper bound in the dual without changing the element that provides it.
+When the original type has a weak comparison, the induced weak comparison on the dual reverses its arguments. A lower bound in the original order is an upper bound in the dual without changing the element that provides it.
 
 ## Statements
 

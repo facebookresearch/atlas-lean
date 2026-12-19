@@ -1,6 +1,6 @@
 # The order successor at a finite index
 
-At a position below $n+1$, the order successor fixes the final position and otherwise returns the next index.
+Let $n$ be a natural number. For an index $i$ among $0,\ldots,n$, the order successor is $i+1$ when $i<n$, and is $n$ when $i=n$.
 
 ## Sources
 
