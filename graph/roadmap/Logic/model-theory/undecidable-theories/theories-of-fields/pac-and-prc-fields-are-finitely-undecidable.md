@@ -20,10 +20,14 @@ Moreover no PAC field is finitely axiomatizable, even among the PAC fields of th
 ## Proof depends on
 
 - [The theory of graphs is hereditarily undecidable](../theories-of-finite-structures/theory-of-graphs-is-hereditarily-undecidable.md)
+- [A class of fields that uniformly interprets all nonempty graphs has a hereditarily undecidable theory](fields-interpreting-all-graphs-are-hereditarily-undecidable.md)
+- [No PAC field is finitely axiomatizable](no-pac-field-is-finitely-axiomatizable.md)
 
 ## Expansion
 
-For a finite subtheory $\Sigma$ of the theory of a PAC field $K$ and any nonempty graph $\Gamma$, the methods of Cherlin, van den Dries and Macintyre and of Ershov give a PAC field $K_\Gamma \models \Sigma$ in which $\Gamma$ is interpretable, uniformly in $\Gamma$ (Theorem 3.18). Since the theory of graphs is hereditarily undecidable, uniform interpretability of all nonempty graphs in models of $\Sigma$ makes $\Sigma$ undecidable. For formally real PRC fields the construction adapts work of Haran and Jarden (Theorem 4.15). For pseudo-$p$-adically closed fields the method yields only that no bounded such field is finitely axiomatizable (Theorem 5.10).
+- Prove that for every PAC field $K$ and every finite set $\Sigma$ of sentences of the language of rings true in $K$, the class of nonempty graphs is uniformly interpretable in the class of PAC fields satisfying $\Sigma$ (Tyrrell, 2024, proof of Corollary 3.19).
+- Prove that for every PRC field $K$ and every finite set $\Sigma$ of sentences of the language of rings true in $K$, the class of nonempty graphs is uniformly interpretable in the class of PRC fields satisfying $\Sigma$ (Tyrrell, 2024, proof of Corollary 4.16).
+- Prove that a finitely axiomatizable complete theory in a finite language is [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) (used without proof in Tyrrell, 2024, Corollary 4.17).
 
 ## Sources
 
