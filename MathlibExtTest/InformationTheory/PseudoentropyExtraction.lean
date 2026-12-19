@@ -28,11 +28,12 @@ open MathlibExt.InformationTheory.PseudoentropyExtraction Real
 
 namespace PseudoentropyExtractionTest
 
-/-- **Sharp additive loss with two positive errors.** The probability of true is $7/8$ for the
-actual law and $3/4$ for its witness. The latter meets the cap at $k=\log_2(4/3)$ bits. With a
-single seed, identity extraction has error at most $1/4$ for *every* law obeying this cap and
-every binary output test. The true event attains gaps $1/8$ from the witness and $3/8$ from
-uniform, although the actual law itself violates the cap.
+/-- **Sharp additive loss with two positive errors.** Let $p$ be the law on Booleans giving
+probability $7/8$ to true, and let $k=\log_2(4/3)$. Then $p$ has pseudoentropy at least $k$ with
+error $1/8$ against all tests, although $p$ gives true a probability above the cap $2^{-k}=3/4$.
+With a single seed, identity extraction has error at most $1/4$ for *every* law whose atoms are
+at most $2^{-k}$ and every test of the seed and output. For $p$, the identity test's gap from
+uniform is exactly $3/8=1/8+1/4$.
 
 Source: S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012, Problem 7.14(1), p. 278, asks for error addition. The specific

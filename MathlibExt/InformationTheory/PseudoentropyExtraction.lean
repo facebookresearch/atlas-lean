@@ -258,8 +258,7 @@ private lemma complement [Fintype A] (p : Law A) (D : A → Bool) :
 For a nonempty output alphabet, suppose a fixed witness law passes every tagged statistical test
 with error $d$ at a nominal seed law. An independent actual seed law at TV distance $h$ then
 costs at most $d+h$, not $d+2h$, even though the seed is visible on both sides. Truncating a test
-on the seeds where its signed gap is negative uses the full statistical test hypothesis; such
-truncation need not preserve an efficient test class.
+on the seeds where its signed gap is negative uses the full statistical test hypothesis.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 7.14(1), p. 278, asks about uniform hidden seeds only. The finite robustness estimate for
