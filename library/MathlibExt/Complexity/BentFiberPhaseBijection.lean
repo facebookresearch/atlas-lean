@@ -27,11 +27,10 @@ $H(A,B)=2^{-n}\sum_{y:L(y)=A}g(y)\chi_B(y)$ for all $A,B$; $|H(A,B)|=2^{-n}$ for
 exactly when $L$ is bijective; and if $y$ is the only point with label $L(y)$, then
 $H(L(y),B)=2^{-n}g(y)\chi_B(y)$ for every $B$, whatever the other fibres are.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 6.18, p. 165, asks for bentness after permuting the second
-input of the binary inner-product sign and twisting by a sign on that input. The exact
-coefficient at the inverse label, and the converse for an arbitrary frequency labeling, are
-proved here. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Exercise 6.18, p. 165)][odonnell2021boolean]
+asks for bentness after permuting the second input of the binary inner-product sign and
+twisting by a sign on that input. The exact coefficient at the inverse label, and the converse
+for an arbitrary frequency labeling, are proved here. -/
 theorem bent_fiber_phase_bijection {n : ℕ} (L : BoolCube n → Finset (Fin n)) (g : BoolCube n → ℝ)
     (hg : ∀ y, |g y| = 1) :
     let H := fun (A B : Finset (Fin n)) => 𝔼 y,𝔼 x : BoolCube n,
