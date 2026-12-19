@@ -6,7 +6,7 @@ The Lawler–Werner Brownian loop measure and loop soup, conformal invariance an
 - [Conformal invariance and restriction property of the Brownian loop measure](conformal-invariance-and-restriction-of-brownian-loop-measure.md)
 - [Lawler–Schramm–Werner classification of chordal conformal restriction measures](chordal-conformal-restriction-measures.md)
 - [Simple conformal loop ensemble ($\mathrm{CLE}_\kappa$)](conformal-loop-ensemble-definition.md)
-- [Sheffield–Werner construction of $\mathrm{CLE}_\kappa$ from Brownian loop-soup clusters](sheffield-werner-cle-from-brownian-loop-soup.md)
+- [Sheffield–Werner Brownian loop-soup construction of simple CLE](sheffield-werner-loop-soup-cle/README.md)
 - [Dynkin's isomorphism theorem on finite weighted graphs](dynkin-isomorphism-theorem-on-finite-graphs.md)
 - [Eisenbaum's unconditioned isomorphism theorem](eisenbaum-isomorphism-theorem.md)
 - [Generalized second Ray–Knight theorem on finite graphs](generalized-second-ray-knight-isomorphism.md)
