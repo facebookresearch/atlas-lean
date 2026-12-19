@@ -25,7 +25,12 @@ Decompose the Gronemeier / Jayram proof into three modules:
 
 ## Proof depends on
 
-- [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md)
+- [Direct sum theorem for conditional information complexity](direct-sum-theorem-for-conditional-information-complexity.md)
+- [Conditional information cost and conditional information complexity](information-cost-and-conditional-information-complexity.md)
+
+## Background
+
+- [BJKS information-complexity direct-sum lower bound for disjointness](the-bjks-information-complexity-lower-bound-for-disjointness.md)
 
 ## Sources
 

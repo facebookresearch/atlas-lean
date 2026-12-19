@@ -17,6 +17,7 @@ The distance compares square roots of densities. For probability measures with d
 - [The Hellinger distance is nonnegative](hellinger-dist-nonneg.md): basic property
 - [The Hellinger distance from a measure to itself is zero](hellinger-dist-self.md): basic property
 - [The Hellinger distance is symmetric](hellinger-dist-comm.md): basic property: symmetry
+- [The Hellinger distance satisfies the triangle inequality](the-hellinger-distance-satisfies-the-triangle-inequality.md): basic property: the triangle inequality
 - [The Hellinger distance between probability measures is at most one](hellinger-dist-le-one.md): basic property for probability measures
 - [Hellinger is at most the square root of total variation](hellinger-dist-le-sqrt-total-variation-d.md): comparison with total variation (upper bound)
 - [Total variation is at most √2 times Hellinger](total-variation-dist-div-sqrt-two-le-hel.md): comparison with total variation (lower bound)

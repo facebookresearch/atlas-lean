@@ -31,7 +31,7 @@ Decompose the Braverman–Rao characterization into four components:
 
 ## Background
 
-- [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md): Direct-sum information-cost lower bound for set disjointness.
+- [BJKS information-complexity direct-sum lower bound for disjointness](the-bjks-information-complexity-lower-bound-for-disjointness.md): Direct-sum information-cost lower bound for set disjointness.
 
 ## Sources
 
