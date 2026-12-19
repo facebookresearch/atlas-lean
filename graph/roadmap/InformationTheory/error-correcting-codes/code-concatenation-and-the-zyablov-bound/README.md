@@ -4,4 +4,5 @@ Concatenation encodes each outer-code symbol as an entire inner-code block. The 
 
 - [Product distance of concatenated linear codes](concatenation-distance-product.md)
 - [Increasing inverse of the q-ary entropy](q-ary-entropy-inverse.md)
+- [Deterministic construction of Toeplitz codes on the Gilbert–Varshamov bound](toeplitz-seed-search.md)
 - [Zyablov bound for explicit linear codes](zyablov-bound.md)
