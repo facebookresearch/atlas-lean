@@ -22,10 +22,12 @@ Here the essential spectrum omits isolated eigenvalues of finite multiplicity. S
 - [Compactness of products of multiplication and Fourier multipliers](../../../integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): gives compactness of the products used in the perturbation.
 - [Compact Operator eq topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/compact-operator-eq-topological-closure.md): bounded, compactly supported spatial and momentum factors give square-integrable kernels in every dimension. The truncated products converge in operator norm since both original factors vanish at infinity, so their limit is compact.
 - [Multiplication operator on $L^2$](../../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the bounded part acts on all square-integrable functions, and the multiplier error after a cutoff is bounded in operator norm by the supremum of the removed tail.
+- [Decay and square integrability of the free resolvent symbol](decay-and-square-integrability-of-the-free-resolvent-symbol.md)
 
 ## Expansion
 
-Attach the passage from relative compactness to relative bound zero (Lemma 6.22, p. 173), the perturbation theorem (Theorem 6.4, p. 159) and stability of the essential spectrum (Theorem 6.19, pp. 171–172).
+
+The free resolvent symbol supplies the boundedness and tail decay needed for the bounded part of the potential, and the square integrability needed for the $L^2$ part in dimensions at most three. The remaining steps are the passage from relative compactness to relative bound zero (Lemma 6.22, p. 173), the Kato–Rellich theorem for self-adjointness, lower boundedness, and preservation of the core (Theorem 6.4, p. 159), and stability of the essential spectrum (Theorem 6.19, pp. 171–172).
 
 ## Sources
 

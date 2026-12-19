@@ -5,3 +5,4 @@ These pages give a low-dimensional supremum estimate on the free operator domain
 - [Supremum estimate on the low-dimensional Laplacian domain](supremum-estimate-on-the-low-dimensional-laplacian-domain.md)
 - [Decaying and square-integrable potential terms](decaying-and-square-integrable-potential-terms.md)
 - [Bounded spatial cutoffs of the perturbed resolvent](bounded-spatial-cutoffs-of-the-perturbed-resolvent.md)
+- [Decay and square integrability of the free resolvent symbol](decay-and-square-integrability-of-the-free-resolvent-symbol.md)
