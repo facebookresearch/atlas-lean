@@ -29,7 +29,7 @@ namespace InformationTheory.RandomWeakExtractor
 /-- **Ordinary extraction against every output event.** The table has $N$ rows and $D$ seeds.
 For any source probabilities $p_x$ bounded by $1/K$ and any subset of the $M$ outputs,
 its probability under an independent uniform seed exceeds the uniform event probability by
-at most $ε$. Testing complements gives the other sign. Used with positive $K,D,M$.
+at most $ε$. Used with positive $K,D,M$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.3, Definition 6.13, p. 176, defines closeness of the output alone for all min-entropy
@@ -120,13 +120,14 @@ public theorem abs_error {N K D M : ℕ} (hd : 0 < D) (hm : 0 < M) {E : Fin N ×
   have hl : A Tᶜ ≤ Tᶜ.card / M + ε := hE p hp hs hc Tᶜ
   rw [abs_le]; constructor <;> linarith
 
-/-- **Support obstruction for ordinary extraction.** For any $K$-point support among $N$
-inputs, a table with $D>0$ seeds hits at most $KD$ outputs. If it handles all capped sources,
-then $1≤KD/M+ε$ for $M>0$. This elementary obstruction need not match the random-table loss.
+-- The proof tests the image of a `K`-point support, which has at most `K * D` outputs.
+/-- **Support obstruction for ordinary extraction.** For $1≤K≤N$, $D>0$ and $M>0$, a table
+with $N$ rows, $D$ seeds and $M$ outputs that extracts with error $ε$ from every source
+capped at $1/K$ satisfies $1≤KD/M+ε$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.3, Definition 6.13 and Theorem 6.14, p. 176, concern the seed and output lengths. This
-finite necessary condition tests the image of a flat support. -/
+finite necessary condition is derived here. -/
 public theorem support_bound {N K D M : ℕ} (hk : 0 < K) (hN : K ≤ N) (hd : 0 < D)
     (hm : 0 < M) {E : Fin N × Fin D → Fin M} {ε : ℝ} (hE : Extracts E K ε) :
     1 ≤ K * (D : ℝ) / M + ε := by
