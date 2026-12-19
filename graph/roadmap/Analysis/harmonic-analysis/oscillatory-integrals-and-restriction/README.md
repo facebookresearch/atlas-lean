@@ -20,6 +20,10 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
 - [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+- [Comparison of determinant-weighted and ordinary Gaussian mixture mass](determinant-weighted-gaussian-mass-comparison.md)
+- [Moment polynomial for the determinant-weighted Gaussian variance](determinant-weighted-gaussian-variance-moment-polynomial.md)
+- [Frozen-matrix formula for the Gaussian variance moment polynomial](frozen-matrix-gaussian-variance-moment-identity.md)
+- [Nonnegativity of the centered perturbed Gaussian variance polynomial](centered-perturbed-gaussian-variance-nonnegativity.md)
 
 ## Sources
 

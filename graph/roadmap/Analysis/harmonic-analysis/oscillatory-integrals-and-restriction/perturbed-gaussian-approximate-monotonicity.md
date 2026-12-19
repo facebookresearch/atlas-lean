@@ -28,6 +28,16 @@ The integrals use Lebesgue measure. Zero measures and empty $\Omega_j$ are permi
 
 - [Perturbed Gaussian mixtures](perturbed-gaussian-mixtures.md)
 
+## Proof depends on
+
+- [Comparison of determinant-weighted and ordinary Gaussian mixture mass](determinant-weighted-gaussian-mass-comparison.md)
+- [Moment polynomial for the determinant-weighted Gaussian variance](determinant-weighted-gaussian-variance-moment-polynomial.md)
+- [Nonnegativity of the centered perturbed Gaussian variance polynomial](centered-perturbed-gaussian-variance-nonnegativity.md)
+
+## Expansion
+
+The determinant weight changes the Gaussian mixture mass by a relative $O(\varepsilon)$ and makes the weighted variance a polynomial in finitely many moments. The frozen-matrix formula and a common velocity shift give the sign of this polynomial under the strict gaps. The remaining step is the differential identity for the weighted mass, including its extension from integer multiplicities to positive real exponents in (35) by Appendix Lemma 8.2.
+
 ## Sources
 
 - J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya conjectures*, Acta Math. **196** (2006), 261–302, Section 4, proposition on approximate monotonicity, strict positive-definite gap hypothesis and $O(\varepsilon)$ convention. [DOI: 10.1007/s11511-006-0006-4](https://doi.org/10.1007/s11511-006-0006-4).
