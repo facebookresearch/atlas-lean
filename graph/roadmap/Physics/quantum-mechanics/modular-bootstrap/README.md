@@ -29,3 +29,5 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Attainment by the explicit detuned Fourier-odd functional](attainment-by-detuned-functional.md)
 - [The large-charge primary-gap bound for admissible theories](primary-gap-bound-for-theories.md)
 - [Rigidity of the limiting zero law for slope-attaining functionals](rigidity-of-the-zero-law.md)
+- [Weighted mass bound on the strip edges](cardy-strip-edge-bound.md)
+- [Real-axis slit-strip bound with explicit tip dependence](real-axis-slit-strip-bound.md)
