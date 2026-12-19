@@ -37,4 +37,4 @@ Attach the Euclidean $L^1\cap L^2$ agreement in arbitrary dimension and almost-e
 
 ## Related topics
 
-- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../harmonic-analysis/fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md)
+- [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../harmonic-analysis/fourier-transform/agreement-with-the-angular-fourier-integral.md)
