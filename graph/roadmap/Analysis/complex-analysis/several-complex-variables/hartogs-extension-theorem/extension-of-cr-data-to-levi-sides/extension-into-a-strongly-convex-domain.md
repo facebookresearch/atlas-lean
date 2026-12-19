@@ -16,10 +16,12 @@ Let $D\subseteq\mathbb C^n$ be a bounded strongly convex domain with smooth boun
 - [One-sided Lewy extension of smooth CR data](one-sided-extension-by-levi-sign.md): strong convexity gives a positive definite Levi form on the complex tangent, which has positive dimension. Extend to the inside near each boundary point.
 - [Uniqueness from a relatively open patch of a smooth boundary](uniqueness-from-an-open-boundary-patch.md): the local one-sided extensions with the same trace agree on suitable overlapping collars.
 - [Hartogs extension theorem](../hartogs-extension.md): after forming an extension away from a compact interior set with connected complement, fill the hole in complex dimension at least two.
+- [Smooth CR data extend to an inner neighborhood of the boundary](smooth-cr-extension-to-an-inner-boundary-neighborhood.md): obtain a continuous extension on a neighborhood of the whole boundary before filling the interior hole.
 
 ## Expansion
 
-Attach the compatible collar construction and the choice of a strongly convex interior compact set requested in Exercise 3.4.1 for the proof of Corollary 3.4.2, p. 128.
+
+The inner-boundary-neighborhood lemma supplies an extension on $\overline D\setminus K$ for a compact set $K\subset D$. Carry out Lebl's Exercise 3.4.1 (§3.4, p. 128): choose a strongly convex compact core $K'$ with $K\subseteq K'\subset D$ and verify that $D\setminus K'$ is connected for the linked Hartogs theorem.
 
 ## Sources
 
