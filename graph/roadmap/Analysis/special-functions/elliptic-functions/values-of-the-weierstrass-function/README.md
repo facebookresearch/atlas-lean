@@ -10,3 +10,4 @@
 - [When two values of $\wp$ agree](weierstrass-p-eq-weierstrass-p-iff.md)
 - [The zeros of $\wp'$ off the lattice](deriv-weierstrass-p-eq-zero-iff.md)
 - [Elliptic lattice sums and normalization](elliptic-lattice-sums-and-normalization/README.md)
+- [Square roots of half-period quotients](square-roots-of-half-period-quotients/README.md)

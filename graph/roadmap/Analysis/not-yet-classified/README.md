@@ -422,3 +422,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Global Univalence](global-univalence/README.md)
 - [Hopf Bifurcation Fin Three](hopf-bifurcation-fin-three/README.md)
 - [Ornstein Uhlenbeck Uniqueness](ornstein-uhlenbeck-uniqueness/README.md)
+- [The safe backward image of a backup-invariant set is invariant under the backup law](safe-backward-image-backup-invariant.md)

@@ -28,4 +28,4 @@ Attach the Sobolev-capacity outer-measure theorem (§4.1, Theorem 4.4) and the a
 
 ## Related topics
 
-- [Egorov's theorem on the real line under integrable domination](../../../MeasureTheory/integration/egorov-s-theorem/exists-measure-lt-tendsto-uniformly-on-c.md): this Lebesgue-measure version on the line neither gives a Sobolev-capacity bound nor selects a subsequence from a Sobolev Cauchy sequence.
+- [Egorov's theorem on the real line under integrable domination](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/egorov-s-theorem/exists-measure-lt-tendsto-uniformly-on-c.md): this Lebesgue-measure version on the line neither gives a Sobolev-capacity bound nor selects a subsequence from a Sobolev Cauchy sequence.

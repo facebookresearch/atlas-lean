@@ -23,12 +23,12 @@ The right side uses the periodic extension when the interval crosses an endpoint
 - [Good kernel family on the circle](good-kernel-family-on-the-circle.md)
 - [Indicator function of a set](../../../../../Algebra/algebraic-identities/indicator-one.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): restricting the convolution integral to the support of the kernel and setting $s=x-t$ gives the displayed interval.
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): restricting the convolution integral to the support of the kernel and setting $s=x-t$ gives the displayed interval.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): at a continuity point, subtracting $f(x)$ bounds the absolute error by the maximum allowed oscillation on the shrinking interval.
 
 ## Sources
