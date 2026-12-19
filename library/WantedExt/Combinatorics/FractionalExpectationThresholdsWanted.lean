@@ -69,10 +69,9 @@ $$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell(\mathcal F),$$
 where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
 logarithm.
 
-Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
-expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1, Theorem 1.1,
-p. 1. The source states the bound for every increasing family; this statement uses the restriction
-$\ell(\mathcal F)\ge 2$. -/
+Source: [K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
+expectation-thresholds* (§1, Theorem 1.1, p. 1)][frankston2019thresholds]. The source states the
+bound for every increasing family; this statement uses the restriction $\ell(\mathcal F)\ge 2$. -/
 public theorem_wanted theorem_1_1 : ∃ C : ℝ, ∀ (X : Type u) [Fintype X] (𝓕 : Set (Set X)),
     IsUpperSet 𝓕 → 2 ≤ l 𝓕 → (p_c 𝓕 : ℝ) ≤ C * q_f 𝓕 * Real.log (l 𝓕)
 
