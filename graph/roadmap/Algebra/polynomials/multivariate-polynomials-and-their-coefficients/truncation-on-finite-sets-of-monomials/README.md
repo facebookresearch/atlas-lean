@@ -1,24 +1,23 @@
 # Truncating multivariate power series on finite sets of monomials
 
-To compute selected coefficients of a formal series, retain only the corresponding monomials in a polynomial. Any finite selection works for this operation. For a coefficient of a product, the two selections below are closed under taking divisors and both contain the monomial being read.
+Let $R$ be a commutative semiring with identity, $I$ any set of variables and $S$ a finite set of finitely supported exponent vectors $\alpha:I\to\mathbb N$, with no closure condition. The truncation $T_S$ is the $R$-linear map from formal power series over $R$ in these variables to polynomials that keeps the coefficients at the exponents in $S$: $T_S(f)=\sum_{\alpha\in S} f_\alpha X^\alpha$, where $f_\alpha$ is the coefficient of $X^\alpha$ in $f$.
 
-## Selecting coefficients
+## Idea
 
-- [Keeping finitely many monomials of a formal series](keep-a-finite-set-of-monomials.md)
+To compute selected coefficients of a formal series, it is enough to keep the corresponding monomials in a polynomial. Any finite selection works for this operation, and truncation behaves well under nesting and under a change of coefficients. To read a coefficient of a product or a power from truncations, the selections must be lower sets, closed under taking divisors, and contain the monomial being read.
+
+## Statements
+
+- [Keeping finitely many monomials of a formal series](keep-a-finite-set-of-monomials.md): the definition.
 - [Which polynomials survive a truncation unchanged?](a-polynomial-fixed-by-truncation.md)
 - [Truncating to a smaller set after a larger one](nested-truncations.md)
 - [Truncation commutes with changing coefficients](changing-the-coefficient-semiring.md)
-
-## Products and powers
-
 - [A product coefficient from two finite lower sets](a-product-coefficient-from-two-truncations.md)
 - [A power computed with a final truncation](powers-after-truncation.md)
 
 ## Related results
 
 - [Bij On aeval X add C of is Lower Set](../bij-on-aeval-x-add-c-of-is-lower-set.md)
-- [Truncating a first partial derivative](https://github.com/facebookresearch/atlas-lean/blob/c0e08ebc9eaa96bfb19756a043b127e3903606ae/graph/roadmap/RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/truncation-before-differentiation.md)
-- [Projection onto a single weighted component](https://github.com/facebookresearch/atlas-lean/blob/ad7b1349f1cf9a52bd2739639f820dfbba3fa49a/graph/roadmap/Algebra/polynomials/multivariate-polynomials-and-their-coefficients/weighted-homogeneous-components/component-projection.md)
 
 ## Sources
 
