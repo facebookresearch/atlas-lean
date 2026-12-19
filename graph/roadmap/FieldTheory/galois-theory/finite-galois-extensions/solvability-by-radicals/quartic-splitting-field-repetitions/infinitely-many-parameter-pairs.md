@@ -27,10 +27,13 @@ is infinite. The coefficient pairs vary, not the field $M$ or the splitting fiel
 
 - In the quadratic case of the Tschirnhausen transformation, Theorem 3.3(i) and (3.3) replace each root $T$ by $x+yT+zT^2$, where $x,y,z\in M$, $z\ne0$ and $p=2y/z$, producing coefficients $(a',b')$ as rational functions of $p$ (v3, pp. 12–13, 16).
 - The denominator and discriminant calculation before Corollary 3.5 excludes only the roots of a nonzero polynomial in $p$ ([A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)), leaving infinitely many $p\in M$ for which the transformed polynomial is separable and has the original splitting field (v3, p. 13).
+- [Quadratic coefficient formulas for the Hoshi–Miyake quartic](quadratic-coefficient-formulas.md)
+- [Finite exceptional set for the Hoshi–Miyake quadratic transform](quadratic-transform-exceptional-parameters.md)
 
 ## Expansion
 
-Keep the initial quartic fixed and track the parameter $p$ through the transformation, distinguishing the finite set of excluded inputs from the finite fibers over output pairs.
+
+The quadratic coefficient formulas give the output pair for a parameter $p$, and the discriminant calculation excludes only finitely many inputs. It remains to show that a fixed output pair $(a',b')$ can come from only finitely many admissible inputs, so that infinitely many inputs yield infinitely many distinct pairs.
 
 ## Related results
 
