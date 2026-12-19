@@ -25,3 +25,5 @@ C-finite, P-recursive and MC-finite sequences, Binet formulas, Skolemâ€“Mahlerâ€
 - [A universal Skolem set containing a progression gives decidability](universal-skolem-set-containing-a-progression.md)
 - [A sparse universal Skolem set](sparse-universal-skolem-set.md)
 - [A Skolem set of positive lower density for nondegenerate simple recurrences](positive-lower-density-skolem-set-for-simple-recurrences.md)
+- [Growth of the predecessor term in the sparse Skolem construction](sparse-skolem-predecessor-growth.md)
+- [Effective zero descent for the sparse Skolem set](sparse-skolem-effective-zero-descent.md)

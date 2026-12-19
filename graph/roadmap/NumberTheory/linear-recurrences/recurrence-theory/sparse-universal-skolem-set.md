@@ -10,10 +10,12 @@ Set $s_0=1$. For integers $n\ge1$ define $f(n)=\lfloor\sqrt{\log n}\rfloor$ and 
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [Effective zero descent for the sparse Skolem set](sparse-skolem-effective-zero-descent.md)
 
 ## Expansion
 
-Show $f(n)<n$ so the recursion is well-founded, and bound the counting function by the factorial estimate. Since $s_n\ge n!\ge2^{n-1}$ for $n\ge1$, the number of elements at most $N$ is $O(1+\log N)$, which implies density zero. For universality, isolate the effective zero test on precisely this sparse set as proved in the cited LICS paper; sparsity or the factorial bound alone does not yield decidability on the set.
+
+For density, use $s_n\ge n!\ge 2^{n-1}$ for $n\ge 1$: at most $O(1+\log N)$ elements of the set are at most $N$. For universality, the [predecessor growth bound](sparse-skolem-predecessor-growth.md) controls $s_{f(n)}$. For an integer sequence whose least-order linear recurrence has order $k\ge 1$, integer coefficients, and a nonzero last coefficient, [effective zero descent](sparse-skolem-effective-zero-descent.md) reduces the search to indices below a computable threshold by repeatedly replacing $n$ with $f(n)<n$ (Section III-B, proofs of Proposition 6 and Theorem 3). The remaining steps are to state the factorial-shift congruence with its hypotheses, supply the prime-product estimate used to force a zero, and account for recurrences outside the descent lemma's hypothesis.
 
 ## Sources
 
