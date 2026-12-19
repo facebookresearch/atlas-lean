@@ -28,6 +28,7 @@ A complete specification of $f$ is *small* if no complete specification of $f$ h
 
 - [The best local action of a specification](../abstract-separation-logic/best-local-action.md)
 - [Soundness of consequence between specifications](soundness-of-consequence-between-specifications.md)
+- [The best local function of a specification satisfies exactly its semantic consequences](best-local-function-satisfies-exactly-the-consequences.md)
 
 ## Expansion
 

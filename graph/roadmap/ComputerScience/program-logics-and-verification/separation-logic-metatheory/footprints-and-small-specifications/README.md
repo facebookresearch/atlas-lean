@@ -4,6 +4,7 @@ Complete specifications of local functions, footprints as the states a complete 
 
 - [Soundness of consequence between specifications](soundness-of-consequence-between-specifications.md)
 - [Complete specifications of local functions](complete-specifications.md)
+- [The best local function of a specification satisfies exactly its semantic consequences](best-local-function-satisfies-exactly-the-consequences.md)
 - [Footprints of local functions](footprints-of-local-functions.md)
 - [Subtraction of a substate in a separation algebra](subtraction-in-separation-algebras.md)
 - [Footprints are exactly the essential states of complete specifications](essentiality-of-footprints.md)
