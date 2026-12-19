@@ -2,9 +2,10 @@
 
 Uniform structures and uniform continuity, Cauchy filters, completeness and Hausdorff completion, total boundedness, uniform, locally uniform and compact convergence, equicontinuity and the Arzelà–Ascoli theorem; uniform groups and rings are under Topological groups and Topological rings, fields and algebras.
 
+- [Uniformity from a generalized distance](uniformity-from-a-generalized-distance/README.md)
+- [Uniformity from a compact R1 topology](uniformity-from-a-compact-r1-topology/README.md)
 - [Abstract completions of uniform spaces](abstract-completions-of-uniform-spaces/README.md)
 - [Arzelà–Ascoli for bounded continuous functions](arzel-ascoli-for-bounded-continuous-functions/README.md)
-- [Compact-open convergence as uniform convergence](compact-open-convergence-as-uniform-convergence/README.md)
 - [Complete subsets of separated uniform spaces are closed](complete-subsets-of-separated-uniform-spaces-are/README.md)
 - [Dini's uniform convergence theorem](dini-s-uniform-convergence-theorem/README.md)
 - [Discrete uniformity](discrete-uniformity/README.md)
@@ -18,7 +19,6 @@ Uniform structures and uniform continuity, Cauchy filters, completeness and Haus
 - [The epsilon–delta test for equicontinuity](the-epsilon-delta-test-for-equicontinuity/README.md)
 - [The uniform Lebesgue number lemma](the-uniform-lebesgue-number-lemma/README.md)
 - [Uniform continuity into a product](uniform-continuity-into-a-product/README.md)
-- [Uniform convergence on a subset](uniform-convergence-on-a-subset/README.md)
 - [Uniform equivalences](uniform-equivalences/README.md)
 - [Complete uniform space](complete-space.md)
 - [Uniform limits of continuous functions are continuous](uniform-limit-theorem.md)
