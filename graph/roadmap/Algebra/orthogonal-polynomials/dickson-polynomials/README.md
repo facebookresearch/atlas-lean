@@ -49,6 +49,9 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [A finite field as two inverse-pair images](finite-field-inverse-pair-images.md)
 - [The power map on roots of unity in finite characteristic](power-map-on-roots-of-unity.md)
 - [The Dickson image of an inverse-pair set](dickson-image-of-inverse-pair-set.md)
+- [First-kind Dickson product over paired nonsquares](first-kind-product-paired-nonsquares.md)
+- [Second-kind Dickson product over paired squares](second-kind-product-paired-squares.md)
+- [Halving rescales paired quadratic-character conditions](halving-paired-character-sets.md)
 
 ## Sources
 
