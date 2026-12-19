@@ -368,7 +368,7 @@ private lemma powerEq {x z : ℚ} (hx : 0 < x) (hz : 0 < z) {m n : ℕ} (hn : 0 
   · intro e; have h' : (z : ℝ) ^ n = (x : ℝ) ^ m := by exact_mod_cast e
     exact (pow_left_inj₀ z0.le (Real.rpow_nonneg x0.le _) hn.ne').mp (h'.trans eq.symm)
 
-private lemma rationalBase {x z : ℚ} (hx : 1 < x) (hz : 0 < z) {m n : ℕ} (_hn : 0 < n)
+private lemma rationalBase {x z : ℚ} (hx : 1 < x) (hz : 0 < z) {m n : ℕ}
     (c : n.Coprime m) (e : z ^ n = x ^ m) : ∃ b : ℚ, 1 < b ∧ b ^ n = x ∧ b ^ m = z := by
   let A := Nat.gcdA n m; let B := Nat.gcdB n m
   have bez : (n : ℤ) * A + (m : ℤ) * B = 1 :=
@@ -461,7 +461,7 @@ private lemma allPoints {T : ℕ} {w : ℚ × ℚ × ℚ} (h : cond T w) : w ∈
   have e : z ^ n = x ^ m := by
     apply (powerEq (zero_lt_one.trans hx) zx hn).mp
     convert he using 2; rw [fyr]; simp [frac]
-  obtain ⟨b, hb, bx, bz⟩ := rationalBase hx zx hn c.symm e; let u := b.num.natAbs
+  obtain ⟨b, hb, bx, bz⟩ := rationalBase hx zx c.symm e; let u := b.num.natAbs
   let v := b.den; have z0 : 0 < v := b.pos
   have bfr : b = frac u v := canonical (zero_lt_one.trans hb)
   have co : u.Coprime v := b.reduced; have lt : v < u := (oneFrac z0).mp (bfr ▸ hb)
@@ -782,8 +782,9 @@ satisfying $1<x\le2$, $1<y<2$, $z=x^y$ and $\max(H(x),H(y),H(z))\le T$. Write $y
 lowest terms. On the plane curve $z^n=x^m$, the points in this count are precisely
 $$x=(u/v)^n,\qquad z=(u/v)^m,\qquad 1\le v<u,\quad \gcd(u,v)=1,\quad u^n\le2v^n,\quad u^m\le T.$$
 Summing over $n<m<2n$ with $\gcd(m,n)=1$ counts every point once. For
-$K_j=3(1-2^{-1/j})/\pi^2$, as $T\to\infty$,
-$$N(T)=K_2T^{2/3}+K_3T^{1/2}+(K_3+K_4)T^{2/5}+O\big(T^{1/3}(\log T)^2\big).$$
+$K_j=3(1-2^{-1/j})/\pi^2$ and every real $T\ge32$,
+$$\Big|N(T)-\big(K_2T^{2/3}+K_3T^{1/2}+(K_3+K_4)T^{2/5}\big)\Big|\le 54\,T^{1/3}(\log T)^2,$$
+so $N(T)=K_2T^{2/3}+K_3T^{1/2}+(K_3+K_4)T^{2/5}+O\big(T^{1/3}(\log T)^2\big)$ as $T\to\infty$.
 The four slices responsible for these terms have exponents $3/2,4/3,5/3,5/4$. At $T=10^6$
 the exact count is $981$: those slices contribute $891,61,14,11$, and the slices $6/5,7/4$
 contribute $3,1$.
