@@ -30,7 +30,7 @@ open Finset
 /-- **Convolution identity for sequences in $H(p)$.** Let $p \ge 2$ be a natural number and let
 $\mathcal{H} : \mathbb{Z} \to \mathbb{Z}$ be a sequence in $H(p)$, that is,
 $\mathcal{H}(t) = \mathcal{H}(t-1) + \mathcal{H}(t-p) - \mathcal{H}(t-2p-1)$ for every integer
-$t$. Then for all natural numbers $m \ge 1$ and $n \ge 1$,
+$t$. Then for all natural numbers $m \ge 1$ and $n \in \mathbb{N}$,
 $$
 \mathcal{H}(m+n) = \mathcal{H}(m)A_p(n+1) + \sum_{i=1}^{p-1} \mathcal{H}(m-i)B_p(n-p+i+1) -
 \sum_{i=0}^{p} \mathcal{H}(m-p-i)A_p(n-p+i),
@@ -41,17 +41,17 @@ and for $t = -p+1$ and $B_p(t) = 0$ for the other $-p \le t \le 0$.
 
 Source: "On Generalized Leonardo `p`-Numbers", Journal
 of Integer Sequences 27 (2024), Article 24.4.6,
-Corollary 11. -/
+Corollary 11.
+The source assumes $n \ge 1$; the case $n = 0$ is derived here. -/
 theorem h_add_eq (p : ℕ) (hp : 2 ≤ p) (H : ℤ → ℤ)
     (hH : ∀ n : ℤ, H n = H (n - 1) + H (n - p) - H (n - 2 * p - 1))
-    (m n : ℕ) (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    (m n : ℕ) (hm : 1 ≤ m) :
     H ((m : ℤ) + n) =
       H (m : ℤ) * seqAZ p ((n : ℤ) + 1) +
         ∑ i ∈ Finset.Icc 1 (p - 1), H ((m : ℤ) - i) *
           seqBZ p ((n : ℤ) - p + i + 1) -
         ∑ i ∈ Finset.range (p + 1), H ((m : ℤ) - p - i) *
           seqAZ p ((n : ℤ) - p + i) := by
-  have _ := hn
   let z : Fin (2 * p + 1) := ⟨0, by omega⟩
   let f (i : ℕ) : ℤ := H ((m : ℤ) - i) *
     (if i = 0 then seqAZ p ((n : ℤ) + 1)

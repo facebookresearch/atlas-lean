@@ -350,7 +350,7 @@ private theorem exists_orderTwo_of_isPerfectCover_of_card_le_three {G : Type*}
     have hxI := Finset.mem_filter.mp hx
     have hyJ := Finset.mem_filter.mp hy'
     have hpair : x ∈ oddCombinations A ∩ oddCombinations B := ⟨hxI.2, hyJ.2⟩
-    rw [(oddCombinations_inter_of_isPerfectCover hG hS).1 A B hA hB hAB,
+    rw [(oddCombinations_inter_of_isPerfectCover hS).1 A B hA hB hAB,
       Set.mem_singleton_iff] at hpair
     have ho := (hQ x).1 hxI.1
     simp [hpair] at ho

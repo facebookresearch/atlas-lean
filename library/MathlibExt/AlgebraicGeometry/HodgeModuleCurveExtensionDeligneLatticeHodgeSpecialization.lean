@@ -12,8 +12,9 @@ public import MathlibExt.AlgebraicGeometry.HodgeModuleCurveExtensionConstantCoef
 /-!
 # Specialization of the completed Hodge lattice
 
-For a finite-dimensional rational polarized period variation of weight `w` with
-`0 < b` and `(T - 1)^b = 0` for the rational deck operator `T`, assume that its
+For a finite-dimensional rational polarized period variation of weight `w` and `b : ℕ`
+(without needing separate positivity or unipotence hypotheses once `E` is supplied), assume that
+its
 untwisted period filtration extends holomorphically to the disk in the fixed
 coordinates. In each left filtration degree `p`, the constant coefficients of
 the completed Hodge lattice form exactly the extended fiber in degree `-p` at
@@ -57,22 +58,19 @@ private theorem constantCoefficient_taylor {V : ModuleCat.{0} ℚ}
 /-- **Specialization of the completed Hodge lattice.**
 
 Let `H` be a polarized period variation of weight `w` on the complexification of a
-finite-dimensional rational space, with `0 < b` and `(T - 1)^b = 0` for its rational deck
-operator `T`. Let `E` be a given holomorphic extension of the untwisted period filtration
-to the unit disk. For each integer left filtration degree `p`, the constant coefficients
-of the completed Hodge lattice in degree `p` form exactly the fiber of `E` at zero in Hodge
-degree `-p`. The extension `E` is a hypothesis; this theorem does not prove its existence. -/
+finite-dimensional rational space, let `b : ℕ`, and let `E` be a given holomorphic extension of
+the untwisted period filtration to the unit disk (no separate positivity or unipotence hypothesis
+on `b` or the deck operator is needed once `E` is given). For each integer left filtration degree
+`p`, the constant coefficients of the completed Hodge lattice in degree `p` form exactly the fiber
+of `E` at zero in Hodge degree `-p`. The extension `E` is a hypothesis; this theorem does not
+prove its existence. -/
 public theorem deligne_lattice_hodge_specialization
     (V : ModuleCat.{0} ℚ)
     (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
-    (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
-    (hT : (H.rationalDeck.toLinearMap - 1) ^ b = 0)
+    (H : PolarizedPeriodVariation C e w) (b : ℕ)
     (E : PeriodExtension C e H b) (p : ℤ) :
     ((hodgeLattice C e H b E p).restrictScalars ℂ).map (constantCoefficient C e) = E.F 0 (-p) := by
-  -- Unipotence identifies the model; the fiber calculation only needs the given extension.
-  have _ := hb
-  have _ := hT
   apply le_antisymm
   · rintro _ ⟨v, hv, rfl⟩
     change v ∈ hodgeLattice C e H b E p at hv

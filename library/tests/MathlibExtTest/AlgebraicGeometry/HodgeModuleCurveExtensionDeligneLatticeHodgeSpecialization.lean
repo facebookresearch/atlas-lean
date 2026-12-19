@@ -71,7 +71,6 @@ example {V : ModuleCat.{0} ℚ} (C : RationalComplexification V)
 -- A client using degree one gets the decreasing filtration step at index minus one.
 example (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V] (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
-    (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)
-    (hT : (H.rationalDeck.toLinearMap - 1) ^ b = 0) (E : PeriodExtension C e H b) :
+    (H : PolarizedPeriodVariation C e w) (b : ℕ) (E : PeriodExtension C e H b) :
     ((hodgeLattice C e H b E 1).restrictScalars ℂ).map (constantCoefficient C e) = E.F 0 (-1) :=
-  deligne_lattice_hodge_specialization V C r e w H b hb hT E 1
+  deligne_lattice_hodge_specialization V C r e w H b E 1
