@@ -6,6 +6,7 @@ precise than the type of $v$ cannot fail on a value related to $v$. The proof is
 
 ## Depends on
 
+- [The cast calculus and cast insertion](cast-calculus-and-cast-insertion.md)
 - [Precision of gradual types and terms](precision-of-gradual-types-and-terms.md)
 
 ## Sources
