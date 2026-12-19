@@ -1,0 +1,17 @@
+# Kleisli Base Change
+
+- [Kleisli Functor](kleisli-functor.md)
+- [Kleisli Functor obj of](kleisli-functor-obj-of.md)
+- [Kleisli Functor map of](kleisli-functor-map-of.md)
+- [Inverse compatibility](inverse-compatibility.md)
+- [Kleisli Nat Trans](kleisli-nat-trans.md)
+- [Kleisli Nat Trans app of](kleisli-nat-trans-app-of.md)
+- [Kleisli Nat Trans id](kleisli-nat-trans-id.md)
+- [Kleisli Nat Trans comp](kleisli-nat-trans-comp.md)
+- [Kleisli Nat Iso](kleisli-nat-iso.md)
+- [Kleisli Functor Id Iso](kleisli-functor-id-iso.md)
+- [Kleisli Functor Comp Iso](kleisli-functor-comp-iso.md)
+- [To Kleisli Iso](to-kleisli-iso.md)
+- [Kleisli Functor map to Kleisli](kleisli-functor-map-to-kleisli.md)
+- [From Kleisli Iso](from-kleisli-iso.md)
+- [Kleisli Nat Trans hcomp](kleisli-nat-trans-hcomp.md)
