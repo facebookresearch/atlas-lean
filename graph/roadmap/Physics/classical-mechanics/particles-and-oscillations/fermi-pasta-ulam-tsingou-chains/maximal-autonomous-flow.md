@@ -13,11 +13,11 @@ the map $(t,x)\mapsto\Phi_t(x)$ is jointly $C^k$. For each $t\in\mathbb R$ the t
 - [Maximal MFlow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow.md)
 - [Maximal MFlow Domain](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-domain.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Extensions and maximal solutions of an ordinary differential equation](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/extensions-and-maximal-solutions.md)
+- [Extensions and maximal solutions of an ordinary differential equation](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/extensions-and-maximal-solutions.md)
 
 ## Proof depends on
 
-- [Picard–Lindelöf theorem with an explicit existence interval](../../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md)
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md)
 - [Is MIntegral Curve On maximal MIntegral Curve](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/is-mintegral-curve-on-maximal-mintegral.md)
 - [Convex maximal MIntegral Curve Domain](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/convex-maximal-mintegral-curve-domain.md)
 - [The flow domain is open](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/is-open-maximal-mflow-domain.md)
