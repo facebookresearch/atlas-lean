@@ -1,6 +1,6 @@
 # Reconstruction from ordinal quotient and remainder
 
-For any ordinals $a$ and $b$, multiplying $b$ on the right by the ordinal quotient $a/b$ and then adding the remainder $a\bmod b$ yields $a$. The identity includes division by zero: the remainder then equals $a$.
+For ordinals $a$ and $b\ne 0$, the quotient $a/b$ is the largest ordinal $q$ with $bq\le a$. The remainder $a\bmod b$ is the ordinal difference $a-b(a/b)$: it is the unique tail left after the initial segment of order type $b(a/b)$. Thus $b(a/b)+(a\bmod b)=a$. For $b=0$ the quotient is zero by convention and the remainder is $a$, so the same identity holds.
 
 ## Sources
 

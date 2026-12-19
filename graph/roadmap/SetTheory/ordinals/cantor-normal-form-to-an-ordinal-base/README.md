@@ -9,3 +9,7 @@ Each step records a leading power and its coefficient before expanding what rema
 ## Statements
 
 - [The recursive base expansion of an ordinal (`Ordinal.CNF`)](the-recursive-base-expansion-of-an-ordinal.md).
+
+## Background
+
+- [Division with remainder for ordinals](../division-with-remainder-for-ordinals/README.md).
