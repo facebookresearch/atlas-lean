@@ -9,10 +9,23 @@ The statement concerns the unrooted topology only: quartets do not identify the 
 - [Total quartet support of a tree](quartet-score.md)
 - [Empirical quartet frequencies eventually recover the species quartets](positive-quartet-margin-and-eventual-strict-plur.md)
 - [Under strict plurality other topologies have smaller support](quartet-score-lt-of-not-iso.md)
+- [Unrooted binary phylogenetic tree](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/unrooted-binary-tree.md)
+- [Isomorphism of unrooted binary phylogenetic trees](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/iso.md)
+- [Four-taxon subsets](quartets.md)
+- [Splits of a taxon set with a two-element side](resolutions.md)
+- [Resolution of a taxon set induced by a tree](induces.md)
+- [Strict plurality of the induced resolutions](is-strict-plurality.md)
+- [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
 
-## Expansion
+## Proof depends on
 
-A proof page combines the two dependencies: the first gives, almost surely, an $n_0$ such that $f_n$ is a strict plurality for $S$ for all $n\ge n_0$; the second then gives $\sum_qf_n(q,T|_q)<\sum_qf_n(q,S|_q)$ for every $T$ not isomorphic to $S$, so every maximizer is isomorphic to $S$. It should also record the excluded boundary case $t_q=0$ and the repeated-gene-tree counter-probe.
+- [Empirical quartet frequencies eventually recover the species quartets](positive-quartet-margin-and-eventual-strict-plur.md)
+- [Under strict plurality other topologies have smaller support](quartet-score-lt-of-not-iso.md)
+- [Independent taxon deletion commutes with the multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob-restrict-clusters.md)
+- [No anomalous unrooted quartets, balanced species tree](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob-balanced-split-01.md)
+- [Probability of quartet split 02|13 on the balanced tree](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob-balanced-split-02.md)
+- [No anomalous unrooted quartets, caterpillar species tree](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob-caterpillar-split-01.md)
+- [Probability of quartet split 02|13 on the caterpillar tree](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob-caterpillar-split-02.md)
 
 ## Sources
 
