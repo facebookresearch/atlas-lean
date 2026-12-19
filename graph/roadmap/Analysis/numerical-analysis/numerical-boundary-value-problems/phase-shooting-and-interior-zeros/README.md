@@ -8,6 +8,7 @@ This folder covers Prüfer coordinates for regular Sturm–Liouville equations, 
 - [Interior zero count from the endpoint phases](interior-zero-count-from-endpoint-phases.md)
 - [Left-normalized Prüfer shooting phase](left-normalized-shooting-phase.md)
 - [The left shooting phase increases with the parameter](order-of-the-shooting-phase-in-the-parameter.md)
+- [Low-parameter limits of the normalized Prüfer phases](low-parameter-prufer-phase-limits.md)
 - [Terminal phase at the ordered shooting eigenvalues](terminal-phase-at-ordered-eigenvalues.md)
 - [Recovering the two Robin endpoint coefficients from frequencies](recovering-robin-endpoints-from-two-frequencies.md)
 - [The eigenfunction of index $n$ has $n$ interior zeros](zeros-of-the-eigenfunction-with-index-n.md)

@@ -20,10 +20,12 @@ $$
 
 - [The left shooting phase increases with the parameter](order-of-the-shooting-phase-in-the-parameter.md)
 - [Joint continuity of the solution operator](../../../ordinary-differential-equations/dependence-on-initial-data/continuous-on-linear-solution-operator.md): the linear system (5.44) with fixed left state depends continuously on the parameter over the compact spatial interval.
+- [Low-parameter limits of the normalized Prüfer phases](low-parameter-prufer-phase-limits.md)
+- [Spectral theorem for regular Sturm–Liouville problems](../../../ordinary-differential-equations/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/eigenfunction-basis.md)
 
 ## Expansion
 
-Attach continuity of the normalized lifted terminal phase in the parameter, the low-parameter limit of Lemma 5.15, and the infinite regular spectrum of Theorem 5.11 used in the crossing argument preceding (5.92) (§§5.4–5.5, pp. 160, 168–169).
+- Prove that, with the fixed left normalization $\theta_a(\lambda,a)=\alpha$, the terminal phase $\lambda\mapsto\theta_a(\lambda,b)$ is continuous on $\mathbb R$ (used without proof in Teschl, 2012, Section 5.5, the crossing argument before Lemma 5.16, p. 169).
 
 ## Sources
 
