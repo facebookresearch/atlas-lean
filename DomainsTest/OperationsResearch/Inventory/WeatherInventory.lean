@@ -8,10 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GameTheory.WeatherInventory
+import Domains.OperationsResearch.Inventory.WeatherInventory
 import Mathlib.Tactic
 
-open MathlibExt.GameTheory.WeatherInventory
+open Inventory.WeatherInventory
 
 -- State-dependent revenues are sales minus the cost of the whole order, not unsold stock
 -- refunded at cost. Ordering above the sales cap does not generate extra revenue.

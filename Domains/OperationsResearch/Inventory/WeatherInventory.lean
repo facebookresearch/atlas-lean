@@ -22,12 +22,15 @@ a specified probability rather than selected by a minimizing player.
 
 @[expose] public noncomputable section
 
-namespace MathlibExt.GameTheory.WeatherInventory
+namespace Inventory.WeatherInventory
 
-/-- **Profit on a weather-contingent order.** An order consists of nonnegative whole numbers of
-umbrellas and sunglasses. An umbrella costs 5 and sells for 10; a pair of sunglasses costs 2 and
-sells for 5. Rain demand is 500 umbrellas and no glasses; sunshine demand is 100 umbrellas and
-1000 pairs of glasses. Excess units have no salvage value. Subtract purchase costs in either state.
+/-- **Realised profit of an order in each weather.** An order of `u` umbrellas and `g` pairs of
+sunglasses (nonnegative whole numbers) is placed once, before the weather is observed; its
+realised profit depends on the weather (`rain = true` for rain). An umbrella costs 5 and sells for
+10; a pair of sunglasses costs 2 and sells for 5. Rain demand is 500 umbrellas and no glasses;
+sunshine demand is 100 umbrellas and 1000 pairs of glasses. Sales of each good are capped by its
+demand and excess units have no salvage value, so the profit is the revenue from these sales minus
+the cost `5 * u + 2 * g` of the whole order.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 2.13, p. 52, specifies the prices and weather demands
@@ -165,9 +168,10 @@ theorem optimal_orders {p : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (u g : ℕ)
 /-- **The sunshine inventory uniquely maximizes profit at equal rain and sunshine odds.**
 With a 2500 budget, umbrellas bought for 5 and sold for 10, sunglasses bought for 2 and sold for
 5, and no salvage, demands are $(500,0)$ in rain and $(100,1000)$ in sunshine. At rain chance
-$1/2$, the sunshine order earns expected profit 1000; the rain order earns 500. Mixing the rain
-order with probability $q$ costs $500q$ relative to the sunshine order. No other affordable
-whole-unit order ties the sunshine order.
+$1/2$, the sunshine order earns expected profit 1000; the rain order earns 500. Choosing
+the rain order with probability $q\in[0,1]$ and the sunshine order otherwise, independently of
+the weather, gives expected profit $1000-500q$, which is $500q$ less than the sunshine order.
+No other affordable whole-unit order ties the sunshine order.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 2.13, p. 52, asks for the optimal strategy among
@@ -186,4 +190,4 @@ theorem fair_weather (u g : ℕ) (budget : 5 * u + 2 * g ≤ 2500) :
       optimal_orders (p := 1 / 2) (by constructor <;> norm_num) u g budget
   · rw [h₁, h₂]; ring
 
-end MathlibExt.GameTheory.WeatherInventory
+end Inventory.WeatherInventory
