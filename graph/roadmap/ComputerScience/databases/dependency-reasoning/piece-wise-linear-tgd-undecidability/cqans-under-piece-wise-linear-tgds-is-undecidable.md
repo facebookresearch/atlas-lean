@@ -12,7 +12,7 @@ There exist a finite [piece-wise linear](../piece-wise-linear-sets-of-tgds.md) s
 ## Proof depends on
 
 - [The unbounded rectangle tiling problem is undecidable](unbounded-rectangle-tiling-is-undecidable.md)
-- [Reduction by the tiling database for the Boolean finish query](tiling-database-reduction-for-the-finish-query.md)
+- [Unbounded rectangle tiling reduces to query answering under piece-wise linear TGDs](tiling-database-reduction-for-the-finish-query.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Remarks

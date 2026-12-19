@@ -12,7 +12,7 @@ By contrast, for warded sets of TGDs ($\mathsf{WARD}$), conjunctive query answer
 - [Row and candidate tiling TGDs](row-and-candidate-tiling-tgds.md)
 - [The row and candidate tiling TGDs are piece-wise linear](tiling-tgds-are-piece-wise-linear.md)
 - [Boolean finish query for candidate tilings](tiling-finish-query.md)
-- [Reduction by the tiling database for the Boolean finish query](tiling-database-reduction-for-the-finish-query.md)
+- [Unbounded rectangle tiling reduces to query answering under piece-wise linear TGDs](tiling-database-reduction-for-the-finish-query.md)
 - [Conjunctive query answering under piece-wise linear TGDs is undecidable](cqans-under-piece-wise-linear-tgds-is-undecidable.md)
 
 ## Sources
