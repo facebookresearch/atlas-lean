@@ -1,12 +1,13 @@
 # The principal logarithm continues from one side of its slit
 
-Let $L$ be the principal logarithm on the slit plane $U=\mathbb C\setminus(-\infty,0]$. It admits local holomorphic continuation across the negative real ray from one side: there is a disc $D$ centered on the ray away from $0$ and a holomorphic function on $D$ that agrees with $L$ on one component of $D\cap U$. Yet there is no open set $W\supsetneq U$ and holomorphic $F:W\to\mathbb C$ with $F|_U=L$. Agreement on one side is different from agreement everywhere on the original domain.
+Let $L$ be the principal logarithm on the slit plane $U=\mathbb C\setminus(-\infty,0]$. It admits local holomorphic continuation across the negative real ray from one side: there are $a>0$, the disc $D$ of centre $-a$ and radius $r\in(0,a)$, and a holomorphic function on $D$ that agrees with $L$ on $D\cap\{\operatorname{Im}z>0\}$. Yet there is no open set $W\supsetneq U$ and holomorphic $F:W\to\mathbb C$ with $F|_U=L$. Agreement on one side is different from agreement everywhere on the original domain.
 
 ## Depends on
 
 - [Principal logarithm](../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md): use the principal branch restricted to the slit plane; its assigned values on the cut elsewhere are not part of the data.
-- [Holomorphic function element](holomorphic-function-element.md): a local continuation is represented on a disc, with agreement tested on the indicated open part of the overlap.
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): a small disc centered at a strictly negative real point misses the origin and its intersection with the slit plane has two components.
+- [Holomorphic function element](holomorphic-function-element.md): a local continuation is represented on a disc, with agreement tested on the upper half of the disc.
+- [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): holomorphy of $F$ on the open set $W$.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the disc of centre $-a$ and radius $r<a$ misses the origin, so its upper half lies in the slit plane.
 
 ## Proof depends on
 
