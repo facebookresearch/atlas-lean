@@ -9,8 +9,8 @@ Let $W/\mathbb Z$ be semistable with $\Delta\ne0$ and irreducible $p$-torsion. A
 
 ## Proof depends on
 
-- [Exists surjective alg Hom of hecke Galois Rep Datum](../../../../NumberTheory/modular-forms-q-series/modular-forms/from-a-deformation-ring-onto-a-local-hecke-algeb/exists-surjective-alg-hom-of-hecke-galoi.md)
-- [Taylor–Wiles patching datum](../../../../NumberTheory/modular-forms-q-series/modular-forms/taylor-wiles-patching/patching-datum.md)
+- [Exists surjective alg Hom of hecke Galois Rep Datum](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/from-a-deformation-ring-onto-a-local-hecke-algeb/exists-surjective-alg-hom-of-hecke-galoi.md)
+- [Taylor–Wiles patching datum](../../../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/hecke-algebras-and-deformation-rings/taylor-wiles-patching/patching-datum.md)
 
 ## Expansion
 

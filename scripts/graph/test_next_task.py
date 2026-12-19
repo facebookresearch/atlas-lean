@@ -1,6 +1,7 @@
 """Tests of scripts/graph/next_task.py, the task picker, on fixture files and a fake GitHub API. No network."""
 
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -18,12 +19,29 @@ sys.path.insert(0, str(HERE))
 import next_task  # noqa: E402
 import work_in_progress  # noqa: E402
 import work_tasks  # noqa: E402
-from test_work_in_progress import COMMA_NODE, NODE, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
+from test_work_in_progress import COMMA_NODE, NODE, NOW, REQUIRED, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
+
+
+def setUpModule():
+    # In GitHub Actions, the failure paths these tests take would print error annotations on the run; the tests of
+    # those annotations set GITHUB_ACTIONS themselves.
+    patch = mock.patch.dict(os.environ)
+    patch.start()
+    unittest.addModuleCleanup(patch.stop)
+    os.environ.pop("GITHUB_ACTIONS", None)
 
 DRAW = next_task.draw  # the tests below fix the order with an identity draw, except where they test this one
 
 FIXTURES = HERE / "fixtures" / "work"
-NOW = datetime.now(timezone.utc).replace(microsecond=0)
+
+
+class Frozen(datetime):
+    """The picker's clock, stopped at the fixtures' NOW (test_work_in_progress's), so that no outcome depends on the
+    day the tests run."""
+
+    @classmethod
+    def now(cls, tz=None):
+        return NOW.astimezone(tz) if tz else NOW.replace(tzinfo=None)
 
 
 def ago(**delta):
@@ -36,9 +54,9 @@ def tasks_json():
                             NOW - timedelta(minutes=30))
 
 
-def progress_json(*prs, now=NOW):
+def progress_json(*prs, now=NOW, entries=None):
     return work_in_progress.index(FakeGitHub(list(prs)), tasks_json(), None, None, None, {"viviencabannes", "akiezun"},
-                            now)
+                                  now, entries=entries, required=REQUIRED)
 
 
 class Picker(unittest.TestCase):
@@ -49,6 +67,7 @@ class Picker(unittest.TestCase):
         self.answers = {}
         patches = [mock.patch.object(next_task, "request", self.fake_request),
                    mock.patch.object(next_task, "draw", lambda pool, key, rng: pool),
+                   mock.patch.object(next_task, "datetime", Frozen),
                    mock.patch.dict(os.environ, {}, clear=True),
                    mock.patch.object(next_task, "gh_token", lambda user=None: None),
                    # Equal priorities unless a test gives some: tasks.json's order decides.
@@ -105,6 +124,73 @@ class Offline(Picker):
         self.write(progress)
         code, report, _ = self.pick("--type", "formalization", "-n", "9")
         self.assertEqual([row["claim_target"] for row in report["next"]], [T1, T4])
+
+    def test_free_skips_the_tasks_claims_public_lists_and_goes_on_without_it(self):
+        self.write(progress_json(pr(1, body=f"Tasks: {T2}")))
+        code, report, err = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T1, T3, T4], 0))
+        self.assertIn("no claims-public.json.gz read from", err)
+        claims = {"schema": "atlas-public-claims/v1", "generated_at": ago(hours=2), "main_commit": "c" * 40,
+                  "claimed_ids": {T3: {"by": "internal", "state": "in_work"}}}
+        (self.data / "claims-public.json.gz").write_bytes(work_tasks.dump(claims))
+        code, report, err = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T1, T4], 0))
+        self.assertIn("claims-public.json.gz is 120 min old", err)
+
+    def test_an_unreadable_claims_file_skips_nothing_and_says_so(self):
+        self.write(progress_json(pr(1, body=f"Tasks: {T2}")))
+        good = {"schema": "atlas-public-claims/v1", "generated_at": ago(minutes=5), "main_commit": "c" * 40,
+                "claimed_ids": {T3: {"by": "internal", "state": "in_work"}}}
+        unreadable = {"a corrupt deflate stream": b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xff\xff\xff\xff",
+                      "a cut-short gzip file": work_tasks.dump(good)[:-12],
+                      "not JSON": b"claims",
+                      "a list": b"[]",
+                      "another schema": json.dumps(dict(good, schema="atlas-public-claims/v2")).encode(),
+                      "claimed_ids not a mapping": json.dumps(dict(good, claimed_ids=[T3])).encode(),
+                      "a bad generated_at": json.dumps(dict(good, generated_at="yesterday")).encode(),
+                      "a generated_at that is not text": json.dumps(dict(good, generated_at=5)).encode()}
+        for case, data in unreadable.items():
+            with self.subTest(case):
+                (self.data / "claims-public.json.gz").write_bytes(data)
+                code, report, err = self.pick("--type", "formalization", "-n", "9")
+                self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T1, T3, T4], 0))
+                self.assertIn(f"no claims-public.json.gz read from {self.data}:", err)
+
+    def test_a_claims_address_that_fails_skips_nothing_and_says_so(self):
+        self.write(progress_json(pr(1, body=f"Tasks: {T2}")))
+        address = "https://example.invalid/claims/"
+        for error in (http.client.InvalidURL("nonnumeric port"), http.client.IncompleteRead(b"\x1f\x8b"),
+                      http.client.BadStatusLine(""), next_task.Failure("HTTP 404")):
+            with self.subTest(type(error).__name__), \
+                    mock.patch.object(next_task, "request", side_effect=error) as request:
+                code, report, err = self.pick("--type", "formalization", "-n", "9", "--claims", address)
+                self.assertEqual(request.call_args_list, [mock.call(address + "claims-public.json.gz")])
+                self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T1, T3, T4], 0))
+                self.assertIn(f"no claims-public.json.gz read from {address}:", err)
+
+    def test_claims_says_where_the_claims_file_is_and_a_fresh_one_draws_no_note(self):
+        self.write(progress_json(pr(1, body=f"Tasks: {T2}")))
+
+        def listing(task):
+            return work_tasks.dump({"schema": "atlas-public-claims/v1", "generated_at": ago(minutes=30),
+                                    "main_commit": "c" * 40,
+                                    "claimed_ids": {task: {"by": "pr#7", "state": "in_review"}}})
+        elsewhere, empty = self.data / "elsewhere", self.data / "empty"
+        elsewhere.mkdir()
+        empty.mkdir()
+        (self.data / "claims-public.json.gz").write_bytes(listing(T3))
+        (elsewhere / "claims-public.json.gz").write_bytes(listing(T1))
+        code, report, err = self.pick("--type", "formalization", "-n", "9")  # the one beside --data's files
+        self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T1, T4], 0))
+        self.assertNotIn("claims-public.json.gz", err)  # read, and fresh: no note
+        code, report, err = self.pick("--type", "formalization", "-n", "9", "--claims", str(elsewhere))
+        self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T3, T4], 0))
+        self.assertNotIn("claims-public.json.gz", err)
+        # An empty --claims names the working directory; it does not fall back to --data's folder.
+        with contextlib.chdir(empty):
+            code, report, err = self.pick("--type", "formalization", "-n", "9", "--claims", "")
+        self.assertEqual(([row["claim_target"] for row in report["next"]], code), ([T1, T3, T4], 0))
+        self.assertIn("no claims-public.json.gz read from :", err)
 
     def test_priorities_order_each_phase(self):
         self.write(progress_json())
@@ -190,15 +276,20 @@ class Offline(Picker):
 
         def flaky(url, token=None, data=None, received=None):
             tries.append(url)
-            if len(tries) == 1:
+            if len(tries) == 1 or url.endswith("/claims-public.json.gz"):
                 raise next_task.Failure("HTTP 404")
             return files[url.rsplit("/", 1)[1]]
-        with mock.patch.object(next_task, "request", flaky), mock.patch.object(next_task.time, "sleep"):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-                self.assertEqual(next_task.main(["--json", "--type", "proof"]), 0)
-        self.assertEqual(tries[0], next_task.RELEASE + "tasks.json.gz")
-        self.assertEqual(len(tries), 3)
+        for release in ([], ["--data", next_task.RELEASE.rstrip("/")]):  # the default, and it without its last slash
+            tries.clear()
+            with mock.patch.object(next_task, "request", flaky), mock.patch.object(next_task.time, "sleep"):
+                out, err = io.StringIO(), io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    self.assertEqual(next_task.main([*release, "--json", "--type", "proof"]), 0)
+            self.assertEqual(tries[0], next_task.RELEASE + "tasks.json.gz")
+            # claims-public.json.gz is read once, from the branch public-claims, and its failure is only noted.
+            self.assertEqual(len(tries), 4)
+            self.assertEqual(tries[3], next_task.CLAIMS + "claims-public.json.gz")
+            self.assertIn("no claims-public.json.gz read from", err.getvalue())
 
     def test_malformed_data_stops(self):
         self.write({"schema": "atlas-in-progress/v1", "rows": [{"pr": "1"}]})
@@ -396,6 +487,56 @@ class Order(Picker):
         self.assertEqual((code, report), (1, None))
         self.assertEqual(self.pick("--allow-stale", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
                          "takeover")
+
+
+class MergeTasks(Picker):
+    def test_merge_lists_each_areas_holder_with_no_token_and_merge_tasks_are_never_offered(self):
+        self.write(progress_json(pr(20, author="akiezun", branch="merge/lean/adam", created=ago(hours=2)),
+                                 pr(21, author="akiezun", branch="merge/graph/old", created=ago(hours=30)),  # lapsed
+                                 pr(4, author="other"),
+                                 *[pr(n, verdicts=[("akiezun", "APPROVED", ago(hours=1), f"{n:040x}")],
+                                      created=ago(hours=hours)) for n, hours in ((5, 1), (6, 9))],
+                                 entries={"library/MathlibExt/": "lean", "graph/": "graph"}))
+        with mock.patch.object(next_task, "github_token", side_effect=AssertionError("no token is read")):
+            code, report, _ = self.pick("--merge")
+        self.assertEqual((code, report["merge_tasks"]),
+                         (0, {"graph": None, "lean": {"pr": 20, "author": "akiezun", "since": ago(hours=2)},
+                              "other": None}))
+        self.assertEqual(self.calls, [])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(next_task.main(["--data", str(self.data), "--merge"]), 0)
+        self.assertIn("  lean: #20 by akiezun since 2026-12-15T10:00:00Z", out.getvalue())
+        self.assertIn("  graph: free", out.getvalue())
+        # --ready: the ready-to-merge pull requests, the longest waiting first, one number a line.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(next_task.main(["--data", str(self.data), "--merge", "--ready"]), 0)
+        self.assertEqual(out.getvalue(), "6\n5\n")
+        self.assertEqual(self.pick("--merge", "--ready")[1]["ready"], [6, 5])
+        # Otherwise neither the merge task nor anything else of it is offered, as yours, a review or a takeover.
+        self.answers["viewer"] = ("akiezun", "WRITE", "repo")
+        self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertFalse({20, 21} & {row.get("number") for row in report["next"]})
+        lapsed = progress_json(pr(21, author="akiezun", branch="merge/graph/old", created=ago(hours=30)),
+                               entries={"graph/": "graph"})
+        self.assertEqual(next_task.reviews(lapsed, {"me"}, 5), [])  # a lapsed merge task is never offered for review
+        # A holder whose author is no login is refused before anything is printed; a list written before merge tasks
+        # lists none, and says so.
+        broken = progress_json()
+        broken["merge_tasks"] = {"lean": {"pr": 20, "author": "a\x1b[2Jb", "since": ago(hours=1)}}
+        self.write(broken)
+        self.assertEqual(self.pick("--merge")[0], 1)
+        older = progress_json()
+        del older["merge_tasks"]
+        self.write(older)
+        code, report, err = self.pick("--merge")
+        self.assertEqual((code, report["merge_tasks"]), (0, None))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            next_task.main(["--data", str(self.data), "--merge"])
+        self.assertEqual(out.getvalue(), "Merge tasks: unknown (the in-progress list was written before merge tasks)\n")
 
 
 class Search(Picker):

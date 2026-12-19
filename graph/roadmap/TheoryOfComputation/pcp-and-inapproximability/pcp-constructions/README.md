@@ -1,7 +1,12 @@
 # Pcp constructions
 
 - [NP has PCPs with polynomial randomness and constantly many queries](np-has-pcps-with-polynomial-randomness-and.md)
+- [The PCP theorem with perfect completeness and soundness 1/2](pcp-theorem-perfect-completeness.md)
+- [Boolean q-CSP instances and gap q-CSP](boolean-q-csp-and-gap-q-csp.md)
+- [Boolean gap q-CSP is NP-hard](gap-q-csp-is-np-hard.md)
 - [Gap 3SAT is NP-hard](gap-3sat-is-np-hard.md)
+- [Perfect zero-knowledge probabilistically checkable proofs](perfect-zero-knowledge-pcp.md)
+- [Zero-Knowledge PCP Theorem](zero-knowledge-pcp-theorem.md)
 - [Assignment testers](assignment-testers.md)
 - [Preprocessing a constraint graph into a regular expander](preprocessing-a-constraint-graph-into-a-regular.md)
 - [The Unique Games Conjecture](the-unique-games-conjecture.md)

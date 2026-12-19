@@ -18,7 +18,7 @@ Equivalently, there exists a language in $\mathsf{MA}_{\mathrm{EXP}}$ that canno
 
 ## Proof depends on
 
-- [IP = PSPACE (Shamir)](../../randomized-and-quantum-complexity/ip-eq-pspace.md)
+- [IP = PSPACE (Shamir)](../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/ip-eq-pspace.md)
 
 ## Expansion
 
