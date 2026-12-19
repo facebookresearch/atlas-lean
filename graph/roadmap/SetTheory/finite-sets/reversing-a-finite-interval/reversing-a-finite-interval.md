@@ -1,6 +1,6 @@
 # Reversing a finite interval
 
-Reversal defines a permutation of the indices below $n$: an index with value $i$ is sent to the index with value $n-1-i$, and reversal itself is its inverse.
+For a natural number $n$, reversal defines a permutation of the indices below $n$: an index with value $i$ is sent to the index with value $n-1-i$, and reversal itself is its inverse.
 
 ## Sources
 

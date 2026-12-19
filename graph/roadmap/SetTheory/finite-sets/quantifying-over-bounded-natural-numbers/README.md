@@ -1,6 +1,6 @@
 # Quantifying over bounded natural numbers
 
-For a predicate depending on a natural number and a proof that it is below $n$, universal quantification over such numbers and proofs is equivalent to universal quantification over the type of indices below $n$, using the bound carried by the index.
+Let $n$ be a natural number. For a predicate depending on a natural number and a proof that it is below $n$, universal quantification over such numbers and proofs is equivalent to universal quantification over the type of indices below $n$, using the bound carried by the index.
 
 ## Idea
 
