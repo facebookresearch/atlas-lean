@@ -25,9 +25,10 @@ survival probabilities, is $j(N-j)$, including starts on a barrier. Translation 
 barriers $-d_1,d_2$ and start zero to $N=d_1+d_2$, $j=d_1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.22, p. 374, which asks for the expected number of fair
-integer steps from zero until either −d₁ or d₂ is reached. The finite interval representation,
-all starting states and tail-sum proof are given here. -/
+May 2021 arXiv edition, Exercise 11.22, p. 374, for the walk from the origin with barriers
+−d₁ and d₂, d₁, d₂ ∈ ℕ, which is this statement for d₁ = j, d₂ = N − j after translation.
+Derived here: the encoding on {0,…,N} (the expected hitting time as a sum of survival
+probabilities) and the tail-sum proof. -/
 theorem fair_walk_interval_exit (N : ℕ) :
     let X := Fin (N + 1)
     let left := fun j : X => (⟨j.val - 1, by omega⟩ : X)
