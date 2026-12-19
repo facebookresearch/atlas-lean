@@ -31,7 +31,7 @@ that is, the information ratio is at most $d/2$.
 - [Pinsker's inequality for probability measures](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-two-mul-total-variation-dist-sq.md)
 - [Expectations of bounded test functions differ by at most twice the total variation](../../../../../Probability/convergence-of-measures/integral-sub-integral-le-two-mul-total-v.md): applied to a centred and rescaled reward in the bounded-mean comparison.
 - [Rank of a product of matrices](../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-matrix-product/rank-of-a-product.md)
-- [Squared Frobenius norm as the sum of squared singular values](../../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md): the norm identity in (8), not the trace bound.
+- [Squared Frobenius norm as the sum of squared singular values](../../../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/sum-sq-singular-values-eq-sum-sq-norm-of.md): the norm identity in (8), not the trace bound.
 
 ## Sources
 
