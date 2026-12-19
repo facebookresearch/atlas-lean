@@ -21,15 +21,14 @@ This node is still to be broken down. A good expansion states and links:
   $\mathcal{N}' = \mathcal{N}_{N/d}\,\bar{\mathcal{N}}_d$, where $d \mid N$, $\gcd(d, N/d) = 1$, collects the primes at
   which $\mathcal{N}'$ and $\mathcal{N}$ differ and $\mathcal{N}_m$ is the part of $\mathcal{N}$ of norm $m$;
 - the identity $x_{\mathcal{N}'} = w_d(x_{\mathcal{N}}^{\sigma})$, for the Atkin–Lehner involution $w_d$ of Gross and
-  Zagier's (2.2) and the element $\sigma \in \operatorname{Gal}(K_1/K)$ attached to the class of $\mathcal{N}_d$ by the
+  Zagier's (2.2) and an element $\sigma \in \operatorname{Gal}(K_1/K)$ to be determined from $\mathcal{N}_d$ using the chosen Artin convention and the
   main theorem of complex multiplication (Darmon, Theorems 3.5 and 3.7), worked out on the cyclic isogenies
   $\mathbb{C}/\mathfrak{a} \to \mathbb{C}/\mathfrak{a}\mathcal{N}^{-1}$;
 - the conclusion: by [the Atkin–Lehner involutions on the parametrization](../complex-conjugation-and-the-trace/atkin-lehner-involutions-on-a-modular-parametrization.md),
   $\varphi(x_{\mathcal{N}'}) = \varepsilon_d\,\varphi(x_{\mathcal{N}})^{\sigma} + P_d$ with $P_d \in E(\mathbb{Q})$ of
   finite order, and the trace over $\operatorname{Gal}(K_1/K)$ gives the statement with the sign $\varepsilon_d$.
 
-For odd $D_K$ the identity of the second item is a case of the simple transitivity of
-[the Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md).
+For odd $D_K$, simple transitivity ([Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md)) gives a unique pair consisting of an involution and a Galois element relating the two points. Identifying that element in the second step requires the complex multiplication calculation with a fixed Artin convention.
 
 ## Depends on
 
