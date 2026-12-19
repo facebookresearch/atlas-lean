@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import MathlibExt.Probability.Hypercontractivity.BonamiTensorize
 import Mathlib.Tactic
 
 @[expose] public section
@@ -34,10 +35,10 @@ private lemma midpoint {m : ℕ} (a b : ℝ) (v w : Fin m → ℝ) :
 
 private lemma meanSplit {m : ℕ} (f : BoolCube (m + 1) → ℝ) :
     (𝔼 x,f x)=𝔼 x : BoolCube m,(f (Fin.cons false x)+f (Fin.cons true x))/2 := by
-  simp only [expect_eq_sum_div_two_pow]
-  rw [← (Fin.consEquiv (fun _ : Fin (m + 1) => Bool)).sum_comp]
-  simp only [Fintype.sum_prod_type,Fintype.sum_bool,Fin.consEquiv_apply,← sum_div,sum_add_distrib]
-  rw [pow_succ]; ring
+  open StatMech.Probability in
+  rw [← bnt_uexp_eq_expect,bnt_uexp_cons_split,Fintype.sum_bool,bnt_uexp_eq_expect,
+    bnt_uexp_eq_expect,← expect_add_distrib,expect_div]
+  simp only [add_comm]
 
 private lemma normSlice {m : ℕ} (f : BoolCube (m + 1) → ℝ) (U : ℝ → ℝ) (x : BoolCube m) (b : Bool) :
     let g := fun b y => f (Fin.cons b y)
@@ -45,19 +46,18 @@ private lemma normSlice {m : ℕ} (f : BoolCube (m + 1) → ℝ) (U : ℝ → �
     size (U (g b x)) (grad f (Fin.cons b x))=size (sqrt ((U (g b x))^2+d^2)) (grad (g b) x) := by
   intro g d
   have zero : flipCoord (Fin.cons b x) 0=Fin.cons (!b) x := by
-    funext j; refine Fin.cases ?_ (fun i => ?_) j <;> simp [flipCoord]
+    rw [flipCoord,Fin.cons_zero,Fin.update_cons_zero]
   have tail i : flipCoord (Fin.cons b x) i.succ=Fin.cons b (flipCoord x i) := by
-    funext j; refine Fin.cases ?_ (fun j => ?_) j
-    · simp [flipCoord,Function.update_of_ne (Fin.succ_ne_zero i).symm]
-    · by_cases h : j=i <;> simp [flipCoord,h]
+    rw [flipCoord,flipCoord,Fin.cons_succ,Fin.cons_update]
   dsimp only [size]; rw [Fin.sum_univ_succ,sq_sqrt (by positivity)]; congr 1
   dsimp only [grad]; simp_rw [zero,tail]; cases b <;> simp [d,g] <;> ring
 
 /-- **A two-point bound for a profile and a discrete gradient extends to every Boolean cube.**
 Assume $U\ge0$ on $[0,1]$ and that the value of $U$ at every midpoint is bounded by
 the average of $\sqrt{U(s)^2+d^2}$ at the endpoints, with $d$ half their difference.
-Then $U(Ef)\le E\sqrt{U(f)^2+\sum_i D_i f^2}$ for every $[0,1]$-valued cube table,
-where $D_i f(x)=(f(x)-f(x^{\oplus i}))/2$ and the input is uniform.
+Then $U(Ef)\le E\sqrt{U(f)^2+\sum_i (L_i f)^2}$ for every $[0,1]$-valued table $f$ on
+the cube with uniform input, where $L_i f(x)=(f(x)-f(x^{\oplus i}))/2$ is the half-flip
+difference. In O'Donnell's $\pm1$ encoding $L_i f(x)=x_i D_i f(x)$, so $(L_i f(x))^2=(D_i f(x))^2$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.20, p. 374, which asks to derive the cube version of
