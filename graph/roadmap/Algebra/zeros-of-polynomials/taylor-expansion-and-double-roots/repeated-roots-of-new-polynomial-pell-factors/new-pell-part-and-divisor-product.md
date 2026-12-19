@@ -33,11 +33,11 @@ The first factor is $v$ itself, not an instance of the displayed cosine product 
 - [Splitting a product by a predicate](split-a-finite-product.md), for the split at $2r<m$ when $m>2$.
 - [A primitive second root of unity](root-of-order-two.md), for the unpaired term at $m=2$.
 - [The cosine of $\pi/2$](cosine-half-pi.md), for its cosine value.
-- [Addition law for the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
-- [Equality of unit-circle exponentials](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md)
-- [Value of the complex exponential at zero](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
-- [Complex cosine](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-cosine.md)
-- [Complex cosine on the real axis](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md)
+- [Addition law for the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Equality of unit-circle exponentials](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md)
+- [Value of the complex exponential at zero](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
+- [Complex cosine](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-cosine.md)
+- [Complex cosine on the real axis](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-cosine-on-the-real-axis.md)
 - [Double angle for the complex cosine](double-angle-complex-cosine.md), for the sum of the two conjugate roots.
 - [Cosine of a supplementary angle](cosine-reflection.md), for the signs in a pair.
 - [Strict decrease of cosine on $[0,\pi]$](cosine-strict-decrease.md), to separate reduced angles from each other and from the endpoints.
