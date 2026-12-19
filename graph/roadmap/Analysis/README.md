@@ -13,11 +13,11 @@ the [homotopy invariance of the Fredholm index](operator-theory/compact-and-fred
 and the [Courant–Fischer min–max theorem](operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/README.md).
 
 [Complex analysis](complex-analysis/README.md) runs from [Cauchy theory](complex-analysis/cauchy-theory/README.md) and
-the [great Picard theorem](complex-analysis/cauchy-theory/great-picard-theorem/README.md) through the
+the [great Picard theorem](complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/great-picard-theorem/README.md) through the
 [Riemann mapping theorem](complex-analysis/geometric-function-theory/riemann-mapping-theorem/README.md) to the Hardy,
 Bergman, Dirichlet and Fock [spaces of analytic functions](complex-analysis/analytic-function-spaces/README.md).
 [Harmonic analysis](harmonic-analysis/README.md) covers [Fourier series](harmonic-analysis/fourier-series/README.md),
-with [Fejér's theorem](harmonic-analysis/fourier-series/fej-r-kernel-and-fej-r-s-theorem/README.md) on the uniform
+with [Fejér's theorem](harmonic-analysis/fourier-series/summability-kernels/fej-r-kernel-and-fej-r-s-theorem/README.md) on the uniform
 convergence of the Cesàro means of continuous periodic functions,
 [Fourier interpolation](harmonic-analysis/fourier-transform/fourier-interpolation-in-dimensions-8-and-24/README.md) of
 radial Schwartz functions in dimensions $8$ and $24$, and
@@ -33,7 +33,7 @@ subject includes [special functions](special-functions/README.md) such as the ga
 [real functions](real-functions/README.md), from nowhere-differentiable functions to the Hyers–Ulam stability of
 additive maps; [sequences and series](sequences-and-series/README.md), with Tauberian theorems and series for
 constants such as Catalan's constant; and [numerical analysis](numerical-analysis/README.md), from Newton's method to
-[Céa's lemma](numerical-analysis/c-a-s-lemma/README.md) for Galerkin approximation.
+[Céa's lemma](numerical-analysis/discretization-of-differential-equations/c-a-s-lemma/README.md) for Galerkin approximation.
 [Control theory](control-theory/README.md) proves the Kalman rank condition, the Hautus test and the pole-shifting
 theorem for linear systems, and records the Rashevskii–Chow theorem and Brockett's obstruction to continuous feedback
 stabilisation for nonlinear ones.
@@ -62,3 +62,4 @@ stabilisation for nonlinear ones.
 - [Approximation theory](approximation-theory/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
 - [Differential calculus in normed spaces](calculus-in-normed-spaces/README.md)
+- [Normed groups, rings and fields](normed-groups-and-fields/README.md)
