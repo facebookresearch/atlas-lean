@@ -18,8 +18,8 @@ import Mathlib.Data.Fintype.Prod
 
 Proves completeness (`triPartition_of_colorable`) and soundness (`colorable_of_triPartition`)
 for the tripartite Eulerian digraph `colWire n es` constructed in
-`CSLibExt.Complexity.NPComplete.DCJMedian.Col3Digraph`, yielding `colInstance_spec`:
-`WellFormed (colInstance n es)` and
+`CSLibExt.Complexity.NPComplete.DCJMedian.Col3Digraph`, yielding `colInstance_spec`: for every
+edge list `es` whose endpoints are below `n` and distinct, `WellFormed (colInstance n es)` and
 `DCJMedianFeasible (colInstance n es) ↔ (edgeGraph n es).Colorable 3`.
 
 Both the completeness construction (exact 12-triangle cover of `G_3 ∪ D_c` and 3-triangle cover of
