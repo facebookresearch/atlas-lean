@@ -41,7 +41,7 @@ which marks the onset of the strong-field regime treated as the [numerical-relat
 ## Proof depends on
 
 - [Quadrupole luminosity of a circular binary](quadrupole-luminosity-of-a-circular-binary.md): the luminosity formula in both of its forms
-- [Chirp mass of a binary](chirp-mass-of-a-binary.md): rewriting $\mu M^{2/3}$ powers in terms of $\mathcal{M}$
+- [Chirp Mass eq reduced](chirp-mass-eq-reduced.md): rewriting $\mu M^{2/3}$ powers in terms of $\mathcal{M}$
 
 ## Expansion
 

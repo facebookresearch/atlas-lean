@@ -38,7 +38,7 @@ Components 5 and 6 are the cycle count and the elapsed time between the band edg
 
 ## Proof depends on
 
-- [Chirp mass of a binary](chirp-mass-of-a-binary.md): homogeneity of the chirp mass in property (b)
+- [Chirp Mass scale](chirp-mass-scale.md): homogeneity of the chirp mass in property (b)
 - [Radiated energy and the remnant-mass bound in a binary black-hole merger](radiated-energy-and-remnant-mass-bound.md): the bounds behind property (c)
 
 ## Expansion
