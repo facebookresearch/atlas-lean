@@ -228,7 +228,7 @@ theorem eq_zero_of_eventually_analyticRep_eq_zero {g : holomorphicGerms n}
     (h : ∀ᶠ z in 𝓝 (0 : Fin n → ℂ), analyticRep g z = 0) : g = 0 := by
   rw [← ofAnalyticAt_analyticRep g]
   have h0 : (0 : holomorphicGerms n) = ofAnalyticAt 0 analyticAt_const := rfl
-  rw [h0, ofAnalyticAt_eq_ofAnalyticAt_iff]
+  rw [h0, ← Subtype.coe_inj, coe_ofAnalyticAt, coe_ofAnalyticAt, Filter.Germ.coe_eq]
   exact h
 
 /-- `I(Z(0)) = 0`: the zero set germ of the zero ideal is a whole neighbourhood of the origin. -/
