@@ -5,7 +5,8 @@ For a monic integer trinomial whose middle coefficient is a sign and whose const
 - [The discriminant of a monic trinomial](trinomial-discriminant.md)
 - [Nonzero discriminant and separability of a monic polynomial](discriminant-and-separability.md)
 - [Simple roots outside the unit circle for prime-power trinomials](simple-roots-outside-the-unit-circle.md)
-- [The prime-power exponent bounds the number of irreducible factors](number-of-irreducible-factors.md)
+- [Constant terms in a nontrivial trinomial factorization](constant-terms-of-irreducible-factors.md)
+- [The prime-power exponent bounds the number of irreducible factors](factor-count-for-prime-power-trinomials.md)
 - [Irreducibility when the middle term is linear](irreducibility-with-a-linear-middle-term.md)
 
 ## Polynomial identities

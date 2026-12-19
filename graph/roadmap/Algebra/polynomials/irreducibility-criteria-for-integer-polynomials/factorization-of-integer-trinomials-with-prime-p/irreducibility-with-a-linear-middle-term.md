@@ -30,7 +30,7 @@ is irreducible in $\mathbb Q[X]$. The choices of sign are independent, and the m
 
 ## Related results
 
-- [The prime-power exponent bounds the number of irreducible factors](number-of-irreducible-factors.md)
+- [The prime-power exponent bounds the number of irreducible factors](factor-count-for-prime-power-trinomials.md)
 - [Irreducibility of the Selmer family over the rationals](https://github.com/facebookresearch/atlas-lean/blob/af5d156aa1cf126de7ea74a835d8e329040c4051/graph/roadmap/Algebra/polynomials/irreducibility-criteria-for-integer-polynomials/irreducibility-of-unit-trinomials/selmer-over-the-rationals.md)
 
 ## Sources
