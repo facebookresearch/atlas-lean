@@ -106,16 +106,19 @@ def search {n k : ℕ} (ask : (h : ℕ) → Gen(h,n) → Word(n) → ℕ → Boo
   let (x, trace) := descend ask t k G v
   (if hammingDist v (encode G x) ≤ t then some x else none, trace)
 
-/-- **Decision-to-search equivalence with a query count.** For every binary $k$-row generator,
-target word and radius $t$, exactly $k$ suffix decisions are recorded. Every returned message
-satisfies the radius test even for an incorrect oracle. If the oracle decides feasibility on
-all suffix inputs at radius $t$, the search succeeds exactly on feasible instances. Thus its
-success bit decides feasibility as well; no uniqueness or full-rank assumption is needed.
+/-- **Decision-to-search reduction with a query count.** For every binary $k$-row generator,
+target word and radius $t$, the search records exactly $k$ oracle answers, and every message it
+returns has an encoding at Hamming distance at most $t$ from the target, whatever the oracle
+answers. If the oracle decides feasibility correctly on every instance at radius $t$ (for every
+row count, every binary generator matrix and every target word), then the search returns a
+message exactly when the instance is feasible. No uniqueness or full-rank assumption is needed.
+The converse direction of the exercise, from a search procedure to a decision procedure, is not
+formalized here.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§23.7, Exercise 23.2, p. 447, asks for a polynomial-time equivalence. Here binary search records
-exactly k decisions, cannot return an invalid witness, and succeeds iff feasible under a correct
-oracle, without a rank or uniqueness assumption; only decision calls are costed. -/
+§23.7, Exercise 23.2, p. 447, asks for a polynomial-time equivalence of decision and search. The
+exact count of $k$ decisions, the validation of the returned witness and the success criterion
+under a correct oracle are derived here; only decision calls are costed. -/
 theorem search_spec {n k : ℕ} (ask : (h : ℕ) → Gen(h,n) → Word(n) → ℕ → Bool)
     (G : Gen(k,n)) (v : Word(n)) (t : ℕ) :
     (search ask G v t).2.length = k ∧
