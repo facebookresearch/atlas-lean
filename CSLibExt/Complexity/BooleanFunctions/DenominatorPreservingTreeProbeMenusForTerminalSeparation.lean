@@ -20,13 +20,13 @@ namespace ProbeSeparation
 open Finset
 
 /-- **A tree vertex records the edge probes on its path from the root.**
-For a finite roster of cut probes, specify the upstream vertex of each edge by the queries
+For any roster of cut probes, specify the upstream vertex of each edge by the queries
 answered true there. The root answers false everywhere. An edge can be entered at its
 specified upstream vertex only if it was not already on the path. The downstream vertex
-adds exactly that query. A terminal may occupy any reachable vertex.
+adds exactly that query.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, pp. 211–212,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies bit queries. The
 named query tree is local. Defined here. -/
 inductive Vertex {E : Type*} [DecidableEq E] (up : E → Finset E) : Finset E → Prop
@@ -38,7 +38,7 @@ For any two finite sets of positive query answers take the probes belonging to e
 set. A multiplicity on a separating edge counts that many different answer positions.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, pp. 211–212,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean responses.
 The cut disagreement set is local. Defined here. -/
 def gap {E : Type*} [DecidableEq E] (a b : Finset E) := (a \ b) ∪ (b \ a)
@@ -222,15 +222,15 @@ private theorem copyGap {E : Type*} [DecidableEq E] (x : E → ℕ) (s t : Finse
     gap (copies x s) (copies x t)=copies x (gap s t) := by ext ⟨v,i⟩; simp [copies,memGap]
 
 /-- **Every even terminal-separation requirement splits on the original denominator.**
-Take finitely many named subtree probes and any roster of terminal vertices in their tree.
+Take any named subtree probes and any roster of terminal vertices in their tree.
 A stock specifies the integer number of available copies of each probe, including zero.
-If every distinct pair of terminals has aggregate answer distance at least the positive
-bank size times an even target, all stocks can be partitioned among that many integer menus.
+If every distinct pair of terminals has aggregate answer distance at least a positive
+number `D` of menus times an even target, all stocks can be partitioned among `D` integer menus.
 Every menu separates every distinct pair by at least the target; its distance counts repeated
-answers, not just distinct probes. There is no charge or extra probe for a branch point.
+answers, not just distinct probes.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, pp. 211–212,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies query bits. The
 parity-sensitive stock decomposition is local. Proved here. -/
 theorem divide {E I : Type*} [DecidableEq E] (p : E → Finset E) (v : I → Finset E)
@@ -256,12 +256,13 @@ theorem divide {E I : Type*} [DecidableEq E] (p : E → Finset E) (v : I → Fin
 
 /-- **At any integer probe prices one separated menu costs no more than the bulk average.**
 In a finite named query tree fix a finite stock on each cut, a positive denominator and
-nonnegative integer prices. Suppose the scaled distances between all distinct terminals
-meet that denominator times an even separation. One integer menu costing at most the
-fractional price attains the full separation for all terminal pairs at once.
+nonnegative integer prices. Suppose the stock distance between any two distinct terminals
+is at least that denominator times an even separation. One integer menu, whose price times
+the denominator is at most the price of the stock, attains the full separation for all
+terminal pairs at once.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, pp. 211–212,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean probes. The
 price guarantee is local. Proved here. -/
 theorem price {E I : Type*} [Fintype E] [DecidableEq E] (p : E → Finset E) (v : I → Finset E)
