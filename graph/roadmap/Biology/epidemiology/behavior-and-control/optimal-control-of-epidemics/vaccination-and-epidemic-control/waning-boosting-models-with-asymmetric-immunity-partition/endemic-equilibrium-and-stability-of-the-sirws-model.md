@@ -19,26 +19,18 @@ $$
 
 The classical symmetric case is $\alpha = \omega = 2$.
 
-**Statement.** Let $\mathcal{R}_0 = \beta/(\gamma + \mu)$.
+**Statement.** Assume also $\kappa > 0$. Since $W = 1 - S - I - R$, the state is $(S, I, R)$ and the system is the first three equations with $W$ replaced. A state is linearly stable when every complex eigenvalue of the linearization of the system there has negative real part, and linearly unstable when some eigenvalue has positive real part. Let $\mathcal{R}_0 = \beta/(\gamma + \mu)$; it equals the spectral radius of the one-by-one next-generation matrix $\beta\,(\gamma + \mu)^{-1}$.
 
-1. *Equilibria.* There is a unique disease-free equilibrium $(S,I,R) = (1,0,0)$. If $\mathcal{R}_0 \le 1$ there is no other equilibrium in the feasible simplex. If $\mathcal{R}_0 > 1$ there is a unique positive endemic equilibrium, with $S^* = (\gamma + \mu)/\beta$ and
+1. *Equilibria.* $(1, 0, 0)$ is an equilibrium, and it is the only equilibrium with $I = 0$. If $\mathcal{R}_0 \le 1$, it is the only equilibrium with $S, I, R \ge 0$ and $S + I + R \le 1$. If $\mathcal{R}_0 > 1$, the endemic state with $S^* = (\gamma + \mu)/\beta$,
 
 $$
-I^* = \frac{\sqrt{(c_1\nu + c_2)^2 + c_3\nu} + c_1\nu - c_2}{2\beta\nu(\gamma + \mu)},
+I^* = \frac{\sqrt{(c_1\nu + c_2)^2 + c_3\nu} + c_1\nu - c_2}{2\beta\nu(\gamma + \mu)}
 $$
 
-where $c_1 = \mu(\beta - \gamma - \mu)$, $c_2 = (\gamma + \mu)(\alpha + \omega)\kappa + \mu(\gamma + \mu) + \alpha\omega\kappa^2$ and $c_3 = 4\gamma(\beta - \gamma - \mu)\alpha\omega\kappa^2$.
-2. *Forward bifurcation.* The disease-free equilibrium is locally asymptotically stable for $\mathcal{R}_0 < 1$ and unstable for $\mathcal{R}_0 > 1$, and a transcritical bifurcation of forward type occurs at $\mathcal{R}_0 = 1$: the endemic equilibrium emerges stable.
-3. *Stability of the endemic equilibrium.* For $\mathcal{R}_0 > 1$ the linearization at the endemic equilibrium has characteristic polynomial $\lambda^3 + a_1\lambda^2 + a_2\lambda + a_3$ with $a_1, a_2, a_3 > 0$, so it is locally asymptotically stable iff $y_\nu(\alpha) := a_1a_2 - a_3 > 0$; sign changes of $y_\nu$ are Hopf points.
-4. *Partition symmetry.* $y_\nu$ depends on $\alpha$ only through $\eta = \kappa(\alpha + \omega) = \kappa\alpha^2/(\alpha - 1) \in [4\kappa, \infty)$. Hence there is a bijection $(1,2) \ni \alpha \mapsto \alpha' \in (2,\infty)$ with $y_\nu(\alpha) = y_\nu(\alpha')$, i.e. swapping the lengths of the full and waning immunity periods leaves the stability of the endemic equilibrium unchanged, and the symmetric partition $\alpha = 2$ is a local extremum of $y_\nu$ for every boosting coefficient $\nu$.
-
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Proof sketch
-
-Eliminating $W = 1 - S - I - R$, the equilibrium equations force $I = 0$ (giving the disease-free state) or $S^* = (\gamma+\mu)/\beta$; the $S$ equation then makes $I^*$ affine in $R^*$, and the $R$ equation becomes a quadratic in $R^*$ with positive leading coefficient. Its roots give $I^*_\pm$, and the inequality $\sqrt{(c_1\nu + c_2)^2 + c_3\nu} \ge |c_1\nu - c_2| \iff 4c_1c_2 + c_3 \ge 0$ shows $I^*_- \le 0$ and $I^*_+ > 0 \iff \beta > \gamma + \mu$; feasibility follows by summing equations. The transcritical bifurcation is verified with the Castillo-Chavez–Song center-manifold criterion ($Z_1 < 0$, $Z_2 > 0$ for the null vectors of the Jacobian at $\mathcal{R}_0 = 1$). Using $\omega\kappa\beta\nu(1 - S^* - I^* - R^*) = \beta\nu(\gamma + \mu)I^* - c_1\nu$, all coefficients $a_i$ become symmetric functions of $\alpha\kappa$ and $\omega\kappa$, hence functions of $\eta$. Since $d\eta/d\alpha = \kappa\alpha(\alpha - 2)/(\alpha - 1)^2$ vanishes only at $\alpha = 2$ and $y_\nu$ is analytic and not identically zero, the first nonvanishing derivative at $\alpha = 2$ has even order, making it an extremum.
+   and $R^* = \big((\omega\kappa + \mu)(1 - S^*) - (\gamma + \mu + \omega\kappa) I^*\big)/(\omega\kappa)$ is an equilibrium with $S^*, I^*, R^* > 0$ and $S^* + I^* + R^* < 1$, where $c_1 = \mu(\beta - \gamma - \mu)$, $c_2 = (\gamma + \mu)(\alpha + \omega)\kappa + \mu(\gamma + \mu) + \alpha\omega\kappa^2$ and $c_3 = 4\gamma(\beta - \gamma - \mu)\alpha\omega\kappa^2$; every equilibrium with $S, I, R \ge 0$ and $S + I + R \le 1$ is $(1, 0, 0)$ or this one.
+2. *Forward bifurcation.* The disease-free equilibrium is linearly stable if $\mathcal{R}_0 < 1$ and linearly unstable if $\mathcal{R}_0 > 1$. With the other parameters fixed and $\beta$ varying, the endemic state given by the formulas above (with the square root of a negative number taken to be $0$) tends to $(1, 0, 0)$ as $\beta \to \gamma + \mu$; for every $\beta$ slightly above $\gamma + \mu$ it has $I^* > 0$ and is linearly stable, and for every $\beta$ slightly below $\gamma + \mu$ it is an equilibrium with $I^* < 0$ that is linearly unstable.
+3. *Stability of the endemic equilibrium.* If $\mathcal{R}_0 > 1$, the characteristic polynomial of the linearization at the endemic equilibrium is $\lambda^3 + a_1\lambda^2 + a_2\lambda + a_3$ with $a_1, a_2, a_3 > 0$. With $y_\nu(\alpha) = a_1a_2 - a_3$, the endemic equilibrium is linearly stable if and only if $y_\nu(\alpha) > 0$, it is linearly unstable if $y_\nu(\alpha) < 0$, and if $y_\nu(\alpha) = 0$ its eigenvalues are $-a_1$ and $\pm i\sqrt{a_2}$, with $i\sqrt{a_2}$ a simple root of the characteristic polynomial.
+4. *Partition symmetry.* For every $a > 1$, with $\omega = a/(a - 1)$, $\kappa(a + \omega) = \kappa a\omega = \kappa a^2/(a - 1) \ge 4\kappa$, with equality if and only if $a = 2$, and $a \mapsto \kappa a^2/(a - 1)$ maps $(1, \infty)$ onto $[4\kappa, \infty)$. There is a function $Y$ with $y_\nu(a) = Y(\kappa a^2/(a - 1))$ for every $a > 1$, and $a \mapsto y_\nu(a)$ is continuous on $(1, \infty)$. The map $a \mapsto a/(a - 1)$ is a bijection from $(1, 2)$ onto $(2, \infty)$; for every $a > 1$, the parameter $\alpha = a/(a - 1)$ has $\omega = a$, and the characteristic polynomials at the endemic equilibria for $\alpha = a$ and $\alpha = a/(a - 1)$ are equal, so are their values of $y_\nu$, and one is linearly stable if and only if the other is. If $\mathcal{R}_0 > 1$, $\alpha = 2$ is a local extremum of $a \mapsto y_\nu(a)$, and $y_\nu(a) \ne y_\nu(2)$ for every $a \ne 2$ close enough to $2$.
 
 ## Sources
 
