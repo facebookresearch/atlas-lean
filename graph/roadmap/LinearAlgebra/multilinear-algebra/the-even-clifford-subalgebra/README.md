@@ -1,6 +1,6 @@
 # The even Clifford subalgebra
 
-For a quadratic form on a module over a commutative ring, the even Clifford subalgebra is the parity-zero component with the inherited unit, addition, scalar action and multiplication.
+For a quadratic form on a module over a commutative ring, the even Clifford subalgebra is the subalgebra spanned by products of an even number of generating vectors in the Clifford algebra. The empty product is its unit.
 
 ## Idea
 
