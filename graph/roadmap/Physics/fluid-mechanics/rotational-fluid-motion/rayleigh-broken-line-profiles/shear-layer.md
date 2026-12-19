@@ -8,9 +8,13 @@ Consider two-dimensional linear disturbances that displace the two corners of th
 
 The transverse velocity amplitude $v$ decays as $y\to\pm\infty$ and has the form $Ae^{ky}+Be^{-ky}$ with separate complex coefficients in each open layer. At each corner $y=a$, match the normal displacement and pressure: for a common displacement amplitude $H_a$ on both sides,
 
-$$v(a^-)=v(a^+)=i(n+kU(a))H_a,\qquad \big[(U+n/k)v'-U'v\big]_a=0,$$
+$$v(a^-)=v(a^+)=i(n+kU(a))H_a,\qquad \big[(U+n/k)v'-U'v\big]_a=0.$$
 
-where primes denote $y$ derivatives and brackets denote the upper trace minus the lower trace. In Rayleigh's displacement formulation, put $q=kb$ and write $H_+,H_-$ for the complex amplitudes at $b/2,-b/2$, respectively. The mode equations require a nonzero pair satisfying
+At the displaced interface, tangential velocity must also be continuous, so no extra vortex sheet is introduced. Impose this condition even when $n+kU(a)=0$:
+
+$$[v']_a=ik[U']_a H_a.$$
+
+Here primes denote $y$ derivatives and brackets denote the upper trace minus the lower trace. In Rayleigh's displacement formulation, put $q=kb$ and write $H_+,H_-$ for the complex amplitudes at $b/2,-b/2$, respectively. The mode equations require a nonzero pair satisfying
 
 $$\begin{aligned}
 (q-1+nb/V)H_+ + e^{-q}H_- &= 0,\\
@@ -21,7 +25,9 @@ A mode exists for a given $n$ if and only if
 
 $$n^2=\frac{V^2}{b^2}\big[(kb-1)^2-e^{-2kb}\big].$$
 
-Let $k_*>0$ be the critical wavenumber, defined by taking $k_*b$ to be the positive zero of $(q-1)^2-e^{-2q}$. A growing mode exists exactly for $0<kb<k_*b$.
+A growing mode exists if and only if $(1-q)^2<e^{-2q}$. This holds throughout $0<q\le 1$, since $e^{-q}>1-q$. For $q>1$ the condition is $q-1<e^{-q}$. Thus the unstable band is exactly $0<q<q_*$, where $q_*$ is the unique positive root of
+
+$$q-1=e^{-q}.$$
 
 ## Depends on
 
@@ -29,15 +35,22 @@ None.
 
 ## Proof depends on
 
-None.
+- [Addition law for the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Value of the complex exponential at zero](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
+- [Modulus of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Derivative of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Remarks
 
-The source's claims beyond the statement above. Rayleigh estimates the peak growth at $kb\approx0.8$ and the cutoff at $kb\approx1.3$ (p. 480, table after (30) and following paragraph). Chua gives about $0.4$ and $0.64$, respectively, using $\alpha=kb/2$ (pp. 26–27). For the same cutoff, Meng and Guo report $k_*b/2\approx0.6392$, or $k_*b\approx1.278$ in full widths (pp. 3–4, Fig. 1(a) and (24); p. 7, Fig. 5(b)). The version consulted for this finer numerical estimate is a preprint.
+The source's claims beyond the statement above. Rayleigh estimates the peak growth at $kb\approx0.8$ and the cutoff at $kb\approx1.3$ (p. 480, table after (30) and following paragraph). Chua gives about $0.4$ and $0.64$, respectively, using $\alpha=kb/2$ (pp. 26–27).
+
+For comparison, bisecting $q-1=e^{-q}$ on $[1,2]$ gives $q_*\approx1.2785$ with $q$ based on the full thickness $b$.
 
 ## Sources
 
 - Lord Rayleigh, [*On the stability, or instability, of certain fluid motions*](https://archive.org/details/cu31924073426870/page/474/mode/2up), Proc. London Math. Soc. **11** (1880), 57–70, reprinted in *Scientific Papers*, vol. 1 (Cambridge, 1899), art. 66, pp. 475, 477–480, (2)–(3), (15)–(30) and table; pp. 485–486, (51)–(55) and the restriction on vorticity.
-- Horace Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb/page/670/mode/2up), 6th ed. (1932, Dover printing 1945), §367, pp. 670–672, (1)–(15), especially pressure matching after (9) and the dispersion relation (14). Here $2h=b$, $\mathrm{u}=V$ and $\sigma=n$ in Lamb's notation.
+- Horace Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb/page/670/mode/2up), 6th ed. (1932, Dover printing 1945), §367, pp. 670–672, (1)–(15), especially (6), the pressure and tangential velocity conditions after (9), and the dispersion relation (14). Here $2h=b$, $\mathrm{u}=V$ and $\sigma=n$ in Lamb's notation.
 - Dexter Chua, [*Part III — Hydrodynamic Stability*](https://dec41.user.srcf.net/notes/III_M/hydrodynamic_stability.pdf), Michaelmas 2017 notes for C. P. Caulfield's course, “Piecewise-linear profiles”, pp. 25–27, matching conditions, constant-density example and dispersion plot. The dimensional phase speed is $-n/k$ here.
-- C. Meng and Z. Guo, [*Vorticity wave interaction and exceptional points in shear flow instabilities*](https://arxiv.org/pdf/2303.11842v2), arXiv:2303.11842v2 (3 August 2023), §II, pp. 3–4, (24) and Fig. 2; p. 7, Fig. 5(b), with length scale $b/2$.
