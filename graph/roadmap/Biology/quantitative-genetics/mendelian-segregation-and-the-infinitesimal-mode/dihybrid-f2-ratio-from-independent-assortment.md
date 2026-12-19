@@ -29,9 +29,14 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Proof depends on
 
+
+- [Joint genotype distribution in the dihybrid F2](joint-genotype-distribution-in-the-dihybrid-f2.md)
+
 ## Expansion
 
 Items 1 to 5 follow the source's discussion of Figure 12.16 and the paragraphs that follow it. The counts in the last paragraph are those given in the source's "Testing the Hypothesis of Independent Assortment" exercise.
+
+The joint genotype distribution groups the 16 equally likely Punnett-square cells into nine genotypes before applying dominance. The remaining steps are to show why both pairs of true-breeding parents yield the same F2 distribution and to compare the observed counts with the predicted 9:3:3:1 ratio.
 
 ## Sources
 
