@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Std
-
 /-!
 # Operational semantics of the compaction word loop
 
@@ -56,7 +54,7 @@ theorem move_frontiers (n : Nat) (m : Memory) (a b : Int) :
     simp only [move]
     constructor <;> omega
 
-/-- Words outside the exact destination interval are unchanged. -/
+/-- If `x` lies outside `[a - n, a)`, then `(move n m a b).memory x = m x`. -/
 theorem move_frame (n : Nat) (m : Memory) (a b x : Int)
     (outside : ¬ (a - n ≤ x ∧ x < a)) :
     (move n m a b).memory x = m x := by
@@ -111,12 +109,10 @@ theorem moveLoop_terminates (c : Int) (m : Memory) (a b : Int) :
   by_cases stopped : b ≤ c
   · have zero : (b - c).toNat = 0 := by omega
     simpa only [zero, move] using MoveLoop.done m a b stopped
-  · have count : ((b - c).toNat : Int) = b - c :=
-      Int.toNat_of_nonneg (by omega)
-    have frontier_eq : b - ((b - c).toNat : Int) = c := by omega
+  · have frontier_eq : b - ((b - c).toNat : Int) = c := by omega
     simpa only [frontier_eq] using move_loop (b - c).toNat m a b
 
-/-- Exact operational characterization: the guard fixes the iteration count and final state. -/
+/-- `MoveLoop c m a b r` holds if and only if `r = move (b - c).toNat m a b`. -/
 theorem moveLoop_iff (c : Int) (m : Memory) (a b : Int) (r : MoveResult) :
     MoveLoop c m a b r ↔ r = move (b - c).toNat m a b := by
   constructor
