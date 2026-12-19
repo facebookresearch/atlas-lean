@@ -42,7 +42,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Proof depends on
 
 - [The Weil pairing and the Cartier duality of A[m] and its dual](../construction-of-the-cassels-tate-pairing/weil-pairing-and-cartier-duality.md), for the sign (its item 1)
-- [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/independence-of-the-choices-in-the-cassels-tate-pairing.md)
+- [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/well-definedness-of-the-weil-pairing-construction-at-fixed-m.md)
 
 ## Sources
 

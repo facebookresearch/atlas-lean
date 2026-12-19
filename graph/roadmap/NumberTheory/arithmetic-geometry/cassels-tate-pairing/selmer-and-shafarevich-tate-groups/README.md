@@ -18,6 +18,7 @@ which keep the same module $M$ at the places, but their analogues with the coeff
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md)
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md)
 - [Places of good reduction](places-of-good-reduction.md)
+- [The unramified Kummer image at good reduction](unramified-kummer-image-at-good-reduction.md)
 - [The weak Mordell–Weil theorem](weak-mordell-weil-theorem.md)
 - [A class in H¹(K, A) is locally trivial at almost all places](local-triviality-almost-everywhere.md)
 - [The Selmer exact sequence](selmer-exact-sequence.md)

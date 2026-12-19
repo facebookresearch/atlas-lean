@@ -35,7 +35,7 @@ coefficient pairings. Either way the kernels are the same.
 
 ## Proof depends on
 
-- [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/independence-of-the-choices-in-the-cassels-tate-pairing.md)
+- [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/well-definedness-of-the-weil-pairing-construction-at-fixed-m.md)
 - [The Cassels–Tate pairing does not depend on m](../construction-of-the-cassels-tate-pairing/independence-of-m-in-the-cassels-tate-pairing.md), for the computation with $M$
 - [The Weil pairing is biadditive, Galois-equivariant and compatible in m](../construction-of-the-cassels-tate-pairing/bilinearity-of-the-weil-pairing.md), for $e_M(x, x') = e_m(nx, x')$ (its item 3)
 - [The Weil pairing and the Cartier duality of A[m] and its dual](../construction-of-the-cassels-tate-pairing/weil-pairing-and-cartier-duality.md), for the vanishing of the cup product of Kummer images (its item 2)

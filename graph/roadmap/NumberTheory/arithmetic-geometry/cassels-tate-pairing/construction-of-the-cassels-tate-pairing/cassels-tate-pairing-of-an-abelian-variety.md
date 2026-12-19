@@ -72,7 +72,7 @@ places $v \notin T$:
 ## Proof depends on
 
 - [The cochains of the Cassels–Tate construction are cocycles](cocycle-conditions-in-the-cassels-tate-construction.md), for steps 2 and 3
-- [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md)
+- [The Cassels–Tate pairing does not depend on the choices](well-definedness-of-the-weil-pairing-construction-at-fixed-m.md)
 - [The Cassels–Tate pairing does not depend on m](independence-of-m-in-the-cassels-tate-pairing.md)
 - [Places of good reduction](../selmer-and-shafarevich-tate-groups/places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at a place $v \notin T$
 - [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/good-reduction-l-power-torsion-unramified.md), for the points of $A[m]$ over $K_v^{\mathrm{un}}$ at a place $v \notin T$, for the choice of $\beta_v$ in $A(K_v^{\mathrm{un}})$

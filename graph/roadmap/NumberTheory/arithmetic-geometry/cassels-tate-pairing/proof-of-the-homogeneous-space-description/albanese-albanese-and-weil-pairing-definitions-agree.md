@@ -29,7 +29,7 @@ and $\bar\gamma_v - \gamma_v = d(q_v \cup (m\mathfrak{a}'_v))$ is a coboundary.
 ## Proof depends on
 
 - [The Weil pairing through a Poincaré divisor](../construction-of-the-cassels-tate-pairing/weil-pairing-through-a-poincare-divisor.md), for $e_m(x, x') = (m\mathfrak{b}) \cup \mathfrak{b}' - \mathfrak{b} \cup (m\mathfrak{b}')$
-- [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/independence-of-the-choices-in-the-cassels-tate-pairing.md)
+- [The Cassels–Tate pairing does not depend on the choices](../construction-of-the-cassels-tate-pairing/well-definedness-of-the-weil-pairing-construction-at-fixed-m.md)
 - [The Albanese–Albanese definition of the Cassels–Tate pairing](albanese-albanese-definition-of-the-cassels-tate-pairing.md), for the independence of its choices
 
 ## Sources
