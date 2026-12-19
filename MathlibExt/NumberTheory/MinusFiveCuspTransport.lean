@@ -18,6 +18,10 @@ import Mathlib.Tactic
 Use integral homogeneous coordinates. A matrix transports one pair to the other as
 projective points if their determinant after the action vanishes. The two pairs are
 nonzero, and every matrix used in this criterion is invertible over the fraction field.
+
+Neither point lies on $\mathbb P^1(\mathbb Q)$. Both explicit transports in the main theorem
+send the pair $(3,1-s)$ to $(1-s,3)$, which is $(1-s)/2$ times $(2,1+s)$; the test file checks
+these products.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -26,10 +30,15 @@ open Matrix
 open scoped MatrixGroups
 
 /-- **Two quadratic cusps are equivalent over the integers of the field but not under SL₂(ℤ).**
-Write $s=\sqrt{-5}$. Over $\mathbb Z[s]$ the determinant-one matrix
-$\begin{pmatrix}-2s&-4+s\\4-s&-4-s\end{pmatrix}$ carries
-$[3:1-s]$ to $[2:1+s]$. No determinant-one integral matrix carries the first to the
-second, although interchanging the coordinates, of determinant minus one, does.
+Write $s=\sqrt{-5}$ and $R=\mathbb Z[s]$. Say that a $2\times2$ matrix $M$ over $R$ carries
+$[3:1-s]$ to $[2:1+s]$ when $M$ sends the pair $(3,1-s)$ to a pair $(u,v)$ with $(1+s)u=2v$.
+Both pairs are nonzero, so for an invertible $M$ this equation says that $M$ maps the point
+$[3:1-s]$ of the projective line $\mathbb P^1(\mathbb Q(\sqrt{-5}))$ to the point
+$[2:1+s]$: an equality of projective points, not of the pairs themselves. Integer matrices act
+on this line through the inclusion $\mathbb Z\subset R$ (scalar extension). Then the
+determinant-one matrix $\begin{pmatrix}-2s&-4+s\\4-s&-4-s\end{pmatrix}$ over $R$ carries
+$[3:1-s]$ to $[2:1+s]$; no matrix in $\mathrm{SL}_2(\mathbb Z)$ does; and the coordinate swap
+$\begin{pmatrix}0&1\\1&0\end{pmatrix}$, of determinant $-1$, does.
 
 Source: Keith Conrad, *Ideal classes and SL₂*, Example 4.4, pp. 5–6 and footnote 2,
 <https://kconrad.math.uconn.edu/blurbs/gradnumthy/SL2classno.pdf>. The obstruction is
