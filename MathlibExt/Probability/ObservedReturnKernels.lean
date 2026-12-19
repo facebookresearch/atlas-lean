@@ -36,9 +36,10 @@ private abbrev W := P.toBlocks₂₁
 private abbrev Q := P.toBlocks₂₂
 
 /-- **Escape test on hidden states.** Split finite states into observed $A$ and hidden $B$,
-with decidable equality. For each hidden $x$, at some finite $k$ the row sum of $Q^k$ is
-strictly less than one, where $Q=P_{BB}$. This condition permits different horizons and
-hidden holding loops; for a stochastic kernel the missing mass has reached $A$ by time $k$.
+with decidable equality, and let $Q=P_{BB}$ be the hidden block of a real matrix $P$. The test
+asks that for every hidden start $x \in B$, including hidden states that no observed state
+reaches, there is a finite $k$ (depending on $x$) at which the row sum of $Q^k$ at $x$ is
+strictly less than one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.48 p. 35 uses visits by a fixed horizon. This killed-block escape test for
@@ -56,11 +57,13 @@ unrestricted return paths. -/
   | 0, x, _ => P (.inr x) (.inl j)
   | n + 1, x, w => P (.inr x) (.inr (w 0)) * exitWord j n (w 0) (fun k ↦ w k.succ)
 
-/-- **Kernel at positive return times.** For a real stochastic matrix on the finite split
-$A⊕B$ with decidable equality and hidden escape as above, record the first new visit to $A$
-after at least one step. The kernel is $U+V(I-Q)^{-1}W$, with blocks in observed/hidden
-order. The inverse and identification with a sum of trajectory weights are proved below;
-this definition is not a row renormalization of $U$.
+/-- **Kernel at positive return times.** For any real matrix $P$ on the finite split $A⊕B$
+with decidable equality, with blocks $U=P_{AA}$, $V=P_{AB}$, $W=P_{BA}$ and $Q=P_{BB}$, this is
+the matrix $U+V(I-Q)^{-1}W$ on $A$, where $(I-Q)^{-1}$ is Mathlib's matrix inverse (the zero
+matrix when $I-Q$ is singular). Only when $P$ is stochastic and passes the escape test on every
+hidden start do `excursions` and `stochastic` identify it with the sum of first-return path
+weights after at least one step and show it is stochastic; outside these hypotheses it is not
+identified with a return law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–36 gives the hitting and transition conventions; this return-kernel formula is
@@ -202,8 +205,9 @@ theorem stochastic (hp : P ∈ rowStochastic ℝ _) (he : Escapes P) :
 equality, suppose a real stochastic kernel passes hidden escape and a nonnegative stationary
 probability row $π$ gives the observed set mass $m>0$. Then $π_i/m$ on observed states is a
 nonnegative stationary probability row for the positive-return kernel. No detailed balance
-or irreducibility is assumed. Unit total mass is for the probability interpretation; the
-invariance calculation uses only stationarity and positive mass on the observed set.
+or irreducibility is assumed. The proof does not use the unit total mass of $π$; it does use
+stochasticity and the escape test, through the invertibility of $I-Q$, together with
+stationarity, nonnegativity and positive mass on the observed set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 describes row evolution. The preservation of the restricted stationary law through
@@ -286,12 +290,13 @@ theorem single (M : Matrix (A ⊕ Unit) (A ⊕ Unit) ℝ) (hp : M ∈ rowStochas
   change U M i j + (V M * Z M) i j = _
   rw [Matrix.mul_apply, Fintype.sum_unique, sol, mul_div_assoc]; rfl
 
-/-- **Order independence of two successive single-state eliminations.** Let a finite real
-row matrix have distinct hidden vertices $a,b$ and retained endpoints $i,j$ outside them.
-Write $T_h(M)_{ij}=M_{ij}+M_{ih}M_{hj}/(1-M_{hh})$ for its single-state formula. If both
-initial complements and $(1-M_{aa})(1-M_{bb})-M_{ab}M_{ba}$ are positive, both elimination
-orders have positive remaining denominators and give the same retained entry. The algebra
-also works without stochasticity or index distinctness; those specify its walk interpretation.
+/-- **Order independence of two successive single-state eliminations.** Let $M$ be a real
+square matrix indexed by any type $T$, and let $a,b,i,j \in T$ be arbitrary indices. Write
+$T_h(M)_{xy}=M_{xy}+M_{xh}M_{hy}/(1-M_{hh})$. If $1-M_{aa}$, $1-M_{bb}$ and
+$(1-M_{aa})(1-M_{bb})-M_{ab}M_{ba}$ are positive, then $1-T_a(M)_{bb}$ and $1-T_b(M)_{aa}$ are
+positive and $T_b(T_a(M))_{ij}=T_a(T_b(M))_{ij}$. No finiteness, stochasticity or
+distinctness is assumed. In the walk interpretation, $M$ is a stochastic kernel, $a$ and $b$
+are distinct hidden states and $i,j$ are retained endpoints.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–36 gives row-walk context; the commutation of the two excursion eliminations is

@@ -64,3 +64,34 @@ example : Escapes delayed ∧ (∑ y, delayed.toBlocks₂₂ false y) = 1 := by
   · intro x; use 2; cases x <;>
       norm_num [sq, Matrix.mul_apply, Matrix.toBlocks₂₂, submatrix, delayed]
   · norm_num [Matrix.toBlocks₂₂, submatrix, delayed]
+
+-- The delayed-escape chain with a one-step self-return at the observed state: the observed
+-- kernel counts the direct step `1 / 2` and the excursion through both hidden states.
+private noncomputable def delayedLoop : Matrix (Unit ⊕ Bool) (Unit ⊕ Bool) ℝ
+  | .inl _, .inl _ => 1 / 2
+  | .inl _, .inr false => 1 / 2
+  | .inr false, .inr true | .inr true, .inl _ => 1
+  | _, _ => 0
+
+private lemma delayedLoop_rows : delayedLoop ∈ rowStochastic ℝ _ := by
+  rw [mem_rowStochastic_iff_sum]; constructor
+  · intro i j; rcases i with _ | (_ | _) <;> rcases j with _ | (_ | _) <;> norm_num [delayedLoop]
+  · intro i; rcases i with _ | (_ | _) <;> norm_num [delayedLoop, Fintype.sum_sum_type]
+
+private lemma delayedLoop_esc : Escapes delayedLoop := by
+  intro x; use 2; cases x <;>
+    norm_num [sq, Matrix.mul_apply, Matrix.toBlocks₂₂, submatrix, delayedLoop]
+
+example : observed delayedLoop () () = 1 ∧
+    observed delayedLoop () () = delayedLoop (.inl ()) (.inl ()) + 1 / 2 ∧
+    ∑' n, ∑ w, exitWord delayedLoop () n false w = 1 := by
+  obtain ⟨-, -, hex⟩ := excursions delayedLoop delayedLoop_rows delayedLoop_esc
+  obtain ⟨-, -, hst⟩ := stochastic delayedLoop delayedLoop_rows delayedLoop_esc
+  have one : observed delayedLoop () () = 1 := by
+    simpa using sum_row_of_mem_rowStochastic hst ()
+  have e := hex () ()
+  simp only [Fintype.sum_bool] at e
+  norm_num [delayedLoop] at e
+  refine ⟨one, ?_, ?_⟩
+  · norm_num [delayedLoop]; linarith
+  · linarith
