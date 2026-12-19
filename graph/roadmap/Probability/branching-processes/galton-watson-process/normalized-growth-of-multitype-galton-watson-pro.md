@@ -29,3 +29,4 @@ For $K=1$ this is the [Galton–Watson martingale and its finite-variance limit]
 ## Sources
 
 - K. B. Athreya and P. E. Ney, *Branching Processes*, Springer (1972), <https://link.springer.com/chapter/10.1007/978-3-642-65371-1_1>, multitype limit theorems (statement and proof).
+- T. E. Harris, [*Some Mathematical Models for Branching Processes*](https://digicoll.lib.berkeley.edu/nanna/record/112763/files/math_s2_article-22.pdf?withWatermark=0&withMetadata=0&registerDownload=1&version=1), *Proceedings of the Second Berkeley Symposium on Mathematical Statistics and Probability* (1951), pp. 305–328, §3, printed pp. 312–315. For the positively regular case with fixed initial population and finite second moments, see equation (3.5) for the spectral remainder after the rank-one term, (3.6)–(3.8) for the Perron scalar martingale, and (3.10)–(3.17), especially (3.12), for the vector second-moment argument.
