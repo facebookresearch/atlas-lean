@@ -21,3 +21,6 @@
 - [Space bound for work-stealing schedules of fully strict computations](space-bound-for-work-stealing.md)
 - [Cache-miss upper bound for work stealing on nested-parallel computations](cache-complexity-of-randomized-work-stealing.md)
 - [Expected cache misses of randomized work stealing](expected-cache-misses-of-randomized-work-stealing.md)
+- [Cole's theorem: work-optimal O(log n)-time EREW PRAM parallel merge sort](cole-parallel-merge-sort.md)
+- [Cook–Dwork–Reischuk theorem: $\Omega(\log n)$ time lower bound for CREW PRAM](cook-dwork-reischuk-crew-pram.md)
+- [Beame–Håstad theorem: $\Omega(\log n / \log \log n)$ time lower bound for Parity on CRCW PRAM](beame-hastad-crcw-pram-parity.md)
