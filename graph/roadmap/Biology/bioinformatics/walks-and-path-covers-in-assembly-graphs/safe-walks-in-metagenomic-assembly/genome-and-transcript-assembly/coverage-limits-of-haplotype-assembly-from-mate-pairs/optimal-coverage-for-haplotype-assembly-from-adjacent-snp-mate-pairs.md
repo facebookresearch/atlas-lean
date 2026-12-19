@@ -10,7 +10,7 @@ is the optimal coverage. In the noiseless case $p=0$, reconstruction is the coup
 
 ## Remarks
 
-The source defines $c(p)$ as the optimal coverage "for any $\epsilon > 0$" (Section III, p. 3); this fails, see the Expansion. The source proves its theorem in a relaxation of this model: "We will not fix the number of reads $M$ to be $c(p)(n-1) \ln n$ but instead allow $M$ to be random, and in particular, be distributed as Poiss$(c(p)(n-1) \ln n)$", a relaxation that, it states, "only simplifies the analysis and does not affect the result" (Section III, p. 3). Its Theorem 3.1 states no condition on $p$; its proof assumes $\theta<\tfrac12$ (Section III, p. 4, before (5)), that is $p\ne\tfrac12$.
+The source defines $c(p)$ as the optimal coverage for every $\epsilon > 0$ (Section III, p. 3); this fails, see the Expansion. The source proves its theorem in a relaxation of this model, where the number of reads $M$ is not fixed at $c(p)(n-1) \ln n$ but is random, with distribution Poiss$(c(p)(n-1) \ln n)$, a relaxation that, it states, makes the analysis simpler without changing the result (Section III, p. 3). Its Theorem 3.1 states no condition on $p$; its proof assumes $\theta<\tfrac12$ (Section III, p. 4, before (5)), that is $p\ne\tfrac12$.
 
 ## Expansion
 

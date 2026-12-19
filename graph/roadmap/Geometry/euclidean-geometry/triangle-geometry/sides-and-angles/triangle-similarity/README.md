@@ -6,7 +6,7 @@ Take two ordered triples, each in an affine space with the metric induced by a r
 
 Think of comparing lengths in two different units: the lengths need not agree, but the same positive conversion factor must work for every pair of vertices.
 
-Source: Mathlib, [the distance criterion for similarity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Similarity.lean#L242 "similar_iff_exists_pos_dist_eq").
+Source: Mathlib, [the angle–angle criterion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Similarity.lean#L36 "EuclideanGeometry.similar_of_angle_angle"), with similarity read as a common positive distance scale by [the distance criterion for similarity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Similarity.lean#L242 "similar_iff_exists_pos_dist_eq").
 
 ## Statements
 

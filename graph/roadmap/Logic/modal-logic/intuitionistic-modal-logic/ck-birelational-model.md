@@ -2,7 +2,7 @@
 
 A CK frame is a tuple $F=(W,e,\le,R)$, where $W$ is a set of worlds, $\le$ is a preorder on $W$, and $R$ is a binary relation on $W$. The distinguished world $e\in W$ has no world strictly or equivalently above it other than itself: $e\le v$ implies $v=e$. Its only $R$-successor is itself: $eRv$ iff $v=e$. The frame puts no further condition on $R$; in particular, other worlds may access $e$.
 
-A CK model $M=(F,V)$ assigns to each propositional letter $p$ an upset $V(p)$ of $\le$ containing $e$; an upset contains every $v\ge w$ whenever it contains $w$. Write $M,w\Vdash\varphi$ for forcing. Atoms use $w\in V(p)$, and $\wedge$, $\vee$ and $\to$ use the [intuitionistic forcing clauses](../../propositional-logic/intuitionistic-propositional-logic/kripke-models-for-ipc.md), with the preorder $\le$ in the implication clause. The other clauses are
+A CK model $M=(F,V)$ assigns to each propositional letter $p$ an upset $V(p)$ of $\le$ containing $e$; an upset contains every $v\ge w$ whenever it contains $w$. Write $M,w\Vdash\varphi$ for forcing. Atoms use $w\in V(p)$, and $\wedge$, $\vee$ and $\to$ use the [intuitionistic forcing clauses](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/kripke-models-for-ipc.md), with the preorder $\le$ in the implication clause. The other clauses are
 
 $$
 \begin{aligned}
@@ -19,7 +19,7 @@ For a set $\Gamma$ of formulas, a model validates $\Gamma\Rightarrow\varphi$ if 
 ## Depends on
 
 - [Intuitionistic modal formulas](formula.md)
-- [Kripke models for intuitionistic propositional logic, for the propositional forcing clauses](../../propositional-logic/intuitionistic-propositional-logic/kripke-models-for-ipc.md)
+- [Kripke models for intuitionistic propositional logic, for the propositional forcing clauses](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/kripke-models-for-ipc.md)
 
 ## Proof depends on
 

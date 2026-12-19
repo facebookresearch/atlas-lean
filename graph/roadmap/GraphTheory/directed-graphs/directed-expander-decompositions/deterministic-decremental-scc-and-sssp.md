@@ -14,7 +14,7 @@ Maintain an approximate directed vertex-expander decomposition with $\phi=n^{-1/
 ## Depends on
 
 - [Dynamic graph problems](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
-- [Amortized cost of an operation](../../../ComputerScience/data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../../ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 - [Strongly connected vertices](../../../ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md)
 
 ## Proof depends on

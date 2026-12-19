@@ -7,4 +7,4 @@
 
 ## Related topics
 
-- [Mirror-prox method](../mirror-prox-method/README.md): an algorithm with rate $O(1/N)$ for variational inequalities with monotone Lipschitz operators on convex sets.
+- [Mirror-prox method](../optimization-algorithms/mirror-prox-method/README.md): an algorithm with rate $O(1/N)$ for variational inequalities with monotone Lipschitz operators on convex sets.
