@@ -1,20 +1,24 @@
 # Brennan's conjecture
 
-Let $W\subsetneq\mathbb C$ be a simply connected domain and $\phi$ a conformal map of $W$ onto the open unit disk $\mathbb D$.
+Call $\Omega \subseteq \mathbb C$ an [admissible domain](../../../not-yet-classified/brennan-integrability/admissible-domain.md) if it is open and simply connected and has at least two distinct boundary points in the extended complex plane $\mathbb C \cup \{\infty\}$, and call $\phi$ a [conformal map of $\Omega$ onto the open unit disk](../../../not-yet-classified/brennan-integrability/is-conformal-equiv-to-unit-disk.md) $\mathbb D$ if $\phi$ is a bijection of $\Omega$ onto the [open unit disk](../riemann-mapping-theorem/unit-disk.md) $\mathbb D$, complex differentiable at every point of $\Omega$ with $\phi' \ne 0$ there.
 
-The *Brennan conjecture* asserts that $\iint_W|\phi'|^s\,dA<\infty$ for every real $s$ with $4/3<s<4$, where $dA$ is planar Lebesgue area.
+The *Brennan conjecture* asserts that for every real $p$ with $4/3 < p < 4$, every admissible domain $\Omega$ and every conformal map $\phi$ of $\Omega$ onto $\mathbb D$,
 
-## Depends on
+$$\iint_\Omega |\phi'(z)|^p\,dA(z) < \infty,$$
 
-- [Open unit disk](../riemann-mapping-theorem/unit-disk.md).
+where $dA$ is planar Lebesgue measure.
 
 ## Remarks
 
-**The source's formulation.** Bertilsson (Section 1.1): Brennan's original version [Bre78] concerns a conformal map $\varphi$ of a domain $\Omega$ onto the unit disc, $\iint_\Omega|\varphi'|^q\,dA<\infty$ (1.13) for $\frac43<q<4$; the change of variables to $f=\varphi^{-1}$ turns (1.13) into $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$ (1.14).
+The source's claims beyond the statement above. Bertilsson (Section 1.1): Brennan's original version [Bre78] concerns a conformal map $\varphi$ of a domain $\Omega$ onto the unit disc, $\iint_\Omega|\varphi'|^q\,dA<\infty$ (1.13) for $\frac43<q<4$; the change of variables to $f=\varphi^{-1}$ turns (1.13) into $\iint_{\mathbb D}|f'|^{2-q}\,dA<\infty$ (1.14).
 
-**Known results.** Bertilsson (Section 1.1), for the integral (1.14): for a Koebe function it diverges when $q\le\frac43$ or $q\ge4$; Feng and MacGregor's result (1.6) with the distortion estimate (1.2) makes it finite for $\frac43<q<3$; Carleson's harmonic-measure argument let Brennan push the upper limit to $3+\varepsilon$; and Pommerenke's estimate (1.10) yields (1.14) for $\frac43<q<3.399$. Hedenmalm and Shimorin (Section 1) recall that Brennan's familiar conjecture amounts to $R_{CM}=2$, or equivalently to $B_{\mathcal S}(-2)=1$.
+Bertilsson (Section 1.1), for the integral (1.14): for a Koebe function it diverges when $q\le\frac43$ or $q\ge4$; Feng and MacGregor's result (1.6) with the distortion estimate (1.2) makes it finite for $\frac43<q<3$; Carleson's harmonic-measure argument let Brennan push the upper limit to $3+\varepsilon$; and Pommerenke's estimate (1.10) yields (1.14) for $\frac43<q<3.399$. Hedenmalm and Shimorin (Section 1) recall that Brennan's familiar conjecture amounts to $R_{CM}=2$, or equivalently to $B_{\mathcal S}(-2)=1$.
 
 **Unrefereed claims.** [OpenAI's unrefereed preprint (2026)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Brennans-conjecture-and-sharp-inverse-square-integral-means-September-24-2026/paper.pdf) claims a proof of the statement above. An unrefereed preprint by I. Binder, O. Ivrii, I. Prause and S. Smirnov, "Brennan's Conjecture and the Universal Integral Means Spectrum" ([arXiv:2610.23853](https://arxiv.org/abs/2610.23853), 16 October 2026) (Abstract).
+
+## Related topics
+
+- [Problem 6.94](../../../not-yet-classified/hayman-problem694-source-formulation/statement.md) asks whether the sharp range of universal exponents is exactly $(4/3, 4)$, a stronger statement.
 
 ## Sources
 
