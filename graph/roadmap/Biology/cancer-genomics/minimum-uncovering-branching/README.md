@@ -43,7 +43,6 @@
 - [Cumulative frequencies are subtree usages](cum-freq-eq-sum-subtree.md)
 - [Uniqueness of the usage matrix among matrices with unit row sums](eq-usage-of-generated-by-of-sum.md)
 - [Lemma 1, uniqueness](eq-usage-of-generated-by.md)
-- [Theorem 1 (multi-state sum condition)](generates-iff-mssc.md)
 - [Two states: descendant sets are singletons](desc-set-eq-singleton-of-two.md)
 - [Two states: cumulative frequencies are state-`1` frequencies](cum-freq-some-of-two.md)
 - [Two states: the multi-state sum condition is the sum condition](mssc-iff-of-two.md)
