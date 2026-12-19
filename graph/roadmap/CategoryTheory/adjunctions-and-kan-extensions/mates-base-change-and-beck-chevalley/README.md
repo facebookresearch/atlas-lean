@@ -12,3 +12,4 @@ Mates and conjugates under adjunctions, their uniqueness and iteration, base-cha
 - [Mates of an adjunction and binary product comparisons](adjunction-product-mate/README.md)
 - [Base-change map of a pullback square as an adjunction mate](canonical-adjunction-base-change/README.md)
 - [Leibniz corner adjunctions induced by conjugate mates](leibniz-mate/README.md)
+- [Mates under adjunctions](mates-under-adjunctions/README.md)

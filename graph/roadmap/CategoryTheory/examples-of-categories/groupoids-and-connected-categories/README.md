@@ -11,3 +11,5 @@ Groupoids, vertex groups and connected groupoids, groupoid completions of catego
 - [Groupoid completion of a category with a terminal object has unique morphisms](free-groupoid-terminal-homs/README.md)
 - [Groupoid completion of a path category as the free groupoid of a quiver](free-path-completion/README.md)
 - [Full Of Map End](full-of-surjective-map-end.md)
+- [Connected components of a category](connected-components-of-a-category/README.md)
+- [Subgroupoids given by arrow families](subgroupoids-given-by-arrow-families/README.md)

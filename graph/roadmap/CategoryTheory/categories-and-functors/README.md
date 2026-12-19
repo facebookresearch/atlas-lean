@@ -24,3 +24,4 @@ The basic language of category theory: categories, functors, natural transformat
 - [Frame Preserving Functor Models](frame-map.md)
 - [Nerve Monomorphism](nerve-map-mono-of-faithful.md)
 - [Transport of relative projectivity and injectivity along functors](relative-projectivity-transport/README.md)
+- [The centre of a category](the-centre-of-a-category/README.md)

@@ -8,3 +8,4 @@ Limits and colimits of enriched functors computed pointwise, Hom actions on them
 - [Pointwise limits of enriched functors](pointwise-limit/README.md)
 - [Hom actions on pointwise limits of enriched functors](pointwise-limit-action/README.md)
 - [Evaluations jointly reflect limits of enriched functors](pointwise-limit-reflection/README.md)
+- [Conical limits in an enriched ordinary category](conical-limits-in-an-enriched-ordinary-category/README.md)

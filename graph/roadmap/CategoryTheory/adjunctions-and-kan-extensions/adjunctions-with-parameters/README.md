@@ -9,3 +9,4 @@ Adjunctions depending on a parameter: selected units and source mates, restricti
 - [Postcomposing a parametrized adjunction with an adjunction](original-parametrized-postcomposition/README.md)
 - [Comparing left adjoints of parametrized adjunctions](parametrized-left-iso-comparison/README.md)
 - [Transport of parametrized adjunctions along equalities of functors](whole-recovery/README.md)
+- [Parametrized adjunctions](parametrized-adjunctions/README.md)
