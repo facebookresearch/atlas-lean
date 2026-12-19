@@ -18,8 +18,11 @@ Combined with the Cheeger–Gromoll structure theorem, the universal cover of an
 - [Geodesic rays, lines, and Busemann functions](busemann-function-and-lines.md)
 - [Laplacian comparison theorem](../../riemannian-volume/volume-comparison/laplacian-comparison-theorem.md)
 - [Bochner–Weitzenböck identity](../../spectral-geometry/laplace-beltrami-operator/bochner-and-hodge-theory/bochner-weitzenbock-identity.md)
+- [Harmonicity of the two Busemann functions of a line](line-busemann-harmonicity.md)
+- [Parallel unit gradient of a line Busemann function](line-busemann-parallel-unit-gradient.md)
 
 ## Expansion
+
 
 A complete expansion should factor the Cheeger–Gromoll proof into:
 
@@ -27,6 +30,8 @@ A complete expansion should factor the Cheeger–Gromoll proof into:
 2. Applying this to both $b_+ = b_\gamma$ and $b_- = b_{\gamma_-}$ of the line $\gamma$: since $b_+ + b_- \ge 0$, vanishes along $\gamma$, and satisfies $\Delta(b_+ + b_-) \le 0$, Calabi's strong maximum principle for barrier superharmonic functions forces $b_+ + b_- \equiv 0$, so $b_+$ is weakly harmonic and hence smooth by local elliptic regularity for scalar harmonic functions.
 3. Showing $|\nabla b_+| \equiv 1$ via asymptotic rays, then applying the Bochner–Weitzenböck identity to deduce $\nabla^2 b_+ \equiv 0$.
 4. Integrating the parallel unit gradient vector field $\nabla b_+$ to construct the global isometry $b_+^{-1}(0) \times \mathbb{R} \xrightarrow{\sim} M$.
+
+[Harmonicity of the two Busemann functions of a line](line-busemann-harmonicity.md) gives the argument in step 2 once harmonic comparison is available. [Parallel unit gradient of a line Busemann function](line-busemann-parallel-unit-gradient.md) gives step 3. The cut-locus argument for harmonic comparison in step 1 and the global product construction in step 4 remain to be supplied.
 
 ## Sources
 
