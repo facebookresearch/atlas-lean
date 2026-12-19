@@ -1,7 +1,4 @@
 # Minimal polynomials and integrality
-## Cardinality
-
-- [Counting elements of an algebraic extension](counting-elements-of-an-algebraic-extension/README.md)
 
 ## Minimal polynomials
 
@@ -11,3 +8,7 @@
 ## Integrally closed domains
 
 - [Integrality via equality of minimal polynomials](minpoly-eq-map-iff-is-integral.md)
+
+## Cardinality
+
+- [Counting elements of an algebraic extension](counting-elements-of-an-algebraic-extension/README.md)

@@ -10,5 +10,5 @@ The polynomial is part of the pair: the same element may be paired with differen
 
 ## Sources
 
-- The Stacks Project, [Lemma 9.8.9 (Tag 09GK)](https://stacks.math.columbia.edu/tag/09GK), statement revision `611da6686f6e84cb98fe2176cba2d33e8c702d0f`, proof, for covering an algebraic extension **of fields** by finite root sets of nonconstant polynomials. The pair bound for torsion-free algebras of domains is the pinned result.
+- The Stacks Project, [Lemma 9.8.9 (Tag 09GK)](https://stacks.math.columbia.edu/tag/09GK), statement revision `611da6686f6e84cb98fe2176cba2d33e8c702d0f`, proof at revision `c043efe472ce18f9d0a3cc215bba228ddef724be`, for covering an algebraic extension **of fields** by finite root sets of nonconstant polynomials. The pair bound for torsion-free algebras of domains is the pinned result.
 - Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [Algebra.IsAlgebraic.lift_cardinalMk_le_sigma_polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Algebraic/Cardinality.lean#L32 "Algebra.IsAlgebraic.lift_cardinalMk_le_sigma_polynomial").
