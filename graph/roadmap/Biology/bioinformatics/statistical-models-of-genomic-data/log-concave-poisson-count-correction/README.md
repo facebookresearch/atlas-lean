@@ -8,6 +8,8 @@ Per-base read counts from ChIP-seq, DNase-seq and RNA-seq are far more overdispe
 - [Is Accelerated Proximal Ascent](is-accelerated-proximal-ascent.md)
 - [Poisson log-concave read-count model and quadrature estimation](poisson-log-concave-model.md)
 - [Poisson log-concave compound model for read counts](poisson-log-concave-compound-model-for-read-counts.md)
+- [Quadrature marginal of the Poisson log-concave model](quadrature-marginal-of-the-poisson-log-concave-model.md)
+- [Quadrature log-likelihood of the Poisson log-concave model](quadrature-log-likelihood-of-the-poisson-log-concave-model.md)
 - [Poissonization transform of overdispersed counts](poissonization-transform-of-overdispersed-counts.md)
 - [Marginal nonneg](marginal-nonneg.md)
 - [Mixed Poisson mass identity](marginal-eq-poisson-mixture-real.md)
