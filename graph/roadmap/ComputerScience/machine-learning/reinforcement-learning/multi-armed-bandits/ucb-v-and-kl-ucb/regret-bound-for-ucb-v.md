@@ -26,7 +26,7 @@ $$
 ## Proof depends on
 
 - [Bernstein's inequality](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/bernstein-inequality.md)
-- [Empirical Bernstein bound for bounded variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/empirical-bernstein-bound-for-bounded-variables.md)
+- [Empirical Bernstein bound for bounded variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/empirical-bernstein-bound-for-bounded-iid-variables.md)
 - [Regret decomposition for stochastic bandits](../regret-decomposition-for-stochastic-bandits.md)
 
 ## Sources

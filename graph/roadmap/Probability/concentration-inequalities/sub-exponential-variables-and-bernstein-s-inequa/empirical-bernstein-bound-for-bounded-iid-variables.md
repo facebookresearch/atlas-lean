@@ -33,6 +33,13 @@ be the empirical mean and the empirical variance of $X_1, \dots, X_t$. Then:
 The source states both parts for every $t \in \mathbb{N}$, where $\mathbb{N}$ contains $0$. This page states the
 first part for $t \ge 1$ and the second for $t \ge 3$ (Section A.3, pp. 36–37).
 
+## Remarks
+
+The source's claims beyond the statement above. To prove the first part, the source proves the slightly stronger
+bound of [Empirical Bernstein bound uniform over a fixed horizon](empirical-bernstein-bound-uniform-over-a-horizon.md),
+simultaneous over $1 \le t \le n$ for a fixed horizon $n$, and it derives the second part from that bound (Section A.3,
+(47) and (51), pp. 36–37).
+
 ## Depends on
 
 - [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
@@ -43,22 +50,8 @@ first part for $t \ge 1$ and the second for $t \ge 3$ (Section A.3, pp. 36–37)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion links pages for the two results the source's proof (Section A.3, pp. 34–37) rests on:
-
-- Freedman's tail bound for martingales, Result (1.6) of D. A. Freedman, "On tail probabilities for martingales",
-  *The Annals of Probability* 3(1) (1975), 100–118 (not read; unverified), which the source applies in the proof of its Lemma 5
-  (p. 34) to sums of independent variables bounded above, with any law. The graph's
-  [Freedman's maximal inequality for adaptive supermartingales](../adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
-  covers processes whose steps have discrete laws only;
-- the source's Lemma 5 (Section A.3, pp. 34–35): for independent copies $U_1, \dots, U_n$ of a variable bounded
-  above, two Bennett-type bounds on $t(\bar U_t - \mathbb{E} U)$ that hold simultaneously for $1 \le t \le n$ with
-  probability at least $1 - e^{-x}$, one with the variance, from Freedman's result, and one with the second moment, from
-  a change in the supermartingale behind it (p. 35).
+- [Empirical Bernstein bound uniform over a fixed horizon](empirical-bernstein-bound-uniform-over-a-horizon.md)
 
 ## Sources
 
-- J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; the version read is the authors' copy, whose numbering and pages are used here, <https://imagine.enpc.fr/publications/papers/TCS08.pdf>: Theorem 1 (pp. 8–9), with $0 \in \mathbb{N}$ (p. 6) and the rewards in $[0, b]$ for some $b > 0$ (Section 3, p. 7), and its proof, Lemma 5 and Section A.3 (pp. 34–37).
+- J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; authors' copy, whose numbering and pages are used here: <https://sites.ualberta.ca/~szepesva/papers/ucbtuned-journal.pdf>. Theorem 1 (pp. 8–9), with $0 \in \mathbb{N}$ (p. 6) and the rewards in $[0, b]$ for some $b > 0$ (Section 3, p. 7), and its proof (Section A.3, pp. 36–37).
