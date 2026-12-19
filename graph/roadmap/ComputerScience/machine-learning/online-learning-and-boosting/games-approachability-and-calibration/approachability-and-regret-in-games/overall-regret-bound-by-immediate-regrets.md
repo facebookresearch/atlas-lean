@@ -18,7 +18,8 @@ If $i$ has no decision to make, both sides are zero.
 
 ## Proof depends on
 
-- The decomposition of full counterfactual regret for a fixed continuation into action regrets weighted by that continuation's own probabilities (Gibson, Lemma B.1), and its sum over the player's first information sets (Theorem 5.1).
+- [Decomposition of full counterfactual regret](full-counterfactual-regret-decomposition.md)
+- [Overall regret from first information sets](overall-regret-from-first-information-sets.md)
 
 ## Sources
 
