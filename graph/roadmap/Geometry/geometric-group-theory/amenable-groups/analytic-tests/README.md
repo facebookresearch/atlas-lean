@@ -9,3 +9,7 @@ These articles examine amenability through fixed points, Reiter’s condition, s
 - [Amenability and unitarizability of arbitrary discrete groups, as a statement](amenable-iff-all-bounded-representations-unitarizable.md)
 - [A separable 101-bounded representation of a countable nonamenable group, as a statement](countable-nonamenable-separable-representation.md)
 - [Near-isometric nonunitarizable representations of nonamenable groups, as a statement](near-isometric-nonamenable-witness.md)
+- [Symmetric random walk averaging is a self-adjoint contraction](symmetric-random-walk-self-adjoint-contraction.md)
+- [Norm-one Markov averaging has nonnegative approximate fixed vectors](norm-one-markov-averaging-nonnegative-approximate-fixed-vectors.md)
+- [Almost fixed vectors for Markov averaging are almost invariant under translations](markov-almost-fixed-vectors-are-almost-invariant.md)
+- [Even-step return probabilities determine the Markov operator norm](even-step-return-probabilities-determine-markov-norm.md)
