@@ -28,34 +28,31 @@ This condition is part of the claim, not a property of arbitrary summaries.
 
 ## Depends on
 
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [One round of rejection ABC with a metric on summaries](abc-metric-summary-round.md) (metric case)
+
+## Proof depends on
+
+- [Mass of a rectangle under a measure and a kernel](../../../../Probability/foundations/product-spaces-and-conditional-expectations/comp-prod-apply-prod.md)
+- [Finite intersections for independent functions](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-meas-bi-inter.md)
+- [Normalization of the geometric law](../../../../Probability/distributions/discrete/geometric-distribution/has-sum-geometric-trials-pmf.md)
+- [First marginal of a measure composed with a Markov kernel](../../../../Biology/coalescent-theory/site-frequency-spectrum/poisson-mutation-on-the-kingman-genealogy/measure-preserving-fst-comp-prod.md)
 - [Bayes' rule for discrete observations](../bayes-rule/posterior-eq-bayes-posterior.md)
 
 ## Background
 
-- [Discrete rejection-round acceptance probability](tsum-trial-true.md)
+- [Probability that a round accepts](tsum-trial-true.md)
 
 ## Expansion
 
-For a measurable parameter set $B$, the probability a single attempt
-accepts with parameter in $B$ is $\int_B a_\varepsilon\,d\mu$.
-The probability of rejecting the first $n$ attempts is
-$(1-Z_\varepsilon)^n$. Summing the geometric series proves the target
-formula and almost-sure termination. This directly proves the general
-kernel result; the linked PMF acceptance-probability theorem alone would
-not establish the accepted law on a continuous parameter space.
-Conditional independence under sufficiency makes the posterior given
-full data equal the posterior given its summary. In the usual discrete
-factorization $P_\theta(X=x)=g_\theta(S(x))h(x)$, both posteriors reweight
-the prior by the same $g_\theta(s_{\rm obs})$, differing only by constants.
-
-For an explicit failure without sufficiency, put equal prior mass at
-$\theta=1/4,3/4$, observe two conditionally independent Bernoulli trials
-$(1,1)$, and keep only $S(x)=x_1$. The posterior probability of $\theta=3/4$
-is $3/4$ using the summary, but $9/10$ using both observations.
-With continuous summaries a zero-tolerance event often has probability
-zero, in which case this rejection procedure has no accepted law; a
-limiting-tolerance theorem requires additional assumptions.
+- Express acceptance with the parameter in a measurable set as a rectangle in the joint space of parameters and simulated data.
+- Compute the probability of a given number of initial rejections followed by acceptance in that set.
+- Sum over the first acceptance time to obtain almost-sure termination and the returned law, including the case when every draw is accepted.
+- Identify the conditioning event at zero tolerance for metrics and pseudometrics, distinguishing positive evidence from a null event.
+- Establish the full-data posterior identity for sufficient summaries of discrete data and show how it can fail without sufficiency.
 
 ## Sources
 
-- M. A. Beaumont, W. Zhang and D. J. Balding, *Approximate Bayesian computation in population genetics*, Genetics 162 (2002), 2025–2035, <https://doi.org/10.1093/genetics/162.4.2025>, bibliographic background only. The target law, sufficiency condition and finite counterexample are derived above.
+- M. A. Beaumont, W. Zhang and D. J. Balding, *Approximate Bayesian computation in population genetics*, Genetics 162 (2002), 2025–2035, <https://doi.org/10.1093/genetics/162.4.2025> (not read; unverified), bibliographic background only.
+- M. Sunnåker, A. G. Busetto, E. Numminen, J. Corander, M. Foll and C. Dessimoz, [*Approximate Bayesian Computation*](https://doi.org/10.1371/journal.pcbi.1002803), PLOS Computational Biology 9(1) (2013), e1002803, Method, [the test on summaries](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1002803#s3c), and Pitfalls and Remedies, [the first paragraph on posterior approximation](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1002803#s6a) (conditioning on acceptance and the case of accepting every proposal).

@@ -10,6 +10,7 @@
 - [Rejection sampling outputs the target law](tsum-rejections-mul-trial.md)
 - [Uniqueness for the first-step equation of rejection sampling](eq-of-first-step.md)
 
+- [One round of rejection ABC with a metric on summaries](abc-metric-summary-round.md)
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)
 
 - [Local-linear regression adjustment in approximate Bayesian computation](abc-local-linear-regression-adjustment-beaumont.md)
