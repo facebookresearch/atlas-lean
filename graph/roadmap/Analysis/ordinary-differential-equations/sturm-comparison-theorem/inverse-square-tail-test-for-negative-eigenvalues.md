@@ -16,15 +16,16 @@ The limits concern both ends of the line. Neither implication decides the critic
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): $H^1(\mathbb R)$ uses the function and its first weak derivative in $L^2$, applied to real and imaginary parts.
 - [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the Hamiltonian is a densely defined self-adjoint operator.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): unit-interval mass is the Lebesgue integral of the absolute value of the potential.
+- [Spectrum and eigenvalues of a closed operator](../../operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the eigenvalues and the spectrum of $H$, from which the essential spectrum removes the isolated eigenvalues of finite multiplicity.
+- [Representation of a densely defined closed nonnegative form](../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): the representation theorem applies to the nonnegative closed form after a scalar shift; subtracting that shift gives the semibounded Hamiltonian.
 
 ## Proof depends on
 
-- [Representation of a densely defined closed nonnegative form](../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): the representation theorem applies to the nonnegative closed form after a scalar shift; subtracting that shift gives the semibounded Hamiltonian.
 - [Carathéodory solutions of linear systems with locally integrable inputs](../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): for the Euler comparison potential $\mu/x^2$, setting $x=e^s$, $u(x)=\sqrt{x}\,v(s)$ gives the constant-coefficient equation $v\!\,^{\prime\prime}=(\mu+1/4)v$. Uniqueness for its two-dimensional first-order system identifies the two independent model solutions with a fundamental system.
 
 ## Expansion
 
-Attach the unit-cell form estimate (Lemma 9.33, (9.121), pp. 250–251); Sturm's comparison theorem (Theorem 9.39, p. 253) and Kneser's criterion (Theorem 9.42, (9.128)–(9.129), pp. 254–255), applied at each end of the line; and the correspondence between oscillation at energy zero and infinitely many spectral points below zero (Theorem 9.40 and Corollary 9.41, pp. 253–254, and the paragraph before Theorem 9.42, p. 254).
+Attach the unit-cell form estimate (Lemma 9.33, (9.121), pp. 250–251); Sturm's comparison theorem (Theorem 9.39, p. 253) and Kneser's criterion (Theorem 9.42, (9.128)–(9.129), pp. 254–255), applied at each end of the line; and the correspondence between oscillation at energy zero and infinitely many spectral points below zero (Theorem 9.40 and Corollary 9.41, p. 254, and the paragraph before Theorem 9.42, p. 254).
 
 ## Sources
 
