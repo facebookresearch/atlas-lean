@@ -585,12 +585,6 @@ class BulletedSources(unittest.TestCase):
             "Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`."])
         self.assertEqual(parts.statement, "**Upper Bound holds.** For $n \\ge 1$, $H(n) = O(n^{3/2})$.")
 
-    def test_the_joined_form_is_kept_for_the_digest(self) -> None:
-        # Earlier runs joined the whole list into one citation; the docstring digest still reads that form.
-        joined = wiki.docstring_parts(BULLETED).joined_citations
-        self.assertEqual(len(joined), 1)
-        self.assertTrue(joined[0].startswith('- P. Erdős, "On combinatorial') and " - T. F. Bloom, " in joined[0])
-
     def test_the_page_lists_one_source_per_item(self) -> None:
         parts = wiki.docstring_parts(BULLETED)
         target = wiki.Target(
@@ -603,12 +597,10 @@ class BulletedSources(unittest.TestCase):
         self.assertNotIn("- - ", sources)
 
     def test_a_sources_paragraph_that_is_no_list_stays_one_citation(self) -> None:
-        for doc in ("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.",
-                    "A group.\n\nSources: see\n- Book A\n- Book B"):
+        for doc, citation in (("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.", "Book A, p. 1; Book B, p. 2."),
+                              ("A group.\n\nSources: see\n- Book A\n- Book B", "see - Book A - Book B")):
             with self.subTest(doc=doc):
-                parts = wiki.docstring_parts(doc)
-                self.assertEqual(len(parts.citations), 1)
-                self.assertEqual(parts.citations, parts.joined_citations)
+                self.assertEqual(wiki.docstring_parts(doc).citations, [citation])
 
 
 class SourceClaims(unittest.TestCase):

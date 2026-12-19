@@ -17,6 +17,7 @@ the real part of a holomorphic one and applying the maximum modulus principle. T
 mean-value property in dimension $n$, Harnack's inequality and the strong maximum principle in
 every dimension are stated as well.
 
+- [Sharp disc comparison and monotone limits of harmonic functions](sharp-disc-comparison-and-monotone-limits/README.md)
 - [Second derivative along a line](iterated-fderiv-two-apply-eq-deriv-deriv.md)
 - [Nonpositive second derivatives at a local maximum](iterated-fderiv-two-nonpos-of-is-local-m.md)
 - [The Laplacian is nonpositive at an interior maximum](laplacian-nonpos-of-is-local-max.md)
@@ -29,7 +30,13 @@ every dimension are stated as well.
 - [Strong maximum principle for harmonic functions](eq-on-closure-of-is-max-on-harmonic-on-n.md)
 - [A planar harmonic function is constant near an interior maximum](exists-ball-eq-on-of-is-max-on-complex.md)
 - [Strong maximum principle for planar harmonic functions](eq-on-of-is-max-on-complex.md)
+- [A plurisubharmonic function attaining its maximum is constant](a-plurisubharmonic-function-attaining-its-maximum-is-constant.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
+
+## Radial profiles on spherical shells
+
+- [Radial harmonic profile between two isothermal spheres](radial-harmonic-profile-on-a-spherical-shell.md)
+- [Gaussian barrier on the annulus between radii one-half and one](gaussian-barrier-on-an-annulus.md)
 
 ## Related topics
 
