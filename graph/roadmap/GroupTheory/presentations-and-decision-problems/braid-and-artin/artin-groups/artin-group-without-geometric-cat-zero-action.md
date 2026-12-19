@@ -10,6 +10,11 @@ Haettel (2022) states "Conjecture A. Every Artin-Tits group is CAT(0)", meaning 
 
 - [Artin group](artin-group.md)
 - [CAT(0) four-point condition](../../../../Geometry/metric-geometry/nonpositive-curvature/cat-0-spaces/is-cat0-four-point.md)
+- [CAT(0) groups](../../../../Geometry/geometric-group-theory/cat-0-groups/cat-0-geometry-and-flat-torus/cat0-group-definition.md)
+
+## Expansion
+
+Haettel’s [compact locally CAT(0) model for XXL Artin groups](xxl-artin-group-locally-cat-zero-model.md) is built from [dihedral blocks with controlled generator-loop angles](dihedral-artin-cat-zero-block.md). The construction assumes that all finite off-diagonal labels are at least $5$, so it does not apply to the presentation here with labels $2$ and $3$. What remains is to identify the geometric obstruction for this presentation and show that it rules out every proper, cocompact isometric action on a nonempty proper CAT(0) space.
 
 ## Sources
 

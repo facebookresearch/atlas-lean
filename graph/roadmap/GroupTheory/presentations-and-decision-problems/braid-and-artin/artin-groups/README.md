@@ -49,3 +49,5 @@
 - [A parabolic intersection criterion for even Artin graphs](even-artin-parabolic-intersection-criterion.md)
 - [Rank reduction for parabolic intersections in even FC-type Artin groups](even-fc-artin-parabolic-rank-reduction.md)
 - [Intersections of conjugates of one generator subgroup in even dihedral Artin groups](even-dihedral-artin-generator-intersection.md)
+- [Dihedral Artin blocks with controlled generator-loop angles](dihedral-artin-cat-zero-block.md)
+- [A compact locally CAT(0) model for XXL Artin groups](xxl-artin-group-locally-cat-zero-model.md)
