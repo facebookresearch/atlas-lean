@@ -45,8 +45,17 @@ noncomputable def rowLayerCoefficientShortCycles (p : ℤ) :
 
 /-- The coefficient class map agrees with the explicit short-complex class map under the chart.
 
-The equality is \(e_Fh=(\kappa c')\pi\). It compares the same original
-coefficient cycles with the two native presentations of mapped-layer homology. -/
+Let \(C\) be abelian, \(R\) a ring, \(F:C\to\operatorname{ModuleCat}(R)\)
+additive, \(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),
+\mathbb N)\), \(k\in\mathbb N\), and \(p\in\mathbb Z\).
+Assume the mapped single layer \(L_k(FQ)\) has its total. Let \(S_F\) be
+its adjacent short complex in degrees \(p+1+k,p+k,p-1+k\), with chart
+\(h_F:H_{p+k}(\operatorname{Tot}L_k(FQ))\to H(S_F)\).
+The kernel comparison \(\kappa:FZ_p(Q_k)\to Z_p(FQ_k)\) is followed either
+by the inclusion-induced total cycle map \(c_F\) or by its short-complex
+cycle version \(c'_F:Z_p(FQ_k)\to Z(S_F)\).
+With \(e_F=\kappa;c_F;\pi_{\rm tot}\), the equality is
+\(e_F;h_F=(\kappa;c'_F);\pi_{\rm short}\). -/
 @[reassoc]
 theorem rowLayerCoefficientClass_homologyChart (p : ℤ) :
     rowLayerCoefficientClassMap F Q k p ≫

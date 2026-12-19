@@ -59,7 +59,15 @@ noncomputable def rowLayerDescHomology (p : ℤ) {X : C}
 
 /-- The descended map recovers the original functional on every row cycle class.
 
-The defining equation is \(e_Q\,\operatorname{desc}(a)=a\). -/
+Let \(C\) be abelian,
+\(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
+\(k\in\mathbb N\), \(p\in\mathbb Z\), and \(X\in C\).
+Assume the single layer \(L_kQ\) has its total. Let \(a:Z_p(Q_k)\to X\)
+kill the incoming boundary map \(\partial:(Q_k)_{p+1}\to Z_p(Q_k)\)
+through the row short-complex cycle chart: \(\partial;a=0\).
+Write \(c_Q:Z_p(Q_k)\to Z_{p+k}(\operatorname{Tot}L_kQ)\) for the
+inclusion-induced cycle map and \(e_Q=c_Q;\pi_{\rm tot}\) for its class map.
+The constructed descent satisfies \(e_Q;\operatorname{desc}(a)=a\). -/
 @[reassoc]
 theorem rowLayerCycleClass_descHomology (p : ℤ) {X : C}
     (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a) :

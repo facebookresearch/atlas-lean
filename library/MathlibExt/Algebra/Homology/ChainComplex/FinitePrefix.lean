@@ -163,7 +163,7 @@ lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q �
   · have h' : q ≤ N + 1 := Nat.le_trans h (Nat.le_succ N)
     rw [rowPrefixStep_f_of_le Q N q h, rowPrefixι_f_of_le Q (N + 1) q h',
       rowPrefixι_f_of_le Q N q h]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+    simp only [eqToHom_trans]
   · rw [rowPrefixStep_f_of_not_le Q N q h, rowPrefixι_f_of_not_le Q N q h]
     simp only [Limits.zero_comp]
 
