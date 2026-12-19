@@ -11,9 +11,14 @@ Scaling $C$ and $D$ by $1/\gamma$ turns nonexpansiveness into an $L^2$ gain at m
 
 **Proof of part 1.** With $\eta = (x, u)$, the derivative $\frac{d}{dt}(x^\top Px) = 2x^\top P(Ax + Bu)$ equals $u^\top u - y^\top y + \eta^\top N\eta$, where $N$ is the block matrix of the inequality, and $N \preceq 0$ gives the dissipation inequality. Integrating from $x(0) = 0$ and using $P \succ 0$ gives nonexpansiveness. For the frequency bound, take $u(t) = e^{i\omega t}u_0$ and $x(t) = e^{i\omega t}(i\omega I - A)^{-1}Bu_0$, a complex solution of the equations; the real and imaginary parts are real solutions, and the dissipation inequality applied to them and added gives $0 = \frac{d}{dt}(x^\ast Px) \le |u_0|^2 - |H(i\omega)u_0|^2$.
 
+## Proof depends on
+
+- [Schur-complement form of the bounded-real LMI](schur-complement-form-of-the-bounded-real-lmi.md)
+
 ## Expansion
 
-The converse needs a construction of $P$ from the frequency-domain bound: by the Kalman–Yakubovich–Popov lemma, or, when $D^\top D \prec I$, from the stabilizing solution of the Riccati equation $A^\top P + PA + C^\top C + (PB + C^\top D)(I - D^\top D)^{-1}(PB + C^\top D)^\top = 0$, which exists exactly when the associated Hamiltonian matrix has no imaginary eigenvalues. The converse rests on one of these two results.
+
+The Schur-complement form reduces the matrix inequality for a given $P$ to a quadratic inequality and a kernel condition, even when $I-D^\top D$ is singular (Boyd et al., (2.39), p. 26, and (2.41), p. 28). The converse still needs a proof that nonexpansiveness is equivalent to the right-half-plane bound and that the bound yields a positive-definite $P$ for a Hurwitz minimal realization, including at gain one.
 
 ## Background
 
