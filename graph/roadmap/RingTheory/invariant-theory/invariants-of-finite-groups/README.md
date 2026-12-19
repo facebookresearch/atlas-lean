@@ -6,6 +6,7 @@ The fixed subring records the elements unchanged by every symmetry. Products ove
 - [The polynomial of the translates of a ring element](polynomial-of-translates.md)
 - [The coefficients of the polynomial of translates are invariant](fixed-coefficients.md)
 - [A ring is integral over the fixed subring of a finite group](integral-over-invariants.md)
+- [SAGBI bases for invariant Laurent polynomials](sagbi-bases-for-invariant-laurent-polynomials/README.md)
 - [The product of all translates lies in the fixed subring](invariance-of-the-group-norm.md)
 - [The relative trace has ideal image in the fixed subring](relative-trace.md)
 - [An invariant polynomial lifts a power of a linear factor](lift-a-power-of-a-linear-factor.md)
