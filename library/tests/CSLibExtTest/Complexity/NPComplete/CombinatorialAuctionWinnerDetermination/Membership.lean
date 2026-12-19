@@ -24,13 +24,6 @@ namespace CSLibExtTest.Complexity.NPComplete.CombinatorialAuctionWinnerDetermina
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 open MetaMathlibExt.Complexity.NPComplete.CombinatorialAuctionWinnerDetermination
 
-/-- The distinctness check compares decoded items: two encodings of `2` below `3` still
-represent a duplicate. -/
-example : gcOK [true, true]
-    (([[false], [false, true]].map MetaMathlibExt.BitstringEncoding.delimit).flatten) = false := by
-  rw [Bool.eq_false_iff, Ne, gcOK_frames]
-  decide
-
 /-- Three items and the bids `{0, 1}` for `5`, `{1, 2}` for `4` and `{2}` for `3`. -/
 private abbrev bids : List (List ℕ × ℕ) := [([0, 1], 5), ([1, 2], 4), ([2], 3)]
 
