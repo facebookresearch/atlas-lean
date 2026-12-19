@@ -12,6 +12,6 @@ The pages introduce paradoxical decompositions, equidecomposability and Tarski n
 - [Hall-matching and colored Cayley-graph characterization of paradoxical decompositions](hall-matching-characterization-of-paradoxical-decompositions.md)
 - [Jónsson-Dekker characterization of Tarski number four](jonsson-dekker-characterization-of-tarski-number-four.md)
 - [Unboundedness of Tarski numbers for two-generated non-amenable groups](unboundedness-of-tarski-numbers-for-two-generated-groups.md)
-- [Ol'shanskii's non-amenable Tarski monster](olshanskii-non-amenable-tarski-monster.md)
+- [Ol'shanskii's non-amenable Tarski monster](tarski-monster-without-an-invariant-mean.md)
 - [Kourovka Problem 8.7 (finitely presented non-amenable groups without free subgroups)](finitely-presented-nonamenable-no-free-s.md)
 - [Finitely presented non-amenable groups without free subgroups](finitely-presented-nonamenable-no-free-s-2.md)
