@@ -22,7 +22,9 @@ Image-finiteness is needed for infinite traces: the futures of a state can be in
 
 ## Proof depends on
 
-Lynch and Vaandrager, Lemma 3.15 and Appendix A.3, Lemma A.1.
+- [König's lemma for finitely branching graphs](../../../concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
+
+Lynch and Vaandrager, Lemma 3.15 and Appendix A.3, Lemma A.1, a form of König's lemma for a digraph with finitely many roots, used for the image-finite case.
 
 ## Sources
 

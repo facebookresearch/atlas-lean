@@ -15,7 +15,7 @@ Extend $\delta$ inductively to $\delta^* : Q \times \Sigma_{\mathrm{op}}^* \to Q
 1. **Safety protocol conformance:** $\tau$ is *safety-conformant* to $T$ if for every allocated instance $o \in O(\tau)$ and every finite prefix $u$ of $w_\tau(o)$, $u \in L_{\mathrm{safe}}(T)$ (equivalently $\delta^*(q_0, u) \neq q_{\mathrm{err}}$).
 2. **Finalization protocol conformance:** a terminating trace $\tau$ is *fully conformant* to $T$ if it is safety-conformant and for every $o \in O(\tau)$, $\delta^*(q_0, w_\tau(o)) \in Q_{\mathrm{acc}}$ (for example, every opened file handle is closed before exit).
 
-Viewed over the operation alphabet, safety conformance is inclusion of each instance's finite operation prefixes in $L_{\mathrm{safe}}(T)$, connecting typestate contracts to [Finite trace inclusion](../../completeness-of-simulation-methods/forward-and-backward-simulations/finite-trace-inclusion.md).
+Only safety conformance relates to [Finite trace inclusion](../../completeness-of-simulation-methods/forward-and-backward-simulations/finite-trace-inclusion.md): over the operation alphabet, it requires each instance's finite operation prefixes to lie in the set $L_{\mathrm{safe}}(T)$ of safe finite words. Finalization conformance is a separate condition on the whole operation sequence of a terminating trace, its final typestate in $Q_{\mathrm{acc}}$. The untimed automata compared by that relation have no accepting-state field, so finite trace inclusion does not express final acceptance.
 
 ## Depends on
 
