@@ -6,3 +6,4 @@ Cohomology of schemes and p-adic formal schemes in characteristic p and mixed ch
 - [Crystalline Dieudonné modules of p-divisible groups](crystalline-dieudonn-modules-of-p-divisible-grou/README.md)
 - [Composition law for Galois operators on the pro-étale cohomology of the geometric fibre](etale-galois-mul.md)
 - [Abelian De Rham Comparison](abelian-de-rham-comparison/README.md)
+- [De Rham comparison for proper smooth rigid-analytic varieties](de-rham-comparison-for-proper-smooth-rigid-analytic-varieties.md)
