@@ -19,7 +19,8 @@ The eigenfunctions at $\lambda_n$ are the nonzero real multiples of $x\mapsto\si
 
 ## Expansion
 
-Attach the nonnegativity clause of Lebl’s Theorem 5.1.1 (p. 275) and the cosine-zero test selecting the odd positive frequencies in Example 5.1.4 (p. 279).
+- Prove that every eigenvalue $\lambda$ of $(py')'-qy+\lambda ry=0$ on $[a,b]$ with $\alpha_1y(a)-\alpha_2y'(a)=0$ and $\beta_1y(b)+\beta_2y'(b)=0$ is nonnegative when $p,p',q,r$ are continuous, $p,r>0$ on $[a,b]$, $q\ge0$ and $\alpha_1,\alpha_2,\beta_1,\beta_2\ge0$ (stated without proof in Lebl, 2026, §5.1.1, Theorem 5.1.1, p. 275).
+- Prove that for real $t$, $\cos t=0$ exactly when $t$ is an odd integer multiple of $\pi/2$ (used without proof in Lebl, 2026, §5.1.4, Example 5.1.4, p. 279).
 
 ## Related topics
 
