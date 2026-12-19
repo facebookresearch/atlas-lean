@@ -18,12 +18,12 @@ The bound uses the cleared integer linear forms $q_n = d_n^2 b_n^{(2)}$ and $p_n
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Apéry sequences for $\zeta(2)$](apery-zeta-two-sequences.md)
-- [Irrationality Exponent](../../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
+- [Irrationality Exponent](../../../../diophantine-approximation/irrationality-exponent/irrationality-exponent.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Irrationality Exponent](../../../../not-yet-classified/irrationality-exponent/irrationality-exponent.md)
+- [Irrationality Exponent](../../../../diophantine-approximation/irrationality-exponent/irrationality-exponent.md)
 - [Apéry sequences for $\zeta(2)$](apery-zeta-two-sequences.md)
 - [Apéry's recurrence, Casoratian, and denominator bound for $\zeta(2)$](apery-zeta-two-recurrence-and-denominators.md)
 - [Poincaré–Perron theorem for linear recurrences](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/poincare-perron-recurrence-asymptotics.md)
