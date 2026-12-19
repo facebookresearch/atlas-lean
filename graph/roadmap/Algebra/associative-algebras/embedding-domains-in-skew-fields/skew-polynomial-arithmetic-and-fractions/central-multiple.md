@@ -14,12 +14,12 @@ The same $g$ works on both sides.
 - [Field](../../../rings-and-fields/field.md)
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 
 ## Proof depends on
 
 - [Artin's degree formula for a fixed field](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [The twisted convolution product of skew polynomials](twisted-convolution.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
 - [Quotient module](../../../modules/quotient-module.md)

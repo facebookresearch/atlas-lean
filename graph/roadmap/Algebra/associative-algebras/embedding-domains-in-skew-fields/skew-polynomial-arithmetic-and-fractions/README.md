@@ -15,7 +15,9 @@ The position of a factor matters in a skew polynomial ring. Right division write
 ## Central denominators at finite order
 
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew polynomial ring over a field](center-of-the-skew-polynomial-ring.md)
+- [A coefficient test for central skew Laurent polynomials](coefficient-test-for-laurent-centrality.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [A skew Laurent polynomial has a common central multiple on both sides](central-multiple.md)
 - [Central polynomial denominators suffice for skew rational functions](central-denominators.md)
 
