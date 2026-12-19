@@ -17,7 +17,7 @@ Throughout, a space arc or chain lies in $\mathbb R^3$. Opening the joints of a 
 ## Depends on
 
 - [Unsigned smooth and discrete bending](joints.md)
-- [Forward tangents compared with a chord](chord-directions.md)
+- [Forward chord bound for space arcs](forward-chord-bound-for-space-arcs.md)
 
 ## Sources
 
