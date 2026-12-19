@@ -14,12 +14,12 @@ Use $0\to\mathcal O_{\mathbb P^2}(-3)\xrightarrow{F}\mathcal O_{\mathbb P^2}\to\
 
 ## Depends on
 
-- [Projective Space](../../../not-yet-classified/projective-space/projective-space.md)
+- [Projective Space](../../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/projective-space/projective-space.md)
 - [Supersingular elliptic curves](../is-supersingular.md)
 
 ## Proof depends on
 
-- [Stacks Project, Tag 03SM](../../../not-yet-classified/frobenius-geometry/absolute-frobenius.md)
+- [Stacks Project, Tag 03SM](../../../schemes-and-morphisms/frobenius-and-perfection/frobenius-geometry/absolute-frobenius.md)
 
 ## Sources
 
