@@ -1,6 +1,6 @@
 # The hyperbolic evaluation quadratic form
 
-For a module $M$ over a commutative semiring, the quadratic form on $M^\vee\times M$ called the dual product has value $f(v)$ at a pair $(f,v)$.
+For a module $M$ over a commutative semiring, write $M^\vee$ for the module of linear maps from $M$ to the scalar semiring. The quadratic form on $M^\vee\times M$ called the dual product has value $f(v)$ at a pair $(f,v)$.
 
 ## Idea
 

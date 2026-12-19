@@ -12,5 +12,5 @@ The tensor product has made evaluation into a linear operation on one input. Lin
 
 ## In Mathlib
 
-- [The dual construction sends one to a sum of basis and coordinate tensors (`coevaluation_apply_one`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Coevaluation.lean#L48 "coevaluation_apply_one").
-- [Distributing coordinate functionals across an indexed tensor product (`PiTensorProduct.dualDistrib`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/PiTensorProduct/Dual.lean#L43 "PiTensorProduct.dualDistrib").
+- [`coevaluation_apply_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Coevaluation.lean#L48 "coevaluation_apply_one"): the dual construction sends one to a sum of basis and coordinate tensors.
+- [`PiTensorProduct.dualDistrib`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/PiTensorProduct/Dual.lean#L43 "PiTensorProduct.dualDistrib"): distributing coordinate functionals across an indexed tensor product.
