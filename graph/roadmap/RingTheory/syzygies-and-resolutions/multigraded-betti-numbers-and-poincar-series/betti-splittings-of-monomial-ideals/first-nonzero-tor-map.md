@@ -34,4 +34,4 @@ $$
 
 ## Sources
 
-- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v1), arXiv:0807.2185v1, §2, proof of Proposition 2.1, (a) ⇔ (b), second direction on p. 3.
+- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v2), arXiv:0807.2185v2, §2, proof of Proposition 2.1, (a) ⇔ (b), second direction on p. 3, including the image term in the dimension formula. The [v2 listing](https://arxiv.org/abs/0807.2185v2) dated 13 February 2009 reports acceptance for *Proceedings of the American Mathematical Society* (listing read 19 December 2026).

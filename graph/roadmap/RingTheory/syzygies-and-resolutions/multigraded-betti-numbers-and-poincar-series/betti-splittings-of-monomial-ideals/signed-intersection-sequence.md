@@ -27,4 +27,4 @@ is exact. Both maps have internal degree zero.
 
 ## Sources
 
-- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v1), arXiv:0807.2185v1, §2, Proposition 2.1, sequence (‡), p. 3.
+- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v2), arXiv:0807.2185v2, §2, Proposition 2.1, sequence (‡) and the two maps immediately below it, p. 3. The [v2 listing](https://arxiv.org/abs/0807.2185v2) dated 13 February 2009 reports acceptance for *Proceedings of the American Mathematical Society* (listing read 19 December 2026).

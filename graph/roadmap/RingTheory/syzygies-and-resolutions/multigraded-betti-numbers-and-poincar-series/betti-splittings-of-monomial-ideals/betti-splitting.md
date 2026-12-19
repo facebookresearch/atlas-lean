@@ -29,6 +29,6 @@ None; this is a definition.
 
 ## Sources
 
-- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v1), arXiv:0807.2185v1, §1, p. 1, formula (⋆) and the convention below it, Definition 1.1 on p. 2 and the grading conventions in §2, pp. 2–3.
+- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v2), arXiv:0807.2185v2, §1, formula (⋆) and the definition of the Betti numbers on p. 1, Definition 1.1 on p. 2 and the two grading conventions in §2, pp. 2–3. The [v2 listing](https://arxiv.org/abs/0807.2185v2) dated 13 February 2009 reports acceptance for *Proceedings of the American Mathematical Society* (listing read 19 December 2026).
 - Adam Van Tuyl, [*A Beginner’s Guide to Edge and Cover Ideals*](https://ms.mcmaster.ca/~vantuyl/papers/MONICA_Lectures.pdf), MONICA lecture notes, submitted version of 13 February 2012, §2.1, pp. 16–17, Definition 2.15 for the total grading.
 - Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://doi.org/10.1090/S0002-9939-09-09929-8), *Proceedings of the American Mathematical Society* **137** (2009), no. 10, 3271–3282 (not read; unverified).

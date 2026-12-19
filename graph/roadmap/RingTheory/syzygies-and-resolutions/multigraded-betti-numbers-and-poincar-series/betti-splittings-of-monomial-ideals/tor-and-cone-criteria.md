@@ -4,6 +4,8 @@ Let $R=k[x_1,\ldots,x_n]$ over a field $k$. Grade $R$ by total degree or by expo
 
 Write $T_{i,j}(M)=\operatorname{Tor}_i^R(k,M)_j$ for internal degree $j$, with $k=R/(x_1,\ldots,x_n)$ and $T_{-1,j}(M)=0$. Put $A=J\cap K$ and $\varphi(f)=(f,-f)$ in $J\oplus K$. Take minimal graded free resolutions $F,G,H$ of $A,J,K$, respectively, and a degree-preserving chain map $a:F\to G\oplus H$ lifting $\varphi$.
 
+In both the total grading and the exponent grading, minimality of a graded free resolution $C$ means that every differential $d_i:C_i\to C_{i-1}$ for $i\ge1$ has image in $\mathfrak m C_{i-1}$, where $\mathfrak m=(x_1,\ldots,x_n)$. Equivalently, every $1_k\otimes d_i$ is zero over $k=R/\mathfrak m$. The augmentation is not tested.
+
 The following are equivalent:
 
 1. The sum $I=J+K$ is a Betti splitting.
@@ -34,6 +36,7 @@ The following are equivalent:
 - [The signed intersection sequence](signed-intersection-sequence.md)
 - [Betti splitting of a monomial ideal](betti-splitting.md)
 - [Homological mapping cone of a chain map](homological-cone.md)
+- [Base change of a resolution to the residue field](../multigraded-betti-numbers-after-residue-field-ba/base-changed-complex.md)
 
 ## Proof depends on
 
@@ -45,12 +48,17 @@ The following are equivalent:
 - [Counts of degree shifts](../../../not-yet-classified/minimal-graded-resolution/betti.md), for the total grading.
 - [Base change of a resolution to the residue field](../multigraded-betti-numbers-after-residue-field-ba/base-changed-complex.md)
 - [Degree pieces of the base-changed resolution](../multigraded-betti-numbers-after-residue-field-ba/base-changed-degree-piece.md)
+- [Tensoring a module with a quotient of its base ring](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
+- [Multidegree decomposition of the base-changed resolution](../base-changed-degree-decomposition.md)
+- [The base-changed differential preserves multidegree](../base-changed-differential-preserves-degr.md)
+- [Finite bases give finite-dimensional multidegree pieces](../base-changed-degree-piece-finite.md)
 
 ## Expansion
 
-Compare the number of degree-$j$ basis vectors in each cone term with the dimension of its homology after tensoring with the residue field. The remaining minimality test identifies equality in every bidegree with vanishing of the reduced differentials.
+In each grading compare the count of basis vectors in each cone term and internal degree with the corresponding homology dimension over $k$. Account for the ranks of both adjacent reduced differentials, including the zero outgoing map in homological degree zero. Check that agreement of every count is equivalent to the reduced-differential test.
 
 ## Sources
 
-- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v1), arXiv:0807.2185v1, §2, Proposition 2.1(a)–(c) and its proof, p. 3.
+- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v2), arXiv:0807.2185v2, §2, grading conventions on pp. 2–3, Proposition 2.1(a)–(c) and its proof on p. 3. The [v2 listing](https://arxiv.org/abs/0807.2185v2) dated 13 February 2009 reports acceptance for *Proceedings of the American Mathematical Society* (listing read 19 December 2026).
 - Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://doi.org/10.1090/S0002-9939-09-09929-8), *Proceedings of the American Mathematical Society* **137** (2009), no. 10, 3271–3282 (not read; unverified).
+- Nour Chalhoub, [*Monomial ideals, multigraded resolutions and the subadditivity problem*](https://scholarworks.aub.edu.lb/bitstream/handle/10938/21675/t-6973.pdf?sequence=1&isAllowed=y), approved MSc thesis, American University of Beirut, April 2019, Definition 3.4 and the first equivalences in the proof of Lemma 3.9 (PDF pp. 20, 26–27), for the criterion on the underlying free resolution modulo the variable ideal; Definition 3.13 and §4.1, Definitions 4.1–4.3 (PDF pp. 30, 36), for the gradings.

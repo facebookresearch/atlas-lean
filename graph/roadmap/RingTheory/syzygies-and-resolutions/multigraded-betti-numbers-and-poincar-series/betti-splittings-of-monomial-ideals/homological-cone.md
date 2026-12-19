@@ -21,4 +21,5 @@ None; this is a definition.
 
 ## Sources
 
+- The Stacks Project Authors, *The Stacks Project*, [Derived Categories, Tag 014E](https://github.com/stacks/stacks-project/blob/c304430680067bbf297f5de395d173e0d2e42e3a/derived.tex#L2471-L2490), revision `c304430680067bbf297f5de395d173e0d2e42e3a`, for the cone and its two structure maps, with cochain degree $-i$ for chain degree $i$.
 - Jürgen Herzog and Yukihide Takayama, [*Resolutions by mapping cones*](https://arxiv.org/pdf/math/0101081v1), arXiv:math/0101081v1 (10 January 2001), §1, paragraph after Example 1.4, p. 4, for the homological cone convention. Published in [*Homology, Homotopy and Applications* **4** (2002), no. 2, 277–294](https://doi.org/10.4310/hha.2002.v4.n2.a13) (not read; unverified).

@@ -28,8 +28,9 @@ for every $i\ge0$ and $j$, with the last term interpreted as zero for $i=0$. The
 
 ## Expansion
 
-Formalize the sufficient condition of Theorem 2.3 (arXiv:0807.2185v1, p. 4) degree by degree. Keep the quantifier over homological indices as well as internal degrees; the theorem asserts an implication, not a converse.
+Formalize the sufficient condition of Theorem 2.3 (arXiv:0807.2185v2, p. 4) degree by degree. Keep the quantifier over homological indices as well as internal degrees; the theorem asserts an implication, not a converse.
 
 ## Sources
 
-- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://doi.org/10.1090/S0002-9939-09-09929-8), *Proceedings of the American Mathematical Society* **137** (2009), no. 10, 3271–3282. Locators in the authors’ [arXiv:0807.2185v1](https://arxiv.org/pdf/0807.2185v1): Definition 1.1, p. 2; the two gradings at the start of §2, pp. 2–3; Theorem 2.3 and its proof, p. 4.
+- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://arxiv.org/pdf/0807.2185v2), arXiv:0807.2185v2, Definition 1.1, p. 2, the two gradings at the start of §2, pp. 2–3, and Theorem 2.3 with its proof, p. 4. The [v2 listing](https://arxiv.org/abs/0807.2185v2) dated 13 February 2009 reports acceptance for *Proceedings of the American Mathematical Society* (listing read 19 December 2026).
+- Christopher A. Francisco, Huy Tài Hà and Adam Van Tuyl, [*Splittings of monomial ideals*](https://doi.org/10.1090/S0002-9939-09-09929-8), *Proceedings of the American Mathematical Society* **137** (2009), no. 10, 3271–3282 (not read; unverified).
