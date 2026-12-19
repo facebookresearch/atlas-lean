@@ -34,6 +34,8 @@ explicit form is Bruin's.
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [Merkl's chart-chain bound for the two-point potential](merkl-chart-chain-bound.md)
+- [Merkl's bound for the averaged Green potential](merkl-averaged-green-potential-bound.md)
 
 ## Expansion
 
@@ -45,18 +47,13 @@ Its proof uses the inputs listed under Expansion.
 - Prove that for $a,b\in U^{r_1}$ there is a smooth function $\tilde g_{a,b}$ on $X$, unique up to an additive constant, with $d{*}d\,\tilde g_{a,b}=d{*}d(\chi^c f_{a,b})$ on $U$ and $0$ off $U$, and $\lVert d\tilde g_{a,b}\rVert_A\le\lVert d(\chi^c f_{a,b})\rVert_A$ (Bruin, 2014, Appendix, Lemma A.2 and its proof, pp. 129–130).
 - Prove that $\max_X\tilde g_{a,b}-\min_X\tilde g_{a,b}\le c_3(r_1,r_2,r_4,\lambda)$, with $\lambda=\max_{r_2\le r\le r_4}|\tilde\chi'(r)|$ and $c_3(r_1,r_2,r_4,\lambda)=4\sqrt{\frac{r_4+r_2}{r_4-r_2}}\Bigl(\frac\lambda2\log\frac{(r_1+r_4)^2}{(r_2-r_1)(r_4-r_1)}+\frac1{r_2-r_1}+\frac{r_1}{r_4(r_4-r_1)}\Bigr)+\frac2\pi\log\frac{(r_1+r_4)^2}{(r_2-r_1)(r_4-r_1)}$ (Bruin, 2014, Appendix, Lemma A.3 and its proof, pp. 130–132).
 - Prove that for $a,b\in U^{r_1}$, $\max_X|g_{a,b}-l_a+l_b|<c_4$, where $l_a=(\chi/2\pi)\log|z-z(a)|$ on $U$ and $0$ off $U$, and $c_4=c_3(r_1,r_2,r_4,\lambda)+\frac1{2\pi}\log\frac{r_4+r_1}{r_4-r_1}+\bigl(\frac83\log2-\frac14\bigr)\frac{c_1}{r_4^2}$ (stated without proof in Bruin, 2014, Appendix, Lemma A.4, pp. 133–134).
-- Prove that for $a,b\in X$ and indices $j,k$ with $a\in U_j^{r_1}$ and $b\in U_k^{r_1}$, $\sup_X\bigl|g_{a,b}-l^{(j)}_a+l^{(k)}_b\bigr|\le c_5$, where $c_5=n\,c_4+\frac{n-1}{2\pi}\log\bigl(M\frac{r_4+r_1}{r_2-r_1}\bigr)$ (Bruin, 2014, Appendix, Lemma A.5 and its proof, pp. 135–136).
-- Prove that for a continuous partition of unity $\{\varphi^k\}$ subordinate to $\{U_k^{r_1}\}$, every index $k$ and all $x\in X$, $\bigl|\int_{b\in U_k^{r_1}}\varphi^k(b)\,l_b^{(k)}(x)\,\mu(b)\bigr|\le c_1/2$ (stated without proof in Bruin, 2014, Appendix, proof of Theorem 3.1.2, p. 137).
-- Prove that for $a\in U_j^{r_1}$, $\sup_X\bigl|g_{a,\mu}-l_a^{(j)}\bigr|\le c_5+nc_1/2$ (Bruin, 2014, Appendix, proof of Theorem 3.1.2, pp. 136–137).
+- [Merkl's chart-chain bound for the two-point potential](merkl-chart-chain-bound.md), using [Merkl's comparison of cutoff logarithms on overlaps](merkl-cutoff-logarithms-on-overlaps.md) (Bruin, 2014, Appendix, Lemma A.5 and equation (4), pp. 135–136).
+- [Integral bound for a Merkl cutoff logarithm](merkl-cutoff-logarithm-integral-bound.md) (Bruin, 2014, Appendix, proof of Theorem 3.1.2, p. 137).
+- [Merkl's bound for the averaged Green potential](merkl-averaged-green-potential-bound.md) (Bruin, 2014, Appendix, proof of Theorem 3.1.2, pp. 136–137).
 - Prove that for $a\in U_j^{r_1}$, $\sup_X g_{a,\mu}\le\sup_X\bigl(g_{a,\mu}-l_a^{(j)}\bigr)+\log(r_4+r_1)/(2\pi)$ (Bruin, 2014, Appendix, proof of Theorem 3.1.2, p. 137).
 - Prove that in the limit $r_4\to1$, $\lambda\to1/(1-r_2)$, with $r_2=0.39+0.61r_1$ and $0.54\le r_1<1$, $c_5\le\frac{52.4\,n}{(1-r_1)^{3/2}}\log\frac1{1-r_1}+1.60\,n\,c_1+\frac{n-1}{2\pi}\log M$ (stated without proof in Bruin, 2014, Appendix, proof of Theorem 3.1.2, p. 137).
 
-A good expansion follows Bruin's appendix: the functions $g_{a,b}$ and $g_{a,\mu}$ with
-$2\pi g_{a,\mu}(b) = \mathrm{gr}_\mu(a, b)$ (p. 127); Lemma A.1, on real harmonic functions on the
-annulus $U^{r_4} \setminus U^{r_2}$ of a chart (p. 128); the smooth functions $\tilde g_{a,b}$ of Lemma A.2
-(p. 129); the bounds
-of Lemmas A.3, A.4 and A.5 (pp. 130, 133 and 135); and the assembly with a partition of unity
-subordinate to the cover $\{U_j^{r_1}\}$ and the choice $r_2 = 0.39 + 0.61 r_1$ (pp. 136–137).
+The linked pages cover passage across the atlas and averaging by a partition of unity. The potential identities, the annular and one-chart estimates, and the final bounds with explicit constants remain to be broken down.
 
 ## Sources
 
