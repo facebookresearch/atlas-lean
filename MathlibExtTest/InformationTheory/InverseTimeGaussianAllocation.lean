@@ -10,10 +10,11 @@ module
 
 import MathlibExt.InformationTheory.InverseTimeGaussianAllocation
 
+open MathlibExt.Analysis.Convex.WaterFillingCertificate in
 -- Allocate four units across two uses with unit noise: using only the first coordinate
 -- gives the lower bound, while the upper bound holds even after optimizing both powers.
-example : let V := sSup {r : ℝ | ∃ u : Fin 2 → ℝ, (∀ i, 0 ≤ u i) ∧ (∑ i, u i) ≤ 4 ∧
-    (∑ i, Real.log (1+u i*(1/((i.val:ℝ)+1))^2))/2 = r}
+example : let V := sSup ((fun u : Fin 2 → ℝ => Real.log 2 *
+      sumRateBits (fun i => (1 / ((i.val : ℝ) + 1)) ^ 2 / 1) u) '' powerFeasible 4)
     Real.log 5 / 2 ≤ V ∧ V ≤ Real.sqrt 8 / 2 := by
   intro V
   have h := InformationTheory.inverse_time_gaussian_allocation (P := 2) (v := 1)

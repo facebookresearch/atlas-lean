@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.Linarith
+public import MathlibExt.Analysis.Convex.WaterFillingCertificate
 
 
 
@@ -148,30 +149,58 @@ private theorem sqrt_cancel (a c : ℝ) (ha : 0 < a) :
     Real.sqrt a * c / 2 * Real.sqrt a = (c / 2) * Real.sqrt a ^ 2 := by ring
     _ = _ := by rw [Real.sq_sqrt ha.le]
 
+open MathlibExt.Analysis.Convex.WaterFillingCertificate in
+private theorem image_eq_feasibleValues (n : ℕ) (v E : ℝ) :
+    (fun u : Fin n → ℝ => Real.log 2 *
+      sumRateBits (fun i => (1 / ((i.val : ℝ) + 1)) ^ 2 / v) u) '' powerFeasible E =
+    feasibleValues n v E := by
+  have hl : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  have hs (u : Fin n → ℝ) : Real.log 2 *
+      sumRateBits (fun i => (1 / ((i.val : ℝ) + 1)) ^ 2 / v) u = score v u := by
+    unfold sumRateBits score gain
+    rw [Finset.mul_sum, Finset.sum_div]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [show (1 / ((i.val : ℝ) + 1)) ^ 2 / v * u i = u i / v * (1 / ((i.val : ℝ) + 1)) ^ 2 by
+      ring]
+    field_simp
+  ext r
+  constructor
+  · rintro ⟨u, ⟨hu, hsum⟩, rfl⟩
+    exact ⟨u, hu, hsum, (hs u).symm⟩
+  · rintro ⟨u, hu, hsum, rfl⟩
+    exact ⟨u, ⟨hu, hsum⟩, hs u⟩
+
 end InverseTimeGaussian
 
 open InverseTimeGaussian
+open MathlibExt.Analysis.Convex.WaterFillingCertificate
 
 /-- **Vanishing parallel-Gaussian allocation rate for inverse-time gain.**
-With amplitude gain $1/i$ at use $i=1,\ldots,n$, noise variance $v>0$, and
-total power at most $nP$, the supremum of the parallel Gaussian information
-objective is at most $\frac12\sqrt{2nP/v}$ nats. Its value divided by $n$
-tends to zero even though the power allocation can change with $n$.
+Let $P\ge 0$ and $v>0$. For each $n$, let $V_n$ be the supremum, over allocations
+$u_1,\ldots,u_n\ge 0$ with $u_1+\cdots+u_n\le nP$, of the information objective
+$\frac12\sum_{i=1}^n\log(1+u_i/(i^2v))$ in nats, that is $\log 2$ times the bit rate
+`sumRateBits` at gains $\lambda_i=1/(i^2v)$ over the allocations of `powerFeasible`
+(amplitude gain $1/i$ at use $i$ and noise variance $v$). Then
+$V_n\ge\frac12\log(1+nP/v)$ for every $n\ge1$ (all power on the first use),
+$V_n\le\frac12\sqrt{2nP/v}$ for every $n$, and $V_n/n\to0$ as $n\to\infty$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.22, p. 466, asks for zero channel capacity when
-amplitude gains decay as $1/i$. Section 20.4, proof of Theorem 20.14, p. 402, motivates the
-parallel-channel allocation formula. The finite bounds and vanishing normalized objective
-are proved here, not an operational coding theorem.
+amplitude gains decay as $1/i$; Section 20.4, proof of Theorem 20.14, p. 402, motivates the
+parallel-channel allocation formula. This declaration proves the allocation bounds and the
+limit only, not the operational capacity statement of the exercise.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem inverse_time_gaussian_allocation {P v : ℝ} (hP : 0 ≤ P) (hv : 0 < v) :
-    let V := fun n : ℕ => sSup {r : ℝ | ∃ u : Fin n → ℝ, (∀ i, 0 ≤ u i) ∧
-      (∑ i, u i) ≤ (n:ℝ)*P ∧ (∑ i, Real.log (1+(u i/v)*(1/((i.val:ℝ)+1))^2))/2 = r}
+    let V := fun n : ℕ => sSup ((fun u : Fin n → ℝ => Real.log 2 *
+      sumRateBits (fun i => (1 / ((i.val : ℝ) + 1)) ^ 2 / v) u) '' powerFeasible ((n : ℝ) * P))
     (∀ n : ℕ, Real.log (1+((n+1:ℕ):ℝ)*P/v)/2 ≤ V (n+1)) ∧
     (∀ n : ℕ, V n ≤
       Real.sqrt ((((n : ℝ) * P) / v) * 2) / 2) ∧
     Tendsto (fun n : ℕ => V n / (n : ℝ)) atTop (𝓝 0) := by
   intro V
+  have hV (n : ℕ) : V n = blockValue n v ((n : ℝ) * P) :=
+    congrArg sSup (image_eq_feasibleValues n v _)
+  simp only [hV]
   refine ⟨fun n => first_coordinate_le n hv (mul_nonneg (Nat.cast_nonneg _) hP),?_⟩
   have hb (n : ℕ) :=
     InverseTimeGaussian.block_bounds (n := n) hv (mul_nonneg (Nat.cast_nonneg n) hP)
