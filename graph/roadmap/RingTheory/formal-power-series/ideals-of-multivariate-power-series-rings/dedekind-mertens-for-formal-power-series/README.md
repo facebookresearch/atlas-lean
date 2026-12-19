@@ -24,6 +24,8 @@ The coefficients of a formal series generate an ideal in the base ring. For two 
 ## Related results
 
 - [The Dedekind–Mertens content formula](../../../factorization-domains/dedekind-mertens-and-gaussian-polynomials/dedekind-mertens.md), for ordinary polynomials.
+- [Coefficient congruences for replacing a minimal local generator](coefficient-congruences-for-local-generator-replacement.md)
+- [Unit determinant of the local generator replacement matrix](unit-determinant-of-local-generator-replacement-matrix.md)
 
 ## Sources
 
