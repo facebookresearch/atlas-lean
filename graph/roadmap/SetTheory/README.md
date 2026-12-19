@@ -23,7 +23,7 @@ A first graduate course continues with cofinality ([`Ordinal.cof`](https://githu
 - [Infinitary combinatorics](infinitary-combinatorics/README.md)
 - [Forcing and forcing axioms](forcing/README.md)
 - [Infinite games and determinacy](determinacy/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
 - [Sets, functions and relations](sets-functions-relations/README.md)
 - [Finite sets and finite types](finite-sets/README.md)
 - [Axiomatic set theory and models of ZFC](axiomatic-set-theory/README.md)

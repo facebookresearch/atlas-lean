@@ -22,11 +22,11 @@ Let $d \ge 1$ be an integer, and let $u : [0, 1] \times \mathbb{R}^d \to \mathbb
 
 ## Depends on
 
-- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)
+- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
 
 ## Proof depends on
 
-- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/picard-iteration/picard-iterates-converge.md)
+- [Picard iterates converge](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-iterates-converge.md)
 
 ## Sources
 

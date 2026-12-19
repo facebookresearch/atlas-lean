@@ -37,8 +37,11 @@ $\gamma, \delta = \overline{\lambda}_p, \overline{\mu}_p$.
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): Démonstration 5.2, p. 518, whose identity for $L(s)$
-  rests on this local identity.
+  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): Démonstration 5.2, p. 518. For $p \nmid N$, the Euler
+  factor at $p$ of the product $L(s)$ defined there is the inverse of
+  $(1 - \lambda_p\overline{\lambda}_p p^{-s})(1 - \lambda_p\overline{\mu}_p p^{-s})(1 - \mu_p\overline{\lambda}_p p^{-s})(1 - \mu_p\overline{\mu}_p p^{-s})$,
+  and the expression of $L(s)$ through $\sum |a_n|^2 n^{-s}$ is stated there, with references for its proof, using
+  $\lambda_p\overline{\lambda}_p\mu_p\overline{\mu}_p = p^{2k-2}$.
 - A. P. Ogg, *On a convolution of L-series*, Invent. Math. 7 (1969), 297–312: Proposition, p. 305, as the proof of
   Rankin's Euler product records it, in Ogg's normalization, with its proof by cross-multiplication left to the reader;
   not read here.
