@@ -28,7 +28,7 @@ under which multiplication is the first projection and $R/JR$ is the zero ring. 
 - [The multiplication homomorphism from a tensor square](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/weakly-etale-ring-maps/multiplying-the-tensor-factors.md)
 - [A complete family of central idempotents splits a semiring](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/central-idempotents-split-a-semiring.md)
 - [The complement of an idempotent](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/complement-of-idempotent.md)
-- [Tensoring a module with a quotient of its base ring](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
+- [Tensoring a module with a quotient of its base ring](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/quotient-ring.md)
 - An étale algebra is unramified. For an unramified algebra the multiplication map is localization at an idempotent.
 
 ## Expansion
