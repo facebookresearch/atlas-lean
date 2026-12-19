@@ -6,3 +6,5 @@ Convergence and divergence of temporal-difference learning with linear features:
 - [Convergence of gradient temporal-difference methods (GTD2 and TDC)](convergence-of-gradient-temporal-difference-methods.md)
 - [Convergence of TD(lambda) with linear function approximation](td-lambda-with-linear-function-approximation.md)
 - [Finite-time error bounds for TD learning with linear function approximation](finite-time-analysis-of-linear-td.md)
+- [Bellman residual identity for the mean linear TD update](linear-td-mean-update-bellman-residual.md)
+- [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md)
