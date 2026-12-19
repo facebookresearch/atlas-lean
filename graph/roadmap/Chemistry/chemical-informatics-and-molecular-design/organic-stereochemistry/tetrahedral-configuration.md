@@ -4,27 +4,15 @@
 
 ## The matching rule
 
-Fix the vertex set $V$ of a regular tetrahedron centered at the origin in three-dimensional Euclidean space, and a set $L$ of four distinct labels. A placement is a bijection $p:V\to L$. A proper rotation here is an orientation-preserving orthogonal map that sends $V$ onto itself. Write $R$ for this group. Two placements $p$ and $q$ represent the same **configuration** if there exists $r\in R$ such that, for every vertex $v$,
+Number the vertices of a fixed regular tetrahedron by $\{0,1,2,3\}$, and let $L$ be a set of four distinct labels. A placement is a bijection $p:\{0,1,2,3\}\to L$, each label used once. In this finite model the proper rotations act on the vertices as the [alternating group](../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md) $A_4$, the even permutations, and a rotation $r$ sends the label at vertex $v$ to vertex $r(v)$; no label is renamed. In terms of the new vertex address $w$, the rotated placement is $(r\cdot p)(w)=p(r^{-1}(w))$. The **configuration** of $p$ is its [orbit](../../../GroupTheory/permutation-groups/group-actions/orbit.md) under this action.
+
+**Statement.** A placement $q$ lies in the configuration of $p$ exactly when some proper rotation $r$ superimposes the placements with each label matched to itself,
 
 $$
-q(r(v))=p(v).
+q(r(v))=p(v)\qquad\text{for every vertex } v.
 $$
 
-The label at $v$ ends up at $r(v)$; no label is renamed. In terms of the new vertex address $w$, the rotated placement is $(r\cdot p)(w)=p(r^{-1}(w))$. The configuration of $p$ is its [orbit](../../../GroupTheory/permutation-groups/group-actions/orbit.md) under this action. Identity, inverse, and composition of rotations give reflexivity, symmetry, and transitivity of the matching rule.
-
-## Remarks
-
-Allowing a reflection would change the equivalence relation, not just our viewpoint.
-
-A 120-degree turn about a vertex and the opposite face center fixes one label and cycles the other three. Imagine instead leaving two labels fixed and interchanging the other two. That permutation reverses orientation. The [alternating group](../../../GroupTheory/permutation-groups/symmetric-groups/alternating-group.md) distinguishes these cases: proper rotations induce even vertex permutations, not all permutations. The letters do not denote chemical priorities; the names of the two classes depend on the reference ordering.
-
-## Depends on
-
-- [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
-
-## Proof depends on
-
-None.
+Reflections and the renaming of labels are excluded.
 
 ## Sources
 
