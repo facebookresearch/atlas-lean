@@ -1,10 +1,10 @@
 # Recursive van Emde Boas tree with excluded minimum
 
-For $d \ge 0$ let $u_d = 2^{2^d}$. A *van Emde Boas tree* of depth $0$ stores a subset of $\{0, 1\}$ by its minimum and maximum. A tree of depth $d + 1$ over $[u_{d+1}]$ stores its minimum and maximum (or an empty marker); the minimum is *not* stored recursively. Every other element $x$ is written as $x = h \sqrt{u_{d+1}} + \ell$ with $h, \ell \in [u_d]$ and stored as $\ell$ in the depth-$d$ *cluster* number $h$, and a depth-$d$ *summary* tree stores the set of indices of nonempty clusters. Membership, insertion, deletion and successor each make at most one non-trivial recursive call, into either one cluster or the summary.
+For $d \ge 0$ let $u_d = 2^{2^d}$. A *van Emde Boas tree* of depth $d$, with keys in $[u_d] = \{0, \dots, u_d - 1\}$, is one of the following. The *empty tree* represents no keys and has no extrema. At depth $0$, a *leaf* stores two cached extrema, a minimum and a maximum in $\{0, 1\}$, equal for a singleton, and represents the subset of $\{0, 1\}$ consisting of them. At depth $d + 1$, a *node* stores a cached minimum and a cached maximum, both in $[u_{d+1}]$, a *summary* tree of depth $d$, and $u_d$ *cluster* trees of depth $d$. In a valid node the minimum is *not* stored recursively: it is represented only by its cache. Every other key $x$ is written as $x = h\,u_d + \ell$ with $h = \lfloor x / u_d \rfloor$ and $\ell = x \bmod u_d$, both in $[u_d]$, and is represented by $\ell$ in the depth-$d$ cluster number $h$, and the summary represents exactly the set of indices of nonempty clusters. The raw constructors do not enforce these invariants.
 
-## Depends on
+## Remarks
 
-- [Two-level van Emde Boas tree](../van-emde-boas-tree/van-emde-boas.md)
+The operations on these trees (membership, insertion, deletion and strict successor), their correctness and the bound of at most one immediate child invocation, into a cluster or the summary, for each of them are stated on the page [Recursive van Emde Boas trees with excluded minimum](recursive-tree-with-excluded-minimum.md); the closed form $u_d = 2^{2^d}$ of the universe size is on the page [Closed form for the universe size](universe-size-eq-pow.md).
 
 ## Sources
 

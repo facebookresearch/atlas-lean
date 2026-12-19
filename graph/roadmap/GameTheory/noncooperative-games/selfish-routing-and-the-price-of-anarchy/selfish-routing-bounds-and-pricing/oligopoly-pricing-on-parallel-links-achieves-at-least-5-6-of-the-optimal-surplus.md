@@ -13,7 +13,7 @@ At equilibrium each provider charges its Pigovian cost plus a markup bounded by 
 
 ## Proof depends on
 
-- [Existence of priced Wardrop equilibria and efficiency of Pigovian and monopoly prices](existence-of-priced-wardrop-equilibria-and-efficiency-of-pigovian-and-monopoly-p.md)
+None.
 
 ## Sources
 

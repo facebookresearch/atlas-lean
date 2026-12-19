@@ -18,7 +18,7 @@
 - [Random measure of a stick-breaking process](g.md)
 - [Expected sum of squared stick-breaking weights](sum-sq-weight.md)
 - [Measurability of the random stick-breaking weights](measurable-weight.md)
-- [Stick-breaking proportions lie in the unit interval almost surely](ae-forall-mem-icc.md)
+- [Countable conjunction commutes with almost everywhere](ae-forall-mem-icc.md)
 - [Random stick-breaking weights lie in the unit interval almost surely](ae-weight-mem-icc.md)
 - [Measurability of the random stick-breaking measure](measurable-g.md)
 - [Base measure of a stick-breaking process is a probability measure](is-probability-measure-h.md)

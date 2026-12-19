@@ -4,3 +4,4 @@ Absolute continuity and singularity for pairs of positive measures, densities, t
 
 - [Lebesgue decomposition of measures](lebesgue-decomposition-of-measures/README.md)
 - [Radon–Nikodym theorem](radon-nikodym-theorem/README.md)
+- [Measures with a density](measures-with-a-density/README.md)
