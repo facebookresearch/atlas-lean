@@ -42,7 +42,9 @@ private theorem wedge_twice_zero (w : M) (n : ℕ) (x : ⋀[K]^n M) :
   rw [wedgeLeft_apply_coe, wedgeLeft_apply_coe, ← mul_assoc, ExteriorAlgebra.ι_sq_zero, zero_mul]
 
 /-- Let `K` be a field and `M` a `K`-vector space. Let `w : M`, `φ : Dual K M` with `φ w=1`, `n :
-ℕ`, and `x ∈ Λ^(n+1)_K M` with `w ∧ x=0`. Then `wedgeLeft w n (contractLeft φ n x)=x`. -/
+ℕ`, and `x ∈ Λ^(n+1)_K M` with `w ∧ x=0`. Then `wedgeLeft w n (contractLeft φ n x)=x`.
+This is the kernel corollary of the contraction–wedge identity
+`contractLeft_comp_wedgeLeft_add_wedgeLeft_comp_contractLeft`. -/
 theorem wedge_kernel_eq_wedge_contraction (w : M) (φ : Module.Dual K M) (hφ : φ w = 1)
     (n : ℕ) (x : ⋀[K]^(n + 1) M) (hx : wedgeLeft K M w (n + 1) x = 0) :
     wedgeLeft K M w n (contractLeft K M φ n x) = x := by
