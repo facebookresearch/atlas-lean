@@ -19,10 +19,15 @@ The square root has positive real part on that ray. The conclusion is local to t
 - [High-energy comparison for the left fundamental pair](high-energy-comparison-for-the-left-fundamental-pair.md): the estimates control the growth of the entire comparison built from the two left-initial-value pairs; the common angle rotates the pairs by (9.76).
 - [Locally uniform limits of holomorphic functions are holomorphic](../../../complex-analysis/cauchy-theory/locally-uniform-limit-of-holomorphic.md): the Volterra partial sums for fixed initial data are polynomial in the spectral parameter and converge uniformly on compact parameter sets in the proof of Theorem 9.1; this gives the entire dependence used for the comparison function.
 - [An entire function of sublinear growth is constant](../../../complex-analysis/entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md): after the sector argument gives boundedness, dividing by the spectral variable gives sublinear growth; constancy and decay on the ray force the comparison to vanish.
+- [Diagonal Green asymptotic at an interior cut](diagonal-green-asymptotic-at-an-interior-cut.md)
+- [Weyl coefficient comparison at a non-Dirichlet cut](weyl-coefficient-comparison-at-a-non-dirichlet-cut.md)
+- [Vanishing of the entire one-ray comparison](vanishing-of-the-entire-one-ray-comparison.md)
+- [Potential recovery from the normalized left pair](potential-recovery-from-the-normalized-left-pair.md)
 
 ## Expansion
 
-Attach the angle-normalized comparison of the two Weyl coefficients at the cut giving little-o at the stated rate. For the converse attach entire dependence of the left solutions (Theorem 9.1), the diagonal Green estimate (9.81) and the resulting decay on the given ray and its conjugate, the sector Phragmén–Lindelöf bound, and recovery of the potential almost everywhere from the normalized Wronskian (Theorem 9.21, pp. 240–241).
+
+The diagonal Green estimate gives the cut comparison for a common non-Dirichlet angle. In the converse, the entire comparison vanishes by the sector argument for every common angle, and the normalized Wronskian then recovers the potentials almost everywhere. The remaining step is the forward Dirichlet implication: the individual cut remainders are bounded by a constant times $|\sqrt{-z}|e^{-2(d-a)\operatorname{Re}\sqrt{-z}}$, so the required little-$o$ bound needs additional cancellation in their difference.
 
 ## Sources
 
