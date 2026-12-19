@@ -9,9 +9,17 @@ that cross the line $x=t$, in increasing order of the height of the crossing. An
 or of a hole with endpoint abscissas $a$ and $b$ belongs to $L(t)$ precisely when $\min(a,b)<t<\max(a,b)$.
 The vertical cuts made by the sweep are not part of the status.
 
-By convention here, the status just before or after a visit is read in the adjacent open interval of
-abscissas on the corresponding side, not on the line through the vertex itself. The initial and final
-lists are empty.
+At a vertex $(s,h)$ this page distinguishes three lists:
+
+- The incoming status uses the order just to the left of $s$, including edges ending at $s$.
+- The wall search uses only edges with $\min(a,b)<s<\max(a,b)$, ordered by height at $s$.
+  The candidates are the last crossing strictly below $h$ and the first strictly above $h$, when
+  present. Neither incident edge participates in this search.
+- The outgoing status includes edges starting at $s$ and uses the order just to the right of $s$.
+  In particular, two outgoing edges are compared by their heights there, not by their common height $h$ at $s$.
+
+Here left and right refer to the adjacent open intervals between events, with empty status before the
+first event and after the last. Starting and ending refer to increasing $x$, not half-edge orientation.
 
 ## Depends on
 
@@ -26,5 +34,7 @@ lists are empty.
 
 ## Sources
 
-- S. M. LaValle, [*Planning Algorithms*](https://lavalle.pl/planning/ch6.pdf), Cambridge University Press, 2006,
+- S. M. LaValle, [*Planning Algorithms*][lavalle2006planning], Cambridge University Press, 2006,
   §6.2.2, pp. 255 and 258–259, Fig. 6.3 for the bounded setting and Figs. 6.6–6.7 for the events and edge order.
+
+[lavalle2006planning]: https://lavalle.pl/planning/ch6.pdf

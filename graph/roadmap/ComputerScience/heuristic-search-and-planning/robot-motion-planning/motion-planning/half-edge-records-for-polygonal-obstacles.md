@@ -20,5 +20,7 @@ where every edge has two twin half-edges and the regions on both sides are faces
 
 ## Sources
 
-- S. M. LaValle, [*Planning Algorithms*](https://lavalle.pl/planning/ch6.pdf), Cambridge University Press, 2006,
+- S. M. LaValle, [*Planning Algorithms*][lavalle2006planning], Cambridge University Press, 2006,
   §6.2.1, pp. 252–253, Fig. 6.1 and the three record types; §6.2.2, p. 258, insertion of vertical cuts.
+
+[lavalle2006planning]: https://lavalle.pl/planning/ch6.pdf
