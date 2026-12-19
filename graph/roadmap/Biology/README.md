@@ -83,7 +83,7 @@ These articles explain what is being estimated, computed or proved. Their depend
 - [Microbial community statistics](microbiology/microbiology-reading-guide.md): Compositional measurement of microbial communities: closure, scale and multiplicative bias.
 - [Molecular evolution](molecular-evolution/origination-fixation-dynamics/molecular-evolution-reading-guide.md): Mutation input, fixation and substitution rates.
 - [Pattern formation](pattern-formation/turing-and-wave-instabilities-in-n-component-systems/pattern-formation-reading-guide.md): From a Turing band to a pattern: what linear diffusion-driven instability decides.
-- [Statistical pharmacokinetics](pharmacokinetics/pharmacokinetics-reading-guide.md): Identifiability in pharmacokinetic models: structural, population and practical.
+- [Statistical pharmacokinetics](pharmacokinetics/population-pharmacokinetics-and-identifiability/pharmacokinetics-reading-guide.md): Identifiability in pharmacokinetic models: structural, population and practical.
 - [Phylogenetics](phylogenetics/principal-loci-of-frechet-means-in-tree-space/phylogenetics-reading-guide.md): Averaging trees depends on the geometry of tree space.
 - [Population dynamics](population-dynamics/matrix-population-models/stochastic-and-random-environment-dynamics/population-dynamics-reading-guide.md): Long-run growth, invasion rates and stochastic persistence in fluctuating environments.
 - [Population genetics](population-genetics/inbreeding-and-regular-systems-of-mating/population-genetics-reading-guide.md): Genealogies conditioned on a pedigree.

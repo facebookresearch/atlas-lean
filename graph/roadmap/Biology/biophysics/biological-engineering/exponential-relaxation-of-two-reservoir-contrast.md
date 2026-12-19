@@ -19,7 +19,7 @@ For $G>0$, both concentrations approach $\bar c$. If $d(0)\ne0$, its sign persis
 ## Proof depends on
 
 - [Closed passive tracer exchange](closed-two-reservoir-passive-tracer-exchange.md)
-- [Two-compartment amount budget](../../pharmacokinetics/two-compartment-pharmacokinetics/two-compartment-budget.md)
+- [Two-compartment amount budget](../../pharmacokinetics/compartmental-models/two-compartment-pharmacokinetics/two-compartment-budget.md)
 - [A decaying exponential tends to zero](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md)
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
