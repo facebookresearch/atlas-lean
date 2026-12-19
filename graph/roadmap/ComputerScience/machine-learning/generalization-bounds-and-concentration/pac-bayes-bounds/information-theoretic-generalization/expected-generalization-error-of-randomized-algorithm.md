@@ -1,30 +1,24 @@
 # Expected generalization error of a randomized learning algorithm
 
-Modeling a learning algorithm as a Markov kernel $P_{W \mid S}$ from training samples $S \sim \mu^{\otimes n}$ to hypotheses $W \in \mathcal{W}$ defines its expected generalization error $\operatorname{gen}(\mu, P_{W \mid S}) = \mathbb{E}[L_\mu(W) - L_S(W)]$.
-
-Let $(\mathcal{Z}, \mathcal{F}_\mathcal{Z})$ be an instance space with data distribution $\mu$, let $(\mathcal{W}, \mathcal{F}_\mathcal{W})$ be a hypothesis space, let $n \ge 1$, and let $\ell : \mathcal{W} \times \mathcal{Z} \to \mathbb{R}$ be a measurable loss function.
-
-A **randomized learning algorithm** is a Markov kernel $P_{W \mid S}$ from $\mathcal{Z}^n$ to $\mathcal{W}$. Together with the i.i.d. training sample $S = (Z_1, \dots, Z_n) \sim \mu^{\otimes n}$, this induces a joint probability measure $P_{S, W} = \mu^{\otimes n} \otimes P_{W \mid S}$ on $\mathcal{Z}^n \times \mathcal{W}$, with marginal hypothesis law $P_W$.
-
-Assuming $\ell(W, Z)$ and $\ell(W, Z_i)$ are integrable under $P_W \otimes \mu$ and $P_{S, W}$ respectively, let $L_\mu(w) = \mathbb{E}_{Z \sim \mu}[\ell(w, Z)]$ be the population risk and $L_S(w) = \frac{1}{n} \sum_{i=1}^n \ell(w, Z_i)$ the empirical risk. The **expected generalization error** of $P_{W \mid S}$ under $\mu$ is
+Let $\mathcal Z$ and $\mathcal W$ be measurable spaces, $\mu$ a probability measure on $\mathcal Z$, $n \ge 1$ an integer and $\ell : \mathcal W \times \mathcal Z \to \mathbb R$ a loss. For a sample $s=(z_1,\ldots,z_n)$ and a hypothesis $w$, write
 
 $$
-\operatorname{gen}(\mu, P_{W \mid S}) = \mathbb{E}_{(S, W) \sim P_{S, W}}\bigl[L_\mu(W) - L_S(W)\bigr].
+L_\mu(w) = \int \ell(w,z)\,d\mu(z), \qquad L_s(w) = \frac{1}{n}\sum_{i=1}^n \ell(w,z_i)
 $$
 
-For an independent ghost copy $(\bar{S}, \bar{W}) \sim \mu^{\otimes n} \otimes P_W$, Fubini's theorem identifies $\mathbb{E}[L_\mu(W)]$ with $\mathbb{E}[L_{\bar{S}}(\bar{W})]$. This joint-distribution framing requires no uniform convergence over $\mathcal{W}$.
+for the population and sample risks, respectively (see [Expected risk](../../risk.md) and [Empirical risk](../../empirical-risk.md)).
 
-## Depends on
+A randomized learning algorithm draws $W$ from a Markov kernel $\kappa=P_{W\mid S}$ given an i.i.d. sample $S \sim \mu^{\otimes n}$. With $P_{S,W}$ as in [Joint law of a sample and a learned hypothesis](sample-hypothesis-law.md), its **expected generalization error** is
 
-- [Expected risk](../../risk.md)
-- [Empirical risk](../../empirical-risk.md)
+$$
+\operatorname{gen}(\mu,\kappa) = \mathbb E_{P_{S,W}}[L_\mu(W)-L_S(W)] = \int \bigl(L_\mu(w)-L_s(w)\bigr)\,dP_{S,W}(s,w).
+$$
 
-## Proof depends on
+The integral also defines $\operatorname{gen}(\mu,\kappa)$ for a kernel that is not Markov, without the probability interpretation. Each integral is zero if its own integrand is not integrable. No uniform convergence over $\mathcal W$ is assumed.
 
-- [Expected risk](../../risk.md)
-- [Empirical risk](../../empirical-risk.md)
+For a Markov kernel, let $P_W$ be the output marginal (see [Law of the learned hypothesis](hypothesis-law.md)). For a loss integrable under $P_W \otimes \mu$, see [Ghost-sample identity for the expected population risk](ghost-sample-identity.md). If each training loss $(s,w) \mapsto \ell(w,s_i)$ is also integrable under $P_{S,W}$, see [Expected generalization error as a ghost-sample difference](ghost-sample-difference.md).
 
 ## Sources
 
-- A. Xu and M. Raginsky, *Information-theoretic analysis of generalization capability of learning algorithms*, Advances in Neural Information Processing Systems 30 (NeurIPS 2017), Sections 1 and 3.1–3.2. <https://proceedings.neurips.cc/paper/2017/hash/ad71c82b22f4f65b9398f76d8be4c615-Abstract.html>
-- D. Russo and J. Zou, *How much does your data exploration overfit? Controlling bias via information usage*, IEEE Transactions on Information Theory 66(1) (2020), 302–323, Section II. <https://doi.org/10.1109/TIT.2019.2945779>
+- A. Xu and M. Raginsky, [*Information-theoretic analysis of generalization capability of learning algorithms*](https://proceedings.neurips.cc/paper/2017/file/ad71c82b22f4f65b9398f76d8be4c615-Paper.pdf), Advances in Neural Information Processing Systems 30 (2017), §1, p. 2, equations (1) to (4): the risks and their expected difference for a nonnegative loss and a Markov kernel. The real-valued loss and general kernel are conventions here, as is [the zero value for a nonintegrable function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean#L203).
+- For the related selection bias of a data-dependent choice among finitely many estimators, see D. Russo and J. Zou, [*How much does your data exploration overfit? Controlling bias via information usage*](https://arxiv.org/pdf/1511.05219v3), accepted manuscript, arXiv:1511.05219v3 (2019), §II, p. 2. Journal edition: [IEEE Transactions on Information Theory 66(1) (2020), 302–323](https://doi.org/10.1109/TIT.2019.2945779), §II (not read; unverified).

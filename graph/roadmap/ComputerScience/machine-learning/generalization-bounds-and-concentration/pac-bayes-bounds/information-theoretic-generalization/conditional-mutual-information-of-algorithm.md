@@ -23,13 +23,11 @@ Because $U$ ranges over the finite set $\{0, 1\}^n$, $\mathrm{CMI}_\mu(\mathcal{
 
 - [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
 - [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
-- [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
+- [Joint law of a sample and a learned hypothesis](sample-hypothesis-law.md)
 
 ## Proof depends on
 
-- [Mutual information of a joint probability measure](../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
-- [Expected generalization error of a randomized learning algorithm](expected-generalization-error-of-randomized-algorithm.md)
+None.
 
 ## Sources
 
