@@ -21,16 +21,20 @@ polynomial of degree less than $d - 1$, contradicting the
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: multivariate polynomial rings; graded rings and graded modules. It also links, under Proof depends on, the results its proof uses that have no page of their own: that the quotient of $k[X_1, \ldots, X_d]$ by a nonzero graded ideal has Hilbert polynomial of degree less than $d - 1$ (Stacks Lemma 10.58.10).
+- Prove that for a minimal set of generators $x_1,\ldots,x_d$ of $\mathfrak m$ the assignment $X_i\mapsto x_i+\mathfrak m^2$ defines a surjective map of graded $\kappa$-algebras from the [polynomial ring](graded-polynomial-ring.md) $\kappa[X_1,\ldots,X_d]$ to $\bigoplus_{n\ge0}\mathfrak m^n/\mathfrak m^{n+1}$ (stated without proof in The Stacks project authors, 2026, Tag 00NN, proof of Lemma 10.106.1).
+- Find a source for the case $d=0$ of Lemma 10.106.1 (its proof does not treat it).
 
 ## Depends on
 
 - [Regular local ring](regular-local-ring.md)
+- [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
+- [Polynomial ring graded by total degree](graded-polynomial-ring.md)
 
 ## Proof depends on
 
 - [Dimension theorem for Noetherian local rings](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
 - [Hilbert polynomial of a finitely generated graded module](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
+- [Degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md)
 
 ## Sources
 
