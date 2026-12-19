@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Fintype.Pi
+public import MathlibExt.InformationTheory.ChernoffInformation
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -16,20 +17,24 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 namespace InformationTheory
 
 open Real Finset Set
+open MathlibExt.InformationTheory (chernoffCoeff chernoffInformation)
 
 /-- **Half tilt minimizes Chernoff overlap for binary words of equal composition.**
 Fix two binary words on a finite set of positions with the same number of ones. Pass either
-through the same memoryless channel with positive probability rows on a finite nonempty
-alphabet. For the resulting word laws $P,Q$, the coefficient $Z(t)=\sum_y P(y)^tQ(y)^{1-t}$
-satisfies $Z(t)=Z(1-t)$. At $t=1/2$ it is minimal on $[0,1]$. Thus the block Chernoff
-information in nats is the sum over coordinates of the negative log row affinities, where
-an affinity is the sum of square roots of products of the two row masses.
+through the same memoryless channel, given by two rows of positive numbers on a finite
+nonempty alphabet, each summing to $1$. Then the resulting word laws $P,Q$ each sum to $1$,
+and the Chernoff coefficient $Z(t)=\sum_y P(y)^tQ(y)^{1-t}$ (`chernoffCoeff`) satisfies
+$Z(t)=Z(1-t)$ for every real $t$. Let $B$ be the sum over coordinates of the negative log
+row affinities, where an affinity is the sum of square roots of products of the two row
+masses. Then $-\log Z(1/2)=B$, $B$ is the maximum of $-\log Z$ on $[0,1]$, and the Chernoff
+information of $P$ and $Q$ in nats (`chernoffInformation`) equals $B$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Remark 16.2, (16.3), pp. 315–316. The remark identifies the midpoint tilt
-and the Bhattacharyya exponent per coordinate for equal-composition binary inputs. The exact
-finite-block coefficient symmetry for all real tilts and the unnormalized block optimum in
-nats for positive rows are proved here, not an operational testing limit.
+of August 16, 2024, Remark 16.2, (16.3), pp. 315–316: the symmetry under $t\leftrightarrow 1-t$
+on $[0,1]$, the optimality of $t=1/2$, and the value as the sum of the coordinate Bhattacharyya
+distances. The factorization of the word coefficient into the coordinate coefficients, the
+symmetry for tilts outside $[0,1]$ and the normalizations are derived here. Positive rows are
+an added hypothesis: the remark allows zero transition probabilities.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J]
     [Fintype Y] [Nonempty Y]
@@ -37,10 +42,11 @@ public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J
     (same : (∑ i, if a i then (1 : ℝ) else 0) = ∑ i, if b i then 1 else 0) :
     let P := fun z : J → Y => ∏ i, W (a i) (z i)
     let Q := fun z : J → Y => ∏ i, W (b i) (z i)
-    let Z := fun t : ℝ => ∑ z, P z ^ t * Q z ^ (1 - t)
+    let Z := chernoffCoeff P Q
     let B := -∑ i, log (∑ y, √(W (a i) y * W (b i) y))
     (∑ z, P z) = 1 ∧ (∑ z, Q z) = 1 ∧ (∀ t, Z t = Z (1 - t)) ∧
-      -log (Z (1 / 2)) = B ∧ IsGreatest ((fun t => -log (Z t)) '' Icc 0 1) B := by
+      -log (Z (1 / 2)) = B ∧ IsGreatest ((fun t => -log (Z t)) '' Icc 0 1) B ∧
+      chernoffInformation P Q = B := by
   classical
   intro P Q Z B
   let k := fun (t : ℝ) i j => ∑ y, W i y^t*W j y^(1-t)
@@ -53,7 +59,7 @@ public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J
     | @insert j S h ih => rw [prod_insert h,prod_insert h,
         mul_rpow (w0 _ _).le (prod_nonneg fun i _ => (w0 i _).le),ih]
   have factor t : Z t=∏ i,k t (a i) (b i) := by
-    dsimp only [Z,P,Q]; simp_rw [prod (fun i => W (a i)) (fun _ _ => wp _ _),
+    dsimp only [Z,P,Q,chernoffCoeff]; simp_rw [prod (fun i => W (a i)) (fun _ _ => wp _ _),
       prod (fun i => W (b i)) (fun _ _ => wp _ _),← prod_mul_distrib]
     exact (Fintype.prod_sum (fun i y => W (a i) y^t*W (b i) y^(1-t))).symm
   have lz t : log (Z t)=∑ i,log (k t (a i) (b i)) := by
@@ -85,7 +91,15 @@ public theorem reciprocal_type_chernoff {J Y : Type*} [Fintype J] [DecidableEq J
     change Z (1/2)^2 ≤ Z t*Z (1-t) at h; rw [← sym t] at h; nlinarith [zp t,zp (1/2)]
   have norm (c : J → Bool) : (∑ z : J → Y,∏ i,W (c i) (z i))=1 := by
     rw [← Fintype.prod_sum]; simp [wn]
-  refine ⟨norm a,norm b,sym,val,⟨⟨1/2,by constructor <;> norm_num,val⟩,?_⟩⟩
+  have ci : chernoffInformation P Q = B := by
+    have hinf : (⨅ τ : Icc (0 : ℝ) 1, log (Z τ)) = log (Z (1/2)) := by
+      apply le_antisymm
+      · exact ciInf_le ⟨log (Z (1/2)), by
+          rintro _ ⟨τ, rfl⟩; exact log_le_log (zp _) (bound τ)⟩
+          (⟨1/2, by constructor <;> norm_num⟩ : Icc (0 : ℝ) 1)
+      · exact le_ciInf fun τ => log_le_log (zp _) (bound τ)
+    rw [← val]; exact congrArg Neg.neg hinf
+  refine ⟨norm a,norm b,sym,val,⟨⟨1/2,by constructor <;> norm_num,val⟩,?_⟩,ci⟩
   rintro _ ⟨t,_,rfl⟩; rw [← val]; exact neg_le_neg (log_le_log (zp _) (bound t))
 
 end InformationTheory
