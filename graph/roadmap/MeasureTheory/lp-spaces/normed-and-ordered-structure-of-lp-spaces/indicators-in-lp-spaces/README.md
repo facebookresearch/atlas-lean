@@ -1,6 +1,6 @@
 # Indicators in Lp spaces
 
-For a measure $μ$ and a set $S$ measurable up to a $μ$-null set, the $L^p(μ)$ seminorm of the function equal to $f$ on $S$ and zero elsewhere equals the $L^p$ seminorm of $f$ for the restricted measure $μ$ on $S$. Here $f$ takes values in a topological additive monoid with an extended seminorm, and $p$ is an extended nonnegative exponent.
+For a measure $μ$ and a set $S$ measurable up to a $μ$-null set, the $L^p(μ)$ seminorm of the function equal to $f$ on $S$ and zero elsewhere equals the $L^p$ seminorm of $f$ for the restricted measure $μ$ on $S$. Here $f$ takes values in an additive monoid with a topology and a continuous extended seminorm, and $p$ is an extended nonnegative exponent.
 
 ## Idea
 
