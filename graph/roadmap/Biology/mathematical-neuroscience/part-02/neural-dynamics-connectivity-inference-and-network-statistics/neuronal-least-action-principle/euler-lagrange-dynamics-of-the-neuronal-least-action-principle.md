@@ -18,11 +18,11 @@ Since $u = \tilde u - \tau\dot{\tilde u}$, the Euler–Lagrange operator becomes
 
 Statement prerequisites:
 
-- [Euler–Lagrange equation](../../../../../Analysis/convex-analysis-and-variations/euler-lagrange-equation/euler-lagrange-equation.md)
+- [Euler–Lagrange equation](../../../../../Analysis/convex-analysis-and-variations/calculus-of-variations/euler-lagrange-equation/euler-lagrange-equation.md)
 
 ## Remarks
 
-The source's claims beyond the statement above. Senn et al., Methods, "Euler-Lagrange equations as inverse low-pass filters", after Eq. (20): "The solution of this differential Equation 20 is …, and hence any trajectory … which satisfy the Euler-Lagrange equations will hence cause … to converge to zero with a characteristic time scale of τ. Since we require that the initialisation is at …, we conclude that …, as required in the rt-DeEP Theorem." (Quoted from the PMC copy, PMC11661794, whose formulas do not render in a form that can be checked character by character; each formula in the sentence is elided with "…".)
+The source's claims beyond the statement above. Senn et al., Methods, "Euler-Lagrange equations as inverse low-pass filters", after Eq. (20): solving the differential Equation 20 shows that every trajectory satisfying the Euler-Lagrange equations drives a certain quantity to zero with characteristic time scale τ, and, the initialisation being required at a particular point, the source concludes what the rt-DeEP Theorem requires. (Read in the PMC copy, PMC11661794, whose formulas do not render in a form that can be checked character by character; the formulas of that passage are not reproduced here.)
 
 ## Sources
 
