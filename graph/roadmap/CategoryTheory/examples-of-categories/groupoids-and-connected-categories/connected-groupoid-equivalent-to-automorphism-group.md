@@ -10,15 +10,15 @@ Statement prerequisites:
 
 - [Groupoid](groupoid.md)
 - [Connected category](connected-category.md)
-- [Endomorphism monoid of an object](../categories-and-functors/endomorphism-monoid.md)
-- [One-object category of a monoid](single-object-category.md)
-- [Functor from a one-object category given by endomorphisms](single-object-functor.md)
-- [Equivalence of categories](../categories-and-functors/equivalence-of-categories.md)
+- [Endomorphism monoid of an object](../../categories-and-functors/endomorphism-monoid.md)
+- [One-object category of a monoid](../monoid-actions-and-one-object-categories/single-object-category.md)
+- [Functor from a one-object category given by endomorphisms](../monoid-actions-and-one-object-categories/single-object-functor.md)
+- [Equivalence of categories](../../categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
 
 Proof prerequisites:
 
 - [In a preconnected groupoid any two objects are joined by a morphism](preconnected-groupoid-hom-nonempty.md)
-- [A full, faithful and essentially surjective functor is an equivalence](../categories-and-functors/functor-as-equivalence.md)
+- [A full, faithful and essentially surjective functor is an equivalence](../../categories-and-functors/isomorphisms-equivalences-and-transport/functor-as-equivalence.md)
 
 ## Sources
 
