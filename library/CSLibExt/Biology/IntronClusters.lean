@@ -17,8 +17,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 Qualifying split reads determine the observed introns and their pooled counts. The theorem
 combines junction-sharing components, simultaneous threshold filtering, bounded stabilization,
-and sample quantification, including positive-total and zero-total rows, for one overlap group
-on one strand.
+and sample quantification, including positive-total and zero-total rows (applied in LeafCutter
+to an overlapping intron group, optionally restricted to one strand).
 
 Source: Y. I. Li et al., "Annotation-free quantification of RNA splicing using LeafCutter",
 Nature Genetics 50 (2018), 151–158, Figure 1 and Online Methods, "Identifying alternatively
@@ -41,15 +41,15 @@ def splitReadCounts {Read Sample Site : Type*} [DecidableEq Site]
   fun i j ↦ ((alignments i).filter fun r ↦
     minOverhang ≤ leftOverhang r ∧ minOverhang ≤ rightOverhang r ∧ intron r = j).card
 
-/-- **Intron clusters and their quantification from split reads.** Work in one already chosen
-overlap group on one strand. `hoverlap` requires connectivity through overlapping closed
-genomic intervals, using the smaller and larger endpoint even on the reverse strand.
-`intron r` is the ordered donor–acceptor pair of a split-read
-alignment; `hstrand` fixes its strand. `hobserved` says that `s` contains exactly the distinct
-introns supported by reads meeting the minimum exon overhang on both sides. Finite alignment
-sets and finitely many samples express the finite observed data needed for pooled sums and
-terminating deletion rounds; the site type need not be finite. The input set `s` is then exactly
-the set of introns with a positive pooled split-read count.
+/-- **Intron clusters and their quantification from split reads.** In LeafCutter this applies to
+an overlapping intron group (optionally restricted to one strand), though the theorem itself
+requires neither genomic-interval overlap connectivity nor strand tagging (any `Site` type with decidable equality suffices).
+`intron r` is the ordered donor–acceptor pair of a split-read alignment, and `hobserved` is the
+support condition stating that `s` contains exactly the distinct introns supported by reads meeting
+the minimum exon overhang on both sides. Finite alignment sets and finitely many samples express
+the finite observed data needed for pooled sums and terminating deletion rounds; the site type need
+not be finite. The input set `s` is then exactly the set of introns with a positive pooled
+split-read count.
 
 For every finite intron set, edges join distinct introns with equal donors or equal acceptors,
 and an intron belongs to a component's label set exactly when it is in the input set and its
@@ -71,17 +71,12 @@ Source: Y. I. Li et al., "Annotation-free quantification of RNA splicing using L
 Nature Genetics 50 (2018), 151–158, Figure 1 and Online Methods, "Identifying alternatively
 excised introns", https://doi.org/10.1038/s41588-017-0004-9. -/
 public theorem intronClusters_from_splitReads
-    {Read Sample Site : Type*} [LinearOrder Site] [Fintype Sample]
+    {Read Sample Site : Type*} [DecidableEq Site] [Fintype Sample]
     (alignments : Sample → Finset Read) (intron : Read → Site × Site)
-    (readStrand : Read → Bool) (strand : Bool)
-    (hstrand : ∀ i r, r ∈ alignments i → readStrand r = strand)
     (leftOverhang rightOverhang : Read → ℕ) (minOverhang : ℕ)
     (s : Finset (Site × Site))
     (hobserved : ∀ j, j ∈ s ↔ ∃ i r, r ∈ alignments i ∧
       minOverhang ≤ leftOverhang r ∧ minOverhang ≤ rightOverhang r ∧ intron r = j)
-    (hoverlap : (SimpleGraph.fromRel fun u v : s ↦
-      (Set.Icc (min u.val.1 u.val.2) (max u.val.1 u.val.2) ∩
-        Set.Icc (min v.val.1 v.val.2) (max v.val.1 v.val.2)).Nonempty).Preconnected)
     (t : Thresholds) :
     let y := splitReadCounts alignments intron leftOverhang rightOverhang minOverhang
     let pooled := fun j ↦ ∑ i, y i j
@@ -119,8 +114,6 @@ public theorem intronClusters_from_splitReads
       (row.total = 0 → ∀ j : B.val, row.count j = 0))
     := by
   classical
-  have _ := hstrand
-  have _ := hoverlap
   dsimp only
   refine ⟨?_, ?_, ?_, ?_, ⟨rfl, rfl⟩, ?_, ?_, ?_, ?_⟩
   · intro j

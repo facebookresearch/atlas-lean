@@ -1,11 +1,6 @@
 # Intron clusters and their quantification from split reads
 
-Work in one already chosen
-overlap group on one strand. `hoverlap` requires connectivity through overlapping closed
-genomic intervals, using the smaller and larger endpoint even on the reverse strand.
-`intron r` is the ordered donor–acceptor pair of a split-read
-alignment; `hstrand` fixes its strand. `hobserved` says that `s` contains exactly the distinct
-introns supported by reads meeting the minimum exon overhang on both sides. Finite alignment
+In LeafCutter this applies to an overlapping intron group (optionally restricted to one strand), though the theorem itself requires neither genomic-interval overlap connectivity nor strand tagging (any site type with decidable equality suffices). `intron r` is the ordered donor–acceptor pair of a split-read alignment, and `hobserved` is the support condition stating that `s` contains exactly the distinct introns supported by reads meeting the minimum exon overhang on both sides. Finite alignment
 sets and finitely many samples express the finite observed data needed for pooled sums and
 terminating deletion rounds; the site type need not be finite. The input set `s` is then exactly
 the set of introns with a positive pooled split-read count.
@@ -29,3 +24,5 @@ reads and 0.1% (Li et al. 2018, Online Methods).
 ## Sources
 
 - Y. I. Li et al., "Annotation-free quantification of RNA splicing using LeafCutter", Nature Genetics 50 (2018), 151–158, Figure 1 and Online Methods, "Identifying alternatively excised introns", https://doi.org/10.1038/s41588-017-0004-9.
+
+The source groups overlapping introns before connecting those sharing splice sites; the general statement without overlap-connectivity or strand hypotheses (requiring only decidable equality on sites) is derived here.

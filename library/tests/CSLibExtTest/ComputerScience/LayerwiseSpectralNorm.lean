@@ -71,8 +71,7 @@ private def positiveInput : EuclideanSpace ℝ (Fin (widths 0)) :=
 
 example : ‖affine.forward 1 negativeInput - affine.forward 1 positiveInput‖ ≤
     ‖weights 0‖ * ‖negativeInput - positiveInput‖ := by
-  have h := affine.norm_forward_sub_le_prod_spectral_norm 1 (by decide)
-    (fun k _ => Nat.succ_le_succ (Nat.zero_le k)) weights biases
+  have h := affine.norm_forward_sub_le_prod_spectral_norm 1 weights biases
     (fun t : ℝ => |t|)
     (by
       convert (lipschitzWith_one_norm : LipschitzWith 1 (norm : ℝ → ℝ)) using 1)
@@ -84,8 +83,7 @@ example : ‖affine.forward 1 negativeInput - affine.forward 1 positiveInput‖ 
 
 example : ‖hidden.forward 2 negativeInput - hidden.forward 2 positiveInput‖ ≤
     (‖weights 0‖ * ‖weights 1‖) * ‖negativeInput - positiveInput‖ := by
-  have h := hidden.norm_forward_sub_le_prod_spectral_norm 2 (by decide)
-    (fun k _ => Nat.succ_le_succ (Nat.zero_le k)) weights biases
+  have h := hidden.norm_forward_sub_le_prod_spectral_norm 2 weights biases
     (fun t : ℝ => |t|)
     (by
       convert (lipschitzWith_one_norm : LipschitzWith 1 (norm : ℝ → ℝ)) using 1)

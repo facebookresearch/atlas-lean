@@ -106,15 +106,13 @@ example : collisionMass = 1 / 3 := by
 
 -- Client: the pair at distance `2 / 3` is included in the near bound.
 example : (1 / 3 : ℝ) ≤ collisionMass := by
-  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 2 / 3) (d₂ := 1)
-    (by norm_num) (by norm_num) le_rfl
+  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 2 / 3) (d₂ := 1) (by norm_num)
   have h := ((isLocalitySensitive_iff _ _ _ _ _ _ _).mp hs).2.2.1 leftSet rightSet
   convert h (by rw [overlap_dist]) using 1 <;> norm_num [collisionMass]
 
 -- Client: the same pair is included in the far bound when `d₂ = 2 / 3`.
 example : collisionMass ≤ (1 / 3 : ℝ) := by
-  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 0) (d₂ := 2 / 3)
-    le_rfl (by norm_num) (by norm_num)
+  have hs := isLocalitySensitive_minHash (U := Fin 3) (d₁ := 0) (d₂ := 2 / 3) (by norm_num)
   have h := ((isLocalitySensitive_iff _ _ _ _ _ _ _).mp hs).2.2.2 leftSet rightSet
   convert h (by rw [overlap_dist]) using 1 <;> norm_num [collisionMass]
 
