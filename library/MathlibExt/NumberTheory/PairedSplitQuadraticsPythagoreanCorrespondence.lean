@@ -13,6 +13,7 @@ import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.PythagoreanSideDivisibility
 
 /-! # Simultaneous splitting of a pair of quadratics and Pythagorean triples -/
 
@@ -32,14 +33,6 @@ private lemma coeffs (m n : ℤ) : split m n ↔ ∃ u v : ℤ, u+v=m ∧ u*v=n 
     simp at A B; exact ⟨u,v,by nlinarith,A.symm⟩
   · rintro ⟨u,v,rfl,rfl⟩; exact ⟨u,v,by rw [map_add,map_mul]; ring⟩
 
-private lemma evenproduct {a b c : ℤ} (E : a ^ 2 + b ^ 2 = c ^ 2) : a*b=2*(a*b/2) := by
-  have small (x : ℤ) : x^2%4 = if x%2=0 then 0 else 1 := by
-    rw [sq,Int.mul_emod]; have H : x%4=0 ∨ x%4=1 ∨ x%4=2 ∨ x%4=3 := by omega
-    rcases H with H|H|H|H <;> rw [H] <;> split_ifs <;> omega
-  have F := congrArg (· % (4:ℤ)) E; rw [Int.add_emod,small,small,small] at F
-  have G : a%2=0 ∨ b%2=0 := by split_ifs at F <;> omega
-  have H := Int.mul_emod a b 2; rcases G with J|J <;> rw [J] at H <;> simp at H <;> omega
-
 private lemma ofdisc {m n d : ℤ} (E : m ^ 2 - 4 * n = d ^ 2) : split m n := by
   have H := congrArg (· % (2:ℤ)) E
   have dm : d%2=m%2 := by rw [Int.sq_emod_two] at H; rw [← Int.sq_emod_two m]; omega
@@ -52,7 +45,9 @@ private lemma ofdisc {m n d : ℤ} (E : m ^ 2 - 4 * n = d ^ 2) : split m n := by
 private def fw (t : triples) : pairs := by
   obtain ⟨⟨a,b,c⟩,A,B,C,E⟩ := t
   change 0<a at A; change a<b at B; change b<c at C; change a^2+b^2=c^2 at E
-  have H := evenproduct E
+  have H : a*b=2*(a*b/2) := by
+    have := (PythagoreanTriple.side_product_divisibilities (show a*a+b*b=c*c by linarith)).2.1
+    omega
   exact ⟨(c,a*b/2),by omega,by have := mul_pos A (lt_trans A B); omega,
     ofdisc (d:=b-a) (by nlinarith),ofdisc (d:=a+b) (by nlinarith)⟩
 
@@ -61,7 +56,9 @@ private lemma inject : Function.Injective fw := by
   have m := congrArg (fun s : pairs ↦ s.val.1) K; change c=h at m; subst h
   have n := congrArg (fun s : pairs ↦ s.val.2) K; change a*b/2=f*g/2 at n
   dsimp only at A B C E F G H I
-  have u := evenproduct E; have v := evenproduct I; have eq : a*b=f*g := by omega
+  have u := (PythagoreanTriple.side_product_divisibilities (show a*a+b*b=c*c by linarith)).2.1
+  have v := (PythagoreanTriple.side_product_divisibilities (show f*f+g*g=c*c by linarith)).2.1
+  have eq : a*b=f*g := by omega
   have sum : a+b=f+g := (sq_eq_sq₀ (by omega) (by omega)).mp (by nlinarith)
   have diff : b-a=g-f := (sq_eq_sq₀ (by omega) (by omega)).mp (by nlinarith)
   have A' : a=f := by omega
@@ -110,7 +107,9 @@ private lemma fw_inv (t : triples) {u v : ℤ} (hu : 0 ≤ u) (hv : 0 ≤ v)
   change v ^ 2 = c ^ 2 + 4 * (a * b / 2) at Hv
   dsimp only at A B C E
   change (a, b, c) = ((v - u) / 2, (v + u) / 2, c)
-  have H := evenproduct E
+  have H : a * b = 2 * (a * b / 2) := by
+    have := PythagoreanTriple.side_product_divisibilities (show a * a + b * b = c * c by linarith)
+    omega
   have du : u = b - a := (sq_eq_sq₀ hu (by omega)).mp (by nlinarith)
   have dv : v = a + b := (sq_eq_sq₀ hv (by omega)).mp (by nlinarith)
   subst du; subst dv
