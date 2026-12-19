@@ -76,8 +76,8 @@ This node is still to be broken down. A good expansion states and links:
   Martinet's *Perfect lattices in Euclidean spaces*, Theorem 2.6.8), whose first inequality is
   [Minkowski's bound for the first minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/first-minimum-le-sqrt-finrank-mul-covolu.md);
 - the avoidance lemma 3.2 (p. 2070), which gives an isogeny of degree at most $(2g)^g \frac{h^0(A,
-  L)}{h^0(B, M)} \Lambda(\operatorname{Hom}_K(A, B))^{2g}$ from the Siegel avoidance lemma of
-  Gaudron and Rémond (*Lemmes de Siegel d'évitement*, Théorème 1.1);
+  L)}{h^0(B, M)} \Lambda(\operatorname{Hom}_K(A, B))^{2g}$ from the [Siegel avoidance lemma of
+  Gaudron and Rémond](siegel-avoidance-for-lattices.md) (*Lemmes de Siegel d'évitement*, Théorème 1.1);
 - the isogeny theorem for simple abelian varieties (Proposition 4.1 (1), pp. 2072–2073);
 - the class index lemma and the isogenies between an abelian subvariety of $A^N$ and a power of $A$
   (Lemmes 4.8 and 5.3, Proposition 5.4, pp. 2079–2083, after Masser and Wüstholz, *Factorization
@@ -101,6 +101,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [Rosati metric on lattices of homomorphisms](rosati-metric-on-homomorphisms.md), for the lattices
   of homomorphisms with their Rosati metrics
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarizations, which make the bounds
@@ -108,6 +109,7 @@ This node is still to be broken down. A good expansion states and links:
 - [The covolume of a lattice is at most a power of its last
   minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/covolume-le-last-minimum-pow.md), for $\operatorname{vol}(\Gamma) \le
   \Lambda(\Gamma)^n$ in item 3 (Lemme 6.1)
+- [Siegel avoidance in a normed lattice](siegel-avoidance-for-lattices.md)
 
 ## Sources
 

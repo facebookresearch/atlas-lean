@@ -28,7 +28,7 @@ because the image of a Kummer class in $H^1(K_v, A)$ vanishes.
 ## Proof depends on
 
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for the exactness of the Kummer sequence over $K_S$
-- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the cohomology sequence of the Kummer sequence
+- [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the cohomology sequence of the Kummer sequence
 
 ## Sources
 
