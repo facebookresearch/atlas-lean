@@ -16,9 +16,14 @@ Naor (2012) writes that "the following question remains open. Question 4. Does t
 
 - [Nontrivial Markov type and uniformly convex renorming, as a statement](markov-type-and-uniformly-convex-renorming.md)
 
+## Proof depends on
+
+- [Uniformly convex renorming implies superreflexivity](uniformly-convex-renorming-implies-superreflexivity.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+
+The renorming criterion gives the reflexivity step once the ambient space is Banach and admits an equivalent uniformly convex norm. Add the definitions and intermediate results used in the preprint's Markov-type argument, and account for the target's allowance of an incomplete ambient space.
 
 ## Sources
 
