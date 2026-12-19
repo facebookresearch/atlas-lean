@@ -17,6 +17,7 @@ Write $i$ for inclusion of smooth simplicial chains in continuous ones and $I$ f
 - On $T^2=\mathbb R^2/\mathbb Z^2$ let $q$ be the quotient. The translation-invariant forms $dx,dy$ descend, though the coordinate functions do not. For $0\le t\le1$ the positive loops $t\mapsto q(t,0)$ and $t\mapsto q(0,t)$ give rows $(1,0)$ and $(0,1)$ of their period matrix. Each closed one-form has a constant representative $a\,dx+b\,dy$; its two periods recover $a,b$ in precisely that order.
 - Write $A=(0,0), B=(1,0), C=(1,1), D=(0,1)$ and $[U,V,W]$ for the affine simplex in that vertex order. Use the signed chain $z=q_*([A,B,C]-[A,D,C])$. Its diagonal has opposite coefficients; the remaining edges are $[B,C]+[A,B]-[D,C]-[A,D]$. After $q$ the two increasing vertical edges coincide as maps, as do the two increasing horizontal edges. Thus $\partial z=0$ as a chain. The two ordered affine maps have determinants $+1,-1$; their integrals of $dx\wedge dy$ are $+1/2,-1/2$. With the chain coefficients the period is $1/2-(-1/2)=1$, the integral on the positively oriented parameter square.
 - Every two-form on the torus is closed and has a unique constant representative $c\,dx\wedge dy$ in its class. Evaluation on $z$ reads off $c$; in particular both $[z]$ and the area class are nonzero. Agreement with the one square is a calculation on these parametrisations, not an identification of two homology theories.
+- Use [A period from the difference of local primitives](period-from-local-primitives.md) for the sign in the two-open-set Mayer–Vietoris comparison (Berkich, §5, Proposition 5.7(b), pp. 11–12). The passage from local comparisons to the whole manifold by exhaustion is a separate step (Berkich, §5, Theorem 5.8, step 4, pp. 13–14).
 
 ## Depends on
 
@@ -37,6 +38,7 @@ Write $i$ for inclusion of smooth simplicial chains in continuous ones and $I$ f
 - [The smooth approximation comparison](../../differential-topology/manifold-chern-comparisons/native-continuous-smooth-cochains-quasi.md)
 - [Partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
 - [Smooth retraction near a closed embedded manifold](../../differential-topology/tubular-smooth-retraction.md)
+- [A period from the difference of local primitives](period-from-local-primitives.md)
 
 ## Sources
 
