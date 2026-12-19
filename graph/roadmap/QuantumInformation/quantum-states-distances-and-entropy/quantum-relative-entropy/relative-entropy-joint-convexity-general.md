@@ -15,7 +15,7 @@ If some positive-weight pair has a support mismatch the right side is infinite. 
 ## Depends on
 
 - [Support inclusion and Umegaki relative entropy](umegaki-relative-entropy.md)
-- [Joint convexity of the matrix relative entropy](../../../LinearAlgebra/positive-definite-matrices/matrix-relative-entropy/convex-on-relative-entropy.md)
+- [Joint convexity of the matrix relative entropy](../../../LinearAlgebra/positive-definite-matrices/trace-and-eigenvalue-inequalities/matrix-relative-entropy/convex-on-relative-entropy.md)
 
 ## Proof depends on
 

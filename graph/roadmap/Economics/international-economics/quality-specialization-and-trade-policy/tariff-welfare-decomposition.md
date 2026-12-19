@@ -25,7 +25,7 @@ the index with which, in the source, the average welfare of consumers with incom
 
 - [A tariff with rebated revenue shifts variety toward high quality](tariff-with-revenue-rebate.md)
 - [Scale and composition decomposition of the welfare index](../income-distribution-and-product-quality/welfare-index-decomposition.md)
-- [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Sources
 
