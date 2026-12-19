@@ -18,10 +18,12 @@ is positive semidefinite.
 - [The Laplacian is nonpositive at an interior maximum](../../../../potential-theory/maximum-principle-for-harmonic-functions/laplacian-nonpos-of-is-local-max.md): excludes a positive interior maximum with strictly positive Laplacian.
 - [Poisson Extension specification](../../../../potential-theory/subharmonic-functions/poisson-extension-specification.md): gives the harmonic extension of boundary data on a disc.
 - [Spectral theorem for normal matrices](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): a Hermitian matrix is normal, so a unitary change of coordinates can isolate a negative eigenvalue on a diagonal.
+- [The Laplacian along an affine complex line is four times the complex Hessian quadratic form](laplacian-along-an-affine-complex-line.md)
 
 ## Expansion
 
-Attach the affine complex-line change of coordinates and chain rule relating its planar Laplacian to the restricted complex Hessian.
+
+The affine-line restriction formula identifies the Laplacian along each complex line with four times the complex Hessian quadratic form in that line’s direction. Attach the one-variable implication that a $C^2$ subharmonic function has nonnegative Laplacian (Lebl, §2.4, Proposition 2.4.6 and Exercise 2.4.14, p. 82) to obtain the required sign.
 
 ## Sources
 
