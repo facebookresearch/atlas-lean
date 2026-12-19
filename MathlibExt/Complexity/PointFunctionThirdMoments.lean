@@ -33,10 +33,15 @@ private lemma card_cubic {I : Type*} (A : Finset I) (t : ℝ) :
     rw [e, ih, ih, pow_succ]; push_cast; ring
 
 /-- **The third sensitivity and spectral moments disagree for a single exceptional input.**
-On the uniform $n$-cube let $f$ equal $-1$ at one prescribed vertex and $1$ elsewhere.
-The cube average of the cubed number of sensitive bits is $(n^3+n)/2^n$. The third moment
-of Fourier degree is $(n^3+3n^2)/2^{n+1}$. The first exceeds the second by
-$n(n-1)(n-2)/2^{n+1}$, which is strictly positive as soon as $n\ge3$.
+On the Boolean $n$-cube let $f$ equal $-1$ at one prescribed vertex and $1$ elsewhere.
+Let $s(x)$ be the number of coordinates whose flip changes $f(x)$. The third sensitivity
+moment, the average of $s(x)^3$ over all $2^n$ points $x$, is $(n^3+n)/2^n$. The third
+spectral moment is $\sum_{S\subseteq[n]}|S|^3\hat f(S)^2$, where
+$\hat f(S)=2^{-n}\sum_x f(x)\chi_S(x)$ is the uniformly normalised Walsh coefficient, with
+$\chi_S$ the $\pm1$-valued Walsh character of $S$; it is
+the ordinary third moment of $|S|$ under the squared Fourier weights, and it equals
+$(n^3+3n^2)/2^{n+1}$. The first exceeds the second by $n(n-1)(n-2)/2^{n+1}$, so the two
+moments agree for $n=0,1,2$, and the first is strictly larger for every $n\ge3$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.20, p. 62, which asks whether the third sensitivity moment
