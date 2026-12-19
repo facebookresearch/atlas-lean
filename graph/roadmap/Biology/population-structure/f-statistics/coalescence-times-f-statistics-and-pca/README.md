@@ -32,3 +32,4 @@
 - [Estimated effective migration surfaces](estimated-effective-migration-surfaces/README.md)
 - [Admixture pulses, coalescence times and f-statistics](admixture-pulse-ancestry-and-f-statistic-bridges.md)
 - [First-meeting times in Peter's four-deme stepping-stone chain](four-deme-stepping-stone-first-meeting-times.md)
+- [Expected coalescence time between a parent and an admixed population](parent-admixed-coalescence-time.md)
