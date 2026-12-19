@@ -2,7 +2,7 @@
 
 This node is still to be broken down. It covers weak convergence and the Milstein correction for a scalar equation $dX_t = a(t, X_t)\,dt + b(t, X_t)\,dB_t$ on $[0, T]$ with step $\Delta$. Coefficient assumptions and the test-function class are part of each convergence theorem, not consequences of the scheme's formula alone.
 
-- **Weak order of Euler–Maruyama.** The [Euler–Maruyama scheme](euler-maruyama-strong-convergence.md) attains [weak order](strong-and-weak-order-of-convergence.md) $1$ under additional smoothness and growth conditions on the coefficients and test functions. Kloeden and Platen, §14.1, identify four continuous derivatives of the coefficients among the assumptions of their Theorem 14.5.1; this is not a claim that four derivatives alone suffice. Larsson's Theorem 7 proves a version with exact deterministic initial values and coefficients and test function sufficiently smooth and decaying sufficiently fast at infinity. An expansion must state the complete hypotheses of the version it proves.
+- **Weak order of Euler–Maruyama.** The [Euler–Maruyama scheme](euler-maruyama-scheme.md) attains [weak order](strong-and-weak-order-of-convergence.md) $1$ under additional smoothness and growth conditions on the coefficients and test functions. Kloeden and Platen, §14.1, identify four continuous derivatives of the coefficients among the assumptions of their Theorem 14.5.1; this is not a claim that four derivatives alone suffice. Larsson's Theorem 7 proves a version with exact deterministic initial values and coefficients and test function sufficiently smooth and decaying sufficiently fast at infinity. An expansion must state the complete hypotheses of the version it proves.
 - **Two-point increments.** For weak approximation, independent increments taking the values $\pm\sqrt{\Delta}$ with equal probabilities can replace the Gaussian increments while maintaining weak order $1$ under the corresponding coefficient and test-function conditions (Higham, §5; Kloeden and Platen, §14.1). This approximates expectations rather than a prescribed Brownian path.
 - **Milstein scheme.** For an autonomous equation and $\widehat X_0 = X_0$, the scheme is
 
@@ -18,12 +18,13 @@ A good expansion separates the weak-order theorem for Euler–Maruyama, its two-
 ## Depends on
 
 - [Strong and weak order of convergence](strong-and-weak-order-of-convergence.md)
-- [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
+- [Euler–Maruyama scheme and its continuous interpolation](euler-maruyama-scheme.md)
+- [Strong error bound for the Euler–Maruyama scheme](euler-maruyama-strong-error-bound.md)
 - [Complexity of multilevel Monte Carlo](multilevel-monte-carlo-complexity.md), for the multilevel variance exponent and cost bound.
 
 ## Proof depends on
 
-- [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
+- [Strong error bound for the Euler–Maruyama scheme](euler-maruyama-strong-error-bound.md)
 
 ## Sources
 
