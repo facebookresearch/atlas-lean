@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Maddux uses the fact for simple $\mathrm{CA}_\alpha$, citing Henkin, Monk and Tarski, 2.3.14, together with the Boolean fact that $x \neq y$ exactly when $x \oplus y \neq 0$; here $c_{(\alpha)} u$ abbreviates $c_0 c_1 \cdots c_{\alpha - 1} u$ and $u \oplus v$ abbreviates $-u \cdot v + u \cdot -v$ (Maddux, p. 313). He adds that the algebras of $\mathrm{Df}_\alpha$ have the same property, since the proofs in Henkin, Monk and Tarski carry over to them (Maddux, p. 314). The page states the diagonal-free case, with $n$ for the dimension $\alpha$.
+The source's claims beyond the statement above. Maddux uses the fact for simple $\mathrm{CA}_\alpha$, citing Henkin, Monk and Tarski, 2.3.14, together with the Boolean fact that $x \neq y$ exactly when $x \oplus y \neq 0$; here $c_{(\alpha)} u$ abbreviates $c_0 c_1 \cdots c_{\alpha - 1} u$ and $u \oplus v$ abbreviates $-u \cdot v + u \cdot -v$ (Maddux, p. 313). He adds that the algebras of $\mathrm{Df}_\alpha$ have the same property, since the proofs in Henkin, Monk and Tarski carry over to them (Maddux, p. 314). Maddux also cites Henkin, Monk and Tarski, *Cylindric Algebras, Part I*, 2.4.43. For the one-dimensional case he cites P. R. Halmos, *Algebraic logic, I. Monadic Boolean algebras* (1956). The page states the diagonal-free case, with $n$ for the dimension $\alpha$.
 
 ## Depends on
 
@@ -17,12 +17,9 @@ The source's claims beyond the statement above. Maddux uses the fact for simple 
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Maddux prints no proof. He cites Henkin, Monk and Tarski, *Cylindric Algebras, Part I* (North-Holland, 1971), 2.3.14 and 2.4.43, says that their proofs apply to $\mathrm{Df}_\alpha$ and that the facts also follow from the results of its §§1.2 and 1.7, and cites P. R. Halmos, "Algebraic logic, I. Monadic Boolean algebras" (*Compositio Mathematica* 12, 1956, pp. 217–249) for $\mathrm{Df}_1$. A good expansion reads one of these proofs and adds a page for each result it uses, such as the correspondence between the [congruences](../../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/congruences-of-an-algebra.md) of a diagonal-free cylindric algebra and its ideals closed under every cylindrification, and lists them under `## Proof depends on`.
+- [When a principal Boolean ideal is a congruence ideal](principal-boolean-ideal-congruence-criterion.md)
 
 ## Sources
 
 - R. Maddux, "The equational theory of $\mathrm{CA}_3$ is undecidable", *Journal of Symbolic Logic* 45(2), 1980, pp. 311–316, [doi:10.2307/2273191](https://doi.org/10.2307/2273191); read in a scan of the published pages, whose page numbers are used: p. 313 (the abbreviation $c_{(\alpha)}$ and the two facts) and p. 314 (the diagonal-free case).
+- P. Jipsen, “Discriminator varieties of Boolean algebras with residuated operators”, *Banach Center Publications* 28 (1993), 239–252. Locators follow the [author’s copy](https://www1.chapman.edu/~jipsen/reslat/jipsendvr3.pdf): §2, Lemma 1 and the criterion for a congruence element, pp. 4–5, for the general result on principal ideals, not its application to cylindrifications.
