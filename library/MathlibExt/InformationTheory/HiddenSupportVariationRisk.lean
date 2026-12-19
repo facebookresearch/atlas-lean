@@ -82,12 +82,10 @@ values summing to $1$, its conditional mean total variation loss (the average of
 the total variation distance to the source over all $r$-subsets) is
 $$R(q)=1-\sum_{i\text{ seen}}\min(1/s,q_i)-\frac{r}{v}\sum_{j\text{ unseen}}\min(1/s,q_j).$$
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
-author edition of August 16, 2024,
-Exercise VI.10(e,f), p. 665. Part (f) asks for a TV lower bound for the predictor
-in (e). The exact conditional risk, overlap formula, and optimality for TV among
-all probability reports are derived here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(Exercise VI.10(e,f), p. 665)][polyanskiy2024itbook]. Part (f) asks for a TV lower bound for
+the predictor in (e). The exact conditional risk, overlap formula, and optimality for TV among
+all probability reports are derived here. -/
 theorem hidden_support_variation_risk (u v r : ℕ) (hs : 0 < u + r) (hr : r < v) :
     let t := 1 / ((u : ℝ) + r)
     let l := (r : ℝ) / v
