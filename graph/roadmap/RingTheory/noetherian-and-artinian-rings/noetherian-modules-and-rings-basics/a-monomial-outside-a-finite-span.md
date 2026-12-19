@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), with $k[X,Y]$ viewed as $k[Y][X]$.
+- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), with $k[X,Y]$ viewed as $k[Y][X]$. Use the coefficient definition and convolution in each variable, in particular for constants and multiplication by the variable.
 - [Subring containing the identity](../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [The subring of constants plus multiples of the first variable](constants-plus-multiples-of-x.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
@@ -23,16 +23,15 @@ $$
 - [Span of a set of vectors](../../../LinearAlgebra/bases-and-dimension/span.md), for ideal generation in the module $R$ over itself.
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [The linear coefficient of a product of polynomials](../../../Algebra/polynomials/univariate-polynomial-arithmetic/linear-coefficient-of-a-product.md), over $k[Y]$, with the multiplier on the left.
-- [Coefficients of a finite sum of polynomials](../../../Algebra/polynomials/univariate-polynomial-arithmetic/coefficients-of-finite-sums.md), for the coefficient at $X^1$ of a finite combination.
-- [Left multiplication by a constant does not increase natural degree](../../../Algebra/polynomials/univariate-polynomial-arithmetic/natural-degree-of-a-constant-multiple.md), over $k$, for multiplication of a polynomial in $Y$ by a scalar.
+- [Coefficients of a finite sum of polynomials](../../../Algebra/polynomials/univariate-polynomial-arithmetic/coefficients-of-finite-sums.md), first over $k[Y]$ at $X^1$, then over $k$ at $Y^{n+1}$.
+- [Left multiplication by a constant does not increase natural degree](../../../Algebra/polynomials/univariate-polynomial-arithmetic/natural-degree-of-a-constant-multiple.md), over $k$, to exclude $Y^{n+1}$ in each scalar multiple separately.
 
 ## Expansion
 
-Work in $k[Y][X]$. Identify the constant coefficient in $X$ of a multiplier from $R$ and of an element of $I$. Specialize the product formula at $X^1$ and bound the $Y$-degree of that coefficient for a finite combination of the $f_i$, not the $Y$-degree of the whole combination. Compare with the coefficient at $X^1$ of the proposed monomial.
+Use convolution at index zero to compute the constant coefficients in $X$ of a multiplier and of each element of $I$. At index one apply the product identity, then extract the coefficient at $Y^{n+1}$ term by term. Check that each scalar multiple has zero coefficient there, even if the polynomial is zero. Compare with the coefficient of $X^1Y^{n+1}$ in the proposed monomial by shifting the single nonzero coefficient of $1$ successively in $Y$ and in $X$.
 
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, (16.1), p. 96, second example, the choice of $n$ and the excluded monomial. The text states the exclusion without the calculation of the coefficient of $X$.
 - Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Submodule.mem_span_set'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Finsupp/LinearCombination.lean#L498-L508) for representation by a finite sum.
 - Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Polynomial.coeff_X_mul_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Coeff.lean#L130), [`Polynomial.coeff_X_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Coeff.lean#L240-L241) and [`Polynomial.coeff_C_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Basic.lean#L543) for the constant and linear coefficients of the monomials in $k[Y][X]$.
-- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, [`Polynomial.natDegree_sum_le_of_forall_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/BigOperators.lean#L65-L67) for a common degree bound on a finite sum, and [`Polynomial.natDegree_X_pow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Degree/Defs.lean#L514-L515) for the degree of a power of $Y$.
