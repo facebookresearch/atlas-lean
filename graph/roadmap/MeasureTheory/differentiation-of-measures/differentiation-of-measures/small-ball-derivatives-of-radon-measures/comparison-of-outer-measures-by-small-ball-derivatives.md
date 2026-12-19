@@ -17,10 +17,12 @@ Here the lower derivative is the limit inferior and the upper one the limit supe
 - [Measure of a set as an infimum over open supersets](../../../measures/regular-measures/outer-regularity-of-lebesgue-measure/measure-eq-i-inf-is-open.md): in the first implication choose an open superset of $A$ with nearly the same $\mu$-mass when $\mu^*(A)$ is finite.
 - [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the uncovered $\nu$-null part contributes nothing to the upper estimate.
 - [Measure](../../../measures/measures-and-countable-additivity/measures/measure.md): the disjoint closed balls in the selected cover have additive mass.
+- [Disjoint closed-ball selection under a lower derivative bound](disjoint-closed-ball-selection-under-a-lower-derivative-bound.md): select balls satisfying the relaxed ratio bound and leaving a remainder of zero $\nu$-outer measure.
 
 ## Expansion
 
-Supply the infinitesimal disjoint-ball selection of Theorem 4.12 (p. 94) used in Theorem 4.17(1), and the reverse comparison whose proof is left as an exercise in 4.17(2) (pp. 98–99).
+
+The disjoint closed-ball selection supplies the balls for the forward comparison, with the relaxed ratio bound and a remainder of zero $\nu$-outer measure. Supply the proof of the reverse comparison, which Kinnunen leaves as an exercise in Theorem 4.17(2) (p. 99).
 
 ## Sources
 
