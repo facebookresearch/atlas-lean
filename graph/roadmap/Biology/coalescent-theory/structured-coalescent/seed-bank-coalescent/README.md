@@ -10,8 +10,17 @@
 - [Stationary averaging of the pair collision probability in the weak seed-bank model](stationary-averaging-of-the-pair-landing-probabi.md)
 - [Weak seed bank: Kingman coalescent with rates multiplied by 1/(E B)^2](weak-seed-bank-kingman-coalescent-with-rates-mul.md)
 
+- [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md)
+- [Independent sampling counts in a seed-bank generation](independent-sampling-counts-in-a-seed-bank-generation.md)
+- [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md)
+- [Seed-bank diffusion](seed-bank-diffusion.md)
 - [Wright–Fisher diffusion with a strong seed bank](wright-fisher-diffusion-with-a-strong-seed-bank.md)
+- [Moment duality of the seed-bank diffusion](moment-duality-of-the-seed-bank-diffusion.md)
 - [Seed-bank Cannings graphs](seed-bank-cannings-graphs/README.md)
 - [Seed bank diffusion with simultaneous switching](seed-bank-diffusion-with-simultaneous-switching/README.md)
 - [Seed bank coalescent with simultaneous switching](seed-bank-coalescent-with-simultaneous-switching/README.md)
 - [F_ST and site frequency spectrum of seed-bank coalescents](fst-and-site-frequency-spectrum-of-seed-bank-coalescents/README.md)
+
+## Sources
+
+- J. Blath, A. González Casanova, N. Kurt and M. Wilke-Berenguer, “A new coalescent for seed-bank models”, Ann. Appl. Probab. 26(2) (2016), 857–891, <https://doi.org/10.1214/15-AAP1106>, <https://arxiv.org/abs/1411.4747>, Sections 2.1 and 2.2.

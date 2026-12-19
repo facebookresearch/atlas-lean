@@ -20,3 +20,4 @@ Read the model restrictions before the two results.
 - [Delay Influx](delay-influx.md)
 - [Is Age Structured Solution](is-age-structured-solution.md)
 - [Is Delay Solution](is-delay-solution.md)
+- [Derivative bound at a positive mature population](delay-positive-state-derivative-bound.md)

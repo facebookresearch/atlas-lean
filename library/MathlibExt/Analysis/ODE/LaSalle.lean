@@ -167,12 +167,11 @@ theorem largestInvariantSubset_subset_largestForwardInvariantSubset :
     isInvariant_largestInvariantSubset.isForwardInvariant
 
 /-- A cluster point of `u` along `F` lies in every closed set that eventually contains `u`. -/
+@[deprecated "Use `IsClosed.mem_of_mapClusterPt`." (since := "2026-12-15")]
 theorem mem_of_mapClusterPt_of_eventually_mem {X ι : Type*} [TopologicalSpace X]
     {F : Filter ι} {u : ι → X} {x : X} {C : Set X} (hx : MapClusterPt x F u)
-    (hC : IsClosed C) (hu : ∀ᶠ i in F, u i ∈ C) : x ∈ C := by
-  by_contra hxC
-  have := (mapClusterPt_iff_frequently.1 hx _ (hC.isOpen_compl.mem_nhds hxC)).and_eventually hu
-  exact this.exists.elim fun _ h => h.1 h.2
+    (hC : IsClosed C) (hu : ∀ᶠ i in F, u i ∈ C) : x ∈ C :=
+  hC.mem_of_mapClusterPt hx hu
 
 variable {γ φ : ℝ → E} {K : Set E} {L : ℝ≥0}
 
@@ -278,7 +277,7 @@ theorem isInvariant_setOf_mapClusterPt (hK : IsCompact K) (hf : LipschitzOnWith 
     IsInvariant f {y | MapClusterPt y atTop γ} := by
   set Ω := {y | MapClusterPt y atTop γ}
   have hΩK : ∀ y ∈ Ω, y ∈ K := fun y hy =>
-    mem_of_mapClusterPt_of_eventually_mem hy hK.isClosed ((eventually_ge_atTop 0).mono hγK)
+    hK.isClosed.mem_of_mapClusterPt hy ((eventually_ge_atTop 0).mono hγK)
   choose! sol hsol hsol0 hsolK using hinv
   -- forward solutions from `Ω` stay in `Ω`
   have hsolΩ : ∀ y ∈ Ω, ∀ t, 0 ≤ t → sol y t ∈ Ω := fun y hy t ht =>
@@ -363,7 +362,7 @@ theorem eq_iInf_of_mapClusterPt (hK : IsCompact K) (hγK : ∀ t, 0 ≤ t → γ
     (hVc : ∀ x ∈ K, ContinuousAt V x) (hanti : AntitoneOn (fun t => V (γ t)) (Ici 0))
     {y : E} (hy : MapClusterPt y atTop γ) : V y = ⨅ t : Ici (0 : ℝ), V (γ t) := by
   have hyK : y ∈ K :=
-    mem_of_mapClusterPt_of_eventually_mem hy hK.isClosed ((eventually_ge_atTop 0).mono hγK)
+    hK.isClosed.mem_of_mapClusterPt hy ((eventually_ge_atTop 0).mono hγK)
   have : Nonempty (Ici (0 : ℝ)) := ⟨⟨0, le_rfl⟩⟩
   have hbdd : BddBelow (range fun t : Ici (0 : ℝ) => V (γ t)) := by
     obtain ⟨m, hm⟩ := (hK.image_of_continuousOn
@@ -372,7 +371,7 @@ theorem eq_iInf_of_mapClusterPt (hK : IsCompact K) (hγK : ∀ t, 0 ≤ t → γ
   have hy' := MapClusterPt.continuousAt_comp (hVc y hyK) hy
   have hmem : ∀ T, 0 ≤ T → V y ∈ Icc (⨅ t : Ici (0 : ℝ), V (γ t)) (V (γ T)) := by
     intro T hT
-    refine mem_of_mapClusterPt_of_eventually_mem hy' isClosed_Icc ?_
+    refine isClosed_Icc.mem_of_mapClusterPt hy' ?_
     filter_upwards [eventually_ge_atTop T] with t ht
     exact ⟨ciInf_le hbdd ⟨t, hT.trans ht⟩, hanti (mem_Ici.2 hT) (mem_Ici.2 (hT.trans ht)) ht⟩
   exact le_antisymm (le_ciInf fun T => (hmem T T.2).2) (hmem 0 le_rfl).1
@@ -397,7 +396,7 @@ theorem lasalle_of_antitoneOn (hK : IsCompact K) (hf : LipschitzOnWith L f K)
       ∀ U : Set E, IsOpen U → largestForwardInvariantSubset f Z ⊆ U →
         ∀ᶠ t in atTop, γ t ∈ U := by
   have hΩK : ∀ y, MapClusterPt y atTop γ → y ∈ K := fun y hy =>
-    mem_of_mapClusterPt_of_eventually_mem hy hK.isClosed ((eventually_ge_atTop 0).mono hγK)
+    hK.isClosed.mem_of_mapClusterPt hy ((eventually_ge_atTop 0).mono hγK)
   -- the ω-limit set is forward invariant and lies in `Z`
   have hΩinv : IsForwardInvariant f {y | MapClusterPt y atTop γ} := by
     intro y hy
@@ -434,7 +433,7 @@ theorem lasalle_invariant_of_antitoneOn (hK : IsCompact K) (hf : LipschitzOnWith
       ∀ U : Set E, IsOpen U → largestInvariantSubset f Z ⊆ U →
         ∀ᶠ t in atTop, γ t ∈ U := by
   have hΩK : ∀ y, MapClusterPt y atTop γ → y ∈ K := fun y hy =>
-    mem_of_mapClusterPt_of_eventually_mem hy hK.isClosed ((eventually_ge_atTop 0).mono hγK)
+    hK.isClosed.mem_of_mapClusterPt hy ((eventually_ge_atTop 0).mono hγK)
   have hΩinv := isInvariant_setOf_mapClusterPt hK hf hinv hγ hγK
   have hΩZ : {y | MapClusterPt y atTop γ} ⊆ Z := by
     intro y hy
