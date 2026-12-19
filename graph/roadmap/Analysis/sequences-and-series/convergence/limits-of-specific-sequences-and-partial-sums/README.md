@@ -1,5 +1,6 @@
 # Limits of specific sequences and partial sums
 
+- [A constant divided by the index tends to zero](tendsto-const-div-at-top-nhds-zero-nat.md)
 - [Partial sums of $a_k + 1/a_k$](x-seq.md)
 - [The reciprocals of $\sum_{k=0}^{n} (a_k + 1/a_k)$ tend to zero](tendsto-one-div-sum-add-inv-zero.md)
 - [Geometric upper bound from successive inequalities](le-geom.md)
