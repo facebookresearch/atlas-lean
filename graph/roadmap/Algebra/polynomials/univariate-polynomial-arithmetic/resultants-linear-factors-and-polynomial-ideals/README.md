@@ -23,3 +23,7 @@ Subresultants of pairs of univariate polynomials, resultants of monic polynomial
 - [Gauss norm log eval](log-abv-eval-eq-log-gauss-norm-add-sum.md)
 - [Modules over the rational polynomial ring killed by Xⁿ − 1](nonempty-linear-equiv-of-finrank-torsion.md)
 - [Mul Mod Linear Resultant](../../../../RingTheory/not-yet-classified/det-mul-mod-linear-eq-resultant.md): determinant of multiplication modulo a monic polynomial.
+
+## Cards
+
+- [Distinct points give pairwise coprime linear factors](distinct-points-give-pairwise-coprime-linear-fac/README.md)

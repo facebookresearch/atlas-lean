@@ -24,7 +24,7 @@ For a commutative algebra over a field $k$, geometric reducedness means that no 
 
 ## Related result
 
-- [A geometrically reduced algebraic field extension is separable](../../../FieldTheory/extensions-and-closure/of-is-geometrically-reduced.md)
+- [A geometrically reduced algebraic field extension is separable](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/of-is-geometrically-reduced.md)
 
 ## Sources
 

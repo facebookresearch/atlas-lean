@@ -48,6 +48,8 @@ origami planes*.
   definable from incidence.
 * `WuPlane.WuStructure.IsMetricWuPlane.not_printedInfLines`: no metric Wu plane satisfies the schema
   as the source prints it.
+* `WuPlane.WuStructure.IsMetricWuPlane.isSymmetricPoint_unique`: in a metric Wu plane, the symmetric
+  point of a point with respect to a point does not depend on the choices made in its construction.
 * `WuPlane.realPlane_infLinesStep_cycle`: in the real plane, the construction of the printed
   schema returns to its first point, in a configuration where $BC$ is not parallel to $\ell$, so
   that the printed schema applies to it and the corrected one does not.
@@ -74,13 +76,17 @@ Desargues' axioms assume $A \ne A'$, $B \ne B'$ and $C \ne C'$, so that $AA'$, $
 lines through distinct points. Lines are parallel when they are equal or have no common point,
 lines are concurrent or intersect when they have a common point, and lines are parallel to each
 other when they are pairwise parallel. The constructions of symmetric points and midpoints
-quantify existentially over their auxiliary choices; that the result does not depend on them is
-not proved here, except in the plane over a field (for midpoints, one in which $2 \ne 0$). The
-schema (InfLines) has the hypothesis $BC \parallel \ell$, which the source omits; no metric Wu
-plane satisfies the schema as the source prints it. Since equal lines are parallel here, the
-clause "$P_1 \ne P_2$ or $\ell_1 \ne \ell_2$" of (H*6) adds nothing
-(`WuPlane.WuStructure.axiomH6_iff`); the source's (H*6), read with a $\parallel$ that excludes
-equal lines as its (O-3) suggests, also covers $\ell_1 = \ell_2$ with $P_1 \ne P_2$.
+quantify existentially over their auxiliary choices. In a metric Wu plane the symmetric point does
+not depend on them: for a choice of $E$, the construction completes the parallelograms $ABDE$ and
+$EBCD$, and (De-2) for parallel lines makes $C$ independent of $E$; when two choices $E_1$, $E_2$
+lie on a line parallel to $AB$, a third choice off that line, a third point of the line $AE_1$
+given by (InfLines), connects them. That the midpoint does not depend on its choices is not proved
+here, except in the plane over a field in which $2 \ne 0$. The schema (InfLines) has the hypothesis
+$BC \parallel \ell$, which the source omits; no metric Wu plane satisfies the schema as the source
+prints it. Since equal lines are parallel here, the clause "$P_1 \ne P_2$ or $\ell_1 \ne \ell_2$"
+of (H*6) adds nothing (`WuPlane.WuStructure.axiomH6_iff`); the source's (H*6), read with a
+$\parallel$ that excludes equal lines as its (O-3) suggests, also covers $\ell_1 = \ell_2$ with
+$P_1 \ne P_2$.
 
 ## References
 
@@ -621,7 +627,293 @@ theorem IsMetricWuPlane.sorts_definable {S : WuStructure Pt Ln} (hS : S.IsMetric
     · rcases x with Q | m <;> exact h.elim
     · exact ⟨ℓ, rfl⟩
 
+/-! ### The symmetric point does not depend on the choices -/
+
+section SymmetricPoint
+
+variable {S : WuStructure Pt Ln}
+
+-- Parallelism is symmetric.
+theorem Parallel.symm {ℓ m : Ln} (h : S.Parallel ℓ m) : S.Parallel m ℓ :=
+  Or.imp Eq.symm (fun h' ⟨P, hm, hℓ⟩ ↦ h' ⟨P, hℓ, hm⟩) h
+
+-- Parallel lines with a common point are equal.
+theorem Parallel.eq_of_inc {ℓ m : Ln} {P : Pt} (h : S.Parallel ℓ m) (hℓ : S.Inc P ℓ)
+    (hm : S.Inc P m) : ℓ = m :=
+  Or.resolve_right h fun h' ↦ h' ⟨P, hℓ, hm⟩
+
+-- Distinct parallel lines have no common point.
+theorem Parallel.not_inc_of_ne {ℓ m : Ln} {P : Pt} (h : S.Parallel ℓ m) (hne : ℓ ≠ m)
+    (hℓ : S.Inc P ℓ) : ¬ S.Inc P m :=
+  fun hm ↦ hne (h.eq_of_inc hℓ hm)
+
+-- Lines that are not parallel have a common point.
+theorem exists_inc_of_not_parallel {ℓ m : Ln} (h : ¬ S.Parallel ℓ m) :
+    ∃ P : Pt, S.Inc P ℓ ∧ S.Inc P m :=
+  Classical.byContradiction fun h' ↦ h (Or.inr h')
+
+namespace IsMetricWuPlane
+
+-- Through every point passes a line parallel to a given line.
+theorem exists_parallel (hS : S.IsMetricWuPlane) (ℓ : Ln) (P : Pt) :
+    ∃ k : Ln, S.Inc P k ∧ S.Parallel k ℓ := by
+  by_cases hP : S.Inc P ℓ
+  · exact ⟨ℓ, hP, Or.inl rfl⟩
+  · obtain ⟨k, ⟨hPk, hk⟩, -⟩ := hS.exists_unique_parallel ℓ P hP
+    exact ⟨k, hPk, Or.inr hk⟩
+
+-- Through every point passes at most one line parallel to a given line.
+theorem parallel_eq (hS : S.IsMetricWuPlane) {ℓ k k' : Ln} {P : Pt} (hk : S.Inc P k)
+    (hk' : S.Inc P k') (h : S.Parallel k ℓ) (h' : S.Parallel k' ℓ) : k = k' := by
+  by_cases hP : S.Inc P ℓ
+  · rw [h.eq_of_inc hk hP, h'.eq_of_inc hk' hP]
+  · have hne : k ≠ ℓ := fun e ↦ hP (e ▸ hk)
+    have hne' : k' ≠ ℓ := fun e ↦ hP (e ▸ hk')
+    exact (hS.exists_unique_parallel ℓ P hP).unique ⟨hk, Or.resolve_left h hne⟩
+      ⟨hk', Or.resolve_left h' hne'⟩
+
+-- Parallelism is transitive.
+theorem parallel_trans (hS : S.IsMetricWuPlane) {ℓ m n : Ln} (h₁ : S.Parallel ℓ m)
+    (h₂ : S.Parallel m n) : S.Parallel ℓ n := by
+  by_cases e : ℓ = n
+  · exact Or.inl e
+  · exact Or.inr fun ⟨P, hℓ, hn⟩ ↦ e (hS.parallel_eq hℓ hn h₁ h₂.symm)
+
+-- The construction of the symmetric point of `A` with respect to `B` with its choices fixed: the
+-- line `ℓ` through `A` and `B`, the point `E` off `ℓ`, the line `k` through `E` parallel to `ℓ`,
+-- the line `m` through `A` and `E`, the line `k'` through `B` parallel to `m`, the point `D` on
+-- `k` and `k'`, the line `n` through `E` and `B`, the line `k''` through `D` parallel to `n`, and
+-- the point `C` on `ℓ` and `k''`.
+private structure Construction (S : WuStructure Pt Ln) (A B C E D : Pt) (ℓ k m k' n k'' : Ln) :
+    Prop where
+  hAℓ : S.Inc A ℓ
+  hBℓ : S.Inc B ℓ
+  hEℓ : ¬ S.Inc E ℓ
+  hEk : S.Inc E k
+  hkℓ : S.Parallel k ℓ
+  hAm : S.Inc A m
+  hEm : S.Inc E m
+  hBk' : S.Inc B k'
+  hk'm : S.Parallel k' m
+  hDk : S.Inc D k
+  hDk' : S.Inc D k'
+  hEn : S.Inc E n
+  hBn : S.Inc B n
+  hDk'' : S.Inc D k''
+  hk''n : S.Parallel k'' n
+  hCℓ : S.Inc C ℓ
+  hCk'' : S.Inc C k''
+
+-- The points and lines of a construction are in general position.
+private theorem Construction.facts (hS : S.IsMetricWuPlane) {A B C E D : Pt}
+    {ℓ k m k' n k'' : Ln} (hAB : A ≠ B) (h : Construction S A B C E D ℓ k m k' n k'') :
+    E ≠ A ∧ E ≠ B ∧ k ≠ ℓ ∧ ¬ S.Inc B m ∧ ¬ S.Inc D ℓ ∧ D ≠ E ∧ ¬ S.Inc D n ∧ C ≠ B ∧
+      k'' ≠ ℓ ∧ k' ≠ m := by
+  have hEA : E ≠ A := fun e ↦ h.hEℓ (e ▸ h.hAℓ)
+  have hEB : E ≠ B := fun e ↦ h.hEℓ (e ▸ h.hBℓ)
+  have hkℓ : k ≠ ℓ := fun e ↦ h.hEℓ (e ▸ h.hEk)
+  have hBm : ¬ S.Inc B m := fun hBm ↦
+    h.hEℓ ((hS.exists_unique_line _ _ hAB).unique ⟨h.hAm, hBm⟩ ⟨h.hAℓ, h.hBℓ⟩ ▸ h.hEm)
+  have hDℓ : ¬ S.Inc D ℓ := h.hkℓ.not_inc_of_ne hkℓ h.hDk
+  have hk'm : k' ≠ m := fun e ↦ hBm (e ▸ h.hBk')
+  have hDE : D ≠ E := fun e ↦ h.hk'm.not_inc_of_ne hk'm h.hDk' (e ▸ h.hEm)
+  have hDn : ¬ S.Inc D n := fun hDn ↦
+    h.hkℓ.not_inc_of_ne hkℓ
+      ((hS.exists_unique_line _ _ hDE).unique ⟨hDn, h.hEn⟩ ⟨h.hDk, h.hEk⟩ ▸ h.hBn) h.hBℓ
+  have hk''n : k'' ≠ n := fun e ↦ hDn (e ▸ h.hDk'')
+  have hCB : C ≠ B := fun e ↦ h.hk''n.not_inc_of_ne hk''n (e ▸ h.hCk'') h.hBn
+  have hk''ℓ : k'' ≠ ℓ := fun e ↦ hDℓ (e ▸ h.hDk'')
+  exact ⟨hEA, hEB, hkℓ, hBm, hDℓ, hDE, hDn, hCB, hk''ℓ, hk'm⟩
+
+-- For two constructions whose second point `E₂` is off the line `k₁` through the first point `E₁`
+-- parallel to `AB`, the line `E₁E₂` is parallel to the line `D₁D₂`.
+private theorem Construction.parallel (hS : S.IsMetricWuPlane) {A B C₁ C₂ E₁ D₁ E₂ D₂ : Pt}
+    {ℓ₁ k₁ m₁ k₁' n₁ k₁'' ℓ₂ k₂ m₂ k₂' n₂ k₂'' : Ln} (hAB : A ≠ B)
+    (h₁ : Construction S A B C₁ E₁ D₁ ℓ₁ k₁ m₁ k₁' n₁ k₁'')
+    (h₂ : Construction S A B C₂ E₂ D₂ ℓ₂ k₂ m₂ k₂' n₂ k₂'') (hE : ¬ S.Inc E₂ k₁) {p q : Ln}
+    (hE₁p : S.Inc E₁ p) (hE₂p : S.Inc E₂ p) (hD₁q : S.Inc D₁ q) (hD₂q : S.Inc D₂ q) :
+    S.Parallel p q := by
+  obtain ⟨hE₁A, -, hk₁ℓ, -, hD₁ℓ, hD₁E₁, -, -, -, -⟩ := h₁.facts hS hAB
+  obtain ⟨hE₂A, -, hk₂ℓ, -, hD₂ℓ, hD₂E₂, -, -, -, -⟩ := h₂.facts hS hAB
+  have hℓ : ℓ₂ = ℓ₁ := (hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩
+  subst hℓ
+  have hE₁E₂ : E₁ ≠ E₂ := fun e ↦ hE (e ▸ h₁.hEk)
+  have hk₁k₂ : k₁ ≠ k₂ := fun e ↦ hE (e ▸ h₂.hEk)
+  have hD₁D₂ : D₁ ≠ D₂ := fun e ↦ hk₁k₂ (hS.parallel_eq h₁.hDk (e ▸ h₂.hDk) h₁.hkℓ h₂.hkℓ)
+  by_cases hEm : S.Inc E₂ m₁
+  · -- `E₂` on the line `AE₁`: then `p = AE₁` and `q` is the line through `B` parallel to it.
+    have hp : p = m₁ := (hS.exists_unique_line _ _ hE₁E₂).unique ⟨hE₁p, hE₂p⟩ ⟨h₁.hEm, hEm⟩
+    have hm : m₂ = m₁ := (hS.exists_unique_line _ _ hE₂A.symm).unique ⟨h₂.hAm, h₂.hEm⟩ ⟨h₁.hAm, hEm⟩
+    have hk' : k₂' = k₁' := hS.parallel_eq h₂.hBk' h₁.hBk' (hm ▸ h₂.hk'm) h₁.hk'm
+    have hq : q = k₁' :=
+      (hS.exists_unique_line _ _ hD₁D₂).unique ⟨hD₁q, hD₂q⟩ ⟨h₁.hDk', hk' ▸ h₂.hDk'⟩
+    rw [hp, hq]
+    exact h₁.hk'm.symm
+  · -- Otherwise (De-2) applies to the triangles `A E₁ E₂` and `B D₁ D₂`.
+    have hAE₁E₂ : ¬ S.Collinear A E₁ E₂ := by
+      rintro ⟨L, hAL, hE₁L, hE₂L⟩
+      exact hEm ((hS.exists_unique_line _ _ hE₁A.symm).unique ⟨hAL, hE₁L⟩ ⟨h₁.hAm, h₁.hEm⟩ ▸ hE₂L)
+    have hBD₁D₂ : ¬ S.Collinear B D₁ D₂ := by
+      rintro ⟨L, hBL, hD₁L, hD₂L⟩
+      have hBD₁ : B ≠ D₁ := fun e ↦ hD₁ℓ (e ▸ h₁.hBℓ)
+      have hBD₂ : B ≠ D₂ := fun e ↦ hD₂ℓ (e ▸ h₂.hBℓ)
+      have hL : L = k₁' := (hS.exists_unique_line _ _ hBD₁).unique ⟨hBL, hD₁L⟩ ⟨h₁.hBk', h₁.hDk'⟩
+      have hk' : k₁' = k₂' :=
+        (hS.exists_unique_line _ _ hBD₂).unique ⟨h₁.hBk', hL ▸ hD₂L⟩ ⟨h₂.hBk', h₂.hDk'⟩
+      have hk'm₂ : S.Parallel k₁' m₂ := hk' ▸ h₂.hk'm
+      have hm : m₁ = m₂ := (hS.parallel_trans h₁.hk'm.symm hk'm₂).eq_of_inc h₁.hAm h₂.hAm
+      exact hEm (hm ▸ h₂.hEm)
+    exact hS.desargues_two A E₁ E₂ B D₁ D₂ p m₂ m₁ q k₂' k₁' ℓ₂ k₁ k₂ hAE₁E₂ hBD₁D₂ hAB
+      hD₁E₁.symm hD₂E₂.symm hE₁p hE₂p h₂.hAm h₂.hEm h₁.hAm h₁.hEm hD₁q hD₂q h₂.hBk' h₂.hDk'
+      h₁.hBk' h₁.hDk' h₁.hAℓ h₁.hBℓ h₁.hEk h₁.hDk h₂.hEk h₂.hDk h₁.hk'm.symm h₂.hk'm.symm
+      hk₁ℓ.symm hk₁k₂ hk₂ℓ.symm
+      (Or.inr ⟨h₁.hkℓ.symm, hS.parallel_trans h₁.hkℓ h₂.hkℓ.symm, h₂.hkℓ.symm⟩)
+
+-- Two constructions whose second point `E₂` is off the line `k₁` through the first point `E₁`
+-- parallel to `AB` give the same point.
+private theorem Construction.eq (hS : S.IsMetricWuPlane) {A B C₁ C₂ E₁ D₁ E₂ D₂ : Pt}
+    {ℓ₁ k₁ m₁ k₁' n₁ k₁'' ℓ₂ k₂ m₂ k₂' n₂ k₂'' : Ln} (hAB : A ≠ B)
+    (h₁ : Construction S A B C₁ E₁ D₁ ℓ₁ k₁ m₁ k₁' n₁ k₁'')
+    (h₂ : Construction S A B C₂ E₂ D₂ ℓ₂ k₂ m₂ k₂' n₂ k₂'') (hE : ¬ S.Inc E₂ k₁) : C₁ = C₂ := by
+  obtain ⟨-, hE₁B, hk₁ℓ, -, hD₁ℓ, hD₁E₁, -, hC₁B, -, -⟩ := h₁.facts hS hAB
+  obtain ⟨-, hE₂B, hk₂ℓ, -, hD₂ℓ, hD₂E₂, -, -, hk₂''ℓ, -⟩ := h₂.facts hS hAB
+  have hℓ : ℓ₂ = ℓ₁ := (hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩
+  subst hℓ
+  have hE₁E₂ : E₁ ≠ E₂ := fun e ↦ hE (e ▸ h₁.hEk)
+  have hk₁k₂ : k₁ ≠ k₂ := fun e ↦ hE (e ▸ h₂.hEk)
+  have hD₁D₂ : D₁ ≠ D₂ := fun e ↦ hk₁k₂ (hS.parallel_eq h₁.hDk (e ▸ h₂.hDk) h₁.hkℓ h₂.hkℓ)
+  obtain ⟨p, hE₁p, hE₂p⟩ := (hS.exists_unique_line _ _ hE₁E₂).exists
+  obtain ⟨q, hD₁q, hD₂q⟩ := (hS.exists_unique_line _ _ hD₁D₂).exists
+  have hpq : S.Parallel p q := h₁.parallel hS hAB h₂ hE hE₁p hE₂p hD₁q hD₂q
+  -- It suffices that `C₁` lies on the line `k₂''` through `D₂` parallel to `E₂B`.
+  suffices hC₁ : S.Inc C₁ k₂'' by
+    by_contra hC
+    exact hk₂''ℓ ((hS.exists_unique_line _ _ hC).unique ⟨hC₁, h₂.hCk''⟩ ⟨h₁.hCℓ, h₂.hCℓ⟩)
+  by_cases hEn : S.Inc E₂ n₁
+  · -- `E₂` on the line `E₁B`: then `D₂` is on the line `k₁''` through `D₁` parallel to it.
+    have hn : n₂ = n₁ := (hS.exists_unique_line _ _ hE₂B).unique ⟨h₂.hEn, h₂.hBn⟩ ⟨hEn, h₁.hBn⟩
+    have hp : p = n₁ := (hS.exists_unique_line _ _ hE₁E₂).unique ⟨hE₁p, hE₂p⟩ ⟨h₁.hEn, hEn⟩
+    have hq : q = k₁'' := hS.parallel_eq hD₁q h₁.hDk'' (hp ▸ hpq.symm) h₁.hk''n
+    have hk'' : k₂'' = k₁'' :=
+      hS.parallel_eq h₂.hDk'' (hq ▸ hD₂q) (hn ▸ h₂.hk''n) h₁.hk''n
+    exact hk'' ▸ h₁.hCk''
+  · -- Otherwise (De-2) applies to the triangles `E₁ B E₂` and `D₁ C₁ D₂`.
+    have hC₁D₂ : C₁ ≠ D₂ := fun e ↦ hD₂ℓ (e ▸ h₁.hCℓ)
+    obtain ⟨r, hC₁r, hD₂r⟩ := (hS.exists_unique_line _ _ hC₁D₂).exists
+    have hE₁BE₂ : ¬ S.Collinear E₁ B E₂ := by
+      rintro ⟨L, hE₁L, hBL, hE₂L⟩
+      exact hEn ((hS.exists_unique_line _ _ hE₁B).unique ⟨hE₁L, hBL⟩ ⟨h₁.hEn, h₁.hBn⟩ ▸ hE₂L)
+    have hD₁C₁D₂ : ¬ S.Collinear D₁ C₁ D₂ := by
+      rintro ⟨L, hD₁L, hC₁L, hD₂L⟩
+      have hD₁C₁ : D₁ ≠ C₁ := fun e ↦ hD₁ℓ (e ▸ h₁.hCℓ)
+      have hL : L = k₁'' :=
+        (hS.exists_unique_line _ _ hD₁C₁).unique ⟨hD₁L, hC₁L⟩ ⟨h₁.hDk'', h₁.hCk''⟩
+      have hq : q = k₁'' :=
+        (hS.exists_unique_line _ _ hD₁D₂).unique ⟨hD₁q, hD₂q⟩ ⟨h₁.hDk'', hL ▸ hD₂L⟩
+      have hpn : S.Parallel p n₁ := hS.parallel_trans hpq (hq ▸ h₁.hk''n)
+      exact hEn (hpn.eq_of_inc hE₁p h₁.hEn ▸ hE₂p)
+    have hn₂r : S.Parallel n₂ r := hS.desargues_two E₁ B E₂ D₁ C₁ D₂ n₂ p n₁ r q k₁'' k₁ ℓ₂ k₂
+      hE₁BE₂ hD₁C₁D₂ hD₁E₁.symm hC₁B.symm hD₂E₂.symm h₂.hBn h₂.hEn hE₁p hE₂p h₁.hEn h₁.hBn
+      hC₁r hD₂r hD₁q hD₂q h₁.hDk'' h₁.hCk'' h₁.hEk h₁.hDk h₁.hBℓ h₁.hCℓ h₂.hEk h₂.hDk
+      h₁.hk''n.symm hpq hk₁ℓ hk₂ℓ.symm hk₁k₂
+      (Or.inr ⟨h₁.hkℓ, h₂.hkℓ.symm, hS.parallel_trans h₁.hkℓ h₂.hkℓ.symm⟩)
+    have hr : r = k₂'' := hS.parallel_eq hD₂r h₂.hDk'' hn₂r.symm h₂.hk''n
+    exact hr ▸ hC₁r
+
+-- For every point `E` off a line `ℓ` through `A` and `B`, the construction of the symmetric point
+-- of `A` with respect to `B` through `E` can be carried out.
+private theorem exists_construction (hS : S.IsMetricWuPlane) {A B E : Pt} {ℓ : Ln}
+    (hAℓ : S.Inc A ℓ) (hBℓ : S.Inc B ℓ) (hEℓ : ¬ S.Inc E ℓ) :
+    ∃ (C D : Pt) (k m k' n k'' : Ln), Construction S A B C E D ℓ k m k' n k'' := by
+  have hAE : A ≠ E := fun e ↦ hEℓ (e ▸ hAℓ)
+  have hEB : E ≠ B := fun e ↦ hEℓ (e ▸ hBℓ)
+  obtain ⟨k, hEk, hkℓ⟩ := hS.exists_parallel ℓ E
+  obtain ⟨m, hAm, hEm⟩ := (hS.exists_unique_line _ _ hAE).exists
+  obtain ⟨k', hBk', hk'm⟩ := hS.exists_parallel m B
+  obtain ⟨D, hDk, hDk'⟩ := exists_inc_of_not_parallel (S := S) (ℓ := k) (m := k') fun hkk' ↦
+    hEℓ ((hS.parallel_trans (hS.parallel_trans hkℓ.symm hkk') hk'm).eq_of_inc hAℓ hAm ▸ hEm)
+  obtain ⟨n, hEn, hBn⟩ := (hS.exists_unique_line _ _ hEB).exists
+  obtain ⟨k'', hDk'', hk''n⟩ := hS.exists_parallel n D
+  obtain ⟨C, hCℓ, hCk''⟩ := exists_inc_of_not_parallel (S := S) (ℓ := ℓ) (m := k'') fun hℓk'' ↦
+    hEℓ ((hS.parallel_trans hℓk'' hk''n).eq_of_inc hBℓ hBn ▸ hEn)
+  exact ⟨C, D, k, m, k', n, k'', hAℓ, hBℓ, hEℓ, hEk, hkℓ, hAm, hEm, hBk', hk'm, hDk, hDk', hEn,
+    hBn, hDk'', hk''n, hCℓ, hCk''⟩
+
+-- Next to a construction, some point is off the line `AB` and off the line `k` through `E`
+-- parallel to it: by the infinity schema, the line `m = AE` has a point other than `A` and `E`.
+private theorem Construction.exists_point (hS : S.IsMetricWuPlane) {A B C E D : Pt}
+    {ℓ k m k' n k'' : Ln} (hAB : A ≠ B) (h : Construction S A B C E D ℓ k m k' n k'') :
+    ∃ X : Pt, ¬ S.Inc X ℓ ∧ ¬ S.Inc X k := by
+  obtain ⟨-, -, hkℓ, hBm, hDℓ, -, -, -, -, hk'm⟩ := h.facts hS hAB
+  -- `X` is the common point of `m` and the line `k''` through `D` parallel to `EB`.
+  obtain ⟨X, hXm, hXk''⟩ := exists_inc_of_not_parallel (S := S) (ℓ := m) (m := k'') fun hmk'' ↦
+    hBm ((hS.parallel_trans hmk'' h.hk''n).eq_of_inc h.hEm h.hEn ▸ h.hBn)
+  have hABD : ¬ S.Collinear A B D := by
+    rintro ⟨L, hAL, hBL, hDL⟩
+    exact hDℓ ((hS.exists_unique_line _ _ hAB).unique ⟨hAL, hBL⟩ ⟨h.hAℓ, h.hBℓ⟩ ▸ hDL)
+  have hDm : ¬ S.Inc D m := h.hk'm.not_inc_of_ne hk'm h.hDk'
+  have step₁ : S.InfLinesStep m B D A E := ⟨h.hEm, k, ℓ, h.hDk, h.hEk, h.hAℓ, h.hBℓ, h.hkℓ⟩
+  have step₂ : S.InfLinesStep m B D E X := ⟨hXm, k'', n, h.hDk'', hXk'', h.hEn, h.hBn, h.hk''n⟩
+  -- The sequence `E, X, E, …`: the schema gives `E ≠ X`, and `X ≠ A` since otherwise its third
+  -- term would follow from `X = A` as `E` follows from `A`.
+  have hEX : E ≠ X := by
+    refine hS.infLines 1 2 le_rfl (by decide) A B D m k' hABD h.hAm hBm hDm h.hBk' h.hDk' h.hk'm
+      (fun i ↦ if i = 2 then X else E) step₁ (fun i hi hi2 ↦ ?_)
+    obtain rfl : i = 1 := by omega
+    exact step₂
+  have hXA : X ≠ A := by
+    intro hXA
+    refine hS.infLines 1 3 le_rfl (by decide) A B D m k' hABD h.hAm hBm hDm h.hBk' h.hDk' h.hk'm
+      (fun i ↦ if i = 2 then X else E) step₁ (fun i hi hi3 ↦ ?_) rfl
+    obtain rfl | rfl : i = 1 ∨ i = 2 := by omega
+    · exact step₂
+    · exact hXA ▸ step₁
+  refine ⟨X, fun hXℓ ↦ ?_, fun hXk ↦ ?_⟩
+  · exact h.hEℓ ((hS.exists_unique_line _ _ hXA).unique ⟨hXℓ, h.hAℓ⟩ ⟨hXm, h.hAm⟩ ▸ h.hEm)
+  · exact h.hkℓ.not_inc_of_ne hkℓ
+      ((hS.exists_unique_line _ _ hEX.symm).unique ⟨hXk, h.hEk⟩ ⟨hXm, h.hEm⟩ ▸ h.hAm) h.hAℓ
+
+end IsMetricWuPlane
+
+end SymmetricPoint
+
 end WuStructure
+
+/-- **The symmetric point does not depend on the choices.** In a metric Wu plane, if $C$ and $C'$
+are both symmetric points of $A$ with respect to $B$ (possibly through different choices of the
+point $E$ and of the auxiliary lines), then $C = C'$.
+
+Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
+Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
+Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
+read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 8 (the construction
+of the symmetric point, whose independence of the choices the source attributes to Desargues'
+axioms). The source does not prove it. -/
+theorem WuStructure.IsMetricWuPlane.isSymmetricPoint_unique {Pt Ln : Type*}
+    {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {A B C C' : Pt}
+    (hC : S.IsSymmetricPoint A B C) (hC' : S.IsSymmetricPoint A B C') : C = C' := by
+  rcases hC with ⟨rfl, rfl⟩ | ⟨hAB, ℓ₁, k₁, m₁, k₁', n₁, k₁'', E₁, D₁, h₁⟩
+  · rcases hC' with ⟨-, rfl⟩ | ⟨hAB, -⟩
+    · rfl
+    · exact absurd rfl hAB
+  rcases hC' with ⟨hAB', -⟩ | ⟨-, ℓ₂, k₂, m₂, k₂', n₂, k₂'', E₂, D₂, h₂⟩
+  · exact absurd hAB' hAB
+  have h₁ : WuStructure.IsMetricWuPlane.Construction S A B C E₁ D₁ ℓ₁ k₁ m₁ k₁' n₁ k₁'' := by
+    obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h₁
+    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩
+  have h₂ : WuStructure.IsMetricWuPlane.Construction S A B C' E₂ D₂ ℓ₂ k₂ m₂ k₂' n₂ k₂'' := by
+    obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩ := h₂
+    exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17⟩
+  by_cases hE : S.Inc E₂ k₁
+  · -- `E₂` on the line `k₁` through `E₁` parallel to `AB`: a third construction through a point
+    -- off `AB` and off `k₁` gives the same point as both.
+    obtain ⟨X, hXℓ, hXk⟩ := h₁.exists_point hS hAB
+    obtain ⟨C₃, D₃, k₃, m₃, k₃', n₃, k₃'', h₃⟩ :=
+      WuStructure.IsMetricWuPlane.exists_construction hS h₁.hAℓ h₁.hBℓ hXℓ
+    have hk : k₂ = k₁ := hS.parallel_eq h₂.hEk hE
+      ((hS.exists_unique_line _ _ hAB).unique ⟨h₂.hAℓ, h₂.hBℓ⟩ ⟨h₁.hAℓ, h₁.hBℓ⟩ ▸ h₂.hkℓ) h₁.hkℓ
+    exact (h₁.eq hS hAB h₃ hXk).trans (h₂.eq hS hAB h₃ (hk ▸ hXk)).symm
+  · exact h₁.eq hS hAB h₂ hE
 
 namespace OrderedWuStructure
 
