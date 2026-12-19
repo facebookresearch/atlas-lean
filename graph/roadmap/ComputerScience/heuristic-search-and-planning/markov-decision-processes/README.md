@@ -3,7 +3,14 @@
 Markov decision processes and the algorithms that solve them, including finite-horizon dynamic programming: the backward Bellman recursion for the finite-horizon value and its optimal policies, with or without a terminal value.
 
 - [Average-reward optimality equation](average-reward-optimality-equation.md)
-- [Policy iteration is strongly polynomial for a fixed discount factor](policy-iteration-is-strongly-polynomial-for-a-fixed-discount.md)
+- [Iteration bound for Howard's policy iteration including zero discount](howard-iteration-bound-with-zero-discount.md)
+- [Switching rules for discounted policy iteration](discounted-policy-switches.md)
+- [Policy bases of the discounted occupancy program](discounted-policy-bases.md)
+- [Reduced costs and value differences for policy bases](policy-basis-gains.md)
+- [One step of Simplex-PI contracts the sum of value errors](simplex-pi-value-error.md)
+- [Ye's common bound for Howard's policy iteration and Simplex-PI](ye-policy-iteration-bound.md)
+- [One step of Howard's policy iteration contracts the value error](howard-value-error.md)
+- [Scherrer's iteration bound for Howard's policy iteration](howard-iteration-bound.md)
 - [Strongly polynomial algorithms for Markov decision processes](strongly-polynomial-algorithms-for-mdps.md)
 - [LP formulation and occupancy-measure duality](lp-formulation-and-occupancy-measure-duality.md)
 - [History-dependent policies](history-dependent-policies/README.md)
