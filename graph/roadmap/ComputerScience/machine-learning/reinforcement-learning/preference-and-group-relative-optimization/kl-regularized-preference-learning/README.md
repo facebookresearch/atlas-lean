@@ -26,5 +26,5 @@ Learning from pairwise preferences through a KL penalty to a reference policy: t
 - [Ψ-preference optimization](psi-preference-optimization.md)
 - [Reward modeling and DPO as Ψ-preference optimization](rlhf-and-dpo-as-psi-preference-optimization.md)
 - [Identity preference optimization loss](identity-preference-optimization-loss.md)
-- [Uniqueness of the IPO minimizer](uniqueness-of-the-ipo-minimizer.md)
+- [Minimizers of the IPO loss](minimizers-of-the-ipo-loss/README.md)
 - [The population IPO loss matches the root-finding loss](population-ipo-loss-equals-root-finding-loss.md)
