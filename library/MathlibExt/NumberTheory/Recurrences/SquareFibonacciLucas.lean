@@ -42,8 +42,10 @@ Math. Assoc. 7 (1965), 24–28.
 
 The surrounding paper defines the Fibonacci and Lucas sequences at indices
 `0` and `1` and discusses integer indices, but the displayed lists omit the
-zero-index exceptions `F₀ = 0` and `L₀ = 2`. Each declaration below therefore
-takes `(hn : 0 < n)` to formalize the intended positive-natural-index form.
+zero-index exceptions `F₀ = 0` (for `Fₙ = x²` and `Fₙ = 2x²`) and `L₀ = 2 · 1²` (for
+`Lₙ = 2x²`); the theorems for those equations live in other modules and keep their positivity
+hypotheses. For `Lₙ = x²` no exception is needed, since `L₀ = 2` is not a square, so
+`cohn_square_lucas` holds for every natural `n`.
 
 `Nat.fib` is the Fibonacci sequence and `MetaMathlibExt.lucasNumber` is the
 repository's canonical Lucas-number sequence; no parallel `Fₙ₋₁ + Fₙ₊₁`
@@ -371,14 +373,15 @@ private theorem exists_even_not_three_dvd_of_four_dvd_sub {e n : ℕ} (hlt : e <
   exact ⟨k, r, hkeven, hk3, by rw [h1, hmk]; ring⟩
 
 /-- **Cohn's theorem on square Lucas numbers.** Let $L_0 = 2$, $L_1 = 1$ and
-$L_{n+2} = L_{n+1} + L_n$ be the Lucas numbers. If $n \ge 1$ and $L_n = x^2$ for some natural
-number $x$, then $n = 1$ or $n = 3$.
+$L_{n+2} = L_{n+1} + L_n$ be the Lucas numbers. If $n$ and $x$ are natural numbers with
+$L_n = x^2$, then $n = 1$ or $n = 3$. This includes $n = 0$, where the hypothesis cannot hold,
+since $L_0 = 2$ is not a square.
 
 This is the third claim of Theorem 2.1 of Keskin and Yosma, which they attribute to Cohn.
 
 Proves `Wanted` entry `cohn_square_lucas`.
 -/
-theorem cohn_square_lucas (n x : ℕ) (hn : 0 < n)
+theorem cohn_square_lucas (n x : ℕ)
     (h : lucasNumber n = x ^ 2) : n = 1 ∨ n = 3 := by
   have hmod6 := nmod6_of_square h
   by_cases h1 : n = 1
