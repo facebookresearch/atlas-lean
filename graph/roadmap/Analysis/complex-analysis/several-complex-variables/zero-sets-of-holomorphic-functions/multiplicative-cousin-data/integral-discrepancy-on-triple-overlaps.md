@@ -16,10 +16,10 @@ for an integer constant on that component.
 ## Proof depends on
 
 - [A continuous logarithm on a simply connected open set](../../../cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/continuous-logarithm-on-a-simply-connected-open-set.md): a global continuous lift of each $h_{ij}$ on its nonempty simply connected overlap.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative at $b_{ij}(z)$ is multiplication by the nonzero value $h_{ij}(z)$. Its linear inverse recovers the complex Fréchet derivative of the continuous lift from that of $h_{ij}$.
-- [Reciprocal of the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/reciprocal-of-the-complex-exponential.md): opposite branches for the reversed indices.
-- [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): the triple sum has exponential $h_{ij}h_{jk}h_{ki}$.
-- [Fibres of the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/fibres-of-the-complex-exponential.md): the fibre over $1$ is $2\pi i\mathbb Z$. A continuous map into this discrete set is constant on each connected component.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the derivative at $b_{ij}(z)$ is multiplication by the nonzero value $h_{ij}(z)$. Its linear inverse recovers the complex Fréchet derivative of the continuous lift from that of $h_{ij}$.
+- [Reciprocal of the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/reciprocal-of-the-complex-exponential.md): opposite branches for the reversed indices.
+- [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): the triple sum has exponential $h_{ij}h_{jk}h_{ki}$.
+- [Fibres of the complex exponential](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/fibres-of-the-complex-exponential.md): the fibre over $1$ is $2\pi i\mathbb Z$. A continuous map into this discrete set is constant on each connected component.
 
 ## Sources
 
