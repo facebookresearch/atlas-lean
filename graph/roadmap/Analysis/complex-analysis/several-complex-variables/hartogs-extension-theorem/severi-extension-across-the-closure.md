@@ -14,17 +14,11 @@ Thus a single extension covers both the interior and a neighborhood of its bound
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): connectedness of the boundary is a separate assumption from connectedness of the domain.
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): the open set of extension contains the closure, not only the original domain.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphicity in the open neighborhood is complex differentiability there.
+- [A connected boundary neighborhood for real-analytic CR data](connected-boundary-neighborhood-for-real-analytic-cr-data.md)
 
 ## Proof depends on
 
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the boundary is closed and bounded in Euclidean space, hence compact.
-- [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): extract a finite subcover of boundary neighborhoods; compatibility on overlaps is a separate input.
-- [Holomorphic coefficient sheaf condition](../../../../AlgebraicGeometry/not-yet-classified/harmonic-holomorphic-modules/holomorphic-coefficient-sheaf-condition.md): once uniqueness on the common hypersurface patches gives agreement on the overlaps, glue the local functions into one holomorphic function on a neighborhood of the boundary.
-- [Hartogs extension theorem](hartogs-extension.md): write the collar as $U'\setminus K$ inside a connected neighborhood of the closure, with compact core $K$. The source uses connectedness of the boundary and boundedness to absorb any bounded complementary components into the core so that its complement in the neighborhood is connected. Hartogs then fills the compact core without changing the boundary values.
-
-## Expansion
-
-Attach the local real-analytic CR extension (Theorem 3.2.9), the compatible collar and uniqueness on overlapping hypersurface patches, and the connected-complement construction on pp. 136–137 before invoking Hartogs.
+- [Hartogs extension theorem](hartogs-extension.md): apply compact-hole extension on $V$ to the holomorphic function on $V\setminus K$ supplied by the boundary neighborhood result. The extension agrees with it on all of $V\setminus K$, including $M$.
 
 ## Sources
 
