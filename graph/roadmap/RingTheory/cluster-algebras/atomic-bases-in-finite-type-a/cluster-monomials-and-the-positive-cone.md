@@ -14,14 +14,15 @@ In the polygon model of type $A_n$, cluster variables label the diagonals of an 
 
 ## Depends on
 
-- [Initial cluster of the ambient field](../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md) specifies the independent generators; [Seed mutation without frozen variables](../seed-mutation-and-the-laurent-phenomenon/seed-mutation.md) produces the other clusters. Type $A_n$ means that a seed in the mutation class has quiver an orientation of the Dynkin path on $n$ vertices.
+- [Initial cluster of the ambient field](../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md) specifies the independent generators; [Seed mutation without frozen variables](../seed-mutation-and-the-laurent-phenomenon/seed-mutation.md) produces the other clusters, with the exchange matrix changing by [Matrix mutation](../seed-mutation-and-the-laurent-phenomenon/matrix-mutation.md). Type $A_n$ means that some seed in the mutation class has, after relabelling, a skew-symmetric exchange matrix $B=(b_{ij})$ with $b_{ij}=\pm1$ when $|i-j|=1$ and $b_{ij}=0$ otherwise.
 - The [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) generate $\mathcal A$ as a ring over $\mathbb Z$. A product indexing $B$ must use mutually compatible variables, not just any generators of the ring.
 - By the [Laurent phenomenon (coefficient-free)](../seed-mutation-and-the-laurent-phenomenon/laurent-phenomenon.md), taking any cluster as initial gives expansions of the generators, hence of all elements, in [Laurent polynomials in the initial cluster](../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md). Variable exponents can be negative even when every coefficient is nonnegative.
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md) gives the basis convention over $\mathbb Z$: the coordinate family is unique and has finite support, although the basis need not be finite.
 
 ## Proof depends on
 
-- For (A1) and (A2), §2 recalls the integral basis result from Caldero–Keller and positivity of cluster monomials from Schiffler’s Laurent expansions.
+- For (A1), §2 recalls the integral basis result from Caldero–Keller.
+- For (A2), positivity of cluster monomials, which §2 takes from Schiffler’s Laurent expansions: [Nonnegative Laurent coefficients in every cluster](../seed-mutation-and-the-laurent-phenomenon/positivity-for-skew-symmetric-cluster-algebras/nonnegative-laurent-coefficients.md), with the trivial coefficient semifield, gives every cluster variable nonnegative Laurent coefficients in every cluster, and a product of such Laurent polynomials again has nonnegative coefficients, so every cluster monomial is positive.
 - Given a triangulation and a diagonal outside it, Lemmas 2.1–2.2 give each Laurent term of that diagonal negative total degree in the triangulation variables crossing it, and each term of a compatible diagonal nonpositive degree in the same variables.
 - In §2.3 a triangulation containing the chosen multiset of diagonals makes its cluster monomial an ordinary monomial that occurs in no other basis element’s Laurent expansion, so its coefficient in a positive element is nonnegative.
 
