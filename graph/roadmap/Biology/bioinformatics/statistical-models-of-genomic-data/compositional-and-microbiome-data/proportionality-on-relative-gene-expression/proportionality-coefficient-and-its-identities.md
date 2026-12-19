@@ -25,9 +25,9 @@ Scaling the log-ratio variance by $v_i + v_j$ is natural because $\operatorname{
 
 The source's claims beyond the statement above, quoted from Erb and Notredame (2016):
 
-- Introduction, on the log-ratio variances: "These will be close to zero if genes $i$ and $j$ maintain an approximately proportional relationship $x_i \simeq m x_j$ across observations for some real value $m$."
-- After Eq. (1): "Interestingly, $\beta$ happens to be the absolute value of the estimated slope when plotting $A_i$ and $A_j$ against each other. This estimate of the slope is known as standardized major axis estimate Taskinen and Warton (2011)."
-- After Eq. (2): "This is a special case of a coefficient that was proposed in the context of determining reproducibility of measurements Lin (1989)."
+- Introduction, on the log-ratio variances: they are near zero when genes $i$ and $j$ stay roughly proportional, $x_i \simeq m x_j$ over the observations, with $m$ some real number.
+- After Eq. (1): $\beta$ turns out to be the estimated slope, in absolute value, of the plot of $A_i$ against $A_j$, an estimate known as the standardized major axis estimate (Taskinen and Warton 2011).
+- After Eq. (2): it specialises a coefficient that Lin (1989) put forward to assess how reproducible measurements are.
 
 ## Sources
 

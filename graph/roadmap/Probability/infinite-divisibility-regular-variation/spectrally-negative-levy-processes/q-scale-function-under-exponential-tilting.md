@@ -6,6 +6,7 @@ $$W^{(q)}(x) = e^{\Phi(q)x}\, W_{\Phi(q)}(x) \qquad \text{for all } x \in \mathb
 
 ## Depends on
 
+- [Spectrally negative Lévy process and its Laplace exponent](spectrally-negative-levy-process.md): $X$, $\psi$ and $\Phi$.
 - [Scale functions of a spectrally negative Lévy process](scale-function.md): $W^{(q)}$ and $W_{\Phi(q)}$.
 - [Exponential change of measure for a spectrally negative Lévy process](exponential-change-of-measure.md): $P^{\Phi(q)}$ and its Laplace exponent.
 

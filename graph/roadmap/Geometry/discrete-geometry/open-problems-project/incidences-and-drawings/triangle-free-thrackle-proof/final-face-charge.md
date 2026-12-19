@@ -21,7 +21,7 @@ $$
 - [Every face has first charge at least seven](first-charge-lower-bound.md).
 - [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md).
 - [Adjacent large faces cannot both have first charge seven](../adjacent-large-faces-cannot-both-have-charge-seven.md): Proposition 2 excludes this for distinct adjacent faces outside the stated exception.
-- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-in-parity-embedded-thrackles.md).
+- [Short facial walks in a parity-embedded thrackle](../short-facial-walks-are-cycles.md).
 - [The charge retained by a donor in the 1/24 step](second-charge-donor-bound.md).
 
 ## Expansion

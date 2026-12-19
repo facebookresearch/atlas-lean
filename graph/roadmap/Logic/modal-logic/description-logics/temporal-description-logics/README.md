@@ -12,4 +12,4 @@ Combinations of description logics with linear-time or branching-time temporal l
 - [Branching-time ALC with rigid roles is undecidable over general TBoxes](ctl-alc-general-tbox-undecidable.md)
 - [Subsumption over general TBoxes is undecidable in several branching-time EL fragments](ctl-el-general-tbox-subsumption-undecidable.md)
 - [Branching-time ALC with rigid roles is decidable but nonelementary over acyclic TBoxes](ctl-alc-acyclic-tbox-nonelementary.md)
-- [Atomic query answering in the temporal description logic TEL◯ is undecidable](atomic-query-answering-in-tel-next-is-undecidable.md)
+- [The temporal description logic TEL◯](tel-next/README.md)

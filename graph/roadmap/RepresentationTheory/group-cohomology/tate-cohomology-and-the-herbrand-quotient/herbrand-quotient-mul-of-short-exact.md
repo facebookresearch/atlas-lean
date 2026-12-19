@@ -43,6 +43,8 @@ cokernels uses that the periodicity isomorphisms commute with the maps induced b
   for an exact sequence of $G$-modules and $G$ finite cyclic) with its proof and Lemma 3.7 (orders in a
   finite exact sequence); Proposition 3.4 (periodicity) and the definition of the Herbrand quotient
   before Proposition 3.6.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this result, as `GroundTheory.GroupCoh.herbrandQuotient_eq_mul_of_shortExact`, in
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, as `GroundTheory.GroupCoh.herbrandQuotient_eq_mul_of_shortExact`, in
   its proof of the first inequality of global class field theory.

@@ -20,7 +20,7 @@ Use the potential $\Phi = k \cdot d_{\mathrm{match}}(s_{\mathrm{DC}}, s_{\mathrm
 
 ## Proof depends on
 
-- [Potential method: amortized costs bound actual costs](../../data-structures/amortized-analysis/sum-cost-le-sum-amortized-cost.md)
+- [Potential method: amortized costs bound actual costs](../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/sum-cost-le-sum-amortized-cost.md)
 
 ## Sources
 
