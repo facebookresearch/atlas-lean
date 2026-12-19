@@ -36,9 +36,9 @@ every closed subbox of $I$ with nondegenerate sides. For every $\delta>0$ there 
 of $I$ whose closed cells have diameter at most $\delta$ in the maximum norm and whose tag
 in each cell belongs both to that closed cell and to $S$.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Exercise
-10.2.4, p. 107, poses the finite-horizontal-section integral problem. The tag-selection result
-for an arbitrary set meeting each subbox is derived here. -/
+Source: [Jiří Lebl, *Basic Analysis II* (§10.2, Exercise 10.2.4, p. 107)][lebl2026basic2]
+poses the finite-horizontal-section integral problem. The tag-selection result for an arbitrary
+set meeting each subbox is derived here. -/
 theorem exists_fine_partition_with_tags {S : Set (ι → ℝ)}
     (hS : ∀ J : Box ι, J ≤ I → (Box.Icc J ∩ S).Nonempty) {δ : ℝ} (hδ : 0 < δ) :
     ∃ π : TaggedPrepartition I, π.IsPartition ∧ ∀ J ∈ π,
@@ -63,9 +63,9 @@ box-additive weights. The functions take values in a real normed space, and each
 continuous linear map to a real normed space. If every nondegenerate closed subbox contains
 a point where $f=g$, then $y=z$. Existence of both integrals is assumed.
 
-Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.2, Exercise
-10.2.4, p. 107, asks for vanishing on a planar rectangle under a finite-section hypothesis.
-The agreement criterion with general box-additive weights is derived here. -/
+Source: [Jiří Lebl, *Basic Analysis II* (§10.2, Exercise 10.2.4, p. 107)][lebl2026basic2] asks
+for vanishing on a planar rectangle under a finite-section hypothesis. The agreement criterion
+with general box-additive weights is derived here. -/
 theorem integral_values_eq_of_subbox_agreement {f g : (ι → ℝ) → E} {y z : F}
     {vol : BoxAdditiveMap ι (E →L[ℝ] F) ⊤}
     (hf : HasIntegral I IntegrationParams.Riemann f vol y)
@@ -97,10 +97,10 @@ zero-length side has value zero; the same convention is used if a lower endpoint
 upper endpoint. On nondegenerate rectangles the integral uses tags in the closed cells and
 weights equal to their areas.
 
-Source: Posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§10.2, Exercise 10.2.4, p. 107, for finite horizontal sections, with rectangles as in Definition
-10.1.1, p. 91. The countable extension, the tagged-sum proof and the convention for reversed
-endpoints are derived here. -/
+Source: Posed as an exercise in [Jiří Lebl, *Basic Analysis II* (§10.2, Exercise 10.2.4,
+p. 107)][lebl2026basic2], for finite horizontal sections, with rectangles as in [Jiří Lebl,
+*Basic Analysis II* (Definition 10.1.1, p. 91)][lebl2026basic2]. The countable extension, the
+tagged-sum proof and the convention for reversed endpoints are derived here. -/
 theorem integral_zero_of_countable_sections (l u : Fin 2 → ℝ) (f : (Fin 2 → ℝ) → ℝ)
     (hs : ∀ y ∈ Icc (l 1) (u 1), {x ∈ Icc (l 0) (u 0) | f ![x, y] ≠ 0}.Countable)
     (hf : ∀ h : ∀ i, l i < u i, Integrable (Box.mk l u h) IntegrationParams.Riemann f
