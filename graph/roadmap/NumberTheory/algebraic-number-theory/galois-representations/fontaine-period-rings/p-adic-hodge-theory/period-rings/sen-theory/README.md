@@ -24,3 +24,4 @@ Tate's normalized traces on a totally ramified $\mathbb{Z}_p$-extension, Sen's d
 - [Restriction to a finite Galois extension in degree-one cohomology of C-representations](restriction-to-a-finite-galois-extension-in-degree-one.md)
 - [Continuous cohomology of the cyclotomic Z_p-quotient on the twists of the completed tower](cohomology-of-gamma-on-twists-of-the-completed-tower.md)
 - [Vanishing in degrees at least two of the continuous cohomology of the cyclotomic Z_p-quotient on the completed tower](continuous-cohomology-of-z-p-in-degrees-at-least-two.md)
+- [Sen's change-of-basis formula for Galois matrices](sen-change-of-basis-formula-for-galois-matrices.md)
