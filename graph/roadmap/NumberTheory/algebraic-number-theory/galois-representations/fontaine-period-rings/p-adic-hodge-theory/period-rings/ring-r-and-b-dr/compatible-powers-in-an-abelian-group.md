@@ -12,12 +12,12 @@ The group operations on both sides are pointwise.
 
 ## Depends on
 
-- [Abelian group](../../../../../../GroupTheory/group-basics/abelian-group.md)
-- [Multiplication-preserving maps and group homomorphisms](../../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Abelian group](../../../../../../../GroupTheory/group-basics/abelian-group.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 
 ## Proof depends on
 
-- [Multiplication-preserving maps and group homomorphisms](../../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md), for the value on $m/p^n$ and comparison at a common denominator
+- [Multiplication-preserving maps and group homomorphisms](../../../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md), for the value on $m/p^n$ and comparison at a common denominator
 
 ## Sources
 

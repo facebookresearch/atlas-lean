@@ -19,7 +19,7 @@ Depth here refers to the normalized valuation, not to the exponent of a power of
 ## Depends on
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
-- [Principal units of a local ring](../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units.md), for the first principal units only
+- [Principal units of a local ring](../../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units.md), for the first principal units only
 
 ## Sources
 

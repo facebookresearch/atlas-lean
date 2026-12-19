@@ -15,7 +15,7 @@ is an isomorphism of $\mathbb Z[G_{K_0}]$-modules. It identifies $\operatorname{
 - [Teichmüller expansion of Witt vectors over a perfect ring](witt-vectors-of-a-perfect-ring.md)
 - [Valuation subgroups of Fontaine's unit group](valuation-subgroups-of-fontaines-unit-group.md)
 - [Compatible powers in an abelian group](compatible-powers-in-an-abelian-group.md)
-- [Action of a monoid or a group on a set](../../../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
+- [Action of a monoid or a group on a set](../../../../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
 
 ## Proof depends on
 

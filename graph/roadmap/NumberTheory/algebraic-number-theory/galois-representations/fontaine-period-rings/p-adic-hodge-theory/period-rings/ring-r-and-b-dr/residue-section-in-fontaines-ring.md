@@ -10,12 +10,12 @@ $$
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
 - [Teichmüller expansion of Witt vectors over a perfect ring](witt-vectors-of-a-perfect-ring.md)
-- [The multiplicative Teichmüller lift](../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md)
+- [The multiplicative Teichmüller lift](../../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md)
 
 ## Proof depends on
 
 - [Fontaine's ring R and its valuation](the-ring-r.md), for passage between compatible sequences modulo $p$ and in $\mathcal O_C$ and the residue field
-- [The multiplicative Teichmüller lift](../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md), for the products and powers of the chosen representatives
+- [The multiplicative Teichmüller lift](../../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md), for the products and powers of the chosen representatives
 
 ## Expansion
 

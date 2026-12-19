@@ -15,14 +15,14 @@ $$
 - [Fontaine's ring R and its valuation](the-ring-r.md)
 - [Valuation subgroups of Fontaine's unit group](valuation-subgroups-of-fontaines-unit-group.md)
 - [The residue section in Fontaine's ring](residue-section-in-fontaines-ring.md)
-- [The multiplicative Teichmüller lift](../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md)
-- [Direct product of two groups](../../../../../../GroupTheory/group-basics/products-and-standard-examples/direct-product-of-groups.md)
+- [The multiplicative Teichmüller lift](../../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md)
+- [Direct product of two groups](../../../../../../../GroupTheory/group-basics/products-and-standard-examples/direct-product-of-groups.md)
 
 ## Proof depends on
 
-- [First principal units as a kernel](../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units-one-eq-ker-map-residue.md), for the two reduction maps
+- [First principal units as a kernel](../../../../../../../RingTheory/local-rings/units-residues-dimension-and-depth-of-local-ring/principal-units-one-eq-ker-map-residue.md), for the two reduction maps
 - [The residue section in Fontaine's ring](residue-section-in-fontaines-ring.md), for the residue representatives in $R$
-- [The multiplicative Teichmüller lift](../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md), for the multiplicative representatives in $\mathcal O_C$
+- [The multiplicative Teichmüller lift](../../../../../../../RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md), for the multiplicative representatives in $\mathcal O_C$
 
 ## Sources
 

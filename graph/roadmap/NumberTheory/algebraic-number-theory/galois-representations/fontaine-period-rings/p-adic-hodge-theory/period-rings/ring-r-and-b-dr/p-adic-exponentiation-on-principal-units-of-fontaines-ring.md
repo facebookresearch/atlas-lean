@@ -6,13 +6,13 @@ Let $K$ be a complete discretely valued field of characteristic zero with perfec
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
 - [Valuation subgroups of Fontaine's unit group](valuation-subgroups-of-fontaines-unit-group.md)
-- [The ring of p-adic integers](../../../../../p-adic-numbers/p-adic-integers.md)
-- [Module over a semiring](../../../../../../Algebra/modules/module.md)
+- [The ring of p-adic integers](../../../../../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
+- [Module over a semiring](../../../../../../../Algebra/modules/module.md)
 
 ## Proof depends on
 
 - [Fontaine's ring R and its valuation](the-ring-r.md), for completeness and the bijectivity of Frobenius
-- [The Frobenius power endomorphism](../../../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md), for powers of a difference in characteristic $p$
+- [The Frobenius power endomorphism](../../../../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md), for powers of a difference in characteristic $p$
 - [Valuation subgroups of Fontaine's unit group](valuation-subgroups-of-fontaines-unit-group.md), for the depth convention
 
 ## Expansion
