@@ -15,3 +15,6 @@
 - [Markings of modal μ-calculus tableaux](mu-calculus-tableau-marking.md)
 - [Monadic second-order logic over transition systems](mso-over-transition-systems.md)
 - [The ω-expansion of a rooted transition model](omega-expansion-of-a-rooted-model.md)
+- [Craig interpolation property](craig-interpolation-property.md)
+- [Uniform interpolation property](uniform-interpolation-property.md)
+- [Existential bisimulation quantification over a propositional letter](existential-bisimulation-quantification-over-a-propositional-letter.md)
