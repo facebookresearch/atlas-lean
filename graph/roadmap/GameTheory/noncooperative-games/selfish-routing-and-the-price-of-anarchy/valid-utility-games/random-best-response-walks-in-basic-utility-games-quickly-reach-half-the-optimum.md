@@ -8,7 +8,8 @@ The expected one-step gain of a random best response is at least $\frac1n (V(o) 
 
 ## Depends on
 
-- [Valid and basic utility games](valid-and-basic-utility-games.md)
+- [Basic utility games](basic-utility-games.md)
+- [Monotone utility games](monotone-utility-games.md)
 
 ## Proof depends on
 

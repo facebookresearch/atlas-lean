@@ -1,7 +1,6 @@
 # Lattice Problems: SIS, Module-SIS and Module-LWE
 
 - [LWE with uniform errors has zero advantage](lwe-with-uniform-error.md)
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](negacyclic-ring.md)
 - [The short integer solution problem (SIS)](short-integer-solution-problem.md)
 - [Exact sampling of LWE key-generation inputs from fair coins](lwe-sampling-from-fair-coins.md)
 - [Normal-form LWE: secrets drawn from the error distribution](normal-form-lwe.md)

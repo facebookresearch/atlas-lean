@@ -9,3 +9,5 @@ Algorithmic questions about equations in modular lattices and in lattices of sub
 - [The restricted word problem and the triviality problem for modular lattices are unsolvable](restricted-word-problem-for-modular-lattices.md)
 - [The restricted word problem is unsolvable for finite modular lattices with subspace lattices of unbounded dimension](restricted-word-problem-finite-modular-lattices.md)
 - [The word problem for the free modular lattice on five generators is unsolvable](word-problem-for-free-modular-lattice-on-five-generators.md)
+- [Von Neumann frames in modular lattices](von-neumann-frame.md)
+- [Reduction of a von Neumann frame](von-neumann-frame-reduction.md)

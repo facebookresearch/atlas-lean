@@ -8,7 +8,7 @@ The revealed value $H_k(m) + u$ is uniform and independent of $k$ because of $u$
 
 ## Depends on
 
-- [Game characterizations of universal and difference-universal hashing](game-characterizations-of-universal-hashing.md)
+- [Difference-game characterization of bounded difference universality](difference-universal-iff-difference-game.md)
 
 ## Sources
 

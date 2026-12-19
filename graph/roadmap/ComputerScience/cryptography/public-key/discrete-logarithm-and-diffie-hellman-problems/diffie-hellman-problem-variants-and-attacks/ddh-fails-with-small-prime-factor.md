@@ -10,6 +10,9 @@ The test checks whether $ab \equiv 0 \pmod{\ell}$ agrees with $a \equiv 0$ or $b
 
 - [Cyclic and prime-order group families](cyclic-group-families.md)
 - [Advantage of a DDH distinguisher](../../elgamal-encryption/ddh-advantage.md)
+- [Setup of a group family](setup.md)
+- [Real DDH experiment averaged over the setup](ddh-real.md)
+- [Random DDH experiment averaged over the setup](ddh-rand.md)
 
 ## Sources
 

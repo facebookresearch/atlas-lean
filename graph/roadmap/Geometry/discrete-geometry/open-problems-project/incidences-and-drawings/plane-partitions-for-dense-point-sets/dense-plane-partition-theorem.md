@@ -4,7 +4,7 @@ Fix a real $\alpha\geq 2^{1/2}3^{1/4}\pi^{-1/2}$. There is a constant $0<c(\alph
 
 ## Remarks
 
-Background, not part of the statement. Here "dense" refers to the spacing of the points, not to the edge density of a graph: the source's abstract (p. 9:1) explains that the ratio between the maximum and the minimum distances in $P$ is of the order of $\Theta(\sqrt n)$. Dumitrescu and Pach (GD 2024) answer the question of Bose, Hurtado, Rivera-Campo and Wood (their Problem 1) only "in the special case where the underlying point set P is dense" (abstract, p. 9:1), so this theorem does not answer that question for arbitrary point sets; they ask whether the dependency of $c(\alpha)$ on $\alpha$ can be improved or completely eliminated (§3, Remark E, p. 9:9).
+Background, not part of the statement. Here "dense" refers to the spacing of the points, not to the edge density of a graph: the source's abstract (p. 9:1) explains that the ratio between the maximum and the minimum distances in $P$ is of the order of $\Theta(\sqrt n)$. Dumitrescu and Pach (GD 2024) answer the question of Bose, Hurtado, Rivera-Campo and Wood (their Problem 1) only when the point set P is dense, a special case (abstract, p. 9:1), so this theorem does not answer that question for arbitrary point sets; they ask whether the dependency of $c(\alpha)$ on $\alpha$ can be improved or completely eliminated (§3, Remark E, p. 9:9).
 
 ## Depends on
 

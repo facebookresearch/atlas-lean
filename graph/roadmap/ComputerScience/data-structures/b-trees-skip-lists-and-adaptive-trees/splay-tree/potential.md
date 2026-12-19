@@ -11,5 +11,4 @@ $s(x)$ of a node is the number of nodes below it.
 
 ## Sources
 
-- D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
-  652–686, §2 (sizes, ranks and potential; binary logarithms throughout).
+- D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985) 652–686, §2 (sizes, ranks and potential; binary logarithms throughout).

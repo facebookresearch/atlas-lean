@@ -6,7 +6,7 @@ The **reconciliation graph** $\mathcal R$ has a **mapping node** $(g, s)$ for ea
 
 **Facts.** With $n = |V_S|$ and $m = |V_G|$:
 
-- (bijection) MPRs correspond bijectively to traversals of $\mathcal R$, so an MPR $R$ can be identified with its event set $E(R)$;
+- (correspondence) every MPR gives a traversal of $\mathcal R$, distinct MPRs giving distinct traversals, so an MPR $R$ can be identified with its event set $E(R)$; the source states that this is a bijection, which fails for zero costs (for $d = t = \ell = 0$, $S = (A,B)$, $G = ((a_1,b_1),(a_2,b_2))$ there are $15$ MPRs and $17$ traversals);
 - (Lemma 1 of the clustering paper) $\mathcal R$ has $O(n^2 m)$ nodes and $O(n^2 m)$ arcs, and for undated trees it is acyclic and constructible in $O(m n^2)$ time;
 - (Lemma 1 of the pairwise-distance paper) if $t, \ell > 0$, every MPR has $O(m)$ events, so the symmetric distance $|E(R_1) \oplus E(R_2)|$ between MPRs is $O(m)$.
 
