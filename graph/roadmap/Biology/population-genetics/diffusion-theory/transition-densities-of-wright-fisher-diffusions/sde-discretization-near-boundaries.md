@@ -15,14 +15,22 @@ $$E\Bigl[\sup_{k=0,\dots,\lceil T/\Delta t\rceil}\Bigl|y(t_k) - \sin^2\Bigl(\fra
 - [The coefficient √(x(1 − x)) is 1/2-Hölder on the unit interval](../wright-fisher-diffusion-with-selection-and-mutat/abs-sqrt-mul-one-sub-sub-le.md)
 - [Exact simulation of the Wright–Fisher diffusion](exact-simulation-of-the-wright-fisher-diffusion.md)
 - [Unique strong solution of the Wright–Fisher stochastic differential equation](../wright-fisher-diffusion-with-mutation/unique-strong-solution-of-the-wf-sde.md)
+- [Unique solvability of the Wright–Fisher drift-implicit Euler step](wright-fisher-drift-implicit-euler-step.md)
+
+## Proof depends on
+
+- [Drift integrability for the Wright–Fisher strong error theorem](wright-fisher-transformed-drift-integrability.md)
 
 ## Expansion
+
 
 1. The equation and its unique strong solution in $(0, 1)$ under the two parameter conditions.
 2. The Lamperti transformation and the one-sided Lipschitz property of the transformed drift.
 3. The drift-implicit Euler scheme for the transformed equation, its solvability on $(0, \pi)$, and the inverse transformation.
 4. Inverse-moment bounds for $y$ and $1 - y$ and the strong order-one error bound for $2 \le p < 4\min\{a, b - a\}/(3\gamma^2)$.
 5. An explicit example in which the explicit Euler–Maruyama scheme leaves $[0, 1]$ with positive probability.
+
+The implicit-step lemma uses the one-sided Lipschitz bound on the Lamperti drift to give a unique interior iterate for every positive step size. The endpoint inverse moments verify the drift integrability required by Theorem 2.7. The remaining steps are to detail the continuous-time boundary non-attainment and Lamperti transformation, apply Theorem 2.7 and transfer the error estimate through the inverse transformation, and give an explicit Euler–Maruyama step that exits $[0,1]$ with positive probability.
 
 ## Sources
 
