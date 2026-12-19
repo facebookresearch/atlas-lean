@@ -14,3 +14,7 @@
 - [Unscaled finite-difference convolution](unscaled-finite-difference-convolution.md)
 - [Root mesh at least a prescribed step](real-root-mesh-at-least-step.md)
 - [Right translation of a finite-difference convolution](finite-difference-convolution-right-shift.md)
+- [Unique binomial expansion on finite residue representatives](unique-binomial-expansion-on-finite-residue-representatives.md)
+- [Weighted binomial divisibility for a short gap](weighted-binomial-divisibility-for-a-short-gap.md)
+- [Divisibility of differences of weighted binomial coefficients](divisibility-of-differences-of-weighted-binomial-coefficients.md)
+- [Combining integer divisors in a residue ring](combining-integer-divisors-in-a-residue-ring.md)
