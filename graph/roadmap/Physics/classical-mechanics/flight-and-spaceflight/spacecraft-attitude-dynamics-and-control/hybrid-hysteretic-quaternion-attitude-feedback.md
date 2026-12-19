@@ -32,7 +32,7 @@ $$
 
 - [The angular momentum balance law is equivalent to Euler's equations](../../rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/deriv-com-angular-momentum-eq-iff-euler.md)
 - [Body-rate quaternion kinematics keep a unit quaternion unit](../spacecraft-attitude-and-reaction-wheels/norm-eq-one-of-has-deriv-at.md)
-- [Rot Matrix one eq rot Matrix neg one](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
+- [Rot Matrix one eq rot Matrix neg one](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/quaternion-rotation/rot-matrix-one-eq-rot-matrix-neg-one.md)
 - [Quaternion unwinding phenomenon under continuous attitude feedback](quaternion-unwinding-phenomenon-under-continuous-feedback.md)
 
 ## Proof depends on

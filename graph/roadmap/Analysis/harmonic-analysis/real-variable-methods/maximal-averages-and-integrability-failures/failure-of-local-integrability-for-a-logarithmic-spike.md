@@ -12,7 +12,7 @@ The positive lower bound has infinite integral near zero.
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the input is absolutely integrable, while the output fails to be integrable on a compact neighborhood of zero.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): the centered interval of radius $r$ has length $2r$.
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md): the formula on the positive half interval uses the natural logarithm.
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md): the formula on the positive half interval uses the natural logarithm.
 
 ## Proof depends on
 

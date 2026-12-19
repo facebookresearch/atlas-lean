@@ -14,7 +14,7 @@ Every link of an optimal solution yields two up-links covering exactly the same 
 
 ## Proof depends on
 
-- [Totally unimodular systems have integer solutions](../../../../LinearAlgebra/not-yet-classified/exists-int-vec.md)
+- [Totally unimodular systems have integer solutions](../../../../LinearAlgebra/special-matrices/exists-int-vec.md)
 
 ## Sources
 
