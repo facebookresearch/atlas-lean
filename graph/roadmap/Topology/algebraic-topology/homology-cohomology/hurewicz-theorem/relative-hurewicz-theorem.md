@@ -6,16 +6,13 @@ Let $n \ge 2$ and let $(X, A)$ be a pair of spaces with $A$ nonempty and simply 
 
 Use CW approximation of pairs, the fact that weak homotopy equivalences induce homology isomorphisms, the five lemma on the long exact sequences of homotopy and homology, and naturality of the Hurewicz map. Together they reduce the claim to a CW pair $(X, A)$. Since $(X, A)$ is $(n-1)$-connected and $A$ is $1$-connected, the quotient comparison for CW pairs makes $\pi_i(X, A) \to \pi_i(X/A)$ an isomorphism for $i \le n$, so $X/A$ is $(n-1)$-connected. A CW pair is a good pair, so $H_i(X, A) \cong \tilde H_i(X/A)$. The Hurewicz theorem for $X/A$, with naturality of Hurewicz maps under the quotient map, gives the claim; the Hurewicz maps involved are natural for compatible choices of the generators of $H_n(D^n, S^{n-1})$. In the lowest case $n = 2$, where $\pi_1(A) = \pi_1(X) = 0$, the pointed set $\pi_1(X, A)$ is a single point and $\pi_2(X, A)$ is a quotient of the abelian group $\pi_2(X)$, so the five lemma is applied to abelian groups only.
 
-## Expansion
-
-A good expansion of this node links each prerequisite of its statement and proof: CW approximation of pairs; CW pairs are good pairs; Five lemma; simply connected spaces.
-
 ## Depends on
 
 - [n-connected pair of spaces](../../homotopy-theory/higher-homotopy-groups/n-connected-pair.md)
 - [Relative singular homology of a pair of spaces](../singular-homology/relative-homology.md)
 - [Relative homotopy groups of a pair of spaces](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-group.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
+- [Simply connected space](../../simply-connected-spaces/simply-connected.md)
 
 ## Proof depends on
 
@@ -26,6 +23,9 @@ A good expansion of this node links each prerequisite of its statement and proof
 - [Naturality of the Hurewicz maps](hurewicz-map-naturality.md)
 - [Hurewicz theorem for (n−1)-connected spaces, n ≥ 2](hurewicz-theorem.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](../singular-homology/weak-equivalence-homology-isomorphism.md)
+- [CW approximation of pairs: for every pair of spaces $(X, A)$ there are a CW pair $(Z, C)$ and a map of pairs $(Z, C) \to (X, A)$ restricting to weak homotopy equivalences $Z \to X$ and $C \to A$](../../homotopy-theory/higher-homotopy-groups/cw-approximation-pairs.md)
+- [A CW pair $(X, A)$, with $A$ a nonempty subcomplex of the CW complex $X$, is a good pair: $A$ is closed and is a deformation retract of a neighborhood of it in $X$](../singular-homology/cw-pair-good-pair.md)
+- [Original Grp Cat five Lemma](../../../../Algebra/not-yet-classified/exactness-transport/original-grp-cat-five-lemma.md)
 
 ## Sources
 
