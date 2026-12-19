@@ -19,7 +19,7 @@ $$
 
 - [Singular system of the 1D Dirichlet second-integration operator](second-integration-compact-operator-svd.md)
 - [Schock's theorem on arbitrarily slow convergence](schock-arbitrarily-slow-convergence.md)
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md)
 
 ## Sources
 

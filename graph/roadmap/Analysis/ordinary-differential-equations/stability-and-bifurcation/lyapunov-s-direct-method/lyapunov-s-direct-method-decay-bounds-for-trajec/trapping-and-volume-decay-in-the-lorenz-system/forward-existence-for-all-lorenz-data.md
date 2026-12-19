@@ -10,7 +10,7 @@ For any positive parameters $\sigma,r,b$ and any initial point in $\mathbb R^3$ 
 ## Proof depends on
 
 - [Uniform decrease outside the Lorenz ellipsoid](uniform-decrease-outside-the-ellipsoid.md)
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
 
 ## Expansion
 
