@@ -7,9 +7,10 @@ How many independent observations suffice to learn a Mahalanobis weighting, and 
 - Separate the one-sided distance bounds in Theorem 1 and Lemma 5 from a bound for the centred loss $\phi^\lambda(r,a)-\phi^\lambda(0,a)$, accounting for label-dependent offsets and the confidence range.
 - Resolve the dimension range and whether observations or pairs are counted in the threshold-loss lower bound of Theorem 2.
 - Check the cover radius and logarithmic factors in the classifier margin bound of Theorem 3, including the interpretation of $1/(2\lambda B)$ when $\lambda B=0$.
-- Resolve the shift and threshold assumptions and the direction of the risk comparison in the classifier lower bound of Theorem 4.
+- Resolve the shift and threshold assumptions and the direction of the risk comparison in the classifier lower bound of Theorem 4, stating separately the raw class closed under shifts, its clipped version and the $[0,1]$-valued class on which the margin error acts.
 - Determine which loss bounds are needed for the network estimate in Lemma 6.
-- Separate the simultaneous deviation in Theorem 7 from its penalized excess-risk claim, accounting for the penalty scale and zero prior masses.
+- Separate the simultaneous deviation in Theorem 7 from its penalized excess-risk claim, accounting for the penalty scale and zero prior masses, on one domain common to both risks and the classes $\mathcal M^d$.
+- Record the remaining proof prerequisites as pages from settled sources: the cover of the transformed class in the sup-norm on the sample (Appendix A.3), which differs from the [empirical covering number](../../generalization-bounds-and-concentration/rademacher-complexity/empirical-covering-number.md) in the Euclidean norm; the simplex construction and binary testing bound (Theorem 2); covers and packings for the transformed class (Theorems 3 and 4); the comparison of Gaussian and Rademacher complexities (Lemma 6); and the weighted union bound (Theorem 7).
 
 ## Remarks
 
@@ -42,7 +43,7 @@ $$
 \le O\!\left(\sqrt{\frac{\ln(1/\delta)+D^2\ln(D/u)+F_{\gamma/16}\ln(m/\gamma)}{m}}\right).
 $$
 
-Theorem 4 (p. 4) takes $0<\gamma<1/8$ and a $\lambda$-Lipschitz class closed under all constant shifts, with values in $[1/2-4\gamma,1/2+4\gamma]$ after thresholding. For every learning rule $A$ and $B\ge1$ it then quantifies $\lambda\ge0$ existentially and claims that for each $0<\epsilon,\delta<1/64$ some $B$-bounded law gives
+Theorem 4 (p. 4) takes $0<\gamma<1/8$ and a base class of real-valued $\lambda$-Lipschitz functions closed under adding every real constant, each of which takes values in $[1/2-4\gamma,1/2+4\gamma]$ after a threshold the statement does not specify. The statement does not say whether its classifier error and margin error act on this raw class, on its clipped version or on a class with values in $[0,1]$ as on the classifier error page; this is left unresolved here. For every learning rule $A$ and $B\ge1$, Theorem 4 then quantifies $\lambda\ge0$ existentially and claims that for each $0<\epsilon,\delta<1/64$ some $B$-bounded law gives
 
 $$
 m\ln^2 m<O\!\left(\frac{D^2+F_{768\gamma}}{\epsilon^2\ln(1/\gamma^2)}\right)
@@ -63,6 +64,7 @@ $$
 R(M)-\widehat R(M)\le O\!\left(CB\lambda\sqrt{\frac{d\ln(1/(\delta\mu_d))}{m}}\right).
 $$
 
+The display ranges over $\mathcal M^d$, which contains $0$ and matrices whose largest singular value differs from $1$, while both risks are defined on $\mathcal M$; the printed domain is ambiguous, and no reading of it is asserted here.
 Here $\lambda\ge0$ and $C=B$ for distance risk or $C=\gamma\sqrt{\ln D}$ for two-layer network risk, with $R,\widehat R$ the respective population and empirical risks. Theorem 7 denotes the independent sample by $S_m$ in both cases. It does not specify a value for the logarithm at $\mu_d=0$.
 For metric learning complexity at most $d$ and $\epsilon>0$, the same theorem claims $R(\widehat M)-R(M^*)\le O(\epsilon)$ when
 
@@ -93,7 +95,6 @@ $$
 - [Population Rademacher](../../generalization-bounds-and-concentration/rademacher-complexity/population-rademacher.md): complexity of the squared distances before applying the loss.
 - [The contraction lemma](../../generalization-bounds-and-concentration/rademacher-complexity/rademacher-complexity-coord-map-le.md): passing to Lipschitz losses.
 - [Population Rademacher generalization bound](../../generalization-bounds-and-concentration/rademacher-complexity/rademacher-generalization-population-hig.md): the generalization step for bounded costs.
-- The other arguments call for a simplex construction and a binary testing bound (Theorem 2), covers and packings for the transformed class (Theorems 3–4), comparison of Gaussian and Rademacher complexities (Lemma 6) and a weighted union bound (Theorem 7).
 
 ## Sources
 

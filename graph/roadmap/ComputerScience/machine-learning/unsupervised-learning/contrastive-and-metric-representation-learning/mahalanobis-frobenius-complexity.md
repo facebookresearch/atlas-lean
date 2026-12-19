@@ -6,7 +6,7 @@ $$
 q(M)=\|M^\top M\|_F^2=\sum_{i,j=1}^D ((M^\top M)_{ij})^2.
 $$
 
-The size parameter of a nonempty class $\mathcal A$ of weightings is $d(\mathcal A)=\sup_{M\in\mathcal A}q(M)$.
+The size parameter of a nonempty class $\mathcal A$ of weightings is $d(\mathcal A)=\sup_{M\in\mathcal A}q(M)$, a supremum in $[0,+\infty]$. It is finite exactly when $q$ is bounded on $\mathcal A$, in particular when $\mathcal A\subseteq\mathcal M$, since then $q(M)=\sum_{i=1}^D\sigma_i(M)^4\le D$ for the singular values $\sigma_i(M)\le\sigma_{\max}(M)=1$.
 The nested classes in the regularization criterion are
 
 $$

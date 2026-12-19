@@ -13,7 +13,7 @@ $$
 \rho_M(x,x')=\|M(x-x')\|_2^2.
 $$
 
-Here $\|\cdot\|_2$ is the Euclidean norm. The matrix of the quadratic form is $M^\top M$; it is the linear map $M$ that is called the metric.
+Here $\|\cdot\|_2$ is the Euclidean norm. The matrix of the quadratic form is $M^\top M$. The source calls the linear map $M$ a weighting or a metric; the name asserts no metric axioms for $\rho_M$. A matrix in $\mathcal M$ may be singular, in which case $\rho_M(x,x')=0$ for some $x\ne x'$.
 
 ## Depends on
 
