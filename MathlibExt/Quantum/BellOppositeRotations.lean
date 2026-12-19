@@ -37,9 +37,9 @@ zero and $\pm\pi/8$; the matrix for every real angle is defined here. -/
 noncomputable def rotation (t : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![cos t, -sin t; sin t, cos t]
 
-/-- **The local real rotation preserves the qubit norm.**
-For every real angle $t$ in radians the rotation matrix has orthonormal columns, so it acts on
-real amplitudes without changing their Euclidean norm.
+/-- **The local real rotation matrix is orthogonal.**
+For every real angle $t$ in radians, $R(t)^\top R(t) = 1$; that is, the columns of $R(t)$ are
+orthonormal.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
