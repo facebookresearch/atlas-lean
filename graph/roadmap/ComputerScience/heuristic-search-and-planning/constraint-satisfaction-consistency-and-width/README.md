@@ -2,7 +2,8 @@
 
 Constraint networks, their constraint graphs and ordering widths, strong k-consistency, Freuder's backtrack-free theorem and adaptive consistency by bucket elimination. Tree CSPs are the width-one case: directional arc consistency alone makes greedy assignment backtrack-free.
 
-- [Adaptive consistency via bucket elimination](adaptive-consistency-via-bucket-elimination.md)
+- [Constraint networks and their primal graphs](constraint-networks-and-their-primal-graphs.md)
+- [Adaptive consistency decides consistency and gives backtrack-free search](adaptive-consistency-decides-consistency-and-gives-backtrack-free-search.md)
 - [Constraint graph, orderings and width](constraint-graph-orderings-and-width.md)
 - [Freuder: strong (w+1)-consistency gives backtrack-free search](freuder-strong-consistency-gives-backtrack-free-search.md)
 - [Strong k-consistency](strong-k-consistency.md)
