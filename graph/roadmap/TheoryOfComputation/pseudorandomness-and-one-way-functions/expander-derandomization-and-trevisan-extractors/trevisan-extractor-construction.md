@@ -18,13 +18,13 @@ where $y|_{S_i} \in \{0,1\}^\ell$ restricts $y$ to the coordinates of $S_i$.
 
 - [Combinatorial design](../derandomization/is-design.md)
 - [Combinatorial designs for the Nisan–Wigderson generator](../derandomization/combinatorial-designs-for-the-nisanwigderson.md)
-- [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
+- [Nisan–Wigderson generator](../derandomization/nisan-wigderson-generator-construction.md)
 
 ## Proof depends on
 
 - [Combinatorial design](../derandomization/is-design.md)
 - [Combinatorial designs for the Nisan–Wigderson generator](../derandomization/combinatorial-designs-for-the-nisanwigderson.md)
-- [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
+- [Nisan–Wigderson generator](../derandomization/nisan-wigderson-generator-construction.md)
 
 ## Sources
 

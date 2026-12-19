@@ -18,7 +18,7 @@ The proof opens up the distinguisher: a BPL machine reads its random bits once, 
 ## Proof depends on
 
 - [Targeted pseudorandom generators and targeted hitting-set generators](targeted-prg-and-targeted-hsg.md)
-- [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
+- [Nisan–Wigderson generator](../derandomization/nisan-wigderson-generator-construction.md)
 
 ## Sources
 

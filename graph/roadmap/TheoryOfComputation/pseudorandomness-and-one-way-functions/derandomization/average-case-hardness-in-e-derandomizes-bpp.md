@@ -4,7 +4,7 @@ Suppose there are a function $f : \{0,1\}^* \to \{0,1\}$ computable in time $2^{
 
 ## Proof depends on
 
-- [Nisan–Wigderson generator](nisanwigderson-generator.md)
+- [The Nisan–Wigderson generator fools small circuits](nisan-wigderson-generator-fools-small-circuits.md)
 - [Pseudorandom generators with logarithmic seed derandomize BPP](pseudorandom-generators-with-logarithmic-seed.md)
 
 ## Sources
