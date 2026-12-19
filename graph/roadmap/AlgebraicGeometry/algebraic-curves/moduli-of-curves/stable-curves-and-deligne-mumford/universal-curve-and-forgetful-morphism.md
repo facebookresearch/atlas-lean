@@ -15,7 +15,7 @@ Specifically, let $\pi_{n+1} \colon \overline{\mathcal{M}}_{g,n+1} \to \overline
 ## Proof depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
-- [Stabilization after forgetting the last marking](../../../not-yet-classified/marked-curve-stabilization/forget-and-stabilize.md)
+- [Stabilization after forgetting the last marking](../../marked-curve-stabilization/forget-and-stabilize.md)
 
 ## Sources
 
