@@ -51,11 +51,11 @@ example : (39 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 5, 6, 
 
 example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 3, 4, 5])).card :=
   card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq ![1, 2, 3, 4, 5]
-    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide) (by decide)
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide)
 
 example : (26 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 5, 6, 7])).card :=
   card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq ![1, 2, 5, 6, 7]
-    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide) (by decide)
+    (Fin.strictMono_iff_lt_succ.mpr (by decide)) (by decide) (by decide) (by decide)
 
 -- Unequal first and third gaps: the ternary coefficient enumeration gives 37 values.
 example : (37 : ℤ) ≤ (restrictedSignedSumset 4 (orderedFinset ![1, 2, 3, 6, 7])).card := by
