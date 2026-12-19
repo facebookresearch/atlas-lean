@@ -23,11 +23,12 @@ $C(\mu, \sigma^2)$ is the summand of index $(h, i, j)$ in the component part of 
 ## Proof depends on
 
 - [E-step responsibilities of Gaussian-mixture AMICA](amica-e-step-responsibilities.md)
-- [With positive total weight, the weighted mean minimizes the weighted sum of squared distances](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/sum-mul-norm-sub-sq-mean-le.md)
+- [With positive total weight, the weighted mean minimizes the weighted sum of squared distances](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/sum-mul-norm-sub-sq-mean-le.md), for the mean
+- [Linear lower bound for the exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md), for the variance: at $x = \log \tau$ it gives $\log \tau \le \tau - 1$ for every $\tau > 0$
 
 ## Remarks
 
-The source's claims beyond the statement above. Bishop states that, with the posterior weights held fixed, maximizing the expected complete-data log-likelihood of a Gaussian mixture over the means and covariances gives the posterior-weighted mean and the posterior-weighted covariance about that new mean (Section 9.3.1, p. 443, with Equations (9.17) and (9.19) of Section 9.2.2, pp. 435–436). The lemma is the one-dimensional case, with the weights $u_{thij}$, which are posterior probabilities of the labels, in place of the responsibilities of a component. Palmer, Makeig, Kreutz-Delgado and Rao update the location and scale of each subcomponent by their Equations (19) and (20) (Section 4); for a Gaussian subcomponent with precision $\beta_{hij} = 1/\sigma_{hij}^2$, Equation (19) gives $\mu^+$, while Equation (20) gives the inverse of the weighted mean square of $s_t - \mu_{hij}$ about the previous mean $\mu_{hij}$, not about $\mu^+$.
+The source's claims beyond the statement above. Bishop states that, with the posterior weights held fixed, maximizing the expected complete-data log-likelihood of a Gaussian mixture over the means and covariances gives the posterior-weighted mean and the posterior-weighted covariance about that new mean (Section 9.3.1, p. 443, with Equations (9.17) and (9.19) of Section 9.2.2, pp. 435–436). That statement is about the responsibilities of a Gaussian mixture; the lemma above, with the AMICA weights $u_{thij}$ in one dimension, is not a special case of it and is derived here. Palmer, Makeig, Kreutz-Delgado and Rao update the location and scale of each subcomponent by their Equations (19) and (20) (Section 4); for a Gaussian subcomponent with precision $\beta_{hij} = 1/\sigma_{hij}^2$, Equation (19) gives $\mu^+$, while Equation (20) gives the inverse of the weighted mean square of $s_t - \mu_{hij}$ about the previous mean $\mu_{hij}$, not about $\mu^+$.
 
 ## Sources
 

@@ -39,6 +39,8 @@ The weights $V_h$, $U_{hij}$ and $u_{thij}$ depend on $\Theta$ only, so $A$ depe
 
 The source's claims beyond the statement above. Bishop writes the expected complete-data log-likelihood of a Gaussian mixture as a sum, over data points and components, of the responsibility times the log mixing weight plus the log Gaussian density (Section 9.3.1, Equations (9.36) and (9.40)). Palmer, Makeig, Kreutz-Delgado and Rao give the mixing-coefficient updates of their EM algorithm separately from the location, scale and unmixing updates (Section 4, Equations (18)–(20)). The decomposition above is derived here.
 
+Other pages state these related results. The same splitting of the EM objective into a weights term and one term per component is proved in Lean for isotropic Gaussian mixtures ([The EM objective of an isotropic Gaussian mixture splits by component](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/mixture-models/em-q-eq-2.md)); the computation for AMICA is the same, with the posterior weights of item 4 of the E-step page.
+
 ## Sources
 
 - C. M. Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006, Section 9.3.1, pp. 442–443, Equations (9.36)–(9.40); PDF: <https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf>.
