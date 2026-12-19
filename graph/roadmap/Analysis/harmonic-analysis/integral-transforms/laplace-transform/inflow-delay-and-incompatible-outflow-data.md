@@ -19,7 +19,7 @@ For the undamped equation with the opposite transport direction, $-u_t+u_x=0$, n
 ## Depends on
 
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the derivatives are taken in the space and time coordinates of the open quadrant.
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): the derivatives are taken in the space and time coordinates of the open quadrant.
 - [Laplace transform with a given value](has-laplace.md): the transform is in $t$ with $x$ fixed.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the boundary values in the second problem are limits from inside the quadrant.
 
@@ -31,7 +31,7 @@ With $Y(x,s)$ denoting the time transform, the first calculation gives $Y_x=-(s+
 
 - [The exponential path solves the linear growth equation](../../../ordinary-differential-equations/maximal-solutions-and-global-existence/exponential-growth-path/exp-growth-path-has-deriv-at.md): at each fixed $s>0$ the spatial transform equation has exponential rate $-(s+1)$.
 - [Directional derivative from the gradient](../../../real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): the derivative on the line segment uses the direction $(1,-1)$ in $(x,t)$ coordinates.
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): applies with interior differentiability and continuous endpoint values.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): applies with interior differentiability and continuous endpoint values.
 
 ## Expansion
 
