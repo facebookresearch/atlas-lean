@@ -19,8 +19,18 @@ import Mathlib.Tactic.Ring
 
 /-
 Internal combinatorial gadget for the 3-COLOR to JIGSAW PUZZLE reduction (derived here).
-Provides the bar-rigidity lemma and the exact equivalence `buildJigsaw_feasible_iff`
-between feasibility of `buildJigsaw n es` and 3-colorability of `(n, es)`.
+Unlike the square-box NP-completeness reduction from 3-partition via edge-matching puzzles in
+Demaine and Demaine (authors' preprint, Section 6, Theorem 5 and Corollary 2, p. 10), this module
+derives a direct rectangular bar-gadget construction from 3-COLOR
+(`Cslib.Complexity.Karp.ColProper`).
+
+Provides the bar-rigidity lemma and two distinct contracts for `buildJigsaw n es`:
+- `wellFormed_buildJigsaw`: requires `0 < n` (positive vertex count; for `n = 0` and `es = []`,
+  the box has height `0` and fails `WellFormed`).
+- `buildJigsaw_feasible_iff`: gives the exact equivalence between
+  `JigsawPuzzleFeasible (buildJigsaw n es)` and 3-colorability of `(n, es)` for loopless edge
+  lists with endpoints below `n` (`∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2`), which holds
+  vacuously on `n = 0, es = []` even though the output is not well formed.
 -/
 
 set_option autoImplicit false
