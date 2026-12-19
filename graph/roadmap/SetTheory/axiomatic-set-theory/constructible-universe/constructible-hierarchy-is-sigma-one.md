@@ -20,6 +20,7 @@ quantification, so $\varphi$ is $\Sigma_1$.
 ## Depends on
 
 - [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
+- [Definable power set](definable-power-set.md)
 - [Σ₁ formulas are upward absolute for transitive classes](../transitive-models-and-absoluteness/sigma-one-upward-absoluteness.md)
 
 ## Proof depends on
@@ -30,8 +31,10 @@ quantification, so $\varphi$ is $\Sigma_1$.
 
 - Alexandre Miquel, *An Introduction to Forcing*, graduate course notes, Facultad de Ingeniería,
   Universidad de la República, Montevideo, 2014, Chapter 2, Facts 2.23–2.28 ($\Sigma_1$
-  definitions of $\mathrm{Form}$, truth values and $\mathrm{Def}$), Fact 2.29, whose formula has the two
-  clauses above, each quantified over all $\beta \le \alpha$, and Section 2.3.1 (the definition
+  definitions of $\mathrm{Form}$, truth values and $\mathrm{Def}$), Fact 2.29 (its auxiliary formula
+  $\varphi(\alpha, h)$ asks for $\mathrm{dom}(h) = \alpha$ and has the two clauses over $\beta < \alpha$;
+  $y = L_\alpha$ is then stated as $\varphi(\alpha + 1, h)$ with $y = h(\alpha)$, which gives the two
+  clauses above over all $\beta \le \alpha$), and Section 2.3.1 (the definition
   $L_\alpha = \bigcup_{\beta < \alpha} \mathrm{Def}(L_\beta)$, its monotonicity and the three cases), with
   Chapter 1, Proposition 1.31 and Exercises 1.13 and 1.14 (closure of the $\Sigma_1$ formulas in ZF
   under bounded quantification, which uses the Collection Scheme),
