@@ -12,6 +12,7 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import MathlibExt.Algebra.MvPolynomial.Multilinearize
 import Mathlib.Tactic
 
 /-!
@@ -20,7 +21,7 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.8, p. 43, and §7.5.2, Lemma 7.47, p. 249. Problem 2.8 asks for the lower bound at
 degree and variable count n. Lemma 7.47 gives multilinear extension for Boolean outputs over
-finite fields. The adaptive transcript proof and matching test on the field-valued extension
+finite fields. The adaptive transcript proof and a $2^n$-point test on the field-valued extension
 family are proved here, not an ordinary complexity-class separation.
 -/
 
@@ -98,8 +99,7 @@ theorem transcript_rank [Field F] [AddCommGroup W] [Module F W]
 variable [Field F]
 
 /-- **Boolean interpolation factor.** Over any field, multiply one affine factor per
-coordinate: a variable for a true bit and one minus the variable for a false bit. At Boolean
-points this polynomial is one only on the selected string.
+coordinate: a variable for a true bit and one minus the variable for a false bit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.5.2, Lemma 7.47, p. 249, uses these factors over a finite field; the polynomial over an
@@ -107,24 +107,16 @@ arbitrary field is defined here. -/
 noncomputable def basisPoly {n : ℕ} (a : Fin n → Bool) : MvPolynomial (Fin n) F :=
   ∏ i, if a i then MvPolynomial.X i else 1 + C (-1 : F) * MvPolynomial.X i
 
-/-- **Embedding the binary cube in field space.** For a word of finite length, send each
-true coordinate to one and each false coordinate to zero in a field.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.5.2, Lemma 7.47, p. 249, embeds a Boolean table in a finite field; the coordinate map for any
-field is defined here. -/
-def embed {n : ℕ} (b : Fin n → Bool) (i : Fin n) : F := if b i then 1 else 0
-
 private lemma eval_basis {n : ℕ} (a b : Fin n → Bool) :
-    eval (embed b) (basisPoly (F := F) a) = if a = b then 1 else 0 := by
+    eval (fun i ↦ MvPolynomial.bit F (b i)) (basisPoly (F := F) a) = if a = b then 1 else 0 := by
   classical
   simp only [basisPoly,map_prod]
   by_cases h : a = b
   · subst b; rw [ite_eq_left rfl]; apply prod_eq_one; intro i _
-    cases ha : a i <;> simp [ha,embed,eval_X]
+    cases ha : a i <;> simp [ha,MvPolynomial.bit,eval_X]
   · rw [ite_eq_right h]; obtain ⟨i,hi⟩ : ∃ i, a i ≠ b i := Function.ne_iff.mp h
     apply prod_eq_zero (mem_univ i)
-    cases ha : a i <;> cases hb : b i <;> simp_all [embed,eval_X]
+    cases ha : a i <;> cases hb : b i <;> simp_all [MvPolynomial.bit,eval_X]
 
 /-- **Polynomial extension of a field-valued Boolean-cube table.** At each Boolean point $a$
 form the product of $X_i$ for its one bits and $1-X_i$ for its zero bits. Sum these products
@@ -144,7 +136,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §7.5.2, Lemma 7.47, p. 249, states the Boolean-output finite-field extension. The degree and
 evaluation certificates for general field-valued tables are proved here. -/
 theorem polynomial_spec {n : ℕ} (a : (Fin n → Bool) → F) : (polynomial a).totalDegree ≤ n ∧
-    ∀ b, eval (embed b) (polynomial a) = a b := by
+    ∀ b, eval (fun i ↦ MvPolynomial.bit F (b i)) (polynomial a) = a b := by
   classical
   refine ⟨totalDegree_finsetSum_le (fun b _ ↦ ?_), ?_⟩
   · apply (totalDegree_mul ..).trans; rw [totalDegree_C,zero_add]
@@ -190,8 +182,7 @@ theorem oracle_lower (n : ℕ) [DecidableEq F] (t : Test (Fin n → F) F)
 
 
 /-- **Test a supplied list of points.** Over a field with decidable equality, reject at the
-first nonzero answer. If the list is exhausted, return true. On the zero function this makes
-one request per list entry, even if the list contains duplicates.
+first nonzero answer. If the list is exhausted, return true.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.8, p. 43, asks about a lower bound on oracle queries; this comparison test for a
@@ -206,21 +197,20 @@ private lemma scan_spec [DecidableEq F] (pts : List X) (f : X → F) :
   | nil => simp [scan, zeroPath, verdict]
   | cons x xs ih => by_cases h : f x = 0 <;> simp [scan, zeroPath, verdict, h, ih]
 
-/-- **The Boolean-cube query count is tight on the extension family.** For any field
-and any length $n$, a deterministic tree recognizes the zero table among
-all field-valued Boolean-cube extensions, and its zero-input transcript has length exactly
-$2^n$. This matching upper bound applies only to these extensions, not to arbitrary
-polynomials of total degree at most $n$.
+/-- **A $2^n$-point zero test for the extension family.** For any field and any length $n$,
+a deterministic tree recognizes the zero table among all field-valued Boolean-cube extensions,
+and its zero-input transcript has length exactly $2^n$. This concerns only these extensions,
+not arbitrary polynomials of total degree at most $n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.8, p. 43, asks for a lower bound; §7.5.2, Lemma 7.47, p. 249, states
-Boolean-table extension over finite fields. This matching test on the field-valued extension
-family is proved here. -/
+Boolean-table extension over finite fields. This test on the field-valued extension family is
+proved here. -/
 theorem cube_tight (F : Type*) [Field F] (n : ℕ) :
     ∃ t : Test (Fin n → F) F, (zeroPath t).length = 2^n ∧
       ∀ a : (Fin n → Bool) → F, verdict (fun x ↦ eval x (polynomial a)) t = true ↔ a = 0 := by
   classical
-  let pts := (univ : Finset (Fin n → Bool)).toList.map (embed (F := F))
+  let pts := (univ : Finset (Fin n → Bool)).toList.map (fun b i ↦ MvPolynomial.bit F (b i))
   refine ⟨scan pts, ?_, ?_⟩
   · simp [pts,(scan_spec pts (0 : (Fin n → F) → F)).1]
   · intro a; rw [(scan_spec ..).2]
