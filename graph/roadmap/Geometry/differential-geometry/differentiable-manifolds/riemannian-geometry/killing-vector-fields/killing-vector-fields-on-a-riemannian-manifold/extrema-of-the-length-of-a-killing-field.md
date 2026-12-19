@@ -11,6 +11,8 @@ Let $X$ be a smooth Killing field on a smooth finite-dimensional Riemannian mani
 3. **Vanishing under a Ricci bound.** On a closed connected manifold with nonpositive Ricci curvature every Killing field is parallel. If Ricci is also negative definite at one point, every such field vanishes everywhere. In dimension at least two, strictly negative sectional curvature gives the same vanishing directly at a maximum of $f$.
 4. **A zero under positive sectional curvature (Berger).** On a closed even-dimensional manifold of strictly positive sectional curvature, every Killing field vanishes somewhere. On the same closed even-dimensional manifold with merely nonnegative sectional curvature, a nowhere-zero Killing field instead forces a plane of zero sectional curvature at each minimum of $f$.
 
+The bracket contraction and the differentiated diagonal equation supply the cancellation in Paulin’s direct proof of result 2 (Exercise E.71(1)–(2), p. 363). The remaining step in that calculation is to introduce curvature by commuting covariant derivatives. The global Ricci argument separately uses the vanishing integral of the Laplacian on a closed manifold.
+
 ## Why the extrema differ
 
 Metric compatibility gives $df_p(v)=\langle A_p v,X_p\rangle$. Killing's equation makes $A_p$ skew-adjoint, so this is $-\langle v,A_p X_p\rangle$. For the second derivative, restrict $X$ to a short affine geodesic $\gamma$ and call the resulting field $J$. Local isometries from the flow of $X$ carry geodesics to geodesics; differentiating this variation with respect to the flow parameter gives the local Jacobi equation $D_t^2J=-R(J,\dot\gamma)\dot\gamma$. Thus two derivatives of $\langle J,J\rangle/2$ give $|D_tJ|^2+\langle D_t^2J,J\rangle$. Curvature symmetry exchanges the two pairs in the curvature term, giving result 2. The acceleration correction disappears because $D_t\dot\gamma=0$, not because the geodesic has unit speed.
@@ -51,6 +53,8 @@ Here $K$ is evaluated only on the plane of the two independent vectors. The last
 - [Orthonormal bases in finite dimension](../../../../../../Analysis/hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md) and [the Laplace–Beltrami trace and sign](../../spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md) for the density; the integral identity uses Stokes' theorem as described below.
 - [Rank–nullity](../../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md); the even rank is the determinant argument above.
+- [Bracket contraction for a Killing field](killing-field-bracket-contraction.md)
+- [Differentiating Killing's equation on the diagonal](differentiate-killing-equation-on-the-diagonal.md)
 
 ## Sources
 
