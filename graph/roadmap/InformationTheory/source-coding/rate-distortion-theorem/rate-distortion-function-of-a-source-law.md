@@ -14,7 +14,7 @@ Mutual information in bits, the nonempty reconstruction space $\hat{\mathcal A}$
 
 ## Remarks
 
-The source's claims beyond the statement above. $D_{\max}$ is the distortion reachable with no information about $X$ (a constant reconstruction), and $D_0$ is the least distortion one can hope for; for $\hat{\mathcal A} = \mathcal A$ with $d$ a metric, $D_0 = 0$ (Remark 24.4, p. 486).
+The source's claims beyond the statement above. $D_{\max}$ is an infimum over constant reconstructions, which use no information about $X$; when it is attained at some $\hat x$, that constant reconstruction reaches every distortion $D \ge D_{\max}$ at rate zero (Remark 24.4, p. 486).
 
 Another page states a special case: [Finite Rate Distortion](../finite-alphabet-rate-distortion-theory/finite-rate-distortion.md) is this infimum for finite alphabets and finite distortion values.
 
@@ -29,3 +29,4 @@ None.
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, authors' draft of 16 August 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, the distortion metric, p. 484; Theorem 24.3 (the function $\varphi_X$), p. 485; Theorem 24.4(b) and (e) (the thresholds $D_0$ and $D_{\max}$) and Remark 24.4, p. 486. Published by Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351) (not read; unverified).
+- Y. Polyanskiy and Y. Wu, *Lecture notes on information theory*, MIT 6.441, Spring 2016, MIT OpenCourseWare, <https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf>: Theorem 23.2 (the function $\varphi_X$), p. 243; Theorem 23.3, parts 2 and 4 (the thresholds $D_0$ and $D_{\max}$), and the note after it, p. 243.

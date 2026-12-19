@@ -29,3 +29,4 @@ Another page states the finite-alphabet case together with the convexity of the 
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, authors' draft of 16 August 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, the distortion metric, p. 484; Theorem 24.3 and its proof, pp. 485–486; the special case $X = S^n$, giving $\log M^*(n, D) \ge \varphi_{S^n}(D)$, p. 490. Published by Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351) (not read; unverified).
+- Y. Polyanskiy and Y. Wu, *Lecture notes on information theory*, MIT 6.441, Spring 2016, MIT OpenCourseWare, <https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/5d8f16adc3385c9ff2975b121bd620e4_MIT6_441S16_course_notes.pdf>: Theorem 23.2 and its proof, p. 243.
