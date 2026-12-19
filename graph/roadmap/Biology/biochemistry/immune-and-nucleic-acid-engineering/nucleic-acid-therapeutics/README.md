@@ -13,3 +13,4 @@ Engineered RNA cargos and the devices that hold them: pairing chemistry, microRN
 - [Staggered fluorescence maxima for two co-delivered RNA cargos](./staggered-dual-cargo-processing.md)
 - [Local delivery as a risk-mitigation rationale when a target is also expressed in healthy tissue](./target-essentiality-and-local-delivery.md)
 - [Watson-Crick and Hoogsteen pairing in nucleic-acid therapeutics](./watson-crick-and-hoogsteen-pairing.md)
+- [A permutation-corrected lower-bound estimate of the fraction of genes downregulated](permutation-corrected-fraction-downregulated.md)
