@@ -10594,7 +10594,7 @@
   "Mathlib/FieldTheory/ChevalleyWarning": {"to": "FieldTheory/finite-fields", "title": "Chevalley–Warning theorem"},
   "Mathlib/FieldTheory/Differential/Basic": {"to": "FieldTheory/transcendental-extensions", "title": "Differential fields"},
   "Mathlib/FieldTheory/Differential/Liouville": {"to": "FieldTheory/transcendental-extensions", "title": "Liouville's theorem on elementary integrals"},
-  "Mathlib/FieldTheory/Extension": {"to": "FieldTheory/extensions-and-closure/algebraic-closures", "title": "Partially defined field embeddings"},
+  "Mathlib/FieldTheory/Extension": {"to": "FieldTheory/extensions-and-closure/algebraic-closures", "title": "Extension of field embeddings"},
   "Mathlib/FieldTheory/FinTrdeg": {"to": "FieldTheory/transcendental-extensions", "title": "Transcendence bases and transcendence degree"},
   "Mathlib/FieldTheory/Finite/Basic": {"to": "FieldTheory/finite-fields", "title": "Arithmetic of finite fields"},
   "Mathlib/FieldTheory/Finite/Extension": {"to": "FieldTheory/finite-fields", "title": "Classification and extensions of finite fields"},

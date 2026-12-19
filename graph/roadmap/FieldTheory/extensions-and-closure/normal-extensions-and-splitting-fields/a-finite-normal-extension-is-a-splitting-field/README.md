@@ -4,7 +4,7 @@ Suppose $L/K$ is a finite-dimensional normal field extension: it is algebraic, a
 
 ## Idea
 
-Start with generators for the finite extension. Their minimal polynomials can be combined into a single polynomial, so that a single root set accounts for all generators.
+Start with generators for the finite extension. Their minimal polynomials can be combined into a single polynomial, so that a single root set accounts for all generators. For the converse, see [the two-way statement for finite extensions](../../../galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-normal-extensions-and-splitting-fields.md).
 
 ## Statements
 

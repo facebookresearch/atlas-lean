@@ -4,7 +4,7 @@ Let $F\to E\to K$ be a tower of fields whose structure maps compose to the given
 
 ## Idea
 
-Think of the tower as two successive extension steps. Separable degrees isolate the portion measured by separable elements rather than the entire vector-space degree.
+Let $S$ be the relative separable closure of $F$ in $E$, so $s(E/F)=[S:F]$. The [purely inseparable step](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/PurelyInseparable/Tower.lean#L145 "Field.sepDegree_eq_of_isPurelyInseparable") $E/S$ leaves the separable degree above it unchanged: $s(K/S)=s(K/E)$. The [separable step](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/PurelyInseparable/Tower.lean#L120 "Field.lift_rank_mul_lift_sepDegree_of_isSeparable") $S/F$ contributes its full degree: $[S:F]\,s(K/S)=s(K/F)$. Combining these identities gives the tower formula.
 
 ## Statements
 

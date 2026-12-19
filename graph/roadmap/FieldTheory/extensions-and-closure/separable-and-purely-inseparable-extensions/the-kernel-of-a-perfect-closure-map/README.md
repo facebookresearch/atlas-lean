@@ -4,7 +4,7 @@ Let $i:K\to L$ be a unital homomorphism of commutative semirings, where $L$ has 
 
 ## Idea
 
-The kernel detects what is lost on passing to the perfect target. The comparison ideal describes that loss using powers in the source rather than images in the target.
+If $x\in N_p(K)$, then $x^{p^n}=0$ for some $n$, so $i(x)^{p^n}=0$. Iterating the injective $p$-th power map in $L$ cannot send a nonzero element to zero. Thus $i(x)=0$: the whole ideal [lies in the kernel](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IsPerfectClosure.lean#L194 "RingHom.pNilradical_le_ker_of_perfectRing"). The reverse inclusion is a hypothesis.
 
 ## Statements
 

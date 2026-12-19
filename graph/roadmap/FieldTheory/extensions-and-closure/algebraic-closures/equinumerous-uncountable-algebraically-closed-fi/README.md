@@ -4,7 +4,7 @@ Let $K,L$ be algebraically closed fields of characteristic zero. If $|K|>\aleph_
 
 ## Idea
 
-Choose a transcendence basis for each field. Because the fields are uncountable and the prime field is countable, each basis has the same cardinality as its field. A bijection between the bases then gives a [field isomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IsAlgClosed/Classification.lean#L160 "IsAlgClosed.ringEquiv_of_equiv_of_charZero"); the original bijection of underlying sets is used only to compare sizes.
+Choose a transcendence basis for each field. Because the fields are uncountable and the prime field is countable, each basis has the same cardinality as its field. A bijection between the bases then gives a [field isomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IsAlgClosed/Classification.lean#L62 "IsAlgClosed.equivOfTranscendenceBasis"); the original bijection of underlying sets is used only to compare sizes.
 
 ## Statements
 

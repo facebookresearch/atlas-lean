@@ -8,4 +8,4 @@ Algebraically closed fields, existence and classification of algebraic closures,
 - [Every field has an algebraic closure](algebraic-closure-existence.md)
 - [Equinumerous uncountable algebraically closed fields of characteristic zero are isomorphic](equinumerous-uncountable-algebraically-closed-fi/README.md)
 - [Nonnegative elements in a real closed ordered field have roots of every positive integer order](nonnegative-elements-in-a-real-closed-ordered-fi/README.md)
-- [Partially defined field embeddings](partially-defined-field-embeddings/README.md)
+- [Extension of field embeddings](extension-of-field-embeddings/README.md)
