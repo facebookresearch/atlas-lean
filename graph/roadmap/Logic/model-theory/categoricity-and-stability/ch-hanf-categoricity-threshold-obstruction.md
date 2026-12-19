@@ -9,6 +9,7 @@ It concerns the threshold in Shelah's eventual categoricity conjecture for abstr
 ## Depends on
 
 - AEC axioms and cardinal arithmetic, including ordinal-indexed beth and exact Löwenheim–Skolem number.
+- [The Hanf function for abstract elementary classes](hanf-function-for-abstract-elementary-classes.md)
 
 ## Proof depends on
 
@@ -16,7 +17,7 @@ It concerns the threshold in Shelah's eventual categoricity conjecture for abstr
 
 ## Expansion
 
-Verify coherence and chain unions for the actual relational construction. Compute the endpoint using CH and distinguish the two endpoints; do not replace this by failure of eventual categoricity.
+The Hanf function names the obstruction cardinal as $h(\aleph_0)$ and the start of the categoricity tail as $h(\aleph_1)$. Use CH to identify the beth index at the lower endpoint as $\omega_2$ and check that the two thresholds are distinct. Construct the relational class and verify its AEC axioms, including coherence, chain unions, and the exact Löwenheim–Skolem number. Exhibit two nonisomorphic models at the lower endpoint, then prove existence and uniqueness up to isomorphism at every cardinal on the upper tail.
 
 ## Sources
 
