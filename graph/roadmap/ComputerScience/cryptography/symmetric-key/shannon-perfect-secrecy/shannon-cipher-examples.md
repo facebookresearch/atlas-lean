@@ -1,18 +1,10 @@
 # Perfect secrecy of the additive and variable-length one-time pads and of the substitution cipher
 
-(i) The additive one-time pad $E(k, m) = m + k$, $D(k, c) = c - k$ over any finite abelian group is perfectly secure. (ii) The variable-length one-time pad, which encrypts a message of length at most $L$ by XOR with the corresponding prefix of an $L$-bit key, is perfectly secure if and only if $L = 0$: for $L > 0$ the ciphertext length reveals the message length. (iii) The substitution cipher, which encrypts words over an alphabet $\Sigma$ letterwise with a uniformly random permutation of $\Sigma$, is not perfectly secure on words of length at least $2$ over an alphabet with at least two symbols: the ciphertext of $aa$ always has two equal letters, while that of $ab$ with $a \ne b$ never does.
+Each cipher below draws its key uniformly. A cipher is perfectly secret when, for every distribution of the message and every ciphertext of positive probability, the conditional distribution of the message given that ciphertext equals its prior distribution.
 
-## Proof sketch
-
-(i) For fixed $m$, $k \mapsto m + k$ is a bijection. (ii) and (iii) exhibit two messages and an event with different probabilities.
-
-## Depends on
-
-- [The group one-time pad](../one-time-pad-over-a-finite-group/group-otp.md)
-
-## Proof depends on
-
-- [Characterizations of perfect security](perfect-security-characterizations.md)
+1. For every finite abelian group $G$, the [additive one-time pad](additive-otp.md) on $G$, which encrypts $m$ as $m + k$ and decrypts $c$ as $c - k$, is perfectly secret.
+2. For every natural number $L$, the [variable-length one-time pad](variable-length-otp.md) with key length $L$, which encrypts a bit string of length at most $L$, the empty string included, by exclusive or with the matching prefix of an $L$-bit key, is perfectly secret if and only if $L = 0$.
+3. For every finite alphabet $\Sigma$ with at least two letters and every $n \ge 2$, the [substitution cipher](substitution-cipher.md) on words of length $n$ over $\Sigma$, which applies a permutation of $\Sigma$ letterwise, is not perfectly secret.
 
 ## Sources
 
