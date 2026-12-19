@@ -18,7 +18,7 @@ The value $f^\ast$ is the generalized Richardson extrapolation of $f_1$ and $f_2
 
 ## Related topics
 
-- [Richardson extrapolation of the centered difference quotient](../numerical-differentiation/richardson-extrapolation-of-the-centered-difference.md): the same cancellation applied to a difference quotient with known order.
+- [Richardson extrapolation of the centered difference quotient](../quadrature-interpolation-and-differentiation/numerical-differentiation/richardson-extrapolation-of-the-centered-difference.md): the same cancellation applied to a difference quotient with known order.
 
 ## Sources
 

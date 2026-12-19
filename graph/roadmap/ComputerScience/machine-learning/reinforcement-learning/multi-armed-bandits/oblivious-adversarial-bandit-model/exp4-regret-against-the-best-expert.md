@@ -34,9 +34,9 @@ for every round $t$ and every arm $i$ (Section 7, footnote 3, p. 65). The source
 - [The Exp4 algorithm](exp4.md)
 - [Oblivious adversarial bandits](../oblivious-adversarial-bandits.md)
 - [Action law of a policy on a reward table](action-law.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Expectation under a probability mass function](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 
@@ -47,10 +47,10 @@ for every round $t$ and every arm $i$ (Section 7, footnote 3, p. 65). The source
 - [Log-weight bounds for Exp4](../../contextual-bandits-and-bellman-complexity-measures/oracle-efficient-contextual-bandits/exp4-log-weight-bounds.md)
 - [Weighted square bound for Exp4 expert estimates](../../contextual-bandits-and-bellman-complexity-measures/oracle-efficient-contextual-bandits/exp4-weighted-square-bound.md)
 - [Monotonicity of expectation](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-le-expect.md), to pass from the pathwise bound on the rewards to the bound on their expectations.
-- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
-- [Quadratic upper bound for $e^x$ on $[0, 1]$ with constant $e - 2$](../../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/quadratic-upper-bound-for-e-x-on-the-unit-interval.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/add-one-le-exp.md)
+- [Quadratic upper bound for $e^x$ on $[0, 1]$ with constant $e - 2$](../../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/quadratic-upper-bound-for-e-x-on-the-unit-interval.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

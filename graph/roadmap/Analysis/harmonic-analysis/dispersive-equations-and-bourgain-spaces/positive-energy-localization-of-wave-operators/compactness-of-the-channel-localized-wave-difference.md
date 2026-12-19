@@ -8,20 +8,20 @@ is compact. In particular, it takes weakly null sequences to sequences convergin
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): the free group in the strong limit is $e^{-itH_0}=e^{it\Delta}$ on $L^2(\mathbb R^n)$, $n\ge1$. Its unitarity is used here; ordinary dispersive decay is not Perry’s dilation-channel estimate.
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): apply the real weak-derivative definition at order two componentwise for this complex operator domain.
-- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../operator-theory/compact-and-fredholm/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 
 - [Weakly convergent sequences are norm-bounded](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): the input sequence is norm bounded, so one integrable scalar majorant works for the sequence.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply dominated convergence to the norms in the time integral after regularization, not directly to an unbounded operator-valued integrand.
 - [Compact operators send weakly null sequences to norm null sequences](../../../operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): at any common nonreal $z$, $R_H(z)VR_{H_0}(z)=R_{H_0}(z)-R_H(z)$ is compact. At fixed time apply it to the weakly null sequence $e^{-isH_0}(H_0-zI)f(H_0)P_\pm\psi_n$; the operator acting on $\psi_n$ is bounded. This uses compactness to obtain norm convergence, not the converse.
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Compact operators as a closed star ideal](../../../operator-theory/compact-and-fredholm/calkin/compact-endomorphism-closed-star-ideal.md)
 
 ## Expansion
 

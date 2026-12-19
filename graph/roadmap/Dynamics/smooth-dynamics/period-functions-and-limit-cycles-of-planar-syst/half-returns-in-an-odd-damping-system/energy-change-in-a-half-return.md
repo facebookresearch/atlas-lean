@@ -10,14 +10,14 @@ The excursion belongs to a periodic orbit precisely when $P(h)=-h$, or equivalen
 
 - [Local flow](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/exists-mem-nhds-ioo-prod-subset-maximal.md)
 - [Inner and outer sign conditions](inner-and-outer-sign-conditions.md)
-- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 - [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Finite axis hits of a right-half-plane excursion](finite-axis-hits-of-a-right-half-plane-excursion.md)
 - [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of $(x^2+y^2)/2$ up to the first opposite-axis hit.
-- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): uniqueness prevents distinct orbits from crossing in the comparison on p. 218; the general estimate for coincident data in either time direction is §2.4, (2.43), p. 44. It is not by itself the ordering or reflection argument.
+- [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md): uniqueness prevents distinct orbits from crossing in the comparison on p. 218; the general estimate for coincident data in either time direction is §2.4, (2.43), p. 44. It is not by itself the ordering or reflection argument.
 
 ## Expansion
 
