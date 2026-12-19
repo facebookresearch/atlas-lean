@@ -27,3 +27,6 @@
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
 - [Empirical frequency of an F2 pea trait](empirical-frequency-of-an-f2-pea-trait.md)
 - [Joint genotype distribution in the dihybrid F2](joint-genotype-distribution-in-the-dihybrid-f2.md)
+- [Mouse coat-color phenotype map](mouse-coat-color-phenotype-map.md)
+- [Summer squash fruit-color phenotype map](summer-squash-fruit-color-phenotype-map.md)
+- [Shepherd's purse seed-shape phenotype map](shepherds-purse-seed-shape-phenotype-map.md)
