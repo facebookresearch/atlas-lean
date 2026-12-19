@@ -442,7 +442,7 @@ theorem exists_noise_threshold {B : Matrix (Fin n) (Fin n) ℝ} (hB : ∀ v u, v
     mul_covariance_pos hQ hB ho hW hD' hs hL (hVQ ▸ min_le_right _ _)
       (fun u hu => hσ ▸ (hnoise u hu).2.le) hc hK⟩
 
-/-- **Low-noise linear regulatory networks have no unexpected correlations.**
+/-- **Expected low-noise correlations for genes affected by a shift in root mean.**
 
 Let `B` be the weight matrix of a finite directed acyclic graph on the vertices `Fin n`, listed in a
 topological order: `B v u` is the weight of the edge `u → v`, and `B v u = 0` for `v ≤ u`. Let `o`
