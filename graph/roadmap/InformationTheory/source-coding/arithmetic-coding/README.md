@@ -9,7 +9,10 @@ Arithmetic coding of the blocks of a fixed length $n$ over a finite ordered alph
 - [The intervals of distinct blocks are disjoint subintervals of the unit interval](intervals-of-distinct-blocks-are-disjoint.md)
 - [Largest dyadic subinterval of a block](largest-dyadic-subinterval.md)
 - [Arithmetic code](arithmetic-code.md)
-- [The arithmetic code is prefix-free](arithmetic-code-is-prefix-free.md)
+- [Binary fraction of a bit list](binary-fraction-of-a-bit-list.md)
+- [The binary fraction of a bit list is its big-endian value over a power of two](binary-fraction-as-big-endian-value.md)
+- [Extending a bit list keeps its binary fraction in a dyadic interval](binary-fraction-of-an-extension.md)
+- [The arithmetic code is prefix-free](prefix-freeness-of-the-arithmetic-code.md)
 - [Length of an arithmetic codeword](length-of-an-arithmetic-codeword.md)
 
 ## Sources
