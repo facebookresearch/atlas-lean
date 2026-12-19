@@ -25,10 +25,10 @@ The extension may be $G$ itself, and the tuples may coincide.
 
 - [Separation of tuples in a flat graph](separated-tuples-in-a-flat-graph.md)
 - [Compactness theorem for first-order logic](../../../../Logic/model-theory/compactness-theorem-for-first-order-logic.md)
-- [Inverse of a partial elementary map](../../../../Logic/not-yet-classified/part-03/basic/symm.md)
-- [Tarski–Vaught elementary chain theorem](../../../../Logic/not-yet-classified/part-03/elementary-chain/to-elementary-embedding.md)
-- [Directed union of elementary relations](../../../../Logic/not-yet-classified/part-03/basic/i-union.md)
-- [Isomorphism from a total surjective elementary relation](../../../../Logic/not-yet-classified/part-03/basic/exists-equiv.md)
+- [Inverse of a partial elementary map](../../../../Logic/model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/symm.md)
+- [Tarski–Vaught elementary chain theorem](../../../../Logic/model-theory/categoricity-and-stability/elementary-chains-and-their-unions/to-elementary-embedding.md)
+- [Directed union of elementary relations](../../../../Logic/model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/i-union.md)
+- [Isomorphism from a total surjective elementary relation](../../../../Logic/model-theory/categoricity-and-stability/definable-sets-types-and-algebraic-closure-with/exists-equiv.md)
 - [Infinite Ramsey theorem](../../../../Combinatorics/ramsey-theory/structural-ramsey/infinite-ramsey-theorem.md)
 
 ## Sources
