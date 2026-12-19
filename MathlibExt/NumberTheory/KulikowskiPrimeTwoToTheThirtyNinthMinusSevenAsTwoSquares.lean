@@ -59,8 +59,9 @@ private lemma pairs (a b : ℕ) (ord : a ≤ b) :
   · rintro e; obtain ⟨rfl,rfl⟩ := Prod.mk.inj e; decide
 
 /-- **The first prime of the form two to n minus seven has a unique square pair.**
-For the prime at exponent $39$, the two nonnegative coordinates in increasing order are
-$64045$ and $738684$. The smaller exponents give no prime.
+With subtraction truncated at zero, $2^n-7$ is not prime for any natural number $0\le n<39$.
+The number $p=2^{39}-7=549755813881$ is prime. For nonnegative integers $a\le b$, $a^2+b^2=p$
+if and only if $(a,b)=(64045,738684)$, and these two coordinates are coprime.
 
 Source: K. Conrad, [*Patterns in primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/prime-patterns-1.pdf),
 §4, p. 9. Conrad reports Kulikowski’s primality verification by primitive representations;
