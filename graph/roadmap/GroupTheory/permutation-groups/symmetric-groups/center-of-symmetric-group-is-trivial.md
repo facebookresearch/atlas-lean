@@ -1,11 +1,6 @@
 # The center of the symmetric group of degree at least three is trivial
 
-Let $n \ge 3$. Then the [center](../../group-basics/group-center.md) of the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) $S_n$ of $\{1, \dots, n\}$ is trivial: the identity is the only permutation of $\{1, \dots, n\}$ that commutes with every permutation of $\{1, \dots, n\}$.
-
-## Depends on
-
-- [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Center of a group](../../group-basics/group-center.md)
+Let $n$ be a natural number with $n \ge 3$. Then the [center](../../group-basics/group-center.md) of the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) $S_n$ of $\{0, \dots, n-1\}$ is trivial: the identity is the only permutation of $\{0, \dots, n-1\}$ that commutes with every permutation of $\{0, \dots, n-1\}$.
 
 ## Sources
 
