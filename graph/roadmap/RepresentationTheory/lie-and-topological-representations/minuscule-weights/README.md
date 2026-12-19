@@ -2,6 +2,17 @@
 
 The coroot pairing defines minuscule weights. The pages below give tests for dominant weights, describe the weights of minuscule modules and their tensor products, and list the dominant minuscule weights by coset and by type.
 
+## Root systems and weights
+
+- [Finite reduced root systems](root-system.md)
+- [Dual root systems](dual-root-system.md)
+- [The dual of a root system is a root system](dual-root-system-is-a-root-system.md)
+- [Simple roots and positive roots](simple-roots.md)
+- [The weight lattice](weight-lattice.md)
+- [Fundamental weights](fundamental-weights.md)
+- [The positive roots have a unique maximum in the root order](positive-roots-have-a-unique-maximum.md)
+- [The highest root](highest-root.md)
+
 ## Recognizing a minuscule weight
 
 - [Minuscule weights](minuscule-weight.md)
