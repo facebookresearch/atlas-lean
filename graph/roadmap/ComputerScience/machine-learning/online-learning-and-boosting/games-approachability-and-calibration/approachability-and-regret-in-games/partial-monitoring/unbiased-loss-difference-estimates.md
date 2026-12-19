@@ -16,7 +16,7 @@ Such an $f$ exists exactly when the pair is globally observable. Such an $f$ wit
 - [Minimax regret in a finite partial-monitoring game](partial-monitoring-minimax-regret.md)
 - [Cells and neighbours in partial monitoring](partial-monitoring-cells-and-neighbours.md)
 - [Signal matrices and observability in partial monitoring](partial-monitoring-observability.md)
-- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/convexity-constrained-optimization-and-stability/simplex.md)
+- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md)
 - [Relative interior of the probability simplex](../../../../../../GameTheory/noncooperative-games/evolutionary-dynamics-and-revision-protocols/simplex-interior.md)
 - [Expectation under a probability mass function](../../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
 

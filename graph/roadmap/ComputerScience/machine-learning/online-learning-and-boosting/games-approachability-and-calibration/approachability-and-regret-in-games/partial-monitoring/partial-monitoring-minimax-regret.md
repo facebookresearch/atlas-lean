@@ -18,7 +18,7 @@ The expectation is over the learner’s choices and the infimum ranges over all 
 
 ## Depends on
 
-- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/convexity-constrained-optimization-and-stability/simplex.md)
+- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md)
 - [Expectation under a probability mass function](../../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect.md)
 
 ## Proof depends on

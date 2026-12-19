@@ -14,7 +14,7 @@ The rates are for $n\to\infty$ with constants allowed to depend on $G$. The clas
 - [Minimax regret in a finite partial-monitoring game](partial-monitoring-minimax-regret.md)
 - [Cells and neighbours in partial monitoring](partial-monitoring-cells-and-neighbours.md)
 - [Signal matrices and observability in partial monitoring](partial-monitoring-observability.md)
-- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/convexity-constrained-optimization-and-stability/simplex.md)
+- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md)
 
 ## Proof depends on
 

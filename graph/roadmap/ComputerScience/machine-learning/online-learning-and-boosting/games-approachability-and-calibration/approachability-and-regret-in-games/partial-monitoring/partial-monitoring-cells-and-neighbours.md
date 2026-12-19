@@ -17,7 +17,7 @@ $$
 ## Depends on
 
 - [Minimax regret in a finite partial-monitoring game](partial-monitoring-minimax-regret.md)
-- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/convexity-constrained-optimization-and-stability/simplex.md)
+- [Standard simplex](../../../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md)
 - [Affine dimension of a set](../../../../../../Geometry/discrete-geometry/part-01/platonic-solids-and-regular-polytopes/face-dim.md)
 
 ## Proof depends on
