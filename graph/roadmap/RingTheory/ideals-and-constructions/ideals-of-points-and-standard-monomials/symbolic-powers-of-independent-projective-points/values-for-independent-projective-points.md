@@ -51,7 +51,7 @@ Track the change of variables and the point-prime intersection. Identify the row
 ## Related results
 
 - [Resurgence of the point ideal of a hyperplane star configuration (#47027)](https://github.com/facebookresearch/atlas-lean/pull/47027). The $n$-fold intersections of $n+1$ general hyperplanes give the spanning point configuration here; the overlap is the ordinary resurgence.
-- [Point Ideal](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/point-ideal.md) and [Has Multiplicity At Least](../../../../AlgebraicGeometry/not-yet-classified/nagata-curve-degree-bound/has-multiplicity-at-least.md) describe the special case of $\mathbb P^2_{\mathbb C}$, including membership in $\mathfrak p_{P_i}^{\,m}$.
+- [Point Ideal](../../../../AlgebraicGeometry/varieties-and-projective-geometry/nagata-curve-degree-bound/point-ideal.md) and [Has Multiplicity At Least](../../../../AlgebraicGeometry/varieties-and-projective-geometry/nagata-curve-degree-bound/has-multiplicity-at-least.md) describe the special case of $\mathbb P^2_{\mathbb C}$, including membership in $\mathfrak p_{P_i}^{\,m}$.
 
 ## Sources
 
