@@ -17,7 +17,7 @@ public import MathlibExt.NumberTheory.ReverseMinkowski.Voronoi
 # Stable lattices
 
 This file proves the properties of stable lattices that the proof of the reverse Minkowski
-theorem of Regev and Stephens-Davidowitz uses.
+theorem of Regev and Stephens-Davidowitz (not read; unverified) uses.
 
 * `IsStable.closedBall_subset_voronoiCell`: since the nonzero vectors of a stable lattice have
   norm at least `1` (`one_le_norm_of_isStable`), its Voronoi cell contains the ball of radius

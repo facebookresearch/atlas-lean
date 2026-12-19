@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Matrix.PosDef
 /-!
 # Compactness of the set of stable lattices
 
-This file proves a quantitative form of Mahler's compactness theorem for stable lattices.
+This file proves a quantitative compactness statement for stable lattices.
 
 * `exists_basis_norm_le_of_linearIndependent`: if a lattice `L` of an `n`-dimensional space
   contains `n` linearly independent vectors of norm at most `R`, then it has a `ℤ`-basis of

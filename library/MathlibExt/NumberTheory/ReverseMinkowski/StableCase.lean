@@ -34,16 +34,15 @@ from its ingredients, among them the `ℓℓ*` theorem
 N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199 (2024);
 arXiv:1611.05979v6, Theorem 4.7 (not read; unverified).
 
-* `gaussMass_voronoiCell_ge_of_isStable`: for a stable full-rank lattice `L` of an
-  `n`-dimensional space, the Voronoi cell of `L` has Gaussian measure at least `2/3` at the
-  parameter `1 / (10 (log n + 2))`, as shown in O. Regev and N. Stephens-Davidowitz, *A reverse
-  Minkowski theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6,
-  Section 4.2, proof of Proposition 4.14 (not read; unverified). The proof here is by strong
-  induction on `n`: a stable lattice minimizing the Voronoi mass either is a local
-  minimum among determinant-one lattices, so that its Voronoi cell is in isotropic Gaussian
-  position and Bobkov's theorem and the good position bound apply, or splits along a primitive
-  sublattice of determinant one, where the two smaller Voronoi cells are handled by induction and
-  the Gaussian dilation bound.
+* `gaussMass_voronoiCell_ge_of_isStable`: for a stable full-rank lattice `L` of an `n`-dimensional
+  space, the Voronoi cell of `L` has Gaussian measure at least `2/3` at the parameter
+  `1 / (10 (log n + 2))`, as shown in O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski
+  theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6, Section 4.2, proof of Proposition
+  4.14 (not read; unverified). The proof here is by strong induction on `n`: a stable lattice
+  minimizing the Voronoi mass either is a local minimum among determinant-one lattices, so that its
+  Voronoi cell is in isotropic Gaussian position and the isotropic-position bound and the good
+  position bound apply, or splits along a primitive sublattice of determinant one, where the two
+  smaller Voronoi cells are handled by induction and the Gaussian dilation bound.
 * `latticeMass_le_three_halves`: the reverse Minkowski bound
   `ρ_{1/t}(L) ≤ 3/2`, `t = 10 (log n + 2)`, for every full-rank lattice `L` all of whose
   sublattices have determinant at least one.
