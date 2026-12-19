@@ -10,3 +10,7 @@ Classical parameterized algorithmics and structural graph parameters: $\mathrm{M
 - [Nemhauser–Trotter and crown decomposition $2k$-vertex kernel for Vertex Cover](nemhauser-trotter-and-crown-linear-kernel-vertex-cover.md)
 - [Sunflower-lemma polynomial kernel for $d$-Hitting Set](sunflower-lemma-kernel-for-d-hitting-set.md)
 - [Polynomial Excluded Grid Theorem (Chekuri–Chuzhoy and Chuzhoy–Tan)](chekuri-chuzhoy-polynomial-grid-minor-theorem.md)
+- [Strong path-of-sets system](strong-path-of-sets-system.md)
+- [Grid-minor extraction from a path-of-sets system](grid-minor-extraction-from-a-path-of-sets-system.md)
+- [Hairy path-of-sets systems from large treewidth](hairy-path-of-sets-systems-from-large-treewidth.md)
+- [Crossbar or strong path-of-sets minor](crossbar-or-strong-path-of-sets-minor.md)
