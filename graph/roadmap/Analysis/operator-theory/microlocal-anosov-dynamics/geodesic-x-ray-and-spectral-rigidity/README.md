@@ -15,6 +15,6 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Guillarmou's microlocal X-ray normal operator on Anosov manifolds](guillarmou-x-ray-normal-operator-on-anosov-manifolds.md)
 - [Marked length spectrum and the Burns–Katok rigidity conjecture](marked-length-spectrum-and-burns-katok-conjecture.md)
 - [First variation of the marked length spectrum](first-variation-of-marked-length-spectrum.md)
-- [Guillemin–Kazhdan and Croke–Sharafutdinov deformational spectral rigidity](deformational-spectral-rigidity-in-negative-curvature.md)
+- [Guillemin–Kazhdan and Croke–Sharafutdinov deformational spectral rigidity](guillemin-kazhdan-spectral-rigidity-surfaces.md)
 - [Guillarmou–Lefeuvre local marked-length-spectrum rigidity for Anosov manifolds](guillarmou-lefeuvre-local-mls-rigidity.md)
 - [Otal–Croke global marked-length-spectrum rigidity for negatively curved surfaces](otal-croke-global-mls-rigidity-surfaces.md)
