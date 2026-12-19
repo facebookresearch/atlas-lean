@@ -4,4 +4,4 @@ These pages cover bounded Fourier symbols on Euclidean square-integrable functio
 
 - [Bounded Fourier symbols give translation-invariant operators on Euclidean L²](bounded-fourier-symbols-on-euclidean-l2.md)
 - [Unitarity, square and principal-value kernel of the Hilbert transform](unitarity-and-square-of-the-hilbert-transform.md)
-- [Recovering second partial derivatives from the Laplacian by Riesz multipliers](recovering-second-partials-with-riesz-multipliers.md)
+- [Recovering second partial derivatives from the Laplacian by Riesz multipliers](mixed-weak-derivatives-as-riesz-transforms-of-the-laplacian.md)
