@@ -1,23 +1,13 @@
 # Multiclass weak learnability relative to random guessing on lists
 
-Let $H \subseteq Y^X$ and $\gamma > 0$. A hypothesis $h : X \to Y$ satisfies the **$\gamma$-BRG condition** (better than random guess) with respect to a list function $\mu : X \to Y^k$ and a distribution $D$ over $X \times Y$ if
+Let $X$ and $Y$ be measurable spaces, $H \subseteq Y^X$ a hypothesis class and $\gamma$ a real number. A learning rule $W$ takes a list function $\mu : X \to Y^k$ and a labelled sample $S \in (X \times Y)^m$ to a hypothesis $W(\mu,S) : X \to Y$, for all nonnegative integers $k,m$.
 
-$$
-\Pr_{(x,y) \sim D}[h(x) = y] \ge \Big(\frac{1}{k} + \gamma\Big) \Pr_{(x,y) \sim D}[y \in \mu(x)].
-$$
+The rule satisfies the **better-than-random-guess (BRG) condition** with margin $\gamma$ for $H$ if there is a sample size function $m_0 : (0,1) \to \mathbb N$ with the following property. For every $0 < \delta < 1$, every $H$-realizable probability measure $D$ on $X \times Y$, every $k \ge 2$ and every $\mu : X \to Y^k$, draw $m_0(\delta)$ independent examples from $D$. Under the product measure $D^{m_0(\delta)}$, the set of samples $S$ for which $W(\mu,S)$ fails the BRG inequality with margin $\gamma$ on $D$ and lists $\mu$ has outer measure at most $\delta$. See [The BRG condition for a hypothesis](brg-hypothesis.md) for the inequality.
 
-A learning rule $W$, which receives examples and a list function, satisfies the $\gamma$-BRG condition for $H$ if for every $H$-realizable $D$, every $k \ge 2$ and every list function $\mu : X \to Y^k$, given $m_0(\delta)$ i.i.d. examples from $D$ and $\mu$, it outputs with probability at least $1 - \delta$ a hypothesis satisfying this inequality. The **empirical** $\gamma$-BRG condition for a sample $S = ((x_i, y_i))_{i \le m}$ asks the same for every distribution $p$ over $[m]$, every $k \ge 2$ and every list function on the points of $S$, with $m_0$ examples drawn from $S$ according to $p$:
+Here realizability means that some $h \in H$ has $D(\{(x,y) : h(x) \ne y\}) = 0$ (see [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)). Sample sizes may be zero. If there is no realizable distribution, the requirement on samples is vacuous.
 
-$$
-\sum_{i=1}^m p_i\, \mathbf{1}[h(x_i) = y_i] \ge \Big(\frac{1}{k} + \gamma\Big) \sum_{i=1}^m p_i\, \mathbf{1}[y_i \in \mu(x_i)].
-$$
-
-The condition says that whenever the label lies in the list, $h$ beats a uniform guess from the list by the margin $\gamma$. For $Y = \{0,1\}$ and the list of both labels it is the classical weak learning condition $\Pr[h(x) = y] \ge \tfrac12 + \gamma$.
-
-## Depends on
-
-- [The realizable distribution family](../../../occam-bound-for-consistent-learners/realizable-family.md)
+See also [The empirical BRG condition](empirical-brg.md), [The empirical BRG condition with zero failure probability](empirical-brg-zero.md) and [The binary case of the BRG condition](binary-brg.md).
 
 ## Sources
 
-- N. Brukhim, A. Daniely, Y. Mansour, S. Moran, "Multiclass Boosting: Simple and Intuitive Weak Learning Criteria", NeurIPS (2023), arXiv:2307.00642, Definitions 1 and 2.
+- N. Brukhim, A. Daniely, Y. Mansour and S. Moran, [*Multiclass Boosting: Simple and Intuitive Weak Learning Criteria*](https://proceedings.neurips.cc/paper_files/paper/2023/file/050f8591be3874b52fdac4e1060eeb29-Paper-Conference.pdf), NeurIPS 2023, §1.1, Definition 1, p. 3; [arXiv:2307.00642v1](https://arxiv.org/pdf/2307.00642v1), Definition 1, p. 3. The failure bound in terms of outer measure is the convention used here for the success guarantee.
