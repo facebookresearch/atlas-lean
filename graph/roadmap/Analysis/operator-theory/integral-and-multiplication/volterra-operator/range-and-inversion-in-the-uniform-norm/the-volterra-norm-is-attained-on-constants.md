@@ -6,7 +6,7 @@ Let $V$ be integration from zero on $X=C([0,1],\mathbb R)$ with the supremum nor
 
 - [The Volterra operator](../volterra-operator.md)
 - [The domain of the Volterra operator](../volterra-space.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Proof depends on
 

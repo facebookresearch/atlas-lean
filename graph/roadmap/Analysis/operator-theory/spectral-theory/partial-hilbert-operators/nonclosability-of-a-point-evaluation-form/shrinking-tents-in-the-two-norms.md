@@ -17,7 +17,7 @@ In particular the same sequence works with a tent centered at either endpoint.
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply to $|f_n|^2$ on the unit interval: the tents are bounded by one and vanish eventually at every $x\ne c$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply to $|f_n|^2$ on the unit interval: the tents are bounded by one and vanish eventually at every $x\ne c$.
 - [Lebesgue measure of a half-open interval](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure-of-a-half-open-interval.md): the exceptional singleton has Lebesgue measure zero.
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the difference of any two tents vanishes at $c$, so its form norm equals its Hilbert norm, which is at most the sum of the individual Hilbert norms.
 
