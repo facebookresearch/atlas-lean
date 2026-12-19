@@ -163,7 +163,9 @@ private lemma code_bij {K : Type*} [Field K] (h4 : (4 : K) ≠ 0) (a b : K) :
 Let $K$ be a field of characteristic other than two and $D=-T^3+aT+b$ squarefree in $K[T]$.
 The points of $y^2=D(x)$, together with infinity, are in bijection with the reduced forms of
 discriminant $D$. Infinity has $A=1,B=0$; an affine point $(x,y)$ has $A=T-x,B=y$. In both
-cases $C$ is determined uniquely by $4AC=B^2-D$.
+cases $C$ is determined uniquely by $4AC=B^2-D$. The squarefree hypothesis is the source's
+standing assumption. It makes every form here primitive (`reduced_polynomial_form_primitive`),
+so these are exactly the source's reduced forms; the bijection itself does not use it.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
 §6.1, Theorem 6.5, p. 86. -/
@@ -177,11 +179,13 @@ public theorem cubic_discriminant_reduced_forms_equiv_points {K : Type*} [Field 
 
 
 /-- **Six reduced forms of cubic discriminant over the field with five elements.**
-Over $\mathbb F_5[T]$ there are six reduced forms of discriminant $1-T^3$. Besides the
-principal form, the pairs $(x,y)$ giving $A=T-x,B=y$ are $(0,\pm1),(1,0),(3,\pm2)$.
+Over $\mathbb F_5[T]$ there are six reduced forms of discriminant $1-T^3$, and the affine points
+$(x,y)$ of $y^2=1-x^3$ over $\mathbb F_5$ are $(0,\pm1),(1,0),(3,\pm2)$. By
+`cubic_discriminant_reduced_forms_equiv_points` (with $a=0$, $b=1$) these points correspond to
+the forms other than the principal one, with $A=T-x$, $B=y$.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
-§6.1, example on p. 86. The principal form has $C=-(1-T^3)/4$ from the discriminant equation. -/
+§6.1, example on p. 86. -/
 public theorem cubic_five_six_reduced_forms :
     letI : Fact (Nat.Prime 5) := ⟨by decide⟩
     Nat.card (ReducedPolynomialForm (K := ZMod 5) (1-X^3 : (ZMod 5)[X]))=6 ∧
