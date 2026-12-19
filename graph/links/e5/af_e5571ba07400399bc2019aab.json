@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/edge-covers/triangle-cover-numbers.md"}], "id": "af_e5571ba07400399bc2019aab", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.JoinHypergraph.triangle_coverNumbers"}}]}

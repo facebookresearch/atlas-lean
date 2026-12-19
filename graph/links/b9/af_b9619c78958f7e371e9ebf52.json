@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/edge-covers/is-least-edge-cover-number.md"}], "id": "af_b9619c78958f7e371e9ebf52", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.JoinHypergraph.isLeast_edgeCoverNumber"}}]}

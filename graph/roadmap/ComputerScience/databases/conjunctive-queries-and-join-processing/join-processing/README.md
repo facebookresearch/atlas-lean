@@ -62,6 +62,7 @@
 - [Multiplicities of block nested-loop join, for every partition into blocks](count-block-nested-loop-join-of-is-over.md)
 - [Multiplicities of sort-merge join on the common attributes](count-sort-merge-join-of-is-over.md)
 - [Multiplicities of hash join on the common attributes](count-hash-join-of-is-over.md)
+- [Edge covers of full joins](edge-covers/README.md)
 - [Hypergraph Vertices](hypergraph-vertices.md)
 - [Hypergraph Edges](hypergraph-edges.md)
 - [Is Fractional Vertex Cover](is-fractional-vertex-cover.md)
