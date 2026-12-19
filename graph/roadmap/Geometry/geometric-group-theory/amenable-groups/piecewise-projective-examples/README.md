@@ -25,3 +25,4 @@ These articles study the groups of piecewise projective homeomorphisms introduce
 - [Stabilizer of infinity in a group of homeomorphisms](infinity-stabilizer.md)
 - [Monod's groups as a bundle](monod-groups.md)
 - [The ambient group of Monod's groups](ambient-h.md)
+- [Depth expansion of a localized Lodha-Moore generator](lodha-moore-localized-generator-depth-expansion.md)
