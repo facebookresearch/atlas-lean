@@ -26,3 +26,6 @@ Locales and frames. A *frame* is a complete lattice in which finite meets distri
 - [Finite topological spaces](finite-topological-spaces/README.md)
 - [Topological Kőnig lemma](topological-k-nig-lemma/README.md)
 - [Filtered closed-embedding colimits](is-closed-embedding-of-filtered-of-is-cl.md)
+- [Category of frames](category-of-frames/README.md)
+- [Nuclei on meet-semilattices](nuclei-on-meet-semilattices/README.md)
+- [Sublocales of a frame](sublocales-of-a-frame/README.md)
