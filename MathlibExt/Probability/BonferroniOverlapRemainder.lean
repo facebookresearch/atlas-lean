@@ -49,7 +49,7 @@ private theorem layer_eq (w : Ω → ℝ) (H : Ω → Finset I) (j : ℕ) :
 /-- **Inclusion–exclusion sum stopped after a prescribed layer.**
 On a finite weighted outcome space with finite event indices, $H(x)$ lists the events true at
 $x$. Start with singleton-event masses and alternate signs through intersections of $k$ events.
-For $k=0$ the sum is empty; layers beyond the number of events contribute zero.
+For $k=0$ the sum is empty.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
@@ -77,7 +77,7 @@ private theorem partial_point (h k : ℕ) :
 For finite outcomes with real weights and finitely many indexed events, let $h(x)$ count how
 many events contain $x$. Union mass minus the alternating sum through layer $k$ equals $(-1)^k$
 times the sum over $h(x)>0$ of $w(x)\binom{h(x)-1}{k}$. The lower index $k$ is any natural
-number; the coefficient is zero when $k\ge h(x)$. In the formula natural subtraction denotes
+number. In the formula natural subtraction denotes
 $\max(h(x)-1,0)$. No normalization or independence is needed, even for repeated events.
 
 Source: Sanjeev Arora and Boaz Barak,
