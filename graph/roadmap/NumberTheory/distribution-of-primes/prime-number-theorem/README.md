@@ -17,4 +17,4 @@ PNT and its proofs, Chebyshev theta and psi, explicit bounds for π(x) and the n
 - [Prime Log Partial Summation](sum-log-div-prime-eq-theta-div-add-integ.md)
 
 - [An upper bound for primes in an interval](an-upper-bound-for-primes-in-an-interval/README.md)
-- [The convergence threshold for prime power sums](the-convergence-threshold-for-prime-power-sums/README.md)
+- [The convergence threshold for real powers of primes](the-convergence-threshold-for-real-powers-of-pri/README.md)
