@@ -19,10 +19,12 @@ and the integral is absolutely convergent. At a real resolvent point a value at 
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): apply Cauchy–Schwarz to the two real solutions divided by $(1+|\lambda|)^{1/2}$ in $L^2(d\mu)$.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): on a bounded energy band the regular-left solution depends continuously on position and energy, and the measure is locally finite. For the remaining tail, use the local uniform moment control with $1/2<\gamma<1$: outside $|\lambda|\le R$ the extra power from the denominator tends uniformly to zero. This supplies continuity of the integral, without treating a pointwise bound on each separate moment as a common majorant.
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md): in the scalar spectral representation the resolvent multiplier is the reciprocal of energy minus the resolvent parameter. The inverse transform initially gives equality as a spatial equivalence class; continuity of both sides then fixes it at every interior point.
+- [Scalar spectral transform of a Green kernel row](scalar-spectral-transform-of-a-green-kernel-row.md)
 
 ## Expansion
 
-Attach the inverse row-transform identity from Lemma 9.15 and (9.47), pp. 234, 236, and the locally uniform weighted estimates used in the continuity step of Lemma 9.22, p. 241; pointwise moment finiteness alone is not local uniformity.
+
+The Green-row transform and its inverse identify the limit of the spectral cutoffs in $L^2$ for each fixed interior $x$. The remaining step is to record the locally uniform form of the weighted estimate (9.84) used in the proof of Lemma 9.22, p. 241, and use it to justify uniform tail control on compact spatial intervals. This gives the continuity needed to upgrade the $L^2$ identity to a pointwise identity.
 
 ## Sources
 
