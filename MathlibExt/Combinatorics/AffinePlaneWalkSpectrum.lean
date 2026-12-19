@@ -17,9 +17,12 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.8, pp. 124–125. The problem asks for regularity and the spectral upper bound and
-suggests squaring the graph. The exact norm, witness and explicit sufficient field-size threshold
-are proved here. No infinite family runtime is asserted.
--/
+suggests squaring the graph. O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag
+graph product, and new constant-degree expanders*, Ann. of Math. 155 (2002), §5.1, Lemma 5.1 and its
+proof, p. 178 (not read; unverified), for the line intersections, the two-step counts and the exact
+norm, and Proposition 5.2 (not read; unverified) for the zig-zag tower. The explicit crossing point,
+the energy identity and its equality case, the witness vector, the closed-form bound and the field
+size threshold are derived here. No infinite family runtime is asserted. -/
 
 open Finset Matrix Real
 
@@ -59,8 +62,11 @@ vertices with the same first coordinate have none. Otherwise the common point ha
 coordinate $(d-b)/(c-a)$ and lies on the first vertex's line.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(1), pp. 124–125, defines adjacency by point-line incidence and hints to
-consider the square. These sets and the crossing point are derived here. -/
+§4.5, Problem 4.8(1), pp. 124–125, defines adjacency by point-line incidence and hints to consider
+the square. O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and
+new constant-degree expanders*, Ann. of Math. 155 (2002), §5.1, proof of Lemma 5.1, p. 178 (not
+read; unverified), gives the intersection sizes. Only the explicit crossing point is derived here.
+-/
 public theorem common_neighbors (a b c d : F) :
     let N (v : F × F) := univ.image fun i ↦ ((plane F).rot (v, i)).1
     let t := (d - b) / (c - a)
@@ -88,12 +94,13 @@ public theorem common_neighbors (a b c d : F) :
 /-- **Counts of two-step walks.**
 Here $F$ is a finite field. For $q=|F|$ there are $q$ labeled walks of length two from $(a,b)$ to
 itself, none to a different vertex with first coordinate $a$, and exactly one to each vertex with
-first coordinate $c≠a$. The count is equivalently the number of common neighbors, because
-adjacency is symmetric and every nonzero multiplicity is one.
+first coordinate $c≠a$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(1), pp. 124–125, suggests squaring the walk to prove the bound. The
-entry-by-entry multiplicities are computed here. -/
+§4.5, Problem 4.8(1), pp. 124–125, suggests squaring the walk to prove the bound. O. Reingold,
+S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new constant-degree
+expanders*, Ann. of Math. 155 (2002), §5.1, proof of Lemma 5.1, p. 178 (not read; unverified),
+computes these entries. -/
 public theorem two_step (a b c d : F) : (plane F).square.adjMatrix (a, b) (c, d) =
     if a = c then (if b = d then Fintype.card F else 0) else 1 := by
   rw [RotationMap.adjMatrix_square, Matrix.mul_apply, Fintype.sum_prod_type]
@@ -185,18 +192,20 @@ public theorem spectral (F : Type*) [Field F] [Fintype F] [DecidableEq F] :
   linarith [sum_nonneg (s := univ) fun a _ ↦ sq_nonneg (∑ b, x (a, b))]
 
 /-- **Sharp norm on the mean-zero subspace.** For every finite field of size $q$, the
-absolute normalized walk norm is exactly $1/\sqrt q$. A signed pair of intercepts within
-one slope fiber has nonzero energy and attains the bound. This need not be an eigenvector.
+absolute normalized walk norm is exactly $1/\sqrt q$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(1), pp. 124–125, asks for an upper bound. Equality for the least walk bound is
-obtained here from a specific real vector. -/
+§4.5, Problem 4.8(1), pp. 124–125, asks for an upper bound. O. Reingold, S. Vadhan and A. Wigderson,
+*Entropy waves, the zig-zag graph product, and new constant-degree expanders*, Ann. of Math. 155
+(2002), §5.1, Lemma 5.1 and its proof, p. 178 (not read; unverified), gives the exact value. -/
 public theorem exact_norm (F : Type*) [Field F] [Fintype F] :
     (plane F).walkLambda = 1 / √(Fintype.card F) := by
   classical
   let G := plane F
   have hw := (G.isWalkBound_iff_isNDLambdaGraph _).mpr (spectral F)
   apply le_antisymm (G.walkLambda_le_of_bound hw)
+  -- A signed pair of intercepts in one slope fiber has nonzero norm and attains the bound;
+  -- it need not be an eigenvector.
   let x (v : F × F) : ℝ := (if v = (0, 0) then 1 else 0) - (if v = (0, 1) then 1 else 0)
   have fiber (a : F) : ∑ b, x (a, b) = 0 := by
     simp [x, Prod.mk.injEq, ite_and, sum_sub_distrib, sum_ite_irrel]
@@ -222,8 +231,11 @@ line-neighbor graph over $F$. At each round zig-zag the current graph with the o
 unsquared graph. The labels are pairs in $F^2$ at every depth, including round zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(2), p. 125, asks for appropriate graph operations to obtain a base graph. This
-particular sequence of square and zig-zag operations is chosen here. -/
+§4.5, Problem 4.8(2), p. 125, asks for appropriate graph operations to obtain a base graph.
+O. Reingold, S. Vadhan and A. Wigderson, *Entropy waves, the zig-zag graph product, and new
+constant-degree expanders*, Ann. of Math. 155 (2002), §5.1 and Proposition 5.2, pp. 177–178 (not
+read; unverified), build the same zig-zag tower, except that its first step tensors the graph with
+itself where this one squares it. -/
 @[expose] public def levels (F : Type*) [Field F] :
     (s : ℕ) → RotationMap (RotationMap.ZigZagFamilyVertex (F × F) s) (F × F)
   | 0 => (plane F).square
@@ -231,12 +243,12 @@ particular sequence of square and zig-zag operations is chosen here. -/
 
 /-- **Parameters after each growth round.**
 Here $F$ is a finite field. For $q=|F|$ and $u=1/\sqrt q$, round $s≥0$ has $(q^2)^{s+1}$
-vertices, $q^2$ labels and absolute normalized norm at most $u^2+s(u+u^2)$. The last estimate
-need not be useful for arbitrarily large $s$.
+vertices, $q^2$ labels and absolute normalized norm at most $u^2+s(u+u^2)$. For large $s$ the
+bound exceeds 1.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.8(2), p. 125, asks for a suitable finite base. Here the per-round bound uses the
-rotation-map squaring and zig-zag estimates. -/
+§4.5, Problem 4.8(2), p. 125, asks for a suitable finite base. The closed-form bound is derived
+here from the rotation-map squaring and zig-zag estimates. -/
 public theorem parameters (F : Type*) [Field F] [Fintype F] [DecidableEq F] (s : ℕ) :
     let q := Fintype.card F
     let u := 1 / √q
