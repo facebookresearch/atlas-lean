@@ -865,7 +865,9 @@ private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0
     have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
     simp [this]
 
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
+/-- A successfully decoded list is a concatenation of frames whose payloads decode to the
+corresponding list entries, in order. -/
+public theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
@@ -1146,7 +1148,9 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
-private theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
+/-- A list of pairs of naturals with at most `a` bits per component takes at most `6 * a + 3`
+bits per entry, including framing. -/
+public theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
     (h : ∀ q ∈ Q, q.1.size ≤ a ∧ q.2.size ≤ a) :
     (bitEncode Q).length ≤ Q.length * (6 * a + 3) := by
   induction Q with
