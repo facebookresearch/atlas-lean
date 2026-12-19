@@ -159,6 +159,22 @@ namespace MathlibExt.Geometry.SteinerRatioWanted
 open MathlibExt.Geometry.SteinerRatio
 open SimpleGraph (mem_edgeFinset starGraph isTree_starGraph starGraph_adj)
 
+/-- **Steiner ratio of order $n$ in the Euclidean plane.** Fix an integer $n \ge 2$. For a finite
+set $M$ of at least two points in the Euclidean plane, let $s(M)$ be its Steiner minimal tree
+length (`steinerLength`) and $m(M)$ its minimum spanning tree length (`mstLength`). The Steiner
+ratio of order $n$ is $\mathrm{sr}_n = \inf \{ s(M)/m(M) : M \subseteq \mathbb{R}^2,\
+2 \le |M| \le n \}$.
+
+The bound $n \ge 2$ ensures that the family is nonempty, although `sInf` itself does not
+require a proof of nonemptiness.
+
+Source: A. O. Ivanov and A. A. Tuzhilin, *Optimal Networks*, §4.1, pp. 17–18 (the ratio of
+degree $n$ for a metric space, specialised to the Euclidean plane). -/
+noncomputable def steinerRatioOrder_wanted (n : ℕ) (_hn : 2 ≤ n) :
+    { r : ℝ // r = sInf { q | ∃ M : Finset Plane, 2 ≤ M.card ∧ M.card ≤ n ∧
+      q = steinerLength M / mstLength M } } :=
+  ⟨_, rfl⟩
+
 private noncomputable def planePoint (x y : ℝ) : Plane := WithLp.toLp 2 ![x, y]
 
 private theorem dist_planePoint (x y u v : ℝ) :

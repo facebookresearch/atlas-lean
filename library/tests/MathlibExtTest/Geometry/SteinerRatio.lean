@@ -34,6 +34,32 @@ example {V : Finset Plane} (hV : V.Nonempty) :
 example {V : Finset Plane} (hV : V.Nonempty) : 0 ≤ steinerLength V :=
   steinerLength_nonneg hV
 
+open MathlibExt.Geometry.SteinerRatioWanted (steinerRatioOrder_wanted)
+
+-- At the smallest admissible order the family consists exactly of two-point sets.
+example : (steinerRatioOrder_wanted 2 le_rfl).val =
+    sInf { q | ∃ M : Finset Plane, M.card = 2 ∧ q = steinerLength M / mstLength M } := by
+  rw [(steinerRatioOrder_wanted 2 le_rfl).property]
+  congr 1
+  ext q
+  constructor
+  · rintro ⟨M, hlo, hhi, hq⟩
+    exact ⟨M, le_antisymm hhi hlo, hq⟩
+  · rintro ⟨M, hM, hq⟩
+    exact ⟨M, hM.ge, hM.le, hq⟩
+
+-- A pair witnesses nonemptiness at every admissible order.
+example (n : ℕ) (hn : 2 ≤ n) : 0 ≤ (steinerRatioOrder_wanted n hn).val := by
+  classical
+  rw [(steinerRatioOrder_wanted n hn).property]
+  apply le_csInf
+  · obtain ⟨x, y, hxy⟩ := exists_pair_ne Plane
+    exact ⟨_, {x, y}, (Finset.card_pair hxy).ge, (Finset.card_pair hxy).le.trans hn, rfl⟩
+  · rintro _ ⟨M, hM, -, rfl⟩
+    have hne : M.Nonempty := Finset.card_pos.mp (by omega)
+    have hs := steinerLength_nonneg hne
+    exact div_nonneg hs (hs.trans (steinerLength_le_mstLength hne))
+
 -- The proved upper bound remains available under its original qualified name.
 example : steinerRatioConstant ≤ Real.sqrt 3 / 2 :=
   MathlibExt.Geometry.SteinerRatioWanted.gilbertPollakUpperBound_wanted
