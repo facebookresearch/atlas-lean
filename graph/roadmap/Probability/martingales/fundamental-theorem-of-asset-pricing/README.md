@@ -16,7 +16,14 @@ The theorem turns an economic condition, no riskless profit, into a probabilisti
 - [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-of-bounded-claims.md)
 - [Kreps–Yan separation in $L^\infty$](kreps-yan-separation.md)
 - [Lower-bounded gains from a local martingale (Ansel–Stricker)](ansel-stricker-lower-bounded-gains.md)
-- [The Delbaen–Schachermayer fundamental theorem of asset pricing](delbaen-schachermayer-ftap.md)
+- [The Émery topology on semimartingales](emery-topology-on-semimartingales.md)
+- [Stochastic integration of bounded predictable processes](bounded-predictable-stochastic-integral.md)
+- [Integrability of a predictable process against a semimartingale](semimartingale-integrable-predictable-process.md)
+- [Integrability of a predictable vector process against semimartingales](vector-semimartingale-integrability.md)
+- [Scalar characterization of vector semimartingale integrability](scalar-characterization-of-vector-integrability.md)
+- [Vector stochastic integral against semimartingales](vector-stochastic-integral.md)
+- [Coordinatewise integrability implies vector integrability](coordinatewise-integrability-implies-vector-integrability.md)
+- [The Delbaen–Schachermayer FTAP for locally bounded semimartingales](locally-bounded-semimartingale-ftap.md)
 
 ## Sources
 
