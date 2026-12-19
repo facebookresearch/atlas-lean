@@ -97,9 +97,25 @@ whose mathematics the PR adds or changes:
   first written after listing and the same person (agents under their account
   included) has no earlier GitHub-dated record crediting that work before
   listing (PR, review or merge); maintainers apply this in review.
-- Omit a new planned page until its statement is settled. Unchanged clauses
+- Omit a new planned page until its statement is settled, unless it is an
+  [own result](#own-results-with-no-lean). Unchanged clauses
   stay, as does what a PR needs to hold back or unlink a declaration.
   Do not hold up an unchanged clause or the restatement a hold or unlink needs.
   Reviewers may open a page-problem issue for unsettled clauses; status updates
   to approved PRs go in follow-ups without blocking. Folder pages are exempt;
   card folder pages follow [Cards](../graph/cards.md).
+
+## Own results with no Lean
+
+A planned page may also state a result its author derives here, which no
+source settles and no Lean proves yet:
+
+- The page stays planned and marked `not_ready`
+  ([Nodes still to expand](../graph/rules.md#nodes-still-to-expand)).
+- Its citation credits each source only for the definitions or conventions it
+  supplies, and says the main result is derived here.
+- The PR description carries the proof, and review checks it as part of its
+  verdict. A proof review cannot verify leaves the PR held or closed, never
+  merged.
+- The famous-problem screen and the judgement of significance still apply.
+- A later formalisation links the page as usual.
