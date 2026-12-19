@@ -12,7 +12,7 @@ $$
 ## Depends on
 
 - [Euclidean space $\mathbb{R}^n$](../e.md)
-- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/coordinate-cube.md)
+- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/cube-coverings/coordinate-cube.md)
 - [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak gradient on a set](../../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/is-weak-gradient-on.md)

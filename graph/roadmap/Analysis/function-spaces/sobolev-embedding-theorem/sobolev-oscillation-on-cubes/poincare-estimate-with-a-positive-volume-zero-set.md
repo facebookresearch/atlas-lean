@@ -16,7 +16,7 @@ Thus the same estimate without the bracket holds with a constant depending on $n
 
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../mem-sobolev-wk.md)
 - [Weak gradient on a set](../../../../Biology/cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/is-weak-gradient-on.md)
-- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/coordinate-cube.md)
+- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/cube-coverings/coordinate-cube.md)
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Spatial mean](../../sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 
