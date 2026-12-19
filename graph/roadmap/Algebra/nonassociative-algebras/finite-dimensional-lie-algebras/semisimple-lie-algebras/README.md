@@ -6,6 +6,7 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
 - [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
+- [The orthogonal complement of an ideal for an invariant form is an ideal](orthogonal-complement-of-an-ideal.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
 - [Decomposition of a semisimple Lie algebra into its minimal ideals](minimal-ideals-of-a-semisimple-lie-algebra.md)
