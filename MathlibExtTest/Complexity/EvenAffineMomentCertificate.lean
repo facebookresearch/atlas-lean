@@ -14,5 +14,6 @@ import Mathlib.Tactic.NormNum
 open MathlibExt.Complexity Finset
 open scoped BigOperators
 
-example (X : Bool → ℝ) := even_affine_moment_certificate (fun _ : Bool => (1/2:ℝ)) X
-  (by intro; norm_num) (by norm_num [Fintype.sum_bool]) 3 (by decide)
+example {Ω : Type*} [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω)
+    [MeasureTheory.IsProbabilityMeasure μ] (X : Ω → ℝ) (hX : MeasureTheory.MemLp X (2 * 3 : ℕ) μ) :=
+  even_affine_moment_certificate μ X 3 (by decide) hX
