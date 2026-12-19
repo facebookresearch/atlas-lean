@@ -4,7 +4,7 @@ Let $N$ be a positive integer and $\chi$ a complex Dirichlet character modulo $N
 
 ## Idea
 
-An Euler product is useful in the open half-plane of absolute convergence, but does not by itself give the boundary line. Keeping the case $\Re(s)=1$ is the strength of this statement.
+An Euler product is useful in the open half-plane of absolute convergence, but does not by itself give the boundary line. Write $s=1+iy$ and let $\chi_0$ be the principal character. For $x>0$ the product $L(1+x,\chi_0)^3 L(1+x+iy,\chi)^4 L(1+x+2iy,\chi^2)$ has modulus at least one. If $y\ne0$ or $\chi^2\ne\chi_0$, a zero at $s$ would make the product tend to zero as $x$ decreases to zero. A nonprincipal quadratic character at $s=1$ is handled separately using positivity of the coefficients of $\zeta(s)L(s,\chi)$.
 
 ## Statements
 
