@@ -10,10 +10,12 @@ At a point $p$ of the smooth boundary of an open set $U\subseteq\mathbb C^n$, an
 ## Proof depends on
 
 - [Leibniz rule for Wirtinger derivatives](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): apply the product rule to the local multiple of the defining function when restricting its mixed Hessian to the common complex tangent.
+- [Same-side defining functions differ by a positive smooth factor](same-side-defining-functions-positive-factor.md)
 
 ## Expansion
 
-Attach a proof of the same-side invariance stated in Proposition 2.3.6; its proof is posed as an exercise in Exercise 2.3.8, p. 68.
+
+The positive-factor lemma gives the local identity $\widetilde r=gr$ with $g>0$ for two defining functions negative on the same side. To complete the proof of Proposition 2.3.6 as requested in Exercise 2.3.8 (p. 68), identify the common complex tangent, use the Wirtinger product rule to compare the restricted Hessians there, and deduce that the positive rescaling preserves inertia.
 
 ## Sources
 
