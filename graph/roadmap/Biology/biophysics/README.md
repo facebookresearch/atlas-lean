@@ -1,6 +1,6 @@
 # Biophysics
 
-Physical models of biological molecules and membranes: statistics of polymer chains (freely jointed and worm-like chains), electrostatics of charged membranes in electrolytes (Poisson–Boltzmann) and bending energies and shapes of lipid vesicles (Helfrich).
+Physical models of biological molecules and membranes: statistics of polymer chains (freely jointed and worm-like chains), electrostatics of charged membranes in electrolytes (Poisson–Boltzmann), bending energies and shapes of lipid vesicles (Helfrich), geometrically frustrated self-assembly, and protein aggregation kinetics.
 
 - [Polymer chain models](polymer-chain-models/README.md)
 - [Membrane electrostatics and mechanics](membrane-electrostatics-and-mechanics/README.md)
@@ -12,3 +12,5 @@ Physical models of biological molecules and membranes: statistics of polymer cha
 - [Brownian ratchets and molecular motors](brownian-ratchets-and-molecular-motors/README.md)
 - [Active soft matter and nematodynamics](active-soft-matter/README.md)
 - [Cardiac and muscular tissue continuum mechanobiology](cardiac-and-muscular-mechanobiology/README.md)
+- [Geometrically frustrated self-assembly](geometrically-frustrated-self-assembly/README.md)
+- [Protein aggregation and nucleation–elongation kinetics](protein-aggregation-kinetics/README.md)
