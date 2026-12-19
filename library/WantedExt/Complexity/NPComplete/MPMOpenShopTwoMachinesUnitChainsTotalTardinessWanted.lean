@@ -67,7 +67,7 @@ job. The schedule predicate is `IsMPMOpenShopPrecedenceSchedule` of
 operations, as in that module. Natural subtraction `C_j - d_j` is `max(0, C_j - d_j)`. With unit
 operations and integer data, integer start times lose no generality.
 
-The classical open shop `O2|p_ij=1;chains|ΣT_i` (`O2UnitChainsTotalTardinessWanted`) is the
+The classical open shop `O2|p_ij=1;chains|ΣT_i` (`O2UnitChainsTotalTardinessDefs`) is the
 special case `r = 2`, `μ_1 = {M_1}`, `μ_2 = {M_2}`. Brucker and Knust list both problems as
 minimal NP-hard in the strong sense, crediting Timkovsky (2003), whose full text was not
 available. The case `r = 1`, `μ_1 = {M_1}` is the single-machine problem `1|chains, p_j = 1|ΣT_j`
