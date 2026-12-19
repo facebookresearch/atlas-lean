@@ -24,7 +24,6 @@ doi:10.1007/3-540-08342-1_20.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultipleChoiceMatchingBipartiteDefs
 
@@ -57,9 +56,10 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the remaining half of NP-completeness described in `WantedExt/README.md`:
+membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.MultipleChoiceMatchingBipartiteHardness`.
 -/
 
 /-- **MULTIPLE CHOICE MATCHING belongs to NP for bipartite graphs, classes of at most 2 edges and
@@ -67,14 +67,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 -/
 public theorem_wanted multipleChoiceMatchingBipartite_mem_NP :
     multipleChoiceMatchingBipartiteDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MULTIPLE CHOICE MATCHING for bipartite graphs, classes of at most 2 edges and
-`K = |V|/2`.** The reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT55], comment; Itai, Rodeh and
-Tanimoto (1978); Itai and Rodeh (1977). -/
-public theorem_wanted satDec_polyManyOneRed_multipleChoiceMatchingBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec multipleChoiceMatchingBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceMatchingBipartite
