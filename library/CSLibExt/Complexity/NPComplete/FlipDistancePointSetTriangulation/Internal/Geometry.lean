@@ -111,10 +111,6 @@ theorem generalPosition_of_wellFormed {i : FlipDistancePointSetTriangulationInst
 noncomputable def Orient {n : ℕ} (pts : Fin n → ℝ × ℝ) (a b c : Fin n) : ℝ :=
   cross (pts b - pts a) (pts c - pts a)
 
-theorem orient_self_left {n : ℕ} (pts : Fin n → ℝ × ℝ) (a b : Fin n) :
-    Orient pts a a b = 0 := by
-  simp [Orient, cross]
-
 theorem orient_self_right {n : ℕ} (pts : Fin n → ℝ × ℝ) (a b : Fin n) :
     Orient pts a b a = 0 := by
   simp [Orient, cross]
@@ -418,17 +414,6 @@ theorem isTriangulation_iff {i : FlipDistancePointSetTriangulationInstance}
     have hT'nc := (segmentsMeetAtEndpoints_iff_not_crosses hgp T').mp hT'
     obtain ⟨x, y, hxy, hcr⟩ := hmax u v (T'.ne_of_adj huv) hna
     exact hT'nc u v x y huv (hle hxy) hcr
-
--- Every convex hull edge (all points on one closed side) belongs to every triangulation.
-theorem adj_of_all_orient_nonneg {i : FlipDistancePointSetTriangulationInstance}
-    (hgp : GeneralPosition (point (pointSet i))) {T : SimpleGraph (Fin i.1)}
-    (hT : IsTriangulation i T) {u v : Fin i.1} (huv : u ≠ v)
-    (hall : ∀ w : Fin i.1, 0 ≤ Orient (point (pointSet i)) u v w) : T.Adj u v := by
-  by_contra hna
-  obtain ⟨x, y, _, hcr⟩ := ((isTriangulation_iff hgp T).mp hT).2 u v huv hna
-  rcases hcr.2 with ⟨_, hy⟩ | ⟨hx, _⟩
-  · linarith [hall y]
-  · linarith [hall x]
 
 /-! ### Barycentric coordinates and boundary exit -/
 
@@ -1852,15 +1837,6 @@ theorem exists_emptyTri_left {i : FlipDistancePointSetTriangulationInstance}
     · exact hhit b a hab.symm (Or.inl ⟨rfl, rfl⟩) hzba
     · exact hhit a c hac (Or.inr ⟨rfl, rfl⟩) hzac
   exact ⟨c, hco, hab, hbc, hac.symm, hempty⟩
-
--- Existence and uniqueness of the empty triangle on a populated side of a triangulation edge.
-theorem exists_unique_emptyTri_left {i : FlipDistancePointSetTriangulationInstance}
-    (hgp : GeneralPosition (point (pointSet i))) {T : SimpleGraph (Fin i.1)}
-    (hT : IsTriangulation i T) {a b : Fin i.1} (hab : T.Adj a b)
-    (hpop : ∃ p : Fin i.1, 0 < Orient (point (pointSet i)) a b p) :
-    ∃! c : Fin i.1, EmptyTri (point (pointSet i)) T a b c := by
-  obtain ⟨c, hc⟩ := exists_emptyTri_left hgp hT hab hpop
-  exact ⟨c, hc, fun c' hc' => hc'.unique_left hgp hT.prop hc⟩
 
 -- For `n ≥ 3`, every edge of a triangulation belongs to at least one empty triangle.
 theorem exists_emptyTri_of_adj {i : FlipDistancePointSetTriangulationInstance}
