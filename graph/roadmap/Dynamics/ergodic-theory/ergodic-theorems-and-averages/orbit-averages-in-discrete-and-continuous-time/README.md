@@ -6,3 +6,4 @@ A long record of one observable can be averaged by counting iterates or by integ
 - [Observation windows for a measurable flow](observation-windows-for-a-flow.md)
 - [Reversing time and telescoping differences](reversing-time-and-telescoping-differences.md)
 - [Visit-frequency tests of ergodicity](visit-frequency-tests-of-ergodicity/README.md)
+- [Finite-measure norm convergence of flow averages](finite-measure-norm-convergence-of-flow-averages.md)
