@@ -29,11 +29,13 @@ A $K$-vector-space basis of $I_t^{(k)}$ consists of the standard bitableaux $\Si
 - [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md)
 
 Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5), and induction on minor size after inverting the corner entry (Lemma 1.9). These inputs identify the span of the indicated standard products with the contracted power.
+- [Multiplying a standard bitableau by the corner entry](multiplying-by-the-corner-entry.md)
+- [The corner entry is a non-zero-divisor modulo the weighted sum of determinantal products](corner-entry-non-zero-divisor.md)
 
 ## Expansion
 
-- Prove that $X_{mn}$ is a non-zero-divisor modulo $\sum_\sigma I^\sigma$ (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
-- Prove that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing their $\gamma_t$-values (stated without proof in Bruns and Conca, 2003, proof of Proposition 2.2).
+
+The corner-entry lemmas establish weight preservation on standard bitableaux and injectivity modulo the weighted sum of determinantal products. To complete the proof, use the total-degree case $t=1$ as the base case, spell out how inverting $X_{mn}$ reduces the ideal comparison to size $t-1$ when $t>1$, and then contract the two localized ideals back to $R$.
 
 ## Related results
 
