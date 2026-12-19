@@ -16,10 +16,11 @@ The labels and indexing are local in the parameter.
 
 - [A vertical zero count on one disc for all nearby parameters](constant-count-on-a-small-cylinder.md): use translated, disjoint discs about the distinct zeros at the base parameter and intersect the finitely many parameter neighborhoods; each disc retains its positive count with multiplicity.
 - [A geometrically unique zero varies holomorphically](geometrically-unique-zero.md): once one distinct zero has been isolated in each small disc, the unique-zero result yields each local holomorphic label.
+- [One distinct zero per isolating disc at constant geometric count](one-distinct-zero-per-isolating-disc.md)
 
 ## Expansion
 
-Attach a proof of the local factorization in Proposition 6.3.2; its proof is posed as an exercise in Exercise 6.3.2, p. 177, which points to Exercise 6.3.1 and the unique-zero Proposition 6.3.1.
+The isolating-disc lemma shows that each disc contains exactly one distinct zero and that these discs exhaust all nearby slice zeros. To finish the proof of Proposition 6.3.2 (Exercise 6.3.2, p. 177), obtain the holomorphic labels from Proposition 6.3.1, use the fixed disc counts as their multiplicities, and show that the quotient by the resulting factors extends across the zero graphs to a nowhere-zero holomorphic function on all of $V'\times D$.
 
 ## Sources
 
