@@ -8,6 +8,7 @@ The proof applies the method to $y' = 0$, $y(0) = 0$, whose solution is $y \equi
 
 - [Convergence of a linear multistep method](convergence-of-a-linear-multistep-method.md)
 - [Zero-stability](zero-stability.md)
+- [Linear multistep method](linear-multistep-method.md)
 
 ## Proof depends on
 
