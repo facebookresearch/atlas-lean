@@ -18,7 +18,7 @@ One can equivalently ask for $u$ to be the imaginary part of a local holomorphic
 - [Harmonicity of the real and imaginary parts of a holomorphic function](../../../potential-theory/harmonic-functions-in-the-plane/harmonicity-of-real-and-imaginary-parts.md): restrict a local holomorphic representative to a complex line. Its real and imaginary parts are harmonic there.
 - [Harmonic functions are smooth](../../../potential-theory/regularity-of-harmonic-functions/harmonic-functions-are-smooth.md): in the converse direction, adding the Laplace equations from the coordinate lines gives the real Laplace equation. Hence the initially twice differentiable function is smooth.
 - [Symmetry of the Hessian](../../../real-functions/multivariable-calculus/hessian-matrix/hessian-matrix-symmetric.md): write $Jv=iv$ and $B=D^2u$. Harmonicity on every line gives $B(v,v)+B(Jv,Jv)=0$. Polarizing this identity and using symmetry gives $B(v,Jw)=B(w,Jv)$, so the real one-form $-du\circ J$ is closed.
-- [Local primitives of closed forms](../../../../Geometry/differential-geometry/differentiable-manifolds/local-primitives-of-closed-forms.md): take a local primitive $v$ of $-du\circ J$. Then $d(u+iv)$ is complex-linear, so $u+iv$ is the desired holomorphic representative. Multiplication by $i$ exchanges a real part with an imaginary part.
+- [Local primitives of closed forms](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/local-primitives-of-closed-forms.md): take a local primitive $h$ of $-du\circ J$. Then $d(u+ih)$ is complex-linear, so $u+ih$ is the desired holomorphic representative. Multiplication by $i$ exchanges a real part with an imaginary part.
 
 ## Related topics
 
