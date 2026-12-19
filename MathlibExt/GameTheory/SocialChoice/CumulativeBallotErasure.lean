@@ -19,10 +19,9 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.CumulativeBallotErasure
 open Finset
 
-/-- **Surviving support of the weaker of two targets.** All voters have the same
-whole-token allowance $L$; a ballot splits it by giving $x_i$ to the first target
-and the rest to the second. An arbitrary set $E$ of entire ballots is then lost.
-The smaller of the two remaining scores measures what the slate can guarantee.
+/-- **Surviving support of the weaker of two targets.** For integers $L$ and $x_i$
+and a set $E$ of lost ballots, this is the smaller of the two targets' scores from
+the ballots outside $E$: $\min\bigl(\sum_{i\notin E} x_i,\ \sum_{i\notin E}(L-x_i)\bigr)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 13.8, p. 231, considers coordinated
@@ -56,12 +55,12 @@ private theorem removeFrom {I : Type*} [Fintype I] [DecidableEq I] (h e : ℕ) (
       le_max_left 0 ((h:ℤ) - e)]
 
 /-- **One fixed two-target roster is best against every number of ballot losses.**
-Let $2h$ voters each cast $2b+1$ tokens, with $b≥0$. Split each ballot as evenly
-as possible and assign the spare token to opposite targets on two halves of the
-roster. For every $e≤2h$, this plan guarantees $(2h-e)b+\max(0,h-e)$ votes for
-each target, and no legal allocation can guarantee more. At $e=h$ the loss of
-not knowing the missing voters before assigning the tokens can thus grow without
-bound: when $h$ is even, advance notice would allow an extra $h/2$ on each side.
+Let $h, b \ge 0$ be integers, and let $2h$ voters each split $2b+1$ whole tokens between
+two targets: voter $i$ gives an integer $x_i \in \{0,\dots,2b+1\}$ to the first target and
+the rest to the second. Put $G(e)=(2h-e)b+\max(0,h-e)$. Some such allocation $x$ satisfies,
+for every $e \le 2h$: whichever $e$ ballots are lost, each target keeps at least $G(e)$
+votes; and for every integer vector $y$, legal or not, with $y_i$ going to the first target
+and $2b+1-y_i$ to the second, some $e$ lost ballots leave one target with at most $G(e)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 13.8, p. 231, asks about coordinated
@@ -70,7 +69,7 @@ theorem allLosses (h b : ℕ) : let I := Fin (2 * h); let L : ℤ := 2 * b + 1
     let legal := fun x : I → ℤ => ∀ i, x i ∈ Set.Icc 0 L
     let G := fun e : ℕ => ((2 * h:ℤ) - e) * b + max 0 ((h:ℤ) - e)
     ∃ x : I → ℤ, legal x ∧ ∀ e≤2 * h, (∀ E : Finset I, E.card=e → G e≤floorScore L x E) ∧
-      ∀ y, legal y → ∃ E : Finset I, E.card=e ∧ floorScore L y E≤G e := by
+      ∀ y : I → ℤ, ∃ E : Finset I, E.card=e ∧ floorScore L y E≤G e := by
   classical
   intro I L legal G; have card : Fintype.card I=2 * h := Fintype.card_fin _
   have sz : (univ : Finset I).card=2 * h := card
@@ -96,7 +95,7 @@ theorem allLosses (h b : ℕ) : let I := Fin (2 * h); let L : ℤ := 2 * b + 1
     apply le_min (keep x bounds mass); apply keep
     · intro i; have v := bounds i; dsimp [L]; omega
     · have id := total x; dsimp [L] at id; nlinarith only [mass, id]
-  · intro y _; by_cases small : (∑ i, y i)≤(2 * h:ℤ) * b + h
+  · intro y; by_cases small : (∑ i, y i)≤(2 * h:ℤ) * b + h
     · obtain ⟨E, ec, v⟩ := removeFrom h e b card limit y small
       exact ⟨E, ec, (min_le_left ..).trans v⟩
     · have id := total y; dsimp [L] at id
