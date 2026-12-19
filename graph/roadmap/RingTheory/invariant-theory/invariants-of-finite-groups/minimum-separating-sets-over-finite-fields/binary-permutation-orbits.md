@@ -19,7 +19,9 @@ separates the $S_n$-orbits of $\mathbb F_2$-points of $V$ and has the least card
 ## Depends on
 
 - [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) and [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md), for the coordinate-permutation action on binary vectors and its representatives $e_i$.
-- [The fixed subring of a group action](../fixed-subring.md) and the elementary symmetric functions $s_t=\sigma_t(1)$ defined for one copy in Kemper–Lopatin–Reimers, §4 (v1, p. 8).
+- [The fixed subring of a group action](../fixed-subring.md) and [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the invariant subring of $\mathbb F_2[V]$.
+- [Elementary symmetric polynomials](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md) for $s_t$; the one-copy notation $s_t=\sigma_t(1)$ is that of Kemper–Lopatin–Reimers, §4 (v1, p. 8).
+- [Minimum number of invariants separating finite-field orbits](minimum-cardinality.md) for the meaning of a separating set.
 - The binary-digit convention preceding Remark 4.1 (v1, pp. 8–9) specifies the position $r$ in $\xi_r(i)$.
 
 ## Proof depends on

@@ -21,6 +21,7 @@ form a separating set of minimum cardinality, with each polynomial of total degr
 
 ## Depends on
 
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) for the polynomial ring $F[V]$ and total degree.
 - [The fixed subring of a group action](../fixed-subring.md) for the polynomial invariants under the induced action, and [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) for the rational points compared in the separation condition (v1, pp. 1–2).
 - [The orbits of a group action partition the set acted on](../../../../GroupTheory/permutation-groups/group-actions/orbits-partition.md) and [Indicator function of a set](../../../../Algebra/algebraic-identities/indicator-one.md) for the indexing and evaluation conventions of (1.1)–(1.3) (v1, p. 3).
 
