@@ -10,13 +10,22 @@ Here the forward weak equation means $\iint (u\varphi_t-u u_x\varphi_x)\,dx\,dt=
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 
 ## Proof depends on
 
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [Weak time derivative on the cylinder](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-time-deriv-on.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+
+## Expansion
+
+A good expansion links:
+
+- the derivatives of the scaling form: $u_t=-\tfrac13t^{-4/3}(\xi F)'(\xi)$ and $(uu_x)_x=t^{-4/3}(FF')'(\xi)$ for $u=t^{-1/3}F(xt^{-1/3})$;
+- integration by parts on an interval for a Lipschitz function against a smooth function vanishing at both ends;
+- the weak identity for a continuous $u$ that solves the forward equation off the two endpoint curves, with a flux $uu_x$ that extends continuously across them;
+- the profile equation $FF'-\tfrac13\xi F=C$ on $\mathbb R$: its only nonnegative $C^1$ solution with finite integral is $F=0$.
 
 ## Sources
 
