@@ -12,7 +12,16 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Tactic
 
-/-! # Which independent fork biases can be seen in four-leaf permutation signs? -/
+/-!
+# Which independent fork biases can be seen in four-leaf permutation signs?
+
+Motivation (not formalized here): in a fixed ordered binary parse shape, independent coins
+may reverse the order of the two child frontiers at each fork. For four marked leaves, the
+sign of the order they take after the reversals changes exactly at the reversed forks whose
+two child subtrees each hold an odd number of marked leaves, so its expectation is the product
+of the centered coin biases at the forks recorded by `Panel`. The theorems below state only
+the combinatorics of these fork lists and of products of a function over them.
+-/
 
 @[expose] public section
 namespace QuartetFrontiers
@@ -20,9 +29,8 @@ open Finset
 private abbrev Adr := List Bool
 
 /-- **An ordered binary shape fixes each fork and leaf by its address from the root.**
-Left and right child positions remain distinct, including when the two child shapes agree.
-Leaf names are their positions in the given reference ordering. At runtime independent coins
-may reverse the order of the two child frontiers at each fork.
+A shape is either a leaf or a fork with an ordered pair of child shapes, left and right. Left
+and right child positions remain distinct, including when the two child shapes agree.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -32,8 +40,10 @@ inductive Shape where | leaf | fork (left right : Shape)
 open Shape
 
 /-- **The fork directory lists the internal addresses, not the leaf positions.**
-A nonterminal supplies the empty address at its own root. A left or right descent prefixes
-its direction to a child address. The given hierarchy is fixed across all sampled frontiers.
+An address is a list of Booleans read from the root, `false` for a left step and `true` for a
+right step. A leaf has no internal address. A fork lists, in preorder, the empty address (the
+fork itself), then the internal addresses of its left subtree with `false` prepended, then
+those of its right subtree with `true` prepended.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -46,11 +56,14 @@ def sites : Shape → List (List Bool)
 private def combine (n m : ℕ) (a b : List Adr) := (if n%2=1 ∧ m%2=1 then [[]] else []) ++
   (a.map (false::·) ++ b.map (true::·))
 
-/-- **A physical marked-leaf panel specifies which reversal signs enter its restricted-order sign.**
-Each leaf is either marked once or omitted. The first index counts its marked leaves. The
-address list records the forks whose reversing swaps an odd number of marked pairs: both
-child marked counts must be odd. Thus under independent reversals the expected sign for a
-specified marked set is the product of the centered coin biases at its recorded addresses.
+/-- **A marked-leaf panel records the forks with odd marked counts on both sides.**
+`Panel t k A` holds when some marking of the leaves of `t`, each leaf marked at most once,
+marks exactly `k` leaves and `A` lists the forks of `t` whose two child subtrees each contain an
+odd number of marked leaves, in preorder. Inductively: an unmarked leaf gives `Panel leaf 0 []`
+and a marked leaf gives `Panel leaf 1 []`; a fork whose children have panels with counts $n$,
+$m$ and lists $a$, $b$ gets count $n+m$ and the list made of the empty address if $n$ and $m$
+are both odd, then $a$ with `false` prepended to each address, then $b$ with `true` prepended
+(addresses as in `sites`).
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -63,8 +76,9 @@ inductive Panel : Shape → ℕ → List (List Bool) → Prop
       ((if n%2=1 ∧ m%2=1 then [[]] else []) ++ (a.map (false::·) ++ b.map (true::·)))
 
 /-- **Neighboring gates are separated by exactly one tree edge.**
-Two internal addresses are neighbors when one is the other's left or right child. Addresses
-in different branches, or on one branch with an intervening gate, are not neighbors.
+For any two lists of Booleans $x$ and $y$, `near x y` holds when one of them is the other with
+one Boolean appended. For internal addresses this means that one fork is the left or right
+child of the other.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -165,11 +179,10 @@ private theorem sound {t k A} (p : Panel t k A) : A.length=k/2 ∧
       · exact fun e => forked j i (symm.mp e)
       · exact fun e => apart' i hi j hj ((pref _ _ _).mp e)
 
-/-- **A four-leaf panel exposes two distinct nonneighboring forks, and every such pair occurs.**
-In a fixed full binary parse choose two different internal sites. Some four marked leaves
-have exactly those two sites in their sign response if and only if the sites are not parent
-and child. Every four-leaf sign report has two active fork positions; a nearer ancestor
-cannot simply substitute for an intervening child. The panel uses four different leaves.
+/-- **Two distinct forks occur together in a four-leaf panel exactly when they are not neighbors.**
+Let `t` be a shape and $i \ne j$ two internal addresses of `t` (members of `sites t`). Then
+`Panel t 4 [i, j]` or `Panel t 4 [j, i]` holds if and only if `near i j` fails, that is,
+neither fork is a child of the other.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -202,12 +215,11 @@ private theorem parity {x y} (e : near x y) : x.length%2≠y.length%2 := by
   rcases e with ⟨b,rfl⟩|⟨b,rfl⟩ <;> simp only [List.length_append,List.length_singleton] <;> omega
 
 /-- **Five active gates suffice to recover every centered bias up to one common sign.**
-Fix a finite full binary hierarchy. Compare two independent-fork models using the expected
-permutation signs of exactly the same four leaves in each experiment. The first model has
-at least five gates of nonzero centered bias; no support is supplied for the rival. Equality
-of all readings forces equality on every internal site, or simultaneous negation on every
-site. In particular all zero locations are identified. The computation applies to rational
-centered biases and does not require a lower bound on their nonzero magnitudes.
+Let `t` be a shape and $f, g$ any functions from lists of Booleans to the rationals, such that
+$f$ is nonzero at five or more distinct internal addresses of `t`; nothing is assumed about
+the zeros of $g$. Suppose that for every list $A$ with `Panel t 4 A` the product of the values
+of $f$ over $A$ equals the product of the values of $g$ over $A$. Then $g(x) = f(x)$ for every
+internal address $x$ of `t`, or $g(x) = -f(x)$ for every internal address $x$ of `t`.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
@@ -286,12 +298,12 @@ private theorem recorded {t n A} (p : Panel t n A) : (n,A)∈book t := by
   | take => decide
   | join _ _ il ir => exact List.mem_flatMap.mpr ⟨_,il,List.mem_map.mpr ⟨_,ir,rfl⟩⟩
 
-/-- **Four nonzero biases can vary continuously with every actual quartet reading fixed.**
-In a five-leaf ordered comb its four nonterminal sites all have reference centered bias one
-half. For any rational parameter strictly between one half and one there are four strictly
-interior positive replacement biases, not a common negation or the original assignment.
-The root has the prescribed parameter. All four-leaf readings agree with the reference, so
-neither fair coins nor undetected zero locations are needed for the failure at four gates.
+/-- **Four positive values on a five-leaf comb are not determined by four-leaf panel products.**
+Let `t` be the five-leaf comb `fork leaf (fork leaf (fork leaf (fork leaf leaf)))`, which has
+four internal addresses. For every rational $v$ with $1/2 < v < 1$ there is a function $g$ from
+lists of Booleans to the rationals with $g([]) = v$ and $0 < g(x) < 1$ at every internal
+address $x$ of `t`, such that for every list $A$ with `Panel t 4 A` the product of the values of
+$g$ over $A$ equals the product of the constant $1/2$ over $A$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, ordered binary parse shapes, p. 15,
