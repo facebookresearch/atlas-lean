@@ -7,6 +7,10 @@ The least common multiples of subsets of the minimal generators record the degre
 - [Strict-lcm complex](strict-lcm-complex.md)
 - [Multigraded Betti numbers from the strict-lcm complex](betti-numbers-from-the-strict-lcm-complex.md)
 - [Homotopy comparison for the strict-lcm complex](strict-lcm-complex-open-interval-homotopy.md)
+- [Relabeling a degree-zero map along an lcm-lattice map](relabeling-a-degree-zero-map.md)
+- [Relabeling respects composition and homogeneous changes of basis](relabeling-respects-composition.md)
+- [Relabeling the Taylor resolution](relabeling-the-taylor-resolution.md)
+- [Relabeling the Taylor splitting](relabeling-the-taylor-splitting.md)
 
 ## Sources
 
