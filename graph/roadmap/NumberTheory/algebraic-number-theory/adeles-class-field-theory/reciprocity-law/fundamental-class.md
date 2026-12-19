@@ -75,8 +75,8 @@ the global Artin map.
 - [Frobenius elements generate the Galois group of a solvable extension](../cohomology-of-idele-classes/frobenius-elements-generate.md), for Lemma VIII.4.1 (its part 3)
 - [Second inequality of global class field theory](../cohomology-of-idele-classes/second-inequality.md), for $H^1(G, C_L) = 0$ and the order of $H^2(G, C_L)$, in items 1 to 3
 - [Cohomology of the idèle group of a Galois extension](../cohomology-of-idele-classes/cohomology-of-the-idele-group.md), for $H^2(G, \mathbb{I}_L) \cong \bigoplus_v \mathrm{Br}(L_w/K_v)$ in item 1
-- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md), for $H^1(G, L^\times) = 0$, which makes the relative Brauer groups subgroups of $\mathrm{Br}(K)$, in item 1
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
+- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md), for $H^1(G, L^\times) = 0$, which makes the relative Brauer groups subgroups of $\mathrm{Br}(K)$, in item 1
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for the inflation–restriction sequences in item 1, Tate's theorem and its compatibility with corestriction (its items 1, 2 and 4)
 
 ## Sources

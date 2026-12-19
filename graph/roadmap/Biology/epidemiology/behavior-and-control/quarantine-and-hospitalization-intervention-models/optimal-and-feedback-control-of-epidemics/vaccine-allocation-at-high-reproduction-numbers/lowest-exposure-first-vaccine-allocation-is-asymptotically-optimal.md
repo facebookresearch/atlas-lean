@@ -30,11 +30,11 @@ $$E=\frac{Z(R_0,\vec v^{\,*})-Z(R_0,\vec v_{\rm opt})}{1-Z(R_0,\vec v_{\rm opt})
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Gavish and Katriel (2022, §6(a)) write: "A single infected member of group $k$ infects $M_{jk} = (\beta/\gamma)\sigma_j\eta_kC_{kj}$ individuals of group $k$ throughout its period $\gamma^{-1}$ of infectivity. The matrix $M$ is known as the next generation matrix, and the basic reproductive number $R_0$ is the spectral radius of $M$ [5,35]."
+**The source's claims beyond the statement above.** Gavish and Katriel (2022, §6(a)): over its infectious period $\gamma^{-1}$, an infected individual from group $k$ infects $M_{jk} = (\beta/\gamma)\sigma_j\eta_kC_{kj}$ members of group $k$; $M$ is called the next generation matrix, and the basic reproductive number $R_0$ is its spectral radius [5,35].
 
-In arXiv:2202.03909v1, Section 2, they write of the exposure index: "We remark that the quantities $e_j$ can be interpreted as proportional to the probabilities per unit time of an individual of group $j$ to be infected, assuming this individual is placed in a population all of whose members are infected."
+In arXiv:2202.03909v1, Section 2, they note that the exposure indices $e_j$ may be read as scaling with the per-unit-time probability of infection of a group-$j$ person put among people who are all infected.
 
-In arXiv:2202.03909, the source's Lemma 1 (Section 5.3) prints "$\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ as, $\beta\to\infty$" (Lemma 2, in its Appendix A, adds "uniformly in $\vec{v} \in \mathcal{V}$"). Its proof in Appendix A, "setting $w_j(\beta) = \beta(N_j - z_j(\beta))$", reads at (27): "$w_j(\beta) = \left( \beta(N_j - v_j) \exp \left[ -\frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] + \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] \right) (1 + O(e^{-c\beta})) = \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] (1 + O(e^{-c\beta})), \quad 1 \le j \le n$".
+In arXiv:2202.03909, the source's Lemma 1 (Section 5.3) prints $\frac{1-Z(\beta,\vec v)}{\sum_{j=1}^n v_j\exp[-\varepsilon\frac{\beta}{\gamma}\cdot e_j]}=1+O(e^{-c\beta})$ as $\beta\to\infty$ (Lemma 2, in its Appendix A, adds that this holds uniformly in $\vec{v} \in \mathcal{V}$). Its proof in Appendix A sets $w_j(\beta) = \beta(N_j - z_j(\beta))$ and reads at (27): $w_j(\beta) = \left( \beta(N_j - v_j) \exp \left[ -\frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] + \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] \right) (1 + O(e^{-c\beta})) = \beta v_j \exp \left[ -\varepsilon \frac{\beta}{\gamma} \sum_{k=1}^{n} N_k D_{jk} \right] (1 + O(e^{-c\beta}))$ for $1 \le j \le n$.
 
 ## Expansion
 
