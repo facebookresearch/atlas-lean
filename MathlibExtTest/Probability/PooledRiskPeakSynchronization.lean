@@ -19,6 +19,7 @@ namespace PooledRiskPeakSynchronizationTest
 open MathlibExt.Probability.PooledRiskPeakSynchronization Finset
 
 -- The ratios (0,2) and (0,4) overlap. Combined loss ties at the two distinct pivots.
+-- So the maximizing prior of `worst` need not be unique (not proved as a lemma here).
 example :
     let G := fun t : ℝ ↦ loss (fun _ : Fin 2 ↦ 1) ![0,2] t + loss (fun _ ↦ 3) ![0,4] t
     G (1/2) = 2 ∧ G (2/3) = 2 := by norm_num [loss,Fin.sum_univ_succ]

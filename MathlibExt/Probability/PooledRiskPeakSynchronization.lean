@@ -18,6 +18,11 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan studies comparison of finite laws by tests.
 The exact shared-prior two-pivot audit of pooling loss is local.
+
+For nonnegative masses, `loss` is meant as the extra prior-weighted Bayes error caused by
+merging the cells of a bin: deciding cell by cell collects the positive part of each signed
+advantage $(1-p)x_i-p$, while a single action for the bin takes the positive part of the sum.
+This reading is not proved here.
 -/
 
 @[expose] public section
@@ -30,11 +35,13 @@ private def plus {I : Type*} [Fintype I] (w x : I → ℝ) (p : ℝ) := ∑ i,w 
 private def minus {I : Type*} [Fintype I] (w x : I → ℝ) (p : ℝ) := ∑ i,w i*max 0 (-v (x i) p)
 
 /-- **Excess binary decision loss when observations within a bin are pooled.**
-Let $p$ be the prior probability of the reference law, and let each fine cell have
-reference mass $w_i$ and likelihood ratio $x_i$. Deciding separately permits each cell
-to collect the positive part of its signed advantage $(1-p)x_i-p$. Keeping only the
-bin name requires one common action: take the positive part after summing instead.
-The difference of these gains is the extra prior-weighted Bayes error from the merge.
+For a finite index type $I$, real families $w=(w_i)_{i\in I}$ and $x=(x_i)_{i\in I}$ and a
+real number $p$,
+$$\mathrm{loss}(w,x,p)=\sum_{i\in I} w_i\max\bigl(0,(1-p)x_i-p\bigr)
+-\max\Bigl(0,\sum_{i\in I} w_i\bigl((1-p)x_i-p\bigr)\Bigr).$$
+No sign condition is imposed on $w$, $x$ or $p$. In the intended reading, $p$ is the prior
+probability of the reference law and cell $i$ of a bin has reference mass $w_i$ and
+likelihood ratio $x_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan compares laws with event tests. The
@@ -89,12 +96,11 @@ private theorem chord {I : Type*} [Fintype I] (w x : I → ℝ) (nw : ∀ i, 0 �
   nlinarith only [mul_le_mul_of_nonneg_left cell (nw i)]
 
 /-- **Two distinct pivots price the worst common prior even when the bins overlap.**
-Take two observation bins with nonnegative reference cell masses and nonnegative likelihood
-ratios. Let $a<b$ be their interior break-even priors: each bin's aggregate signed
-advantage is zero at its own pivot. Across the *whole* prior interval, the largest loss
-from pooling both bins is exactly the larger combined loss at these two pivots. One
-must evaluate both bins at the same prior; fine-cell score ranges may interleave.
-There need not be a unique maximizing prior. Unnormalized cell weights are allowed.
+Let $I$ and $J$ be finite index types, and let $w,x:I\to\mathbb R$ and $u,y:J\to\mathbb R$
+be nonnegative (the weights need not sum to $1$). Let $0<a<b<1$ satisfy
+$\sum_{i\in I} w_i((1-a)x_i-a)=0$ and $\sum_{j\in J} u_j((1-b)y_j-b)=0$, and put
+$G(t)=\mathrm{loss}(w,x,t)+\mathrm{loss}(u,y,t)$, where `loss` is the pooling loss. Then
+$\max(G(a),G(b))$ is the greatest value of $G$ on $[0,1]$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2 and Lemma 6.3, p. 169. Vadhan discusses comparing finite probability laws
