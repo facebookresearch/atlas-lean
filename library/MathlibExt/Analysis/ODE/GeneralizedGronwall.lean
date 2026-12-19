@@ -20,6 +20,18 @@ import Mathlib.Tactic.Ring
 
 public section
 
+/-!
+# Generalized Grönwall inequality
+
+Proves the integral form of the generalized Grönwall inequality and its exponential corollary
+for nondecreasing forcing on `[0, T]`.
+
+## References
+
+* [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.4, Lemma 2.7, equations
+  (2.34)–(2.36), p. 42; proof on p. 43 and Problem 2.11, p. 48)][teschl2012ode]
+-/
+
 namespace WantedExt.Analysis.GeneralizedGronwallWanted
 
 open MeasureTheory Filter Topology
@@ -261,10 +273,8 @@ All integrals are oriented Lebesgue integrals. Finiteness is expressed by
 interval integrability of `β` and `β * ψ` on `0..T` and of the weighted outer
 integrand on `0..t` for every `t ∈ [0, T]`.
 
-Source: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*,
-AMS Graduate Studies in Mathematics 140, author's preliminary version,
-§2.4, Lemma 2.7, equations (2.34)–(2.36), p. 42; proof on p. 43 and
-Problem 2.11, p. 48 (https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf). -/
+Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§2.4, Lemma 2.7,
+equations (2.34)–(2.36), p. 42; proof on p. 43 and Problem 2.11, p. 48)][teschl2012ode]. -/
 theorem generalized_gronwall
     (T : ℝ) (hT : 0 ≤ T) (ψ α β : ℝ → ℝ)
     (hβ_nonneg : ∀ t ∈ Set.Icc 0 T, 0 ≤ β t)
