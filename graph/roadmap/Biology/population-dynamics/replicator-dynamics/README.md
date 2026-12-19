@@ -26,7 +26,8 @@
 - [Time averages of interior orbits converge to the interior equilibrium](time-averages-of-interior-lotka-volterra-replicator-orbits-converge-to.md)
 - [Permanence of replicator equations by average Lyapunov functions](permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)
 - [Rock–paper–scissors replicator dynamics and the sign of det A](rock-paper-scissors-replicator-trichotomy-by-the-sign-of-det-a-zeeman.md)
-- [Nash equilibria among the rest points of the replicator equation](folk-theorem-of-evolutionary-game-dynamics.md)
+- [Interior rest points of the replicator equation are Nash equilibria](interior-rest-points-of-the-replicator-equation-are-nash-equilibria.md)
+- [Nash equilibria among boundary rest points by transversal eigenvalues](nash-equilibria-among-boundary-rest-points-by-transversal-eigenvalues.md)
 - [Evolutionarily stable strategies](evolutionarily-stable-strategies/README.md)
 - [Evolutionary game and replicator dynamics](evolutionary-game-and-replicator-dynamics/README.md)
 
