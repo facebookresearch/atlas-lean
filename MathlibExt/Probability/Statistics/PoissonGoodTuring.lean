@@ -262,7 +262,7 @@ Sources:
 - A. Ben-Hamou, S. Boucheron and M. I. Ohannessian, [§5.2, after (5.2), and §5.2.1, (5.3),
   pp. 21–22](https://arxiv.org/pdf/1412.8652v3#page=21), state Poisson unbiasedness for all
   frequencies and the exact error variance for $r=0$.
-- J. Chang, M. Grabchak and J. Zhang, [§2, (2) and the following display, p. 5](https://arxiv.org/pdf/2503.14313v2#page=5),
+- J. Chang, M. Grabchak and J. Zhang, [§3, (2) and the display after it, p. 5](https://arxiv.org/pdf/2503.14313v2#page=5),
   give the same count statistic for the fixed-sample asymptotic variance, citing Chang and
   Grabchak. Its exact mean-risk interpretation at positive frequencies under Poisson sampling
   and the bound at known exposure are derived here. -/
