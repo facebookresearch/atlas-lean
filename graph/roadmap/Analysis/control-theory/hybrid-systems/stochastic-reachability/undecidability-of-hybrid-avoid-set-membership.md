@@ -1,6 +1,6 @@
 # Undecidability of hybrid avoid-set membership
 
-Consider stochastic hybrid systems with purely continuous (atomless) time-delay laws, guards given by linear comparisons of variables and constants, and positive integer slopes for all continuous variables. Given such a system, a measurable target $B$ and a state $s$, it is undecidable whether $s\in\widetilde B$, the avoid-set of $B$.
+Consider stochastic hybrid systems with purely continuous (atomless) time-delay laws, guards given by linear comparisons of variables and constants, and positive integer slopes for all continuous variables. Given finite descriptions of such a system, a measurable target $B$ and a state $s$, it is undecidable whether $s\in\widetilde B$, the avoid-set of $B$. The input convention must allow the reduction instances, with a target location and a rational starting valuation.
 
 ## Depends on
 

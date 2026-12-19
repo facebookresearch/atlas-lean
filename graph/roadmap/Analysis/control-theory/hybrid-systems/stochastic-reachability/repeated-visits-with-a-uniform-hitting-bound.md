@@ -10,12 +10,13 @@ Let $K$ be a Markov kernel on a measurable space $S$. Write $P_\mu$ for the path
 
 ## Proof depends on
 
-None.
+- [Lévy's upward theorem](../../../../Probability/martingales/levy-s-upward-theorem/levy-upward-theorem.md): apply it to the indicator of eventual hitting and the increasing history of the run.
 
 ## Expansion
 
-Separate the estimates at successive visits and the measure limit that eliminates paths avoiding the target. The bound concerns eventual visits, with no uniform time horizon assumed.
+Identify the conditional hitting probabilities at visits using the Markov property. On paths that avoid the target, their almost-sure limit must vanish. The bound concerns eventual visits, with no uniform time horizon assumed.
 
 ## Sources
 
 - P. Bouyer, T. Brihaye, M. Randour, C. Rivière and P. Vandenhove, [*Decisiveness of Stochastic Systems and its Application to Hybrid Models*](https://arxiv.org/abs/2001.04347v2), GandALF 2020, EPTCS 326, §2.1, Definitions 2.1–2.2, p. 152; §2.2, Lemma 2.7, p. 154.
+- P. Bouyer, T. Brihaye, M. Randour, C. Rivière and P. Vandenhove, [*Decisiveness of Stochastic Systems and its Application to Hybrid Models*](https://arxiv.org/abs/2009.13152v2), full version of 10 January 2022, Appendix B, Proposition 16, p. 24, and proof of Lemma 3, pp. 25–26 (Lévy limit for the run filtration).
