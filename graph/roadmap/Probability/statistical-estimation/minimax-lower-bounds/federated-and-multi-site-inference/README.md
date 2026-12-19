@@ -28,3 +28,5 @@ Statistical estimation and optimization across heterogeneous decentralized sites
 - [Bounded gradient dissimilarity across clients](bounded-federated-gradient-dissimilarity.md)
 - [FedAvg convex distance recurrence after absorbing drift](fedavg-convex-distance-recurrence.md) — bounds the one-round objective gap by a squared-distance difference and two step-size penalties.
 - [Capped step-size balance for a three-term bound](capped-step-size-balance.md) — selects a positive capped step when the linear or quadratic penalty may vanish.
+- [Conditional mean of FedAvg virtual local displacements](fedavg-virtual-local-displacement-mean.md)
+- [Local drift controls FedAvg gradient perturbations](fedavg-gradient-perturbation-from-local-drift.md)
