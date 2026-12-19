@@ -19,10 +19,11 @@ Let $D$ be a commutative Noetherian integral domain that is not a field. Its pse
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md)
 - [The pseudo-radical in dimension one](dimension-one.md)
+- [Minimal primes over a nonzero pseudo-radical element](minimal-primes-over-pseudo-radical-element.md)
 
 ## Expansion
 
-The forward implication uses the Noetherian criterion cited by Gilmer in the proof of Theorem 1. The converse needs the description of nonzero prime ideals in dimension one and the nonzero product of finitely many nonzero ideals in a domain.
+A nonzero element of the pseudo-radical gives a single principal ideal such that every nonzero prime contains a prime minimal over that ideal and minimal among nonzero primes. This does not rule out larger nonzero primes or show that there are only finitely many maximal ideals; those conclusions require the Noetherian argument that Gilmer cites in the proof of Theorem 1. The converse uses the description of nonzero primes in dimension one and the fact that a finite product of nonzero ideals in a domain is nonzero.
 
 ## Sources
 
