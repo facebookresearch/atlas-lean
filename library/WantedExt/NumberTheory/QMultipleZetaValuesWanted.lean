@@ -30,6 +30,7 @@ public import MathlibExt.NumberTheory.MultipleZeta.BiBracketPartition
 public import MathlibExt.NumberTheory.MultipleZeta.BradleyZhaoQuasiShuffle
 public import MathlibExt.NumberTheory.MultipleZeta.CyclicSumFormula
 public import MathlibExt.NumberTheory.MultipleZeta.OOZDuality
+public import MathlibExt.NumberTheory.QMultipleZetaValuesBzChainSumDual
 public import MathlibExt.NumberTheory.QMultipleZetaValuesCardConjClassesPermEqCardPartition
 public import MathlibExt.NumberTheory.MultipleZeta.StanleyPartitions
 public import MathlibExt.NumberTheory.MultipleZeta.TBZToSZ
@@ -75,6 +76,8 @@ The theorem `tbzQMZV_eq_sum_tbzQMZV_szToTBZ_szDual` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesTbzQMZVEqSumTbzQMZVSzToTBZSzDual`.
 The theorem `qMZVSpace_eq_span_oozQMZV` is proved in
 `MathlibExt.NumberTheory.QMultipleZetaValuesQMZVSpaceEqSpanOozQMZV`.
+The module `MathlibExt.NumberTheory.QMultipleZetaValuesBzChainSumDual` defines
+`bzChainSum` and `bzChainWord` and proves `bzChainSum_dual`.
 
 All q-series are formal power series in `q = PowerSeries.X` over `ℚ`; the factor
 `1/(1 - q^m)` is the inverse `(1 - X ^ m)⁻¹` in `ℚ⟦X⟧`. Indices are lists of
@@ -573,35 +576,6 @@ public theorem stuffleComb_single_nil (b : List ℕ) :
     stuffleComb (Finsupp.single [] 1) (Finsupp.single b 1) = Finsupp.single b 1 := by
   simp [stuffleComb, quasiShuffle_nil_left]
 
-/-- **Weighted chain sums.** Let $o_1, \dots, o_\ell$ be a word of markers, each either a natural
-number (a weighted position) or a blank (an unweighted position); let $W$ be the set of weighted
-positions and $k_t$ the number at position $t \in W$. For natural numbers $M$ and $R$, the
-weighted chain sum of the word at bound $M$ and target $R$ is the natural number
-$$\sum \prod_{t \in W} \binom{j_t}{k_t},$$
-the sum running over strictly decreasing chains $M > a_1 > a_2 > \dots > a_\ell > 0$ of natural
-numbers and multiplicities $j_1, \dots, j_\ell \ge 0$ with $a_1 j_1 + \dots + a_\ell j_\ell = R$.
-For the empty word ($\ell = 0$) the sum has a single empty term, so the value is $1$ if $R = 0$
-and $0$ otherwise, whatever $M$ is.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 1 (the sums over `m₁ > n₁ > ⋯ > m_r > ⋯ > 0` with multiplicities `j, i ≥ 0`). -/
-public def bzChainSum : List (Option ℕ) → ℕ → ℕ → ℕ
-  | [], _, R => if R = 0 then 1 else 0
-  | o :: os, M, R => ∑ m ∈ Finset.Ioo 0 M, ∑ j ∈ Finset.range (R / m + 1),
-      (match o with
-        | some k => j.choose k
-        | none => 1) * bzChainSum os m (R - m * j)
-
-/-- **Marker word of a list of blocks.** A marker is either a weight $k \in \mathbb{N}$ (a weighted
-position) or a blank (an unweighted position). The marker word of a list of blocks
-$(s_1, k_1), \dots, (s_r, k_r)$ of natural numbers is the concatenation, in order, of the words
-consisting of the weight $k_t$ followed by $s_t - 1$ blanks (no blanks when $s_t \le 1$).
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 1 (block `t` of the chain is `m_t > n > ⋯ > n` with `d_t - 1` entries `n`). -/
-public def bzChainWord (b : List (ℕ × ℕ)) : List (Option ℕ) :=
-  b.flatMap fun sk => some sk.2 :: List.replicate (sk.1 - 1) none
-
 /-- **Chain sum of the single block $(1, 1)$.** The marker word of the single block $(1, 1)$ is
 one position weighted by $1$, and its chain sum with bound $M = 3$ and target $R = 2$ equals $3$:
 it is the sum of $\binom{j}{1} = j$ over $0 < m < 3$ and $j \ge 0$ with $m j = 2$, which is
@@ -612,30 +586,6 @@ Theorem 1 (case `r = 1`, `k₁ = d₁ = 1`, `N = 2`). -/
 public theorem bzChainSum_bzChainWord_one_one :
     bzChainSum (bzChainWord [(1, 1)]) 3 2 = 3 := by
   decide
-
-/-- **Combinatorial form of Bradley–Zhao duality.** For a list of blocks
-$(s_1, w_1), \dots, (s_r, w_r)$ of positive integers and an integer $N \ge 1$, let
-$S_N((s_1, w_1), \dots, (s_r, w_r))$ be the sum of $\binom{j_1}{w_1} \cdots \binom{j_r}{w_r}$
-over all strictly decreasing chains $N + 1 > a_1 > \dots > a_n > 0$ of length
-$n = s_1 + \dots + s_r$ and all multiplicities $c_1, \dots, c_n \ge 0$ with
-$a_1 c_1 + \dots + a_n c_n = N$, where the chain is cut into consecutive blocks of lengths
-$s_1, \dots, s_r$ and $j_t$ is the multiplicity of the first entry of block $t$. Let $r \ge 1$
-and $k_1, \dots, k_r, d_1, \dots, d_r \ge 1$. Then
-
-$$S_N((d_1, k_1), \dots, (d_r, k_r)) = S_N((k_r, d_r), \dots, (k_1, d_1)).$$
-
-The bound $N + 1$ loses nothing: since $w_1 \ge 1$, a nonzero term has $j_1 \ge 1$ and hence
-$a_1 \le N$.
-
-Source: arXiv:2111.00051, Theorem 4.18; the record's formula is garbled and is read from there,
-and the paper's closing remark (equivalence with BZ duality) is not part of this statement.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 1 (`integers-2024-A6-thm-1`). -/
-public theorem_wanted bzChainSum_dual (k d : List ℕ) (hlen : k.length = d.length)
-    (hr : k ≠ []) (hk : ∀ x ∈ k, 1 ≤ x) (hd : ∀ x ∈ d, 1 ≤ x) (N : ℕ) (hN : 1 ≤ N) :
-    bzChainSum (bzChainWord (d.zip k)) (N + 1) N =
-      bzChainSum (bzChainWord (k.zip d).reverse) (N + 1) N
 
 /-- **The empty SZ-star qMZV.** The SZ-star qMZV of the empty index is $1$:
 $\zeta_q^{SZ,\star}(\varnothing) = 1$.
