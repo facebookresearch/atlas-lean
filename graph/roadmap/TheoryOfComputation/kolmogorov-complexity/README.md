@@ -16,6 +16,7 @@ Algorithmic information content of individual strings: universal description met
 - [Pair description](pair-describe.md)
 - [Reading pair descriptions](pair-u.md)
 - [Concatenation costs at most twice the first part](k-append-le.md)
+- [Prefix-free Kolmogorov complexity $K$](prefix-free-kolmogorov-complexity.md)
 - [Quantum Kolmogorov complexity based on classical descriptions](quantum-kolmogorov-complexity.md)
 - [Vitányi: quantum Kolmogorov complexity is at most 2n and most n-qubit states are incompressible](quantum-kolmogorov-complexity-upper-bound-and-incompressibility.md)
 - [Incompressible strings, and Kolmogorov complexity is not computable](incompressible-strings-and-kolmogorov-complexity/README.md)

@@ -8,3 +8,4 @@
 - [Nisan's generator fools space-bounded computation](nisan-generator-fools-space-bounded-computation.md)
 - [Evaluation from a trace](eval-eq-accepts-of-trace.md)
 - [Counting characterization of space-bounded pseudorandomness](is-space-bounded-prg-iff-counts.md)
+- [Nisan's theorem: $\mathsf{BPL} \subseteq \mathsf{SC}^2$ (simultaneous polynomial time and $O(\log^2 n)$ space)](nisan-rl-subset-sc2.md)

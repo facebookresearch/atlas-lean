@@ -13,6 +13,7 @@ From $\mathsf{SZK}\subseteq\mathsf{coAM}$ one gets $\mathsf{NP}\subseteq\mathsf{
 
 ## Proof depends on
 
+- [Boppana–Håstad–Zachos theorem: $\mathsf{coNP} \subseteq \mathsf{AM}$ collapses the polynomial hierarchy to $\Sigma_2^p$](../../arthur-merlin-and-merlin-arthur-classes/boppana-hastad-zachos-conp-in-am.md)
 - [Aiello–Håstad: SZK ⊆ AM, hence SZK ⊆ AM ∩ coAM](aiello-hastad-szk-in-am.md)
 - [Collapse of the polynomial hierarchy to a level](../../../complexity-classes/polynomial-hierarchy/collapse-of-the-polynomial-hierarchy-to-a-level.md)
 - [Fortnow: SZK ⊆ coAM](fortnow-szk-in-coam.md)
