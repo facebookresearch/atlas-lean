@@ -29,6 +29,7 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 - [The ring of stage representatives in a filtered colimit](https://github.com/facebookresearch/atlas-lean/blob/df367f3bcfa625d8eb72448e1959f9d3403c83e8/graph/roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/ring-of-stage-representatives.md)
 
 The companion results on changing ideals concern whether a pair is Henselian. The construction here starts with an arbitrary pair instead.
+- [Étale neighborhoods preserve quotients by powers of the ideal](etale-neighborhood-quotients-by-powers.md)
 
 ## Sources
 
