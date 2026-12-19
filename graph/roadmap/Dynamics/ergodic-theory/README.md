@@ -24,3 +24,6 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [A finite-entropy system with no smooth positive-density model, as a statement](finite-entropy-without-smooth-positive-density-model.md)
 - [Invariant Cover Recurrence](ae-frequently-mem-nhds-of-invariant-cove.md)
 - [Ergodicity and the invariant σ-algebra](ergodic-structure/README.md)
+- [Smooth Borel model of a transformation](smooth-borel-model-of-a-transformation.md)
+- [Smooth torus realization with a full-support invariant measure](smooth-torus-realization-with-full-support.md)
+- [Positive-density realization by a torus homeomorphism](positive-density-realization-by-a-torus-homeomorphism.md)
