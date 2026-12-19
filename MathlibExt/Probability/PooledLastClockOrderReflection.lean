@@ -18,6 +18,13 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan treats independent random observations. The censored late-last
 readout and order reflection across untimed and timed clock menus are local.
+
+Intended reading of `report` (not proved in this file): for independent exponential clocks of
+positive rates $r_j$ on the labels of a menu $S$ and a time $d≥0$, the value at $i\in S$ is the
+probability that label $i$ finishes last and after time $d$. At its own exponential quantile
+$x=e^{-r_i t}$, a competitor $j$ has already finished with probability $1-x^{r_j/r_i}$, and
+integrating the product of these through $e^{-r_i d}$ gives that probability. An absent label
+contributes zero, so the same label histogram can pool overlapping menus.
 -/
 
 @[expose] public section
@@ -30,11 +37,10 @@ private noncomputable def tail {I : Type*} [DecidableEq I] (S : Finset I) (r : I
   ∏ j∈S.erase i,(1-x^(r j/r i))
 
 /-- **Raw last-finisher mass on one hidden clock menu after a minimum reporting time.**
-Run independent exponential clocks of positive rates on the listed labels. Report the
-last label only if its finishing time exceeds $d≥0$. At its own exponential quantile
-$x$, a competitor has already finished with probability $1-x^{r_j/r_i}$. Integrating
-their product through $e^{-r_i d}$ leaves the survival frequency unnormalized. An absent
-label contributes zero, so the same label histogram can pool overlapping menus.
+For a finite set $S$ of labels, real numbers $r_j$ and $d$, and a label $i$: if $i\in S$,
+then
+$\mathrm{report}(S,r,d,i)=\int_0^{e^{-r_i d}}\prod_{j\in S\setminus\{i\}}(1-x^{r_j/r_i})\,dx$
+(real powers, with $r_j/r_i=0$ when $r_i=0$); if $i\notin S$, it is $0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan treats independent observations. The censored last-finisher
@@ -102,13 +108,13 @@ private theorem compare {I : Type*} [DecidableEq I] (S : Finset I) (i : I) (mem 
     linarith only [gt,addEq,tailnn]
 
 /-- **Dominance of pooled late-last reports forces the reverse order of all clock rates.**
-A known finite menu lottery selects which independent exponential clocks run together.
-Each menu has its own minimum reporting time, possibly zero. Assume that every nonempty
-label set meets a positive-weight menu that either also meets its complement or has a
-positive reporting time. Thus even a label never directly timed can be anchored through
-shared menus. If a rival produces at least the reference raw last-report mass at *every*
-label after pooling, none of its rates can be larger. No per-menu readings are used.
-Weights need not be normalized; omitted reports must not be renormalized away.
+Let the label set $I$ be finite and the menu set $J$ finite. Each menu $j$ has a finite label
+set $S_j$, a weight $w_j≥0$ and a reporting time $d_j≥0$; the weights need not sum to one.
+Assume that every nonempty finite set $T$ of labels contains a label $i$ lying in some $S_j$
+with $w_j>0$ such that $d_j>0$ or $S_j$ contains a label outside $T$. Let $r$ and $s$ be
+positive rates on $I$. The pooled mass of label $i$ under rates $r$ is
+$\sum_j w_j\,\mathrm{report}(S_j,r,d_j,i)$. If, for every label $i$, the pooled mass under $r$
+is at most the pooled mass under $s$, then $s_i≤r_i$ for every label $i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, Theorem 2.21, p. 22. Vadhan studies independent samples. Order reflection under censoring
