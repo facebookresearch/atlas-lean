@@ -19,6 +19,7 @@ Research level. The page matters pedagogically because the obvious reading of "d
 - [Why delivering a STING agonist is harder than finding one](./sting-agonist-delivery-constraints.md)
 - [The cGAS-STING axis as an engineering target](./cgas-sting-sensing-axis.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
+- [Host-versus-tumor STING knockout contrasts in melanoma](./host-versus-tumor-sting-knockout-contrasts.md)
 
 ## Proof depends on
 
@@ -27,6 +28,8 @@ None.
 ## Expansion
 
 To make this quantitative one needs: a release model from the depot compartment with a measured rate; genetic or cell-type-restricted controls formalised as an interventional comparison; a definition of "therapeutic window" as the gap between two dose-response curves; and an account of the spleen dependence as a compartment in a whole-animal model. Because only the abstract was read, the strength of the host-versus-tumor-cell evidence (which knockouts, which chimeras, how many animals) is not characterized here and must be checked in the full text before this page is relied upon.
+
+For the genetic-comparison step, [Host-versus-tumor STING knockout contrasts in melanoma](./host-versus-tumor-sting-knockout-contrasts.md) defines how to compare mean tumor volume between treated cohorts that differ in one STING genotype while holding the other fixed.
 
 ## Sources
 
