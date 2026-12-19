@@ -72,7 +72,7 @@ through \(a'\) with the same homology class. -/
 theorem cycleClassMap_epi_of_source_factor
     {B : ModuleCat.{v} R} (b : A ⟶ B) (a' : B ⟶ S.cycles)
     (h : b ≫ a' = a) [Epi (cycleClassMap S a)] : Epi (cycleClassMap S a') := by
-  apply epi_of_epi_fac (f := b)
+  refine epi_of_epi_fac (f := b) (h := cycleClassMap S a) ?_
   simpa only [cycleClassMap, Category.assoc] using congrArg
     (fun f : A ⟶ S.cycles => f ≫ S.homologyπ) h
 

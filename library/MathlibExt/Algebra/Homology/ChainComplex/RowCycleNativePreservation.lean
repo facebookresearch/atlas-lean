@@ -43,8 +43,13 @@ variable [F.PreservesLeftHomologyOf (K.sc i)]
 
 /-- The inverse native short-complex cycle isomorphism has the coefficient characteristic.
 
-It satisfies \(\gamma^{-1}\iota_{FK}=F(\iota_K)\), in the same direction
-as the coefficient comparison from original cycles to mapped cycles. -/
+Let \(C,D\) be abelian, \(F:C\to D\) additive, \(c\) a complex shape,
+\(K\in\operatorname{HomologicalComplex}(C,c)\), and \(i\) an index of \(c\).
+Assume that \(F\) preserves left homology of the
+short complex \(K.\operatorname{sc}(i)\). Its cycle isomorphism
+\(\gamma:Z_i(FK)\simeq FZ_i(K)\) satisfies
+\(\gamma^{-1};\iota_{FK}=F(\iota_K)\), in the direction of the
+coefficient comparison from coefficient cycles to mapped cycles. -/
 @[reassoc]
 theorem nativeMapCyclesIso_inv_iCycles :
     ((K.sc i).mapCyclesIso F).inv ≫
@@ -55,8 +60,13 @@ theorem nativeMapCyclesIso_inv_iCycles :
 
 /-- The native inverse cycle isomorphism is exactly the coefficient comparison.
 
-No replacement map is introduced: uniqueness of the mapped cycle inclusion
-identifies \(\gamma^{-1}=\kappa_i\). -/
+For abelian \(C,D\), additive \(F:C\to D\), complex shape \(c\),
+\(K\in\operatorname{HomologicalComplex}(C,c)\), and an index \(i\) of \(c\),
+assume \(F\) preserves left homology of
+\(K.\operatorname{sc}(i)\). The resulting cycle isomorphism
+\(\gamma:Z_i(FK)\simeq FZ_i(K)\) has inverse equal to the kernel
+comparison \(\kappa_i:FZ_i(K)\to Z_i(FK)\), by uniqueness of the
+mapped cycle inclusion. -/
 theorem cycleCoefficientComparison_eq_native_mapCyclesIso_inv :
     cycleCoefficientComparison F K i = ((K.sc i).mapCyclesIso F).inv := by
   apply (cancel_mono (((F.mapHomologicalComplex c).obj K).iCycles i)).1

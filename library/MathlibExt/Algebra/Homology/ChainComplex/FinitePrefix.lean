@@ -126,7 +126,7 @@ noncomputable def rowPrefixStep (Q : ChainComplex D ℕ) (N : ℕ) :
         have h₁' : q + 1 ≤ N + 1 := Nat.le_trans h₁ (Nat.le_succ N)
         have h₀' : q ≤ N + 1 := Nat.le_trans h₀ (Nat.le_succ N)
         simp only [rowPrefix, ChainComplex.of_d, rowPrefixD,
-          dif_pos h₁, dif_pos h₀, dif_pos h₁', dif_pos h₀']
+          dif_pos h₁, dif_pos h₀, dif_pos h₁']
         exact prefix_transport_comm
           (rowPrefixX_of_le Q N (q + 1) h₁)
           (rowPrefixX_of_le Q N q h₀)

@@ -109,7 +109,11 @@ Let \(C,D\) be abelian, \(F:C\to D\) additive, and
 \(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\).
 At row \(k\) and degree \(p\), assume that \(F\) preserves the kernel of
 \(d:Q_{k,p}\to Q_{k,p-1}\). For the actual total of \(L_k(FQ)\),
-put \(e=\kappa_F\gg c_{k,p}\gg\pi\). Then every
+let \(\kappa_F:FZ_p(Q_k)\to Z_p(FQ_k)\) be the kernel comparison.
+Let \(c_{k,p}:Z_p(FQ_k)\to Z_{p+k}(\operatorname{Tot}L_k(FQ))\)
+be the cycle map induced by inclusion of the surviving summand, and let
+\(\pi:Z_{p+k}(\operatorname{Tot}L_k(FQ))\to H_{p+k}(\operatorname{Tot}L_k(FQ))\)
+be the homology projection. Put \(e=\kappa_F\gg c_{k,p}\gg\pi\). Every
 \(a:H_{p+k}(\operatorname{Tot}L_k(FQ))\to X\), \(X\in D\), satisfies
 \(a=0\iff e\gg a=0\). No preservation of homology is required. -/
 theorem rowLayerCoefficientClass_eq_zero_iff (p : ℤ)
