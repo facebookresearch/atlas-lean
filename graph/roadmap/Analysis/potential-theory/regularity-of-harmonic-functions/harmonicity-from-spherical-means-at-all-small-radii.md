@@ -11,7 +11,7 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 ## Depends on
 
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Spherical mean](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/wave-equation-in-higher-dimensions/spherical-mean.md): the linked unit-sphere formula is stated for $n\ge2$. For $n=1$, normalized surface measure on the two endpoints gives each weight $1/2$, as on Kinnunen’s p. 128.

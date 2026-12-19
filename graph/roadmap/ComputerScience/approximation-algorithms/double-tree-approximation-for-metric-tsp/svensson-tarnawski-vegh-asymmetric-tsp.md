@@ -12,7 +12,7 @@ There exists a universal constant $C > 0$ (specifically $C = 506$ in Svensson, T
 
 ## Depends on
 
-- [Length of a tour in the asymmetric TSP](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/asymmetric-traveling-salesperson-problem/tour-length.md)
+- [Length of a tour in the asymmetric TSP](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/hamiltonian-longest-and-induced-cycles-and-tours/asymmetric-traveling-salesperson-problem/tour-length.md)
 
 ## Proof depends on
 

@@ -15,7 +15,7 @@ When finite, the integral equals $\|M_kR_A(z)\|_{\rm HS}^2$ and the product is d
 ## Proof depends on
 
 - [Imaginary diagonal as a weighted row norm](imaginary-diagonal-as-a-weighted-row-norm.md): apply the row norm identity after multiplying the row at $x$ by $k(x)$.
-- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md): the squared modulus of the weighted kernel is nonnegative, whether the double integral is finite or infinite.
+- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): the squared modulus of the weighted kernel is nonnegative, whether the double integral is finite or infinite.
 
 ## Expansion
 

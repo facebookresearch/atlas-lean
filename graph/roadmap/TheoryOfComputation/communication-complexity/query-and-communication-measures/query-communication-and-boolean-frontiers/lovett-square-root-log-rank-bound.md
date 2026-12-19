@@ -23,15 +23,15 @@ Decompose Lovett's proof into four modular lemmas:
 
 ## Depends on
 
-- [Log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md)
+- [Log-rank lower bound](../../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/log-rank-le-comm-complexity.md)
 
 ## Proof depends on
 
-- [Log-rank lower bound](../../deterministic-communication-protocols/log-rank-le-comm-complexity.md)
+- [Log-rank lower bound](../../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/log-rank-le-comm-complexity.md)
 
 ## Background
 
-- [The log-rank conjecture (open)](../../deterministic-communication-protocols/log-rank-conjecture.md): The log-rank conjecture predicts a polylogarithmic upper bound $D(f) = O((\log r)^c)$.
+- [The log-rank conjecture (open)](../../rectangles-rank-and-deterministic-protocols/deterministic-communication-protocols/log-rank-conjecture.md): The log-rank conjecture predicts a polylogarithmic upper bound $D(f) = O((\log r)^c)$.
 
 ## Sources
 

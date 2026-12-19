@@ -1,6 +1,6 @@
 # Perturbed Gaussian mixtures
 
-Let $d,n\geq1$ be integers, let $\varepsilon>0$, and let $M_1,\ldots,M_n$ be positive-semidefinite real symmetric $d\times d$ matrices. A symmetric matrix $A\geq_{\mathrm{pd}}0$ is positive semidefinite; $A^{1/2}$ denotes its positive-semidefinite square root. The norm $\|A\|$ is the [operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md) for the Euclidean norm.
+Let $d,n\geq1$ be integers, let $\varepsilon>0$, and let $M_1,\ldots,M_n$ be positive-semidefinite real symmetric $d\times d$ matrices. A symmetric matrix $A\geq_{\mathrm{pd}}0$ is positive semidefinite; $A^{1/2}$ denotes its positive-semidefinite square root. The norm $\|A\|$ is the [operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md) for the Euclidean norm.
 
 For $1\leq j\leq n$, let $\Omega_j$ be a collection of pairs $(A,v)$ satisfying
 
@@ -20,7 +20,7 @@ where $\langle\cdot,\cdot\rangle$ is the Euclidean inner product. The definition
 
 ## Depends on
 
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 
 ## Sources
 

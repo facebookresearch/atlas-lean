@@ -8,7 +8,7 @@ More generally, let $\Gamma_d$ be the class of finite groups all of whose compos
 
 ## Depends on
 
-- [Directed graph isomorphism as a decision problem](../../randomized-and-quantum-complexity/graph-isomorphism-and-arthur-merlin-proofs/graph-iso-dec.md)
+- [Directed graph isomorphism as a decision problem](../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/graph-isomorphism-and-arthur-merlin-proofs/graph-iso-dec.md)
 
 ## Proof depends on
 
