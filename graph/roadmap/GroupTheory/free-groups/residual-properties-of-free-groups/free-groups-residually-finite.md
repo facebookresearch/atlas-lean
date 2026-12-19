@@ -5,7 +5,7 @@ Every free group $F(S)$, on any set $S$, is residually finite: for each $w\ne1$ 
 ## Depends on
 
 - [Free group](../free-group.md)
-- [Residually finite groups](../../geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 
 ## Proof depends on
 

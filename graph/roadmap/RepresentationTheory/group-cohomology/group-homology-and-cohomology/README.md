@@ -21,7 +21,6 @@
 - [Subgroup Map single](subgroup-map-single.md)
 - [Subgroup Comparison](subgroup-comparison.md)
 - [Subgroup Comparison f zero](subgroup-comparison-f-zero.md)
-- [Res Coind Unit comp coind Res Counit](res-coind-unit-comp-coind-res-counit.md)
 - [Coind Iso hom eq](coind-iso-hom-eq.md)
 - [Map subtype eq map unit comp coind Iso](map-subtype-eq-map-unit-comp-coind-iso.md)
 - [Coind Iso hom naturality](coind-iso-hom-naturality.md)
@@ -42,3 +41,4 @@
 - [Direct-sum isomorphism in group homology and the second projection](biprod-iso-hom-snd.md)
 - [Direct-sum isomorphism in group homology and the first inclusion](biprod-iso-inv-inl.md)
 - [Direct-sum isomorphism in group homology and the second inclusion](biprod-iso-inv-inr.md)
+- [The coinduction unit followed by the norm is multiplication by the index](unit-followed-by-norm-is-the-index.md)

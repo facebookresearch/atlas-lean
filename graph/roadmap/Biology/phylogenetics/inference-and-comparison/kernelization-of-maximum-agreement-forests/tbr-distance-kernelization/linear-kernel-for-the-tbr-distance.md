@@ -12,13 +12,13 @@ That is, the decision problem "$d_{\mathrm{TBR}}(T,T') \le k$?" has a kernel wit
 
 The source's claims beyond the statement above.
 
-S. Kelk, S. Linz and R. Meuwese, arXiv:2206.04451v2, Section 2.1, p. 4: “By building on an earlier result by Hein et al. [15, Theorem 8], Allen and Steel [2] showed that computing the TBR distance is an NP-hard problem.”
+S. Kelk, S. Linz and R. Meuwese, arXiv:2206.04451v2, Section 2.1, p. 4: Allen and Steel [2], extending an earlier result of Hein et al. [15, Theorem 8], proved the TBR distance NP-hard to compute.
 
-Section 2.1, p. 4: “Let $T$ and $T'$ be two phylogenetic trees on $X$. Furthermore, let $F = \{B_0, B_1, B_2, \dots, B_k\}$ be a partition of $X$, where each block $B_i$ with $i \in \{0, 1, 2, \dots, k\}$ is referred to as a *component* of $F$. We say that $F$ is an *agreement forest* for $T$ and $T'$ if the following conditions hold. (1) For each $i \in \{0, 1, 2, \dots, k\}$, we have $T|B_i = T'|B_i$. (2) For each pair $i, j \in \{0, 1, 2, \dots, k\}$ with $i \ne j$, we have that $T[B_i]$ and $T[B_j]$ are vertex-disjoint in $T$, and $T'[B_i]$ and $T'[B_j]$ are vertex-disjoint in $T'$.”
+Section 2.1, p. 4: for phylogenetic trees $T$ and $T'$ on $X$ and a partition $F = \{B_0, B_1, B_2, \dots, B_k\}$ of $X$, whose blocks $B_i$, $i \in \{0, 1, 2, \dots, k\}$, are called the *components* of $F$, $F$ is an *agreement forest* for $T$ and $T'$ when (1) $T|B_i = T'|B_i$ for every $i \in \{0, 1, 2, \dots, k\}$, and (2) for all $i, j \in \{0, 1, 2, \dots, k\}$ with $i \ne j$, $T[B_i]$ and $T[B_j]$ have no vertex in common in $T$, and $T'[B_i]$ and $T'[B_j]$ have no vertex in common in $T'$.
 
-Section 2.1, p. 5: “Moreover, an agreement forest with the minimum number of components (over all agreement forests for $T$ and $T'$) is called a maximum agreement forest (MAF) for $T$ and $T'$. The number of components of a maximum agreement forest for $T$ and $T'$ is denoted by $d_{\text{MAF}}(T, T')$.”
+Section 2.1, p. 5: an agreement forest for $T$ and $T'$ whose component count is the least among all agreement forests for $T$ and $T'$ is a maximum agreement forest (MAF) for $T$ and $T'$, and $d_{\text{MAF}}(T, T')$ denotes how many components it has.
 
-Theorem 1, Section 2.1, p. 5: “[2, Theorem 2.13] Let $T$ and $T'$ be two phylogenetic trees on $X$. Then $d_{\text{TBR}}(T, T') = d_{\text{MAF}}(T, T') - 1$.”
+Theorem 1, Section 2.1, p. 5 (citing [2, Theorem 2.13]): any two phylogenetic trees $T$ and $T'$ on $X$ satisfy $d_{\text{TBR}}(T, T') = d_{\text{MAF}}(T, T') - 1$.
 
 ## Expansion
 

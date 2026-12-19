@@ -9,11 +9,7 @@ as $1$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Boolos, Burgess and Jeffrey, summary of Chapter 19: "In section 19.1 we establish the prenex normal form theorem, according to which every formula is logically equivalent to one with all quantifiers at the beginning, along with some related results."
-
-## Expansion
-
-Every first-order sentence of the language of groups is effectively equivalent to such a code, and conversely (derived, not stated in the source: it states the prenex normal form theorem, not the conjunctive normal form of the matrix or the effectiveness of the translation).
+The source's claims beyond the statement above. Boolos, Burgess and Jeffrey, summary of Chapter 19: section 19.1 proves the prenex normal form theorem, by which each formula has a logically equivalent counterpart whose quantifiers all come first, and a few results related to it.
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Parameterized complexity: FPT and W(1)-completeness of Clique
+# Parameterized complexity: FPT and W[1]-completeness of Clique
 
 Write $W[t]$ for the
 $t$-th level of the W-hierarchy. The parameterized $k$-Clique problem lies in $W[1]$, and every

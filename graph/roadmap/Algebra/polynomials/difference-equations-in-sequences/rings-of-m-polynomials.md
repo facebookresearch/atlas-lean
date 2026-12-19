@@ -15,22 +15,11 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above.
+The source's claims beyond the statement above. For a difference ring $A$, Pogudin, Scanlon and Wibmer (arXiv:1909.03239v2, Section 2.1, Definition 2.3, Difference polynomials) build the free difference $A$-algebra on one generator $X$ (their ring of difference polynomials in $X$ over $A$) concretely: it is the usual polynomial ring $A[\sigma^j(X) \mid j \in \mathbb{N}]$ with one variable for each $\sigma^j(X)$, $j \in \mathbb{N}$, and $\sigma$ sends $\sigma^j(X)$ to $\sigma(\sigma^j(X)) := \sigma^{j+1}(X)$. The $n$-variable version, for $\boldsymbol{X} = (X_1, \dots, X_n)$, is $A[\sigma^j(\boldsymbol{X}) \mid j \in \mathbb{N}]$.
 
-> Definition 2.3 (Difference polynomials). Let $A$ be a difference ring.
->
-> - The free difference $A$-algebra in one generator $X$ over $A$ also called the ring of difference polynomials in $X$ over $A$, may be realized as the ordinary polynomial ring, $A[\sigma^j(X) \mid j \in \mathbb{N}]$, in the indeterminates $\{\sigma^j(X) \mid j \in \mathbb{N}\}$ with the action $\sigma(\sigma^j(X)) := \sigma^{j+1}(X)$.
-> - Similarly, for $\boldsymbol{X} = (X_1, \dots, X_n)$, one obtains the difference polynomial ring $A[\sigma^j(\boldsymbol{X}) \mid j \in \mathbb{N}]$ in $n$ variables.
+Their Example 2.5 (Fibonacci numbers; ibid., Section 2.1) reads the recurrence $f_{n+2} = f_{n+1} + f_n$ of $f := (1, 1, 2, 3, 5, \dots) \in \mathbb{C}^{\mathbb{N}}$ as the statement that $f$ is a zero of $\sigma^2(X) - \sigma(X) - X = 0$, an equation given by the element $\sigma^2(X) - \sigma(X) - X \in \mathbb{C}[\sigma^j(X) \mid j \in \mathbb{N}]$.
 
-— Pogudin, Scanlon and Wibmer, arXiv:1909.03239v2, Section 2.1, Definition 2.3.
-
-> Example 2.5 (Fibonacci numbers). Consider the Fibonacci sequence $f := (1, 1, 2, 3, 5, \dots) \in \mathbb{C}^{\mathbb{N}}$. Then the fact that the sequence satisfies a recurrence $f_{n+2} = f_{n+1} + f_n$ can be expressed by saying that $f$ is a solution of a difference equation $\sigma^2(X) - \sigma(X) - X = 0$, where $\sigma^2(X) - \sigma(X) - X \in \mathbb{C}[\sigma^j(X) \mid j \in \mathbb{N}]$.
-
-— Pogudin, Scanlon and Wibmer, arXiv:1909.03239v2, Section 2.1, Example 2.5.
-
-> We note that every difference ring is an $\mathbb{N}$-ring for the monoid $(\mathbb{N}, +)$.
-
-— Pogudin, Scanlon and Wibmer, arXiv:1909.03239v2, Section 2.2, after Definition 2.6.
+After Definition 2.6 (ibid., Section 2.2) they observe that any difference ring is in particular an $\mathbb{N}$-ring, for the monoid $(\mathbb{N}, +)$.
 
 ## Sources
 

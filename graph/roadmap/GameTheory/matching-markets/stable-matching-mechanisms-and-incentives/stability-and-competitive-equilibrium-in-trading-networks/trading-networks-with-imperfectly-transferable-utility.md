@@ -19,14 +19,6 @@ and for an outcome $Y \subseteq X_f$ its utility $U_f(Y)$ is $u_f$ of the trades
 
 The source does not state that a trade's buyer and seller differ, but presupposes it: the transfer vector in the demand above has one entry per trade, $p_\omega$ on a sale and $-p_\omega$ on a purchase, and the supplement's Definition E.2 names the firm shared by adjacent contracts of a circuit as $f_i = s(z_i) = b(z_{i-1})$, with $z_0 = z_n$, which for $n = 1$ would make a single trade with $s(z_1) = b(z_1)$ a circuit.
 
-## Depends on
-
-None: the model uses only finite sets, real prices and extended-real utilities.
-
-## Proof depends on
-
-None: a definition has no proof.
-
 ## Related topics
 
 - [Trading networks with transferable utility](trading-networks-with-transferable-utility.md): the quasilinear special case.

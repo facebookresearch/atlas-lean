@@ -1,6 +1,6 @@
 # Geometric return tail for a finite irreducible Markov chain
 
-Let $P$ be the stochastic transition matrix of a Markov chain $(X_n)_{n\geq 0}$ on a finite nonempty state set $S$. Assume irreducibility: for each $x,y\in S$ there is a positive integer $j$ with $P^j(x,y)>0$. For $y\in S$ write $H_y=\inf\{n\geq 0:X_n=y\}$ and $R_y=\inf\{n\geq 1:X_n=y\}$, with the infimum of the empty set equal to $\infty$. There are $L\geq 1$ and $0<\varepsilon<1$, independent of the starting law and of $y$, such that for every starting probability law $\nu$ and integer $k\geq 0$,
+Let $P$ be the stochastic transition matrix of a Markov chain $(X_n)_{n\geq 0}$ on a finite nonempty state set $S$. Assume irreducibility: for each $x,y\in S$ there is a positive integer $j$ with $P^j(x,y)>0$. For $y\in S$ write $H_y=\inf\{n\geq 0:X_n=y\}$ and $R_y=\inf\{n\geq 1:X_n=y\}$, with the infimum of the empty set equal to $\infty$. There are $L\geq 1$ and $0<\varepsilon<1$, independent of the starting law and of $y$, common to all realizations with this transition matrix, such that for every starting probability law $\nu$ and integer $k\geq 0$,
 
 $$\mathbb P_\nu(H_y>kL)\leq\mathbb P_\nu(R_y>kL)\leq(1-\varepsilon)^k.$$
 
@@ -28,8 +28,8 @@ Condition on the past at time $kL$ on the event $\{R_y>kL\}$. By the Markov prop
 
 ## Remarks
 
-The source's claims beyond the statement above. Levin and Peres, proof of Lemma 1.13: "The definition of irreducibility implies that there exist an integer $r > 0$ and a real $\varepsilon > 0$ with the following property: for any states $z, w \in \mathcal X$, there exists a $j \le r$ with $P^j(z, w) > \varepsilon$." and, in (1.18), "Repeated application of (1.17) yields $\mathbf P_x\{\tau_y^+ > kr\} \le (1 - \varepsilon)^k$."
+The source's claims beyond the statement above. Levin and Peres, proof of Lemma 1.13: by irreducibility there are an integer $r > 0$ and a real $\varepsilon > 0$ such that every pair of states $z, w \in \mathcal X$ has some $j \le r$ with $P^j(z, w) > \varepsilon$; and, in (1.18), applying (1.17) repeatedly gives $\mathbf P_x\{\tau_y^+ > kr\} \le (1 - \varepsilon)^k$.
 
 ## Sources
 
-- D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*, second edition, AMS (2017), [Lemma 1.13, equations (1.17)–(1.18)](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf), for the geometric block bound. Summing with the differences of squares gives the second-moment consequence.
+- D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, *Markov Chains and Mixing Times*, second edition, AMS (2017), [§1.5.2, Lemma 1.13, equations (1.17)–(1.18), pp. 10–11](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=26), for the uniform geometric block bound from a specified state. The arbitrary starting law and second-moment bounds are explicit here. Summing with the differences of squares gives the second-moment consequence.

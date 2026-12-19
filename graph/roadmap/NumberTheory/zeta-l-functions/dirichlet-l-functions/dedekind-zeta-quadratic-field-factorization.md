@@ -9,19 +9,7 @@ $$\zeta_K(s) = \zeta(s) \, L(s, \chi_D) \qquad (\operatorname{Re} s > 1),$$
 
 where $\zeta$ is the Riemann zeta function and $L(s, \chi_D) = \sum_{n \ge 1} \chi_D(n) n^{-s}$.
 
-Both sides are absolutely convergent Euler products for $\operatorname{Re} s > 1$. By
-[unique factorisation](../../../RingTheory/dedekind-domains/ideal-unique-factorization.md), every nonzero ideal of $\mathcal{O}_K$ is uniquely a product of irreducible ideals,
-which are its nonzero prime ideals because an ideal of a Dedekind domain
-[divides exactly the ideals it contains](../../../RingTheory/dedekind-domains/characterizations-of-dedekind-domains/is-dedekind-domain-iff-contain-is-divide.md); with the multiplicativity of $N$ and the absolute
-convergence of $\sum_{\mathfrak{p}} N\mathfrak{p}^{-\sigma}$ for $\sigma > 1$, this makes $\zeta_K(s)$ the product over the
-nonzero prime ideals $\mathfrak{p}$ of $\mathcal{O}_K$ of $(1 - N\mathfrak{p}^{-s})^{-1}$. In the same way, since the nonzero
-ideals $n\mathbb{Z}$ of the Dedekind domain $\mathbb{Z}$ factor uniquely into the prime ideals $p\mathbb{Z}$ and $\chi_D$ is
-completely multiplicative, $L(s, \chi_D)$ is the product over the primes $p$ of $(1 - \chi_D(p) p^{-s})^{-1}$, the series
-$\sum_n |\chi_D(n) n^{-s}|$ being dominated by $\zeta(\sigma)$. The identity then holds prime
-by prime: by the [decomposition of rational primes in $K$](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md),
-the factor of $\zeta_K$ at the prime ideals above a prime number $p$ is $(1 - p^{-s})^{-2}$ if
-$\chi_D(p) = 1$, $(1 - p^{-2s})^{-1}$ if $\chi_D(p) = -1$ and $(1 - p^{-s})^{-1}$ if $\chi_D(p) = 0$, which is
-$(1 - p^{-s})^{-1} (1 - \chi_D(p) p^{-s})^{-1}$ in each case.
+Kirschmer's Section 4.1 gives this, for a quadratic field over $\mathbb{Q}$: for $\operatorname{Re} s > 1$ the Dedekind zeta function is the product over the nonzero prime ideals $\mathfrak{p}$ of $(1 - N\mathfrak{p}^{-s})^{-1}$ (Theorem 4.1.2), the $L$-series of the character is the product over the primes $p$ of $(1 - \chi(p) p^{-s})^{-1}$, where $\chi(p)$ is $0$, $-1$ or $1$ as $p$ ramifies, is inert or splits in the field, and the identity follows from the decomposition of the primes (equation (4.1.1)).
 
 ## Depends on
 
@@ -52,4 +40,5 @@ $(1 - p^{-s})^{-1} (1 - \chi_D(p) p^{-s})^{-1}$ in each case.
 - D. Zagier, *Elliptic modular forms and their applications*, in *The 1-2-3 of Modular Forms*,
   Universitext, Springer (2008), 1–103,
   <https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf>, §6.3, p. 84:
-  the multiplicative decomposition $\zeta_K(s) = \zeta(s) L(s, \chi_D)$.
+  the multiplicative decomposition $\zeta_K(s) = \zeta(s) L(s, \chi_D)$, for an imaginary quadratic field $K$ (the setting of the
+  theorem it comes with, "Let $K$ be an imaginary quadratic field of discriminant $D$").
