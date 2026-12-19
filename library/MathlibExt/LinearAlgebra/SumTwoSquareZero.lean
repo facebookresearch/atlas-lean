@@ -85,10 +85,8 @@ For an endomorphism of a finite-dimensional space over any field, if $T=A+B$ wit
 there is an invertible linear map $P$ with $PTP^{-1}=-T$. This direction does not require the
 characteristic polynomial to split.
 
-Source: C. de Seguins Pazzis, *Sums of two square-zero selfadjoint or skew-selfadjoint
-endomorphisms*, Linear Algebra Appl. 693 (2024), 140–213,
-[DOI](https://doi.org/10.1016/j.laa.2023.06.020), read in
-[arXiv:2210.03955v1](https://arxiv.org/pdf/2210.03955v1), §1.2, Theorem 1.2(i) ⇒ (iv).
+Source: [C. de Seguins Pazzis, *Sums of two square-zero selfadjoint or skew-selfadjoint
+endomorphisms* (§1.2, Theorem 1.2(i) ⇒ (iv))][deseguinspazzis2022squarezero].
 The cited implication concerns characteristic different from two; the characteristic-two case
 is immediate because negation is the identity. The paper attributes the classical result to
 Wang–Wu and Botha. -/
@@ -273,12 +271,10 @@ Assume its characteristic polynomial splits over the field. Then $T=A+B$ with $A
 and only if $PTP^{-1}=-T$ for some invertible linear map $P$ over the same field. Neither $T$
 nor its summands need be invertible.
 
-Source: C. de Seguins Pazzis, *Sums of two square-zero selfadjoint or skew-selfadjoint
-endomorphisms*, Linear Algebra Appl. 693 (2024), 140–213,
-[DOI](https://doi.org/10.1016/j.laa.2023.06.020), read in
-[arXiv:2210.03955v1](https://arxiv.org/pdf/2210.03955v1), Notation 1.1 and §1.2,
-Theorem 1.2(i) ⇔ (iv). The paper attributes the classical result to Wang–Wu and Botha. The split
-case is derived here using opposite primary spaces and nilpotent Jordan chains.
+Source: [C. de Seguins Pazzis, *Sums of two square-zero selfadjoint or skew-selfadjoint
+endomorphisms* (Notation 1.1 and §1.2, Theorem 1.2(i) ⇔ (iv))][deseguinspazzis2022squarezero].
+The paper attributes the classical result to Wang–Wu and Botha. The split case is derived here
+using opposite primary spaces and nilpotent Jordan chains.
 
 Source claims: Theorem 1.2(i) ⇔ (iv) of arXiv:2210.03955v1 (§1.2) states this equivalence for
 every endomorphism of a finite-dimensional space over a field of characteristic other than two,
