@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.BoolClosure
@@ -199,6 +200,32 @@ theorem length_afterFrame_le (s : List Bool) : (afterFrame s).length ≤ s.lengt
 theorem polyFirstFrame : IsPolyTime firstFrame := polyScan _ _ _
 
 theorem polyAfterFrame : IsPolyTime afterFrame := polyScan _ _ _
+
+/-- **First field of a framed tuple.** `fld₀ q = firstFrame q`, so
+`fld₀ (delimit t₀ ++ r) = t₀` for all bit strings `t₀` and `r`.
+
+Source: derived here. -/
+def fld₀ (q : List Bool) : List Bool := firstFrame q
+
+/-- **Second field of a framed tuple.** `fld₁ q = firstFrame (afterFrame q)`, so
+`fld₁ (delimit t₀ ++ delimit t₁ ++ r) = t₁` for all bit strings `t₀`, `t₁` and `r`.
+
+Source: derived here. -/
+def fld₁ (q : List Bool) : List Bool := firstFrame (afterFrame q)
+
+/-- **Third field of a framed tuple.** `fld₂ q = firstFrame (afterFrame (afterFrame q))`, so
+`fld₂ (delimit t₀ ++ delimit t₁ ++ delimit t₂ ++ r) = t₂` for all bit strings `t₀`, `t₁`, `t₂`
+and `r`.
+
+Source: derived here. -/
+def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
+
+theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
+
+theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
+
+theorem polyFld₂ : IsPolyTime fld₂ :=
+  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
 
 /-! ### Basic maps on raw bit strings -/
 
@@ -951,6 +978,59 @@ theorem decodeNat_eq_zero_iff (p : List Bool) : decodeNat p = 0 ↔ p = [] := by
   · rintro rfl
     rfl
 
+/-- **Positivity test on a binary payload.** `posRaw c b` ignores the context argument `c` of the
+frame checks and is `true` exactly when `b` is nonempty, that is, when `decodeNat b` is positive
+(`notEmpty_eq`).
+
+Source: derived here. -/
+def posRaw (_c b : List Bool) : Bool := !b.isEmpty
+
+theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp only [List.isEmpty_cons, Bool.not_false]
+    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
+
+theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
+  have h := decodeNat_eq_zero_iff p
+  cases p with
+  | nil => simp [h.2 rfl]
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
+    simp [this]
+
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
+/-- **Normalizing every frame.** On a concatenation of self-delimiting frames, `normFrames` replaces
+each frame `delimit p` by `delimit (normalizeNat p)` (`normFrames_frames`).
+
+Source: derived here. -/
+def normFrames : List Bool → List Bool :=
+  blocks [] (fun b => [true, b])
+    (fun o => if o = some false then [true, true, false] else [false])
+
+theorem normFrames_frames (bs : List (List Bool)) :
+    normFrames (bs.map delimit).flatten =
+      (bs.map fun p => delimit (Cslib.Complexity.FramedCNF.normalizeNat p)).flatten := by
+  induction bs with
+  | nil => simp [normFrames]
+  | cons p bs ih =>
+    simp only [List.map_cons, List.flatten_cons]
+    rw [normFrames, blocks_frame, ← normFrames, ih, List.nil_append,
+      Cslib.Complexity.FramedCNF.normalizeNat]
+    congr 1
+    split
+    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq, List.flatMap_append]
+    · simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
+
+theorem polyNormFrames : IsPolyTime normFrames := polyBlocks _ _ _
+
 /-! ### The checks on polynomial-time arguments -/
 
 /-- **Choosing between two polynomial-time tests is polynomial-time.** If $g$, $t$ and $u$ are
@@ -1095,7 +1175,7 @@ theorem polyNatEq {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPo
 
 /-! ### The checks on decoded lists -/
 
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
+theorem undelimitBlocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) :
     ∃ bs, undelimitBlocks x = some bs ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
@@ -1103,10 +1183,17 @@ private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bo
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
   exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
+theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
+    (h : bitDecode (α := List α) x = some as) :
+    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
+      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
+  obtain ⟨bs, hb, hf⟩ := undelimitBlocks_of_decode h
+  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, hf⟩
+
 theorem allF_decode {α : Type} [BitstringEncoding α] {P : List Bool → List Bool → Bool}
     {Q : α → Bool} {c x : List Bool} {as : List α} (h : bitDecode (α := List α) x = some as)
     (hPQ : ∀ b a, bitDecode (α := α) b = some a → P c b = Q a) : allF P c x = as.all Q := by
-  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, hb, hf⟩ := undelimitBlocks_of_decode h
   simp only [allF, hb]
   clear h hb
   induction hf with
@@ -1116,7 +1203,7 @@ theorem allF_decode {α : Type} [BitstringEncoding α] {P : List Bool → List B
 theorem anyF_decode {α : Type} [BitstringEncoding α] {P : List Bool → List Bool → Bool}
     {Q : α → Bool} {c x : List Bool} {as : List α} (h : bitDecode (α := List α) x = some as)
     (hPQ : ∀ b a, bitDecode (α := α) b = some a → P c b = Q a) : anyF P c x = as.any Q := by
-  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, hb, hf⟩ := undelimitBlocks_of_decode h
   simp only [anyF, hb]
   clear h hb
   induction hf with
@@ -1130,8 +1217,8 @@ theorem all2_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (hPQ : ∀ x y a b, bitDecode (α := α) x = some a → bitDecode (α := β) y = some b →
       P c x y = Q a b) :
     all2 P c xs ys = (decide (as.length = bs.length) && (as.zip bs).all fun p => Q p.1 p.2) := by
-  obtain ⟨xb, hxb, hfx⟩ := blocks_of_decode hx
-  obtain ⟨yb, hyb, hfy⟩ := blocks_of_decode hy
+  obtain ⟨xb, hxb, hfx⟩ := undelimitBlocks_of_decode hx
+  obtain ⟨yb, hyb, hfy⟩ := undelimitBlocks_of_decode hy
   simp only [all2, hxb, hyb]
   rw [hfx.length_eq, hfy.length_eq]
   congr 1
@@ -1146,7 +1233,7 @@ theorem all2_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 theorem frameAt_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode (α := List α) x = some as) {j : List Bool} (hj : decodeNat j < as.length) :
     bitDecode (α := α) (frameAt j x) = some as[decodeNat j] := by
-  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, hb, hf⟩ := undelimitBlocks_of_decode h
   simp only [frameAt, hb]
   clear h hb
   generalize decodeNat j = n at hj ⊢
@@ -1160,13 +1247,13 @@ theorem frameAt_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : 
 theorem frameLt_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode (α := List α) x = some as) (j : List Bool) :
     frameLt j x = decide (decodeNat j < as.length) := by
-  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, hb, hf⟩ := undelimitBlocks_of_decode h
   simp [frameLt, hb, hf.length_eq]
 
 theorem frameCountEq_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
     (h : bitDecode (α := List α) x = some as) (d : List Bool) :
     frameCountEq d x = decide (as.length = decodeNat d) := by
-  obtain ⟨bs, hb, hf⟩ := blocks_of_decode h
+  obtain ⟨bs, hb, hf⟩ := undelimitBlocks_of_decode h
   simp [frameCountEq, hb, hf.length_eq]
 
 private theorem mapM_isSome {X Y : Type} (f : X → Option Y) (bs : List X) :
@@ -1261,7 +1348,7 @@ Source: derived here. -/
 theorem sum_le_of_decode {α : Type} [BitstringEncoding α] (f : α → ℕ)
     (hf : ∀ b a, bitDecode (α := α) b = some a → f a ≤ b.length) {x : List Bool}
     {as : List α} (h : bitDecode (α := List α) x = some as) : (as.map f).sum ≤ x.length := by
-  obtain ⟨bs, hb, hfa⟩ := blocks_of_decode h
+  obtain ⟨bs, hb, hfa⟩ := undelimitBlocks_of_decode h
   rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
   clear h hb
   induction hfa with

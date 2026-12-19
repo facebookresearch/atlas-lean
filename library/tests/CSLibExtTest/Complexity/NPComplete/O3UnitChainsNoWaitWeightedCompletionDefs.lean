@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedCompletionDefs
+import CSLibExtTest.Complexity.NPComplete.UnitShopChainsHelpers
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fin.VecNotation
@@ -17,23 +18,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.O3UnitChainsNoWaitWeightedComplet
 open F3UnitChainsWeightedCompletion (F3UnitChainsWeightedCompletionInstance WellFormed)
 open O3UnitChainsNoWaitLateJobs (IsNoWaitSchedule)
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
+open CSLibExtTest.Complexity.NPComplete.UnitShopChainsHelpers (acyclic_of_increasing)
 
 /-- On a decoded instance the decision problem is well-formedness and feasibility. -/
 example (i : F3UnitChainsWeightedCompletionInstance) :
     o3UnitChainsNoWaitWeightedCompletionDec (bitEncode i) = true ↔
       WellFormed i ∧ O3UnitChainsNoWaitWeightedCompletionFeasible i := by
   simp [o3UnitChainsNoWaitWeightedCompletionDec, bitDecode_bitEncode]
-
-/-- Arcs that all go from a smaller to a larger job form no cycle. -/
-private theorem acyclic_of_increasing (chains : List (ℕ × ℕ)) (h : ∀ a ∈ chains, a.1 < a.2)
-    (i : ℕ) : ¬ Relation.TransGen (fun i j => (i, j) ∈ chains) i i := by
-  intro hc
-  have key : ∀ a b, Relation.TransGen (fun i j => (i, j) ∈ chains) a b → a < b := by
-    intro a b hab
-    induction hab with
-    | single hab => exact h _ hab
-    | tail _ hbc ih => exact ih.trans (h _ hbc)
-  exact lt_irrefl _ (key _ _ hc)
 
 /-- No arcs form chains on any number of jobs. -/
 private theorem chains_nil (n : ℕ) : F3UnitChainsLateJobs.ChainsWellFormed n [] :=

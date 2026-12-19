@@ -435,24 +435,13 @@ private theorem scan_arc_decode {r : List Bool} {e : ℕ × ℕ} (h : bitDecode 
 private def canonArcs : List Bool → List Bool :=
   Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap arcStep arcFinish (false, false, none)
 
-/-- A bit string that decodes to a list is the concatenation of the frames of raw payloads, one
-per element, each decoding to its element. -/
-private theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
-    (h : bitDecode r = some as) :
-    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨ps, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
-
 /-- On a raw arc list that decodes as `E`, the multiplicity check accepts exactly when the arcs
 of `E` are distinct. -/
 private theorem countCheck_canonArcs {x : List Bool} {E : List (ℕ × ℕ)}
     (h : bitDecode x = some E) :
     Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false (canonArcs x)
       [true, true] = decide E.Nodup := by
-  obtain ⟨ps, rfl, hf⟩ := list_frames h
+  obtain ⟨ps, rfl, hf⟩ := blocks_of_decode h
   have hc : canonArcs (ps.map delimit).flatten = ((E.map bitEncode).map delimit).flatten := by
     rw [canonArcs, Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap_frames]
     clear h
@@ -667,11 +656,6 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : L
     change (delimit (bitEncode a) ++ bitEncode as).length ≤ _
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 /-- **The certificate is short.** Let `x` be a bit string that decodes to an instance
 `(n, E, K)` whose arcs have both endpoints below `n`. A certificate whose kept arcs form a

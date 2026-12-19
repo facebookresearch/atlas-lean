@@ -271,10 +271,6 @@ private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
 
 /-! ### Canonical codes of naturals and arcs -/
 
--- The bit that ends the canonical code of a binary natural whose last bit read is `l`: the decoder
--- reads a missing most significant bit as `1`.
-private def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
-
 -- The scan that writes binary naturals in canonical form. A state `(true, _, l)` copies bits, `l`
 -- being the last bit read, and at the end writes `closeBit l`. A state `(false, p, l)` reads the
 -- first frame of a pair of naturals, `p` saying that a payload bit is due, and copies its payload
@@ -313,14 +309,6 @@ private theorem scan_canon_frame (q r : List Bool) (l : Option Bool) :
   | cons b q ih =>
     simp only [delimit, List.cons_append, scan, canonStep, List.nil_append, ih,
       List.getLast?_cons, Option.some_or, Option.or_some]
-
--- Appending the bit that ends a canonical code writes a binary natural in canonical form.
-private theorem append_closeBit (p : List Bool) :
-    p ++ closeBit p.getLast? = bitEncode (decodeNat p) := by
-  rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, closeBit,
-    Cslib.Complexity.FramedCNF.normalizeNat]
-  split_ifs <;> simp
 
 -- From a copying state, the scan writes the canonical code of the natural it decodes.
 private theorem scan_canon_nat (p : List Bool) :
