@@ -30,8 +30,8 @@ Under this identification the continuous extension in the shifted norm of $u\map
 ## Proof depends on
 
 - [Embedding of the form completion of a nonnegative operator](embedding-of-the-operator-form-completion.md)
-- [Spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
-- [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
+- [Spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Expansion
 
