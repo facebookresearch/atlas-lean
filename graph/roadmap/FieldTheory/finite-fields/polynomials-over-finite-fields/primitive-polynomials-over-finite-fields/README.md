@@ -20,4 +20,5 @@
 - [Search bounds for three consecutive primitive elements](primitive-triple-search-bounds.md)
 - [Finite verification of primitive triples after sieving](primitive-triple-verification.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
+- [Prescribed traces for primitive reciprocal sums](prescribed-traces-for-primitive-reciprocal-sums/README.md)
 - [Traces of two-primitive elements](traces-of-two-primitive-elements/README.md)
