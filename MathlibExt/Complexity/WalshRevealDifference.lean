@@ -25,10 +25,13 @@ against each earlier test. Its mean square is the sum of squared coefficients in
 subsets of $B$ that were not subsets of $A$. Tests may be arbitrary real scores.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.17(a–b), p. 237, which asks for the conditional-mean
-martingale and its coordinate-reveal differences on a product space. The mean-zero property of
-the increment against every test of the bits in $A$, for an arbitrary pair $A\subseteq B$, and
-its energy identity are proved here. Other product alphabets are not covered. -/
+May 2021 arXiv edition. Exercise 3.28, p. 88 (not read; unverified), and Proposition 8.19,
+pp. 212–213 (not read; unverified), give the projection
+$f^{\subseteq J}=\sum_{S\subseteq J}\hat f(S)\chi_S$; Lemma 8.34, p. 217 (not read; unverified),
+gives its test identity; Theorem 8.35(3)–(5), p. 218 (not read; unverified), with
+$f^{=S}=\hat f(S)\chi_S$ on the cube, p. 216 (not read; unverified), gives the increment's
+mean-zero property and its energy identity for any $A\subseteq B$. Exercise 8.17(a–b), p. 237,
+is the case $A=[t-1]$, $B=[t]$. Other product alphabets are not covered. -/
 theorem walsh_reveal_difference {n : ℕ} (f : BoolCube n → ℝ) (A B : Finset (Fin n))
     (hab : A ⊆ B) :
     let c := boolFourierCoeff n f
