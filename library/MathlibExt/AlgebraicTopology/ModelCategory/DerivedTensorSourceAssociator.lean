@@ -17,8 +17,8 @@ public import Mathlib.CategoryTheory.Localization.Trifunctor
 /-!
 # Associator of the derived tensor
 
-For a monoidal model category equipped with tensor criteria and functorial cofibrant
-replacement `Q`, the counits contract `Q(QX ⊗ QY) ⊗ QZ` to `(QX ⊗ QY) ⊗ QZ` and
+Let `C` be a model category with a monoidal structure and `TensorCriteria C`. Fix a functorial
+cofibrant replacement `Q`. The counits contract `Q(QX ⊗ QY) ⊗ QZ` to `(QX ⊗ QY) ⊗ QZ` and
 `QX ⊗ Q(QY ⊗ QZ)` to `QX ⊗ (QY ⊗ QZ)`. Tensor cofibrancy and preservation of weak
 equivalences between cofibrant objects make both contractions weak equivalences.
 
@@ -126,8 +126,8 @@ theorem rightBracketContraction_app (d : CofibrantReplacementData (C := C))
   dsimp [rightBracketContraction, rightOuterContraction, replacedTensor]
   simp
 
-/-- In a monoidal model category satisfying `TensorCriteria C`, for functorial cofibrant
-replacement data `d` and objects `A B : C`, the tensor `d.Q.obj A ⊗ d.Q.obj B` is cofibrant. -/
+/-- Under `TensorCriteria C`, for functorial cofibrant replacement data `d` and objects
+`A B : C`, the tensor `d.Q.obj A ⊗ d.Q.obj B` is cofibrant. -/
 private lemma isCofibrant_replacement_tensorObj (d : CofibrantReplacementData (C := C))
     (A B : C) : IsCofibrant (d.Q.obj A ⊗ d.Q.obj B) :=
   TensorCriteria.tensor_cofibrant _ _ (d.q_cofibrant A) (d.q_cofibrant B)
@@ -154,7 +154,9 @@ theorem rightBracketContraction_isIso (d : CofibrantReplacementData (C := C))
     (d.q.app (d.Q.obj Y ⊗ d.Q.obj Z)) (d.q_cofibrant (d.Q.obj Y ⊗ d.Q.obj Z))
     (isCofibrant_replacement_tensorObj d Y Z) (d.q_trivialFibration (d.Q.obj Y ⊗ d.Q.obj Z)).2
 
-/-- The natural isomorphism obtained by localizing the left counit contractions. -/
+/-- Under `TensorCriteria C`, localizing the counit contractions
+`Q(QX ⊗ QY) ⊗ QZ ⟶ (QX ⊗ QY) ⊗ QZ` for the replacement `Q` of `d` gives a
+natural isomorphism `rawLeftBracket d ≅ actualLeftBracket d`. -/
 def leftBracketContractionIso (d : CofibrantReplacementData (C := C)) :
     rawLeftBracket d ≅ actualLeftBracket d := by
   let _ : ∀ X Y Z, IsIso ((((leftBracketContraction d).app X).app Y).app Z) :=
@@ -165,7 +167,9 @@ def leftBracketContractionIso (d : CofibrantReplacementData (C := C)) :
   let _ : IsIso (leftBracketContraction d) := NatIso.isIso_of_isIso_app _
   exact asIso (leftBracketContraction d)
 
-/-- The natural isomorphism obtained by localizing the right counit contractions. -/
+/-- Under `TensorCriteria C`, localizing the counit contractions
+`QX ⊗ Q(QY ⊗ QZ) ⟶ QX ⊗ (QY ⊗ QZ)` for the replacement `Q` of `d` gives a
+natural isomorphism `rawRightBracket d ≅ actualRightBracket d`. -/
 def rightBracketContractionIso (d : CofibrantReplacementData (C := C)) :
     rawRightBracket d ≅ actualRightBracket d := by
   let _ : ∀ X Y Z, IsIso ((((rightBracketContraction d).app X).app Y).app Z) :=
