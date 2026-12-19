@@ -24,6 +24,8 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [A bounded norm maximization test for sufficient scattering](norm-test-for-sufficient-scattering.md)
 - [Complexity of testing sufficient scattering](complexity-of-testing-sufficient-scattering.md)
 - [Vu-Lei minimax sparse principal subspace estimation](minimax-sparse-principal-subspace-estimation.md)
+- [Coordinate sample variance law in the single-spike model](single-spike-coordinate-sample-variance-law.md)
+- [Johnstone–Lu consistency of variance-screened sparse PCA](variance-screened-sparse-pca-consistency.md)
 
 ## Related topics
 
