@@ -29,6 +29,7 @@ Robbins' formula $\mathbb E[\theta \mid x] = (x + 1) f(x + 1)/f(x)$ is the Poiss
 - [Marginal mass of a Poisson mixture](poisson-mixture-mass.md)
 - [Posterior mean in the Poisson model](poisson-posterior-mean.md)
 - [Robbins' formula](poisson-posterior-mean-eq.md)
+- [NPMLE and sparse shrinkage](npmle-and-sparse-shrinkage/README.md)
 
 ## Related topics
 
