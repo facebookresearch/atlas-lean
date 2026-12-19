@@ -9,4 +9,8 @@
 - [Polynomial base change for integrable derivations](polynomial-base-change-for-integrable-derivations.md)
 - [Brackets of integrable derivations](brackets-of-integrable-derivations/README.md)
 - [Rigidity of factorial trinomial rings](rigidity-of-factorial-trinomial-rings/README.md)
+- [Scalar extension of Hasse–Schmidt derivations](scalar-extension-of-hasse-schmidt-derivations.md)
+- [Injectivity of integrable derivation base change](injectivity-of-integrable-derivation-base-change.md)
+- [Monomial factorization of Hasse–Schmidt derivations on polynomial algebras](monomial-factorization-of-hasse-schmidt-derivations.md)
+- [Faithfully flat comparison of integrability leaps](faithfully-flat-comparison-of-integrability-leaps.md)
 - [Integrable derivations on binomial plane curves](integrable-derivations-on-binomial-plane-curves/README.md)
