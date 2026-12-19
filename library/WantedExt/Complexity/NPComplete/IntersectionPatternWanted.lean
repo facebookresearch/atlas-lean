@@ -54,12 +54,4 @@ checkable in polynomial time. -/
 public theorem_wanted intersectionPattern_mem_NP :
     intersectionPatternDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to INTERSECTION PATTERN.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SP9]; Chvátal (1980). -/
-public theorem_wanted satDec_polyManyOneRed_intersectionPattern :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec intersectionPatternDec
-
 end MetaMathlibExt.Complexity.NPComplete.IntersectionPattern
