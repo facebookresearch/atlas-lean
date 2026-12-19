@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.SAT.MaxSAT.Basic
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -32,7 +33,7 @@ set_option linter.unusedFintypeInType true
 
 @[expose] public section
 
-namespace MathlibExt.Combinatorics.Coding.ClauseMarginalDerandomization
+namespace Cslib.Algorithms.SAT.MaxSAT.MarginalDerandomization
 
 open Finset
 
@@ -42,8 +43,15 @@ variable {X J Ω : Type*} [DecidableEq X]
 that satisfies it. The empty list is false; repetitions are allowed in this representation.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§24.2, Lemma 24.2.4, pp. 460–461; the book uses distinct literals. -/
+§24.2.1, p. 459; the book uses distinct literals. -/
 def sat (C : List (X × Bool)) (x : X → Bool) := C.any fun l ↦ x l.1 == l.2
+
+/-- **Agreement with the MAX-SAT clause semantics.** Over the variables `Fin n`, a literal list
+is satisfied by an assignment exactly when the assignment satisfies the finset of its literals
+in the sense of `Cslib.Algorithms.SAT.MaxSAT.clauseSat`. -/
+theorem sat_eq_true_iff_clauseSat {n : ℕ} (C : List (Lit n)) (x : Fin n → Bool) :
+    sat C x = true ↔ clauseSat x C.toFinset := by
+  simp [sat, clauseSat]
 
 /-- **Variables of a clause.** Count each underlying variable once, regardless of the number
 and signs of its occurrences. This width, not raw list length, governs the falsification mass.
@@ -90,7 +98,7 @@ count accepted inputs, not distinct generator images. The statistical results as
 seed spaces. Rational probabilities and weights allow exact comparisons in the search.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§24.2, Definition 24.2.7, p. 462; uniform finite seeds are counted here. -/
+§24.2, Definition 24.2.1, p. 459; uniform finite seeds are counted here. -/
 def prob {A : Type*} [Fintype A] (f : A → Bool) : ℚ :=
   (#{a | f a = true} : ℕ) / (Fintype.card A : ℚ)
 
@@ -217,8 +225,9 @@ theorem weak [Fintype X] [Fintype Ω] [Nonempty Ω] [Fintype J] (G : Ω → X �
   exact mul_le_mul_of_nonneg_left (he j) (hw j)
 
 /-- **Scan a finite seed table.** Given scores on seeds $0,\ldots,N$, compare the last score
-to the cached best of the preceding prefix. Return its winning seed, score and number of score
-evaluations, choosing the earlier seed at ties. This algorithm needs no real-number oracle.
+to the cached best of the preceding prefix. Return the winning seed, its score, and a tally that
+starts at $1$ on seed $0$ and is incremented once per further table entry, choosing the earlier
+seed at ties. This algorithm needs no real-number oracle.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §24.2, Algorithm 24.2.2, p. 463; here the search returns the seed as well. -/
@@ -229,13 +238,14 @@ def search : (N : ℕ) → (Fin (N + 1) → ℚ) → Fin (N + 1) × ℚ × ℕ
     let v := f (Fin.last (N+1))
     if r.2.1 < v then (Fin.last (N+1), v, r.2.2+1) else (r.1.castSucc, r.2.1, r.2.2+1)
 
-/-- **Maximum and enumeration cost.** Scanning $N+1$ rational scores attains at the returned
-seed the largest score and evaluates the scoring function exactly $N+1$ times. When the table
-indexes $2^s$ binary seeds this is $2^s$ score evaluations, not total machine time.
+/-- **Maximum and table tally.** Scanning $N+1$ rational scores, the returned score is the
+score of the returned seed and is at least every score in the table; the third component, a
+tally that `search` increments once per table entry, equals $N+1$. When the table indexes $2^s$
+binary seeds this tally is $2^s$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §24.2, Algorithm 24.2.2 and Corollaries 24.2.19, 24.2.22, pp. 463, 466–467; the book bounds
-runtime for particular generators; here only table evaluations are counted. -/
+runtime for particular generators; here only table entries are tallied. -/
 theorem search_spec (N : ℕ) (f : Fin (N + 1) → ℚ) : let r := search N f
     r.2.1 = f r.1 ∧ r.2.2 = N+1 ∧ ∀ j, f j ≤ r.2.1 := by
   induction N with
@@ -316,4 +326,4 @@ theorem round_count (m z t : ℕ) {δ : ℚ} (hsmall : (2 : ℚ) ^ t * m * δ < 
   calc q*((1-1/q)*m) = q*m-m := by field_simp
        _ ≤ _ := by linarith
 
-end MathlibExt.Combinatorics.Coding.ClauseMarginalDerandomization
+end Cslib.Algorithms.SAT.MaxSAT.MarginalDerandomization

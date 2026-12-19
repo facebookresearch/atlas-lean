@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Combinatorics.Coding.ClauseMarginalDerandomization
+public import CSLibExt.Algorithms.SAT.MaxSAT.MarginalDerandomization
 
 /-!
 # A tight marginal loss and an actual winning seed
@@ -25,7 +25,7 @@ public section
 
 namespace ClauseMarginalDerandomizationTest
 
-open MathlibExt.Combinatorics.Coding.ClauseMarginalDerandomization
+open Cslib.Algorithms.SAT.MaxSAT.MarginalDerandomization
 
 private def G (z : Fin 4) (i : Bool) : Bool := if i then decide (z = 2) else decide (z = 3)
 private def C (j : Bool) : List (Bool × Bool) := [(false,true),(true,!j)]
@@ -35,7 +35,7 @@ private def w (j : Bool) : ℚ := if j then 1 else 3
 All projected events on the two variables have error at most $1/4$, and the disjunction of
 both positive literals has satisfaction probability $1/2$ rather than $3/4$. Enumeration
 with a second clause (first variable positive, second negative), of weights three and one
-respectively, returns seed three with score four in four score evaluations.
+respectively, returns seed three with score four and table tally four.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
