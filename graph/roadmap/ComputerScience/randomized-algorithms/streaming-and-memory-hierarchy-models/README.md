@@ -21,7 +21,6 @@
 - [Value](value.md)
 - [Integral value step](integral-value-step.md)
 - [Integral sq step](integral-sq-step.md)
-- [Integral value](integral-value.md)
 - [Integral estimate](integral-estimate.md)
 - [Integral sq](integral-sq.md)
 - [Variance value](variance-value.md)
