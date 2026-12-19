@@ -15,7 +15,7 @@ Here increasing means strictly increasing. A piecewise smooth parameter change i
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): the parameter change is one-to-one and onto.
 - [Curve Reparameterization](../../../../ComputerScience/computational-geometry/curve-similarity/curve-reparameterization.md): the endpoint-preserving convention on the unit interval.
-- [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md)
+- [Partition of an interval](../../../real-functions/integration/riemann-stieltjes-and-gauge-integrals/riemann-integral/partition.md)
 
 ## Proof depends on
 
