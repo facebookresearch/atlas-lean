@@ -21,10 +21,15 @@ Then $f$ is reducible in $\mathbb Z[[X]]$ **if and only if** it is reducible in 
 - [Units of $\mathbb{Z}_p$ with square residues are squares, for odd $p$](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/odd-formula/is-square-of-is-square-to-zmod.md), for the unit part of the discriminant in the odd-prime comparison (v1, Proposition 3.1(i), p. 5; Theorem 3.11, p. 10).
 - Birmajer–Gil–Weiner, Theorem 4.5, p. 14: for $p=2$, Propositions 4.1–4.4 supply the separate comparison using the square conditions in $\mathbb Z_2$.
 - [Squares among the units of $\mathbb{Z}_2$](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/two-formula/is-square-unit-iff-to-zmod-pow-three-eq.md), for the congruence modulo $8$ used in the dyadic comparison (v1, Propositions 4.1–4.4, pp. 11–14; Theorem 4.5, p. 14).
+- [Quadratic reducibility when twice the linear exponent is smaller](reducibility-with-small-linear-exponent.md)
+- [Quadratic irreducibility in the odd-exponent case](irreducibility-with-odd-constant-exponent.md)
+- [Scaling a series factorization to a prime-square constant term](scale-to-prime-square-constant-term.md)
+- [Dyadic quadratic irreducibility when the constant exponent is twice the linear exponent](dyadic-irreducibility-at-equal-valuation.md)
 
 ## Expansion
 
-Formalize the odd-prime and dyadic comparisons separately, retaining the nonunit condition on both formal factors when translating the coefficient equations into a factorization.
+
+The cases $2m<n$ and $2m>n$ with $n$ odd are settled for every prime, as is the dyadic boundary $n=2m$. For odd $p$ and $n=2\nu\le 2m$, the scaling lemma reduces a series factorization to the prime-square case; the comparison from that normalized series factorization to the $p$-adic polynomial ring and the construction back to the original integer series remain. For $p=2$, the comparison remains for $n=2\nu<2m$, where the source separates $m=\nu+1$ from $m>\nu+1$. The series constructions must retain nonunit constant terms in both factors.
 
 ## Related results
 
