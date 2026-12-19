@@ -6,5 +6,6 @@ These pages describe the boundary-distance function, hulls tested by plurisubhar
 - [Hull tested by plurisubharmonic functions on an open set](plurisubharmonic-hull.md)
 - [A plurisubharmonic negative logarithmic boundary distance yields an exhaustion](boundary-distance-gives-exhaustion.md)
 - [A continuous plurisubharmonic exhaustion controls plurisubharmonic hulls](exhaustion-controls-hulls.md)
-- [Plurisubharmonic hull convexity traps the images of analytic discs](hulls-control-discs.md)
+- [Plurisubharmonic boundary estimate on a closed analytic disc](plurisubharmonic-boundary-estimate-on-a-closed-analytic-disc.md)
+- [Plurisubharmonic hull convexity traps the images of analytic discs](disc-compactness-from-plurisubharmonic-hull-convexity.md)
 - [Disc compactness forces plurisubharmonicity of the boundary-distance function](discs-control-boundary-distance.md)
