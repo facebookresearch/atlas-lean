@@ -230,9 +230,8 @@ Roberto Avanzi et al., *CRYSTALS-Kyber: Algorithm Specifications And Supporting
 Documentation (version 3.02)*, 4 August 2021, §1.1, “Modular reductions” (p. 4) and
 “Sampling from a binomial distribution,” Algorithm 2 (p. 7). -/
 public theorem centeredBinomial_polynomial_noise_tail {Ω : Type*}
-    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (η : ℕ+)
+    [MeasurableSpace Ω] (P : Measure Ω) (η : ℕ+)
     {k n q : ℕ} (X : Ω → Fin k → Fin n → ℤ)
-    (h_indep : iIndepFun (fun ij : Fin k × Fin n => fun ω => X ω ij.1 ij.2) P)
     (h_law : ∀ (i : Fin k) (j : Fin n),
       HasLaw (fun ω => X ω i j) (centeredBinomial η).toMeasure P)
     (h_noWrap : 2 * (η : ℕ) < q) (t : ℝ) (h_t : 0 ≤ t) :
@@ -245,7 +244,6 @@ public theorem centeredBinomial_polynomial_noise_tail {Ω : Type*}
     (∀ᵐ ω ∂P, ∀ (i : Fin k) (j : Fin n), (x ω i j).valMinAbs = X ω i j) ∧
     (∀ᵐ ω ∂P, ∀ (i : Fin k) (j : Fin n), |((x ω i j).valMinAbs : ℝ)| ≤ (η : ℝ))
     := by
-  have _ := h_indep
   intro x tail
   have h_ae_one : ∀ (i : Fin k) (j : Fin n),
       ∀ᵐ ω ∂P, X ω i j ∈ (centeredBinomial η).support :=
