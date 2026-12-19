@@ -22,8 +22,8 @@ vanishing questions; existence of an ordinary limit alone does not imply its exa
 
 - [The derived-limit and product–difference results](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limits-of-abelian-groups.md)
 - [The Milnor short exact sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
-- [The tower cokernel construction](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
-- [The Mittag-Leffler vanishing result](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
+- [The tower cokernel construction](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [The Mittag-Leffler vanishing result](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
 
 The wider scope retains arbitrary small indexing categories, Roos models, coefficient and
 indexing comparisons, homotopy inverse limits, and adic completion. The countable landmarks
@@ -54,8 +54,8 @@ limit existence does not establish exactness.
 
 - [Derived limits of abelian groups](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/derived-limits-of-abelian-groups.md)
 - [Milnor sequences](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
-- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
-- [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
+- [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
 - [The ordinary limit universal property](../../limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
 ## Sources

@@ -10,9 +10,9 @@ Example: with $w = 10^{-7}$, $u = 10^{-9}$ and $v = 10^{-7}$ per cell division, 
 
 ## Remarks
 
-The source reads its $x_{10}$ as the frequency of cells that "have made as many as 10 steps toward the target".
+The source reads its $x_{10}$ as the frequency of cells that are already 10 steps closer to the target.
 
-The source adds: "Sexual reproduction and exchange of genetic material can further increase the efficiency of the search processes by a linear factor."
+The source adds that sexual reproduction, together with genetic exchange, can raise the efficiency of searching further, by a linear factor.
 
 ## Sources
 

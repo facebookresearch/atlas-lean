@@ -23,7 +23,7 @@ distribution functions.
 
 ## Background
 
-- [Fubini–Tonelli theorem for iterated integrals](../iterated-integrals/README.md): used in the proof
+- [Fubini–Tonelli theorem for iterated integrals](../product-measures-and-iterated-integrals/iterated-integrals/README.md): used in the proof
 
 ## Sources
 
