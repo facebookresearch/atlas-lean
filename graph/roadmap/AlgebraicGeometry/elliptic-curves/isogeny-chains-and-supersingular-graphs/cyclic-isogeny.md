@@ -18,10 +18,14 @@ Facts used with this definition, proved on the pages listed under Proof depends 
 - [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [Structure of the prime-power torsion of an elliptic curve](../isogenies-of-elliptic-curves/structure-of-prime-power-torsion.md)
+- [Generators of prime-order subgroups in elliptic curve torsion](generators-of-prime-order-subgroups-in-elliptic-curve-torsion.md)
 
 ## Expansion
 
+
 The definition itself needs only the notion of an isogeny and its kernel. Each recorded fact is one line from the pages it cites: the kernel order is the degree for separable isogenies; separable isogenies are determined by their kernels up to an isomorphism of the target, over $\bar k$, with descent to $k$ for Galois-stable kernels over perfect $k$; and $E[N]$ has rank two for $N$ prime to the characteristic.
+
+Over a finite field of characteristic different from the prime $\ell$, the [generators of prime-order subgroups in elliptic curve torsion](generators-of-prime-order-subgroups-in-elliptic-curve-torsion.md) give an explicit list of the possible geometric kernels of degree-$\ell$ isogenies (Costache et al., arXiv:1806.05709v2, Section 4, pp. 9–10).
 
 ## Sources
 
