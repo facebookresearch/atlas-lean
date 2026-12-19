@@ -34,6 +34,8 @@ which takes two cusp forms of the same weight and character and so does not appl
 
 The proof is that of the source below, as the Expansion describes.
 
+- [Theta series of an ideal class](theta-series-of-an-ideal-class.md)
+
 ## Sources
 
 - B. H. Gross and D. B. Zagier, *Heegner points and derivatives of $L$-series*, Invent. Math. 84 (1986), 225–320,
