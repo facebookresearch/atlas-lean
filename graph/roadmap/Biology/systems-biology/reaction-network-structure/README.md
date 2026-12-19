@@ -24,3 +24,5 @@ Deterministic mass-action reaction networks: steady-state varieties and their bo
 - [Monotone systems and sign consistency](monotone-systems-and-sign-consistency/README.md)
 - [Emergence of autocatalytic sets in random catalysis](emergence-of-autocatalytic-sets-in-random-catalysis/README.md)
 - [Pseudo-RAF sets of catalytic reaction systems](pseudo-raf-sets-of-catalytic-reaction-systems/README.md)
+- [Nondegeneracy in a stoichiometric compatibility class](nondegeneracy-in-a-stoichiometric-compatibility-class.md)
+- [Augmented steady-state Jacobian in positive incidence coordinates](augmented-steady-state-jacobian-in-positive-incidence-coordinates.md)
