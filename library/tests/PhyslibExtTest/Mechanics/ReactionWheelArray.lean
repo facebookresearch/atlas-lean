@@ -52,12 +52,8 @@ private lemma array_dynamics
     ext j i
     simp [Matrix.one_apply, Pi.single_apply]
   simpa only [hAw, Matrix.one_mulVec] using
-    PhyslibExt.Physics.reactionWheelArray_dynamics 3 (by decide)
-      (fun i => Pi.single i 1) (by intro i; simp [dotProduct, Pi.single_apply])
-      (fun _ => 1) (by intro i; exact zero_lt_one)
-      (1 + ∑ i : Fin 3, (1 : ℝ) • Matrix.vecMulVec (Pi.single i 1) (Pi.single i 1))
-      1 (by simp) Matrix.PosDef.one ω (fun t => h t - ω t) h τw τext
-      (by intro t i; simp [dotProduct, Pi.single_apply]) hω hh R hR
+    PhyslibExt.Physics.reactionWheelArray_dynamics 3
+      (fun i => Pi.single i 1) 1 ω h τw τext hω hh R hR
 
 example (ω h τw τext : ℝ → Fin 3 → ℝ) (hω : Differentiable ℝ ω)
     (hh : ∀ t, HasDerivAt h (τw t) t)
@@ -137,12 +133,8 @@ example (ω τext : ℝ → Fin 3 → ℝ) (h τw : ℝ → Fin 4 → ℝ)
         ω t ⨯₃ (ω t + fourWheelMatrix *ᵥ h t) = τext t)
     (hrate : ω t = 0) (hfree : τext t = 0) (hdrive : τw t = ![1, 2, 3, 4]) :
     deriv ω t = ![-9 / 5, -17 / 5, 4 / 5] := by
-  have hd := PhyslibExt.Physics.reactionWheelArray_dynamics 4 (by decide)
-    fourWheelAxes fourWheelAxes_unit (fun _ => 1) (fun _ => zero_lt_one)
-    (1 + ∑ i : Fin 4, (1 : ℝ) • Matrix.vecMulVec (fourWheelAxes i) (fourWheelAxes i))
-    1 (by simp) Matrix.PosDef.one ω
-    (fun s i => h s i - fourWheelAxes i ⬝ᵥ ω s) h τw τext
-    (by intro s i; simp) hω hh R hR
+  have hd := PhyslibExt.Physics.reactionWheelArray_dynamics 4
+    fourWheelAxes 1 ω h τw τext hω hh R hR
   have heq := ((hd.1 t).mp (by simpa only [Matrix.one_mulVec, fourWheelMatrix] using hbalance)).1
   simp only [Matrix.one_mulVec, hrate, map_zero, LinearMap.zero_apply, add_zero, hfree,
     hdrive] at heq
@@ -162,12 +154,8 @@ example (ω τext : ℝ → Fin 3 → ℝ) (h τw : ℝ → Fin 4 → ℝ)
     (hwheel : τw t = 0) (hstationary : deriv ω t = 0)
     (hrate : ω t = ![0, 0, 1]) (hmomentum : h t = ![1, 2, 3, 4]) :
     τext t = ![-17 / 5, 9 / 5, 0] := by
-  have hd := PhyslibExt.Physics.reactionWheelArray_dynamics 4 (by decide)
-    fourWheelAxes fourWheelAxes_unit (fun _ => 1) (fun _ => zero_lt_one)
-    (1 + ∑ i : Fin 4, (1 : ℝ) • Matrix.vecMulVec (fourWheelAxes i) (fourWheelAxes i))
-    1 (by simp) Matrix.PosDef.one ω
-    (fun s i => h s i - fourWheelAxes i ⬝ᵥ ω s) h τw τext
-    (by intro s i; simp) hω hh R hR
+  have hd := PhyslibExt.Physics.reactionWheelArray_dynamics 4
+    fourWheelAxes 1 ω h τw τext hω hh R hR
   have heq := hd.2.2.2 t (by simpa only [Matrix.one_mulVec, fourWheelMatrix] using hcoupled) hwheel
   have hext : τext t = ω t ⨯₃ (fourWheelMatrix *ᵥ h t) := by
     simpa only [Matrix.one_mulVec, hstationary, cross_self, add_zero, sub_eq_zero,
