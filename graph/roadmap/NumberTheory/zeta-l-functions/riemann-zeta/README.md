@@ -19,3 +19,7 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 - [Even zeta values and Bernoulli numbers](zeta-even-integers-bernoulli.md)
 - [Statement of the Riemann hypothesis](riemann-hypothesis-statement.md)
 - [The Lindelöf hypothesis and bounds on its exponent](lindelof-hypothesis/README.md)
+- [The constant term of zeta at its pole](the-constant-term-of-zeta-at-its-pole/README.md)
+- [The residue of the Hurwitz zeta function at one](the-residue-of-the-hurwitz-zeta-function-at-one/README.md)
+- [Negative Hurwitz zeta values from Bernoulli polynomials](negative-hurwitz-zeta-values-from-bernoulli-poly/README.md)
+- [Reflection of the logarithmic derivative of zeta](reflection-of-the-logarithmic-derivative-of-zeta/README.md)

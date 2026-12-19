@@ -11,3 +11,4 @@ Zeros of the Riemann zeta function: the Riemann hypothesis and its elementary cr
 - [The de Bruijn–Newman constant is zero (conjecture)](amr93-problem0062/README.md)
 - [Classical zero-free region constant for the Riemann zeta function](classical-zero-free-region-constant/README.md)
 - [Horizontal contours avoiding finitely many ordinates](good-ordinate-grid/README.md)
+- [Hardy’s real function detects critical-line zeros](hardy-s-real-function-detects-critical-line-zero/README.md)
