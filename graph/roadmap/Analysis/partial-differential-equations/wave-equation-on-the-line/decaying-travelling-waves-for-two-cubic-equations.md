@@ -18,8 +18,19 @@ where $\operatorname{sech} y=1/\cosh y$. At $v=1$ or $v=-1$ neither equation has
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
-- [Picard–Lindelöf theorem with an explicit existence interval](../../ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md)
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Picard–Lindelöf theorem with an explicit existence interval](../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md)
+
+## Expansion
+
+A good expansion links:
+
+- Reduction of the travelling-wave ansatz $u(x,t)=F(x-vt)$ to a second-order ordinary differential equation for $F$.
+- Nonexistence at $|v|=1$: a continuous profile with values in a finite set is constant.
+- The conserved quantity of the profile equation, and its value zero for a profile tending to zero at one end.
+- Nonexistence of decaying profiles on the side of $|v|=1$ where the equation has the wrong sign.
+- The profiles $\pm\operatorname{sech}((\xi-a)/\sqrt{|1-v^2|})$ solve the profile equation, from $\operatorname{sech}'=-\operatorname{sech}\tanh$ and $\tanh'=\operatorname{sech}^2$.
+- Every nonzero decaying profile is a translate of one of these, by uniqueness for the first-order equation given by the conserved quantity.
 
 ## Sources
 
