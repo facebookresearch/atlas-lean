@@ -16,13 +16,18 @@ so that $\Sigma^\pi = (I - \gamma^2 P^\pi)^{-1}\sigma_{V^\pi}$.
 
 ## Depends on
 
-- [Bellman values are expected discounted returns](../../bellman-values-are-expected-discounted-returns.md)
+- [Stochastic Markov decision process](../../../../heuristic-search-and-planning/value-iteration/stochastic.md)
+- [Deterministic policy as a stochastic policy](../../stochastic-policies-and-discounted-occupancy/of-det.md)
+- [State Action Kernel](../../../../not-yet-classified/simulation-lemma-q/state-action-kernel.md)
+- [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
+- [Expectation under the chain started from a point](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-expectation.md)
 - [Q-value of an action](../../../../heuristic-search-and-planning/value-iteration/q-value.md)
 - [Value of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-value.md)
 
 ## Proof depends on
 
-- [Bellman values are expected discounted returns](../../bellman-values-are-expected-discounted-returns.md)
+- [Markov property](../../../../../Probability/markov-chains/markov-and-strong-markov-properties/markov-property-full.md)
+- [Expected discounted cost of a stationary policy](../../markov-decision-processes/stationary-policy-expected-cost.md)
 
 ## Expansion
 
