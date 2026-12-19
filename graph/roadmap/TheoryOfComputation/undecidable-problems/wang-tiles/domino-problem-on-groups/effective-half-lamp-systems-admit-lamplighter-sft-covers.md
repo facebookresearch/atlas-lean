@@ -14,10 +14,13 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$, let $\mathcal S=(\mathbb Z/2)^{(\mat
 ## Proof depends on
 
 - [Wang towers are encoded by lamplighter sofic shifts](wang-towers-are-encoded-by-lamplighter-sofic-shifts.md)
+- [The lamplighter tree SFT has zero entropy](lamplighter-tree-sft-has-zero-entropy.md)
+- [The lamplighter tree SFT covers the lamp action nine-to-one](lamplighter-tree-sft-covers-the-lamp-action-nine-to-one.md)
 
 ## Expansion
 
-The construction should be split into effective $\mathcal H$-systems and pullback/induction, the fixed-point Wang-tileset simulation of an enumerating Turing machine, the sofic lamp-action scaffolding of Section 5, and the SFT cover and block map assembled in Theorem 6.1. The entropy and almost-$(\mathbb Z/3)^2$-to-$1$ clauses require the zero-entropy scaffolding and Proposition 5.14.
+
+The tree SFT is specified by a local tetrahedron rule. Its zero entropy and exact nine-to-one factor onto the lamp action account for the entropy and fiber-size contributions of the scaffold in Theorem 6.1. The remaining steps are to unpack effective half-lamp systems and pullback and induction, explain the fixed-point Wang-tile simulation and its verification of the enumerated forbidden patterns, and show how the Toeplitz layer stores Cantor-space data for general effective systems. The proof must then assemble the effective cover and block map and explain why the cover over the product with the tree SFT is almost everywhere one-to-one.
 
 ## Sources
 

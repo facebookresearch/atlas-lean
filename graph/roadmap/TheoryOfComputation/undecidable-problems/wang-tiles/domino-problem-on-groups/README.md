@@ -21,3 +21,6 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 - [Nonemptiness of effective half-lamp subshifts is $\Pi^0_1$-complete](nonemptiness-of-effective-half-lamp-subshifts-is-pi01-complete.md)
 - [The domino problem of the lamplighter group is undecidable](the-domino-problem-of-the-lamplighter-group-is.md)
 - [The seeded tiling problem on the lamplighter group is undecidable](seeded-tiling-problem-on-the-lamplighter-group.md)
+- [The lamplighter tree SFT](lamplighter-tree-sft.md)
+- [The lamplighter tree SFT has zero entropy](lamplighter-tree-sft-has-zero-entropy.md)
+- [The lamplighter tree SFT covers the lamp action nine-to-one](lamplighter-tree-sft-covers-the-lamp-action-nine-to-one.md)
