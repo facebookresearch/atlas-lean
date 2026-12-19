@@ -29,3 +29,5 @@
 - [Decay of the line-of-descent coefficient ratios](line-count-ratio-decay.md)
 - [Uniform cutoff for strict decrease of line-of-descent coefficients](line-count-uniform-decrease-cutoff.md)
 - [Parity brackets for a decreasing alternating series](alternating-sum-parity-brackets.md)
+- [Speed weight for the Wright–Fisher diffusion with diploid selection](diploid-selection-speed-weight.md)
+- [Orthogonality of diploid Wright–Fisher eigenfunctions in the speed weight](diploid-selection-eigenfunction-orthogonality.md)
