@@ -1,21 +1,17 @@
-# Message complexity of Chang–Roberts and Peterson ring election
+# Message complexity of Chang–Roberts ring election
 
-On a unidirectional asynchronous FIFO ring of $n$ processes with distinct identifiers in which all processes initiate, the Chang–Roberts algorithm elects exactly the maximum identifier, terminates, and sends at most $n(n+1)/2$ messages; averaged over all cyclic arrangements of identifiers it sends exactly $n H_n$ messages, where $H_n$ is the $n$-th harmonic number. Peterson's two-hop algorithm, in which active processes compare their temporary identifier with those of the two preceding active processes, at least halves the number of active processes in each phase, elects a unique leader within $\lceil \log_2 n \rceil + 1$ phases, and sends $O(n \log n)$ messages.
+Let $\mathrm{id}$ assign a natural-number identifier to each process $0, \dots, n$ of the Chang–Roberts ring, in which every process starts by sending its identifier to its [successor](../../chang-roberts-leader-election/succ.md), and executions [deliver](../../chang-roberts-leader-election/deliver.md) messages along a schedule of processes, starting from the [initial state](../../chang-roberts-leader-election/initial.md), as in [the Chang–Roberts transition system](../../chang-roberts-leader-election/lts.md). Let [$\mathrm{hops}(j)$](../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/chang-roberts-message-complexity/hops.md) be the least distance forward from $j$ to a process $k$ with $\mathrm{id}(j) \le \mathrm{id}(k)$, the distance from $j$ to itself being $n + 1$, and let $M = \sum_j \mathrm{hops}(j)$. Then:
 
-## Proof sketch
+1. A [state](../../chang-roberts-leader-election/state.md) admits no delivery exactly when every channel is empty. Every execution has at most $M$ deliveries, and every [reachable state](../../chang-roberts-leader-election/reachable.md) has an execution that empties every channel: the algorithm terminates.
+2. An execution empties every channel exactly when it has $M$ deliveries. Then the messages sent, the $n + 1$ initial ones and [the forwarded ones](../../../../TheoryOfComputation/not-yet-classified/part-05/part-02/chang-roberts-message-complexity/sent.md), number exactly $M$.
+3. If the identifiers are distinct, every execution that empties every channel has elected the process with the largest identifier, and no other process.
+4. $M \le (n + 1)(n + 2)/2$, with equality for the identifiers $n, n - 1, \dots, 0$, which decrease along the ring.
+5. If the identifiers are distinct, the average of $M$ over the $(n + 1)!$ arrangements $\mathrm{id} \circ \sigma$ of the identifiers on the ring is $(n + 1) H_{n + 1}$, where $H_m = 1 + 1/2 + \dots + 1/m$. Moreover $M$ does not change when the identifiers are rotated one place along the ring, so the $n + 1$ rotations of an arrangement, which make up one cyclic arrangement, have the same $M$. Exactly one of these rotations puts $\mathrm{id}(0)$ at process $0$; so the $n!$ arrangements with $\sigma(0) = 0$ stand for the cyclic arrangements, one each, and the average of $M$ over them, the average over cyclic arrangements, is also $(n + 1) H_{n + 1}$.
 
-In Chang–Roberts, the message of identifier $x$ travels until it meets a larger identifier, so total messages are the sum of these arc lengths; averaging over all arrangements, the identifier with $k - 1$ larger ones travels $n/k$ links in expectation, which sums to $n H_n$. In Peterson's algorithm a process survives a phase only if its middle value is a local maximum, and no two consecutive active processes both survive.
+## Related topics
 
-## Depends on
-
-- [The Chang–Roberts transition system](../../chang-roberts-leader-election/lts.md)
-- [Only the maximum is elected](../../chang-roberts-leader-election/leader-max.md)
-
-## Proof depends on
-
-- [Message complexity of Hirschberg–Sinclair leader election](../../local-distributed-algorithms/message-complexity-of-hirschbergsinclair-leader.md)
+- [Message complexity of Peterson's ring election](../../../not-yet-classified/peterson-ring-election/peterson-message-complexity.md): for distinct initial values on a ring of $N$ processes, in every reachable state of Peterson's basic algorithm every elected process has the largest initial value, some process is elected when no delivery is possible, for every phase $p \ge 1$ the processes that have started phase $p + 1$ are at most half of those that have started phase $p$, every process has started at most $\lfloor \log_2 N \rfloor + 1$ phases, and at most $2N \lfloor \log_2 N \rfloor + N$ messages have been sent; every execution has at most $2N \lfloor \log_2 N \rfloor + N$ deliveries.
 
 ## Sources
 
-- Ernest Chang and Rosemary Roberts, "An Improved Algorithm for Decentralized Extrema-Finding in Circular Configurations of Processes", Communications of the ACM, 1979.
-- Gary L. Peterson, "An O(n log n) Unidirectional Algorithm for the Circular Extrema Problem", ACM Transactions on Programming Languages and Systems, 1982.
+- Ernest Chang and Rosemary Roberts, "An Improved Algorithm for Decentralized Extrema-Finding in Circular Configurations of Processes", Communications of the ACM 22(5) (1979), 281–283: the Proposition, and in the Performance Analysis the message passes in (b) Worst Case and (c) Average Case. The source counts message passes, a pass being the sending of a message, for processes numbered $1, \dots, n$ on a circle; it shows that only the highest number is detected, that processes in decreasing order make $n(n + 1)/2$ passes in all, which it calls the worst case, and that over a random arrangement of the numbers the expected number of passes is $n(1 + 1/2 + \dots + 1/n)$. The termination, the exact count of the messages of an execution that empties every channel, the bound $M \le (n + 1)(n + 2)/2$ for all identifiers, distinct or not, the invariance under rotations and the average over cyclic arrangements are derived here.
