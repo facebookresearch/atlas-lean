@@ -21,6 +21,8 @@ public import CSLibExt.Crypto.PublicKey.Assumptions.ModuleLWE
 * Non-vacuity: over `ℤ_2[X]/(X + 1)` with `m = d = 1`, the secret and the error both `0` and coins
   in `Unit`, the distinguisher "is `b = 0`?" outputs `1` on every real sample and with probability
   at most `1/2` on random ones, so `DecisionModuleLWE` fails for the class of all families.
+* A nonzero product: with the secret the all-ones vector instead, the same distinguisher outputs
+  `1` in the real experiment with probability `1/2`, since `A *ᵥ 1 = 0` only for `A = 0`.
 -/
 
 @[expose] public section
@@ -143,6 +145,48 @@ theorem half_le_mlweAdvantage_isZero :
   rw [mlweAdvantage, advantage, hreal]
   rw [abs_of_nonneg (by linarith [winProb_le_one (mlweRand isZero)])]
   linarith
+
+/-- Over `ℤ_2[X]/(X + 1)` with `m = d = 1`, the secret the all-ones vector `1`, the error `0` and
+coins in `Unit`, the real sample is `(A, A *ᵥ 1)` and `A *ᵥ 1 = 0` only for `A = 0`, so `isZero`
+outputs `1` in the real experiment with probability `1/2`, not `1` as with the secret `0`: the term
+`A *ᵥ s` is not always `0`. -/
+theorem winProb_mlweReal_one_isZero :
+    winProb (mlweReal (PMF.pure 1) (PMF.pure 0) isZero) = 1 / 2 := by
+  classical
+  have hA : ∀ A : Matrix (Fin 1) (Fin 1) (NegacyclicRing (ZMod 2) 1),
+      A *ᵥ (1 : Fin 1 → NegacyclicRing (ZMod 2) 1) = 0 ↔ A = 0 := by
+    intro A
+    constructor
+    · intro h
+      ext i j
+      fin_cases i
+      fin_cases j
+      simpa [Matrix.mulVec, dotProduct] using congrFun h 0
+    · rintro rfl
+      simp
+  have : (fun ω : Matrix (Fin 1) (Fin 1) (NegacyclicRing (ZMod 2) 1) × Unit =>
+      (PMF.pure (1 : Fin 1 → NegacyclicRing (ZMod 2) 1)).bind fun s =>
+        (PMF.pure (0 : Fin 1 → NegacyclicRing (ZMod 2) 1)).map fun e =>
+          isZero ω.1 (ω.1 *ᵥ s + e) ω.2) = fun ω => PMF.pure (decide (ω.1 = 0)) := by
+    funext ω
+    simp [isZero, PMF.pure_map, hA]
+  rw [mlweReal, this]
+  rw [show ((uniformOfFintype (Matrix (Fin 1) (Fin 1) (NegacyclicRing (ZMod 2) 1) × Unit)).bind
+      fun ω => PMF.pure (decide (ω.1 = 0))) =
+      (uniformOfFintype _).map fun ω :
+        Matrix (Fin 1) (Fin 1) (NegacyclicRing (ZMod 2) 1) × Unit => decide (ω.1 = 0)
+      from PMF.bind_pure_comp _ _]
+  rw [winProb_map_uniform]
+  have hfilter : (univ.filter fun ω : Matrix (Fin 1) (Fin 1) (NegacyclicRing (ZMod 2) 1) × Unit =>
+      decide (ω.1 = 0) = true) = {(0, ())} := by
+    ext ⟨A, c⟩
+    simp
+  have hM : Fintype.card (Matrix (Fin 1) (Fin 1) (NegacyclicRing (ZMod 2) 1)) = 2 := by
+    rw [Fintype.card_congr (Matrix.of (m := Fin 1) (n := Fin 1)
+      (α := NegacyclicRing (ZMod 2) 1)).symm]
+    simp [card_negacyclicRing]
+  rw [hfilter, card_singleton, Fintype.card_prod, hM, Fintype.card_unit]
+  norm_num
 
 /-- **Non-vacuity of the decision Module-LWE assumption.** Over `ℤ_2[X]/(X + 1)` with
 `m = d = 1`, the secret and the error both `0` and coins in `Unit` for every `κ`, the decision
