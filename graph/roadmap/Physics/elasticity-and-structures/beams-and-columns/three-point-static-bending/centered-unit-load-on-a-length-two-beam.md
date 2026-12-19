@@ -16,10 +16,11 @@ The formula is cubic on either side of the load. Its fourth derivative in the be
 - [Integral against a scalar point-mass measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-dirac.md): with the spatial one-sided transform, the interior unit mass gives $e^{-s}$; the downward orientation supplies the minus sign.
 - [Laplace transform of a derivative](../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transform-of-a-derivative.md): the classical identity supplies the initial-data terms on smooth pieces, not the jump rule by itself. With $c_1=y^{\prime}(0)$ and $c_2=y^{(3)}(0)$ the half-line transform calculation before enforcing the right pin gives $Y(s)=c_1/s^2+c_2/s^4-e^{-s}/s^4$.
 - [Is Simply Supported Solution](../prismatic-members/is-simply-supported-solution.md): the remaining pin equations at $x=2$ give $-1+2c_2=0$ and $-1/6+2c_1+4c_2/3=0$, hence $c_2=1/2$ and $c_1=-1/4$.
+- [Laplace transform of the unit-shifted cubic term](unit-shifted-cubic-laplace-transform.md): inverts the load term $-e^{-s}/s^4$ in the spatial transform.
 
 ## Expansion
 
-Attach the distributional derivative and shifted cubic transform steps in Example 6.4.3, p. 318, using the polynomial transform pair in Table 6.1, p. 295, and the second shifting property (6.1), p. 302.
+Use the shifted cubic transform pair to invert the load term in Example 6.4.3. To verify the beam equation on $(0,2)$, compute the jump of the classical third derivative at $x=1$ and justify that its distributional derivative is the negative unit point mass there.
 
 ## Related topics
 
