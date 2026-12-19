@@ -32,10 +32,9 @@ the greatest output of the two-activity problem is the lower envelope of the thr
 $b$, $(3b+2f)/7$, and $2f$. The formula is defined on all real pairs; the optimization
 interpretation is for the nonnegative quadrant.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example A.2.1 and (A.3)–(A.6), pp. 334–335, give the
-constraints, objective, and a primal and dual solution for capacities $(6,5)$. The full
-capacity-dependent formula is derived here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example A.2.1 and (A.3)–(A.6),
+pp. 334–335)][karlin2016alive] give the constraints, objective, and a primal and dual solution for
+capacities $(6,5)$. The full capacity-dependent formula is derived here. -/
 def capacityValue (b f : ℝ) : ℝ := min b (min ((3 * b + 2 * f) / 7) (2 * f))
 
 private def mix (b f : ℝ) : ℝ × ℝ :=
@@ -75,9 +74,9 @@ nonnegative activities and resource limits $4x+y≤b$, $x+2y≤f$. If $2b≤f$ t
 $(0,b)$; if $4f≤b$ it is $(f,0)$. Between those regimes both limits bind and the optimizer is
 $((2b-f)/7,(4f-b)/7)$. The formulas agree where regimes meet, including the zero-capacity case.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example A.2.1 and Figure A.1, p. 334, give $(1,2)$ with
-value $4$ at $(b,f)=(6,5)$. The complete regime and uniqueness statements are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example A.2.1 and Figure A.1,
+p. 334)][karlin2016alive] give $(1,2)$ with value $4$ at $(b,f)=(6,5)$. The complete regime and
+uniqueness statements are proved here. -/
 theorem optimal_mix (b f : ℝ) (hb : 0 ≤ b) (hf : 0 ≤ f) :
     let F := fun x y : ℝ => 0 ≤ x ∧ 0 ≤ y ∧ 4 * x + y ≤ b ∧ x + 2 * y ≤ f
     IsGreatest {s : ℝ | ∃ x y, F x y ∧ s = 2 * x + y} (capacityValue b f) ∧
@@ -109,10 +108,9 @@ exactly when it is dual feasible ($u ≥ 0$, $v ≥ 0$, $4u+v ≥ 2$, $u+2v ≥ 
 $V(b,f) = bu + fv$. This covers capacities on the axes and at the origin; there is no
 differentiability assumption.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §A.2.1, pp. 334–335, equations (A.3)–(A.6), gives the dual
-cost bound and an attaining vector for its numerical example. The if-and-only-if over all
-nonnegative new capacity pairs is proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§A.2.1, equations (A.3)–(A.6),
+pp. 334–335)][karlin2016alive] gives the dual cost bound and an attaining vector for its numerical
+example. The if-and-only-if over all nonnegative new capacity pairs is proved here. -/
 theorem supporting_iff (b f u v : ℝ) (hb : 0 ≤ b) (hf : 0 ≤ f) :
     (∀ B F : ℝ, 0 ≤ B → 0 ≤ F →
       capacityValue B F ≤ capacityValue b f + (B - b) * u + (F - f) * v) ↔
@@ -140,9 +138,9 @@ At $(4t,t)$ it is $(u,2-4u)$ for $0≤u≤3/7$. Prices support against every non
 pair, not just perturbations along the boundary. Both continua coexist with unique primal
 allocations.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §A.2.1, pp. 334–335, gives a dual solution at capacities
-$(6,5)$. The supporting-price segments at the two different resource boundaries are proved here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§A.2.1, pp. 334–335)][karlin2016alive]
+gives a dual solution at capacities $(6,5)$. The supporting-price segments at the two different
+resource boundaries are proved here. -/
 theorem transition_prices (t u v : ℝ) (ht : 0 < t) :
     let S := fun b f : ℝ => ∀ B F : ℝ, 0 ≤ B → 0 ≤ F →
       capacityValue B F ≤ capacityValue b f + (B - b) * u + (F - f) * v
@@ -168,9 +166,9 @@ output four is attained only by $(x,y)=(1,2)$. The only nonnegative dual-feasibl
 attaining total charge four are $(3/7,2/7)$. Thus the multiplicity of prices at the regime
 boundaries is absent at these capacities.
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, Example A.2.1 and §A.2.1, pp. 334–335, give the primal
-point, its value and the dual certificate. The uniqueness certificates are verified here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (Example A.2.1 and §A.2.1,
+pp. 334–335)][karlin2016alive] give the primal point, its value and the dual certificate. The
+uniqueness certificates are verified here. -/
 theorem six_five (x y u v : ℝ) :
     capacityValue 6 5 = 4 ∧
     ((0 ≤ x ∧ 0 ≤ y ∧ 4 * x + y ≤ 6 ∧ x + 2 * y ≤ 5 ∧ 2 * x + y = 4) ↔ x = 1 ∧ y = 2) ∧
@@ -198,10 +196,10 @@ $s(1+t)/b + (1-s)(2-3t/2)/f$. This game has a saddle point $(t,s) ∈ [0,1]^2$ w
 $1/V(b,f)$. Every mix uses positive amounts of both resources; it is the pricing player whose
 strategy may put all weight on one resource ($s = 0$ or $s = 1$).
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' 13 December 2016 edition, §§A.1–A.2, pp. 333–335, connect minimax and linear programs
-and give the two-resource example. This particular normalized game, its reciprocal value and
-its optimal mixed strategies from the primal and dual certificates are derived here. -/
+Source: [A. R. Karlin and Y. Peres, *Game Theory, Alive* (§§A.1–A.2, pp. 333–335)][karlin2016alive]
+connect minimax and linear programs and give the two-resource example. This particular normalized
+game, its reciprocal value and its optimal mixed strategies from the primal and dual certificates
+are derived here. -/
 theorem resource_game (b f : ℝ) (hb : 0 < b) (hf : 0 < f) :
     let A := fun t s : ℝ =>
       s * (2 * t / b + (1 - t) / b) + (1 - s) * (t / (2 * f) + 2 * (1 - t) / f)
