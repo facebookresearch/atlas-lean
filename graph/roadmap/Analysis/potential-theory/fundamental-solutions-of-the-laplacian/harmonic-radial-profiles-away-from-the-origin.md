@@ -26,7 +26,7 @@ Here harmonic means that $u$ is $C^2$ and $\Delta u=0$ on the punctured space.
 - [Integral of a derivative on an ordered interval](../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrates the known derivative on a compact interval inside the positive axis.
 - [Product rule for the diffusion term](../../ordinary-differential-equations/mechanical-and-engineering-models/continuum-balances/deriv-mul-deriv.md): take $D(r)=r^{n-1}$ and $v=F$ in the one-variable product rule.
 - [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): a vanishing derivative makes $r^{n-1}F'(r)$ constant on positive radii.
-- [Euclidean Laplacian in terms of the radial profile](laplacian-in-terms-of-the-radial-profile.md)
+- [Euclidean Laplacian in terms of the radial profile](euclidean-laplacian-of-a-radial-function.md)
 - [Integral affine reciprocal](../../real-functions/integration/definite-integrals-of-elementary-functions/integral-affine-reciprocal.md): integration of $1/r$ on positive radii.
 - [Derivatives and integrals of power laws](../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md)
 
