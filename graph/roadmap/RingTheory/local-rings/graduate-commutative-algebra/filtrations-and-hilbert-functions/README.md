@@ -38,3 +38,5 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 ## Related result
 
 - [Multigraded Hilbert–Serre theorem](../../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md)
+- [Nonnegative leading coefficient of the Hilbert–Samuel polynomial](hilbert-samuel-leading-coefficient-nonnegative.md)
+- [Hilbert–Samuel difference for a finite-length kernel](hilbert-samuel-difference-finite-length-kernel.md)
