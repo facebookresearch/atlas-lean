@@ -2,6 +2,8 @@
 
 Contour integrals, Cauchy's theorem, residues, argument principle, Rouché, Laurent series, isolated singularities (Casorati–Weierstrass, great Picard), Schwarz reflection, Looman–Menchoff, normal families and local properties of holomorphic functions on discs and annuli.
 
+- [The Borel–Carathéodory bound](the-borel-carath-odory-bound/README.md)
+- [Continuous logarithms on simply connected domains](continuous-logarithms-on-simply-connected-domain/README.md)
 - [Isolated singularities, Laurent series and residues](isolated-singularities-laurent-series-and-residues/README.md)
 - [Cauchy-Green transform and the d-bar equation](cauchy-green-transform-and-the-d-bar-equation/README.md)
 - [Cauchy integral theorem and formula](cauchy-integral-theorem-and-formula/README.md)

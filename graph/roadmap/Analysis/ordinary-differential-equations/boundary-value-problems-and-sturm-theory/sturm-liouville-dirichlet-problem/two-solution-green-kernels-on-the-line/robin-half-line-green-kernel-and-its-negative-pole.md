@@ -12,7 +12,7 @@ with reflection factor $-1$ in the Dirichlet case. The spectrum on $[0,\infty)$ 
 
 - [Densely defined Hilbert operators and their adjoints](../../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): take the self-adjoint half-line realization with the stated real boundary relation. The resolvent convention is $H_h-zI$, not $zI-H_h$.
 - [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): here $H^2$ means square integrability of the function and its first two weak derivatives. Its value and increasing-coordinate first derivative at the finite end are their one-sided traces.
-- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/projection-valued-measures.md): absolute continuity on the half-line means that every spectral projection of a Lebesgue-null subset there is zero. The projection of a singleton is the projection onto its eigenspace.
+- [Projection-valued measures on a Hilbert space](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md): absolute continuity on the half-line means that every spectral projection of a Lebesgue-null subset there is zero. The projection of a singleton is the projection onto its eigenspace.
 
 ## Proof depends on
 

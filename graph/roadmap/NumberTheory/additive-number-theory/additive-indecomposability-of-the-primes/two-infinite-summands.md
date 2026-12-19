@@ -6,7 +6,7 @@ $n$ is prime.
 
 ## Proof depends on
 
-- [Log-free zero-density estimates](../../zeta-l-functions/dirichlet-l-functions/zeros-of-dirichlet-l-functions/log-free-zero-density-estimate.md)
+- [Log-free zero-density estimates](../../zeta-l-functions/dirichlet-l-functions/zeros-and-the-generalized-riemann-hypothesis/zeros-of-dirichlet-l-functions/log-free-zero-density-estimate.md)
 
 ## Expansion
 

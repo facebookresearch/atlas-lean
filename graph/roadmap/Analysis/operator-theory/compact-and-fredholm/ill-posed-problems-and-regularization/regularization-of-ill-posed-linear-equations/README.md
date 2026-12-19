@@ -8,7 +8,7 @@ A linear equation $Ax = y$ with a compact operator $A$ between Hilbert spaces, w
 
 ## Related topics
 
-- [Tikhonov regularization](../../../../convex-analysis-and-variations/tikhonov-regularization/README.md): the variational regularization $\min \|Ax - y\|^2 + \alpha \|x\|^2$ and its normal equations.
+- [Tikhonov regularization](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/README.md): the variational regularization $\min \|Ax - y\|^2 + \alpha \|x\|^2$ and its normal equations.
 - [Spectral theorem for compact self-adjoint operators](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/README.md): the eigenvalue expansion of $A^* A$ behind the singular value expansion.
 - [Bayesian inverse problems](../../../../../Probability/bayesian-statistics/bayesian-inverse-problems/README.md): the probabilistic treatment of the same equations, with a prior in place of a penalty.
 - [Null space in travel-time tomography](../../../../../EarthScience/geophysical-data-and-inversion/null-space-in-travel-time-tomography/README.md): non-uniqueness of a discretized inverse problem from its null space.
