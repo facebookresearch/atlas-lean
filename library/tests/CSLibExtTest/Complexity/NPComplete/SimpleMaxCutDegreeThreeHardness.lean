@@ -11,9 +11,10 @@ import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThreeHardness
 import CSLibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree.Internal.ReductionGraph
 import CSLibExt.Computability.Complexity.Karp.ColorCorrect
 
-namespace MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree
+namespace CSLibExtTest.Complexity.NPComplete.SimpleMaxCutDegreeThreeHardness
 
 open Cslib.Complexity.Karp MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree
 open MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree.Internal
 
 example : Cslib.Complexity.PolyManyOneRed
@@ -83,4 +84,4 @@ example : Cslib.CookLevin.satDec [true] = false := by
     target_correct (by decide) (by decide)]
   exact target_k4_false
 
-end MetaMathlibExt.Complexity.NPComplete.SimpleMaxCutDegreeThree
+end CSLibExtTest.Complexity.NPComplete.SimpleMaxCutDegreeThreeHardness
