@@ -12,8 +12,8 @@ $$\int_{C_n}F_n(z)\,dz\sim\frac{\Gamma(1/3)}{3c_n}e^{f_n(\zeta_n)}.$$
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.10, three descending directions, p. 601, and Theorem VIII.10, Eq. (98) and its half-line computation, p. 602 (straight outgoing central part)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.10, the descending directions, printed p. 601, and Theorem VIII.10, Eq. (98) and its proof, printed p. 602](https://ac.cs.princeton.edu/home/AC.pdf). The theorem starts at the saddle and assumes the other endpoint lies in one of its three valleys. The estimate with the stated initial ray and negligible tail, without a valley condition on the other endpoint, is derived here from the proof’s half-line calculation.
 
 ## Expansion
 
-Formalize the single-ray case of Theorem VIII.10 (p. 602), with the phase determined by the chosen cube root.
+Formalize the estimate for the stated initial ray, with the phase determined by the chosen cube root.

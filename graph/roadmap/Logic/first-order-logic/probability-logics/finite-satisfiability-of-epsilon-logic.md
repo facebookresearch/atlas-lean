@@ -2,13 +2,7 @@
 
 In ε-logic, first-order logic read over models with a probability measure in which ∀x means "for a set of x of measure at least 1 − ε", satisfiability in finite models and validity over finite models are as hard as in ordinary first-order logic for rational ε strictly between 0 and 1.
 
-**ε-logic.** Fix $\epsilon\in[0,1]$ and a countable first-order language $\mathcal L$, possibly with equality. An *$\epsilon$-model* is a classical $\mathcal L$-structure $\mathcal M$ with a probability measure $\mathcal D$ on its domain (subject to measurability conditions). Formulas have the usual first-order syntax and are evaluated as follows: atomic formulas, $\wedge$, $\vee$ and $\exists$ are interpreted classically, while
-
-$$
-(\mathcal M,\mathcal D)\models\forall x\,\phi(x)\iff\Pr_{a\sim\mathcal D}\bigl[(\mathcal M,\mathcal D)\models\phi(a)\bigr]\ge1-\epsilon,
-$$
-
-and negation is pushed inward, with $\neg\forall x\,\phi$ read as $\exists x\,\neg\phi$ and $\neg\exists x\,\phi$ as $\forall x\,\neg\phi$. A sentence is *finitely $\epsilon$-satisfiable* if it holds in some $\epsilon$-model with finite domain, and *finitely $\epsilon$-valid* if it holds in all of them; *countable* satisfiability and validity are defined with countable domains. For $\epsilon=0$ the universal quantifier means "for almost all $x$".
+**ε-logic.** Fix $\epsilon\in[0,1]$ and a countable first-order language $\mathcal L$, possibly with equality. Formulas have the usual first-order syntax and are evaluated in pairs $(\mathcal M,\mathcal D)$ of an $\mathcal L$-structure and a probability measure on its domain by [$\epsilon$E-truth](epsilon-truth.md): atomic formulas, $\wedge$, $\vee$ and $\exists$ are interpreted classically, $\forall x\,\phi(x)$ holds when the set of $a$ satisfying $\phi(a)$ has measure at least $1-\epsilon$, and negation is pushed inward. The pairs subject to the measurability conditions of the source are the [$\epsilon$-models](epsilon-model.md); [finite $\epsilon$-satisfiability](finite-epsilon-satisfiability.md), [finite $\epsilon$-validity](finite-epsilon-validity.md) and [countable $\epsilon$-validity](countable-epsilon-validity.md) quantify over the $\epsilon$-models with finite and with countable domains. For $\epsilon=0$ the universal quantifier means "for almost all $x$".
 
 **Theorem (Yang).**
 
@@ -21,6 +15,11 @@ So Trakhtenbrot's theorem carries over to $\epsilon$-logic for $\epsilon>0$; by 
 
 ## Depends on
 
+- [ε-truth in a structure with a probability measure](epsilon-truth.md)
+- [ε-models](epsilon-model.md)
+- [Finite ε-satisfiability](finite-epsilon-satisfiability.md)
+- [Finite ε-validity](finite-epsilon-validity.md)
+- [Countable ε-validity](countable-epsilon-validity.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
@@ -30,6 +29,9 @@ So Trakhtenbrot's theorem carries over to $\epsilon$-logic for $\epsilon>0$; by 
 
 ## Proof depends on
 
+- [Validity in 0-logic over finite models is finite classical validity](finite-zero-validity-is-finite-classical-validity.md)
+- [Validity in 0-logic over countable models is classical validity](countable-zero-validity-is-classical-validity.md)
+- [Re logical Validity Codes](../../model-theory/undecidable-theories/re-logical-validity-codes.md)
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../TheoryOfComputation/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [Validity of first-order sentences is undecidable](../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
@@ -37,7 +39,9 @@ So Trakhtenbrot's theorem carries over to $\epsilon$-logic for $\epsilon>0$; by 
 
 ## Expansion
 
-Membership in $\Sigma^0_1$ (respectively $\Pi^0_1$) holds because finite $\epsilon$-models can be enumerated: a satisfying finite model with a rational measure can be searched for, and a failure of validity is witnessed by a finite model. Hardness of finite satisfiability (part 1) reduces the halting problem for Turing machines on the empty input, along the lines of the proof of Trakhtenbrot's theorem, through translations that force the probabilistic universal quantifier to behave classically on the relevant part of the model, using the additional unary predicates and the binary relations to control the measure; part 2 combines this with part 3. For $\epsilon=0$ the finitely valid sentences are exactly the classically finitely valid ones and the countably valid sentences are exactly the classically valid ones, so part 3 follows from Trakhtenbrot's theorem and from the undecidability of first-order validity. Trakhtenbrot's theorem, used in parts 1 and 3, is stated in its database form on [satisfiability of relational calculus queries is undecidable](../../../ComputerScience/databases/query-language-expressiveness/satisfiability-of-relational-calculus-queries-is-undecidable.md): satisfiability over finite instances is recursively enumerable but not recursive. The completeness claims need the many-one forms: that the halting set is $\Sigma^0_1$-complete under many-one reductions (linked above), and a good expansion adds a page for Trakhtenbrot's theorem as a many-one reduction from halting to finite satisfiability.
+The sources settle Theorem 3.5.1, stated on [validity in 0-logic over finite models](finite-zero-validity-is-finite-classical-validity.md) and [validity in 0-logic over countable models](countable-zero-validity-is-classical-validity.md). Part 3 follows from these two pages together with two classical results in their many-one forms, which a good expansion adds as pages first: Trakhtenbrot's theorem, that finite validity of sentences in a language with a binary relation symbol is $\Pi^0_1$-complete (the source cites Libkin, *Elements of Finite Model Theory*, p. 166), and the $\Sigma^0_1$-completeness of validity in such a language (the source cites Turing). [Satisfiability of relational calculus queries is undecidable](../../../ComputerScience/databases/query-language-expressiveness/satisfiability-of-relational-calculus-queries-is-undecidable.md) states the first in its database form and as undecidability only; [three-variable logic with one binary relation](../undecidable-fragments-of-first-order-logic/calculus-of-relations/three-variable-logic-with-one-binary-relation.md), itself still to expand, states the undecidability of finite validity over one binary relation symbol. Of the second, [Re logical Validity Codes](../../model-theory/undecidable-theories/re-logical-validity-codes.md) states the membership half for a finite language, and [validity of first-order sentences is undecidable](../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md) states undecidability for the language of arithmetic; a good expansion adds the $\Sigma^0_1$-hardness of validity for a language with a binary relation symbol. Corollaries 3.5.3 and 3.5.4 then become pages.
+
+Parts 1, 2 and 4 are not settled by the copy read. In the hardness proof of Theorem 3.4.4, the successor shorthand $t'\succ t$ is used in antecedents, where its universal quantifiers become existential ones that an element of measure $0$ can witness, so the transition clauses can be made vacuous; the frame clause 6(b)iv leaves the cell the head moves to unconstrained; and the encoding uses five binary relation symbols, two constants and true equality, while the theorem claims three binary symbols and the reduction it applies (Lemma 3.4.3) is stated for languages without function symbols or equality. The membership half of parts 1 and 2 (Theorem 3.4.6) rests on Lemma 3.4.8, whose claim that the measure of a finite $\epsilon$-model can be made rational and positive at every point without changing which sentences hold fails at $\epsilon = 1/2$ for a model with two points of measure $1/2$ and one of measure $0$. The hardness halves of parts 2 and 4 rest on Kuyper's inter-reduction for validity (Proposition 3.5.5), which the source extends to finite and countable models in one paragraph, and part 2 applies it with Corollary 3.5.3 to languages without equality. Leads: the published version of the source; R. Kuyper, "Computational hardness of validity in probability logic", *Logical Foundations of Computer Science*, LNCS 7734, pp. 252–265, 2013; R. Kuyper and S. A. Terwijn, "Model theory of measure spaces and probability logic", *The Review of Symbolic Logic* 6, pp. 367–393, 2013.
 
 ## Sources
 

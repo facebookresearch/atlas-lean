@@ -6,7 +6,7 @@ If $(G,J)$ is faithful, then $\mathrm{MB}(T)$ is unique and equals the set of pa
 
 ## Remarks
 
-**The source's version.** Han, Park and Chen, Methods, "Markov Blanket", Definition 1 (Faithfulness): "A Bayesian network N and a joint probability distribution J are faithful to each other if and only if every conditional independence entailed by the DAG of N and the Markov Condition is also present in J" (italics not reproduced). The same section, after Theorem 1: "Thus the Markov Blanket learning method is suitable for detection of epistatic interactions in genome-wide case-control studies, e.g., to identify a minimal set of SNPs which may cause the disease for further experiments."
+**The source's version.** Han, Park and Chen, Methods, "Markov Blanket", Definition 1 (Faithfulness): N, a Bayesian network, and J, a joint probability distribution, are called faithful to each other when each conditional independence that the Markov Condition together with N's DAG entails is also found in J. The same section, after Theorem 1: the Markov Blanket learning method therefore lends itself to detecting, in genome-wide case-control studies, epistatic interactions, for instance to single out, for follow-up experiments, a minimal SNP set that could be causal for the disease.
 
 ## Depends on
 

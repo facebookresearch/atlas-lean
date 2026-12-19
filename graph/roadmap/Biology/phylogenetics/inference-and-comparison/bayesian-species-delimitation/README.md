@@ -14,6 +14,5 @@
 - [Normalizer](normalizer.md)
 - [Species Probability](species-probability.md)
 - [Probability Vector](probability-vector.md)
-- [Yang–Rannala proportional priors](species-count-prior-probabilities.md)
 - [Proportional priors on joint species-delimitation and species-tree models](proportional-priors-on-species-delimitation-and-species-tree-models.md)
 - [Converting posterior model probabilities between priors](converting-posterior-model-probabilities-between-priors.md)
