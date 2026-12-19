@@ -462,15 +462,15 @@ are equal, read on `delimit T ++ v`. -/
 private def leafOkRaw (T v : List Bool) : Bool :=
   anyF touchesRaw v T && allF leafRowRaw (delimit v ++ T) T
 
-/-- The vertices of two records increase, read on `delimit c ++ delimit ρ ++ σ`. -/
-private def keyLtRaw (_c ρ σ : List Bool) : Bool :=
+/-- Test strict increase of the first fields of two raw vertex records, ignoring the context. -/
+def keyLtRaw (_c ρ σ : List Bool) : Bool :=
   decide (decodeNat (firstFrame ρ) < decodeNat (firstFrame σ))
 
 /-- Two numbers increase, read on `delimit c ++ delimit a ++ b`. -/
 def natLtRaw (_c a b : List Bool) : Bool := decide (decodeNat a < decodeNat b)
 
 /-- The raw record `(n, 0, 0, 0)` of a raw `n`, placed after the last record. -/
-private def sentinel (N : List Bool) : List Bool := delimit N ++ [false, false]
+def sentinel (N : List Bool) : List Bool := delimit N ++ [false, false]
 
 /-- The check on the raw fields `N`, `E`, `K` of an instance and `C₁`, `C₂`, `T`, `R`, `L` of a
 certificate. -/
@@ -534,7 +534,8 @@ theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : 
   | nil => exact List.Forall₂.cons hs List.Forall₂.nil
   | cons _ hrest => exact List.rel_append hrest (List.Forall₂.cons hs List.Forall₂.nil)
 
-private theorem decode_sentinel (N : List Bool) :
+/-- The sentinel decodes to a vertex record with the supplied key and three zero fields. -/
+theorem decode_sentinel (N : List Bool) :
     bitDecode (α := VRec) (sentinel N) = some (decodeNat N, 0, 0, 0) := by
   rw [sentinel, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
   rfl
@@ -579,7 +580,8 @@ private theorem belowRaw_eq {ρ σ : List Bool} {a b : VRec} (hρ : bitDecode ρ
   simp only [belowRaw, below, Option.some.inj hv, Option.some.inj hd, Option.some.inj hp,
     Option.some.inj hq, Option.some.inj hw, Option.some.inj hd']
 
-private theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
+/-- The key comparison on raw records tests strict order of the decoded vertex numbers. -/
+theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
     (hρ : bitDecode ρ = some a) (hσ : bitDecode σ = some b) :
     keyLtRaw c ρ σ = decide (a.1 < b.1) := by
   simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
