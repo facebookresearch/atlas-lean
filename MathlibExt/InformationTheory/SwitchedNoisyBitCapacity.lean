@@ -15,13 +15,17 @@ namespace InformationTheory
 
 open Real Set
 
-/-- **Controlling a noisy binary gate gives the scheduled rate, not the hidden-gate rate.**
-A gate activates a binary symmetric channel with crossover $d\in[0,1]$ and otherwise outputs
-an independent fair bit. If the input controls both the gate and the transmitted bit, with
-activation probability at most $s\in[0,1]$, the largest single-use mutual information is
-$s(\log 2-h(d))$. Here $h$ is binary entropy in nats. If the gate instead activates
-independently with probability $s$ and is hidden, the maximum is $\log 2-h(sd+(1-s)/2)$.
-This is strictly smaller for $0<s<1$ and $d\ne1/2$. Both maxima admit balanced inputs.
+-- Intended reading, not formalized here: a gate activates a binary symmetric channel with
+-- crossover `d` and otherwise outputs an independent fair bit. For a controlled gate, `w` is the
+-- activation probability and `r` the probability of sending `1` when active; for a hidden gate
+-- active with probability `s`, the output is a binary symmetric channel with crossover `z`.
+-- The identification of these expressions with mutual informations is not proved here.
+/-- **Maxima of two binary-entropy information expressions, and their comparison.**
+Let $s,d\in[0,1]$ and let $h$ be binary entropy in nats. For $w,r\in\mathbb R$ put
+$f(w,r)=h\bigl((1-w)/2+w((1-r)d+r(1-d))\bigr)-\bigl((1-w)\log 2+w\,h(d)\bigr)$. The greatest value
+of $f(w,r)$ over $w\in[0,s]$ and $r\in[0,1]$ is $s(\log 2-h(d))$. With $z=(1-s)/2+sd$, the
+greatest value of $h((1-r)z+r(1-z))-h(z)$ over $r\in[0,1]$ is $\log 2-h(z)$. Moreover
+$\log 2-h(z)\le s(\log 2-h(d))$, with equality exactly when $s=0$, $s=1$ or $d=1/2$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.20(a–c), p. 465, asks to compare a fixed activation
