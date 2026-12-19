@@ -62,40 +62,16 @@ private theorem one_minus_deriv (x : ℝ) :
   change HasDerivAt (fun t : ℝ => 1-t) (0-1) x at h
   simpa only [zero_sub] using h
 
--- Its derivative is 1 - 1/x - log x, which is nonpositive by the
--- elementary log bound applied at 1/x.
-private noncomputable def logGap (x : ℝ) : ℝ :=
-  (1 + x) * (-Real.log x) - 2 * (1 - x)
-
-private theorem logGap_deriv {x : ℝ} (hx : 0 < x) :
-    HasDerivAt logGap (1 - x⁻¹ - Real.log x) x := by
-  have ha : HasDerivAt (fun t : ℝ => 1 + t) 1 x :=
-    (hasDerivAt_id x).const_add 1
-  have hd := (ha.mul (Real.hasDerivAt_log hx.ne').neg).sub
-    ((one_minus_deriv x).const_mul 2)
-  unfold logGap
-  convert hd using 1; simp only [Pi.neg_apply]; field_simp [hx.ne']; ring
-
+-- The pinned bound `Real.le_log_one_add_of_nonneg` at `u = x⁻¹ - 1`.
 private theorem log_comparison {x : ℝ} (hx : 0 < x) (hx1 : x ≤ 1) :
     2 * (1 - x) ≤ (1 + x) * (-Real.log x) := by
-  have ha : AntitoneOn logGap (Ioi (0 : ℝ)) := by
-    apply antitoneOn_of_deriv_nonpos (convex_Ioi _)
-    · intro t ht
-      exact (logGap_deriv ht).continuousAt.continuousWithinAt
-    · intro t ht
-      have ht' : t ∈ Ioi (0 : ℝ) := interior_subset ht
-      exact (logGap_deriv ht').differentiableAt.differentiableWithinAt
-    · intro t ht
-      have ht' : t ∈ Ioi (0 : ℝ) := interior_subset ht
-      rw [(logGap_deriv ht').deriv]
-      have h := Real.log_le_sub_one_of_pos (inv_pos.mpr (show 0 < t from ht'))
-      rw [Real.log_inv] at h
-      linarith
-  have h := ha (show x ∈ Ioi (0 : ℝ) from hx)
-    (show (1 : ℝ) ∈ Ioi 0 by norm_num) hx1
-  have hz : logGap 1 = 0 := by simp [logGap]
-  rw [hz] at h
-  exact sub_nonneg.mp h
+  have hu : 0 ≤ x⁻¹ - 1 := sub_nonneg.mpr ((one_le_inv₀ hx).mpr hx1)
+  have h := Real.le_log_one_add_of_nonneg hu
+  rw [add_sub_cancel, Real.log_inv] at h
+  have e : 2 * (x⁻¹ - 1) / (x⁻¹ - 1 + 2) = 2 * (1 - x) / (1 + x) := by
+    field_simp; ring
+  rw [e, div_le_iff₀ (by linarith)] at h
+  linarith
 
 private theorem tilt_deriv {x : ℝ} (hx : 0 < x) (hx1 : x < 1) :
     HasDerivAt tilt ((-Real.log x - (1 - x)) / (1 - x) ^ 2) x := by
@@ -198,9 +174,14 @@ end ZChannelBias
 open ZChannelBias
 
 /-- **The optimal input-one mass decreases with Z-channel crossover.**
-For $x\in[0,1)$, let $p_*(x)$ be the displayed Z-channel optimizing-input
-formula. Then $p_*$ decreases strictly, starts at $1/2$, is right-continuous
-there, and tends to $1/\exp(1)$ as $x$ approaches $1$ from below.
+Consider the Z-channel whose input $0$ is always received as $0$ and whose input $1$ is
+received as $0$ with crossover probability $x=P(Y=0\mid X=1)$. Let $h$ be the binary entropy
+with natural logarithms, and for $x<1$ let
+$p_*(x)=1/\bigl((1-x)(1+\exp(h(x)/(1-x)))\bigr)$, the formula for the optimizing input-one
+mass. Then $p_*$ is strictly decreasing on $[0,1)$, $p_*(0)=1/2$, $p_*(x)\to1/2$ as
+$x\to0^+$, and $p_*(x)\to1/e$ as $x\to1^-$. This statement concerns the formula only; it does
+not prove that $p_*(x)$ maximizes the mutual information. The value $1/e$ is a left limit: at
+$x=1$ the output is constant and no input mass is the unique maximizer.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §19.3, p. 380, displays the optimizing Z-channel input and describes its
