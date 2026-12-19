@@ -1,6 +1,9 @@
 # Conservative finite-volume schemes
 
-- [Lax-Wendroff theorem on conservative schemes](lax-wendroff-theorem-on-conservative-schemes.md)
+- [Lax–Wendroff theorem: bounded limits of conservative consistent three-point schemes are weak solutions](lax-wendroff-theorem-limits-of-conservative-schemes.md)
+- [Explicit conservative scheme with a consistent numerical flux](explicit-conservative-scheme-with-a-consistent-numerical-flux.md)
+- [Discrete weak form of an explicit conservative scheme](discrete-weak-form-of-a-conservative-scheme.md)
+- [Translations of an L¹-convergent sequence are uniformly L¹-continuous](translations-of-an-l1-convergent-sequence.md)
 - [Three Point Update](three-point-update.md)
 - [Conservative three-point finite-volume scheme and discrete mass conservation](conservative-three-point-finite-volume-scheme.md)
 - [Godunov's finite-volume method and numerical flux](godunov-numerical-flux.md)
