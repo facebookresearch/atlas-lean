@@ -12,7 +12,7 @@ Let $f=u+iv$ be a plane map that is continuously differentiable in the two real 
 ## Proof depends on
 
 - [Continuous partial derivatives satisfying the Cauchy–Riemann equations give complex differentiability](../cauchy-riemann-sufficient-condition.md)
-- [Orientation-preserving conformal matrices in the plane](orientation-preserving-conformal-matrices-in-the-plane.md): the real differential has the orientation-preserving conformal matrix form.
+- [Orientation-preserving conformal matrices in the plane](angle-preserving-matrices-and-positive-scaled-rotations.md): the real differential has the orientation-preserving conformal matrix form.
 - [The Jacobian matrix computes the derivative](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-mul-vec-eq-fderiv.md): the Jacobian acts on a tangent vector by the real differential.
 - [The Wirtinger derivative with respect to z̄](../../../several-complex-variables/hartogs-extension-theorem/bar-deriv.md): the resulting coordinate identities make the Wirtinger derivative with respect to the conjugate coordinate vanish.
 - [Cauchy–Riemann criterion for complex differentiability](../../../several-complex-variables/hartogs-extension-theorem/differentiable-at-of-bar-deriv-eq-zero.md): real differentiability and that vanishing imply complex differentiability.
