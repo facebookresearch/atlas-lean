@@ -47,7 +47,7 @@ distributional annihilation condition below.
 - [Inclusion between Lebesgue spaces of a probability measure](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/lp-inclusion.md)
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
-- [Analytic elliptic regularity](../../../Analysis/partial-differential-equations/elliptic-equations/analytic-elliptic-regularity.md)
+- [Analytic elliptic regularity](../../../Analysis/partial-differential-equations/elliptic-equations/analytic-regularity-for-elliptic-operators/distributional-regularity-and-invariant-operators.md), for the real analyticity of a class annihilated by a nonconstant polynomial in the elliptic operator $\Omega + \sum_j Z_j^2$
 - [Vanishing after every compactly supported smooth test](../../../Analysis/distributions/smooth-tests-detect-almost-everywhere-vanishing/vanishing-after-every-compactly-supported-smooth.md)
 - [Harish-Chandra's convolution identity and uniform moderate growth](harish-chandra-convolution-identity.md)
 - [Integration over quotients of locally compact groups](../../../MeasureTheory/haar-measure/integration-over-quotients-of-locally-compact-groups.md)

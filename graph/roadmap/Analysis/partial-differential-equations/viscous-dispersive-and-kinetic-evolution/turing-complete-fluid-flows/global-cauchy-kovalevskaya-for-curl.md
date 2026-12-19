@@ -26,7 +26,7 @@ This field is entire. The gradient and curl use the Euclidean metric and the sta
 ## Proof depends on
 
 - [Holomorphic maps of several complex variables are analytic](../../../complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
-- [Analytic elliptic regularity](../../elliptic-equations/analytic-elliptic-regularity.md)
+- [Analytic elliptic regularity](../../elliptic-equations/analytic-regularity-for-elliptic-operators/distributional-regularity-and-invariant-operators.md)
 - [Identity principle for analytic functions on a connected set](../../../complex-analysis/analytic-function-spaces/analytic-continuation-and-monodromy/identity-principle-for-analytic-functions.md)
 
 ## Expansion
