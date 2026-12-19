@@ -15,9 +15,9 @@ $$
 ## Depends on
 
 - [Borkar-Meyn hypotheses for synchronous stochastic approximation](borkar-meyn-hypotheses.md)
-- [Is Globally Asymptotically Stable](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-globally-asymptotically-stable.md)
-- [Forward solution of an autonomous ODE](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
-- [Is Stable](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md)
+- [Is Globally Asymptotically Stable](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-globally-asymptotically-stable.md)
+- [Forward solution of an autonomous ODE](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/is-forward-solution.md)
+- [Is Stable](../../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-stable.md)
 - [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
