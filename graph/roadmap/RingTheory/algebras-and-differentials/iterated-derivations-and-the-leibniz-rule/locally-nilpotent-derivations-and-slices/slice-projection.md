@@ -21,10 +21,12 @@ defines a $k$-algebra homomorphism with image $\ker D$. It fixes every element o
 - [Factorial-normalized iterated Leibniz rule](../iterated-leibniz-rule/iterate-mul-div.md)
 - [Slices and local slices of a locally nilpotent derivation](slices.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
+- [The exponential map of a locally nilpotent derivation](exponential-algebra-map.md)
 
 ## Expansion
 
-The proof needs the finite exponential series as an algebra map, evaluation at the negative of the slice, and termwise differentiation of that finite sum.
+
+Use [the exponential map of a locally nilpotent derivation](exponential-algebra-map.md) to obtain the algebra map into $B[T]$. What remains is to evaluate at $T=-s$, show by termwise differentiation and cancellation that the image lies in $\ker D$, and check that the map fixes the constants and kills the slice. The generation claim then follows by taking the images of the algebra generators (Derksen, §4, Lemma 4.2 and its proof, p. 5).
 
 ## Sources
 
