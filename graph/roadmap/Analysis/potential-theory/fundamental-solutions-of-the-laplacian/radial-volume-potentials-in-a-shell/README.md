@@ -8,3 +8,4 @@ These pages compute the Newtonian potential of a radial volume density in dimens
 - [Interior and exterior mass at an observation radius](interior-and-exterior-mass-at-an-observation-radius.md)
 - [Radial harmonic profile of an exterior volume potential](radial-harmonic-profile-of-an-exterior-volume-potential.md)
 - [Exterior radial coefficient from spherical flux](exterior-radial-coefficient-from-spherical-flux.md)
+- [Value of a radial Newtonian volume potential at the center](value-of-a-radial-newtonian-volume-potential-at-the-center.md)

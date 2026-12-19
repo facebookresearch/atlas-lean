@@ -16,10 +16,11 @@ The gradient in the open cavity therefore vanishes; the constant potential need 
 - [The Newtonian kernel is harmonic away from the origin](../harmonic-on-nhd-one-div-norm-pow-sub-two.md)
 - [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): in polar coordinates at the center the Newtonian power times the volume factor leaves one power of the source radius.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): at a boundary observation point, truncate the volume source to radii larger than $R+\varepsilon$, then let $\varepsilon\downarrow0$; the absolute Newtonian integrand dominates the truncated ones.
+- [Value of a radial Newtonian volume potential at the center](value-of-a-radial-newtonian-volume-potential-at-the-center.md)
 
 ## Expansion
 
-Attach harmonicity of the volume potential on the source-free ball, the spherical mean-value property (Theorem 7.2.4(i), p. 256), and polar integration at the center in (7.3.1), p. 258, including passage to the boundary for a volume density as in Theorem 7.3.1(ii), p. 259.
+The center-value lemma supplies the polar integration in (7.3.1), p. 258. To finish the expansion, justify harmonicity on the open source-free ball, use Theorem 7.2.4(i), (7.2.14), p. 256, to identify each interior spherical value with the center value, and justify passage to the boundary for the volume density in Theorem 7.3.1(ii), p. 259.
 
 ## Sources
 
