@@ -7,6 +7,7 @@ Formal division writes a series as a multiple of the divisor plus a polynomial o
 - [Polynomials distinguished at an ideal](distinguished-polynomial.md)
 - [Quotient and remainder in formal Weierstrass division](division-pair.md)
 - [Formal Weierstrass division over a complete local ring](division-existence.md)
+- [Approximating the Weierstrass quotient](approximating-the-weierstrass-quotient/README.md)
 - [Uniqueness of formal division over a separated local ring](division-uniqueness.md)
 
 ## Preparation and its polynomial quotient
