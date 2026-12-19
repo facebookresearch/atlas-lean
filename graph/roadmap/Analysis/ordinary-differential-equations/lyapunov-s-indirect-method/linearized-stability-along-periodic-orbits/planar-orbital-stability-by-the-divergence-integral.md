@@ -15,7 +15,7 @@ If $I<0$, the orbit traced by $\gamma$ is asymptotically stable. If $I>0$, it is
 - [Stability of a periodic orbit as a set](stability-of-a-periodic-orbit-as-a-set.md)
 - [Asymptotic stability of a periodic orbit](asymptotic-stability-of-a-periodic-orbit.md)
 - [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
