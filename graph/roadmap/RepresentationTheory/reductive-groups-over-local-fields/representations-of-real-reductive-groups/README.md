@@ -21,3 +21,7 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md)
 - [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-spaces.md)
 - [Atiyah's L²-index theorem and cocompact lattices of semisimple groups](atiyah-l2-index-theorem-and-cocompact-lattices.md)
+- [The flow of a complete vector field](flow-of-a-complete-vector-field.md)
+- [The Dixmier–Malliavin approximation of the Dirac distribution](dixmier-malliavin-dirac-approximation.md)
+- [Two-term factorization along a complete flow](two-term-factorization-along-a-complete-flow.md)
+- [Assembling one-parameter kernels in Lie group product coordinates](assembling-one-parameter-kernels.md)
