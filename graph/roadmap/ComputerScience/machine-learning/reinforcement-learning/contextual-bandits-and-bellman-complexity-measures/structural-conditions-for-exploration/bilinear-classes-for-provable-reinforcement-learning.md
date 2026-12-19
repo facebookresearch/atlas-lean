@@ -30,7 +30,10 @@ trajectories.
 
 ## Expansion
 
+
 The proof follows the elliptical-potential template: each optimistic iteration either has small true suboptimality, or by the first inequality its Bellman error under its own roll-in is large, which means $X_h(f_t)$ points in a direction not yet explored by previous $X_h(f_s)$; the second identity lets the version space eliminate hypotheses using data collected under $\pi_{\mathrm{est}}(f_t)$, and an elliptical-potential argument bounds the number of such iterations by order $\widetilde d_m$. Pages needed: the definition of a bilinear class and its discrepancy function, examples (linear MDPs, low Bellman rank, linear $Q^*/V^*$), the version-space construction and its uniform concentration, the optimism lemma, and the elliptical-potential iteration bound.
+
+The proof first uses simultaneous discrepancy concentration to keep the optimal hypothesis feasible. Maximizing the predicted start-state value over the feasible set then gives optimism, and telescoping the Bellman residuals bounds each chosen policy's suboptimality by a sum of bilinear terms. Separate pages are still needed for the bilinear-class definition and its structural examples, the elliptical-potential argument that makes this sum small in some round, and the finite-class specialization via Hoeffding's inequality.
 
 ## Depends on
 
@@ -39,6 +42,10 @@ The proof follows the elliptical-potential template: each optimistic iteration e
 ## Proof depends on
 
 - [Contextual decision processes and Bellman rank](../bellman-rank.md)
+- [Simultaneous discrepancy concentration in BiLin-UCB](bilin-ucb-discrepancy-concentration.md)
+- [Feasibility of the optimal hypothesis in BiLin-UCB](bilin-ucb-optimal-hypothesis-feasibility.md)
+- [Optimism of the BiLin-UCB maximizer](bilin-ucb-optimism.md)
+- [Bilinear regret bound for a BiLin-UCB iterate](bilin-ucb-bilinear-regret.md)
 
 ## Sources
 
