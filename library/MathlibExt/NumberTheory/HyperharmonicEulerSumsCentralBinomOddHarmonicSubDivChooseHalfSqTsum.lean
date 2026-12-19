@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.RingTheory.Binomial
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import MathlibExt.NumberTheory.HyperharmonicEulerSums
 import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Analysis.Calculus.SmoothSeries
@@ -400,6 +401,28 @@ private lemma multichoose_eq_hyperharmonic (r : ℝ) (n : ℕ) :
     Finset.sum_singleton]
   push_cast
   rfl
+
+/-- For positive real $a,b$, the derivative at $a$ of $t \mapsto B(t,b)$, viewed in
+$\mathbb C$, is $B(a,b)(\psi(a)-\psi(a+b))$, where $\psi$ is the digamma function. -/
+public lemma hasDerivAt_realBeta_ofReal (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    HasDerivAt (fun t : ℝ => (realBeta t b : ℂ))
+      (realBeta a b * (Complex.digamma a - Complex.digamma ↑(a + b))) a := by
+  rw [realPsi_complex a ha, realPsi_complex (a + b) (add_pos ha hb)]
+  simpa only [Complex.ofReal_mul, Complex.ofReal_sub] using
+    (realBeta_derivative a b ha hb).ofReal_comp
+
+/-- For real $0 < x < 1$ and $y > 0$ the depth-zero hyperharmonic series
+$\sum_{n\ge 0} H_n^{[1-x]}(0)/(n+y)$ converges to $B(x,y)$. -/
+public lemma hasSum_generalizedHyperharmonic_zero_beta (x y : ℝ) (hx : x ∈ Ioo (0 : ℝ) 1)
+    (hy : 0 < y) :
+    HasSum (fun n : ℕ => generalizedHyperharmonic n 0 (1 - (x : ℂ)) / (n + (y : ℂ)))
+      (realBeta x y : ℂ) := by
+  have hs := Complex.hasSum_ofReal.mpr
+    (multichoose_beta_hasSum (1 - x) y (sub_pos.mpr hx.2) (sub_lt_self _ hx.1) hy)
+  rw [sub_sub_cancel, show realBeta y x = realBeta x y by
+    unfold realBeta; rw [mul_comm, add_comm]] at hs
+  simpa only [Complex.ofReal_div, multichoose_eq_hyperharmonic, Complex.ofReal_sub,
+    Complex.ofReal_one, Complex.ofReal_add, Complex.ofReal_natCast] using hs
 
 /-- At `r = 1/2` the `n`-th multichoose coefficient is the central binomial coefficient
 `(2n choose n)` divided by `4^n`. -/
