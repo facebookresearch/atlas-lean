@@ -15,6 +15,8 @@ Under the min-parity convention for [Mostowski parity index and $J$-feasibility]
 - [Universality of nondeterministic tree automata is EXPTIME-complete](../universality-of-tree-automata-is-exptime-complete.md)
 - [Complementation of parity tree automata](../../automata-on-infinite-trees/complementation-of-parity-tree-automata.md)
 - [Rabin's basis theorem](../../automata-on-infinite-trees/rabin-s-basis-theorem.md)
+- [König's lemma for finitely branching graphs](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
+- [Parity games on arbitrary arenas are positionally determined](../../muller-rabin-and-streett-games/parity-games-on-arbitrary-arenas-are-positionally-determined.md)
 
 ## Remarks
 

@@ -14,6 +14,7 @@
 ## Proof depends on
 
 - [Characterization of $J$-feasibility via parity transduction games](parity-index-via-transduction-games.md)
+- [König's lemma for finitely branching graphs](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
 
 ## Remarks
 

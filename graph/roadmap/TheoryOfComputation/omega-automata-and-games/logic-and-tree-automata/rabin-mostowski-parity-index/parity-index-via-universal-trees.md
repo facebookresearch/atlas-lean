@@ -18,6 +18,7 @@
 - [Characterization of $[1, 2j]$-feasibility via $n$-Strahler numbers of attractor decompositions](parity-index-via-n-strahler-attractor-decompositions.md)
 - [Complementation of parity tree automata](../../automata-on-infinite-trees/complementation-of-parity-tree-automata.md)
 - [Rabin's basis theorem](../../automata-on-infinite-trees/rabin-s-basis-theorem.md)
+- [Finite parity games are positionally determined](../../parity-games/finite-parity-games-are-positionally-determined.md)
 
 ## Remarks
 

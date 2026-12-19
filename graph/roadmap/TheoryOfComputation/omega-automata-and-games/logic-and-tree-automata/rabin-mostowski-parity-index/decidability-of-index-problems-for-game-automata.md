@@ -19,6 +19,8 @@
 - [Reversing priorities exchanges the min-parity and max-parity conditions](../../parity-condition-on-infinite-sequences/reversing-priorities-exchanges-min-parity-and.md)
 - [Strictness of the alternating Mostowski index hierarchy on infinite binary trees](strictness-of-alternating-mostowski-hierarchy.md)
 - [Rabin's basis theorem](../../automata-on-infinite-trees/rabin-s-basis-theorem.md)
+- [König's lemma for finitely branching graphs](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
+- [Parity games on arbitrary arenas are positionally determined](../../muller-rabin-and-streett-games/parity-games-on-arbitrary-arenas-are-positionally-determined.md)
 
 ## Remarks
 

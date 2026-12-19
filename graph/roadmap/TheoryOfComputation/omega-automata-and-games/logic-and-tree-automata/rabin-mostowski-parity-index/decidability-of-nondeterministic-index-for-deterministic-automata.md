@@ -13,6 +13,7 @@ Under the max-parity convention of [Mostowski parity index and $J$-feasibility](
 - [Strictness of the nondeterministic Mostowski index hierarchy on infinite trees](strictness-of-nondeterministic-mostowski-hierarchy.md)
 - [Rabin's basis theorem](../../automata-on-infinite-trees/rabin-s-basis-theorem.md)
 - [Solving mean-payoff games and parity games is in UP ∩ coUP](../../quantitative-games/mean-payoff-and-parity-games-are-in-up-and-coup.md)
+- [König's lemma for finitely branching graphs](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
 
 ## Remarks
 
