@@ -61,8 +61,9 @@ theorem singleDelta_joint_exact_naturality (φ : S ⟶ T) (τ : F ⟶ G) :
       (DerivedCategory.singleFunctor D 0).map (F.map φ.τ₃ ≫ τ.app T.X₃) ≫
         (hT.map_of_exact G).singleδ := by
   let θ : S.map F ⟶ T.map G := F.mapShortComplex.map φ ≫ T.mapNatTrans τ
-  simpa only [θ, Functor.mapShortComplex, ShortComplex.mapNatTrans,
-    ShortComplex.Hom.comp] using
+  simpa only [ShortComplex.ShortExact.singleTriangle.map_hom₁,
+    ShortComplex.ShortExact.singleTriangle.map_hom₃, θ, Functor.mapShortComplex,
+    ShortComplex.mapNatTrans, ShortComplex.Hom.comp] using
       (ShortComplex.ShortExact.singleTriangle.map (hS.map_of_exact F)
         (hT.map_of_exact G) θ).comm₃.symm
 
@@ -84,7 +85,8 @@ The two endpoint components are τ at S₁ and S₃; the first is shifted by +1.
 theorem singleDelta_exact_coefficient_naturality (τ : F ⟶ G) :
     (hS.map_of_exact F).singleδ ≫ ((DerivedCategory.singleFunctor D 0).map (τ.app S.X₁))⟦(1 : ℤ)⟧' =
       (DerivedCategory.singleFunctor D 0).map (τ.app S.X₃) ≫ (hS.map_of_exact G).singleδ := by
-  simpa only [ShortComplex.Hom.id, F.map_id, Category.id_comp] using
+  simpa only [ShortComplex.id_τ₁, ShortComplex.id_τ₃, ShortComplex.Hom.id,
+    F.map_id, Category.id_comp] using
     singleDelta_joint_exact_naturality hS hS (𝟙 S) τ
 
 /-- **Connecting maps commute with a morphism of short exact sequences.**

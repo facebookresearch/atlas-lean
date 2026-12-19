@@ -63,7 +63,7 @@ theorem preimageToQuotientKernel_surjective :
     have hy := y.property
     rw [← hx] at hy
     exact hy
-  have hg : x ∈ G.comap f := (Submodule.Quotient.mk_eq_zero _).mp hzero
+  have hg : x ∈ G.comap f := (Submodule.Quotient.mk_eq_zero G).mp hzero
   refine ⟨⟨x, hg⟩, ?_⟩
   apply Subtype.ext
   exact hx
@@ -78,7 +78,8 @@ theorem preimageToQuotientKernel_ker :
   constructor
   · intro hx
     have hz := congrArg Subtype.val hx
-    exact (Submodule.Quotient.mk_eq_zero _).mp hz
+    change F.mkQ (x : M) = 0 at hz
+    exact (Submodule.Quotient.mk_eq_zero F).mp hz
   · intro hx
     change f.preimageToQuotientKernel F G h x = 0
     apply Subtype.ext
@@ -101,7 +102,7 @@ theorem quotientKernelChart_mk (x : G.comap f) :
     f.quotientKernelChart F G h ((F.comap (G.comap f).subtype).mkQ x) =
       f.preimageToQuotientKernel F G h x := by
   simp only [quotientKernelChart, LinearEquiv.trans_apply,
-    Submodule.Quotient.equiv_apply, Submodule.mapQ_apply,
+    Submodule.Quotient.equiv_apply, Submodule.mkQ_apply, Submodule.mapQ_apply,
     LinearEquiv.refl_apply, LinearMap.quotKerEquivOfSurjective_apply_mk]
 
 /-- The inverse chart sends a kernel class represented by `x` back to
@@ -154,7 +155,7 @@ theorem quotientMap_injective_of_strict (hs : f.IsStrictAt F G)
     (hk : f.ker ≤ F) : Function.Injective (F.mapQ G f h) := by
   letI := f.quotientKernel_subsingleton_of_strict F G h hs hk
   apply LinearMap.ker_eq_bot.mp
-  apply Submodule.eq_bot_iff.mpr
+  apply (Submodule.eq_bot_iff (F.mapQ G f h).ker).mpr
   intro x hx
   have he : (⟨x, hx⟩ : (F.mapQ G f h).ker) = 0 := Subsingleton.elim _ _
   exact congrArg Subtype.val he
