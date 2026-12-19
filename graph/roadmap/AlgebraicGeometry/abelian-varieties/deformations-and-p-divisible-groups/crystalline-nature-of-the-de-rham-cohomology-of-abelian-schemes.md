@@ -41,18 +41,17 @@ comparison above; that identification is part of this target.
   $H^1_{\mathrm{dR}}(A/R)$
 - [Grothendieck–Messing deformation theorem](grothendieck-messing-theorem.md), for the definition of a
   nilpotent divided power thickening
+- [Masullo's crystalline site over a divided power base](masullo-crystalline-site.md)
 
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [Masullo's crystalline comparison theorem](masullo-crystalline-comparison-theorem.md)
 
 ## Expansion
 
-A good expansion has pages for: Masullo's crystalline site and his comparison theorem (Definition
-6.1.1, Theorem 6.2.1), with the computation of the divided power envelope of $A_0$ in a smooth lift
-and of its pd-adic completion; and the identification of the cohomology of primitive classes and of
-the pullback map of Alpöge's library with that comparison, including its compatibility with the
-group law.
+
+The [crystalline site](masullo-crystalline-site.md) gives the local condition on thickenings, and the [comparison theorem](masullo-crystalline-comparison-theorem.md) gives the completed complex for a closed immersion into a smooth scheme. To specialize it to $A_0 \hookrightarrow A$, isolate the computation of the relative divided power envelope and the stabilization of its pd-adic tower that gives the ordinary de Rham complex. The identification with Alpöge's primitive-class model is a separate step: compare the two classes of test thickenings, check compatibility with the abelian group law, and identify the cohomological pullback while distinguishing it from its dual on homology.
 
 ## Sources
 
