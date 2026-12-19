@@ -10,6 +10,7 @@ The right side takes the $q$th root first, followed by the $q'$th root.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
+- [Frobenius power of an ideal](bracket-power.md)
 - [The least ideal defining a Frobenius root](least-root.md)
 
 ## Proof depends on
@@ -19,7 +20,7 @@ The right side takes the $q$th root first, followed by the $q'$th root.
 
 ## Expansion
 
-Use the defining containment at each of the two root stages and the iteration rule for bracket powers. The missing formal input is monotonicity of a bracket power on ideals.
+- Prove that $J\subseteq K$ implies $J^{[q]}\subseteq K^{[q]}$ for ideals $J,K$ of $R$ (used without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2.1, proof of Lemma 2.4(5), p. 5).
 
 ## Related results
 
