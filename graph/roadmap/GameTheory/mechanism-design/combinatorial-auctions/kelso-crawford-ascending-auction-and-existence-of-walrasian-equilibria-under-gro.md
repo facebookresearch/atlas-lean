@@ -9,7 +9,7 @@ Gross substitutes guarantees that bidders keep demanding the items they hold whe
 ## Depends on
 
 - [Gross-substitutes valuation](gross-substitutes-valuation.md)
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Combinatorial auction LP relaxation and its dual](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
 
 ## Proof depends on
 
