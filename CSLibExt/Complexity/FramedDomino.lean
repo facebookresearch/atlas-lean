@@ -181,8 +181,7 @@ private theorem cells_iff {m k t} (F : Frame m k t) (p : Fin t → Fin t → Fin
 
 /-- **Serialize a matrix of tile choices as fixed-width binary identifiers.**
 Use $w=\lceil\log_2 k\rceil$ little-endian bits per cell. For a singleton catalog, zero bits
-suffice for each identifier; the boundary and seam tests are still necessary. The decoder
-rejects unused codes if the number of tile types is not a power of two.
+suffice for each identifier.
 
 Source: Maheshwari and Smid, *Introduction to Theory of Computation*, 29 August 2024,
 §6.5.3, Theorem 6.5.12, pp. 222–223,
@@ -192,8 +191,9 @@ The source proposes a matrix of tile indices; its fixed-width binary layout is d
   serial (Nat.clog 2 k) (layout p).toList
 
 /-- **Check a binary certificate against the catalog and the four sides of the frame.**
-Read exactly one bounded identifier for each cell in row-major order, reject surplus bits,
-and compare facing colors at the north and west of each cell, including external boundaries.
+Read exactly one bounded identifier for each cell in row-major order, reject surplus bits
+and identifiers of value at least $k$ (unused codes when $k$ is not a power of two), and
+compare facing colors at the north and west of each cell, including external boundaries.
 Additionally test all exposed south and east edges. The declared cost charges a bit-reader
 step per digit, range and storage operations per identifier, then four whole color comparisons
 and fixed indexed lookup work per cell, even when comparisons can short-circuit.
@@ -235,10 +235,10 @@ theorem verify_encode {m k t} (F : Frame m k t) (p : Fin t → Fin t → Fin k) 
 /-- **Framed tiling is equivalent to a polynomially bounded binary certificate.**
 Let $m,k,t\ge1$; the proof does not use $k\ge1$. A $t$-square frame is solvable iff a word passes
 the checker. Every passing word has exactly $t^2\lceil\log_2 k\rceil$ bits, and even malformed
-witnesses obey the indicated cost bound. Both bounds are polynomial in the actual input payload
-$4m(k+t)$, since all tile colors and all boundary strings are present, not supplied as succinct
-oracles. The verifier uses indexed vector lookups and word-size counter operations rather than a
-canonical TM clock.
+witnesses cost at most $t^2(w+4m+14)+2$ charged units, where $w=\lceil\log_2 k\rceil$. The
+length bound is cubic in $N=4m(k+t)$: every passing word has at most $N^3$ bits; `payload_bound`
+gives the cubic cost bound. The verifier uses indexed vector lookups and word-size counter
+operations rather than a canonical TM clock.
 
 Source: Maheshwari–Smid, *Introduction to Theory of Computation*, 29 August 2024, §6.5.3,
 Theorem 6.5.12, pp. 222–223, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
@@ -277,8 +277,7 @@ theorem certificate {m k t} (F : Frame m k t) (hm : 0 < m) (_hk : 0 < k) (ht : 0
 /-- **The checking charge is cubic in the explicit color payload.**
 Let $m,k,t\ge1$ and let $N=4m(k+t)$ count all catalog and boundary color bits, excluding the three
 integer headers. Any candidate, even a much longer malformed one, is checked within $20(N+1)^3$
-charged units. Only the required prefix plus a test for leftover data is read; indexes are word
-operations.
+charged units.
 
 Source: Maheshwari and Smid, *Introduction to Theory of Computation*, 29 August 2024,
 §6.5.3, Theorem 6.5.12, pp. 222–223,
