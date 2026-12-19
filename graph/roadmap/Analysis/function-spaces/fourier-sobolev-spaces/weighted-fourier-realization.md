@@ -28,6 +28,8 @@ makes $H^s(\mathbb R^n)$ a Hilbert space. In this inner product the map $u\mapst
 
 Attach surjectivity of the $L^2$ Fourier transform and its agreement, on $L^2$ inputs, with the transform obtained by duality on Schwartz functions (Teschl, Theorem 7.5, p. 190; Hunter–Nachtergaele, §§11.6, 11.8, pp. 306, 311–312).
 
+- Prove that the Fourier transform $\mathcal F f(\xi) = (2\pi)^{-n/2}\int_{\mathbb R^n} e^{-ix\cdot\xi}f(x)\,dx$ on $\mathcal S(\mathbb R^n)$ extends to a unitary operator $\mathcal F : L^2(\mathbb R^n) \to L^2(\mathbb R^n)$; in particular the extension is onto (Teschl, 2014, §7.1, Theorem 7.5 and its proof, p. 190).
+
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS, Graduate Studies in Mathematics 157, §7.2, (7.19)–(7.20), p. 194 and first paragraph of p. 195; §7.1, (7.3), p. 187 and Theorem 7.5, p. 190.
