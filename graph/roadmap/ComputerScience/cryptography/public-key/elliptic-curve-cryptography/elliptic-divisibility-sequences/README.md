@@ -5,6 +5,7 @@ EDS association asks for the division-polynomial value at a hidden index. EDS re
 - [EDS association problem](eds-association-problem.md)
 - [EDS residue at the minimal multiplier](residuosity-at-the-minimal-multiplier.md)
 - [Normalising factor for a point sequence](eds-normalising-factor.md)
+- [Division-polynomial values at a multiple of the point](division-polynomial-values-at-a-multiple.md)
 - [Normalisation under scalar multiplication](normalisation-under-scalar-multiplication.md)
 - [Computing the normalising factor from a multiple](normalising-factor-from-a-multiple.md)
 - [Multiplier parity from an EDS residue](multiplier-parity-from-an-eds-residue.md)

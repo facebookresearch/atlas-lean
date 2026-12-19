@@ -19,7 +19,7 @@ For prime $m$ the identity holds for every integer $n$, with $\phi(O)=0$. In tha
 
 - [Torsion Cardinality](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)
 - [Every element of a field with $q$ elements satisfies $a^q = a$](../../../../../FieldTheory/finite-fields/structure-of-finite-fields/every-element-is-a-root-of-x-pow-q-sub-x.md)
-- The rank-one change of index for division-polynomial values (Theorem 3, equation (2), p. 312).
+- [Division-polynomial values at a multiple of the point](division-polynomial-values-at-a-multiple.md)
 
 ## Sources
 

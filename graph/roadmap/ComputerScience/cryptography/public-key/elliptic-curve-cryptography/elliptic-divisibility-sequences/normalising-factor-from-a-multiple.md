@@ -14,7 +14,10 @@ The bound uses $q$ and the subgroup order $m$ as known binary parameters, curve 
 ## Proof depends on
 
 - [Torsion Cardinality](../../../../../AlgebraicGeometry/not-yet-classified/smul-some-eq-zero-iff.md)
-- Computing $W_{E,R}(t)=\psi_t(R)$ at an affine point $R$ of order at least $4$ for a known index $t$ in $O((\log t)(\log q)^2)$ time (Theorem 7, after Shipsey, with its proof on pp. 316–317).
+
+## Expansion
+
+The proof of Theorem 8 computes the two terms in the ratio defining $\phi(Q)$, at the known indices $q-1$ and $q-1+m$, by Theorem 7 (after Shipsey): for an affine point $R$ of order at least $4$ and a known index $t$, the term $W_{E,R}(t)=\psi_t(R)$ can be computed in $O((\log t)(\log q)^2)$ time (pp. 316–317). That prerequisite still needs its own page here. Once it has one, a good expansion states this result on a fresh page whose `## Proof depends on` links it together with the torsion criterion.
 
 ## Sources
 

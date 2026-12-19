@@ -14,7 +14,7 @@ An oracle returning $k_R\bmod 2$ correctly for every such $R$ suffices to recove
 
 ## Proof depends on
 
-- Unique halving in the odd-order group of rational points (Proposition 2, proof, p. 324).
+- [Multiplication by an integer coprime to the group order is a bijection](../../../../../GroupTheory/orders-and-spectra/element-orders/multiplication-by-a-coprime-integer-is-bijective.md)
 
 ## Sources
 
