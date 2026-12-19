@@ -12,3 +12,4 @@ Models of the glucose–insulin feedback loop with explicit delays, in insulin s
 - [Unique positive steady state of the two-delay glucose–insulin model](unique-positive-steady-state-of-the-two-delay-model.md)
 - [Delay-independent stability of the two-delay glucose–insulin model](delay-independent-stability-of-the-two-delay-model.md)
 - [One-compartment delay model of glucose–insulin interaction](one-compartment-delay-model-of-glucose-insulin-interaction.md)
+- [Imaginary-axis root exclusion for the two-delay glucose–insulin model](imaginary-axis-root-exclusion-for-the-two-delay-model.md)
