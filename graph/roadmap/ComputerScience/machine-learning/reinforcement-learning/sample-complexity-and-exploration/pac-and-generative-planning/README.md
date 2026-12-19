@@ -13,7 +13,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
 - [R-max algorithm](r-max-algorithm.md)
 - [Simulation lemma for T-step average returns](simulation-lemma-for-t-step-average-returns.md)
-- [Implicit Explore or Exploit Lemma](implicit-explore-or-exploit-lemma.md)
+- [Implicit exploration in R-max](implicit-exploration/README.md)
 - [R-max attains near-optimal average reward in polynomial time](r-max-polynomial-time-near-optimality.md)
 
 ## PAC-MDP analysis
