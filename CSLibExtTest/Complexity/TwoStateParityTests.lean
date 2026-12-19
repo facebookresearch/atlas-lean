@@ -55,3 +55,57 @@ example : IsGreatest {v | ∃ (T : Fin 2 → Bool → Bool → Bool) (s : Bool),
 -- At length zero even a point mass cannot produce an advantage: both measures coincide.
 example (T : Fin 0 → Bool → Bool → Bool) (s : Bool) : advantage (fun _ => 1) T s = 0 := by
   simp [advantage, gap]
+
+-- Read order matters: reset to false, then flip, accepts every input; the same two layers
+-- read in reverse order (flip, then reset to false) reject every input.
+private def resetFlip (j : Fin 2) (_ s : Bool) : Bool := if j = 0 then false else !s
+
+example : ∀ (s : Bool) (x : Fin 2 → Bool), run 2 resetFlip s x = true := by decide +kernel
+
+example : ∀ (s : Bool) (x : Fin 2 → Bool), run 2 (fun j => resetFlip (Fin.rev j)) s x = false := by
+  decide +kernel
+
+private theorem chiTwo (M : Fin 2 → Bool) (a b : Bool) :
+    chi M ![a, b] = (if M 0 && a then -1 else 1) * (if M 1 && b then -1 else 1) := by
+  rw [chi, Fin.prod_univ_two]; rfl
+
+private theorem nonempty_mask (M : Fin 2 → Bool) (hM : M ≠ fun _ => false) :
+    M = ![true, false] ∨ M = ![false, true] ∨ M = ![true, true] := by
+  have e : M = ![M 0, M 1] := by funext j; fin_cases j <;> rfl
+  cases h0 : M 0 <;> cases h1 : M 1 <;> rw [h0, h1] at e
+  · exact absurd (e.trans (by funext j; fin_cases j <;> rfl)) hM
+  · exact Or.inr (Or.inl e)
+  · exact Or.inl e
+  · exact Or.inr (Or.inr e)
+
+-- Zero bias: under the uniform law every nonempty parity has bias zero, so `small_bias` with
+-- `ε = 0` bounds the advantage of every two-state program by zero.
+private noncomputable def unif (_ : Fin 2 → Bool) : ℝ := 1 / 4
+
+example (T : Fin 2 → Bool → Bool → Bool) (s : Bool) : advantage unif T s ≤ 0 := by
+  have hb (M : Fin 2 → Bool) (hM : M ≠ fun _ => false) : |gap unif (chi M)| ≤ 0 := by
+    rcases nonempty_mask M hM with rfl | rfl | rfl <;>
+      norm_num [gap, unif, sumTwo, chiTwo, Fintype.sum_bool]
+  simpa using small_bias unif (fun _ => by norm_num [unif]) (by simp [unif]) 0 le_rfl
+    hb T s
+
+-- A nonuniform law: half uniform, half the point mass at `11`. Every nonempty parity has bias
+-- exactly `1/2`, AND has advantage `3/8`, and `small_bias` gives the bound `3 * (1/2) / 2 = 3/4`.
+private noncomputable def halfAtom (x : Fin 2 → Bool) : ℝ := 1 / 8 + atom x / 2
+
+example : (∀ M : Fin 2 → Bool, M ≠ (fun _ => false) → |gap halfAtom (chi M)| = 1 / 2) ∧
+    advantage halfAtom andProg true = 3 / 8 ∧ advantage halfAtom andProg true ≤ 3 / 4 := by
+  have bias (M : Fin 2 → Bool) (hM : M ≠ fun _ => false) : |gap halfAtom (chi M)| = 1 / 2 := by
+    rcases nonempty_mask M hM with rfl | rfl | rfl <;>
+      norm_num [gap, halfAtom, atom, sumTwo, chiTwo, Fintype.sum_bool, funext_iff,
+        Fin.forall_fin_two]
+  have h (x : Fin 2 → Bool) : run 2 andProg true x = (x 0 && x 1) := by revert x; decide
+  have adv : advantage halfAtom andProg true = 3 / 8 := by
+    norm_num [advantage, gap, halfAtom, atom, sumTwo, h, funext_iff, Fin.forall_fin_two,
+      Fintype.sum_bool]
+  refine ⟨bias, adv, ?_⟩
+  have z := small_bias halfAtom
+    (fun x => by unfold halfAtom atom; split_ifs <;> norm_num)
+    (by norm_num [halfAtom, atom, sumTwo, funext_iff, Fin.forall_fin_two, Fintype.sum_bool])
+    (1 / 2) (by norm_num) (fun M hM => (bias M hM).le) andProg true
+  norm_num at z; linarith

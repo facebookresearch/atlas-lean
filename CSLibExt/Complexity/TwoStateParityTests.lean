@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
+public import CSLibExt.Computability.Complexity.ReadOnceBranchingProgram
+public import MathlibExt.Analysis.Fourier.BooleanCube
 import Mathlib.Tactic
 
 /-!
@@ -331,5 +333,169 @@ theorem suffix (T : Prog n) (s : Bool) (x : Word n) (q : Fin n)
     rcases lt_or_gt_of_ne h with l | l
     · exact prod_eq_zero (mem_univ q) (by simp [l.ne', l, slope, hq])
     · exact prod_eq_zero (mem_univ i) (by simp [reset, hl i l])
+
+/-! ### Bridges to the shared branching-program, advantage and Fourier APIs -/
+
+open Cslib.Complexity.Classes (ReadOnceBranchingProgram)
+open Cslib.Probability.PMF (uniformOfFintype)
+
+/-- **The parity character is a Fourier character of the complemented input.** For masks and
+inputs in `Fin n → Bool`, `chi M x` equals `BooleanCube.cubeChi n S x'`, where `S` is the set of
+coordinates `j` with `M j` true and `x'` is `x` with every bit negated. The negation accounts for
+the opposite sign conventions: `chi` gives a true bit the sign $-1$, while `BooleanCube.cubeVal`
+gives true the sign $1$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§8.2.1, p. 292, mentions permutation programs. This identification of conventions is local. -/
+theorem chi_eq_cubeChi (M x : Word n) :
+    chi M x = BooleanCube.cubeChi n (univ.filter fun j => M j = true) (fun j => !x j) := by
+  rw [chi, BooleanCube.cubeChi, prod_filter]
+  apply prod_congr rfl; intro j _
+  cases M j <;> cases x j <;> rfl
+
+private def trace (T : Prog n) (s : Bool) (x : Word n) : Fin (n + 1) → Bool :=
+  Fin.induction s (fun i st => T i (x i) st)
+
+private theorem trace_castSucc (T : Fin (n + 1) → Bool → Bool → Bool) (s : Bool)
+    (x : Fin (n + 1) → Bool)
+    (i : Fin (n + 1)) :
+    trace T s x i.castSucc = trace (fun j => T j.castSucc) s (Fin.init x) i := by
+  induction i using Fin.induction with
+  | zero => simp [trace]
+  | succ i ih =>
+    rw [← Fin.succ_castSucc]; simp only [trace, Fin.induction_succ] at ih ⊢; rw [ih]; rfl
+
+private theorem run_eq_trace (T : Prog n) (s : Bool) (x : Word n) :
+    run n T s x = trace T s x (Fin.last n) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [run, ih, ← trace_castSucc, ← Fin.succ_last]; simp only [trace, Fin.induction_succ]
+
+private def enc {m : ℕ} (v : Fin m) : Bool := decide (v.val ≠ 0)
+
+private def dec {m : ℕ} (h : 0 < m) (b : Bool) : Fin m :=
+  if b then ⟨m - 1, by omega⟩ else ⟨0, h⟩
+
+private theorem dec_enc {m : ℕ} (hm : m ≤ 2) (h : 0 < m) (v : Fin m) : dec h (enc v) = v := by
+  ext; unfold dec enc; by_cases hv : v.val = 0
+  · simp [hv]
+  · simp [hv]; omega
+
+private theorem enc_dec (b : Bool) : enc (dec two_pos b) = b := by
+  cases b <;> rfl
+
+/-- **Every program of width at most two runs as a two-state recurrence.** For every read-once
+branching program `P` of length `n` and width at most two
+(`Cslib.Complexity.Classes.ReadOnceBranchingProgram 2 n`; singleton layers are allowed), there
+are transitions `T`, an initial state `s` and a final map `g : Bool → Bool` with
+`P.eval y = g (run n T s y)` for every input `y`. Such a `g` is constant, the identity or
+negation.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§8.2.1, p. 291, describes the read-once model. This width-two encoding is local. -/
+theorem eval_eq_run (P : ReadOnceBranchingProgram 2 n) :
+    ∃ (T : Prog n) (s : Bool) (g : Bool → Bool), ∀ y, P.eval y = g (run n T s y) := by
+  have pos : ∀ i, 0 < P.layerSize i := by
+    intro i; induction i using Fin.induction with
+    | zero => exact Fin.pos P.start
+    | succ i ih => exact Fin.pos (P.next i ⟨0, ih⟩ false)
+  let T : Prog n := fun i b st => enc (P.next i (dec (pos _) st) b)
+  refine ⟨T, enc P.start, fun b => P.accepts (dec (pos _) b), fun y => ?_⟩
+  rw [run_eq_trace]
+  refine P.eval_eq_accepts_of_trace y (fun i => dec (pos i) (trace T (enc P.start) y i)) ?_ ?_
+  · simp only [trace, Fin.induction_zero]; exact dec_enc (P.width_le 0) _ _
+  · intro i; simp only [trace, Fin.induction_succ]; exact dec_enc (P.width_le _) _ _
+
+private def toProgram (T : Prog n) (s : Bool) : ReadOnceBranchingProgram 2 n where
+  layerSize _ := 2
+  width_le _ := le_rfl
+  start := dec two_pos s
+  next i v b := dec two_pos (T i b (enc v))
+  accepts v := enc v
+
+/-- **Every two-state recurrence is a program of width two.** For transitions `T` and an initial
+state `s`, there is a read-once branching program `P` of length `n` and width two with
+`P.eval y = run n T s y` for every input `y`.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§8.2.1, p. 291, describes the read-once model. This width-two encoding is local. -/
+theorem run_eq_eval (T : Prog n) (s : Bool) :
+    ∃ P : ReadOnceBranchingProgram 2 n, ∀ y, P.eval y = run n T s y := by
+  refine ⟨toProgram T s, fun y => ?_⟩
+  rw [run_eq_trace]
+  have h := (toProgram T s).eval_eq_accepts_of_trace y
+    (fun i => dec two_pos (trace T s y i)) (by simp [trace, toProgram])
+    (fun i => by simp only [trace, Fin.induction_succ, toProgram, enc_dec])
+  rw [h]; exact enc_dec _
+
+private theorem winProb_map (μ : PMF (Word n)) (F : (Word n) → Bool) :
+    Cslib.Crypto.Framework.winProb (μ.map F) = ∑ x, (μ x).toReal * (if F x then 1 else 0) := by
+  rw [Cslib.Crypto.Framework.winProb, PMF.map_apply, tsum_fintype,
+    ENNReal.toReal_sum (fun x _ => by split_ifs <;> simp [μ.apply_ne_top])]
+  apply sum_congr rfl; intro x _; by_cases h : F x <;> simp [h]
+
+private theorem uniform_toReal (x : Word n) :
+    (uniformOfFintype (Word n) x).toReal = 1 / (2 : ℝ) ^ n := by
+  rw [Cslib.Probability.PMF.uniformOfFintype_apply]; simp
+
+/-- **The acceptance gap is the framework advantage.** For a probability law `μ` on
+`Fin n → Bool` and a test `F : (Fin n → Bool) → Bool`, the absolute `gap` of the acceptance
+indicator of `F` against `μ` minus the uniform atom mass $1/2^n$ equals
+`Cslib.Crypto.Framework.advantage` of the push-forwards of `μ` and of the uniform law along
+`F`. In particular `advantage (fun x => (μ x).toReal) T s` is the framework advantage of the
+test `run n T s`.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§7.1.1, Definition 7.1, p. 214, defines advantage with probabilities. This identification of
+notations is local. -/
+theorem gap_eq_advantage (μ : PMF (Word n)) (F : (Word n) → Bool) :
+    |gap (fun x => (μ x).toReal - 1 / (2 : ℝ) ^ n) (fun x => if F x then 1 else 0)| =
+      Cslib.Crypto.Framework.advantage (μ.map F) ((uniformOfFintype (Word n)).map F) := by
+  rw [Cslib.Crypto.Framework.advantage, winProb_map, winProb_map]
+  congr 1; simp only [gap, sub_mul, sum_sub_distrib, uniform_toReal]
+
+private theorem pmf_sum (μ : PMF (Word n)) : ∑ x, (μ x).toReal = 1 := by
+  have h := μ.tsum_coe; rw [tsum_fintype] at h
+  rw [← ENNReal.toReal_sum (fun x _ => μ.apply_ne_top x), h]; rfl
+
+/-- **Linear small-bias bound for programs of width at most two.** Let `μ` be a probability law
+on `Fin n → Bool` and `ε ≥ 0`, and suppose that for every nonempty parity mask `M` the absolute
+signed bias `|gap (fun x => (μ x).toReal) (chi M)|` is at most `ε`. Then for every read-once
+branching program `P` of length `n` and width at most two, the framework advantage
+`Cslib.Crypto.Framework.advantage` between `P.eval` applied to `μ` and to the uniform law is at
+most `(n+1)ε/2`.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§7.1.1, Definition 7.1, p. 214, and §8.2.1, pp. 291–292, describe advantage and read-once tests.
+This width-two bound is proved here; it does not construct a generator. -/
+theorem small_bias_eval (μ : PMF (Word n)) (ε : ℝ) (he : 0 ≤ ε)
+    (hb : ∀ M : Word n, M ≠ (fun _ => false) → |gap (fun x => (μ x).toReal) (chi M)| ≤ ε)
+    (P : ReadOnceBranchingProgram 2 n) :
+    Cslib.Crypto.Framework.advantage (μ.map P.eval) ((uniformOfFintype (Word n)).map P.eval) ≤
+      (n + 1) * ε / 2 := by
+  obtain ⟨T, s, g, hg⟩ := eval_eq_run P
+  let d (x : Word n) := (μ x).toReal - 1 / (2 : ℝ) ^ n
+  have hd : ∑ x, d x = 0 := center _ (pmf_sum μ)
+  have base := small_bias (fun x => (μ x).toReal) (fun _ => ENNReal.toReal_nonneg) (pmf_sum μ)
+    ε he hb T s
+  rw [advantage] at base
+  rw [← gap_eq_advantage]
+  simp only [hg]
+  change |gap d (fun x => if g (run n T s x) then 1 else 0)| ≤ _
+  have bound : 0 ≤ (n + 1) * ε / 2 := by positivity
+  cases h0 : g false <;> cases h1 : g true
+  · have e (b : Bool) : g b = false := by cases b <;> assumption
+    simp only [e, Bool.false_eq_true, ↓reduceIte, gap, mul_zero, sum_const_zero, abs_zero]
+    exact bound
+  · have e (b : Bool) : g b = b := by cases b <;> assumption
+    simpa only [e] using base
+  · have e (b : Bool) : (if g b then (1 : ℝ) else 0) = 1 - (if b then 1 else 0) := by
+      cases b <;> simp [h0, h1]
+    simp only [e, gap, mul_sub, mul_one, sum_sub_distrib, hd, zero_sub, abs_neg]
+    exact base
+  · have e (b : Bool) : g b = true := by cases b <;> assumption
+    simp only [e, ↓reduceIte, gap, mul_one, hd, abs_zero]
+    exact bound
 
 end TwoStateParityTests
