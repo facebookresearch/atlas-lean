@@ -129,8 +129,8 @@ Source: K. Conrad, *Pell's equation, I*, Theorem 6.5 and Example 6.6, p. 9,
 <https://kconrad.math.uconn.edu/blurbs/ugradnumthy/pelleqn1.pdf>. K. Conrad, *Pell's
 Equation, II*, §4, Example 4.1, p. 8 (not read; unverified), describes all integer solutions
 of $x^2-6y^2=3$ as $\pm(3+\sqrt6)(5+2\sqrt6)^k$ with $k\in\mathbb Z$, formalized as
-`MetaMathlibExt.pell_six_norm_three_iff`. That the positive solutions are exactly the terms of
-the orbit of $(3,1)$ is derived here from it. -/
+`MetaMathlibExt.pell_six_norm_three_iff`, and takes $k=0,1,2$ for the first three positive
+solutions $(3,1)$, $(27,11)$, $(267,109)$. -/
 public theorem consecutive_squares_iff_pell_orbit {a b : ℤ} (ha : 0 < a) (hb : 0 < b) :
     a^2+(a+1)^2 = b^2+(b+1)^2+(b+2)^2 ↔ ∃ n : ℕ, normThreeOrbit (n+1) = (2*a+1,b+1) := by
   constructor
