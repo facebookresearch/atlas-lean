@@ -14,6 +14,7 @@ Consequently $p$ is the unique point of $M$ nearest to $x$, even when the family
 
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md): completeness is used for norm convergence; orthonormality means $\langle e_j,e_k\rangle$ is $1$ for $j=k$ and $0$ otherwise.
 - [Orthogonal complement in a Hilbert space](../hilbert-projection-theorem/orthogonal-complement.md): the residual must be perpendicular to every vector in the closed span, not only to the finite partial sums.
+- [Closed subspaces as ranges of orthogonal projections](../hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): the statement uses the orthogonal projection onto the closed subspace $M$, which exists, is unique and has kernel $M^\perp$.
 
 ## Proof depends on
 
