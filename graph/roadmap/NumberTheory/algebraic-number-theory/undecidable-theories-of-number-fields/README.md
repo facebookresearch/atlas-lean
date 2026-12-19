@@ -28,3 +28,6 @@ Undecidability of the first-order theory, or of a fragment of it, of the rationa
 - [A uniformly definable family of finite sets containing every initial segment defines the natural numbers](finite-initial-segments-define-naturals.md)
 - [Algebraic integers with all conjugates in the closed interval from −2 to 2 are cyclotomic sums](cyclotomic-form-of-bounded-integers.md)
 - [The least strict upper bound on all conjugates permitting infinitely many totally positive algebraic integers is 4](totally-real-integer-threshold.md)
+- [Definability of the ring of integers in a bounded-degree compositum](bounded-degree-compositum-integers-definable.md)
+- [The abelian part of a bounded-degree compositum has the Northcott property](abelian-bounded-degree-compositum-northcott.md)
+- [The Northcott property implies an infinite Julia Robinson number](northcott-implies-infinite-julia-robinson-number.md)
