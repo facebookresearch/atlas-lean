@@ -183,9 +183,9 @@ theorem failure_le {K : ℕ} [NeZero K] (x : Fin K ↪ X) {e : ℝ} (he : 0 ≤ 
        _ = _ := by simp [Fintype.card_finset]
 
 /-- **Exponential success regime.**
-For fixed support size $K>0$, tolerance $e>0$ and a nonempty output alphabet of size $M$ with
-$M\ln 2\le Ke^2$, the failure probability is at most $\exp(-Ke^2)$. In particular $M\le Ke^2$
-suffices. The exponent depends on the support cardinality, not on its logarithm.
+For fixed support size $K>0$, tolerance $e\ge0$ and a nonempty output alphabet of size $M$ with
+$M\ln 2\le Ke^2$, the failure probability is at most $\exp(-Ke^2)$. The exponent depends on the
+support cardinality, not on its logarithm.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.3, Proposition 6.12, p. 175: the output bit-length loses 2log₂(1/ε)+O(1);
 here M ln 2≤Ke² guarantees the explicit failure bound exp(−Ke²), with K and M cardinalities. -/
@@ -266,7 +266,8 @@ theorem adversarial_bit {K : ℕ} [NeZero K] (hN : 2 * K ≤ Fintype.card X) (f 
 /-- **Support positions for a weak seeded table.**
 A fixed $K$-element input set $S$ and all $D$ seeds give $KD$ distinct table positions.
 The index equivalence uses a basis-free enumeration of $S$ and the usual bijection for a
-product of finite intervals. A uniform index samples the input and seed independently.
+product of finite intervals. Each index goes to a pair of an element of $S$ and a seed, and
+distinct indices go to distinct pairs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.3, Definition 6.13 and proof of Theorem 6.14, p. 176: pairing a flat source with an independent seed gives a flat (k+d)-source;
 here the KD distinct input–seed positions are enumerated explicitly. -/
