@@ -9,6 +9,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Adjoint of a maximal multiplication operator](adjoint-of-a-maximal-multiplication-operator.md)
 - [Self-adjointness of a real maximal multiplication operator](self-adjointness-of-a-real-maximal-multiplication-operator.md)
 - [Relative operator bound from unit-cell square masses](relative-operator-bound-from-unit-cell-square-masses.md)
+- [Two momentum branches over each positive free energy](two-momentum-branches-over-each-positive-free-energy.md)
 - [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Smooth compactly supported functions are a core for the free Laplacian](test-functions-are-a-core-for-the-free-laplacian.md)
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
