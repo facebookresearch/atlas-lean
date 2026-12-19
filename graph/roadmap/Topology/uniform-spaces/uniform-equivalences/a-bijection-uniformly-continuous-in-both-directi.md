@@ -1,6 +1,6 @@
 # A bijection uniformly continuous in both directions
 
-A uniform equivalence from $X$ to $Y$ is a bijection of their underlying sets such that both it and its inverse are uniformly continuous: the pullback of every entourage in the target is an entourage in the source, in each direction.
+A uniform equivalence between uniform spaces $X$ and $Y$ is a bijection $f:X\to Y$ for which both $f$ and its inverse are uniformly continuous: in each direction, the inverse image of every target entourage under the map on pairs is a source entourage.
 
 ## Sources
 

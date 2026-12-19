@@ -1,6 +1,6 @@
 # Mutual approximation by related points
 
-Given a relation $U$ on a set $X$, its Hausdorff relation on subsets contains $(S,T)$ if every $s\in S$ has some $t\in T$ with $(s,t)\in U$, and every $t\in T$ has some $s\in S$ with $(s,t)\in U$. No assumption that $S,T$ are closed or that $U$ is symmetric is needed.
+Given a relation $U$ on a set $X$, its Hausdorff entourage on subsets contains a pair $(S,T)$ precisely when every $s\in S$ has some $t\in T$ with $(s,t)\in U$, and every $t\in T$ has some $s\in S$ with $(s,t)\in U$. Neither closedness of the subsets nor symmetry of the relation is required.
 
 ## Sources
 

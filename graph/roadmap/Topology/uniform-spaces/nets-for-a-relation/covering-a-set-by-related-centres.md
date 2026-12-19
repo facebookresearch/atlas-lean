@@ -1,6 +1,6 @@
 # Covering a set by related centres
 
-Given a relation $R$ on $X$ and subsets $S,N$, the set $N$ covers $S$ relative to $R$ if for every $x\in S$ there is a $y\in N$ with $(x,y)\in R$. No membership of $y$ in $S$ or symmetry of the relation is required.
+Let $R\subseteq X\times X$ be a relation on a set $X$, and let $S,N\subseteq X$. The set $N$ is a net for $S$ relative to $R$ if for every $x\in S$ some $y\in N$ satisfies $(x,y)\in R$. The centres in $N$ need not belong to $S$, and $R$ need not be symmetric.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Pairwise exclusion of related points
 
-A subset $S$ of $X$ is separated for a relation $R$ when $(x,y)\notin R$ for every ordered pair of distinct elements of $S$.
+Let $R\subseteq X\times X$ be a relation on a set $X$. A subset $S\subseteq X$ is $R$-separated if $(x,y)\notin R$ for every ordered pair of distinct points $x,y\in S$.
 
 ## Sources
 
