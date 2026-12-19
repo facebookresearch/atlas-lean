@@ -17,6 +17,19 @@ set_option autoImplicit false
 
 public section
 
+/-!
+# Global solution of the finite-type branching Riccati equation
+
+Proves global existence, uniqueness, and semigroup comparison bounds on `[0, ∞)` for the
+finite-state branching Riccati initial value problem `u' = A *ᵥ u - (γ / 2) • u ^ 2`, `u 0 = f`.
+
+## References
+
+* [K. Fleischmann and J. M. Swart, *Trimmed trees and embedded particle systems* (§1.2, equation
+  (1.7), p. 5; §2.3.1, equation (2.43) and Lemmas 25–26, pp. 25–26 of the arXiv
+  reprint)][fleischmann2004trimmed]
+-/
+
 open Matrix ProbabilityTheory
 
 namespace WantedExt.Probability.FiniteTypeBranchingRiccatiWanted
@@ -82,7 +95,7 @@ private lemma ctmcTransition_mulVec_deriv {E : Type*} [Fintype E] [DecidableEq E
   exact (L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_ctmcTransition_backward A t)).congr_deriv
     (Matrix.mulVec_mulVec f A (ctmcTransition A t)).symm
 
-private lemma ctmcTransition_mulVec_le_norm {E : Type*} [Fintype E] [Nonempty E] [DecidableEq E]
+private lemma ctmcTransition_mulVec_le_norm {E : Type*} [Fintype E] [DecidableEq E]
     (A : Matrix E E ℝ) (hA : IsRateMatrix A) (f : E → ℝ) {t : ℝ} (ht : 0 ≤ t) (i : E) :
     (ctmcTransition A t *ᵥ f) i ≤ ‖f‖ := by
   calc (ctmcTransition A t *ᵥ f) i = ∑ j, ctmcTransition A t i j * f j := rfl
@@ -194,9 +207,15 @@ IVP `u' = A *ᵥ u - (γ / 2) • u ^ 2`, `u 0 = f`, has a unique global `C¹` s
 Here `‖f‖` is the finite function-space supremum norm. Solutions are represented on `ℝ`;
 regularity, the derivative (including at zero), and uniqueness are required within `[0, ∞)`.
 
-Source: K. Fleischmann and J. M. Swart, *Trimmed trees and embedded particle systems*,
-Annals of Probability 32 (2004), §2.3.1, equation (2.43) and Lemmas 25–26,
-https://arxiv.org/pdf/math/0410113, with `G = A`, `α = γ / 2` and `β = 0`. -/
+Source: [K. Fleischmann and J. M. Swart, *Trimmed trees and embedded particle systems* (§1.2,
+equation (1.7), p. 5; §2.3.1, equation (2.43) and Lemmas 25–26, pp. 25–26 of the arXiv
+reprint)][fleischmann2004trimmed], with `G = A`, `α = γ / 2`, and `β = 0`. Equation (1.7) is
+the semilinear Cauchy problem solved here (on a finite set every vector lies in the generator
+domain, so classical and mild solutions agree); equation (2.43) is its mild integral form; and
+Lemmas 25–26 establish comparison, nonnegativity, and global nonexplosion with the norm bound
+`‖f‖`, while the sharper pointwise upper bound `u t i ≤ (ctmcTransition A t *ᵥ f) i ≤ ‖f‖` is
+derived directly from nonnegativity of `u` and positivity of `ctmcTransition A (t - s)` in the
+integral form (2.43). -/
 theorem finiteTypeBranchingRiccati_global_solution
     {E : Type*} [Fintype E] [Nonempty E] [DecidableEq E]
     (A : Matrix E E ℝ) (hA : IsRateMatrix A)
