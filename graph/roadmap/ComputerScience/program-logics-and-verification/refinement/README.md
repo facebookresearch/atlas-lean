@@ -21,3 +21,5 @@
 - [Machine Behavior iff omega Execution](machine-behavior-iff-omega-execution.md)
 - [Abstraction refinement and property-directed reachability](abstraction-refinement-and-pdr/README.md)
 - [Typestate and protocol-conformance verification](typestate-and-protocol-conformance/README.md)
+- [Liskov–Wing method matching at a call site](liskov-wing-method-matching-at-a-call-site.md)
+- [A subtype call meets the supertype contract](subtype-call-meets-supertype-contract.md)
