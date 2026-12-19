@@ -12,10 +12,7 @@ Let $G$ be a finite group, let $R$ be a commutative ring with identity, and let 
 ## Proof depends on
 
 - [An orbit is in bijection with the cosets of the stabilizer](../../../../GroupTheory/permutation-groups/group-actions/orbit-in-bijection-with-cosets-of-stabilizer.md)
-
-## Expansion
-
-Proof input still to attach: the decomposition of an induced module into summands indexed by left cosets (Webb, Proposition 4.3.1, pp. 54–55).
+- [Decomposition of an induced module into coset summands](induced-module-coset-decomposition.md)
 
 ## Sources
 
