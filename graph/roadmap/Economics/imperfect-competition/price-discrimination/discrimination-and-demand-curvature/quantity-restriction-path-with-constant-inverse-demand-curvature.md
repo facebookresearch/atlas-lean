@@ -58,7 +58,7 @@ out $q_w'(\bar p)(2 - \sigma_w)$.
 
 - [The uniform price lies between the discriminatory prices](uniform-price-between-discriminatory-prices.md)
 - [Marginal welfare effect of price changes and its decomposition](marginal-welfare-effect-of-price-changes.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

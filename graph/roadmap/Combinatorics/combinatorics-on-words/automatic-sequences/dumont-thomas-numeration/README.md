@@ -54,7 +54,7 @@
 - [Binary image-language membership for length-two substitutions](mem-dumont-thomas-language-iff-of-unifor.md)
 - [Quotient and remainder for positive Dumont–Thomas representations](dumont-thomas-rep-quotient-remainder-pos.md)
 - [Quotient and remainder for negative positions](dumont-thomas-rep-quotient-remainder-neg.md)
-- [Two-sided periodic points are automatic](seed-automaton-dumont-thomas-rep.md)
+- [Two-sided periodic points are read by their seed automaton](seed-automaton-dumont-thomas-rep.md)
 - [Neutral words of the seed automaton](seed-automaton-neutral-padding.md)
 - [An admissible expansion and its selected letter form a prefix](expansion-prefix.md)
 - [The right seed image at a multiple of the period](iterate-right-seed.md)

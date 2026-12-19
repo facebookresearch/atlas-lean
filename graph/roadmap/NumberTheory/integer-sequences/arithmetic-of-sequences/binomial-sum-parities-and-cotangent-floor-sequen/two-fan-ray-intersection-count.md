@@ -8,8 +8,8 @@ $x$-axis lying on a ray from $P$ and on a ray from $Q$ is
 $2 \sum_{s=1}^{h} \lceil ns/m - 1/2 \rceil + 2$ for odd $n$ and
 $2 \sum_{s=1}^{h} \lceil ns/m \rceil - 2h + 2$ for even $n$.
 
-Off the $x$-axis these are exactly the points where two rays meet; on the axis, rays meet only at
-$P$, $Q$ or along overlapping segments, which the paper does not count.
+The only counted points on the $x$-axis are $P$ and $Q$, even when rays from the two fans have an
+unbounded overlap.
 
 ## Sources
 
