@@ -143,7 +143,7 @@ private theorem risk_eq (φ : F ≃+ (Fin t → ZMod 2)) (ν : Measure (W t)) (T
 $t$ bits, let $T$ be any set of length-$2t$ noise words and let $\nu$ be any probability law on
 additive noise, the same for every message. For uniform nonzero multiplier the expected error is
 at most $\nu(T^c)+\min(1,|T|/(2^t-1))$ for each message. A single multiplier meets this bound
-for every message simultaneously. The denominator counts units and is positive for such a field.
+for every message simultaneously.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
@@ -226,7 +226,7 @@ omit [DecidableEq F] in
 send the $2t$-bit Wozencraft encoding through independent bit flips of probability $p$. Choose
 $p<r\le1/2$ and search the closed ball of error weight at most $\lfloor2tr\rfloor$. One unit has,
 for every message, error at most $\exp(-4t(r-p)^2)+2\exp(-t(\ln2-2h(r)))$, with $h$ binary
-entropy in nats. The second term decays when $h(r)/\ln2<1/2$.
+entropy in nats.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
