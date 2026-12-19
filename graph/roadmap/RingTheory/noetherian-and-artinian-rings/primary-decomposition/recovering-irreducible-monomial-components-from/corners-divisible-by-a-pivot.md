@@ -8,6 +8,7 @@ Here $I:p=\{f\in R:fp\in I\}$. The set on the left selects just the multiples of
 
 ## Depends on
 
+- [Monomial ideals in a polynomial ring](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md)
 - [Maximal standard monomials give a basis of the socle](maximal-standard-monomials.md)
 - [The colon of an ideal by an element](../colon-by-an-element.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
