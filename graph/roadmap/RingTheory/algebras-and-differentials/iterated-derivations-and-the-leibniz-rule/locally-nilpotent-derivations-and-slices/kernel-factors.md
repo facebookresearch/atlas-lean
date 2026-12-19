@@ -17,7 +17,8 @@ Let $B$ be a commutative integral domain of characteristic zero and $D$ a nonzer
 
 ## Expansion
 
-The local proof inputs include the kernel subring and the product-degree rule in the full domain setting, without assuming a coefficient field.
+
+[Intersections of kernels of locally nilpotent derivations are factorially closed](intersections-of-locally-nilpotent-kernels.md) extends the conclusion to simultaneous constants. The single-kernel proof still requires the [product-degree rule](degree.md) over a characteristic-zero domain and the characterization of nonzero constants as elements of degree zero; no coefficient field is assumed.
 
 ## Sources
 
