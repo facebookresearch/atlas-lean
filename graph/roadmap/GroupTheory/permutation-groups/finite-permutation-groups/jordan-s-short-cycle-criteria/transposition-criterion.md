@@ -1,0 +1,5 @@
+# A primitive subgroup containing a transposition
+
+Let $X$ be a finite set with decidable equality and $G$ a subgroup of its symmetric group. Suppose $G$ acts transitively on $X$ and that every subset whose distinct $G$-translates are disjoint is either all of $X$ or has at most one point. If $G$ contains a transposition, meaning a permutation that exchanges two distinct points and fixes the rest, then $G$ is the full symmetric group of $X$.
+
+Source: Mathlib, [`Equiv.Perm.subgroup_eq_top_of_isPreprimitive_of_isSwap_mem`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Jordan.lean#L369 "Equiv.Perm.subgroup_eq_top_of_isPreprimitive_of_isSwap_mem").

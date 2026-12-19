@@ -12,7 +12,7 @@ $\lambda_1^2 \le \mathrm{Bi}$ and $\lambda_1^2/\mathrm{Bi} \to 1$ as $\mathrm{Bi
 
 ## Depends on
 
-- [Heat equation](../heat-equation/README.md)
+- [Heat equation](../parabolic-equations/heat-equation/README.md)
 
 ## Expansion
 
