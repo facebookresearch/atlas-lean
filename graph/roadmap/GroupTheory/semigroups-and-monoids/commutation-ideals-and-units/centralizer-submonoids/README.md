@@ -1,6 +1,6 @@
 # Centralizer submonoids
 
-For a monoid $M$ and a subset $S\subseteq M$, the centralizer of $S$ is the submonoid of $M$ consisting of all $a$ such that $sa=as$ for every $s\in S$. Its multiplication and identity are those of $M$, and $S$ need not itself be a submonoid.
+Let $M$ be a monoid and $S\subseteq M$ any subset. Its centralizer is the submonoid of all $a\in M$ satisfying $sa=as$ for every $s\in S$. It inherits multiplication and identity from $M$; $S$ need not be a submonoid.
 
 ## Idea
 
@@ -15,3 +15,7 @@ Sources:
 
 - [The submonoid commuting with a prescribed set](the-submonoid-commuting-with-a-prescribed-set.md)
 - [Centralizing the entire monoid gives its centre](centralizing-the-entire-monoid-gives-its-centre.md) — Choosing the entire carrier as the test set identifies the centralizer with the familiar centre.
+
+## In Mathlib
+
+- [Centralizing a subset of a semigroup, without an identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subsemigroup/Centralizer.lean#L38 "Subsemigroup.centralizer")

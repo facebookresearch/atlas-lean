@@ -1,6 +1,6 @@
 # Nonzero elements are exactly the units in a group with zero
 
-In a group with zero $G$, an element $a\in G$ is a unit if and only if $a\ne0$. Here $0$ is absorbing and distinct from $1$, every nonzero element has a two-sided inverse, and a unit is an element having such an inverse.
+Let $G$ be a group with zero: a monoid with an absorbing element $0\ne1$, a two-sided inverse for each nonzero element, and the convention $0^{-1}=0$. For any $a\in G$, $a$ is a unit (has a two-sided inverse) if and only if $a\ne0$.
 
 ## Idea
 
