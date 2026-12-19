@@ -4,7 +4,7 @@ For a self-map $f:X\to X$, its fixed-point set consists of those $x\in X$ for wh
 
 ## Idea
 
-An orbit starting in this set is constant at every subsequent iterate. A point that returns only after two or more steps need not be fixed.
+An orbit starting in this set is constant at every subsequent iterate. A periodic point whose least period is two or more is not fixed.
 
 ## Statements
 
@@ -14,4 +14,4 @@ An orbit starting in this set is constant at every subsequent iterate. A point t
 
 - [Persistence of a fixed point under iteration (`Function.IsFixedPt.iterate`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Basic.lean#L47 "Function.IsFixedPt.iterate").
 - [Closing the set of nonfixed points to obtain the fixed support (`Function.fixedSupport`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Support.lean#L29 "Function.fixedSupport").
-- [Closedness of the fixed-point set for a continuous self-map under separation hypotheses (`Function.isClosed_fixedPoints`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Topology.lean#L42 "Function.isClosed_fixedPoints").
+- [Closedness of the fixed-point set for a continuous self-map of a Hausdorff space (`isClosed_fixedPoints`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Topology.lean#L42 "isClosed_fixedPoints").
