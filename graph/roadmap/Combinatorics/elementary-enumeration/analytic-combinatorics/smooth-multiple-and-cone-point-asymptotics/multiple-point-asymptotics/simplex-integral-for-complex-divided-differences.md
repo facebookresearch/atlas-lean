@@ -14,12 +14,14 @@ The integral uses Lebesgue measure in the projected coordinates $t_1,\ldots,t_{n
 
 ## Expansion
 
-Prerequisite: the endpoint recurrence for divided differences at distinct complex nodes.
+
+With the denominator factors ordered as $v_j-v_i$, the two-node case is the fundamental theorem of calculus in the projected simplex coordinate. The endpoint recurrence for divided differences at distinct complex nodes and the induction step relating that recurrence to the higher-dimensional simplex integral remain to be developed.
 
 ## Proof depends on
 
 - [Product integral as an iterated integral](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
+- [Two-node divided difference as a segment integral](two-node-divided-difference-as-a-segment-integral.md)
 
 ## Sources
 
