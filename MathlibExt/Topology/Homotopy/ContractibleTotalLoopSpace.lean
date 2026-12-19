@@ -385,8 +385,7 @@ private theorem coverLift_proj (hp : IsCoveringMap p) (t : I) (z : LiftInput p) 
 $p:E\to B$ is a covering map, $a\in E$, and a contraction of $E$ is given, the actual
 discrete fiber over $p(a)$ is homotopy equivalent to the compact-open based loop space.
 Its inverse sends a loop to the point obtained by monodromy of its relative homotopy
-class starting at $a$. It sends the representative loop of each fiber point back to that
-point exactly, not just up to homotopy.
+class starting at $a$.
 
 Source: This covering specialization and its identification with monodromy are derived here
 from A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -402,6 +401,14 @@ theorem coveringEquiv_inverse (hp : IsCoveringMap p) (γ : Path (p a) (p a)) :
   apply Subtype.ext
   exact (hp.monodromy_eq_apply_one (e := ⟨a, rfl⟩) hpΓ (coverLift_zero p hp z)).symm
 
+/-- **The covering inverse undoes the forward map exactly.** If $p:E\to B$ is a covering map,
+$a\in E$, and a contraction of $E$ is given, then for each point $x$ of the fiber over $p(a)$,
+the inverse of `coveringEquiv` applied to the loop that `coveringEquiv` assigns to $x$ is $x$
+itself, as an equality of points, not just up to homotopy.
+
+Source: This strict round trip for the covering specialization is derived here from
+A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
+online edition, Proposition 4.66, p. 408. -/
 @[simp] theorem coveringEquiv_inverse_apply (hp : IsCoveringMap p) (x : p ⁻¹' {p a}) :
     (coveringEquiv C p a hp).invFun (coveringEquiv C p a hp x) = x := by
   rw [coveringEquiv_inverse]; apply Subtype.ext

@@ -64,4 +64,35 @@ example : ((coveringEquiv shrink wrap 0 (AddCircle.isCoveringMap_coe 1)).invFun 
     (e := ⟨(0 : ℝ), rfl⟩) (Γ := line) rfl (by simp [line])
   exact h.trans (by norm_num [line])
 
+-- The same circle through `exists_trackEquiv`, which fixes orientation. The inverse lifts the
+-- reversed loop from the centre, so the winding `-3` loop `turn` is sent to `+3`; the forward
+-- track of the fibre point `1` is `t ↦ wrap (1 - t)`, which is `wrap (3 / 4)` at time `1 / 4`.
+private def upLine : C(I, ℝ) := ⟨fun t ↦ 3 * t.val, by fun_prop⟩
+
+private theorem wrap_one : (1 : ℝ) ∈ wrap ⁻¹' {wrap 0} :=
+  (AddCircle.coe_eq_zero_iff (1 : ℝ)).mpr ⟨1, by norm_num⟩
+
+example : ∃ e : (wrap ⁻¹' {wrap 0}) ≃ₕ Path (wrap 0) (wrap 0),
+    (e.invFun turn).val = 3 ∧
+      e ⟨1, wrap_one⟩ (⟨1 / 4, by norm_num, by norm_num⟩ : I) = wrap (3 / 4) := by
+  have cov := AddCircle.isCoveringMap_coe (1 : ℝ)
+  obtain ⟨e, he, hinv⟩ := exists_trackEquiv shrink wrap fun X _ g H h0 ↦
+    ⟨cov.liftHomotopy H g h0, cov.liftHomotopy_zero H g h0,
+      fun z ↦ congr_fun (cov.liftHomotopy_lifts H g h0) z⟩
+  refine ⟨e, ?_, ?_⟩
+  · obtain ⟨q, hq⟩ := hinv turn
+    have h1 := cov.monodromy_eq_apply_one (γ := turn.symm) (e := ⟨(0 : ℝ), rfl⟩)
+      (Γ := q.toContinuousMap) (funext hq) q.source
+    have h2 := cov.monodromy_eq_apply_one (γ := turn.symm) (e := ⟨(0 : ℝ), rfl⟩)
+      (Γ := upLine) (by
+        funext t
+        change ((3 * t.val : ℝ) : AddCircle (1 : ℝ)) = ((-3 * (1 - t.val) : ℝ) : AddCircle (1 : ℝ))
+        rw [← sub_eq_zero, ← AddCircle.coe_sub, AddCircle.coe_eq_zero_iff]
+        exact ⟨3, by norm_num; ring⟩) (by simp [upLine])
+    have h3 : q 1 = (e.invFun turn).val := q.target
+    rw [← h3]
+    change ((q.toContinuousMap 1 : ℝ)) = 3
+    rw [← h1, h2]; norm_num [upLine]
+  · rw [he]; change wrap ((1 - 1 / 4) * 1) = wrap (3 / 4); norm_num
+
 end ContractibleTotalTest
