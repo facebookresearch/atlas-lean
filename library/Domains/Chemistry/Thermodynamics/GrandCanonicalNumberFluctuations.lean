@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.SmoothSeries
@@ -28,7 +30,10 @@ the grand partition function `Ξ μ = ∑ N, exp (μ N / (k T)) Q N` is assumed 
 set of chemical potentials. On that set the grand-canonical pressure has derivative the mean
 density, the particle-number variance is `k T` times the derivative of the mean number, and
 the variance equals `⟨N⟩ n k T κ_T` for the isothermal compressibility of this equation of
-state. The classical ideal gas gives the Poisson law.
+state. The classical ideal gas gives the Poisson law. The series form is a private helper; the
+theorem `WantedExt.Chemistry.particleNumberFluctuations` restates it with the particle number's
+law as a sum of Dirac measures, its variance as `ProbabilityTheory.variance` and the ideal-gas
+law as `poissonMeasure`.
 
 ## References
 
@@ -127,7 +132,7 @@ private lemma contDiffOn_moment {s : ℝ} (hs : 0 < s) {Q : ℕ → ℝ} (hQ : �
     exact (contDiffOn_const.mul (ih (j + 1))).congr fun μ hμ =>
       (hasDerivAt_moment hs hQ hI hsum hμ j).deriv
 
-/-- **Particle-number fluctuations and isothermal compressibility.** Let `k, T, V > 0` and let
+/-- Series form of `WantedExt.Chemistry.particleNumberFluctuations`. Let `k, T, V > 0` and let
 `Q N ≥ 0` (`N = 0, 1, 2, …`) be canonical partition functions at fixed `V` and `T` with
 `Q 0 = 1` and `Q N > 0` for some `N ≥ 1`. Let `I` be an open set of chemical potentials (for
 instance a nonempty open interval) on which the grand partition function
@@ -161,8 +166,8 @@ Equilibrium* (Chapter 3, introduction and §3.11)][senfluctuations]; [A. Einstei
 Opaleszenz von homogenen Flüssigkeiten und Flüssigkeitsgemischen in der Nähe des kritischen
 Zustandes* (Annalen der Physik 338 (1910), 1275–1298)][einstein1910opaleszenz] (not read;
 unverified). -/
-theorem grandCanonical_numberVariance_eq_compressibility {k T V : ℝ} (hk : 0 < k) (hT : 0 < T)
-    (hV : 0 < V) (Q : ℕ → ℝ) (hQ0 : Q 0 = 1) (hQ : ∀ N, 0 ≤ Q N)
+private theorem grandCanonical_numberVariance_eq_compressibility {k T V : ℝ} (hk : 0 < k)
+    (hT : 0 < T) (hV : 0 < V) (Q : ℕ → ℝ) (hQ0 : Q 0 = 1) (hQ : ∀ N, 0 ≤ Q N)
     (hQpos : ∃ N, 1 ≤ N ∧ 0 < Q N) {I : Set ℝ} (hI : IsOpen I)
     (hsum : ∀ μ ∈ I, Summable fun N : ℕ => Real.exp (μ * N / (k * T)) * Q N)
     (Ξ : ℝ → ℝ) (hΞ : ∀ μ, Ξ μ = ∑' N : ℕ, Real.exp (μ * N / (k * T)) * Q N)
@@ -358,6 +363,164 @@ theorem grandCanonical_numberVariance_eq_compressibility {k T V : ℝ} (hk : 0 <
       have : 0 < lam μ := by positivity
       field_simp
 
+open MeasureTheory in
+/-- The law on `ℕ` with masses `w N`, for nonnegative `w` summing to `1` with a summable second
+moment: a probability measure with these singleton masses and a finite second moment, whose
+first and second moments are the series `∑' N, N w N` and `∑' N, N ^ 2 w N`. -/
+private lemma sum_dirac_moments {w : ℕ → ℝ} (hw : ∀ N, 0 ≤ w N) (h1 : HasSum w 1)
+    (h2 : Summable fun N : ℕ => (N : ℝ) ^ 2 * w N) (law : Measure ℕ)
+    (hlaw : law = Measure.sum fun N : ℕ => ENNReal.ofReal (w N) • Measure.dirac N) :
+    IsProbabilityMeasure law ∧ MemLp (fun N : ℕ => (N : ℝ)) 2 law ∧
+      (∀ N : ℕ, law.real {N} = w N) ∧ (∀ f : ℕ → ℝ, ∫ N, f N ∂law = ∑' N : ℕ, f N * w N) := by
+  subst hlaw
+  have hc : ∀ N : ℕ, ENNReal.ofReal (w N) ≠ ⊤ := fun _ => ENNReal.ofReal_ne_top
+  have hint2 : Integrable (fun N : ℕ => (N : ℝ) ^ 2)
+      (Measure.sum fun N : ℕ => ENNReal.ofReal (w N) • Measure.dirac N) := by
+    refine integrable_sum_dirac hc ?_
+    convert h2 using 1
+    ext N
+    rw [ENNReal.toReal_ofReal (hw N), Real.norm_eq_abs, abs_of_nonneg (by positivity), mul_comm]
+  refine ⟨h1.isProbabilityMeasure_sum_dirac hw,
+    (memLp_two_iff_integrable_sq (measurable_of_countable _).aestronglyMeasurable).2 hint2,
+    fun N => ?_, fun f => ?_⟩
+  · rw [measureReal_def, Measure.sum_smul_dirac_singleton, ENNReal.toReal_ofReal (hw N)]
+  · rw [integral_sum_dirac hc]
+    congr 1
+    ext N
+    rw [ENNReal.toReal_ofReal (hw N), smul_eq_mul, mul_comm]
+
 end
 
 end Domains.Chemistry.Thermodynamics.GrandCanonicalNumberFluctuations
+
+namespace WantedExt.Chemistry
+
+open MeasureTheory ProbabilityTheory
+open scoped ContDiff
+open Domains.Chemistry.Thermodynamics.GrandCanonicalNumberFluctuations
+
+/-- **Particle-number fluctuations and isothermal compressibility.** Fix volume `V > 0`,
+temperature `T > 0`, and Boltzmann's constant `k > 0`, and write `β = 1 / (k * T)`. The
+canonical partition coefficients satisfy `Q 0 = 1`, are nonnegative for positive particle
+numbers, and are positive for at least one positive particle number. The grand partition
+sum `Ξ(μ) = ∑ₙ exp (β * μ * n) * Q n` converges on a nonempty open interval `I` of chemical
+potentials. Nonemptiness and the interval property specify the page's domain; the identities
+at a point only need convergence on an open neighborhood of that point.
+
+For `μ ∈ I`, the particle number has mass `exp (β * μ * N) * Q N / Ξ(μ)` at `N` and a finite
+second moment. Write `m` for its mean and `varN` for its variance, and set pressure
+`p = (k * T / V) * log Ξ` and density `n = m / V`. The derivative is with respect to chemical
+potential, holding `k`, `T`, `V`, and `Q` fixed. Then `p' = n`, `m = V * p'`, and
+`varN = E[N²] - m² = k * T * m'`. The density is differentiable, and the isothermal
+compressibility is `κT = (1 / n) * (n' / p') = (1 / n²) * n'`. In particular,
+`varN = m * n * k * T * κT`, or equivalently `varN / m² = k * T * κT / V`.
+Moreover, `Ξ` is smooth on `I` and positive at every `μ ∈ I`, the mean is differentiable
+at each such `μ`, and `n`, `varN`, and `κT` are strictly positive there.
+
+For the classical ideal-gas coefficients `Q N = q₁ ^ N / N!` with `q₁ > 0`, the law is
+Poisson with rate `q₁ * exp (β * μ)`. Then `varN = m` and `κT = 1 / (n * k * T)`.
+
+Sources: M. Kardar, *Statistical Mechanics I: Statistical Mechanics of Particles*, MIT
+OpenCourseWare 8.333 (Fall 2013), Lecture 17, §V.D, Eqs. (V.52)–(V.54),
+https://ocw.mit.edu/courses/8-333-statistical-mechanics-i-statistical-mechanics-of-particles-fall-2013/resources/lecture-17/;
+D. Tong, *Statistical Physics*, §§2.2.4 and 5.1.3, https://www.damtp.cam.ac.uk/user/tong/statphys.html.
+The sources give the fluctuation identities. They do not prove, for the general coefficient
+hypotheses here, smoothness and positivity of `Ξ`, moment finiteness, or strict positivity of
+`n`, `varN`, and `κT`. Tong §2.2.4 gives the ideal-gas grand partition function and
+`varN = m`, but neither source proves the Poisson law or the ideal-gas formula
+`κT = 1 / (n * k * T)`. -/
+public theorem particleNumberFluctuations (V T k : ℝ) (hV : 0 < V) (hT : 0 < T)
+    (hk : 0 < k) (Q : ℕ → ℝ) (hQzero : Q 0 = 1)
+    (hQnonneg : ∀ N : ℕ, 0 < N → 0 ≤ Q N) (hQpos : ∃ N : ℕ, 0 < N ∧ 0 < Q N)
+    (I : Set ℝ) (hI : IsOpen I) (_hInterval : I.OrdConnected) (_hNonempty : I.Nonempty)
+    (hSum : ∀ μ ∈ I, Summable (fun N : ℕ => Real.exp ((1 / (k * T)) * μ * N) * Q N)) :
+    let β : ℝ := 1 / (k * T)
+    let weight (μ : ℝ) (N : ℕ) := Real.exp (β * μ * N) * Q N
+    let Ξ (μ : ℝ) := ∑' N : ℕ, weight μ N
+    let law (μ : ℝ) : Measure ℕ :=
+      Measure.sum (fun N : ℕ => ENNReal.ofReal (weight μ N / Ξ μ) • Measure.dirac N)
+    let count (N : ℕ) : ℝ := N
+    let mean (μ : ℝ) := ∫ N, count N ∂law μ
+    let varN (μ : ℝ) := ProbabilityTheory.variance count (law μ)
+    let p (μ : ℝ) := k * T / V * Real.log (Ξ μ)
+    let n (μ : ℝ) := mean μ / V
+    let κT (μ : ℝ) := (1 / n μ) * (deriv n μ / deriv p μ)
+    ContDiffOn ℝ ∞ Ξ I ∧ ∀ μ ∈ I,
+      0 < Ξ μ ∧ IsProbabilityMeasure (law μ) ∧ MemLp count 2 (law μ) ∧
+      (∀ N : ℕ, (law μ).real {N} = weight μ N / Ξ μ) ∧
+      HasDerivAt p (n μ) μ ∧ mean μ = V * deriv p μ ∧
+      DifferentiableAt ℝ mean μ ∧ DifferentiableAt ℝ n μ ∧
+      varN μ = (∫ N, (count N) ^ 2 ∂law μ) - (mean μ) ^ 2 ∧
+      varN μ = k * T * deriv mean μ ∧
+      0 < n μ ∧ 0 < varN μ ∧ 0 < κT μ ∧
+      κT μ = (1 / (n μ) ^ 2) * deriv n μ ∧
+      varN μ = mean μ * n μ * k * T * κT μ ∧
+      varN μ / (mean μ) ^ 2 = k * T * κT μ / V ∧
+      ∀ q₁ : ℝ, 0 < q₁ → (∀ N : ℕ, Q N = q₁ ^ N / (N.factorial : ℝ)) →
+        law μ = poissonMeasure (q₁ * Real.exp (β * μ)).toNNReal ∧
+        varN μ = mean μ ∧ κT μ = 1 / (n μ * k * T) := by
+  intro β weight Ξ law count mean varN p n κT
+  have hQ : ∀ N, 0 ≤ Q N := fun N => by
+    rcases Nat.eq_zero_or_pos N with rfl | hN
+    · rw [hQzero]
+      exact zero_le_one
+    · exact hQnonneg N hN
+  have hβ : ∀ x : ℝ, β * x = x / (k * T) := fun x => by
+    change 1 / (k * T) * x = x / (k * T)
+    ring
+  have hweight : ∀ μ (N : ℕ), weight μ N = Real.exp (μ * N / (k * T)) * Q N := fun μ N => by
+    change Real.exp (β * μ * N) * Q N = _
+    rw [mul_assoc, hβ, mul_div_assoc]
+  -- The series form, applied to the weights of the statement.
+  obtain ⟨P, hP⟩ : ∃ P : ℝ → ℕ → ℝ, P = fun μ N => weight μ N / Ξ μ := ⟨_, rfl⟩
+  obtain ⟨m, hm⟩ : ∃ m : ℝ → ℝ, m = fun μ => ∑' N : ℕ, (N : ℝ) * P μ N := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v : ℝ → ℝ, v = fun μ => ∑' N : ℕ, (N : ℝ) ^ 2 * P μ N - m μ ^ 2 :=
+    ⟨_, rfl⟩
+  obtain ⟨n', hn'⟩ : ∃ f : ℝ → ℝ, f = fun μ => m μ / V := ⟨_, rfl⟩
+  obtain ⟨κ', hκ'⟩ : ∃ f : ℝ → ℝ, f = fun μ => 1 / n' μ * (deriv n' μ / deriv p μ) :=
+    ⟨_, rfl⟩
+  have H := grandCanonical_numberVariance_eq_compressibility hk hT hV Q hQzero hQ
+    (hQpos.imp fun _ hN => ⟨hN.1, hN.2⟩) hI
+    (fun μ hμ => (hSum μ hμ).congr fun N => hweight μ N) Ξ
+    (fun μ => tsum_congr fun N => hweight μ N) P (fun μ N => by simp only [hP, hweight]) m
+    (fun μ => by simp only [hm]) v (fun μ => by simp only [hv]) p n' κ' (fun μ => rfl)
+    (fun μ => by simp only [hn']) (fun μ => by simp only [hκ'])
+  have hlaw : ∀ μ, law μ = Measure.sum fun N : ℕ => ENNReal.ofReal (P μ N) • Measure.dirac N :=
+    fun μ => by simp only [hP]; rfl
+  have hfacts := fun μ (hμ : μ ∈ I) =>
+    have h4 := ((H.2 μ hμ).2.2.2.1)
+    sum_dirac_moments h4.2.1 h4.2.2.1 h4.2.2.2.1 (law μ) (hlaw μ)
+  have hmeanEq : ∀ μ ∈ I, mean μ = m μ := fun μ hμ => by
+    change ∫ N, (N : ℝ) ∂law μ = m μ
+    rw [(hfacts μ hμ).2.2.2, hm]
+  refine ⟨H.1, fun μ hμ => ?_⟩
+  obtain ⟨⟨hp1, hp2⟩, ⟨-, hm2⟩, ⟨hk1, hk2, hk3⟩,
+    ⟨hΞpos, -, -, -, hdm, hdn, hnpos, hvpos, hκpos⟩, hgas⟩ := H.2 μ hμ
+  obtain ⟨hprob, hmem, hreal, hint⟩ := hfacts μ hμ
+  have hmeanEv : mean =ᶠ[nhds μ] m := Filter.eventually_of_mem (hI.mem_nhds hμ) hmeanEq
+  have hnEv : n =ᶠ[nhds μ] n' := hmeanEv.mono fun ν hν => by
+    change mean ν / V = n' ν
+    rw [hν, hn']
+  have hmeanμ : mean μ = m μ := hmeanEq μ hμ
+  have hnμ : n μ = n' μ := hnEv.eq_of_nhds
+  have hdmean : deriv mean μ = deriv m μ := hmeanEv.deriv_eq
+  have hdnμ : deriv n μ = deriv n' μ := hnEv.deriv_eq
+  have hκμ : κT μ = κ' μ := by
+    change 1 / n μ * (deriv n μ / deriv p μ) = κ' μ
+    rw [hκ', hnμ, hdnμ]
+  have hvsub : varN μ = (∫ N, (count N) ^ 2 ∂law μ) - (mean μ) ^ 2 := variance_eq_sub hmem
+  have hvarμ : varN μ = v μ := by
+    rw [hvsub, hint, hmeanμ, hv]
+  refine ⟨hΞpos, hprob, hmem, fun N => by rw [hreal N, hP], hnμ ▸ hp1, hmeanμ ▸ hp2,
+    hdm.congr_of_eventuallyEq hmeanEv, hdn.congr_of_eventuallyEq hnEv, hvsub,
+    by rw [hvarμ, hdmean]; exact hm2, hnμ ▸ hnpos, hvarμ ▸ hvpos, hκμ ▸ hκpos,
+    by rw [hκμ, hk1, hnμ, hdnμ]; ring, by rw [hvarμ, hk2, hmeanμ, hnμ, hκμ]; ring,
+    by rw [hvarμ, hmeanμ, hκμ]; exact hk3, fun q₁ hq₁ hQq => ?_⟩
+  obtain ⟨hpois, -, hvgas, hκgas⟩ := hgas q₁ hq₁ hQq
+  refine ⟨?_, by rw [hvarμ, hmeanμ]; exact hvgas, by rw [hκμ, hκgas, hnμ]; ring⟩
+  rw [hlaw μ, poissonMeasure]
+  congr 1
+  ext1 N
+  rw [hpois N, Real.coe_toNNReal _ (by positivity), hβ]
+
+end WantedExt.Chemistry
