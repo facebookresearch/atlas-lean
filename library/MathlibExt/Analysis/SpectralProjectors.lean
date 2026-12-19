@@ -119,7 +119,9 @@ private theorem reindex_jordan_shift_single {n : Type*} [Fintype n] [DecidableEq
       simp [hr, hne, hnp]
     · simp [hr, hne]
 
-private theorem commute_projector {ι V : Type*} [DecidableEq ι]
+/-- An endomorphism of a complex vector space commutes with each component projector
+of an internal direct sum of its maximal generalized eigenspaces. -/
+public theorem commute_projector {ι V : Type*} [DecidableEq ι]
     [AddCommGroup V] [Module ℂ V] (f : Module.End ℂ V) (μ : ι → ℂ)
     (h : DirectSum.IsInternal (fun i ↦ f.maxGenEigenspace (μ i))) (i : ι) :
     Commute f (projector f μ h i) := by
