@@ -27,7 +27,7 @@ $$
 
 ## Expansion
 
-Attach integration by parts for the smooth approximants against compactly supported tests on the open domain, as used on printed p. 28 in Lemma 2.1.
+- Prove that for an open set $\Omega\subseteq\mathbb R^n$, a continuously differentiable function $v$ on $\Omega$ and a smooth compactly supported function $\varphi$ on $\Omega$, $\int_\Omega v\,D_j\varphi\,dx=-\int_\Omega D_jv\,\varphi\,dx$ for $j=1,\dots,n$ (used without proof in Kinnunen, 2026, §2.1, proof of Lemma 2.1, p. 28).
 
 ## Sources
 
