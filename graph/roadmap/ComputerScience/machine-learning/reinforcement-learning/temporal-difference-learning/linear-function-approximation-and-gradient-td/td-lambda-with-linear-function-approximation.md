@@ -34,11 +34,11 @@ The proof shows that $\Pi T^{(\lambda)}$ is a contraction in $\|\cdot\|_D$ with 
 
 ## Depends on
 
-- [Tabular Q-learning and TD(0) converge](../tabular-q-learning-and-td-converge.md)
+- [Discounted TD(0) with sampled rewards and transitions converges](../sampled-discounted-td0-converges.md)
 
 ## Proof depends on
 
-- [Tabular Q-learning and TD(0) converge](../tabular-q-learning-and-td-converge.md)
+- [Discounted TD(0) with sampled rewards and transitions converges](../sampled-discounted-td0-converges.md)
 
 ## Sources
 
