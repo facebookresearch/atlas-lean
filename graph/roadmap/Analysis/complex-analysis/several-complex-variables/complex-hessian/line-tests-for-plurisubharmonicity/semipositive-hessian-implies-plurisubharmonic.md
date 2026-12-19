@@ -13,10 +13,7 @@ Let $U\subseteq\mathbb C^n$ be open and $u:U\to\mathbb R$ be twice continuously 
 
 - [Weak maximum principle for subharmonic functions](../../../../potential-theory/maximum-principle-for-harmonic-functions/exists-mem-frontier-is-max-on-of-laplaci.md): bounds a slice minus its harmonic comparison by its boundary maximum.
 - [Complex Hessian](../complex-hessian.md): Specializing the linked real-Hessian formula to $j=k$ and using symmetry of the real Hessian gives one quarter of the slice Laplacian. Only its sign is needed here.
-
-## Expansion
-
-Attach the affine complex-line change of coordinates and chain rule relating its planar Laplacian to the restricted complex Hessian.
+- [The Laplacian of a complex-line slice is four times the restricted Hessian form](complex-line-slice-laplacian.md)
 
 ## Related topics
 
