@@ -30,6 +30,7 @@ and $0$.
 - [Measurability of vertical section measures](vertical-section-measures.md): the measure of the vertical section is a measurable function of the first coordinate.
 - [Measurability of horizontal section measures](horizontal-section-measures.md): the corresponding statement with the coordinates reversed.
 - [Product measure by vertical sections](product-measure-vertical.md): the indicator case of integration in the vertical direction.
+- [Almost-everywhere properties pass to almost every section](almost-everywhere-properties-pass-to-almost-every-section.md)
 - [Product measure by horizontal sections](product-measure-horizontal.md): the horizontal slicing formula for an indicator.
 - [Outer measure of a Cartesian rectangle](rectangle-product-measure.md): the values that specify the product on measurable rectangles.
 - [Uniqueness from measurable rectangles](product-measure-uniqueness.md): why the rectangular values determine the σ-finite product.

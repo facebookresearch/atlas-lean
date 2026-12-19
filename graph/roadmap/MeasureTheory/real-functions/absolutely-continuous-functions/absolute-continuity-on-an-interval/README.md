@@ -21,3 +21,4 @@ increasing but not absolutely continuous: its derivative is $0$ almost everywher
 ## Statements
 
 - [Absolutely continuous function on an interval](absolutely-continuous-on-interval.md)
+- [Absolute continuity implies continuity on the interval](absolute-continuity-implies-continuity.md)
