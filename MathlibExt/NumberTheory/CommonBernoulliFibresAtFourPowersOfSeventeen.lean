@@ -203,17 +203,20 @@ open ElkiesBernoulli17 Polynomial
 set_option maxHeartbeats 1500000 in
 -- Count both root sets and their intersections through the fourth power of seventeen.
 /-- **Common roots of two Bernoulli differences at four powers of seventeen.**
-For $n=8,24$ multiply $B_n(X)-B_n(0)$ by 3 and 30 respectively. Both integral polynomials
-have roots $0,1,5,9,13$ modulo 17. The root 9 is multiple and has no lift modulo 289.
+For $n=8,24$ multiply $B_n(X)-B_n(0)$ by 3 and 30 respectively. Both products are
+polynomials with integer coefficients, and both are primitive: the only integers dividing all
+of their coefficients are $\pm1$. Both have roots $0,1,5,9,13$ modulo 17. The root 9 is
+multiple and has no lift modulo 289.
 For $2\le k\le4$ the common roots modulo $17^k$ are exactly $0,1$ modulo
 $17^{\lceil k/2\rceil}$. Each polynomial has two additional roots. In degrees 8 and 24,
 respectively, they are $115,175$ and $141,149$ modulo 289; $2198,2716$ and $438,4476$
 modulo 4913; $7111,76411$ and $29916,53606$ modulo 83521. The four numbers of common roots
-are $5,34,34,578$. The Bernoulli identities are posed as an exercise in Elkies; the roots
-and their lifts are derived here.
+are $5,34,34,578$.
 
-Source: Noam Elkies, *Čebyšev (and von Mangoldt and Stirling)*,
-[Exercise 4, pp. 4–5](https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf#page=4). -/
+Source: Bernoulli polynomials as in Noam Elkies, *Čebyšev (and von Mangoldt and Stirling)*,
+[Exercise 4, p. 4](https://people.math.harvard.edu/~elkies/M229.20/chebi.pdf#page=4), which
+poses the difference identity $B_n(x+1)-B_n(x)=nx^{n-1}$ used in the proof; the two explicit
+identities, primitivity, the roots, their lifts and the multiplicity of 9 are derived here. -/
 public theorem common_roots_of_two_bernoulli_differences_at_four_powers_of_seventeen :
     (∀ b : Bool, F b (Polynomial.X : ℚ[X]) = (scale b : ℚ[X]) *
       (Polynomial.bernoulli (degree b) - Polynomial.C (_root_.bernoulli (degree b)))) ∧
