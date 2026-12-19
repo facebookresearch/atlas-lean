@@ -47,11 +47,22 @@ $M^{d-1} \le T \le M^d$, is at most $R + 3/d$.
 
 The construction reuses the block indices and the feedback of the finite-action TreeSwap: the
 learner at depth $k + 1$ receives the averages of the completed blocks of $M^{d-k-1}$ rounds since
-its node began. The proof follows the source: for two consecutive levels, the swapped utility of
-the shallower one on one of its blocks is a convex combination of the utilities of fixed actions on
-that block, which the learner of the deeper level's node, run on the averages of the block's $M$
-sub-blocks, matches up to $R$ per round; the last, unfinished block of each level adds at most its
-length. No utility outside $F$ is fed to a learner.
+its node began. The proof compares two adjacent levels at a time: on a block of the shallower level,
+its swapped utility is a convex combination of the utilities of fixed actions over that block, which
+the learner of the deeper level's node, run on the averages of the block's $M$ sub-blocks, matches
+up to $R$ per round. Three points of the argument are made explicit:
+
+* The learner's guarantee bounds a supremum over the actions, and the proof uses it at every fixed
+  action; it assumes no action attaining that supremum, which need not exist when there are
+  infinitely many actions.
+* A level's last block is cut at the horizon: the comparison runs over the level's completed blocks,
+  and each round from the start of the unfinished block to the horizon $T$ adds at most $1$, so at
+  most one block length in all.
+* The sum telescopes over all $d - 1$ pairs of adjacent levels, the pair of the two deepest levels
+  included; what remains is the deepest level's swapped utility, at most $T$, minus the root
+  level's utility, at least $0$.
+
+No utility outside $F$ is fed to a learner.
 
 ## References
 
@@ -405,6 +416,8 @@ private theorem pair_bound {F : Set (X → ℝ)} (hF : Convex ℝ F)
       funext a
       simp only [ls, ← add_assoc]
       exact hblock _ a
+    -- The guarantee is used at every fixed action `s`, through the supremum that defines the
+    -- external regret; no action attaining that supremum is needed.
     have hguar : ∀ s, W s - ∑ j : Fin M, (b' : ℝ) * utility (ls j) (q j) ≤ b * R := by
       intro s
       have h := sum_sub_utility_le hM hls01 q (hA ls hlsF) s
@@ -428,7 +441,8 @@ private theorem pair_bound {F : Set (X → ℝ)} (hF : Convex ℝ F)
       (fun a => by have := hguar (π a); simp only [Function.comp]; linarith) (P c)
     rw [Finset.sum_sub_distrib, hS, hU]
     linarith
-  -- The completed blocks and the last, unfinished one.
+  -- The completed blocks, then the last block cut at the horizon: the rounds from `N * b` to `T`,
+  -- fewer than `b` since `T < N * b + b`, each add at most `1`.
   set N := T / b with hN
   have hNb : N * b ≤ T := Nat.div_mul_le_self T b
   have hrem : T - N * b ≤ b := by
@@ -540,7 +554,8 @@ theorem treeSwap_swapRegret_le_of_learner {F : Set (X → ℝ)} (hF : Convex ℝ
     rw [Fin.sum_univ_eq_sum_range
       (fun t => ∑ k, (utility (ℓ t ∘ π) (y k t) - utility (ℓ t) (y k t))) T, Finset.sum_comm]
     exact Finset.sum_congr rfl fun k _ => Finset.sum_sub_distrib _ _
-  -- Telescoping over the levels.
+  -- Telescoping over the levels: the pairs `(k.castSucc, k.succ)` for `k : Fin d'` are all `d - 1`
+  -- pairs of adjacent levels, the pair of the two deepest levels included.
   have htel : ∑ k, (S k - U k) =
       S (Fin.last d') - U 0 + ∑ k : Fin d', (S k.castSucc - U k.succ) := by
     rw [Finset.sum_sub_distrib, Fin.sum_univ_castSucc S, Fin.sum_univ_succ U,

@@ -26,6 +26,15 @@ import MathlibExt.GameTheory.TreeSwapCountable
   rounds and then receives the third utility alone.
 * With that learner, one level, `M = 2` and the utilities `1` at `1` and then `1` at `0`, TreeSwap
   plays the point masses at `0` and then `1`, and exchanging `0` and `1` gains `1` per round.
+* In one round on `ℕ`, with the geometric distribution played and utility `1` only at action `0`,
+  the swap regret, a supremum over all maps `ℕ → ℕ`, is `1/2`, attained by the map sending every
+  action to `0`, which is no permutation.
+* A learner that plays action `1` before any feedback and action `0` afterwards has external regret
+  at most `1 / n` over `n` rounds against the convex class of utilities in `[0, 1]` largest at
+  action `0`, which holds nonconstant utilities. With `M = 5` and `d = 4` the bound is
+  `1/5 + 3/4 = 19/20`, below `1`: by the documented theorem for `T = 130`, within the source's
+  range, and by the general form for `T = 640`, after the root level has begun anew; in both, the
+  levels with blocks of `125` and `25` rounds end on an unfinished block.
 * For `M ≤ 1` the construction still defines a distribution: for `M = 1` every level receives the
   empty list, and for `M = 0` the deepest level receives the whole history and the others the
   empty list.
@@ -213,5 +222,153 @@ example (h : List (ℕ → ℝ)) : treeSwapFeedback 0 3 2 h = h := by
   by_cases hj : j < h.length
   · simp [hj, List.getD_eq_getElem?_getD, treeSwapRestartSize]
   · simp [hj]
+
+/-! ## The swap regret of one round -/
+
+/-- The utility `1` at action `0` and `0` at every other action. -/
+noncomputable def atZero : ℕ → ℝ := fun s => if s = 0 then 1 else 0
+
+theorem geom_toReal (n : ℕ) : (geom n).toReal = (2⁻¹ : ℝ) ^ (n + 1) := by
+  change ((2⁻¹ : ℝ≥0∞) ^ (n + 1)).toReal = _
+  rw [ENNReal.toReal_pow, ENNReal.toReal_inv]
+  norm_num
+
+theorem summable_geom : Summable fun n => (geom n).toReal :=
+  ENNReal.summable_toReal geom.tsum_coe_ne_top
+
+theorem tsum_geom : ∑' n, (geom n).toReal = 1 := by
+  rw [← ENNReal.tsum_toReal_eq geom.apply_ne_top, geom.tsum_coe, ENNReal.toReal_one]
+
+theorem summable_geom_mul (u : ℕ → ℝ) (hu : ∀ s, u s ∈ Set.Icc (0 : ℝ) 1) :
+    Summable fun n => (geom n).toReal * u n :=
+  summable_geom.of_nonneg_of_le (fun n => mul_nonneg ENNReal.toReal_nonneg (hu n).1)
+    (fun n => mul_le_of_le_one_right ENNReal.toReal_nonneg (hu n).2)
+
+theorem atZero_mem (s : ℕ) : atZero s ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold atZero
+  split_ifs <;> norm_num
+
+-- The gain of a swap `π` in the one-round instance: the mass that `π` sends to `0`, minus the
+-- mass `1/2` of `0`.
+theorem gain_atZero (π : ℕ → ℕ) :
+    ∑' i, (geom i).toReal * (atZero (π i) - atZero i) =
+      ∑' i, (geom i).toReal * atZero (π i) - 1 / 2 := by
+  have h0 : ∑' i, (geom i).toReal * atZero i = 1 / 2 := by
+    rw [tsum_eq_single 0 (fun i hi => by simp [atZero, hi])]
+    simp [atZero, geom_toReal]
+  simp_rw [mul_sub]
+  rw [(summable_geom_mul _ fun i => atZero_mem (π i)).tsum_sub
+    (summable_geom_mul _ atZero_mem), h0]
+
+theorem gain_atZero_le (π : ℕ → ℕ) : ∑' i, (geom i).toReal * atZero (π i) - 1 / 2 ≤ 1 / 2 := by
+  have h : ∑' i, (geom i).toReal * atZero (π i) ≤ ∑' i, (geom i).toReal :=
+    (summable_geom_mul _ fun i => atZero_mem (π i)).tsum_le_tsum
+      (fun i => mul_le_of_le_one_right ENNReal.toReal_nonneg (atZero_mem (π i)).2) summable_geom
+  rw [tsum_geom] at h
+  linarith
+
+/-- In one round on `ℕ`, play the geometric distribution and give utility `1` only to action `0`:
+the swap regret is `1/2`, attained by the swap that sends every action to `0`, which is no
+permutation. -/
+example : swapRegret (fun _ : Fin 1 => geom) (fun _ : Fin 1 => atZero) = 1 / 2 := by
+  have h : swapRegret (fun _ : Fin 1 => geom) (fun _ : Fin 1 => atZero) =
+      ⨆ π : ℕ → ℕ, (∑' i, (geom i).toReal * atZero (π i) - 1 / 2) := by
+    unfold swapRegret
+    refine iSup_congr fun π => ?_
+    simp only [Finset.univ_unique, Finset.sum_singleton, Nat.cast_one, div_one]
+    exact gain_atZero π
+  rw [h]
+  refine le_antisymm (ciSup_le gain_atZero_le) ?_
+  refine le_ciSup_of_le ⟨1 / 2, ?_⟩ (fun _ => 0) ?_
+  · rintro _ ⟨π, rfl⟩
+    exact gain_atZero_le π
+  · simp [atZero, tsum_geom]
+    norm_num
+
+/-! ## The bound with a learner that uses its feedback -/
+
+/-- The utilities with values in `[0, 1]` that are largest at action `0`. -/
+def peakAtZero : Set (ℕ → ℝ) := {g | (∀ s, g s ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ s, g s ≤ g 0}
+
+theorem convex_peakAtZero : Convex ℝ peakAtZero := by
+  rintro g ⟨hg, hg0⟩ g' ⟨hg', hg0'⟩ a b ha hb hab
+  refine ⟨fun s => ⟨?_, ?_⟩, fun s => ?_⟩ <;> simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  · nlinarith [(hg s).1, (hg' s).1]
+  · nlinarith [(hg s).2, (hg' s).2]
+  · nlinarith [hg0 s, hg0' s]
+
+/-- The learner that plays action `1` before any feedback and action `0` once it has some. -/
+noncomputable def oneThenZero : List (ℕ → ℝ) → PMF ℕ :=
+  fun h => if h = [] then PMF.pure 1 else PMF.pure 0
+
+theorem utility_pure (g : ℕ → ℝ) (a : ℕ) : utility g (PMF.pure a) = g a := by
+  unfold utility
+  rw [tsum_eq_single a (fun s hs => by simp [PMF.pure_apply, hs])]
+  simp [PMF.pure_apply]
+
+/-- Over `n ≥ 1` rounds on `peakAtZero`, its normalized external regret is at most `1 / n`: only
+its first round, on action `1`, can lose, and by at most `1`. -/
+theorem externalRegret_oneThenZero {n : ℕ} (hn : 1 ≤ n) (g : Fin n → ℕ → ℝ)
+    (hg : ∀ j, g j ∈ peakAtZero) :
+    externalRegret (fun j : Fin n => oneThenZero ((List.ofFn g).take j)) g ≤ 1 / n := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  unfold externalRegret
+  refine ciSup_le fun s => ?_
+  rw [div_le_div_iff_of_pos_right hn']
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  rw [Fin.sum_univ_succ]
+  have h0 : oneThenZero ((List.ofFn g).take ((0 : Fin (m + 1)) : ℕ)) = PMF.pure 1 := by
+    simp [oneThenZero]
+  have hj : ∀ j : Fin m, oneThenZero ((List.ofFn g).take ((j.succ : Fin (m + 1)) : ℕ)) =
+      PMF.pure 0 := by
+    intro j
+    simp [oneThenZero]
+  simp only [h0, hj, utility_pure]
+  have hfirst : g 0 s - g 0 1 ≤ 1 := by linarith [((hg 0).1 s).2, ((hg 0).1 1).1]
+  have hrest : ∑ j : Fin m, (g j.succ s - g j.succ 0) ≤ 0 :=
+    Finset.sum_nonpos fun j _ => by linarith [(hg j.succ).2 s]
+  linarith
+
+/-- Within the source's range, with `M = 5`, `d = 4` and `T = 130`, between `5 ^ 3 = 125` and
+`5 ^ 4 = 625`, so that the levels with blocks of `125` and `25` rounds end on an unfinished block:
+the documented theorem, with that learner for every horizon `n` and the bound `1 / n`, gives swap
+regret at most `1/5 + 3/4 = 19/20`, below `1`. -/
+theorem swapRegret_le_inRange (f : Fin 130 → ℕ → ℝ) (hf : ∀ t, f t ∈ peakAtZero) :
+    swapRegret (fun t : Fin 130 => treeSwap oneThenZero 5 4 (by norm_num) ((List.ofFn f).take t))
+      f ≤ 19 / 20 := by
+  have h := treeSwap_swapRegret_le convex_peakAtZero (fun g hg => hg.1) (fun _ => oneThenZero)
+    (fun n : ℕ => (1 : ℝ) / n) (fun n hn g hg => externalRegret_oneThenZero hn g hg)
+    (M := 5) (d := 4) (T := 130) (by norm_num) (by norm_num) (by norm_num) (by norm_num) f hf
+  refine h.trans (le_of_eq ?_)
+  norm_num
+
+/-- After a restart, with `M = 5`, `d = 4` and `T = 640`, beyond `5 ^ 4 = 625`, so that the root
+level has begun anew and the levels with blocks of `125` and `25` rounds again end on an
+unfinished block: the documented theorem cannot express this horizon, and its general form, with
+the learner for `5` rounds and the bound `1/5`, gives the same `19/20`. -/
+theorem swapRegret_le_afterRestart (f : Fin 640 → ℕ → ℝ) (hf : ∀ t, f t ∈ peakAtZero) :
+    swapRegret (fun t : Fin 640 => treeSwap oneThenZero 5 4 (by norm_num) ((List.ofFn f).take t))
+      f ≤ 19 / 20 := by
+  have h := treeSwap_swapRegret_le_of_learner convex_peakAtZero (fun g hg => hg.1) oneThenZero
+    (fun g hg => externalRegret_oneThenZero (n := 5) (by norm_num) g hg) (d := 4) (T := 640)
+    (by norm_num) (by norm_num) (by norm_num) f hf
+  refine h.trans (le_of_eq ?_)
+  norm_num
+
+/-- Nonconstant utilities in that class: in round `t`, utility `1` at the actions up to `t % 3`
+and `0` beyond. -/
+noncomputable def steps (T : ℕ) : Fin T → ℕ → ℝ := fun t s => if s ≤ (t : ℕ) % 3 then 1 else 0
+
+theorem steps_mem (T : ℕ) (t : Fin T) : steps T t ∈ peakAtZero := by
+  refine ⟨fun s => ?_, fun s => ?_⟩ <;> unfold steps <;> split_ifs <;> simp_all
+
+/-- With these utilities the bound holds below `1` in both regimes. -/
+example : swapRegret (fun t : Fin 130 => treeSwap oneThenZero 5 4 (by norm_num)
+      ((List.ofFn (steps 130)).take t)) (steps 130) < 1 :=
+  (swapRegret_le_inRange _ (steps_mem 130)).trans_lt (by norm_num)
+
+example : swapRegret (fun t : Fin 640 => treeSwap oneThenZero 5 4 (by norm_num)
+      ((List.ofFn (steps 640)).take t)) (steps 640) < 1 :=
+  (swapRegret_le_afterRestart _ (steps_mem 640)).trans_lt (by norm_num)
 
 end MathlibExtTest.GameTheory.TreeSwapCountable
