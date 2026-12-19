@@ -35,8 +35,8 @@ For a Gaussian law `N(μ, v)` with variance `v ≠ 0`:
 
 ## Main results
 
-* `erf`, `erf_eq_two_mul_cdf_sub_one`, `cdf_gaussianReal_std_eq_erf`, `erf_zero`, `erf_neg`,
-  `tendsto_erf_atTop`.
+* `erf`, `hasDerivAt_erf`, `erf_eq_two_mul_cdf_sub_one`, `cdf_gaussianReal_std_eq_erf`,
+  `erf_zero`, `erf_neg`, `tendsto_erf_atTop`.
 * `strictMono_erf`, `erf_mem_Icc`, `erf_le_one`, `erf_nonneg_of_nonneg`, `erf_pos_of_pos`.
 * `gaussianReal_real_Icc_eq_erf`, `gaussianReal_real_Iic_eq_erf`, `gaussianReal_real_Ici_eq_erf`.
 * `pi_gaussianReal_real_sampleMean_mem_Icc`, `pi_gaussianReal_real_sampleMean_le`,
@@ -65,7 +65,15 @@ the Gaussian error function). -/
 noncomputable def erf (x : ℝ) : ℝ :=
   2 / √π * ∫ t in (0 : ℝ)..x, rexp (-t ^ 2)
 
-private theorem hasDerivAt_erf (x : ℝ) : HasDerivAt erf (2 / √π * rexp (-x ^ 2)) x := by
+/-- **Derivative of the error function.** For every real $x$, the error function
+$\operatorname{erf}(x) = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt$ is differentiable at $x$, with
+derivative $\frac{2}{\sqrt\pi} e^{-x^2}$.
+
+This is the fundamental theorem of calculus, `intervalIntegral.integral_hasDerivAt_right`,
+specialized to the continuous integrand $e^{-t^2}$.
+
+Source: derived here. -/
+theorem hasDerivAt_erf (x : ℝ) : HasDerivAt erf (2 / √π * rexp (-x ^ 2)) x := by
   have hc : Continuous fun t : ℝ => rexp (-t ^ 2) := by fun_prop
   exact (intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
     (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt).const_mul (2 / √π)
