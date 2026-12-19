@@ -8,15 +8,19 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fin.VecNotation
 public import MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondence
 public import MathlibExt.GroupTheory.WordProblemSolvableShared
 
+import Mathlib.Tactic.Group
+
 /-!
 # Generalized Post correspondence for a finitely generated group
 
-Signed-word inputs, bounded restrictions, and normalization by fixed group-word templates.
+This module proves `gpcp_linearTimeEquivalent_restricted`: generalized Post correspondence is
+equivalent to its restriction `b₁ = a₂ = b₂ = 1` by fixed group-word templates. The forward
+templates send `gᵢ` to `(b₂ b₁⁻¹) gᵢ (b₂ b₁⁻¹)⁻¹`, keep `hᵢ`, send `a₁` to `a₂⁻¹ a₁ b₁ b₂⁻¹` and
+the other constants to the empty word; the reverse templates are the identity.
 -/
 
 @[expose] public section
@@ -106,6 +110,124 @@ def templateWork (t : Templates) (n : ℕ) : ℕ :=
     2 * (t.leftPrefix.length + t.leftSuffix.length +
       t.rightPrefix.length + t.rightSuffix.length) + 1
 
+section Helpers
+
+/-- The forward normalization templates. -/
+private def fwd : Templates where
+  left := [(5, true), (3, false), (0, true), (3, true), (5, false)]
+  right := [(1, true)]
+  leftPrefix := [(2, false), (0, true), (1, true), (3, false)]
+  leftSuffix := []
+  rightPrefix := []
+  rightSuffix := []
+
+/-- The reverse templates: the identity on restricted instances. -/
+private def bwd : Templates where
+  left := [(0, true)]
+  right := [(1, true)]
+  leftPrefix := [(0, true)]
+  leftSuffix := []
+  rightPrefix := []
+  rightSuffix := []
+
+private lemma lift_mk_substitute {G : Type*} [Group G] {m k : ℕ} (A : Fin k → G)
+    (t : Word m) (s : Fin m → Word k) :
+    FreeGroup.lift A (FreeGroup.mk (substitute t s)) =
+      (t.map fun p => cond p.2 (FreeGroup.lift A (FreeGroup.mk (s p.1)))
+        (FreeGroup.lift A (FreeGroup.mk (s p.1)))⁻¹).prod := by
+  induction t with
+  | nil => simp [substitute]
+  | cons p t ih =>
+    obtain ⟨j, b⟩ := p
+    have hs : substitute ((j, b) :: t) s =
+        (if b then s j else FreeGroup.invRev (s j)) ++ substitute t s := by
+      simp [substitute]
+    rw [hs, ← FreeGroup.mul_mk, map_mul, ih]
+    cases b <;> simp [← FreeGroup.inv_mk]
+
+private lemma getElem_cons_map {α β : Type*} (f : α → β) (a : α) (l : List α) (j : ℕ)
+    (h : j < (f a :: l.map f).length) :
+    (f a :: l.map f)[j] = f ((a :: l)[j]'(by simpa using h)) := by
+  cases j with
+  | zero => rfl
+  | succ j => simp
+
+private lemma solvable_cast {G : Type*} [Group G] {n m : ℕ} (h : m = n)
+    (l r : Fin (n + 1) → G) (l' r' : Fin (m + 1) → G)
+    (hl : ∀ (j : ℕ) (h₁ : j < m + 1) (h₂ : j < n + 1), l' ⟨j, h₁⟩ = l ⟨j, h₂⟩)
+    (hr : ∀ (j : ℕ) (h₁ : j < m + 1) (h₂ : j < n + 1), r' ⟨j, h₁⟩ = r ⟨j, h₂⟩)
+    {a b c d a' b' c' d' : G} (ha : a' = a) (hb : b' = b) (hc : c' = c) (hd : d' = d) :
+    GroupGeneralizedPostCorrespondence.Solvable l' r' a' b' c' d' ↔
+      GroupGeneralizedPostCorrespondence.Solvable l r a b c d := by
+  subst h ha hb hc hd
+  have h1 : l' = l := funext fun j => hl j.1 j.2 j.2
+  have h2 : r' = r := funext fun j => hr j.1 j.2 j.2
+  rw [h1, h2]
+
+private lemma solvable_normalize {G : Type*} [Group G] {n : ℕ}
+    (g h : Fin (n + 1) → G) (a₁ b₁ a₂ b₂ : G) :
+    GroupGeneralizedPostCorrespondence.Solvable g h a₁ b₁ a₂ b₂ ↔
+      GroupGeneralizedPostCorrespondence.Solvable
+        (fun j => (b₂ * b₁⁻¹) * g j * (b₂ * b₁⁻¹)⁻¹) h (a₂⁻¹ * a₁ * b₁ * b₂⁻¹) 1 1 1 := by
+  have hc : ∀ w : FreeGroup (Fin (n + 1)),
+      FreeGroup.lift (fun j => (b₂ * b₁⁻¹) * g j * (b₂ * b₁⁻¹)⁻¹) w =
+        (b₂ * b₁⁻¹) * FreeGroup.lift g w * (b₂ * b₁⁻¹)⁻¹ := by
+    intro w
+    induction w using FreeGroup.induction_on with
+    | one => simp
+    | of j => simp
+    | inv_of j _ => simp; group
+    | mul x y hx hy => rw [map_mul, map_mul, hx, hy]; group
+  unfold GroupGeneralizedPostCorrespondence.Solvable
+    GroupGeneralizedPostCorrespondence.IsSolution
+  refine exists_congr fun w => ?_
+  rw [hc]
+  constructor
+  · intro hw
+    calc a₂⁻¹ * a₁ * b₁ * b₂⁻¹ * (b₂ * b₁⁻¹ * FreeGroup.lift g w * (b₂ * b₁⁻¹)⁻¹) * 1
+        = a₂⁻¹ * (a₁ * FreeGroup.lift g w * b₁) * b₂⁻¹ := by group
+      _ = 1 * FreeGroup.lift h w * 1 := by rw [hw]; group
+  · intro hw
+    calc a₁ * FreeGroup.lift g w * b₁
+        = a₂ * (a₂⁻¹ * a₁ * b₁ * b₂⁻¹ *
+            (b₂ * b₁⁻¹ * FreeGroup.lift g w * (b₂ * b₁⁻¹)⁻¹) * 1) * b₂ := by group
+      _ = a₂ * FreeGroup.lift h w * b₂ := by rw [hw]; group
+
+private lemma gpcp_fwd {G : Type*} [Group G] {k : ℕ} (A : Fin k → G) (i : Instance k) :
+    gpcp A i ↔ gpcp A (applyTemplates fwd i) := by
+  have key : ∀ (j : ℕ)
+      (h₁ : j < ((applyTemplates fwd i).first :: (applyTemplates fwd i).rest).length)
+      (h₂ : j < (i.first :: i.rest).length),
+      ((applyTemplates fwd i).first :: (applyTemplates fwd i).rest)[j] =
+        (substitute fwd.left ![((i.first :: i.rest)[j]).1, ((i.first :: i.rest)[j]).2,
+            i.leftPrefix, i.leftSuffix, i.rightPrefix, i.rightSuffix],
+          substitute fwd.right ![((i.first :: i.rest)[j]).1, ((i.first :: i.rest)[j]).2,
+            i.leftPrefix, i.leftSuffix, i.rightPrefix, i.rightSuffix]) := by
+    intro j h₁ h₂
+    cases j with
+    | zero => rfl
+    | succ j => simp [applyTemplates]
+  unfold gpcp
+  refine (solvable_normalize _ _ _ _ _ _).trans ?_
+  refine (solvable_cast (m := (applyTemplates fwd i).rest.length) (List.length_map _) _ _ _ _
+    (fun j h₁ h₂ => ?_) (fun j h₁ h₂ => ?_) ?_ ?_ ?_ ?_).symm
+  · simp only [Fin.getElem_fin]
+    rw [key _ _ (by simpa using h₂), lift_mk_substitute]
+    simp [fwd]
+    group
+  · simp only [Fin.getElem_fin]
+    rw [key _ _ (by simpa using h₂), lift_mk_substitute]
+    simp [fwd]
+  · simp only [applyTemplates]
+    rw [lift_mk_substitute]
+    simp [fwd]
+    group
+  all_goals simp [applyTemplates, fwd, substitute]
+
+end Helpers
+
+-- The generation hypothesis of the frozen interface is not needed by the proof.
+set_option linter.unusedVariables false in
 /-- **Normalization of generalized Post correspondence instances by fixed templates.**
 Generalized Post correspondence for a group generated by the finite alphabet `A`:
 `gpcp A i` asks for `w : FreeGroup (Fin (pairCount i))` satisfying
@@ -128,7 +250,7 @@ elements are represented by signed words over the finite generating alphabet.
 Source: A. Myasnikov, A. Nikolaev and A. Ushakov, "The Post correspondence problem in groups",
 Journal of Group Theory 17 (2014), no. 6, 991–1008, §2.2 and Lemma 2.1;
 https://doi.org/10.1515/jgth-2014-0022, https://arxiv.org/abs/1310.5246v2. -/
-public theorem_wanted gpcp_linearTimeEquivalent_restricted :
+public theorem gpcp_linearTimeEquivalent_restricted :
     ∃ t u : Templates, ∃ c : ℕ,
       (∀ (k : ℕ) (i : Instance k),
         IsRestricted (applyTemplates t i) ∧
@@ -139,6 +261,19 @@ public theorem_wanted gpcp_linearTimeEquivalent_restricted :
         templateWork u (pairCount j.val) ≤ c * (pairCount j.val + 1)) ∧
       ∀ (G : Type*) [Group G] (k : ℕ) (A : Fin k → G)
         (hA : Subgroup.closure (Set.range A) = ⊤) (i : Instance k),
-        gpcp A i ↔ gpcp A (applyTemplates t i)
+        gpcp A i ↔ gpcp A (applyTemplates t i) := by
+  refine ⟨fwd, bwd, 13, fun k i => ⟨?_, ?_, ?_⟩, fun k j => ⟨?_, ?_⟩, ?_⟩
+  · simp [IsRestricted, applyTemplates, fwd, substitute]
+  · simp [pairCount, applyTemplates]
+  · simp only [templateWork, fwd, List.length_cons, List.length_nil]
+    omega
+  · obtain ⟨⟨first, rest, a₁, b₁, a₂, b₂⟩, h₁, h₂, h₃⟩ := j
+    simp only at h₁ h₂ h₃
+    subst h₁ h₂ h₃
+    simp [applyTemplates, bwd, substitute]
+  · simp only [templateWork, bwd, List.length_cons, List.length_nil]
+    omega
+  · intro G _ k A _ i
+    exact gpcp_fwd A i
 
 end MathlibExt.GroupTheory.GroupGeneralizedPostCorrespondenceWanted
