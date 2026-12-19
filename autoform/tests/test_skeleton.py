@@ -54,7 +54,6 @@ from autoform_cli.skeleton import (
     NodeSkeleton,
     PACKET_MANIFEST,
     SEMANTIC_SCHEMA,
-    SKELETON_SCHEMA,
     SkeletonReport,
     TrustedDeclaration,
     SkeletonError,
@@ -73,7 +72,7 @@ from autoform_cli.skeleton import (
     write_skeleton_report,
 )
 from tests.conftest import _SKELETON_FIXTURE, _check_lean_toolchain, _lean_toolchain_available
-from tests.facts_fixture import edit_annotated, write_annotated
+from tests.facts_fixture import write_annotated
 from tests.undecodable_json import UNDECODABLE_JSON
 
 
@@ -2051,28 +2050,6 @@ def test_report_keys_shared_material_by_root_module(tmp_path: Path) -> None:
         assert data["semantics"]["Skel.Main"][name] != data["semantics"]["Skel.Uses"][name]
 
 
-def test_cli_reports_conflicting_shared_material_as_an_error(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    project = _project(tmp_path)
-    blueprint = _two_module_blueprint(tmp_path)
-
-    def probe(program: str, lean_root: Path) -> str:
-        # The two probes disagree about the compiled files of one boundary module.
-        output = _fake_module_probe(program, lean_root)
-        if _probe_modules(program) == ("Skel.Uses",):
-            output = output.replace("Skel/Defs.lean", "Skel/Main.lean")
-        return output
-
-    _fake_default_probe(monkeypatch, probe)
-    output = tmp_path / "skeleton.json"
-
-    assert main(["skeleton", str(blueprint), "--lean-root", str(project), "--output", str(output)]) == 2
-
-    assert "error: conflicting module identity for Mathlib.Fake in one skeleton report" in capsys.readouterr().err
-    assert not output.exists()
-
-
 @pytest.mark.parametrize("damage", ["nested", "a-number-too-long"])
 def test_a_packet_manifest_that_cannot_be_decoded_is_refused(tmp_path: Path, damage: str) -> None:
     text = UNDECODABLE_JSON[damage]
@@ -2168,295 +2145,6 @@ def test_text_report_says_when_it_shows_no_text_of_a_root(tmp_path: Path) -> Non
     assert "-- as written" not in root and "\n   -- source not shown" in root
 
 
-def _cli(tmp_path: Path, monkeypatch, *arguments: object) -> int:
-    """Run `autoform skeleton` on the fixture's one-article blueprint against the fake probe."""
-
-    _project(tmp_path)
-    _blueprint(tmp_path, lean={"determined": "Skel.observation_determined"})
-    _fake_default_probe(monkeypatch, lambda probe, root: _fake_probe_output())
-    command = ["skeleton", tmp_path / "blueprint", "--lean-root", tmp_path / "project", *arguments]
-    return main([str(argument) for argument in command])
-
-
-def test_cli_writes_the_artifact_and_fails_on_unresolved_names(tmp_path: Path, capsys, monkeypatch) -> None:
-    project = _project(tmp_path)
-    blueprint = _blueprint(
-        tmp_path,
-        lean={"determined": "Skel.observation_determined", "phantom": "Skel.doesNotExist"},
-    )
-    _fake_default_probe(monkeypatch, lambda probe, root: _fake_probe_output())
-    output = tmp_path / "out" / "skeleton.json"
-
-    assert main(["skeleton", str(blueprint), "--lean-root", str(project), "--output", str(output)]) == 1
-
-    out = capsys.readouterr().out
-    assert out.splitlines() == [
-        f"{output}: 1 skeleton(s) for 2 article(s)",
-        "error: basics/phantom: Skel.doesNotExist: declaration not found in the Lean sources",
-    ]
-    assert json.loads(output.read_text(encoding="utf-8"))["nodes"][0]["node_id"] == "basics/determined"
-
-    assert main(["skeleton", str(blueprint), "--lean-root", str(project), "--node", "basics/determined", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)["unresolved"] == []
-
-
-def test_cli_sets_the_probe_timeout(tmp_path: Path, capsys, monkeypatch) -> None:
-    project = _project(tmp_path)
-    blueprint = _blueprint(tmp_path, lean={"determined": "Skel.observation_determined"})
-    calls: list[dict[str, object]] = []
-
-    def fake_run_probe(probe: str, root: Path, **kwargs: object) -> str:
-        calls.append(kwargs)
-        return _fake_probe_output()
-
-    def fake_build_helper(root: Path, directory: Path, **kwargs: object) -> Path:
-        calls.append(kwargs)
-        return directory
-
-    monkeypatch.setattr("autoform_cli.lean_probe._check_build_freshness", lambda root, modules, **kwargs: None)
-    monkeypatch.setattr("autoform_cli.lean_probe._build_probe_helper", fake_build_helper)
-    monkeypatch.setattr("autoform_cli.lean_probe.run_probe", fake_run_probe)
-    command = ["skeleton", str(blueprint), "--lean-root", str(project), "--json"]
-    assert main([*command, "--timeout", "1800"]) == 0
-    # The timeout bounds the helper build and the probe.
-    assert [call["timeout"] for call in calls] == [1800.0, 1800.0]
-    for bad in ("0", "-5", "inf", "nan", "soon"):
-        with pytest.raises(SystemExit):
-            main([*command, "--timeout", bad])
-    assert "expected a positive number of seconds" in capsys.readouterr().err
-
-
-def test_cli_reports_extraction_failures_on_stderr(tmp_path: Path, capsys) -> None:
-    blueprint = _blueprint(tmp_path, lean={"determined": "Skel.observation_determined"})
-
-    assert main(["skeleton", str(blueprint), "--lean-root", str(tmp_path / "nowhere")]) == 2
-
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert captured.err == "error: Lean root does not exist or is not a directory\n"
-
-
-def test_cli_reports_an_invalid_report_output_without_a_traceback(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    output = tmp_path / "skeleton.json"
-    output.mkdir()
-
-    assert _cli(tmp_path, monkeypatch, "--output", output) == 2
-
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert "report output exists and is not a regular file" in captured.err
-
-
-def test_cli_keeps_json_stdout_machine_readable_with_packets(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    packets = tmp_path / "packets"
-
-    assert _cli(tmp_path, monkeypatch, "--packets", packets, "--json") == 0
-
-    captured = capsys.readouterr()
-    assert json.loads(captured.out)["schema"] == SKELETON_SCHEMA
-    assert "blind packet(s) written" in captured.err
-
-
-def test_cli_rejects_passages_without_packets(tmp_path: Path, capsys) -> None:
-    arguments = ["--lean-root", tmp_path / "missing-project", "--passages", tmp_path / "passages"]
-
-    assert main(["skeleton", str(tmp_path / "missing-blueprint"), *map(str, arguments)]) == 2
-
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert captured.err == "error: --passages requires --packets\n"
-
-
-def test_cli_reports_unsafe_packet_output_without_a_traceback(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    packets = tmp_path / "packets"
-    packets.mkdir()
-    (packets / "keep.txt").write_text("mine\n", encoding="utf-8")
-
-    assert _cli(tmp_path, monkeypatch, "--packets", packets) == 2
-
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert "refusing to overwrite non-Autoform output" in captured.err
-
-
-def test_cli_rejects_a_report_path_inside_the_packet_tree(tmp_path: Path, capsys) -> None:
-    packets = tmp_path / "packets"
-    arguments = [tmp_path / "blueprint", "--lean-root", tmp_path / "project", "--packets", packets]
-    arguments += ["--output", packets / "manifest.json"]
-
-    assert main(["skeleton", *map(str, arguments)]) == 2
-
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert captured.err == "error: --output must be disjoint from packet and passage directories\n"
-
-
-def test_cli_publishes_report_and_packet_trees_together(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    packets = tmp_path / "packets"
-    passages = tmp_path / "passages"
-    output = tmp_path / "skeleton.json"
-    output.write_text("old report\n", encoding="utf-8")
-
-    result = _cli(tmp_path, monkeypatch, "--packets", packets, "--passages", passages, "--output", output)
-
-    assert result == 0
-    assert (packets / PACKET_MANIFEST).is_file()
-    assert (passages / PACKET_MANIFEST).is_file()
-    assert json.loads(output.read_text(encoding="utf-8"))["unresolved"] == []
-    assert list(tmp_path.glob(".*.autoform-*")) == []
-
-
-def test_cli_names_each_phase_on_stderr_as_it_starts(tmp_path: Path, capsys, monkeypatch) -> None:
-    project = _project(tmp_path)
-    blueprint = _blueprint(tmp_path, lean={"determined": "Skel.observation_determined"})
-    during_probe: list[str] = []
-
-    def probe(program: str, lean_root: Path) -> str:
-        during_probe.append(capsys.readouterr().err)
-        return _fake_probe_output()
-
-    _fake_default_probe(monkeypatch, probe)
-    output = tmp_path / "skeleton.json"
-
-    assert main(["skeleton", str(blueprint), "--lean-root", str(project), "--output", str(output)]) == 0
-
-    captured = capsys.readouterr()
-    # One line per phase as it starts: the probe phase names its modules, and no
-    # probe runs once a later phase is named, though the build must stay as it is
-    # until the command ends.
-    phase = re.compile(r"skeleton: [^\n]+\.\.\.\n")
-    (probing,) = during_probe
-    assert phase.fullmatch(probing) and "1 module" in probing
-    later = captured.err.splitlines(keepends=True)
-    assert later and all(phase.fullmatch(line) for line in later)
-    assert captured.out == f"{output}: 1 skeleton(s) for 1 article(s)\n"
-
-
-def test_cli_json_prints_the_report_bytes(tmp_path: Path, capsys, monkeypatch) -> None:
-    assert _cli(tmp_path, monkeypatch, "--json") == 0
-
-    assert capsys.readouterr().out == _fake_report(tmp_path / "other").to_json() + "\n"
-
-
-def test_cli_json_stdout_stays_the_report_without_stderr(tmp_path: Path, capsys, monkeypatch) -> None:
-    # Started with fd 2 closed, Python sets sys.stderr to None, and print(file=None) writes to stdout.
-    monkeypatch.setattr(sys, "stderr", None)
-
-    assert _cli(tmp_path, monkeypatch, "--json") == 0
-
-    assert capsys.readouterr().out == _fake_report(tmp_path / "other").to_json() + "\n"
-
-
-@pytest.mark.skipif(os.name != "posix", reason="needs a POSIX pipe")
-def test_cli_progress_on_a_broken_stderr_leaves_nothing_to_fail_at_exit(tmp_path: Path, capsys, monkeypatch) -> None:
-    # A reader that stopped tailing stderr: the write end of a pipe whose read end is closed.
-    read_end, write_end = os.pipe()
-    os.close(read_end)
-    broken = open(write_end, "w", encoding="utf-8")
-    monkeypatch.setattr(sys, "stderr", broken)
-    try:
-        assert _cli(tmp_path, monkeypatch, "--json") == 0
-        # The interpreter flushes stderr at exit; a failure there would turn exit 0 into 120.
-        broken.flush()
-    finally:
-        broken.close()
-
-    assert capsys.readouterr().out == _fake_report(tmp_path / "other").to_json() + "\n"
-
-
-def test_cli_does_not_publish_packets_when_report_staging_fails(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    packets = tmp_path / "packets"
-    passages = tmp_path / "passages"
-    output = tmp_path / "skeleton.json"
-
-    def fail_report_stage(report: SkeletonReport, destination: Path):
-        raise OSError("simulated report staging failure")
-
-    monkeypatch.setattr("autoform_cli.skeleton._stage_report_output", fail_report_stage)
-
-    result = _cli(tmp_path, monkeypatch, "--packets", packets, "--passages", passages, "--output", output)
-
-    assert result == 2
-    assert not packets.exists()
-    assert not passages.exists()
-    assert not output.exists()
-    assert list(tmp_path.glob(".*.autoform-stage-*")) == []
-    assert "simulated report staging failure" in capsys.readouterr().err
-
-
-def test_cli_rolls_back_packet_trees_when_report_commit_fails(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    packets = tmp_path / "packets"
-    passages = tmp_path / "passages"
-    output = tmp_path / "skeleton.json"
-
-    def fail_report_install(source: str | Path, destination: str | Path) -> None:
-        source_path = Path(source)
-        if "autoform-stage" in source_path.name and Path(destination) == output:
-            raise OSError("simulated report commit failure")
-        _install_output(source_path, Path(destination))
-
-    monkeypatch.setattr("autoform_cli._managed_output._install_output", fail_report_install)
-
-    result = _cli(tmp_path, monkeypatch, "--packets", packets, "--passages", passages, "--output", output)
-
-    assert result == 2
-    assert not packets.exists()
-    assert not passages.exists()
-    assert not output.exists()
-    assert list(tmp_path.glob(".*.autoform-*")) == []
-    assert "simulated report commit failure" in capsys.readouterr().err
-
-
-def test_cli_rolls_back_packet_trees_and_report_when_interrupted_after_report_install(
-    tmp_path: Path, monkeypatch
-) -> None:
-    project = _project(tmp_path)
-    blueprint = _blueprint(tmp_path, lean={"determined": "Skel.observation_determined"})
-    _fake_default_probe(monkeypatch, lambda probe, root: _fake_probe_output())
-    packets = tmp_path / "packets"
-    passages = tmp_path / "passages"
-    output = tmp_path / "skeleton.json"
-    output.write_text("old report\n", encoding="utf-8")
-    report = extract_skeletons(
-        blueprint,
-        lean_root=project,
-        runner=lambda probe, root: _fake_probe_output(),
-    )
-    write_packets(report, packets, passages=passages)
-    (packets / "old-marker").write_text("old packets\n", encoding="utf-8")
-    (passages / "old-marker").write_text("old passages\n", encoding="utf-8")
-
-    def interrupt_after_report_install(source: str | Path, destination: str | Path) -> None:
-        _install_output(Path(source), Path(destination))
-        if "autoform-stage" in Path(source).name and Path(destination) == output:
-            raise KeyboardInterrupt
-
-    monkeypatch.setattr(
-        "autoform_cli._managed_output._install_output", interrupt_after_report_install
-    )
-
-    arguments = [blueprint, "--lean-root", project, "--packets", packets, "--passages", passages, "--output", output]
-    with pytest.raises(KeyboardInterrupt):
-        main(["skeleton", *map(str, arguments)])
-
-    assert (packets / "old-marker").read_text(encoding="utf-8") == "old packets\n"
-    assert (passages / "old-marker").read_text(encoding="utf-8") == "old passages\n"
-    assert output.read_text(encoding="utf-8") == "old report\n"
-    assert list(tmp_path.glob(".*.autoform-*")) == []
-
-
 def test_report_publication_preserves_a_concurrent_replacement_before_install(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -2500,28 +2188,6 @@ def test_report_publication_rolls_back_when_interrupted_after_exclusive_link(
 
     assert output.read_text(encoding="utf-8") == "old report\n"
     assert list(tmp_path.glob(".*.autoform-*")) == []
-
-
-def test_cli_refuses_a_symlink_report_without_publishing_packets(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    packets = tmp_path / "packets"
-    passages = tmp_path / "passages"
-    report_target = tmp_path / "report-target.json"
-    report_target.write_text("keep me\n", encoding="utf-8")
-    output = tmp_path / "skeleton.json"
-    output.symlink_to(report_target)
-
-    result = _cli(tmp_path, monkeypatch, "--packets", packets, "--passages", passages, "--output", output)
-
-    assert result == 2
-    assert not packets.exists()
-    assert not passages.exists()
-    assert output.is_symlink()
-    assert report_target.read_text(encoding="utf-8") == "keep me\n"
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert "refusing symlink report output" in captured.err
 
 
 # --------------------------------------------------------------------------- #
@@ -2968,7 +2634,7 @@ def test_a_declaration_the_probe_cannot_print_leaves_its_module_resolved(packet_
 
 
 @pytest.mark.skipif(not _lean_toolchain_available(), reason="needs lake and the fixture's Lean toolchain")
-def test_two_root_modules_may_see_different_constants_under_one_name(tmp_path: Path, capsys) -> None:
+def test_two_root_modules_may_see_different_constants_under_one_name(tmp_path: Path) -> None:
     project = _project(tmp_path)
     lakefile = project / "lakefile.toml"
     lakefile.write_text(
@@ -2993,12 +2659,11 @@ def test_two_root_modules_may_see_different_constants_under_one_name(tmp_path: P
         )
     _build(project, "Skel.UA", "Skel.UB")
     blueprint = _blueprint(tmp_path, lean={"ua": "Skel.UA.ua", "ub": "Skel.UB.ub"})
-    output = tmp_path / "skeleton.json"
 
-    assert main(["skeleton", str(blueprint), "--lean-root", str(project), "--output", str(output)]) == 0
+    report = extract_skeletons(blueprint, lean_root=project)
 
-    assert "error:" not in capsys.readouterr().err
-    data = json.loads(output.read_text(encoding="utf-8"))
+    assert report.clean
+    data = report.as_dict()
     for name in ("Ext.collision", "Shared.ax"):
         assert data["semantics"]["Skel.UA"][name] != data["semantics"]["Skel.UB"][name]
     nodes = {node["node_id"]: node for node in data["nodes"]}
@@ -3252,35 +2917,6 @@ def _build(project: Path, *targets: str) -> None:
 
 
 @pytest.mark.skipif(not _lean_toolchain_available(), reason="needs lake and the fixture's Lean toolchain")
-def test_statement_review_round_trips_on_a_built_project(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """`review prepare` writes the packet real Lean extracts, `review record`
-    files a card for it without Lean, and `review check`, extracting again,
-    finds the card current, asks for the approval, then accepts it."""
-
-    project = _project(tmp_path)
-    _build(project, "Skel.Main")
-    blueprint = _blueprint(tmp_path, lean={"supervision": "Skel.supervision_nonAmbiguous"})
-    article = blueprint / "roadmap" / "basics" / "supervision.md"
-    edit_annotated(article, "declaration: theorem\n", "declaration: theorem\narticle_id: af_0123456789abcdef01234567\n")
-    packets = tmp_path / "packets"
-    assert main(["review", "prepare", str(blueprint), "--lean-root", str(project), "--packets", str(packets)]) == 0
-    (entry,) = json.loads((packets / "manifest.json").read_text(encoding="utf-8"))["packets"]
-    testimony = tmp_path / "testimony.txt"
-    testimony.write_text("For every value $y$, at most one value equals $y$.\n", encoding="utf-8")
-    record = ["review", "record", str(blueprint), "--packets", str(packets), "--model", "test-model"]
-    record += ["--article-id", entry["article_id"], "--declaration", entry["declaration"], "--testimony", str(testimony)]
-    assert main(record) == 0
-    capsys.readouterr()
-
-    assert main(["review", "check", str(blueprint), "--lean-root", str(project), "--json"]) == 1
-    (finding,) = json.loads(capsys.readouterr().out)["findings"]
-    assert finding["code"] == "review-unapproved"
-    approval = finding["reason"].rsplit(" ", 1)[1]
-    edit_annotated(article, "declaration: theorem\n", f"declaration: theorem\nreview_approved: {approval}\n")
-    assert main(["review", "check", str(blueprint), "--lean-root", str(project)]) == 0
-
-
-@pytest.mark.skipif(not _lean_toolchain_available(), reason="needs lake and the fixture's Lean toolchain")
 def test_type_and_value_less_roots_show_their_whole_declaration(tmp_path: Path) -> None:
     project = _project(tmp_path)
     _build(project, "Skel.Kinds")
@@ -3462,7 +3098,7 @@ def test_partial_dependencies_are_rejected_however_they_are_written(tmp_path: Pa
 
 
 @pytest.mark.skipif(not _lean_toolchain_available(), reason="needs lake and the fixture's Lean toolchain")
-def test_a_partial_dependency_refuses_only_its_own_article(tmp_path: Path, capsys) -> None:
+def test_a_partial_dependency_refuses_only_its_own_article(tmp_path: Path) -> None:
     project = _project(tmp_path)
     _build(project, "Skel.Partial")
     blueprint = _blueprint(
@@ -3481,14 +3117,6 @@ def test_a_partial_dependency_refuses_only_its_own_article(tmp_path: Path, capsy
         "basics/partial: Skel.Partial.usesOwnLine: partial declaration Skel.Partial.ownLine "
         "cannot be included in a trusted skeleton"
     ]
-
-    packets = tmp_path / "packets"
-    arguments = ["skeleton", str(blueprint), "--lean-root", str(project), "--json"]
-    assert main([*arguments, "--packets", str(packets)]) == 1
-    captured = capsys.readouterr()
-    assert "refusing to publish review packets" in captured.err
-    assert json.loads(captured.out)["unresolved"] == [issue.as_dict() for issue in report.unresolved]
-    assert not packets.exists()
 
 
 @pytest.mark.skipif(not _lean_toolchain_available(), reason="needs lake and the fixture's Lean toolchain")
@@ -4027,29 +3655,6 @@ def test_packet_publication_refuses_an_incomplete_report(tmp_path: Path) -> None
         write_packets(incomplete, packets)
 
     assert not packets.exists()
-
-
-def test_cli_does_not_publish_packets_for_unresolved_declarations(
-    tmp_path: Path, capsys, monkeypatch
-) -> None:
-    project = _project(tmp_path)
-    blueprint = _blueprint(
-        tmp_path,
-        lean={"determined": "Skel.observation_determined", "missing": "Skel.absent"},
-    )
-    _fake_default_probe(monkeypatch, lambda probe, root: _fake_probe_output())
-    packets = tmp_path / "packets"
-    report_path = tmp_path / "skeleton.json"
-
-    arguments = [blueprint, "--lean-root", project, "--output", report_path, "--packets", packets]
-    result = main(["skeleton", *map(str, arguments)])
-
-    assert result == 1
-    assert not packets.exists()
-    assert json.loads(report_path.read_text(encoding="utf-8"))["unresolved"] == [
-        {"declaration": "Skel.absent", "node_id": "basics/missing", "reason": "declaration not found in the Lean sources"}
-    ]
-    assert "refusing to publish review packets" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(

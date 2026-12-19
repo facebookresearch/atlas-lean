@@ -7,6 +7,8 @@
 - [Fenchel–Moreau theorem](fenchel-moreau.md)
 - [Fenchel duality in finite dimensions](fenchel-duality-in-finite-dimensions.md)
 
+- [Legendre transform on the gradient image](legendre-transform-on-the-gradient-image/README.md)
+
 ## Related topics
 
 - [Lagrange duality](../lagrange-duality/README.md)
