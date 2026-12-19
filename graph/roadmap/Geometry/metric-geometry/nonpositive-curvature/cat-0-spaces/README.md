@@ -14,3 +14,5 @@ The articles introduce the four-point condition and the geodesic hypothesis in t
 - [CAT(0) spaces](is-catzero.md)
 - [When a geodesic triangle is flat](when-a-comparison-triangle-is-flat.md)
 - [Displacement and axes of an isometry](displacement-and-axes-of-an-isometry.md)
+- [Triangle inequality for Alexandrov angles](alexandrov-angle-triangle-inequality.md)
+- [Alexandrov’s lemma for a point on a side](alexandrov-lemma-for-a-point-on-a-side.md)
