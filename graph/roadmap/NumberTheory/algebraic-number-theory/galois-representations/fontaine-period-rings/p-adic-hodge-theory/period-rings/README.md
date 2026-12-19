@@ -60,6 +60,7 @@ The folder has pages for:
 - [Sen's theory of C-representations](sen-theory/README.md)
 - [Fontaine's ring R, θ and B_dR^+](ring-r-and-b-dr/README.md)
 - [A_cris, B_cris and Fontaine's logarithm](a-cris-and-b-cris/README.md)
+- [Principal parts of logarithmic periods](principal-parts-of-logarithmic-periods.md)
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md)
 - [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-formal-groups.md)
 - [Lubin–Tate elements in B_cris^+](lubin-tate-elements.md)
