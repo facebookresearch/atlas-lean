@@ -1,0 +1,340 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+-- Author: @toskua (with Codex assistance)
+module
+
+public import MathlibExt.CategoryTheory.Abelian.Injective.FunctorialCokernelResolution
+public import MathlibExt.CategoryTheory.Abelian.Injective.OpDuality
+public import MathlibExt.Algebra.Homology.CartanEilenberg.Int
+public import MathlibExt.Algebra.Homology.ExactCoefficientBoundaries
+public meta import Mathlib.Tactic.Ext
+public meta import Lean.Elab.Tactic.Omega
+
+/-!
+# Cartan–Eilenberg resolutions from exact functorial injective steps
+
+Apply the exact functors in a functorial injective resolution to every term
+of an integer cochain complex. The resulting bicomplex resolves both its
+horizontal boundaries and homology. The construction below records the
+actual opposite bicomplex, its augmentation, and the two native resolution
+augmentations on the full integer grid.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex₂
+
+universe v u
+
+namespace CategoryTheory.FunctorialInjectiveStep
+
+variable {C : Type u} [Category.{v} C] [Abelian C] (M : FunctorialInjectiveStep C)
+
+/-- The exact coefficient functor in opposite resolution degree `n`. -/
+def opTermFunctor (n : ℕ) : Cᵒᵖ ⥤ Cᵒᵖ := (M.termFunctor n).op
+
+instance opTermFunctor_additive (n : ℕ) : (M.opTermFunctor n).Additive := by
+  dsimp only [opTermFunctor]
+  infer_instance
+
+theorem opTermFunctor_map_shortExact (n : ℕ) (S : ShortComplex Cᵒᵖ)
+    (hS : S.ShortExact) : (S.map (M.opTermFunctor n)).ShortExact := by
+  change ((S.unop.map (M.termFunctor n)).op).ShortExact
+  exact (hS.unop.map_of_exact (M.termFunctor n)).op
+
+instance opTermFunctor_preservesHomology (n : ℕ) : (M.opTermFunctor n).PreservesHomology :=
+  (Functor.exact_tfae (M.opTermFunctor n)).out 1 3 |>.mp (M.opTermFunctor_map_shortExact n)
+
+/-- The actual opposite natural resolution differential. -/
+def opDifferential (n : ℕ) : M.opTermFunctor (n + 1) ⟶ M.opTermFunctor n :=
+  (M.differentialNatTrans n).op
+
+/-- The functor of actual opposite resolution complexes. -/
+def opResolutionFunctor : Cᵒᵖ ⥤ ChainComplex Cᵒᵖ ℕ :=
+  M.resolutionFunctor.op ⋙ HomologicalComplex.opFunctor C (ComplexShape.up ℕ)
+
+instance opResolutionFunctor_additive : M.opResolutionFunctor.Additive where
+  map_add f g := by
+    ext n
+    exact (M.opTermFunctor n).map_add f g
+
+@[simp]
+theorem opResolutionFunctor_X (Z : Cᵒᵖ) (n : ℕ) :
+    (M.opResolutionFunctor.obj Z).X n = (M.opTermFunctor n).obj Z := rfl
+
+@[simp]
+theorem opResolutionFunctor_map_f {Z Z' : Cᵒᵖ} (f : Z ⟶ Z') (n : ℕ) :
+    (M.opResolutionFunctor.map f).f n = (M.opTermFunctor n).map f := rfl
+
+@[simp]
+theorem opResolutionFunctor_d (Z : Cᵒᵖ) (n : ℕ) :
+    (M.opResolutionFunctor.obj Z).d (n + 1) n = (M.opDifferential n).app Z := by
+  change ((M.cocomplex Z.unop).d n (n + 1)).op = (M.differential Z.unop n).op
+  rw [M.cocomplex_d]
+
+theorem opResolutionFunctor_map_shortExact (S : ShortComplex Cᵒᵖ) (hS : S.ShortExact) :
+    (S.map M.opResolutionFunctor).ShortExact := by
+  apply HomologicalComplex.shortExact_of_degreewise_shortExact
+  intro n
+  change (S.map (M.opTermFunctor n)).ShortExact
+  exact M.opTermFunctor_map_shortExact n S hS
+
+instance opResolutionFunctor_preservesHomology : M.opResolutionFunctor.PreservesHomology :=
+  (Functor.exact_tfae M.opResolutionFunctor).out 1 3 |>.mp M.opResolutionFunctor_map_shortExact
+
+/-- The supplied opposite resolution, retaining its actual augmentation. -/
+def resolutionOp (Z : Cᵒᵖ) : ProjectiveResolution Z :=
+  injectiveResolutionOpProj (M.injectiveResolution Z.unop)
+
+@[simp] theorem resolutionOp_complex (Z : Cᵒᵖ) :
+    (M.resolutionOp Z).complex = M.opResolutionFunctor.obj Z := rfl
+
+@[simp]
+theorem resolutionOp_π_f_zero (Z : Cᵒᵖ) :
+    (M.resolutionOp Z).π.f 0 = (M.eta.app Z.unop).op := by
+  simp only [resolutionOp, injectiveResolutionOpProj, HomologicalComplex.comp_f,
+    single₀OpIso_hom_f_zero, Category.comp_id, injectiveResolution, augmentation_f_zero]
+
+/-- The integer-grid bicomplex of the original opposite resolution functor. -/
+def ceBicomplex (A : ChainComplex Cᵒᵖ ℤ) :
+    HomologicalComplex₂ Cᵒᵖ (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
+  ((M.opResolutionFunctor ⋙ ComplexShape.embeddingDownNatToInt.extendFunctor Cᵒᵖ).
+    mapHomologicalComplex (ComplexShape.down ℤ)).obj A
+
+/-- The native extension coordinate comparison on the original row. -/
+def ceRowIso (A : ChainComplex Cᵒᵖ ℤ) (n : ℕ) :
+    (M.ceBicomplex A).flip.X (n : ℤ) ≅
+      ((M.opTermFunctor n).mapHomologicalComplex (ComplexShape.down ℤ)).obj A :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun p => (M.opResolutionFunctor.obj (A.X p)).extendXIso
+      ComplexShape.embeddingDownNatToInt rfl)
+    (fun p q _ => by
+      change (HomologicalComplex.extendMap (M.opResolutionFunctor.map (A.d p q))
+          ComplexShape.embeddingDownNatToInt).f (n : ℤ) ≫
+          ((M.opResolutionFunctor.obj (A.X q)).extendXIso
+            ComplexShape.embeddingDownNatToInt rfl).hom =
+        ((M.opResolutionFunctor.obj (A.X p)).extendXIso
+          ComplexShape.embeddingDownNatToInt rfl).hom ≫ (M.opTermFunctor n).map (A.d p q)
+      rw [HomologicalComplex.extendMap_f _ _ rfl]
+      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id,
+        opResolutionFunctor_map_f])
+
+@[simp]
+theorem ceRowIso_hom_f (A : ChainComplex Cᵒᵖ ℤ) (n : ℕ) (p : ℤ) :
+    (M.ceRowIso A n).hom.f p =
+      ((M.opResolutionFunctor.obj (A.X p)).extendXIso
+        ComplexShape.embeddingDownNatToInt rfl).hom := rfl
+
+/-- The row comparison preserves the actual opposite resolution differential. -/
+@[reassoc]
+theorem ceRowIso_transition (A : ChainComplex Cᵒᵖ ℤ) (n : ℕ) :
+    (M.ceBicomplex A).flip.d ((n + 1 : ℕ) : ℤ) (n : ℤ) ≫ (M.ceRowIso A n).hom =
+      (M.ceRowIso A (n + 1)).hom ≫
+        (((M.opDifferential n).mapHomologicalComplex (ComplexShape.down ℤ)).app A) := by
+  ext p
+  change ((M.opResolutionFunctor.obj (A.X p)).extend
+      ComplexShape.embeddingDownNatToInt).d ((n + 1 : ℕ) : ℤ) (n : ℤ) ≫
+      ((M.opResolutionFunctor.obj (A.X p)).extendXIso
+        ComplexShape.embeddingDownNatToInt rfl).hom =
+    ((M.opResolutionFunctor.obj (A.X p)).extendXIso
+      ComplexShape.embeddingDownNatToInt rfl).hom ≫ (M.opDifferential n).app (A.X p)
+  rw [HomologicalComplex.extend_d_eq _ _ rfl rfl]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, opResolutionFunctor_d]
+
+/-- The augmentation is the original row comparison followed by the actual natural eta. -/
+def ceAug (A : ChainComplex Cᵒᵖ ℤ) : (M.ceBicomplex A).flip.X 0 ⟶ A :=
+  (M.ceRowIso A 0).hom ≫
+    (((M.eta.op).mapHomologicalComplex (ComplexShape.down ℤ)).app A)
+
+@[simp]
+theorem ceAug_f (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    (M.ceAug A).f p =
+      ((M.opResolutionFunctor.obj (A.X p)).extendXIso
+        ComplexShape.embeddingDownNatToInt rfl).hom ≫ (M.eta.app (A.X p).unop).op := rfl
+
+@[reassoc]
+theorem ceVerticalMap_aug (A : ChainComplex Cᵒᵖ ℤ) :
+    (M.ceBicomplex A).flip.d 1 0 ≫ M.ceAug A = 0 := by
+  dsimp only [ceAug]
+  rw [← Category.assoc, M.ceRowIso_transition A 0, Category.assoc]
+  have h : (((M.opDifferential 0).mapHomologicalComplex (ComplexShape.down ℤ)).app A) ≫
+      (((M.eta.op).mapHomologicalComplex (ComplexShape.down ℤ)).app A) = 0 := by
+    ext p
+    change (M.differential (A.X p).unop 0).op ≫ (M.eta.app (A.X p).unop).op = 0
+    rw [← Quiver.Hom.op_comp, M.eta_differential]
+    rfl
+  rw [h, comp_zero]
+
+/-- The native boundary complex is identified with the supplied boundary-object resolution. -/
+def ceBoundaryComplexIso (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    hBoundaries (M.ceBicomplex A) p ≅ M.opResolutionFunctor.obj (A.boundaries p) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun n => (HomologicalComplex.boundariesFunctor Cᵒᵖ (ComplexShape.down ℤ) p).
+        mapIso (M.ceRowIso A n) ≪≫
+      HomologicalComplex.ExactCoefficient.boundariesIso A (M.opTermFunctor n) p)
+    (fun n m hnm => by
+      obtain rfl : n = m + 1 := by simpa only [ComplexShape.down_Rel] using hnm.symm
+      change boundariesMap ((M.ceBicomplex A).flip.d
+          ((m + 1 : ℕ) : ℤ) (m : ℤ)) p ≫
+          boundariesMap (M.ceRowIso A m).hom p ≫
+          (HomologicalComplex.ExactCoefficient.boundariesIso A (M.opTermFunctor m) p).hom =
+        boundariesMap (M.ceRowIso A (m + 1)).hom p ≫
+          (HomologicalComplex.ExactCoefficient.boundariesIso A (M.opTermFunctor (m + 1)) p).hom ≫
+          (M.opDifferential m).app (A.boundaries p)
+      rw [← Category.assoc, ← boundariesMap_comp, M.ceRowIso_transition,
+        boundariesMap_comp, Category.assoc,
+        HomologicalComplex.ExactCoefficient.boundariesIso_natTrans])
+
+@[simp]
+theorem ceBoundaryComplexIso_hom_f (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) (n : ℕ) :
+    (M.ceBoundaryComplexIso A p).hom.f n =
+      boundariesMap (M.ceRowIso A n).hom p ≫
+        (HomologicalComplex.ExactCoefficient.boundariesIso A (M.opTermFunctor n) p).hom := rfl
+
+/-- The native homology complex is identified with the supplied homology-object resolution. -/
+def ceHomologyComplexIso (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    hHomologyCx (M.ceBicomplex A) p ≅ M.opResolutionFunctor.obj (A.homology p) :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun n => (HomologicalComplex.homologyFunctor Cᵒᵖ (ComplexShape.down ℤ) p).
+        mapIso (M.ceRowIso A n) ≪≫
+      HomologicalComplex.ExactCoefficient.homologyIso A (M.opTermFunctor n) p)
+    (fun n m hnm => by
+      obtain rfl : n = m + 1 := by simpa only [ComplexShape.down_Rel] using hnm.symm
+      change homologyMap ((M.ceBicomplex A).flip.d
+          ((m + 1 : ℕ) : ℤ) (m : ℤ)) p ≫
+          homologyMap (M.ceRowIso A m).hom p ≫
+          (HomologicalComplex.ExactCoefficient.homologyIso A (M.opTermFunctor m) p).hom =
+        homologyMap (M.ceRowIso A (m + 1)).hom p ≫
+          (HomologicalComplex.ExactCoefficient.homologyIso A (M.opTermFunctor (m + 1)) p).hom ≫
+          (M.opDifferential m).app (A.homology p)
+      rw [← Category.assoc, ← HomologicalComplex.homologyMap_comp, M.ceRowIso_transition,
+        HomologicalComplex.homologyMap_comp, Category.assoc,
+        HomologicalComplex.ExactCoefficient.homologyIso_natTrans])
+
+@[simp]
+theorem ceHomologyComplexIso_hom_f (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) (n : ℕ) :
+    (M.ceHomologyComplexIso A p).hom.f n =
+      homologyMap (M.ceRowIso A n).hom p ≫
+        (HomologicalComplex.ExactCoefficient.homologyIso A (M.opTermFunctor n) p).hom := rfl
+
+/-- Transport a supplied projective resolution through an actual complex isomorphism. -/
+def resolutionOnComplex {Z : Cᵒᵖ} (P : ProjectiveResolution Z) (K : ChainComplex Cᵒᵖ ℕ)
+    (e : K ≅ P.complex) : ProjectiveResolution Z where
+  complex := K
+  projective n := Projective.of_iso
+    ((HomologicalComplex.eval Cᵒᵖ (ComplexShape.down ℕ) n).mapIso e).symm (P.projective n)
+  π := e.hom ≫ P.π
+  quasiIso := by
+    letI : QuasiIso e.hom := quasiIso_of_isIso _
+    exact quasiIso_comp _ _ (hφ := inferInstance) (hφ' := P.quasiIso)
+
+def ceBoundaryResolution (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    ProjectiveResolution (A.boundaries p) :=
+  M.resolutionOnComplex (M.resolutionOp (A.boundaries p))
+    (hBoundaries (M.ceBicomplex A) p) (M.ceBoundaryComplexIso A p)
+
+def ceHomologyResolution (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    ProjectiveResolution (A.homology p) :=
+  M.resolutionOnComplex (M.resolutionOp (A.homology p))
+    (hHomologyCx (M.ceBicomplex A) p) (M.ceHomologyComplexIso A p)
+
+/-- The boundary augmentation in degree zero is the actual map induced by the CE augmentation. -/
+theorem ceBoundaryResolution_π_f_zero (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    (M.ceBoundaryResolution A p).π.f 0 = boundariesMap (M.ceAug A) p := by
+  change (M.ceBoundaryComplexIso A p).hom.f 0 ≫
+      (M.resolutionOp (A.boundaries p)).π.f 0 = _
+  rw [M.ceBoundaryComplexIso_hom_f, M.resolutionOp_π_f_zero]
+  have h : boundariesMap ((((M.eta.op).mapHomologicalComplex (ComplexShape.down ℤ)).app A)) p =
+      (HomologicalComplex.ExactCoefficient.boundariesIso A (M.opTermFunctor 0) p).hom ≫
+        (M.eta.app (A.boundaries p).unop).op := by
+    simpa only [HomologicalComplex.ExactCoefficient.boundariesIso_id_hom,
+      Category.comp_id] using
+      HomologicalComplex.ExactCoefficient.boundariesIso_natTrans A M.eta.op p
+  rw [Category.assoc, ← h, ← boundariesMap_comp]
+  rfl
+
+/-- The homology augmentation in degree zero is the actual induced homology map. -/
+theorem ceHomologyResolution_π_f_zero (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) :
+    (M.ceHomologyResolution A p).π.f 0 = homologyMap (M.ceAug A) p := by
+  change (M.ceHomologyComplexIso A p).hom.f 0 ≫
+      (M.resolutionOp (A.homology p)).π.f 0 = _
+  rw [M.ceHomologyComplexIso_hom_f, M.resolutionOp_π_f_zero]
+  have h : homologyMap ((((M.eta.op).mapHomologicalComplex (ComplexShape.down ℤ)).app A)) p =
+      (HomologicalComplex.ExactCoefficient.homologyIso A (M.opTermFunctor 0) p).hom ≫
+        (M.eta.app (A.homology p).unop).op := by
+    simpa only [HomologicalComplex.ExactCoefficient.homologyIso_id_hom,
+      Category.comp_id] using
+      HomologicalComplex.ExactCoefficient.homologyIso_natTrans A M.eta.op p
+  rw [Category.assoc, ← h, ← HomologicalComplex.homologyMap_comp]
+  rfl
+
+theorem ceBicomplex_vanishes (A : ChainComplex Cᵒᵖ ℤ) (p q : ℤ) (hq : q < 0) :
+    IsZero (((M.ceBicomplex A).X p).X q) := by
+  apply HomologicalComplex.isZero_extend_X _ ComplexShape.embeddingDownNatToInt q
+  intro n hn
+  change (n : ℤ) = q at hn
+  have := Int.natCast_nonneg n
+  omega
+
+theorem ceBicomplex_col_zero (A : ChainComplex Cᵒᵖ ℤ) (p : ℤ) (hp : IsZero (A.X p)) (q : ℤ) :
+    IsZero (((M.ceBicomplex A).X p).X q) := by
+  have hz : IsZero ((M.ceBicomplex A).X p) := by
+    rw [IsZero.iff_id_eq_zero]
+    have h : 𝟙 (A.X p) = 0 := hp.eq_of_src _ _
+    simpa only [Functor.map_id, Functor.map_zero] using
+      congrArg (M.opResolutionFunctor ⋙
+        ComplexShape.embeddingDownNatToInt.extendFunctor Cᵒᵖ).map h
+  rw [IsZero.iff_id_eq_zero]
+  simpa only [HomologicalComplex.id_f, HomologicalComplex.zero_f] using
+    congrArg (fun f => f.f q) (hz.eq_of_src (𝟙 _) 0)
+
+theorem ceBicomplex_projective (A : ChainComplex Cᵒᵖ ℤ) (p q : ℤ) :
+    Projective (((M.ceBicomplex A).X p).X q) := by
+  letI : ∀ n, Projective ((M.opResolutionFunctor.obj (A.X p)).X n) :=
+    fun n => (M.resolutionOp (A.X p)).projective n
+  change Projective (((M.opResolutionFunctor.obj (A.X p)).extend
+    ComplexShape.embeddingDownNatToInt).X q)
+  infer_instance
+
+/-- All twelve integer-grid CE fields are supplied by the actual functorial resolution. -/
+def ceResolutionIntOfChain (A : ChainComplex Cᵒᵖ ℤ) : CartanEilenbergResolutionInt A where
+  bicomplex := M.ceBicomplex A
+  vanishes := M.ceBicomplex_vanishes A
+  col_zero := M.ceBicomplex_col_zero A
+  projective := M.ceBicomplex_projective A
+  aug := M.ceAug A
+  aug_vertical_zero p := by
+    exact congrArg (fun f => f.f p) (M.ceVerticalMap_aug A)
+  boundariesAug p := (M.ceBoundaryResolution A p).π
+  homologyAug p := (M.ceHomologyResolution A p).π
+  boundaries_aug_zero := M.ceBoundaryResolution_π_f_zero A
+  homology_aug_zero := M.ceHomologyResolution_π_f_zero A
+  boundaries_resolution p := ⟨M.ceBoundaryResolution A p, rfl, rfl⟩
+  homology_resolution p := ⟨M.ceHomologyResolution A p, rfl, rfl⟩
+
+/-- The injective CE construction for an outer integer cochain complex, in the original opposite model. -/
+def ceResolutionInt (A : CochainComplex C ℤ) : CartanEilenbergResolutionInt A.op :=
+  M.ceResolutionIntOfChain A.op
+
+@[simp]
+theorem ceResolutionInt_bicomplex (A : CochainComplex C ℤ) :
+    (M.ceResolutionInt A).bicomplex = M.ceBicomplex A.op := rfl
+
+@[simp]
+theorem ceResolutionInt_aug (A : CochainComplex C ℤ) :
+    (M.ceResolutionInt A).aug = M.ceAug A.op := rfl
+
+@[simp]
+theorem ceResolutionInt_boundaryResolution_complex (A : CochainComplex C ℤ) (p : ℤ) :
+    (M.ceBoundaryResolution A.op p).complex = hBoundaries (M.ceBicomplex A.op) p := rfl
+
+@[simp]
+theorem ceResolutionInt_homologyResolution_complex (A : CochainComplex C ℤ) (p : ℤ) :
+    (M.ceHomologyResolution A.op p).complex = hHomologyCx (M.ceBicomplex A.op) p := rfl
+
+end CategoryTheory.FunctorialInjectiveStep
