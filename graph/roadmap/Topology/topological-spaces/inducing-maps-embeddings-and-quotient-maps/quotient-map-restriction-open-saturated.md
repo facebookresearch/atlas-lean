@@ -6,10 +6,6 @@ Let $q\colon X \to Y$ be a quotient map of topological spaces. Let $A \subseteq 
 
 The restriction $q|_A$ is surjective onto $q(A)$, and it is continuous because a restriction of a continuous map to a subspace is continuous. Since $A$ is saturated, $(q|_A)^{-1}(V) = q^{-1}(V)$ for every $V \subseteq q(A)$. Suppose this set is open in $A$. If $A$ is open, then $q^{-1}(V)$ is open in $X$, because open subsets of an open subspace are open in the whole space. So $V$ is open in $Y$, hence open in $q(A)$. If $A$ is closed, pass to complements. The set $q^{-1}(q(A) - V) = A - q^{-1}(V)$ is closed in $A$, hence closed in $X$, because closed subsets of a closed subspace are closed in the whole space. So $q(A) - V$ is closed in $Y$, and therefore $V$ is open in $q(A)$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: For a quotient map $q\colon X \to Y$ of topological spaces, a subset $C \subseteq Y$ is closed iff $q^{-1}(C)$ is closed in $X$.
-
 ## Depends on
 
 - [Closed set](../open-and-closed-sets/closed-set.md)
@@ -20,6 +16,7 @@ A good expansion of this node links each result it uses: For a quotient map $q\c
 
 - [A set closed in a closed subspace is closed in the whole space](../closed-in-closed-subspace-closed.md)
 - [A set open in an open subspace is open in the whole space](../subspace-quotient-and-dependent-product-topologi/open-in-open-subspace-open.md)
+- [A map is a quotient map iff it is surjective and a set is closed exactly when its preimage is closed](quotient-map-iff-closed-preimage.md)
 
 ## Sources
 
