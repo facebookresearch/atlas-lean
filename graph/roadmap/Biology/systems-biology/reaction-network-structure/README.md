@@ -24,3 +24,5 @@ Deterministic mass-action reaction networks: steady-state varieties and their bo
 - [Monotone systems and sign consistency](monotone-systems-and-sign-consistency/README.md)
 - [Emergence of autocatalytic sets in random catalysis](emergence-of-autocatalytic-sets-in-random-catalysis/README.md)
 - [Pseudo-RAF sets of catalytic reaction systems](pseudo-raf-sets-of-catalytic-reaction-systems/README.md)
+- [Directional dominance of a source monomial](directional-dominance-of-a-source-monomial.md)
+- [Two-species endotactic permanence](two-species-endotactic-permanence.md)
