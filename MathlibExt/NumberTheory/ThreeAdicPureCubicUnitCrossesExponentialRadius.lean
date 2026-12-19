@@ -28,8 +28,7 @@ that $K=\mathbb Q_3(t)$ is $\mathbb Q_3(\sqrt[3]2)$. Put $\pi=1+t$ and $v=t-1$. 
 $|\pi|^3=1/3$ and $|v-1|^3=1/3$, while $v^3-1=-3tv$ and $|v^3-1|=1/3$. Hence
 $|v^3-1|^2<1/3<|v-1|^2$: the distance from $v$ to $1$ exceeds $3^{-1/2}$, and the distance from
 $v^3$ to $1$ is below it. The degree hypothesis records the source's field
-$\mathbb Q_3(\sqrt[3]2)$; the proof does not use it, and the conclusion holds in any ultrametric
-normed field extension of $\mathbb Q_3$ containing a cube root of $2$.
+$\mathbb Q_3(\sqrt[3]2)$; the proof does not use it.
 
 Source: K. Conrad, [*Integral solutions of $x^3-2y^3=1$*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/x3-2y3=1.pdf),
 §5, Example 5.1, the paragraph after it, and equation (5.1), p. 7. There the bound
