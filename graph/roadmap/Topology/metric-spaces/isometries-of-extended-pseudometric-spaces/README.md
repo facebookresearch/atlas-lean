@@ -4,7 +4,7 @@ A function $f:X\to Y$ between extended pseudometric spaces is an isometry if $d_
 
 ## Idea
 
-An isometry can embed a line as one edge of a plane without reaching points off the line. A bijective isometry is a stronger object.
+The map $x\mapsto(x,0)$ from the real line into the Euclidean plane preserves every distance but misses $(0,1)$. A distance-preserving map need not be onto.
 
 ## Statements
 
