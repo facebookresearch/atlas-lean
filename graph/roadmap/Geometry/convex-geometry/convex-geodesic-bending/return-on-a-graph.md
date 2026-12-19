@@ -4,9 +4,11 @@ A smooth convex height graph can have flat pieces, but a nonconstant geodesic on
 
 ## Expansion
 
+
 - On the graph of a smooth convex $m$-Lipschitz function on the whole plane, every unit-speed geodesic is injective if $2m\le\pi$; in particular $m=3/2$ suffices (Exercise 15.26). This slope range is also contained in the inclusive range of Exercise 17.7. Indeed the slope estimate gives ambient turn $\Phi\le2m$ on every compact subarc, whereas a smooth regular arc returning to its starting point needs $\Phi>\pi$. There is no corner added at its endpoints in this comparison.
 - On the regular part of $z=m\sqrt{x^2+y^2}$, one turn about the axis identifies developed polar angles differing by $\beta=2\pi/\sqrt{1+m^2}$. A developed straight line at positive distance $d$ from the origin has polar radius $d/\cos u$ for $-\pi/2<u<\pi/2$. If $m>\sqrt3$, the two points at $u=\pm\beta/2$ therefore project to the same point of the cone. Their radial velocities have opposite signs: this is a self-intersection of a regular geodesic, not a periodic geodesic or a path through the apex.
 - For each such $m$, including $m=2$, the crossing occurs on a **smooth entire** convex $m$-Lipschitz graph as well. Round the tip inside a radius smaller than the minimum horizontal radius of the developed line's lift: take a smooth nondecreasing radial derivative that is zero near zero and equals $m$ outside that radius, and fix the additive constant to match the cone there. The radial profile is convex and nondecreasing, so its graph function is convex. The lifted path and its crossing lie wholly in the unchanged sheet.
+- For the small-slope argument in the first bullet, set $\theta=\pi/2$ in the [sharp chord bound from total curvature](sharp-chord-bound-from-total-curvature.md), where $\theta$ is half the allowed total turn. This gives positive endpoint distance for every nontrivial subarc with ambient turn at most $\pi$, without adding a corner at the join.
 
 The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including equality (Petrunin–Zamora Barrera, Exercise 17.7). The turning estimate alone does not give that endpoint. The cone construction explains the failure above it. Exercise 17.7 instead compares the Gaussian curvature enclosed by a simple geodesic subloop with the area of the cap containing the graph normals; this is a separate argument for the inclusive endpoint.
 
@@ -20,6 +22,7 @@ The sharp sufficient slope for the entire smooth graph is $\sqrt3$, including eq
 The small-slope criterion uses two estimates on compact arclength intervals: Usov's bound on the turn of a geodesic on a convex graph (Petrunin–Zamora Barrera, Theorem 15.24), and the strict lower bound for the turn of a regular arc with a repeated position (Exercise 3.22(b)).
 
 - [Length as the integral of speed](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the unit tangent in these two estimates)
+- [The sharp chord bound from total curvature](sharp-chord-bound-from-total-curvature.md) (at total curvature at most $\pi$, the endpoints of a nontrivial smooth arc are distinct)
 
 ## Sources
 
