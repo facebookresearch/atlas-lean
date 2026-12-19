@@ -40,12 +40,14 @@ noncomputable def distinguished (G : (I → Bool) → S → Y) (e : ℝ) (T : Fi
     Finset (I → Bool) := open Classical in univ.filter fun f ↦
   (T.card : ℝ) / Fintype.card Y + e < (univ.filter fun s ↦ G f s ∈ T).card / (Fintype.card S : ℝ)
 
-/-- **Per-input reconstruction with one advice value.** The reduction sees the test and an
-advice value from a $K$-element alphabet. For each distinguished truth table, some fixed
-advice must make the reduction correct on every input individually. With uniform coins
-from a nonempty finite type $R$, each answer must be right with probability at least $2/3$.
-The advice may depend on the test and table but not on the input or coins. Computation is
-unrestricted.
+/-- **Per-input reconstruction with one advice value.** Given a list `C T` of truth tables
+for each test `T` and a finite coin type `R`, there is a single reduction
+`red : Finset Y → Fin K → I → R → Bool` such that, for each test `T` and each table `f` in the
+list `C T`, some advice value `z` makes `red T z i` agree with `f i` on at least two thirds of
+the coins `r : R`, for every input `i`. The advice may depend on the test and table but not on
+the input or coins, and computation is unrestricted. When `R` is nonempty this is success
+probability at least $2/3$ under uniform coins; when `R` is empty the condition holds
+trivially, so the theorems below assume `[Nonempty R]`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.7.1, Definition 7.65, pp. 261–262; §7.7.2, Proposition 7.72, pp. 266–267; The definition has
