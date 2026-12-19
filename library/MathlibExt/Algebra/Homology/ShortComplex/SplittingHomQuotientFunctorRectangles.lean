@@ -60,6 +60,7 @@ theorem homQuotientFunctorMap_precomp
   rw [homQuotientFunctorMap_mk, homQuotientPrecomp_mk,
     homQuotientPrecomp_mk, homQuotientFunctorMap_mk]
   rw [H.map_comp]
+  rfl
 
 /-- Coefficient Hom-quotient maps retain the row-map rectangle.
 

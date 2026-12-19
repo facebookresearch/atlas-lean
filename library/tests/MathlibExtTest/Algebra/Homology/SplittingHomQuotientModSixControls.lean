@@ -151,6 +151,7 @@ theorem five_precomp_quotient_injective :
   have hw := congrArg (homQuotientPrecomp (S := S) five) h
   rw [homQuotientPrecomp_comp, homQuotientPrecomp_comp,
     five_comp_five] at hw
-  simpa only [homQuotientPrecomp_id] using hw
+  rw [homQuotientPrecomp_id, homQuotientPrecomp_id] at hw
+  exact hw
 
 end SplittingHomQuotientModSixControls
