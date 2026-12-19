@@ -36,16 +36,21 @@ In holographic models the coefficients $g_{(0)}$ and $g_{(n)}$ are read as a bou
 - [Einstein metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md)
 - [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
 - [Schouten](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md)
+- [Conformal infinity of a conformally compact metric](conformal-infinity-of-a-conformally-compact-metric.md)
+- [Ambient obstruction tensor in even dimensions](ambient-obstruction-tensor-in-even-dimensions.md)
 
 ## Proof depends on
 
 - [Einstein metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/is-einstein.md)
 - [Ricci curvature](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
 - [Schouten](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/schouten.md)
+- [Geodesic normal form of an asymptotically hyperbolic metric](geodesic-normal-form-of-an-asymptotically-hyperbolic-metric.md)
+- [Quadratic coefficient of a Poincaré metric in normal form](quadratic-coefficient-of-a-poincare-metric.md)
 
 ## Expansion
 
-The node needs planned pages for: conformal classes and the conformal infinity of a conformally compact metric; geodesic defining functions and the normal-form lemma that puts an asymptotically hyperbolic metric into the form $\rho^{-2}(d\rho^2+g_\rho)$; formal expansions in $\rho$ and $\log\rho$; and the ambient obstruction tensor in even dimensions. A good expansion splits the node into the normal-form lemma, the odd-dimensional formal existence and uniqueness theorem, the even-dimensional theorem with its logarithmic term, the formula $g_{(2)}=-P$, and the change of representative.
+
+The [conformal infinity](conformal-infinity-of-a-conformally-compact-metric.md) and [geodesic normal form](geodesic-normal-form-of-an-asymptotically-hyperbolic-metric.md) pages specify the boundary data and collar gauge. The [quadratic coefficient](quadratic-coefficient-of-a-poincare-metric.md) page records the first step of the expansion, and the [ambient obstruction tensor](ambient-obstruction-tensor-in-even-dimensions.md) page defines the tensor and states its properties. The remaining steps are to specify the formal power and logarithmic series, establish odd-dimensional existence and uniqueness with the trace and divergence constraints, derive the even-dimensional logarithmic term and its relation to the obstruction tensor and free data, and show how the formal expansion changes with the boundary representative.
 
 ## Sources
 
