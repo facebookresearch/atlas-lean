@@ -18,7 +18,8 @@ import Mathlib.Tactic
 
 ## References
 
-* J. S. Milne, *Algebraic Number Theory*, Chapter 3, pp. 46–47.
+* [J. S. Milne, *Algebraic Number Theory* (v3.08, ch. 3, pp. 46–47,
+  after Example 3.1)][milne2020ant].
 -/
 
 namespace IsDiscreteValuationRing
@@ -32,9 +33,9 @@ $u\pi^n$ in $Q$ is the ideal $(\pi^{m+1-n})$. Moreover there is an $A$-linear is
 the residue field $A/\mathfrak m$ onto the kernel of multiplication by $\pi$ on $Q$ that sends
 the class of $x$ to the class of $x\pi^m$.
 
-Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf),
-v3.08, worked calculation following Example 3.1, pp. 46–47. The linear equivalence of the last
-layer with the residue field is derived here from the annihilator calculation. -/
+Source: [J. S. Milne, *Algebraic Number Theory* (v3.08, ch. 3, pp. 46–47,
+after Example 3.1)][milne2020ant]. The linear equivalence of the last layer with the residue
+field is derived here from the annihilator calculation. -/
 public theorem dvr_cyclic_quotient_annihilator_and_socle {A : Type*} [CommRing A] [IsDomain A]
     [IsDiscreteValuationRing A] (π : A) (hp : Irreducible π) (m : ℕ) :
     let I := Ideal.span {π^(m+1)}
