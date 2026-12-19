@@ -17,7 +17,6 @@ ECDSA and EdDSA, public-key validation, cofactor Diffie–Hellman, tripartite ke
 - [EdDSA point decoding inverts point encoding](eddsa-point-decoding-inverts-point-encoding.md)
 - [An honest EdDSA signature satisfies the cofactorless equation](honest-eddsa-signatures-satisfy-the-cofactorless-equation.md)
 - [Cofactorless EdDSA verification implies cofactored verification](cofactorless-eddsa-verification-implies-cofactored-verification.md)
-- [Cofactored EdDSA verification does not imply cofactorless verification](cofactored-eddsa-verification-does-not-imply-cofactorless-verification.md)
 - [Correctness of EdDSA](eddsa-correctness.md)
 - [Tripartite Diffie–Hellman from a pairing](tripartite-diffie-hellman-from-a-pairing.md)
 - [Known low bits of an (EC)DSA nonce give a linear relation for the key](known-nonce-bits-give-a-linear-relation-for-the-key.md)
