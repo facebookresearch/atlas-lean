@@ -8,7 +8,7 @@ Track $A$'s virtual configuration. When a request is uncovered in the lazy confi
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 - [Online request-serving problem and competitive ratio](../competitive-analysis/online-problem-and-competitive-ratio.md)
 
 ## Sources

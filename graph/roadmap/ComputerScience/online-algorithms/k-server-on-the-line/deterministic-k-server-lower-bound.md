@@ -8,7 +8,7 @@ First normalize to a lazy algorithm, which moves only the server needed to cover
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 - [Online request-serving problem and competitive ratio](../competitive-analysis/online-problem-and-competitive-ratio.md)
 
 ## Proof depends on

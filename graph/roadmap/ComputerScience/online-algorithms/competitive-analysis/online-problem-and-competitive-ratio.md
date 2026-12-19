@@ -13,7 +13,7 @@ Paging, list update, ski rental and the $k$-server problem are instances.
 - [Deterministic online paging algorithm](../competitive-paging/deterministic-online-paging-algorithm.md)
 - [Deterministic online list-update algorithm](../list-update-problem/deterministic-online-list-update-algorit.md)
 - [Deterministic ski-rental strategy](../ski-rental-problem/strategy.md)
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Sources
 

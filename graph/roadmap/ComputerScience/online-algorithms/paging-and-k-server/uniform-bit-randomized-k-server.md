@@ -10,7 +10,7 @@ For every fixed finite sequence, expectation over the independent uniform prescr
 
 ## Depends on
 
-- [The k-server model](the-k-server-problem.md)
+- [The k-server model](k-server-problem-on-a-metric-space.md)
 - Rational-matrix instance encoding, yielding bit-tape transitions, and all-seed reachability with retained work tapes.
 
 ## Proof outline

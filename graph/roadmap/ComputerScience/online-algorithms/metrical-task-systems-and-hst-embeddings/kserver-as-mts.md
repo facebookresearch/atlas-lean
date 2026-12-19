@@ -9,7 +9,7 @@ Serving $r$ requires a configuration containing $r$, which is exactly finite ser
 ## Depends on
 
 - [Metrical task systems](metrical-task-system.md)
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 - [Matching distance between server configurations](../k-server-on-the-line/matching-distance-between-configurations.md)
 
 ## Proof depends on

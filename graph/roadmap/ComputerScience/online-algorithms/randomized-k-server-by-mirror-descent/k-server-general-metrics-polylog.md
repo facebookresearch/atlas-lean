@@ -8,7 +8,7 @@ The first bound combines the HST algorithm with the static embedding of $n$-poin
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Proof depends on
 

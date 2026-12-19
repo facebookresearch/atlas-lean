@@ -5,7 +5,7 @@ Let $T$ be an HST with leaf set $L$ and, for a node $u$, let $L_u$ be the leaves
 ## Depends on
 
 - [Hierarchically separated trees](../metrical-task-systems-and-hst-embeddings/hierarchically-separated-tree.md)
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Sources
 

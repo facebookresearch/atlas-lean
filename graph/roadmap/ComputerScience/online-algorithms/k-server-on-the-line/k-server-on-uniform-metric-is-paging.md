@@ -8,7 +8,7 @@ Moving a server from point $p$ to the request $r$ costs $1$ and corresponds to e
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 - [Deterministic online paging algorithm](../competitive-paging/deterministic-online-paging-algorithm.md)
 
 ## Proof depends on

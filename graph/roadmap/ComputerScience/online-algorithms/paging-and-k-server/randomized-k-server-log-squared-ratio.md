@@ -10,7 +10,7 @@ The policy assigns a probability distribution on server labels to the history of
 
 ## Depends on
 
-- [The k-server model](the-k-server-problem.md)
+- [The k-server model](k-server-problem-on-a-metric-space.md)
 - History-dependent distributions, their finite product law, and the labelled offline optimum.
 
 ## Proof outline

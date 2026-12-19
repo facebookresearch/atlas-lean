@@ -9,7 +9,7 @@ Configurations of $k$ distinct points among $k+1$ points correspond bijectively 
 ## Depends on
 
 - [Metrical task systems](../metrical-task-systems-and-hst-embeddings/metrical-task-system.md)
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Proof depends on
 

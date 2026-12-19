@@ -4,7 +4,7 @@ A *metrical task system* (MTS) on a finite metric space $(M, d)$ with $|M| = n$ 
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Sources
 
