@@ -1,7 +1,7 @@
 # Geometric optimization and complexity
 
 - TOPP 11: [Subquadratic algorithms for 3SUM-hard geometry problems](subquadratic-algorithms-for-3sum-hard-geometry-problems.md)
-- TOPP 33: [Separating two sums of square roots](separating-two-sums-of-square-roots.md)
+- [Minimum positive difference of two sums of square roots](minimum-positive-difference-of-two-sums-of-square-roots.md) (TOPP 33)
 - TOPP 35: [Minimum completion time for metric freeze-tag](minimum-completion-time-for-metric-freeze-tag.md)
 - TOPP 41: [Sorting a sumset](sorting-a-sumset.md)
 - TOPP 48: [Minimum-length spanning trees of degree four](minimum-length-spanning-trees-of-degree-four.md)
