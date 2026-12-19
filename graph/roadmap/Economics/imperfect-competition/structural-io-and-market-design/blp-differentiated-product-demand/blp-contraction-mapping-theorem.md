@@ -41,7 +41,7 @@ and truncates at a large $\bar{\delta}$ chosen so that no fixed point can attain
 ## Proof depends on
 
 - [BLP market-share inversion operator](blp-contraction-mapping-operator.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Fixed points of maps whose iterates have null Lipschitz constants](../../../../Analysis/fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md)
 
 ## Sources
