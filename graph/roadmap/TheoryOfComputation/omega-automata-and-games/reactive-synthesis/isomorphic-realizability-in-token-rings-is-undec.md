@@ -22,20 +22,11 @@ and can communicate only through the token.
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Two-process consistency forces the machine run](../imperfect-information-and-multiplayer-games/two-process-consistency-forces-the-machine-run.md)
 
 ## Expansion
 
-The proof adapts Pnueli and Rosner's reduction from the halting problem of deterministic Turing machines. Two processes
-receive start signals from the environment and must each output the successive configurations of the machine, separated by
-blanks; because neither sees the other, the specification that relates their outputs (equal configurations after equally many
-start signals, successor configurations when one process is one signal ahead) forces both to simulate the machine, and adding
-that the halting state must eventually be output makes the specification realizable if and only if the machine halts. For token
-rings, one synchronous step becomes one full cycle of the token, with fair scheduling and fair token passing, a designated
-initial token holder, and the requirement that each process changes its outputs only when it receives the token; the token
-carries no information beyond synchronization. Each next-time operator $\mathsf{X}\,\psi$ is replaced by an LTL$\setminus$X
-formula saying that $\psi$ holds at the next state in which process $1$ receives the token. Since any correct implementation of
-one process also works for the other, isomorphic realizability is equivalent to realizability, and additional processes get the
-specification of process $2$.
+The [two-process consistency lemma](../imperfect-information-and-multiplayer-games/two-process-consistency-forces-the-machine-run.md) isolates the synchronous part of the reduction: the specification compares the outputs at simultaneous starts, requiring equality when the start counts agree and a legal machine step when one process is one start ahead. Because neither process sees the other's inputs or outputs, these tests force both to produce the machine's run. Jacobs and Bloem then use one fair token cycle per synchronous step and replace next-time tests by tests at the next receipt of the token by process $1$. The token-cycle simulation, the translation into LTL without next time, and the argument that the same implementation serves every process remain to be expanded (Jacobs and Bloem, §3.3, proof of Theorem 3.4, pp. 8–9).
 
 ## Sources
 
