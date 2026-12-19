@@ -250,12 +250,13 @@ theorem average_hard {n l r h : ℕ} {A : Type*} {Enc : (Bits l → Bool) → Bi
 
 /-- **One decoder is the singleton-list case.** Suppose a single local oracle circuit recovers
 every message position with probability at least $2 / 3$ under strict relative corruption below
-$\delta$. A constant singleton first-phase list then satisfies the list-decoder certificate,
-so the same average hardness and substitution bounds apply without any advice selection.
+$\delta$. Then the constant singleton first-phase list, with this circuit as its only
+second-phase circuit, satisfies the local list-decoder certificate `ListDecodes` at the same
+$\delta$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.5, Definition 7.35 and Proposition 7.36, p. 241; the book treats ordinary local decoding
-directly; here a constant singleton list embeds it in the list-decoder proof. -/
+§7.5, Definition 7.35, p. 241, for the hypothesis on the decoder; the singleton-list
+embedding is made here. -/
 theorem singleton_decodes {n l r : ℕ} (Enc : (Bits l → Bool) → Bits n → Bool) (δ : ℝ)
     (D : Net n true (l + r) 1) (H : ∀ f g, error (Enc f) g < δ → ∀ x, 2 / 3 ≤ success D g f x) :
     ListDecodes Enc δ (fun _ (_ : Bits 0) ↦ {()}) (fun _ ↦ D) := by
