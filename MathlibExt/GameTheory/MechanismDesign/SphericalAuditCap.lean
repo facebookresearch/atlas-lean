@@ -12,34 +12,43 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic
 
-/-! # Implementing spherical score differences with a three-label audit -/
+/-! # Implementing spherical score differences with a three-label audit
+
+The spherical score of a probability report $p$ on three labels is $p/\lVert p\rVert$, a
+nonnegative unit vector. The theorem `caps` is stated for all nonnegative unit vectors, used
+directly as score vectors.
+-/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.SphericalAuditCap
 open Finset
 
-/-- **Expected check after the audit records a label.** There are three labels.
-When $i$ is true the audit records each other label with probability $e$ and $i$
-with probability $1-2e$. For a fixed report, $f_j$ is the check on observed label
-$j$. The score of a probability report is its vector divided by its Euclidean
-length, so its possible vectors are the nonnegative unit sphere.
+/-- **Expected check after the audit records a label.** There are three labels. For every
+real $e$, every $f : \mathrm{Fin}\,3 \to \mathbb{R}$ and every label $i$,
+`expected e f i` $= (1-3e)f_i + e\sum_j f_j = (1-2e)f_i + e\sum_{j\ne i} f_j$.
+For $0 \le e \le 1/2$, if $f_j$ is the check paid on observed label $j$, this is the expected
+check when $i$ is true and the audit records each other label with probability $e$ and $i$
+with probability $1-2e$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 16.6, p. 298, asks about the spherical
 score. The audit and checks are specified here. -/
 def expected (e : ℝ) (f : Fin 3 → ℝ) (i : Fin 3) := (1 - 3 * e) * f i + e*∑ j, f j
 
-/-- **The worst audit constraint compares certainty to a split over both wrong labels.**
-Suppose $0<e<1/3$ and require all checks in the unit interval. At nonnegative scale
-$c$ each true label must retain every report-to-report difference of its spherical
-score, multiplied by $c$. For pure categorical reports alone the greatest scale is
-$1-3e$. On the whole sphere it is instead $(1-3e)/(1-e+\sqrt{2}e)$, strictly less.
-The restriction comes from comparing a sure label with a forecast dividing mass
-equally between its two alternatives, not from comparing two opposite sure labels.
+/-- **Sharp audit scales on nonnegative unit vectors and on pure reports.**
+Suppose $0<e<1/3$, and let $D = 1-3e$ and $M = 1-e+\sqrt{2}e$. For a set $P$ of vectors
+$x : \mathrm{Fin}\,3 \to \mathbb{R}$, call a scale $c$ feasible on $P$ when some choice of
+checks $F(x) \in [0,1]^3$ for each $x \in P$ satisfies
+`expected e (F x) i - expected e (F y) i = c * (x i - y i)` for all $x, y \in P$ and every
+label $i$. For every $c \ge 0$: $c$ is feasible on the nonnegative unit vectors (nonnegative
+entries whose squares sum to one) exactly when $cM \le D$, and $c$ is feasible on the pure
+reports (the standard basis vectors) exactly when $c \le D$. Moreover $0 < D/M < D$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 16.6, p. 298, poses the propriety
 question. The two sharp scale tests with noisy records are derived here. -/
+-- In the proof, the binding comparison on unit vectors is between a sure label `![1, 0, 0]`
+-- and the even split `![0, √2 / 2, √2 / 2]` over the two other labels.
 theorem caps (e : ℝ) (err : e ∈ Set.Ioo (0 : ℝ) (1 / 3)) :
     let sphere := fun x : Fin 3 → ℝ => (∀ i, 0≤x i) ∧ ∑ i, (x i) ^ 2=1
     let pure := fun x : Fin 3 → ℝ => ∃ j : Fin 3,∀ i, x i=if i=j then 1 else 0
