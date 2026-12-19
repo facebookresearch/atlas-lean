@@ -23,3 +23,5 @@ Perfect, multiperfect, odd perfect, abundant, practical, Zumkeller, Giuga, amica
 - [Existence of an odd weird number (open question)](odd-weird-number-existence/README.md)
 - [Solitary prime powers](solitary-prime-powers/README.md)
 - [No (2,5)-perfect numbers (conjecture)](two-five-perfect-nonexistence/README.md)
+
+- [Seventy is a weird number](seventy-is-a-weird-number/README.md)
