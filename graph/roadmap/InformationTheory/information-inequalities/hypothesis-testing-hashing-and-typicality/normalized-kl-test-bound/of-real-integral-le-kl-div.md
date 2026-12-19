@@ -1,6 +1,6 @@
 # Normalized KL test bound
 
-Let $\mu$ and $\nu$ be probability measures on a measurable space and let $f$ be a measurable real function with $f$ integrable for $\mu$, $e^{f}$ integrable for $\nu$, and
+Let $\mu$ and $\nu$ be probability measures on a measurable space and let $f$ be a real function with $f$ integrable for $\mu$, $e^{f}$ integrable for $\nu$, and
 
 $$\int e^{f}\, d\nu = 1.$$
 

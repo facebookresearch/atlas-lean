@@ -277,7 +277,7 @@ private theorem tendsto_labelSlope_one (γ : ℝ) (hγ : 0 < γ) :
   exact hsub
 
 /-- **Metabolic-labelling kinetics of new and total RNA.** For one gene in one cell, with
-synthesis rate `α ≥ 0`, degradation rate `γ > 0`, labelling efficiency `ρ ∈ (0, 1]` and
+synthesis rate `α : ℝ`, degradation rate `γ > 0`, labelling efficiency `ρ : ℝ` and
 initial total RNA `r₀`, the labelled RNA `labelledRNA α γ ρ` and the total RNA
 `totalRNA α γ r₀` satisfy `l̇ = ρα - γl` and `ṙ = α - γr` for `t ≥ 0`, with
 `l(0) = 0` and `r(0) = r₀`. At steady state (`r = α/γ`), `l = k·r` with
@@ -298,7 +298,7 @@ experiment"); F. Erhard, M. A. P. Baptista, T. Krammer, et al., "scSLAM-seq reve
 features of transcription dynamics in single cells", Nature 571 (2019), 419–423,
 https://doi.org/10.1038/s41586-019-1369-y. -/
 public theorem metabolic_labelling_kinetics
-    (α γ ρ r₀ l₀ : ℝ) (hα : 0 ≤ α) (hγ : 0 < γ) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
+    (α γ ρ r₀ l₀ : ℝ) (hγ : 0 < γ) :
     (∀ t, 0 ≤ t → HasDerivAt (labelledRNA α γ ρ) (ρ * α - γ * labelledRNA α γ ρ t) t) ∧
     (∀ t, 0 ≤ t → HasDerivAt (totalRNA α γ r₀) (α - γ * totalRNA α γ r₀ t) t) ∧
     labelledRNA α γ ρ 0 = 0 ∧
@@ -317,9 +317,6 @@ public theorem metabolic_labelling_kinetics
     (∀ t, 0 ≤ t → HasDerivAt (chaseRNA γ l₀) (-γ * chaseRNA γ l₀ t) t) ∧
     chaseRNA γ l₀ 0 = l₀
     := by
-  have _ := hα
-  have _ := hρ0
-  have _ := hρ1
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t _
     exact hasDerivAt_labelledRNA α γ ρ t hγ

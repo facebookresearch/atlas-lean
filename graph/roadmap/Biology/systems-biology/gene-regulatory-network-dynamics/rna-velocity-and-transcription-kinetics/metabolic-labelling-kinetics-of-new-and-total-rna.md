@@ -1,6 +1,6 @@
 # Metabolic-labelling kinetics of new and total RNA
 
-**Model.** For one gene in one cell, let $r(t)$ be total RNA and $l(t)$ the RNA labelled since the start $t = 0$ of a labelling pulse (new RNA). With synthesis rate $\alpha \ge 0$, degradation rate $\gamma > 0$ and labelling-efficiency factor $\rho \in (0, 1]$,
+**Model.** For one gene in one cell, let $r(t)$ be total RNA and $l(t)$ the RNA labelled since the start $t = 0$ of a labelling pulse (new RNA). With synthesis rate $\alpha \in \mathbb{R}$, degradation rate $\gamma > 0$ and labelling-efficiency factor $\rho \in \mathbb{R}$,
 
 $$\dot l = \rho\alpha - \gamma l, \qquad \dot r = \alpha - \gamma r, \qquad l(0) = 0,\ r(0) = r_0 .$$
 
@@ -12,7 +12,7 @@ $$l(t) = \frac{\rho\alpha}{\gamma}\bigl(1 - e^{-\gamma t}\bigr), \qquad r(t) = r
 
 $$l = k\, r, \qquad k = \rho\bigl(1 - e^{-\gamma t}\bigr),$$
 
-so $k$ is the zero-intercept slope of $l$ against $r$ across cells. With labelled RNA corrected so that $\rho = 1$,
+so $k$ is the zero-intercept slope of $l$ against $r$ across cells. In the unit-efficiency model ($\rho = 1$) at any labelling time $t > 0$,
 
 $$\gamma = -\frac{1}{t}\ln(1 - k), \qquad \alpha = \frac{\gamma\, l}{1 - e^{-\gamma t}} = \frac{\gamma}{k}\, l,$$
 
@@ -32,7 +32,7 @@ so $\gamma$ is the slope of a second zero-intercept regression of $-\ln(1 - \hat
 
 ## Expansion
 
-Both equations are linear with constant forcing and decay rate $\gamma$; the integrating factor $e^{\gamma t}$ gives the solutions. At steady state $\alpha = \gamma r$, so $l/r = \rho(1 - e^{-\gamma t})$ independently of $\alpha$, which is why all cells sampled at one labelling time lie on a line through the origin whose slope encodes $\gamma$. Inverting $k = 1 - e^{-\gamma t}$ gives $\gamma$, and inverting $l(t)$ gives $\alpha$; both are absolute rates because the labelling time $t$ is an experimental clock. If $\rho < 1$ is ignored, $k$ underestimates $1 - e^{-\gamma t}$ and $\gamma$ is biased downward.
+Both equations are linear with constant forcing and decay rate $\gamma$; the integrating factor $e^{\gamma t}$ gives the solutions. At steady state $\alpha = \gamma r$, so $l = k\,r$ with $k = \rho(1 - e^{-\gamma t})$ independently of $\alpha$ (which holds for every real $\rho$, including $\rho = 0$ where $k = 0$ and $\alpha = r_0 = 0$ where $l = r = 0$). In the unit-efficiency model ($\rho = 1$) with $t > 0$, inverting $k = 1 - e^{-\gamma t}$ gives $\gamma$, and inverting $l(t)$ gives $\alpha$; both are absolute rates because the labelling time $t$ is an experimental clock. If $0 < \rho < 1$ is ignored, $k$ underestimates $1 - e^{-\gamma t}$ and $\gamma$ is biased downward.
 
 ## Sources
 
