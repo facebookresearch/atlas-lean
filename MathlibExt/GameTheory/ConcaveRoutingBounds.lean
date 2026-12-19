@@ -61,14 +61,15 @@ private theorem split_bound {c : Latency} (hc : ConcaveOn ℝ≥0 Set.univ c) (r
 On two parallel routes at any nonnegative demand $r$, take a continuous nondecreasing concave
 nonnegative latency $c$ on the nonnegative reals and a constant latency $c(r)$ on the other
 route. The supremum over these latencies, demands and splits of the equilibrium-to-split cost
-ratio equals $4/3$. A zero-cost split has ratio one. Allowing the algebraic split beyond the
-demand does not change this supremum.
+ratio equals $4/3$. A zero-cost split has ratio one. Splits range over all nonnegative $x$,
+including algebraic splits beyond the demand.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, §8.1.4, Definition 8.1.13 (p. 155), defines the two-link comparison
 at a fixed demand. Exercise 8.2 (p. 166) asks for a $4/3$ upper bound for nonnegative
-nondecreasing concave delays. The exact supremum across all demands, its zero-cost
-convention and attainment are proved here. -/
+nondecreasing concave delays. §8.1.2 and Figure 8.4 (pp. 150–151) show that the linear delay
+attains $4/3$ (not read; unverified). The proof of the upper bound, its validity at every demand
+and the zero-cost convention are derived here. -/
 theorem bound_concave : bound {c : Latency | ConcaveOn ℝ≥0 Set.univ c} =
     ENNReal.ofReal (4 / 3) := by
   apply le_antisymm
