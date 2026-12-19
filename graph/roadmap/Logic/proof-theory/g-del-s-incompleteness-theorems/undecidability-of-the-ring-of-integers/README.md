@@ -7,6 +7,7 @@ The first-order theories of the natural numbers and of the ring of integers in t
 - [If the theory of the integers is decidable, so is the theory of the natural numbers](decidable-integers-give-decidable-naturals.md)
 - [The natural numbers are exactly the sums of four squares of integers](natural-numbers-are-sums-of-four-integer-squares.md)
 - [Computable relations are definable in the standard model of arithmetic](computable-relations-are-definable-in-the-standard-model.md)
+- [Prime-factor coding of first-order ring formulas](prime-factor-coding-of-first-order-ring-formulas.md)
 
 ## Sources
 

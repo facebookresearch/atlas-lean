@@ -14,6 +14,7 @@ The source states this step in its proof of Corollary 1.3: were the theory of $\
 
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Prime-factor coding of first-order ring formulas](prime-factor-coding-of-first-order-ring-formulas.md)
 
 ## Proof depends on
 
@@ -28,6 +29,8 @@ The source's proof (p. 9) is one sentence. A good expansion adds pages, each res
 - the computability of $\varphi \mapsto \varphi^S$ on codes, which with [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) gives the lemma.
 
 The leads are the Open Logic Text, which states the relativization property of first-order logic for a fresh predicate symbol (Definition 28.3, item 7, p. 417, and Remark 5, p. 418 of release 17052d6, <https://builds.openlogicproject.org/open-logic-complete.pdf>), and the two pages the lemma lists.
+
+For the computability of $\varphi \mapsto \varphi^S$ on codes, [prime-factor coding of first-order ring formulas](prime-factor-coding-of-first-order-ring-formulas.md) supplies the sentence coding.
 
 ## Sources
 
