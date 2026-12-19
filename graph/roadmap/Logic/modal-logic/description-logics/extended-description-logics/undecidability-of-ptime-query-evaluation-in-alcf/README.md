@@ -21,7 +21,7 @@ For TBoxes of the description logic ALCF, whose concept inclusions are those of 
 - [The finite rectangle tiling problem](finite-rectangle-tiling-problem.md)
 - [The grid TBox of a finite rectangle tiling problem](grid-tbox-of-a-tiling-problem.md)
 - [Grid ABoxes of a finite rectangle tiling problem](grid-aboxes.md)
-- [Properties of the grid TBox](properties-of-the-grid-tbox.md)
+- [Grid TBox properties](grid-tbox-properties/README.md)
 - [The abstracted grid TBox with a disjunction is coNP-hard and not materializable if the instance admits a tiling, and monadic Datalog≠-rewritable if not](abstracted-grid-tbox-separates-tiling-instances.md)
 - [For ALCF-TBoxes, PTime and coNP-hard CQ evaluation and rewritability into monadic or general Datalog with inequalities are undecidable unless PTime = NP](ptime-query-evaluation-for-alcf-is-undecidable.md)
 
