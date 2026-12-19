@@ -1,6 +1,6 @@
 # Morphisms in the category of partial orders and embeddings
 
-Between two partially ordered objects in the embedding category, a morphism contains an injective function which preserves and reflects weak comparison.
+For two objects of the embedding category, a morphism contains an injective function between their carriers. Two source elements compare weakly exactly when their images do.
 
 ## Sources
 
