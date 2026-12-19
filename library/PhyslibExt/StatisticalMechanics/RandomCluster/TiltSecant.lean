@@ -131,11 +131,6 @@ lemma secant_b_le_a_of_eventualTiltBound {q lam a b : ℝ}
       (hfv (ε / 2) (half_pos hε))
   linarith
 
-/-- Deprecated name for `secant_b_le_a_of_eventualTiltBound`. The bound is an abstract
-hypothesis, not an estimate derived from finite-volume measures. -/
-@[deprecated (since := "2026-11-23")]
-alias secant_b_le_a_of_finiteVolumeData := secant_b_le_a_of_eventualTiltBound
-
 /-!
 
 ## B. The eventual tilt criterion and its consequences
@@ -221,12 +216,6 @@ lemma fk_uniqueness_q2_secant_of_eventualTiltCriterion (d N : ℕ) (eb : Sym2 (b
               = (wiredInfiniteVolume d hp hp1 (by norm_num : (0:ℝ) < 2) : Measure _).real
                   (boxRestrict d N ⁻¹' (boxEdgeOpenEvent d N eb)) :=
   fk_uniqueness_off_countable_q2_full d N eb (hsecant_discharged d N eb hdata)
-
-/-- Deprecated name for `fk_uniqueness_q2_secant_of_eventualTiltCriterion`. This is conditional
-edge-marginal uniqueness under the abstract criterion, not a finite-volume derivation. -/
-@[deprecated (since := "2026-11-23")]
-alias fk_uniqueness_q2_secant_from_finiteVolumeData :=
-  fk_uniqueness_q2_secant_of_eventualTiltCriterion
 
 end FK
 
