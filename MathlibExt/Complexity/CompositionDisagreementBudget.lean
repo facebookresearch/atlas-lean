@@ -20,11 +20,15 @@ namespace MathlibExt.Probability
 open Finset
 
 /-- **The disagreement bound for composed labels is sharp for arbitrary finite couplings.**
-Under any finite joint law for two Boolean feature vectors, the probability their output
-labels differ is at most the sum of their coordinate mismatch probabilities. Equality holds
-precisely when every positive-mass sample with a mismatch has exactly one and has different
-outputs. Any prescribed list of nonnegative mismatch probabilities summing to at most one
-is attainable with equality under a suitable joint law and Boolean output rule.
+Let $w$ be a nonnegative weight on a finite sample space, and let each sample $z$ carry two
+Boolean feature vectors $X_z, Y_z$ indexed by a finite set, combined by a Boolean output rule
+$g$. Write $p_i$ for the total weight of the samples where coordinate $i$ differs, and $q$ for
+the total weight of the samples where $g(X_z) \ne g(Y_z)$. Then $q \le \sum_i p_i$, and
+equality holds precisely when every sample of positive weight with a mismatch has exactly one
+mismatched coordinate and different outputs. When the weights sum to one, these masses are
+probabilities. Separately, for any nonnegative numbers $\varepsilon_i$ with sum at most one,
+there are weights summing to one, feature vectors and an output rule for which coordinate $i$
+differs with mass exactly $\varepsilon_i$ and the outputs differ with mass $\sum_i \varepsilon_i$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.44, p. 64, which asks for a sum bound on the noise
