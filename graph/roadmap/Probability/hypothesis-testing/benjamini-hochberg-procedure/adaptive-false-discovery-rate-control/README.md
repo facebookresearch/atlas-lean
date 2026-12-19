@@ -7,7 +7,7 @@
 - [Storey’s estimator is nonnegative](storey-pi0-plus1-nonneg.md)
 - [Storey’s estimator ignores small p-values](storey-pi0-plus1-update-zero.md)
 - [Closed form of the Storey–Benjamini–Hochberg thresholds](storey-threshold-eq.md)
-- [Storey–Benjamini–Hochberg thresholds are at most λ](storey-threshold-le.md)
+- [Minimum is at most its left argument](storey-threshold-le.md)
 - [Storey–Benjamini–Hochberg thresholds are nonnegative](storey-threshold-nonneg.md)
 - [Storey–Benjamini–Hochberg thresholds are nondecreasing](storey-threshold-mono.md)
 - [Storey–Benjamini–Hochberg thresholds ignore small p-values](storey-threshold-update-zero.md)

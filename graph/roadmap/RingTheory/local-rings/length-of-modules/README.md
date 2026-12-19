@@ -19,8 +19,10 @@ For additivity along exact maps, see [Length eq range add range of exact](../../
 ## Further length and colength results
 
 - [Module length identities from exact linear maps](module-length-identities-from-exact-linear-maps/README.md)
+- [Local criteria for indecomposable module length](local-criteria-for-indecomposable-module-length/README.md)
 - [Quotient lengths and submodules of finite colength](quotient-lengths-and-submodules-of-finite-coleng/README.md)
 - [Actual finite colength inside a common fraction field](actual-finite-colength-inside-a-common-fraction/README.md)
+- [Order of vanishing from the length of a principal quotient](order-from-principal-quotient-length/README.md)
 - [Principal quotient lengths in finite fraction submodules](principal-quotient-lengths-in-finite-fraction-su/README.md)
 - [Algebraic Constant](length-quotient-span-num-eq-den-of-integ.md)
 - [Double Quotient](length-quotient-span-quotient-span-comm.md)

@@ -18,7 +18,7 @@
 - [Archimedean part of a principal divisor](principal-arch.md)
 - [Principal Arakelov divisor](principal-divisor.md)
 - [Infinite component of a principal divisor](coe-principal-divisor-snd.md)
-- [Finite component of a principal divisor](coe-principal-divisor-fst.md)
+- [Underlying fractional ideal of a principal fractional ideal](coe-principal-divisor-fst.md)
 - [Principal divisor homomorphism](principal-hom.md)
 - [Subgroup of principal Arakelov divisors](principal-subgroup.md)
 - [Degree-zero Arakelov divisors](degree-zero.md)

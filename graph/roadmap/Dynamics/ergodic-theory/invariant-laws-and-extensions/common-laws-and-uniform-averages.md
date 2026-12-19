@@ -14,14 +14,14 @@ For rotations there is a separate uniqueness argument. Let $G$ be a compact Haus
 
 ## Depends on
 
-- [Averages of a bounded observable](../birkhoff-ergodic-theorem/norm-birkhoff-average-le-of-bounded.md)
+- [Averages of a bounded observable](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/norm-birkhoff-average-le-of-bounded.md)
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md)
 
 ## Proof depends on
 
 - [Existence of an invariant law for one map](../krylov-bogolyubov.md)
 - [Weak compactness from tightness on a Polish space](../../../Probability/convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
-- [Invariance of the integral of an orbit average](../birkhoff-ergodic-theorem/integral-birkhoff-average-of-measure-pre.md)
+- [Invariance of the integral of an orbit average](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/integral-birkhoff-average-of-measure-pre.md)
 - [Uniqueness of regular Haar measure up to scale](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md)
 - [Uniform density of a separating character algebra](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 
