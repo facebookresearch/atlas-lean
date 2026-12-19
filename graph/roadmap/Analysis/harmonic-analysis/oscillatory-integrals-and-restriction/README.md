@@ -23,6 +23,10 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
 - [Uniform matrix comparison for perturbed Gaussian mixtures](perturbed-gaussian-matrix-absorption.md)
 - [Time-zero Gaussian envelope for perturbed mixtures](perturbed-gaussian-time-zero-envelope.md)
+- [Thickened-surface formulation of multilinear restriction](thickened-surface-multilinear-restriction.md)
+- [Finite-measure formulation of multilinear Kakeya](finite-measure-multilinear-kakeya.md)
+- [Small-ball averaging of multilinear restriction](small-ball-averaging-multilinear-restriction.md)
+- [Local Fourier energy bound for a single restriction cap](restriction-cap-local-fourier-energy.md)
 
 ## Sources
 
