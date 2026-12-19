@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/RelativeCellComplex/MonoLift.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "8e77d31eef7cb80bd4e47b3076d9b251a7a6fc7d4ef597227cbc27e9a8d9b920", "rationale": "Extract the original cell-by-cell lift of the endpoint through a mono into a model-independent module. The original root, cell maps, successor pushouts, and limit cocones are retained."}
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CofibrantlyGenerated/Colimits.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "66965256fa570970a9ff9a5fcc3cda6799175221da41ecb756028f30092f5056", "rationale": "Reuse the pinned working-size colimit construction and make the exact selected coproduct/coequalizer cocones functorial on original diagram maps. The new map and its cocone-leg formula avoid changing to a default colimit choice in downstream cellular-history comparisons."}
+  ]
+}

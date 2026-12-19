@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/AlgebraicTopology/ModelCategory/CellularSource.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "e0762d0c98a3466e3dc63deccb00edc3698b1de52008965a7ab8c0e16d1ff0f4", "rationale": "Keep the original generating-family compactness and effective-cofibration fields and make the regular-mono and pushout-equalizer API specialize the same shared effective-cofibration construction as the subcomplex API."}
+  ]
+}
