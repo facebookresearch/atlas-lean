@@ -25,27 +25,28 @@ private theorem amplitudes {n : ℕ} (z : Fin n → ℝ) (sep : Function.Injecti
   exact Matrix.mulVec_injective_of_isUnit
     ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr det)) (funext eq)
 
-/-- **A single late agreement audit separates return-gap catalogues of unknown size.**
-With probability $s$ a process refreshes to an independent stationary label, otherwise
-it holds the old one. A delayed return survey keeps only tracks whose first step left
-the initial label. Its further survival across $k$ steps is $R_k$ below. A rate class
-has pole $z_i=sp_i$, multiplicity $m_i$, and stationary mass $m_i p_i$. Take a common
-distinct pole roster for the competing fits; unused classes can be given multiplicity
-zero. $K=1-\sum_i m_i p_i^2$ and $L$ is the unconditional disagreement probability at
-one independently chosen positive lag $h$. Agreement of $R_k$ on the first $n$ bins
-and of this single $L$ identifies the total number of labels without supplying it
-in advance. No separate inverse with known roster size is claimed. Dropping $L$ can hide
-an unbounded catalogue enlargement
-*with heterogeneous masses*: a two-name population and another with $3(n+2)$ names
-have exactly the same conditional gap law at every depth. Both have two distinct poles.
-The larger roster refreshes half the time, the smaller one strictly less. The last
-construction lists the class masses as per-name probabilities; the two equal unscaled
-class departure weights give the same half-and-half conditional mixture in each fit.
+/-- **A single late agreement reading separates return-gap catalogues of unknown size.**
+For a refresh probability $s$, poles $z_i$ and multiplicities $m_i$, write $p_i=z_i/s$,
+$K=\sum_i m_ip_i(1-p_i)$, $R_k=\sum_i(1-z_i)^k\,m_ip_i(1-p_i)/K$ for each $k$, and
+$L=K\,(1-(1-s)^h)$ at a lag $h$.
+
+Identification: let $z_0,\dots,z_{n-1}$ be $n$ distinct poles, a roster shared by two fits
+with refresh probabilities $s,S\in(0,1]$ and nonnegative real multiplicities $m_i$ and
+$M_i$. Suppose $0<z_i<s$ and $z_i<S$ for every $i$, and that both fits are normalised:
+$\sum_i m_iz_i/s=1$ and $\sum_i M_iz_i/S=1$. If, for some integer $h>0$, the two fits
+have the same $R_k$ for every $k<n$ and the same $L$ at lag $h$, then
+$\sum_i m_i=\sum_i M_i$.
+
+Alias: for every natural number $N$, put $b=N+2$ and $a=2b$. There are reals $r>1$,
+$z>0$ and $s\in(0,1/2)$ with $rz<s$ such that, on the two poles $z$ and $rz$, the fit
+with multiplicities $1,1$ and refresh probability $s$ and the fit with multiplicities
+$a,b$ and refresh probability $1/2$ are both normalised, and within each fit the two
+classes have the same departure weight $m_ip_i(1-p_i)$. The second fit has total
+multiplicity $a+b=3(N+2)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent refresh decisions and
-independent replacement draws. The one-lag calibration and unbounded heterogeneous catalogue
-alias are proved here. -/
+May 2021 arXiv edition, Definition 8.26, p. 214 (not read; unverified), for independent
+keep-or-redraw steps. The identification and the alias are proved here. -/
 theorem late_agreement_unknown_catalogue :
     let prob := fun (z s : ℝ) => z/s
     let amp := fun (z s m : ℝ) => m*prob z s*(1-prob z s)
