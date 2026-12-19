@@ -30,7 +30,8 @@ $v$ by time $t$ are unchanged (Lemma 8).
 
 ## Proof depends on
 
-- [Spanning-forest formula for inverses of Laplacian submatrices](spanning-forest-formula-for-inverses-of-laplacian-submatrices.md)
+- [All-Minors Matrix-Tree theorem](all-minors-matrix-tree-theorem.md)
+- [Laplacian submatrix inverse via spanning forests](laplacian-submatrix-inverse-via-spanning-forests.md)
 
 ## Expansion
 
