@@ -119,9 +119,12 @@ private theorem decomp (n : ℕ) (w f : ℕ → ℝ) :
   simpa only [mul_add,mul_sum,mul_assoc] using e
 
 /-- **A fair walk with a separate holding probability at each interior site.**
-The interval has endpoints zero and $n+1$, both absorbing. At site $i+1$, for $i < n$,
-move one place in each direction with probability $r_i$ and otherwise stay. The output
-is the next expected payoff. Values beyond the interval have no effect on its walk.
+For real numbers $r_i$ and a payoff $f$ on the sites $0,1,2,\dots$, the output at site $0$
+and at every site from $n+1$ on is the payoff there; at site $i+1$, for $i < n$, it is
+$r_i f(i)+(1-2r_i)f(i+1)+r_i f(i+2)$. When $0\le r_i\le 1/2$ for every $i<n$, this is the
+expected payoff after one step of the walk on the sites $0$ through $n+1$, with absorbing
+endpoints, that at site $i+1$ moves one place in each direction with probability $r_i$ and
+otherwise stays.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan uses transition operators to describe
@@ -142,15 +145,17 @@ private theorem curvature (i j : ℕ) : bend (strike (i+1)) j = if i=j then 1 el
   dsimp only [bend]; split_ifs at * <;> first | omega | linarith only [a,b]
 
 /-- **One stopped marginal fixes the feasible clock means and every occupied-site move rate.**
-Start a fair nearest-neighbor walk on an integer interval with a specified law. Stop at
-an independent geometric time of positive mean $t$, counting zero moves as possible.
+Start a fair nearest-neighbor walk on an integer interval with absorbing endpoints, with a
+specified law. Stop at an independent geometric time of positive mean $t$, counting zero
+moves as possible.
 Only the final marginal is supplied, not an endpoint table for each possible start.
 Assume both supplied laws have equal means. At each interior strike compare their mean
 positive excess above the strike, target minus initial. A fit exists exactly when each
 gap is nonnegative and twice that gap is at most $t$ times the target mass at that site.
-Every fit spends exactly the gap there: the product of the clock mean, target site mass
-and one-direction move probability equals the gap. Thus an empty target site must have
-zero gap but needs no division by its mass. Fit means convergence for every payoff as
+Move probabilities in $[0, 1/2]$ give a fit exactly when, at every interior site, the
+product of the clock mean, the target site mass and the one-direction move probability
+equals the gap there. Thus at an empty target site a fit needs zero gap, and leaves the
+move probability there free in $[0, 1/2]$. Fit means convergence for every payoff as
 the cap on the observation time grows, not merely a solution of formal balance equations.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
