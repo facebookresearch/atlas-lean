@@ -66,8 +66,16 @@ variable (H : C ⥤ E) [H.Additive]
 
 /-- A natural coefficient isomorphism identifies the composite comparison with its target.
 
-For \(e:FG\simeq H\), the equation compares the actual component
-\(e_{Z_i(K)}\) with the cycle map of the prolongation isomorphism. -/
+Let \(C,D,E\) be abelian, \(F:C\to D\), \(G:D\to E\), and
+\(H:C\to E\) additive, \(K\) a complex of shape \(c\), and
+\(e:G\circ F\simeq H\). Write \(\kappa_{T,L,i}:TZ_i(L)\to Z_i(TL)\)
+for the kernel comparison, and \(\alpha_K:G(FK)\simeq HK\) for the
+prolongation isomorphism induced by \(e\). The two composites are
+\[
+e_{Z_i(K)};\kappa_{H,K,i}
+ =G(\kappa_{F,K,i});\kappa_{G,FK,i};Z_i(\alpha_K.\mathrm{hom}).
+\]
+Both maps have source \(G(FZ_i(K))\) and target \(Z_i(HK)\). -/
 @[reassoc]
 theorem cycleCoefficientComparison_comp_iso (e : F ⋙ G ≅ H) :
     e.hom.app (K.cycles i) ≫ cycleCoefficientComparison H K i =

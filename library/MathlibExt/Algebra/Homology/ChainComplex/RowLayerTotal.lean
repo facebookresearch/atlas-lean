@@ -130,7 +130,7 @@ lemma rowLayerProjection_comp_inclusion (p : ℤ) :
     have hu : u = p := by change u + (k : ℤ) = p + k at huv; omega
     subst u
     simp only [rowLayerInclusion, rowLayerProjection, Category.assoc,
-      HomologicalComplex₂.ι_totalDesc, dif_pos rfl, eqToHom_refl,
+      HomologicalComplex₂.ι_totalDesc_assoc, dif_pos rfl, eqToHom_refl,
       Category.id_comp, Category.comp_id, Iso.hom_inv_id_assoc]
   · exact (rowLayerBicomplex_point_isZero Q k u v hv).eq_of_src _ _
 

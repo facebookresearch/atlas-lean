@@ -77,7 +77,17 @@ theorem rowLayerCycleClass_descHomology (p : ℤ) {X : C}
 
 /-- The descent is uniquely characterized by its action on original row-cycle classes.
 
-If \(e_Qb=a\), then \(b=\operatorname{desc}(a)\). -/
+Let \(C\) be abelian and
+\(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\).
+For \(k\in\mathbb N\), \(p\in\mathbb Z\), and \(X\in C\), assume
+\(L_kQ\) has its total. Let
+\(a:Z_p(Q_k)\to X\) annihilate the incoming boundary map
+\(\partial:(Q_k)_{p+1}\to Z_p(Q_k)\), obtained from the row short
+complex through its cycle chart: \(\partial;a=0\). Write
+\(e_Q=c_{k,p};\pi:Z_p(Q_k)\to H_{p+k}(\operatorname{Tot}L_kQ)\)
+for the inclusion-induced cycle map followed by homology projection.
+Every \(b:H_{p+k}(\operatorname{Tot}L_kQ)\to X\) with \(e_Q;b=a\)
+equals the constructed descent \(\operatorname{desc}(a)\). -/
 theorem rowLayerDescHomology_unique (p : ℤ) {X : C}
     (a : (Q.X k).cycles p ⟶ X) (ha : RowCycleBoundaryVanishes Q k p a)
     (b : ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homology (p + k) ⟶ X)
