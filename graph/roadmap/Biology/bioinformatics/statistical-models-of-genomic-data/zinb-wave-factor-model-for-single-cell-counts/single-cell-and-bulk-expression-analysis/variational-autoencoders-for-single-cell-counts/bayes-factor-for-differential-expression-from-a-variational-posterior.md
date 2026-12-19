@@ -1,6 +1,6 @@
 # Bayes factor for differential expression from a variational posterior
 
-Let $\rho^g(z, s) = f_w^g(z, s)$ be the normalized expression frequency of gene $g$ predicted by the fitted [scVI generative model](zero-inflated-negative-binomial-likelihood-of-the-scvi-generative-model.md) for latent state $z$ and batch $s$, and let $p(s)$ be the relative abundance of batch $s$. For two cells $a, b$ with observed counts $x_a, x_b$, let $S$ be a batch drawn from $p$ independently of the latent states, and define the mutually exclusive hypotheses
+Let $\rho^g(z, s) = f_w^g(z, s)$ be the normalized expression frequency of gene $g$ predicted by the fitted [scVI generative model](joint-law-of-the-scvi-hierarchy-for-one-cell.md) for latent state $z$ and batch $s$, and let $p(s)$ be the relative abundance of batch $s$. For two cells $a, b$ with observed counts $x_a, x_b$, let $S$ be a batch drawn from $p$ independently of the latent states, and define the mutually exclusive hypotheses
 
 $$H_1^g : \rho^g(z_a, S) > \rho^g(z_b, S), \qquad H_2^g : \rho^g(z_a, S) \le \rho^g(z_b, S),$$
 
@@ -18,7 +18,7 @@ with equality for the variational law, and the low-dimensional integrals are est
 
 ## Depends on
 
-- [Zero-inflated negative binomial likelihood of the scVI generative model](zero-inflated-negative-binomial-likelihood-of-the-scvi-generative-model.md)
+- [Joint law of the scVI hierarchy for one cell](joint-law-of-the-scvi-hierarchy-for-one-cell.md)
 
 ## Remarks
 
