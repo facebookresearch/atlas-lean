@@ -86,11 +86,19 @@ private lemma avoid_prob {n m : ℕ} (hm : 0 < m) (i : Fin n) :
   simpa only [v,one_div,div_eq_mul_inv,one_mul,inv_pow] using lhs
 
 /-- **The mean MAP success of a uniform random binning is an exact geometric rank sum.**
-Rank the symbols of a finite nonempty source in nonincreasing mass order, starting at zero.
-Assign each symbol independently to a uniform bin among $m>0$ bins. Decode to the first
-rank in the received bin, breaking equal-mass ties by rank. The conditional success of rank
-$i$, averaged over binnings, is $(1-1/m)^i$. Thus the mean success probability of this MAP
-decoder is obtained by weighting those powers by the corresponding source masses.
+Let $n>0$ and $m>0$, and let $p_0\ge p_1\ge\dots\ge p_{n-1}$ be real weights on the
+ranks $0,\dots,n-1$, nonincreasing in the rank and otherwise arbitrary. A binning assigns a
+bin among $m$ bins to every rank; all $m^n$ binnings are averaged with equal weight. There is
+a decoder, a function of the binning and the received bin, with three properties. For every
+binning and every rank $i$, given the bin of $i$ it returns a rank in that bin whose weight
+is at least $p_i$. For a fixed input rank $i$, the fraction of binnings in which it returns
+$i$ is $(1-1/m)^i$; this holds for every rank, whatever its weight. Averaged over binnings,
+the sum of the weights $p_i$ of the correctly decoded ranks equals the weighted average
+$\sum_i p_i(1-1/m)^i$.
+
+When the weights are nonnegative and sum to one, and the source symbol is drawn from them
+independently of a uniformly random binning, such a decoder is a MAP decoder and this
+weighted average is its success probability.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §11.1, proof of Theorem 11.5, pp. 215–216, identifies the MAP decoder
