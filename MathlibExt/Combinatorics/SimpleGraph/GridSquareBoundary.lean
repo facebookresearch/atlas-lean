@@ -90,12 +90,12 @@ private theorem boundary {k r : ℕ} (hk : 0 < k) :
 
 /-- **An interior square has exactly four outside neighbours per unit of side length.**
 For $k>0$ a square of side $k$ in this finite grid has $k^2$ vertices and exactly $4k$ distinct
-external neighbours. Each of the four strips contains $k$ vertices; none contains a diagonal
-corner. The result requires a surrounding layer, not periodic boundary conditions.
+external neighbours. Here the grid is the box product of two paths on $k+r+2$ vertices (no
+wraparound) and the square is `square k r`.
 
 Source: Arora and Barak, 8 January 2007 draft, §7.5, Figure 7.1, p. 125,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source gives a linear boundary bound;
-the exact count uses the stated path-product convention. -/
+the exact count $4k$ is derived here for the stated path-product convention. -/
 theorem square_counts (k r : ℕ) (hk : 0 < k) :
     (square k r).card = k ^ 2 ∧
     (((pathGraph (k + r + 2)) □ (pathGraph (k + r + 2))).externalNeighborSet
@@ -115,8 +115,7 @@ theorem square_counts (k r : ℕ) (hk : 0 < k) :
 
 /-- **No positive uniform vertex-expansion constant works for all square grids.**
 For every real $h>0$ there are arbitrarily large side lengths whose finite path grids fail the
-uniform vertex-expander condition at $h$. The witnessing square occupies at most half the grid;
-its outside-to-inside ratio is $4/k$, which eventually falls strictly below $h$.
+uniform vertex-expander condition at $h$.
 
 Source: Arora and Barak, 8 January 2007 draft, §7.5, Figure 7.1, p. 125,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the grid obstruction, not a claim
