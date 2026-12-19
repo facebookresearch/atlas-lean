@@ -26,3 +26,7 @@ Time-frequency representation and spectral estimation for non-stationary neural 
 - [Heisenberg's uncertainty principle in Fourier form](../../../Analysis/harmonic-analysis/fourier-transform/heisenberg-uncertainty-principle/heisenberg-uncertainty-fourier.md)
 - [Validity of Monte Carlo permutation p-values](../../../Probability/hypothesis-testing/permutation-tests/is-valid-pvalue-monte-carlo-permutation.md)
 - [Generalized phase locking value as the leading singular value of a spike–LFP coupling matrix](../../../Biology/mathematical-neuroscience/spiking-neurons-coding-learning-and-control/neurons-channels-and-neural-coding/multivariate-spike-field-coupling/generalized-phase-locking-value-as-the-leading-singular-value-of-a-spike-lfp-coupling-matrix.md)
+- [Exterior sinc Gram limit for the DPSS prolate matrix](dpss-exterior-sinc-gram-limit.md)
+- [DPSS transition count from a singular-value threshold](dpss-transition-count-from-singular-values.md)
+- [Finite-sample bound for the DPSS transition count](dpss-finite-sample-transition-count.md)
+- [Exponential bounds on the DPSS eigenvalue tails](dpss-eigenvalue-tail-bounds.md)
