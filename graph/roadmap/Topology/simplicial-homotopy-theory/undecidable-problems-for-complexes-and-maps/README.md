@@ -7,3 +7,7 @@ Extendability of maps between finite simplicial complexes, the minimal genus of 
 - [Vanishing of ℓ∞-cohomology is undecidable for finitely presented groups and finite simplicial complexes](vanishing-of-l-infinity-cohomology-undecidable.md)
 - [Extendability of maps into (k−1)-connected targets is undecidable when the source has dimension 2k](extension-problem-for-2k-dimensional-sources-undecidable.md)
 - [Simple connectivity of finite 2-complexes is undecidable](simple-connectivity-of-2-complexes-undecidable.md)
+- [Extension to an even-dimensional sphere realizes symmetric quadratic systems](even-sphere-extension-realizes-symmetric-quadratic-systems.md)
+- [Extension to a wedge of two odd-dimensional spheres realizes skew quadratic systems](odd-sphere-wedge-extension-realizes-skew-quadratic-systems.md)
+- [Independence of equation classes in the fixed-source extension construction](independent-equation-classes-in-fixed-source-extension.md)
+- [A fixed mapping-cylinder pair realizes quadratic systems](fixed-mapping-cylinder-pair-realizes-quadratic-systems.md)
