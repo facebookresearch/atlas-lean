@@ -899,10 +899,12 @@ process of rate `r` independently with probability `p`, independently of the pro
 Poisson process of rate `p r`. The marks `B i` are i.i.d. with `P(B i) = p` and independent of
 `N` as a random path. -/
 theorem IsPoissonProcess.thinning {N : ℝ≥0 → Ω → ℕ} {r p : ℝ≥0} {B : ℕ → Ω → Bool}
-    [IsProbabilityMeasure P] (hN : IsPoissonProcess N r P) (hp : p ≤ 1)
+    (hN : IsPoissonProcess N r P) (hp : p ≤ 1)
     (hBm : ∀ i, Measurable (B i)) (hB : ∀ i, P.real {ω | B i ω = true} = p)
     (hBind : iIndepFun B P) (hNB : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ B i ω) P) :
     IsPoissonProcess (PoissonProcess.thinning N B) (p * r) P := by
+  -- Independence of the marks makes `P` a probability measure.
+  have : IsProbabilityMeasure P := hBind.isProbabilityMeasure
   refine ⟨?_, ?_, ?_, ?_⟩
   · filter_upwards [hN.ae_zero] with ω hω
     simp [PoissonProcess.thinning, hω]
