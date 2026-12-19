@@ -13,6 +13,8 @@ Second variation of energy and the Morse index theorem, Rauch and Toponogov comp
 - [Cheeger–Gromoll splitting theorem](cheeger-gromoll-splitting-theorem.md)
 - [Worked capstone: round 2-sphere curvature, Gauss–Bonnet, and Bonnet–Myers sharpness](round-two-sphere-curvature-diameter-capstone.md)
 - [Hypothesis-removal checks for Bonnet–Myers and Hopf–Rinow](bonnet-myers-hypothesis-removal-counterexamples.md)
+- [Harmonicity of the two Busemann functions of a line](line-busemann-harmonicity.md)
+- [Parallel unit gradient of a line Busemann function](line-busemann-parallel-unit-gradient.md)
 
 ## Sources
 
