@@ -11,3 +11,5 @@
 - [Generalized universal composability (GUC) with global setup](generalized-uc-global-setup.md)
 - [Universal composition with global setup (GUC composition theorem)](guc-composition-theorem.md)
 - [UC-secure bit commitment in the CRS hybrid model](uc-commitment-in-crs-hybrid-model.md)
+- [Modular sequential composition of secure protocols](modular-sequential-composition-theorem.md)
+- [Universally composable two-party and multiparty computation](uc-secure-computation-in-crs-model.md)

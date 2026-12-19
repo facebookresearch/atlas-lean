@@ -13,3 +13,5 @@
 - [Fully homomorphic encryption from a circular-secure bootstrappable scheme](fhe-from-circular-security.md)
 - [Bootstrapping gives leveled fully homomorphic encryption](leveled-fhe-from-bootstrapping.md)
 - [Integer smudging lemma for FHE circuit privacy](smudging-lemma-fhe-circuit-privacy.md)
+- [Fully homomorphic encryption over the integers](fully-homomorphic-encryption-over-integers.md)
+- [Homomorphic encryption: from private-key to public-key](homomorphic-private-key-to-public-key.md)

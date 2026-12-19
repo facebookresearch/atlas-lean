@@ -11,3 +11,7 @@
 - [GPV preimage-sampleable lattice trapdoor functions](gpv-preimage-sampleable-trapdoor-function.md)
 - [Preimage distribution and min-entropy of SamplePre](gpv-samplepre-distribution.md)
 - [Strong unforgeability of GPV hash-and-sign lattice signatures](gpv-hash-and-sign-signatures.md)
+- [Lattice-based identity-based encryption from preimage sampling](gpv-lattice-identity-based-encryption.md)
+- [Agrawal–Boneh–Boyen lattice IBE in the standard model](agrawal-boneh-boyen-lattice-ibe.md)
+- [Bonsai trees: lattice basis delegation](bonsai-trees-lattice-basis-delegation.md)
+- [Attribute-based encryption for all circuits from LWE](attribute-based-encryption-for-circuits-lwe.md)

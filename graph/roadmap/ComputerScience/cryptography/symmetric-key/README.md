@@ -25,3 +25,4 @@ Perfect secrecy of the one-time pad over a finite group, and pseudorandom functi
 - [Pseudorandom Generator Attacks and Transformations](pseudorandom-generator-attacks-and-transformations/README.md)
 - [Symmetric Encryption Security Notions and Separations](symmetric-encryption-security-notions/README.md)
 - [Neural differential cryptanalysis](neural-differential-cryptanalysis/README.md)
+- [One-way functions and black-box separations](one-way-functions-and-black-box-separations/README.md)

@@ -8,3 +8,4 @@ Refined privacy definitions and their accounting (trade-off functions and Gaussi
 - [Trade-off Functions and Gaussian Differential Privacy](trade-off-functions-and-gaussian-differential-privacy/README.md)
 - [Zero-Concentrated Differential Privacy](zero-concentrated-differential-privacy/README.md)
 - [Generalization in expectation of differentially private selection](differentially-private-selection-general.md)
+- [Optimal mechanisms and private query release](optimal-mechanisms-and-private-query-release/README.md)

@@ -10,3 +10,4 @@
 - [Privacy and utility of noisy projected gradient descent](noisy-projected-gradient-descent.md)
 - [Optimal private stochastic convex optimization in linear time](dp-sco-linear-time.md)
 - [Moments accountant privacy bound for DP-SGD](dp-sgd-moments-accountant.md)
+- [Differentially private empirical risk minimization by objective perturbation](objective-perturbation-private-erm.md)

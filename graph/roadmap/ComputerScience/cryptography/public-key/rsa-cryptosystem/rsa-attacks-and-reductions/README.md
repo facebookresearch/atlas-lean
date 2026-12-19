@@ -15,3 +15,5 @@
 - [Accumulator in a group of unknown order](accumulator-group-of-unknown-order.md)
 - [Paillier encryption is IND-CPA under DCR, additively homomorphic, and not CCA secure](paillier-security-and-homomorphism.md)
 - [Security of the accumulator under strong RSA](accumulator-security-under-strong-rsa.md)
+- [Goldwasser–Micali–Rivest signatures secure against adaptive chosen-message attack](gmr-signatures-adaptive-chosen-message.md)
+- [All RSA and discrete-logarithm bits are hard-core](all-rsa-and-discrete-log-bits-are-hard-core.md)

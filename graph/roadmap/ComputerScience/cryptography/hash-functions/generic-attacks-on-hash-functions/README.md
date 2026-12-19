@@ -17,3 +17,5 @@
 - [The birthday collision-finder experiment](birthday-collision-game.md)
 - [The birthday collision finder](birthday-collision-finder.md)
 - [Joux multicollisions for iterated hash functions](joux-multicollisions.md)
+- [Fiat–Naor time–space trade-offs for inverting any function](fiat-naor-function-inversion-tradeoff.md)
+- [Kelsey–Schneier second preimages for long Merkle–Damgård messages](expandable-message-second-preimages.md)

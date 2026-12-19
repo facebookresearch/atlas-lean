@@ -16,3 +16,6 @@
 - [Ajtai–Micciancio–Regev worst-case to average-case reduction for SIS](ajtai-micciancio-regev-sis-reduction.md)
 - [Collision resistance of Ajtai's hash family from worst-case SIVP](ajtai-collision-resistant-hash-from-worst-case.md)
 - [Worst-case to average-case reduction for Module-SIS](module-sis-worst-case-reduction.md)
+- [Hardness of SIS and LWE with small parameters](sis-hardness-with-small-modulus.md)
+- [Learning with rounding and lattice-based pseudorandom functions](learning-with-rounding-hardness.md)
+- [Pseudorandomness of Ring-LWE for any ring and modulus](ring-lwe-pseudorandom-any-ring-and-modulus.md)
