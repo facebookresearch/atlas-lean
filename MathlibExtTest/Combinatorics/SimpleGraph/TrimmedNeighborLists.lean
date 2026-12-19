@@ -57,4 +57,14 @@ theorem parallel : let f := fun (x : Bool) (d : Fin 3) ↦ if d = 2 then some x 
 example : profile (fun (_ : Bool) (_ : Unit) ↦ false) (fun _ ↦ 0) 3 = ⊤ := by
   simpa using attainment (fun (_ : Bool) (_ : Unit) ↦ false) (fun _ ↦ 0) 3
 
+-- At `K = 0` both sides of `full` are false (here with `b = 0`): the empty target meets no row,
+-- and the empty row set has no neighbor. The source's strict threshold is vacuous there.
+example : ¬ ∀ T : Finset Bool, T.card ≤ 0 →
+    (listed (fun (_ : Bool) (_ : Unit) ↦ false) (fun _ ↦ Fintype.card Unit) T).card < 0 :=
+  fun h ↦ Nat.not_lt_zero _ (h ∅ (by simp))
+
+example : ¬ ∀ S : Finset Bool, S.card = 0 →
+    0 < (reached (fun (_ : Bool) (_ : Unit) ↦ false) S (fun _ ↦ univ)).card := by
+  intro h; simpa [reached] using h ∅ rfl
+
 end TrimmedNeighborListsTest

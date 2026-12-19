@@ -22,9 +22,12 @@ import Mathlib.Tactic.Linarith
 # Partial lists and independently trimmed rows
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3, Definition 5.32 and Proposition 5.33, pp. 154–155. Vadhan’s full-containment formulation is
-recovered when every label is retained. The partial and heterogeneous quota statements, exact
-budget profile, and loss under trimming are proved here for targets in the neighbor codomain.
+§5.3, Definition 5.32 and Proposition 5.33, pp. 154–155. When every label is retained, `full`
+gives the full-containment criterion with a closed budget $b$; Vadhan’s strict threshold
+$|T| < AK$ is recovered with $b = \lceil AK \rceil - 1$ only when $AK > 0$. At $K = 0$ the source
+condition holds vacuously, while both sides of `full` are false for every budget. The partial and
+heterogeneous quota statements, exact budget profile, and loss under trimming are proved here for
+targets in the neighbor codomain.
 -/
 
 set_option linter.style.whitespace true
@@ -133,9 +136,8 @@ def worst [Fintype X] [Fintype D] [Fintype Y] [DecidableEq Y] (f : X → D → Y
     (b : ℕ) : ℕ := (univ.filter (fun T : Finset Y ↦ T.card ≤ b)).sup fun T ↦ (listed f r T).card
 
 /-- **Exact inverse threshold of the two profiles.**
-For finite row, label and right vertex sets, a target of budget $b$ can list at least $K$ rows
-precisely when the minimum trimmed union on $K$ rows is at most $b$. The maximum list is
-attained, including at $b=0$. No feasibility or positivity conventions are left implicit.
+For finite row, label and right vertex sets, quotas $r$ and naturals $K, b$, $K \le$
+`worst f r b` if and only if `profile f r K` $\le b$ in `WithTop ℕ`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, proof of Proposition 5.33, p. 155; the full-list witness is extended here to an exact
@@ -164,7 +166,11 @@ theorem inverse_profile [Fintype X] [Fintype D] [Fintype Y] [DecidableEq X]
 
 /-- **The untrimmed case.** At quota $|D|$ each selected row must retain every label. Thus the
 partial-list criterion specializes to the ordinary neighborhood expansion criterion on exactly
-$K$ rows. Using $b$ as a closed budget replaces “size below $AK$” by its integer threshold.
+$K$ rows: every target of size at most $b$ meets fewer than $K$ rows in all their labels if and
+only if every set of exactly $K$ rows has more than $b$ distinct neighbors. With $b$ a closed
+budget, this recovers the source's strict threshold “size below $AK$” through
+$b = \lceil AK \rceil - 1$ only when $AK > 0$; at $K = 0$ both sides are false for every $b$,
+whereas the source condition holds vacuously.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.3, Proposition 5.33, pp. 154–155; targets lie in $[M]$ as in the proof, rather than
