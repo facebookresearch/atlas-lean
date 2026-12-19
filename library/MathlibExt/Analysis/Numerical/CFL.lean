@@ -20,7 +20,10 @@ If `r < |a| * ratio`, at each fixed positive observation time the reachable phys
 interval stays a positive distance from the foot of the exact characteristic. Thus two
 smooth initial profiles can give identical numerical values but different exact values
 at the origin. The same argument applies to aligned periodic lifts at sufficiently
-short observation times.
+short observation times. At a general point `(x, t)` with `t > 0`, adding to any initial profile
+a smooth bump that is zero outside a closed interval disjoint from the numerical interval
+`[x - r * t / ratio, x + r * t / ratio]` leaves the computed value at each nearest grid point of
+every fine enough grid unchanged.
 
 ## References
 
@@ -258,5 +261,196 @@ public theorem exists_periodic_nonconvergent_advection (r cells : ℕ) {a ratio 
     (all (fun _ => 0) contDiff_const (fun _ => rfl) (fun _ _ => rfl))
   rw [hfc] at he
   exact one_ne_zero he
+
+/-- A grid point `(j * dx, n * (ratio * dx))` nearest to `(x, t)` lies within half a cell of
+`x` in space, and at most half a time step after `t`. -/
+private theorem half_cell_of_nearest {ratio dx x t : ℝ} (hRatio : 0 < ratio) (hdx : 0 < dx)
+    (hTime : 0 < t) {j : ℤ} {n : ℕ}
+    (nearest : ∀ (j' : ℤ) (n' : ℕ), ((j : ℝ) * dx - x) ^ 2 + ((n : ℝ) * (ratio * dx) - t) ^ 2 ≤
+      ((j' : ℝ) * dx - x) ^ 2 + ((n' : ℝ) * (ratio * dx) - t) ^ 2) :
+    |(j : ℝ) * dx - x| ≤ dx / 2 ∧ (n : ℝ) * (ratio * dx) ≤ t + ratio * dx / 2 := by
+  have hh : 0 < ratio * dx := mul_pos hRatio hdx
+  have hup := nearest (j + 1) n
+  have hdown := nearest (j - 1) n
+  push_cast at hup hdown
+  refine ⟨abs_le.mpr ⟨by nlinarith, by nlinarith⟩, ?_⟩
+  rcases n with _ | m
+  · simp only [Nat.cast_zero, zero_mul]
+    linarith
+  · have hprev := nearest j m
+    push_cast at hprev ⊢
+    nlinarith
+
+/-- **Invisible bumps at the nearest grid point when the CFL bound fails.** Let `a` be the
+advection speed, `ratio > 0` the fixed ratio `Δt / Δx` of time step to grid spacing, `r` the
+stencil radius with `r < |a| * ratio`, that is `|a| * Δt / Δx > r`, and `(x, t)` a point with
+`t > 0`. For each real `dx` and each step `m` (only `dx > 0` is used), let `step dx m` map real
+sequences `(u k)` indexed by `k : ℤ` to real sequences, with stencil radius `r`: its entry at
+index `j` depends only on the entries `u (j + k)` with `|k| ≤ r`. The maps need not be linear,
+and they may depend on `dx` and on `m`. On the grid with spacing `dx` and time step
+`ratio * dx`, the computed value at index `j` after `n` steps from an initial profile `f` applies
+`step dx 0, …, step dx (n - 1)` in this order to the pointwise samples `f (k * dx)` and takes
+the entry at index `j`. The grid point `(j * dx, n * (ratio * dx))`, with `j : ℤ` and `n : ℕ`,
+is nearest to `(x, t)` when its squared Euclidean distance to `(x, t)` is at most that of every
+grid point `(j' * dx, n' * (ratio * dx))` with `j' : ℤ` and `n' : ℕ`. Let `q₀` be infinitely
+differentiable. Then:
+
+1. some infinitely differentiable `φ` is zero outside a closed interval `[α, β]` disjoint from
+   `[x - r * t / ratio, x + r * t / ratio]` and satisfies `φ (x - a * t) ≠ 0`;
+2. the function `(y, s) ↦ q₀ (y - a * s)` satisfies `q_s + a * q_y = 0` at every point of `ℝ²`,
+   with the derivatives taken along lines;
+3. for every infinitely differentiable `φ` that is zero outside a closed interval `[α, β]`
+   disjoint from `[x - r * t / ratio, x + r * t / ratio]` and satisfies `φ (x - a * t) ≠ 0`:
+   - there is `δ > 0` such that for every `dx` with `0 < dx < δ`, at every grid point nearest
+     to `(x, t)`, the computed values from `q₀` and from `q₀ + φ` are equal;
+   - the function `(y, s) ↦ q₀ (y - a * s) + φ (y - a * s)` satisfies `q_s + a * q_y = 0` at
+     every point of `ℝ²`, with the derivatives taken along lines;
+   - for every sequence of grid spacings `dx k > 0` tending to `0` and every choice of grid
+     points `(j k * dx k, n k * (ratio * dx k))` nearest to `(x, t)`, the computed values from
+     `q₀` and from `q₀ + φ` do not both converge to the exact values `q₀ (x - a * t)` and
+     `q₀ (x - a * t) + φ (x - a * t)`.
+
+Sources:
+- [R. J. LeVeque, *Conservation Laws and Finite Volume Methods*, AMath 574 slides of
+  19 January 2011 (the two slides titled "The CFL Condition" and the slide "Numerical domain of
+  dependence", p. 9 of the PDF)][leveque2011amath574lecture5], for the CFL condition as a
+  necessary condition for convergence and, for advection with a 3-point method, for the
+  observation that, when the condition fails, the exact value comes from initial data at
+  `x - a * t`, a point the scheme never reads however fine the grid, with `Δt / Δx` fixed. The
+  radius-`r` form, the bump `φ`, the threshold `δ` and the proof are derived here; the
+  Euclidean notion of nearest grid point is this statement's choice.
+- [R. J. LeVeque, *Finite Volume Methods for Hyperbolic Problems* (§4.4)
+  (not read; unverified)][leveque2002finite], for the CFL condition as a necessary condition for
+  convergence.
+
+Source claims: The CFL condition is necessary but not sufficient for stability (first slide
+titled "The CFL Condition", p. 9 of the PDF of [R. J. LeVeque, *Conservation Laws and Finite
+Volume Methods*, AMath 574 slides of 19 January 2011][leveque2011amath574lecture5]). -/
+public theorem bump_invisible_at_nearest_of_cfl_violation (r : ℕ) {a ratio x t : ℝ}
+    (hRatio : 0 < ratio) (hTime : 0 < t) (hCFL : (r : ℝ) < |a| * ratio)
+    (step : ℝ → ℕ → (ℤ → ℝ) → ℤ → ℝ)
+    (locality : ∀ dx m, IsLocalStencil (fun j k : ℤ => j + k) r (step dx m))
+    {q₀ : ℝ → ℝ} (hq₀ : ContDiff ℝ ∞ q₀) :
+    (∃ (φ : ℝ → ℝ) (α β : ℝ), ContDiff ℝ ∞ φ ∧ (∀ y, y ∉ Set.Icc α β → φ y = 0) ∧
+      Disjoint (Set.Icc α β) (Set.Icc (x - r * t / ratio) (x + r * t / ratio)) ∧
+      φ (x - a * t) ≠ 0) ∧
+    (∀ s y, deriv (fun s' => q₀ (y - a * s')) s + a * deriv (fun y' => q₀ (y' - a * s)) y = 0) ∧
+    ∀ (φ : ℝ → ℝ) (α β : ℝ), ContDiff ℝ ∞ φ → (∀ y, y ∉ Set.Icc α β → φ y = 0) →
+      Disjoint (Set.Icc α β) (Set.Icc (x - r * t / ratio) (x + r * t / ratio)) →
+      φ (x - a * t) ≠ 0 →
+    (∃ δ > 0, ∀ dx, 0 < dx → dx < δ → ∀ (j : ℤ) (n : ℕ),
+      (∀ (j' : ℤ) (n' : ℕ), ((j : ℝ) * dx - x) ^ 2 + ((n : ℝ) * (ratio * dx) - t) ^ 2 ≤
+        ((j' : ℝ) * dx - x) ^ 2 + ((n' : ℝ) * (ratio * dx) - t) ^ 2) →
+      advance (step dx) n (fun k => q₀ (k * dx)) j =
+        advance (step dx) n (fun k => q₀ (k * dx) + φ (k * dx)) j) ∧
+    (∀ s y, deriv (fun s' => q₀ (y - a * s') + φ (y - a * s')) s +
+      a * deriv (fun y' => q₀ (y' - a * s) + φ (y' - a * s)) y = 0) ∧
+    (∀ (dx : ℕ → ℝ) (j : ℕ → ℤ) (n : ℕ → ℕ), (∀ k, 0 < dx k) → Tendsto dx atTop (𝓝 0) →
+      (∀ k (j' : ℤ) (n' : ℕ), ((j k : ℝ) * dx k - x) ^ 2 + ((n k : ℝ) * (ratio * dx k) - t) ^ 2 ≤
+        ((j' : ℝ) * dx k - x) ^ 2 + ((n' : ℝ) * (ratio * dx k) - t) ^ 2) →
+      ¬ (Tendsto (fun k => advance (step (dx k)) (n k) (fun i => q₀ (i * dx k)) (j k)) atTop
+            (𝓝 (q₀ (x - a * t))) ∧
+          Tendsto (fun k => advance (step (dx k)) (n k)
+              (fun i => q₀ (i * dx k) + φ (i * dx k)) (j k)) atTop
+            (𝓝 (q₀ (x - a * t) + φ (x - a * t))))) := by
+  set w := (r : ℝ) * t / ratio with hw_def
+  have hw : 0 ≤ w := by positivity
+  set c := x - a * t with hc_def
+  refine ⟨?_, fun s y => EarthScience.traveling_profile_solves_advection
+    (fun z => ((hq₀.differentiable (by simp)) z).hasDerivAt) a s y, ?_⟩
+  · set g := |a| * t - w with hg_def
+    have hfoot : w < |c - x| := by
+      have := window_lt_foot r hRatio hTime hCFL
+      rwa [hc_def, show x - a * t - x = -(a * t) by ring]
+    have hg : 0 < g := by
+      rw [hg_def]
+      have : |c - x| = |a| * t := by
+        rw [hc_def, show x - a * t - x = -(a * t) by ring, abs_neg, abs_mul, abs_of_pos hTime]
+      linarith
+    obtain ⟨φ, hφd, hφc, hφ0⟩ := exists_bump_at c (g / 2) (by positivity)
+    refine ⟨φ, c - g / 2, c + g / 2, hφd, fun y hy => hφ0 y ?_, ?_, by rw [hφc]; exact one_ne_zero⟩
+    · rw [Real.dist_eq]
+      by_contra hlt
+      push Not at hlt
+      exact hy ⟨by linarith [(abs_lt.mp hlt).1], by linarith [(abs_lt.mp hlt).2]⟩
+    · rw [Set.disjoint_left]
+      rintro y ⟨hy₁, hy₂⟩ ⟨hy₃, hy₄⟩
+      have hcx : |c - x| = |a| * t := by
+        rw [hc_def, show x - a * t - x = -(a * t) by ring, abs_neg, abs_mul, abs_of_pos hTime]
+      have : |c - x| ≤ w + g / 2 := by
+        rw [abs_le]; constructor <;> linarith
+      linarith
+  · intro φ α β hφ support disjoint foot
+    -- The foot of the characteristic lies in `[α, β]`, so `[α, β]` keeps a positive distance
+    -- `D` from the numerical window.
+    have hcI : c ∈ Set.Icc α β := by
+      by_contra h
+      exact foot (support c h)
+    obtain ⟨D, hD, hfar⟩ : ∃ D > 0, ∀ y ∈ Set.Icc α β, w + D ≤ |y - x| := by
+      by_cases hleft : β < x - w
+      · refine ⟨x - w - β, by linarith, fun y hy => ?_⟩
+        rw [abs_sub_comm, abs_of_nonneg (by linarith [hy.2])]
+        linarith [hy.2]
+      · by_cases hright : x + w < α
+        · refine ⟨α - x - w, by linarith, fun y hy => ?_⟩
+          rw [abs_of_nonneg (by linarith [hy.1])]
+          linarith [hy.1]
+        · exfalso
+          push Not at hleft hright
+          have hαβ : α ≤ β := hcI.1.trans hcI.2
+          have hm₁ : max α (x - w) ∈ Set.Icc α β := ⟨le_max_left _ _, max_le hαβ hleft⟩
+          have hm₂ : max α (x - w) ∈ Set.Icc (x - w) (x + w) :=
+            ⟨le_max_right _ _, max_le hright (by linarith)⟩
+          exact Set.disjoint_left.mp disjoint hm₁ hm₂
+    have hr1 : (0 : ℝ) < r + 1 := by positivity
+    -- Part 1: the threshold `δ = D / (r + 1)`.
+    have part1 : ∀ dx, 0 < dx → dx < D / (r + 1) → ∀ (j : ℤ) (n : ℕ),
+        (∀ (j' : ℤ) (n' : ℕ), ((j : ℝ) * dx - x) ^ 2 + ((n : ℝ) * (ratio * dx) - t) ^ 2 ≤
+          ((j' : ℝ) * dx - x) ^ 2 + ((n' : ℝ) * (ratio * dx) - t) ^ 2) →
+        advance (step dx) n (fun k => q₀ (k * dx)) j =
+          advance (step dx) n (fun k => q₀ (k * dx) + φ (k * dx)) j := by
+      intro dx hdx hδ j n nearest
+      obtain ⟨hj, hn⟩ := half_cell_of_nearest hRatio hdx hTime nearest
+      apply advance_eq_of_agree (fun j k : ℤ => j + k) r (fun j => add_zero j) add_assoc
+        (step dx) (locality dx)
+      intro k hk
+      have hφ0 : φ (((j + k : ℤ) : ℝ) * dx) = 0 := by
+        apply support
+        intro hmem
+        have hfar' := hfar _ hmem
+        have hkr : |(k : ℝ)| ≤ (r : ℝ) * n := by exact_mod_cast hk
+        have hndx : (n : ℝ) * dx ≤ t / ratio + dx / 2 := by
+          rw [div_add' _ _ _ hRatio.ne', le_div_iff₀ hRatio]
+          nlinarith
+        have hsplit : ((j + k : ℤ) : ℝ) * dx - x = (k : ℝ) * dx + ((j : ℝ) * dx - x) := by
+          push_cast; ring
+        have hbound : |((j + k : ℤ) : ℝ) * dx - x| ≤ w + (r + 1) * dx / 2 := by
+          rw [hsplit]
+          calc
+            _ ≤ |(k : ℝ) * dx| + |(j : ℝ) * dx - x| := abs_add_le _ _
+            _ ≤ (r : ℝ) * n * dx + dx / 2 := by
+              rw [abs_mul, abs_of_pos hdx]
+              exact add_le_add (mul_le_mul_of_nonneg_right hkr hdx.le) hj
+            _ ≤ (r : ℝ) * (t / ratio + dx / 2) + dx / 2 := by
+              have := mul_le_mul_of_nonneg_left hndx (Nat.cast_nonneg r)
+              nlinarith
+            _ = w + (r + 1) * dx / 2 := by rw [hw_def]; ring
+        have hsmall : (r + 1) * dx / 2 < D := by
+          rw [lt_div_iff₀ hr1] at hδ
+          nlinarith
+        linarith
+      simp only [hφ0, add_zero]
+    refine ⟨⟨D / (r + 1), by positivity, part1⟩, ?_, ?_⟩
+    · exact fun s y => EarthScience.traveling_profile_solves_advection
+        (f := fun z => q₀ z + φ z)
+        (fun z => (((hq₀.add hφ).differentiable (by simp)) z).hasDerivAt) a s y
+    · intro dx j n hdx hlim nearest ⟨h₁, h₂⟩
+      have hev : ∀ᶠ k in atTop, dx k < D / (r + 1) :=
+        hlim.eventually (gt_mem_nhds (by positivity))
+      have heq : (fun k => advance (step (dx k)) (n k) (fun i => q₀ (i * dx k)) (j k)) =ᶠ[atTop]
+          fun k => advance (step (dx k)) (n k) (fun i => q₀ (i * dx k) + φ (i * dx k)) (j k) :=
+        hev.mono fun k hk => part1 (dx k) (hdx k) hk (j k) (n k) (nearest k)
+      have := tendsto_nhds_unique (h₁.congr' heq) h₂
+      exact foot (by linarith)
 
 end MathlibExt.Numerical.CFL
