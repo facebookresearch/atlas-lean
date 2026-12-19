@@ -29,7 +29,9 @@ matrix `G = gadgetMatrix (n + 1) w` of `CSLibExt.Crypto.PublicKey.Lattice.Gadget
 * `nand`, `const`: homomorphic NAND `G⁻¹(Gᵀ - C₁ C₂ Gᵀ)` and the constant ciphertext `G⁻¹(μ Gᵀ)`.
 
 The theorems give the identities behind the scheme: `G⁻¹` does not change a product with `Gᵀ`,
-`A s = e`, and the approximate eigenvector relation `C (Gᵀ s) = μ (Gᵀ s) + R e`.
+`A s = e`, and the approximate eigenvector relation `C (Gᵀ s) = μ (Gᵀ s) + R e`. They are exact
+identities in `ℤ_q` and carry no bound on the error `R e`; the module states no correctness or
+security result.
 
 The definitions take any `n`, `m` and `w`, including `n = 0`, `m = 0` and `w = 0` (this
 module's convention). The source works with an arbitrary modulus `q`, `⌊log₂ q⌋ + 1` bits and
@@ -57,7 +59,8 @@ variable {n m w : ℕ}
 /-- **Rowwise bit decomposition.** For a matrix `M` over `ℤ/(2^w)` with rows indexed by any
 type and `ℓ` columns, `G⁻¹(M)` replaces each row by its width-`w` bit decomposition (`bitDecomp`):
 entry `(i, (k, j))` is the `j`th binary bit, least significant first, of the canonical
-representative of `M i k`. The result has no columns if `ℓ = 0` or `w = 0`.
+representative of `M i k`, so every entry is `0` or `1` (`bitDecomp_eq_zero_or_eq_one`). The
+result has no columns if `ℓ = 0` or `w = 0`.
 
 Source: [C. Gentry, A. Sahai and B. Waters, *Homomorphic Encryption from Learning with Errors:
 Conceptually-Simpler, Asymptotically-Faster, Attribute-Based*
@@ -95,7 +98,12 @@ Key generation draws `B ∈ ℤ_q^{m × n}` and the LWE secret `t ∈ ℤ_q^n` u
 Source: [C. Gentry, A. Sahai and B. Waters, *Homomorphic Encryption from Learning with Errors:
 Conceptually-Simpler, Asymptotically-Faster, Attribute-Based* (§3.1, SecretKeyGen and
 PublicKeyGen, p. 84)][gentry2013homomorphic]. The source chooses `n`, `q`, `χ` and `m` in Setup
-(§3.1, p. 84); here they are arbitrary. -/
+(§3.1, p. 84); here they are arbitrary. The source's `χ` is a distribution on `ℤ` (§2.1,
+Definition 1, p. 82), whose samples enter `b = B t + e` modulo `q`; here `χ` is a law on `ℤ_q`
+directly, such as the reduction modulo `q` of a law on `ℤ` (this definition's convention). The
+definition assumes no bound on the errors; the source's correctness argument assumes that the
+error of the decrypted row has magnitude at most `q/8` and chooses `χ` so that this holds with
+overwhelming probability (§3.1, p. 85). -/
 noncomputable def keyGen (n m : ℕ) (χ : PMF (ZMod (2 ^ w))) :
     PMF (Matrix (Fin m) (Fin (n + 1)) (ZMod (2 ^ w)) × (Fin (n + 1) → ZMod (2 ^ w))) :=
   (uniformOfFintype (Matrix (Fin m) (Fin n) (ZMod (2 ^ w)) × (Fin n → ZMod (2 ^ w)))).bind
@@ -136,17 +144,21 @@ coordinate and the top bit `w - 1`, recompose it to `G c ∈ ℤ_q^{n + 1}`, pai
 decode the result `x` by one-bit compression (`coefficientCompression q 1`): the output is `1`
 when the canonical representative `r` of `x` satisfies `q ≤ 4 r < 3 q`, and `0` otherwise (as
 `half_modulus_bit_decoding` states). So a residue nearer to `2^(w-1)` than to `0` modulo `q`
-gives `1`, one nearer to `0` gives `0`, and of the two residues at equal distance, `r = q/4`
-gives `1` and `r = 3q/4` gives `0`. For `w = 0` there is no such row and the output is `0` (this
-definition's convention).
+gives `1` and one nearer to `0` gives `0`. For `w ≥ 2` there are two residues at equal distance,
+`r = q/4` and `r = 3q/4`, and the endpoint rule above sends them to `1` and `0` respectively
+(this definition's convention). For `w = 1` (`q = 2`) no residue is at equal distance and the
+output is `r` itself. For `w = 0` there is no such row and the output is `0` (this definition's
+convention).
 
 Source: [C. Gentry, A. Sahai and B. Waters, *Homomorphic Encryption from Learning with Errors:
 Conceptually-Simpler, Asymptotically-Faster, Attribute-Based* (§3.1, Dec,
-p. 84)][gentry2013homomorphic], which takes the row `i` whose entry `v_i = 2^i` of
-`v = Powersof2(s)` lies in `(q/4, q/2]` and outputs the rounding of `⟨C_i, v⟩ / v_i`. For
-`q = 2^w` that row is the one above, since `⟨c, Gᵀ s⟩ = ⟨G c, s⟩`. Decoding to a bit by one-bit
-compression, in place of the source's rounded quotient, and the rule at the two residues at equal
-distance are this definition's choices. -/
+p. 84)][gentry2013homomorphic], which looks only at the first block of `v = Powersof2(s)`,
+whose entries are `1, 2, …, 2^(ℓ-1)`, takes the row `i` whose entry `v_i = 2^i` there lies in
+`(q/4, q/2]`, and outputs the rounding of `⟨C_i, v⟩ / v_i`. For `q = 2^w` the entry of the first
+block in that interval is `2^(w-1)`, unique within that block (entries of other blocks need not
+be powers of two), so the row is the one above, since `⟨c, Gᵀ s⟩ = ⟨G c, s⟩`. The source does
+not say how its rounding treats ties. Decoding to a bit by one-bit compression, in place of the
+source's rounded quotient, and the endpoint rule above are this definition's choices. -/
 def decrypt (s : Fin (n + 1) → ZMod (2 ^ w))
     (C : Matrix (Fin (n + 1) × Fin w) (Fin (n + 1) × Fin w) (ZMod (2 ^ w))) : ZMod 2 :=
   if h : 0 < w then
@@ -238,12 +250,12 @@ theorem encryptWith_mul_transpose_gadgetMatrix (A : Matrix (Fin m) (Fin (n + 1))
 /-- **Approximate eigenvector relation.** Let `A = [B t + e | B]` and `s = (1, -t)` over
 `ℤ/(2^w)`, and `G = gadgetMatrix (n + 1) w`. For every bit `μ` and binary coin matrix `R`, the
 ciphertext `C = G⁻¹(μ Gᵀ + R A)` satisfies `C (Gᵀ s) = μ (Gᵀ s) + R e`, where `μ` and the entries
-of `R` are read as residues.
+of `R` are read as residues. This is an identity in `ℤ_q` and carries no bound on `R e`.
 
 Source: [C. Gentry, A. Sahai and B. Waters, *Homomorphic Encryption from Learning with Errors:
 Conceptually-Simpler, Asymptotically-Faster, Attribute-Based* (§1.3, p. 79; §3.1,
 p. 85)][gentry2013homomorphic], `C · v = μ · v + R · e` for `v = Powersof2(s)`, which is
-`Gᵀ s` here. -/
+`Gᵀ s` here; the source bounds the error separately for correctness (§3.1, p. 85). -/
 theorem encryptWith_mulVec_transpose_gadgetMatrix_mulVec_secretVector
     (B : Matrix (Fin m) (Fin n) (ZMod (2 ^ w))) (t : Fin n → ZMod (2 ^ w))
     (e : Fin m → ZMod (2 ^ w)) (μ : ZMod 2) (R : Matrix (Fin (n + 1) × Fin w) (Fin m) Bool) :
