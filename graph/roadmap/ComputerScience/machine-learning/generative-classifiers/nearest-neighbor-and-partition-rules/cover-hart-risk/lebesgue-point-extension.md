@@ -2,7 +2,7 @@
 
 Consider independent, identically distributed test and training pairs with a feature in a separable metric space $(S,d)$ and a label in $\{1,\ldots,M\}$, $M\ge 2$. Let $\mu$ be the feature law and $p_j(x)$ a measurable version of the probability of label $j$ given feature $x$. Use the first sample index among nearest neighbors.
 
-The question is how to obtain the [Cover-Hart bounds on the asymptotic nearest neighbor risk](asymptotic-risk-bounds.md) from regularity of the posteriors rather than of class densities. The two cases of interest are continuity of all $p_j$ at $\mu$-almost every point and the following Lebesgue point condition. For $\mu$-almost every $x$, every closed ball $B_r(x)=\{z:d(x,z)\le r\}$ of radius $r>0$ has positive mass and, for each $j$,
+The question is how to obtain the limit $R=\mathbb E\left[1-\sum_{j=1}^M p_j(X)^2\right]$ of the nearest neighbor risk, and with it the bounds $R^*\le R\le R^*\left(2-\frac{M}{M-1}R^*\right)$ in terms of the Bayes risk $R^*$ for 0-1 loss, from regularity of the posteriors rather than of class densities. For comparison, the [Cover-Hart bounds on the asymptotic nearest neighbor risk](asymptotic-risk-bounds.md) give the same conclusion under continuity of the class densities; that theorem does not supply the posterior-only case. The two cases of interest are continuity of all $p_j$ at $\mu$-almost every point and the following Lebesgue point condition. For $\mu$-almost every $x$, every closed ball $B_r(x)=\{z:d(x,z)\le r\}$ of radius $r>0$ has positive mass and, for each $j$,
 
 $$
 \lim_{r\downarrow 0}\frac{1}{\mu(B_r(x))}
@@ -11,13 +11,14 @@ $$
 
 ## Expansion
 
-- Separate the risk limit for almost everywhere continuous posteriors from the class-density formulation.
-- State the nearest neighbor characterization of Lebesgue points for least-index ties and the binary risk limit.
-- Identify a settling source for the multiclass risk limit under the Lebesgue point condition and link it to the pointwise bound.
+The two regularity conditions need separate arguments.
+
+- Continuous posteriors: the [almost sure convergence of the nearest neighbor](nearest-neighbor-convergence.md) gives $p_j(Z_n)\to p_j(X)$ almost surely for each class $j$, where $Z_n$ is the selected nearest feature. A good expansion states the resulting limit of the conditional error and then integrates over the test feature.
+- Lebesgue points: the cited results give no almost sure convergence of $p_j(Z_n)$ here. The route is an $L^1$ statement for each bounded coordinate $p_j$ under least-index ties, $\mathbb E\,|p_j(Z_n)-p_j(x)|\to 0$ for $\mu$-almost every fixed test feature $x$, followed by a finite sum over ordered pairs of classes and integration over the test feature. A good expansion gives the nearest neighbor characterization of Lebesgue points for bounded measurable functions (Cesari and Colomboni, Corollary 1) its own page.
+- The cited theorem of Cesari and Colomboni treats binary labels only. It does not by itself give the multiclass risk limit, nor almost sure convergence of the posteriors at the nearest feature. A settling source, or a page for each missing step, is needed before this node can be completed.
 
 ## Depends on
 
-- [Cover-Hart bounds on the asymptotic nearest neighbor risk](asymptotic-risk-bounds.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
