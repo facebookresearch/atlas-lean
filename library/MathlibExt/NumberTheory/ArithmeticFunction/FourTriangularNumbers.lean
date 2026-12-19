@@ -599,107 +599,47 @@ private lemma ftn_odd_norm_one_region (z : GaussianInt) (hN : Odd z.norm) :
   obtain ⟨k, hk⟩ := hN
   omega
 
+private lemma ftn_rot_inv (z : GaussianInt) :
+    (⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩ = z :=
+  Zsqrtd.ext_iff.mpr ⟨by simp, by simp⟩
+
+/-- If the condition `D` holds at `i w` exactly when `C` holds at `w`, then the Gaussian
+integers of norm `N` satisfying `D` are the image under multiplication by `i` of those
+satisfying `C`. -/
+private lemma ftn_region_eq_rot_image {N : ℕ} {C D : GaussianInt → Prop}
+    (hCD : ∀ w, D ((⟨0, 1⟩ : GaussianInt) * w) ↔ C w) :
+    {z : GaussianInt | D z ∧ z.norm = (N : ℤ)} =
+      (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
+        {z : GaussianInt | C z ∧ z.norm = (N : ℤ)} := by
+  ext z
+  constructor
+  · rintro ⟨hD, hn⟩
+    refine ⟨⟨z.im, -z.re⟩, ⟨(hCD _).mp ?_, ?_⟩, ftn_rot_inv z⟩
+    · rwa [ftn_rot_inv]
+    · rwa [← ftn_rot_norm, ftn_rot_inv]
+  · rintro ⟨w, ⟨hC, hn⟩, rfl⟩
+    exact ⟨(hCD w).mpr hC, (ftn_rot_norm w).trans hn⟩
+
 private lemma ftn_region1_eq_image (N : ℕ) :
     ftnGaussNormRegion1 N =
       (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
         ftnGaussNormRegion N := by
-  ext z
-  constructor
-  · rintro ⟨hC, hn⟩
-    refine ⟨⟨z.im, -z.re⟩, ?_, ?_⟩
-    · constructor
-      · rwa [abs_neg]
-      · have h1 := ftn_norm_pair z.im (-z.re)
-        have h3 : z.re * z.re + z.im * z.im = ((N:ℕ):ℤ) := by
-          have h4 := ftn_norm_pair z.re z.im
-          have h2 : z.norm = ((N:ℕ):ℤ) := hn
-          have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z :=
-            Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-          rw [hzpair] at h4
-          rw [h4] at h2
-          exact h2
-        rw [h1]
-        linear_combination h3
-    · have e1 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).re = z.re := by
-        simp
-      have e2 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).im = z.im := by
-        simp
-      exact Zsqrtd.ext_iff.mpr ⟨e1, e2⟩
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hC, hn⟩ := hw
-    refine ⟨?_, ?_⟩ <;> dsimp only
-    · rw [ftn_rot_re, ftn_rot_im, abs_neg]
-      exact hC
-    · rw [ftn_rot_norm]
-      exact hn
+  unfold ftnGaussNormRegion1 ftnGaussNormRegion
+  exact ftn_region_eq_rot_image fun w => by rw [ftn_rot_re, ftn_rot_im, abs_neg]
 
 private lemma ftn_region2_eq_image (N : ℕ) :
     ftnGaussNormRegion2 N =
       (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
         ftnGaussNormRegion1 N := by
-  ext z
-  constructor
-  · rintro ⟨hC, hn⟩
-    refine ⟨⟨z.im, -z.re⟩, ?_, ?_⟩
-    · constructor
-      · exact hC
-      · have h1 := ftn_norm_pair z.im (-z.re)
-        have h3 : z.re * z.re + z.im * z.im = ((N:ℕ):ℤ) := by
-          have h4 := ftn_norm_pair z.re z.im
-          have h2 : z.norm = ((N:ℕ):ℤ) := hn
-          have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z :=
-            Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-          rw [hzpair] at h4
-          rw [h4] at h2
-          exact h2
-        rw [h1]
-        linear_combination h3
-    · have e1 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).re = z.re := by
-        simp
-      have e2 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).im = z.im := by
-        simp
-      exact Zsqrtd.ext_iff.mpr ⟨e1, e2⟩
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hC, hn⟩ := hw
-    refine ⟨?_, ?_⟩ <;> dsimp only
-    · rw [ftn_rot_re, ftn_rot_im, neg_neg]
-      exact hC
-    · rw [ftn_rot_norm]
-      exact hn
+  unfold ftnGaussNormRegion2 ftnGaussNormRegion1
+  exact ftn_region_eq_rot_image fun w => by rw [ftn_rot_re, ftn_rot_im, neg_neg]
 
 private lemma ftn_region3_eq_image (N : ℕ) :
     ftnGaussNormRegion3 N =
       (fun w : GaussianInt => (⟨0, 1⟩ : GaussianInt) * w) ''
         ftnGaussNormRegion2 N := by
-  ext z
-  constructor
-  · rintro ⟨hC, hn⟩
-    refine ⟨⟨z.im, -z.re⟩, ?_, ?_⟩
-    · constructor
-      · rwa [abs_neg]
-      · have h1 := ftn_norm_pair z.im (-z.re)
-        have h3 : z.re * z.re + z.im * z.im = ((N:ℕ):ℤ) := by
-          have h4 := ftn_norm_pair z.re z.im
-          have h2 : z.norm = ((N:ℕ):ℤ) := hn
-          have hzpair : (⟨z.re, z.im⟩ : GaussianInt) = z :=
-            Zsqrtd.ext_iff.mpr ⟨rfl, rfl⟩
-          rw [hzpair] at h4
-          rw [h4] at h2
-          exact h2
-        rw [h1]
-        linear_combination h3
-    · have e1 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).re = z.re := by
-        simp
-      have e2 : ((⟨0, 1⟩ : GaussianInt) * ⟨z.im, -z.re⟩).im = z.im := by
-        simp
-      exact Zsqrtd.ext_iff.mpr ⟨e1, e2⟩
-  · rintro ⟨w, hw, rfl⟩
-    obtain ⟨hC, hn⟩ := hw
-    refine ⟨?_, ?_⟩ <;> dsimp only
-    · rw [ftn_rot_re, ftn_rot_im, abs_neg]
-      exact hC
-    · rw [ftn_rot_norm]
-      exact hn
+  unfold ftnGaussNormRegion3 ftnGaussNormRegion2
+  exact ftn_region_eq_rot_image fun w => by rw [ftn_rot_re, ftn_rot_im, abs_neg]
 
 private lemma ftn_region_disjoint (N : ℕ) :
     Disjoint (ftnGaussNormRegion N) (ftnGaussNormRegion1 N) ∧
