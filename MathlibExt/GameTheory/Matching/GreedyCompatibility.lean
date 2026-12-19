@@ -20,7 +20,8 @@ import Mathlib.Tactic
 /-!
 # Greedy matchings for shared compatibility scores
 
-**A highest-scoring available pair is forced in a stable assignment.**
+**When incident scores are distinct, a highest-scoring available pair is forced in every stable
+assignment.**
 If the scores of alternative partners at each participant are distinct, greedily matching
 one maximum-score pair and retiring its endpoints yields the unique stable assignment.
 Scores of disjoint pairs may coincide. This applies to a complete bipartite board and to a
