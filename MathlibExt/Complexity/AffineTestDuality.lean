@@ -31,9 +31,8 @@ the original $L^2$ norm. Then damping by the same $r$ gives an $L^2$ norm at mos
 original $L^p$ norm. No centering hypothesis on the input is needed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Proposition 10.8, p. 288. The proposition uses hypercontractivity with
-multiplier below one. The formulation allowing multiplier one and not imposing centering
-separately is proved here. -/
+2021 arXiv edition, Proposition 10.8, p. 288; Definition 9.13, p. 256, takes $0\le\rho<1$.
+The case of multiplier one is derived here. -/
 theorem affine_test_duality {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     {p q : ℝ≥0∞} [ENNReal.HolderConjugate p q] (hp : p ≤ 2) (hq : 2 ≤ q)
     (X : Ω → ℝ) (mem : MemLp X q μ) (r : Set.Icc (0 : ℝ) 1) :
