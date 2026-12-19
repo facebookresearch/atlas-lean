@@ -24,6 +24,8 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Nonzero zero divisors](../vertex.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
+- [Separating vertex sets in a zero-divisor graph](separating-vertex-sets.md)
+- [Inclusion-minimal edge cuts in a zero-divisor graph](inclusion-minimal-edge-cuts.md)
 
 ## Sources
 

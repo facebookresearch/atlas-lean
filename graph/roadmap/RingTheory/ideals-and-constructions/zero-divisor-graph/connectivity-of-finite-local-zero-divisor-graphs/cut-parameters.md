@@ -16,14 +16,12 @@ The single-remaining-vertex clause belongs to the vertex parameter. The edge par
 - [Characterization of $k$-vertex-connectivity by vertex deletion](../../../../GraphTheory/paths-cycles-connectivity/vertex-connectivity/is-vertex-connected-iff.md)
 - [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md)
 - [Minimum degree of a finite graph](../../../../GraphTheory/graph-ramsey-theory/ramsey-graphs-for-the-triangle/has-min-degree.md)
+- [Separating vertex sets in a zero-divisor graph](separating-vertex-sets.md)
+- [Inclusion-minimal edge cuts in a zero-divisor graph](inclusion-minimal-edge-cuts.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Use the minima of the two finite deletion problems and of the vertex degrees. Distinguish a separating vertex set from the alternative of leaving a singleton. No values for an empty vertex set are needed.
 
 ## Sources
 
