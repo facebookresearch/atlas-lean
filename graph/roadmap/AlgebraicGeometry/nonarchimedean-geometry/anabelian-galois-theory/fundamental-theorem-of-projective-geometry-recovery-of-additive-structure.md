@@ -10,12 +10,12 @@ Let $k = \overline{\mathbb{F}}_p$ be an algebraic closure of a finite field, let
 
 - [Maximal pro-$\ell$ abelian-by-central Galois quotient $\mathcal{G}_F^c$](pro-l-abelian-by-central-galois-quotient.md)
 - [Recovery of valuations and inertia groups from commuting-liftable subgroups](valuation-recovery-from-commuting-liftable-subgroups.md)
-- [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/bogomolov-pop-graph-injectivity.md)
+- [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/bogomolov-pop-graph-injectivity.md)
 
 ## Proof depends on
 
 - [Recovery of valuations and inertia groups from commuting-liftable subgroups](valuation-recovery-from-commuting-liftable-subgroups.md)
-- [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/bogomolov-pop-graph-injectivity.md)
+- [Injectivity of the Bogomolov–Pop reconstruction correspondence](../../../FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups/bogomolov-pop-graph-injectivity.md)
 
 ## Expansion
 
