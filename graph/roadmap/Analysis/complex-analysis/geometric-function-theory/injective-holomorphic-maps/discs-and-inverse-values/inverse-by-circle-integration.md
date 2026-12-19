@@ -10,7 +10,7 @@ The boundary is traversed as $z(t)=p+r e^{it}$ for $0\le t\le2\pi$.
 
 ## Depends on
 
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md)
 - [Closed Disc](../../../../not-yet-classified/amr22-problem7040/closed-disc.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)

@@ -18,7 +18,7 @@ $$
 - [Eigenvalues as zeros of the boundary Wronskian](zeros-of-the-boundary-wronskian.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Arzelà–Ascoli in C([0,1])](../../../../Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-compact-closure-of-bounded-equicontin.md) — the interval compactness criterion, applied to the real and imaginary parts
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 

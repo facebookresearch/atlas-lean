@@ -20,7 +20,7 @@ where $t$ is the travel time to $q$ on this branch and $T(E)$ is the period.
 - [Action integral between the turning points](action-between-the-turning-points.md)
 - [The period as the energy derivative of the action](period-as-the-energy-derivative-of-action.md)
 - [Angle measured from the left turning point](phase-from-the-left-turning-point.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 - [Coordinate Derivative](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/coordinate-derivative.md)
 

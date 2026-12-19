@@ -20,7 +20,7 @@ In particular, the center has temperature $50\,^\circ\mathrm C$.
 - [Open unit disc](../../complex-analysis/geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
 - [Poisson Integral](poisson-integral.md)
 - [Symmetric Fourier partial sums](../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-partial-sum.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

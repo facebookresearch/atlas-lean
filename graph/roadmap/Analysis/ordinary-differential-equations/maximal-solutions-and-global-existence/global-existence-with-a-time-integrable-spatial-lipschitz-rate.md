@@ -35,7 +35,7 @@ The primitive $A$ is absolutely continuous and $A'=L$ almost everywhere. Since $
 
 ## Proof depends on
 
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the integral in the Picard map.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the integral in the Picard map.
 - [Fixed points of maps whose iterates have null Lipschitz constants](../../fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md): apply to the Picard map on the full continuous-path space.
 - [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the factorial bounds are terms of a convergent exponential series.
 - [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the time integral of the continuous field along its fixed path.

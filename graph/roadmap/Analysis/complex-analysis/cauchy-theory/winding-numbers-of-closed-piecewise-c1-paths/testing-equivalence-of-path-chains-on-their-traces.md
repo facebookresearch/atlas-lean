@@ -10,7 +10,7 @@ The following three tests for equivalence of the chains agree: the integrals on 
 - [Partition of an interval](../../../real-functions/integration/riemann-integral/partition.md): regularity and integration are taken separately on the finitely many pieces.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the derivative on each closed parameter piece extends continuously to its endpoints.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the test functions are continuous, without a holomorphy hypothesis.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): on each smooth piece use the parameter integral of $f(\gamma(t))\gamma^{\prime}(t)$, so only values on the image of that path occur.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): on each smooth piece use the parameter integral of $f(\gamma(t))\gamma^{\prime}(t)$, so only values on the image of that path occur.
 
 ## Proof depends on
 
