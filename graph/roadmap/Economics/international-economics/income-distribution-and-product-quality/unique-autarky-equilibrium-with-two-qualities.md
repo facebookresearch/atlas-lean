@@ -17,9 +17,9 @@ $$x_q = N\,\mathbb E\Bigl[\frac{n_q^{\theta_q - 1}\phi_q(y)}{n_L^{\theta_L}\phi_
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-- [Dominated convergence theorem](../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+- [Dominated convergence theorem](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Sources
 

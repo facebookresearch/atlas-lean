@@ -20,4 +20,4 @@ For a single finite structure, the existence of a nontrivial cyclic polymorphism
 
 ## Sources
 
-- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” arXiv:2504.04639v4 (25 May 2026; listed among the accepted papers of FOCS 2025), §1 (ordinary CSP comparison), Theorem 1.2 and §§9.4–9.5.
+- Alberto Larrauri, “Ineffectiveness for Search and Undecidability of PCSP Meta-Problems,” FOCS 2025, pp. 1313–1350, doi:10.1109/FOCS63196.2025.00070. The numbering here follows arXiv:2504.04639v4, §1 (ordinary CSP comparison), Theorem 1.2 and §§9.4–9.5.
