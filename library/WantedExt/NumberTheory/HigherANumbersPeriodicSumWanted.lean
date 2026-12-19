@@ -28,6 +28,7 @@ public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberD
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaPeriodic
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaDifference
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -137,67 +138,6 @@ public theorem_wanted sum_pow_sub_floor (p : ℕ) [Fact p.Prime] {x : ℚ} (hx :
           floorSumCorrection p x n) ∧
       ∀ n : ℕ, basePDelay p x⁻¹ ≤ n →
         floorSumCorrection p x (n + basePPeriod p x⁻¹) = floorSumCorrection p x n
-
-/-- **The linear coefficient of Proposition 5 vanishes at $\tau$.** Let $p$ be a prime and $d$ a
-divisor of $p - 1$, let $\tau = (p + 1)/d$, and let $\tau_D$ be the denominator of $\tau$ in
-lowest terms. Let $L$ be the order of $p$ modulo the prime-to-$p$ part of the denominator of
-$\tau^{-1}$ (the period of the base-$p$ expansion of $\tau^{-1}$), and let $\overline{\tau^{-1}}$
-be the average of the repeating base-$p$ digits of $\tau^{-1}$. For $e \ge 0$ let
-$F_{\tau^{-1}}(e) = \sum_{k=1}^{\lfloor \tau^{-1} p^e \rfloor \bmod \tau_D p}
-(\delta_0(k) - \frac12 (1 - 1/p)(1 - 1/\tau_D))$, where $\delta_0(k)$ is $0$ if $p \mid k$ and
-$\delta(k)$ otherwise, $\delta$ being the rounding indicator. Then
-$$\frac1L \sum_{e=1}^{L} F_{\tau^{-1}}(e) - \frac{\overline{\tau^{-1}}}{2p} (1 - 1/\tau_D) = 0.$$
-
-This says that the linear coefficient in Proposition 5 vanishes at $\tau$; the delay of
-$\tau^{-1}$ is $0$, so the average of $F_{\tau^{-1}}$ is taken over $1 \le e \le L$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 6 (`integers-2026-A78-prop-6`). -/
-public theorem_wanted deltaZeroSumCorrection_average_towerTau (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) :
-    (∑ e ∈ Icc 1 (basePPeriod p (towerTau p d)⁻¹),
-          deltaZeroSumCorrection p d (towerTau p d)⁻¹ e) / basePPeriod p (towerTau p d)⁻¹ -
-        basePDigitAverage p (towerTau p d)⁻¹ / (2 * p) * (1 - 1 / (tauDen p d : ℚ)) = 0
-
-/-- **Sum of $\delta$ between the $\gamma$- and $\tau$-cutoffs.** Let $p$ be a prime, let $d$
-be a divisor of $p - 1$ and let $r \ge 1$ be an integer. Write $\tau = (p + 1)/d$,
-$\gamma = ((p - 1) r + (p + 1))/d$ and $\tau_D$ for the denominator of $\tau$ in lowest terms;
-let $\delta$ be the rounding indicator, and for a rational $y$ let $L_y$ be the period, $D_y$
-the delay and $\bar y$ the average repeating digit of the base-$p$ expansion of $y$, and let
-$F_y(e)$ be the $\delta_0$ correction sum of Lemma 9. Put $D = D_{\gamma^{-1}}$,
-$L = L_{\gamma^{-1}}$, $s = \max(D + 1, 0)$ and
-$\bar F = \frac{1}{L} \sum_{e=s}^{s+L-1} F_{\gamma^{-1}}(e)$. Then there is a function
-$C : \mathbb{N} \to \mathbb{Q}$ such that $C(n + \operatorname{lcm}(L_{\tau^{-1}}, L)) = C(n)$
-for every natural number $n \ge D$, and for every natural number $n \ge D$,
-$$\sum_{\lfloor p^n/\gamma \rfloor < i \le \lfloor p^n/\tau \rfloor} \delta(i) =
-\frac{1}{2} (\tau^{-1} - \gamma^{-1}) \left(1 - \frac{1}{\tau_D}\right) p^n +
-\left(\frac{\overline{\gamma^{-1}}}{2p} \left(1 - \frac{1}{\tau_D}\right) - \bar F\right) n +
-C(n).$$
-
-The paper's explicit $B$ functions are replaced by the existential $C$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 5 (`integers-2026-A78-cor-5`). -/
-public theorem_wanted sum_higherANumberDelta_difference (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    (r : ℕ) (hr : 0 < r) :
-    ∃ C : ℕ → ℚ,
-      (∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n →
-        C (n + Nat.lcm (basePPeriod p (towerTau p d)⁻¹) (basePPeriod p (towerGamma p d r)⁻¹)) =
-          C n) ∧
-      ∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n →
-        ∑ i ∈ Ioc ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊ ⌊(p : ℚ) ^ n / towerTau p d⌋₊,
-            (higherANumberDelta p d i : ℚ) =
-          1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (1 - 1 / (tauDen p d : ℚ)) *
-              (p : ℚ) ^ n +
-            (basePDigitAverage p (towerGamma p d r)⁻¹ / (2 * p) * (1 - 1 / (tauDen p d : ℚ)) -
-              (∑ e ∈ Ico (basePDelay p (towerGamma p d r)⁻¹ + 1).toNat
-                    ((basePDelay p (towerGamma p d r)⁻¹ + 1).toNat +
-                      basePPeriod p (towerGamma p d r)⁻¹),
-                  deltaZeroSumCorrection p d (towerGamma p d r)⁻¹ e) /
-                basePPeriod p (towerGamma p d r)⁻¹) * n +
-            C n
 
 /-- **Asymptotic formula for higher $a$-numbers.** Let $p$ be a prime, let $d$ be a natural number
 dividing $p - 1$, let $r \ge 1$, and for each natural number $n$ let $A_r(n)$ be the lattice-point
