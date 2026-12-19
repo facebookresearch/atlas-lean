@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Probability.RowStochastic
 public import CSLibExt.Algorithms.Lean.MDP.ValueIteration
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
@@ -57,11 +58,6 @@ namespace Cslib.Algorithms.Lean.MarkovDecision
 variable {S A : Type*} [Fintype S] [Fintype A]
 
 /-! ## Row-stochastic matrices, stochastic policies and the induced chain -/
-
-/-- A row-stochastic matrix: nonnegative entries, each row summing to `1`. A stationary stochastic
-policy is a row-stochastic `π : S → A → ℝ`. -/
-def IsRowStochastic {X Y : Type*} [Fintype Y] (P : X → Y → ℝ) : Prop :=
-  (∀ x y, 0 ≤ P x y) ∧ ∀ x, ∑ y, P x y = 1
 
 /-- The deterministic policy `π` as a stochastic policy. -/
 def detPolicy [DecidableEq A] (π : S → A) : S → A → ℝ :=
