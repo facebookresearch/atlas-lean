@@ -21,3 +21,4 @@ Cyclic isogenies of prime-power degree and their factorization into chains witho
 - [Extending a cyclic isogeny kernel by one step](extend-cyclic-isogeny-kernel-prefix.md) — any separable quotient by the next subgroup image has degree $\ell$ and gives the next prefix kernel.
 - [A backtrack kills the source's prime torsion](backtracking-kills-source-prime-torsion.md) — a step followed by its dual up to isomorphism forces the composite to kill all source $\ell$-torsion.
 - [A rational kernel generator gives an isogeny chain over the finite field](rational-kernel-generator-gives-finite-field-isogeny-chain.md)
+- [Kernel of an isogeny after precomposition by an automorphism](kernel-of-isogeny-after-precomposition-by-automorphism.md)
