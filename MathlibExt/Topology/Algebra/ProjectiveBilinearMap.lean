@@ -72,8 +72,10 @@ of projective spaces
 $([x],[y])\mapsto[b(x,y)]$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Theorem 3.21, p. 223, for multiplication on a real division algebra.
-The version with three normed spaces, also in infinite dimensions, is derived here. -/
+online edition, proof of Theorem 3.21, p. 223, for multiplication on a real division algebra,
+and the paragraph following it, which applies the same argument with $\mathbb C$ in place of
+$\mathbb R$. The version over other nontrivially normed fields and with three normed spaces,
+also in infinite dimensions, is derived here. -/
 def bilinearMap (b : E →L[K] F →L[K] G) (hb : ∀ x ≠ 0, ∀ y ≠ 0, b x y ≠ 0) :
     C(ℙ K E × ℙ K F, ℙ K G) where
   toFun := imageLine b.toLinearMap₁₂ hb
@@ -111,8 +113,9 @@ fixed in $([x],[y])\mapsto[b(x,y)]$ gives a homeomorphism of the projective spac
 No unit, symmetry or associativity of $b$ is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, proof of Theorem 3.21, p. 223, for a real division algebra. The extension
-to complete nontrivially normed fields is derived here. -/
+online edition, proof of Theorem 3.21, p. 223, for a real division algebra, and the paragraph
+following it, which applies the same argument with $\mathbb C$ in place of $\mathbb R$. The
+extension to other complete nontrivially normed fields is derived here. -/
 theorem isHomeomorph_bilinearMap_slices (b : E →ₗ[K] E →ₗ[K] E)
     (hb : ∀ x ≠ 0, ∀ y ≠ 0, b x y ≠ 0) (p : ℙ K E) :
     IsHomeomorph (fun q => bilinearMap b.toContinuousBilinearMap hb (p, q)) ∧
