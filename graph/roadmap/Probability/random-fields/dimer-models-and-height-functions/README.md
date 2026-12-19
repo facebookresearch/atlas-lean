@@ -21,3 +21,4 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [Kenyon’s off-diagonal coupling limit with a source at a flat horizontal boundary](kenyon-flat-boundary-coupling-limit.md)
 - [Kenyon's conformal invariance theorem for planar domino tilings](kenyon-conformal-invariance-of-domino-tilings.md)
 - [Convergence of domino tiling height fluctuations to the 2D Gaussian free field](kenyon-dimer-height-fluctuations-converge-to-gff.md)
+- [Kenyon’s finite Dirichlet Green function with unit-current normalization](kenyon-dirichlet-green-unit-current.md)
