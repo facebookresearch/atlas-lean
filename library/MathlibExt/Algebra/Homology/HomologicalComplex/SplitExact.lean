@@ -22,9 +22,12 @@ split acyclic complex has a normalized contracting homotopy. Thus, for
 complexes with homology in every degree, split exactness is equivalent
 to null-homotopy of the identity.
 
-For split exactness, see Charles A. Weibel, *An Introduction to Homological Algebra*,
-Definition 1.4.1. The characterization by a null-homotopic identity is the
-contracting-homotopy criterion in the same book, §1.4.
+## References
+
+- [Charles A. Weibel, *An Introduction to Homological Algebra*
+  (Definition 1.4.1, p. 16, and Exercise 1.4.3, p. 17)][weibel1994homological].
+  For chain complexes of modules, the definition gives split exactness and the exercise
+  asks for its characterization by a null-homotopic identity.
 -/
 
 @[expose] public section
