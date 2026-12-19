@@ -27,3 +27,8 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [A base-change-stable Auslander–Reiten counterexample](auslander-reiten-base-change-counterexample.md)
 - [A Tachikawa counterexample over a rational function field of characteristic two](symmetric-algebra-tachikawa-counterexample.md)
 - [Decision problems for finitely presented algebras](decision-problems-for-finitely-presented-algebras/README.md)
+- [The normalizer of complex scalars has a second coset acting by conjugation](complex-scalar-normalizer.md)
+- [No nonscalar parabolics in the discriminant-six quaternion algebra](discriminant-six-no-parabolics.md)
+- [Euclidean division in the Hurwitz quaternions](hurwitz-division/README.md)
+- [Two conjugate matrix orders cut out the local Eichler order](padic-eichler-intersection.md)
+- [Trace discriminants of quaternion algebras](quaternion-signed-discriminant/README.md)
