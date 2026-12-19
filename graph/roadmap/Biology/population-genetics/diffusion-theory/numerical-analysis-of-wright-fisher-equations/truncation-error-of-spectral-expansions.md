@@ -4,7 +4,8 @@ This page covers a research target: tail and error bounds for truncations of spe
 
 ## Expansion
 
-Fix the expansion and the norm, then state and prove the truncation bounds, each as a page of its own.
+
+The [weighted error of the stationary-term Wright–Fisher truncation](weighted-error-of-the-stationary-term-truncation.md) gives the exact squared error in the reciprocal-stationary-weight norm when only the stationary term is retained. For general cutoffs, state and prove quantitative bounds with explicit time and parameter ranges and a specified norm.
 
 Prerequisites:
 
@@ -13,6 +14,7 @@ Prerequisites:
 ## Proof depends on
 
 - [Jacobi series of the Wright–Fisher transition density with mutation](../transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
+- [Weighted error of the stationary-term Wright–Fisher truncation](weighted-error-of-the-stationary-term-truncation.md)
 
 ## Sources
 
