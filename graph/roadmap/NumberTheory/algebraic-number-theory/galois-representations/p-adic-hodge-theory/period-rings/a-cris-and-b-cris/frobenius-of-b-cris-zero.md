@@ -13,6 +13,10 @@ With $B^+_{\mathrm{cris}} \subset B_{\mathrm{cris}}$, $\varphi$ and $\operatorna
 - [The ideals I^[r] of A_cris](ideals-i-r-of-a-cris.md), for $y = \sum_{m \ge 0} a_m t^{\{m+r\}}$ with $a_m \in W(R)$, $a_m \to 0$.
 - [The Frobenius endomorphism of A_cris, B_cris^+ and B_cris](frobenius-on-b-cris.md), for $\varphi(t) = pt$, giving $\varphi x = p^{-j-r}\sum_m c_m \varphi(a_m) t^m$ with $v_p(c_m) \ge (m + r)(1 - 1/(p-1) - 1/(p-1)^2)$, which is $\ge 0$ for $p \ne 2$, so $\varphi x \in p^{-j-r}A_{\mathrm{cris}}$. For $p = 2$ the same estimate is needed for $\varphi^2$; Fontaine–Ouyang state that this case is analogous and do not write it out.
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.2.3, Theorem 7.26 (1) (p. 169) with its proof (pp. 169–170).

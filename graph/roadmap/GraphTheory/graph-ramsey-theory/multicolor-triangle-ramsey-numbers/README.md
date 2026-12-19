@@ -1,6 +1,7 @@
 # Multicolor triangle Ramsey numbers
 
 - [Multicolor triangle Ramsey number](multicolor-triangle-ramsey-number.md)
+- [Triangle-freeness of a stage coloring](has-no-monochromatic-triangle.md)
 - [Explicit lower bound for the multicolor triangle Ramsey number, as a statement](multicolor-triangle-ramsey-number-explic.md)
 
 - [Superexponential growth of multicolor triangle Ramsey numbers, as a statement](superexponential-growth-of-multicolor-triangle-ramsey-numbers.md)

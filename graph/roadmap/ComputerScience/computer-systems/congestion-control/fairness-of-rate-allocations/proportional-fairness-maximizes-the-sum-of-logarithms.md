@@ -12,6 +12,7 @@ over the feasible allocations (with $\ln 0 = -\infty$).
 
 ## Depends on
 
+- [Network model and feasible rate allocations](network-model-and-feasible-rate-allocations.md)
 - [Proportionally fair rate allocations](proportionally-fair-rate-allocations.md)
 
 ## Sources

@@ -9,4 +9,5 @@ Identify $\mathbb{C}$ with the plane $\{(x, y, 0) : x, y \in \mathbb{R}\}$ in $\
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Definition 3.3.1 and the set-up before it, §3.3, p. 44.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.3, Definition 3.3.1 and the preceding setup, p. 44.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=19), v1.10, §1.3, p. 19, the definition preceding Fig. 1.5: the line from the north pole has a unique intersection with the equatorial plane for every other sphere point, and the north pole maps to infinity.

@@ -1,6 +1,6 @@
 # Linear-time solution of the unconstrained dating problem
 
-In the setting of the [weighted least-squares dating criterion](weighted-least-squares-dating-criterion.md), for a rooted binary tree with tips of known date, at least two of them distinct, branch lengths $b_i$, weights $w_i > 0$ and parent map $a$, the minimizer $(\hat\omega, \hat t_1, \dots, \hat t_{n-1})$ of
+Consider a rooted binary tree with $n \ge 2$ tips whose nodes are numbered $1, \dots, 2n-1$, with root $1$, internal nodes $1, \dots, n-1$ and tips $n, \dots, 2n-1$, and let $a(i)$ be the parent of node $i \ge 2$. In the setting of the [weighted least-squares dating criterion](weighted-least-squares-dating-criterion.md), with the tip dates $t_n, \dots, t_{2n-1}$ known and not all equal, the internal dates $t_1, \dots, t_{n-1}$ unknown, branch lengths $b_i$ and weights $w_i > 0$, the minimizer $(\hat\omega, \hat t_1, \dots, \hat t_{n-1})$ of
 
 $$\varphi(\omega, t) = \sum_{i=2}^{2n-1} w_i\bigl(b_i - \omega(t_i - t_{a(i)})\bigr)^2$$
 
@@ -32,4 +32,4 @@ Item 1 is $\partial\varphi/\partial t_i = 0$ rearranged; node $i$ appears in the
 
 ## Sources
 
-- T.-H. To, M. Jung, S. Lycett, O. Gascuel, "Fast dating using least-squares criteria and algorithms", *Systematic Biology* 65(1) (2016) 82–97, Sections "Linear Dating (LD) Algorithm, Without Constraints" (Equations (5)–(7)) and "Estimating the Root Position for Unrooted Trees" (Equation (9)), <https://doi.org/10.1093/sysbio/syv068> (PMC4678253).
+- T.-H. To, M. Jung, S. Lycett, O. Gascuel, "Fast dating using least-squares criteria and algorithms", *Systematic Biology* 65(1) (2016) 82–97, Sections "Preliminaries and Notation" (node numbering), "Linear Dating (LD) Algorithm, Without Constraints" (Equations (5)–(7)) and "Estimating the Root Position for Unrooted Trees" (Equation (9)), <https://doi.org/10.1093/sysbio/syv068> (PMC4678253).

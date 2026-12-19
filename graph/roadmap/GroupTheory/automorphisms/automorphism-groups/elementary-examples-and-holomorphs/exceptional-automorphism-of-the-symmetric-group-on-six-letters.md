@@ -16,10 +16,13 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 - [Normal subgroups of the symmetric group of degree at least five](../../../permutation-groups/symmetric-groups/normal-subgroups-of-symmetric-group.md), to determine the kernel of that representation
 - [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md), to identify the image with the quotient by the kernel
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../../permutation-groups/symmetric-groups/order-of-alternating-group.md), to rule out $A_6$ as the kernel when the image has more than two elements
+- [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
+- [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
+- [Automorphism group](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 
 ## Expansion
 
-Prerequisites still to attach: the action on the six pairs of antipodally labelled icosahedra; the images of transpositions under this action; and the restriction on the possible image of the transposition class under the inverse isomorphism (McCammond, §1, Lemma 2, and §2, p. 5).
+- Prove that every [automorphism](../../inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $S_6$ maps $T$ onto $T$ or onto $U$ (not covered in Cameron, 2013, §2.2.6).
 
 ## Sources
 
