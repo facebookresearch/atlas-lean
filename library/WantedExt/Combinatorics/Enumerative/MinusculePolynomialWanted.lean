@@ -57,7 +57,6 @@ public theorem_wanted minusculePolynomialA_interlaces_succ (n : ℕ) (hn : 2 ≤
         r ⟨j, Nat.lt_of_succ_lt hj⟩ ≤ s ⟨j, Nat.lt_sub_of_add_lt hj⟩ ∧
           s ⟨j, Nat.lt_sub_of_add_lt hj⟩ ≤ r ⟨j + 1, hj⟩
 
-
 /-- **Bourn–Erickson formula for the minuscule polynomials at one.** For every integer $n \ge 1$,
 the type-A minuscule polynomial $N_n$ satisfies $N_n(1) = (n - 1)\, 2^{2n-3}$.
 
@@ -136,27 +135,6 @@ public theorem_wanted polyaFrequency_iff_hasSum_edrei_product (a : ℕ → ℝ) 
         Summable (fun i => α i + β i) ∧ ∃ ε > 0, ∀ x : ℝ, |x| < ε →
           HasSum (fun n => a n * x ^ n)
             (a 0 * Real.exp (γ * x) * (∏' i, (1 + α i * x)) / ∏' i, (1 - β i * x))
-
-/-- **Pólya–Schur transcendental characterization of multiplier sequences.** Let
-$t_0, t_1, \dots$ be non-negative real numbers with $t_0 \ne 0$. Say a real polynomial splits
-over $\mathbb{R}$ if it is a constant times a product of linear factors $x - r$ with $r$ real
-(the zero polynomial splits). Then the following are equivalent: for every real polynomial
-$\sum_k a_k x^k$ that splits over $\mathbb{R}$, the polynomial $\sum_k a_k t_k x^k$ splits over
-$\mathbb{R}$; and there are a real $\gamma \ge 0$ and non-negative reals
-$\alpha_0, \alpha_1, \dots$ with $\sum_i \alpha_i < \infty$ such that for every real $x$ the series
-$\sum_{n \ge 0} t_n x^n / n!$ converges to $t_0 e^{\gamma x} \prod_{i \ge 0} (1 + \alpha_i x)$.
-
-Convergence at every real $x$ encodes that the exponential generating function is entire.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Lemma 17 (Pólya and Schur, PS14 p. 93). -/
-public theorem_wanted multiplier_sequence_iff_hasSum_exp_mul_tprod (t : ℕ → ℝ)
-    (ht : ∀ k, 0 ≤ t k) (ht0 : t 0 ≠ 0) :
-    (∀ p : ℝ[X], p.Splits →
-      (∑ k ∈ Finset.range (p.natDegree + 1), C (p.coeff k * t k) * X ^ k).Splits) ↔
-      ∃ (γ : ℝ) (α : ℕ → ℝ), 0 ≤ γ ∧ (∀ i, 0 ≤ α i) ∧ Summable α ∧ ∀ x : ℝ,
-        HasSum (fun n => t n / n.factorial * x ^ n)
-          (t 0 * Real.exp (γ * x) * ∏' i, (1 + α i * x))
 
 end
 
