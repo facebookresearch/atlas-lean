@@ -8,13 +8,22 @@ for every $1\le p<\infty$ if $K=K^*$. Without self-adjointness the inequality st
 
 ## Depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
 ## Proof depends on
 
 - [Spectral theorem for compact normal operators](../spectral-theory/compact-normal-hilbert-basis.md)
 - [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
+
+## Expansion
+
+A good expansion links:
+
+- the bound $|\langle v,Kv\rangle|\le\sum_kd_k|\langle e_k,v\rangle|^2$ for self-adjoint $K$, from the equality of row and column sums
+- Hölder's inequality for weighted sums of nonnegative numbers
+- Parseval's identity and Bessel's inequality for orthonormal families
+- a page for the singular values of a compact operator and the Schatten norm $\|K\|_p$
 
 ## Sources
 
