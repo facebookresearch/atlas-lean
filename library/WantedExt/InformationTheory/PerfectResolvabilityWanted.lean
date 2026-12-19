@@ -95,6 +95,14 @@ independent given $Y$, and $U$ and $Y$ are conditionally independent given $Z$. 
 use three distinct variable positions each, whether or not some of the variables agree almost
 surely.
 
+The finite-entropy hypotheses on $Y$ and $Z$ are the source's setting and are kept, although the
+following argument, derived here, does not use them. The forward direction takes $U = X$, whose
+entropy is finite by definition. In the converse, $X$ can be taken to be the common part $G$ of
+$Y$ and $Z$, the connected component of $(Y, Z)$ in the bipartite graph of pairs of positive
+probability. It is a function of $Y$ and of $Z$, so conditional independence of $Y$ and $Z$ given
+$U$ makes $G$ conditionally independent of itself given $U$, hence almost surely a function of
+$U$; its entropy is therefore at most the entropy of $U$, which is finite.
+
 Sources: [C. T. Li, *The undecidability of conditional affine information inequalities and
 conditional independence implication with a binary constraint* (Section V-B, proof of Theorem 4,
 p. 15)][li2022undecidabilityaffinearxiv], the equivalence of $\mathrm{RES}(Y, Z)$ with
