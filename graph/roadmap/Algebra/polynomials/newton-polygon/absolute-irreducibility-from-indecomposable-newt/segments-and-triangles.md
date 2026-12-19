@@ -23,8 +23,9 @@ This is one gcd across all four coordinates. It does not require every edge to b
 
 ## Expansion
 
-Specialize Gao’s criterion as recalled in Gao–Lauder, Theorem 7 (p. 8), to a point base for the segment and a segment base for the triangle.
+Specialize Gao’s cone construction (Gao–Lauder, Theorem 7, p. 8) to a point base for the segment and a segment base for the triangle.
 
 ## Sources
 
+- The segment and triangle cases of the cone construction in S. Gao, *Absolute irreducibility of polynomials via Newton polytopes*, Journal of Algebra 237 (2001), no. 2, 501–520, doi:10.1006/jabr.2000.8586, in the section giving that construction (§4 of the author’s preprint) (not read; unverified).
 - The segment and triangle cases of Gao’s construction recalled in S. Gao and A. G. B. Lauder, [*Decomposition of Polytopes and Polynomials*](https://arxiv.org/pdf/math/0012099v1), arXiv:math/0012099v1 (12 December 2000), §3, Theorem 7 and the discussion immediately following Theorem 8, p. 8. Published in *Discrete & Computational Geometry* 26 (2001), 89–104.

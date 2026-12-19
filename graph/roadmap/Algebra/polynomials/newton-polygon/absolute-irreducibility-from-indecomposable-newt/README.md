@@ -27,4 +27,5 @@ The Newton polygon of a product is the sum of the factors’ Newton polygons. If
 
 ## Sources
 
+- S. Gao, *Absolute irreducibility of polynomials via Newton polytopes*, Journal of Algebra 237 (2001), no. 2, 501–520, doi:10.1006/jabr.2000.8586, for Gao’s irreducibility criterion and for the cone construction with its segment and triangle cases (§4 of the author’s preprint) (not read; unverified).
 - S. Gao and A. G. B. Lauder, [*Decomposition of Polytopes and Polynomials*](https://arxiv.org/pdf/math/0012099v1), arXiv:math/0012099v1 (12 December 2000), §2.1, pp. 4–5, for Gao’s criterion recalled in Corollary 2; §2.3, p. 7, for the edge comparisons; §3, p. 8, for Gao’s gcd construction recalled in Theorem 7; §4.1, pp. 12–13, for Gao and Lauder’s Lemma 13. Published in *Discrete & Computational Geometry* 26 (2001), 89–104.

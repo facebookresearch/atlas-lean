@@ -27,4 +27,5 @@ Formalize the planar case of Gao’s criterion as recalled in Gao–Lauder, Coro
 
 ## Sources
 
+- Planar case of Gao’s irreducibility criterion in S. Gao, *Absolute irreducibility of polynomials via Newton polytopes*, Journal of Algebra 237 (2001), no. 2, 501–520, doi:10.1006/jabr.2000.8586 (not read; unverified).
 - Planar case of Gao’s sufficient irreducibility criterion recalled in S. Gao and A. G. B. Lauder, [*Decomposition of Polytopes and Polynomials*](https://arxiv.org/pdf/math/0012099v1), arXiv:math/0012099v1 (12 December 2000), §2.1, Corollary 2 and its preceding argument, pp. 4–5. Published in *Discrete & Computational Geometry* 26 (2001), 89–104.
