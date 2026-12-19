@@ -11,7 +11,9 @@ I_{\mathrm{NCE},K}(P,f)\le I_{\mathrm{nats}}(X;Y)
 = D_{\mathrm{KL}}(P\,\|\,P_X\otimes P_Y).
 $$
 
-Here $(X,Y)$ has law $P$. Mutual information is in nats, that is, $\ln 2$ times its value in bits.
+Here $(X,Y)$ has law $P$. Compare both sides in the extended reals $[-\infty,+\infty]$:
+embed the signed real objective unchanged, and retain $+\infty$ when the divergence is infinite.
+Mutual information is in nats, that is, $\ln 2$ times its value in bits.
 The right side is $+\infty$ if $\log(dP/d(P_X\otimes P_Y))$ is not integrable under $P$.
 
 ## Depends on
@@ -24,8 +26,10 @@ The right side is $+\infty$ if $\log(dP/d(P_X\otimes P_Y))$ is not integrable un
 
 ## Proof depends on
 
+- [Measurable functions of independent random variables are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-comp.md), keeping the matched pair $(X_i,Y_i)$ intact and projecting every other pair to $Y_j$.
+- [Joint law of a finite independent family of random variables](../../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md) for the resulting law $M\otimes P$, with the other candidates first and $M=P_Y^{\otimes(K-1)}$ (the empty product for $K=1$).
+- [Kl Div prod prod eq kl Div](../../../../InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence/reference-output-kl-identity/kl-div-prod-prod-eq-kl-div.md) to cancel the common factor $M$ when comparing $M\otimes P$ with $M\otimes(P_X\otimes P_Y)$.
 - [Mean of the InfoNCE ratio under independent sampling](infonce-independent-ratio.md)
-- [Chain rule for the relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div-comp-prod-eq-add.md)
 - [Donsker–Varadhan inequality, integral form](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integral-sub-log-integral-exp-le-integra.md)
 - [Additivity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 
