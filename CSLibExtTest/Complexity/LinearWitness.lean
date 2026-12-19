@@ -33,5 +33,16 @@ private def lineSystem : Rows 2 2 := fun i k => match k with
   | some j => if i = j then 1 else -1
 #guard check lineSystem 2 (fun j => if j = 0 then 3 else 2)
 #guard !(check lineSystem 2 (fun _ => 2))
+-- Width 2: denominator 2 = [false,true], then (sign, magnitude) for x₀ = 3 and x₁ = 2.
+#guard verify lineSystem 2 [false,true, false,true,true, false,false,true]
+-- The coordinate-swapped word encodes (2, 3)/2, which violates x₀ - x₁ = 1/2.
+#guard !(verify lineSystem 2 [false,true, false,false,true, false,true,true])
+-- A correctly sized word with zero denominator is rejected.
+#guard !(verify fractional 2 [false,false, true,true,true])
+-- x ≤ 1: the zero numerator is accepted with either sign bit (`true` marks a negative value).
+private def upperOne : Rows 1 1 := fun _ _ => 1
+#guard verify upperOne 1 [true, false,false]
+#guard verify upperOne 1 [true, true,false]
+#guard verify upperOne 2 [true,false, true,true,false]
 #guard !(check (m := 1) (n := 0) (fun _ _ => -1) 1 Fin.elim0)
 #guard verify (m := 0) (n := 0) (fun i => Fin.elim0 i) 1 [true]

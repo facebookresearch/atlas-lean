@@ -9,6 +9,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.Order.Star.Rat
+import MathlibExt.Analysis.Convex.RationalLinearFeasibilityBound
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -95,14 +97,7 @@ private theorem gram_sol {I J : Type*} [Fintype I] [Fintype J] [DecidableEq J]
     ext i j; simp [K,castQ,Matrix.mul_apply,Matrix.transpose_apply]
   have rhs : (fun j => ((Cᵀ.mulVec b j : ℤ) : ℚ)) = Kᴴ.mulVec (fun i => (b i : ℚ)) := by
     funext i; simp [K,castQ,Matrix.mulVec,dotProduct]
-  have PD : (Kᴴ*K).PosDef := by
-    apply Matrix.PosDef.of_dotProduct_mulVec_pos (by simp [Matrix.IsHermitian])
-    intro v hv
-    have nz : K.mulVec v ≠ 0 := by intro z; apply hv; apply inj; simpa using z
-    rw [←Matrix.mulVec_mulVec,Matrix.dotProduct_mulVec]
-    simp only [star_trivial,Matrix.conjTranspose_eq_transpose_of_trivial,Matrix.vecMul_transpose]
-    exact lt_of_le_of_ne (Finset.sum_nonneg fun i _ => mul_self_nonneg _)
-      (Ne.symm (dotProduct_self_eq_zero.not.mpr nz))
+  have PD : (Kᴴ*K).PosDef := Matrix.PosDef.conjTranspose_mul_self K inj
   dsimp only; constructor
   · have pd := PD.det_pos; rw [←gram,←cdet] at pd; exact_mod_cast pd
   · intro j; let G := Cᵀ*C; let h := Cᵀ.mulVec b
@@ -305,16 +300,12 @@ def width (m n B : ℕ) := 1+n*(n+(m+n)+2*(B*(n+2)))
 private theorem capacity (m n B : ℕ) :
     n.factorial*((m+n)*(2^(B*(n+2)))^2)^n < 2^(width m n B) := by
   let k := B*(n+2)
-  have a := Nat.factorial_le_pow n
-  have b : n ≤ 2^n := Nat.lt_two_pow_self.le
-  have c : m+n ≤ 2^(m+n) := Nat.lt_two_pow_self.le
-  have h := Nat.mul_le_mul (a.trans (Nat.pow_le_pow_left b n))
-    (Nat.pow_le_pow_left (Nat.mul_le_mul_right ((2^k)^2) c) n)
-  have he : (2^n)^n*((2^(m+n)*(2^k)^2)^n) = 2^(n*(n+(m+n)+2*k)) := by
-    rw [←Nat.mul_pow,←pow_mul,←pow_add,←pow_add,←pow_mul]; congr 1; ring
-  rw [he] at h
+  have h := MathlibExt.Analysis.Convex.LPBasic.factorial_mul_pow_le_two_pow n (m+n) k
+  have hp : ((m+n)*(2^k)^2)^n ≤ ((m+n)*4^k+1)^n := by
+    apply Nat.pow_le_pow_left; rw [← pow_mul, mul_comm k 2, pow_mul]; norm_num
   change n.factorial*((m+n)*(2^k)^2)^n < 2^(1+n*(n+(m+n)+2*k))
-  apply lt_of_le_of_lt h; rw [pow_add]; have := Nat.two_pow_pos (n*(n+(m+n)+2*k)); omega
+  apply lt_of_le_of_lt ((Nat.mul_le_mul_left _ hp).trans h); rw [pow_add]
+  have := Nat.two_pow_pos (n*(n+(m+n)+2*k)); omega
 
 /-- **Every feasible rational system has a short checked assignment.**
 Consider $m$ inequalities in $n$ variables. Suppose each input numerator has absolute value at
@@ -385,9 +376,13 @@ private theorem list_len (w : ℕ) (l : List ℤ) : (entries w l).length = l.len
   | cons z zs ih => simp [entries,signed,bits,ih,Nat.succ_mul]; omega
 
 /-- **Check a fixed-width binary LP certificate.**
-The first unsigned field is the common denominator, followed by one sign bit and one unsigned
-magnitude per variable, in coordinate order. Read little-endian bits and reject incorrect total
-length before invoking the integer row checks. A zero common denominator cannot pass.
+A word of length $w+n(w+1)$ is read as follows. Its first $w$ bits are the common denominator
+$d$, an unsigned number in little-endian order. Then, for each variable in coordinate order,
+come one sign bit and $w$ magnitude bits (little-endian): the numerator is minus the magnitude
+when the sign bit is `true` and the magnitude when it is `false`, so a zero magnitude gives
+zero with either sign bit. The word is accepted exactly when its length is $w+n(w+1)$ and
+$d$ and these numerators pass the integer row check `check`, which requires $d>0$; in
+particular a zero common denominator cannot pass.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §2.1, Example 2.2, p. 40,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
