@@ -9,10 +9,13 @@ Let $G$ be a simply connected simple complex linear algebraic group and $V$ a fi
 - [Minuscule weights](minuscule-weight.md)
 - [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [Cartan subgroup of a connected group variety](../../../GroupTheory/linear-groups/cartan-subgroup-of-a-connected-group-variety.md)
+- [Weight spaces of a representation of an algebraic group](../../../GroupTheory/linear-groups/weight-spaces-of-a-representation-of-an-algebraic-group.md)
+- [Weyl group of a connected group variety with respect to a maximal torus](../../../GroupTheory/linear-groups/weyl-group-of-a-connected-group-variety-with-respect-to-a-maximal-torus.md)
 
-## Expansion
+## Proof depends on
 
-Still to attach: Cartan subgroups of simple complex algebraic groups, their Weyl groups and the torus weight spaces of a representation.
+None.
 
 ## Sources
 
