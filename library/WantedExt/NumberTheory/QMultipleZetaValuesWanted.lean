@@ -704,51 +704,6 @@ public theorem_wanted bzChainSum_dual (k d : List ℕ) (hlen : k.length = d.leng
     bzChainSum (bzChainWord (d.zip k)) (N + 1) N =
       bzChainSum (bzChainWord (k.zip d).reverse) (N + 1) N
 
-/-- **Bradley–Zhao dual index.** For an index $k = (k_1, \dots, k_r)$ of natural numbers, form the
-word $x^{k_1 - 1} y \cdots x^{k_r - 1} y$ in two letters $x$ and $y$ (each $k_i - 1$ truncated at
-$0$); when all $k_i \ge 1$ this is $z_{k_1} \cdots z_{k_r}$ with $z_k = x^{k-1} y$. Apply the
-anti-automorphism $\tau$ of words with $\tau(x) = y$ and $\tau(y) = x$, which reverses a word and
-swaps its letters, and write the result as $x^{n_1} y \cdots x^{n_s} y \, x^e$. The BZ dual index
-of $k$ is $(n_1 + 1, \dots, n_s + 1)$; the trailing $x^e$ is dropped. For an admissible index
-($k_1 \ge 2$ and all $k_i \ge 1$, or empty) $e = 0$, so the dual index is the index of
-$\tau(z_{k_1} \cdots z_{k_r})$.
-
-Equivalently, it is the SZ dual index of $(k_1 - 1, \dots, k_r - 1)$ with every entry increased
-by one.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 7 (BZ duality, the map `τ`). -/
-public def bzDualIndex (k : List ℕ) : List ℕ :=
-  (szDualIndex (k.map (· - 1))).map (· + 1)
-
-/-- **Bradley–Zhao dual of $(3)$.** The Bradley–Zhao dual index of $(3)$ is $(2, 1)$. In terms of
-words in the letters $x$ and $y$, with $z_k = x^{k-1} y$ and $\tau$ the anti-automorphism of words
-that reverses a word and swaps $x$ and $y$, this says $\tau(z_3) = \tau(x x y) = x y y = z_2 z_1$.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 7 (BZ duality). -/
-public theorem bzDualIndex_three : bzDualIndex [3] = [2, 1] := by decide
-
-/-- **Duality for restricted OOZ-qMZVs.** Call an index $(k_1, \dots, k_r)$ of natural numbers
-admissible if $k_j \ge 1$ for all $j$ and, when $r \ge 1$, $k_1 \ge 2$. Extend
-$\zeta_q^{\mathrm{OOZ}}$ and the map $U$ linearly to formal $\mathbb{Q}$-linear combinations of
-indices, and let $\tau$ act on such a combination by replacing each index with its BZ dual index.
-Let $w$ be an admissible index and let $x$ be a $\mathbb{Q}$-linear combination of admissible
-indices with $U(x) = \tau(U(w))$. Then $\zeta_q^{\mathrm{OOZ}}(x) = \zeta_q^{\mathrm{OOZ}}(w)$.
-
-Since $U$ is a bijection on combinations of admissible indices (Proposition 12 (i) of the source),
-this is the identity
-$\zeta_q^{\mathrm{OOZ}} = \zeta_q^{\mathrm{OOZ}} \circ U^{-1} \circ \tau \circ U$ on
-admissible indices.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Theorem 17 (i) (after Ebrahimi-Fard, Manchon and Singer) (`integers-2024-A6-thm-17`). -/
-public theorem_wanted sum_oozQMZV_eq_of_oozToBZ_eq_bzDual (w : List ℕ) (hw : ∀ a ∈ w, 1 ≤ a)
-    (hw₁ : ∀ a ∈ w.head?, 2 ≤ a) (x : List ℕ →₀ ℚ)
-    (hx : x ∈ Finsupp.supported ℚ ℚ {v : List ℕ | (∀ a ∈ v, 1 ≤ a) ∧ ∀ a ∈ v.head?, 2 ≤ a})
-    (hUx : Finsupp.linearCombination ℚ oozToBZ x = (oozToBZ w).mapDomain bzDualIndex) :
-    (x.sum fun v c => c • oozQMZV v) = oozQMZV w
-
 /-- **The empty SZ-star qMZV.** The SZ-star qMZV of the empty index is $1$:
 $\zeta_q^{SZ,\star}(\varnothing) = 1$.
 
