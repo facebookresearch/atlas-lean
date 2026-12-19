@@ -138,8 +138,8 @@ $\mathbb Z/p^a\mathbb Z\times\mathbb Z$, the number of additive subgroups of ind
 is $1+p+\cdots+p^{\min(a,m)}$; for `m = 0` this is `1` (the whole group). This counts
 subgroups, not isomorphism classes.
 
-Source: Keith Conrad, *Counting subgroups of ℤ/pᵃℤ × ℤ/pᵇℤ*, Corollary 7, p. 4,
-<https://kconrad.math.uconn.edu/blurbs/grouptheory/countsubgpZpaZpb.pdf>.
+Source: [K. Conrad, *Counting subgroups of ℤ/pᵃℤ × ℤ/pᵇℤ*
+(Corollary 7, p. 4)][conradCountSubgroups].
 The triangular parametrization proof is derived here. -/
 public theorem mixed_cyclic_prime_index_count (p a m : ℕ) (hp : p.Prime) (_ha : 1 ≤ a) :
     {H : AddSubgroup (ZMod (p ^ a) × ℤ) | H.index = p ^ m}.ncard =
