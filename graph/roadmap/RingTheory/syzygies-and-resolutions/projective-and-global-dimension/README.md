@@ -16,5 +16,8 @@ resolution of the quotient, is in
 - [Global dimension of a ring](global-dimension.md)
 - [Monotonicity of global dimension bounds](mono.md)
 - [Global dimension bounds](global-dimension-le-iff.md)
+- [Splitting off a trivial summand](splitting-trivial-summand.md)
+- [Exactness criterion for complexes of finite free modules](exactness-criterion-finite-free-complex.md)
+- [Depth inequalities in a short exact sequence](depth-in-short-exact-sequence.md)
 - [Auslander–Buchsbaum formula](auslander-buchsbaum-formula.md)
 - [Serre's homological characterization of regular local rings](serre-regularity-criterion.md)
