@@ -5,6 +5,7 @@ Graphs drawn in the plane and on the square lattice, crossing numbers, Euler's f
 - [Discrete Gauss–Bonnet formula for polyominoes](discrete-gauss-bonnet-formula-for-polyominoes/README.md)
 - [Euler's formula and cycle rank](euler-s-formula-and-cycle-rank/README.md)
 - [Euler's formula for connected plane graphs](euler-s-formula-for-connected-plane-graphs.md)
+- [Euler’s formula for 2-cell embeddings in the projective plane](euler-s-formula-for-two-cell-projective-plane-embeddings.md)
 - [Edge and face bounds for planar graphs](edge-and-face-bounds-for-planar-graphs.md)
 - [Planar graphs have a vertex of degree at most five](planar-graphs-have-a-vertex-of-degree-at-most-five.md)
 - [Half of the vertices of a maximal planar graph have degree at most eight](half-of-the-vertices-of-a-maximal-planar-graph-have-degree-at-most.md)

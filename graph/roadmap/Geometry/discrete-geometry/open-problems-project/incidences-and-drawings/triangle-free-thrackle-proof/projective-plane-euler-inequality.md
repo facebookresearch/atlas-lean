@@ -16,7 +16,11 @@ $$
 
 ## Proof depends on
 
-The proof of Lemma 2 invokes Euler’s formula for the embedding.
+- [Euler’s formula for 2-cell embeddings in the projective plane](../../../../../GraphTheory/planar-graphs-and-minors/euler-s-formula-for-two-cell-projective-plane-embeddings.md): the proof of Lemma 2 invokes Euler’s formula for the embedding.
+
+## Expansion
+
+A good expansion adds a page for $v-e+f\ge1$ for any embedding of a connected graph in the projective plane, or a page showing that a parity embedding of a non-bipartite connected graph is 2-cell, each from a settling source. It then links that page here beside the 2-cell formula.
 
 ## Sources
 
