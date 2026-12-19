@@ -14,7 +14,9 @@ for every $u \in \mathcal U$.
 
 **Theorem.** A preference relation on $F$ satisfies independence, continuity and reduction if and only if it admits a single-prior expected multi-utility representation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
