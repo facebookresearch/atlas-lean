@@ -41,12 +41,10 @@ conjecture.
 
 ## References
 
-* Tsz Ho Chan, *Arithmetic Progressions Among Powerful Numbers*, Journal of Integer
-  Sequences 26 (2023), Article 23.1.1, Conjecture `abc` at source lines 111–117,
-  <https://cs.uwaterloo.ca/journals/JIS/VOL26/Chan/chan33.tex>.
-* A. Granville and T. J. Tucker, *It's as easy as abc*, Notices of the AMS 49 (2002),
-  1224–1231, the statement of Oesterlé and Masser's abc-conjecture on p. 1227,
-  <https://dms.umontreal.ca/~andrew/PDF/abc.pdf>.
+* [T. H. Chan, *Arithmetic Progressions Among Powerful Numbers*
+  (Conjecture 5, p. 2)][chan2023powerful]: the form for coprime integers of any sign.
+* [A. Granville and T. J. Tucker, *It's As Easy As abc* (p. 1227)][granville2002abc]: the form
+  of Oesterlé and Masser for coprime positive integers.
 -/
 
 @[expose] public section
@@ -64,9 +62,8 @@ $\operatorname{rad}(0) = 1$.
 This is the statement of the target `MetaMathlibExt.abc_conjecture` in `WantedExt`, defined
 here so that results can assume it; it is not proved.
 
-Source: Tsz Ho Chan, *Arithmetic Progressions Among Powerful Numbers*, Journal of Integer
-Sequences 26 (2023), Article 23.1.1 (Conjecture `abc`, source lines 111–117),
-<https://cs.uwaterloo.ca/journals/JIS/VOL26/Chan/chan33.tex>. -/
+Source: [T. H. Chan, *Arithmetic Progressions Among Powerful Numbers*
+(Conjecture 5, p. 2)][chan2023powerful]. -/
 def AbcConjecture : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ a b c : ℤ, a + b = c → Int.gcd a b = 1 →
     ((max (max a.natAbs b.natAbs) c.natAbs : ℕ) : ℝ) ≤
@@ -79,9 +76,8 @@ with $a + b = c$ and $\gcd(a, b) = 1$, where
 $\operatorname{rad}(n)$ is the product of the distinct primes dividing $n$. It is equivalent to
 `MetaMathlibExt.AbcConjecture` (`MetaMathlibExt.abcConjecture_iff_nat`, derived here).
 
-Source: A. Granville and T. J. Tucker, *It's as easy as abc*, Notices of the AMS 49 (2002)
-(Oesterlé and Masser's abc-conjecture, p. 1227), <https://dms.umontreal.ca/~andrew/PDF/abc.pdf>.
--/
+Source: [A. Granville and T. J. Tucker, *It's As Easy As abc* (Oesterlé and Masser's
+abc-conjecture, p. 1227)][granville2002abc]. -/
 def AbcConjectureNat : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ C : ℝ, 0 < C ∧ ∀ a b c : ℕ, 0 < a → 0 < b → a.Coprime b → a + b = c →
     (c : ℝ) ≤ C * ((radical (a * b * c) : ℕ) : ℝ) ^ (1 + ε)
