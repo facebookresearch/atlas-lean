@@ -22,14 +22,15 @@ against this density is the same as integrating the test of the log under the ga
 to one and has its unique maximum at $\log(a/r)$, including for shapes no larger than one.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
+University Press (2003), §23.3, (23.15)–(23.19), pp. 313–314 (not read; unverified), gives the
+density in log coordinates, its normalization and its unimodality.
 
 Source: R. Kaneko, “Elaboration of the Coale-McNeil Nuptiality Model as the Generalized Log
 Gamma Distribution: A New Identity and Empirical Enhancements,” *Demographic Research* 9
 (2003), §2.2, pp. 228–230, (7) and the mode and log-gamma specialization on p. 230,
 <https://www.demographic-research.org/volumes/vol9/10/9-10.pdf> The stated log-gamma density
-and mode give this law after translating the unit-rate log variate by $-\log r$. The statement
-and proof here are this formalization's own. -/
+and mode give this law after translating the unit-rate log variate by $-\log r$; that
+translation is derived here. -/
 public theorem logarithmic_gamma_law (a r : ℝ) (ha : 0 < a) (hr : 0 < r) :
     let g := fun z => r ^ a / Gamma a * exp (a * z - r * exp z)
     let m := log (a / r)
