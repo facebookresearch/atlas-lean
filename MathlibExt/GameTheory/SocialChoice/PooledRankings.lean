@@ -164,7 +164,7 @@ theorem runoffRanking_perm (P : Multiset (Equiv.Perm (Fin 3))) :
     · change (2 :: rest 0 1).Perm [0, 1, 2]; dsimp only [rest]; split <;> decide
   exact h _
 
-/-- **Pooling can reverse induced instant-runoff rankings.**
+/-- **Pooling can change induced instant-runoff rankings.**
 This concerns the fixed-priority rule `runoffRanking` (the largest tied label is eliminated and
 the smaller label wins a tied head-to-head comparison).
 Write $ABC$ for the strict ballot preferring $A$ to $B$ to $C$, with labels $A=0,B=1,C=2$.
