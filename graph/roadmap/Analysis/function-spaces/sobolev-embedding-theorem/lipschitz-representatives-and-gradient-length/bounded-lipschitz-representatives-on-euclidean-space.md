@@ -23,10 +23,12 @@ Membership in this Sobolev space requires both $u$ and all its first weak partia
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the smooth derivative along the segment between two fixed points, bound by the uniform gradient estimate times the segment length, then pass to the limit on that segment.
 - [Completeness of Sobolev spaces on open domains](../../sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): its weak-subsequence clause with $k=0,p=2$ applies to the coordinate difference quotients on bounded open sets, since their absolute values are bounded by $L$.
 - [Mazur's lemma, explicit finite convex combinations](../../../banach-spaces/duality-and-weak-topologies/mazur-s-lemma/exists-finite-convex-combination-norm-su.md): the finite convex combinations still satisfy the pointwise bound $L$. From norm convergence in $L^2$ take an almost-everywhere convergent subsequence, so the weak partial has the same coordinate bound. Exhausting the space by balls gives essential boundedness of all partials; boundedness of the representative supplies the order-zero condition.
+- [Local existence of a weak partial derivative](local-existence-of-a-weak-partial-derivative.md): once the difference-quotient limits have been identified as weak partial derivatives on the balls, assemble them into a global weak partial derivative that agrees almost everywhere with the local one on each ball.
 
 ## Expansion
 
-Attach the local continuous-representative step from Remarks 3.25, p. 77, and the difference-quotient test identity identifying the weak subsequential limits as the partial derivatives (proof of Theorem 2.32(2), p. 53, reused on p. 80).
+
+The locality lemma assembles the weak partial derivatives on balls into a global weak partial derivative. Attach the local continuous-representative step from Remarks 3.25, p. 77, and the difference-quotient test identity that identifies the weak subsequential limits on the balls (proof of Theorem 2.32(2), p. 53, reused on p. 80).
 
 ## Sources
 
