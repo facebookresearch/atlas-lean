@@ -11,6 +11,7 @@ Noncommutative rings and finite-dimensional associative algebras, including divi
 - [Simple and semisimple rings](simple-and-semisimple-rings/README.md)
 - [Splitting of quaternion algebras](splitting-of-quaternion-algebras/README.md)
 - [Primitives of the Cartier dual and the cotangent space at the counit](primitives-of-the-cartier-dual-and-the-cotangent/README.md)
+- [Membership in an indexed intersection of subalgebras](membership-in-a-subalgebra-intersection.md)
 - [Amitsur–Levitzki theorem](amitsur-levitzki.md)
 - [Burnside's theorem on matrix algebras](burnside-matrix.md)
 - [Centralizer of a non-scalar rational quaternion](commute-iff-exists-eq-smul-one-add-smul.md)
