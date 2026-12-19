@@ -30,3 +30,5 @@ Virasoro primary-gap bounds at zero angular potential. The setting is positive s
 - [Rigidity of the limiting zero law for slope-attaining functionals](rigidity-of-the-zero-law.md)
 - [Weighted mass bound on the strip edges](cardy-strip-edge-bound.md)
 - [Real-axis slit-strip bound with explicit tip dependence](real-axis-slit-strip-bound.md)
+- [Negative Cardy mass at a weakly feasible threshold](weak-feasibility-half-mass.md)
+- [Compactly supported temperature distributions give odd radial functionals](finite-order-crossing-functionals.md)
