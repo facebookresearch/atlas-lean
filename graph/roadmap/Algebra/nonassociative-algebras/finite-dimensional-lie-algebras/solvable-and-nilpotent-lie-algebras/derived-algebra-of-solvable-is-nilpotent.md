@@ -12,7 +12,7 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 
 ## Proof depends on
 
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the extension of scalars
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the extension of scalars
 - [Representation of a Lie algebra](lie-algebra-representation.md), for the adjoint action
 - [Lie's theorem: a solvable Lie algebra acts by upper triangular matrices](lie-theorem-upper-triangular.md), applied to the adjoint representation after extending scalars to an algebraic closure
 - [Center of a Lie algebra](lie-algebra-center.md), the kernel of the adjoint representation

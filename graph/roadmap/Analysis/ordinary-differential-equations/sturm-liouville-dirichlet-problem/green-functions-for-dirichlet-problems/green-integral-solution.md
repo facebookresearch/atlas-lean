@@ -12,7 +12,7 @@ belongs to $C^2(I;\mathbb C)$, vanishes at $0$ and $1$, and satisfies $Lu=f$.
 
 - [Dirichlet realization of a second-order ordinary differential expression](second-order-dirichlet-realization.md)
 - [Classical Green function for a second-order Dirichlet problem](classical-dirichlet-green-function.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 

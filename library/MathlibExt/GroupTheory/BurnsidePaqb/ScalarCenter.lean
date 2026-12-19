@@ -200,7 +200,7 @@ omit [Fintype G] in
 irreducible representation of a group $G$ on a finite-dimensional complex vector space $V$ with
 $\dim V > 1$. Then the scalar center of $\rho$ is a proper subgroup of $G$. -/
 theorem charCenter_proper_of_nonlinear {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] [Nontrivial V] (ρ : Representation ℂ G V)
+    [Nontrivial V] (ρ : Representation ℂ G V)
     [Representation.IsIrreducible ρ] (h : 1 < Module.finrank ℂ V) :
     charCenter ρ ≠ ⊤ := by
   intro htop

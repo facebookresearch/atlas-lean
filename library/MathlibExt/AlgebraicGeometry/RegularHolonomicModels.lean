@@ -70,6 +70,8 @@ structure LocalRegularGoodFiltration (N : NativeDModule n X) (U : Opens X) where
     (characteristicIdeal n X N U good x hx (symbol x hx)).radical ≤
       characteristicIdeal n X N U good x hx (symbol x hx)
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}] in
 /-- The radical form is definitionally the reduced characteristic ideal's annihilation condition. -/
 theorem LocalRegularGoodFiltration.gradedAnnihilator_isRadical
     {N : NativeDModule n X} {U : Opens X} (G : LocalRegularGoodFiltration n X N U)

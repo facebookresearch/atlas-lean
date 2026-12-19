@@ -137,7 +137,7 @@ theorem rsf_offSupportComponent_exists_boundaryDart {a : Site 2}
   have ha_supp : a ∈ Vc.support := Vc.start_mem_support
   have ha_notin : a ∉ offSupportComponent Vc seed := fun hin =>
     offSupportComponent_offSupport Vc hseed hin ha_supp
-  exact rsf_exists_boundaryDart _ (seed_mem_offSupportComponent Vc seed) ha_notin
+  exact rsf_exists_boundaryDart _ (SimpleGraph.Reachable.refl _) ha_notin
 
 theorem rsf_fcb_reachable_offSupportComponent_eq {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     {x y : {z : Site 2 // z ∉ Vc.support}} (h : (fcb_offComplGraph Vc).Reachable x y) :
@@ -154,7 +154,7 @@ theorem rsf_fcb_reachable_of_offSupportComponent_eq {a : Site 2}
     (heq : offSupportComponent Vc (u : Site 2) = offSupportComponent Vc (v : Site 2)) :
     (fcb_offComplGraph Vc).Reachable u v := by
   have hv : (v : Site 2) ∈ offSupportComponent Vc (u : Site 2) := by
-    rw [heq]; exact seed_mem_offSupportComponent Vc _
+    rw [heq]; exact SimpleGraph.Reachable.refl _
   rw [mem_offSupportComponent] at hv
   obtain ⟨p, hp⟩ := offSupport_reachable_to_offSupportWalk Vc hv u.2
   exact (fcb_induce_reachable_iff Vc).mpr ⟨p, hp⟩
