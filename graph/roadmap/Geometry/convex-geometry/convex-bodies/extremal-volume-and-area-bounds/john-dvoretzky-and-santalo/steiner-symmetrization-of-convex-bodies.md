@@ -19,7 +19,7 @@ Then:
 
 - [Convex set](../../../convex-set.md)
 - [Blaschke selection theorem](../../brunn-minkowski-and-pr-kopa-leindler-inequalitie/mixed-volumes-and-aleksandrov-fenchel/blaschke-selection-theorem.md)
-- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md)
+- [Polar of a set](../../../../../Analysis/convex-analysis-and-variations/convex-cones-polars-and-convex-topology/polar-sets/polar-set.md)
 
 ## Proof depends on
 
