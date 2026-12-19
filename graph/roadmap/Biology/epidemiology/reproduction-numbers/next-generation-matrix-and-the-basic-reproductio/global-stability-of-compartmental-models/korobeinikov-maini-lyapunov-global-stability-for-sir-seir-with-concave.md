@@ -10,9 +10,7 @@ with birth and death rate $\mu$, recovery rate $\delta$ and loss-of-immunity rat
 
 The Section 3 results are on their own pages: [Basic reproduction number for SIRS with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md), [Incidence slope at a SIRS endemic equilibrium](sirs-endemic-incidence-slope-bound.md), [Equilibrium threshold for SIRS with concave incidence](sirs-equilibrium-threshold-with-concave-incidence.md), [Local stability for SIRS with concave incidence](sirs-local-stability-with-concave-incidence.md), [Basic reproduction number for SEIRS with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), [Incidence slope at a SEIRS endemic equilibrium](seirs-endemic-incidence-slope-bound.md), [Equilibrium threshold for SEIRS with concave incidence](seirs-equilibrium-threshold-with-concave-incidence.md), [Local stability for SEIRS with concave incidence](seirs-local-stability-with-concave-incidence.md).
 
-Remaining:
-
-1. As a separate statement, Theorem 4.1 of the source under its own conditions (2.1)–(2.3) with a finite slope $g'(0)$, which differ from the adapted hypotheses of the [SIR endemic case](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/sir-endemic-globally-stable.md) in both directions.
+Theorem 4.1 under the source’s incidence conditions and a finite right derivative $g'(0^+)$ is stated separately for the [SIR endemic case](sir-endemic-global-stability-with-separable-concave-incidence.md), [SIR disease-free case](sir-disease-free-global-stability-with-separable-concave-incidence.md), [SEIR endemic case](seir-endemic-global-stability-with-separable-concave-incidence.md), and [SEIR disease-free case](seir-disease-free-global-stability-with-separable-concave-incidence.md). The proof expansion still needs the local arguments at $R_0=1$ for SIRS and SEIRS and the Lyapunov derivative and invariant-set arguments for Theorem 4.1.
 
 ## Sources
 
