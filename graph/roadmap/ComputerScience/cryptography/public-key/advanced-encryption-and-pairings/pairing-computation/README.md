@@ -7,3 +7,4 @@ Miller functions, Miller's algorithm, and the Tate–Lichtenbaum pairing on elli
 - [Miller's algorithm](millers-algorithm.md)
 - [Tate–Lichtenbaum pairing](tate-lichtenbaum-pairing.md)
 - [The reduced Tate–Lichtenbaum pairing is perfect](reduced-tate-pairing-is-perfect.md)
+- [Miller updates that land at infinity](miller-updates-at-infinity.md)

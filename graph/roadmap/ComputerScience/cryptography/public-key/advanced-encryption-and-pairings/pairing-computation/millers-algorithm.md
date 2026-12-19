@@ -17,10 +17,14 @@ It returns $f$. If every line function $G_{T,T}$ and $G_{T,P}$ evaluated has nei
 ## Proof depends on
 
 - [Addition formula for Miller functions](miller-function-addition-formula.md)
+- [Miller updates that land at infinity](miller-updates-at-infinity.md)
 
 ## Expansion
 
+
 Invariant: after processing the digits $n_{m-1},\dots,n_i$, with $j=(1n_{m-1}\dots n_i)_2$, one has $T=[j]P$ and $f=f_{j,P}(D)$. Doubling uses $f_{2j,P}=f_{j,P}^2G_{[j]P,[j]P}$ and the addition step uses $f_{j+1,P}=f_{j,P}G_{[j]P,P}$, both instances of the addition formula, evaluated at $D$ multiplicatively; the hypothesis on zeros and poles makes each evaluation a nonzero field element. Avoiding only the support of $f_{n,P}$ is not enough, because intermediate line functions can vanish or have poles at points of $D$. When $T=O$ or $P=O$ the line function is $1$. Cost: each iteration evaluates one or two line functions at the points of $D$ and raises the values to the coefficients of $D$, so when $D$ has a bounded number of points with bounded coefficients the whole computation uses $O(\log n)$ operations in $k$; this count is derived from the loop, not taken from the cited statement. The same recurrence, without the hypothesis $[n]P=O$, evaluates $f_{n,P}$ at a single point: for every $n\ge1$ and $P,Q\in E(k)$, $f_{n,P}(Q)$ can be evaluated with $O(\log n)$ field operations in $k$ (Sutherland, Corollary 23.25), again when every intermediate line value at $Q$ is defined and nonzero. The values $G(X)$ are values of rational functions at regular points; substituting $X$ into an uncancelled quotient $l/v$ gives this value only when $v(X)\ne0$, and otherwise needs local cancellation.
+
+When the current $T\ne O$ and the step lands at $O$, the [vertical-line update](miller-updates-at-infinity.md) identifies $G_{T,T}$ in the doubling step or $G_{T,P}$ in the addition step with the normalized vertical line $v_T$ through $T$. Thus in Algorithm 29, line 6 or 10, the normalized quotient $l/v$ is represented by $v_T$ alone: evaluate $v_T(D)$ without forming a separate denominator. The loop invariant still uses the general addition formula.
 
 ## Sources
 
