@@ -22,6 +22,10 @@ Examples, with $C = \text{string} \times \text{int}$ and $A = \text{string}$:
 - $l{\nearrow}(s, n) = s$, with $l{\searrow}(s, (s', n)) = (s, n)$ if $s = s'$ and $(s, n+1)$ otherwise (a version counter), is well behaved but not very well behaved: two successive changes add $2$ to the counter, one direct change adds $1$.
 - With $C = \text{string}$ and $A = \text{string} \times \text{int}$, $l{\nearrow} s = (s, 0)$ and $l{\searrow}((s', n), s) = s'$ satisfies GetPut but not PutGet, since the number in the view is lost.
 
+## Remarks
+
+The source's claims beyond the statement above. "Indeed, nearly all of the lenses we define are very well behaved (if their lens arguments are), the only exceptions being map, flatten, merge, and conditionals" (Section 4, p. 12 of the authors' final version). "Another point to note about map is that it does not obey the PutPut law." (Section 5, p. 22 there.) "One final point about flatten is that it does not obey PutPut." (Section 9, p. 48 there.)
+
 ## Depends on
 
 None.
@@ -34,5 +38,5 @@ None.
 
 - [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007](https://doi.org/10.1145/1232420.1232424): Section 3, Definition 3.1 (lenses), Definition 3.2 (well-behaved lenses; GetPut and PutGet; the three examples), the PutPut law and very well-behaved lenses, Definition 3.3 (totality) and footnote 3 (well-behavedness is trivial without totality)
 - [S. Fischer, Z. Hu and H. Pacheco, "A clear picture of lens laws (functional pearl)", in *Mathematics of Program Construction (MPC 2015)*, Lecture Notes in Computer Science 9129, Springer, 2015, pp. 215–223](https://doi.org/10.1007/978-3-319-19797-5_10): Section 1: the laws for total functions $\mathit{get}$ and $\mathit{put}$, and the classes of well-behaved and very well-behaved lenses
-- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, authors' final version — readable copy](https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf)
+- [J. N. Foster, M. B. Greenwald, J. T. Moore, B. C. Pierce and A. Schmitt, "Combinators for bidirectional tree transformations: a linguistic approach to the view-update problem", *ACM Transactions on Programming Languages and Systems* 29(3), Article 17, 2007, authors' final version — readable copy](https://www.cis.upenn.edu/~bcpierce/papers/lenses-toplas-final.pdf): Section 4 (p. 12) for the very-well-behaved combinators and exceptions, Section 5 (p. 22) for map's PutPut failure, and Section 9 (p. 48) for flatten's PutPut failure
 - [S. Fischer, Z. Hu and H. Pacheco, "A clear picture of lens laws (functional pearl)", in *Mathematics of Program Construction (MPC 2015)*, Lecture Notes in Computer Science 9129, Springer, 2015, pp. 215–223, authors' copy — readable copy](https://zhenjiang888.github.io/pub/mpc15.pdf)
