@@ -18,10 +18,12 @@ where a zero in the denominator corresponds to the value $\infty$ on the Riemann
 
 - [A Möbius map from the unit disk onto the upper half-plane](../../../geometric-function-theory/bij-on-cayley-ball-upper-half-plane.md): the Cayley map provides local coordinates that straighten the circle away from its chart pole.
 - [Reflection from one real-analytic boundary arc to another](reflection-between-analytic-arcs.md): a possible way to fill in the circle argument; Lebl gives the exterior formula and hints at the Cayley transform, not a worked application of the preceding corollary.
+- [Radial formula for reflection across the unit circle](radial-formula-for-unit-circle-reflection.md)
 
 ## Expansion
 
-Attach the matching through circle charts and the meromorphic interpretation at reflected zeros in the Cayley-transform proof left to Exercise 10.1.1, p. 223.
+
+The radial formula shows that an exterior point reflects into the open unit disk, where the original function is holomorphic. It remains to show in local Cayley coordinates that the exterior formula agrees with the holomorphic continuation across the circle, and to justify that the reflected zeros give poles.
 
 ## Sources
 
