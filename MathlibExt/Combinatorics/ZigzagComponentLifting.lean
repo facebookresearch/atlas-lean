@@ -98,28 +98,30 @@ private lemma bounce (G : RotationMap V K) (H : RotationMap K L) (v : V) (i : K)
   exact ⟨(H.rot (z.2,back)).2,by simp [travel,zigzag,square,z,k,H.rot_rot,G.rot_rot]⟩
 
 /-- **Two product steps implement each inner square step in one cloud.** Given a rotation
-map on outer vertices and an inner rotation map on its ports with a nonempty label type,
+map on outer vertices and an inner rotation map on its ports (any label type, possibly empty),
 every $s$-step inner-square walk between two ports lifts to a $2s$-step product walk
 between those ports of the same outer vertex. Intermediate vertices may leave the cloud.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.4, correctness of Algorithm 4.45, p. 118, uses expansion for connectivity of the product. The
 local return construction and its step count are proved here. -/
-theorem within_cloud [Nonempty L] (G : RotationMap V K) (H : RotationMap K L) (v : V) (i : K)
+theorem within_cloud (G : RotationMap V K) (H : RotationMap K L) (v : V) (i : K)
     (s : List (L × L)) : ∃ w : List (L × L), w.length = 2*s.length ∧
       travel (G.zigzag H) (v,i) w = (v,travel H.square i s) := by
   induction s generalizing i with
   | nil => exact ⟨[],rfl,rfl⟩
   | cons p t ih =>
-    let b := Classical.choice ‹Nonempty L›
-    obtain ⟨r,hr⟩ := bounce G H v i p.1 p.2 b
+    obtain ⟨r,hr⟩ := bounce G H v i p.1 p.2 p.1
     obtain ⟨w,hw,he⟩ := ih (H.square.rot (i,p)).1
-    exact ⟨[(p.1,b),(r,p.2)]++w,by simp [hw]; omega,by rw [append,hr]; exact he⟩
+    exact ⟨[(p.1,p.1),(r,p.2)]++w,by simp [hw]; omega,by rw [append,hr]; exact he⟩
 
-/-- **Lift an outer path between any chosen ports.** Suppose the inner label type is nonempty
-and every pair of ports is joined by at most $D$ steps of the inner square. An outer walk of
-length $k$ lifts between any specified ports over its endpoints using at most
-$(2D+1)k+2D$ product steps. The bound counts graph edges, not the time to find such a walk.
+/-- **Connect any chosen ports over the endpoints of an outer walk.** Suppose the inner label
+type is nonempty and every pair of ports is joined by at most $D$ steps of the inner square.
+Given an outer walk of length $k$ from $v$, any port $i$ over $v$ and any port $j$ over the end of
+that walk, some product walk of at most $(2D+1)k+2D$ steps goes from $(v,i)$ to the end vertex
+with port $j$. Only these endpoints and the length bound are asserted: the product walk need not
+project to the given outer walk, and may add outer back-and-forth steps. The bound counts graph
+edges, not the time to find such a walk.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.4, Algorithm 4.45, pp. 117–118, allows arbitrary representatives in the endpoint clouds of its

@@ -46,4 +46,11 @@ example {V : Type*} (G : RotationMap V Bool) (v : V) (a b : Bool) (s : List Bool
   apply lift G lazyFlip 1 _ v a b s
   intro x y; exact ⟨[(false,xor x y)], by simp, by cases x <;> cases y <;> rfl⟩
 
+-- `within_cloud` needs no inner label: with `L = Empty` only the empty inner walk exists, and
+-- it lifts to the empty product walk.
+example {V K : Type*} (G : RotationMap V K) (H : RotationMap K Empty) (v : V) (i : K)
+    (s : List (Empty × Empty)) : ∃ w : List (Empty × Empty), w.length = 2 * s.length ∧
+      travel (G.zigzag H) (v,i) w = (v,travel H.square i s) :=
+  within_cloud G H v i s
+
 end ZigzagComponentLiftingTest
