@@ -9,4 +9,4 @@ Quantitative calibration of surrogate losses, Bregman and f-divergence character
 - [Scott-Nowak Neyman-Pearson empirical risk minimization guarantees](neyman-pearson-empirical-risk-minimization.md)
 - [Steinwart's calibration-function characterization of loss comparisons](steinwart-calibration-function-inequalities.md)
 - [Surrogate regret bounds for bipartite ranking via strongly proper losses](strongly-proper-losses-bipartite-ranking-regret.md)
-- [Zhang's excess-risk comparison inequality for convex margin losses](convex-surrogate-excess-risk-comparison.md)
+- [Excess risk for margin losses](margin-loss-comparison/README.md)
