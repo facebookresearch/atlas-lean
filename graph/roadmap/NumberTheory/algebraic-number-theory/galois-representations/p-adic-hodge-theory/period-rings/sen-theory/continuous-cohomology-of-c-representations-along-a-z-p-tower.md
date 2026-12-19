@@ -5,7 +5,7 @@ Let $K$ be a $p$-adic field (a field of characteristic $0$ complete for a discre
 ## Depends on
 
 - [Almost étale condition and twisted invertibility in Sen's situation](tate-sen-formalism-for-an-infinitely-ramified-character.md), for Sen's situation and $K_\infty$
-- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology
+- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md), for continuous cochain cohomology
 
 ## Proof depends on
 

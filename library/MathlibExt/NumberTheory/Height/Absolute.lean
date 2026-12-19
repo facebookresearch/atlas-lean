@@ -39,13 +39,6 @@ The sign is immaterial for applications to Mahler measure. -/
 noncomputable def primitiveIntMinpoly (x : K) : ℤ[X] :=
   (IsLocalization.integerNormalization (nonZeroDivisors ℤ) (minpoly ℚ x)).primPart
 
-theorem primitiveIntMinpoly_ne_zero (x : K) : primitiveIntMinpoly x ≠ 0 :=
-  Polynomial.primPart_ne_zero _
-
-theorem primitiveIntMinpoly_isPrimitive (x : K) :
-    (primitiveIntMinpoly x).IsPrimitive :=
-  Polynomial.isPrimitive_primPart _
-
 theorem primitiveIntMinpoly_natDegree (x : K) :
     (primitiveIntMinpoly x).natDegree = (minpoly ℚ x).natDegree := by
   rw [primitiveIntMinpoly, Polynomial.natDegree_primPart]
