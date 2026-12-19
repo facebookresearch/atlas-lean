@@ -21,8 +21,7 @@ open Finset
 /-- **Each record depends on the records farther from the anchor on its side.**
 On a finite indexed tape take an anchor, a proposed prerequisite and the record to be read.
 The last is between the prerequisite and the anchor, endpoints included, precisely when the
-prerequisite must already have been consumed or is the record itself. The anchor therefore
-depends on every record, and the two open sides of the anchor are otherwise independent.
+prerequisite must already have been consumed or is the record itself.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
@@ -38,10 +37,8 @@ private theorem farther {n} {a i j : Fin n} (h : dep a i j) (ne : i ≠ j) : dis
 
 /-- **A batch consists of real one-at-a-time end reads with the same designated final cell.**
 A read set records everything consumed so far on the finite tape. A new read must be unused
-and all its strict prerequisites for the chosen anchor must be in the current set. Thus only
-the outside end of its side can be picked, and the anchor can be read only as the last
-remaining cell. A batch can be empty. The definition does not permit replacing one unread
-gap by a different gap of the same size.
+and all its strict prerequisites for the chosen anchor must be in the current set. A batch can
+be empty.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
@@ -129,10 +126,9 @@ def schedule {n : ℕ} (a : Fin n) (rank : Fin n ≃ Fin n) (B : ℕ) (S : ℕ �
 /-- **One anchor attains all its minimum input cuts on the same schedule.**
 On a finite nonempty tape with distinct records, fix the requested permutation, last-read
 cell and nonnegative buffer capacity. A complete end-read schedule exists if and only if
-every required cut for this anchor has size at most its output count plus the buffer. The
-required cuts themselves form one attaining schedule and each lies inside every feasible
-schedule's cut at that clock. Thus capacities have to be tested at the same anchor for all
-prefixes; the overall best capacity is the minimum over those finite anchor choices.
+every required cut for this anchor has size at most its output count plus the buffer. When
+these bounds hold, the required cuts themselves form a schedule. Each required cut lies inside
+every schedule's cut at that clock.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
