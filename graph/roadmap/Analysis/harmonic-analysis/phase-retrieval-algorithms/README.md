@@ -4,6 +4,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 
 - [PhaseLift matrix lifting and semidefinite relaxation](phaselift-lifting-and-sdp-relaxation.md)
 - [Dual-certificate optimality criterion for PhaseLift](phaselift-dual-certificate-optimality.md)
+- [Circle wave velocity from displacement magnitudes](circle-wave-velocity-from-displacement-magnitudes.md)
 - [Exact and noise-stable recovery by PhaseLift under Gaussian measurements](phaselift-exact-and-stable-recovery.md)
 - [Wirtinger flow objective and complex gradient](wirtinger-flow-objective-and-gradient.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
