@@ -4,7 +4,7 @@ Let f take values in a type with a distinguished element 1, and let S be a subse
 
 ## Idea
 
-The construction only needs a distinguished value $1$. If the values form a monoid, taking a finite product of the indicator values has the effect of dropping the factors indexed outside the set.
+In a monoid, taking the product of an ordered list of indicator values drops the factors indexed outside the set. For functions into a type with a distinguished zero, the zero-valued indicator instead agrees with $f$ on $S$ and is $0$ off $S$.
 
 ## Statements
 

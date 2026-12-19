@@ -1,6 +1,6 @@
 # Maps intertwining two translations
 
-For additive types G,H and elements a in G and b in H, a translation-intertwining map is a function f:G → H satisfying f(x+a)=f(x)+b at every x.
+For types $G$ and $H$, each with an addition operation, and elements $a ∈ G$ and $b ∈ H$, a translation-intertwining map is a function $f : G → H$ satisfying $f(x + a) = f(x) + b$ for every $x ∈ G$.
 
 ## Idea
 
