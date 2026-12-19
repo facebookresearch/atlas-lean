@@ -20,7 +20,8 @@ The first case of part 1 is a direct greedy argument: in any vertex order, at mo
 ## Proof depends on
 
 - [Assadi-Chen-Khanna palette sparsification theorem for (Delta + 1)-coloring](palette-sparsification-theorem-delta-plus-one.md)
-- [Sparse-dense decomposition of graphs of maximum degree Delta into sparse vertices and almost-cliques](sparse-dense-decomposition-of-bounded-degree-graphs.md)
+- [Edge count in neighborhoods of sparse vertices](edge-count-in-neighborhoods-of-sparse-vertices.md)
+- [Sparse-dense decomposition into almost-cliques](sparse-dense-decomposition-into-almost-cliques.md)
 - [Almost-cliques are list-colorable from random samples via saturating matchings of the palette graph](almost-cliques-colored-via-palette-graph-matchings.md)
 
 ## Sources
