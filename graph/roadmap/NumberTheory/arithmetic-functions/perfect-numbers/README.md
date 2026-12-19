@@ -11,6 +11,7 @@ Perfect, multiperfect, odd perfect, abundant, practical, Zumkeller, Giuga, amica
 - [Spoof Lehmer factorizations](spoof-lehmer-factorizations/README.md)
 - [Weighted perfect numbers](weighted-perfect-numbers/README.md)
 - [Zumkeller numbers](zumkeller-numbers/README.md)
+- [Amicable numbers](amicable-numbers.md)
 - [Euler's theorem on even perfect numbers](euler-characterization-of-even-perfect-n.md)
 - [Extremely abundant number](is-extremely-abundant-number.md)
 - [Giuga number](is-giuga-number.md)
