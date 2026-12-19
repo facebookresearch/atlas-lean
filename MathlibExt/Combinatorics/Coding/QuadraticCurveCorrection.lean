@@ -160,10 +160,10 @@ noncomputable def decode [Fintype F] [DecidableEq F] (d : ℕ) (r : (Fin m → F
   (nearest (2 * d) (fun t ↦ v.get (Fintype.equivFin Fˣ t))).eval 0
 
 /-- **Local success from the actual punctured error count.**
-Let the alphabet be a finite field of order $q$. For a degree-$d$ message, a particular curve
-succeeds if twice its number of corrupted nonzero parameters plus $2d$ is strictly below $q-1$.
-This condition is on the word along the parameterization, not on a set of distinct points in its
-image.
+Let the alphabet be a finite field of order $q$. For a message of total degree at most $d$, a
+particular curve succeeds if twice its number of corrupted nonzero parameters plus $2d$ is
+strictly below $q-1$. This condition is on the word along the parameterization, not on a set of
+distinct points in its image.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
 the strict finite-radius criterion for this curve decoder is proved here from the polynomial root
@@ -271,10 +271,12 @@ theorem variance [Fintype F] [DecidableEq F] (x : Fin m → F) (E : Finset (Fin 
 
 open scoped Classical in
 /-- **Unique correction with a finite Chebyshev guarantee.**
-Let the alphabet be a finite field of order $q$. Write $N=q-1$. If the ambient received fraction
-is at most $1/2-ε$ and $Nε>d$, at each fixed target the failure probability is at most
-$N/[4(Nε-d)^2]$. There are $N$ parameter queries and no list-selection advice. Only the
-probability over directions is bounded.
+Let the alphabet be a finite field of order $q$, and write $N=q-1$. Let $P$ have total degree at
+most $d$, and let the received word $r$ differ from the evaluation table of $P$ on at most a
+$1/2-ε$ fraction of the points of $\mathbb{F}_q^m$. If $Nε>d$, then at every target $x$, over a
+uniformly random direction pair $(a,b)\in(\mathbb{F}_q^m)^2$ (degenerate pairs included), the
+decoder with degree parameter $d$ outputs a value different from $P(x)$ with probability at most
+$N/[4(Nε-d)^2]$. The decoder makes $N$ parameter queries and uses no list-selection advice.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
 this finite probability and its constants are proved here for a nearest-polynomial decoder, not
@@ -310,11 +312,13 @@ theorem failure_bound [Fintype F] [DecidableEq F] (d : ℕ) (P : MvPolynomial (F
 
 open scoped Classical in
 /-- **Two-thirds success at a positive degree-to-alphabet ratio.**
-Let the alphabet be a finite field of order $q$. For $ε>0$, set $γ=\min(ε/4,ε^2/6)$. For
-positive integer $d\le γq$, at every requested point the curve decoder returns the correct value
-with probability at least $2/3$ whenever the global error fraction is at most $1/2-ε$. The
-field-size requirement for concentration is automatic here because $d\ge1$. The guarantee is per
-point, not for one curve at all points.
+Let the alphabet be a finite field of order $q$. For $ε>0$, set $γ=\min(ε/4,ε^2/6)$, and let $d$
+be a positive integer with $d\le γq$. Let $P$ have total degree at most $d$, and let the received
+word $r$ differ from the evaluation table of $P$ on at most a $1/2-ε$ fraction of the points of
+$\mathbb{F}_q^m$. Then at every target $x$, over a uniformly random direction pair
+$(a,b)\in(\mathbb{F}_q^m)^2$ (degenerate pairs included), the decoder with degree parameter $d$
+returns $P(x)$ with probability at least $2/3$. The guarantee is per point, not for one curve at
+all points.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.7, p. 273;
 the exercise asks for some positive $γ$ and a polynomial-time algorithm. This explicit
