@@ -86,10 +86,11 @@ private lemma hits {I : Type*} (edges : Finset I) (col : I → Y) (T : Finset Y)
   sum_card_fiberwise_eq_card_filter ..
 
 /-- **Choose a flat witness from high-incidence columns.**
-For nonempty output and seed sets, if $tND\ge KM$, some $t$ outputs collect at least $K$ labeled
-pairs from all $N$ rows and $D$ seeds. Selecting exactly $K$ such pairs uses at most $K$ rows;
-padding to $K$ rows gives output mass at least $1/D$ on that set. This includes parallel edges
-and does not claim that $K$ distinct rows must hit the set.
+Let $E$ map a row in a finite set $X$ and a seed in a finite set $S$ to an output in a finite
+set $Y$, with $N=|X|$, $D=|S|\ge1$ and $M=|Y|\ge1$. Let $K,t$ be natural numbers with
+$1\le K\le N$, $t\le M$ and $KM\le tND$. Then there are a set of $K$ rows and a set $T$ of $t$
+outputs such that, for a row uniform on those $K$ rows and an independent uniform seed, the
+output lies in $T$ with probability at least $1/D$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.4(3), p. 205, hints at choosing a source from rows adjacent to a target. This explicit
@@ -131,10 +132,11 @@ private lemma event_sq (p : Y → ℝ) (T : Finset Y) :
     (fun y _ _ ↦ sq_nonneg (p y))) (Nat.cast_nonneg _))
 
 /-- **Finite obstruction for every target size.**
-Write $N$ for the number of rows and $M,D\ge1$ for the numbers of outputs and seeds. If $tND\ge
-KM$ and $t\le M$, the output of some flat $K$-row source has collision probability at least
-$1/(D^2t)$, in multiplicative form. Consequently a uniform upper bound $c/M$ on collision for
-*all* these flat inputs forces $M\le cD^2t$.
+Let $E$ map a row in a finite set $X$ and a seed in a finite set $S$ to an output in a finite
+set $Y$, with $N=|X|$, $D=|S|\ge1$ and $M=|Y|\ge1$. Let $K,t$ be natural numbers with
+$1\le K\le N$, $t\le M$ and $KM\le tND$. Then for some set of $K$ rows, the output of $E$ on a
+row uniform on that set and an independent uniform seed has collision probability at least
+$1/(D^2t)$, stated as $D^2t$ times the collision probability being at least $1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.4(3), p. 205, asks for a one-bit-deficit lower bound and suggests testing mass on a
@@ -193,9 +195,10 @@ theorem tradeoff [Nonempty X] [Nonempty Y] [Nonempty S] (E : X → S → Y) {K :
   field_simp
 
 /-- **Seed-length dichotomy in cardinalities.**
-Any finite table with at least one row, output and seed satisfying the flat-source one-bit
-collision guarantee has either $4KD>N$ or $4D^2>M$. Thus $D$ is at least a fixed constant times
-$\min(N/K,\sqrt M)$, including tables with repeated output labels in a row.
+Let $E$ map a row in a nonempty finite set $X$ and a seed in a nonempty finite set $S$ to an
+output in a nonempty finite set $Y$, with $N=|X|$, $D=|S|$ and $M=|Y|$, and let $1\le K\le N$.
+Suppose that for every set of $K$ rows, the output of $E$ on a row uniform on that set and an
+independent uniform seed has collision probability at most $2/M$. Then $N<4KD$ or $M<4D^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.4(3), p. 205, asks for the seed length up to an additive constant. The finite
@@ -276,9 +279,11 @@ theorem bit_length (n d m k : ℕ) (hk : k ≤ n)
   · exact ⟨(min_le_right ..).trans_lt hr, by linarith [min_le_right ((n : ℝ)-k) ((m : ℝ)/2)]⟩
 
 /-- **Degree lower bound with an explicit constant.**
-With $K$ tested source rows out of $N\ge1$, $M\ge1$ possible outputs and at least one seed, the
-number of seeds is strictly larger than the smaller of $N/(4K)$ and $\sqrt M/2$. In particular it
-exceeds one quarter of $\min(N/K,\sqrt M)$.
+Let $E$ map a row in a nonempty finite set $X$ and a seed in a nonempty finite set $S$ to an
+output in a nonempty finite set $Y$, with $N=|X|$, $D=|S|$ and $M=|Y|$, and let $1\le K\le N$.
+Suppose that for every set of $K$ rows, the output of $E$ on a row uniform on that set and an
+independent uniform seed has collision probability at most $2/M$. Then
+$\min(N/(4K),\sqrt M/2)<D$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.4(3), p. 205, asks for the corresponding seed-bit bound up to an additive constant;
