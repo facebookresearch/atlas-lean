@@ -26,7 +26,7 @@ private noncomputable def row : Bool → PMF Bool
 -- Only two deterministic rows produce a deterministic XOR, so the exact child entropy is
 -- 2d−d². Its growth factor for small positive d is 2−d, without every row having low entropy.
 private theorem mixture (μ : PMF Bool) : let d := (μ true).toReal
-    finiteConditionalEntropy (observed μ row) = d ∧
+    finiteConditionalEntropy (channelJoint row μ) = d ∧
       finiteConditionalEntropy (observedXor μ row) = 2 * d - d^2 := by
   intro d
   have hs := μ.tsum_coe
@@ -44,6 +44,6 @@ private theorem mixture (μ : PMF Bool) : let d := (μ true).toReal
 
 -- Concrete rare-fair example: parent 1/8 bit, child 15/64 bits (not 1/4 or 1/64).
 example : let μ := coin (1 / 8) (by constructor <;> norm_num)
-    finiteConditionalEntropy (observed μ row) = 1 / 8 ∧
+    finiteConditionalEntropy (channelJoint row μ) = 1 / 8 ∧
     finiteConditionalEntropy (observedXor μ row) = 15 / 64 := by
   intro μ; obtain ⟨ha, hb⟩ := mixture μ; rw [ha, hb]; norm_num [μ, coin, PMF.ofFintype_apply]

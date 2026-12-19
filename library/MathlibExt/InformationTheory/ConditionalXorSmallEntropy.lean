@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import MathlibExt.InformationTheory.InformationMeasures
 public import MathlibExt.InformationTheory.MutualInformation
+public import MathlibExt.InformationTheory.SymmetricChannelCapacity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -177,68 +178,55 @@ private lemma sum_mass {A : Type*} [Fintype A] (μ : PMF A) : ∑ a, μ a = 1 :=
 private lemma sum_real {A : Type*} [Fintype A] (μ : PMF A) : ∑ a, (μ a).toReal = 1 := by
   rw [← ENNReal.toReal_sum (fun a _ ↦ μ.apply_ne_top a), sum_mass, ENNReal.toReal_one]
 
-/-- **Joint law specified by finite posterior rows.**
-Draw a side value $a$ from $\mu$ and then an output from the row $K_a$. This defines a joint
-PMF on the product, even if some rows have zero marginal weight. Rows at unobserved side
-values do not contribute to its conditional entropy.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§16.5.2, Lemma 16.5.11 and proof, pp. 331–332: the side observation indexes conditional bit
-probabilities. Here a marginal and a finite posterior kernel specify a joint law, allowing
-arbitrary unused rows at zero-mass observations. -/
-@[expose] noncomputable def observed {A B : Type*} [Fintype A] [Fintype B] (μ : PMF A)
-    (K : A → PMF B) : PMF (A × B) := PMF.ofFintype (fun x ↦ μ x.1 * K x.1 x.2) (by
-  rw [Fintype.sum_prod_type]; simp only [← mul_sum, sum_mass, mul_one])
-
 /-- **Entropy of the prescribed posterior rows.**
 For a finite side law $\mu$ and finite conditional PMFs $K_a$, the conditional entropy of
-their joint law, in bits, equals the marginally weighted mean of the row entropies.
+their joint law `channelJoint K μ`, in bits, equals the marginally weighted mean of the row
+entropies.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §16.5.2, Proof of Lemma 16.5.11, p. 332: conditional bit entropy is the side-weighted mean of
 binary entropies. Here the averaging identity is proved for the specified finite posterior PMFs
 and is stated in bits. -/
 theorem entropy_observed {A B : Type*} [Fintype A] [Fintype B] (μ : PMF A) (K : A → PMF B) :
-    finiteConditionalEntropy (observed μ K) = ∑ a, (μ a).toReal * shannonEntropy (K a) := by
-  have hm : (observed μ K).map Prod.fst = μ := by
-    ext a; rw [PMF.map_fst_apply]
-    simp only [observed, PMF.ofFintype_apply, ← mul_sum, sum_mass, mul_one]
-  rw [finiteConditionalEntropy, hm, ← sum_neg_distrib]
+    finiteConditionalEntropy (channelJoint K μ) = ∑ a, (μ a).toReal * shannonEntropy (K a) := by
+  rw [finiteConditionalEntropy, channelJoint_fst, ← sum_neg_distrib]
   apply sum_congr rfl; intro a _
-  simp only [observed, PMF.ofFintype_apply, ENNReal.toReal_mul]
+  simp only [channelJoint_apply, ENNReal.toReal_mul]
   by_cases hz : (μ a).toReal = 0
   · simp [hz]
   · simp only [mul_div_cancel_left₀ _ hz, shannonEntropy, sum_div, mul_sum, ← sum_neg_distrib]
     apply sum_congr rfl; intro b _; rw [logb, negMulLog]; ring
 
 /-- **Conditional XOR law for two draws from the same model.**
-Draw two independent side values with law $\mu$. Given the two sides $a,b$, draw bits
-independently from their respective rows $K_a,K_b$ and keep their XOR. The joint output
-includes both side values, so its conditional entropy conditions on both observations.
+Draw two independent side values with law $\mu$ (the product law `prodJoint μ μ`). Given the
+two sides $a,b$, draw bits independently from their respective rows $K_a,K_b$ and keep their
+XOR; `observedXor μ K` is the joint law (`channelJoint`) of the two sides and this XOR. The
+joint output includes both side values, so its conditional entropy conditions on both
+observations.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §16.5.2, Lemma 16.5.11(2), pp. 331–332: two independent copies of the bit and its side
 information are added over F₂. Here their product law and the XOR conditioned on both
 observations are explicitly constructed. -/
 @[expose] noncomputable def observedXor {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Bool) :
-    PMF ((A × A) × Bool) := observed (observed μ (fun _ ↦ μ))
-      (fun x ↦ (K x.1).bind (fun u ↦ (K x.2).map (fun v ↦ xor u v)))
+    PMF ((A × A) × Bool) :=
+  channelJoint (fun x ↦ (K x.1).bind (fun u ↦ (K x.2).map (fun v ↦ xor u v))) (prodJoint μ μ)
 
 /-- **The XOR law of two independent copies of the joint law.**
 For a side law $\mu$ on a finite type and Boolean rows $K_a$, let $P$ be the joint law of
-$(A,U)$ given by `observed μ K`. Then `observedXor μ K` is the image of the product law
+$(A,U)$ given by `channelJoint K μ`. Then `observedXor μ K` is the image of the product law
 $P\otimes P$ under $((a,u),(b,v))\mapsto((a,b),u\mathbin{\mathrm{xor}}v)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §16.5.2, Lemma 16.5.11(2), pp. 331–332: two independent copies of the bit and its side
 information are added over F₂. Here the identification with the product law is proved. -/
 theorem observedXor_eq_map_prodJoint {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Bool) :
-    observedXor μ K = (prodJoint (observed μ K) (observed μ K)).map
+    observedXor μ K = (prodJoint (channelJoint K μ) (channelJoint K μ)).map
       (fun z ↦ ((z.1.1, z.2.1), xor z.1.2 z.2.2)) := by
   classical
   ext ⟨⟨a, b⟩, w⟩
   rw [PMF.map_apply, tsum_fintype]
-  simp only [observedXor, observed, PMF.ofFintype_apply, prodJoint_apply, PMF.bind_apply,
+  simp only [observedXor, channelJoint_apply, prodJoint_apply, PMF.bind_apply,
     PMF.map_apply, tsum_fintype, Fintype.sum_prod_type, Fintype.sum_bool]
   cases w <;> simp [Prod.ext_iff, ite_and, sum_add_distrib, sum_ite_eq] <;> ring
 
@@ -307,7 +295,7 @@ entropy by ln 2 to obtain bits. -/
 theorem posterior_values {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Bool) :
     let w a := (μ a).toReal
     let p a := (K a true).toReal
-    finiteConditionalEntropy (observed μ K) = (∑ a, w a * binEntropy (p a)) / log 2 ∧
+    finiteConditionalEntropy (channelJoint K μ) = (∑ a, w a * binEntropy (p a)) / log 2 ∧
     finiteConditionalEntropy (observedXor μ K) =
       (∑ a, w a * ∑ b, w b * binEntropy (p a + p b - 2 * p a * p b)) / log 2 := by
   intro w p
@@ -317,7 +305,7 @@ theorem posterior_values {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Boo
   · rw [observedXor, entropy_observed, Fintype.sum_prod_type, sum_div]
     apply sum_congr rfl; intro a _
     rw [mul_sum, sum_div]; apply sum_congr rfl; intro b _
-    simp only [observed, PMF.ofFintype_apply, ENNReal.toReal_mul,
+    simp only [prodJoint_apply, ENNReal.toReal_mul,
       shannonEntropy_eq_binEntropy_div_log_two, xor_mass, xprob, w, p]; ring
 
 /-- **A positive small-entropy threshold in bits.**
@@ -346,8 +334,8 @@ factor 2−1/c. Here c>0 has an explicit bit threshold for finite iid bit/side p
 only average entropy, not every posterior, and neither of the other entropy regimes is proved.
 -/
 theorem iid_growth {A : Type*} [Fintype A] (μ : PMF A) (K : A → PMF Bool) {c : ℝ} (hc : 0 < c)
-    (h : finiteConditionalEntropy (observed μ K) ≤ binEntropy (min (1 / 2) (exp (-16 * c))) /
-      (2 * c * log 2)) : (2 - 1 / c) * finiteConditionalEntropy (observed μ K) ≤
+    (h : finiteConditionalEntropy (channelJoint K μ) ≤ binEntropy (min (1 / 2) (exp (-16 * c))) /
+      (2 * c * log 2)) : (2 - 1 / c) * finiteConditionalEntropy (channelJoint K μ) ≤
         finiteConditionalEntropy (observedXor μ K) := by
   obtain ⟨hpar, hxor⟩ := posterior_values μ K
   rw [hpar] at h ⊢; rw [hxor, ← mul_div_assoc]
