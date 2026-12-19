@@ -16,5 +16,6 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Binomial theorem for rising factorials](asc-pochhammer-eval-add.md)
 - [Rising factorial polynomials and their roots](rising-and-falling-factorial-polynomials/README.md)
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)
+- [Schur’s product for consecutive polynomials in a three-term recurrence](schur-product-for-consecutive-polynomials.md)
 - [Meixner-type characterization of Riordan orthogonal polynomial arrays](riordan-coeff-orth-equiv.md)
 - [Shifted Legendre polynomials](shifted-legendre-polynomials/README.md)

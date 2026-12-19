@@ -6,6 +6,8 @@ Subresultants of pairs of univariate polynomials, resultants of monic polynomial
 
 - [Sylvester matrix of two polynomials](sylvester-matrix-of-two-polynomials.md)
 - [Resultant as a Sylvester determinant](resultant-as-a-sylvester-determinant.md)
+- [A resultant by evaluation at the roots of the first polynomial](resultant-by-evaluation-at-the-roots.md)
+- [Swapping the arguments and sizes of a resultant](swapping-the-resultant-arguments.md)
 
 ## Root formulas and coprimality
 
