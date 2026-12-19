@@ -46,24 +46,22 @@ private theorem endpoints (P Q : ℝ) (u v : ℝ) (hp : 0 < P) (pq : P < Q) (hq 
       | succ k hk ih => exact (step k (by omega)).trans (ih (by omega))
     exact (down j j0 le_rfl).trans_le (le_max_left ..)
 
-/-- **Patient jobs must form one block even when their service takes a different time.**
-Two classes of jobs reserve $a,b$ ticks per job whether or not its deadline has already
-expired (zero impatient service time is allowed algebraically). At start time $t$ an
-impatient job earns $w$ with probability $p^t$; a patient
-job earns one with probability $q^t$, where $0<p<q<1$. For a fixed roster, let $h_i$ be
-the number of patient jobs already served before impatient job $i$, starting at zero.
-It is a nondecreasing integer list between zero and the patient count $m$. Relative to
-putting all patient jobs first, the gain at $i$ divides into its own earlier reward and
-the loss for the patient jobs it delays. After discarding layout-independent terms this
-is $F_i(h_i)$ below. The optimal schedule puts each impatient job before *all* patient
-jobs if the displayed gain difference $G_i$ is positive, and after all if negative.
-At equality either end is allowed, but never an interior position. The rule is feasible
-simultaneously for all jobs: its ratio is nonincreasing with $i$. Thus every optimum has a single
-unbroken patient block, which need not be at either end of the service calendar.
+-- Intended reading (not formalized here): jobs of two classes reserve `a` and `b` ticks, and
+-- `h i` counts the patient jobs served before impatient job `i`. Up to terms that do not depend
+-- on the layout, the expected reward of a schedule should be the sum maximized below, so the
+-- patient jobs would form one unbroken block. This file proves only the inequality.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent per-tick patience
-decisions. The all-optima block rule for unequal service times is proved here. -/
+/-- **A sum of two-exponential terms is maximized exactly at endpoint choices.**
+Let $0<p<q<1$ and $w>0$ be real numbers, and let $a$, $b$, $k$, $m$ be natural numbers with
+$b \ge 1$ and $m \ge 1$. Put $D = (1-q^a)/(1-q^b)$ and, for natural numbers $i$ and $h$,
+$F_i(h) = w\,p^{ai}p^{bh} - D\,q^{ai}q^{bh}$ and
+$G_i = w\,(p/q)^{ai}(1-p^{bm}) - D\,(1-q^{bm})$. Let $v_i = 0$ if $G_i \ge 0$ and $v_i = m$
+otherwise. Then $v$ is nondecreasing and $v_i \le m$ for every $i<k$. Moreover, for every
+sequence $h$ of natural numbers with $h_i \le m$ for all $i<k$, nondecreasing or not,
+$\sum_{i<k} F_i(h_i) \le \sum_{i<k} F_i(v_i)$, with equality if and only if, for every $i<k$,
+either $h_i = 0$ and $G_i \ge 0$, or $h_i = m$ and $G_i \le 0$.
+
+Source: Proved here. -/
 theorem patient_job_block (p q w : ℝ) (hp : 0 < p) (pq : p < q) (hq : q < 1)
     (pw : 0 < w) (a b k m : ℕ) (pb : 0 < b) (room : 0 < m) :
     let P := p^b; let Q := q^b; let D := (1-q^a)/(1-Q)
