@@ -46,10 +46,15 @@ private lemma eta_jet : jet etaProd = ![1,-1,-1,0] := by
   fin_cases i <;> simp [coeff_X_pow,coeff_X,coeff_one]
 
 /-- **The coefficient of the square of the nome in the modular invariant.**
-The coefficient of $q^2$ in the Laurent expansion of the modular invariant $j=E_4^3/\Delta$ in
-$q=\exp(2\pi i\tau)$, normalized with leading term $q^{-1}$, is $21{,}493{,}760$.
+The coefficient of `q²` in the formal Laurent series `ModularCurve.jq = q⁻¹ · jNum` is
+`21493760`, where `jNum = E₄³ · ∏_{n ≥ 1} (1 − qⁿ)⁻²⁴` and `E₄ = 1 + 240 ∑ σ₃(n) qⁿ`.
+(By `ModularCurve.hasSum_jq_qParam`, `jq` sums to `E₄³ / Δ` at `q = e^{2πiτ}`.)
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31 (2017), Theorem 4.22, p. 58, gives the coefficient $21{,}493{,}760$ of $q^2$ in $j$. -/
+Source: J. S. Milne,
+[*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf),
+version 1.31 (2017), Theorem 4.22, p. 58, gives `21 493 760` as the coefficient of `q²` in `j`.
+There `j = 1728 g₂³ / Δ` is defined from the lattice invariants `g₂`, `g₃`; that this is the
+function whose expansion is `jq` is not proved here. -/
 public theorem j_laurent_coefficient_two : jq.coeff 2 = 21493760 := by
   have e4 : jet eisenstein4 = ![1,240,2160,6720] := by
     funext i; fin_cases i <;> simp only [jet,eisenstein4,coeff_mk] <;> decide
