@@ -35,3 +35,7 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Is Resolution](is-resolution.md)
 - [Is Admissible Resolution](is-admissible-resolution.md)
 - [Is Strong Resolution](is-strong-resolution.md)
+- [Weak-star bounded functions form a coefficient module](weak-star-bounded-functions-form-coefficient-module.md)
+- [Contracting homotopy for bounded cochains on a set](contracting-homotopy-for-bounded-cochains-on-a-set.md)
+- [Amenability of diagonal powers of an amenable set](amenability-of-diagonal-powers-of-an-amenable-set.md)
+- [Relative injectivity by stabilizer means](relative-injectivity-by-stabilizer-means.md)

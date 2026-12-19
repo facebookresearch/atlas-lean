@@ -24,6 +24,7 @@ Then:
 - [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
 - [Relatively injective Banach G-module and strong resolution](relatively-injective-banach-g-module-and-strong-resolution.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
+- [Weak-star bounded functions form a coefficient module](weak-star-bounded-functions-form-coefficient-module.md)
 
 ## Proof depends on
 
@@ -33,7 +34,8 @@ Then:
 
 ## Expansion
 
-Split out: (1) duality $L^\infty_{\mathrm{w}^*}(S; V) \cong L^1(S; V^\flat)'$ for a separable predual $V^\flat$ via Gelfand–Dunford integration (Monod Crelle Section 3.A); (2) the contracting homotopy $k^n(f)(s_1, \dots, s_n) = \int_S f(s_0, s_1, \dots, s_n)\,d\nu(s_0)$ of norm $\le 1$ (using a probability measure $\nu$ in the measure class of $S$); (3) stability of Zimmer-amenability under diagonal actions on $S^{n+1}$; and (4) construction of the $G$-equivariant extension $\beta \colon B \to L^\infty_{\mathrm{w}^*}(S^{n+1}; V)$ by integrating the Banach splitting $\sigma$ against the equivariant conditional expectation $M \colon L^\infty(G \times S^{n+1}) \to L^\infty(S^{n+1})$ (Burger–Monod 2002; Monod 2001; discrete version in Frigerio Lemmas 4.21–4.22).
+
+The [coefficient-module construction](weak-star-bounded-functions-form-coefficient-module.md) gives the ambient action. In the discrete setting, [first-coordinate evaluation](contracting-homotopy-for-bounded-cochains-on-a-set.md) contracts the augmented complex, and [amenability of diagonal powers](amenability-of-diagonal-powers-of-an-amenable-set.md) reduces relative injectivity to the [extension by stabilizer means](relative-injectivity-by-stabilizer-means.md) in degree zero. For Lebesgue $G$-spaces, it remains to spell out the isometric predual identification with $L^1(S;V^\flat)$, the contraction by integration against a probability measure in the measure class, Zimmer-amenability of the diagonal powers, and the equivariant extension using the conditional expectation.
 
 ## Sources
 
