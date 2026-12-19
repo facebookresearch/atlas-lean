@@ -55,13 +55,12 @@ inductive Forces (d : A → B → D) (s : A → B) : A → Option D → Prop
 /-- **A matching with no strictly blocking pair of points.**
 Given two color classes, a linearly ordered cost $d$ and a partner bijection $M$, call the
 matching weakly stable when no red $a$ and blue $b$ both strictly reduce their assigned
-costs by pairing together. This definition admits ties. If every row and every column is
-injective, it is ordinary stability for the two strict distance-based preference lists.
+costs by pairing together. This definition admits ties.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, §10.1, p. 180, defines blocking, and Exercise 10.9,
+authors' draft of 13 December 2016, §10.1, p. 180, defines unstable pairs, and Exercise 10.9,
 p. 190, orders partners by proximity. The no-strict-blocking formulation allowing ties is
-used here; it does not by itself ensure a winning reply in a tied market. -/
+used here. -/
 def PairStable (d : A → B → D) (M : A ≃ B) : Prop :=
   ∀ a b, ¬ (d a b < d a (M a) ∧ d a b < d (M.symm b) b)
 
@@ -160,7 +159,7 @@ private def order {X : Type*} (f : X → D) (inj : Function.Injective f) : Stric
 /-- **Existence and uniqueness of the stable responding bijection.**
 For equally large finite color classes with complete cross-color choices, let $d$ have
 linearly ordered values, distinct in each row and in each column. There is exactly one
-stable partner bijection. It yields a winning response rule in both opening orientations.
+stable partner bijection, and it yields a winning response rule in both opening orientations.
 This includes empty sides, when the empty bijection is unique and there is no opening.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
@@ -170,14 +169,14 @@ The cost-order formulation, uniqueness proof by descent, and game certificate ar
 theorem exists_unique_partner [Fintype A] [Fintype B] (equal : Fintype.card A = Fintype.card B)
     (d : A → B → D) (rows : ∀ a, Function.Injective (d a))
     (cols : ∀ b, Function.Injective (fun a => d a b)) :
-    ∃! M : A ≃ B, PairStable d M ∧ (∀ a, Forces d M a none) ∧
-      ∀ b, Forces (Function.swap d) M.symm b none := by
+    ∃ M : A ≃ B, (PairStable d M ∧ (∀ a, Forces d M a none) ∧
+      ∀ b, Forces (Function.swap d) M.symm b none) ∧ ∀ N, PairStable d N → N = M := by
   let p := fun a => order (d a) (rows a)
   let q := fun b => order (fun a => d a b) (cols b)
   obtain ⟨M, sm⟩ := gale_shapley_exists_stable_matching_general equal p q
   have s : PairStable d M := sm
   refine ⟨M, ⟨s, partner_wins d M s rows cols⟩, ?_⟩
-  rintro N ⟨sn, _⟩
+  intro N sn
   exact Equiv.ext (fun a => rows a (le_antisymm (le_of_not_gt (not_cheaper s sn rows cols a))
     (le_of_not_gt (not_cheaper sn s rows cols a))))
 
@@ -217,15 +216,14 @@ private theorem unique_one_side [Finite A] [Finite B] {d : A → B → D} {M : A
 /-- **Uniqueness suffices even when some incident distances tie.**
 In a balanced finite two-color market, suppose the given bijection is the only matching
 without a pair of strict improvements for the linearly ordered costs. Then its partner
-rule wins from either color, without any no-tie assumption. If a possible move shortens
-one edge but only ties the required reply, breaking that tie in favor of the new edge
-would give another weakly stable matching. Arbitrary tie-breaking without uniqueness is
-not asserted to work in the original strict-decrease game.
+rule wins from either color, without any no-tie assumption.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.9, p. 190, proposes the unique partner
 rule. The result for a literally unique weakly stable matching with ties and the argument
 using a targeted refinement are proved here. -/
+-- If a possible move shortens one edge but only ties the required reply, breaking that tie in
+-- favor of the new edge would give another weakly stable matching.
 theorem unique_partner_wins [Finite A] [Finite B] (d : A → B → D) (M : A ≃ B)
     (unique : ∀ N, PairStable d N ↔ N = M) :
     (∀ a, Forces d M a none) ∧ ∀ b, Forces (Function.swap d) M.symm b none := by
