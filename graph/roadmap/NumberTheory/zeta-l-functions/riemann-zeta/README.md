@@ -23,3 +23,7 @@ Continuation and zeros of ζ, zero-free regions, moments and subconvexity, RH cr
 - [Ramanujan's formula for the alternating zeta function at $-r$](ramanujan-part1-ch7-entry2-faulhaber.md)
 - [Even zeta values and Bernoulli numbers](zeta-even-integers-bernoulli.md)
 - [Statement of the Riemann hypothesis](riemann-hypothesis-statement.md)
+- [The de Bruijn–Newman constant is zero (conjecture)](amr93-problem0062/README.md)
+- [Classical zero-free region constant for the Riemann zeta function](classical-zero-free-region-constant/README.md)
+- [Horizontal contours avoiding finitely many ordinates](good-ordinate-grid/README.md)
+- [The Lindelöf hypothesis and bounds on its exponent](lindelof-hypothesis/README.md)
