@@ -19,7 +19,8 @@ that of $e$ that is the identity on constants and maps output tuple to output tu
 
 ## Proof depends on
 
-- [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Equivalence of conjunctive query languages without union](../relational-calculus/equivalence-of-conjunctive-query-languages.md)
+- [Equivalence of SPJRU, SPCU, nonrecursive Datalog and unions of conjunctive queries](../relational-calculus/equivalence-of-spjru-spcu-and-nonrecursive-datalog.md)
 - [Chandra-Merlin containment criterion](conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md)
 
 ## Sources
