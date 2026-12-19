@@ -7,3 +7,5 @@ These pages cover reflection on symmetric plane domains, extension across a real
 - [Conjugate reflection on a symmetric plane domain](local-real-axis-reflection.md)
 - [Reflection from one real-analytic boundary arc to another](reflection-between-analytic-arcs.md)
 - [Meromorphic reflection of circle-valued boundary data](unit-circle-reflection.md)
+- [The barred Wirtinger derivative of the conjugate reflection](barred-wirtinger-derivative-of-conjugate-reflection.md)
+- [Vanishing boundary integrals for triangles meeting the real axis](vanishing-boundary-integrals-for-triangles-meeting-the-real-axis.md)
