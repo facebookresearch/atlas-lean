@@ -6,10 +6,6 @@
 
 (i) and (ii) compose bijections; the Feistel inverse is $(L', R') \mapsto (R' - f(L'), L')$. (iii) is a direct computation. (iv) One round leaks $R$ in the left output; for two rounds, queries $(L, R)$ and $(L', R)$ give left outputs differing by $L - L'$.
 
-## Depends on
-
-- [Luby–Rackoff theorem](../pseudorandom-constructions/lubyrackoff-theorem.md)
-
 ## Sources
 
 - Jonathan Katz and Yehuda Lindell, "Introduction to Modern Cryptography", CRC Press, 2020.

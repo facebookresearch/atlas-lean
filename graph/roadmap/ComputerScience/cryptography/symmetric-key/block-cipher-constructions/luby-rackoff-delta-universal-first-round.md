@@ -15,7 +15,7 @@ The output is uniform unless two distinct queries produce the same input to roun
 ## Depends on
 
 - [$\varepsilon$-almost-$\Delta$-universal and pairwise-unpredictable hash families](../universal-hash-macs/delta-universal-hash-families.md)
-- [Luby–Rackoff theorem](../pseudorandom-constructions/lubyrackoff-theorem.md)
+- [Luby–Rackoff theorem](../pseudorandom-constructions/the-luby-rackoff-theorem.md)
 
 ## Proof depends on
 

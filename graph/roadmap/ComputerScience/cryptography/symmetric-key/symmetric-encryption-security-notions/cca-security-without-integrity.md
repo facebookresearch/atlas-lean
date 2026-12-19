@@ -15,7 +15,7 @@ CCA security is the half-block theorem with the Luby–Rackoff four-round strong
 ## Proof depends on
 
 - [Half-block encryption with a strong PRP is CCA secure](half-block-encryption-cca-security.md)
-- [Luby–Rackoff theorem](../pseudorandom-constructions/lubyrackoff-theorem.md)
+- [Four Feistel rounds form a strong pseudorandom permutation](../pseudorandom-constructions/four-feistel-rounds-form-a-strong-pseudorandom-permutation.md)
 
 ## Sources
 

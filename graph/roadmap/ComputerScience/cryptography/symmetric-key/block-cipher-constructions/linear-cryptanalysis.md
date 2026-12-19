@@ -12,10 +12,6 @@ Hence $t = O(1/\varepsilon^2)$ known plaintexts recover one bit of key informati
 
 The votes are independent Bernoulli variables with mean at least $1/2 + \varepsilon$; the majority errs only if their average deviates by $\varepsilon$, which Hoeffding's inequality bounds.
 
-## Depends on
-
-- [Luby–Rackoff theorem](../pseudorandom-constructions/lubyrackoff-theorem.md)
-
 ## Sources
 
 - Mitsuru Matsui, "Linear Cryptanalysis Method for DES Cipher", Advances in Cryptology – EUROCRYPT '93, LNCS 765, Springer, 1994, pp. 386–397, Algorithm 1.
