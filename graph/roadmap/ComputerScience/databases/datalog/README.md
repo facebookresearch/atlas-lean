@@ -3,7 +3,7 @@
 - [Least model equals least fixpoint for Datalog](least-model-equals-least-fixpoint-for-datalog.md)
 - [Datalog queries are strictly more expressive than unions of conjunctive queries](datalog-is-strictly-more-expressive-than-ucqs.md)
 - [Datalog evaluation is EXPTIME-complete in combined complexity](datalog-evaluation-is-exptime-complete.md)
-- [Datalog evaluation is PTIME-complete in data complexity](datalog-evaluation-is-ptime-complete-in-data-complexity.md)
+- [Datalog evaluation is PTIME-complete in data complexity](datalog-evaluation-is-p-complete-in-data-complexity.md)
 - [Satisfiability of Datalog queries is decidable](satisfiability-of-datalog-queries-is-decidable.md)
 - [Containment of Datalog queries is undecidable](containment-of-datalog-queries-is-undecidable.md)
 - [Equivalence of Datalog queries is undecidable](equivalence-of-datalog-queries-is-undecidable.md)
