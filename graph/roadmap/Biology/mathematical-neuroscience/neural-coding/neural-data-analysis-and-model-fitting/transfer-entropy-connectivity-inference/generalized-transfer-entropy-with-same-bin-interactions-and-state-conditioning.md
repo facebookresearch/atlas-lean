@@ -16,13 +16,13 @@ Properties:
 - including $j_{n+1}$ captures causal interactions faster than one acquisition bin ("same-bin" interactions), which the original definition cannot see because it uses only strictly past source values;
 - restricting to $g_{n+1} < \hat g$ excludes synchronized network bursts, during which all nodes co-activate and pairwise statistics reflect the global state rather than direct connections.
 
-## Depends on
-
-- [Transfer entropy](transfer-entropy.md)
-
 ## Expansion
 
 Both modifications change only which variables enter the conditional laws, so the information-theoretic properties of the original transfer entropy carry over to the restricted, shifted process. Network reconstruction scores every directed pair, ranks and rescales the scores to the unit interval, and keeps links above a threshold; on simulated networks of leaky integrate-and-fire neurons with realistic calcium and light-scattering artifacts, generalized transfer entropy with optimal conditioning outperformed cross-correlation, linear Granger causality and the original transfer entropy, and recovered clustering coefficients and connection length scales that linear methods systematically over- or underestimated.
+
+Statement prerequisites:
+
+- [Transfer entropy](transfer-entropy.md)
 
 ## Sources
 
