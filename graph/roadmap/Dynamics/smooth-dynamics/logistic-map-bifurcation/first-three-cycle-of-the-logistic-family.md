@@ -17,10 +17,12 @@ There is no such orbit for $0\le\mu<\mu_*$. At $\mu=\mu_*$ there is a point $x$ 
 - [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): a simple root of the third-return equation continues locally with the parameter, so a local collision of roots must satisfy the unit-derivative condition.
 - [Fixed points and multipliers of the logistic map](fixed-points.md): fixed points solve the third-return equation without being points of least period three.
 - [An explicit logistic three-cycle at four](an-explicit-logistic-three-cycle-at-four.md): at the upper parameter endpoint the nonfixed third-return roots do exist.
+- [No logistic three-cycle through parameter three](no-logistic-three-cycle-through-parameter-three.md)
 
 ## Expansion
 
-Attach a verification of Teschl’s reported threshold on $0\le\mu\le4$: discard the fixed-point roots, identify the neutral three-cycle and show persistence up to four. The text after (11.7) reports a computer-algebra result, not the real-root elimination.
+
+The [low-parameter exclusion](no-logistic-three-cycle-through-parameter-three.md) rules out least period three for $0\le\mu\le3$. For $3<\mu\le4$, separate the fixed-point roots from the third-return equation, rule out nonfixed roots below $\mu_*$, identify a nonfixed root with unit multiplier at $\mu_*$, and verify existence for every $\mu_*<\mu\le4$. Teschl reports the threshold after (11.7) without giving the real-root calculation.
 
 ## Sources
 
