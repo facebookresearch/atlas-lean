@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Star.Real
+import MathlibExt.Probability.FiniteProbability
 
 @[expose] public section
 
@@ -70,51 +71,8 @@ private theorem var_eq_half_pair
     (w z : ι → ℝ)
     (hw_sum : ∑ a : ι, w a = 1) :
     ∑ a : ι, w a * (z a - (∑ b : ι, w b * z b)) ^ 2
-      = (1 / 2 : ℝ) * ∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2 := by
-  have expand : ∀ a b : ι, w a * w b * (z a - z b) ^ 2
-      = (w a * (z a) ^ 2 * w b) - ((2 * (w a * z a)) * (w b * z b))
-        + (w a * (w b * (z b) ^ 2)) := by
-    intros a b
-    ring
-  have e1 : (∑ a : ι, ∑ b : ι, w a * (z a) ^ 2 * w b)
-      = ∑ a : ι, w a * (z a) ^ 2 := by
-    have hinner : ∀ a : ι, (∑ b : ι, w a * (z a) ^ 2 * w b) = w a * (z a) ^ 2 := by
-      intro a
-      rw [← Finset.mul_sum, hw_sum, mul_one]
-    rw [Finset.sum_congr rfl (fun a _ => hinner a)]
-  have e2 : (∑ a : ι, ∑ b : ι, (2 * (w a * z a)) * (w b * z b))
-      = 2 * (∑ a : ι, w a * z a) ^ 2 := by
-    have hinner : ∀ a : ι, (∑ b : ι, (2 * (w a * z a)) * (w b * z b))
-        = (2 * (w a * z a)) * (∑ b : ι, w b * z b) := by
-      intro a
-      rw [← Finset.mul_sum]
-    rw [Finset.sum_congr rfl (fun a _ => hinner a)]
-    rw [← Finset.sum_mul, ← Finset.mul_sum]
-    ring
-  have e3 : (∑ a : ι, ∑ b : ι, w a * (w b * (z b) ^ 2))
-      = ∑ a : ι, w a * (z a) ^ 2 := by
-    have hinner : ∀ a : ι, (∑ b : ι, w a * (w b * (z b) ^ 2))
-        = w a * (∑ b : ι, w b * (z b) ^ 2) := by
-      intro a
-      rw [← Finset.mul_sum]
-    rw [Finset.sum_congr rfl (fun a _ => hinner a)]
-    rw [← Finset.sum_mul, hw_sum, one_mul]
-  have step : (∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2)
-      = (∑ a : ι, ∑ b : ι, ((w a * (z a) ^ 2 * w b) - ((2 * (w a * z a)) * (w b * z b))
-          + (w a * (w b * (z b) ^ 2)))) := by
-    apply Finset.sum_congr rfl
-    intro a _
-    apply Finset.sum_congr rfl
-    intros b _
-    exact expand a b
-  have hpair : (∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2)
-      = 2 * (∑ a : ι, w a * (z a) ^ 2) - 2 * (∑ a : ι, w a * z a) ^ 2 := by
-    rw [step]
-    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    rw [e1, e2, e3]
-    ring
-  rw [var_eq_mean_sq_sub ι w z hw_sum, hpair]
-  ring
+      = (1 / 2 : ℝ) * ∑ a : ι, ∑ b : ι, w a * w b * (z a - z b) ^ 2 :=
+  FiniteProbability.variance_eq_half_sum_sq_sub hw_sum z
 
 /-- The product weight sums to one. -/
 private theorem sum_eweight_eq_one

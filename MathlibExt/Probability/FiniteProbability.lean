@@ -278,6 +278,23 @@ lemma variance_eq_sub {α : Type*} [Fintype α] {p : α → ℝ} (hp : ∑ x, p 
   rw [← covariance_self, covariance_eq_sub hp]
   simp only [sq]
 
+/-- **Variance as half the mean squared difference of two independent copies.** For a weight
+`p` with `∑ x, p x = 1` (no sign condition on `p`), the variance of `X` equals
+`(1 / 2) * ∑ x, ∑ y, p x * p y * (X x - X y) ^ 2`. -/
+lemma variance_eq_half_sum_sq_sub {α : Type*} [Fintype α] {p : α → ℝ} (hp : ∑ x, p x = 1)
+    (X : α → ℝ) :
+    variance p X = (1 / 2 : ℝ) * ∑ x, ∑ y, p x * p y * (X x - X y) ^ 2 := by
+  have row (x : α) : ∑ y, p x * p y * (X x - X y) ^ 2 =
+      p x * X x ^ 2 - 2 * (p x * X x) * expectation p X +
+        p x * expectation p (fun y => X y ^ 2) := by
+    have t (y : α) : p x * p y * (X x - X y) ^ 2 =
+        p x * X x ^ 2 * p y - 2 * (p x * X x) * (p y * X y) + p x * (p y * X y ^ 2) := by ring
+    simp only [t, sum_add_distrib, sum_sub_distrib, ← mul_sum, hp, expectation, mul_one]
+  simp only [row, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum, hp, one_mul,
+    variance_eq_sub hp]
+  simp only [expectation]
+  ring
+
 /-- `Var (a X + b) = a ^ 2 Var X`. -/
 lemma variance_affine {α : Type*} [Fintype α] {p : α → ℝ} (hp : ∑ x, p x = 1) (X : α → ℝ)
     (a b : ℝ) : variance p (fun x => a * X x + b) = a ^ 2 * variance p X := by
