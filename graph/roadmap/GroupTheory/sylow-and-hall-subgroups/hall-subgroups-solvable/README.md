@@ -18,6 +18,9 @@ There are two ways to keep track of the primes simultaneously. A **system** in t
 - [Partial products of a Sylow basis](partial-products.md)
 - [Unique ordered factorization in a Sylow basis](ordered-factorization.md)
 - [Simultaneous conjugacy of Sylow bases](simultaneous-conjugacy.md)
+- [Computing a Hall π-subgroup in deterministic polynomial time](computing-a-hall-pi-subgroup.md)
+- [Computing a Sylow system in deterministic polynomial time](computing-a-sylow-system.md)
+- [Computing a Sylow basis in deterministic polynomial time](computing-a-sylow-basis.md)
 
 ## Sources
 
