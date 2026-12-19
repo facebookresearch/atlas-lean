@@ -12,11 +12,11 @@ Let $K$ be a field and $P\subseteq K$. A *proper preordering* of a field is a su
 - [Proper preordering of a commutative ring](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/proper-preordering.md)
 - [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
 - [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
-- [Field orders and their nonnegative cones](field-orders-and-their-nonnegative-cones.md)
-- [Spanning and maximality for a proper preordering](spanning-and-maximality.md)
 
 ## Proof depends on
 
+- [Field orders and their nonnegative cones](field-orders-and-their-nonnegative-cones.md)
+- [Spanning and maximality for a proper preordering](spanning-and-maximality.md)
 - [A proper preordering of a field has zero support](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/pointed-over-a-field.md)
 - [Sums of squares in an ordered semiring are nonnegative](nonnegative.md)
 - The order axioms for the nonnegativity of squares and exclusion of $-1$ from a field order cone.

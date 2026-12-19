@@ -10,10 +10,10 @@ Let $K$ be a field and let $P\subseteq K$ contain every square, be closed under 
 - [Field](../field.md)
 - [Proper preordering of a commutative ring](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/proper-preordering.md)
 - [Power set of a subset of a fixed set](../../../SetTheory/sets-functions-relations/power-set.md)
-- [Adjoining one element to a preordering](adjoining-an-element-to-a-preordering.md)
 
 ## Proof depends on
 
+- [Adjoining one element to a preordering](adjoining-an-element-to-a-preordering.md)
 - [A proper preordering of a field has zero support](../../ordered-algebraic-structures/ordered-rings-and-fields/orderings-of-rings-and-their-support/pointed-over-a-field.md)
 - The two enlargements $P+aP$ and $P+(-a)P$ from the adjunction lemma, and the simultaneous $-1$ membership calculation in the proof of Theorem 1.2.9.
 
