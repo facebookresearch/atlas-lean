@@ -2,7 +2,7 @@
 
 Consider the frictionless contact initial value problem on a time horizon $[0,T]$ with $T>0$. Assume that the gap functions $\phi_\alpha$, the positive definite kinetic matrix $M$ and the generalized force $f$ are real analytic in all their arguments. The active differentials are independent at every feasible configuration. Fix any compatible impact law $F$; analyticity is not required of $F$.
 
-For each admissible state $(q_0,v_0)$ there is a unique maximal solution. Its interval begins at zero and is maximal under extension of the solution within $[0,T]$. The motion and the generalized reaction are unique, not necessarily the distribution of physical forces over the bodies. Finite-time blow-up can prevent the solution from reaching $T$.
+For each admissible state $(q_0,v_0)$ there is a unique maximal solution. Its interval begins at zero and is maximal under extension of the solution within $[0,T]$. On every closed solution segment the motion and the generalized reaction on its interior are unique, not necessarily the distribution of physical forces over the bodies. Finite-time blow-up can prevent the solution from reaching $T$.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ For each admissible state $(q_0,v_0)$ there is a unique maximal solution. Its in
 
 ## Expansion
 
-Separate local existence from right-local uniqueness for an arbitrary motion with measure acceleration, including when impact times accumulate. Then show that overlapping solutions agree, and that their union can be continued from a finite terminal state with admissible outgoing velocity. Distinguish this step from a global bound: to obtain a full time interval, identify the growth bound on the force and the completeness or metric control needed to rule out escape in finite time.
+Separate local existence from right-local uniqueness for an arbitrary motion with measure acceleration, including when impact times accumulate. Then show that overlapping solutions agree, and that their union can be continued from a finite terminal state with admissible outgoing velocity, inserting the momentum jump at the join as in the initial value problem. Distinguish this step from a global bound: to obtain a full time interval, identify the growth bound on the force and the completeness or metric control needed to rule out escape in finite time.
 
 ## Sources
 
