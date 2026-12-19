@@ -190,7 +190,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **Restriction of a relative disk class to an interior point.** For any $n\ge 0$ and
 interior point $x$ of the unit disk, the inclusion of pairs induces an isomorphism from
 $H_n(D^n,\partial D^n;V)$ to $H_n(D^n,D^n\setminus\{x\};V)$ for any coefficient object
-$V$ of an abelian category admitting coproducts indexed by the singular simplices.
+$V$ of an abelian category with small coproducts.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, pp. 233–234 and 253, for local orientations and restriction of the
