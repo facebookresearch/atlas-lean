@@ -1,6 +1,6 @@
 # Extracting a countable family from an open cover
 
-If $S$ is a Lindelöf subset of a topological space and $(U_i)_{i\in I}$ is any family of open sets with $S\subseteq\bigcup_i U_i$, then there is a countable subset $J\subseteq I$ with $S\subseteq\bigcup_{i\in J} U_i$. Countable here includes finite.
+Let $S$ be a Lindelöf subset of a topological space $X$. Here that means that every proper filter containing $S$ and closed under countable intersections has a cluster point in $S$: every neighbourhood of that point meets every filter member. For any open cover $(U_i)_{i\in I}$ of $S$ in $X$, some countable subset $J\subseteq I$ satisfies $S\subseteq\bigcup_{i\in J} U_i$. Countable includes finite.
 
 ## Sources
 

@@ -4,7 +4,7 @@ A topological space $X$ is compactly coherent if a set $A\subseteq X$ is open wh
 
 ## Idea
 
-The tests use subspaces of $X$ itself. They detect failures of openness by restricting to a compact part of the original space.
+In a sequential space, a failure of openness can be detected by a convergent sequence. The sequence together with its limit is compact, so restricting to that compact set detects the same failure. Another example is a space in which every point has some compact neighbourhood.
 
 ## Statements
 

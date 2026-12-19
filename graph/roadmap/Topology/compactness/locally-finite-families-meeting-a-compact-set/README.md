@@ -1,6 +1,6 @@
 # Locally finite families meeting a compact set
 
-Let $(A_i)$ be a locally finite family of subsets of a topological space, meaning that each point has a neighbourhood meeting only finitely many $A_i$. If $K$ is compact, then the indices $i$ for which $K\cap A_i$ is nonempty form a finite set.
+Let $(A_i)_{i\in I}$ be a locally finite family of subsets of a topological space $X$, meaning that each point has a neighbourhood meeting $A_i$ for only finitely many indices $i$. If $K\subseteq X$ is compact, then the set of indices $i\in I$ for which $K\cap A_i$ is nonempty is finite.
 
 ## Idea
 

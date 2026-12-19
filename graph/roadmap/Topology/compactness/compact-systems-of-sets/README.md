@@ -4,7 +4,7 @@ A collection $S$ of subsets of a set $X$ is a compact system if, whenever $C_0,C
 
 ## Idea
 
-To disprove this property one needs a sequence with witnesses surviving every finite stage but no witness surviving all stages.
+For example, take the closed compact subsets of any space. If the intersection of a sequence of them is empty, the complements of the later sets cover the first compact set. A finite subcover already forces a finite intersection to be empty. In a Hausdorff space, compact subsets are automatically closed.
 
 ## Statements
 

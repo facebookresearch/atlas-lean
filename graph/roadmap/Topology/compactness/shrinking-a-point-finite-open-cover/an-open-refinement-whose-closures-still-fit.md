@@ -1,6 +1,6 @@
 # An open refinement whose closures still fit
 
-Let $X$ be a normal space and let $(U_i)$ be an open cover such that each point belongs to only finitely many members. There are open sets $V_i$ with the same indices which still cover $X$ and satisfy $\overline{V_i}\subseteq U_i$ for every $i$.
+Let $X$ be a normal space: any two disjoint closed sets have disjoint open neighbourhoods, but points need not be closed. Let $(U_i)_{i\in I}$ be an open cover of $X$ such that each point belongs to only finitely many members. There is an open cover $(V_i)_{i\in I}$ with $\overline{V_i}\subseteq U_i$ for every $i$, where the bar denotes closure in $X$.
 
 ## Sources
 

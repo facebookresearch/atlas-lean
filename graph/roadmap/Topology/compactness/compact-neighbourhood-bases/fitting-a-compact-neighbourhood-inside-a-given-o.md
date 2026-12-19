@@ -1,6 +1,6 @@
 # Fitting a compact neighbourhood inside a given one
 
-Let $x$ be a point of a locally compact space and let $N$ be a neighbourhood of $x$. There is a compact set $K\subseteq N$ which is itself a neighbourhood of $x$. No Hausdorff assumption or requirement that $K$ be open is imposed.
+Here locally compact means that the compact neighbourhoods of each point form a neighbourhood basis. Thus for each point $x$ of such a space $X$ and each neighbourhood $N$ of $x$, there is a compact neighbourhood $K$ of $x$ with $K\subseteq N$. The set $K$ need not be open. Merely assuming each point has some compact neighbourhood does not suffice without a separation hypothesis.
 
 ## Sources
 
