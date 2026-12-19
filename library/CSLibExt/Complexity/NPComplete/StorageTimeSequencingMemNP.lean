@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.SSVerifyAdd
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
@@ -55,9 +56,8 @@ running total of edge products ends at most `K`.
   `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on canonical arc codes (adapted from
   the arc-canonicalization scans of `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, using
-  `Cslib.Complexity.PolynomialEncoding.FrameMap.closeBit`), the binary-addition check adapted from
-  `CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP` and
-  `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`, the list-encoding size
+  `Cslib.Complexity.PolynomialEncoding.FrameMap.closeBit`), the binary-addition test
+  `Cslib.Complexity.Karp.SSVerify.polyAddEq`, the list-encoding size
   helpers adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, and the SUBSET-SUM verifier
   `Cslib.Complexity.Karp.SSVerify.ssCheck` (`polyVerify`); `checkRaw_eq` relates it to `check`.
@@ -72,7 +72,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.StorageTimeSequencing
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.Karp (encodeSS)
-open Cslib.Complexity.Karp.SSVerify (pick ssCheck)
+open Cslib.Complexity.Karp.SSVerify (pick ssCheck polyAddEq)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -748,28 +748,6 @@ private theorem frameEachBit_eq (bs : List Bool) :
     change [true, b, false] ++ frameEachBit bs = _
     rw [ih]
     simp [delimit]
-
-/-! ### Testing `a + b = c` with the SUBSET-SUM verifier -/
-
-private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hin : IsPolyTime fun s => delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn) ((hb.comp hn).comp polyDelimit))
-  have h := (polyPair hin (polyConst [true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-  convert h using 1
-  funext s
-  have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat (c s)) ++
-      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (a s)) ++
-        delimit (Cslib.Complexity.FramedCNF.normalizeNat (b s))) =
-      encodeSS [decodeNat (a s), decodeNat (b s)] (decodeNat (c s)) := by
-    simp [encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  simp only [Function.comp_apply, he]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [pick]
 
 /-! ### The check on raw bit strings -/
 

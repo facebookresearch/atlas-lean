@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.SSVerifyAdd
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -56,6 +57,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.Karp.SSVerify (polyAddEq)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
@@ -706,42 +708,6 @@ private theorem check_complete {i : ResourceConstrainedSchedulingInstance} (hw :
       rw [hslot p hp, hslot q hq, hpq]
     · left
       exact hpq
-
-/-! ### Testing `a + b = c` with the SUBSET-SUM verifier -/
-
-/-- The SUBSET-SUM instance with the numbers of the payloads `a` and `b` and the target of `c`. -/
-private def sumInstance (a b c : List Bool) : List Bool :=
-  delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
-    (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
-      delimit (Cslib.Complexity.FramedCNF.normalizeNat b))
-
-private theorem ssCheck_sumInstance (a b c : List Bool) :
-    Cslib.Complexity.Karp.SSVerify.ssCheck (sumInstance a b c) [true, true] =
-      decide (decodeNat a + decodeNat b = decodeNat c) := by
-  have he : sumInstance a b c =
-      Cslib.Complexity.Karp.encodeSS [decodeNat a, decodeNat b] (decodeNat c) := by
-    simp [sumInstance, Cslib.Complexity.Karp.encodeSS,
-      Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  rw [Bool.eq_iff_iff, he, Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
-  simp [Cslib.Complexity.Karp.SSVerify.pick]
-
-/-- **Testing a sum of binary naturals is polynomial-time**, with the SUBSET-SUM verifier and the
-full mask. For polynomial-time maps `a`, `b` and `c` on bit strings, so is the test whether
-`decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`. -/
-private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
-    (hc : IsPolyTime c) :
-    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hs : IsPolyTime fun s => sumInstance (a s) (b s) (c s) :=
-    polyPack (hc.comp hn) (polyPack (ha.comp hn)
-      ((hb.comp hn).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit))
-  have h := (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hs
-    (polyConst [true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-  have hfun : (fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s))) =
-      fun s => Cslib.Complexity.Karp.SSVerify.ssCheck (sumInstance (a s) (b s) (c s))
-        [true, true] := funext fun s => (ssCheck_sumInstance _ _ _).symm
-  rw [hfun]
-  exact h
 
 /-! ### The check on raw bit strings -/
 

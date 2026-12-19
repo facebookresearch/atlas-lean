@@ -34,14 +34,21 @@ open Cslib.Complexity.PolynomialEncoding.FrameLoop (polyPack)
 open Cslib.Complexity.PolynomialEncoding.StreamScan (polyDelimit polyPair)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
--- The SUBSET-SUM instance with numbers `a` and `b` and target `c`, each normalized before framing.
+/-- **SUBSET-SUM instance of a binary addition.** For bit strings `a`, `b` and `c`,
+`sumInstance a b c` is the SUBSET-SUM instance with numbers `decodeNat a` and `decodeNat b` and
+target `decodeNat c`: the canonical codes `normalizeNat c`, `normalizeNat a` and `normalizeNat b`,
+each made self-delimiting, in this order.
+
+Source: derived here. -/
 def sumInstance (a b c : List Bool) : List Bool :=
   delimit (Cslib.Complexity.FramedCNF.normalizeNat c) ++
     (delimit (Cslib.Complexity.FramedCNF.normalizeNat a) ++
       delimit (Cslib.Complexity.FramedCNF.normalizeNat b))
 
--- Checking `sumInstance a b c` with mask `[true, true]` decides `decodeNat a + decodeNat b =
--- decodeNat c`.
+/-- **The SUBSET-SUM verifier decides a binary addition.** For all bit strings `a`, `b` and `c`,
+`ssCheck (sumInstance a b c) [true, true] = decide (decodeNat a + decodeNat b = decodeNat c)`.
+
+Source: derived here. -/
 theorem ssCheck_sumInstance (a b c : List Bool) :
     ssCheck (sumInstance a b c) [true, true] =
       decide (decodeNat a + decodeNat b = decodeNat c) := by
@@ -51,8 +58,11 @@ theorem ssCheck_sumInstance (a b c : List Bool) :
   rw [Bool.eq_iff_iff, he, ssCheck_encode]
   simp [pick]
 
--- Testing `decodeNat (a s) + decodeNat (b s) = decodeNat (c s)` is polynomial-time whenever `a`,
--- `b`, and `c` are polynomial-time.
+/-- **Testing a binary addition is polynomial-time.** If `a`, `b` and `c` are polynomial-time maps
+on bit strings, then so is the test
+`s ↦ decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s))`.
+
+Source: derived here. -/
 theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
