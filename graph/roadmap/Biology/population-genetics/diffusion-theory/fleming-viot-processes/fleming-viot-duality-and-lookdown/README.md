@@ -4,3 +4,4 @@ The coalescent dual of the Fleming–Viot process and its lookdown construction,
 
 - [Duality between Fleming–Viot processes and coalescents](fleming-viot-coalescent-duality.md)
 - [The lookdown construction: almost-sure path convergence to the Fleming–Viot process](lookdown-construction.md)
+- [Neutral function-valued Fleming–Viot dual](neutral-function-valued-fleming-viot-dual.md)

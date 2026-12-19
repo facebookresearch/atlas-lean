@@ -14,14 +14,12 @@ where $(\zeta_t)$ is the function-valued dual started from $\zeta_0 = f$ and ind
 
 - [Martingale problems](../../../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
 - [Generator of Kingman's block-counting process](../../../../coalescent-theory/ancestral-lineage-counting-and-tavar-s-formula/block-counting-generator.md)
+- [Neutral function-valued Fleming–Viot dual](neutral-function-valued-fleming-viot-dual.md)
 
 ## Expansion
 
-1. The generator on functions $\mu \mapsto \langle f, \mu^{\otimes n}\rangle$, $f \in \mathcal D(B^{(n)})$, and the operators $B^{(n)}$, $B_i$ and $\Phi_{ij}$.
-2. The function-valued dual process and the identity $\mathcal{A}F_f(\mu) = \langle Af, \mu^{\otimes n}\rangle$.
-3. The moment duality for a dual independent of $Z$, by the generator identity and a duality argument.
-4. Uniqueness of the martingale problem by duality, beyond the compact type space with bounded mutation operator treated on the linked uniqueness page.
-5. The analogous duality between $\Lambda$-Fleming–Viot processes and $\Lambda$-coalescents, as a separate statement.
+
+The [neutral function-valued dual](neutral-function-valued-fleming-viot-dual.md) specifies the evolution between jumps and the coordinate identification at each merger. The remaining steps are to write the neutral generator identity with the product-measure arities explicit, prove the moment identity for bounded measurable tests, and show how uniqueness of the one-time laws gives uniqueness of the martingale problem in the general Feller setting. The analogous $\Lambda$-Fleming–Viot duality is a separate statement.
 
 ## Sources
 
