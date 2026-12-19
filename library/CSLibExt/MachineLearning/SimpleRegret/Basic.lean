@@ -191,11 +191,13 @@ $$
 \mathbb{E}[r_n] = \sum_{j} \Delta_j \, \mathbb{E}[p_{j,n}],
 $$
 
-where $p_{j,n}$ is the probability that the recommendation after the history of the first $n$
-rounds is arm $j$, a random variable of that history. The expectation $\mathbb{E}[r_n]$ is taken
-under the joint law of the history of the first $n$ rounds and the recommendation, and each
-$\mathbb{E}[p_{j,n}]$ under the canonical bandit model of the allocation policy. No assumption on
-the reward laws is needed; an arm whose reward law has no finite mean has mean $0$.
+where $r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}$ is the simple regret of the arm $J_n$ recommended
+after the first $n$ rounds, and $p_{j,n}$ is the probability that the recommendation after the
+history of the first $n$ rounds is arm $j$, a random variable of that history. The expectation
+$\mathbb{E}[r_n]$ is taken under the joint law of the history of the first $n$ rounds and the
+recommendation, and each $\mathbb{E}[p_{j,n}]$ under the canonical bandit model of the allocation
+policy. No assumption on the reward laws is needed; an arm whose reward law has no finite mean has
+mean $0$.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 3, pp. 7–8)][pure2011bubeck], which writes
@@ -214,11 +216,13 @@ theorem integral_simpleRegret [NeZero k] (ν : StochasticBandit k) (F : Forecast
       exact measureReal_le_one
 
 /-- **Expected simple regret of a deterministic recommendation.** For a stochastic bandit with
-$k \ge 1$ arms, gaps $\Delta_j = \mu^* - \mu_j$ and a number $n \ge 0$ of rounds, let a forecaster
-recommend after $n$ rounds the arm $J(h)$, for a measurable map $J$ from the histories of $n$ rounds
-to the arms, that is, let its recommendation after the history $h$ be the point mass at $J(h)$.
-Then $\mathbb{E}[r_n] = \mathbb{E}[\Delta_{J(W_n)}]$, where $W_n$ is the history of the first $n$
-rounds under the canonical bandit model of the allocation policy.
+$k \ge 1$ arms, means $\mu_j$, $\mu^* = \max_j \mu_j$, gaps $\Delta_j = \mu^* - \mu_j$ and a
+number $n \ge 0$ of rounds, let a forecaster recommend after $n$ rounds the arm $J(h)$, for a
+measurable map $J$ from the histories of $n$ rounds to the arms, that is, let its recommendation
+after the history $h$ be the point mass at $J(h)$. Then
+$\mathbb{E}[r_n] = \mathbb{E}[\Delta_{J(W_n)}]$, where $r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}$ is
+the simple regret of the arm $J_n$ recommended after the first $n$ rounds and $W_n$ is the history
+of the first $n$ rounds under the canonical bandit model of the allocation policy.
 
 Source: [S. Bubeck, R. Munos and G. Stoltz, *Pure exploration in finitely-armed and
 continuous-armed bandits* (Section 2, pp. 4–5)][pure2011bubeck], where the recommendation may be
@@ -320,15 +324,18 @@ noncomputable def pullFrequencyForecaster [NeZero k] (π : Policy k) : Forecaste
   isMarkovKernel_recommendation _ := inferInstance
 
 /-- **The pull-frequency recommendation turns cumulative into simple regret.** For a stochastic
-bandit with $k \ge 1$ arms, every policy $\pi$ and every number $n \ge 1$ of rounds, the forecaster
-that allocates by $\pi$ and puts probability $T_i(n)/n$ on each arm $i$ has expected simple
-regret
+bandit with $k \ge 1$ arms, means $\mu_i$, $\mu^* = \max_i \mu_i$ and gaps
+$\Delta_i = \mu^* - \mu_i$, every policy $\pi$ and every number $n \ge 1$ of rounds, the forecaster
+that allocates by $\pi$ and puts probability $T_i(n)/n$ on each arm $i$, where $T_i(n)$ is the
+number of the first $n$ rounds in which $\pi$ pulls arm $i$, has expected simple regret
 
 $$
 \mathbb{E}[r_n] = \frac{\mathbb{E}[R_n]}{n},
 $$
 
-where $R_n$ is the cumulative regret of the history of the first $n$ rounds. The expectation
+where $r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}$ is the simple regret of the arm $J_n$ recommended
+after the first $n$ rounds, and $R_n = \sum_{t = 1}^{n} \Delta_{I_t}$ is the cumulative regret of
+the history of the first $n$ rounds, with $I_t$ the arm pulled in round $t$. The expectation
 $\mathbb{E}[r_n]$ is taken under the joint law of the history of the first $n$ rounds and the
 recommendation, and $\mathbb{E}[R_n]$ under the canonical bandit model of $\pi$. No assumption on
 the reward laws is needed; an arm whose reward law has no finite mean has mean $0$.
