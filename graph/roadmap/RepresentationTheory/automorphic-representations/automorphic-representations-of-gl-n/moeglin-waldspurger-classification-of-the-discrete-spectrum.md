@@ -13,13 +13,7 @@ kernel of $\lvert \det \rvert$.
 
 ## Expansion
 
-A good expansion has a statement page for the theorem, after a definition page for isobaric sums, citing the sources
-below with locators; Mœglin and Waldspurger prove it through the residues of the Eisenstein series induced from
-$\mu^{\otimes n}$ and the classification of the residual spectrum. The global normalizing factors of their intertwining
-operators are built from shifted ratios of Rankin–Selberg $L$-functions of pairs of cuspidal representations and from
-$\varepsilon$-factors; their poles identify the candidate residues, which survive or cancel according to the normalized local
-intertwining operators, analysed separately. Already in rank one the spherical factor is a ratio whose denominator is
-shifted by $1$, not a single $L$-function.
+The [induced quotient of a Mœglin–Waldspurger block](moeglin-waldspurger-block-induced-quotient.md) gives the global induced-quotient realization of the isobaric block and states its occurrence in the discrete spectrum. A full expansion also calls for a definition page for isobaric sums and a statement page for the classification. The proof needs separate steps for locating the poles of the global normalizing factors, which involve shifted Rankin–Selberg ratios and $\varepsilon$-factors, and for determining which candidate Eisenstein residues survive the normalized local intertwining operators. Already in rank one the spherical factor is a ratio whose denominator is shifted by $1$, not a single $L$-function.
 
 ## Depends on
 
@@ -30,6 +24,7 @@ shifted by $1$, not a single $L$-function.
 
 - [Eisenstein series and their meromorphic continuation](../automorphic-forms-on-reductive-groups/eisenstein-series.md), for the residues that span the residual spectrum
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](rankin-selberg-l-functions-for-gl-n.md), for the $L$-functions of pairs of cuspidal representations and their poles, which normalize the intertwining operators
+- [The induced quotient of a Mœglin–Waldspurger block](moeglin-waldspurger-block-induced-quotient.md)
 
 ## Sources
 
