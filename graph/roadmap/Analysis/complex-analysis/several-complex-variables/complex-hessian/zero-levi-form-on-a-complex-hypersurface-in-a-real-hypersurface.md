@@ -19,7 +19,7 @@ Suppose that a smooth real hypersurface $M\subseteq\mathbb C^n$ contains a smoot
 - [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md): identify $T^{1,0}_pM$ with the tangential $z$ directions in the adapted coordinates.
 - [Complex Hessian of a defining function under a biholomorphic change](levi-form-on-a-boundary/complex-hessian-pullback.md): use the mixed Hessian congruence for the pulled-back defining function, restricted to those tangent spaces.
 - [A local biholomorphism preserving the interior preserves Levi inertia](levi-form-on-a-boundary/boundary-biholomorphism-preserves-inertia.md): carry the chosen side to its image and compare the numbers of positive, negative and zero eigenvalues of the restricted forms.
-- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): diagonalize the restricted Hermitian matrix to recognize the zero form from its all-zero spectrum.
+- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md): diagonalize the restricted Hermitian matrix to recognize the zero form from its all-zero spectrum.
 
 ## Sources
 
