@@ -29,3 +29,5 @@ Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functi
 ## Related topics
 
 - [Irrationality and transcendence of zeta values](../../zeta-l-functions/riemann-zeta/irrationality-of-zeta-values/README.md)
+
+- [Liouville approximation forces transcendence](liouville-approximation-forces-transcendence/README.md)
