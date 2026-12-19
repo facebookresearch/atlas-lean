@@ -25,5 +25,4 @@ A reaction–diffusion model of inflammatory bowel disease in which death-resist
 - [Upper Min Speed](upper-min-speed.md)
 - [Upper Min Speed Phys](upper-min-speed-phys.md)
 - [Is Fisher Profile](is-fisher-profile.md)
-- [Three classes of travelling waves in the mutant–immune cell model](travelling-wave-classification.md)
 - [Three classes of travelling waves in the mutant–immune cell model](three-classes-of-travelling-waves-in-the-mutant-immune-cell-model.md)
