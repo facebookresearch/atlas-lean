@@ -28,13 +28,14 @@ correlations of magnitude at most $0\le e<1$ (equivalently, all nonempty paritie
 bias at most $e$). The test accepts when $f(x)f(y)=f(xy)$, where word multiplication is
 coordinatewise on signs. If its acceptance is $(1+t)/2$ with $t\ge0$ and
 $2t^2\ge1+e$, some parity has squared uniform correlation at least $(t-e)/(1-e)$ with
-$f$. Its sign can be chosen positively, giving an affine parity approximation.
+$f$; equivalently, some Fourier coefficient satisfies $|\hat f(S)|\ge\sqrt{(t-e)/(1-e)}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Theorem 6.44, pp. 159–160, gives an affine-correlation guarantee for
 derandomized BLR. Exercises 6.32–6.33, p. 168, ask for sharpenings including near-perfect
-acceptance. The explicit regime $2t^2\ge1+e$ and the stated squared-correlation bound are
-proved here. -/
+acceptance. The source's test draws the offset from an arbitrary $\varepsilon$-biased density;
+only offsets uniform on a finite seed are treated here. The explicit regime $2t^2\ge1+e$ and
+the stated squared-correlation bound are proved here. -/
 theorem near_perfect_affine_blr {n : ℕ} {R : Type*} [Fintype R] [Nonempty R]
     (f : BoolCube n → ℝ) (sg : ∀ x, f x = 1 ∨ f x = -1) (y : R → BoolCube n)
     (e t : ℝ) (ep : 0 ≤ e) (small : e < 1)
