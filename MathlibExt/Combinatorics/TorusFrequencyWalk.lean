@@ -10,6 +10,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.Data.Fin.VecNotation
+public import MathlibExt.Combinatorics.RotationMap
+import MathlibExt.Analysis.Fourier.ZModAddCharSum
 import Mathlib.Tactic
 
 /-!
@@ -51,8 +53,10 @@ def port (M : ℕ) : Fin 5 → Equiv.Perm (Torus M) :=
 
 /-- **Normalized directed or reversed step.**
 For false average the endpoint values over the five forward labels. For true average over
-the inverse permutations. Thus adding reverse copies gives the mean of the two operators,
-not an identification of opposite labels in the original digraph.
+the inverse permutations. The operator acts on observables: as a matrix its rows are indexed
+by source vertices, with entries the arc counts divided by five (`walk_eq_count`), so a
+probability mass on the vertices advances by its transpose. Adding reverse copies gives the
+mean of the two operators, not an identification of opposite labels in the original digraph.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.3.1, Construction 4.25, p. 104;
 the text notes reversal makes an undirected graph. The two averaging operators are specified
@@ -134,13 +138,10 @@ noncomputable def coeff (f : Torus M → ℂ) (k : Torus M) :=
   (∑ x, mode (-k) x * f x) / (M : ℂ) ^ 2
 
 private lemma sum_mode (k : Torus M) : (∑ x, mode k x) = if k = 0 then (M : ℂ) ^ 2 else 0 := by
-  have h (a : ZMod M) : (∑ u, ζ (a * u)) = if a = 0 then (M : ℂ) else 0 := by
-    split_ifs with ha
-    · simp [ha, ZMod.card, AddChar.map_zero_eq_one]
-    · exact AddChar.sum_eq_zero_of_ne_one (ZMod.isPrimitive_stdAddChar M ha)
   rcases k with ⟨a, b⟩
-  simp only [Fintype.sum_prod_type, mode, AddChar.map_add_eq_mul, ← mul_sum, ← sum_mul, h]
-  by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb, Prod.ext_iff, sq]
+  have h := MetaMathlibExt.sum_stdAddChar_dot (N := M) ![a, b]
+  rw [← (finTwoArrowEquiv (ZMod M)).symm.sum_comp] at h
+  simpa [Fin.sum_univ_two, mode, Prod.ext_iff, funext_iff, Fin.forall_fin_two] using h
 
 private lemma orthog (k l : Torus M) :
     (∑ x, mode (-k) x * mode l x) = if k = l then (M : ℂ) ^ 2 else 0 := by
@@ -262,7 +263,8 @@ private lemma moved_ne {a b : ZMod M} (hn : (a, b) ≠ (0 : Torus M)) : (a + b, 
 Put $c=1+\zeta^a+\zeta^b$. The shear and rotation images of a nonzero frequency are
 distinct. If either fixes the frequency, $25$ times the outgoing energy is $|c+1|^2+1$;
 otherwise it is $|c|^2+2$. Thus every such individual input of energy one leaves with
-energy at most $17/25$. This is not an operator bound on sums of modes, whose outputs overlap.
+energy at most $17/25$. This concerns one character at a time; it is not a norm bound for the
+walk on the whole mean-zero subspace, as a directed spectral gap would need.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.3.1, Construction 4.25, pp. 103–104;
 the source states expansion of the graph. This exact individual-mode energy and its bound are
@@ -296,6 +298,34 @@ this implements directed multiplicities for its stated degree and reverse-copy c
 def multiplicity (rev : Bool) (x y : Torus M) : ℕ :=
   (univ.filter fun i ↦ (if rev then (port M i).symm else port M i) x = y).card
 
+/-- **The walk is the normalized count matrix.**
+In either direction, the walk at a source $x$ is the sum over vertices $y$ of the number of
+arcs from $x$ to $y$ (`multiplicity`) times $f(y)$, divided by five. Loops and repeated arcs
+are counted with their multiplicity.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §4.3.1,
+Construction 4.25, pp. 103–104,
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>;
+the identification of the port average with the arc-count matrix is proved here. -/
+theorem walk_eq_count (r : Bool) (f : Torus M → ℂ) (x : Torus M) :
+    walk r f x = (∑ y, (multiplicity r x y : ℂ) * f y) / 5 := by
+  rw [walk, ← sum_fiberwise' univ (fun i ↦ (if r then (port M i).symm else port M i) x) f]
+  congr 1; refine sum_congr rfl fun y _ ↦ ?_
+  rw [sum_const, nsmul_eq_mul, multiplicity]
+
+/-- **The ten-port rotation map.**
+A dart at $v$ is a direction bit and one of the five labels. It follows the selected
+permutation (its inverse when the bit is true) and arrives carrying the same label with the
+direction bit flipped.
+
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §4.3.1,
+Construction 4.25, p. 104,
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>;
+the book's reverse-edge modification is encoded here as a rotation map. -/
+def tenPort (M : ℕ) : MathlibExt.Combinatorics.RotationMap (Torus M) (Bool × Fin 5) where
+  rot p := ((if p.2.1 then (port M p.2.2).symm else port M p.2.2) p.1, (!p.2.1, p.2.2))
+  rot_rot := by rintro ⟨v, b, i⟩; cases b <;> simp
+
 /-- **Incoming and outgoing arc counts.**
 Each orientation has exactly five outgoing and five incoming arcs at each vertex. Reversal
 transposes multiplicity; consequently the ten-port forward-plus-reverse graph is symmetric,
@@ -316,17 +346,28 @@ theorem regular (r : Bool) (x : Torus M) :
 /-- **Normalization after adjoining reverse copies.**
 Choose a direction bit and one of the five labels; this averages ten arcs even when two
 or more labels coincide. The resulting observable is exactly the mean of the forward and
-reverse walks, and the summed forward-plus-reverse multiplicity is symmetric.
+reverse walks, and the summed forward-plus-reverse multiplicity is symmetric. The adjacency
+matrix of `tenPort` has entry at $(x,y)$ equal to that summed multiplicity, loops included,
+and the mean of the two walks is that matrix applied to $f$ and divided by ten.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.3.1, Construction 4.25, p. 104; this computes the normalized operator for the book's reverse-edge modification. -/
 theorem doubled (f : Torus M → ℂ) (x y : Torus M) :
     (∑ j : Bool × Fin 5, f ((if j.1 then (port M j.2).symm else port M j.2) x)) / 10 =
       (walk false f x + walk true f x) / 2 ∧
     multiplicity false x y + multiplicity true x y =
-      multiplicity false y x + multiplicity true y x := by
-  constructor
+      multiplicity false y x + multiplicity true y x ∧
+    (tenPort M).adjMatrix x y = (multiplicity false x y + multiplicity true x y : ℕ) ∧
+    (walk false f x + walk true f x) / 2 = (∑ z, ((tenPort M).adjMatrix x z : ℂ) * f z) / 10 := by
+  have hA (z : Torus M) :
+      (tenPort M).adjMatrix x z = (multiplicity false x z + multiplicity true x z : ℕ) := by
+    simp only [MathlibExt.Combinatorics.RotationMap.adjMatrix, tenPort, multiplicity]
+    rw [card_filter, card_filter, card_filter, Fintype.sum_prod_type, Fintype.sum_bool]
+    push_cast; simp only [ite_true]; ring
+  refine ⟨?_, ?_, hA y, ?_⟩
   · rw [Fintype.sum_prod_type, Fintype.sum_bool]; dsimp [walk]; ring
   · rw [(regular false x).1 y, (regular true x).1 y]; exact Nat.add_comm ..
+  · simp only [walk_eq_count, hA]; push_cast
+    simp only [add_mul, sum_add_distrib]; ring
 
 /-- **No nonconstant single mode diagonalizes the directed step.**
 At every nonzero frequency, at least one different output frequency has coefficient exactly
