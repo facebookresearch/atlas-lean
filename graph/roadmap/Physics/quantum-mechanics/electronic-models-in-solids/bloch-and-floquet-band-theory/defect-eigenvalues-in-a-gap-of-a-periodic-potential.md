@@ -6,9 +6,10 @@ Every point of $\sigma(H)$ in $(a,b)$ is an isolated eigenvalue of finite multip
 
 ## Depends on
 
-- [Lattice spanned by a basis matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/crystallographic-restriction-point-groups-and-el/basis-lattice.md): the background repeats under translations by the integer span of a spatial basis; the defect need not repeat.
+- [Lattice spanned by a basis matrix](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/point-groups-and-crystal-tensors/lattice-symmetries/basis-lattice.md): the background repeats under translations by the integer span of a spatial basis; the defect need not repeat.
 - [Sobolev class `W^{k,p}(U)`](../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): the domain $H^2$ is the second-order square-integrable Sobolev space.
 - [Densely defined Hilbert operators and their adjoints](../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): both spectral problems are for self-adjoint operators in the whole-space Hilbert space.
+- [Spectrum and eigenvalues of a closed operator](../../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectra $\sigma(L)$ and $\sigma(H)$, the gap defined through $\sigma(L)$, and the eigenvalues and their multiplicities.
 
 ## Proof depends on
 
