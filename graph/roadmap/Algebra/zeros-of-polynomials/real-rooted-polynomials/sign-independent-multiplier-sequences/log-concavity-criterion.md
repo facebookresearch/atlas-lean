@@ -21,16 +21,22 @@ at every interior index: $1\le j<k$ in the finite case and $j\ge1$ in the infini
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over the real numbers, for the coefficients on which the diagonal operator acts.
 - [Real-rooted polynomials](../is-real-rooted.md), for the condition on the complex roots after each choice of coefficient signs.
 - [Log-concave sequence](../../../../Combinatorics/symmetric-functions-q-analogues/unimodal-and-log-concave-sequences/is-log-concave.md), applied to the positive multipliers, with the same three-entry inequality at every interior index of an infinite sequence.
-- Passare–Rojas–Shapiro, §1, pp. 1–2 of the cited manuscript, for the monomial-diagonal operator, its finite-degree restriction and the sign-independent input class of Definition 1.
 
 ## Proof depends on
 
 - Passare–Rojas–Shapiro, §3.1, p. 9: the test inputs $x^m(1+x)^2$ give the necessary inequalities through the discriminant of the remaining quadratic after the monomial is removed.
 - Proposition 1 (p. 6), Lemma 4 (pp. 7–8) and §3.1 (p. 9) use the [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) of each coefficient magnitude and the [Recession cone](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/polyhedra-and-cones-basic-definitions/recession-cone.md) of the relevant component of the complement of the discriminant amoeba to prove sufficiency in finite degree.
+- [Archimedean amoeba of a complex Laurent polynomial](../../../../AlgebraicGeometry/nonarchimedean-geometry/tropical-geometry/complex-amoeba-of-a-laurent-polynomial.md), applied to the degree-$k$ discriminant as a polynomial in the coefficients $a_0,\ldots,a_k$: the sufficiency proof works in one component of the complement of its amoeba, and the convexity of that component keeps a point inside it after translation by the vector of $\log\gamma_j$.
 
 ## Expansion
 
 State the equivalence for the specified input class and keep the stronger conclusion that the whole class is preserved. In the infinite case each polynomial uses only finitely many multipliers.
+
+The proof still needs these steps, which have no page yet:
+
+- Proposition 1 (p. 6), with Lemmas 2 and 3: the log-modulus image of the members of $S$ with positive coefficients and simple roots is one component $\Gamma_k$ of the complement of the discriminant amoeba.
+- Lemma 4 (pp. 7–8): the recession cone of $\Gamma_k$, computed through the Ronkin function and the spine of the amoeba.
+- Passing from inputs with positive coefficients and simple roots to all of $S$: inputs with a zero coefficient or a repeated root, such as $x^m(1+x)^2$, lie on the boundary of $\Gamma_k$ (Lemma 5), where the log-modulus map is not defined.
 
 ## Sources
 
