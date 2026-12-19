@@ -45,14 +45,4 @@ checkable in polynomial time. -/
 public theorem_wanted quadraticAssignment_mem_NP :
     quadraticAssignmentDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to QUADRATIC ASSIGNMENT.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), QUADRATIC ASSIGNMENT PROBLEM; S. Sahni and T. Gonzalez, "P-complete
-approximation problems" (1976). -/
-public theorem_wanted satDec_polyManyOneRed_quadraticAssignment :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec quadraticAssignmentDec
-
 end MetaMathlibExt.Complexity.NPComplete.QuadraticAssignment
