@@ -43,4 +43,21 @@ example : let p : Fin 2 → Equiv.Perm (Fin 2) := fun _ => Equiv.refl _
       offer p (state p (Function.update r 0 (Equiv.swap 0 1)) 1) 1 = some 0 ∧ r 0 0 < r 0 1 := by
   unfold Finished ExistsUnique; decide
 
+open MathlibExt.GameTheory.Matching.RuralHospitals in
+-- The bridge in the truthful run: the proposal matching sends proposer zero to receiver zero.
+example : proposalMatching (proposerPrefs market.1) (receiverPrefs market.2) 0 = some 0 := by
+  have fin : Finished market.1 (state market.1 market.2 1) := swap_trace.2.2.2.1
+  rw [← partner_iff_proposalMatching _ _ fin, partner_iff_of_finished _ _ fin]; decide
+
+open MathlibExt.GameTheory.Matching.RuralHospitals in
+-- The bridge in the changed run: receiver zero is now matched with proposer two, no longer
+-- with proposer zero.
+example : let r' := Function.update market.2 0 (Equiv.swap 0 2)
+    proposalMatching (proposerPrefs market.1) (receiverPrefs r') 2 = some 0 ∧
+      proposalMatching (proposerPrefs market.1) (receiverPrefs r') 0 ≠ some 0 := by
+  intro r'
+  have fin : Finished market.1 (state market.1 r' 3) := swap_trace.2.2.2.2.2.1
+  simp only [ne_eq, ← partner_iff_proposalMatching _ _ fin, partner_iff_of_finished _ _ fin]
+  decide
+
 end MathlibExtTest.GameTheory.Matching.ReceiverDeviation

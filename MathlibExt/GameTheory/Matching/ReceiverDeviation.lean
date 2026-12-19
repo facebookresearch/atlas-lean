@@ -11,8 +11,10 @@ module
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Logic.Equiv.Fin.Rotate
+public import MathlibExt.GameTheory.Matching.ProposerOptimal
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic
 
 /-!
 # A receiver's report in complete deferred acceptance
@@ -25,6 +27,9 @@ Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu
 authors' version of 13 December 2016, §10.2, p. 181, gives the simultaneous proposal rounds.
 Section 10.3.2, p. 185, states that a receiver may gain; Exercise 10.3, p. 189, asks for an
 instance. The market, report classification and minimum size are proved here.
+
+`partner_iff_proposalMatching` identifies the terminal partner of a finished run with the
+partner in `RuralHospitals.proposalMatching` for the same lists.
 -/
 
 @[expose] public section
@@ -129,6 +134,237 @@ theorem partner_iff_of_finished {n : ℕ} (p r : Fin n → Equiv.Perm (Fin n)) {
       · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le le; exact stays p r h d
     rwa [← eq]
   · exact fun hh => ⟨t, h, hh⟩
+
+section Bridge
+
+open MathlibExt.GameTheory.Matching.RuralHospitals
+
+/-- **Rank order from a permutation.**
+For a permutation $\sigma$ of $\{0,\dots,n-1\}$, this is the strict total order in which $a$
+comes before $b$ exactly when $\sigma(a)<\sigma(b)$.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors'
+version of 13 December 2016, §10.2, p. 181, describes deferred acceptance.
+This order, used to translate the lists of Exercise 10.3, p. 189, is defined here. -/
+def rankOrder {n : ℕ} (σ : Equiv.Perm (Fin n)) : MathlibExt.Order.StrictTotalOrder (Fin n) where
+  lt a b := σ a < σ b
+  irrefl _ := lt_irrefl _
+  trans h₁ h₂ := h₁.trans h₂
+  total h := lt_or_gt_of_ne (σ.injective.ne h)
+
+/-- **Proposers' lists as preferences with singles.**
+For proposer lists $p$ mapping positions to receivers, proposer $i$ prefers receiver $a$ to
+receiver $b$ exactly when $a$ comes at an earlier position of $p_i$, that is
+$p_i^{-1}(a)<p_i^{-1}(b)$, and ranks remaining single below every receiver.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors'
+version of 13 December 2016, §10.2, p. 181, describes deferred acceptance.
+This translation into `RuralHospitals.MPrefsSingle` is defined here. -/
+def proposerPrefs {n : ℕ} (p : Fin n → Equiv.Perm (Fin n)) : MPrefsSingle (Fin n) (Fin n) :=
+  fun i => withSingleLast (rankOrder (p i).symm)
+
+/-- **Receivers' lists as preferences with singles.**
+For receiver lists $r$ mapping proposers to positions, receiver $j$ prefers proposer $a$ to
+proposer $b$ exactly when $r_j(a)<r_j(b)$, and ranks remaining single below every proposer.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors'
+version of 13 December 2016, §10.2, p. 181, describes deferred acceptance.
+This translation into `RuralHospitals.WPrefsSingle` is defined here. -/
+def receiverPrefs {n : ℕ} (r : Fin n → Equiv.Perm (Fin n)) : WPrefsSingle (Fin n) (Fin n) :=
+  fun j => withSingleLast (rankOrder (r j))
+
+variable {n : ℕ}
+
+/- The pairs `(i, j)` such that `i` has offered to `j` at some position up to its pointer. -/
+private def made (p : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) : Set (Fin n × Fin n) :=
+  {x | ∃ k : Fin n, k.val ≤ s x.1 ∧ p x.1 k = x.2}
+
+private lemma offer_eq_some {p : Fin n → Equiv.Perm (Fin n)} {s : Fin n → ℕ} {i j : Fin n} :
+    offer p s i = some j ↔ ∃ h : s i < n, p i ⟨s i, h⟩ = j := by
+  unfold offer; split_ifs with h <;> simp [h]
+
+private lemma advance_cases (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) (i : Fin n) :
+    advance p r s i = s i ∨ (advance p r s i = s i + 1 ∧ ∃ j h, offer p s i = some j ∧
+      offer p s h = some j ∧ r j h < r j i) := by
+  unfold advance; split
+  · exact Or.inl rfl
+  · rename_i j hj; split_ifs with c
+    · exact Or.inr ⟨rfl, j, c.choose, hj, c.choose_spec⟩
+    · exact Or.inl rfl
+
+private lemma advance_le (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) (i : Fin n)
+    (hs : s i ≤ n) : advance p r s i ≤ n := by
+  rcases advance_cases p r s i with e | ⟨e, j, -, hi, -, -⟩
+  · omega
+  · obtain ⟨h, -⟩ := offer_eq_some.mp hi; omega
+
+/- A receiver keeps its best offer: the best offerer is not rejected. -/
+private lemma best_stays (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) (j i : Fin n)
+    (hi : offer p s i = some j) (best : ∀ h, offer p s h = some j → r j i ≤ r j h) :
+    advance p r s i = s i := by
+  rcases advance_cases p r s i with e | ⟨-, j', h, hi', hh, lt⟩
+  · exact e
+  · rw [hi] at hi'; cases hi'; exact absurd (best h hh) (not_le.mpr lt)
+
+private lemma exists_best (p : Fin n → Equiv.Perm (Fin n)) (r : Fin n → Equiv.Perm (Fin n))
+    (s : Fin n → ℕ) (j h : Fin n) (hh : offer p s h = some j) :
+    ∃ i, offer p s i = some j ∧ ∀ h, offer p s h = some j → r j i ≤ r j h := by
+  classical
+  obtain ⟨i, hi, m⟩ := Finset.exists_min_image (Finset.univ.filter fun h => offer p s h = some j)
+    (r j) ⟨h, by simp [hh]⟩
+  exact ⟨i, (Finset.mem_filter.mp hi).2, fun h hh => m h (by simp [hh])⟩
+
+/- The proposal invariants of the pointer trace. -/
+private structure Inv (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) : Prop where
+  bound : ∀ i, s i ≤ n
+  sub : made p s ⊆ proposals (proposerPrefs p) (receiverPrefs r)
+  rej : ∀ i (k : Fin n), k.val < s i → ∃ h, (h, p i k) ∈ made p s ∧ r (p i k) h < r (p i k) i
+  held : ∀ j h, (h, j) ∈ made p s → ∃ i, offer p s i = some j ∧ r j i ≤ r j h
+
+private lemma mem_proposals (p r : Fin n → Equiv.Perm (Fin n)) (i w : Fin n)
+    (h : ∀ v, (p i).symm v < (p i).symm w →
+      ∃ h, (h, v) ∈ proposals (proposerPrefs p) (receiverPrefs r) ∧ r v h < r v i) :
+    (i, w) ∈ proposals (proposerPrefs p) (receiverPrefs r) := by
+  rw [proposals, ← (proposalStep (proposerPrefs p) (receiverPrefs r)).map_lfp]
+  refine ⟨trivial, fun v hv => Or.inr ?_⟩
+  exact h v hv
+
+private lemma made_mono (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) :
+    made p s ⊆ made p (advance p r s) := by
+  rintro ⟨i, j⟩ ⟨k, hk, e⟩
+  refine ⟨k, ?_, e⟩
+  rcases advance_cases p r s i with h | ⟨h, -⟩ <;> simp only at hk ⊢ <;> omega
+
+private lemma rej_step (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) (I : Inv p r s)
+    (i : Fin n) (k : Fin n) (hk : k.val < advance p r s i) :
+    ∃ h, (h, p i k) ∈ made p s ∧ r (p i k) h < r (p i k) i := by
+  rcases advance_cases p r s i with e | ⟨e, j, h, hi, hh, lt⟩
+  · exact I.rej i k (e ▸ hk)
+  · rcases Nat.lt_or_ge k.val (s i) with c | c
+    · exact I.rej i k c
+    · have ks : k.val = s i := by omega
+      obtain ⟨b, hj⟩ := offer_eq_some.mp hi
+      have kk : k = ⟨s i, b⟩ := Fin.ext ks
+      subst kk; subst hj
+      obtain ⟨b', -⟩ := offer_eq_some.mp hh
+      exact ⟨h, ⟨⟨s h, b'⟩, le_rfl, (offer_eq_some.mp hh).choose_spec⟩, lt⟩
+
+private lemma inv_step (p r : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) (I : Inv p r s) :
+    Inv p r (advance p r s) where
+  bound i := advance_le p r s i (I.bound i)
+  sub := by
+    rintro ⟨i, w⟩ ⟨k, hk, e⟩
+    simp only at hk e; subst e
+    apply mem_proposals; intro v hv
+    have hv' : ((p i).symm v).val < advance p r s i := lt_of_lt_of_le hv (by simpa using hk)
+    obtain ⟨h, m, lt⟩ := rej_step p r s I i _ hv'
+    simp only [Equiv.apply_symm_apply] at m lt
+    exact ⟨h, I.sub m, lt⟩
+  rej i k hk := by
+    obtain ⟨h, m, lt⟩ := rej_step p r s I i k hk
+    exact ⟨h, made_mono p r s m, lt⟩
+  held j h := by
+    rintro ⟨k, hk, e⟩
+    simp only at hk e
+    rcases Nat.lt_or_ge (s h) k.val with c | c
+    · refine ⟨h, ?_, le_rfl⟩
+      rcases advance_cases p r s h with e' | ⟨e', -⟩
+      · omega
+      · have ks : k.val = advance p r s h := by omega
+        exact offer_eq_some.mpr ⟨ks ▸ k.isLt, by simp only [← ks]; exact e⟩
+    · obtain ⟨i', hi', le'⟩ := I.held j h ⟨k, c, e⟩
+      obtain ⟨i, hi, best⟩ := exists_best p r s j i' hi'
+      refine ⟨i, ?_, (best i' hi').trans le'⟩
+      have st := best_stays p r s j i hi best
+      unfold offer at hi ⊢; rw [st]; exact hi
+
+private lemma inv_state (p r : Fin n → Equiv.Perm (Fin n)) (t : ℕ) : Inv p r (state p r t) := by
+  induction t with
+  | zero =>
+    refine ⟨fun _ => Nat.zero_le _, ?_, fun _ k hk => absurd hk (Nat.not_lt_zero _), ?_⟩
+    · rintro ⟨i, w⟩ ⟨k, hk, e⟩
+      simp only at hk e; subst e
+      apply mem_proposals; intro v hv
+      simp only [state, Nat.le_zero] at hk
+      simp only [Equiv.symm_apply_apply] at hv
+      exact absurd hv (by rw [Fin.lt_def, hk]; exact Nat.not_lt_zero _)
+    · rintro j h ⟨k, hk, e⟩
+      refine ⟨h, offer_eq_some.mpr ⟨show 0 < n from Fin.pos k, ?_⟩, le_rfl⟩
+      simp only [state, Nat.le_zero] at hk e ⊢
+      rw [← e]; congr 1; exact Fin.ext hk.symm
+  | succ t ih => exact inv_step p r _ ih
+
+private lemma all_offer (p : Fin n → Equiv.Perm (Fin n)) (s : Fin n → ℕ) (h : Finished p s)
+    (i : Fin n) : s i < n := by
+  choose g hg _ using h
+  have inj : Function.Injective g := fun a b e => by
+    have := hg a; rw [e, hg b] at this; exact (Option.some_inj.mp this).symm
+  obtain ⟨j, rfl⟩ := (Finite.injective_iff_surjective.mp inj) i
+  exact (offer_eq_some.mp (hg j)).1
+
+private lemma proposals_eq (p r : Fin n → Equiv.Perm (Fin n)) (t : ℕ)
+    (h : Finished p (state p r t)) :
+    proposals (proposerPrefs p) (receiverPrefs r) = made p (state p r t) := by
+  have I := inv_state p r t
+  refine le_antisymm (OrderHom.lfp_le _ ?_) I.sub
+  rintro ⟨i, w⟩ ⟨-, hw⟩
+  by_contra nm
+  have b := all_offer p _ h i
+  have lt : (p i).symm (p i ⟨_, b⟩) < (p i).symm w := by
+    simp only [Equiv.symm_apply_apply]
+    by_contra c
+    exact nm ⟨(p i).symm w, not_lt.mp c, by simp⟩
+  rcases hw _ lt with c | ⟨g, m, lt'⟩
+  · exact c trivial
+  · obtain ⟨i', hi', le'⟩ := I.held _ g m
+    have e := (h _).unique hi' (offer_eq_some.mpr ⟨b, rfl⟩)
+    subst e
+    exact absurd le' (not_le.mpr lt')
+
+/- At a finished round, the proposal matching is read off from the current offers. -/
+private theorem proposalMatching_iff_of_finished (p r : Fin n → Equiv.Perm (Fin n)) {t : ℕ}
+    (h : Finished p (state p r t)) (j i : Fin n) :
+    proposalMatching (proposerPrefs p) (receiverPrefs r) i = some j ↔
+      offer p (state p r t) i = some j := by
+  have I := inv_state p r t
+  rw [proposalMatching_eq_some_iff, proposals_eq p r t h]
+  constructor
+  · rintro ⟨⟨k, hk, e⟩, nr⟩
+    simp only at hk e; subst e
+    rcases Nat.lt_or_ge k.val (state p r t i) with c | c
+    · obtain ⟨g, m, lt⟩ := I.rej i k c
+      exact absurd (Or.inr ⟨g, m, lt⟩) nr
+    · have ks : k.val = state p r t i := le_antisymm hk c
+      exact offer_eq_some.mpr ⟨ks ▸ k.isLt, by simp only [← ks]⟩
+  · intro hi
+    obtain ⟨b, e⟩ := offer_eq_some.mp hi
+    refine ⟨⟨⟨_, b⟩, le_rfl, e⟩, ?_⟩
+    rintro (c | ⟨g, m, lt⟩)
+    · exact c trivial
+    · obtain ⟨i', hi', le'⟩ := I.held j g m
+      have := (h j).unique hi' hi; subst this
+      exact absurd le' (not_le.mpr lt)
+
+/-- **The terminal partner is the proposal matching's partner.**
+In a balanced finite market with complete strict lists $p$ for proposers and $r$ for receivers,
+suppose the offers after $t$ rounds form a perfect matching. Then proposer $i$ is the terminal
+partner of receiver $j$ (`Partner p r j i`) if and only if `RuralHospitals.proposalMatching`
+for the translated preferences `proposerPrefs p` and `receiverPrefs r` sends $i$ to $j$.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors'
+version of 13 December 2016, §10.2, p. 181, describes deferred acceptance.
+The comparison of terminal partners with the cumulative-proposal matching is proved
+here. -/
+theorem partner_iff_proposalMatching (p r : Fin n → Equiv.Perm (Fin n)) {t : ℕ}
+    (h : Finished p (state p r t)) (j i : Fin n) :
+    Partner p r j i ↔ proposalMatching (proposerPrefs p) (receiverPrefs r) i = some j :=
+  (partner_iff_of_finished p r h j i).trans (proposalMatching_iff_of_finished p r h j i).symm
+
+end Bridge
 
 /-- **Preference tables for the three-pair example.**
 Use labels $0,1,2$ on each side. Proposers list receivers best first as $012,021,102$.
