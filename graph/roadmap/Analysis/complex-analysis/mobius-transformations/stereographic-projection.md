@@ -5,7 +5,7 @@ Identify $\mathbb{C}$ with the plane $\{(x, y, 0) : x, y \in \mathbb{R}\}$ in $\
 ## Depends on
 
 - [Extended complex plane](extended-complex-plane.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
+- [Unit Sphere](../../harmonic-analysis/sphere-restriction-exponent/unit-sphere.md)
 
 ## Sources
 

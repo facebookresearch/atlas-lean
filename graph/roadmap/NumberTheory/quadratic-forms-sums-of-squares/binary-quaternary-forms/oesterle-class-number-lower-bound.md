@@ -35,10 +35,10 @@ This node is still to be broken down. A good expansion states and links:
 - the inequality with some constant,
   [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md),
   whose proof uses [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md),
-  [Goldfeld's conditions for newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md),
+  [Goldfeld's conditions for newforms](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/newform-goldfeld-oesterle-conditions.md),
   [Gross and Zagier's triple zero](../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md),
-  [the signs of quadratic twists](../../modular-forms-q-series/modular-forms/quadratic-twist-of-newform.md)
-  and the [split-prime bound](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md);
+  [the signs of quadratic twists](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/quadratic-twist-of-newform.md)
+  and the [split-prime bound](../../algebraic-number-theory/quadratic-fields/class-groups-of-quadratic-fields/split-prime-power-class-number-bound.md);
 - the value $C = 7000$: for the finitely many data $(M, \Psi)$ of §4.3, the constants $c_1, c_2, c_3$ of
   §3.2, $c_4, c_5, c_6$ of Proposition 1 (with $c_5 = \frac{\pi}{12} N^{3/2}$ and
   $c_1 = 2\pi \prod_{p \mid N} \frac{p}{p - 1} \iint_{D_0(N)} f(\tau) \overline{f(\tau)} \, |d\tau \wedge d\bar\tau|$ by §4.1),

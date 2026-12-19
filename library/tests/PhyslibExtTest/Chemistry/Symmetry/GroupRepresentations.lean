@@ -326,8 +326,8 @@ lemma cartesianMatrix_c2Action (u : ℤˣ) :
 
 example (v : Fin 3 → ℂ) :
     groupAverage (vectorRepresentation c2Action) v = ![0, 0, v 2] := by
-  rw [groupAverage_apply, sum_units_int, Nat.card_eq_fintype_card, Fintype.card_units_int,
-    vectorRepresentation_apply, vectorRepresentation_apply, cartesianMatrix_c2Action,
+  rw [groupAverage_apply, sum_units_int, Nat.card_eq_fintype_card, Fintype.card_units_int]
+  simp only [vectorRepresentation, MonoidHom.coe_mk, OneHom.coe_mk, Matrix.toLin'_apply,
     cartesianMatrix_c2Action]
   ext k
   fin_cases k

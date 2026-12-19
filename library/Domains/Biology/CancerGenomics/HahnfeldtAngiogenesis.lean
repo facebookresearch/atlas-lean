@@ -935,11 +935,6 @@ noncomputable def jacobianAbs (τ : ℝ) (σ : ℝ × ℝ) : ℝ :=
 theorem jacobianAbs_zero (σ : ℝ × ℝ) : p.jacobianAbs 0 σ = p.inflowSpeed σ := by
   simp [jacobianAbs]
 
-theorem jacobianAbs_pos {σ : ℝ × ℝ} (hσ : σ ∈ p.boundary)
-    (hc : σ ∉ ({(1, 1), (1, p.b), (p.b, 1), (p.b, p.b)} : Set (ℝ × ℝ))) (τ : ℝ) :
-    0 < p.jacobianAbs τ σ :=
-  mul_pos (p.inflowSpeed_pos hσ hc) (Real.exp_pos _)
-
 private theorem continuousAt_divG {z : ℝ × ℝ} (hx : 0 < z.1) (hθ : 0 < z.2) :
     ContinuousAt p.divG z := by
   unfold divG

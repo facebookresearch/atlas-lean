@@ -83,4 +83,25 @@ public theorem fib_succ_sq_sub_parity_eq_sum {n : ℕ} (hn : 1 ≤ n) :
   exact sum_nbij' (fun k => n - k + 1) (fun k => n - k + 1) maps maps inv inv
     (fun k hk => by dsimp; rw [inv k hk])
 
+/-- **Squared Fibonacci numbers as weighted sums of squares, including zero.** For every natural
+number $n$, with $F_k$ the Fibonacci numbers and $\xi(m) = m \bmod 2$,
+$$
+F_{n+1}^2 - \xi(n+1) = \sum_{k=1}^{n} (n-k+1) F_k^2 = \sum_{k=1}^{n} k F_{n-k+1}^2.
+$$
+For positive indices this is `fib_succ_sq_sub_parity_eq_sum`. At zero both sums are empty and the
+parity correction cancels $F_1^2$.
+
+Source: Derived here using the identity for $n \ge 1$ from Nassima Belaggoun and Hacène
+Belbachir, *Combinatorial Identities for the Bi-Periodic Fibonacci Numbers Squared*, The Fibonacci
+Quarterly 62 (2024), Article belaggoun01132024, Corollary 3.10, p. 142
+(`fq-2024-belaggoun01132024-cor-3.10`). The case $n = 0$ is proved here. -/
+public theorem fib_succ_sq_sub_parity_eq_sum_all {n : ℕ} :
+    (Nat.fib (n + 1) : ℤ) ^ 2 - ((n + 1) % 2 : ℕ) =
+        ∑ k ∈ Icc 1 n, ((n - k + 1 : ℕ) : ℤ) * (Nat.fib k : ℤ) ^ 2 ∧
+      (Nat.fib (n + 1) : ℤ) ^ 2 - ((n + 1) % 2 : ℕ) =
+        ∑ k ∈ Icc 1 n, (k : ℤ) * (Nat.fib (n - k + 1) : ℤ) ^ 2 := by
+  cases n with
+  | zero => decide
+  | succ n => exact fib_succ_sq_sub_parity_eq_sum (Nat.succ_pos n)
+
 end MetaMathlibExt

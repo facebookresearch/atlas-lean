@@ -21,8 +21,8 @@ $$
 ## Proof depends on
 
 - [Weighted minimum-norm estimate (MNE) via Tikhonov regularization](minimum-norm-estimate-and-tikhonov-inverse.md)
-- [Existence and uniqueness of the Tikhonov minimizer](../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
-- [Tikhonov minimizers solve the normal equations](../../../Analysis/convex-analysis-and-variations/tikhonov-regularization/eq-of-is-min-on-tikhonov-functional.md)
+- [Existence and uniqueness of the Tikhonov minimizer](../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
+- [Tikhonov minimizers solve the normal equations](../../../Analysis/convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/eq-of-is-min-on-tikhonov-functional.md)
 
 ## Sources
 
