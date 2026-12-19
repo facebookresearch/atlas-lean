@@ -41,3 +41,14 @@ private def verify (s : S) : Bool ⊕ S := if s.2 then
 #guard fromVerifier 0 feed verify 2 1 true ([],false) == (false,2)
 #guard fromVerifier 0 feed verify 2 0 false ([],false) == (false,2)
 #guard testTable feed verify 1 (fun _ : Fin 2 => fun _ : Fin 1 => false) ([],false)
+
+-- The public characterization lemmas compute these values at the proof level.
+example : outcome paths true 0 3 = (true,0) := outcome_stop paths true 0 rfl
+example : outcome paths true 0 0 = (false,0) := outcome_fork_zero paths true rfl
+example : (outcome paths true 1 1).1 = false := by
+  rw [outcome_fork_succ paths true 0 rfl, outcome_stop paths false 0 (c := 3) rfl,
+    outcome_stop paths false 0 (c := 4) rfl]; rfl
+example : quantified 1 1 true (fun ws => ws 0 0 = true) := by
+  rw [quantified_succ_true]; exact ⟨fun _ => true, (quantified_zero ..).mpr rfl⟩
+example : testTable feed verify 0 (fun _ : Fin 0 => fun _ : Fin 1 => false) ([],false) = false :=
+  testTable_timeout feed verify _ rfl
