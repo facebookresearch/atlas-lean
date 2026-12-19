@@ -23,7 +23,9 @@ Thus the energy in this family can be written as a function $K:I(J)\to J$ of the
 
 ## Expansion
 
-Attach the differentiation of the integral with moving turning points and the travel-time quadrature (6.47) used in §8.4, (8.71), p. 244.
+- Prove that $\frac{d}{dE}\int_{q_-(E)}^{q_+(E)}\sqrt{2(E - U(s))}\,ds = \int_{q_-(E)}^{q_+(E)}\frac{ds}{\sqrt{2(E - U(s))}}$ for $E \in J$ (stated without proof in Teschl, 2012, Section 8.4, (8.71)).
+- Prove that a solution of $\ddot x = -U'(x)$ with energy $E$ and positive velocity takes time $\int_{x_0}^{x}\frac{d\xi}{\sqrt{2(E - U(\xi))}}$ to move from $x_0$ to $x$ (stated without proof in Teschl, 2012, Section 6.7, (6.47)).
+- Prove that the period $T(E)$ is twice the travel time from $q_-(E)$ to $q_+(E)$ (stated without proof in Teschl, 2012, Section 8.4, (8.71)).
 
 ## Sources
 
