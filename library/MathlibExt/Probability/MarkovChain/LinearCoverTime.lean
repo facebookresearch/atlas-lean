@@ -52,18 +52,14 @@ noncomputable section
 namespace MathlibExt.Probability.LinearCoverTimeExponentiallyUnlikelyAMR99Problem0083Wanted
 
 /-!
-Source: I. Benjamini, Random Planar Metrics, Section 4.1 (cover-time conjecture). UnsolvedMath
-record UM-10000083 (`AMR-099-0083`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+Problem record: ulamai/UnsolvedMath v1.8.0, UM-10000083 (`AMR-099-0083`) (not read; unverified).
+The dataset's curation and original metadata are licensed under CC BY 4.0.
 
-Graphs are simple graphs on `Fin n`. The probability of covering within `m` steps from `v` is the
-sum over vertex sequences `w 0 = v, …, w m` with consecutive entries adjacent and every vertex
-visited of `∏_{i < m} 1 / deg(w i)` (simple random walk; a walk at an isolated vertex cannot move,
-so such sequences do not occur), with `m = ⌊C n⌋`. Starting from a fixed vertex covers "any rule for
-`X₀`" in Dubroff–Kahn by averaging; the bound `≤ cⁿ` and the source's `< cⁿ` are equivalent up to
-enlarging `c`. The bound is required only for `n ≥ n₀`: for `n = 1`, or `G = K₂` with `C ≥ 1/2`, the
-walk covers `G` with probability `1 > cⁿ`, so the source's all-`n` wording is false and the
-statement is asymptotic, as in Dubroff–Kahn, who "always assume `n` is large enough" (§1, usage
-notes).
+The walk starts at a specified vertex. Averaging the bound over starting vertices gives the
+same estimate for any initial distribution. For `0 < c < 1` and `n > 0`, replacing `c` by
+`(1 + c) / 2` turns the weak inequality into a strict one. The threshold on `n` matters:
+on the two-vertex complete graph the first step visits the other vertex with certainty, so
+no positive `c < 1` works there when `C ≥ 1/2`.
 -/
 
 open Classical in
@@ -78,9 +74,12 @@ public noncomputable def coverProb {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin 
       w 0 = v ∧ (∀ i : Fin m, G.Adj (w i.castSucc) (w i.succ)) ∧ Function.Surjective w,
     ∏ i : Fin m, ((Finset.univ.filter (G.Adj (w i.castSucc))).card : ℝ)⁻¹
 
-/-- Benjamini's cover-time conjecture (Random Planar Metrics, §4.1): for every `C > 0` there is
-`c < 1` such that, for every large `n`, every simple graph `G` on `n` vertices and every start
-vertex, simple random walk covers `G` within `⌊C n⌋` steps with probability at most `cⁿ`. -/
+/-- Benjamini's cover-time conjecture: for each $C > 0$ there is a constant $c < 1$ such that
+for all sufficiently large $n$, the probability that a simple random walk visits every vertex
+in at most $\lfloor Cn\rfloor$ steps is at most $c^n$, uniformly over simple graphs on $n$
+vertices and starting vertices.
+
+Source: I. Benjamini, *Random Planar Metrics*, §4.1 (not read; unverified). -/
 @[expose] public def linearCoverTimeExponentiallyUnlikely : Prop :=
   ∀ C : ℝ, 0 < C → ∃ c : ℝ, c < 1 ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (G : SimpleGraph (Fin n)) (v : Fin n),
     coverProb G v ⌊C * n⌋₊ ≤ c ^ n
@@ -1058,16 +1057,18 @@ private lemma graph_bound {a B : ℝ} (general : PathBound B a)
 
 /-! ## The uniform exponential bound -/
 
-/--
-Resolved true: Dubroff and Kahn proved Benjamini's conjecture: for every `C` there is `ε > 0` with
-`Pr({X₀, …, X_{Cn}} = V) < e^{-εn}` for simple random walk on any simple `n`-vertex graph; here `c =
-e^{-ε}`, and the bound is asserted for all large `n`. Source: I. Benjamini, Random Planar Metrics,
-Section 4.1 (cover-time conjecture); resolution: Q. Dubroff and J. Kahn, Linear cover time is
-exponentially unlikely, Ann. Probab. 53 (2025), doi:10.1214/24-AOP1699, arXiv:2109.01237, Theorem
-1.1: for any C there is ε > 0 such that for any simple graph G on V of size n and an ordinary random
-walk X₀, X₁, … on G (with any rule for X₀), Pr({X₀, …, X_{Cn}} = V) < e^{-εn}; abstract: "Proving a
-2009 conjecture of Itai Benjamini", https://arxiv.org/abs/2109.01237.
--/
+/-- Fix $C > 0$. There is a constant $c < 1$ depending only on $C$ such that, for all
+sufficiently large $n$, a simple random walk has probability at most $c^n$ of visiting all
+vertices by step $\lfloor Cn\rfloor$. The bound holds for every simple graph on $n$ vertices
+and every choice of starting vertex.
+
+Sources:
+
+* Conjecture: I. Benjamini, *Random Planar Metrics*, §4.1 (not read; unverified).
+* Resolution: Q. Dubroff and J. Kahn, *Linear cover time is exponentially unlikely*,
+  Ann. Probab. 53 (2025), doi:10.1214/24-AOP1699,
+  [arXiv:2109.01237](https://arxiv.org/abs/2109.01237), Theorem 1.1, §1 (usage notes)
+  and abstract (not read; unverified). -/
 public theorem linearCoverTimeExponentiallyUnlikely_holds :
     linearCoverTimeExponentiallyUnlikely := by
   intro C hC
