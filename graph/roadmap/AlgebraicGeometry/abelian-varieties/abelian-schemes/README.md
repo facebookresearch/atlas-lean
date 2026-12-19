@@ -12,3 +12,5 @@ Abelian schemes over a general base: their duals, homomorphisms and isogenies, Z
 - [Homomorphisms and Lie algebras of semi-abelian schemes](homomorphisms-and-lie-algebras-of-semi-abelian-schemes.md)
 - [Néron models over a general trait](neron-models/README.md)
 - [Néron models over the p-adic integers](padic-neron-models/README.md)
+- [Smoothness of the torsion Picard functor of an abelian scheme](smoothness-of-the-torsion-picard-functor.md)
+- [Torsion-freeness of the Néron–Severi group of an abelian variety](torsion-freeness-of-the-neron-severi-group.md)
