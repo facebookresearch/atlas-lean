@@ -23,4 +23,6 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Reflection of a triangular pulse on a fixed unit string](reflected-triangular-pulse-on-a-unit-string.md)
 - [Sine series for a unit string plucked at one third of its length](one-third-pluck-of-a-unit-string.md)
 - [Fixed-end string with linearly increasing initial velocity](fixed-end-string-with-linearly-increasing-initial-velocity.md)
+- [Zero initial velocity away from the triangular pulse corners](triangular-pulse-zero-initial-velocity-away-from-corners.md)
+- [The reflected triangular pulse satisfies the wave equation away from corner characteristics](reflected-triangular-pulse-wave-equation-away-from-corners.md)
 - [Classical fixed-end waves from summable modal data](classical-fixed-end-waves-from-summable-modal-data.md)
