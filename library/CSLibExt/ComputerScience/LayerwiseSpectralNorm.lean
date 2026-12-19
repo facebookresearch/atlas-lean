@@ -19,7 +19,7 @@ public import Mathlib.Topology.EMetricSpace.Lipschitz
 
 * `Cslib.MachineLearning.Backpropagation.Net.norm_forward_sub_le_prod_spectral_norm`
   bounds the Euclidean Lipschitz constant by the product of the spectral norms of the
-  weights, for positive depth and widths, arbitrary biases, coordinatewise 1-Lipschitz
+  weights, for any depth `L : ℕ` and widths `d k : ℕ`, arbitrary biases, coordinatewise 1-Lipschitz
   hidden activations, and an affine output layer. The proof bounds each layer using
   coordinatewise norm comparison and the matrix operator norm, then inducts on depth.
 
@@ -42,14 +42,18 @@ namespace Cslib.MachineLearning.Backpropagation
 
 open scoped Matrix Matrix.Norms.L2Operator BigOperators
 
-/-- **Layerwise spectral-norm product bound on the Lipschitz constant.** Let `L ≥ 1`,
-let the widths `d 0, …, d L` be positive, and let `N : Net d` have real weight matrices
-`W k` and arbitrary biases `b k`. For `k + 1 < L`, its layer `k` applies the scalar
-1-Lipschitz activation `φ` coordinatewise to `W k *ᵥ x + b k`; the layer with
-`k + 1 = L` is affine, with no activation. Then, for all inputs `x, y`,
+/-- **Layerwise spectral-norm product bound on the Lipschitz constant.** Let `L : ℕ`, let the
+widths `d 0, …, d L : ℕ` be arbitrary natural numbers (possibly zero), and let `N : Net d` have
+real weight matrices `W k` and arbitrary biases `b k`. At depth `L = 0`, `N.forward 0` is the
+identity and the empty product is `1`. For `L ≥ 1`, layer `k` with `k + 1 < L` applies the scalar
+1-Lipschitz activation `φ` coordinatewise to `W k *ᵥ x + b k`, and the output layer `k + 1 = L` is
+affine with no activation. Then, for all inputs `x, y`,
 `‖N.forward L x - N.forward L y‖ ≤ (∏ k ∈ Finset.range L, ‖W k‖) * ‖x - y‖`.
-All vector norms are Euclidean and all matrix norms are their induced spectral norms.
+All vector norms are Euclidean and all matrix norms are the induced spectral operator norms over
+the closed unit ball `‖v‖₂ ≤ 1` (well defined even at zero width).
 Here `W k` is the mathematical matrix $W_{k+1}$, so depth one is a single affine map.
+The sources assume positive depth `L ≥ 1` and positive widths; the cases `L = 0` and zero widths
+are derived here.
 
 Sources: M. Fazlyab, A. Robey, H. Hassani, M. Morari and G. J. Pappas,
 *Efficient and accurate estimation of Lipschitz constants for deep neural networks*,
@@ -59,8 +63,7 @@ A. Virmaux and K. Scaman, *Lipschitz regularity of deep neural networks: analysi
 efficient estimation*, NeurIPS 2018, Proposition 1 (Section 4),
 https://proceedings.neurips.cc/paper/2018/hash/d54e99a6c03704e95e6965532dec148b-Abstract.html. -/
 public theorem Net.norm_forward_sub_le_prod_spectral_norm
-    {d : ℕ → ℕ} (N : Net d) (L : ℕ) (hL : 1 ≤ L)
-    (hd : ∀ k ≤ L, 1 ≤ d k)
+    {d : ℕ → ℕ} (N : Net d) (L : ℕ)
     (W : (k : ℕ) → Matrix (Fin (d (k + 1))) (Fin (d k)) ℝ)
     (b : (k : ℕ) → EuclideanSpace ℝ (Fin (d (k + 1))))
     (φ : ℝ → ℝ) (hφ : LipschitzWith 1 φ)
@@ -73,8 +76,6 @@ public theorem Net.norm_forward_sub_le_prod_spectral_norm
     ∀ x y : EuclideanSpace ℝ (Fin (d 0)),
       ‖N.forward L x - N.forward L y‖ ≤
         (∏ k ∈ Finset.range L, ‖W k‖) * ‖x - y‖ := by
-  have _ := hL
-  have _ := hd
   have hlayer (k : ℕ) (hk : k + 1 ≤ L)
       (u v : EuclideanSpace ℝ (Fin (d k))) :
       ‖N.layer k u - N.layer k v‖ ≤ ‖W k‖ * ‖u - v‖ := by
