@@ -8,6 +8,8 @@ In a sum of products of powers of $X$ and of a fixed linear polynomial $uX+v$, s
 ## Related results
 
 - [Wronskian of a family of monomials](https://github.com/facebookresearch/atlas-lean/blob/7fd83945c53b3a77d0a0483a1e934fd63427c535/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-wronskians/wronskian-of-a-family-of-monomials.md)
+- [Lower bound on the order at zero of a polynomial Wronskian](wronskian-order-lower-bound.md)
+- [Order at zero of an independent sum of shifted powers](independent-shifted-power-sum-order.md)
 
 ## Sources
 
