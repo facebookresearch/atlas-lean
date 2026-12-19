@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Framework.ProbabilisticOracleProgram
 public import MathlibExt.Probability.ProbabilityMassFunction.Expectation
+import MathlibExt.Probability.ProbabilityMassFunction.ExpectationBind
 
 /-!
 # Expected query cost of a probabilistic oracle program
@@ -152,9 +153,9 @@ every $n$; the supremum of an empty family is $0$, the case of a query with no p
 
 Source: introduced here. [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*,
 version 0.6 (§4.1, Attack Game 4.1, p. 98; §2.3.3, p. 34)][boneh2023cryptography] calls an
-adversary making no more than $Q$ queries a $Q$-query adversary (p. 98), and bounds how many
-queries an efficient adversary makes by a poly-bounded value, up to a negligible probability
-(p. 34); every query counts once there. -/
+adversary in its block cipher attack game that makes no more than $Q$ queries a $Q$-query BC
+adversary (p. 98), and bounds how many queries an efficient adversary makes by a poly-bounded
+value, up to a negligible probability (p. 34); every query counts once there. -/
 noncomputable def worstCaseQueryCost (A : (WithSample Smp P).FreeM X) (c : P.A → ℕ) : ℕ∞ :=
   match A with
   | .pure _ => 0
@@ -188,23 +189,6 @@ def possibleQueries (A : (WithSample Smp P).FreeM X) : Set P.A :=
 private noncomputable def logHandler (h : (s : σ) → (q : P.A) → PMF (P.B q × σ)) :
     (s : σ × List P.A) → (q : P.A) → PMF (P.B q × (σ × List P.A)) :=
   fun s q => (h s.1 q).map fun p => (p.1, p.2, s.2 ++ [q])
-
-private theorem expectENN_pure_aux {α : Type*} (a : α) (f : α → ℝ≥0∞) :
-    (PMF.pure a).expectENN f = f a := by
-  rw [PMF.expectENN_eq_sum_of_finite_support _ {a} fun b hb => by
-    simpa [PMF.pure_apply] using hb]
-  simp
-
-private theorem expectENN_bind_aux {α β : Type*} (p : PMF α) (f : α → PMF β) (g : β → ℝ≥0∞) :
-    (p.bind f).expectENN g = p.expectENN fun a => (f a).expectENN g := by
-  simp only [PMF.expectENN, PMF.bind_apply, ← ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left,
-    mul_assoc]
-  exact tsum_comm
-
-private theorem expectENN_le_aux {α : Type*} (p : PMF α) {f : α → ℝ≥0∞} {m : ℝ≥0∞}
-    (hf : ∀ a, f a ≤ m) : p.expectENN f ≤ m :=
-  (tsum_le_tsum fun a => mul_le_mul_of_nonneg_left (hf a) zero_le).trans_eq
-    (p.expectENN_const m)
 
 variable (h : (s : σ) → (q : P.A) → PMF (P.B q × σ))
 
@@ -252,7 +236,7 @@ single leaf carrying $x$, has expected query cost $0$ from $\sigma_0$.
 Source: derived here. -/
 @[simp] theorem expectedQueryCost_pure (x : X) (σ₀ : σ) (c : P.A → ℕ) :
     expectedQueryCost (Smp := Smp) (pure x) h σ₀ c = 0 := by
-  simp [expectedQueryCost, runWithQueryLog, expectENN_pure_aux]
+  simp [expectedQueryCost, runWithQueryLog, PMF.expectENN_pure]
 
 /-- **Expected query cost of a private draw.** Let $Q$ be a set of queries, each $q \in Q$ with a
 set $R(q)$ of possible responses, let $(\mu_i)_{i \in I}$ be probability mass functions, $\mu_i$ on
@@ -279,7 +263,7 @@ Source: derived here. -/
     (k : Smp.B i → (WithSample Smp P).FreeM X) (σ₀ : σ) (c : P.A → ℕ) :
     expectedQueryCost (sampleThen i k) h σ₀ c =
       (Smp.dist i).expectENN fun b => expectedQueryCost (k b) h σ₀ c := by
-  rw [expectedQueryCost, runWithQueryLog, runProbabilisticOracle_sampleThen, expectENN_bind_aux]
+  rw [expectedQueryCost, runWithQueryLog, runProbabilisticOracle_sampleThen, PMF.expectENN_bind]
   rfl
 
 /-- **Expected query cost of a query.** Let $Q$ be a set of queries, each $q \in Q$ with a set
@@ -326,7 +310,7 @@ Source: derived here. -/
     congr 1
     funext r
     simp
-  rw [expectedQueryCost, hrun, expectENN_bind_aux]
+  rw [expectedQueryCost, hrun, PMF.expectENN_bind]
   simp_rw [hcost]
   rw [show (fun p : P.B q × σ => (c q : ℝ≥0∞) + expectedQueryCost (k p.1) h p.2 c) =
       (fun _ => (c q : ℝ≥0∞)) + fun p => expectedQueryCost (k p.1) h p.2 c from rfl,
@@ -363,15 +347,16 @@ theorem expectedQueryCost_le_worstCaseQueryCost (A : (WithSample Smp P).FreeM X)
   | .liftBind (.inl i) k => by
     change expectedQueryCost (sampleThen i k) h σ₀ c ≤ _
     rw [expectedQueryCost_sampleThen, worstCaseQueryCost]
-    exact expectENN_le_aux _ fun b => (expectedQueryCost_le_worstCaseQueryCost (k b) σ₀ c).trans
+    refine (PMF.expectENN_mono fun b _ => ?_).trans_eq (PMF.expectENN_const _ _)
+    exact (expectedQueryCost_le_worstCaseQueryCost (k b) σ₀ c).trans
       (ENat.toENNReal_le.mpr (le_iSup (fun b => worstCaseQueryCost (k b) c) b))
   | .liftBind (.inr q) k => by
     change expectedQueryCost (queryThen q k) h σ₀ c ≤ _
     rw [expectedQueryCost_queryThen, worstCaseQueryCost, ENat.toENNReal_add, ENat.toENNReal_coe]
     gcongr
-    exact expectENN_le_aux _ fun p =>
-      (expectedQueryCost_le_worstCaseQueryCost (k p.1) p.2 c).trans
-        (ENat.toENNReal_le.mpr (le_iSup (fun r => worstCaseQueryCost (k r) c) p.1))
+    refine (PMF.expectENN_mono fun p _ => ?_).trans_eq (PMF.expectENN_const _ _)
+    exact (expectedQueryCost_le_worstCaseQueryCost (k p.1) p.2 c).trans
+      (ENat.toENNReal_le.mpr (le_iSup (fun r => worstCaseQueryCost (k r) c) p.1))
 
 -- Under unit cost, the worst-case query cost of a program with at most `B` queries along every
 -- path is at most `B`.
@@ -450,14 +435,14 @@ theorem expectedQueryCost_bind {Y : Type*} (A : (WithSample Smp P).FreeM X)
   | .pure x => by
     rw [PFunctor.FreeM.pure_eq_pure, expectedQueryCost_pure, zero_add]
     change _ = (PMF.pure (x, σ₀)).expectENN _
-    rw [expectENN_pure_aux]
+    rw [PMF.expectENN_pure]
     rfl
   | .liftBind (.inl i) f => by
     change expectedQueryCost (sampleThen i fun b => (f b).bind k) h σ₀ c =
       expectedQueryCost (sampleThen i f) h σ₀ c +
         (runProbabilisticOracle h (sampleThen i f) σ₀).expectENN _
     rw [expectedQueryCost_sampleThen, expectedQueryCost_sampleThen,
-      runProbabilisticOracle_sampleThen, expectENN_bind_aux, ← PMF.expectENN_add]
+      runProbabilisticOracle_sampleThen, PMF.expectENN_bind, ← PMF.expectENN_add]
     exact congrArg (PMF.expectENN (Smp.dist i))
       (funext fun b => expectedQueryCost_bind (f b) k σ₀ c)
   | .liftBind (.inr q) f => by
@@ -465,7 +450,7 @@ theorem expectedQueryCost_bind {Y : Type*} (A : (WithSample Smp P).FreeM X)
       expectedQueryCost (queryThen q f) h σ₀ c +
         (runProbabilisticOracle h (queryThen q f) σ₀).expectENN _
     rw [expectedQueryCost_queryThen, expectedQueryCost_queryThen,
-      runProbabilisticOracle_queryThen, expectENN_bind_aux, add_assoc, ← PMF.expectENN_add]
+      runProbabilisticOracle_queryThen, PMF.expectENN_bind, add_assoc, ← PMF.expectENN_add]
     exact congrArg (fun e => (c q : ℝ≥0∞) + PMF.expectENN (h σ₀ q) e)
       (funext fun p => expectedQueryCost_bind (f p.1) k p.2 c)
 

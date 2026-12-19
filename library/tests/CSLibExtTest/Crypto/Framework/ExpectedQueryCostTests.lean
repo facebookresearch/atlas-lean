@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Crypto.Framework.ExpectedQueryCost
+import MathlibExt.Probability.ProbabilityMassFunction.ExpectationBind
 
 /-!
 # Tests for the expected query cost
@@ -143,8 +144,8 @@ private noncomputable def stateReplies (s : Bool) (q : BitQuery.A) : PMF (BitQue
 
 private theorem expectedQueryCost_askAgainIfTrue_stateReplies (s : Bool) :
     expectedQueryCost askAgainIfTrue stateReplies s (fun _ => 1) = if s then 2 else 1 := by
-  rw [askAgainIfTrue, expectedQueryCost_queryThen, stateReplies, PMF.expectENN_eq_sum]
-  cases s <;> simp [PMF.pure_apply, PMF.expectENN_const, one_add_one_eq_two]
+  rw [askAgainIfTrue, expectedQueryCost_queryThen, stateReplies, PMF.expectENN_pure]
+  cases s <;> simp [PMF.expectENN_const, one_add_one_eq_two]
 
 /-- Ask once, then run `askAgainIfTrue`. -/
 private noncomputable def askOnceThenAgain : (WithSample uniformFinFamily BitQuery).FreeM Unit :=
@@ -155,10 +156,7 @@ private theorem expectedQueryCost_askOnceThenAgain :
     expectedQueryCost askOnceThenAgain stateReplies false (fun _ => 1) = 3 := by
   change expectedQueryCost (queryThen () fun _ => askAgainIfTrue) stateReplies false
     (fun _ => 1) = 3
-  rw [expectedQueryCost_queryThen, stateReplies,
-    PMF.expectENN_eq_sum_of_finite_support _ {(false, true)} fun p hp => by
-      simpa [PMF.pure_apply] using hp,
-    Finset.sum_singleton, PMF.pure_apply_self, one_mul,
+  rw [expectedQueryCost_queryThen, stateReplies, PMF.expectENN_pure,
     expectedQueryCost_askAgainIfTrue_stateReplies]
   norm_num
 
@@ -175,9 +173,7 @@ example : expectedQueryCost askOnceThenAgain stateReplies false (fun _ => 1) =
     1 + expectedQueryCost askAgainIfTrue stateReplies true (fun _ => 1) := by
   rw [askOnceThenAgain, expectedQueryCost_bind, expectedQueryCost_askOnce,
     runProbabilisticOracle_queryThen, stateReplies, PMF.pure_bind, runProbabilisticOracle_pure,
-    PMF.expectENN_eq_sum_of_finite_support _ {((), true)} fun p hp => by
-      simpa [PMF.pure_apply] using hp,
-    Finset.sum_singleton, PMF.pure_apply_self, one_mul, Nat.cast_one]
+    PMF.expectENN_pure, Nat.cast_one]
 
 /-- Two queries, each answered by a bit. -/
 private abbrev TwoQueries : PFunctor.{0, 0} := ⟨Bool, fun _ => Bool⟩
@@ -254,10 +250,8 @@ private theorem expectedQueryCost_askTimes (n : ℕ) (s : Unit) :
 
 -- Against a handler that replies `4`, the expected cost is finite: one query, then four.
 example : expectedQueryCost askThenRepeat replyFour () (fun _ => 1) = 5 := by
-  rw [askThenRepeat, expectedQueryCost_queryThen, replyFour,
-    PMF.expectENN_eq_sum_of_finite_support _ {((4 : ℕ), ())} fun p hp => by
-      simpa [PMF.pure_apply] using hp]
-  simp [expectedQueryCost_askTimes]
+  rw [askThenRepeat, expectedQueryCost_queryThen, replyFour, PMF.expectENN_pure,
+    expectedQueryCost_askTimes]
   norm_num
 
 /-- One query, with no possible response. -/
