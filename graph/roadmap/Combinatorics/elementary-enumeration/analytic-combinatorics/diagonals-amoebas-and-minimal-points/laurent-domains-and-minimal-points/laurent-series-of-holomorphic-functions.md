@@ -15,7 +15,7 @@ the iterated circle integral over the fibre $T_x$ with every coordinate circle t
 
 - [Cauchy integrals over log-modulus fibres do not depend on the fibre](fibre-integrals-independent-of-the-fibre.md)
 - [Exponential decay of the Laurent coefficients over a compact base](exponential-bound-for-fibre-coefficients.md)
-- [Cauchy integral formula on a polyannulus](cauchy-formula-on-a-polyannulus.md)
+- [Signed Cauchy integral on a product of annuli](signed-cauchy-integral-on-a-product-of-annuli.md)
 - [Laurent coefficients from a log-modulus fibre](laurent-coefficients-on-a-fibre.md)
 
 ## Proof outline
