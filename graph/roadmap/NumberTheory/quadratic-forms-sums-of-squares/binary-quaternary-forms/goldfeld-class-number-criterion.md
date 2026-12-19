@@ -19,7 +19,7 @@ the method used for the effective class number bounds.
 This node is still to be broken down. A good expansion states and links:
 
 - the reduction to [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md) through
-  [the conditions satisfied by newforms vanishing to order at least three](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md), Oesterlé's §4,
+  [the conditions satisfied by newforms vanishing to order at least three](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/newform-goldfeld-oesterle-conditions.md), Oesterlé's §4,
   for the case of a weight-two newform;
 - the relation between $L(1, \chi)$ and $h(-d)$ (Dirichlet's class number formula).
 
