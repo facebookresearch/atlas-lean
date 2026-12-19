@@ -4,6 +4,11 @@ Overdamped Fokker–Planck transport in periodic potentials, equilibrium zero-cu
 
 - [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
 - [Zero steady current at thermal equilibrium](zero-current-at-thermal-equilibrium.md)
+- [Stationary pair for a two-state flashing ratchet](flashing-ratchet-stationary-pair.md)
+- [Positive stationary pair on the unit cell](flashing-ratchet-positive-cell-pair.md)
+- [Total current and mean force in a flashing ratchet](flashing-ratchet-average-force.md)
+- [Reflection symmetry rules out a flashing-ratchet current](flashing-ratchet-reflection-symmetry.md)
+- [Biharmonic ratchet profile](biharmonic-ratchet-profile.md)
 - [Stratonovich Steady Velocity Wanted](../stratonovich-steady-velocity.md)
 - [Directed transport in the two-state flashing Brownian ratchet](flashing-brownian-ratchet-directed-current.md)
 - [Tightly coupled periodic stepping molecular motor](discrete-tightly-coupled-molecular-motor.md)
