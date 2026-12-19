@@ -13,7 +13,7 @@ terminates from every initial value $x \in \mathbb{R}^N$. The homogeneous case $
 - [Real Jordan form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/real-jordan-form.md)
 - [Change of variables preserves termination of linear loops](change-of-variables-preserves-termination-of-linear-loops.md)
 - [Restriction to positive-eigenvalue blocks](restriction-to-positive-eigenvalue-blocks.md)
-- [Dominant-term procedure decides termination](dominant-term-procedure-decides-termination.md)
+- [Dominant-term procedure decides termination](dominant-term-test-for-positive-jordan-loops.md)
 
 ## Sources
 

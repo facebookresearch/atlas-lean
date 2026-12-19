@@ -35,7 +35,7 @@ Linear and lexicographic-linear ranking functions for loops given by linear cons
 - [Iterates of a Jordan block with positive eigenvalue](positive-jordan-block-iterates.md)
 - [Ordered terms of a Jordan loop guard](ordered-jordan-guard-terms.md)
 - [Guard expansion for positive Jordan blocks](positive-jordan-guard-expansion.md)
-- [Dominant-term procedure decides termination](dominant-term-procedure-decides-termination.md)
+- [Dominant-term procedure decides termination](dominant-term-test-for-positive-jordan-loops.md)
 - [Termination of linear loops over the reals is decidable](termination-of-linear-loops-over-the-reals-is-decidable.md)
 - [Termination of linear loops with polynomial guards over the integers is undecidable](termination-of-linear-loops-with-polynomial-guards-over-z.md)
 - [Termination of multipath linear-constraint loops is undecidable](termination-of-multipath-loops-is-undecidable.md)
