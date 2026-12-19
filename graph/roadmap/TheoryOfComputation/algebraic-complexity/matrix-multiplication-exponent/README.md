@@ -1,6 +1,10 @@
 # Matrix multiplication exponent
 
-- [Matrix multiplication tensor rank is at most twice the multiplication-and-division count](matrix-product-rank-bounded-by-product-and-quotient-gates.md)
+- [Multiplicative complexity of rational functions (Ostrowski measure)](multiplicative-complexity-under-the-ostrowski-measure.md)
+- [Divisions do not help in computing quadratic forms over infinite fields](strassen-elimination-of-divisions.md)
+- [Rank of bilinear forms is at most twice their multiplicative complexity](rank-at-most-twice-multiplicative-complexity.md)
+- [Straight-line programs with division and their product-and-quotient count](straight-line-programs-with-division.md)
+- [Matrix multiplication tensor rank is at most twice the multiplication-and-division count](matrix-tensor-rank-at-most-twice-gate-count.md)
 - [Division preserves the formal square matrix multiplication exponent](division-does-not-change-square-multiplication-exponent.md)
 - [Rank-one trilinear term](rank-one-trilinear-term.md)
 - [Value of a rank-one trilinear term](eval.md)
