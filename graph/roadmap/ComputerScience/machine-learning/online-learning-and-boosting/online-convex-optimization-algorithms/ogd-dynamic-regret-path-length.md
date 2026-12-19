@@ -1,30 +1,19 @@
 # Dynamic regret of online gradient descent in terms of comparator path length
 
-Let $K$ be a nonempty closed convex set with diameter at most $D > 0$, let the convex losses $f_t$ have subgradient norms at most $G > 0$ on $K$, and let $u_0, u_1, \ldots \in K$ be any comparator sequence with path length $P_T = \sum_{t < T-1} \|u_{t+1} - u_t\|$. The dynamic regret is $\sum_{t<T}(f_t(x_t) - f_t(u_t))$. For projected online gradient descent and $T \ge 1$:
+Let $K$ be a subset of a real inner product space $E$ with $\|x - y\| \le D$ for all $x, y \in K$, and let $Q : E \to K$ satisfy $\|Q(y) - z\| \le \|y - z\|$ for every $y \in E$ and $z \in K$. For each round $t$, let the loss $f_t$ and the map $g_t$ satisfy $f_t(x) + \langle g_t(x), y - x\rangle \le f_t(y)$ and $\|g_t(x)\| \le G$ for all $x, y \in K$. Run [projected online gradient descent](../anytime-online-gradient-descent/ogd-iter-varying.md) from $x_0 \in K$, so that $x_{t+1} = Q\bigl(x_t - \eta_t g_t(x_t)\bigr)$. Fix $T \ge 1$ and a comparator sequence $(u_t)$ in $K$ whose path length $P_T = \sum_{0 \le t < T-1}\|u_{t+1} - u_t\|$ is at most $L$, and write $R_T = \sum_{t=0}^{T-1}\bigl(f_t(x_t) - f_t(u_t)\bigr)$ for the dynamic regret with the steps used. Then:
 
-1. with a fixed step size $\eta > 0$, the dynamic regret against every comparator sequence with $P_T \le L$ is at most
+1. for a constant step $\eta > 0$,
 
-    $$
-    \frac{7D^2}{4\eta} + \frac{LD}{\eta} + \frac{T\eta G^2}{2};
-    $$
+    $$R_T \le \frac{D^2 + 2DL}{2\eta} + \frac{T\eta G^2}{2}, \qquad\text{hence}\qquad R_T \le \frac{7D^2}{4\eta} + \frac{LD}{\eta} + \frac{T\eta G^2}{2};$$
 
-2. with the step size $\eta \approx \sqrt{P/T}$ for $P = P_T + 1$ known in advance, the dynamic regret is $O(\sqrt{T P})$ for fixed $D$ and $G$.
+2. if $L \ge 1$, then for every $c > 0$ the step $\eta = c\sqrt{L/T}$ gives
 
-## Proof sketch
+    $$R_T \le \Bigl(\frac{D^2 + 2D}{2c} + \frac{cG^2}{2}\Bigr)\sqrt{TL},$$
 
-Rerun the static one-step inequality with the comparator changing between rounds. The extra term from replacing $u_t$ by $u_{t+1}$ is bounded by $\|x - u_{t+1}\|^2 - \|x - u_t\|^2 \le 2D\|u_{t+1} - u_t\|$, so the telescoping sum picks up $D P_T/\eta$ (or a step-weighted version), and the dynamic regret is at most $(D^2 + 2DP_T)/(2\eta) + \eta G^2 T/2$, which implies item 1. For item 2, $D^2 + 2DP_T \le (D^2 + 2D)P$ with $P = P_T + 1$, so the step $\eta = c\sqrt{P/T}$ with a constant $c > 0$ gives dynamic regret at most $\big(\frac{D^2 + 2D}{2c} + \frac{cG^2}{2}\big)\sqrt{TP}$, which is $O(\sqrt{TP})$ for fixed $D$ and $G$.
-
-Explicit constants (derived from the same inequality): with the constant step $\eta = D/(G\sqrt T)$ the dynamic regret is at most $G(D + P_T)\sqrt{T}$; if $P_T \le P$, the step $\eta = \sqrt{D^2 + 2DP}/(G\sqrt{T})$ gives dynamic regret at most $G\sqrt{T(D^2 + 2DP)}$; and with $\eta_t = D/(G\sqrt{t+1})$ the dynamic regret is at most $(\tfrac32 D + P_T)\,G\sqrt{T}$. For a constant comparator ($P_T = 0$) these reduce to static bounds.
-
-## Depends on
-
-- [Online convex optimization protocol and projected online gradient descent](online-convex-optimization-and-projected-ogd.md)
-
-## Proof depends on
-
-- [Zinkevich's regret bound for projected online gradient descent](zinkevich-ogd-regret-bound.md)
+    which one may apply with $L = P_T + 1$;
+3. if $D, G > 0$: the constant step $\eta = D/(G\sqrt T)$ gives $R_T \le G(D + L)\sqrt T$; the constant step $\eta = \sqrt{D^2 + 2DL}/(G\sqrt T)$ gives $R_T \le G\sqrt{T(D^2 + 2DL)}$; and the varying steps $\eta_t = D/(G\sqrt{t+1})$ give $R_T \le \bigl(\tfrac32 D + L\bigr)G\sqrt T$.
 
 ## Sources
 
-- Martin Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent", Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003, Theorem 2.
+- Martin Zinkevich, "Online Convex Programming and Generalized Infinitesimal Gradient Ascent", Proceedings of the Twentieth International Conference on Machine Learning (ICML), 2003, Theorem 2, which gives the second inequality of item 1 for Euclidean projection onto a nonempty closed bounded convex set and differentiable convex costs; the first inequality of item 1 and the constants for the tuned steps are derived here.
 - Elad Hazan, "Introduction to Online Convex Optimization", 2nd edition, MIT Press, 2022, Theorem 10.1.
