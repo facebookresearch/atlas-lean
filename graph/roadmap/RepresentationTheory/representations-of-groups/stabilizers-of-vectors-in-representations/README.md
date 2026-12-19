@@ -1,10 +1,10 @@
 # Stabilizers of vectors in representations
 
-For a linear representation of a group $G$ over a semiring and a vector $v$ in its module, the stabilizer of $v$ is the subgroup with elements precisely those $g$ satisfying $\rho(g)v=v$.
+Let $\rho$ be a linear representation of a group $G$ on a module $V$ over a semiring. For $v\in V$, its stabilizer is the subgroup of elements $g\in G$ satisfying $\rho(g)v=v$.
 
 ## Idea
 
-This fixes one vector, not necessarily the whole representation. The zero vector, for example, is fixed by every element regardless of the action.
+Moving $v$ by $g$ conjugates its stabilizer: the stabilizer of $\rho(g)v$ is $g\,\mathrm{Stab}(v)\,g^{-1}$. Thus vectors in the same orbit have conjugate stabilizers.
 
 ## Statements
 

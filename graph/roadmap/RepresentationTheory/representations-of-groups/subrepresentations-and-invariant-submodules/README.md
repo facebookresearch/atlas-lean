@@ -8,7 +8,7 @@ This closure lets the original action be restricted to a smaller space without p
 
 ## Statements
 
-- [A module closed under a monoid action](a-module-closed-under-a-monoid-action.md) (`Subrepresentation`)
+- [A submodule closed under the action](a-module-closed-under-a-monoid-action.md) (`Subrepresentation`)
 
 ## In Mathlib
 

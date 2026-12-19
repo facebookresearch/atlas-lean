@@ -4,7 +4,7 @@ For a commutative ring $k$ and a monoid $G$, the category of $k$-linear represen
 
 ## Idea
 
-The action of each monoid element extends by linearity to finite formal sums. Conversely, restricting scalars to the individual basis monomials recovers the monoid action.
+The action of each monoid element extends by linearity to finite formal sums. Conversely, letting each basis element $g$ act recovers the monoid action.
 
 ## Statements
 

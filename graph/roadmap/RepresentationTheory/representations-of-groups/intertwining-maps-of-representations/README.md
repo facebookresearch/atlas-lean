@@ -4,7 +4,7 @@ For two representations of a monoid $G$ on modules over the same semiring, an in
 
 ## Idea
 
-Applying the symmetry before or after changing spaces gives the same vector. In particular, a vector fixed by the first action is sent to one fixed by the second.
+An intertwining map sends a vector fixed by the first action to a vector fixed by the second.
 
 ## Statements
 
