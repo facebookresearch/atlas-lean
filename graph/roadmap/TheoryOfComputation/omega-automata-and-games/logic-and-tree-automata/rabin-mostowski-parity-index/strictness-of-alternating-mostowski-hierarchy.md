@@ -22,7 +22,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Facchini, Murlak, and Skrzypczak further note that $W_{i, j} \in \mathbf{\Delta}^1_2$, that $W_{0, 1}$ is $\mathbf{\Sigma}^1_1$-complete and $W_{1, 2}$ is $\mathbf{\Pi}^1_1$-complete, and that if $W_{i, j} \le_W L$ then $L \notin \mathrm{RM}(i + 1, j + 1)$ (authors' copy arXiv:1506.02153v2, Section 5.3, Fact 4(4) and Corollary 5.9, p. 0:16). Bradfield and Stirling state that for every $n$ there is a formula $\varphi \in \Sigma^{N\mu}_n$ not equivalent to any $\Pi^{N\mu}_n$ formula over general transition systems, over finite transition systems (via the finite model property), and over the binary tree (authors' preprint dated 15 November 2005, Section 7, Theorem 7.1 and subsequent discussion, p. 23).
+The source's claims beyond the statement above. Facchini, Murlak, and Skrzypczak further note that $W_{i, j} \in \mathbf{\Delta}^1_2$, that $W_{0, 1}$ is $\mathbf{\Sigma}^1_1$-complete and $W_{1, 2}$ is $\mathbf{\Pi}^1_1$-complete, and that if $W_{i, j} \le_W L$ then $L \notin \mathrm{RM}(i + 1, j + 1)$ (authors' copy arXiv:1506.02153v2, Section 5.3, Fact 4(4) and Corollary 5.9, p. 0:16). Bradfield and Stirling state that for every $n \ge 1$ there is a formula $\varphi \in \Sigma^{N\mu}_n$ not equivalent to any $\Pi^{N\mu}_n$ formula over general transition systems, over finite transition systems (via the finite model property), and over the binary tree (authors' preprint dated 15 November 2005, Section 7, Theorem 7.1 and subsequent discussion, p. 23; at $n = 0$, $\Sigma^{N\mu}_0 = \Pi^{N\mu}_0$).
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 Under the max-parity convention of [Mostowski parity index and $J$-feasibility](mostowski-parity-index-and-feasibility.md), a state $q \in Q$ of a deterministic parity tree automaton $\mathcal{A} = (Q, \Sigma, q_I, \Delta, c)$ over a finite nonempty alphabet $\Sigma$ is *productive* if $\mathcal{A}$ accepts at least one infinite binary tree from initial state $q$.
 
-**Theorem.** Given a deterministic parity tree automaton $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ and a Mostowski index $(\iota, n)$ with $\iota \in \{0, 1\}$, it is decidable whether $L(\mathcal{A})$ is $(\iota, n)$-feasible, and the minimal nondeterministic Mostowski index of $L(\mathcal{A})$ is effectively computable. Once the productive states of $\mathcal{A}$ are determined, the remaining computation runs in time polynomial in $|\mathcal{A}|$; because computing productive states reduces to parity tree automaton nonemptiness, the decision procedure lies in $P^{\mathrm{UP} \cap \mathrm{co\text{-}UP}}$.
+**Theorem.** Given a deterministic parity tree automaton $\mathcal{A}$ over a finite nonempty alphabet $\Sigma$ and a Mostowski index $(\iota, n)$ with $\iota \in \{0, 1\}$, it is decidable whether $L(\mathcal{A})$ is $(\iota, n)$-feasible, and the set of all minimal normalized nondeterministic Mostowski indices of $L(\mathcal{A})$ (with respect to $\sqsubseteq$) is effectively computable. Once the productive states of $\mathcal{A}$ are determined, the remaining computation runs in time polynomial in $|\mathcal{A}|$; because computing productive states reduces to parity tree automaton nonemptiness, the decision procedure lies in $P^{\mathrm{UP} \cap \mathrm{co\text{-}UP}}$.
 
 ## Depends on
 
@@ -12,6 +12,7 @@ Under the max-parity convention of [Mostowski parity index and $J$-feasibility](
 
 - [Strictness of the nondeterministic Mostowski index hierarchy on infinite trees](strictness-of-nondeterministic-mostowski-hierarchy.md)
 - [Rabin's basis theorem](../../automata-on-infinite-trees/rabin-s-basis-theorem.md)
+- [Solving mean-payoff games and parity games is in UP ∩ coUP](../../quantitative-games/mean-payoff-and-parity-games-are-in-up-and-coup.md)
 
 ## Remarks
 

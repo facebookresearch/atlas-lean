@@ -15,6 +15,8 @@
 ## Proof depends on
 
 - [Decidability of the nondeterministic parity index for deterministic tree automata](decidability-of-nondeterministic-index-for-deterministic-automata.md)
+- [Deciding safety and reachability feasibility is EXPTIME-complete](decidability-of-safety-and-reachability-feasibility.md)
+- [Reversing priorities exchanges the min-parity and max-parity conditions](../../parity-condition-on-infinite-sequences/reversing-priorities-exchanges-min-parity-and.md)
 - [Strictness of the alternating Mostowski index hierarchy on infinite binary trees](strictness-of-alternating-mostowski-hierarchy.md)
 - [Rabin's basis theorem](../../automata-on-infinite-trees/rabin-s-basis-theorem.md)
 
