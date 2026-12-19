@@ -39,8 +39,11 @@ optimized value finite. No optimum-attainment assertion is made.
 The three displayed upper decimals and the displayed lower decimal are
 approximations to the exact converted expressions, not extra exact bounds.
 The primary tables call their center-density numbers bounds. Their numerical
-certificates have not been replayed here. The four deep bound statements and
-periodic approximation are `theorem_wanted` goals, not proofs or axioms.
+certificates have not been replayed here. The remaining deep bound
+`upperBound_dLOV2014_wanted` is a `theorem_wanted` goal in
+`WantedExt.Geometry.SpherePackingDensityFourWanted`; `lowerBound_dLOV2014_wanted`,
+`periodicApproximation_wanted`, `upperBound_CE2003_new_wanted`, and
+`upperBound_CE2003_Rogers_wanted` are proved in companion `MathlibExt.Geometry` modules.
 The catalogue states no open exact-value conjecture, so this is a WantedExt
 entry, not an OpenConjectures entry.
 -/
