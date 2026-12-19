@@ -17,10 +17,6 @@ where the empty intersection is $R$. Every subfamily of $\mathcal T$ then satisf
 - [Avoidance for a family of ideals](avoidance-property.md)
 - [Power set of a subset of a fixed set](../../../../SetTheory/sets-functions-relations/power-set.md)
 
-## Expansion
-
-If a test ideal is contained in none of the selected intersections, choose from it a witness outside each intersection. For each witness choose a constituent ideal omitting it. Apply avoidance to the subfamily of these chosen ideals: it cannot cover the test ideal, and neither can the smaller intersections. The remaining construction must allow arbitrary, not just finite, index sets.
-
 ## Sources
 
 - A. Tarizadeh and J. Chen, [*Avoidance and absorbance*](https://arxiv.org/pdf/2006.12332v1), arXiv:2006.12332v1 (22 June 2020), §2, Theorem 2.5 and its proof, p. 3. Published in *Journal of Algebra* 582 (2021), 88–99.

@@ -15,10 +15,6 @@ The union here is a union of subsets of the ring, not the ideal they generate. I
 
 None; this is a definition.
 
-## Expansion
-
-Use membership in the union of the underlying sets. Keep the existential choice of one member on the right outside the quantifier over elements of the test ideal.
-
 ## Sources
 
 - A. Tarizadeh and J. Chen, [*Avoidance and absorbance*](https://arxiv.org/pdf/2006.12332v1), arXiv:2006.12332v1 (22 June 2020), §2, p. 2, opening definition and ring convention. Published in *Journal of Algebra* 582 (2021), 88–99.

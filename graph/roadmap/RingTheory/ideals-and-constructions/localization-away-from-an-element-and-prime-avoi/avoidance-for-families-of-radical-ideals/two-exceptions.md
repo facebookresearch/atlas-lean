@@ -9,16 +9,8 @@ In a commutative ring $R$ with $1\ne0$, suppose an ideal $J$ lies in the union o
 
 ## Proof depends on
 
-- [Finite families of radical ideals satisfy avoidance](finite-radical-avoidance.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
-
-## Expansion
-
-In the separating-prime argument for radical avoidance, enlarge only the radical members; leave the exceptional ideals unchanged. The needed version of ordinary prime avoidance permits two nonprime exceptions.
-
-## Related results
-
-- [Prime avoidance](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), for the two-exception form of ordinary prime avoidance.
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for separating primes for the radical members.
+- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), in its form with two arbitrary ideals among the members.
 
 ## Sources
 

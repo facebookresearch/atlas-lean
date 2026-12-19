@@ -10,14 +10,7 @@ In a commutative ring $R$ with $1\ne0$, let $K_1,\ldots,K_n$ be radical ideals. 
 ## Proof depends on
 
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for separating an element outside a radical ideal by a prime containing that ideal.
-
-## Expansion
-
-If $J$ is contained in none of the covering ideals, choose $x_i\in J\setminus K_i$. For each $i$ find a prime containing $K_i$ but not $x_i$. Apply ordinary finite prime avoidance to the enlarged covering ideals. A formal proof needs the finite choice of separating primes and the prime-avoidance step.
-
-## Related results
-
-- [Prime avoidance](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), for the finite prime-ideal step, not an identification of radical ideals with primes.
+- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md), applied to the separating primes.
 
 ## Sources
 
