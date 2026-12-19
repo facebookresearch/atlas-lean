@@ -34,7 +34,6 @@ $$
 - [Riemannian volume](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 - [Normalized Hausdorff Measure euclidean Space](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/normalized-hausdorff-measure-euclidean-s.md) for the volume of a Euclidean ball.
 - [Counting measure of a measurable set](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/counting-measure.md)
-- [Entropy numbers from finite covers](../../../../../Probability/high-dimensional-probability/generic-chaining-and-gaussian-processes/entropy-number-le-of-is-cover.md) for the finite-cover terminology; here the distance inequality is strict.
 - [Packing number](../../../reinforcement-learning/multi-armed-bandits/optimistic-optimization/stochastic/packing-number.md) with the whole metric space $M$ as the set to pack.
 - [Pairwise disjoint open balls of equal radius](../../../../../Geometry/discrete-geometry/packings-and-coverings/ball-packings-and-covered-fractions/is-ball-packing.md)
 

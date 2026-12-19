@@ -2,7 +2,9 @@
 
 For a finite nonempty $X\subseteq\mathbb R^N$ and $\varepsilon>0$, let $U$ be the
 union of the open Euclidean balls $B_\varepsilon(x)$ about $x\in X$. Use the
-open-ball version of the ambient Čech complex $K$: its nonempty faces are the
+open-ball version of the ambient Čech complex $K$ (the
+[ambient Čech complex](../../../../../Topology/algebraic-topology/topological-data-analysis/persistence-stability-and-filtrations/ambient-cech-complex.md)
+uses closed balls; that convention is not used here): its nonempty faces are the
 subsets $\sigma\subseteq X$ for which
 
 $$
@@ -27,7 +29,6 @@ is $(-1)^i$ (numbered from zero); all other entries vanish.
 
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Nerve of a family of sets](../../../../../Topology/algebraic-topology/topological-data-analysis/simplicial-complexes-from-point-clouds/nerve.md)
-- [Ambient Čech complex of a point set in Euclidean space](../../../../../Topology/algebraic-topology/topological-data-analysis/persistence-stability-and-filtrations/ambient-cech-complex.md) for the closed-ball convention that the open balls here replace.
 - [Simplicial boundary matrix](../../../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/boundary-matrix.md) for the signs in positive degrees; here the entries are real and the complex is not augmented.
 - [Manifold of smoothness class n](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)
 - [Homotopy of continuous maps](../../../../../Topology/algebraic-topology/homotopy-theory/homotopy.md)
@@ -42,7 +43,10 @@ is $(-1)^i$ (numbered from zero); all other entries vanish.
 - [Nerve theorem for good covers](../../../../../Topology/algebraic-topology/topological-data-analysis/persistence-stability-and-filtrations/nerve-theorem.md) for the open cover of the Euclidean open set $U$.
 - [Homotopy invariance of relative singular homology with coefficients in an abelian group $G$: maps of pairs $(X, A) \to (Y, B)$ homotopic through maps of pairs induce the same homomorphisms $H_n(X, A; G) \to H_n(Y, B; G)$](../../../../../Topology/algebraic-topology/homology-cohomology/singular-homology/relative-homology-coefficients-homotopy-invariance.md) with empty subspaces.
 - [Functoriality of the homomorphisms induced on relative singular homology with coefficients in an abelian group $G$: for maps of pairs $f\colon (X, A) \to (Y, B)$ and $g\colon (Y, B) \to (Z, C)$, $(g \circ f)_* = g_* \circ f_*$ and $(\mathrm{id}_{(X,A)})_* = \mathrm{id}$](../../../../../Topology/algebraic-topology/homology-cohomology/singular-homology/relative-homology-induced-homomorphism-functorial.md) with empty subspaces.
-- For a finite simplicial complex, the homology of its oriented simplicial chain complex agrees with the singular homology of its geometric realization, with the same coefficients; Niyogi, Smale and Weinberger, §3.1, use this when they compute the homology of $U$ from the boundary matrices of the nerve.
+
+## Expansion
+
+- The proof uses the comparison theorem: for a finite simplicial complex, the homology of its oriented simplicial chain complex with real coefficients is isomorphic to the singular homology of its geometric realization with real coefficients. Niyogi, Smale and Weinberger, §3.1, use it when they compute the homology of $U$ from the boundary matrices of the nerve. No page states this comparison yet; add one from a settled source and link it under `## Proof depends on`, after which this page needs no further breakdown.
 
 ## Sources
 
