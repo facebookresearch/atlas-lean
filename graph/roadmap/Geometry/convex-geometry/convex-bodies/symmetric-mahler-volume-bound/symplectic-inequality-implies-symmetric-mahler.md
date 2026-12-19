@@ -46,7 +46,7 @@ with $K\subseteq\mathbb R^n$ a convex body and $K=-K$ (Remark 1.9, p. 5).
 
 - [Hofer–Zehnder capacity of a symmetric polar product](capacity-of-a-symmetric-polar-product.md)
 - [Hofer–Zehnder normalization and almost-existence of closed characteristics](../../../differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/symplectic-rigidity-and-hofer-geometry/hofer-zehnder-capacity-normalization-and-almost-existence.md)
-- [Outer measure of a Cartesian rectangle](../../../../MeasureTheory/integration/iterated-integrals/rectangle-product-measure.md)
+- [Outer measure of a Cartesian rectangle](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/rectangle-product-measure.md)
 
 ## Sources
 

@@ -17,7 +17,7 @@ linear image of $[-1,1]^2$.
 
 ## Proof depends on
 
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 - [Polar of a linear image](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set-image-eq-preimage-adjoint.md)
 
 ## Expansion
