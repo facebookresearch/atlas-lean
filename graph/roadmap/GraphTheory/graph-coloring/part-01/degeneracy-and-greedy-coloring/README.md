@@ -15,3 +15,5 @@
 - [Coloring a $k$-degenerate vertex set with $k + 1$ colors](exists-coloring-fun.md)
 - [$k$-degenerate graphs are $(k + 1)$-colorable](colorable.md)
 - [Chromatic number of a degenerate graph](chromatic-number-le.md)
+- [Weak coloring numbers](weak-coloring-numbers.md)
+- [Bounded expansion is bounded weak coloring numbers](bounded-expansion-iff-bounded-weak-coloring-numbers.md)

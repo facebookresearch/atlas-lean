@@ -11,10 +11,11 @@ For each fixed $r$, bounded expansion gives a winning strategy with a bounded nu
 - [Bounded expansion via shallow topological minors](shallow-topological-density.md)
 - [Flip-width](../flip-width.md)
 
-## Expansion
+## Proof depends on
 
-State the radius-$r$ cop game and its bounded-expansion characterization (Corollary 4.6). Link the simulation of a winning cop strategy by the isolation flips (Lemma 5.5), keeping the runner's move in the *previous* flip.
+- [Bounded expansion gives bounded cop-width at every finite radius](../bounded-expansion-bounded-cop-width.md)
+- [Bounding flip-width by cop-width](../flip-width-cop-bound.md)
 
 ## Sources
 
-- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, Corollary 4.6, Lemma 5.5 and the last assertion of Theorem 5.6.
+- S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, published in FOCS 2023, pp. 663–700 (as cited on main at `GraphTheory/graph-families-and-operations/logical-structure-of-graph-classes/flip-width.md`); read in arXiv:2302.00352v3. In the numbering of arXiv v3: Corollary 4.6, p. 17; Lemma 5.5 and the last assertion of Theorem 5.6, p. 20.
