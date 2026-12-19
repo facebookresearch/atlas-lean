@@ -12,6 +12,7 @@
 - [Density of shifted Eisenstein polynomials](density-of-shifted-eisenstein-polynomials/README.md)
 - [Truncated binomial expansions](truncated-binomial-expansions/README.md)
 - [Quadratics in integer power series](quadratics-in-integer-power-series/README.md)
+- [Cyclotomic factors under a prime coefficient balance](prime-balance-and-cyclotomic-factors/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
 - [When squaring the variable makes an irreducible quadratic reducible](square-substitution-for-a-quadratic.md)
