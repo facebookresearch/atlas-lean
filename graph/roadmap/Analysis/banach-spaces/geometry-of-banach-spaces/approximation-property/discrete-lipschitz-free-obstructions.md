@@ -12,10 +12,17 @@ Godefroy and Ozawa (2014) state, crediting it to Kalton, "Question 1. Let $M$ be
 ## Depends on
 
 - [Approximation property](has-approximation-property.md)
+- [Lipschitz-free space of a pointed metric space](lipschitz-free-space.md)
+- [Uniformly discrete metric space](uniformly-discrete-metric-space.md)
+
+## Proof depends on
+
+- [Lipschitz-free spaces over uniformly discrete metric spaces have the approximation property](uniformly-discrete-free-space-has-approximation-property.md)
 
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+
+The definitions of the real Lipschitz-free space and uniform discreteness are covered, as is the approximation-property part of the second assertion. Add a standalone definition of the bounded approximation property and source-located pages for the preprint’s proof of the quantitative finite-witness obstruction and its construction of an unbounded, nonproper example with no bounded approximation property.
 
 ## Sources
 
