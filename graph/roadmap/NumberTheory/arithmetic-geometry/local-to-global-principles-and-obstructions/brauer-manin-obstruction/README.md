@@ -10,4 +10,7 @@ Manin's pairing $X(\mathbb{A}_K) \times \operatorname{Br}(X) \to \mathbb{Q}/\mat
 - [Châtelet surfaces over a number field](chatelet-surface.md)
 - [Brauer quotients of Châtelet surfaces under field extension](chatelet-brauer-quotients.md)
 - [Colliot-Thélène–Sansuc–Swinnerton-Dyer theorem for Châtelet surfaces](colliot-thelene-sansuc-chatelet-surfaces.md)
-- [Colliot-Thélène's conjecture for rationally connected varieties](colliot-thelene-conjecture-rationally-connected.md)
+- [Brauer–Manin density for models of homogeneous spaces](brauer-manin-density-for-models-of-homogeneous-spaces.md)
+- [Brauer–Manin density from fibres over a Hilbert subset](brauer-manin-density-from-fibres-over-a-hilbert-subset.md)
+- [Brauer–Manin density for fibrations in homogeneous spaces](brauer-manin-density-for-fibrations-in-homogeneous-spaces.md)
+- [Colliot-Thélène's conjecture for rationally connected varieties](conjectural-brauer-manin-density-for-rationally-connected-varieties.md)
