@@ -22,10 +22,14 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
-/-- **Four extended dyadic absolute values in the ramified quadratic extension.**
-Let $t^2=2$ in $\mathbb Q_2(\sqrt2)$, with its absolute value extending the standard
-absolute value of $\mathbb Q_2$. The squares of the absolute values of $1+t$, $2+t$,
-$3+2t$ and $4+2t$ are respectively $1,1/2,1,1/8$.
+/-- **Four extended dyadic absolute values in $\mathbb Q_2(\sqrt2)$.**
+Let $K$ be a normed field that is a normed algebra over $\mathbb Q_2$ (so its absolute value
+extends the standard absolute value of $\mathbb Q_2$), with an ultrametric absolute value and of
+dimension $2$ over $\mathbb Q_2$, and let $t\in K$ satisfy $t^2=2$, so that $K=\mathbb Q_2(t)$
+is $\mathbb Q_2(\sqrt2)$. The squares of the absolute values of $1+t$, $2+t$, $3+2t$ and $4+2t$
+are respectively $1,1/2,1,1/8$. The degree hypothesis records the source's setting
+$K=\mathbb Q_2(\sqrt2)$; the computation does not use it and holds in any ultrametric normed
+field extension of $\mathbb Q_2$ containing a square root of $2$.
 
 Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf),
 Example 17.1.4, p. 175, computes the four absolute values numerically. The exact squared
