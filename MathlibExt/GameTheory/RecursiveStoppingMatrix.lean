@@ -22,7 +22,12 @@ round row has a whole interval of optimal actions and column has a unique optima
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.18, p. 53, gives the two matrices and asks
-for optimal play and value. The closed form and full policy characterization are proved here.
+for optimal play and value. The closed value, the non-final frequencies and their uniqueness are
+in
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified).
+Derived here: the final-round interval and zero, and the characterization of all security
+policies against every behavioral opponent.
 -/
 
 @[expose] public section
@@ -59,22 +64,23 @@ noncomputable def play : (k : ℕ) → Plan k → Plan k → ℝ
 
 /-- **Closed value of the recursive stopping matrix.**
 For any natural $k$, with $n=k+1$ rounds still to play, the candidate row value is
-$2/(k+2)-1=(1-n)/(n+1)$. Thus one round gives zero and every longer horizon gives a
-negative value. The security theorem below verifies it in the actual recursive game.
+$2/(k+2)-1=(1-n)/(n+1)$, which is zero for one round and negative for longer horizons.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for the game value; this
-closed formula for all positive horizons is derived here. -/
+authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for the game value. The closed
+formula is in
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified). -/
 noncomputable def value (k : ℕ) : ℝ := 2 / ((k : ℝ) + 2) - 1
 
 /-- **Mixing frequency before the final stage.**
-For $n=k+1$ rounds left, $k$ natural, set the probability to $1/(n+1)$. With $n\ge2$ this
-is the unique optimal first-action frequency for either role. At $n=1$ it equals $1/2$,
-the lower endpoint of row's optimal interval, not column's optimal final frequency.
+For $n=k+1$ rounds left, $k$ natural, `rate k` is the probability $1/(n+1)=1/(k+2)$.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for optimal strategies. This
-frequency and the separate last-round interpretation are derived here. -/
+frequency is the inspection and violation probability in
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified). -/
 noncomputable def rate (k : ℕ) : unitInterval :=
   ⟨1 / ((k : ℝ) + 2), by
     refine ⟨by positivity, (div_le_one (by positivity)).mpr ?_⟩
@@ -94,14 +100,14 @@ noncomputable def policy (row : Bool) : (k : ℕ) → Plan k
   | k + 1 => (rate (k + 1), policy row k)
 
 /-- **The complete policy conditions, including the exceptional last round.**
-For $k+1$ remaining rounds, $k$ natural, a policy has the required form for row (`true`)
-or column (`false`) when every earlier first-action probability equals $1/(n+1)$ with $n$
+For $k+1$ remaining rounds, $k$ natural, `Form row k p` holds for row (`true`) or column
+(`false`) when every non-final first-action probability equals $1/(n+1)$ with $n$
 rounds remaining. In the last round row may use any probability in $[1/2,1]$, while column
 must use zero. These conditions apply at all live continuations, not only at the first move.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.18, p. 53, distinguishes two stage matrices.
-This necessary and sufficient policy condition is derived here. -/
+This policy condition is defined here. -/
 noncomputable def Form (row : Bool) : (k : ℕ) → Plan k → Prop
   | 0, p => if row then 1 / 2 ≤ p.val else p.val = 0
   | k + 1, p => p.1 = rate (k + 1) ∧ Form row k p.2
@@ -126,8 +132,10 @@ $(v+1)/(v+3)$. In particular the same nonfinal formula is not imposed on the las
 move, whose displayed matrix is different.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 2.18, p. 53, gives the recursive matrix. Its
-scalar value and probability recursions from one stage to the next are derived here. -/
+authors' draft of 13 December 2016, Exercise 2.18, p. 53, gives the recursive matrix. The
+value and probability recursions are in
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified). -/
 theorem value_recursion (k : ℕ) : value 0 = 0 ∧
     value (k + 1) = (value k - 1) / (value k + 3) ∧
     (rate (k + 1)).val = (value k + 1) / (value k + 3) := by
@@ -165,8 +173,11 @@ payoff against every row policy. When paired, the policies attain exactly that e
 payoff. All policies may condition on the observed prior action pairs.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for value and optimal play;
-the saddle bounds against every behavioral opponent are proved here. -/
+authors' draft of 13 December 2016, Exercise 2.18, p. 53, asks for value and optimal play.
+The attained value is in
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified).
+The saddle bounds against every behavioral opponent are proved here. -/
 theorem saddle (k : ℕ) : play k (policy true k) (policy false k) = value k ∧
     ∀ s : Plan k, value k ≤ play k (policy true k) s ∧ play k s (policy false k) ≤ value k := by
   have low (q : Plan k) := (bounds k (policy true k) q).1 (form_policy true k)
@@ -242,7 +253,11 @@ final frequency. The probabilities refer to the first action of the relevant pla
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 2.18, p. 53, poses the policy question. The
-necessity and sufficiency at all live histories, including the final interval, are proved here. -/
+non-final frequencies and their uniqueness are in
+B. von Stengel, *Recursive Inspection Games*, arXiv:1412.0129v2 (7 February 2016), §2,
+Theorem 1, eqs. (6)–(8), with $m=k=1$ and $b=r_1=1$ (not read; unverified).
+Derived here: the final-round interval and zero, and the iff against every behavioral
+opponent at all live histories. -/
 theorem optimal_iff (k : ℕ) (p : Plan k) :
     ((∀ q, value k ≤ play k p q) ↔ Form true k p) ∧
     ((∀ q, play k q p ≤ value k) ↔ Form false k p) :=
