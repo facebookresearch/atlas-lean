@@ -32,6 +32,8 @@ Polynomial-time algorithms with proved approximation ratios for NP-hard optimiza
 - [Exact-budget metric k-median recovery from distinct proxies](exact-budget-k-median-proxy-recovery.md)
 - [Deterministic metric k-median approximation within arbitrary positive slack of 1 + 2/e, as a statement](deterministic-metric-k-median-approximation.md)
 - [Conditional infimum of deterministic metric k-median factors](metric-k-median-approximation-infimum.md)
+- [Bit encoding of a list with element and end markers](list-bit-markers.md)
+- [Bit encoding of superstring instances and output words](superstring-bit-encoding.md)
 - [Polynomial-time factor-two approximation for shortest common superstring](polynomial-time-factor-two-shortest-common-superstring.md)
 - [Extended Formulations and Extension Complexity](extended-formulations-and-extension-complexity/README.md)
 - [Metric k-Center, Steiner Tree and TSP Approximation](metric-k-center-steiner-tree-and-tsp/README.md)
