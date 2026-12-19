@@ -4,7 +4,21 @@ An implicit equation can determine a formal series one degree at a time. When th
 
 - [A unit derivative gives a unique implicit formal series](a-unique-solution-with-zero-constant-term.md)
 - [A division-free coefficient formula for a substituted implicit series](coefficient-extraction-without-division.md)
-- [A shorter coefficient formula when the ring contains the rationals](coefficient-extraction-over-the-rationals.md)
+
+## Coefficients over a ring containing the rationals
+
+- [Coefficients with an auxiliary fixed-point parameter](auxiliary-parameter-coefficients.md)
+- [The cutoff for the differentiated summand](cutoff-for-the-differentiated-summand.md)
+- [Finite coefficients of a substituted implicit series over the rationals](substituted-series-coefficient.md)
+- [Finite coefficients of the implicit fixed point over the rationals](fixed-point-coefficient.md)
+
+## Weighted order bounds
+
+- [Weighted order of a multivariate series](weighted-order-of-a-series.md)
+- [A lower bound on weighted order from vanishing coefficients](weighted-order-from-coefficients.md)
+- [A lower bound on the weighted order of a product](weighted-order-product-bound.md)
+- [A lower bound on the weighted order of a power](weighted-order-power-bound.md)
+- [Coefficients below the weighted order vanish](coefficient-below-weighted-order.md)
 
 ## Related results
 
