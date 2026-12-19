@@ -21,3 +21,6 @@ For pinned Frobenius algebra foundations in Mathlib, see [`Coalgebra.IsFrobenius
 - [Reduction of $3$-dimensional semisimple Frobenius manifolds to the Painlevé VI equation](painleve-vi-from-three-dimensional-frobenius-manifolds.md)
 - [Coxeter orbit spaces and quantum cohomology of $\mathbb{P}^1$ as Frobenius manifolds](coxeter-orbit-spaces-and-quantum-cohomology-p1-example.md)
 - [Ancestor and descendant potentials of a CohFT and Givental's quantization formula](ancestors-descendants-and-givental-quantization.md)
+- [Schlesinger residue estimates near zero for Painlevé VI](painleve-vi-schlesinger-residue-estimates.md)
+- [Fixed-coordinate Schlesinger limit as two poles coalesce](painleve-vi-fixed-coordinate-schlesinger-limit.md)
+- [Rescaled Schlesinger limit near the coalescing poles](painleve-vi-rescaled-schlesinger-limit.md)
