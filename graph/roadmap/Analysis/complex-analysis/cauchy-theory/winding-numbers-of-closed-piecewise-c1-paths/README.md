@@ -31,7 +31,8 @@
 - [Curve Integral circle Path](curve-integral-circle-path.md)
 - [Winding number of a circle around an exterior point](winding-number-circle-path-of-not-mem-cl.md)
 
-## Continuous arguments along paths
+## Continuous arguments and logarithm branches
 
+- [Lifting a nonvanishing map through the exponential](../continuous-logarithms-on-simply-connected-domain/lifting-a-nonvanishing-map-through-the-exponenti.md)
 - [Continuous arguments can be chosen uniformly close on nearby paths](continuous-arguments-can-be-chosen-uniformly-close-on-nearby-paths.md)
 - [Winding under a homotopy of closed paths](winding-under-homotopy.md)
