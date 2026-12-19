@@ -12,7 +12,7 @@ public import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
 public import MathlibExt.RingTheory.UniversalSideDivisor
 public import Mathlib.NumberTheory.NumberField.Norm
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.Tactic.FinCases
+import MathlibExt.NumberTheory.NumberField.QuadraticNormTrace
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -27,34 +27,16 @@ import Mathlib.Tactic.Linarith
 -/
 
 namespace MetaMathlibExt
-open Matrix Ideal NumberField
-open scoped NumberField Matrix
+open Ideal NumberField
+open scoped NumberField
 
 private lemma coord_norm {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
     (D : ℤ) (hD : 0 < D) (θ : K) (hθ : θ ^ 2 = -(D : K)) (a b : ℚ) :
     Algebra.norm ℚ ((a:K)+b*θ) = a^2+D*b^2 := by
-  classical
-  have ind : LinearIndependent ℚ ![(1:K),θ] := by
-    apply LinearIndependent.pair_iff.mpr; intro r s h
-    simp only [Algebra.smul_def,mul_one,eq_ratCast] at h
-    have hh : (r:K)^2+(D:K)*(s:K)^2=0 := by
-      have hr : (r:K) = -(s:K)*θ := by linear_combination h
-      rw [hr]; linear_combination (s:K)^2*hθ
-    have H : r^2+(D:ℚ)*s^2=0 := by exact_mod_cast hh
-    have hpos : (0:ℚ)<D := by exact_mod_cast hD
-    have hs : s=0 := by by_contra! hn; nlinarith [mul_pos hpos (sq_pos_of_ne_zero hn),sq_nonneg r]
-    rw [hs] at H; exact ⟨by nlinarith,hs⟩
-  let e := basisOfLinearIndependentOfCardEqFinrank ind (by simp [hK])
-  have he : ⇑e = ![(1:K),θ] := coe_basisOfLinearIndependentOfCardEqFinrank ..
-  let M : Matrix (Fin 2) (Fin 2) ℚ := !![a,-(D:ℚ)*b;b,a]
-  let z := (a:K)+b*θ
-  have H (j : Fin 2) : z*e j=(M 0 j) • e 0 + (M 1 j) • e 1 := by
-    simp only [he,Algebra.smul_def,eq_ratCast]; fin_cases j <;> dsimp [M,z] <;> push_cast
-    · ring
-    · linear_combination (b:K)*hθ
-  have hM : Algebra.leftMulMatrix e z=M := by
-    ext i j; rw [Algebra.leftMulMatrix_eq_repr_mul,H]; fin_cases i <;> simp [Module.Basis.repr_self]
-  change Algebra.norm ℚ z=_; rw [Algebra.norm_eq_matrix_det e,hM,det_fin_two]; dsimp [M]; ring
+  rw [QuadraticField.norm_add_mul_of_sq_eq hK (-D)
+    (by rintro ⟨r, hr⟩; nlinarith [mul_self_nonneg r]) θ (by simp [hθ])]
+  simp only [Int.cast_neg]
+  ring
 
 private lemma small {K : Type*} [Field K] [NumberField K] (hK : Module.finrank ℚ K = 2)
     (D : ℤ) (hD : D = 43 ∨ D = 67 ∨ D = 163) (θ : K) (hθ : θ ^ 2 = -(D : K))
