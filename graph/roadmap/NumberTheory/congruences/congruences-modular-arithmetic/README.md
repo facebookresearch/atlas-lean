@@ -23,3 +23,7 @@ Congruences for factorials, quotients and power sums (Wilson, Wolstenholme, Ferm
 - [Density of factorial residues modulo a prime (Erdős Problem 478)](factorial-residue-asymptotic/README.md)
 - [Kurepa's left factorial conjecture](kurepa/README.md)
 - [Modular Inverse Pair Sum](mul-add-mul-eq-one-add-mul-of-modular-in.md)
+
+- [The integer quotient presentation of a residue ring](the-integer-quotient-presentation-of-a-residue-r/README.md)
+- [Arithmetic of fixed-width words modulo a power of two](arithmetic-of-fixed-width-words-modulo-a-power-o/README.md)
+- [Wilson’s factorial criterion for primality](wilson-s-factorial-criterion-for-primality/README.md)
