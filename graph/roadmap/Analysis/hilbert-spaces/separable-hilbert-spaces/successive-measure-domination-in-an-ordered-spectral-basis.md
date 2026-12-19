@@ -2,7 +2,7 @@
 
 Let $A$ be self-adjoint on a separable complex Hilbert space $H$, with spectral projections $P_A(E)$ and scalar measures $\mu_v(E)=\langle v,P_A(E)v\rangle$ on Borel sets $E\subseteq\mathbb R$. Write $H_v$ for the closed linear span of $f(A)v$ over all bounded Borel functions $f$.
 
-There is an ordered spectral basis: a sequence of unit vectors indexed either by $j=1,\ldots,N$ for some $N\ge0$ or by all positive integers, with the empty sequence when $H=\{0\}$ with mutually orthogonal cyclic subspaces $H_{v_j}$ whose Hilbert sum is $H$, such that at each index $j$,
+There is an ordered spectral basis: unit vectors $v_j$, indexed either by $j=1,\ldots,N$ for some $N\ge0$ or by all positive integers $j$ (the empty sequence, $N=0$, exactly when $H=\{0\}$), whose cyclic subspaces $H_{v_j}$ are mutually orthogonal and have Hilbert sum $H$, such that at each index $j$,
 
 $$w\in\left(\bigoplus_{i<j} H_{v_i}\right)^\perp\quad\Longrightarrow\quad \mu_w\ll\mu_{v_j}.$$
 
