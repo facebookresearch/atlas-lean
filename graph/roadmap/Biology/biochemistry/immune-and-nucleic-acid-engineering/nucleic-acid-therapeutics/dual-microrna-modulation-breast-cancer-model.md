@@ -21,6 +21,7 @@ Research level, read as a property of a specific device in a specific model. The
 - [MicroRNA silencing and the mimic/antagomiR pair](./microrna-silencing-pathway.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
 - [Kaplan-Meier survival estimate](../../../../Probability/nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Caliper-based tumor-volume estimate in the orthotopic breast cancer study](./caliper-based-tumor-volume-estimate.md)
 
 ## Proof depends on
 
@@ -28,7 +29,10 @@ None.
 
 ## Expansion
 
+
 Toward a mathematical statement one would need: a tumor-growth model with identifiable parameters instead of a single endpoint ratio; an uncertainty decomposition across animals, measurement and model choice; a stated inferential target, such as a difference in growth rate rather than per-cent reduction on a fixed day; and pairwise comparisons with multiplicity control if arm-to-arm survival claims are wanted. The transcriptional correlates would require separate target-validation experiments.
+
+The [caliper-based tumor-volume estimate](./caliper-based-tumor-volume-estimate.md) defines the volume for an individual measurement but does not specify the reference for the reported percentage reduction.
 
 ## Sources
 
