@@ -12,7 +12,7 @@ Robinson's theory R of Tarski, Mostowski and Robinson, whose axioms are infinite
 - [Every total recursive function is represented in Robinson's theory R](recursive-functions-are-represented-in-r.md)
 - [Robinson's theory R is essentially undecidable](robinson-s-theory-r-is-essentially-undecidable.md)
 
-Cobham strengthened the theorem: for a variant of R with a primitive order symbol, every theory in its language that is consistent with it is undecidable (Visser, Theorem 21 with the characterization of Theorem 13, proved in Section 4). The page [There is no interpretability-minimal essentially hereditarily undecidable theory](../no-minimal-essentially-hereditarily-undecidable.md) names R among its examples.
+Cobham strengthened the theorem: for a variant of R with a primitive order symbol, every theory in its language that is consistent with it is undecidable (Visser, Theorem 21 with the characterization of Theorem 13, proved in Section 4). The folder [Essential hereditary undecidability](../essential-hereditary-undecidability/README.md) develops this notion and names R among its examples.
 
 ## Sources
 
