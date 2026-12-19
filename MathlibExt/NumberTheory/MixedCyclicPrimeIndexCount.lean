@@ -130,9 +130,13 @@ private lemma horizontal {q t v : ℕ} (hv : 0 < v) (tq : t ∣ q) (r x : ℤ) :
     simpa [bz] using hh
   · intro h; exact ⟨0,by simp,by simpa using h⟩
 
+-- The hypothesis `1 ≤ a` keeps the restriction of the source; the proof does not use it, so the
+-- same argument also covers `a = 0`.
 /-- **The number of prime-power-index subgroups stabilizes in a mixed cyclic group.**
-In $\mathbb Z/p^a\mathbb Z\times\mathbb Z$, the number of additive subgroups of index $p^m$
-is $1+p+\cdots+p^{\min(a,m)}$. This counts subgroups, not isomorphism classes.
+Let `p` be a prime and let `a ≥ 1` and `m ≥ 0` be natural numbers. In
+$\mathbb Z/p^a\mathbb Z\times\mathbb Z$, the number of additive subgroups of index $p^m$
+is $1+p+\cdots+p^{\min(a,m)}$; for `m = 0` this is `1` (the whole group). This counts
+subgroups, not isomorphism classes.
 
 Source: Keith Conrad, *Counting subgroups of ℤ/pᵃℤ × ℤ/pᵇℤ*, Corollary 7, p. 4,
 <https://kconrad.math.uconn.edu/blurbs/grouptheory/countsubgpZpaZpb.pdf>.
