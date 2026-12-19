@@ -18,33 +18,29 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Finset
 
-/-- **Count ordered and oriented exhausting pairs from their remaining class sizes.**
-With $2s$ distinct items in classes and $s$ steps left, choose one item in each of two
-different ordered classes, delete both and continue. The order of the steps and the order
-of the two ends both count; divide by $2^s s!$ to forget these orders. The base value is
-one for a completed sequence. This recursive count is used only when the total is $2s$.
+/-- **Ordered, oriented cross-class pairing recursion.**
+For $q$ classes with remaining sizes $b$ and $s$ steps left, the value is $1$ at $s=0$. At
+$s+1$ it is the sum, over ordered pairs of distinct classes $i\ne j$, of $b_ib_j$ times the
+value at $s$ for the sizes with $b_i$ and $b_j$ each decreased by one (truncated at zero).
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.38(a,c), p. 278, which asks for the four-pair-class count and
-an upper bound via the choices after each pairing. The labeled ordered, endpoint-oriented
-pairing recursion and its bound for unequal class sizes of even total are proved here, plus the
-60 count at four classes of size two. No functional moment inequality is claimed. -/
+May 2021 arXiv edition, Exercise 9.38(a,c), p. 278, which asks for the number of perfect
+matchings in a complete multipartite graph and an upper bound via the choices after each
+pairing. This recursion is defined here; the source's matching count itself is not formalized. -/
 def orientedClassPairings {q : ℕ} : ℕ → (Fin q → ℕ) → ℕ
   | 0, _ => 1
   | s+1, b => ∑ i,∑ j,if i = j then 0 else b i*b j*orientedClassPairings s
       (fun k => if k=i ∨ k=j then b k-1 else b k)
 
-/-- **A balanced occupancy gives an upper bound on the number of multipartite pairings.**
-For nonempty class index set of size $q$, let the class sizes sum to $2s$. The number of
-ordered, oriented cross-class pairing sequences is at most $(4(1-1/q))^s(s!)^2$.
-Without endpoint orientations this gives $(2(1-1/q))^s(s!)^2$. Four classes of two items
-have exactly $60\cdot 2^4\cdot4!$ ordered oriented sequences, or 60 unordered pairings.
+/-- **Bound on ordered oriented cross-class pairing sequences by the class-size total.**
+For $q>0$ classes whose sizes $b$ sum to $2s$, the recursion `orientedClassPairings s b` is at
+most $(4(1-1/q))^s(s!)^2$. For four classes of size two its value is $60\cdot2^4\cdot4!$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.38(a,c), p. 278, which asks for the four-pair-class count and
-an upper bound via the choices after each pairing. The labeled ordered, endpoint-oriented
-pairing recursion and its bound for unequal class sizes of even total are proved here, plus the
-60 count at four classes of size two. No functional moment inequality is claimed. -/
+an upper bound via the choices after each pairing. The bound for the recursion, for any class
+sizes of total $2s$, and its value at four classes of size two are proved here; the source's
+matching count itself is not formalized. -/
 theorem multipartite_pairing_budget :
     (∀ {q s : ℕ}, 0 < q → ∀ b : Fin q → ℕ, (∑ i,b i)=2*s →
       (orientedClassPairings s b : ℝ) ≤ (4*(1-1/(q:ℝ)))^s*(s.factorial:ℝ)^2) ∧
