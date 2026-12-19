@@ -61,7 +61,7 @@ theorem mass_le_threshold {X : Ω → ℝ} (hm : Measurable X) (h : ∀ᵐ x ∂
 /-- **Relative lower tail of a unit-bounded random variable.** Let a measurable observable
 $X$ take values in $[0,1]$ almost surely on a probability space. If its mean is $m$ and
 $c<1$ is real, then $\Pr[X\le cm]\le(1-m)/(1-cm)$. This includes $m=0$ and permits negative
-$c$; the denominator is strictly positive.
+$c$.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Lemma A.13, p. 452,
