@@ -364,11 +364,6 @@ private theorem qValue_stage (h : Fin H) (V : S → ℝ) (x : S) (a : A) :
       M.reward h x a + ∑ y, (M.trans h x a y).toReal * V y := by
   simp [qValue, MDP.ofPMF]
 
--- `V_h^π ≤ V_h^⋆`.
-theorem value_le_optimalValue (π : Fin H → S → A) (h : Fin (H + 1)) (x : S) :
-    M.value π h x ≤ M.optimalValue h x :=
-  le_ciSup (Finite.bddAbove_range fun π : Fin H → S → A => M.value π h x) π
-
 -- `V_H^⋆ ≡ 0`.
 theorem optimalValue_last (x : S) : M.optimalValue (Fin.last H) x = 0 := by
   simp only [optimalValue, value_last]
@@ -385,15 +380,16 @@ private theorem value_optimalPolicy [Fintype A] [Nonempty A] (h : Fin (H + 1)) (
   induction h using Fin.reverseInduction generalizing x with
   | last => rw [value_last, optimalValue_last]
   | cast h ih =>
-    refine le_antisymm (value_le_optimalValue _ _ _) ?_
+    refine le_antisymm
+      (le_ciSup (Finite.bddAbove_range fun π : Fin H → S → A => M.value π h.castSucc x) _) ?_
     rw [value_castSucc, actionValue_eq, ← qValue_stage,
       show M.value (optimalPolicy M) h.succ = M.optimalValue h.succ from funext ih,
       optimalPolicy, qValue_greedy, optimalValue]
     refine ciSup_le fun π => ?_
     rw [value_castSucc, actionValue_eq, ← qValue_stage]
     exact (qValue_mono (MDP.stochastic_ofPMF _ _) zero_le_one
-      (fun y => value_le_optimalValue π h.succ y) x (π h x)).trans
-      (Finset.le_sup' _ (Finset.mem_univ _))
+      (fun y => le_ciSup (Finite.bddAbove_range fun π' : Fin H → S → A => M.value π' h.succ y) π)
+      x (π h x)).trans (Finset.le_sup' _ (Finset.mem_univ _))
 
 /-- **Optimal Markov policies exist in a tabular episodic MDP.** Let $M$ be an episodic Markov
 decision process on a finite set of states $\mathcal{S}$ and a nonempty finite set of actions
@@ -424,7 +420,8 @@ theorem optimalActionValue_eq (h : Fin H) (x : S) (a : A) :
   refine le_antisymm (ciSup_le fun π => ?_) ?_
   · rw [actionValue_eq]
     exact add_le_add le_rfl (Finset.sum_le_sum fun y _ => mul_le_mul_of_nonneg_left
-      (value_le_optimalValue π h.succ y) ENNReal.toReal_nonneg)
+      (le_ciSup (Finite.bddAbove_range fun π' : Fin H → S → A => M.value π' h.succ y) π)
+      ENNReal.toReal_nonneg)
   · refine le_ciSup_of_le (Finite.bddAbove_range fun π : Fin H → S → A =>
       M.actionValue π h x a) (optimalPolicy M) ?_
     rw [actionValue_eq]

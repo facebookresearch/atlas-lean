@@ -139,8 +139,9 @@ Bhattacharyya coefficient `∑ y, √(P y * Q y)` is at most `chernoffCoeff P Q 
 Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
 arXiv:1602.03828, Section 2.4, equation (3). -/
 theorem bhattacharyyaCoeff_le_chernoffCoeff_of_swap {P Q : S → ℝ} (hP : ∀ y, 0 ≤ P y)
-    (hQ : ∀ y, 0 ≤ Q y) (σ : S ≃ S) (hσP : ∀ y, P (σ y) = Q y) (hσQ : ∀ y, Q (σ y) = P y)
+    (σ : S ≃ S) (hσP : ∀ y, P (σ y) = Q y) (hσQ : ∀ y, Q (σ y) = P y)
     (τ : ℝ) : bhattacharyyaCoeff P Q ≤ chernoffCoeff P Q τ := by
+  have hQ : ∀ y, 0 ≤ Q y := fun y => hσP y ▸ hP (σ y)
   have key : 2 * bhattacharyyaCoeff P Q ≤ chernoffCoeff P Q τ + chernoffCoeff P Q (1 - τ) := by
     unfold bhattacharyyaCoeff chernoffCoeff
     rw [Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -166,7 +167,7 @@ with `P (σ y) = Q y` and `Q (σ y) = P y` for every `y`,
 
 Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
 arXiv:1602.03828, Section 2.4, equation (3), and Theorem 5, equation (16). -/
-theorem chernoffInformation_eq_of_swap {P Q : S → ℝ} (hP : ∀ y, 0 ≤ P y) (hQ : ∀ y, 0 ≤ Q y)
+theorem chernoffInformation_eq_of_swap {P Q : S → ℝ} (hP : ∀ y, 0 ≤ P y)
     (σ : S ≃ S) (hσP : ∀ y, P (σ y) = Q y) (hσQ : ∀ y, Q (σ y) = P y)
     (hB : 0 < bhattacharyyaCoeff P Q) :
     chernoffInformation P Q = -Real.log (bhattacharyyaCoeff P Q) := by
@@ -175,7 +176,7 @@ theorem chernoffInformation_eq_of_swap {P Q : S → ℝ} (hP : ∀ y, 0 ≤ P y)
   have : Nonempty (Set.Icc (0 : ℝ) 1) := ⟨⟨0, le_refl 0, zero_le_one⟩⟩
   have hlow : ∀ τ : Set.Icc (0 : ℝ) 1,
       Real.log (bhattacharyyaCoeff P Q) ≤ Real.log (chernoffCoeff P Q τ) := fun τ =>
-    Real.log_le_log hB (bhattacharyyaCoeff_le_chernoffCoeff_of_swap hP hQ σ hσP hσQ τ)
+    Real.log_le_log hB (bhattacharyyaCoeff_le_chernoffCoeff_of_swap hP σ hσP hσQ τ)
   have hbdd : BddBelow (Set.range fun τ : Set.Icc (0 : ℝ) 1 =>
       Real.log (chernoffCoeff P Q τ)) := ⟨_, by rintro _ ⟨τ, rfl⟩; exact hlow τ⟩
   apply le_antisymm
@@ -193,10 +194,10 @@ with `P (σ y) = Q y` and `Q (σ y) = P y` for every `y`,
 Source: Chen, Kamath, Suh and Tse, "Community Recovery in Graphs with Locality", ICML 2016;
 arXiv:1602.03828, Section 2.4, equation (3). -/
 theorem exp_neg_chernoffInformation_eq_of_swap {P Q : S → ℝ} (hP : ∀ y, 0 ≤ P y)
-    (hQ : ∀ y, 0 ≤ Q y) (σ : S ≃ S) (hσP : ∀ y, P (σ y) = Q y) (hσQ : ∀ y, Q (σ y) = P y)
+    (σ : S ≃ S) (hσP : ∀ y, P (σ y) = Q y) (hσQ : ∀ y, Q (σ y) = P y)
     (hB : 0 < bhattacharyyaCoeff P Q) :
     Real.exp (-chernoffInformation P Q) = bhattacharyyaCoeff P Q := by
-  rw [chernoffInformation_eq_of_swap hP hQ σ hσP hσQ hB, neg_neg, Real.exp_log hB]
+  rw [chernoffInformation_eq_of_swap hP σ hσP hσQ hB, neg_neg, Real.exp_log hB]
 
 /-- **Bhattacharyya coefficient of a Bernoulli pair.** For every real `θ`, the Bhattacharyya
 coefficient of `bernoulliMass θ` and `bernoulliMass (1 - θ)` is `2 √(θ (1 - θ))`.
@@ -253,9 +254,7 @@ theorem chernoffInformation_bernoulliMass {θ : ℝ} (h0 : 0 < θ) (h1 : θ < 1)
     exact mul_pos two_pos (Real.sqrt_pos.mpr (mul_pos h0 (by linarith)))
   have hP : ∀ b, 0 ≤ bernoulliMass θ b := fun b => by
     cases b <;> simp only [bernoulliMass, ↓reduceIte, Bool.false_eq_true] <;> linarith
-  have hQ : ∀ b, 0 ≤ bernoulliMass (1 - θ) b := fun b => by
-    cases b <;> simp only [bernoulliMass, ↓reduceIte, Bool.false_eq_true] <;> linarith
-  rw [chernoffInformation_eq_of_swap hP hQ
+  rw [chernoffInformation_eq_of_swap hP
       ⟨fun b => !b, fun b => !b, Bool.not_not, Bool.not_not⟩
       (fun b => by cases b <;> simp [bernoulliMass])
       (fun b => by cases b <;> simp [bernoulliMass]) hB,

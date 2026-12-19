@@ -69,7 +69,7 @@ theorem hasLaw_fStatistic {m k r : Type*} [Fintype m] [DecidableEq m] [Fintype k
   have hU := hasLaw_linearHypothesis_numerator hX hC hr β hβ hσ hε
   have hV := hasLaw_rss_div_sq hX hkm β σ hσ hε
   have hI := indepFun_linearHypothesis_numerator_rss_div_sq hX C c β hσ hε
-  have hmap := @map_div_chiSquare_eq_snedecorF _ _ _ hprob _ _ hr hnp _ _ hU hV hI
+  have hmap := @map_div_chiSquare_eq_snedecorF _ _ _ _ _ hr hnp _ _ hU hV hI
   have halg : ∀ a b : ℝ, (a / (Fintype.card r : ℝ)) /
         (b / ((Fintype.card m - Fintype.card k : ℕ) : ℝ))
       = (a / σ ^ 2 / (Fintype.card r : ℝ)) /

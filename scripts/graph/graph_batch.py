@@ -166,6 +166,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -1382,11 +1383,40 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
 
 def default_title(head: str, module: str) -> str:
     """The topic title of a module a `Place:` line names without one: its docstring's `# ` heading, as a page title,
-    else its name, as generate_wiki titles a module's page, or, for a name that says nothing (GENERIC), its folder's."""
-    text = (blob(head, wiki.module_file(module).as_posix()) or b"").decode("utf-8", "replace")
+    else its name, as generate_wiki titles a module's page, or, for a name that says nothing (GENERIC), its folder's.
+    The module's file is read where *head* has it (library_folders): at the top in a commit from before the libraries
+    moved under library/, as a batch made then and verified after the move needs."""
+    library, *rest = module.split("/")
+    place = library_folders(head).get(library) or wiki.source_folder(library)
+    text = (blob(head, Path(place, *rest).with_suffix(".lean").as_posix()) or b"").decode("utf-8", "replace")
     *folder, name = module.split("/")
     return (wiki.page_title(wiki.module_heading(text))
             or wiki.topic_title(folder[-1] if name in GENERIC and len(folder) > 1 else name))
+
+
+# The libraries' folders library_folders read, by repository and commit: only for a commit named by its full id.
+_LIBRARY_FOLDERS: dict[tuple[str, str], dict[str, str]] = {}
+
+
+def library_folders(commit: str) -> dict[str, str]:
+    """Each library's folder at *commit*, by its name, as that commit's lakefile.toml gives it: its srcDir followed by
+    its name (library/<library>, or library/tests/<library> for a test library), or its name alone at the top in a
+    commit from before that layout, which has no srcDir. Empty for a commit whose lakefile.toml cannot be read."""
+    key = (str(wiki.ROOT), commit)
+    if key in _LIBRARY_FOLDERS:
+        return _LIBRARY_FOLDERS[key]
+    try:
+        lakefile = tomllib.loads((blob(commit, "lakefile.toml") or b"").decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+        lakefile = {}
+    libraries = lakefile.get("lean_lib", [])
+    found = {library["name"]: Path(library.get("srcDir", "."), library["name"]).as_posix()
+             for library in (libraries if isinstance(libraries, list) else [])
+             if isinstance(library, dict) and isinstance(library.get("name"), str)
+             and isinstance(library.get("srcDir", "."), str)}
+    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+        _LIBRARY_FOLDERS[key] = found
+    return found
 
 
 def fields_of(taxonomy: dict) -> set[str]:
