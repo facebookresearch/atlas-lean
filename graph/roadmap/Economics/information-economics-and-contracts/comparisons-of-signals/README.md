@@ -11,3 +11,4 @@ An experiment describes what a source of information reveals about the state; a 
 - [Join of two signals](join.md)
 - [Trivial signal](trivial.md)
 - [Strengthening of a relation on signals](strengthening.md)
+- [Comparison of experiments and value of information](experiments-and-value-of-information/README.md)
