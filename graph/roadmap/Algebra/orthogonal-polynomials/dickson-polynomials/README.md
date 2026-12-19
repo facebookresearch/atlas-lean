@@ -29,6 +29,9 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [Trace formula for the monic Chebyshev polynomials](../kassel-reutenauer-polynomials/chebyshev-c-eq-trace-pow.md)
 - [Coefficients of the Chebyshev polynomials of the second kind](../chebyshev-polynomials-of-the-second-kind/chebyshev-u-coeff-eq-binomial-sum.md)
 - [Ritt’s power and Chebyshev forms for coprime composition degrees](https://github.com/facebookresearch/atlas-lean/blob/357824f40639979666a10d1c360277dbd556c76d/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/second-theorem.md)
+- [A finite field as two inverse-pair images](finite-field-inverse-pair-images.md)
+- [The power map on roots of unity in finite characteristic](power-map-on-roots-of-unity.md)
+- [The Dickson image of an inverse-pair set](dickson-image-of-inverse-pair-set.md)
 
 ## Sources
 
