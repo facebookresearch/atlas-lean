@@ -13,15 +13,15 @@ The integral measures the given traversal, not a fixed period. The shortest-path
 - [Geodesic segment](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Curvature of a space curve](../../differential-geometry/curves-and-surfaces/plane-and-space-curves/f-ry-milnor-theorem/curvature.md)
 - [Bending along arcs and across joints](../../differential-geometry/curves-and-surfaces/plane-and-space-curves/total-bending/joints.md)
+- [Squared distance along a convex surface geodesic](squared-distance-along-a-convex-surface-geodesic.md)
+- [Angle with the outward support normal](angle-with-the-outward-support-normal.md)
+- [Length bound by projection from the unit sphere](length-bound-by-projection-from-the-unit-sphere.md)
 
 ## Proof depends on
 
 - [Geodesics of a given speed on a set of times](../../metric-geometry/geodesics-in-metric-spaces/local-and-closed-geodesics/is-geodesic-on-with-speed.md)
 - [Testing acceleration in the tangent plane](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/embedded-surface-geodesics/tangent-acceleration.md)
 - [Stationary energy and shortest subarcs](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/embedded-surface-geodesics/energy-and-short-arcs.md)
-- [Squared distance along a convex surface geodesic](squared-distance-along-a-convex-surface-geodesic.md)
-- [Angle with the outward support normal](angle-with-the-outward-support-normal.md)
-- [Length bound by projection from the unit sphere](length-bound-by-projection-from-the-unit-sphere.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Expansion
