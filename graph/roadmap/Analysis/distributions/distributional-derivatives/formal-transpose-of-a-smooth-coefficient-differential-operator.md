@@ -1,25 +1,21 @@
 # Formal transpose of a differential operator with smooth coefficients
 
-Let $U\subseteq\mathbb R^n$ be open and let $m$ be a nonnegative integer. In coordinates, write a linear differential operator on $U$ as
+Let $U\subseteq\mathbb R^n$ be open and let $m$ be a nonnegative integer. In coordinates, write a linear differential operator on smooth functions on $U$ as
 
 $$
 L f=\sum_{|\alpha|\le m}a_\alpha\,\partial^\alpha f,
 \qquad a_\alpha\in C^\infty(U;\mathbb C).
 $$
 
-Here $\alpha$ is an $n$-tuple of nonnegative integers, $|\alpha|$ is their sum, and $\partial^\alpha$ is the corresponding mixed partial derivative. With the bilinear pairing of functions against tests, the formal transpose sends $\varphi\in C_c^\infty(U;\mathbb C)$ to
+Here $\alpha$ is an $n$-tuple of nonnegative integers, $|\alpha|$ is their sum, and $\partial^\alpha$ is the corresponding mixed partial derivative. Test functions are understood as smooth functions on $\mathbb R^n$ with compact support contained in $U$. With the bilinear pairing of functions against tests, the formal transpose is the map $L^\top:C_c^\infty(U;\mathbb C)\to C_c^\infty(U;\mathbb C)$ defined on $U$ by
 
 $$
 L^\top\varphi=\sum_{|\alpha|\le m}(-1)^{|\alpha|}\partial^\alpha(a_\alpha\varphi).
 $$
 
-The derivatives act on the coefficient as well as the test function; no coefficient is conjugated.
+## Remarks
 
-## Depends on
-
-- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the smoothness and compact-support conditions on the real and imaginary parts of a complex test function.
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Mixed Partial](../spaces-of-test-functions/mixed-partial.md)
+The source's claims beyond the statement above. The source defines the transpose of a sequentially continuous linear operator $C_c^\infty(V)\to\mathcal D'(U)$ through the bilinear pairing of distributions with test functions (Dyatlov, 2026, Definition 7.12, p. 84). It contrasts the transpose with the adjoint for the sesquilinear pairing (Dyatlov, 2026, Remark 7.13, p. 84). It states that the transpose of a differential operator of order $m$ on $U$ is again a differential operator of order $m$, given by the same formula on all distributions on $U$ (Dyatlov, 2026, (9.3), p. 97).
 
 ## Sources
 
