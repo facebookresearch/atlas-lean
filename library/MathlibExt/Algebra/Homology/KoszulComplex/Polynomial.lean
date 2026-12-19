@@ -63,7 +63,9 @@ local notation "x" => finsuppFunctional P (MvPolynomial.X : I → P)
 P = MvPolynomial I R and V = I →₀ P, with functional x(e_i) = X_i.
 If z ∈ ⋀_P^(k+1) V satisfies ∂_k(z) = 0, then there is
 w ∈ ⋀_P^(k+2) V with ∂_(k+1)(w) = z, for every k ≥ 0.
-The variable family I need not be finite. -/
+The variable family I need not be finite. This is
+`finsupp_exact_cycles_of_finite_isWeaklyRegular` for the variable family;
+`MvPolynomial.isWeaklyRegular_X_of_injective` supplies regularity. -/
 theorem polynomialVariables_exact_cycles
     (k : ℕ) (z : ⋀[MvPolynomial I R]^(k + 1) (I →₀ MvPolynomial I R))
     (hz : differential (MvPolynomial I R) (I →₀ MvPolynomial I R)
@@ -85,7 +87,8 @@ abbrev polynomialComplex : ChainComplex (ModuleCat.{max u v} P) ℕ :=
 /-- For a commutative ring R, arbitrary I and n ≥ 0, the
 degree-n term ⋀_P^n(I →₀ P) of the variable Koszul complex is
 a projective object of ModuleCat^max(u,v)(P), where
-P = MvPolynomial I R. -/
+P = MvPolynomial I R. This specializes
+`finsuppComplex_projective` to the variable family. -/
 theorem polynomialComplex_projective (n : ℕ) :
     CategoryTheory.Projective ((polynomialComplex (I := I) R).X n) :=
   finsuppComplex_projective P MvPolynomial.X n
@@ -93,13 +96,16 @@ theorem polynomialComplex_projective (n : ℕ) :
 /-- For a commutative ring R, arbitrary I and n ≥ 0, the
 P-module in degree n of the variable Koszul complex is free,
 with P = MvPolynomial I R. The exterior power of the free
-variable module I →₀ P is taken in all degrees. -/
+variable module I →₀ P is taken in all degrees. This specializes
+`finsuppComplex_free` to the variable family. -/
 theorem polynomialComplex_free (n : ℕ) : Module.Free P ((polynomialComplex (I := I) R).X n) :=
   finsuppComplex_free P MvPolynomial.X n
 
 /-- For a commutative ring R, arbitrary I and k ≥ 0, the
 Koszul complex of the variables X_i in P = MvPolynomial I R
-is exact at degree k+1. Thus its positive-degree homology vanishes. -/
+is exact at degree k+1. Thus its positive-degree homology vanishes.
+This is `finsuppComplex_exactAt_of_finite_isWeaklyRegular` for the variable
+family, using `MvPolynomial.isWeaklyRegular_X_of_injective`. -/
 theorem polynomialComplex_exactAt (k : ℕ) :
     (polynomialComplex (I := I) R).ExactAt (k + 1) :=
   finsuppComplex_exactAt_of_finite_isWeaklyRegular P MvPolynomial.X
@@ -108,7 +114,9 @@ theorem polynomialComplex_exactAt (k : ℕ) :
 /-- For a commutative ring R and arbitrary I, let
 P = MvPolynomial I R, V = I →₀ P and x(e_i) = X_i.
 The Koszul augmentation to ULift^max(u,v)(P/(X_i)) concentrated
-in degree zero is a quasi-isomorphism of P-module complexes. -/
+in degree zero is a quasi-isomorphism of P-module complexes. This is
+`finsuppAugmentation_quasiIso_of_finite_isWeaklyRegular` for the variable
+family, using `MvPolynomial.isWeaklyRegular_X_of_injective`. -/
 theorem polynomialQuotientAugmentation_quasiIso : QuasiIso (augmentation P V x) :=
   finsuppAugmentation_quasiIso_of_finite_isWeaklyRegular P MvPolynomial.X
     (fun f hf => MvPolynomial.isWeaklyRegular_X_of_injective R f hf)

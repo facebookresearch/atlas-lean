@@ -32,8 +32,9 @@ same function as an R-linear map. Coefficientwise homogeneous projection
 The total-degree filtration in exterior degree n is zero for p < n;
 for p ≥ n it consists of families whose polynomial coefficients have
 degree at most p−n. A cycle of coefficient degree d+1 in positive
-exterior degree has a boundary of coefficient degree d. The variable
-type I is arbitrary, and the worlds of R and I are independent.
+exterior degree is the image under the differential of a chain with
+homogeneous coefficients of degree d. The variable type I is arbitrary,
+and the worlds of R and I are independent.
 -/
 
 @[expose] public section
