@@ -2,7 +2,7 @@
 
 ## Swap regret is at most `N` times internal regret
 
-- [Swap regret is at most $N$ times internal regret](swap-regret-le-card-mul-internal-regret.md)
+- [Swap regret is at most $N$ times internal regret](../../../../ComputerScience/machine-learning/online-learning-and-boosting/swap-and-internal-regret/swap-regret-at-most-n-times-internal.md)
 
 ## The factor `N - 1` is attained
 

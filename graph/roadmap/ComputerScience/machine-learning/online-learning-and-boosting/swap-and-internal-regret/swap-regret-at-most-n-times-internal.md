@@ -1,28 +1,18 @@
-# Swap regret is at most N times internal regret, and the factor is tight up to one
+# Swap regret is at most $N$ times internal regret
 
-For any finite action set $X$ with $N$ elements, any round weights $p_t \in \mathbb{R}^X$, any real losses $\ell_t \in \mathbb{R}^X$ and any horizon $T$,
+Let $K$ be a nonempty finite set of $N$ actions and $T$ a nonnegative integer. In each round $t < T$, let $p_t(i)$ and $\ell_t(i)$ be arbitrary real weights and losses for $i \in K$.
+
+For a map $\delta : K \to K$, its gain is the reduction in total weighted loss when each action $i$ is replaced by $\delta(i)$. Swap regret $R_{\mathrm{swap}}^T$ is the maximum gain over all such maps. Internal regret $R_{\mathrm{in}}^T$ is the maximum over maps that change at most one action, including the identity. Then
 
 $$
-R_{\mathrm{swap}}^T \le N \cdot R_{\mathrm{in}}^T .
+R_{\mathrm{swap}}^T \le N \cdot R_{\mathrm{in}}^T.
 $$
 
-Conversely, for every $N \ge 2$ there are distributions $p_t$ and binary losses over $T = N$ rounds on $N$ actions with internal regret exactly $1$ and swap regret exactly $N-1$ (uniform play against the constant loss vector $(0,1,\ldots,1)$).
+## Remarks
 
-## Proof sketch
-
-Swap regret against $\delta$ decomposes as $\sum_{a} \sum_t p_t(a)(\ell_t(a) - \ell_t(\delta(a)))$, a sum of $N$ terms each at most the internal regret of the switch $a \to \delta(a)$. For tightness, uniform play gives each action weight $1$ in total; switching any lossy action to the lossless one saves $1$, and swapping all $N-1$ of them saves $N-1$.
-
-## Depends on
-
-- [Internal regret](internal-regret.md)
-- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
-
-## Proof depends on
-
-- [Regret against modification rules](modification-rule-regret-and-internal-regret.md)
-- [Regret against all maps is swap regret](modification-regret-id-eq-swap-regret.md)
-- [Internal regret as the best single switch](internal-regret-eq-sup.md)
+For the uniform-play example, see [Swap regret can be $N - 1$ times internal regret](../../../../GameTheory/not-yet-classified/part-02/regret-swap-internal/internal-regret-eq-one-swap-regret-eq-of.md).
 
 ## Sources
 
-- Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4.
+- A. Blum and Y. Mansour, [From External to Internal Regret](https://www.jmlr.org/papers/volume8/blum07a/blum07a.pdf), *Journal of Machine Learning Research* 8 (2007), §2, pp. 1310–1311, for the comparison with probability distributions and losses in $[0,1]$, including the identity among the single switches.
+- A. Blum and Y. Mansour, [Learning, Regret Minimization, and Equilibria](https://www.cs.cmu.edu/~avrim/Papers/regret-chapter.pdf), *Algorithmic Game Theory*, Cambridge University Press, 2007, Chapter 4 (authors' copy), §4.2, pp. 7–8, and Exercise 4.1, p. 28, for the comparison problem. The bound for arbitrary real weights and losses is derived here.
