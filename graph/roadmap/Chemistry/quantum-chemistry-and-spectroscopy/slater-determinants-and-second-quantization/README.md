@@ -9,6 +9,7 @@ Slater determinants, the Slater–Condon rules, fermionic creation and annihilat
 - [Energy form of Slater determinants](energy-form-of-slater-determinants.md)
 - [Second-quantized electronic Hamiltonian](second-quantized-electronic-hamiltonian.md)
 - [Matrix elements of the second-quantized Hamiltonian](second-quantized-hamiltonian-matrix-elements.md)
+- [Kinetic energy of a Slater determinant](slater-determinant-kinetic-energy.md)
 
 ## Related topics
 
