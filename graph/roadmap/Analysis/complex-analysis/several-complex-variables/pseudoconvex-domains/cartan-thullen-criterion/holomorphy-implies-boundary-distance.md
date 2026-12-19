@@ -19,7 +19,7 @@ Let $U\subsetneq\mathbb C^n$ be a domain of holomorphy: there are no nonempty op
 
 ## Expansion
 
-Attach the holomorphic continuation by the Taylor series on that common polydisc and agreement on the interior overlap (Theorem 2.6.2, p. 100).
+Attach the transfer of the Cauchy coefficient bounds of Proposition 1.2.2 (p. 22) from $K$ to the hull point, which makes the Taylor series converge on the whole common polydisc, and the resulting continuation that agrees with the function near the hull point (Theorem 2.6.3, proof of (i) ⇒ (ii), pp. 100–101).
 
 ## Related topics
 
