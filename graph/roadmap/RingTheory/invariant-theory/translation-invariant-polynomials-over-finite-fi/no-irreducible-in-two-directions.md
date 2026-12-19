@@ -20,11 +20,11 @@ Let $q=p^k$ with $p$ prime and $k\ge1$. Let $S\subseteq\mathbb F_q$ be an $\math
 - [Trace of an element of a commutative algebra](../../algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 - [Trace as a sum over the embeddings of a separable extension](../../algebras-and-differentials/norm-and-trace-of-algebras/trace-sum-of-embeddings.md)
 - [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
-- The necessary conditions for irreducibility after composition in Lemma 6.3.7, with exponent parameter one.
 
 ## Expansion
 
-Normalize a nonzero direction to $1$. For a second direction $a\notin\mathbb F_p$, apply the composition criterion to the polynomial in the two-direction formula. Separate odd characteristic from characteristic two. In the latter case classify the solutions of (6.4) and check the absolute trace obstruction for each one.
+- Missing proof input: state the necessary conditions from Reis, Lemma 6.3.7, p. 72, for irreducibility of a monic irreducible outer polynomial composed with $X^{p^2}-A X^p-BX$ for $A,B\in\mathbb F_q$, with exponent parameter one. Include the obstruction for odd $p$ and the absolute trace condition on the solutions of (6.4) for the quartic in characteristic two.
+- Normalize a nonzero direction to $1$ and take $a\notin\mathbb F_p$ in the normalized space. Match the two-direction formula to that criterion. In characteristic two, classify the solutions of (6.4) and check the trace obstruction for each one.
 
 ## Sources
 

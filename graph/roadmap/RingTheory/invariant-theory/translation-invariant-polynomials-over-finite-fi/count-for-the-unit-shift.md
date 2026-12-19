@@ -23,11 +23,12 @@ where $\mu$ is the arithmetic Möbius function and $d$ ranges over positive divi
 - [Möbius inversion formula for divisor sums](../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Trace of an element of a commutative algebra](../../algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 - [The Artin–Schreier map](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/additive-hilbert-s-theorem-90/artin-schreier-map.md)
-- The irreducibility test for Artin–Schreier substitution and the enumeration of monic irreducibles with a prescribed nonzero trace.
 
 ## Expansion
 
-Separate the degree obstruction from the enumeration in degrees $pm>2$. For the latter, count outer polynomials by the trace of the next-to-leading coefficient, keeping its sign distinct from the root trace. Account for the absolute trace fibres and the restriction on divisors in the inversion.
+- Missing proof input: state the Artin–Schreier substitution test for a monic irreducible $f\in\mathbb F_q[X]$ of degree $m$. Determine when $f(X^p-X)$ is irreducible using the trace of a root from $\mathbb F_{q^m}$ to $\mathbb F_p$. The composition form alone does not provide this test.
+- Missing proof input: for each $b\in\mathbb F_q$ with $b\ne 0$, count monic irreducibles of degree $m$ whose roots have trace $b$ from $\mathbb F_{q^m}$ to $\mathbb F_q$. Distinguish this root trace from the coefficient of $X^{m-1}$, which uses the opposite sign.
+- Separate the degree obstruction from the enumeration in degrees $pm>2$. Combine the two inputs by grouping $b$ according to its trace to $\mathbb F_p$, and account for the restriction on divisors in the inversion.
 
 ## Sources
 
