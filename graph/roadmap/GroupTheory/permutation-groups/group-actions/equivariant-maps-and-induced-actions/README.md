@@ -6,6 +6,6 @@ Equivariant maps, induced actions on functions and embeddings, the conjugation a
 - [Evaluation of a domain-translated function](evaluation-of-a-domain-translated-function/README.md)
 - [Induced scalar action on embeddings](induced-scalar-action-on-embeddings/README.md)
 - [Conjugation by units of a monoid](conjugation-by-units-of-a-monoid/README.md)
-- [Acting by iterates of a function](acting-by-iterates-of-a-function/README.md)
+- [An iteration scalar applies the corresponding iterate](an-iteration-scalar-applies-the-corresponding-it/README.md)
 - [The point period divides the element order](the-point-period-divides-the-element-order/README.md)
 - [Sets supporting an element under an action](sets-supporting-an-element-under-an-action/README.md)

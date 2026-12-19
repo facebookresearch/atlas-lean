@@ -11,7 +11,7 @@ Source: Mathlib, [`ConjAct.unitsMulDistribMulAction`](https://github.com/leanpro
 ## Statements
 
 - [The unit group acts by multiplicative conjugation](multiplicative-conjugation.md)
-- [Multiplicative conjugation action in a group with zero](conjugation-including-zero.md) — extends the action in the group-with-zero setting to the zero scalar as well as the units.
+- [Multiplicative conjugation action in a group with zero](conjugation-including-zero.md) — extends the action on the underlying set to the zero scalar, which sends $1$ to $0$ rather than preserving the identity.
 
 ## In Mathlib
 

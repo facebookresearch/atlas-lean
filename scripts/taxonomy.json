@@ -10871,7 +10871,7 @@
   "Mathlib/GroupTheory/GroupAction/FixedPoints": {"to": "GroupTheory/permutation-groups/group-actions", "title": "Fixed points of group actions"},
   "Mathlib/GroupTheory/GroupAction/FixingSubgroup": {"to": "GroupTheory/permutation-groups/group-actions", "title": "Pointwise stabilizers and their actions on complements"},
   "Mathlib/GroupTheory/GroupAction/Hom": {"to": "GroupTheory/permutation-groups/group-actions/equivariant-maps-and-induced-actions", "title": "Equivariant maps between scalar actions"},
-  "Mathlib/GroupTheory/GroupAction/IterateAct": {"to": "GroupTheory/permutation-groups/group-actions/equivariant-maps-and-induced-actions", "title": "Acting by iterates of a function"},
+  "Mathlib/GroupTheory/GroupAction/IterateAct": {"to": "GroupTheory/permutation-groups/group-actions/equivariant-maps-and-induced-actions", "title": "An iteration scalar applies the corresponding iterate"},
   "Mathlib/GroupTheory/GroupAction/Iwasawa": {"to": "GroupTheory/group-basics", "title": "Iwasawa's criterion for simplicity"},
   "Mathlib/GroupTheory/GroupAction/Jordan": {"to": "GroupTheory/permutation-groups/finite-permutation-groups", "title": "Jordan's short-cycle criteria"},
   "Mathlib/GroupTheory/GroupAction/MultiplePrimitivity": {"to": "GroupTheory/permutation-groups/group-actions", "title": "Multiply primitive actions"},

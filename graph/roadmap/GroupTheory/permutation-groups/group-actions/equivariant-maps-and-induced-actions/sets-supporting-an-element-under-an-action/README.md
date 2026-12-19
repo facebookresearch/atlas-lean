@@ -4,7 +4,7 @@ Let $M$ operate on sets $X$ and $Y$, let $S\subseteq X$ and take $y\in Y$. The s
 
 ## Idea
 
-Think of the points of the supporting set as marks that must not move. To disprove support, it suffices to find one scalar that leaves every mark alone but still moves the chosen element.
+Let $S_3$ permute $\{1,2,3\}$. Marking $1$ does not keep $2$ in place: the transposition $(2\,3)$ fixes $1$ but sends $2$ to $3$. Thus $\{1\}$ does not support $2$.
 
 Source: Mathlib, [`MulAction.Supports`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Support.lean#L36 "MulAction.Supports").
 
