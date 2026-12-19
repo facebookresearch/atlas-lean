@@ -207,4 +207,39 @@ example (T : HashTable params ℕ) : IsProbabilityMeasure T.P := inferInstance
 
 example : cyclicTable.P = Measure.dirac cyclic := rfl
 
+/-! ### Failure need not be a collision -/
+
+/-- Attempt probe `i` on step `i`, signalling failure on the second attempt only. -/
+noncomputable def stopSecond : FallibleHashTable params ℕ where
+  P := Measure.dirac cyclic
+  algorithm := counter ℕ 4
+  failed μ := Nat.beq μ 2
+
+private theorem first_success : stopSecond.SucceedsThrough (fun _ => cyclic) keys 1 := by
+  unfold FallibleHashTable.SucceedsThrough
+  decide
+
+-- The second slot would be free, but the signal aborts the run, including longer prefixes.
+example : (counter ℕ 4).PlacesInFreeSlots (fun _ => cyclic) keys := by
+  unfold InsertionAlgorithm.PlacesInFreeSlots
+  decide
+
+example : stopSecond.tableAfter? (fun _ => cyclic) keys 3 = none := by
+  apply stopSecond.tableAfter?_eq_none_of_failure (k := 2) _ (by decide)
+  unfold FallibleHashTable.SucceedsThrough
+  decide
+
+-- Without a signal, two proposals of slot zero still cause failure at the second key.
+example : ¬ cyclicTable.toFallible.SucceedsThrough (fun _ _ => 0) keys 2 := by
+  unfold FallibleHashTable.SucceedsThrough
+  decide
+
+-- A successful lookup in a prefix does not require the next insertion to succeed.
+example : (stopSecond.tableAfter? (fun _ => cyclic) keys 1).bind (fun t => t.slots.get
+    (cyclic (stopSecond.algorithm.probeComplexity (fun _ => cyclic) keys 0 - 1))) =
+      some (10, ()) :=
+  stopSecond.tableAfter?_get_probeComplexity first_success (0 : Fin 3) (by decide)
+
+example : cyclicTable.toFallible.FailureAtMost 0 := cyclicTable.toFallible_failureAtMost_zero
+
 end Cslib.Algorithms.Lean.OpenAddressing.WithoutReordering.Tests

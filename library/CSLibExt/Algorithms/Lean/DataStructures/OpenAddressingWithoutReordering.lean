@@ -36,7 +36,8 @@ slot, and its insertion time is the number of slot inspections `𝒜` makes whil
 * `InsertionAlgorithm.tableAfter` and `InsertionAlgorithm.slotOf`: the tables during the
   insertions and the slot that each key receives.
 * `InsertionAlgorithm.PlacesInFreeSlots`: every key goes into a slot that is empty at that moment.
-* `HashTable`: the pair `(P, 𝒜)`.
+* `HashTable`: the pair `(P, 𝒜)` with an almost-sure placement guarantee.
+* `FallibleHashTable`: insertion with a failure signal and a separate `FailureAtMost` bound.
 * `InsertionAlgorithm.probeComplexity` and `InsertionAlgorithm.insertionTime`.
 
 ## Main results
@@ -406,6 +407,23 @@ theorem placesInFreeSlots_iff_injective :
   · intro injective i j before same
     exact (Fin.ne_of_lt before) (injective same)
 
+private theorem get_slotOf_of_free_before (i : Fin m) {k : ℕ} (later : (i : ℕ) < k)
+    (free : ∀ j : Fin m, (j : ℕ) < k → (𝒜.tableAfter h x j).slots.get (𝒜.slotOf h x j) = none) :
+    (𝒜.tableAfter h x k).slots.get (𝒜.slotOf h x i) = some (x i, ()) := by
+  induction k, later using Nat.le_induction with
+  | base =>
+      rw [tableAfter_succ_of_lt 𝒜 h x i.isLt, get_set]
+      simp
+  | succ k later ih =>
+      have previous := ih fun j hj => free j (Nat.lt_succ_of_lt hj)
+      by_cases hk : k < m
+      · have empty := free ⟨k, hk⟩ (Nat.lt_succ_self k)
+        have different : 𝒜.slotOf h x ⟨k, hk⟩ ≠ 𝒜.slotOf h x i :=
+          ((𝒜.tableAfter_get_eq_none_iff h x k _).mp empty i later).symm
+        rw [tableAfter_succ_of_lt 𝒜 h x hk, get_set, ite_eq_right different]
+        exact previous
+      · simpa only [tableAfter, stateAfter_succ_of_le 𝒜 h x (Nat.not_lt.mp hk)] using previous
+
 /-- **A placed key stays in its slot.** If the insertion algorithm $\mathcal{A}$, with probe
 function $h$ and keys $x_1, \dots, x_m$, places every key into a slot that is empty at that moment,
 then for $i < m$ and every $k > i$ the slot into which it places $x_{i+1}$ holds $x_{i+1}$, paired
@@ -417,26 +435,12 @@ Kuszmaul, "Optimal Bounds for Open Addressing Without Reordering", FOCS (2024), 
 theorem tableAfter_get_slotOf (free : 𝒜.PlacesInFreeSlots h x) (i : Fin m) {k : ℕ}
     (later : (i : ℕ) < k) :
     (𝒜.tableAfter h x k).slots.get (𝒜.slotOf h x i) = some (x i, ()) := by
-  have injective := (𝒜.placesInFreeSlots_iff_injective h x).mp free
-  induction k, later using Nat.le_induction with
-  | base =>
-      rw [tableAfter_succ_of_lt 𝒜 h x i.isLt, get_set]
-      simp
-  | succ k later inductionHypothesis =>
-      by_cases hk : k < m
-      · have different : 𝒜.slotOf h x ⟨k, hk⟩ ≠ 𝒜.slotOf h x i := by
-          intro same
-          have equal := injective same
-          rw [Fin.ext_iff] at equal
-          change k = (i : ℕ) at equal
-          omega
-        rw [tableAfter_succ_of_lt 𝒜 h x hk, get_set]
-        simp only [different, ↓reduceIte]
-        exact inductionHypothesis
-      · have frozen : 𝒜.tableAfter h x (k + 1) = 𝒜.tableAfter h x k := by
-          simp only [tableAfter, stateAfter_succ_of_le 𝒜 h x (Nat.not_lt.mp hk)]
-        rw [frozen]
-        exact inductionHypothesis
+  exact 𝒜.get_slotOf_of_free_before h x i later fun j _ => free j
+
+private theorem probeComplexity_spec (i : Fin m) :
+    h (x i) (𝒜.probeComplexity h x i - 1) = 𝒜.slotOf h x i := by
+  rw [probeComplexity, Nat.add_sub_cancel]
+  exact Nat.find_spec (𝒜.exists_probe_eq_slotOf h x i)
 
 /-- **A key of probe complexity $j$ is found by its first $j$ probes.** Let $\mathcal{A}$ be an
 insertion algorithm for $n$ slots and keys of type $K$, $h$ a probe function and
@@ -453,10 +457,7 @@ here. -/
 theorem tableAfter_get_probeComplexity (free : 𝒜.PlacesInFreeSlots h x) (i : Fin m) {k : ℕ}
     (later : (i : ℕ) < k) :
     (𝒜.tableAfter h x k).slots.get (h (x i) (𝒜.probeComplexity h x i - 1)) = some (x i, ()) := by
-  have probe : h (x i) (𝒜.probeComplexity h x i - 1) = 𝒜.slotOf h x i := by
-    rw [probeComplexity, Nat.add_sub_cancel]
-    exact Nat.find_spec (𝒜.exists_probe_eq_slotOf h x i)
-  rw [probe]
+  rw [𝒜.probeComplexity_spec h x i]
   exact 𝒜.tableAfter_get_slotOf h x free i later
 
 /-- **$n - k$ slots are empty after $k$ insertions.** If the insertion algorithm $\mathcal{A}$, with
@@ -529,5 +530,104 @@ structure HashTable (p : Parameters) (K : Type) where
     ∀ᵐ h ∂(probeLaw K P), algorithm.PlacesInFreeSlots h x
 
 attribute [instance] HashTable.isProbabilityMeasure
+
+/-! ## Insertion with possible failure
+
+Use the same inspection programs, reserving some output memories for failure. For example, a
+program can return memory of type `Option M`, with `none` signalling failure and a dummy probe
+index in that case. Only the prefix before the first failure is committed. This lets us use
+`InsertionAlgorithm.insertionTime` for each attempted insertion (even the failing one), and
+`InsertionAlgorithm.probeComplexity` for each committed key, without assigning a query cost to
+an absent key. The total run of `InsertionAlgorithm` from the failed write onwards is ignored.
+-/
+
+/-- **Open addressing without reordering, allowing failure.** For parameters $(n, \delta)$ and
+keys of type $K$, a probability law $P$ on infinite probe sequences and an online insertion
+algorithm equipped with a failure signal on its output memory. A reported failure or an occupied
+proposed slot ends insertion without committing that write. The success guarantee for distinct
+keys fixed before the independent draws from $P$ is separate (`FailureAtMost`).
+
+Source: ATLAS's open-addressing model cites [M. Farach-Colton, A. Krapivin and W. Kuszmaul,
+*Optimal Bounds for Open Addressing Without Reordering*
+(§3, p. 12)][farachColton2024openAddressing] (not read; unverified). -/
+structure FallibleHashTable (p : Parameters) (K : Type) where
+  /-- Common distribution of the independent probe sequences. -/
+  P : Measure (ℕ → Fin p.n)
+  /-- The probe law for one key has mass one. -/
+  [isProbabilityMeasure : IsProbabilityMeasure P]
+  /-- The inspection program, including its memory and initial state. -/
+  algorithm : InsertionAlgorithm K p.n
+  /-- Read the failure signal from the memory returned by an attempted insertion. -/
+  failed : algorithm.Memory → Bool
+
+attribute [instance] FallibleHashTable.isProbabilityMeasure
+
+namespace FallibleHashTable
+
+open scoped ENNReal
+
+variable {p : Parameters} {K : Type} (T : FallibleHashTable p K)
+
+/-- **Successful prefix.** Each of the first $\min(k,m)$ attempts returns without signalling
+failure and selects a slot vacant just before the attempt, where $m = n - \delta n$. -/
+def SucceedsThrough (h : K → ℕ → Fin p.n) (x : Fin p.numKeys → K) (k : ℕ) : Prop :=
+  ∀ i : Fin p.numKeys, (i : ℕ) < k →
+    T.failed (T.algorithm.memoryAfter h x (i.val + 1)) = false ∧
+    (T.algorithm.tableAfter h x i).slots.get (T.algorithm.slotOf h x i) = none
+
+open Classical in
+/-- The table after $\min(k,m)$ insertions, or `none` if any of them failed. In particular,
+the write proposed by a failing attempt is never visible. -/
+noncomputable def tableAfter? (h : K → ℕ → Fin p.n) (x : Fin p.numKeys → K) (k : ℕ) :
+    Option (OpenAddressing K Unit p.n h) :=
+  if T.SucceedsThrough h x k then some (T.algorithm.tableAfter h x k) else none
+
+/-- A failed prefix precludes a table at every later step, even if the failure signal clears. -/
+theorem tableAfter?_eq_none_of_failure {h : K → ℕ → Fin p.n} {x : Fin p.numKeys → K} {k l : ℕ}
+    (failure : ¬ T.SucceedsThrough h x k) (later : k ≤ l) : T.tableAfter? h x l = none := by
+  have failed : ¬ T.SucceedsThrough h x l := fun success =>
+    failure fun i hi => success i (lt_of_lt_of_le hi later)
+  simp [tableAfter?, failed]
+
+/-- **Lookup before failure.** After a successful prefix of length $\min(k,m)$, each key in
+that prefix is still in the slot named by its probe of index equal to its one-based probe
+complexity. No condition is imposed on subsequent insertions. -/
+theorem tableAfter?_get_probeComplexity {h : K → ℕ → Fin p.n} {x : Fin p.numKeys → K} {k : ℕ}
+    (success : T.SucceedsThrough h x k) (i : Fin p.numKeys) (later : (i : ℕ) < k) :
+    (T.tableAfter? h x k).bind (fun t => t.slots.get
+      (h (x i) (T.algorithm.probeComplexity h x i - 1))) = some (x i, ()) := by
+  rw [tableAfter?, ite_eq_left success, T.algorithm.probeComplexity_spec h x i]
+  exact T.algorithm.get_slotOf_of_free_before h x i later fun j hj => (success j hj).2
+
+/-- **Failure bound.** For every fixed list of $m = n - \delta n$ distinct keys, the outer
+measure of runs that fail to place all $m$ keys under the independent probe law is at most
+$\varepsilon$. This is a probability bound when the failure event is measurable; no
+measurability of arbitrary inspection programs is assumed. -/
+def FailureAtMost (ε : ℝ≥0∞) : Prop :=
+  ∀ x : Fin p.numKeys → K, Function.Injective x →
+    probeLaw K T.P {h | ¬ T.SucceedsThrough h x p.numKeys} ≤ ε
+
+/-- A zero failure bound means that for each fixed list of distinct keys, almost surely all
+insertions succeed. -/
+theorem failureAtMost_zero_iff : T.FailureAtMost 0 ↔
+    ∀ x : Fin p.numKeys → K, Function.Injective x →
+      ∀ᵐ h ∂(probeLaw K T.P), T.SucceedsThrough h x p.numKeys := by
+  simp only [FailureAtMost, ae_iff, nonpos_iff_eq_zero]
+
+end FallibleHashTable
+
+/-- View an almost-sure table as a fallible one with no explicit failure signal. -/
+def HashTable.toFallible {p : Parameters} {K : Type} (T : HashTable p K) :
+    FallibleHashTable p K where
+  P := T.P
+  algorithm := T.algorithm
+  failed _ := false
+
+/-- An almost-sure table with no explicit failure signal has zero failure bound. -/
+theorem HashTable.toFallible_failureAtMost_zero {p : Parameters} {K : Type} (T : HashTable p K) :
+    T.toFallible.FailureAtMost 0 := by
+  rw [FallibleHashTable.failureAtMost_zero_iff]
+  intro x hx
+  exact (T.placesInFreeSlots x hx).mono fun _ free i _ => ⟨rfl, free i⟩
 
 end Cslib.Algorithms.Lean.OpenAddressing.WithoutReordering
