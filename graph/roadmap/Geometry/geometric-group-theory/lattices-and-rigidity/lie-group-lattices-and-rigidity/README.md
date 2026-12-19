@@ -20,3 +20,5 @@ The pages introduce lattices, covolumes and arithmeticity and discuss density, s
 - [Arithmetic lattice](arithmetic-lattice.md)
 - [Margulis arithmeticity theorem](margulis-arithmeticity-theorem.md)
 - [Margulis normal subgroup theorem](margulis-normal-subgroup-theorem.md)
+- [Ambient dimension of cocompact real-hyperbolic lattices](ambient-dimension-of-cocompact-real-hyperbolic-lattices.md)
+- [Equivariant quasi-isometry for cocompact lattices in hyperbolic 3-space](equivariant-quasi-isometry-for-cocompact-hyperbolic-3-lattices.md)
