@@ -149,9 +149,11 @@ def quotientHomology (p : Part) (n : ℕ) :
 
 /-- **Integral homology of every subcomplex and quotient of the two-disk circle complex.**
 
-Attach two disks to a circle by maps of degrees two and three. For each subcomplex $A$
-of this cell structure, the following list gives all nonzero integral singular homology
-groups of $A$ and $X/A$, respectively. The empty subcomplex has no homology. Every
+Attach two disks to a circle by maps of degrees two and three. Give $X$ the cell structure
+with one vertex, one edge and the two disks. For each subcomplex $A$, the following list
+gives all nonzero integral singular homology groups of $A$ and $X/A$, respectively. Here
+$X/A$ identifies all points of $A$ with one another; for $A=\varnothing$ nothing is
+identified, so $X/\varnothing=X$. The empty subcomplex has no homology. Every
 nonempty subcomplex and every quotient have $H_0=\mathbb Z$. The positive-degree groups are:
 
 * Empty or vertex: none for $A$; $H_2=\mathbb Z$ for $X/A$.

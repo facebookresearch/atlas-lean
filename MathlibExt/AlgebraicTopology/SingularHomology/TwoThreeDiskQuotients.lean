@@ -114,7 +114,9 @@ private lemma opposite (j : t.complement.Slot) : ¬ t.keep j.val = true := by
 In the circle complex with a degree-two disk and a degree-three disk, take the subspace
 consisting of the full circle and either, neither or both attached disks. Its point-collapse
 quotient is homeomorphic to the space formed by attaching each remaining closed disk
-to a single point by the constant boundary map.
+to a single point by the constant boundary map, by the homeomorphism induced by the map
+that sends the circle and the selected disks to the point and each point of a remaining disk
+to the same point of its copy attached at the point.
 
 Source: Derived here for the calculation posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

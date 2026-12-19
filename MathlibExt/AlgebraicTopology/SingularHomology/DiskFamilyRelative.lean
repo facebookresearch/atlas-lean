@@ -115,9 +115,10 @@ private lemma nat_iso (n : ℕ) (R : AddCommGrpCat.{0}) :
 /-- **Relative homology separates the disks attached to a space.**
 
 Attach a family of closed two-dimensional disks to a space $Y$ by arbitrary continuous
-loops. For every abelian coefficient group and every nonnegative degree, the singular
-homology of the resulting space relative to $Y$ is isomorphic to the direct sum of the
-relative homology groups of the individual disks modulo their boundaries.
+loops. For every abelian coefficient group $G$ and every degree $n\ge0$, the singular
+homology of the resulting space $X$ relative to $Y$ is identified with the direct sum over the
+disks of $H_n(D^2,S^1;G)$ by the isomorphism whose restriction to the summand of disk $j$ is
+the map induced by the characteristic map $(D^2,S^1)\to(X,Y)$ of disk $j$.
 
 Source: Derived here for the calculation posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
