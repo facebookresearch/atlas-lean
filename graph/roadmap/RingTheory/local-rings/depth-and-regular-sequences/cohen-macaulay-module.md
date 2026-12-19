@@ -10,16 +10,14 @@ gives the zero module depth $\infty$. A Noetherian local ring is a
 [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md) when it is Cohen–Macaulay as a module
 over itself.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings.
-
 ## Depends on
 
 - [Depth of a module over a local ring](local-depth.md)
 - [Support of a module](../../modules/module-support.md)
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
 
 ## Remarks
 
