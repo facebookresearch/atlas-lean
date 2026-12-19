@@ -7,7 +7,12 @@ By contrast, for warded sets of TGDs ($\mathsf{WARD}$), conjunctive query answer
 - [Unbounded rectangle tiling systems](unbounded-rectangle-tiling-system.md)
 - [The unbounded rectangle tiling problem is undecidable](unbounded-rectangle-tiling-is-undecidable.md)
 - [The oblivious chase is a universal model and computes certain answers of conjunctive queries](oblivious-chase-computes-certain-answers-of-cqs.md)
-- [Unbounded rectangle tiling reduces to query answering under piece-wise linear TGDs](unbounded-rectangle-tiling-reduces-to-pwl-cqans.md)
+- [Database of a tiling system](tiling-system-database.md)
+- [Polynomial-time construction of the tiling database](tiling-database-in-polynomial-time.md)
+- [Row and candidate tiling TGDs](row-and-candidate-tiling-tgds.md)
+- [The row and candidate tiling TGDs are piece-wise linear](tiling-tgds-are-piece-wise-linear.md)
+- [Boolean finish query for candidate tilings](tiling-finish-query.md)
+- [Unbounded rectangle tiling reduces to query answering under piece-wise linear TGDs](tiling-database-reduction-for-the-finish-query.md)
 - [Conjunctive query answering under piece-wise linear TGDs is undecidable](cqans-under-piece-wise-linear-tgds-is-undecidable.md)
 
 ## Sources
