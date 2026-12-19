@@ -7,7 +7,6 @@ Involutions on monoids, rings and algebras; self-adjoint, skew-adjoint, normal a
 - [Congruence quotients with star](congruence-quotients-with-star/README.md)
 - [Conjugation-negation](conjugation-negation/README.md)
 - [The star of a centralizer](the-star-of-a-centralizer/README.md)
-- [Ring involutions](ring-involutions/README.md)
 - [Star on simple tensors](star-on-simple-tensors/README.md)
 - [Star projections](star-projections/README.md)
 - [Star subalgebras](star-subalgebras/README.md)
