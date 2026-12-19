@@ -32,6 +32,9 @@ Theorem 4.1 of the same source concerns global stability for separable incidence
 - [SEIR disease-free global stability with separable concave incidence](seir-disease-free-global-stability-with-separable-concave-incidence.md)
 - [Hurwitz inequalities for the SEIRS endemic Jacobian](seirs-endemic-jacobian-hurwitz-inequalities.md)
 - [Characteristic polynomial at the SEIRS disease-free equilibrium](seirs-disease-free-jacobian-characteristic-polynomial.md)
+- [Incidence balance at a SIRS equilibrium](sirs-equilibrium-incidence-balance.md)
+- [An interior SIRS incidence slope equals the equilibrium chord slope](sirs-incidence-interior-chord-slope.md)
+- [Mean-value identity for the change in the SIRS incidence slope](sirs-incidence-slope-change-mean-value.md)
 
 ## Sources
 
