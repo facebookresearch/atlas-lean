@@ -21,4 +21,4 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Reflection of a triangular pulse on a fixed unit string](reflected-triangular-pulse-on-a-unit-string.md)
 - [Sine series for a unit string plucked at one third of its length](one-third-pluck-of-a-unit-string.md)
 - [Fixed-end string with linearly increasing initial velocity](fixed-end-string-with-linearly-increasing-initial-velocity.md)
-- [Weighted coefficient criterion for a classical string wave](weighted-coefficient-criterion-for-a-classical-string-wave.md)
+- [Classical fixed-end waves from summable modal data](classical-fixed-end-waves-from-summable-modal-data.md)
