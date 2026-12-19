@@ -10,13 +10,13 @@ Let $K$ be a field with $\operatorname{char}(K) \ne 2$, let $(V, Q)$ be a finite
 
 ## Depends on
 
-- [Even Odd eq parity Piece](../../../multilinear-algebra/graded-tensor-algebras/even-odd-eq-parity-piece.md)
-- [Grade Involution even Odd](../../../multilinear-algebra/graded-tensor-algebras/grade-involution-even-odd.md)
+- [Even Odd eq parity Piece](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/even-odd-eq-parity-piece.md)
+- [Grade Involution even Odd](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md)
 
 ## Proof depends on
 
-- [Even Odd eq parity Piece](../../../multilinear-algebra/graded-tensor-algebras/even-odd-eq-parity-piece.md)
-- [Grade Involution even Odd](../../../multilinear-algebra/graded-tensor-algebras/grade-involution-even-odd.md)
+- [Even Odd eq parity Piece](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/even-odd-eq-parity-piece.md)
+- [Grade Involution even Odd](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md)
 
 ## Sources
 
