@@ -36,7 +36,7 @@ $$
 
 ## Proof depends on
 
-- [Cosine-series solution of the insulated heat problem](cosine-series-solution.md)
+- [Cosine-series solution of the insulated heat problem](heat-flow-from-the-cosine-series-of-the-data.md)
 - [The zeroth sealed-end mode is the constant 1](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode-zero-mode.md)
 - [Decaying exponential tends to zero](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md)
 - [Squeeze theorem for limits in an order topology](../../../../sequences-and-series/limits-of-real-sequences/squeeze.md)
