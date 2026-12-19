@@ -1,7 +1,5 @@
 # Commutative action lattices
 
-An action lattice is a lattice-ordered monoid with least element, two residuals and a Kleene star; it is commutative when its product is.
-
 An *action lattice* is a structure $(\mathcal{A}; \preceq, \cdot, \mathbf{0}, \mathbf{1}, \multimap, /, \vee, \wedge, {}^*)$ such that:
 
 1. $\preceq$ is a partial order on $\mathcal{A}$;
@@ -18,17 +16,7 @@ An *action lattice* is a structure $(\mathcal{A}; \preceq, \cdot, \mathbf{0}, \m
 
 The action lattice is *commutative* when $a \cdot b = b \cdot a$ for all $a, b \in \mathcal{A}$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
-
-The source writes the second residual $c / b$ as a mirrored $\multimap$.
 
 The source's claims beyond the statement above. The source takes commutativity from Pratt's notion of a commutative action algebra, an action algebra whose product satisfies $ab = ba$ (Section 1, pp. 2–3, citing V. Pratt, *Action logic and pure induction*, JELIA 1990, LNAI 478, 1991), and it writes $\mathbf{CommACT}$ and $\mathbf{CommACT}_\omega$ for the commutative counterparts of $\mathbf{ACT}$ and $\mathbf{ACT}_\omega$ (p. 3).
 
