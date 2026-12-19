@@ -12,3 +12,4 @@ Two different questions about a rotated profile have answers in its radius funct
 - [Geodesic parallels, helices and returning paths](distinguished-paths.md)
 - [Gaussian curvature of the tractrix patch](tractrix-patch-curvature.md)
 - [Angular diffeomorphism for the ring torus](ring-torus-parametrization.md)
+- [Tangent-plane side of the focal points on an elliptic parallel](elliptic-parallel-focal-side.md)
