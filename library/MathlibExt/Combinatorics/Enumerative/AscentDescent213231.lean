@@ -18,6 +18,10 @@ import Mathlib.Tactic.Ring
 
 The first value of a nonempty avoider is either the minimum or the maximum. For lengths at
 least two these two prefixes add one ascent or one descent, respectively, to the standardized tail.
+The avoiders are described entrywise by `Avoids213And231`; `avoids213And231_decomposeFin'Symm`
+and `sum_avoids213And231_eq_sum_add` describe them by their first entry, and
+`permAscents_decomposeFin'Symm` and `permDescents_decomposeFin'Symm` count the ascents and descents
+after a value is put in front of any permutation.
 
 ## References
 
@@ -40,19 +44,27 @@ namespace MetaMathlibExt
 
 open MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
 
-namespace ascDesGF_213_231
-
-open Equiv.Perm
-
-private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
-
--- Neither order of the two later entries can put the first value strictly between them.
-private def Avoids {n : ℕ} (σ : Perm n) : Prop :=
+/-- **Entrywise avoidance of $213$ and $231$.** A permutation $\sigma$ of $\{0, 1, \dots, n-1\}$
+satisfies this property when there are no positions $i < j < k$ with $\sigma(i)$ strictly between
+$\sigma(j)$ and $\sigma(k)$. By `avoids213And231_iff`, this says that $\sigma$ contains neither
+$213$ nor $231$ as a classical pattern. -/
+@[expose] public def Avoids213And231 {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
   ∀ i j k, i < j → j < k →
     ¬ ((σ j < σ i ∧ σ i < σ k) ∨ (σ k < σ i ∧ σ i < σ j))
 
-private theorem avoids_iff {n : ℕ} (σ : Perm n) :
-    Avoids σ ↔ ¬ HasPattern σ (pattern3 ![1, 0, 2]) ∧ ¬ HasPattern σ (pattern3 ![1, 2, 0]) := by
+/-- Entrywise avoidance of $213$ and $231$ is decidable. -/
+public instance {n : ℕ} : DecidablePred (Avoids213And231 (n := n)) := fun σ => by
+  unfold Avoids213And231
+  infer_instance
+
+-- Keep the default bijectivity proofs for the patterns inline in the statement.
+set_option backward.proofsInPublic true in
+/-- **Entrywise avoidance of $213$ and $231$ is pattern avoidance.** A permutation $\sigma$ of
+$\{0, 1, \dots, n-1\}$ has no positions $i < j < k$ with $\sigma(i)$ strictly between $\sigma(j)$
+and $\sigma(k)$ if and only if $\sigma$ contains neither $213$ nor $231$ as a classical pattern. -/
+public theorem avoids213And231_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
+    Avoids213And231 σ ↔
+      ¬ HasPattern σ (pattern3 ![1, 0, 2]) ∧ ¬ HasPattern σ (pattern3 ![1, 2, 0]) := by
   constructor
   · intro h
     constructor
@@ -79,8 +91,12 @@ private theorem avoids_iff {n : ℕ} (σ : Perm n) :
       fin_cases a <;> fin_cases b <;>
         simp [pattern3, hki, hij', hki.trans hij', hki.not_gt, hij'.not_gt, (hki.trans hij').not_gt]
 
-private theorem first_extreme {n : ℕ} {σ : Perm (n + 1)} (h : Avoids σ) :
-    σ 0 = 0 ∨ σ 0 = Fin.last n := by
+/-- **First entry of a permutation avoiding $213$ and $231$.** If a permutation $\sigma$ of
+$\{0, 1, \dots, n\}$ has no positions $i < j < k$ with $\sigma(i)$ strictly between $\sigma(j)$
+and $\sigma(k)$, then its first entry is its smallest or its largest value: $\sigma(0) = 0$ or
+$\sigma(0) = n$. -/
+public theorem Avoids213And231.apply_zero_eq_zero_or_last {n : ℕ} {σ : Equiv.Perm (Fin (n + 1))}
+    (h : Avoids213And231 σ) : σ 0 = 0 ∨ σ 0 = Fin.last n := by
   by_contra! hne
   have hmin : (0 : Fin (n + 1)) < σ 0 := Fin.pos_iff_ne_zero.mpr hne.1
   have hmax : σ 0 < Fin.last n := Fin.lt_last_iff_ne_last.mpr hne.2
@@ -93,17 +109,22 @@ private theorem first_extreme {n : ℕ} {σ : Perm (n + 1)} (h : Avoids σ) :
   · exact h 0 i j hi hij (Or.inl (by simpa [i, j] using And.intro hmin hmax))
   · exact h 0 j i hj hji (Or.inr (by simpa [i, j] using And.intro hmin hmax))
 
--- The inverse of `decomposeFin'` prepends a value and standardizes the other values.
-private noncomputable abbrev prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) : Perm (n + 2) :=
-  decomposeFin'Symm p σ
-
-private theorem avoids_prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
-    Avoids (prepend p σ) ↔ Avoids σ ∧ (p = 0 ∨ p = Fin.last (n + 1)) := by
+/-- **Prepending a value to a permutation avoiding $213$ and $231$.** Let $\sigma$ be a
+permutation of $\{0, \dots, n\}$, let $p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ`
+be the permutation of $\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of
+$\sigma$ shifted up by one from $p$ on. It has no positions $i < j < k$ with its entry at $i$
+strictly between those at $j$ and $k$ if and only if $\sigma$ has none and $p$ is $0$ or
+$n + 1$. -/
+public theorem avoids213And231_decomposeFin'Symm {n : ℕ} (p : Fin (n + 2))
+    (σ : Equiv.Perm (Fin (n + 1))) :
+    Avoids213And231 (Equiv.Perm.decomposeFin'Symm p σ) ↔
+      Avoids213And231 σ ∧ (p = 0 ∨ p = Fin.last (n + 1)) := by
   constructor
   · intro h
-    refine ⟨?_, by simpa [decomposeFin'Symm_zero] using first_extreme h⟩
+    refine ⟨?_, by simpa [Equiv.Perm.decomposeFin'Symm_zero] using
+      h.apply_zero_eq_zero_or_last⟩
     intro i j k hij hjk
-    simpa [decomposeFin'Symm_succ, Fin.succAbove_lt_succAbove_iff] using
+    simpa [Equiv.Perm.decomposeFin'Symm_succ, Fin.succAbove_lt_succAbove_iff] using
       h i.succ j.succ k.succ (Fin.succ_lt_succ_iff.mpr hij) (Fin.succ_lt_succ_iff.mpr hjk)
   · rintro ⟨h, hp⟩ i j k hij hjk
     cases k using Fin.cases with
@@ -115,11 +136,52 @@ private theorem avoids_prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
         cases i using Fin.cases with
         | zero =>
           rcases hp with rfl | rfl
-          · simp [decomposeFin'Symm_zero]
-          · simp [decomposeFin'Symm_zero, not_lt_of_ge (Fin.le_last _)]
+          · simp [Equiv.Perm.decomposeFin'Symm_zero]
+          · simp [Equiv.Perm.decomposeFin'Symm_zero, not_lt_of_ge (Fin.le_last _)]
         | succ i =>
-          simpa [decomposeFin'Symm_succ, Fin.succAbove_lt_succAbove_iff] using
+          simpa [Equiv.Perm.decomposeFin'Symm_succ, Fin.succAbove_lt_succAbove_iff] using
             h i j k (Fin.succ_lt_succ_iff.mp hij) (Fin.succ_lt_succ_iff.mp hjk)
+
+/-- **Sums over permutations avoiding $213$ and $231$ by their first entry.** Let $f$ be a
+function from the permutations of $\{0, \dots, n + 1\}$ to a commutative additive monoid. The sum
+of $f$ over the permutations with no positions $i < j < k$ whose entry at $i$ lies strictly between
+those at $j$ and $k$ equals the sum, over the permutations $\sigma$ of $\{0, \dots, n\}$ with this
+property, of the values of $f$ at the two permutations `decomposeFin'Symm 0 σ` and
+`decomposeFin'Symm (n + 1) σ`, which put $0$ or $n + 1$ in front of the entries of $\sigma$. -/
+public theorem sum_avoids213And231_eq_sum_add {M : Type*} [AddCommMonoid M] {n : ℕ}
+    (f : Equiv.Perm (Fin (n + 2)) → M) :
+    ∑ σ ∈ Finset.univ.filter Avoids213And231, f σ =
+      ∑ σ ∈ Finset.univ.filter Avoids213And231,
+        (f (Equiv.Perm.decomposeFin'Symm 0 σ) +
+          f (Equiv.Perm.decomposeFin'Symm (Fin.last (n + 1)) σ)) := by
+  rw [Finset.sum_filter, Finset.sum_filter,
+    ← (Equiv.Perm.decomposeFin' (n := n)).symm.sum_comp, Fintype.sum_prod_type_right]
+  apply Finset.sum_congr rfl
+  intro σ _
+  simp only [Equiv.Perm.decomposeFin'_symm, avoids213And231_decomposeFin'Symm]
+  by_cases h : Avoids213And231 σ
+  · simp only [h, true_and, ite_true]
+    have hne : (0 : Fin (n + 2)) ≠ Fin.last (n + 1) := (Fin.pos_iff_ne_zero.mp (by
+      change 0 < n + 1
+      omega)).symm
+    calc
+      _ = ∑ p : Fin (n + 2), ((if p = 0 then f (Equiv.Perm.decomposeFin'Symm p σ) else 0) +
+          (if p = Fin.last (n + 1) then f (Equiv.Perm.decomposeFin'Symm p σ) else 0)) := by
+        apply Finset.sum_congr rfl
+        intro p _
+        by_cases hp : p = 0 <;> by_cases hq : p = Fin.last (n + 1) <;> simp_all
+      _ = _ := by simp [Finset.sum_add_distrib]
+  · simp [h]
+
+namespace ascDesGF_213_231
+
+open Equiv.Perm
+
+private abbrev Perm (n : ℕ) := Equiv.Perm (Fin n)
+
+-- The inverse of `decomposeFin'` prepends a value and standardizes the other values.
+private noncomputable abbrev prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) : Perm (n + 2) :=
+  decomposeFin'Symm p σ
 
 private theorem card_adjacent {n : ℕ} (r : Fin (n + 1) → Fin (n + 1) → Prop)
     [DecidableRel r] :
@@ -138,20 +200,39 @@ private theorem descents_eq_sum {n : ℕ} (σ : Perm (n + 1)) :
     permDescents σ = ∑ i : Fin n, if σ i.succ < σ i.castSucc then 1 else 0 :=
   card_adjacent (fun i j => σ j < σ i)
 
-private theorem prepend_one {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
-    prepend p σ 1 = p.succAbove (σ 0) := decomposeFin'Symm_succ p σ 0
+end ascDesGF_213_231
 
-private theorem ascents_prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
-    permAscents (prepend p σ) = permAscents σ +
+open ascDesGF_213_231 in
+/-- **Ascents after prepending a value.** Let $\sigma$ be a permutation of $\{0, \dots, n\}$, let
+$p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ` be the permutation of
+$\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of $\sigma$ shifted up by
+one from $p$ on. Its number of ascents is that of $\sigma$ plus one if $p$ is smaller than the
+next entry `p.succAbove (σ 0)`, and plus zero otherwise. -/
+public theorem permAscents_decomposeFin'Symm {n : ℕ} (p : Fin (n + 2))
+    (σ : Equiv.Perm (Fin (n + 1))) :
+    permAscents (Equiv.Perm.decomposeFin'Symm p σ) = permAscents σ +
       (if p < p.succAbove (σ 0) then 1 else 0) := by
   rw [ascents_eq_sum, Fin.sum_univ_succ, ascents_eq_sum, add_comm]
-  simp [prepend_one]
+  simp [show Equiv.Perm.decomposeFin'Symm p σ 1 = p.succAbove (σ 0) from
+    Equiv.Perm.decomposeFin'Symm_succ p σ 0]
 
-private theorem descents_prepend {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
-    permDescents (prepend p σ) = permDescents σ +
+open ascDesGF_213_231 in
+/-- **Descents after prepending a value.** Let $\sigma$ be a permutation of $\{0, \dots, n\}$, let
+$p \in \{0, \dots, n + 1\}$, and let `decomposeFin'Symm p σ` be the permutation of
+$\{0, \dots, n + 1\}$ whose first entry is $p$, followed by the entries of $\sigma$ shifted up by
+one from $p$ on. Its number of descents is that of $\sigma$ plus one if the next entry
+`p.succAbove (σ 0)` is smaller than $p$, and plus zero otherwise. -/
+public theorem permDescents_decomposeFin'Symm {n : ℕ} (p : Fin (n + 2))
+    (σ : Equiv.Perm (Fin (n + 1))) :
+    permDescents (Equiv.Perm.decomposeFin'Symm p σ) = permDescents σ +
       (if p.succAbove (σ 0) < p then 1 else 0) := by
   rw [descents_eq_sum, Fin.sum_univ_succ, descents_eq_sum, add_comm]
-  simp [prepend_one]
+  simp [show Equiv.Perm.decomposeFin'Symm p σ 1 = p.succAbove (σ 0) from
+    Equiv.Perm.decomposeFin'Symm_succ p σ 0]
+
+namespace ascDesGF_213_231
+
+open Equiv.Perm
 
 private abbrev R := MvPolynomial (Fin 2) ℚ
 private noncomputable abbrev P : R := MvPolynomial.X 0
@@ -160,49 +241,26 @@ private noncomputable abbrev Q : R := MvPolynomial.X 1
 private noncomputable def weight {n : ℕ} (σ : Perm n) : R :=
   P ^ permAscents σ * Q ^ permDescents σ
 
-private noncomputable def total {n : ℕ} (f : Perm n → R) : R := by
-  classical exact ∑ σ, if Avoids σ then f σ else 0
-
-private theorem total_prepend {n : ℕ} (f : Perm (n + 2) → R) :
-    total f = total (fun σ => f (prepend 0 σ)) +
-      total (fun σ => f (prepend (Fin.last (n + 1)) σ)) := by
-  classical
-  unfold total
-  rw [← (decomposeFin' (n := n)).symm.sum_comp, Fintype.sum_prod_type_right,
-    ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro σ _
-  simp only [decomposeFin'_symm, avoids_prepend]
-  by_cases h : Avoids σ
-  · simp only [h, true_and, ite_true]
-    have hne : (0 : Fin (n + 2)) ≠ Fin.last (n + 1) := (Fin.pos_iff_ne_zero.mp (by
-      change 0 < n + 1
-      omega)).symm
-    calc
-      _ = ∑ p : Fin (n + 2), ((if p = 0 then f (prepend p σ) else 0) +
-          (if p = Fin.last (n + 1) then f (prepend p σ) else 0)) := by
-        apply Finset.sum_congr rfl
-        intro p _
-        by_cases hp : p = 0 <;> by_cases hq : p = Fin.last (n + 1) <;> simp_all
-      _ = _ := by simp [Finset.sum_add_distrib]
-  · simp [h]
+private noncomputable abbrev total {n : ℕ} (f : Perm n → R) : R :=
+  ∑ σ ∈ Finset.univ.filter Avoids213And231, f σ
 
 private theorem total_succ_succ (n : ℕ) :
     total (weight (n := n + 2)) = (P + Q) * total (weight (n := n + 1)) := by
   classical
   have hmin (σ : Perm (n + 1)) : weight (prepend 0 σ) = P * weight σ := by
-    simp [weight, ascents_prepend, descents_prepend, pow_succ]
+    simp [weight, permAscents_decomposeFin'Symm, permDescents_decomposeFin'Symm, pow_succ]
     ring
   have hmax (σ : Perm (n + 1)) : weight (prepend (Fin.last (n + 1)) σ) = Q * weight σ := by
-    simp [weight, ascents_prepend, descents_prepend, Fin.succAbove_last, pow_succ,
-      not_lt_of_ge (Fin.le_last _)]
+    simp [weight, permAscents_decomposeFin'Symm, permDescents_decomposeFin'Symm,
+      Fin.succAbove_last, pow_succ, not_lt_of_ge (Fin.le_last _)]
     ring
-  rw [total_prepend, add_mul]
-  simp only [total, hmin, hmax, Finset.mul_sum, mul_ite, mul_zero]
+  simp only [total]
+  rw [sum_avoids213And231_eq_sum_add, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun σ _ => by rw [hmin, hmax, add_mul]
 
 private theorem total_small {n : ℕ} (hn : n ≤ 1) : total (weight (n := n)) = 1 := by
   classical
-  have hav (σ : Perm n) : Avoids σ := by
+  have hav (σ : Perm n) : Avoids213And231 σ := by
     intro i j k hij hjk
     have := k.isLt
     change i.val < j.val at hij
@@ -218,7 +276,7 @@ private noncomputable abbrev G := ascDesGF (pattern3 ![1, 0, 2]) (pattern3 ![1, 
 
 private theorem coeff_G (n : ℕ) : coeff n G = total (weight (n := n)) := by
   classical
-  simp only [G, ascDesGF, coeff_mk, total, ← Finset.sum_filter, weight, avoids_iff]
+  simp only [G, ascDesGF, coeff_mk, total, weight, avoids213And231_iff]
 
 end ascDesGF_213_231
 
