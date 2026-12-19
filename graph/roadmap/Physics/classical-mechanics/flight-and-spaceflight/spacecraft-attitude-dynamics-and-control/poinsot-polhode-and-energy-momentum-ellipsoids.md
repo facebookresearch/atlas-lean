@@ -22,7 +22,7 @@ Suppose moreover $I_1 < I_2 < I_3$, let $r > 0$, let $T_c = r^2/(2 I_2)$ be the 
 
 ## Background
 
-- [Global existence of torque-free rigid-body attitude motion](../../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/torque-free-rigid-body-motion/global-existence-of-torque-free-rigid-body-attitude-motion.md): global existence and invariance of torque-free solutions
+- [Global existence of torque-free rigid-body attitude motion](../../../../Analysis/ordinary-differential-equations/mechanical-and-engineering-models/torque-free-rigid-body-motion/global-attitude-motion-from-torque-free-euler-dynamics.md): global existence and invariance of torque-free solutions
 
 ## Sources
 
