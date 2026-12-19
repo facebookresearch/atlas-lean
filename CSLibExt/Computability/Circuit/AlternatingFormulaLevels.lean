@@ -33,12 +33,16 @@ inductive Formula where
 /-- **Alternating layers built in pairs over bottom conjunctions.**
 At index zero a signed literal feeds a one-input AND. Each successor places an AND over a
 family of OR gates; their inputs are networks of the preceding index. The level budget
-at index $d$ is therefore $2d+1$, including the bottom gate and excluding literal inputs.
+at index $d$ is therefore $2d+1$, including the bottom gate and excluding literal inputs. This
+is a budget, not a count of realised levels on every branch: the AND may have no OR inputs and an
+OR may have no inputs, and such nullary gates end a branch early. Every branch that reaches a
+literal ends in a one-input AND.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §13.1.1, proof following Lemma 13.2, p. 236,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This level-indexed representation makes
-the layer order explicit. -/
+the layer order explicit; allowing nullary gates that end a branch above the bottom level is an
+extension made here. -/
 inductive Network : Nat → Type where
   | bottom (i : Nat) (flip : Bool) : Network 0
   | layer {d : Nat} (k : Nat) (m : Fin k → Nat)
@@ -87,9 +91,16 @@ def Fits : Nat → Formula → Prop
 private def pad {d} (a : Network d) : Network (d+1) := .layer 1 (fun _ => 1) (fun _ _ => a)
 
 /-- **Compile a finite tree with a chosen polarity to alternating gate layers.**
-A budget $d$ supplies $d$ pairs of layers and a bottom AND. Unary gates convey a value
-through spare levels. Negative polarity requests a complemented output; the polarity travels
-to the literals. Correctness requires the tree to fit the budget.
+A budget $d$ supplies $d$ pairs of layers and a bottom AND. Polarity `true` requests a
+complemented output; the polarity travels to the literals. At budget $0$, an atom $i$ becomes the
+bottom gate on literal $i$, complemented for polarity `true`. At budget $d+1$, an atom or a
+negation is wrapped in a pair of unary gates over its compilation at budget $d$ (a negation flips
+the polarity). A gate with $k$ children that acts as a conjunction after the polarity is applied
+becomes $k$ groups of one member each, and one that acts as a disjunction becomes one group of
+$k$ members; the children are compiled at budget $d$ with the same polarity. Fallback outside
+`Fits`: a negation or a gate reached at budget $0$ becomes the bottom gate on the positive
+literal $0$, so for instance the empty AND at budget $0$ evaluates to the value of variable $0$,
+not to `true`. Correctness is proved only for trees that fit the budget.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §13.1.1, proof following Lemma 13.2, p. 236,
@@ -110,7 +121,9 @@ private theorem pad_ok (v : Nat → Bool) {d} (a : Network d) : run v (pad a) = 
 /-- **Height-bounded normalization preserves both polarities.**
 If a source tree fits budget $d$, its network at index $d$ returns the source value for
 positive polarity and its complement for negative polarity, for every assignment. The
-output type enforces the same alternating order on all branches. No DAG size bound is implied.
+output type enforces the same alternating order on all branches, but nullary gates may end a
+branch above the bottom level; branches that reach a literal end in a one-input AND. No DAG size
+bound is implied.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §13.1.1, proof following Lemma 13.2, p. 236,

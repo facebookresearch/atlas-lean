@@ -16,6 +16,8 @@ open AlternatingLevels
 private def f : Formula := .neg (.gate true 2 (fun i => if i = 0 then .atom 0 else .neg (.atom 1)))
 #guard !(run (fun _ => false) (compile 3 (.gate false 0 Fin.elim0) false))
 #guard run (fun _ => false) (compile 3 (.gate true 0 Fin.elim0) false)
+-- Outside `Fits`, the empty AND at budget zero falls back to the positive literal `0`.
+#guard !(run (fun _ => false) (compile 0 (.gate true 0 Fin.elim0) false))
 #guard run (fun _ => true) (compile 3 f false)
 #guard !(run (fun i => i == 0) (compile 3 f false))
 #guard run (fun i => i == 0) (compile 3 f true)
