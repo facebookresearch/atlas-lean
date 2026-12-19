@@ -1,6 +1,6 @@
 # Natural-valued separable degree of a field extension
 
-Given any field extension $E/F$, form the set of $F$-algebra homomorphisms from $E$ to an algebraic closure of $E$. The natural-valued separable degree counts these homomorphisms if the set is finite and is defined to be zero if the set is infinite. Algebraicity is not a hypothesis of this definition.
+Given any field extension $E/F$, choose the algebraic closure $\overline E$ of $E$, with $F$ acting through $F\to E\to\overline E$. Count the field embeddings $E\to\overline E$ that agree on $F$ with this composite. The natural-valued separable degree counts these homomorphisms if the set is finite and is defined to be zero if the set is infinite. Algebraicity is not a hypothesis of this definition.
 
 ## Idea
 
