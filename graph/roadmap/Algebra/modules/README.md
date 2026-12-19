@@ -7,6 +7,7 @@ Modules over rings and semirings: linear maps and equivalences, submodules and t
 - [Linear map](linear-map.md)
 - [Module over a semiring](module.md)
 - [Submodule](submodule.md)
+- [Products of spanning families in an algebra](products-of-spanning-families.md)
 - [Localization of a module at a multiplicatively closed subset](module-localization.md)
 - [Exact pair of maps and exact sequences of groups](exact-sequence-groups.md)
 - [Baer's criterion for injective modules](baer-criterion.md)

@@ -7,6 +7,7 @@ Sums and products over finite sets, multisets, lists and finitely supported fami
 - [An average over good and bad points](sub-mul-le-average-of-le-of-le.md)
 - [Shifted sums over a period of a periodic sequence](sum-range-add.md)
 - [Equality case of the bound on a squared finite sum](sq-sum-eq-card-mul-sum-sq-iff.md)
+- [Termwise vanishing of a finite sum of squares](termwise-vanishing-of-squares.md)
 - [Sum of the products over an antidiagonal](sum-antidiagonal-nat-cast-mul.md)
 - [Sums and products over finite sets](sums-and-products-over-finite-sets/README.md)
 - [Finite sums and products in rings](finite-sums-and-products-in-rings/README.md)

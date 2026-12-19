@@ -3,6 +3,7 @@
 - [Symmetric polynomials](symmetric-polynomials/README.md)
 - [A finite quotient of a two-variable integer polynomial ring](a-finite-quotient-of-a-two-variable-integer-poly/README.md)
 - [Weighted homogeneous components](weighted-homogeneous-components/README.md)
+- [The submodule of forms of a given degree](forms-of-a-given-degree.md)
 - [Partial derivatives of homogeneous polynomials](partial-derivatives-of-homogeneous-polynomials/README.md)
 - [Coeff aeval X add C of total Degree le](coeff-aeval-x-add-c-of-total-degree-le.md)
 - [Homogeneous Component aeval X add C](homogeneous-component-aeval-x-add-c.md)
