@@ -1,6 +1,6 @@
 # Intersections below a cardinal bound in a filter
 
-For a filter $F$ and a cardinal $c$, the bounded-intersection property requires the intersection of every collection of members of $F$ of cardinality strictly less than $c$ to belong to $F$.
+For a filter $F$ on a type in universe $u$ and a cardinal $c$ in the same universe, the bounded-intersection property requires the intersection of every collection of members of $F$ of cardinality strictly less than $c$ to belong to $F$.
 
 ## Sources
 

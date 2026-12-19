@@ -1,6 +1,6 @@
 # Membership in a cocardinal filter
 
-For a regular cardinal $c$, a subset belongs to the cocardinal filter of bound $c$ exactly when its complement has cardinality strictly less than $c$.
+Fix a type $X$ and a regular cardinal $c$ in the same universe. A subset of $X$ belongs to the cocardinal filter of bound $c$ exactly when its complement has cardinality strictly less than $c$.
 
 ## Idea
 
