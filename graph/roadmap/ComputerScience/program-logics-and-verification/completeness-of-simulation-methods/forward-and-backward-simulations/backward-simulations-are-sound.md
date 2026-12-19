@@ -14,8 +14,18 @@ Image-finiteness is needed for infinite traces: the futures of a state can be in
 
 ## Depends on
 
+- [Untimed automata](untimed-automata.md)
+- [Moves of untimed automata](moves.md)
+- [Execution traces](execution-traces.md)
+- [Finite trace inclusion](finite-trace-inclusion.md)
 - [Automata and trace inclusion](automata-and-trace-inclusion.md)
+
+## Proof depends on
+
+- [König's lemma for finitely branching graphs](../../../concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
+
+Lynch and Vaandrager, Lemma 3.15 and Appendix A.3, Lemma A.1, a form of König's lemma for a digraph with finitely many roots, used for the image-finite case.
 
 ## Sources
 
-- N. Lynch and F. Vaandrager, "Forward and backward simulations, Part I: Untimed systems", *Information and Computation* 121(2):214–233, 1995; author version of the journal paper, October 31, 1994, <https://groups.csail.mit.edu/tds/papers/Lynch/IC95.pdf>, Section 3.3, the definition of backward simulations, Lemma 3.15 and Theorem 3.17.
+- N. Lynch and F. Vaandrager, *Forward and Backward Simulations, Part I: Untimed Systems*, [author version of 31 October 1994](https://groups.csail.mit.edu/tds/papers/Lynch/IC95.pdf), §3.3 (backward simulations, Lemma 3.15 and Theorem 3.17) and Appendix A.3 (Lemma A.1). Published in [*Information and Computation* 121(2), 214–233 (1995)](https://doi.org/10.1006/inco.1995.1134) (not read; unverified).
