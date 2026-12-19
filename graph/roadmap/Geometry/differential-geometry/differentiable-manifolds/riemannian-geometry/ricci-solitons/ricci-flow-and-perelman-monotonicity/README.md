@@ -8,6 +8,14 @@ Hamilton's Ricci flow equation, DeTurck short-time existence and uniqueness, cur
 - [Hamilton's theorem on three-manifolds with positive Ricci curvature](hamilton-three-manifold-theorem.md)
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Perelman's no local collapsing theorem for Ricci flow](perelman-no-local-collapsing.md)
+- [Perelman's W-entropy in nonnegative density variables](perelman-w-entropy-nonnegative-densities.md)
+- [Perelman's infimal entropy](perelman-infimal-entropy.md)
+- [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
+- [Monotonicity of Perelman's infimal entropy](perelman-infimal-entropy-monotonicity.md)
+- [Local collapsing of a Ricci flow](ricci-flow-local-collapsing.md)
+- [Kappa-noncollapsing on a scale](kappa-noncollapsing.md)
+- [Entropy estimate from cutoffs on collapsed balls](collapsed-balls-entropy-estimate.md)
+- [Perelman's no local collapsing theorem in sequence form](perelman-no-local-collapsing-sequence.md)
 
 ## Sources
 

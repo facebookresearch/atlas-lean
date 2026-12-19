@@ -17,19 +17,22 @@ This rules out finite-time collapsed singularity models and provides the injecti
 - [Hamilton's Ricci flow equation](ricci-flow-equation.md)
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md)
+- [Riemann curvature endomorphism](../../curvature-of-riemannian-manifolds/riemann-curvature.md)
+- [Kappa-noncollapsing on a scale](kappa-noncollapsing.md)
 
 ## Proof depends on
 
 - [Perelman's F- and W-entropy functionals and monotonicity formulas](perelman-f-and-w-entropy-monotonicity.md)
 - [Bishop–Gromov relative volume comparison theorem](../../riemannian-volume/volume-comparison/bishop-gromov-volume-comparison.md)
+- [Perelman's infimal entropy](perelman-infimal-entropy.md)
+- [Perelman's no local collapsing theorem in sequence form](perelman-no-local-collapsing-sequence.md)
+- [Existence of a smooth minimizer for Perelman's infimal entropy](perelman-infimal-entropy-minimizer.md)
+- [Monotonicity of Perelman's infimal entropy](perelman-infimal-entropy-monotonicity.md)
+- [Entropy estimate from cutoffs on collapsed balls](collapsed-balls-entropy-estimate.md)
 
 ## Expansion
 
-A complete expansion should establish:
-
-1. Definition of Perelman's infimal entropy $\mu(g, \tau)$ over normalized smooth densities and existence of a smooth minimizer via the logarithmic Sobolev inequality on compact manifolds.
-2. Monotonicity $\mu(g(t_2), \tau_2) \ge \mu(g(t_1), \tau_1)$ for $t_2 > t_1$ and $\tau_1 - \tau_2 = t_2 - t_1$, giving a uniform lower bound on $\mu(g(t), r^2)$ in terms of $g(0)$ and $T$.
-3. Construction of a compactly supported radial cutoff test function on a collapsed ball $B_{g(t)}(x_0, r)$ with $|\operatorname{Rm}| \le r^{-2}$ whose $\mathcal{W}$-entropy tends to $-\infty$ as $\operatorname{Vol}(B(x_0, r))/r^n \to 0$, contradicting the uniform lower bound on $\mu(g(t), r^2)$.
+- Prove that $\tau \mapsto \mu(g(0), \tau)$ is continuous on $(0, \infty)$ (used without proof in Kleiner–Lott, 2008, §13, proof of Theorem 13.3).
 
 ## Sources
 
