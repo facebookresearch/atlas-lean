@@ -15,12 +15,12 @@ $$
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 - [Lebesgue measure on $(0,1)$](../../../../MeasureTheory/lp-spaces/weak-convergence-in-lp-spaces/bounded-almost-everywhere-convergent-sequences/i01.md)
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
-- [Householder Matrix](../../../../LinearAlgebra/matrix-decompositions/householder-matrix.md)
+- [Householder Matrix](../../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/householder-matrix.md)
 - [Has Deriv At std Normal cdf](../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/has-deriv-at-std-normal-cdf.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
