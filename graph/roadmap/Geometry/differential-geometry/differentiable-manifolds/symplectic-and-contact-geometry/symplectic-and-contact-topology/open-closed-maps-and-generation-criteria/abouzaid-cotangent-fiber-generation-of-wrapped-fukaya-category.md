@@ -31,14 +31,18 @@ sending every closed exact Lagrangian brane $L \subset T^*Q$ to a finite-rank (p
 - [Abouzaid's split-generation criterion](abouzaid-split-generation-criterion.md)
 - [Abouzaid's $A_\infty$-equivalence $CW^*_b(T^*_q Q) \simeq C_{-*}(\Omega_q Q)$](abouzaid-a-infinity-equivalence-for-cotangent-fibers.md)
 - [Quasi-equivalence invariance of $D^\pi(\mathcal A)$ and split-generation](../a-infinity-structures-and-homological-perturbation/quasi-equivalence-invariance-and-split-generation.md)
+- [Annulus comparison for the cotangent-fiber open–closed map](annulus-comparison-for-cotangent-fiber-open-closed-map.md)
 
 ## Expansion
+
 
 An expansion of cotangent-fiber generation separates into:
 
 - **Morse-theoretic model of the open–closed map on $T^*Q$:** relating the geometric open–closed map $HH_{*-n}(CW^*_b(T^*_q Q)) \to SH^*_b(T^*Q)$ to the classical map from Hochschild homology of $C_{-*}(\Omega_q Q)$ to $H_*(LQ)$ (Goodwillie–Jones / Loday cyclic bar model for free loops);
 - **Non-vanishing on the fundamental class of $Q$:** proving that the image of $[\mathcal{OC}]$ contains the fundamental class $[Q] \in H_n(LQ) \cong SH^0_b(T^*Q)$ representing the unit $\mathbf 1$ by counting perturbed curves in a neighborhood of the constant loops;
 - **Applying split-generation and Morita equivalence:** deducing $D^\pi \mathcal W_b(T^*Q) \simeq D^\pi(\operatorname{Perf}\, C_{-*}(\Omega_q Q))$ from Abouzaid's generation criterion and the $A_\infty$-equivalence $CW^*_b(T^*_q Q) \simeq C_{-*}(\Omega_q Q)$.
+
+The [annulus comparison](annulus-comparison-for-cotangent-fiber-open-closed-map.md) supplies the signed chain homotopy in the first step for an oriented base. The free-loop homology identifications, the proof that open–closed hits the unit, and the split-generation and Morita deductions remain separate steps. For a nonorientable base, the free-loop comparison also requires the orientation-line twist described in Abouzaid’s *On the wrapped Fukaya category and based loops*, §5, Remark 5.1, p. 64.
 
 ## Sources
 

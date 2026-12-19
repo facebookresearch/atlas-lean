@@ -19,3 +19,4 @@ Combines [Hochschild calculus and Calabi–Yau structures](../hochschild-calculu
 - [Ganatra's two-output disk map is a closed bimodule morphism](ganatra-two-output-disk-bimodule-morphism.md)
 - [The first-order Calabi–Yau map agrees with the quilt functor](ganatra-first-order-calabi-yau-quilt-comparison.md)
 - [The equivariant Floer unit determines the smooth Calabi–Yau class](ganatra-equivariant-unit-calabi-yau-class.md)
+- [Annulus comparison for the cotangent-fiber open–closed map](annulus-comparison-for-cotangent-fiber-open-closed-map.md)
