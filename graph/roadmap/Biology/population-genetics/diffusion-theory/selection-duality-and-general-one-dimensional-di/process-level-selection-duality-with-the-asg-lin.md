@@ -36,7 +36,7 @@ For each $n\ge1$, the [positive-class convergence of the line count](asg-line-co
 
 $$\lim_{t\to\infty}\mathbb E_\mu[(1-X_t)^n]=\sum_{k\ge1}\pi_k^\sigma(1-x)^k=1-u_\sigma(x).$$
 
-The last equality is the [stationary generating-function identity](has-sum-asg-stationary-mul-one-sub-pow.md). For $\sigma=0$, the line count reaches one and the limit is $1-x$. This conclusion excludes $n=0$, whose moment remains one. Its interpretation as loss or fixation additionally uses absorption, as in [fixation from the ASG](fixation-probability-from-the-asg.md).
+The last equality is the [stationary generating-function identity](has-sum-asg-stationary-mul-one-sub-pow.md). For $\sigma=0$, the line count reaches one and the limit is $1-x$. This conclusion excludes $n=0$, whose moment remains one. By [Absorption in finite time](../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md), almost every path is eventually constant at $0$ or $1$. For $n\ge1$, $(1-X_t)^n$ tends almost surely to the indicator of eventual absorption at $0$, and is bounded by $1$, so the displayed limit is the loss probability. The complementary probability of absorption at $1$ is $u_\sigma(x)$ (including the neutral case above), which is [Kimura's fixation probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-fixation.md). The limit uses the very same realized chain from the finite-time duality; see its construction for identification of the conservative jump law.
 
 ## Depends on
 
@@ -53,7 +53,7 @@ The last equality is the [stationary generating-function identity](has-sum-asg-s
 
 ## Related
 
-- [Fixation probability from the ancestral selection graph](fixation-probability-from-the-asg.md)
+- [Kimura's fixation probability, process form](../fixation-and-absorption-in-the-wright-fisher-dif/measure-real-fixation.md)
 
 ## Scope
 
