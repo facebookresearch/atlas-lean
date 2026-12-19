@@ -23,9 +23,10 @@ the statement in the proof of his Theorem 3.4.
 - [Moret-Bailly models and MB number fields](moret-bailly-model.md)
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the group
   $K(\mathcal{L}_{\overline{\mathbb{Q}}}^{\otimes n})$
+- [Abelian Scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Theorem 3.4 (vi), p. 34, with its proof reference on p. 34;
-  the numbering agrees with arXiv:0907.1458v2.
+  the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

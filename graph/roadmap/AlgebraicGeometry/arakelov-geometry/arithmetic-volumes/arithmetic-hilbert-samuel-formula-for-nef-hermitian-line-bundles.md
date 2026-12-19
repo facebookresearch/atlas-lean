@@ -43,5 +43,7 @@ $\limsup$.
   407–457, arXiv:math/0612269 (version 2), <https://arxiv.org/abs/math/0612269v2>: Theorem A,
   p. 2, and Corollary 5.5 (arithmetic Hilbert–Samuel formula for nef hermitian line bundles) with its
   proof, pp. 38–39; Lemma 4.4, pp. 32–33.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this result, as `GlobalTheory.Published.ArithHilbertSamuel`, and its consequence $\widehat{\mathrm{vol}}(\bar L) = (\bar L^{d+1})$ as `GlobalTheory.Published.VolNef`.
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, as `GlobalTheory.Published.ArithHilbertSamuel`, and its consequence $\widehat{\mathrm{vol}}(\bar L) = (\bar L^{d+1})$ as `GlobalTheory.Published.VolNef`.
