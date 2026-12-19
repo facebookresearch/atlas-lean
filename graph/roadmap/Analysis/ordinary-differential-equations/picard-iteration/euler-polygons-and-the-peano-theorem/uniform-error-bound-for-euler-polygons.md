@@ -33,10 +33,13 @@ If also $\|f(s,y)-f(t,y)\|\le L_t|s-t|$ for all $s,t\in[a,a+T]$ and $y\in B$ wit
 - [Weissinger's fixed-point theorem](../weissinger-fixed-point-theorem.md)
 - [Confinement and slope bound for Euler polygons](confinement-and-slope-bound-for-euler-polygons.md)
 - [Integral equation defect of an Euler polygon](integral-equation-defect-of-an-euler-polygon.md)
+- [The Picard operator preserves the closed state ball](picard-operator-preserves-closed-state-ball.md)
+- [Factorial comparison of Picard iterates](factorial-comparison-of-picard-iterates.md)
+- [Finite Picard-iterate bound from an Euler polygon's defect](finite-picard-iterate-bound-for-euler-polygons.md)
 
 ## Expansion
 
-Attach the factorial Picard comparison (2.29), p. 40; invariance of the closed function set under the integral operator (2.15)–(2.16), p. 37; and the equivalence between the integral and differential equations (2.10)–(2.11), p. 36.
+The Picard self-map and factorial comparison give the hypotheses for Weissinger's theorem, and the finite-iterate estimate (2.77), p. 57, bounds the displacement of an Euler polygon by its integral defect. Attach the integral–differential equivalence (2.10)–(2.11), p. 36, to identify the Picard fixed point with the solution of the initial value problem.
 
 ## Sources
 
