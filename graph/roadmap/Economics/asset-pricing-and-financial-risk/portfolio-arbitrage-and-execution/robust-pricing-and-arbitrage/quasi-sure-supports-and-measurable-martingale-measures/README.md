@@ -12,6 +12,10 @@ To glue one-period statements, the source needs, at every state, the smallest cl
 - [Quasi-sure support of a family of laws](quasi-sure-support.md)
 - [Measurability of the quasi-sure support and of its polar cone](measurability-of-the-quasi-sure-support.md)
 - [Jointly Borel Radon–Nikodym derivatives](jointly-borel-radon-nikodym-derivatives.md)
+- [Borel measurability of the map of parameterized laws](borel-map-of-parameterized-laws.md)
+- [Open hit sets of a quasi-sure support are analytic](analytic-open-hits-of-quasi-sure-support.md)
+- [Open and closed hit tests for closed-valued Euclidean maps](open-and-closed-hit-tests.md)
+- [Universal measurability of the positive polar cone](universal-measurability-of-the-positive-polar-cone.md)
 
 ## Sources
 
