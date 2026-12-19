@@ -6,7 +6,7 @@ The target is the following statement for the gradually typed λ-calculus (GTLC)
 2. **Toward less precision.** If $e\Downarrow v$ then $e'\Downarrow v'$ for some value $v'$ with $v\sqsubseteq v'$. If $e\Uparrow$ then $e'\Uparrow$.
 3. **Toward more precision.** If $e'\Downarrow v'$ then either $e\Downarrow v$ for some value $v$ with $v\sqsubseteq v'$, or $e\Downarrow\mathrm{blame}_T\,\ell$ for some label $\ell$. If $e'\Uparrow$ then either $e\Uparrow$ or $e\Downarrow\mathrm{blame}_T\,\ell$ for some label $\ell$.
 
-Removing type annotations therefore preserves typability and behaviour; and adding annotations to a well-typed program, if the result is still well typed, can change its behaviour only by introducing trapped cast errors (adding an annotation can also make the program ill typed).
+Removing type annotations therefore preserves typability, termination with a value (the two values related by precision) and divergence, though a trapped cast error of the more precise program may disappear; and adding annotations to a well-typed program, if the result is still well typed, can change its behaviour only by introducing trapped cast errors (adding an annotation can also make the program ill typed).
 
 For a different calculus with only ground injections and projections, see [The gradual guarantee for closed cast terms](injections-and-projections/closed-term-guarantee.md).
 

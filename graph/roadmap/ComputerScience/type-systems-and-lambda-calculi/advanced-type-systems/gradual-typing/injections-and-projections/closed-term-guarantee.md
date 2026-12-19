@@ -16,9 +16,16 @@ Then $\mathrm{gradual}(M,M')$ holds. In particular, if the more precise term $M'
 
 ## Proof depends on
 
-- The fundamental theorem for the step-indexed logical relation: syntactic term precision entails logical relatedness in both directions.
-- In each direction, logical relatedness at index $k+1$ gives the corresponding direction of semantic approximation at $k$ for every natural number $k$.
-- Semantic approximation at $k$ holds in the first direction if both terms reach values, or $M'$ reaches blame, or $M$ admits a reduction of exactly $k$ steps, and in the second direction under the same alternatives with the last one for $M'$. If both directions hold for every $k$, then $\mathrm{gradual}(M,M')$ holds; the argument uses determinism of one-step reduction and irreducibility of values and blame.
+See the Expansion below.
+
+## Expansion
+
+This page becomes ready once its proof prerequisites are recorded as pages and linked here. The cited proof uses:
+
+- the step-indexed logical relation and its fundamental theorem: syntactic term precision entails logical relatedness in both directions;
+- in each direction, logical relatedness at index $k+1$ gives the corresponding direction of semantic approximation at $k$ for every natural number $k$;
+- the passage from semantic approximation to $\mathrm{gradual}(M,M')$: semantic approximation at $k$ holds in the first direction if both terms reach values, or $M'$ reaches blame, or $M$ admits a reduction of exactly $k$ steps, and in the second direction under the same alternatives with the last one for $M'$; if both directions hold for every $k$, then $\mathrm{gradual}(M,M')$ holds;
+- determinism of one-step reduction and irreducibility of values and blame, used in that passage.
 
 ## Sources
 
