@@ -4,5 +4,5 @@ It is not the case that for every real $\varepsilon > 0$ and all sufficiently la
 
 ## Sources
 
-- T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804.
-- N. Alon and B. Sudakov, On graphs with subgraphs having large independence numbers, J. Graph Theory 56 (2007), 149–157.
+- T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804. The question is due to Erdős and Hajnal.
+- N. Alon and B. Sudakov, On graphs with subgraphs having large independence numbers, J. Graph Theory 56 (2007), 149–157. See [§1, inequality (1), p. 1](https://web.math.princeton.edu/~nalon/PDFS/erdoshajnal4.pdf#page=1) and [Theorem 2.3 and its proof, pp. 3–5](https://web.math.princeton.edu/~nalon/PDFS/erdoshajnal4.pdf#page=3) for the square-logarithmic upper bound. The explicit rounding and the deduction below every fixed positive power are derived here.

@@ -8,7 +8,13 @@ Replacing $\alpha$ by $-\alpha$ replaces $h$ by $-h$, so the conclusions do not 
 
 ## Expansion
 
-A good expansion of this node links each prerequisite of its statement and proof: the cellular approximation theorem; the isomorphism between cellular and singular homology; the reduction of an (n−1)-connected CW complex to one whose (n−1)-skeleton is a point; CW approximation; the fact that a CW pair with a nonempty subcomplex is a good pair; the connectivity of a CW pair whose relative cells all have high dimension; the quotient of consecutive skeleta of a CW complex as a wedge of spheres; the five lemma; the homology of spheres; the fact that the Hurewicz map is a homomorphism; the n-th homotopy group of a wedge of n-spheres; the reduced homology of a wedge sum; the functoriality of the homomorphisms induced on relative homology; the maps induced on relative homotopy groups by maps of pairs; the Hurewicz map; n-connected spaces; reduced singular homology.
+A good expansion of this node links the five lemma, which the last step of the proof uses.
+
+## Depends on
+
+- [n-connected space: a nonempty space X with π_i(X, x_0) = 0 for 0 ≤ i ≤ n and every basepoint x_0](../../homotopy-theory/higher-homotopy-groups/n-connected-space.md)
+- [Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex](../singular-homology/reduced-homology.md)
+- [Hurewicz map h: π_n(X, x_0) → H_n(X), sending the class of f: S^n → X to f_*(α) for a fixed generator α of H_n(S^n)](hurewicz-map.md)
 
 ## Proof depends on
 
@@ -19,6 +25,19 @@ A good expansion of this node links each prerequisite of its statement and proof
 - [Naturality of the Hurewicz maps](hurewicz-map-naturality.md)
 - [Relative Hurewicz map](relative-hurewicz-map.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](../singular-homology/weak-equivalence-homology-isomorphism.md)
+- [Cellular approximation theorem: every map of CW complexes is homotopic to a cellular map, by a homotopy that is stationary on any subcomplex on which the map is already cellular](../../homotopy-theory/cellular-approximation-theorem.md)
+- [Cellular chains compute singular homology](../cellular-homology.md)
+- [An $(n-1)$-connected CW complex is homotopy equivalent to a CW complex with a single $0$-cell and no cells of dimensions $1$ through $n-1$](../../homotopy-theory/higher-homotopy-groups/connected-cw-complex-cell-reduction.md)
+- [CW approximation: for every space X there are a CW complex Z and a weak homotopy equivalence Z → X](../../homotopy-theory/higher-homotopy-groups/cw-approximation-theorem.md)
+- [A CW pair $(X, A)$, with $A$ a nonempty subcomplex of the CW complex $X$, is a good pair: $A$ is closed and is a deformation retract of a neighborhood of it in $X$](../singular-homology/cw-pair-good-pair.md)
+- [A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected](../../homotopy-theory/higher-homotopy-groups/cw-pair-high-cells-connected.md)
+- [For a nonempty CW complex $X$ and $n \ge 1$, the quotient $X^n/X^{n-1}$ is homeomorphic to a wedge of $n$-spheres, one for each $n$-cell, via the characteristic maps](../singular-homology/cw-skeleta-quotient-wedge-of-spheres.md)
+- [Homology groups of spheres](../singular-homology/homology-of-spheres.md)
+- [For $n \ge 1$ and a pointed space $(X, x_0)$, the Hurewicz map $h\colon \pi_n(X, x_0) \to H_n(X)$ is a group homomorphism](hurewicz-map-homomorphism.md)
+- [For n ≥ 2, the homotopy group π_n of a wedge of n-spheres is free abelian, with basis the classes of the inclusions of the wedge summands](../../homotopy-theory/homotopy-groups-of-spheres/pi-n-wedge-of-n-spheres-free-abelian.md)
+- [Reduced homology of a wedge sum: for pointed spaces whose basepoints are closed and are deformation retracts of neighbourhoods, the inclusions induce an isomorphism $\bigoplus_\alpha \tilde H_n(X_\alpha) \cong \tilde H_n(\bigvee_\alpha X_\alpha)$](../singular-homology/reduced-homology-wedge-sum.md)
+- [Functoriality of the homomorphisms induced on relative singular homology with coefficients in an abelian group $G$: for maps of pairs $f\colon (X, A) \to (Y, B)$ and $g\colon (Y, B) \to (Z, C)$, $(g \circ f)_* = g_* \circ f_*$ and $(\mathrm{id}_{(X,A)})_* = \mathrm{id}$](../singular-homology/relative-homology-induced-homomorphism-functorial.md)
+- [Map $f_*\colon \pi_n(X, A, x_0) \to \pi_n(Y, B, f(x_0))$ induced on relative homotopy groups by a map of pairs $f\colon (X, A) \to (Y, B)$, $[g] \mapsto [f \circ g]$, a homomorphism for $n \ge 2$](../../homotopy-theory/higher-homotopy-groups/relative-homotopy-induced-map.md)
 
 ## Sources
 

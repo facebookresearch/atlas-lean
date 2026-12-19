@@ -20,4 +20,5 @@ $$
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, Theorem 5.25.2(3), second equivalence, p. 139, proof p. 141.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.3, Theorem 5.25.2(3), second equivalence, p. 139, proof p. 141.
+- A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), §2.3, Theorem 2.8, (2.4)–(2.5), p. 10 (the two possible orders).

@@ -1,7 +1,7 @@
 # Geodesics of the round sphere
 
 - [Tangent Subspace](tangent-subspace.md)
-- [Mem tangent Subspace](mem-tangent-subspace.md)
+- [Membership in the orthogonal complement of a singleton span](mem-tangent-subspace.md)
 - [Has Radial Acceleration](has-radial-acceleration.md)
 - [Great Circle Set](great-circle-set.md)
 - [Great Circle Curve](great-circle-curve.md)

@@ -65,8 +65,12 @@ has to be defined on disconnected affine schemes (Warning 38).
 - [Principalization of ideal sheaves in characteristic zero](principalization-of-ideal-sheaves.md), for
   Theorem 35 with $E = \emptyset$, including its compatibility with smooth morphisms, change of fields
   and closed embeddings
-- [Embeddings and descent for blow-up sequence functors](embedding-and-descent-for-blow-up-sequence-functors.md),
-  for Proposition 37 and Lemmas 39 and 41
+- [Descent of blow-up sequence functors along smooth surjections](descent-of-blow-up-sequence-functors.md),
+  for Proposition 37
+- [Stable equivalence of closed embeddings of an affine scheme](stable-equivalence-of-affine-embeddings.md),
+  for Lemma 39, by which the blow-up sequence does not depend on the embedding
+- [Local embeddings of smooth morphisms](local-embeddings-of-smooth-morphisms.md), for Lemma 41,
+  through which the compatibility with smooth morphisms reduces to that of principalization
 
 ## Sources
 
@@ -80,6 +84,6 @@ has to be defined on disconnected affine schemes (Warning 38).
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses this result in a specialised form, for reduced separated schemes of finite type and without
   the functoriality, as `GlobalTheory.CompanionTheory.Hypotheses₂.ResolutionCharZero`.
