@@ -40,8 +40,13 @@ restrictions $\widehat\mu_n$ to $\mathcal F_n$. Then for every $n\ge0$:
 
 Moreover, under $\widehat\mu^*$ the spine displacements
 $X(v_1),X(v_2),\ldots$ are independent and identically distributed. If
-$D(\alpha)=\mathbb E\sum_{i=1}^{L}X_ie^{-\alpha X_i}$ exists as a Lebesgue
-integral and is finite, each has mean $D(\alpha)/m(\alpha)$, so
+
+$$\mathbb E\sum_{i=1}^{L}|X_i|e^{-\alpha X_i}<\infty,$$
+
+that is, if $x\mapsto|x|e^{-\alpha x}$ is integrable against the intensity
+measure $A\mapsto\mathbb E\,\#\{i:X_i\in A\}$ of $\mathcal L$, then each
+spine displacement is integrable with mean $D(\alpha)/m(\alpha)$, where
+$D(\alpha)=\mathbb E\sum_{i=1}^{L}X_ie^{-\alpha X_i}$ is finite, so
 $S(v_n)/n\to D(\alpha)/m(\alpha)$ $\widehat\mu^*$-almost surely.
 
 ## Proof sketch
@@ -52,9 +57,11 @@ offspring of the spine vertex and by
 $e^{-\alpha X(\xi_{n+1})}/\langle\alpha,\mathcal L(\xi_n)\rangle$ for the choice
 of the next spine vertex; induction gives item 1, and summing over the
 generation-$n$ vertex of the ray gives item 2. The spine steps are
-functions of the independent pairs (size-biased offspring, choice), and
-the mean is computed directly from the density of
-$\widehat{\mathcal L}$; the strong law of large numbers gives the limit.
+functions of the independent pairs (size-biased offspring, choice). From
+the density of $\widehat{\mathcal L}$ and the choice probabilities,
+$\int|X(v_1)|\,d\widehat\mu^*=m(\alpha)^{-1}\mathbb E\sum_{i=1}^{L}|X_i|e^{-\alpha X_i}<\infty$
+and $\int X(v_1)\,d\widehat\mu^*=D(\alpha)/m(\alpha)$; the strong law of
+large numbers gives the limit.
 
 ## Depends on
 
@@ -67,4 +74,4 @@ $\widehat{\mathcal L}$; the strong law of large numbers gives the limit.
 
 ## Sources
 
-- R. Lyons, "A simple path to Biggins' martingale convergence for branching random walk", in K. B. Athreya and P. Jagers (eds.), *Classical and Modern Branching Processes*, IMA Volumes in Mathematics and its Applications 84, Springer, New York (1997), 217–222 (not read; unverified); arXiv version arXiv:math/9803100v1, <https://arxiv.org/abs/math/9803100v1>, pp. 2–4: labelled trees and rays, the measures $\mu_n^*$, the construction of $\widehat\mu^*$, equations (1)–(4) and the induction step for (1) (page numbers of the arXiv version). That text writes the spine mean in (3) and (4) as $-m'(\alpha)/m(\alpha)$, the opposite sign to its own definition of $m'(\alpha)$ as the integral $D(\alpha)$ on p. 1; the mean $D(\alpha)/m(\alpha)$ above is the expectation that (3) computes.
+- R. Lyons, "A simple path to Biggins' martingale convergence for branching random walk", in K. B. Athreya and P. Jagers (eds.), *Classical and Modern Branching Processes*, IMA Volumes in Mathematics and its Applications 84, Springer, New York (1997), 217–222 (not read; unverified); arXiv version arXiv:math/9803100v1, <https://arxiv.org/abs/math/9803100v1>, pp. 2–4: labelled trees and rays, the measures $\mu_n^*$, the construction of $\widehat\mu^*$, equations (1)–(4) and the induction step for (1) (page numbers of the arXiv version). That text writes the spine mean in (3) and (4) as $-m'(\alpha)/m(\alpha)$, the opposite sign to its own definition of $m'(\alpha)$ as the integral $D(\alpha)$ on p. 1; the mean $D(\alpha)/m(\alpha)$ above is the expectation that (3) computes. That text assumes only that $m'(\alpha)$, the expectation of the random sum $\sum_{i=1}^{L}X_ie^{-\alpha X_i}$, exists as a Lebesgue integral and is finite (pp. 1–2); the condition $\mathbb E\sum_{i=1}^{L}|X_i|e^{-\alpha X_i}<\infty$ above, under which the spine displacements are integrable and (3) holds, is this page's convention.
