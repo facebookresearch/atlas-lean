@@ -11,14 +11,14 @@ $$
 - [Fermi–Pasta–Ulam–Tsingou chain](fermi-pasta-ulam-tsingou-chain.md)
 - [Energy sublevel of the fixed-end FPUT chain](fixed-end-energy-region.md)
 - [The maximal flow of a smooth autonomous vector field](maximal-autonomous-flow.md)
-- [Invariant set of a map](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/is-invariant-set.md)
+- [Invariant set of a map](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/is-invariant-set.md)
 
 ## Proof depends on
 
-- [Sublevel sets are invariant on a finite interval](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/lyapunov-sublevel-sets-and-global-existence/finite-interval-maps-to-sublevel.md)
+- [Sublevel sets are invariant on a finite interval](../../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/lyapunov-sublevel-sets-and-global-existence/finite-interval-maps-to-sublevel.md)
 - [Time maps of a compact invariant region](../../../../Analysis/fixed-point-theory/equilibria-in-invariant-disks/time-maps-of-a-compact-invariant-region.md)
 - [Compact energy sublevels of a confined FPUT chain](compact-energy-regions-of-the-fput-chain.md)
-- [Invariant set as a set equal to its preimage](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/is-invariant-set-iff-preimage-eq.md)
+- [Invariant set as a set equal to its preimage](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/is-invariant-set-iff-preimage-eq.md)
 
 ## Sources
 

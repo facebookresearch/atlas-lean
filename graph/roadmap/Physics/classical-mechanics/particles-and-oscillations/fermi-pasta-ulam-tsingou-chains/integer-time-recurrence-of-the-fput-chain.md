@@ -22,7 +22,7 @@ over positive integers. The distance is in both positions and momenta. No bound 
 - [Phase volume under the FPUT time maps](phase-volume-of-the-fput-chain.md)
 - [Finite invariant measure for the time-one map](time-one-measure-on-energy-regions.md)
 - [Returns to measurable sets in an FPUT energy region](repeated-returns-in-an-fput-energy-region.md)
-- [Invariant Cover Recurrence](../../../../Dynamics/not-yet-classified/ae-frequently-mem-nhds-of-invariant-cove.md)
+- [Invariant Cover Recurrence](../../../../Dynamics/ergodic-theory/ae-frequently-mem-nhds-of-invariant-cove.md)
 - [Almost sure neighborhood recurrence for a conservative map](conservative-returns-to-neighborhoods.md)
 
 ## Sources

@@ -23,7 +23,7 @@ for every Borel $B$. No normalization or positive lower bound on $\lambda(K_E)$ 
 - [Measurability of compact sets in a Hausdorff space](compact-sets-are-measurable.md)
 - [Measure bound for a compact set](finite-volume-on-compact-sets.md)
 - [When restriction gives a finite measure](finite-measure-after-restriction.md)
-- [Measure-preserving maps restricted to a preimage](../../../../Dynamics/ergodic-theory/orbit-averages-in-discrete-and-continuous-time/birkhoff-averages-on-infinite-measure-spaces/restrict-preimage.md)
+- [Measure-preserving maps restricted to a preimage](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/orbit-averages-in-discrete-and-continuous-time/birkhoff-averages-on-infinite-measure-spaces/restrict-preimage.md)
 
 ## Sources
 
