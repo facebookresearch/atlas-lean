@@ -19,13 +19,13 @@ A point $x_\star \in H$ minimizes $F$ if and only if $0 \in \nabla f(x_\star) + 
 ## Depends on
 
 - [The class of smooth strongly convex functions](../function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
-- [The proximal map of a lower semicontinuous convex function](../../../moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [The proximal map of a lower semicontinuous convex function](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/proximal-map-of-a-convex-function.md)
 - [Resolvent and Cayley operator of a maximally monotone operator](../function-and-operator-interpolation/resolvent-and-cayley-operator.md)
 
 ## Proof depends on
 
-- [The proximal map of a lower semicontinuous convex function](../../../moreau-decomposition/proximal-map-of-a-convex-function.md)
-- [Fermat's rule for convex functions](../../../subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
+- [The proximal map of a lower semicontinuous convex function](../../../projections-regularization-and-variational-inequalities/moreau-decomposition/proximal-map-of-a-convex-function.md)
+- [Fermat's rule for convex functions](../../../optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/fermat-s-rule-for-convex-functions.md)
 
 ## Sources
 
