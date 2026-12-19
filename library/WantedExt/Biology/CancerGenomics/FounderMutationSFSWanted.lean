@@ -10,25 +10,24 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.FounderMutationSFS
-public import Mathlib.Basic.Real.ENatENNReal
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
 /-!
-# Founder mutations in the two-type tumour model: limit theorems
+# Limit of the type-1 population in the two-type tumour model
 
-The two limit theorems of Tung and Durrett for the two-type model of
+Tung and Durrett's Theorem 1 concerns the two-type model of
 `Domains.Biology.CancerGenomics.FounderMutationSFS`: type-0 cells idealised as `V₀ e^{λ₀ t}`
 for a fixed `V₀ > 0`, type-1 mutations at the points of a Poisson process of intensity
 `u₁ V₀ e^{λ₀ s}` (`mutationTime`), and type-1 families that are birth–death processes with birth
 rate `1` and death rate `1 - λ₁` (`typeOneSize`), with `0 < λ₀ < λ₁ ≤ 1`, `α = λ₀ / λ₁` and
 `λ₀`, `λ₁` written `l₀`, `l₁`.
 
-* `tendsto_typeOneSize` (Theorem 1): `e^{-λ₁ (t - s_{1/2})} Z₁*(t)` converges in distribution to
-  the sum `V̄₁` of the points of a Poisson process on `(0, ∞)` with `ρ̄(x, ∞) = c_α V₀ x^{-α}`,
-  encoded as `founderSum (c_α V₀) α` under `arrivalLaw`.
-* `lintegral_founderCount` (Eq. (4)): the expected number of those points that are at least `f`
-  times their sum is `SFS_{1A}(f) = sin (π α) / (π α) · (1 / f - 1)^α`.
+The target `tendsto_typeOneSize` states that `e^{-λ₁ (t - s_{1/2})} Z₁*(t)` converges in
+distribution to the sum `V̄₁` of the points of a Poisson process on `(0, ∞)` with
+`ρ̄(x, ∞) = c_α V₀ x^{-α}`, encoded as `founderSum (c_α V₀) α` under `arrivalLaw`.
 
+The expected founder count (Eq. (4)) is proved in
+`Domains.Biology.CancerGenomics.FounderMutationSFSLintegralFounderCount`.
 The constants, the algebra of Theorem 1, the scale invariance of the count, the integral form of
 `SFS_{1A}` and the deterministic `1 / f` laws of Theorems 2 and 3 are proved in
 `Domains.Biology.CancerGenomics.FounderMutationSFS`.
@@ -44,25 +43,11 @@ The constants, the algebra of Theorem 1, the scale invariance of the count, the 
 @[expose] public section
 
 open MeasureTheory Filter Real
-open scoped Topology ENNReal BoundedContinuousFunction
+open scoped Topology BoundedContinuousFunction
 
 namespace WantedExt.Biology.CancerGenomics.FounderMutationSFSWanted
 
 open Domains.Biology.CancerGenomics.FounderMutationSFS
 
-
-/-- **Expected number of founder mutations (Eq. (4)).** Let `0 < α < 1`, `0 < C` and
-`0 < f < 1`. Under `arrivalLaw`, the expected number of points `ξ_j = founderPoint C α e j` of
-the Poisson process on `(0, ∞)` with `ρ̄(x, ∞) = C x^{-α}` that are at least `f` times their sum
-(`founderCount C α f`) is `SFS_{1A}(f) = founderSFS α f = sin (π α) / (π α) · (1 / f - 1)^α`.
-With `C = c_α V₀` these are the type-1 families of Theorem 1, each founded by one advantageous
-(type 1A) mutation, and the count is the number of type 1A mutations with frequency at least `f`
-in the type-1 population.
-
-Source: H.-R. Tung, R. Durrett, PLoS Comput. Biol. 17 (2021) e1008701, Site frequency spectrum,
-Eq. (4). -/
-public theorem_wanted lintegral_founderCount {α C f : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1)
-    (hC : 0 < C) (hf₀ : 0 < f) (hf₁ : f < 1) :
-    ∫⁻ e, (founderCount C α f e : ℝ≥0∞) ∂arrivalLaw = ENNReal.ofReal (founderSFS α f)
 
 end WantedExt.Biology.CancerGenomics.FounderMutationSFSWanted
