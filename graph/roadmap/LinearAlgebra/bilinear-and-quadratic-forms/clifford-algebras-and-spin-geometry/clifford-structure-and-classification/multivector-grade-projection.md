@@ -1,22 +1,30 @@
 # Multivector grade projection in a Clifford algebra
 
-Transporting the natural $\mathbb{Z}$-grading of the exterior algebra across the canonical vector-space isomorphism $\Phi_Q : C\ell(V, Q) \xrightarrow{\sim} \Lambda(V)$ defines the grade-$k$ subspaces and grade projection operators on a Clifford algebra.
+Let $K$ be a field of characteristic other than two, $V$ a $K$-vector space of any dimension and $Q$ a quadratic form on $V$, possibly degenerate. Write $C\ell(V,Q)$ for the Clifford algebra with $v^2=Q(v)\,1$ and $\Lambda(V)$ for the exterior algebra. The polar form is $B_Q(u,v)=\tfrac12(Q(u+v)-Q(u)-Q(v))$.
 
-Let $K$ be a field with $\operatorname{char}(K) \ne 2$, let $(V, Q)$ be a finite-dimensional quadratic space over $K$ with polar symmetric bilinear form $B_Q(u, v) = \frac{1}{2}(Q(u + v) - Q(u) - Q(v))$, and let $C\ell(V, Q)$ be its Clifford algebra under the positive-square convention $v^2 = Q(v)\cdot 1$ for $v \in V$.
+The canonical vector-space isomorphism $\Phi_Q:C\ell(V,Q)\to\Lambda(V)$ sends $1$ to $1$ and takes left multiplication by $v\in V$ to the operator
 
-1. **Chevalley–Riesz vector-space isomorphism:** Using left interior multiplication $i_{B_Q(v, \cdot)}$ on the exterior algebra $\Lambda(V)$, the map $v \mapsto (w \mapsto v \wedge w + i_{B_Q(v, \cdot)}(w))$ squares to $Q(v)\,\mathrm{id}_{\Lambda(V)}$ and therefore induces a canonical $K$-linear isomorphism $\Phi_Q : C\ell(V, Q) \xrightarrow{\sim} \Lambda(V)$ satisfying $\Phi_Q(1) = 1$ and $\Phi_Q(v_1 \cdots v_k) = v_1 \wedge \cdots \wedge v_k$ for pairwise $B_Q$-orthogonal vectors $v_1, \dots, v_k \in V$.
-2. **Grade-$k$ subspace and projection:** For each integer $k \ge 0$, the **$k$-vector subspace** is $C\ell^{(k)}(V, Q) = \Phi_Q^{-1}(\Lambda^k V)$, yielding the direct-sum decomposition $C\ell(V, Q) = \bigoplus_{k=0}^{\dim V} C\ell^{(k)}(V, Q)$. The **$k$-grade projection** $\langle \cdot \rangle_k : C\ell(V, Q) \to C\ell^{(k)}(V, Q)$ is the corresponding linear projection onto $C\ell^{(k)}(V, Q)$.
-3. **Compatibility with $\mathbb{Z}/2$-grading and conjugations:** The even subalgebra and the odd subspace satisfy $C\ell^+(V, Q) = \bigoplus_{k\text{ even}} C\ell^{(k)}(V, Q)$ and $C\ell^-(V, Q) = \bigoplus_{k\text{ odd}} C\ell^{(k)}(V, Q)$. On $C\ell^{(k)}(V, Q)$, the grade involution acts by $\alpha(x) = (-1)^k x$, the reversion by $\tilde{x} = (-1)^{k(k-1)/2} x$, and Clifford conjugation by $\bar{x} = (-1)^{k(k+1)/2} x$.
+$$
+c_v(w)=v\wedge w+i_{B_Q(v,\cdot)}(w),
+$$
 
-## Depends on
+where $i$ denotes left interior multiplication by the indicated linear functional.
 
-- [Even Odd eq parity Piece](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/even-odd-eq-parity-piece.md)
-- [Grade Involution even Odd](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md)
+For each integer $k\ge 0$, let $p_k$ be the [degree projection](../../../../RingTheory/algebras-and-differentials/de-rham-complexes-and-connections/de-rham/projection.md) from $\Lambda(V)$ to $\Lambda^k V$ and $j_k$ the inclusion of that exterior power. The **grade-$k$ projection** is the $K$-linear endomorphism of $C\ell(V,Q)$ given by
 
-## Proof depends on
+$$
+\langle x\rangle_k=\Phi_Q^{-1}\bigl(j_k(p_k(\Phi_Q(x)))\bigr).
+$$
 
-- [Even Odd eq parity Piece](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/even-odd-eq-parity-piece.md)
-- [Grade Involution even Odd](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md)
+Thus the projected multivector lies in the **$k$-vector subspace** $C\ell^{(k)}(V,Q)=\Phi_Q^{-1}(\Lambda^k V)$, viewed inside the Clifford algebra.
+
+## Remarks
+
+The source's claims beyond the statement above. The following properties are separate results in `MathlibExt.LinearAlgebra.CliffordAlgebra.GradeProjection`:
+
+- The Chevalley operator satisfies $c_v^2=Q(v)\,\mathrm{id}_{\Lambda(V)}$. For pairwise $B_Q$-orthogonal vectors $v_1,\ldots,v_k$, the isomorphism sends $v_1\cdots v_k$ to $v_1\wedge\cdots\wedge v_k$, including the empty product (`equivExterior_chevalley_action` and `equivExterior_prod_of_pairwise_orthogonal`).
+- If $n=\dim_K V$ is finite, the grades above $n$ vanish and $C\ell(V,Q)=\bigoplus_{k=0}^n C\ell^{(k)}(V,Q)$ as vector spaces. The projection fixes its own summand and kills the others. The [even subalgebra and odd subspace](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/even-odd-eq-parity-piece.md) are the direct sums of the even and odd grades, respectively (`grade_decomposition`).
+- In finite dimension, the [grade involution](../../../multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/graded-tensor-algebras/grade-involution-even-odd.md), reversion and Clifford conjugation act on $C\ell^{(k)}(V,Q)$ by the respective scalars $(-1)^k$, $(-1)^{k(k-1)/2}$ and $(-1)^{k(k+1)/2}$ (`grade_involutions`).
 
 ## Sources
 
