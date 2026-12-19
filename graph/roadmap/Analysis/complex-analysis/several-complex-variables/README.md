@@ -25,5 +25,6 @@ Holomorphic functions on C^n: Hartogs extension and separate analyticity, Weiers
 - [Strong Noetherian property of coherent analytic sheaves](strong-noetherian-property-of-coherent-analytic-sheaves.md)
 - [Polynomial numerators of rows of a bivariate series](exists-polynomial-rows.md)
 - [Separated recurrences with torus weights](exists-torus-weight-sum.md)
+- [Conjugate reflection of an entire function on the real coordinate slice](conjugate-reflection-of-an-entire-function-on-the-real-coordinate-slice.md)
 
 - [Symmetry of bounded semialgebraic sets with compact holomorphic quotient, as a statement](semialgebraic-bounded-domains-with-compact-quotient.md)
