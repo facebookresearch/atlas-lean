@@ -11,3 +11,4 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Realizing a chart-supported tangent field by a variation](chart-local-fixed-endpoint-variation.md)
 - [Stationary energy characterizes affine geodesics](stationary-energy-affine-geodesic.md)
 - [First variation of length at a regular path](fixed-endpoint-length-variation.md)
+- [The geodesic equation on a height graph](height-graph-geodesic-equation.md)
