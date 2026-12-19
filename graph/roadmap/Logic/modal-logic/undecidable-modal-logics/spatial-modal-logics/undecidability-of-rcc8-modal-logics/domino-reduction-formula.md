@@ -1,6 +1,6 @@
 # The reduction formula of a domino system
 
-Let $\mathcal{D} = (T, H, V)$ be a domino system, an instance of the [quadrant tiling problem](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md): a finite set $T$ of tile types with horizontal and vertical matching relations $H, V \subseteq T \times T$. The page assumes that $T$ is given with a listing $t_1, \dots, t_k$ of its elements, and takes the variables $a = p_1$, $b = p_2$, $c = p_3$, $\mathrm{wall} = p_4$, $\mathrm{floor} = p_5$ and $p_{t_i} = p_{5+i}$ for $1 \leq i \leq k$ of the language $\mathcal{L}_{\mathrm{RCC8}}$ of the [modal logics of topological relations](../modal-logics-of-topological-relations.md). The conjunctions and disjunctions over pairs of tile types below are taken in the lexicographic order of this listing; an empty conjunction is $\top$ and an empty disjunction is $\bot$.
+Let $\mathcal{D} = (T, H, V)$ be a domino system, an instance of the [quadrant tiling problem](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md): a finite set $T$ of tile types with horizontal and vertical matching relations $H, V \subseteq T \times T$. The page assumes that $T$ is given with a listing $t_1, \dots, t_k$ of its elements, and takes the variables $a = p_1$, $b = p_2$, $c = p_3$, $\mathrm{wall} = p_4$, $\mathrm{floor} = p_5$ and $p_{t_i} = p_{5+i}$ for $1 \leq i \leq k$ of the [countable box language](general-region-structures.md) $\mathcal{L}_{\mathrm{RCC8}}$. The conjunctions and disjunctions over pairs of tile types below are taken in the lexicographic order of this listing; an empty conjunction is $\top$ and an empty disjunction is $\bot$.
 
 Write $\langle \mathrm{r} \rangle \psi$ for $\neg [\mathrm{r}] \neg \psi$, use $\vee$, $\rightarrow$, $\top$ and $\bot$ as the usual abbreviations, and let $\Box_u \psi$ be $\psi \wedge \bigwedge_{\mathrm{r} \neq \mathrm{eq}} [\mathrm{r}] \psi$, with the conjunction over the seven relations other than $\mathrm{eq}$ in the order $\mathrm{dc}$, $\mathrm{ec}$, $\mathrm{po}$, $\mathrm{tpp}$, $\mathrm{ntpp}$, $\mathrm{tppi}$, $\mathrm{ntppi}$. Let
 
@@ -56,7 +56,7 @@ The source writes (5.15) as a conjunction over $t, t' \in T$ (p. 15) and uses it
 ## Depends on
 
 - [The quadrant tiling problem](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
-- [Modal logics of topological relations](../modal-logics-of-topological-relations.md)
+- [General region structures](general-region-structures.md)
 
 ## Sources
 
