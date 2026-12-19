@@ -83,12 +83,6 @@ theorem adicThickeningι_comp (n : ℕ) :
     adicThickeningι f I n ≫ f = adicThickeningToBase f I n ≫ adicThickeningBase I n :=
   pullback.condition
 
-/-- The defining square of the `n`-th adic thickening is a pullback square. -/
-theorem isPullback_adicThickening (n : ℕ) :
-    IsPullback (adicThickeningι f I n) (adicThickeningToBase f I n) f
-      (adicThickeningBase I n) :=
-  IsPullback.of_hasPullback f (adicThickeningBase I n)
-
 theorem adicThickeningBase_succ_comp (n : ℕ) :
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor
         (Ideal.pow_le_pow_right (Nat.le_succ (n + 1)) : I ^ (n + 1 + 1) ≤ I ^ (n + 1)))) ≫

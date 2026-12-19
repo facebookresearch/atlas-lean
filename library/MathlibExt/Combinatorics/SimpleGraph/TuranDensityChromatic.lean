@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Turan
 public import MathlibExt.Combinatorics.SimpleGraph.ErdosStoneEdges
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -43,9 +44,10 @@ open Filter Topology Finset _root_.SimpleGraph
 /-- **Turán graphs are `r`-colourable.** Colouring the vertex `v` of `T(n, r)` by `v mod r` is a
 proper colouring with `r` colours (P. Turán, 1941; the parts of `T(n, r)` are its colour
 classes). -/
+@[deprecated "Use `SimpleGraph.Colorable.turanGraph`." (since := "2026-12-15")]
 theorem turanGraph_colorable (n : ℕ) {r : ℕ} (hr : 0 < r) : (turanGraph n r).Colorable r :=
-  ⟨Coloring.mk (fun v => (⟨v.1 % r, Nat.mod_lt _ hr⟩ : Fin r)) fun {v w} hvw h =>
-    hvw (by simpa using congrArg Fin.val h)⟩
+  have : NeZero r := ⟨hr.ne'⟩
+  Colorable.turanGraph n r
 
 /-- **Extremal numbers dominate those of cliques.** If `H` is not `r`-colourable (`r ≥ 1`), the
 Turán graph `T(n, r)` is `H`-free, so `ex(n, K_{r+1}) ≤ ex(n, H)` for every `n` (*Extremal
@@ -58,7 +60,8 @@ theorem extremalNumber_top_le {W : Type*} (H : _root_.SimpleGraph W) {r : ℕ} (
   rw [extremalNumber_top, Fintype.card_fin, Nat.add_sub_cancel]
   have hfree : H.Free (turanGraph n r) := by
     rintro ⟨f⟩
-    exact hH ((turanGraph_colorable n hr).of_hom f.toHom)
+    have : NeZero r := ⟨by omega⟩
+    exact hH ((Colorable.turanGraph n r).of_hom f.toHom)
   simpa using card_edgeFinset_le_extremalNumber hfree
 
 /-- **Lower bound on the Turán density.** If `H` is not `r`-colourable (`r ≥ 1`), then

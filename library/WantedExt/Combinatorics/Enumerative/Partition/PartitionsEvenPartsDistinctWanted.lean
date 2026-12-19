@@ -17,21 +17,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 /--
-**Congruences modulo 24 for partitions with distinct even parts.** Write $\mathrm{ped}(m)$ for the
-number of partitions of $m$ in which the even parts are distinct (odd parts may repeat). For every
-natural number $n$, each of $\mathrm{ped}(225n+43)$, $\mathrm{ped}(225n+88)$,
-$\mathrm{ped}(225n+133)$ and $\mathrm{ped}(225n+223)$ is congruent to $0$ modulo $24$.
-
-Source: Hemjyoti Nath, *New Congruences for Partitions Where the Even Parts Are Distinct*, INTEGERS
-24 (2024), Article A79, Theorem 1.1.
--/
-public theorem_wanted partitionsEvenPartsDistinct_mod24_progressions (n : ℕ) :
-    Nat.ModEq 24 (distinctEvenPartsCount (225 * n + 43)) 0 ∧
-      Nat.ModEq 24 (distinctEvenPartsCount (225 * n + 88)) 0 ∧
-      Nat.ModEq 24 (distinctEvenPartsCount (225 * n + 133)) 0 ∧
-      Nat.ModEq 24 (distinctEvenPartsCount (225 * n + 223)) 0
-
-/--
 **Power-of-five congruence modulo 24 for partitions with distinct even parts.** Write
 $\mathrm{ped}(m)$ for the number of partitions of $m$ in which the even parts are distinct (odd
 parts may repeat). For all natural numbers $k \ge 1$ and $n$,

@@ -19,7 +19,7 @@ Here $(2t)^{-1}\Omega=\{x/(2t):x\in\Omega\}$. In particular the rescaling revers
 
 - [Large-time $L^2$ profile of free evolution](large-time-fourier-profile-of-free-evolution.md): supplies the rescaled comparison wave and its norm estimate.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): let $V_t$ denote the comparison wave in (7.44). Since $\big||u|-|v|\big|\le|u-v|$, the error in the regional probability is at most $(\|\psi_t\|_2+\|V_t\|_2)\|\psi_t-V_t\|_2$. The first factor is two by unitarity, Plancherel and the normalized dilation.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the quadratic phase disappears on taking the modulus. The absolute Jacobian turns the integral of $|V_t|^2$ over $\Omega$ into the momentum integral over $(2t)^{-1}\Omega$.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the quadratic phase disappears on taking the modulus. The absolute Jacobian turns the integral of $|V_t|^2$ over $\Omega$ into the momentum integral over $(2t)^{-1}\Omega$.
 
 ## Sources
 

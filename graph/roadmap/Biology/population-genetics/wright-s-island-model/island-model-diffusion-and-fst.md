@@ -12,6 +12,12 @@ Prerequisites:
 - [Wright's $F_{ST} = 1/(1 + 4Nm)$](tendsto-island-equilibrium.md)
 - [Slatkin's $F_{ST}$](../../coalescent-theory/structured-coalescent/slatkin-fst.md)
 
+## Proof depends on
+
+- [Identity-by-descent recursion in Wright's island model](island-step.md)
+- [Wright's $F_{ST} = 1/(1 + 4Nm)$](tendsto-island-equilibrium.md)
+- [Slatkin's $F_{ST}$ for the finite island model](../../coalescent-theory/structured-coalescent/slatkin-fst.md)
+
 ## Sources
 
 - S. Wright, Evolution in Mendelian populations, *Genetics* 16 (1931), 97–159, <https://doi.org/10.1093/genetics/16.2.97>.

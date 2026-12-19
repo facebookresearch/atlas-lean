@@ -35,7 +35,8 @@ slices, so taking the best slice a second time gives the same envelope at `s`.
   [G. A. Kabatianskii and V. I. Levenshtein, *On bounds for packings on a sphere and in space*
   (pp. 1–17)][kabatianskii1978packings]. It credits the classical exponent in (10) to Theorem 4
   of the latter paper.
-* [OpenAI, *B_SphericalCodes.lean* (lines 28–36, 169–186 and 246–264)][openai2026sphericalcodes].
+* [OpenAI, *B_SphericalCodes.lean* (lines 28–36, 171–178, 182–186 and
+  246–264)][openai2026sphericalcodes].
   The challenge uses strict feasibility for the row and for each finite level.
 -/
 
@@ -59,7 +60,7 @@ infimum of an empty or unbounded-below set is taken to be zero.
 Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, §7.1,
 (89))][openai2026tenadvances] optimizes over the closed interval. For an arbitrary objective we use
 the
-[localization formulas](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L169-L186)
+[localization formulas](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L182-L186)
 of the pinned challenge. -/
 def localize (L : ℝ → ℝ) (s : ℝ) : ℝ :=
   sInf ((fun t ↦ L t + sliceCost s t) '' Set.Icc 0 s)
@@ -103,7 +104,7 @@ private lemma costs_bddBelow {L : ℝ → ℝ} {s m : ℝ} (hs : s < 1)
 real `m` satisfies `m ≤ L u` for every `u ∈ [0, s]`. Then `localize L s ≤ L t + sliceCost s t`.
 
 Source: Derived here by bounding the infimum in [OpenAI, *B_SphericalCodes.lean* (lines
-169–186)][openai2026sphericalcodes] by the cost of the chosen slice. -/
+185–186)][openai2026sphericalcodes] by the cost of the chosen slice. -/
 lemma localize_le_slice {L : ℝ → ℝ} {s t m : ℝ} (ht : t ∈ Set.Icc 0 s) (hs : s < 1)
     (hm : ∀ u ∈ Set.Icc 0 s, m ≤ L u) : localize L s ≤ L t + sliceCost s t :=
   csInf_le (costs_bddBelow hs hm) ⟨t, ht, rfl⟩
@@ -112,7 +113,7 @@ lemma localize_le_slice {L : ℝ → ℝ} {s t m : ℝ} (ht : t ∈ Set.Icc 0 s)
 where `L : ℝ → ℝ` and `m : ℝ`, then `m ≤ localize L s`.
 
 Source: Derived here from the envelope in [OpenAI, *B_SphericalCodes.lean* (lines
-169–186)][openai2026sphericalcodes]: every admissible slice has nonnegative cost. -/
+185–186)][openai2026sphericalcodes]: every admissible slice has nonnegative cost. -/
 lemma le_localize {L : ℝ → ℝ} {s m : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1)
     (hm : ∀ t ∈ Set.Icc 0 s, m ≤ L t) : m ≤ localize L s := by
   refine le_csInf ⟨_, s, ⟨hs₀, le_rfl⟩, rfl⟩ ?_
@@ -123,7 +124,7 @@ lemma le_localize {L : ℝ → ℝ} {s m : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1)
 on `[0, s]`, then `localize L s ≤ L s`.
 
 Source: Derived here by taking the right endpoint in the envelope of [OpenAI,
-*B_SphericalCodes.lean* (lines 169–186)][openai2026sphericalcodes]. -/
+*B_SphericalCodes.lean* (lines 185–186)][openai2026sphericalcodes]. -/
 lemma localize_le_self {L : ℝ → ℝ} {s m : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1)
     (hm : ∀ t ∈ Set.Icc 0 s, m ≤ L t) : localize L s ≤ L s := by
   simpa using localize_le_slice (t := s) ⟨hs₀, le_rfl⟩ hs hm
@@ -131,7 +132,7 @@ lemma localize_le_self {L : ℝ → ℝ} {s m : ℝ} (hs₀ : 0 ≤ s) (hs : s <
 /-- **Localization at zero.** For any `L : ℝ → ℝ`, `localize L 0 = L 0`.
 
 Source: Derived here because the interval in the envelope of [OpenAI, *B_SphericalCodes.lean* (lines
-169–186)][openai2026sphericalcodes] has just one point at zero. -/
+185–186)][openai2026sphericalcodes] has just one point at zero. -/
 @[simp] lemma localize_zero (L : ℝ → ℝ) : localize L 0 = L 0 := by
   simp [localize]
 
@@ -140,7 +141,7 @@ for every `t ∈ [0, s]`, then `localize (localize L) s = localize L s`. The obj
 `L : ℝ → ℝ` need not be continuous or attain its infimum.
 
 Source: Derived here for the envelope in [OpenAI, *B_SphericalCodes.lean* (lines
-169–186)][openai2026sphericalcodes] by adding the costs of nested slices. -/
+182–186)][openai2026sphericalcodes] by adding the costs of nested slices. -/
 lemma localize_idempotent {L : ℝ → ℝ} {s m : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1)
     (hm : ∀ t ∈ Set.Icc 0 s, m ≤ L t) : localize (localize L) s = localize L s := by
   have hrest {t : ℝ} (ht : t ∈ Set.Icc 0 s) : ∀ u ∈ Set.Icc 0 t, m ≤ L u :=
@@ -172,7 +173,7 @@ def sphericalEntropy (u : ℝ) : ℝ := (1 + u) * Real.logb 2 (1 + u) - u * Real
 
 Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, (11),
 (90))][openai2026tenadvances] gives the two objectives. The
-[strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L28-L36)
+[strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L171-L178)
 of the pinned challenge require the cutoff to be strictly below the doubled spectral value; (90)
 allows equality. -/
 def rowObjectives (t : ℝ) : Set ℝ :=
@@ -184,7 +185,7 @@ def rowObjectives (t : ℝ) : Set ℝ :=
 then `0 ≤ z`. No additional bound on `t` is assumed.
 
 Source: Derived here from interlacing entropy nonnegativity applied to the row in [OpenAI,
-*B_SphericalCodes.lean* (lines 28–36)][openai2026sphericalcodes]. -/
+*B_SphericalCodes.lean* (lines 28–36 and 171–178)][openai2026sphericalcodes]. -/
 lemma rowObjectives_nonneg {t z : ℝ} (hz : z ∈ rowObjectives t) : 0 ≤ z := by
   obtain ⟨a, b, hb, hba, _, rfl⟩ := hz
   have hi : Interlacing (![a, 0] : Fin 2 → ℝ) (![b] : Fin 1 → ℝ) := by
@@ -197,7 +198,7 @@ lemma rowObjectives_nonneg {t z : ℝ} (hz : z ∈ rowObjectives t) : 0 ≤ z :=
 contains at least one real cost.
 
 Source: Derived here for the row in [OpenAI, *B_SphericalCodes.lean* (lines
-28–36)][openai2026sphericalcodes] using `b = 1/2` and `a = 1 + 1/(1 - t)`. -/
+28–36 and 171–178)][openai2026sphericalcodes] using `b = 1/2` and `a = 1 + 1/(1 - t)`. -/
 lemma rowObjectives_nonempty {t : ℝ} (ht : t < 1) : (rowObjectives t).Nonempty := by
   let a : ℝ := 1 + 1 / (1 - t)
   have h : 0 < 1 - t := sub_pos.mpr ht
@@ -228,7 +229,7 @@ convention for the real infimum of the empty set.
 
 Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, §7.2,
 (90))][openai2026tenadvances] takes the infimum with a weak cutoff. Here the infimum uses the
-[strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L28-L36)
+[strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L171-L178)
 of the pinned challenge. -/
 def rowRate (t : ℝ) : ℝ := sInf (rowObjectives t)
 
@@ -236,7 +237,7 @@ def rowRate (t : ℝ) : ℝ := sInf (rowObjectives t)
 greatest lower bound of `rowObjectives t`.
 
 Source: Derived here for the costs in [OpenAI, *B_SphericalCodes.lean* (lines
-28–36)][openai2026sphericalcodes] from their nonemptiness and nonnegativity. -/
+28–36 and 171–178)][openai2026sphericalcodes] from their nonemptiness and nonnegativity. -/
 lemma isGLB_rowRate {t : ℝ} (ht : t < 1) : IsGLB (rowObjectives t) (rowRate t) :=
   isGLB_csInf (rowObjectives_nonempty ht) ⟨0, fun _ hz ↦ rowObjectives_nonneg hz⟩
 
@@ -245,7 +246,7 @@ lemma isGLB_rowRate {t : ℝ} (ht : t < 1) : IsGLB (rowObjectives t) (rowRate t)
 
 Source: The indexing type is introduced here for the objectives in [OpenAI, *Ten Advances in
 Mathematics and Theoretical Computer Science* (Ch. 2, (10), (89)–(90))][openai2026tenadvances], with
-the strict variants in [OpenAI, *B_SphericalCodes.lean* (lines 28–36, 169–186 and
+the strict variants in [OpenAI, *B_SphericalCodes.lean* (lines 28–36, 171–178 and
 246–264)][openai2026sphericalcodes]. -/
 inductive LocalizationObjective where
   /--
@@ -253,7 +254,7 @@ inductive LocalizationObjective where
 
   Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, §7.1,
   (89))][openai2026tenadvances] localizes a fixed level. The
-  [finite-level rate](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L264)
+  [finite-level rate](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L253)
   in the pinned challenge uses a strict cutoff. -/
   | level (r : ℕ)
   /--
@@ -262,7 +263,7 @@ inductive LocalizationObjective where
   Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, §7.1,
   (89))][openai2026tenadvances] takes the infimum after localizing each finite level. The strict
   finite levels here follow the
-  [pinned hierarchy](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L264). -/
+  [pinned hierarchy](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L256). -/
   | hierarchy
   /--
   **Single row.** Selects the two-coordinate row rate for localization.
@@ -270,7 +271,7 @@ inductive LocalizationObjective where
   Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, (11),
   (90))][openai2026tenadvances] gives the row objective and its weak-cutoff infimum. Here
   localization acts on the
-  [strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L28-L36)
+  [strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L171-L178)
   of the pinned challenge. -/
   | row
   /--
@@ -292,7 +293,7 @@ of objectives, not bounds on code cardinalities.
 Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science* (Ch. 2, (9)–(11),
 (89)–(90))][openai2026tenadvances] attributes the classical exponent to Kabatianskii–Levenshtein
 (1978), Theorem 4. Unlike the weak constraints in the chapter’s infima, the pinned challenge uses
-[strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L28-L36)
+[strict row costs](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L171-L178)
 and
 [strict level and localized rates](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L264). -/
 def localizedRate : LocalizationObjective → ℝ → ℝ
@@ -307,7 +308,7 @@ def localizedRate : LocalizationObjective → ℝ → ℝ
 
 Source: Derived here from the hierarchy infimum in [OpenAI, *Ten Advances in Mathematics and
 Theoretical Computer Science* (Ch. 2, §7.1, (89))][openai2026tenadvances], using the
-[strict finite levels of the pinned challenge](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L264). -/
+[strict finite levels of the pinned challenge](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L246-L256). -/
 lemma localizedRate_hierarchy_le_level (r : ℕ) {s : ℝ} (hs₀ : 0 ≤ s) (hs : s < 1) :
     localizedRate .hierarchy s ≤ localizedRate (.level r) s := by
   have h (j : ℕ) : 0 ≤ localizedRate (.level j) s :=
