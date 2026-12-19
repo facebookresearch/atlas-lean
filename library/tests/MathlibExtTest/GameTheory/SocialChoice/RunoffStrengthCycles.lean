@@ -12,7 +12,7 @@ import MathlibExt.GameTheory.SocialChoice.RunoffStrengthCycles
 
 namespace MathlibExtTest.GameTheory.SocialChoice.RunoffStrengthCycles
 
-open MathlibExt.GameTheory.SocialChoice.RunoffStrengthCycles Finset
+open MathlibExt.GameTheory MathlibExt.GameTheory.SocialChoice.RunoffStrengthCycles Finset
 
 -- Recheck the *printed* cycle proportions, not the corrected example. At scale 20 the
 -- original profile has eight ABC, seven BCA and five CAB ballots. Both winners are A.
@@ -33,6 +33,16 @@ example : let P := List.replicate 2 (Equiv.refl (Fin 3)) ++
     let Q := addBlocks P 1
     valid true P univ [2, 0, 1] ∧ valid false Q univ [2, 0, 1] ∧ valid false Q univ [2, 1, 0] ∧
       valid true Q univ [2, 0, 1] = false ∧ valid true Q univ [2, 1, 0] = false := by decide
+
+-- Under the public rule the same tied final leaves both finalists as possible winners.
+example : let P := List.replicate 2 (Equiv.refl (Fin 3)) ++
+      List.replicate 3 (Equiv.addRight (2 : Fin 3))
+    let Q := addBlocks P 1
+    SocialChoice.InstantRunoff.Wins (ballots Q) univ 0 ∧
+      SocialChoice.InstantRunoff.Wins (ballots Q) univ 1 := by
+  intro _ _
+  exact ⟨(wins_iff_valid _ _ _).mpr ⟨[2, 1], by decide⟩,
+    (wins_iff_valid _ _ _).mpr ⟨[2, 0], by decide⟩⟩
 
 -- Check explicitly that a single block consists of four different rotations. Check the two
 -- intermediate tallies in the four-candidate election with this one block added.
