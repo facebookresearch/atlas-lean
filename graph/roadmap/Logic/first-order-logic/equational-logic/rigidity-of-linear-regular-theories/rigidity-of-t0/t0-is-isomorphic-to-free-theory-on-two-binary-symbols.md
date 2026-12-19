@@ -14,7 +14,7 @@ The source's claims beyond the statement above. The source states this in the fi
 
 ## Proof depends on
 
-None.
+- [Equational calculus](../../equational-calculus.md)
 
 ## Sources
 

@@ -6,16 +6,26 @@ $$
 A' \vdash I(f) = I'(f) : \vec x_n
 $$
 
-for every $n \in \omega$ and every $f \in L_n$. With interpretations identified in this way, equational theories and their interpretations form a [category](../../../../../CategoryTheory/categories-and-functors/category.md) $\mathbf{ET}$.
+in the [equational calculus](../../equational-calculus.md) for every $n \in \omega$ and every $f \in L_n$. Identities and composition in $\mathbf{ET}$ are defined as follows:
 
-Two equational theories $T$ and $T'$ are *isomorphic* in $\mathbf{ET}$ when there exist morphisms $[I] : T \to T'$ and $[J] : T' \to T$ in $\mathbf{ET}$ that are mutually inverse, meaning $[J] \circ [I] = \mathrm{id}_T$ and $[I] \circ [J] = \mathrm{id}_{T'}$.
+- For each equational theory $T = (L, A)$, the *identity morphism* $\mathrm{id}_T := [\mathrm{Id}_T] : T \to T$ is represented by the interpretation $\mathrm{Id}_T$ that sends every $n$-ary function symbol $f \in L_n$ ($n \in \omega$) to the term in context $f(x_1, \dots, x_n) : \vec x_n$ (for a nullary symbol $f \in L_0$, the constant term $f : \vec x_0$ in the empty context $\vec x_0$).
+- Given morphisms $[I] : T \to T'$ and $[J] : T' \to T''$, their *composite* $[J] \circ [I] := [J \circ I] : T \to T''$ is represented by the interpretation $J \circ I : T \to T''$ defined by
+
+$$
+(J \circ I)(f) := \bar J(I(f)) : \vec x_n
+$$
+
+for every $n \in \omega$ and every $f \in L_n$, where $\bar J$ is the extension of $J$ to terms of [Interpretations of equational theories](../interpretations-of-equational-theories.md).
+
+With these objects, morphisms, identities and composition, $\mathbf{ET}$ is a [category](../../../../../CategoryTheory/categories-and-functors/category.md). Two equational theories $T$ and $T'$ are *isomorphic* in $\mathbf{ET}$ when there exist morphisms $[I] : T \to T'$ and $[J] : T' \to T$ in $\mathbf{ET}$ that are mutually inverse, meaning $[J] \circ [I] = \mathrm{id}_T$ and $[I] \circ [J] = \mathrm{id}_{T'}$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Szawiel and Zawadowski state that equational theories and interpretations identified modulo provable equality form the category $\mathbf{ET}$ without printing formulas for composition or identities (Section 2, pp. 4–5), and use mutually inverse interpretations to show isomorphism in $\mathbf{ET}$ (Section 6, p. 26). For $\mathbb{S}$-relative $\lambda$-ary algebraic theories, Kawase defines a category $\mathbf{Th}_\lambda^{\mathbb{S}}$ whose morphisms are equivalence classes modulo provable equality, with composition $(\sigma \circ \rho)(\omega) = (\omega^\rho)^\sigma$ and identity $\omega^{\mathrm{id}} = \omega$ (Section 2, Definitions 2.13 and 2.16(i), pp. 669–670).
+The source's claims beyond the statement above. Szawiel and Zawadowski introduce $\mathbf{ET}$ with interpretations identified modulo provable equality (2014, Section 2, pp. 4–5), use mutually inverse interpretations to show isomorphism in $\mathbf{ET}$ (2014, Section 6, p. 26), and evaluate composed interpretations by extending the second interpretation to terms and recognizing $a \mapsto a(x_1, \dots, x_n) : \vec x_n$ as the identity (2015, Section 6, proof of Proposition 6.1, p. 28).
 
 ## Depends on
 
+- [Equational calculus](../../equational-calculus.md)
 - [Linear-regular equational theories](../linear-regular-equational-theories.md)
 - [Interpretations of equational theories](../interpretations-of-equational-theories.md)
 - [Category](../../../../../CategoryTheory/categories-and-functors/category.md)
@@ -26,6 +36,6 @@ None.
 
 ## Sources
 
-- S. Szawiel and M. Zawadowski, "Theories of analytic monads", [arXiv:1204.2703v2](https://arxiv.org/abs/1204.2703v2) (28 April 2012): Section 2, pp. 4–5 (the category $\mathbf{ET}$ of equational theories and identification of interpretations modulo provable equality), and Section 6, p. 26 (isomorphism in $\mathbf{ET}$ via mutually inverse interpretations). Published in *Mathematical Structures in Computer Science* 24(6), 2014, article e240604, doi:10.1017/S0960129513000868 (not read; unverified).
-- M. Bojańczyk, S. Szawiel and M. Zawadowski, "Rigidity is undecidable", [arXiv:1204.4906v1](https://arxiv.org/abs/1204.4906v1) (22 April 2012): Section 2, p. 2 (interpretations and their identification modulo provable equality). Published in *Mathematical Structures in Computer Science* 24(6), 2014, article e240605, doi:10.1017/S096012951300087X (not read; unverified).
-- Y. Kawase, "Relativized universal algebra via partial Horn logic", *Theory and Applications of Categories* 45(18), 2026, pp. 660–716, [published PDF](http://www.tac.mta.ca/tac/volumes/45/18/45-18.pdf): Section 2, Definitions 2.13 and 2.16(i), pp. 669–670 (the category $\mathbf{Th}_\lambda^{\mathbb{S}}$ of $\mathbb{S}$-relative $\lambda$-ary algebraic theories, its composition and its identity morphisms).
+- S. Szawiel and M. Zawadowski, "Theories of analytic monads", *Mathematical Structures in Computer Science* 24(6), 2014, article e240604, doi:10.1017/S0960129513000868 (not read; unverified); read as [arXiv:1204.2703v2](https://arxiv.org/abs/1204.2703v2) (28 April 2012): Section 2, pp. 4–5 (the category $\mathbf{ET}$ of equational theories and identification of interpretations modulo provable equality), and Section 6, p. 26 (isomorphism in $\mathbf{ET}$ via mutually inverse interpretations).
+- S. Szawiel and M. Zawadowski, "Monads of Regular Theories", *Applied Categorical Structures* 23(3), 2015, pp. 215–262, doi:10.1007/s10485-013-9331-x (not read; unverified); read as [arXiv:1207.0121v1](https://arxiv.org/abs/1207.0121v1) (30 June 2012): Section 6, proof of Proposition 6.1, p. 28 (composition of interpretations by term extension and identity sending $a \in L_n$ to $a(x_1, \dots, x_n) : \vec x_n$).
+- M. Bojańczyk, S. Szawiel and M. Zawadowski, "Rigidity is undecidable", *Mathematical Structures in Computer Science* 24(6), 2014, article e240605, doi:10.1017/S096012951300087X (not read; unverified); read as [arXiv:1204.4906v1](https://arxiv.org/abs/1204.4906v1) (22 April 2012): Section 2, p. 2 (interpretations, their extension to terms, and identification modulo provable equality).
