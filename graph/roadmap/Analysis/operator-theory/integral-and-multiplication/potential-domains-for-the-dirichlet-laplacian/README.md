@@ -7,3 +7,5 @@ These pages compare the operator and form domains of the interval Dirichlet Lapl
 - [Integrable potentials on the Dirichlet form domain](integrable-potentials-on-the-dirichlet-form-domain.md)
 - [Potential with inverse-square-root poles at rational points](potential-with-inverse-square-root-poles.md)
 - [Trivial operator-domain intersection for the dense-pole potential](trivial-domain-intersection-for-the-dense-poles.md)
+- [Form-norm completion of the interval Dirichlet Laplacian](form-norm-completion-of-the-interval-dirichlet-laplacian.md)
+- [Weighted quadratic form of a real interval multiplier](weighted-quadratic-form-of-a-real-interval-multiplier.md)
