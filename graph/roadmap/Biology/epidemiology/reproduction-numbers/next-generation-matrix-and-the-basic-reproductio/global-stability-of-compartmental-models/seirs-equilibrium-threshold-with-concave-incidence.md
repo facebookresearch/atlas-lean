@@ -23,12 +23,12 @@ Then:
 
 - [Equilibrium threshold for SIRS with concave incidence](sirs-equilibrium-threshold-with-concave-incidence.md), Lemma 3.3. Section 3.2, pp. 119–120, explicitly omits the proof of Lemma 3.8 because it is the same as the proof of Lemma 3.3.
 - Section 3.2, pp. 119–120: the SEIRS equilibrium equalities preceding Lemma 3.7.
+- [Equilibrium equations for SEIRS with concave incidence](seirs-equilibrium-equations-with-concave-incidence.md).
 
 ## Expansion
 
-- Resolve the parameter conventions named in the SEIRS definition, including those for $\theta$ and $\alpha+\mu$ in the equilibrium equalities.
-- Account for the adaptation of Lemma 3.3 to the SEIRS equilibrium equalities.
-- Complete the proof obligations inherited from Lemma 3.3.
+
+The equilibrium-equations lemma derives the necessary incidence relation, the linear balance between $S$ and $I$, and the value of $E$ determined by $I$, using $\theta>0$ and $\alpha+\mu>0$ for the divisions. Resolve the remaining rate conventions, including the signs needed for the balance line to be strictly decreasing, and prove that each admissible intersection yields an equilibrium of the reduced system. Complete the adaptation of Lemma 3.3 by treating the disease-free boundary and proving that there is exactly one admissible positive intersection for $R_0>1$ and none for $R_0\le1$, including at equality.
 
 ## Sources
 
