@@ -57,12 +57,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with total completion time bound (`P|fixⱼ, pⱼ = 1|∑
-Cⱼ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
-polynomial time. -/
-public theorem_wanted unitDedicatedProcessorCompletionTime_mem_NP :
-    unitDedicatedProcessorCompletionTimeDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to UNIT-TIME DEDICATED-PROCESSOR SCHEDULING with total completion time bound
 (`P|fixⱼ, pⱼ = 1|∑ Cⱼ`).** The reduction is polynomial-time and preserves the decision on every
 bit string.
