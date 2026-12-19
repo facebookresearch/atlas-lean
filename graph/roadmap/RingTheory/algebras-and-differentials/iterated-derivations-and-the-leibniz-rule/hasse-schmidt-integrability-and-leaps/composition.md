@@ -22,7 +22,7 @@ At infinite length the series and their extensions are interpreted in the formal
 
 ## Expansion
 
-Use the coefficientwise correspondence and the extension that fixes the parameter; at infinite length work compatibly with all truncations. Inverses are for composition of the series automorphisms, not termwise inverses of the maps.
+The binary composition formula gives a [bound on the first nonzero degree](first-nonzero-degree-of-composition.md), [control of coefficients under a correction that vanishes at low degrees](composition-with-a-late-correction.md), and the [coefficient formula for an ordered product](ordered-composition-coefficients.md). To establish the group law itself, justify the coefficientwise correspondence and why the parameter-fixing extension is a unique automorphism, treating infinite length by compatibility with all finite truncations.
 
 ## Sources
 

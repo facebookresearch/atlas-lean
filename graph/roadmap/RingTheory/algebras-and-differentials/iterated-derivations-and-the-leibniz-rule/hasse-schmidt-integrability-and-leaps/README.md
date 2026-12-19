@@ -30,6 +30,9 @@ How far can an ordinary derivation be continued as the first coefficient of a mu
 
 - [Hasse differentiation of order $k$](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/definition.md), a specific family on polynomials.
 - [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md), for binomial weights on ordinary iterates.
+- [First nonzero degree of a Hasse–Schmidt composition](first-nonzero-degree-of-composition.md)
+- [Coefficients after a Hasse–Schmidt correction that vanishes at low degrees](composition-with-a-late-correction.md)
+- [Coefficients of an ordered product of Hasse–Schmidt derivations](ordered-composition-coefficients.md)
 
 ## Sources
 
