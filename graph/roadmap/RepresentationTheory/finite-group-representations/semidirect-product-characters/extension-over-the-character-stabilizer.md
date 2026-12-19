@@ -1,19 +1,12 @@
 # Extending an abelian character over its stabilizer
 
-Suppose the finite group $H$ acts by automorphisms on the finite abelian group $A$. On $\widehat A=\operatorname{Hom}(A,\mathbb C^\times)$ use the action $(h\cdot x)(a)=x(h^{-1}(a))$. Given $x\in\widehat A$, write $H_x$ for its stabilizer in $H$. On $A\rtimes H_x$ the map
+Suppose the finite group $H$ acts by automorphisms on the finite abelian group $A$, via a group homomorphism $\alpha:H\to\operatorname{Aut}(A)$. On $\widehat A=\operatorname{Hom}(A,\mathbb C^\times)$ use the action $(h\cdot y)(a)=y(\alpha(h^{-1})(a))$ for every $h\in H$, $y\in\widehat A$ and $a\in A$. Given $x\in\widehat A$, write $H_x$ for its stabilizer in $H$, and form $A\rtimes H_x$ using the restriction of $\alpha$ to $H_x$.
 
+There is a group homomorphism $\widetilde x:A\rtimes H_x\to\mathbb C^\times$ satisfying
 $$
 \widetilde x(a,s)=x(a)\qquad(a\in A,\ s\in H_x)
 $$
-
-is a one-dimensional complex character extending $x$.
-
-## Depends on
-
-- [Semidirect product of groups](../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-- [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
-- [Multiplication-preserving maps and group homomorphisms](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
-- [The one-dimensional representation of a homomorphism](../representations-of-finite-abelian-groups/of-monoid-hom.md)
+and whose restriction along $a\mapsto(a,1)$ is $x$. Let $V=\mathbb C_{\widetilde x}$ be the complex representation on $\mathbb C$ in which $g\in A\rtimes H_x$ acts by multiplication by $\widetilde x(g)$. Then $\dim_{\mathbb C}V=1$ and its character satisfies $\chi_V(g)=\widetilde x(g)$ for every $g\in A\rtimes H_x$, with the values of $\widetilde x$ viewed in $\mathbb C$.
 
 ## Sources
 
