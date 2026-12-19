@@ -24,7 +24,7 @@ The set $A$ need not be open and may have measure zero. No integrability or boun
 
 - [Measurable inner representative](../../completion-of-measures-and-null-measurable-sets/measurable-inner-version.md)
 - [Measurable representative for a countably generated target](../../completion-of-measures-and-null-measurable-sets/measurable-function-version.md)
-- [Lusin's theorem](../../../integration/lusin-s-theorem/lusin.md)
+- [Lusin's theorem](../../../integration/convergence-theorems-and-modes-of-convergence/lusin-s-theorem/lusin.md)
 - [Tietze extension theorem for functions into a closed interval](../../../../Topology/general-topology/tietze-extension.md)
 
 ## Sources
