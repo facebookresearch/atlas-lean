@@ -24,6 +24,8 @@ Positive definite and semidefinite matrices, criteria for definiteness, and ineq
 - [Minimum rank for a positive semidefinite completion of two overlapping blocks](is-least-rank-pos-semidef-two-cliques.md)
 - [Saddle Point Quadratic Form](saddle-quadratic-form-neg.md)
 - [Projection Trace Support](trace-mul-eq-one-iff.md)
+- [Gram matrices](gram-matrices/README.md)
+- [The Löwner order on matrices](the-l-wner-order-on-matrices/README.md)
 
 ## Related topics
 
