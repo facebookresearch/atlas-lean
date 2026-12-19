@@ -22,6 +22,10 @@ where $\langle\cdot,\cdot\rangle$ is the Euclidean inner product. The definition
 
 - [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
 
+## Expansion
+
+The [operator-norm estimate](operator-norm-control-for-perturbed-gaussian-matrices.md) converts square-root closeness into a bound on the matrices themselves. The [integer-power product integral](integer-power-perturbed-gaussian-product-integral.md) expresses the powered mixtures using repeated matrix–velocity samples; the [Gaussian-weighted probability measure](gaussian-weighted-probability-measure.md) normalizes each sample law, and [completion of the square](square-completion-for-perturbed-gaussian-products.md) isolates the velocity variance. The remaining steps toward [Approximate monotonicity of perturbed Gaussian mixtures](perturbed-gaussian-approximate-monotonicity.md) are the determinant-weighted moment expansion and the extrapolation from positive integer to positive real powers. The ensuing estimate at time one is stated in [Determinant bound for perturbed Gaussian mixtures](perturbed-gaussian-determinant-bound.md).
+
 ## Sources
 
 - J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya conjectures*, Acta Math. **196** (2006), 261–302, Section 4, operator-norm convention and definition of $f_j$ in the proposition on approximate monotonicity. [DOI: 10.1007/s11511-006-0006-4](https://doi.org/10.1007/s11511-006-0006-4).
