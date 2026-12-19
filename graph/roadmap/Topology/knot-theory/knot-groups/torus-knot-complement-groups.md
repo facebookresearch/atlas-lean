@@ -6,16 +6,15 @@ $$\langle a,b\mid a^m=b^n\rangle.$$
 
 The generators represent the core circles of the two solid tori in $S^3$. In the mapping-cylinder model of the complement, one loop on their common circle maps to $m$ turns of the first core and $n$ turns of the second.
 
-## Expansion
-
-Separate the standard torus embedding, the two mapping cylinders and their common circle, and the application of van Kampen to their fundamental groups.
-
 ## Depends on
 
 - [Complement of a knot](knot-complement.md)
 - [Knot group](knot-group.md)
 - [Standard torus curve in three-space](../distortion-of-knots/standard-torus-curve.md)
 - [Finite group presentations](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
+- [Standard solid-torus decomposition of the three-sphere](standard-solid-torus-decomposition.md)
+- [The quotient-cylinder complex for two circle power maps](torus-knot-quotient-cylinder.md)
+- [Two mapping cylinders with a common domain circle](torus-knot-mapping-cylinder-halves.md)
 
 ## Proof depends on
 
@@ -23,6 +22,9 @@ Separate the standard torus embedding, the two mapping cylinders and their commo
 - [Fundamental group of the circle](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
 - [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
 - [A mapping cylinder retracts onto its target](../../algebraic-topology/homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+- [A torus-knot complement retracts onto the quotient-cylinder complex](torus-knot-complement-deformation-retraction.md)
+- [Compactification preserves the fundamental group of a torus-knot complement](torus-knot-compactification-fundamental-group.md)
+- [Fundamental group of the quotient-cylinder complex](torus-knot-quotient-cylinder-fundamental-group.md)
 
 ## Sources
 
