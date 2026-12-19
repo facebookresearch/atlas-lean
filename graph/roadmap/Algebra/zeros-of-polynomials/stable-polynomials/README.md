@@ -19,13 +19,24 @@
 - [Real-rootedness of univariate specializations of real stable polynomials](is-real-rooted-univariate-specialization.md)
 - [Subtracting a partial derivative preserves stability](sub-pderiv.md)
 - [Subtracting a partial derivative preserves real stability](sub-pderiv-2.md)
-- [Partial symmetrization of stable multi-affine polynomials](partial-symmetrization-of-stable-multiaffine-polynomials.md)
 - [The mixed differential preserves stability](mixed-differential.md)
 - [The mixed differential preserves real stability](mixed-differential-2.md)
 
 ## Multiaffine stability criteria
 
 - [Testing real stability of multiaffine polynomials by Rayleigh differences](rayleigh-differences-for-multiaffine-polynomials/README.md)
+
+## Partial symmetrization
+
+- [Generating polynomial of complex masses on subsets](generating-polynomial-of-complex-subset-masses.md)
+- [Averaging a polynomial with a transposition](averaging-a-polynomial-with-a-transposition.md)
+- [The one-variable Hermite–Kakeya–Obreschkoff test](one-variable-real-pencil-test.md)
+- [Testing stability on lines of strictly positive direction](stability-on-positive-direction-lines.md)
+- [Real polynomial pencils and complex stability](real-pencils-and-complex-stability.md)
+- [A weighted swap preserves bivariate real stability](real-stability-under-a-weighted-swap.md)
+- [A weighted swap with a strictly stable input](strict-input-to-a-weighted-swap.md)
+- [A weighted swap preserves bivariate complex stability](complex-stability-under-a-weighted-swap.md)
+- [Stability of partial symmetrization in any number of variables](stability-of-partial-symmetrization.md)
 
 ## The monotone column permanent theorem
 
