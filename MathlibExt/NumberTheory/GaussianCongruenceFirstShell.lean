@@ -14,10 +14,11 @@ import Mathlib.Tactic
 /-!
 # The first shell in a Gaussian congruence lattice
 
-A chosen square root of minus one sorts the norm-$p$ points into two lattices. In one
-lattice the inner product and the determinant with a fixed boundary vector are both
-multiples of $p$. Dividing them by $p$ gives integral coordinates in that vector and
-its quarter-turn. The first shell is therefore a single four-element orbit.
+A chosen square root of minus one sorts the integer points of squared Euclidean length
+$x^2+y^2=p$ into two lattices. In one lattice the inner product and the determinant with a
+fixed boundary vector are both multiples of $p$. Dividing them by $p$ gives integral
+coordinates in that vector and its quarter-turn. The first shell is therefore a single
+four-element orbit.
 
 ## References
 
@@ -43,10 +44,12 @@ private lemma coords {p : ℕ} [hp : Fact p.Prime] (k : ZMod p) (hk : k ^ 2 = -1
   refine ⟨u,v,X,Y,?_⟩; rw [X,Y,← hab]; ring
 
 /-- **The first shell in one Gaussian congruence lattice consists of four quarter-turns.**
-For an odd prime $p=a^2+b^2$ choose $k^2=-1$ modulo $p$ with $b=ka$ modulo $p$.
-In the lattice $y=kx$ modulo $p$ there are no nonzero vectors of norm less than $p$.
-Exactly the four quarter-turns of $(a,b)$ lie on the boundary, and every integral point
-of norm $p$ belongs to exactly one of the two congruence lattices.
+Let $p \ne 2$ be a prime, let $k$ be a residue modulo $p$ with $k^2=-1$, and let $a, b$ be
+integers with $a^2+b^2=p$ and $b \equiv ka \pmod p$. In the lattice of integer points
+$(x,y)$ with $y \equiv kx \pmod p$, the only point of squared Euclidean length
+$x^2+y^2<p$ is the origin, and the points with $x^2+y^2=p$ are exactly the four
+quarter-turns $(a,b)$, $(-b,a)$, $(-a,-b)$, $(b,-a)$. Every integer point with $x^2+y^2=p$
+satisfies exactly one of $y \equiv kx$ and $y \equiv -kx \pmod p$.
 
 Source: Keith Conrad, *Sums of two squares and lattices*, pp. 1–2, after display (1),
 <https://kconrad.math.uconn.edu/blurbs/ugradnumthy/Picksumofsq.pdf>. Conrad credits the
