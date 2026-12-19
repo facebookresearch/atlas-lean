@@ -14,3 +14,6 @@ The product formula compares the sum of the principal arguments of the two facto
 - [When the principal logarithm inverts the exponential](principal-logarithm-of-an-exponential.md)
 - [Derivative of a logarithm branch](derivative-of-a-logarithm-branch.md)
 - [Principal value of a complex power](principal-value-of-a-complex-power.md)
+- [Derivative of a fixed complex power of a function](derivative-of-a-fixed-complex-power-of-a-function.md)
+- [Adding exponents of a principal power](adding-exponents-of-a-principal-power.md)
+- [Iterating principal powers in the logarithm strip](iterating-principal-powers-without-changing-the-logarithm-branch.md)
