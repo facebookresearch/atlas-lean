@@ -21,6 +21,7 @@ The radical here is taken in $S$.
 
 ## Proof depends on
 
+- [A module is Noetherian iff every increasing chain of submodules stabilizes](../../../noetherian-and-artinian-rings/noetherian-acc.md), with $R$ as a module over itself, for finite generation of $P=\sqrt{Q_i}$ in the coefficientwise reduction modulo $P$.
 - [The least prime containing a primary ideal](../../../noetherian-and-artinian-rings/primary-decomposition/least-prime.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [An ideal is prime if and only if its quotient ring is an integral domain](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)

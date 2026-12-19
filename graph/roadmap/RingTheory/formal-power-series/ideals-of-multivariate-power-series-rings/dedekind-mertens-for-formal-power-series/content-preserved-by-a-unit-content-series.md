@@ -13,16 +13,11 @@ The hypothesis is $c(f)=R$; it does not require $f$ to have a multiplicative inv
 
 ## Proof depends on
 
-- [Content estimates for the sum and product of two series](sum-and-product-estimates.md)
 - [Product coefficients when the right factor has coefficients in a left ideal](right-factor-coefficients-in-an-ideal.md), with the ideal $c(g)$.
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](../../../noetherian-and-artinian-rings/lasker-noether-theorem.md)
 - [The second content lies in each primary component of the product content](content-in-a-primary-component.md)
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-
-## Expansion
-
-Assemble the reverse inclusion by transporting a finite primary decomposition of $c(fg)$ to the component test. Handle $c(fg)=R$ without choosing a component. For a proper product content, pass from the individual containments to the intersection in $R$, keeping the primary extension argument in the one-variable series ring separate. For the forward inclusion, convert the coefficient bound to a bound on the generated ideal.
 
 ## Sources
 

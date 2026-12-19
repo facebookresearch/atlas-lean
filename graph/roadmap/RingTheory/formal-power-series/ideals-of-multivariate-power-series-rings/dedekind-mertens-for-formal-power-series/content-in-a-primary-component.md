@@ -17,6 +17,7 @@ $$c(g)\subseteq Q_i.$$
 
 ## Proof depends on
 
+- [A module is Noetherian iff every increasing chain of submodules stabilizes](../../../noetherian-and-artinian-rings/noetherian-acc.md), with $R$ as a module over itself, for finite generation of both $Q_i$ and $P=\sqrt{Q_i}$.
 - [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [A coefficient test for extension of a finitely generated ideal](../extended-ideals-in-power-series-rings/finitely-generated-coefficient-test.md), for the product and the finitely generated ideal $Q_i$.
@@ -29,7 +30,7 @@ $$c(g)\subseteq Q_i.$$
 
 ## Expansion
 
-Supply the primary ideal test for the extension $Q_iS$ along the constant series map. In the coefficient ring, put $P=\sqrt{Q_i}$ and obtain a power of $P$ contained in $Q_i$. For a series nonzero modulo $Q_i$, find a scalar multiple which remains nonzero modulo $Q_i$ but is killed there by $P$. Relate avoidance of the radical of $Q_iS$ by the other factor to the existence of a coefficient outside $P$, using finite generation and the power bound. Separate the first coefficient of the multiple that survives modulo $Q_i$ and the first coefficient of the other factor outside $P$. Account for all the other summands of the product coefficient at the sum of those indices. Keep the properness check for $Q_iS$ separate.
+Supply the primary ideal test for the extension $Q_iS$ along the constant series map. In $R$, put $P=\sqrt{Q_i}$ and obtain $P^N\subseteq Q_i$ for some $N\ge 1$. Track extension along $R\to S$: the needed inclusion is $(PS)^N=(P^N)S\subseteq Q_iS$. For a series nonzero modulo $Q_iS$, find a scalar multiple which remains nonzero modulo $Q_iS$ but is killed there by $P$. Test the individual coefficients modulo $Q_i$ in $R$. Relate avoidance of the radical of $Q_iS$ by the other factor to the existence of a coefficient outside $P$, using finite generation and the power bound. Separate the first coefficient of the multiple that survives modulo $Q_i$ and the first coefficient of the other factor outside $P$. Account for all the other summands of the product coefficient at the sum of those indices. Keep the properness check for $Q_iS$ separate.
 
 ## Sources
 
