@@ -30,7 +30,7 @@ namespace MathlibExt.NumberTheory
 
 open Finset
 
-private noncomputable def fac {k p : ℕ} [NeZero p] (h : Fin k → ZMod p) : ℚ :=
+private noncomputable def fac {k p : ℕ} (h : Fin k → ZMod p) : ℚ :=
   (1 - ((univ.image h).card:ℚ)/p)/(1-1/(p:ℚ))^k
 
 private lemma mean (k p : ℕ) (hp : p.Prime) [NeZero p] :
