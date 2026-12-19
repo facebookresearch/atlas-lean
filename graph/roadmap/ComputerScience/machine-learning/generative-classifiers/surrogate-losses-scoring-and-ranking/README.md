@@ -10,3 +10,6 @@ Quantitative calibration of surrogate losses, Bregman and f-divergence character
 - [Steinwart's calibration-function characterization of loss comparisons](steinwart-calibration-function-inequalities.md)
 - [Surrogate regret bounds for bipartite ranking via strongly proper losses](strongly-proper-losses-bipartite-ranking-regret.md)
 - [Zhang's excess-risk comparison inequality for convex margin losses](convex-surrogate-excess-risk-comparison.md)
+- [Hinge and zero-one loss have proportional divergence generators](hinge-and-zero-one-divergence-generators.md)
+- [Reflected convex conjugate of the hinge divergence generator](hinge-divergence-reflected-conjugate.md)
+- [A nonconvex margin loss with the hinge divergence generator](nonconvex-loss-with-hinge-divergence.md)
