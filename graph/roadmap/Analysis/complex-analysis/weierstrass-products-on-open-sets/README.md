@@ -7,3 +7,5 @@ These pages cover elementary factors, convergence of holomorphic products, and t
 - [Compact-uniform absolute convergence of a product of holomorphic functions](holomorphic-product-and-zeros.md)
 - [Prescribing zero orders on an arbitrary open subset of the plane](prescribed-zero-orders-in-an-open-set.md)
 - [A meromorphic function on an open plane set is a global holomorphic quotient](meromorphic-as-global-holomorphic-quotient.md)
+- [Nonnegative Taylor coefficients of the normalized elementary-factor deviation](normalized-elementary-factor-deviation.md)
+- [Unit-disc bound for a Taylor series with nonnegative coefficients](nonnegative-taylor-coefficients-unit-disc-bound.md)

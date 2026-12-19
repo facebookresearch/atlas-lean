@@ -15,10 +15,8 @@ The factor $z\mapsto E_m(z/a)$, for $a\ne0$, has a simple zero at $a$; increasin
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiating the exponential polynomial gives the derivative of $1-E_m$ as $w^m$ times that exponential.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): on a neighborhood of the closed unit disc the Taylor expansion may be used inside a larger disc centered at zero.
-
-## Expansion
-
-Attach the nonnegative Taylor coefficients of $(1-E_m(w))/w^{m+1}$ after removal at zero and their maximum bound by the value at one (Lemmas 8.2.2–3, p. 200).
+- [Nonnegative Taylor coefficients of the normalized elementary-factor deviation](normalized-elementary-factor-deviation.md): write $1-E_m(w)=w^{m+1}H_m(w)$, where $H_m$ is entire and has nonnegative Taylor coefficients at zero.
+- [Unit-disc bound for a Taylor series with nonnegative coefficients](nonnegative-taylor-coefficients-unit-disc-bound.md): apply the bound to $H_m$, using $H_m(1)=1-E_m(1)=1$, and multiply by $|w|^{m+1}$. The factorization also holds at $w=0$.
 
 ## Sources
 
