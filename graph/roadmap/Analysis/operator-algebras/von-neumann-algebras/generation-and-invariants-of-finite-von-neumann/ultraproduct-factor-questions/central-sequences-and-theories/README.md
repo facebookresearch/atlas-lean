@@ -10,3 +10,4 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 20: Distinct theories of Gamma non-McDuff factors](distinct-theories-of-gamma-non-mcduff-factors.md) (Question as posed)
 - [Problem 21: Super McDuffness of Thompson’s group factor](super-mcduffness-of-thompson-s-group-factor.md) (Open (source-reported))
 - [Problem 22: McDuffness of tensor factors](mcduffness-of-tensor-factors.md) (Open (source-reported))
+- [McDuffness of Thompson’s group factor](mcduffness-of-thompson-s-group-factor.md)
