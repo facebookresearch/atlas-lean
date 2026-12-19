@@ -12,12 +12,10 @@ public import MathlibExt.Algebra.Homology.ShortComplex.RelativeSubmoduleQuotient
 /-!
 # Naturality of the concrete relative quotient sequence
 
-Filtration-preserving semilinear maps induce the native maps between relative
-quotients. They commute with the earned kernel equivalence and the original
-inclusions. The same coefficient map commutes with the existing third
-isomorphism theorem; no new first or third isomorphism factory is defined.
-
-Source: derived here.
+Filtration-preserving semilinear maps induce the maps between relative
+quotients. They commute with the kernel equivalence and the inclusions. The same
+coefficient map commutes with the existing third
+isomorphism theorem.
 -/
 
 @[expose] public noncomputable section
@@ -33,11 +31,9 @@ variable {R : Type uR} {S : Type uS} [Ring R] [Ring S]
   [Module R M] [Module S N]
   {P Q : Submodule R M} {P' Q' : Submodule S N} {σ : R →+* S}
 
-/-- **A coefficient map preserving `P,Q` induces the native relative quotient map.**
+/-- **A coefficient map preserving `P,Q` induces the relative quotient map.**
 The restricted map `Q → Q'` preserves the smaller restricted submodules by
-the original `P` containment, so native `mapQ` applies directly.
-
-Source: derived here.
+the `P` containment, so `mapQ` applies directly.
 -/
 def relativeQuotientMap (f : M →ₛₗ[σ] N)
     (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -45,10 +41,8 @@ def relativeQuotientMap (f : M →ₛₗ[σ] N)
   (P.comap Q.subtype).mapQ (P'.comap Q'.subtype)
     (f.restrict (fun _ hx => hQ hx)) (fun _ hx => hP hx)
 
-/-- **The relative quotient map reads the original restricted coefficient value.**
-It sends the class of `q` to the class of the actual element `f(q) ∈ Q'`.
-
-Source: derived here.
+/-- **The relative quotient map reads the restricted coefficient value.**
+It sends the class of `q` to the class of the element `f(q) ∈ Q'`.
 -/
 @[simp]
 theorem relativeQuotientMap_mk (f : M →ₛₗ[σ] N)
@@ -57,11 +51,9 @@ theorem relativeQuotientMap_mk (f : M →ₛₗ[σ] N)
       (P'.comap Q'.subtype).mkQ ⟨f (q : M), hQ q.property⟩ :=
   rfl
 
-/-- **The actual relative-kernel equivalence is natural for coefficient maps.**
-After the original kernel inclusion both sides have the literal quotient
-value `[f(q)]`; native quotient extensionality proves the complete square.
-
-Source: derived here.
+/-- **The relative-kernel equivalence is natural for coefficient maps.**
+After the kernel inclusion both sides have the literal quotient
+value `[f(q)]`; quotient extensionality proves the complete square.
 -/
 theorem relativeQuotientKernelEquiv_naturality (h : P ≤ Q) (h' : P' ≤ Q')
     (f : M →ₛₗ[σ] N) (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -73,10 +65,8 @@ theorem relativeQuotientKernelEquiv_naturality (h : P ≤ Q) (h' : P' ≤ Q')
   apply Subtype.ext
   rfl
 
-/-- **The relative inclusion commutes with the original middle quotient map.**
-This is the same concrete coefficient square before any derived reader.
-
-Source: derived here.
+/-- **The relative inclusion commutes with the middle quotient map.**
+The quotient maps and relative inclusions form a commuting square.
 -/
 theorem relativeQuotientInclusion_naturality (h : P ≤ Q) (h' : P' ≤ Q')
     (f : M →ₛₗ[σ] N) (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -88,10 +78,8 @@ theorem relativeQuotientInclusion_naturality (h : P ≤ Q) (h' : P' ≤ Q')
   rfl
 
 /-- **A filtration-preserving coefficient map preserves the image of `Q` modulo `P`.**
-This earns the containment required by the second native quotient map in
+This gives the containment required by the second quotient map in
 the third isomorphism theorem's naturality square.
-
-Source: derived here.
 -/
 theorem mapQ_factor_image_containment (f : M →ₛₗ[σ] N)
     (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -99,11 +87,9 @@ theorem mapQ_factor_image_containment (f : M →ₛₗ[σ] N)
   rintro _ ⟨q, hq, rfl⟩
   exact ⟨f q, hQ hq, rfl⟩
 
-/-- **The native third isomorphism theorem commutes with the same coefficient map.**
-Both nested-quotient representatives are sent to the original class of
-`f(m)` modulo `Q'`. The equivalences are the existing native ones.
-
-Source: derived here.
+/-- **The third isomorphism theorem commutes with the same coefficient map.**
+Both nested-quotient representatives are sent to the class of
+`f(m)` modulo `Q'`. The equivalences are the existing ones.
 -/
 theorem quotientQuotientEquivQuotient_naturality (h : P ≤ Q) (h' : P' ≤ Q')
     (f : M →ₛₗ[σ] N) (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -128,10 +114,8 @@ variable {R : Type uR} [Ring R]
   {P Q : Submodule R M} {P' Q' : Submodule R N} {P'' Q'' : Submodule R O}
 
 /-- **A filtration-preserving coefficient map induces the concrete relative row morphism.**
-The first component is native relative `mapQ`, and the remaining components
-are the original quotient maps. Both required squares have been proved.
-
-Source: derived here.
+The first component is relative `mapQ`, and the remaining components
+are the quotient maps. Both required squares commute.
 -/
 def relativeSubmoduleRowMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₗ[R] N)
     (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -144,10 +128,8 @@ def relativeSubmoduleRowMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₗ[R] N)
   comm₂₃ := ModuleCat.hom_ext (Submodule.mapQ_factor_comm h h' f hP hQ)
 
 /-- **The concrete relative row respects coefficient identities.**
-Original representatives prove the first component; the other components
-are the native `mapQ_id` equations.
-
-Source: derived here.
+representatives prove the first component; the other components
+are the `mapQ_id` equations.
 -/
 theorem relativeSubmoduleRowMap_id (h : P ≤ Q) :
     relativeSubmoduleRowMap h h LinearMap.id (fun _ hm => hm) (fun _ hm => hm) =
@@ -162,10 +144,8 @@ theorem relativeSubmoduleRowMap_id (h : P ≤ Q) :
   · exact ModuleCat.hom_ext (Submodule.mapQ_id Q)
 
 /-- **The concrete relative row respects coefficient composition.**
-The first native quotient map evaluates to the actual composite restricted
-coefficient map; the other two use native quotient composition.
-
-Source: derived here.
+The first quotient map evaluates to the composite restricted
+coefficient map; the other two use quotient composition.
 -/
 theorem relativeSubmoduleRowMap_comp (h : P ≤ Q) (h' : P' ≤ Q') (h'' : P'' ≤ Q'')
     (f : M →ₗ[R] N) (g : N →ₗ[R] O)
@@ -183,11 +163,9 @@ theorem relativeSubmoduleRowMap_comp (h : P ≤ Q) (h' : P' ≤ Q') (h'' : P'' �
   · exact ModuleCat.hom_ext (Submodule.mapQ_comp P P' P'' f g hP gP)
   · exact ModuleCat.hom_ext (Submodule.mapQ_comp Q Q' Q'' f g hQ gQ)
 
-/-- **The concrete/native kernel-row comparison commutes with coefficient maps.**
-The earned first equivalence is natural, while both original quotient
+/-- **The relative-quotient/kernel-row comparison commutes with coefficient maps.**
+The first equivalence is natural, while both quotient
 objects are preserved by identity comparison components.
-
-Source: derived here.
 -/
 theorem relativeSubmoduleRowIso_naturality (h : P ≤ Q) (h' : P' ≤ Q')
     (f : M →ₗ[R] N) (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :

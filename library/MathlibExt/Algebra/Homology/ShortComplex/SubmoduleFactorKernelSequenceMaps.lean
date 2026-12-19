@@ -10,14 +10,12 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.SubmoduleFactorKernelSequence
 
 /-!
-# Maps of actual nested-submodule kernel sequences
+# Maps of nested-submodule kernel sequences
 
-A semilinear map preserving both submodules gives the native quotient square
-and a restriction between its actual kernels. The linear specialization is
-a morphism of the original short exact rows. The semilinear calculations keep
+A semilinear map preserving both submodules gives the quotient square
+and a restriction between its kernels. The linear specialization is
+a morphism of the short exact rows. The semilinear calculations keep
 the ring and module universes independent.
-
-Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -36,11 +34,9 @@ variable {R : Type uR} {S : Type uS} {T : Type uT}
   {P Q : Submodule R M} {P' Q' : Submodule S N} {P'' Q'' : Submodule T O}
   {σ : R →+* S} {τ : S →+* T} {ρ : R →+* T}
 
-/-- **A map preserving both submodules commutes with their native quotient factors.**
-The two composites agree on every original element of `M`. The square is a
+/-- **A map preserving both submodules commutes with their quotient factors.**
+The two composites agree on every element of `M`. The square is a
 conclusion, not an additional coefficient-map hypothesis.
-
-Source: derived here.
 -/
 theorem mapQ_factor_comm (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)
     (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -51,11 +47,8 @@ theorem mapQ_factor_comm (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)
   intro m
   rfl
 
-/-- **The native middle quotient map restricts to the actual factor kernels.**
-Its containment follows from the proved quotient square. This is native
-`LinearMap.restrict`, with no independent kernel-map factory.
-
-Source: derived here.
+/-- **The middle quotient map restricts to the factor kernels.**
+The quotient-factor square ensures that this restriction is well-defined.
 -/
 def factorKernelMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)
     (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -66,10 +59,8 @@ def factorKernelMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)
     simpa only [LinearMap.comp_apply, hm, map_zero] using
       LinearMap.congr_fun (mapQ_factor_comm h h' f hP hQ) m
 
-/-- **The restricted kernel map retains the original native quotient value.**
-This is the concrete reader for the first component of the row morphism.
-
-Source: derived here.
+/-- **The restricted kernel map retains the quotient value.**
+The first component is the restriction of the quotient map to its kernel.
 -/
 @[simp]
 theorem factorKernelMap_coe (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] N)
@@ -79,9 +70,7 @@ theorem factorKernelMap_coe (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₛₗ[σ] 
   rfl
 
 /-- **Restriction to factor kernels preserves the identity coefficient map.**
-The identity equation is earned from native `mapQ_id`.
-
-Source: derived here.
+The identity coefficient induces the identity quotient map.
 -/
 theorem factorKernelMap_id (h : P ≤ Q) :
     factorKernelMap h h LinearMap.id (fun _ hm => hm) (fun _ hm => hm) =
@@ -91,11 +80,9 @@ theorem factorKernelMap_id (h : P ≤ Q) :
   apply Subtype.ext
   exact LinearMap.congr_fun (Submodule.mapQ_id P) (m : M ⧸ P)
 
-/-- **The actual factor-kernel maps preserve semilinear composition.**
-The two containments compose on original elements. The required ring-hom
-composition dictionary is exactly the native semilinear one.
-
-Source: derived here.
+/-- **The factor-kernel maps preserve semilinear composition.**
+The two containments compose on elements. The required ring-hom
+composition dictionary is exactly the semilinear one.
 -/
 theorem factorKernelMap_comp [RingHomCompTriple σ τ ρ]
     (h : P ≤ Q) (h' : P' ≤ Q') (h'' : P'' ≤ Q'')
@@ -122,11 +109,9 @@ variable {R : Type uR} [Ring R]
   [Module R M] [Module R N] [Module R O]
   {P Q : Submodule R M} {P' Q' : Submodule R N} {P'' Q'' : Submodule R O}
 
-/-- **A linear coefficient map gives a morphism of the original factor rows.**
+/-- **A linear coefficient map gives a morphism of the factor rows.**
 Both submodule containments are structural. The first square follows from
-native restriction and the second from the proved quotient-factor square.
-
-Source: derived here.
+restriction and the second from the quotient-factor square.
 -/
 def submoduleFactorRowMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₗ[R] N)
     (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f) :
@@ -141,10 +126,8 @@ def submoduleFactorRowMap (h : P ≤ Q) (h' : P' ≤ Q') (f : M →ₗ[R] N)
     rfl
   comm₂₃ := ModuleCat.hom_ext (Submodule.mapQ_factor_comm h h' f hP hQ)
 
-/-- **The factor-row morphism preserves the original identity.**
-The two quotient components use their native identity laws.
-
-Source: derived here.
+/-- **The factor-row morphism preserves the identity.**
+The two quotient components use their identity laws.
 -/
 theorem submoduleFactorRowMap_id (h : P ≤ Q) :
     submoduleFactorRowMap h h LinearMap.id (fun _ hm => hm) (fun _ hm => hm) =
@@ -154,10 +137,8 @@ theorem submoduleFactorRowMap_id (h : P ≤ Q) :
   · exact ModuleCat.hom_ext (Submodule.mapQ_id P)
   · exact ModuleCat.hom_ext (Submodule.mapQ_id Q)
 
-/-- **The actual factor-row morphisms preserve coefficient composition.**
-All three maps are the maps already induced on the original quotients.
-
-Source: derived here.
+/-- **The factor-row morphisms preserve coefficient composition.**
+All three maps are the maps already induced on the quotients.
 -/
 theorem submoduleFactorRowMap_comp (h : P ≤ Q) (h' : P' ≤ Q') (h'' : P'' ≤ Q'')
     (f : M →ₗ[R] N) (g : N →ₗ[R] O)
@@ -177,12 +158,8 @@ variable {M' N' : Type v} [AddCommGroup M'] [AddCommGroup N']
   [Module R M'] [Module R N']
   {P₀ Q₀ : Submodule R M'} {P₁ Q₁ : Submodule R N'}
 
-/-- **An original coefficient square induces the same square of native factor rows.**
-The hypotheses concern only the ambient linear maps and their submodule
-containments. Composition of the already constructed row maps proves the
-kernel and quotient squares simultaneously.
-
-Source: derived here.
+/-- **A coefficient square induces the same square of factor rows.**
+The ambient commuting square induces the corresponding kernel and quotient squares.
 -/
 theorem submoduleFactorRowMap_square
     (h : P ≤ Q) (h' : P' ≤ Q') (h₀ : P₀ ≤ Q₀) (h₁ : P₁ ≤ Q₁)

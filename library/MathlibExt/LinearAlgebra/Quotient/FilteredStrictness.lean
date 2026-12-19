@@ -14,9 +14,7 @@ public import Mathlib.LinearAlgebra.Isomorphisms
 
 Let `f : M →ₗ[R] N` preserve submodules `F ≤ M` and `G ≤ N`. Strictness
 means `f(F) = range(f) ∩ G`. The obstruction is the quotient of `f⁻¹(G)`
-by `F + ker(f)`. Its vanishing is equivalent to strictness, without an
-injectivity, surjectivity or flatness assumption. The source and target
-modules may have different universes.
+by `F + ker(f)`. Its vanishing is equivalent to strictness for every compatible linear map.
 -/
 
 @[expose] public noncomputable section
@@ -33,16 +31,19 @@ variable {R : Type uR} [Ring R]
   (f : M →ₗ[R] N) (F : Submodule R M) (G : Submodule R N)
 
 /-- A linear map is strict at `F,G` when the image of `F` equals the
-intersection of its whole image with `G`. -/
+intersection of its whole image with `G`.
+-/
 def IsStrictAt : Prop := F.map f = f.range ⊓ G
 
 /-- The strictness obstruction is `f⁻¹(G)/(F + ker f)`, with the
 denominator restricted to the preimage module. Compatibility is needed
-for its projection and exactness criteria, rather than for this type. -/
+for its projection and exactness criteria, rather than for this type.
+-/
 abbrev StrictnessObstruction :=
   (G.comap f) ⧸ (F ⊔ f.ker).comap (G.comap f).subtype
 
-/-- If `f(F) ⊆ G`, both `F` and `ker f` lie in the preimage of `G`. -/
+/-- If `f(F) ⊆ G`, both `F` and `ker f` lie in the preimage of `G`.
+-/
 theorem sup_ker_le_preimage (h : F ≤ G.comap f) :
     F ⊔ f.ker ≤ G.comap f := by
   refine sup_le h ?_
@@ -54,7 +55,8 @@ theorem sup_ker_le_preimage (h : F ≤ G.comap f) :
 
 /-- A compatible linear map is strict precisely when its preimage of
 `G` is `F + ker f`. This keeps the kernel contribution separate from
-the strictness obstruction. -/
+the strictness obstruction.
+-/
 theorem isStrictAt_iff_preimage_eq_sup (h : F ≤ G.comap f) :
     f.IsStrictAt F G ↔ G.comap f = F ⊔ f.ker := by
   constructor
@@ -94,14 +96,15 @@ theorem isStrictAt_iff_preimage_eq_sup (h : F ≤ G.comap f) :
         _ = y := hfx
 
 /-- A represented obstruction class vanishes precisely when its source
-lies in `F + ker f`. -/
+lies in `F + ker f`.
+-/
 theorem strictnessObstruction_mk_eq_zero (x : G.comap f) :
     (Submodule.Quotient.mk x : f.StrictnessObstruction F G) = 0 ↔
       (x : M) ∈ F ⊔ f.ker := by
-  exact Submodule.Quotient.mk_eq_zero
-
+  exact Submodule.Quotient.mk_eq_zero _
 /-- Strictness is equivalent to vanishing of every obstruction class.
-The only hypothesis is preservation of the two submodules. -/
+The only hypothesis is preservation of the two submodules.
+-/
 theorem isStrictAt_iff_obstruction_vanishes (h : F ≤ G.comap f) :
     f.IsStrictAt F G ↔
       ∀ x : G.comap f,
@@ -117,7 +120,8 @@ theorem isStrictAt_iff_obstruction_vanishes (h : F ≤ G.comap f) :
     exact (f.strictnessObstruction_mk_eq_zero F G ⟨x, hx⟩).mp (hs ⟨x, hx⟩)
 
 /-- A compatible linear map is strict if and only if its obstruction
-module has one element. -/
+module has one element.
+-/
 theorem isStrictAt_iff_subsingleton_obstruction (h : F ≤ G.comap f) :
     f.IsStrictAt F G ↔ Subsingleton (f.StrictnessObstruction F G) := by
   rw [f.isStrictAt_iff_obstruction_vanishes F G h]
@@ -135,13 +139,15 @@ theorem isStrictAt_iff_subsingleton_obstruction (h : F ≤ G.comap f) :
     exact Subsingleton.elim _ _
 
 /-- When the source submodule already contains the kernel, strictness
-is equivalent to equality with the target preimage. -/
+is equivalent to equality with the target preimage.
+-/
 theorem isStrictAt_iff_preimage_eq (h : F ≤ G.comap f) (hk : f.ker ≤ F) :
     f.IsStrictAt F G ↔ G.comap f = F := by
   rw [f.isStrictAt_iff_preimage_eq_sup F G h, sup_eq_left.mpr hk]
 
 /-- A strict map with zero kernel identifies `F` with the preimage of
-`G`. Injectivity is stated explicitly and is not inferred from strictness. -/
+`G`. Injectivity is stated explicitly and is not inferred from strictness.
+-/
 theorem isStrictAt_iff_preimage_eq_of_injective (h : F ≤ G.comap f)
     (hf : Function.Injective f) : f.IsStrictAt F G ↔ G.comap f = F := by
   apply f.isStrictAt_iff_preimage_eq F G h

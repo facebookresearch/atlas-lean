@@ -10,12 +10,11 @@ module
 public import MathlibExt.LinearAlgebra.Quotient.FilteredStrictness
 
 /-!
-# The kernel chart of a filtered quotient map
+# The kernel of a filtered quotient map
 
-For a linear map preserving `F,G`, the kernel of `M/F → N/G` is
-`f⁻¹(G)/F`. The chart below is constructed from the restriction of the
-source quotient map to `f⁻¹(G)`. Its kernel and surjectivity are proved
-before applying the first isomorphism theorem.
+For a linear map preserving F and G, the quotient-map kernel is isomorphic to
+f⁻¹(G)/F. The isomorphism sends the preimage class of x to its source
+Quotient class in M/F.
 -/
 
 @[expose] public noncomputable section
@@ -33,12 +32,13 @@ variable {R : Type uR} [Ring R]
   (h : F ≤ G.comap f)
 
 /-- Restrict the source quotient map to `f⁻¹(G)` and record that its
-values lie in the kernel of the induced quotient map. -/
+values lie in the kernel of the induced quotient map.
+-/
 def preimageToQuotientKernel :
     (G.comap f) →ₗ[R] (F.mapQ G f h).ker where
   toFun x := ⟨F.mkQ (x : M), by
     change G.mkQ (f (x : M)) = 0
-    exact Submodule.Quotient.mk_eq_zero.mpr x.property⟩
+    exact (Submodule.Quotient.mk_eq_zero _).mpr x.property⟩
   map_add' x y := by
     apply Subtype.ext
     exact F.mkQ.map_add _ _
@@ -47,12 +47,14 @@ def preimageToQuotientKernel :
     exact F.mkQ.map_smul _ _
 
 /-- The preimage-to-kernel map retains the source representative in
-`M/F`. -/
+`M/F`.
+-/
 theorem preimageToQuotientKernel_coe (x : G.comap f) :
     (f.preimageToQuotientKernel F G h x : M ⧸ F) = F.mkQ (x : M) := rfl
 
 /-- Every kernel class of `M/F → N/G` has a representative in the
-preimage of `G`. -/
+preimage of `G`.
+-/
 theorem preimageToQuotientKernel_surjective :
     Function.Surjective (f.preimageToQuotientKernel F G h) := by
   intro y
@@ -61,13 +63,14 @@ theorem preimageToQuotientKernel_surjective :
     have hy := y.property
     rw [← hx] at hy
     exact hy
-  have hg : x ∈ G.comap f := Submodule.Quotient.mk_eq_zero.mp hzero
+  have hg : x ∈ G.comap f := (Submodule.Quotient.mk_eq_zero _).mp hzero
   refine ⟨⟨x, hg⟩, ?_⟩
   apply Subtype.ext
   exact hx
 
 /-- The kernel of the preimage-to-kernel map is `F` restricted to
-`f⁻¹(G)`. -/
+`f⁻¹(G)`.
+-/
 theorem preimageToQuotientKernel_ker :
     (f.preimageToQuotientKernel F G h).ker = F.comap (G.comap f).subtype := by
   apply Submodule.ext
@@ -75,14 +78,15 @@ theorem preimageToQuotientKernel_ker :
   constructor
   · intro hx
     have hz := congrArg Subtype.val hx
-    exact Submodule.Quotient.mk_eq_zero.mp hz
+    exact (Submodule.Quotient.mk_eq_zero _).mp hz
   · intro hx
     change f.preimageToQuotientKernel F G h x = 0
     apply Subtype.ext
-    exact Submodule.Quotient.mk_eq_zero.mpr hx
+    exact (Submodule.Quotient.mk_eq_zero _).mpr hx
 
-/-- The kernel chart is the first isomorphism theorem for the proved
-surjective preimage-to-kernel map. Its domain is `f⁻¹(G)/F`. -/
+/-- The kernel chart is the first isomorphism theorem for the surjective preimage-to-kernel map.
+Its domain is `f⁻¹(G)/F`.
+-/
 def quotientKernelChart :
     ((G.comap f) ⧸ F.comap (G.comap f).subtype) ≃ₗ[R] (F.mapQ G f h).ker :=
   (Submodule.Quotient.equiv _ _ (LinearEquiv.refl R (G.comap f)) (by
@@ -91,7 +95,8 @@ def quotientKernelChart :
       (f.preimageToQuotientKernel_surjective F G h))
 
 /-- The kernel chart sends a represented preimage class to the same
-represented class in the quotient-map kernel. -/
+represented class in the quotient-map kernel.
+-/
 theorem quotientKernelChart_mk (x : G.comap f) :
     f.quotientKernelChart F G h ((F.comap (G.comap f).subtype).mkQ x) =
       f.preimageToQuotientKernel F G h x := by
@@ -100,7 +105,8 @@ theorem quotientKernelChart_mk (x : G.comap f) :
     LinearEquiv.refl_apply, LinearMap.quotKerEquivOfSurjective_apply_mk]
 
 /-- The inverse chart sends a kernel class represented by `x` back to
-the class of `x` in `f⁻¹(G)/F`. -/
+the class of `x` in `f⁻¹(G)/F`.
+-/
 theorem quotientKernelChart_symm_preimage (x : G.comap f) :
     (f.quotientKernelChart F G h).symm
         (f.preimageToQuotientKernel F G h x) =
@@ -109,7 +115,8 @@ theorem quotientKernelChart_symm_preimage (x : G.comap f) :
   exact (f.quotientKernelChart F G h).symm_apply_apply _
 
 /-- The quotient-map kernel is zero precisely when the preimage of
-`G` is `F`. This is stronger than strictness when `ker f` is nonzero. -/
+`G` is `F`. This requires strictness together with `ker f ⊆ F`.
+-/
 theorem quotientKernel_subsingleton_iff :
     Subsingleton (F.mapQ G f h).ker ↔ G.comap f = F := by
   constructor
@@ -120,7 +127,7 @@ theorem quotientKernel_subsingleton_iff :
     have hz : f.preimageToQuotientKernel F G h ⟨x, hx⟩ = 0 :=
       Subsingleton.elim _ _
     have hz' := congrArg Subtype.val hz
-    exact Submodule.Quotient.mk_eq_zero.mp hz'
+    exact (Submodule.Quotient.mk_eq_zero _).mp hz'
   · intro heq
     refine ⟨?_⟩
     intro x y
@@ -128,19 +135,21 @@ theorem quotientKernel_subsingleton_iff :
       intro z
       obtain ⟨a, rfl⟩ := f.preimageToQuotientKernel_surjective F G h z
       apply Subtype.ext
-      apply Submodule.Quotient.mk_eq_zero.mpr
+      apply (Submodule.Quotient.mk_eq_zero _).mpr
       exact heq ▸ a.property
     exact (zero x).trans (zero y).symm
 
 /-- Strictness together with a kernel contained in `F` makes the
-quotient-map kernel zero. -/
+quotient-map kernel zero.
+-/
 theorem quotientKernel_subsingleton_of_strict (hs : f.IsStrictAt F G)
     (hk : f.ker ≤ F) : Subsingleton (F.mapQ G f h).ker := by
   apply (f.quotientKernel_subsingleton_iff F G h).mpr
   exact (f.isStrictAt_iff_preimage_eq F G h hk).mp hs
 
-/-- Strictness and containment of the original kernel in `F` imply
-injectivity of the quotient map itself. -/
+/-- Strictness and containment of the kernel in `F` imply
+injectivity of the quotient map itself.
+-/
 theorem quotientMap_injective_of_strict (hs : f.IsStrictAt F G)
     (hk : f.ker ≤ F) : Function.Injective (F.mapQ G f h) := by
   letI := f.quotientKernel_subsingleton_of_strict F G h hs hk

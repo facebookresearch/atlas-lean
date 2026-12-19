@@ -37,7 +37,8 @@ variable {R : Type uR} [Ring R] {B : Type uB} [Ring B]
   (hG : ∀ b, G ≤ G.comap (θN b))
 
 /-- A coefficient element defines a commuting endomorphism square
-of the filtered linear map. -/
+of the filtered linear map.
+-/
 def coefficientStrictnessSquare (b : B) : StrictnessSquare f F G f F G where
   source := θM b
   target := θN b
@@ -78,7 +79,8 @@ private theorem coefficientStrictnessSquare_mul (a b : B) :
     exact θN.map_mul a b
 
 /-- Structural coefficient squares give a ring representation on
-`f⁻¹(G)/(F + ker f)`. Multiplication retains the endomorphism order. -/
+`f⁻¹(G)/(F + ker f)`. Multiplication retains the endomorphism order.
+-/
 def obstructionCoefficientRepresentation :
     B →+* Module.End R (f.StrictnessObstruction F G) where
   toFun b := (f.coefficientStrictnessSquare F G θM θN hθ hF hG b).obstructionMap
@@ -98,7 +100,8 @@ def obstructionCoefficientRepresentation :
       (f.coefficientStrictnessSquare F G θM θN hθ hF hG a)
 
 /-- The coefficient representation reads a represented obstruction
-class through the coefficient's source endomorphism. -/
+class through the coefficient's source endomorphism.
+-/
 theorem obstructionCoefficientRepresentation_mk (b : B) (x : G.comap f) :
     f.obstructionCoefficientRepresentation F G θM θN hθ hF hG b
         (Submodule.Quotient.mk x) =
@@ -106,7 +109,8 @@ theorem obstructionCoefficientRepresentation_mk (b : B) (x : G.comap f) :
         ((f.coefficientStrictnessSquare F G θM θN hθ hF hG b).preimageMap x) := rfl
 
 /-- A zero coefficient acts as the zero obstruction map. This is a
-consequence of the ring representation, not a new vanishing premise. -/
+consequence of the ring representation, not a new vanishing premise.
+-/
 theorem obstructionCoefficientRepresentation_zero :
     f.obstructionCoefficientRepresentation F G θM θN hθ hF hG 0 = 0 :=
   (f.obstructionCoefficientRepresentation F G θM θN hθ hF hG).map_zero
@@ -132,7 +136,8 @@ private theorem coefficient_square_intertwining (b : B) :
   · exact hSN b
 
 /-- A square intertwining the two source and target coefficient
-actions also intertwines their derived obstruction representations. -/
+actions also intertwines their derived obstruction representations.
+-/
 theorem obstructionCoefficientRepresentation_naturality (b : B) :
     S.obstructionMap.comp
         (f.obstructionCoefficientRepresentation F G θM θN hθ hF hG b) =

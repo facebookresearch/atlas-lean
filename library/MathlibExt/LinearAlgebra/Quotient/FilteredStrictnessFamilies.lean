@@ -17,8 +17,8 @@ For increasing submodule families preserved by a linear map, the
 quotient-map kernels and strictness obstructions form diagrams. Their
 canonical projections form a natural transformation. For a separated
 source family, vanishing of every quotient-map kernel is equivalent to
-injectivity of the original map together with strictness at every level.
-No finite-index or boundedness assumption is required.
+injectivity of the map together with strictness at every level.
+The filtration index is an arbitrary preorder.
 -/
 
 @[expose] public noncomputable section
@@ -37,7 +37,8 @@ variable {R : Type uR} [Ring R]
   (f : M →ₗ[R] N)
 
 /-- Refining both submodules gives a commuting square with identity
-source and target maps. -/
+source and target maps.
+-/
 def refinementSquare {F F' : Submodule R M} {G G' : Submodule R N}
     (hF : F ≤ F') (hG : G ≤ G') : StrictnessSquare f F G f F' G' where
   source := LinearMap.id
@@ -67,7 +68,8 @@ variable {I : Type w} [Preorder I]
   (h : ∀ i, F i ≤ (G i).comap f)
 
 /-- Increasing filtrations give a diagram of strictness obstructions.
-The transition maps are induced by the identity commuting squares. -/
+The transition maps are induced by the identity commuting squares.
+-/
 def strictnessObstructionDiagram : I ⥤ ModuleCat.{uM} R where
   obj i := ModuleCat.of R (f.StrictnessObstruction (F i) (G i))
   map {i j} a := ModuleCat.ofHom
@@ -96,7 +98,8 @@ def strictnessObstructionDiagram : I ⥤ ModuleCat.{uM} R where
       (f.refinementSquare (hF b.le) (hG b.le))
 
 /-- Increasing compatible filtrations give a diagram of the kernels
-of their quotient maps. No quotient kernel is prescribed in advance. -/
+of their quotient maps. No quotient kernel is prescribed in advance.
+-/
 def filteredQuotientKernelDiagram : I ⥤ ModuleCat.{uM} R where
   obj i := ModuleCat.of R ((F i).mapQ (G i) f (h i)).ker
   map {i j} a := ModuleCat.ofHom
@@ -126,7 +129,8 @@ def filteredQuotientKernelDiagram : I ⥤ ModuleCat.{uM} R where
       (f.refinementSquare (hF b.le) (hG b.le)) (h i) (h j) (h k)
 
 /-- The canonical kernel-to-obstruction maps form a natural
-transformation between the two filtration diagrams. -/
+transformation between the two filtration diagrams.
+-/
 def kernelToObstructionNatTrans :
     f.filteredQuotientKernelDiagram F G hF hG h ⟶
       f.strictnessObstructionDiagram F G hF hG where
@@ -136,8 +140,9 @@ def kernelToObstructionNatTrans :
     exact ((f.refinementSquare (hF a.le) (hG a.le)).obstructionMap_kernelProjection
       (h i) (h j)).symm
 
-/-- Every component of the natural obstruction projection is epic,
-by the proved surjectivity of its quotient construction. -/
+/-- Every component of the natural obstruction projection is epic.
+Each quotient component is surjective.
+-/
 theorem kernelToObstructionNatTrans_app_epi (i : I) :
     Epi ((f.kernelToObstructionNatTrans F G hF hG h).app i) := by
   apply (ModuleCat.epi_iff_surjective _).mpr
@@ -151,7 +156,8 @@ variable {I : Type w} (F : I → Submodule R M) (G : I → Submodule R N)
   (h : ∀ i, F i ≤ (G i).comap f)
 
 /-- If every quotient-map kernel vanishes and the source filtration
-is separated, then the original linear map is injective. -/
+is separated, then the linear map is injective.
+-/
 theorem injective_of_separated_quotientKernels
     (hsep : (⨅ i, F i) = ⊥)
     (hz : ∀ i, Subsingleton ((F i).mapQ (G i) f (h i)).ker) :
@@ -173,7 +179,8 @@ theorem injective_of_separated_quotientKernels
   exact hinf
 
 /-- For a separated source filtration, vanishing of every quotient-map
-kernel is equivalent to original injectivity and levelwise strictness. -/
+kernel is equivalent to injectivity and levelwise strictness.
+-/
 theorem separated_quotientKernels_iff_injective_and_strict
     (hsep : (⨅ i, F i) = ⊥) :
     (∀ i, Subsingleton ((F i).mapQ (G i) f (h i)).ker) ↔
@@ -191,7 +198,8 @@ theorem separated_quotientKernels_iff_injective_and_strict
     exact bot_le
 
 /-- Vanishing of all strictness obstructions is exactly levelwise
-strictness; separation and original injectivity are not needed here. -/
+strictness; separation and injectivity are not needed here.
+-/
 theorem all_strict_iff_obstructions_vanish :
     (∀ i, f.IsStrictAt (F i) (G i)) ↔
       ∀ i, Subsingleton (f.StrictnessObstruction (F i) (G i)) := by
