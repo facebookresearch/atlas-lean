@@ -8,7 +8,8 @@ $S$ has length $m$.
 
 The learner is **proper** for $H$ if $A_m(S) \in H$ for every $m$ and $S$.
 In representation-independent learning the output may lie outside $H$; the loss
-used to evaluate it must then be defined on $H' \times Z$.
+used to evaluate it must then be defined on $H' \times Z$, with
+$z \mapsto \ell(h,z)$ measurable for every possible output $h \in H'$.
 
 When $Z$ and $H'$ carry $\sigma$-algebras, a **measurable learner** has each
 $A_m$ measurable from the product $\sigma$-algebra on $Z^m$ to that on $H'$.

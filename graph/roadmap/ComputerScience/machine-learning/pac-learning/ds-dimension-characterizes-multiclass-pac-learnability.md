@@ -19,8 +19,9 @@ not learnable.
 
 ## Proof depends on
 
-- [Quantitative multiclass PAC bounds from the DS dimension](replicable-private-and-universal-learning/universal-multiclass-and-partial-learning/list-learning-and-multiclass-pseudo-cubes/ds-dimension-sample-complexity.md)
-- Necessity of finite DS dimension for PAC learning (Daniely and Shalev-Shwartz (not read; unverified), as cited by Brukhim et al. in §1.1) and the class of Natarajan dimension one with infinite DS dimension (Theorem 2).
+- [Quantitative multiclass PAC bounds from the DS dimension](replicable-private-and-universal-learning/universal-multiclass-and-partial-learning/list-learning-and-multiclass-pseudo-cubes/ds-dimension-sample-complexity.md): sufficiency.
+- [The k-DS dimension characterizes k-list learnability](replicable-private-and-universal-learning/universal-multiclass-and-partial-learning/list-learning-and-multiclass-pseudo-cubes/k-ds-dimension-characterizes-list-learnability.md): necessity, from the case $k = 1$, where $1$-list PAC learnability is multiclass PAC learnability and the $1$-DS dimension is the DS dimension.
+- [A non-learnable class of Natarajan dimension one](replicable-private-and-universal-learning/universal-multiclass-and-partial-learning/list-learning-and-multiclass-pseudo-cubes/natarajan-dimension-one-non-learnable-class.md): the Natarajan clause.
 
 ## Sources
 

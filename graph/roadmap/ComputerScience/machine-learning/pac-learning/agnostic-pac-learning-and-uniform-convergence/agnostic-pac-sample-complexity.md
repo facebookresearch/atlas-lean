@@ -3,8 +3,9 @@
 Let $H$ be a nonempty hypothesis class and $Z$ a measurable space of examples.
 A loss $\ell:H\times Z\to[0,\infty)$ assigns each $h\in H$ a measurable function
 $z\mapsto\ell(h,z)$. Write $L_D(h)=\mathbb E_{z\sim D}\ell(h,z)$ for its expected
-risk under a probability measure $D$ on $Z$. Below, $D$ ranges over the
-probability measures on $Z$ under which every $h\in H$ has finite risk, and the
+risk under a probability measure $D$ on $Z$. As a convention of this page, $D$
+ranges over the probability measures on $Z$ under which every $h\in H$ has
+finite risk (the source quantifies over every distribution on $Z$), and the
 sample events are assumed measurable.
 
 The class is **agnostically PAC learnable** for this loss if there are a single
@@ -22,8 +23,11 @@ Here $D^m$ is the law of $m$ independent draws from $D$. No hypothesis has to
 attain the infimum or have risk zero. The **sample complexity**
 $m_H(\varepsilon,\delta)$ is the least threshold at that pair of parameters
 among bounds satisfying this requirement. In the representation-independent
-variant, $A$ may return a hypothesis in a larger set $H'$. Its risk then uses
-the extended loss, but the infimum still ranges over $H$.
+variant, $A$ may return a hypothesis in a larger set $H'\supseteq H$. The loss
+is then extended to $\ell:H'\times Z\to[0,\infty)$ with $z\mapsto\ell(h,z)$
+measurable for every $h\in H'$, so every possible output has a risk
+$L_D(h)\in[0,\infty]$; an output of infinite risk fails the requirement. The
+infimum still ranges over $H$.
 
 ## Depends on
 
