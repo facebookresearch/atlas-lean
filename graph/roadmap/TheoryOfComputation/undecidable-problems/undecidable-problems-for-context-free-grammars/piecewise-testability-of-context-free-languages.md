@@ -2,9 +2,9 @@
 
 No algorithm decides whether the language of a given context-free grammar is piecewise testable.
 
-Precisely: given a [context-free](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+Precisely: given a [context-free](../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 grammar $G$ over an alphabet $A$, it is undecidable whether $L(G) \subseteq A^*$ is a
-[piecewise testable language](../../regular-languages/syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md),
+[piecewise testable language](../../automata-and-formal-languages/automaton-minimization-and-algebraic-theory/varieties-and-algebraic-characterizations/piecewise-testable-languages.md),
 that is, a finite Boolean combination of the languages $A^* a_1 A^* a_2 \cdots a_k A^*$.
 
 The source proves more generally, following a remark of Thomas Place, that piecewise testability is undecidable for every
@@ -14,8 +14,8 @@ containing $K$ and disjoint from $L$?) is decidable.
 
 ## Depends on
 
-- [Context-free languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
-- [Piecewise testable languages](../../regular-languages/syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
+- [Context-free languages](../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
+- [Piecewise testable languages](../../automata-and-formal-languages/automaton-minimization-and-algebraic-theory/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

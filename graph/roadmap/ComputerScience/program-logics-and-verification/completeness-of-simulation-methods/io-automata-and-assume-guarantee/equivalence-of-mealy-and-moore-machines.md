@@ -2,7 +2,7 @@
 
 Mealy and Moore machines realize the same class of finite-state causal transductions on nonempty inputs up to the Moore machine's initial state output, with no state increase from Moore to Mealy and at most a multiplicative factor of $|\Omega|$ from Mealy to Moore.
 
-Let $\Sigma$ and $\Omega$ be finite nonempty input and output alphabets, and consider finite-state deterministic [Mealy machines](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md) $M = (Q, q_0, \delta, \lambda)$ (with transition-output function $(q, a) \mapsto (\delta(q, a), \lambda(q, a))$ and [Mealy transduction](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce.md) $\hat\lambda_M : \Sigma^+ \to \Omega^+$) and [Moore machines](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/moore-machine.md) $N = (Q, q_0, \delta, \mu)$ (with state-output function $\mu : Q \to \Omega$ and [Moore transduction](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce-2.md) $\hat\mu_N : \Sigma^* \to \Omega^+$).
+Let $\Sigma$ and $\Omega$ be finite nonempty input and output alphabets, and consider finite-state deterministic [Mealy machines](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/mealy-machine.md) $M = (Q, q_0, \delta, \lambda)$ (with transition-output function $(q, a) \mapsto (\delta(q, a), \lambda(q, a))$ and [Mealy transduction](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/transduce.md) $\hat\lambda_M : \Sigma^+ \to \Omega^+$) and [Moore machines](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/moore-machine.md) $N = (Q, q_0, \delta, \mu)$ (with state-output function $\mu : Q \to \Omega$ and [Moore transduction](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/transduce-2.md) $\hat\mu_N : \Sigma^* \to \Omega^+$).
 
 1. **Moore to Mealy (no state blowup).** For every finite Moore machine $N = (Q, q_0, \delta, \mu)$, define the Mealy machine $M = (Q, q_0, \delta, \lambda)$ with $\lambda(q, a) = \mu(\delta(q, a))$ for all $q \in Q$ and $a \in \Sigma$. Then $M$ has $|Q|$ states, and for every nonempty input word $w \in \Sigma^+$,
 
@@ -24,17 +24,17 @@ $$
 
 ## Depends on
 
-- [Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
-- [Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
-- [Transduction of a Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce.md)
-- [Transduction of a Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce-2.md)
+- [Mealy machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
+- [Moore machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
+- [Transduction of a Mealy machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/transduce.md)
+- [Transduction of a Moore machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/transduce-2.md)
 
 ## Proof depends on
 
-- [Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
-- [Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
-- [Transduction of a Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce.md)
-- [Transduction of a Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce-2.md)
+- [Mealy machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
+- [Moore machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
+- [Transduction of a Mealy machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/transduce.md)
+- [Transduction of a Moore machine](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/sequential-transducers-mealy-and-moore-machines/transduce-2.md)
 
 ## Sources
 

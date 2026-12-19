@@ -26,4 +26,4 @@ the complex case at the level of characters.
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.1, pp. 4–5 (regular action); §1.2, p. 7 (finiteness); §2.1, Corollary 2.1.4 and its proof, pp. 16–17 (matrix blocks as left modules), and Corollary 2.1.5(2), p. 17 (multiplicities).
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Example 1.10(2), p. 8; example after Definition 2.1, p. 23; Theorem 2.12, p. 26; Theorem 3.1(ii), p. 33.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Example 1.10(2), p. 8; example after Definition 2.1, p. 23; Theorem 2.12, p. 26; Theorem 3.1(ii), p. 33. (not read; unverified)

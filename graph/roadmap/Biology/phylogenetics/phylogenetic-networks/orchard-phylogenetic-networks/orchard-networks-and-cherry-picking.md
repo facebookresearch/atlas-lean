@@ -10,8 +10,8 @@ If $N$ is an orchard network on $X$ and $(x,y)$ is a reducible pair of $N$, then
 
 The source's claims beyond the statement above.
 
-- "A network where each tree node and each reticulation has a total degree (sum of indegree and outdegree) of exactly 3 is called a *binary* network." (van Iersel, Janssen, Jones and Murakami 2022, Section 2, after Definition 1)
-- "It is easy to see that the graph obtained by reducing a pair from a network is still a network, precisely because we suppress indegree-1 and outdegree-1 nodes." (ibid., Section 2, after Definition 3)
+- A network is *binary* when every tree node and every reticulation has total degree (indegree plus outdegree) exactly 3 (van Iersel, Janssen, Jones and Murakami 2022, Section 2, after Definition 1).
+- The graph left after a pair is reduced from a network is plainly again a network, exactly because nodes of indegree 1 and outdegree 1 are suppressed (ibid., Section 2, after Definition 3).
 
 ## Sources
 

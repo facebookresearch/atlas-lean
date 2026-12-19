@@ -7,10 +7,10 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 - [The residence and neighbours of a point](kelly-moser-residence-and-neighbours.md)
 - [Near-pencils of projective lines](kelly-moser-near-pencil.md)
 
-## Expansion
+## Proof depends on
 
-Link the arrangement fact used in the proof of Theorem 2.1: when $p$ has only one neighbour, this is the only connecting line avoiding $p$.
+- [A sole neighbour is the only connecting line avoiding the point](kelly-moser-one-neighbour-only-avoiding-line.md)
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 and Theorem 2.1 (p. 211).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (pp. 210–211), Theorem 2.1 and its proof (p. 211) (not read; unverified).

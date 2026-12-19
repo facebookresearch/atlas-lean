@@ -34,4 +34,4 @@ and [Schur's lemma, dimension form](finrank-intertwining-map-eq-one-or-zero.md).
 
 - A. Savage, [*(Topics in) Algebra I*](https://alistairsavage.ca/mat5141/notes/MAT5141-Algebra_I.pdf), Fall 2018, Definition 4.1.1, p. 69; Lemma 4.2.1(c) and its proof, p. 74.
 - E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §3.1, p. 98 (the algebra action on a vector space).
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definitions 1.9, 1.12 and 1.13, pp. 7–8; Corollary 1.17, p. 9.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definitions 1.9, 1.12 and 1.13, pp. 7–8; Corollary 1.17, p. 9. (not read; unverified)

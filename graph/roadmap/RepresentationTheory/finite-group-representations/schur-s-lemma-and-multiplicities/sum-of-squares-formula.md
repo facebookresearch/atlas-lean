@@ -23,4 +23,4 @@ see also [Sum of squares of the Wedderburn block sizes](../characters-of-represe
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.2, p. 7 (finiteness); §2.1, Corollaries 2.1.4–2.1.5 and their proofs, pp. 16–17 (dimension count and the equality for a full list of simple modules).
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Theorem 2.12, p. 26; Theorem 3.1(ii), p. 33.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Theorem 2.12, p. 26; Theorem 3.1(ii), p. 33. (not read; unverified)

@@ -4,7 +4,7 @@
 - [Stable, dependent, monadically stable and monadically dependent classes](monadically-stable-and-monadically-dependent-classes.md)
 - [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
 - [The Flipper game and monadic stability](flipper-game-stability/README.md)
-- [Flip-breakability characterizes monadically dependent graph classes](flip-breakability-characterizes-monadic-dependence.md)
+- [Flip-breakability and monadic dependence](flip-breakability-dependence/README.md)
 - [Partition flips of a graph](flip-width-partition-flips.md)
 - [Flip-width](flip-width.md)
 - [Isolating vertices by a flip](flip-width-isolating-vertices.md)

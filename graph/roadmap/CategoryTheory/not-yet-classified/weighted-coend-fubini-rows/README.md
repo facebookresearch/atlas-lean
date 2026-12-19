@@ -7,7 +7,7 @@
 - [Negative Twist Iso](negative-twist-iso.md)
 - [Scalar Fiber Diagram](scalar-fiber-diagram.md)
 - [Scalar Fiber Diagram map](scalar-fiber-diagram-map.md)
-- [Scalar Fiber Diagram map uncurry](scalar-fiber-diagram-map-uncurry.md)
+- [Uncurrying a curried morphism for a closed object](scalar-fiber-diagram-map-uncurry.md)
 - [Negative Fiber Diagram](negative-fiber-diagram.md)
 - [Negative Fiber Diagram map](negative-fiber-diagram-map.md)
 - [Row Objects](row-objects.md)
