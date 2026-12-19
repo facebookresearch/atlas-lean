@@ -16,7 +16,7 @@ where the expectation includes the pair and all the negatives, and $\log$ is nat
 - [Positive pairs and spherical encoders](positive-pairs-and-spherical-encoders.md)
 - [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

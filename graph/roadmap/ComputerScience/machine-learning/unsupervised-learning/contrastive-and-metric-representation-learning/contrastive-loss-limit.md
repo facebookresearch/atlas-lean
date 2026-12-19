@@ -26,7 +26,7 @@ The inner expectation in $B_\tau$ averages over an independent draw $Z$ with $X$
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 - [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
@@ -35,8 +35,8 @@ The inner expectation in $B_\tau$ averages over an independent draw $Z$ with $X$
 - [Coordinates of a product of probability spaces are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-infinite-pi.md): each prefix $(Z_1,\ldots,Z_M)$ has law $P^{\otimes M}$, so the pair and the prefix have the joint law $Q\otimes P^{\otimes M}$ used in $L_M$.
 - [Measurable functions of independent random variables are independent](../../../../Probability/foundations/independent-events-and-random-variables/i-indep-fun-comp.md)
 - [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md) under $P^{\otimes\mathbb N}$ for the scores $\exp(\langle f(Z_i),f(x)\rangle/\tau)$ with the anchor $x$ fixed as in (3) of the supplement.
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - Continuity of the logarithm on the positive half-line.
 
 ## Sources

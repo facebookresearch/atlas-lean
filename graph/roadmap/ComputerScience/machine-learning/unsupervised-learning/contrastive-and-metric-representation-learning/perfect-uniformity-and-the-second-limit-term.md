@@ -28,7 +28,7 @@ among all such measurable encoders if and only if $f_*P=\sigma_{m-1}$. Here $Z$ 
 - [Law of a random element](../../../../Probability/foundations/probability-measures/probability-measure-map.md)
 - [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
@@ -37,7 +37,7 @@ among all such measurable encoders if and only if $f_*P=\sigma_{m-1}$. Here $Z$ 
 - [Probability measures on a Polish space form a Polish space](../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md)
 - Convergence of integrals under varying measures (supplement, Lemma 3).
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Strict Jensen inequality for the moment-generating function](../../../../Probability/moments/moments-and-moment-generating-functions/exp-mul-integral-lt-mgf.md) for the logarithm of the potential, with parameter $1$.
 - Uniqueness of the Gaussian energy minimizer (Proposition 1) and rotation invariance of surface area.
 
