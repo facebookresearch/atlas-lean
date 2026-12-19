@@ -144,8 +144,9 @@ identically zero. Then $Hf(x)=\lim_{\varepsilon\to0,N\to\infty}\frac1\pi
 \int_{\varepsilon<|y|<N}\frac{f(x-y)}{y}\,dy$ exists for every $x$, and $Hf$ is not integrable
 on $\mathbb R$.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
-24.7, p. 367, (24.6), p. 356, and Proposition 24.8, p. 357. -/
+Source: R. F. Bass, *Real Analysis for Graduate Students*, v5.0: Exercise 24.7, p. 367, poses this
+statement; (24.6), p. 356, defines the same normalised transform; Proposition 24.8, p. 357, proves
+its pointwise existence (not read; unverified). The Lean proofs are given here. -/
 theorem exists_hilbertTransform_not_integrable {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (hsupp : HasCompactSupport f) (hpos : ∀ x, 0 ≤ f x) (hne : f ≠ 0) :
     ∃ H : ℝ → ℝ, (∀ x, Tendsto (fun p : ℝ × ℝ ↦
