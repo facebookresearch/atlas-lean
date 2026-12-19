@@ -12,7 +12,7 @@ where $\#$ counts connected components; that is, $C(W) \ge a \log_2 N - b\,n$ wi
 
 ## Proof depends on
 
-- [Connected components of a basic semialgebraic set](connected-components-of-a-basic-semialgebraic-set.md)
+- [Connected components of a basic semialgebraic set](components-bound-for-basic-semialgebraic-sets.md)
 
 ## Sources
 
