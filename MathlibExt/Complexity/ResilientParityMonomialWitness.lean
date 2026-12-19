@@ -32,18 +32,24 @@ private lemma uniqueCoeffs {I : Type*} {a b : Finset I → ZMod 2}
       exact ih T (ssubset_of_subset_of_ne (mem_powerset.mp (mem_erase.mp ht).2) (mem_erase.mp ht).1)
     rw [tail] at eq; exact add_right_cancel eq
 
-/-- **A parity mask realizes the largest binary degree compatible with resilience.**
-Choose a nonempty set $H$ of mask bits and let its nonempty complement $U$ be the data
-bits. Add the mask parity to the product of all data bits in the two-element field. Every
-fixing of fewer than $|H|$ coordinates has equally many zero and one completions. In the
-unique subset-monomial expansion the data monomial occurs with coefficient one and no
-monomial has degree above $|U|$. Taking $|H|=k+1$ attains degree $n-k-1$.
+/-- **A parity mask plus a data monomial: resilience and binary degree.**
+Let $I$ be a finite coordinate set, identify an input with the set $x \subseteq I$ of its
+one-coordinates, and let $H \subseteq I$ be any set of mask coordinates whose complement $U$
+(the data coordinates) is nonempty. Over the two-element field let
+$f(x) = [U \subseteq x] + \sum_{i \in H} [i \in x]$, the product of the data bits plus the
+parity of the mask bits. Then: there is exactly one coefficient function $c$ on subsets of $I$
+with $\sum_{T \subseteq x} c(T) = f(x)$ for every $x$; every such $c$ has $c(U) = 1$ and
+$c(T) = 0$ whenever $|T| > |U|$, so the representation has degree exactly $|U|$; and for every
+set $J$ of fewer than $|H|$ coordinates and every set $v$, the inputs $x$ with $x \cap J = v$
+and $f(x) = 0$ are exactly as many as those with $x \cap J = v$ and $f(x) = 1$. When $H$ is
+empty the last part is vacuous. Choosing $|H| = k + 1$ with $k < n - 1$ for $n = |I|$ gives a
+$k$-resilient rule of binary degree $n - k - 1$; it attains the bound but does not prove that
+no $k$-resilient rule has larger binary degree.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 6.15(a), p. 165, which asks for a k-resilient n-bit Boolean
-rule with binary degree n−k−1 when k<n−1. The explicit disjoint parity-plus-monomial
-construction, its unique subset-monomial coefficients and exact conditional balance on every
-permitted restriction are proved here. -/
+May 2021 arXiv edition, Exercise 6.15(a), p. 165. The witness attaining the degree bound of
+that exercise, its unique subset-monomial coefficients and its exact balance on every permitted
+restriction are proved here. -/
 theorem resilient_parity_monomial_witness {I : Type*} [DecidableEq I] [Fintype I] (H : Finset I)
     (hd : Hᶜ.Nonempty) :
     let U := Hᶜ
