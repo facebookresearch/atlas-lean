@@ -2,26 +2,28 @@
 
 Let $N\ge2$, and let $\mu$ be a nonzero finite positive measure on the unit circle such that $\int z^k\,d\mu(z)=0$ for $1\le k<N$. Every open arc of angular length greater than $2\pi/N$ has positive mass. A mass-zero open arc of length exactly $2\pi/N$ exists if and only if $\mu$ is a positive multiple of uniform counting measure on the vertices of a rotated regular $N$-gon.
 
-Consequently, suppose $H$ is self-adjoint on a separable complex Hilbert space, $v$ is a unit vector, and its scalar spectral measure is supported on $[a,b]$. If $v,e^{-i\tau H}v,\ldots,e^{-i(N-1)\tau H}v$ are pairwise orthogonal for a time step $\tau>0$, then
+Consequently, suppose $H$ is self-adjoint on a separable complex Hilbert space, with projection-valued measure $P_H$, and $v$ is a unit vector whose scalar spectral measure $\nu(S)=\langle v,P_H(S)v\rangle$ is supported on $[a,b]$, that is, $\nu(\mathbb R\setminus[a,b])=0$. If $v,e^{-i\tau H}v,\ldots,e^{-i(N-1)\tau H}v$ are pairwise orthogonal for a time step $\tau>0$, then
 
 $$
  (b-a)\tau\ \ge\ 2\pi\big(1-1/N\big).
 $$
 
-Equality occurs precisely for the critical interval width and equal spectral masses $1/N$ at the $N$ levels $a+2\pi j/(N\tau)$, $0\le j<N$, with the last level equal to $b$. These conditions concern the occupied spectrum of $v$, not all of $H$.
+Equality holds exactly when $\nu=\frac1N\sum_{j=0}^{N-1}\delta_{a+2\pi j/(N\tau)}$ and $a+2\pi(N-1)/(N\tau)=b$. These conditions concern the occupied spectrum of $v$, not all of $H$.
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md): identify the circle with $z=e^{i\theta}$, where angles are taken modulo $2\pi$. Endpoints of an empty open arc may carry atoms.
-- [Fourier coefficients of a measure on the circle](fourier-coeff-measure.md): the moment convention is $\widehat\mu(k)=\int e^{ik\theta}\,d\mu$. Positivity makes the coefficient at $-k$ the conjugate of the one at $k$.
-- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md): for the spectral projection measure $P_H$ the scalar measure is $\nu(S)=\langle v,P_H(S)v\rangle$ and has total mass one. Support on $[a,b]$ means it assigns zero mass to its complement.
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
+- [Fourier coefficients of a measure on the circle](fourier-coeff-measure.md)
+- [Projection-valued measures on a Hilbert space](../../../operator-theory/spectral-theory/projection-valued-measures.md)
+- [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [The unitary exponential of a self-adjoint operator](../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 
 ## Proof depends on
 
-- [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md): normalize $\mu$ to a probability. For every trigonometric polynomial of degree at most $N-1$ its integral against $\mu$ is its constant coefficient. This coefficient also equals its arithmetic mean on any rotated regular $N$-gon: each nonconstant harmonic present sums to zero by the geometric-sum formula. If an arc of length $2\pi/N$ has mass zero, rotate it to $-\alpha<\theta<\alpha$, $\alpha=\pi/N$. Rotation leaves vanishing of the moments unchanged. Use the $N$ vertices $z_j=e^{i(2j+1)\alpha}$, $0\le j<N$, two of which are the arc endpoints. Form the real test polynomial $Q(\theta)=(\cos\alpha-\cos\theta)\prod_{j=1}^{N-2}|e^{i\theta}-z_j|^2$; the product is one for $N=2$. Each squared factor has frequencies only $0,\pm1$, so $Q$ has degree at most $N-1$. It vanishes at all $N$ vertices, and therefore its integral is zero. On the complement of the arc it is nonnegative, strictly positive except at the vertices. Since the arc has no mass and the measure is positive, all its mass is at those vertices. Writing their weights as $w_j$, the vanishing moments give $\sum_j w_j e^{2\pi i jk/N}=0$ for $1\le k<N$ after removing the nonzero rotation factors. The zeroth coefficient is one, so finite Fourier inversion gives $w_j=1/N$. Conversely the uniform polygon has the required moments and its gaps have exactly the stated length. Any larger mass-zero arc would contain a critical-length mass-zero subarc, forcing a uniform polygon, but every open arc longer than one polygon gap contains a vertex. This proves the strict bound as well.
-- [The unitary exponential of a self-adjoint operator](../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md): by the unitary group law, pairwise orthogonality of the $N$ samples is equivalent to $\langle v,e^{-ik\tau H}v\rangle=0$ for every $1\le k<N$. This uses no condition on the generator domain of $v$.
-- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): push $\nu$ onto the circle by $\lambda\mapsto e^{-i\tau\lambda}$. Its $k$th moment is exactly $\int e^{-ik\tau\lambda}\,d\nu(\lambda)=\langle v,e^{-ik\tau H}v\rangle$. If $\tau(b-a)\ge2\pi$ the desired bound already holds strictly. Otherwise the interval maps to a closed arc of length $\tau(b-a)$, so its complementary open arc, of length $2\pi-\tau(b-a)$, has zero mass. If the image consists of a single point instead, its first moment cannot vanish. The arc bound now gives the inequality. At equality the image measure must be the uniform polygon. Its empty complementary arc is a full polygon gap, whose endpoints are consecutive vertices. The interval maps injectively onto the remaining closed arc, so the unique preimages of the vertices are the listed equally spaced levels, including both endpoints, with the same weights. Conversely, with precisely these levels and weights the geometric sums vanish. The bound is attained, for instance by the diagonal operator on $\mathbb C^N$ with those entries and the vector having each coordinate $1/\sqrt N$.
+- [Fourier inversion on a finite abelian group](../../discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
+- [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for expressing unitary time coefficients as Fourier transforms of spectral measures. The circle gap bound, its polygon equality classification, and the sharp bandwidth for several orthogonal time samples are deductions here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.11)–(5.12), printed p. 150, for the conventions of the time evolution $e^{-itH}$ and of the spectral measures of vectors used in the statement. The main result is derived here.
