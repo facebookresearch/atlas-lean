@@ -1,0 +1,5 @@
+# The integral relation for a chosen integration filter
+
+Let $I$ be a box in a finite real coordinate space and $f$ map that space to a real normed space $E$. Suppose a box-additive volume assigns each box $J$ a continuous real-linear map $v(J):E→F$ into a real normed space $F$. Relative to integration parameters $l$, $y∈F$ is an integral of $f$ on $I$ when the sums $∑_J v(J)(f(t_J))$ tend to $y$ along the tagged-partition filter for $l$ covering $I$; $t_J$ denotes the tag of $J$. The parameters choose a constant or tag-dependent mesh bound, whether each tag lies in its own closed box, and whether the gauge can depend on distortion (aspect ratio). The sum is over boxes in the tagged partition, not all subboxes at once.
+
+Source: Mathlib, [`BoxIntegral.HasIntegral`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Basic.lean#L162 "BoxIntegral.HasIntegral").
