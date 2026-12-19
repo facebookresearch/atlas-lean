@@ -10,6 +10,7 @@ module
 public import MathlibExt.GameTheory.StrategicGame
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Data.Fin.VecNotation
+import MathlibExt.GameTheory.Mechanisms.Vickrey
 import Mathlib.Tactic
 
 /-!
@@ -63,9 +64,73 @@ It does not prescribe equal-bid resolution; the arbitrary fixed priority is spec
 private abbrev Profile := Fin 4 → Position → ℝ≥0
 private noncomputable abbrev won (t : Bool) (h : Pair) := (sale t h).1
 private noncomputable def leftU (t : Bool) (v : ℝ≥0) (h : Pair) : ℝ :=
-  if won t h then (v : ℝ) - h.2 else 0
+  if won t h then (v : ℝ) - (sale t h).2 else 0
 private noncomputable def rightU (t : Bool) (v : ℝ≥0) (h : Pair) : ℝ :=
-  if won t h then 0 else (v : ℝ) - h.1
+  if won t h then 0 else (v : ℝ) - (sale t h).2
+
+/- One sale as a two-bidder Vickrey auction (`vickreyWinner`, `vickreyPrice`, `vickreyUtility`):
+the real bids are ordered with the bidder holding tie priority at index `0`, so the least-index
+tie-break of `vickreyWinner` is the sale's priority rule for either value of `t`. -/
+private noncomputable def bids (t : Bool) (h : Pair) : Fin 2 → ℝ :=
+  if t then ![(h.1 : ℝ), h.2] else ![(h.2 : ℝ), h.1]
+private def leftIx (t : Bool) : Fin 2 := if t then 0 else 1
+private def rightIx (t : Bool) : Fin 2 := if t then 1 else 0
+
+private theorem vickrey_fin_two (x y : ℝ) :
+    vickreyWinner ![x, y] = (if y ≤ x then 0 else 1) ∧
+      vickreyPrice ![x, y] = (if y ≤ x then y else x) := by
+  have w : vickreyWinner ![x, y] = (if y ≤ x then 0 else 1) := by
+    split_ifs with hyx
+    · apply Fin.le_zero_iff.mp
+      apply Finset.min'_le
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      intro j; fin_cases j <;> simp [hyx]
+    · have m := vickreyWinner_max ![x, y] 1
+      revert m; generalize vickreyWinner ![x, y] = w; intro m
+      fin_cases w
+      · exact absurd (by simpa using m) hyx
+      · rfl
+  refine ⟨w, ?_⟩
+  unfold vickreyPrice; rw [w]
+  by_cases hyx : y ≤ x
+  · have e : Finset.univ.erase (0 : Fin 2) = {1} := by decide
+    simp [hyx, e]
+  · have e : Finset.univ.erase (1 : Fin 2) = {0} := by decide
+    simp [hyx, e]
+
+/- The settlement used by `sale` is the Vickrey settlement of `bids`. -/
+private theorem sale_vickrey (t : Bool) (h : Pair) :
+    won t h = decide (vickreyWinner (bids t h) = leftIx t) ∧
+      ((sale t h).2 : ℝ) = vickreyPrice (bids t h) := by
+  obtain ⟨x, y⟩ := h
+  cases t <;> simp only [bids, leftIx, won, Bool.false_eq_true, ↓reduceIte] <;>
+    rw [(vickrey_fin_two _ _).1, (vickrey_fin_two _ _).2] <;>
+    rcases lt_trichotomy x y with c | c | c <;> simp [sale, c, c.le, not_le.mpr, not_lt.mpr]
+
+private theorem left_vickrey (t : Bool) (v : ℝ≥0) (h : Pair) :
+    leftU t v h = vickreyUtility (v : ℝ) (bids t h) (leftIx t) := by
+  unfold leftU vickreyUtility; rw [(sale_vickrey t h).1, ← (sale_vickrey t h).2]
+  by_cases e : vickreyWinner (bids t h) = leftIx t <;> simp [e]
+
+private theorem right_vickrey (t : Bool) (v : ℝ≥0) (h : Pair) :
+    rightU t v h = vickreyUtility (v : ℝ) (bids t h) (rightIx t) := by
+  unfold rightU vickreyUtility; rw [(sale_vickrey t h).1, ← (sale_vickrey t h).2]
+  have : vickreyWinner (bids t h) = rightIx t ↔ ¬vickreyWinner (bids t h) = leftIx t := by
+    generalize vickreyWinner (bids t h) = w; cases t <;> fin_cases w <;> decide
+  have ne : leftIx t ≠ rightIx t := by cases t <;> decide
+  by_cases e : vickreyWinner (bids t h) = leftIx t <;> simp [e, this, ne]
+
+/- Truthful bidding is weakly dominant in each sale, by `vickrey_truthful_dominant`. -/
+private theorem left_dom (t : Bool) (v : ℝ≥0) (h : Pair) : leftU t v h ≤ leftU t v (v, h.2) := by
+  have u : Function.update (bids t h) (leftIx t) v = bids t (v, h.2) := by
+    funext i; cases t <;> fin_cases i <;> simp [bids, leftIx]
+  rw [left_vickrey, left_vickrey, ← u]; exact vickrey_truthful_dominant le_rfl _ _ _
+
+private theorem right_dom (t : Bool) (v : ℝ≥0) (h : Pair) :
+    rightU t v h ≤ rightU t v (h.1, v) := by
+  have u : Function.update (bids t h) (rightIx t) v = bids t (h.1, v) := by
+    funext i; cases t <;> fin_cases i <;> simp [bids, rightIx]
+  rw [right_vickrey, right_vickrey, ← u]; exact vickrey_truthful_dominant le_rfl _ _ _
 
 private noncomputable def bVal (t : Ties) (h : Pair) : ℝ≥0 := if won (t 0) h then 100 else 0
 private noncomputable def cVal (t : Ties) (k : Pair) : ℝ≥0 := if won (t 1) k then 0 else 100
@@ -80,8 +145,8 @@ Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu
 13 December 2016, Exercise 6.5, p. 136, gives the single value for a laptop and subtraction of
 all winning transfers. The incremental calculation under fixed tie priorities is defined here. -/
 @[expose] noncomputable def terminalUtility (t : Fin 3 → Bool) (h k l : ℝ≥0 × ℝ≥0) : Fin 4 → ℝ :=
-  let L (b : Bool) (v : ℝ≥0) (a : ℝ≥0 × ℝ≥0) := if (sale b a).1 then (v : ℝ) - a.2 else 0
-  let R (b : Bool) (v : ℝ≥0) (a : ℝ≥0 × ℝ≥0) := if (sale b a).1 then 0 else (v : ℝ) - a.1
+  let L (b : Bool) (v : ℝ≥0) (a : ℝ≥0 × ℝ≥0) := if (sale b a).1 then (v : ℝ) - (sale b a).2 else 0
+  let R (b : Bool) (v : ℝ≥0) (a : ℝ≥0 × ℝ≥0) := if (sale b a).1 then 0 else (v : ℝ) - (sale b a).2
   let vb := if (sale (t 0) h).1 then 100 else 0
   let vc := if (sale (t 1) k).1 then 0 else 100
   ![L (t 0) 1 h, R (t 0) 100 h + L (t 2) vb l, L (t 1) 100 k + R (t 2) vc l, R (t 1) 99 k]
@@ -148,21 +213,7 @@ The contingent bids and choices at unreached histories are constructed here. -/
     else if i = 2 then (if (sale (t 1) k).1 then 0 else 100) else 0
   | .done _ _ _ => 0
 
-private theorem left_le (t : Bool) (v : ℝ≥0) (h : Pair) :
-    leftU t v h ≤ max 0 ((v : ℝ) - h.2) := by
-  unfold leftU; split <;> first | exact le_max_left .. | exact le_max_right ..
-
-private theorem right_le (t : Bool) (v : ℝ≥0) (h : Pair) :
-    rightU t v h ≤ max 0 ((v : ℝ) - h.1) := by
-  unfold rightU; split <;> first | exact le_max_left .. | exact le_max_right ..
-
-private theorem left_truth (t : Bool) (v z : ℝ≥0) :
-    leftU t v (v,z) = max 0 ((v : ℝ) - z) := by
-  rcases lt_trichotomy v z with h | h | h
-  · simp [leftU, won, sale, h, h.not_gt, h.le]
-  · subst z; cases t <;> simp [leftU, won, sale]
-  · simp [leftU, won, sale, h, h.le]
-
+-- The utility of bidding one's value, used to compute continuation values.
 private theorem right_truth (t : Bool) (v z : ℝ≥0) :
     rightU t v (z,v) = max 0 ((v : ℝ) - z) := by
   rcases lt_trichotomy v z with h | h | h
@@ -181,16 +232,10 @@ private theorem last_best (t : Ties) (h k : Pair) : Best t (.last h k) := by
   · rfl
   · change rightU _ 100 h + leftU _ _ _ ≤ rightU _ 100 h + leftU _ _ _
     rw [add_le_add_iff_left]
-    change leftU (t 2) (bVal t h) (z (.last h k), cVal t k) ≤
-      leftU (t 2) (bVal t h) (bVal t h, cVal t k)
-    rw [left_truth]
-    exact left_le (t 2) (bVal t h) (z (.last h k), cVal t k)
+    exact left_dom (t 2) (bVal t h) (z (.last h k), cVal t k)
   · change leftU _ 100 k + rightU _ _ _ ≤ leftU _ 100 k + rightU _ _ _
     rw [add_le_add_iff_left]
-    change rightU (t 2) (cVal t k) (bVal t h, z (.last h k)) ≤
-      rightU (t 2) (cVal t k) (bVal t h, cVal t k)
-    rw [right_truth]
-    exact right_le (t 2) (cVal t k) (bVal t h, z (.last h k))
+    exact right_dom (t 2) (cVal t k) (bVal t h, z (.last h k))
   · rfl
 
 private theorem c_cont (t : Ties) (h k : Pair) :
@@ -211,10 +256,12 @@ private theorem mid_best (t : Ties) (h : Pair) : Best t (.second h) := by
   · rfl
   · rfl
   · change V t (policy t) (.last h k) 2 ≤ V t (policy t) (.last h (midBids (policy t) h)) 2
-    rw [c_cont, c_cont, middle_pair, left_truth, add_le_add_iff_left]
-    apply left_le
+    rw [c_cont, c_cont, middle_pair, add_le_add_iff_left]
+    have e : k.2 = 99 := by simp [k, midBids, d, policy]
+    have := left_dom (t 1) (bVal t h) k; rwa [e] at this
   · change rightU _ 99 k ≤ rightU _ 99 (midBids _ h)
-    rw [middle_pair, right_truth]; apply right_le
+    have e : k.1 = bVal t h := by simp [k, midBids, d, policy, bVal, won]
+    have := right_dom (t 1) 99 k; rwa [e, ← middle_pair] at this
 
 private theorem start_net (t : Ties) (i : Fin 4) :
     V t (policy t) .start i = ![1, 100, 1, 0] i := by
@@ -299,8 +346,7 @@ theorem returning_payoffs (t : Fin 3 → Bool) (h k l : ℝ≥0 × ℝ≥0) (s :
       (if y.1 || !z.1 then 100 else 0) - (if y.1 then (y.2 : ℝ) else 0) -
       (if z.1 then 0 else (z.2 : ℝ)) := by
   dsimp only
-  have price (b : Bool) (a : Pair) : (sale b a).2 = (if won b a then a.2 else a.1) := rfl
-  rw [price, price, price]; change rightU _ 100 h + leftU _ (bVal t h) l = _ ∧
+  change rightU _ 100 h + leftU _ (bVal t h) l = _ ∧
     leftU _ 100 k + rightU _ (cVal t k) l = _
   unfold leftU rightU bVal cVal; dsimp only [won]
   rcases Bool.eq_false_or_eq_true (sale (t 0) h).1 with ha | ha <;>

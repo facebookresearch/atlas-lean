@@ -45,6 +45,25 @@ example (h : ℝ≥0 × ℝ≥0) (z : Position → ℝ≥0) (t : Fin 3 → Bool)
       (subgame t (.second h)).payoff 2 (policy t) :=
   ((subgame t (.second h)).isNash_iff_update_le _).mp (equilibrium_everywhere t (.second h)) 2 z
 
+private noncomputable def overbid : Position → ℝ≥0
+  | .second _ => 101
+  | .last _ _ => 101
+  | p => policy (fun _ => true) 2 p
+
+-- After opening bids `(1,0)`, C bids 101 against D's 99 and then 101 at the history
+-- `(101,99)`. C buys twice, paying 99 and then B's bid 100, for utility `-99`; the policy gives 1.
+example (t : Fin 3 → Bool) :
+    let g := subgame t (.second (1, 0))
+    g.payoff 2 (policy t) = 1 ∧ g.payoff 2 (Function.update (policy t) 2 overbid) = -99 := by
+  norm_num [subgame, transcript, terminalUtility, policy, sale, overbid, Function.update]
+
+-- Flipping only the final-round priority at equal bids `(100,100)` changes the winner, not the
+-- price.
+example : let l : ℝ≥0 × ℝ≥0 := (100, 100)
+    (sale (![true, true, true] 2) l) = (true, 100) ∧
+      (sale (![true, true, false] 2) l) = (false, 100) := by
+  norm_num [sale]
+
 #print axioms MathlibExt.GameTheory.LaptopAuctions.equilibrium_everywhere
 #print axioms MathlibExt.GameTheory.LaptopAuctions.equilibrium_sales
 #print axioms MathlibExt.GameTheory.LaptopAuctions.returning_payoffs
