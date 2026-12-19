@@ -20,7 +20,7 @@ hemoglobin concentrations differ, as the [oxygen content of blood](oxygen-conten
 A good expansion states a model of the curve and its hypotheses: either the phenomenological
 [Hill response](../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
 $S = P^n / (P_{50}^n + P^n)$ with $P_{50} > 0$ and a fitted coefficient $n$, valid over a stated range of
-$P_{O_2}$, or the four-site [Adair binding polynomial](../../biochemistry/molecular-foundations/cooperativity-and-allostery/adair-binding-polynomial.md)
+$P_{O_2}$, or the four-site [Adair binding polynomial](../../biochemistry/protein-structure-and-function/cooperativity-and-allostery/adair-binding-polynomial.md)
 in the dissolved oxygen concentration, which [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/README.md)
 relates to $P_{O_2}$. Parameter values must come from a refereed fit. Results such as the monotonicity of the
 saturation in $P_{O_2}$, or the effect of a change of $P_{50}$, are then statements about the model, not about blood

@@ -4,7 +4,7 @@ The operational model describes an agonist's concentration–effect curve as rec
 
 **Definition.** Let $K_A>0$ (M), $E_m>0$ (units of effect), $\tau>0$ and $n>0$ (dimensionless), and let $[\mathrm A]\ge0$ be the free agonist concentration at equilibrium. The model has two stages.
 
-- *Occupancy:* the agonist binds one class of independent receptor sites, total concentration $[R_0]$, so occupied receptors are $[AR]=[R_0]\,\theta$ with $\theta=[\mathrm A]/(K_A+[\mathrm A])$, the [single-class binding isotherm](../../biochemistry/molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md).
+- *Occupancy:* the agonist binds one class of independent receptor sites, total concentration $[R_0]$, so occupied receptors are $[AR]=[R_0]\,\theta$ with $\theta=[\mathrm A]/(K_A+[\mathrm A])$, the [single-class binding isotherm](../../biochemistry/protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md).
 - *Transduction:* the effect is a Hill function of $[AR]$, $E=E_m[AR]^n/(K_E^n+[AR]^n)$, where $K_E>0$ is the value of $[AR]$ giving half the system maximum; the transducer ratio is $\tau=[R_0]/K_E$.
 
 Eliminating $[AR]$, the **operational model** is
@@ -21,7 +21,7 @@ Graduate pharmacology. The model's location and asymptote ([location and asympto
 
 ## Depends on
 
-- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md)
+- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md)
 - [Hill response function](../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
 
 ## Proof depends on

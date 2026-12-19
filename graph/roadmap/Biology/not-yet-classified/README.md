@@ -15,7 +15,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Few Reticulation Network Counts](few-reticulation-network-counts/README.md)
 - [Freely Jointed Chain](freely-jointed-chain/README.md)
 - [Jarzynski Equality](jarzynski-equality/README.md)
-- [Kinetic Proofreading](kinetic-proofreading/README.md)
 - [KStep Rescue](kstep-rescue/README.md)
 - [Logistic Piecewise Constant](logistic-piecewise-constant/README.md)
 - [MLSupertree](mlsupertree/README.md)

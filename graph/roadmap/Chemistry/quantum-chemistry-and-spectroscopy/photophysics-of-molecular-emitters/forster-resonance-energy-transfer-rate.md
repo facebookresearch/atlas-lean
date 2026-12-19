@@ -36,7 +36,7 @@ Conventions and limits. Although the source's entry says "emission rate constant
 
 - [Lifetime of an excited state](excited-state-lifetime.md)
 - [Quantum yield of a photophysical process](quantum-yield-of-a-photophysical-process.md)
-- [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
+- [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/further-topics/biomolecular-measurement/beer-lambert-law.md)
 
 ## Proof depends on
 
@@ -48,7 +48,7 @@ A formal development takes $\tau^{0}_{\mathrm{D}} > 0$, $r > 0$, a nonnegative n
 
 ## Context
 
-Graduate. The quantitative model of excitation transfer behind light-harvesting and host–guest emitter design, and the first ingredient of any kinetic scheme in which a designed donor feeds an acceptor. The transfer efficiency that follows from this rate law, with its lifetime form, is stated on [Förster resonance energy transfer efficiency](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/forster-resonance-energy-transfer-efficiency.md).
+Graduate. The quantitative model of excitation transfer behind light-harvesting and host–guest emitter design, and the first ingredient of any kinetic scheme in which a designed donor feeds an acceptor. The transfer efficiency that follows from this rate law, with its lifetime form, is stated on [Förster resonance energy transfer efficiency](../../../Biology/biochemistry/further-topics/biomolecular-measurement/forster-resonance-energy-transfer-efficiency.md).
 
 ## Sources
 

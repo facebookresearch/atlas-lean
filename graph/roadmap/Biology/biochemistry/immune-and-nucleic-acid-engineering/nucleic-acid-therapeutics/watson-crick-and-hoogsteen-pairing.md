@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-A quantitative development would need: base-triple geometry; stacking contributions; dependence of stability on sequence composition, ionic strength and pH as a measured surface rather than a range; and melting thermodynamics linking a transition midpoint to free energy. Those belong to the molecular-foundations and thermodynamics material. Nothing here asserts how stable any particular triplex is outside the tested conditions.
+A quantitative development would need: base-triple geometry; stacking contributions; dependence of stability on sequence composition, ionic strength and pH as a measured surface rather than a range; and melting thermodynamics linking a transition midpoint to free energy. Those belong with the [nearest-neighbor model of duplex stability](../../storage-and-expression-of-genetic-information/nearest-neighbor-model-of-duplex-stability.md) and the [two-state duplex melting temperature](../../storage-and-expression-of-genetic-information/two-state-duplex-melting-temperature.md). Nothing here asserts how stable any particular triplex is outside the tested conditions.
 
 ## Sources
 

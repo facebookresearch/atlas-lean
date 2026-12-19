@@ -32,7 +32,7 @@ The yields of a complete set of mutually exclusive decay channels of one excited
 
 ## Depends on
 
-- [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/molecular-foundations/biomolecular-measurement/beer-lambert-law.md)
+- [Beer–Lambert law and additivity of absorbance](../../../Biology/biochemistry/further-topics/biomolecular-measurement/beer-lambert-law.md)
 
 ## Proof depends on
 

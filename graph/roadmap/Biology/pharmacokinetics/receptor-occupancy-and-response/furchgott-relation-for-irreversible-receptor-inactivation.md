@@ -2,7 +2,7 @@
 
 If an irreversible antagonist leaves a fraction $q$ of the receptors and the effect depends only on the stimulus $\propto(\text{active receptors})\times(\text{occupancy})$ through an unchanged increasing function, then agonist concentrations $[\mathrm A]$ before and $[\mathrm A]'$ after that give equal effects satisfy $1/[\mathrm A]=(1/q)(1/[\mathrm A]')+(1-q)/(qK_A)$, whatever that function is.
 
-**Setting.** An agonist binds one class of independent receptor sites with dissociation constant $K_A>0$, so its occupancy at free concentration $[\mathrm A]\ge0$ is $\theta([\mathrm A])=[\mathrm A]/(K_A+[\mathrm A])$ ([single-class binding isotherm](../../biochemistry/molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md)). Before treatment the effect is $E=F\bigl(\varepsilon[R_T]\,\theta([\mathrm A])\bigr)$, where $[R_T]>0$ is the receptor concentration, $\varepsilon>0$ a constant of agonist and tissue (the stimulus per occupied receptor), and $F$ any strictly increasing function. After irreversible inactivation the receptor concentration is $q[R_T]$ with $0<q\le1$, so $q$ is the fraction of receptors left, not the fraction inactivated, while $K_A$, $\varepsilon$ and $F$ are unchanged, so $E'=F\bigl(\varepsilon q[R_T]\,\theta([\mathrm A]')\bigr)$.
+**Setting.** An agonist binds one class of independent receptor sites with dissociation constant $K_A>0$, so its occupancy at free concentration $[\mathrm A]\ge0$ is $\theta([\mathrm A])=[\mathrm A]/(K_A+[\mathrm A])$ ([single-class binding isotherm](../../biochemistry/protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md)). Before treatment the effect is $E=F\bigl(\varepsilon[R_T]\,\theta([\mathrm A])\bigr)$, where $[R_T]>0$ is the receptor concentration, $\varepsilon>0$ a constant of agonist and tissue (the stimulus per occupied receptor), and $F$ any strictly increasing function. After irreversible inactivation the receptor concentration is $q[R_T]$ with $0<q\le1$, so $q$ is the fraction of receptors left, not the fraction inactivated, while $K_A$, $\varepsilon$ and $F$ are unchanged, so $E'=F\bigl(\varepsilon q[R_T]\,\theta([\mathrm A]')\bigr)$.
 
 **Statement.** Let $[\mathrm A],[\mathrm A]'>0$ be equi-effective, $E([\mathrm A])=E'([\mathrm A]')$. Then $\theta([\mathrm A])=q\,\theta([\mathrm A]')$, and
 
@@ -20,11 +20,11 @@ Graduate pharmacology. The method estimates an agonist's dissociation constant f
 
 ## Depends on
 
-- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md)
+- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md)
 
 ## Proof depends on
 
-- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/molecular-foundations/ligand-binding-equilibria/single-class-binding-isotherm.md)
+- [Equilibrium occupancy of one class of independent binding sites](../../biochemistry/protein-structure-and-function/ligand-binding-equilibria/single-class-binding-isotherm.md)
 
 ## Expansion
 
