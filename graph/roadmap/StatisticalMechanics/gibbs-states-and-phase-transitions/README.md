@@ -7,13 +7,15 @@ Infinite-volume states of the Ising model and its phase transition: weak limits 
 - [Translation invariance and ergodicity of the plus state](translation-invariance-and-ergodicity-of-the-plu/README.md)
 - [Phase transition of the Ising model](phase-transition-of-the-ising-model/README.md)
 
-- [Long-range order for continuous-symmetry spin models without translation invariance](robust-long-range-order-without-translation-invariance.md)
+- [A robust proof of continuous symmetry breaking (Lieb's Problem C)](robust-continuous-symmetry-breaking.md)
+- [The disordered XY model on the Nishimori line](disordered-xy-model-on-the-nishimori-line.md)
+- [Long-range order for the disordered XY model on the Nishimori line](xy-long-range-order-on-the-nishimori-line.md)
 - [Crystalline order at positive temperature](crystalline-order-at-positive-temperature.md)
 
 - [Ground-state condensation for the dilute hard-sphere gas](dilute-hard-sphere-ground-state-condensation.md)
 - [Spontaneous magnetization of the quantum Heisenberg ferromagnet](low-temperature-heisenberg-ferromagnet.md)
 - [Continuum radial potentials](continuum-radial-potentials/README.md)
-- [The exact factor-of-IID threshold for the free Ising law on a regular tree, as a statement](free-ising-tree-factor-threshold.md)
+- [Free Ising factor threshold on regular trees](free-ising-factor-threshold/README.md)
 - [Vertex](vertex.md)
 - [Root](root.md)
 - [Is Extension](is-extension.md)
