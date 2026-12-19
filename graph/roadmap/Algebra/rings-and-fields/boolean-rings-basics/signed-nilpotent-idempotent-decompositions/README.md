@@ -4,7 +4,10 @@ Allowing the idempotent in a decomposition to enter with either sign leads to a 
 
 - [Weakly nil clean decompositions in a commutative ring](signed-decompositions.md)
 - [Weak nil cleanness across a nil ideal](nil-quotients.md)
-- [Reduced rings in which every element is a signed idempotent](reduced-rings.md)
+- [The signed-idempotent condition](signed-idempotent-condition.md)
+- [Eliminating the nilpotent summand in a reduced ring](eliminating-the-nilpotent-summand.md)
+- [Ring types for the signed-idempotent condition](ring-types-for-signed-idempotents.md)
+- [Weak nil cleanness in a reduced commutative ring](weak-nil-cleanness-in-a-reduced-ring.md)
 - [The residue-field and radical tests for weak nil cleanness](residue-field-test.md)
 
 ## Related results
@@ -16,4 +19,4 @@ Allowing the idempotent in a decomposition to enter with either sign leads to a 
 
 ## Sources
 
-- P. V. Danchev and W. Wm. McGovern, [*Commutative weakly nil clean unital rings*](https://doi.org/10.1016/j.jalgebra.2014.12.003), *Journal of Algebra* 425 (2015), 410–422, Definition 1.8, Proposition 1.9(i)–(ii), Theorem 1.13, Theorem 1.17 and Corollary 1.18, pp. 412–416. For the classification by signed idempotents, Theorem 1.13 recalls Ahn–Anderson and adds the weakly nil clean condition.
+- P. V. Danchev and W. Wm. McGovern, [*Commutative weakly nil clean unital rings*](https://home.fau.edu/wmcgove1/web/Papers/DM2015.pdf), *Journal of Algebra* 425 (2015), 410–422, Definition 1.8, p. 412, Proposition 1.9(i)–(ii), p. 413, Theorem 1.13 and its proof, pp. 414–415, Theorem 1.17 and Corollary 1.18, pp. 415–416. On p. 414, immediately before Theorem 1.13, Danchev and McGovern credit M. S. Ahn and D. D. Anderson with the signed-idempotent classification.

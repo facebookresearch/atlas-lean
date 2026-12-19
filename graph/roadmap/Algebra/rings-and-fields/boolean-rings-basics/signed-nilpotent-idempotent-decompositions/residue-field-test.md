@@ -25,7 +25,7 @@ In terms of the decomposition property alone, $R$ is weakly nil clean exactly wh
 ## Proof depends on
 
 - [Weak nil cleanness across a nil ideal](nil-quotients.md)
-- [Reduced rings in which every element is a signed idempotent](reduced-rings.md)
+- [Weak nil cleanness in a reduced commutative ring](weak-nil-cleanness-in-a-reduced-ring.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md), for the quotient onto the product of the residue fields at two distinct maximal ideals.
 - [Distinct maximal ideals are pairwise comaximal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/operations-on-ideals/distinct-maximal-ideals-are-comaximal.md)
 - [Prime ideals and integral domain quotients](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)

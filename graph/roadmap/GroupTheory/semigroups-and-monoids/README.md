@@ -7,6 +7,7 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Multiplication-preserving maps and group homomorphisms](group-homomorphism.md)
 - [Monoid and group homomorphisms](monoid-and-group-homomorphisms/README.md)
 - [Unit: an element with a two-sided inverse](ring-unit.md)
+- [Nilpotence in a reduced monoid with zero](nilpotence-in-a-reduced-monoid.md)
 - [Algorithmic problems for finite semigroups](algorithmic-problems-for-finite-semigroups/README.md)
 - [Automaton semigroups](automaton-semigroups/README.md)
 - [Decision problems in semigroups and monoids](decision-problems-in-semigroups/README.md)
