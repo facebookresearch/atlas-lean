@@ -30,8 +30,7 @@ open scoped ENNReal
 variable {A B S T O Z V : Type*}
 
 /-- **A min-entropy requirement on a discrete source.** A probability mass function $P$ has
-at least $k$ bits of min-entropy when every point has mass at most $2^{-k}$. Taking real
-masses loses no information because probability atoms are finite.
+at least $k$ bits of min-entropy when every point has mass at most $2^{-k}$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.1, Definition 6.26, p. 189: each block conditioned on its prefix must be a k-source. Here
@@ -40,7 +39,7 @@ def HasEntropy (k : ℝ) (P : PMF A) := ∀ x, (P x).toReal ≤ (2 : ℝ) ^ (-k)
 
 /-- **A bound in statistical distance.** Two discrete laws are $e$-close if the absolute
 difference in probabilities of every event is at most $e$. On finite alphabets this is the
-event formulation of total variation distance, with maximum possible distance one.
+event formulation of total variation distance.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.1, proof of Lemma 6.27, p. 190: the output is compared to uniform by statistical
@@ -70,8 +69,7 @@ def Extractor [Fintype S] [Nonempty S] [Fintype O] [Nonempty O] (k e : ℝ) (F :
   ∀ P : PMF A, HasEntropy k P → Close e (run F P) (uniformFintype O)
 
 /-- **Joint law of a prefix and its next block.** Draw the first component from $P$ and, at
-observed prefix $x$, use the conditional law $Q(x)$ to draw the next block. Values of $Q$
-outside the support of $P$ do not influence the joint distribution.
+observed prefix $x$, use the conditional law $Q(x)$ to draw the next block.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.1, Definition 6.26, p. 189: block entropy is conditional on earlier blocks. Here a prefix
@@ -155,9 +153,9 @@ variable [Finite A] [Fintype S] [Nonempty S] [Fintype O] [Nonempty O]
 A prefix law $P$ need not have any pointwise entropy bound if its seeded map $F$ is already known
 to give $e_1$-close output under an independent uniform seed. If every positive-mass prefix has a
 next-block law with $k_2$ bits of min-entropy and $G$ is an ordinary $(k_2,e_2)$-extractor, the
-backwards composition has error at most $e_1+e_2$ on the actual joint law. This step can be
-iterated without requiring independence of blocks or of their unconditioned extractor outputs.
-All block, seed and output alphabets are finite.
+backwards composition has error at most $e_1+e_2$ on the actual joint law. The first block
+alphabet is finite, the seed, output and suffix alphabets are finite and nonempty, and the second
+block alphabet is arbitrary. `many_block` iterates this step.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.1, proof of Lemma 6.27 and Lemma 6.28, p. 190: the hybrid proof adds the next block's
@@ -192,8 +190,9 @@ Let the first block have law $P$ of min-entropy at least $k_1$. At each prefix o
 the conditional second-block law $Q(x)$ has min-entropy at least $k_2$. Given ordinary extractors
 at these thresholds, and a bijective split of the second output into first seed and leftover
 symbols, the joint output differs from the uniform product by at most $e_1+e_2$ in total
-variation. Only the second extractor receives an externally sampled seed. All block, seed and
-output alphabets are finite.
+variation. Only the second extractor receives an externally sampled seed. The first block
+alphabet is finite, the seed, output and suffix alphabets are finite and nonempty, and the second
+block alphabet is arbitrary.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.1, Lemma 6.27, pp. 189–190: one external d₂-bit seed suffices and errors add for a
