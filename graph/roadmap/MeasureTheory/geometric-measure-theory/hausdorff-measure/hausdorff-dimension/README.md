@@ -8,4 +8,4 @@ Hausdorff measure assigns a cover a cost based on diameters raised to a power. I
 
 ## Statements
 
-- [Dimension as a critical exponent](dimension-as-a-critical-exponent.md) — `dimH_def`.
+- [Dimension as a critical exponent](dimension-as-a-critical-exponent.md) — `dimH`.

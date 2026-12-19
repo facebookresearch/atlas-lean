@@ -8,7 +8,7 @@ The extended value distinguishes a divergent size integral from a finite one wit
 
 ## Statements
 
-- [The extended seminorm of a measurable function](the-extended-seminorm-of-a-measurable-function.md) — `MeasureTheory.eLpNorm`.
+- [The extended $L^p$ seminorm of a function](the-extended-lp-seminorm-of-a-function.md) — `MeasureTheory.eLpNorm`.
 
 ## In Mathlib
 
