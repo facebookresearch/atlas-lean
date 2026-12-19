@@ -23,20 +23,21 @@ open scoped BigOperators
 
 open BooleanCube Real
 
-/-- **Large frequencies cannot sustain the excess acceptance of the masked OXR test.**
+/-- **Upper bound on the thinned OXR spectral expression.**
 Let $f$ be a mean-zero table in $[-1,1]$ on $n$ uniform signs and write $c_S$ for its
 parity coefficients. Suppose $|c_J|\le a$ on nonempty sets of at most $t$ coordinates,
 where $a\ge0$. In the OXR spectral formula, thin each $S$ to $J$ by retaining every
 position independently with probability $1-d$, where $0 < d\le1/2$. The formula consists
 of $3/4$ minus one quarter of the noise stability at $-d$ and minus one quarter of
 $\sum_S c_S^2\mathbb E_J[(-1)^{|J|}c_J]$. Its value is at most
-$(3+d+\max\{a,\sqrt{(1-d)^t}\})/4$. For odd sign tables the formula measures acceptance
-of the OR-of-XOR predicate test.
+$(3+d+\max\{a,\sqrt{(1-d)^t}\})/4$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Exercise 7.29(b–d), p. 201, asks for the OXR formula (7.7) and estimates in
 the odd-function test used for Theorem 7.41. The finite upper bound in the stated mean-zero
-setting with the supplied low-degree coefficient control is proved here. -/
+setting with the supplied low-degree coefficient control is proved here. Exercise 7.29(b) shows
+that for odd $f$ the expression (7.7) is the acceptance probability of Håstad's OXR test; that
+identity is not proved here. -/
 theorem oxr_thinning_soundness {n t : ℕ} (f : BoolCube n → ℝ) (unit : ∀ x, |f x| ≤ 1)
     (mean : (𝔼 x, f x) = 0) (d a : ℝ) (d0 : 0 < d) (d1 : d ≤ 1 / 2) (a0 : 0 ≤ a)
     (small : ∀ J : Finset (Fin n), J.Nonempty → J.card≤t → |boolFourierCoeff n f J|≤a) :
