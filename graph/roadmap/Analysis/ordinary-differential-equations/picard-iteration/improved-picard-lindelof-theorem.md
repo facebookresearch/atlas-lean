@@ -20,7 +20,7 @@ An analogous statement holds to the left of $t_0$, with $[t_0 - T, t_0]$ in plac
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md): open sets.
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
