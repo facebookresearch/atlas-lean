@@ -629,9 +629,9 @@ private theorem checkRaw_eq {x w : List Bool} {i : MaximumWeightConnectedSubgrap
 
 /-! ### Binary addition is polynomial-time to check -/
 
--- `a + b = c` on raw payloads, decided by the SUBSET-SUM verifier on the numbers `a` and `b`, the
--- target `c` and the mask that selects both numbers.
-private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
+/-- Testing addition of two binary naturals against a third is polynomial-time, including
+on noncanonical payloads. -/
+theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
     (hb : IsPolyTime b) (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
@@ -820,7 +820,9 @@ private theorem polyVerify : IsPolyTime verify :=
 
 /-! ### The certificate is short -/
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+/-- Decoding an arbitrary binary payload gives a number with at most one more bit than
+the payload. -/
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
