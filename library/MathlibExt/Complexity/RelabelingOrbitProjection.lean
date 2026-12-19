@@ -27,8 +27,8 @@ splits as the error to $A$ plus the squared distance from $A$ to that score, so 
 is unique. Averaging the squared change of $f$ under a uniform group element and a uniform
 input gives exactly twice its mean squared distance to $A$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 1.30(a–c), p. 39, for the setting of relabeling Boolean
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 1.30(a–c), p. 39)][odonnell2021boolean], for the setting of relabeling Boolean
 coordinates. The squared-distance identities and the unique optimal invariant real score for a
 finite group action are derived here. -/
 theorem relabeling_orbit_projection {G X : Type*} [Group G] [Fintype G] [Fintype X] [Nonempty X]
