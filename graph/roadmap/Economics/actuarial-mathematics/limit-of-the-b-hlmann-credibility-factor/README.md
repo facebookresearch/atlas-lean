@@ -1,7 +1,6 @@
 # Limit of the Bühlmann credibility factor
 
 - [Credibility Factor](credibility-factor.md)
-- [Tendsto credibility Factor](tendsto-credibility-factor.md)
 - [Credibility Factor zero between](credibility-factor-zero-between.md)
 - [Class Mean](class-mean.md)
 - [Sample Mean](sample-mean.md)
