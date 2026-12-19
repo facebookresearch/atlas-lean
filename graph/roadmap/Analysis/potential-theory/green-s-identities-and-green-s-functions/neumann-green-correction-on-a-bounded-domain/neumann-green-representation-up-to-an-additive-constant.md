@@ -1,6 +1,6 @@
 # Neumann Green representation up to an additive constant
 
-Let $\Omega\subset\mathbb R^n$ be a bounded connected domain with smooth boundary $\Sigma$, and write $\nu$ for the **inward** unit normal. For $y\in\Omega$ let $G^0(x,y)$ be the free-space fundamental solution with $\Delta_xG^0=\delta_y$ (the negative of the kernel for $-\Delta$). Let $G(x,y)=G^0(x,y)+g(x,y)$ be the Neumann kernel for any such correction. Suppose a real $u\in C^2(\overline\Omega)$ satisfies $\Delta u=f$ and $\partial_\nu u=\psi$, with $\int_\Omega f\,dx+\int_\Sigma\psi\,dS=0$. There is a real constant $C$, independent of $y$, such that
+Let $\Omega\subset\mathbb R^n$ be a bounded connected domain with smooth boundary $\Sigma$, and write $\nu$ for the **inward** unit normal. For $y\in\Omega$ let $G^0(x,y)$ be the free-space fundamental solution with $\Delta_xG^0=\delta_y$ (the negative of the kernel for $-\Delta$). Let $c=-1/|\Omega|$ and let $g(\cdot,y)\in C^2(\Omega)\cap C^1(\overline\Omega)$ be any solution of $\Delta_xg(x,y)=c$ in $\Omega$ with $\partial_{\nu_x}g(x,y)=-\partial_{\nu_x}G^0(x,y)$ on $\Sigma$ (the compatible constant-source correction), and set $G=G^0+g$. Suppose a real $u\in C^2(\overline\Omega)$ satisfies $\Delta u=f$ and $\partial_\nu u=\psi$, with $\int_\Omega f\,dx+\int_\Sigma\psi\,dS=0$. There is a real constant $C$, independent of $y$, such that
 
 $$u(y)=\int_\Omega G(x,y)f(x)\,dx+\int_\Sigma G(x,y)\psi(x)\,dS_x+C\qquad(y\in\Omega).$$
 
