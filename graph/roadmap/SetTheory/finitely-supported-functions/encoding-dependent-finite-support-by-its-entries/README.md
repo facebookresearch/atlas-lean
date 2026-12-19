@@ -9,8 +9,3 @@ Finite data of this form can be encoded whenever both the indices and the fibre 
 ## Statements
 
 - [Encoding dependent finite support by its entries (`DFinsupp.sigmaFinsetFunEquiv`)](the-construction-in-detail.md).
-
-## In Mathlib
-
-- [Encoding the dependent family via a finite support and nonzero entries](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/DFinsupp/Encodable.lean#L21 "Encodable").
-- [The encoding for a constant fibre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/Encodable.lean#L22 "Encodable").

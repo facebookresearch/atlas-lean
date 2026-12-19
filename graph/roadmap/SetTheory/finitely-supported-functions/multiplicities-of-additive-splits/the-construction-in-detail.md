@@ -1,6 +1,6 @@
 # Multiplicities of additive splits
 
-For a finitely supported natural-valued function $f$ on a type with decidable equality, form its multiset of entries with multiplicity. Take all ordered multiset splits of that multiset, convert the two pieces back to multiplicity functions, and count each resulting pair. This gives a finitely supported natural-valued function on pairs.
+For a finitely supported natural-valued function $f$ on a type with decidable equality, form the multiset of indices in which each index $a$ appears $f(a)$ times. Take all ordered multiset splits of that multiset, convert the two pieces back to multiplicity functions, and count each resulting pair. This gives a finitely supported natural-valued function on pairs.
 
 ## Sources
 
