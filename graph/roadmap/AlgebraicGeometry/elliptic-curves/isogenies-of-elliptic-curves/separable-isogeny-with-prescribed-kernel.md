@@ -8,12 +8,12 @@ Let $E$ be an elliptic curve over a field $k$ and let $G\subseteq E(\bar k)$ be 
 2. (Uniqueness.) If $\psi\colon E\to E''$ is another separable isogeny over $\bar k$ with $\ker\psi=G$, there is a unique isomorphism $\iota\colon E'\to E''$ over $\bar k$ with $\psi=\iota\circ\varphi$.
 3. (Descent.) If $k$ is perfect and $\sigma(G)=G$ for every $\sigma\in\operatorname{Gal}(\bar k/k)$, then $E'$ and $\varphi$ may be taken to be defined over $k$.
 
-The curve $E'$, well defined up to isomorphism, is written $E/G$. The isogeny $\varphi$ itself is not unique: $-\varphi=[-1]\circ\varphi$ has the same kernel, and more generally $\iota\circ\varphi$ does for every [automorphism](../automorphism-group-of-an-elliptic-curve.md) $\iota$ of $E'$, that is, every isomorphism $E'\to E'$ fixing the origin.
+The curve $E'$, well defined up to isomorphism, is written $E/G$. The isogeny $\varphi$ itself is not unique: $-\varphi=[-1]\circ\varphi$ has the same kernel, and more generally $\iota\circ\varphi$ does for every [automorphism](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md) $\iota$ of $E'$, that is, every isomorphism $E'\to E'$ fixing the origin.
 
 ## Depends on
 
 - [Isogeny of elliptic curves](isogeny-of-elliptic-curves.md)
-- [Automorphism groups of elliptic curves](../automorphism-group-of-an-elliptic-curve.md)
+- [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 
 ## Proof depends on
 
