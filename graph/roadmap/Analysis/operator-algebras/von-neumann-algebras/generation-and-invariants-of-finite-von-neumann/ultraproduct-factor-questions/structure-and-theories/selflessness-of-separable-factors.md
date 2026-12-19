@@ -19,14 +19,16 @@ Selflessness is the $C^*$-algebra property of Leonel Robert, [Selfless C*-algebr
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
+- [Selflessness of a C*-probability space](selflessness-of-a-c-star-probability-space.md)
 
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Strict comparison implies selflessness](strict-comparison-implies-selflessness.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+The new pages specify selflessness in the norm ultrapower, state Robert’s criterion without a norm-separability assumption, and isolate the relative-cone lift and compression identity used in its proof. To apply the criterion to the question, verify its hypotheses for a II$_1$ factor viewed as a unital $C^*$-algebra, in particular simplicity, uniqueness of the tracial state, and strict comparison by that trace. Separable predual is not a substitute for norm separability in the intermediate lemmas. The final repair argument in Section 5 of Robert’s preprint remains to be expanded.
 
 ## Sources
 
