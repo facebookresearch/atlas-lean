@@ -15,3 +15,5 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 - [Siphon Persistence](siphon-persistence/README.md)
 - [Strongly Endotactic Permanence](strongly-endotactic-permanence/README.md)
 - [Low Dimensional Persistence](low-dimensional-persistence/README.md)
+- [Permanence polygon level](permanence-polygon-level.md)
+- [Linear growth of the permanence polygon level](linear-growth-of-the-permanence-polygon-level.md)

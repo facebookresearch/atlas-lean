@@ -15,6 +15,8 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 ## Proof depends on
 
 - [Dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md)
+- [Permanence polygon level](permanence-polygon-level.md)
+- [Linear growth of the permanence polygon level](linear-growth-of-the-permanence-polygon-level.md)
 
 ## Expansion
 
