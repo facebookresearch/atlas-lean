@@ -18,10 +18,7 @@ Here $L_z,L_p$ are evaluated at the field and its gradient, and $M_z$ at its tra
 
 - [First variation with inward normal and surface energy](first-variation-with-inward-normal-and-surface-energy.md)
 - [Smooth cutoffs on `ℝⁿ`](../../../../Probability/stochastic-calculus/fokker-planck-equation/exists-cutoff.md): a translated and sufficiently rescaled nonnegative cutoff tests a fixed sign in an interior neighborhood, or has positive trace on a free boundary neighborhood disjoint from the prescribed part.
-
-## Expansion
-
-Attach a boundary-localization justification for the arbitrariness of variations on the free patch used in §10.4.1, p. 310; Lemma 10.3.1, p. 308, proves the interior volume test, not its boundary-trace counterpart.
+- [Localizing the scalar free boundary residual](localizing-the-scalar-free-boundary-residual.md)
 
 ## Related topics
 
