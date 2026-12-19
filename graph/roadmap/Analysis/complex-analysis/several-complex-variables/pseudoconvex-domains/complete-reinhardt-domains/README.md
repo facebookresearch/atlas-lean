@@ -25,3 +25,4 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 - [A complete Reinhardt domain of holomorphy admits a plurisubharmonic exhaustion](holomorphy-implies-exhaustion.md)
 - [Weighted modulus representation of complete Reinhardt domains](weighted-modulus-representation.md)
 - [Convergence of the rounded monomial series](rounded-monomial-series-convergence.md)
+- [A Taylor coefficient bound gives convergence on a polydisc](taylor-coefficient-bound-gives-polydisc-convergence.md)
