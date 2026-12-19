@@ -33,3 +33,6 @@
 - [Pairwise product of spectrum composite likelihoods](pairwise-sfs-composite-likelihood-product.md)
 - [A fastsimcoal2 conditional-maximization step](fastsimcoal-conditional-maximization-step.md)
 - [Called-genotype spectra in the low-depth comparison](called-genotype-spectra-in-the-low-depth-comparison.md)
+- [Binned counts under preferential sampling](binned-counts-under-preferential-sampling.md)
+- [Posterior factorization under preferential sampling](preferential-sampling-posterior-factorization.md)
+- [Posterior reduction when sampling is independent of population size](posterior-reduction-for-independent-sampling.md)
