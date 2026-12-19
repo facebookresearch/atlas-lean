@@ -20,19 +20,19 @@ open Finset Function
 open scoped NNReal
 
 /-- **Fixing active symbols removes just those coordinates from a pure interaction.**
-On a product of finite alphabets a real score is pure on a finite $S$ if it depends only
-on $S$ and averaging
-over any one coordinate in $S$ gives zero for every assignment of the others. Fix any
-set $J$ of coordinates to specified symbols. The resulting score depends only on
-$S\setminus J$. Averaging a list of coordinates returns zero if the list contains a
+On $A^\iota$ for a finite alphabet $A$, a real score is pure on a finite $S$ if it depends
+only on $S$ and averaging over any one coordinate in $S$ gives zero for every assignment of
+the others. Fix any set $J$ of coordinates to specified symbols. The resulting score depends
+only on $S\setminus J$. Averaging a list of coordinates returns zero if the list contains a
 remaining active coordinate and otherwise leaves the section unchanged. In particular,
-on a finite product its mean is zero unless every active coordinate was fixed. The symbol laws may
-differ between coordinates.
+averaging over a list that contains every coordinate gives zero unless every active
+coordinate was fixed. The symbol laws may differ between coordinates.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.21, p. 237, which asks what happens to an exact coordinate
-component after fixing one of its active coordinates. Fixing any set of coordinates at once, the
-finite weighted projection formulation and the mean-zero criterion are proved here. -/
+May 2021 arXiv edition, Exercise 8.21, p. 237, which states the case of one fixed coordinate
+$i\in S$ (the restriction is pure on $S\setminus\{i\}$, with mean zero when $|S|\ge 2$).
+Fixing a whole set at once, allowing different laws on different coordinates, and the
+projection (iterated average) formulation are derived here. -/
 theorem pure_interaction_section {ι A : Type*} [DecidableEq ι] [Fintype A]
     (w : ι → A → ℝ≥0) (mass : ∀ i, (∑ a, (w i a : ℝ)) = 1) (S J : Finset ι)
     (f : (ι → A) → ℝ) (dep : DependsOn f (↑S : Set ι)) (z : ι → A) :
