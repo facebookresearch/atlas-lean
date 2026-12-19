@@ -1,42 +1,29 @@
 # MDP optimal-value decision is P-hard
 
-Consider explicitly given finite MDPs with rational transition probabilities and rewards, encoded in
-binary.
+Both [MDP value-threshold problems](mdp-value-threshold-problems.md) are **P-complete under log-space many-one reductions**. In each problem the input explicitly lists the rational transition probabilities and rewards of a finite Markov decision process, an initial state $s$ and a rational threshold $b$. Numeric data are binary except for the horizon.
 
-1. **Discounted case.** For a rational discount factor $0 < \gamma < 1$, deciding whether the optimal value $V^*(s)$
-   from a given state is at least a given rational threshold is P-complete under logspace reductions: in P by
-   linear programming, and P-hard by the reduction below.
-2. **Finite horizon.** With the horizon $H$ given in unary, deciding whether the optimal $H$-step value is at least
-   a threshold is P-complete: in P by backward induction, and P-hard by the same reduction. With $H$ in binary
-   the backward-induction bound is not polynomial in the input size, and no claim is made for that encoding.
+1. **Discounted infinite horizon.** Given a rational discount $0<\gamma<1$, decide whether the optimal expected discounted reward from $s$ is at least $b$.
+2. **Finite horizon.** Given $H$ in unary, decide whether the optimal expected total reward from $s$ over $H$ steps is at least $b$.
 
-**Reduction.** The circuit value problem is P-complete under log-space many-one reductions, and replacing each
-gate $g$ by a pair of gates computing $g$ and $\neg g$ (by De Morgan's laws, with negations moved to the inputs)
-turns a circuit into an equivalent monotone circuit with AND and OR gates in logarithmic space. Given such a
-circuit with $N$ gates and output gate $g_0$, let $H = N + 1$ and take states $(g, t)$ for gates $g$ and
-$0 \le t \le H$. At an OR gate the actions choose an input $g'$ and move to $(g', t+1)$; at an AND gate the single
-action moves to each input with probability $1/2$; an input gate moves to $(g, t+1)$ with reward $0$, except that a
-true input in state $(g, H-1)$ pays reward $1$; states $(g, H)$ are absorbing with reward $0$. All rewards are collected at step $H - 1$, so the optimal value of
-$(g_0, 0)$ is $p$ for the finite-horizon problem and $\gamma^{H-1}p$ for the discounted one, where $p$ is the largest
-probability of ending at a true input. By induction on depth, every true gate has $p = 1$ and every false gate has $p < 1$, since an
-AND gate averages its two inputs and an OR gate takes their maximum. The threshold
-is $1$, respectively $\gamma^{H-1}$, and the construction is computable in logarithmic space.
+The polynomial-time upper bounds use linear programming for the discounted value and backward induction for the finite-horizon value. The latter bound is not polynomial in the input length when $H$ is written in binary; the second claim does not cover that encoding. For hardness, both problems admit a [reduction](circuit-reduction-to-mdp-value.md) from [monotone circuit value](monotone-circuit-value.md) with threshold zero.
 
-## Expansion
+## Depends on
 
-This node states a precise result.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Proof prerequisite: Finite-horizon backward induction.
-- Statement prerequisite: logspace many-one reductions and P-completeness.
-- Proof prerequisite: polynomial-time solvability of linear programs with rational data.
+- [MDP value-threshold problems](mdp-value-threshold-problems.md)
+- [P-completeness under log-space many-one reductions](p-completeness-under-log-space-reductions.md)
 
 ## Proof depends on
 
-- [The Circuit Value Problem is P-complete](../../../TheoryOfComputation/completeness-other-classes/circuit-value-problem/cvp-p-complete.md)
+- [Optimality of the dynamic programming algorithm](../optimality-of-stationary-policies/is-greatest-n-stage-value.md): backward induction with discount $1$ and zero terminal value
+- [Optimality of stationary policies](../optimality-of-stationary-policies/is-greatest-markov-value.md): the infinite-horizon optimum over Markov policies
+- [LP formulation and occupancy-measure duality](lp-formulation-and-occupancy-measure-duality.md): the primal optimum gives the discounted values
+- [Linear programs are solvable in polynomial time](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/linear-programs-are-solvable-in-polynomial-time.md): optimization with rational data
+- [Monotone circuit value is P-complete](monotone-circuit-value-p-complete.md)
+- [From monotone circuit value to MDP value thresholds](circuit-reduction-to-mdp-value.md)
+- [Composition of log-space many-one reductions](log-space-reductions-compose.md)
 
 ## Sources
 
-- M. L. Littman, T. L. Dean and L. P. Kaelbling, *On the complexity of solving Markov decision problems*, UAI 1995, Section 3, reporting that Papadimitriou and Tsitsiklis showed the problem P-complete. <https://arxiv.org/pdf/1302.4971>
-- C. H. Papadimitriou and J. N. Tsitsiklis, *The complexity of Markov decision processes*, Mathematics of Operations Research 12(3) (1987) 441–450, to whom Littman, Dean and Kaelbling attribute P-completeness under the expected-cost-to-target, discounted and average-cost criteria; the original paper is cited through that report. The reduction above is a self-contained argument.
+- C. H. Papadimitriou and J. N. Tsitsiklis, *The Complexity of Markov Decision Processes*, Mathematics of Operations Research 12(3), 1987, §2, pp. 443–444, and §3, Theorem 1, its proof and the discussion following it, pp. 444–445. The finite-horizon theorem uses data for every stage; the hardness construction already has time-independent data. The authors minimize costs, the negatives of the rewards here. <https://www.mit.edu/~jnt/Papers/J016-87-mdp-complexity.pdf>
+- M. L. Littman, T. L. Dean and L. P. Kaelbling, *On the Complexity of Solving Markov Decision Problems*, UAI 1995, §§2–3 and §4.1, pp. 394–396, especially equation (4) and the bit-size analysis of the discounted linear program. <https://arxiv.org/abs/1302.4971v1>
+- N. Balaji, S. Kiefer, P. Novotný, G. A. Pérez and M. Shirmohammadi, *On the Complexity of Value Iteration*, ICALP 2019, full version, §1, pp. 2–4, equation (1), and §2.1, p. 6 (backward recurrence for optimal rewards and the distinction between polynomial and binary horizons). <https://arxiv.org/abs/1807.04920v3>
