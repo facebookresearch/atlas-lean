@@ -1,6 +1,6 @@
 # When truncated subtraction vanishes
 
-In a partially ordered, canonically ordered additive commutative monoid with ordered subtraction, $a-b=0$ if and only if $a\le b$. Ordered subtraction means $a-b\le c$ exactly when $a\le c+b$.
+Let $M$ be an additive commutative monoid with a partial order that is canonical: $a\le b$ precisely when $b=a+d$ for some $d\in M$. Suppose subtraction satisfies $a-b\le c$ if and only if $a\le c+b$ for all $a,b,c\in M$. Then $a-b=0$ if and only if $a\le b$.
 
 ## Idea
 

@@ -1,6 +1,6 @@
 # Cardinality of intervals under translation
 
-Let $M$ be a linearly ordered cancellative commutative monoid with monotone multiplication and finite intervals. Assume $a\le b$ implies $b=ac$ for some $c$. For all $x,y,t$, the half-open intervals $[xt,yt)$ and $[x,y)$ have equal cardinalities.
+Let $M$ be a linearly ordered cancellative commutative monoid with monotone multiplication and finite closed intervals. Suppose that whenever $a\le b$ in $M$ there is a $c\in M$ with $b=ac$. Write $[x,y)$ for the elements $z$ satisfying $x\le z<y$. For every $x,y,t\in M$, the intervals $[xt,yt)$ and $[x,y)$ have equal cardinality.
 
 ## Idea
 

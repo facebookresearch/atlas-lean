@@ -1,6 +1,6 @@
 # Ordering fractions in a monoid localization
 
-Let $M$ be a partially ordered commutative monoid with multiplication preserving and reflecting order, and $S$ a submonoid. In its localization, for $a,b\in M$ and $s,t\in S$, one has $a/s\le b/t$ if and only if $ta\le sb$.
+Let $M$ be a partially ordered commutative monoid in which multiplication by each fixed element preserves and reflects $\le$. Fix a submonoid $S$, and write $a/s$ for the element of its localization represented by numerator $a\in M$ and denominator $s\in S$. For $a,b\in M$ and $s,t\in S$, one has $a/s\le b/t$ if and only if $ta\le sb$ in $M$.
 
 ## Idea
 
