@@ -17,6 +17,7 @@ quotient by this ideal has just one associated prime, namely $P$.
 
 - [Recovering symbolic powers of a radical ideal from its minimal primes](radical-ideals.md)
 - [Ordinary and symbolic powers of a regular-sequence ideal](regular-sequence.md)
+- [Successive symbolic powers of ideal sums](successive-symbolic-powers-of-ideal-sums/README.md)
 - [Flat extension of symbolic powers when the extended ideal is prime](flat-extension.md)
 
 ## Related statements

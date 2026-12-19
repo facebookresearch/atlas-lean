@@ -8,11 +8,12 @@ Explicitly, if $\rho(z)/\log z = c_0 + c_1(z - 1) + c_2(z - 1)^2 + \cdots$ near 
 
 - [Linear multistep method](linear-multistep-method.md)
 - [Order of accuracy and error constants of a linear multistep method](order-of-accuracy-and-error-constants.md)
+- [Order conditions for linear multistep methods](order-conditions.md)
 
 ## Proof depends on
 
-- [Order conditions for linear multistep methods](order-conditions.md)
+- [Order of a linear multistep method from the function ρ(z)/log z − σ(z)](order-via-the-logarithmic-function.md)
 
 ## Sources
 
-- E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical Institute, University of Oxford, version of 2 March 2022, Section 3.5, Theorem 11 and its proof (via Lemma 3), and Example 5 (the case $\lambda = -1$ gives Simpson's method). <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
+- E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical Institute, University of Oxford, version of 2 March 2022, Section 3.5, Theorem 11 and its proof (via Lemma 3), and Example 5 (the case $\lambda = -1$ gives Simpson's method). Theorem 11 says that $\sigma$ has degree $\hat k$ and bounds the order without a proviso; the page says degree at most $\hat k$ and adds the condition on $\alpha_0$ and $\beta_0$, which its examples $\rho(z) = z^2 + 4z - 5$ and $\rho(z) = z(z^2 - 1)$ show are needed. <https://people.maths.ox.ac.uk/suli/nsodes.pdf>

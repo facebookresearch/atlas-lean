@@ -11,7 +11,9 @@ Consequently the pair-indexed series
 $\sum_{p\in T_h}(1/p+1/(p+2h))$ also converges. The primes in a pair
 need not be consecutive primes. The gap is fixed; the statement does not
 assert convergence after taking the union over all gaps. For $h=1$ this
-recovers the convergence in Brun's theorem.
+recovers the convergence in [Brun's theorem](../../distribution-of-primes/prime-patterns/brun-s-theorem/brun-twin-prime-reciprocal-series-summab.md).
+
+This is the case $(a,b)=(1,2h)$ of [the reciprocal sums of primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md) (Wagstaff, Theorem 1, with the definitions of $S_{a,b}$ and $S'_{a,b}$ on p. 2); the pair-indexed series is $S'_{1,2h}$ there.
 
 ## Depends on
 
@@ -19,19 +21,7 @@ recovers the convergence in Brun's theorem.
 
 ## Proof depends on
 
-- [Selberg's upper bound with the optimal level weights](../../distribution-of-primes/sieve-methods/selberg-sieve/sifted-sum-le-total-mass-div-level-sum-a.md).
-
-The two-linear-form specialization and summation bridge are specified under Expansion.
-
-## Expansion
-
-Specialize the linked Selberg upper bound to the two linear forms $n$ and $n+2h$,
-including primes dividing $2h$, to obtain
-$\#(T_h\cap[1,x])=O_h(x/(\log x)^2)$. Add the partial-summation or dyadic
-summation lemma turning that estimate into summability. The comparison
-$1/(p+2h)\le1/p$ then covers the pair-indexed version. Link these
-prerequisites before exposing the final theorem as a proof task; neither
-the Hardy–Littlewood asymptotic nor infinitude of the pairs is required.
+- [Reciprocal sums of primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md), at $(a,b)=(1,2h)$.
 
 ## Sources
 
