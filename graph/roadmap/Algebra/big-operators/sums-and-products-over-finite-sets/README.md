@@ -9,6 +9,7 @@
 - [Sum over a union of pairwise disjoint finite sets](sum-bi-union.md)
 - [Sum over a finite Cartesian product](sum-prod-type.md)
 - [Counting a finite set by its fibers](card-eq-sum-card-fiberwise.md)
+- [Telescoping a sum of backward differences](telescoping-backward-differences.md)
 
 ## Cards
 
