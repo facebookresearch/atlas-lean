@@ -18,3 +18,4 @@ A homeomorphism of the circle preserves or reverses cyclic order. For one that p
 - [Circle characters are eigenfunctions of rotations](circle-rotation-character-eigenvalues.md)
 - [A uniformly dense eigenfunction span gives an invariant metric](eigenfunction-invariant-metric.md)
 - [One dense two-sided orbit of an isometry makes every orbit dense](isometry-dense-orbits.md)
+- [Hitting arcs between two points of one orbit](hitting-arcs-between-orbit-points.md)
