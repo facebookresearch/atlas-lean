@@ -4,7 +4,7 @@ Let $P = ((\alpha_1, \beta_1), \ldots, (\alpha_N, \beta_N))$ be a list of $N \ge
 
 ## Remarks
 
-The source asserts this equivalence in the proof of its Theorem 1 (p. 302): $\mathcal R_P$ admits the constrained critical pair $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \approx \mathsf{test}(\mathsf{alpha}(m), \mathsf{beta}(m))\ [n > 0 \wedge m > 0]$ with distinct variables $n$ and $m$, the further constrained critical pairs from the rules for $\mathsf{alpha}(n)$ and $\mathsf{beta}(n)$ are harmless by the uniqueness of $i$ and $m$ satisfying $[N \cdot m + i = n \wedge n > 0]$, and because $P$ is nontrivial some $n > 0$ does not represent a solution, so all instances of the constrained critical pairs can be joined only if $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \to_{\mathcal R_P}^* \bot$ for every $n > 0$.
+The source asserts this equivalence in the proof of its Theorem 1 (p. 302): $\mathcal R_P$ admits the constrained critical pair $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \approx \mathsf{test}(\mathsf{alpha}(m), \mathsf{beta}(m))\ [n > 0 \wedge m > 0]$ with distinct variables $n$ and $m$, the additional constrained critical pairs from the rules for $\mathsf{alpha}(n)$ and $\mathsf{beta}(n)$ do not obstruct joinability by the uniqueness of $i$ and $m$ satisfying $[N \cdot m + i = n \wedge n > 0]$, and because $P$ is nontrivial some $n > 0$ does not represent a solution, so all instances of the constrained critical pairs can be joined only if $\mathsf{test}(\mathsf{alpha}(n), \mathsf{beta}(n)) \to_{\mathcal R_P}^* \bot$ for every $n > 0$.
 
 ## Depends on
 

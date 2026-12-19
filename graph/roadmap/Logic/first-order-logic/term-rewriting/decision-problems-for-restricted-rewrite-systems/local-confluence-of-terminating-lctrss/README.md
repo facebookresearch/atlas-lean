@@ -6,7 +6,6 @@ For finite terminating term rewriting systems confluence is decidable by joinabi
 - [Constrained critical pair lemma](constrained-critical-pair-lemma.md)
 - [Weakly orthogonal LCTRS](weakly-orthogonal-lctrs.md)
 - [Parallel rewriting for an LCTRS](parallel-rewriting-for-lctrs.md)
-- [Parallel rewriting of a weakly orthogonal LCTRS has the diamond property](diamond-property-of-parallel-rewriting-for-weakly-orthogonal-lctrs.md)
 - [Weakly orthogonal LCTRSs are confluent](weakly-orthogonal-lctrss-are-confluent.md)
 - [The number of a string over the indices 1 to N](number-of-an-index-string.md)
 - [Every natural number is the number of exactly one string over the indices 1 to N](numbering-of-index-strings-is-bijective.md)

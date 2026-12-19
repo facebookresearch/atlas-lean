@@ -4,7 +4,7 @@ For all integers $n > 0$ and $N > 0$, there is a unique pair $(i, m)$ with $i \i
 
 ## Remarks
 
-The source states this in one sentence in the proof of its Theorem 1, asserting that for all $n, N > 0$ there are unique numbers $i$ and $m$ satisfying $[N \cdot m + i = n \wedge n > 0]$ (p. 302). In [the LCTRS of a binary Post correspondence instance](lctrs-of-a-binary-pcp-instance.md), $i$ indexes the rules for $\mathsf{alpha}$ and $\mathsf{beta}$ over $\{1, \ldots, N\}$ and $m$ is a variable of sort $\mathsf{Int}$ (pp. 301–302).
+The source states this in one sentence in the proof of its Theorem 1, asserting that for all $n, N > 0$ there are unique numbers $i$ and $m$ satisfying $[N \cdot m + i = n \wedge n > 0]$ (p. 302). In [the LCTRS of a binary Post correspondence instance](lctrs-of-a-binary-pcp-instance.md), $i$ indexes the rules for $\mathsf{alpha}$ and $\mathsf{beta}$ over $\{1, \ldots, N\}$ and $m$ is a variable of sort $\mathsf{Int}$ (pp. 301–302). Pinned Mathlib proves a more general form, `existsUnique_sub_zsmul_mem_Ioc` (the additive version of `existsUnique_sub_zpow_mem_Ioc` in `Mathlib/Algebra/Order/Archimedean/Basic.lean`), which states that for $0 < a$ in an Archimedean linearly ordered additive group and any $b, c$, there is a unique $m \in \mathbb Z$ with $b - m \cdot a \in (c, c + a]$; the statement above is phrased for pairs $(i, m)$ over $\mathbb Z$ with the extra hypothesis $n > 0$.
 
 ## Depends on
 

@@ -12,7 +12,7 @@ with distinct variables $n$ and $m$.
 
 ## Remarks
 
-The source names the constrained critical pair from the rule for $\mathsf{start}$ with distinct variables $n$ and $m$, and states that the rules with left-hand sides $\mathsf{alpha}(n)$ and $\mathsf{beta}(n)$ give rise to further constrained critical pairs that are harmless because for all $n, N > 0$ there are unique $i$ and $m$ satisfying $[N \cdot m + i = n \wedge n > 0]$ (Section 3, proof of Theorem 1, p. 302). Triviality of a constrained critical pair is defined in Section 4, Definition 2 (p. 303).
+The source names the constrained critical pair from the rule for $\mathsf{start}$ with distinct variables $n$ and $m$, and notes that the additional constrained critical pairs coming from the rules for $\mathsf{alpha}(n)$ and $\mathsf{beta}(n)$ do not obstruct joinability because for all $n, N > 0$ there are unique $i$ and $m$ satisfying $[N \cdot m + i = n \wedge n > 0]$ (Section 3, proof of Theorem 1, p. 302). Triviality of a constrained critical pair is defined in Section 4, Definition 2 (p. 303).
 
 ## Depends on
 
