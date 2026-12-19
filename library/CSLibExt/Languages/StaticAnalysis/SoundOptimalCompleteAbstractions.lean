@@ -99,4 +99,44 @@ def soundOptimalCompleteAbstractions (L₁ L₂ L₁' L₂' : Type*)
       fun _ _ _ _ => ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩,
       fun _ _ _ => ⟨Iff.rfl, Iff.rfl⟩⟩⟩
 
+/-- **When soundness and completeness imply optimality.** Consider two Galois connections
+`α ⊣ γ` and `α' ⊣ γ'` between complete lattices and a monotone concrete transformer `c`
+from the first concrete lattice to the second. For a monotone abstract transformer `a`,
+soundness and completeness together mean `a ∘ α = α' ∘ c`.
+
+* If `α ⊣ γ` is a Galois insertion, every such `a` equals `α' ∘ c ∘ γ`.
+* Without assuming an insertion, such an `a` exists if and only if `α' ∘ c ∘ γ` itself
+  is sound and complete.
+
+Source: [A. Møller and M. I. Schwartzbach, *Static Program Analysis* (§12.2, p. 181;
+§12.4, p. 193; §12.5, Exercises 12.46–12.47, p. 197)][moller2026spa]. The first exercise
+is qualified here by the insertion condition; both claims are derived here. -/
+theorem sound_complete_optimal {L₁ L₂ L₁' L₂' : Type*}
+    [CompleteLattice L₁] [CompleteLattice L₂] [CompleteLattice L₁'] [CompleteLattice L₂']
+    {α : L₁ →o L₂} {γ : L₂ →o L₁} {α' : L₁' →o L₂'} {γ' : L₂' →o L₁'}
+    (gc : GaloisConnection α γ) (gc' : GaloisConnection α' γ') (c : L₁ →o L₁') :
+    let p := (soundOptimalCompleteAbstractions L₁ L₂ L₁' L₂' α γ α' γ').val
+    let best := α'.comp (c.comp γ)
+    (GaloisInsertion α γ → ∀ a : L₂ →o L₂', p.sound c a → p.complete c a → p.optimal c a) ∧
+      ((∃ a : L₂ →o L₂', p.sound c a ∧ p.complete c a) ↔
+        p.sound c best ∧ p.complete c best) := by
+  intro p best
+  have laws := (soundOptimalCompleteAbstractions L₁ L₂ L₁' L₂' α γ α' γ').property.2.2.1 gc gc' c
+  have agree (a : L₂ →o L₂') (hs : p.sound c a) (hc : p.complete c a) (x : L₁) :
+      a (α x) = α' (c x) :=
+    le_antisymm ((laws a).2.2.mp hc x) ((laws a).1.mp hs x)
+  constructor
+  · intro gi a hs hc
+    apply (laws a).2.1.mpr
+    ext y
+    change a y = α' (c (γ y))
+    simpa only [gi.l_u_eq] using agree a hs hc (γ y)
+  · constructor
+    · rintro ⟨a, hs, hc⟩
+      have h (x : L₁) : best (α x) = α' (c x) := by
+        change α' (c (γ (α x))) = _
+        rw [← agree a hs hc (γ (α x)), gc.l_u_l_eq_l, agree a hs hc]
+      exact ⟨(laws best).1.mpr fun x => (h x).ge, (laws best).2.2.mpr fun x => (h x).le⟩
+    · exact fun h => ⟨best, h⟩
+
 end Cslib.AbstractInterpretation
