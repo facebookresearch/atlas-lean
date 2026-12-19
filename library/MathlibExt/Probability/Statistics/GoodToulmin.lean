@@ -37,9 +37,9 @@ exposure ratio $t$, the predictor assigns $-(-t)^{a_j}$ to labels already seen a
 otherwise. Its signed error is this total prediction minus the number of labels absent
 from the first batch and present in the second.
 
-Source: B. Efron and R. Thisted, *Estimating the number of unseen species: How many words
-did Shakespeare know?*, [§2, (2.3)–(2.4), p. 437](https://doi.org/10.1093/biomet/63.3.435),
-identify the alternating series as formula (24) of I. J. Good and G. H. Toulmin (1956).
+Source: [B. Efron and R. Thisted, *Estimating the number of unseen species: How many words
+did Shakespeare know?* (§2, (2.3)–(2.4), p. 437)][efron1976unseen], who identify the
+alternating series as formula (24) of I. J. Good and G. H. Toulmin (1956).
 The error here subtracts the realized future count, not its expectation. -/
 @[expose] public def predictionError {ι : Type*} [Fintype ι] (t : ℝ≥0) (c : ι → ℕ × ℕ) : ℝ :=
   (∑ j, if (c j).1 = 0 then 0 else - (-(t : ℝ)) ^ (c j).1) -
@@ -101,12 +101,13 @@ labels. Its error has finite second moment equal to
 $\sum_j [\exp((t^2-1)q_j)-\exp(-(1+t)q_j)]$.
 
 Sources:
-- B. Efron and R. Thisted, *Estimating the number of unseen species: How many words did
-  Shakespeare know?*, [§2, (2.2)–(2.4), p. 437](https://doi.org/10.1093/biomet/63.3.435),
-  for the alternating expectation identity in their Poisson model.
-- A. Orlitsky, A. T. Suresh and Y. Wu, *Estimating the number of unseen species*,
-  [§4.1, Lemma 1, and §4.2, proof of Lemma 3, pp. 9–11](https://arxiv.org/pdf/1511.07428v3#page=9),
-  for unbiased prediction and the per-label second moment for general linear predictors.
+- [B. Efron and R. Thisted, *Estimating the number of unseen species: How many words did
+  Shakespeare know?* (§2, (2.2)–(2.4), p. 437)][efron1976unseen], for the alternating
+  expectation identity in their Poisson model.
+- [A. Orlitsky, A. T. Suresh and Y. Wu, *Estimating the number of unseen species: A bird in the
+  hand is worth log n in the bush* (§4.1, Lemma 1, and §4.2, proof of Lemma 3,
+  pp. 9–11)][orlitsky2015unseen], for unbiased prediction and the per-label second moment
+  for general linear predictors.
   The displayed exponential risk specializes their calculation to the unsmoothed coefficients. -/
 public theorem predictionError_poisson {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] (q : ι → ℝ≥0) (t : ℝ≥0) (C : ι → Ω → ℕ × ℕ)
@@ -210,10 +211,10 @@ $n$, where the pairs of counts are independent across labels and the pair of lab
 $\operatorname{Pois}(q_j)\otimes\operatorname{Pois}(tq_j)$. It is
 $\max\{n(t^2+t),\exp((t^2-1)n)-\exp(-(1+t)n)\}$.
 
-Source: A. Orlitsky, A. T. Suresh and Y. Wu, *Estimating the number of unseen species:
-A bird in the hand is worth log n in the bush*, arXiv:1511.07428v3,
-[§4.1, Lemma 2, p. 9](https://arxiv.org/pdf/1511.07428v3#page=9). The exact finite-exposure
-supremum over finite alphabets is not stated in that lemma and is derived here.
+Source: [A. Orlitsky, A. T. Suresh and Y. Wu, *Estimating the number of unseen species:
+A bird in the hand is worth log n in the bush* (§4.1, Lemma 2, p. 9)][orlitsky2015unseen].
+The exact finite-exposure supremum over finite alphabets is not stated in that lemma and is
+derived here.
 
 Source claims: Orlitsky, Suresh and Wu (§4.1, Lemma 2, p. 9) prove that the worst-case
 normalized risk diverges for $t>1$. -/
