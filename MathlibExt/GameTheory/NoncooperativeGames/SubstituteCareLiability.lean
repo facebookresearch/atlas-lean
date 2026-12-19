@@ -16,23 +16,25 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.SubstituteCareLiability
 
-/-- **Expense of a party with exposure $a$ and care $x$.** Two parties independently
-prevent a loss with chances $x$ and $y$. Either success suffices. Each incurs half
-the square of its own care as effort cost; on joint failure it also pays its own
-contractual share of the loss. There are no other transfers or fixed payments.
+/-- **Expense of a party with exposure $a$ and care $x$.** For real numbers $a$, $x$, $y$,
+the expense is $x^2/2+a(1-x)(1-y)$. Suppose two parties independently prevent a loss with
+chances $x$ and $y$, and either success suffices. Then this is the expected expense of the
+party with exposure $a$ and care $x$: its effort cost $x^2/2$, plus $a$ times the chance
+$(1-x)(1-y)$ that both fail.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, compares unilateral
 choices. The service technology and liability rule are defined here. -/
 def expense (a x y : ℝ) := x ^ 2 / 2 + a * (1 - x) * (1 - y)
 
-/-- **A symmetric service technology need not call for equal liability.** Let the
-loss be $0<h<1$ and assign exposures $a,h-a$, with $0≤a≤h$. Care ranges from zero
-to one. For every split there is only one equilibrium. The splits minimizing its
-combined expense are precisely those with $a(h-a)=\min(h²/4,(1-h)²)$. Up to loss
-two thirds this prescribes equal sharing. Above that level there are two distinct
-optimal allocations exchanged by swapping the parties, neither an exclusive nor
-an equal assignment. The total includes actual effort costs as well as failures.
+/-- **A symmetric service technology need not call for equal liability.** Let $0<h<1$,
+and give the two parties exposures $a$ and $h-a$, with expenses as in `expense`. For each
+split $0≤a≤h$, there is exactly one pair of care levels in $[0,1]$ such that each party's care
+minimizes its own expense over $[0,1]$, given the other's: $x=(a-a(h-a))/(1-a(h-a))$ and
+$y=(h-a-a(h-a))/(1-a(h-a))$. Let $Q=\min(h^2/4,(1-h)^2)$ and $A=(h-\sqrt{h^2-4Q})/2$. Then
+$0≤A≤h$ and $A(h-A)=Q$. Over $0≤a≤h$, the combined equilibrium expense is smallest at $a=A$,
+and it attains this minimum exactly at $a=A$ and $a=h-A$. Moreover, $A=h/2$ if and only if
+$h≤2/3$, and $0<A<h/2$ when $h>2/3$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.4, p. 83, supplies the individual
