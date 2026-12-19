@@ -24,6 +24,10 @@ $L_X \setminus L_S$ lies on both or neither of the lineages of $Y$ and $Z$, and 
 - [f3 in terms of f2](f3-eq-f2.md)
 - [f4 in terms of f2](f4-eq-f2.md)
 
+## Expansion
+
+The [cross-branch additivity lemma](../inner-product-geometry-and-realizability-of-f-st/f2-additivity-through-an-ancestral-sample.md) shows how the drift from an internal sample to its descendant enters the distance from a population on the other branch. This tree case does not derive the general binary-loading edge sums for $f_2$, $f_3$, and $f_4$ with arbitrary comparison lineages.
+
 ## Sources
 
 - N. Patterson, P. Moorjani, Y. Luo, S. Mallick, N. Rohland, Y. Zhan, T. Genschoreck, T. Webster and D. Reich, "Ancient admixture in human history", Genetics 192 (2012), 1065–1093, <https://doi.org/10.1534/genetics.112.145037>. The identities are derived above.
