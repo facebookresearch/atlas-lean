@@ -55,7 +55,7 @@ def submoduleFactorDeltaNatTrans :
   naturality {X Y} f :=
     (ShortComplex.ShortExact.singleTriangle.map (submoduleFactorRow_shortExact (h X))
       (submoduleFactorRow_shortExact (h Y))
-      ((submoduleFactorRowFunctor A P Q h hP hQ).map f)).comm₃
+      ((submoduleFactorRowFunctor A P Q h hP hQ).map f)).comm₃.symm
 
 /-- **The connecting transformation retains the component.**
 No coefficient or model normalization changes the boundary morphism.
@@ -89,7 +89,7 @@ theorem submoduleFactorDeltaNatTrans_coefficient (α : A ⟶ B)
   exact (ShortComplex.ShortExact.singleTriangle.map (submoduleFactorRow_shortExact (h X))
     (submoduleFactorRow_shortExact (h' X))
     ((submoduleFactorCoefficientNatTrans A B P Q h hP hQ P' Q' h' hP' hQ'
-      α αP αQ).app X)).comm₃
+      α αP αQ).app X)).comm₃.symm
 
 /-- **coefficient maps retain their concrete kernel boundary square at each object.**
 This is the component law on the restrictions and quotient

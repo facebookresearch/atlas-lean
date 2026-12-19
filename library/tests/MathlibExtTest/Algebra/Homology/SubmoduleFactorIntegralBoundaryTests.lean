@@ -163,7 +163,8 @@ theorem coefficient_two_final_zero : (coefficient 2).τ₃ = 0 := by
   apply LinearMap.ext
   intro x
   obtain ⟨m, rfl⟩ := Q.mkQ_surjective x
-  apply (Submodule.Quotient.mk_eq_zero _).mpr
+  change Q.mkQ ((2 : ℤ) • m) = 0
+  apply (Submodule.Quotient.mk_eq_zero Q).mpr
   simpa only [smul_eq_mul, mul_comm] using Q.smul_mem m two_mem_Q
 
 /-- **The scalar-three final coefficient is the identity.**
@@ -174,7 +175,8 @@ theorem coefficient_three_final_id : (coefficient 3).τ₃ = 𝟙 _ := by
   apply LinearMap.ext
   intro x
   obtain ⟨m, rfl⟩ := Q.mkQ_surjective x
-  apply Submodule.Quotient.eq.mpr
+  change Q.mkQ ((3 : ℤ) • m) = Q.mkQ m
+  apply (Submodule.Quotient.eq Q).mpr
   have he : (3 : ℤ) * m - m = m * 2 := by omega
   rw [smul_eq_mul, he]
   simpa only [smul_eq_mul] using Q.smul_mem m two_mem_Q
@@ -184,8 +186,9 @@ The difference of two equal images is the middle two-torsion element.
 -/
 theorem coefficient_two_middle_injective : Function.Injective (coefficient 2).τ₂ := by
   intro x y hxy
-  have he : (2 : ℤ) • x = (2 : ℤ) • y := by
-    simpa only [coefficient_middle_apply] using hxy
+  have he : (2 : ℤ) • x = (2 : ℤ) • y :=
+    (coefficient_middle_apply 2 x).symm.trans
+      (hxy.trans (coefficient_middle_apply 2 y))
   exact sub_eq_zero.mp (middle_two_zero (x - y) (by rw [smul_sub, he, sub_self]))
 
 section NativeBoundary
@@ -211,7 +214,7 @@ theorem original_boundary_two_zero :
       ((DerivedCategory.singleFunctor (ModuleCat.{0} ℤ) 0).map (coefficient 2).τ₁)⟦(1 : ℤ)⟧' =
     (DerivedCategory.singleFunctor (ModuleCat.{0} ℤ) 0).map (coefficient 2).τ₃ ≫
       (submoduleFactorRow_shortExact nested).singleδ at hn
-  simpa only [coefficient_two_final_zero, Functor.map_zero, Category.zero_comp] using hn
+  simpa only [coefficient_two_final_zero, Functor.map_zero, zero_comp] using hn
 
 /-- **The first scalar-three coefficient fixes the same nonzero boundary.**
 The final coefficient is the identity, so naturality fixes it.
@@ -226,7 +229,8 @@ theorem original_boundary_three_fixed :
       ((DerivedCategory.singleFunctor (ModuleCat.{0} ℤ) 0).map (coefficient 3).τ₁)⟦(1 : ℤ)⟧' =
     (DerivedCategory.singleFunctor (ModuleCat.{0} ℤ) 0).map (coefficient 3).τ₃ ≫
       (submoduleFactorRow_shortExact nested).singleδ at hn
-  simpa only [coefficient_three_final_id, Functor.map_id, Category.id_comp] using hn
+  simpa only [coefficient_three_final_id, CategoryTheory.Functor.map_id,
+    Category.id_comp] using hn
 
 end NativeBoundary
 

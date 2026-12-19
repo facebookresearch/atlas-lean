@@ -44,15 +44,13 @@ def submoduleFactorRowFunctor : C ⥤ ShortComplex (ModuleCat.{v} R) where
     have he : (A.map (𝟙 X)).hom = LinearMap.id := by
       rw [A.map_id]
       rfl
-    dsimp only
-    rw [he]
+    simp only [he]
     exact submoduleFactorRowMap_id (h X)
   map_comp f g := by
     have he : (A.map (f ≫ g)).hom = (A.map g).hom.comp (A.map f).hom := by
       rw [A.map_comp]
       rfl
-    dsimp only
-    rw [he]
+    simp only [he]
     exact submoduleFactorRowMap_comp (h _) (h _) (h _)
       (A.map f).hom (A.map g).hom (hP f) (hQ f) (hP g) (hQ g)
 
@@ -90,15 +88,13 @@ def relativeSubmoduleRowFunctor : C ⥤ ShortComplex (ModuleCat.{v} R) where
     have he : (A.map (𝟙 X)).hom = LinearMap.id := by
       rw [A.map_id]
       rfl
-    dsimp only
-    rw [he]
+    simp only [he]
     exact relativeSubmoduleRowMap_id (h X)
   map_comp f g := by
     have he : (A.map (f ≫ g)).hom = (A.map g).hom.comp (A.map f).hom := by
       rw [A.map_comp]
       rfl
-    dsimp only
-    rw [he]
+    simp only [he]
     exact relativeSubmoduleRowMap_comp (h _) (h _) (h _)
       (A.map f).hom (A.map g).hom (hP f) (hQ f) (hP g) (hQ g)
 

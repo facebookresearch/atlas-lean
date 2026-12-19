@@ -100,11 +100,30 @@ theorem singleDeltaInCharts_naturality (φ : S ⟶ T)
         singleDeltaInCharts hT c₁ c₃ := by
   have hn : hS.singleδ ≫ ((DerivedCategory.singleFunctor C 0).map φ.τ₁)⟦(1 : ℤ)⟧' =
       (DerivedCategory.singleFunctor C 0).map φ.τ₃ ≫ hT.singleδ :=
-    (ShortComplex.ShortExact.singleTriangle.map hS hT φ).comm₃.symm
+    (ShortComplex.ShortExact.singleTriangle.map hS hT φ).comm₃
   have ht := congrArg (fun f => (DerivedCategory.singleFunctor C 0).map b₃.inv ≫ f ≫
     ((DerivedCategory.singleFunctor C 0).map c₁.hom)⟦(1 : ℤ)⟧') hn
-  simpa [singleDeltaInCharts, Functor.map_comp, Category.assoc,
-    ← Functor.map_comp] using ht
+  have hb : ((DerivedCategory.singleFunctor C 0).map b₁.hom)⟦(1 : ℤ)⟧' ≫
+      ((DerivedCategory.singleFunctor C 0).map b₁.inv)⟦(1 : ℤ)⟧' = 𝟙 _ := by
+    rw [← (shiftFunctor (DerivedCategory C) (1 : ℤ)).map_comp,
+      ← (DerivedCategory.singleFunctor C 0).map_comp, b₁.hom_inv_id,
+      (DerivedCategory.singleFunctor C 0).map_id,
+      (shiftFunctor (DerivedCategory C) (1 : ℤ)).map_id]
+  have hc : (DerivedCategory.singleFunctor C 0).map c₃.hom ≫
+      (DerivedCategory.singleFunctor C 0).map c₃.inv = 𝟙 _ := by
+    rw [← (DerivedCategory.singleFunctor C 0).map_comp, c₃.hom_inv_id,
+      (DerivedCategory.singleFunctor C 0).map_id]
+  simp only [singleDeltaInCharts, Functor.map_comp, Category.assoc]
+  rw [← Category.assoc (((DerivedCategory.singleFunctor C 0).map b₁.hom)⟦(1 : ℤ)⟧')
+      (((DerivedCategory.singleFunctor C 0).map b₁.inv)⟦(1 : ℤ)⟧')
+      (((DerivedCategory.singleFunctor C 0).map φ.τ₁)⟦(1 : ℤ)⟧' ≫
+        ((DerivedCategory.singleFunctor C 0).map c₁.hom)⟦(1 : ℤ)⟧'),
+    hb, Category.id_comp,
+    ← Category.assoc ((DerivedCategory.singleFunctor C 0).map c₃.hom)
+      ((DerivedCategory.singleFunctor C 0).map c₃.inv)
+      (hT.singleδ ≫ ((DerivedCategory.singleFunctor C 0).map c₁.hom)⟦(1 : ℤ)⟧'),
+    hc, Category.id_comp]
+  simpa only [Category.assoc] using ht
 
 /-- **The kernel chart alone is the shifted target specialization.**
 For the S and b₁:S.X₁≅K, the identity chart at S.X₃ yields

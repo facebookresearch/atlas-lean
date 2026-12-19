@@ -66,8 +66,8 @@ theorem factorKernel_exists_representative (h : P ≤ Q) (x : factorKernel h) :
     exact x.property)
   exact ⟨⟨y, hQ⟩, hy⟩
 
-/-- **The quotient factor sends a representative to its larger quotient class.**
-This evaluation also fixes the middle and final objects used below.
+/-- **The quotient factor vanishes on every element of its kernel.**
+For h:P≤Q and x:factorKernel h, viewed in M/P, the factor map M/P→M/Q sends x to zero.
 -/
 theorem factorKernel_projection_zero (h : P ≤ Q) (x : factorKernel h) :
     Submodule.factor h (x : M ⧸ P) = 0 :=
