@@ -29,17 +29,12 @@ $\mathfrak{U}$ with the kernel of $\rho$ is the argument behind both.
 - [The Jacobson radical of an Artinian ring is nilpotent](../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-jacobson-radical-nilpotent.md), for the vanishing of $\rho$ on $\mathfrak{R}$, a nilpotent ideal of the finite-dimensional algebra $\mathfrak{T}$
 - [Surjections from a finite product of fields are coordinate restrictions up to isomorphism](../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/exists-alg-equiv-restrict.md), for the fact that a homomorphism of a finite product of fields onto a field vanishes on all factors but one and is an isomorphism on that one, applied to $\rho$ on $\mathfrak{S}$
 - [Kernel membership in a finite product of fields is componentwise](../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/mem-ker-iff.md), for the kernel of $\rho$ on $\mathfrak{S}$
+- [A simple Hecke factor maps isomorphically onto the eigenform coefficient field](simple-hecke-factor-maps-onto-the-eigenform-coefficient-field.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
 
-- the vanishing of $\rho$ on $\mathfrak{R}$, a nilpotent ideal of the finite-dimensional algebra $\mathfrak{T}$, since $K$ is a
-  field;
-- the fact that a homomorphism of a finite product of fields onto a field vanishes on all factors but one and is an
-  isomorphism on that one, applied to $\rho$ on $\mathfrak{S}$;
-- the resulting equality $\ker \rho = \mathfrak{U}$, from $\mathfrak{T} = \mathfrak{K}_1 \oplus \mathfrak{U}$ and the injectivity of $\rho$ on
-  $\mathfrak{K}_1$.
+The [simple-factor lemma](simple-hecke-factor-maps-onto-the-eigenform-coefficient-field.md) isolates the restriction isomorphism. Nilpotence of $\mathfrak{R}$ forces $\rho(\mathfrak{R})=0$, so the restriction to $\mathfrak{S}$ is surjective. The finite-product result then gives both the isomorphism on $\mathfrak{K}_1$ and vanishing on the other factors. The remaining step is to combine these vanishing statements with injectivity on $\mathfrak{K}_1$ to identify $\ker\rho=\mathfrak{U}$, then use the inverse map $\rho'$ to obtain $\xi_n-\rho'(a_n)\in\mathfrak{U}$ and $1-\rho'(1)\in\mathfrak{U}$.
 
 ## Sources
 
