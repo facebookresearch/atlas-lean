@@ -99,11 +99,6 @@ theorem capEnvelope_le_left {Outcome : Type*} [Fintype Outcome] [Nonempty Outcom
     capEnvelope P Q eps w ≤ (P w).toReal :=
   min_le_left _ _
 
-theorem capEnvelope_le_right {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
-    (P Q : PMF Outcome) (eps : ℝ) (w : Outcome) :
-    capEnvelope P Q eps w ≤ Real.exp eps * (Q w).toReal :=
-  min_le_right _ _
-
 theorem capEnvelope_nonneg {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
     (P Q : PMF Outcome) (eps : ℝ) (w : Outcome) :
     0 ≤ capEnvelope P Q eps w := by
@@ -276,8 +271,8 @@ theorem repairFun_ge_cap {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
     capEnvelope P Q eps w ≤ repairFun P Q eps w := by
   simp only [repairFun]
   have ht := repairCoeff_nonneg P Q eps heps hd
-  have hgap : 0 ≤ Real.exp eps * (Q w).toReal - capEnvelope P Q eps w := by
-    linarith [capEnvelope_le_right P Q eps w]
+  have hgap : 0 ≤ Real.exp eps * (Q w).toReal - capEnvelope P Q eps w :=
+    sub_nonneg.mpr (min_le_right _ _)
   linarith [mul_nonneg ht hgap]
 
 open Classical in
@@ -288,8 +283,8 @@ theorem repairFun_le_cq {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
   simp only [repairFun]
   have ht0 := repairCoeff_nonneg P Q eps heps hd
   have ht1 := repairCoeff_le_one P Q eps heps hd
-  have hgap : 0 ≤ Real.exp eps * (Q w).toReal - capEnvelope P Q eps w := by
-    linarith [capEnvelope_le_right P Q eps w]
+  have hgap : 0 ≤ Real.exp eps * (Q w).toReal - capEnvelope P Q eps w :=
+    sub_nonneg.mpr (min_le_right _ _)
   have hmul : repairCoeff P Q eps *
       (Real.exp eps * (Q w).toReal - capEnvelope P Q eps w) ≤
       Real.exp eps * (Q w).toReal - capEnvelope P Q eps w := by

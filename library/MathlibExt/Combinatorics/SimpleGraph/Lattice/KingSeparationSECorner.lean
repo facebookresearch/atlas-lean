@@ -127,7 +127,7 @@ theorem cat_runEnd_corner_data {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a
     intro t ht ht'; exact (jil_mem_offSupportInterior Vc _ |>.mp (he₃ t ht (by omega))).1
   have hlastnT : (![e - 1, q 1] : Site 2) ∉ T :=
     ewt_escapeRow_notMem_of_run Vc hsat hTsub hqnT
-      (hrun_off (q 0) (le_refl _) (by omega)) (le_refl _) (by omega)
+      (le_refl _) (by omega)
       (by omega) (le_refl _) hrun_off
   have hbot : (![e - 1, q 1 - 1] : Site 2) ∈ Vc.support :=
     ewt_escapeRow_down_onSupport Vc hsat M hmin hqbox hlastI hlastnT ⟨heM, hq1box⟩

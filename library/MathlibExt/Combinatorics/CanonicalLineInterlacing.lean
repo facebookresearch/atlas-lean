@@ -27,6 +27,8 @@ import Mathlib.Tactic.Ring
 The symmetric basis polynomial `pBasis d 0` interlaces `pBasis (d + 1) 0` and its positive
 perturbations by positive multiples of `(2 * X + 1) * pBasis d 0` when $d \ge 1$.
 For $d \ge 2$, the ordered root heights also give an arctangent equation for the largest height.
+When $\sum_{i<d} \arctan((i + 1/2)/t) < \pi/2$, each rotated basis value
+$(-i)^d\, b^d_j(-1/2 + it)$ with $j \le d$ has positive real part (`bBasis_rotated_re_pos`).
 
 ## References
 
@@ -468,6 +470,83 @@ public theorem pBasis_zero_interlaces_perturbation (d : ℕ) (hd : 0 < d)
   unfold paired
   simp only [widths, factors_cons]
   linear_combination (factors (widths d) 1) * scale 1 + (factors (widths d) (-1)) * scale (-1)
+
+private theorem rotated_product_re_pos (d : ℕ) (a : ℕ → ℝ) (t : ℝ) (ht : 0 < t)
+    (hphase : |∑ i ∈ Finset.range d, Real.arctan (a i / t)| < Real.pi / 2) :
+    0 < (∏ i ∈ Finset.range d, ((t : ℂ) - (a i : ℂ) * Complex.I)).re := by
+  let u (i : ℕ) : ℝ := Real.arctan (a i / t)
+  let r (i : ℕ) : ℝ := t / Real.cos (u i)
+  have hr (i : ℕ) : 0 < r i := div_pos ht (Real.cos_arctan_pos _)
+  have hf (i : ℕ) : (t : ℂ) - (a i : ℂ) * Complex.I =
+      (r i : ℂ) * Complex.exp (-(u i : ℂ) * Complex.I) := by
+    have htan := Real.tan_arctan (a i / t)
+    rw [Real.tan_eq_sin_div_cos] at htan
+    have hsin : t * Real.sin (u i) = a i * Real.cos (u i) := by
+      simpa only [mul_comm, u] using (div_eq_div_iff (Real.cos_arctan_pos _).ne' ht.ne').mp htan
+    have hcos : Real.cos (u i) ≠ 0 := (Real.cos_arctan_pos _).ne'
+    apply Complex.ext <;>
+      simp [Complex.exp_re, Complex.exp_im, Complex.mul_re, Complex.mul_im]
+    · dsimp only [r]
+      field_simp [hcos]
+    · dsimp only [r]
+      field_simp [hcos]
+      linarith
+  simp_rw [hf]
+  rw [Finset.prod_mul_distrib, ← Complex.exp_sum]
+  have hs : (∑ i ∈ Finset.range d, -(u i : ℂ) * Complex.I) =
+      -((∑ i ∈ Finset.range d, u i : ℝ) : ℂ) * Complex.I := by
+    simp [Finset.sum_mul, Complex.ofReal_sum]
+  rw [hs, ← Complex.ofReal_prod]
+  simp only [Complex.mul_re, Complex.ofReal_re, Complex.exp_re, Complex.mul_im,
+    Complex.neg_re, Complex.ofReal_im, neg_zero, Complex.I_re, mul_zero,
+    Complex.neg_im, Complex.I_im, mul_one, add_zero,
+    sub_zero, Real.exp_zero, one_mul, Real.cos_neg, zero_mul]
+  exact mul_pos (Finset.prod_pos (fun i _ => hr i))
+    (Real.cos_pos_of_mem_Ioo (abs_lt.mp hphase))
+
+/-- **Rotated basis polynomials on the canonical line.** Let $j \le d$ and $t > 0$ with
+$\sum_{i=0}^{d-1} \arctan((i + 1/2)/t) < \pi/2$. Then $(-i)^d\, b^d_j(-1/2 + it)$ has positive
+real part. -/
+theorem bBasis_rotated_re_pos (d j : ℕ) (hj : j ≤ d) (t : ℝ) (ht : 0 < t)
+    (hphase : (∑ i ∈ Finset.range d, Real.arctan (((i : ℝ) + 1 / 2) / t)) <
+      Real.pi / 2) :
+    0 < ((-Complex.I) ^ d * (bBasis d j).eval ⟨-(1 / 2), t⟩).re := by
+  let a (i : ℕ) : ℝ := (d : ℝ) - j - i - 1 / 2
+  have hjR : (j : ℝ) ≤ d := by exact_mod_cast hj
+  have hupper : (∑ i ∈ Finset.range d, Real.arctan (a i / t)) ≤
+      ∑ i ∈ Finset.range d, Real.arctan (((i : ℝ) + 1 / 2) / t) := by
+    rw [← Finset.sum_range_reflect]
+    apply Finset.sum_le_sum
+    intro i hi
+    apply Real.arctan_strictMono.monotone
+    apply (div_le_div_iff_of_pos_right ht).mpr
+    have hi' : i < d := Finset.mem_range.mp hi
+    dsimp only [a]
+    rw [Nat.cast_sub (by omega : i ≤ d - 1), Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
+    linarith [Nat.cast_nonneg (α := ℝ) j]
+  have hlower : -(∑ i ∈ Finset.range d, Real.arctan (((i : ℝ) + 1 / 2) / t)) ≤
+      ∑ i ∈ Finset.range d, Real.arctan (a i / t) := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_le_sum
+    intro i _
+    rw [← Real.arctan_neg, ← neg_div]
+    apply Real.arctan_strictMono.monotone
+    apply (div_le_div_iff_of_pos_right ht).mpr
+    dsimp only [a]
+    linarith
+  have hprod : (-Complex.I) ^ d * (bBasis d j).eval ⟨-(1 / 2), t⟩ =
+      ∏ i ∈ Finset.range d, ((t : ℂ) - (a i : ℂ) * Complex.I) := by
+    simp only [bBasis, eval_prod, eval_add, eval_X, eval_C]
+    have hc : (∏ _ ∈ Finset.range d, (-Complex.I)) = (-Complex.I) ^ d := by simp
+    rw [← hc, ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro i _
+    apply Complex.ext <;>
+      simp [a, Complex.mul_re, Complex.mul_im]; ring
+  rw [hprod]
+  apply rotated_product_re_pos d a t ht
+  rw [abs_lt]
+  constructor <;> linarith
 
 end
 end MetaMathlibExt

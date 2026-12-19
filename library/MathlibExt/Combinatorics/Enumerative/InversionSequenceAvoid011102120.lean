@@ -12,7 +12,6 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Triplewise
-import Mathlib.Tactic.FinCases
 
 /-!
 # Inversion sequences avoiding `011`, `102` and `120`
@@ -40,46 +39,20 @@ private def Allowed (x y z : ℕ) : Prop :=
 
 private def patterns : Set (Fin 3 → ℕ) := {![0, 1, 1], ![1, 0, 2], ![1, 2, 0]}
 
-private def SameOrder (x y z : ℕ) (p : Fin 3 → ℕ) : Prop :=
-  ∀ i j, (![x, y, z] : Fin 3 → ℕ) i < ![x, y, z] j ↔ p i < p j
-
 private theorem allowed_iff (x y z : ℕ) :
-    Allowed x y z ↔ ∀ p ∈ patterns, ¬ SameOrder x y z p := by
-  have h011 : SameOrder x y z ![0, 1, 1] ↔ x < y ∧ y = z := by
-    simp [SameOrder, Fin.forall_fin_succ]
+    Allowed x y z ↔ ∀ p ∈ patterns, ¬ InvSeqPatternSameOrder x y z p := by
+  have h011 : InvSeqPatternSameOrder x y z ![0, 1, 1] ↔ x < y ∧ y = z := by
+    simp [InvSeqPatternSameOrder, Fin.forall_fin_succ]
     omega
-  have h102 : SameOrder x y z ![1, 0, 2] ↔ y < x ∧ x < z := by
-    simp [SameOrder, Fin.forall_fin_succ]
+  have h102 : InvSeqPatternSameOrder x y z ![1, 0, 2] ↔ y < x ∧ x < z := by
+    simp [InvSeqPatternSameOrder, Fin.forall_fin_succ]
     omega
-  have h120 : SameOrder x y z ![1, 2, 0] ↔ z < x ∧ x < y := by
-    simp [SameOrder, Fin.forall_fin_succ]
+  have h120 : InvSeqPatternSameOrder x y z ![1, 2, 0] ↔ z < x ∧ x < y := by
+    simp [InvSeqPatternSameOrder, Fin.forall_fin_succ]
     omega
   simp only [Allowed, patterns, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
     forall_eq, h011, h102, h120]
   omega
-
-private theorem contains_iff {n : ℕ} (e : Fin n → ℕ) (p : Fin 3 → ℕ) :
-    InvSeqContainsPattern e p ↔
-      ∃ (i j k : Fin n), i < j ∧ j < k ∧ SameOrder (e i) (e j) (e k) p := by
-  constructor
-  · rintro ⟨f, hf⟩
-    refine ⟨f 0, f 1, f 2, f.strictMono (by decide), f.strictMono (by decide), ?_⟩
-    have hval (i : Fin 3) : ![e (f 0), e (f 1), e (f 2)] i = e (f i) := by
-      fin_cases i <;> rfl
-    simpa only [SameOrder, hval] using hf
-  · rintro ⟨i, j, k, hij, hjk, hs⟩
-    let f : Fin 3 → Fin n := ![i, j, k]
-    have hmono : StrictMono f := by
-      intro a b hab
-      fin_cases a <;> fin_cases b <;> simp at hab
-      · exact hij
-      · exact hij.trans hjk
-      · exact hjk
-    refine ⟨OrderEmbedding.ofStrictMono f hmono, ?_⟩
-    have hval (a : Fin 3) : ![e i, e j, e k] a = e (f a) := by
-      fin_cases a <;> rfl
-    change ∀ a b, e (f a) < e (f b) ↔ p a < p b
-    simpa only [SameOrder, hval] using hs
 
 /-- Avoiding the three patterns is the triplewise condition `Allowed` on the list of entries. -/
 private theorem avoids_iff {n : ℕ} (e : Fin n → ℕ) :
@@ -97,9 +70,9 @@ private theorem avoids_iff {n : ℕ} (e : Fin n → ℕ) :
   constructor
   · intro h i j k hij hjk
     exact (allowed_iff _ _ _).mpr fun p hp hs =>
-      h p hp ((contains_iff e p).mpr ⟨i, j, k, hij, hjk, hs⟩)
+      h p hp ((invSeqContainsPattern_iff_exists_indices e p).mpr ⟨i, j, k, hij, hjk, hs⟩)
   · intro h p hp hc
-    obtain ⟨i, j, k, hij, hjk, hs⟩ := (contains_iff e p).mp hc
+    obtain ⟨i, j, k, hij, hjk, hs⟩ := (invSeqContainsPattern_iff_exists_indices e p).mp hc
     exact (allowed_iff _ _ _).mp (h i j k hij hjk) p hp hs
 
 /-- A list is an inversion sequence when its entry at position `i` is at most `i`. -/
