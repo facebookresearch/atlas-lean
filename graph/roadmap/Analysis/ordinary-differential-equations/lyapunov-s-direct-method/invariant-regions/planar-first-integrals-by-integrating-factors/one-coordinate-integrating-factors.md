@@ -20,7 +20,7 @@ In each case the multiplied equation has a potential near each point of $D$. If 
 
 - [Differential equation for a planar integrating factor](equation-for-a-planar-integrating-factor.md): setting one partial derivative of $u$ to zero gives a scalar linear equation.
 - [Integrating factor for a linear equation](../../../../../Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/eq-mul-exp-integral-of-has-deriv-at.md): the single-coordinate factor solves $u'=Pu$ or $u'=Qu$.
-- [Local exactness of closed `1`-forms](../../../../real-functions/multivariable-calculus/poincar-lemma-for-differential-forms/exists-mem-nhds-forall-has-fderiv-at-of.md): equality of the crossed partials supplies a local potential.
+- [Local exactness of closed `1`-forms](../../../../real-functions/multivariable-calculus/integration-in-several-variables/poincar-lemma-for-differential-forms/exists-mem-nhds-forall-has-fderiv-at-of.md): equality of the crossed partials supplies a local potential.
 
 ## Expansion
 

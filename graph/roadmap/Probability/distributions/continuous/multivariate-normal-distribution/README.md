@@ -20,3 +20,4 @@
 - [Eq multivariate Gaussian of char Fun eq](eq-multivariate-gaussian-of-char-fun-eq.md)
 - [Is Gaussian iff exists char Fun eq](is-gaussian-iff-exists-char-fun-eq.md)
 - [Mean cov Matrix of char Fun eq](mean-cov-matrix-of-char-fun-eq.md)
+- [Multivariate normal distribution](multivariate-gaussian.md)

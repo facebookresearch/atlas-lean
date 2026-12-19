@@ -17,6 +17,8 @@ A good expansion states and links:
 - Proposition 7.46: the conclusion of Proposition 7.44 for $\lambda_1, \dots, \lambda_h \in C$ linearly independent over $\mathbb{Q}_p$; the proof reduces to Proposition 7.44 when all $\lambda_i$ have the same valuation (the case $s = 1$), and otherwise uses Lemma 7.47 (valuation inequalities (7.53)–(7.56), "by direct calculation") and Lemma 7.48 (for $M_0, M_2 \in M_n(\mathfrak{m}_R)$ with $\det M_0 \ne 0$, the system $X^{(q)} = M_0 X + M_2 X^{(q^2)} + b$ has $q^n$ solutions in $R^n$)
 - Corollary 7.49: for $\lambda_1, \dots, \lambda_h \in C$ linearly independent over $\mathbb{Q}_p$ there are $a_1, \dots, a_h \in P_{h,1}^+$ with $\sum_i \lambda_i \theta(\varphi^j(a_i)) = 0$ for $0 \le j \le h-1$ and $\det(\varphi^{i-1}(a_j))_{i,j} \ne 0$, obtained from a generator of the one-dimensional $H$-module $\operatorname{Ker} \eta$ of Proposition 7.46
 
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by P. Colmez and J.-M. Fontaine, "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.4.2, Proposition 7.42 and proof, pp. 177–180; Remark 7.43 and Proposition 7.44, p. 180, its proof pp. 181–184; Lemma 7.45, p. 182; Proposition 7.46 and Lemma 7.47, p. 184; Lemma 7.48, p. 185; proof of Proposition 7.46, pp. 186–188; Corollary 7.49, p. 188. Fontaine–Ouyang state that the proofs of Propositions 7.42, 7.44 and 7.46 contain many ideas from J. Plût's thesis (2009).
