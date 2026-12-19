@@ -27,3 +27,4 @@
 - [Is Domain of is Reduced of is Integrally Closed](is-domain-of-is-reduced-of-is-integrally.md)
 - [Depth is invariant under ring isomorphisms](depth-self-eq-of-ring-equiv.md)
 - [Serre's criterion for normality](forall-is-integrally-closed-localization.md)
+- [Colon ideals for a square matrix relation](colon-span-eq-sup-span-det-of-is-weakly.md)

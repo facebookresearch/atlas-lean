@@ -17,3 +17,4 @@
 - [One Form Projection absolute zero](one-form-projection-absolute-zero.md)
 - [Absolute Differential smul differentials](absolute-differential-smul-differentials.md)
 - [Absolute Differential eq differential](absolute-differential-eq-differential.md)
+- [The algebraic de Rham differential](the-algebraic-de-rham-differential/README.md)
