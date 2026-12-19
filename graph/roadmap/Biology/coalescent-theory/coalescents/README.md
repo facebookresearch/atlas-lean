@@ -30,6 +30,11 @@
 
 - [Conditional moment duality between the Λ-Wright–Fisher process and the Λ-coalescent](conditional-lambda-wright-fisher-lambda-coalesce.md)
 - [Infinite lookdown, de Finetti limit and the Λ-Fleming–Viot process](infinite-lookdown-de-finetti-limit-and-lambda-fl.md)
+- [The p-merger of a partition](p-merger.md)
+- [Finite effective activity of Poisson mergers](poisson-mergers-finite-effective-activity.md)
+- [Rate of a specified Poisson merger](poisson-mergers-specified-block-rate.md)
+- [Consistent Poisson construction on the natural numbers](poisson-construction-consistent-restrictions.md)
+- [The Poisson construction has the generator-defined Λ-coalescent law](poisson-construction-generator-law.md)
 - [Poisson construction of the Λ-coalescent](poisson-construction-of-lambda-coalescents.md)
 - [Is Multi Merge](is-multi-merge.md)
 - [Rate Matrix](rate-matrix.md)

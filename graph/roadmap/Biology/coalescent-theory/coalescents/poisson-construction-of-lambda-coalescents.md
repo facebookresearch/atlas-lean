@@ -5,20 +5,27 @@ Let $\Lambda$ be a finite measure on $[0, 1]$ with $\Lambda(\{0\}) = 0$, and let
 ## Depends on
 
 - [Pitman's merger rate](merger-rate.md)
+- [Pitman's consistency relation](merger-rate-consistent.md)
+- [The p-merger of a partition](p-merger.md)
+- [Finite effective activity of Poisson mergers](poisson-mergers-finite-effective-activity.md)
+- [Rate of a specified Poisson merger](poisson-mergers-specified-block-rate.md)
+- [Consistent Poisson construction on the natural numbers](poisson-construction-consistent-restrictions.md)
+- [The Poisson construction has the generator-defined Λ-coalescent law](poisson-construction-generator-law.md)
 - [The Λ-coalescent rate matrix on partitions of a finite sample](the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [The Λ-coalescent on the natural numbers](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
 
 ## Proof depends on
 
 - [Pitman's consistency relation](merger-rate-consistent.md)
+- [Finite effective activity of Poisson mergers](poisson-mergers-finite-effective-activity.md)
+- [Rate of a specified Poisson merger](poisson-mergers-specified-block-rate.md)
+- [Consistent Poisson construction on the natural numbers](poisson-construction-consistent-restrictions.md)
+- [The Poisson construction has the generator-defined Λ-coalescent law](poisson-construction-generator-law.md)
 
 ## Expansion
 
-1. [Pitman's merger rates](merger-rate.md) and their [consistency relation](merger-rate-consistent.md).
-2. The marked Poisson process restricted to $\{1, \dots, n\}$: finitely many effective points on bounded intervals, and the induced jump rates $\lambda_{b,k}$ for each set of $k$ of $b$ blocks.
-3. Consistency of the restrictions and the process on partitions of $\mathbb{N}$.
-4. Equality in law with the generator construction of the $\Lambda$-coalescent on $\mathbb{N}$.
-5. A Kingman component $\Lambda(\{0\}) > 0$, added as independent pair mergers, as a separate statement.
+1. State the Kingman component as a separate result after resolving the measure domain in the corollary before Berestycki's Theorem 3.3. The corollary begins: “Let $\Lambda$ be a measure on (0,1) and let $\rho:= \Lambda(\{0\})$.” This does not specify a measure with positive mass at zero, whereas the following paragraph describes an atom at zero adding a Kingman component. Locate the definition of $\hat\Lambda$ referenced by the corollary's decomposition equation before introducing it in a statement. Reuse [Kingman's coalescent](merger-rate-dirac-zero.md) for the existing Kingman-rate result.
+2. Locate a settled statement of the independence required when adding pair mergers to the Poisson mergers. The paragraph and corollary before Theorem 3.3 state that every pair of blocks merges at rate $\rho$, but do not explicitly state independence from the Poisson point process or between pair-merger mechanisms.
 
 ## Sources
 
