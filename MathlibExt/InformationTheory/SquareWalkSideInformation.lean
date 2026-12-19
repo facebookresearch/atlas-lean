@@ -20,18 +20,21 @@ open Finset
 private def vertical {n : ℕ} (x : Fin (n + 1) → Bool) (start : Bool) : Fin (n + 1) → Bool :=
   Fin.induction start fun i y => if x i.succ = x i.castSucc then !y else y
 
-/-- **One initial bit resolves every missing vertical coordinate of a square walk.**
-For an axis-aligned square on the four bit pairs, each move changes just one coordinate.
-Every horizontal record of $n+1$ positions admits exactly two vertical records. Sending
-the initial vertical bit suffices for exact reconstruction at every block length. Without
-any message, even the best deterministic reconstruction gets only half of the possible
-paths right under a uniform start and equiprobable edge choices. In particular one bit per
-block, not one bit per step, suffices for zero error.
+/-- **One initial bit resolves every missing vertical coordinate of an axis-aligned square walk.**
+Consider the walk on the axis-aligned square whose vertices are the four bit pairs, where each
+move changes exactly one coordinate. Every horizontal record of $n+1$ positions admits exactly
+two vertical records, and the initial vertical bit together with the horizontal record
+determines the vertical record. There are $2^{n+2}$ paths in all, and any deterministic guess
+of the vertical record from the horizontal one alone is right on at most $2^{n+1}$ of them,
+with equality for some guess; as all paths are equally likely under a uniform start and
+equiprobable edge choices, that guess is right with probability exactly $1/2$. In particular,
+for this axis-aligned walk one bit per block suffices for zero error.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part II, Exercise II.8, pp. 266–267, asks for the asymptotic communication
-needed by a decoder observing the other coordinate of a square walk. The axis-aligned walk's
-finite-block reconstruction and the sharp count with no message are proved here.
+of August 16, 2024, Part II, Exercise II.8, pp. 266–267, asks this question for the walk on the
+square of Exercise II.7, whose vertices lie on the axes. This declaration treats the square
+rotated by 45° (Exercise II.7(b)), where each move changes one coordinate. Its finite-block
+statements are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem square_walk_side_information (n : ℕ) :
     let W := Fin (n + 1) → Bool
