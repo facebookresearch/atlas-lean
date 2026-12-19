@@ -21,22 +21,25 @@ For any $A\subseteq\mathbb R^n$, $\operatorname{cap}_p(A)$ is the infimum of $\i
 - [Quotient set: the set of equivalence classes](../../../../SetTheory/sets-functions-relations/quotient-set.md): the trace is one class of restrictions, not a preferred pointwise function on $E$.
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md): the first weak partial derivatives of the real test function form the gradient in its energy.
 - [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): the energy and almost-everywhere admissibility of tests use ambient Lebesgue measure, even when the set tested is not measurable.
-
-## Well-definedness
-
-Transitivity follows because the disagreement set of the first and third functions lies in the union of the two intervening disagreement sets; a finite union of capacity-zero sets has zero capacity. Any two quasicontinuous representatives of the Sobolev class agree almost everywhere on the whole space, hence quasieverywhere there by the two orders. Restricting to $E$ only shrinks their disagreement set.
+- [Inhomogeneous Sobolev capacity](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/inhomogeneous-sobolev-capacity.md): the ambient capacity used in the relation on restrictions.
+- [Sobolev quasicontinuity](../../quasicontinuity-of-sobolev-functions/sobolev-quasicontinuity.md): the condition on the representative before restriction.
+- [Quasieverywhere with respect to Sobolev capacity](../../quasicontinuity-of-sobolev-functions/quasieverywhere-with-respect-to-sobolev-capacity.md): the exceptional sets allowed for agreement on $E$.
 
 ## Proof depends on
 
-- [Quasieverywhere order on an open set](quasieverywhere-order-on-an-open-set.md): apply to both orders before restricting the resulting equality to the set.
-
-## Expansion
-
-Attach Corollary 4.25 (p. 107) for existence of a quasicontinuous representative, and Theorem 4.4(3) (pp. 94–95) for closure of capacity-zero disagreement sets under finite union.
+- [Existence of a quasicontinuous Sobolev representative](../../quasicontinuity-of-sobolev-functions/existence-of-a-quasicontinuous-sobolev-representative.md): supplies the whole-space representative to restrict.
+- [Quasieverywhere uniqueness of quasicontinuous functions](../../quasicontinuity-of-sobolev-functions/quasieverywhere-uniqueness-of-quasicontinuous-functions.md): independence of the choice of representative on $\mathbb R^n$.
+- [Sobolev capacity is an outer measure](../../../function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/sobolev-capacity-is-an-outer-measure.md): the empty set, subsets and finite unions of capacity-zero sets in the equivalence relation and the restriction to $E$.
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.3, Remark 4.28(3), p. 109](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=112); [Corollary 4.25, p. 107](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=110); [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95). [Theorem 4.4, pp. 94–95](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=97), for the capacity properties of the equivalence relation; Theorem 4.27, p. 108, for independence of the whole-space representative.
+[Juha Kinnunen, *Sobolev Spaces*, Aalto University, 2026 edition][kinnunen2026sobolev] (read 19 December 2026):
+
+- [§4.3, Remark 4.28(3), p. 109](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=112): restriction to an arbitrary set and the role of positive capacity. The quotient above records agreement outside a set of capacity zero.
+- [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95) and [Theorem 4.4(1)–(3), pp. 94–95](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=97): the capacity convention and its outer measure properties.
+- [§4.3, Definition 4.21, p. 105](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=108): quasieverywhere agreement. [Definition 4.23, Remark 4.24 and Corollary 4.25, p. 107](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=110): quasicontinuity, open exceptional sets and existence of a representative. [Theorem 4.27, p. 108](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=111): uniqueness up to capacity zero.
+
+[kinnunen2026sobolev]: https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf
 
 ## Related topics
 
