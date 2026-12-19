@@ -19,10 +19,8 @@ $$u(r,\theta)=\frac{a_0}{2}+\sum_{n=1}^{\infty}r^n\bigl(a_n\cos(n\theta)+b_n\sin
 
 - [Separated harmonic modes bounded at the center of the disc](separated-modes-bounded-at-the-center.md): normalization at the circle leaves the multiplier $r^n$ for both terms of order $n$.
 - [Linear combinations of harmonic functions are harmonic](../../harmonic-functions-in-the-plane/laplacian-linear-combination-eq-zero.md): each finite combination of the regular modes is harmonic.
-
-## Expansion
-
-Justify harmonicity of the infinite sum and recovery of the prescribed boundary values in the separated-series construction of Lebl, §4.10.2, p. 266.
+- [Poisson integral identity for the damped Fourier series](poisson-integral-identity-for-the-damped-fourier-series.md)
+- [Dirichlet problem on a disc](../dirichlet-problem-poisson-extension.md)
 
 ## Related topics
 
