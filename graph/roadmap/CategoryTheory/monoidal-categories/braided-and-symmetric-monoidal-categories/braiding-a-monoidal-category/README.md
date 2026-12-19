@@ -1,6 +1,6 @@
 # Braiding a monoidal category
 
-A braiding consists of isomorphisms $\beta_{X,Y}:X\otimes Y\cong Y\otimes X$ natural in both variables. Two hexagon laws say that moving either object past a tensor product agrees, after associating the factors, with moving it past the two factors successively.
+On a monoidal category $C$, a braiding consists of isomorphisms $\beta_{X,Y}:X\otimes Y\cong Y\otimes X$ natural in both objects. The two hexagon laws say that crossing a tensor product in either argument agrees, up to associators, with crossing its factors successively.
 
 ## Idea
 

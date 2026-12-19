@@ -13,4 +13,4 @@ Tensor products need not be literally equal after rebracketing. The pentagon mak
 ## In Mathlib
 
 - Consequences of coherence include equality of the two unitors at the unit: [`CategoryTheory.MonoidalCategory.unitors_equal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/CoherenceLemmas.lean#L58 "CategoryTheory.MonoidalCategory.unitors_equal").
-- Construction from a curried bifunctor with natural associator and unitor data: [`CategoryTheory.MonoidalCategory.ofBifunctor`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Multifunctor.lean#L134 "CategoryTheory.MonoidalCategory.ofBifunctor").
+- Construct a monoidal structure from a curried tensor bifunctor, a unit object, and natural associator and unitor isomorphisms satisfying the pentagon and triangle identities: [`CategoryTheory.MonoidalCategory.ofBifunctor`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Multifunctor.lean#L134 "CategoryTheory.MonoidalCategory.ofBifunctor").

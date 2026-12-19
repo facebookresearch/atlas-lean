@@ -13,4 +13,4 @@ Ordinary composition cannot feed a $T Y$ into a map expecting a $Y$. Applying $T
 ## In Mathlib
 
 - For type-valued monads, identity uses pure and composition uses bind: [`CategoryTheory.KleisliCat.categoryStruct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Category/KleisliCat.lean#L44 "CategoryTheory.KleisliCat.categoryStruct").
-- The type-level presentation agrees with the categorical Kleisli construction for lawful monads: [`CategoryTheory.kleisliCatEquivKleisli`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monad/Types.lean#L47 "CategoryTheory.kleisliCatEquivKleisli").
+- For a lawful type monad $m:\mathrm{Type}_u\to\mathrm{Type}_u$, its type-level Kleisli category is equivalent to the Kleisli category of its categorical monad: [`CategoryTheory.kleisliCatEquivKleisli`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monad/Types.lean#L47 "CategoryTheory.kleisliCatEquivKleisli").
