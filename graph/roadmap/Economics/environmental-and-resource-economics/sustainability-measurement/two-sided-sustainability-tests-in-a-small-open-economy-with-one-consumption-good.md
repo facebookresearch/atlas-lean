@@ -1,28 +1,11 @@
 # Two-sided sustainability tests in a small open economy with one consumption good
 
-The source notes a case in which its one-sided tests become two-sided. Take the economy of [one-sided unsustainability tests](one-sided-unsustainability-tests.md) with a single consumption good $C$, used as numeraire ($P = 1$), so that green NNP is $Y = C^\ast + Q\cdot I^\ast$. Suppose the economy is small and open, so that investment prices $Q$ are exogenous world prices, and the interest rate $R$ is constant. Let $C^m(t)$ be maximum sustainable consumption at $t$, defined like $U^m$ with consumption in place of utility. Call the economy *sustainable in consumption at $t$* if $C^\ast(t) \le C^m(t)$.
+Take the economy of [one-sided unsustainability tests](one-sided-unsustainability-tests.md) with a single consumption good: a path of the economy (any path, not necessarily optimal) gives at each time $s$ consumption $C^\ast(s) \in \mathbb R$, net investment $I^\ast(s) \in \mathbb R^n$ and stocks $K(s) \in \mathbb R^n$; consumption is the numeraire ($P = 1$), $Q(s) \in \mathbb R^n$ are real investment prices, and [green NNP](green-nnp-equals-the-interest-weighted-present-value-of-consumption.md) is $Y = C^\ast + Q\cdot I^\ast$. Fix a production correspondence $S$, giving for each stock $k$ the set $S(k)$ of attainable consumption–investment pairs, a utility function $U$ and a discount rate $\rho$. A continuation from stock $k$ at time $t$ is feasible if its stocks equal $k$ at $t$, its consumption is continuous on $[t, \infty)$, its discounted utility $U(c(s))\,e^{-\rho(s - t)}$ is integrable on $[t, \infty)$, and for every $s \ge t$ its stocks have derivative (from the right at $t$) equal to its investment and its consumption–investment pair lies in $S$ of its stock. Let $C^m(t)$, the maximum sustainable consumption at $t$, be the greatest $c$ such that some feasible continuation from $K(t)$ at time $t$ has consumption at least $c$ at every $s \ge t$; the theorem assumes this greatest value exists. Call the economy *sustainable in consumption at $t$* if $C^\ast(t) \le C^m(t)$.
 
-**Theorem.** Suppose that at a time $t$, $C^m(t) = Y(t)$. Then:
+**Theorem.** Let $t \ge 0$, suppose that $Y$ has a derivative $\dot Y(t)$ at $t$, taken within $[0, \infty)$, and suppose that $C^m(t) = Y(t)$. Then:
 
 1. $Q(t)\cdot I^\ast(t) \ge 0$ if and only if $C^\ast(t) \le C^m(t)$, and the same holds with strict inequalities;
 2. if moreover $\dot Y = R\,Q\cdot I^\ast$ at $t$ with $R > 0$, then $\dot Y(t) \ge 0$ if and only if $C^\ast(t) \le C^m(t)$.
-
-**Proof.** *Part 1.* $C^m(t) - C^\ast(t) = Y(t) - C^\ast(t) = Q(t)\cdot I^\ast(t)$.
-
-*Part 2.* With $R > 0$, $\dot Y(t)$ and $Q(t)\cdot I^\ast(t)$ have the same sign. Apply part 1.
-
-The hypothesis $C^m = Y$ is the source's: it derives it from the present-value equivalence (16) of [green NNP](green-nnp-equals-the-interest-weighted-present-value-of-consumption.md) and the exogeneity of prices, which make green NNP the largest constant consumption the economy can finance. That derivation is not proved here, so $C^m = Y$ is a hypothesis. The source also states two negative claims, which are held:
-
-- with multiple consumption goods the deduction fails unless utility is linear, because the Divisia price index differs between the optimal and the maximum sustainable paths;
-- it cannot apply to the world economy, where prices are not exogenous.
-
-## Depends on
-
-- [One-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
