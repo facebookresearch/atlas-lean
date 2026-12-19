@@ -55,13 +55,4 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted precedenceConstrainedSchedulingDeadlineThree_mem_NP :
     precedenceConstrainedSchedulingDeadlineThreeDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING (deadline 3).** The reduction is
-polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS9]; Lenstra and Rinnooy Kan
-(1978). -/
-public theorem_wanted satDec_polyManyOneRed_precedenceConstrainedSchedulingDeadlineThree :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec precedenceConstrainedSchedulingDeadlineThreeDec
-
 end MetaMathlibExt.Complexity.NPComplete.PrecedenceConstrainedSchedulingDeadlineThree
