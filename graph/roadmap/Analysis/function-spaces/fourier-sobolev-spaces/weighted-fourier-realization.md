@@ -17,7 +17,7 @@ makes $H^s(\mathbb R^n)$ a Hilbert space. In this inner product the map $u\mapst
 - [Plancherel inner-product identity on $L^2$](../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Unitary Equiv](../../not-yet-classified/unitary/unitary-equiv.md)
+- [Unitary Equiv](../../operator-algebras/hilbert-c-star-modules/unitary/unitary-equiv.md)
 
 ## Proof depends on
 
