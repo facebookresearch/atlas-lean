@@ -9,6 +9,7 @@ Deciding whether a multiplayer game on a finite graph, stochastic or concurrent,
 - [Concurrent limit-average game model](concurrent-limit-average-game-model/README.md)
 - [Turn-based limit-average games have Nash equilibria](turn-based-has-nash-equilibrium.md)
 - [Constrained Nash equilibria in limit-average games are not recursively enumerable](constrained-nash-equilibria-in-limit-average-gam.md)
+- [The hide-or-run game has no Nash equilibrium](the-terminal-reward-game-without-a-nash-equilibrium.md)
 - [Existence of Nash equilibria in concurrent terminal-reward games is not recursively enumerable](existence-of-nash-equilibria-in-concurrent-termi.md)
 - [Concurrent terminal-reward games with state-based strategies](concurrent-terminal-reward-games-with-state-based.md)
 - [Concurrent terminal-reward game model](concurrent-terminal-reward-game-model/README.md)
