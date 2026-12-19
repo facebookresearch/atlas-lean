@@ -29,14 +29,17 @@ import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 # The reverse Minkowski bound for stable lattices
 
 This file assembles the proof of the reverse Minkowski theorem of Regev and Stephens-Davidowitz
-from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.7 of arXiv:1611.05979v6
-(not read; unverified),
-`MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le`).
+from its ingredients, among them the `ℓℓ*` theorem
+`MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le`, as stated in O. Regev and
+N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199 (2024);
+arXiv:1611.05979v6, Theorem 4.7 (not read; unverified).
 
 * `gaussMass_voronoiCell_ge_of_isStable`: for a stable full-rank lattice `L` of an
   `n`-dimensional space, the Voronoi cell of `L` has Gaussian measure at least `2/3` at the
-  parameter `1 / (10 (log n + 2))`, the bound that the proof of Proposition 4.14 shows. The proof
-  is by strong induction on `n`: a stable lattice minimizing the Voronoi mass either is a local
+  parameter `1 / (10 (log n + 2))`, as shown in O. Regev and N. Stephens-Davidowitz, *A reverse
+  Minkowski theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6,
+  Section 4.2, proof of Proposition 4.14 (not read; unverified). The proof here is by strong
+  induction on `n`: a stable lattice minimizing the Voronoi mass either is a local
   minimum among determinant-one lattices, so that its Voronoi cell is in isotropic Gaussian
   position and Bobkov's theorem and the good position bound apply, or splits along a primitive
   sublattice of determinant one, where the two smaller Voronoi cells are handled by induction and
@@ -45,16 +48,18 @@ from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.7 of arXiv:161
   `ρ_{1/t}(L) ≤ 3/2`, `t = 10 (log n + 2)`, for every full-rank lattice `L` all of whose
   sublattices have determinant at least one.
 
-In the boundary case the paper uses the concentration bound of Lemma 4.11, which rests on the
-Gaussian isoperimetric inequality (Theorem 4.10), and a numerical claim (Claim 4.13); here the
-dilation bound `1 - e^{-2 r τ} / 3` of `MathlibExt.GaussianMeasure.gaussMass_dilate_ge` suffices,
-because the two deficits are at most `(d/n)¹⁰/3` and `((n-d)/n)¹⁰/3`.
+In the boundary case the source uses a concentration bound that rests on the Gaussian
+isoperimetric inequality, and a numerical claim: O. Regev and N. Stephens-Davidowitz, *A reverse
+Minkowski theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6,
+Lemma 4.11, Theorem 4.10 and Claim 4.13 (not read; unverified). Here the dilation bound
+`1 - e^{-2 r τ} / 3` of `MathlibExt.GaussianMeasure.gaussMass_dilate_ge` suffices, because
+the two deficits are at most `(d/n)¹⁰/3` and `((n-d)/n)¹⁰/3`.
 
 ## References
 
 * O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Theorem 1.2, Proposition 4.14, Lemma 4.11 and Claim 4.13
-  (not read; unverified).
+  (2024); arXiv:1611.05979v6, Theorem 1.2, Theorems 4.7 and 4.10, Lemma 4.11, Claim 4.13 and
+  Proposition 4.14 (not read; unverified).
 -/
 
 @[expose] public section
@@ -140,8 +145,7 @@ $S \subseteq E$ with parameter $s > 0$ is $\gamma_s(S) = s^{-n} \int_S e^{-\pi \
 for the Lebesgue measure that the inner product of $E$ defines and $n = \dim E$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, proof of Proposition 4.14, which shows this bound for every stable
-lattice (not read; unverified). -/
+199 (2024); arXiv:1611.05979v6, Section 4.2, proof of Proposition 4.14 (not read; unverified). -/
 theorem gaussMass_voronoiCell_ge_of_isStable :
     ∀ (n : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E], finrank ℝ E = n →
@@ -228,10 +232,12 @@ $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Theorem 1.2 (not read; unverified). -/
 theorem latticeMass_le_three_halves (n : ℕ) (E : Type)
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
-    [BorelSpace E] (hE : finrank ℝ E = n) (L : Submodule ℤ E) [DiscreteTopology L]
-    [IsZLattice ℝ L] (h : ∀ L' : Submodule ℤ E, L' ≤ L → 1 ≤ latticeDet L') :
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (hE : finrank ℝ E = n)
+    (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
+    (h : ∀ L' : Submodule ℤ E, L' ≤ L → 1 ≤ latticeDet L') :
     latticeMass (1 / revMinkParam n) L ≤ 3 / 2 := by
+  let : MeasurableSpace E := borel E
+  have : BorelSpace E := ⟨rfl⟩
   have hs : 0 < 1 / revMinkParam n := one_div_pos.mpr (revMinkParam_pos n)
   obtain ⟨M, _, _, hM, hLM⟩ := exists_isStable_latticeMass_le L h hs
   have hg := gaussMass_voronoiCell_ge_of_isStable n E hE M hM

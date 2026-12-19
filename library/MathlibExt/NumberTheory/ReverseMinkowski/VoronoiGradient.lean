@@ -29,12 +29,15 @@ import MathlibExt.NumberTheory.ReverseMinkowski.Voronoi
 Let `L` be a full-rank lattice in a finite-dimensional real inner product space `E` and `s > 0`.
 This file proves that if `L` is a local minimum of `A ↦ gaussMass s (voronoiCell (A L))` over
 determinant-one linear maps `A` near the identity, then the Voronoi cell of `L` is in isotropic
-Gaussian position (Theorem 3.1 and the first half of Theorem 4.12 of Regev and
-Stephens-Davidowitz, arXiv:1611.05979v6 (not read; unverified)).
+Gaussian position. The argument follows O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski
+theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6,
+Section 3, Theorem 3.1 (not read; unverified). In the same source, isotropy at the parameter
+`s = 1/t`, `t = 10 (log n + 2)`, is the first assertion of Theorem 4.12 (not read; unverified);
+the result for every `s > 0` is derived here.
 
 ## Main results
 
-* `exists_voronoiCell_inclusions`: Claim 3.3. There is `ν > 1` such that for every `A` with
+* `exists_voronoiCell_inclusions`: there is `ν > 1` such that for every `A` with
   `‖A - 1‖ < 1 / ν`, both `A V(L)` and `V(A L)` lie between `(1 - ν ‖A - 1‖) V(L)` and
   `(1 + ν ‖A - 1‖) V(L)`.
 * `continuousAt_gaussMass_voronoiCell_map`: `A ↦ gaussMass s (voronoiCell (A L))` is continuous
@@ -44,7 +47,7 @@ Stephens-Davidowitz, arXiv:1611.05979v6 (not read; unverified)).
 * `isGaussIsotropic_of_isLocalMin`: a local minimum of the Voronoi mass over determinant-one
   maps has its Voronoi cell in isotropic Gaussian position.
 
-The proof follows the paper: the Voronoi cells `V(A L)` and `A V(L)` are fundamental domains of
+Outline of the proof: the Voronoi cells `V(A L)` and `A V(L)` are fundamental domains of
 `A L`, the function `x ↦ exp (-π dist(x, A L)² / s²)` is `A L`-periodic and agrees with the
 Gaussian weight on `V(A L)`, so the two Gaussian masses differ by a second-order term. Along the
 shears `x ↦ x + ε ⟪v, x⟫ u` with `⟪v, u⟫ = 0`, which have determinant one, the derivative of
@@ -53,8 +56,8 @@ Gaussian weight on `V(L)` to be a positive multiple of the inner product.
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024 (arXiv:1611.05979v6), Section 3 and Theorem 4.12 (not read; unverified).
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 3, Claim 3.3 and Theorem 4.12 (not read; unverified).
 -/
 
 @[expose] public section
@@ -95,8 +98,8 @@ private lemma smul_voronoiCell_subset {L : Submodule ℤ E} {a b : ℝ} (ha : 0 
     rw [inv_mul_le_iff₀ hb, mul_one]
     exact hab
 
-/-- The basic convexity step of Claim 3.3: if `V` contains the ball of radius `ρ`, then moving a
-point `(1 - δ) x` of `(1 - δ) V` by at most `δ ρ` stays in `V`. -/
+/-- The basic convexity step of `exists_voronoiCell_inclusions`: if `V` contains the ball of
+radius `ρ`, then moving a point `(1 - δ) x` of `(1 - δ) V` by at most `δ ρ` stays in `V`. -/
 private lemma sub_smul_add_mem_voronoiCell {L : Submodule ℤ E} {ρ δ : ℝ}
     (hball : Metric.closedBall (0 : E) ρ ⊆ voronoiCell L) {x d : E} (hx : x ∈ voronoiCell L)
     (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hd : ‖d‖ ≤ δ * ρ) : (1 - δ) • x + d ∈ voronoiCell L := by
@@ -225,7 +228,7 @@ private lemma shearIntegrandDeriv_zero (s : ℝ) (u v x : E) :
 variable [FiniteDimensional ℝ E]
 
 /-- Radii attached to a full-rank lattice: a bound `R` on its Voronoi cell, a lower bound `r` on
-its nonzero vectors, and the constant `ν = 20 R / r` of Claim 3.3. -/
+its nonzero vectors, and the constant `ν = 20 R / r` of `exists_voronoiCell_inclusions`. -/
 private lemma exists_voronoi_data (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     ∃ R r ν : ℝ, 0 < r ∧ r ≤ R ∧ voronoiCell L ⊆ Metric.closedBall 0 R ∧
       (∀ y ∈ L, y ≠ 0 → r ≤ ‖y‖) ∧ ν = 20 * R / r := by
@@ -269,7 +272,7 @@ private lemma integrableOn_of_subset_closedBall [MeasurableSpace E] [BorelSpace 
     (hS : S ⊆ Metric.closedBall 0 ρ) : IntegrableOn f S volume :=
   (hf.continuousOn.integrableOn_compact (isCompact_closedBall 0 ρ)).mono_set hS
 
-/-! ### Claim 3.3 -/
+/-! ### Inclusions between nearby Voronoi cells -/
 
 private lemma voronoiCell_inclusions_aux (L : Submodule ℤ E) [DiscreteTopology L] {R r ν : ℝ}
     (hr : 0 < r) (hrR : r ≤ R) (hR : voronoiCell L ⊆ Metric.closedBall 0 R)
@@ -1058,8 +1061,9 @@ $\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$, for the Lebesgue measure
 product of $E$ defines and $n = \dim E$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Theorem 4.12, its first assertion, stated there for the parameter
-$1/t$ with $t = 10(\log n + 2)$ (not read; unverified). -/
+199 (2024); arXiv:1611.05979v6, Theorem 4.12, first assertion (not read; unverified). It is stated
+there for the parameter $1/t$ with $t = 10(\log n + 2)$ (not read; unverified); the statement for
+every $s > 0$ is derived here. -/
 theorem isGaussIsotropic_of_isLocalMin (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s)
     (hmin : ∀ᶠ A : E →L[ℝ] E in 𝓝 (ContinuousLinearMap.id ℝ E),

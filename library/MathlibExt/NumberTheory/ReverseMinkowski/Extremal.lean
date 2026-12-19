@@ -33,9 +33,10 @@ intermediate rank and determinant `1`.
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Proposition 2.5 and the proof of Proposition 4.14
-  (not read; unverified).
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 2.4, Proposition 2.5 (not read; unverified).
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.2, proof of Proposition 4.14 (not read; unverified).
 -/
 
 @[expose] public section

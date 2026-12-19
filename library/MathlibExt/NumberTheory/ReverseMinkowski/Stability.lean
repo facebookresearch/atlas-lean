@@ -28,16 +28,19 @@ theorem of Regev and Stephens-Davidowitz uses.
   of `L'` and into `Wᗮ`, are stable, and of full rank there when `L` has full rank.
 * `exists_isStable_latticeMass_le`: for a full-rank lattice `L` all of whose sublattices have
   determinant at least `1`, there is a full-rank stable lattice `M` of the same space with
-  `ρ_s(L) ≤ ρ_s(M)`. The proof follows the proof of Theorem 1.2 at the end of Section 4 of the
-  paper, with only the first step of the canonical filtration: a nonzero primitive sublattice `L₁`
-  of least slope `log det(L₁) / rank(L₁)`, rescaled to determinant `1`, is stable, the rescaled
-  quotient satisfies the hypothesis again, and induction on the dimension finishes.
+  `ρ_s(L) ≤ ρ_s(M)`. The proof follows O. Regev and N. Stephens-Davidowitz, *A reverse
+  Minkowski theorem*, Annals of Mathematics 199 (2024); arXiv:1611.05979v6,
+  Section 4.2, proof of Theorem 1.2 (not read; unverified), but uses only the first step of the
+  canonical filtration: a nonzero primitive sublattice `L₁` of least slope
+  `log det(L₁) / rank(L₁)`, rescaled to determinant `1`, is stable, the rescaled quotient satisfies
+  the hypothesis again, and induction on the dimension finishes.
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Section 2.4 (Lemma 2.4 and Proposition 2.5) and Section 4
-  (not read; unverified).
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 2.4, Lemma 2.4 and Proposition 2.5 (not read; unverified).
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.2, proof of Theorem 1.2 (not read; unverified).
 -/
 
 @[expose] public section
@@ -184,8 +187,8 @@ omit [FiniteDimensional ℝ E] in
 /-- **The rank and the ambient space.** Let $W$ be a real subspace of a real inner
 product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$
 through the inclusion of $W$ in $E$. A $\mathbb{Z}$-submodule $N$ of $W$ has the same rank as a
-$\mathbb{Z}$-submodule of $W$ and of $E$ (the rank of a $\mathbb{Z}$-module that is not free of
-finite rank is taken to be $0$). -/
+$\mathbb{Z}$-submodule of $W$ and of $E$. Here the rank is the cardinal rank as a natural number:
+a finite rank is returned as it is, and an infinite rank is reported as $0$. -/
 theorem finrank_map_subtype (N : Submodule ℤ W) :
     finrank ℤ (N.map (W.subtype.restrictScalars ℤ)) = finrank ℤ N :=
   (Submodule.equivMapOfInjective (W.subtype.restrictScalars ℤ) Subtype.val_injective
@@ -251,11 +254,14 @@ theorem span_map_subtype (N : Submodule ℤ W) :
 omit [FiniteDimensional ℝ E] in
 /-- **Full rank in a subspace.** Let $W$ be a real subspace of a real inner product space $E$. A
 $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$ through the inclusion
-of $W$ in $E$. If a $\mathbb{Z}$-submodule $L$ of $E$ is contained in $W$ and its real span is $W$,
-then $L$, regarded as a $\mathbb{Z}$-submodule of $W$, spans $W$ over $\mathbb{R}$. -/
-theorem span_comap_subtype_eq_top {L : Submodule ℤ E} (hL : L ≤ W.restrictScalars ℤ)
-    (hspan : span ℝ (L : Set E) = W) :
+of $W$ in $E$. If the real span of a $\mathbb{Z}$-submodule $L$ of $E$ is $W$ (so that
+$L \subseteq W$), then $L$, regarded as a $\mathbb{Z}$-submodule of $W$, spans $W$ over
+$\mathbb{R}$. -/
+theorem span_comap_subtype_eq_top {L : Submodule ℤ E} (hspan : span ℝ (L : Set E) = W) :
     span ℝ ((L.comap (W.subtype.restrictScalars ℤ) : Submodule ℤ W) : Set W) = ⊤ := by
+  have hL : L ≤ W.restrictScalars ℤ := fun x hx ↦ by
+    rw [Submodule.restrictScalars_mem, ← hspan]
+    exact Submodule.subset_span hx
   apply Submodule.map_injective_of_injective W.injective_subtype
   rw [← span_map_subtype, map_comap_subtype W hL, hspan, Submodule.map_subtype_top]
 
@@ -269,7 +275,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 $\mathbb{Z}$-submodule of $E$. The scaled lattice is $cL = \{cx : x \in L\}$, a
 $\mathbb{Z}$-submodule of $E$; for $c = 0$ it is $\{0\}$.
 
-Source: defined here. -/
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 2.4, Proposition 2.5 (2) (not read; unverified). -/
 noncomputable abbrev scaleLattice (c : ℝ) (L : Submodule ℤ E) : Submodule ℤ E :=
   L.map ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ)
 
@@ -287,13 +294,14 @@ theorem mem_scaleLattice {c : ℝ} (hc : c ≠ 0) {L : Submodule ℤ E} {x : E} 
 
 omit [FiniteDimensional ℝ E] in
 /-- **Scaling twice.** Let $E$ be a real inner product space. For a real number $c$ and a
-$\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For nonzero real numbers $c$ and $c'$,
-$c(c'L) = (cc')L$. -/
-theorem scaleLattice_scaleLattice {c c' : ℝ} (hc : c ≠ 0) (hc' : c' ≠ 0) (L : Submodule ℤ E) :
+$\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For all real numbers $c$ and $c'$,
+zero included, $c(c'L) = (cc')L$. -/
+theorem scaleLattice_scaleLattice (c c' : ℝ) (L : Submodule ℤ E) :
     scaleLattice c (scaleLattice c' L) = scaleLattice (c * c') L := by
+  simp only [scaleLattice, ← Submodule.map_comp]
+  congr 1
   ext x
-  rw [mem_scaleLattice hc, mem_scaleLattice hc', mem_scaleLattice (mul_ne_zero hc hc'), smul_smul,
-    mul_inv, mul_comm c'⁻¹]
+  simp [smul_smul]
 
 omit [FiniteDimensional ℝ E] in
 /-- **Scaling by one.** Let $E$ be a real inner product space. For a real number $c$ and a
@@ -343,7 +351,7 @@ $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$ and e
 $\mathbb{Z}$-submodule $N$ of $E$, $c(c^{-1}N) = N$. -/
 theorem scaleLattice_inv_scaleLattice {c : ℝ} (hc : c ≠ 0) (N : Submodule ℤ E) :
     scaleLattice c (scaleLattice c⁻¹ N) = N := by
-  rw [scaleLattice_scaleLattice hc (inv_ne_zero hc), mul_inv_cancel₀ hc, scaleLattice_one]
+  rw [scaleLattice_scaleLattice, mul_inv_cancel₀ hc, scaleLattice_one]
 
 omit [FiniteDimensional ℝ E] in
 /-- **Discreteness of a scaled lattice.** Let $E$ be a real inner product space. For a real number
@@ -369,7 +377,8 @@ theorem injective_smul_restrictScalars {c : ℝ} (hc : c ≠ 0) :
 omit [FiniteDimensional ℝ E] in
 /-- **Rank of a scaled lattice.** Let $E$ be a real inner product space. For a real number $c$ and
 a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$, $cL$ and $L$ have the
-same rank (the rank of a $\mathbb{Z}$-module that is not free of finite rank is taken to be $0$). -/
+same rank. Here the rank is the cardinal rank as a natural number: a finite rank is returned as it
+is, and an infinite rank is reported as $0$. -/
 theorem finrank_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
     finrank ℤ (scaleLattice c L) = finrank ℤ L :=
   (Submodule.equivMapOfInjective _ (injective_smul_restrictScalars hc) L).finrank_eq.symm
@@ -460,7 +469,7 @@ of $W$, spans $W$ over $\mathbb{R}$. -/
 theorem span_comap_span_eq_top (L' : Submodule ℤ E) :
     span ℝ ((L'.comap ((span ℝ (L' : Set E)).subtype.restrictScalars ℤ) :
       Submodule ℤ (span ℝ (L' : Set E))) : Set (span ℝ (L' : Set E))) = ⊤ :=
-  span_comap_subtype_eq_top _ (fun _ hx ↦ Submodule.subset_span hx) rfl
+  span_comap_subtype_eq_top _ rfl
 
 /-- **The span of a quotient lattice.** Let $E$ be a finite-dimensional real inner product space.
 For $\mathbb{Z}$-submodules $L$ and $L'$ of $E$, let $W$ be the real span of $L'$ and $W^\perp$ its
@@ -511,7 +520,7 @@ $\mathbb{R}$. -/
 theorem span_comap_quotLattice_eq_top (L L' : Submodule ℤ E) (hL : span ℝ (L : Set E) = ⊤) :
     span ℝ (((quotLattice L L').comap ((span ℝ (L' : Set E))ᗮ.subtype.restrictScalars ℤ) :
       Submodule ℤ (span ℝ (L' : Set E))ᗮ) : Set (span ℝ (L' : Set E))ᗮ) = ⊤ :=
-  span_comap_subtype_eq_top _ (quotLattice_le_orthogonal L L') (span_quotLattice L L' hL)
+  span_comap_subtype_eq_top _ (span_quotLattice L L' hL)
 
 /-- **Orthogonal sums of stable lattices.** Let $E$ be a finite-dimensional real inner product space
 and $W$ a real subspace of $E$. If $L_1 \subseteq W$ and $L_2 \subseteq W^\perp$ are stable
@@ -523,8 +532,7 @@ $b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero 
 determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Proposition 2.5 (iii), stated there for direct sums
-(not read; unverified). -/
+199 (2024); arXiv:1611.05979v6, Section 2.4, Proposition 2.5 (iii) (not read; unverified). -/
 theorem IsStable.sup {W : Submodule ℝ E} {L₁ L₂ : Submodule ℤ E}
     (h₁ : L₁ ≤ W.restrictScalars ℤ) (h₂ : L₂ ≤ Wᗮ.restrictScalars ℤ) (hs₁ : IsStable L₁)
     (hs₂ : IsStable L₂) : IsStable (L₁ ⊔ L₂) := by
@@ -699,7 +707,7 @@ private theorem exists_isStable_latticeMass_le_aux {s : ℝ} (hs : 0 < s) :
     rw [hQ'map]; infer_instance
   have hQ'disc : DiscreteTopology Q' := discreteTopology_of_map_subtype _ Q'
   have hQ'span : span ℝ (Q' : Set Wᗮ) = ⊤ := by
-    refine span_comap_subtype_eq_top _ hQ₁W ?_
+    refine span_comap_subtype_eq_top _ ?_
     rw [hQ₁def, span_scaleLattice hαne, span_quotLattice L S hLspan]
   have hWne : W ≠ ⊥ := by
     intro hW
