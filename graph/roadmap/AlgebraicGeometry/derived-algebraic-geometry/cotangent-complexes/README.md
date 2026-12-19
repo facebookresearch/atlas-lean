@@ -5,3 +5,4 @@ Square-zero extensions and spaces of derivations of derived prestacks, cotangent
 - [Cotangent complexes of derived prestacks](cotangent-complexes-of-derived-prestacks/README.md)
 - [Cotangent differentials of morphisms of derived prestacks](cotangent-differentials-of-morphisms-of-derived/README.md)
 - [Square-zero extensions and derivations of derived prestacks](square-zero-extensions-and-derivations-of-derive/README.md)
+- [Cotangent complexes of algebraic stacks](cotangent-complexes-of-algebraic-stacks/README.md)

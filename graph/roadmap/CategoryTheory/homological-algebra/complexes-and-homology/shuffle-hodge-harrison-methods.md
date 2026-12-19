@@ -39,7 +39,7 @@ actual projections and inclusions, not just an abstract direct-sum isomorphism
 of homology groups. Identify which operators preserve a weight and which change
 it. The weight behavior of B must follow from its explicit chain formula.
 
-The [polynomial cyclic Hodge filtration](../../../Algebra/not-yet-classified/dgcyclic-hodge-models/README.md)
+The [polynomial cyclic Hodge filtration](../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/dgcyclic-hodge-models-2/README.md)
 is a concrete point of comparison. Its polynomial steps and coefficient maps
 should be related to the general weight construction through explicit maps,
 with each comparison retaining its own algebraic hypotheses.
@@ -100,7 +100,7 @@ smoothness, flatness, and rational conditions of each form of the result.
 ## Proof depends on
 
 - [Tensor product of complexes](tensor-product-chain-complexes.md)
-- [Polynomial cyclic Hodge filtration](../../../Algebra/not-yet-classified/dgcyclic-hodge-models/hodge-filtration-model.md)
+- [Polynomial cyclic Hodge filtration](../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/dgcyclic-hodge-models-2/hodge-filtration-model.md)
 - [The exterior presentation of differential forms](../../../RingTheory/algebras-and-differentials/exterior-presentations-of-the-de-rham-differenti/exterior-presentation.md)
 
 ## Sources
