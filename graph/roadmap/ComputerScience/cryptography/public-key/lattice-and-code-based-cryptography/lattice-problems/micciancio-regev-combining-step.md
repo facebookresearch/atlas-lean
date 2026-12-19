@@ -11,7 +11,8 @@ By Poisson summation, for $s \ge \eta_\varepsilon(L)$ the Gaussian mass of each 
 - [The short integer solution problem in the Euclidean norm](sis-euclidean-norm.md)
 - [Smoothing parameter of a lattice](../lattice-gaussians-and-smoothing-parameter/smoothing-parameter.md)
 - [Gaussian function, Gaussian mass and discrete Gaussian on a lattice](../lattice-gaussians-and-smoothing-parameter/discrete-gaussian-on-a-lattice.md)
-- [Shortest vector, independent vectors and guaranteed distance decoding problems](../lattice-gaussians-and-smoothing-parameter/svp-sivp-givp-and-gdd.md)
+- [Generalized independent vectors problem](../lattice-gaussians-and-smoothing-parameter/lattice-search-problems/givp.md)
+- [Shortest independent vectors problem](../lattice-gaussians-and-smoothing-parameter/lattice-search-problems/sivp.md)
 - [Approximate lattice problems GapSVP and SIVP](../../isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/gapsvp-and-sivp.md)
 
 ## Sources

@@ -4,7 +4,7 @@ For a matrix $A \in \mathbb{Z}_q^{n \times m}$, the *$q$-ary kernel lattice* is 
 
 ## Depends on
 
-- [Shortest vector, independent vectors and guaranteed distance decoding problems](svp-sivp-givp-and-gdd.md)
+- [Shortest vector problem](lattice-search-problems/svp-sivp-givp-and-gdd.md)
 - [The short integer solution problem in the Euclidean norm](../lattice-problems/sis-euclidean-norm.md)
 
 ## Sources

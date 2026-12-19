@@ -8,7 +8,8 @@ Start with $S_{\mathrm{cur}} = S$ and keep the computable radius $r = \|S\|/8 > 
 
 ## Depends on
 
-- [Shortest vector, independent vectors and guaranteed distance decoding problems](svp-sivp-givp-and-gdd.md)
+- [Incremental guaranteed distance decoding problem](inc-gdd.md)
+- [Generalized independent vectors problem](givp.md)
 
 ## Sources
 
