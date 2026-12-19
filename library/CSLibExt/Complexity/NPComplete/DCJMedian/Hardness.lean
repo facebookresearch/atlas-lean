@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.DCJMedian.Emit
+public import CSLibExt.Computability.Complexity.Host
 public import CSLibExt.Computability.Complexity.Karp.ColorComplete
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
@@ -414,7 +415,7 @@ private theorem p2a_loop_run (n e : ℕ) (inp out : List Bool) :
     have hacc : (bitEncode ((List.range' (u + 1) rem).flatMap fun v =>
         internalEdges.map fun e => (60 * v + e.1.val, 60 * v + e.2.val))).reverse ++
         ((bitEncode p0).reverse ++ acc) = (bitEncode pairs).reverse ++ acc := by
-      rw [rev_bitEncode_append, ← bitEncode_list_append]
+      simp only [rev_bitEncode_append, bitEncode_eq_flatMap, ← List.flatMap_append]
       simp [pairs, p0, List.range'_succ]
     refine (runs_eq_acc hcomb hacc).mono ?_
     nlinarith
@@ -742,8 +743,8 @@ private theorem p2b_row_run (n e remVC remE vc b : ℕ) (k : Fin 9)
       ((bitEncode (torusCellList e vc b 0)).reverse ++ acc))))) =
       (bitEncode (torusBList e vc b)).reverse ++ acc := by
     have h6 : List.range 6 = [0, 1, 2, 3, 4, 5] := by decide
-    simp only [torusBList, h6, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      bitEncode_list_append, List.reverse_append, List.append_assoc]
+    simp only [torusBList, h6, bitEncode_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
+      List.flatMap_append, List.append_nil, List.reverse_append, List.append_assoc]
   exact (runs_eq_acc hcomb hacc).mono (by omega)
 
 private theorem p2b_e_loop_run (n e remVC vc : ℕ) (inp out : List Bool) :
@@ -800,8 +801,8 @@ private theorem p2b_e_loop_run (n e remVC vc : ℕ) (inp out : List Bool) :
         have h1 : 3 * j + 1 + 1 = 3 * j + 2 := by omega
         have h2 : 3 * j + 1 + 1 + 1 = 3 * (j + 1) := by omega
         rw [h1, h2]
-      simp only [pairs, hr, List.flatMap_cons, bitEncode_list_append, List.reverse_append,
-        List.append_assoc]
+      simp only [pairs, hr, bitEncode_eq_flatMap, List.flatMap_cons, List.flatMap_append,
+        List.reverse_append, List.append_assoc]
     exact (runs_eq_acc hcomb hacc).mono (by dsimp only [vcBase]; nlinarith)
 
 private theorem p2b_vc_loop_run (n e : ℕ) (inp out : List Bool) :
@@ -870,8 +871,8 @@ private theorem p2b_vc_loop_run (n e : ℕ) (inp out : List Bool) :
         rw [hq, ← List.range_eq_range'.symm]
         have ha := @List.range'_append 0 (3 * e) 6 1
         simpa [List.range'_succ] using ha.symm
-      simp only [pairs, List.range'_succ, List.flatMap_cons, hQ, List.flatMap_append,
-        List.flatMap_nil, List.append_nil, Nat.mul_zero, bitEncode_list_append,
+      simp only [pairs, List.range'_succ, bitEncode_eq_flatMap, List.flatMap_cons, hQ,
+        List.flatMap_append, List.flatMap_nil, List.append_nil, Nat.mul_zero,
         List.reverse_append, List.append_assoc]
     refine (runs_eq_acc hcomb hacc).mono ?_
     have hle : vc * (6 * colQ e) ≤ 3 * n * (6 * colQ e) := Nat.mul_le_mul_right _ (by omega)
@@ -1136,7 +1137,7 @@ private theorem p2c_loop_run (n e : ℕ) (inp out : List Bool) :
           g3Pairs.map fun pr => portPair (g3Idx n e v' pr.1.1.val pr.1.2.1.val) pr.1.2.2
             (g3Idx n e v' pr.2.1.val pr.2.2.1.val) pr.2.2.2)).reverse ++
         ((bitEncode p0).reverse ++ acc) = (bitEncode pairs).reverse ++ acc := by
-      rw [rev_bitEncode_append, ← bitEncode_list_append]
+      simp only [rev_bitEncode_append, bitEncode_eq_flatMap, ← List.flatMap_append]
       simp [pairs, p0, List.range'_succ]
     refine (runs_eq_acc hcomb hacc).mono ?_
     have hv' : v ≤ n := by omega
@@ -1420,9 +1421,9 @@ private theorem p2d_pairs_all (n e u v j : ℕ) (inp acc out : List Bool) :
   have hcomb := ((h1c 0 acc).trans (h1c 1 _)).trans (h1c 2 _)
   have h3 : List.range 3 = [0, 1, 2] := by decide
   refine (runs_toAcc hcomb ((bitEncode pairs).reverse ++ acc) (by
-    simp only [pairs, h3, Fin.val_zero, Fin.val_one, Fin.val_two, List.flatMap_cons,
-      List.flatMap_nil, List.append_nil, bitEncode_list_append, List.reverse_append,
-      List.append_assoc])).mono (by omega)
+    simp only [pairs, h3, Fin.val_zero, Fin.val_one, Fin.val_two, bitEncode_eq_flatMap,
+      List.flatMap_cons, List.flatMap_nil, List.flatMap_append, List.append_nil,
+      List.reverse_append, List.append_assoc])).mono (by omega)
 
 private theorem p2d_wloop_step (n e u v j rem w : ℕ) (c : Fin 3) (m : Fin 3)
     (inp acc out : List Bool) :
@@ -1553,8 +1554,9 @@ private theorem p2d_w_loop (n e u v j : ℕ) (inp out : List Bool) :
           have h3 : List.range 3 = [0, 1, 2] := by decide
           refine (runs_toAcc h012 ((bitEncode wPairs).reverse ++ acc) (by
             simp only [wPairs, hwu, hwv, or_self, ↓reduceIte, h3, Fin.val_zero, Fin.val_one,
-              Fin.val_two, List.flatMap_cons, List.flatMap_nil, List.append_nil,
-              bitEncode_list_append, List.reverse_append, List.append_assoc])).mono ?_
+              Fin.val_two, bitEncode_eq_flatMap, List.flatMap_cons, List.flatMap_nil,
+              List.flatMap_append, List.append_nil, List.reverse_append,
+              List.append_assoc])).mono ?_
           simp only [R', update_self, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
           omega
     have rn12 := runs_toR
@@ -1575,7 +1577,7 @@ private theorem p2d_w_loop (n e u v j : ℕ) (inp out : List Bool) :
             let zw := torusIdx e w' c 4 (3 * j + 1)
             [portPair xw 3 xw 3, portPair yw 3 yw 3, portPair zw 3 zw 3])).reverse ++
         ((bitEncode wPairs).reverse ++ acc) = (bitEncode pairs).reverse ++ acc := by
-      rw [rev_bitEncode_append, ← bitEncode_list_append]
+      simp only [rev_bitEncode_append, bitEncode_eq_flatMap, ← List.flatMap_append]
       simp [pairs, wPairs, List.range'_succ]
     refine (runs_eq_acc hcomb hacc).mono ?_
     have hw' : w ≤ n := by omega
@@ -1731,8 +1733,8 @@ private theorem phase2d_run (n e : ℕ) (out : List Bool) :
                 [portPair xw 3 xw 3, portPair yw 3 yw 3, portPair zw 3 zw 3])).reverse ++
               ((bitEncode p18).reverse ++ acc) =
               (bitEncode (g2EdgeExtList n e j u v)).reverse ++ acc := by
-            rw [rev_bitEncode_append, ← bitEncode_list_append]
-            congr 2; simp [g2EdgeExtList, p18, List.range_eq_range'.symm]
+            simp only [rev_bitEncode_append, bitEncode_eq_flatMap, ← List.flatMap_append]
+            congr 3; simp [g2EdgeExtList, p18, List.range_eq_range'.symm]
           have hedge_run : Runs dcjCode (1000000000 * B ^ 3) .p2d_loop R0 (b :: bs) acc out
               .p2d_loop (update (baseR n e) .rJ (18 * (j + 1))) t
               ((bitEncode (g2EdgeExtList n e j u v)).reverse ++ acc) out := by
@@ -1790,7 +1792,7 @@ private theorem phase2d_run (n e : ℕ) (out : List Bool) :
             have hacc_all : (bitEncode (g2ExtListFrom n e (j + 1) rest)).reverse ++
                 ((bitEncode (g2EdgeExtList n e j u v)).reverse ++ acc) =
                 (bitEncode (g2ExtListFrom n e j ((u, v) :: rest))).reverse ++ acc := by
-              rw [rev_bitEncode_append, ← bitEncode_list_append]; rfl
+              simp only [rev_bitEncode_append, bitEncode_eq_flatMap, ← List.flatMap_append]; rfl
             refine (runs_eq_acc (hedge_run.trans hrec) hacc_all).mono ?_
             have hpow : (n + e + (j + 1) + t.length + 1) ^ 3 ≤ B ^ 3 :=
               Nat.pow_le_pow_left hB_le 3
@@ -2306,8 +2308,8 @@ private theorem start_run (x : List Bool) :
               ((bitEncode (torusMainExtList n es.length)).reverse ++
                 ((bitEncode (networkIntList (colV n es.length))).reverse ++ []))) =
             (bitEncode pi3).reverse := by
-          simp only [pi3, colExtList, g2ExtList_eq_from, bitEncode_list_append,
-            List.reverse_append, List.append_assoc, List.append_nil]
+          simp only [pi3, colExtList, g2ExtList_eq_from, bitEncode_eq_flatMap,
+            List.flatMap_append, List.reverse_append, List.append_assoc, List.append_nil]
         rw [hpi3_acc] at hr4
         have hfl2 := runs_flushList (code := dcjCode) (p := .p2_flush) rfl (baseR n es.length) []
           (bitEncode pi3).reverse (bitEncode (colBudget n es.length))
