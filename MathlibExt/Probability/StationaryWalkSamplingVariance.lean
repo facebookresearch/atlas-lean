@@ -64,12 +64,11 @@ variable [DecidableEq V]
 
 /-- **Path probabilities sum to one from each start.** On a finite state space with decidable
 equality and doubly stochastic real matrix, all conditional trajectory weights are nonnegative
-and have total one at every finite horizon. Taking the uniform average over a nonempty space
-therefore gives the uniform-start law used below.
+and have total one at every finite horizon.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.2, Theorem 4.22, p. 98. The normalization here is for the explicit finite trajectory masses
-rather than an independent sample model. -/
+§4.2, Theorem 4.22, p. 98, samples a walk from a uniform start; this normalization of the finite
+path weights is derived here. -/
 theorem law (hp : P ∈ doublyStochastic ℝ V) (x : V) (n : ℕ) :
     (∀ w, 0 ≤ weight P x n w) ∧ ∑ w, weight P x n w = 1 := by
   induction n generalizing x with
@@ -207,8 +206,8 @@ theorem lag_identity (hp : P ∈ doublyStochastic ℝ V) (f : V → ℝ) (n : �
     have h := triangle_succ (lag P f) n; unfold triangle at h; rw [h]; push_cast; ring
 
 /-- **Finite geometric variance multiplier.** For $t\ge1$ samples and a real lag ratio $r\ne1$,
-this is $t(1 + r) / (1 - r)-2r(1 - r^t) / (1 - r) ^ 2$. Multiplying by one-sample variance gives the
-variance of the sum for an eigenfunction with eigenvalue $r$. Negative ratios keep their sign.
+this is $t(1 + r) / (1 - r)-2r(1 - r^t) / (1 - r) ^ 2$, the factor that appears in
+`eigen_variance`. Negative ratios keep their sign.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.22, pp. 98–101, is an exponential tail bound. The finite correction in this
@@ -311,7 +310,7 @@ theorem eigen_variance (hp : P ∈ doublyStochastic ℝ V) (f : V → ℝ) {r : 
 walk with decidable vertex equality and a doubly stochastic real kernel, let $Pf=rf$ with
 $|r|<1$. The second moment of the sum divided by the sample count tends to
 $C_0(1 + r) / (1 - r)$. For a centered observable this is the limit of the sample-mean variance
-times the number of samples. Negative $r$ can reduce it below the independent-sample value.
+times the number of samples.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.2, Theorem 4.22, pp. 98–101, gives a tail bound; the signed asymptotic coefficient here
