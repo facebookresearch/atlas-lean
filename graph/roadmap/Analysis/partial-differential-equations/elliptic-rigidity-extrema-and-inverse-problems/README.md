@@ -7,6 +7,7 @@
 - [Strict interior hot-spots bound on smooth simply connected planar domains](strict-hot-spots-on-simply-connected-planar-domains.md)
 - [The first Dirichlet level of multiplicity three on the square](first-triple-dirichlet-level-on-the-square.md)
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)
+- [Which boundary densities maximize the first Steklov eigenvalue of the disk?](optimal-boundary-density-for-a-disk-steklov-level.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
 - [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
