@@ -73,13 +73,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted minimumKEdgeConnectedSubgraph_mem_NP :
     minimumKEdgeConnectedSubgraphDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MINIMUM K-EDGE-CONNECTED SUBGRAPH.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT31]; Khuller and Vishkin
-(1994). -/
-public theorem_wanted satDec_polyManyOneRed_minimumKEdgeConnectedSubgraph :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumKEdgeConnectedSubgraphDec
-
 end MetaMathlibExt.Complexity.NPComplete.MinimumKEdgeConnectedSubgraph
