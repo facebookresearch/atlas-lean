@@ -1,20 +1,14 @@
 # Van der Pol equation in the phase plane
 
-For a positive parameter $\mu$, the Van der Pol oscillator is the scalar equation
+For a positive real parameter $\mu$ and an open interval $I\subseteq\mathbb R$, possibly empty or unbounded, the Van der Pol oscillator on $I$ is the set of pairs of functions $x,v:\mathbb R\to\mathbb R$ that are differentiable at every $t\in I$ and satisfy the scalar equation
 
-$$x''-\mu(1-x^2)x'+x=0.$$
+$$x''-\mu(1-x^2)x'+x=0$$
 
-Its phase point records position $x$ and velocity $v=x'$. In these coordinates the equations are
+together with the phase equations below at every $t\in I$.
+
+The phase equations are
 
 $$x'=v,\qquad v'=\mu(1-x^2)v-x.$$
-
-
-## Depends on
-
-- [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivatives are with respect to real time.
-
-## Related topics
-
 
 ## Sources
 
