@@ -19,11 +19,14 @@ namespace MathlibExt.Combinatorics
 open Finset
 
 /-- **A signed cycle realizes precisely the defect patterns of the required parity.**
-Represent a binary assignment by a walk of $n$ steps whose first and last vertex bits agree.
-For prescribed edge differences $b_i$, the defect on an edge is its actual difference minus
-$b_i$, in the two-element field. A pattern occurs exactly when its sum is the sum of the
-labels. With nonnegative edge penalties and at least one edge, the attainable minimum is
-zero for even label parity and the smallest edge penalty for odd label parity.
+The cycle is indexed: a binary assignment is a closed sequence of $n+1$ vertex bits
+$x_0,\dots,x_n$ in the two-element field with $x_0=x_n$, and edge $i$ (for $i<n$) joins
+positions $i$ and $i+1$ and carries its own label $b_i$ and its own penalty $w_i\ge0$. Thus for
+$n=1$ the single edge is a loop, and for $n=2$ the two edges join the same two vertices but are
+labelled and penalised independently. The defect on edge $i$ is $x_{i+1}-x_i-b_i$. A pattern
+$d$ of defects occurs for some closed sequence exactly when $\sum_i d_i=\sum_i b_i$. For a
+supplied edge $j$ of minimum penalty (so $n\ge1$), the least total penalty of the defective
+edges is $0$ if $\sum_i b_i=0$ and $w_j$ otherwise.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 11.35(a), p. 379, which asks for the Boolean optimum on one
