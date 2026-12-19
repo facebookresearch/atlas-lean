@@ -19,6 +19,7 @@
 - [Exact likelihood inference for the Wright–Fisher diffusion](exact-likelihood-inference-for-the-wright-fisher-diffusion/README.md)
 - [Spectral expansion of the neutral multi-allele transition density](multi-allele-spectral-expansion.md)
 - [Exact simulation of the Wright–Fisher diffusion with selection](exact-selected-simulation.md)
+- [Beta-mixture expansion of the neutral Wright–Fisher bridge density](beta-mixture-expansion-of-the-neutral-wright-fisher-bridge-density.md)
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
