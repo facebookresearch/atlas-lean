@@ -12,3 +12,6 @@
 - [Probability of a prescribed Pólya urn draw pattern](polya-urn-draw-pattern-probability.md)
 - [Finite Pólya urn sampling error](finite-polya-urn-sampling-error.md)
 - [Scaled mutation and selection parameters for balanced alleles](scaled-mutation-and-selection-parameters.md)
+- [Single-site recurrent sweeps give an atomic Λ-measure](single-site-recurrent-sweep-measure.md)
+- [Uniform sweep locations give a truncated linear density](uniform-location-recurrent-sweep-density.md)
+- [Convergence of weighted sweep integrals](weighted-sweep-integral-convergence.md)
