@@ -13,6 +13,7 @@ For instance, finite satisfiability of $\mathrm{MSO}_2$ on planar graphs is unde
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Tree-width at most $k$](../../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Monadic second-order logic with edge-set quantification](mso-with-edge-set-quantification.md)
 
 ## Proof depends on
 
@@ -20,7 +21,8 @@ None.
 
 ## Expansion
 
-The copy read cites the result without proof. A good expansion presents Seese's proof and links the undecidable problem it reduces from.
+
+The [definition of edge-set quantification](mso-with-edge-set-quantification.md) specifies the logic in Seese’s theorem. On the bounded-width side, [an MSO interpretation of labeled binary trees](bounded-tree-width-graphs-as-mso-images-of-trees.md) gives a representation of the graphs for each fixed width bound. On the unbounded-width side, the proof still needs the undecidable problem from which Seese reduces and the construction that makes the reduction work for every class of unbounded tree-width.
 
 ## Sources
 

@@ -19,3 +19,5 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [Unbounded consecutive gaps are definable in MSO+P](unbounded-gaps-definable-in-mso-p.md)
 - [The unbounded interval counting predicate](unbounded-interval-counting-predicate.md)
 - [The unbounding quantifier and the binary counting predicate are effectively equivalent](mso-u-and-u2-effective-equivalence.md)
+- [Monadic second-order logic with edge-set quantification](mso-with-edge-set-quantification.md)
+- [Bounded-tree-width graphs are MSO images of labeled binary trees](bounded-tree-width-graphs-as-mso-images-of-trees.md)
