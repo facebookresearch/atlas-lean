@@ -40,6 +40,11 @@ modulus, each with a precise statement and the sources below.
 - [Rapid decay of cusp forms](../automorphic-forms-on-reductive-groups/rapid-decay-of-cusp-forms.md), for the rapid decrease of $f$ on Siegel sets
 - [Global Weil representation and theta functions](global-weil-representation-and-theta-functions.md), for the moderate growth of the theta kernel
 - [Siegel sets and reduction theory for adelic groups](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reduction-theory-for-adelic-groups.md), for the covering by a Siegel set of finite volume, which with the two previous inputs gives the absolute convergence used to exchange the integrations
+- [Unipotent action in the mixed Weil model for unitary groups](mixed-weil-model-unipotent-action.md), for the Heisenberg operator in the unipotent average and its identity action on the zero slice
+
+## Expansion
+
+The [mixed-model unipotent action](mixed-weil-model-unipotent-action.md) identifies the Heisenberg operator used in the unfolding and explains why $n(\mu,0)$ fixes the zero slice. The remaining steps are the central average imposing isotropy, the cuspidal vanishing of the positive-rank terms, and the unnormalized constant-term formula with its Levi character and modulus.
 
 ## Sources
 
