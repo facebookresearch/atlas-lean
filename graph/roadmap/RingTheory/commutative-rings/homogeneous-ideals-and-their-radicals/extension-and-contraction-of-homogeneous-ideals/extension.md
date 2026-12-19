@@ -10,7 +10,7 @@ The empty sum is allowed. The coefficients are on the left; multiplication need 
 
 ## Related results
 
-- [Testing membership in a homogeneous ideal by degree](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md)
+- [Testing membership in a homogeneous ideal by degree](../componentwise-membership.md)
 
 ## Sources
 

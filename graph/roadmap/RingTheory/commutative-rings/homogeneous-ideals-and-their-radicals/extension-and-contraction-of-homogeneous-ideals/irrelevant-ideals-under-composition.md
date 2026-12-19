@@ -10,7 +10,7 @@ then $C_+\subseteq(g\circ f)_!A_+$. The direction matters: in each hypothesis, t
 
 ## Related results
 
-- [The irrelevant ideal of a graded semiring](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/irrelevant-ideal.md)
+- [The irrelevant ideal of a graded semiring](../irrelevant-ideal.md)
 - [Two successive extensions equal extension along the composite](successive-extensions.md)
 
 ## Sources
