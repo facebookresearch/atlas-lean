@@ -22,11 +22,12 @@ The second statement corrects an earlier claim that the positive fragment is dec
 
 ## Proof depends on
 
-- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Truth of ∀∃_R sentences of Presburger arithmetic with divisibility is undecidable](one-alternation-pad-is-undecidable.md)
+- [Lechner's translation removes negated divisibilities from one-alternation Presburger arithmetic with divisibility](lechners-translation-to-positive-pad.md)
 
-## Expansion
+## Proof sketch
 
-Bozga and Iosif define in $\forall\exists_R\mathrm{PAD}$, through the complementary fragment, the least-common-multiple relation, then squaring and finally multiplication, so that solvability of Diophantine equations reduces to the fragment and the DPRM theorem applies. Lechner's translation computes, for every $\forall\exists_R\mathrm{PAD}$ sentence, an equivalent $\forall\exists_R\mathrm{PAD}^+$ sentence, which transfers undecidability to the positive fragment. A good expansion links pages for the Bozga–Iosif definition of multiplication (sketched in the paragraph before Proposition 3 of the source and carried out in the proof of Proposition 3 in Appendix B) and for Lechner's translation (Proposition 1).
+The first statement is the undecidability of $\forall\exists_R\mathrm{PAD}$. Lechner's translation computes from each such sentence an equivalent $\forall\exists_R\mathrm{PAD}^+$ sentence, so a decision procedure for the positive fragment would decide $\forall\exists_R\mathrm{PAD}$ (Theorem 2 of the source).
 
 ## Sources
 

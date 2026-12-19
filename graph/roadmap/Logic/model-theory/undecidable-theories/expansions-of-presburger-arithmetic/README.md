@@ -18,4 +18,6 @@ Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy fie
 - [Presburger arithmetic with predicates for the powers of k and of ℓ is undecidable](presburger-arithmetic-with-powers-of-k-and-of-l.md)
 - [Presburger arithmetic with the generalized polynomial ⌊βn⌊αn⌉⌉ is undecidable](presburger-arithmetic-with-a-generalized-polynomial.md)
 - [Sine-Presburger arithmetic is undecidable with four quantifier blocks](sine-presburger-arithmetic-is-undecidable.md)
-- [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](one-alternation-presburger-arithmetic-with.md)
+- [Truth of ∀∃_R sentences of Presburger arithmetic with divisibility is undecidable](one-alternation-pad-is-undecidable.md)
+- [Lechner's translation removes negated divisibilities from one-alternation Presburger arithmetic with divisibility](lechners-translation-to-positive-pad.md)
+- [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](one-alternation-pad-and-positive-fragment-undecidable.md)
