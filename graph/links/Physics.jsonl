@@ -2223,7 +2223,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/README.md"}], "id": "af_8e4197992a3ec428168c0709"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/README.md"}], "id": "af_3ccbd64a0b9e7b65f83ffbc1"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/compact-stars/README.md"}], "id": "af_42f9771f747946e840bcc548"}
-{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/compact-stars/chandrasekhar-mass.md"}], "id": "af_b82e950978c001663d1fe9e8", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/compact-stars/chandrasekhar-mass.md"}], "id": "af_b82e950978c001663d1fe9e8", "object": [{"location": {"declaration": "PhyslibExt.Astrophysics.WhiteDwarf.chandrasekhar_limit"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/compact-stars/degenerate-star-mass-radius-relation.md"}], "id": "af_5d66fb7ca522e4881c38575b", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/compact-stars/local-buchdahl-bound-for-tov-stars.md"}], "id": "af_39cd4ef7264ecff76036dea8", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Physics/astrophysics/compact-stars/neutron-star-maximum-mass.md"}], "id": "af_473eea38a429d40689fb748e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}, "org.autoform": {"not_ready": true}}}
