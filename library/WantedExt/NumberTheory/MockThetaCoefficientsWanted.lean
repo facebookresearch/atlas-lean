@@ -15,6 +15,7 @@ public import MathlibExt.NumberTheory.MockThetaCoefficients
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection
 public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -24,9 +25,11 @@ Some Mock Theta Functions*, INTEGERS 25 (2025), Article A72. The statement
 `eulerProduct_p_dissection` is proved in
 `MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductPDissection`, the statement
 `eulerProduct_cube_p_dissection` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, and the statement
+`MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDissection`, the statement
 `mockThetaV_coeff_six_mul_add_five_mod_three` is proved in
-`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`.
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree`, and the
+statement `mockThetaV_six_mul_add_five_eq_sum_regular` is proved in
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular`.
 
 `f_k = (q^k; q^k)_∞` is `qEulerProduct k`, written `𝔣 k` (the paper's `ℓ_k`). Quotients of
 Euler products use `invOfUnit` (every `f_k`, `k ≥ 1`, has constant coefficient `1`);
@@ -115,23 +118,6 @@ public theorem_wanted mockThetaV_odd_eq_sum_regular (n : ℕ) :
     coeff (2 * n + 1) mockThetaV =
       ∑ m ∈ (Finset.range (n + 1)).filter (fun m => m * (m + 1) ≤ n),
         coeff (n - m * (m + 1)) (𝔣 4 * invOfUnit (𝔣 1) 1)
-
-/-- **Sum formula for the coefficients of $q^{6n+5}$ in $v(q)$.** Let $P_v(n)$ be the
-coefficient of $q^n$ in the eighth-order mock theta function $v(q)$, for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_6^3(k)$ be the coefficient of $q^k$ in the
-integer power series $(f_6 / f_1)^3$. Then for every $n \ge 0$,
-$P_v(6n+5) = 3 b_6^3(n) + 3 \sum_{m \ge 1,\ 2m(3m+1) \le n} (-1)^m b_6^3\bigl(n - 2m(3m+1)\bigr) +
-3 \sum_{m \ge 1,\ 2m(3m-1) \le n} (-1)^m b_6^3\bigl(n - 2m(3m-1)\bigr)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 4 (`integers-2025-A72-thm-4`). -/
-public theorem_wanted mockThetaV_six_mul_add_five_eq_sum_regular (n : ℕ) :
-    coeff (6 * n + 5) mockThetaV =
-      3 * coeff n ((𝔣 6 * invOfUnit (𝔣 1) 1) ^ 3) +
-        3 * ∑ m ∈ (Finset.Icc 1 n).filter (fun m => 2 * m * (3 * m + 1) ≤ n),
-          (-1) ^ m * coeff (n - 2 * m * (3 * m + 1)) ((𝔣 6 * invOfUnit (𝔣 1) 1) ^ 3) +
-        3 * ∑ m ∈ (Finset.Icc 1 n).filter (fun m => 2 * m * (3 * m - 1) ≤ n),
-          (-1) ^ m * coeff (n - 2 * m * (3 * m - 1)) ((𝔣 6 * invOfUnit (𝔣 1) 1) ^ 3)
 
 /-- **Generating function for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$
 be the coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, and for
