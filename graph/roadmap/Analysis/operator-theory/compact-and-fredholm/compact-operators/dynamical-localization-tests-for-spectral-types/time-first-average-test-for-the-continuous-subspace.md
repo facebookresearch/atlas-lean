@@ -8,17 +8,17 @@ The time average is of the norm, not a vector average; the time limit is taken b
 
 ## Depends on
 
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
-- [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Projection-valued measures on a Hilbert space](../../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Uniform orbit test for the pure point subspace](uniform-orbit-test-for-the-pure-point-subspace.md): for a nonzero pure point component $p$ and all sufficiently large $n$, $\|K_nU(t)p\|\ge\|p\|/2$ uniformly in $t$. The average norm from the continuous component tends to zero for each such $n$; the reverse triangle inequality keeps the full average away from zero.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the continuous and pure point spaces reduce the evolution; their orthogonal sum is the whole space.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the continuous and pure point spaces reduce the evolution; their orthogonal sum is the whole space.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): apply Cauchy–Schwarz for normalized Lebesgue measure on the time interval. This bounds the mean norm by the square root of the mean square.
 
 ## Expansion
