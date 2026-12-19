@@ -19,11 +19,22 @@ The axial separation constant shifts the transverse parameter to $k^2-\gamma$. T
 
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Confocal parabolic coordinates in the plane](separation-in-planar-parabolic-coordinates/confocal-parabolic-coordinates-in-the-plane.md)
 
 ## Proof depends on
 
 - [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
+
+## Expansion
+
+A good expansion links:
+
+- a page for elliptic coordinates in the plane, the map $(s,t)\mapsto(c\cosh s\cos t,\,c\sinh s\sin t)$ with $c>0$;
+- the planar Laplacian in elliptic coordinates, $V_{ss}+V_{tt}=c^2(\sinh^2 s+\sin^2 t)(u_{xx}+u_{yy})$ (Ivrii, §6.3.4, pp. 224–225);
+- the planar Laplacian in parabolic coordinates, $V_{ss}+V_{tt}=(s^2+t^2)(u_{xx}+u_{yy})$ (Ivrii, §6.3.4, pp. 224–225);
+- a page for the Helmholtz equation $\Delta u+k^2u=0$ in three dimensions;
+- global existence of solutions of a linear second-order ordinary differential equation with continuous coefficients on an open interval.
 
 ## Sources
 
