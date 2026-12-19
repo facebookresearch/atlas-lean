@@ -25,6 +25,9 @@ everywhere.
 - [Brenier's theorem](brenier.md)
 - [One-third stability of Brenier maps, as a statement](one-third-stability-of-brenier-maps.md)
 - [Three-atom sharpness of one-third Brenier stability, as a statement](sharpness-of-one-third-brenier-stability.md)
+- [Primal-to-dual variance comparison for convex transport potentials](brenier-primal-dual-variance-comparison.md)
+- [A variance bound for differences of dual Brenier potentials](brenier-dual-potential-variance-bound.md)
+- [Wasserstein stability of Brenier potentials in variance](brenier-potential-variance-wasserstein-bound.md)
 
 ## Sources
 
