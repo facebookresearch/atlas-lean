@@ -11,3 +11,4 @@
 - [Universality of the chase for inclusion dependencies](universality-of-the-ind-chase.md)
 - [Unrestricted implication of inclusion dependencies via the chase](unrestricted-implication-of-inds-via-the-chase.md)
 - [Implication of inclusion dependencies via compact witnesses](implication-of-inds-via-compact-witnesses.md)
+- [Tag preservation for a four-rule inclusion-dependency chase](tag-preservation-for-four-inclusion-dependencies.md)
