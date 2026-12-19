@@ -77,10 +77,10 @@ surprisal is $\mu=a(nH_p-\log a)+(1-a)(nH_q-\log(1-a))$, and the variance of the
 surprisal is $n[aV_p+(1-a)V_q]$ plus $a(1-a)[n(H_p-H_q)+\log((1-a)/a)]^2$. For $n=0$ only the
 tag remains.
 
-Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024 (§6.3, Example 6.2(b), p. 110; Exercise II.2, p. 265)](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf)
-study a selector fixed across a source block. The exact finite variance decomposition for
-tagged iid sources is derived here; no untagged information-spectrum limit is claimed. -/
+Source: [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*
+(§6.3, Example 6.2(b), p. 110; Exercise II.2, p. 265)][polyanskiy2024itbook] study a selector
+fixed across a source block. The exact finite variance decomposition for tagged iid sources is
+derived here; no untagged information-spectrum limit is claimed. -/
 public theorem mixture_block_varentropy {X Y : Type u} [Fintype X] [Fintype Y]
     (p : X → ℝ) (q : Y → ℝ) (hp : ∀ x, 0 < p x) (hq : ∀ y, 0 < q y)
     (pn : ∑ x, p x = 1) (qn : ∑ y, q y = 1) (a : ℝ) (ha : a ∈ Set.Ioo 0 1) (n : ℕ) :
