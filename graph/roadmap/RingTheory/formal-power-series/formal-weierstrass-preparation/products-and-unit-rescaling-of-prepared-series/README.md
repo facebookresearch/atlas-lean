@@ -1,27 +1,19 @@
 # Products and unit rescaling of prepared series
 
-Once two series have been written as distinguished polynomials times units, their factorizations can be multiplied. A unit from the coefficient ring can instead be absorbed into the unit series without changing the polynomial. For given factorizations these rules make sense at any ideal; over a complete local ring they describe the canonical factors of series whose reductions are nonzero.
+Let $I$ be an ideal of a commutative ring $A$ with identity. If $g=Pu$ and $h=Qv$ in $A[[X]]$ are Weierstrass factorizations at $I$, with $P,Q\in A[X]$ distinguished at $I$ (monic, with every coefficient below the leading term in $I$) and $u,v$ units of $A[[X]]$, then $gh=(PQ)(uv)$ is again a Weierstrass factorization at $I$. No properness of $I$, locality or completeness of $A$ is assumed.
 
-## Given factorizations at an ideal
+## Idea
+
+Once two series have been written as distinguished polynomials times units, their factorizations can be multiplied. A unit from the coefficient ring can instead be absorbed into the unit series without changing the polynomial. For given factorizations these rules make sense at any ideal; over a complete local ring, where the factors are unique, they describe the canonical factors of series whose reductions are nonzero. The factors are those of [polynomials distinguished at an ideal](../distinguished-polynomial.md) and of [formal Weierstrass preparation over a complete local ring](../preparation.md), and the canonical statements rest on the [uniqueness of prepared factors over a separated local ring](../preparation-uniqueness.md).
+
+## Statements
 
 - [Multiplying Weierstrass factorizations at the same ideal](multiplying-given-factorizations.md)
 - [A coefficient unit rescales a given Weierstrass factorization](rescaling-a-given-factorization.md)
-
-## Canonical factors of a product
-
-- [The distinguished polynomial of a product](distinguished-factor-of-a-product.md)
-- [The unit series of a product](unit-factor-of-a-product.md)
-
-## Canonical factors after coefficient rescaling
-
-- [Coefficient rescaling preserves the distinguished polynomial](distinguished-factor-after-rescaling.md)
-- [Coefficient rescaling multiplies the unit series](unit-factor-after-rescaling.md)
-
-## Related results
-
-- [Polynomials distinguished at an ideal](../distinguished-polynomial.md)
-- [Formal Weierstrass preparation over a complete local ring](../preparation.md)
-- [Uniqueness of prepared factors over a separated local ring](../preparation-uniqueness.md)
+- [The distinguished polynomial of a product](distinguished-factor-of-a-product.md): canonical factors of a product.
+- [The unit series of a product](unit-factor-of-a-product.md): canonical factors of a product.
+- [Coefficient rescaling preserves the distinguished polynomial](distinguished-factor-after-rescaling.md): canonical factors after coefficient rescaling.
+- [Coefficient rescaling multiplies the unit series](unit-factor-after-rescaling.md): canonical factors after coefficient rescaling.
 
 ## Sources
 
