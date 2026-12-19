@@ -6,7 +6,6 @@ Let $q\in\mathbb R$ satisfy $0<q\le1$. For every $n\ge2$, the first polynomial $
 
 - [Normalized first-letter polynomials for a fixed shift](normalized-first-letter-recurrence.md)
 - [Real-rooted polynomials](../is-real-rooted.md)
-- [Testing interlacing by two compatible pairs](../../interlacing-families-of-polynomials/testing-interlacing-by-two-compatible-pairs.md) for the directed weak root order, including equal degrees; the compatibility criterion is not assumed.
 
 ## Proof depends on
 
@@ -17,6 +16,10 @@ Let $q\in\mathbb R$ satisfy $0<q\le1$. For every $n\ge2$, the first polynomial $
 ## Expansion
 
 Check the size-two pair $t+q,t$ in the stated order. In the induction step isolate the strict term in the sum for $p_{n+1,2}$, then use the positive scalar $q$ when comparing this sum with $p_{n+1,1}$.
+
+## Related results
+
+- [Testing interlacing by two compatible pairs](../../interlacing-families-of-polynomials/testing-interlacing-by-two-compatible-pairs.md)
 
 ## Sources
 

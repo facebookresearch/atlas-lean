@@ -8,7 +8,6 @@ Explicitly, write the roots of these two polynomials in decreasing order with mu
 
 - [Normalized first-letter polynomials for a fixed shift](normalized-first-letter-recurrence.md)
 - [Real-rooted polynomials](../is-real-rooted.md)
-- [Testing interlacing by two compatible pairs](../../interlacing-families-of-polynomials/testing-interlacing-by-two-compatible-pairs.md) for the directed weak root order, including equal degrees; the compatibility criterion is not assumed.
 
 ## Proof depends on
 
@@ -18,6 +17,10 @@ Explicitly, write the roots of these two polynomials in decreasing order with mu
 ## Expansion
 
 Start with the singleton row and check the transition to size two directly. For subsequent rows express the recurrence as matrix multiplication. Separate the six kinds of two-by-two blocks with entries in $\{1,t\}$ from the two kinds containing $t+q$. Check the two factorizations on p. 9 and the root order for each factor, allowing $1-q=0$.
+
+## Related results
+
+- [Testing interlacing by two compatible pairs](../../interlacing-families-of-polynomials/testing-interlacing-by-two-compatible-pairs.md)
 
 ## Sources
 
