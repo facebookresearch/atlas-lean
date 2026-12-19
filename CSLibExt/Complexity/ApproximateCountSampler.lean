@@ -18,11 +18,14 @@ import Mathlib.Tactic
 /-!
 # Sampling satisfying leaves using approximate completion counts
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. The exercise asks for deterministic multiplicative
-approximation to the number of satisfying assignments under its equal-clause-width restriction.
-Here counts at prefixes are supplied; the sampler and its law are derived here without a runtime
-claim.
+Sources: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+Theorem 3.3 and its proof, pp. 174–176 (not read; unverified), for the
+sampler that branches in proportion to completion counts and for its exact uniformity. Background
+on approximate DNF counting: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.4(2), pp. 270–271. Here counts at prefixes are
+supplied; the explicit factor for one-sided, height-dependent estimates in `likelihood` and the
+pathwise form of `support` under such estimates are derived here, without a runtime claim.
 -/
 
 @[expose] public section
@@ -60,7 +63,8 @@ def count (V : List Bool → Bool) : ℕ → List Bool → ℕ
   | k + 1, p => count V k (p ++ [false]) + count V k (p ++ [true])
 
 /-- **Exact cardinality of completions.** Equal-length suffixes are enumerated once each, not
-once per satisfied term. In particular duplicate or overlapping DNF terms cause no overcount.
+once per satisfied term: `count V k p` is the number of length-`k` suffixes `z` with
+`V (p ++ z)`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.4(2), pp. 270–271. This identifies the finite conditional counts used here with
@@ -81,9 +85,7 @@ theorem count_eq (V : List Bool → Bool) (k : ℕ) (p : List Bool) :
 uniform index in `Fin N` with `N>0`, continuing with the selected subtree. Ranges may depend
 on earlier choices. This is a finite random-choice model, not a fixed-length fair-bit claim.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271, asks about counting only. This sampling instruction type is
-supplied here. -/
+Source: defined here to state the sampler's law; it is not taken from a source. -/
 inductive Draw (Y : Type) : Type
   | pure (y : Y)
   | uniform (N : ℕ) (pos : 0 < N) (next : Fin N → Draw Y)
@@ -91,8 +93,7 @@ inductive Draw (Y : Type) : Type
 /-- **Execute a draw.** Use a source of legal random indices indexed by draw position and
 requested range. No index is requested for a terminal result.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. This execution rule is local. -/
+Source: defined here; this execution rule is local and not taken from a source. -/
 def Draw.run {Y : Type} (roll : ℕ → (N : ℕ) → 0 < N → Fin N) : Draw Y → ℕ → Y
   | .pure y, _ => y
   | .uniform N h g, j => (g (roll j N h)).run roll (j + 1)
@@ -100,9 +101,7 @@ def Draw.run {Y : Type} (roll : ℕ → (N : ℕ) → 0 < N → Fin N) : Draw Y 
 /-- **Probability of an event.** Average over each requested uniform index independently.
 At a terminal result `y`, return the zero-one indicator of `H y`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. This finite law is used here to analyze the sampler, not
-attributed to the counting exercise. -/
+Source: defined here to analyze the sampler; it is not taken from a source. -/
 def Draw.prob {Y : Type} (H : Y → Bool) : Draw Y → ℚ
   | .pure y => if H y then 1 else 0
   | .uniform _ _ g => 𝔼 j, (g j).prob H
@@ -119,9 +118,10 @@ estimates `a,b`. If their sum is zero return `none`; otherwise a uniform draw be
 selects false for the first `a` outcomes and true for the remaining `b`. Only the selected
 continuation is executed. At depth zero verify the assignment rather than trusting the estimate.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. The exercise asks for counts; this finite sampling reduction
-assumes nonnegative integer estimates, not a counting algorithm. -/
+Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+Theorem 3.3 and its proof, pp. 174–176 (not read; unverified). Here the
+child estimates are supplied nonnegative integers, not the output of a counting algorithm. -/
 def sample (V : List Bool → Bool) (E : ℕ → List Bool → ℕ) :
     ℕ → List Bool → Draw (Option (List Bool))
   | 0, p => .pure (if V p then some p else none)
@@ -134,9 +134,9 @@ def sample (V : List Bool → Bool) (E : ℕ → List Bool → ℕ) :
 left, a supplied integer estimate underestimates its true count by a factor at most `α k`.
 Factors may differ by remaining depth. Estimates are needed only at lengths used by the run.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271, asks for multiplicative accuracy. This per-prefix, per-height
-counting hypothesis is assumed here. -/
+Source: this per-prefix, per-height hypothesis is assumed here. Background on multiplicative
+approximation of DNF counts: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §7.8, Problem 7.4(2), pp. 270–271. -/
 def Accurate (n : ℕ) (V : List Bool → Bool) (E : ℕ → List Bool → ℕ) (α : ℕ → ℚ) :=
   ∀ k < n, ∀ p : List Bool, p.length + k = n →
     E k p ≤ count V k p ∧ (count V k p : ℚ) ≤ α k * E k p
@@ -202,9 +202,11 @@ sampling probability times the true number of completions lies between the numbe
 both `V` and `H` divided by `F`, and that number times `F`. The division-free bounds also
 hold at infeasible prefixes. In particular they apply to individual leaves or any set of leaves.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271, asks for multiplicative DNF counts. This sampling likelihood
-bound for nonidentical prefix accuracies is a separate result here. -/
+Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+Theorem 3.3 and its proof, pp. 174–176 (not read; unverified), for the
+sampler. The explicit factor `∏_{i<k} α i` for one-sided, height-dependent estimates is derived
+here. -/
 theorem likelihood {n : ℕ} (V H : List Bool → Bool) (E : ℕ → List Bool → ℕ) (α : ℕ → ℚ)
     (hα : ∀ j, 1 ≤ α j) (h : Accurate n V E α) (k : ℕ) (p : List Bool) (hp : p.length + k = n) :
     let C : ℚ := count V k p
@@ -242,12 +244,11 @@ theorem likelihood {n : ℕ} (V H : List Bool → Bool) (E : ℕ → List Bool �
       simpa [L, R, ea, eb] using hh
 
 /-- **Exact counts sample uniformly.** If `C>0` completions of `p` satisfy `V`, using exact
-child counts gives any event `H` probability `count(V∧H)/C`. Thus each satisfying leaf has
-probability `1/C` and infeasible branches have zero mass, even when the search tree is unbalanced.
+child counts gives any event `H` probability `count(V∧H)/C`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271, concerns counting, not uniform sampling. This equality follows
-here by telescoping the finite conditional counts. -/
+Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+Theorem 3.3 and its proof, pp. 174–176 (not read; unverified). -/
 theorem uniform_exact (V H : List Bool → Bool) (k : ℕ) (p : List Bool) (hc : 0 < count V k p) :
     (sample V (count V) k p).prob (fun o => o.any H) =
       (count (fun w => V w && H w) k p : ℚ) / count V k p := by
@@ -257,12 +258,13 @@ theorem uniform_exact (V H : List Bool → Bool) (k : ℕ) (p : List Bool) (hc :
   exact (eq_div_iff (by exact_mod_cast hc.ne' : (count V k p : ℚ) ≠ 0)).2 (le_antisymm ht.2 ht.1)
 
 /-- **Exact support on every legal draw.** Starting at any prefix, `run` returns `none` iff
-there is no satisfying completion. Otherwise it returns a satisfying extension. Zero estimates
-cannot remove positive branches or allow an infeasible child to be taken.
+there is no satisfying completion. Otherwise it returns a word `w` with `V w`, having `p` as a
+prefix and length `n`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.4(2), pp. 270–271. This is a pathwise guarantee for the sampler under
-multiplicative prefix estimates, not a result stated in the exercise. -/
+Source: M. R. Jerrum, L. G. Valiant and V. V. Vazirani, *Random generation of combinatorial
+structures from a uniform distribution*, Theoretical Computer Science 43 (1986), 169–188,
+Theorem 3.3 and its proof, pp. 174–176 (not read; unverified), for exact
+counts. The pathwise form under one-sided multiplicative estimates is derived here. -/
 theorem support {n : ℕ} (V : List Bool → Bool) (E : ℕ → List Bool → ℕ) (α : ℕ → ℚ)
     (h : Accurate n V E α) (roll : ℕ → (N : ℕ) → 0 < N → Fin N) (k : ℕ) (p : List Bool)
     (hp : p.length + k = n) (t : ℕ) :
