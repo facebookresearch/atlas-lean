@@ -2,6 +2,7 @@
 
 - [Heat exchangers with variable properties](heat-exchangers-with-variable-properties/README.md)
 - [Holonomically constrained mechanical systems](holonomically-constrained-mechanical-systems/README.md)
+- [Potential wells from period and mean-square position](potential-wells-from-period-and-mean-square-position.md)
 - [Kepler's equation](kepler-s-equation/README.md)
 - [Lambert's problem](lambert-s-problem/README.md)
 - [Rocket ascent losses](rocket-ascent-losses/README.md)
