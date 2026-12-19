@@ -16,7 +16,7 @@ In particular, a vector $(u_j)_j\in H$ belongs to $D(A)$ exactly when $u_j\in D(
 ## Proof depends on
 
 - [Restriction to reducing summands](restriction-to-reducing-summands.md): the reverse inclusion uses the finite truncations of a vector in the sum domain: both those truncations and their images converge, so the limiting pair belongs to the closed graph.
-- [Orthogonal vectors summing to a unit vector](../../../../hilbert-spaces/pythagoras-for-finitely-many-pairwise-orthogonal/sum-norm-sq-eq-one-of-norm-sum-eq-one.md): the squared tail norms of the vector and its image are the sums of the corresponding squared component norms.
+- [Orthogonal vectors summing to a unit vector](../../../../hilbert-spaces/vector-identities-and-inequalities/pythagoras-for-finitely-many-pairwise-orthogonal/sum-norm-sq-eq-one-of-norm-sum-eq-one.md): the squared tail norms of the vector and its image are the sums of the corresponding squared component norms.
 
 ## Sources
 
