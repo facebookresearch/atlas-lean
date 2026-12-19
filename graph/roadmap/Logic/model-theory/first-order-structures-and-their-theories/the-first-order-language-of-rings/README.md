@@ -8,4 +8,4 @@ These are symbols, not axioms: the language can express associativity, but choos
 
 ## Statements
 
-- [The arithmetic symbols in the ring signature](the-arithmetic-symbols-in-the-ring-signature.md) (`FirstOrder.Language.ring`).
+- [The arithmetic symbols in the ring signature (`FirstOrder.Language.ring`)](the-arithmetic-symbols-in-the-ring-signature.md).

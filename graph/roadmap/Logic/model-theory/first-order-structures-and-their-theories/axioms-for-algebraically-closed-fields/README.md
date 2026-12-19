@@ -8,4 +8,4 @@ Fixing the degree fixes the number of coefficients, so each degree gives an ordi
 
 ## Statements
 
-- [Root axioms for monic polynomials](root-axioms-for-monic-polynomials.md) (`FirstOrder.Language.Theory.ACF`).
+- [Root axioms for monic polynomials (`FirstOrder.Language.Theory.ACF`)](root-axioms-for-monic-polynomials.md).

@@ -8,7 +8,7 @@ One can read a target-language structure in the source language by interpreting 
 
 ## Statements
 
-- [An arity-preserving translation of symbols](an-arity-preserving-translation-of-symbols.md) (`FirstOrder.Language.LHom`).
+- [An arity-preserving translation of symbols (`FirstOrder.Language.LHom`)](an-arity-preserving-translation-of-symbols.md).
 
 ## In Mathlib
 

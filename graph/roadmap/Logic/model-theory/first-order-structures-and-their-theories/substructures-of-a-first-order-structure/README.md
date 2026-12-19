@@ -8,4 +8,4 @@ In particular the subset must contain the interpretations of constants. There is
 
 ## Statements
 
-- [Closure under interpreted functions](closure-under-interpreted-functions.md) (`FirstOrder.Language.Substructure`).
+- [Closure under interpreted functions (`FirstOrder.Language.Substructure`)](closure-under-interpreted-functions.md).

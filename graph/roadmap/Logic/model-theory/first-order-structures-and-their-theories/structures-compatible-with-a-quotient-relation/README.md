@@ -8,4 +8,4 @@ The two conditions are different because a function returns an element, whereas 
 
 ## Statements
 
-- [Interpreting symbols modulo an equivalence](interpreting-symbols-modulo-an-equivalence.md) (`FirstOrder.Language.Prestructure`).
+- [Interpreting symbols modulo an equivalence (`FirstOrder.Language.Prestructure`)](interpreting-symbols-modulo-an-equivalence.md).

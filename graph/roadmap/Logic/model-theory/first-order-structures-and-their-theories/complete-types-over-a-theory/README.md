@@ -8,4 +8,4 @@ The added constants play the role of coordinates of a tuple. A sentence in the e
 
 ## Statements
 
-- [Maximal theories with named coordinates](maximal-theories-with-named-coordinates.md) (`FirstOrder.Language.Theory.CompleteType`).
+- [Maximal theories with named coordinates (`FirstOrder.Language.Theory.CompleteType`)](maximal-theories-with-named-coordinates.md).

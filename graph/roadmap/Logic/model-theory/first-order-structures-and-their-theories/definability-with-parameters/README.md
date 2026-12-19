@@ -8,4 +8,4 @@ The parameter names stay fixed as the variable assignment changes. This separate
 
 ## Statements
 
-- [A set presented by a formula with named parameters](a-set-presented-by-a-formula-with-named-paramete.md) (`Set.Definable`).
+- [A set presented by a formula with named parameters (`Set.Definable`)](a-set-presented-by-a-formula-with-named-paramete.md).
