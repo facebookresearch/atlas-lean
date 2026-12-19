@@ -18,7 +18,9 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 
 - [Complete efficient criteria for generic identifiability of linear structural equation models](generic-identifiability-of-linear-structural-equation-models.md)
 - [Linear-time d-separation (Bayes-ball reachability)](linear-time-d-separation.md)
-- [Exact Bayesian-network inference is NP-hard](exact-bayesian-network-inference-is-np-hard.md)
+- [Positive marginal decision problem for a Bayesian network](positive-marginal-decision-problem.md)
+- [Deciding positivity of a Bayesian-network marginal is NP-complete](positive-marginal-np-complete.md)
+- [NP-hardness of exact Bayesian-network probabilities](exact-probability-np-hard.md)
 - [Sequential exchangeability and the g-formula](sequential-exchangeability-and-the-g-formula.md)
 - [HMM filtering is POMDP belief update](hmm-filtering-is-pomdp-belief-update.md)
 - [Soundness of the ID algorithm](soundness-of-the-id-algorithm.md)
