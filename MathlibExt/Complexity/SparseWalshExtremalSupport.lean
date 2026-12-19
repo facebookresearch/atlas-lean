@@ -19,16 +19,17 @@ open Finset
 open scoped BigOperators
 
 /-- **The sparse fourth-moment bound is sharp exactly at support-product equality.**
-Let a nonzero real cube table have spectral support size $s$, input support size $u$, and
-mean squared value $E$. Its fourth moment is at most $sE^2$. Equality is equivalent both
-to $us=2^n$ and to the squared magnitude being $sE$ at every nonzero entry. No assumption
-on the shape of either support is needed.
+Let $n\ge 0$ and let $f$ be a nonzero real function on the Boolean cube $\{-1,1\}^n$, which has
+$2^n$ points. Let $u$ be the number of points $x$ with $f(x)\ne0$, and $s$ the number of sets $S$
+of coordinates whose Walsh coefficient $\hat f(S)$, the uniform average of $f\chi_S$ over the
+cube, is nonzero. Let $E$ and $Q$ be the uniform averages of $f^2$ and $f^4$ over the cube. Then
+$Q\le sE^2$. Moreover $Q=sE^2$ holds if and only if $us=2^n$, and also if and only if
+$f(x)^2=sE$ at every point $x$ with $f(x)\ne0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.34, p. 276, asks for the fourth-norm bound from Walsh
-sparsity; Exercise 3.15, pp. 86–87, asks about the uncertainty principle and its equality cases.
-The equivalence between fourth-moment saturation and support-product saturation is proved here,
-with no classification of the extremizing subspaces. -/
+May 2021 arXiv edition, Exercise 9.34, p. 276, for the bound $Q\le sE^2$. Exercise 3.15,
+pp. 86–87, is a separate problem on the uncertainty principle and its equality cases. Both
+equivalences above are derived here, not taken from either exercise. -/
 theorem sparse_walsh_extremal_support {n : ℕ} (f : BoolCube n → ℝ) (hf : f ≠ 0) :
     let c := boolFourierCoeff n f
     let A := (univ : Finset (BoolCube n)).filter fun x => f x ≠ 0
