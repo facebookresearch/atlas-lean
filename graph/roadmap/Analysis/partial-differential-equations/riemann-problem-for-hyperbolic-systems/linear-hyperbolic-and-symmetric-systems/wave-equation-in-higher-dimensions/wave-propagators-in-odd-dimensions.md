@@ -21,7 +21,7 @@ The power $D^0$ means the identity. At $t=0$ the sine propagator is zero and the
 ## Proof depends on
 
 - [Fourier transform of a Gaussian on a real inner product space](../../../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
-- [Fundamental solution of the heat equation](../../../heat-equation/heat-kernel.md)
+- [Fundamental solution of the heat equation](../../../parabolic-equations/heat-equation/heat-kernel.md)
 
 ## Expansion
 
