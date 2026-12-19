@@ -9,6 +9,7 @@
 - [Upper bound under a Riccati-type bound](le-sq-mul-of-mul-sub-mul-nonpos.md)
 - [Monotone ratio for the model sine](monotone-on-div-model-sin-sq-of-energy-i.md)
 - [Lower bound by the model sine](model-sin-sq-mul-le-of-energy-inequality.md)
+- [Interval diffusion coefficients from high-mode nodal grids](interval-diffusion-coefficients-from-high-mode-nodal-grids.md)
 - [Upper bound by the model sine](le-model-sin-sq-mul-of-mul-sub-mul-nonpo.md)
 - [Monotone ratio of integrals against the model sine](antitone-on-integral-div-integral-model.md)
 - [Whole-line eigenfunction nodes and Weyl zeros](whole-line-eigenfunction-nodes-and-weyl-zeros/README.md)
