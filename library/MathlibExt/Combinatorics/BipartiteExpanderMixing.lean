@@ -34,10 +34,22 @@ $\sigma_2$ is the norm of $W$ on functions of mean zero, using the root-mean-squ
 each side. At each left vertex, $Wf$ averages $f$ over the incident right endpoints, with
 multiplicity. An empty average is taken as zero.
 
-Source: S. De Winter, J. Schillewaert and J. Verstraete, *Large incidence-free sets in geometries*,
-[§3.2, Lemma 8 and its proof, p. 7](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v19i4p24/pdf#page=7),
-use the unnormalized adjacency eigenvalues for bipartite graphs; the dart-bijection formulation
-uses the normalized walk. -/
+Sources:
+- S. De Winter, J. Schillewaert and J. Verstraete, *Large incidence-free sets in geometries*,
+  [§3.2, Lemma 8 and its proof, p. 7](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v19i4p24/pdf#page=7),
+  use the unnormalized adjacency eigenvalues for bipartite graphs; the dart-bijection formulation
+  uses the normalized walk.
+- S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
+  [§2.4, pp. 454-455](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
+  define, for one $d$-regular graph, the largest absolute value $\lambda$ of an adjacency
+  eigenvalue other than $d$, and the normalized value $\lambda/d$. The bipartite singular-value
+  form above is this definition's convention.
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of 8 January
+  2007, §7.A.1,
+  [Definition 7.25, p. 135](https://theory.cs.princeton.edu/complexity/book.pdf#page=151),
+  define, for one regular graph, $\lambda(G)$ as the largest norm of the normalized adjacency
+  matrix applied to a unit vector orthogonal to the uniform distribution. The bipartite
+  singular-value form above is this definition's convention. -/
 @[expose] public noncomputable def sigma (B : L × I ≃ R × I) : ℝ :=
   sInf {c : ℝ | 0 ≤ c ∧ ∀ f : R → ℝ, (𝔼 y, f y) = 0 →
     (𝔼 x : L, (𝔼 i : I, f (B (x, i)).1) ^ 2) ≤ c ^ 2 * (𝔼 y, f y ^ 2)}
@@ -101,7 +113,15 @@ Sources:
   [§2.4, Lemma 2.5, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
   give the mixing bound for two subsets of one regular graph, using the absolute nontrivial
   adjacency eigenvalue. The dart-bijection form with a normalized singular value, equal side
-  sizes and the empty case is not stated in the cited lemma and is proved here. -/
+  sizes and the empty case is not stated in the cited lemma and is proved here.
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of 8 January
+  2007, [§7.B.2, Lemma 7.37, p. 141](https://theory.cs.princeton.edu/complexity/book.pdf#page=157),
+  give the bound $\left||E(S,T)|-d|S|\,|T|/n\right|\le\lambda d\sqrt{|S|\,|T|}$ for two subsets
+  $S,T$ of one $d$-regular $n$-vertex graph whose parameter $\lambda(G)$, the norm of the
+  normalized adjacency matrix on vectors orthogonal to the uniform distribution (§7.A.1,
+  Definition 7.25, p. 135), is at most $\lambda<1$ (Definition 7.31, p. 139). The
+  dart-bijection form for two vertex types, with equal side sizes and the empty case, is not
+  stated in the cited lemma and is proved here. -/
 public theorem expander_mixing {D : ℕ} (hD : 1 ≤ D) (B : L × Fin D ≃ R × Fin D) :
     card L = card R ∧ ∀ (U : Finset L) (T : Finset R),
       let e := Nat.card {p : L × Fin D // p.1 ∈ U ∧ (B p).1 ∈ T}
@@ -167,11 +187,18 @@ a bijection from darts on one copy of its vertices to darts on a second copy. Th
 nontrivial singular value of this bipartite double cover equals the absolute spectral expansion
 of the original graph.
 
-Source: S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
-[§2.4, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
-define the adjacency parameter as the largest absolute value among the eigenvalues after the
-first. The equality for the normalized dart double cover is not stated in the cited passage
-and is proved here. -/
+Sources:
+- S. Hoory, N. Linial and A. Wigderson, *Expander graphs and their applications*,
+  [§2.4, p. 454](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/HLW06/hlw06.pdf#page=16),
+  define the adjacency parameter as the largest absolute value among the eigenvalues after the
+  first. The equality for the normalized dart double cover is not stated in the cited passage
+  and is proved here.
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, web draft of 8 January
+  2007, §7.A.1,
+  [Definition 7.25, p. 135](https://theory.cs.princeton.edu/complexity/book.pdf#page=151),
+  define $\lambda(G)$ of a regular graph as the largest norm of its normalized adjacency matrix
+  applied to a unit vector orthogonal to the uniform distribution. The equality for the dart
+  double cover is not stated in the cited passage and is proved here. -/
 public theorem sigma_doubleCover (D : ℕ+) (G : RotationMap L (Fin D)) :
     sigma (Function.Involutive.toPerm G.rot G.rot_rot) = G.walkLambda := by
   simp only [sigma, RotationMap.walkLambda, RotationMap.IsWalkBound, RotationMap.normalizedWalk,

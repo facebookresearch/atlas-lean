@@ -2,7 +2,7 @@
 
 - [Balanced replacement product of rotation maps](balanced-replacement-product.md)
 - [The balanced replacement product of two expanders is an expander](balanced-replacement-product-spectral-bound.md)
-- [Bipartite expander mixing lemma for regular bipartite multigraphs](bipartite-expander-mixing-lemma.md)
+- [Bipartite expander mixing](bipartite-expander-mixing/README.md)
 - [The lazy graph: spectral expansion from the second eigenvalue and from edge expansion](lazy-graph-spectral-bounds.md)
 - [Regular multigraph of a family of permutations (Schreier-type graph)](permutation-multigraph.md)
 - [Powers of a regular multigraph: the spectral expansion is multiplicative](spectral-expansion-of-graph-powers.md)
