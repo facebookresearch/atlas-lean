@@ -748,9 +748,6 @@ private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) 
 /-- `a ≤ b` on binary payloads. -/
 private def leRaw (_c a b : List Bool) : Bool := !decide (decodeNat b < decodeNat a)
 
-/-- A positive binary natural, that is, a nonempty payload. -/
-private def posRaw (_c b : List Bool) : Bool := !b.isEmpty
-
 /-- A requirement row `row`, read on `delimit B ++ row`: entry by entry within the bounds `B`. -/
 private def rowOkRaw (B row : List Bool) : Bool := all2 leRaw [] row B
 
@@ -843,36 +840,10 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
-private theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp only [List.isEmpty_cons, Bool.not_false]
-    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
-
 private theorem not_decide_lt (a b : ℕ) : (!decide (b < a)) = decide (a ≤ b) := by
   by_cases h : a ≤ b
   · simp [h, Nat.not_lt.2 h]
   · simp [h, Nat.lt_of_not_le h]
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp [this]
-
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 private theorem ne_nil_of_decode_entry {p : List Bool} {e : Entry}
     (h : bitDecode (α := Entry) p = some e) : p ≠ [] := by
@@ -1140,11 +1111,6 @@ private theorem polyVerify : IsPolyTime verify := by
     Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
 
 /-! ### Passing certificates are short -/
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 private theorem length_encode_loads_le (Q : List (ℕ × ℕ)) (a : ℕ)
     (h : ∀ q ∈ Q, q.1.size ≤ a ∧ q.2.size ≤ a) :

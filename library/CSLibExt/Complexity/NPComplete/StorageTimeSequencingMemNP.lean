@@ -49,13 +49,14 @@ running total of edge products ends at most `K`.
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance, and
   a well-formed feasible instance passes `certificateOf i perm`, whose encoding has at most
   `100 (|x| + 1)³` bits on an encoding `x` of the instance (`length_certificateOf_le`).
-* `verify`: the check on bit strings, built from `Cslib.Complexity.PolynomialEncoding.FrameLoop`,
-  the multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on canonical
-  arc codes (adapted from the arc-canonicalization scans of
-  `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
-  `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`), the frame-normalization scan
-  adapted from `CSLibExt.Complexity.NPComplete.ThreePartitionMemNP`, the binary-addition check
-  adapted from `CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP` and
+* `verify`: the check on bit strings, built from `Cslib.Complexity.PolynomialEncoding.FrameLoop`
+  (including the shared frame projections, positivity and empty-payload lemmas, and frame
+  normalizer `normFrames`), the multiplicity check
+  `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on canonical arc codes (adapted from
+  the arc-canonicalization scans of `CSLibExt.Complexity.NPComplete.BanksWinnerMemNP` and
+  `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, using
+  `Cslib.Complexity.PolynomialEncoding.FrameMap.closeBit`), the binary-addition check adapted from
+  `CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP` and
   `CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP`, the list-encoding size
   helpers adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP` and
   `CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, and the SUBSET-SUM verifier
@@ -650,9 +651,6 @@ private theorem check_complete {i : StorageTimeSequencingInstance} (hw : WellFor
 
 /-! ### Canonical arc codes and raw bit-string transforms -/
 
--- The trailing bit that makes a binary natural canonical: the decoder reads a missing top bit as 1.
-private def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
-
 -- Finite-state scan that turns a raw triple `(t₁, t₂, w)` (`delimit p₁ ++ (delimit p₂ ++ p₃)`)
 -- into `delimit (normalizeNat p₁) ++ normalizeNat p₂`, dropping the weight `p₃`. State `(0, d, l)`
 -- reads `delimit p₁`, `(1, d, l)` reads `delimit p₂`, and `(2, _, _)` skips `p₃`.
@@ -690,13 +688,6 @@ private theorem scan_arc_fst (p r : List Bool) (l : Option Bool) :
   | cons b p ih =>
     simp only [delimit, List.cons_append, scan, arcStep, List.nil_append, ih, List.getLast?_cons,
       Option.some_or, Option.or_some]
-
-private theorem append_closeBit (p : List Bool) :
-    p ++ closeBit p.getLast? = bitEncode (decodeNat p) := by
-  rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, closeBit,
-    Cslib.Complexity.FramedCNF.normalizeNat]
-  split_ifs <;> simp
 
 private theorem scan_arc_triple {r : List Bool} {e : ℕ × ℕ × ℕ} (h : bitDecode r = some e) :
     scan arcStep (fun _ => []) (0, false, none) r = bitEncode (e.1, e.2.1) := by
@@ -744,26 +735,6 @@ private theorem countCheck_arcCodes {r : List Bool} {E : List (ℕ × ℕ × ℕ
     have := hc s
     omega
 
--- Delimit each frame's payload after normalizing it as a binary natural.
-private def normFrames : List Bool → List Bool :=
-  blocks [] (fun b => [true, b]) (fun o => if o = some false then [true, true, false] else [false])
-
-private theorem normFrames_frames (bs : List (List Bool)) :
-    normFrames (bs.map delimit).flatten =
-      (bs.map fun p => delimit (Cslib.Complexity.FramedCNF.normalizeNat p)).flatten := by
-  have hdel (c : List Bool) : delimit c = c.flatMap (fun b => [true, b]) ++ [false] := by
-    simpa [delimit] using delimit_append c []
-  induction bs with
-  | nil => simp [normFrames]
-  | cons p bs ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    rw [normFrames, blocks_frame, ← normFrames, ih, List.nil_append,
-      Cslib.Complexity.FramedCNF.normalizeNat]
-    congr 1
-    split
-    · simp [hdel, List.flatMap_append]
-    · simp [hdel]
-
 -- Wrap each bit of a bit string as a one-bit frame, so `all2` can compare a bit length with a
 -- frame count.
 private def frameEachBit : List Bool → List Bool :=
@@ -802,16 +773,8 @@ private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) 
 
 /-! ### The check on raw bit strings -/
 
--- The four fields of a raw 4-tuple (`SchedEntry` or `EdgeEntry`).
-private def fld₀ (q : List Bool) : List Bool := firstFrame q
-
-private def fld₁ (q : List Bool) : List Bool := firstFrame (afterFrame q)
-
-private def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
-
+-- Fourth (trailing) field of a raw 4-tuple (`SchedEntry` or `EdgeEntry`).
 private def fld₃ (q : List Bool) : List Bool := afterFrame (afterFrame (afterFrame q))
-
-private def posRaw (_c b : List Bool) : Bool := !b.isEmpty
 
 private def schedChainStepRaw (_c p q : List Bool) : Bool :=
   if p.isEmpty then q.isEmpty || ((fld₀ q).isEmpty && (fld₂ q).isEmpty)
@@ -876,31 +839,6 @@ private def verify (q : List Bool × List Bool) : Bool :=
     (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
 /-! ### The raw check reads the decoded instance -/
-
-private theorem notEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp only [List.isEmpty_cons, Bool.not_false]
-    exact (decide_eq_true (Nat.pos_of_ne_zero this)).symm
-
-private theorem isEmpty_eq (p : List Bool) : p.isEmpty = decide (decodeNat p = 0) := by
-  have h := decodeNat_eq_zero_iff p
-  cases p with
-  | nil => simp [h.2 rfl]
-  | cons b p =>
-    have : decodeNat (b :: p) ≠ 0 := fun h0 => by simpa using h.1 h0
-    simp [this]
-
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, blocks_decode_sound hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 private theorem ne_nil_of_decode_prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {p : List Bool} {x : α × β} (h : bitDecode p = some x) : p ≠ [] := by
@@ -1162,13 +1100,6 @@ private theorem verify_of_decode {x w : List Bool} {i : StorageTimeSequencingIns
 
 /-! ### The verifier is polynomial-time -/
 
-private theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
-
-private theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
-
-private theorem polyFld₂ : IsPolyTime fld₂ :=
-  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
-
 private theorem polyFld₃ : IsPolyTime fld₃ :=
   (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
 
@@ -1205,7 +1136,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       doubleStepRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
     polyIteB (hq.comp hE) htrue (polyAddEq hp hp hq)
   have hNorm := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hNF : IsPolyTime normFrames := polyBlocks _ _ _
+  have hNF := polyNormFrames
   have hFEB : IsPolyTime frameEachBit := polyScan _ _ _
   -- Edge entry: input `s` is `delimit c ++ (delimit e ++ ec)`.
   have hLw := hF.comp hF
@@ -1298,11 +1229,6 @@ private theorem polyVerify : IsPolyTime verify := by
     verify]
 
 /-! ### The certificate is short -/
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (B : ℕ) :
     ∀ as : List α, (∀ a ∈ as, (bitEncode a).length ≤ B) →
