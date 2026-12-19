@@ -12,7 +12,19 @@ Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarch
 - [RTT relation and commuting quantum transfer matrices](rtt-relation-and-commuting-transfer-matrices.md)
 - [Coordinate Bethe ansatz for the XXX Heisenberg spin chain](coordinate-bethe-ansatz-for-xxx-heisenberg-chain.md)
 - [Algebraic Bethe ansatz and Baxter's T–Q relation](algebraic-bethe-ansatz-and-baxter-tq-relation.md)
-- [Yang–Yang thermodynamic Bethe ansatz for the Lieb–Liniger Bose gas](thermodynamic-bethe-ansatz-and-yang-yang-equation.md)
+
+## Repulsive Bose gas on a ring
+
+- [Periodic Bethe waves for the repulsive Bose gas](lieb-liniger-waves/README.md)
+- [Strict convexity of the Yang–Yang action](yang-yang-action/README.md)
+- [Unique rapidities for admissible Lieb–Liniger labels](unique-repulsive-bethe-roots.md)
+- [Bethe labels of the repulsive ground state](ground-state-bethe-labels.md)
+- [Normalization of the Lieb equation](lieb-integral-equation/README.md)
+- [Thermodynamic distribution of ground-state rapidities](thermodynamic-rapidity-density.md)
+- [Ground-state energy per length of the repulsive Bose gas](ground-energy-per-unit-length.md)
+- [Monotone solution of the Yang–Yang equation](yang-yang-iteration/README.md)
+- [Minimum of the Yang–Yang free energy](yang-yang-free-energy/README.md)
+- [Yang–Yang pressure of the repulsive Bose gas](pressure-of-the-repulsive-bose-gas.md)
 
 ## Related half-line Schrödinger asymptotics
 
