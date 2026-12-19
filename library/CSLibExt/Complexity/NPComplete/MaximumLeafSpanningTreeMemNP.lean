@@ -8,14 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -90,7 +90,7 @@ private def leafOk (T : List (ℕ × ℕ)) (v : ℕ) : Bool :=
     T.all fun e => T.all fun f => !touches v e || !touches v f || decide (e = f)
 
 /-- The list `l` is nonempty, and its keys followed by the key of `s` increase strictly. -/
-private def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
+def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
   decide (l.length = (l.tail ++ [s]).length) &&
     (l.zip (l.tail ++ [s])).all fun p => decide (key p.1 < key p.2)
 
@@ -106,7 +106,7 @@ private def check (i : MaximumLeafSpanningTreeInstance) (c : Certificate) : Bool
 
 /-- A list ascends towards `s` exactly when it is nonempty, its keys increase strictly, and they
 stay below the key of `s`. -/
-private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
+theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
     ascending key l s = true ↔
       l ≠ [] ∧ (l.map key).Pairwise (· < ·) ∧ ∀ a ∈ l, key a < key s := by
   cases l with
@@ -123,7 +123,7 @@ private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : 
       reduceCtorEq, not_false_eq_true]
 
 /-- `n` strictly increasing numbers below `n` include every number below `n`. -/
-private theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
+theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
     (hb : ∀ a ∈ l, a < n) (hl : l.length = n) {v : ℕ} (hv : v < n) : v ∈ l := by
   have hperm := (List.subperm_of_subset (hp.imp ne_of_lt) fun a ha =>
     List.mem_range.2 (hb a ha)).perm_of_length_le (by simp [hl])
@@ -417,7 +417,7 @@ private theorem check_complete {x : List Bool} {n K : ℕ} {es : List (ℕ × �
 /-! ### The check on raw bit strings -/
 
 /-- The GRAPH COLORING instance `(n, E, n)` read off raw `n` and `E`. -/
-private def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
+def gcInst (N E : List Bool) : List Bool := delimit N ++ delimit E ++ N
 
 /-- Equal pairs, read on `delimit e ++ f`. -/
 private def pairEqRaw (e f : List Bool) : Bool :=
@@ -461,7 +461,7 @@ private def leafOkRaw (T v : List Bool) : Bool :=
   anyF touchesRaw v T && allF leafRowRaw (delimit v ++ T) T
 
 /-- The vertices of two records increase, read on `delimit c ++ delimit ρ ++ σ`. -/
-private def keyLtRaw (_c ρ σ : List Bool) : Bool :=
+def keyLtRaw (_c ρ σ : List Bool) : Bool :=
   decide (decodeNat (firstFrame ρ) < decodeNat (firstFrame σ))
 
 /-- Two numbers increase, read on `delimit c ++ delimit a ++ b`. -/
@@ -502,7 +502,8 @@ private theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
     Option.bind_some, GraphColoring.Verification.Top.decode_nat, hE, Option.map_some]
 
-private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
+/-- On decoded fields, checking a coloring of `gcInst N E` checks the edges with `n` colors. -/
+theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
     (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode E = some es)
     (hC : bitDecode C = some cs) :
     GraphColoring.Verification.gcCheck (gcInst N E) C =
@@ -511,7 +512,7 @@ private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × �
 
 /-- If `x` decodes to the list `as` and `s` decodes to `b`, then `x` with its first frame dropped,
 followed by the frame of `s`, decodes to `as.tail ++ [b]`. -/
-private theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
+theorem decode_shift {α : Type} [BitstringEncoding α] {x s : List Bool} {as : List α}
     {b : α} (hx : bitDecode (α := List α) x = some as) (hs : bitDecode (α := α) s = some b) :
     bitDecode (α := List α) (afterFrame x ++ delimit s) = some (as.tail ++ [b]) := by
   obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hx
