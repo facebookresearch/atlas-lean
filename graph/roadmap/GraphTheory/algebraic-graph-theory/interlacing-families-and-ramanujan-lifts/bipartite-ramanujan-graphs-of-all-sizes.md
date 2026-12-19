@@ -18,7 +18,8 @@ with $d$ copies of $p$, where $\mathbin{+\!\!+}_{n-1}$ is the asymmetric additiv
 
 ## Proof depends on
 
-- [Finite free convolution preserves real-rootedness and obeys a root bound](finite-free-convolution-preserves-real-rootedness.md)
+- [Walsh real-rootedness (monic form)](finite-free-additive-convolution-2.md)
+- [Largest transformed root of finite free additive convolution](max-real-root-finite-free-root-transform.md)
 - [Common upper interlacing bounds some member's largest root by a weighted sum's](../../../Algebra/zeros-of-polynomials/interlacing-families-of-polynomials/exists-max-real-root-le-weighted-sum-of.md)
 
 ## Sources
