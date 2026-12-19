@@ -114,14 +114,23 @@ Source: introduced here for analytic continuation from a convergence disc. -/
 def seriesValue (f : PowerSeries ℚ) (z : ℂ) : ℂ :=
   ∑' n : ℕ, ((PowerSeries.coeff n f : ℚ) : ℂ) * z ^ n
 
-/-- **Holomorphic extension from a disc.** For a rational series $f$, radius $r\in\mathbb R$
-and point $w\in\mathbb C$, there exist $\varepsilon>0$ and a function holomorphic on
-$B(w,\varepsilon)$ agreeing with the complex sum of $f$ wherever $|z|<r$ in that ball.
+/-- **Disc of absolute convergence.** The radius $r$ is positive, and for each $z\in\mathbb C$
+with $|z|<r$, the series of absolute values $\sum_{n\ge0}|a_n z^n|$ converges, where $a_n$
+is the coefficient of $x^n$ in $f$.
+
+Source: introduced here for analytic extension of a counting series. -/
+def ConvergesOnDisc (f : PowerSeries ℚ) (r : ℝ) : Prop :=
+  0 < r ∧ ∀ z : ℂ, ‖z‖ < r → Summable (fun n : ℕ => ‖((PowerSeries.coeff n f : ℚ) : ℂ) * z ^ n‖)
+
+/-- **Holomorphic extension across a boundary point.** The radius $r$ is positive, $f$ converges
+absolutely throughout $|z|<r$, and $|w|=r$. For some $\varepsilon>0$ there is a holomorphic
+function on $B(w,\varepsilon)$ equal to the sum of $f$ on its intersection with $|z|<r$.
 
 Source: introduced here for boundary singularities. -/
 def ExtendsAcross (f : PowerSeries ℚ) (r : ℝ) (w : ℂ) : Prop :=
-  ∃ (ε : ℝ) (g : ℂ → ℂ), 0 < ε ∧ DifferentiableOn ℂ g (Metric.ball w ε) ∧
-    ∀ z ∈ Metric.ball w ε, ‖z‖ < r → g z = seriesValue f z
+  ConvergesOnDisc f r ∧ ‖w‖ = r ∧
+    ∃ (ε : ℝ) (g : ℂ → ℂ), 0 < ε ∧ DifferentiableOn ℂ g (Metric.ball w ε) ∧
+      ∀ z ∈ Metric.ball w ε, ‖z‖ < r → g z = seriesValue f z
 
 /-- **Unique positive dominant singularity.** The radius $r$ is positive, the series $f$
 converges absolutely at each complex $z$ with $|z|<r$, and at each $w$ with $|w|=r$ its sum
@@ -130,9 +139,7 @@ extends holomorphically across $w$ if and only if $w\ne r$.
 Source: introduced here for the singularities in [C. M. Reidys and R. R. Wang,
 *Shapes of RNA pseudoknot structures* (§2; §3, proofs of Theorems 3.1–3.2)][reidys2009shapes]. -/
 def UniqueDominant (f : PowerSeries ℚ) (r : ℝ) : Prop :=
-  0 < r ∧ (∀ z : ℂ, ‖z‖ < r →
-    Summable (fun n : ℕ => ‖((PowerSeries.coeff n f : ℚ) : ℂ) * z ^ n‖)) ∧
-    ∀ w : ℂ, ‖w‖ = r → (ExtendsAcross f r w ↔ w ≠ (r : ℂ))
+  ConvergesOnDisc f r ∧ ∀ w : ℂ, ‖w‖ = r → (ExtendsAcross f r w ↔ w ≠ (r : ℂ))
 
 /-- **Matching scale.** Put $\rho_k=1/(2k-2)$. For $k\ge2$ the matching series indexed by
 pairs uses the squared scale $\rho_k^2$.

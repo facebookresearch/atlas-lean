@@ -22,6 +22,17 @@ realized at fixed length instead uses one power per vertex of the original struc
 an image, not its preimages. The formal identities do not require the upper bounds on the
 parameters used for the shape asymptotics. The declarations below are targets, not proofs.
 
+## A separate derivation in the Catalan case
+
+For $k=2$, the matching series is the Catalan series $C(y)=(1-\sqrt{1-4y})/(2y)$.
+Write $t=x^{2\sigma}$ and $d=1+2t-tx$. Substituting in the formula for fixed length gives
+$(1-x)L(x)=(1+t)C(t(1+t)/d^2)/d=(d-\sqrt{d^2-4t(1+t)})/(2t)$, with the square root
+chosen to equal one at the origin. This explains why a zero of $d$ need not be a singularity
+of $L$. For $2\le\sigma\le10$ there are such complex zeros inside $|x|<\zeta$. At those points
+$t\ne0$ since $d(0)=1$. Also $t=-1$ would give $d=x-1$, so $d=0$ would imply $x=1$ and
+$t=1$, a contradiction. The radicand therefore does not vanish at these zeros: they are removable
+in the full generating function, even though the prefactor and substitution have poles.
+
 ## References
 
 * [C. M. Reidys and R. R. Wang, *Shapes of RNA pseudoknot structures*
@@ -123,12 +134,8 @@ In that same range and for $1\le\sigma\le10$, the least positive solution $\zeta
 $h(t,x)=\rho_k^2$ with $d(t,x)\ne0$ is the unique dominant singularity of $L$, and
 $[x^n]L(x)\sim c_{k,\sigma} n^{-\alpha_k}\zeta^{-n}$ with $c_{k,\sigma}>0$.
 
-Uniqueness concerns the **whole series**, not the factors of the displayed composition. For
-$k=2$ and $2\le\sigma\le10$, complex zeros of $d=d(t,x)$ inside $|x|<\zeta$ are removable:
-with $C$ the Catalan series, $(1+t)C(t(1+t)/d^2)/d=(d-\sqrt{d^2-4t(1+t)})/(2t)$, taking
-the square-root branch equal to one at the origin. At such zeros neither $t$ nor the radicand
-vanishes. The boxed theorems give the identities and ratio asymptotics; their proofs identify
-the unique dominant singularities.
+The singularities here are those of the full generating functions. The stated identities
+and ratio asymptotics are in the theorems; uniqueness on the convergence circles is in the proofs.
 
 Source: [C. M. Reidys and R. R. Wang, *Shapes of RNA pseudoknot structures*
 (§3, Theorems 3.1–3.2 and their proofs, part (b) for uniqueness)][reidys2009shapes]. -/

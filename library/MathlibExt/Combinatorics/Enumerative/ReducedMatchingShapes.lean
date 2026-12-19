@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Card
+public import MathlibExt.Combinatorics.RandomChordCrossings
 
 /-!
 # Reduced shapes of ordered matchings
@@ -69,6 +70,15 @@ Source: [C. M. Reidys and R. R. Wang, *Shapes of RNA pseudoknot structures*
 (§1, crossing arcs)][reidys2009shapes]. -/
 abbrev Cross (p q : Arc) : Prop :=
   (p.1 < q.1 ∧ q.1 < p.2 ∧ p.2 < q.2) ∨ (q.1 < p.1 ∧ p.1 < q.2 ∧ q.2 < p.2)
+
+open MathlibExt.Combinatorics.RandomChordCrossings in
+/-- **Crossing of chord endpoint pairs.** For two chords with increasing natural-number endpoints
+$(i,j)$ and $(p,q)$, the endpoint pairs cross exactly when the chords interleave, that is,
+$i<p<j<q$ or $p<i<q<j$.
+
+Source: derived here. -/
+theorem cross_iff_interleaved (u v : Chord ℕ) :
+    Cross (u.left, u.right) (v.left, v.right) ↔ Interleaved u v := Iff.rfl
 
 /-- **Avoidance of a crossing of size $k$.** No subset of $A$ of cardinality $k$ has every two
 distinct members crossing. For oriented arcs, sorting such a subset by left endpoint gives

@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Combinatorics.Enumerative.ReducedMatchingSeries
 import MathlibExt.Combinatorics.Enumerative.ReducedMatchingShapes
+import Mathlib.Analysis.Calculus.FDeriv.Const
 import Mathlib.Tactic.NormNum
 
 /-! # Finite examples for reduced matching shapes -/
@@ -85,5 +86,25 @@ example (σ : ℕ) (hσ : 1 ≤ σ) :
 
 example : exponent 2 = 3 / 2 ∧ rho 2 ^ 2 = 1 / 4 ∧ mu 2 = 1 / 3 := by
   norm_num [rho, mu, exponent]
+
+-- The crossing relation on raw pairs agrees with that of the oriented chord model.
+open MathlibExt.Combinatorics.RandomChordCrossings in
+example (u v : Chord ℕ) (h : Cross (u.left, u.right) (v.left, v.right)) :
+    Cross (v.left, v.right) (u.left, u.right) :=
+  (cross_iff_interleaved v u).2 (interleaved_symm ((cross_iff_interleaved u v).1 h))
+
+-- A zero value assigned to a divergent sum cannot certify extension from a disc.
+example (f : PowerSeries ℚ) {r : ℝ} {z w : ℂ} (hz : ‖z‖ < r)
+    (h : ¬ Summable (fun n : ℕ => ‖((PowerSeries.coeff n f : ℚ) : ℂ) * z ^ n‖)) :
+    ¬ ExtendsAcross f r w := fun he => h (he.1.2 z hz)
+
+example (f : PowerSeries ℚ) (w : ℂ) : ¬ ExtendsAcross f 0 w := fun he => lt_irrefl _ he.1.1
+
+example : ExtendsAcross 0 1 1 := by
+  refine ⟨⟨zero_lt_one, fun z _ => ?_⟩, norm_one, 1, fun _ => 0, zero_lt_one,
+    differentiableOn_const 0, ?_⟩
+  · simp
+  · intro z _ _
+    simp [seriesValue]
 
 end ReducedMatchingShape
