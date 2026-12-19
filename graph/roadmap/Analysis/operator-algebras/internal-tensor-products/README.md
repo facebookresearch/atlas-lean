@@ -1,0 +1,26 @@
+# Internal tensor products and base change of Hilbert C⋆-modules
+
+Balanced algebraic tensors, their Gram forms, radicals and completions, induced operators and functoriality, and base change to modules of continuous sections C(X,E). Basic Hilbert-module theory is in its own subfield.
+
+- [Algebraic and balanced tensor products with their Gram forms](algebraic/README.md)
+- [Norm bounds for pure tensors in internal tensor products](bounds/README.md)
+- [Base change of compact module operators along coefficient maps](canonical-base-change/README.md)
+- [Completions of pre-Hilbert modules, internal tensor products and L² spaces](completion/README.md)
+- [Constant extension of module operators to continuous sections](constant-operators/README.md)
+- [Hilbert modules of continuous sections and their gradings](continuous-map/README.md)
+- [Creation operators on internal tensor products](creation/README.md)
+- [Evaluation fibres of Hilbert modules over continuous functions](evaluation-fiber/README.md)
+- [Functoriality of completed internal tensor products](functoriality/README.md)
+- [Graded Left](graded-left-hom.md)
+- [Internal Tensor Product](is-model.md)
+- [First-factor operators on internal tensor products through their universal property](left/README.md)
+- [Maps induced by first-factor operators on balanced tensors](map-left/README.md)
+- [Mixed Gram](matrix-star-mul-mixed-inner.md)
+- [Null vectors of the tensor Gram form](null-space/README.md)
+- [Adjointable operators on modules of continuous sections](operators/README.md)
+- [Pointwise representations on modules of continuous sections](pointwise-representation/README.md)
+- [Positivity of the tensor Gram form](positivity/README.md)
+- [The pre-Hilbert module of tensors modulo the radical](pre-hilbert/README.md)
+- [The radical of the tensor Gram form](radical/README.md)
+- [Transport of completed tensor products along equivalences](semilinear/README.md)
+- [Constant-coefficient extension as an internal tensor product](tensor-model/README.md)

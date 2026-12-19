@@ -19,7 +19,7 @@ over $A_{\mathfrak q \cap A}$.
 
 Statement prerequisites:
 
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for flatness
 
 Proof prerequisites:
 
