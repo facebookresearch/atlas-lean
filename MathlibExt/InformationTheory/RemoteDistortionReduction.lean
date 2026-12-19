@@ -17,23 +17,23 @@ namespace InformationTheory
 
 open Finset
 
-/-- **Remote block distortion reduces exactly to posterior single-letter distortion.**
-For a finite coordinate set, let an observation word $y$ have any finite-alphabet
-law $v$. Given $y$, suppose hidden letters are independent, with $i$th law $K(y_i,\cdot)$
-on a finite alphabet. A code encodes the whole observation word into a message, then decodes
-that message to a reconstruction word; the message and reconstruction types are arbitrary.
-For any real letter loss $d$, its expected total
-hidden-letter distortion equals its expected total observation distortion when the new
-letter loss is $\tilde d(y,z)=\sum_x K(y,x)d(x,z)$. The equality is per code, so neither
-its message set nor its attainable expected distortion changes. It does not require all
-observation words to have positive mass. Algebraically, signed weights are allowed and only
-the normalization of the rows of $K$ is needed.
+/-- **Remote block distortion reduces exactly to posterior single-letter distortion, for
+product posteriors.**
+Let $I$ be a finite coordinate set, $X$ and $Y$ finite alphabets, and $K : Y \to X \to \mathbb{R}$
+a kernel whose rows sum to $1$, $\sum_x K(y,x) = 1$ for every $y$. Give each observation word
+$y \in Y^I$ a real weight $v(y)$, and give the pair of a hidden word $x \in X^I$ and $y$ the
+joint weight $v(y)\prod_i K(y_i,x_i)$: given $y$, the hidden word has the product of the
+coordinate laws $K(y_i,\cdot)$, not an arbitrary law with these coordinate marginals. A code
+encodes the whole observation word into a message of an arbitrary type $M$ and decodes the
+message to a reconstruction word in $Z^I$, for an arbitrary type $Z$. For any real letter loss
+$d : X \to Z \to \mathbb{R}$, the joint-weighted sum of the total hidden-letter loss
+$\sum_i d(x_i, z_i)$ of the reconstruction $z$ of $y$ equals the $v$-weighted sum of
+$\sum_i \tilde d(y_i, z_i)$, where $\tilde d(y,z) = \sum_x K(y,x)\,d(x,z)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part V, Exercise V.17, remote-source formula and posterior distortion, p.
-548. The exercise asks for remote source coding with a posterior-averaged distortion. The exact
-cost identity for every finite code with coordinate-local conditional posteriors, without an iid
-assumption on the observed word, is proved here.
+548. This is the finite-block cost identity behind the exercise's posterior-loss hint, proved
+here for product posteriors; it is not the rate-distortion formula of the exercise.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem remote_distortion_reduction {I X Y Z M : Type*} [Fintype I] [DecidableEq I]
     [Fintype X] [Fintype Y] (K : Y → X → ℝ) (v : (I → Y) → ℝ) (kn : ∀ y, ∑ x, K y x = 1)
