@@ -11,5 +11,6 @@ $$a_\lambda\, x\, b_\lambda = \ell_\lambda(x)\, c_\lambda \qquad \text{for every
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.13, Lemma 5.13.1, p. 114, proved on pp. 114–115.
-- The same lemma is Lemma 4.40, p. 59, of the earlier lecture-notes version, arXiv:0901.0827v5.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.13, Lemma 5.13.1, p. 114, and pp. 114–115.
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Lemma 4.40, p. 59.
+- J. Alcock-Zeilinger and H. Weigert, [*Simplification Rules for Birdtrack Operators*](https://arxiv.org/pdf/1610.08801v2), Lemma 1, (44)–(47), p. 12 (proportionality in the group algebra and dependence on the identity coefficient); Corollary 2, (48), p. 13 (the sandwich in the permutation-operator realization).

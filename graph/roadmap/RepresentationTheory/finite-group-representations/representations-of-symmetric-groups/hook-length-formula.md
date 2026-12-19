@@ -18,5 +18,6 @@ the product running over all squares of $Y_\lambda$.
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.17, the definition of hooks (pp. 121–122) and Theorem 5.17.1, p. 122.
-- The same theorem is Theorem 4.53, p. 64, of the earlier lecture-notes version, arXiv:0901.0827v5.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.17, pp. 121–122 and Theorem 5.17.1, p. 122.
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Theorem 4.53, p. 64.
+- Y. Zhao, [*Young Tableaux and the Representations of the Symmetric Group*](https://yufeizhao.com/research/youngtab-hcmr.pdf), Harvard College Mathematics Review 2.2, §4.4, Definition 24 and Theorem 25, p. 40 (hooks and the dimension of a Specht module).

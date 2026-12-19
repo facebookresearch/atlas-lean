@@ -18,5 +18,7 @@ Let $n$ be a positive integer. For every [partition](young-diagrams-and-tableaux
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.12, Theorem 5.12.2, p. 113, proved in §5.13, pp. 114–116.
-- The same theorem is Theorem 4.36, p. 58, of the earlier lecture-notes version, arXiv:0901.0827v5, proved in §4.13, pp. 59–60.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.12, Theorem 5.12.2, p. 113; §5.13, pp. 114–116.
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Theorem 4.36, p. 58; §4.13, pp. 59–60.
+- Y. Zhao, [*Young Tableaux and the Representations of the Symmetric Group*](https://yufeizhao.com/research/youngtab-hcmr.pdf), Harvard College Mathematics Review 2.2, §4.4, Definition 16 and Theorem 20, p. 39 (classification over $\mathbb C$ in the polytabloid model).
+- H. Barcelo and A. Ram, [*Combinatorial Representation Theory*](https://soimeme.org/~arunram/Preprints/CRTPartISection2.html), Part I, §2, I(a) and C(i) (the classification and the left-ideal model, with unaveraged sums and left multiplication).

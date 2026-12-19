@@ -28,5 +28,7 @@ the sum running over the partitions $\mu$ of $n$ with $\mu \ge \lambda$, where $
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; read in the authors' copy, https://math.mit.edu/~etingof/reprbook.pdf (PDF of 3 June 2024), whose numbering and printed page numbers are used: §5.14, Proposition 5.14.1 and Definition 5.14.2, p. 116; the lexicographic order is defined in §5.13, p. 115.
-- The same results are Proposition 4.44 and Definition 4.45, p. 60, of the earlier lecture-notes version, arXiv:0901.0827v5.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, with historical interludes by S. Gerovitch, *Introduction to Representation Theory*, Student Mathematical Library 59, American Mathematical Society, 2011; authors’ PDF (reprbook.pdf), §5.14, Proposition 5.14.1 and Definition 5.14.2, p. 116; §5.13, p. 115.
+- P. Etingof et al., *Introduction to Representation Theory*, arXiv:0901.0827v5, Proposition 4.44 and Definition 4.45, p. 60.
+- Y. Zhao, [*Young Tableaux and the Representations of the Symmetric Group*](https://yufeizhao.com/research/youngtab-hcmr.pdf), Harvard College Mathematics Review 2.2, §4.6, Proposition 29, p. 43, and Proposition 32 and Theorem 33, p. 44 (the decomposition and its multiplicities, using dominance order).
+- M. Wildon, [*A Combinatorial Introduction to the Representation Theory of $S_n$*](https://www.ma.rhul.ac.uk/~uvah099/Maths/SymComb.pdf), January 2001, §2, after Theorem 4, p. 5 (the Hom-space obstruction in dominance order and the single diagonal summand); §5, Corollary 17, p. 18 (Young’s rule).
