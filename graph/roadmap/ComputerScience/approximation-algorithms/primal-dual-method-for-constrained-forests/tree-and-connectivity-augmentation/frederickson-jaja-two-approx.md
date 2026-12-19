@@ -10,7 +10,7 @@ Every link of an optimal solution yields two up-links covering exactly the same 
 
 - [Weighted tree augmentation problem (WTAP)](weighted-tree-augmentation.md)
 - [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
-- [Integrality gaps of linear programming relaxations](../../lp-based-approximation/integrality-gaps-of-linear-programming.md)
+- [Integrality gaps of linear programming relaxations](../../lp-based-approximation/integrality-gap-of-an-lp-relaxation.md)
 
 ## Proof depends on
 

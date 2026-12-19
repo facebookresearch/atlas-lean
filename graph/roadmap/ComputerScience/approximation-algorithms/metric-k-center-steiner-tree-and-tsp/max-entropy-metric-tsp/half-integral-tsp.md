@@ -10,7 +10,7 @@ Assume, splitting a vertex if necessary, that there is an edge $e^+$ with $x_{e^
 
 - [Subtour elimination LP of a metric TSP instance](subtour-elimination-lp.md)
 - [Approximation algorithms and approximation ratios](../../approximation-algorithms-and-approximation-ratios.md)
-- [Integrality gaps of linear programming relaxations](../../lp-based-approximation/integrality-gaps-of-linear-programming.md)
+- [Integrality gaps of linear programming relaxations](../../lp-based-approximation/integrality-gap-of-an-lp-relaxation.md)
 
 ## Proof depends on
 
