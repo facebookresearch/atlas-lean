@@ -62,14 +62,20 @@ private theorem erasure_out_some (p : PMF A) (ε : ℝ≥0∞) (hε : ε ≤ 1) 
   · simp
 
 /-- **Information variance of an erasure channel.**
-Let the input have finite
-law $p$, the erasure probability be $e$, and $r=1-e$. Write $L(x)=-\log p(x)$
-on the support, $H=\mathbb E[L(X)]$, and $i$ for the natural-log information
-density. Given an input of positive probability, its row mean is $rL(x)$
-and its row variance is $erL(x)^2$. The joint mean is $rH$. The mean row
-variance is $er\,\mathbb E[L(X)^2]$, while the joint variance exceeds the
-mean row variance by $r^2\mathbb E[(L(X)-H)^2]$. The likelihood ratio at
-impossible pairs is used only inside zero-weight terms.
+Let the input have law $p$ on a finite alphabet, let the erasure probability be $e$
+with $0\le e\le1$, and let $r=1-e$: the channel $W$ replaces each input symbol by
+the erasure symbol with probability $e$ and otherwise outputs it unchanged. Let $Q$
+be the output marginal (the law of the channel output when the input has law $p$),
+and let $i(x,y)=\log(W(y\mid x)/Q(y))$ be the natural-log information density, with the
+conventions $t/0=0$ and $\log0=0$ at impossible pairs. Let $L(x)=-\log p(x)$ when
+$p(x)>0$ and $L(x)=0$ otherwise, and let $H=\sum_x p(x)L(x)$. For every input $x$,
+the row mean $m(x)=\sum_y W(y\mid x)\,i(x,y)$ equals $rL(x)$, and the row variance
+$\sum_y W(y\mid x)(i(x,y)-m(x))^2$ equals $erL(x)^2$; only for $p(x)>0$ are these
+the conditional mean and variance given that input. The joint mean
+$I=\sum_x p(x)m(x)$ equals $rH$. The average row variance equals
+$er\sum_x p(x)L(x)^2$, and the joint variance
+$\sum_x p(x)\sum_y W(y\mid x)(i(x,y)-I)^2$ differs from it by the nonnegative
+correction $r^2\sum_x p(x)(L(x)-H)^2$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
@@ -91,7 +97,7 @@ theorem erasure_information_variance (p : PMF A) (ε : ℝ≥0∞) (hε : ε ≤
     let v := fun x => ∑ y, ((W x) y).toReal * (i x y - m x)^2
     let Vrow := ∑ x, (p x).toReal * v x
     let V := ∑ x, (p x).toReal * ∑ y, ((W x) y).toReal * (i x y - I)^2
-    (∀ x, p x ≠ 0 → m x = r * L x ∧ v x = e * r * (L x)^2) ∧
+    (∀ x, m x = r * L x ∧ v x = e * r * (L x)^2) ∧
     I = r * H ∧
     Vrow = (e * r) * ∑ x, (p x).toReal * (L x)^2 ∧
     V = Vrow + r^2 * ∑ x, (p x).toReal * (L x - H)^2 := by
@@ -155,7 +161,7 @@ theorem erasure_information_variance (p : PMF A) (ε : ℝ≥0∞) (hε : ε ≤
     calc
       _ = e * (0 - I)^2 + r * (L x - I)^2 := push x (fun z => (z - I)^2)
       _ = _ := by rw [hI, hv]; dsimp only [r]; ring
-  refine ⟨fun x _ => ⟨hm x, hv x⟩, hI, hrow, ?_⟩
+  refine ⟨fun x => ⟨hm x, hv x⟩, hI, hrow, ?_⟩
   change (∑ x, (p x).toReal * ∑ y, ((W x) y).toReal * (i x y - I)^2) =
     (∑ x, (p x).toReal * v x) + r^2 * ∑ x, (p x).toReal * (L x - H)^2
   simp_rw [hcenter, mul_add, Finset.sum_add_distrib]
