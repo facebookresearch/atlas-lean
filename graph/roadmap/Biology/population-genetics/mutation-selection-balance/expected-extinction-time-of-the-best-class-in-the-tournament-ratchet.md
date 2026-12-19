@@ -20,13 +20,13 @@ let $T_0$ be its extinction time (the time to the next click of the ratchet).
 
     and if $j_N \gg \sqrt{N/m}$ then $\mathbb{E}_{j_N}[T_0] \sim \frac{\pi^{3/2}}{2}\sqrt{N/m}$.
 
-2. *Exponential regime*, $Nm(1-\rho)^2 \to \infty$ and $1 \ll j_N \le N$:
+2. *Exponential regime*, $Nm(1-\rho)^2\to\infty$ and $1/(m(1-\rho))\ll j_N\le N$: $\mathbb E_{j_N}[T_0]\sim\frac{1}{1-\rho}\sqrt{\frac{\pi}{mN}}\,v_N$ (the source states its formula (3.13) for every $1\ll j_N\le N$; it fails for small diverging $j_N$), where
 
-    $$\mathbb{E}_{j_N}[T_0] \sim \Big(1 - e^{-2m(1/\rho - 1)j_N}\Big)\frac{1}{1-\rho}\sqrt{\frac{\pi}{mN}}\,v_N, \qquad v_N = \frac{\exp\big(2Nm(1-\rho)^2\,\eta(m,\rho)\big)}{m(1/\rho - 1)},$$
+    $$v_N = \frac{\exp\big(2Nm(1-\rho)^2\,\eta(m,\rho)\big)}{m(1/\rho - 1)},$$
 
     $$\eta(m,\rho) = -\frac{1}{2m}\left[\frac{1}{1-\rho}\log\frac{1+2m}{1+2m/\rho} + \sum_{\ell \ge 1}\Big(1 - (1+2m)^{-\ell}\Big)\frac{(1-\rho)^{\ell-1}}{\ell(\ell+1)}\right].$$
 
-In both regimes the expected number of returns of $Y$ to $(1-\rho)N$ is asymptotically $\frac{1}{m(1-\rho)}$ (polynomial) and $v_N$ (exponential).
+In the exponential regime the expected number of returns of $Y$ to $\lfloor(1-\rho)N\rfloor$ from above is asymptotically $v_N$. The source also states $\frac1{m(1-\rho)}$ in the polynomial regime, which fails (e.g. $m=N^{-1/2}$, $\rho=1-1/N$: two visits).
 
 ## Expansion
 
