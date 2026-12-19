@@ -18,6 +18,10 @@ For classification, a majority vote over these prefix predictors therefore has e
 
 View the predictors trained on growing prefixes as an online learner: on an i.i.d. sample its expected number of mistakes is controlled through the leave-one-out bound, and online-to-batch conversion turns this into a risk bound, the key point being that the conversion still works when the mistake count is a random quantity depending on the sample. Martingale tail bounds in forward and reverse time give the exponential tail, and averaging only over the last three quarters of the prefixes avoids the $\log n$ loss that summing $M_t/t$ over all $t$ would cause. A majority vote has error at most twice the average risk of the voters.
 
+## Expansion
+
+- The proof needs two martingale steps with no page yet: the forward martingale risk bound comparing the average risk of the prefix predictors with their losses on the next example (Lemma 4.2 of Aden-Ali, Cherapanamjeri, Shetty and Zhivotovskiy, [arXiv:2304.09167v1](https://arxiv.org/pdf/2304.09167v1), p. 14), and the reverse martingale bound over a uniformly random permutation of the sample (Lemma 4.3, p. 14), both resting on the martingale Chernoff bounds of Lemma 4.1 (p. 13). Add pages for them, link them under `## Proof depends on`, and then drop the `not_ready` mark.
+
 ## Depends on
 
 - [Permutation-invariant learners and leave-one-out error](permutation-invariant-learner-leave-one-out.md)
@@ -27,7 +31,7 @@ View the predictors trained on growing prefixes as an online learner: on an i.i.
 
 ## Proof depends on
 
-- [Online-to-batch conversion](../../../../online-learning-and-boosting/online-to-batch-conversion.md)
+- [Conditional mean of the online loss](../../../../online-learning-and-boosting/conditional-mean-of-online-loss.md)
 - [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
 
 ## Sources
