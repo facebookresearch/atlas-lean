@@ -25,12 +25,12 @@ $\lvert w \rvert = q^{-m}$ when $\pi(w) = \mathrm{Frob}_K^m$.
 ## Depends on
 
 - [Inertia and tame inertia of a p-adic field](inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$ and $G_K/I_K \cong \operatorname{Gal}(\bar k/k)$
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for $\mathrm{rec}_K$, of which $\mathrm{Art}_K$ is the reciprocal
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for $\mathrm{rec}_K$, of which $\mathrm{Art}_K$ is the reciprocal
 
 ## Proof depends on
 
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for the isomorphism $K^\times \cong W_K^{\mathrm{ab}}$, through the Weil groups $W(L/K)$ of the local fundamental classes
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local fundamental classes defining the groups $W(L/K)$ (its item 3)
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for the isomorphism $K^\times \cong W_K^{\mathrm{ab}}$, through the Weil groups $W(L/K)$ of the local fundamental classes
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local fundamental classes defining the groups $W(L/K)$ (its item 3)
 
 ## Sources
 

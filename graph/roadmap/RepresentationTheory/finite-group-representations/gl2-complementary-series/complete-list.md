@@ -15,9 +15,9 @@ There are $q^2-1$ isomorphism classes in total.
 
 - [The virtual representation for the complementary series](complementary-virtual-class.md)
 - [The quadratic torus in finite GL₂ of odd characteristic](quadratic-torus.md)
-- [Borel subgroup of `GL(2)`](../../../NumberTheory/not-yet-classified/induced-section/borel-subgroup.md)
-- [First diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-fst.md)
-- [Second diagonal character of the Borel subgroup](../../../NumberTheory/not-yet-classified/induced-section/borel-diag-snd.md)
+- [Borel subgroup of `GL(2)`](../../automorphic-representations/induced-section/borel-subgroup.md)
+- [First diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-fst.md)
+- [Second diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-snd.md)
 - [The one-dimensional representation of a character](../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
@@ -33,5 +33,5 @@ Missing statement prerequisites: the Borel induction indexed by two diagonal cha
 
 ## Sources
 
-- P. Etingof et al., *Introduction to Representation Theory*, §5.25.2, p. 138; §5.25.3, Theorem 5.25.2, p. 139; §5.25.4, p. 144.
+- P. Etingof et al., *Introduction to Representation Theory*, §5.25.2, p. 138; §5.25.3, Theorem 5.25.2, p. 139; §5.25.4, p. 144. (not read; unverified)
 - A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), arXiv:0712.4051v1, §2.3, p. 11 (counts by principal-series degree), and §3.4, p. 27 (remaining count and degree).
