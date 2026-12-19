@@ -19,26 +19,22 @@ private theorem cubePrice (x y : ℝ) (px : 0 ≤ x) (py : 0 ≤ y) :
     y^3+3*y^2*(x-y)≤x^3 := by
   nlinarith only [mul_nonneg (sq_nonneg (x-y)) (show 0≤x+2*y by linarith)]
 
-/-- **One extra threshold closes the payoff gap between two quantized uniform offers.**
-Two independent offers are uniform on the unit interval. The first is reported only by
-its interval in a partition with $m=n+1$ rows. For each reported row, take the first
-offer if the second lies below a chosen cutoff. The two constant decisions (cutoffs zero
-and one) are free; other cutoffs must belong to a shared menu. Measure expected loss in
-*offer value* relative to always keeping the larger offer, not just the chance of choosing
-incorrectly. Conditional on first value $x$, integrating the loss over the second offer
-gives $(x-s)^2/2$. Thus the sum $C$ below is twenty-four times the expected loss.
-With at most $n$ interior cutoffs the sharp minimum of $C$ is $4/(2m-1)^2$, attained by
-putting the first cutoff at zero, making the first row half as wide as every other row,
-and using the other rows' midpoints. With $m$ interior cutoffs the minimum is $1/m^2$;
-this is already best even with an unlimited menu. The result includes arbitrary unequal
-row lengths and cutoffs that need not lie inside their assigned row. The unrestricted
-lower bound does not use the ordering of the rows or their containment in $[0,1]$:
-positive lengths summing to one suffice. The proof of the scarce-menu lower bound
-does not use $0\le s_i\le1$ for the cutoffs.
+-- Reading: two independent offers are uniform on [0, 1]; the first is reported only by its
+-- row, and for each row one keeps the first offer if the second lies below the row's cutoff.
+-- Measured in offer value against always keeping the larger offer, the conditional loss at
+-- first value x is (x - s)^2 / 2, so `C` is twenty-four times the expected loss. This reading
+-- is motivation only; the theorem below is about the explicit sum `C`.
+/-- **One more menu cutoff lowers the least cubic row cost from $4/(2m-1)^2$ to $1/m^2$.**
+Let $n\ge0$, $m=n+1$ and $N=2m-1$. Call rows $[L_i,U_i]$, $i=1,\dots,m$, admissible if
+$0\le L_i<U_i\le1$ for every $i$, $U_i\le L_j$ whenever $i<j$, and $\sum_i(U_i-L_i)=1$. For
+cutoffs $s_i$ put $C=\sum_i(U_i-L_i)\big((U_i-L_i)^2+3(2s_i-L_i-U_i)^2\big)$. Say the cutoffs
+fit a menu of $k$ values if there are reals $h_1,\dots,h_k$ such that each $s_i$ is $0$, $1$
+or some $h_j$. Over admissible rows and cutoffs in $[0,1]$ that fit a menu of $n$ values, the
+least value of $C$ is $4/N^2$, and it is attained; with a menu of $m$ values the least value
+of $C$ is $1/m^2$, and it is attained. Moreover $C\ge1/m^2$ for all admissible rows and all
+real cutoffs.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent draws underlying the
-two offers. The sharp menu-size payoff gap and the asymmetric optimal layout are proved here. -/
+Source: the sharp menu-size gap and the optimal layouts are derived here. -/
 theorem uniform_offer_threshold_budget (n : ℕ) :
     let m : ℝ := (n:ℝ)+1; let N := 2*m-1
     let ok := fun (L U : Fin (n+1) → ℝ) => (∀ i,0≤L i ∧ L i<U i ∧ U i≤1) ∧
