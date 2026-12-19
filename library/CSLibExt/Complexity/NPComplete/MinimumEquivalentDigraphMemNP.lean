@@ -480,6 +480,20 @@ private theorem countCheck_canonArcs {x : List Bool} {E : List (ℕ × ℕ)}
     simp only [List.length_cons, List.length_nil, beq_iff_eq, decide_eq_false_iff_not, not_le]
     omega
 
+/-- A polynomial-time test on bit strings for distinct pairs: on every string that decodes
+as a list of pairs of naturals it accepts exactly when that list has no duplicates. -/
+theorem exists_polyNodupPairs :
+    ∃ test : List Bool → Bool, IsPolyTime test ∧ ∀ x (E : List (ℕ × ℕ)),
+      bitDecode x = some E → (test x = true ↔ E.Nodup) := by
+  refine ⟨fun x => Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck false
+    (canonArcs x) [true, true], ?_, fun x E h => ?_⟩
+  · exact (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair
+      (Cslib.Complexity.PolynomialEncoding.FrameMap.polyFrameMap arcStep arcFinish
+        (false, false, none))
+      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
+      (Cslib.Complexity.PolynomialEncoding.FrameCount.isPolyTime_countCheck false)
+  · simp only [countCheck_canonArcs h, decide_eq_true_iff]
+
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
 private def checkRaw (x w : List Bool) : Bool :=
   allF arcOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
@@ -656,7 +670,9 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
+/-- If every element of a list has an encoding of at most `B` bits, encoding the list
+costs at most `2 * B + 1` bits per entry. -/
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
     (h : ∀ a ∈ as, (bitEncode a).length ≤ B) :
     (bitEncode as).length ≤ as.length * (2 * B + 1) := by
   induction as with
@@ -668,7 +684,9 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : L
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+/-- The binary size of the natural decoded from `p` is at most one more than the length of
+`p`, including when `p` is noncanonical. -/
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
