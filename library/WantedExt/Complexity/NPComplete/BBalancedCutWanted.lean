@@ -101,11 +101,6 @@ noncomputable def bBalancedCutDec :
   | some i => decide (WellFormed i ∧ BBalancedCutFeasible i)
   | none => false
 
-/-- **B-BALANCED CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted bBalancedCut_mem_NP :
-    bBalancedCutDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to B-BALANCED CUT.** The reduction is polynomial-time and preserves the decision
 on every bit string.
 
