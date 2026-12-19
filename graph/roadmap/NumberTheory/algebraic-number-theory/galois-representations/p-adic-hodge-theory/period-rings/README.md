@@ -75,6 +75,10 @@ The folder has pages for:
 - [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
+- [Compatible stable lattice at a slope cutoff](compatible-stable-lattice-at-a-slope-cutoff.md)
+- [Bounded Frobenius iterates above a quotient lattice](bounded-frobenius-iterates-above-a-quotient-lattice.md)
+- [Shrinking of finite Frobenius orbit windows](shrinking-of-finite-frobenius-orbit-windows.md)
+- [Rank bound for Frobenius nilpotence modulo p](rank-bound-for-frobenius-nilpotence-modulo-p.md)
 
 ## Sources
 
