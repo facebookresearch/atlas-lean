@@ -143,4 +143,3 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Casualties under `𝓡₀ = 1` grow linearly](total-population-sub-of-reproduction-num-2.md)
 - [Reduction to the classical SIR model](sir.md)
 - [Well-posedness and disease-free threshold of the immune-status-structured SIRS model](well-posed-and-disease-free-threshold.md)
-- [Backward and forward bifurcation from waning immunity](transcritical-bifurcation-critical-beta.md)
