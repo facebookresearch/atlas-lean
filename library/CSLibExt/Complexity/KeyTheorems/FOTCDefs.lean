@@ -24,8 +24,9 @@ the syntax and semantics of first-order logic with the tuple transitive-closure 
 `tcPairExample`), bitstring encodings of graph classes (`tcEncodings`: any bitstring that
 decodes via `bitDecode` to a graph `(n, T) ∈ K` with `T.length = n * n`, including
 non-canonical numeric payloads), and `FO + TC` definability (`tcDefinable`). These are the
-definitions that the statement of `WantedExt.Complexity.KeyTheorems.FOTCWanted` uses; they
-keep their full names so declaration links resolve.
+definitions that the statement of `MetaMathlibExt.Complexity.KeyTheorems.FOTC.fo_tc_eq_nl`
+(`CSLibExt.Complexity.KeyTheorems.FOTC`) uses; they keep their full names so declaration links
+resolve.
 
 ## References
 

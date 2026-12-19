@@ -9,9 +9,13 @@ LICENSE file in the root directory of this source tree.
 /-
 # Immerman: FO + transitive closure is NL on ordered structures
 
-Source:
-N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983) (not read; unverified).
+References:
+- N. Immerman, "Languages That Capture Complexity Classes", SIAM J. Comput. 16(4) (1987),
+  760-778 (§3, Theorem 3.1).
+- N. Immerman, "Nondeterministic Space is Closed Under Complementation", SIAM J. Comput.
+  17(5) (1988), 935-938 (Theorem 1, Corollary 3(1)).
+- R. Szelepcsényi, "The Method of Forcing for Nondeterministic Automata", Bull. EATCS
+  (Oct. 1987), 96-100 (cited via Immerman 1988, Ref. [16]; not read; unverified).
 -/
 module
 
@@ -55,8 +59,21 @@ trailing bits cannot encode extra information invisible to `tcEval`; the
 empty structure (`n = 0`) is handled by a separate Boolean in the
 definability clause.
 
-Source: N. Immerman, "Languages that capture complexity classes", SIAM Journal on Computing 16
-(1987), 760-778 (STOC 1983) (not read; unverified).
+## References
+
+- `NL = (FO + pos TC)` and the tuple transitive-closure operator `TC`:
+  [N. Immerman, *Languages That Capture Complexity Classes*
+  (§3, Theorem 3.1, pp. 6-7)][immerman1987languages].
+- `NL = (FO + TC)` with unrestricted negation over `TC`:
+  [N. Immerman, *Nondeterministic Space is Closed Under Complementation*
+  (Corollary 3(1), from Theorem 1, pp. 2-4)][immerman1988nondeterministic].
+- Independent complementation proof: R. Szelepcsényi, "The Method of Forcing for
+  Nondeterministic Automata", Bull. European Association Theor. Comp. Sci. (Oct. 1987),
+  96-100 (cited via [Immerman (1988), Ref. [16], p. 7][immerman1988nondeterministic];
+  not read; unverified).
+
+The restriction to ordered graphs with one binary edge relation, the bitstring encoding
+`tcEncodings`, and the separate empty-structure Boolean in `tcDefinable` are fixed here.
 -/
 
 /-- **Immerman: FO + transitive closure is NL on ordered structures.** For every set $K$ of
