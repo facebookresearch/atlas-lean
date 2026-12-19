@@ -1,20 +1,14 @@
 # Causal impulse response of a scalar differential equation
 
-Let $L=a_n D^n+\cdots+a_1D+a_0$ be a scalar constant-coefficient differential operator, with $n\ge1$ and $a_n\ne0$. A causal impulse response of $L$ is a locally integrable function $h:\mathbb R\to\mathbb R$ with $h(t)=0$ for $t<0$ that solves $Lh=\delta_0$ in the distributional sense:
+Let $n\ge1$, let $a_0,\ldots,a_n$ be real numbers with $a_n\ne0$, and let $L=a_n D^n+\cdots+a_1D+a_0$ be the corresponding scalar constant-coefficient differential operator. A causal impulse response of $L$ is a function $h:\mathbb R\to\mathbb R$, locally integrable with respect to Lebesgue measure, with $h(t)=0$ for every $t<0$, that solves $Lh=\delta_0$ in the distributional sense:
 
 $$\sum_{k=0}^{n}(-1)^k a_k\int_{\mathbb R}h(t)\,\varphi^{(k)}(t)\,dt=\varphi(0)$$
 
-for every smooth compactly supported test function $\varphi$ on $\mathbb R$. The zero initial data are taken before the impulse, not as a requirement that the right derivatives vanish after it.
-
-## Depends on
-
-- [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): here the time domain for testing is the whole real line, including zero.
-- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): $\varphi^{(k)}$ is the $k$-th derivative.
+for every smooth compactly supported [test function](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md) $\varphi:\mathbb R\to\mathbb R$, where $\varphi^{(k)}$ is the $k$-th derivative of $\varphi$. The zero initial data are taken before the impulse, not as a requirement that the right derivatives vanish after it.
 
 ## Related topics
 
-- [The full derivative of a distribution](../../distributions/distributional-derivatives/exists-fderiv-distribution.md): the derivatives in $Lh$ are distributional, so a jump can contribute at $t=0$.
+- [The full derivative of a distribution](../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
 
 ## Sources
 
