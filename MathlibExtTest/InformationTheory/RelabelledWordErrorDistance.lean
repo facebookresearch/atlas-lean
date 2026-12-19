@@ -21,7 +21,8 @@ namespace RelabelledWordErrorDistanceTest
 -- they disagree only at the first site. A single substitution therefore gives ambiguity.
 private def x : Fin 4 → Bool := ![false,false,true,true]
 private def y : Fin 4 → Bool := ![false,true,false,false]
-example : err x y = 3 ∧ dist x y = 1 := by decide +kernel
-example : ∃ (σ τ : Equiv.Perm Bool) (z : Fin 4 → Bool), err (σ ∘ x) z ≤ 1 ∧ err (τ ∘ y) z ≤ 0 :=
+example : hammingDist x y = 3 ∧ dist x y = 1 := by decide +kernel
+example : ∃ (σ τ : Equiv.Perm Bool) (z : Fin 4 → Bool),
+    hammingDist (σ ∘ x) z ≤ 1 ∧ hammingDist (τ ∘ y) z ≤ 0 :=
   (confusion x y 1 0).mpr (by decide +kernel)
 end RelabelledWordErrorDistanceTest

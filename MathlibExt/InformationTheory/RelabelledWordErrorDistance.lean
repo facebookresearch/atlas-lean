@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Finset.Max
+public import Mathlib.InformationTheory.Hamming
 import Mathlib.Tactic
 
 /-!
@@ -27,22 +28,15 @@ namespace MathlibExt.InformationTheory.RelabelledWordErrorDistance
 open Finset Equiv
 variable {I A : Type*} [Fintype I] [Fintype A] [DecidableEq A]
 
-/-- **Raw Hamming count.** Count coordinates whose symbols disagree. The block length is
-finite; these are integer counts rather than relative distances.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Definition 5.2 divides the
-disagreement count by block length. The normalization here is the count itself. -/
-def err (x y : I → A) := #{i | x i ≠ y i}
-
 /-- **Relabelled distance.** Before comparing the two words, permit one permutation of the
-entire finite alphabet applied uniformly across coordinates. Minimize raw disagreement over
-all such relabelings, not over independent permutations at individual sites.
+entire finite alphabet applied uniformly across coordinates. Minimize the Hamming distance
+(the number of disagreeing coordinates) over all such relabelings, not over independent
+permutations at individual sites.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Vadhan gives ordinary Hamming
 distance. Minimization over a single global relabeling is the extension here. -/
-def dist (x y : I → A) := univ.inf' univ_nonempty (fun σ : Perm A ↦ err (σ ∘ x) y)
+def dist (x y : I → A) := univ.inf' univ_nonempty (fun σ : Perm A ↦ hammingDist (σ ∘ x) y)
 
 /-- **Assignment on symbol counts.** For two words of finite length over a finite alphabet,
 the effective distance is the length minus the maximum sum of matched cell counts in their
@@ -56,8 +50,9 @@ theorem assignment (x y : I → A) :
     let C := fun a b ↦ #{i | x i=a ∧ y i=b}
     dist x y = Fintype.card I - univ.sup' univ_nonempty (fun σ : Perm A ↦ ∑ a, C a (σ a)) := by
   intro C
-  have row σ : err (σ ∘ x) y + (∑ a, C a (σ a)) = Fintype.card I := by
-    dsimp [err,C]; simp only [card_filter]; rw [sum_comm (s := (univ : Finset A)),← sum_add_distrib]
+  have row σ : hammingDist (σ ∘ x) y + (∑ a, C a (σ a)) = Fintype.card I := by
+    dsimp [hammingDist,C]; simp only [card_filter]
+    rw [sum_comm (s := (univ : Finset A)),← sum_add_distrib]
     have e i : (∑ a, if x i=a ∧ y i=σ a then 1 else 0) = if y i=σ (x i) then (1:ℕ) else 0 := by
       rw [sum_eq_single (x i)]; · simp
       · intro j _ ne; simp [Ne.symm ne]
@@ -68,23 +63,22 @@ theorem assignment (x y : I → A) :
       · simp [h]
       · simp [h,Ne.symm h]
     · simp
-  obtain ⟨a,_,ea⟩ := exists_mem_eq_inf' (univ_nonempty (α := Perm A)) (fun σ ↦ err (σ ∘ x) y)
+  obtain ⟨a,_,ea⟩ :=
+    exists_mem_eq_inf' (univ_nonempty (α := Perm A)) (fun σ ↦ hammingDist (σ ∘ x) y)
   obtain ⟨b,_,eb⟩ := exists_mem_eq_sup' (univ_nonempty (α := Perm A)) (fun σ ↦ ∑ a, C a (σ a))
   change dist x y = _ at ea
-  have lb : dist x y ≤ err (b ∘ x) y := inf'_le _ (mem_univ b)
+  have lb : dist x y ≤ hammingDist (b ∘ x) y := inf'_le _ (mem_univ b)
   have ub := le_sup' (fun σ : Perm A ↦ ∑ a, C a (σ a)) (mem_univ a)
   have ra := row (a : A → A); have rb := row (b : A → A); omega
 
 omit [Fintype A] in
 private lemma midpoint (x y : I → A) (a b : ℕ) :
-    (∃ z, err x z ≤ a ∧ err y z ≤ b) ↔ err x y ≤ a+b := by
+    (∃ z, hammingDist x z ≤ a ∧ hammingDist y z ≤ b) ↔ hammingDist x y ≤ a+b := by
   classical
   let D := univ.filter (fun i ↦ x i ≠ y i)
   constructor
   · rintro ⟨z,s,t⟩
-    have sub : D ⊆ univ.filter (fun i ↦ x i ≠ z i) ∪ univ.filter (fun i ↦ y i ≠ z i) := by
-      intro i h; simp [D] at h ⊢; grind
-    exact (card_le_card sub).trans ((card_union_le ..).trans (Nat.add_le_add s t))
+    exact (hammingDist_triangle_right x y z).trans (Nat.add_le_add s t)
   · intro h; obtain ⟨B,sub,card⟩ := D.exists_subset_card_eq (min_le_right a D.card)
     let z := fun i ↦ if i ∈ B then y i else x i
     have first : univ.filter (fun i ↦ x i ≠ z i) = B := by
@@ -93,7 +87,7 @@ private lemma midpoint (x y : I → A) (a b : ℕ) :
       · simp [z,v]
     have second : univ.filter (fun i ↦ y i ≠ z i) = D \ B := by
       ext i; by_cases v : i ∈ B <;> simp [z,D,v,ne_comm]
-    refine ⟨z,?_,?_⟩ <;> unfold err; · rw [first,card]; exact min_le_left ..
+    refine ⟨z,?_,?_⟩ <;> unfold hammingDist; · rw [first,card]; exact min_le_left ..
     · rw [second,card_sdiff_of_subset sub,card]; change D.card ≤ a+b at h; omega
 
 /-- **Exact ambiguity with two substitution budgets.** For finite words over a finite
@@ -106,15 +100,17 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §5.1.1, Definitions 5.2–5.4 and Proposition 5.5, pp. 133–134. Proposition 5.5 treats ordinary
 open balls. The separate closed budgets and unknown symbol convention are derived here. -/
 theorem confusion (x y : I → A) (a b : ℕ) :
-    (∃ (σ τ : Perm A) (z : I → A), err (σ ∘ x) z ≤ a ∧ err (τ ∘ y) z ≤ b) ↔ dist x y ≤ a+b := by
+    (∃ (σ τ : Perm A) (z : I → A), hammingDist (σ ∘ x) z ≤ a ∧ hammingDist (τ ∘ y) z ≤ b) ↔
+      dist x y ≤ a+b := by
   constructor
   · rintro ⟨σ,τ,z,h,k⟩; have d := (midpoint _ _ a b).mp ⟨z,h,k⟩
     let e := σ.trans τ.symm
-    have same : err (e ∘ x) y = err (σ ∘ x) (τ ∘ y) := by
-      unfold err; congr 1; ext i; simp [e,Equiv.symm_apply_eq]
+    have same : hammingDist (e ∘ x) y = hammingDist (σ ∘ x) (τ ∘ y) := by
+      unfold hammingDist; congr 1; ext i; simp [e,Equiv.symm_apply_eq]
     exact (inf'_le _ (mem_univ e)).trans (same ▸ d)
   · intro h
-    obtain ⟨e,_,eq⟩ := exists_mem_eq_inf' (univ_nonempty (α := Perm A)) (fun t ↦ err (t ∘ x) y)
+    obtain ⟨e,_,eq⟩ :=
+      exists_mem_eq_inf' (univ_nonempty (α := Perm A)) (fun t ↦ hammingDist (t ∘ x) y)
     obtain ⟨z,s,t⟩ := (midpoint (e ∘ x) y a b).mpr (eq ▸ h); exact ⟨e,Equiv.refl _,z,s,t⟩
 
 end MathlibExt.InformationTheory.RelabelledWordErrorDistance
