@@ -219,8 +219,8 @@ theorem attain {X : Type*} [Fintype X] [DecidableEq X] (M : Finset X) (t : ℕ)
 uniform law, choose a $t$-element query mask at every seed, and declare success precisely
 when it intersects the marked set. For all $k$-element targets to have miss probability at
 most the minimax value, each must have *exactly* that miss probability. Equivalently, each
-is avoided by the same number of seeds. The claim includes empty masks and repeated masks
-at different seeds. The mark and query sizes are bounded by the population size.
+is avoided by exactly $|R|\binom{N-t}k/\binom Nk$ seeds. The claim includes empty masks and
+repeated masks at different seeds. The mark and query sizes are bounded by the population size.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.9, p. 77, defines a uniform-seed hitting sampler. The equality condition concerns
@@ -273,13 +273,15 @@ theorem divisibility {X R : Type*} [Fintype X] [DecidableEq X] [Fintype R] [None
                        ((Fintype.card X).choose k : ℕ) *
                          (((univ.filter fun r ↦ Disjoint (T r) M).card : ℕ) : ℚ))
 
-/-- **Exact minimax tradeoff for the two error types.** Suppose an adaptive tester has
-false-positive probability at most $a$ on the empty input and false-negative probability at
-most $b$ at every $k$-set. Then $b$ is at least $(1-a)$ times the uniform avoidance rate.
-Conversely scanning one uniform $t$-subset and using probability $a$ on a miss attains that
-lower bound for every $k$-set, for $0≤a≤1$ and $t,k≤N$. For $k=0$ the empty target is scored
-by both conventions. Optimizing the larger error gives rate $A/(1+A)$ with $A$ the avoidance
-rate, not just the one-sided rate $A$.
+/-- **Minimax tradeoff for the two error types.** On $N$ positions, take a seed law with
+nonnegative weights summing to one over query trees whose acceptance values are at most one,
+each seed's all-negative path inspecting at most $t$ distinct positions, with $t,k≤N$. Suppose
+the tester has false-positive probability at most $a$ on the empty input and false-negative
+probability at most $b$ at every $k$-set, and let $A=\binom{N-t}k/\binom Nk$. Then
+$(1-a)A≤b$ and $A/(1+A)≤\max(a,b)$. Moreover, scanning one uniform $t$-subset and accepting
+with probability $A/(1+A)$ on a miss has false-negative probability exactly $A/(1+A)$ at every
+$k$-set. For $k=0$ the empty target is scored by both conventions. The scanning tester with a
+general coin, its false-positive rate and its probe count are in `attain`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.9, p. 77, concerns finding a mark with a sampler. The two-sided equal-error
