@@ -25,21 +25,34 @@ same gadgets is EXPTIME-complete instead.
 ## Proof depends on
 
 - [König's lemma for finitely branching graphs](../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
+- [Team motion planning with any set of gadgets is recursively enumerable](team-motion-planning-is-recursively-enumerable.md)
+- [Team private constraint logic reduces to team motion planning with the locking 2-toggle](team-private-constraint-logic-reduces-to-locking-2-toggle-games.md)
+- [Team private constraint logic reduces to team motion planning with any interacting-tunnel reversible deterministic gadget](team-private-constraint-logic-reduces-to-reversible-gadget-games.md)
+- [Two-player and team private constraint logic](two-player-and-team-private-constraint-logic.md)
+- [The halting problem is recognizable by multi-stack machines](../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Two-player motion planning is in EXPTIME, and two-player constraint logic reduces to it with reversible deterministic gadgets](two-player-motion-planning-membership-and-reductions-from-constraint-logic.md)
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
 
 ## Expansion
 
-*Membership.* If the white team has a forced win, its winning strategy tree is finitely branching with finite branches, so by
-König's lemma it is finite; enumerating finite strategies and checking each one recognizes the yes-instances.
+- Prove that every recursively enumerable predicate many-one reduces to [team private constraint
+  logic](two-player-and-team-private-constraint-logic.md) (stated without proof in Demaine, Hendrickson and Lynch, 2020, §4,
+  p. 62:22, and Appendix A.1, p. 62:41).
+- Prove that the predicates recognizable by a multi-stack machine are exactly the recursively enumerable predicates
+  ([Multi-stack recognizable predicates are exactly the r.e. predicates](../../computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)).
+- Prove that a predicate to which every predicate recognizable by a multi-stack machine many-one reduces is not decidable
+  by a multi-stack machine, since the halting problem is
+  [recognizable](../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md) but
+  [not decidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) by such machines, and
+  [decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md).
 
-*Hardness.* Reduce Team Private Constraint Logic, whose undecidability the source recalls from Hearn and Demaine and from which it derives RE-completeness, ultimately by
-reduction from acceptance of a Turing machine on the empty input. Each player gets a region with an edge-selection area, a
-path to the constraint-logic edges it controls and, for white players, a visibility area showing the edges they may see.
-Locking 2-toggles shared between regions enforce the turn order, delay lines of 1-toggles fix the timing, and win gadgets
-punish every deviation, so the white team has a forced win in the gadget game iff it has one in the constraint-logic game. For
-an arbitrary interacting-tunnel reversible deterministic gadget, each locking 2-toggle is replaced by its simulation from the
-one-player section, with special care for the gadgets shared by two players and with a visibility construction that lets a
-white player observe an edge without interfering.
+## Remarks
+
+- Team Private Constraint Logic, whose undecidability the source recalls from Hearn and Demaine and from which it derives RE-completeness, ultimately by reduction from acceptance of a Turing machine on the empty input.
 
 ## Sources
 
 - E. D. Demaine, D. H. Hendrickson, J. Lynch, "Toward a general complexity theory of motion planning: characterizing which gadgets make games hard", in *11th Innovations in Theoretical Computer Science Conference (ITCS 2020)*, Leibniz International Proceedings in Informatics 151, Schloss Dagstuhl, 2020, article 62, doi:[10.4230/LIPIcs.ITCS.2020.62](https://doi.org/10.4230/LIPIcs.ITCS.2020.62). Numbering of the version read, arXiv:1812.03592v2 (titled "Toward a General Theory of Motion Planning Complexity: Characterizing Which Gadgets Make Games Hard"): Section 4: Theorem 15 (the locking 2-toggle), Theorem 16 (arbitrary interacting-tunnel reversible deterministic gadgets), Lemma 14 (membership in RE) and the discussion of Team Private Constraint Logic before Theorem 15; Theorems 12 and 13 (the two-player case).
+- E. D. Demaine, D. H. Hendrickson, J. Lynch, the same article, read in its LIPIcs version, doi:[10.4230/LIPIcs.ITCS.2020.62](https://doi.org/10.4230/LIPIcs.ITCS.2020.62): its Lemma 14 and Theorems 12, 13, 15 and 16 are the results cited above under those numbers, and the page locators of the Expansion's steps are this version's (§4, Theorem 15, p. 62:22; Appendix A.1, p. 62:41).
