@@ -1,30 +1,32 @@
 # Brémaud–Massoulié stability of nonlinear and inhibitory Hawkes networks
 
-For nonlinear Hawkes spiking networks permitting negative inhibitory interaction kernels and Lipschitz firing-rate transfer functions, existence and uniqueness of a stationary law hold whenever the Lipschitz-weighted absolute-kernel matrix has spectral radius below one.
+For nonlinear Hawkes spiking networks permitting negative inhibitory interaction kernels and Lipschitz firing-rate transfer functions, a stationary law exists, and is unique among stationary laws with finite mean rates, whenever the Lipschitz-weighted absolute-kernel matrix has spectral radius below one.
 
-**Theorem.** Let $N = (N_1, \dots, N_d)$ be a $d$-variate nonlinear Hawkes point process with conditional intensities
+**Theorem.** Let $N = (N_1, \dots, N_d)$ be a $d$-variate nonlinear Hawkes point process, that is, a multivariate simple process with no simultaneous jumps across components, with conditional intensities
 
 $$
 \lambda_i(t \mid \mathcal{H}_t) = \psi_i\!\left(\mu_i + \sum_{j=1}^d \int_{(-\infty, t)} h_{ij}(t - s)\, dN_j(s)\right) \qquad (i = 1, \dots, d),
 $$
 
-where each transfer function $\psi_i : \mathbb{R} \to [0, \infty)$ is globally $\alpha_i$-Lipschitz ($\alpha_i > 0$), $\mu_i \in \mathbb{R}$, and each measurable signed interaction kernel $h_{ij} : (0, \infty) \to \mathbb{R}$ is integrable ($\int_0^\infty |h_{ij}(u)|\, du < \infty$). Define the nonnegative matrix $M_{ij} = \alpha_i \int_0^\infty |h_{ij}(u)|\, du$. If $\rho(M) < 1$, then there exists a unique stationary version of $N$ with finite average firing rates, and any non-stationary process started from an admissible initial history converges to this stationary law in distribution. Under the additional first-moment kernel condition $\int_0^\infty t\,|h_{ij}(t)|\, dt < \infty$ for all $i, j$ and the corresponding finite-moment initial-history condition (Brémaud–Massoulié Theorem 7(iii')), convergence holds in total variation.
+where each transfer function $\psi_i : \mathbb{R} \to [0, \infty)$ is globally $\alpha_i$-Lipschitz ($\alpha_i > 0$), $\mu_i \in \mathbb{R}$, and each measurable signed interaction kernel $h_{ij} : (0, \infty) \to \mathbb{R}$ is integrable ($\int_0^\infty |h_{ij}(u)|\, du < \infty$). Define the nonnegative matrix $M_{ij} = \alpha_i \int_0^\infty |h_{ij}(u)|\, du$. If $\rho(M) < 1$, then a stationary version of $N$ with finite mean rates exists, and its law is unique among stationary laws with finite mean rates. For any non-stationary process started from an admissible initial history, the future after time $t$, shifted back to start at zero, converges in distribution to the stationary law on $[0,\infty)$ as $t\to\infty$; the retained initial history is not part of this convergence. Under the additional first-moment kernel condition $\int_0^\infty t\,|h_{ij}(t)|\, dt < \infty$ for all $i, j$ and the corresponding finite-moment initial-history condition (Brémaud–Massoulié Theorem 7(iii')), the convergence of the shifted future holds in total variation.
 
 ## Depends on
 
 - [Linear multivariate Hawkes self- and mutually exciting spike process](linear-hawkes-spike-process.md)
 - [Spectral-radius stationarity criterion and mean rates of linear Hawkes processes](hawkes-spectral-radius-stationarity-criterion.md)
+- [Initial-history conditions for nonlinear Hawkes stability](nonlinear-hawkes-initial-history-conditions.md)
 
 ## Proof depends on
 
 - [Linear multivariate Hawkes self- and mutually exciting spike process](linear-hawkes-spike-process.md)
 - [Spectral-radius stationarity criterion and mean rates of linear Hawkes processes](hawkes-spectral-radius-stationarity-criterion.md)
+- [Common-Poisson Picard iteration for nonlinear Hawkes processes](nonlinear-hawkes-poisson-picard-iteration.md)
+- [Matrix bound for successive nonlinear Hawkes Picard intensities](nonlinear-hawkes-picard-discrepancy-bound.md)
+- [Convergence of nonlinear Hawkes Picard intensities](nonlinear-hawkes-picard-intensity-convergence.md)
 
 ## Expansion
 
-1. Formulate the Poisson-embedding (thinning) construction of nonlinear multivariate Hawkes processes driven by independent planar unit-rate Poisson random measures on $\mathbb{R} \times [0, \infty)$.
-2. Construct the Picard iteration sequence $N^{(n)}$ on the canonical Poisson space and bound the total-variation intensity discrepancy $\mathbb{E}[|\lambda_i^{(n+1)}(t) - \lambda_i^{(n)}(t)|]$ by the matrix contraction $M$ via the $\alpha_i$-Lipschitz condition.
-3. Prove almost-sure convergence of the coupled Picard iterates when $\rho(M) < 1$ and establish uniqueness of the stationary distribution together with coupling convergence from empty or bounded initial history.
+The common-Poisson Picard construction, its matrix discrepancy bound, and the almost-sure and $L^1$ convergence of the iterated intensities at each fixed time give the candidate stationary intensity. The initial-history conditions distinguish the distribution and total-variation cases. To complete the proof, identify the limiting thinning as a stationary solution, use the moving-window discrepancy bound to establish convergence in distribution and uniqueness among stationary laws with finite firing rates, and use the kernel first-moment condition to establish finite-time coupling for the total-variation conclusion.
 
 ## Sources
 

@@ -8,3 +8,7 @@ Conditional intensity likelihoods, inhomogeneous Poisson and refractory spike st
 - [Spectral-radius stationarity criterion and mean rates of linear Hawkes processes](hawkes-spectral-radius-stationarity-criterion.md)
 - [Bartlett cross-spectral density and asymptotic overdispersion of linear Hawkes spike trains](hawkes-second-order-covariance-and-bartlett-spectrum.md)
 - [Brémaud–Massoulié stability of nonlinear and inhibitory Hawkes networks](nonlinear-hawkes-inhibitory-stability.md)
+- [Common-Poisson Picard iteration for nonlinear Hawkes processes](nonlinear-hawkes-poisson-picard-iteration.md)
+- [Matrix bound for successive nonlinear Hawkes Picard intensities](nonlinear-hawkes-picard-discrepancy-bound.md)
+- [Convergence of nonlinear Hawkes Picard intensities](nonlinear-hawkes-picard-intensity-convergence.md)
+- [Initial-history conditions for nonlinear Hawkes stability](nonlinear-hawkes-initial-history-conditions.md)
