@@ -34,7 +34,11 @@ This node is still to be broken down. A good expansion states and links:
 - the local formula for $\lVert dz \rVert_{\mathrm{Ar}}$ from the adjunction isomorphism and
   property 2.
 
+- Prove that for every divisor $D$ on $X$ the metric on $\mathcal{O}_X(D)$ with $\log \lVert 1 \rVert(Q) = \mathrm{gr}_X(D, Q)$ away from the support of $D$ has curvature form a multiple of $\mu$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
+- Define the Arakelov metric $\lVert \cdot \rVert_{\mathrm{Ar}}$ on $\Omega^1_X$ as the metric that makes the adjunction isomorphism $\mathcal{O}_{X \times X}(-\Delta_X)|_{\Delta_X} \cong \Omega^1_X$ an isometry, for the metric $\lVert 1_{\Delta_X} \rVert(P, Q) = G(P, Q)$ on $\mathcal{O}_{X \times X}(\Delta_X)$ (de Jong, 2004, arXiv:math/0312357v2, Section 2).
+
 ## Sources
 
 - R. de Jong, *Arakelov invariants of Riemann surfaces*, Doc. Math. 10 (2005), 311–329, <https://doi.org/10.4171/dm/190>, §1, p. 312.
 - A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140, <https://doi.org/10.2140/ant.2014.8.89>, §2.1, p. 94 (the formula for $\lVert dz \rVert_{\mathrm{Ar}}$).
+- arXiv:math/0312357v2 (2004), read; published as R. de Jong, *Arakelov invariants of Riemann surfaces*, Doc. Math. 10 (2005), 311–329. arXiv:1403.6404v1 (2014), read; published as A. Javanpeykar, *Polynomial bounds for Arakelov invariants of Belyi curves*, Algebra Number Theory 8 (2014), 89–140. The step locators follow these arXiv versions.
