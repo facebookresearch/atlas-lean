@@ -18,6 +18,8 @@ The source applies the one-period duality at every node, measurably in the node,
 - [One-period no-arbitrage and polar-cone symmetry](one-period-no-arbitrage-and-polar-cone-symmetry.md)
 - [Castaing representation of the one-period polar cone](castaing-representation-of-the-one-period-polar-cone.md)
 - [A Borel graph version of the one-period polar cone](borel-graph-version-of-the-one-period-polar-cone.md)
+- [The dual of weighted L¹](dual-of-weighted-l1.md)
+- [Weighted superhedging bound under a reference measure](weighted-superhedging-bound-under-a-reference-measure.md)
 
 ## Sources
 
