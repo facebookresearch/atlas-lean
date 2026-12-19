@@ -24,10 +24,10 @@ and tends to $2/3$ at zero. On $0<x\le1/2$, the smallest constant $C$ for which
 $((1-x)/(1+x))^{1/x}\ge\exp(-2-Cx^2)$ throughout is $8(\log 3-1)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 9.30(b), p. 276, whose hint asks for an exponential lower bound
-on the correlation factor in the KKL estimate over 0<δ≤1/2. The optimal coefficient of δ² in the
-exponent on each compact parameter interval is proved here, as is its limit at zero. No maximum-
-influence theorem is claimed. -/
+May 2021 arXiv edition, Exercise 9.30(b), p. 276, which asks for the weaker bound with $C=1$ on
+$0<\delta\le1/2$, an exponential lower bound on the correlation factor in the KKL estimate. The
+strict monotonicity of $R$ on $0<x<1$, its limit $2/3$ at zero, and the sharp coefficient
+$8(\log 3-1)$ on $0<x\le1/2$ are derived here. No maximum-influence theorem is claimed. -/
 theorem kkl_logarithmic_correction :
     let R := fun x : ℝ => (log ((1+x)/(1-x))-2*x)/x^3
     StrictMonoOn R (Ioo 0 1) ∧ Tendsto R (𝓝[>] 0) (𝓝 (2/3)) ∧
