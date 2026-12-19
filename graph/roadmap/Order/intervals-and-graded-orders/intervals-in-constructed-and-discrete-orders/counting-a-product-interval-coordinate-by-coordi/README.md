@@ -1,6 +1,6 @@
 # Counting a product interval coordinate by coordinate
 
-Let the indices be a finite type with decidable equality, and the fibres locally finite partial orders with decidable equality. For sections $a,b$, the size of their finite closed interval in the pointwise order is the product over the indices of the sizes of the closed intervals from $a(i)$ to $b(i)$.
+Let $I$ be a finite index type with decidable equality, and let each $A_i$ be a locally finite partial order with decidable equality. For sections $a,b$ (so $a(i),b(i)\in A_i$), order sections pointwise. The number of sections $z$ satisfying $a\le z\le b$ is the product over $i\in I$ of the numbers of elements between $a(i)$ and $b(i)$ inclusive.
 
 ## Idea
 
