@@ -8,9 +8,15 @@ If a complete Reinhardt domain $U\subseteq\mathbb C^n$ is a domain of holomorphy
 - [Domain of holomorphy in complex coordinate space](domain-of-holomorphy.md)
 - [Hartogs pseudoconvexity by a continuous exhaustion](hartogs-pseudoconvexity.md)
 
+## Proof depends on
+
+- [A proper domain of holomorphy is holomorphically convex](cartan-thullen-forward.md)
+- [The squared norm is a plurisubharmonic exhaustion of complex coordinate space](squared-norm-exhaustion.md)
+
 ## Expansion
 
-For proper domains attach Cartan–Thullen (Theorem 2.6.3, p. 100) and the forward direction of Theorem 2.6.2, whose proof is posed as an exercise in Exercise 2.6.1, p. 99. For the whole space use Example 2.5.5, p. 92.
+
+For a proper domain, [Cartan–Thullen](cartan-thullen-forward.md) gives holomorphic convexity. The remaining step is to derive Hartogs pseudoconvexity from holomorphic convexity: Lebl states this as the forward implication of Theorem 2.6.2 (§2.6, p. 99) and leaves its proof to Exercise 2.6.1. For $U=\mathbb C^n$, use the [squared-norm exhaustion](squared-norm-exhaustion.md) from Example 2.5.5 (§2.5, p. 92).
 
 ## Sources
 
