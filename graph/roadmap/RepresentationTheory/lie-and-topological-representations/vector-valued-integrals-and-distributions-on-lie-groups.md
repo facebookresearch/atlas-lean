@@ -44,6 +44,8 @@ the integral sign for a quasi-complete $V$ reduces to scalar integrals by the de
 each continuous seminorm the difference quotients converge uniformly on compact sets, by the continuity of the derivatives
 on $G \times C$.
 
+For the compact-subgroup part, [the directed-union theorem for the archimedean local Hecke algebra](archimedean-hecke-algebra-directed-union-of-corners.md) describes the algebra of bi-$K$-finite distributions supported in $K$ as a directed union of idempotent corners in the case of $\mathrm{GL}_n$ over an archimedean completion. Separate statements are still needed for the Gelfand–Pettis integral and differentiation under the integral sign, for convolution of compactly supported distributions, for distributions supported at the identity, and for the transverse-derivative descriptions of distributions supported on a submanifold or compact subgroup.
+
 ## Depends on
 
 - [Lie group](../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for the setting
