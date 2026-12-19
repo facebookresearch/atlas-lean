@@ -10,11 +10,11 @@ $$
 ## Depends on
 
 - [Regular left basis and normalized right solution](regular-left-basis-and-normalized-right-solution.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Spectrum and resolvent set of a self-adjoint operator](../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [Spectrum and resolvent set of a self-adjoint operator](../../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
 - [Divided difference of the Weyl coefficient](divided-difference-of-the-weyl-coefficient.md)
 - [Conjugation of the normalized right solution and Weyl coefficient](conjugation-of-the-normalized-weyl-solution.md)
 

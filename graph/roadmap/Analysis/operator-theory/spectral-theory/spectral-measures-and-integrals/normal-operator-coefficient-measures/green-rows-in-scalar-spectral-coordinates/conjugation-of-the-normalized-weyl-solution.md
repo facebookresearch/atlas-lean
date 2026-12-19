@@ -10,13 +10,13 @@ $$
 ## Depends on
 
 - [Regular left basis and normalized right solution](regular-left-basis-and-normalized-right-solution.md)
-- [The spectrum of a self-adjoint operator from its interval projections](../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [The spectrum of a self-adjoint operator from its interval projections](../../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
 
 ## Proof depends on
 
 - [Regular left basis and normalized right solution](regular-left-basis-and-normalized-right-solution.md): real coefficients, real initial data for $s,c$ and the fixed coefficient of $c$.
-- [Separate endpoint tests for the minimal operator domain](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/minimal-and-maximal-sturm-liouville-domains/separate-endpoint-tests-for-the-minimal-operator-domain.md): the maximal domain and bilinear endpoint Wronskians used for the conjugation-invariant right test in (9.15).
-- [The spectrum of a self-adjoint operator from its interval projections](../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md): reality of the spectrum and injectivity of $A-\overline z I$ at the conjugate resolvent parameter.
+- [Separate endpoint tests for the minimal operator domain](../../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/minimal-and-maximal-sturm-liouville-domains/separate-endpoint-tests-for-the-minimal-operator-domain.md): the maximal domain and bilinear endpoint Wronskians used for the conjugation-invariant right test in (9.15).
+- [The spectrum of a self-adjoint operator from its interval projections](../../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md): reality of the spectrum and injectivity of $A-\overline z I$ at the conjugate resolvent parameter.
 
 ## Sources
 

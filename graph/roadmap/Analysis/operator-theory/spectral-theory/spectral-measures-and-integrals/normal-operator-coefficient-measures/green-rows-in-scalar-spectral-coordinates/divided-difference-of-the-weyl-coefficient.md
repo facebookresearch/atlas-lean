@@ -11,15 +11,15 @@ The product is bilinear: the second solution is not conjugated.
 ## Depends on
 
 - [Regular left basis and normalized right solution](regular-left-basis-and-normalized-right-solution.md)
-- [Spectrum and resolvent set of a self-adjoint operator](../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Spectrum and resolvent set of a self-adjoint operator](../../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
 - [Left boundary term in the Lagrange identity for Weyl solutions](left-trace-in-the-weyl-lagrange-identity.md)
 - [Right Wronskian of two normalized Weyl solutions](right-wronskian-of-normalized-weyl-solutions.md)
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Hölder’s inequality for nonnegative functions](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
+- [The space $L^p$ of a measure](../../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Hölder’s inequality for nonnegative functions](../../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 
 ## Sources
 

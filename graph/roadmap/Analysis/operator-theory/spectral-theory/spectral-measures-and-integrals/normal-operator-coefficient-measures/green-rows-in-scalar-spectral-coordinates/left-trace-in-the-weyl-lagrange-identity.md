@@ -12,13 +12,13 @@ $$
 ## Depends on
 
 - [Regular left basis and normalized right solution](regular-left-basis-and-normalized-right-solution.md)
-- [Spectrum and resolvent set of a self-adjoint operator](../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
-- [Maximal domain and endpoint Wronskians](../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/minimal-and-maximal-sturm-liouville-domains/separate-endpoint-tests-for-the-minimal-operator-domain.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Spectrum and resolvent set of a self-adjoint operator](../../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [Maximal domain and endpoint Wronskians](../../../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/sturm-liouville-dirichlet-problem/minimal-and-maximal-sturm-liouville-domains/separate-endpoint-tests-for-the-minimal-operator-domain.md)
+- [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Absolutely continuous function on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
+- [Absolutely continuous function on an interval](../../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 
 ## Sources
 

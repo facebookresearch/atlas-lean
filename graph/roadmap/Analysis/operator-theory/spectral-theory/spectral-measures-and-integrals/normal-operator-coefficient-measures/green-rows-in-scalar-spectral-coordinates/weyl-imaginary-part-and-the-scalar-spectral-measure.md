@@ -11,12 +11,12 @@ $$
 ## Depends on
 
 - [Regular left basis and normalized right solution](regular-left-basis-and-normalized-right-solution.md)
-- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [The space $L^p$ of a measure](../../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bochner integral](../../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Spectrum and resolvent set of a self-adjoint operator](../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
+- [Spectrum and resolvent set of a self-adjoint operator](../../../spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
 - [Imaginary part of the Weyl coefficient as a spatial norm](weyl-imaginary-part-as-a-spatial-norm.md)
 - [Spectral coordinate of the right Weyl solution](spectral-coordinate-of-the-right-weyl-solution.md)
 
