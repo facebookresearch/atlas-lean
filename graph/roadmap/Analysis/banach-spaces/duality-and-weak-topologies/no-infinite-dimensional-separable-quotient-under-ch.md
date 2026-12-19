@@ -4,9 +4,13 @@ Assume $|\mathbb R|=\aleph_1$. This is the statement that, for each of the scala
 
 Ferrando, Kąkol, López-Pellicer and Śliwa (2018) write that "the classic separable quotient problem remains open". Its independence of ZFC, relative to the consistency of ZFC with a measurable cardinal, and in particular the negative statement here under the continuum hypothesis, has been claimed in an OpenAI preprint, "Relative independence of the separable quotient problem" (23 September 2026).
 
+## Depends on
+
+- [CH and the cardinality of the continuum](../../../SetTheory/cardinal-arithmetic/continuum-hypothesis/equivalent-forms-of-the-continuum-hypoth.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The page on [separable quotients from failure of weak-star sequential compactness](banach-alaoglu-theorem/separable-quotients-from-failure-of-weak-star-sequential-compactness.md) gives a necessary condition on any counterexample: its dual unit ball must be weak-star sequentially compact. Add pages for the remaining definitions and for the intermediate results in the cited preprint’s counterexample construction, with exact locators in the preprint and the formal development.
 
 ## Sources
 
