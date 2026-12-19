@@ -125,7 +125,7 @@ A good expansion states and links:
    entry in $1 + p^t\mathbb{Z}_p$ (Wedhorn, (2.5.4)), is $v_p(N)$ for a newform of level $N$;
 9. the integrality of $m_p(\rho)$ (Darmon–Diamond–Taylor, p. 54), which makes the two forms of the theorem
    equivalent; at finite level it is the
-   [integrality of Artin and Swan conductors](../../../AlgebraicGeometry/not-yet-classified/ramification-conductors/finite-image-artin-swan-integral.md).
+   [integrality of Artin and Swan conductors](../../../RingTheory/ramification/ramification-conductors/finite-image-artin-swan-integral.md).
 
 ## Depends on
 
