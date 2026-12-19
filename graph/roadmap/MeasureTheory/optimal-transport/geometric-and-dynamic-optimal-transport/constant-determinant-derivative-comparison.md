@@ -11,13 +11,13 @@ with $C$ independent of $\delta$. Here $D^k$ is the array of order $k$ derivativ
 ## Depends on
 
 - [Convex and strictly convex functions](../../../Analysis/hilbert-spaces/weak-lower-semicontinuity-and-minimization/convex-and-strictly-convex-functions.md)
-- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 
 ## Sources
 

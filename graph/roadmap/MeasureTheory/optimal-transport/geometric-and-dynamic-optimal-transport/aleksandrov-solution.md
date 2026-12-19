@@ -7,7 +7,7 @@ For a nonnegative density $h$, the notation $\det D^2u=h$ in this sense means $\
 ## Depends on
 
 - [Monge–Ampère measure of a convex function](monge-ampere-measure.md)
-- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 
 ## Sources
 
