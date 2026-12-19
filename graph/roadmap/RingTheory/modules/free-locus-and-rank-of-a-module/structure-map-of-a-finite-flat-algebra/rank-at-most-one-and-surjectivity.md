@@ -10,10 +10,6 @@ The following three conditions are equivalent:
 
 The last condition permits rank zero at some primes. Bijectivity in the second condition refers to the multiplication map, not to $f$.
 
-## Related results
-
-- [A commutative ring map is surjective exactly when it is finite and epic](https://github.com/facebookresearch/atlas-lean/blob/5c13c4e5c424236284143fc179919640c3ff521d/graph/roadmap/RingTheory/commutative-rings/epimorphisms-of-commutative-rings/finite-epimorphisms.md)
-
 ## Sources
 
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Module.Flat.tfae_algebraMap_surjective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/Rank.lean#L98 "Module.Flat.tfae_algebraMap_surjective").
