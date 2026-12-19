@@ -2,7 +2,7 @@
 
 - [A lower bound for the derivative of $\Phi$](phi-derivative-lower-bound.md)
 - [A lower bound for $\Phi$](phi-lower-bound.md)
-- [$\Phi(\log\log n)$ is at most $\log p_n$](phi-of-log-log-le-log-nth-prime.md)
+- [$\Phi(\log\log n)$ is at most $\log p_n$](phi-of-log-log-from-dusarts-bound.md)
 - [Nonnegativity of $H_1$](h1-nonnegative.md)
 - [Nonnegativity of $H_2$](h2-nonnegative.md)
 - [Nonnegativity of $H_3$](h3-nonnegative.md)
