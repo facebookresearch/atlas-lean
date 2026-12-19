@@ -173,4 +173,26 @@ example {r : ℝ × ℝ} (hr : r ∈ macCapacityRegion constant) : r = (0, 0) :=
   have h := closure_mono hsub (mem_macCapacityRegion_iff.mp hr (1 / 4) (by norm_num))
   simpa only [closure_singleton, Set.mem_singleton_iff] using h
 
+
+-- Client use of convexity: equal and unequal rational weights between two capacity pairs.
+example {W : Fin 2 × Fin 2 → PMF (Fin 2 × Fin 2)} {r r' : ℝ × ℝ}
+    (hr : r ∈ macCapacityRegion W) (hr' : r' ∈ macCapacityRegion W) :
+    (1 / 2 : ℝ) • r + (1 / 2 : ℝ) • r' ∈ macCapacityRegion W :=
+  convex_macCapacityRegion W hr hr' (by norm_num) (by norm_num) (by norm_num)
+
+example {W : Fin 2 × Fin 2 → PMF (Fin 2 × Fin 2)} {r r' : ℝ × ℝ}
+    (hr : r ∈ macCapacityRegion W) (hr' : r' ∈ macCapacityRegion W) :
+    (1 / 3 : ℝ) • r + (2 / 3 : ℝ) • r' ∈ macCapacityRegion W :=
+  convex_macCapacityRegion W hr hr' (by norm_num) (by norm_num) (by norm_num)
+
+-- Endpoint weights return the original pair.
+example {r r' : ℝ × ℝ} (hr : r ∈ macCapacityRegion constant)
+    (hr' : r' ∈ macCapacityRegion constant) :
+    (0 : ℝ) • r + (1 : ℝ) • r' ∈ macCapacityRegion constant :=
+  convex_macCapacityRegion constant hr hr' le_rfl zero_le_one (by norm_num)
+
+-- An empty input alphabet admits no code, and the empty region is convex.
+example : Convex ℝ (macCapacityRegion fun p : Empty × Unit => (p.1.elim : PMF Unit)) :=
+  convex_macCapacityRegion _
+
 end InformationTheory
