@@ -22,7 +22,7 @@
 - [Pairwise equivalence of propositions in a list](pairwise-equivalence-of-propositions-in-a-list/README.md)
 - [Induction on quotient representatives](induction-on-quotient-representatives/README.md)
 - [Small types](small-types/README.md)
-- [Multivariate polynomial functors](multivariate-polynomial-functors/README.md)
+- [Polynomial functors](polynomial-functors/README.md)
 - [Quotients of polynomial functors](quotients-of-polynomial-functors/README.md)
 - [Well-founded trees with specified branching](well-founded-trees-with-specified-branching/README.md)
 - [Coinductive trees from compatible approximations](coinductive-trees-from-compatible-approximations/README.md)

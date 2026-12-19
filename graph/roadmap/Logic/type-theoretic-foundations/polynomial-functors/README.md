@@ -1,4 +1,4 @@
-# Multivariate polynomial functors
+# Polynomial functors
 
 For a natural number $n$, an $n$-variable polynomial functor is specified by a type $A$ of shapes and, for each shape $a$, an $n$-tuple of types of positions. The shapes and all position types lie in the same universe.
 
