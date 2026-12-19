@@ -8,13 +8,13 @@ The half-interval integral uses the even circle datum; it is not a Fourier coeff
 
 ## Depends on
 
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Affine lift of equal data on the two slit faces](affine-lift-of-equal-data-on-the-two-slit-faces.md): the function projected on the outer circle is $-1-\cos\theta$.
 - [Half-integer cosine modes for the lifted slit data](half-integer-cosine-modes-for-the-lifted-slit-data.md)
-- [Orthonormality of the sine basis on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md): after rescaling the angular sine basis to $(-\pi,\pi)$, each surviving unnormalized cosine has squared norm $\pi$. Symmetry doubles the projection integral over $(0,\pi)$.
+- [Orthonormality of the sine basis on the unit interval](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md): after rescaling the angular sine basis to $(-\pi,\pi)$, each surviving unnormalized cosine has squared norm $\pi$. Symmetry doubles the projection integral over $(0,\pi)$.
 
 ## Sources
 
