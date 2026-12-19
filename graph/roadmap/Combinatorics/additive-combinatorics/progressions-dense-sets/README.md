@@ -29,4 +29,5 @@ The eight pages below from "The signed square-difference functional" to "Power d
 - [The weighted recurrence over exceptional prime sets](exceptional-prime-recurrence.md)
 - [Power decay of the signed square-difference functional](power-decay-of-square-difference-functional.md)
 - [A fixed power bound for square-difference-free sets](fixed-power-bound-for-square-difference-free-sets.md)
-- [Arithmetic progressions from divergent reciprocals](divergent-reciprocals-force-arithmetic-progressions.md)
+- [Progressions from divergent reciprocals under a summable dyadic extremal bound](progressions-from-divergent-reciprocals-under-a-dyadic-bound.md)
+- [Arithmetic progressions from divergent reciprocals](arithmetic-progressions-from-divergent-reciprocals.md)
