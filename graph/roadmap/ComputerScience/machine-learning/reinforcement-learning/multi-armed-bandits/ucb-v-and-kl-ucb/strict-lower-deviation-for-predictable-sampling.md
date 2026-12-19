@@ -27,8 +27,8 @@ It excludes $\widehat\mu=1$ and includes the endpoint means $\mu=0$ and $\mu=1$ 
 - [Predictable sequence](../../../../../Probability/martingales/martingales-submartingales-and-supermartingales/predictable-sequence.md)
 - [Binary Relative Entropy](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md)
 - [Binary Relative Entropy Term](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-term.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 

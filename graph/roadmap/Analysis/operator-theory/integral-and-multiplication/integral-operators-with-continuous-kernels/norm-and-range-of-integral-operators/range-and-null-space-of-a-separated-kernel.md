@@ -15,7 +15,7 @@ Both subspaces are closed for the supremum norm.
 - [Integral operator with a continuous kernel](../kernel-operator.md)
 - [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [Range of a linear map as a subspace of its target](../../../../../Algebra/modules/range-linear-map.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Closed set](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 
 ## Proof depends on

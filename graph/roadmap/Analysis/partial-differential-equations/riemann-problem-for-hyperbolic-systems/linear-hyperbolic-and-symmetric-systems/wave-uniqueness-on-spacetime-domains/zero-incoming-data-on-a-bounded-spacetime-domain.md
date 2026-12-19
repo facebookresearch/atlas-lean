@@ -20,7 +20,7 @@ If $u=0$ and $u_t=0$ on $\Sigma_-$, then $u=0$ throughout $\Omega$. No Cauchy da
 
 - [Sign of the normalized wave flux form](sign-of-the-normalized-wave-flux-form.md)
 - [Product rule for partial derivatives](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): multiply the wave equation by $u_t$ as in (9.2.2).
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md): use the scalar divergence theorem in spacetime on the portion below a horizontal slice.
 - [Implicit function theorem](../../../../real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the incoming normal has nonzero time component, so each smooth incoming face is locally a time graph; zero trace and $u_t=0$ there give zero spatial gradient.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): the integrand on the horizontal cap is continuous and nonnegative, so zero cap energy forces it to vanish everywhere on the open slice.

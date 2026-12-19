@@ -12,7 +12,7 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 
 ## Proof depends on
 
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the reduction to an algebraically closed field
+- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md), for the reduction to an algebraically closed field
 - [The image of a solvable Lie algebra under a surjective homomorphism is solvable](../solvable-and-nilpotent-lie-algebras/solvable-image.md)
 - [Center of a Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra-center.md), the kernel of the adjoint representation
 - [Quotient of a Lie algebra by an ideal](../solvable-and-nilpotent-lie-algebras/quotient-lie-algebra.md), for the faithful action of the quotient by the center

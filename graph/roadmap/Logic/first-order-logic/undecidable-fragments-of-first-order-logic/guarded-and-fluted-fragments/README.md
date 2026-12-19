@@ -11,3 +11,6 @@ The guarded, two-variable guarded and fluted fragments of first-order logic and 
 - [The two-variable guarded fragment with three linear orders is undecidable](gf2-with-three-linear-orders-is-undecidable.md)
 - [The two-variable guarded fragment with two transitive relations is undecidable](gf2-with-two-transitive-relations-is.md)
 - [The three-variable guarded fragment with one functional relation is undecidable](three-variable-guarded-fragment-with-one.md)
+- [Grid tiling system](grid-tiling-system.md)
+- [Tiling of the natural-number grid](natural-number-grid-tiling.md)
+- [Periodic tiling of the natural-number grid](periodic-natural-number-grid-tiling.md)

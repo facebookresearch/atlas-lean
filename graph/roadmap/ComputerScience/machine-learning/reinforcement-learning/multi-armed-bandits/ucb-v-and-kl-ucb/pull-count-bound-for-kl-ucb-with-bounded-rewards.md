@@ -57,9 +57,9 @@ $T$ pulls of the initialization. At $T=K$ there is no index round. If all arms t
 - [Policy for a stochastic bandit](../canonical-bandit-model/policy.md)
 - [Stochastic k-armed bandits: canonical history law](../stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 - [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 
@@ -81,7 +81,7 @@ For the upper tail at each fixed pull count and its sum beyond the cutoff:
 
 For comparing each sum with an integral:
 
-- [Riemann sums of an antitone function on a uniform mesh](../../../../../Analysis/sequences-and-series/convergence/sum-integral-comparisons/sum-mul-le-integral-le-sum-mul-of-antito.md)
+- [Riemann sums of an antitone function on a uniform mesh](../../../../../Analysis/sequences-and-series/convergence/convergence-tests/sum-integral-comparisons/sum-mul-le-integral-le-sum-mul-of-antito.md)
 
 ## Informally uses
 
