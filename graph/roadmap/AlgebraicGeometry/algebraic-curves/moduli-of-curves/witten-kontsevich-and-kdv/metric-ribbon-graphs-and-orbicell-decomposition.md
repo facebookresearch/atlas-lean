@@ -14,19 +14,19 @@ giving a cell decomposition whose top-dimensional cells (dimension $6g - 6 + 3n$
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/deligne-mumford-stack-of-stable-curves.md)
 - [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
+- [Strebel differentials with prescribed perimeters](strebel-differentials-with-prescribed-perimeters.md)
 
 ## Proof depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](../stable-curves-and-deligne-mumford/deligne-mumford-stack-of-stable-curves.md)
 - [Genus of a compact Riemann surface](../../jacobians-of-compact-riemann-surfaces/genus.md)
+- [Strebel differentials with prescribed perimeters](strebel-differentials-with-prescribed-perimeters.md)
+- [The critical ribbon graph and its face perimeters](strebel-critical-graph-and-face-perimeters.md)
+- [Reconstructing a Strebel surface from a metric ribbon graph](strebel-surface-from-metric-ribbon-graph.md)
 
 ## Expansion
 
-This node is still to be expanded into modular steps:
-
-- Jenkins–Strebel existence and uniqueness theorem for quadratic differentials with prescribed positive residues at marked points $p_1, \dots, p_n$ (Strebel 1984, Theorem 23.5);
-- construction of the critical horizontal graph as a metric ribbon graph and continuity of the bijection to $\operatorname{RG}^{\mathrm{met}}_{g,n}$ (Harer 1986; Kontsevich 1992, §2.1);
-- Kontsevich's compactification $\overline{\operatorname{RG}}^{\mathrm{met}}_{g,n}$ and its comparison map from $\overline{\mathcal{M}}_{g,n} \times \mathbb{R}_{>0}^n$ collapsing boundary strata on which face perimeters vanish (Kontsevich 1992, §2.2; Looijenga 1993).
+The analytic existence and uniqueness theorem treats smooth curves with at least one marked point and positive perimeters. The critical-graph construction reads the edge lengths and face perimeters from the differential, and strip gluing reconstructs a pointed surface and differential from the graph. The remaining steps are to identify the orbifold charts, including their automorphism actions, prove compatibility with the topology across orbicell boundaries, and establish the comparison with the compactified moduli space.
 
 ## Sources
 
