@@ -1074,6 +1074,7 @@ theorem tendsto_sum_integral_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
     (tendsto_add_atTop_iff_nat 1).mp hM'
   exact ⟨S ω₀ - c, hMfin⟩
 
+omit [IsProbabilityMeasure μ] in
 /-- **Kolmogorov three-series necessity, series (2)–(3).** If the partial
 sums of an independent sequence `Xₙ` converge almost surely, then for
 every `A > 0` the truncations `Yₙ = Xₙ · 1_{|Xₙ| ≤ A}` have convergent
@@ -1090,6 +1091,8 @@ theorem three_series_necessity_mean_variance {X : ℕ → Ω → ℝ}
     (∃ L : ℝ, Tendsto (fun n => ∑ k ∈ Finset.range n,
       ∫ ω, truncatedRV X A k ω ∂μ) atTop (nhds L)) ∧
     Summable (fun n => variance (truncatedRV X A n) μ) := by
+  -- Independence makes `μ` a probability measure.
+  have : IsProbabilityMeasure μ := hXindep.isProbabilityMeasure
   have h1 := ProbabilityTheory.summable_tail_prob_of_ae_tendsto hXmeas hXindep hA hXtend
   have hEv :=
     ProbabilityTheory.KolmogorovThreeSeries.ae_eventually_truncation_eq (X := X) (A := A) h1
