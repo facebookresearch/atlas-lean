@@ -10,6 +10,7 @@ module
 
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
+import MathlibExt.NumberTheory.GaussianResidueFibres
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.Prod
 import Mathlib.Tactic.LinearCombination
@@ -25,7 +26,6 @@ private lemma ev_mk {n : ℕ} {r : ZMod n} (h : r * r = ((-1 : ℤ) : ZMod n)) (
     ev r h (⟨a,b⟩:GaussianInt)=a+b*r := by rfl
 
 private def f := ev (18:ZMod 25) (by decide)
-private def g := (ev (2:ZMod 5) (by decide)).prod (ev (3:ZMod 5) (by decide))
 
 private lemma fk : Ideal.span {(⟨3,4⟩:GaussianInt)}=RingHom.ker f := by
   apply le_antisymm
@@ -38,20 +38,6 @@ private lemma fk : Ideal.span {(⟨3,4⟩:GaussianInt)}=RingHom.ker f := by
     refine ⟨⟨3*k-2*b,3*b-4*k⟩,?_⟩; apply Zsqrtd.ext
     · change a=3*(3*k-2*b)+(-1)*4*(3*b-4*k); omega
     · change b=3*(3*b-4*k)+4*(3*k-2*b); ring
-
-private lemma gk : Ideal.span {(5:GaussianInt)}=RingHom.ker g := by
-  apply le_antisymm
-  · apply (Ideal.span_singleton_le_iff_mem _).mpr; change g 5=0; decide +kernel
-  · rintro ⟨a,b⟩ H
-    change ((a:ZMod 5)+b*2,(a:ZMod 5)+b*3)=(0,0) at H
-    have A := congrArg Prod.fst H; have B := congrArg Prod.snd H
-    dsimp only at A B
-    have bv : (b:ZMod 5)=0 := by linear_combination B-A
-    have av : (a:ZMod 5)=0 := by linear_combination 3*A-2*B
-    obtain ⟨u,U⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp av
-    obtain ⟨v,V⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp bv
-    apply Ideal.mem_span_singleton.mpr; refine ⟨⟨u,v⟩,?_⟩
-    apply Zsqrtd.ext <;> simp [Zsqrtd.re_mul,Zsqrtd.im_mul,U,V]
 
 /-- **Equal Gaussian norms need not give equal Gaussian totients.**
 The moduli $3+4i=(2+i)^2$ and $5=(1+2i)(1-2i)$ both have norm $25$. Their quotient
@@ -66,12 +52,9 @@ public theorem gaussian_totients_at_equal_norm_twenty_five :
     Nat.card (GaussianInt ⧸ Ideal.span {(⟨3, 4⟩ : GaussianInt)})ˣ = 20 ∧
     Nat.card (GaussianInt ⧸ Ideal.span {(5 : GaussianInt)})ˣ = 16 := by
   have F : Function.Surjective f := fun a ↦ ⟨⟨a.val,0⟩,by simp [f,ev_mk]⟩
-  have G : Function.Surjective g := by
-    rintro ⟨u,v⟩; refine ⟨⟨(3*u-2*v).val,(v-u).val⟩,?_⟩
-    apply Prod.ext <;> change ((↑(_ : ZMod 5).val:ZMod 5)+↑(_ : ZMod 5).val*_) = _
-    all_goals simp only [ZMod.natCast_zmod_val]; ring
   let e := (Ideal.quotEquivOfEq fk).trans (RingHom.quotientKerEquivOfSurjective F)
-  let e' := (Ideal.quotEquivOfEq gk).trans (RingHom.quotientKerEquivOfSurjective G)
+  -- The quotient by five is `ZMod 5 × ZMod 5` by `gaussian_fibre_five_split`.
+  obtain ⟨e', -⟩ := gaussian_fibre_five_split
   refine ⟨by decide,by decide,by decide,by decide,?_,?_⟩
   · rw [Nat.card_congr (Units.mapEquiv e.toMulEquiv).toEquiv,Nat.card_eq_fintype_card]
     decide +kernel
