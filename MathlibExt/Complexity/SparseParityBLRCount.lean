@@ -23,13 +23,17 @@ open scoped BigOperators
 On a binary vector space of size $N=2^n$, let a Boolean table differ from a linear form
 on an error set of density $d$. Write $t$ for the probability that independent uniform
 $x,y$ and their sum all lie in the set. The rejection probability is $3d-6d^2+4t$.
-A single error away from zero gives $t=0$. An error at zero instead gives $t=1/N^2$.
+A single error away from zero gives $t=0$. An error at zero instead gives $t=d^2$, that is
+$1/N^2$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 1.28(c), p. 38, which asks why the leading coefficient three in
-the small-distance rejection bound cannot be increased. The exact finite rejection formula in
-terms of the error set’s additive triangles, and its single-error specialization distinguishing
-the origin, are proved here. -/
+Sources: M. Bellare, D. Coppersmith, J. Håstad, M. Kiwi and M. Sudan, *Linearity testing in
+characteristic two*, IEEE Trans. Inform. Theory 42 (1996), Lemma 2.3, p. 1787
+(not read; unverified), states the exact rejection probability, with the triangle term as the
+slack between the table and the linear form. R. O'Donnell,
+[*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May 2021 arXiv edition,
+Exercise 1.28(c), p. 38, asks why the leading coefficient three in the small-distance rejection
+bound cannot be increased, and its chapter notes, p. 41, point to that paper
+(not read; unverified). The single-error case evaluates the triangle term directly. -/
 theorem sparse_parity_blr_count (n : ℕ) (L : (Fin n → ZMod 2) →+ ZMod 2)
     (E : Finset (Fin n → ZMod 2)) :
     let e := fun x => if x∈E then (1:ℝ) else 0
