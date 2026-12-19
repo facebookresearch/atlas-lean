@@ -6,6 +6,7 @@ Let $(f_m)_{m \in \mathbb R_+}$ be increasing, differentiable, strictly concave 
 
 ## Depends on
 
+- [Network model and feasible rate allocations](network-model-and-feasible-rate-allocations.md)
 - [Utility-fair rate allocations](utility-fair-rate-allocations.md)
 - [Max-min fair rate allocations](max-min-fair-rate-allocations.md)
 

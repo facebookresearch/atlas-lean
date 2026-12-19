@@ -42,4 +42,4 @@
 - [The positive Lorentz group](positive-lorentz-group.md)
 - [Lorentz Reflection](lorentz-reflection.md)
 - [Is Lorentz Map lorentz Reflection](is-lorentz-map-lorentz-reflection.md)
-- [Lorentz Reflection involutive](lorentz-reflection-involutive.md)
+- [Module reflections are involutions](lorentz-reflection-involutive.md)

@@ -21,13 +21,13 @@ The same classification holds for every one-shot transparent game with $S > T > 
 
 ## Remarks
 
-The source presents these lists as all the Nash equilibria of the game: when (5) holds "there are two pure-strategy and one mixed-strategy NE", and "Otherwise there is only one pure-strategy NE" (Propositions 4 and 8); for the Example, "For $p_{\mathrm{see}} \ge 1/3$, $(1; 0; 1)$ is the only NE" (Corollary 7). Its proof takes the best responses among the strategies $(s_1; 0; 1)$, by Lemma 5 (proof of Lemma 6). These claims fail: the lists are not complete over all strategies, and among the strategies $(s_1; 0; 1)$ the case of equality in (6) and the Example at $p = 1/3$ have further equilibria; see the Expansion.
+The source presents these lists as all the Nash equilibria of the game: when (5) holds, it finds two pure-strategy NE together with one mixed-strategy NE, and else a single pure-strategy NE (Propositions 4 and 8); for the Example, $(1; 0; 1)$ is the unique NE whenever $p_{\mathrm{see}} \ge 1/3$ (Corollary 7). Its proof takes the best responses among the strategies $(s_1; 0; 1)$, by Lemma 5 (proof of Lemma 6). These claims fail: the lists are not complete over all strategies, and among the strategies $(s_1; 0; 1)$ the case of equality in (6) and the Example at $p = 1/3$ have further equilibria; see the Expansion.
 
 The source calls the equilibrium given by $s^1_1$ and $s^2_1$ mixed; this fails when (5) holds with equality and $p_{12} = p_{21}$, see the Expansion.
 
-The source's Lemma 5 adds that "The dominance of $(s_1; 0; s_3)$ is strict when $s_1 > 0$, the dominance of $(s_1; s_2; 1)$ is strict when $s_1 < 1$" (Methods), strict dominance being Definition 2's, with both inequalities strict; this fails, see the Expansion.
+The source's Lemma 5 adds that $(s_1; 0; s_3)$ dominates strictly when $s_1 > 0$ and $(s_1; s_2; 1)$ dominates strictly when $s_1 < 1$ (Methods), strict dominance being Definition 2's, with both inequalities strict; this fails, see the Expansion.
 
-The source assumes $0 < p_{12}, p_{21} < 1$ "for the sake of simplicity", since otherwise the game is equivalent to the classic sequential or simultaneous game (Methods, "Analysis of one-shot transparent games"), and that $p_{12} + p_{21} \le 1$ (Methods, "Transparent games between two players").
+The source assumes $0 < p_{12}, p_{21} < 1$ to keep things simple, since otherwise the game is equivalent to the classic sequential or simultaneous game (Methods, "Analysis of one-shot transparent games"), and that $p_{12} + p_{21} \le 1$ (Methods, "Transparent games between two players").
 
 ## Expansion
 

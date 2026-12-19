@@ -17,6 +17,6 @@ For $w=a_1\cdots a_k$ with letters in $X^{\pm1}$, set $t_0=1$ and $t_i=\overline
 
 ## Sources
 
-Source: R. Hartung, [*A Reidemeister-Schreier theorem for finitely L-presented groups*](https://arxiv.org/pdf/1108.2403v1), *International Electronic Journal of Algebra* 11 (2012), 125–159; arXiv:1108.2403v1, §3, definition of the Schreier map, the alphabet and the rewriting, pp. 6–7.
+Source: R. Hartung, [*A Reidemeister-Schreier theorem for finitely L-presented groups*](https://arxiv.org/pdf/1108.2403v1), *International Electronic Journal of Algebra* 11 (2012), 125–159; arXiv:1108.2403v1, §3, definition of the Schreier map, the alphabet and the rewriting, pp. 6–7. See also the [journal version](https://www.ieja.net/files/papers/volume-11/Volume-10--2011/10-V11-2012.pdf), p. 132.
 
-Source: L. Ribes and B. Steinberg, [*A Wreath Product Approach to Classical Subgroup Theorems*](https://arxiv.org/pdf/0812.0027v2), *L’Enseignement Mathématique* 56 (2010), 49–72; arXiv:0812.0027v2, §3.2, proof of Theorem 3.2.1, p. 8, for a step labeled by an inverse letter.
+Source: L. Ribes and B. Steinberg, [*A Wreath Product Approach to Classical Subgroup Theorems*](https://arxiv.org/pdf/0812.0027v2), *L’Enseignement Mathématique* 56 (2010), 49–72; arXiv:0812.0027v2, §3.2, proof of Theorem 3.2.1, p. 8, for a step labeled by an inverse letter. See also the [journal version](https://ems.press/content/serial-article-files/44207), p. 58.
