@@ -12,7 +12,26 @@ public import Cslib.Foundations.Relation.RelatesInSteps
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Pi
 
-/-! # Single-TC normal form for FO + TC via Immerman-Szelepcsenyi inductive counting -/
+/-!
+# Single-TC normal form for FO + TC via Immerman-Szelepcsényi inductive counting
+
+Every `TCFO` formula is equivalent on finite ordered graphs with `2 ≤ G.1` to a single standard
+transitive closure `StdReach G h2 ρ a ψ` from `minTuple` to `maxTuple` with a first-order body
+`IsFO ψ` (weaker than the quantifier-free body of Corollary 3(2) below) and `0 < a`.
+
+## References
+
+- Positive `TC` collapse into a single standard transitive closure:
+  [N. Immerman, *Languages That Capture Complexity Classes*
+  (§3, Theorem 3.3, pp. 7-9)][immerman1987languages].
+- Inductive counting and normal form for unrestricted `FO + TC`:
+  [N. Immerman, *Nondeterministic Space is Closed Under Complementation*
+  (Theorem 1, Lemmas 1-2, Corollary 3, pp. 2-4)][immerman1988nondeterministic].
+- Independent inductive-counting proof of complementation: R. Szelepcsényi,
+  "The Method of Forcing for Nondeterministic Automata", Bull. European Association Theor.
+  Comp. Sci. (Oct. 1987), 96-100 (cited via
+  [Immerman (1988), Ref. [16], p. 7][immerman1988nondeterministic]; not read; unverified).
+-/
 
 @[expose] public section
 
@@ -1140,18 +1159,18 @@ private theorem prefixCard_pow {n a : ℕ} (pred : (Fin a → Fin n) → Prop) :
   congr 1; ext u; simp [tupleVal_lt u]
 
 open Classical in
-private theorem prefixCard_succ {n a : ℕ} (hn : 0 < n) (pred : (Fin a → Fin n) → Prop)
+private theorem prefixCard_succ {n a : ℕ} (pred : (Fin a → Fin n) → Prop)
     {k : ℕ} (hk : k < n ^ a) :
     prefixCard pred (k + 1) =
-      prefixCard pred k + if pred (ofNatTuple hn a k) then 1 else 0 := by
+      prefixCard pred k + if pred (ofNatTuple a k hk) then 1 else 0 := by
   unfold prefixCard
   set S := Finset.univ.filter fun u : Fin a → Fin n => tupleVal u < k ∧ pred u
   set S' := Finset.univ.filter fun u : Fin a → Fin n => tupleVal u < k + 1 ∧ pred u
-  have hval : tupleVal (ofNatTuple hn a k) = k := tupleVal_ofNatTuple hn a k hk
-  by_cases hp : pred (ofNatTuple hn a k)
+  have hval : tupleVal (ofNatTuple a k hk) = k := tupleVal_ofNatTuple a k hk
+  by_cases hp : pred (ofNatTuple a k hk)
   · rw [ite_eq_left hp]
-    have hnot : ofNatTuple hn a k ∉ S := by simp [S, hval]
-    have heq : S' = insert (ofNatTuple hn a k) S := by
+    have hnot : ofNatTuple a k hk ∉ S := by simp [S, hval]
+    have heq : S' = insert (ofNatTuple a k hk) S := by
       ext u
       simp only [S', S, Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and]
       constructor
@@ -1171,7 +1190,7 @@ private theorem prefixCard_succ {n a : ℕ} (hn : 0 < n) (pred : (Fin a → Fin 
       rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with hlt' | heq'
       · exact ⟨hlt', hpu⟩
       · exfalso
-        have : u = ofNatTuple hn a k := tupleVal_injective (heq'.trans hval.symm)
+        have : u = ofNatTuple a k hk := tupleVal_injective (heq'.trans hval.symm)
         exact hp (this ▸ hpu)
     · rintro ⟨hlt, hpu⟩; exact ⟨by omega, hpu⟩
 
@@ -1188,10 +1207,9 @@ private theorem powTuple_eq_ofNatTuple {n a : ℕ} (h2 : 2 ≤ n) (ρ : ℕ → 
     (fun i : Fin (a + 1) =>
       consEnv (⟨0, by omega⟩ : Fin n) (consEnv (⟨1, by omega⟩ : Fin n) ρ)
         (if i.val = 0 then 1 else 0)) =
-      ofNatTuple (by omega : 0 < n) (a + 1) (n ^ a) := by
+      ofNatTuple (a + 1) (n ^ a) (Nat.pow_lt_pow_right h2 (Nat.lt_succ_self a)) := by
   apply tupleVal_injective
-  have hlt : n ^ a < n ^ (a + 1) := Nat.pow_lt_pow_right h2 (Nat.lt_succ_self a)
-  rw [tupleVal_ofNatTuple _ (a + 1) _ hlt, tupleVal_fin_succ]
+  rw [tupleVal_ofNatTuple, tupleVal_fin_succ]
   have htail : tupleVal (fun i : Fin a =>
       consEnv (⟨0, by omega⟩ : Fin n) (consEnv (⟨1, by omega⟩ : Fin n) ρ)
         (if i.succ.val = 0 then 1 else 0)) = 0 := by
@@ -1297,7 +1315,7 @@ theorem tcEval_cardGeF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
       (fun i : Fin A => consEnv z0 (consEnv z1 ρ)
         (Fin.append (fun j : Fin (a + 1) => if j.val = 0 then 1 else 0)
           (fun j : Fin (a + 1) => countVars j + 2) i)) =
-        Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) (G.1 ^ a)) (ρ ∘ countVars) := by
+        Fin.append (ofNatTuple (a + 1) (G.1 ^ a) hpowLt) (ρ ∘ countVars) := by
     intro z0 z1 hz0 hz1
     have h0' : z0 = ⟨0, by omega⟩ := Fin.ext hz0
     have h1' : z1 = ⟨1, by omega⟩ := Fin.ext hz1
@@ -1335,11 +1353,11 @@ theorem tcEval_cardGeF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
         rw [hz, prefixCard_zero]
       | @tail s t _ hst ih =>
         obtain ⟨hult, husucc, hc⟩ := (hstep z0 z1 s t).mp hst
-        rw [husucc, prefixCard_succ (by omega) pred hult]
+        rw [husucc, prefixCard_succ pred hult]
         have hbot : (fun i : Fin a => (s ∘ Fin.castAdd (a + 1)) i.succ) =
-            ofNatTuple (by omega : 0 < G.1) a (tupleVal (s ∘ Fin.castAdd (a + 1))) := by
+            ofNatTuple a (tupleVal (s ∘ Fin.castAdd (a + 1))) hult := by
           apply tupleVal_injective
-          rw [tupleVal_ofNatTuple _ a _ hult]
+          rw [tupleVal_ofNatTuple]
           have h0' := (tupleVal_lt_pow_iff (s ∘ Fin.castAdd (a + 1))).mp hult
           have hfs := tupleVal_fin_succ (s ∘ Fin.castAdd (a + 1))
           rw [h0', Nat.zero_mul, Nat.zero_add] at hfs
@@ -1348,19 +1366,20 @@ theorem tcEval_cardGeF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
         · omega
         · rw [hbot] at hpred; rw [ite_eq_left hpred]; omega
     have hres := hinv _ hreach
-    rw [hL, hR, tupleVal_ofNatTuple _ (a + 1) _ hpowLt] at hres
+    rw [hL, hR, tupleVal_ofNatTuple] at hres
     exact hres
   · intro hle
     refine ⟨⟨1, by omega⟩, ⟨0, by omega⟩, rfl, rfl, ?_⟩
     obtain ⟨hS, hE⟩ := hstartEnd ⟨0, by omega⟩ ⟨1, by omega⟩ rfl rfl
     rw [hS, hE]
-    have hbuild : ∀ k ≤ G.1 ^ a, ∀ c ≤ prefixCard pred k,
+    have hbuild : ∀ (k : ℕ) (hk : k ≤ G.1 ^ a) (c : ℕ) (hc : c ≤ prefixCard pred k),
         Relation.ReflTransGen
           (fun s t => tcEval G (tcBodyEnv s t (consEnv ⟨0, by omega⟩ (consEnv ⟨1, by omega⟩ ρ)))
             (tcBase G) (cardGeStepF a P))
           (Fin.append (minTuple G.1 (a + 1) (by omega)) (minTuple G.1 (a + 1) (by omega)))
-          (Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) k)
-            (ofNatTuple (by omega : 0 < G.1) (a + 1) c)) := by
+          (Fin.append (ofNatTuple (a + 1) k (lt_of_le_of_lt hk hpowLt))
+            (ofNatTuple (a + 1) c
+              (lt_of_le_of_lt (le_trans hc (prefixCard_le_pow pred k)) hpowLt))) := by
       intro k hk
       induction k with
       | zero =>
@@ -1368,53 +1387,45 @@ theorem tcEval_cardGeF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
         rw [prefixCard_zero] at hc
         have hc0 : c = 0 := by omega
         subst hc0
-        have hz : ofNatTuple (by omega : 0 < G.1) (a + 1) 0 = minTuple G.1 (a + 1) (by omega) :=
+        have hz : ofNatTuple (n := G.1) (a + 1) 0 (lt_of_le_of_lt hk hpowLt) =
+            minTuple G.1 (a + 1) (by omega) :=
           tupleVal_injective (by
-            rw [tupleVal_ofNatTuple _ _ _ (Nat.pow_pos (by omega))]
+            rw [tupleVal_ofNatTuple]
             exact ((tupleVal_eq_zero_iff _).mpr fun _ => rfl).symm)
         rw [hz]
       | succ k ih =>
         intro c hc
         have hklt : k < G.1 ^ a := by omega
-        have hcle : prefixCard pred k ≤ G.1 ^ a := prefixCard_le_pow pred k
-        rw [prefixCard_succ (by omega) pred hklt] at hc
+        rw [prefixCard_succ pred hklt] at hc
         by_cases hc1 : c ≤ prefixCard pred k
         · refine Relation.ReflTransGen.tail (ih (by omega) c hc1) ((hstep _ _ _ _).mpr ?_)
-          rw [hL, hR, hL, hR,
-            tupleVal_ofNatTuple _ (a + 1) k (lt_trans hklt hpowLt),
-            tupleVal_ofNatTuple _ (a + 1) (k + 1) (lt_of_le_of_lt hk hpowLt),
-            tupleVal_ofNatTuple _ (a + 1) c (lt_of_le_of_lt (le_trans hc1 hcle) hpowLt)]
+          rw [hL, hR, hL, hR, tupleVal_ofNatTuple, tupleVal_ofNatTuple, tupleVal_ofNatTuple]
           exact ⟨hklt, rfl, Or.inl rfl⟩
-        · have hpred : pred (ofNatTuple (by omega : 0 < G.1) a k) := by
+        · have hpred : pred (ofNatTuple a k hklt) := by
             by_contra hn; rw [ite_eq_right hn] at hc; omega
           have hceq : c = prefixCard pred k + 1 := by rw [ite_eq_left hpred] at hc; omega
           refine Relation.ReflTransGen.tail (ih (by omega) (prefixCard pred k) le_rfl)
             ((hstep _ _ _ _).mpr ?_)
-          have hclt : c < G.1 ^ (a + 1) := by
-            have hle' := prefixCard_le_pow pred (k + 1)
-            rw [prefixCard_succ (by omega) pred hklt, ite_eq_left hpred] at hle'
-            omega
-          rw [hL, hR, hL, hR,
-            tupleVal_ofNatTuple _ (a + 1) k (lt_trans hklt hpowLt),
-            tupleVal_ofNatTuple _ (a + 1) (k + 1) (lt_of_le_of_lt hk hpowLt),
-            tupleVal_ofNatTuple _ (a + 1) (prefixCard pred k) (lt_of_le_of_lt hcle hpowLt),
-            tupleVal_ofNatTuple _ (a + 1) c hclt]
+          rw [hL, hR, hL, hR, tupleVal_ofNatTuple, tupleVal_ofNatTuple,
+            tupleVal_ofNatTuple, tupleVal_ofNatTuple]
           refine ⟨hklt, rfl, Or.inr ⟨hceq, ?_⟩⟩
           have hbot : (fun i : Fin a =>
-              ofNatTuple (by omega : 0 < G.1) (a + 1) k i.succ) =
-              ofNatTuple (by omega : 0 < G.1) a k := by
+              ofNatTuple (n := G.1) (a + 1) k (lt_of_le_of_lt (by omega) hpowLt) i.succ) =
+              ofNatTuple a k hklt := by
             apply tupleVal_injective
-            rw [tupleVal_ofNatTuple _ a _ hklt]
-            have h0' := (tupleVal_lt_pow_iff (ofNatTuple (by omega : 0 < G.1) (a + 1) k)).mp
-              (by rw [tupleVal_ofNatTuple _ (a + 1) _ (lt_trans hklt hpowLt)]; exact hklt)
-            have hfs := tupleVal_fin_succ (ofNatTuple (by omega : 0 < G.1) (a + 1) k)
-            rw [tupleVal_ofNatTuple _ (a + 1) _ (lt_trans hklt hpowLt), h0',
-              Nat.zero_mul, Nat.zero_add] at hfs
+            rw [tupleVal_ofNatTuple]
+            have h0' := (tupleVal_lt_pow_iff
+              (ofNatTuple (n := G.1) (a + 1) k (lt_of_le_of_lt (by omega) hpowLt))).mp
+              (by rw [tupleVal_ofNatTuple]; exact hklt)
+            have hfs := tupleVal_fin_succ
+              (ofNatTuple (n := G.1) (a + 1) k (lt_of_le_of_lt (by omega) hpowLt))
+            rw [tupleVal_ofNatTuple, h0', Nat.zero_mul, Nat.zero_add] at hfs
             exact hfs.symm
           rw [hbot]; exact hpred
     have hfin := hbuild (G.1 ^ a) le_rfl (tupleVal (ρ ∘ countVars)) hle
-    have hcEq : ofNatTuple (by omega : 0 < G.1) (a + 1) (tupleVal (ρ ∘ countVars)) =
-        ρ ∘ countVars := tupleVal_injective (tupleVal_ofNatTuple _ _ _ (tupleVal_lt _))
+    have hcEq : ofNatTuple (n := G.1) (a + 1) (tupleVal (ρ ∘ countVars))
+        (lt_of_le_of_lt (le_trans hle (prefixCard_le_pow pred (G.1 ^ a))) hpowLt) =
+        ρ ∘ countVars := tupleVal_injective (tupleVal_ofNatTuple _ _ _)
     rwa [hcEq] at hfin
 
 -- Exact-count sweep given complementary `PosTC` witnesses `P` and `Q` (`Q ↔ ¬ P`).
@@ -1522,7 +1533,7 @@ theorem tcEval_cardEqF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
       (fun i : Fin A => consEnv z0 (consEnv z1 ρ)
         (Fin.append (fun j : Fin (a + 1) => if j.val = 0 then 1 else 0)
           (fun j : Fin (a + 1) => countVars j + 2) i)) =
-        Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) (G.1 ^ a)) (ρ ∘ countVars) := by
+        Fin.append (ofNatTuple (a + 1) (G.1 ^ a) hpowLt) (ρ ∘ countVars) := by
     intro z0 z1 hz0 hz1
     have h0' : z0 = ⟨0, by omega⟩ := Fin.ext hz0
     have h1' : z1 = ⟨1, by omega⟩ := Fin.ext hz1
@@ -1560,11 +1571,11 @@ theorem tcEval_cardEqF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
         rw [hz, prefixCard_zero]
       | @tail s t _ hst ih =>
         obtain ⟨hult, husucc, hc⟩ := (hstep z0 z1 s t).mp hst
-        rw [husucc, prefixCard_succ (by omega) pred hult]
+        rw [husucc, prefixCard_succ pred hult]
         have hbot : (fun i : Fin a => (s ∘ Fin.castAdd (a + 1)) i.succ) =
-            ofNatTuple (by omega : 0 < G.1) a (tupleVal (s ∘ Fin.castAdd (a + 1))) := by
+            ofNatTuple a (tupleVal (s ∘ Fin.castAdd (a + 1))) hult := by
           apply tupleVal_injective
-          rw [tupleVal_ofNatTuple _ a _ hult]
+          rw [tupleVal_ofNatTuple]
           have h0' := (tupleVal_lt_pow_iff (s ∘ Fin.castAdd (a + 1))).mp hult
           have hfs := tupleVal_fin_succ (s ∘ Fin.castAdd (a + 1))
           rw [h0', Nat.zero_mul, Nat.zero_add] at hfs
@@ -1573,62 +1584,65 @@ theorem tcEval_cardEqF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : ℕ
         · rw [hbot] at hnp; rw [ite_eq_right hnp]; omega
         · rw [hbot] at hp; rw [ite_eq_left hp]; omega
     have hres := hinv _ hreach
-    rw [hL, hR, tupleVal_ofNatTuple _ (a + 1) _ hpowLt] at hres
+    rw [hL, hR, tupleVal_ofNatTuple] at hres
     exact hres
   · intro heq
     refine ⟨⟨1, by omega⟩, ⟨0, by omega⟩, rfl, rfl, ?_⟩
     obtain ⟨hS, hE⟩ := hstartEnd ⟨0, by omega⟩ ⟨1, by omega⟩ rfl rfl
     rw [hS, hE]
-    have hbuild : ∀ k ≤ G.1 ^ a,
+    have hbuild : ∀ (k : ℕ) (hk : k ≤ G.1 ^ a),
         Relation.ReflTransGen
           (fun s t => tcEval G (tcBodyEnv s t (consEnv ⟨0, by omega⟩ (consEnv ⟨1, by omega⟩ ρ)))
             (tcBase G) (cardEqStepF a P Q))
           (Fin.append (minTuple G.1 (a + 1) (by omega)) (minTuple G.1 (a + 1) (by omega)))
-          (Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) k)
-            (ofNatTuple (by omega : 0 < G.1) (a + 1) (prefixCard pred k))) := by
+          (Fin.append (ofNatTuple (a + 1) k (lt_of_le_of_lt hk hpowLt))
+            (ofNatTuple (a + 1) (prefixCard pred k)
+              (lt_of_le_of_lt (prefixCard_le_pow pred k) hpowLt))) := by
       intro k hk
       induction k with
       | zero =>
-        rw [prefixCard_zero]
-        have hz : ofNatTuple (by omega : 0 < G.1) (a + 1) 0 = minTuple G.1 (a + 1) (by omega) :=
+        have hz : ofNatTuple (n := G.1) (a + 1) 0 (lt_of_le_of_lt hk hpowLt) =
+            minTuple G.1 (a + 1) (by omega) :=
           tupleVal_injective (by
-            rw [tupleVal_ofNatTuple _ _ _ (Nat.pow_pos (by omega))]
+            rw [tupleVal_ofNatTuple]
             exact ((tupleVal_eq_zero_iff _).mpr fun _ => rfl).symm)
-        rw [hz]
+        have hz2 : ofNatTuple (n := G.1) (a + 1) (prefixCard pred 0)
+            (lt_of_le_of_lt (prefixCard_le_pow pred 0) hpowLt) =
+            minTuple G.1 (a + 1) (by omega) :=
+          tupleVal_injective (by
+            rw [tupleVal_ofNatTuple, prefixCard_zero]
+            exact ((tupleVal_eq_zero_iff _).mpr fun _ => rfl).symm)
+        rw [hz, hz2]
       | succ k ih =>
         have hklt : k < G.1 ^ a := by omega
         refine Relation.ReflTransGen.tail (ih (by omega)) ((hstep _ _ _ _).mpr ?_)
-        rw [hL, hR, hL, hR,
-          tupleVal_ofNatTuple _ (a + 1) k (lt_trans hklt hpowLt),
-          tupleVal_ofNatTuple _ (a + 1) (k + 1) (lt_of_le_of_lt hk hpowLt),
-          tupleVal_ofNatTuple _ (a + 1) (prefixCard pred k)
-            (lt_of_le_of_lt (prefixCard_le_pow pred k) hpowLt),
-          tupleVal_ofNatTuple _ (a + 1) (prefixCard pred (k + 1))
-            (lt_of_le_of_lt (prefixCard_le_pow pred (k + 1)) hpowLt)]
+        rw [hL, hR, hL, hR, tupleVal_ofNatTuple, tupleVal_ofNatTuple,
+          tupleVal_ofNatTuple, tupleVal_ofNatTuple]
         have hbot : (fun i : Fin a =>
-            ofNatTuple (by omega : 0 < G.1) (a + 1) k i.succ) =
-            ofNatTuple (by omega : 0 < G.1) a k := by
+            ofNatTuple (n := G.1) (a + 1) k (lt_of_le_of_lt (by omega) hpowLt) i.succ) =
+            ofNatTuple a k hklt := by
           apply tupleVal_injective
-          rw [tupleVal_ofNatTuple _ a _ hklt]
-          have h0' := (tupleVal_lt_pow_iff (ofNatTuple (by omega : 0 < G.1) (a + 1) k)).mp
-            (by rw [tupleVal_ofNatTuple _ (a + 1) _ (lt_trans hklt hpowLt)]; exact hklt)
-          have hfs := tupleVal_fin_succ (ofNatTuple (by omega : 0 < G.1) (a + 1) k)
-          rw [tupleVal_ofNatTuple _ (a + 1) _ (lt_trans hklt hpowLt), h0',
-            Nat.zero_mul, Nat.zero_add] at hfs
+          rw [tupleVal_ofNatTuple]
+          have h0' := (tupleVal_lt_pow_iff
+            (ofNatTuple (n := G.1) (a + 1) k (lt_of_le_of_lt (by omega) hpowLt))).mp
+            (by rw [tupleVal_ofNatTuple]; exact hklt)
+          have hfs := tupleVal_fin_succ
+            (ofNatTuple (n := G.1) (a + 1) k (lt_of_le_of_lt (by omega) hpowLt))
+          rw [tupleVal_ofNatTuple, h0', Nat.zero_mul, Nat.zero_add] at hfs
           exact hfs.symm
-        rw [prefixCard_succ (by omega) pred hklt, hbot]
-        by_cases hp : pred (ofNatTuple (by omega : 0 < G.1) a k)
+        rw [prefixCard_succ pred hklt, hbot]
+        by_cases hp : pred (ofNatTuple a k hklt)
         · exact ⟨hklt, rfl, Or.inr ⟨by rw [ite_eq_left hp], hp⟩⟩
         · exact ⟨hklt, rfl, Or.inl ⟨by rw [ite_eq_right hp]; omega, hp⟩⟩
     have hfin := hbuild (G.1 ^ a) le_rfl
-    have hcEq : ofNatTuple (by omega : 0 < G.1) (a + 1) (prefixCard pred (G.1 ^ a)) =
-        ρ ∘ countVars := tupleVal_injective (by
-      rw [← heq, tupleVal_ofNatTuple _ _ _ (tupleVal_lt _)])
+    have hcEq : ofNatTuple (n := G.1) (a + 1) (prefixCard pred (G.1 ^ a))
+        (lt_of_le_of_lt (prefixCard_le_pow pred (G.1 ^ a)) hpowLt) =
+        ρ ∘ countVars := tupleVal_injective (by rw [tupleVal_ofNatTuple, ← heq])
     rwa [hcEq] at hfin
 
 end CountingSweeps
 
--- Immerman-Szelepcsenyi inductive counting in `PosTC`, proving `HasSingleTC.not`.
+-- Immerman-Szelepcsényi inductive counting in `PosTC`, proving `HasSingleTC.not`.
 
 section InductiveCounting
 
@@ -1770,34 +1784,30 @@ theorem tcEval_reachLeF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ : �
           (fun s t => tcEval G (tcBodyEnv s t (consEnv ⟨0, by omega⟩ ρ)) (tcBase G)
             (reachLeStepF a ψ))
           (Fin.append (minTuple G.1 (a + 1) (by omega)) (minTuple G.1 a (by omega)))
-          (Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) d) v) := by
+          (Fin.append (ofNatTuple (a + 1) d hd) v) := by
       intro d
       induction d with
       | zero =>
         intro hd v hv
         have hv' : v = minTuple G.1 a (by omega) := (Relation.RelatesWithinSteps.zero hv).symm
         subst hv'
-        have hz : ofNatTuple (by omega : 0 < G.1) (a + 1) 0 = minTuple G.1 (a + 1) (by omega) :=
+        have hz : ofNatTuple (n := G.1) (a + 1) 0 hd = minTuple G.1 (a + 1) (by omega) :=
           tupleVal_injective (by
-            rw [tupleVal_ofNatTuple _ _ _ hd]
+            rw [tupleVal_ofNatTuple]
             exact ((tupleVal_eq_zero_iff _).mpr fun _ => rfl).symm)
         rw [hz]
       | succ d ih =>
         intro hd v hv
         rcases relatesWithinSteps_succ_iff.mp hv with hstay | ⟨u, hu, huv⟩
         · refine Relation.ReflTransGen.tail (ih (by omega) v hstay) ((hstep _ _ _).mpr ?_)
-          rw [hL, hR, hL, hR,
-            tupleVal_ofNatTuple _ (a + 1) d (by omega),
-            tupleVal_ofNatTuple _ (a + 1) (d + 1) hd]
+          rw [hL, hR, hL, hR, tupleVal_ofNatTuple, tupleVal_ofNatTuple]
           exact ⟨rfl, Or.inl rfl⟩
         · refine Relation.ReflTransGen.tail (ih (by omega) u hu) ((hstep _ _ _).mpr ?_)
-          rw [hL, hR, hL, hR,
-            tupleVal_ofNatTuple _ (a + 1) d (by omega),
-            tupleVal_ofNatTuple _ (a + 1) (d + 1) hd]
+          rw [hL, hR, hL, hR, tupleVal_ofNatTuple, tupleVal_ofNatTuple]
           exact ⟨rfl, Or.inr huv⟩
     have hfin := hbuild (tupleVal (ρ ∘ dVars)) (tupleVal_lt _) (ρ ∘ vVars) hrl
-    have hdEq : ofNatTuple (by omega : 0 < G.1) (a + 1) (tupleVal (ρ ∘ dVars)) = ρ ∘ dVars :=
-      tupleVal_injective (tupleVal_ofNatTuple _ _ _ (tupleVal_lt _))
+    have hdEq : ofNatTuple (a + 1) (tupleVal (ρ ∘ dVars)) (tupleVal_lt _) = ρ ∘ dVars :=
+      tupleVal_injective (tupleVal_ofNatTuple _ _ _)
     rwa [hdEq] at hfin
 
 -- Subset-cardinality certificate directly on `prefixCard`.
@@ -2063,9 +2073,9 @@ theorem tcEval_countReachF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ :
   have honeTuple : (fun i : Fin (a + 1) =>
       consEnv (⟨0, by omega⟩ : Fin G.1) (consEnv (⟨1, by omega⟩ : Fin G.1) ρ)
         (if i.val = a then 1 else 0)) =
-      ofNatTuple (by omega : 0 < G.1) (a + 1) 1 := by
+      ofNatTuple (a + 1) 1 h1lt := by
     apply tupleVal_injective
-    rw [tupleVal_ofNatTuple _ (a + 1) 1 h1lt]
+    rw [tupleVal_ofNatTuple]
     have hgen : ∀ m : ℕ,
         tupleVal (fun i : Fin (m + 1) =>
           (if i.val = m then ⟨1, by omega⟩ else ⟨0, by omega⟩ : Fin G.1)) = 1 := by
@@ -2084,7 +2094,7 @@ theorem tcEval_countReachF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ :
       (fun i : Fin A => consEnv z0 (consEnv z1 ρ)
         (Fin.append (fun _ : Fin (a + 1) => 0)
           (fun j : Fin (a + 1) => if j.val = a then 1 else 0) i)) =
-        Fin.append (minTuple G.1 (a + 1) (by omega)) (ofNatTuple (by omega : 0 < G.1) (a + 1) 1) ∧
+        Fin.append (minTuple G.1 (a + 1) (by omega)) (ofNatTuple (a + 1) 1 h1lt) ∧
       (fun i : Fin A => consEnv z0 (consEnv z1 ρ)
         (Fin.append (fun j : Fin (a + 1) => dVars j + 2)
           (fun j : Fin (a + 1) => nVars j + 2) i)) =
@@ -2166,7 +2176,7 @@ theorem tcEval_countReachF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ :
           (fun s t => tcEval G (tcBodyEnv s t (consEnv z0 (consEnv z1 ρ))) (tcBase G)
             (countReachStepF a ψ))
           (Fin.append (minTuple G.1 (a + 1) (by omega))
-            (ofNatTuple (by omega : 0 < G.1) (a + 1) 1)) v →
+            (ofNatTuple (a + 1) 1 h1lt)) v →
         tupleVal (v ∘ Fin.natAdd (a + 1)) =
           reachCard G h2 ρ a ψ (tupleVal (v ∘ Fin.castAdd (a + 1))) := by
       intro v hr
@@ -2175,7 +2185,7 @@ theorem tcEval_countReachF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ :
         rw [hL, hR]
         have hz : tupleVal (minTuple G.1 (a + 1) (by omega)) = 0 :=
           (tupleVal_eq_zero_iff _).mpr fun _ => rfl
-        rw [hz, reachCard_zero, tupleVal_ofNatTuple _ _ 1 h1lt]
+        rw [hz, reachCard_zero, tupleVal_ofNatTuple]
       | tail _ hst ih =>
         obtain ⟨hd, hn⟩ := (hstepIff z0 z1 _ _ ih).mp hst
         rw [hd, hn]
@@ -2192,42 +2202,40 @@ theorem tcEval_countReachF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ :
           (fun s t => tcEval G (tcBodyEnv s t (consEnv ⟨0, by omega⟩ (consEnv ⟨1, by omega⟩ ρ)))
             (tcBase G) (countReachStepF a ψ))
           (Fin.append (minTuple G.1 (a + 1) (by omega))
-            (ofNatTuple (by omega : 0 < G.1) (a + 1) 1))
-          (Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) d)
-            (ofNatTuple (by omega : 0 < G.1) (a + 1) (reachCard G h2 ρ a ψ d))) := by
+            (ofNatTuple (a + 1) 1 h1lt))
+          (Fin.append (ofNatTuple (a + 1) d hd)
+            (ofNatTuple (a + 1) (reachCard G h2 ρ a ψ d) (hcardLt d))) := by
       intro d
       induction d with
       | zero =>
         intro hd
-        rw [reachCard_zero]
-        have hz : ofNatTuple (by omega : 0 < G.1) (a + 1) 0 = minTuple G.1 (a + 1) (by omega) :=
+        have hz : ofNatTuple (n := G.1) (a + 1) 0 hd = minTuple G.1 (a + 1) (by omega) :=
           tupleVal_injective (by
-            rw [tupleVal_ofNatTuple _ _ _ hd]
+            rw [tupleVal_ofNatTuple]
             exact ((tupleVal_eq_zero_iff _).mpr fun _ => rfl).symm)
-        rw [hz]
+        have h1eq : ofNatTuple (n := G.1) (a + 1) (reachCard G h2 ρ a ψ 0) (hcardLt 0) =
+            ofNatTuple (a + 1) 1 h1lt :=
+          tupleVal_injective (by rw [tupleVal_ofNatTuple, tupleVal_ofNatTuple, reachCard_zero])
+        rw [hz, h1eq]
       | succ d ih =>
         intro hd
         refine Relation.ReflTransGen.tail (ih (by omega)) ?_
-        have hNd : tupleVal (Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) d)
-              (ofNatTuple (by omega : 0 < G.1) (a + 1) (reachCard G h2 ρ a ψ d)) ∘
+        have hNd : tupleVal (Fin.append (ofNatTuple (a + 1) d (by omega))
+              (ofNatTuple (a + 1) (reachCard G h2 ρ a ψ d) (hcardLt d)) ∘
               Fin.natAdd (a + 1)) =
-            reachCard G h2 ρ a ψ (tupleVal (Fin.append (ofNatTuple (by omega : 0 < G.1) (a + 1) d)
-              (ofNatTuple (by omega : 0 < G.1) (a + 1) (reachCard G h2 ρ a ψ d)) ∘
+            reachCard G h2 ρ a ψ (tupleVal (Fin.append (ofNatTuple (a + 1) d (by omega))
+              (ofNatTuple (a + 1) (reachCard G h2 ρ a ψ d) (hcardLt d)) ∘
               Fin.castAdd (a + 1))) := by
-          rw [hL, hR, tupleVal_ofNatTuple _ (a + 1) d (by omega),
-            tupleVal_ofNatTuple _ (a + 1) _ (hcardLt d)]
+          rw [hL, hR, tupleVal_ofNatTuple, tupleVal_ofNatTuple]
         rw [hstepIff _ _ _ _ hNd]
-        simp only [hL, hR,
-          tupleVal_ofNatTuple (n := G.1) (by omega) (a + 1) d (by omega),
-          tupleVal_ofNatTuple (n := G.1) (by omega) (a + 1) (d + 1) hd,
-          tupleVal_ofNatTuple (n := G.1) (by omega) (a + 1) _ (hcardLt (d + 1))]
+        simp only [hL, hR, tupleVal_ofNatTuple]
         exact ⟨trivial, trivial⟩
     have hfin := hbuild (tupleVal (ρ ∘ dVars)) (tupleVal_lt _)
-    have hdEq : ofNatTuple (by omega : 0 < G.1) (a + 1) (tupleVal (ρ ∘ dVars)) = ρ ∘ dVars :=
-      tupleVal_injective (tupleVal_ofNatTuple _ _ _ (tupleVal_lt _))
-    have hnEq : ofNatTuple (by omega : 0 < G.1) (a + 1)
-        (reachCard G h2 ρ a ψ (tupleVal (ρ ∘ dVars))) = ρ ∘ nVars :=
-      tupleVal_injective (by rw [← heq, tupleVal_ofNatTuple _ _ _ (tupleVal_lt _)])
+    have hdEq : ofNatTuple (a + 1) (tupleVal (ρ ∘ dVars)) (tupleVal_lt _) = ρ ∘ dVars :=
+      tupleVal_injective (tupleVal_ofNatTuple _ _ _)
+    have hnEq : ofNatTuple (a + 1)
+        (reachCard G h2 ρ a ψ (tupleVal (ρ ∘ dVars))) (hcardLt _) = ρ ∘ nVars :=
+      tupleVal_injective (by rw [tupleVal_ofNatTuple, ← heq])
     rwa [hdEq, hnEq] at hfin
 
 -- Negation of `StdReach G h2 ρ a ψ` expressed in `PosTC`, hence collapsing to `HasSingleTC`.
@@ -2359,18 +2367,18 @@ theorem tcEval_negStdReachF {a : ℕ} (G : TCOrderedGraph) (h2 : 2 ≤ G.1) (ρ 
   · intro hnot
     have hcardLt : reachCard G h2 ρ a ψ (G.1 ^ a) < G.1 ^ (a + 1) :=
       lt_of_le_of_lt (prefixCard_le_pow _ _) hpowLt
-    let v := ofNatTuple (by omega : 0 < G.1) (a + 1) (reachCard G h2 ρ a ψ (G.1 ^ a))
+    let v := ofNatTuple (a + 1) (reachCard G h2 ρ a ψ (G.1 ^ a)) hcardLt
     refine ⟨⟨1, by omega⟩, ⟨0, by omega⟩, rfl, rfl, v, ?_, ?_⟩
     · change tcEval G (extendEnv v baseEnv) (tcBase G) _
       rw [tcEval_countReachF G h2, hpowVal, hcardEq]
       have hvComp : (extendEnv v baseEnv ∘ fun i : Fin (a + 1) => i.val) = v :=
         funext fun i => extendEnv_lt v _ i
-      rw [hvComp, tupleVal_ofNatTuple _ (a + 1) _ hcardLt]
+      rw [hvComp, tupleVal_ofNatTuple]
     · change tcEval G (extendEnv v baseEnv) (tcBase G) _
       rw [tcEval_cardGeF G h2, hbodyEq]
       have hvComp : (extendEnv v baseEnv ∘ fun i : Fin (a + 1) => i.val) = v :=
         funext fun i => extendEnv_lt v _ i
-      rw [hvComp, tupleVal_ofNatTuple _ (a + 1) _ hcardLt]
+      rw [hvComp, tupleVal_ofNatTuple]
       unfold reachCard
       dsimp only [E]
       rw [prefixCard_le_iff_forall]

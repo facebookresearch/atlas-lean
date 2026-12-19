@@ -74,8 +74,8 @@ private theorem startsWithTrue_iff (x : List Bool) :
 example : startsWithTrueProb ∈ NL :=
   mem_NL_of_regProg (by omega : 0 < 1) startsWithTrueProg startsWithTrueProb startsWithTrue_iff
 
--- End-to-end `compile_accepts_iff` exercising `guess`, `inc`, `copy`, `eq`, and `lt`.
-private def guessIncEqProg : RegProg 2 (Fin 6) where
+-- End-to-end `compile_accepts_iff` exercising `guess`, `copy`, `inc`, and `lt`.
+private def guessIncLtProg : RegProg 2 (Fin 6) where
   start := 0
   inst
     | ⟨0, _⟩ => .guess 0 1
@@ -85,33 +85,34 @@ private def guessIncEqProg : RegProg 2 (Fin 6) where
     | ⟨4, _⟩ => .accept
     | ⟨5, _⟩ => .reject
 
-example : ∃ p : (compile (by omega : 0 < 2) guessIncEqProg).ComputationPath [false, true],
+example : ∃ p : (compile (by omega : 0 < 2) guessIncLtProg).ComputationPath [false, true],
     p.last.Halted ∧ p.last.output = [true] := by
   rw [compile_accepts_iff]
   refine ⟨by decide, ⟨4, 1, Function.update (fun _ => ⟨0, by decide⟩) 1 ⟨1, by decide⟩⟩, ?_, rfl⟩
-  have h01 : RegStep guessIncEqProg [false, true]
-      (regInitCfg guessIncEqProg [false, true])
+  have h01 : RegStep guessIncLtProg [false, true]
+      (regInitCfg guessIncLtProg [false, true])
       ⟨1, 1, Function.update (fun _ => ⟨0, by decide⟩) 0 ⟨0, by decide⟩⟩ :=
     RegStep.guess rfl ⟨0, by decide⟩
-  have hupd0 : Function.update (fun _ : Fin 2 => (⟨0, by decide⟩ : Fin (2 ^ [false, true].length.size)))
+  have hupd0 : Function.update
+      (fun _ : Fin 2 => (⟨0, by decide⟩ : Fin (2 ^ [false, true].length.size)))
       0 ⟨0, by decide⟩ = fun _ => ⟨0, by decide⟩ := by
     funext i; fin_cases i <;> rfl
   rw [hupd0] at h01
-  have h12 : RegStep guessIncEqProg [false, true]
+  have h12 : RegStep guessIncLtProg [false, true]
       ⟨1, 1, fun _ => ⟨0, by decide⟩⟩
       ⟨2, 1, fun _ => ⟨0, by decide⟩⟩ := by
-    have := RegStep.copy (P := guessIncEqProg) (x := [false, true])
+    have := RegStep.copy (P := guessIncLtProg) (x := [false, true])
       (c := ⟨1, 1, fun _ => ⟨0, by decide⟩⟩) (src := 0) (dst := 1) (next := 2) rfl
     have hupd1 : Function.update
         (fun _ : Fin 2 => (⟨0, by decide⟩ : Fin (2 ^ [false, true].length.size)))
         1 ⟨0, by decide⟩ = fun _ => ⟨0, by decide⟩ := by
       funext i; fin_cases i <;> rfl
     simpa [hupd1] using this
-  have h23 : RegStep guessIncEqProg [false, true]
+  have h23 : RegStep guessIncLtProg [false, true]
       ⟨2, 1, fun _ => ⟨0, by decide⟩⟩
       ⟨3, 1, Function.update (fun _ => ⟨0, by decide⟩) 1 ⟨1, by decide⟩⟩ :=
     RegStep.incOk rfl (by decide)
-  have h34 : RegStep guessIncEqProg [false, true]
+  have h34 : RegStep guessIncLtProg [false, true]
       ⟨3, 1, Function.update (fun _ => ⟨0, by decide⟩) 1 ⟨1, by decide⟩⟩
       ⟨4, 1, Function.update (fun _ => ⟨0, by decide⟩) 1 ⟨1, by decide⟩⟩ :=
     RegStep.ltYes rfl (by decide)

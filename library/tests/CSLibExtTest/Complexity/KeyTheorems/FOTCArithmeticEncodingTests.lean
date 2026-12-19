@@ -37,11 +37,11 @@ example :
   simp [G, ρ]
 
 -- Base-n tuple value, roundtrip, and carry propagation in `tupleSuccF` on `d = 2` and `d = 0`.
-example : tupleVal (ofNatTuple (n := 5) (by omega) 2 17) = 17 :=
-  tupleVal_ofNatTuple (by omega) 2 17 (by decide)
+example : tupleVal (ofNatTuple (n := 5) 2 17 (by decide)) = 17 :=
+  tupleVal_ofNatTuple 2 17 (by decide)
 
-example : tupleVal (ofNatTuple (n := 5) (by omega) 0 0) = 0 :=
-  tupleVal_ofNatTuple (by omega) 0 0 (by decide)
+example : tupleVal (ofNatTuple (n := 5) 0 0 (by decide)) = 0 :=
+  tupleVal_ofNatTuple 0 0 (by decide)
 
 example :
     let G : TCOrderedGraph := (3, List.replicate 9 false)
@@ -150,79 +150,79 @@ example : (bitEncode sampleGraph5).length + 2 < sampleGraph5.1 ^ 3 :=
 -- Verify `inputSymbolF` at boundaries (`0`, `83`), header (`1`, `2`, `4`, `7`), and edge `(0, 0)` (`9`).
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 0 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 0 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) none) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 0 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 0) = 0
-    exact tupleVal_ofNatTuple (by omega) 3 0 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 0 (by decide)) = 0
+    exact tupleVal_ofNatTuple 3 0 (by decide)
   rw [h]; rfl
 
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 1 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 1 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) (some true)) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 1 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 1) = 1
-    exact tupleVal_ofNatTuple (by omega) 3 1 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 1 (by decide)) = 1
+    exact tupleVal_ofNatTuple 3 1 (by decide)
   rw [h]; decide
 
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 2 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 2 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) (some true)) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 2 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 2) = 2
-    exact tupleVal_ofNatTuple (by omega) 3 2 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 2 (by decide)) = 2
+    exact tupleVal_ofNatTuple 3 2 (by decide)
   rw [h]; decide
 
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 4 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 4 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) (some false)) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 4 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 4) = 4
-    exact tupleVal_ofNatTuple (by omega) 3 4 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 4 (by decide)) = 4
+    exact tupleVal_ofNatTuple 3 4 (by decide)
   rw [h]; decide
 
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 7 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 7 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) (some false)) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 7 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 7) = 7
-    exact tupleVal_ofNatTuple (by omega) 3 7 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 7 (by decide)) = 7
+    exact tupleVal_ofNatTuple 3 7 (by decide)
   rw [h]; decide
 
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 9 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 9 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) (some true)) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 9 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 9) = 9
-    exact tupleVal_ofNatTuple (by omega) 3 9 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 9 (by decide)) = 9
+    exact tupleVal_ofNatTuple 3 9 (by decide)
   rw [h]; decide
 
 example :
     let ρ : ℕ → Fin sampleGraph5.1 := fun j =>
-      if h : j < 3 then ofNatTuple (n := 5) (by omega) 3 83 ⟨j, h⟩ else ⟨0, by decide⟩
+      if h : j < 3 then ofNatTuple (n := 5) 3 83 (by decide) ⟨j, h⟩ else ⟨0, by decide⟩
     tcEval sampleGraph5 ρ (tcBase sampleGraph5) (inputSymbolF (fun i => i.val) none) := by
   intro ρ
   rw [tcEval_inputSymbolF sampleGraph5 sampleGraph5_len (by decide)]
   have h : tupleVal (ρ ∘ fun i : Fin 3 => i.val) = 83 := by
-    change tupleVal (ofNatTuple (n := 5) (by omega) 3 83) = 83
-    exact tupleVal_ofNatTuple (by omega) 3 83 (by decide)
+    change tupleVal (ofNatTuple (n := 5) 3 83 (by decide)) = 83
+    exact tupleVal_ofNatTuple 3 83 (by decide)
   rw [h]; decide
 
 -- Bounded-size first-order definability via `exists_fo_of_lt_bound`.
