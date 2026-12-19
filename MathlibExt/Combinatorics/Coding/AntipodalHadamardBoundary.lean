@@ -288,9 +288,11 @@ def sylvester : (k : ℕ) → Matrix (Fin (2^k)) (Fin (2^k)) ℤ
 For every natural number $k$, the integer Sylvester matrix $H$ = `sylvester k` of order $2^k$ is a
 Hadamard matrix: every entry is $1$ or $-1$, and $H H^{\mathsf T} = H^{\mathsf T} H = 2^k I$.
 
-Source: derived here, by induction on $k$, from Mathlib's `Matrix.IsHadamard.kronecker`
-(a Kronecker product of Hadamard matrices is Hadamard) and `Matrix.IsHadamard.reindex`. -/
+Source: J. J. Sylvester, *Philosophical Magazine* 34 (1867), 461–475 (not read; unverified):
+Sylvester's construction. -/
 theorem sylvester_hadamard (k : ℕ) : (sylvester k).IsHadamard := by
+  -- The Lean proof is an induction on `k` using Mathlib's `Matrix.IsHadamard.kronecker`
+  -- (a Kronecker product of Hadamard matrices is Hadamard) and `Matrix.IsHadamard.reindex`.
   induction k with
   | zero =>
     constructor
