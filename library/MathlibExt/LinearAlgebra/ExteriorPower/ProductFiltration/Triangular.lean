@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.LinearAlgebra.ExteriorPower.ProductFiltration.FirstSummandMap
 public import MathlibExt.LinearAlgebra.ExteriorPower.ProductFiltration.RelativeProjection
+public import MathlibExt.LinearAlgebra.ExteriorPower.ProductFiltration.Clipping
 
 /-!
 # Triangular maps preserve mixed exterior filtration
