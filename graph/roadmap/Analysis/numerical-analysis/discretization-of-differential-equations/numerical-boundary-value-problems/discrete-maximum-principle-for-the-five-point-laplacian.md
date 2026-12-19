@@ -15,7 +15,7 @@ If $v$ attains its maximum over $\bar\Omega_h$ at an interior point, then $4 v(x
 
 ## Related topics
 
-- [Monotone explicit schemes as convex combinations (discrete maximum principle)](../remaining-clauses-of-monotone-explicit-schemes-as-convex-com.md): the corresponding principle for explicit time stepping.
+- [Discrete maximum principle for the θ-scheme for the heat equation](../stability-of-finite-difference-schemes/discrete-maximum-principle-for-the-theta-scheme.md): the corresponding principle for time stepping of the heat equation.
 
 ## Sources
 

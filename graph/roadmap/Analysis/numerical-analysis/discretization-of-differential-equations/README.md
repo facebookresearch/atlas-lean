@@ -13,7 +13,6 @@ Time stepping by Euler, Runge–Kutta, multistep, theta, geometric, splitting an
 - [Strang's lemma](strang-s-lemma/README.md)
 - [Theta rule for exponential decay](theta-rule-for-exponential-decay/README.md)
 - [The CFL bound is necessary for pointwise convergence of explicit advection schemes on the line](cfl-condition-numerical-domain-of-dependence-must-contain-th.md)
-- [Monotone explicit schemes as convex combinations (discrete maximum principle)](remaining-clauses-of-monotone-explicit-schemes-as-convex-com.md)
 - [Nonconvergence of schemes violating the CFL condition](nonconvergence-of-schemes-violating-the-cfl-condition.md)
 - [Upwind scheme](upwind-scheme/README.md)
 - [Operator splitting](operator-splitting/README.md)

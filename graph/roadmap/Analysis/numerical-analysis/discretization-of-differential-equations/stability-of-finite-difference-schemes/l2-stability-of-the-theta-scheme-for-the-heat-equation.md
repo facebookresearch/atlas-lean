@@ -21,7 +21,7 @@ The eigenvectors $\varphi_m(x)\varphi_n(y)$ of $-\Delta_h$, with eigenvalues $\l
 
 ## Related topics
 
-- [Monotone explicit schemes as convex combinations (discrete maximum principle)](../remaining-clauses-of-monotone-explicit-schemes-as-convex-com.md): the maximum-norm counterpart, under $\mu(1 - \theta) \le \frac12$ in one dimension.
+- [Discrete maximum principle for the θ-scheme for the heat equation](discrete-maximum-principle-for-the-theta-scheme.md): the maximum-norm counterpart, under $\mu(1 - \theta) \le \frac12$ in one dimension.
 - [The θ-method](../euler-method/is-theta-method-run.md): the same time discretization for ordinary differential equations.
 
 ## Sources
