@@ -11,17 +11,16 @@ is injective. No nilpotence assumption on $J$ is made.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Maps of rings with chosen ideals](maps-of-pairs.md)
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Jacobson radical of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/jacobson-radical.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Idempotent element for a multiplication](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md)
-- [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
 
 ## Proof depends on
 
+- [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
 - [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md)
 - [The complement of an idempotent](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/complement-of-idempotent.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 
 ## Sources
 

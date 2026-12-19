@@ -9,24 +9,21 @@ Let $f:(A,I)\to(C,J)$ be a map of pairs, with $(C,J)$ Henselian. Let $A\to B$ be
 - [Étale algebra over a commutative ring](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
 - [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
-- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [The closed fibre after a map to a Henselian pair](closed-fibre-over-the-target-ideal.md)
-- [Étale lifting and the integral idempotent test](etale-sections-and-integral-idempotents.md)
-- [The complementary factor of the diagonal has zero closed fibre](factor-off-the-diagonal.md)
-- [Idempotents are determined modulo an ideal in the Jacobson radical](idempotents-modulo-a-jacobson-ideal.md)
 
 ## Proof depends on
 
+- [The closed fibre after a map of pairs](closed-fibre-over-the-target-ideal.md)
+- [Étale lifting and the integral idempotent test](etale-sections-and-integral-idempotents.md)
+- [The complementary factor of the diagonal has zero closed fibre](factor-off-the-diagonal.md)
+- [Idempotents are determined modulo an ideal in the Jacobson radical](idempotents-modulo-a-jacobson-ideal.md)
 - [Étaleness is preserved by extension of scalars](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-extension-of-scalars.md)
 - [Testing a Henselian pair on idempotents in integral algebras](../henselian-pairs-and-change-of-ideal/integral-algebra-idempotent-test.md)
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md)
 - [The multiplication homomorphism from a tensor square](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/weakly-etale-ring-maps/multiplying-the-tensor-factors.md)
 - [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
 - [Idempotent element for a multiplication](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md)
 - [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md)
-- Two sections give an algebra map from the tensor square by multiplying their values on the two factors.
+- [Universal-property criterion for a pushout square of algebras](../../algebras-and-differentials/is-pushout-of-forall-exists-unique-alg-h.md), for the map on the tensor square induced by two sections.
 
 ## Expansion
 

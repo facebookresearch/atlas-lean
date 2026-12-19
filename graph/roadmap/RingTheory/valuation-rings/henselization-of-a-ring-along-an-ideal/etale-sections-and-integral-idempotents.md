@@ -10,22 +10,23 @@ The first condition asks for existence, not for a choice of a unique lift.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Maps of rings with chosen ideals](maps-of-pairs.md)
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Étale algebra over a commutative ring](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
 - [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Idempotent element for a multiplication](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md)
-- [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
-- [Idempotents are determined modulo an ideal in the Jacobson radical](idempotents-modulo-a-jacobson-ideal.md)
 
 ## Proof depends on
 
-- [Testing a Henselian pair on idempotents in integral algebras](../henselian-pairs-and-change-of-ideal/integral-algebra-idempotent-test.md)
+- [Idempotents are determined modulo an ideal in the Jacobson radical](idempotents-modulo-a-jacobson-ideal.md)
+- [Multiplication-preserving maps preserve idempotent elements](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/multiplicative-images-of-idempotents.md)
 - [Units characterization of the Jacobson radical of a commutative ring](../../commutative-rings/jacobson-radical-unit-characterization.md)
 - [A complete family of central idempotents splits a semiring](../../ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/central-idempotents-split-a-semiring.md)
 - [Étale neighborhoods that preserve the quotient by the ideal](etale-neighborhoods.md)
-- Lifting idempotents after passing to an étale neighborhood, and the reduction to a monic polynomial with a simple root at one modulo the ideal.
+- [Lifting an idempotent of an integral algebra after an étale extension](lift-an-idempotent-after-etale-extension.md)
+- [A special monic relation for a lift of a fibre projector](monic-relation-for-a-fibre-projector.md)
+- [A ring Henselian at an ideal](../henselian-pairs-and-change-of-ideal/henselian-at-an-ideal.md)
 
 ## Expansion
 
@@ -37,5 +38,6 @@ For the implication from sections, handle Jacobson containment after an integral
 
 ## Sources
 
+- The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Tag 0EM0](https://stacks.math.columbia.edu/tag/0EM0), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2290-L2300), for the special polynomial used in the reduction in [Tag 09XI, proof of (5) ⇒ (2)](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2721-L2734).
 - The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [Lemma 15.11.6, Tag 09XI](https://stacks.math.columbia.edu/tag/09XI), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2553-L2574), conditions (2) and (4), including the [proof through the other equivalent conditions](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L2577-L2734).
 - The Stacks Project Authors, *The Stacks Project*, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (9 December 2026), *More on Algebra*, [lifting an idempotent after étale base change, Tag 07M4](https://stacks.math.columbia.edu/tag/07M4), [pinned text](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1978-L1985), for the étale neighborhood used in the proof.
