@@ -13,19 +13,20 @@ is reached or exceeded by $q$-ary linear codes at an unbounded sequence of block
 - [Linear code](../linear-codes/linear-code.md)
 - [Minimum distance](../linear-codes/min-dist.md)
 - [Increasing inverse of the q-ary entropy](q-ary-entropy-inverse.md)
+- [Deterministic construction of Toeplitz codes on the Gilbert–Varshamov bound](toeplitz-seed-search.md)
 
 ## Proof depends on
 
 - [Product distance of concatenated linear codes](concatenation-distance-product.md)
 - [Reed–Solomon code](../reed-solomon-codes/code.md)
+- [Dimension of a Reed-Solomon code](../reed-solomon-codes/finrank-code.md)
 - [Reed–Solomon codes meet the Singleton bound](../reed-solomon-codes/min-dist-code-eq-singleton.md)
 - [Gilbert–Varshamov bound for linear codes](../bounds-on-code-size/exists-linear-code-finrank-eq.md)
-- [Exhaustive search over Toeplitz seeds](toeplitz-seed-search.md)
 - [Volume of a Hamming ball, entropy upper bound](../bounds-on-code-size/sum-choose-mul-pow-le-exp.md)
 
 ## Proof outline
 
-Fix $r$ and use an inner code with relative distance at least $H_q^{-1}(1-r)-\varepsilon$. Give the outer Reed–Solomon code enough redundancy that the product of the two relative distances is at least $\delta$. The product of the rates can then approach the displayed bound from below. Over an extension field of size $q^k$, the outer length can be $q^k-1$, the inner code has dimension $k$, and the inner block length $n$ is of order $k$ for fixed $r$. The inner code comes from the exhaustive search over Toeplitz seeds: the entropy bound on the volume of a Hamming ball shows that the search's counting condition holds at the needed inner rate and distance once $n$ is large. The search computes fewer than $q^{3n-1}$ words and makes as many weight tests, which is polynomial in the concatenated block length. This is a bound for constructing the generator matrix, not for querying its entries in polylogarithmic time.
+Fix $r$ and use an inner code with relative distance at least $H_q^{-1}(1-r)-\varepsilon$. Give the outer Reed–Solomon code enough redundancy that the product of the two relative distances is at least $\delta$. The product of the rates can then approach the displayed bound from below. Over an extension field of size $q^k$, the outer length can be $q^k-1$, the inner code has dimension $k$, and the inner block length $n$ is of order $k$ for fixed $r$. The inner code comes from the deterministic Toeplitz construction: the entropy bound on the volume of a Hamming ball shows that its counting condition holds at the needed inner rate and distance once $n$ is large. Its $q^{O(k+n)}=q^{O(n)}$ operations are polynomial in the concatenated block length. This is a bound for constructing the generator matrix, not for querying its entries in polylogarithmic time.
 
 ## Sources
 

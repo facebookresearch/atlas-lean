@@ -1,16 +1,12 @@
-# Exhaustive search over Toeplitz seeds
+# Deterministic construction of Toeplitz codes on the Gilbert–Varshamov bound
 
-Let $F$ be a finite field with $q$ elements, and let $k$, $n$ and $d$ be natural numbers with $0<k\le n$ and $d>0$. Write
+Let $q$ be a prime power and let $F$ be the field with $q$ elements, given to an algorithm as a list of its $q$ elements together with its addition, its multiplication and a test for zero. For natural numbers $k$, $n$ and $d$ with $0<k\le n$ and $d>0$, write
 
 $$
-V=\sum_{i=0}^{d-1}\binom{n}{i}(q-1)^i
+V=\sum_{i=0}^{d-1}\binom{n}{i}(q-1)^i .
 $$
 
-for the number of words of length $n$ over $F$ of Hamming weight less than $d$. A $k\times n$ Toeplitz matrix over $F$ is given by its diagonal seed of $k+n-1$ symbols, so there are $q^{k+n-1}$ seeds. The search runs through all seeds in a fixed order. For each seed, with Toeplitz matrix $T$, it computes the word $mT$, entry by entry as $(mT)_j=\sum_{i}m_iT_{ij}$, for each of the $q^k-1$ nonzero messages $m\in F^k$ and tests whether its weight is at least $d$. It stops at the first seed whose $q^k-1$ words all pass and returns that $T$; if no seed passes, it reports failure. Then:
-
-1. If the search returns $T$, the code $\{mT : m\in F^k\}$ has dimension $k$ and minimum distance at least $d$.
-2. If $(q^k-1)V<q^n$, the search returns a matrix.
-3. The search computes at most $q^{k+n-1}(q^k-1)$ words $mT$ and makes at most that many weight tests. Since $k\le n$, both counts are below $q^{3n-1}$, and computing each word takes $kn$ multiplications and $(k-1)n$ additions in $F$.
+A $k\times n$ Toeplitz matrix over $F$ is given by its diagonal seed of $k+n-1$ symbols. There is a deterministic algorithm that, on input $k$, $n$ and $d$ with $(q^k-1)V<q^n$, outputs a diagonal seed whose Toeplitz matrix $T$ generates a code $\{mT : m\in F^k\}$ of dimension $k$ and minimum distance at least $d$, using $q^{O(k+n)}$ operations in $F$ (additions, multiplications and zero tests).
 
 ## Depends on
 
@@ -21,13 +17,15 @@ for the number of words of length $n$ over $F$ of Hamming weight less than $d$. 
 
 ## Proof depends on
 
+- [Diagonal seeds enumerate Toeplitz matrices without repetition](../../not-yet-classified/part-02/toeplitz-generator-ensemble/exists-unique-seed-iff.md)
+- [Size of a Hamming ball](../bounds-on-code-size/card-ball.md)
 - [Full dimension and distance from nonzero message weights](../../not-yet-classified/part-02/toeplitz-generator-ensemble/parameters-of-weight.md)
 - [Finite Toeplitz Gilbert–Varshamov bound](../../not-yet-classified/part-02/toeplitz-generator-ensemble/toeplitz-gv.md)
 
 ## Proof outline
 
-Item 1 is the implication from nonzero-message weights to dimension and distance. For item 2, the Toeplitz Gilbert–Varshamov bound says that the fraction of seeds sending some nonzero message to a word of weight below $d$ is at most $(q^k-1)V/q^n<1$, so some seed passes and the search stops at the latest there. Item 3 counts seeds times nonzero messages: $q^{k+n-1}(q^k-1)<q^{2k+n-1}\le q^{3n-1}$, and each of the $n$ entries of $mT$ is a sum of $k$ products.
+By the size of a Hamming ball, $V$ is the number of words of length $n$ of weight less than $d$, the count in the Toeplitz Gilbert–Varshamov bound. That bound gives, when $(q^k-1)V<q^n$, a seed whose Toeplitz matrix sends every nonzero message to a word of weight at least $d$. A search through all $q^{k+n-1}$ seeds in a fixed order, testing every nonzero message for each seed, therefore finds such a seed; the output depends only on the chosen order. Each test computes $mT$ from the entries of $m$ and $T$ and compares the number of nonzero entries with $d$, so the search uses $q^{O(k+n)}$ operations in $F$. The implication from nonzero-message weights to dimension $k$ and minimum distance at least $d$ gives the conclusion.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), August 26, 2025, §4.5, Exercise 4.6(2)–(4), pp. 88–89, for random Toeplitz generators on the Gilbert–Varshamov bound and for a deterministic construction of an $[n,k]_q$ code on that bound in time $q^{O(k+n)}$; §10.2, p. 192, which uses such a construction for the inner code of the Zyablov construction and calls it a brute force search. The search order and the entrywise computation of $mT$ are this page's choices; the counting condition $(q^k-1)V<q^n$ comes from the linked Toeplitz Gilbert–Varshamov page, and the counts in item 3 are derived here.
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), August 26, 2025, §4.5, Exercise 4.6(2)–(4), pp. 88–89, for random Toeplitz generators on the Gilbert–Varshamov bound and for a deterministic construction of an $[n,k]_q$ code on that bound in time $q^{O(k+n)}$; §10.2, p. 192, which uses such a construction for the inner code of the Zyablov construction and calls it a brute force search. The condition $(q^k-1)V<q^n$ and the conclusion on dimension and distance are those of the linked Toeplitz pages.
