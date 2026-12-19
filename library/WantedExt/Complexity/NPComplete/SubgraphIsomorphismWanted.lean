@@ -44,13 +44,4 @@ checkable in polynomial time. -/
 public theorem_wanted subgraphIsomorphism_mem_NP :
     subgraphIsomorphismDec ∈ Cslib.Complexity.NP
 
-/-- **CLIQUE reduces to SUBGRAPH ISOMORPHISM.** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), SUBGRAPH ISOMORPHISM. -/
-public theorem_wanted cliqueDec_polyManyOneRed_subgraphIsomorphism :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.Complexity.Karp.cliqueDec subgraphIsomorphismDec
-
 end MetaMathlibExt.Complexity.NPComplete.SubgraphIsomorphism
