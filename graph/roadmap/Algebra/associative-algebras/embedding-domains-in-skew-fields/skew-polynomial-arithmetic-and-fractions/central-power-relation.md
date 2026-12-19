@@ -16,7 +16,7 @@ The powers are taken in $B$ before passing to their classes.
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Quotient module](../../../modules/quotient-module.md)
 - [Finite dimension modulo a principal right ideal in a skew Laurent ring](finite-right-quotient.md)
 

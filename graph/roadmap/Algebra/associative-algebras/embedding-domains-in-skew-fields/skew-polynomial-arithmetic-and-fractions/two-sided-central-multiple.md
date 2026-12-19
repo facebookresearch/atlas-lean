@@ -16,14 +16,14 @@ The same factor $g$ works on both sides.
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [A relation among central powers modulo a principal right ideal](central-power-relation.md)
 
 ## Proof depends on
 
 - [A relation among central powers modulo a principal right ideal](central-power-relation.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [The twisted convolution product of skew polynomials](twisted-convolution.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
 

@@ -26,7 +26,7 @@ In particular, $\dim_{\mathbb F_q}\ker L=\dim_E\ker(A_L-I_d)$.
 ## Proof depends on
 
 - [Companion matrices acting on right remainders](companion-action.md), for the operator with matrix $A_L$, and [right division in the skew-polynomial ring](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md), part 2, for its kernel calculation.
-- [The center of the skew-polynomial ring](../../../associative-algebras/embedding-domains-in-skew-fields/skew-polynomial-arithmetic-and-fractions/centers.md), for commutation with the formal polynomial $x^{\sigma^n}-\lambda x$ under composition.
+- [The center of the skew-polynomial ring](../../../associative-algebras/embedding-domains-in-skew-fields/skew-polynomial-arithmetic-and-fractions/center-of-the-skew-polynomial-ring.md), for commutation with the formal polynomial $x^{\sigma^n}-\lambda x$ under composition.
 - [Greatest common right divisor](../../../associative-algebras/embedding-domains-in-skew-fields/skew-polynomial-arithmetic-and-fractions/right-gcd-bezout.md) and [least common left multiple and degree formula](../../../associative-algebras/embedding-domains-in-skew-fields/skew-polynomial-arithmetic-and-fractions/left-lcm.md), with [degree additivity for skew polynomials](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/skew-polynomial-ore-ring.md).
 - The comparison of degrees under twisting in the proof of Proposition 3, p. 10, used in the last step of Theorem 5, p. 12.
 

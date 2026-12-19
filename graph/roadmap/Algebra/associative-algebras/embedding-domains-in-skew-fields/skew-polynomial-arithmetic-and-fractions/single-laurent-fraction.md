@@ -19,7 +19,7 @@ The inverse here is taken in the commutative field $\operatorname{Frac}(Z)$. The
 ## Depends on
 
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Extending a skew Laurent ring over its center](central-scalar-extension.md)
 
 ## Proof depends on

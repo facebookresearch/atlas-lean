@@ -16,7 +16,7 @@ On the right, $\varphi(D)^{-1}$ denotes the two-sided inverse in $T$.
 ## Depends on
 
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Extending a skew Laurent ring over its center](central-scalar-extension.md)
 - [Ring with identity](../../../rings-and-fields/ring-with-identity.md)
 - [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)

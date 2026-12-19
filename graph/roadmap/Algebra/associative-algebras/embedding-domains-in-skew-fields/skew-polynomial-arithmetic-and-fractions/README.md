@@ -22,7 +22,9 @@ The position of a factor matters in a skew polynomial ring. Right division write
 Caruso’s proof of Lemma 1.2.2 uses a vector space rather than a quotient ring. Let $K$ be a field with an automorphism $\sigma$ of finite order $r$ and fixed field $F$. Put $B=K[X^{\pm1};\sigma]$ and $Y=X^r$. For $0\ne f\in B$, the finite dimension of $B/fB$ over $F$ gives a nontrivial linear relation among the classes of the powers of $Y$. The resulting polynomial in $Y$ belongs to the right ideal $fB$. Writing it as $fg$ with $g\in B$, Caruso shows that reversing the factors gives the same polynomial.
 
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
-- [Centers for a twist of finite order](centers.md)
+- [The center of a skew polynomial ring over a field](center-of-the-skew-polynomial-ring.md)
+- [A coefficient test for central skew Laurent polynomials](coefficient-test-for-laurent-centrality.md)
+- [The center of a skew Laurent polynomial ring over a field](center-of-the-skew-laurent-ring.md)
 - [Finite dimension modulo a principal right ideal in a skew Laurent ring](finite-right-quotient.md)
 - [A relation among central powers modulo a principal right ideal](central-power-relation.md)
 - [A skew Laurent polynomial has a common central multiple on both sides](two-sided-central-multiple.md)
