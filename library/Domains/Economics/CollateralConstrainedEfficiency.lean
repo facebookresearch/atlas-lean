@@ -82,8 +82,8 @@ commodity prices $p$, positive in every coordinate, when:
    $\sum_i \hat\varphi^i = \sum_i \hat\psi^i$;
 3. each plan meets the collateral constraint $\hat x^i_0 \ge \sum_j \hat\psi^i_j c_j$;
 4. each plan meets the budget constraint of every state $s$ at the prices $p$:
-   $p_s \cdot \hat x^i_s + D_s(\hat\psi^i) \le p_s \cdot e^i_s + p_s \cdot F_s(\hat x^i_0)
-   + D_s(\hat\varphi^i)$, where $D_s(\theta) = \sum_j \theta_j \min(A_j(s, p), p_s \cdot F_s(c_j))$
+   $p_s \cdot \hat x^i_s + D_s(\hat\psi^i) \le p_s \cdot e^i_s + p_s \cdot F_s(\hat x^i_0) +
+   D_s(\hat\varphi^i)$, where $D_s(\theta) = \sum_j \theta_j \min(A_j(s, p), p_s \cdot F_s(c_j))$
    is what a portfolio $\theta$ delivers in state $s$.
 
 Here $p_t$, $x_t$ and $e_t$ are the parts of $p$, $x$ and $e$ at spot $t$, the date-$0$ spot being
