@@ -16,10 +16,13 @@ The ratio uses the norms of the two solutions at the real energy, while the Weyl
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bound the two separated terms of the variation-of-parameters integral by the truncated weighted norms.
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the reverse triangle inequality for the truncated weighted norm bounds the norm of the real-energy combination below by the absolute difference of the two term norms in the proof of (9.91).
+- [Two independent real-energy solutions cannot both be square integrable at a limit-point endpoint](two-real-energy-solutions-at-a-limit-point-endpoint.md)
+- [Weighted variation of parameters for a change of spectral parameter](weighted-variation-of-parameters-for-a-change-of-spectral-parameter.md)
 
 ## Expansion
 
-Attach the limit-point input for the scale correspondence (Theorem 9.9, p. 227), the weighted variation-of-parameters formula (9.10), and the Weyl imaginary-part identity (9.56) used in Lemma 9.23, p. 242.
+
+The limit-point obstruction supplies the divergence input for the scale correspondence (9.90), and weighted variation of parameters gives the integral representation for comparing solutions at the two energies. Attach the Weyl imaginary-part identity (9.56) and the truncated-norm argument in the proof of Lemma 9.23 that gives (9.91) and the two numerical bounds.
 
 ## Sources
 
