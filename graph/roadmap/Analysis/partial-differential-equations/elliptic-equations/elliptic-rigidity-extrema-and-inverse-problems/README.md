@@ -13,3 +13,4 @@
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
 - [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
 - [Separation in planar parabolic coordinates](separation-in-planar-parabolic-coordinates/README.md)
+- [Separated Dirichlet modes in an ellipse](separated-dirichlet-modes-in-an-ellipse/README.md)
