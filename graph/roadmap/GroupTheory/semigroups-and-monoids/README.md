@@ -25,3 +25,4 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Monoid homomorphisms and their products](monoid-homomorphisms-and-their-products/README.md)
 - [Monoid structure and transport](monoid-structure-and-transport/README.md)
 - [Submonoids and subsemigroups](submonoids-and-subsemigroups/README.md)
+- [Commutation, ideals and units](commutation-ideals-and-units/README.md)
