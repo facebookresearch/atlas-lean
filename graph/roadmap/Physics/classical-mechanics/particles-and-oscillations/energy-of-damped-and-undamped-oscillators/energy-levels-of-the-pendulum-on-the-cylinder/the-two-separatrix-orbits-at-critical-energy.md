@@ -15,7 +15,11 @@ The level $H^{-1}(2)$ consists of the inverted equilibrium $([\pi],0)$ and two n
 
 ## Expansion
 
-Attach the two velocity branches at energy two and their approach to the inverted rest position in the lifted phase portrait of §6.7, p. 205.
+- Prove that solving the energy equation for the velocity gives $H^{-1}(2)=\lbrace([\theta],v):v=\pm2\cos(\theta/2)\rbrace$ in the lift $-\pi<\theta\le\pi$ (Teschl, 2012, Section 6.7, (6.45) and (6.47), p. 203).
+- Prove that the solution through $([\pi],0)$ is constant (stated without proof in Teschl, 2012, Section 6.7, p. 205).
+- Prove that a solution on the graph $v=2\cos(\theta/2)$ with $-\pi<\theta<\pi$ never reaches $\theta=\pm\pi$ (not covered in Teschl, 2012, Section 6.7).
+- Prove that along $v=2\cos(\theta/2)$ with $-\pi<\theta<\pi$ the angle is strictly increasing, and strictly decreasing along $v=-2\cos(\theta/2)$ (not covered in Teschl, 2012, Section 6.7).
+- Prove that a solution whose angle lift is monotone and bounded in $(-\pi,\pi)$ converges, as $t\to\pm\infty$, to an equilibrium of the lifted system (not covered in Teschl, 2012, Section 6.7).
 
 ## Sources
 
