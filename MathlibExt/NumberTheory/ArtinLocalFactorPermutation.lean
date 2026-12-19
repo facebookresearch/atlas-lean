@@ -8,9 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.RingTheory.Artinian.Ring
 public import Mathlib.RingTheory.LocalRing.Basic
-import Mathlib.Tactic
+public import Mathlib.Algebra.Ring.Pi
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.Algebra.Group.Idempotent
+import Mathlib.Tactic.Choose
 
 /-!
 # Recovering the local factors of a ring product
@@ -37,14 +39,12 @@ private lemma chooseFactor {ι : Type*} [Finite ι] {A : ι → Type*} [∀ i, C
     funext j; by_cases h : j=i
     · subst j; simp [e]
     · simp [e,h]
-  have sum : ∑ i, e i=1 := by ext j; simp [e,Finset.sum_apply]
-  obtain ⟨i,hi⟩ : ∃ i, f (e i) ≠ 0 := by
-    by_contra! h; have v := congrArg f sum; simp [map_sum,h] at v
-  have idem : f (e i)*f (e i)=f (e i) := by rw [← map_mul,de]; simp [e]
-  have one : f (e i)=1 := by
-    rcases IsLocalRing.isUnit_or_isUnit_one_sub_self (f (e i)) with hu|hu
-    · exact hu.mul_left_cancel (by simpa using idem)
-    · exfalso; apply hi; apply hu.mul_right_cancel; linear_combination -idem
+  have sum : ∑ i, e i=1 := Finset.univ_sum_single (1 : ∀ j, A j)
+  obtain ⟨i,-,hu⟩ := IsLocalRing.exists_of_isUnit_sum (s := Finset.univ) (f := fun i ↦ f (e i))
+    (by rw [← map_sum,sum,map_one]; exact isUnit_one)
+  have idem : IsIdempotentElem (f (e i)) := by
+    rw [IsIdempotentElem,← map_mul,de]; simp [e]
+  have one : f (e i)=1 := (IsIdempotentElem.iff_eq_one_of_isUnit hu).mp idem
   have single (x : ∀ j, A j) : f (Pi.single i (x i))=f x := by rw [← de,map_mul,one,one_mul]
   let g : A i →+* B :=
     { toFun := fun a ↦ f (Pi.single i a)
@@ -66,15 +66,18 @@ private lemma fixed {ι : Type*} {A : ι → Type*} [∀ i, CommRing (A i)] [∀
   by_contra ne; have eq := h (Pi.single j 1); simp [ne] at eq
 
 /-- **An isomorphism of finite products of local rings uniquely identifies the factors.**
-The original isomorphism evaluates on each output coordinate by a ring equivalence from
-one input coordinate. Both the matching permutation and all factor maps are unique.
+Let $(A_i)_{i\in\iota}$ and $(B_j)_{j\in\kappa}$ be families of commutative local rings indexed
+by finite types, and let $f:\prod_i A_i\to\prod_j B_j$ be a ring isomorphism. Then there is a
+unique pair of a bijection $\sigma$ from the output indices $\kappa$ to the input indices
+$\iota$ and ring isomorphisms $u_j:A_{\sigma(j)}\to B_j$ such that
+$f(x)_j=u_j(x_{\sigma(j)})$ for every $x$ and every $j$.
 
 Source: Brian Conrad, Math 210B, *Canonicity of local decomposition of artinian rings*,
 §2, especially Lemma 2.3, pp. 1–2,
 <https://math.stanford.edu/~conrad/210BPage/handouts/artindecomp.pdf>. The handout assumes
 Artin local rings; the idempotent proof here does not need the Artinian hypothesis. -/
 public theorem artin_local_factor_permutation {ι κ : Type*} [Finite ι] [Finite κ]
-    [Nonempty ι] [Nonempty κ] (A : ι → Type*) (B : κ → Type*)
+    (A : ι → Type*) (B : κ → Type*)
     [∀ i, CommRing (A i)] [∀ j, CommRing (B j)]
     [∀ i, IsLocalRing (A i)] [∀ j, IsLocalRing (B j)] (f : (∀ i, A i) ≃+* (∀ j, B j)) :
     ∃! data : Σ σ : κ ≃ ι, ∀ j, A (σ j) ≃+* B j,
