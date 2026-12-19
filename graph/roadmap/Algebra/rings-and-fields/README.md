@@ -24,3 +24,4 @@ Elementary theory of semirings, rings, division rings and fields: homomorphisms 
 - [When additive subgroups of a ring are ideals](when-additive-subgroups-are-ideals.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](domain.md)
 - [Integral domains and fields of fractions](integral-domains-and-fields-of-fractions/README.md)
+- [The field predicate for a semiring](the-field-predicate-for-a-semiring/README.md)
