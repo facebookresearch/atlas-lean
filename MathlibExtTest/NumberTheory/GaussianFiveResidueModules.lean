@@ -11,3 +11,14 @@ module
 import MathlibExt.NumberTheory.GaussianFiveResidueModules
 
 #print axioms GaussianInt.gaussian_five_residue_modules_distinct
+
+-- Pins both images of `i` and both zero-map directions.
+example :
+    ∃ (e : (GaussianInt ⧸ Ideal.span {(⟨1,2⟩ : GaussianInt)}) ≃+* ZMod 5)
+      (d : (GaussianInt ⧸ Ideal.span {(⟨1,-2⟩ : GaussianInt)}) ≃+* ZMod 5),
+      e (Ideal.Quotient.mk _ ⟨0,1⟩)=2 ∧ d (Ideal.Quotient.mk _ ⟨0,1⟩)=3 ∧
+      (∀ f : (GaussianInt ⧸ Ideal.span {(⟨1,2⟩ : GaussianInt)}) →ₗ[GaussianInt]
+        (GaussianInt ⧸ Ideal.span {(⟨1,-2⟩ : GaussianInt)}), f=0) ∧
+      ∀ f : (GaussianInt ⧸ Ideal.span {(⟨1,-2⟩ : GaussianInt)}) →ₗ[GaussianInt]
+        (GaussianInt ⧸ Ideal.span {(⟨1,2⟩ : GaussianInt)}), f=0 :=
+  GaussianInt.gaussian_five_residue_modules_distinct

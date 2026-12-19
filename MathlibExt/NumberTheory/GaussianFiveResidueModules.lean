@@ -11,7 +11,7 @@ module
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
-import Mathlib.Tactic
+import Mathlib.Algebra.Field.ZMod
 
 /-!
 # The two simple Gaussian modules above five
