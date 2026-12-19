@@ -46,18 +46,16 @@ private lemma quartic_irr : Irreducible (X^4+4*X^2+2 : ℚ[X]) := by
 
 /-- **An order-four Galois action on the roots of a rational quartic.**
 For $f=X^4+4X^2+2$ and any complex root $\alpha$, the field $K=\mathbb Q(\alpha)$ is a
-splitting field of the irreducible polynomial $f$. Its Galois group is cyclic of order four.
-A generator sends $x=\alpha$ in $K$ to $(x^2+2)/x$. The cubic resolvent in the pair-product
-convention factors as $(X-4)(X^2-8)$.
+splitting field of the irreducible polynomial $f$. Its group of $\mathbb Q$-automorphisms has
+order four and contains an automorphism of order four sending $x=\alpha$ in $K$ to $(x^2+2)/x$.
 
-Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (2022), Example 4.11, p. 51, gives irreducibility, the resolvent factors, and cyclic Galois group; Lemma 4.9, p. 50, specifies the resolvent convention. The coordinate formula for the generator is derived here. -/
+Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (2022), Example 4.11, p. 51, gives irreducibility and the cyclic Galois group of order four. The coordinate formula for the generator is derived here. -/
 public theorem cyclic_quartic_four_two_splitting {α : ℂ} (hα : α ^ 4 + 4 * α ^ 2 + 2 = 0) :
     let f : ℚ[X] := X ^ 4 + 4 * X ^ 2 + 2
     let K := ℚ⟮α⟯
     let x : K := AdjoinSimple.gen ℚ α
     Irreducible f ∧ f.IsSplittingField ℚ K ∧ Nat.card (K ≃ₐ[ℚ] K) = 4 ∧
-      (∃ σ : K ≃ₐ[ℚ] K, orderOf σ = 4 ∧ σ x = (x ^ 2 + 2)/x) ∧
-      (X^3-4*X^2-8*X+32 : ℚ[X]) = (X-4)*(X^2-8) := by
+      (∃ σ : K ≃ₐ[ℚ] K, orderOf σ = 4 ∧ σ x = (x ^ 2 + 2)/x) := by
   intro f K x
   have hm : f.Monic := by dsimp [f]; monicity!
   have ha : aeval α f=0 := by simpa [f,map_ofNat] using hα
@@ -109,6 +107,6 @@ public theorem cyclic_quartic_four_two_splitting {α : ℂ} (hα : α ^ 4 + 4 * 
     have h2 : ¬orderOf σ ∣ 2 := fun h => h₂ (orderOf_dvd_iff_pow_eq_one.mp h)
     obtain ⟨j,hj,e⟩ := (Nat.dvd_prime_pow Nat.prime_two (m := 2)).mp hdv
     interval_cases j <;> simp_all
-  exact ⟨quartic_irr,split,card,⟨σ,h4,hσ⟩,by ring⟩
+  exact ⟨quartic_irr,split,card,⟨σ,h4,hσ⟩⟩
 
 end IntermediateField
