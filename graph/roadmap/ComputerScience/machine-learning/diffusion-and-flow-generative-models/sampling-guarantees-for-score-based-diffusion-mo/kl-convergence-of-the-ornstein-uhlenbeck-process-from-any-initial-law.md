@@ -26,7 +26,7 @@ See also [Stationarity of the standard Gaussian](ou-marginal-std-gaussian.md).
 - [Density of the forward Ornstein–Uhlenbeck marginal relative to the standard Gaussian](ou-marginal-density.md)
 - [Ornstein–Uhlenbeck entropy decay for smooth densities](ou-entropy-decay-smooth.md)
 - [Gross' logarithmic Sobolev inequality](../../../../Probability/concentration-inequalities/transport-cost-inequalities/kl-div-with-density-std-gaussian-le.md)
-- [Lower semicontinuity of the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-of-the-kl-divergence.md)
+- [Lower semicontinuity of the Kullback–Leibler divergence on a metric space](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-on-a-metric-space.md)
 
 ## Expansion
 
