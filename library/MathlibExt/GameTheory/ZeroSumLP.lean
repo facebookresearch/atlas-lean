@@ -309,47 +309,6 @@ private theorem stdSimplex_of_weights {k : ℕ} (w : Fin k → ℝ)
   have hcongr := congrFun hp i
   simpa using hcongr
 
--- These bounds duplicate the private bounds of `ZeroSumOptimal`; share them when those go public.
-private theorem abs_payoff_term_le (A : Matrix (Fin m) (Fin n) ℝ)
-    (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) (i : Fin m) (j : Fin n) :
-    |p.weights i * A i j * q.weights j| ≤ |A i j| := by
-  have hpi : 0 ≤ p.weights i := StdSimplex.weights_nonneg i
-  have hpi1 : p.weights i ≤ 1 := StdSimplex.weights_apply_le_one p i
-  have hqj : 0 ≤ q.weights j := StdSimplex.weights_nonneg j
-  have hqj1 : q.weights j ≤ 1 := StdSimplex.weights_apply_le_one q j
-  have hA : 0 ≤ |A i j| := abs_nonneg _
-  simp only [abs_mul, abs_of_nonneg hpi, abs_of_nonneg hqj]
-  calc p.weights i * |A i j| * q.weights j
-      ≤ 1 * |A i j| * q.weights j :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpi1 hA) hqj
-    _ ≤ 1 * |A i j| * 1 := mul_le_mul_of_nonneg_left hqj1 (by positivity)
-    _ = |A i j| := by ring
-
-private theorem abs_payoff_le (A : Matrix (Fin m) (Fin n) ℝ)
-    (p : StdSimplex ℝ (Fin m)) (q : StdSimplex ℝ (Fin n)) :
-    |p.weights ⬝ᵥ (A *ᵥ q.weights)| ≤ ∑ j : Fin n, ∑ i : Fin m, |A i j| := by
-  rw [Matrix.dot_mulVec_eq_sum_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  refine Finset.sum_le_sum fun j _ => ?_
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  exact Finset.sum_le_sum fun i _ => abs_payoff_term_le A p q i j
-
-private theorem bddBelow_payoff_left (A : Matrix (Fin m) (Fin n) ℝ)
-    (p : StdSimplex ℝ (Fin m)) :
-    BddBelow (Set.range fun q : StdSimplex ℝ (Fin n) => p.weights ⬝ᵥ (A *ᵥ q.weights)) := by
-  refine ⟨-(∑ j : Fin n, ∑ i : Fin m, |A i j|), ?_⟩
-  intro b hb
-  obtain ⟨q, rfl⟩ := hb
-  exact neg_le_of_abs_le (abs_payoff_le A p q)
-
-private theorem bddAbove_payoff_right (A : Matrix (Fin m) (Fin n) ℝ)
-    (q : StdSimplex ℝ (Fin n)) :
-    BddAbove (Set.range fun p : StdSimplex ℝ (Fin m) => p.weights ⬝ᵥ (A *ᵥ q.weights)) := by
-  refine ⟨∑ j : Fin n, ∑ i : Fin m, |A i j|, ?_⟩
-  intro b hb
-  obtain ⟨p, rfl⟩ := hb
-  exact le_of_abs_le (abs_payoff_le A p q)
-
 private theorem bddAbove_maximin_range (A : Matrix (Fin m) (Fin n) ℝ)
     (q₀ : StdSimplex ℝ (Fin n)) :
     BddAbove (Set.range fun p' : StdSimplex ℝ (Fin m) =>

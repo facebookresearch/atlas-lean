@@ -16,7 +16,7 @@ are not claimed for every loss with exponential tail.
 ## Proof depends on
 
 - [Support vector certificate for homogeneous hard-margin SVM](../logistic-regression-and-support-vector-machines/hard-margin-svm-certificate.md)
-- [Sublinear rate of gradient descent for smooth convex functions](../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-convex-sublinear-rate.md)
+- [Sublinear rate of gradient descent for smooth convex functions](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-convex-sublinear-rate.md)
 
 ## Sources
 
