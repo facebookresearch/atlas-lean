@@ -12,7 +12,7 @@ Extractors and simulators are arbitrary functions and distributions here, with n
 
 The source's claims beyond the statement above. The source's definitions ask the extractor to be an efficient deterministic algorithm and the simulator an efficient probabilistic one; the acceptance condition of item 3 is part of its definition of special honest-verifier zero knowledge, whose distribution condition draws the challenge uniformly, which for a finite challenge set is the same as asking it for every challenge (Boneh and Shoup, version 0.6, Definitions 19.4 and 19.5, pp. 773–774). Its proof sketch notes that the AND simulator relies on the simulators taking the challenge as an input, so that one challenge can be fed to both (p. 788).
 
-Other pages state these related results: [AND, OR and parallel composition preserve efficient extraction and simulation](../../sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-composition-preserves-efficiency.md) and [OR composition of Sigma protocols](or-composition.md).
+Other pages state these related results: [OR composition of Sigma protocols](or-composition.md), and [AND, OR and parallel composition preserve efficient extraction and simulation](../../sigma-protocols-and-fiat-shamir/sigma-protocol-theory/sigma-composition-preserves-efficiency.md), which concerns efficient extractors and simulators and simulation with errors; the statement above, with exact simulation, does not establish those claims.
 
 ## Depends on
 
