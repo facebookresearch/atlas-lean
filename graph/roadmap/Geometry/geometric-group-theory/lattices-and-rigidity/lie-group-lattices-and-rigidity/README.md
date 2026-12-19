@@ -1,6 +1,6 @@
 # Lattices in Lie groups and rigidity theorems
 
-Lattices in locally compact and Lie groups, unimodularity and the decomposition into irreducible lattices, $\mathrm{SL}_n(\mathbb{Z})$ as a noncocompact lattice, Borel's density theorem and its consequences, the Kazhdan–Margulis theorem and the uniform covolume bound, Mostow–Prasad strong rigidity, Margulis superrigidity (real, $p$-adic and for $\mathrm{SL}_k(\mathbb{Z})$-type lattices), arithmetic lattices and Margulis arithmeticity, and the Margulis normal subgroup theorem.
+The pages introduce lattices, covolumes and arithmeticity and discuss density, strong rigidity, superrigidity and normal subgroups.
 
 - [Lattices in locally compact and Lie groups](lattices-in-locally-compact-and-lie-groups.md)
 - [Groups with lattices are unimodular](groups-with-lattices-are-unimodular.md)
