@@ -8,7 +8,7 @@ $$
 
 leaving the other coordinates unchanged. Here $z$ denotes the tile iterators of $S$.
 
-For each dependence edge $e:S\to T$ subject to the band's tiling condition, satisfaction at one of the first $m+1$ tile levels implies satisfaction by the new first coordinate. Explicitly, suppose some $1\le j\le m+1$ has a distance of at least one throughout the edge in tile row $j$, with nonnegative distances in all earlier tile rows. Then
+For each legality edge $e:S\to T$ subject to the band's tiling condition, satisfaction at one of the first $m+1$ tile levels implies satisfaction by the new first coordinate. Explicitly, suppose some $1\le j\le m+1$ has a distance of at least one throughout the edge in tile row $j$, with nonnegative distances in all earlier tile rows. Then
 
 $$
 W_T(z')-W_S(z)\ge 1

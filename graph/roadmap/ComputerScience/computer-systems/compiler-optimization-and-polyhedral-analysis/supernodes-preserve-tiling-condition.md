@@ -1,6 +1,6 @@
 # Scattering supernodes preserve the tiling condition
 
-Let a band of $k\ge 1$ consecutive scattering rows meet the tiling condition. Thus on each dependence edge $e:S\to T$ considered at this band, for every valid parameter vector $p$ and pair $(x,y)\in P_e(p)$,
+Let a band of $k\ge 1$ consecutive scattering rows meet the tiling condition. Thus on each legality edge $e:S\to T$ not satisfied at a level before the band, for every valid parameter vector $p$ and pair $(x,y)\in P_e(p)$,
 
 $$
 \phi_S^j(x)\le \phi_T^j(y)\qquad (1\le j\le k),

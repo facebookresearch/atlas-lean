@@ -6,7 +6,7 @@ $$
 v(p)=u\cdot p+w=\sum_{r=1}^q u_r p_r+w.
 $$
 
-For each edge subject to the tiling condition, the constraints at every valid $p$ and every pair $(x,y)\in P_e(p)$ are
+For each legality edge subject to the tiling condition, the constraints at every valid $p$ and every pair $(x,y)\in P_e(p)$ are
 
 $$
 0\le \delta_e(x,y)\le v(p).

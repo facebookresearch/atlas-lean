@@ -14,6 +14,8 @@ $$
 \tau_j Q_S^j(z)\le \phi_S^j(x)\le \tau_j Q_S^j(z)+\tau_j-1.
 $$
 
+For a pair $(x,z)$ in the enlarged domain, each value $Q_S^j(z)$ is the integer $\lfloor\phi_S^j(x)/\tau_j\rfloor$, so the tile coordinates of $x$ are unique when they exist. The definition does not require every $x\in D_S(p)$ to have an integer $z$ with $(x,z)$ in the enlarged domain.
+
 The new scattering inserts $Q_S^1,\ldots,Q_S^k$ just before the band and keeps the original rows. The shift $b_S^j$ belongs to the original row, not to its supernode.
 
 ## Depends on
