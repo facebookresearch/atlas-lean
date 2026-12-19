@@ -19,8 +19,9 @@ import Mathlib.Tactic.Ring
 /-!
 # The Egyptian expansion of one from Sylvester's sequence
 
-The defining recurrence makes $s_{n+1}-1=s_n(s_n-1)$. Thus successive remainders telescope,
-and their reciprocals tend to zero.
+The defining recurrence makes $s_{n+1}-1=s_n(s_n-1)$. With the remainders $r_n=1/(s_n-1)$ this
+gives $1/s_n=r_n-r_{n+1}$, so the sum of the reciprocals telescopes, and the remainders $r_n$
+tend to zero.
 
 ## References
 
