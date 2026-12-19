@@ -83,7 +83,7 @@ theorem word_mass (n : ℕ) (j : Fin (2 ^ (n + 1))) : wordLaw ⟨n, j⟩ =
 
 /-- **The width marginal of the inverse-square word law.**
 At positive width $n+1$, summing over every possible word, including words with leading zeros,
-gives mass $6/(\pi^2(n+1)^2)$. All words at that width have the same probability.
+gives mass $6/(\pi^2(n+1)^2)$.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 15.3, equation (3), p. 271,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source describes first choosing the
@@ -146,7 +146,7 @@ theorem accepted_mass :
 For each nonempty word, sum its probability of first being returned after exactly $r$ rejected
 independent trials over all $r\ge0$. In one trial its probability is the proposed width mass
 times the passing ticket fraction divided by the number of words at that width. This series
-sums to the atom of the normalized law, so repeated trials lose no probability to nontermination.
+sums to the mass of this word under the inverse-square word law.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 15.3, equation (3), p. 271,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The target distribution is the source's;
