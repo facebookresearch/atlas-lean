@@ -14,10 +14,6 @@ import Mathlib.Data.Fintype.Card
 
 /-!
 # Occupied quotient classes and a sumset bound
-
-## References
-
-* B. Green, *Additive Combinatorics*, Oxford C3.10 (2025), §5.3.
 -/
 
 namespace Finset
@@ -30,7 +26,7 @@ one may use the largest fiber of $B$: choosing one representative in $A$ of each
 coset of $\ker\pi$ gives pairwise disjoint translates of that fiber. No covering or doubling
 hypothesis is required.
 
-Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §5.3, proof of Theorem 5.2 after (5.19), p. 29. This exact bound for two arbitrary sets is derived here from the coset-covering step. -/
+Source: derived here. -/
 public theorem occupied_cosets_mul_fiber_le_sumset {G K : Type*} [AddCommGroup G] [AddCommGroup K]
     [DecidableEq G] [DecidableEq K] (π : G →+ K) (A B : Finset G) (t : K) :
     (A.image π).card * (B.filter fun b => π b = t).card ≤ (A+B).card := by
