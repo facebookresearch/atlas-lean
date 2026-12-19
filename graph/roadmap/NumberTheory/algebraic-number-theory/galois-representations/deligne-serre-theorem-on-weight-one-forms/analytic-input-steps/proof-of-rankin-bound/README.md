@@ -31,3 +31,4 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [Rankin's bound for the mean square of Hecke eigenvalues](rankin-bound-for-the-mean-square-of-hecke-eigenvalues.md)
 - [`heckeMult` is the prime-power extension of `heckeSeq`](hecke-mult-eq-of-prime-power-values.md)
 - [Hecke eigenvalues make the coefficients multiplicative](exists-mul-eq-mul-hecke-mult.md)
+- [Decomposition into Eisenstein series and translates of primitive cusp forms](decomposition-into-eisenstein-and-primitive-translates.md)

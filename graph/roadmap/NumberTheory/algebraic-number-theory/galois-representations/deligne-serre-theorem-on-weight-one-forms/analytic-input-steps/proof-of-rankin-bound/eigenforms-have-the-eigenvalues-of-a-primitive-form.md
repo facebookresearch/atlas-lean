@@ -27,17 +27,11 @@ and an eigenvector in the old space has the eigenvalues of a newform of a smalle
 ## Proof depends on
 
 Its proof uses the inputs listed under Expansion.
+- [Decomposition into Eisenstein series and translates of primitive cusp forms](decomposition-into-eisenstein-and-primitive-translates.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the stability of the old and new subspaces under the $T_p$, $p \nmid N$: the $T_p$ commute with $g \mapsto g(dz)$ (Li,
-  p. 287), and $\langle f|T_p, g \rangle = \varepsilon(p) \langle f, g|T_p \rangle$ (Li, p. 294, after Petersson);
-- that a newform has a nonzero first coefficient (Li, Theorem 2, p. 292, and p. 294);
-- that an eigenvector of the $T_p$, $p \nmid N$, in the old space has the eigenvalues of a newform of a level $M \mid N$,
-  $M \ne N$ (Li, p. 294, by induction on the number of prime factors of the level), or the decomposition of §1.9 of
-  Deligne–Serre with its uniqueness.
+The [unique decomposition into an Eisenstein term and primitive translates](decomposition-into-eisenstein-and-primitive-translates.md) supplies the summands for the reduction. For a cusp form the Eisenstein term is zero. The remaining step is to establish that $T_p$ commutes with raising the level by $g(z) \mapsto g(dz)$ for primes $p \nmid N$. Uniqueness then lets one compare coefficients in $f|T_p=a_p f$ and read off the eigenvalue on any primitive summand with nonzero coefficient.
 
 ## Sources
 
