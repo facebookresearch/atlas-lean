@@ -45,15 +45,20 @@ private theorem vanish {L : List ℝ} {z : ℝ} (pz : 0 < z) (small : ∀ t ∈ 
     have rest := ih (fun t mem => small t (by simp [mem])); have sum := one.add rest
     simpa [psum,div_pow,add_div] using sum
 
-/-- **A four-name collection can lead at every inspected deadline and still lose in the tail.**
-For any last audit deadline $H$, two fixed, full-support four-name catalogues have the
-same chance of a collision on two independent draws. Catalogue $A$ has a strictly
-higher chance of having collected every name by *each* deadline from four through $H$;
-for all sufficiently late deadlines catalogue $B$ has the strictly higher chance.
-Their total ticket weights are sixteen. The function $F$ counts successful words with
-these real weights by inclusion and exclusion (divide by $16^n$ for probability).
-A single parameter can be taken arbitrarily small, so an arbitrarily late change of
-ordering does not require growing the alphabet or driving any name's weight to zero.
+-- Intended reading (not proved here): for n ≥ 1 and weights with total sixteen, `F a b c d n`
+-- divided by 16^n should be the chance that n independent draws from the law with these
+-- weights collect all four names, and the first clause says the two laws have the same
+-- two-draw collision chance. Note that `F` omits the 0^n term, so `F _ _ _ _ 0 = -1`.
+
+/-- **Two explicit four-weight sums can cross after any prescribed deadline.**
+For real $a,b,c,d$ and a natural number $n$ put
+$F(a,b,c,d;n)=16^n-\big((16-a)^n+(16-b)^n+(16-c)^n+(16-d)^n\big)
++\big((a+b)^n+(a+c)^n+(a+d)^n+(b+c)^n+(b+d)^n+(c+d)^n\big)-(a^n+b^n+c^n+d^n)$.
+For every natural number $H$ and every real $e>0$ there is a real $z$ with
+$0<z<\min(e,1/2)$ such that, writing $A(n)=F(1-z,4,4+z,7;n)$ and $B(n)=F(1,3-z,6,6+z;n)$,
+the weight vectors have equal sums of squares,
+$(1-z)^2+4^2+(4+z)^2+7^2=1^2+(3-z)^2+6^2+(6+z)^2$, $B(n)<A(n)$ for every $n$ with
+$4\le n\le H$, and $A(n)<B(n)$ for all sufficiently large $n$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent draws from a fixed label
