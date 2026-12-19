@@ -13,14 +13,24 @@ Here $s_+=\max(s,0)$, and $s_+^{1/m}$ means $(s_+)^{1/m}$. In the positive-power
 
 ## Depends on
 
-- [Test function on an open set](../../weak-solutions-of-elliptic-equations/is-test-function-on.md)
+- [Test function on an open set](../../elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
 
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+
+## Expansion
+
+A good expansion links:
+
+- Weak solution of $u_t=(u^mu_x)_x$ in the flux form used in the statement: tested against smooth functions with compact support in $\mathbb R\times(0,\infty)$.
+- Similarity reduction: derivatives of $u(x,t)=t^{-a}F(xt^{-a})$ in $x$ and $t$ where $F>0$, turning the equation into an ordinary differential equation for $F$.
+- First integral of the profile equation: $F^mF'=-a\xi F$ wherever $F>0$.
+- The weak identity across the moving edges $x=\pm\xi_0t^a$ for the profile with compact support ($m>0$).
+- Integrability of $F$ on $\mathbb R$ in both cases, and conservation of the mass $\int_{\mathbb R}u(x,t)\,dx=\int_{\mathbb R}F(\xi)\,d\xi$ by the substitution $\xi=xt^{-a}$.
 
 ## Sources
 
