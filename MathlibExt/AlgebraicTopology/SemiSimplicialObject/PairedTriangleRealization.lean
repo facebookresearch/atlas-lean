@@ -124,12 +124,16 @@ private def fromTriangles (h : P.Compatible r) : C(P.Space, P.Realization r) := 
   exact ⟨Quot.lift f (fun _ _ ↦ ok), continuous_quot_lift _ (continuous_sigma (fun t ↦
     (P.piece r (P.triangle r t)).continuous.comp (StdSimplex.continuous_map ℝ (r t))))⟩
 
-/-- **The ordered triangle realization is homeomorphic to the original edge quotient.**
+/-- **The homeomorphism from the ordered triangle realization to the original edge quotient.**
 
 Start with the disjoint union of closed real standard triangles, and identify their
-sides by the specified affine endpoint maps. For any compatible ranks on the corners,
-the realization obtained by gluing the resulting ordered simplex labels along their
-face inclusions is homeomorphic to that original topological quotient.
+sides by the specified affine endpoint maps. Fix compatible ranks on the corners of each
+triangle: each gluing carries the lower-ranked endpoint of a side to the lower-ranked
+endpoint of its partner. Glue the resulting ordered simplex labels along their face
+inclusions. This homeomorphism from that realization to the original topological quotient
+sends the point with barycentric coordinates $w$ in the simplex labelled by triangle $t$
+and an increasing face $e$ of its ranked corners to the point of triangle $t$ that puts
+weight $w_i$ on the corner of rank $e(i)$.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

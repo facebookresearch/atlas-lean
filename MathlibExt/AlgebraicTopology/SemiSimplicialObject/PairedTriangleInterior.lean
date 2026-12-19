@@ -118,10 +118,13 @@ private def interiorRealization : P.InteriorPoint r ≃ P.Realization r where
 
 /-- **Each point of the paired triangle quotient has unique open-simplex coordinates.**
 
-For compatible corner ranks, take all simplex labels in all degrees, each with strictly
-positive barycentric coordinates. Evaluating the resulting points in the original
-triangle quotient is a bijection. Labels, rather than sets of quotient vertices, index
-these open simplices.
+Fix compatible corner ranks: each gluing carries the lower-ranked endpoint of a side to
+the lower-ranked endpoint of its partner. The map `chart` sends the point with barycentric
+coordinates $w$ in the simplex labelled by triangle $t$ and an increasing face $e$ of its
+ranked corners to the point of triangle $t$ that puts weight $w_i$ on the corner of rank
+$e(i)$. Take all simplex labels in all degrees, each with strictly positive barycentric
+coordinates. Sending such a label and coordinates to its image under `chart` is a
+bijection onto the original triangle quotient.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
@@ -146,10 +149,16 @@ lemma weak_topology (h : P.Compatible r) (A : Set P.Space) :
 
 /-- **Every finite affine edge pairing of triangles admits a delta-complex structure.**
 
-The corners of each triangle can be ranked so paired sides have compatible directions.
-The charts give each quotient point one representation in a simplex interior, restrict
-along every ordered face injection by its barycentric map, and give the weak topology:
-a set is open exactly when all its closed-simplex preimages are open.
+Take finitely many closed real standard triangles, pair each side with exactly one other
+side, and glue each pair by an affine map that keeps or swaps the endpoints. The corners
+of each triangle can be ranked so that each gluing carries the lower-ranked endpoint of a
+side to the lower-ranked endpoint of its partner. For these ranks, the map `chart` sends
+the point with barycentric coordinates $w$ in the simplex labelled by triangle $t$ and an
+increasing face $e$ of its ranked corners to the point of triangle $t$ that puts weight
+$w_i$ on the corner of rank $e(i)$. These charts give each quotient point exactly one
+representation in a simplex interior, restrict along every ordered face injection by its
+barycentric map, and give the weak topology: a set is open exactly when all its
+closed-simplex preimages are open.
 
 Source: Posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
