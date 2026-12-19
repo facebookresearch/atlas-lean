@@ -12,30 +12,39 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic
 
-/-! # Common wage lotteries at a prescribed mean workforce -/
+/-! # Common wage lotteries at a prescribed mean workforce
+
+Two plants face a common wage. A public calendar lottery chooses the wage before the two
+plants hire; its obligation concerns mean headcount, not a separate minimum on each day.
+-/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.MeanEmploymentWageLottery
 open Finset
 
-/-- **Total payroll at a common wage.** On a workday the two plants hire respectively
-$\max(1-w,0)$ and $\max(3-w,0)$ units of labor when the wage is $w$ in $[0,3]$.
-Multiply the common wage by actual total employment. A public calendar lottery
-chooses a wage before the two plants hire; its obligation concerns mean headcount,
-not a separate minimum on each day.
+/-- **Total payroll at a common wage.** For every real $w$, this is
+$w\,(\max(1-w,0)+\max(3-w,0))$: the wage times the total labor hired by two plants whose
+demands at wage $w$ are $\max(1-w,0)$ and $\max(3-w,0)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, describes randomized
 choice. The labor demands and payroll agreement are specified here. -/
 def wages (w : ℝ) := w * (max (1 - w) 0 + max (3 - w) 0)
 
-/-- **The gain from a wage lottery peaks exactly at the shutdown employment level.**
-Write $A=1+\sqrt{2}/2$, $B=1+\sqrt{2}$. Given any mean employment $m$ from zero
-to four, a fixed wage maximizes average payroll outside $(A,B)$. Inside it, mix
-the wages inducing $A,B$ with the probabilities set by the mean. This is optimal
-against every finite wage lottery, and every optimal interior lottery puts weight
-only on those two levels. The unique greatest improvement over the fixed wage
-occurs at $m=2$, the point where the smaller plant first stops hiring.
+/-- **The gain from a wage lottery peaks exactly at mean employment 2.**
+For real $x$ let $\rho(x)=3-x$ if $x\le 2$ and $\rho(x)=(4-x)/2$ otherwise, and let $P(x)$
+be `wages` at the wage $\rho(x)$. Write $A=1+\sqrt2/2$ and $B=1+\sqrt2$, and let
+$E(m)=P(m)$ if $m<A$ or $m>B$, and $E(m)=(1-\sqrt2)\,m+A^2$ otherwise. Then:
+
+1. for every $x\in[0,4]$, $\rho(x)\in[0,3]$ and $\max(1-\rho(x),0)+\max(3-\rho(x),0)=x$;
+2. for every $m\in[0,4]$ and every finite family of employment levels $f_j\in[0,4]$ with
+   weights $w_j\ge 0$, $\sum_j w_j=1$ and $\sum_j w_j f_j=m$, we have
+   $\sum_j w_j P(f_j)\le E(m)$; if moreover $A<m<B$ and equality holds, then $f_j=A$ or
+   $f_j=B$ whenever $w_j>0$;
+3. for every $m\in[A,B]$, the number $p=(B-m)/(B-A)$ satisfies $p\in[0,1]$,
+   $pA+(1-p)B=m$ and $pP(A)+(1-p)P(B)=E(m)$;
+4. for every $m\in[0,4]$, $E(m)=P(m)$ if and only if $m\le A$ or $m\ge B$, and
+   $E(m)-P(m)\le(2-A)^2$, with equality if and only if $m=2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 4.3.5, p. 83, supplies the draw
