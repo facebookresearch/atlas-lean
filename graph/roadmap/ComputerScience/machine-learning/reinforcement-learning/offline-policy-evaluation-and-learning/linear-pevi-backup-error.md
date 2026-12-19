@@ -28,7 +28,7 @@ $$
 ## Proof depends on
 
 - [Linear representation and weight bound for a Bellman backup](linear-bellman-backup-weight.md)
-- [Cauchy–Schwarz inequality for a positive semidefinite form](../../../../LinearAlgebra/positive-definite-matrices/hadamard-s-inequality-and-determinant-bounds-for/dot-product-mul-vec-sq-le.md)
+- [Cauchy–Schwarz inequality for a positive semidefinite form](../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/dot-product-mul-vec-sq-le.md)
 - [The ridge matrix is positive definite](../../supervised-learning/least-squares-ridge-and-lasso-regression/pos-def-ridge.md)
 
 ## Sources

@@ -34,7 +34,7 @@ where $\log$ denotes the natural logarithm.
 
 - [Conditional Hoeffding lemma for symmetric bounds](../../../../Probability/concentration-inequalities/azuma-s-inequality/cond-exp-exp-mul-le-of-abs-le.md)
 - [Self-normalized bound for vector-valued martingales](../sample-complexity-and-exploration/structured-function-approximation/self-normalized-bound-for-vector-martingales.md)
-- [Monotonicity of the determinant for real positive semidefinite matrices: $\det S \le \det D$ when $S \succeq 0$ and $D - S \succeq 0$](../../../../LinearAlgebra/positive-definite-matrices/fischer-s-determinant-inequality/det-le-det-of-pos-semidef-le.md)
+- [Monotonicity of the determinant for real positive semidefinite matrices: $\det S \le \det D$ when $S \succeq 0$ and $D - S \succeq 0$](../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/fischer-s-determinant-inequality/det-le-det-of-pos-semidef-le.md)
 
 ## Sources
 
