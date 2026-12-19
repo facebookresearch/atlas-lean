@@ -5,12 +5,16 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-import Mathlib.Algebra.Homology.HomotopyCofiber
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.Homology.HomotopyCofiber
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Tactic
 
 /-! The homotopy cofiber lies in a degreewise split short exact sequence of chain complexes. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
 
@@ -41,13 +45,12 @@ noncomputable def cofiberShift (F : ChainComplex C ℤ) : ChainComplex C ℤ whe
 
 variable {F G : ChainComplex C ℤ} (φ : F ⟶ G)
 
-noncomputable def cofiberInr : G ⟶ homotopyCofiber φ :=
-  ChainComplex.ofHom (fun i => homotopyCofiber.inrX φ i)
-    (fun i => homotopyCofiber.inrX_d φ (i + 1) i)
+/-- The cofiber right inclusion is the native homotopy-cofiber chain map. -/
+noncomputable abbrev cofiberInr : G ⟶ homotopyCofiber φ := homotopyCofiber.inr φ
 
 noncomputable def cofiberProjection : homotopyCofiber φ ⟶ cofiberShift F :=
   ChainComplex.ofHom
-    (fun i => homotopyCofiber.fstX φ i (i - 1) (cofiber_down_rel i)) (by
+    (fun i => homotopyCofiber.fstX φ i (i - 1) (by exact cofiber_down_rel i)) (by
       intro i
       have h₁ : (ComplexShape.down ℤ).Rel (i + 1) i := by
         simp only [ComplexShape.down_Rel]
@@ -70,7 +73,7 @@ noncomputable def cofiberSequence_termSplitting (i : ℤ) :
     ((cofiberSequence φ).map
       (HomologicalComplex.eval C (ComplexShape.down ℤ) i)).Splitting where
   r := homotopyCofiber.sndX φ i
-  s := homotopyCofiber.inlX φ (i - 1) i (cofiber_down_rel i)
+  s := homotopyCofiber.inlX φ (i - 1) i (by exact cofiber_down_rel i)
   f_r := by
     change homotopyCofiber.inrX φ i ≫ homotopyCofiber.sndX φ i = 𝟙 _
     exact homotopyCofiber.inrX_sndX φ i

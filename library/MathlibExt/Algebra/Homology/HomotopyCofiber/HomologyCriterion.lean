@@ -5,12 +5,16 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-import MathlibExt.Algebra.Homology.HomotopyCofiberConnecting
-import Mathlib.Algebra.Homology.QuasiIso
-import Mathlib.Algebra.Homology.ShortComplex.Exact
-import Mathlib.Tactic
+module
+
+public import MathlibExt.Algebra.Homology.HomotopyCofiberConnecting
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.ShortComplex.Exact
+public import Mathlib.Tactic
 
 /-! A chain map whose homotopy cofiber is acyclic is a quasi-isomorphism. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
 

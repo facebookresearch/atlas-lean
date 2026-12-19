@@ -51,20 +51,6 @@ abbrev augmentedBicomplex :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
   ((rows P A ε hε).extend ComplexShape.embeddingDownNatToInt).flip
 
-/-- Row zero of the augmentation is its target. -/
-@[simp] theorem rows_X_zero : (rows P A ε hε).X 0 = A := rfl
-
-/-- Positive rows of the augmentation are the preceding original rows. -/
-@[simp] theorem rows_X_succ (m : ℕ) : (rows P A ε hε).X (m + 1) = P.X m := rfl
-
-/-- The first augmented differential is the supplied augmentation. -/
-@[simp] theorem rows_d_one_zero : (rows P A ε hε).d 1 0 = ε := rfl
-
-/-- The remaining augmented differentials are the original row differentials. -/
-@[simp] theorem rows_d_succ_succ (m n : ℕ) :
-    (rows P A ε hε).d (m + 1) (n + 1) = P.d m n := by
-  cases m <;> rfl
-
 /-- An original component at a natural row index has its original value. -/
 def originalPointIso (p : ℤ) (m : ℕ) :
     ((originalBicomplex P).X p).X (m : ℤ) ≅ (P.X m).X p :=
