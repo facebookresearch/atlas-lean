@@ -11,12 +11,14 @@ and $p_{k,k} \to (1 - p)^k + kp(1 - p)^{k-1}$ (Proposition 2): the trapped linea
 - [Logistic trajectory of a selective sweep](../sweep-traj.md)
 - [Probability of escaping a selective sweep](../../composite-selection-scores/escape-prob.md)
 
+## Proof depends on
+
+- [Probability of a prescribed beta-threshold pattern](beta-threshold-pattern-probability.md)
+- [Finite Pólya urn sampling error](finite-polya-urn-sampling-error.md)
+
 ## Expansion
 
-1. The single-lineage escape probability as an integral over the logistic path (equation (4)) and its limit $1 - e^{-a}$ (Proposition 1).
-2. The joint law of trapping for $k$ lineages and the binomial limit (Proposition 2).
-3. The stick-breaking partition: the Yule-process approximation, the Beta$(1, l - 1)$ fractions, the Bernoulli recombination indicators and the marking of the non-escaping block.
-4. The probabilities for one and two lineages under the stick-breaking approximation (Proposition 3), as a separate statement.
+The [beta-threshold formula](beta-threshold-pattern-probability.md) gives the probability of a prescribed family-membership pattern, and the [finite Pólya urn comparison](finite-polya-urn-sampling-error.md) bounds the error in using that formula for a finite Yule-family sample (Schweinsberg and Durrett 2005, §7.5, proof of Lemma 7.5, p. 1643). The expansion still needs the single-lineage limit from the logistic-path calculation, the joint trapping limit, the full passage from the Yule process to the marked stick-breaking partition, and the one- and two-lineage formulas.
 
 ## Sources
 
