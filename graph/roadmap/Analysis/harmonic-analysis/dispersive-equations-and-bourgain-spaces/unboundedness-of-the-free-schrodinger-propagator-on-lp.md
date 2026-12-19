@@ -16,10 +16,12 @@ Let $n\ge 1$ and let $T(t)=e^{it\Delta}$ be the free Schrödinger evolution on $
 - [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norm-submultiplicative.md): precomposition by a bounded operator is bounded on continuous linear functionals.
 - [The integral representation of the dual of $L^p$ for $1<p<\infty$](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/dual-lp-interior.md)
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](../../../MeasureTheory/lp-spaces/duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
+- [Fourier factorization of the free Schrödinger propagator](fourier-factorization-of-the-free-schrodinger-propagator.md)
 
 ## Expansion
 
-Attach the failure of a uniform bound between distinct conjugate Lebesgue norms on $\mathbb R^n$ (proved here by dilation). Hunter, §5.4.3, p. 144.
+
+The fixed-time Fourier factorization supplies the representation of the propagator by quadratic phase factors and a rescaled Fourier transform. Attach the reduction from a same-exponent bound to a uniform comparison of distinct conjugate Lebesgue norms on $\mathbb R^n$, and the dilation argument that rules out that comparison. Hunter, §5.4.3, p. 144.
 
 ## Sources
 
