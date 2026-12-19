@@ -52,14 +52,15 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
 Source: derived here. -/
 theorem homQuotientFunctorMap_precomp
     (u : Q ⟶ P) (x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) :
-    homQuotientFunctorMap H Q (homQuotientPrecomp u x) =
-      homQuotientPrecomp (H.map u)
-        (homQuotientFunctorMap H P x) := by
+    homQuotientFunctorMap (S := S) H Q (homQuotientPrecomp (S := S) u x) =
+      homQuotientPrecomp (S := S.map H) (H.map u)
+        (homQuotientFunctorMap (S := S) H P x) := by
   refine QuotientAddGroup.induction_on x ?_
   intro x
   rw [homQuotientFunctorMap_mk, homQuotientPrecomp_mk,
     homQuotientPrecomp_mk, homQuotientFunctorMap_mk]
   rw [H.map_comp]
+  rfl
 
 /-- Coefficient Hom-quotient maps retain the row-map rectangle.
 
@@ -68,9 +69,9 @@ theorem homQuotientFunctorMap_precomp
 Source: derived here. -/
 theorem homQuotientFunctorMap_row
     (f : S ⟶ T) (x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) :
-    homQuotientFunctorMap H P (homQuotientPostcomp f x) =
+    homQuotientFunctorMap (S := T) H P (homQuotientPostcomp f x) =
       homQuotientPostcomp (H.mapShortComplex.map f)
-        (homQuotientFunctorMap H P x) := by
+        (homQuotientFunctorMap (S := S) H P x) := by
   refine QuotientAddGroup.induction_on x ?_
   intro x
   rw [homQuotientFunctorMap_mk, homQuotientPostcomp_mk,
@@ -88,9 +89,9 @@ theorem homQuotientFunctorMap_comp
     {E : Type*} [Category* E] [Preadditive E]
     (K : D ⥤ E) [K.Additive]
     (x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) :
-    homQuotientFunctorMap K (H.obj P)
-        (homQuotientFunctorMap H P x) =
-      homQuotientFunctorMap (H ⋙ K) P x := by
+    homQuotientFunctorMap (S := S.map H) K (H.obj P)
+        (homQuotientFunctorMap (S := S) H P x) =
+      homQuotientFunctorMap (S := S) (H ⋙ K) P x := by
   refine QuotientAddGroup.induction_on x ?_
   intro x
   rw [homQuotientFunctorMap_mk, homQuotientFunctorMap_mk,
