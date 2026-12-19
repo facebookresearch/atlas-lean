@@ -17,7 +17,7 @@ where $\langle \gamma, f \rangle = \int_\gamma 2\pi i\, f(z)\,dz$ is the period 
 
 ## Remarks
 
-The [period map and the Hecke operators $T_\ell$](../component-groups-and-periods-of-modular-curves/period-map-hecke/period-map-hecke-tlin.md)
+The [period map and the Hecke operators $T_\ell$](../../component-groups-and-periods-of-modular-curves/period-map-hecke/period-map-hecke-tlin.md)
 state the dual form for closed paths: the periods of $T_\ell f$ on $\Gamma_0(N)$ are the image of those of $f$ under the
 Hecke operator on homomorphisms $\Gamma_0(N) \to \mathbb{C}$. The statement above also covers symbols between cusps
 that are not $\Gamma_0(N)$-equivalent.

@@ -29,7 +29,7 @@ $h_{\mathrm{Fal}}(E/L) = \frac{\log N_{L/\mathbb{Q}}(\Delta_{E/L})}{12 [L : \mat
 - \frac{1}{12 [L : \mathbb{Q}]} \sum_{\sigma} \log \bigl( |\eta(\tau_\sigma)|^{24} (\operatorname{Im} \tau_\sigma)^6 \bigr)$.
 No semistability hypothesis is made. The choices of $\tau_\sigma$ differ by elements of
 $\mathrm{SL}_2(\mathbb{Z})$, under which
-[$|\Delta(\tau)| (\operatorname{Im} \tau)^6$ is invariant](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
+[$|\Delta(\tau)| (\operatorname{Im} \tau)^6$ is invariant](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
 so the right-hand side does not depend on them.
 
 *Proof* (Silverman, pp. 254–256). Let $\beta_E = \Delta_W \, \omega_W^{\otimes 12}$ be the element
@@ -72,7 +72,7 @@ The theorem computes the height over $L$, not the stable height; the two are com
   $\tau_\sigma$ and for item 3, by which their lattices are homothetic
 - [Homothety of the lattices of two points of the upper half-plane](../../../NumberTheory/quadratic-forms-sums-of-squares/binary-quaternary-forms/binary-quadratic-forms/is-homothetic-of-tau-iff.md), by which
   the $\tau_\sigma$ differ by elements of $\mathrm{SL}_2(\mathbb{Z})$
-- [Invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
+- [Invariance of $|\Delta(\tau)| (\operatorname{Im} \tau)^6$ under the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-group-and-congruence-subgroups/discriminant-im-pow-six-invariant.md),
   for the independence of the right-hand side from the $\tau_\sigma$
 
 ## Proof depends on
