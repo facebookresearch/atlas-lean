@@ -38,11 +38,11 @@ $$
 - [Forward-backward smoothing is a joint-to-likelihood ratio](smoothed-eq.md) with no future observations ($k=0$).
 - [Observation marginal of the joint distribution is the likelihood](../../hidden-markov-and-kalman-laws/joint-law-of-a-normalized-hidden-markov-model/obs-marginal-apply.md)
 - [The forward algorithm computes the likelihood](likelihood-eq-sum-forward.md)
-- [Bayesian filtering equations](../../../../Probability/bayesian-statistics/bayesian-filtering-equations.md)
 
 ## Background
 
 - [One step of the tabulated forward algorithm](forward-step.md)
+- [Bayesian filtering equations](../../../../Probability/bayesian-statistics/bayesian-filtering-equations.md): the general filtering result.
 
 ## Sources
 
