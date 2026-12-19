@@ -17,3 +17,5 @@ A histogram describes what was recorded; an encoding model assigns probabilities
 - [Peristimulus time histogram](peristimulus-time-histogram.md)
 
 - [Spike Count](spike-count.md)
+
+- [Posterior odds from population spike counts](population-count-decoder.md)
