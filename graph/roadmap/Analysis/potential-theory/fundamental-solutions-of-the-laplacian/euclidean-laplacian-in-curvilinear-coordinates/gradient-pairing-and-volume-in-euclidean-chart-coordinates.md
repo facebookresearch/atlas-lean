@@ -1,22 +1,14 @@
 # Gradient pairing and volume in Euclidean chart coordinates
 
-Let $x=\Phi(q)$ be a smooth coordinate diffeomorphism between open sets of $\mathbb R^n$, $n\ge1$. Write $J=D\Phi$, $g_{jk}=\partial_j\Phi\cdot\partial_k\Phi$, $(g^{jk})=(g_{jk})^{-1}$ and $w=\sqrt{\det(g_{jk})}$. For differentiable real fields $u,v$ let $U=u\circ\Phi$, $V=v\circ\Phi$. The Euclidean gradient pairing and volume element have the coordinate expressions
+Let $s,t\subseteq\mathbb R^n$, $n\ge1$, be open, and let $\Phi$ be smooth and injective on $s$ with $\Phi(s)=t$ and $\det D\Phi(q)\ne0$ for every $q\in s$ (so $\Phi$ is a diffeomorphism of $s$ onto $t$); write $x=\Phi(q)$. Write $J=D\Phi$, $g_{jk}=\partial_j\Phi\cdot\partial_k\Phi$, $(g^{jk})=(g_{jk})^{-1}$ and $w=\sqrt{\det(g_{jk})}$. For real functions $u,v$ differentiable on $t$ let $U=u\circ\Phi$, $V=v\circ\Phi$. The Euclidean gradient pairing and volume element have the coordinate expressions
 
 $$(\nabla u\cdot\nabla v)\circ\Phi=\sum_{j,k=1}^n g^{jk}\,\partial_j U\,\partial_k V,\qquad dx=w\,dq.$$
 
-The inverse matrix occurs in the gradient pairing; the determinant in the volume factor is that of the metric itself.
+The pairing identity holds at every $q\in s$, and $dx=w\,dq$ means $\int_t f\,dx=\int_s f(\Phi(q))\,w(q)\,dq$ for every real function $f$, both integrals being $0$ when the integrand is not integrable.
 
-## Depends on
+## Remarks
 
-- [Partial derivative on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
-- [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
-- [Coordinate expression of a Riemannian metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/metric-in-coordinates.md)
-- [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-
-## Proof depends on
-
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): in column-vector notation $\nabla_q U=J^T(\nabla_x u)\circ\Phi$, and likewise for $V$. Contract using $g=J^TJ$.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the volume Jacobian is $|\det J|$. Since $\det(J^TJ)=(\det J)^2$, this is $w$, regardless of orientation.
+The source's claims beyond the statement above. The source writes the volume element as $|\det(g_{jk})|^{1/2}\,dq^1\cdots dq^n$ and derives from these expressions, by integration by parts, the [Divergence form of the Euclidean Laplacian in a chart](divergence-form-of-the-euclidean-laplacian-in-a-chart.md) (Ivrii, 2021, §6.3.3, (6.3.9), p. 223). In polar coordinates it gives $ds^2=dr^2+r^2\,d\theta^2$, $dA=r\,dr\,d\theta$ and $\nabla u\cdot\nabla v=u_rv_r+r^{-2}u_\theta v_\theta$, and it notes that gradients transform as covectors, $\nabla u'=(Q^T)^{-1}\nabla u$ when $ds'=Q\,ds$ (Ivrii, 2021, §6.3.1, (6.3.5)–(6.3.6), p. 220).
 
 ## Sources
 
