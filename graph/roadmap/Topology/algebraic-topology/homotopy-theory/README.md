@@ -24,6 +24,7 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [CW complexes](cw-complex.md)
 - [Cofibrations and homotopy extension](cofibration.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
+- [Fibre bundles and local trivializations](fibre-bundles-and-local-trivializations/README.md)
 - [Serre fibrations](serre-fibration.md)
 
 ## The shrinking circles and the countable wedge
