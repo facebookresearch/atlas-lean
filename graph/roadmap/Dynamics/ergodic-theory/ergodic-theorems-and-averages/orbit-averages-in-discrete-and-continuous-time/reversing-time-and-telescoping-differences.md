@@ -10,13 +10,17 @@ Two changes to a record of observations have especially simple effects. In an in
 ## Proof depends on
 
 - [Sublinear endpoint observations](birkhoff-averages-on-infinite-measure-spaces/time-averages-on-an-infinite-measure-space.md) control the last term of a telescoping sum when its potential is integrable.
+- [Backward Birkhoff averages have the forward limit](backward-birkhoff-averages.md) supplies the past limit before the time-zero observation is removed.
 
 ## Expansion
+
 
 1. Let $T$ be an invertible, bimeasurable, measure-preserving transformation of a finite measure space and $f\in L^1$ real. The averages over times $0,\ldots,n-1$ and $-1,\ldots,-n$ converge almost everywhere to the same function: $T$ and $T^{-1}$ have the same invariant $\sigma$-algebra modulo null sets. Deduce the same limit for every window $[-m,n)$ of integer times containing the origin or having it as an endpoint, as $m+n\to\infty$ with $m,n\ge0$.
 2. For real $f\in L^1$ on a jointly measurable measure-preserving flow of finite total mass, identify the limits as $R\to\infty$ of $R^{-1}\int_0^R f(\phi_t x)\,dt$ and $R^{-1}\int_{-R}^0 f(\phi_t x)\,dt$. Apply the forward theorem to both time directions; their full-action invariant algebras coincide. No such reversal of the maps is assumed for a general semiflow.
 3. For a measure-preserving map on a $\sigma$-finite space, if $u\in L^1$ and $f=u\circ T-u$ almost everywhere, show $A_n f=(u\circ T^n-u)/n\to0$ almost everywhere. No inverse map or ergodicity is used.
 4. On a probability space allow $u$ to be merely measurable and finite almost everywhere, but require $f=u\circ T-u\in L^1$. The endpoint quotient still tends to zero in probability because $u\circ T^n$ has the law of $u$; its almost-everywhere limit exists by the pointwise theorem for $f$. Identify that limit as zero. In particular, for $0<v<\infty$ almost everywhere with $\log((v\circ T)/v)\in L^1$, conclude $n^{-1}\log v(T^n x)\to0$ almost everywhere.
+
+The backward-average lemma supplies the starting case of item 1, where both one-sided averages start at time zero; the window $[-m,n)$ and items 2–4 remain open.
 
 ## Sources
 
