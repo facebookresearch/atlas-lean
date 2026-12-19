@@ -14,20 +14,21 @@ public import CSLibExt.Computability.Complexity.PairEncodingConverter
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
-public import CSLibExt.Computability.Complexity.Host
 import Mathlib.Data.List.TakeWhile
 
 /-!
-# Polynomial-time TM2 emitter for the 3-COLOR to DCJ median reduction
+# Unary-register TM2 compiler and DCJ median emitter program
 
-Compiles a finite unary-register program over `TM2` (reusing
-`Cslib.Complexity.PolynomialEncoding.UnaryNat`, `emitFrame`, `moveB`, `splitB`, `cmpB`, and
-`Host.isPolyTime_reduction`) to emit the canonical bitstring encoding
-`MetaMathlibExt.BitstringEncoding.bitEncode (colInstance n es)` from any unary 3-COLOR graph
-encoding `Cslib.Complexity.Karp.encodeE n es` in polynomial time.
+Defines a finite unary-register machine (`Reg`, `Aux`, `Instr`) compiled onto `Turing.TM2`
+(reusing `Cslib.Complexity.PolynomialEncoding.UnaryNat`, `emitFrame`, `moveB`, `splitB`, `cmpB`,
+and `pushList`), proves single-instruction run lemmas (`exec_*`) with explicit step bounds and
+the compositional `Runs` interface (`runs_*`), and defines the concrete program `dcjCode` meant
+to emit `MetaMathlibExt.BitstringEncoding.bitEncode (colInstance n es)` from a unary 3-COLOR
+graph encoding `Cslib.Complexity.Karp.encodeE n es`. Correctness of `dcjCode` and its polynomial
+step bound are proved in `CSLibExt.Complexity.NPComplete.DCJMedian.Hardness`.
 
-The register-machine compiler, the emission schedule for `colInstance n es`, and the polynomial
-step bound are derived here.
+The unary-register `TM2` compiler, compositional `Runs` interface, and `dcjCode` program are
+derived here.
 -/
 
 @[expose] public section
@@ -45,7 +46,7 @@ inductive Reg
   | rX | rY | rC1 | rC2 | rC3 | rU | rW | rB1 | rB2 | rJ
   deriving DecidableEq
 
-instance : Fintype Reg where
+instance instFintypeReg : Fintype Reg where
   elems := ⟨↑[Reg.rN, .rE, .rQ, .rQ6, .rQ18, .rCB, .rV, .rK,
     .rX, .rY, .rC1, .rC2, .rC3, .rU, .rW, .rB1, .rB2, .rJ], by decide⟩
   complete := fun x => by cases x <;> decide
@@ -54,7 +55,7 @@ inductive Aux
   | inp | acc | pay | out | tmp | tmp2 | gb
   deriving DecidableEq
 
-instance : Fintype Aux where
+instance instFintypeAux : Fintype Aux where
   elems := ⟨↑[Aux.inp, .acc, .pay, .out, .tmp, .tmp2, .gb], by decide⟩
   complete := fun x => by cases x <;> decide
 
@@ -63,7 +64,7 @@ inductive Own
   | aux (a : Aux)
   deriving DecidableEq
 
-noncomputable instance : Fintype Own := Fintype.ofEquiv (Reg ⊕ Aux)
+noncomputable instance instFintypeOwn : Fintype Own := Fintype.ofEquiv (Reg ⊕ Aux)
   { toFun := fun | .inl r => .reg r | .inr a => .aux a
     invFun := fun | .reg r => .inl r | .aux a => .inr a
     left_inv := fun x => by cases x <;> rfl
@@ -74,7 +75,7 @@ inductive K
   | own (o : Own)
   deriving DecidableEq
 
-noncomputable instance : Fintype K := Fintype.ofEquiv (EmitSS.K ⊕ Own)
+noncomputable instance instFintypeK : Fintype K := Fintype.ofEquiv (EmitSS.K ⊕ Own)
   { toFun := fun | .inl k => .ss k | .inr o => .own o
     invFun := fun | .ss k => .inl k | .own o => .inr o
     left_inv := fun x => by cases x <;> rfl
@@ -103,7 +104,7 @@ inductive SubLab
   | unK (l : UnaryNat.Lab)
   deriving DecidableEq
 
-noncomputable instance : Fintype SubLab :=
+noncomputable instance instFintypeSubLab : Fintype SubLab :=
   Fintype.ofEquiv (Fin 5 ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab)
   { toFun := fun
       | .inl ⟨0, _⟩ => .entry
@@ -1560,12 +1561,6 @@ theorem runs_emitK {PC : Type} {code : PC → Instr PC} {p next : PC} {r : Reg}
   obtain ⟨w', hr⟩ := exec_emitK hc ⟨R, i, a, o, g⟩ w
   exact ⟨w', g, hr⟩
 
-theorem bitEncode_list_append {α : Type} [BitstringEncoding α] (xs ys : List α) :
-    bitEncode (xs ++ ys) = bitEncode xs ++ bitEncode ys := by
-  change (((xs ++ ys).map bitEncode).map delimit).flatten =
-    ((xs.map bitEncode).map delimit).flatten ++ ((ys.map bitEncode).map delimit).flatten
-  simp [List.map_append, List.flatten_append]
-
 theorem bitEncode_list_len_le (xs : List (ℕ × ℕ)) (B : ℕ)
     (hB : ∀ p ∈ xs, p.1 ≤ B ∧ p.2 ≤ B) :
     (bitEncode xs).length ≤ xs.length * (6 * B + 12) := by
@@ -1705,7 +1700,7 @@ def pcParam : List PC :=
     (List.finRange 3).flatMap fun m =>
       [.p2d_wl1 c m, .p2d_wl2 c m, .p2d_wl3 c m, .p2d_wl4 c m, .p2d_wlEmit c m])
 
-noncomputable instance : Fintype PC := Fintype.ofList (pcScalar ++ pcParam) (by
+noncomputable instance instFintypePC : Fintype PC := Fintype.ofList (pcScalar ++ pcParam) (by
   intro p
   rw [List.mem_append]
   cases p
