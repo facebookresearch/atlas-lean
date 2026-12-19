@@ -10,7 +10,8 @@ Its law is invariant under the Möbius automorphisms of $\mathbb D$, and for $0<
 
 ## Expansion
 
-Compute the first intensity of zeros by the Edelman-Kostlan formula and verify Mobius invariance from the covariance kernel of f. Compute the joint intensities of zeros through the Kac-Rice formula for Gaussian analytic functions and identify them with determinants of the Bergman kernel via a Borchardt-type permanent-determinant identity. Deduce the law of the number of zeros in a disk from the eigenvalues r^{2k} of the restricted Bergman projection.
+
+The Blaschke-product conditioning law and the covariance determinant give the conditional derivative moment in the numerator of the Kac–Rice formula (Peres–Virág, §3, Proposition 12, Corollary 13, and equations (25), (28)–(29), pp. 13–14). The disk form of Borchardt's identity converts the remaining product of a permanent and a determinant into the Bergman determinant (§3, equation (27), p. 14). State the Kac–Rice formula for this zero process and evaluate its one-point case, derive Möbius invariance from the covariance transformation, and compute the eigenvalues of the Bergman projection restricted to the radius-$r$ disk before applying the [Bernoulli count decomposition](determinantal-counts-are-bernoulli-sums.md).
 
 ## Depends on
 
@@ -20,6 +21,8 @@ Compute the first intensity of zeros by the Edelman-Kostlan formula and verify M
 
 - [Continuum determinantal point process](../determinantal-spectral-processes/continuum-determinantal-point-process.md)
 - [Hough-Krishnapur-Peres-Virag: counts of determinantal processes are sums of independent Bernoullis](determinantal-counts-are-bernoulli-sums.md)
+- [Conditional derivative moment of the disk Gaussian power series](disk-gaf-conditional-derivative-moment.md)
+- [Borchardt's identity for the disk covariance matrix](borchardt-disk-covariance-identity.md)
 
 ## Sources
 
