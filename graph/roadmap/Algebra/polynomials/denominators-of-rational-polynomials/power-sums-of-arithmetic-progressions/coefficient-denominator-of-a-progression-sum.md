@@ -28,8 +28,7 @@ There is no coprimality condition between the step and the shift.
 
 ## Depends on
 
-- [Coefficient denominators divide the denominator of a polynomial](../coeff-den-dvd-polynomial-denominator.md) uses the common denominator of the coefficients; [Denominator one characterizes integer polynomials](../polynomial-denominator-eq-one-iff.md) gives the coefficient test for the difference of the two shifted polynomials.
-- The Bernoulli polynomials use the same expansion and $B_1$ convention as in [Faulhaber-type summation formula for Bernoulli polynomials](../../../../NumberTheory/special-numbers/bernoulli-numbers/faulhaber-bernoulli-polynomial-sum.md); the sum here is of powers along a progression rather than of translates of a Bernoulli polynomial.
+- [Denominator of a rational polynomial](../polynomial-denominator.md) defines $\operatorname{den}(f)$, the coefficient denominator used on both sides of the formula.
 
 ## Proof depends on
 
@@ -37,6 +36,8 @@ There is no coprimality condition between the step and the shift.
 - Equations (20)–(22) separate $(n+1)P^{(n)}_{m,r}$ into the unshifted Bernoulli term and an integer polynomial, whose addition does not change a coefficient denominator.
 - Lemma 4 shows that even after division by $n+1$ the shift correction has integer coefficients, yielding (27) for $r>0$, with zero correction at $r=0$.
 - Theorem 1, recalled from the authors’ earlier work, gives $\operatorname{den}(P^{(n)}_{1,0})=(n+1)D_{n+1}$ and the squarefreeness of $D_{n+1}$.
+- [Product formula for the denominator of $B_n(x) - B_n$](../../../../NumberTheory/special-numbers/bernoulli-numbers/denominators-of-bernoulli-polynomials/bernoulli-diff-denominator-eq-polynomial.md) writes $D_{n+1}$ as a product of distinct primes, so $D_{n+1}$ is squarefree, which Lemma 2 and the last step after (30) use.
+- [Coefficient denominators divide the denominator of a polynomial](../coeff-den-dvd-polynomial-denominator.md) relates the common denominator to the coefficients; [Denominator one characterizes integer polynomials](../polynomial-denominator-eq-one-iff.md) gives the coefficient test for the difference of the two shifted polynomials.
 - After the small cases treated separately on p. 11, (30) permits the prime factors of $m^n$ to cancel in the two displayed gcds, using [Denominator after natural scaling](../polynomial-denominator-nat-cast-mul.md) on $P^{(n)}_{m,0}=m^nP^{(n)}_{1,0}$.
 
 ## Expansion
@@ -45,8 +46,7 @@ Compare each shift with the zero shift at the level of coefficients and track se
 
 ## Related results
 
-- [Denominator of a rational polynomial](../polynomial-denominator.md) defines the coefficient denominator used on both sides of the formula.
-- [Product formula for the denominator of $B_n(x) - B_n$](../../../../NumberTheory/special-numbers/bernoulli-numbers/denominators-of-bernoulli-polynomials/bernoulli-diff-denominator-eq-polynomial.md) describes the auxiliary Bernoulli denominator $D_n$, not the denominator of the progression sum itself.
+- The Bernoulli polynomials use the same expansion and $B_1$ convention as in [Faulhaber-type summation formula for Bernoulli polynomials](../../../../NumberTheory/special-numbers/bernoulli-numbers/faulhaber-bernoulli-polynomial-sum.md); the sum here is of powers along a progression rather than of translates of a Bernoulli polynomial.
 
 ## Sources
 
