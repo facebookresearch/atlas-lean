@@ -13,3 +13,7 @@
 - [Entropic inequalities and recovery](entropic-inequalities-and-recovery/README.md)
 - [Quantum channel capacities](quantum-channel-capacities/README.md)
 - [Entanglement distillation, cost and LOCC](entanglement-distillation-cost-and-locc/README.md)
+- [Quantum random access codes](quantum-random-access-codes.md)
+- [Information revealed by a quantum random access code](quantum-random-access-code-information-vector.md)
+- [Strong subadditivity of von Neumann entropy](strong-subadditivity-of-von-neumann-entropy.md)
+- [Total information bound for quantum random access codes](total-information-bound-for-quantum-random-access-codes.md)
