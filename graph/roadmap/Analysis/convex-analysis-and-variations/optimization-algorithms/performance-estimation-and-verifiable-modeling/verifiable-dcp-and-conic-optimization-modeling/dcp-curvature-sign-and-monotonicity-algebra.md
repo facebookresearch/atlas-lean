@@ -17,12 +17,12 @@ Sign propagation governs scalar multiplication ($a \cdot e$ flips $\mathsf{conve
 
 ## Depends on
 
-- [Finite sums of convex functions are convex](../../../convex-on-finset-sum.md)
-- [First-order characterization of convexity](../../../first-order-conditions-for-convexity/convex-on-iff-forall-add-fderiv-le.md)
+- [Finite sums of convex functions are convex](../../../convex-functions/convex-on-finset-sum.md)
+- [First-order characterization of convexity](../../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/convex-on-iff-forall-add-fderiv-le.md)
 
 ## Proof depends on
 
-- [Finite sums of convex functions are convex](../../../convex-on-finset-sum.md)
+- [Finite sums of convex functions are convex](../../../convex-functions/convex-on-finset-sum.md)
 
 ## Sources
 
