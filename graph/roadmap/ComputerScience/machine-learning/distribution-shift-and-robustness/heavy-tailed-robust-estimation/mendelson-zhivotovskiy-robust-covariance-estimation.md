@@ -24,7 +24,7 @@ $$
 
 - [Covariance matrix of a random vector](../../../../Probability/moments/covariance-matrices/cov-matrix.md)
 - [Effective rank $r_k$](../../supervised-learning/effective-ranks-and-benign-overfitting/eff-rank.md)
-- [Sub-Gaussian optimality of the Lugosi–Mendelson median-of-means tournament](lugosi-mendelson-tournament-sub-gaussian-bound.md)
+- The general-norm mean estimation bound of Lugosi and Mendelson, as stated in Theorem 1.9 of the arXiv version of Mendelson and Zhivotovskiy, applied to truncated outer products.
 
 ## Expansion
 
@@ -37,3 +37,4 @@ A complete expansion structures the three-stage proof of Mendelson and Zhivotovs
 ## Sources
 
 - S. Mendelson and N. Zhivotovskiy, *Robust covariance estimation under $L_4$–$L_2$ norm equivalence*, The Annals of Statistics 48(3) (2020), 1648–1664, Section 1 (arXiv:1809.10462v2, Definitions 1.10–1.11 and Theorem 1.12(2)). <https://doi.org/10.1214/19-AOS1862>
+- S. Mendelson and N. Zhivotovskiy, *Robust covariance estimation under $L_4$–$L_2$ norm equivalence*, [arXiv:1809.10462v2](https://arxiv.org/abs/1809.10462v2) (2019), Theorem 1.9, p. 5, which the paper credits to Lugosi and Mendelson, and the start of §3, p. 13, for the general-norm estimate used in the proof of Lemma 2.2.
