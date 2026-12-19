@@ -16,4 +16,4 @@ import MathlibExt.NumberTheory.GeneralizedFermatFactorCount
 example : ArithmeticFunction.cardFactors (2 ^ 3 ^ (0 : ℕ) + 1) ≤
     ArithmeticFunction.cardFactors (2 ^ 3 ^ (1 : ℕ) + 1) :=
   MetaMathlibExt.monotone_cardFactors_pow_pow_add_one (a := 2) (b := 3)
-    (ha := by decide) (hb := by decide) (hbo := by decide) (by decide)
+     (hbo := by decide) (by decide)
