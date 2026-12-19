@@ -45,7 +45,8 @@ Rounding real numbers to floating-point values and the error it introduces, toge
 ## Error-free transformations
 
 - [Error-free transformation of a product via fused multiply-add](error-free-transformation-of-a-product-via-fused-multiply-ad.md)
-- [Error-free transformation of a sum (TwoSum, FastTwoSum)](error-free-transformation-of-a-sum.md)
+- [Error-free transformation of a sum (TwoSum, FastTwoSum)](error-free-transformation-of-a-sum-two-sum-fast-two-sum.md)
+- [FastTwoSum is error-free under the exponent condition](fast-two-sum-under-the-exponent-condition.md)
 - [Veltkamp splitting of a floating-point number](veltkamp-splitting.md)
 - [Dekker's error-free product without a fused multiply-add](dekker-two-product.md)
 - [Floating-point expansions](floating-point-expansions/README.md)
