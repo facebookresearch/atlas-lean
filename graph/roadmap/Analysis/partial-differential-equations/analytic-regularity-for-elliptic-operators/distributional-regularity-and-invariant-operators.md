@@ -33,12 +33,21 @@ is elliptic at every point.
 
 ## Proof depends on
 
+- [Analyticity from elliptic iterates](analyticity-from-elliptic-iterates.md): for positive order, apply the criterion to the smooth local solution after bounding all iterates on a single chart ball. The homogeneous case alone does not cover nonzero analytic data.
 - [Microlocal elliptic regularity](../../operator-theory/elliptic-pseudodifferential-operators/microlocal-elliptic-regularity.md): smoothness for smooth right-hand sides in local coordinates, not analyticity.
 - [The Casimir element of a nondegenerate invariant form](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/casimir-element.md): centrality for the semisimple summand.
 
 ## Expansion
 
-Separate the distributional equation with analytic right-hand side from the smooth homogeneous theorem. Attach the local smoothness step and the analytic estimates for a nonzero right-hand side, then the passage through charts. For the alternative plane-wave approach described by Casselman, include the noncharacteristic Cauchy problem of arbitrary order in Proposition 8.3 and its reduction to a first-order system. The [Cauchy–Kovalevskaya theorem](../cauchy-kovalevskaya-theorem/cauchy-kovalevskaya.md) for a scalar first-order equation is not the system theorem.
+For $Du=g$ with analytic $g$, first obtain local smoothness of $u$. For positive order $m$, work in analytic coordinates on a sufficiently small open ball $B$ whose closure is compact in the chart image. Establish a bound with one $C\ge1$ independent of $j$:
+
+$$
+\|D^j g\|_{L^2(B)}\le (jm)!\,C^{j+1}\qquad(j=0,1,2,\ldots).
+$$
+
+Here $D$ denotes the coordinate operator and the norms use Lebesgue measure. Separate $j=0$, using boundedness of $g$ on the closure, from the analytic coefficient and derivative estimates for $j\ge1$. For $k\ge1$ use $D^k u=D^{k-1}g$ to obtain the bound $(km)!\,c^{k+1}$. Treat $D^0u=u$ separately by taking $c\ge\max\{C,\|u\|_{L^2(B)}\}$. Apply the iterate criterion on $B$ and cover the chart by such balls. In order zero handle division by the nonvanishing coefficient in positive dimension; in dimension zero analyticity is automatic.
+
+For the alternative plane-wave approach described by Casselman, include the noncharacteristic Cauchy problem of arbitrary order in Proposition 8.3 and its reduction to a first-order system. The [Cauchy–Kovalevskaya theorem](../cauchy-kovalevskaya-theorem/cauchy-kovalevskaya.md) for a scalar first-order equation is not the system theorem.
 
 Separate the invariant metric construction from the semisimple Casimir calculation. Treat the reductive extension by central squares separately, including its subalgebra membership and ellipticity in the central directions. Borel's semisimple calculation does not supply that extension.
 
