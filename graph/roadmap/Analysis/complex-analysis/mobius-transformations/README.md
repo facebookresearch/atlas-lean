@@ -14,7 +14,8 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 - [Composition of Möbius transformations](composition-of-mobius-transformations.md)
 - [The cross ratio is the unique Möbius transformation sending three points to $0$, $1$, $\infty$](cross-ratio-maps-three-points-to-zero-one-infinity.md)
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
-- [Formula for the stereographic projection and its inverse](stereographic-projection-formula.md)
+- [Equatorial coordinates of the stereographic projection](equatorial-coordinates-of-the-stereographic-projection.md)
+- [Inverse of the equatorial stereographic projection](inverse-of-the-equatorial-stereographic-projection.md)
 - [Stereographic projection maps circles on the sphere to circles in the extended plane](stereographic-projection-of-circles.md)
 
 ## Related topics

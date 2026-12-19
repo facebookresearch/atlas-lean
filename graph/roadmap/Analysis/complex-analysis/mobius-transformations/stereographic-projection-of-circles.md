@@ -13,7 +13,8 @@ Call a **circle in $S^2$** a circle of positive radius that is the intersection 
 
 ## Proof depends on
 
-- [Formula for the stereographic projection and its inverse](stereographic-projection-formula.md)
+- [Equatorial coordinates of the stereographic projection](equatorial-coordinates-of-the-stereographic-projection.md)
+- [Inverse of the equatorial stereographic projection](inverse-of-the-equatorial-stereographic-projection.md)
 
 ## Expansion
 
