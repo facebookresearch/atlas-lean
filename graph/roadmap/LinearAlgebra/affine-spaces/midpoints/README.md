@@ -12,4 +12,4 @@ The construction halves a displacement, not a point. It therefore does not depen
 
 ## In Mathlib
 
-- [The line parameter for the midpoint over a characteristic-zero division ring (`lineMap_inv_two`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/MidpointZero.lean#L29 "lineMap_inv_two").
+- [`lineMap_inv_two`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/AffineSpace/MidpointZero.lean#L29 "lineMap_inv_two"): the line parameter for the midpoint over a characteristic-zero division ring.

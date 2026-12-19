@@ -1,6 +1,6 @@
 # Monotonicity of affine interpolation
 
-Let $E$ be a partially ordered additive commutative group and a strictly ordered module over a partially ordered ring with order-compatible ring operations; the order on $E$ is compatible with addition. If $a≤a'$, $b≤b'$ and $0≤r≤1$, then $(1-r)a+rb≤(1-r)a'+rb'$.
+Let $E$ be a partially ordered additive commutative group and a strictly ordered module over a partially ordered ring with order-compatible ring operations; the order on $E$ is compatible with addition. For points $a,a',b,b'\in E$ and a scalar $r$ in the ring, if $a≤a'$, $b≤b'$ and $0≤r≤1$, then $(1-r)a+rb≤(1-r)a'+rb'$.
 
 ## Idea
 
