@@ -17,7 +17,7 @@ as an equality of square-integrable functions (up to almost-everywhere equality)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Angular-frequency Fourier transform in square mean](../modulation-spaces-and-uncertainty/angular-frequency-fourier-transform-in-square-mean.md): use the unitary angular convention with phase $e^{-ik\cdot x}$.
 - [Multiplication operator on $L^2$](../../operator-theory/integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Sobolev class `W^{k,p}(U)`](../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md): here $H^2=W^{2,2}$ in the weak derivative sense.
 - [Weak derivative of order `m` on a set](../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 - [Weak Laplacian on a set](../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-laplacian-on.md)
