@@ -12,7 +12,7 @@ Equivalently $Bf(A)\subseteq f(A)B$. This does not assert an equality between ev
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../unbounded-self-adjoint-and-trace-class-operators.md)
-- [Finite complex coefficient measure of a PVM](../../../../not-yet-classified/scalar-measure/scalar-measure.md)
+- [Finite complex coefficient measure of a PVM](../../scalar-measure/scalar-measure.md)
 - [Projection-valued measures on a Hilbert space](../../projection-valued-measures.md)
 
 ## Proof depends on

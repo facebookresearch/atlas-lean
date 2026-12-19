@@ -83,15 +83,6 @@ probability `∏_{m'} ∏_i p(C m' i)` (Gallager 1965, Section II, equations (8)
 noncomputable def randomCodingAvgError (p : PMF α) (W : α → PMF β) (N M : ℕ) (m : Fin M) : ℝ :=
   ∑ C : Fin M → Fin N → α, (∏ m', blockInputProb p (C m')) * mlErrorProb W C m
 
-omit [Fintype α] [Fintype β] in
-theorem blockTransition_nonneg (W : α → PMF β) {N : ℕ} (x : Fin N → α) (y : Fin N → β) :
-    0 ≤ blockTransition W x y :=
-  Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
-
-omit [Fintype α] in
-theorem blockInputProb_nonneg (p : PMF α) {N : ℕ} (x : Fin N → α) : 0 ≤ blockInputProb p x :=
-  Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
-
 theorem sum_blockInputProb (p : PMF α) (N : ℕ) : ∑ x : Fin N → α, blockInputProb p x = 1 := by
   classical
   unfold blockInputProb
@@ -131,9 +122,9 @@ theorem mul_indicator_le (W : α → PMF β) {N M : ℕ} (C : Fin M → Fin N �
         (if ∃ m', m' ≠ m ∧ blockTransition W (C m) y ≤ blockTransition W (C m') y then 1 else 0)
       ≤ blockTransition W (C m) y ^ (1 / (1 + ρ)) *
         (∑ j : {j // j ≠ m}, blockTransition W (C j) y ^ (1 / (1 + ρ))) ^ ρ := by
-  have ha := blockTransition_nonneg W (C m) y
+  have ha : 0 ≤ blockTransition W (C m) y := Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
   have hf : ∀ j : {j // j ≠ m}, 0 ≤ blockTransition W (C j) y :=
-    fun j => blockTransition_nonneg W _ y
+    fun _ => Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
   split_ifs with h
   · obtain ⟨m', hm', hle⟩ := h
     rw [mul_one]
@@ -202,9 +193,10 @@ theorem randomCodingAvgError_le (p : PMF α) (W : α → PMF β) (N M : ℕ) (m 
   set Z : (Fin N → β) → (Fin N → α) → ℝ := fun y x => blockTransition W x y ^ s
   set P : (Fin N → α) → ℝ := blockInputProb p
   set EZ : (Fin N → β) → ℝ := fun y => ∑ x, P x * Z y x
-  have hP0 : ∀ x, 0 ≤ P x := blockInputProb_nonneg p
+  have hP0 : ∀ x, 0 ≤ P x := fun _ => Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
   have hP1 : ∑ x, P x = 1 := sum_blockInputProb p N
-  have hZ0 : ∀ y x, 0 ≤ Z y x := fun y x => Real.rpow_nonneg (blockTransition_nonneg W x y) _
+  have hZ0 : ∀ y x, 0 ≤ Z y x :=
+    fun _ _ => Real.rpow_nonneg (Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg) _
   have hEZ0 : ∀ y, 0 ≤ EZ y := fun y => Finset.sum_nonneg fun x _ => mul_nonneg (hP0 x) (hZ0 y x)
   have hcard : (Fintype.card {j : Fin M // j ≠ m} : ℝ) = (M : ℝ) - 1 := by
     rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq, Fintype.card_fin]
@@ -307,7 +299,8 @@ theorem exists_code_avgError_le (p : PMF α) (W : α → PMF β) (N M : ℕ) (hM
   classical
   set B := (M : ℝ) ^ ρ * Real.exp (-(N * gallagerE0 p W ρ))
   set PC : (Fin M → Fin N → α) → ℝ := fun C => ∏ m', blockInputProb p (C m')
-  have hPC0 : ∀ C, 0 ≤ PC C := fun C => Finset.prod_nonneg fun _ _ => blockInputProb_nonneg p _
+  have hPC0 : ∀ C, 0 ≤ PC C := fun _ =>
+    Finset.prod_nonneg fun _ _ => Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg
   have hPC1 : ∑ C, PC C = 1 := sum_prod_blockInputProb p N M
   have hMR : (0 : ℝ) < M := by exact_mod_cast hM
   have havg : ∑ C, PC C * ((∑ m, mlErrorProb W C m) / M) ≤ B := by
@@ -393,7 +386,8 @@ theorem mlErrorProb_comp_le (W : α → PMF β) {N K M : ℕ} (C : Fin K → Fin
     mlErrorProb W (C ∘ e) m ≤ mlErrorProb W C (e m) := by
   classical
   unfold mlErrorProb
-  refine Finset.sum_le_sum fun y _ => mul_le_mul_of_nonneg_left ?_ (blockTransition_nonneg W _ y)
+  refine Finset.sum_le_sum fun y _ =>
+    mul_le_mul_of_nonneg_left ?_ (Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg)
   split_ifs with h1 h2 <;> try norm_num
   obtain ⟨m', hm', hle⟩ := h1
   exact h2 ⟨e m', fun h => hm' (he h), hle⟩
@@ -446,7 +440,7 @@ theorem exists_code_mlErrorProb_le (p : PMF α) (W : α → PMF β) (N M : ℕ) 
     rw [div_le_iff₀ h2M] at hC'
     linarith
   have hnn : ∀ k, 0 ≤ mlErrorProb W C' k := fun k => Finset.sum_nonneg fun y _ =>
-    mul_nonneg (blockTransition_nonneg W _ y) (by split_ifs <;> norm_num)
+    mul_nonneg (Finset.prod_nonneg fun _ _ => ENNReal.toReal_nonneg) (by split_ifs <;> norm_num)
   obtain ⟨e, he, hle⟩ := exists_injective_le_two_mul _ hA hsum hnn
   refine ⟨C' ∘ e, fun m => (mlErrorProb_comp_le W C' he m).trans ((hle m).trans ?_)⟩
   have hM' : (0 : ℝ) ≤ M := Nat.cast_nonneg M

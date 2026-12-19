@@ -90,11 +90,6 @@ namespace Matrix
 
 variable (n : Type*) [Fintype n] [DecidableEq n] (𝕜 : Type*) [RCLike 𝕜]
 
-/-- The unitary group `Matrix.unitaryGroup n 𝕜` is a closed subset of `Matrix n n 𝕜`, for
-`𝕜 = ℝ` or `ℂ`. -/
-theorem isClosed_unitaryGroup : IsClosed (unitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) :=
-  isClosed_unitary
-
 /-- The special unitary group `Matrix.specialUnitaryGroup n 𝕜` (unitary matrices of determinant
 `1`) is a closed subset of `Matrix n n 𝕜`, for `𝕜 = ℝ` or `ℂ`. -/
 theorem isClosed_specialUnitaryGroup :
@@ -104,14 +99,14 @@ theorem isClosed_specialUnitaryGroup :
     ext A
     exact mem_specialUnitaryGroup_iff
   rw [h]
-  exact (isClosed_unitaryGroup n 𝕜).inter (isClosed_singleton.preimage continuous_id.matrix_det)
+  exact isClosed_unitary.inter (isClosed_singleton.preimage continuous_id.matrix_det)
 
 /-- **The unitary group is compact.** For a finite type `n` and `𝕜 = ℝ` or `ℂ`, the unitary
 group `Matrix.unitaryGroup n 𝕜` is a compact subset of `Matrix n n 𝕜`. -/
 theorem isCompact_unitaryGroup : IsCompact (unitaryGroup n 𝕜 : Set (Matrix n n 𝕜)) := by
   have hK : IsCompact (univ.pi fun _ : n => univ.pi fun _ : n => closedBall (0 : 𝕜) 1) :=
     isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_closedBall 0 1
-  exact hK.of_isClosed_subset (isClosed_unitaryGroup n 𝕜) fun U hU i _ j _ =>
+  exact hK.of_isClosed_subset (isClosed_unitary (R := Matrix n n 𝕜)) fun U hU i _ j _ =>
     mem_closedBall_zero_iff.mpr (entry_norm_bound_of_unitary hU i j)
 
 /-- The unitary group `Matrix.unitaryGroup n 𝕜` is a compact space, for a finite type `n` and

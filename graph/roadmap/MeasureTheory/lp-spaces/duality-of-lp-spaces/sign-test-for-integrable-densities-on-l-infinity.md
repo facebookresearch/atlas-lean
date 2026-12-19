@@ -27,6 +27,6 @@ Let $s$ have value $1$ on $\{g>0\}$, value $-1$ on $\{g<0\}$, and value zero els
 
 ## Related topics
 
-- [An integral pairing that attains the norm](../../not-yet-classified/lp-norm-pairing/exists-integral-mul-eq-lp-norm.md)
-- [Isometric embedding by integration of scalar products](../../not-yet-classified/lp-norm-pairing/isometry-mul-lp-pairing.md)
+- [An integral pairing that attains the norm](../lp-norm-pairing/exists-integral-mul-eq-lp-norm.md)
+- [Isometric embedding by integration of scalar products](../lp-norm-pairing/isometry-mul-lp-pairing.md)
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](dual-of-l1/l1-dual-sigma-finite.md)
