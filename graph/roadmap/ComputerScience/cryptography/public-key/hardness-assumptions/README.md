@@ -33,7 +33,7 @@
 - [Correctness of the reduction from RSA to factoring](rsa-of-factor-pow-e.md)
 - [RSA hardness implies factoring hardness](factor-advantage-le-rsa-advantage.md)
 
-- [RSA inversion versus factoring](rsa-inversion-versus-factoring.md)
+- [Is the RSA problem as hard as factoring?](is-the-rsa-problem-as-hard-as-factoring.md)
 
 ## Learning with errors
 
