@@ -15,3 +15,4 @@
 - [Monic real-rooted polynomials have nonnegative real part from the largest root on](eval-re-nonneg-of-max-real-root-le.md)
 - [The coefficient log-concavity transform](coefficient-log-concavity-transform/README.md)
 - [Rolle's theorem for polynomials with real zeros](splits-derivative.md)
+- [Rigid moduli orders of real-rooted polynomials](rigid-moduli-orders-of-real-rooted-polynomials/README.md)
