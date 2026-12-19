@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import MathlibExt.Probability.Hypercontractivity.TwoPointLSI
 import Mathlib.Tactic
 
 @[expose] public section
@@ -19,11 +20,14 @@ open Real Filter Set
 open scoped Topology
 
 /-- **A two-atom test witnesses the logarithmic Sobolev coefficient.**
-For $0<p<1/2$ let $q=1-p$ and $R(p)=2(q-p)/(\ln q-\ln p)$. Give the two atoms masses
-$p,q$ and the test values $q,p$, respectively. Its entropy of the squared test times
-$R(p)$ is exactly twice its variance. Every coefficient valid for all two-point tests
-is therefore at most $R(p)$. The ratio to $2/\ln(1/p)$ tends to one as $p$ decreases to
-zero, while $R(p)$ itself tends to one as $p$ increases to $1/2$.
+For $0<p<1/2$ let $q=1-p$ and $R(p)=2(q-p)/(\ln q-\ln p)$. On the law with mass $p$ on one atom
+and $q$ on the other, a test $g$ takes the value $a$ on the first atom and $b$ on the second.
+Its squared entropy $\mathrm{Ent}(g^2)$ is `StatMech.Probability.tpl_ent p (b ^ 2) (a ^ 2)`,
+and $\mathrm{Var}(g)=pq(a-b)^2$. For the test with $a=q$ and $b=p$,
+$R(p)\,\mathrm{Ent}(g^2)=2\,\mathrm{Var}(g)$. Hence every real $c$ with
+$c\,\mathrm{Ent}(g^2)\le2\,\mathrm{Var}(g)$ for all real $a,b$ satisfies $c\le R(p)$. As $p$
+decreases to zero, $R(p)/(2/\ln(1/p))$ tends to one. As $p$ increases to $1/2$, $R(p)$ tends to
+one (a one-sided limit: at $p=1/2$ the formula is $0/0$, which Lean evaluates to $0$).
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.27(a–b), p. 321, which gives the proposed general-product
@@ -32,14 +36,20 @@ test, resulting necessity, and balanced-end limit are proved here; the product i
 is not reproved. -/
 theorem two_atom_entropy_witness :
     let R := fun p : ℝ => 2*(1-2*p)/(log (1-p)-log p)
-    let ent := fun p a b : ℝ => p*a^2*log (a^2)+(1-p)*b^2*log (b^2)-
-      (p*a^2+(1-p)*b^2)*log (p*a^2+(1-p)*b^2)
     let V := fun p a b : ℝ => p*(1-p)*(a-b)^2
-    (∀ p ∈ Ioo (0:ℝ) (1/2), R p * ent p (1-p) p = 2*V p (1-p) p ∧
-      ∀ c : ℝ, (∀ a b, c * ent p a b ≤ 2*V p a b) → c ≤ R p) ∧
+    (∀ p ∈ Ioo (0:ℝ) (1/2),
+      R p * StatMech.Probability.tpl_ent p (p^2) ((1-p)^2) = 2*V p (1-p) p ∧
+      ∀ c : ℝ, (∀ a b, c * StatMech.Probability.tpl_ent p (b^2) (a^2) ≤ 2*V p a b) →
+        c ≤ R p) ∧
       Tendsto (fun p => R p/(2/log (1/p))) (𝓝[>] 0) (𝓝 1) ∧
       Tendsto R (𝓝[<] (1/2)) (𝓝 1) := by
-  intro R ent V; refine ⟨?_,?_,?_⟩
+  intro R V
+  let ent := fun p a b : ℝ => p*a^2*log (a^2)+(1-p)*b^2*log (b^2)-
+    (p*a^2+(1-p)*b^2)*log (p*a^2+(1-p)*b^2)
+  have hent (p a b : ℝ) : StatMech.Probability.tpl_ent p (b^2) (a^2) = ent p a b := by
+    simp only [StatMech.Probability.tpl_ent, ent]; ring_nf
+  simp only [hent]
+  refine ⟨?_,?_,?_⟩
   · intro p hp; let q := 1-p
     have pp := hp.1; have pq : p<q := by dsimp [q]; linarith [hp.2]
     have qp := pp.trans pq; have logpos := sub_pos.mpr (log_lt_log pp pq)
