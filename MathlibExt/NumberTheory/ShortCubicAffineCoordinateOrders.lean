@@ -25,7 +25,10 @@ open Polynomial WeierstrassCurve WeierstrassCurve.Affine WeierstrassCurve.Affine
 open IsDiscreteValuationRing IsLocalRing
 noncomputable section
 
-/-- At a specified prime, record the normalized DVR orders and the indicated uniformizer. -/
+/-- **Coordinate orders and uniformizer at a prime.** For a prime ideal $I$ of a domain $R$,
+elements $x, y, t$ of $R$ and natural numbers $i, j$: the localization of $R$ at $I$ is a discrete
+valuation ring, the images of $x$ and $y$ in it have normalized orders (additive valuations) $i$
+and $j$, and the image of $t$ generates its maximal ideal. -/
 @[expose] public def HasAffineCoordinateOrders {R : Type*} [CommRing R] [IsDomain R]
     (I : Ideal R) [I.IsPrime] (x y t : R) (i j : ℕ) : Prop :=
   let L := Localization.AtPrime I
@@ -35,14 +38,19 @@ noncomputable section
       maximalIdeal L = Ideal.span {ι t}
 
 /-- **The affine orders of x and y on a smooth short cubic distinguish the branch points.**
-When the ordinate is nonzero, $x-x(P)$ generates the maximal ideal. At zero ordinate, $y$
-does so instead, and $x$ has order two if its value there is also zero.
+Let $K$ be an algebraically closed field with $2 \ne 0$, let $E : y^2 = x^3 + a_4x + a_6$ be a
+smooth (nonzero discriminant) short Weierstrass curve over $K$, and let $(a,b)$ be an affine
+point of $E$. Then the ideal $(x-a, y-b)$ of the coordinate ring is prime, and at it (in the
+sense of `HasAffineCoordinateOrders`):
+* the order of $x$ is $0$ if $a \ne 0$, $1$ if $a = 0$ and $b \ne 0$, and $2$ if $a = b = 0$;
+* the order of $y$ is $1$ if $b = 0$ and $0$ if $b \ne 0$;
+* $y$ generates the maximal ideal if $b = 0$, and $x - a$ does if $b \ne 0$.
 
 Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2019, Lecture 24,
 Examples 24.8 and 24.12, pp. 3 and 5, <https://math.mit.edu/classes/18.783/2019/LectureNotes24.pdf>.
 Only the affine rows of the tables are asserted; not the pole orders at infinity. -/
 public theorem short_cubic_affine_coordinate_orders {K : Type*} [Field K] [IsAlgClosed K]
-    [NeZero (2 : K)] [NeZero (3 : K)] [DecidableEq K] (W : Affine K) [W.IsElliptic] [W.IsShortNF]
+    [NeZero (2 : K)] [DecidableEq K] (W : Affine K) [W.IsElliptic] [W.IsShortNF]
     (a b : K) (point : W.Equation a b) :
     let I := XYIdeal W a (C b)
     ∃ prime : I.IsPrime, @HasAffineCoordinateOrders W.CoordinateRing _ _ I prime
