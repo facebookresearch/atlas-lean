@@ -8,8 +8,8 @@ then there exists a harmonic function on $U$ agreeing with $f$ on $U\setminus\{p
 
 ## Depends on
 
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Real logarithm](../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Is Harmonic On](../../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
+- [Real logarithm](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 
 ## Proof depends on
