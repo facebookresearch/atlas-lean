@@ -13,3 +13,5 @@ These pages compare whole-line Schrödinger resolvents for integrable potentials
 - [Supremum estimate on a translated unit interval](unit-cell-sobolev-supremum-bound.md)
 - [Whole-line multiplier estimate from unit-interval masses](whole-line-cell-mass-multiplier-bound.md)
 - [KLMN closure of a relatively bounded form sum](klmn-closed-form-sum.md)
+- [Removing the compact interior gives a trace-class resolvent difference](removing-the-compact-interior-gives-a-trace-class-resolvent-difference.md)
+- [Vanishing cell masses give norm convergence of tail resolvents](vanishing-cell-masses-give-norm-convergence-of-tail-resolvents.md)
