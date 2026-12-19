@@ -34,6 +34,8 @@ is a separable [isogeny](isogeny-of-elliptic-curves.md) $E\to\tilde E$ with kern
 
 ## Expansion
 
+- Prove that for $E\colon y^2=x^3+Ax+B$ and a finite subgroup $G$ of $E(\bar k)$, the rational map $\varphi(P)=\bigl(x_P+\sum_{Q\in G\setminus\{O\}}(x_{P+Q}-x_Q),\ y_P+\sum_{Q\in G\setminus\{O\}}(y_{P+Q}-y_Q)\bigr)$ on points $P\notin G$ satisfies $\varphi(P)=\varphi(P+Q)$ exactly when $Q\in G$ (stated without proof in Sutherland, 2021, Lecture 5, discussion before Theorem 5.13).
+
 The function $X(P)=x(P)+\sum_{Q\in G\setminus\{O\}}\bigl(x(P+Q)-x(Q)\bigr)$ is invariant under translation by $G$, and similarly for $Y$, so $(X,Y)$ factors through the quotient by $G$. Expanding in the uniformizer $-x/y$ at $O$ gives the stated rational functions and shows that they satisfy the equation of $\tilde E$ and preserve the invariant differential. For the field of definition, $t(G)$, $w(G)$, $X$ and $Y$ are fixed by $\operatorname{Gal}(\bar k/k)$ when $G$ is. For $y^2=x^3+Ax+B$ and $\#G$ odd or $\#G=2$ this specializes to Sutherland's form $A'=A-5t$, $B'=B-7w$ (his Theorems 5.13 and 5.15, with sums over all nonzero points of $G$); Charles, Goren and Lauter, Section 4.2, give the order-$2$ case on short Weierstrass models. Galbraith's Theorem 25.1.6 is the authority for the general formulas above. The quotient by $G$ that these formulas make explicit is the separable isogeny with kernel $G$ of the page on prescribed kernels. A good expansion adds pages for the uniformizer expansions of $x$, $y$ and the invariant differential at the origin.
 
 ## Sources
