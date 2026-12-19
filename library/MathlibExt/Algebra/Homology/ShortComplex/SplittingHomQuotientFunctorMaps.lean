@@ -103,7 +103,7 @@ include s in
 
 Source: derived here. -/
 theorem homQuotientFunctorMap_injective [H.Faithful] :
-    Function.Injective (homQuotientFunctorMap H P) := by
+    Function.Injective (homQuotientFunctorMap (S := S) H P) := by
   intro x y h
   apply (homQuotientEquiv s P).injective
   have hv := congrArg (homQuotientEquiv (s.map H) (H.obj P)) h

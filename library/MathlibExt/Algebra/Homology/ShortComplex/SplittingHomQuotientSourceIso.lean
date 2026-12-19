@@ -50,7 +50,7 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
 Source: derived here. -/
 theorem homQuotientPrecomp_hom_inv
     (e : P ≅ Q) (x : (Q ⟶ S.X₂) ⧸ ((Preadditive.rightComp Q S.g)).ker) :
-    homQuotientPrecomp e.inv (homQuotientPrecomp e.hom x) = x := by
+    homQuotientPrecomp (S := S) e.inv (homQuotientPrecomp (S := S) e.hom x) = x := by
   rw [homQuotientPrecomp_comp, e.inv_hom_id, homQuotientPrecomp_id]
 
 /-- The reverse source isomorphism law retains every Hom quotient class.
@@ -60,7 +60,7 @@ theorem homQuotientPrecomp_hom_inv
 Source: derived here. -/
 theorem homQuotientPrecomp_inv_hom
     (e : P ≅ Q) (x : (P ⟶ S.X₂) ⧸ ((Preadditive.rightComp P S.g)).ker) :
-    homQuotientPrecomp e.hom (homQuotientPrecomp e.inv x) = x := by
+    homQuotientPrecomp (S := S) e.hom (homQuotientPrecomp (S := S) e.inv x) = x := by
   rw [homQuotientPrecomp_comp, e.hom_inv_id, homQuotientPrecomp_id]
 
 /-- Source isomorphisms make their Hom quotient precomposition map injective.
@@ -69,9 +69,9 @@ theorem homQuotientPrecomp_inv_hom
 
 Source: derived here. -/
 theorem homQuotientPrecomp_injective_of_isIso
-    (e : P ≅ Q) : Function.Injective (homQuotientPrecomp e.hom) := by
+    (e : P ≅ Q) : Function.Injective (homQuotientPrecomp (S := S) e.hom) := by
   intro x y h
-  have hw := congrArg (homQuotientPrecomp e.inv) h
+  have hw := congrArg (homQuotientPrecomp (S := S) e.inv) h
   simpa only [homQuotientPrecomp_hom_inv] using hw
 
 /-- Source isomorphisms make their Hom quotient precomposition map surjective.
@@ -80,9 +80,9 @@ theorem homQuotientPrecomp_injective_of_isIso
 
 Source: derived here. -/
 theorem homQuotientPrecomp_surjective_of_isIso
-    (e : P ≅ Q) : Function.Surjective (homQuotientPrecomp e.hom) := by
+    (e : P ≅ Q) : Function.Surjective (homQuotientPrecomp (S := S) e.hom) := by
   intro x
-  exact ⟨homQuotientPrecomp e.inv x,
+  exact ⟨homQuotientPrecomp (S := S) e.inv x,
     homQuotientPrecomp_inv_hom e x⟩
 
 /-- Endpoint readers retain the source-isomorphism precomposition formula.
@@ -92,7 +92,7 @@ theorem homQuotientPrecomp_surjective_of_isIso
 Source: derived here. -/
 theorem homQuotientPrecomp_reader
     (e : P ≅ Q) (x : (Q ⟶ S.X₂) ⧸ ((Preadditive.rightComp Q S.g)).ker) :
-    homQuotientEquiv s P (homQuotientPrecomp e.hom x) =
+    homQuotientEquiv s P (homQuotientPrecomp (S := S) e.hom x) =
       e.hom ≫ homQuotientEquiv s Q x := by
   refine QuotientAddGroup.induction_on x ?_
   intro x

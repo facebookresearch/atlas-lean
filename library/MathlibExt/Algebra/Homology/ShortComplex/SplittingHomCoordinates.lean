@@ -68,7 +68,8 @@ theorem homReconstruction_coordinates (x : P ⟶ S.X₂) :
     homReconstruction s P (homCoordinates s P x) = x :=
   (hom_decomposition s P x).symm
 
-/-- The coordinates recover both morphism to the third objects from their reconstruction.
+/-- The coordinates recover both endpoint morphisms, to the first and third objects,
+from their reconstruction.
 
 \(c_{s,P}(j_{s,P}(a,b))=(a,b)\).
 
