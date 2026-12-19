@@ -19,11 +19,12 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 ## Proof depends on
 
-None.
+- [The hyperplane trajectory problem for sigma-star functions is undecidable](hyperplane-trajectories-of-sigma-star-functions-undecidable.md)
 
 ## Expansion
 
-The proof reduces the Turing machine immortality problem, whether a given Turing machine has a configuration from which it never halts, which Hooper proved undecidable. It first simulates any Turing machine by a saturated linear system with a strong notion of simulation, then shows that it is undecidable whether a given continuous piecewise affine system has a trajectory contained in a given hyperplane, and finally reduces this problem to stability, global convergence, mortality and nilpotence of saturated linear systems. The source proves all four properties undecidable in the same theorem. A good expansion links a page for Hooper's theorem that Turing machine immortality is undecidable, and states the simulation of Turing machines by saturated linear systems. Through the identity $\mathrm{sat}(z) = \mathrm{ReLU}(z + 1) - \mathrm{ReLU}(z - 1) - 1$ the result also reduces to stability of linear plants with ReLU neural-network feedback.
+- Define a $\sigma_0^*$-function as a composition of finitely many maps $x\mapsto\mathrm{sat}(Ax)$, with $A$ a rational matrix (Section 6, p. 455).
+- Prove that it is undecidable whether a given $\sigma_0^*$-function $\mathbb R^4\to\mathbb R^4$ is [globally asymptotically stable](global-asymptotic-stability-of-discrete-time-maps.md) (Lemma 6.4(ii), p. 457).
 
 ## Sources
 
