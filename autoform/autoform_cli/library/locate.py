@@ -26,10 +26,17 @@ from ..project._lake_metadata import (
     validate_manifest_root,
 )
 from ..project._snapshot import DecisionSnapshot, MANIFEST, OVERRIDES
-from ..project.inspect import ELAN_WHITESPACE
 from .index import relative_path, shorten
 
 _DEFAULT_PACKAGES_DIR = ".lake/packages"
+# Rust's ``char::is_whitespace`` set, which ``str::trim`` uses in elan.
+# Python additionally treats U+001C..U+001F as whitespace; accepting those
+# would disagree with elan because they remain control characters there.
+ELAN_WHITESPACE = (
+    "\u0009\u000a\u000b\u000c\u000d\u0020\u0085\u00a0\u1680"
+    "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+    "\u2028\u2029\u202f\u205f\u3000"
+)
 _SNAPSHOT_ATTEMPTS = 3
 _OBJECT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _REFTABLE = re.compile(r"(?im)^\s*refstorage\s*=\s*reftable\s*$")

@@ -1,6 +1,6 @@
 # IND-CPA security of dual-Regev encryption from decision LWE
 
-Consider dual-Regev encryption with modulus $q = 2^w$, uniform binary secret $e \in \{0,1\}^m$ and LWE error distribution $\chi$ for $(x, x_0)$, with parameters indexed by $\kappa$. Suppose $m \ge n \log_2 q + \omega(\log \kappa)$ and decision LWE holds with $m + 1$ samples and error distribution $\chi$. Then the scheme is IND-CPA secure: for every probabilistic polynomial-time adversary the advantage in the chosen-plaintext experiment is negligible. Concretely, the advantage is at most twice the LWE advantage of an explicit reduction plus the statistical distance $\frac12\sqrt{q^{n}/2^m}$ between $(A, A^{\mathsf T} e)$ and a uniform pair.
+Consider dual-Regev encryption with modulus $q = 2^w$, uniform binary secret $e \in \{0,1\}^m$ and LWE error distribution $\chi$ for $(x, x_0)$, with parameters indexed by $\kappa$. Suppose $m \ge n \log_2 q + \omega(\log \kappa)$ and decision LWE holds with $m + 1$ samples and error distribution $\chi$. Then the scheme is IND-CPA secure: for every probabilistic polynomial-time adversary the advantage in the chosen-plaintext experiment is negligible. Concretely, the advantage is at most twice the LWE advantage of an explicit reduction plus the statistical distance between $(A, A^{\mathsf T} e)$ and a uniform pair, which is at most $\frac12\sqrt{q^{n}/2^m}$.
 
 ## Proof sketch
 
