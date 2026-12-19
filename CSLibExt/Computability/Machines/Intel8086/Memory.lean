@@ -27,7 +27,6 @@ namespace Cslib.Machines.Intel8086
 theorem address_next_ne (a : Address) : a ≠ a + 1 := by
   intro same
   have equality := congrArg BitVec.toNat same
-  have bound : a.toNat < 1048576 := a.isLt
   simp at equality
   omega
 
@@ -35,7 +34,6 @@ theorem address_next_ne (a : Address) : a ≠ a + 1 := by
 theorem write16_at (m : Memory) (a : Address) (v : Word) :
     read16 (write16 m a v) a = v := by
   apply BitVec.eq_of_toNat_eq
-  have bound : v.toNat < 65536 := v.isLt
   simp [read16, write16, storeByte]
   omega
 
@@ -56,16 +54,7 @@ theorem read16_frame {m : Memory} {a p : Address} {v : Word}
 `31744 + offset.toNat`, with no 20-bit wrap. -/
 theorem physical_boot_toNat (offset : Word) :
     (physical 0x07c0 offset).toNat = 31744 + offset.toNat := by
-  have bound : offset.toNat < 65536 := offset.isLt
   simp [physical]
-  omega
-
-/-- Distinct offsets in segment `0x07C0` translate to distinct physical addresses. -/
-theorem physical_boot_injective {a b : Word} (same : physical 0x07c0 a = physical 0x07c0 b) :
-    a = b := by
-  apply BitVec.eq_of_toNat_eq
-  have equality := congrArg BitVec.toNat same
-  rw [physical_boot_toNat, physical_boot_toNat] at equality
   omega
 
 /-- Distinct 16-bit offsets in any fixed segment translate to distinct physical addresses. -/
@@ -75,6 +64,11 @@ theorem physical_injective (segment : Word) : Function.Injective (physical segme
   have equality := congrArg BitVec.toNat same
   simp [physical] at equality
   omega
+
+/-- Distinct offsets in segment `0x07C0` translate to distinct physical addresses. -/
+theorem physical_boot_injective {a b : Word} (same : physical 0x07c0 a = physical 0x07c0 b) :
+    a = b := by
+  exact physical_injective 0x07c0 same
 
 /-- A segmented word store reads back its original value, including 16-bit offset wrap. -/
 theorem loadWord_storeWord (st : State) (segment : Segment) (offset value : Word) :
@@ -90,5 +84,12 @@ theorem loadWord_storeWord (st : State) (segment : Segment) (offset value : Word
   rw [ite_eq_right different]
   simp
   omega
+
+/-- A segmented word store preserves every byte outside its two physical addresses. -/
+theorem storeWord_frame (st : State) (segment : Segment) (offset value : Word) (p : Address)
+    (first : p ≠ physical (st.segments segment) offset)
+    (second : p ≠ physical (st.segments segment) (offset + 1)) :
+    (storeWord st segment offset value).memory p = st.memory p := by
+  simp only [storeWord, setMemory, storeByte, ite_eq_right second, ite_eq_right first]
 
 end Cslib.Machines.Intel8086
