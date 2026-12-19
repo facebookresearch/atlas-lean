@@ -27,15 +27,7 @@ that $V^\#$ lies outside the tower of $V_r$, because the lower lifts vanish, bel
 
 ## Expansion
 
-A good expansion has a definition page for the twisted standard $L$-function through the doubling zeta integrals, in
-the convention fixed above and independent of the page on the doubling method that uses this node, a statement page for Yamana's Theorem 10.1 (2) in
-his own formulation, after reading S. Yamana, "L-functions and theta correspondence for classical groups", and a page
-deducing the form above. That deduction uses the persistence of nonzero theta lifts up a Witt tower: if
-$\theta_{n,r}(\varphi', f) \ne 0$, then for the mixed model of the Weil representation of $\mathrm{U}(V_{r+a})$ and a Schwartz function
-$\varphi = \varphi' \otimes \varphi''$ with $\varphi''(0) = 1$, the constant term of $\theta_{n,r+a}(\varphi, f)$ along the stabilizer of an
-isotropic subspace of dimension $a$ restricts to a nonzero multiple of $\theta_{n,r}(\varphi', f)$, so $\theta_{n,r+a}(\varphi, f) \ne 0$
-(Wu, §3, Proposition 3.1). Gan, Qiu and Takeda state the implication for symplectic and unitary $G(U_n)$; the symplectic
-case needs the corresponding constant term computation.
+The expansion still needs a definition page for the twisted standard $L$-function through the doubling zeta integrals, in the conjugated-matrix-coefficient convention fixed above and independent of the [doubling method page](doubling-method.md) that uses this node. It also needs a statement page giving Yamana's Theorem 10.1 (2) in his own formulation and a page deducing the pole implication above. The unitary deduction uses [persistence of nonzero global theta lifts](persistence-of-global-theta-lifts.md): given $\theta_{n,r}(\varphi',f)\ne 0$, take $\varphi=\varphi'\otimes\varphi''$ in the mixed model for $V_{r+a}$, with $\varphi''(0)=1$. The constant term along the stabilizer of the added $a$-dimensional isotropic subspace restricts to $\theta_{n,r}(\varphi',f)$ with Wu's normalization, so the higher lift is nonzero (Wu, §3, Proposition 3.1, (3.2)–(3.3), symmetric version). Gan, Qiu and Takeda give the pole implication for symplectic and unitary $G(U_n)$; the symplectic deduction requires the corresponding constant-term computation.
 
 ## Depends on
 
@@ -44,6 +36,7 @@ case needs the corresponding constant term computation.
 ## Proof depends on
 
 - [Constant terms of theta lifts for unitary groups](constant-terms-of-theta-lifts.md), for the constant term formula, which gives the persistence of nonzero global theta lifts up a Witt tower of Hermitian spaces
+- [Persistence of nonzero global theta lifts in a unitary Witt tower](persistence-of-global-theta-lifts.md)
 
 ## Sources
 
