@@ -3,7 +3,7 @@
 Let $N \ge 1$ and let $K$ be an imaginary quadratic field of odd discriminant $D$ with class number $h$, $u$ as for the
 [theta series](theta-series-of-an-ideal-class.md), and quadratic character $\varepsilon$, with $\varepsilon(N) = 1$. Let
 $\mathcal{A}$ be an ideal class of $K$, and let $(f, g) = \iint_{\Gamma_0(N) \backslash \mathfrak{H}} f(z)\, \overline{g(z)}\, dx\, dy$
-be the [Petersson product](../modular-forms/petersson-inner-product/petersson.md) of weight-two cusp forms on $\Gamma_0(N)$.
+be the [Petersson product](../modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md) of weight-two cusp forms on $\Gamma_0(N)$.
 Then there is a cusp form $\Phi_{\mathcal{A}}(z) = \sum_{m \ge 1} a_{m, \mathcal{A}}\, e^{2\pi i m z}$ of weight $2$ on
 $\Gamma_0(N)$ such that, for every $f$ in the space spanned by the newforms of weight $2$ and level $N$,
 
@@ -37,7 +37,7 @@ space of newforms (Chapter I, §9, after (9.2)).
 
 - [Theta series of an ideal class](theta-series-of-an-ideal-class.md)
 - [Rankin $L$-series of a newform and an ideal class](rankin-l-series-of-a-newform-and-an-ideal-class.md)
-- [Petersson pairing of cusp forms for Γ₀(N)](../modular-forms/petersson-inner-product/petersson.md)
+- [Petersson pairing of cusp forms for Γ₀(N)](../modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md)
 - [Primitive forms of type (k, ε) on Γ₀(N)](../../algebraic-number-theory/galois-representations/deligne-serre-theorem-on-weight-one-forms/analytic-input-steps/proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md), with $k = 2$ and $\varepsilon = 1$, for the newforms and oldforms
 
 ## Proof depends on

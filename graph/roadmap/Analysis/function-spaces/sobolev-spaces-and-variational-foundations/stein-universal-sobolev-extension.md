@@ -18,12 +18,12 @@ Unlike finite-order reflection across $C^k$ charts, the operator $E$ does not de
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-sobolev-wk.md)
-- [Bounded Lipschitz domain](../../partial-differential-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
+- [Bounded Lipschitz domain](../../partial-differential-equations/elliptic-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
 
 ## Proof depends on
 
 - [Sobolev extension theorem on bounded C¹ domains](sobolev-extension-theorem.md)
-- [Bounded Lipschitz domain](../../partial-differential-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
+- [Bounded Lipschitz domain](../../partial-differential-equations/elliptic-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
 
 ## Expansion
 

@@ -14,7 +14,7 @@ The second ideal-scaling condition $\dot\gamma = e^\alpha$ (2.2b) is what reduce
 
 ## Informally uses
 
-- [First-order condition for convexity](../../first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md): nonnegativity of the Bregman divergence of $f$, $f(x^\star) - f(X_t) - \langle\nabla f(X_t), x^\star - X_t\rangle \ge 0$.
+- [First-order condition for convexity](../../optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md): nonnegativity of the Bregman divergence of $f$, $f(x^\star) - f(X_t) - \langle\nabla f(X_t), x^\star - X_t\rangle \ge 0$.
 
 ## Background
 
