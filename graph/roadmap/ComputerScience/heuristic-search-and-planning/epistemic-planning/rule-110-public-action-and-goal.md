@@ -1,6 +1,12 @@
 # The public action and search goal for rule 110
 
-Use $Ag=\{a,b\}$, propositions $H,p$ and the abbreviation $\langle x\rangle\theta=\neg K_x\neg\theta$. Write $f_{110}$ for the Boolean function of rule 110, applied to formulas in left, centre, right order. It is false on $000,100,111$ and true on the other five triples.
+Use $Ag=\{a,b\}$, propositions $H,p$ and the abbreviation $\langle x\rangle\theta=\neg K_x\neg\theta$. Write $f_{110}$ for the Boolean function of rule 110, in left, centre, right order. It is false on $000,100,111$ and true on the other five triples. To apply it to formulas, fix its disjunctive normal form
+
+$$
+f_{110}(\ell,m,r)=(\neg\ell\land\neg m\land r)\lor(\neg\ell\land m\land\neg r)\lor(\neg\ell\land m\land r)\lor(\ell\land\neg m\land r)\lor(\ell\land m\land\neg r)
+$$
+
+and substitute formulas for $\ell,m,r$.
 
 The public action $F_{110}$ has one event, necessarily the actual event, with precondition $\top$. Its postcondition for $H$ is $H$. Its postcondition for $p$ is
 
