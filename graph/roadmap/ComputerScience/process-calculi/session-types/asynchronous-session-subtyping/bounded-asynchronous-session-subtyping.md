@@ -13,11 +13,12 @@ Let $\le$ now denote the asynchronous subtyping of Bravetti, Carbone and Zavatta
 
 ## Proof depends on
 
-None.
+- [Session type encoding finite queue-machine control](single-choice-queue-encoding/control-encoding.md)
+- [Session type encoding a queue word](single-choice-queue-encoding/queue-encoding.md)
 
 ## Expansion
 
-A queue machine $M$ is bound on input $x$ if there is $k$ such that every queue content reachable from $(s, x\#)$ has length at most $k$ (Definition 4.3). Deciding whether $M$ does not terminate and is bound on $x$ is undecidable (Lemma 4.4 of the source): boundedness is undecidable, since on bound machines termination is decided by exploring the finitely many reachable configurations, and boundedness reduces to bounded non-termination by adding a symbol that is re-enqueued whenever it is dequeued. With the queue-machine encoding of the [single-choice undecidability proof](asynchronous-single-choice-subtyping-undecidable.md), $[\![s]\!]^{\emptyset} \le_{\mathsf{bound}} [\![x\#]\!]$ holds if and only if $M$ does not terminate and is bound on $x$ (Theorem 4.5). For each fixed $\mathsf{k}$, $\le_{\mathsf{k}}$ is decided by the source's subtyping algorithm with $\mathsf{k}$-bounded input contexts (Section 3). A good expansion links a page for the undecidability of non-termination together with boundedness for queue machines (Lemma 4.4 of the source), the problem the reduction starts from.
+A queue machine $M$ is bound on input $x$ if there is $k$ such that every queue content reachable from $(s, x\#)$ has length at most $k$ (Definition 4.3). Deciding whether $M$ does not terminate and is bound on $x$ is undecidable (Lemma 4.4 of the source): boundedness is undecidable, since on bound machines termination is decided by exploring the finitely many reachable configurations, and boundedness reduces to bounded non-termination by adding a symbol that is re-enqueued whenever it is dequeued. With the [finite-control encoding](single-choice-queue-encoding/control-encoding.md) and the [queue-word encoding](single-choice-queue-encoding/queue-encoding.md), $[\![s]\!]^{\emptyset} \le_{\mathsf{bound}} [\![x\#]\!]$ holds if and only if $M$ does not terminate and is bound on $x$ (Theorem 4.5). For each fixed $\mathsf{k}$, $\le_{\mathsf{k}}$ is decided by the source's subtyping algorithm with $\mathsf{k}$-bounded input contexts (Section 3). A good expansion links a page for the undecidability of non-termination together with boundedness for queue machines (Lemma 4.4 of the source), the problem the reduction starts from.
 
 ## Sources
 
