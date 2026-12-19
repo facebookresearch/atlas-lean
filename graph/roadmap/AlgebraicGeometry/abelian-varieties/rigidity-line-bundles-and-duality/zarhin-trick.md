@@ -16,7 +16,7 @@ $$\alpha = \begin{pmatrix} a & -b & -c & -d \\ b & a & -d & c \\ c & d & a & -b 
 the matrix of left multiplication by the quaternion $a + bi + cj + dk$, satisfies
 ${}^t\alpha\, \alpha = (m - 1) \cdot \mathrm{id}_4$. Put $Y = A^4$, $\mu = \lambda^4$, and let $[\alpha]$ be
 the endomorphism of $Y$ given by $\alpha$, so that $\mu \circ [\alpha] = [\alpha]_{A^\vee} \circ \mu$.
-The isogeny $f \colon Y \times Y \to Y \times Y^\vee$, $(y_1, y_2) \mapsto (y_1 - [\alpha](../y_2),
+The isogeny $f \colon Y \times Y \to Y \times Y^\vee$, $(y_1, y_2) \mapsto (y_1 - [\alpha](y_2),
 \mu(y_2))$, has kernel $\{([\alpha](y), y) : y \in \operatorname{Ker}(\mu)\}$, and by the descent
 criterion for polarizations along isogenies the polarization $\mu \times \mu$ of $Y \times Y$ is
 $f^\vee \circ \nu \circ f$ for a polarization $\nu$ of $Y \times Y^\vee$ if and only if
