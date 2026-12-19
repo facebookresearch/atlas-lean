@@ -7,7 +7,7 @@ A commutative local ring $R$ with residue field $k$ is **strictly Henselian** wh
 - [Henselian local ring](henselian-local-ring.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
-- [Separable extension](../../../FieldTheory/extensions-and-closure/separable-extension.md)
+- [Separable extension](../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Field](../../../Algebra/rings-and-fields/field.md)
 

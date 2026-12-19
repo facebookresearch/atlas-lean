@@ -11,7 +11,7 @@ The kernel derivative is in the source coordinate at $y=0$, not in the observati
 - [Heat data at the left end of a half-line](heat-data-at-the-left-end-of-a-half-line.md)
 - [Reflected heat kernels on the positive half-line](reflected-heat-kernels-on-the-positive-half-line.md)
 - [Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
