@@ -8,11 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -36,43 +38,9 @@ set_option linter.unusedFintypeInType true
 namespace MathlibExt.Complexity.InputSeedSimulation
 
 open Finset
+open scoped BigOperators
 
 variable {S T R C A B : Type*}
-
-/-- **Uniform finite expectation.**
-Sum the statistic over its alphabet and divide by the alphabet size. All probability theorems
-use nonempty alphabets.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.5(3), p. 271, averages over uniform inputs; here the same convention is used for
-each independent finite input or coin block. -/
-noncomputable def mean [Fintype A] (f : A → ℝ) : ℝ := (∑ x, f x) / Fintype.card A
-
-private lemma mono [Fintype A] {f g : A → ℝ} (h : ∀ x, f x ≤ g x) : mean f ≤ mean g :=
-  div_le_div_of_nonneg_right (sum_le_sum fun x _ ↦ h x) (Nat.cast_nonneg _)
-
-private lemma const [Fintype A] [Nonempty A] (v : ℝ) : mean (fun _ : A ↦ v) = v := by
-  simp [mean, Fintype.card_ne_zero]
-
-private lemma sub [Fintype A] (f g : A → ℝ) :
-    mean (fun x ↦ f x - g x) = mean f - mean g := by
-  simp [mean, sum_sub_distrib, sub_div]
-
-private lemma mul [Fintype A] (v : ℝ) (f : A → ℝ) :
-    mean (fun x ↦ v * f x) = v * mean f := by
-  simp only [mean, ← mul_sum]; ring
-
-private lemma add [Fintype A] (f g : A → ℝ) :
-    mean (fun x ↦ f x + g x) = mean f + mean g := by
-  simp [mean, sum_add_distrib, add_div]
-
-private lemma swap [Fintype A] [Fintype B] (f : A → B → ℝ) :
-    mean (fun x ↦ mean (f x)) = mean (fun y ↦ mean (fun x ↦ f x y)) := by
-  simp only [mean, ← sum_div]; rw [sum_comm]; ring
-
-private lemma prodMean [Fintype A] [Fintype B] (f : A × B → ℝ) :
-    mean f = mean (fun x ↦ mean (fun y ↦ f (x,y))) := by
-  simp [mean, Fintype.sum_prod_type, ← sum_div, Fintype.card_prod]; ring
 
 /-- **A Boolean disagreement charge.**
 A wrong bit contributes one and a correct bit zero.
@@ -92,8 +60,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 class of predicates takes the place of time-bounded tests. -/
 def Strong [Fintype S] [Fintype R] (G : S → R)
     (tests : Set (S → R → Bool)) (ε : ℝ) : Prop :=
-  ∀ D ∈ tests, |mean (fun s ↦ loss (D s (G s)) false) -
-    mean (fun s ↦ mean (fun r ↦ loss (D s r) false))| ≤ ε
+  ∀ D ∈ tests, |(𝔼 s, loss (D s (G s)) false) - 𝔼 s, 𝔼 r, loss (D s r) false| ≤ ε
 
 /-- **The comparison with suffix and reference coins fixed.**
 The deterministic simulation runs the original procedure with tape $G(s)$ on the input $(s,t)$.
@@ -120,67 +87,74 @@ private lemma compare_loss (a b : Bool) : loss (a ^^ b) false = loss a b := by
   cases a <;> cases b <;> rfl
 
 private lemma disagreement [Fintype C] [Nonempty C] (a y : Bool) (b : C → Bool) :
-    mean (fun c ↦ loss a (b c)) = mean (fun c ↦ loss (b c) y) +
-      loss a y * (1 - 2 * mean (fun c ↦ loss (b c) y)) := by
+    𝔼 c, loss a (b c) = (𝔼 c, loss (b c) y) +
+      loss a y * (1 - 2 * 𝔼 c, loss (b c) y) := by
   have h c : loss a (b c) = loss (b c) y + loss a y * (1 - 2 * loss (b c) y) := by
     cases a <;> cases y <;> cases b c <;> norm_num [loss]
-  simp_rw [h, add, mul, sub, const, mul]
+  simp_rw [h]
+  rw [expect_add_distrib, ← mul_expect, expect_sub_distrib, Fintype.expect_const, ← mul_expect]
 
 variable [Fintype S] [Fintype T] [Fintype R] [Fintype C]
 variable [Nonempty T] [Nonempty R] [Nonempty C]
 
 /-- **Gap with a truth-free test.**
-Take a finite prefix set and finite nonempty suffix, tape and reference-coin sets. Write $d(x)$
-for the deterministic simulation's error bit, $p(x)$ for the uniform-tape error of the
-procedure, and $q(x)$ for the independent reference error. Then the absolute uniform mean of
-$(d-p)(1-2q)$, with the absolute value taken *after* averaging, is at most the strong-fooling
-error. No test need evaluate the target language.
+Take a finite prefix set and finite nonempty suffix, tape and reference-coin sets. Suppose $G$ is
+$\varepsilon$-strong against a class that contains, for every suffix $t$ and reference coin $c$,
+the comparison test `compareRuns run ref t c`. Write $d(x)$ for the deterministic simulation's
+error bit, $p(x)$ for the uniform-tape error of the procedure, and $q(x)$ for the independent
+reference error. Then the absolute uniform mean of $(d-p)(1-2q)$, with the absolute value taken
+*after* averaging, is at most $\varepsilon$. No test need evaluate the target language.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.5(3), p. 271, asks for the language simulation. The exact confidence-weighted
-identity for the finite comparison experiment is derived here. -/
+§7.8, Problem 7.5(3), p. 271, asks for the language simulation. The confidence-weighted
+inequality for the finite comparison experiment is derived here. -/
 theorem weighted_gap (G : S → R) (run : S × T → R → Bool) (ref : S × T → C → Bool)
     (truth : S × T → Bool) {tests : Set (S → R → Bool)} {ε : ℝ} (hg : Strong G tests ε)
     (ht : ∀ t c, compareRuns run ref t c ∈ tests) :
     let d x := loss (simulate G run x) (truth x)
-    let p x := mean (fun r ↦ loss (run x r) (truth x))
-    let q x := mean (fun c ↦ loss (ref x c) (truth x))
-    |mean (fun x ↦ (d x - p x) * (1 - 2 * q x))| ≤ ε := by
+    let p x := 𝔼 r, loss (run x r) (truth x)
+    let q x := 𝔼 c, loss (ref x c) (truth x)
+    |𝔼 x, (d x - p x) * (1 - 2 * q x)| ≤ ε := by
   intro d p q
-  let gap t c := mean (fun s ↦ loss (run (s,t) (G s)) (ref (s,t) c)) -
-    mean (fun s ↦ mean (fun r ↦ loss (run (s,t) r) (ref (s,t) c)))
+  let gap t c := (𝔼 s, loss (run (s,t) (G s)) (ref (s,t) c)) -
+    𝔼 s, 𝔼 r, loss (run (s,t) r) (ref (s,t) c)
   have hgap t c : |gap t c| ≤ ε := by
     simpa [gap, compareRuns, compare_loss] using hg _ (ht t c)
   have hpoint (x : S × T) : (d x - p x) * (1 - 2 * q x) =
-      mean (fun c ↦ loss (run x (G x.1)) (ref x c)) -
-      mean (fun r ↦ mean (fun c ↦ loss (run x r) (ref x c))) := by
+      (𝔼 c, loss (run x (G x.1)) (ref x c)) - 𝔼 r, 𝔼 c, loss (run x r) (ref x c) := by
     have H r := disagreement (run x r) (truth x) (ref x)
     change ∀ r, _ = q x + loss (run x r) (truth x) * (1 - 2 * q x) at H
-    simp_rw [H]; rw [add, const, show (fun r ↦ loss (run x r) (truth x) * (1 - 2 * q x)) =
-      (fun r ↦ (1 - 2 * q x) * loss (run x r) (truth x)) from funext fun r ↦ mul_comm .., mul]
-    change _ = q x + d x * _ - (q x + _ * p x); ring
-  have he : mean (fun x ↦ (d x - p x) * (1 - 2 * q x)) = mean (fun t ↦ mean (gap t)) := by
-    simp_rw [hpoint]; rw [prodMean]
-    rw [swap]; congr 1; funext t
-    rw [sub, ← swap (fun c s ↦ loss (run (s,t) (G s)) (ref (s,t) c))]
-    simp only [gap, sub]; congr 1
-    rw [swap (fun c s ↦ mean (fun r ↦ loss (run (s,t) r) (ref (s,t) c)))]
-    congr 1; funext s; rw [swap]
+    simp_rw [H]; rw [expect_add_distrib, Fintype.expect_const, ← expect_mul]
+    change _ = q x + d x * _ - (q x + p x * _); ring
+  have he : 𝔼 x, (d x - p x) * (1 - 2 * q x) = 𝔼 t, 𝔼 c, gap t c := by
+    simp_rw [hpoint]
+    rw [← univ_product_univ, expect_product' univ univ
+      (fun s t ↦ (𝔼 c, loss (run (s,t) (G s)) (ref (s,t) c)) -
+        𝔼 r, 𝔼 c, loss (run (s,t) r) (ref (s,t) c)), expect_comm]
+    refine expect_congr rfl fun t _ ↦ ?_
+    simp only [gap, expect_sub_distrib]
+    congr 1
+    · exact expect_comm _ _ _
+    · rw [expect_comm univ univ (fun c s ↦ 𝔼 r, loss (run (s,t) r) (ref (s,t) c))]
+      exact expect_congr rfl fun s _ ↦ expect_comm _ _ _
   rw [he, abs_le]; constructor
-  · refine (const (A := T) (-ε)) ▸ mono (fun t ↦ ?_)
-    exact (const (A := C) (-ε)) ▸ mono (fun c ↦ (abs_le.mp (hgap t c)).1)
-  · refine (const (A := T) ε) ▸ mono (fun t ↦ ?_)
-    exact (const (A := C) ε) ▸ mono (fun c ↦ (abs_le.mp (hgap t c)).2)
+  · calc -ε = 𝔼 _t : T, 𝔼 _c : C, -ε := by rw [Fintype.expect_const, Fintype.expect_const]
+      _ ≤ _ := expect_le_expect fun t _ ↦ expect_le_expect fun c _ ↦ (abs_le.mp (hgap t c)).1
+  · calc _ ≤ 𝔼 _t : T, 𝔼 _c : C, ε :=
+          expect_le_expect fun t _ ↦ expect_le_expect fun c _ ↦ (abs_le.mp (hgap t c)).2
+      _ = ε := by rw [Fintype.expect_const, Fintype.expect_const]
 
 private lemma unit_loss (a b : Bool) : 0 ≤ loss a b ∧ loss a b ≤ 1 := by
   cases a <;> cases b <;> norm_num [loss]
 
 /-- **Finite average-case derandomization.**
-For a finite prefix set and finite nonempty suffix, tape and reference-coin sets, the simulation
-error is at most the strong error plus the ordinary average error plus twice the average
+Take a finite prefix set and finite nonempty suffix, tape and reference-coin sets, and suppose $G$
+is $\varepsilon$-strong against a class that contains, for every suffix $t$ and reference coin
+$c$, the comparison test `compareRuns run ref t c`. Then the simulation error is at most
+$\varepsilon$ plus the ordinary average error plus twice the average
 reference error. Alternatively, if the reference is wrong with probability at most $b$ at each
-input, $(1-2b)$ times the simulation error is at most the ordinary average error plus the strong
-error. This margin bound is useful for $b<1/2$ and has no additive reference penalty.
+input, $(1-2b)$ times the simulation error is at most the ordinary average error plus
+$\varepsilon$. This margin bound is useful for $b<1/2$ and has no additive reference penalty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.5(3), p. 271, asks for error $2^{-n}+ε(\mathrm{poly}(n))$ under strong fully
@@ -190,24 +164,26 @@ theorem simulation_error (G : S → R) (run : S × T → R → Bool) (ref : S ×
     (truth : S × T → Bool) {tests : Set (S → R → Bool)} {ε : ℝ} (hg : Strong G tests ε)
     (ht : ∀ t c, compareRuns run ref t c ∈ tests) :
     let d x := loss (simulate G run x) (truth x)
-    let p x := mean (fun r ↦ loss (run x r) (truth x))
-    let q x := mean (fun c ↦ loss (ref x c) (truth x))
-    mean d ≤ ε + mean p + 2 * mean q ∧
-      ∀ b : ℝ, (∀ x, q x ≤ b) → (1 - 2*b) * mean d ≤ ε + mean p := by
+    let p x := 𝔼 r, loss (run x r) (truth x)
+    let q x := 𝔼 c, loss (ref x c) (truth x)
+    (𝔼 x, d x) ≤ ε + (𝔼 x, p x) + 2 * (𝔼 x, q x) ∧
+      ∀ b : ℝ, (∀ x, q x ≤ b) → (1 - 2*b) * (𝔼 x, d x) ≤ ε + 𝔼 x, p x := by
   intro d p q
   let w x := (d x - p x) * (1 - 2 * q x)
-  have hw : mean w ≤ ε := (abs_le.mp (weighted_gap G run ref truth hg ht)).2
-  have hp x : 0 ≤ p x := (const (A := R) 0) ▸ mono (fun r ↦ (unit_loss (run x r) (truth x)).1)
-  have hq x : 0 ≤ q x := (const (A := C) 0) ▸ mono (fun c ↦ (unit_loss (ref x c) (truth x)).1)
+  have hw : 𝔼 x, w x ≤ ε := (abs_le.mp (weighted_gap G run ref truth hg ht)).2
+  have hp x : 0 ≤ p x := expect_nonneg fun r _ ↦ (unit_loss (run x r) (truth x)).1
+  have hq x : 0 ≤ q x := expect_nonneg fun c _ ↦ (unit_loss (ref x c) (truth x)).1
   have hd x : 0 ≤ d x ∧ d x ≤ 1 := unit_loss ..
   constructor
   · have h x : d x ≤ w x + p x + 2 * q x := by
       dsimp [w]; nlinarith [mul_nonneg (hq x) (by linarith [(hd x).2, hp x] : 0 ≤ 1-(d x-p x))]
-    have H := mono h; simp only [add, mul] at H; linarith
+    have H := expect_le_expect (s := univ) fun x _ ↦ h x
+    simp only [expect_add_distrib, ← mul_expect] at H; linarith
   · intro b hb
     have h x : (1 - 2*b) * d x ≤ w x + p x := by
       dsimp [w]; nlinarith [mul_nonneg (hd x).1 (sub_nonneg.mpr (hb x)), mul_nonneg (hp x) (hq x)]
-    have H := mono h; rw [mul, add] at H; linarith
+    have H := expect_le_expect (s := univ) fun x _ ↦ h x
+    rw [← mul_expect, expect_add_distrib] at H; linarith
 
 /-- **Threshold vote on fresh independent tapes.**
 Run the given procedure on a tuple of uniform tapes and return true exactly when strictly more
@@ -230,13 +206,14 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §7.8, Problem 7.5(3), p. 271, asks about BPP derandomization. The finite independent-vote
 estimate and constants are established here. -/
 theorem vote_error {X : Type*} (run : X → R → Bool) (x : X) (truth : Bool) (j : ℕ)
-    (hp : mean (fun r ↦ loss (run x r) truth) ≤ 1 / 3) :
-    mean (fun coins ↦ loss (vote run (2*j) x coins) truth) ≤ (8/9 : ℝ)^j := by
+    (hp : 𝔼 r, loss (run x r) truth ≤ 1 / 3) :
+    𝔼 coins, loss (vote run (2*j) x coins) truth ≤ (8/9 : ℝ)^j := by
   classical
   let W r := 1 + loss (run x r) truth
-  have hW : mean W ≤ 4/3 := by dsimp only [W]; rw [add, const]; linarith
-  have fact : mean (fun c : Fin (2*j) → R ↦ ∏ i, W (c i)) = (mean W)^(2*j) := by
-    simp only [mean, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow,
+  have hW : 𝔼 r, W r ≤ 4/3 := by
+    dsimp only [W]; rw [expect_add_distrib, Fintype.expect_const]; linarith
+  have fact : 𝔼 c : Fin (2*j) → R, ∏ i, W (c i) = (𝔼 r, W r)^(2*j) := by
+    simp only [Fintype.expect_eq_sum_div_card, Fintype.card_fun, Fintype.card_fin, Nat.cast_pow,
       div_pow]; congr 1
     rw [← Fintype.prod_sum]; simp
   have h (c : Fin (2*j) → R) : (2 : ℝ)^j * loss (vote run (2*j) x c) truth ≤ ∏ i, W (c i) := by
@@ -259,9 +236,10 @@ theorem vote_error {X : Type*} (run : X → R → Bool) (x : X) (truth : Bool) (
       · have he : bad = yesᶜ := by ext i; simp [bad, yes]
         rw [he]; change ¬decide (2*j < 2*yes.card) = _ at hh
         simp at hh; omega
-  have H := mono h; rw [mul, fact] at H
-  have hn : 0 ≤ mean W := (const (A := R) 0) ▸ mono (fun r ↦ by dsimp [W]; linarith [(unit_loss
-    (run x r) truth).1])
+  have H := expect_le_expect (s := univ) fun c _ ↦ h c
+  rw [← mul_expect, fact] at H
+  have hn : 0 ≤ 𝔼 r, W r := expect_nonneg fun r _ ↦ by
+    dsimp [W]; linarith [(unit_loss (run x r) truth).1]
   have H' := H.trans (pow_le_pow_left₀ hn hW (2*j))
   rw [pow_mul] at H'
   apply le_of_mul_le_mul_left _ (by positivity : 0 < (2 : ℝ)^j)
@@ -286,8 +264,9 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §7.8, Problem 7.5(3), p. 271, measures error on a uniform full input. The exact finite
 product-average identity used in the reduction is recorded here. -/
 theorem split_average (d t : ℕ) (f : (Fin d → Bool) × (Fin t → Bool) → ℝ) :
-    mean (fun x ↦ f (splitBits d t x)) = mean (fun s ↦ mean (fun u ↦ f (s,u))) := by
-  rw [← prodMean]; unfold mean; rw [(splitBits d t).sum_comp, Fintype.card_congr (splitBits d t)]
+    𝔼 x, f (splitBits d t x) = 𝔼 s, 𝔼 u, f (s,u) := by
+  rw [← expect_product', univ_product_univ]
+  exact Fintype.expect_equiv (splitBits d t) _ _ fun _ ↦ rfl
 
 /-- **Exponentially small additive overhead on binary inputs.**
 Fix a finite nonempty tape alphabet and let $n=d+t$. Suppose one uniform-tape call is wrong with
@@ -302,27 +281,26 @@ fully explicit generators for all stretch parameters. Here one finite generator 
 the amplified tape length; no runtime or circuit closure is assumed. -/
 theorem binary [Fintype A] [Nonempty A] (d t : ℕ) (run : (Fin (d + t) → Bool) → A → Bool)
     (truth : (Fin (d + t) → Bool) → Bool)
-    (hbase : ∀ x, mean (fun a ↦ loss (run x a) (truth x)) ≤ 1 / 3) :
+    (hbase : ∀ x, 𝔼 a, loss (run x a) (truth x) ≤ 1 / 3) :
     let cut := splitBits d t
     let j := 6 * (d+t+2)
     let V := vote (fun x ↦ run (cut.symm x)) (2*j)
     ∀ (G : (Fin d → Bool) → Fin (2*j) → A) (tests : Set ((Fin d → Bool) → (Fin (2*j) → A) → Bool))
       (ε : ℝ), Strong G tests ε → (∀ suffix coins, compareRuns V V suffix coins ∈ tests) →
-      mean (fun x ↦ loss (simulate G V (cut x)) (truth x)) ≤ (1/2 : ℝ)^(d + t) + ε := by
+      𝔼 x, loss (simulate G V (cut x)) (truth x) ≤ (1/2 : ℝ)^(d + t) + ε := by
   intro cut j V G tests ε hg ht
   let labels x := truth (cut.symm x)
-  let p x := mean (fun a ↦ loss (V x a) (labels x))
+  let p x := 𝔼 a, loss (V x a) (labels x)
   have bnd x : p x ≤ (1/2 : ℝ)^(d+t+2) := by
     apply (vote_error (fun z ↦ run (cut.symm z)) x (labels x) j (hbase _)).trans
     dsimp only [j]; rw [pow_mul]; apply pow_le_pow_left₀ (by positivity); norm_num
   have h := (simulation_error G V V labels hg ht).1
-  change mean (fun x ↦ loss (simulate G V x) (labels x)) ≤ ε + mean p + 2 * mean p at h
-  have hp := (mono bnd).trans_eq (const _)
+  change 𝔼 x, loss (simulate G V x) (labels x) ≤ ε + (𝔼 x, p x) + 2 * (𝔼 x, p x) at h
+  have hp := (expect_le_expect (s := univ) fun x _ ↦ bnd x).trans_eq (Fintype.expect_const _)
   rw [pow_add] at hp
-  have he : mean (fun x ↦ loss (simulate G V (cut x)) (truth x)) =
-      mean (fun z ↦ loss (simulate G V z) (labels z)) := by
-    unfold mean; rw [Fintype.card_congr cut]; congr 1
-    simpa [labels] using cut.sum_comp (fun z ↦ loss (simulate G V z) (labels z))
+  have he : 𝔼 x, loss (simulate G V (cut x)) (truth x) =
+      𝔼 z, loss (simulate G V z) (labels z) :=
+    Fintype.expect_equiv cut _ _ fun x ↦ by simp [labels]
   rw [he]; nlinarith [pow_nonneg (by norm_num : (0 : ℝ) ≤ 1/2) (d + t)]
 
 end MathlibExt.Complexity.InputSeedSimulation

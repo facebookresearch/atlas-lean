@@ -24,6 +24,7 @@ set_option linter.unusedFintypeInType true
 public section
 
 open MathlibExt.Complexity.InputSeedSimulation Finset
+open scoped BigOperators
 
 namespace InputSeedSimulationTest
 
@@ -41,21 +42,32 @@ theorem diagonal :
     let run := fun (x : Fin 3 × Unit) (r : Fin 3) ↦ decide (x.1 = r)
     let ref := fun (_ : Fin 3 × Unit) (_ : Unit) ↦ false
     let D := compareRuns run ref () ()
-    (∀ test : Fin 3 → Bool, mean (fun s ↦ loss (test (G s)) false) =
-      mean (fun r ↦ loss (test r) false)) ∧
-      (∀ x, mean (fun r ↦ loss (run x r) false) = 1 / 3) ∧
-      mean (fun x ↦ loss (simulate G run x) false) = 1 ∧
+    (∀ test : Fin 3 → Bool, 𝔼 s, loss (test (G s)) false = 𝔼 r, loss (test r) false) ∧
+      (∀ x, 𝔼 r, loss (run x r) false = 1 / 3) ∧
+      𝔼 x, loss (simulate G run x) false = 1 ∧
       ∀ ε : ℝ, Strong G {D} ε ↔ 2 / 3 ≤ ε := by
   intro G run ref D
   have hf (s r : Fin 3) : loss (decide (s = r)) false = if s = r then 1 else 0 := by
     by_cases h : s = r <;> simp [loss, h]
-  have hm (x : Fin 3 × Unit) : mean (fun r ↦ loss (run x r) false) = 1 / 3 := by
-    simp [run, mean, hf, Finset.sum_ite_eq]
+  have hm (x : Fin 3 × Unit) : 𝔼 r, loss (run x r) false = 1 / 3 := by
+    simp [run, hf]
   have hd (s r : Fin 3) : loss (D s r) false = loss (run (s, ()) r) false := by
     simp [D, compareRuns, ref]
   refine ⟨fun _ ↦ rfl, hm, ?_, ?_⟩
-  · norm_num [mean, simulate, G, run, loss]
+  · norm_num [Fintype.expect_eq_sum_div_card, simulate, G, run, loss]
   · intro ε; simp only [Strong, Set.mem_singleton_iff, forall_eq, hd, hm]
-    norm_num [mean, run, G, loss]
+    norm_num [Fintype.expect_eq_sum_div_card, run, G, loss]
+
+-- A tie in `vote` returns false: two copies with one true answer.
+example : vote (fun (_ : Unit) (r : Bool) ↦ r) 2 () ![true, false] = false := by decide
+
+-- A strict majority in `vote` returns true.
+example : vote (fun (_ : Unit) (r : Bool) ↦ r) 3 () ![true, false, true] = true := by decide
+
+-- `splitBits` puts the first `d` bits of the word in the prefix.
+example : (splitBits 2 1 ![true, false, true]).1 = ![true, false] := by decide
+
+-- ... and the remaining bits in the suffix.
+example : (splitBits 2 1 ![true, false, false]).2 = ![false] := by decide
 
 end InputSeedSimulationTest
