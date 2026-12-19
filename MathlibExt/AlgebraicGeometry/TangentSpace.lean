@@ -73,12 +73,21 @@ theorem totalDerivativeAtLin_apply (f : MvPolynomial (Fin n) k) (P : Fin n → k
     totalDerivativeAtLin f P v = totalDerivativeAt f P v :=
   rfl
 
+/-- **Membership in the tangent space of a hypersurface.** Let $k$ be a field,
+$f \in k[x_1, \dots, x_n]$, and $P, v \in k^n$. Then $v$ lies in the tangent space of the
+hypersurface $f = 0$ at $P$ if and only if the total derivative of $f$ at $P$ along $v$ is zero. -/
+@[simp]
+theorem mem_tangentSpacePoly (f : MvPolynomial (Fin n) k) (P : Fin n → k)
+    (v : Fin n → k) :
+    v ∈ tangentSpacePoly f P ↔ totalDerivativeAt f P v = 0 :=
+  LinearMap.mem_ker
+
 /-- **Membership in the tangent space of an ideal.** Let $k$ be a field, $I$ an ideal of
 $k[x_1, \dots, x_n]$, and $P, v \in k^n$. Then $v$ lies in the tangent space of $I$ at $P$ if and
 only if, for every $f \in I$, the total derivative of $f$ at $P$ along $v$ is zero. -/
 theorem mem_tangentSpaceIdeal (I : Ideal (MvPolynomial (Fin n) k)) (P : Fin n → k)
     (v : Fin n → k) :
     v ∈ tangentSpaceIdeal I P ↔ ∀ f ∈ I, totalDerivativeAt f P v = 0 := by
-  simp [tangentSpaceIdeal, tangentSpacePoly, LinearMap.mem_ker, Submodule.mem_iInf]
+  simp [tangentSpaceIdeal, mem_tangentSpacePoly, Submodule.mem_iInf]
 
 end MvPolynomial

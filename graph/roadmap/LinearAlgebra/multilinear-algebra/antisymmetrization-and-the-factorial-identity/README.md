@@ -3,7 +3,7 @@
 ## Tensor Power
 
 - [Exterior Projection](exterior-projection.md)
-- [Action of a lifted multilinear map on a pure tensor](exterior-projection-tprod.md)
+- [Exterior Projection tprod](exterior-projection-tprod.md)
 
 ## Exterior Power
 

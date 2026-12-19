@@ -5,5 +5,5 @@
 - [Tangent space of a hypersurface](tangent-space-poly.md)
 - [Tangent space of an ideal](tangent-space-ideal.md)
 - [Evaluating the total derivative linear map](total-derivative-at-lin-apply.md)
-- [Membership in the kernel of a semilinear map](mem-tangent-space-poly.md)
+- [Membership in the tangent space of a hypersurface](mem-tangent-space-poly.md)
 - [Membership in the tangent space of an ideal](mem-tangent-space-ideal.md)

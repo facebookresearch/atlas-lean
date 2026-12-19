@@ -1,4 +1,5 @@
-# Membership in the kernel of a semilinear map
+# Membership in the tangent space of a hypersurface
 
-Let $f \colon M \to M_2$ be a semilinear map of modules and $y \in M$. Then $y$ lies in the
-kernel of $f$ if and only if $f(y) = 0$.
+Let $k$ be a field,
+$f \in k[x_1, \dots, x_n]$, and $P, v \in k^n$. Then $v$ lies in the tangent space of the
+hypersurface $f = 0$ at $P$ if and only if the total derivative of $f$ at $P$ along $v$ is zero.

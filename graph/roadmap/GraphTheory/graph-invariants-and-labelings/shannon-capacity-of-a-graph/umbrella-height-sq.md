@@ -1,3 +1,3 @@
-# Product of the real square root with itself
+# Square of the umbrella height
 
-Let $x \in \mathbb{R}$ satisfy $0 \le x$. Then $\sqrt{x} \cdot \sqrt{x} = x$.
+$h \cdot h = (1 + \sqrt 5)/4$ for the [umbrella height](umbrella-height.md) $h$.

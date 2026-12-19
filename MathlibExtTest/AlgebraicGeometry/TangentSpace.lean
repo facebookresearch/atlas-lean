@@ -28,7 +28,7 @@ example (P : Fin n → k) :
     tangentSpacePoly (0 : MvPolynomial (Fin n) k) P = ⊤ := by
   rw [eq_top_iff]
   intro v _
-  rw [tangentSpacePoly, LinearMap.mem_ker]
+  rw [mem_tangentSpacePoly]
   simp [totalDerivativeAt, map_zero]
 
 -- (2a) The coordinate polynomial differentiates to the coordinate projection.
@@ -50,7 +50,7 @@ example (i : Fin n) (P v : Fin n → k) :
 -- (2b) The kernel for `X i` is the coordinate hyperplane.
 example (i : Fin n) (P : Fin n → k) (v : Fin n → k) :
     v ∈ tangentSpacePoly (MvPolynomial.X i : MvPolynomial (Fin n) k) P ↔ v i = 0 := by
-  rw [tangentSpacePoly, LinearMap.mem_ker, totalDerivativeAtLin_apply]
+  rw [mem_tangentSpacePoly]
   have hderiv : totalDerivativeAt (MvPolynomial.X i : MvPolynomial (Fin n) k) P v
       = v i := by
     have h0 : ∀ j ∈ (Finset.univ : Finset (Fin n)), j ≠ i →
@@ -94,7 +94,7 @@ example (i : Fin n) (P : Fin n → k) (v : Fin n → k)
         (iInf_le _ (MvPolynomial.X i : MvPolynomial (Fin n) k))
         (iInf_le _ (Ideal.subset_span (Set.mem_singleton _)))
   have hmem := hle hv
-  rw [tangentSpacePoly, LinearMap.mem_ker, totalDerivativeAtLin_apply] at hmem
+  rw [mem_tangentSpacePoly] at hmem
   have hderiv : totalDerivativeAt (MvPolynomial.X i : MvPolynomial (Fin n) k) P v
       = v i := by
     have h0 : ∀ j ∈ (Finset.univ : Finset (Fin n)), j ≠ i →

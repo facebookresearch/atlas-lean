@@ -98,7 +98,7 @@
 - [Independence numbers of strong powers are at most $\vartheta^k$](indep-num-le-lovasz-theta-pow.md)
 - [Lovász's bound on the Shannon capacity](le-lovasz-theta-of-tendsto.md)
 - [Height of Lovász's umbrella](umbrella-height.md)
-- [Product of the real square root with itself](umbrella-height-sq.md)
+- [Square of the umbrella height](umbrella-height-sq.md)
 - [Lovász's umbrella](umbrella.md)
 - [Inner products of the umbrella ribs](inner-umbrella.md)
 - [Cosines of the pentagon's long diagonals](cos-two-pi-mul-div-five.md)

@@ -48,6 +48,10 @@ theorem cos_two_pi_mul_div_five {m : ℤ} (hm : m = 2 ∨ m = 3 ∨ m = -2 ∨ m
 umbrella at angle `4π / 5` are orthogonal: `h² + cos (4π / 5) = 0`. -/
 noncomputable def umbrellaHeight : ℝ := √((1 + √5) / 4)
 
+/-- **Square of the umbrella height.** `h · h = (1 + √5) / 4`. -/
+theorem umbrellaHeight_sq : umbrellaHeight * umbrellaHeight = (1 + √5) / 4 :=
+  Real.mul_self_sqrt (by positivity)
+
 /-- **Lovász's umbrella.** The labeling of the pentagon `C₅` by the vectors
 `(h, cos (2πk / 5), sin (2πk / 5)) ∈ ℝ³`, `k ∈ ℤ/5` (Lovász, "On the Shannon capacity of a graph",
 IEEE Trans. Inform. Theory 25 (1979), the umbrella construction; Knuth, *The Sandwich Theorem*,
@@ -63,7 +67,7 @@ theorem inner_umbrella (j k : Fin 5) :
   simp only [umbrella, PiLp.inner_apply, Fin.sum_univ_three, RCLike.inner_apply, conj_trivial,
     Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Int.cast_sub,
     Int.cast_natCast]
-  rw [umbrellaHeight, Real.mul_self_sqrt (by positivity)]
+  rw [umbrellaHeight_sq]
   rw [show 2 * π * ((j : ℝ) - k) / 5 = 2 * π * j / 5 - 2 * π * k / 5 by ring, cos_sub]
   ring
 
@@ -98,9 +102,7 @@ theorem sqrt_five_mem_thetaFeasible_cycleGraph_five :
     have hnorm : ‖umbrella v‖ ^ 2 = (1 + √5) / 4 + 1 := by
       rw [← real_inner_self_eq_norm_sq, inner_umbrella]
       simp
-    have hsq : umbrellaHeight ^ 2 = (1 + √5) / 4 := by
-      rw [sq]
-      exact Real.mul_self_sqrt (by positivity)
+    have hsq : umbrellaHeight ^ 2 = (1 + √5) / 4 := by rw [sq]; exact umbrellaHeight_sq
     simp only [cost, hin, hnorm, hsq, PiLp.norm_single, norm_one, one_pow, one_mul]
     rw [mul_div_assoc', le_div_iff₀ (by positivity)]
     nlinarith
