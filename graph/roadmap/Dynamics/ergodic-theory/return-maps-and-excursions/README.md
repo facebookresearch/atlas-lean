@@ -4,6 +4,10 @@ Watching an orbit only when it visits a chosen set changes its clock. In a finit
 
 - [What a return time measures](return-clock-and-section-law.md)
 - [Which part of a system can wander?](wandering-and-conservative-parts.md)
+- [Measurability of the Kakutani transformation](kakutani-transformation-measurable.md)
+- [The invariant probability of a Kakutani tower](kakutani-tower-probability.md)
+- [Ergodicity of a Kakutani tower](kakutani-tower-ergodicity.md)
+- [Conjugacy with the first-return tower](return-tower-isomorphism.md)
 - [Recovering the original clock from a tower](reconstructing-time-by-towers.md)
 - [Comparing orbit sums by counting excursions](excursion-sums-and-ratio-limits.md)
 
