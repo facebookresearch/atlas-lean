@@ -1,18 +1,14 @@
 # Confidence-interval validation metric
 
-Let $y_m$ be the value of a system response quantity predicted by a deterministic computational model at one operating condition, and let $y_{e,1}, \dots, y_{e,n}$ be $n \ge 2$ measurements of that quantity in repeated validation experiments at the same condition, with sample mean $\bar y_e$ and [sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md) $s$. Let $\mu$ be the mean of the population of experimental outcomes, and $t$ a critical value (the upper $\alpha/2$ point of Student's t law with $n - 1$ degrees of freedom, for a confidence level $1 - \alpha$ with $0 < \alpha < 1$). The **confidence-interval validation metric** at that condition reports
+Let $y_m$ be the value of a system response quantity predicted by a deterministic computational model at one operating condition, and let $y_{e,1}, \dots, y_{e,n}$ be $n$ measurements of that quantity in repeated validation experiments at the same condition, with sample mean $\bar y_e$ and [sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md) $s$ (the square root of the Bessel-corrected sample variance). For a critical value $t$, the **confidence-interval validation metric** at that condition reports the closed interval $\big[y_m - \bar y_e - t\,s/\sqrt n,\ y_m - \bar y_e + t\,s/\sqrt n\big]$, symmetric about $y_m - \bar y_e$ with half-width $t\,s/\sqrt n$, for the **true model error** $E = y_m - \mu$, where $\mu$ is the mean of the population of experimental outcomes.
 
-- the **estimated model error** $\tilde E = y_m - \bar y_e$, and
-- the interval $\big[\tilde E - t\,s/\sqrt n,\ \tilde E + t\,s/\sqrt n\big]$ for the **true model error** $E = y_m - \mu$.
+For inference, $n \ge 2$ and $t$ is the upper $\alpha/2$ point of Student's t law with $n - 1$ degrees of freedom, for a confidence level $1 - \alpha$ with $0 < \alpha < 1$. The source uses a 90 per cent level, $\alpha = 0.1$.
 
-The interval is the image of the [t-interval](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md) for $\mu$ under the reflection $x \mapsto y_m - x$, so $E$ lies in it exactly when $\mu$ lies in the t-interval. Its coverage is therefore the [exact coverage of the two-sided t-interval](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval-coverage.md): $1 - \alpha$ for independent, identically distributed normal measurements with nonzero variance. The source states the interval with strict inequalities; for such samples the endpoints have probability zero, so the coverage is the same. For independent, identically distributed measurements with finite, nonzero variance, the central limit theorem makes the coverage tend to $1 - \alpha$ as $n \to \infty$; the exact finite-sample guarantee above uses the normal model.
+## Related topics
 
-The source uses a 90 per cent level, $\alpha = 0.1$. The interval is symmetric about $\tilde E$, with half-width $t\,s/\sqrt n$.
-
-## Depends on
-
-- [Student t-interval for a mean](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md)
-- [Sample standard deviation](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/sample-std-dev.md)
+- [Validation Interval eq image](validation-interval-eq-image.md) and [Sub mem validation Interval iff](sub-mem-validation-interval-iff.md): the interval is the image of the [t-interval](../../../Chemistry/analytical-chemistry/statistical-treatment-of-analytical-data/t-interval.md) for $\mu$ under the reflection $x \mapsto y_m - x$, so $E$ lies in it exactly when $\mu$ lies in the t-interval.
+- [Validation Interval coverage normal](validation-interval-coverage-normal.md): for independent, identically distributed normal measurements with nonzero variance and $n \ge 2$, the interval covers $E$ with probability exactly $1 - \alpha$.
+- [Simulation verification and validation](validation-interval-coverage-tendsto.md): for independent, identically distributed measurements with finite, nonzero variance, the coverage tends to $1 - \alpha$ as $n \to \infty$.
 
 ## Sources
 
