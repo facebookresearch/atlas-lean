@@ -36,4 +36,4 @@ Attach density of the Schwartz subspace in $L^1$, completeness of $C_\infty$ in 
 
 ## Related topics
 
-- [Riemann–Lebesgue lemma on the circle](../../harmonic-analysis/fourier-series/riemann-lebesgue-lemma/tendsto-fourier-coeff-cofinite.md)
+- [Riemann–Lebesgue lemma on the circle](../../harmonic-analysis/fourier-series/fourier-coefficients/riemann-lebesgue-lemma/tendsto-fourier-coeff-cofinite.md)
