@@ -77,12 +77,6 @@ the completed word law $\bar\mu$: $\int \max(-\mathrm{limAvgValue}(w), 0)\,d\bar
 theorem_wanted limAvg_negativePart_lt_top (A : WeightedNFA α Q) (M : MarkovSource α S) :
     (∫⁻ w, (-(A.limAvgValue w)).toENNReal ∂M.wordLaw.completion) < ⊤
 
-/-- Remark 1: isolated missing runs do not force an infinite expectation; positive
-probability of words with no run does. -/
-theorem_wanted limAvg_expectation_eq_top_iff (A : WeightedNFA α Q) (M : MarkovSource α S) :
-    signedMean M.wordLaw.completion A.limAvgValue = ⊤ ↔
-      0 < M.wordLaw {w | ¬ Nonempty (A.InfiniteRun w)}
-
 end InfiniteWords
 
 section Transcendence
