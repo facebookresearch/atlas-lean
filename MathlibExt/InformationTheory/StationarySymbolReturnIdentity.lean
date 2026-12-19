@@ -65,12 +65,18 @@ private lemma visit_identity {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 open scoped Classical in
 /-- **The mean return time of the current symbol counts the symbols visited by a stationary path.**
-For a finite alphabet observed along a probability-preserving map, the waiting time until
-the current symbol next appears is counted by its integer tails, with infinite waits allowed.
-For each letter the integrated return tail on its initial cylinder equals the probability
-that the orbit ever visits that letter. Thus the unconditional mean return time equals the
-sum of the visitation probabilities. It equals the alphabet size when every letter is visited
-almost surely, but no ergodicity is needed for the general identity.
+Let $T$ preserve a probability measure $\mu$ and let $X$ take values in a finite alphabet,
+with measurable level sets $\{X=a\}$. The return time of a point $w$ is the first time
+$j\ge1$ (times $1,2,\dots$) with $X(T^jw)=X(w)$, infinite if there is none; its integer tails
+are summed, with values in $[0,\infty]$. The visitation probability of a letter $a$ is the
+measure of the points whose orbit has $X(T^kw)=a$ at some time $k\ge0$ (times $0,1,\dots$).
+For each letter $a$, the unnormalised sum over $n\ge0$ of the measures of the sets where
+$X(w)=a$ and $a$ does not occur at times $1,\dots,n$ equals the visitation probability of
+$a$ (it is not a mean conditioned on the cylinder $\{X=a\}$). The mean return time equals
+the sum of the visitation probabilities over all letters; no ergodicity is assumed for these
+identities. If every visitation probability is $1$, the mean return time is the alphabet size.
+Finally, if $T$ is ergodic and every cylinder $\{X=a\}$ has positive measure, every
+visitation probability is $1$, so the mean return time is the alphabet size.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §13.8, Lemma 13.4 and (13.40)–(13.46), pp. 262–263, gives the recurrence
