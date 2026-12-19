@@ -15,3 +15,7 @@
 ## Deformation of closed contours
 
 - [Holomorphic contour integrals are invariant under free homotopy of loops](holomorphic-contour-integrals-are-invariant-under-free-homotopy-of-loops.md)
+
+## Estimates for the index of a cycle
+
+- [Winding-number bounds from cycle length and distance to the trace](winding-number-bounds-from-cycle-length-and-distance-to-the-trace.md)
