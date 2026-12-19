@@ -180,8 +180,8 @@ theorem distance (A : Fin n → Fin m → F) (S : Finset (Fin n)) (b : Fin m →
   change _ = 1 - (q : ℝ)^r / (q : ℝ)^m; rw [div_eq_mul_inv]; dsimp only [u] at *; linarith
 
 /-- **Uniform for a fixed coordinate pattern exactly when onto.** On a finite field the
-uniformity test may be made at any one shift. A deficient restriction misses at least one
-output, regardless of the fixed symbols.
+uniformity test may be made at any one shift. If the restriction is not onto, the output is
+not uniform, whatever the fixed symbols.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problem 6.11, pp. 208–209, asks for approximate extraction. The surjectivity equivalence is
