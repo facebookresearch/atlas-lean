@@ -1,6 +1,6 @@
 # Finite Cartan matrices
 
-An integer square matrix on a finite index set is of finite Cartan type when its diagonal is 2, its other entries are nonpositive, an entry vanishes exactly when its transpose entry does, and some diagonal matrix with strictly positive integer diagonal entries makes the product with the given matrix, on the left, positive definite.
+An integer square matrix on a finite index set is of finite Cartan type when its diagonal is 2, its other entries are nonpositive, an entry vanishes exactly when its transpose entry does, and there is a diagonal matrix $D$ with strictly positive integer diagonal entries such that $DC$ is positive definite, where $C$ is the given matrix.
 
 ## Idea
 
