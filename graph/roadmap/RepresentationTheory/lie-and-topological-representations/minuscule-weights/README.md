@@ -29,3 +29,5 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 - [Root lattice of a crystallographic root system](root-lattice.md)
 - [Weight lattice of a crystallographic root system](weight-lattice.md)
 - [The root lattice has finite index in the weight lattice](root-lattice-finite-index.md)
+- [Tensor-product multiplicities for highest-weight modules](highest-weight-tensor-multiplicity.md)
+- [Weight-multiplicity identity for a tensor product](tensor-weight-multiplicity-identity.md)
