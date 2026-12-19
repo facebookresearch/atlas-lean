@@ -308,17 +308,20 @@ theorem sum_negBinomialTrialsPMF_mul_geometricTrialsPMF {r : ℕ} (hr : 1 ≤ r)
       ite_eq_left (self_mem_range_succ d)]
 
 /-- **A sum of independent geometric numbers of trials is negative binomial.** Let
-`G 0, G 1, …` be independent measurable `ℕ`-valued random variables on a probability space with
+`G 0, G 1, …` be independent measurable `ℕ`-valued random variables on a measure space with
 `μ (G i = d) = geometricTrialsPMF p d` for every `i` and `d`. Then for every
-`r ≥ 1` and `d : ℕ`, `μ (G 0 + ⋯ + G (r - 1) = d) = negBinomialTrialsPMF r p d`.
+`r ≥ 1` and `d : ℕ`, `μ (G 0 + ⋯ + G (r - 1) = d) = negBinomialTrialsPMF r p d`. Independence
+makes `μ` a probability measure, which the source assumes; this is derived here.
 
 Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distributions*, 3rd ed.,
 Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem measureReal_sum_eq_negBinomialTrialsPMF {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {G : ℕ → Ω → ℕ} (hmeas : ∀ i, Measurable (G i))
+    {G : ℕ → Ω → ℕ} (hmeas : ∀ i, Measurable (G i))
     (hind : iIndepFun G μ) {p : ℝ}
     (hlaw : ∀ i d, μ.real (G i ⁻¹' {d}) = geometricTrialsPMF p d) {r : ℕ} (hr : 1 ≤ r)
     (d : ℕ) : μ.real {ω | ∑ i ∈ range r, G i ω = d} = negBinomialTrialsPMF r p d := by
+  -- Mutual independence forces `μ` to be a probability measure.
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   induction r, hr using Nat.le_induction generalizing d with
   | base =>
     simp only [sum_range_one, negBinomialTrialsPMF_one]
