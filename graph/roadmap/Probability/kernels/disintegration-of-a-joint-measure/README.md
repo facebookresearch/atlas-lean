@@ -1,6 +1,6 @@
 # Disintegration of a joint measure
 
-A kernel $Q:X\to Y$ is a conditional kernel for a measure $\rho$ on $X\times Y$ if the composition-product of its first marginal $\rho_1$ with $Q$ equals $\rho$.
+For measurable spaces $X$ and $Y$, let $\rho$ be a measure on $X\times Y$ with first marginal $\rho_1$. A kernel $Q$ from $X$ to $Y$ is a conditional kernel for $\rho$ if the measure–kernel composition-product of $\rho_1$ and $Q$ equals $\rho$. No s-finiteness is assumed: the product is defined to be zero if either input is not s-finite (a countable sum of finite measures or finite kernels, respectively). For the zero joint measure every kernel satisfies the equation.
 
 ## Idea
 
