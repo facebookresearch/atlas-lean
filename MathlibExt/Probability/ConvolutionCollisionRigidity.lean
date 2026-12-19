@@ -13,6 +13,8 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Topology.Algebra.InfiniteSum.DiscreteConvolution
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -34,6 +36,7 @@ set_option linter.unusedFintypeInType true
 namespace MathlibExt.Probability.ConvolutionCollisionRigidity
 
 open Finset
+open scoped DiscreteConvolution
 
 variable {G : Type*} [AddGroup G]
 
@@ -68,13 +71,26 @@ def differences (q : G → ℝ) : AddSubgroup G :=
 
 variable [Fintype G]
 
-/-- **Independent sum law.** The convolution is a mixture of right translates weighted by the
-law of the second draw. For nonnegative normalized inputs this is again a probability law.
+/-- **Convolution as a mixture of right translates.** For any finite additive group $G$, not
+necessarily commutative, and any real functions $p, q$ on $G$, the additive convolution
+`DiscreteConvolution.addRingConvolution p q` (written $p * q$), whose value at $x$ is the sum of
+$p(u)\,q(a)$ over the pairs with $u + a = x$, satisfies $(p * q)(x) = \sum_a q(a)\,p(x - a)$ for
+every $x \in G$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Lemma 6.8, p. 172, considers independent variables; this specific sum map and its mass formula
-are used here. -/
-noncomputable def conv (p q : G → ℝ) (x : G) : ℝ := ∑ a, q a * shift p a x
+Lemma 6.8, p. 172, considers independent variables; this formula for the convolution is proved
+here. -/
+theorem addRingConvolution_eq_sum_shift (p q : G → ℝ) (x : G) :
+    (p ⋆ᵣ₊ q) x = ∑ a, q a * shift p a x := by
+  let e : G ≃ DiscreteConvolution.addFiber x :=
+    { toFun := fun a => ⟨(x - a, a), by simp [DiscreteConvolution.mem_addFiber]⟩
+      invFun := fun z => z.1.2
+      left_inv := fun a => rfl
+      right_inv := fun ⟨⟨u, a⟩, h⟩ => by
+        have h' : u + a = x := DiscreteConvolution.mem_addFiber.mp h
+        ext <;> simp [← h'] }
+  rw [DiscreteConvolution.addRingConvolution_apply, ← e.tsum_eq, tsum_fintype]
+  simp [e, shift, mul_comm]
 
 /-- **Collision energy.** For a normalized nonnegative finite mass this sum of squares is the
 probability of equality of independent copies. The sum is also defined on arbitrary real arrays.
@@ -87,20 +103,30 @@ noncomputable def cp (p : G → ℝ) : ℝ := ∑ x, p x ^ 2
 private lemma sum_translate (f : G → ℝ) (a : G) : (∑ x, f (x-a)) = ∑ x, f x := by
   simp_rw [sub_eq_add_neg]; exact Equiv.sum_comp (Equiv.addRight (-a)) f
 
-/-- **Product-law pushforward and normalization.** On a finite additive group, nonnegative
-unit masses $p,q$ give a nonnegative unit convolution. Its atom at $x$ is exactly the total
-joint product mass of ordered pairs with sum $x$. No independence follows from marginals alone.
+/-- **Convolution as a pushforward of the product.** For any finite additive group $G$ and any
+real functions $p, q$ on $G$, the value of the convolution $p * q$ at $x$ equals the sum of
+$p(u)\,q(a)$ over the ordered pairs $(u, a) \in G \times G$ with $u + a = x$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Lemma 6.8, p. 172, covers independent pairing and deterministic maps as entropy properties. This
 finite atom-level pushforward is supplied here. -/
-theorem sum_law [DecidableEq G] (p q : G → ℝ) (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
-    (hP : ∑ x, p x = 1) (hQ : ∑ x, q x = 1) : (∀ x, 0 ≤ conv p q x) ∧ (∑ x, conv p q x) = 1 ∧
-      ∀ x, conv p q x = ∑ z ∈ univ.filter (fun z : G × G ↦ z.1+z.2 = x), p z.1*q z.2 := by
-  refine ⟨fun x ↦ sum_nonneg (fun a _ ↦ mul_nonneg (hq a) (hp _)), ?_, ?_⟩
-  · simp only [conv,shift]; rw [sum_comm]; simp_rw [← mul_sum,sum_translate,hP,mul_one]; exact hQ
-  · intro x; rw [sum_filter,Fintype.sum_prod_type,sum_comm]; unfold conv
-    apply sum_congr rfl; intro a _; simp [← eq_sub_iff_add_eq,shift,mul_comm]
+theorem addRingConvolution_eq_sum_pairs [DecidableEq G] (p q : G → ℝ) (x : G) :
+    (p ⋆ᵣ₊ q) x = ∑ z ∈ univ.filter (fun z : G × G ↦ z.1+z.2 = x), p z.1*q z.2 := by
+  rw [sum_filter,Fintype.sum_prod_type,sum_comm,addRingConvolution_eq_sum_shift]
+  apply sum_congr rfl; intro a _; simp [← eq_sub_iff_add_eq,shift,mul_comm]
+
+/-- **The convolution of probability laws is a probability law.** On a finite additive group,
+if $p$ and $q$ are nonnegative and each sums to one, then $p * q$ is nonnegative at every point
+and sums to one.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Lemma 6.8, p. 172, covers independent pairing and deterministic maps as entropy properties. This
+normalization is supplied here. -/
+theorem sum_law (p q : G → ℝ) (hp : ∀ x, 0 ≤ p x) (hq : ∀ x, 0 ≤ q x)
+    (hP : ∑ x, p x = 1) (hQ : ∑ x, q x = 1) : (∀ x, 0 ≤ (p ⋆ᵣ₊ q) x) ∧ (∑ x, (p ⋆ᵣ₊ q) x) = 1 := by
+  simp only [addRingConvolution_eq_sum_shift]
+  refine ⟨fun x ↦ sum_nonneg (fun a _ ↦ mul_nonneg (hq a) (hp _)), ?_⟩
+  simp only [shift]; rw [sum_comm]; simp_rw [← mul_sum,sum_translate,hP,mul_one]; exact hQ
 
 omit [AddGroup G] in
 private lemma variance (q u : G → ℝ) (hn : ∑ a, q a = 1) :
@@ -123,14 +149,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 proof of Theorem 6.18, pp. 179–180, relates collision probability to squared distance from
 uniform. This exact translate-pair identity is derived here. -/
 theorem loss (p q : G → ℝ) (hn : ∑ a, q a = 1) :
-    cp p - cp (conv p q) = (∑ a, ∑ b, q a*q b*(∑ x, (shift p a x - shift p b x)^2))/2 := by
+    cp p - cp (p ⋆ᵣ₊ q) = (∑ a, ∑ b, q a*q b*(∑ x, (shift p a x - shift p b x)^2))/2 := by
+  rw [funext (addRingConvolution_eq_sum_shift p q)]
   have he (a : G) : (∑ x, (shift p a x)^2) = cp p := sum_translate (fun x ↦ p x ^ 2) a
   have h : (∑ x, ∑ a, q a*(shift p a x)^2) = cp p := by
     rw [sum_comm]; simp_rw [← mul_sum,he]; rw [← sum_mul,hn,one_mul]
   symm; apply (div_eq_iff (by norm_num)).mpr
   simp_rw [mul_sum]; conv_lhs => enter [2,a]; rw [sum_comm]
   rw [sum_comm]; simp_rw [variance q (fun a ↦ shift p a _) hn]
-  rw [← mul_sum,sum_sub_distrib,h]; change 2*(cp p-cp (conv p q)) = _; ring
+  rw [← mul_sum,sum_sub_distrib,h]; change 2*(cp p-cp (fun x ↦ ∑ a, q a * shift p a x)) = _; ring
 
 omit [Fintype G] in
 private lemma equal_period (p : G → ℝ) (a b : G) : shift p a = shift p b ↔ a-b ∈ periods p := by
@@ -151,14 +178,14 @@ proof of Theorem 6.18, pp. 179–180, calculates collision probability in a hash
 equality classification under independent addition is proved here. -/
 theorem rigidity (p q : G → ℝ) (hq : ∀ a, 0 ≤ q a) (hn : ∑ a, q a = 1) :
     let same := ∀ a b, 0 < q a → 0 < q b → shift p a = shift p b
-    cp (conv p q) ≤ cp p ∧ (cp (conv p q) = cp p ↔ same) ∧
+    cp (p ⋆ᵣ₊ q) ≤ cp p ∧ (cp (p ⋆ᵣ₊ q) = cp p ↔ same) ∧
       (same ↔ differences q ≤ periods p) := by
   intro same
   let D a b := ∑ x, (shift p a x - shift p b x)^2
   have hd a b : 0 ≤ D a b := sum_nonneg fun _ _ ↦ sq_nonneg _
   have non a b := mul_nonneg (mul_nonneg (hq a) (hq b)) (hd a b)
   have row a := sum_nonneg (s := univ) fun b _ ↦ non a b
-  have he : cp p - cp (conv p q) = (∑ a, ∑ b, q a*q b*D a b)/2 := loss p q hn
+  have he : cp p - cp (p ⋆ᵣ₊ q) = (∑ a, ∑ b, q a*q b*D a b)/2 := loss p q hn
   refine ⟨by linarith [sum_nonneg (s := univ) fun a _ ↦ row a], ⟨?_,?_⟩, ?_⟩
   · intro eqv a b ha hb
     have hz : (∑ a, ∑ b, q a*q b*D a b) = 0 := by linarith
@@ -186,15 +213,15 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 Lemma 6.8, p. 172, gives entropy properties. The distinction between preserving energy and
 preserving the entire mass law is derived here for convolutions. -/
 theorem stationary (p q : G → ℝ) (hq : ∀ a, 0 ≤ q a) (hn : ∑ a, q a = 1) :
-    (cp (conv p q) = cp p → ∀ a, 0 < q a → conv p q = shift p a) ∧
-      (conv p q = p ↔ ∀ a, 0 < q a → a ∈ periods p) := by
-  have mix (v : G → ℝ) (h : ∀ a, 0 < q a → shift p a = v) : conv p q = v := by
-    funext x; unfold conv
+    (cp (p ⋆ᵣ₊ q) = cp p → ∀ a, 0 < q a → (p ⋆ᵣ₊ q) = shift p a) ∧
+      ((p ⋆ᵣ₊ q) = p ↔ ∀ a, 0 < q a → a ∈ periods p) := by
+  have mix (v : G → ℝ) (h : ∀ a, 0 < q a → shift p a = v) : (p ⋆ᵣ₊ q) = v := by
+    funext x; rw [addRingConvolution_eq_sum_shift]
     have H a : q a * shift p a x = q a * v x := by
       by_cases ha : q a = 0; · simp [ha]
       rw [h a ((hq a).lt_of_ne' ha)]
     simp_rw [H]; rw [← sum_mul,hn,one_mul]
-  have hrep (he : cp (conv p q) = cp p) (a : G) (ha : 0 < q a) : conv p q = shift p a :=
+  have hrep (he : cp (p ⋆ᵣ₊ q) = cp p) (a : G) (ha : 0 < q a) : (p ⋆ᵣ₊ q) = shift p a :=
     mix _ (fun b hb ↦ (rigidity p q hq hn).2.1.mp he b a hb ha)
   have zer : shift p 0 = p := funext fun x ↦ by simp [shift]
   have per (a : G) : shift p a = p ↔ a ∈ periods p := by simpa [zer] using equal_period p a 0
@@ -213,7 +240,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 Lemma 6.8, p. 172, characterizes maximum entropy on a given support by uniformity, not
 convolution idempotence. The subgroup characterization is proved here. -/
 theorem idempotent (p : G → ℝ) (hp : ∀ x, 0 ≤ p x) (hn : ∑ x, p x = 1) :
-    conv p p = p ↔ ∃ H : AddSubgroup G, ∀ x, p x = if x ∈ H then (Nat.card H : ℝ)⁻¹ else 0 := by
+    p ⋆ᵣ₊ p = p ↔ ∃ H : AddSubgroup G, ∀ x, p x = if x ∈ H then (Nat.card H : ℝ)⁻¹ else 0 := by
   classical
   rw [(stationary p p hp hn).2]; constructor
   · intro hs; let H := periods p
@@ -244,10 +271,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 Lemma 6.8, p. 172, characterizes maximum entropy on a given support. The coset and strictness
 tests for a finite convolution are derived here. -/
 theorem coset_test (p q : G → ℝ) (hq : ∀ a, 0 ≤ q a) (hn : ∑ a, q a = 1) :
-    let eqv := cp (conv p q) = cp p
+    let eqv := cp (p ⋆ᵣ₊ q) = cp p
     (eqv ↔ ∃ b, 0 < q b ∧ ∀ a, 0 < q a → a-b ∈ periods p) ∧
       (eqv ↔ ∀ x y, -x+y ∈ differences q → p x = p y) ∧
-      (cp (conv p q) < cp p ↔ ∃ a b x, 0 < q a ∧ 0 < q b ∧ shift p a x ≠ shift p b x) := by
+      (cp (p ⋆ᵣ₊ q) < cp p ↔ ∃ a b x, 0 < q a ∧ 0 < q b ∧ shift p a x ≠ shift p b x) := by
   intro eqv; obtain ⟨hle,hs,hg⟩ := rigidity p q hq hn
   obtain ⟨b,hb⟩ : ∃ b, 0 < q b := by
     by_contra! he; have h := sum_eq_zero (s := univ) fun i _ ↦ (he i).antisymm (hq i); linarith
