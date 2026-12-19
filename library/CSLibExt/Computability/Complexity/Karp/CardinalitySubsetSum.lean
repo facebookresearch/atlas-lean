@@ -62,7 +62,8 @@ private abbrev Bits := List Bool
 
 /-! ### Polynomial-time streaming passes on the raw input -/
 
-private theorem polyFramedLength : IsPolyTime (fun x : Bits => delimit (encodeNat x.length)) := by
+/-- Encoding the length of a bit string in binary and framing it takes polynomial time. -/
+theorem polyFramedLength : IsPolyTime (fun x : List Bool => delimit (encodeNat x.length)) := by
   let c := PolynomialEncoding.UnaryNat.component true
   apply Host.isPolyTime_reduction (c := c) (cX := EmitSS.K.A) (cO := EmitSS.K.O)
     (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done) (Equiv.refl Bool)
