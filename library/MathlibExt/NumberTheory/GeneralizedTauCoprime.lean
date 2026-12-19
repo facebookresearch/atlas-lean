@@ -22,14 +22,14 @@ namespace MetaMathlibExt
 
 /-- **Vanishing of the generalized tau function modulo $|k|/d$.** Let $\tau_k(n)$ be the
 generalized tau function, the coefficient of $q^n$ in $q \prod_{j \ge 1} (1 - q^j)^k$. Let $k$ be
-an integer with $|k| \ge 2$ and $d$ a natural number dividing $|k|$ with $d < |k|$. Then for all
-natural numbers $m$ and $r$ with $\gcd(r, |k|/d) = 1$,
+an integer and $d$ a natural number dividing $|k|$ with $d < |k|$ (so $|k| \ge 2d \ge 2$). Then
+for all natural numbers $m$ and $r$ with $\gcd(r, |k|/d) = 1$,
 $\tau_k(|k| m + d r + 1) \equiv 0 \pmod{|k|/d}$.
 
 Source: S. Sriram and A. David Christopher, *Congruences Relating Regular Partition Functions, a
 Generalized Tau Function, and Partition Function Weighted Composition Sums*, INTEGERS 24 (2024),
 Article A39, Proposition 3 (`integers-2024-A39-prop-3`). -/
-public theorem generalizedTau_modEq_zero_of_coprime (m : ℕ) (k : ℤ) (hk : 2 ≤ |k|) (d : ℕ)
+public theorem generalizedTau_modEq_zero_of_coprime (m : ℕ) (k : ℤ) (d : ℕ)
     (hd : d ∣ k.natAbs) (hdk : d < k.natAbs) (r : ℕ)
     (hr : Nat.gcd r (k.natAbs / d) = 1) :
     generalizedTau k (k.natAbs * m + d * r + 1) ≡ 0 [ZMOD ((k.natAbs / d : ℕ) : ℤ)] := by
@@ -42,6 +42,11 @@ public theorem generalizedTau_modEq_zero_of_coprime (m : ℕ) (k : ℤ) (hk : 2 
     exact (Nat.div_mul_cancel hd).symm
   have hq : 1 < q := (Nat.mul_lt_mul_left hd_pos).mp (by
     simpa only [Nat.mul_one, ← hK] using hdk)
+  -- `|k| = d q` with `d ≥ 1` and `q ≥ 2`.
+  have hk : 2 ≤ |k| := by
+    have h2 : 2 ≤ k.natAbs := by rw [hK]; nlinarith
+    rw [Int.abs_eq_natAbs]
+    exact_mod_cast h2
   have hr_pos : 0 < r := by
     refine Nat.pos_of_ne_zero ?_
     intro hr_zero
