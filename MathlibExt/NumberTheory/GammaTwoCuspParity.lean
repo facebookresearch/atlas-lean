@@ -85,7 +85,13 @@ primitive vector lies in the orbit of exactly one of $(1,0)$, $(0,1)$, $(1,1)$. 
 $g\in SL(2,\mathbb Z)$ and every integer $n$, with $T=\begin{pmatrix}1&1\\0&1\end{pmatrix}$,
 the element $gT^ng^{-1}$ lies in $\Gamma(2)$ exactly when $n$ is even.
 
-Source: derived here; motivated by J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31 (2017), Examples 2.23 (p. 38) and 4.2 (p. 48), which give the three inequivalent cusps $\infty,0,1$ of $\Gamma(2)$ and the generator of the stabilizer of $\infty$ in $\Gamma(2)$. -/
+Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31 (2017),
+Remark 2.11 (p. 31) (not read; unverified) and Examples 2.23 (p. 38) and 4.2 (p. 48).
+Example 4.2 gives the three inequivalent cusps $\infty,0,1$ of $\Gamma(2)$, and through
+Remark 2.11, which writes the cusp $m/n$ as $\gamma(\infty)$ for $\gamma$ with $\gamma_{11}=m$
+and $\gamma_{21}=n$, the second clause is this result for primitive vectors. Example 4.2 gives the
+generator $\begin{pmatrix}1&2\\0&1\end{pmatrix}$ of the stabilizer of $\infty$ in $\Gamma(2)$,
+and with the normality of $\Gamma(N)$ used in Example 2.23 this gives the third clause. -/
 public theorem gamma_two_primitive_vector_orbits :
     let R : Fin 3 → Fin 2 → ℤ := ![![1,0],![0,1],![1,1]]
     let equiv := fun u v : Fin 2 → ℤ => ∃ k : SL(2, ℤ), k ∈ Gamma 2 ∧ k.val *ᵥ u = v
