@@ -13,11 +13,13 @@ The radius is fixed at $3$ and the number of data values at $2$; the input is th
 
 ## Proof depends on
 
-None.
+- [Radius-3 views of the pair extension](radius-3-views-of-the-pair-extension.md)
+- [Satisfaction under the guarded translation](satisfaction-under-the-guarded-translation.md)
 
 ## Expansion
 
-The proof reduces from $\mathrm{DataSat}(\mathrm{dFO}, 2, \{{}_1{\sim}_1, {}_2{\sim}_2\})$, undecidable by Janiczak's theorem on finite structures with two equivalence relations (Theorem 2.2 of the source). A $2$-data structure $\mathfrak A$ is extended to $\mathfrak A_{ge}$ by adding, for every pair of data values occurring in $\mathfrak A$, a node carrying that pair and marked by a fresh unary predicate $ge$; then the $3$-view of every node is the whole structure (Lemma 4.11). A sentence $\varphi$ is translated into $\exists x.\langle\!\langle T(\varphi)\rangle\!\rangle^3_x$, where $T(\varphi)$ relativizes the quantifiers to nodes not marked $ge$, and $\varphi$ is satisfiable iff its translation is (Lemma 4.12). A good expansion links a page for Janiczak's theorem in this form.
+- Prove that the satisfiability problem $\mathrm{DataSat}(\mathrm{dFO},2,\{{}_1{\sim}_1,{}_2{\sim}_2\})$ for first-order logic over $2$-data structures is undecidable, even when $\Sigma=\emptyset$ (used without proof in Bollig–Sangnier–Stietel, Theorem 2.2, citing Janiczak, Theorem 1).
+- Prove that a sentence $\varphi$ of $\mathrm{dFO}[2,\Sigma]$ is satisfiable if and only if $\exists x.\langle\!\langle\neg\mathsf{ge}(x)\wedge T(\varphi)\rangle\!\rangle^3_x$ is satisfiable, for the [guarded translation](satisfaction-under-the-guarded-translation.md) $T$ (not covered in Bollig–Sangnier–Stietel, Section 4.3.1).
 
 ## Sources
 
