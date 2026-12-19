@@ -26,10 +26,9 @@ Each index occurs once: $1\le k\le (n-1)/2$ for odd $n$, and $1\le k\le n/2-1$ f
 - [Number of irreducible characters](../irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md)
 - [Presentations of the dihedral group](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presentation-of-the-dihedral-group.md) — Grimus and Ludl use (140) in the generator assignment preceding (145).
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md) — Grimus and Ludl use (144) to obtain a representation from the assigned generator images (p. 38).
-
-## Expansion
-
-Prerequisites to attach: irreducibility and inequivalence of the indexed two-dimensional representations (Grimus and Ludl, §5.3.2, pp. 38–39).
+- [Two-dimensional representations from powers of a dihedral rotation](representations-from-powers-of-a-dihedral-rotation.md)
+- [Irreducibility of the indexed two-dimensional dihedral representations](irreducibility-of-indexed-dihedral-representations.md)
+- [Pairwise inequivalence of the indexed two-dimensional dihedral representations](inequivalence-of-indexed-dihedral-representations.md)
 
 ## Sources
 

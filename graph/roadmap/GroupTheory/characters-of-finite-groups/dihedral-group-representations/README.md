@@ -16,3 +16,6 @@ Here $D_n$ denotes the group of order $2n$ for $n\ge3$, not a group of order $n$
 - [Two-dimensional irreducible complex representations of a dihedral group](two-dimensional-complex-representations.md)
 - [Character table of a dihedral group with odd rotation order](character-table-odd-rotation-order.md)
 - [Character table of a dihedral group with even rotation order](character-table-even-rotation-order.md)
+- [Two-dimensional representations from powers of a dihedral rotation](representations-from-powers-of-a-dihedral-rotation.md)
+- [Irreducibility of the indexed two-dimensional dihedral representations](irreducibility-of-indexed-dihedral-representations.md)
+- [Pairwise inequivalence of the indexed two-dimensional dihedral representations](inequivalence-of-indexed-dihedral-representations.md)
