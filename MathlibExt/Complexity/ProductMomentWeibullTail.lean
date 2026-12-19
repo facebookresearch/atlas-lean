@@ -18,12 +18,17 @@ namespace MathlibExt.Complexity
 open Finset Real
 
 /-- **Optimizing the real moment order gives a two-regime tail bound.**
-For $k,\lambda>0$, suppose a nonnegative score has finite weighted $q$-th moment bounded by
-$\lambda^k((q-1)/\lambda)^{kq/2}$ for every real $q\ge2$. For threshold $t>0$ put
-$u=\lambda t^{2/k}/e$. Replacing $q-1$ by $q$ in Markov's estimate gives an envelope
-minimized at $q=\max(2,u)$. For $u\ge2$ the tail is at most $\lambda^k e^{-ku/2}$;
-for $u<2$ the minimizing endpoint gives $\lambda^k(2/(eu))^k$. The asserted optimality
-concerns this relaxed moment estimate, not the actual distribution.
+Let $I$ be a finite index set with nonnegative weights $p_i$ (no normalization needed) and
+nonnegative scores $y_i$, and let $k,\lambda,t>0$. Suppose that for every real $q\ge2$,
+$\sum_i p_iy_i^q\le\lambda^k((q-1)/\lambda)^{kq/2}$. Put $u=\lambda t^{2/k}/e$, define the relaxed
+envelope $G(q)=\lambda^k\exp\big(\tfrac k2(q\log(q/u)-q)\big)$ and let $q_0=\max(2,u)$. Then:
+1. the weight of the event $y_i\ge t$ satisfies $\sum_{i:\,y_i\ge t}p_i\le G(q_0)$;
+2. $G(q_0)\le G(q)$ for every real $q\ge2$;
+3. if $u\ge2$, then $G(q_0)=\lambda^ke^{-ku/2}$;
+4. if $u\le2$, then $G(q_0)=\lambda^k(2/(eu))^k$.
+
+At $u=2$ both formulas apply and agree. The optimality in (2) concerns the relaxed envelope,
+not the actual distribution of the scores.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 10.21, p. 292, gives the product-space moment comparison.
