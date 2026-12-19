@@ -19,7 +19,7 @@ $$
 ## Proof depends on
 
 - [Universal approximation theorem](../../../../Analysis/approximation-theory/universal-approximation.md)
-- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/yarotsky-sobolev-relu-approximation.md)
+- [Yarotsky's deep ReLU approximation of Sobolev functions](../universal-approximation-and-barron-theory/fixed-architecture-relu-bound-for-sobolev-functions.md)
 
 ## Expansion
 
