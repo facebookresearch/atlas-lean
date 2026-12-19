@@ -11,7 +11,7 @@ In these coordinates the map $\omega\otimes x\mapsto\iota(\omega)\otimes x$, for
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Linear map](../../../../Algebra/modules/linear-map.md)
-- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Module of Kähler differentials](../module-of-kahler-differentials.md)
 - [The diagonal quotient defining principal parts](diagonal-quotient.md)
 - [The left first jet module of a module](first-jet-module.md)

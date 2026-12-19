@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
+- [Unit Sphere](../../harmonic-analysis/sphere-restriction-exponent/unit-sphere.md)
 - [Extended complex plane](extended-complex-plane.md)
 - [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
 
