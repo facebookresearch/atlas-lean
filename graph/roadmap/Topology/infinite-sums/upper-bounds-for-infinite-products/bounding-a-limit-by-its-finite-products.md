@@ -1,6 +1,6 @@
 # Bounding a limit by its finite products
 
-Let $M$ be a preordered commutative monoid with a topology in which every lower interval $\{x:x\le c\}$ is closed. Suppose a family has product $a$ along a proper filter on finite index sets. If each finite partial product is at most $c$, then $a\le c$.
+Let $M$ be a commutative monoid equipped with a preorder and a topology in which every set $\{x\in M:x\le t\}$, for $t\in M$, is closed. Multiplication need not be monotone for this preorder. Let $c\in M$ and let $(f_i)_{i\in I}$ have product $a\in M$ along a filter on the finite subsets of $I$ that does not contain the empty set. If each finite partial product is at most $c$, then $a\le c$.
 
 ## Sources
 

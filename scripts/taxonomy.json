@@ -13154,7 +13154,7 @@
   "Mathlib/Topology/Algebra/InfiniteSum/ContinuousEval": {"to": "Topology/infinite-sums", "title": "Evaluation preserves infinite products"},
   "Mathlib/Topology/Algebra/InfiniteSum/Defs": {"to": "Topology/infinite-sums", "title": "Infinite products along a summation filter"},
   "Mathlib/Topology/Algebra/InfiniteSum/DiscreteConvolution": {"to": "Topology/infinite-sums", "title": "Discrete convolution"},
-  "Mathlib/Topology/Algebra/InfiniteSum/ENNReal": {"to": "Topology/infinite-sums", "title": "Finite sums determine an extended nonnegative sum"},
+  "Mathlib/Topology/Algebra/InfiniteSum/ENNReal": {"to": "Topology/infinite-sums", "title": "Extended nonnegative series as suprema of partial sums"},
   "Mathlib/Topology/Algebra/InfiniteSum/Field": {"to": "Topology/infinite-sums", "title": "Multiplicative seminorms preserve products"},
   "Mathlib/Topology/Algebra/InfiniteSum/Group": {"to": "Topology/infinite-sums", "title": "Inversion of an infinite product"},
   "Mathlib/Topology/Algebra/InfiniteSum/GroupCompletion": {"to": "Topology/infinite-sums", "title": "Detecting a sum in the group completion"},

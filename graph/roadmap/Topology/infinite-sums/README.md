@@ -5,7 +5,7 @@ Unconditional summation of families in topological monoids, groups, rings and mo
 - [Detecting a sum in the group completion](detecting-a-sum-in-the-group-completion/README.md)
 - [Discrete convolution](discrete-convolution/README.md)
 - [Evaluation preserves infinite products](evaluation-preserves-infinite-products/README.md)
-- [Finite sums determine an extended nonnegative sum](finite-sums-determine-an-extended-nonnegative-su/README.md)
+- [Extended nonnegative series as suprema of partial sums](extended-nonnegative-series-as-suprema-of-partia/README.md)
 - [Fixed scalars commute with summation](fixed-scalars-commute-with-summation/README.md)
 - [Infinite products along a summation filter](infinite-products-along-a-summation-filter/README.md)
 - [Initial products of an unconditional product](initial-products-of-an-unconditional-product/README.md)

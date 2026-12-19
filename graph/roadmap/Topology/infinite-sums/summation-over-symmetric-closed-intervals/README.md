@@ -1,6 +1,6 @@
 # Summation over symmetric closed intervals
 
-Let $G$ be a locally finite preordered set with a negation operation. The closed symmetric interval filter on finite subsets of $G$ is the image of the filter at the top of $G$ under $g\mapsto\{x:-g\le x\le g\}$.
+Let $G$ be a preordered set in which every closed interval is finite, equipped with a negation operation. The closed symmetric interval filter on finite subsets of $G$ is the image of the filter at the top of $G$ under $g\mapsto\{x:-g\le x\le g\}$.
 
 ## Idea
 

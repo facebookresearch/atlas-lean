@@ -1,6 +1,6 @@
 # Scalar multiplication of a summable family
 
-Let $A$ be an additive commutative monoid with a topology. Suppose each scalar acts on $A$ by a continuous map preserving addition and zero. If $(f_i)$ has sum $a$ along a filter $L$ on finite index sets, then for each fixed scalar $b$, the family $(b\mathbin{\cdot} f_i)$ has sum $b\mathbin{\cdot} a$ along $L$.
+Let $A$ be an additive commutative monoid with a topology. Let $B$ be a type of scalars, each acting on $A$ by a continuous map preserving addition and zero. For an index set $I$, suppose a family $f:I\to A$ has sum $a$ along a filter $L$ on finite subsets of $I$. For each fixed scalar $b\in B$, the family $(b\mathbin{\cdot} f_i)$ has sum $b\mathbin{\cdot} a$ along $L$.
 
 ## Sources
 
