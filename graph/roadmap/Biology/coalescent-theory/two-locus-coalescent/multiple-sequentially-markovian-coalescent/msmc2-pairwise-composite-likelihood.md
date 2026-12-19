@@ -17,7 +17,11 @@ The original MSMC tracks the first coalescence among all haplotypes; its emissio
 ## Depends on
 
 - [Pairwise sequentially Markov coalescents SMC and SMC′](../sequentially-markov-coalescent-smc-smc-pairwise.md)
-- [Stationary-kernel discretization for pairwise SMC hidden Markov models](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/pairwise-smc-hmm-psmc-discretized-tmrca-hidden-s.md)
+- [Time grid and hidden states of PSMC](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/baum-welch-algorithm/pairwise-smc/time-grid.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Constant-size TMRCA discretization: atomic and density embedding errors
 
-Fix $K\ge1$ and a finite, possibly nonuniform grid $0=\tau_0<\cdots<\tau_K$. Write $\Delta_i=\tau_{i+1}-\tau_i$ and $h=\max_{i<K}\Delta_i$. For the probability law $\mu=\mathrm{Exp}(1)$, let $\pi_i=e^{-\tau_i}-e^{-\tau_{i+1}}$ for $i<K$ and $\pi_K=e^{-\tau_K}$. These are the exactly stationary interval masses in the [ideal constant-size stationary-kernel construction](pairwise-smc-hmm-psmc-discretized-tmrca-hidden-s.md), not an assertion about the finite-step approximated PSMC stationary distribution. The error statements below concern probability-law embeddings of these masses, independently of a transition kernel.
+Fix $K\ge1$ and a finite, possibly nonuniform grid $0=\tau_0<\cdots<\tau_K$. Write $\Delta_i=\tau_{i+1}-\tau_i$ and $h=\max_{i<K}\Delta_i$. For the probability law $\mu=\mathrm{Exp}(1)$, let $\pi_i=e^{-\tau_i}-e^{-\tau_{i+1}}$ for $i<K$ and $\pi_K=e^{-\tau_K}$. These are the exactly stationary interval masses in the [Stationary interval discretization of pairwise coalescence times](pairwise-smc/stationary-intervals.md), not an assertion about the finite-step approximated PSMC stationary distribution. The error statements below concern probability-law embeddings of these masses, independently of a transition kernel.
 
 Use the normalized total-variation distance $d_{\mathrm{TV}}(\eta,\mu)=\sup_B|\eta(B)-\mu(B)|$, equal to half the density $L^1$ distance when both laws have densities. Thus its maximal value for probability laws is one, not two.
 
@@ -48,7 +48,7 @@ If $K=0$, treat it separately without taking a maximum over an empty family: the
 
 ## Depends on
 
-- [Stationary-kernel discretization for pairwise SMC hidden Markov models](pairwise-smc-hmm-psmc-discretized-tmrca-hidden-s.md)
+- [Stationary interval discretization of pairwise coalescence times](pairwise-smc/stationary-intervals.md)
 
 ## Sources
 
