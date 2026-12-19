@@ -11,7 +11,7 @@ Let $f:\mathbb{R}_{\ge2}\to\mathbb{R}$ be increasing and let $\Phi^{\mathcal{N}}
 
 ## Proof depends on
 
-- [GFB trees minimize concave subtree-size indices](../greedy-from-the-bottom-trees/gfb-trees-minimize-concave-subtree-size-indices.md), for maximization on binary trees: directly for strictly increasing $f$, and through $f(x)+\varepsilon x$ for increasing $f$.
+- [GFB trees minimize concave subtree-size indices](../greedy-from-the-bottom-trees/gfb-tree-minimizes-concave-subtree-size-sums.md), for maximization on binary trees: directly for strictly increasing $f$, and through $f(x)+\varepsilon x$ for increasing $f$.
 
 ## Expansion
 
