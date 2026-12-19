@@ -16,14 +16,20 @@ Consequently, the simple $|S|$-regular Cayley graphs $\mathrm{Cay}(\mathrm{SL}_2
 
 ## Proof depends on
 
+
 - [Non-concentration of random walks on proper subgroups of $\mathrm{SL}_2(\mathbb{F}_p)$](non-concentration-proper-subgroups-sl2.md)
 - [Bourgain–Gamburd $\ell^2$-flattening lemma in $\mathrm{SL}_2(\mathbb{F}_p)$](bourgain-gamburd-l2-flattening-lemma.md)
 - [Frobenius representation lower bound and quasirandomness of $\mathrm{SL}_2(\mathbb{F}_p)$](frobenius-quasirandomness-sl2.md)
 - [Spectral expander](../../graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+- [Spectral gap from a logarithmic-time walk bound in $\mathrm{SL}_2(\mathbb{F}_p)$](sl2-log-time-l2-spectral-gap.md)
 
 ## Expansion
 
-Decompose the Bourgain–Gamburd expansion machine into: (1) verifying distinctness and absence of loops for $S \bmod p$ when $p$ exceeds the entries of $S$, (2) dyadic iteration of the $\ell^2$-flattening lemma starting from the $k_0 = \lfloor c_1 \log p \rfloor$ non-concentration step to reach $\|\mu_p^{*K}\|_2 \le |\mathrm{SL}_2(\mathbb{F}_p)|^{-1/2} p^{1/4}$ in $O(1)$ doublings ($K = O(\log p)$), and (3) application of the Frobenius quasirandomness trace bound to deduce $\lambda_1(\mu_p) \le 1 - \eta$.
+(1) Verify that reduction modulo $p$ is injective on $S\cup\{I\}$ for all sufficiently large primes. For an explicit threshold, bound the absolute entrywise differences between matrices in $S\cup\{I\}$, rather than just the absolute entries of $S$. This preserves $|S|$ distinct elements in the reduction and rules out loops.
+
+(2) Starting from non-concentration at $k_0=\lfloor c_1\log p\rfloor$, verify the flattening hypotheses at the successive dyadic times where the norm is still above the target. Show that for some $K=2^j k_0$ with $j$ bounded independently of $p$ (so $K=O(\log p)$), one has $\|\mu_p^{*K}\|_2\le |\mathrm{SL}_2(\mathbb{F}_p)|^{-1/2}p^{1/4}$, with the norm taken using counting measure.
+
+(3) Once that norm estimate holds, the [logarithmic-time spectral gap criterion](sl2-log-time-l2-spectral-gap.md) applies with $\varepsilon=1/4$. Its Frobenius trace argument bounds every eigenvalue on the orthogonal complement of constants in absolute value, and thus also bounds the second eigenvalue from above.
 
 ## Remarks
 
