@@ -31,7 +31,7 @@ where the dot denotes the Euclidean inner product. No normalization of $\sigma$ 
 
 - [Additive envelope of weighted vector tests](additive-envelope-of-weighted-vector-tests.md)
 - [Smooth compactly supported functions are dense in $L^p$](../../../lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
-- [Unique bounded extension of a bounded linear map from a dense subspace](../../../../Analysis/operator-theory/bounded-operators/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md)
+- [Unique bounded extension of a bounded linear map from a dense subspace](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md)
 - [The dual of $L^1$ is $L^\infty$ for a σ-finite measure](../../../lp-spaces/duality-of-lp-spaces/dual-of-l1/l1-dual-sigma-finite.md)
 
 ## Sources
