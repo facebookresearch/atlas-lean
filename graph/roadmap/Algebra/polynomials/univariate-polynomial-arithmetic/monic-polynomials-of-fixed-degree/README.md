@@ -1,6 +1,6 @@
 # Monic polynomials of fixed degree
 
-A polynomial over a semiring is monic of degree n if its natural degree is n and its leading coefficient is one.
+Let $p$ be a polynomial over a semiring and $n$ a natural number. The natural degree of $p$ is its largest exponent with nonzero coefficient, with value $0$ for the zero polynomial. The polynomial is monic of degree $n$ if its natural degree equals $n$ and the coefficient at that exponent is $1$.
 
 ## Idea
 
