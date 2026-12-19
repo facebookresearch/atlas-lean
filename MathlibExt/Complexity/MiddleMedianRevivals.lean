@@ -46,22 +46,23 @@ private theorem decay {L : List ℝ} (h : ∀ t ∈ L, t ∈ Ioo (0 : ℝ) (1 / 
       rw [div_pow,div_lt_iff₀ (pow_pos pb n)] at hs; rw [id]; change 2*t*a^n-t*b^n+_≤0
       nlinarith only [mul_neg_of_pos_of_neg tp (sub_neg.mpr hs),hn]
 
-/-- **Increasing the panel size can revive middle-grade medians arbitrarily often.**
-Each panel first draws one of its regimes uniformly, then receives independent grades.
-At parameter $0<t<1/2$ the low and high grades have chances $(1+t)/2$ and $(1-2t)/2$;
-the remainder is the middle grade. Even in each individual regime a majority favors
-low. Consider enlarging an odd panel from $2n+1$ to $2n+3$. A median switch at either
-grade boundary requires the old count to lie one vote from a majority. Counting the
-two pivotal cases gives the signed change $J_n$ below, in middle-median probability
-summed across the regimes (divide by their number for the uniform mixture). Despite
-the same majority direction everywhere, for any number $m$ of rises followed by falls
-and any minimum separation $g$, there is one roster of exactly $m$ regimes producing
-all these alternating strict changes, at positive indices separated by more than $g$.
-Each fixed roster eventually has no further rises. No negative regime weights are used.
+-- Motivating model (not formalized here): each panel first draws one of the regimes of `L`
+-- uniformly, then receives independent grades; at parameter `0 < t < 1/2` the low and high
+-- grades have chances `(1 + t)/2` and `(1 - 2t)/2`, the rest going to the middle grade. When an
+-- odd panel grows from `2n+1` to `2n+3`, counting the two pivotal cases suggests that `J L n`
+-- is the change in middle-median probability summed across the regimes.
+
+/-- **An explicit regime sum changes sign at arbitrarily many, widely separated indices.**
+For a finite list $L$ of reals and $n\in\mathbb N$ let
+$J_L(n)=\binom{2n+1}{n}4^{-(n+1)}\sum_{t\in L}\bigl(2t(1-4t^2)^{n+1}-t(1-t^2)^{n+1}\bigr)$.
+For all natural numbers $m$ and $g$ there is a list $L$ of exactly $m$ reals, each in the open
+interval $(0,1/2)$, such that $J_L(n)\le0$ for all sufficiently large $n$, together with a
+sequence $u$ of natural numbers with $u_0>0$ and $u_{i+1}>u_i+g$ for every $i$, such that
+$J_L(u_{2i})>0$ and $J_L(u_{2i+1})<0$ for every $i<m$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent grade draws within each
-regime. The separated exposure revivals under one common majority direction are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, supplies product distributions of independent
+draws, which motivate $J_L$. The sign pattern of $J_L$ is proved here. -/
 theorem middle_median_revivals (m g : ℕ) :
     let J := fun (L : List ℝ) (n : ℕ) => ((2*n+1).choose n:ℝ)/4^(n+1)*
       (L.map (fun t => 2*t*(1-4*t^2)^(n+1)-t*(1-t^2)^(n+1))).sum
