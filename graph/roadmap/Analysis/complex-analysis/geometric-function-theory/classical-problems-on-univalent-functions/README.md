@@ -7,6 +7,7 @@
 - [Pommerenke's bound on Hankel determinants of univalent functions](hankel-determinant-bound.md)
 - [Proof of Pommerenke's Hankel determinant bound](hankel-determinant-bound-holds.md)
 - [Logarithmic coefficients of a univalent function](is-log-coeffs.md)
+- [Conformal maps from concentric area moments](conformal-maps-from-concentric-area-moments.md)
 - [Milin's conjecture](milin-conjecture.md)
 - [De Branges's proof of Milin's conjecture](milin-conjecture-holds.md)
 - [Normalized univalent functions (the class $S$)](../successive-coefficients-of-starlike-functions/is-in-class-s.md)
