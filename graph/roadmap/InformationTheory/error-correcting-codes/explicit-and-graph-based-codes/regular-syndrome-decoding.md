@@ -1,11 +1,16 @@
 # Regular words and the regular syndrome decoding problem
 
-Fix integers $w$ (number of chunks) and $m$ (chunk size), so words have length $n = w m$ and are indexed by pairs (chunk, position). A binary word $x \in \mathbb{F}_2^{n}$ is regular if each of its $w$ chunks is an elementary vector, having exactly one nonzero coordinate; regular words have Hamming weight exactly $w$ and are in bijection with the choices of one position per chunk. Given a parity-check matrix $H \in \mathbb{F}_2^{r \times n}$ and a syndrome $y \in \mathbb{F}_2^r$, the regular syndrome decoding problem asks for a regular word $x$ with $H x = y$. It is the hardness assumption behind code-based signature schemes built from the syndrome-decoding-in-the-head paradigm and regular variants of code-based cryptosystems.
+Fix natural numbers $w$ (the number of chunks) and $m$ (the chunk size). A binary word of length $n = wm$ is indexed by pairs $(j, i)$ of a chunk $j \in \{1, \dots, w\}$ and a position $i \in \{1, \dots, m\}$ in that chunk. Such a word $x$ is **regular** if each of its $w$ chunks has exactly one nonzero coordinate: for every $j$ there is exactly one $i$ with $x_{(j, i)} \ne 0$. With $w = 0$ the empty word is regular, and with $w > 0$ and $m = 0$ no word is.
 
-## Depends on
+Let $H$ be a binary matrix whose columns are indexed by the $n$ pairs $(j, i)$ and whose rows are indexed by an arbitrary set, and let $y$ be a binary vector indexed by the rows. The **regular syndrome solutions** of $(H, y)$ are the regular words $x$ whose [syndrome](../linear-codes/syndrome.md) $Hx$ equals $y$. With $w = 0$ the empty word is a solution exactly when $y = 0$, and with $w > 0$ and $m = 0$ there is no solution. The **regular syndrome decoding problem** asks, given $H$ and $y$, for one of these solutions; nothing promises that one exists.
 
-- [Syndrome](../linear-codes/syndrome.md)
-- [Code with a given parity-check matrix](../linear-codes/of-parity-check.md)
+## Remarks
+
+The source's claims beyond the statement above.
+
+- A word is regular exactly when [each chunk has Hamming weight one](is-regular-word-iff-hamming-norm-chunks.md), and [a regular word has Hamming weight $w$](hamming-norm-eq.md).
+- Placing a $1$ at one chosen position in each chunk is [a bijection from the choices of one position per chunk onto the regular words](bij-on-regular-word-of-positions.md).
+- At syndrome $0$ the solutions are [the regular words of the code with parity-check matrix $H$](regular-syndrome-solutions-zero.md).
 
 ## Sources
 
