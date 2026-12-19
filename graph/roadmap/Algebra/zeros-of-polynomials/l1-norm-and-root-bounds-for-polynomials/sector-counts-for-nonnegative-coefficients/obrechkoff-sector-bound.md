@@ -22,10 +22,15 @@ The sector is centered on the positive real axis and includes both boundary rays
 - The coefficient triangle inequality $|P(z)|\le P(|z|)$ gives the radial domination (3) for the logarithmic potential (2) of the root measure, since this potential differs from $d^{-1}\log|P|$ by a constant.
 - For the sector mass $m(t)$ in (4), [Monotonicity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md) gives monotonicity in $t$ as the sector expands.
 - The averaged estimate (5) in Eremenko–Fryntov's Theorem 1 is used at $a=2\alpha$ in (6) to bound $m(\alpha)$ (p. 3).
+- [Empirical root measure of a polynomial](empirical-root-measure.md)
+- [Radial domination of the empirical root potential](radial-domination-of-root-potential.md)
+- [Averaged sector bound for logarithmic potentials](averaged-sector-bound.md)
+- [Pointwise sector bound from the averaged bound](pointwise-sector-bound-from-average.md)
 
 ## Expansion
 
-Formalize Obrechkoff's sector count with the empirical multiplicities and the deduction (6) of Eremenko–Fryntov.
+
+Use the empirical root measure and radial domination of its logarithmic potential to apply the averaged sector bound. The deduction at twice the sector angle bounds the closed-sector mass, which is the root count divided by the degree. To establish the averaged bound, follow Eremenko–Fryntov, §2, pp. 3–5: first use the approximation result of Bergweiler–Eremenko [2], cited on p. 3, to reduce to measures whose closed support is bounded and excludes the origin. For those measures, switch to the potential $\int_{\mathbb C}\log|1-z/\zeta|\,d\mu(\zeta)$, which differs from (2) by an additive constant. Then develop the scale integral (7), the angular convolution (8)–(9), and the limiting-kernel and integration-by-parts argument.
 
 ## Sources
 
