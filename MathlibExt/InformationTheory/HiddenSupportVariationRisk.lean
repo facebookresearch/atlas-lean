@@ -77,6 +77,10 @@ source support; its other $r<v$ labels form a uniform $r$-subset of the unseen
 ones. The source is uniform on these $s=u+r>0$ labels. Its posterior predictive
 report assigns $1/s$ to a seen label and $(r/v)/s$ to an unseen one. This report
 minimizes conditional expected total variation, with risk $(r/s)(1-r/v)$.
+Moreover, for every report $q$ on the seen and unseen labels with nonnegative
+values summing to $1$, its conditional mean total variation loss (the average of
+the total variation distance to the source over all $r$-subsets) is
+$$R(q)=1-\sum_{i\text{ seen}}\min(1/s,q_i)-\frac{r}{v}\sum_{j\text{ unseen}}\min(1/s,q_j).$$
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
