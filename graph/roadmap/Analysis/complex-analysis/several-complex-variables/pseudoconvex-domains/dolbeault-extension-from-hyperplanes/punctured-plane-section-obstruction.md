@@ -10,7 +10,7 @@ For $U=\mathbb C^2\setminus\{(0,0)\}$ and $L=\{(z,w):w=0\}$, the function $z\map
 
 ## Proof depends on
 
-- [Hartogs extension theorem](../../hartogs-extension-theorem/hartogs-extension.md): an extension to the punctured two-space would extend across the compact singleton in two variables, restricting to a holomorphic extension of the reciprocal at zero on the line.
+- [The reciprocal on a punctured coordinate axis has no holomorphic extension to punctured complex two-space](../../hartogs-extension-theorem/reciprocal-obstruction-on-punctured-axis.md): an extension $F$ would give $g(z,w)=-F(w,z)$, holomorphic on $U$ with $g(0,w)=-1/w$.
 - [Vanishing one degree higher permits extension of a closed form from a hyperplane](extension-of-closed-forms.md): vanishing of the ambient first group would imply the impossible extension.
 
 ## Related topics
