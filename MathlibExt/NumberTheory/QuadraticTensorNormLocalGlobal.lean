@@ -51,8 +51,10 @@ tensor product is not required to be a field.
 
 Source: Pete L. Clark, *Quadratic Forms over Global Fields*, §3.2, Theorem 17, p. 11,
 <https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf>.
-This is the quadratic specialization over the rationals. Clark refers to Milne for the
-cyclic theorem; the binary norm proof using rational Hasse–Minkowski is derived here. -/
+This is the quadratic case over the rationals. Clark refers to Milne for the cyclic theorem.
+For a quadratic extension, the same section, Proposition 16, p. 10, and the paragraph before
+Theorem 17, p. 11 (not read; unverified), identifies norms from $K(\sqrt{b})$ with isotropy of
+$ax^2 + by^2 - z^2$. This links this case to the Hasse principle for ternary forms. -/
 public theorem quadratic_tensor_norm_local_global (L : Type*) [Field L] [Algebra ℚ L]
     [Algebra.IsQuadraticExtension ℚ L] (t : ℚˣ) :
     (∃ x : L, Algebra.norm ℚ x = t) ↔
