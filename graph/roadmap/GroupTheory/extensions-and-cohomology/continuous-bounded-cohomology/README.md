@@ -12,6 +12,8 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Poisson-Furstenberg boundary of a random walk on a locally compact group](poisson-furstenberg-boundary.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
 - [The Poisson-Furstenberg boundary is a G-boundary](poisson-boundary-is-a-strong-boundary.md)
+- [Isometric ergodicity of a minimal parabolic quotient](minimal-parabolic-centralizer-quotient-is-isometrically-ergodic.md)
+- [Relative isometric ergodicity of the parabolic centralizer projection](parabolic-centralizer-projection-is-relatively-isometrically-ergodic.md)
 - [Furstenberg boundary G/P of a semisimple Lie group is a G-boundary](parabolic-quotient-is-a-strong-boundary.md)
 - [Isometric realization of second continuous bounded cohomology on a G-boundary](second-continuous-bounded-cohomology-via-boundary-cocycles.md)
 - [Vanishing of continuous bounded cohomology for products of locally compact groups](vanishing-of-continuous-bounded-cohomology-for-products.md)
