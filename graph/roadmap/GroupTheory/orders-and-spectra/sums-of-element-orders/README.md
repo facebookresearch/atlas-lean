@@ -31,6 +31,11 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 - [Cyclicity when $\sigma(G)>7/16$](square-threshold-cyclic.md)
 - [Commutativity when $\sigma(G)>27/64$](square-threshold-abelian.md)
 - [Nilpotency when $\sigma(G)>13/36$](square-threshold-nilpotent.md)
+- [Cyclic index at most four above the square-normalized threshold](cyclic-index-at-most-four.md)
+- [Cyclic-by-supersoluble groups are supersoluble](cyclic-by-supersoluble.md)
+- [Subgroups of the symmetric group of degree three are supersoluble](degree-three-subgroups-supersoluble.md)
+- [The non-supersoluble subgroups of the symmetric group of degree four](degree-four-subgroups-not-supersoluble.md)
+- [The square-normalized element-order sum of the symmetric group of degree four](square-normalized-sum-symmetric-four.md)
 - [Supersolvability when $\sigma(G)>31/144$](square-threshold-supersoluble.md)
 - [Solvability when $\sigma(G)>211/3600$](square-threshold-solvable.md)
 

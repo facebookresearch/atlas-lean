@@ -14,14 +14,20 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 - [Normalization by the square of the group order](square-normalized-sum.md)
 - [Supersoluble groups via cyclic normal series](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md)
+- [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
 
 ## Proof depends on
 
 - [Normal quotient bound](normal-quotient-bound.md)
-
-## Expansion
-
-Separate the averaging step that produces a cyclic subgroup of index at most 4, and the faithful action of G/Core on its cosets. Expand the induction using a nontrivial cyclic normal subgroup, and the core-free cases that embed in S₃ or S₄, including their subgroup structure and order sums. This proof does not require Lucchini's bound.
+- [Cyclic index at most four above the square-normalized threshold](cyclic-index-at-most-four.md)
+- [Cyclic-by-supersoluble groups are supersoluble](cyclic-by-supersoluble.md)
+- [Normal core of a subgroup](../../group-basics/cosets-index-and-normality/normal-core.md)
+- [The kernel of the action on cosets is the normal core](../../permutation-groups/group-actions/kernel-of-action-on-cosets-is-normal-core.md)
+- [A group action is a homomorphism to the symmetric group](../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
+- [A faithful action sends different group elements to different permutations](../../permutation-groups/group-actions/faithful-action-gives-injective-map-to-symmetric-group.md)
+- [Subgroups of the symmetric group of degree three are supersoluble](degree-three-subgroups-supersoluble.md)
+- [The non-supersoluble subgroups of the symmetric group of degree four](degree-four-subgroups-not-supersoluble.md)
+- [The square-normalized element-order sum of the symmetric group of degree four](square-normalized-sum-symmetric-four.md)
 
 ## Sources
 
