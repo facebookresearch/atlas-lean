@@ -19,10 +19,12 @@ The same weights work for all the listed comparisons; agreement on monomials out
 - [Farkas certificates for linear rational arithmetic](../../../../TheoryOfComputation/decision-procedures/satisfiability-modulo-theories/farkas-certificates-for-linear-rational.md), for the rational inequality alternative, with denominators cleared to obtain integer coefficients.
 
 Bruns–Conca apply the alternative to the differences $\alpha_j-\beta_j$. A nontrivial nonnegative integral combination with all coordinates nonpositive would contradict the prescribed strict comparisons after multiplying the corresponding monomials.
+- [An exponent sum obstruction for strict monomial comparisons](strict-comparison-exponent-obstruction.md), to rule out a coordinatewise nonpositive sum with nonnegative integer multipliers that are not all zero.
 
 ## Expansion
 
-Formalize the strict positive-weight inequalities for the finite comparison list in Bruns–Conca, Proposition 3.15(a) (pp. 25–26).
+
+The exponent sum obstruction rules out the integral certificate in the proof of Bruns–Conca, Proposition 3.15(a). The remaining step is to specialize the rational inequality alternative to the comparison inequalities together with $a_i>0$, account for the requirement that the comparison multipliers are not all zero, and clear denominators in the certificate and weight branches.
 
 ## Related results
 
