@@ -151,14 +151,15 @@ theorem capacity_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) : Reconstructs G K �
 
 /-- **Strict dense tests are dual to non-strict dispersion.** For a capacity of `K` advice
 values, reconstruction is equivalent to dispersion on every support of size at least `K+1`.
-If such a source violates dispersion, the complement of its reachable output set is strictly
-dense. In the other direction, the missed tables of any dense test reach only rejected outputs.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.8(4), p. 274, asks for equivalence with Definition 6.19, p. 182. The strict
 inequality and the integer endpoint are specified and proved here. -/
 theorem disperser_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) :
     Reconstructs G K ε ↔ Flat G (K + 1) ε := by
+  -- If a support of size at least `K+1` violates dispersion, the complement of its reachable
+  -- output set is a strictly dense test. Conversely, the missed tables of any dense test reach
+  -- only rejected outputs.
   rw [capacity_iff]
   constructor
   · intro h A ha
@@ -197,14 +198,15 @@ theorem disperser_iff (G : Table n,d,m) (K : ℕ) (ε : ℝ) :
 
 /-- **Testing just the exact-size flat supports.** A budget of `K` reconstructing advice values
 is sufficient and necessary exactly when every set of *exactly* `K+1` truth tables reaches the
-required support fraction. Larger supports contain a subset of that size. If there are fewer
-than `K+1` possible tables, the universal expansion requirement is vacuous, as it should be.
+required support fraction. If there are fewer than `K+1` possible tables, the universal
+expansion requirement is vacuous, as it should be.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, Proposition 6.20, p. 182, uses exact-size vertex expansion. For Problem 7.8(4), p. 274, the
 precise size is tied here to the chosen advice convention. -/
 theorem flat_exact (G : Table n,d,m) (K : ℕ) (ε : ℝ) : Reconstructs G K ε ↔
     ∀ A : Finset (Truth n), A.card = K + 1 → (1 - ε) * m ≤ ((reach G A).card : ℝ) := by
+  -- Larger supports contain a subset of size `K+1`.
   rw [disperser_iff]
   constructor
   · exact fun h A he => h A he.ge
@@ -229,15 +231,16 @@ def RandomRec (R : Type) [Fintype R] (G : Table n,d,m) (K : ℕ) (ε : ℝ) : Pr
     ∀ f ∈ missed G T, ∃ z, ∀ x, Fintype.card R < 2 * #{r | red T z x r = f x}
 
 /-- **Randomized and deterministic advice coincide without time limits.** For any nonempty
-finite coin set, strict pointwise majority reconstructs no additional truth tables: take the
-majority separately at each coordinate for each fixed oracle and advice. A deterministic
-reconstructor, conversely, ignores its coins. No single globally correct coin is presumed.
+finite coin set, strict pointwise majority reconstructs no additional truth tables. No single
+globally correct coin is presumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.8(4), p. 274, asks about unbounded reconstruction; this proof relates the
 randomized and exact definitions at the same finite advice capacity. -/
 theorem random_iff (R : Type) [Fintype R] [Nonempty R] (G : Table n,d,m) (K : ℕ) (ε : ℝ) :
     RandomRec R G K ε ↔ Reconstructs G K ε := by
+  -- Take the majority separately at each coordinate for each fixed oracle and advice.
+  -- Conversely, a deterministic reconstructor ignores its coins.
   constructor
   · rintro ⟨red, hr⟩
     refine ⟨fun T z x => decide (Fintype.card R < 2 * #{r | red T z x r = true}), ?_⟩
