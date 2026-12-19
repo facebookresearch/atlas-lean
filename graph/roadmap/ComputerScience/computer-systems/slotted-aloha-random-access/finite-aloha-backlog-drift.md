@@ -2,8 +2,10 @@
 
 Run slotted Aloha with $m\ge 1$ nodes, no buffering (6a), aggregate arrival
 rate $\lambda\ge 0$ and fixed retransmission probability $0<q_r\le 1$.
-Put $q_a=1-e^{-\lambda/m}$. Start the backlog chain at any state
-$n\in\{0,\ldots,m\}$. Let $N'$ be its state after one slot and let
+Put $q_a=1-e^{-\lambda/m}$. Let $(N_t)$ be the backlog chain of the backlog
+transition page, with its slot and arrival conventions (arrivals start one
+slot before slot $0$), started from a backlogged set of size
+$n\in\{0,\ldots,m\}$ at slot $0$. Let $N'=N_1$ be its state after one slot and let
 $P_{\mathrm{succ}}(n)$ be the probability of a successful transmission in
 that slot.
 
@@ -22,6 +24,10 @@ $$D_n=\mathbb E_n[N'-n]=(m-n)q_a-P_{\mathrm{succ}}(n).$$
 ## Proof depends on
 
 - [Mean of a binomial law in `ℝ≥0∞`](../../../Probability/distributions/discrete/lintegral-nat-cast-binomial.md)
+- [Integral of a nonnegative integrable function](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/of-real-integral-eq-lintegral-of-real.md)
+- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
+- [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
+- [Expectation of a sum of indicators](../../../Probability/laws-of-large-numbers/strong-law-of-large-numbers/indicator-sums/integral-partial-sum-indicators.md)
 
 ## Sources
 
