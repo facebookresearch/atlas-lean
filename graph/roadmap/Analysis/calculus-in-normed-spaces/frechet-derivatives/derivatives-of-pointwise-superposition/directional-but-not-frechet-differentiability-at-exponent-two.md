@@ -18,7 +18,7 @@ In contrast, $N_\varphi:L^2(\Omega)\to L^2(\Omega)$ cannot be Fréchet different
 
 - [Hölder's inequality with an essentially bounded factor](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/e-lp-norm-le-e-lp-norm-mul-e-lp-norm-top.md): boundedness of the scalar derivative makes multiplication by it bounded on $L^2$.
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Sierpiński's theorem on atomless measures](../../../../MeasureTheory/measures/atomless-measures/is-atomless-exists-subset-measure-eq.md)
 - [Integral of a constant on a set](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md)
 

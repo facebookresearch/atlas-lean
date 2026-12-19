@@ -33,12 +33,12 @@ $$
 ## Proof depends on
 
 - [Testing the free-space fundamental solution against a Laplacian](../../green-s-identities-and-green-s-functions/fundamental-solution-tested-against-a-laplacian.md): test the kernel against the translate and reflection of the smooth source.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the difference quotients of the source.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the difference quotients of the source.
 - [Local integrability of the Newtonian and logarithmic kernels](local-integrability-of-the-newtonian-and-logarithmic-kernels.md): for the integral over the small ball.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for the normal derivative estimate.
 - [The logarithm of the norm is harmonic on the punctured plane](../harmonic-on-nhd-log-norm-euclidean-space.md)
 - [The Newtonian kernel is harmonic away from the origin](../harmonic-on-nhd-one-div-norm-pow-sub-two.md)
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): for the volume integral with $y\mapsto x-y$.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): for the volume integral with $y\mapsto x-y$.
 
 ## Expansion
 

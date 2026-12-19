@@ -30,6 +30,7 @@ Because $\Omega^{-1/2}\sqrt{n}\bar{g}_n(\theta_0)$ converges in distribution to 
 
 ## Depends on
 
+- [Asymptotic normality of the generalized method of moments estimator](gmm-asymptotic-normality.md)
 - [Hansen optimal GMM weighting matrix and asymptotic efficiency bound](hansen-optimal-weighting-and-efficiency-bound.md)
 
 ## Proof depends on

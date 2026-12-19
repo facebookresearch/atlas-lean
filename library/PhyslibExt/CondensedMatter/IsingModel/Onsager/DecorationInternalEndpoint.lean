@@ -53,12 +53,6 @@ open Matrix BigOperators
 
 /-! ## A. Crossing the end internal edges -/
 
-@[deprecated "Use `neg_add_eq_iff_eq_add`." (since := "2026-11-12")]
-lemma ons_neg_one_add_eq_iff_eq_one_add
-    {R : Type*} [CommRing R] (x y : R) :
-    -1 + x = y ↔ x = 1 + y :=
-  neg_add_eq_iff_eq_add
-
 lemma ons_one_add_eq_iff_eq_neg_one_add
     {R : Type*} [CommRing R] (x y : R) :
     1 + x = y ↔ x = -1 + y := by
