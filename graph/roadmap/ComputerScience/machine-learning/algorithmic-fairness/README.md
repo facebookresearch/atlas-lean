@@ -3,7 +3,7 @@
 - [Group fairness criteria for scores and classifiers](group-fairness-criteria-for-scores-and-classifiers.md)
 - [Kleinberg–Mullainathan–Raghavan trade-off theorem](kleinbergmullainathanraghavan-trade-off-theorem.md)
 - [Predictive parity versus error-rate balance](predictive-parity-versus-error-rate-balance.md)
-- [Predictive parity, error-rate balance and their relations](remaining-clauses-of-group-fairness-criteria-for-risk-scores.md)
+- [Predictive parity and error-rate balance for binary classifiers](binary-classifier-parity/README.md)
 - [Individual fairness as a Lipschitz condition](is-lipschitz-fair.md)
 - [Constant classifiers are individually fair](is-lipschitz-fair-const.md)
 - [Fair classifiers are close outcome by outcome](abs-outcome-sub-le-of-fair.md)
