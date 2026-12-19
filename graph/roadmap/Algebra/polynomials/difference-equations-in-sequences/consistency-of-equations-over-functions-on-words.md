@@ -17,7 +17,7 @@ Conventions: $k^{M_2}$ is the ring of functions $x \colon M_2 \to k$, with $\sig
 
 ## Proof depends on
 
-- [Radical difference ideal membership is undecidable](radical-difference-ideal-membership.md)
+- [Radical difference ideal membership is undecidable](radical-difference-ideal-membership-is-undecidable.md)
 
 ## Expansion
 
