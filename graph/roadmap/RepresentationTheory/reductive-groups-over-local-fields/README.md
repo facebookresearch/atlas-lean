@@ -13,3 +13,4 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Reductive group structure, Bernstein decomposition, and explicit Satake theory](reductive-structure-and-satake-theory/README.md)
 - [Arch Datum RLinear Combination](exists-lincomb.md)
 - [Arch Datum RDerivative](exists-w-eq-fderiv-within-mul.md)
+- [Maximal compact subgroups meet every component of the real points of a connected reductive group](maximal-compact-meets-real-components.md)
