@@ -9,7 +9,7 @@ well-posedness result for arbitrary initial data.
 
 Proof prerequisites:
 
-- [Second derivative of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md)
+- [Second derivative of a Dirichlet sine eigenfunction](../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/dirichlet-sine-iterated-deriv-two.md)
 
 ## Sources
 
