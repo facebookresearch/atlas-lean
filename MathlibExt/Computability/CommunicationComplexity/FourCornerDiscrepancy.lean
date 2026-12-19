@@ -133,7 +133,7 @@ Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
 8 January 2007 draft, §12.2.4, Lemma 12.16, p. 226, with proof through p. 227, for the maximum
 over rectangles of an $n$-bit sign matrix. Here the two finite input sets may differ. -/
-theorem uniformDiscrepancy_le_fourCornerMoment [Nonempty X] [Nonempty Y] (f : X → Y → Bool)
+theorem uniformDiscrepancy_le_fourCornerMoment_rpow [Nonempty X] [Nonempty Y] (f : X → Y → Bool)
     (A : Finset X) (B : Finset Y) : uniformDiscrepancy f (A ×ˢ B) ≤
       fourCornerMoment (fun x y => bitSign (f x y)) ^ (1 / 4 : ℝ) := by
   classical
@@ -155,9 +155,9 @@ Source: Sanjeev Arora and Boaz Barak,
 8 January 2007 draft, §12.2.4, Definition 12.15 and Lemma 12.16, p. 226. The coefficient-one
 bound with exponent $1/4$ is stated there for $n$-bit inputs; the finite maximum here also
 allows width zero. -/
-theorem max_discrepancy_bits_le_fourCornerMoment (n : ℕ) (f : Bits n → Bits n → Bool) :
+theorem max_discrepancy_bits_le_fourCornerMoment_rpow (n : ℕ) (f : Bits n → Bits n → Bool) :
     univ.sup' univ_nonempty (fun R : Finset (Bits n) × Finset (Bits n) =>
       uniformDiscrepancy f (R.1 ×ˢ R.2)) ≤ fourCornerMoment (fun x y => bitSign (f x y)) ^
-        (1 / 4 : ℝ) := sup'_le _ _ fun R _ => uniformDiscrepancy_le_fourCornerMoment f R.1 R.2
+        (1 / 4 : ℝ) := sup'_le _ _ fun R _ => uniformDiscrepancy_le_fourCornerMoment_rpow f R.1 R.2
 
 end MathlibExt.Computability.CommunicationComplexity.Discrepancy

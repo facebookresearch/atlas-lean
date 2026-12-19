@@ -42,6 +42,6 @@ example : uniformDiscrepancy (fun (_ : Fin 2) (_ : Fin 3) => true) (univ ×ˢ un
 example (n : ℕ) (g : Bits n → Bits n → Bool) :
     univ.sup' univ_nonempty (fun R : Finset (Bits n) × Finset (Bits n) =>
       uniformDiscrepancy g (R.1 ×ˢ R.2)) ≤ fourCornerMoment (fun x y => bitSign (g x y)) ^
-        (1 / 4 : ℝ) := max_discrepancy_bits_le_fourCornerMoment n g
+        (1 / 4 : ℝ) := max_discrepancy_bits_le_fourCornerMoment_rpow n g
 
 end MathlibExtTest.FourCornerDiscrepancy
