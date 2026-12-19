@@ -9,6 +9,7 @@ Galmiche, Méry and Pym define BI frames, sets of resources with a ternary relat
 - [The sequent calculus LBI](sequent-calculus-lbi.md)
 - [Grothendieck resource models](grothendieck-resource-models.md)
 - [Kripke resource models with an inconsistent world](kripke-resource-models-with-inconsistency.md)
+- [Proofs in the resource tableau calculus TBI](proofs-in-the-resource-tableau-calculus-tbi.md)
 
 ## Proof depends on
 
@@ -16,7 +17,8 @@ None.
 
 ## Expansion
 
-This node is still to expand. A good expansion states BI frames and relational models, relational soundness and completeness, the calculus TBI with its notions of closure and proof, and soundness and completeness of TBI for basic Grothendieck resource models and for Kripke resource models with an inconsistent world, each on its own page and each as its source states it, distinguishing results for TBI from results for LBI.
+
+The tableau part starts with [branch closure](closed-branches-in-tbi.md), [TBI proofs](proofs-in-the-resource-tableau-calculus-tbi.md), and [soundness for basic Grothendieck resource models](soundness-of-tbi-for-basic-grothendieck-resource-models.md). The remaining expansion should define BI frames and relational models, state relational soundness and prime-bunch completeness, describe fulfilled formulas and the countermodel extracted from a complete open branch, and give TBI completeness and its transfer, together with soundness, to Kripke resource models with an inconsistent world. Keep the tableau results distinct from results about LBI.
 
 ## Sources
 
