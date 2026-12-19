@@ -1092,11 +1092,15 @@ class QuotedArticleNames(unittest.TestCase):
     def run_join(self, rows: list[dict], articles: set[str], *, lean_sources: dict[str, str],
                  duplicates: dict[str, str] | None = None, registered: list[dict] | None = None,
                  index_error: OSError | None = None, expect_no_join: bool = False,
-                 toolchain: str | None = "leanprover/lean4:v4.36.0"
+                 toolchain: str | None = "leanprover/lean4:v4.36.0", roadmap: bool = True
                  ) -> tuple[int, bytes, bytes, str]:
         # Use the real pinned source scanner (and ordinary module paths), not a normalization mock.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
+            if roadmap:
+                # The checkout's wiki, whose folder the run checks first (graph_folder.consistent).
+                (root / "graph" / "roadmap").mkdir(parents=True)
+                (root / "graph" / "roadmap" / "README.md").write_text("# Roadmap\n", encoding="utf-8")
             if toolchain is not None:
                 (root / "lean-toolchain").write_text(toolchain + "\n", encoding="utf-8")
             for path, source in lean_sources.items():
@@ -1117,7 +1121,7 @@ class QuotedArticleNames(unittest.TestCase):
                     patch.object(extract, "article_aliases", return_value=duplicates or {}), \
                     patch.object(extract, "mathlib_revision", return_value=PIN), \
                     patch.object(extract, "ROOT", root), \
-                    patch.object(extract, "BLUEPRINT", root / "blueprint"), \
+                    patch.object(extract, "BLUEPRINT", root / "graph"), \
                     patch.object(extract, "lean_index", wraps=index, side_effect=index_error) as source_index, \
                     patch.object(extract, "join_missing_quoted_articles",
                                  wraps=extract.join_missing_quoted_articles) as join, \
@@ -1128,8 +1132,15 @@ class QuotedArticleNames(unittest.TestCase):
                     source_index.assert_not_called()
             return status, output.read_bytes(), registry.read_bytes(), errors.getvalue()
 
+    def test_a_checkout_whose_wiki_folder_cannot_be_told_is_refused_before_writes(self) -> None:
+        # No roadmap: no wiki to take articles from, never read as one with no article; nothing is written.
+        status, out, registry, errors = self.run_join([row("A.x", "def", [], [])], {"A.x"}, lean_sources={},
+                                                      expect_no_join=True, roadmap=False)
+        self.assertEqual((status, out, registry), (2, b"original output", b"original registry"))
+        self.assertIn("has neither graph/roadmap nor blueprint/roadmap", errors)
+
     def test_only_authored_quotes_can_fall_back(self) -> None:
-        sources = {"MathlibExt/T.lean": "namespace A\ndef x := 0\nend A\n"}
+        sources = {"library/MathlibExt/T.lean": "namespace A\ndef x := 0\nend A\n"}
         quoted = row("A.«x»", "def", [], [])
         for payload in ([quoted], [quoted, row("A.x", "theorem", [], [])]):
             with self.subTest(exact=len(payload) == 2):
@@ -1141,7 +1152,7 @@ class QuotedArticleNames(unittest.TestCase):
                 self.assertEqual("A.x" in errors, len(payload) == 1)
 
     def test_stock_exact_quoted_and_private_resolution_take_precedence(self) -> None:
-        source = {"MathlibExt/T.lean": "namespace A\ndef «x» := 0\nend A\n"}
+        source = {"library/MathlibExt/T.lean": "namespace A\ndef «x» := 0\nend A\n"}
         quoted = "A.«x»"
         for exact in (quoted, "_private.MathlibExt.T.0." + quoted):
             with self.subTest(exact=exact):
@@ -1156,7 +1167,7 @@ class QuotedArticleNames(unittest.TestCase):
     def test_renderer_exception_is_not_a_source_equivalence(self) -> None:
         # For both names the pinned Lean renderer suppresses escaping at `_inaccessible`.
         first, second = "A.«b.c»._inaccessible", "A.b.«c»._inaccessible"
-        source = {"MathlibExt/T.lean": f"def {first} := 0\ndef {second} := 1\n"}
+        source = {"library/MathlibExt/T.lean": f"def {first} := 0\ndef {second} := 1\n"}
         status, out, _, errors = self.run_join([row("A.b.c._inaccessible", "def", ["Unrelated"], [])],
                                               {second}, lean_sources=source)
         self.assertEqual(status, 0)
@@ -1167,7 +1178,7 @@ class QuotedArticleNames(unittest.TestCase):
         self.assertIsNone(extract.compiled_spelling(second))
 
     def test_preexisting_dangling_project_references_refuse_before_writes(self) -> None:
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         quoted = "A.«x»"
         for field in ("type", "value"):
             with self.subTest(field=field):
@@ -1181,7 +1192,7 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_ordinary_fallback_preserves_both_dependency_directions_and_registry(self) -> None:
         raw, quoted = "A.x", "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         payload = [with_mathlib(row(raw, "def", ["Index"], []), ["M.fact"], [], type_direct=["M.fact"]),
                    with_mathlib(row("Index", "def", [], []), [], []),
                    with_mathlib(row("Consumer", "theorem", [raw], []), [], [])]
@@ -1208,11 +1219,11 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_competing_article_or_source_claims_refuse_before_writes(self) -> None:
         raw, quoted, competing = "A.x", "A.«x»", "«A».x"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         cases = [({quoted, raw}, [raw], source, "article"),
                  ({quoted, competing}, [raw, competing], source, "article"),
                  ({quoted}, [raw, competing], source, "compiled"),
-                 ({quoted}, [raw], {**source, "MathlibExt/U.lean": "def A.x := 1\n"}, "source")]
+                 ({quoted}, [raw], {**source, "library/MathlibExt/U.lean": "def A.x := 1\n"}, "source")]
         for articles, names, lean_sources, reason in cases:
             with self.subTest(reason=reason):
                 status, out, registry, errors = self.run_join([row(name, "def", [], []) for name in names], articles,
@@ -1222,12 +1233,12 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_overlap_wrong_owner_or_private_row_refuses_before_writes(self) -> None:
         raw, quoted = "A.x", "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         normal = with_mathlib(row(raw, "def", [], []), [], [])
         cases = [([normal], {"Twin": quoted}, [], source, "duplicate or registry"),
                  ([normal], {}, [{"name": raw, "registered": True, "missing": True,
                                   "module_given": False, "project": True}], source, "duplicate or registry"),
-                 ([normal], {}, [], {"MathlibExt/U.lean": "def A.«x» := 0\n"}, "unique public source owner"),
+                 ([normal], {}, [], {"library/MathlibExt/U.lean": "def A.«x» := 0\n"}, "unique public source owner"),
                  ([{**normal, "private": True}], {}, [], source, "unique public source owner"),
                  ([normal, {**normal, "name": "_private.MathlibExt.T.0.A.x", "private": True}], {}, [], source,
                   "private row")]
@@ -1240,7 +1251,7 @@ class QuotedArticleNames(unittest.TestCase):
 
     def test_fallback_requires_the_pinned_lean_toolchain(self) -> None:
         quoted = "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         for toolchain in (None, "leanprover/lean4:v4.37.0"):
             with self.subTest(toolchain=toolchain):
                 status, out, _, errors = self.run_join([row("A.x", "def", [], [])], {quoted},
@@ -1254,7 +1265,7 @@ class QuotedArticleNames(unittest.TestCase):
         from autoform_cli.lean import LeanSourceError
 
         quoted = "A.«x»"
-        source = {"MathlibExt/T.lean": "def A.«x» := 0\n"}
+        source = {"library/MathlibExt/T.lean": "def A.«x» := 0\n"}
         status, out, _, _ = self.run_join([], {quoted}, lean_sources=source)
         self.assertEqual(status, 0)
         self.assertEqual(sync_wiki.uncompiled_articles(json.loads(out), SimpleNamespace(declarations={quoted})),

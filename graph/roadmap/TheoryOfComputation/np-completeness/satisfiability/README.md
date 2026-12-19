@@ -1,0 +1,25 @@
+# Satisfiability and constraint satisfaction
+
+Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence, monotone, not-all-equal and 1-in-3 SAT, MAX-SAT, MAX-2SAT, MIN-ONES, circuit SAT, binary CSP and betweenness.
+
+- [Boolean satisfiability, its optimization versions and non-tautology](boolean-satisfiability-optimization-and-non-tautology/README.md)
+- [Constraint satisfaction problems](constraint-satisfaction-problems/README.md)
+- [Bounded STRIPS planning](bounded-strips-planning/README.md)
+- [Consistent 2-term DNF](consistent-2-term-dnf/README.md)
+- [Inequivalence of loop programs without nesting](inequivalence-of-loop-programs-without-nesting/README.md)
+- [Inequivalence of programs with assignments](inequivalence-of-programs-with-assignments/README.md)
+- [Inequivalence of simple functions](inequivalence-of-simple-functions/README.md)
+- [Consistent fault set](consistent-fault-set/README.md)
+- [Equivalence deletion](equivalence-deletion/README.md)
+- [Minus-only inequivalence of simple functions](minus-only-inequivalence-of-simple-functions/README.md)
+- [Most probable explanation in Bayesian networks](most-probable-explanation-in-bayesian-networks/README.md)
+- [Nash equilibria with constraints](nash-equilibria-with-constraints/README.md)
+- [Plus-and-mod inequivalence of simple functions](plus-and-mod-inequivalence-of-simple-functions/README.md)
+- [Plus-and-predecessor inequivalence of simple functions](plus-and-predecessor-inequivalence-of-simple-fun/README.md)
+- [Plus-and-sub1 inequivalence of simple functions](plus-and-sub1-inequivalence-of-simple-functions/README.md)
+- [Polynomial equations over GF(2)](polynomial-equations-over-gf-2/README.md)
+- [Stable model existence](stable-model-existence/README.md)
+- [Unification and subsumption](unification-and-subsumption/README.md)
+- [Logic problems](logic-problems/README.md)
+- [Training a 3-node neural network](training-a-3-node-neural-network/README.md)
+- [W-only inequivalence of simple functions](w-only-inequivalence-of-simple-functions/README.md)

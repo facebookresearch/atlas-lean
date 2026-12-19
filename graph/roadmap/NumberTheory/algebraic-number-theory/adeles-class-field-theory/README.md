@@ -1,0 +1,25 @@
+# Adeles, ideles and class field theory
+
+Places, adeles and ideles, ray class groups, Artin map, Hilbert class fields, Neukirch–Uchida-type Galois characterization.
+
+- [Adeles and ideles](adeles-and-ideles/README.md)
+- [Artin conductors](artin-conductors/README.md)
+- [Hilbert class field](hilbert-class-field/README.md)
+- [Places and completions of the rationals](places-and-completions-of-the-rationals/README.md)
+- [Places of a number field](places-of-a-number-field/README.md)
+- [Ray class groups](ray-class-groups/README.md)
+- [Ring class fields](ring-class-fields/README.md)
+- [Adelic groups, Haar measures and Poisson summation](adelic-groups-and-measures/README.md)
+- [Artin map](artin-map/README.md)
+- [Congruence subgroups for a modulus](congruence-subgroups-for-a-modulus/README.md)
+- [Hecke characters](hecke-characters/README.md)
+- [Galois descent data on the adele ring](galois-descent-data-on-the-adele-ring/README.md)
+- [Ray class characters](ray-class-characters/README.md)
+- [Neukirch–Uchida theorem](neukirch-uchida.md)
+- [Cohomology of the idèle class group](cohomology-of-idele-classes/README.md)
+- [Global reciprocity law](reciprocity-law/README.md)
+- [Existence theorem](existence-theorem/README.md)
+- [Hasse norm theorem for cyclic extensions](hasse-norm-theorem.md)
+- [Chebotarev density theorem](chebotarev-density-theorem.md)
+- [Densities of degree-one primes in fixed fields of Galois extensions](frobenius-density/README.md)
+- [Rational nth powers and the local–global principle](local-global-pow/README.md)

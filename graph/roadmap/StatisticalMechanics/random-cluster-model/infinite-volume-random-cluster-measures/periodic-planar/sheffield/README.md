@@ -1,0 +1,16 @@
+# Sheffield
+
+- [Rectangle crossings: boundary bands, placements and preference grids](rectangle-crossings-bands-placements-preferences/README.md)
+- [A primal strip crossing blocks a transverse dual connection](a-primal-strip-crossing-blocks-a-transverse-dual/README.md)
+- [Infinite clusters in a half-plane: arms, crosscuts and cages](half-plane-clusters-arms-crosscuts-and-cages/README.md)
+- [A translated dual crossing blocks a primal strip connection](a-translated-dual-crossing-blocks-a-primal-strip/README.md)
+- [Crossings, translations and uniqueness for periodic planar FK configurations](crossings-translations-and-uniqueness-for-period/README.md)
+- [Exchanging the two axes of a periodic planar embedding](exchanging-the-two-axes-of-a-periodic-planar-emb/README.md)
+- [Finite-energy surgery opening prescribed primal and dual edges](finite-energy-surgery-opening-prescribed-primal/README.md)
+- [Joined primal arms block transverse dual walks](joined-primal-arms-block-transverse-dual-walks/README.md)
+- [Monotonicity of rectangle side-connection events](monotonicity-of-rectangle-side-connection-events/README.md)
+- [Primal barriers exclude complementary dual crossings](primal-barriers-exclude-complementary-dual-cross/README.md)
+- [Reflection of a periodic planar embedding through the origin](reflection-of-a-periodic-planar-embedding-throug/README.md)
+- [Side-connection limits under tangential translation](side-connection-limits-under-tangential-translat/README.md)
+- [Translating rectangles and side-connection events](translating-rectangles-and-side-connection-event/README.md)
+- [Vertical translations of half-plane boundary connections](vertical-translations-of-half-plane-boundary-con/README.md)

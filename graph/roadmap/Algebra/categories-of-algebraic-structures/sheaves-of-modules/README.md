@@ -1,0 +1,28 @@
+# Presheaves and sheaves of modules
+
+Presheaves and sheaves of modules over presheaves and sheaves of rings on a site: limits and colimits, sheafification, pullback and pushforward, internal Hom, free, locally free and quasi-coherent sheaves of modules, presheaves of differentials, and the cohomology of ringed sites with its cup product.
+
+- [Epimorphisms of sheaves of modules are locally surjective](epi-iff-locally-surjective.md)
+- [Endomorphisms of invertible sheaves are base scalars](endomorphisms-of-invertible-sheaves-are-base-sca/README.md)
+- [Exterior powers of sheaves of modules over a scheme](exterior-powers-of-sheaves-of-modules-over-a-sch/README.md)
+- [Functoriality of exterior powers of presheaves of modules](functoriality-of-exterior-powers-of-presheaves-o/README.md)
+- [Local bases of locally free sheaves of modules of finite rank on a scheme](local-bases-of-locally-free-sheaves-of-modules-o/README.md)
+- [Presheaves and sheaves of modules on schemes](presheaves-and-sheaves-of-modules-on-schemes/README.md)
+- [Relative differentials over a formally unramified extension of the base](relative-differentials-over-a-formally-unramifie/README.md)
+- [Sections vanishing to all orders at a point of an integral scheme](sections-vanishing-to-all-orders-at-a-point-of-a/README.md)
+- [The sectionwise wedge map of presheaves of modules](the-sectionwise-wedge-map-of-presheaves-of-modul/README.md)
+- [The sheaf of relative Kähler differentials over an affine base](the-sheaf-of-relative-k-hler-differentials-over/README.md)
+- [The sheaf of relative Kähler differentials under restriction to opens](the-sheaf-of-relative-k-hler-differentials-under/README.md)
+- [The sheaf of relative Kähler differentials: universal property and affine computation](the-sheaf-of-relative-k-hler-differentials-unive/README.md)
+- [The wedge map on exterior powers of sheaves of modules on a scheme](the-wedge-map-on-exterior-powers-of-sheaves-of-m/README.md)
+- [Trivialization by a local frame](nonempty-pullback-iso-unit.md)
+- [Local Finite Presentation](locally-finitely-presented.md)
+- [Internal Hom of presheaves and sheaves of modules on a site](module-internal-hom/README.md)
+- [Restricting scalars on presheaves and sheaves](restricting-scalars-on-presheaves-and-sheaves/README.md)
+- [Presheaves of modules over a ring presheaf](presheaves-of-modules-over-a-ring-presheaf/README.md)
+- [Submodules of module presheaves and sheaves](submodules-of-module-presheaves-and-sheaves/README.md)
+- [Locally free module sheaves](locally-free-module-sheaves/README.md)
+- [Quasi-coherent module sheaves](quasi-coherent-module-sheaves/README.md)
+- [Sheaves of modules over a ring sheaf](sheaves-of-modules-over-a-ring-sheaf/README.md)
+- [Tensor products of module presheaves](tensor-products-of-module-presheaves/README.md)
+- [The free module presheaf adjunction](the-free-module-presheaf-adjunction/README.md)

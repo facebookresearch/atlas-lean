@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check scripts/mathgraph-map.jsonl, the record of the pages imported from mathgraph (docs/mathgraph-import.md).
+"""Check scripts/mathgraph-map.jsonl, the record of the pages imported from mathgraph (docs/graph/maintaining.md, The map).
 
     python scripts/graph/check_mathgraph_map.py [--base REV]
 
@@ -9,7 +9,7 @@ nothing: a check that fails names the problems found and exits 1. These are the 
 scripts/import_mathgraph.py, ran with --check-map. Symbolic links are refused on the files whose content it reads, each
 checked on the path, from the repository root down, before it is opened (see symlink_on).
 
-Run it with a Python that has Autoform installed (see blueprint-pages.yml).
+Run it with a Python that has Autoform installed, as CI's `check the graph` does.
 """
 
 from __future__ import annotations
@@ -23,21 +23,22 @@ import subprocess
 import sys
 from pathlib import Path
 
-import jsonschema
-from autoform_cli.markdown import article_parts
-
 if __package__:
     from . import generate_wiki as wiki
+    from . import graph_folder
     from . import sync_wiki as sync
 else:
     import generate_wiki as wiki
+    import graph_folder
     import sync_wiki as sync
+from autoform_cli.markdown import article_parts  # noqa: E402  (autoform/'s, which generate_wiki puts on sys.path)
 
 MAP = wiki.ROOT / "scripts" / "mathgraph-map.jsonl"
 SKETCH = "Proof sketch"
 # The folder a page of the map lies in: every page the importer wrote lies in a folder a manifest's page_dir could
-# name, at least one folder below its subject.
-PAGE_DIR = "^blueprint/roadmap/[A-Z][A-Za-z]*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$"
+# name, at least one folder below its subject, in the wiki's folder, blueprint/ or, since the move, graph/
+# (graph_folder): a page is named in either, and read in the folder of the tree that holds it.
+PAGE_DIR = f"^{graph_folder.PATTERN}/roadmap/[A-Z][A-Za-z]*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)+$"
 REVISION = {"type": "string", "pattern": "^[0-9a-f]{40}$"}
 
 # A line of scripts/mathgraph-map.jsonl: its fields, in the order the importer wrote them (see map_line), a Mathlib
@@ -55,8 +56,8 @@ MAP_SCHEMA = {
         "key": {"$ref": "#/$defs/key"},
         "node": {"type": "string", "pattern": "^mg_[0-9a-f]{24}$"},
         "revision": REVISION,
-        "page": {"type": "string", "pattern": ("^blueprint/roadmap/[A-Z][A-Za-z]*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*/"
-                                               "[a-z0-9]+(?:-[a-z0-9]+)*\\.md$")},
+        "page": {"type": "string", "pattern": (f"^{graph_folder.PATTERN}/roadmap/[A-Z][A-Za-z]*"
+                                               "(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*/[a-z0-9]+(?:-[a-z0-9]+)*\\.md$")},
         **{name: {"$ref": "#/$defs/sha256"} for name in MAP_FIELDS if name.endswith("_sha256")},
         "pending": {"type": "array", "items": {
             "type": "object",
@@ -89,17 +90,64 @@ MAP_SCHEMA = {
 }
 
 
-def whole_pattern(validator, pattern: str, instance, schema):
-    """The `pattern` keyword as the check applies it: the whole string must match (re.fullmatch). A JSON Schema
-    validator searches for the pattern (re.search), and `$` also matches before a final line break, so that "foo\\n"
-    would match `^[a-z]+$`."""
-    if validator.is_type(instance, "string") and not re.fullmatch(pattern, instance):
-        yield jsonschema.ValidationError(f"{instance!r} does not match {pattern!r} as a whole string")
+# The JSON types MAP_SCHEMA names, as json.loads gives them.
+SCHEMA_TYPES = {"object": dict, "array": list, "string": str}
+# The keywords MAP_SCHEMA uses, which schema_errors applies; those that only annotate or hold definitions are ignored.
+SCHEMA_KEYWORDS = frozenset({"type", "additionalProperties", "required", "properties", "items", "enum", "pattern",
+                             "maxLength", "maxItems", "const", "$ref", "if", "then"})
+SCHEMA_ANNOTATIONS = frozenset({"$schema", "title", "$defs"})
 
 
-# The validator of MAP_SCHEMA: Draft 2020-12, each `pattern` of the schema, in `if` too, matched against the whole
-# string (see whole_pattern), so that the patterns checked are the schema's own.
-WHOLE_STRING_VALIDATOR = jsonschema.validators.extend(jsonschema.Draft202012Validator, {"pattern": whole_pattern})
+def schema_errors(instance, schema: dict, path: tuple = ()):
+    """What is wrong with *instance* against *schema*, MAP_SCHEMA or a part of it, as Draft 2020-12 says, each as its
+    path in the instance and a message: the keywords MAP_SCHEMA uses (SCHEMA_KEYWORDS, additionalProperties only as
+    false, const and enum only with strings), in the schema's order, as jsonschema 4.26 applies them and with its
+    messages, but for `pattern`, which the whole string must match (re.fullmatch): a JSON Schema validator searches
+    for the pattern (re.search), and `$` also matches before a final line break, so that "foo\\n" would match
+    `^[a-z]+$`. Any other keyword is refused, so that nothing in the schema goes unchecked."""
+    for keyword, value in schema.items():
+        if keyword in SCHEMA_ANNOTATIONS or keyword == "then":  # `then` is applied with `if`
+            continue
+        if keyword not in SCHEMA_KEYWORDS:
+            raise ValueError(f"MAP_SCHEMA uses {keyword!r}, which schema_errors does not apply")
+        if keyword == "$ref":
+            yield from schema_errors(instance, MAP_SCHEMA["$defs"][value.removeprefix("#/$defs/")], path)
+        elif keyword == "type":
+            if not isinstance(instance, SCHEMA_TYPES[value]):
+                yield path, f"{instance!r} is not of type {value!r}"
+        elif keyword == "additionalProperties":
+            extras = sorted(set(instance) - set(schema.get("properties", {})), key=str) \
+                if isinstance(instance, dict) and value is False else []
+            if extras:
+                yield path, (f"Additional properties are not allowed ({', '.join(repr(extra) for extra in extras)} "
+                             f"{'was' if len(extras) == 1 else 'were'} unexpected)")
+        elif keyword == "required":
+            if isinstance(instance, dict):
+                yield from ((path, f"{name!r} is a required property") for name in value if name not in instance)
+        elif keyword == "properties":
+            if isinstance(instance, dict):
+                for name, part in value.items():
+                    if name in instance:
+                        yield from schema_errors(instance[name], part, (*path, name))
+        elif keyword == "items":
+            if isinstance(instance, list):
+                for index, item in enumerate(instance):
+                    yield from schema_errors(item, value, (*path, index))
+        elif keyword == "enum":
+            if instance not in value:
+                yield path, f"{instance!r} is not one of {value!r}"
+        elif keyword == "pattern":
+            if isinstance(instance, str) and not re.fullmatch(value, instance):
+                yield path, f"{instance!r} does not match {value!r} as a whole string"
+        elif keyword in ("maxLength", "maxItems"):
+            if isinstance(instance, str if keyword == "maxLength" else list) and len(instance) > value:
+                yield path, f"{instance!r} {'is expected to be empty' if value == 0 else 'is too long'}"
+        elif keyword == "const":
+            if instance != value:
+                yield path, f"{value!r} was expected"
+        elif keyword == "if":
+            if next(schema_errors(instance, value, path), None) is None and "then" in schema:
+                yield from schema_errors(instance, schema["then"], path)
 
 
 class Refused(Exception):
@@ -242,7 +290,7 @@ def map_line(row: dict) -> str:
 def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[str]]:
     """The rows of a map, from its bytes, each with its line number, and what is wrong with them, each named by *label*
     and its line: every line must be a JSON object that matches MAP_SCHEMA, each pattern a full-string match (see
-    WHOLE_STRING_VALIDATOR), in the form the importer wrote (see map_line), with a key and a page no other line has;
+    schema_errors), in the form the importer wrote (see map_line), with a key and a page no other line has;
     and the map, unless it is empty, ends in a line break. A line is held to the rules of a manifest row that need
     nothing but the line: its node is mathgraph's id of its key, its pending list passes pending_problems, and its page
     map_page_problem. Across lines, it looks strictly backwards: no pending key of a line is an earlier line's key, as
@@ -260,7 +308,6 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
         problems.append(f"{label} line {len(lines)}: the map does not end in a line break, as the importer wrote it")
     else:
         lines.pop()
-    validator = WHOLE_STRING_VALIDATOR(MAP_SCHEMA)
     rows: list[tuple[int, dict]] = []
     seen: dict[str, dict[str, int]] = {"key": {}, "page": {}}
     for number, line in enumerate(lines, 1):
@@ -273,10 +320,10 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
         if not isinstance(row, dict):
             problems.append(f"{where}: not a JSON object")
             continue
-        errors = sorted(validator.iter_errors(row), key=lambda error: [str(part) for part in error.absolute_path])
-        for error in errors:
-            at = "/".join(str(part) for part in error.absolute_path)
-            problems.append(f"{where}: {at}: {error.message}" if at else f"{where}: {error.message}")
+        errors = sorted(schema_errors(row, MAP_SCHEMA), key=lambda error: [str(part) for part in error[0]])
+        for path, message in errors:
+            at = "/".join(str(part) for part in path)
+            problems.append(f"{where}: {at}: {message}" if at else f"{where}: {message}")
         if errors:
             continue
         if row["node"] != mathgraph_id(row["key"]):
@@ -299,10 +346,12 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
             problems.append(f"{where}: it is not written as the importer wrote its row: the fields in the map's "
                             "order, json.dumps's separators `, ` and `: `, non-ASCII characters as they are")
         for field, lines_of in seen.items():
-            if row[field] in lines_of:
-                problems.append(f"{where}: its {field} {row[field]} is line {lines_of[row[field]]}'s too")
+            # A page named in either folder is the same page.
+            value = graph_folder.rebase(row[field], graph_folder.NEW) if field == "page" else row[field]
+            if value in lines_of:
+                problems.append(f"{where}: its {field} {row[field]} is line {lines_of[value]}'s too")
             else:
-                lines_of[row[field]] = number
+                lines_of[value] = number
         rows.append((number, row))
     return rows, problems
 
@@ -383,7 +432,7 @@ def base_map(rev: str) -> tuple[bytes, str]:
     relative = MAP.relative_to(wiki.ROOT).as_posix()
     found = git("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}") if rev and not rev.startswith("-") else None
     if found is None or found.returncode != 0:
-        raise Refused([f"--base {rev!r} names no commit of the repository; fetch it first, as Blueprint Pages does "
+        raise Refused([f"--base {rev!r} names no commit of the repository; fetch it first, as CI's check of the graph does "
                        "(git fetch --no-tags --depth=1 origin <commit>)"])
     commit = found.stdout.decode("ascii").strip()
     listed = git("ls-tree", "-z", commit, "--", relative)
@@ -400,10 +449,18 @@ def base_map(rev: str) -> tuple[bytes, str]:
     return read.stdout, commit
 
 
+def in_one_folder(data: bytes) -> bytes:
+    """The map's bytes with every page named in the folder graph/: a line whose page moved from blueprint/ to graph/,
+    and nothing else, is the same line (see growth_problems)."""
+    return data.replace(b'"page": "blueprint/roadmap/', b'"page": "graph/roadmap/')
+
+
 def growth_problems(base: bytes, head: bytes, commit: str) -> list[str]:
     """What keeps the map's bytes *head* from being the map at *commit*, *base*, with lines appended: the base must be
     the head's start, ending at a line break, so that no line of it is edited, removed or moved. Each problem names
-    the first line that differs."""
+    the first line that differs. A page's folder, blueprint/ or graph/, is no difference (in_one_folder): the move of
+    the wiki to graph/ may rename the map's pages."""
+    base, head = in_one_folder(base), in_one_folder(head)
     if head.startswith(base) and (not base or base.endswith(b"\n")):
         return []
     label, rule = repo_path(MAP), "the map only grows: lines are appended to it, never edited, removed or moved"
@@ -449,7 +506,13 @@ def appended_problems(appended: list[tuple[int, dict]], commit: str, label: str)
     problems = input_problems()
     if problems:
         return problems
-    before = paths_at(commit, [row["page"] for _, row in appended])
+    # Each page as the commit's tree names it, in its own folder, and as the worktree names it, in the checkout's.
+    try:
+        base_folder = graph_folder.at(commit, wiki.ROOT)
+    except (subprocess.CalledProcessError, graph_folder.FolderError) as error:
+        raise Refused([f"the tree of {commit} cannot be read: {error}"]) from None
+    at_base = {row["page"]: graph_folder.rebase(row["page"], base_folder) for _, row in appended}
+    before = paths_at(commit, sorted(set(at_base.values())))
     owners, doubled = annotation_owners()
     # The pages crediting each Mathlib declaration an appended line records (claimants), and the Mathlib revision
     # lake-manifest.json pins.
@@ -457,9 +520,10 @@ def appended_problems(appended: list[tuple[int, dict]], commit: str, label: str)
     claims = claimants(sync.read_annotations(), names) if names else {}
     pinned = pinned_mathlib() if names else (None, None)
     for number, row in appended:
-        where, page = f"{label} line {number} ({row['key']}), appended since {commit}", wiki.ROOT / row["page"]
+        where = f"{label} line {number} ({row['key']}), appended since {commit}"
+        page = wiki.ROOT / graph_folder.rebase(row["page"], wiki.VAULT.name)
         unsafe = symlink_problem(page)
-        if row["page"] in before:
+        if at_base[row["page"]] in before:
             problems.append(f"{where}: its page {row['page']} is in the tree of {commit} already, so this change did "
                             "not add it")
             continue
@@ -551,7 +615,7 @@ def check_map(rev: str | None) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check scripts/mathgraph-map.jsonl (docs/mathgraph-import.md); write "
+    parser = argparse.ArgumentParser(description="Check scripts/mathgraph-map.jsonl (docs/graph/maintaining.md); write "
                                                  "nothing.")
     parser.add_argument("--base", metavar="REV", help="the commit whose map must be the map's start; each line "
                                                       "appended since must record a page the change adds")
