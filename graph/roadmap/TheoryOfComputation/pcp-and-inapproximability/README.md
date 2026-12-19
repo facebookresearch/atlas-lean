@@ -10,7 +10,7 @@ The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, M
 - [Pcp constructions](pcp-constructions/README.md)
 - [Gap reduction to independent sets in three-colourable graphs, as a statement](three-colourable-independent-set-gap.md)
 - [Arbitrary fixed gaps for directed feedback vertex set, as a statement](directed-feedback-vertex-set-arbitrary-gap.md)
-- [Arbitrary fixed gaps for Min-Uncut, as a statement](min-uncut-arbitrary-fixed-gaps.md)
+- [Fixed gaps for Min-UnCut](min-uncut-fixed-gaps/README.md)
 - [Strict vertex cover density gaps from binary 3SAT, as a statement](vertex-cover-strict-density-gap.md)
 - [A vertex cover approximation below factor two yields a 3SAT decider, as a statement](vertex-cover-factor-below-two-decides-sat.md)
 
