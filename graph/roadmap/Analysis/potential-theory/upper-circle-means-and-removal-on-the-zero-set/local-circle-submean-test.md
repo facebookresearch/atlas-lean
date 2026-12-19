@@ -18,10 +18,12 @@ The integral may be taken as the upper Darboux integral or as the extended Lebes
 - [Dirichlet problem on a disc](../poisson-integral-formula-on-a-disc/dirichlet-problem-poisson-extension.md): once a continuous boundary majorant has been chosen, extend it harmonically, continuously up to the circle.
 - [Mean-value property of harmonic functions, and its converse](../maximum-principle-for-harmonic-functions/harmonic-on-nhd-iff-forall-average-close.md): use the forward planar circle equality for the harmonic majorant, not a twice differentiable converse for the upper-semicontinuous data.
 - [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md) and [A continuous function attains its minimum on a nonempty compact set](../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): minimize distance to the boundary on the compact positive-maximum set of $u-h$. A small circle about the minimizing point has an outward arc off that set; upper semicontinuity gives a strict deficit on a subarc.
+- [Continuous periodic majorants approximate the upper Darboux circle mean](continuous-periodic-circle-majorants.md)
 
 ## Expansion
 
-Attach the continuous periodic majorants of the upper Darboux circle integral, including majorants of arbitrarily negative mean when the integral is $-\infty$, used in Theorem 7.4.3 on p. 189.
+
+The continuous periodic majorant lemma supplies the boundary data for the upper Darboux proof, both when the mean is finite and when it is $-\infty$. To cover the extended Lebesgue formulation, attach a justification that the two circle means agree for upper-semicontinuous boundary data.
 
 ## Related topics
 
