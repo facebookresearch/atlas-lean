@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.KeyTheorems.KarpLubyDefs
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.BigOperators.Expect
 import Mathlib.Tactic
 
 /-!
@@ -27,13 +28,14 @@ public section
 namespace Cslib.Complexity.DnfMultiplicityEstimator
 
 open Finset PMF
+open scoped BigOperators
 open MetaMathlibExt.Complexity.KeyTheorems.KarpLuby (dnfSat)
 local notation "Formula" => List (List (ℕ × Bool))
 local notation "Bits" n:max => Fin n → Bool
 
 /-- **Evaluate a bounded assignment on natural variable names.** An $n$-bit input supplies the
-values at indices below $n$; other indices default to false. For an $n$-variable formula using
-only the declared indices the default is never read. This lets us use the existing DNF predicate.
+values at indices below $n$; other indices default to false. This lets us use the existing DNF
+predicate.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34, p. 29, uses finite assignments; this total extension is a representation
@@ -41,8 +43,7 @@ convention here. -/
 def assignment {n : ℕ} (x : Bits n) (v : ℕ) := if h : v < n then x ⟨v,h⟩ else false
 
 /-- **All satisfied term indices.** For each assignment retain every index whose literals
-all match. Equal terms at different indices remain distinct. Contradictions have no witnesses,
-and an empty conjunction accepts every assignment.
+all match. Equal terms at different indices remain distinct.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Algorithm 2.35, pp. 29–30, samples indexed satisfied clauses; this finite set records the
@@ -72,9 +73,9 @@ theorem mem_models {n : ℕ} (φ : Formula) (x : Bits n) :
   · rintro ⟨i,hi⟩; exact ⟨φ.get i,φ.get_mem i,hi⟩
   · rintro ⟨u,hu,h⟩; obtain ⟨i,rfl⟩ := List.mem_iff_get.mp hu; exact ⟨i,h⟩
 
-/-- **Tagged satisfying occurrence.** A sample consists of a satisfying assignment together
-with one term index it satisfies. Uniform sampling from this type gives an assignment of
-multiplicity $m_x$ probability $m_x/B$, where $B$ is the total number of tagged occurrences.
+/-- **Tagged satisfying occurrence.** An element is a satisfying assignment $x$ together with
+one term index it satisfies, so the fibre over $x$ is the set of the $m_x$ term indices that
+$x$ satisfies.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Algorithm 2.35, pp. 29–30, uses uniform tagged samples; here they are represented with
@@ -98,8 +99,8 @@ noncomputable def score (reciprocal : Bool) (z : Tag n φ) : ℝ :=
   else if z.2 = least z.1 then Fintype.card (Tag n φ) else 0
 
 /-- **Independent-sample estimator.** Draw a uniform tuple of $t$ tagged occurrences and
-return the arithmetic mean of the selected scores. With no tags, return zero without sampling;
-this is exactly the count for an unsatisfiable formula. Moment and tail claims assume $t>0$.
+return the arithmetic mean of the selected scores. With no tags, return zero without sampling.
+Moment and tail claims assume $t>0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Algorithm 2.35, p. 30, averages first witnesses; this finite PMF includes the reciprocal
@@ -109,14 +110,6 @@ noncomputable def estimate (n : ℕ) (φ : Formula) (t : ℕ) (r : Bool) : PMF �
   exact if h : Nonempty (Tag n φ) then
     (uniformFintype (Fin t → Tag n φ)).map (fun z ↦ (∑ i, score r (z i)) / t)
   else PMF.pure 0
-
-/-- **Uniform expectation on a finite type.** Sum real values and divide by the number of
-possible draws. All subsequent expectation identities use nonempty sample spaces.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.3, Algorithm 2.35, p. 30, uses uniform sampling; here finite expectations also describe the
-second moments. -/
-noncomputable def mean {A : Type*} [Fintype A] (f : A → ℝ) := (∑ a, f a) / Fintype.card A
 
 private theorem fibres (x : ↥(models n φ)) :
     (∑ i, score false (⟨x,i⟩ : Tag n φ)) = Fintype.card (Tag n φ) ∧
@@ -137,13 +130,13 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §2.3.3, Algorithm 2.35, pp. 29–30, selects the least satisfied index; the conditional-expectation
 identity is proved here. -/
 theorem conditional (x : ↥(models n φ)) (i : ↥(hits φ x.val)) :
-    mean (fun j ↦ score false (⟨x,j⟩ : Tag n φ)) = score true (⟨x,i⟩ : Tag n φ) := by
-  rw [mean,(fibres x).1]; simp [score]
+    𝔼 j, score false (⟨x,j⟩ : Tag n φ) = score true (⟨x,i⟩ : Tag n φ) := by
+  rw [Fintype.expect_eq_sum_div_card,(fibres x).1]; simp [score]
 
 /-- **Exact first and reciprocal moments.** Write $N$ for the satisfying-assignment count,
 $B>0$ for the number of tags, and $m_x$ for each model's multiplicity. Both single-tag scores
 have expectation $N$. Their second moments are $BN$ for the first tag and $B\sum_x1/m_x$
-for the reciprocal score. Subtracting $N^2$ therefore gives their exact variances.
+for the reciprocal score.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Algorithm 2.35, p. 30, scales the first-witness fraction; the reciprocal estimator and
@@ -151,24 +144,26 @@ exact second-moment formulas are proved here. -/
 theorem moments [Nonempty (Tag n φ)] :
     let N : ℝ := (models n φ).card
     let B : ℝ := Fintype.card (Tag n φ)
-    (∀ r : Bool, mean (score (n := n) (φ := φ) r) = N) ∧
-    mean (fun z : Tag n φ ↦ score false z ^ 2) = B*N ∧
-    mean (fun z : Tag n φ ↦ score true z ^ 2) =
+    (∀ r : Bool, 𝔼 z, score (n := n) (φ := φ) r z = N) ∧
+    𝔼 z : Tag n φ, score false z ^ 2 = B*N ∧
+    𝔼 z : Tag n φ, score true z ^ 2 =
       B * ∑ x : ↥(models n φ), ((hits φ x.val).card : ℝ)⁻¹ := by
   intro N B; have hb : 0 < B := Nat.cast_pos.mpr Fintype.card_pos
   constructor
-  · intro r; cases r <;> simp only [mean,Fintype.sum_sigma, (fibres _).1,(fibres _).2.1,
-      sum_const, card_univ,Fintype.card_coe,nsmul_eq_mul]; all_goals change N*B/B = N; field_simp
+  · intro r; cases r <;> simp only [Fintype.expect_eq_sum_div_card,Fintype.sum_sigma,
+      (fibres _).1,(fibres _).2.1,sum_const, card_univ,Fintype.card_coe,nsmul_eq_mul]
+    all_goals change N*B/B = N; field_simp
   · constructor
-    · simp only [mean,Fintype.sum_sigma,(fibres _).2.2.1,sum_const,card_univ,Fintype.card_coe,
-        nsmul_eq_mul]; change N * B^2 / B = _; field_simp
-    · simp only [mean,Fintype.sum_sigma,(fibres _).2.2.2,div_eq_mul_inv, ← mul_sum]
+    · simp only [Fintype.expect_eq_sum_div_card,Fintype.sum_sigma,(fibres _).2.2.1,sum_const,
+        card_univ,Fintype.card_coe,nsmul_eq_mul]; change N * B^2 / B = _; field_simp
+    · simp only [Fintype.expect_eq_sum_div_card,Fintype.sum_sigma,(fibres _).2.2.2,
+        div_eq_mul_inv, ← mul_sum]
       change B^2 * _ * B⁻¹ = B * _; field_simp
 
-private theorem centered {A : Type*} [Fintype A] [Nonempty A] (f : A → ℝ) {c : ℝ} (h : mean f = c) :
-    mean (fun x ↦ (f x - c)^2) = mean (fun x ↦ f x ^ 2) - c^2 := by
+private theorem centered {A : Type*} [Fintype A] [Nonempty A] (f : A → ℝ) {c : ℝ}
+    (h : 𝔼 x, f x = c) : 𝔼 x, (f x - c)^2 = 𝔼 x, f x ^ 2 - c^2 := by
   have hN : (0 : ℝ) < Fintype.card A := Nat.cast_pos.mpr Fintype.card_pos
-  unfold mean at *; rw [div_eq_iff hN.ne'] at h ⊢
+  simp only [Fintype.expect_eq_sum_div_card] at *; rw [div_eq_iff hN.ne'] at h ⊢
   simp_rw [show ∀ x, (f x - c)^2 = f x ^ 2 - (2*c)*f x + c^2 from fun _ ↦ by ring]
   rw [sum_add_distrib,sum_sub_distrib, ← mul_sum,h,sum_const,card_univ,nsmul_eq_mul]
   field_simp; ring
@@ -183,7 +178,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 and equality condition are additional conclusions here. -/
 theorem variance_compare [Nonempty (Tag n φ)] :
     let N : ℝ := (models n φ).card
-    let V (r : Bool) := mean (fun z : Tag n φ ↦ (score r z - N)^2)
+    let V (r : Bool) := 𝔼 z : Tag n φ, (score r z - N)^2
     V true ≤ V false ∧ (V true = V false ↔ ∀ x : ↥(models n φ), (hits φ x.val).card = 1) := by
   intro N V; obtain ⟨hu, h1, h2⟩ := moments (n := n) (φ := φ)
   let B : ℝ := Fintype.card (Tag n φ)
@@ -199,42 +194,39 @@ theorem variance_compare [Nonempty (Tag n φ)] :
     change _ = N ↔ _; rw [← hN, sum_eq_sum_iff_of_le (fun x _ ↦ ih x)]
     simp
 
-private theorem mean_const {A : Type*} [Fintype A] [Nonempty A] (c : ℝ) :
-    mean (fun _ : A ↦ c) = c := by simp [mean,Fintype.card_ne_zero]
-private theorem plus {A : Type*} [Fintype A] (f g : A → ℝ) :
-    mean (fun a ↦ f a + g a) = mean f + mean g := by simp [mean,sum_add_distrib,add_div]
-private theorem times {A : Type*} [Fintype A] (c : ℝ) (f : A → ℝ) :
-    mean (fun a ↦ c * f a) = c * mean f := by simp [mean, ← mul_sum,mul_div_assoc]
 private theorem split {A : Type*} [Fintype A] {t : ℕ} (f : (Fin (t + 1) → A) → ℝ) :
-    mean f = mean (fun a ↦ mean (fun z : Fin t → A ↦ f (Fin.cons a z))) := by
-  unfold mean; rw [← (Fin.consEquiv (fun _ : Fin (t + 1) ↦ A)).sum_comp, Fintype.sum_prod_type,
+    𝔼 y, f y = 𝔼 a, 𝔼 z : Fin t → A, f (Fin.cons a z) := by
+  simp only [Fintype.expect_eq_sum_div_card]
+  rw [← (Fin.consEquiv (fun _ : Fin (t + 1) ↦ A)).sum_comp, Fintype.sum_prod_type,
     ← Fintype.card_congr (Fin.consEquiv (fun _ : Fin (t + 1) ↦ A)), Fintype.card_prod,Nat.cast_mul]
   simp only [Fin.consEquiv_apply, ← sum_div]; ring
 
-private theorem iid {A : Type*} [Fintype A] [Nonempty A] (f : A → ℝ) (hf : mean f = 0) (t : ℕ) :
+private theorem iid {A : Type*} [Fintype A] [Nonempty A] (f : A → ℝ) (hf : 𝔼 x, f x = 0)
+    (t : ℕ) :
     let S (z : Fin t → A) := ∑ j, f (z j)
-    mean S = 0 ∧ mean (fun z ↦ S z ^ 2) = t * mean (fun x ↦ f x ^ 2) := by
+    𝔼 z, S z = 0 ∧ 𝔼 z, S z ^ 2 = t * 𝔼 x, f x ^ 2 := by
   dsimp only; induction t with
-  | zero => simp [mean]
+  | zero => simp
   | succ t ih =>
     let S (z : Fin t → A) := ∑ j, f (z j)
-    have h1 (a) : mean (fun z ↦ f a + S z) = f a := by rw [plus,mean_const,ih.1,add_zero]
-    have h2 (a) : mean (fun z ↦ (f a + S z)^2) = f a ^ 2 + t * mean (fun x ↦ f x^2) := by
+    have h1 (a) : 𝔼 z, (f a + S z) = f a := by
+      rw [expect_add_distrib,Fintype.expect_const,ih.1,add_zero]
+    have h2 (a) : 𝔼 z, (f a + S z)^2 = f a ^ 2 + t * 𝔼 x, f x^2 := by
       simp_rw [show ∀ z, (f a + S z)^2 = f a ^ 2 + (2*f a)*S z + S z ^ 2 from fun _ ↦ by ring]
-      rw [plus,plus,mean_const,times,ih.1,mul_zero,add_zero,ih.2]
+      rw [expect_add_distrib,expect_add_distrib,Fintype.expect_const, ← mul_expect,ih.1,mul_zero,
+        add_zero,ih.2]
     constructor
     · rw [split]; simp only [Fin.sum_univ_succ,Fin.cons_zero,Fin.cons_succ]
-      change (mean fun a ↦ mean fun z ↦ f a + S z) = 0; simpa only [h1] using hf
+      change (𝔼 a, 𝔼 z, (f a + S z)) = 0; simpa only [h1] using hf
     · rw [split]; simp only [Fin.sum_univ_succ,Fin.cons_zero,Fin.cons_succ]
-      change (mean fun a ↦ mean fun z ↦ (f a + S z)^2) = _
-      simp_rw [h2]; rw [plus,mean_const,Nat.cast_succ]; ring
+      change (𝔼 a, 𝔼 z, (f a + S z)^2) = _
+      simp_rw [h2]; rw [expect_add_distrib,Fintype.expect_const,Nat.cast_succ]; ring
 
 /-- **Relative-error probability after independent reciprocal samples.** For a satisfiable DNF,
 write $N$ for its model count, $B$ for its tag count, $m_x$ for the multiplicities, and $t>0$
 for the sample size. At relative tolerance $e>0$, the failure probability is at most
 $(B\sum_x1/m_x-N^2)/(t(eN)^2)$, in turn at most $(\ell-1)/(te^2)$ for $\ell$ term occurrences.
-The sharper numerator is the actual single-draw variance, not an independent-tag assumption
-within each fibre. Equality at the tolerance boundary is counted as failure.
+Equality at the tolerance boundary is counted as failure.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, Theorem 2.34 and Algorithm 2.35, pp. 29–30, give prBPP membership by first-witness
@@ -253,10 +245,10 @@ theorem relative_error [Nonempty (Tag n φ)] {e : ℝ} (he : 0 < e) {t : ℕ} (h
   have hN : 0 < N := Nat.cast_pos.mpr (card_pos.mpr ⟨(Classical.arbitrary (Tag n φ)).1.1,
     (Classical.arbitrary (Tag n φ)).1.2⟩)
   have hT : (0 : ℝ) < t := Nat.cast_pos.mpr ht
-  have hf : mean f = 0 := by
-    simp only [f,sub_eq_add_neg,plus,mean_const,hm]; dsimp [N]; ring
-  have hv : mean (fun z ↦ f z ^ 2) = v := by rw [centered _ (hm true), hsecond]
-  have hs : mean (fun z ↦ S z ^ 2) = t*v := (iid f hf t).2.trans (by rw [hv])
+  have hf : 𝔼 z, f z = 0 := by
+    simp only [f,expect_sub_distrib,Fintype.expect_const,hm]; dsimp [N]; ring
+  have hv : 𝔼 z, f z ^ 2 = v := by rw [centered _ (hm true), hsecond]
+  have hs : 𝔼 z, S z ^ 2 = t*v := (iid f hf t).2.trans (by rw [hv])
   let T := {z : Fin t → Tag n φ | e*N ≤ |(∑ j, score true (z j))/t-N|}
   have hb (z : Fin t → Tag n φ) (hz : z ∈ T) : (t*(e*N))^2 ≤ S z ^ 2 := by
     change e*N ≤ |(∑ j, score true (z j))/t-N| at hz
@@ -281,7 +273,7 @@ theorem relative_error [Nonempty (Tag n φ)] {e : ℝ} (he : 0 < e) {t : ℕ} (h
       · exact hb z hz
       · positivity
     rw [← sum_filter,sum_const,nsmul_eq_mul] at h
-    unfold mean at hs; rw [div_eq_iff hM.ne'] at hs
+    rw [Fintype.expect_eq_sum_div_card] at hs; rw [div_eq_iff hM.ne'] at hs
     apply (le_of_mul_le_mul_left (a := (t : ℝ)) _ hT)
     rw [mul_comm (t : ℝ), mul_assoc, div_mul_eq_mul_div,div_le_iff₀ hM]
     nlinarith only [h,hs]
@@ -291,8 +283,8 @@ theorem relative_error [Nonempty (Tag n φ)] {e : ℝ} (he : 0 < e) {t : ℕ} (h
       dsimp only [N]; exact_mod_cast (by simpa [Nat.mul_comm] using H :
         ∑ x : ↥(models n φ), Fintype.card ↥(hits φ x.val) ≤ φ.length * (models n φ).card)
     have hcmp := (variance_compare (n := n) (φ := φ)).1
-    change mean (fun z ↦ f z^2) ≤ mean (fun z : Tag n φ ↦ (score false z - N)^2) at hcmp
-    rw [hv,centered _ (show mean (score (n := n) (φ := φ) false) = N from hm false),hfirst] at hcmp
+    change 𝔼 z, f z^2 ≤ 𝔼 z : Tag n φ, (score false z - N)^2 at hcmp
+    rw [hv,centered _ (show 𝔼 z, score (n := n) (φ := φ) false z = N from hm false),hfirst] at hcmp
     have hvar : v ≤ ((φ.length : ℝ)-1)*N^2 := by
       change v ≤ B*N-N^2 at hcmp; nlinarith only [hcmp,mul_le_mul_of_nonneg_right hB hN.le]
     have eq : ((φ.length : ℝ)-1)/(t*e^2) = (((φ.length : ℝ)-1)*N^2)/(t*(e*N)^2) := by field_simp

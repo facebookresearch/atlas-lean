@@ -15,6 +15,7 @@ import Mathlib.Tactic
 
 namespace Cslib.Complexity.DnfMultiplicityEstimatorTest
 open DnfMultiplicityEstimator Finset Matrix
+open scoped BigOperators
 
 -- Repeat the first term and include a contradiction at the end. The three models have
 -- multiplicities 1, 2, 3, respectively, so uniform tagged sampling is not uniform on models.
@@ -29,9 +30,9 @@ private instance : Nonempty (Tag 2 φ) := ⟨⟨⟨a,by decide⟩,⟨⟨2,by dec
 
 -- The unbiased count is 3. Second moments are 18 versus 11, hence variances 9 versus 2.
 example : let N : ℝ := (models 2 φ).card
-    N = 3 ∧ (∀ r : Bool, mean (score (n := 2) (φ := φ) r) = N) ∧
-    mean (fun z : Tag 2 φ ↦ (score false z - N)^2) = 9 ∧
-    mean (fun z : Tag 2 φ ↦ (score true z - N)^2) = 2 := by
+    N = 3 ∧ (∀ r : Bool, 𝔼 z, score (n := 2) (φ := φ) r z = N) ∧
+    𝔼 z : Tag 2 φ, (score false z - N)^2 = 9 ∧
+    𝔼 z : Tag 2 φ, (score true z - N)^2 = 2 := by
   intro N; obtain ⟨hu,hf,hr⟩ := moments (n := 2) (φ := φ)
   have hN : (models 2 φ).card = 3 := by decide
   have hB : Fintype.card (Tag 2 φ) = 6 := by decide
