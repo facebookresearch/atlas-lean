@@ -61,8 +61,7 @@ def run {N : ℕ} : {bs : List ℕ} → Program N bs → ℕ → ℚ
   | _, .stop v, _ => v
   | _, .batch q next, s => run (next (replies q s)) s
 
-/-- **Round capacity.** A batch of $b$ threshold probes can select at most $b+1$ distinct
-branches as the unknown cut varies. Multiply those factors over the prescribed rounds; the
+/-- **Round capacity.** The product of $b_i+1$ over the batch sizes $b_1,\ldots,b_r$; the
 empty schedule has capacity one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
@@ -118,7 +117,7 @@ theorem outputs {N bs} (P : Program N bs) (S : Finset ℕ) :
 /-- **A pair of separated cuts cannot be distinguished.** On $N$ positions let $Q$ be the
 round capacity and $h=\lfloor N/Q\rfloor$. Every batched program returns an identical value
 on two cuts in $[0,N]$ at least $h$ apart. When $h=0$ the two witnesses may coincide. This
-is a lower bound for real-valued estimation, not just for exact decision trees.
+is a lower bound for rational-valued estimation, not only for integer-valued or exact answers.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Proposition 2.25, pp. 24–25, exhibits two general oracles sharing a deterministic
@@ -260,9 +259,7 @@ private lemma aggregate (q : ℕ) (bs : List ℕ) : let z := ((q:ℚ)+2)/(q+1)
 
 /-- **Round sizes as equal as possible maximize capacity.** Fix $u+v$ rounds and a total of
 $uq+v(q+1)$ queries. A schedule with $u$ batches of $q$ and $v$ batches of $q+1$ has capacity
-$(q+1)^u(q+2)^v$, and no schedule with that length and sum has greater capacity. For a positive
-round count, Euclidean division of any total budget gives such $q,u,v$. Since the radius
-decreases with capacity, this allocation attains the least possible worst-case error.
+$(q+1)^u(q+2)^v$, and no schedule with that length and sum has greater capacity.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Proposition 2.25, pp. 24–25, is a query lower bound without a round schedule. The discrete
