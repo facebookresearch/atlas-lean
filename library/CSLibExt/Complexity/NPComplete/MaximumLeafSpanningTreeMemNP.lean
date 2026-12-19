@@ -235,8 +235,9 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   rw [hlen, Fintype.card_fin] at this
   exact this
 
-/-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+/-- If each entry of `l` encodes in at most `B` bits, the framed list encodes in at most
+`l.length * (2 * B + 1)` bits. -/
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
