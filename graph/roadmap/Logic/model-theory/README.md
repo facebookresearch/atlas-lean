@@ -15,7 +15,7 @@ Relations between formal theories and their structures: first-order languages of
 - [Vaught's conjecture](categoricity-and-stability/vaught-s-conjecture.md)
 - [The Bodirsky–Pinsker infinite-domain CSP dichotomy conjecture](bodirsky-pinsker-infinite-domain-csp-conjecture.md)
 
-- [Omitting types theorem](omitting-types-theorem.md)
+- [Omitting types](omitting-types/README.md)
 
 - [Beth's definability theorem](beth-definability-theorem.md)
 - [Downward Löwenheim–Skolem theorem](downward-lowenheim-skolem-theorem.md)
