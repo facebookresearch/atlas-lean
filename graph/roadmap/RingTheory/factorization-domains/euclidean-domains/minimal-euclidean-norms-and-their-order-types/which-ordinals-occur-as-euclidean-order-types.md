@@ -22,10 +22,14 @@ The type being classified is the image of the **least** Euclidean norm, or equiv
 - [Localization preserves unique factorization of the multiplicative monoid](../../criteria-for-unique-factorization/localization-preserves-factorization.md), for localization at a multiplicative set; the constructed set of denominators consists of elements assigned value zero.
 
 For necessity, Corollary 3.4 uses powers of an element whose minimal norm is the leading power of $\omega$ in the proposed type. Unless that power is already the entire type, the product bound forces a norm too large. For realization, §4 adjoins variables supplying quotients, gives selected prime remainders lower values, and localizes the resulting union. Lemma 4.4 checks Euclidean division; Lemma 4.7 identifies the constructed norm with the pointwise minimum. The last step of §4 checks that its range is exactly the prescribed ordinal.
+- [The quotient-adjoining ring and its factorization value](quotient-adjoining-ring-and-its-factorization-value.md)
+- [The factorization value has the prescribed ordinal range](range-of-the-constructed-factorization-value.md)
+- [The constructed factorization value is a Euclidean norm](the-constructed-factorization-value-is-euclidean.md)
+- [The constructed Euclidean norm is pointwise least](the-constructed-euclidean-norm-is-minimal.md)
 
 ## Expansion
 
-Formalize both directions of Theorem 1.2 (arXiv:1703.02631v2, p. 1): Corollary 3.4 (pp. 3–4) for necessity and the realization construction of §4 (pp. 4–6) for sufficiency.
+For realization, use the quotient-adjoining construction of §4, Lemma 4.4 for division, Lemma 4.7 for pointwise minimality, and the range computation on p. 6 to identify the order type. For necessity, formalize the Cantor normal form argument of Corollary 3.4 (pp. 3–4): if the leading power of $\omega$ is strictly below the type, choose an element of that minimal norm and iterate the Hessenberg product bound until its power has norm above the type. Assemble both directions using the division-stage characterization of the order type.
 
 ## Related results
 
