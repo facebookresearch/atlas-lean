@@ -15,10 +15,12 @@ Suppose $A$ is a commutative ring with identity and $I,J$ are ideals of $A$. If 
 - [Testing Henselianity in two stages for nested ideals](nested-ideals.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
+- [Henselianity of the quotient pair for a sum of ideals](henselian-quotient-pair-for-a-sum-of-ideals.md)
 
 ## Expansion
 
-The quotient map $A\to A/I$ is integral and extends $J$ to $(I+J)/I$; this is the input needed to pass from integral ascent to the nested-ideal criterion (Stacks, proof of Lemma 15.11.10).
+
+The quotient-pair lemma gives Henselianity of $(A/I,(I+J)/I)$ by integral ascent from $(A,J)$. The remaining dependency is the nested-ideal criterion for $I\subseteq I+J$, which combines Henselianity at $I$ with Henselianity of this quotient pair (Stacks Project, proof of Lemma 15.11.10).
 
 ## Related results
 
