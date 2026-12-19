@@ -14,9 +14,13 @@ Since $\mathbb{E}[c(x)(y - p(x))] = \mathbb{E}[c(x)(p^*(x) - p(x))]$, expanding 
 
 ## Depends on
 
-- [Multiaccurate predictors](multiaccurate-predictor.md)
+None.
+
+## Informally uses
+
+- [Multiaccurate predictors](multiaccurate-predictor.md): Algorithm 3.1 of Hébert-Johnson et al. updates a set when the estimated residual exceeds the query-adjusted threshold in absolute value. Its output is α-multi-AE on the given sets (Claim 3.1), a related indicator-set criterion. Kim et al.'s Multiaccuracy Boost gives multiaccuracy for bounded auditors (Appendix B.2, Lemma 6).
 
 ## Sources
 
-- U. Hebert-Johnson, M. P. Kim, O. Reingold, G. N. Rothblum, "Multicalibration: Calibration for the (Computationally-Identifiable) Masses", ICML (2018), arXiv:1711.08513, Lemma 3.2.
-- M. P. Kim, A. Ghorbani, J. Zou, "Multiaccuracy: Black-Box Post-Processing for Fairness in Classification", AIES (2019), arXiv:1805.12317.
+- U. Hébert-Johnson, M. P. Kim, O. Reingold and G. N. Rothblum, "Multicalibration: Calibration for the (Computationally-Identifiable) Masses", ICML (2018). In arXiv:1711.08513v2, titled "Calibration for the (Computationally-Identifiable) Masses", see the proofs of Lemmas 3.2 and 3.6 for projected updates on sets and level sets of a finite universe.
+- M. P. Kim, A. Ghorbani, J. Zou, "Multiaccuracy: Black-Box Post-Processing for Fairness in Classification", AIES (2019), arXiv:1805.12317v2: Appendix B.2, Lemma 6, a related analysis with the cross-entropy as potential and multiplicative updates.

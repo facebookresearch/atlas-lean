@@ -3,8 +3,7 @@
 For the [quarantine–isolation model with face-mask use](quarantine-isolation-model-with-face-mask-use.md),
 write $K_1 = \sigma_u + \alpha_u$, $K_2 = \gamma_u + \phi_u + \delta_u$,
 $K_3 = \gamma_h + \nu_h + \delta_h$, $K_4 = \gamma_a + \sigma_a + \delta_a$ and
-$K_5 = \gamma_{icu} + \delta_{icu}$, all positive. Let $F$ and $V$ be the next-generation matrices
-of new infections and transitions for the infected compartments
+$K_5 = \gamma_{icu} + \delta_{icu}$, all positive, assume that the progression rate $\sigma_q$ of quarantined exposed individuals is positive, and that $f_1+f_2\le 1$. Let $F$ and $V$ be the Jacobian blocks of new infections and transitions at the all-susceptible equilibrium $(S_u,0,\ldots,0)$ with $S_u>0$, for the infected compartments
 $(E_u, E_q, I_u, I_h, I_a, I_{icu})$. The control reproduction number is
 
 $$\mathcal R_c = \rho(F V^{-1}) = \mathcal R_{cu} + \mathcal R_{ca} + \mathcal R_{ch},$$
@@ -14,16 +13,22 @@ instance
 
 $$\mathcal R_{cu} = \frac{\beta(1-\epsilon_M c_M)\,p\,(1-q)\, f_1 \sigma_u}{K_1 K_2}.$$
 
-**Theorem.** The disease-free equilibrium is locally asymptotically stable if $\mathcal R_c < 1$
-and unstable if $\mathcal R_c > 1$.
+**Theorem.** At this equilibrium, every eigenvalue of $F-V$ has negative real part exactly when $\mathcal R_c<1$. An eigenvalue of $F-V$ has positive real part exactly when $\mathcal R_c>1$.
 
 **Mask threshold.** Every nonzero entry of $F$ carries the factor $\beta(1 - \epsilon_M c_M)$ and
 $V$ does not depend on $(\epsilon_M, c_M)$, so
 $\mathcal R_c = (1 - \epsilon_M c_M)\,\mathcal R_c^{0}$, where $\mathcal R_c^{0}$ is the value
-without masks. Hence if $\mathcal R_c^{0} > 1$, mask use alone makes the disease-free
-equilibrium locally asymptotically stable exactly when
+without masks, obtained by setting the factor $1 - \epsilon_M c_M$ to $1$. Hence if $\mathcal R_c^{0} > 1$, mask use alone brings $\mathcal R_c$ below $1$, so
+that every eigenvalue of $F - V$ has negative real part, exactly when
 
 $$\epsilon_M c_M \ > \ 1 - \frac{1}{\mathcal R_c^{0}} .$$
+
+## Remarks
+
+The source's claims beyond the statement above. Ngonghala and coauthors state that the
+disease-free equilibrium of their model is locally asymptotically stable when $\mathcal R_c < 1$
+and unstable when $\mathcal R_c > 1$, which they obtain with the next-generation operator method
+(Section 3.1, Theorem 3.1). This is not the conclusion stated above.
 
 ## Depends on
 
@@ -35,12 +40,12 @@ $$\epsilon_M c_M \ > \ 1 - \frac{1}{\mathcal R_c^{0}} .$$
 ## Expansion
 
 New infections enter only $E_u$ (fraction $1-q$) and $E_q$ (fraction $q$) at rate
-$\beta(1-\epsilon_M c_M)p$ times the weighted infectious prevalence, so $F$ has rank one and
-$\rho(FV^{-1})$ is its single nonzero eigenvalue, a sum over the routes through which a new
+$\beta(1-\epsilon_M c_M)p$ times the weighted infectious prevalence, so $F$ has rank at most one and
+$FV^{-1}$ has at most one nonzero eigenvalue. When $F \ne 0$, $\rho(FV^{-1})$ is a sum over the routes through which a new
 infection reaches an infectious class. The route $E_u \to I_u$ is taken with probability
 $f_1\sigma_u/K_1$ and $I_u$ is occupied for mean time $1/K_2$, which gives $\mathcal R_{cu}$; the
 asymptomatic and isolated contributions collect the longer routes through $E_q$, $I_a$ and $I_h$.
-Local stability follows from the next-generation theorem. Because $\mathcal R_c$ is linear in
+The eigenvalue threshold follows from the two results on $F - V$ listed under Depends on. Because $\mathcal R_c$ is linear in
 $1 - \epsilon_M c_M$, efficacy and coverage are interchangeable: only their product matters, and
 low-efficacy masks need correspondingly higher coverage.
 

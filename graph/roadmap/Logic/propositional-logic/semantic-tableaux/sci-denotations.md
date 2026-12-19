@@ -10,7 +10,7 @@ $$
  n(x)\in D\iff x\notin D,\qquad i(x,y)\in D\iff(x\notin D\text{ or }y\in D),\qquad e(x,y)\in D\iff x=y.
 $$
 
-Think of a [logical matrix](../recognizing-problems-for-propositional-calculi/non-deterministic-logical-matrices.md) with single-valued operations. $D$ and its complement must both be inhabited: $x$ and $n(x)$ have opposite statuses. The clauses prescribe the *status* of an output, not which member of that status class it is.
+Think of a [logical matrix](../intuitionistic-many-valued-and-substructural-logics/recognizing-problems-for-propositional-calculi/non-deterministic-logical-matrices.md) with single-valued operations. $D$ and its complement must both be inhabited: $x$ and $n(x)$ have opposite statuses. The clauses prescribe the *status* of an output, not which member of that status class it is.
 
 **Four levels.** $A$ is a formula (a syntax tree). An assignment $v$ sends atoms into $U$; extend it recursively, interpreting $\neg,\to,\equiv$ by $n,i,e$. Then $v(A)\in U$ is its denotation. Satisfaction $M,v\models A$ means $v(A)\in D$. Validity $\models A$ means satisfaction for **every** assignment in **every** SCI model. In contrast, one model and one assignment suffice for satisfiability.
 
@@ -18,7 +18,7 @@ There are exactly two answers to the satisfaction question, not necessarily two 
 
 ## Depends on
 
-- [Logical matrices and designated values](../recognizing-problems-for-propositional-calculi/non-deterministic-logical-matrices.md)
+- [Logical matrices and designated values](../intuitionistic-many-valued-and-substructural-logics/recognizing-problems-for-propositional-calculi/non-deterministic-logical-matrices.md)
 
 ## Proof depends on
 
