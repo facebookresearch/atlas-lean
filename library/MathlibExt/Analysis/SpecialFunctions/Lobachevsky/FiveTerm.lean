@@ -251,6 +251,26 @@ private theorem exists_finset_signedArea2_inv_lineMap {z w e : ℂ}
     rw [← hEq t, hF]
   exact (Set.Finite.mem_toFinset _).2 hroot
 
+/-- If `signedArea2 p q` vanishes at the point `AffineMap.lineMap w e t` but not at both `w` and
+`e`, then `t = A_w / (A_w - A_e)`, where `A_x = signedArea2 p q x`. -/
+private theorem signedArea2_lineMap_root {p q w e : ℂ} {t : ℝ}
+    (hline : ¬ (signedArea2 p q w = 0 ∧ signedArea2 p q e = 0))
+    (ht : signedArea2 p q (AffineMap.lineMap w e t) = 0) :
+    t = signedArea2 p q w / (signedArea2 p q w - signedArea2 p q e) := by
+  by_cases hden : signedArea2 p q w - signedArea2 p q e = 0
+  · exfalso
+    apply hline
+    have hAe : signedArea2 p q e = signedArea2 p q w := by linarith
+    have hAw : signedArea2 p q w = 0 := by
+      rw [signedArea2_lineMap, hAe] at ht
+      ring_nf at ht
+      exact ht
+    exact ⟨hAw, by rw [hAe, hAw]⟩
+  · have h := ht
+    rw [signedArea2_lineMap] at h
+    field_simp
+    linarith
+
 private theorem fiveTermResidual_lineMap_eq {z w e : ℂ} (hz : 0 < z.im)
     (hwe : w ≠ e)
     (hseg : ∀ t ∈ Set.Icc (0 : ℝ) 1, AffineMap.lineMap w e t ≠ 0 ∧
@@ -267,54 +287,6 @@ private theorem fiveTermResidual_lineMap_eq {z w e : ℂ} (hz : 0 < z.im)
     rintro rfl
     simp at hz
   obtain ⟨S4, hS4⟩ := exists_finset_signedArea2_inv_lineMap hz hwe
-  have hroot1 : ∀ t : ℝ, signedArea2 1 z (AffineMap.lineMap w e t) = 0 →
-      t = signedArea2 1 z w / (signedArea2 1 z w - signedArea2 1 z e) := by
-    intro t ht
-    by_cases hden : signedArea2 1 z w - signedArea2 1 z e = 0
-    · exfalso
-      apply hline1
-      have hAe : signedArea2 1 z e = signedArea2 1 z w := by linarith
-      have hAw : signedArea2 1 z w = 0 := by
-        rw [signedArea2_lineMap, hAe] at ht
-        ring_nf at ht
-        exact ht
-      exact ⟨hAw, by rw [hAe, hAw]⟩
-    · have h := ht
-      rw [signedArea2_lineMap] at h
-      field_simp
-      linarith
-  have hroot2 : ∀ t : ℝ, signedArea2 0 z (AffineMap.lineMap w e t) = 0 →
-      t = signedArea2 0 z w / (signedArea2 0 z w - signedArea2 0 z e) := by
-    intro t ht
-    by_cases hden : signedArea2 0 z w - signedArea2 0 z e = 0
-    · exfalso
-      apply hline2
-      have hAe : signedArea2 0 z e = signedArea2 0 z w := by linarith
-      have hAw : signedArea2 0 z w = 0 := by
-        rw [signedArea2_lineMap, hAe] at ht
-        ring_nf at ht
-        exact ht
-      exact ⟨hAw, by rw [hAe, hAw]⟩
-    · have h := ht
-      rw [signedArea2_lineMap] at h
-      field_simp
-      linarith
-  have hroot3 : ∀ t : ℝ, signedArea2 0 1 (AffineMap.lineMap w e t) = 0 →
-      t = signedArea2 0 1 w / (signedArea2 0 1 w - signedArea2 0 1 e) := by
-    intro t ht
-    by_cases hden : signedArea2 0 1 w - signedArea2 0 1 e = 0
-    · exfalso
-      apply hline3
-      have hAe : signedArea2 0 1 e = signedArea2 0 1 w := by linarith
-      have hAw : signedArea2 0 1 w = 0 := by
-        rw [signedArea2_lineMap, hAe] at ht
-        ring_nf at ht
-        exact ht
-      exact ⟨hAw, by rw [hAe, hAw]⟩
-    · have h := ht
-      rw [signedArea2_lineMap] at h
-      field_simp
-      linarith
   set E : Set ℝ := {signedArea2 1 z w /
         (signedArea2 1 z w - signedArea2 1 z e)} ∪
       {signedArea2 0 z w / (signedArea2 0 z w - signedArea2 0 z e)} ∪
@@ -341,17 +313,17 @@ private theorem fiveTermResidual_lineMap_eq {z w e : ℂ} (hz : 0 < z.im)
       intro h
       apply htE
       simp only [hEdef, Set.mem_union, Set.mem_singleton_iff, Finset.mem_coe]
-      exact Or.inl (Or.inl (Or.inl (hroot1 t h)))
+      exact Or.inl (Or.inl (Or.inl (signedArea2_lineMap_root hline1 h)))
     have ha2 : signedArea2 0 z (AffineMap.lineMap w e t) ≠ 0 := by
       intro h
       apply htE
       simp only [hEdef, Set.mem_union, Set.mem_singleton_iff, Finset.mem_coe]
-      exact Or.inl (Or.inl (Or.inr (hroot2 t h)))
+      exact Or.inl (Or.inl (Or.inr (signedArea2_lineMap_root hline2 h)))
     have ha3 : signedArea2 0 1 (AffineMap.lineMap w e t) ≠ 0 := by
       intro h
       apply htE
       simp only [hEdef, Set.mem_union, Set.mem_singleton_iff, Finset.mem_coe]
-      exact Or.inl (Or.inr (hroot3 t h))
+      exact Or.inl (Or.inr (signedArea2_lineMap_root hline3 h))
     have hx0 : AffineMap.lineMap w e t ≠ 0 := by
       intro h
       apply ha3
@@ -538,6 +510,21 @@ private theorem exists_not_collinear_of_finset (s : Finset ℂ) :
   refine ⟨(a, b), ?_, rfl⟩
   simp [hpairs, ha, hb, hab]
 
+/-- If `w ≠ a` and `q` is off the line through `a` and `w` (`signedArea2 a w q ≠ 0`), then no
+point `AffineMap.lineMap w q t` of the line through `w` and `q` equals `a`. -/
+private theorem lineMap_ne_of_signedArea2_ne {a w q : ℂ} (hwa : w ≠ a)
+    (harea : signedArea2 a w q ≠ 0) (t : ℝ) : AffineMap.lineMap w q t ≠ a := by
+  intro hEq
+  have h0 : signedArea2 a w (AffineMap.lineMap w q t) = 0 := by
+    rw [hEq]
+    exact signedArea2_self_left a w
+  rw [signedArea2_lineMap, signedArea2_self_right] at h0
+  have ht0 : t = 0 := by
+    have h2 : t * signedArea2 a w q = 0 := by simpa using h0
+    exact (mul_eq_zero.mp h2).resolve_right harea
+  rw [ht0, AffineMap.lineMap_apply_zero] at hEq
+  exact hwa hEq
+
 private theorem fiveTermResidual_eq_neg_of_re_ne {z w : ℂ} (hz : 0 < z.im)
     (hre : z.re ≠ 1 / 2) (hw0 : w ≠ 0) (hw1 : w ≠ 1) (hwz : w ≠ z) :
     fiveTermResidual z w = -lobachevskyTriangle 0 1 z := by
@@ -616,89 +603,19 @@ private theorem fiveTermResidual_eq_neg_of_re_ne {z w : ℂ} (hz : 0 < z.im)
     have hseg1 : ∀ t ∈ Set.Icc (0 : ℝ) 1,
         AffineMap.lineMap w q t ≠ 0 ∧ AffineMap.lineMap w q t ≠ 1 ∧
           AffineMap.lineMap w q t ≠ z := by
-      intro t ht
-      have key : ∀ r : ℂ, (r = 0 ∨ r = 1 ∨ r = z) →
-          AffineMap.lineMap w q t ≠ r := by
-        intro r hr hEq
-        rcases hr with h | h | h <;> rw [h] at hEq
-        · have harea := hq (0 : ℂ) (by simp) w (by simp) hw0.symm
-          have h0 : signedArea2 0 w (AffineMap.lineMap w q t) = 0 := by
-            rw [hEq]
-            exact signedArea2_self_left 0 w
-          rw [signedArea2_lineMap, signedArea2_self_right] at h0
-          have ht0 : t = 0 := by
-            have h2 : t * signedArea2 0 w q = 0 := by simpa using h0
-            exact (mul_eq_zero.mp h2).resolve_right harea
-          rw [ht0, AffineMap.lineMap_apply_zero] at hEq
-          exact hw0 hEq
-        · have harea := hq (1 : ℂ) (by simp) w (by simp) hw1.symm
-          have h0 : signedArea2 1 w (AffineMap.lineMap w q t) = 0 := by
-            rw [hEq]
-            exact signedArea2_self_left 1 w
-          rw [signedArea2_lineMap, signedArea2_self_right] at h0
-          have ht0 : t = 0 := by
-            have h2 : t * signedArea2 1 w q = 0 := by simpa using h0
-            exact (mul_eq_zero.mp h2).resolve_right harea
-          rw [ht0, AffineMap.lineMap_apply_zero] at hEq
-          exact hw1 hEq
-        · have harea := hq z (by simp) w (by simp) hwz.symm
-          have h0 : signedArea2 z w (AffineMap.lineMap w q t) = 0 := by
-            rw [hEq]
-            exact signedArea2_self_left z w
-          rw [signedArea2_lineMap, signedArea2_self_right] at h0
-          have ht0 : t = 0 := by
-            have h2 : t * signedArea2 z w q = 0 := by simpa using h0
-            exact (mul_eq_zero.mp h2).resolve_right harea
-          rw [ht0, AffineMap.lineMap_apply_zero] at hEq
-          exact hwz hEq
-      exact ⟨key 0 (Or.inl rfl), key 1 (Or.inr (Or.inl rfl)),
-        key z (Or.inr (Or.inr rfl))⟩
+      intro t _
+      exact ⟨lineMap_ne_of_signedArea2_ne hw0 (hq 0 (by simp) w (by simp) hw0.symm) t,
+        lineMap_ne_of_signedArea2_ne hw1 (hq 1 (by simp) w (by simp) hw1.symm) t,
+        lineMap_ne_of_signedArea2_ne hwz (hq z (by simp) w (by simp) hwz.symm) t⟩
     have hseg2 : ∀ t ∈ Set.Icc (0 : ℝ) 1,
         AffineMap.lineMap q e0 t ≠ 0 ∧ AffineMap.lineMap q e0 t ≠ 1 ∧
           AffineMap.lineMap q e0 t ≠ z := by
-      intro t ht
-      have key : ∀ r : ℂ, (r = 0 ∨ r = 1 ∨ r = z) →
-          AffineMap.lineMap q e0 t ≠ r := by
-        intro r hr hEq
-        rcases hr with h | h | h <;> rw [h] at hEq
-        · have harea := hq (0 : ℂ) (by simp) e0 (by simp) he00.symm
-          have h0 : signedArea2 0 e0 (AffineMap.lineMap q e0 t) = 0 := by
-            rw [hEq]
-            exact signedArea2_self_left 0 e0
-          rw [signedArea2_lineMap, signedArea2_self_right] at h0
-          have ht1 : t = 1 := by
-            have h2 : (1 - t) * signedArea2 0 e0 q = 0 := by simpa using h0
-            have h3 : (1 : ℝ) - t = 0 :=
-              (mul_eq_zero.mp h2).resolve_right harea
-            linarith
-          rw [ht1, AffineMap.lineMap_apply_one] at hEq
-          exact he00 hEq
-        · have harea := hq (1 : ℂ) (by simp) e0 (by simp) he01.symm
-          have h0 : signedArea2 1 e0 (AffineMap.lineMap q e0 t) = 0 := by
-            rw [hEq]
-            exact signedArea2_self_left 1 e0
-          rw [signedArea2_lineMap, signedArea2_self_right] at h0
-          have ht1 : t = 1 := by
-            have h2 : (1 - t) * signedArea2 1 e0 q = 0 := by simpa using h0
-            have h3 : (1 : ℝ) - t = 0 :=
-              (mul_eq_zero.mp h2).resolve_right harea
-            linarith
-          rw [ht1, AffineMap.lineMap_apply_one] at hEq
-          exact he01 hEq
-        · have harea := hq z (by simp) e0 (by simp) he0z.symm
-          have h0 : signedArea2 z e0 (AffineMap.lineMap q e0 t) = 0 := by
-            rw [hEq]
-            exact signedArea2_self_left z e0
-          rw [signedArea2_lineMap, signedArea2_self_right] at h0
-          have ht1 : t = 1 := by
-            have h2 : (1 - t) * signedArea2 z e0 q = 0 := by simpa using h0
-            have h3 : (1 : ℝ) - t = 0 :=
-              (mul_eq_zero.mp h2).resolve_right harea
-            linarith
-          rw [ht1, AffineMap.lineMap_apply_one] at hEq
-          exact he0z hEq
-      exact ⟨key 0 (Or.inl rfl), key 1 (Or.inr (Or.inl rfl)),
-        key z (Or.inr (Or.inr rfl))⟩
+      intro t _
+      -- the segment from `q` to `e0`, traversed from `e0`
+      rw [← AffineMap.lineMap_apply_one_sub e0 q t]
+      exact ⟨lineMap_ne_of_signedArea2_ne he00 (hq 0 (by simp) e0 (by simp) he00.symm) (1 - t),
+        lineMap_ne_of_signedArea2_ne he01 (hq 1 (by simp) e0 (by simp) he01.symm) (1 - t),
+        lineMap_ne_of_signedArea2_ne he0z (hq z (by simp) e0 (by simp) he0z.symm) (1 - t)⟩
     have hleg1 := fiveTermResidual_lineMap_eq hz hqw.symm hseg1
       (fun h => (hq (1 : ℂ) (by simp) z (by simp) hz1.symm) h.2)
       (fun h => (hq (0 : ℂ) (by simp) z (by simp) hz0.symm) h.2)

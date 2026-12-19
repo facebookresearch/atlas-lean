@@ -49,8 +49,7 @@ are Lorentz maps.
 * `lorentzGroup`, `positiveLorentzGroup`.
 * `nondegenerate_lorentzForm`, `toMatrix_lorentzForm`.
 * `lorentzReflection` (Mathlib's `Module.reflection` for the Lorentz form),
-  `isLorentzMap_lorentzReflection`, `lorentzReflection_mem_lorentzGroup`,
-  `lorentzReflection_involutive`.
+  `isLorentzMap_lorentzReflection`, `lorentzReflection_mem_lorentzGroup`.
 
 ## References
 
@@ -446,10 +445,5 @@ theorem isLorentzMap_lorentzReflection {u : Minkowski n} (hu : lorentzForm u u �
 theorem lorentzReflection_mem_lorentzGroup {u : Minkowski n} (hu : lorentzForm u u ≠ 0) :
     lorentzReflection hu ∈ lorentzGroup n :=
   isLorentzMap_lorentzReflection hu
-
-/-- The Lorentz reflection in a non-null vector is an involution. -/
-theorem lorentzReflection_involutive {u : Minkowski n} (hu : lorentzForm u u ≠ 0) :
-    Function.Involutive (lorentzReflection hu) :=
-  Module.involutive_reflection _
 
 end MathlibExt.Hyperbolic

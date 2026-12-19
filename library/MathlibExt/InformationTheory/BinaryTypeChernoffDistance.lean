@@ -29,7 +29,7 @@ for equal-composition binary words on the Chernoff interval $[0,1]$. This formal
 the coefficient as a power of the row affinity at the optimum and proves the lower bound for
 every real parameter when the rows are positive.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem binary_type_chernoff_distance {Y : Type*} [Fintype Y] [Nonempty Y]
+public theorem binary_type_chernoff_distance {Y : Type*} [Fintype Y]
     (W : Bool → Y → ℝ) (hp : ∀ x y, 0 < W x y) (hn : ∀ x, ∑ y, W x y = 1)
     {n : ℕ} (u v : Fin n → Bool)
     (eq : (univ.filter (fun i => u i = true)).card = (univ.filter (fun i => v i = true)).card) :
@@ -60,8 +60,6 @@ public theorem binary_type_chernoff_distance {Y : Type*} [Fintype Y] [Nonempty Y
       ext i; cases a : u i <;> cases b : v i <;> simp [S,T,a,b]
     exact (congrArg card e).trans (card_union_of_disjoint dis)
   let Z := fun a b t => chernoffCoeff (W a) (W b) t
-  have Z0 a b t : 0 < Z a b t := sum_pos
-    (fun i _ => mul_pos (rpow_pos_of_pos (hp _ _) _) (rpow_pos_of_pos (hp _ _) _)) univ_nonempty
   have self a t : Z a a t = 1 := by
     dsimp [Z,chernoffCoeff]; simp_rw [← rpow_add (hp _ _),add_sub_cancel, rpow_one]; exact hn a
   have product (t : ℝ) : chernoffCoeff (P u) (P v) t = (Z false true t*Z true false t)^S.card := by

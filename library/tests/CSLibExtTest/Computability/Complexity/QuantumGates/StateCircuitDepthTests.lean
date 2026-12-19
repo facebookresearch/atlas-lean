@@ -92,7 +92,7 @@ theorem rho11_not_prepared_zero : ¬ IsPreparedInDepth 2 rho11 0 := by
 
 /-- The circuit depth of `|11⟩⟨11|` is exactly `1`. -/
 example : stateCircuitDepth 2 rho11 = 1 := by
-  apply le_antisymm (stateCircuitDepth_le rho11_prepared_one)
+  refine le_antisymm (Nat.sInf_le rho11_prepared_one) ?_
   by_contra h
   have h0 : stateCircuitDepth 2 rho11 = 0 := by omega
   have hp := isPreparedInDepth_stateCircuitDepth rho11_prepared_one
