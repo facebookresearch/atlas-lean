@@ -17,13 +17,13 @@ for all such $f$, with quotients interpreted by holomorphic continuation.
 
 ## Depends on
 
-- [Modulus of a locally compact field](../not-yet-classified/tate-local/modulus.md), for the normalized absolute value
+- [Modulus of a locally compact field](tate-local/modulus.md), for the normalized absolute value
 - [Uniformizers for a discrete valuation](../../RingTheory/valuation-rings/discrete-valuation-rings/uniformizer.md)
 - [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md), for the choice of measures
 - [Schwartz functions and their seminorm topology](../../Analysis/distributions/tempered-distributions/definitions-and-examples/schwartz-space.md), for the archimedean test functions
-- [Schwartz--Bruhat test function](../not-yet-classified/tate-local/is-schwartz-bruhat.md), for the nonarchimedean test functions only
-- [Local Fourier transform](../not-yet-classified/tate-local/tate-fourier.md), for the kernel $\psi(xy)$
-- [Local zeta integral](../not-yet-classified/tate-local/local-zeta.md), for the integral in its convergence region, up to multiplicative measure scale
+- [Schwartz--Bruhat test function](tate-local/is-schwartz-bruhat.md), for the nonarchimedean test functions only
+- [Local Fourier transform](tate-local/tate-fourier.md), for the kernel $\psi(xy)$
+- [Local zeta integral](tate-local/local-zeta.md), for the integral in its convergence region, up to multiplicative measure scale
 - [Holomorphic function](../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Meromorphic function on a region](../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Weierstrass product for the reciprocal gamma function](../../Analysis/special-functions/gamma-function/euler-gamma-function/weierstrass-product-for-the-reciprocal-gamma-function.md), for the convention defining $\Gamma$ by continuation of Euler’s integral

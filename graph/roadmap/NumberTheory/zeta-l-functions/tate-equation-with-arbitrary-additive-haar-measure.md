@@ -17,11 +17,11 @@ Here $F$ is nondiscrete and locally compact, $|\cdot|$ is its Haar modulus, the 
 ## Depends on
 
 - [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md), for the choice of measures
-- [Modulus of a locally compact field](../not-yet-classified/tate-local/modulus.md), for the normalized absolute value
+- [Modulus of a locally compact field](tate-local/modulus.md), for the normalized absolute value
 - [Schwartz functions and their seminorm topology](../../Analysis/distributions/tempered-distributions/definitions-and-examples/schwartz-space.md), for the archimedean test functions
-- [Schwartz--Bruhat test function](../not-yet-classified/tate-local/is-schwartz-bruhat.md), for the nonarchimedean test functions only
-- [Local zeta integral](../not-yet-classified/tate-local/local-zeta.md), for the integral in its convergence region, up to multiplicative measure scale
-- [Local Fourier transform](../not-yet-classified/tate-local/tate-fourier.md), for the kernel $\psi(xy)$
+- [Schwartz--Bruhat test function](tate-local/is-schwartz-bruhat.md), for the nonarchimedean test functions only
+- [Local zeta integral](tate-local/local-zeta.md), for the integral in its convergence region, up to multiplicative measure scale
+- [Local Fourier transform](tate-local/tate-fourier.md), for the kernel $\psi(xy)$
 - [Normalization of Tate's local $L$- and $\varepsilon$-factors](normalization-of-tate-local-factors.md), for the local factors and the normalized equation
 - [Meromorphic function on a region](../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
 - [Entire functions](../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md), for the normalized multiplier
@@ -31,10 +31,13 @@ Here $F$ is nondiscrete and locally compact, $|\cdot|$ is its Haar modulus, the 
 - [Convergence and continuation of Tate's local zeta integrals](convergence-and-continuation-of-tate-local-zeta-integrals.md), for convergence, continuation and the nonvanishing test function
 - [Fubini's theorem for iterated integrals](../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md), for the comparison of two test functions in Lemma 4.22
 - [Uniqueness of regular left-invariant measures up to a scalar](../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-mul-left-invariant-eq-smul-of-regular.md), for changing the scale of the multiplicative Haar measure
+- [Dominated convergence theorem along a countably generated filter](../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for removing the ratio cutoff from the products of convergent integrals
 
 ## Expansion
 
 Work out the test functions and factors of Lemma 4.20 with its stated measures: the real Gaussian and its odd variant, the complex Gaussian times a monomial, the unramified indicator and the ramified calculation using the Gauss sums of Proposition 4.21. Track changes of $\psi$ and $dx$. Use the comparison on the common strip to pass from a single test function to every $f$.
+
+In Lemma 4.22 restrict the ratio $t=y/x$ of the two integration variables to $R^{-1}\le |t|_F\le R$ for $R>1$ before expanding the Fourier transform and applying Fubini. Remove the cutoff in the original products, not in an untruncated triple integral.
 
 ## Related results
 

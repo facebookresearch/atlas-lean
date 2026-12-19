@@ -12,11 +12,11 @@ converges absolutely and is holomorphic in $s$. It extends meromorphically to $\
 
 ## Depends on
 
-- [Modulus of a locally compact field](../not-yet-classified/tate-local/modulus.md), for the normalized absolute value
+- [Modulus of a locally compact field](tate-local/modulus.md), for the normalized absolute value
 - [Haar measure](../../MeasureTheory/haar-measure/is-haar-measure.md), for the choice of measures
 - [Schwartz functions and their seminorm topology](../../Analysis/distributions/tempered-distributions/definitions-and-examples/schwartz-space.md), for the archimedean test functions
-- [Schwartz--Bruhat test function](../not-yet-classified/tate-local/is-schwartz-bruhat.md), for the nonarchimedean test functions only
-- [Local zeta integral](../not-yet-classified/tate-local/local-zeta.md), for the integral in its convergence region, up to multiplicative measure scale
+- [Schwartz--Bruhat test function](tate-local/is-schwartz-bruhat.md), for the nonarchimedean test functions only
+- [Local zeta integral](tate-local/local-zeta.md), for the integral in its convergence region, up to multiplicative measure scale
 - [Normalization of Tate's local $L$- and $\varepsilon$-factors](normalization-of-tate-local-factors.md), for $L(\chi,s)$
 - [Holomorphic function](../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 - [Meromorphic function on a region](../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/meromorphic-function-on-a-region.md)
@@ -24,13 +24,16 @@ converges absolutely and is holomorphic in $s$. It extends meromorphically to $\
 ## Proof depends on
 
 - [Tail of a geometric series](../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md), for summing the bounds on annuli near zero
-- [Local Fourier transform](../not-yet-classified/tate-local/tate-fourier.md), for the kernel $\psi(xy)$
+- [Local Fourier transform](tate-local/tate-fourier.md), for the kernel $\psi(xy)$
 - [Unramified local Tate zeta computation](../../RepresentationTheory/automorphic-representations/abelian-langlands-and-tate-thesis/unramified-local-tate-zeta-computation.md), for the unramified calculation with conductor-zero additive character and self-dual measure
 - [Fubini's theorem for iterated integrals](../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md), for the comparison of two test functions in Lemma 4.22
+- [Dominated convergence theorem along a countably generated filter](../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md), for removing the ratio cutoff from the products of convergent integrals
 
 ## Expansion
 
 Bound the integral at infinity and on shrinking annuli at zero, and justify differentiation on the convergence half-plane. For continuation, supply a test function on each character component as in Lemma 4.20, prove the two-function identity of Lemma 4.22 on the common strip and glue the normalized quotients as on p. 25.
+
+In Lemma 4.22 restrict the ratio $t=y/x$ of the two integration variables to $R^{-1}\le |t|_F\le R$ for $R>1$ before expanding the Fourier transform and applying Fubini. Remove the cutoff in the original products, not in an untruncated triple integral.
 
 ## Sources
 
