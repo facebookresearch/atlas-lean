@@ -118,12 +118,12 @@ private lemma map_atom_le {S T : Type*} [Finite S] (p q : PMF S)
   · simp [he]
 
 /-- **Mutual contiguity can coexist with a linear entropy gap.**
-For each
-comparison factor strictly greater than one, there are two families of ternary
-word laws. At every positive blocklength, each event probability is bounded
-by that factor times its counterpart, in either direction. Consequently the
-families have the same asymptotically null events. Nevertheless, their block
-entropies differ by a positive constant times the number of letters.
+For each real $C>1$ there are two families $P_m$, $Q_m$ of probability laws on words of
+length $m$ over a three-letter alphabet, one law of each family for every positive
+blocklength $m$, with the following properties. For every $m$ and every set $E$ of words,
+$P_m(E)\le C\,Q_m(E)$ and $Q_m(E)\le C\,P_m(E)$. For every sequence of sets $E_m$,
+$P_m(E_m)\to0$ if and only if $Q_m(E_m)\to0$. For every $m$, the Shannon entropies in bits
+satisfy $H(Q_m)-H(P_m)=\frac{C-1}{C+1}\,m$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,

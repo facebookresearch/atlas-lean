@@ -29,3 +29,13 @@ example :
   rw [hgap]
   have hn : ((n+1 : ℕ) : ℝ) ≠ 0 := by positivity
   field_simp [hn]; ring
+
+-- The mutual-contiguity clause: the same event sequences have vanishing probability.
+example (E : (n : ℕ) → Finset (Fin (n+1) → Option Bool)) :
+    ∃ P Q : (n : ℕ) → PMF (Fin (n+1) → Option Bool),
+      (Filter.Tendsto (fun n => ∑ x ∈ E n, (P n x).toReal) Filter.atTop (nhds 0) ↔
+        Filter.Tendsto (fun n => ∑ x ∈ E n, (Q n x).toReal) Filter.atTop (nhds 0)) ∧
+      ∀ n, shannonEntropy (Q n) - shannonEntropy (P n) = (1/201 : ℝ) * ((n+1 : ℕ) : ℝ) := by
+  obtain ⟨P, Q, _, hc, hgap⟩ := contiguous_source_entropy_gap (101/100 : ℝ) (by norm_num)
+  refine ⟨P, Q, hc E, fun n => ?_⟩
+  rw [hgap]; norm_num
