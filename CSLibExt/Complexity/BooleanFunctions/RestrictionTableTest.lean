@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Pi
+public import Cslib.Computability.QueryComplexity.Measures
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Ring
 
@@ -21,6 +22,7 @@ import Mathlib.Tactic.Ring
 namespace RestrictionTableTest
 
 open Finset
+open Cslib.QueryComplexity (Agrees Forces)
 
 variable {n : ℕ}
 local notation "Bits" => Fin n → Bool
@@ -37,6 +39,21 @@ web draft of 8 January 2007, §22.2, Example 22.5, p. 439, restricts input bits 
 of fixed values. Here each restriction is encoded as a ternary mask. -/
 def face (r : Mask) : Finset Bits := univ.filter fun x => ∀ i, r i = none ∨ r i = some (x i)
 
+/-- **Face membership is CSLib agreement.** A row lies in `face r` exactly when it agrees with
+the partial assignment `r` in the sense of `Cslib.QueryComplexity.Agrees`: it matches `r` at
+every fixed coordinate. -/
+theorem mem_face_iff (r : Mask) (x : Bits) : x ∈ face r ↔ Agrees r x := by
+  simp only [face, mem_filter, mem_univ, true_and, Agrees]
+  constructor
+  · intro h i b hb
+    rcases h i with h | h <;> rw [hb] at h
+    · cases h
+    · exact (Option.some.inj h).symm
+  · intro h i
+    cases hi : r i with
+    | none => exact Or.inl rfl
+    | some b => exact Or.inr (by rw [h i b hi])
+
 private abbrev free (r : Mask) := (univ.filter fun i => r i = none).card
 
 /-- **Truth-table test for nonconstant restrictions.**
@@ -52,20 +69,19 @@ the required number of free bits by an integer $k$, corresponding to rounding $n
 def check (k : ℕ) (f : Bits → Bool) : Bool := decide (∀ r : Mask,
     k ≤ (univ.filter fun i => r i = none).card → ∀ b : Bool, ∃ x ∈ face r, f x = b)
 
-/-- **A failing assignment is exactly a monochromatic face of the required size.**
-An $n$-bit truth table fails the test precisely when some mask with at least $k$
-free coordinates leaves it identically zero or identically one. Equivalently,
-the complement of the failure condition is a conjunction of two clauses per qualifying mask:
-one clause reads its compatible entries positively and one reads them negatively.
+/-- **A failing table is exactly one forced constant by a large restriction.**
+An $n$-bit truth table `f` fails the test with threshold $k$ precisely when some partial
+assignment `r` leaving at least $k$ coordinates free forces a constant value $b$ in the sense of
+`Cslib.QueryComplexity.Forces`: every row agreeing with `r` has `f x = b`.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
 web draft of 8 January 2007, §22.2, Example 22.5, p. 439, characterizes passing by absence
-of a constant restricted function. The equivalent pair of clauses is specified here. -/
+of a constant restricted function. -/
 theorem rejects_iff (k : ℕ) (f : Bits → Bool) : check k f = false ↔
     ∃ r : Mask, k ≤ (univ.filter fun i => r i = none).card ∧
-      ∃ b : Bool, ∀ x ∈ face r, f x = b := by
-  simp only [check, decide_eq_false_iff_not]
+      ∃ b : Bool, Forces f r b := by
+  simp only [check, decide_eq_false_iff_not, Forces, ← mem_face_iff]
   constructor
   · intro hn
     push Not at hn
@@ -76,11 +92,10 @@ theorem rejects_iff (k : ℕ) (f : Bits → Bool) : check k f = false ↔
     have := hb x hx
     cases b <;> simp_all
 
-/-- **Polynomial wire bound for the restriction test on the full truth table.**
-Count one literal for each compatible assignment in each of the two clauses of every qualifying
-mask on $n$ bits. The number of occurrences is at most $2(2^n)^3$, including repeated uses of
-a table entry in different clauses. This is an unbounded-fan-in AND of ORs with complemented
-input literals; the bound counts wires going into clauses, not machine steps or uniformity.
+/-- **Cubic bound on the total face size over qualifying masks.**
+For $n$ bits and any threshold $k$, the sum, over all masks leaving at least $k$ coordinates
+free, of twice the number of rows of the face is at most $2(2^n)^3$. This is a bound on a
+finite sum of face sizes; no circuit is constructed here.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
@@ -184,23 +199,24 @@ private theorem face_card (r : Mask) : (face r).card = 2 ^ free r := by
   simpa only [Fintype.card_fun,Fintype.card_bool,Fintype.card_coe] using (Fintype.card_congr e).symm
 
 /-- **Counting truth tables rejected by the face test.**
-For $n$ bits and free-coordinate threshold $k$, at most
-$3^n\,2\,2^{\max(2^n-2^k,0)}$ tables fail. For $k\le n$, dividing by the total number
-of tables gives a rejection fraction at most $2\cdot3^n/2^{2^k}$. This is a union bound, not
-an assertion that different failures are disjoint; the difference in the exponent is truncated.
+For $n$ bits and free-coordinate threshold $k$, the number of truth tables
+$f:\{0,1\}^n\to\{0,1\}$ failing the test is at most $3^n\cdot2\cdot2^{2^n\mathbin{\dot-}2^k}$,
+a natural number, where $\dot-$ is truncated subtraction.
 
 Source: Sanjeev Arora and Boaz Barak,
 [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
 web draft of 8 January 2007, §22.2, Example 22.5, p. 439, states that almost all functions pass
 at its cutoff and leaves the probability calculation to the reader. This explicit finite count
 is proved here for the restriction test, not quoted as a formula in the source. -/
+-- For `k ≤ n`, dividing by the `2 ^ 2 ^ n` tables gives a rejected fraction of at most
+-- `2 * 3 ^ n / 2 ^ 2 ^ k`; this corollary is not stated in Lean.
 theorem rejected_count (n k : ℕ) :
     (univ.filter fun f : (Fin n → Bool) → Bool => check k f = false).card ≤
       3^n * (2 * 2^(2^n - 2^k)) := by
   classical
   let masks := (univ : Finset (Fin n → Option Bool)).filter fun r => k ≤ free r
   let bad (r : Fin n → Option Bool) (b : Bool) :=
-    univ.filter fun f : (Fin n → Bool) → Bool => ∀ x ∈ face r, f x = b
+    univ.filter fun f : (Fin n → Bool) → Bool => Forces f r b
   have bound (r : Fin n → Option Bool) (hr : r ∈ masks) (b : Bool) :
       (bad r b).card ≤ 2^(2^n - 2^k) := by
     let restrict (f : bad r b) (x : ↥((face r)ᶜ)) := f.val x.val
@@ -209,7 +225,8 @@ theorem rejected_count (n k : ℕ) :
       apply Subtype.ext
       funext x
       by_cases hx : x ∈ face r
-      · exact ((mem_filter.mp f.prop).2 x hx).trans ((mem_filter.mp g.prop).2 x hx).symm
+      · have ha := (mem_face_iff r x).mp hx
+        exact ((mem_filter.mp f.prop).2 x ha).trans ((mem_filter.mp g.prop).2 x ha).symm
       · exact congrFun he ⟨x,mem_compl.mpr hx⟩
     have h := Fintype.card_le_of_injective restrict hin
     simp only [Fintype.card_coe,Fintype.card_fun,Fintype.card_bool,card_compl,Fintype.card_fin,
