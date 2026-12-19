@@ -17,3 +17,4 @@
 - [Gaussian drift model exits the unit interval with positive probability](gaussian-drift-model-freq-not-mem-icc.md)
 - [TreeMix composite likelihood](treemix-composite-likelihood.md)
 - [TreeMix covariance relative to the mean population](treemix-mean-centred-covariance.md)
+- [Independent Gaussian contributions realize Gaussian node innovations](independent-gaussian-contributions-realize-node-innovations.md)

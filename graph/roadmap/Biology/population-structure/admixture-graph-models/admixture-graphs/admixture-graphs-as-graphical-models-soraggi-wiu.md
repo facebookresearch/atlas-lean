@@ -52,6 +52,12 @@ $\alpha$ and child drift $z$, the terminal frequency is
 $V_\rho+\alpha u+(1-\alpha)v+z$, with root-to-terminal second moment
 $\alpha^2\mathbb E u^2+(1-\alpha)^2\mathbb E v^2+\mathbb E z^2$.
 
+For a Gaussian node model with fixed conditional variances,
+[independent Gaussian contributions](../gaussian-surrogate-of-the-drift-model/independent-gaussian-contributions-realize-node-innovations.md)
+preserve the joint node law on the original graph without inserting a
+mixing node. This specialization is not needed for the general
+edge-moment or path-sum arguments above.
+
 The full multi-root chain-graph model, its signed undirected root edges
 and its root-martingale characterization require separate contracts.
 They are not silently identified with this single-root canonical graph.
