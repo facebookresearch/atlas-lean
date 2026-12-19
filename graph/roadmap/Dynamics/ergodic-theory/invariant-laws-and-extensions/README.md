@@ -26,3 +26,5 @@ Which probability laws can an orbit see, and how do they change when some of the
 - [Integrable coboundaries have integral zero](integral-coboundary-eq-zero.md)
 - [Fourier coefficients determine finite torus measures](torus-measures-by-fourier.md)
 - [Successive torus unit shears have a unique invariant probability](successive-unit-shear-unique-law.md)
+- [Ergodic powers of a finite cyclic shift](ergodic-powers-of-a-finite-cyclic-shift.md)
+- [Visit counts at the first nonergodic power](visit-counts-at-the-first-nonergodic-power.md)
