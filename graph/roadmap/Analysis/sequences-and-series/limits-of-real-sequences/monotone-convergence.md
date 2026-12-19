@@ -13,10 +13,15 @@ Suppose a real sequence $(x_n)_{n\ge1}$ is either nondecreasing or nonincreasing
 ## Proof depends on
 
 - [Boundedness of a convergent sequence](convergent-bounded.md)
+- [Existence of infima in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-infimum-existence.md)
+- [Existence of suprema in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-supremum-existence.md)
+- [Approximation to a real supremum](../../../SetTheory/number-systems/order-completeness-of-the-real-line/approximation-to-supremum.md)
 
 ## Expansion
 
-Link order completeness of the real line (§1.2, Theorem 1.2.1, p. 29), the definition and existence of greatest lower bounds (§1.1, Definition 1.1.2(iv), p. 24, and Proposition 1.1.11, p. 27), and approximation of a supremum from below by set elements (§1.2, Proposition 1.2.8, p. 33).
+- Prove that if a real sequence $(x_n)_{n\ge1}$ is nonincreasing, then $(-x_n)_{n\ge1}$ is nondecreasing (not covered in Lebl, v6.3, §2.1, Theorem 2.1.10, p. 56).
+- Prove that if a real sequence $(x_n)_{n\ge1}$ is bounded, then $(-x_n)_{n\ge1}$ is bounded (not covered in Lebl, v6.3, §2.1, Theorem 2.1.10, p. 56).
+- Prove that for a bounded real sequence $(x_n)_{n\ge1}$, $\sup\{-x_n:n\ge1\}=-\inf\{x_n:n\ge1\}$ (not covered in Lebl, v6.3, §2.1, Theorem 2.1.10, p. 56).
 
 ## Sources
 
