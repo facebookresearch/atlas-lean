@@ -1,18 +1,24 @@
 # Proof roadmap for the odd Yao–Yao counterexamples
 
-The [odd-count theorem](odd-yao-yao-nonspanner-theorem.md) rules out a uniform stretch bound for each fixed odd cone count. It is one part of the [cone-count question](../yao-yao-cone-counts/uniform-stretch-cone-count-question.md), not a classification of the even counts. The construction below follows Jin, Li and Zhan's [extended author version, arXiv:1704.03132v4](https://arxiv.org/abs/1704.03132v4), §§2–6. The conference result is [SoCG 2018, Theorem 5](https://doi.org/10.4230/LIPIcs.SoCG.2018.49); the author version numbers the overall result Theorem 4.
+The [odd-count theorem](odd-cone-counts-have-unbounded-yao-yao-stretch.md) rules out a uniform stretch bound for each fixed odd cone count. It is one part of the [cone-count question](../yao-yao-cone-counts/uniform-stretch-cone-count-question.md), not a classification of the even counts. The construction below follows Jin, Li and Zhan's [extended author version, arXiv:1704.03132v4](https://arxiv.org/abs/1704.03132v4), §§2–6, an unrefereed account of the proof details. The conference result is [SoCG 2018, Theorem 5](https://doi.org/10.4230/LIPIcs.SoCG.2018.49); the author version numbers the overall result Theorem 4.
 
-- [Odd Yao–Yao graphs have no uniform stretch bound](odd-yao-yao-nonspanner-theorem.md)
+- [Odd Yao–Yao graphs have no uniform stretch bound](odd-cone-counts-have-unbounded-yao-yao-stretch.md)
+- [Three-cone Yao–Yao graphs have no uniform stretch bound](three-cone-yao-yao-stretch.md)
+- [Five-cone Yao–Yao graphs have no uniform stretch bound](five-cone-yao-yao-stretch.md)
+- [Reversing an odd-cone boundary ray gives an interior ray](odd-cone-boundary-reversal.md)
+- [Each normal point belongs to exactly one hinge set](normal-points-partition-into-hinge-sets.md)
+- [No long-range edge survives between extended hinge sets](extended-hinge-sets-have-no-long-range-edges.md)
+- [The root-endpoint distance diverges in the recursive odd Yao–Yao graphs](recursive-odd-yao-yao-endpoint-distance.md)
 
 ## Which cone counts use the recursion?
 
-The proof treats the three- and five-cone cases using prior counterexamples. Its recursive family is for $2k+1\ge 7$. Here $k$ is the theorem page's fixed cone parameter $m$, and $r$ is the recursion depth (written $m$ in the author version). The two endpoints of the root segment stay at a fixed positive distance as $r$ grows. It is their **shortest-path distance in the pruned graph**, not the length of a chosen route, that must grow. See §2 and the end of §6 of the author version.
+The proof treats the three- and five-cone cases using prior counterexamples. Its recursive family is for $2k+1\ge 7$. Here $k$ is the fixed cone parameter, and $r$ is the recursion depth (written $m$ in the author version). The two endpoints of the root segment stay at a fixed positive distance as $r$ grows. It is their **shortest-path distance in the pruned graph**, not the length of a chosen route, that must grow. See §2 and the end of §6 of the author version.
 
 ## Normal points: build directed boundary pairs
 
 With cone width $\theta=2\pi/(2k+1)$, reversing a boundary ray adds $\pi=(k+\tfrac12)\theta$. The reverse direction is therefore between consecutive boundary rays. This asymmetry is why the argument starts with ordered boundary pairs rather than unoriented segments.
 
-A gadget divides a parent segment into pieces. Over a nonempty piece $\alpha_{i-1}\alpha_i$, the apex $\beta_i$ has equal sides and angle $\angle\alpha_{i-1}\beta_i\alpha_i=\pi-\theta$. The child pairs are $(\beta_i,\alpha_{i-1})$ and $(\alpha_i,\beta_i)$: one starts at the apex and the other ends there. These directions, not the two rays out of the apex, are cone boundaries (Definition 8 and footnote 5).
+A gadget divides a parent segment into pieces. Over a nonempty piece $\alpha_{i-1}\alpha_i$, the apex $\beta_i$ has equal sides and angle $\angle\alpha_{i-1}\beta_i\alpha_i=\pi-\theta$. The child pairs are $(\beta_i,\alpha_{i-1})$ and $(\alpha_i,\beta_i)$: one starts at the apex and the other ends there. These directions, not the two rays out of the apex, are cone boundaries (Definition 8 and footnote 5 of the author version; see also the proceedings, §3.1, pp. 49:5–49:6).
 
 The tree is built in depth-first order. Projection uses already constructed earlier sibling subtrees, and refinement keeps sibling pair lengths comparable so projection can be repeated. Pieces that would cause self-intersection near shared endpoints are not recursed; different segments can have different sawteeth (§2, Figures 1d–f). See §3, especially Definitions 5 and 7–9, Algorithm 1, Properties 10–12 and 14, and Corollary 13 of the author version.
 
