@@ -17,12 +17,12 @@ The convergence is in the product-space norm, not a claim about the values of th
 
 ## Proof depends on
 
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): swap the two integrations in the inner product; $k(x,y)h(x)f(y)$ is integrable by Cauchy–Schwarz on the product. Symmetry of the real kernel gives self-adjointness.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): swap the two integrations in the inner product; $k(x,y)h(x)f(y)$ is integrable by Cauchy–Schwarz on the product. Symmetry of the real kernel gives self-adjointness.
 - [Operators determined by square-integrable kernels](../operators-and-kernel-norms.md): the integral operator is compact, and its squared Hilbert–Schmidt norm is the product integral of the squared kernel. The complex-space norm identity applies by extending a real operator complex-linearly; a real orthonormal basis remains a basis after complexification.
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md): choose real orthonormal bases in the mutually orthogonal eigenspaces, including the null space. Together they span the Hilbert space densely.
 - [A separable Hilbert space admits a countable Hilbert basis](../../../../hilbert-spaces/separable-hilbert-spaces/exists-countable-hilbert-basis.md): each closed eigenspace in this separable Hilbert space admits a real Hilbert basis.
 - [An orthonormal family in a separable space is countable](../../../../hilbert-spaces/separable-hilbert-spaces/countable-of-orthonormal.md): their union is orthonormal, hence countable in the separable Euclidean Lebesgue space.
-- [Proj eq sum rank One](../../../../not-yet-classified/basis-approximation/proj-eq-sum-rank-one.md): the finite sums in the expansion consist of rank-one terms.
+- [Proj eq sum rank One](../../../compact-and-fredholm/basis-approximation/proj-eq-sum-rank-one.md): the finite sums in the expansion consist of rank-one terms.
 
 ## Sources
 

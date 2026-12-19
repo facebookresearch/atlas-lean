@@ -39,7 +39,7 @@ None. The theorem is stated for general $C^3$ scalar one-parameter families.
 
 - [Fixed points and multipliers of the logistic map](../logistic-map-bifurcation/fixed-points.md)
 - [The first period doubling of the logistic map](../logistic-map-bifurcation/first-period-doubling.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 
