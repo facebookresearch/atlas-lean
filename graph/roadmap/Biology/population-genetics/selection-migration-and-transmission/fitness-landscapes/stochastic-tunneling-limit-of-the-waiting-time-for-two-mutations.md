@@ -18,12 +18,11 @@ $\lambda = 0$ it gives the approximation $P(\tau_2 \le t) \approx 1 - \exp(-Nu_1
 $1/\sqrt{u_2} \ll N \ll 1/u_1$, their (1.1), which follows from the analysis of Komarova, Sengupta and Nowak (2003),
 Iwasa, Michor and Nowak (2004) and Iwasa, Michor, Komarova and Nowak (2005), and which they do not call a theorem
 because that argument is not completely rigorous: for example, it uses a branching process approximation without
-proving it valid (Section 1). Of the condition $N\sqrt{u_2} \to \infty$ they write, in the heuristic before
-Theorem 1, that "for the branching process approximation to hold, we need $1/\sqrt{u_2} \ll N$, where here and
-throughout the paper, $f(N) \ll g(N)$ means that $f(N)/g(N) \to 0$ as $N \to \infty$" (Section 1). After their
-Theorem 2 they write: "Condition (iv) ensures that an individual of type $m$ will appear before any type 1 mutation
-achieves fixation. In the case $m = 2$, Iwasa et al. [13] called this stochastic tunneling." (Section 1), their
-reference [13] being Iwasa, Michor and Nowak (2004).
+proving it valid (Section 1). Of the condition $N\sqrt{u_2} \to \infty$ they say, in the heuristic before Theorem 1, that the branching process
+approximation requires $1/\sqrt{u_2} \ll N$, where in the whole paper $f(N) \ll g(N)$ stands for
+$f(N)/g(N) \to 0$ as $N \to \infty$ (Section 1). After their Theorem 2 they explain that condition (iv) makes a type
+$m$ individual arise while no type 1 mutation has yet fixed, which for $m = 2$ Iwasa et al. [13] named stochastic
+tunneling (Section 1), their reference [13] being Iwasa, Michor and Nowak (2004).
 
 ## Proof sketch
 

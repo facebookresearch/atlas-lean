@@ -27,6 +27,13 @@ and $0$.
 - [Fubini's theorem for iterated integrals](integral-integral-swap.md)
 - [Tonelli's theorem for iterated integrals](lintegral-lintegral-swap.md): the form for functions with values in $[0, \infty]$, with no integrability hypothesis.
 - [Product integral as an iterated integral](product-integral-as-an-iterated-integral.md): compute a product integral one coordinate at a time.
+- [Measurability of vertical section measures](vertical-section-measures.md): the measure of the vertical section is a measurable function of the first coordinate.
+- [Measurability of horizontal section measures](horizontal-section-measures.md): the corresponding statement with the coordinates reversed.
+- [Product measure by vertical sections](product-measure-vertical.md): the indicator case of integration in the vertical direction.
+- [Product measure by horizontal sections](product-measure-horizontal.md): the horizontal slicing formula for an indicator.
+- [Outer measure of a Cartesian rectangle](rectangle-product-measure.md): the values that specify the product on measurable rectangles.
+- [Uniqueness from measurable rectangles](product-measure-uniqueness.md): why the rectangular values determine the σ-finite product.
+- [Opposite iterated integrals on the unit square](opposite-iterated-integrals-on-the-unit-square.md)
 
 ## Background
 
@@ -35,5 +42,6 @@ and $0$.
 
 ## Sources
 
-- S. Axler, *Measure, Integration & Real Analysis*, results 5.28 and 5.32 (version read: the open-access PDF dated 12 June 2026).
+- Mathlib: [Fubini’s interchange of integrals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/Prod.lean#L481-L483) and [Tonelli’s interchange of nonnegative integrals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/Prod.lean#L1105-L1108).
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - L. Sadun, [*Notes on Differential Forms*](https://arxiv.org/abs/1604.07862v1), chapter 2, §1, uses the product integral for the local step of [the Stokes roadmap, §5.3](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1735-L1740).
