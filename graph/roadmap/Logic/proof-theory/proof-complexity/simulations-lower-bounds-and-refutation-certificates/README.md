@@ -7,3 +7,4 @@ Propositional proof systems compared by simulations proved in bounded arithmetic
 - [Diagram and Algebraic Proof Systems](diagram-and-algebraic-proof-systems/README.md)
 - [Demi-Bits Generators and Refuter Problems](demi-bits-generators-and-refuter-problems/README.md)
 - [CSP Refutation Certificates](csp-refutation-certificates/README.md)
+- [Propositional Translations and Proof-System Hierarchy](propositional-translations-and-hierarchy/README.md)
