@@ -6,7 +6,6 @@ Designs that genotype all markers on part of the sample and only promising marke
 - [Two-stage interaction testing](two-stage-interaction-testing/README.md)
 - [Distance-covariance tests for SNP data](distance-covariance-tests-for-snp-data/README.md)
 - [Genome-wide scans, meta-analysis and multiple testing](genome-wide-scans-meta-analysis-and-multiple-testing/README.md)
-- [Fixed-effects meta-analysis of correlated estimates](correlated-fixed-effect-summary.md)
 - [Precision row-sum formula](correlated-fixed-effect-summary-eq-row-s.md)
 - [Mean and variance of the correlated fixed-effects summary](correlated-fixed-effect-summary-moments.md)
 - [Unique minimum-variance linear unbiased weights](correlated-fixed-effect-summary-blue.md)
