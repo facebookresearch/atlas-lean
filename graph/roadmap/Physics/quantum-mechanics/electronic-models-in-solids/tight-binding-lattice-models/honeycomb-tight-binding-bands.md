@@ -29,20 +29,19 @@ Graduate level. The two-band, electron–hole-symmetric spectrum is the referenc
 
 ## Depends on
 
+- [Honeycomb Bravais](honeycomb-bravais.md)
+- [Honeycomb Sites](honeycomb-sites.md)
 - [Honeycomb nearest-neighbour tight-binding model](honeycomb-nearest-neighbour-tight-binding-model.md)
 
 ## Proof depends on
 
-None.
+- [Honeycomb nearest-neighbour dispersion relation](honeycomb-nearest-neighbour-dispersion-relation.md)
 
 ## Expansion
 
-The $A$ site at $R$ has its $B$ neighbours in the cells $R$, $R + a_1$, $R + a_2$, so on cell-periodic Bloch data
-$\psi_\mu(R) = e^{ik\cdot R}u_\mu$ the operator acts by $h(k)$. The Hermitian matrix $h(k)$ with zero diagonal has
-eigenvalues $\pm t|g_{\mathrm{per}}(k)|$, and $|g_{\mathrm{per}}|^2 = 3 + 2\cos(k\cdot a_1) + 2\cos(k\cdot a_2) + 2\cos(k\cdot(a_1 - a_2))$,
-which equals $3 + f(k)$ since $a_1 - a_2 = (0, \sqrt3a)$. The operator-level statement needs a prerequisite not yet in the
-graph: the Fourier unitary that conjugates lattice translations to characters, reducing a finite-range periodic hopping
-operator on $\ell^2(\Lambda;\mathbb{C}^m)$ to multiplication by its periodic Bloch matrix on the reciprocal torus.
+- Prove that a unitary Fourier transform over $\Lambda$ conjugates the infinite periodic hopping operator to multiplication by $h(k)$ on $L^2(\mathbb{R}^2/\Lambda^\ast;\mathbb{C}^2)$ (Castro Neto et al., Eq. (16); not covered for the operator in Fefferman–Lee-Thorp–Weinstein, Section 1.2).
+- Prove that with $v_j = -a_j$ ($j = 1, 2$) and $t = -t_{\mathrm m}$ the Bloch matrix of the [dispersion relation](honeycomb-nearest-neighbour-dispersion-relation.md) equals $h(k)$ (not covered in either source).
+- Prove $|g_{\mathrm{per}}(k)|^2 = 3 + f(k)$ for the function $f$ stated above (stated without proof in Castro Neto et al., Eq. (6)).
 
 ## Sources
 

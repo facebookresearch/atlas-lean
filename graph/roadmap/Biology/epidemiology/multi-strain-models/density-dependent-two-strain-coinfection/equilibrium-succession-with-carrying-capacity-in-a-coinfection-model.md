@@ -17,18 +17,18 @@ Equilibria are written $G_{ijk}$, with $i,j,k \in \{0,1\}$ indicating whether $I
 
 **Single strain (Proposition 1).** With only $I_i$ present, $R_0(I_i) = K/\sigma_i$; the disease-free state is stable for $K < \sigma_i$ and the endemic state $\big(\sigma_i, \tfrac{r}{\alpha_i}(1 - \sigma_i/K)\big)$ for $K > \sigma_i$.
 
-**Theorem 1.** Assume $0 < \eta_1^* < \max\{1, \eta_2^*\}$. For every $K$ off the thresholds below there is exactly one locally stable non-negative equilibrium, and as $K$ increases it follows one of two routes:
+**Stable branches (Corollaries 3 and 6).** Assume $0 < \eta_1^* < \max\{1, \eta_2^*\}$. The following non-negative equilibria are locally stable on the stated open intervals of $K$:
 
-1. if $\eta_1^* < 1$: $G_{000} \to G_{100}$, with $G_{000}$ stable for $K < \sigma_1$ and $G_{100}$ stable for $K > \sigma_1$;
+1. if $\eta_1^* \le 1$: $G_{000} \to G_{100}$, with $G_{000}$ stable for $K < \sigma_1$ and $G_{100}$ stable for $K > \sigma_1$;
 2. if $1 < \eta_1^* < \eta_2^*$: $G_{000} \to G_{100} \to G_{101} \to G_{001}$, with $G_{000}$ stable for $K < \sigma_1$, $G_{100}$ for $\sigma_1 < K < K_1$, the coinfection state $G_{101}$ for $K_1 < K < K_2$ and the coinfection-only state $G_{001}$ for $K > K_2$, where
 
 $$K_1 = \frac{\sigma_1\eta_1^*}{\eta_1^* - 1}, \qquad K_2 = \frac{\sigma_3}{\sigma_1}K_1 .$$
 
-At each threshold the outgoing and incoming equilibria coincide (exchange of stability), and strain 2 alone never becomes the stable state in this regime.
+Consecutive equilibria coincide at $\sigma_1$ in both routes, and at $K_1$ and $K_2$ in the second route. This does not exclude other locally stable non-negative equilibria.
 
 ## Proof depends on
 
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- [Routh–Hurwitz criterion for cubic polynomials](../../../../Analysis/control-theory/transfer-functions-and-feedback/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
 
 ## Expansion
 
@@ -36,4 +36,4 @@ Every equilibrium with $I_1 \ne 0$ and $I_2 = 0$ has $\alpha_1 S = \mu_1 + \eta_
 
 ## Sources
 
-- J. Andersson, S. Ghersheen, V. Kozlov, V. G. Tkachev, U. Wennergren, "Effect of density dependence on coinfection dynamics", Analysis and Mathematical Physics (2021), Eqs. (1)–(13), (22), Proposition 1, Theorem 1 and Corollaries 3 and 6, <https://doi.org/10.1007/s13324-021-00570-9>, PMCID PMC8452503.
+- J. Andersson, S. Ghersheen, V. Kozlov, V. G. Tkachev, U. Wennergren, "Effect of density dependence on coinfection dynamics", Analysis and Mathematical Physics (2021), Eqs. (1)–(13), (22), Proposition 1, Eq. (23) and Corollaries 3 and 6, <https://doi.org/10.1007/s13324-021-00570-9>, PMCID PMC8452503.
