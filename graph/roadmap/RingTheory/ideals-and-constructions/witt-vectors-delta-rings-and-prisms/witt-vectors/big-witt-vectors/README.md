@@ -26,6 +26,7 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [An additive block of coefficients of a power series unit](additive-block-of-series-coefficients.md)
 - [Successive quotients of the power series unit filtration](unit-filtration.md)
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
+- [A big Witt ring is the inverse limit of its finite truncations](finite-truncation-inverse-limit.md)
 
 ## Sources
 
