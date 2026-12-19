@@ -1,6 +1,6 @@
 # Generalized Dowling geometry of a group presentation
 
-A *triangle matroid* has rank three and a basis $B=\{b^{(1)},b^{(2)},b^{(3)}\}$ such that every element lies on a line spanned by two members of $B$. Kühne and Yashfe use the three sides to encode a group presentation by a multiplicative von Staudt construction.
+A *triangle matroid* has rank three and a basis $B=\{b^{(1)},b^{(2)},b^{(3)}\}$ such that every element lies on a line spanned by two members of $B$. Kühne and Yashfe use the three sides to encode a group presentation by a multiplicative von Staudt construction. (not read; unverified)
 
 Let $\langle S\mid R\rangle$ be a finite presentation with relators of length three. Take three vertices and, for each label $a\in\{e\}\cup S\cup S^{-1}$, three distinct formal copies $a^{(i)}$, one for each side $i$. Here $e$ is the identity label and the indices are cyclic modulo three. On this set of points, form the following family $\mathcal L$ of candidate lines:
 
@@ -22,4 +22,4 @@ None.
 
 ## Sources
 
-- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): §2, first paragraph (the multiplicative von Staudt construction); Definition 3.9 and Lemma 3.10 (presentation and length-three relators); Definition 4.1 (triangle matroid); Definition 4.3, displayed family and the sentence immediately following it on p. 8 (intersection condition and uniqueness).
+- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): §2, first paragraph (the multiplicative von Staudt construction); Definition 3.9 and Lemma 3.10 (presentation and length-three relators); Definition 4.1 (triangle matroid); Definition 4.3, displayed family and the sentence immediately following it on p. 8 (intersection condition and uniqueness). (not read; unverified)

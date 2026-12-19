@@ -30,8 +30,11 @@ Together with the Aizenman–Wehr uniqueness theorem in $d \le 2$, this establis
 ## Proof depends on
 
 - [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md): FKG monotonicity and ergodic $0$–$1$ upgrading of $\mathbb{E}[\mu^+(\sigma_0)] > 0$ to a.s. non-uniqueness
-- [Pirogov–Sinai theorem on low-temperature phase coexistence](../../ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/pirogov-sinai-phase-coexistence-theorem.md): contour / Pirogov–Sinai low-temperature expansion framework
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): Gaussian concentration for the supremum of random-field sums over contours
+
+## Background
+
+- [Pirogov–Sinai contour partition function as a polymer model](../../ensembles-and-thermodynamic-limit/dobrushin-and-pirogov-sinai/pirogov-sinai-contour-polymer-representation.md): translation-invariant low-temperature contour framework; this identity is not a proof input for the quenched RFIM theorem
 
 ## Expansion
 

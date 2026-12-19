@@ -18,14 +18,6 @@ $$
 
 A prime $p$ is called **Erdős strong** if $f(A_p) \le f(\{p\}) = \frac{1}{p \log p}$ holds for every primitive set $A \subseteq \mathbb{Z}_{\ge 2}$.
 
-## Depends on
-
-- [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. Erdős, *Note on sequences of integers no one of which is divisible by any other*, [J. London Math. Soc. (1) 10 (1935), 126–128](https://doi.org/10.1112/jlms/s1-10.1.126).
