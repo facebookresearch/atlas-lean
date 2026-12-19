@@ -26,7 +26,9 @@ import Mathlib.Tactic.Linarith
 
 This module proves `satDec_polyManyOneRed_minimumEdgeCostFlow` in namespace
 `MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlow`: SAT has a polynomial-time many-one
-reduction to MINIMUM EDGE-COST FLOW.
+reduction to MINIMUM EDGE-COST FLOW. It establishes only the reduction; membership in NP remains
+wanted as `minimumEdgeCostFlow_mem_NP` in
+`WantedExt.Complexity.NPComplete.MinimumEdgeCostFlowWanted`.
 
 For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
 Intractability: A Guide to the Theory of NP-Completeness*, W. H. Freeman (1979), problem [ND32]
@@ -53,9 +55,13 @@ conservation gives `f 0 (j + 2) = f (j + 2) 1 ≤ ps[j]`. Letting `S` be the ind
 `t ≤ ∑ j ∈ S, f 0 (j + 2) ≤ ∑ j ∈ S, ps[j] ≤ t`, forcing an exact sublist sum `t`; conversely, a
 sublist summing to `t` sends `ps[j]` units along `0 → j + 2 → 1` for each selected index `j`.
 
-An explicit seven-stack Boolean `TM2` transducer (`FlowMachine.prog`) computes the bitstring map
-on all bitstrings in quadratic time (`Host.isPolyTime_reduction`), reusing `ClosestBinarySucc.carry`
-to maintain the binary vertex counter.
+An explicit seven-stack Boolean `TM2` transducer (`FlowMachine.prog`) computes the total bitstring
+map `emitFlow` on every bitstring in quadratic time (`Host.isPolyTime_reduction`), reusing
+`ClosestBinarySucc.carry` to maintain the binary vertex counter. On every canonical SUBSET-SUM
+input `encodeSS as t` (including every output of `reduceSS` and its fallback), `emitFlow` outputs
+the canonical encoding `bitEncode (fromSubsetSum as t)` (`emitFlow_encodeSS`); on malformed inputs
+outside the image of `encodeSS`, it still halts in quadratic time but may copy a noncanonical
+numeric payload rather than producing a canonical encoding.
 -/
 
 set_option autoImplicit false
@@ -655,7 +661,8 @@ private theorem parseItems_encodeNat (as : List ℕ) :
     obtain ⟨b, xs, hxs⟩ := List.exists_cons_of_ne_nil hne
     rw [List.flatMap_cons, hxs, parseItems_cons, ← hxs, parseFrame_delimit, ih, List.map_cons]
 
-/-- Total bitstring reduction computed by the transducer on every input. -/
+/-- Total bitstring map computed by the transducer on every input; produces the canonical encoding
+`bitEncode (fromSubsetSum as t)` on canonical `encodeSS as t` inputs. -/
 private def emitFlow (x : List Bool) : List Bool :=
   let res := parseFrame x
   match res.1 with
