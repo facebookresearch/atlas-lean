@@ -21,7 +21,7 @@ Propositional BI, the logic of bunched implications of O'Hearn and Pym: formulas
 - [Soundness of LBI for Kripke resource models with an inconsistent world](soundness-of-lbi-for-kripke-resource-models-with-inconsistency.md)
 - [Categorical semantics of BI](categorical-semantics-of-bi.md)
 - [Relational semantics and resource tableaux for BI](relational-semantics-and-resource-tableaux-for-bi.md)
-- [Relations between NBI, LBI and multiplicative linear logic](relations-between-nbi-lbi-and-mill.md)
+- [NBI, LBI and MILL](nbi-lbi-and-mill/README.md)
 
 BI combines intuitionistic propositional logic with multiplicative intuitionistic linear logic: an additive conjunction and implication and a multiplicative conjunction and implication sit side by side, so that contexts ("bunches") are built with two different combining operations. BI is closely connected with the propositional fragment of separation logic. LBI is complete for BI-algebras and for Grothendieck resource models; for the elementary semantics completeness holds without $\bot$ and fails with it; for resource models with an inconsistent world this topic states soundness for LBI, while the completeness results of Galmiche, Méry and Pym for them concern the tableau calculus TBI.
 
