@@ -17,10 +17,12 @@ Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum
 - [Uniform limits of continuous functions are continuous](../../../Topology/uniform-spaces/uniform-limit-theorem.md): on each complement the restricted approximants are real and continuous, so the uniform limit there is continuous.
 - [Monotonicity of the integral almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono-ae.md): for any admissible $w$ and its open neighborhood $O\supseteq A$, $\mathbf1_O\le|w|^p$ almost everywhere.
 - [Integral of a constant on a set](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the integral of $\mathbf1_O$ is $|O|$, which bounds the outer measure of $A$ from above. Taking the infimum of the admissible energies gives $|A|^*\le\operatorname{cap}_p(A)$, so the two pointwise limits agree almost everywhere.
+- [Sobolev norm convergence implies $L^p$ convergence](sobolev-norm-convergence-implies-lp-convergence.md): the continuous Sobolev approximants supplied by density converge in $L^p(\mathbb{R}^n)$ to the chosen representative of $u$.
 
 ## Expansion
 
-Attach the almost-everywhere subsequence extraction from $L^p$ norm convergence used in Corollary 4.25, p. 107, before applying Theorem 4.22 to that subsequence.
+
+The norm comparison gives convergence of the continuous Sobolev approximants in $L^p(\mathbb{R}^n)$. Attach the remaining measure-theoretic step: extract a subsequence converging Lebesgue-almost everywhere to the chosen representative of $u$ before applying Theorem 4.22 (Kinnunen, §4.3, proof of Corollary 4.25, printed p. 107).
 
 ## Sources
 
