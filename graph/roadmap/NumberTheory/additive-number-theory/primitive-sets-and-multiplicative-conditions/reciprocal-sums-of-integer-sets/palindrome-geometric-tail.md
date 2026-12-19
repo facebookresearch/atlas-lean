@@ -17,7 +17,7 @@ $$\begin{aligned}
 ## Proof depends on
 
 - [Bounds for palindrome reciprocal sums at each length](palindrome-reciprocal-block-estimates.md)
-- [Geometric series with real ratio of absolute value below one](../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [Geometric series with real ratio of absolute value below one](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
 
 ## Sources
 

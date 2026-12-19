@@ -13,12 +13,12 @@ The case $q=1$ gives $\#P_{b,d}=(b-1)b^{\lceil d/2\rceil-1}$, including $d=1$.
 ## Depends on
 
 - [Palindromes and reciprocal sums by digit length](palindrome-reciprocal-blocks.md)
-- [Palindromes in an arithmetic progression](../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-apcount.md)
+- [Palindromes in an arithmetic progression](../../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-apcount.md)
 
 ## Proof depends on
 
-- [Counting palindromes up to a bound](../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-count-closed-form.md)
-- [Counts modulo a divisor of the base](../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-apcount-of-dvd-base.md)
+- [Counting palindromes up to a bound](../../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-count-closed-form.md)
+- [Counts modulo a divisor of the base](../../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-apcount-of-dvd-base.md)
 
 ## Sources
 

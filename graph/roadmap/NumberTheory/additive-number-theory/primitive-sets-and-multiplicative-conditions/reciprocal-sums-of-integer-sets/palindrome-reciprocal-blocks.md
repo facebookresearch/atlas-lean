@@ -6,8 +6,8 @@ $$P_{b,d}=\{n\in\mathcal P_b:b^{d-1}\le n<b^d\},\qquad s_{b,d}=\sum_{n\in P_{b,d
 
 ## Depends on
 
-- [Integer length](../../digits-numeration/digit-properties/irwin-series/integer-length.md)
-- [Palindromes in an arithmetic progression](../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-apcount.md)
+- [Integer length](../../../digits-numeration/digit-properties/irwin-series/integer-length.md)
+- [Palindromes in an arithmetic progression](../../../digits-numeration/repdigits-reverse-multiples/palindromes-in-arithmetic-progressions/palindrome-apcount.md)
 - [Palindromic lists and reversal](list-palindrome-reversal.md)
 - [Lower power threshold for digit length](digit-length-power-threshold.md)
 
