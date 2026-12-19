@@ -492,21 +492,32 @@ open ClarkQuartics
 
 
 /-- **Zero counts of diagonal quartics in five variables over the field of order 17.**
-For five nonzero coefficients over $\mathbb F_{17}$, count all affine zeros of
-$\sum_{i=1}^5 a_i x_i^4$, including the origin. The four nonzero fourth-power cosets have
-representatives $1,3,9,10$. Up to cyclic rotation of their multiplicities there are fourteen
-types but only thirteen distinct zero counts. Multiplicities $(0,1,0,4)$ and $(0,2,2,1)$
-both give 88961 zeros. With the stated representatives, their fibers over 1 have sizes
-87040 and 82960 instead. A multiple of $17^2$ occurs only for a rotation of $(1,1,1,2)$;
-the zero count is then $17^4$ and this happens for 245760 ordered choices of coefficients.
-Clark discusses divisibility of finite-field zero counts; the quartic census is derived here.
+For $a\in\mathbb F_{17}^5$ and $t\in\mathbb F_{17}$, let $N_t(a)$ be the number of
+$x\in\mathbb F_{17}^5$ with $\sum_{i=1}^5 a_i x_i^4=t$ (so $N_0(a)$ counts the origin). The
+nonzero fourth-power cosets of $\mathbb F_{17}^\times$ are numbered $0,1,2,3$, with
+representatives $1,3,9,10$. For $a$ with all $a_i\neq0$, let $m_j$ be the number of $a_i$
+in coset $j$. The type of $a$ is the cyclic rotation $(m_r,m_{r+1},m_{r+2},m_{r+3})$
+(indices mod 4) with the least value of $216m_r+36m_{r+1}+6m_{r+2}+m_{r+3}$. There are
+fourteen types, every one of them occurs, and $N_0(a)$ depends only on the type of $a$:
+$(0,0,0,5)$: 67201; $(0,0,1,4)$: 62849; $(0,0,2,3)$: 104193; $(0,0,3,2)$: 60673;
+$(0,0,4,1)$: 115073; $(0,1,0,4)$: 88961; $(0,1,1,3)$: 85697; $(0,1,2,2)$: 80257;
+$(0,1,3,1)$: 81345; $(0,2,0,3)$: 82433; $(0,2,1,2)$: 84609; $(0,2,2,1)$: 88961;
+$(0,3,1,1)$: 76993; $(1,1,1,2)$: $83521=17^4$.
+These are thirteen distinct values; only $(0,1,0,4)$ and $(0,2,2,1)$ share one. Every zero
+count is divisible by 17. For $a=(3,10,10,10,10)$ and $a=(3,3,9,9,10)$, of these two types,
+$N_1(a)$ is 87040 and 82960 respectively. A zero count is divisible by $17^2$ only for the
+type $(1,1,1,2)$, where it is $17^4$; exactly 245760 vectors $a$ of nonzero coefficients
+have $17^2\mid N_0(a)$.
 
 Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
-[Chapter 14, §§1–3, pp. 177–185](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=185). -/
+[Chapter 14, §§1–3, pp. 177–185](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=177).
+Clark discusses divisibility of finite-field zero counts; the quartic census is derived here.
+-/
 public theorem zero_counts_of_diagonal_quartics_in_five_variables_over_the_field_of_order_17 :
     (∀ v : Fin 5 → J, (∃ r : J, profileKey (shape v) = rotated v r) ∧
       ∀ r : J, profileKey (shape v) ≤ rotated v r) ∧
     (∀ a : Fin 5 → V, fiber (fun i => (a i).val) 0 = zeroCount (shape (fun i => cls (a i).val))) ∧
+    (∀ i : Profile, ∃ a : Fin 5 → V, shape (fun j => cls (a j).val) = i) ∧
     (Finset.univ.image zeroCount).card = 13 ∧
     (∀ i j : Profile, zeroCount i = zeroCount j ↔ i=j ∨ i=5 ∧ j=11 ∨ i=11 ∧ j=5) ∧
     (∀ i : Profile, 17 ∣ zeroCount i ∧ (289 ∣ zeroCount i ↔ profileKey i = 260) ∧
@@ -514,7 +525,13 @@ public theorem zero_counts_of_diagonal_quartics_in_five_variables_over_the_field
     fiber (![3,10,10,10,10] : Fin 5 → F) 1 = 87040 ∧
     fiber (![3,3,9,9,10] : Fin 5 → F) 1 = 82960 ∧
     Nat.card {a : Fin 5 → V // 289 ∣ fiber (fun i => (a i).val) 0} = 245760 := by
-  refine ⟨fun v => (profileLaw v).2, sep, by decide +kernel, by decide +kernel,
+  have occ (i : Profile) : ∃ a : Fin 5 → V, shape (fun j => cls (a j).val) = i := by
+    obtain ⟨v, hv⟩ := (by decide +kernel : ∀ i : Profile, ∃ v : Fin 5 → J, shape v = i) i
+    have hr : ∀ j : J, rep j ≠ 0 := by decide +kernel
+    have hc : ∀ j : J, cls (rep j) = j := by decide +kernel
+    refine ⟨fun j => ⟨rep (v j), hr (v j)⟩, ?_⟩
+    simpa only [hc] using hv
+  refine ⟨fun v => (profileLaw v).2, sep, occ, by decide +kernel, by decide +kernel,
     by decide +kernel, ?_, ?_, many⟩
   · rw [(countLaw 5 le_rfl _ (by decide +kernel)).2]; decide +kernel
   · rw [(countLaw 5 le_rfl _ (by decide +kernel)).2]; decide +kernel
