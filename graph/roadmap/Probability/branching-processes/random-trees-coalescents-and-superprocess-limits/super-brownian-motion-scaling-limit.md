@@ -8,7 +8,10 @@ $$\mathbb E\exp(-\langle X_t,f\rangle)=\exp(-\langle\mu,u_t\rangle),\qquad\parti
 
 ## Expansion
 
+
 Define the space of finite measures with the weak topology and the class of exponential test functionals. Compute the Laplace functionals of the particle system and show they satisfy a discretized semilinear equation converging to the stated one. Prove tightness in the Skorokhod space via Aldous's criterion applied to the real processes obtained by integrating test functions. Identify the limit through the well-posed martingale problem for the super-Brownian generator.
+
+The fourth-moment increment bound gives the continuity estimate for the candidate limit process on the one-point compactification.
 
 ## Depends on
 
@@ -20,6 +23,7 @@ Define the space of finite measures with the weak topology and the class of expo
 - [Convergence of the branching–migration generator on exponentials](../superprocesses/branching-migration-generator-convergence.md)
 - [Log-Laplace equation for the finite-type superprocess limit of critical binary branching](../superprocesses/superprocess-log-laplace-equation-for-a-finite-t.md)
 - [Aldous's tightness criterion](../../central-limit-theorems/aldous-s-tightness-criterion-and-the-functional/is-tight-measure-set-array-polygon-of-al.md)
+- [Fourth-moment bound for super-Brownian test-function increments](super-brownian-fourth-moment-increment-bound.md)
 
 ## Sources
 
