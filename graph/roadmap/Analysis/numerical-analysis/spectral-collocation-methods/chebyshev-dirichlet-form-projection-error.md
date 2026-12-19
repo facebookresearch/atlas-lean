@@ -26,7 +26,7 @@ $$
 
 - [Continuity and coercivity of the Chebyshev-weighted Dirichlet form](chebyshev-weighted-dirichlet-form-coercivity.md)
 - [Error of the weighted $H^1_0$ Jacobi projection](jacobi-weighted-h10-projection-error.md), in the case $\alpha = \beta = -\tfrac{1}{2}$.
-- The bound $\|v\|_{1,\omega} \le C \|v'\|_\omega$ on $H^1_{0,\omega}(I)$.
+- [Hardy-type inequality for the Chebyshev weight](chebyshev-weight-hardy-inequality.md), for the bound $\|v\|_{1,\omega} \le C \|v'\|_\omega$ on $H^1_{0,\omega}(I)$, since $\omega \le (1 + x^2) \, \omega^5$.
 - Weighted $H^2$ regularity for the Dirichlet problem $-\varphi'' = g$, $\varphi(\pm 1) = 0$: $\|\varphi\|_{2,\omega} \le C \|g\|_\omega$, used in the duality argument for $\nu = 0$ (Shen and Tang, (3.7.15)–(3.7.17)).
 
 ## Sources
