@@ -17,7 +17,7 @@ For each unramified extension $F_r / F$ of degree $r \ge 1$ and each level-$m$ d
 
 ## Expansion
 
-Break into: (1) deformation spaces of one-dimensional $p$-divisible $\mathcal{O}_F$-modules of height $n$ with Drinfeld level-$\varpi^m$ structures; (2) Scholze's definition of $\phi_{\tau, h} \in C_c^\infty(\mathrm{GL}_n(F_r))$ via traces on nearby cycles; (3) base-change transfer $\phi_{\tau, h} \mapsto f_{\tau, h}$ to $C_c^\infty(\mathrm{GL}_n(F))$ and the character identity relating $f_{\tau, h}$ to $\mathrm{rec}_n(\pi)$; (4) global embedding into simple PEL unitary Shimura varieties and trace-formula comparison; and (5) uniqueness via Henniart's local converse theorem.
+The deformation-space step separates the relative Dieudonné parametrization of the special fibers, the definition of Drinfeld level structure, the geometry of the resulting covers, and their equivariant algebraization. The remaining steps are to define $\phi_{\tau,h}$ by nearby-cycle traces, explain its base-change transfer and character identity, give the Shimura-variety trace-formula comparison, and establish uniqueness, bijectivity, and compatibility with local factors.
 
 ## Depends on
 
@@ -25,12 +25,15 @@ Break into: (1) deformation spaces of one-dimensional $p$-divisible $\mathcal{O}
 - [Construction of the local Langlands correspondence for GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md), for the Harris–Taylor / Henniart construction of $\mathrm{rec}_n$
 - [Existence and uniqueness of canonical models of Shimura varieties](canonical-models-of-shimura-varieties.md), for the unitary Shimura varieties realizing the global trace-formula comparison
 - [Arthur–Selberg invariant trace formula](arthur-selberg-invariant-trace-formula.md), for the global trace formula comparison
+- [Drinfeld level structures on one-dimensional ϖ-divisible modules](drinfeld-level-structures-on-varpi-divisible-modules.md), for the level structures on the local deformation spaces
 
 ## Proof depends on
 
 - [Construction of the local Langlands correspondence for GLₙ](../../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/construction-of-the-local-langlands-correspondence.md), for the global-to-local reduction and supercuspidal realization
 - [Arthur–Selberg invariant trace formula](arthur-selberg-invariant-trace-formula.md), for matching the Lefschetz trace formula with the automorphic side
 - [Orbital integrals, stable orbital integrals, and Shalika germ expansion](orbital-integrals-and-shalika-germs.md), for comparing orbital integrals of $\phi_{\tau, h}$ and $h$
+- [Geometry of Scholze's Drinfeld level deformation spaces](scholze-drinfeld-level-deformation-space-geometry.md), for the finite level covers and their generic-fiber Galois groups
+- [Equivariant algebraization of Scholze's Drinfeld level deformation spaces](scholze-equivariant-algebraization-of-drinfeld-level-spaces.md), for the finite-type models used to study nearby cycles
 
 ## Sources
 

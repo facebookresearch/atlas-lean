@@ -20,3 +20,7 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Siegel moduli functor with full similitude level](siegel-full-level-moduli-functor.md)
 - [Iterated Hecke stack with level structure](iterated-hecke-stack-with-level-structure.md)
 - [Disjoint-block factorization of iterated Beilinson–Drinfeld Grassmannians](iterated-beilinson-drinfeld-grassmannian-factorization.md)
+- [Relative Dieudonné parametrization of one-dimensional ϖ-divisible modules](relative-dieudonne-parametrization-of-varpi-divisible-modules.md)
+- [Drinfeld level structures on one-dimensional ϖ-divisible modules](drinfeld-level-structures-on-varpi-divisible-modules.md)
+- [Geometry of Scholze's Drinfeld level deformation spaces](scholze-drinfeld-level-deformation-space-geometry.md)
+- [Equivariant algebraization of Scholze's Drinfeld level deformation spaces](scholze-equivariant-algebraization-of-drinfeld-level-spaces.md)
