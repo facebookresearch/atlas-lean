@@ -15,9 +15,9 @@ $$
 ## Proof depends on
 
 - [The derivative of a periodic function is periodic](../../../special-functions/elliptic-functions/steps-towards-the-argument-principle-for-ellipti/deriv.md): apply twice to keep the period $T$ in the second derivative.
-- [Boundedness and continuity of linear maps](../../../operator-theory/bounded-operators/bounded-iff-continuous.md): use the second derivative term of the $C^2$ norm to control $v\mapsto v''$ as a map into $Y_T$.
+- [Boundedness and continuity of linear maps](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-iff-continuous.md): use the second derivative term of the $C^2$ norm to control $v\mapsto v''$ as a map into $Y_T$.
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): apply to sine between the original and perturbed angles at each time, using the Lipschitz bound for cosine to control the remainder uniformly.
-- [Operator norm of a bounded linear map](../../../operator-theory/bounded-operators/bounded-linear-operator.md): use the operator norm to test continuity of the pointwise cosine multiplier as the angle varies.
+- [Operator norm of a bounded linear map](../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): use the operator norm to test continuity of the pointwise cosine multiplier as the angle varies.
 - [Fréchet derivative of a sum](../fr-chet-differentiability/sum.md): combine the second derivative operator and the pointwise sine term at the zero angle.
 
 ## Expansion
