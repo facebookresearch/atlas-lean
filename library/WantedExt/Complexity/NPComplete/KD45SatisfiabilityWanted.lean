@@ -63,11 +63,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **KD45 SATISFIABILITY (single-agent belief) belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted kd45Satisfiability_mem_NP :
-    kd45SatisfiabilityDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to KD45 SATISFIABILITY (single-agent belief).** The reduction is polynomial-time
 and preserves the decision on every bit string.
 
