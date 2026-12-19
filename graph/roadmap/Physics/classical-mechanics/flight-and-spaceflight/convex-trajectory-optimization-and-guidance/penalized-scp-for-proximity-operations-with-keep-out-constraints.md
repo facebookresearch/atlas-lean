@@ -10,7 +10,7 @@ $$
 J_\mu(z) = J_0(z) + \mu\bigl(\|h(z)\|_1 + \|\max(0, s(z))\|_1\bigr).
 $$
 
-At iteration $k$ around reference $z^{(k)}$ with trust-region radius $\Delta_k > 0$, each convex subproblem minimizes
+At iteration $k$ around a reference $z^{(k)}\in\mathcal C$ with trust-region radius $\Delta_k > 0$, each convex subproblem minimizes
 
 $$
 \hat J_\mu(z, \nu, \xi; z^{(k)}) = J_0(z) + \mu\bigl(\|\nu\|_1 + \mathbf{1}^\top \xi\bigr)
@@ -27,11 +27,9 @@ Part 2 needs the lower bound $\Delta_{\min}$. Without $h$ and $s$, take $J_0(z) 
 
 ## Expansion
 
-Breaking this frontier result into modular ready pages requires:
+## Expansion
 
-1. **Exactness of the $\ell_1$ mixed equality–inequality penalty under MFCQ.** Prove that for $\mu$ exceeding the dual multiplier norm bound at a feasible KKT point satisfying MFCQ, any feasible Clarke stationary point of $J_\mu$ satisfies the mixed-constraint KKT conditions of the original nonlinear program (extending the dynamics-only SCP penalty lemma to nonconvex inequalities $s(z) \le 0$).
-2. **Quadratic linearization error and sufficient Cauchy decrease.** Bound $|J_\mu(z) - \hat J_\mu(z; z^{(k)})| = O(\|z - z^{(k)}\|^2)$ uniformly on compact $\mathcal{C}$ for both $h$ and $\max(0, s)$ to prove finite termination of inner trust-region shrinkage at every non-stationary iterate.
-3. **Subsequential convergence and augmented-Lagrangian (SCvx*) feasibility guarantee.** Prove that telescoping merit decrease yields Clarke stationarity of accumulation points, and analyze outer penalty/multiplier updates (Oguri 2023) that force virtual-control and inequality-slack residuals $(\nu, \xi) \to 0$ when a regular feasible trajectory exists.
+The SCvx* predicted-decrease lemma uses the reference point with feasible slacks as a comparison point, and the multiplier update evaluates the original nonlinear constraints at the accepted trial point. For the fixed $\ell_1$ merit, the remaining steps are mixed-constraint KKT recovery and the converse multiplier-bound exactness direction, a uniform quadratic model-error bound with sufficient decrease, and stationarity of accumulation points. For the augmented-Lagrangian variant, the update rule must be coupled with a convergence argument that gives vanishing nonlinear residuals under explicit hypotheses.
 
 ## Depends on
 
@@ -40,11 +38,13 @@ Breaking this frontier result into modular ready pages requires:
 - [Second-order cone program transcription of convexified spacecraft guidance](socp-transcription-of-convexified-spacecraft-guidance.md)
 - [Conservative separating-hyperplane inner approximation of keep-out zones](convex-inner-approximation-and-separating-hyperplane-linearization.md)
 - [Homogeneous quaternion quadratic form for attitude keep-out cones](quaternion-quadratic-form-for-attitude-keep-out-cones.md)
+- [Multiplier update from nonlinear residuals in SCvx*](scvx-star-multiplier-update.md)
 
 ## Proof depends on
 
 - [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
 - [Sequential convex programming for nonconvex trajectory optimization](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/direct-collocation-and-convex-trajectory-optimization/sequential-convex-programming-for-nonconvex-trajectory-optimization.md)
+- [Nonnegative predicted decrease in the SCvx* subproblem](scvx-star-nonnegative-predicted-decrease.md)
 
 ## Sources
 
