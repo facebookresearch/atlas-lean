@@ -12,7 +12,7 @@ The continuous cohomology is therefore computed by $N\xrightarrow{\gamma-1}N$ in
 
 ## Depends on
 
-- [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers.md)
+- [The ring of p-adic integers](../../../../../NumberTheory/p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
 - [Continuous cohomology](continuous-cohomology.md)
 - [Cohomology of a profinite group with discrete coefficients](../discrete-coefficients/cohomology-with-discrete-coefficients.md)
 

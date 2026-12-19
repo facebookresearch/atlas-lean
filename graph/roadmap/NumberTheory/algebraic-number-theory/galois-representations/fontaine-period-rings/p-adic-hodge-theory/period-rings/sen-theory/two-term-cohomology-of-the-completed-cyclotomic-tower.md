@@ -16,16 +16,16 @@ $$
 
 ## Depends on
 
-- [The ring of p-adic integers](../../../../../p-adic-numbers/p-adic-integers.md)
-- [Continuous cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md)
-- [Cyclotomic character and Tate twists](../../../cyclotomic-character-and-tate-twists.md), for the character before restriction
+- [The ring of p-adic integers](../../../../../../p-adic-numbers/p-adic-integers-perfections-and-tilts/p-adic-integers.md)
+- [Continuous cohomology](../../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cohomology.md)
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character-and-tate-twists.md), for the character before restriction
 
 ## Proof depends on
 
-- [Change of the group for continuous cochain cohomology](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/change-of-group-for-continuous-cochain-cohomology.md), for inflation of continuous cochains from $G/\Delta$ with values in $V^\Delta$
+- [Change of the group for continuous cochain cohomology](../../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/change-of-group/change-of-group-for-continuous-cochain-cohomology.md), for inflation of continuous cochains from $G/\Delta$ with values in $V^\Delta$
 - A continuous comparison inverse to inflation up to homotopy, by averaging over the finite fibres in the homogeneous complex.
 - A stable open bounded lattice in the Banach space $V^\Delta$ and its completeness for the filtration by powers of $p$.
-- [Continuous cochains on Z_p with inverse limit coefficients](../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cochains-on-z-p-with-inverse-limit-coefficients.md), for the integral computation once a stable lattice is chosen
+- [Continuous cochains on Z_p with inverse limit coefficients](../../../../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/continuous-cochains-on-z-p-with-inverse-limit-coefficients.md), for the integral computation once a stable lattice is chosen
 - Comparison with continuous cochains after inverting $p$, including boundedness of the image of each cochain and exactness of localization.
 
 ## Expansion
