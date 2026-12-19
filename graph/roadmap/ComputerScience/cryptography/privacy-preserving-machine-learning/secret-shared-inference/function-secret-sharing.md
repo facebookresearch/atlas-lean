@@ -19,8 +19,8 @@ None.
 
 ## Expansion
 
-A definition. Its first construction result is the [PRG-based two-party DPF](tree-based-distributed-point-function.md).
+For a construction, see [Key generation for the two-party tree DPF](tree-dpf-key-generation.md), [Single-input evaluation for the two-party tree DPF](tree-dpf-evaluation.md) and [Reconstruction and single-key secrecy for the two-party tree DPF](tree-dpf-reconstruction-and-secrecy.md).
 
 ## Sources
 
-- Elette Boyle, Niv Gilboa, Yuval Ishai, "Function Secret Sharing: Improvements and Extensions", ACM CCS 2016, DOI 10.1145/2976749.2978429; numbers from the full version (May 7, 2020), read in the [author-hosted copy](https://tzin.bgu.ac.il/~gilboan/publications/FSS-CCS-full.pdf): pp. 5–6, Definitions 2.1, 2.2 and 2.3.
+- Elette Boyle, Niv Gilboa and Yuval Ishai, *Function Secret Sharing: Improvements and Extensions*, [authors' full version, 7 May 2020](https://tzin.bgu.ac.il/~gilboan/publications/FSS-CCS-full.pdf) (version read), §2, pp. 4–6, Definitions 2.1–2.3 (families, security and point functions), §3.2.2, Theorem 3.3 and Figure 1, pp. 9–10 (construction). ACM CCS 2016, DOI 10.1145/2976749.2978429 (not read; unverified).
