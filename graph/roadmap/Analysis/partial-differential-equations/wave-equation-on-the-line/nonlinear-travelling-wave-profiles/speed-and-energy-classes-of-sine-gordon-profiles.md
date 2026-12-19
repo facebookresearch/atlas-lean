@@ -18,7 +18,18 @@ For $v^2\ne c^2$, put $a=\sqrt{|v^2-c^2|}$ and write $F(\xi)=\delta+\theta(\xi/a
 
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): the profile equation and the rescaling.
 - [Period integral for the nonlinear pendulum](../../../ordinary-differential-equations/mechanical-and-engineering-models/holonomically-constrained-mechanical-systems/period-integral-for-the-nonlinear-pendulum.md): the pendulum oscillations with energy strictly between $0$ and $2$.
-- [Picard–Lindelöf theorem with an explicit existence interval](../../../ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): uniqueness of pendulum trajectories with given position and velocity.
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md): uniqueness of pendulum trajectories with given position and velocity.
+
+## Expansion
+
+A good expansion links:
+
+- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md), for the profile equation $(v^2-c^2)F''+\sin F=0$ and the rescaling $s=\xi/a$;
+- [Picard–Lindelöf theorem with an explicit existence interval](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md), for global uniqueness of pendulum trajectories with given position and velocity;
+- conservation of the pendulum energy $\tfrac12(\theta')^2+1-\cos\theta$ along trajectories (no page yet);
+- [Period integral for the nonlinear pendulum](../../../ordinary-differential-equations/mechanical-and-engineering-models/holonomically-constrained-mechanical-systems/period-integral-for-the-nonlinear-pendulum.md) and the periodicity of every pendulum trajectory with energy strictly between $0$ and $2$ (no page yet);
+- the separatrix trajectories $\theta(s)=2j\pi-\pi+4\arctan(e^{\pm s})$ as the only nonconstant trajectories of energy $2$, up to translation (no page yet);
+- unboundedness of every trajectory with energy above $2$ (no page yet).
 
 ## Sources
 
