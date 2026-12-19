@@ -6,3 +6,4 @@ These pages give the scalar spectral coordinates of the Green kernel, its first 
 - [Transform of a Green row and its quasi-derivative](transform-of-a-green-row-and-its-quasi-derivative.md)
 - [Spectral coordinate of the right Weyl solution](spectral-coordinate-of-the-right-weyl-solution.md)
 - [Imaginary part of the Weyl coefficient in spectral coordinates](weyl-imaginary-part-in-spectral-coordinates.md)
+- [Regular left endpoint traces of a Green row](regular-left-endpoint-traces-of-a-green-row.md)

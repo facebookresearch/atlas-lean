@@ -14,10 +14,12 @@ There is no boundary-angle prefactor in this normalization.
 ## Proof depends on
 
 - [Transform of a Green row and its quasi-derivative](transform-of-a-green-row-and-its-quasi-derivative.md): the regular boundary values of the two row transforms provide complementary traces, so one never divides by zero.
+- [Regular left endpoint traces of a Green row](regular-left-endpoint-traces-of-a-green-row.md): the two row families converge in the physical space, so unitarity carries their endpoint limits to the spectral space.
 
 ## Expansion
 
-Attach the regular left endpoint trace limits of the row identities (9.58) used in Corollary 9.16, p. 236; evaluate the value trace when $\sin\alpha\ne0$ and the quasi-derivative trace when $\cos\alpha\ne0$.
+
+The physical-space endpoint limits are supplied by the linked trace lemma. The remaining prerequisite is a ready proof of both interior transform identities (9.58). Apply unitarity to pass to the endpoint in spectral $L^2$; identify the limit using the pointwise initial values in (9.45). Cancel the value-trace factor when $\sin\alpha\ne0$, and use the quasi-derivative trace when $\sin\alpha=0$, so the factor being canceled is never zero.
 
 ## Sources
 
