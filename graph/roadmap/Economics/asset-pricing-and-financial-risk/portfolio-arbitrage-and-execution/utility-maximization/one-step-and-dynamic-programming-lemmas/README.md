@@ -14,6 +14,7 @@ One-step strategies can be projected onto the conditional support of the price i
 - [Convergent random subsequences](convergent-random-subsequences.md)
 - [Continuously differentiable versions of conditional expectations](continuously-differentiable-versions-of-conditional-expectations.md)
 - [The growth bounds as asymptotic elasticity conditions](growth-bounds-as-asymptotic-elasticity-conditions.md)
+- [Measurability of a random field in the continuously differentiable norm](measurability-of-a-random-field-in-the-continuously-differentiable-norm.md)
 
 ## Sources
 
