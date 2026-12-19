@@ -19,11 +19,14 @@ import Mathlib.Tactic.GCongr
 namespace MetaMathlibExt
 
 /-- **Last-digit divisibility reduction, size bound, and two explicit recursions.**
-Remove the last decimal digit and add back that digit times an inverse of ten modulo $m$.
-Divisibility by $m$ is unchanged. If $|b|<m$ and $n\ge10m$, the absolute size strictly
-decreases. With $b=-2$ and $m=7$ the steps are $11382\to1134\to105\to0$; with $b=4$ and
-$m=13$, $351\to39$, then $39$ is fixed, and $28\to34\to19\to37\to31\to7$, so small inputs need
-not decrease.
+For integers $b$ and $n$, write $n=10q+r$ with $0\le r\le9$ and define the step
+$T_b(n)=q+br$, an integer that may be negative. First, for integers $m>0$, $n\ge0$ and $b$
+with $10b\equiv1\pmod m$, $m$ divides $n$ if and only if $m$ divides $T_b(n)$; the conditions
+$m>0$ and $n\ge0$ only fix the decimal reading of $n$. Second, for integers $m>0$, $b$ with
+$|b|<m$, and $n\ge10m$, we have $|T_b(n)|<n$; this bound needs no congruence on $b$. Third, with
+$b=-2$ (for $m=7$) the steps are $11382\to1134\to105\to0$; with $b=4$ (for $m=13$),
+$351\to39$, then $T_4(39)=39$, and $28\to34\to19\to37\to31\to7$, so small inputs need not
+decrease.
 
 Source: K. Conrad, [*A “universal” divisibility test*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/universaldivtest.pdf),
 Theorem 1, pp. 1, 3, Examples 2–3, pp. 1–2, and Remark 5, p. 4.
