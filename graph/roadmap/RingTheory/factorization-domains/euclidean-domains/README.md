@@ -29,8 +29,7 @@ into irreducibles are unique up to order and unit factors.
 
 ## Monic generators and reduction of coefficients
 
-- [A monic generator for a nonzero polynomial ideal over a field](monic-generator-over-a-field.md)
-- [One monic polynomial beyond an ideal of constants](monic-generator-modulo-the-constants.md)
+- [Monic generators of polynomial ideals](monic-generators-of-polynomial-ideals/README.md)
 
 ## A nonprincipal ideal
 

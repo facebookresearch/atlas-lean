@@ -9,7 +9,6 @@ In other words, one polynomial with leading coefficient $1$ suffices **in additi
 ## Related results
 
 - [A monic generator for a nonzero polynomial ideal over a field](monic-generator-over-a-field.md), applied over the residue field $R/\mathfrak m$.
-- [A monic lift with the same natural degree](https://github.com/facebookresearch/atlas-lean/blob/8b4c46a72a457d532c7a17181a2b45a8b9f0c567/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/monic-lift.md), for lifting a monic polynomial through the reduction of coefficients.
 
 ## Sources
 

@@ -8,7 +8,7 @@ Thus every member of $I$ is a multiple of $f$ in $k[X]$. Only the zero ideal is 
 
 ## Related results
 
-- [Euclidean division makes all ideals principal](euclidean-implies-principal.md)
+- [Euclidean division makes all ideals principal](../euclidean-implies-principal.md)
 
 ## Sources
 
