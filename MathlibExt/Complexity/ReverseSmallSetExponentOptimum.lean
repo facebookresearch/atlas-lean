@@ -17,7 +17,7 @@ namespace MathlibExt.Complexity
 open Set Filter
 open scoped Topology
 
-/-- **The reverse small-set exponent has an exact minimum, with boundary-only endpoint cases.**
+/-- **The reverse small-set exponent has an exact infimum, with boundary-only endpoint cases.**
 For nonnegative thresholds $a,b$ and $0<\rho<1$, vary $r$ over $(\rho^2,1)$ and set
 $s=\rho^2/r$. The infimum of $a^2/(1-r)+b^2/(1-s)$ is
 $(a^2+2\rho ab+b^2)/(1-\rho^2)$. When $a,b>0$ the unique minimizing $r$ is
