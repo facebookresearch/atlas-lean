@@ -1,22 +1,11 @@
 # Irreducible elements of the polynomial ring over a unique factorization domain
 
-Let $A$ be a unique factorization domain with field of fractions $F$. An element of $A[X]$ is irreducible in $A[X]$ if and only if it is one of the following:
+Let $A$ be a unique factorization domain with [field](../../../Algebra/rings-and-fields/field.md) of fractions $F$. An element of $A[X]$ is irreducible in $A[X]$ if and only if it is one of the following:
 
 1. a constant polynomial $c$, where $c$ is an irreducible element of $A$;
-2. a nonconstant primitive polynomial $f \in A[X]$ that is irreducible in $F[X]$.
+2. a nonconstant [primitive](primitive-polynomial.md) polynomial $f \in A[X]$ that is irreducible in $F[X]$.
 
-Here an element of an integral domain is irreducible if it is neither zero nor a unit and in every factorization of it as a product of two elements one of the factors is a unit.
-
-## Depends on
-
-- [Primitive polynomial](primitive-polynomial.md)
-- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
-- [Field](../../../Algebra/rings-and-fields/field.md)
-
-## Proof depends on
-
-- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](gauss-lemma-factorization.md)
-- [The content of a product is the product of the contents](content-is-multiplicative.md)
+Here an element of an integral domain is irreducible if it is neither zero nor a [unit](../../../GroupTheory/semigroups-and-monoids/ring-unit.md) and in every factorization of it as a product of two elements one of the factors is a unit.
 
 ## Remarks
 
