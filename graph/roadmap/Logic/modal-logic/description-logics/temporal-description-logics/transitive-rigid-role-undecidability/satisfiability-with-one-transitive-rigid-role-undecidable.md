@@ -13,7 +13,7 @@ Fix either $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ or its stric
 ## Proof depends on
 
 - [Satisfiability for products of transitive frame classes of unbounded depth is undecidable](product-satisfiability-unbounded-cluster-depth.md)
-- [Translation of bimodal formulas into branching-time ALC concepts](bimodal-to-ctl-alc-translation.md)
+- [Translation of bimodal formulas into branching-time ALC concepts](bimodal-to-ctl-alc-translation.md): instantiated with an effective atom injection (matching atoms with the same index under fixed computable numberings of $\mathrm{PROP}$ and the concept names) so that $\varphi \mapsto C_\varphi$ and $\varphi \mapsto C_\varphi^{<}$ are computable many-one reductions.
 - [$\mathsf{EF}$ means reachability](../../../../temporal-logic/computation-tree-logic/exists-finally-iff-reachable.md)
 - [$\mathrm{AG}$ holds iff every reachable state satisfies the formula](../../../../temporal-logic/computation-tree-logic/forall-globally-iff-reachable.md)
 - [Finite runs extend to infinite runs in serial systems](../../../../temporal-logic/computation-tree-logic/exists-omega-run-extending-of-serial.md)
