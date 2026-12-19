@@ -6,6 +6,7 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Coefficient actions by Lie-module endomorphisms](coefficient-actions-by-lie-module-endomorphisms/README.md)
 - [Covariant representations and Haar crossed products](covariant-representations-and-haar-crossed-produ/README.md)
 - [Groups with one irreducible representation in each dimension](groups-with-one-irreducible-representation-in-ea/README.md)
+- [Highest-weight theory for complex semisimple Lie algebras](highest-weight-theory/README.md)
 - [Representations of compact groups](representations-of-compact-groups/README.md)
 - [Minuscule weights and representations](minuscule-weights/README.md)
 - [Representations of the Lie algebra sl₂](representations-of-the-lie-algebra-sl/README.md)
