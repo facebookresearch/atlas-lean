@@ -2,7 +2,7 @@
 
 A direct sum acts separately on each coordinate: $(T\oplus S)(x,y)=(Tx,Sy)$. The two-block bounded-operator articles use the maximum norm. For countable orthogonal sums the ambient norm is the Hilbert sum norm, and the operator domain requires square-summable block images. For bounded operators $T$ and $S$ on those spaces, $T\oplus S$ has a bounded inverse exactly when both blocks do. Applying this to $zI-(T\oplus S)$ gives the union of the two block spectra.
 
-On a countable orthogonal sum, the inverses of the blocks must fit together to give a bounded operator. Let $T_n$ be a bounded linear operator on a nonzero complex Hilbert space $H_n$ for each $n$, with $\sup_n\|T_n\|<\infty$. A number $z\in\mathbb C$ lies in the resolvent set of $\bigoplus_n T_n$ exactly when every $zI-T_n$ has a bounded inverse and the norms of those inverses have a common finite bound. If the blocks are self-adjoint, the norm of each inverse, where it exists, is the reciprocal of the distance from $z$ to that block’s spectrum. The spectrum of the sum is then the **closure** of the union of the block spectra.
+On a countable orthogonal sum, the inverses of the blocks must fit together to give a bounded operator. Let $T_n$ be a bounded linear operator on a nonzero complex Hilbert space $H_n$ for each $n$, with $\sup_n\|T_n\|<\infty$. A number $z\in\mathbb C$ lies in the resolvent set of $\bigoplus_n T_n$ exactly when every $zI-T_n$ has a bounded inverse and the norms of those inverses have a common finite bound. If the blocks are self-adjoint, the norm of each inverse, where it exists, is the reciprocal of the distance from $z$ to that block’s spectrum. The spectrum of the sum is then the **closure** of the union of the block spectra. The article on the countable sum of self-adjoint blocks that need not be bounded uses the Hilbert norm and the square-summable graph domain.
 
 For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for $n\geq 1$. Every block is invertible, but its inverse has norm $n$. Thus zero belongs to the spectrum of the [resulting diagonal operator](../../integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md), though it belongs to none of the block spectra.
 
@@ -17,6 +17,7 @@ For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for 
 - [Invertibility of a direct sum operator](is-unit-prod-map-iff.md)
 - [Spectrum of a direct sum operator is the union of spectra](spectrum-prod-map.md)
 - [Resolvent set of a direct sum operator](resolvent-set-prod-map.md)
+- [Resolvent of an orthogonal sum on its block graph domain](resolvent-of-an-orthogonal-sum-on-its-block-graph-domain.md)
 - [Compactness of a direct sum operator](is-compact-operator-prod-map-iff.md)
 - [Fredholmness of a direct sum operator](is-fredholm-prod-map-iff.md)
 - [Fredholm index of a direct sum is additive](index-prod-map.md)
