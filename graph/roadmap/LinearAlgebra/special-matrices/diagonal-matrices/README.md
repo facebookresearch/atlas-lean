@@ -12,5 +12,5 @@ Diagonal matrices retain one parameter per index rather than one per pair. The d
 
 ## In Mathlib
 
-- [`Matrix.diagonal_toLin'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Diagonal.lean#L45 "Matrix.diagonal_toLin'"): the linear operator associated with a diagonal matrix.
-- [`Matrix.IsDiag`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/IsDiag.lean#L40 "Matrix.IsDiag"): testing the off-diagonal entries for zero.
+- [`Matrix.diagonal_toLin'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Diagonal.lean#L45 "Matrix.diagonal_toLin'"): for a finite index type $I$ with decidable equality and a commutative semiring $R$, the linear map on $R^I$ given by the diagonal matrix of $w:I\to R$ multiplies coordinate $i$ by $w(i)$.
+- [`Matrix.IsDiag`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/IsDiag.lean#L40 "Matrix.IsDiag"): the property that every off-diagonal entry is zero.
