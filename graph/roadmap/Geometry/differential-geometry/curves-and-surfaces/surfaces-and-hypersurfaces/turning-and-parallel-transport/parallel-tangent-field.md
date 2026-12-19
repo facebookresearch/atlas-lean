@@ -1,10 +1,14 @@
 # Parallel tangent field along a surface path
 
-Let $\gamma:[a,b]\to S$ be a continuous path made of finitely many smooth arcs on a smooth embedded surface in Euclidean three-space. A tangent field along the path assigns a vector $E(t)\in T_{\gamma(t)}S$ to each parameter. A continuous field, smooth on each arc up to its ends, is **parallel** if at every interior point of every arc its ordinary derivative $E'(t)$ is perpendicular to $T_{\gamma(t)}S$. Thus the tangential projection of $E'$ vanishes. At an internal joint the field has one common value; no derivative across the joint is required. On a path with $\gamma(a)=\gamma(b)$ the two endpoint values are in the same plane, but they are not required to agree.
+Let $S \subseteq \mathbb{R}^3$ be a smooth embedded surface, expressed by the existence of a smooth regular local chart through every point of $S$. Let $a,b \in \mathbb{R}$ and let $t_0,\ldots,t_n$ be a finite subdivision with $t_0=a$, $t_n=b$, and $t_i<t_j$ whenever $i<j$.
 
-## Depends on
+Let $\gamma:[a,b]\to S$ be a continuous path made of these finitely many smooth arcs, smooth on each closed interval $[t_i,t_{i+1}]$. Smoothness on a closed arc is understood within that interval, including its endpoints.
 
-- [Tangent plane of a smooth embedded surface](../tangent-plane-of-an-embedded-surface.md)
+A tangent field along the path assigns a vector $E(t)\in T_{\gamma(t)}S$ to each parameter $t\in[a,b]$. The parallel tangent field predicate holds exactly when the field is tangent at every parameter, continuous on the entire interval, smooth on each closed arc up to its ends, and satisfies $\langle E'(t),w\rangle=0$ for every interior point $t$ of every arc and every vector $w\in T_{\gamma(t)}S$.
+
+## Remarks
+
+The source's claims beyond the statement above. The source defines tangent fields and parallel tangent fields along a smooth curve, a parallel field being one with $v'(t)\perp T_{\gamma(t)}\Sigma$ for every $t$ (Section 16A, p. 134), and uses parallel fields along piecewise smooth curves in Proposition-Definition 16.2 (p. 134).
 
 ## Sources
 
