@@ -22,7 +22,7 @@ $$
 
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): use compactness of the boundary circle of a small disc in the last coordinate.
 - [Generalized tube lemma for a product of two compact sets](../../../../Topology/compactness/generalized-tube-lemma.md): keep the strict boundary comparison uniform for $z'$ near $p'$.
-- [Rouché's theorem on a disc](../../cauchy-theory/rouch-s-theorem/rouche-closed-ball.md): compare a nearby slice of $f$ with the slice through $p$ to retain a zero in the disc.
+- [Rouché's theorem on a disc](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md): compare a nearby slice of $f$ with the slice through $p$ to retain a zero in the disc.
 
 ## Sources
 
