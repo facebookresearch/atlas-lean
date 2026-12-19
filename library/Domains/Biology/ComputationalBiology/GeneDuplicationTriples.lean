@@ -131,7 +131,8 @@ private theorem children_pair {V : Type*} [Fintype V] (T : RootedBinTree V)
   · exact False.elim (hu (Finset.card_eq_zero.mp h))
   · exact h
 
-private theorem descend_child {V : Type*} [Fintype V] (T : RootedBinTree V)
+/-- A strict descendant of `u` lies below a child of `u`. -/
+theorem descend_child {V : Type*} [Fintype V] (T : RootedBinTree V)
     {x u : V} (h : T.Le x u) (hne : x ≠ u) :
     ∃ c ∈ T.children u, T.Le x c := by
   classical
@@ -146,7 +147,8 @@ private theorem descend_child {V : Type*} [Fintype V] (T : RootedBinTree V)
       refine ⟨c, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, k, hc⟩
       simpa only [hc, Option.bind_some] using hk
 
-private theorem leaf_descendant {V : Type*} [Fintype V] (T : RootedBinTree V)
+/-- The only descendant-or-self of a leaf is the leaf itself. -/
+theorem leaf_descendant {V : Type*} [Fintype V] (T : RootedBinTree V)
     {x u : V} (hu : T.IsLeaf u) (h : T.Le x u) : x = u := by
   by_contra hne
   obtain ⟨c, hc, _⟩ := descend_child T h hne
@@ -280,7 +282,8 @@ private theorem parent_ancestor {V : Type*} [Fintype V] (T : RootedBinTree V)
     simpa only [RootedBinTree.ancestor, Function.iterate_succ_apply, Option.bind_some,
       (Finset.mem_filter.mp hc).2] using hk
 
-private theorem children_disjoint {V : Type*} [Fintype V] (T : RootedBinTree V)
+/-- Two distinct children of one vertex have no common descendant-or-self. -/
+theorem children_disjoint {V : Type*} [Fintype V] (T : RootedBinTree V)
     {a b u x : V} (ha : a ∈ T.children u) (hb : b ∈ T.children u) (hab : a ≠ b)
     (hxa : T.Le x a) (hxb : T.Le x b) : False := by
   have hd : depth T a = depth T b := (depth_child T ha).trans (depth_child T hb).symm
