@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.PNat.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import PhyslibExt.ClassicalMechanics.WaveEquation.Scalar
+import PhyslibExt.Mechanics.ModalResponse
 import Mathlib.Algebra.Order.ToIntervalMod
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -27,15 +29,34 @@ import Mathlib.Tactic.Ring
 /-!
 # Normal modes of a string with fixed ends
 
+String modes, finite superpositions and reflection of smooth initial data.
+
 ## i. Overview
 
-The spatial eigenvalue problem uses one-sided derivatives at the ends of the string.
+The spatial eigenvalue problem uses one-sided derivatives where the string is fixed.
 Reflection also uses those derivatives, so no smooth ambient extension is assumed.
 
-## ii. Main result
+## ii. Key results
 
-`WantedExt.Physics.fixedEndString_normalModes` classifies product solutions and constructs
-solutions from finite sine sums or by reflection of compatible initial data.
+- `waveEquation_iff_string_interior` relates Physlib's equation to the scalar one for smooth
+  slices away from the boundary.
+- `WantedExt.Physics.fixedEndString_normalModes` classifies product solutions and constructs
+  solutions from finite sine sums or by reflection of compatible initial data.
+
+## iii. Table of contents
+
+- A. Separation of variables
+- B. Reflections and regularity at the joins
+- C. Differentiating the separated and travelling waves
+- D. Normal modes and initial data
+- E. Comparison with Physlib
+
+## iv. References
+
+- [Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
+  (§4.7, pp. 243–246; §§4.8.1–4.8.2, pp. 252–254)][lebl2026diffyqs].
+- `PhyslibExt.Mechanics.ModalResponse` for the oscillating time coordinates.
+- `PhyslibExt.ClassicalMechanics.WaveEquation.Scalar` for the one-dimensional transport.
 -/
 
 namespace WantedExt.Physics
@@ -237,6 +258,7 @@ private lemma reflected_continuous {L σ : ℝ} {F : ℝ → ℝ} (hL : 0 < L)
   rw [e]
   exact continuousAt_const.mul ((localC _ hx).comp hr.continuous.continuousAt)
 
+-- The join condition `hj` matches the reflected derivative with the original one-sided value.
 private lemma reflected_C1 {L σ : ℝ} {F : ℝ → ℝ} (hL : 0 < L)
     (hs : ∀ y, F y = σ * F (-y)) (hp : Function.Periodic F (2 * L))
     (hc : ContDiffOn ℝ 1 F (Icc 0 L))
@@ -269,15 +291,18 @@ private lemma reflected_C1 {L σ : ℝ} {F : ℝ → ℝ} (hL : 0 < L)
   · exact (hc.derivWithin (uniqueDiffOn_Icc hL) (m := 0) (by simp)).continuousOn.congr
       (fun y hy => (hd y).derivWithin (uniqueDiffOn_Icc hL y hy) |>.symm)
 
-private lemma odd_C1 {L : ℝ} (hL : 0 < L) {F : ℝ → ℝ} (ho : Function.Odd F)
-    (hp : Function.Periodic F (2 * L)) (hc : ContDiffOn ℝ 1 F (Icc 0 L)) : ContDiff ℝ 1 F :=
+private lemma contDiff_one_of_odd_periodic {L : ℝ} (hL : 0 < L) {F : ℝ → ℝ}
+    (ho : Function.Odd F) (hp : Function.Periodic F (2 * L))
+    (hc : ContDiffOn ℝ 1 F (Icc 0 L)) : ContDiff ℝ 1 F :=
   reflected_C1 (σ := -1) hL (fun y => by simp [ho y]) hp hc (fun _ _ => by ring)
 
-private lemma odd_C2 {L : ℝ} (hL : 0 < L) {f F : ℝ → ℝ} (ho : Function.Odd F)
-    (hp : Function.Periodic F (2 * L)) (hc : ContDiffOn ℝ 2 f (Icc 0 L))
+private lemma contDiff_two_of_odd_periodic {L : ℝ} (hL : 0 < L) {f F : ℝ → ℝ}
+    (ho : Function.Odd F) (hp : Function.Periodic F (2 * L))
+    (hc : ContDiffOn ℝ 2 f (Icc 0 L))
     (he : EqOn F f (Icc 0 L)) (h0 : iteratedDerivWithin 2 f (Icc 0 L) 0 = 0)
     (h1 : iteratedDerivWithin 2 f (Icc 0 L) L = 0) : ContDiff ℝ 2 F := by
-  have hF := odd_C1 hL ho hp ((hc.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)).congr
+  have hF := contDiff_one_of_odd_periodic hL ho hp
+    ((hc.of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 2)).congr
     (fun _ hx => he hx))
   have hd := hF.differentiable one_ne_zero
   have hV : EqOn (deriv F) (derivWithin f (Icc 0 L)) (Icc 0 L) := by
@@ -303,16 +328,6 @@ private lemma odd_C2 {L : ℝ} (hL : 0 < L) {f F : ℝ → ℝ} (ho : Function.O
 
 /-! ## C. Differentiating the separated and travelling waves -/
 
-private lemma modal_time (a b w t : ℝ) :
-    iteratedDeriv 2 (fun s => a * Real.cos (w * s) + b * Real.sin (w * s)) t =
-      -(w ^ 2) * (a * Real.cos (w * t) + b * Real.sin (w * t)) := by
-  rw [iteratedDeriv_fun_add (by fun_prop) (by fun_prop), iteratedDeriv_const_mul_field,
-    iteratedDeriv_const_mul_field, iteratedDeriv_comp_const_mul Real.contDiff_cos,
-    iteratedDeriv_comp_const_mul Real.contDiff_sin]
-  simp only [iteratedDeriv_succ, iteratedDeriv_zero, Real.deriv_sin, Real.deriv_cos',
-    deriv.fun_neg]
-  ring
-
 private lemma modal_space (p L x : ℝ) :
     iteratedDeriv 2 (fun y => Real.sin (p * y / L)) x =
       -((p / L) ^ 2) * Real.sin (p * x / L) := by
@@ -320,12 +335,6 @@ private lemma modal_space (p L x : ℝ) :
   rw [iteratedDeriv_comp_const_mul Real.contDiff_sin]
   simp only [iteratedDeriv_succ, iteratedDeriv_zero, Real.deriv_sin, Real.deriv_cos]
   ring
-
-private lemma modal_velocity (a b w : ℝ) (hw : 0 < w) :
-    HasDerivAt (fun s => a * Real.cos (w * s) + b / w * Real.sin (w * s)) b 0 := by
-  have d := (hasDerivAt_id' (0 : ℝ)).const_mul w
-  apply ((d.cos.const_mul a).add (d.sin.const_mul (b / w))).congr_deriv
-  simp [hw.ne']
 
 private lemma travelling_wave {A B : ℝ → ℝ} (hA : ContDiff ℝ 2 A) (hB : ContDiff ℝ 2 B)
     (c x t : ℝ) : iteratedDeriv 2 (fun s => A (x - c * s) + B (x + c * s)) t =
@@ -342,6 +351,10 @@ private lemma travelling_wave {A B : ℝ → ℝ} (hA : ContDiff ℝ 2 A) (hB : 
       (by exact (hB.comp (by fun_prop)).contDiffAt),
     iteratedDeriv_comp_sub_const, iteratedDeriv_comp_add_const]
   ring
+
+/-! ## D. Normal modes and initial data -/
+
+open PhyslibExt.Mechanics.ModalResponse
 
 /-- **Normal modes of a string with fixed ends.** Let $c,L>0$ be the wave speed and length,
 $e_n(x)=\sin(n\pi x/L)$, and $\omega_n=n\pi c/L$ for positive integers $n$.
@@ -442,6 +455,20 @@ public theorem fixedEndString_normalModes (c L : ℝ) (hc : 0 < c) (hL : 0 < L) 
     let n (i : Fin (N : ℕ)) := i.val.succPNat
     let v (i : Fin (N : ℕ)) (t : ℝ) := a i * Real.cos (frequency (n i) * t) +
       b i / frequency (n i) * Real.sin (frequency (n i) * t)
+    have modal (i : Fin (N : ℕ)) :
+        (∀ t, iteratedDeriv 2 (v i) t = -(frequency (n i) ^ 2) * v i t) ∧
+        v i 0 = a i ∧ HasDerivAt (v i) (b i) 0 := by
+      have hw := freq_pos (n i)
+      have hv : modalCoordinate (frequency (n i) ^ 2) (a i) (b i) = v i := by
+        funext t
+        rw [modalCoordinate_of_pos (pow_pos hw 2), Real.sqrt_sq hw.le]
+      have h := modalCoordinate_solves (sq_nonneg (frequency (n i))) (a i) (b i)
+      rw [hv] at h
+      refine ⟨fun t => ?_, h.2.2.1, ?_⟩
+      · rw [iteratedDeriv_succ, iteratedDeriv_one]
+        linarith [h.2.1 t]
+      · rw [← h.2.2.2]
+        exact (h.1.differentiable (by norm_num) 0).hasDerivAt
     have smooth : ContDiff ℝ ∞ (fun p : ℝ × ℝ => u p.1 p.2) := by
       apply ContDiff.sum
       intro i _
@@ -463,8 +490,7 @@ public theorem fixedEndString_normalModes (c L : ℝ) (hc : 0 < c) (hL : 0 < L) 
       apply Finset.sum_congr rfl
       intro i _
       rw [iteratedDeriv_mul_const_field, iteratedDeriv_const_mul_field]
-      unfold v e
-      rw [modal_time, modal_space]
+      rw [(modal i).1, modal_space]
       unfold frequency
       ring
     · intro t
@@ -477,16 +503,18 @@ public theorem fixedEndString_normalModes (c L : ℝ) (hc : 0 < c) (hL : 0 < L) 
       · simp [u, endL]
     · intro x hx
       constructor
-      · rw [hf hx]; simp [u]
+      · rw [hf hx]
+        change (∑ i, v i 0 * e (n i) x) = _
+        exact Finset.sum_congr rfl fun i _ => congrArg (· * e (n i) x) (modal i).2.1
       · rw [hg hx]
         exact (HasDerivAt.fun_sum (u := Finset.univ) (A := fun i s => v i s * e (n i) x)
           (A' := fun i => b i * e (n i) x) (x := 0) (fun i _ =>
-            (modal_velocity (a i) (b i) _ (freq_pos (n i))).mul_const _)).deriv
+            (modal i).2.2.mul_const _)).deriv
   · intro f g hf hg hf0 hfL hf''0 hf''L hg0 hgL
     refine ⟨odd_extension hL hf0 hfL, odd_extension hL hg0 hgL, ?_⟩
     rintro F G ⟨ef, of', pf⟩ ⟨eg, og, pg⟩ u J A B
-    have hF := odd_C2 hL of' pf hf ef hf''0 hf''L
-    have hG := odd_C1 hL og pg (hg.congr (fun _ hx => eg hx))
+    have hF := contDiff_two_of_odd_periodic hL of' pf hf ef hf''0 hf''L
+    have hG := contDiff_one_of_odd_periodic hL og pg (hg.congr (fun _ hx => eg hx))
     have dJ (y : ℝ) : HasDerivAt J (G y) y :=
       intervalIntegral.integral_hasDerivAt_right (hG.continuous.intervalIntegrable 0 y)
         hG.continuous.stronglyMeasurable.stronglyMeasurableAtFilter hG.continuous.continuousAt
@@ -555,3 +583,42 @@ public theorem fixedEndString_normalModes (c L : ℝ) (hc : 0 < c) (hL : 0 < L) 
         ring
 
 end WantedExt.Physics
+
+/-! ## E. Comparison with Physlib -/
+
+namespace PhyslibExt.ClassicalMechanics.WaveEquation.Scalar
+
+open Set
+
+/-- At a point strictly inside the string, Physlib's wave equation for the transported field
+is equivalent to the scalar equation with its spatial derivative taken within `[0,L]`. Here
+`u` takes position first; the spatial slice at the given time and the time slice at the given
+position are both `C²` on the real line. No boundary values are required. -/
+public lemma waveEquation_iff_string_interior {u : ℝ → ℝ → ℝ} {L c : ℝ} (t : Time) (x : Space 1)
+    (hx : x 0 ∈ Ioo 0 L) (hs : ContDiff ℝ 2 (fun y => u y t.val))
+    (ht : ContDiff ℝ 2 (u (x 0))) :
+    ClassicalMechanics.WaveEquation (scalarWaveField (fun s y => u y s)) t x c ↔
+      iteratedDeriv 2 (u (x 0)) t.val =
+        c ^ 2 * iteratedDerivWithin 2 (fun y => u y t.val) (Icc 0 L) (x 0) := by
+  have hspace := laplacianVec_scalarWaveField (φ := fun s y => u y s)
+    (φx := fun s => deriv (fun y => u y s)) (φxx := fun s => deriv (deriv (fun y => u y s))) t x
+    (fun y => (hs.differentiable (by norm_num) y).hasDerivAt)
+    (hs.differentiable_deriv_two (x 0)).hasDerivAt
+  have htime := deriv_deriv_scalarWaveField (φ := fun s y => u y s)
+    (φt := fun s y => deriv (u y) s) (φtt := fun s y => deriv (deriv (u y)) s) t x
+    (fun s => (ht.differentiable (by norm_num) s).hasDerivAt)
+    (ht.differentiable_deriv_two t.val).hasDerivAt
+  rw [ClassicalMechanics.WaveEquation, hspace, htime,
+    iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Icc (hx.1.trans hx.2)) hs.contDiffAt
+      (Ioo_subset_Icc_self hx)]
+  simp only [iteratedDeriv_succ, iteratedDeriv_zero]
+  constructor
+  · intro h
+    have e := congrArg (fun v : EuclideanSpace ℝ (Fin 1) => v 0) h
+    simp at e
+    linarith
+  · intro h
+    ext i
+    simp [h]
+
+end PhyslibExt.ClassicalMechanics.WaveEquation.Scalar
