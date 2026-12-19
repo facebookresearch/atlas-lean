@@ -12,7 +12,6 @@ public import Domains.Biology.PopulationGenetics.Diffusion.Sojourn
 public import MathlibExt.Analysis.ODE.GreenKernel
 public import MathlibExt.Analysis.SpecialFunctions.Dilog
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # How old is the most recent ancestor of two copies of an allele?
@@ -586,43 +585,6 @@ theorem hasDerivAt_pattersonDilog {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
   refine h.congr_deriv ?_
   have e : (1 : ℝ) - (1 - x) = x := by ring
   rw [e, mul_neg, mul_one, neg_div, neg_neg]
-
-/-- `log y / (1 - y) → -1` as `y → 1⁻` (the slope of `log` at `1`). -/
-private theorem tendsto_log_div_one_sub_nhdsLT_one :
-    Tendsto (fun y => log y / (1 - y)) (𝓝[<] (1 : ℝ)) (𝓝 (-1)) := by
-  have h := (Real.hasDerivAt_log (one_ne_zero)).tendsto_slope
-  have h2 : Tendsto (slope log 1) (𝓝[<] (1 : ℝ)) (𝓝 1) := by
-    have hh := h.mono_left (nhdsWithin_mono (1 : ℝ) (s := Set.Iio (1 : ℝ))
-      (fun z hz => ne_of_lt hz))
-    simpa using hh
-  have h3 : Tendsto (fun y => -(slope log 1 y)) (𝓝[<] (1 : ℝ)) (𝓝 (-1)) := h2.neg
-  refine h3.congr (fun y => ?_)
-  by_cases hy1 : y = 1
-  · subst hy1
-    simp [slope]
-  · rw [slope_def_field, log_one, sub_zero, ← div_neg, neg_sub]
-
-/-- `(1 - x) log (1 - x) → 0` as `x → 1⁻` (continuity of `negMulLog` at `0`). -/
-private theorem tendsto_one_sub_mul_log_one_sub_nhdsLT_one :
-    Tendsto (fun x => (1 - x) * log (1 - x)) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-  have hsub : Tendsto (fun x : ℝ => 1 - x) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-    have h : Tendsto (fun x : ℝ => (1 : ℝ) - x) (𝓝 (1 : ℝ)) (𝓝 ((1 : ℝ) - 1)) :=
-      (continuous_const.sub continuous_id).tendsto (1 : ℝ)
-    have h' : Tendsto (fun x : ℝ => (1 : ℝ) - x) (𝓝[<] (1 : ℝ))
-        (𝓝 ((1 : ℝ) - 1)) :=
-      h.mono_left nhdsWithin_le_nhds
-    simpa using h'
-  have h0 : negMulLog (0 : ℝ) = 0 := by simp [negMulLog]
-  have h2 : Tendsto (fun x => negMulLog (1 - x)) (𝓝[<] (1 : ℝ)) (𝓝 (0 : ℝ)) := by
-    have h3 : Tendsto (fun x => negMulLog (1 - x)) (𝓝[<] (1 : ℝ))
-        (𝓝 (negMulLog 0)) :=
-      (continuous_negMulLog.tendsto 0).comp hsub
-    rwa [h0] at h3
-  have h1 : Tendsto (fun x => -negMulLog (1 - x)) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-    simpa using h2.neg
-  refine h1.congr (fun x => ?_)
-  simp only [negMulLog]
-  ring
 
 /-- Patterson's `dilog` tends to `0` at `1` from below, by continuity of
 `Real.li2PowerSeries` at `0`. -/
