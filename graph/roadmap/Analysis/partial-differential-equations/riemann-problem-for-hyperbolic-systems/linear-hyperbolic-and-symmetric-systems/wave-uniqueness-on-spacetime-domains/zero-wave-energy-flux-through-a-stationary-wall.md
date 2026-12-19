@@ -10,7 +10,11 @@ Write $W$ for this part of the wall:
 
 $$W=\{(t,x):0<t<\tau,\ x\in\partial D,\ \|x-y\|<c(\tau-t)\}.$$
 
-Then the wall contribution to the wave-energy balance is zero:
+The outward wave-energy flux density vanishes pointwise on the stationary wall:
+
+$$-c^2 u_t(t,x)\,\partial_{n_D}u(t,x)=0\qquad\text{for every }(t,x)\in W.$$
+
+Consequently the full wall contributes zero to the energy balance:
 
 $$\int_W -c^2 u_t\,\partial_{n_D}u\,d\sigma=0,$$
 
