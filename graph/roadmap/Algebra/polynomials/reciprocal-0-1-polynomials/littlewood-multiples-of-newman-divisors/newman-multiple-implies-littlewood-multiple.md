@@ -8,6 +8,7 @@ Let $P$ be a Borwein polynomial with $\deg P\le8$. If there exists a Newman poly
 
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), specialized to $\mathbb Z$, gives the coefficient function and the multiplication used in divisibility; the degree of a nonzero polynomial is the largest index with nonzero coefficient.
 - [0,1-polynomial](../is-zero-one-poly.md) specifies the coefficient condition for a Newman multiple; Drungilas, Jankauskas and Šiurys also require its constant term to be $1$ and specify the Borwein and Littlewood coefficient conditions on v1, pp. 1–2.
+- [Littlewood polynomials](../../../../Analysis/complex-analysis/zeros-of-polynomials/flat-littlewood-polynomials/is-littlewood-polynomial.md), specialized to $\mathbb Z$, gives the coefficient condition on the Littlewood multiple $L$.
 
 ## Proof depends on
 
@@ -19,4 +20,4 @@ Formalize the degree-eight implication of Theorem 2 with a separate existential 
 
 ## Sources
 
-- P. Drungilas, J. Jankauskas and J. Šiurys, [*On Littlewood and Newman polynomial multiples of Borwein polynomials*](https://doi.org/10.1090/mcom/3258), *Mathematics of Computation* **87** (2018), no. 311, 1523–1541. Locators refer to [arXiv:1609.07295v1, titled *On Littlewood and Newman multiples of Borwein polynomials*](https://arxiv.org/pdf/1609.07295v1): conventions pp. 1–2; §2.1, Theorem 2 and Table 1, p. 5; computations in §3, pp. 13–17. On p. 5 the authors credit Dubickas and Jankauskas for the earlier case in which the divisor itself is Newman.
+- P. Drungilas, J. Jankauskas and J. Šiurys, [*On Littlewood and Newman polynomial multiples of Borwein polynomials*](https://doi.org/10.1090/mcom/3258), *Mathematics of Computation* **87** (2018), no. 311, 1523–1541. Locators refer to [arXiv:1609.07295v1, titled *On Littlewood and Newman multiples of Borwein polynomials*](https://arxiv.org/pdf/1609.07295v1): conventions pp. 1–2; §2.1, Theorem 2 and Table 1, p. 5; computations in §3, pp. 13–18. On p. 5 the authors credit Dubickas and Jankauskas for the earlier case in which the divisor itself is Newman.
