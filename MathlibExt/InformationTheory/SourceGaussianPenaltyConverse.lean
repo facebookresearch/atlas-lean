@@ -114,12 +114,12 @@ private theorem score_mean (P : ProbabilityMeasure (ℝ × ℝ)) (D v : ℝ≥0)
   field_simp [hD.ne', hv.ne']; ring
 
 /-- **Squared-distortion converse with a Gaussian reference penalty.**
-In a joint law on `(reconstruction, source)`, suppose the source has positive second moment
-`v` and the square error is integrable with mean `e`. For any positive test variance `D`,
-the Gaussian log-density test bounds its mean score by the sum of mutual information in nats
-and the source KL divergence from `N(0,v)`. When `e ≤ D` this gives the Gaussian benchmark
-`max 0 (log(v/D)/2)` with that source penalty. No Gaussian source law or absolute continuity
-is assumed; the additive form never subtracts two infinite divergences.
+For a joint law of a real reconstruction $Y$ and a real source $X$, suppose
+$v=E[X^2]$ is positive and finite and $e=E[(X-Y)^2]$ is finite. Then every $D>0$ satisfies
+$$\max\{0,\tfrac12\ln(v/D)+(D-e)/(2D)\}\le I_{\rm nats}(Y;X)+D_{\rm KL}(P_X\Vert N(0,v)),$$
+where $I_{\rm nats}$ is the mutual information in nats. In particular, when $e\le D$,
+$\max\{0,\tfrac12\ln(v/D)\}$ is at most the same sum. No Gaussian source law or absolute
+continuity is assumed; the additive form never subtracts two infinite divergences.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §26.1.2, Theorem 26.3 and its converse proof, pp. 511–512, give the lower
