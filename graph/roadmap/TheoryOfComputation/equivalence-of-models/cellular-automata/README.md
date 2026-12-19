@@ -68,8 +68,6 @@ The group conventions specialize to the lattice model below.
 
 - [Topology of cellular automata](cellular-automaton-topology-wanted.md)
 
-- [Cellular Automaton](cellular-automaton.md)
-
 - [Configuration](configuration.md)
 
 - [Is Nilpotent](is-nilpotent.md)
