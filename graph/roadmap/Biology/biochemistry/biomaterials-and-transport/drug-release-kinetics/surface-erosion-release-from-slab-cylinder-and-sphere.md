@@ -24,14 +24,6 @@ Under the constant-rate surface-erosion model, the cumulative fraction of drug r
     \frac{M_t}{M_\infty} = \frac{t}{t_f} \qquad (0 \le t \le t_f).
     $$
 
-## Depends on
-
-- [Surface-erosion drug release model](surface-erosion-drug-release-model.md)
-
-## Proof depends on
-
-- [Surface-erosion drug release model](surface-erosion-drug-release-model.md)
-
 ## Sources
 
 - C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", *Pharmaceutics* 11(3) (2019), 140, <https://doi.org/10.3390/pharmaceutics11030140> (PMC6471682): sections "3.3.1. Kinetics of Release from a Sheet of Thickness 2l" (Eqs. (42)–(44)), "3.3.2. Kinetics of Release from a Sphere of Initial Radius r0" (Eqs. (45)–(46)), and "3.3.4. Empirical Surface Erosion Models" (Eq. (48), Hopfenberg model for $n = 1, 2, 3$).
