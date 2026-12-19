@@ -18,6 +18,7 @@ obtained by bounding the delay at the first node, the arrival curve $\gamma_{r, 
 
 - [Arrival curves](arrival-curves.md)
 - [Service curves](service-curves.md)
+- [Cumulative flows, backlog and virtual delay](cumulative-flows-backlog-and-virtual-delay.md)
 
 ## Proof depends on
 
