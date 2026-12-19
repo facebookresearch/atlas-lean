@@ -1,5 +1,8 @@
 # Closure properties of regular languages
 
+- [Regular languages are closed under union](regular-languages-are-closed-under-union.md)
+- [Regular languages are closed under intersection](regular-languages-are-closed-under-intersection.md)
+- [Regular languages are closed under complement](regular-languages-are-closed-under-complement.md)
 - [Maximal length of the image of a letter](bound.md)
 - [States of the homomorphic-image ε-NFA](state.md)
 - [Next state while spelling out a letter's image](advance.md)

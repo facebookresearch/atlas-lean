@@ -2,7 +2,7 @@
 
 - [Monadic second-order logic over words](monadic-second-order-logic-over-words.md)
 - [Word models and satisfaction](word-models-and-satisfaction/README.md)
-- [Büchi–Elgot–Trakhtenbrot theorem](buchielgottrakhtenbrot-theorem.md)
+- [Büchi–Elgot–Trakhtenbrot theorem](buchi-elgot-trakhtenbrot-theorem.md)
 - [Bottom-up finite tree automata](bottom-up-finite-tree-automata.md)
 - [Determinization, closure and decision properties of regular tree languages](determinization-closure-and-decision-properties.md)
 - [Top-down tree automata](top-down-tree-automata.md)
