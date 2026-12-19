@@ -20,3 +20,5 @@ proper schemes algebraize uniquely.
 - [The filtered Dieudonné equivalence for abelian schemes](filtered-dieudonne-equivalence.md)
 - [Deformations of abelian schemes](deformations-of-abelian-schemes.md)
 - [Grothendieck's existence theorem](grothendieck-existence-theorem.md)
+- [Masullo's crystalline site over a divided power base](masullo-crystalline-site.md)
+- [Masullo's crystalline comparison theorem](masullo-crystalline-comparison-theorem.md)
