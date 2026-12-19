@@ -16,16 +16,16 @@ As $t\to0$ the quotient tends to $2N+1$. At the opposite point of the circle, $D
 - [Symmetric finite geometric sum](symmetric-geometric-sum.md)
 - [Half-angle form of the geometric quotient](half-angle-form-of-the-geometric-quotient.md)
 - [Complex exponential of an integer multiple](exponential-of-an-integer-multiple.md)
-- [Complex sine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
+- [Complex sine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
 
 ## Proof depends on
 
 - [Fourier characters of the circle of length 2π at real points](fourier-coe-two-pi.md)
-- [Value of the complex exponential at zero](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): continuity of the summands.
+- [Value of the complex exponential at zero](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): continuity of the summands.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Sine of a complex sum](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sine-of-a-complex-sum.md)
-- [Complex sine on the real axis](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md)
+- [Sine of a complex sum](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sine-of-a-complex-sum.md)
+- [Complex sine on the real axis](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md)
 
 ## Sources
 
@@ -33,4 +33,4 @@ As $t\to0$ the quotient tends to $2N+1$. At the opposite point of the circle, $D
 
 ## Related topics
 
-- [The Dirichlet kernel has integral one](../fej-r-kernel-and-fej-r-s-theorem/integral-dirichlet-sum.md)
+- [The Dirichlet kernel has integral one](../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/integral-dirichlet-sum.md)

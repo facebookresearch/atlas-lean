@@ -12,17 +12,17 @@ Both denominators are nonzero. The real quotient is viewed in $\mathbb C$.
 
 - [Symmetric finite geometric sum](symmetric-geometric-sum.md)
 - [Complex exponential of an integer multiple](exponential-of-an-integer-multiple.md)
-- [Complex exponential in real coordinates](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-in-real-coordinates.md)
-- [Complex sine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-sine.md)
+- [Complex exponential in real coordinates](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-in-real-coordinates.md)
+- [Complex sine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
 
 ## Proof depends on
 
-- [Modulus of the complex exponential](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
-- [Equality of unit-circle exponentials](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md)
-- [Value of the complex exponential at zero](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
-- [Addition law for the complex exponential](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
-- [Zeros of the complex sine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/zeros-of-the-complex-sine.md)
-- [Complex sine on the real axis](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md)
+- [Modulus of the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Equality of unit-circle exponentials](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md)
+- [Value of the complex exponential at zero](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
+- [Addition law for the complex exponential](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md)
+- [Zeros of the complex sine](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/zeros-of-the-complex-sine.md)
+- [Complex sine on the real axis](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-sine-on-the-real-axis.md)
 
 ## Sources
 

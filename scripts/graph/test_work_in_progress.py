@@ -1366,7 +1366,7 @@ class CIWorkLists(unittest.TestCase):
                 subprocess.run(["bash", "-c", step["run"]], check=True, capture_output=True, env={
                     "PATH": f"{temp}:{os.environ['PATH']}", "EVENT": github["event_name"],
                     "GITHUB_OUTPUT": str(written),
-                    "RUNNER_TEMP": temp, "JOB_LIST": "https://example.invalid/tasks.json.gz", "LIST_AGE_HOURS": "4"})
+                    "RUNNER_TEMP": temp, "JOB_LIST": "https://example.invalid/tasks.json.gz", "LIST_AGE_HOURS": "3"})
                 found = dict(line.split("=", 1) for line in written.read_text().splitlines())
             return {"work_lists": found.get(named.group(2), "")}
 
@@ -1391,7 +1391,7 @@ class CIWorkLists(unittest.TestCase):
     def test_the_decision_runs_them_when_due_and_always_on_a_dispatch_or_an_unreadable_list(self):
         step = CI.read_text().split("      - name: Decide whether the work lists run\n", 1)[1]
         env = dict(re.findall(r"(?m)^          (LIST_AGE_HOURS): (\d+)$", step))
-        self.assertEqual(env, {"LIST_AGE_HOURS": "4"})
+        self.assertEqual(env, {"LIST_AGE_HOURS": "3"})
         lines = []
         for line in step.split("        run: |\n", 1)[1].split("\n"):
             if line.strip() and not line.startswith(" " * 10):
@@ -1411,7 +1411,8 @@ class CIWorkLists(unittest.TestCase):
 
             def listed(hours_old: float) -> str:
                 made = work_in_progress.stamp(datetime.now(timezone.utc) - timedelta(hours=hours_old))
-                answer = json.dumps({"commit": commit, "commit_date": made}).encode()
+                # Its age runs from when it was built, whatever its commit's date.
+                answer = json.dumps({"commit": commit, "commit_date": "2026-12-01T00:00:00Z", "built_at": made}).encode()
                 (root / "list.gz").write_bytes(gzip.compress(answer))
                 return str(root / "list.gz")
 
@@ -1432,7 +1433,7 @@ class CIWorkLists(unittest.TestCase):
             (root / "junk.gz").write_bytes(b"not gzip")
             self.assertEqual(decide(FAKE_LIST=str(root / "junk.gz"))[0], True)
             self.assertEqual(decide(FAKE_LIST=listed(5), FAKE_FETCH="1")[0], True)
-            # Due: 4 hours old and changed since its commit; the inputs are exactly what the steps read.
+            # Due: built 3 hours ago or more and changed since its commit; the inputs are exactly what the steps read.
             ran, _, log = decide(FAKE_LIST=listed(5), FAKE_DIFF="1")
             self.assertTrue(ran)
             inputs = ("graph scripts/taxonomy.json scripts/card-moves.jsonl scripts/mathgraph-map.jsonl "
@@ -1449,16 +1450,16 @@ class CIWorkLists(unittest.TestCase):
             self.assertEqual(set(names), {"GRAPH_FILES", "GRAPH_FOLDERS"})
             self.assertLessEqual({path.rstrip("/") for paths in names.values() for path in paths},
                                  set(inputs.split()))
-            # A commit date in the future (clock skew), or one that does not parse, runs them.
+            # A build time in the future (clock skew), or one that does not parse, runs them.
             self.assertEqual(decide(FAKE_LIST=listed(-2), FAKE_DIFF="0")[:2], (True, ""))
             (root / "bad.gz").write_bytes(gzip.compress(json.dumps(
-                {"commit": commit, "commit_date": "2026-02-30T25:61:61Z"}).encode()))
+                {"commit": commit, "built_at": "2026-02-30T25:61:61Z"}).encode()))
             self.assertEqual(decide(FAKE_LIST=str(root / "bad.gz"), FAKE_DIFF="0")[:2], (True, ""))
             # Skipped, saying why: a younger job list, or nothing changed.
             ran, said, log = decide(FAKE_LIST=listed(1), FAKE_DIFF="1")
             self.assertEqual((ran, "git" in log), (False, False))
-            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, is 1 h old; the next is due "
-                          "at 4 h", said)
+            self.assertIn(f"work lists skipped::the last job list, from {commit[:12]}, was built 1 h ago; the next is "
+                          "due at 3 h", said)
             ran, said, _ = decide(FAKE_LIST=listed(5), FAKE_DIFF="0")
             self.assertEqual(ran, False)
             self.assertIn("nothing the work lists read has changed since", said)
@@ -1514,6 +1515,110 @@ class Workflow(unittest.TestCase):
             self.assertRegex(line, r"@[0-9a-f]{40}$")
         self.assertNotIn("github.event.comment", self.text)
         self.assertNotIn("head_commit.message", self.text)
+
+    @unittest.skipUnless(all(shutil.which(tool) for tool in ("bash", "git", "jq", "gunzip", "timeout")),
+                         "needs bash, git, jq, gunzip and timeout")
+    def test_a_job_list_older_than_the_published_one_is_never_published(self):
+        # The publish step's own script, against a local stand-in for GitHub: a repository where B is A's child, C is
+        # B's and D starts another history, a gh that lists the release's files, serves the published job list and
+        # records uploads, and checks that pass. The copy to work-data-files follows only what was published.
+        publish = self.jobs()["publish"]
+        self.assertIn("      - name: Check and upload\n        id: upload\n", publish)
+        mirror = publish.split("      - name: Put the published files on work-data-files\n", 1)[1]
+        self.assertTrue(mirror.startswith("        if: steps.upload.outputs.published == 'true'\n"))
+        lines = []
+        for line in publish.split("      - name: Check and upload\n", 1)[1].split("        run: |\n", 1)[1].split("\n"):
+            if line.strip() and not line.startswith(" " * 10):
+                break
+            lines.append(line[10:])
+        script = "\n".join(lines)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            hub, work, tools = root / "hub.git", root / "work", root / "bin"
+            git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+            subprocess.run([*git, "init", "-q", "--bare", str(hub)], check=True)
+            for setting in ("uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"):
+                subprocess.run(["git", "-C", str(hub), "config", setting, "true"], check=True)
+            subprocess.run([*git, "init", "-q", str(work)], check=True)
+            commits = []
+            for name in "ABCD":
+                if name == "D":
+                    subprocess.run(["git", "-C", str(work), "checkout", "-q", "--orphan", "other"], check=True)
+                subprocess.run([*git, "-C", str(work), "commit", "-q", "--allow-empty", "-m", name], check=True)
+                commits.append(subprocess.run(["git", "-C", str(work), "rev-parse", "HEAD"], check=True,
+                                              capture_output=True, text=True).stdout.strip())
+                subprocess.run(["git", "-C", str(work), "push", "-q", str(hub), f"HEAD:refs/heads/{name}"], check=True)
+            a, b, c, other = commits
+            tools.mkdir()
+            gh = ['echo "gh $*" >> "$FAKE_LOG"', 'case "$1 $2" in',
+                  '  "release view") [[ "$*" == *--json* ]] || exit 0',
+                  '    [[ -z "${FAKE_UNLISTED:-}" ]] || exit 1',
+                  "    printf '%s\\n' $FAKE_FILES; exit 0 ;;",
+                  '  "release download") [[ -n "${FAKE_PUBLISHED:-}" ]] || exit 1',
+                  '    exec cat "$FAKE_PUBLISHED" ;;',
+                  '  "release upload") exit 0 ;;', "esac", "exit 2"]
+            for name, body in (("gh", "\n".join(gh)), ("python3", "exit 0")):
+                (tools / name).write_text("#!/bin/bash\n" + body + "\n")
+                (tools / name).chmod(0o755)
+
+            def listed(commit: str) -> bytes:
+                return gzip.compress(json.dumps({"commit": commit}).encode())
+
+            def publish_run(candidate: str, published: bytes | None, files: str = "in-progress.json.gz tasks.json.gz",
+                            **fake: str) -> tuple[list[str], str, str]:
+                run = Path(tempfile.mkdtemp(dir=temp))
+                (run / "build").mkdir()
+                (run / "build" / "tasks.json.gz").write_bytes(listed(candidate))
+                (run / "build" / "in-progress.json.gz").write_bytes(b"made against that job list")
+                (run / ".gitconfig").write_text(f'[url "file://{hub}"]\n\tinsteadOf = https://github.com/owner/repo\n')
+                for name in ("log", "env", "output"):
+                    (run / name).write_text("")
+                if published is not None:
+                    (run / "published.gz").write_bytes(published)
+                    fake["FAKE_PUBLISHED"] = str(run / "published.gz")
+                done = subprocess.run(["bash", "-c", script], cwd=run, capture_output=True, text=True, check=False, env={
+                    **{k: v for k, v in os.environ.items() if not k.startswith(("FAKE_", "GIT", "GH_"))},
+                    "PATH": f"{tools}:{os.environ['PATH']}", "HOME": str(run), "RUNNER_TEMP": str(run),
+                    "GITHUB_ENV": str(run / "env"), "GITHUB_OUTPUT": str(run / "output"),
+                    "GITHUB_REPOSITORY": "owner/repo", "FAKE_LOG": str(run / "log"), "FAKE_FILES": files, **fake})
+                self.assertEqual(done.returncode, 0, done.stderr)
+                uploads = [line.split()[4] for line in (run / "log").read_text().splitlines()
+                           if line.startswith("gh release upload ")]
+                return uploads, done.stdout, (run / "output").read_text()
+
+            both, nothing = (["build/tasks.json.gz", "build/in-progress.json.gz"], "published=true\n"), ([], "")
+            held = "::notice title=work data not published::"
+            # B is published, then a run at A, its parent, finishes (a dispatch started before the push): nothing goes,
+            # neither its job list nor the in-progress list made against it.
+            uploads, said, output = publish_run(a, listed(b))
+            self.assertEqual((uploads, output), nothing)
+            self.assertIn(f"{held}this run's job list, from {a[:12]}, is older than the published one, from {b[:12]}",
+                          said)
+            # The same commit again, and a later one, replace it; so does a first job list, the release's files listed
+            # without one.
+            for candidate, published in ((b, listed(b)), (c, listed(a))):
+                with self.subTest(candidate=candidate, published=published):
+                    self.assertEqual(publish_run(candidate, published)[::2], both)
+            uploads, said, output = publish_run(b, None, files="in-progress.json.gz")
+            self.assertEqual((uploads, output), both)
+            self.assertIn("::notice title=work data::the release has no job list yet: this one is the first", said)
+            # B is there but cannot be read (no answer, a cut-short file), or the release's files cannot be listed:
+            # nothing goes, and the copy is left alone.
+            for published, fake, reason in ((None, {}, "the published job list exists but cannot be read"),
+                                            (listed(b)[:20], {}, "the published job list exists but cannot be read"),
+                                            (listed(b), {"FAKE_UNLISTED": "1"}, "the release's files cannot be listed")):
+                with self.subTest(reason=reason, published=published):
+                    uploads, said, output = publish_run(a, published, **fake)
+                    self.assertEqual((uploads, output), nothing)
+                    self.assertIn(held + reason, said)
+            # An order that cannot be shown: a commit GitHub does not have, or one from another history.
+            for candidate, why in (("e" * 40, "the two commits could not be fetched"),
+                                   (other, "neither is an ancestor of the other within 1000 commits")):
+                with self.subTest(why=why):
+                    uploads, said, output = publish_run(candidate, listed(b))
+                    self.assertEqual((uploads, output), nothing)
+                    self.assertIn(f"{held}could not verify that {candidate[:12]}, this run's commit, descends from "
+                                  f"{b[:12]}, the published job list's: {why}", said)
 
 
 class ClaimsListedLater(unittest.TestCase):
