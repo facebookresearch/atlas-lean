@@ -46,6 +46,7 @@ for every round $t$ and every arm $i$ (Section 7, footnote 3, p. 65). The source
 - [Exp4 estimates each expert's reward without bias](../../contextual-bandits-and-bellman-complexity-measures/oracle-efficient-contextual-bandits/exp4-unbiased-expert-estimate.md)
 - [Log-weight bounds for Exp4](../../contextual-bandits-and-bellman-complexity-measures/oracle-efficient-contextual-bandits/exp4-log-weight-bounds.md)
 - [Weighted square bound for Exp4 expert estimates](../../contextual-bandits-and-bellman-complexity-measures/oracle-efficient-contextual-bandits/exp4-weighted-square-bound.md)
+- [Monotonicity of expectation](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-le-expect.md), to pass from the pathwise bound on the rewards to the bound on their expectations.
 - [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
 - [Quadratic upper bound for $e^x$ on $[0, 1]$ with constant $e - 2$](../../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/quadratic-upper-bound-for-e-x-on-the-unit-interval.md)
 - [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)

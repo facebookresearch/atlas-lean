@@ -29,7 +29,9 @@ where the expectations use Exp4's action law on $x$.
 - [Importance weighting is unbiased](../../../online-learning-and-boosting/regret-in-the-experts-setting/sum-mul-importance-estimate.md)
 - [Expectation of a finite sum](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-sum.md)
 - [Homogeneity of expectation on a finite type](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-const-mul.md)
-- [Expectation under a bind of probability mass functions on finite types](../../../../../Probability/distributions/discrete/expect-bind.md)
+- [Product formula for the action law of a bandit policy](../../multi-armed-bandits/action-law-of-a-bandit-policy-on-a-fixed-reward-table.md), for the marginal of the action law on the first $t$ rounds, which carries the expectation in round $t$ from the action law of $t$ rounds to the full action law.
+- [Expectation under a bind of probability mass functions on finite types](../../../../../Probability/distributions/discrete/expect-bind.md), applied to the recursive definition of the action law, in which the last arm is drawn from Exp4's distribution at the history of the earlier rounds: together with the change of variables below, it gives the expectation under the action law of $t$ rounds as the expectation over the first $t-1$ arms of the conditional expectation over the last arm.
+- [Change of variables for expectation](../../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-map.md)
 
 ## Sources
 
