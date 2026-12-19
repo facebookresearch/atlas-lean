@@ -1,35 +1,53 @@
-# Complexity of Eulerian circuits with turning costs
+# EULERIAN CIRCUIT WITH TURNING COSTS is NP-complete
 
-**Setting.** In DNA origami a single scaffold strand is routed through a target structure and pinned by staple strands. When the target is a graph-like wireframe (a $1$-complex), a scaffold route that traverses every edge once is an Eulerian circuit, and the geometric cost of how the strand turns at each vertex matters. Formally, let $G$ be an Eulerian graph (connected, all degrees even). A *pairing* at a vertex $v$ is an unordered pair $\{(v,e),(v,f)\}$ of distinct half-edges at $v$; each pairing carries a non-negative rational *turning cost* $w_v(e,f)$. An Eulerian circuit $C$ determines a perfect matching $T_C(v)$ of the half-edges at each $v$ (consecutive edges through $v$), and its cost is
+The decision problem [EULERIAN CIRCUIT WITH TURNING COSTS](eulerian-turning-cost-dec.md) belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
 
-$$
-w(C)=\sum_{v\in V(G)}w(T_C(v)).
-$$
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-**Problem.** Find an Eulerian circuit of minimum cost; decision version: is there one with $w(C)\le c$?
+**Setting.** In DNA origami a single scaffold strand is routed through a target structure and pinned by staple strands. When the target is a graph-like wireframe (a $1$-complex), a scaffold route that traverses every edge once is an Eulerian circuit, and the geometric cost of how the strand turns at each vertex matters. The decision problem asks, for a loopless Eulerian multigraph with a non-negative rational turning cost on each pairing of edges at each of its vertices and a non-negative rational bound, whether the multigraph has an Eulerian circuit whose turning cost is at most that bound. The source's graphs may have loops (Section 2); the instances of this decision problem have none, so the half-edges at a vertex are the edges incident with it.
 
-**Theorem.**
+The proof has two independent parts: [EULERIAN CIRCUIT WITH TURNING COSTS belongs to NP](eulerian-turning-cost-dec-mem-np.md), and [SAT reduces to EULERIAN CIRCUIT WITH TURNING COSTS](sat-dec-poly-many-one-red-eulerian-turni.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-1. *(Hardness.)* From a 3-SAT instance $I$ with $n$ literals and $r$ clauses one can build, in $O(nr^2)$ time, an Eulerian graph $G_I$ with turning costs in $\{0,1\}$ such that $I$ is satisfiable iff $G_I$ has a zero-cost Eulerian circuit. Hence the decision problem is NP-complete and the optimization problem is NP-hard, already for $0/1$ costs.
-2. *(Bounded degree.)* The problem remains NP-hard on graphs of maximum degree $8$.
-3. *(Reduction to TSP.)* Subdivide every edge of $G$ twice to get a simple graph $G_2$, and give the line graph $L(G_2)$ the edge weights $w_v(e,f)$ on pairs of edges meeting at an original vertex $v$ (weight $0$ on the subdivision pairs). Eulerian circuits of $G$ correspond bijectively, with equal cost, to Hamiltonian cycles of $L(G_2)$, so any TSP solver on $L(G_2)$ returns an optimal scaffold route; the construction is polynomial.
-4. *(Tractable case.)* If $G$ is a $4$-regular plane graph and the crossing transition at every vertex is prohibited (the circuit follows faces), an optimal Eulerian circuit can be found in polynomial time.
+## Remarks
 
-## Expansion
+The source's claims beyond the statement above. Each is quoted from the preprint read, with the page of this folder that states part of it where there is one.
 
-In the hardness proof, $0/1$ turning costs restrict which transitions a zero-cost circuit may use at each literal and clause vertex of $G_I$, so that the zero-cost Eulerian circuits encode exactly the satisfying truth assignments. In the TSP reduction, the middle subdivision vertex $e_c$ of each original edge has degree $2$ in $L(G_2)$, so any Hamiltonian cycle passes $e_u,e_c,e_v$ consecutively and therefore traverses each original edge as a unit; consecutive original edges meet at a vertex and pay its turning cost. In the $4$-regular plane case, face $2$-colour $G$ and let $F$ be its Tait (black-face) graph, so that $G$ is the medial graph of $F$ and each vertex of $G$ is an edge of $F$. The two non-crossing transitions at a vertex are its black and white smoothings, and non-crossing Eulerian circuits (A-trails) of $G$ correspond bijectively to spanning trees of $F$ (an edge in the tree selects one smoothing at its vertex). Weighting each edge of $F$ by the cost difference between the two smoothings turns the problem into a minimum spanning tree computation. The results also apply to mill-routing and to biomolecular computation where an Eulerian strand route is designed.
+> Proposition 1 Given a 3-SAT expression $I$ where $n$ is the number of distinct literals and $r$ is the number of clauses in the expression, then $G_I$, the Eulerian graph with turning costs of $I$, may be constructed in $O(nr^2)$ time.
+
+— Ellis-Monaghan, McDowell, Moffatt and Pangborn, arXiv:1309.4662v3, Section 3.2. With their Theorem 1 (Section 3.3) it gives the reduction of [SAT reduces to ZERO-COST EULERIAN CIRCUIT WITH 0/1 TURNING COSTS](sat-dec-poly-many-one-red-zero-one-euler.md), which states that a polynomial-time many-one reduction from SAT to the zero-cost problem with turning costs in $\{0, 1\}$ exists, and neither the running-time bound nor the construction from a 3-SAT instance.
+
+> Observation 1 Given a 3-SAT instance $I$, we may assume without loss of generality that any vertex $x_i$ in the $G_I$, Eulerian graph with turning costs of $I$ that is used in the proof of Theorem 1, has a degree that is not divisible by 4.
+
+— ibid., Section 3.3.
+
+> Theorem 4 Solving Problem 1 remains NP-hard even restricted to the class of graphs of maximum degree 8.
+
+— ibid., Section 5.2; their Problem 1 asks for an Eulerian circuit of minimum turning cost. [SAT reduces to the zero-cost problem on maximum degree eight](sat-dec-poly-many-one-red-zero-one-euler-2.md) states that a polynomial-time many-one reduction from SAT to the zero-cost problem with turning costs in $\{0, 1\}$ on multigraphs of maximum degree at most $8$ exists; that is a decision problem, not the optimization problem of Theorem 4.
+
+> Theorem 2 Given a graph $G$ with turning costs, there is an associated edge weighted graph that may be constructed in polynomial time such that applying the TSP to this graph yields an optimal Eulerian circuit for $G$.
+
+— ibid., Section 4. [Optimal Hamiltonian cycles give optimal Eulerian circuits](exists-is-optimal-eulerian-circuit-of-is.md) states that a Hamiltonian cycle of least weight in the line graph of the twice-subdivided multigraph gives an Eulerian circuit of least turning cost, equal to that weight, and not that the weighted graph is constructed in polynomial time.
+
+> Theorem 3 If $G$ is a 4-regular plane graph with a set of turning costs such that the crossing transitions are prohibited, then an optimal Eulerian circuit may be found in polynomial time.
+
+— ibid., Section 5.1. [Minimum-cost A-trails of four-regular plane graphs in polynomial time](plane-atrail-turning-cost-dec-mem-p.md) states that the decision problem of that case belongs to P, and not that an optimal Eulerian circuit is found in polynomial time.
+
+> Corollary 2 Problem 1 is NP-hard.
+
+— ibid., Section 3.3; their Problem 1 asks for an Eulerian circuit of minimum turning cost.
 
 ## Depends on
 
-- [Line graph of an edge-indexed multigraph](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/line-graph.md)
-- [Eulerian indexed walk](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/is-eulerian.md)
-- [Maximum degree of a multigraph](../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/max-degree.md)
+- [EULERIAN CIRCUIT WITH TURNING COSTS as a decision problem](eulerian-turning-cost-dec.md)
+- [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
 
 ## Proof depends on
 
-- [3SAT is NP-hard](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/sat3-dec-np-hard.md)
+- [EULERIAN CIRCUIT WITH TURNING COSTS belongs to NP](eulerian-turning-cost-dec-mem-np.md)
+- [SAT reduces to EULERIAN CIRCUIT WITH TURNING COSTS](sat-dec-poly-many-one-red-eulerian-turni.md)
+- [Cook–Levin theorem](../../../../TheoryOfComputation/np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 
-- Joanna A. Ellis-Monaghan, Andrew McDowell, Iain Moffatt, Greta Pangborn, "DNA origami and the complexity of Eulerian circuits with turning costs", arXiv:1309.4662 (2013), Definition 1 and Problems 1–3 (Section 2), Proposition 1, Theorem 1 and Corollaries 1–2 (Section 3), Theorem 2 (Section 4), Theorems 3–4 (Section 5), <https://doi.org/10.48550/arXiv.1309.4662>.
+- Joanna A. Ellis-Monaghan, Andrew McDowell, Iain Moffatt, Greta Pangborn, "DNA origami and the complexity of Eulerian circuits with turning costs", *Natural Computing* 14(3) (2015), 491–503, <https://doi.org/10.1007/s11047-014-9457-2>; read in arXiv:1309.4662v3, <https://arxiv.org/abs/1309.4662v3>: the conventions on graphs, Definition 1 and Problems 1 and 2 (Section 2), Proposition 1 (Section 3.2), Theorem 1, Corollaries 1 and 2 and Observation 1 (Section 3.3), Theorem 2 (Section 4), Theorem 3 (Section 5.1) and Theorem 4 (Section 5.2). The published version was not read, and its numbering was not compared with the preprint's.
