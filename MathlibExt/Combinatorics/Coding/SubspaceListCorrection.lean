@@ -16,6 +16,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.LinearAlgebra.Pi
+public import Mathlib.Algebra.BigOperators.Expect
+import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Tactic
 
@@ -32,6 +34,7 @@ public section
 namespace Coding.SubspaceList
 
 open Finset
+open scoped BigOperators
 private abbrev B := ZMod 2
 private abbrev W (n : ℕ) := Fin n → B
 private abbrev S (d : ℕ) := (univ : Finset (W d)).erase 0
@@ -45,15 +48,17 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
     (V : Fin d → A) (y : Fin d → ZMod 2) := ∑ j, y j • V j
 
 /-- **Basis tuples enumerate the full linear-map space.**
-For binary inputs of dimension $d$, every linear map into a binary module corresponds to
-exactly one tuple of basis images. Thus uniform finite tuples sample all maps with equal
-weight, including the zero map, and scalar tuples enumerate precisely the linear forms.
+For binary inputs of dimension $d$ and a binary module $A$, there is a bijection from
+$d$-tuples in $A$ to linear maps from binary $d$-tuples to $A$ that sends each tuple $V$ to the
+map $y\mapsto$ `eval V y`. So every such linear map comes from exactly one tuple of basis
+images; for $A$ the binary field these maps are the linear forms.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12, p. 276; here the random-map and linear-advice spaces in the hint are identified explicitly with tuple spaces. -/
+Source: this is Mathlib's `LinearEquiv.piRing` (its inverse), specialized to `eval`; it
+identifies the random-map and linear-advice spaces of the hint in Salil P. Vadhan,
+*Pseudorandomness*, published December 2012 version, §7.8, Problem 7.12, p. 276. -/
 theorem maps (d : ℕ) (A : Type*) [AddCommMonoid A] [Module (ZMod 2) A] :
-    ∃ e : (Fin d → A) ≃ ((Fin d → ZMod 2) →ₗ[ZMod 2] A), ∀ V y, e V y = eval V y := by
-  refine ⟨((Pi.basisFun (ZMod 2) (Fin d)).constr (ZMod 2)).toEquiv, fun V y ↦ ?_⟩
-  simp [Module.Basis.constr_apply_fintype, Pi.basisFun_equivFun, eval]
+    ∃ e : (Fin d → A) ≃ ((Fin d → ZMod 2) →ₗ[ZMod 2] A), ∀ V y, e V y = eval V y :=
+  ⟨(LinearEquiv.piRing (ZMod 2) A (Fin d) (ZMod 2)).symm.toEquiv, fun V y ↦ by simp [eval]⟩
 
 /-- **Candidate indexed by restriction advice.**
 Use every nonzero parameter $y$ and vote with $r(x+V(y))-a(y)$, where $a$ encodes the
@@ -108,26 +113,18 @@ theorem recover {d m : ℕ} (hd : 0 < d) (r : (Fin m → ZMod 2) → ZMod 2)
   obtain ⟨e, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'; rw [size, pow_succ] at H
   rw [pow_succ] at h; unfold S at H; omega
 
-/-- **Uniform finite average.**
-Divide a sum over all seeds or input points by the size of their finite space. Applied to
-zero-one statistics this is the uniform event probability, with nonempty spaces used below.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(2), p. 276; the random map of the hint and the auxiliary translation here are averaged on explicit finite spaces. -/
-@[expose] noncomputable def avg {A : Type*} [Fintype A] (f : A → ℝ) := (∑ a, f a) / Fintype.card A
-
-private lemma swap {A C : Type*} [Fintype A] [Fintype C] (f : A → C → ℝ) :
-    avg (fun a ↦ avg (f a)) = avg (fun v ↦ avg (fun a ↦ f a v)) := by
-  unfold avg; simp only [← sum_div]; rw [sum_comm]; ring
 private lemma shift {A : Type*} [Fintype A] [AddCommGroup A] (f : A → ℝ) (x : A) :
-    avg (fun a ↦ f (x + a)) = avg f := by unfold avg; rw [← Equiv.sum_comp (Equiv.addLeft x) f]; rfl
+    𝔼 a, f (x + a) = 𝔼 a, f a :=
+  Fintype.expect_equiv (Equiv.addLeft x) (fun a ↦ f (x + a)) f fun _ ↦ rfl
 private lemma push {A C : Type*} [Fintype A] [Fintype C] [AddCommGroup A] [AddCommGroup C]
-    (L : A →+ C) (hs : Function.Surjective L) (f : C → ℝ) : avg (fun a ↦ f (L a)) = avg f := by
-  have H (v : C) : avg (fun a ↦ f (L a + v)) = avg (fun a ↦ f (L a)) := by
-    obtain ⟨b, rfl⟩ := hs v; simp only [← map_add]; unfold avg
-    exact congrArg (fun x : ℝ ↦ x / Fintype.card A)
-      (Equiv.sum_comp (Equiv.addRight b) (fun a ↦ f (L a)))
-  have h := swap (fun v a ↦ f (L a + v)); simp only [H, shift] at h
-  simpa [avg, nsmul_eq_mul, Fintype.card_ne_zero, mul_div_cancel_left₀] using h
+    (L : A →+ C) (hs : Function.Surjective L) (f : C → ℝ) : 𝔼 a, f (L a) = 𝔼 c, f c := by
+  have H (v : C) : 𝔼 a, f (L a + v) = 𝔼 a, f (L a) := by
+    obtain ⟨b, rfl⟩ := hs v; simp only [← map_add]
+    exact Fintype.expect_equiv (Equiv.addRight b) (fun a ↦ f (L (a + b))) (fun a ↦ f (L a))
+      fun _ ↦ rfl
+  have h := Finset.expect_comm univ univ (fun (v : C) (a : A) ↦ f (L a + v))
+  simp only [H, shift, Fintype.expect_const] at h
+  exact h
 
 private def evaluation {d m : ℕ} (y : W d) : (Fin d → W m) →+ W m where
   toFun R := eval R y
@@ -157,42 +154,40 @@ private lemma pair_surj {d m : ℕ} (y z : W d) (hy : y ≠ 0) (hz : z ≠ 0) (h
   · exact (hj (h.trans g.symm)).elim
 
 /-- **Uniform ordered images of distinct nonzero parameters.**
-Over uniform basis-image tuples, every statistic of two distinct nonzero evaluations has
-its uniform-product mean. Thus independence here is pairwise, not joint independence of
-all $2^d-1$ points. Rank-deficient draws are included in the average.
+For distinct nonzero binary parameters $y,z$ and any real function $f$ of a pair of points,
+the mean of $f$ at (`eval R y`, `eval R z`) over uniform basis-image tuples $R$ equals the
+mean of $f$ over uniform pairs of points. Rank-deficient tuples are included in the average.
+This is pairwise uniformity, not joint independence of all $2^d-1$ points.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(2), p. 276; its hint suggests a random parameterized subspace. Uniformity of the ordered images is proved here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §3.5.1,
+Construction 3.18 and Proposition 3.19, p. 62 (not read; unverified), for one-bit values; the
+coordinatewise vector-valued form is derived here. It serves the random parameterized subspace
+of the hint in §7.8, Problem 7.12(2), p. 276. -/
 theorem pair_uniform {d m : ℕ} (y z : Fin d → ZMod 2) (hy : y ≠ 0) (hz : z ≠ 0) (hne : y ≠ z)
     (f : ((Fin m → ZMod 2) × (Fin m → ZMod 2)) → ℝ) :
-    avg (fun R ↦ f (eval R y, eval R z)) = avg f :=
+    𝔼 R : Fin d → Fin m → ZMod 2, f (eval R y, eval R z) = 𝔼 p, f p :=
   push _ (pair_surj y z hy hz hne) f
 
-private lemma avsum {A J : Type*} [Fintype A] (s : Finset J) (f : A → J → ℝ) :
-    avg (fun a ↦ ∑ j ∈ s, f a j) = ∑ j ∈ s, avg (fun a ↦ f a j) := by
-  unfold avg; rw [sum_comm, sum_div]
-
 private lemma avprod {A C : Type*} [Fintype A] [Fintype C] (f : A → ℝ) (g : C → ℝ) :
-    avg (fun t : A × C ↦ f t.1 * g t.2) = avg f * avg g := by
-  simp only [avg, Fintype.sum_prod_type, ← mul_sum, ← sum_mul, Fintype.card_prod, Nat.cast_mul]
+    𝔼 t : A × C, f t.1 * g t.2 = (𝔼 a, f a) * 𝔼 c, g c := by
+  simp only [Fintype.expect_eq_sum_div_card, Fintype.sum_prod_type, ← mul_sum, ← sum_mul,
+    Fintype.card_prod, Nat.cast_mul]
   ring
 
-private lemma avle {A : Type*} [Fintype A] {f g : A → ℝ} (h : ∀ a, f a ≤ g a) : avg f ≤ avg g :=
-  div_le_div_of_nonneg_right (sum_le_sum (fun a _ ↦ h a)) (by positivity)
-
-private lemma energy {d m : ℕ} (g : W m → ℝ) (hg : avg g = 0) :
-    avg (fun V ↦ (∑ y ∈ S d, g (eval V y)) ^ 2) = (S d).card * avg (fun x ↦ g x ^ 2) := by
+private lemma energy {d m : ℕ} (g : W m → ℝ) (hg : 𝔼 x, g x = 0) :
+    𝔼 V : Fin d → W m, (∑ y ∈ S d, g (eval V y)) ^ 2 = (S d).card * 𝔼 x, g x ^ 2 := by
   have cross (a : W d) (ha : a ∈ S d) (b : W d) (hb : b ∈ S d) :
-      avg (fun V ↦ g (eval V a) * g (eval V b)) =
-      if a = b then avg (fun x ↦ g x ^ 2) else 0 := by
+      𝔼 V : Fin d → W m, g (eval V a) * g (eval V b) =
+      if a = b then 𝔼 x, g x ^ 2 else 0 := by
     split_ifs with h
     · subst b; simp only [← sq]; exact push _ (one_surj a (mem_erase.mp ha).1) (fun x ↦ g x ^ 2)
     · rw [pair_uniform a b (mem_erase.mp ha).1 (mem_erase.mp hb).1 h (fun z ↦ g z.1 * g z.2),
         avprod, hg, zero_mul]
-  simp only [sq, sum_mul, mul_sum, avsum]
+  simp only [sq, sum_mul, mul_sum, Finset.expect_sum_comm]
   rw [sum_comm]
-  calc _ = ∑ a ∈ S d, ∑ b ∈ S d, if a = b then avg (fun x ↦ g x ^ 2) else 0 :=
+  calc _ = ∑ a ∈ S d, ∑ b ∈ S d, if a = b then 𝔼 x, g x ^ 2 else 0 :=
             sum_congr rfl fun a ha ↦ sum_congr rfl fun b hb ↦ cross a ha b hb
-    _ = ∑ _a ∈ S d, avg (fun x ↦ g x ^ 2) := sum_congr rfl (fun a ha ↦ by
+    _ = ∑ _a ∈ S d, 𝔼 x, g x ^ 2 := sum_congr rfl (fun a ha ↦ by
       rw [sum_ite_eq, ite_eq_left ha])
     _ = _ := by rw [sum_const, nsmul_eq_mul]; simp only [sq]
 
@@ -202,7 +197,7 @@ on the whole ambient cube. This does not condition on the sampled subspace or it
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(2), p. 276; the radius in the exercise is expressed here as a finite uniform disagreement probability. -/
 noncomputable def dist {m : ℕ} (r : (Fin m → ZMod 2) → ZMod 2)
-    (c : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2) := avg (fun x ↦ if r x ≠ c x then 1 else 0)
+    (c : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2) : ℝ := 𝔼 x, (if r x ≠ c x then 1 else 0)
 
 /-- **Per-target failure over the first-stage map.**
 Let $K=2^d-1>0$. If the received word has error fraction at most $1/2-ε$, the probability
@@ -214,8 +209,8 @@ the hint specifies a random map and a dimension scale. The finite second-moment 
 constant are proved here. -/
 theorem fixed_failure {d m : ℕ} (hd : 0 < d) {ε : ℝ} (he : 0 < ε) (r : (Fin m → ZMod 2) → ZMod 2)
     (c : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2) (hr : dist r c ≤ 1 / 2 - ε) (x : Fin m → ZMod 2) :
-    avg (fun V : Fin d → Fin m → ZMod 2 ↦
-      if candidate r V (fun j ↦ c (V j)) x ≠ c x then 1 else 0) ≤
+    𝔼 V : Fin d → Fin m → ZMod 2,
+      (if candidate r V (fun j ↦ c (V j)) x ≠ c x then (1 : ℝ) else 0) ≤
       1 / (4 * ((2 : ℝ) ^ d - 1) * ε ^ 2) := by
   let f (v : W m) : ℝ := if r v ≠ c v then 1 else 0
   let p := dist r c; let g v := f (x + v) - p
@@ -224,14 +219,15 @@ theorem fixed_failure {d m : ℕ} (hd : 0 < d) {ε : ℝ} (he : 0 < ε) (r : (Fi
   have hK : K = 2 ^ d - 1 := by
     dsimp [K]; exact sub_eq_of_eq_add (by exact_mod_cast hc.symm) |>.symm
   have hk : 0 < K := by rw [hK]; have := one_lt_pow₀ (by norm_num : 1 < (2 : ℝ)) hd.ne'; linarith
-  have mean : avg (fun v ↦ f (x + v)) = p := shift f x
-  have mz : avg g = 0 := by
-    unfold g avg; rw [sum_sub_distrib, sub_div]; change avg _ - _ = _
-    simp [mean, nsmul_eq_mul, mul_div_cancel_left₀]
-  have var : avg (fun v ↦ g v ^ 2) = p * (1 - p) := by
+  have mean : 𝔼 v, f (x + v) = p := shift f x
+  have mz : 𝔼 v, g v = 0 := by
+    unfold g; rw [Finset.expect_sub_distrib, mean, Fintype.expect_const, sub_self]
+  have var : 𝔼 v, g v ^ 2 = p * (1 - p) := by
     have eq v : g v ^ 2 = f (x + v) * (1 - 2 * p) + p ^ 2 := by
       dsimp [g, f]; split_ifs <;> ring
-    simp only [avg, eq, sum_add_distrib, ← sum_mul, add_div, sum_const, card_univ, nsmul_eq_mul]
+    rw [Fintype.expect_eq_sum_div_card] at mean
+    simp only [Fintype.expect_eq_sum_div_card, eq, sum_add_distrib, ← sum_mul, add_div, sum_const,
+      card_univ, nsmul_eq_mul]
     have hp : ∑ v, f (x + v) = p * Fintype.card (W m) := (div_eq_iff (by positivity)).mp mean
     rw [hp]; field_simp; ring
   let bad (V : Fin d → W m) := candidate r V (advice c V) x ≠ c x
@@ -246,12 +242,13 @@ theorem fixed_failure {d m : ℕ} (hd : 0 < d) {ε : ℝ} (he : 0 < ε) (r : (Fi
       rw [one_mul, hs]; apply pow_le_pow_left₀ (mul_nonneg hk.le he.le)
       nlinarith only [hi', mul_le_mul_of_nonneg_left hr hk.le]
     · simp only [zero_mul]; positivity
-  have H := avle mark; rw [energy g mz, var] at H
-  have hmul : avg (fun V ↦ (if bad V then 1 else 0) * (K * ε) ^ 2) =
-      avg (fun V ↦ if bad V then 1 else 0) * (K * ε) ^ 2 := by simp only [avg, ← sum_mul]; ring
+  have H := Finset.expect_le_expect (s := univ) (fun V _ ↦ mark V); rw [energy g mz, var] at H
+  have hmul : 𝔼 V : Fin d → W m, (if bad V then (1 : ℝ) else 0) * (K * ε) ^ 2 =
+      (𝔼 V : Fin d → W m, if bad V then (1 : ℝ) else 0) * (K * ε) ^ 2 :=
+    (Finset.expect_mul _ _ _).symm
   rw [hmul] at H; rw [← hK, le_div_iff₀ (by positivity)]
   apply le_of_mul_le_mul_left (a := K) _ hk
-  change K * (avg (fun V ↦ if bad V then 1 else 0) * (4 * K * ε ^ 2)) ≤ K * 1
+  change K * ((𝔼 V : Fin d → W m, if bad V then (1 : ℝ) else 0) * (4 * K * ε ^ 2)) ≤ K * 1
   change _ ≤ K * (p * (1 - p)) at H
   nlinarith only [H, mul_nonneg hk.le (sq_nonneg (p - 1 / 2))]
 
@@ -268,33 +265,30 @@ Using the same label for both calls, subtract the candidate's value at a fresh u
 from its value at $x+z$. This reads at most $2(2^d-1)$ received positions counting repeated
 queries. It does not give a deterministic linear-time second stage.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.8, Problem 7.12(2), p. 276; here random translation upgrades a good average-input candidate to bounded error at every target. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version, §7.8,
+Problem 7.12(2), p. 276; this second stage is defined here. -/
 @[expose] def decode {d m : ℕ} (r : (Fin m → ZMod 2) → ZMod 2)
     (L : (Fin d → Fin m → ZMod 2) × (Fin d → ZMod 2)) (x z : Fin m → ZMod 2) :=
   candidate r L.1 L.2 (x + z) - candidate r L.1 L.2 z
 
-private lemma avconst {A : Type*} [Fintype A] [Nonempty A] (a : ℝ) : avg (fun _ : A ↦ a) = a := by
-  simp [avg, nsmul_eq_mul, Fintype.card_ne_zero, mul_div_cancel_left₀]
-private lemma avsub {A : Type*} [Fintype A] (f g : A → ℝ) :
-    avg (fun x ↦ f x - g x) = avg f - avg g := by simp only [avg, sum_sub_distrib, sub_div]
-private lemma avmul {A : Type*} [Fintype A] (t : ℝ) (f : A → ℝ) :
-    avg (fun x ↦ t * f x) = t * avg f := by simp only [avg, ← mul_sum]; ring
-
 private lemma amplify {m : ℕ} (u : W m → B) (c : W m →ₗ[B] B) (x : W m) : 1 - 2 * dist u c ≤
-    avg (fun z ↦ if u (x + z) - u z = c x then 1 else 0) := by
+    𝔼 z, (if u (x + z) - u z = c x then (1 : ℝ) else 0) := by
   let f (w : W m) : ℝ := if u w ≠ c w then 1 else 0
-  have H := avle (f := fun z ↦ 1 - f (x + z) - f z)
-    (g := fun z ↦ if u (x + z) - u z = c x then 1 else 0) (fun z ↦ by
+  have H := Finset.expect_le_expect (s := univ) (f := fun z ↦ 1 - f (x + z) - f z)
+    (g := fun z ↦ if u (x + z) - u z = c x then (1 : ℝ) else 0) (fun z _ ↦ by
       dsimp [f]; split_ifs <;> simp_all [map_add])
-  rw [avsub, avsub, avconst, shift] at H; change 1 - 2 * avg f ≤ _; linarith
+  rw [Finset.expect_sub_distrib, Finset.expect_sub_distrib, Fintype.expect_const, shift] at H
+  change 1 - 2 * 𝔼 w, f w ≤ _; linarith
 
 open scoped Classical in
 /-- **Local list correction with one advice label good for all targets.**
 Suppose the received word disagrees with the fixed codeword on a fraction at most $1/2-ε$.
 Take $ε>0$ and choose $d>0$ satisfying $(2^d-1)ε^2\ge9/2$. With
-probability at least two thirds over the map, its list contains a single label for which
-every $x$ has success probability at least two thirds over the fresh translation. This
-holds separately for each close codeword, not simultaneously for every codeword or coin.
+probability at least two thirds over the map, its list contains at least one label for which
+every $x$ has success probability at least two thirds over the fresh translation. So the random
+translation in `decode` turns a candidate that is good on average over inputs into bounded
+error at every target. This holds separately for each close codeword, not simultaneously for
+every codeword or coin.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §7.6, Definition 7.54, p. 254,
 and §7.8, Problem 7.12(2), p. 276; the exercise asks for local list decoding. The two-stage finite
@@ -303,26 +297,29 @@ probability guarantee and sufficient constants are proved here for every linear 
 theorem list_success {d m : ℕ} (hd : 0 < d) {ε : ℝ} (he : 0 < ε)
     (hk : 9 / 2 ≤ ((2 : ℝ) ^ d - 1) * ε ^ 2) (r : (Fin m → ZMod 2) → ZMod 2)
     (c : (Fin m → ZMod 2) →ₗ[ZMod 2] ZMod 2) (hr : dist r c ≤ 1 / 2 - ε) :
-    2 / 3 ≤ avg (fun V : Fin d → Fin m → ZMod 2 ↦ if ∃ L ∈ labels V,
-      ∀ x, 2 / 3 ≤ avg (fun z ↦ if decode r L x z = c x then 1 else 0) then 1 else 0) := by
+    2 / 3 ≤ 𝔼 V : Fin d → Fin m → ZMod 2, (if ∃ L ∈ labels V,
+      ∀ x, 2 / 3 ≤ 𝔼 z, (if decode r L x z = c x then (1 : ℝ) else 0) then (1 : ℝ) else 0) := by
   let D (V : Fin d → W m) := dist (candidate r V (advice c V)) c
   have hx (x : W m) := fixed_failure (d := d) hd he r c hr x
-  have hE : avg D ≤ 1 / 18 := by
-    change avg (fun V ↦ avg (fun x ↦ if candidate r V (advice c V) x ≠ c x then 1 else 0)) ≤ _
-    rw [swap]; apply le_trans (avle hx); rw [avconst]; apply (div_le_iff₀ (by nlinarith)).mpr
+  have hE : 𝔼 V, D V ≤ 1 / 18 := by
+    change 𝔼 V : Fin d → W m, 𝔼 x : W m,
+      (if candidate r V (advice c V) x ≠ c x then (1 : ℝ) else 0) ≤ _
+    rw [Finset.expect_comm]; apply le_trans (Finset.expect_le_expect fun x _ ↦ hx x)
+    rw [Fintype.expect_const]; apply (div_le_iff₀ (by nlinarith)).mpr
     nlinarith
   have H (V : Fin d → W m) : 1 - 6 * D V ≤ (if ∃ L ∈ labels V, ∀ x,
-      2 / 3 ≤ avg (fun z ↦ if decode r L x z = c x then 1 else 0) then 1 else 0) := by
-    have hn : 0 ≤ D V := by dsimp [D, dist, avg]; positivity
+      2 / 3 ≤ 𝔼 z, (if decode r L x z = c x then (1 : ℝ) else 0) then (1 : ℝ) else 0) := by
+    have hn : 0 ≤ D V := by dsimp [D, dist]; rw [Fintype.expect_eq_sum_div_card]; positivity
     split_ifs with h
     · linarith
     · have hd' : ¬D V ≤ 1 / 6 := by
         intro H; apply h; refine ⟨(V, advice c V), mem_map.mpr ⟨_, mem_univ _, rfl⟩, fun x ↦ ?_⟩
         have hh := amplify (candidate r V (advice c V)) c x
-        change _ ≤ avg (fun z ↦ if decode r (V, advice c V) x z = c x then 1 else 0) at hh
+        change _ ≤ 𝔼 z, (if decode r (V, advice c V) x z = c x then (1 : ℝ) else 0) at hh
         change dist (candidate r V (advice c V)) c ≤ _ at H; linarith
       linarith
-  have hh := avle H; rw [avsub, avconst, avmul] at hh; linarith
+  have hh := Finset.expect_le_expect (s := univ) fun V _ ↦ H V
+  rw [Finset.expect_sub_distrib, Fintype.expect_const, ← Finset.mul_expect] at hh; linarith
 
 /-- **A finite dimension and explicit list and query budgets.**
 For $ε>0$ there is a positive dimension with enough nonzero parameters for the two-stage
