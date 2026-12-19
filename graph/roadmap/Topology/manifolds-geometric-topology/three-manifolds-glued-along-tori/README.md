@@ -5,3 +5,5 @@ A torus can separate two solid tori, or it can be a fibre that one meets again a
 - [Meridians in a genus-one gluing](meridians-in-a-genus-one-gluing.md)
 - [Integral homology of torus mapping tori](integral-homology-of-torus-mapping-tori.md)
 - [Two fibrations of the integral Heisenberg three-manifold](two-fibrations-of-the-heisenberg-three-manifold.md)
+- [Universal cover of a linear genus-one gluing](universal-cover-of-a-linear-genus-one-gluing.md)
+- [Counting connected covers of a linear genus-one gluing](counting-connected-covers-of-a-linear-genus-one-gluing.md)
