@@ -1179,11 +1179,6 @@ theorem noSaleProb_mono {p p' : ι → ℝ} (hpp' : ∀ i, p i ≤ p' i) :
   exact ENNReal.toReal_mono (measure_ne_top _ _)
     (measure_mono fun v hv i => (hv i).trans_le (hpp' i))
 
-omit h in
-theorem expectedRevenue_nonneg [LinearOrder ι] {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) :
-    0 ≤ expectedRevenue f a b p :=
-  integral_nonneg fun _ => revenue_nonneg hp
-
 variable [LinearOrder ι]
 
 /-- **Chawla–Hartline–Kleinberg, Theorem 14** (arXiv:0808.1671v1, §3.1). For one unit-demand
@@ -1204,7 +1199,8 @@ theorem expectedRevenue_le_three_mul_reservePrice (ν₁₂ : ℝ)
     have hχ : 1 / 2 ≤ noSaleProb f a b (fun i => h.reservePrice i 0) := by
       rw [← hν₁₂]; exact h.noSaleProb_mono fun i => h.reservePrice_mono i hlt
     have h2 := h.expectedRevenue_le_two_mul hc hχ q
-    have hR := expectedRevenue_nonneg (f := f) (a := a) (b := b) hc.nu_le
+    have hR : 0 ≤ expectedRevenue f a b (fun i => h.reservePrice i 0) :=
+      integral_nonneg fun _ => revenue_nonneg hc.nu_le
     linarith
 
 end RegularValues
@@ -1476,7 +1472,8 @@ theorem expectedRevenue_le_three_mul_of_cutoff_half {ν₁₂ : ℝ} {p : ι →
     have hχ0 : 1 / 2 ≤ noSaleProb f a b (fun i => h.reservePrice i 0) :=
       hχ ▸ h.noSaleProb_le_of_cutoff hc hc0 (not_le.mp h0)
     have h2 := h.expectedRevenue_le_two_mul hc0 hχ0 q
-    have hR := expectedRevenue_nonneg (f := f) (a := a) (b := b) hc0.nu_le
+    have hR : 0 ≤ expectedRevenue f a b (fun i => h.reservePrice i 0) :=
+      integral_nonneg fun _ => revenue_nonneg hc0.nu_le
     linarith
 
 /-- **A single virtual price is a 3-approximation for every regular instance.** An extension of

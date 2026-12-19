@@ -188,10 +188,10 @@ private lemma unique {ι : Type*} {a b : ι → ℝ} {r q : ι → ℝ → ℝ}
 For two unit-speed work-conserving disciplines with the same post-arrival initial workload,
 arrival times and service requirements, the total remaining workloads agree at every nonnegative
 time on every sample path. The customers are countable, only finitely many have arrived by each
-finite time, and demands are finite and nonnegative. Residual requirements are between zero and
-the demand, vanish before arrival and are nonincreasing afterwards. Workload is measurable and
-its change equals incoming work minus elapsed busy time. At each positive time the jump equals
-the total arriving demand. On an arrival-free interval $(s,t]$ the workload at $t$ is
+finite time, and demands are finite. Residual requirements are between zero and the demand (so
+demands are nonnegative), vanish before arrival and are nonincreasing afterwards. Workload is
+measurable and its change equals incoming work minus elapsed busy time. At each positive time the
+jump equals the total arriving demand. On an arrival-free interval $(s,t]$ the workload at $t$ is
 $\max(0,V(s)-(t-s))$. Both disciplines have the same busy-period components. If the first has
 time-independent one-time marginals, both have the same constant extended nonnegative mean.
 
@@ -205,7 +205,6 @@ public theorem workloadIndependentOfServiceOrder
     (μ : Measure Ω) [IsProbabilityMeasure μ]
     (a b : Ω → ι → ℝ) (R : Fin 2 → Ω → ι → ℝ → ℝ)
     (harrivals : ∀ ω t, 0 ≤ t → Set.Finite {i | a ω i ≤ t})
-    (hservice : ∀ ω i, 0 ≤ b ω i)
     (hwork : ∀ k ω, IsWorkConserving (a ω) (b ω) (R k ω))
     (hinitial : ∀ ω, workload (R 0 ω) 0 = workload (R 1 ω) 0) :
     (∀ ω,
@@ -225,6 +224,9 @@ public theorem workloadIndependentOfServiceOrder
         (∫⁻ ω, ENNReal.ofReal (workload (R k ω) t) ∂μ) =
           ∫⁻ ω, ENNReal.ofReal (workload (R 0 ω) 0) ∂μ) := by
   classical
+  -- Demands are nonnegative: they bound a residual requirement, which is nonnegative.
+  have hservice : ∀ ω i, 0 ≤ b ω i := fun ω i =>
+    ((hwork 0 ω).1 i 0).1.trans ((hwork 0 ω).1 i 0).2.1
   have grid (ω : Ω) {t : ℝ} (ht : 0 ≤ t) :
       ∃ G : Finset ℝ, ∀ i, 0 < b ω i → a ω i ∈ Ioo 0 t → a ω i ∈ G := by
     refine ⟨((harrivals ω t ht).toFinset.filter (fun i ↦ 0 < b ω i)).image (a ω), fun i hp hi ↦ ?_⟩

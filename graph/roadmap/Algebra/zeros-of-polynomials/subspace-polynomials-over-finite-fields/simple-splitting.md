@@ -5,7 +5,7 @@ Let $q$ be a prime power, let $2<k<n$, and put $F=\mathbb F_{q^n}$. Consider a p
 ## Depends on
 
 - [A subspace polynomial relative to a finite field](subspace-polynomial.md)
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md)
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
