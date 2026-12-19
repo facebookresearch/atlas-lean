@@ -90,18 +90,17 @@ private theorem rising (p : ℝ) (pp : p ∈ Ioo (0 : ℝ) 1) (n : ℕ) (hn : 0 
     (show 0<(n:ℝ)*A q n-2*(q*W q n) by linarith only [m]),mul_le_mul_of_nonneg_right h w]
 
 /-- **An exponentially rare second certificate selects one exact batch width.**
-A batch of $j$ agents obtains two certificates if at least one agent passes each of two
-independent checks. The first check is fair, the second succeeds with probability $p$,
-and all trials are independent. $V(j)$ is the expected count of doubly certified batches
-per agent when all positive widths are $j$. Consider $p=s/2^N$, where $1<s\le2$ is fixed.
-For every sufficiently large $N$ the unique best positive integer width is exactly $N$,
-not just asymptotic to $N$. Equivalently on the boundary $p=2^{-m}$ the winning width
-is $m+1$, not $m$. The endpoint choice matters despite both candidate widths differing
-by a negligible fraction of the batch. No finite upper width is imposed.
+Let $1<s\le 2$. For a natural number $N$ put $p=s/2^N$ and, for each positive integer $j$,
+$V(j)=(1-2^{-j})(1-(1-p)^j)/j$. For every sufficiently large $N$ we have $0<p<1$, $N>0$,
+and $V(j)<V(N)$ for every positive integer $j\ne N$. In particular, for $s=2$: for every
+sufficiently large $m$, at $p=2^{-m}$ the unique best width is $m+1$, not $m$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent certificate trials. The
-exact integer width and the choice at dyadic boundaries are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, defines product probability spaces. In the
+model behind $V$, a batch of $j$ agents is doubly certified when each of two independent checks
+(one succeeding with probability $1/2$, the other with probability $p$) is passed by at least
+one of the $j$ agents, and $V(j)$ is the expected number of doubly certified batches per agent;
+the model, the formula for $V$ and the result are derived here. -/
 theorem rare_certificate_batch_width (s : ℝ) (phase : s ∈ Ioc (1 : ℝ) 2) :
     ∀ᶠ N : ℕ in atTop,let p := s*(1/2:ℝ)^N
       let V := fun j : ℕ => (1-(1/2:ℝ)^j)*(1-(1-p)^j)/(j:ℝ)
