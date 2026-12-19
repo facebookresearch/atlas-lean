@@ -508,12 +508,9 @@ lemma IsCircularOrbit.norm_vel_eq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircul
 satisfies Kepler's third law `T ^ 2 = 4 π ^ 2 R ^ 3 / μ` (`kepler_third_law`). -/
 lemma IsCircularOrbit.period_sq {μ R : ℝ} {r v : ℝ → ℂ} (h : IsCircularOrbit μ R r v) (t : ℝ) :
     (2 * Real.pi * R / ‖v t‖) ^ 2 = 4 * Real.pi ^ 2 * R ^ 3 / μ := by
-  have hv : 0 < ‖v t‖ := by
-    rw [h.norm_vel_eq t]
-    exact Real.sqrt_pos.2 (div_pos h.mu_pos h.radius_pos)
   have hbal : ‖v t‖ ^ 2 = μ * 1 / R := by
     rw [h.norm_vel_sq t, mul_one]
-  have htl := kepler_third_law h.mu_pos one_pos h.radius_pos hv hbal rfl
+  have htl := kepler_third_law h.mu_pos one_pos h.radius_pos hbal rfl
   rwa [mul_one] at htl
 
 /-! ## E. Units
