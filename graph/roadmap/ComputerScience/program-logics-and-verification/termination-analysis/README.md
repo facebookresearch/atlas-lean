@@ -9,3 +9,4 @@ Ranking functions for loops given by linear constraints and the size-change prin
 - [Membership in the transition polyhedron](mem-transition-polyhedron-iff.md)
 - [Rational step by guard and update](rational-step-iff.md)
 - [Integer step by guard and update](integer-step-iff.md)
+- [Heap termination, variance analysis, and non-termination logics](heap-termination-and-nontermination/README.md)

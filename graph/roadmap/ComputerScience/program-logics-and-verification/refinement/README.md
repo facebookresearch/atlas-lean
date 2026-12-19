@@ -21,3 +21,4 @@
 - [Machine Behavior iff omega Execution](machine-behavior-iff-omega-execution.md)
 - [Abstraction refinement and property-directed reachability](abstraction-refinement-and-pdr/README.md)
 - [Typestate and protocol-conformance verification](typestate-and-protocol-conformance/README.md)
+- [Concurrent object abstraction and hindsight linearizability](concurrent-object-abstraction-and-hindsight/README.md)
