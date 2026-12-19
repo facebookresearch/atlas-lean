@@ -12,6 +12,10 @@ Fractional Brownian motion is neither a Markov process nor a semimartingale for 
 - [Markov processes with full support have conditional full support](markov-processes-with-full-support-have-conditional-full-support.md)
 - [Dense range of a weighted Riemann–Liouville operator](dense-range-of-weighted-riemann-liouville-operators.md)
 - [Integrals of processes with conditional full support](integrals-of-processes-with-conditional-full-support.md)
+- [Brownian Volterra representation of fractional Brownian motion](brownian-volterra-representation-of-fractional-brownian-motion.md)
+- [Conditional Gaussian law of fractional Brownian motion](conditional-gaussian-law-of-fractional-brownian-motion.md)
+- [Support of the fractional Brownian innovation](support-of-the-fractional-brownian-innovation.md)
+- [Fractional integral factorization of the fractional Brownian kernel](fractional-integral-factorization-of-the-fractional-brownian-kernel.md)
 
 ## Sources
 

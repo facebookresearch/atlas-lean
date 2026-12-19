@@ -9,10 +9,15 @@ Let $X$ be a fractional Brownian motion with Hurst parameter $H \in (0, 1)$, tha
 ## Proof depends on
 
 - [Dense range of a weighted Riemann–Liouville operator](dense-range-of-weighted-riemann-liouville-operators.md)
+- [Brownian Volterra representation of fractional Brownian motion](brownian-volterra-representation-of-fractional-brownian-motion.md)
+- [Conditional Gaussian law of fractional Brownian motion](conditional-gaussian-law-of-fractional-brownian-motion.md)
+- [Support of the fractional Brownian innovation](support-of-the-fractional-brownian-innovation.md)
+- [Fractional integral factorization of the fractional Brownian kernel](fractional-integral-factorization-of-the-fractional-brownian-kernel.md)
 
 ## Expansion
 
-A proof must establish: the reduction of the claim to full support of the conditional law of $X|_{[v, T]}$ given $\mathcal F_v$ on the paths starting at $X_v$; the representation $X_t = \int_0^t K_H(t, s)\, dW_s$ for a Brownian motion $W$ generating the same filtration (Decreusefond and Üstünel, *Potential Analysis* 10 (1999), Corollary 3.1), so that conditionally on $\mathcal F_v$ the process is Gaussian with a deterministic covariance; that the support of a continuous Gaussian process is the closure of its reproducing kernel Hilbert space (Kallianpur (1971), Theorem 3); the factorization of $K_H$ through fractional integrals (Decreusefond and Üstünel, Theorem 2.1); and the density of the reproducing kernel Hilbert space, which for $H < 1/2$ follows from the linked lemma applied twice and for $H \ge 1/2$ needs its own argument. Each of the three cited results needs its own page, linked here. Until these are in place, this page is not ready.
+
+The [Brownian Volterra representation](brownian-volterra-representation-of-fractional-brownian-motion.md) identifies the past filtration, and the [conditional Gaussian law](conditional-gaussian-law-of-fractional-brownian-motion.md) separates the past-dependent mean from the future innovation. The [support of the innovation](support-of-the-fractional-brownian-innovation.md) is the uniform closure of the truncated kernel range. Choosing the kernel given by the [fractional integral factorization](fractional-integral-factorization-of-the-fractional-brownian-kernel.md) gives two factors to which the [weighted dense-range lemma](dense-range-of-weighted-riemann-liouville-operators.md) applies when $H<1/2$. To complete the proof, establish density for $1/2<H<1$, handle the Brownian case $H=1/2$, and show that the path map $x\mapsto\exp(\sigma x+f)$ carries conditional support on real paths starting at $X_v$ to conditional support on positive paths starting at $S_v$, without changing the natural filtration.
 
 ## Sources
 
