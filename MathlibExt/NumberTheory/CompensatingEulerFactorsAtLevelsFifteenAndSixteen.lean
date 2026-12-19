@@ -131,19 +131,29 @@ set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1400000 in
 -- Use the finite prime-pair census and the lower bound for the least argument.
 /-- **Equal coefficients from unequal Euler factors at levels 15 and 16.**
-At levels 15 and 16 the order $f$ of a unit prime $p$ gives the local factor
-$(1-T^f)^{-8/f}$. For primes $7\le p<q\le199$ and $1\le e,h\le8$, a positive coefficient
-at $p^eq^h$ agrees across the two levels despite unequal coefficients at $p^e$ precisely when
-the orders for $q$ reverse the unequal orders for $p$, one order is 4, and $e=h=4$ or $e=h=8$.
-There are 176 such choices on 88 prime pairs. The least argument is $7^4 11^4=35153041$,
-with coefficient 20. Clark gives the Euler factors; these finite coincidences are derived here.
+For $N \in \{15, 16\}$ and a prime $p$, let $f_N(p)$ be the multiplicative order of $p$
+modulo $N$, and let $a_N(p^e)$ be the coefficient of $T^e$ in
+$(\sum_{f_N(p) \mid n} T^n)^{8/f_N(p)}$.
+The coefficient at $p^e q^h$ at level $N$ is $a_N(p^e)\,a_N(q^h)$.
+For every $d \ge 1$, $(1-T^d)\sum_{d \mid n} T^n = 1$, so the series above is
+$(1-T^{f_N(p)})^{-8/f_N(p)}$. For primes $7 \le p \le 199$ and $0 \le e \le 8$, with $f = f_N(p)$,
+$a_N(p^e)$ equals $\binom{8/f+e/f-1}{e/f}$ if $f \mid e$ and $0$ otherwise.
+For all primes $7 \le p, q \le 199$ and $1 \le e, h \le 8$, the coefficient at $p^e q^h$ is
+positive and the same at both levels while $a_{15}(p^e) \ne a_{16}(p^e)$ exactly when
+$f_{15}(p) = f_{16}(q)$, $f_{16}(p) = f_{15}(q)$, $f_{15}(p) \ne f_{16}(p)$, one of $f_{15}(p)$,
+$f_{16}(p)$ is 4, and $e = h = 4$ or $e = h = 8$. With $p < q$ in addition, there are 176 such
+choices $(p, q, e, h)$, on 88 pairs of primes, and $p^e q^h \ge 7^4 11^4 = 35153041$, attained
+at $p = 7$, $q = 11$, $e = h = 4$, where the coefficient at level 15 is 20.
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
-[Chapter 17, §3, Proposition 17.4, pp. 219–220](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=219). -/
+Source: the statement is derived here. The series $(1-T^{f_N(p)})^{-8/f_N(p)}$ are credited as
+the Euler factors at levels 15 and 16 to Pete L. Clark,
+*Number Theory: A Contemporary Introduction* (2018), Chapter 17, §3,
+[Proposition 17.4](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=219),
+pp. 219–220 (not read; unverified). -/
 public theorem equal_coefficients_from_unequal_euler_factors_at_levels_15_and_16 :
     (∀ d : ℕ, 0 < d → (1-PowerSeries.X^d) * geometric d = 1) ∧
     (∀ (s : Bool) (p e : ℕ), sample p → e ≤ 8 → A s p e = (binomCoeff (f s p) e : ℤ)) ∧
-    (∀ p q e h : ℕ, sample p → sample q → p < q → e ∈ Icc 1 8 → h ∈ Icc 1 8 →
+    (∀ p q e h : ℕ, sample p → sample q → e ∈ Icc 1 8 → h ∈ Icc 1 8 →
       (compensation p q e h ↔ f false p = f true q ∧ f true p = f false q ∧
         f false p ≠ f true p ∧ (f false p = 4 ∨ f true p = 4) ∧ e=h ∧ (e=4 ∨ e=8))) ∧
     (∀ p q e h : ℕ, ((p,q),(e,h)) ∈ caseset ↔ sample p ∧ sample q ∧ p < q ∧
@@ -154,7 +164,7 @@ public theorem equal_coefficients_from_unequal_euler_factors_at_levels_15_and_16
       compensation p q e h → 35153041 ≤ p^e * q^h := by
   refine ⟨inverse, ?_, ?_, memCases, pairCount, ?_, by decide +kernel, ?_, ?_⟩
   · intro s p e hp he; rw [coef_eq _ _ _ hp he, f_eq _ _ hp]
-  · intro p q e h a b _ he hh; rw [criterion p q e h a b he hh]
+  · intro p q e h a b he hh; rw [criterion p q e h a b he hh]
     simp only [f_eq _ _ a, f_eq _ _ b, swap, decide_eq_true_eq, deg, Bool.false_eq_true,
       ite_false, ite_true]; tauto
   · rw [caseset, card_product,pairCount]; decide +kernel
