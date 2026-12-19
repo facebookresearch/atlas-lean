@@ -14,20 +14,20 @@ where $\Lambda_{g,n}^{(\Sigma,x,y,B)} \in R^*(\overline{\mathcal{M}}_{g,n})$ is 
 
 - [Eynard–Orantin topological recursion](eynard-orantin-topological-recursion.md)
 - [Additive generation of $R^*(\overline{\mathcal{M}}_{g,n})$ by decorated boundary strata](../tautological-ring/decorated-strata-additive-generators.md)
+- [Normalized Laplace times at a branch point](normalized-laplace-times-at-a-branch-point.md)
+- [Bergman edge series at two branch points](bergman-edge-series-at-two-branch-points.md)
 
 ## Proof depends on
 
 - [Eynard–Orantin topological recursion](eynard-orantin-topological-recursion.md)
 - [Airy spectral curve topological recursion and Witten–Kontsevich correlators](airy-spectral-curve-and-witten-kontsevich-correlators.md)
 - [Additive generation of $R^*(\overline{\mathcal{M}}_{g,n})$ by decorated boundary strata](../tautological-ring/decorated-strata-additive-generators.md)
+- [Finite branch-point expansion of topological recursion correlators](finite-branch-point-expansion-of-topological-recursion-correlators.md)
 
 ## Expansion
 
-This frontier umbrella theorem is still to be expanded into modular steps:
 
-- Laplace representation of the recursion kernel $K_a(z_0, z)$ and bidifferential $B(z_1, z_2)$ in local Airy coordinates $\zeta_a$ around every ramification point $a \in \mathcal{R}$ (Eynard 2014, §3);
-- graphical expansion of the Eynard–Orantin residue sum into stable graphs $\Gamma \in G_{g,n}$ labeled by ramification points $a \colon V(\Gamma) \to \mathcal{R}$ (Eynard 2014, §4);
-- identification of each vertex factor with a local Airy $\psi$-class intersection twisted by $\exp(\sum t_{a,k} \kappa_k)$, matching the Givental graph sum of a semisimple CohFT (Eynard 2014, Theorem 3.1).
+The [normalized Laplace times](normalized-laplace-times-at-a-branch-point.md) and the [Bergman edge series](bergman-edge-series-at-two-branch-points.md) specify the local vertex and edge data in Eynard's normalization. The [finite branch-point expansion](finite-branch-point-expansion-of-topological-recursion-correlators.md) gives the external residue forms and bounds the indices of the coefficients to be identified. The remaining steps are to relate the normalized leg and kernel factors to the recursion residues, organize those residues into ramification-labeled stable graphs, and identify the vertex and gluing contributions with tautological intersections. Eynard's Theorem 3.1 (p. 549) treats the one-branch-point case, not the several-branch-point graph argument.
 
 ## Sources
 
