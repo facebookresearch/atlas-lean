@@ -12,10 +12,16 @@ If $A$ and all the $A_n$ are bounded below by a single real number $c$, then for
 - [The unitary exponential of a self-adjoint operator](../unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Lower bound for a symmetric Hilbert-space operator](../unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md)
 - [Strong convergence of bounded operators](../../../bounded-operators/bounded-extension-and-operator-convergence/strong-convergence-of-operators.md)
+- [Strong resolvent convergence on subspaces](../../spectrum-of-self-adjoint-operators/spectral-projections-at-continuity-points/strong-resolvent-convergence-on-subspaces.md)
+
+## Proof depends on
+
+- [Strong limits of bounded continuous functions of the operators](../../spectrum-of-self-adjoint-operators/spectral-projections-at-continuity-points/strong-limits-of-bounded-continuous-functions.md)
+- [Zero extension for strong resolvent limits of functional calculi](zero-extension-for-strong-resolvent-limits-of-functional-calculi.md)
 
 ## Expansion
 
-Attach the strong-resolvent clause of Theorem 6.31 (pp. 179–180): under strong resolvent convergence, with the subspace convention of (6.49), $f(A_n)P_n\to f(A)$ strongly for every bounded continuous $f$ on the spectral set. For the unitary evolution use $f(\lambda)=e^{it\lambda}$; for heat evolution use $e^{-t\lambda}$ on the common spectral half-line $[c,\infty)$, bounded by $e^{-tc}$. At time zero the embedded identity is $P_n$.
+Apply the [zero-extension lemma](zero-extension-for-strong-resolvent-limits-of-functional-calculi.md) with $f(\lambda)=e^{it\lambda}$ on $\mathbb R$ for fixed real $t$. Under the common lower bound $c$, apply it with $f(\lambda)=e^{-t\lambda}$ on $[\min\{c,0\},\infty)$ for fixed $t\ge 0$. At $t=0$ the embedded identity is $P_n$. These are the two specializations in Teschl’s Corollary 6.33, (6.50)–(6.51). The only remaining readiness requirement is the proof of the linked [common-space calculus theorem](../../spectrum-of-self-adjoint-operators/spectral-projections-at-continuity-points/strong-limits-of-bounded-continuous-functions.md): strong resolvent convergence must imply strong convergence for every bounded continuous multiplier. The zero-extension lemma transfers that result to subspaces; no further prerequisite is needed for either exponential.
 
 ## Sources
 
