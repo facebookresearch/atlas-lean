@@ -1022,11 +1022,15 @@ lemma b_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     Finset.sum_neg_distrib]
   module
 
-/-- The Hermitian Jordan–Wigner Majorana XY trace in the critical empty-mode
-vacuum equals the mixed coefficient contraction with its forced phase.
+/-- For an integer N≥1 and a real J≥0, set h=J and use the antiperiodic sector. On the N-qubit
+computational space, let Xⱼ,Yⱼ,Zⱼ be the Pauli matrices, Sⱼ=∏ₗ<ⱼ Zₗ, aⱼ=SⱼXⱼ, bⱼ=SⱼYⱼ and
+cⱼ=(aⱼ+ⅈ bⱼ)/2. For k=0,…,N−1, put θₖ=(2k+1)π/N, φₖⱼ=N⁻¹ᐟ² exp(−ⅈ jθₖ), dₖ=Σⱼ φₖⱼ cⱼ and
+p(k)=−k−1 modulo N. Set wₖ=2J(1−cos θₖ)+2ⅈ J sin θₖ, uₖ=cos(arg(wₖ)/2), vₖ=sin(arg(wₖ)/2),
+using arg(0)=0, and γₖ=uₖdₖ−ⅈ vₖd†ₚ₍ₖ₎. Let Q=∏ₖ(I−γ†ₖγₖ). Define α⁻ᵢₖ=conj(φₖᵢ)(uₖ+ⅈ vₖ)
+and β⁺ⱼₖ=φₖⱼ(uₖ+ⅈ vₖ). For any cyclic sites i,j, tr(aᵢbⱼQ)=ⅈ Σₖ α⁻ᵢₖβ⁺ⱼₖ. This includes i=j
+and J=0. Here aᵢ and bⱼ denote the individual Hermitian Majorana matrices.
 
-Source: derived here from `modeField_pair_trace`, `a_modes`, `b_modes` and
-`site_majorana_fields`. -/
+Source: derived here. -/
 lemma majoranaXY_pair_trace (J : ℝ) (hJ : 0 ≤ J)
     (i j : ZMod N) :
     Matrix.trace (majoranaX ((ZMod.finEquiv N).symm i) *
