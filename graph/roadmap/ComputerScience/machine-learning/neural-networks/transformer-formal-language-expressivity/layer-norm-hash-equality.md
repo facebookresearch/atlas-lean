@@ -15,7 +15,7 @@ $$
 ## Proof depends on
 
 - [Layer normalization to a centered unit vector](centered-unit-layer-norm.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 
