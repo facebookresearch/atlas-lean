@@ -96,7 +96,7 @@ private theorem fixedPoint_le_coreness
     g i ≤ G.coreness i := by
   classical
   rw [SimpleGraph.le_coreness_iff]
-  refine SimpleGraph.subset_kCore (S := {j | g i ≤ g j}) (fun j hj => ?_) (le_refl (g i))
+  refine Set.subset_sUnion_of_mem (t := {j | g i ≤ g j}) (fun j hj => ?_) (le_refl (g i))
   have hcount : g j ≤ ((G.neighborFinset j).filter (fun l => (g j : ℝ) ≤ (g l : ℝ))).card := by
     rw [← Finset.le_hIndex_iff, hfix j]
   refine hj.trans (hcount.trans ?_)
