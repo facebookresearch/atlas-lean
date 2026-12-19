@@ -11,7 +11,8 @@
 - [Variance of importance sampling and the optimal proposal](variance-of-importance-sampling-and-the-optimal-proposal.md)
 
 - [Exact posterior marginal of a pseudo-marginal Metropolis–Hastings chain](pseudo-marginal-mh-exactness-with-unbiased-nonne.md)
-- [ABC-MCMC is reversible for the tolerance posterior](abc-mcmc-invariance-marjoram-et-al.md)
+- [ABC-MCMC transition on parameters](abc-mcmc-transition.md)
+- [Detailed balance of ABC-MCMC for the tolerance posterior](abc-mcmc-detailed-balance.md)
 
 - [ABC population Monte Carlo importance weights](abc-smc-population-monte-carlo-importance-weight.md)
 - [Importance sampling of coalescent histories is unbiased for the likelihood](importance-sampling-of-coalescent-histories-for.md)
