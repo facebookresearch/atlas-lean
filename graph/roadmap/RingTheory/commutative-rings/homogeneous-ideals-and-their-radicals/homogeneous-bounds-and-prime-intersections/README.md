@@ -1,16 +1,17 @@
-# Homogeneous bounds and prime intersections
+# The radical of a homogeneous ideal as an intersection of homogeneous primes
 
-An ideal can be bounded from below and from above by homogeneous ideals: the core is the largest one inside it, and the hull is the smallest one around it. For prime ideals in a commutative ring with suitably ordered degrees, taking the core preserves primality. Consequently, to compute the radical of a homogeneous ideal, it suffices to intersect the homogeneous primes containing it.
+Let $A$ be a commutative ring with identity, internally graded over a linearly ordered commutative additive monoid in which translation preserves and reflects the order. For every homogeneous ideal $I$ of $A$, the ordinary radical $\sqrt I$ is the intersection of the homogeneous prime ideals of $A$ that contain $I$; when $I=A$ there are none, and the intersection is $A$.
 
-## Bounds in a graded semiring
+## Idea
 
+An ideal is bounded from below and from above by homogeneous ideals: its homogeneous core is the largest homogeneous ideal inside it, and its homogeneous hull is the smallest one around it. Under the order hypothesis on the degrees, the core of any prime ideal is again prime. If a prime $P$ contains a homogeneous ideal $I$, then $I$ lies in the core of $P$, which is a homogeneous prime inside $P$. So, in the classical description of $\sqrt I$ as the intersection of all primes containing $I$, the homogeneous primes alone already give the same intersection.
+
+## Statements
+
+- [The radical as an intersection of homogeneous primes](radical-by-homogeneous-primes.md)
+- [The homogeneous core of a prime ideal is prime](prime-core.md)
 - [The greatest homogeneous left ideal inside an ideal](core-containment.md)
 - [The least homogeneous left ideal containing an ideal](hull-containment.md)
-
-## Primes in a graded commutative ring
-
-- [The homogeneous core of a prime ideal is prime](prime-core.md)
-- [The radical as an intersection of homogeneous primes](radical-by-homogeneous-primes.md)
 
 ## Related results
 

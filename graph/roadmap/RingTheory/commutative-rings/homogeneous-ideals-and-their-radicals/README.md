@@ -10,4 +10,4 @@
 
 ## Bounds and prime intersections
 
-- [Homogeneous bounds and prime intersections](homogeneous-bounds-and-prime-intersections/README.md)
+- [The radical of a homogeneous ideal as an intersection of homogeneous primes](homogeneous-bounds-and-prime-intersections/README.md)
