@@ -6,7 +6,7 @@ Propositional dynamic logic with tests has the Craig interpolation property in t
 - [Interpolants of valid PDL implications](interpolant.md)
 - [Interpolants for jointly unsatisfiable finite sets of PDL formulas](interpolant-of-unsatisfiable-pair.md)
 - [Valid implications and their unsatisfiable pairs have the same interpolants](implication-and-pair-interpolants.md)
-- [Uniform closed split PDL-tableaux](split-pdl-tableaux.md)
+- [Split PDL-tableaux](split-pdl-tableaux/README.md)
 - [Soundness and completeness of split PDL-tableaux](split-tableaux-soundness-and-completeness.md)
 - [Uniform closed split PDL-tableaux yield interpolants](interpolants-from-split-tableaux.md)
 - [Craig interpolation for propositional dynamic logic](craig-interpolation.md)

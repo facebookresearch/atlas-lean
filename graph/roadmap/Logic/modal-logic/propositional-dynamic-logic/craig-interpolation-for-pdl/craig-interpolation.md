@@ -18,6 +18,7 @@ The source's claims beyond the statement above. The source says that its proof i
 ## Proof depends on
 
 - [Valid implications and their unsatisfiable pairs have the same interpolants](implication-and-pair-interpolants.md)
+- [Interpolants for jointly unsatisfiable finite sets of PDL formulas](interpolant-of-unsatisfiable-pair.md)
 - [Soundness and completeness of split PDL-tableaux](split-tableaux-soundness-and-completeness.md)
 - [Uniform closed split PDL-tableaux yield interpolants](interpolants-from-split-tableaux.md)
 
