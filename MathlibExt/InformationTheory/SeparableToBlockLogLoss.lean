@@ -117,19 +117,24 @@ private theorem productReport_marginal {α : Type*} [Fintype α] {n : ℕ}
     _ = ∏ j, ∑ v, g j v := by rw [Fintype.prod_sum]
     _ = p i b := by simp [hsum]
 
-/-- **Converting a separable log-loss code to a joint log-loss code costs no messages.**
-Given the block report `Q m` for each message, let `p m i` be its marginal at coordinate `i`.
-There are block reports `R m` whose atom masses are the products of these marginals. They retain
-each marginal, and their joint log loss in bits per symbol equals the old separable log loss for
-every message and every word, even when a predicted symbol has mass zero. Consequently the
-expected losses agree under every joint law of source words and messages: the encoder, whether
-deterministic or randomized, is unchanged. These are the unique reports giving the indicated
-pointwise log losses on all words. No independence of the source is required.
+/-- **Converting a separable log-loss code to a joint log-loss code keeps the encoder.**
+Let the alphabet `α` and the message set `M` be finite and the block length `n` be positive.
+Given the block report `Q m` for each message `m`, let `p m i` be its marginal at coordinate
+`i`. There are block reports `R m` whose atom masses are the products of these marginals. They
+retain each marginal, and for every message and every word their joint log loss per symbol
+equals the old separable log loss, even when a predicted symbol has mass zero (both losses are
+then infinite). Logarithms are to base 2, so losses are in bits. Consequently the expected
+losses agree under every joint law of source words and messages. Only the decoder's report
+changes, to the product of its old coordinate marginals: the encoder (deterministic or
+randomized), the message set and the per-symbol distortion are unchanged. These are the unique
+reports giving the indicated pointwise log losses on all words. No independence of the source
+is required.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise V.19(a), p. 549, following (V.6), asks for the conversion from
-separable to nonseparable block log loss with unchanged `(n,M,D)`. The finite-alphabet
-pointwise identity, preservation of marginals, and uniqueness are proved here.
+separable to nonseparable block log loss with unchanged `(n,M,D)`. Base 2 gives the bits
+specialisation of the source's common-base convention. The finite-alphabet pointwise identity,
+preservation of marginals, and uniqueness are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem separable_to_block_log_loss {α M : Type*} [Fintype α] [Fintype M]
     {n : ℕ} (hn : 0 < n) (Q : M → PMF (Fin n → α)) :
