@@ -157,8 +157,11 @@ Source: A. R. Karlin and Y. Peres, *Game Theory, Alive*,
 [author's draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
 §11.1.1, Corollary 11.1.8, pp. 197–198. For normalized cake valuations with continuous,
 strictly increasing cumulative values, the book proves existence of an exactly envy-free
-interval partition. Here this is proved also for flat cumulative values, with strictly ordered
-cut coordinates and an explicit assignment permutation in that more general setting. -/
+interval partition. W. Stromquist, *Envy-free cake divisions cannot be found by finite
+protocols*, Electron. J. Combin. 15 (2008), #R11, §1 (not read; unverified), states existence of
+an envy-free division into single intervals for arbitrary nonatomic probability measures on
+$[0,1]$, crediting Stromquist (1980) and Su (1999). That the cuts are strictly increasing, so
+every piece has positive length, is derived here. -/
 theorem exists_envyFree_interval_partition (n : ℕ) (V : Fin (n + 1) → RWValuation) :
     ∃ (c : Fin (n + 2) → ℝ) (σ : Equiv.Perm (Fin (n + 1))),
       c 0 = 0 ∧ c (Fin.last (n + 1)) = 1 ∧ StrictMono c ∧ ∀ i j : Fin (n + 1),
