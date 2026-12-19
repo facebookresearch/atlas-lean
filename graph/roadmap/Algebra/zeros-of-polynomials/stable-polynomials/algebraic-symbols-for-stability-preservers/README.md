@@ -4,6 +4,10 @@ Which linear maps send stable input polynomials to stable polynomials or zero? W
 
 - [Complex-linear maps preserving stability](complex-linear-preservers.md)
 - [Real-linear maps preserving real stability](real-linear-preservers.md)
+- [A stable algebraic symbol suffices for multiaffine inputs](multiaffine-symbol-sufficiency.md)
+- [Algebraic symbols commute with operator polarization](symbol-of-polarized-operator.md)
+- [Small perturbations of a translated product preserve stability](translated-product-perturbation.md)
+- [Dimension bound for complex spaces of stable polynomials](complex-stable-subspace-dimension.md)
 
 ## Sources
 
