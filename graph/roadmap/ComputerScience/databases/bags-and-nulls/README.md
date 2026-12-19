@@ -2,7 +2,10 @@
 
 - [Bag relations and bag relational algebra](bag-relations-and-bag-relational-algebra.md)
 - [A three-valued evaluation with certainty guarantees for first-order queries](a-three-valued-evaluation-with-certainty-guarantees-for-firs.md)
-- [Which RA identities survive bag semantics](which-ra-identities-survive-bag-semantics.md)
+- [Positive bag relational algebra pushdown, cascade, and annihilator laws](positive-ra-identities-for-bag-relations.md)
+- [Bag difference and duplicate elimination](bag-difference-and-duplicate-elimination.md)
+- [Failures of set RA identities and laws for bag difference and duplicate elimination](bag-identity-failures-and-difference-laws.md)
+- [Bag difference does not distribute over bag union](bag-difference-does-not-distribute-over-union.md)
 - [Incomplete databases, possible worlds and certain answers](incomplete-databases-possible-worlds-and-certain-answers.md)
 - [Open-world semantics and certain answers with nulls](open-world-semantics-and-certain-answers-with-nulls.md)
 - [Complexity of certain answers to first-order queries](complexity-of-certain-answers-to-first-order-queries.md)
