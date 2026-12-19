@@ -59,9 +59,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+CHROMATIC SUM membership in NP is proved by `chromaticSum_mem_NP` in
+`CSLibExt.Complexity.NPComplete.ChromaticSumMemNP`. This module targets the remaining
+polynomial-time many-one reduction from SAT.
 -/
 
 /-- **SAT reduces to CHROMATIC SUM.** The reduction is polynomial-time and preserves the decision
