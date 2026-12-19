@@ -1,6 +1,6 @@
 # Star projections
 
-For a type equipped with a multiplication and a star operation, a star projection is an element $p$ satisfying both $pp=p$ and $p^*=p$. Neither associativity nor an identity is needed to state these two equations.
+Let $A$ have a multiplication and a unary operation $a\mapsto a^*$, with no star laws assumed. An element $p\in A$ is a star projection if $pp=p$ and $p^*=p$. The multiplication need not be associative or have an identity.
 
 ## Idea
 

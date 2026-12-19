@@ -1,5 +1,5 @@
 # Star-preserving algebra maps without a unit requirement — definition
 
-Let a monoid act distributively on two possibly nonunital and nonassociative semirings, each equipped with a star operation. A nonunital star algebra homomorphism between them preserves zero, addition and multiplication, commutes with multiplication by every scalar, and carries the star of each element to the star of its image. No identity or involutivity condition on star is needed for this definition.
+Let a monoid $R$ act on two possibly nonunital and nonassociative semirings $A,B$ by operations preserving addition and zero. Equip each semiring with a unary star operation, with no star laws assumed. A nonunital star algebra homomorphism is a map $f:A\to B$ preserving zero, addition and multiplication, with $f(r\cdot a)=r\cdot f(a)$ and $f(a^*)=f(a)^*$ for all $r\in R$ and $a\in A$. It need not preserve a multiplicative identity.
 
 Source: Mathlib, [`NonUnitalStarAlgHom`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Star/StarAlgHom.lean#L53 "NonUnitalStarAlgHom").

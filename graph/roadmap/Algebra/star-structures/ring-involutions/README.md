@@ -1,6 +1,6 @@
 # Ring involutions
 
-On a semiring $R$, a ring involution is a semiring equivalence from $R$ to its multiplicative opposite whose underlying operation, applied twice, is the identity. It preserves addition and unit and reverses products.
+For a semiring $R$, let $R^{\mathrm{op}}$ denote the same additive structure with the order of multiplication reversed. A ring involution is a semiring equivalence $R\to R^{\mathrm{op}}$ whose underlying function on the elements of $R$ gives the identity when applied twice.
 
 ## Idea
 
