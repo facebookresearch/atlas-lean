@@ -10,7 +10,8 @@ for every position of the single argument $A$; i.e. $t(b_1,\dots,b_{i-1},a,b_{i+
 
 ## Depends on
 
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](../finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [PPDefinable](../finite-domain-csp-dichotomy/ppdefinable.md)
 
 ## Sources
 

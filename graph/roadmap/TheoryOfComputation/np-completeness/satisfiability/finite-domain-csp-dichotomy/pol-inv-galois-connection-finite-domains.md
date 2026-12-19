@@ -8,9 +8,17 @@ Preservation of pp-definable relations is a direct check. Conversely, given $S$ 
 
 ## Depends on
 
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](is-polymorphism.md)
+- [Preserves](preserves.md)
+- [PPDefinable](ppdefinable.md)
 - [Log-space many-one reductions](../../../complexity-classes/time-and-space-complexity-classes/log-space-red.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
+
+## Proof depends on
+
+- [Categorical Power](categorical-power.md)
+- [Polymorphisms clone wanted](polymorphisms-clone-wanted.md)
 
 ## Sources
 

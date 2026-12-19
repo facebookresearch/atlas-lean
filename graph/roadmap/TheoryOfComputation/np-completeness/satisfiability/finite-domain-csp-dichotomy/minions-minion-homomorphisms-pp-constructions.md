@@ -6,7 +6,9 @@ A structure $\mathbb{B}$ is a **pp-power** of $\mathbb{A}$ if its domain is $A^k
 
 ## Depends on
 
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [PPDefinable](ppdefinable.md)
+- [Polymorphisms clone wanted](polymorphisms-clone-wanted.md)
 - [Cores of finite relational structures](cores-of-finite-relational-structures.md)
 
 ## Sources
