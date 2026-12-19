@@ -35,8 +35,20 @@
 
 ## Substitution rates under a distribution of fitness effects
 
+In the F-based model, let $k_N$ be the substitution rate at effective population size $N$
+and $u>0$ the mutation rate. For a gamma distribution with fixed shape $a>0$ and rate $r>0$,
+write $y=4N|s|$ for the scaled strength of a deleterious effect $s$. As $N$ grows,
+the weight $e^{-ry/(4N)}$ increases to one for each fixed $y>0$. The remaining factor
+$y^a/(e^y-1)$ behaves like $y^{a-1}$ at zero and decays exponentially at infinity.
+For example, at $a=0.4$ and $r=2$ the limiting value of $N^a k_N/u$ is about $0.9414$.
+
+Historical background: T. Ohta, *Slightly deleterious mutant substitutions in evolution*,
+Nature 246 (1973), pp. 96–98, doi:10.1038/246096a0 (not read; unverified).
+
 - [Monotonicity of the deleterious F-based rate model](nearly-neutral-theory-substitution-rate-decrease.md)
-- [Gamma-DFE power law for the F-based substitution rate](gamma-dfe-power-law-dependence-of-substitution-r.md)
+- [Scaled integral for the gamma-DFE substitution rate](gamma-dfe-rate-integral.md)
+- [The Hurwitz zeta factor in the gamma-DFE substitution rate](gamma-dfe-rate-factor.md)
+- [Gamma-DFE power law for the F-based substitution rate](gamma-dfe-rate-limit.md)
 - [Adaptive proportion from a full distribution of fitness effects](adaptive-proportion-from-a-full-dfe.md)
 - [Full-DFE model of polymorphism and divergence counts](full-dfe-model-of-polymorphism-and-divergence-counts.md)
 - [Gamma-DFE power law for the nonsynonymous-to-synonymous diversity ratio](gamma-dfe-power-law-for-the-nonsynonymous-diversity-ratio.md)
