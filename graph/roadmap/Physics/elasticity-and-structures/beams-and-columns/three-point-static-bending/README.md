@@ -4,3 +4,4 @@ These pages describe a downward point load on a finite beam with two simple supp
 
 - [Static point-load problem with two simple supports](finite-beam-with-an-interior-point-load.md)
 - [Deflection under a centered unit load on a simply supported beam of length two](centered-unit-load-on-a-length-two-beam.md)
+- [Laplace transform of the unit-shifted cubic term](unit-shifted-cubic-laplace-transform.md)
