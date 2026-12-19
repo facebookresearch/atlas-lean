@@ -10,16 +10,13 @@ is exact. The first two maps in each degree are induced by the inclusions $A \to
 
 Augment $C_*(A)$ and $C_*(X)$ by $\mathbb{Z}$ in degree $-1$, using the augmentation $\varepsilon$. The inclusion is the identity on the added $\mathbb{Z}$, so the quotient is still $C_*(X, A)$. This gives a short exact sequence of chain complexes $0 \to \tilde C_*(A) \to \tilde C_*(X) \to C_*(X, A) \to 0$. Since $A$ and $X$ are nonempty, $\varepsilon$ is surjective, and the homology of each augmented complex is its reduced homology, zero in degree $-1$. The long exact sequence in homology of a short exact sequence of chain complexes is then the stated sequence.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex.
-
 ## Depends on
 
 - [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
 - [Relative singular homology of a pair of spaces](relative-homology.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Topological space](../../../topological-spaces/topological-space.md)
+- [Reduced homology groups H̃_n(X) of a nonempty space, from the augmented singular chain complex](reduced-homology.md)
 
 ## Proof depends on
 
