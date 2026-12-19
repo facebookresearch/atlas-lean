@@ -10,6 +10,7 @@
 - [The complex exponential is holomorphic and equal to its own derivative](complex-exponential-derivative.md)
 - [Branches of complex powers and exponentials](branches-of-complex-powers-and-exponentials/README.md)
 - [Linear lower bound for the exponential](add-one-le-exp.md)
+- [Convexity of the real exponential](convex-on-exp.md)
 - [Real sine and cosine](real-sine-and-cosine/README.md)
 - [Complex sine](complex-sine.md)
 - [Complex cosine](complex-cosine.md)
@@ -23,6 +24,7 @@
 - [Complex hyperbolic cosine](complex-hyperbolic-cosine.md)
 - [Complex hyperbolic tangent](complex-hyperbolic-tangent.md)
 - [Complex hyperbolic cotangent](complex-hyperbolic-cotangent.md)
+- [Identities for complex sine and cosine](identities-for-complex-sine-and-cosine/README.md)
 
 ## In Mathlib
 
@@ -30,7 +32,7 @@ The complex exponential [never vanishes](https://github.com/leanprover-community
 
 For complex arguments, sine is [odd](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L280 "Complex.sin_neg") and cosine is [even](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L320 "Complex.cos_neg"). Both have period $2\pi$ ([sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L1069 "Complex.sin_add_two_pi"), [cosine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L1116 "Complex.cos_add_two_pi")). A shift by $\pi/2$ takes [sine to cosine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L1167 "Complex.sin_add_pi_div_two") and [cosine to minus sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.lean#L1173 "Complex.cos_add_pi_div_two").
 
-The addition formulas for [sine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L312 "Complex.sin_add") and [cosine](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L322 "Complex.cos_add") hold on $\mathbb C$, as do the [sum of squares identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L471 "Complex.cos_sq_add_sin_sq") and the [cosine double-angle formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L473 "Complex.cos_two_mul'"). The complex derivatives are [$(\sin)'(z)=\cos z$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean#L44 "Complex.hasDerivAt_sin") and [$(\cos)'(z)=-\sin z$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean#L95 "Complex.hasDerivAt_cos").
+The addition formulas for [sine](identities-for-complex-sine-and-cosine/sine-of-a-complex-sum.md) and [cosine](identities-for-complex-sine-and-cosine/cosine-of-a-complex-sum.md) hold on $\mathbb C$, as do the [sum of squares identity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L471 "Complex.cos_sq_add_sin_sq") and the [cosine double-angle formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L473 "Complex.cos_two_mul'"). The complex derivatives are [$(\sin)'(z)=\cos z$](identities-for-complex-sine-and-cosine/complex-derivative-of-sine.md) and [$(\cos)'(z)=-\sin z$](identities-for-complex-sine-and-cosine/complex-derivative-of-cosine.md).
 
 ## Related topics
 

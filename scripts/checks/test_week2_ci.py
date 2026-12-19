@@ -32,6 +32,11 @@ LIBRARIES = (
 SCANNERS = ("check_duplicate_defs.py", "check_hypothesis_debt.py")
 
 
+def source_folder(library: str) -> str:
+    """A library's folder: library/<name>, or library/tests/<name> for a test library."""
+    return f"library/tests/{library}" if library.endswith("Test") else f"library/{library}"
+
+
 class DiagnosticFixture(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory(prefix="atlas-source-tests-")
@@ -258,21 +263,21 @@ class SourceDiagnosticsTests(DiagnosticFixture):
 
     def test_excluded_directories_are_pruned_and_explicit_roots_rejected(self) -> None:
         self.write("a.lean", "def Foo := 0\n")
-        for excluded in (".lake", ".git", "v1", "dependencies"):
+        for excluded in (".lake", ".git", "autoform", "dependencies"):
             # Empty forbidden directories: the test never traverses .lake.
             (self.root / excluded).mkdir()
         for script in SCANNERS:
             result = self.run_scan(script, self.root, report=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Scanned files: 1", result.stdout)
-            for excluded in (".lake", ".git", "v1", "dependencies"):
+            for excluded in (".lake", ".git", "autoform", "dependencies"):
                 result = self.run_scan(script, self.root / excluded, report=True)
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertIn("excluded", result.stderr)
 
     def test_walk_never_enters_excluded_or_symlink_directories(self) -> None:
         source = self.write("real/a.lean", "def Foo := 0\n")
-        for excluded in (".lake", ".git", "v1", "dependencies"):
+        for excluded in (".lake", ".git", "autoform", "dependencies"):
             (self.root / excluded).mkdir()
         (self.root / "linked").symlink_to(self.root / "real", target_is_directory=True)
         scandir = os.scandir
@@ -282,7 +287,7 @@ class SourceDiagnosticsTests(DiagnosticFixture):
             directory: Path,
         ) -> AbstractContextManager[Iterator[os.DirEntry[str]]]:
             self.assertNotIn(
-                directory.name, {".lake", ".git", "v1", "dependencies", "linked"}
+                directory.name, {".lake", ".git", "autoform", "dependencies", "linked"}
             )
             entered.append(directory)
             return scandir(directory)
@@ -441,7 +446,7 @@ class WorkflowTests(DiagnosticFixture):
         )
         for library in LIBRARIES:
             self.write(
-                f"{library}/Real.lean", "def Foo := 0\ntheorem_wanted debt : True\n"
+                f"{source_folder(library)}/Real.lean", "def Foo := 0\ntheorem_wanted debt : True\n"
             )
 
     def execute_workflow(self) -> subprocess.CompletedProcess[str]:
@@ -490,7 +495,7 @@ class WorkflowTests(DiagnosticFixture):
 
     def test_workflow_propagates_real_input_failure(self) -> None:
         self.prepare_workflow()
-        (self.root / "CSLibExt/Real.lean").write_bytes(b"\xff")
+        (self.root / "library/CSLibExt/Real.lean").write_bytes(b"\xff")
         result = self.execute_workflow()
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("SCAN ERROR", result.stderr)
@@ -500,7 +505,7 @@ class WorkflowTests(DiagnosticFixture):
         for source in ("theorem_wanted debt : True\n", "def Foo := 0\n"):
             with self.subTest(source=source):
                 for library in LIBRARIES:
-                    self.write(f"{library}/Real.lean", source)
+                    self.write(f"{source_folder(library)}/Real.lean", source)
                 result = self.execute_workflow()
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertIn("no recognized declarations", result.stderr)
