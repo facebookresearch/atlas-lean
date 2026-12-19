@@ -12,6 +12,7 @@ separate condition, that the relations too have a finite generating set.
 ## Endomorphisms of finite modules
 
 - [Finitely generated module](../finitely-generated-module.md)
+- [Quotient of a finite module is finite](quotient-of-a-finite-module.md)
 - [The determinant trick for a chosen family of generators](matrix-on-generators.md)
 - [Cayley–Hamilton with coefficients in powers of an ideal](ideal-controlled-annihilating-polynomial.md)
 - [A surjective endomorphism of a finite module is invertible](surjective-endomorphism.md)
@@ -28,6 +29,8 @@ separate condition, that the relations too have a finite generating set.
 ## Finite presentations
 
 - [Finite presentation of a module](finite-presentation.md)
+- [Quotient of a finitely presented module by a finite submodule is finitely presented](finitely-presented-quotient.md)
+- [Kernel of a map from a finite module onto a finitely presented module is finite](finite-kernel-onto-finitely-presented.md)
 - [Testing finite presentation on a finite free cover](kernel-of-free-cover.md)
 - [Extensions of finitely presented modules](finite-presentation-extension.md)
 
