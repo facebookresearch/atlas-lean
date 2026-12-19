@@ -42,3 +42,4 @@ Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence,
 - [Promise and Quantified Constraint Satisfaction](promise-and-quantified-csp/README.md)
 - [The Finite-Domain CSP Dichotomy](finite-domain-csp-dichotomy/README.md)
 - [W-only inequivalence of simple functions](w-only-inequivalence-of-simple-functions/README.md)
+- [Baker–Pixley](mem-iff-forall-card-eq-exists-of-near-un.md)

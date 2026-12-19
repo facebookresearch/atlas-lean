@@ -16,7 +16,7 @@ The suprema are taken in $\{-\infty, 0, 1, 2, \dots\} \cup \{\infty\}$, where th
 ## Proof depends on
 
 - [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
 
 ## Remarks

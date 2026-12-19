@@ -16,3 +16,4 @@ Graph-theoretic models of social and information networks: degree statistics and
 - [Is Induced By](is-induced-by.md)
 - [Pivot Side](pivot-side.md)
 - [Complex network structure, robustness, and cascades](complex-network-structure-and-cascades/README.md)
+- [Majority Dynamics](minority-becomes-majority-of-not-forbidd.md)

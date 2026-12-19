@@ -4,11 +4,11 @@ A commutative ring $R$ with identity is a **Gelfand ring** when for every prime 
 
 ## Depends on
 
-- [Prime ideal of a commutative ring](../prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](../prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../ideal.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../maximal-ideal-field.md)
+- [Ideal of a ring](../ideals-and-ideal-operations/ideal.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../ideals-and-ideal-operations/maximal-ideal-field.md)
 
 ## Proof depends on
 

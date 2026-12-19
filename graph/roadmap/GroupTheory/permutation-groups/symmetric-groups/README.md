@@ -33,3 +33,5 @@ The symmetric group of a set as a group: support, cycles and cycle decomposition
 - [Permutations supported on one summand](sum/README.md)
 
 - [Via Embedding](via-embedding-hom-swap.md)
+
+- [Friedgut's question on coset partitions of the symmetric group](owr12481-problem012/README.md)

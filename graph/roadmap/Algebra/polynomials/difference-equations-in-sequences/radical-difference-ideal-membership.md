@@ -17,7 +17,7 @@ Conventions: rings of sequences, $M$-polynomials, solutions and computable subfi
 - [Solutions of systems of M-polynomial equations](solutions-of-difference-equations.md)
 - [Computable subfields](computable-subfields.md)
 - [Field](../../rings-and-fields/field.md)
-- [Radical of an ideal](../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Predicates decidable by a single-tape Turing machine](../../../TheoryOfComputation/turing-machines/single-tape/decidable-and-recognizable-predicates-on-single/single-tape-decidable.md)
 
 ## Proof depends on

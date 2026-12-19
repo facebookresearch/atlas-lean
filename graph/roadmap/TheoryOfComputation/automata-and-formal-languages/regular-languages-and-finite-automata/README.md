@@ -24,3 +24,4 @@ equivalence test for regular expressions.
 - [Operational state complexity](operational-state-complexity/README.md)
 - [Synchronizing automata](synchronizing-automata/README.md)
 - [Regular expressions and their languages](regular-expressions-and-their-languages/README.md)
+- [Černý conjecture on reset words](cerny-reset-word-bound/README.md)

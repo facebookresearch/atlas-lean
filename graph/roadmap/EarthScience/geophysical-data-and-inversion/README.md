@@ -16,3 +16,5 @@ Observation and analysis of geophysical data: coordinates and grids on the spher
 - [A finite filter scales a complex exponential by its frequency response](fir-frequency-response.md)
 - [Ordinary kriging is unbiased for observations with a common mean](ordinary-kriging-unbiased.md)
 - [Seismic and electromagnetic inverse theory](seismic-and-electromagnetic-inverse-theory/README.md)
+- [Optimality and uniqueness of ordinary kriging weights](kriging-variance/README.md)
+- [Error variance of unbiased linear predictors](spatial-predictor/README.md)

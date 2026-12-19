@@ -26,14 +26,14 @@ Complete the Babai–Fortnow–Lund proof from its verified ingredients in four 
 - [Upper bound $\mathrm{MIP} \subseteq \mathrm{NEXP}$](mip-contained-in-nexp.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
 - [Multilinear arithmetization of Oracle 3-SAT](arithmetization-of-oracle-3sat-via-multilinear-extension.md)
-- [Soundness of the Babai-Fortnow-Lund multilinearity test](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/soundness-of-the-multilinearity-test.md)
+- [Soundness of the Babai-Fortnow-Lund multilinearity test](../../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/soundness-of-the-multilinearity-test.md)
 
 ## Proof depends on
 
 - [Upper bound $\mathrm{MIP} \subseteq \mathrm{NEXP}$](mip-contained-in-nexp.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
 - [Multilinear arithmetization of Oracle 3-SAT](arithmetization-of-oracle-3sat-via-multilinear-extension.md)
-- [Soundness of the Babai-Fortnow-Lund multilinearity test](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/soundness-of-the-multilinearity-test.md)
+- [Soundness of the Babai-Fortnow-Lund multilinearity test](../../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/reed-muller-codes-and-local-decoding/soundness-of-the-multilinearity-test.md)
 
 ## Sources
 

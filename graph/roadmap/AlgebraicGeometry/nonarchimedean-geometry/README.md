@@ -43,3 +43,6 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 - [p-adic formal schemes as compatible systems of nilpotent thickenings](padic-formal-schemes/README.md)
 - [Étale semistable formal charts and Gauss points](semistable-formal-atlas/README.md)
 - [Skeletons and Shilov points of strictly semistable formal charts](semistable-skeleton-realization/README.md)
+- [Completed rational localizations of Huber rings](adic-rational-ring-models/README.md)
+- [Complete Tate Huber pairs, adic spectra and perfectoid pairs](complete-huber-pair-models/README.md)
+- [Period data of Mumford curves from quotient graphs](mumford-period/README.md)

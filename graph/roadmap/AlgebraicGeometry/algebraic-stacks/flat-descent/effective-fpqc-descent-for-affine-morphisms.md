@@ -20,7 +20,7 @@ Because the pullback functor from $S$-schemes to descent data along an fpqc cove
 - [Faithfully flat descent for modules](faithfully-flat-descent-for-modules.md)
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Fpqc descent of affine and quasi-affine morphism properties](fpqc-descent-of-affine-and-quasi-affine-properties.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
+- [Faithfully flat descent for algebras](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/bijective-tensor-product-equalizer-of-fa.md)
 - [Effective of finite Locally Free](../../schemes-and-morphisms/descent-action/effective-of-finite-locally-free.md)
 
 ## Sources

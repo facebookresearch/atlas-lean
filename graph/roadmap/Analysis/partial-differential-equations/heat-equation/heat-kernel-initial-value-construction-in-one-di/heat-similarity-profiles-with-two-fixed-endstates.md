@@ -14,7 +14,7 @@ for real constants $A\ne0$ and $B$.
 
 - [Scaled Sol](../fick-diffusion/scaled-sol.md): the parabolic rescaling multiplies space by $s$ and time by $s^2$; the hypothesis additionally permits an amplitude factor.
 - [Similarity variable of the diffusion equation](../fick-diffusion/sim-var.md): for unit diffusivity and positive time the profile variable is $\xi=x/\sqrt t$.
-- [Gauss error function](../../../../Probability/distributions/continuous/normal-distribution-on-the-real-line/erf.md): the real error function is the normalized primitive of the Gaussian.
+- [Gauss error function](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/erf.md): the real error function is the normalized primitive of the Gaussian.
 
 ## Proof depends on
 

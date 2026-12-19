@@ -31,7 +31,7 @@ Formalize (3.1) for all $d$, including $0$, then the first-entry and image asser
 ## Related results
 
 - [A natural-number Euclidean function on an integral domain](../euclidean-division.md), for a natural-number convention with a separate multiplicative monotonicity axiom.
-- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
 
 ## Sources
 
