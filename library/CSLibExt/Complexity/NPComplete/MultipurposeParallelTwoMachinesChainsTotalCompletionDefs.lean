@@ -16,10 +16,6 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesChai
 /-!
 # TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING WITH CHAINS (PMPM2|chains|ΣC_i): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesChainsTotalCompletionWanted` use,
-moved here from that module so that their proofs can import them from `CSLibExt`.
-
 INSTANCE: `m = 2` identical parallel machines; jobs `1, …, n`, each with a processing time
 `pᵢ ∈ ℤ⁺` and a nonempty set `μᵢ ⊆ {M₁, M₂}` of eligible machines; precedence constraints that
 form a set of chains (every job has at most one immediate predecessor and at most one immediate
