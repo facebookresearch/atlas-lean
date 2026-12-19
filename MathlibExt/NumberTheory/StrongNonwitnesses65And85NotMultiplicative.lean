@@ -32,9 +32,12 @@ private lemma fixed {n k d : ℕ} (n1 : 1 < n) (np : ¬n.Prime) (o : Odd n)
   · intro B; exact ⟨n1,np,o,k,d,h,od,B.imp_right (fun ⟨i,I⟩ ↦ ⟨i.val,i.isLt,I⟩)⟩
 
 /-- **Strong-test nonwitnesses modulo 65 and 85 are not closed under multiplication.**
-Each modulus has exactly six passing bases. Modulo $65$ the two passing bases $8,18$ have
-product $14$, which fails; modulo $85$ the two passing bases $13,38$ have product $69$,
-which also fails.
+For every residue class $a$ modulo $65$ (zero included), $65$ is a strong pseudoprime to the
+base $a$ if and only if $a \in \{1, 8, 18, 47, 57, 64\}$; for every residue class $a$ modulo
+$85$, $85$ is a strong pseudoprime to the base $a$ if and only if
+$a \in \{1, 13, 38, 47, 72, 84\}$. In particular $65$ is a strong pseudoprime to the bases $8$
+and $18$ but not to their product $8 \cdot 18 = 14$ modulo $65$, and $85$ is a strong
+pseudoprime to the bases $13$ and $38$ but not to their product $13 \cdot 38 = 69$ modulo $85$.
 
 Source: K. Conrad, [*The Miller–Rabin test*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/millerrabin.pdf),
 Examples 3.1–3.2, p. 5. -/
