@@ -6,11 +6,10 @@ Holomorphy here concerns the coefficients in a fixed basis of differential forms
 
 $$\frac{\overline{\zeta_k-z_k}}{\|\zeta-z\|^{2n}},\qquad 1\leq k\leq n.$$
 
-In one dimension the coefficient reduces to $1/(\zeta-z)$. In higher dimensions the kernel does not, just by integration against arbitrary boundary data, guarantee a holomorphic function of $z$. This does not preclude its reproduction of holomorphic data.
+In one dimension the coefficient reduces to $1/(\zeta-z)$.
 
 ## Depends on
 
-- [Coordinate Wedge](../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md): each displayed coefficient multiplies a distinct coordinate wedge in the integration variable, omitting $d\bar\zeta_k$ from the alternating list of barred and unbarred differentials.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): test complex differentiability of the coefficients with the integration point fixed.
 
 ## Proof depends on
