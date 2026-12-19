@@ -50,6 +50,6 @@ Comparisons between an online stopping rule and a prophet who sees all values in
 
 - [One-sample matroid selection against an almighty adversary, as a statement](almighty-one-sample-matroid.md)
 - [Hidden-vector matroid selection against worst order, as a statement](hidden-vector-matroid-selection.md)
-- [Matroid secretary selection with a uniform observation prefix, as a statement](uniform-prefix-matroid-secretary.md)
+- [Matroid secretary selection with a uniform observation prefix](matroid-secretary-uniform-prefix/README.md)
 
 - [Irrevocable matroid prefix rules](online-matroid-prefix-rule.md)
