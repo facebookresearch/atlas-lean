@@ -42,7 +42,7 @@ Let $a\in\mathbb Z$, let $L,s\ge0$ be integers, and let $m>0$ be a natural numbe
 ordered $s$-tuples in $[a,a+L]\cap\mathbb Z$, equality of sums after reduction modulo $m$
 implies equality of integer sums if and only if $sL<m$.
 
-Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §4.2, Lemma 4.3(vi), p. 18 (sufficiency, for $s \ge 2$). The cases $s \le 1$ and the sharp converse are derived here. -/
+Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §4.2, Lemma 4.3(vi), p. 18 (sufficiency, for $s \ge 2$), and the remark in its proof, p. 19 (not read; unverified), that reduction modulo $m$ is injective on any interval of length at most $m$ (sufficiency, for $s = 1$). The case $s = 0$ and the sharp converse are not in the source; they are derived here. -/
 public theorem freiman_interval_mod_iff (a : ℤ) (L s m : ℕ) (hm : 0 < m) :
     (∀ x y : Fin s → ℤ, (∀ i, x i ∈ Set.Icc a (a + L)) →
       (∀ i, y i ∈ Set.Icc a (a + L)) → (∑ i, (x i : ZMod m)) = ∑ i, (y i : ZMod m) →
