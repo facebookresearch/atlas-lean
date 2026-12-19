@@ -1,15 +1,23 @@
 # Rent division and maximin solutions
 
-A *rent division instance* has $n$ players, $n$ rooms, a total rent $R \ge 0$, and values $v_{ij} \ge 0$ of player $i$ for room $j$ with $\sum_j v_{ij} = R$ for every player $i$. A *solution* is a bijection $\sigma$ from players to rooms together with prices $p = (p_1, \dots, p_n) \in \mathbb{R}^n$ for the rooms, possibly negative, with $\sum_j p_j = R$. Player $i$'s utility for room $j$ at price $p_j$ is $v_{ij} - p_j$. A solution $(\sigma, p)$ is *envy-free* if $v_{i\sigma(i)} - p_{\sigma(i)} \ge v_{ij} - p_j$ for all players $i$ and rooms $j$. A *maximin solution* is an envy-free solution that maximizes $\min_i \bigl(v_{i\sigma(i)} - p_{\sigma(i)}\bigr)$ among all envy-free solutions.
+A *rent division instance* has $n$ players and $n$ rooms, where $n$ is a nonnegative integer. The total rent $R$ and the values $v_{ij}$ of player $i$ for room $j$ are nonnegative real numbers, with $\sum_j v_{ij} = R$ for every player $i$.
 
-## Depends on
+A *solution* $(\sigma,p)$ consists of a bijection $\sigma$ from players to rooms and a real price $p_j$ for each room $j$. Prices may be negative and must satisfy $\sum_j p_j = R$. Player $i$'s utility for room $j$ at its price is $v_{ij} - p_j$. The solution is *envy-free* if, for every player $i$ and room $j$, the assigned room gives $i$ at least as much utility as room $j$:
 
-None.
+$$
+v_{i\sigma(i)} - p_{\sigma(i)} \ge v_{ij} - p_j.
+$$
 
-## Proof depends on
+Among envy-free solutions, a *maximin solution* gives the worst-off player the highest possible utility. That is, $(\sigma,p)$ is maximin exactly when it is envy-free and, for every envy-free solution $(\tau,q)$ of the same instance,
 
-None; this page states definitions, which have no proof.
+$$
+\min_i \bigl(v_{i\sigma(i)} - p_{\sigma(i)}\bigr) \ge \min_i \bigl(v_{i\tau(i)} - q_{\tau(i)}\bigr).
+$$
+
+For $n = 0$, the conditions on individual players are vacuous, the price constraint becomes $0 = R$, and the minimum over no players is taken to be $0$.
 
 ## Sources
 
-- Y. Gal, M. Mash, A. D. Procaccia and Y. Zick, "Which Is the Fairest (Rent Division) of Them All?", *Journal of the ACM* 64(6), Article 39 (2017), <https://doi.org/10.1145/3131361>; extended abstract in *Proceedings of the 26th International Joint Conference on Artificial Intelligence* (IJCAI 2017), <https://www.ijcai.org/proceedings/2017/0678.pdf>. Section 2 (the model, with prices $p \in \mathbb{R}^n$ possibly negative), footnote 3 (prices are unconstrained throughout) and Section 1 (the three-room example and the maximin solution, which the source credits to A. Alkan, G. Demange and D. Gale, "Fair allocation of indivisible goods and criteria of justice", *Econometrica* 59(4) (1991), 1023–1039).
+- K. Gal, M. Mash, A. D. Procaccia and Y. Zick, "Which Is the Fairest (Rent Division) of Them All?", [extended abstract](https://www.ijcai.org/proceedings/2017/0678.pdf) in *Proceedings of the 26th International Joint Conference on Artificial Intelligence* (IJCAI 2017). Section 1 (p. 4841) describes the model, utility, envy-freeness and the three-room example. Section 2 (p. 4842) defines the maximin objective, and footnote 3 allows negative prices. The nonnegativity assumptions on rent and values and the convention for the empty minimum belong to the formulation here; the extended abstract does not state them.
+- Section 2 of the extended abstract (p. 4842) credits the maximin solution to A. Alkan, G. Demange and D. Gale, "Fair allocation of indivisible goods and criteria of justice", *Econometrica* 59(4) (1991), 1023–1039 (not read; unverified).
+- Journal version: Y. Gal, M. Mash, A. D. Procaccia and Y. Zick, "Which Is the Fairest (Rent Division) of Them All?", *Journal of the ACM* 64(6), Article 39 (2017), <https://doi.org/10.1145/3131361> (not read; unverified).
