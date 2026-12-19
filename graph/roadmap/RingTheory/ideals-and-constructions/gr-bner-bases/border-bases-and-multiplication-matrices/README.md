@@ -37,6 +37,10 @@ Choose a finite nonempty set $O$ of monomials closed under divisors in a polynom
 - [Monomial ideals in a polynomial ring](https://github.com/facebookresearch/atlas-lean/blob/6b544d3b5b647b611090c77289a52e689dd5dd06/graph/roadmap/RingTheory/ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md)
 - [Adjoining the border preserves a monomial order ideal](adjoining-the-border.md)
 - [A criterion for deleting marked monomials from an order ideal](deleting-marked-monomials.md)
+- [Total arrow degree on the border coefficients](total-arrow-degree.md)
+- [Generic border relations are homogeneous in total arrow degree](generic-relations-arrow-homogeneity.md)
+- [The degree-filtered generic border prebasis](degree-filtered-generic-prebasis.md)
+- [The homogeneous generic border prebasis](homogeneous-generic-prebasis.md)
 
 ## Sources
 
