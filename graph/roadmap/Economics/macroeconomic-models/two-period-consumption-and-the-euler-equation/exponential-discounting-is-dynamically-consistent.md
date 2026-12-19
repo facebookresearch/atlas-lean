@@ -8,7 +8,7 @@ That is, if the period-$0$ self weakly prefers action $A$ to action $B$, then so
 
 ## Remarks
 
-The source's claims beyond the statement above. Dynamic (time) consistency means that the action a person plans to take in the future always coincides with the action she prefers when the time comes; exponential discounting has this property because each period counts $\delta$ times as much as the one before it, both when looking ahead and once the time comes (slide 28). With $\beta = 1/2$ and $\delta = 1$, the quasi-hyperbolic case does not have this property, as [Present bias reverses a planned choice](present-bias-reverses-a-planned-choice.md) states (slide 44).
+The source's claims beyond the statement above. Dynamic (time) consistency means that a choice planned for a future date is still the preferred choice when that date arrives; exponential discounting has this property because the weight of each period is $\delta$ times the weight of the period before it, and this ratio is the same whether the future is evaluated in advance or at the date of the decision (slide 28). With $\beta = 1/2$ and $\delta = 1$, the quasi-hyperbolic case does not have this property, as [Present bias reverses a planned choice](present-bias-reverses-a-planned-choice.md) states (slide 44).
 
 ## Depends on
 

@@ -21,7 +21,7 @@ None.
 ## Related topics
 
 - [Lifetime utility along the budget line](lifetime-utility.md): the two-period exponential case, where $\beta$ denotes the ordinary discount factor.
-- [Quasi-hyperbolic discounting axioms](../../choice-and-utility/risk-and-time-preferences/quasi-hyperbolic-discounting-axioms/README.md): an axiomatic characterization of this form of preferences.
+- [Quasi-hyperbolic discounting axioms](../../choice-and-utility/risk-and-time-preferences/quasi-hyperbolic-discounting-axioms/README.md): a related infinite-horizon representation, $u(x_0) + \sum_{t \ge 1} \delta^t v(x_t)$ with $0 < \delta < 1$, which has separate utility functions $u$ and $v$ for present and future consumption.
 
 ## Sources
 
