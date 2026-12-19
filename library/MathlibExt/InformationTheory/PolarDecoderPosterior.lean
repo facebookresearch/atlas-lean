@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.InformationTheory.PolarResidueBlocks
 public import MathlibExt.InformationTheory.PolarTransform
 import Mathlib.Algebra.BigOperators.Pi
 
@@ -44,17 +45,17 @@ private lemma map_equiv_mass {α β : Type*} (p : PMF α) (e : α ≃ β) (b : �
   simp [PMF.map_apply, e.injective.eq_iff]
 
 /-- **Independent input bits.** For a finite index type $I$, choose a Boolean PMF $p_i$ at
-each index. The word law gives $w$ mass $\prod_i p_i(w_i)$, including the empty-product case.
+each index. The word law is `InformationTheory.PolarResidue.productLaw p`, the finite product
+law at value type `Bool`: it gives $w$ mass $\prod_i p_i(w_i)$, including the empty-product case.
 A bit's bias throughout this file is its probability of `true`.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.4.3, Lemma 16.4.6(1), pp. 322–324 (independent source words).
 -/
-@[expose] noncomputable def bitWordLaw {I : Type*} [Fintype I] [DecidableEq I]
+noncomputable abbrev bitWordLaw {I : Type*} [Fintype I] [DecidableEq I]
     (p : I → PMF Bool) : PMF (I → Bool) :=
-  PMF.ofFintype (fun w ↦ ∏ i, p i (w i)) (by
-    rw [← Fintype.prod_sum]; simp only [sum_mass, prod_const_one])
+  PolarResidue.productLaw p
 
 /-- **Second-coordinate posterior.** For a joint law $J$ on $A\times B$ with finite $B$, fix
 $a\in A$ of positive marginal mass. On $B$ the posterior assigns $J(a,b)/\Pr[A=a]$ to $b$.
@@ -172,7 +173,8 @@ private lemma split_mass (p q : I → PMF Bool) (a b : I → Bool) :
   rw [splitSource, map_equiv_mass]
   change prodJoint (bitWordLaw p) (bitWordLaw q) (_, b) = _
   rw [prodJoint_apply]
-  simp only [bitWordLaw, PMF.ofFintype_apply, pair_mass, prod_mul_distrib]; rfl
+  simp only [bitWordLaw, PolarResidue.productLaw, PMF.ofFintype_apply, pair_mass,
+    prod_mul_distrib]; rfl
 
 /-- **First recursive input law.** For a finite array of independent pairs with respective
 Bernoulli laws $p_i, q_i$ independent within each pair, the XOR word itself has independent
@@ -186,7 +188,8 @@ theorem splitSource_fst (p q : I → PMF Bool) :
       bitWordLaw (fun i ↦ ((prodJoint (p i) (q i)).map polarBits).map Prod.fst) := by
   apply PMF.ext; intro a
   rw [fst_mass]
-  simp only [split_mass, bitWordLaw, PMF.ofFintype_apply, fst_mass, Fintype.prod_sum]
+  simp only [split_mass, bitWordLaw, PolarResidue.productLaw, PMF.ofFintype_apply, fst_mass,
+    Fintype.prod_sum]
 
 /-- **Second recursive input law.** On a finite index set $I$, draw independent Boolean words
 from respective product laws with factors $p_i$ and $q_i$. Condition on their coordinatewise

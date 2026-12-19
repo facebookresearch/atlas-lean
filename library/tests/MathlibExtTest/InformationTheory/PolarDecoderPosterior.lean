@@ -81,7 +81,8 @@ example : let p (i : Bool) := if i then PMF.pure false else P
   refine ⟨hn, ?_⟩
   change (secondGiven (splitSource p q) id hn _).toReal = _
   rw [hword]
-  simp only [bitWordLaw, PMF.ofFintype_apply, Fintype.prod_bool, ENNReal.toReal_mul]
+  simp only [bitWordLaw, PolarResidue.productLaw, PMF.ofFintype_apply, Fintype.prod_bool,
+    ENNReal.toReal_mul]
   have hdet := (polarBits_bias_updates (PMF.pure false) (PMF.pure true)).2.2 true (hi true)
   change secondGiven j true _ true = _ / (j.map Prod.fst) true at hdet
   rw [hj] at hdet
