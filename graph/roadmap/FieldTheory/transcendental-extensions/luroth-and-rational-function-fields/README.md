@@ -25,6 +25,10 @@ it equals $[K(t):K(u)]$. [Lüroth's theorem](../transcendence-bases-and-transcen
 - [Tower law for degrees of field extensions](../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Rational function fields](../exists-alg-equiv-apply-x-eq-moebius.md)
 
+## Plane rational functions
+
+- [Jacobian kernels of plane rational functions](jacobian-kernels-of-plane-rational-functions/README.md)
+
 ## Sources
 
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Theorem 9.19, p. 117, Lemma 9.24, p. 118, and the coefficient argument in the proof of Theorem 9.19, pp. 119–120.
