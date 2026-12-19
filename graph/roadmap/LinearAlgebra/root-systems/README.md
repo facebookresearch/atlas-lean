@@ -1,6 +1,6 @@
 # Root systems
 
-A root pairing relates a family of roots to a family of coroots. Reflecting in one of the roots permutes both families; the resulting symmetries form its Weyl group.
+A root pairing relates a family of roots to a family of coroots. Reflecting in one of the roots permutes both families; these reflections generate its Weyl group, a subgroup of the automorphisms of the pairing.
 
 - [Bases and simple roots](bases-and-simple-roots/README.md)
 - [Finite Cartan matrices](finite-cartan-matrices/README.md)
