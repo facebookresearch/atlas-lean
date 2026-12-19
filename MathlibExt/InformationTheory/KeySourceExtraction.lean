@@ -20,10 +20,13 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Key-source extraction and statistical one-time secrecy
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.4, Problem 6.10, pp. 207–208. The exercise asks for both implications and gives asymptotic
-length conditions. The finite error accounting and sufficient coloring inequalities are proved
-here for the stated models. The existence proof supplies no efficient coloring algorithm.
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.4, Problem 6.10, pp. 207–208. The exercise asks for both implications and gives asymptotic length
+conditions. The problem comes from D. Bosley and Y. Dodis, *Does privacy require true randomness?*,
+Theory of Cryptography (TCC 2007), LNCS 4392, Springer, 2007, pp. 1–20, numbered as in the authors'
+version of November 28, 2006, Lemma 1, Lemma 2 with its proof and Theorem 1(a)
+(not read; unverified), which contain the finite error accounting and the random-coloring argument
+formalized here. The existence proof here supplies no efficient coloring algorithm.
 -/
 
 set_option linter.style.whitespace true
@@ -125,9 +128,11 @@ uniform for a uniform message at each fixed key. Coloring the encryption of any 
 then extracts from every key law in the class with error $a+b$. The auxiliary map must be the
 same for every key.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Problem 6.10(2b), p. 208, asks for the all-zero message and equal errors. Here the message is
-arbitrary, and the two sources of error are identified separately. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Problem 6.10(2b), p. 208, asks for the all-zero message and equal errors. D. Bosley and Y. Dodis,
+*Does privacy require true randomness?*, Theory of Cryptography (TCC 2007), LNCS 4392, Springer,
+2007, pp. 1–20, numbered as in the authors' version of November 28, 2006, Lemma 1
+(not read; unverified). -/
 theorem fixed_message [Fintype K] [Fintype M] [Nonempty M] [Fintype B] [DecidableEq C]
     [DecidableEq B] [Finite C] (sources : Set (Law K)) (enc : K → M → C) (color : C → B)
     (zero : M) {a b : ℝ} (hs : Secret sources enc a)
@@ -158,10 +163,12 @@ uniform message $b$-close to uniform on the colors. Correct decryption guarantee
 ciphertexts within a key; the images of different keys need not be disjoint. The coloring is
 existential, not efficiently computed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Problem 6.10(2a), p. 208, asks for a simultaneous deterministic extractor for fixed-key sources
-at the stated bit lengths. This finite sufficient condition is proved here by randomly and
-independently coloring the ciphertexts. -/
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Problem 6.10(2a), p. 208, asks for a simultaneous deterministic extractor for fixed-key sources at
+the stated bit lengths. D. Bosley and Y. Dodis, *Does privacy require true randomness?*, Theory of
+Cryptography (TCC 2007), LNCS 4392, Springer, 2007, pp. 1–20, numbered as in the authors' version of
+November 28, 2006, Lemma 2 and its proof by random coloring (not read; unverified). The factor 2 in
+the condition here comes from bounding both tails. -/
 theorem common_coloring [Fintype K] [Fintype M] [Nonempty M] [Finite C] [Fintype B]
     [Nonempty B] [DecidableEq B] (enc : K → M → C) (dec : K → C → M)
     (correct : ∀ k u, dec k (enc k u) = u) {b : ℝ} (hb : 0 < b)
@@ -241,10 +248,12 @@ $r+2\log_2(1/b)\le m$, provided $m\ge\log_2(n+1)+2\log_2(1/b)$ and $b>0$. The ma
 once, independently of the law of the key. In particular the output length can be rounded
 down, not up.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.10(2a–b), p. 208, asks for output $m-2\log_2(1/b)-O(1)$ with error $2b$ when
-$m\ge\log_2 n+2\log_2(1/b)+O(1)$. The finite sufficient inequalities here are derived by the
-random-coloring bound; no efficient algorithm is asserted. -/
+$m\ge\log_2 n+2\log_2(1/b)+O(1)$. D. Bosley and Y. Dodis, *Does privacy require true randomness?*,
+Theory of Cryptography (TCC 2007), LNCS 4392, Springer, 2007, pp. 1–20, numbered as in the authors'
+version of November 28, 2006, Theorem 1(a) (not read; unverified). No efficient algorithm is
+asserted. -/
 theorem bit_converse [Finite C] [DecidableEq C] (n m r : ℕ) (sources : Set (Law (Fin n → Bool)))
     (enc : (Fin n → Bool) → (Fin m → Bool) → C) (dec : (Fin n → Bool) → C → (Fin m → Bool))
     (correct : ∀ k u, dec k (enc k u) = u) {a b : ℝ} (hb : 0 < b) (hs : Secret sources enc a)
