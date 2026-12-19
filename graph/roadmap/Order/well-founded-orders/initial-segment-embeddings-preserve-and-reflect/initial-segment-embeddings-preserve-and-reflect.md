@@ -1,6 +1,6 @@
 # Initial segment embeddings preserve and reflect covers
 
-Let $f$ be an initial segment embedding between partial orders, for their strict comparisons. For any $a,b$ in its source, $f(b)$ covers $f(a)$ exactly when $b$ covers $a$: in either case the first element is strictly below the second and no element lies strictly between them.
+Let $f$ be an initial segment embedding between partial orders, for their strict comparisons. For any $a,b$ in its source, $f(b)$ covers $f(a)$ if and only if $b$ covers $a$. On the source side this means $a<b$ and no source element $c$ satisfies $a<c<b$. On the target side it means $f(a)<f(b)$ and no target element $y$ satisfies $f(a)<y<f(b)$.
 
 ## Sources
 
