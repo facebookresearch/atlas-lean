@@ -16,15 +16,20 @@ At $\kappa=1$ the exponent equals $1/(1+\rho)$, which approaches $1$ only as $\r
 
 ## Expansion
 
-State the bracketing-entropy condition and the margin condition in set form. Prove a ratio-type uniform deviation inequality for empirical excess risks indexed by $\mathcal G$, using the margin condition to relate variance to excess risk, and derive the upper rate by a peeling argument. For the lower bound, build a packing of boundary fragments by local bumps of the boundary function, with posteriors chosen to satisfy the margin condition, and apply an Assouad-type argument. A singleton class shows that the lower bound needs such a rich class.
+
+The boundary-fragment pages give the geometry and bracketing entropy of the lower-bound class, and the anchored deviation lemma supplies an empirical-process bound for the upper rate. For the upper bound, connect the source's two-sample argument to the labeled-sample setting: transfer the set brackets to the loss class, use the set margin condition to control the variance by the excess risk, and derive the rate by peeling while verifying the required sieve approximation bound. For the lower bound, construct the local-bump family, verify the margin and neighboring testing bounds, and apply Assouad's lemma. Explain why a singleton class cannot give the same lower bound.
 
 ## Depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
+- [Hölder boundary fragments](holder-boundary-fragments.md)
 
 ## Proof depends on
 
 - [Bayes optimality, kernel version](../../pac-learning/bayes-optimal-predictor/error-binary-bayes-classifier-le.md)
+- [Symmetric-difference volume of boundary fragments](boundary-fragment-symmetric-difference-volume.md)
+- [Bracketing entropy of Hölder boundary fragments](holder-boundary-fragment-bracketing-entropy.md)
+- [Anchored empirical-process deviation under bracketing entropy](smooth-discrimination-anchored-bracketing-deviation.md)
 
 ## Sources
 
