@@ -12,7 +12,8 @@ Hence standard PCA is inconsistent whenever $c>0$, and $\hat\rho$ is asymptotica
 
 ## Expansion
 
-Reduce to the spiked sample covariance and use the BBP-type characterization of the top eigenvalue: above the threshold it separates from the Marchenko–Pastur bulk. Express the eigenvector overlap via a resolvent identity, $\langle\hat\rho,\rho\rangle^2$ in terms of a Stieltjes transform of the bulk evaluated at the outlier, and compute its almost sure limit. Below the threshold, show the top eigenvalue sticks to the bulk edge and the overlap vanishes. For the sparse part, prove that coordinate selection by sample variance keeps the signal coordinates with high probability and apply PCA in fixed dimension.
+
+The sparse case uses the coordinate sample-variance law and Johnstone–Lu’s consistency theorem for PCA after screening against the known noise variance. The cutoff determines how many coordinates are retained; the theorem does not require a fixed number of coordinates or exact support recovery. For the dense case, derive the eigenvector overlap from the spiked covariance resolvent and evaluate its limit at the separated eigenvalue above the threshold. At and below the threshold, show that the top eigenvalue stays at the bulk edge and that the overlap vanishes.
 
 ## Depends on
 
@@ -23,6 +24,7 @@ Reduce to the spiked sample covariance and use the BBP-type characterization of 
 
 - [Hotelling's characterization of the principal axes](../../../../Probability/linear-models-multivariate/principal-component-analysis/rayleigh-le-of-orthogonal.md)
 - [Johnstone's Tracy–Widom limit](../../../../Probability/high-dimensional-probability/johnstone-largest-eigenvalue-tracy-widom.md)
+- [Johnstone–Lu consistency of variance-screened sparse PCA](variance-screened-sparse-pca-consistency.md)
 
 ## Sources
 

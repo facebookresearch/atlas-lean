@@ -9,3 +9,5 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [Non-identifiability of nonlinear ICA](nonidentifiability-of-nonlinear-ica.md)
 - [Uniqueness of NMF under the sufficiently scattered condition](nmf-uniqueness-under-sufficient-scattering.md)
 - [Vu-Lei minimax sparse principal subspace estimation](minimax-sparse-principal-subspace-estimation.md)
+- [Coordinate sample variance law in the single-spike model](single-spike-coordinate-sample-variance-law.md)
+- [Johnstone–Lu consistency of variance-screened sparse PCA](variance-screened-sparse-pca-consistency.md)
