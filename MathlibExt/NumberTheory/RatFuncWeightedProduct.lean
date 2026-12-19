@@ -46,8 +46,8 @@ in $D$; and let $\operatorname{ord}_\pi r$ be the multiplicity of $\pi$ in $N$ m
 multiplicity in $D$. Then $\operatorname{ord}_\pi r = 0$ for every $\pi \notin S$, and
 $c^{-\deg r} \prod_{\pi \in S} c^{\deg \pi \cdot \operatorname{ord}_\pi r} = 1$, where $\deg r$
 is the degree of the numerator minus the degree of the denominator. The hypotheses $r \neq 0$ and
-$c < 1$ are Conrad's (they make each factor an absolute value of a nonzero element); the identity
-itself does not need them.
+$c < 1$ are Conrad's (they make each factor an absolute value of a nonzero element); the proof
+does not use them.
 
 Source: Keith Conrad, [*Ostrowski's theorem for F(T)*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskiF(T).pdf), Theorem 7, p. 3. -/
 public theorem ratfunc_degree_weighted_product_formula {K : Type*} [Field K] (r : RatFunc K)
