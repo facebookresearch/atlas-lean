@@ -6,6 +6,7 @@ Contextual bandits with policy classes and regression oracles: Exp4 for expert a
 - [Second moment of an Exp4 arm estimate](exp4-arm-second-moment.md)
 - [Expected regret of Exp4 tuned to a reward bound](exp4-tuned-regret.md)
 - [Optimal contextual bandits from offline regression oracles](falcon-offline-regression-oracle-contextual-bandits.md)
+- [Fixed-kernel offline regression guarantee](fixed-kernel-offline-regression-guarantee.md)
 - [Policy classes and the arg max oracle for i.i.d. contextual bandits](policy-class-and-arg-max-oracle.md)
 - [The policy optimisation problem in ILOVETOCONBANDITS](smoothed-policy-optimization.md)
 - [Coordinate descent for the bandit policy constraints](bandit-coordinate-descent.md)
