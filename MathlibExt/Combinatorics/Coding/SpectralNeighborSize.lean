@@ -98,7 +98,10 @@ at most $\lambda$ on real zero-sum vectors. For a nonempty set $S$ of density $\
 the expansion ratio $|N(S)|/|S|$ is at least $d^2/(\alpha d^2+(1-\alpha)\lambda^2)$.
 This bounds the open neighborhood itself, even if it is disjoint from $S$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (stated there for $|N(S)\cup S|$; the open-neighborhood form is derived here). -/
+Sources: R. M. Tanner (1984), via D. A. Spielman, *Spectral Graph Theory*, Lecture 10
+"Properties of Expanders" (October 2, 2009), §10.3, Theorem 10.3.1, p. 10-4, for the
+open-neighborhood bound, with $\epsilon=\lambda/d$ (not read; unverified).
+V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229, for the same bound stated for $|N(S)\cup S|$. -/
 theorem open_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) (hr : G.IsRegularOfDegree d) {L : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (S : Finset V) (hS : S.Nonempty) :
@@ -158,7 +161,10 @@ normalized adjacency $A/d$ on zero-sum vectors, as in `IsSpectralExpander`. For 
 vertex set of density $\alpha$, the open-neighborhood expansion is at least
 $1/(\alpha+(1-\alpha)\rho^2)$. This uses $d\rho$, not $\rho$, as the adjacency norm bound.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (stated there for $|N(S)\cup S|$ with the unnormalized $\lambda$; the open-neighborhood form and the normalized parameter $\rho=\lambda/d$ are derived here). -/
+Sources: R. M. Tanner (1984), via D. A. Spielman, *Spectral Graph Theory*, Lecture 10
+"Properties of Expanders" (October 2, 2009), §10.3, Theorem 10.3.1, p. 10-4, for this
+open-neighborhood bound, with $\epsilon=\rho$ (not read; unverified).
+V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229, for the bound stated for $|N(S)\cup S|$ with the unnormalized $\lambda=d\rho$. -/
 theorem normalized_open_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) {ρ : ℝ} (h : IsSpectralExpander G d ρ)
     (S : Finset V) (hS : S.Nonempty) :
