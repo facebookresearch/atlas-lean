@@ -18,16 +18,27 @@ namespace BooleanCube
 open Finset Function
 open scoped BigOperators
 
-/-- **The loss of edge energy under absolute value counts products of opposite signs.**
-For a real cube table the difference between its $i$-influence and that of its
-absolute value is the average of $\max(0,-f(x)f(x^{\oplus i}))$. Thus equality of
-total influences means no edge has a negative endpoint product. If the table is
-nowhere zero this is equivalent to having strictly one sign on the entire cube.
+-- Identity (1) below comes from the edgewise calculation: for real `a, b`,
+-- `((a - b) / 2) ^ 2 - ((|a| - |b|) / 2) ^ 2 = max 0 (-(a * b))` (the `loss` step of the proof).
+/-- **The loss of edge energy under absolute value is the negative part of endpoint products.**
+Let $f$ be a real table on the $n$-bit cube, $g=|f|$, and $x^{\oplus i}$ the point $x$ with
+coordinate $i$ flipped. With the influence convention
+$\mathrm{Inf}_i[f]=\mathbb{E}_x\big[((f(x)-f(x^{\oplus i}))/2)^2\big]$ and total influence
+$\mathrm{I}[f]=\sum_i\mathrm{Inf}_i[f]$:
+1. for every coordinate $i$,
+   $\mathrm{Inf}_i[f]-\mathrm{Inf}_i[g]=\mathbb{E}_x\max(0,-f(x)f(x^{\oplus i}))$;
+2. $\mathrm{I}[f]=\mathrm{I}[g]$ if and only if $f(x)f(x^{\oplus i})\ge0$ for every $x$ and $i$;
+3. if $f$ is nowhere zero, then $\mathrm{I}[f]=\mathrm{I}[g]$ if and only if $f>0$ everywhere or
+   $f<0$ everywhere.
+
+The loss is thus weighted by the size of the endpoint product, not a count of sign-changing
+edges; summing (1) over $i$ gives
+$\mathrm{I}[f]-\mathrm{I}[g]=\sum_i\mathbb{E}_x\max(0,-f(x)f(x^{\oplus i}))$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 2.14, p. 62, which asks for contraction of coordinate
-differences and influences under absolute value. The exact loss on each edge and in total, its
-equality criterion, and sign rigidity for nowhere-zero tables are proved here. -/
+differences and influences under absolute value. The coordinate loss identity, its equality
+criterion, and sign rigidity for nowhere-zero tables are proved here. -/
 theorem absolute_value_edge_energy_deficit {n : ℕ} (f : BoolCube n → ℝ) :
     let g := fun x => |f x|
     (∀ i, boolInfluence f i-boolInfluence g i=𝔼 x,max 0 (-(f x*f (flipCoord x i)))) ∧
