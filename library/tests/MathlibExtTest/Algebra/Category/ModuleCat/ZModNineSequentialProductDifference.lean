@@ -79,7 +79,8 @@ lemma bond_not_epi : ¬ Epi bond := by
   rw [hzero, zero_mul, mul_one] at hmul
   exact (by decide : (0 : ZMod 9) ≠ 3) hmul
 
-/-- The shift T on the chosen product P = ∏ X is the reindexed map with n-th projection πₙ₊₁ followed by the bond.
+/-- The shift T on the chosen product P = ∏ X is the reindexed map with n-th projection πₙ₊₁
+followed by the bond.
 -/
 def shift : ∏ᶜ X ⟶ ∏ᶜ X := Pi.map' Nat.succ (fun _ => bond)
 
@@ -115,9 +116,12 @@ This is the unchanged first-minus-bond characteristic of the product-difference 
 @[reassoc]
 lemma difference_π (n : ℕ) :
     difference ≫ Pi.π X n = Pi.π X n - Pi.π X (n + 1) ≫ bond := by
-  simpa only [differenceIso_hom] using
-    squareZeroSequentialProductDifferenceIso_hom_π X (fun _ => bond)
-      (fun _ => bond_comp_bond) n
+  have hδ : (squareZeroSequentialProductDifferenceIso X (fun _ => bond)
+      (fun _ => bond_comp_bond)).hom = difference := by
+    rfl
+  rw [← hδ]
+  exact squareZeroSequentialProductDifferenceIso_hom_π X (fun _ => bond)
+    (fun _ => bond_comp_bond) n
 
 /-- The inverse reads πₙ + πₙ₊₁ ≫ bond for each coordinate n.
 The same transition appears in both characteristics with opposite signs.
@@ -136,34 +140,40 @@ instance difference_isIso : IsIso difference :=
   squareZeroSequentialProductDifference_isIso_of_projection X (fun _ => bond)
     (fun _ => bond_comp_bond) difference difference_π
 
+/-- The chosen product has the concrete function-module chart supplied by ModuleCat. -/
+private def productChart : (∏ᶜ X : ModuleCat (ZMod 9)) ≅
+    ModuleCat.of (ZMod 9) (ℕ → ZMod 9) :=
+  ModuleCat.piIsoPi.{0, 0, 0} (R := ZMod 9) X
+
 /-- The product chart encodes the concrete constant-r
 sequence in P. Its inverse is the ModuleCat.piIsoPi inverse.
 -/
 def constant (r : ZMod 9) : ∏ᶜ X :=
-  (ModuleCat.piIsoPi X).inv (fun _ => r)
+  productChart.inv (show ℕ → ZMod 9 from fun _ => r)
 
 /-- Reading any projection of the encoded constant sequence returns r.
 This is the product chart characteristic, not a new model hypothesis.
 -/
 lemma constant_π (r : ZMod 9) (n : ℕ) : Pi.π X n (constant r) = r := by
   have h := congrArg (fun f : ModuleCat.of (ZMod 9) (ℕ → ZMod 9) ⟶ V =>
-    f (fun _ => r)) (ModuleCat.piIsoPi_inv_kernel_ι X n)
-  simpa only [constant, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
+    f (show ℕ → ZMod 9 from fun _ => r))
+    (ModuleCat.piIsoPi_inv_kernel_ι (R := ZMod 9) X n)
+  simpa only [constant, productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
     LinearMap.proj_apply] using h
 
 private lemma product_element_ext (x y : ∏ᶜ X)
     (h : ∀ n, Pi.π X n x = Pi.π X n y) : x = y := by
-  apply (ModuleCat.piIsoPi X).toLinearEquiv.injective
+  apply productChart.toLinearEquiv.injective
   funext n
   have hx := congrArg (fun f : ∏ᶜ X ⟶ V => f x)
-    (ModuleCat.piIsoPi_hom_ker_subtype X n)
+    (ModuleCat.piIsoPi_hom_ker_subtype (R := ZMod 9) X n)
   have hy := congrArg (fun f : ∏ᶜ X ⟶ V => f y)
-    (ModuleCat.piIsoPi_hom_ker_subtype X n)
-  have hx' : ((ModuleCat.piIsoPi X).hom x) n = Pi.π X n x := by
-    simpa only [ModuleCat.comp_apply, ModuleCat.hom_ofHom,
+    (ModuleCat.piIsoPi_hom_ker_subtype (R := ZMod 9) X n)
+  have hx' : (productChart.hom x) n = Pi.π X n x := by
+    simpa only [productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
       LinearMap.proj_apply] using hx
-  have hy' : ((ModuleCat.piIsoPi X).hom y) n = Pi.π X n y := by
-    simpa only [ModuleCat.comp_apply, ModuleCat.hom_ofHom,
+  have hy' : (productChart.hom y) n = Pi.π X n y := by
+    simpa only [productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
       LinearMap.proj_apply] using hy
   exact hx'.trans ((h n).trans hy'.symm)
 

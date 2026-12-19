@@ -122,7 +122,8 @@ lemma piComparison_natTrans {H G : C ⥤ D} (η : H ⟶ G)
       rw [Category.assoc, Pi.map_π, ← Category.assoc, piComparison_comp_π]
 
 omit [Preadditive C] in
-/-- Arbitrary coefficient transformations intertwine the mapped differences by naturality of each bond.
+/-- Natural transformations intertwine the mapped difference operators
+by naturality of each bond.
 -/
 lemma reindexedDifference_natTrans {H G : C ⥤ D}
     (η : H ⟶ G) (X : α → C)
@@ -159,6 +160,7 @@ def preserves_reindexedDifference_arrowIso (H : C ⥤ D) [H.Additive]
 
 variable {E : Type u₃} [Category.{v₃} E]
 
+omit [Preadditive C] [Preadditive D] in
 /-- Two successive coefficient functors retain the ordered product
 comparison. This square uses their three particular products, independently
 of whether either functor preserves the product.
