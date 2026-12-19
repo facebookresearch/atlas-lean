@@ -23,6 +23,7 @@ Integral dependence over an ideal keeps track of which **power** of the ideal co
 - [The integral closure of an ideal is an integrally closed ideal](closed-ideal.md)
 - [Rational powers of monomial ideals from Newton polyhedra](rational-powers-of-monomial-ideals/README.md)
 - [Integral closure of ideals commutes with localization](localization.md)
+- [Depth stability for integral closures of monomial ideal powers](depth-stability-for-closed-monomial-powers/README.md)
 - [Testing integral closure of an ideal modulo minimal primes](minimal-primes.md)
 
 ## Sources
