@@ -12,7 +12,7 @@
 - [The initial-repetitions partition function $c_8'$](initial-repetitions-c8-prime.md)
 - [Small values of the partition functions $c_2$, $c_3$, $c_8$ and $c_8'$](initial-repetitions-values-zero-one.md)
 - [Parity of $c_2(5n + 2)$](initial-repetitions-c2-five-mul-add-two.md)
-- [Parity of $c_2(pn + r)$ for primes $p \ge 5$](initial-repetitions-c2-prime-mul-add-eve.md)
+- [Parity of $c_2(pn + r)$ when $16r + 1$ and $8r + 1$ are nonsquares modulo $p$](initial-repetitions-c2-prime-mul-add-eve.md)
 - [Parity of $c_3(11n + 5)$, $c_3(11n + 7)$ and $c_3(11n + 9)$](initial-repetitions-c3-eleven-mul-add-ev.md)
 - [Parity of $c_3$ on residue classes modulo a prime](initial-repetitions-c3-prime-mul-add-eve.md)
 - [$c_8$ is even on six residue classes modulo $49$](initial-repetitions-c8-forty-nine-mul-ad.md)

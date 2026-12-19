@@ -32,14 +32,12 @@ example : Even (MetaMathlibExt.initialRepetitionsC2 (5 * 2 + 2)) :=
 /-! ### Nonzero positive tests for `initialRepetitionsC2_prime_mul_add_even` -/
 
 example : Even (MetaMathlibExt.initialRepetitionsC2 (5 * 1 + 2)) :=
-  MetaMathlibExt.initialRepetitionsC2_prime_mul_add_even 5 2 1 (by decide) (by omega)
-    (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+  MetaMathlibExt.initialRepetitionsC2_prime_mul_add_even 5 2 1
     (by rintro ⟨x, hx⟩; fin_cases x <;> exact absurd hx (by decide))
     (by rintro ⟨x, hx⟩; fin_cases x <;> exact absurd hx (by decide))
 
 example : Even (MetaMathlibExt.initialRepetitionsC2 (11 * 0 + 8)) :=
-  MetaMathlibExt.initialRepetitionsC2_prime_mul_add_even 11 8 0 (by decide) (by omega)
-    (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+  MetaMathlibExt.initialRepetitionsC2_prime_mul_add_even 11 8 0
     (by rintro ⟨x, hx⟩; fin_cases x <;> exact absurd hx (by decide))
     (by rintro ⟨x, hx⟩; fin_cases x <;> exact absurd hx (by decide))
 
