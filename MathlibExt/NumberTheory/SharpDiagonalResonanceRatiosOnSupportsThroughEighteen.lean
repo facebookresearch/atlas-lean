@@ -1318,37 +1318,103 @@ private theorem coverH (u : Finset ℕ) (hu : u ⊆ hi) : ∃ x : Fin 512, highS
   have each : ∀ s ∈ hi.powerset, idC s < 512 ∧ highSet (idC s) = s := by decide +kernel
   have h := each u (Finset.mem_powerset.mpr hu); exact ⟨⟨idC u, h.1⟩, h.2⟩
 
+-- The certificate works with the integer encoding `num l u`, `den l u` of the quotient, where
+-- `l` and `u` are the parts of the support in `[1, 9]` and `[10, 18]`; the lemmas below identify
+-- it with the rational quotient of the public statement.
+private theorem encoded (i : Fin 4) (l u : Finset ℕ) (hl : l ⊆ lo) (hu : u ⊆ hi)
+    (size : l.card + u.card = 4 + i.val) : agree i l u := by
+  obtain ⟨x, rfl⟩ := coverL l hl; obtain ⟨y, rfl⟩ := coverH u hu
+  by_cases h : exc i (lowSet x) = true
+  · exact heavy x (by omega) i y (by omega) size h
+  · exact light x (by omega) i (highSet y) hu size (Bool.eq_false_iff.mpr h)
+
+private theorem wScale : ∀ n ∈ Finset.Icc (1 : ℕ) 18, (n : ℤ) * w n = 12252240 := by
+  decide +kernel
+
+private theorem wQ (n : ℕ) (hn : n ∈ Finset.Icc 1 18) : (w n : ℚ) = 12252240 / n := by
+  have h : ((n : ℤ) : ℚ) * (w n : ℚ) = 12252240 := by exact_mod_cast wScale n hn
+  have hn0 : (n : ℚ) ≠ 0 := by
+    have := (Finset.mem_Icc.mp hn).1; exact_mod_cast (show n ≠ 0 by omega)
+  rw [eq_div_iff hn0]; push_cast at h; linarith
+
+private theorem cardSplit (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 18) (n : ℕ) (hn : n ∈ S) :
+    ((S.filter (· ∣ n)).card : ℤ) = c (S.filter (· ≤ 9)) n + if n ≤ 9 then 0 else 1 := by
+  have h1 := (Finset.card_filter_add_card_filter_not (s := S.filter (· ∣ n))
+    (fun m ↦ m ≤ 9)).symm
+  have h2 : (S.filter (· ∣ n)).filter (fun m ↦ m ≤ 9) = (S.filter (· ≤ 9)).filter (· ∣ n) := by
+    ext m; simp only [Finset.mem_filter]; tauto
+  have hn' := Finset.mem_Icc.mp (hS hn)
+  have h3 : ((S.filter (· ∣ n)).filter (fun m ↦ ¬ m ≤ 9)).card = if n ≤ 9 then 0 else 1 := by
+    split_ifs with h
+    · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+      intro m hm; rw [Finset.mem_filter] at hm
+      have := Nat.le_of_dvd (by omega) hm.2; omega
+    · rw [Finset.card_eq_one]; refine ⟨n, ?_⟩; ext m
+      simp only [Finset.mem_filter, Finset.mem_singleton]; constructor
+      · rintro ⟨⟨hmS, k, hk⟩, hm9⟩
+        have hm := Finset.mem_Icc.mp (hS hmS)
+        rcases k with _ | _ | k
+        · omega
+        · omega
+        · nlinarith
+      · rintro rfl; exact ⟨⟨hn, dvd_refl _⟩, h⟩
+  unfold c; rw [h1, h2, h3]; push_cast; ring
+
+private theorem numQ (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 18) :
+    (num (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) : ℚ) =
+      12252240 * ∑ n ∈ S, ((S.filter (· ∣ n)).card : ℚ) / n := by
+  have h : num (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) =
+      ∑ n ∈ S, w n * ((S.filter (· ∣ n)).card : ℤ) := by
+    unfold num
+    rw [← Finset.sum_filter_add_sum_filter_not S (fun n ↦ n ≤ 9)
+      (fun n ↦ w n * ((S.filter (· ∣ n)).card : ℤ))]
+    congr 1
+    · refine Finset.sum_congr rfl fun n hn ↦ ?_
+      rw [Finset.mem_filter] at hn; rw [cardSplit S hS n hn.1]; simp only [hn.2, ↓reduceIte]; ring
+    · refine Finset.sum_congr rfl fun n hn ↦ ?_
+      rw [Finset.mem_filter] at hn; rw [cardSplit S hS n hn.1]; simp only [hn.2, ↓reduceIte]; ring
+  rw [h]; push_cast; rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  rw [wQ n (hS hn)]; ring
+
+private theorem denQ (S : Finset ℕ) (hS : S ⊆ Finset.Icc 1 18) :
+    (den (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) : ℚ) =
+      12252240 * ∑ n ∈ S, (1 : ℚ) / n := by
+  unfold den; rw [Finset.sum_filter_add_sum_filter_not]; push_cast; rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun n hn ↦ ?_
+  rw [wQ n (hS hn)]; ring
+
 /-- **Determine sharp diagonal resonance ratios on supports through eighteen**
 
-For a support $S$ in $\{1,\ldots,18\}$, divide $\sum_{m,n\in S,\,m\mid n}1/n$ by $\sum_{n\in
-S}1/n$. With coefficients $r(n)=1/\sqrt n$ the numerator is precisely the contribution from
-$n=mk$, since $r(m)r(n)/\sqrt k=1/n$.
+For a finite set $S$ of natural numbers let $d_S(n)$ be the number of $m\in S$ dividing $n$,
+and let $R(S)=\bigl(\sum_{n\in S}d_S(n)/n\bigr)\big/\sum_{n\in S}1/n$; the numerator is
+$\sum_{m,n\in S,\,m\mid n}1/n$. For $k=4,5,6,7$ let the top values be
+$26/15,57/31,55/28,122/59$ and the next values $39/23,90/49,100/51,43/21$; the next value
+is smaller than the top value at each size.
 
-At sizes $4,5,6,7$ the sharp maxima are $26/15,57/31,55/28,122/59$. At size four the
-maximizers are $\{1,2,4,8\}$ and $\{2,4,8,16\}$. At larger sizes they are uniquely
-$\{1,2,4,8,16\}$, $\{1,2,3,4,6,12\}$ and $\{1,2,3,4,6,8,12\}$. The size-five optimum is not
-contained in the size-six optimum.
+Let the maximizers be $\{1,2,4,8\}$ and $\{2,4,8,16\}$ at size four, and
+$\{1,2,4,8,16\}$, $\{1,2,3,4,6,12\}$ and $\{1,2,3,4,6,8,12\}$ at sizes five, six and seven.
+Let the runners-up be $\{1,2,4,6\}$, $\{2,4,8,12\}$ and $\{3,6,12,18\}$ at size four,
+$\{1,2,4,6,8\}$ and $\{2,4,8,12,16\}$ at size five, and $\{1,2,4,6,8,12\}$ and
+$\{1,2,4,6,8,12,16\}$ at sizes six and seven. Each of these sets is contained in
+$\{1,\ldots,18\}$ and has the size it is given for.
 
-The next strictly smaller values are $39/23,90/49,100/51,43/21$. At size four their supports
-are $\{1,2,4,6\}$, $\{2,4,8,12\}$ and $\{3,6,12,18\}$. At size five they are $\{1,2,4,6,8\}$
-and $\{2,4,8,12,16\}$. At sizes six and seven the runners-up are uniquely $\{1,2,4,6,8,12\}$
-and $\{1,2,4,6,8,12,16\}$. No zeta value is bounded by this finite comparison.
+Then for each $k\in\{4,5,6,7\}$ and every $S\subseteq\{1,\ldots,18\}$ with $k$ elements:
+if $S$ is a maximizer of size $k$, then $R(S)$ is the top value for $k$; if $S$ is a
+runner-up of size $k$, then $R(S)$ is the next value for $k$; otherwise $R(S)$ is smaller
+than the next value for $k$.
 
 Source: Kannan Soundararajan, [*The distribution of values of zeta and L-functions*](https://arxiv.org/pdf/2112.03389#page=36)
 §7, pp. 34–36, (7.3)–(7.4) and the diagonal $n=mk$ in the expansion after (7.13),
-arXiv:2112.03389v1, 6 December 2021. The rational coefficient choice and the finite sharp
-bounds and runners-up are derived here. -/
+arXiv:2112.03389v1, 6 December 2021: for $r(n)=1/\sqrt n$ on $S$ and $T\ge 18$, $R(S)$ is the
+ratio of the diagonal terms of the two integrals in (7.13) ($n=mk$ in the second, $m=n$ in the
+first). The rational coefficient choice and the finite sharp bounds and runners-up are derived
+here. -/
 public theorem sharp_diagonal_resonance_ratios_on_supports_through_eighteen :
-    let w (n : ℕ) : ℤ := ((12252240 / n : ℕ) : ℤ)
-    let lo : Finset ℕ := Finset.Icc 1 9
-    let hi : Finset ℕ := Finset.Icc 10 18
-    let c (l : Finset ℕ) (n : ℕ) : ℤ := ((l.filter (fun m ↦ m ∣ n)).card : ℤ)
-    let den (l u : Finset ℕ) : ℤ := (∑ n ∈ l, w n) + (∑ n ∈ u, w n)
-    let num (l u : Finset ℕ) : ℤ := (∑ n ∈ l, w n * c l n) + (∑ n ∈ u, w n * (1 + c l n))
-    let a (i : Fin 4) : ℤ := ![26, 57, 55, 122] i
-    let b (i : Fin 4) : ℤ := ![15, 31, 28, 59] i
-    let a2 (i : Fin 4) : ℤ := ![39, 90, 100, 43] i
-    let b2 (i : Fin 4) : ℤ := ![23, 49, 51, 21] i
+    let R (S : Finset ℕ) : ℚ :=
+      (∑ n ∈ S, ((S.filter (· ∣ n)).card : ℚ) / n) / ∑ n ∈ S, (1 : ℚ) / n
+    let top : Fin 4 → ℚ := ![26 / 15, 57 / 31, 55 / 28, 122 / 59]
+    let next : Fin 4 → ℚ := ![39 / 23, 90 / 49, 100 / 51, 43 / 21]
     let first (i : Fin 4) : List (Finset ℕ) :=
       ![([{ 1, 2, 4, 8 }, { 2, 4, 8, 16 }] : List (Finset ℕ)),
           ([{ 1, 2, 4, 8, 16 }] : List (Finset ℕ)),
@@ -1361,27 +1427,49 @@ public theorem sharp_diagonal_resonance_ratios_on_supports_through_eighteen :
           ([{ 1, 2, 4, 6, 8, 12 }] : List (Finset ℕ)),
           ([{ 1, 2, 4, 6, 8, 12, 16 }] : List (Finset ℕ))]
         i
-    (∀ n ∈ Finset.Icc (1 : ℕ) 18, (n : ℤ) * w n = 12252240) ∧
-      (∀ i : Fin 4,
-          b i > 0 ∧
-            b2 i > 0 ∧
-              a2 i * b i < a i * b2 i ∧
-                (first i).length > 0 ∧
-                  (second i).length > 0 ∧
-                    (∀ s ∈ first i ++ second i, s ⊆ Finset.Icc 1 18 ∧ s.card = 4 + i.val)) ∧
-        ∀ (i : Fin 4) (l u : Finset ℕ),
-          l ⊆ lo →
-            u ⊆ hi →
-              l.card + u.card = 4 + i.val →
-                (if l ∪ u ∈ first i then b i * num l u = a i * den l u
-                else
-                  if l ∪ u ∈ second i then b2 i * num l u = a2 i * den l u
-                  else b2 i * num l u < a2 i * den l u) := by
-  intro w lo hi c den num a b a2 b2 first second
-  refine ⟨by decide +kernel, by decide +kernel, ?_⟩
-  intro i l u hl hu size; obtain ⟨x, rfl⟩ := coverL l hl; obtain ⟨y, rfl⟩ := coverH u hu
-  by_cases h : exc i (lowSet x) = true
-  · exact heavy x (by omega) i y (by omega) size h
-  · exact light x (by omega) i (highSet y) hu size (Bool.eq_false_iff.mpr h)
+    (∀ i : Fin 4,
+        next i < top i ∧
+          (first i).length > 0 ∧
+            (second i).length > 0 ∧
+              (∀ s ∈ first i ++ second i, s ⊆ Finset.Icc 1 18 ∧ s.card = 4 + i.val)) ∧
+      ∀ (i : Fin 4) (S : Finset ℕ), S ⊆ Finset.Icc 1 18 → S.card = 4 + i.val →
+        if S ∈ first i then R S = top i
+        else if S ∈ second i then R S = next i else R S < next i := by
+  intro R top next fst snd
+  refine ⟨fun i ↦ ⟨?_, ?_⟩, ?_⟩
+  · fin_cases i <;> norm_num [next, top]
+  · revert i; decide +kernel
+  intro i S hS hcard
+  have hl : S.filter (· ≤ 9) ⊆ lo := fun n hn ↦ by
+    rw [Finset.mem_filter] at hn; have := Finset.mem_Icc.mp (hS hn.1)
+    exact Finset.mem_Icc.mpr ⟨this.1, hn.2⟩
+  have hu : S.filter (fun n ↦ ¬ n ≤ 9) ⊆ hi := fun n hn ↦ by
+    rw [Finset.mem_filter] at hn; have := Finset.mem_Icc.mp (hS hn.1)
+    exact Finset.mem_Icc.mpr ⟨by omega, this.2⟩
+  have hsize : (S.filter (· ≤ 9)).card + (S.filter (fun n ↦ ¬ n ≤ 9)).card = 4 + i.val := by
+    rw [Finset.card_filter_add_card_filter_not]; exact hcard
+  have key := encoded i _ _ hl hu hsize
+  unfold agree at key; rw [Finset.filter_union_filter_not_eq] at key
+  have hD : 0 < ∑ n ∈ S, (1 : ℚ) / n := by
+    refine Finset.sum_pos (fun n hn ↦ ?_) (Finset.card_pos.mp (by omega))
+    have := (Finset.mem_Icc.mp (hS hn)).1; positivity
+  have hR : R S = (num (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) : ℚ) /
+      den (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) := by
+    rw [numQ S hS, denQ S hS, mul_div_mul_left _ _ (by norm_num)]
+  have hden : (0 : ℚ) < den (S.filter (· ≤ 9)) (S.filter (fun n ↦ ¬ n ≤ 9)) := by
+    rw [denQ S hS]; positivity
+  have hab : top i = (a i : ℚ) / b i ∧ next i = (a2 i : ℚ) / b2 i ∧ (0 : ℚ) < b i ∧
+      (0 : ℚ) < b2 i := by
+    fin_cases i <;> norm_num [a, b, a2, b2, top, next]
+  obtain ⟨ht, hn, hb, hb2⟩ := hab
+  change if S ∈ first i then R S = top i
+    else if S ∈ second i then R S = next i else R S < next i
+  split_ifs at key ⊢
+  · rw [hR, ht, div_eq_div_iff hden.ne' hb.ne']
+    have := congrArg (Int.cast : ℤ → ℚ) key; push_cast at this; linarith
+  · rw [hR, hn, div_eq_div_iff hden.ne' hb2.ne']
+    have := congrArg (Int.cast : ℤ → ℚ) key; push_cast at this; linarith
+  · rw [hR, hn, div_lt_div_iff₀ hden hb2]
+    have := (Int.cast_lt (R := ℚ)).mpr key; push_cast at this; linarith
 
 end MetaMathlibExt
