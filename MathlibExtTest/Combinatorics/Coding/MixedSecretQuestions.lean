@@ -15,7 +15,9 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
 published December 2012, §5.5, Problem 5.7, pp. 162–163, poses the two-secret problem. The
-following finite transcripts verify the noisy extension and adaptive impossibility proved here.
+following finite transcripts check the noisy extension proved here, and the adaptive impossibility
+formalized here from the three-secret majority argument of F. Chung, R. Graham and T. Leighton,
+*Guessing secrets*, SODA 2001, extended abstract, §2 (not read; unverified).
 -/
 
 namespace MixedSecretQuestionsTest

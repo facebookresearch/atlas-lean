@@ -14,11 +14,18 @@ import Mathlib.Tactic
 /-!
 # Binary questions answered by two hidden messages
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.7(1), pp. 162–163. The exercise asks for efficient two-secret search given
-agreement and list-decoding hypotheses, and observes that size-two lists are possible. The noisy
-minimax radius and explicit finite strategies are proved here. The pair-membership construction
-makes quadratically many queries in the size of the message alphabet.
+agreement and list-decoding hypotheses, and observes that size-two lists are possible.
+N. Alon, V. Guruswami, T. Kaufman and M. Sudan, *Guessing secrets efficiently via list decoding*,
+ACM Trans. Algorithms 3(4), 2007 (journal version); extended abstract, §4.1, proof of Lemma 4.1
+(not read; unverified), for the radius bound with no reply contradicting both words and its use
+in list decoding. F. Chung, R. Graham and T. Leighton, *Guessing secrets*, SODA 2001, extended
+abstract, §2 (not read; unverified), for the three-secret majority argument and the
+pairwise-intersection criterion. Formalized here: that the radius is attained, the allowance for
+up to $e$ replies contradicting both words, the tree model and the pair-membership question
+family. The pair-membership construction makes quadratically many queries in the size of the
+message alphabet.
 -/
 
 @[expose] public section
@@ -65,9 +72,13 @@ Hamming distance $d$, allow a reply to contradict both words at up to $e$ positi
 such reply is within $\lfloor d/2\rfloor+\min(e,n-d)$ of one word, and a reply attains this
 radius. The natural subtraction $n-d$ counts positions on which the two words agree.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: N. Alon, V. Guruswami, T. Kaufman and M. Sudan, *Guessing secrets efficiently via list
+decoding*, ACM Trans. Algorithms 3(4), 2007 (journal version); extended abstract, §4.1, proof of
+Lemma 4.1 (not read; unverified), for the bound when no reply contradicts both words ($e=0$).
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.7(1), pp. 162–163, asks for a list that hits the two secrets with no
-contradictory replies. This exact radius and its noisy extension are proved here. -/
+contradictory replies. That the radius is attained, and the allowance for up to $e$ replies
+contradicting both words, are proved here. -/
 theorem sharp_radius (a b : I → Bool) (e : ℕ) :
     let d := hammingDist a b
     let R := d / 2 + min e (Fintype.card I - d)
@@ -116,11 +127,15 @@ theorem sharp_radius (a b : I → Bool) (e : ℕ) :
 question slots, ask the bit from each slot once. If the list procedure includes every message
 within radius $L$ of its transcript, then it returns at least one parent whenever $L$ covers
 the exact pair radius for the number of allowed contradictory answers. The messages need not
-be distinct. A list-size bound on the given procedure is unchanged.
+be distinct.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+Sources: N. Alon, V. Guruswami, T. Kaufman and M. Sudan, *Guessing secrets efficiently via list
+decoding*, ACM Trans. Algorithms 3(4), 2007 (journal version); extended abstract, §4.1, proof of
+Lemma 4.1 (not read; unverified), for list decoding to this radius when no reply contradicts both
+words ($e=0$).
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.7(1), pp. 162–163, asks for a two-secret search using a code and its list
-decoder. The distance-dependent integer radius and lie budget are proved here. -/
+decoder. The allowance for up to $e$ replies contradicting both words is proved here. -/
 theorem list_search (E : X → I → Bool) (dec : (I → Bool) → Finset X) (r : I → Bool)
     (a b : X) (e L : ℕ) (good : lies (E a) (E b) r ≤ e)
     (cover : ∀ x, hammingDist r (E x) ≤ L → x ∈ dec r)
