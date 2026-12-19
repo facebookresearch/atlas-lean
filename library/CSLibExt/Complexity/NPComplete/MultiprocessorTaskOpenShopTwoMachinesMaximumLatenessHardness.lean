@@ -63,20 +63,16 @@ the output except the repeated item due dates are built with finite-state scans 
 `FrameMap`, `FrameLoop`), and a four-stack machine (`RepeatFirst`) emits one copy of the item due
 date per item frame in quadratic time.
 
-This construction establishes ordinary NP-hardness under binary encoding from PARTITION and departs
-from the strong NP-hardness reduction of Lawler, Lenstra, and Rinnooy Kan (1981, 1982).
+This binary PARTITION reduction for ordinary NP-hardness is derived here.
 
 Sources for the underlying NP-hardness result and model:
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, shop problems with
-multiprocessor tasks (`OMPT2||L_max`, minimal NP-hard in the strong sense, attributed to Lawler,
-Lenstra, and Rinnooy Kan 1981, 1982) (not read; unverified);
+multiprocessor tasks (`OMPT2||L_max`) (not read; unverified);
 E. L. Lawler, J. K. Lenstra, and A. H. G. Rinnooy Kan, *Minimizing maximum lateness in a
 two-machine open shop*, Mathematics of Operations Research 6 (1981), 153-158,
 doi:10.1287/moor.6.1.153; Erratum, Mathematics of Operations Research 7 (1982), 635,
-doi:10.1287/moor.7.4.635 (two-machine open shop `O2||L_max`, the case `μ₁ = {M₁}`, `μ₂ = {M₂}`)
-(not read; unverified);
-P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 11 (the MPT open-shop model)
-(not read; unverified).
+doi:10.1287/moor.7.4.635 (not read; unverified);
+P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Chapter 11 (not read; unverified).
 -/
 
 set_option autoImplicit false
