@@ -16,8 +16,9 @@ import all CSLibExt.Complexity.NPComplete.FlipDistancePointSetTriangulationMemNP
 Checks the theorem statement; positive and negative `check` and `verify` evaluations on a 4-point
 convex square, degenerate `n = 0` and `n = 2` instances, malformed inputs (`k = 0`, collinear
 points, duplicate points, duplicate or reversed edges, non-canonical repeated binary naturals,
-non-maximal or crossing graphs, invalid flip steps, and over-budget walks); and the existential NP
-verifier accepting the square and rejecting a well-formed 5-point pentagon yes/no pair at `k = 1`.
+non-maximal or crossing graphs, a wrong vertex list, invalid flip steps, and over-budget walks);
+and the existential NP verifier accepting the square and rejecting both a 5-point convex pentagon
+no-instance at `k = 1` (at least two flips are needed) and the empty malformed bitstring.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.FlipDistancePointSetTriangulationMemNP

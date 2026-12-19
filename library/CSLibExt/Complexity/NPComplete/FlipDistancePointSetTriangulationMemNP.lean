@@ -40,6 +40,14 @@ By `Internal.Diameter.exists_walk_le_sq`, every well-formed yes-instance admits 
 length at most `min k (n * n) ≤ n * n` with `n = P.length ≤ |x|`, giving a certificate of bit
 length at most `30 * (|x| + 1) ^ 5`. The raw verifier `verify` checks `check` directly on framed
 bit strings using `FrameLoop` and `Internal.RawArith` in polynomial time.
+
+Source:
+A. Lubiw and V. Pathak, *Flip Distance Between Two Triangulations of a Point-Set is NP-complete*,
+arXiv:1205.2425v1 (2012), §2.1 (p. 3) and Theorem 2 (§3, p. 9) for NP membership, and §1.2 (p. 2)
+crediting C. L. Lawson, *Software for C¹ surface interpolation*, in J. Rice, ed., *Mathematical
+Software III*, Academic Press, New York (1977), pp. 161–194 (not read; unverified) for the
+quadratic flip-distance bound. The certificate encoding and polynomial-time verifier below are
+derived here.
 -/
 
 @[expose] public section
