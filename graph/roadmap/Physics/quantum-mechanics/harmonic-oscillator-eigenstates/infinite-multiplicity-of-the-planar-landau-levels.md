@@ -4,12 +4,17 @@ On complex $L^2(\mathbb R^2)$ consider the spinless particle in a nonzero consta
 
 $$H_B=\tfrac12\bigl((-i\partial_x-By)^2+(-i\partial_y)^2\bigr),\qquad B\in\mathbb R\setminus\{0\},$$
 
-with its usual self-adjoint realization on the whole plane. Its spectrum is pure point: the energies are $|B|(n+\tfrac12)$ for $n=0,1,2,\ldots$, and each energy has an infinite-dimensional eigenspace. After Fourier transformation in $x$, the oscillator state with index $n$ in the other variable can be multiplied by an arbitrary square-integrable function of the horizontal frequency. The energy does not depend on that frequency.
+with its usual self-adjoint realization on the whole plane. Its spectrum is pure point: the energies are $|B|(n+\tfrac12)$ for $n=0,1,2,\ldots$, and each energy has an infinite-dimensional eigenspace.
+
+Write $\widehat u(\xi,y)=(2\pi)^{-1/2}\int_{\mathbb R}e^{-ix\xi}u(x,y)\,dx$ for the unitary Fourier transform in $x$, and let $h_0,h_1,\ldots$ be the $L^2$-normalized Hermite functions on the line. The eigenspace for $|B|(n+\tfrac12)$ consists exactly of the $u$ with
+
+$$\widehat u(\xi,y)=C(\xi)\,|B|^{1/4}\,h_n\bigl(\sqrt{|B|}\,(y-\xi/B)\bigr),\qquad C\in L^2(\mathbb R),$$
+
+and $u\mapsto C$ is unitary from this eigenspace onto $L^2(\mathbb R)$. Its nonzero elements, the eigenvectors, are those with $C\ne0$. The oscillator state is centred at $y=\xi/B$, which depends on the horizontal frequency $\xi$, while the energy does not.
 
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the state space on the plane and the space of coefficients on the frequency line are complex $L^2$ spaces for Lebesgue measure.
-- [Gauge covariance of the Schrödinger equation](../postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/schrodinger-wave-mechanics/gauge-covariance-of-the-schrodinger-equation.md): the displayed magnetic gauge is one representative of the uniform field; the energies depend only on the field magnitude.
 
 ## Proof depends on
 
@@ -17,6 +22,10 @@ with its usual self-adjoint realization on the whole plane. Its spectrum is pure
 - [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md): for fixed $\xi$ translate and rescale by $z=\sqrt{|B|}(y-\xi/B)$. The Jacobian gives a unitary change of variable with the square-root normalization, and the resulting oscillator is independent of $\xi$.
 - [Product integral as an iterated integral](../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): for square-integrable plane states, integrate the squared norm of the vertical section over the horizontal frequency. Its Hermite coefficients are independent functions of $\xi$, not scalar constants.
 - [Orthonormality of harmonic oscillator eigenstates](eigenstates-orthonormal-of-one-dim.md): use the one-dimensional Hermite family in $z$. Its normalized states are orthogonal, and the oscillator equation and completeness identify one independent copy of $L^2(\mathbb R_\xi)$ at each energy.
+
+## Informally uses
+
+- [Gauge covariance of the Schrödinger equation](../postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/schrodinger-wave-mechanics/gauge-covariance-of-the-schrodinger-equation.md): Ivrii reaches the Landau gauge from the symmetric gauge by the phase $e^{iBxy/2}$.
 
 ## Expansion
 
