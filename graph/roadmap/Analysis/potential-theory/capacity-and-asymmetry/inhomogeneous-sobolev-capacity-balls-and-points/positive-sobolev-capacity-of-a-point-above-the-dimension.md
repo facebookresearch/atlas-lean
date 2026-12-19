@@ -26,7 +26,7 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 ## Proof depends on
 
-- [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the localization uses a smooth cutoff supported in a ball around the point.
+- [Test function on an open set](../../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the localization uses a smooth cutoff supported in a ball around the point.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the proof compares values inside an admissibility ball with values outside the support of the cutoff.
 
 ## Expansion

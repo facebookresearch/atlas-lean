@@ -22,7 +22,7 @@ Safe-by-design learned policies and runtime assurance: discrete-time CBFs and le
 
 ## Related topics
 
-- [Discrete-time systems and safety](../../../../Analysis/control-theory/discrete-time-systems-and-safety/README.md): simplex safety shields, sampled latency assurance, and maximal controlled invariant sets
+- [Discrete-time systems and safety](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/README.md): simplex safety shields, sampled latency assurance, and maximal controlled invariant sets
 - [Nonlinear controllability and stabilisation](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/README.md): continuous-time control barrier functions and forward invariance
 - [Split conformal prediction](../../../../Probability/hypothesis-testing/split-conformal-prediction/README.md): exchangeable finite-sample marginal coverage lower and upper bounds
 - [Conformal prediction under covariate shift](../../../../Probability/hypothesis-testing/conformal-prediction-under-covariate-shift/README.md): likelihood-ratio weighted conformal prediction

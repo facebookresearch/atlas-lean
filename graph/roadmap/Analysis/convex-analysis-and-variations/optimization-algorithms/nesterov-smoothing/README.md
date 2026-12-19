@@ -9,5 +9,5 @@ Many nonsmooth convex functions are maxima of linear functions over a convex set
 ## Related topics
 
 - [Accelerated gradient methods](../accelerated-gradient-methods/README.md): the optimal smooth method that the smoothing technique feeds.
-- [Lipschitz regularization by inf-convolution](../../lipschitz-regularization-by-inf-convolution/README.md): another regularization by inf-convolution; with $\varphi = 0$, $A = I$, $d = \frac{1}{2}\|\cdot\|^2$ and $Q$ compact and convex, $f_\mu$ is the Moreau envelope of the support function of $Q$, its inf-convolution with $\frac{1}{2\mu}\|\cdot\|^2$.
+- [Lipschitz regularization by inf-convolution](../../projections-regularization-and-variational-inequalities/lipschitz-regularization-by-inf-convolution/README.md): another regularization by inf-convolution; with $\varphi = 0$, $A = I$, $d = \frac{1}{2}\|\cdot\|^2$ and $Q$ compact and convex, $f_\mu$ is the Moreau envelope of the support function of $Q$, its inf-convolution with $\frac{1}{2\mu}\|\cdot\|^2$.
 - [Gradient descent](../gradient-descent/README.md): the subgradient method, whose $O(1/\varepsilon^2)$ complexity smoothing improves.
