@@ -19,6 +19,9 @@ every `ε > 0`, almost surely, eventually in `n`,
 `-4 - ε < (M_n - 2 log n) / log log n < 1 + ε`. Hence `M_n / log n → 2` almost surely
 (equation (3)).
 
+This module records the almost-sure window and limit. The tail bound is proved as
+`prob_longestMatch_sub_ge_le` in `Domains.Biology.ComputationalBiology.LongestMatchShiftsTail`.
+
 Indices start at `1` as in the source; the letters at index `0` are not used, and the shared
 `SequenceComparisonShared.IIDLetters` assumes nothing about them. Not recorded here:
 Theorem 3 (independent irreducible aperiodic Markov chains, with `p` the largest eigenvalue of the
