@@ -21,10 +21,12 @@ equivalently $\widetilde{\operatorname{Kh}}(K; \mathbb{Z}) \cong \mathbb{Z}$ (su
 
 - [Reduced Khovanov homology of a based link](reduced-khovanov-homology.md)
 - [Khovanov homology of the unknot and positive Hopf link](khovanov-homology-unknot-and-hopf-link.md)
+- [Reduced singular instanton homology of a marked link](reduced-singular-instanton-homology.md)
+- [Kronheimer–Mrowka spectral sequence for reduced Khovanov cohomology](reduced-khovanov-instanton-spectral-sequence.md)
 
 ## Expansion
 
-Expand through singular instanton Floer homology: (1) construct the reduced singular instanton knot homology $I^\natural(K)$ from $SO(3)$ connections with monodromy of order $2$ along $K$; (2) build the Kronheimer-Mrowka spectral sequence whose $E_2$-page is $\widetilde{\operatorname{Kh}}(\overline{K}; \mathbb{Z})$ and which converges to $I^\natural(K)$, yielding $\operatorname{rank} I^\natural(K) \le \operatorname{rank} \widetilde{\operatorname{Kh}}(K)$; (3) relate $I^\natural(K)$ to sutured instanton Floer homology of the knot complement; and (4) apply Gabai's taut-foliation existence theorem and Kronheimer-Mrowka's non-vanishing / rank-$\ge 2$ theorem for non-trivial knots to deduce $\operatorname{rank} I^\natural(K) = 1 \implies K$ is unknotted.
+The marked-link definition specifies the data for $I^\natural(K)$, and the marked-unlink calculation supplies the vertex groups and saddle maps for the spectral sequence from the mirror's reduced Khovanov cohomology to $I^\natural(K)$. To complete the proof, develop the underlying singular instanton Floer construction, derive the rank comparison, and establish the identification with sutured instanton homology of the knot exterior and the rank obstruction for nontrivial knots.
 
 ## Sources
 
