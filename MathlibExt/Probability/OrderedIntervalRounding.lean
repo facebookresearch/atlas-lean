@@ -40,7 +40,7 @@ def counts {M n : ℕ} (G : Fin M → Fin n) (j : Fin (n + 1)) : ℤ :=
 /-- **Rounded cumulative counts at one phase.** Represent a target law by nondecreasing
 integer prefix counts $C_j$ with endpoints $0,D$, where $D>0$. For seed count $M$ and phase
 $0≤a<D$, round every $MC_j/D$ down after adding $a/D$. The same phase is used at every
-cut; independent rounding of the atom masses need not sum to $M$.
+cut.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169, compares event probabilities. The common phase construction for a
@@ -168,7 +168,7 @@ alphabet let integer target counts grow from zero to $D>0$. For $M$ uniform seed
 the wraparound gap over the $D$ phases and round all prefixes at the winning phase. One map
 attains loss $D-\max_a\mathrm{gap}(a)$ and no map does better. In fact every map of scaled
 loss strictly below $D$ already has the prefix counts of one phase; hence this search misses
-no optimal count table. A threshold-only objective is different from this interval objective.
+no optimal count table.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169, optimizes the distinguishing event for given laws. This different
@@ -209,14 +209,14 @@ theorem optimal {M n : ℕ} (C : Fin (n + 1) → ℤ) (mono : Monotone C) {D : �
 
 
 /-- **One phase simultaneously minimizes each prefix error.** For a rational target with
-integer prefix counts increasing from zero to $D>0$ and any finite number $M$ of seeds,
+integer prefix counts nondecreasing from zero to $D>0$ and any finite number $M$ of seeds,
 choose phase $\lfloor D/2\rfloor$. One deterministic generator then attains the smallest
-absolute discrepancy at *every* prefix, against any competing map, including ties. Twice
-each scaled prefix discrepancy is at most $D$. This need not give the best interval error.
+absolute discrepancy at *every* prefix: at each cut no integer count, hence no competing map,
+has a strictly smaller scaled error. Twice each scaled prefix discrepancy is at most $D$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169, takes a maximum over events. The simultaneous closest-prefix
-construction and its distinction from interval optimization are proved here. -/
+construction is proved here. -/
 theorem prefixes {M n : ℕ} (C : Fin (n + 1) → ℤ) (mono : Monotone C) {D : ℤ}
     (hd : 0 < D) (zero : C 0 = 0) (last : C (Fin.last n) = D) :
     ∃ G : Fin M → Fin n, counts G = rounded C M D (D/2) ∧ ∀ j,
@@ -243,8 +243,7 @@ theorem prefixes {M n : ℕ} (C : Fin (n + 1) → ℤ) (mono : Monotone C) {D : 
 
 /-- **Exact matching and the divisibility obstruction.** A finite ordered target with integer
 prefix counts $C_j$, denominator $D>0$, and a uniform seed set of size $M$ can be matched on
-all intervals with zero scaled discrepancy exactly when $D$ divides every $MC_j$. When $M>0$
-this is equality of the resulting and target laws, since singleton intervals recover atoms.
+all intervals with zero scaled discrepancy exactly when $D$ divides every $MC_j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Lemma 6.3(1), p. 169, states the zero-distance condition for probability laws. The
