@@ -16,12 +16,21 @@ A kind fixes the initial constant of a Dickson sequence; a ring element fixes th
 - [Composition multiplies the indices at parameter one](composition.md)
 - [The first-kind Dickson polynomial of prime index in matching characteristic](prime-characteristic.md)
 
+## Iteration and prime-power indices
+
+- [Commutation of first-kind Dickson polynomials under composition](commuting-dickson-substitutions.md)
+- [Substitution into a power of $X$](substitution-into-a-power-of-x.md)
+- [Definition of iteration of a self-map](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/iteration-of-a-self-map/definition-of-iteration-of-a-self-map.md)
+- [Semiconjugacy passes to iterates](semiconjugacy-of-iterates.md)
+- [Iterating right multiplication](iterated-right-multiplication.md)
+- [Iterating a power map on a monoid](iterated-power-map.md)
+- [Frobenius powers from multiplying a Dickson index](prime-power-index-and-iterated-composition.md)
+
 ## Applications over fields
 
 - [The value set of a first-kind Dickson polynomial at parameter one](image-at-parameter-one.md)
 - [When a first-kind Dickson polynomial at parameter one permutes a finite field](permutation-criterion.md)
 - [Permutation by a second-kind Dickson polynomial at parameter zero](second-kind-zero-permutation.md)
-- [Frobenius powers from multiplying a Dickson index](frobenius-multiples-of-the-index.md)
 - [Paired Chebyshev factorizations from Dickson rescaling](paired-chebyshev-factorizations.md)
 
 ## Related articles
