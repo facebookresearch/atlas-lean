@@ -27,8 +27,8 @@ An integer $3\times3$ matrix $M$ preserves the form $x^2+y^2-z^2$ and fixes $(1,
 $M=\begin{pmatrix}1-2m^2&-2md&2m^2\\2m&d&-2m\\-2m^2&-2md&1+2m^2\end{pmatrix}$ for some integer $m$
 and some $d=\pm1$.
 
-Source: Keith Conrad, *Pythagorean descent*, Appendix A, pp. 8–9, formula (A.7),
-<https://kconrad.math.uconn.edu/blurbs/linmultialg/descentPythag.pdf>. -/
+Source: [K. Conrad, *Pythagorean descent*
+(Appendix A, (A.7), pp. 8–9)][conradPythagoreanDescent]. -/
 public theorem integral_stabilizer_one_zero_one_iff (M : Matrix (Fin 3) (Fin 3) ℤ) :
     let J := diagonal (![1,1,-1] : Fin 3 → ℤ)
     let v : Fin 3 → ℤ := ![1,0,1]
