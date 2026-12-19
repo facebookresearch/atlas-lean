@@ -27,15 +27,6 @@ can be bounded while its program is not: with rules $P(x, y) \mathrel{:-} S(x, y
 $R(x, y) \mathrel{:-} S(x, y)$ and $R(x, y) \mathrel{:-} T(x, y)$, the query $(\Pi, R)$ is equivalent to
 $S(x, y) \vee T(x, y)$.
 
-## Expansion
-
-This node states a precise result. The cited proof of (1) implies (2) unfolds the program into such a union, and (2) implies (3) uses
-that a first-order query preserved under homomorphisms on finite databases is equivalent to a union of conjunctive
-queries with such equalities
-(the source's Theorem 28.11, a theorem of finite model theory). A good expansion links that theorem once a page for it
-exists in Logic or Theory of Computation; the unfolding used for (1) implies (2) is linked under `## Proof depends on`. The union ranges over the unfoldings that use only input relations (the source's p. 332);
-when there is none, as for $Q() \mathrel{:-} Q()$, it is empty and $q$ returns the empty relation on every database.
-
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](datalog-programs-and-the-immediate-consequence-operator.md)
@@ -47,6 +38,9 @@ when there is none, as for $Q() \mathrel{:-} Q()$, it is empty and $q$ returns t
 - [Datalog queries are equivalent to infinitary unions of conjunctive queries](homomorphism-preservation-and-containment/datalog-queries-are-equivalent-to-infinitary-ucqs.md)
 - [Datalog queries are preserved under homomorphisms](homomorphism-preservation-and-containment/datalog-queries-are-preserved-under-homomorphisms.md)
 - [Positive existential calculus equals unions of conjunctive queries and SPJRU](../relational-calculus/positive-existential-calculus-equals-unions-of-conjunctive-queries.md)
+- [Homomorphism preservation theorem on finite structures](../../../Logic/model-theory/locality-and-preservation-in-the-finite/homomorphism-preservation-theorem-on-finite-structures.md)
+- [Least model equals least fixpoint for Datalog](least-model-equals-least-fixpoint-for-datalog.md)
+- [The immediate consequence operator is monotone](fixpoint-semantics/the-immediate-consequence-operator-is-monotone.md)
 
 ## Sources
 

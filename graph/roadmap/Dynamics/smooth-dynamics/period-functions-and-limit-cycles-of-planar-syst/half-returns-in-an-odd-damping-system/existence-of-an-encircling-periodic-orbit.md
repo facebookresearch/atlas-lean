@@ -11,7 +11,7 @@ Consider $x'=y-f(x)$, $y'=-x$ with the inner and outer sign conditions and odd $
 
 - [Energy change in a half-return](energy-change-in-a-half-return.md)
 - [Smooth dependence on initial data](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md): for the $C^1$ field the local flow is jointly $C^1$ in time and initial height near the reference crossing, as required by the implicit function theorem.
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): at the crossing of the vertical axis, $x^{\prime}=P(h)\ne0$, so the equation for the hitting time is transverse.
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): at the crossing of the vertical axis, $x^{\prime}=P(h)\ne0$, so the equation for the hitting time is transverse.
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): apply to $-\Delta$, negative at the smaller height and positive at the larger one, to obtain a zero of $\Delta$.
 
 ## Expansion
