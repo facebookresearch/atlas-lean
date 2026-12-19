@@ -10,9 +10,24 @@ form one orbit of least period three. Starting at the first point, $L_4$ visits 
 
 - [Logistic Map](logistic-map.md)
 
+## Proof depends on
+
+- [Iterated tent map via the fractional part](../../../ComputerScience/machine-learning/neural-networks/iterated-tent-map-as-a-feedforward-relu-network/tent-iter-succ-eq-tent-fract.md)
+- [The full tent and the quadratic map at four](../../low-dimensional-dynamics/finite-branch-interval-models/tent-and-quadratic-at-four.md)
+
 ## Expansion
 
-Attach the verification for the three points in (11.7) that the third iterate returns the first point and that it is not fixed, §11.2, p. 295.
+On $[0,1]$ let $T(x)=1-|2x-1|$ be the full tent map, on the tent-map side of the [conjugacy](../../low-dimensional-dynamics/finite-branch-interval-models/tent-and-quadratic-at-four.md). For $n\ge1$, the [iterate formula](../../../ComputerScience/machine-learning/neural-networks/iterated-tent-map-as-a-feedforward-relu-network/tent-iter-succ-eq-tent-fract.md) says that $T^n(x)$ is the value of $T$ at the fractional part of $2^{n-1}x$. For $0\le j<2^{n-1}$ this gives the two adjacent branches
+
+$$
+T^n(x)=
+\begin{cases}
+2^n x-2j, & \dfrac{2j}{2^n}\le x\le \dfrac{2j+1}{2^n},\\[6pt]
+2(j+1)-2^n x, & \dfrac{2j+1}{2^n}\le x\le \dfrac{2j+2}{2^n}.
+\end{cases}
+$$
+
+At the right endpoint $x=(2j+2)/2^n$ the fractional part is $0$, and both sides are $0$ because $T(0)=T(1)=0$. Use these formulas to verify the third return and show that the first point is not fixed. Teschl, §11.2, p. 295, (11.7), lists the three coordinates without printing this calculation.
 
 ## Sources
 
