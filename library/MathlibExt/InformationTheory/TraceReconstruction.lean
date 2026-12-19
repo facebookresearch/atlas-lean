@@ -179,14 +179,19 @@ lists do not matter. The difference $1 - \delta$ is truncated at $0$, so for $\d
 $f$ meets the requirement. The question concerns $0 < q < 1$ and $0 < \delta < 1$; the
 definition also takes the other values of $q$ and $\delta$.
 
-Source claims: Chase fixes $q, \delta \in (0, 1)$, takes $n$ large and asks for the least number
-$T = T(n)$ of traces for which some function $f : (\{0,1\}^{\le n})^T \to \{0,1\}^n$ recovers
-every $x \in \{0,1\}^n$ from $T$ independent traces with probability at least $1 - \delta$
-(Z. Chase, *New lower bounds for trace reconstruction*, arXiv:1905.03031v2, Section 1). McGregor,
-Price and Vorotnikova note that for deletion probability $1/3$ it is not clear whether the least
-sufficient number of traces depends polylogarithmically, polynomially or exponentially on $n$
-(A. McGregor, E. Price, S. Vorotnikova, *Trace reconstruction revisited*, ESA 2014, Section 1,
-p. 2 of the authors' copy).
+Source claims: Batu, Kannan, Khanna and McGregor introduce the problem of reconstructing a string
+from independent traces of it, each obtained by deleting every symbol with probability $q$, and ask
+how many traces are needed to reconstruct it with high probability (T. Batu, S. Kannan, S. Khanna,
+A. McGregor, *Reconstructing strings from random traces*, SODA 2004, authors' copy, Abstract and
+Section 1, p. 1); Chase (Section 1, p. 1) and McGregor, Price and Vorotnikova (Section 1, p. 2 of
+the authors' copy) credit them with introducing it. Chase fixes $q, \delta \in (0, 1)$, takes $n$
+large and asks for the least number $T = T(n)$ of traces for which some function
+$f : (\{0,1\}^{\le n})^T \to \{0,1\}^n$ recovers every $x \in \{0,1\}^n$ from $T$ independent traces
+with probability at least $1 - \delta$ (Z. Chase, *New lower bounds for trace reconstruction*,
+arXiv:1905.03031v2, Section 1, p. 1). McGregor, Price and Vorotnikova note that for deletion
+probability $1/3$ it is not clear whether the least sufficient number of traces depends
+polylogarithmically, polynomially or exponentially on $n$ (A. McGregor, E. Price, S. Vorotnikova,
+*Trace reconstruction revisited*, ESA 2014, Section 1, p. 2 of the authors' copy).
 
 Source claims: For fixed $q, \delta \in (0, 1)$ there is $c = c(q, \delta) > 0$ such that, for
 $n = 4k + 3$ with $k \ge 1$, distinguishing $x_n = (01)^k 1 (01)^{k+1}$ from
@@ -207,6 +212,9 @@ whenever the retention probability is at least inverse polylogarithmic in $n$ (A
 P. Valiant, H. Wang, *Quasipolynomial trace reconstruction*, arXiv:2607.04073v1, Abstract).
 
 Sources:
+- [T. Batu, S. Kannan, S. Khanna, A. McGregor, *Reconstructing strings from random traces*
+  (Abstract and Section 1, p. 1 of the authors' copy)][batu2004reconstructing]: the trace
+  reconstruction problem, which this work introduces.
 - [Z. Chase, *New lower bounds for trace reconstruction* (Section 1 and
   Theorem 1)][chase2020lower]: the least number $T(n)$ of traces for which a deterministic $f$
   recovers every $x \in \{0,1\}^n$ with probability at least $1 - \delta$, for fixed
