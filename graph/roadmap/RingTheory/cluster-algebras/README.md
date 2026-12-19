@@ -11,6 +11,10 @@ Cluster algebras of Fomin and Zelevinsky: exchange matrices and matrix mutation,
 - [Finite type criterion for cluster algebras](finite-cluster-variables-iff.md)
 - [Upper and lower bounds for acyclic cluster algebras](upper-and-lower-bounds-for-acyclic-cluster-algeb/README.md)
 
+## Symmetries in finite type
+
+- [Non-simply-laced cluster automorphisms](non-simply-laced-cluster-automorphisms/README.md)
+
 ## Related topics
 
 - [Total positivity](../../LinearAlgebra/special-matrices/total-positivity/README.md): cluster algebras were introduced as an algebraic framework for total positivity (Fomin and Zelevinsky, *Cluster algebras I*, J. Amer. Math. Soc. 15 (2002), abstract); for example the six flag minors of $SL_3$ form a cluster algebra of rank one with the single exchange relation $P_2 P_{13} = P_1 P_{23} + P_3 P_{12}$ (Fomin, Williams and Zelevinsky, *Introduction to cluster algebras, Chapters 1–3*, arXiv:1608.05735v5, Example 3.2.1).
