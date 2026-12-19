@@ -17,3 +17,6 @@ Builds on [Linear and local symplectic geometry](../linear-and-local-symplectic-
 - [Wrapped Floer algebra of a cotangent fiber in $T^*S^1$](wrapped-floer-cohomology-of-a-cotangent-fiber-on-the-cylinder.md)
 - [Symplectic cohomology of a Liouville domain](symplectic-cohomology-of-a-liouville-domain.md)
 - [Viterbo restriction functor for Liouville subdomains](viterbo-restriction-functor-for-liouville-subdomains.md)
+- [Floer data on a wrapped disk](floer-data-on-a-wrapped-disk.md)
+- [Conformal consistency of wrapped disk Floer data](conformal-consistency-of-wrapped-disk-floer-data.md)
+- [Popsicle operations on the wrapped Floer telescope](popsicle-operations-on-the-wrapped-floer-telescope.md)
