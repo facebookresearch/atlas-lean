@@ -9,7 +9,7 @@ $$
 \end{aligned}
 $$
 
-A model $M=(W,\le,R,V)$ adds a valuation $V$ assigning each letter an upset of $\le$. There is no distinguished exploding world. Use the [intuitionistic forcing clauses](../../propositional-logic/intuitionistic-propositional-logic/kripke-models-for-ipc.md) for atoms and propositional connectives (in particular, no world forces $\bot$), and use
+A model $M=(W,\le,R,V)$ adds a valuation $V$ assigning each letter an upset of $\le$. There is no distinguished exploding world. Use the [intuitionistic forcing clauses](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/kripke-models-for-ipc.md) for atoms and propositional connectives (in particular, no world forces $\bot$), and use
 
 $$
 \begin{aligned}
@@ -27,7 +27,7 @@ Condition (F1) ensures persistence for the existential diamond clause (Simpson, 
 ## Depends on
 
 - [Intuitionistic modal formulas](formula.md)
-- [Kripke models for intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/kripke-models-for-ipc.md)
+- [Kripke models for intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/kripke-models-for-ipc.md)
 
 ## Proof depends on
 

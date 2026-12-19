@@ -22,7 +22,7 @@ Prove the lower bound by induction after forced-edge deletion for $\kappa>2-2/m$
 
 ## Sources
 
-- [Comparator statement: `OAI.MatchingEntropyBounds.Refined.pointwise_entropy`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingEntropyBounds.lean#L73-L79)
+- [Claimed statement: `OAI.MatchingEntropyBounds.Refined.pointwise_entropy`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MatchingEntropyBounds.lean#L73-L79)
 - [Forced-edge argument and the strict-coefficient limit](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/MatchingEntropy/RefinedVariation.lean#L230-L328), and [the product-weight and entropy upper bounds](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/MatchingEntropy/RefinedVariation.lean#L445-L485)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/113.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/MatchingEntropy/Main.lean)

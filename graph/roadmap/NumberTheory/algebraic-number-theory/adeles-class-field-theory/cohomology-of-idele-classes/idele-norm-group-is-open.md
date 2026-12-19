@@ -25,8 +25,8 @@ units.
 
 ## Proof depends on
 
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the surjectivity of the norm on units in unramified extensions (its item 1) and for the openness of subgroups of finite index of $K_v^\times$ (its item 4)
-- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/index-of-n-th-powers.md), for the finite index of the $[L_w : K_v]$-th powers
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the surjectivity of the norm on units in unramified extensions (its item 1) and for the openness of subgroups of finite index of $K_v^\times$ (its item 4)
+- [Index of the n-th powers in a local field of characteristic zero](../../../p-adic-numbers/local-fields-units-and-extensions/index-of-n-th-powers.md), for the finite index of the $[L_w : K_v]$-th powers
 
 ## Sources
 
