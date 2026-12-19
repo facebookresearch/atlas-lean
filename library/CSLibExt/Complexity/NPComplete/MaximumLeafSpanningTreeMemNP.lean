@@ -583,7 +583,7 @@ private theorem keyLtRaw_eq (c : List Bool) {ρ σ : List Bool} {a b : VRec}
   simp only [keyLtRaw, Option.some.inj (decode_pair_fields hρ).1,
     Option.some.inj (decode_pair_fields hσ).1]
 
-private theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
+theorem natLtRaw_eq (c : List Bool) {u v : List Bool} {a b : ℕ}
     (hu : bitDecode (α := ℕ) u = some a) (hv : bitDecode (α := ℕ) v = some b) :
     natLtRaw c u v = decide (a < b) := by
   simp only [natLtRaw, Option.some.inj hu, Option.some.inj hv]
