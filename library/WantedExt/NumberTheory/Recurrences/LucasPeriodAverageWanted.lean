@@ -27,6 +27,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumTwoMulPrimePowDvd
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageTwoAdicSums
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageThree
@@ -62,6 +63,8 @@ omitted as recorded in the source audit). The theorem `degenerate_secondOrder_su
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums`.
 The theorem `lucasU_sum_dvd_iff_of_p_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne`.
+The theorem `lucasU_sum_two_mul_prime_pow_dvd` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumTwoMulPrimePowDvd`.
 The theorem `lucasUPeriod_of_q_eq_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqOne`.
 The theorems `mem_lucasAverageSet_of_q_eq_neg_one` and `mem_lucasAverageSet_of_q_eq_one` are
@@ -292,24 +295,6 @@ public theorem_wanted lucasUPeriod_eq_lcm_orderOf (params : LucasSequenceParams)
         0 < padicValNat 2 (lucasURestrictedPeriod params m) →
         lucasUPeriod params m =
           Nat.lcm (orderOf (params.q : ZMod m)) (lucasURestrictedPeriod params m))
-
-/-- **Prime-power divisibility of Lucas sums.** Let $U$ be the Lucas sequence $U_0 = 0$,
-$U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $(P, Q)$ nondegenerate. Let $\ell$ be an odd prime
-and $e \ge 1$ with $\ell^e \mid P$, $\ell^{e+1} \nmid P$ and $Q \equiv -1 \pmod{\ell^{e+1}}$.
-Then $\ell^e \mid P - Q - 1$ and $\ell^{e+1} \nmid P - Q - 1$, and
-$\ell^i \mid U_1 + U_2 + \cdots + U_{2m\ell^i}$ for all $m \ge 1$ and $i \ge 1$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Lemma 2.1
-(`integers-2024-A36-lem-2-1`). -/
-public theorem_wanted lucasU_sum_two_mul_prime_pow_dvd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (ℓ e : ℕ) (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠
-        2) (he : 1 ≤ e)
-    (hae : (ℓ : ℤ) ^ e ∣ params.p) (hae' : ¬ (ℓ : ℤ) ^ (e + 1) ∣ params.p)
-    (hb : -params.q ≡ 1 [ZMOD (ℓ : ℤ) ^ (e + 1)]) :
-    ((ℓ : ℤ) ^ e ∣ params.p - params.q - 1 ∧ ¬ (ℓ : ℤ) ^ (e + 1) ∣ params.p - params.q - 1) ∧
-    ∀ m i : ℕ, 1 ≤ m → 1 ≤ i →
-      (ℓ : ℤ) ^ i ∣ ∑ k ∈ Finset.Icc 1 (2 * m * ℓ ^ i), lucasU params k
 
 /-- **Multiples of $6$ in the average set when $P \equiv 1$ and $Q \equiv 1$.** Let $(P, Q)$ be a
 nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
