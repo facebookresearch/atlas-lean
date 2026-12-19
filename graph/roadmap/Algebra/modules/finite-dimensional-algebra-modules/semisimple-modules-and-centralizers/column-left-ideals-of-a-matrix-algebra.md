@@ -4,7 +4,9 @@ Let $D$ be a division algebra of finite dimension over a field $F$ and let $n\ge
 
 $$M_n(D)=L_1\oplus\cdots\oplus L_n.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Module over a semiring](../../module.md)
 - [Simple module over a ring](../../simple-module.md)
