@@ -26,6 +26,7 @@ In a finite local ring, common annihilators of the maximal ideal give vertices t
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
 - [The neighbor set of a zero divisor from its annihilator](neighbor-set-from-an-annihilator.md)
+- [Noncompleteness when the maximal ideal has nonzero square](noncomplete-when-maximal-ideal-square-nonzero.md)
 
 ## Sources
 
