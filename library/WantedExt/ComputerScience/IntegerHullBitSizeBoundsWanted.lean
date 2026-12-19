@@ -36,11 +36,12 @@ namespace Cslib.Semantics.LinearLoop
 /-- **Bit-size bounds for integer hulls.** Let $n \ge 1$ be a natural number and let
 $P \subseteq \mathbb{Q}^n$ be a rational polyhedron: the solution set of a finite system
 $A x \le b$ of linear inequalities with rational coefficients, where a system with no inequality
-has all of $\mathbb{Q}^n$ as its solution set. The integer hull $P_I$ of $P$ is the convex hull
-over $\mathbb{Q}$ of those points of $P$ whose coordinates are all integers, and a rational
-polyhedron $Q$ is an integer polyhedron when $Q = Q_I$.
+has all of $\mathbb{Q}^n$ as its solution set. The integer hull $Q_I$ of a set
+$Q \subseteq \mathbb{Q}^n$ is the convex hull over $\mathbb{Q}$ of those points of $Q$ whose
+coordinates are all integers, and a rational polyhedron $Q$ is an integer polyhedron when
+$Q = Q_I$.
 
-Sizes are counted in bits. An integer $x$ has size $1 + \lceil \log_2(|x| + 1) \rceil$; a
+Sizes are counted in bits. An integer $z$ has size $1 + \lceil \log_2(|z| + 1) \rceil$; a
 rational number that is not an integer, written $p / q$ in lowest terms with $q \ge 2$, has size
 $1 + \lceil \log_2(|p| + 1) \rceil + \lceil \log_2(q + 1) \rceil$; a vector of $\mathbb{Q}^n$
 has size $n + s_1 + \dots + s_n$, where $s_i$ is the size of its $i$-th entry; and an inequality
