@@ -16,8 +16,10 @@ import Mathlib.Tactic
 /-!
 # The order of a product of two integral involutions modulo an integer
 
-Multiplying the two reflections produces a translation. The upper-right entry of
-its $n$-th power records the integer $n$, in the coefficient ring itself.
+The product of the two involutions is the shear sending a column vector $(x,y)$ to
+$(x+y,y)$: a linear map of the whole module, which acts as a translation only on the slice
+$y=1$. The upper-right entry of its $n$-th power records the integer $n$, in the coefficient
+ring itself.
 -/
 
 namespace MathlibExt.NumberTheory
@@ -46,13 +48,17 @@ private lemma data (R : Type*) [CommRing R] (h : (-1 : R) ≠ 1) :
       ext i j; fin_cases i <;> fin_cases j <;> simp [a,b,Matrix.mul_apply,Fin.sum_univ_two,add_comm]
 
 /-- **Two integral reflections have a product of exact order m modulo every m at least three.**
-The matrices $A=\begin{pmatrix}-1&1\\0&1\end{pmatrix}$ and $B=\begin{pmatrix}-1&0\\0&1\end{pmatrix}$
-are involutions both over the integers and after reduction modulo $m$. Their product has infinite
-order over the integers and order $m$ over $\mathbb Z/m$.
+Let $m\ge3$ be a natural number. Over the integers there are invertible $2\times2$ matrices
+$A=\begin{pmatrix}-1&1\\0&1\end{pmatrix}$ (an oblique reflection) and
+$B=\begin{pmatrix}-1&0\\0&1\end{pmatrix}$ (an orthogonal reflection), each of order $2$,
+whose product $AB$ has infinite order (`orderOf` zero). Over $\mathbb Z/m\mathbb Z$ the
+matrices with the same entries are invertible, each of order $2$, and $AB$ has order exactly
+$m$.
 
-Source: Keith Conrad, *Orders of elements in a group*, Examples 6.3–6.4, p. 9,
-<https://kconrad.math.uconn.edu/blurbs/grouptheory/order.pdf>. Example 6.3 uses real
-coefficients; the integer and modular statements are derived here from its power formula. -/
+Source: Keith Conrad, *Orders of elements in a group*, Example 6.4, p. 9,
+<https://kconrad.math.uconn.edu/blurbs/grouptheory/order.pdf>, for the statement modulo $m$.
+Example 6.3, p. 9, works with real coefficients; the integral statement is derived here from
+its power formula. -/
 public theorem two_reflections_modulo_m (m : ℕ) (hm : 3 ≤ m) :
     let result (R : Type) [CommRing R] (n : ℕ) := ∃ A B : GL (Fin 2) R,
       (A : Matrix (Fin 2) (Fin 2) R)=!![-1,1;0,1] ∧ (B : Matrix (Fin 2) (Fin 2) R)=!![-1,0;0,1] ∧
@@ -70,10 +76,8 @@ public theorem two_reflections_modulo_m (m : ℕ) (hm : 3 ≤ m) :
   · obtain ⟨A,B,x,y,r,s,p⟩ := data ℤ (by decide)
     refine ⟨A,B,x,y,r,s,orderOf_eq_zero_iff'.mpr ?_⟩
     intro n hn; rw [ne_eq,iffPow p n]; exact_mod_cast hn.ne'
-  · have ne : (-1:ZMod m)≠1 := by
-      intro h; have z : ((2:ℕ):ZMod m)=0 := by push_cast; linear_combination -h
-      exact (Nat.not_dvd_of_pos_of_lt (by decide) (show 2<m by omega))
-        ((ZMod.natCast_eq_zero_iff ..).mp z)
+  · have ne : (-1:ZMod m)≠1 := fun h => by
+      rcases ZMod.neg_one_eq_one_iff.mp h with h | h <;> omega
     obtain ⟨A,B,x,y,r,s,p⟩ := data (ZMod m) ne
     refine ⟨A,B,x,y,r,s,(orderOf_eq_iff (by omega)).mpr ⟨(iffPow p m).mpr (ZMod.natCast_self _),?_⟩⟩
     intro n lt pos; rw [ne_eq,iffPow p n,ZMod.natCast_eq_zero_iff]
