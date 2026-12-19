@@ -20,3 +20,7 @@ For the parallel calculation of the nilradical by passage to a later stage, see 
 - [Unit-reflecting transition maps give unit-reflecting structure maps](local-structure-maps.md)
 - [A filtered colimit of local rings along local maps is local](filtered-colimit-of-local-rings.md)
 - [The maximal ideal of a filtered colimit of local rings](maximal-ideal-from-local-stages.md)
+
+## Cards
+
+- [Every element of the constructed ring direct limit comes from one stage](every-element-of-the-constructed-ring-direct-lim/README.md)

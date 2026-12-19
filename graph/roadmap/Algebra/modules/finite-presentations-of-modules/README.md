@@ -14,6 +14,12 @@
 - [Finiteness of homomorphisms from a finite projective module](hom-from-a-finite-projective-module.md)
 - [Finite presentation after extension of scalars](finite-presentation-under-base-change.md)
 
+## Cards
+
+- [Algebraic and categorical projectivity agree for modules](algebraic-and-categorical-projectivity-agree-for/README.md)
+- [Finite presentation is equivalent to finite generator and relation data](finite-presentation-is-equivalent-to-finite-gene/README.md)
+- [Systems of linear relations for module generators](systems-of-linear-relations-for-module-generator/README.md)
+
 ## Related results
 
 - [Finite presentation of a module](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md)
