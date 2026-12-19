@@ -10,20 +10,20 @@ More precisely:
 ## Depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
+- [Categorical and coarse moduli spaces of algebraic stacks](../../../algebraic-stacks/moduli-and-stack-cohomology/categorical-and-coarse-moduli-spaces.md)
 
 ## Proof depends on
 
 - [Deligne–Mumford–Knudsen compactification $\overline{\mathcal{M}}_{g,n}$](deligne-mumford-stack-of-stable-curves.md)
 - [The Hodge bundle $\mathbb{E}$ on $\overline{\mathcal{M}}_{g,n}$](hodge-bundle-on-mbar-gn.md)
 - [Cotangent line bundles $\mathbb{L}_i$ on $\overline{\mathcal{M}}_{g,n}$](cotangent-line-bundles-on-mbar-gn.md)
+- [Keel–Mori theorem on coarse moduli spaces](../../../algebraic-stacks/moduli-and-stack-cohomology/keel-mori-coarse-moduli-space-theorem.md)
+- [Kollár’s determinant ampleness criterion for complete moduli](kollar-determinant-ampleness-criterion.md)
+- [Cornalba–Harris ampleness criterion for Hodge–boundary classes](cornalba-harris-hodge-boundary-ampleness.md)
 
 ## Expansion
 
-This high-level theorem is still to be expanded into modular steps:
-
-- existence of the coarse moduli space as a proper algebraic space via the Keel–Mori theorem for separated Deligne–Mumford stacks with finite inertia (Keel–Mori 1997, Theorem 1.1);
-- Kollár's ampleness criterion for semipositive pushforward determinant bundles $\det \pi_*(\omega_{\pi,\log}^{\otimes k})$ via weak positivity and finite classifying maps (Kollár 1990, Theorem 2.6);
-- Knudsen's induction on $n$ proving projectivity of $\overline{M}_{g,n}$ from $\overline{M}_g$ and Cornalba's direct proof via $\kappa_1$ positivity (Knudsen 1983, Part III, Theorem 6.1; Cornalba–Harris 1988; Cornalba 1993).
+Keel–Mori supplies the coarse-space existence step. Kollár’s finite cover carrying a family and determinant ampleness criterion isolate the projectivity argument over an algebraically closed field; Cornalba–Harris identifies the ample Hodge–boundary combinations in the unpointed complex case. The remaining steps are the relative positivity and descent argument for all markings over $\operatorname{Spec}\mathbb{Z}$, the Knudsen and $\kappa_1$ approaches to marked projectivity, and the normality and relative dimension assertions.
 
 ## Sources
 
