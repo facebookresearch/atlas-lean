@@ -28,7 +28,9 @@ The series converges absolutely on every path. At $\gamma=0$ only the initial co
 - [Action probabilities of a deterministic policy](../stochastic-policies-and-discounted-occupancy/of-det-prob.md)
 - [State Action Kernel mem](../../../not-yet-classified/simulation-lemma-q/state-action-kernel-mem.md)
 - [Markov chain construction theorem](../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-construction.md)
-- Summability of a bounded discounted stream (`MathlibExt.DiscountedSum.summable_discounted`), applied to absolute costs.
+- [Summability of a bounded discounted stream](../../../../Analysis/sequences-and-series/convergence/truncation-error-of-discounted-sums/summable-discounted.md)
+- [The geometric series of a real ratio r with |r| < 1 sums to 1/(1 − r)](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [Integrability of bounded test functions](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/integrable-of-bounded.md)
 - [Markov property](../../../../Probability/markov-chains/markov-and-strong-markov-properties/markov-property-full.md)
 - [Law of total expectation](../../../../Probability/moments/law-of-total-expectation-for-a-finite-partition/integral-eq-sum-measure-real-mul-integra.md)
 - [Uniqueness of the solution of a policy's Bellman equation](../../../heuristic-search-and-planning/value-iteration/eq-policy-value-of-policy-bellman-eq.md)
