@@ -9,12 +9,12 @@ Thus $A_n=-B_n=2/[n(2^n-2^{-n})]$. The coefficients come from a sine expansion o
 ## Depends on
 
 - [Zero-edge Dirichlet data in a sector](zero-edge-dirichlet-data-in-a-sector.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Separated harmonic expansion on a sector](separated-harmonic-expansion-on-a-sector.md)
-- [Orthonormality of the sine basis on the unit interval](../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md): after rescaling to $(0,\pi)$ the squared sine norm is $\pi/2$.
+- [Orthonormality of the sine basis on the unit interval](../../../ordinary-differential-equations/boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md): after rescaling to $(0,\pi)$ the squared sine norm is $\pi/2$.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): a calculus input for checking the coefficient integral evaluated on p. 234; the example gives its value without displaying a primitive.
 
 ## Sources

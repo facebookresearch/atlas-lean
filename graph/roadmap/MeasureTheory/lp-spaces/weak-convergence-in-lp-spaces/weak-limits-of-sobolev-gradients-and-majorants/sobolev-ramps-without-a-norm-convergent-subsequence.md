@@ -21,7 +21,7 @@ where $u_i'$ is the weak derivative. In $L^1(I)$ the sequence tends to the funct
 - [Lipschitz functions are the absolutely continuous functions with bounded derivative](../../../real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md): apply to the same clipped affine formula on the real line with Lipschitz constant $i$.
 - [Interval Sobolev membership from a locally absolutely continuous representative](../../../real-functions/absolutely-continuous-functions/sobolev-functions-on-coordinate-lines/interval-sobolev-membership-from-a-locally-absolutely-continuous-representative.md): identify the weak derivative with the ordinary derivative off the breakpoints.
 - [Lebesgue measure of an open interval](../../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/open-interval.md): the interval on which the derivative is $i$ has length $1/i$.
-- [Dominated convergence theorem along a countably generated filter](../../../integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply to the absolute differences from the step, bounded by one on the finite interval.
+- [Dominated convergence theorem along a countably generated filter](../../../integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply to the absolute differences from the step, bounded by one on the finite interval.
 - [Uniqueness of a Hausdorff limit](../../../../Analysis/sequences-and-series/limits-of-real-sequences/unique-limit.md): convergence in the Sobolev norm would give convergence to the same limit in $L^1(I)$.
 
 ## Sources
