@@ -11,6 +11,8 @@ paths with left limits, and its law is invariant under finite permutations of $\
 
 - [Kingman's partition rate matrix](partition-rate.md)
 - [Path process of a finite continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Kingman's n-coalescent](kingman-n-coalescent.md)
+- [Definition of Kingman's coalescent on the natural numbers](kingman-coalescent.md)
 
 ## Proof depends on
 
@@ -19,15 +21,9 @@ paths with left limits, and its law is invariant under finite permutations of $\
 
 ## Expansion
 
-A sound expansion indexes the coordinates by pairs $(m, t)$ with $m \in \mathbb N$ and $t$ rational,
-uses the restriction consistency in $m$ and the marginalization consistency in $t$ to apply the
-Kolmogorov extension theorem, and then defines each restricted path at real times by right limits along
-rational times; the limits exist because each restricted path is monotone for refinement and takes
-values in a finite set. The right-limit path agrees almost surely with the coordinates at all rational
-times simultaneously (a countable family), and its finite-dimensional distributions at real times are
-the prescribed ones because the finite-state chain is stochastically continuous: the probability that it
-jumps in $(t, t + h]$ tends to $0$ as $h \downarrow 0$. Exchangeability follows from that of the rate
-matrices.
+- Prove that, for every integer $n\ge1$, a process indexed by the rational times with the finite-dimensional laws of a Kingman $n$-coalescent almost surely has right limits along the rationals at every real time, and that these right limits form a path that is right continuous with left limits and agrees with the process at every rational time (not covered in Berestycki, Section 2.1.1).
+- Prove that, for every integer $n\ge1$ and $t\ge0$, the probability that a Kingman $n$-coalescent jumps in $(t,t+h]$ tends to $0$ as $h\downarrow0$ (not covered in Berestycki, Section 2.1.1).
+- Prove that, for every integer $n\ge1$, Kingman's partition rate matrix on the partitions of $\{1,\dots,n\}$ is invariant under relabelling by permutations of $\{1,\dots,n\}$ (Berestycki, Section 2.1.1).
 
 ## Sources
 

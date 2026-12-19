@@ -6,6 +6,8 @@
 - [Law of Kingman's jump chain after m jumps](jump-law.md)
 - [Kingman's formula](kingman-prob.md)
 - [Rate matrix of Kingman's partition-valued coalescent](partition-rate.md)
+- [Kingman's n-coalescent](kingman-n-coalescent.md)
+- [Definition of Kingman's coalescent on the natural numbers](kingman-coalescent.md)
 - [Time-t marginal of Kingman's coalescent](time-law.md)
 - [Restriction matrix on sample partitions](restrict-matrix.md)
 - [Mergers of two blocks of a partition](card-is-merge.md)
