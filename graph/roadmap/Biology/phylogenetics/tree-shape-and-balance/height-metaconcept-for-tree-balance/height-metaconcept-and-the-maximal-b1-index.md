@@ -23,7 +23,12 @@ Because $\Phi^{\mathcal H}_f$ is a sum of $f$ over the height sequence, a tree w
 
 ## Depends on
 
-- [GFB trees minimize concave subtree-size indices](../greedy-from-the-bottom-trees/gfb-trees-minimize-concave-subtree-size-indices.md)
+- [GFB tree minimizes concave subtree-size sums](../greedy-from-the-bottom-trees/gfb-tree-minimizes-concave-subtree-size-sums.md)
+- [Caterpillar maximizes subtree-size sums](../greedy-from-the-bottom-trees/caterpillar-maximizes-subtree-size-sums.md)
+- [GFB tree minimizes subtree-size products](../greedy-from-the-bottom-trees/gfb-tree-minimizes-subtree-size-products.md)
+- [s-hat and Q statistics are imbalance indices](../greedy-from-the-bottom-trees/s-hat-and-q-statistics-are-imbalance-indices.md)
+- [Product indices with distinct c disagree](../greedy-from-the-bottom-trees/product-indices-with-distinct-c-disagree.md)
+- [Product indices rank as concave subtree sums](../greedy-from-the-bottom-trees/product-indices-rank-as-concave-subtree-sums.md)
 
 ## Sources
 
