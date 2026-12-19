@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/InformationTheory/information-inequalities/bosonic-fock-states-and-passive-beam-splitters/entropy.md"}], "id": "af_d89f15e55b7a460600c44b0b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "InformationTheory.BeamSplitterFock.State.entropy"}}]}
