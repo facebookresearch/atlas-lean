@@ -17,16 +17,17 @@ Let $D = [0, 1]$, let $(h_\varepsilon)_{\varepsilon \in (0, 1)}$ be a 1D $\star$
 
 ## Proof depends on
 
+- [Excursion estimate above a regular profile for a 1D scale-invariant Gaussian field](log-correlated-gaussian-excursion-above-profile.md)
 - [Existence of 1D critical Gaussian multiplicative chaos and Seneta–Heyde equivalence](critical-gmc-existence-and-seneta-heyde-equivalence.md)
-- [Bramson–Aïdékon convergence of the branching random walk extremum](bramson-aidekon-maximum-of-branching-random-walk.md)
 
 ## Expansion
 
-Break the proof down along the source's strategy (Madaule 2015, Section 1.2):
+Write $t=\log(1/\varepsilon)$ and $Y_t=h_{e^{-t}}-\sqrt{2}\,t$. In Madaule's notation the threshold for $\sup_D Y_t$ is $a_t-z$, where $a_t=-3\log t/(2\sqrt{2})$. Taking $z=-x$ gives the threshold in the displayed distribution function.
 
-1. **Tail of the maximum above a profile:** the source's Proposition 1.2, which estimates the probability that the centered field exceeds a regular profile $\rho$ somewhere on $[0, R]$ by $C_*\int_{[0, R]}\rho(x)e^{-\sqrt{2}\rho(x)}\,dx$, up to a relative error that can be made arbitrarily small.
-2. **From the tail to the law of the maximum:** as in the source's Section 3, apply the Markov property at an intermediate scale, rescale and split the domain into well-separated blocks on which the field is independent, apply step 1 on each block, and identify the limit through the convergence of the derivative martingale to $\mu'(D)$.
+Condition on the field at an intermediate scale. After rescaling, compact support of $k$ makes the later increments in blocks separated by unit gaps independent, conditional on the earlier field. The conditioned field supplies the regular profile in the excursion estimate. Multiply the conditional probabilities of no excursion in those blocks and control the probability of an excursion in the gaps separately. In the exponent, the term involving the critical additive mass vanishes and the derivative-martingale term converges to $\mu'(D)$. The argument uses this convergence, not a Seneta–Heyde rescaling of the additive mass.
+
+The [branching random walk extremum](bramson-aidekon-maximum-of-branching-random-walk.md) is an analogy for the limit law; its theorem is not an input to the Gaussian-field proof.
 
 ## Sources
 
-- T. Madaule, *Maximum of a log-correlated Gaussian field*, Ann. Inst. Henri Poincaré Probab. Stat. 51 (2015), no. 4, 1369–1431, [DOI](https://doi.org/10.1214/14-AIHP633), Theorem 1.1.
+- T. Madaule, *Maximum of a log-correlated Gaussian field*, Ann. Inst. Henri Poincaré Probab. Stat. 51 (2015), no. 4, 1369–1431, [DOI](https://doi.org/10.1214/14-AIHP633), Theorem 1.1 and Eq. (1.9) (limiting law), and Section 3 (derivation from the profile estimate). [Manuscript, arXiv:1307.1365v3](https://arxiv.org/abs/1307.1365v3).
