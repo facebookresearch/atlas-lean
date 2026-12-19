@@ -61,7 +61,8 @@ noncomputable def choose {A : Type} (p : A → Bool → ℝ) (o : A) : Bool :=
   decide (p o false < p o true)
 
 /-- **Single-bit optimal guessing mass.** Sum the larger of the two joint masses at each
-possible observation. When the table has mass one this is its best success probability.
+possible observation. By `individual`, no decoder of the observation scores more, and
+`choose` attains this value.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170, concerns parity extraction. This is the local Bayesian success
@@ -79,8 +80,8 @@ noncomputable def decoder (p : ∀ i, O i → Bool → ℝ) (o : Obs O) : Bool :
   xorBits n fun i => choose (p i) (o i)
 
 /-- **Parity cell of an independent product.** For a given observation tuple `o`, sum the
-product joint masses over precisely the bit strings of parity `b`. This is joint probability,
-not posterior probability divided by the observation mass.
+product joint masses over precisely the bit strings of parity `b`. This is a joint mass, not
+a posterior divided by the observation mass.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170, assumes independence. The finite likelihood calculation with
@@ -120,8 +121,7 @@ private theorem best_sign (p : ∀ i, O i → Bool → ℝ) (o : Obs O) :
 /-- **Exact cell regret and all ties.** Fix an observation tuple in an independent product of
 bit-observation tables. Flipping the product decoder's output loses exactly the product of the
 absolute local joint-mass differences. The two parity guesses tie iff *some* local observation
-has equal true and false masses. At positive observation mass this is also the posterior tie
-criterion; at a null observation both joint scores vanish for a nonnegative product law.
+has equal true and false masses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170, uses block parity for extraction. The regret and exact tie
@@ -148,9 +148,10 @@ theorem cell_regret (p : ∀ i, O i → Bool → ℝ) (o : Obs O) :
 
 variable [∀ i, Fintype (O i)]
 
-/-- **Exact optimal parity guessing probability.**
-Each `p i` is a normalized (and nonnegative, though the proof does not use nonnegativity) joint
-mass on a Boolean bit and the finite observation alphabet `O i`. Draw these pairs independently.
+/-- **Exact optimal parity guessing mass.**
+Each `p i` is a real table on a Boolean bit and the finite observation alphabet `O i` with
+total mass one; the pairs are combined as an independent product. (When the tables are also
+nonnegative, the success masses are probabilities.)
 Of all deterministic decoders of the full observation tuple, XOR of the local Bayes guesses
 attains the largest success mass. Writing `g i` for `guessMass (p i)`, that maximum is
 $(1+\prod_i(2g_i-1))/2$, including the empty product case.
@@ -158,7 +159,7 @@ $(1+\prod_i(2g_i-1))/2$, including the empty product case.
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.5, p. 170, gives an extractor error bound for independent bits; it does not
 assert this exact product law with side information. -/
-theorem optimal (p : ∀ i, O i → Bool → ℝ) (_pos : ∀ i o b, 0 ≤ p i o b)
+theorem optimal (p : ∀ i, O i → Bool → ℝ)
     (norm : ∀ i, (∑ o, (p i o false + p i o true)) = 1) :
     IsGreatest (Set.range (fun D : (Obs O) → Bool => ∑ o, cell p o (D o)))
       ((1 + ∏ i, (2 * guessMass (p i) - 1)) / 2) ∧
@@ -201,7 +202,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §6.1.1, Proposition 6.5, p. 170, uses block parities without side information. This exact loss
 under deterministic processing is derived here. -/
 theorem processed {Z : Type} [Fintype Z] [DecidableEq Z] (p : ∀ i, O i → Bool → ℝ)
-    (pos : ∀ i o b, 0 ≤ p i o b) (norm : ∀ i, (∑ o, (p i o false + p i o true)) = 1)
+    (norm : ∀ i, (∑ o, (p i o false + p i o true)) = 1)
     (h : (Obs O) → Z) :
     let s z := ∑ o, if h o = z then ∏ i, (p i (o i) false - p i (o i) true) else 0
     let score (D : Z → Bool) := ∑ o, cell p o (D (h o))
@@ -233,7 +234,7 @@ theorem processed {Z : Type} [Fintype Z] [DecidableEq Z] (p : ∀ i, O i → Boo
     have hh := sum_le_sum (s := univ) fun z _ => bound z
     linarith [identity D]
   · rw [← attain]
-    exact (optimal p pos norm).1.2 ⟨best ∘ h, rfl⟩
+    exact (optimal p norm).1.2 ⟨best ∘ h, rfl⟩
 
 /-- **Which decoders attain the optimum.** On a finite product of joint tables, a decoder has
 exactly the Bayes decoder's total success iff every observation where the two decoders differ
@@ -295,11 +296,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §6.1.1, Proposition 6.5, p. 170, concerns independent-bit extraction. This optimality extension
 is proved here by averaging fixed coin restrictions. -/
 theorem private_coins {R : Type} [Fintype R] (μ : R → ℝ) (hμ : ∀ r, 0 ≤ μ r) (h₁ : ∑ r, μ r = 1)
-    (p : ∀ i, O i → Bool → ℝ) (pos : ∀ i o b, 0 ≤ p i o b)
+    (p : ∀ i, O i → Bool → ℝ)
     (norm : ∀ i, (∑ o, (p i o false + p i o true)) = 1) (D : R → (Obs O) → Bool) :
     (∑ r, μ r * ∑ o, cell p o (D r o)) ≤ (1 + ∏ i, (2 * guessMass (p i) - 1)) / 2 := by
   let G := (1 + ∏ i, (2 * guessMass (p i) - 1)) / 2
-  have ub (r) : (∑ o, cell p o (D r o)) ≤ G := (optimal p pos norm).1.2 ⟨D r, rfl⟩
+  have ub (r) : (∑ o, cell p o (D r o)) ≤ G := (optimal p norm).1.2 ⟨D r, rfl⟩
   calc
     _ ≤ ∑ r, μ r * G := sum_le_sum fun r _ => mul_le_mul_of_nonneg_left (ub r) (hμ r)
     _ = _ := by rw [← sum_mul, h₁, one_mul]

@@ -23,14 +23,13 @@ open ParityGuessingProduct Finset
 private noncomputable def p (i : Fin 2) (o b : Bool) : ℝ :=
   if i = 0 then (if o = b then 3 / 8 else 1 / 8) else (if o = b then 1 / 3 else 1 / 6)
 
-private theorem prob (i o b) : 0 ≤ p i o b := by unfold p; split_ifs <;> norm_num
 private theorem norm (i : Fin 2) : ∑ o, (p i o false + p i o true) = 1 := by
   fin_cases i <;> norm_num [p, Fintype.sum_bool]
 
 -- The bits are marginally fair. Individual optimal scores are 3/4 and 2/3; independent
 -- errors cancel on parity when both local guesses are wrong. The optimum is 7/12, not 1/2.
 example : IsGreatest (Set.range fun D : (Fin 2 → Bool) → Bool => ∑ o, cell p o (D o)) (7 / 12) := by
-  have h := (optimal p prob norm).1
+  have h := (optimal p norm).1
   norm_num [guessMass, Fin.prod_univ_two, Fintype.sum_bool, p] at h
   exact h
 
@@ -42,7 +41,7 @@ example (r : Fin 3 → Bool → Bool → ℝ) (o : Fin 3 → Bool)
 -- Dropping both observations merges opposite signed contributions in one fiber. Neither
 -- constant parity guess beats 1/2, despite the improvement using both observations above.
 example : IsGreatest (Set.range fun D : Unit → Bool => ∑ o, cell p o (D ())) (1 / 2) := by
-  have h := (processed p prob norm (fun _ => ())).1
+  have h := (processed p norm (fun _ => ())).1
   have eq (F : (Fin 2 → Bool) → ℝ) : (∑ o, F o) = ∑ a : Bool, ∑ b : Bool, F ![a, b] := by
     let E := piFinTwoEquiv (fun _ => Bool)
     rw [← E.symm.sum_comp F, Fintype.sum_prod_type]; rfl
