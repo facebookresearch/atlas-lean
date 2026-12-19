@@ -23,6 +23,7 @@
 - [The trace of an $\mathrm{SU}(2)$ matrix is real](trace-im-eq-zero-of-mem-special-unitary.md)
 - [The trace of an $\mathrm{SU}(2)$ matrix has absolute value at most two](norm-trace-le-two-of-mem-special-unitary.md)
 - [The center of $\mathrm{SU}(2)$](mem-center-special-unitary-group-fin-two.md)
+- [Finite subgroups of SU(2) and their McKay graphs](finite-subgroups-and-mckay-graphs/README.md)
 - [Characterization of $\mathrm{SU}(2)$](mem-special-unitary-group-fin-two-iff.md)
 - [The matrix $\operatorname{diag}(i, -i)$ is special unitary](diag-i-mem.md)
 - [The matrix with rows $(0, 1)$ and $(-1, 0)$ is special unitary](antidiag-mem.md)
