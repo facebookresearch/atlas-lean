@@ -54,5 +54,24 @@ example (β : E) :
   exact ⟨by simpa only [rank_X, ite_eq_right (by decide : ¬ (1 : ℕ) = 0)] using h.1,
     by simpa only [rank_X, Nat.cast_one] using h.2.2⟩
 
+/-- The existence clause on its own: the rank-one diagonal design has a continuous
+least-squares selector. -/
+example : ∃ T : E → E, Continuous T ∧
+    ∀ y b, ‖y - X.toEuclideanLin (T y)‖ ≤ ‖y - X.toEuclideanLin b‖ :=
+  (InformationTheory.gaussian_fitted_prediction_risk X).1
+
+/-- Rank zero: for the zero design every selector is a least-squares selector, and its
+prediction loss has law the unit point mass at zero, is integrable and has mean zero. -/
+example (T : E → E) (β : E) :
+    let A := (0 : Matrix (Fin 2) (Fin 2) ℝ).toEuclideanLin
+    let e := fun z : E => ‖A (T (A β + z)) - A β‖ ^ 2
+    HasLaw e (Measure.dirac 0) (stdGaussian E) ∧ Integrable e (stdGaussian E) ∧
+      (∫ z, e z ∂stdGaussian E) = 0 := by
+  intro A e
+  have fits (y b : E) : ‖y - A (T y)‖ ≤ ‖y - A b‖ := by simp [A]
+  have h := (InformationTheory.gaussian_fitted_prediction_risk
+    (0 : Matrix (Fin 2) (Fin 2) ℝ)).2 T fits β
+  simp only [Matrix.rank_zero, ite_true, Nat.cast_zero] at h
+  exact h
 
 end GaussianFittedPredictionRiskTest
