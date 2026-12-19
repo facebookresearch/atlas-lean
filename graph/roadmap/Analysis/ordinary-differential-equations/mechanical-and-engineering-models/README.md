@@ -4,6 +4,7 @@
 - [Holonomically constrained mechanical systems](holonomically-constrained-mechanical-systems/README.md)
 - [Kepler's equation](kepler-s-equation/README.md)
 - [Lambert's problem](lambert-s-problem/README.md)
+- [Recovering a potential well from period and mean position](recovering-a-potential-well-from-period-and-mean-position.md)
 - [Rocket ascent losses](rocket-ascent-losses/README.md)
 - [Torque-free rigid-body motion](torque-free-rigid-body-motion/README.md)
 - [A smooth wave mode and its conserved energy](a-smooth-wave-mode-and-its-conserved-energy/README.md)
