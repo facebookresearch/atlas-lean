@@ -21,7 +21,7 @@ The first letter (false) emits 01; the second (true) emits 10. The input order i
 
 Source: J. Hopcroft, R. Motwani and J. Ullman, Introduction to Automata Theory, Languages, and
 Computation, third edition, Pearson New International Edition (ISBN 978-1-292-05616-6),
-publisher's sample PDF of 24 February 2024, §4.2, worked inverse-image example, p. 143,
+publisher's sample PDF, §4.2, worked inverse-image example, p. 143,
 <https://pearson.de/media/muster/ext/9781292056166.pdf>. This is the substitution in the worked
 example. -/
 def encode : List Bool → List Bool
@@ -35,7 +35,7 @@ unpaired zero fails. The empty sequence passes.
 
 Source: J. Hopcroft, R. Motwani and J. Ullman, Introduction to Automata Theory, Languages, and
 Computation, third edition, Pearson New International Edition (ISBN 978-1-292-05616-6),
-publisher's sample PDF of 24 February 2024, §4.2, worked inverse-image example, p. 143,
+publisher's sample PDF, §4.2, worked inverse-image example, p. 143,
 <https://pearson.de/media/muster/ext/9781292056166.pdf>. The procedure here decides the target
 language of the example. -/
 def accepts : List Bool → Bool
@@ -81,13 +81,13 @@ private theorem pair_form (n : Nat) : pairs n = (List.replicate n [true,false]).
 
 /-- **Inverse image of the tile language under opposite-pair substitution.**
 For each word over the two input letters, its encoding factors into 1 and 00 tiles exactly
-when it consists of some number of copies of the second letter followed by the first.
-Zero copies are allowed. The tile list at the left and the repetition count at the right
+when it consists of zero or more copies of the two-letter block `ba` (the second letter
+followed by the first). The tile list at the left and the repetition count at the right
 are witnesses for the two language memberships.
 
 Source: J. Hopcroft, R. Motwani and J. Ullman, Introduction to Automata Theory, Languages, and
 Computation, third edition, Pearson New International Edition (ISBN 978-1-292-05616-6),
-publisher's sample PDF of 24 February 2024, §4.2, worked inverse-image example, p. 143,
+publisher's sample PDF, §4.2, worked inverse-image example, p. 143,
 <https://pearson.de/media/muster/ext/9781292056166.pdf>. The example identifies the inverse
 image with the star of the pair ba. -/
 theorem preimage (w : List Bool) :
