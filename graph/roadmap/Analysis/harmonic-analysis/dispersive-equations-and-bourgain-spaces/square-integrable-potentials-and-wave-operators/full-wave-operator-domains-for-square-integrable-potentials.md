@@ -18,10 +18,14 @@ exist in $L^2$ norm. This gives the entire free Hilbert space as each wave opera
 
 - [Integrable large-time interaction on each time ray](integrable-large-time-interaction-on-each-time-ray.md): control the two infinite-time tails for a dense set, not the integral from zero for every free state.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the unitary factors come from the bounded measurable calculus of the two self-adjoint operators.
+- [Supremum bound with an arbitrarily small free Laplacian coefficient](supremum-bound-with-small-free-laplacian-coefficient.md)
+- [Cook’s criterion on a time ray](cooks-criterion-on-a-time-ray.md)
+- [Closedness of the wave-operator domains](closedness-of-the-wave-operator-domains.md)
 
 ## Expansion
 
-Attach the self-adjoint domain and graph estimate in (10.2)–(10.3), the free group’s preservation of the graph norm (Theorem 5.1), Cook’s criterion (12.11), and closure of the convergence domains (Lemma 12.1). Apply the tail bound on the dense smooth compactly supported test space; control compact times separately before using closedness to pass to all free states.
+
+The supremum bound, Cook’s criterion, and closedness of the convergence domains now isolate the steps needed to pass from the dense test space to all free states. It remains to attach the self-adjoint realization on the common domain $H^2(\mathbb R^3)$ from Theorem 10.2, (10.3), p. 258, and to use the free group’s graph-norm preservation from Theorem 5.1(i), (iii), pp. 145–146, together with (10.2), to bound the interaction integral on compact time intervals. The existing time-ray estimate supplies the two infinite tails.
 
 ## Sources
 
