@@ -28,3 +28,7 @@ Erdős primitive-set sums, Behrend's logarithmic-density bound, Lichtman's odd-p
 - [Disjointness of shifted rough-multiple sets](lichtman-shifted-multiples-disjoint.md)
 - [Relative rough-multiple density for large largest prime factors](lichtman-rough-multiple-density-bound.md)
 - [Hildebrand’s functional identity for smooth-number counts](hildebrand-smooth-number-identity.md)
+- [Disjointness of Lichtman's $L$-multiples for primitive sets](lichtman-l-multiples-disjoint.md)
+- [Lichtman's local Erdős-sum bound for an excluded $L$-divisor](lichtman-local-erdos-sum-density-bound.md)
+- [Lichtman's refined local Erdős-sum bound above a prime-factor cutoff](lichtman-refined-local-erdos-sum-bound.md)
+- [Vanishing $L$-multiple density mass of smooth prime-factor layers](lichtman-smooth-prefix-density-vanishes.md)
