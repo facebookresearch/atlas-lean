@@ -15,11 +15,14 @@ import Mathlib.Tactic.FinCases
 /-!
 # BINARY TREE ∩ PARTIAL GRID RECOGNITION: NP membership tests
 
-Tests covering degenerate instances (empty graph, single vertex), positive instances (one edge,
-three-leaf star, noncanonical binary encoding of an instance), negative instances (four-leaf star,
-disconnected graph, triangle, duplicate edge, reversed edge, self-loop, out-of-range vertex,
-malformed bit strings), and extraction of the polynomial-time verifier from
-`binaryTreePartialGridRecognition_mem_NP`.
+Tests covering degenerate instances (empty graph, single vertex), positive instances (three-leaf
+star, noncanonical binary encoding of a one-edge tree), negative instances (four-leaf star,
+disconnected four-cycle plus isolated vertex with `n - 1` edges, degree at most `3` and a grid
+embedding, triangle, duplicate edge, reversed edge, self-loop, out-of-range vertex, empty and
+truncated bit strings), and extraction of the polynomial-time verifier equivalence from
+`binaryTreePartialGridRecognition_mem_NP`. Concrete evaluations of the private raw verifier on
+valid and malformed encoded witnesses live at the end of
+`CSLibExt.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BinaryTreePartialGridRecognitionMemNP
@@ -36,6 +39,8 @@ private abbrev edgeInst : UnitLengthTreeGridEmbeddingInstance := (2, [(0, 1)])
 private abbrev claw3 : UnitLengthTreeGridEmbeddingInstance := (4, [(0, 1), (0, 2), (0, 3)])
 private abbrev star4 : UnitLengthTreeGridEmbeddingInstance :=
   (5, [(0, 1), (0, 2), (0, 3), (0, 4)])
+private abbrev c4PlusIso : UnitLengthTreeGridEmbeddingInstance :=
+  (5, [(0, 1), (1, 2), (2, 3), (3, 0)])
 private abbrev triangle : UnitLengthTreeGridEmbeddingInstance := (3, [(0, 1), (1, 2), (2, 0)])
 
 private theorem emptyGraph_rejected :
@@ -117,6 +122,60 @@ private theorem star4_rejected :
   rw [Set.ncard_coe_finset] at h4
   exact absurd h4 (by decide)
 
+private def c4PlusIsoSite : Fin 5 → Site 2 :=
+  ![![0, 0], ![1, 0], ![1, 1], ![0, 1], ![2, 0]]
+
+private theorem c4PlusIso_edges : c4PlusIso.2.length + 1 = c4PlusIso.1 := rfl
+
+private theorem c4PlusIso_deg (v : Fin 5) :
+    ((Graph c4PlusIso).neighborSet v).ncard ≤ 3 := by
+  by_cases hv : v = 4
+  · subst hv
+    have hempty : (Graph c4PlusIso).neighborSet 4 = ∅ := by
+      ext w
+      simp only [SimpleGraph.mem_neighborSet, Set.mem_empty_iff_false, iff_false]
+      fin_cases w <;> simp [Graph, Cslib.Complexity.Karp.edgeGraph, c4PlusIso]
+    rw [hempty, Set.ncard_empty]
+    exact Nat.zero_le 3
+  · have hsub : (Graph c4PlusIso).neighborSet v ⊆
+        ((Finset.univ.filter fun w : Fin 5 => w ≠ 4 ∧ w ≠ v) : Set (Fin 5)) := by
+      intro w hw
+      rw [Finset.mem_coe, Finset.mem_filter]
+      have hadj : (Graph c4PlusIso).Adj v w := (SimpleGraph.mem_neighborSet _ _ _).mp hw
+      refine ⟨Finset.mem_univ w, ?_, hadj.ne.symm⟩
+      intro hw4
+      subst hw4
+      fin_cases v <;> simp [Graph, Cslib.Complexity.Karp.edgeGraph, c4PlusIso] at hadj
+    refine (Set.ncard_le_ncard hsub).trans ?_
+    rw [Set.ncard_coe_finset]
+    fin_cases v <;> first | exact absurd rfl hv | decide
+
+private theorem c4PlusIso_feasible : UnitLengthTreeGridEmbeddingFeasible c4PlusIso := by
+  have hinj : Function.Injective c4PlusIsoSite := by decide
+  refine ⟨⟨⟨c4PlusIsoSite, fun {a b} h => ?_⟩, hinj⟩⟩
+  rw [StatMech.Lattice.hypercubicLattice_adj, Fin.sum_univ_two]
+  fin_cases a <;> fin_cases b <;>
+    simp_all [Graph, Cslib.Complexity.Karp.edgeGraph, c4PlusIso, c4PlusIsoSite]
+
+/-- Four-cycle plus an isolated vertex has `n - 1` edges, satisfies the degree bound, and embeds in
+the grid, yet is rejected because it is disconnected. -/
+private theorem c4PlusIso_rejected :
+    binaryTreePartialGridRecognitionDec (bitEncode c4PlusIso) = false := by
+  classical
+  simp only [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, decide_eq_false_iff_not]
+  rintro ⟨⟨⟨-, htree⟩, -⟩, -⟩
+  obtain ⟨p⟩ := htree.connected.preconnected 4 0
+  cases p with
+  | cons hadj _ =>
+    rename_i w _
+    fin_cases w <;> simp [Graph, Cslib.Complexity.Karp.edgeGraph, c4PlusIso] at hadj
+
+example : c4PlusIso.2.length + 1 = c4PlusIso.1 ∧
+    (∀ v : Fin 5, ((Graph c4PlusIso).neighborSet v).ncard ≤ 3) ∧
+    UnitLengthTreeGridEmbeddingFeasible c4PlusIso ∧
+    binaryTreePartialGridRecognitionDec (bitEncode c4PlusIso) = false :=
+  ⟨c4PlusIso_edges, c4PlusIso_deg, c4PlusIso_feasible, c4PlusIso_rejected⟩
+
 private theorem triangle_rejected :
     binaryTreePartialGridRecognitionDec (bitEncode triangle) = false := by
   classical
@@ -156,6 +215,10 @@ example : binaryTreePartialGridRecognitionDec
   classical
   simp [binaryTreePartialGridRecognitionDec, bitDecode_bitEncode, WellFormed,
     MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding.WellFormed]
+
+example : binaryTreePartialGridRecognitionDec [] = false := by
+  have hd : bitDecode (α := UnitLengthTreeGridEmbeddingInstance) [] = none := rfl
+  simp [binaryTreePartialGridRecognitionDec, hd]
 
 example : binaryTreePartialGridRecognitionDec [true] = false := by
   have hd : bitDecode (α := UnitLengthTreeGridEmbeddingInstance) [true] = none := rfl
@@ -206,13 +269,15 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
       R (bitEncode emptyGraph, w) = false) ∧
     (∀ w : List Bool, w.length ≤ p.eval (bitEncode star4).length →
       R (bitEncode star4, w) = false) ∧
+    (∀ w : List Bool, w.length ≤ p.eval (bitEncode c4PlusIso).length →
+      R (bitEncode c4PlusIso, w) = false) ∧
     (∀ w : List Bool, w.length ≤ p.eval (bitEncode triangle).length →
       R (bitEncode triangle, w) = false) ∧
     (∀ w : List Bool, w.length ≤ p.eval [true].length →
       R ([true], w) = false) := by
   obtain ⟨p, R, hR, hiff⟩ := binaryTreePartialGridRecognition_mem_NP
   refine ⟨p, R, hR, (hiff _).mp singleVertex_accepted, (hiff _).mp claw3_accepted,
-    (hiff _).mp noncanonEdge_accepted, ?_, ?_, ?_, ?_⟩
+    (hiff _).mp noncanonEdge_accepted, ?_, ?_, ?_, ?_, ?_⟩
   · intro w hw
     cases hr : R (bitEncode emptyGraph, w) with
     | false => rfl
@@ -226,6 +291,13 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     | true =>
       have ha := (hiff _).mpr ⟨w, hw, hr⟩
       rw [star4_rejected] at ha
+      contradiction
+  · intro w hw
+    cases hr : R (bitEncode c4PlusIso, w) with
+    | false => rfl
+    | true =>
+      have ha := (hiff _).mpr ⟨w, hw, hr⟩
+      rw [c4PlusIso_rejected] at ha
       contradiction
   · intro w hw
     cases hr : R (bitEncode triangle, w) with

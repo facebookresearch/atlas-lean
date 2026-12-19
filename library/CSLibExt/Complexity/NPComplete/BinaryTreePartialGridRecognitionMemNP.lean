@@ -1119,4 +1119,44 @@ public theorem binaryTreePartialGridRecognition_mem_NP :
         rw [checkRaw_eq hx hw] at hv
         exact check_sound hv
 
+/-! ### Concrete verifier checks on encoded inputs -/
+
+/-- The raw verifier accepts a valid single-vertex instance with its valid certificate. -/
+example :
+    verify (bitEncode ((1, []) : UnitLengthTreeGridEmbeddingInstance),
+      bitEncode ([(0, 0, 0, 0, 0, [])] : List Rec)) = true := by
+  decide
+
+/-- The raw verifier accepts a valid one-edge instance with its valid certificate. -/
+example :
+    verify (bitEncode ((2, [(0, 1)]) : UnitLengthTreeGridEmbeddingInstance),
+      bitEncode ([(0, 0, 0, 0, 0, [1]), (1, 1, 0, 0, 1, [0])] : List Rec)) = true := by
+  decide
+
+/-- The raw verifier rejects a valid instance paired with a malformed encoded witness. -/
+example :
+    verify (bitEncode ((1, []) : UnitLengthTreeGridEmbeddingInstance), [true]) = false := by
+  decide
+
+/-- The raw verifier rejects a valid one-edge instance paired with a truncated witness. -/
+example :
+    verify (bitEncode ((2, [(0, 1)]) : UnitLengthTreeGridEmbeddingInstance),
+      delimit (bitEncode ((0, 0, 0, 0, 0, [1]) : Rec)) ++ [true]) = false := by
+  decide
+
+/-- The raw verifier rejects a malformed encoded instance even with a well-formed certificate. -/
+example :
+    verify ([true], bitEncode ([(0, 0, 0, 0, 0, [])] : List Rec)) = false := by
+  decide
+
+/-- The raw verifier rejects a concrete witness for the disconnected graph `C_4 + K_1`, which has
+`n - 1` edges, degree at most `2`, and a valid grid embedding, so the connectivity check fails. -/
+example :
+    verify (bitEncode ((5, [(0, 1), (1, 2), (2, 3), (3, 0)]) : UnitLengthTreeGridEmbeddingInstance),
+      bitEncode ([(0, 0, 0, 0, 0, [1, 3]), (1, 1, 0, 0, 1, [0, 2]), (2, 1, 1, 1, 2, [1, 3]),
+        (3, 0, 1, 2, 3, [2, 0]), (4, 2, 0, 0, 1, [])] : List Rec)) = false := by
+  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
+    checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+  decide
+
 end MetaMathlibExt.Complexity.NPComplete.BinaryTreePartialGridRecognition
