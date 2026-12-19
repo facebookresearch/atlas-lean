@@ -32,13 +32,12 @@ private lemma recover {I : Type*} (c : Finset I → ZMod 2) (S : Finset I) :
     have z : c s+c s=0 := by rw [← two_mul, show (2:ZMod 2)=0 by decide,zero_mul]
     rw [← add_assoc,z,zero_add]
 
-/-- **The next-to-full binary coefficients of an antipodal support count its accepting pairs.**
+/-- **The next-to-full binary coefficients of an antipodal support give its pair parity.**
 Assume there is at least one coordinate. Let $A$ be a family of bit sets closed under
 complement. Exactly half of $A$ contains any chosen bit, so conditioning it preserves acceptance
 probability. The full binary monomial coefficient is zero; deleting any one coordinate
-gives the number of accepting pairs modulo two. For at least three bits, the family
-consisting of the empty and full sets is thus biased, first-order correlation immune,
-and has binary degree one less than the dimension.
+gives the number of accepting pairs modulo two. For the family consisting of the empty and
+full sets, every coefficient omitting exactly one coordinate equals one.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.15(b), p. 165, which asks for a first-order
@@ -85,11 +84,14 @@ theorem antipodal_boolean_cofactors {I : Type*} [Fintype I] [DecidableEq I] [Non
     rw [eq,card_singleton,Nat.cast_one]
 
 
-/-- **Two opposite corners attain degree one below the dimension under first-order immunity.**
-There is a two-element accepting family with one acceptance in each one-bit slice. In its
-unique binary subset-monomial representation the full coefficient vanishes and every
-coefficient omitting exactly one bit equals one. Hence the degree is $n-1$ even though
-no single coordinate affects the acceptance probability by itself.
+/-- **A two-point first-order correlation-immune function of binary degree $n-1$.**
+For $n \ge 3$ there is a two-element accepting family $A$ of subsets of the $n$ coordinates,
+so with fewer than $2^{n-1}$ members (the function is biased), with exactly one member
+containing and one member avoiding each coordinate. Its indicator has a binary
+subset-monomial representation $c$, meaning $\sum_{T \subseteq S} c_T = [S \in A]$ in
+$\mathbb{F}_2$ for every $S$, whose full coefficient vanishes and whose coefficients omitting
+exactly one coordinate all equal one; every such representation of the indicator equals $c$.
+Hence the binary degree is $n-1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.15(b), p. 165, which asks for a first-order
@@ -99,9 +101,11 @@ example, are proved here. -/
 theorem antipodal_pair_degree_witness (n : ℕ) (hn : 3 ≤ n) :
     ∃ A : Finset (Finset (Fin n)), A.card=2 ∧ A.card<2^(n-1) ∧
       (∀ i : Fin n, (A.filter (fun S => i∈S)).card=1 ∧ (A.filter (fun S => i∉S)).card=1) ∧
-      ∃! c : Finset (Fin n) → ZMod 2,
-        (∀ S, (∑ T∈S.powerset,c T)=if S∈A then 1 else 0) ∧
-          c univ=0 ∧ ∀ i : Fin n,c (univ.erase i)=1 := by
+      ∃ c : Finset (Fin n) → ZMod 2,
+        ((∀ S, (∑ T∈S.powerset,c T)=if S∈A then 1 else 0) ∧
+          c univ=0 ∧ ∀ i : Fin n,c (univ.erase i)=1) ∧
+        ∀ c' : Finset (Fin n) → ZMod 2,
+          (∀ S, (∑ T∈S.powerset,c' T)=if S∈A then 1 else 0) → c'=c := by
   classical
   let _ : Nonempty (Fin n) := ⟨⟨0,by omega⟩⟩
   let A : Finset (Finset (Fin n)) := {∅,univ}
@@ -117,7 +121,7 @@ theorem antipodal_pair_degree_witness (n : ℕ) (hn : 3 ≤ n) :
   · rw [size]
     exact lt_of_lt_of_le (by decide : 2<2^2) (Nat.pow_le_pow_right (by decide) (by omega))
   · intro i; obtain ⟨e,z⟩ := slices i; omega
-  · rintro u ⟨hu,_,_⟩; funext S
+  · intro u hu; funext S
     change u S=∑ x∈S.powerset,f x; rw [← recover u S]; apply sum_congr rfl; intro x _
     exact hu x
 
