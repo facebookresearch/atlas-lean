@@ -4,7 +4,8 @@ Cyclic isogenies of prime-power degree and their factorization into chains witho
 
 - [Cyclic isogeny](cyclic-isogeny.md)
 - [Chain of isogenies without backtracking](isogeny-chain-without-backtracking.md)
-- [A cyclic isogeny of prime-power degree is a chain without backtracking](cyclic-prime-power-isogeny-factors-without-backtracking.md)
+- [A cyclic isogeny of prime-power degree is a chain without backtracking](cyclic-isogeny-factors-as-a-chain-without-backtracking.md)
+- [Over a finite field, the factors of a cyclic prime-power isogeny can be taken rational](rational-factors-of-a-cyclic-prime-power-isogeny.md)
 - [A chain without backtracking composes to a cyclic isogeny](non-backtracking-chain-composes-to-cyclic-isogeny.md)
 - [Cyclic prime-power isogenies correspond to chains without backtracking](cyclic-isogenies-correspond-to-non-backtracking-chains.md)
 - [Counting subgroups of prime-power order in the torsion of an elliptic curve](number-of-cyclic-subgroups-of-prime-power-torsion.md)
