@@ -6,6 +6,10 @@ This page covers a bridge between two encodings of random partitions.
 
 The bridge is an equivalence between the two encodings that preserves restriction to finite sets, exchangeability, and the frequencies of blocks. It reuses the paintbox definition of that page and does not create a second one.
 
+## Depends on
+
+- [Least-element encoding of a partition](recursive-construction-of-kingman-s-coalescent/least-element-encoding-of-a-partition.md)
+
 ## Expansion
 
 State each part as a page of its own, with hypotheses fixed from a source:
@@ -18,6 +22,8 @@ Prerequisites:
 - Measure, probability, integration and product measures.
 - Finite partitions and their combinatorics.
 - [Kingman paintbox representation of exchangeable random partitions](../../../Probability/foundations/exchangeable-random-partitions/kingman-paintbox-representation-of-exchangeable.md)
+
+The least-element encoding recovers block membership by equality of its values; the correspondence with coherent finite partitions, its preservation properties, and the paintbox checks remain to be established.
 
 ## Sources
 
