@@ -1,6 +1,6 @@
 # Mixed moment growth implies mixed sub-exponential tails
 
-Let $Y$ be a real random variable on a probability space, almost everywhere strongly measurable, let $a, b \ge 0$ and $p_0 \ge 1$, and suppose that $\|Y\|_p \le a\,p + b\sqrt{p}$ for every real $p \ge p_0$. Then for every $\delta \in (0, 1)$, with $p_\delta = \max\{p_0, \log(e/\delta)\}$ and $t = e\big(a\,p_\delta + b\sqrt{p_\delta}\big)$,
+Let $Y$ be a real function on a probability space (no measurability assumption is needed), let $a, b \ge 0$ and $p_0 \ge 1$, and suppose that $\|Y\|_p \le a\,p + b\sqrt{p}$ for every real $p \ge p_0$. Then for every $\delta > 0$, with $p_\delta = \max\{p_0, \log(e/\delta)\}$ and $t = e\big(a\,p_\delta + b\sqrt{p_\delta}\big)$,
 
 $$
 \Pr\big[\,|Y| > t\,\big] \le \delta \qquad\text{and}\qquad \Pr\big[\,|Y| \le t\,\big] \ge 1 - \delta ,
@@ -15,3 +15,5 @@ Take $p = p_\delta \ge p_0$. If $\|Y\|_p = 0$ then $Y = 0$ almost surely and the
 ## Sources
 
 - O. Bousquet, Y. Klochkov, N. Zhivotovskiy, "Sharper Bounds for Uniformly Stable Algorithms", COLT (2020), arXiv:1910.07833.
+
+The source takes $\delta \in (0, 1)$; the version for all $\delta > 0$ (and without an explicit measurability assumption on $Y$) is derived here.
