@@ -20,10 +20,13 @@ $$
 
 ## Proof depends on
 
+- [Holomorphic maps of several complex variables are analytic](../holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md): evaluate the analytic iterated derivative on the coordinate vectors. Thus $h$ is holomorphic, including $h=f$ for $k=1$, before applying the holomorphic implicit function theorem.
 - [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): use compactness of the boundary circle of a small disc in the last coordinate.
 - [Generalized tube lemma for a product of two compact sets](../../../../Topology/compactness/generalized-tube-lemma.md): keep the strict boundary comparison uniform for $z'$ near $p'$.
 - [Rouché's theorem on a disc](../../cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md): compare a nearby slice of $f$ with the slice through $p$ to retain a zero in the disc.
 
 ## Sources
 
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=15), version 4.5 (December 9, 2026), §1.1, Proposition 1.1.3, p. 15, for real smoothness and holomorphicity of each complex partial derivative. Apply the proposition repeatedly for mixed partials.
+- Mathlib, [`AnalyticOnNhd.iteratedFDeriv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Analytic.lean#L285-L288) for analyticity of the iterated derivative.
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=42), version 4.5 (December 9, 2026), §1.6, proof of Theorem 1.6.2, printed p. 42, from the choice of the order and the auxiliary equation through the final paragraph comparing the two zero sets on vertical slices. For the unique local graph see [§1.3, Theorem 1.3.8, p. 32](https://www.jirka.org/scv/scv.pdf#page=32).
