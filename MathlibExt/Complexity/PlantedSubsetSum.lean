@@ -45,12 +45,12 @@ with $m=10n$ in Example 10.4, and a different range on p. 269. Here the range is
 
 /-- **An exact fixed-width encoding of the planted sum.**
 For $n$ weights in $1,\ldots,Q$, the sum fits in $\lceil\log_2(nQ+1)\rceil$ bits. Encoding and
-then decoding at that width returns the same natural number for every mask. When $n,Q>0$ the
-all-maximum array and full mask attain $nQ$; no smaller unsigned fixed width works for all arrays.
+then decoding at that width returns the same natural number for every mask. For $Q>0$, no
+smaller unsigned fixed width works for all arrays: if $2^w$ exceeds the planted sum for every
+array and mask, then $\lceil\log_2(nQ+1)\rceil\le w$.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 10.4, p. 190,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The displayed map uses an integer sum.
-The width below accounts for carries; the stated $m$-bit output field need not hold that sum. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The displayed map uses an integer sum. -/
 theorem exact_width {n Q : ℕ} (a : Fin n → Fin Q) (S : Finset (Fin n)) :
     (BitVec.ofNat (Nat.clog 2 (n * Q + 1)) (planted a S).2).toNat = (planted a S).2 ∧
     (0 < Q → ∀ w, (∀ (b : Fin n → Fin Q) (T : Finset (Fin n)), (planted b T).2 < 2 ^ w) →
@@ -104,10 +104,9 @@ private theorem pair_count {n Q : ℕ} (S T : Finset (Fin n)) (hne : S ≠ T) :
     Fintype.card_subtype_eq] using hc
 
 /-- **A second mask matching the planted integer sum is rare.**
-Fix any subset of the $n$ positions. Among uniformly independently chosen integer weights from
-$1$ through $Q$, the probability that any different subset has the same sum is at most
-$(2^n - 1)/Q$ for $Q>0$ and $n>0$. The division-free count below also covers empty ranges and
-zero positions. The public weights agree in any preimage because they are part of the output.
+Fix any subset $S$ of the $n$ positions. Among the $Q^n$ arrays of weights from $1$ through
+$Q$, at most $(2^n-1)Q^{n-1}$ admit a subset $T\ne S$ with the same planted output (the same
+array and the same sum). Here $n-1$ is truncated subtraction, so the bound is $0$ when $n=0$.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 10.4, p. 190, and Ch. 15, p. 269,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The planted distribution is from the
@@ -134,7 +133,7 @@ theorem ambiguous_count {n Q : ℕ} (S : Finset (Fin n)) :
 Draw an ordered array of $n$ positive weights uniformly from $1,\ldots,Q$, and independently
 draw a uniform mask. For fixed public array $b$ and target $y$, the number of seed pairs giving
 $(b,y)$ is exactly the number of subsets with sum $y$ under $b$. The total number of seed pairs
-is $Q^n 2^n$. In particular this is not the experiment of choosing a target independently.
+is $Q^n 2^n$.
 
 Source: Arora and Barak, 8 January 2007 draft, Example 10.4, p. 190, and Ch. 15, p. 269,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This gives the exact finite law of the
