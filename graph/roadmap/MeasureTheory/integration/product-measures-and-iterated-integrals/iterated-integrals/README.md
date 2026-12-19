@@ -31,6 +31,7 @@ and $0$.
 - [Measurability of horizontal section measures](horizontal-section-measures.md): the corresponding statement with the coordinates reversed.
 - [Product measure by vertical sections](product-measure-vertical.md): the indicator case of integration in the vertical direction.
 - [Product measure by horizontal sections](product-measure-horizontal.md): the horizontal slicing formula for an indicator.
+- [Exchanging two almost-everywhere quantifiers](exchange-almost-everywhere-quantifiers.md)
 - [Outer measure of a Cartesian rectangle](rectangle-product-measure.md): the values that specify the product on measurable rectangles.
 - [Uniqueness from measurable rectangles](product-measure-uniqueness.md): why the rectangular values determine the σ-finite product.
 - [Opposite iterated integrals on the unit square](opposite-iterated-integrals-on-the-unit-square.md)
