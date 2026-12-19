@@ -6,7 +6,10 @@ A signed word on a set $S$ is a finite sequence of letters $s$ and $s^{-1}$ for 
 
 Two cancellations at disjoint positions can be performed in either order. If the inverse pairs overlap, deleting either pair leaves the same letter. This is the local comparison behind confluence.
 
-Source: Mathlib, [FreeGroup.Red.Step.diamond](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/Basic.lean#L182 "FreeGroup.Red.Step.diamond").
+Sources:
+
+- Main statement: Mathlib, [FreeGroup.Red.church_rosser](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/Basic.lean#L198 "FreeGroup.Red.church_rosser").
+- Idea: Mathlib, [FreeGroup.Red.Step.diamond](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/Basic.lean#L182 "FreeGroup.Red.Step.diamond").
 
 ## Statements
 

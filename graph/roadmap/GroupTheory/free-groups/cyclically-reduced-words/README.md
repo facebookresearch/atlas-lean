@@ -6,7 +6,10 @@ A signed word on a set $S$ is a finite sequence of letters $s$ and $s^{-1}$ for 
 
 Imagine writing the letters around a circle. The additional neighbouring pair is exactly the pair that meets when two copies of the word are written in succession.
 
-Source: Mathlib, [FreeGroup.IsCyclicallyReduced.flatten_replicate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/CyclicallyReduced.lean#L70 "FreeGroup.IsCyclicallyReduced.flatten_replicate").
+Sources:
+
+- Main statement: Mathlib, [FreeGroup.IsCyclicallyReduced](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/CyclicallyReduced.lean#L40 "FreeGroup.IsCyclicallyReduced").
+- Idea: Mathlib, [FreeGroup.IsCyclicallyReduced.flatten_replicate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FreeGroup/CyclicallyReduced.lean#L70 "FreeGroup.IsCyclicallyReduced.flatten_replicate").
 
 ## Statements
 
