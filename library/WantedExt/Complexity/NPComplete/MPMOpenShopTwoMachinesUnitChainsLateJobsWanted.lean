@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 /-
 # MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i is NP-complete
 
@@ -86,15 +85,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted mpmOpenShopTwoMachinesUnitChainsLateJobs_mem_NP :
     mpmOpenShopTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MPM OPEN SHOP OMPM2|chains;p_ij=1|ΣU_i.** The reduction is polynomial-time
-and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Timkovsky (2003), as recorded in the Brucker-Knust
-classification (with the special case `O2|p_ij=1;chains|ΣU_i`); Brucker (2007), Chapter 10
-(model). -/
-public theorem_wanted satDec_polyManyOneRed_mpmOpenShopTwoMachinesUnitChainsLateJobs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec mpmOpenShopTwoMachinesUnitChainsLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobs
