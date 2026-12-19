@@ -15,7 +15,7 @@ in $\operatorname{dom}D_{\max}$ are dense there for the graph norm.
 - [Smooth first-order cutoffs and completeness](first-order-cutoffs-on-complete-manifolds.md): on each connected component.
 - [Multiplication by a cutoff on the maximal Dirac domain](dirac-cutoff-on-the-maximal-domain.md)
 - [Dirac symbol, ellipticity and formal adjoints](../dirac-operator-ellipticity-and-self-adjointness.md)
-- [Dominated convergence](../../../../../MeasureTheory/integration/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
+- [Dominated convergence](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
 
 ## Sources
 
