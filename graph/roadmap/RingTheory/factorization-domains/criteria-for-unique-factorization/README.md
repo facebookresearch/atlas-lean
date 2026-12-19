@@ -12,6 +12,9 @@ Primality and irreducibility need not agree. In $\mathbb Z[\sqrt{-5}]$, the irre
 ## Localizing and recovering factorization
 
 - [Prime elements that remain nonzero nonunits after localization](primes-after-localization.md)
+- [Irreducible elements stay irreducible or become units after localizing at primes](irreducibles-after-prime-localization.md)
+- [Primality of an irreducible detected after localizing at primes](primality-after-prime-localization.md)
+- [An atomic domain is a UFD if and only if every irreducible is prime](atomic-ufd-iff-irreducibles-prime.md)
 - [Localization preserves unique factorization of the multiplicative monoid](localization-preserves-factorization.md)
 - [Strict divisibility is well-founded in a Noetherian semiring domain](noetherian-strict-divisibility.md)
 - [Nagata’s one-prime test in a Noetherian domain](nagata-one-prime.md)
