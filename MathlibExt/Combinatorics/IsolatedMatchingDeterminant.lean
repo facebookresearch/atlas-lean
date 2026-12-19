@@ -19,9 +19,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16; §2.2, Theorem 2.19, p. 21. Vadhan uses formal edge variables for a
-randomized perfect-matching decision and states RNC membership. The powers-of-two specialization
-under a unique minimum and its recovery tests are established here; no end-to-end parallel time
-guarantee is asserted.
+randomized perfect-matching decision and states RNC membership. The powers-of-two matrix, the
+isolation step, the valuation certificate and the edge-recovery test are from
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §3, Lemma 1, and §4, Lemmas 2–3, pp. 347–348
+(not read; unverified). No end-to-end parallel time guarantee is asserted.
 -/
 
 open Finset Equiv Matrix
@@ -34,12 +36,11 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 column $j$ is matched to row $σ(j)$. The matching is feasible precisely if all its edges exist.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, indexes determinant terms by perfect matchings. Here the edge set is
-also the object returned by the recovery test. -/
+§2.1, Algorithm 2.7, p. 16, indexes determinant terms by perfect matchings. -/
 @[expose] public def edges (σ : Perm ι) := univ.image fun j ↦ (σ j, j)
 
 /-- **Weight of a permutation.** Sum the nonnegative integer weights of its chosen edges,
-one per column. An infeasible permutation may have a formal weight but contributes no term.
+one per column.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16, takes products of variables. Here edge weights are exponents, so the
@@ -50,8 +51,9 @@ exponents in a permutation term add. -/
 insert $2^{w(i,j)}$ on each edge and integer zero elsewhere, then take the signed determinant.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, evaluates an Edmonds matrix. The particular integer substitution here
-is for identifying a minimum-weight witness. -/
+§2.1, Algorithm 2.7, p. 16, evaluates an Edmonds matrix. The substitution of $2^{w(i,j)}$ is from
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §4, pp. 347–348 (not read; unverified). -/
 @[expose] public noncomputable def value (E : Finset (ι × ι)) (w : ι × ι → ℕ) : ℤ :=
   (Matrix.of fun i j ↦ if (i, j) ∈ E then (2 : ℤ) ^ w (i, j) else 0).det
 
@@ -59,8 +61,9 @@ is for identifying a minimum-weight witness. -/
 edges of $E$ and is strictly lighter than every other feasible permutation under $w$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, concerns feasibility. This additional weight-isolation premise is
-imposed for the determinant certificate below. -/
+§2.1, Algorithm 2.7, p. 16, concerns feasibility. The uniqueness premise is that of
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §4, pp. 347–348 (not read; unverified). -/
 @[expose] public def Isolated (E : Finset (ι × ι)) (w : ι × ι → ℕ) (σ : Perm ι) : Prop :=
   edges σ ⊆ E ∧ ∀ τ : Perm ι, edges τ ⊆ E → τ ≠ σ → cost w σ < cost w τ
 
@@ -83,8 +86,10 @@ Then $2^W$ divides the integer determinant, and $2^{W+1}$ divides it exactly whe
 even. Thus a tie can remove the lowest bit regardless of the signs of its terms.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, gives the signed permutation expansion. This bottom-bit congruence at
-an integer evaluation is derived here, not a stated algorithm. -/
+§2.1, Algorithm 2.7, p. 16, gives the signed permutation expansion. The case $c=1$ is the proof
+of Lemma 2 in K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §4, pp. 347–348
+(not read; unverified); the general parity count is derived here. -/
 public theorem bottom_bit (E : Finset (ι × ι)) (w : ι × ι → ℕ) (W : ℕ)
     (hW : ∀ σ, edges σ ⊆ E → W ≤ cost w σ) :
     let c := (univ.filter fun σ : Perm ι ↦ edges σ ⊆ E ∧ cost w σ = W).card
@@ -113,8 +118,9 @@ minimum-weight matching $σ$, its integer determinant is nonzero, divisible by $
 by $2^{W+1}$, and its $2$-adic valuation equals $W=\sum_j w(σ(j),j)$. This includes $W=0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, tests for a nonzero determinant. This certificate reads an optimum
-weight from a signed integer; no positive sign is assumed. -/
+§2.1, Algorithm 2.7, p. 16, tests for a nonzero determinant. The certificate is
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §4, Lemma 2, pp. 347–348 (not read; unverified). -/
 public theorem certificate {E : Finset (ι × ι)} {w : ι × ι → ℕ} {σ : Perm ι} (h : Isolated E w σ) :
     let D := value E w
     let W := cost w σ
@@ -143,8 +149,10 @@ an edge precisely when its deletion makes the new determinant divisible by the n
 of two. The sign is immaterial; zero is divisible by every positive power of two.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, decides existence. This separate edge-recovery rule reuses the
-weights in each determinant and is justified under isolation. -/
+§2.1, Algorithm 2.7, p. 16, decides existence. The per-edge parity test is
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §4, Lemma 3, pp. 347–348 (not read; unverified);
+the edge-deletion form is derived here. -/
 @[expose] public noncomputable def recover (E : Finset (ι × ι)) (w : ι × ι → ℕ) :=
   E.filter fun e ↦ (2 : ℤ) ^ (padicValInt 2 (value E w) + 1) ∣ value (E.erase e) w
 
@@ -153,8 +161,10 @@ $σ$ is the unique minimum under $w$ on $E$, the returned edge set is exactly it
 Only the original determinant and one independently masked determinant per edge are used.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.2, Theorem 2.19, p. 21, gives an RNC decision result. This conditional search theorem instead
-verifies one round of fixed-weight edge-deletion tests. -/
+§2.2, Theorem 2.19, p. 21, gives an RNC decision result. The per-edge parity test is
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §4, Lemma 3, pp. 347–348 (not read; unverified);
+the edge-deletion form is derived here. -/
 public theorem recover_eq {E : Finset (ι × ι)} {w : ι × ι → ℕ} {σ : Perm ι} (h : Isolated E w σ) :
     recover E w = edges σ := by
   classical
@@ -195,8 +205,10 @@ weight as the determinant valuation, and return exactly its edge set by the dele
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16, and §2.2, Theorem 2.19, p. 21, use random evaluations for decision.
-Here the finite half-success count for recovery follows by applying the isolation lemma to the
-family of permutation edge sets, not from the RNC theorem. -/
+The weights in $1,\ldots,2m$ and the isolating lemma applied to perfect matchings are from
+K. Mulmuley, U. V. Vazirani and V. V. Vazirani, *Matching is as easy as matrix
+inversion*, Proc. STOC 1987, §3, Lemma 1, and §4, pp. 347–348 (not read; unverified).
+The count over weight tables is derived here. -/
 public theorem random_recovery (E : Finset (ι × ι)) (hE : E.Nonempty)
     (hm : ∃ σ : Perm ι, edges σ ⊆ E) (idx : E ≃ Fin E.card) :
     let w (k : Fin E.card → Fin (2 * E.card)) (e : ι × ι) :=
