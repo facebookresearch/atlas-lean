@@ -52,6 +52,7 @@ Markov decision processes and the algorithms that solve them, including finite-h
 - [Stopped Sum first Exit](stopped-sum-first-exit.md)
 - [Section 35.5](gittins-index-eq-inv-mul-vec.md)
 - [Prevailing-charge identity](tsum-expect-reward-eq-tsum-expect-prevai.md)
+- [Truncated-horizon bound for history-dependent policies](sum-range-discounted-reward-add-le-value.md)
 - [Of Stationary](of-stationary.md)
 - [Sum law succ mul](sum-law-succ-mul.md)
 - [Marginal consistency](sum-law-succ-to-real.md)
