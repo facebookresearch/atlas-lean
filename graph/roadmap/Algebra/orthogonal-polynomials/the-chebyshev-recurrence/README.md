@@ -1,6 +1,6 @@
 # The Chebyshev recurrence
 
-Let $R$ be a commutative ring, $X$ the indeterminate in $R[X]$, and $T_n$ the first-kind Chebyshev polynomial over $R$ of integer index $n$. For every $n\in\mathbb Z$, $T_{n+1}=2XT_n-T_{n-1}$.
+Let $R$ be a commutative ring and $X$ the indeterminate of $R[X]$. The first-kind Chebyshev polynomials start at $T_0=1$ and $T_1=X$. Mathlib extends the recurrence backwards to negative indices, giving $T_{-m}=T_m$ for each positive integer $m$. For every integer $n$, the recurrence is $T_{n+1}=2XT_n-T_{n-1}$.
 
 ## Idea
 
