@@ -8,7 +8,7 @@ $$
 \mathbb{E}_{(x,y,z) \sim \mu^{\otimes n}} \bigl[ f(x)g(y)h(z) \bigr] \le \varepsilon .
 $$
 
-**Dictatorship test.** Let $P \subseteq \Sigma^3$ be a predicate that admits no linear embedding and is semirich, and suppose some instance of $P$-CSP has a $(1, s)$ integrality gap for the basic SDP relaxation with an optimal SDP solution all of whose local distributions have semirich supports admitting no linear embedding. Then for every $\varepsilon > 0$ there is a dictatorship test for $P$ with perfect completeness and soundness $s + \varepsilon$. The source proves only the test; it presents such tests as the inner step towards hardness on satisfiable instances assuming the Rich $2$-to-$1$ Games Conjecture of Braverman–Khot–Minzer, with no loss in completeness.
+**Dictatorship test.** Let $P \subseteq \Sigma^3$ be a predicate that admits no linear embedding and is semirich, and suppose some instance of $P$-CSP, each of whose constraints applies $P$ to three distinct variables, has a $(1, s)$ integrality gap for the basic SDP relaxation with an optimal SDP solution all of whose local distributions have semirich supports admitting no linear embedding. Then for every $\varepsilon > 0$ there is a dictatorship test for $P$ with perfect completeness and soundness $s + \varepsilon$. The source proves only the test; it presents such tests as the inner step towards hardness on satisfiable instances assuming the Rich $2$-to-$1$ Games Conjecture of Braverman–Khot–Minzer, with no loss in completeness.
 
 ## Proof sketch
 
@@ -17,3 +17,4 @@ The lemma is proved by enlarging the support of $\mu$, adding satisfying triples
 ## Sources
 
 - A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I", STOC (2022), ECCC TR22-061.
+- A. Bhangale, S. Khot, D. Minzer, "On approximability of satisfiable k-CSPs: I", computational complexity 34 (2025), article 8, <https://doi.org/10.1007/s00037-025-00267-6> (journal version): Lemma 2.6 (the analytic lemma), Theorem 1.1 and Figure 2.2 (the dictatorship test), Definition 2.7 (instances of $P$-CSP).

@@ -4,7 +4,8 @@ Let $R_q = \mathbb{Z}_q[X]/(X^n+1)$, let $m, d \ge 1$, and let $\chi_s$ and $\ch
 
 ## Depends on
 
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](negacyclic-ring.md)
+- [The negacyclic ring](../negacyclic-ring.md)
+- [Coefficient vectors in the negacyclic ring](../mk-sum-monomial-eq-iff.md)
 - [Learning with errors](../../hardness-assumptions/learning-with-errors.md)
 - [Distinguishing advantage](../../../security-games/games-and-advantages/advantage.md)
 - [Probabilistic polynomial-time Turing machines](../../../security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
