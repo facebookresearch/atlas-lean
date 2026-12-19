@@ -36,8 +36,8 @@ a nonnegative expected log-loss budget. An experiment with a finite message alph
 message weights $w_j$, true posterior laws $r_j$ averaging to $p$, and reported laws $q_j$.
 Its information is $H-\sum_j w_jH(r_j)$; its loss is the average of $-\log q_j(x)$ under
 $w_jr_j(x)$. Reports must give positive mass to each possible symbol of an active message.
-The least feasible information is $\max(0,H-D)$ and is attained by randomly revealing the
-source symbol or reporting the prior. Zero-weight messages do not contribute to loss.
+The least feasible information is $\max(0,H-D)$, and some feasible experiment attains it.
+Zero-weight messages do not contribute to loss.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part V, Exercise V.19(b), (V.6), p. 549, for the value $|H-D|^+$ as an
@@ -66,6 +66,7 @@ public theorem log_loss_distortion_curve {X : Type u} [Fintype X]
     · have hh : 0<H p := by linarith
       exact ⟨div_nonneg hd hh.le, (div_le_one hh).mpr (le_of_not_ge h),
         (div_mul_cancel₀ _ hh.ne').trans (min_eq_right (le_of_not_ge h)).symm⟩
+  -- The witness reveals the source symbol with probability `1 - e` and otherwise reports the prior.
   let w : Option X → ℝ := Option.elim' e (fun x => (1-e)*p x)
   let r : Option X → X → ℝ := Option.elim' p (fun y x => if y=x then 1 else 0)
   have wl : law w := by
