@@ -134,3 +134,52 @@ example : IsLocalStencil (fun j k : ℤ => j + k) 1 (doubleStep 0 0) ∧
   intro u v j agree
   have h : u j = v j := by simpa using agree 0 (by norm_num)
   simp [doubleStep, h]
+
+/-! ## Invisible bumps at nearest grid points -/
+
+-- At Courant number two, a bump off the radius-one numerical interval leaves the Lax–Friedrichs
+-- values at every nearest grid point of every fine enough grid unchanged.
+example : ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ φ (-2) ≠ 0 ∧ ∃ δ > 0, ∀ dx, 0 < dx → dx < δ →
+    ∀ (j : ℤ) (n : ℕ),
+      (∀ (j' : ℤ) (n' : ℕ), ((j : ℝ) * dx - 0) ^ 2 + ((n : ℝ) * (1 * dx) - 1) ^ 2 ≤
+        ((j' : ℝ) * dx - 0) ^ 2 + ((n' : ℝ) * (1 * dx) - 1) ^ 2) →
+      advance (fun _ => laxFriedrichsTwo 0 0) n (fun k => φ (k * dx)) j =
+        advance (fun _ => laxFriedrichsTwo 0 0) n (fun _ => 0) j := by
+  obtain ⟨⟨φ, α, β, hφ, hs, hd, hf⟩, -, h⟩ := bump_invisible_at_nearest_of_cfl_violation 1
+    (a := 2) (ratio := 1) (x := 0) (t := 1) (by norm_num) (by norm_num) (by norm_num)
+    (fun _ _ => laxFriedrichsTwo 0 0) (fun _ _ => laxFriedrichsTwo_local 0 0)
+    (q₀ := fun _ => 0) contDiff_const
+  obtain ⟨⟨δ, hδ, hsame⟩, -, -⟩ := h φ α β hφ hs hd hf
+  refine ⟨φ, hφ, by simpa using hf, δ, hδ, fun dx hdx hlt j n hn => ?_⟩
+  simpa using (hsame dx hdx hlt j n hn).symm
+
+private def stationaryGrid (_ : ℝ) (_ : ℕ) (u : ℤ → ℝ) : ℤ → ℝ := u
+
+private theorem advance_stationaryGrid (dx : ℝ) (n : ℕ) (u : ℤ → ℝ) :
+    advance (stationaryGrid dx) n u = u := by
+  induction n with
+  | zero => rfl
+  | succ n hn => simpa [advance, stationaryGrid] using hn
+
+-- On the grids with spacing `1 / (k + 1)`, the point `(0, 1)` is itself a grid point, and the
+-- stationary scheme does not converge there for some smooth initial profile.
+example : ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧
+    ¬ Tendsto (fun k : ℕ => advance (stationaryGrid (1 / ((k : ℝ) + 1))) (k + 1)
+      (fun i => φ (i * (1 / ((k : ℝ) + 1)))) 0) atTop (𝓝 (φ (-1))) := by
+  obtain ⟨⟨φ, α, β, hφ, hs, hd, hf⟩, -, h⟩ := bump_invisible_at_nearest_of_cfl_violation 0
+    (a := 1) (ratio := 1) (x := 0) (t := 1) (by norm_num) (by norm_num) (by norm_num)
+    stationaryGrid (fun _ _ u v j agree => by simpa [stationaryGrid] using agree 0 (by norm_num))
+    (q₀ := fun _ => 0) contDiff_const
+  obtain ⟨-, -, hnot⟩ := h φ α β hφ hs hd hf
+  refine ⟨φ, hφ, fun hconv => hnot (fun k => 1 / ((k : ℝ) + 1)) (fun _ => 0) (fun k => k + 1)
+    (fun k => by positivity) tendsto_one_div_add_atTop_nhds_zero_nat ?_ ⟨?_, ?_⟩⟩
+  · intro k j' n'
+    have hk : (((k + 1 : ℕ) : ℝ)) * (1 * (1 / ((k : ℝ) + 1))) - 1 = 0 := by
+      push_cast
+      field_simp
+      ring
+    rw [hk]
+    nlinarith [sq_nonneg ((j' : ℝ) * (1 / ((k : ℝ) + 1)) - 0),
+      sq_nonneg ((n' : ℝ) * (1 * (1 / ((k : ℝ) + 1))) - 1)]
+  · simp [advance_stationaryGrid]
+  · simpa [advance_stationaryGrid] using hconv
