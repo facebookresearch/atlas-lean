@@ -8,7 +8,7 @@ Let $\mathbb T=(T,L,R,H,V,a,b)$ be a tiling system. Use a different constant for
 
 The last two facts are present even if $a=b$. The border sets are disjoint but either may be empty. Neither distinguished tile is required to belong to $L$ in the input.
 
-**Encoding convention for these pages.** Use natural numbers as constants. Encode a natural number by its binary digits (most significant first, no leading zeros, zero written as $0$), each preceded by a $1$, followed by a single $0$ terminator. A list begins with its length in this code; a tuple concatenates the codes of its entries. List each finite set once in increasing lexicographic order, without repetition.
+**Encoding convention for these pages.** Rename the tiles by distinct natural numbers, using the same names throughout the system and as database constants. Encode a natural number by its binary digits (most significant first, no leading zeros, zero written as $0$), each preceded by a $1$, followed by a single $0$ terminator. A list begins with its length in this code; a tuple concatenates the codes of its entries. List each finite set once in increasing lexicographic order, without repetition.
 
 Encode a system by the five lists $T,L,R,H,V$ followed by $a,b$. Encode a database by its lists of tuples in the order $\mathrm{Tile},\mathrm{Left},\mathrm{Right},H,V,\mathrm{Start},\mathrm{Finish}$. For a larger fixed schema append the remaining relations in a fixed order. An empty relation has a list of length zero. Only valid encodings of the respective objects are inputs. For natural-number codes, prefix the entire bitstring by a single $1$ and read the result in binary. The manuscripts specify the facts, not this bit convention.
 
