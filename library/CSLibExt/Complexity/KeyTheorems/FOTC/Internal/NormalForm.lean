@@ -29,8 +29,9 @@ transitive closure `StdReach G h2 ρ a ψ` from `minTuple` to `maxTuple` with a 
   (Theorem 1, Lemmas 1-2, Corollary 3, pp. 2-4)][immerman1988nondeterministic].
 - Independent inductive-counting proof of complementation: R. Szelepcsényi,
   "The Method of Forcing for Nondeterministic Automata", Bull. European Association Theor.
-  Comp. Sci. (Oct. 1987), 96-100 (cited via
-  [Immerman (1988), Ref. [16], p. 7][immerman1988nondeterministic]; not read; unverified).
+  Comp. Sci. (Oct. 1987), 96-100 (not read; unverified), listed as reference [16] in
+  [N. Immerman, *Nondeterministic Space is Closed Under Complementation*
+  (p. 7)][immerman1988nondeterministic].
 -/
 
 @[expose] public section
