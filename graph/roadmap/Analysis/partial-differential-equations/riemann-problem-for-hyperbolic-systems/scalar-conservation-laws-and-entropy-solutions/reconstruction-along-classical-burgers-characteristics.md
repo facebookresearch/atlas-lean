@@ -8,7 +8,7 @@ Let $T\in(0,\infty]$, $g\in C^1(\mathbb R)$, and $u\in C^1([0,T)\times\mathbb R)
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
 - [Space-time point](spacetime-point.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 
