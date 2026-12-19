@@ -17,12 +17,14 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Real Finset
 
-/-- **Swapping two finite power means is exact precisely for proportional positive columns.**
-Let $F_{ij}>0$ and give the two finite nonempty index sets positive weights.
-For $0<p<q$, taking row $p$-means first and then their $q$-mean gives at most the
-$p$-mean of the column $q$-means. Equality means the columns agree after division
-by their respective $q$-means; equivalently all columns are positive scalar multiples
-of one another.
+/-- **Swapping two finite weighted power sums is exact precisely for proportional columns.**
+Let $I$ and $J$ be finite nonempty index sets with positive weights $w_i$ and $v_j$ (not
+necessarily summing to one), let $F_{ij}>0$, and let $0<p<q$. Form the unnormalised weighted
+power sums with roots $L=\bigl(\sum_i w_i\,h_i^{q/p}\bigr)^{1/q}$, where
+$h_i=\sum_j v_j F_{ij}^p$, and $R=\bigl(\sum_j v_j c_j^p\bigr)^{1/p}$, where
+$c_j=\bigl(\sum_i w_i F_{ij}^q\bigr)^{1/q}$. Then $L\le R$, and $L=R$ exactly when
+$F_{ij}/c_j=F_{ik}/c_k$ for all $i,j,k$, that is, when all columns are positive scalar
+multiples of one another.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.1, p. 312, which asks for the mixed-norm inequality for
