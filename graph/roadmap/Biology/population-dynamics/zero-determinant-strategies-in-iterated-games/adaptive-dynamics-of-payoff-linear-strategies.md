@@ -1,39 +1,17 @@
 # Adaptive dynamics of payoff-linear strategies
 
-**Setting.** In the infinitely repeated prisoner's dilemma with payoffs $T > R > P > S$ and $2R > T + S$, call a memory-one strategy an $(l, s)$-strategy if, against every co-player, it enforces the linear payoff relation
+**Setting.** In the iterated prisoner's dilemma, an [$(l, s)$-strategy](is-payoff-linear.md) is a memory-one strategy that enforces $\pi_{\text{co-player}} - l = s\,(\pi_{\text{own}} - l)$ against every co-player, with baseline payoff $l$ and slope $s \in [-1, 1]$. For traits $(l', s')$ and $(l, s)$ with $s' s \ne 1$ write
 
-$$\pi_{\text{co-player}} - l = s\,(\pi_{\text{own}} - l),$$
+$$A(l', s'; l, s) = \frac{(1 - s')\, s\, l' + (1 - s)\, l}{1 - s' s}$$
 
-with *baseline payoff* $l$ (the payoff it earns against itself) and *slope* $s \in [-1, 1]$; zero-determinant strategies with $s \ne 1$, unconditional defection and unconditional cooperation are of this form. Extortioners are the strategies with $l = P$ and $0 < s < 1$ (slope $s = 1/\chi$ for extortion factor $\chi$), compliers those with $l = R$ and $0 < s < 1$, and equalizers those with $s = 0$.
+for the payoff of an $(l', s')$-strategy against an $(l, s)$-strategy. The gradients below are taken at a resident trait $(l, s)$ with $-1 < s < 1$, comparing mutant traits $(l', s')$ with the resident's; each selection gradient is the pair of partial derivatives in $l'$ and $s'$ at $(l', s') = (l, s)$.
 
-**Payoffs.** If player 1 uses an $(l_1, s_1)$-strategy and player 2 an $(l_2, s_2)$-strategy with $s_1 s_2 \ne 1$, the two enforced relations determine the payoffs uniquely:
+**Theorem.** Let $-1 < s < 1$.
 
-$$\pi_1 = \frac{s_2(1 - s_1)\, l_1 + (1 - s_2)\, l_2}{1 - s_1 s_2}, \qquad \pi_2 = \frac{s_1(1 - s_2)\, l_2 + (1 - s_1)\, l_1}{1 - s_1 s_2}.$$
-
-In particular two players with the same baseline $l$ both earn $l$, whatever their slopes.
-
-**Theorem (adaptive dynamics).** In an infinite population with resident $(l, s)$, the selection gradient gives
-
-$$\dot s = 0, \qquad \dot l = \frac{s}{1 + s}.$$
-
-In a finite population of size $N \ge 2$ under rare mutation and weak selection, steering by fixation probability instead of invasion fitness gives $\dot s = 0$ and
-
-$$\dot l \propto \frac{(N-1)\,s - 1}{1 + s}.$$
-
-Hence the slope is conserved; for $N \to \infty$ populations with $s > 0$ climb to the edge of compliers ($l = R$) and those with $s < 0$ descend toward unconditional defection; for finite $N$ the baseline rises exactly when $s > 1/(N-1)$, so for $N = 2$ every interior trajectory falls, and an extortioner is stable only if $s < 1/(N-1)$, i.e. $\chi > N - 1$.
-
-## Depends on
-
-- [Zero-determinant strategies](zero-determinant-linear-relation.md)
-
-## Proof depends on
-
-- [The one-third rule for weak selection in the Moran process](../../population-genetics/moran-model/one-third-rule-under-weak-selection.md)
-
-## Proof sketch
-
-The payoff formula solves the linear system $\pi_2 - l_1 = s_1(\pi_1 - l_1)$, $\pi_1 - l_2 = s_2(\pi_2 - l_2)$. A rare mutant $(l', s')$ in an $(l, s)$ population earns $\pi(l', s'; l, s)$; its derivative in $s'$ vanishes at $l' = l$, and its derivative in $l'$ there is $s(1-s)/(1-s^2) = s/(1+s)$, giving the infinite-population dynamics. For finite $N$ the fixation-probability gradient is the gradient of $(N-2)\,a + (2N-1)\,b - (N+1)\,c - (2N-4)\,d$ with $a, b, c, d$ the mutant–mutant, mutant–resident, resident–mutant and resident–resident payoffs (the effective payoff matrix that removes self-interaction); differentiating in $l'$ gives $(N-2) + (2N-1)\tfrac{s}{1+s} - (N+1)\tfrac{1}{1+s} = \frac{3((N-1)s - 1)}{1+s}$. Extortioners act as catalysts: a defecting population can be left only by neutral drift along $l = P$ to a positive slope, after which cooperation is selected; removing extortioners from the mutant space lowers the long-run average payoff at every population size.
+1. *Infinite population.* The selection gradient of the invasion fitness $A(l', s'; l, s) - A(l, s; l, s)$ is $\big(s/(1 + s),\, 0\big)$: the partial derivatives exist, $\dot l = s/(1 + s)$ and $\dot s = 0$.
+2. *Population of $N \ge 2$.* For the effective payoff $A(l', s'; l, s) - \big(A(l', s'; l, s) + A(l, s; l', s')\big)/N$, the selection gradient is $\Big(\dfrac{(N-1)s - 1}{(1 + s) N},\, 0\Big)$, again with existing partial derivatives.
+3. *Moran process, $N \ge 2$.* With fitness $1 + w$ times the average payoff and the four payoffs between mutants and residents given by $A$, the [fixation](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/fixation.md) probability of a single mutant is differentiable in $w$ at $0$, and the selection gradient of this derivative is $\Big(\dfrac{(N-1)s - 1}{2N(1 + s)},\, 0\Big)$, half the gradient of item 2.
 
 ## Sources
 
-- C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance", PLoS ONE 8 (2013), e77886, Results ("Adaptive dynamics in infinite populations", "Adaptive dynamics in finite populations", Eqs. (5)–(11)) and Methods, <https://doi.org/10.1371/journal.pone.0077886>, PMCID PMC3815207.
+- C. Hilbe, M. A. Nowak and A. Traulsen, "Adaptive dynamics of extortion and compliance", PLoS ONE 8 (2013), e77886, Results ("Adaptive dynamics in infinite populations", "Adaptive dynamics in finite populations", Eqs. (8)–(11) for the statement above) and Methods. The source gives the direction of item 3, citing Imhof and Nowak, as the gradient of the effective payoff; its derivation from the Moran fixation probability and the factor $1/2$ are derived here, <https://doi.org/10.1371/journal.pone.0077886>, PMCID PMC3815207.
