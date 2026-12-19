@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.BigOperators
+public import MathlibExt.GameTheory.MixedNashExistence
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -19,7 +20,8 @@ import Mathlib.Tactic.Ring
 # The symmetric equilibrium of the volunteering dilemma
 
 There are two actions, volunteer and abstain. The payoff table is public; the independent
-randomizations are the players' choices, not draws of private types.
+randomizations are the players' choices, not draws of private types. Mixed strategies,
+expected payoffs and Nash equilibria are those of `MathlibExt.GameTheory.MixedNashExistence`.
 -/
 
 @[expose] public noncomputable section
@@ -28,6 +30,8 @@ namespace MathlibExt.GameTheory.VolunteeringDilemma
 
 open Finset Filter
 open scoped Topology
+open Convexity (StdSimplex)
+open MathlibExt.GameTheory.MixedNashExistence (expectedPayoff IsMixedNash)
 
 /-- **Money earned in the volunteering dilemma.**
 For a finite population of $n$ labeled players, fix a player $i$ and a Boolean action for each
@@ -41,17 +45,8 @@ The Boolean payoff table is defined here. -/
 def reward {n : ℕ} (i : Fin n) (a : Fin n → Bool) : ℝ :=
   if a i then 1000 else if a = (fun _ => false) then 0 else 1500
 
-/-- **Expected utility under independent volunteering decisions.**
-For a finite population of $n$ players, let $s_j\in[0,1]$ be player $j$'s probability of
-volunteering. For a designated player $i$, sum the realized monetary payoff over all Boolean
-action profiles, weighted by the product of their individual action probabilities. All
-players face the same public payoff rule.
-
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
-asks for the symmetric equilibrium of the monetary game.
-The finite product-law expectation is defined here. -/
-def expected {n : ℕ} (s : Fin n → ℝ) (i : Fin n) : ℝ :=
+-- Expected payoff of player `i` when each player `j` independently volunteers with weight `s j`.
+private def expected {n : ℕ} (s : Fin n → ℝ) (i : Fin n) : ℝ :=
   ∑ a : Fin n → Bool, (∏ j, if a j then s j else 1 - s j) * reward i a
 
 private def weight (p : ℝ) (a : Bool) := if a then p else 1 - p
@@ -75,17 +70,7 @@ private lemma marginal {n : ℕ} (s : Fin n → ℝ) (i : Fin n) :
     simp [f, (mem_erase.mp hj).1, weight]
   rw [prod_congr rfl hz]; simp [f, weight, gross]
 
-/-- **Expected payoff at possibly unequal volunteering probabilities.**
-For a labeled player $i$ among $n\ge1$ independent players with real volunteering
-probabilities $s_j\in[0,1]$, the expected dollar payoff is
-$1000s_i+1500(1-s_i)-1500\prod_j(1-s_j)$. The last term accounts for unanimous abstention.
-The same finite-sum identity holds algebraically for unrestricted real weights.
-
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
-asks for a symmetric equilibrium calculation.
-The unequal-probability identity is proved here, not given in the exercise. -/
-theorem expected_eq {n : ℕ} (s : Fin n → ℝ) (i : Fin n) :
+private theorem expected_eq_raw {n : ℕ} (s : Fin n → ℝ) (i : Fin n) :
     expected s i = s i * 1000 + (1 - s i) * 1500 - (∏ j, (1 - s j)) * 1500 := by
   classical
   unfold expected
@@ -94,20 +79,10 @@ theorem expected_eq {n : ℕ} (s : Fin n → ℝ) (i : Fin n) :
   congr 1
   simp_rw [mul_ite, mul_zero]; simp
 
-/-- **Effect of any unilateral change of volunteering probability.**
-Consider $n\ge1$ players with independent randomizations. If all players other than $i$
-volunteer with probability $p\in[0,1]$, changing $i$'s probability to $q\in[0,1]$ yields
-$1000q+1500(1-q)(1-(1-p)^{n-1})$. The number of opponents is $\max(n-1,0)$, so a lone
-abstainer earns zero. No symmetry assumption is imposed on the deviating player's choice.
-
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
-asks for the symmetric equilibrium of the monetary game.
-The unilateral mixed-deviation formula is proved here. -/
-theorem expected_deviation {n : ℕ} (i : Fin n) (p q : ℝ) :
+private theorem expected_deviation_raw {n : ℕ} (i : Fin n) (p q : ℝ) :
     expected (Function.update (fun _ => p) i q) i =
       q * 1000 + (1 - q) * (1500 * (1 - (1 - p) ^ (n - 1))) := by
-  rw [expected_eq, Function.update_self]
+  rw [expected_eq_raw, Function.update_self]
   have h : (∏ j : Fin n, (1 - Function.update (fun _ => p) i q j)) =
       (1 - q) * (1 - p) ^ (n - 1) := by
     rw [← mul_prod_erase univ _ (mem_univ i), Function.update_self]
@@ -116,17 +91,61 @@ theorem expected_deviation {n : ℕ} (i : Fin n) (p q : ℝ) :
     rw [prod_congr rfl he]; simp [card_erase_of_mem]
   rw [h]; ring
 
-/-- **Symmetric mixed equilibrium in the volunteering game.**
-For $n$ labeled players and a real $p$, require $0\le p\le1$ and independent Bernoulli
-choices with common volunteering probability $p$. A symmetric Nash equilibrium means that
-no individual improves their expected monetary payoff by changing to any real volunteering
-probability $q\in[0,1]$, keeping all others' probabilities fixed.
+private lemma weights_false (τ : StdSimplex ℝ Bool) : τ.weights false = 1 - τ.weights true := by
+  have h := τ.total_of_fintype; rw [Fintype.sum_bool] at h; linarith
 
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+private lemma expectedPayoff_eq_expected {n : ℕ} (σ : Fin n → StdSimplex ℝ Bool) (i : Fin n) :
+    expectedPayoff (fun i a => reward i a) σ i = expected (fun j => (σ j).weights true) i := by
+  unfold expectedPayoff expected
+  refine sum_congr rfl fun a _ => ?_
+  congr 1
+  refine prod_congr rfl fun j _ => ?_
+  cases a j <;> simp [weights_false]
+
+/-- **Expected payoff at possibly unequal volunteering probabilities.**
+For $n$ labeled players, let each player $j$ independently use a probability distribution
+$\sigma_j$ on the two actions, volunteering with probability $s_j$. Then the expected
+monetary payoff of player $i$ (the product-law expectation `expectedPayoff`) is
+$1000s_i+1500(1-s_i)-1500\prod_j(1-s_j)$.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
-asks for uniqueness among symmetric mixed Nash equilibria.
-The quantified deviation criterion is defined here. -/
-def SymmetricEquilibrium (n : ℕ) (p : ℝ) : Prop := p ∈ Set.Icc 0 1 ∧ ∀ (i : Fin n) (q : ℝ),
+asks for a symmetric equilibrium calculation.
+The unequal-probability identity is proved here, not given in the exercise. -/
+theorem expected_eq {n : ℕ} (σ : Fin n → StdSimplex ℝ Bool) (i : Fin n) :
+    expectedPayoff (fun i a => reward i a) σ i = (σ i).weights true * 1000 +
+      (1 - (σ i).weights true) * 1500 - (∏ j, (1 - (σ j).weights true)) * 1500 := by
+  rw [expectedPayoff_eq_expected, expected_eq_raw]
+
+/-- **Effect of any unilateral change of mixed strategy.**
+Among $n$ labeled players, let every player other than $i$ independently use a distribution
+$\sigma$ that volunteers with probability $p$, and let $i$ use a distribution $\tau$ that
+volunteers with probability $q$. Then the expected monetary payoff of $i$ is
+$1000q+1500(1-q)(1-(1-p)^{n-1})$, where the natural exponent $n-1$ is $\max(n-1,0)$.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
+asks for the symmetric equilibrium of the monetary game.
+The unilateral mixed-deviation formula is proved here. -/
+theorem expected_deviation {n : ℕ} (i : Fin n) (σ τ : StdSimplex ℝ Bool) :
+    expectedPayoff (fun i a => reward i a) (Function.update (fun _ => σ) i τ) i =
+      τ.weights true * 1000 +
+        (1 - τ.weights true) * (1500 * (1 - (1 - σ.weights true) ^ (n - 1))) := by
+  rw [expectedPayoff_eq_expected]
+  have h : (fun j => (Function.update (fun _ => σ) i τ j).weights true) =
+      Function.update (fun _ => σ.weights true) i (τ.weights true) := by
+    funext j
+    by_cases hj : j = i
+    · subst hj; simp
+    · simp [Function.update_of_ne hj]
+  rw [h, expected_deviation_raw]
+
+-- The symmetric equilibrium condition on a common volunteering weight `p`, with deviations
+-- ranging over `[0, 1]`.
+private def SymmetricEquilibrium (n : ℕ) (p : ℝ) : Prop :=
+  p ∈ Set.Icc 0 1 ∧ ∀ (i : Fin n) (q : ℝ),
     q ∈ Set.Icc 0 1 → expected (Function.update (fun _ => p) i q) i ≤ expected (fun _ => p) i
 
 private lemma test_deviations {n : ℕ} (p : ℝ) : SymmetricEquilibrium n p ↔
@@ -135,8 +154,8 @@ private lemma test_deviations {n : ℕ} (p : ℝ) : SymmetricEquilibrium n p ↔
       p * 1000 + (1 - p) * (1500 * (1 - (1 - p) ^ (n - 1))) := by
   have he (i : Fin n) : expected (fun _ => p) i =
       p * 1000 + (1 - p) * (1500 * (1 - (1 - p) ^ (n - 1))) := by
-    simpa only [Function.update_eq_self] using expected_deviation i p p
-  simp only [SymmetricEquilibrium, expected_deviation, he]
+    simpa only [Function.update_eq_self] using expected_deviation_raw i p p
+  simp only [SymmetricEquilibrium, expected_deviation_raw, he]
 
 private lemma indifferent {n : ℕ} (hn : 2 ≤ n) (p : ℝ) : SymmetricEquilibrium n p ↔
     p ∈ Set.Icc 0 1 ∧ (1 - p) ^ (n - 1) = 1 / 3 := by
@@ -199,17 +218,7 @@ theorem survival {n : ℕ} (hn : 2 ≤ n) :
   · exact ⟨sub_pos.mpr (Real.exp_lt_one_iff.mpr hx),
       by linarith [Real.exp_pos (-Real.log 3 / ((n : ℝ) - 1))]⟩
 
-/-- **Unique symmetric equilibrium for every positive population.**
-For a positive integer $n$ and a real number $p$, independent choices with common volunteering
-probability $p$ form a Nash equilibrium exactly when $p=p_n$. At $n=1$ volunteering is
-certain. For $n\ge2$ the rate is $1-\exp(-\log(3)/(n-1))$ and lies strictly between zero
-and one. The uniqueness assertion concerns symmetric profiles only.
-
-Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
-asks for uniqueness of the symmetric mixed equilibrium.
-The formula and the single-player case are proved here, not stated as solutions. -/
-theorem symmetricEquilibrium_iff {n : ℕ} (hn : 0 < n) (p : ℝ) :
+private theorem symmetricEquilibrium_iff_raw {n : ℕ} (hn : 0 < n) (p : ℝ) :
     SymmetricEquilibrium n p ↔ p = rate n := by
   rcases eq_or_ne n 1 with rfl | hne
   · rw [test_deviations]; simp only [rate, le_refl, ite_true, Nat.sub_self, pow_zero, sub_self,
@@ -226,9 +235,43 @@ theorem symmetricEquilibrium_iff {n : ℕ} (hn : 0 < n) (p : ℝ) :
     linarith
   · rintro rfl; exact ⟨⟨hI.1.le, hI.2.le⟩, hpow⟩
 
+private lemma isMixedNash_iff_raw (n : ℕ) (σ : StdSimplex ℝ Bool) :
+    IsMixedNash (fun i a => reward i a) (fun _ : Fin n => σ) ↔
+      SymmetricEquilibrium n (σ.weights true) := by
+  have he (i : Fin n) : expectedPayoff (fun i a => reward i a) (fun _ => σ) i =
+      expected (fun _ => σ.weights true) i := expectedPayoff_eq_expected _ i
+  have hd (i : Fin n) (τ : StdSimplex ℝ Bool) :
+      expectedPayoff (fun i a => reward i a) (Function.update (fun _ => σ) i τ) i =
+        expected (Function.update (fun _ => σ.weights true) i (τ.weights true)) i := by
+    rw [expected_deviation, expected_deviation_raw]
+  unfold IsMixedNash SymmetricEquilibrium
+  simp only [he, hd]
+  constructor
+  · intro h
+    refine ⟨⟨σ.weights_nonneg _, σ.weights_apply_le_one _⟩, fun i q hq => ?_⟩
+    simpa using h i (StdSimplex.duple true false hq.1 (sub_nonneg.mpr hq.2) (add_sub_cancel q 1))
+  · rintro ⟨_, h⟩ i τ
+    exact h i _ ⟨τ.weights_nonneg _, τ.weights_apply_le_one _⟩
+
+/-- **Unique symmetric equilibrium for every positive population.**
+Let $n$ be a positive integer and $\sigma$ a probability distribution on the two actions.
+The profile in which all $n$ players independently use $\sigma$ is a mixed Nash equilibrium
+(no player raises their expected monetary payoff by switching alone to any other
+distribution) exactly when $\sigma$ volunteers with probability $p_n$ given by `rate`: $p_1=1$,
+and $p_n=1-\exp(-\log(3)/(n-1))$ for $n\ge2$. The uniqueness concerns symmetric profiles only.
+
+Source: Karlin and Peres,
+[*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
+asks for uniqueness of the symmetric mixed equilibrium.
+The formula and the single-player case are proved here, not stated as solutions. -/
+theorem symmetricEquilibrium_iff {n : ℕ} (hn : 0 < n) (σ : StdSimplex ℝ Bool) :
+    IsMixedNash (fun i a => reward i a) (fun _ : Fin n => σ) ↔ σ.weights true = rate n := by
+  rw [isMixedNash_iff_raw, symmetricEquilibrium_iff_raw hn]
+
 /-- **Two-player equilibrium volunteering probability.**
-With two players choosing independently in the volunteering dilemma, the common probability
-in the unique symmetric Nash equilibrium is $2/3$.
+The rate $p_2$ given by `rate` equals $2/3$. By `symmetricEquilibrium_iff`, $p_2$ is the
+volunteering probability of the unique symmetric mixed Nash equilibrium for two players.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
@@ -239,10 +282,10 @@ theorem rate_two : rate 2 = 2 / 3 := by
   norm_num at this; linarith
 
 /-- **Limit of the scaled equilibrium volunteering probability.**
-For each positive population size $n$ let $p_n$ denote the volunteering probability in the
-unique symmetric equilibrium with independent binary moves. Volunteers receive $1000$;
-nonvolunteers receive $1500$ if any volunteer appears and zero otherwise. Then $np_n$ tends
-to the natural logarithm of three as the integer $n$ grows without bound.
+Let $p_n$ be given by `rate`: $p_n=1-\exp(-\log(3)/(n-1))$ for $n\ge2$, and $p_0=p_1=1$.
+Then $np_n$ tends to the natural logarithm of three as the integer $n$ grows without bound. By
+`symmetricEquilibrium_iff`, for $n\ge1$, $p_n$ is the volunteering probability of the unique
+symmetric mixed Nash equilibrium of the $n$-player game.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Chapter 4, Exercise 4.7, p. 95,
