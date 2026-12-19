@@ -19,3 +19,6 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 - [Searching for irreducible polynomials over GF(2)](../searching-for-irreducible-polynomials-over-gf-2/README.md):
   a deterministic way to find one modulus of each degree, where Rabin draws a random one.
 - Schwartz–Zippel lemma: the dual counting bound, for a random evaluation point instead of a random modulus.
+- [Odd order of a root and of the variable modulo its minimal polynomial](odd-order-root-and-minimal-polynomial.md)
+- [Counting elements of odd multiplicative order in a finite field](odd-order-element-count-in-finite-field.md)
+- [Möbius inversion for odd-order elements of exact field degree](odd-order-elements-of-exact-field-degree.md)

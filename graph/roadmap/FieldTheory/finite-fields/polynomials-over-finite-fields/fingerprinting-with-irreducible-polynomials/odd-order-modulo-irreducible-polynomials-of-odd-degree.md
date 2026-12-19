@@ -23,10 +23,14 @@ Here $\nu_2(q-1)$ is the exponent of $2$ in $q-1$. The class of $X$ is nonzero f
 - [Finite subgroups of a cyclic group are determined by their orders](../../../../GroupTheory/group-basics/cyclic-groups/finite-subgroups-of-cyclic-group-determined-by-order.md), for the subgroup of odd order whose index is a power of two.
 - [Möbius inversion formula for divisor sums](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md), to count the elements of exact field degree.
 - Ballot uses the root/minimal-polynomial correspondence in Lemma 4.1 (p. 49), the degree count for all monic irreducibles recalled on that page, and the odd-index valuation identity in Lemma 2.5 (p. 46).
+- [Odd order of a root and of the variable modulo its minimal polynomial](odd-order-root-and-minimal-polynomial.md)
+- [Counting elements of odd multiplicative order in a finite field](odd-order-element-count-in-finite-field.md)
+- [Möbius inversion for odd-order elements of exact field degree](odd-order-elements-of-exact-field-degree.md)
 
 ## Expansion
 
-Formalize the odd-degree case of Ballot’s Theorem 4.3 using the degree-divisor count in equation (4.1) on p. 50.
+
+The proof dependencies identify the odd-order condition on roots, count the odd-order subgroup in each extension field, and give the Möbius sum for elements of exact degree. Complete Ballot’s odd-degree argument by counting each qualifying degree-$n$ irreducible through its $n$ roots, using Lemma 2.5 (p. 46) to take the common odd-order proportion outside the divisor sum, and canceling the constant term using $\sum_{d\mid n}\mu(d)=0$ for $n>1$. Compare the remaining sum with the formula for $nI_n$ recalled on p. 49, as in equation (4.1) on p. 50.
 
 ## Related results
 
