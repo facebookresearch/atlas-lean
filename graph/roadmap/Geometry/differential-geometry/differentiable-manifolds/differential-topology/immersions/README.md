@@ -10,6 +10,9 @@
 - [Injective differential with complemented range gives an immersion](of-injective-mfderiv-of-closed-complemen.md)
 - [Injective differential gives an immersion](immersion-at-of-injective-mfderiv.md)
 - [When does an immersion have an embedded image?](embedded-images-and-finite-coverings.md)
+- [Smoothness test for an embedded submanifold](embedded-submanifold-smoothness-test.md)
+- [A proper injective immersion is a closed embedding](proper-injective-immersion-closed-embedding.md)
+- [Smooth embeddings and embedded images](embedding-image-criterion.md)
 
 - [Smooth isometric immersion of a closed surface into Euclidean four-space](closed-surface-isometric-immersion-in-four-space.md)
 
