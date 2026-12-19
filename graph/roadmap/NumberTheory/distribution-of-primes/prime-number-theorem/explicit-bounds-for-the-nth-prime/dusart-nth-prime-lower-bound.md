@@ -8,7 +8,8 @@ $$
 
 ## Depends on
 
-All terminology is defined in the statement.
+- [The $m$-th prime, counted from one](../../prime-gaps-short-intervals/bonse-s-inequality/prime-nth.md), for $p_n$
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md), for $\log$
 
 ## Proof depends on
 

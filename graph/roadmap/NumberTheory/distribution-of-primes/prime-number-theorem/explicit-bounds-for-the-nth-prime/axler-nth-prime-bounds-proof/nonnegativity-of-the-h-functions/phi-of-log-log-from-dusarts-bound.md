@@ -7,7 +7,8 @@ $n \ge 16$.
 
 ## Depends on
 
-- [Dusart's lower bound for the $n$th prime with constant $2.1$](../../dusart-nth-prime-lower-bound.md)
+- [The $m$-th prime, counted from one](../../../../prime-gaps-short-intervals/bonse-s-inequality/prime-nth.md), for $p_n$
+- [Real logarithm](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md), for $\log$
 
 ## Proof depends on
 
