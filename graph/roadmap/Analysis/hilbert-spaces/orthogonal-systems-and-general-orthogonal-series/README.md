@@ -4,6 +4,7 @@
 - [Countability of orthogonal systems of sequences](sequence-systems-are-countable.md)
 - [Countability of orthogonal systems of functions](function-systems-are-countable.md)
 - [Orthogonal polynomials are complete for an exponentially decaying line weight](polynomial-density-for-exponentially-decaying-weights.md)
+- [Dense span of the coordinate vectors of a Hilbert basis](dense-span-of-a-hilbert-basis.md)
 - [Orthogonal systems need not be countable](orthogonal-systems-not-necessarily-count.md)
 - [Lebesgue measure on the unit interval (Scottish Book Problem 86)](scottish-book86-measure.md)
 - [Scottish Book Problem 86 (Banach)](scottish-book-problem86-claim.md)
