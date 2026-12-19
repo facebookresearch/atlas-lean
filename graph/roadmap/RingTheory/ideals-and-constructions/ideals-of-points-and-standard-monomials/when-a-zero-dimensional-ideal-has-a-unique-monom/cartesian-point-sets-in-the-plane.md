@@ -21,10 +21,13 @@ The set $\Xi$ is Cartesian if and only if there is exactly one finite divisor-cl
 - [Testing uniqueness with one elimination order per variable](one-elimination-order-per-variable.md), for passing from agreement of the two elimination staircases to uniqueness among all divisor-closed monomial quotient bases.
 
 For the Cartesian-to-unique implication, Li–Zhang–Dong give Proposition 10. Their proof of the planar equivalence in Theorem 11 refers to Crainic, Lemma 2.1, and Wang–Zhang–Dong, Theorem 6, for the bivariate interpolation input.
+- [The unique monomial quotient basis of a Cartesian point set](cartesian-point-set-unique-monomial-basis.md), for the Cartesian-to-unique implication and the explicit basis.
+- [Cartesian point sets and nested coordinate fibers](cartesian-point-sets-and-nested-coordinate-fibers.md), for recognizing Cartesian sets from their projected rows and columns.
 
 ## Expansion
 
-Formalize the two-variable equivalence of Li–Zhang–Dong, Theorem 11 (p. 9), with the lower-set description in Definition 1 (p. 3).
+
+Proposition 10 gives the forward implication and identifies the basis from the lower set. For the converse, give the bivariate interpolation argument that turns agreement of the two elimination staircases into nesting of the projected rows and columns. Li–Zhang–Dong, Theorem 11 (p. 9), cites Crainic, Lemma 2.1, and Wang–Zhang–Dong, Theorem 6, for the interpolation input.
 
 ## Related results
 
