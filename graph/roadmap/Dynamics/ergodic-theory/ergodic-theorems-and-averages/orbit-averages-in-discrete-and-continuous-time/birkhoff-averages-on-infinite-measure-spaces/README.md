@@ -6,6 +6,7 @@ Benoist and Paulin, and Paulin's later course, state Birkhoff's ergodic theorem 
 - [Integrals of the Birkhoff limit over an invariant set of finite measure](integral-over-a-finite-invariant-set.md)
 - [Maximal ergodic lemma for an arbitrary invariant measure](set-integral-birkhoff-sum-sup-nonneg.md)
 - [Measure-preserving maps restricted to a preimage](restrict-preimage.md)
+- [One-step shift of a Birkhoff average](birkhoff-average-one-step-shift.md)
 
 ## Sources
 
