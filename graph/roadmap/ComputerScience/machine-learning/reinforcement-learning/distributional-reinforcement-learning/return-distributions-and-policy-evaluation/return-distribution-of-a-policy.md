@@ -16,7 +16,11 @@ $$\eta_\pi^{(x,a)} = \text{law of } G \text{ under } \mathbb{P}_{x,a}, \qquad (x
 
 Each $\eta_\pi^{(x,a)}$ is defined by starting the chain at $(x,a)$, so no conditioning on an event $\{X_0 = x, A_0 = a\}$ of possibly zero probability is involved, and pairs that $\pi$ never visits from a given start still have a return distribution.
 
-## Depends on
+## Expansion
+
+Under $\mathbb{P}_{x,a}$ the law of $\omega_0$ is the Dirac mass at $(x,a,0)$ ([initial distribution](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-initial-distributio.md)), and the conditional law of $\omega_{t+1}$ given $(\omega_0, \dots, \omega_t)$ is $\kappa(\omega_t, \cdot)$ ([Markov property of the canonical measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-cond-distrib.md)); the path measure is that canonical Markov chain measure. Conditionally on $(X_t, A_t)$, the reward $R_t$, read off $\omega_{t+1}$, therefore has the reward marginal of $\mathsf{p}(\cdot \mid X_t, A_t)$, so $\mathbb{E}_{x,a} |R_t| \le M_1$ for every $t$ by the tower property. By monotone convergence $\mathbb{E}_{x,a} \sum_t \gamma^t |R_t| \le M_1 / (1 - \gamma) < \infty$, hence the series is absolutely summable $\mathbb{P}_{x,a}$-almost surely, and the convention $G = 0$ off that event does not affect $\eta_\pi$; this almost-sure summability is derived here and is not part of the definition. The set where it is absolutely summable is measurable and $G$ is a pointwise limit of measurable functions there, so its law is a Borel probability measure. Rowland and coauthors write $\eta_\pi^{(x,a)} = \mathrm{Law}_\pi(\sum_t \gamma^t R_t \mid X_0 = x, A_0 = a)$; starting the chain at $(x,a)$ is the construction that this conditional notation stands for. The extra coordinate carries the reward, which in a joint kernel is drawn together with the next state; the chain on $S$ makes that draw a single Markov step.
+
+Statement prerequisites:
 
 - [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Return-distribution function](../return-distributions-and-policy-evaluation/return-distribution-function.md)
@@ -26,16 +30,12 @@ Each $\eta_\pi^{(x,a)}$ is defined by starting the chain at $(x,a)$, so no condi
 - [Reward moment of a reward–transition kernel](../reward-moment.md)
 - [Reward measure of a reward–transition kernel at a next state](../reward-measure.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Reward–transition kernel](../return-distributions-and-policy-evaluation/reward-and-transition-kernel-mdp.md)
 - [Markov chain path measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-path-measure.md)
 - [Initial distribution of the canonical Markov chain measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-initial-distributio.md)
 - [Markov property of the canonical Markov chain measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-cond-distrib.md)
-
-## Expansion
-
-Under $\mathbb{P}_{x,a}$ the law of $\omega_0$ is the Dirac mass at $(x,a,0)$ ([initial distribution](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-initial-distributio.md)), and the conditional law of $\omega_{t+1}$ given $(\omega_0, \dots, \omega_t)$ is $\kappa(\omega_t, \cdot)$ ([Markov property of the canonical measure](../../../../../Probability/markov-chains/construction-of-markov-chains/markov-chain-measure-cond-distrib.md)); the path measure is that canonical Markov chain measure. Conditionally on $(X_t, A_t)$, the reward $R_t$, read off $\omega_{t+1}$, therefore has the reward marginal of $\mathsf{p}(\cdot \mid X_t, A_t)$, so $\mathbb{E}_{x,a} |R_t| \le M_1$ for every $t$ by the tower property. By monotone convergence $\mathbb{E}_{x,a} \sum_t \gamma^t |R_t| \le M_1 / (1 - \gamma) < \infty$, hence the series is absolutely summable $\mathbb{P}_{x,a}$-almost surely, and the convention $G = 0$ off that event does not affect $\eta_\pi$; this almost-sure summability is derived here and is not part of the definition. The set where it is absolutely summable is measurable and $G$ is a pointwise limit of measurable functions there, so its law is a Borel probability measure. Rowland and coauthors write $\eta_\pi^{(x,a)} = \mathrm{Law}_\pi(\sum_t \gamma^t R_t \mid X_0 = x, A_0 = a)$; starting the chain at $(x,a)$ is the construction that this conditional notation stands for. The extra coordinate carries the reward, which in a joint kernel is drawn together with the next state; the chain on $S$ makes that draw a single Markov step.
 
 ## Sources
 
