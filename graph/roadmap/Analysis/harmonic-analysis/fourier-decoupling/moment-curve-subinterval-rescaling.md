@@ -18,9 +18,14 @@ The sum is over the partition of $I$ into intervals of length $\delta$; assume $
 - [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
+## Proof depends on
+
+- [Summing weighted decoupling square sums](weighted-decoupling-square-sum-summation.md)
+
 ## Expansion
 
-- Prove that the inequality above holds (BDG, Section 7, Lemma 7.3; the source refers to Section 7 of Bourgain and Demeter's paper on decouplings for curves and hypersurfaces with nonzero Gaussian curvature for the proof).
+
+The [weighted square-sum inequality](weighted-decoupling-square-sum-summation.md) combines local estimates once they have been obtained on balls at the rescaled radius. To finish the proof of Lemma 7.3, carry out the degree-$n$ translation and anisotropic dilation and justify the comparison of the transformed weight with ball weights at radius $(\delta^{1-\rho})^{-n}$. Bourgain–Demeter–Guth refer to Section 7 of Bourgain and Demeter's paper on decouplings for curves and hypersurfaces with nonzero Gaussian curvature for the rescaling argument.
 
 ## Sources
 

@@ -15,3 +15,4 @@ The Bourgain–Demeter $\ell^2$ decoupling theory for the paraboloid, truncated 
 - [Averaged decoupling quantity for the moment curve](moment-curve-averaged-decoupling-quantity.md)
 - [Multiscale iteration for moment-curve decoupling](moment-curve-multiscale-iteration.md)
 - [Bourgain–Demeter–Guth $\ell^2$ decoupling for the moment curve](moment-curve-decoupling.md)
+- [Summing weighted decoupling square sums](weighted-decoupling-square-sum-summation.md)
