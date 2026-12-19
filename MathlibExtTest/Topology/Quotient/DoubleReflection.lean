@@ -1,0 +1,69 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.Topology.Quotient.DoubleReflection
+import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
+import Mathlib.Tactic
+
+open CategoryTheory CategoryTheory.Limits Set Topology DoubleReflection
+
+noncomputable section
+
+local notation "inc(" A ")" =>
+  TopCat.subspaceIncl (X := TopCat.of _) A
+local notation "Dbl(" A ")" => (pushout inc(A) inc(A) : TopCat)
+local notation "L(" A ")" => pushout.inl inc(A) inc(A)
+local notation "R(" A ")" => pushout.inr inc(A) inc(A)
+
+-- The two origins are distinct but cannot be separated by disjoint neighborhoods.
+example : let A := ({0}ᶜ : Set ℝ)
+    L(A) (0 : ℝ) ≠ R(A) 0 ∧ ¬ Disjoint (𝓝 (L(A) (0 : ℝ))) (𝓝 (R(A) 0)) := by
+  dsimp only
+  simp only [ne_eq]
+  rw [(identifications _ 0 0).1, DoubleReflection.disjoint_iff, closure_compl_singleton]
+  simp
+
+-- The reflection is the ordinary real line, with the identity coordinate on both sheets.
+example : let A := ({0}ᶜ : Set ℝ)
+    ∃ e : T2Quotient Dbl(A) ≃ₜ ℝ,
+      (∀ x : ℝ, e (T2Quotient.mk (L(A) x)) = x) ∧
+      ∀ x : ℝ, e (T2Quotient.mk (R(A) x)) = x := by
+  dsimp only
+  obtain ⟨e, hl, hr⟩ := reflection ({0}ᶜ : Set ℝ)
+  generalize hC : closure ({0}ᶜ : Set ℝ) = C at e hl hr
+  have hall : C = univ := hC.symm.trans (closure_compl_singleton 0)
+  have : Epi inc(C) := (TopCat.epi_iff_surjective _).mpr fun x ↦ ⟨⟨x, hall ▸ trivial⟩, rfl⟩
+  let k := TopCat.homeoOfIso (asIso (pushout.codiagonal inc(C)))
+  exact ⟨e.trans k, fun x ↦ (congrArg k (hl x)).trans
+    (ConcreteCategory.congr_hom (pushout.inl_codiagonal inc(C)) x),
+    fun x ↦ (congrArg k (hr x)).trans (ConcreteCategory.congr_hom (pushout.inr_codiagonal inc(C)) x)⟩
+
+-- In contrast, gluing over (0,1) merges both endpoints in the reflection, but not a point at 2.
+example : let A := Ioo (0 : ℝ) 1
+    T2Quotient.mk (L(A) (0 : ℝ)) = T2Quotient.mk (R(A) 0) ∧
+    T2Quotient.mk (L(A) (1 : ℝ)) = T2Quotient.mk (R(A) 1) ∧
+    T2Quotient.mk (L(A) (2 : ℝ)) ≠ T2Quotient.mk (R(A) 2) := by
+  dsimp only
+  simp only [ne_eq]
+  rw [(identifications _ 0 0).2, (identifications _ 1 1).2, (identifications _ 2 2).2,
+    closure_Ioo (by norm_num : (0 : ℝ) ≠ 1)]
+  norm_num
+
+-- The compact interval with doubled origin is the known quasi-separation counterexample.
+example : let I := Set.Icc (0 : ℝ) 1
+    let p : I := ⟨0, by norm_num [I]⟩
+    let A := ({p}ᶜ : Set I)
+    ¬ QuasiSeparatedSpace Dbl(A) := by
+  dsimp only
+  rw [quasiSeparated_iff isOpen_compl_singleton, ← closure_eq_iff_isClosed, closure_compl_singleton]
+  intro he
+  have h := Set.ext_iff.mp he (0 : Set.Icc (0 : ℝ) 1)
+  simp at h
