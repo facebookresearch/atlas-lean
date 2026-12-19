@@ -13,6 +13,7 @@ $$\sup_{B_R} u\le C\inf_{B_R}u.$$
 ## Depends on
 
 - [Nondivergence-form second-order uniformly elliptic operator](nondivergence-uniformly-elliptic-operator.md): set the lower-order coefficients to zero. The opposite overall sign gives the same homogeneous equation.
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md): measurability of the coefficient field.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smooth means $C^\infty$ on the open ball.
 
