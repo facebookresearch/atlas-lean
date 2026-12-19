@@ -4,7 +4,7 @@ For a scheme map $f:X→Y$, take an affine open $U$ of $Y$ and an affine open $V
 
 ## Idea
 
-The local ring condition expresses uniqueness, rather than existence, of lifts across infinitesimal thickenings. It can be checked on affine neighborhoods in both schemes.
+The affine-chart condition on section rings expresses uniqueness, rather than existence, of lifts across infinitesimal thickenings. It can be checked on affine neighborhoods in both schemes.
 
 ## Statements
 
