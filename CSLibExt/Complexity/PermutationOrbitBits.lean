@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.EnergyBased.RBM
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.Tuple.Basic
@@ -98,13 +99,14 @@ theorem predict_trace (f : X → X) (b : X → Bool) (T : List Bool → Bool) (p
       ([pre ++ t :: List.ofFn (fun j : Fin k => b (f^[j.val] y))], k, k - 1) := by
   simp only [predict, (emit_spec f b k y).1, List.length_ofFn, (emit_spec f b k y).2.2]
 
-/-- **Acceptance indicator.** On uniform finite inputs and private coins, the mean of this
-zero-one real value is the probability of acceptance.
+/-- **Acceptance indicator.** The real number $1$ for `true` and $0$ for `false`: an
+abbreviation of `Cslib.MachineLearning.RBM.bit`. On uniform finite inputs and private coins,
+the mean of this zero-one real value is the probability of acceptance.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.13(2), p. 277, asks for indistinguishability. This indicator is the probability
 convention in the finite statement. -/
-def val (v : Bool) : ℝ := if v then 1 else 0
+abbrev val : Bool → ℝ := Cslib.MachineLearning.RBM.bit
 
 /-- **Signed orbit-testing gap.** Subtract a test's acceptance probability on `m` uniform bits
 from its acceptance probability on the ordered `m`-bit orbit of a uniform start. The test
@@ -130,7 +132,7 @@ private theorem coin (T : Bool → Bool) (b s : Bool) :
       1 / 2 + (if s then (1 : ℝ) else -1) * (val (T b) - 𝔼 t, val (T t)) := by
   simp only [expect, card_univ, Fintype.card_bool, Fintype.sum_bool]
   cases b <;> cases s <;> cases h : T false <;> cases g : T true <;>
-    norm_num [val, h, g, NNRat.smul_def]
+    norm_num [val, Cslib.MachineLearning.RBM.bit, h, g, NNRat.smul_def]
 
 private theorem fixed_edge [Fintype X] [Nonempty X] (f : Equiv.Perm X) (b : X → Bool)
     (T : List Bool → Bool) (i k : ℕ) :
