@@ -9,11 +9,11 @@ $$
 ## Depends on
 
 - [Logarithmic type of a generating function](logarithmic-generating-function.md)
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [Wiman Taylor coefficient](../../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
 
-- [Coefficients of integer logarithmic powers by parameter differentiation](log-power-parameter-derivative.md)
+- [Coefficients of integer logarithmic powers by parameter differentiation](../log-power-parameter-derivative.md)
 - [Big-O transfer in a Delta domain](big-o-transfer.md)
 
 ## Sources

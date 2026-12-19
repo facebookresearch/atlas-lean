@@ -11,7 +11,7 @@ Here the polynomial model has no coefficients for $n>m$, so the conclusion is a 
 ## Depends on
 
 - [Delta domains](delta-domain.md)
-- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
+- [Wiman Taylor coefficient](../../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
 
