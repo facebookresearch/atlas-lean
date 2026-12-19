@@ -9,3 +9,5 @@ These pages cover zero counts on vertical slices, contour formulas for their pow
 - [Local holomorphic labels at a constant number of distinct slice zeros](local-labels-at-constant-geometric-count.md)
 - [Recovering the unique root of a monic complex polynomial](unique-root-of-a-monic-complex-polynomial.md)
 - [One distinct zero per isolating disc at constant geometric count](one-distinct-zero-per-isolating-disc.md)
+- [A zero-free slice boundary persists for nearby parameters](zero-free-boundary-persists.md)
+- [The slice zero count is constant on a fixed disc with zero-free boundary](constant-count-on-a-fixed-disc.md)
