@@ -23,6 +23,8 @@ A clean decomposition writes a ring element as the sum of an invertible element 
 - [Lifting an idempotent by complementing a Jacobson-clean witness](jacobson-clean-idempotent-lift.md)
 - [Testing a nilradical-clean decomposition on the prime spectrum](nilradical-clean-decomposition-on-the-prime-spectrum.md)
 - [Principal vanishing loci and idempotent-generated powers](principal-vanishing-loci-and-idempotent-generated-powers.md)
+- [Principal Zariski opens of the maximal spectrum](maximal-spectrum-principal-opens.md)
+- [Complementary idempotent opens separate principal closed sets for elements summing to one](idempotent-separation-of-principal-closed-sets.md)
 
 ## Sources
 
