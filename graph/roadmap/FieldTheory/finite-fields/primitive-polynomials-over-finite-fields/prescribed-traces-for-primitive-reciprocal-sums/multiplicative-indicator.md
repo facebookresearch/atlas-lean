@@ -4,7 +4,7 @@ Put $K=\mathbb F_{q^n}$ with $q$ a prime power and $n\ge1$. For a positive divis
 
 $$P(d,y)=\frac{\mu(d)}{\varphi(d)}\sum_{\operatorname{ord}(\psi)=d}\psi(y),\qquad P_e(y)=\theta(e)\sum_{d\mid e}P(d,y).$$
 
-The inner sum ranges over multiplicative characters of $K^\times$ of **exact** order $d$. Then $P_e(y)$ equals $1$ when $y$ is $e$-free and $0$ otherwise. In the count of field elements, the indicator is zero at $y=0$, which is excluded from the $e$-free set.
+The inner sum ranges over multiplicative characters of $K^\times$ of **exact** order $d$. Then $P_e(y)$ equals $1$ when $y$ is $e$-free and $0$ otherwise. Extend every multiplicative character of $K^\times$, the trivial one included, to $K$ by $\psi(0)=0$; then $P(d,0)=0$ for every $d$, so $P_e(0)=0$, and $0$ is not $e$-free.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # The exact character count for a primitive reciprocal sum
 
-Let $q$ be a prime power, $n\ge1$, $k=\mathbb F_q$ and $K=\mathbb F_{q^n}$. For $e\mid(q^n-1)$ positive and $a,b\in k$, let $N_e=N_e(a,b)$ count the $\xi\in K^\times$ with traces $T(\xi)=a$, $T(\xi^{-1})=b$ and with $\xi+\xi^{-1}$ $e$-free. With the multiplicative-character sum $P(d,y)$, additive character $\lambda$ of $k$ and trace lift $\widehat\lambda$, the exact count is
+Let $q$ be a prime power, $n\ge1$, $k=\mathbb F_q$ and $K=\mathbb F_{q^n}$. For $e\mid(q^n-1)$ positive and $a,b\in k$, let $N_e=N_e(a,b)$ count the $\xi\in K^\times$ with traces $T(\xi)=a$, $T(\xi^{-1})=b$ and with $\xi+\xi^{-1}$ $e$-free. With the multiplicative-character sum $P(d,y)$ of [Detecting power freeness by multiplicative characters](multiplicative-indicator.md), where every multiplicative character, the trivial one included, is extended to $K$ by $\psi(0)=0$ (so $P(d,0)=0$ for every $d$), additive character $\lambda$ of $k$ and trace lift $\widehat\lambda$, the exact count is
 
 $$N_e=\frac{\theta(e)}{q^2}\sum_{\xi\in K^\times}\sum_{d\mid e}P(d,\xi+\xi^{-1})\sum_{u,v\in k}\lambda(-ua-vb)\widehat\lambda(u\xi+v\xi^{-1}).$$
 

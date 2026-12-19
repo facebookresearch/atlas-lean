@@ -1,6 +1,6 @@
 # An additive-character test for both prescribed traces
 
-Let $K=\mathbb F_{q^n}$, $k=\mathbb F_q$ and $T=\operatorname{Tr}_{K/k}$. Fix $a,b\in k$. Let $\lambda$ be the canonical additive character of $k$ and let $\widehat\lambda=\lambda\circ T$ be its lift to $K$. For $\xi\in K^\times$ put
+Let $K=\mathbb F_{q^n}$, $k=\mathbb F_q$ and $T=\operatorname{Tr}_{K/k}$. Fix $a,b\in k$. Let $p$ be the characteristic of $k$, let $\lambda(c)=\exp\bigl(2\pi i\operatorname{Tr}_{k/\mathbb F_p}(c)/p\bigr)$ be the canonical additive character of $k$, and let $\widehat\lambda=\lambda\circ T$ be its lift to $K$. For $\xi\in K^\times$ put
 
 $$L(\xi)=\frac{1}{q^2}\sum_{u,v\in k}\lambda(-ua-vb)\,\widehat\lambda(u\xi+v\xi^{-1}).$$
 
@@ -9,14 +9,14 @@ Then $L(\xi)=1$ if $T(\xi)=a$ and $T(\xi^{-1})=b$; it is zero if either equality
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../finite-field-existence.md)
-- [The trace form is invariant under algebra isomorphisms](../../../../RingTheory/algebras-and-differentials/tale-algebras-and-the-trace-form/trace-form-apply-of-alg-equiv.md), for the field trace as the trace of multiplication.
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md), for the field trace as the trace of multiplication, a linear map over the base field.
 - [Discrete Fourier transform on a finite abelian group](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-fun.md)
 
 ## Proof depends on
 
 - [Fourier inversion on a finite abelian group](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
 - [Discrete Fourier transform on a finite abelian group](../../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-fun.md)
-- [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md), §6, for the expression of the separable field trace as a sum of embeddings, hence its base-field linearity.
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md), for the base-field linearity of the trace.
 
 ## Expansion
 
