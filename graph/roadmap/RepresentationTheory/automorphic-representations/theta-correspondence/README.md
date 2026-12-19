@@ -27,3 +27,4 @@ The Weil representation and the theta correspondence for unitary dual pairs, loc
 - [Poles of L-functions and nonvanishing of global theta lifts](poles-of-doubling-l-functions-and-nonvanishing-of-theta-lifts.md)
 - [Normalized global Siegel intertwining operator for quasi-split unitary groups](normalized-global-siegel-intertwiner.md)
 - [The self-dual lattice model of the Heisenberg representation](self-dual-lattice-heisenberg-model.md)
+- [Filtration of the doubled degenerate principal series](filtration-of-the-doubled-degenerate-principal-series.md)
