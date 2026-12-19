@@ -20,11 +20,13 @@ $$
 
 In particular, $\lim_{T \to \infty} \frac{1}{T} \sum_{t=1}^T \mathrm{err}_t = \alpha$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Split conformal coverage](../../../../Probability/hypothesis-testing/split-conformal-prediction/of-real-one-sub-le-measure-coe-le-split.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Split conformal coverage](../../../../Probability/hypothesis-testing/split-conformal-prediction/of-real-one-sub-le-measure-coe-le-split.md)
 
