@@ -26,10 +26,15 @@ The same paper proves undecidability for every finitely generated non-abelian fr
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Finite verbal width makes a verbal subgroup definable by equations](finite-verbal-width-gives-equational-definability.md)
+- [Quotients by normal subgroups definable by equations are interpretable by equations](quotients-by-equationally-definable-normal-subgroups.md)
+- [Finitely generated metabelian groups are verbally elliptic](finitely-generated-metabelian-groups-are-verbally-elliptic.md)
+- [Maximal nilpotent subgroups of fixed class are definable by equations when finitely generated](maximal-nilpotent-subgroups-e-definable.md)
 
 ## Expansion
 
-All cases interpret the ring $\mathbb{Z}$ in $G$ by finite systems of equations (an e-interpretation), so the Diophantine problem of $\mathbb{Z}$, undecidable by Matiyasevich's theorem, reduces to $\mathcal{D}(G)$. For a nilpotent group of class 2, $\mathbb{Z}$ arises as the largest ring of scalars of the commutator map $G/Z(G) \times G/Z(G) \to G'$, which is e-interpretable and equals $\mathbb{Z}$ when $G$ has a centralizer-small element; for higher class one passes to the quotient $G/\gamma_3(G)$ when $\gamma_3(G)$ is e-definable. Free solvable groups are handled by induction on the derived length, starting from free metabelian groups, which are verbally elliptic so that $G/\gamma_3(G)$ is e-interpretable. For $GL(3, \mathbb{Z})$, $SL(3, \mathbb{Z})$ and $T(3, \mathbb{Z})$, the subgroup $Z(G)\,UT(3, \mathbb{Z})$ is a maximal 2-nilpotent subgroup and therefore e-definable, which reduces to the case of $UT(3, \mathbb{Z})$. A complete expansion links pages for the e-interpretability of the largest ring of scalars of a bilinear map and for the verbal ellipticity of free metabelian groups.
+
+Finite verbal width gives equations defining $\gamma_3(G)$, and the quotient lemma turns those equations into an interpretation of $G/\gamma_3(G)$ in $G$. Verbal ellipticity supplies the finite-width hypothesis in the finitely generated metabelian base case. For the matrix groups, the maximal nilpotent subgroup lemma supplies the definability step once $Z(G)\,UT(3,\mathbb{Z})$ is shown to be maximal among subgroups of nilpotency class $2$. The remaining steps are to construct the largest ring of scalars of the class-$2$ commutator map and identify it with $\mathbb{Z}$ in the required cases, carry out the induction on derived length, and verify maximality and the reduction to $UT(3,\mathbb{Z})$ in the matrix cases. Once the interpretation of $\mathbb{Z}$ is in hand, Proposition 2.5 of the source transfers undecidability from the Diophantine problem over $\mathbb{Z}$.
 
 ## Sources
 
