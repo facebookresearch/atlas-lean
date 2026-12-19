@@ -49,16 +49,19 @@ private theorem exists_net_direction {H : Type*} [NormedAddCommGroup H]
     _ = ⟪U i, x⟫ := by rw [hback]
 
 /-- **Two finite sphere nets certify a bounded operator’s norm through signed measurements.**
-Let `U` and `V` be finite nonempty families of unit vectors covering the output and input
-unit spheres, respectively, within norm distance `ε < 1`. The largest signed measurement
-`⟪U i, A (V j)⟫` is at most `‖A‖`; dividing it by `(1 - ε²/2)²` gives an upper bound on
-`‖A‖`, and hence so does dividing it by `(1 - ε)²`. The nets need not be symmetric or have
-the same size.
+Let `A : E →L[ℝ] F` be a bounded linear operator between real Hilbert spaces `E` and `F`, and
+let `0 ≤ ε < 1`. Let `U` and `V` be finite nonempty families of unit vectors in `F` and `E`
+such that every unit vector of `F`, respectively `E`, lies within norm distance `ε` of some
+`U i`, respectively `V j`. Let `B` be the largest real inner product `⟪U i, A (V j)⟫` over all
+pairs `(i, j)`. Then `B ≤ ‖A‖`, `‖A‖ ≤ B / (1 - ε²/2)²` and `‖A‖ ≤ B / (1 - ε)²`. The two
+families need not be symmetric or have the same size.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part V, Exercise V.29(b), p. 552, asks for the two-net comparison for a
-rectangular matrix. The deterministic Hilbert-space statement and sharper factor using the
-unit-sphere chord identity are proved here; no Gaussian expectation is estimated.
+of August 16, 2024, Part V, Exercise V.29(b), p. 552, asks for the bound with `(1 - ε)²` for a
+rectangular matrix and two `ε`-nets of the unit spheres, whose points need not lie on the
+spheres. This theorem is the case where the net points are unit vectors, in Hilbert spaces;
+the Hilbert-space setting and the sharper factor `(1 - ε²/2)²` from the unit-sphere chord
+identity are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem sphere_net_operator_norm {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
