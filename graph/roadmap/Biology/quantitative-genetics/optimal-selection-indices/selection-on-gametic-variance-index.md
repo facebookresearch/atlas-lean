@@ -26,7 +26,7 @@ Ranking candidates by $I_5$ instead of $\hat A$ therefore favours parents that p
 
 ## Depends on
 
-- [Hazel's selection index](hazel-selection-index.md)
+- [The upper bound is attained exactly on the positive ray of `w`](smith-hazel-index/pearson-ratio-eq-upper-iff.md)
 - [The Bulmer effect: selection reduces additive variance](../mendelian-segregation-and-the-infinitesimal-mode/bulmer-effect.md)
 
 ## Proof depends on
