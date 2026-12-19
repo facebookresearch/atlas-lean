@@ -7,3 +7,4 @@
 - [An orthonormal sequence does not converge strongly to $0$](not-tendsto-at-top-zero.md)
 - [Testing weak convergence against an orthonormal basis](weak-convergence-by-basis-coordinates.md)
 - [Coordinatewise convergence without weak convergence in $\ell^2$](coordinate-limits-without-weak-convergence.md)
+- [Moving reflections with a weak limit that is not a resolvent](weak-resolvent-limits-of-moving-reflections.md)
