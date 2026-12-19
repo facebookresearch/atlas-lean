@@ -30,7 +30,7 @@ adaptively, such as the states along a closed-loop trajectory.
 ## Depends on
 
 - [Affine CBF constraint with a Gaussian process error box](affine-cbf-gaussian-process-constraint.md)
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 - [Discrete-time control barrier function](discrete-time-control-barrier-function.md)
 - [The Gaussian-process posterior](../../supervised-learning/gaussian-process-regression/cond-distrib-test-given-targets.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)

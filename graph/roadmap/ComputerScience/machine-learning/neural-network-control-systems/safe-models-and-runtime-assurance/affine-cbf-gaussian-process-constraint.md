@@ -37,7 +37,7 @@ $i=1,\ldots,m$. The case $\eta=0$ is included here.
 
 ## Depends on
 
-- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
+- [Discrete-time dynamical system (input-driven state-update map)](../../../../Analysis/control-theory/safety-hybrid-and-human-in-the-loop-control/discrete-time-systems-and-safety/discrete-time-dynamical-system.md)
 - [Discrete-time control barrier function](discrete-time-control-barrier-function.md)
 - [The Gaussian-process posterior](../../supervised-learning/gaussian-process-regression/cond-distrib-test-given-targets.md)
 
