@@ -856,10 +856,12 @@ def crossesInt (a b c d : ℤ × ℤ) : Bool :=
     ((decide (0 < o3) && decide (o4 < 0)) || (decide (o3 < 0) && decide (0 < o4)))
 
 -- Raw coordinate equality on two encoded coordinate pairs `((p₁, q₁), (r₁, s₁))`.
--- Precondition: not a validity check. `firstFrame`, `afterFrame`, and `decodeNat` map missing or
--- malformed sub-frames to `[]` (value `0`), so e.g. `coordEqRaw [] [] = true` even though `[]`
--- does not decode as a point `((ℕ × ℕ) × (ℕ × ℕ))`. Callers must establish `bitDecode p = some a`
--- and `bitDecode q = some b` before using `coordEqRaw_eq`.
+-- Precondition: not a validity check. `firstFrame` and `afterFrame` do not validate frames: a
+-- missing sub-frame reads as `[]` (value `0`) and a truncated one as its partial payload (e.g.
+-- `firstFrame [true, true] = [true]`, so `coordEqRaw [true, true, true, true] [] = false`, while
+-- `coordEqRaw [] [] = true` even though neither `[]` nor `[true, true, true, true]` decodes as a
+-- point `((ℕ × ℕ) × (ℕ × ℕ))`). Callers must establish `bitDecode p = some a` and
+-- `bitDecode q = some b` before using `coordEqRaw_eq`.
 def coordEqRaw (p q : List Bool) : Bool :=
   let px := firstFrame p
   let py := afterFrame p
