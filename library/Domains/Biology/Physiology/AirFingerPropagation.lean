@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -16,7 +15,10 @@ public import Mathlib.LinearAlgebra.CrossProduct
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.MeasureTheory.Integral.Prod
 
-/-! # Steady air-finger propagation into a buckled elastic tube -/
+/-! # Steady air-finger propagation into a buckled elastic tube
+
+The declarations keep the names under which they were first stated as a wanted definition.
+-/
 
 @[expose] public section
 
@@ -25,10 +27,16 @@ namespace WantedExt.Biology.AirFingerPropagationWanted
 open Filter Topology MeasureTheory Set
 open scoped BigOperators Matrix
 
+-- Points of three-dimensional space.
 abbrev Space := Fin 3 → ℝ
+-- Shell coordinates `(ζ¹, ζ²)`, axial first.
 abbrev Coordinates := Fin 2 → ℝ
+-- A parametrised surface in space.
 abbrev Surface := Coordinates → Space
+-- A covariant tensor on the shell.
 abbrev Tensor := Matrix (Fin 2) (Fin 2) ℝ
+
+attribute [nolint docBlame] Space Coordinates Surface Tensor
 
 /-- The partial derivative $\partial_i F(x)$ of $F : \mathbb R^n \to V$ at $x$: the derivative of
 $F$ at $x$ applied to the $i$-th standard basis vector ($0$ where $F$ is not differentiable at $x$).
@@ -185,6 +193,9 @@ def Admissible (R h ν : ℝ) (v f w : Surface)
   IntegrableOn (elasticWork R h ν v δγ δκ) strip ∧
   IntegrableOn (tractionWork R h v f w) strip
 
+-- The positivity hypotheses and the bound on `ν` are kept from the wanted signature; the definition
+-- itself does not use them.
+set_option linter.unusedVariables false in
 /-- The complete steady Stokes--Kirchhoff--Love model for a semi-infinite inviscid air finger
 advancing into an infinitely long buckled elastic tube containing a Newtonian liquid.
 The construction specifies the model predicate by its governing equations.
@@ -215,7 +226,8 @@ Source: A. L. Hazel and M. Heil, "Three-dimensional airway reopening: the steady
 of a semi-infinite bubble into a buckled elastic tube", Journal of Fluid Mechanics 478
 (2003), 47--70, Section 2, equations (1a)--(8), and Section 2.3.2 (far-ahead area and flux),
 https://doi.org/10.1017/s0022112002003452. -/
-public def_wanted governingEquations
+@[nolint unusedArguments]
+public def governingEquations
     (R h E μ U σStar ν bubbleStar externalStar Ainf : ℝ)
     (hR : 0 < R) (hh : 0 < h) (hE : 0 < E) (hμ : 0 < μ)
     (hU : 0 < U) (hσ : 0 < σStar) (hν : |ν| < 1)
@@ -283,6 +295,7 @@ public def_wanted governingEquations
         ((crossSection Ω s \ Dinf) ∪ (Dinf \ crossSection Ω s))) atBot (𝓝 0) ∧
       Tendsto (fun s => volume.real (crossSection Ω s)) atBot (𝓝 (4 * Ainf)) ∧
       (∀ s : ℝ, IntegrableOn (fun q => u ![q 0, q 1, s] 2) (crossSection Ω s) ∧
-        (∫ q in crossSection Ω s, u ![q 0, q 1, s] 2) = 4 * Ainf)}
+        (∫ q in crossSection Ω s, u ![q 0, q 1, s] 2) = 4 * Ainf)} :=
+  ⟨_, Iff.rfl⟩
 
 end WantedExt.Biology.AirFingerPropagationWanted
