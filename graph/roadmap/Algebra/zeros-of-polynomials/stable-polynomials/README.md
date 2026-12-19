@@ -30,6 +30,8 @@
 
 - [Generating polynomial of complex masses on subsets](generating-polynomial-of-complex-subset-masses.md)
 - [Averaging a polynomial with a transposition](averaging-a-polynomial-with-a-transposition.md)
+- [The one-variable Hermite–Kakeya–Obreschkoff test](one-variable-real-pencil-test.md)
+- [Testing stability on lines of strictly positive direction](stability-on-positive-direction-lines.md)
 - [Real polynomial pencils and complex stability](real-pencils-and-complex-stability.md)
 - [A weighted swap preserves bivariate real stability](real-stability-under-a-weighted-swap.md)
 - [A weighted swap with a strictly stable input](strict-input-to-a-weighted-swap.md)

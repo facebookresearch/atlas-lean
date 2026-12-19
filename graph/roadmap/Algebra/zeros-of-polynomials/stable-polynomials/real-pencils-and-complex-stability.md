@@ -15,11 +15,13 @@ The first condition allows a zero combination even when the two scalars are not 
 
 ## Proof depends on
 
+- [The one-variable Hermite–Kakeya–Obreschkoff test](one-variable-real-pencil-test.md)
+- [Testing stability on lines of strictly positive direction](stability-on-positive-direction-lines.md)
 - [Hurwitz’s nonvanishing alternative in several variables](../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/hurwitz-limit-in-several-variables.md)
 
 ## Expansion
 
-Separate the one-variable Hermite–Kakeya–Obreschkoff theorem, testing on real affine lines of strictly positive direction, and the choice of a consistent order of the two polynomials. Include the proportional and zero cases and the limiting step for their real parts.
+Apply the one-variable pencil test on each line of strictly positive direction. Establish that a single choice of order works on all these lines. Include the proportional and zero cases and the limiting step for their real parts.
 
 ## Sources
 

@@ -23,7 +23,7 @@ The hypothesis uses the closed upper half-plane and the conclusion uses the open
 
 - [Real polynomial pencils and complex stability](real-pencils-and-complex-stability.md)
 - [A weighted swap preserves bivariate real stability](real-stability-under-a-weighted-swap.md)
-- A complex polynomial of positive degree in one variable has a complex root.
+- [Nonconstant complex polynomials have a root](../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md)
 
 ## Expansion
 
