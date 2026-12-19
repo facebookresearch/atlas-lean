@@ -189,10 +189,11 @@ public theorem of_exact {k : ℕ} (hk : k ≤ Fintype.card I) {p : (I → A) →
     funext f; apply propext; rw [funext_iff]; simp +contextual [r, v]
   rw [eqn, hp T hT, (uniform_wise k).2 T hT.le, hT]
 
-/-- **Adaptive observation law.** On every realizable path the tree reads at most $k$
-distinct inputs from its finite table; it may repeat a query arbitrarily or stop early. For
-any event of the complete log and leaf label, its mass is the same as for a truly uniform
-table. In particular the label alone has the same distribution, with no finite-label assumption.
+/-- **Adaptive observation law.** Let the table law be uniform through order $k$, and suppose
+that on every realizable path the tree reads at most $k$ distinct inputs from its finite table;
+it may repeat a query arbitrarily or stop early. Then every event of the complete log and leaf
+label has the same mass as under the truly uniform table. In particular the label alone has the
+same distribution, with no finite-label assumption.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31 and Proposition 3.33, p. 72, concern fixed distinct inputs. Here summing
@@ -288,9 +289,9 @@ private theorem read_spec (is : List I) (a : ZMod 2) (f : I → ZMod 2) :
   | nil => simp [readSum, run]
   | cons i is ih => simpa [readSum, run, add_assoc] using ih (a + f i)
 
-/-- **One extra query separates the laws.** For every $k$, a tree reading all $k+1$ bits
-has probability one of returning zero on the even-parity law and probability one half on the
-uniform table. Every run asks exactly those $k+1$ distinct inputs, each once.
+/-- **One extra query separates the laws.** For every $k$, there is a tree that reads each
+of the $k+1$ bits exactly once and returns zero with probability one under the even-parity law
+and with probability one half under the uniform table.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Proposition 3.33, p. 72, asserts fixed-input uniformity for polynomial tables. This
