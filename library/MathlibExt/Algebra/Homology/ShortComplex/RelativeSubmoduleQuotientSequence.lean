@@ -14,11 +14,9 @@ public import Mathlib.LinearAlgebra.Isomorphisms
 # The concrete relative quotient in a nested-submodule sequence
 
 For `P ≤ Q`, the concrete relative object `Q/(P.comap Q.subtype)` identifies
-with the actual kernel of `M/P → M/Q`. The identification is a composite of
-native quotient equivalence and the native first isomorphism theorem. Its
-inclusion reads an original `q ∈ Q` as the class of `q` in `M/P`.
-
-Source: derived here.
+with the kernel of `M/P → M/Q`. The identification is a composite of
+Quotient equivalence and the first isomorphism theorem. Its
+inclusion reads `q ∈ Q` as the class of `q` in `M/P`.
 -/
 
 @[expose] public noncomputable section
@@ -32,11 +30,9 @@ namespace Submodule
 variable {R : Type uR} [Ring R] {M : Type v} [AddCommGroup M] [Module R M]
   {P Q : Submodule R M}
 
-/-- **The concrete relative quotient identifies with the original factor kernel.**
-The first isomorphism theorem is applied to the original restriction of
-`M → M/P` to `Q`. Its kernel and range are computed, not assumed.
-
-Source: derived here.
+/-- **The relative quotient identifies with the factor kernel.**
+The isomorphism from `Q/(P.comap Q.subtype)` to the kernel of `M/P → M/Q`
+is induced by q ↦ [q] in M/P.
 -/
 def relativeQuotientKernelEquiv (h : P ≤ Q) :
     (Q ⧸ P.comap Q.subtype) ≃ₗ[R] factorKernel h := by
@@ -50,11 +46,8 @@ def relativeQuotientKernelEquiv (h : P ≤ Q) :
   exact (Submodule.quotEquivOfEq _ _ hk) ≪≫ₗ f.quotKerEquivRange ≪≫ₗ
     LinearEquiv.ofEq _ _ hr
 
-/-- **The earned relative-kernel equivalence retains the original representative.**
-The native first isomorphism theorem and equality equivalences do not change
-the ambient quotient value.
-
-Source: derived here.
+/-- **The relative-kernel isomorphism preserves representatives.**
+The class of q maps to its class in M/P.
 -/
 @[simp]
 theorem relativeQuotientKernelEquiv_mk (h : P ≤ Q) (q : Q) :
@@ -62,29 +55,22 @@ theorem relativeQuotientKernelEquiv_mk (h : P ≤ Q) (q : Q) :
       P.mkQ (q : M) :=
   rfl
 
-/-- **The actual relative quotient includes into the original middle quotient.**
-This is the native kernel inclusion composed with the earned equivalence.
-It introduces no new general lift or quotient-map construction.
-
-Source: derived here.
+/-- **The relative quotient maps into the middle quotient.**
+This inclusion sends the class of q to its class in M/P.
 -/
 def relativeQuotientInclusion (h : P ≤ Q) : (Q ⧸ P.comap Q.subtype) →ₗ[R] M ⧸ P :=
   (factorKernel h).subtype.comp (relativeQuotientKernelEquiv h).toLinearMap
 
-/-- **The relative inclusion reads `q` as its original class modulo `P`.**
+/-- **The relative inclusion reads `q` as its class modulo `P`.**
 This fixes the concrete first map used in the short exact sequence.
-
-Source: derived here.
 -/
 @[simp]
 theorem relativeQuotientInclusion_mk (h : P ≤ Q) (q : Q) :
     relativeQuotientInclusion h ((P.comap Q.subtype).mkQ q) = P.mkQ (q : M) :=
   rfl
 
-/-- **The relative inclusion is injective under the original kernel reader.**
-The proof uses injectivity of the earned equivalence and of subtype inclusion.
-
-Source: derived here.
+/-- **The relative inclusion is injective.**
+Its kernel is zero.
 -/
 theorem relativeQuotientInclusion_injective (h : P ≤ Q) :
     Function.Injective (relativeQuotientInclusion h) := by
@@ -93,11 +79,8 @@ theorem relativeQuotientInclusion_injective (h : P ≤ Q) :
   apply Subtype.ext
   exact hxy
 
-/-- **Every original zero of the final quotient factor comes from the relative quotient.**
-The inverse of the earned equivalence lifts the literal kernel element.
-No predicted primitive or lift is supplied as a hypothesis.
-
-Source: derived here.
+/-- **Every class killed by the quotient factor comes from the relative quotient.**
+The relative-kernel isomorphism supplies its preimage.
 -/
 theorem relativeQuotientInclusion_exists (h : P ≤ Q) (x : M ⧸ P)
     (hx : Submodule.factor h x = 0) :
@@ -120,9 +103,7 @@ variable {R : Type uR} [Ring R] {M : Type v} [AddCommGroup M] [Module R M]
 
 /-- **Nested submodules give the concrete relative quotient short complex.**
 The middle and last objects are `M/P` and `M/Q`; its first object is the
-actual relative quotient of `Q` by the restricted smaller submodule.
-
-Source: derived here.
+relative quotient of `Q` by the restricted smaller submodule.
 -/
 def relativeSubmoduleRow (h : P ≤ Q) : ShortComplex (ModuleCat.{v} R) :=
   ShortComplex.moduleCatMk (Submodule.relativeQuotientInclusion h)
@@ -131,11 +112,8 @@ def relativeSubmoduleRow (h : P ≤ Q) : ShortComplex (ModuleCat.{v} R) :=
       intro q
       exact (Submodule.relativeQuotientKernelEquiv h q).property)
 
-/-- **The concrete relative quotient row is short exact from `P ≤ Q` alone.**
-Its first injectivity and exact middle lift are earned from the native first
-isomorphism theorem; its final surjectivity is native factor surjectivity.
-
-Source: derived here.
+/-- **Nested submodules give a short exact relative quotient row.**
+For P ≤ Q the row is `Q/(P.comap Q.subtype) → M/P → M/Q`.
 -/
 theorem relativeSubmoduleRow_shortExact (h : P ≤ Q) :
     (relativeSubmoduleRow h).ShortExact where
@@ -145,11 +123,9 @@ theorem relativeSubmoduleRow_shortExact (h : P ≤ Q) :
     (Submodule.relativeQuotientInclusion_injective h)
   epi_g := (ModuleCat.epi_iff_surjective _).mpr (Submodule.factor_surjective h)
 
-/-- **The concrete relative row is isomorphic to the actual native kernel row.**
-Only the first endpoint changes, by the earned equivalence. The middle and
-last maps are identities on the original quotients.
-
-Source: derived here.
+/-- **The relative row is isomorphic to the factor-kernel row.**
+The first component is the relative-kernel isomorphism; the other two
+components are identities on the quotient modules.
 -/
 def relativeSubmoduleRowIso (h : P ≤ Q) :
     relativeSubmoduleRow h ≅ submoduleFactorRow h where

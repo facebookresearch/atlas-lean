@@ -12,15 +12,13 @@ public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public import Mathlib.RingTheory.Flat.TorsionFree
 
 /-!
-# A genuine nonflat coefficient from the original filtration quotient
+# A nonflat coefficient from the filtration quotient
 
-The coefficient module is the actual final quotient `ℤ/Q`. Its original
-nonzero class of one is killed by two, proving intrinsic nonflatness. Tensoring
-the original injective middle scalar-two coefficient with this module kills a
-nonzero original pure tensor. The witness is read through the native bottom
-quotient equivalence and tensor unitor; no expected tensor or kernel model is used.
-
-Source: derived here.
+The coefficient module is the final quotient `ℤ/Q`. Its nonzero class of one is killed by two,
+proving intrinsic nonflatness. Tensoring
+the injective middle scalar-two coefficient with this module kills a
+nonzero pure tensor. The witness is read through the bottom
+Quotient equivalence and tensor unitor.
 -/
 
 @[expose] public noncomputable section
@@ -34,18 +32,14 @@ namespace MathlibExtTest.SubmoduleFactorNonflatCoefficient
 
 open MathlibExtTest.SubmoduleFactorIntegralBoundary
 
-/-- **The actual coefficient module is the original final filtration quotient.**
-It has its native integral module action and no chosen quotient model.
-
-Source: derived here.
+/-- **The coefficient module is the final filtration quotient.**
+It has its integral module action and no chosen quotient model.
 -/
 abbrev N := ℤ ⧸ Q
 
-/-- **The actual coefficient module is intrinsically nonflat over the integers.**
-Its original nonzero class of one is killed by the regular scalar two.
-Native flat-module regular-scalar injectivity gives the contradiction.
-
-Source: derived here.
+/-- **The coefficient module is intrinsically nonflat over the integers.**
+Its nonzero class of one is killed by the regular scalar two.
+flat-module regular-scalar injectivity gives the contradiction.
 -/
 theorem final_quotient_nonflat : ¬ Module.Flat ℤ N := by
   intro hf
@@ -57,26 +51,19 @@ theorem final_quotient_nonflat : ¬ Module.Flat ℤ N := by
   change Function.Injective (fun x : N => (2 : ℤ) • x) at hi
   exact oneFinal_nonzero (hi (oneFinal_two_zero.trans (smul_zero (2 : ℤ)).symm))
 
-/-- **The original tensor witness uses the final and middle classes of one.**
-It lies in the actual tensor module of the filtration quotients.
-
-Source: derived here.
+/-- **The tensor witness uses the final and middle classes of one.**
+It lies in the tensor module of the filtration quotients.
 -/
 def w : N ⊗[ℤ] (ℤ ⧸ P) := oneFinal ⊗ₜ[ℤ] oneMiddle
 
-/-- **The middle quotient has its existing native bottom-quotient reader.**
-The reader is the native equivalence specialized to the actual zero submodule.
-
-Source: derived here.
+/-- **The middle quotient is isomorphic to the integer module.**
+Its denominator is the zero submodule.
 -/
 abbrev middleReader : (ℤ ⧸ P) →ₗ[ℤ] ℤ :=
   (P.quotEquivOfEqBot rfl).toLinearMap
 
-/-- **The native tensor reader sends the original witness to its nonzero final class.**
-The reader first maps the original middle quotient to the integer module,
-then uses the native tensor right unitor. The input stays in its original carrier.
-
-Source: derived here.
+/-- **The tensor-unit map sends the witness to its nonzero quotient class.**
+It uses the quotient-by-zero isomorphism followed by the tensor right unitor.
 -/
 theorem w_reader :
     (TensorProduct.rid ℤ N)
@@ -85,11 +72,8 @@ theorem w_reader :
   change (TensorProduct.rid ℤ N) (oneFinal ⊗ₜ[ℤ] (1 : ℤ)) = oneFinal
   rw [TensorProduct.rid_tmul, one_smul]
 
-/-- **The actual pure tensor witness is nonzero in the original tensor module.**
-Applying the native reader to a hypothetical zero would kill the original
-nonzero final quotient class of one.
-
-Source: derived here.
+/-- **The pure tensor witness is nonzero in the tensor module.**
+Its image under the tensor-unit map is the nonzero quotient class of one.
 -/
 theorem w_nonzero : w ≠ 0 := by
   intro hw
@@ -98,11 +82,9 @@ theorem w_nonzero : w ≠ 0 := by
   rw [w_reader, map_zero, map_zero] at hr
   exact oneFinal_nonzero hr
 
-/-- **Tensoring the original middle scalar-two coefficient kills the same nonzero witness.**
-Native tensor balance moves the scalar to the actual final coefficient class,
-where two annihilates it. No flatness or mapped-injectivity conclusion is assumed.
-
-Source: derived here.
+/-- **Tensoring the middle scalar-two coefficient kills the same nonzero witness.**
+Tensor balance moves the scalar to the final coefficient class,
+where two annihilates it.
 -/
 theorem tensor_middle_two_w_zero :
     TensorProduct.map (LinearMap.id : N →ₗ[ℤ] N) (coefficient 2).τ₂.hom w = 0 := by
@@ -111,11 +93,9 @@ theorem tensor_middle_two_w_zero :
   rw [coefficient_middle_apply, TensorProduct.tmul_smul, oneFinal_two_zero,
     TensorProduct.zero_tmul]
 
-/-- **The actual tensor coefficient destroys this original middle-map injectivity.**
-The original middle coefficient is injective, but its tensor map identifies
-the original nonzero witness with zero.
-
-Source: derived here.
+/-- **The tensor coefficient destroys this middle-map injectivity.**
+The middle coefficient is injective, but its tensor map identifies
+the nonzero witness with zero.
 -/
 theorem tensor_middle_two_not_injective :
     ¬ Function.Injective (TensorProduct.map (LinearMap.id : N →ₗ[ℤ] N)
@@ -123,11 +103,9 @@ theorem tensor_middle_two_not_injective :
   intro hi
   exact w_nonzero (hi (by rw [tensor_middle_two_w_zero, map_zero]))
 
-/-- **The original injectivity, genuine coefficient nonflatness and actual failure coexist.**
-Every assertion uses the same original filtration module, quotient coefficient
+/-- **The injectivity, coefficient nonflatness and failure coexist.**
+Every assertion uses the same filtration module, quotient coefficient
 and scalar-two middle map. Nonflatness alone is not used to infer the failure.
-
-Source: derived here.
 -/
 theorem original_injective_and_actual_nonflat_failure :
     Function.Injective (coefficient 2).τ₂ ∧ ¬ Module.Flat ℤ N ∧

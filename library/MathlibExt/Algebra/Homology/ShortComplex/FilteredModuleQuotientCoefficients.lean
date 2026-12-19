@@ -10,15 +10,12 @@ module
 public import MathlibExt.Algebra.Homology.ShortComplex.FilteredModuleQuotientDiagrams
 
 /-!
-# Coefficients in actual nested-submodule quotient diagrams
+# Coefficients in nested-submodule quotient diagrams
 
 An arbitrary natural transformation of module-valued diagrams preserving
-both submodule families induces a natural transformation of their native
-kernel short exact rows. The induced transformation respects coefficient
-identities and composition. No coefficient isomorphism or expected quotient
-square is required.
-
-Source: derived here.
+both submodule families induces a natural transformation of their kernel short exact rows. The
+induced transformation respects coefficient
+identities and composition.
 -/
 
 @[expose] public noncomputable section
@@ -41,11 +38,9 @@ variable {R : Type uR} [Ring R] {C : Type uC} [Category.{vC} C]
   (hP'' : ∀ {X Y : C} (f : X ⟶ Y), P'' X ≤ (P'' Y).comap (D.map f).hom)
   (hQ'' : ∀ {X Y : C} (f : X ⟶ Y), Q'' X ≤ (Q'' Y).comap (D.map f).hom)
 
-/-- **A filtration-preserving natural transformation induces actual factor-row coefficients.**
-The only extra conditions are containments for its original module maps.
-Naturality is derived from the original natural transformation square.
-
-Source: derived here.
+/-- **A filtration-preserving natural transformation induces factor-row coefficients.**
+The only extra conditions are containments for its module maps.
+Naturality is derived from the natural transformation square.
 -/
 def submoduleFactorCoefficientNatTrans (α : A ⟶ B)
     (αP : ∀ X, P X ≤ (P' X).comap (α.app X).hom)
@@ -61,11 +56,9 @@ def submoduleFactorCoefficientNatTrans (α : A ⟶ B)
       (A.map f).hom (B.map f).hom (α.app X).hom (α.app Y).hom
       (hP f) (hQ f) (hP' f) (hQ' f) (αP X) (αQ X) (αP Y) (αQ Y) he
 
-/-- **The middle coefficient component sends `[m]` to the original `[α(m)]`.**
+/-- **The middle coefficient component sends `[m]` to `[α(m)].**
 The equation applies even when the coefficient natural transformation is
 neither a mono, an epi nor an isomorphism.
-
-Source: derived here.
 -/
 theorem submoduleFactorCoefficientNatTrans_middle (α : A ⟶ B)
     (αP : ∀ X, P X ≤ (P' X).comap (α.app X).hom)
@@ -74,10 +67,8 @@ theorem submoduleFactorCoefficientNatTrans_middle (α : A ⟶ B)
       α αP αQ).app X).τ₂ ((P X).mkQ m) = (P' X).mkQ (α.app X m) :=
   rfl
 
-/-- **The final coefficient component is the same original map modulo `Q`.**
-Both quotient endpoints remain tied to the original coefficient.
-
-Source: derived here.
+/-- **The final coefficient component is the same map modulo `Q`.**
+Both quotient endpoints remain tied to the coefficient.
 -/
 theorem submoduleFactorCoefficientNatTrans_final (α : A ⟶ B)
     (αP : ∀ X, P X ≤ (P' X).comap (α.app X).hom)
@@ -86,11 +77,9 @@ theorem submoduleFactorCoefficientNatTrans_final (α : A ⟶ B)
       α αP αQ).app X).τ₃ ((Q X).mkQ m) = (Q' X).mkQ (α.app X m) :=
   rfl
 
-/-- **The actual row coefficient transformation respects the original identity.**
-Function extensionality supplies the component argument required by native
-`NatTrans.ext`; the row identity law proves the component equality.
-
-Source: derived here.
+/-- **The row coefficient transformation respects the identity.**
+Function extensionality supplies the component argument required by `NatTrans.ext`; the row
+identity law proves the component equality.
 -/
 theorem submoduleFactorCoefficientNatTrans_id :
     submoduleFactorCoefficientNatTrans A A P Q h hP hQ P Q h hP hQ
@@ -100,11 +89,9 @@ theorem submoduleFactorCoefficientNatTrans_id :
   funext X
   exact submoduleFactorRowMap_id (h X)
 
-/-- **The actual row coefficient transformation respects vertical composition.**
-The source containments compose on original elements. Its three quotient
-and kernel components obey the proved row composition law.
-
-Source: derived here.
+/-- **The row coefficient transformation respects vertical composition.**
+The source containments compose on elements. Its three quotient
+and kernel components obey the row composition law.
 -/
 theorem submoduleFactorCoefficientNatTrans_comp (α : A ⟶ B) (β : B ⟶ D)
     (αP : ∀ X, P X ≤ (P' X).comap (α.app X).hom)
@@ -121,11 +108,9 @@ theorem submoduleFactorCoefficientNatTrans_comp (α : A ⟶ B) (β : B ⟶ D)
   exact submoduleFactorRowMap_comp (h X) (h' X) (h'' X)
     (α.app X).hom (β.app X).hom (αP X) (αQ X) (βP X) (βQ X)
 
-/-- **The earned relative/kernel diagram isomorphism commutes with original coefficients.**
+/-- **The relative/kernel diagram isomorphism commutes with coefficients.**
 The statement is a component square between concrete relative row maps and
-the native kernel-row coefficient maps, with no chosen-section naturality.
-
-Source: derived here.
+the kernel-row coefficient maps.
 -/
 theorem relativeSubmoduleRowFunctorIso_coefficient (α : A ⟶ B)
     (αP : ∀ X, P X ≤ (P' X).comap (α.app X).hom)
