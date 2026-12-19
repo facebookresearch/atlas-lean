@@ -9,7 +9,7 @@ The page assumes that $\otimes$ is continuous.
 
 ## Remarks
 
-The source states: "Lemma 1. For every t-norm $\otimes$ and $x, y \in [0, 1]$ the following hold: – $x \Rightarrow y = 1$ iff $x \le y$, – $1 \Rightarrow y = y$, $0 \Rightarrow y = 1$, and …" (p. 5), and defines the residuum for continuous t-norms only: "If $\otimes$ is a continuous t-norm, then there exists a unique binary operator $\Rightarrow$, called the *residuum*, that satisfies $z \le x \Rightarrow y$ iff $x \otimes z \le y$ for every $x, y, z \in [0, 1]$." (p. 5). It introduces the lemma with "The following are simple consequences of the definition of t-norms and their residua (see [15], Lemma 2.1.6)." (p. 5). The page adds the hypothesis that $\otimes$ is continuous.
+Lemma 1 of the source (p. 5) lists, for any t-norm $\otimes$ and $x, y \in [0, 1]$, among other facts: $x \Rightarrow y = 1$ exactly when $x \le y$; $1 \Rightarrow y = y$; and $0 \Rightarrow y = 1$. The residuum itself is introduced on the same page only for continuous t-norms: for such $\otimes$ there is exactly one binary operation $\Rightarrow$, the *residuum*, with $z \le x \Rightarrow y$ if and only if $x \otimes z \le y$, for all $x, y, z \in [0, 1]$. The source presents the lemma as easy consequences of the definitions of t-norms and residua, referring to [15], Lemma 2.1.6 (p. 5). The page adds the hypothesis that $\otimes$ is continuous.
 
 ## Depends on
 
