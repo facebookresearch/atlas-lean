@@ -26,17 +26,13 @@ Use parallel circumscription ($\prec=\varnothing$), with no fixed names, varying
 
 ## Proof depends on
 
-None.
+- [The quadrant tiling problem](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
 
 ## Proof sketch
 
 A tiling gives the two successor relations on the quadrant and the tile predicates $A_t$. In that model the two successor paths commute, $N$ is full and $D$ is empty. The totality and tile axioms prevent the successor relations and tile predicates from shrinking, and commutation prevents $N$ from shrinking.
 
 Conversely, start at $a^{\mathcal I}\notin D^{\mathcal I}$. The last three inclusions keep the component reached by travelling along $x,y$ in either direction inside $N^{\mathcal I}$. If the two orders of a grid step end at distinct points, the proof separates the endpoints using the varying $B$, makes $D$ full, and deletes the common starting point from $N$. This contradicts minimality. The proof constructs a grid map by induction on $i+j$ and reads off the $A_t$ label at each point.
-
-## Expansion
-
-Isolate the local commutation argument for the component containing the chosen individual, and the grid-map construction from total successors with commuting squares, as proof prerequisites.
 
 ## Sources
 
