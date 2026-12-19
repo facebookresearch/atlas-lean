@@ -1,20 +1,10 @@
 # Goldman domain
 
-Let $D$ be a commutative integral domain with identity and let $K$ be its field of fractions, with $D$ identified with its image in $K$. The ring $D$ is a **Goldman domain** (or **G-domain**) when $K$ is finitely generated as a $D$-algebra: there are $t_1,\ldots,t_m\in K$ such that $K=D[t_1,\ldots,t_m]$. The finite generation in this definition is as an algebra, not as a module.
+Let $D$ be a commutative integral domain with identity and let $K$ be its field of fractions, with $D$ identified with its image in $K$. The ring $D$ is a **Goldman domain** (or **G-domain**) when $K$ is finitely generated as a $D$-algebra: there are $t_1,\ldots,t_m\in K$ such that $K=D[t_1,\ldots,t_m]$.
 
-## Depends on
+## Remarks
 
-- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
-
-## Proof depends on
-
-None; this is a definition.
+The source's claims beyond the statement above. The sources show that one generator suffices and that the condition holds exactly when the [pseudo-radical](pseudo-radical.md) of $D$ is nonzero; [a single denominator generates the fraction field of a Goldman domain](one-denominator.md) states these equivalences (Spirito, 2022, §4, p. 806; Gilmer, 1966, Lemma 3, p. 278).
 
 ## Sources
 
