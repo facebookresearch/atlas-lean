@@ -38,9 +38,11 @@ to `F2|p_ij=1;t_i;r_i|∑ C_i`. For an `n`-vertex, `m`-edge loopless graph:
 
 * Every block of jobs has size `3` or `1` and its own release date `R`, separated from every other
   block's release date by at least `8`. Setting `K` to the exact lower bound
-  `∑_{3-blocks} (r + t + 3) + ∑_{1-blocks} (r + t + 2)` forces every 3-block to occupy
-  `{R, R + 1, R + 2}` on `M₁`, every 1-block to occupy `{R}` on `M₁`, and every job to incur zero
-  extra waiting before `M₂` (`σ 1 j = σ 0 j + 1 + t_j`).
+  `K = ∑_j (r_j + t_j + 2) + 3 * (# three-job blocks)` (equivalently
+  `∑_{j ∈ 3-blocks} (r_j + t_j + 3) + ∑_{j ∈ 1-blocks} (r_j + t_j + 2)`, indexed by jobs `j` with
+  release date `r_j` and delay `t_j`) forces every 3-block to occupy `{R, R + 1, R + 2}` on `M₁`,
+  every 1-block to occupy `{R}` on `M₁`, and every job to incur zero extra waiting before `M₂`
+  (`σ 1 j = σ 0 j + 1 + t_j`).
 * Each vertex `u` has a 3-block `VC(u)` choosing at least one color `r ∈ {0, 1, 2}` for `u`.
 * Each `(u, r, k)` (`k = 0, ..., m`) has a pair of 3-block splitters `(SP₁, SP₂)` constrained by
   three 1-block blockers each so that `SP₁` has a single Boolean state `x_{u,r}` and `SP₂` has the
@@ -56,10 +58,16 @@ scans (`Cslib.Complexity.PolynomialEncoding.StreamScan` and `FrameLoop`), using 
 machine for polynomial fuel and the library's `Partition.reduceToSubsetSum` to sum `K` (following
 the `sumBits` pattern in `CSLibExt.Computability.Complexity.Karp.VetoManipulationMembershipMap`).
 
-The page credits Brucker, Cheng, Knust and Shakhlevich (2004) (not read; unverified) and Brucker
-and Knust, scheduling classification, class `f_tra` (not read; unverified) for this hardness
-result. The construction here is derived independently for the canonical binary encoding and was
-not compared with theirs.
+Under the canonical binary encoding (`MetaMathlibExt.BitstringEncoding`), this establishes ordinary
+NP-hardness; it does not prove strong NP-hardness (release dates and delays grow exponentially in
+the graph size while their binary representations stay polynomial) and does not fill the remaining
+NP-membership target `unitFlowShopTransportationDelaysReleaseTimes_mem_NP` in
+`WantedExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesWanted`.
+
+The problem's definition and wanted pages cite Brucker, Cheng, Knust and Shakhlevich (2004)
+(not read; unverified) and Brucker and Knust, scheduling classification, class `f_tra`
+(not read; unverified). The binary-encoding reduction here is derived independently and was not
+compared with theirs.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimes
@@ -2909,5 +2917,233 @@ public theorem satDec_polyManyOneRed_unitFlowShopTransportationDelaysReleaseTime
       Cslib.Complexity.Karp.noCol]
     apply reduceFromCol_correct
     decide
+
+/-! ### Direct tests of the concrete reduction -/
+
+-- The threshold `targetK` equals `∑_j (r_j + t_j + 2) + 3 * (# three-job blocks)`.
+private theorem targetK_eq_job_sum (bs3 : List Block3) (bs1 : List Block1) :
+    targetK bs3 bs1 =
+      ((allJobs bs3 bs1).map fun p => p.1 + p.2 + 2).sum + 3 * bs3.length := by
+  unfold targetK allJobs
+  rw [List.map_append, List.sum_append]
+  suffices h :
+      ((bs3.flatMap Block3.jobs).map fun p => p.1 + p.2 + 3).sum =
+        ((bs3.flatMap Block3.jobs).map fun p => p.1 + p.2 + 2).sum + 3 * bs3.length by
+    omega
+  induction bs3 with
+  | nil => simp
+  | cons b bs ih =>
+    simp only [List.flatMap_cons, List.map_append, List.sum_append, Block3.jobs,
+      List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, List.length_cons]
+    omega
+
+private theorem length_graphBlocks3 (n : ℕ) (es : List (ℕ × ℕ)) :
+    (graphBlocks3 n es).length = n * (7 + 6 * es.length) := by
+  have hinner : ∀ u, ((List.range (es.length + 1)).flatMap fun k =>
+      stepBlocks3 n es u k).length = 7 + 6 * es.length := by
+    intro u
+    rw [List.range_succ_eq_map, List.flatMap_cons, List.length_append, List.flatMap_map,
+      List.length_flatMap]
+    have h0 : (stepBlocks3 n es u 0).length = 7 := by
+      unfold stepBlocks3 stepBlocks3Raw; rfl
+    have hsucc : ∀ k, (stepBlocks3 n es u (k + 1)).length = 6 := fun k => by
+      unfold stepBlocks3 stepBlocks3Raw; rfl
+    simp only [h0, hsucc, List.map_const', List.sum_replicate,
+      List.length_range, smul_eq_mul, Nat.mul_comm]
+  rw [graphBlocks3, List.length_flatMap]
+  simp only [hinner, List.map_const', List.sum_replicate, List.length_range, smul_eq_mul]
+
+private theorem length_graphBlocks1 (n : ℕ) (es : List (ℕ × ℕ)) :
+    (graphBlocks1 n es).length = 18 * n * (es.length + 1) := by
+  have hstep : ∀ u k, (stepBlocks1 n es u k).length = 18 := fun u k => by
+    unfold stepBlocks1 stepBlocks1Raw spBlockersR; rfl
+  rw [graphBlocks1, List.length_flatMap]
+  have hinner : ∀ u, ((List.range (es.length + 1)).flatMap fun k =>
+      stepBlocks1 n es u k).length = 18 * (es.length + 1) := by
+    intro u
+    rw [List.length_flatMap]
+    simp only [hstep, List.map_const', List.sum_replicate, List.length_range, smul_eq_mul]
+    omega
+  simp only [hinner, List.map_const', List.sum_replicate, List.length_range, smul_eq_mul]
+  ring
+
+private theorem take_three_graphInst {n : ℕ} (hn : 0 < n) (es : List (ℕ × ℕ)) :
+    (graphInst n es).1.take 3 =
+      (vcBlock (oneHot n 0) (oneHot (es.length + 1) 0) (oneHot (es.length + 1) 0)).jobs := by
+  obtain ⟨n', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  simp only [graphInst, allJobs, graphBlocks3, List.range_succ_eq_map, List.flatMap_cons,
+    List.append_assoc, stepBlocks3, stepBlocks3Raw, decide_true, ↓reduceIte, List.cons_append,
+    Block3.jobs]
+  rfl
+
+-- Edge case: the empty graph `(0, [])` emits the empty job list and bound `0`, and `stepState`
+-- reaches its fixed point immediately on `initState (encodeE 0 [])`.
+example :
+    graphInst 0 [] = ([], 0) ∧
+      stepState (initState (Cslib.Complexity.Karp.encodeE 0 [])) =
+        initState (Cslib.Complexity.Karp.encodeE 0 []) ∧
+      reduceFromCol (Cslib.Complexity.Karp.encodeE 0 []) =
+        bitEncode (([], 0) : UnitFlowShopTransportationDelaysReleaseTimesInstance) ∧
+      bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)
+        (reduceFromCol (Cslib.Complexity.Karp.encodeE 0 [])) = some ([], 0) ∧
+      unitFlowShopTransportationDelaysReleaseTimesDec
+        (reduceFromCol (Cslib.Complexity.Karp.encodeE 0 [])) = true := by
+  have hstep : stepState (initState (Cslib.Complexity.Karp.encodeE 0 [])) =
+      initState (Cslib.Complexity.Karp.encodeE 0 []) := by
+    rw [initState_encodeE]
+    exact stepState_done [] []
+  refine ⟨rfl, hstep, by rw [reduceFromCol_encodeE]; rfl,
+    by rw [reduceFromCol_encodeE, bitDecode_bitEncode]; rfl, ?_⟩
+  rw [← reduceFromCol_correct 0 [] (by decide)]
+  classical
+  rw [Cslib.Complexity.Karp.col3Dec_encodeE_eq_true]
+  exact ⟨by decide, fun _ => 0, by decide⟩
+
+-- Small edgeless graph `(1, [])`: 7 three-job blocks, 18 one-job blocks, 39 jobs, exact bound
+-- `9424728`, concrete head and tail job pairs, and exact job-indexed threshold identity.
+example :
+    bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)
+        (reduceFromCol (Cslib.Complexity.Karp.encodeE 1 [])) = some (graphInst 1 []) ∧
+      (graphBlocks3 1 []).length = 7 ∧
+      (graphBlocks1 1 []).length = 18 ∧
+      (graphInst 1 []).1.length = 39 ∧
+      (graphInst 1 []).1.take 3 = [(1048, 230369), (1048, 238561), (1048, 246753)] ∧
+      (graphInst 1 []).1.drop 36 = [(1752, 247075), (1784, 248064), (1816, 251105)] ∧
+      (graphInst 1 []).2 = 9424728 ∧
+      (graphInst 1 []).2 =
+        ((graphInst 1 []).1.map fun p => p.1 + p.2 + 2).sum + 3 * 7 := by
+  have hb3 : (graphBlocks3 1 []).length = 7 := by rw [length_graphBlocks3]; decide
+  have hb1 : (graphBlocks1 1 []).length = 18 := by rw [length_graphBlocks1]; decide
+  have htake : (graphInst 1 []).1.take 3 =
+      [(1048, 230369), (1048, 238561), (1048, 246753)] := by
+    rw [take_three_graphInst (by decide)]
+    decide
+  refine ⟨by rw [reduceFromCol_encodeE, bitDecode_bitEncode], hb3, hb1,
+    by rw [graphInst, length_allJobs, hb3, hb1], htake, by decide, by decide,
+    by rw [graphInst, targetK_eq_job_sum, hb3]⟩
+
+-- Small graph with an edge `K_2 = (2, [(0, 1)])`: exercises both `isLeft` and `isRight` edge
+-- gadgets, emitting 26 three-job blocks, 72 one-job blocks, 150 jobs, concrete head and colliding
+-- edge-gadget jobs `(4264, 2637650)` and `(4656, 2637256)` (whose `M₂` slots coincide at
+-- `2641915`), and the exact job-indexed bound `∑_j (r_j + t_j + 2) + 3 * 26`.
+example :
+    bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)
+        (reduceFromCol (Cslib.Complexity.Karp.encodeE 2 [(0, 1)])) =
+        some (graphInst 2 [(0, 1)]) ∧
+      (graphBlocks3 2 [(0, 1)]).length = 26 ∧
+      (graphBlocks1 2 [(0, 1)]).length = 72 ∧
+      (graphInst 2 [(0, 1)]).1.length = 150 ∧
+      (graphInst 2 [(0, 1)]).1.take 3 = [(4136, 2756561), (4136, 2789329), (4136, 2822097)] ∧
+      (sp1Block (oneHot 2 0) (oneHot 2 0) (oneHot 2 0) (oneHot 2 0) (List.replicate 2 false)
+        true true 0).t2.val (mkBlockId (oneHot 2 0) (oneHot 2 0) 1) = (4264, 2637650) ∧
+      (sp2Block (oneHot 2 1) (oneHot 2 0) (List.replicate 2 false) true 0).t2.val
+        (mkBlockId (oneHot 2 1) (oneHot 2 0) 4) = (4656, 2637256) ∧
+      (graphInst 2 [(0, 1)]).2 =
+        ((graphInst 2 [(0, 1)]).1.map fun p => p.1 + p.2 + 2).sum + 3 * 26 ∧
+      unitFlowShopTransportationDelaysReleaseTimesDec
+        (reduceFromCol (Cslib.Complexity.Karp.encodeE 2 [(0, 1)])) = true := by
+  have hb3 : (graphBlocks3 2 [(0, 1)]).length = 26 := by rw [length_graphBlocks3]; decide
+  have hb1 : (graphBlocks1 2 [(0, 1)]).length = 72 := by rw [length_graphBlocks1]; decide
+  have htake : (graphInst 2 [(0, 1)]).1.take 3 =
+      [(4136, 2756561), (4136, 2789329), (4136, 2822097)] := by
+    rw [take_three_graphInst (by decide)]
+    decide
+  refine ⟨by rw [reduceFromCol_encodeE, bitDecode_bitEncode], hb3, hb1,
+    by rw [graphInst, length_allJobs, hb3, hb1], htake, by decide, by decide,
+    by rw [graphInst, targetK_eq_job_sum, hb3], ?_⟩
+  rw [← reduceFromCol_correct 2 [(0, 1)] (by decide)]
+  classical
+  rw [Cslib.Complexity.Karp.col3Dec_encodeE_eq_true]
+  refine ⟨by decide, fun v => if v.val = 0 then 0 else 1, ?_⟩
+  intro u v huv
+  fin_cases u <;> fin_cases v <;> simp_all [Cslib.Complexity.Karp.edgeGraph]
+
+-- Malformed-SAT fallback: undecodable inputs `[]` and `[true]` route through `noCol` (`K_4`),
+-- emitting 172 three-job blocks, 504 one-job blocks, 1020 jobs, concrete head jobs, and the exact
+-- job-indexed threshold `∑_j (r_j + t_j + 2) + 3 * 172`, which is rejected by the target problem.
+example :
+    let k4Edges : List (ℕ × ℕ) := [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+    Cslib.CookLevin.decodeCNF [] = none ∧
+      Cslib.CookLevin.decodeCNF [true] = none ∧
+      bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)
+        (reduceFromCol (Cslib.Complexity.Karp.reduceCol [])) =
+        some (graphInst 4 k4Edges) ∧
+      bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)
+        (reduceFromCol (Cslib.Complexity.Karp.reduceCol [true])) =
+        some (graphInst 4 k4Edges) ∧
+      (graphBlocks3 4 k4Edges).length = 172 ∧
+      (graphBlocks1 4 k4Edges).length = 504 ∧
+      (graphInst 4 k4Edges).1.length = 1020 ∧
+      (graphInst 4 k4Edges).1.take 3 =
+        [(524424, 34645475185), (524424, 34649669489), (524424, 34653863793)] ∧
+      (graphInst 4 k4Edges).2 =
+        ((graphInst 4 k4Edges).1.map fun p => p.1 + p.2 + 2).sum + 3 * 172 ∧
+      unitFlowShopTransportationDelaysReleaseTimesDec
+        (reduceFromCol (Cslib.Complexity.Karp.reduceCol [])) = false := by
+  dsimp only
+  have hd0 : Cslib.CookLevin.decodeCNF [] = none := rfl
+  have hd1 : Cslib.CookLevin.decodeCNF [true] = none := rfl
+  have hcol0 : Cslib.Complexity.Karp.reduceCol [] =
+      Cslib.Complexity.Karp.encodeE 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] := rfl
+  have hcol1 : Cslib.Complexity.Karp.reduceCol [true] =
+      Cslib.Complexity.Karp.encodeE 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] := rfl
+  have hr0 : reduceFromCol (Cslib.Complexity.Karp.reduceCol []) =
+      bitEncode (graphInst 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]) :=
+    (congrArg reduceFromCol hcol0).trans
+      (reduceFromCol_encodeE 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)])
+  have hr1 : reduceFromCol (Cslib.Complexity.Karp.reduceCol [true]) =
+      bitEncode (graphInst 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]) :=
+    (congrArg reduceFromCol hcol1).trans
+      (reduceFromCol_encodeE 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)])
+  have hb3 : (graphBlocks3 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]).length = 172 := by
+    rw [length_graphBlocks3]; decide
+  have hb1 : (graphBlocks1 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]).length = 504 := by
+    rw [length_graphBlocks1]; decide
+  have htake : (graphInst 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]).1.take 3 =
+      [(524424, 34645475185), (524424, 34649669489), (524424, 34653863793)] := by
+    rw [take_three_graphInst (by decide)]
+    decide
+  have hlen : (graphInst 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]).1.length = 1020 := by
+    dsimp only [graphInst]
+    rw [length_allJobs, hb3, hb1]
+  have hbound : (graphInst 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]).2 =
+      ((graphInst 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]).1.map
+        fun p => p.1 + p.2 + 2).sum + 3 * 172 := by
+    dsimp only [graphInst]
+    rw [targetK_eq_job_sum, hb3]
+  refine ⟨hd0, hd1,
+    (congrArg (bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)) hr0).trans
+      (bitDecode_bitEncode _),
+    (congrArg (bitDecode (α := UnitFlowShopTransportationDelaysReleaseTimesInstance)) hr1).trans
+      (bitDecode_bitEncode _),
+    hb3, hb1, hlen, htake, hbound, ?_⟩
+  have hdecEq : unitFlowShopTransportationDelaysReleaseTimesDec
+      (reduceFromCol (Cslib.Complexity.Karp.reduceCol [])) =
+      Cslib.Complexity.Karp.col3Dec
+        (Cslib.Complexity.Karp.encodeE 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]) :=
+    (congrArg (fun s => unitFlowShopTransportationDelaysReleaseTimesDec (reduceFromCol s))
+      hcol0).trans
+      (reduceFromCol_correct 4 [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)] (by decide)).symm
+  rw [hdecEq]
+  classical
+  rw [Bool.eq_false_iff, ne_eq, Cslib.Complexity.Karp.col3Dec_encodeE_eq_true]
+  rintro ⟨-, c, hc⟩
+  have h01 : c ⟨0, by decide⟩ ≠ c ⟨1, by decide⟩ :=
+    hc (by simp [Cslib.Complexity.Karp.edgeGraph])
+  have h02 : c ⟨0, by decide⟩ ≠ c ⟨2, by decide⟩ :=
+    hc (by simp [Cslib.Complexity.Karp.edgeGraph])
+  have h03 : c ⟨0, by decide⟩ ≠ c ⟨3, by decide⟩ :=
+    hc (by simp [Cslib.Complexity.Karp.edgeGraph])
+  have h12 : c ⟨1, by decide⟩ ≠ c ⟨2, by decide⟩ :=
+    hc (by simp [Cslib.Complexity.Karp.edgeGraph])
+  have h13 : c ⟨1, by decide⟩ ≠ c ⟨3, by decide⟩ :=
+    hc (by simp [Cslib.Complexity.Karp.edgeGraph])
+  have h23 : c ⟨2, by decide⟩ ≠ c ⟨3, by decide⟩ :=
+    hc (by simp [Cslib.Complexity.Karp.edgeGraph])
+  have c0 := (c ⟨0, by decide⟩).isLt
+  have c1 := (c ⟨1, by decide⟩).isLt
+  have c2 := (c ⟨2, by decide⟩).isLt
+  have c3 := (c ⟨3, by decide⟩).isLt
+  omega
 
 end MetaMathlibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimes

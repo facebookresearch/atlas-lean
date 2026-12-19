@@ -11,16 +11,23 @@ module
 import CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesHardness
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
+import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Tests for the SAT reduction to `F2|p_ij=1;t_i;r_i|∑ C_i`
 
 Checks the exported reduction theorem against satisfiable, unsatisfiable, and malformed SAT inputs,
-and verifies the implied NP-hardness of `unitFlowShopTransportationDelaysReleaseTimesDec`.
+verifies the implied ordinary NP-hardness of `unitFlowShopTransportationDelaysReleaseTimesDec`, and
+checks the total-completion-time objective directly against makespan on two zero-release, zero-delay
+jobs (minimum `∑ C_j = 5`, whereas minimum makespan is `3`).
+
+Direct checks of the internal concrete reduction's emitted job lists and bounds live in
+`CSLibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesHardness`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesHardness
 
+open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimes
 open Cslib.CookLevin
 
@@ -71,5 +78,54 @@ example :
       rw [he] at hd
       simp [decodeCNF, decodeCNFAux, readUnaryLength] at hd
     simp [satDec, SATLang, hnot]
+
+-- Distinguish total completion time `∑ C_j` from makespan `C_max`: two distinct jobs with release
+-- date `0` and delay `0` have minimum makespan `3` (`C_0 = 2, C_1 = 3`), but minimum total
+-- completion time `5` (`K = 5` is accepted; `K = 4` and makespan `K = 3` are rejected).
+private abbrev twoZero (K : ℕ) : UnitFlowShopTransportationDelaysReleaseTimesInstance :=
+  ([(0, 0), (0, 0)], K)
+
+private theorem twoZero_five :
+    UnitFlowShopTransportationDelaysReleaseTimesFeasible (twoZero 5) := by
+  refine ⟨fun m j => m.1 + j.1, ?_, by unfold releaseDate; decide, by decide⟩
+  refine ⟨fun m => ⟨fun a b hab => Fin.ext (by dsimp only at hab; omega),
+    fun a b hlt => by dsimp only at hlt ⊢; omega⟩, ?_⟩
+  unfold delay
+  decide
+
+private theorem twoZero_le_four_infeasible {K : ℕ} (hK : K ≤ 4) :
+    ¬ UnitFlowShopTransportationDelaysReleaseTimesFeasible (twoZero K) := by
+  rintro ⟨σ, ⟨hM, hlag⟩, -, hsum⟩
+  have h0 : σ 0 (0 : Fin 2) + 1 + 0 ≤ σ 1 (0 : Fin 2) := hlag (0 : Fin 2)
+  have h1 : σ 0 (1 : Fin 2) + 1 + 0 ≤ σ 1 (1 : Fin 2) := hlag (1 : Fin 2)
+  have hne : σ 1 (0 : Fin 2) ≠ σ 1 (1 : Fin 2) := fun heq => by
+    have := (hM 1).1 heq
+    simp at this
+  change ∑ j : Fin 2, (σ 1 j + 1) ≤ K at hsum
+  rw [Fin.sum_univ_two] at hsum
+  omega
+
+example :
+    unitFlowShopTransportationDelaysReleaseTimesDec (bitEncode (twoZero 5)) = true ∧
+      unitFlowShopTransportationDelaysReleaseTimesDec (bitEncode (twoZero 4)) = false ∧
+      unitFlowShopTransportationDelaysReleaseTimesDec (bitEncode (twoZero 3)) = false := by
+  classical
+  refine ⟨?_, ?_, ?_⟩
+  · simp [unitFlowShopTransportationDelaysReleaseTimesDec, bitDecode_bitEncode, WellFormed,
+      twoZero_five]
+  · simp [unitFlowShopTransportationDelaysReleaseTimesDec, bitDecode_bitEncode,
+      twoZero_le_four_infeasible (K := 4) (by decide)]
+  · simp [unitFlowShopTransportationDelaysReleaseTimesDec, bitDecode_bitEncode,
+      twoZero_le_four_infeasible (K := 3) (by decide)]
+
+-- Empty job list with bound `0` is accepted.
+example :
+    unitFlowShopTransportationDelaysReleaseTimesDec
+      (bitEncode (([], 0) : UnitFlowShopTransportationDelaysReleaseTimesInstance)) = true := by
+  classical
+  have hfeas : UnitFlowShopTransportationDelaysReleaseTimesFeasible ([], 0) :=
+    ⟨fun _ j => Fin.elim0 j, ⟨fun _ => ⟨fun a => Fin.elim0 a, fun a => Fin.elim0 a⟩,
+      fun j => Fin.elim0 j⟩, fun j => Fin.elim0 j, by simp⟩
+  simp [unitFlowShopTransportationDelaysReleaseTimesDec, bitDecode_bitEncode, WellFormed, hfeas]
 
 end CSLibExtTest.Complexity.NPComplete.UnitFlowShopTransportationDelaysReleaseTimesHardness
