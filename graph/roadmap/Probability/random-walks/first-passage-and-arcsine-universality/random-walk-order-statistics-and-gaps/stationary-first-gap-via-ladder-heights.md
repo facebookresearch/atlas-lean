@@ -17,6 +17,10 @@ Here the integral is the ordinary Lebesgue integral. In particular, the single l
 
 State the limiting finite-dimensional gap result via the two independent Feller chains and their first ladder-height law. Isolate the single ladder-height survival formula in terms of the renewal function. This is a limit of laws without any assumption on the first or second moment of the increments.
 
+- Prove that for a walk with i.i.d. real increments the laws of $d_{1,n}$ converge in total variation to the law of a variable $W_1$ with $\mathbb P(W_1>w)=\mathbb P(S_{\tau^+}>w)\,\mathbb P(-S_{\tau_0^-}>w)$ for $w>0$, where $\tau_0^-=\inf\{j\ge1:S_j\le0\}$ (Pitman and Tang, 2023, arXiv:2007.13991v2, Corollary 1.4 and §3.3).
+- Prove that for i.i.d. increments with a continuous symmetric density, $-S_{\tau_0^-}$ has the law of $H=S_{\tau^+}$ (not covered in Pitman and Tang, 2023, arXiv:2007.13991v2, Corollary 1.4).
+- Prove that $\mathbb P(H>\delta)=\int_0^\infty f(\delta+y)\,U(y)\,dy$ for every $\delta\ge0$ (stated without proof in Godrèche and Luck, 2025, arXiv:2502.18391v2, §2, Eq. (18)).
+
 ## Depends on
 
 - [Order statistics and gaps of a one-dimensional random walk](order-statistics-and-gaps-of-random-walks.md)
