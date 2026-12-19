@@ -64,8 +64,8 @@ private theorem val_two (S : Finset (Fin 2)) :
 private theorem pair_excludes (A : Allocation (Fin 3) (Fin 2))
     (h : (0 : Fin 2) ∈ A.bundle 2 ∧ (1 : Fin 2) ∈ A.bundle 2) :
     value 0 (A.bundle 0) = 0 ∧ value 1 (A.bundle 1) = 0 ∧ value 2 (A.bundle 2) = 8 := by
-  have h0 : (0 : Fin 2) ∉ A.bundle 0 := A.notMem_of_mem (by decide) h.1
-  have h1 : (1 : Fin 2) ∉ A.bundle 1 := A.notMem_of_mem (by decide) h.2
+  have h0 : (0 : Fin 2) ∉ A.bundle 0 := Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) h.1
+  have h1 : (1 : Fin 2) ∉ A.bundle 1 := Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) h.2
   simp [val_zero, val_one, val_two, h0, h1, h]
 
 /-- Each single-item bidder's value is at most `5`, and all three values are nonnegative. -/
@@ -115,10 +115,10 @@ theorem eq_opt_of_welfare (A : Allocation (Fin 3) (Fin 2))
     by_contra hb
     simp only [val_one, hb, ↓reduceIte] at h
     linarith
-  have ha1 : (1 : Fin 2) ∉ A.bundle 0 := A.notMem_of_mem (by decide) hb
-  have hb0 : (0 : Fin 2) ∉ A.bundle 1 := A.notMem_of_mem (by decide) ha
-  have hc0 : (0 : Fin 2) ∉ A.bundle 2 := A.notMem_of_mem (by decide) ha
-  have hc1 : (1 : Fin 2) ∉ A.bundle 2 := A.notMem_of_mem (by decide) hb
+  have ha1 : (1 : Fin 2) ∉ A.bundle 0 := Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) hb
+  have hb0 : (0 : Fin 2) ∉ A.bundle 1 := Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) ha
+  have hc0 : (0 : Fin 2) ∉ A.bundle 2 := Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) ha
+  have hc1 : (1 : Fin 2) ∉ A.bundle 2 := Finset.disjoint_left.1 (A.disjoint_bundle (by decide)) hb
   ext i x
   fin_cases i <;> fin_cases x <;> simp_all [optimum]
 

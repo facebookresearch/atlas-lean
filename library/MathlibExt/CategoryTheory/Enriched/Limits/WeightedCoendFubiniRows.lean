@@ -151,13 +151,6 @@ theorem scalarFiberDiagram_map (a : A) (K : V) (b b' : B) :
     (scalarFiberDiagram F a K).map b b' =
       (EnrichedFunctor.tensorLeft K (fiberDiagram F a)).map b b' := rfl
 
-/-- The scalar fiber's uncurried map is the actual original fiber map whiskered by K. -/
-theorem scalarFiberDiagram_map_uncurry (a : A) (K : V) (b b' : B) :
-    MonoidalClosed.uncurry ((scalarFiberDiagram F a K).map b b') =
-      (α_ K (F.obj (a, b)) (b ⟶[V] b')).hom ≫
-        K ◁ MonoidalClosed.uncurry ((fiberDiagram F a).map b b') :=
-  MonoidalClosed.uncurry_curry _
-
 /-- The A-Hom parameter tensors the original B-fiber with its negative central action.
 Both full enriched functor laws are inherited by conjugation through the actual inverse
 monodromy isomorphisms. -/
@@ -335,7 +328,11 @@ theorem negativeFiberDiagram_map_uncurry (a : A) (K : V) (b b' : B) :
       ((conjugateFiber (scalarFiberDiagram F a K)
         (fun b => K ⊗ F.obj (a, b))
         (fun b => negativeTwistIso K (F.obj (a, b)))).map b b') = _
-  rw [conjugateFiber_map_uncurry, scalarFiberDiagram_map_uncurry]
+  have hsf : MonoidalClosed.uncurry ((scalarFiberDiagram F a K).map b b') =
+      (α_ K (F.obj (a, b)) (b ⟶[V] b')).hom ≫
+        K ◁ MonoidalClosed.uncurry ((fiberDiagram F a).map b b') :=
+    MonoidalClosed.uncurry_curry _
+  rw [conjugateFiber_map_uncurry, hsf]
   simpa only [Category.assoc, actionAlong] using
     negativeTensor_conjugation K (F.obj (a, b)) (F.obj (a, b')) (b ⟶[V] b')
       (MonoidalClosed.uncurry ((fiberDiagram F a).map b b'))

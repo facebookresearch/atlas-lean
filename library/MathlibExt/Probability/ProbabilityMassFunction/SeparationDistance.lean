@@ -37,9 +37,6 @@ abbrev pmfReal {α : Type*} (p : PMF α) (a : α) : ℝ := (p a).toReal
 
 /- We need some auxilary lemmas to give the definition of separation distance. -/
 
-theorem pmfReal_nonneg {α : Type*} (p : PMF α) (a : α) : 0 ≤ pmfReal p a :=
-  ENNReal.toReal_nonneg
-
 theorem pmfReal_sum {α : Type*} [Fintype α] (p : PMF α) : ∑ a, pmfReal p a = 1 := by
   have h1 : ∑ a, p a = (1 : ENNReal) := by
     have h := p.tsum_coe

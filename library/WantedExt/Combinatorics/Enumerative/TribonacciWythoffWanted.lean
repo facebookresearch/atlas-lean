@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrith
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciLeftmostCarryBoundaryWeight
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffExistsFibternaryMultiple
 
 /-!
 # Tribonacci analogues of Wythoff-array facts (statements)
@@ -43,6 +44,8 @@ The theorem `MetaMathlibExt.tribonacciSucc_record_of_partial_sum` is proved in
 `MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum`.
 The theorem `MetaMathlibExt.tribonacciSucc_record_eventually_contains` is proved in
 `MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains`.
+The theorem `MetaMathlibExt.exists_fibternary_multiple` is proved in
+`MathlibExt.Combinatorics.Enumerative.TribonacciWythoffExistsFibternaryMultiple`.
 Tribonacci numbers are `MetaMathlibExt.tribonacci`
 (`T₀ = T₁ = 0`, `T₂ = 1`), the Tribonacci word is `InfiniteWord.tribonacciWord`
 (0-indexed), and a Tribonacci representation is a digit list written least significant
@@ -91,16 +94,6 @@ public theorem_wanted tribonacci_succ_sub_mul_sign_changes (α : ℝ)
     (hα : α ^ 3 = α ^ 2 + α + 1) (n : ℕ) :
     ¬ (∀ i < 3, 0 < (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i)) ∧
       ¬ (∀ i < 3, (tribonacci (n + i + 1) : ℝ) - α * tribonacci (n + i) < 0)
-
-/-- **Fibternary multiples.** Every positive integer $n$ has a positive multiple $m$ that is
-Fibternary: the base-$3$ digits of $m$ are all $0$ or $1$, and no two consecutive digits
-of $m$ are both $1$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 22 (`jis-2025-25.5.4-prop-22`). -/
-public theorem_wanted exists_fibternary_multiple (n : ℕ) (hn : 0 < n) :
-    ∃ m, 0 < m ∧ n ∣ m ∧ (∀ e ∈ Nat.digits 3 m, e ≤ 1) ∧ ¬ [1, 1] <:+: Nat.digits 3 m
 
 /-! ## Tribonacci successor, Trithoff rows and precolumns -/
 

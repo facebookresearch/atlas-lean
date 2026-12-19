@@ -25,9 +25,9 @@ For a real $2\times2$ matrix $A$, the following are equivalent.
 ## Proof depends on
 
 - [Columns of an angle-preserving plane matrix with positive determinant](columns-of-a-positive-orientation-angle-preserver.md)
-- [Modulus of a complex number](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
-- [Real part from modulus and principal argument](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/real-part-from-modulus-and-principal-argument.md)
-- [Imaginary part from modulus and principal argument](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/imaginary-part-from-modulus-and-principal-argument.md)
+- [Modulus of a complex number](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Real part from modulus and principal argument](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/real-part-from-modulus-and-principal-argument.md)
+- [Imaginary part from modulus and principal argument](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/imaginary-part-from-modulus-and-principal-argument.md)
 - [Identities of planar rotation matrices](../../../../../LinearAlgebra/special-matrices/rotation-matrices/rotation-matrix-identities.md)
 - [Angle preservation by conformal linear maps](../../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/unoriented-angles/conformal-maps-preserve-angles/angle-preservation-by-conformal-linear-maps.md)
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
