@@ -18,7 +18,7 @@ The source takes a finite action set $\mathcal{A}$ and a horizon $H \in \mathbb{
 
 The source leaves implicit that the rewards are measurable, which its value functions, expectations of sums of rewards, presuppose (Section 2).
 
-The source notes that in a linear MDP the action-value functions of every policy are linear in $\phi$ (Section 2.1 and Proposition 2.3; see [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md) (for measurable policies, see that page)), and that the transition model, despite being linear, "can still have infinite degrees of freedom as the measure $\mu_h$ is unknown" (after Assumption A).
+The source notes that in a linear MDP the action-value functions of every policy are linear in $\phi$ (Section 2.1 and Proposition 2.3; see [Action values are linear in a linear MDP](action-values-are-linear-in-a-linear-mdp.md) (for measurable policies, see that page)), and that the transition model, linear as it is, may still have infinitely many degrees of freedom, since the measure $\mu_h$ is unknown (after Assumption A).
 
 Since each $\mathbb{P}_h(\cdot \mid x,a)$ is a probability measure, the source records $\phi(x,a)^{\mathsf T} \mu_h(\mathcal{S}) = 1$ and $\phi(x,a)^{\mathsf T} \mu_h(B) \ge 0$ for every measurable $B$ (Proposition A.1); it adds that the first condition requires the image of $\phi$ to be contained in a $(d-1)$-dimensional hyperplane (after Proposition A.1).
 
