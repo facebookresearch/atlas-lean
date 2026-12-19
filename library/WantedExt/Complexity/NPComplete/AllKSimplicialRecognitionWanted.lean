@@ -68,12 +68,4 @@ has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted allKSimplicialRecognition_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
     allKSimplicialRecognitionDec k ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to ALL-K-SIMPLICIAL GRAPH RECOGNITION for every fixed `K ≥ 3`.** The reduction
-is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Gambette and Vialette (2007), Theorem 3. -/
-public theorem_wanted satDec_polyManyOneRed_allKSimplicialRecognition (k : ℕ) (_hk : 3 ≤ k) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec (allKSimplicialRecognitionDec k)
-
 end MetaMathlibExt.Complexity.NPComplete.AllKSimplicialRecognition
