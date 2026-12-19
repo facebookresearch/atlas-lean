@@ -25,10 +25,10 @@ $$
 
 - [Fréchet derivative of the norm at a nonzero point](../../../hilbert-spaces/derivatives-of-the-norm/has-fderiv-at-norm.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-
-## Expansion
-
-Attach integration by parts on the punctured ball, the shrinking-sphere boundary estimate and the radial integrability bound used to pass to the limit in Example 1.10, (1.11), pp. 6–7.
+- [Integration by parts for an inverse radial power on an annulus](integration-by-parts-for-an-inverse-radial-power-on-an-annulus.md)
+- [Shrinking-sphere boundary estimate for an inverse radial power](shrinking-sphere-boundary-estimate-for-an-inverse-radial-power.md)
+- [Radial integral of the classical gradient of an inverse power](radial-integral-of-the-classical-gradient-of-an-inverse-power.md)
+- [Convergence of annular volume terms for an inverse radial power](convergence-of-annular-volume-terms-for-an-inverse-radial-power.md)
 
 ## Sources
 
