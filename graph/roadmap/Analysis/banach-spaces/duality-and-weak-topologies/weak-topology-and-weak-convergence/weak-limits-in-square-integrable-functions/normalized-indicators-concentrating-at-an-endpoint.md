@@ -13,7 +13,7 @@ For each positive integer $n$ let $f_n=\sqrt n\,\mathbf1_{[0,1/n]}$ in $L^2([0,1
 ## Proof depends on
 
 - [Testing weak convergence on a dense subset of a Hilbert space](testing-weak-convergence-on-a-dense-set.md)
-- [Weierstrass approximation theorem on the unit interval](../../../../../Biology/population-genetics/diffusion-theory/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md): polynomial tests approximate continuous functions on the unit interval.
+- [Weierstrass approximation theorem on the unit interval](../../../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md): polynomial tests approximate continuous functions on the unit interval.
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): continuous tests are dense in the interval $L^2$ space, using restricted Lebesgue measure.
 - [Integral of a constant on a set](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): the squared norm is the integral of $n$ over an interval of length $1/n$.
 
