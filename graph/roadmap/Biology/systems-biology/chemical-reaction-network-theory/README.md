@@ -1,6 +1,7 @@
 # Chemical reaction network theory
 
-- [Persistence of weakly reversible systems with two-dimensional stoichiometric subspace](persistence-of-weakly-reversible-systems-with-two-dimensional-stoichiometric-subspace.md)
+- [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
+- [Persistence of weakly reversible systems with two-dimensional stoichiometric subspace](persistence-of-weakly-reversible-kappa-variable-systems-in-dimension-two.md)
 
 - [Global bounds for positive weakly reversible mass-action trajectories](global-bounded-persistent-weakly-reversible-trajectories.md)
 - [Autocatalytic cores are Metzler unstable-positive feedbacks](autocatalytic-cores-are-metzler-unstable-positive-feedbacks.md)
