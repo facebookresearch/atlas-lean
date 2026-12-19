@@ -23,15 +23,10 @@ Each $s_i$ represents the first $m_0$ coefficients of $1/(t-a_i)^{m_i}$. Truncat
 
 - [The numerator at zero from a truncated power series](truncating-the-regular-factor.md)
 - [Generating function of shifted binomial coefficients](../../../../NumberTheory/linear-recurrences/second-order-sequences/hyper-leonardo-numbers/choose-add-power-series-mul-one-sub-pow.md), with exponent $m_i$ and variable $t/a_i$, after mapping the integer coefficients to $K$.
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), for multiplying the one-variable series before truncating.
 
 ## Expansion
 
 Formalize the expansion of each nonzero linear factor on p. 82 and the final truncation in Xin, Corollary 2-4.15 (p. 83). Keep the sign indexed by $m_i$ and the exponent of $a_i$ indexed by $m_i+j$.
-
-## Related results
-
-- [Uniqueness of the polynomial decomposition for coprime powers](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/unique-cleared-coprime-powers.md)
 
 ## Sources
 

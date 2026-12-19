@@ -24,12 +24,7 @@ The chosen factor is translated along with the rational function. The shift back
 
 ## Expansion
 
-Use the uniqueness of the decomposition for two prescribed coprime factors. Formalize Xin’s translation and inverse translation from Lemma 2-4.9 (pp. 78–79), including preservation of properness.
-
-## Related results
-
-- [Partial fractions for two coprime monic denominators](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/two-coprime-denominators.md)
-- [Uniqueness of partial fractions with two fixed denominators](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/uniqueness-for-two-denominators.md)
+Use the uniqueness of the decomposition for two prescribed coprime factors, as stated in Xin, Lemma 2-4.4 (p. 74), existence and uniqueness of the expansion over $K$ for pairwise coprime factors. Formalize Xin’s translation and inverse translation from Lemma 2-4.9 (pp. 78–79), including preservation of properness.
 
 ## Sources
 

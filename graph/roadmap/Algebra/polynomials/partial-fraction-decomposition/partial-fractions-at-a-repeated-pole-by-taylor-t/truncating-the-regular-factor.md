@@ -11,12 +11,10 @@ The quotient being expanded at zero is $N/E$, which is regular there. Dividing $
 - [Field](../../../rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the algebraically closed field setting.
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), for power-series coefficients in one variable.
 
 ## Proof depends on
 
 - [Formal geometric series with zero constant coefficient](../../../../RingTheory/formal-power-series/majorants-convergence-and-coefficient-bounds/formal-geometric-series.md), for expanding the inverse of a series with nonzero constant after normalization.
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), for the nonnegative powers in the regular terms.
 
 ## Expansion
 
@@ -24,8 +22,6 @@ Identify the term with denominator $t^m$ in the two-factor decomposition and com
 
 ## Related results
 
-- [Partial fractions for two coprime monic denominators](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/two-coprime-denominators.md)
-- [Uniqueness of partial fractions with two fixed denominators](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/uniqueness-for-two-denominators.md)
 - [Translation of the partial fraction belonging to a chosen factor](translation-of-a-chosen-fraction.md)
 
 ## Sources
