@@ -17,10 +17,14 @@ is [universally measurable](../../../../../MeasureTheory/measures/analytic-and-u
 - [Jankov–von Neumann selection theorem](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/jankov-von-neumann-selection.md)
 - [Borel modifications of universally measurable functions](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-modifications-of-universally-measurable-functions.md)
 - [Composition of universally measurable stochastic kernels](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/composition-of-universally-measurable-kernels.md)
+- [One-period no-arbitrage and polar-cone symmetry](one-period-no-arbitrage-and-polar-cone-symmetry.md)
+- [Castaing representation of the one-period polar cone](castaing-representation-of-the-one-period-polar-cone.md)
+- [A Borel graph version of the one-period polar cone](borel-graph-version-of-the-one-period-polar-cone.md)
 
 ## Expansion
 
-A proof needs Rockafellar (1976), Proposition 1A, for measurability of a set defined by the polar cone; and a universally measurable Castaing representation of a closed-valued map together with the Borel graph of a Borel closed-valued map (Aliprantis and Border, *Infinite Dimensional Analysis*, Corollary 18.14 and Theorem 18.6), each on its own page linked here. Until these are in place, this page is not ready.
+
+The polar-cone symmetry criterion identifies the histories at which one-period no-arbitrage fails. The Castaing representation and its Borel graph version supply the cone used to select an arbitrage direction and a local model under a fixed history law. The remaining prerequisite is the measurability of the event that the cone equals its reflection, for which the proof of Lemma 4.6 (p. 842) invokes Rockafellar (1976), Proposition 1A.
 
 ## Sources
 
