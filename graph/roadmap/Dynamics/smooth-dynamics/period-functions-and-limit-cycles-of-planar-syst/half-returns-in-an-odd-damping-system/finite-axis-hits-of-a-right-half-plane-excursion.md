@@ -16,7 +16,7 @@ The two forward assertions use only the sign and regularity conditions, not oddn
 ## Proof depends on
 
 - [Crossing the nullcline in the right half-plane](crossing-the-nullcline-in-the-right-half-plane.md)
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): a trajectory confined to a compact region cannot end there at a finite maximal time.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): a trajectory confined to a compact region cannot end there at a finite maximal time.
 
 ## Expansion
 

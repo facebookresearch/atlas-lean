@@ -13,7 +13,7 @@ Here $L_\mu(V)$ is the irreducible algebraic representation of highest weight $\
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Algebraic representations of the general linear group](algebraic-representation.md)
 - [Determinant twists for dominant integral weights](dominant-integral-weights.md)
-- [Coordinate Ring](../../../AlgebraicGeometry/not-yet-classified/native-general-linear-scheme-coordinates/coordinate-ring.md)
+- [Coordinate Ring](../../../AlgebraicGeometry/group-schemes/native-general-linear-scheme-coordinates/coordinate-ring.md)
 - [Determinant of a linear map](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
 
 ## Proof depends on

@@ -13,7 +13,7 @@ Then $P_{n,r}$ is irreducible in $\mathbb Q[x]$.
 
 ## Proof depends on
 
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the prime valuations of coefficients.
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md), for the prime valuations of coefficients.
 - [Legendre's formula with integer summands](../../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for valuations of factorial ratios.
 - In arXiv v1, Definition 3 (p. 3) uses coefficient valuations in reverse exponent order. Lemmas 2.2 and 2.5–2.9 and Corollary 3.2 provide the factor-degree restrictions and finite reduction used in §4.
 
