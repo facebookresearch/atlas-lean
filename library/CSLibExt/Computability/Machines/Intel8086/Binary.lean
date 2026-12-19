@@ -138,8 +138,6 @@ theorem size : bytes.length = 512 := by decide
 set_option maxRecDepth 4096 in
 /-- Every stored natural number represents a byte. -/
 theorem byte_range : ∀ b ∈ bytes, b < 256 := by decide
-/-- The initial NIL and T atom encodings at `_start`. -/
-theorem boot_prefix : bytes.take 6 = [0x4e, 0x49, 0x4c, 0, 0x54, 0] := by decide
 -- Reducing the complete 512-element image needs a larger recursion limit.
 set_option maxRecDepth 4096 in
 /-- The final two bytes are the BIOS boot signature. -/
@@ -158,7 +156,8 @@ theorem assoc_bytes : (bytes.drop assocOffset).take 13 =
 theorem cdr_bytes : (bytes.drop cdrOffset).take 4 = [0xaf, 0x8b, 0x05, 0xc3] := by decide
 
 /-- The first 6 bytes at the pinned `_start` label. -/
-theorem boot_bytes : (bytes.drop bootOffset).take 6 = [0x4e, 0x49, 0x4c, 0x0, 0x54, 0x0] := by decide
+theorem boot_bytes : (bytes.drop bootOffset).take 6 =
+    [0x4e, 0x49, 0x4c, 0x0, 0x54, 0x0] := by decide
 
 /-- The first 5 bytes at the pinned `start` label. -/
 theorem start_bytes : (bytes.drop startOffset).take 5 = [0xea, 0x37, 0x0, 0xc0, 0x7] := by decide
@@ -185,7 +184,8 @@ theorem car_bytes : (bytes.drop carOffset).take 4 = [0x8b, 0x5, 0xc3, 0x8b] := b
 theorem read_bytes : (bytes.drop readOffset).take 4 = [0xe8, 0x9d, 0xff, 0x3c] := by decide
 
 /-- The first 4 bytes at the pinned `PrintObject` label. -/
-theorem printObject_bytes : (bytes.drop printObjectOffset).take 4 = [0x85, 0xf6, 0x78, 0xcc] := by decide
+theorem printObject_bytes : (bytes.drop printObjectOffset).take 4 =
+    [0x85, 0xf6, 0x78, 0xcc] := by decide
 
 /-- The first 4 bytes at the pinned `Builtin` label. -/
 theorem builtin_bytes : (bytes.drop builtinOffset).take 4 = [0x3d, 0x32, 0x0, 0x77] := by decide
