@@ -579,6 +579,46 @@ theorem testBool_risk_values :
     norm_num
   exact ⟨rstar, rc0, rc1⟩
 
+-- Even for no losses, the two errors must separately be nonnegative.
+example (ε η : ℝ) : IsDecisionOmnipredictor testD testP ∅ testC zeroK ε η ↔
+    0 ≤ ε ∧ 0 ≤ η := by
+  simp only [IsDecisionOmnipredictor, IsOmnipredictor, Set.notMem_empty, false_implies,
+    forall_const, and_true, true_and]
+  exact ⟨fun ⟨he, hn, _⟩ => ⟨he, hn⟩, fun ⟨he, hn⟩ => ⟨he, hn, add_nonneg he hn⟩⟩
+
+-- The comparator condition is vacuous for the empty class, not the action condition.
+example : IsDecisionOmnipredictor testD testP {sqLoss} ∅ idK 0 0 :=
+  ⟨le_rfl, le_rfl, idK_optimal, by simpa using test_bayes_empty⟩
+
+-- Assigning the whole unit of error to the action is enough for the constant-zero rule.
+example : IsDecisionOmnipredictor testD testP {sqLoss} testC zeroK 0 1 := by
+  refine ⟨le_rfl, zero_le_one, ?_, by simpa using test_bayes_approx⟩
+  intro ℓ hℓ v
+  obtain rfl := Set.mem_singleton_iff.mp hℓ
+  rw [sqLoss_iInf, ← EReal.coe_add, EReal.coe_le_coe_iff]
+  change bernoulliLoss sqLoss v 0 ≤ _
+  have hv := Set.mem_Icc.mp v.2
+  simp only [sqLoss_mix, sqLoss_true, sqLoss_false]
+  nlinarith [mul_nonneg hv.1 (sub_nonneg.mpr hv.2)]
+
+-- The same total risk budget cannot buy exact decisions: even a forecast outside
+-- the range of the predictor must be handled optimally.
+example : IsOmnipredictor testD testP {sqLoss} testC zeroK 1 ∧
+    ¬ IsDecisionOmnipredictor testD testP {sqLoss} testC zeroK 1 0 := by
+  refine ⟨test_bayes_approx, fun h => ?_⟩
+  have bad := ((isDecisionOmnipredictor_iff ..).mp h).2.2.1 sqLoss
+    (Set.mem_singleton _) 1 1
+  norm_num [zeroK, sqLoss_mix, sqLoss_true, sqLoss_false] at bad
+
+-- The per-loss witness competes with the constant-zero comparator, whose risk is 1/3.
+example : ∃ g : unitInterval → ℝ,
+    risk (fun a z => sqLoss (a z.1) z.2) testD (fun x => g (testP x)) ≤ 1 / 3 := by
+  have h : IsDecisionOmnipredictor testD testP {sqLoss} testC idK 0 0 :=
+    ⟨le_rfl, le_rfl, idK_optimal, by simpa using test_bayes_exact⟩
+  obtain ⟨g, _, hg⟩ := h.exists_postprocessing sqLoss (Set.mem_singleton _)
+  have h0 := (hg (fun _ => 0) (by simp [testC])).2
+  exact ⟨g, by simpa [test_risk_values.2.1] using h0⟩
+
 end CSLibExtTest.ComputerScience.Omnipredictors
 
 end
