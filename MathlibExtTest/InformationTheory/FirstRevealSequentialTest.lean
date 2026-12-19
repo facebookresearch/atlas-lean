@@ -24,3 +24,19 @@ example : let m := fun (b : Bool) (w : Fin 3 → Option Bool) =>
     (by intro b;constructor <;> norm_num) (π := 1/2) ⟨by norm_num,by norm_num⟩).2.2 3
   simpa only [m,show (1:ℝ)-1/2=1/2 by norm_num,
     show (1/2:ℝ)*(1/2)^3=1/16 by norm_num,min_self] using h
+
+-- With unequal silence probabilities 1/2 and 1/3, the abstention probabilities of the
+-- witness sum to 2 under hypothesis 0 and to 3/2 under hypothesis 1.
+example : let r : Bool → ℝ := fun b => if b then 1/3 else 1/2
+    let m := fun (b : Bool) {n : ℕ} (w : Fin n → Option Bool) =>
+      ∏ i, (if w i=none then r b else if w i=some b then 1-r b else 0)
+    ∃ D : (n : ℕ) → (Fin n → Option Bool) → Option Bool,
+      (∑' n, ∑ w : Fin n → Option Bool, if D n w=none then m false w else 0) = 2 ∧
+      (∑' n, ∑ w : Fin n → Option Bool, if D n w=none then m true w else 0) = 3/2 := by
+  intro r m
+  obtain ⟨D, -, -, hsum, -⟩ := (first_reveal_sequential_test r
+    (by intro b; cases b <;> constructor <;> norm_num [r]) (π := 1/2)
+    ⟨by norm_num, by norm_num⟩).2.1
+  refine ⟨D, ?_, ?_⟩
+  · exact (hsum false).trans (by norm_num [r])
+  · exact (hsum true).trans (by norm_num [r])

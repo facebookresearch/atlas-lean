@@ -19,19 +19,26 @@ open Finset
 private noncomputable def readBit {n : ℕ} (w : Fin n → Option Bool) : Option Bool :=
   if ∃ i,w i=some true then some true else if ∃ i,w i=some false then some false else none
 
-/-- **Waiting for a revealing symbol is zero-error optimal, unlike any fixed sample size.**
-Under hypothesis $b$, each observation independently equals the silent symbol with probability
-$r_b\in(0,1)$ and otherwise reveals $b$. A zero-error rule may abstain; every such rule must
-abstain on the all-silent prefix. Waiting for the first reveal attains the smallest possible
-abstention probability $r_b^n$ at every length, hence the smallest tail-sum waiting cost
-$1/(1-r_b)$ under each hypothesis. With a forced decision at length $n$ and prior probability
-$\pi$ of the true bit being one, the minimum average error is exactly
+/-- **Zero-error testing with a revealing symbol: least abstention at every length.**
+Let $r_0,r_1\in(0,1)$. Under hypothesis $b\in\{0,1\}$, a word of length $n$ over the symbols
+silent, $0$ and $1$ has probability $\prod_i m_b(w_i)$, where $m_b(\text{silent})=r_b$,
+$m_b(b)=1-r_b$ and $m_b(1-b)=0$; these probabilities sum to one for every $b$ and $n$. A decision
+family assigns to every length $n$ and word of that length either a bit or an abstention; the
+choices at different lengths need not agree with each other. It is safe if it never returns
+$1-b$ on a word of positive probability under hypothesis $b$. There is a safe family (return
+$1$ if the word contains $1$, otherwise $0$ if it contains $0$, otherwise abstain) whose
+probability of abstaining at length $n$ under hypothesis $b$ is $r_b^n$ for every $n$, so that
+these probabilities sum over $n$ to $1/(1-r_b)$; at every length and under each hypothesis, its
+abstention probability is at most that of any safe family. Moreover, for $\pi\in[0,1]$ and every
+$n$, the least value over all maps $g$ from words of length $n$ to bits of
+$\sum_w\bigl((1-\pi)\Pr_0(w)\,[g(w)=1]+\pi\Pr_1(w)\,[g(w)=0]\bigr)$ is
 $\min((1-\pi)r_0^n,\pi r_1^n)$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §16.3, p. 320, after (16.9)–(16.10), illustrates zero-error sequential
 testing with two equally weighted two-point laws. The unequal silence probabilities, the
-exact fixed-length optimum, and the converse for every error-free stopping rule are derived here.
+exact fixed-length optimum, and the abstention bound at every length for every safe decision
+family are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem first_reveal_sequential_test (r : Bool → ℝ) (hr : ∀ b, r b ∈ Set.Ioo 0 1)
     {π : ℝ} (hπ : π ∈ Set.Icc 0 1) :
