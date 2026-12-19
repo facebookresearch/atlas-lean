@@ -1,6 +1,6 @@
 # Exploration with optimal planning profiles
 
-Fix $\varepsilon,\delta\in(0,1]$. For each integer $d>2$ put $H=d+2$. There is a family of $2^d$ deterministic factored Markov decision processes with a common reward law. Given the family, a model-based learner finds a policy within $\varepsilon$ of optimal with probability at least $1-\delta$ on every member. The number of trajectories is polynomial in $H$, $1/\varepsilon$ and $\log(1/\delta)$. In contrast, if a learner sees states only through the family's optimal action values and greedy policies and uses $o(2^H)$ trajectories, on some member its policy loses more than $1/2$ in value with probability at least $1/3$.
+Fix $\varepsilon,\delta\in(0,1]$. For each integer $d>2$ put $H=d+2$. There is a family of $2^d$ deterministic factored Markov decision processes with a common reward law. Given the family, a model-based learner finds a policy within $\varepsilon$ of optimal with probability at least $1-\delta$ on every member. The number of trajectories is polynomial in $H$, $1/\varepsilon$ and $\log(1/\delta)$. In contrast, let a learner see states only through the family's optimal action values and one greedy policy per member, chosen by a fixed tie rule that sees only the vector of action values. For each such learner with a trajectory budget of $o(2^H)$, every sufficiently large $H$ has a member on which its policy loses more than $1/2$ in value with probability at least $1/3$.
 
 ## Idea
 

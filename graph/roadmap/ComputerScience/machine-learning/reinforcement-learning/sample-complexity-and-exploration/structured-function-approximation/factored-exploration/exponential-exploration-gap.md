@@ -5,7 +5,7 @@ Fix $\varepsilon,\delta\in(0,1]$. For $H=d+2$ with integer $d>2$, take the plant
 A trajectory is one episode from the initial state. Write $v^\pi$ for the expected sum of its rewards under policy $\pi$, which may randomize at each context, and $v^\star$ for the optimal value from that state. The sum of rewards is at most $1$.
 
 - **Model-based.** Given $\mathcal M$, a model-based algorithm (Algorithm 3 of Sun and coauthors) works for every $M^\star\in\mathcal M$: with probability at least $1-\delta$ it returns a policy $\hat\pi$ with $v^{\hat\pi}\ge v^\star-\varepsilon$ using at most a polynomial in $H$, $1/\varepsilon$ and $\log(1/\delta)$ trajectories.
-- **Model-free.** Give the learner $\mathcal G=\mathrm{OP}(\mathcal M)$, including the true optimal action value and its greedy policy. For every model-free algorithm using $\mathcal G$ with a trajectory budget $n(H)$ satisfying $n(H)/2^H\to 0$, for all sufficiently large $H$ there is an $M^\star\in\mathcal M$ on which its output $\hat\pi$ satisfies
+- **Model-free.** Give the learner $\mathcal G=\mathrm{OP}(\mathcal M)$, including the true optimal action value and its greedy policy. This class holds one greedy policy per member of $\mathcal M$, chosen by a fixed tie rule that sees only the vector of action values, not every greedy policy. For every model-free algorithm using $\mathcal G$ with a trajectory budget $n(H)$ satisfying $n(H)/2^H\to 0$, for all sufficiently large $H$ there is an $M^\star\in\mathcal M$ on which its output $\hat\pi$ satisfies
 
     $$
     \Pr\!\left(v^{\hat\pi}<v^\star-\tfrac12\right)\ge\tfrac13.
