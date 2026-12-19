@@ -732,16 +732,27 @@ set_option maxHeartbeats 1600000 in
 -- The statement identifies the finite census with the existing Eichler expression.
 /-- **Classify equal class numbers after interchanging prime discriminant and Eichler level**
 
-For distinct primes $p,q\le499$, let $C(p,q)$ be the Eichler class-number expression for
-quaternion discriminant $p$ and prime level $q$. Put $g(p)=p-3(-4/p)-4(-3/p)$, with Kronecker
-symbols at two. At prime $p$ these two symbols equal one less than the respective numbers of
-roots of $x^2+1$ and $x^2+x+1$ modulo $p$. Then $6(C(p,q)-C(q,p))=g(p)-g(q)$.
+Let $p_0,\ldots,p_{94}$ be the 95 numbers listed in the statement. For a natural number $n$
+let $\nu_2(n)$ and $\nu_3(n)$ be the numbers of roots of $x^2+1$ and of $x^2+x+1$ in
+$\mathbb Z/n\mathbb Z$. Put
+$C(p,q)=\frac{(p-1)(q+1)}{12}+\frac{(2-\nu_2(p))\,\nu_2(q)}{4}+\frac{(2-\nu_3(p))\,\nu_3(q)}{3}$
+and $g(p)=p-3(\nu_2(p)-1)-4(\nu_3(p)-1)$. Call the fiber of $i$ the set of indices $j$ with
+$g(p_j)=g(p_i)$. Then:
 
-Among 4465 unordered prime pairs, 78 have equal class-number expressions after interchange.
-The fibers of $g$ have sizes $1,2,3,4,5$ with multiplicities $9,17,13,2,1$. The unique fiber
-of size five is $\{2,3,5,7,13\}$ and those of size four are $\{23,29,31,37\}$ and
-$\{263,269,271,277\}$. The greatest prime difference for an equal pair is 14, attained twelve
-times. At reduced discriminant 15 the class-number expressions of both orders equal two.
+1. the set of the $p_i$ is the set of primes up to 499;
+2. for all $i,j$, $C(p_i,p_j)$ equals `ModularCurve.ssCountFormula` at level $p_j$ and
+   prime $p_i$, the Eichler class-number expression for quaternion discriminant $p_i$ and
+   level $p_j$;
+3. for all $i,j$, $6(C(p_i,p_j)-C(p_j,p_i))=g(p_i)-g(p_j)$;
+4. there are exactly 78 index pairs $(i,j)$ with $p_i<p_j$ and $C(p_i,p_j)=C(p_j,p_i)$;
+5. among the distinct fibers, those with $1,2,3,4,5$ elements number $9,17,13,2,1$;
+6. a fiber has five elements if and only if its set of primes is $\{2,3,5,7,13\}$, and four
+   elements if and only if its set of primes is $\{23,29,31,37\}$ or $\{263,269,271,277\}$;
+7. whenever $p_i<p_j$ and $C(p_i,p_j)=C(p_j,p_i)$, we have $p_j-p_i\le 14$, and
+   $p_j-p_i=14$ only if $(p_i,p_j)$ is one of $(23,37)$, $(47,61)$, $(59,73)$, $(83,97)$,
+   $(167,181)$, $(179,193)$, $(227,241)$, $(263,277)$, $(359,373)$, $(383,397)$,
+   $(419,433)$, $(443,457)$;
+8. $C(3,5)=C(5,3)=2$.
 
 Source: John Voight, [*Quaternion Algebras*](https://jvoight.github.io/quat-book.pdf#page=786)
 author edition v1.0.7u (5 August 2026), the level-discriminant 15 calculation is posed as an
