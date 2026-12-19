@@ -20,8 +20,8 @@ $$
 
 ## Remarks
 
-Krenn and Shallit's proof (§4.2, Theorem I), paraphrased: given an integer polynomial $p$ in $t$ variables, let $h(m)$ be its value on the counts of digits $1,\ldots,t$ in the expansion of $m$ in a power of base $k$. Set $f(2m)=m+1$ and $f(2m+1)=h(m)^2$. The even positions supply every positive integer. The claim in the proof is that the image is all of $\mathbb N_0$ exactly when $p$ has a zero in $\mathbb N_0^t$: zero can occur only at an odd position, and every solution gives such a position.
+Krenn and Shallit's proof (§4.2, Theorem I), paraphrased (not read; unverified): given an integer polynomial $p$ in $t$ variables, let $h(m)$ be its value on the counts of digits $1,\ldots,t$ in the expansion of $m$ in a power of base $k$. Set $f(2m)=m+1$ and $f(2m+1)=h(m)^2$. The even positions supply every positive integer. The claim in the proof is that the image is all of $\mathbb N_0$ exactly when $p$ has a zero in $\mathbb N_0^t$: zero can occur only at an odd position, and every solution gives such a position.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.2, Theorem I and its claim; §1.3 and §1.5(d).
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §4.2, Theorem I and its claim; §1.3 and §1.5(d). (not read; unverified)
