@@ -8,7 +8,7 @@ The common dimension need not be constant as $p$ ranges over $M$. This differs f
 
 ## Depends on
 
-- [Differential of a smooth map at a point, acting on derivations](../../../../Geometry/differential-geometry/differentiable-manifolds/derivatives/differential-smooth-map.md): use the inclusion of the real submanifold to regard its tangent as a real subspace of the ambient tangent; then extend scalars to the complex numbers.
+- [Differential of a smooth map at a point, acting on derivations](../../../../Geometry/differential-geometry/differentiable-manifolds/tangent-spaces-and-point-derivations/differential-smooth-map.md): use the inclusion of the real submanifold to regard its tangent as a real subspace of the ambient tangent; then extend scalars to the complex numbers.
 - [Bar Deriv Along](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): the barred coordinate directions are defined from the underlying real directions; conjugation in that real basis exchanges barred and unbarred directions.
 
 ## Proof depends on
