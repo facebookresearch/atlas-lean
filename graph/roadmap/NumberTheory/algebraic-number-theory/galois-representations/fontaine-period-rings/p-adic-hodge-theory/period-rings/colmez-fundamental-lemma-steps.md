@@ -5,7 +5,7 @@ This node is still to be broken down. It covers the technical preparation that F
 ## Depends on
 
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md), for $P_{h,1}^+$
-- [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-formal-groups.md), for $l_h$
+- [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-comparison-in-the-crystalline-ring.md), for $l_h$
 
 ## Expansion
 

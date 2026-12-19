@@ -19,7 +19,7 @@ Such systems exist, and any such system satisfies: $t_h$ is invertible in $B_{\m
 
 ## Proof depends on
 
-- [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-formal-groups.md), for Proposition 7.35: the surjectivity of $\theta$ on $P_{h,1}^+$, $V_h \ne 0$, and Lemma 7.33 (the one-dimensionality of $V_h$, the surjectivity of the norm map onto $V_1 = \mathbb{Q}_p t$, the invertibility of nonzero elements of $V_h$ in $B_{\mathrm{cris}}$, and the filtration positions of $x$ and $\varphi^i(x)$)
+- [The Lubin–Tate formal group over Z_{p^h} and the eigenspaces P^+_{h,1}](lubin-tate-comparison-in-the-crystalline-ring.md), whose Expansion includes the comparison with logarithmic evaluation, the kernel line and the filtration of its Frobenius conjugates
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md), for $V_1 = \mathbb{Q}_p t$ (Theorem 7.28 (2)); and $\theta(P_{h,d}^+) = C$ follows as $\theta(xy^{d-1}) = c$ for $x, y \in P_{h,1}^+$ with $\theta(x) = c$, $\theta(y) = 1$
 - the surjectivity of $V_{hr} \to V_h$ for all $h, r$, from which Fontaine–Ouyang deduce the existence of a compatible system; the simultaneous choice over all $h$ is left implicit in the source
 
