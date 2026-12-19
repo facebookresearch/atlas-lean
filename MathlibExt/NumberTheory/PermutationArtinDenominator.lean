@@ -127,10 +127,11 @@ public theorem permutation_artin_denominator {ι R : Type*} [Fintype ι] [Decida
 /-- **The three cubic permutation denominators.**
 On three letters the identity, the transposition interchanging the first two letters, and the
 cycle moving the first to the second and the second to the third have respective local
-denominators $(1-T)^3$, $(1-T)(1-T^2)$ and $1-T^3$.
+denominators $(1-T)^3$, $(1-T)(1-T^2)$ and $1-T^3$. Corollary of `Matrix.det_fin_three`: each
+determinant is expanded by that formula.
 
 Source: K. S. Kedlaya, *Artin L-functions*, p. 1, <https://kskedlaya.org/math204c-spr15/artin.pdf>.
-The explicit cubic list is derived here from the permutation determinant. -/
+The explicit cubic list is derived here. -/
 public theorem cubic_permutation_denominators {R : Type*} [CommRing R] (t : R) :
     (!![1-t,0,0;0,1-t,0;0,0,1-t]).det = (1-t)^3 ∧
     (!![1,-t,0;-t,1,0;0,0,1-t]).det = (1-t)*(1-t^2) ∧
