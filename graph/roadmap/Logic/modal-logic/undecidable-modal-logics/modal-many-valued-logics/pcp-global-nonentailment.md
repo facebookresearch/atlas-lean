@@ -21,10 +21,13 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 - [For the PCP encoding, a finite successor path suffices](path-countermodel.md)
 - [Reading PCP word codes from a path countermodel](path-countermodel-reads-pcp-words.md)
 - [Squared residuum between distinct powers](square-of-residuum-between-powers.md)
+- [The three-variable modal encoding of Post correspondence is computable](pcp-modal-encoding-computable.md)
+- [Truth values in rooted PCP countermodels are powers of the common parameter](pcp-countermodel-power-representation.md)
+- [The two word variables agree at the root of a PCP countermodel](pcp-countermodel-root-agreement.md)
 
 ## Expansion
 
-Record the computability of the encoding as an explicit prerequisite: the base-$s$ lengths and numerical exponents must give an effective construction of the finite formula syntax. Record the inclusion of safe finite path models in the finite-world class and of that class in the unrestricted class for the two immediate implications. A good expansion establishes the power representation and root agreement used to read a solution from a countermodel (Corollaries 3.5 and 3.7) for the instances and models used in the reduction.
+The base-$s$ digit lengths and numerical exponents determine finite formula syntax. Every safe finite successor-path model is a safe finite-world model, and every safe finite-world model belongs to the unrestricted safe class, so (4) implies (3) and (3) implies (2). For instances with positive first-coordinate codes, finite root height gives the induction for power representation, which in turn gives root agreement. The statement does not impose positivity: if some $x_i=0$ under the numerical convention of Definition 2.7 (p. 1585), that tile contributes $z^{x_i}=1$ in clause (3) (p. 1586), so the finite-height proof used here does not cover it. The converse still needs either a justification that the stated reduction may assume positive first-coordinate codes or a separate argument for instances with a zero first-coordinate code. The other remaining steps are to construct the path countermodel from a solution and, in the converse direction, justify passage to a rooted tree, parameter constancy, restriction to a finite successor path preserving the premises and the failure at its root, and extraction of a nonempty sequence of matching tile indices.
 
 ## Sources
 
