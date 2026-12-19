@@ -6,6 +6,7 @@
 - [Comparison of subharmonic and harmonic functions](subharmonic-comparison-with-harmonic-functions.md)
 - [A planar subharmonic function equals its punctured upper limit](a-planar-subharmonic-function-equals-its-punctured-upper-limit.md)
 - [Harmonic lifting on a ball](harmonic-lifting-on-a-ball.md)
+- [Sharp Green-function bounds for the harmonic measure of an off-center circular hole](harmonic-measure-of-an-off-center-small-hole.md)
 - [Harmonicity of the lower Perron envelope](harmonicity-of-the-lower-perron-envelope.md)
 - [Upper semicontinuous suprema of planar subharmonic functions](upper-semicontinuous-suprema-of-planar-subharmonic-functions.md)
 - [Subharmonic barrier at a boundary point](subharmonic-barrier-at-a-boundary-point.md)
