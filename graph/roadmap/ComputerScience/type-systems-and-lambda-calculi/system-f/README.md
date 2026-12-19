@@ -17,3 +17,4 @@
 - [Curry-style System F](curry-style-system-f/README.md)
 - [Full reduction and subject reduction for pure System F](full-reduction-and-subject-reduction-for-pure-sy/README.md)
 - [Atomic polymorphism](atomic-polymorphism/README.md)
+- [Reynolds's theorem: Polymorphism is Not Set-Theoretic](reynolds-polymorphism-not-set-theoretic.md)

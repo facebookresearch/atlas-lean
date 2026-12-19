@@ -51,3 +51,4 @@ Relations between formal theories and their structures: first-order languages of
 - [Undecidable theories](undecidable-theories/README.md)
 - [Computable structure theory](computable-structure-theory/README.md)
 - [Categoricity, stability and Morley's theorem](categoricity-and-stability/README.md)
+- [Lindström's theorem: first-order logic is the maximal compact logic with the Löwenheim–Skolem property](lindstrom-theorem.md)
