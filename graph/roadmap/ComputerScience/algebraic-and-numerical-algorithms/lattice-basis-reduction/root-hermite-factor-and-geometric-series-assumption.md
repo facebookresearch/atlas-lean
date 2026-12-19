@@ -26,7 +26,7 @@ Combining the two definitions: if $d\ge2$ and the GSA holds with ratio $\alpha$,
 
 ## Depends on
 
-- [The block Korkine–Zolotarev (BKZ) reduction algorithm](bkz-algorithm.md)
+- [The block Korkine–Zolotarev (BKZ) reduction algorithm](bkz-block-reduction-algorithm.md)
 
 ## Proof depends on
 
