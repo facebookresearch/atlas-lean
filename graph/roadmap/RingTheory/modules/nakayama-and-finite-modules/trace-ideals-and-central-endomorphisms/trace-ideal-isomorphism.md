@@ -18,9 +18,10 @@ $$
 
 ## Depends on
 
-- The base is a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) and $M$ is a [Finitely generated module](../../finitely-generated-module.md); faithfulness means its annihilator is the zero ideal.
-- Use [Linear map](../../../../Algebra/modules/linear-map.md) for functionals and endomorphisms. In [The `O`-linear dual of a module over an `O`-algebra](../../../../LinearAlgebra/linear-maps-and-duality/the-o-linear-dual-of-a-module-over-an-o-algebra/hom-equiv.md), taking both base and algebra to be $R$ gives the dual used here.
+- The base is a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) and $M$ is a [Finitely generated module](../../finitely-generated-module.md); faithfulness of $M$ is the [Faithful action](../../../../GroupTheory/permutation-groups/group-actions/faithful-action.md) condition for the scalar action of $R$ on $M$.
+- Use [Linear map](../../../../Algebra/modules/linear-map.md) for functionals, endomorphisms and the dual $M^*$.
 - The module version of [Range of a linear map as a subspace of its target](../../../../Algebra/modules/range-linear-map.md) gives each image $\alpha(M)$ as a submodule of $R$, hence an [Ideal of a ring](../../../commutative-rings/ideal.md); summing these images means taking finite sums of their elements.
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md) gives $M\otimes_R M^*$ and the evaluation pairing in the equivalent description of the trace ideal.
 
 ## Proof depends on
 
@@ -32,6 +33,16 @@ $$
 ## Related results
 
 - [Trace ideal of a tensor product with a projective factor](https://github.com/facebookresearch/atlas-lean/blob/6cab2e27c7551d26ee7cff9ed355d0b7cde639a5/graph/roadmap/RingTheory/commutative-rings/pure-ideals-and-finitely-generated-idempotent-id/trace-ideal-of-a-tensor-product-with-a-projective-factor.md) uses the same module-trace construction in a tensor-product formula; Lindo’s theorem concerns the center of an endomorphism ring instead.
+
+## Expansion
+
+A good expansion links these prerequisites:
+
+- Reflexive modules: the evaluation map into the double dual is bijective (Lindo, Definition 2.1, pp. 2–3; Mathlib has `Module.IsReflexive`; no page yet).
+- The center of a ring, here of $\operatorname{End}_R(M)$ (no page yet).
+- The trace ideal of a module and the trace pairing (Lindo, (2.0.1), pp. 2–3) (no page yet).
+- The injective $R$-algebra map $\sigma$ into the center (Lindo, (3.0.2), Lemma 3.1 and Proposition 3.2, pp. 6–8) (no page yet).
+- The inverse map for faithful torsionless modules (Lindo, Corollary 3.8, pp. 10–11) (no page yet).
 
 ## Sources
 
