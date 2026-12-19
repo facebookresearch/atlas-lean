@@ -21,10 +21,12 @@ Let graph subshifts of finite type, $\mathbb{Z}^2$-NN constraints, strongly peri
 ## Proof depends on
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Finite graphs in graph subshifts of finite type via strong periodicity](../periodic-points-and-minimal-periods/finite-graphs-via-strong-periodicity.md)
 
 ## Expansion
 
-A list of $\mathbb{Z}^2$-NN constraints defines both a graph SFT $\mathcal{Z}$ and a classical SFT $\mathcal{Z}'$ on the grid, contained in $\mathcal{Z}$. If $\mathcal{Z}'$ is strongly aperiodic, $\mathcal{Z}$ is in the first case; if $\mathcal{Z}'$ has a weakly periodic configuration, then it has a doubly periodic one, whose quotient is a finite graph (a torus) in $\mathcal{Z}$, and $\mathcal{Z}$ is in the second case (via Theorem 1 of the source: a graph SFT contains a finite graph exactly when it contains a strongly periodic graph with residually finite stabilizer). So the dichotomy is equivalent to strong aperiodicity of a two-dimensional SFT, which is undecidable by a theorem of Gurevich and Koryakov, a prerequisite still to be added. For clause 2, a word represents a cycle at the origin in every graph of $\mathcal{Z}^\Gamma_{\{0\}}$ exactly when it represents the identity of $\Gamma$ (Proposition 3), so the problem is the word problem of $\Gamma$, which is undecidable for some finitely presented group by the Novikov–Boone theorem.
+
+For the grid dichotomy, Proposition 3 (§5.3) gives a covering of each admissible graph by a colored infinite grid satisfying the same constraints. The [finite-graph criterion](../periodic-points-and-minimal-periods/finite-graphs-via-strong-periodicity.md) connects the existence of a finite graph with strong periodicity and residual finiteness. The undecidability step still requires the classical periodicity result on $\mathbb{Z}^2$ invoked in §5.4. For the Cayley-SFT clause, the Cayley graph itself tests whether the word represents the identity, and Proposition 3 ensures that a cycle in that Cayley graph maps to a cycle in every graph of the Cayley SFT. The universal cycle problem is therefore the word problem, to which the Novikov–Boone theorem applies.
 
 ## Sources
 
