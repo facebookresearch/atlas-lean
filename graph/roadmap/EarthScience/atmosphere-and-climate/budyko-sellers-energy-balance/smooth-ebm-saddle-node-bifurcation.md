@@ -27,7 +27,7 @@ Consequently, for $Q$ on the side of $Q_c$ matching the sign of $\alpha''(T_c)$ 
 
 - [Zero-dimensional Budyko–Sellers energy-balance model](zero-dimensional-budyko-sellers-model.md)
 - [Local attraction in a scalar energy-balance model](../stability-of-nonlinear-climate-feedback/local-attraction-in-a-scalar-energy-balance-model.md)
-- [Lyapunov's indirect method, instability](../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
+- [Lyapunov's indirect method, instability](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
 
 ## Sources
 

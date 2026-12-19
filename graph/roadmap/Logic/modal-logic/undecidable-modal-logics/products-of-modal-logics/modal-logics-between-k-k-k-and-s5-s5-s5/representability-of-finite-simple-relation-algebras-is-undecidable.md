@@ -6,9 +6,9 @@ Here relation algebras, simplicity and representability are as on [Relation alge
 
 ## Remarks
 
-The source states: "In the proofs we will use the following result of Hirsch–Hodkinson [7]: (∗) It is undecidable whether a finite simple relation algebra is representable." (p. 2), with the footnote: "In [7] this statement is not claimed for finite simple relation algebras, but for finite relation algebras in general only. However, this implies the result also for finite simple relation algebras, by taking subdirect decompositions. Or, in another way: the relation algebras constructed in the proof of [7] are clearly simple, thus the proof therein works for simple relation algebras as well." (p. 2, footnote 1).
+The source's proofs depend on a fact due to Hirsch–Hodkinson [7], which it labels (∗): no algorithm settles, for a finite simple relation algebra, whether it has a representation (p. 2). Footnote 1 on that page explains that [7] itself states the fact only for arbitrary finite relation algebras, and that the simple case is recovered by subdirect decomposition, or alternatively from the observation that the algebras constructed in [7]'s proof are plainly simple, so that its argument already covers them.
 
-Hirsch and Hodkinson state: "Theorem 8. The problem of deciding whether a finite relation algebra is representable or not is undecidable." (Hirsch and Hodkinson, p. 1423).
+Theorem 8 of Hirsch and Hodkinson: whether a given finite relation algebra can be represented cannot be decided (Hirsch and Hodkinson, p. 1423).
 
 ## Depends on
 
