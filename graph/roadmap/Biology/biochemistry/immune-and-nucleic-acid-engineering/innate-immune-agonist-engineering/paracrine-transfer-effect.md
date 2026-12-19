@@ -20,6 +20,7 @@ Research level. The page names a pattern that recurs in this subfield - a cell t
 
 - [Extracellular cGAMP and bystander activation](./extracellular-cgamp-and-bystander-activation.md)
 - [Cancer cells as a depot: host-cell dependence of a nanoparticle immunotherapy](./nanoparticle-depot-and-host-cell-dependence.md)
+- [Fixed-window proportionality of measured export](./fixed-window-export-proportionality.md)
 
 ## Proof depends on
 
@@ -27,7 +28,10 @@ None.
 
 ## Expansion
 
+
 Making this quantitative would require measured uptake and export rates for a defined particle in a defined cell type; a statement of whether the exported species is the particle or a subunit, since the two have different fates; evidence that the exported material remains active; and identifiability analysis for any transfer parameter. The Perspective's own observation that export can follow first-order kinetics is a starting point, not a parameterised model, and its case studies do not validate one.
+
+The fixed-window proportionality definition captures the reported relationship between the amount taken up and the amount exported for a measured component. It does not establish uptake or export rates, identify the exported species or its activity, or determine how much active material reaches a destination cell. A quantitative account of transfer still needs evidence for those steps and an analysis of which parameters the observations can identify.
 
 ## Sources
 
