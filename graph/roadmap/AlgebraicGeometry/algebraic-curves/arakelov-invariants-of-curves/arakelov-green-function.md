@@ -38,8 +38,11 @@ $$-\log \lVert dz \rVert_{\mathrm{Ar}}(a) = \lim_{b \to a} \bigl( \mathrm{gr}_X(
 
 - [The Arakelov $(1,1)$-form](arakelov-green-function-proof/arakelov-form.md), for the independence
   of the basis, the positivity and $\int_X \mu = 1$
-- [Arakelov's theorem on the Green function](arakelov-green-function-proof/arakelov-s-theorem.md),
-  for the existence and uniqueness of the Green function for $\mu$
+- [The normalized Green potential of a point](arakelov-green-function-proof/green-potential-of-a-point.md),
+  in the convention with logarithmic coefficient $1/(2\pi)$
+- [The logarithmic pole of the Green potential](arakelov-green-function-proof/logarithmic-pole-of-the-green-potential.md)
+- [Arakelov's theorem on the Green function](arakelov-green-function-proof/normalized-arakelov-green-function.md)
+- [Symmetry of the Arakelov–Green function](arakelov-green-function-proof/symmetry-of-the-arakelov-green-function.md)
 - [Two normalizations of the Arakelov–Green function](arakelov-green-function-proof/green-function-normalizations.md),
   which identifies Bruin's Green function for $\mu$ with the logarithm of Arakelov's
 - [Arakelov metrics](arakelov-green-function-proof/arakelov-metrics.md), for the metrics and the
