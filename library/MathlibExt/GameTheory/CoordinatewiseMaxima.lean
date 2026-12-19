@@ -16,6 +16,33 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 
 open MathlibExt.GameTheory.PotentialGame
 
+/-!
+# Coordinatewise maxima of a concave potential
+
+Characterizes pure Nash equilibria of a finite-player exact potential game on convex real
+strategy sets as global maximizers of the potential `Φ`, assuming `Φ` is concave on the feasible
+product and extends to a `C¹` function `F` on an open neighborhood `U`.
+
+## References
+
+* [D. Monderer and L. S. Shapley, *Potential Games* (§2, equation (2.2) with weights one and
+  Lemma 2.1)][monderer1996potential] (not read; unverified): exact potential games and the
+  reduction of pure Nash equilibria of `u` to those of the identical-interest potential game
+  (establishing the `←` sufficiency direction).
+* [M. Yildiz, *Potential Games* (slide 5, Proposition, part 2; slide 14,
+  Theorem)][yildiz2024potential]: slide 5 proves the `←` sufficiency direction for global
+  maximizers; slide 14 states the equivalence for correlated equilibria (hence for pure Nash
+  equilibria via point masses) when `P` itself is concave and `C¹` on convex strategy sets.
+* [P. Tseng, *Convergence of a Block Coordinate Descent Method for Nondifferentiable Minimization*
+  (§3, equations (4)–(5) and Lemma 3.1, pp. 479–480)][tseng2001block]: regularity of a
+  coordinatewise minimum on an open-neighborhood smooth domain (the coordinatewise-to-joint
+  step in the `→` necessity direction).
+* [S. Boyd and L. Vandenberghe, *Convex Optimization* (§4.2.3, equations (4.20)–(4.21),
+  p. 139)][boyd2004convex]: first-order optimality equivalence for differentiable convex
+  functions (used in both the joint step and the coordinate-slice step of the `→` direction via
+  `isMinOn_iff_forall_fderiv_nonneg`).
+-/
+
 namespace MathlibExt.GameTheory.PotentialGameWanted
 
 /-- **Coordinatewise maxima of a concave potential.** For finitely many players with
@@ -25,20 +52,30 @@ neighborhood has precisely its global maximizers as pure Nash equilibria.
 The cost-oriented game predicates are applied to negative payoffs and negative potential;
 decidable equality of players is used to express unilateral updates.
 
-Sources: D. Monderer and L. S. Shapley, *Potential Games*, Games and Economic Behavior 14
-(1996), 124–143, §2, equation (2.2) with weights one and Lemma 2.1;
-S. Boyd and L. Vandenberghe, *Convex Optimization* (2004), §4.2.3, equations (4.20)–(4.21);
-P. Tseng, *Convergence of a Block Coordinate Descent Method for Nondifferentiable
-Minimization*, Journal of Optimization Theory and Applications 109 (2001), 475–494,
-§3, equations (4)–(5) and Lemma 3.1; M. Yildiz, *Potential Games*, MIT OpenCourseWare
-14.126, Spring 2024, slide 14 (point masses) and slide 5, Proposition, part 2.
+The hypothesis `_hNonempty : ∀ i, (S i).Nonempty` stays in the signature to match the
+wanted statement and is intentionally unused in the proof because the feasible profile
+`x : ∀ i, ↥(S i)` already witnesses `⟨(x i : ℝ), (x i).2⟩ ∈ S i` for every player `i`.
 The convex optimality prerequisite is
-`MathlibExt.Analysis.Convex.FirstOrderCondition.isMinOn_iff_forall_fderiv_nonneg`,
-applied to the negative extension. -/
+`MathlibExt.Analysis.Convex.FirstOrderCondition.isMinOn_iff_forall_fderiv_nonneg`, applied
+to the negative extension `-F`.
+
+Sources:
+- `←` (global maximizer implies pure Nash equilibrium): [D. Monderer and L. S. Shapley,
+  *Potential Games* (§2, equation (2.2) with weights one and Lemma 2.1)][monderer1996potential]
+  (not read; unverified) and [M. Yildiz, *Potential Games* (slide 5, Proposition,
+  part 2)][yildiz2024potential].
+- `→` (pure Nash equilibrium implies global maximizer via slice and joint first-order
+  optimality): [P. Tseng, *Convergence of a Block Coordinate Descent Method for Nondifferentiable
+  Minimization* (§3, equations (4)–(5) and Lemma 3.1, pp. 479–480)][tseng2001block] and
+  [S. Boyd and L. Vandenberghe, *Convex Optimization* (§4.2.3, equations (4.20)–(4.21),
+  p. 139)][boyd2004convex].
+- Correlated-equilibrium formulation (giving both directions for point masses when `Φ` itself
+  is `C¹` and concave on convex strategy sets): [M. Yildiz, *Potential Games* (slide 14,
+  Theorem)][yildiz2024potential]. -/
 theorem isPureNash_iff_forall_potential_le
     {ι : Type*} [Fintype ι] [DecidableEq ι]
     (S : ι → Set ℝ)
-    (hNonempty : ∀ i, (S i).Nonempty)
+    (_hNonempty : ∀ i, (S i).Nonempty)
     (hConvex : ∀ i, Convex ℝ (S i))
     (u : ι → (∀ i, ↥(S i)) → ℝ)
     (Φ : (∀ i, ↥(S i)) → ℝ)
@@ -52,7 +89,6 @@ theorem isPureNash_iff_forall_potential_le
     (hExact : IsExactPotential (fun i x => -u i x) (fun x => -Φ x))
     (x : ∀ i, ↥(S i)) :
     IsPureNash (fun i y => -u i y) x ↔ ∀ y : ∀ i, ↥(S i), Φ y ≤ Φ x := by
-  refine (fun _ ↦ ?_) hNonempty
   constructor
   · intro hNash y
     let P : Set (ι → ℝ) := Set.pi Set.univ S

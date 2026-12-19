@@ -24,8 +24,8 @@ open MathlibExt.GameTheory.PotentialGameWanted
 
 /-- Positive test of `isPureNash_iff_forall_potential_le`: in a 2-player identical-interest game
 on `[0, 2]²` with concave quadratic potential `F(z) = 4 - (z 0 - 1)² - (z 1 - 1)²`, the profile
-`(1, 1)` is a pure Nash equilibrium and uniquely attains the global maximum `4`, while `(0, 0)`
-is not a pure Nash equilibrium. -/
+`(1, 1)` is the unique pure Nash equilibrium and uniquely attains the global maximum `4`, while
+`(0, 0)` is not a pure Nash equilibrium. -/
 theorem quadratic_potential_game_nash :
     let S : Fin 2 → Set ℝ := fun _ ↦ Set.Icc 0 2
     let F : (Fin 2 → ℝ) → ℝ := fun z ↦ 4 - (z 0 - 1) ^ 2 - (z 1 - 1) ^ 2
@@ -35,6 +35,8 @@ theorem quadratic_potential_game_nash :
     let xZero : ∀ i, ↥(S i) := fun _ ↦ ⟨0, by simp [S]⟩
     IsPureNash (fun i y ↦ -u i y) xStar ∧
       Φ xStar = 4 ∧
+      (∀ y : ∀ i, ↥(S i), Φ y = 4 → y = xStar) ∧
+      (∀ y : ∀ i, ↥(S i), IsPureNash (fun i z ↦ -u i z) y → y = xStar) ∧
       ¬IsPureNash (fun i y ↦ -u i y) xZero := by
   intro S F Φ u xStar xZero
   have hNonempty : ∀ i, (S i).Nonempty := fun _ ↦ ⟨1, by simp [S]⟩
@@ -59,16 +61,30 @@ theorem quadratic_potential_game_nash :
       ring
     linarith
   have hExact : IsExactPotential (fun i x ↦ -u i x) (fun x ↦ -Φ x) := fun _ _ _ ↦ rfl
-  have hiffStar := isPureNash_iff_forall_potential_le S hNonempty hConvex u Φ F Set.univ
-    isOpen_univ (Set.subset_univ _) hC1 (fun _ ↦ rfl) hConcave hExact xStar
-  have hiffZero := isPureNash_iff_forall_potential_le S hNonempty hConvex u Φ F Set.univ
-    isOpen_univ (Set.subset_univ _) hC1 (fun _ ↦ rfl) hConcave hExact xZero
-  refine ⟨hiffStar.mpr fun y ↦ ?_, ?_, ?_⟩
+  have hiff : ∀ z : ∀ i, ↥(S i),
+      IsPureNash (fun i y ↦ -u i y) z ↔ ∀ y : ∀ i, ↥(S i), Φ y ≤ Φ z :=
+    fun z ↦ isPureNash_iff_forall_potential_le S hNonempty hConvex u Φ F Set.univ
+      isOpen_univ (Set.subset_univ _) hC1 (fun _ ↦ rfl) hConcave hExact z
+  have huniq : ∀ y : ∀ i, ↥(S i), 4 ≤ Φ y → y = xStar := by
+    intro y hy
+    simp only [Φ, F] at hy
+    have h0 : (y 0 : ℝ) = 1 := by
+      nlinarith [sq_nonneg ((y 0 : ℝ) - 1), sq_nonneg ((y 1 : ℝ) - 1)]
+    have h1 : (y 1 : ℝ) = 1 := by
+      nlinarith [sq_nonneg ((y 0 : ℝ) - 1), sq_nonneg ((y 1 : ℝ) - 1)]
+    funext i
+    fin_cases i
+    · exact Subtype.ext h0
+    · exact Subtype.ext h1
+  refine ⟨(hiff xStar).mpr fun y ↦ ?_, ?_, fun y hy ↦ huniq y hy.ge, fun y hy ↦ ?_, ?_⟩
   · simp only [Φ, F, xStar]
     nlinarith [sq_nonneg ((y 0 : ℝ) - 1), sq_nonneg ((y 1 : ℝ) - 1)]
   · simp only [Φ, F, xStar]; norm_num
+  · have hmax := (hiff y).mp hy xStar
+    simp only [Φ, F, xStar] at hmax
+    exact huniq y (by linarith)
   · intro hNash
-    have hle := hiffZero.mp hNash xStar
+    have hle := (hiff xZero).mp hNash xStar
     simp only [Φ, F, xStar, xZero] at hle
     norm_num at hle
 
