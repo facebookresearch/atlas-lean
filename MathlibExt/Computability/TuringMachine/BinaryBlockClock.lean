@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 /-!
 # A clocked binary block compiler
 
-The source can write and then move every work head. Target primitives either write one bit
-or move one position per tape. The input is a separate read-only, blank-padded bit tape.
-Use Mathlib's pointed tapes and its block translation, but count physical tape operations,
+The source can write and then move every work head. In the proof's machine, each tick either
+writes one bit or moves one position per tape. The input is a separate read-only, blank-padded
+bit tape. Use Mathlib's pointed tapes and its block translation, but count physical tape operations,
 not the jumps of a TM1 program. The target finite control consists of dispatch labels and
 the residual subprograms of finitely many fixed instruction trees.
 -/
@@ -41,11 +41,9 @@ A missing direction keeps the head over its current symbol; a present direction 
 cell on the two-sided tape over an inhabited alphabet, with the default symbol used as blank.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Claim 1.8, pp. 19–20,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text gives a fixed-alphabet simulation with time $4\log_2 |\Gamma|\,T(n)$ using binary
-symbols and its special tape markers. The stay-or-unit-move operation on a two-way pointed
-tape is defined here. -/
+8 January 2007 web draft, <https://theory.cs.princeton.edu/complexity/book.pdf>, §1.2.1, pp. 15–17
+(not read; unverified), for heads that move left, right or stay, and Claim 1.11, p. 21
+(not read; unverified), for tapes infinite in both directions. -/
 def shift {B} [Inhabited B] (d : Option Dir) (t : Tape B) := d.elim t (fun e => t.move e)
 
 /-- **Local work-tape transition with a separate binary input.**
@@ -55,11 +53,11 @@ and a replacement symbol and move for each work head. Heads may move left, right
 tapes are two-sided with the default work symbol as blank. Exits are absorbing.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Claim 1.8, pp. 19–20,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text gives a fixed-alphabet simulation with time $4\log_2 |\Gamma|\,T(n)$ using binary
-symbols and its special tape markers. The two-sided tapes, separate read-only raw binary input
-and absorbing Boolean exits are the machine conventions defined here. -/
+8 January 2007 web draft, <https://theory.cs.princeton.edu/complexity/book.pdf>, §1.2.1, pp. 15–17
+(not read; unverified), for the machine model with a read-only input tape, and Claim 1.11, p. 21
+(not read; unverified), for tapes infinite in both directions. Defined here: a raw read-only bit
+input with blank padding and no start symbol, the verdict as a Boolean exit label instead of an
+output tape and halting state, and the default symbol as the only designated work symbol. -/
 structure Machine (k : ℕ) (A Q : Type) where
   start : Q
   table : Q → Option Bool → (Fin k → A) → (Q ⊕ Bool) × Option Dir × (Fin k → A × Option Dir)
@@ -72,11 +70,9 @@ and $k$ pointed work tapes. A live label consults the table on the scanned symbo
 chosen work symbols, moves the heads, and takes the successor. A verdict makes no further change.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Claim 1.8, pp. 19–20,
-<https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text gives a fixed-alphabet simulation with time $4\log_2 |\Gamma|\,T(n)$ using binary
-symbols and its special tape markers. The simultaneous write and head moves and the absorbing
-verdict are the local semantics defined here. -/
+8 January 2007 web draft, <https://theory.cs.princeton.edu/complexity/book.pdf>, §1.2.1, pp. 15–17
+(not read; unverified), for steps that write and move the heads at once and for no change after
+halting. The verdict as a Boolean exit label is defined here. -/
 def Machine.step (M : Machine k A Q)
     (c : (Q ⊕ Bool) × Tape (Option Bool) × (Fin k → Tape A)) :
     (Q ⊕ Bool) × Tape (Option Bool) × (Fin k → Tape A) :=
@@ -366,9 +362,7 @@ For finite control $Q$ and a finite work alphabet $A$ containing a designated bl
 machine simulates a deterministic $k$-work-tape decider on every raw bit word. Write
 $b=\lceil\log_2 |A|\rceil$. After $(4b+2)t$ target ticks the Boolean verdict agrees in both
 directions with time $t$ of the source. Both have a separate read-only bit port and use two-way
-work tapes. A block has $b$ bits; false padding represents the source blank. In this clock
-$b$ outward reads, $2b$ ticks for backward moves and writes, and $b$ ticks for the prescribed
-work-head moves are bracketed by one input dispatch and one input-move/verdict commit.
+work tapes.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 1.8, pp. 19–20,
@@ -380,6 +374,10 @@ target ticks per $t$ source steps is proved here, not the book’s $4b$ clock. -
 theorem binary_simulation [Fintype A] [Finite Q] (M : Machine k A Q) :
     ∃ (S : Type) (_ : Finite S) (N : Machine k Bool S), ∀ w t v,
       N.status w ((4 * Nat.clog 2 (Fintype.card A) + 2) * t) = .inr v ↔ M.status w t = .inr v := by
+  -- The proof's machine: a block has `b` bits, and false padding represents the source blank.
+  -- Each simulated step takes `b` outward reads, `2b` ticks for backward moves and writes, and
+  -- `b` ticks for the prescribed work-head moves, bracketed by one input dispatch and one
+  -- input-move/verdict commit.
   classical
   let d := Nat.clog 2 (Fintype.card A)
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := A) (β := Fin d → Bool)
