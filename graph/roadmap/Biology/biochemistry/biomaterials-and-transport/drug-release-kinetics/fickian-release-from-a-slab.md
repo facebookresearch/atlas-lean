@@ -22,10 +22,15 @@ None.
 
 - [Single-mode solution of the Dirichlet heat equation](../../../../Analysis/partial-differential-equations/heat-equation/single-mode-solution-of-the-dirichlet-heat-equation.md)
 - [Weak solutions of the one-dimensional heat equation](../../../../Analysis/partial-differential-equations/weak-solutions-of-parabolic-equations/weak-solutions-of-the-one-dimensional-heat-equation.md)
+- [Orthonormality of the sine basis on the unit interval](../../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md)
+- [Sine coefficients of a constant initial datum](sine-coefficients-of-a-constant-initial-datum.md)
+- [Series solution of Dirichlet diffusion in a slab](series-solution-of-dirichlet-diffusion-in-a-slab.md)
 
 ## Expansion
 
-Each term is a rescaled single Dirichlet mode; the sine coefficients of the constant $c_1 - c_0$ on $(0, 2\ell)$ are $4(c_1 - c_0)/((2k+1)\pi)$ for odd modes; uniform convergence of the series for $t \ge t_0 > 0$ and uniqueness of the weak solution identify the series with the solution. Integrating over $x$ and using $\sum_k (2k+1)^{-2} = \pi^2/8$ gives $M_t/M_\infty$. The short-time behaviour of $M_t/M_\infty$ (leading term proportional to $\sqrt{Dt}/\ell$) needs a separate lemma (Poisson summation or the image solution).
+Each term is a rescaled single Dirichlet mode; the sine coefficients of the constant $c_1 - c_0$ on $(0, 2\ell)$ are $4(c_1 - c_0)/((2k+1)\pi)$ for odd modes; uniform convergence of the series for $t \ge t_0 > 0$ and uniqueness of the weak solution identify the series with the solution. Integrating over $x$ and using $\sum_k (2k+1)^{-2} = \pi^2/8$ gives $M_t/M_\infty$.
+
+- Prove that $\sum_{k\ge0}(2k+1)^{-2}=\pi^2/8$ (not covered in Mircioiu et al., 2019, Section 3.2.2).
 
 ## Sources
 
