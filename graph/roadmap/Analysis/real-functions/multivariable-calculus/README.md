@@ -16,3 +16,4 @@ Functions on R^n: partial derivatives and the symmetry of mixed partials, gradie
 - [Integration in several variables](integration-in-several-variables/README.md)
 - [Path independence of line integrals and potentials](path-independence/README.md)
 - [Derivative of a quadratic form along a curve](quadratic-derivative/README.md)
+- [Almost everywhere differentiability within a set](almost-everywhere-differentiability-within-a-set.md)
