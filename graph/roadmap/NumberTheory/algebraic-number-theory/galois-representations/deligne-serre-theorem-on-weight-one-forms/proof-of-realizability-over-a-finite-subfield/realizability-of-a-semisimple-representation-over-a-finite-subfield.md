@@ -17,15 +17,6 @@ isomorphic to $\varphi$. So $\varphi$ is isomorphic to all its conjugates under 
 
 This is Lemme 6.13 of Deligne–Serre.
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-- [Semisimple representations with the same characteristic polynomials are isomorphic](semisimple-representations-with-equal-characteristic-polynomials-are-isomorphic.md), for $\sigma(\varphi) \cong \varphi$
-- [Descent of a Galois-stable semisimple representation over a finite field](descent-of-galois-stable-representations-over-finite-fields.md), for the realization over $k$
-
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,

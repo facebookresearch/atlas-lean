@@ -24,7 +24,7 @@ $$L_{\mathrm{SI}}(\theta) = \prod_{j \in A} \frac{f(s_j \mid \theta)}{1 - F(s_j^
 
 with $s_j^{*} = 0$ (so the denominator is $1$) when no bound applies; the maximum matters only for a range that crosses the truncation point, and reduces to $s_j^{L}$ when $s_j^{L} \ge s_j^{*}$.
 
-Each factor is the probability (or density) of the observed event conditional on the selection event, so the product is the exact likelihood under independence, and maximizing or sampling from it yields consistent estimates of $\theta$ under the parametric model, whereas treating lower bounds as exact delays biases the delay distribution towards shorter values.
+Each factor is the probability (or density) of the observed event conditional on the selection event, so the product is the exact likelihood under independence.
 
 ## Remarks
 
