@@ -22,7 +22,7 @@ solves the forced wave equation with zero initial displacement and velocity: $u(
 - [Sine propagator for an abstract wave equation](abstract-wave-sine-propagator.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on

@@ -12,7 +12,7 @@ Thus the discrepancy from the displayed quadratic term is bounded by a constant 
 - [Regular Sturm–Liouville equation](../../sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/regular-equation.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

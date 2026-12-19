@@ -144,17 +144,13 @@ the realization probability of that own sequence. -/
 noncomputable def seqMass {i : ι} (μ : MixedStrategy A i) (T : List (OwnMove A i)) : ℝ≥0∞ :=
   μ.toOuterMeasure {s | Consistent s T}
 
-theorem seqMass_eq_tsum {i : ι} (μ : MixedStrategy A i) (T : List (OwnMove A i)) :
-    seqMass μ T = ∑' s, {s | Consistent s T}.indicator μ s :=
-  PMF.toOuterMeasure_apply μ _
-
 @[simp]
 theorem seqMass_nil {i : ι} (μ : MixedStrategy A i) : seqMass μ [] = 1 := by
-  simp [seqMass_eq_tsum]
+  simp [seqMass, PMF.toOuterMeasure_apply]
 
 theorem seqMass_le_one {i : ι} (μ : MixedStrategy A i) (T : List (OwnMove A i)) :
     seqMass μ T ≤ 1 := by
-  rw [seqMass_eq_tsum, ← μ.tsum_coe]
+  rw [seqMass, PMF.toOuterMeasure_apply, ← μ.tsum_coe]
   exact tsum_le_tsum fun s => Set.indicator_le_self _ _ s
 
 theorem seqMass_append_le {i : ι} (μ : MixedStrategy A i) (T T' : List (OwnMove A i)) :
@@ -247,7 +243,7 @@ theorem bind_pureDistribution_update_apply (t : ExtensiveFormGame ι I A) (i : �
     (μ : MixedStrategy A i) (π : ∀ i, PureStrategy A i) (l : t.Leaf) :
     (μ.bind fun s => t.pureDistribution (Function.update π i s)) l =
       t.otherReach i (pureBehavior π) l * seqMass μ (t.trace i l) := by
-  rw [PMF.bind_apply, seqMass_eq_tsum, ← ENNReal.tsum_mul_left]
+  rw [PMF.bind_apply, seqMass, PMF.toOuterMeasure_apply, ← ENNReal.tsum_mul_left]
   refine tsum_congr fun s => ?_
   rw [pureDistribution_update_apply]
   by_cases hs : Consistent s (t.trace i l)

@@ -65,30 +65,6 @@ open PerfectSubsetSumCover
 
 /-! ### Common helpers: equivalences, cardinalities, and discrete polynomial antiderivatives -/
 
-private theorem count_addEquiv {G K : Type*} [AddCommGroup G] [DecidableEq G]
-    [AddCommGroup K] [DecidableEq K] (e : G ≃+ K) : count G = count K := by
-  unfold count
-  apply Nat.card_congr (Equiv.subtypeEquiv (Equiv.finsetCongr e.toEquiv) ?_)
-  intro S
-  rw [Equiv.finsetCongr_apply]
-  have h (x : G) :
-      coverCount (fun y : S.map e.toEquiv.toEmbedding => (y : K)) (e x) =
-        coverCount (fun y : S => (y : G)) x := by
-    rw [← coverCount_reindex (S.equivMap e.toEquiv.toEmbedding)]
-    unfold coverCount
-    congr 1
-    apply Finset.filter_congr
-    intro I _
-    change (∑ i ∈ I, e (i : G)) = e x ↔ (∑ i ∈ I, (i : G)) = x
-    rw [← map_sum, e.injective.eq_iff]
-  change (∀ x : G, coverCount (fun y : S => (y : G)) x = 1) ↔
-    ∀ x : K, coverCount (fun y : S.map e.toEquiv.toEmbedding => (y : K)) x = 1
-  constructor
-  · intro hS x
-    obtain ⟨y, rfl⟩ := e.surjective x
-    exact (h y).trans (hS y)
-  · intro hS x
-    exact (h x).symm.trans (hS (e x))
 
 private theorem card_of_isPerfectCover {G : Type*} [AddCommGroup G] [DecidableEq G] [Fintype G]
     {n : ℕ} (hG : Fintype.card G = 2 ^ n) {S : Finset G} (hS : IsPerfectCover S) :
@@ -1046,7 +1022,7 @@ private theorem count_zmod_two_pow_prod_zero (m : ℕ) :
         rw [← ZMod.natCast_zmod_val y, hy0, Nat.cast_zero])
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
-  rw [count_addEquiv e, count_zmod_two_pow]
+  rw [count_congr e, count_zmod_two_pow]
 
 /-- **Perfect covers of a product of two cyclic 2-groups.** Write $C(K)$ for the number of
 perfect covers of a group $K$, and $a_{m,n} = C(\mathbb{Z}_{2^m} \oplus \mathbb{Z}_{2^n})$.
@@ -3375,7 +3351,7 @@ private theorem count_elem_prod_zmod_zero_left (n : ℕ) :
       left_inv := fun ⟨x, y⟩ => Prod.ext (funext fun i => i.elim0) rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
-  rw [count_addEquiv e, count_zmod_two_pow]
+  rw [count_congr e, count_zmod_two_pow]
 
 private theorem count_elem_prod_zmod_zero_right (m : ℕ) :
     count ((Fin m → ZMod 2) × ZMod (2 ^ 0)) = count (Fin m → ZMod 2) := by
@@ -3388,7 +3364,7 @@ private theorem count_elem_prod_zmod_zero_right (m : ℕ) :
         rw [← ZMod.natCast_zmod_val y, hy0, Nat.cast_zero])
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
-  exact count_addEquiv e
+  exact count_congr e
 
 /-- **Perfect covers of $(\mathbb{Z}_2)^m \oplus \mathbb{Z}_{2^n}$.** Write $C(K)$ for the number
 of perfect covers of a group $K$, and for natural numbers $m$ and $n$ let
@@ -3706,7 +3682,7 @@ public theorem count_elementary_prod_zmod_two_pow :
 
 private theorem count_prod_comm {G K : Type*} [AddCommGroup G] [DecidableEq G]
     [AddCommGroup K] [DecidableEq K] : count (G × K) = count (K × G) :=
-  count_addEquiv AddEquiv.prodComm
+  count_congr AddEquiv.prodComm
 
 private theorem count_zmod_two_pow_prod_two (n : ℕ) :
     (count (ZMod (2 ^ n) × ZMod 2) : ℚ) =
@@ -3948,7 +3924,7 @@ private theorem count_elem_one_prod_zmod (n : ℕ) :
       left_inv := fun ⟨f, y⟩ => Prod.ext (funext fun i => by rw [Fin.eq_zero i]) rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }
-  rw [count_addEquiv e, count_zmod_two_pow_prod_two]
+  rw [count_congr e, count_zmod_two_pow_prod_two]
 
 private theorem count_elem_two_prod_zmod (n : ℕ) :
     (count ((Fin 2 → ZMod 2) × ZMod (2 ^ n)) : ℚ) =
