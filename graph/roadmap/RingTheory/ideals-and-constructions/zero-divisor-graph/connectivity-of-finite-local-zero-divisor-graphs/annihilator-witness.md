@@ -8,7 +8,7 @@ Then $\alpha_R=\kappa_R=\lambda_R=\delta_R$. The witness is an element of the ma
 
 ## Depends on
 
-- [The annihilator count for a finite local ring](common-annihilator.md)
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 - [Counting the neighbors of a zero divisor by its annihilator](degree-from-an-annihilator.md)
 - [Cut sizes and minimum degree for a zero-divisor graph](cut-parameters.md)
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
@@ -16,8 +16,6 @@ Then $\alpha_R=\kappa_R=\lambda_R=\delta_R$. The witness is an element of the ma
 ## Proof depends on
 
 - [The common-annihilator lower bound on vertex connectivity](local-connectivity-bounds.md)
-- [Counting the neighbors of a zero divisor by its annihilator](degree-from-an-annihilator.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
 - [Common annihilators lie in every separating vertex cut](vertices-required-in-a-cut.md)
 
 ## Expansion

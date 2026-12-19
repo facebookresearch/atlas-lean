@@ -9,7 +9,7 @@ where $\alpha_R$ counts the nonzero elements annihilating $\mathfrak m$. The fir
 ## Depends on
 
 - [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [The annihilator count for a finite local ring](common-annihilator.md)
+- [The annihilator count for a finite local ring](nonzero-annihilator-count.md)
 - [Cut sizes and minimum degree for a zero-divisor graph](cut-parameters.md)
 
 ## Proof depends on
