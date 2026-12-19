@@ -22,7 +22,7 @@ maximize the prediction accuracy of $\tilde T_i = \tilde\beta_i^\top y$.
 
 ## Depends on
 
-- [Hazel's selection index](hazel-selection-index.md)
+- [The upper bound is attained exactly on the positive ray of `w`](smith-hazel-index/pearson-ratio-eq-upper-iff.md)
 - [Conditional expectation in the mixed model](../linear-mixed-models-and-blup/cond-exp-mixed-model.md)
 
 ## Expansion
