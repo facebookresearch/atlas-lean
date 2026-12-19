@@ -14,7 +14,7 @@ For each stable graph $\Gamma \in G_{g,n}$, a **decoration** $\theta$ on $\Gamma
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](psi-classes-on-mbar-gn.md)
 - [Arbarello–Cornalba and Mumford $\kappa$-classes on $\overline{\mathcal{M}}_{g,n}$](kappa-classes-on-mbar-gn.md)
 - [Normal bundle and self-intersection of boundary clutching morphisms](../stable-curves-and-deligne-mumford/excess-and-normal-bundle-of-boundary-clutching.md)
-- [Weighted Graph Class](../../../not-yet-classified/pixton-chow-operators/weighted-graph-class.md)
+- [Weighted Graph Class](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/weighted-graph-class.md)
 
 ## Proof depends on
 
@@ -23,7 +23,7 @@ For each stable graph $\Gamma \in G_{g,n}$, a **decoration** $\theta$ on $\Gamma
 - [Arbarello–Cornalba and Mumford $\kappa$-classes on $\overline{\mathcal{M}}_{g,n}$](kappa-classes-on-mbar-gn.md)
 - [Normal bundle and self-intersection of boundary clutching morphisms](../stable-curves-and-deligne-mumford/excess-and-normal-bundle-of-boundary-clutching.md)
 - [Compatibility of forgetful and boundary clutching morphisms](../stable-curves-and-deligne-mumford/stabilization-and-gluing-compatibility-for-forgetful-maps.md)
-- [Weighted Graph Class](../../../not-yet-classified/pixton-chow-operators/weighted-graph-class.md)
+- [Weighted Graph Class](../../../enumerative-geometry/relative-maps-and-degenerations/pixton-chow-operators/weighted-graph-class.md)
 
 ## Sources
 
