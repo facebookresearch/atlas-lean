@@ -3,6 +3,7 @@
 - [Metric outer measures](metric-outer-measure/README.md)
 - [Borel sets are measurable for a metric outer measure](borel-sets-and-metric-outer-measures/README.md)
 - [Hausdorff measure of dimension d](d-dimensional-hausdorff-measure/README.md)
+- [One-dimensional Hausdorff measure on the real line](hausdorff-measure-real.md)
 - [Monotonicity of Hausdorff dimension](hausdorff-dimension-monotonicity.md)
 - [Finite Hausdorff measure bounds dimension from above](dimension-upper-bound-from-finite-measure.md)
 - [Positive Hausdorff measure bounds dimension from below](dimension-lower-bound-from-positive-measure.md)
