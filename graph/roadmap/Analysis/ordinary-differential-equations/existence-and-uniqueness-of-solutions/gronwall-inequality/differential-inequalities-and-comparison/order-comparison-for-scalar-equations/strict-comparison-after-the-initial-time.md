@@ -5,13 +5,13 @@ Let $u$ solve $u^{\prime}=f(t,u)$ on $[t_0,T)$, and let $b$ be a strict upper so
 ## Depends on
 
 - [Strict upper and lower solutions of a scalar ODE](strict-lower-and-upper-solutions.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Fréchet derivative at a point](../../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [A function with a derivative at a point is continuous there](../../../../calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md): apply only at interior times.
-- [Comparison by right derivatives at points of contact](../../../../calculus-in-normed-spaces/frechet-derivatives/comparison-by-right-derivatives-at-contact.md): compare the solution with the upper curve, or the lower curve with the solution, on $[t_0,s]$ for $t_0<s<T$. At equality the two evaluations of $f$ agree. This gives weak order, including at $s$.
-- [Fermat's theorem at a local minimum](../../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-s-theorem-at-a-local-minimum.md): test an interior zero of the nonnegative gap $b-u$ or $u-a$ on a segment extending past the proposed contact time.
+- [A function with a derivative at a point is continuous there](../../../../../calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md): apply only at interior times.
+- [Comparison by right derivatives at points of contact](../../../../../calculus-in-normed-spaces/frechet-derivatives/comparison-by-right-derivatives-at-contact.md): compare the solution with the upper curve, or the lower curve with the solution, on $[t_0,s]$ for $t_0<s<T$. At equality the two evaluations of $f$ agree. This gives weak order, including at $s$.
+- [Fermat's theorem at a local minimum](../../../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-s-theorem-at-a-local-minimum.md): test an interior zero of the nonnegative gap $b-u$ or $u-a$ on a segment extending past the proposed contact time.
 
 ## Expansion
 
