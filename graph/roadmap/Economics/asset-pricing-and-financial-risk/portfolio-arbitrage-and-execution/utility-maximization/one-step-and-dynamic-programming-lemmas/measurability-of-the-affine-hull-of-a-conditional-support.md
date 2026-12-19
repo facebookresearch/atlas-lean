@@ -11,10 +11,13 @@ $$\{(\omega, x) : x \in D(\omega)\} \in \mathcal H \otimes \mathcal B(\mathbb R^
 ## Proof depends on
 
 - [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Conditional-support graph via null basic open sets](conditional-support-graph-via-null-basic-open-sets.md)
+- [Measurability of the closed convex hull of a conditional support](measurability-of-the-closed-convex-hull-of-a-conditional-support.md)
+- [Dilation formula for the affine hull of a conditional support](dilation-formula-for-the-affine-hull-of-a-conditional-support.md)
 
 ## Expansion
 
-A proof must establish: the complement of the support is the union of the basic open sets $G$ with $\mu(G, \omega) = 0$, so the support is a random closed set; a dense sequence of measurable selections (Castaing and Valadier, *Convex Analysis and Measurable Multifunctions*, Theorem III.22) makes its closed convex hull a random set (Theorem III.40 there); and for a measurable selection $\nu$ of the hull, $D = \bigcup_n n(Z - Z) + \nu$. The cited theorems need their own pages, linked here. Until these are in place, this page is not ready.
+The support-graph formula identifies the complement as a countable union of measurable rectangles. The closed-convex-hull lemma records the next measurability conclusion, and the dilation formula identifies the affine hull pointwise. Castaing and Valadier's Theorems III.22 (p. 74) and III.40 (p. 87) still need dedicated pages for the dense measurable selections and the closed-convex-hull step. The final step must also justify joint measurability of the translated dilation union.
 
 ## Sources
 

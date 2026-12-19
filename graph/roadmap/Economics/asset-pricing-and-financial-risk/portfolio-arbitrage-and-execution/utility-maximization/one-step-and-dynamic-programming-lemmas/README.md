@@ -14,6 +14,9 @@ One-step strategies can be projected onto the conditional support of the price i
 - [Convergent random subsequences](convergent-random-subsequences.md)
 - [Continuously differentiable versions of conditional expectations](continuously-differentiable-versions-of-conditional-expectations.md)
 - [The growth bounds as asymptotic elasticity conditions](growth-bounds-as-asymptotic-elasticity-conditions.md)
+- [Conditional-support graph via null basic open sets](conditional-support-graph-via-null-basic-open-sets.md)
+- [Measurability of the closed convex hull of a conditional support](measurability-of-the-closed-convex-hull-of-a-conditional-support.md)
+- [Dilation formula for the affine hull of a conditional support](dilation-formula-for-the-affine-hull-of-a-conditional-support.md)
 
 ## Sources
 
