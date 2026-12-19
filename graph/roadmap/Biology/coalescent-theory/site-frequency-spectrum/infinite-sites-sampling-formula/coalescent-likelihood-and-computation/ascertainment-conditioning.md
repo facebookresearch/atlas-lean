@@ -13,6 +13,8 @@ with $\binom{j}{d} = 0$ for $j < d$ (Equation 2). For $2 \le d \le n$ every $a(x
 3. The maximum-likelihood reconstitution of the spectrum and its closed form $\hat p_x \propto n_x/a(x)$, which requires $a(x) > 0$ for every $x$.
 4. Use of the corrected spectrum or of the conditioned likelihood in demographic inference, and the bias when ascertainment is ignored.
 
+For varying discovery depths, use the [likelihood with recorded depths](ascertainment-likelihood-recorded-depths.md) when each locus has a recorded depth, and the [ascertainment probability with unrecorded depth](ascertainment-probability-unrecorded-depth.md) when only the pre-ascertainment depth law is known. When reads can repeat a chromosome, the [distinct-chromosome count law](distinct-chromosomes-in-discovery-reads.md) distinguishes read depth from the number of distinct copies. The [likelihood-ratio statistic for the standard neutral spectrum](ascertainment-neutral-likelihood-ratio.md) gives one use of the conditioned likelihood. Still to expand: the derivation of the basic fixed-depth correction (Equations 1–3), the discovery-frequency cutoff (Equation 4), and propagation of spectrum-estimation uncertainty into demographic inference (Hypothesis testing and confidence intervals).
+
 ## Sources
 
 - R. Nielsen, M. J. Hubisz and A. G. Clark, Reconstituting the frequency spectrum of ascertained single-nucleotide polymorphism data, Genetics 168 (2004), 2373–2382, Equations 1–5 (basic case: Equations 1–3) and Figure 1. <https://doi.org/10.1534/genetics.104.031039>
