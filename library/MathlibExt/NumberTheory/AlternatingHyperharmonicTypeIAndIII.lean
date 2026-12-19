@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.AlternatingHyperharmonicTypeII
-import all MathlibExt.NumberTheory.AlternatingHyperharmonicTypeII
 import Mathlib.NumberTheory.BernoulliPolynomials
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Nat.Choose.Sum
