@@ -12,7 +12,7 @@ Linear-regular and rigid equational theories, flabby terms and interpretations b
 - [Conservative interpretations](conservative-interpretations.md)
 - [Linear-regular interpretations](linear-regular-interpretations.md)
 - [The theory T₀ with the axiom l(x₁, x₂) = r(x₂, x₁)](the-theory-t0.md)
-- [T₀ is rigid](t0-is-rigid.md)
+- [Rigidity of T0](rigidity-of-t0/README.md)
 - [The equational theory of an instance of the word problem for monoids](theory-of-a-word-problem-instance.md)
 - [Unary terms are provably equal in the theory of an instance exactly when their words are Thue equivalent](unary-terms-and-thue-equivalence.md)
 - [The symbol α takes no part in a rewrite step by a word equation of the theory of an instance](alpha-takes-no-part-in-word-rewrite-steps.md)
