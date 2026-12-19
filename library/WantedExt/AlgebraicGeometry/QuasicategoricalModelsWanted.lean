@@ -31,10 +31,6 @@ open MathlibExt.AlgebraicTopology.QuasicategoricalModels
 
 universe u v w
 
-/-- The actual equivalence-edge core of a quasicategory is a Kan complex. -/
-theorem_wanted quasicategory_core_kan (X : SSet) [SSet.Quasicategory X] :
-  SSet.KanComplex (core X)
-
 /-- Choose the categorical injective replacement of an actual diagram. -/
 def_wanted categorical_fibrant_diagram_replacement (J : Type v) [Category.{w} J]
     (D : J ⥤ SSet.{max u v w}) : CategoricalDiagramReplacement.{u, v, w} D
