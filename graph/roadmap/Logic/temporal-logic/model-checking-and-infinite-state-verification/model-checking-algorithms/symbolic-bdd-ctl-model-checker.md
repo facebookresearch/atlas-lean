@@ -21,7 +21,7 @@ Using [binary decision diagrams](../../../propositional-logic/binary-decision-di
 3. **Symbolic existential until.** For ROBDDs $B_\varphi$ and $B_\psi$ representing subsets of $S$, define the sequence $(Z_j)_{j \ge 0}$ by
 
     $$
-    Z_0 = \mathrm{leaf}(\mathrm{false}), \qquad Z_{j+1} = \mathrm{apply}\bigl(\vee,\, B_\psi,\, \mathrm{apply}(\wedge,\, B_\varphi,\, \mathrm{EX}_{\mathrm{BDD}}(Z_j))\bigr).
+    Z_0 = B_\psi, \qquad Z_{j+1} = \mathrm{apply}\bigl(\vee,\, Z_j,\, \mathrm{apply}(\wedge,\, B_\varphi,\, \mathrm{EX}_{\mathrm{BDD}}(Z_j))\bigr).
     $$
 
     Define $\mathrm{EU}_{\mathrm{BDD}}(B_\varphi, B_\psi)$ to be $Z_k$ for the least $k \ge 0$ with $Z_{k+1} = Z_k$.
@@ -29,7 +29,7 @@ Using [binary decision diagrams](../../../propositional-logic/binary-decision-di
 4. **Symbolic existential globally.** For an ROBDD $B_\varphi$ representing a subset of $S$, define the sequence $(Z_j)_{j \ge 0}$ by
 
     $$
-    Z_0 = B_S, \qquad Z_{j+1} = \mathrm{apply}\bigl(\wedge,\, B_\varphi,\, \mathrm{EX}_{\mathrm{BDD}}(Z_j)\bigr).
+    Z_0 = B_\varphi, \qquad Z_{j+1} = \mathrm{apply}\bigl(\wedge,\, Z_j,\, \mathrm{EX}_{\mathrm{BDD}}(Z_j)\bigr).
     $$
 
     Define $\mathrm{EG}_{\mathrm{BDD}}(B_\varphi)$ to be $Z_k$ for the least $k \ge 0$ with $Z_{k+1} = Z_k$.
@@ -47,7 +47,7 @@ Using [binary decision diagrams](../../../propositional-logic/binary-decision-di
 
 ## Remarks
 
-The source's claims beyond the statement above. Katoen (Lecture 19, slides 23/40–24/40) initializes the $\mathsf{EU}$ iteration at $f_0 = B_\psi$ with $f_{j+1} = f_j \vee (B_\varphi \wedge \mathrm{EX}_{\mathrm{BDD}}(f_j))$ and the $\mathsf{EG}$ iteration at $f_0 = B_\varphi$ with $f_{j+1} = f_j \wedge \mathrm{EX}_{\mathrm{BDD}}(f_j)$, terminating when $f_j = f_{j-1}$. Burch, Clarke, McMillan, Dill and Hwang (Section 6, p. 155) and Clarke (Lecture 4, slide `Symbolic Model Checking` introducing `Check` and slide `Other Operators` rewriting `A[f U g]`) take $\mathsf{AX}$, $\mathsf{EF}$, $\mathsf{AF}$, $\mathsf{AG}$ and $\mathsf{AU}$ as syntactic abbreviations rewritten in terms of $\neg$, $\wedge$, $\mathsf{EX}$, $\mathsf{EU}$ and $\mathsf{EG}$ on total Kripke structures; the $\mathsf{AU}$ clause above handles the primitive universal-until constructor of [CTL formulas](../../computation-tree-logic/formula.md) by that rewriting.
+The source's claims beyond the statement above. Katoen (Lecture 10, handout `mc2019_handout_lec11.pdf`, slides 13/44, 15/44, 17/44 and 35/44) transforms arbitrary CTL formulas into existential normal form over transition systems without terminal states using $\forall(\Phi\,\mathsf{U}\,\Psi) \equiv \neg\exists(\neg\Psi\,\mathsf{U}\,(\neg\Phi \wedge \neg\Psi)) \wedge \neg\exists\square\neg\Psi$ and computes satisfaction sets bottom-up on the parse tree; the $\mathsf{AU}$ clause above handles the primitive universal-until constructor of [CTL formulas](../../computation-tree-logic/formula.md) via that equivalence and De Morgan's law on relative complements.
 
 ## Depends on
 
@@ -66,7 +66,5 @@ None.
 
 ## Sources
 
-- J. R. Burch, E. M. Clarke, K. L. McMillan, D. L. Dill and L. J. Hwang, "Symbolic Model Checking: $10^{20}$ States and Beyond", *Information and Computation* 98(2):142–170, 1992, [doi:10.1016/0890-5401(92)90017-A](https://doi.org/10.1016/0890-5401(92)90017-A), author's copy at <https://www.cs.cmu.edu/~emc/papers/Papers%20In%20Refereed%20Journals/92_symbolic_1020states_beyond.pdf>, Section 4, Fig. 2, pp. 149–151 (BDD fixed-point iteration from the false BDD until equality), and Sections 6–6.1, pp. 155–156 (CTL rewriting and fixed-point characterizations of $\mathbf{EX}$, $\mathbf{EG}$ and $\mathbf{EU}$).
-- J.-P. Katoen, *Model Checking*, Lecture 19: Symbolic Model Checking with BDDs, RWTH Aachen University, WiSe 2019/2020, <https://old.moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019_handout_lec19.pdf>, slides 22/40–24/40 (symbolic backward image and iterative computation of $\mathrm{Sat}(\exists(C\,\mathsf{U}\,B))$ and $\mathrm{Sat}(\exists\Box B)$ on represented state sets until equality).
-- E. M. Clarke, Jr., *Model Checking IV: Symbolic Model Checking*, Carnegie Mellon University, 15-817, Fall 2009, Lecture 4 slides, <https://www.cs.cmu.edu/afs/cs.cmu.edu/usr/emc/www/15817-f09/lecture4.pdf>, slide `Symbolic Model Checking` (recursive `Check`), the three slides `Symbolic Model Checking (Cont.)` defining `CheckEX`, `CheckEU` and `CheckEG`, and slide `Other Operators` (rewriting `A[f U g]`).
-- E. M. Clarke, O. Grumberg and D. A. Peled, *Model Checking*, MIT Press, 1999 (not read; unverified).
+- J.-P. Katoen, *Model Checking*, Lecture 10: CTL Model Checking, RWTH Aachen University, WiSe 2019/2020, handout <https://old.moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019_handout_lec11.pdf>, slides 13/44, 15/44, 17/44, 24/44, 28/44 and 35/44 (existential normal form, rewriting of $\forall(\Phi\,\mathsf{U}\,\Psi)$, bottom-up computation of $\mathrm{Sat}(\Phi)$ and iterative fixed-point computation of $\exists(\Phi\,\mathsf{U}\,\Psi)$ and $\exists\square\Phi$).
+- J.-P. Katoen, *Model Checking*, Lecture 19: Symbolic Model Checking with BDDs, RWTH Aachen University, WiSe 2019/2020, <https://old.moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019_handout_lec19.pdf>, slides 22/40-24/40 (symbolic backward image and iterative ROBDD computation of $\mathrm{Sat}(\exists(C\,\mathsf{U}\,B))$ from $f_0 = \chi_B$ and $\mathrm{Sat}(\exists\square B)$ from $f_0 = \chi_B$ until $f_j = f_{j-1}$).

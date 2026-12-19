@@ -40,6 +40,5 @@ $$
 
 ## Sources
 
+- J.-P. Katoen, *Model Checking*, Lecture 18: Reduced Ordered Binary Decision Diagrams, RWTH Aachen University, WiSe 2019/2020, <https://old.moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019_handout_lec18.pdf>, slides 10/47 and 34/47 (existential quantification of switching functions and universality and canonicity of ROBDDs).
 - J.-P. Katoen, *Model Checking*, Lecture 19: Symbolic Model Checking with BDDs, RWTH Aachen University, WiSe 2019/2020, <https://old.moves.rwth-aachen.de/wp-content/uploads/WS1920/MC/mc2019_handout_lec19.pdf>, slide 22/40 (symbolic backward image $\exists \bar x'.\,(\Delta(\bar x, \bar x') \wedge f_j(\bar x'))$).
-- J. R. Burch, E. M. Clarke, K. L. McMillan, D. L. Dill and L. J. Hwang, "Symbolic Model Checking: $10^{20}$ States and Beyond", *Information and Computation* 98(2):142–170, 1992, [doi:10.1016/0890-5401(92)90017-A](https://doi.org/10.1016/0890-5401(92)90017-A), author's copy at <https://www.cs.cmu.edu/~emc/papers/Papers%20In%20Refereed%20Journals/92_symbolic_1020states_beyond.pdf>, Section 4, pp. 149–150, and Section 6.1, p. 156 ($\mathbf{EX}\,f = \lambda s[\exists t[f(t) \wedge N(s, t)]]$).
-- E. M. Clarke, Jr., *Model Checking IV: Symbolic Model Checking*, Carnegie Mellon University, 15-817, Fall 2009, Lecture 4 slides, <https://www.cs.cmu.edu/afs/cs.cmu.edu/usr/emc/www/15817-f09/lecture4.pdf>, slide `Symbolic Model Checking (Cont.)` defining `CheckEX` ($\mathit{CheckEX}(f(\bar v)) = \exists \bar v'[f(\bar v') \wedge R(\bar v, \bar v')]$).
