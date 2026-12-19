@@ -1,14 +1,15 @@
 # Space rule for parallel supply reservoirs
 
-**Definition.** Consider $n\ge 2$ reservoirs in parallel supplying a shared demand:
-water for that demand can come from one reservoir or a combination of them. Fix a
-planning interval during the refill season. For each $i\in\{1,\ldots,n\}$ let
+Onen (§2.2.4, p. 28) describes a coordination goal for parallel reservoirs that can
+meet a common demand individually or together. The space rule seeks to equalise ratios:
+for each reservoir, compare the space left when a chosen interval closes with the
+inflow expected over the remainder of that refill season.
 
-- $E_i\ge 0$ be the unused capacity of reservoir $i$ when the interval ends;
-- $F_i>0$ be the inflow volume forecast for that reservoir from then until the season ends.
-
-Both quantities are real volumes in a common unit. The **space rule** aims to leave the
-same ratio of unused capacity to forecast inflow at every reservoir. Its target is
+**Definition.** Consider $n$ such reservoirs, where $n$ is an integer with $n\ge 2$.
+Fix an interval during refill. For each $i\in\{1,\ldots,n\}$, write $E_i\ge 0$ for the
+unused capacity of reservoir $i$ at the close of the interval and $F_i$ for its predicted
+inflow volume from then until the season ends. Use real volumes in a common unit.
+For this definition take $F_i>0$ for every $i$. We write the **space-rule target** as
 
 $$
 \frac{E_i}{F_i}=\frac{E_j}{F_j}\qquad (1\le i,j\le n).
