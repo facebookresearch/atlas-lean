@@ -8,7 +8,7 @@ If some level collection is unbalanced, a separating direction lowers all its ex
 
 ## Depends on
 
-- [Nucleolus and prenucleolus](nucleolus-and-prenucleolus.md)
+- [Nucleolus of a TU game](nucleolus-and-prenucleolus.md)
 - [Balanced cooperative game](../bondareva-shapley-theorem/is-balanced.md)
 
 ## Proof depends on
