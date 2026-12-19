@@ -15,7 +15,7 @@
 - [D-infinity is a model of the beta-eta calculus](d-infinity-is-a-model-of-the-beta-eta-calculus.md)
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
 - [Finite elements are definable in PCF with the parallel conditional](finite-elements-are-definable-with-parallel.md)
-- [Full abstraction of PCF with the parallel conditional](full-abstraction-of-pcf-with-the-parallel.md)
+- [Adequacy and full abstraction for parallel PCF](parallel-pcf/README.md)
 - [Computable elements of the PCF model](computable-elements-of-the-pcf-model.md)
 - [The continuous existential in the PCF model](continuous-existential.md)
 - [The continuous existential separates computability from definability in parallel PCF](continuous-existential-separation.md)
