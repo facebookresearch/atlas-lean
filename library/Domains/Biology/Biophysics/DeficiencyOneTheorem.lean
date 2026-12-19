@@ -589,8 +589,11 @@ private theorem log_mono_div [Fintype S] {x y : S → ℝ} (hx : ∀ s, 0 < x s)
   rw [Real.log_pow, Real.log_pow]
   ring
 
-/-- The complex-composition map applied to the Laplacian is a weighted sum of reaction
-vectors. -/
+/-- Let `θ` be a linkage class with finitely many complexes and reactions. Give each reaction
+`r` in `θ` a real weight `a r` and each complex `c` in `θ` a real value `z c`, with no sign
+restrictions. For each species `i`, the `i`-coordinate of the complex-composition map applied
+to the class Laplacian of `z` is the sum of `a r * z (src r) * (prod r i - src r i)` over
+reactions `r` in `θ`, with the difference taken in `ℝ`. -/
 theorem sum_mul_lap [Fintype θ.supp] [DecidableEq θ.supp]
     [Fintype {r // N.linkageClassOf r = θ}] (a : {r // N.linkageClassOf r = θ} → ℝ)
     (z : θ.supp → ℝ) (i : S) :
@@ -611,7 +614,11 @@ theorem sum_mul_lap [Fintype θ.supp] [DecidableEq θ.supp]
   simp [sK, tK]
 
 open Classical in
-/-- Each coordinate of the class field is a sum over the reactions in that class. -/
+/-- For a network with finitely many species and reactions, the `i`-coordinate of the
+mass-action field of a linkage class `θ` at `x` with rates `k` is the sum over reactions `r`
+in `θ` of `k r * (∏ s, x s ^ src r s) * (prod r i - src r i)`. The product is the monomial
+of the source complex and the difference is taken in `ℝ`. The state and rates may be arbitrary
+real vectors. -/
 theorem linkageClassField_eq_sum [Fintype S] [Fintype ρ] (k : ρ → ℝ) (x : S → ℝ) (i : S) :
     N.linkageClassField θ k x i =
       ∑ r : {r // N.linkageClassOf r = θ},
