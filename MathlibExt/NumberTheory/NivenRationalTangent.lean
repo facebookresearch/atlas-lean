@@ -16,9 +16,8 @@ import Mathlib.Tactic.Linarith
 
 ## References
 
-* A. Keilthy and A. Ní Ruairí,
-  *A Generalisation of Niven's Theorem for Trigonometric Functions*, arXiv:2508.06415v1 (2025),
-  Theorem 2.4, p. 4.
+* A. Keilthy and A. Ní Ruairí, *A Generalisation of Niven's Theorem for Trigonometric Functions*,
+  [arXiv:2508.06415v1](https://arxiv.org/pdf/2508.06415v1#page=4), Theorem 2.4, p. 4.
 -/
 
 namespace Real
@@ -26,9 +25,8 @@ namespace Real
 /-- **Rational tangent values at rational angles.** If $r$ is rational and the tangent is defined
 at $r\pi$, then a rational value of $\tan(r\pi)$ must be one of $0,1,-1$.
 
-Source: A. Keilthy and A. Ní Ruairí,
-*A Generalisation of Niven's Theorem for Trigonometric Functions*, arXiv:2508.06415v1 (2025),
-Theorem 2.4, p. 4. The statement is proved here. -/
+Source: A. Keilthy and A. Ní Ruairí, *A Generalisation of Niven's Theorem for Trigonometric
+Functions*, [arXiv:2508.06415v1](https://arxiv.org/pdf/2508.06415v1#page=4), Theorem 2.4, p. 4. -/
 public theorem niven_tan {r t : ℚ} (hc : cos (r * π) ≠ 0)
     (ht : tan (r * π) = (t : ℝ)) : t = 0 ∨ t = 1 ∨ t = -1 := by
   let x := (r : ℝ) * π
