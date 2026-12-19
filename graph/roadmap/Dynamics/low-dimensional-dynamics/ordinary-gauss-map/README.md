@@ -12,3 +12,4 @@ The interval system here is also the one in the [metric number theory roadmap](h
 
 - [Mass of a prescribed digit word](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/gauss-kuzmin-mass-eq-abs-logb.md) and [frequency of its occurrences along almost every expansion](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-masses-of-continued-fraction-string/gauss-kuzmin-string-frequency.md).
 - [The unweighted fixed function](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/is-eigenvalue-one.md) and [the Wirsing constant in the holomorphic model](../../../NumberTheory/continued-fractions-expansions/part-01/gauss-kuzmin-wirsing-operator/wirsing-constant.md).
+- [Gauss correlation bounds with cylinder approximation error](gauss-cylinder-approximation-bounds.md)
