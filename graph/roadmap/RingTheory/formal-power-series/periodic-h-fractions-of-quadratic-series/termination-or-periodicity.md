@@ -38,15 +38,19 @@ Under these hypotheses the H-fraction of $F$ exists. It either terminates or has
 
 ## Proof depends on
 
+- [Order of a product of formal power series](../units-order-and-completion/order-of-a-product.md), to determine the order in alternative 4.
+- [Divisibility of a series by a power of the variable](../units-order-and-completion/divisibility-by-a-power-of-the-variable.md), to test low coefficients in the substituted equation.
+- Polynomiality of the first substitution for a nonzero tail $F=vx^j/(D-x^{j+2}G)$ when $x^j\mid A$: show that $AD^2+Bvx^jD+Cv^2x^{2j}$ is divisible by $x^{2j+2}$ using the equation for $F$ and the polynomial divisibility test above.
+- Normalization of the resulting equation for $G$ in the two branches of alternative 3 and after cancellation of a common power in alternative 4 (Han, proof of Theorem 1.1, pp. 13–14 of the author’s manuscript).
 - [Existence and uniqueness of the H-fraction](existence-and-uniqueness.md)
 - [Periodicity for a normalized quadratic equation](normalized-quadratic-series.md)
-- [The transformed quadratic equation for an H-fraction tail](quadratic-tail.md)
+- [The transformed quadratic equation for an H-fraction tail](quadratic-tail.md), only for the normalized iteration, not the initial substitution in alternatives 3 and 4.
 - [Ultimate periodicity is unaffected by a finite prefix](../../../Dynamics/topological-symbolic-dynamics/eventually-periodic-sequences/is-ultimately-periodic-append-iff.md)
 - [Power series over a domain form a domain](../units-order-and-completion/power-series-over-a-domain.md)
 
 ## Expansion
 
-Use the normalized iteration for alternative 1. Supply the rational-series argument for alternative 2 and for $A=0$ in alternative 3. In the remaining part of alternative 3 separate the branches by the given constant coefficient, including in characteristic two. For alternative 4 choose the sign of the leading coefficient from the given series and normalize the transformed linear coefficient. Check that restoring a removed initial triple preserves the finite or eventually periodic conclusion.
+Use the normalized iteration for alternative 1. Supply the rational-series argument for alternative 2 and for $A=0$ in alternative 3. In the remaining part of alternative 3 separate the branches by the given constant coefficient, including in characteristic two. In alternative 3 compute the constant term of the new linear coefficient separately for $F(0)=0$ and $F(0)\ne0$. In alternative 4 take $j=k$ and the leading coefficient from the given series. Establish divisibility of all three transformed coefficients by $x^k$, cancel it and only then scale the linear coefficient to constant term one. Check that restoring a removed initial triple preserves the finite or eventually periodic conclusion.
 
 ## Sources
 
