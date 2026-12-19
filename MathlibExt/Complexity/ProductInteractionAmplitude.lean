@@ -27,9 +27,11 @@ the component $\sum_{T\subseteq S}(-1)^{|S|-|T|}m_T(x)$ has absolute value at mo
 $2^{|S|}$ times the largest absolute score on any word.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 8.19, p. 237, which asks for a supremum-norm bound on one
-component. The component is written by the alternating conditional-expectation formula in the
-proof of Theorem 8.35, p. 218; the pointwise finite-alphabet bound is proved here. -/
+May 2021 arXiv edition, Exercise 8.19, p. 237, stated for a finite probability space with full
+support, per Definition 8.1, p. 207 (not read; unverified), where the sup norm is the maximum over
+words. The component is $f^{=S}$ as defined in the proof of Theorem 8.35, p. 218, from the
+projections of Definition 8.17 (not read; unverified). The proof, and the case of a one-letter
+alphabet, are derived here. -/
 theorem product_interaction_amplitude {A : Type*} [Fintype A] [Nonempty A]
     (w : A → ℝ) (pos : ∀ a, 0 < w a) (law : (∑ a, w a) = 1) (n : ℕ)
     (f : (Fin n → A) → ℝ) (S : Finset (Fin n)) (x : Fin n → A) :
