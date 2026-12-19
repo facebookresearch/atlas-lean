@@ -60,10 +60,13 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {ν : Measure ℝ}
     [IsProbabilityMeasure ν] {X : ℕ → Ω → ℝ}
 
 /-- **Exact record-count law and permutation cycles.**
-For independent real observations with a common continuous distribution function, the chance
-of exactly $j$ strict upper records in the first $n$ observations is $c(n,j)/n!$, where $c$
-denotes the unsigned Stirling numbers of the first kind. This is the fraction of permutations
-with exactly $j$ cycles, counting fixed points; the first observation is always a record.
+Let $X_0,X_1,\dots$ be an infinite sequence of real random variables, mutually independent
+and all with the same law, whose distribution function is continuous. For all natural numbers
+$n$ and $j$, let $R_n$ be the number of strict upper records among the first $n$ observations
+$X_0,\dots,X_{n-1}$, so that $R_0=0$. The probability that $R_n=j$ is $c(n,j)/n!$, where $c$
+denotes the unsigned Stirling numbers of the first kind, and it also equals the fraction of
+permutations of $n$ elements with exactly $j$ cycles, counting fixed points. When $n>0$, the
+first observation is always a record.
 
 Sources:
 - A. Rényi, *Théorie des éléments saillants d’une suite d’observations* (1962),
@@ -98,9 +101,12 @@ public theorem upperRecord_count_stirling_cycle_law (hX : ∀ i, MeasurePreservi
     Fintype.card_perm, Fintype.card_fin] using hR⟩
 
 /-- **Probability generating polynomial of the record count.**
-For $n$ independent real observations with the same continuous CDF, let $R_n$ count their
-strict upper records, including the first if $n>0$. For each complex $z$,
-$\mathbb E[z^{R_n}]=\prod_{k=1}^n(1+(z - 1)/k)$, including the empty product at $n=0$.
+Let $X_0,X_1,\dots$ be an infinite sequence of real random variables, mutually independent
+and all with the same law, whose distribution function is continuous. For each natural number
+$n$, let $R_n$ count the strict upper records among the first $n$ observations
+$X_0,\dots,X_{n-1}$, including the first observation if $n>0$, so that $R_0=0$. For each
+complex $z$, $\mathbb E[z^{R_n}]=\prod_{k=1}^n(1+(z - 1)/k)$, including the empty product
+$1$ at $n=0$.
 
 Sources:
 - A. Rényi, *Théorie des éléments saillants d’une suite d’observations* (1962),
