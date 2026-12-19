@@ -19,7 +19,8 @@ None; this is a definition.
 
 ## Expansion
 
-A local prerequisite is the description of the degree of a nonconstant polynomial by its highest nonzero coefficient.
+
+[Absolute indecomposability](absolute-indecomposability.md) tests for a decomposition over an algebraic closure rather than just over the coefficient field. For a monic polynomial, [normalization of a two-factor decomposition](monic-bidecomposition-normalization.md) makes both factors monic and the inner factor vanish at zero. In positive characteristic, [tame descent](tame-normal-bidecomposition-descent.md) puts both normalized factors in the coefficient field when the characteristic does not divide the outer degree. A local prerequisite remains: the description of the degree of a nonconstant polynomial by its highest nonzero coefficient.
 
 ## Sources
 
