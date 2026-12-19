@@ -4,7 +4,7 @@ A class in a fixed ZFC universe is a subset of the type of all sets of that univ
 
 ## Idea
 
-Quantifying over all sets defines a class without producing a set that has exactly those members. This distinction permits a universal class without a universal set.
+A property of sets picks out a class: its members are the sets satisfying that property. A set can have precisely those members, but need not. For example, the property true of every set defines the universal class, although no set contains every set.
 
 ## Statements
 

@@ -1,6 +1,6 @@
 # Sets as extensional equivalence classes of pre-sets
 
-At universe level $u$, a pre-set consists of an index type in that universe and a family of child pre-sets indexed by it. The type of sets, in level $u+1$, is the quotient of pre-sets by extensional equivalence: every child on one side must have an equivalent child on the other, in both directions.
+At universe level $u$, pre-sets are built inductively. To construct one, choose an index type in that universe and, for each index, an already-built pre-set as its child. Thus no pre-set starts an infinite descending chain of children. The type of sets at level $u+1$ is the quotient by extensional equivalence, defined recursively: each child of either pre-set must have an equivalent child in the other.
 
 ## Sources
 
