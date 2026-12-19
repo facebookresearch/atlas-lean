@@ -10,3 +10,4 @@
 - [Schwarz derivative bound at the origin](schwarz-derivative-bound-at-zero.md)
 - [Rigidity in the Schwarz lemma](equality-in-schwarz-lemma.md)
 - [A Schwarz bound from several prescribed zeros](a-schwarz-bound-from-several-prescribed-zeros.md)
+- [Power maps have no uniform derivative bound on the whole disc](power-maps-have-no-uniform-derivative-bound-on-the-whole-disc.md)
