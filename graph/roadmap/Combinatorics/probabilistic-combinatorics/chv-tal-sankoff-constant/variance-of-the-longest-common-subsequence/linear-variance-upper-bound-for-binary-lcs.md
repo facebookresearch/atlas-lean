@@ -1,14 +1,14 @@
 # Linear variance upper bound for binary LCS
 
-Let `$n\in\mathbb{N}$` with `$n\ge 1$`, and choose `$X$` and `$Y$` independently and uniformly from `$\{0,1\}^n$`. If `$L_n=\mathrm{LCS}(X,Y)$` is the length of a longest common subsequence, then
+Let $n\in\mathbb{N}$ with $n\ge 1$, and choose $X$ and $Y$ independently and uniformly from $\{0,1\}^n$. If $L_n=\mathrm{LCS}(X,Y)$ is the length of a longest common subsequence, then
 
 $$
 \mathrm{Var}(L_n) \le \frac n2.
 $$
 
 Here variance is the population variance:
-`$\mathrm{Var}(L_n)=4^{-n}\sum_{(x,y)\in(\{0,1\}^n)^2}(\mathrm{LCS}(x,y)-\mathbb{E}[L_n])^2$`,
-where `$\mathbb{E}[L_n]$` is the uniform average of the LCS lengths over all ordered binary-string pairs.
+$\mathrm{Var}(L_n)=4^{-n}\sum_{(x,y)\in(\{0,1\}^n)^2}(\mathrm{LCS}(x,y)-\mathbb{E}[L_n])^2$,
+where $\mathbb{E}[L_n]$ is the uniform average of the LCS lengths over all ordered binary-string pairs.
 
 ## Expansion
 
