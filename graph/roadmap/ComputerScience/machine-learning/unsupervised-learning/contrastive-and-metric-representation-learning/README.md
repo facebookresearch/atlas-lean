@@ -2,7 +2,13 @@
 
 Downstream guarantees for contrastive and spectral contrastive losses, alignment and uniformity, InfoNCE mutual information bounds, and sample complexity of metric learning.
 
-- [Asymptotics of the contrastive loss: alignment and uniformity](contrastive-loss-alignment-and-uniformity.md)
+- [Positive pairs and spherical encoders](positive-pairs-and-spherical-encoders.md)
+- [Contrastive loss for a spherical encoder](spherical-contrastive-loss.md)
+- [Alignment loss for positive pairs](positive-pair-alignment-loss.md)
+- [Uniformity loss from the Gaussian potential](gaussian-uniformity-loss.md)
+- [Limit of the contrastive loss with many negatives](contrastive-loss-limit.md)
+- [Perfect alignment minimizes the first limit term](perfect-alignment-and-the-first-limit-term.md)
+- [Perfect uniformity and the second limit term](perfect-uniformity-and-the-second-limit-term.md)
 - [InfoNCE objective](infonce-objective.md)
 - [Mean of the InfoNCE ratio under independent sampling](infonce-independent-ratio.md)
 - [InfoNCE lower bound on mutual information](infonce-information-bound.md)
