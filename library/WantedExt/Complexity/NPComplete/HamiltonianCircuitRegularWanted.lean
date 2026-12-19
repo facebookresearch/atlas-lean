@@ -60,11 +60,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **HAMILTONIAN CIRCUIT on `k`-regular graphs belongs to NP for every fixed `k ≥ 4`.** A
-yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitRegular_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
-    hamiltonianCircuitRegularDec k ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on `k`-regular graphs for every fixed `k ≥ 4`.** The
 reduction is polynomial-time and preserves the decision on every bit string.
 
