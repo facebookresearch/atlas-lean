@@ -12,6 +12,20 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# A distinct-name report lottery with a mixed background
+
+One delegation has a single name, the other two equally likely names. Each of $n+2$
+independent background tickets goes to the first delegation with probability $t$. The
+reported name is drawn uniformly from all *distinct* names present after one final ticket is
+added. Comparing a final ticket sent to the first delegation with one sent to the second, the
+increase in the first delegation's report probability is $F_n(t)/6$, where $F_n$ is the
+polynomial of `distinct_badge_hidden_gain`: by inclusion and exclusion over the set of names
+present among the background tickets, its terms count the cases where one or both delegations
+still lack a name. Equal per-name traffic is $t=1/3$. This reading is not formalised here; the
+theorem is stated for the polynomial.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set Real Filter Topology
@@ -79,22 +93,17 @@ private theorem design (m : ℕ) (pm : 0 < m) : ∃ u ∈ Ioo (1:ℝ) 2,
   · exact right ⟨le_rfl,q.le⟩ ⟨h.le,hv.2⟩ h
 
 /-- **The least responsive distinct-name audit is displaced from equal ticket weights.**
-One delegation has a single name, the other two equally likely names. Each independent
-background ticket goes to the first delegation with probability $t$. Draw the reported
-name uniformly from all *distinct* names present after adding one final ticket. Compare
-sending this last ticket to the first delegation versus the second. The displayed $F$
-is six times the resulting increase in the first delegation's report probability, with
-$n+2$ background tickets. The terms count the cases where one or both delegations still
-lack a name. At every depth the increase has a unique minimum. Its location approaches
-$1/3$, but the displacement multiplied by $n+1$ tends to $4\log(4)/9$. This tiny shift
-has a nonvanishing effect: minimum response divided by the equal-per-name response
-tends to $2\exp(-2\log(4)/3)$, about $0.794$. The last ticket intervention compares two
-specified actions; the reporting lottery uses neither ticket multiplicity nor a score.
+For $n\in\mathbb N$ and real $t$ let
+$F_n(t)=2t^{n+2}+(2+2^{-(n+2)})(1-t)^{n+2}+((1+t)/2)^{n+2}$. There is a sequence
+$(x_n)$ with $1/3<x_n<1$ for every $n$ such that $x_n$ is the unique minimiser of $F_n$ on
+$[0,1]$: $F_n(x_n)<F_n(t)$ for every $t\in[0,1]$ with $t\ne x_n$. Moreover
+$(n+1)(x_n-1/3)\to 4\log(4)/9$ and $F_n(x_n)/F_n(1/3)\to 2/\exp(2\log(4)/3)$, about
+$0.794$, as $n\to\infty$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent background badge draws and
-the last-ticket choice. The optimal mixture displacement and limiting response ratio are proved
-here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, defines the product distribution of independent
+draws. The last-ticket comparison, the optimal mixture displacement and the limiting response
+ratio are proved here. -/
 theorem distinct_badge_hidden_gain :
     let F := fun n (t : ℝ) => 2*t^(n+2)+(2+(1/2:ℝ)^(n+2))*(1-t)^(n+2)+((1+t)/2)^(n+2)
     ∃ x : ℕ → ℝ,(∀ n,x n∈Ioo (1/3:ℝ) 1 ∧
