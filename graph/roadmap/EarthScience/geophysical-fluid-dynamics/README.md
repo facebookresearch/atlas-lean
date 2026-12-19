@@ -21,5 +21,6 @@ Rotating and stratified flows of the ocean and atmosphere: geostrophic and therm
 - [Tropical coupled dynamics and ENSO oscillators](tropical-coupled-dynamics-and-enso/README.md)
 - [Two-box ocean tracer budgets](two-box-ocean-tracer-budgets/README.md)
 - [Wind-driven gyres and thermohaline circulation](wind-driven-gyres-and-thermohaline-circulation/README.md)
+- [Atmospheric and oceanic dynamics](atmospheric-and-oceanic-dynamics/README.md)
 
 For a field application, follow [Oceanography and marine biogeochemistry](../geochemistry-and-biogeochemical-cycles/oceanographic-sections/README.md) from a bottle record to a test of two-source mixing.
