@@ -20,7 +20,7 @@ The cosine-series temperature field $U_f$ solves the heat equation $u_t=\kappa u
 - [Bounding an interval integral by an integrable function](interval-integral-bound-by-an-integrable-function.md): bound the coefficient integrals by the integral of $|f|$.
 - [Slope of a sealed-end mode at each point](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/has-deriv-at-cos-mode.md)
 - [The slope of a sealed-end mode is differentiable](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/has-deriv-at-deriv-cos-mode.md)
-- [Scalar exponential solution](../../../../ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
+- [Scalar exponential solution](../../../../ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [Absolute value of the real sine](absolute-value-of-real-sine.md)
 - [Order comparison of real exponentials](order-comparison-of-real-exponentials.md)
 - [Summability of polynomially weighted exponential decay](polynomial-weight-on-a-decaying-exponential.md): for $t\ge\delta>0$, use $c=\kappa(\pi/L)^2\delta$ and powers $j=0,1,2$ for the field and its derivatives.
