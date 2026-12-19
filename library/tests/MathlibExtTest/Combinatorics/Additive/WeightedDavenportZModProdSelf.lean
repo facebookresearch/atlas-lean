@@ -22,20 +22,20 @@ example (m : ℕ) (hm : 2 ≤ m) :
     · rw [ceilDiv_le_iff_le_mul (by omega)]
       omega
     · exact Nat.succ_le_of_lt ((gc_mul_ceilDiv (by omega)).lt_iff_lt.mpr (by omega))
-  refine weightedDavenport_zmod_prod_self_of_dvd m m hm hm dvd_rfl {1} ?_ ?_
+  refine weightedDavenport_zmod_prod_self_of_dvd m m dvd_rfl {1} ?_ ?_
   · simp [Nat.div_self (by omega : 0 < m)]
   · simp [hceil]
 
 /-- All weights up to the bound $\lceil 12/3 \rceil - 1 = 3$ on
 $\mathbb{Z}/12\mathbb{Z} \times \mathbb{Z}/12\mathbb{Z}$, with $m = 4$, give the threshold $7$. -/
 example : weightedDavenport (Finset.Icc 1 3) (ZMod 12 × ZMod 12) = 7 :=
-  (weightedDavenport_zmod_prod_self_of_dvd 4 12 (by decide) (by decide) (by decide)
+  (weightedDavenport_zmod_prod_self_of_dvd 4 12 (by decide)
     (Finset.Icc 1 3) (by decide) (by decide)).trans (by decide)
 
 /-- For the composite divisor $m = 6$ of $12$ the single weight $12/6 = 2$ gives the
 threshold $11$. -/
 example : weightedDavenport {2} (ZMod 12 × ZMod 12) = 11 :=
-  (weightedDavenport_zmod_prod_self_of_dvd 6 12 (by decide) (by decide) (by decide)
+  (weightedDavenport_zmod_prod_self_of_dvd 6 12 (by decide)
     {2} (by decide) (by decide)).trans (by decide)
 
 /-- For $h = 2$ and $k = 6$ the Davenport constant of
