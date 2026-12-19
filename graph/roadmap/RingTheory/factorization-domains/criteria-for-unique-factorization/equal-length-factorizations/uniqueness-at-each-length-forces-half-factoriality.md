@@ -9,10 +9,9 @@ For an atomic domain, distinguish these two conditions:
 
 **Coykendall–Smith, Theorem 2.10.** If an atomic integral domain has uniqueness at each length, then it is half-factorial: given $a=p_1\cdots p_r=q_1\cdots q_s$ with $a$ a nonzero nonunit and all the displayed factors irreducible, one has $r=s$ without assuming this equality.
 
-Corollary 2.11 reads this as unique factorization: once the lengths agree by the theorem, the hypothesis pairs the factors up to units and reordering.
-
 ## Depends on
 
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md): $R$ is commutative with identity, so factorizations are compared up to reordering.
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) supplies cancellation; here the multiplication is commutative and the ring has an identity.
 - [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md) gives the factor condition: if an irreducible is written as a product of two elements, at least one of the two is a unit.
 
@@ -34,4 +33,4 @@ Separate the matching condition from the equality of lengths, reduce a putative 
 
 ## Sources
 
-- Jim Coykendall and William W. Smith, *On unique factorization domains*, *Journal of Algebra* **332** (2011), 62–70. DOI: `10.1016/j.jalgebra.2010.10.024`. Locators are printed journal pages in the [UNC Carolina Digital Repository copy](https://cdr.lib.unc.edu/downloads/5h73q453t): Definitions 1.1–1.2, pp. 62–63; Definitions 2.1–2.2 and Propositions 2.3–2.4, p. 64; Corollary 2.5, p. 65; Definition 2.7 and Proposition 2.9, pp. 66–67; Theorem 2.10 and proof, pp. 67–69; Corollary 2.11, p. 69.
+- Jim Coykendall and William W. Smith, *On unique factorization domains*, *Journal of Algebra* **332** (2011), 62–70. DOI: `10.1016/j.jalgebra.2010.10.024`. Locators are printed journal pages in the [UNC Carolina Digital Repository copy](https://cdr.lib.unc.edu/downloads/5h73q453t): Definitions 1.1–1.2, pp. 62–63; Definitions 2.1–2.2 and Propositions 2.3–2.4, p. 64; Corollary 2.5, p. 65; Definition 2.7 and Proposition 2.9, pp. 66–67; Theorem 2.10 and proof, pp. 67–69.
