@@ -9,7 +9,3 @@ In particular the subset must contain the interpretations of constants. There is
 ## Statements
 
 - [Closure under interpreted functions](closure-under-interpreted-functions.md) (`FirstOrder.Language.Substructure`).
-
-## In Mathlib
-
-- [Finite generation means being the closure of a finite set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/FinitelyGenerated.lean#L48 "FirstOrder.Language.Substructure.FG").

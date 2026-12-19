@@ -1,4 +1,4 @@
-# Direct limits of first-order structures
+# The carrier of a direct limit of structures
 
 Take first-order structures for one language indexed by a directed preorder, with embeddings along its inequalities that respect identities and composition. Their direct-limit carrier is the quotient of pairs $(i,x)$, where $x$ belongs to the structure at $i$. Two pairs are identified precisely when their images agree at some common upper index.
 
