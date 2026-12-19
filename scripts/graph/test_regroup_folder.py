@@ -61,11 +61,11 @@ def module(names: list[str], heading: str = "") -> str:
 
 
 LEAN = {
-    "MathlibExt/Algebra/First.lean": module(FIRST, "Results of the first module"),
-    "MathlibExt/Algebra/Second.lean": module(SECOND),
-    "MathlibExt/Algebra/PolyA.lean": module(["poly_a1", "poly_a2"]),
-    "MathlibExt/Algebra/PolyB.lean": module(["poly_b1"]),
-    "MathlibExt/Algebra/Single.lean": module(["single"]),
+    "library/MathlibExt/Algebra/First.lean": module(FIRST, "Results of the first module"),
+    "library/MathlibExt/Algebra/Second.lean": module(SECOND),
+    "library/MathlibExt/Algebra/PolyA.lean": module(["poly_a1", "poly_a2"]),
+    "library/MathlibExt/Algebra/PolyB.lean": module(["poly_b1"]),
+    "library/MathlibExt/Algebra/Single.lean": module(["single"]),
 }
 
 
@@ -732,7 +732,7 @@ class PlanningAndMoves(unittest.TestCase):
 
     def test_a_field_nest_that_would_split_a_placement_is_refused(self) -> None:
         fixture = Fixture(self)
-        fixture.write("MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
+        fixture.write("library/MathlibExt/Algebra/Single.lean", module(["single", "single_two"]))
         fixture.add_page("Algebra/polynomials/single-two.md", "# Single two\n\nThe statement single_two.\n",
                          "Ext.single_two")
         fixture.write("graph/roadmap/Algebra/polynomials/README.md",
@@ -832,7 +832,7 @@ class PlanningAndMoves(unittest.TestCase):
     def test_a_module_past_120_pages_is_split_as_generate_wiki_splits_it(self) -> None:
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 122)]
-        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        fixture.write("library/MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
         readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         body = fixture.read(readme)
         for name in names[len(FIRST):]:
@@ -951,7 +951,7 @@ class CarriedFilesAndPlacements(unittest.TestCase):
             taxonomy["placements"]["MathlibExt/Algebra/Shifted"] = {
                 "to": "Algebra/polynomials", "title": "Shifted resolvents and row-sum bounds"}
             fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
-            fixture.write("MathlibExt/Algebra/Shifted.lean", module(["shifted_one", "shifted_two"]))
+            fixture.write("library/MathlibExt/Algebra/Shifted.lean", module(["shifted_one", "shifted_two"]))
             for folder, name in (("row-sum-bounds", "shifted_one"), ("other-card", "shifted_two")):
                 slug = name.replace("_", "-")
                 fixture.add_page(f"Algebra/polynomials/{folder}/README.md", f"# {folder}\n\n- [{title(name)}]({slug}.md)\n")
@@ -2946,7 +2946,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
     def test_a_module_folder_up_to_120_entries_is_not_warned_about(self) -> None:
         fixture = Fixture(self)
         names = FIRST + [f"first_{number}" for number in range(13, 31)]
-        fixture.write("MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
+        fixture.write("library/MathlibExt/Algebra/First.lean", module(names, "Results of the first module"))
         readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
         body = fixture.read(readme)
         for name in names[len(FIRST):]:
@@ -3095,9 +3095,9 @@ def holding(fixture: Fixture) -> dict[str, str]:
     """A not-yet-classified folder in Algebra, which the subject's page lists: a page right in it, and a part holding a
     topic folder of two pages and a topic page, whose modules (LooseOne, LooseTwo, LooseThree) the taxonomy does not
     place. The article id of each page, by page."""
-    fixture.write("MathlibExt/Algebra/LooseOne.lean", module(["loose_one_a", "loose_one_b", "loose_one_c"]))
-    fixture.write("MathlibExt/Algebra/LooseTwo.lean", module(["loose_two"]))
-    fixture.write("MathlibExt/Algebra/LooseThree.lean", module(["loose_three"]))
+    fixture.write("library/MathlibExt/Algebra/LooseOne.lean", module(["loose_one_a", "loose_one_b", "loose_one_c"]))
+    fixture.write("library/MathlibExt/Algebra/LooseTwo.lean", module(["loose_two"]))
+    fixture.write("library/MathlibExt/Algebra/LooseThree.lean", module(["loose_three"]))
     # The graph's copy of the site's Markdown extensions, which the sync renders a folder page's edit with
     # (verify_edit); where an emptied folder's old address leads, the cards' check asks autoform_cli.moved.
     fixture.write("scripts/graph/site_markdown.yml",
@@ -3369,7 +3369,7 @@ class Place(unittest.TestCase):
 
     def test_a_module_a_placement_could_not_place_as_planned_is_refused(self) -> None:
         # A page of LooseOne right in the folder stays when only its topic folder goes, and the taxonomy places PolyA.
-        self.fixture.write("MathlibExt/Algebra/PolyA.lean", module(["poly_a1", "poly_a2", "poly_a3"]))
+        self.fixture.write("library/MathlibExt/Algebra/PolyA.lean", module(["poly_a1", "poly_a2", "poly_a3"]))
         self.fixture.add_page(f"{HOLDING}/loose-one-c.md", "# Loose one c\n\nThe statement loose_one_c.\n",
                               "Ext.loose_one_c")
         self.fixture.add_page(f"{HOLDING}/poly-a3.md", "# Poly a3\n\nThe statement poly_a3.\n", "Ext.poly_a3")
@@ -3611,8 +3611,8 @@ class Place(unittest.TestCase):
         fixture = self.fixture
         # A directory's placement in Algebra/polynomials: its module One has a topic there, its module Two a page in
         # Algebra/groups, which FOLDER's rows do not show and moving the topic alone would leave where it is.
-        fixture.write("MathlibExt/Algebra/Dir/One.lean", module(["dir_one"]))
-        fixture.write("MathlibExt/Algebra/Dir/Two.lean", module(["dir_two"]))
+        fixture.write("library/MathlibExt/Algebra/Dir/One.lean", module(["dir_one"]))
+        fixture.write("library/MathlibExt/Algebra/Dir/Two.lean", module(["dir_two"]))
         fixture.add_page("Algebra/polynomials/dir-topic/README.md", "# Dir topic\n\n- [Dir one](dir-one.md)\n")
         fixture.add_page("Algebra/polynomials/dir-topic/dir-one.md", "# Dir one\n\nThe statement dir_one.\n", "Ext.dir_one")
         outside = fixture.add_page("Algebra/groups/dir-two.md", "# Dir two\n\nThe statement dir_two.\n", "Ext.dir_two")
@@ -3651,7 +3651,7 @@ class Place(unittest.TestCase):
                                     "title": "Finite"}], "a subfield of Algebra/groups in scripts/taxonomy.json")
         # A page of PolyA outside its topic stays when the topic goes, and a page of Second (placed in Algebra/groups)
         # sits in Algebra/polynomials.
-        fixture.write("MathlibExt/Algebra/PolyA.lean", module(["poly_a1", "poly_a2", "poly_a3"]))
+        fixture.write("library/MathlibExt/Algebra/PolyA.lean", module(["poly_a1", "poly_a2", "poly_a3"]))
         fixture.add_page("Algebra/polynomials/poly-a3.md", "# Poly a3\n\nThe statement poly_a3.\n", "Ext.poly_a3")
         fixture.add_page("Algebra/polynomials/second-9.md", "# Second 9\n\nThe statement second_9.\n", "Ext.second_9")
         fixture.base = fixture.commit("two pages out of their topics")
