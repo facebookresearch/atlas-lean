@@ -154,10 +154,10 @@ bids nor later proposals change an earlier assignment. With no rows the initial 
 unchanged, revenue is zero and there are no assignments.
 
 Source: Aranyak Mehta, Amin Saberi, Umesh Vazirani and Vijay Vazirani, *AdWords and generalized
-online matching*, Journal of the ACM 54(5), Article 22 (2007), §1 (read in the authors' copy,
-https://people.eecs.berkeley.edu/~vazirani/pubs/adwords.pdf), for queries arriving online, each
+online matching*, Journal of the ACM 54(5), Article 22 (2007), §1, for queries arriving online, each
 assigned to a bidder, with the total revenue as the objective and the budgets respected; the two
-spending modes and the option of leaving a query unassigned are this definition's conventions. -/
+spending modes and the option of leaving a query unassigned are this definition's conventions.
+Authors' copy: <https://people.eecs.berkeley.edu/~vazirani/pubs/adwords.pdf> -/
 noncomputable def run (mode : SpendMode) (A : List (Fin b → ℝ) → Option (Fin b))
     (budget : Fin b → ℝ) (rows : List (Fin b → ℝ)) : Ledger b :=
   (CompetitiveFramework.run A rows).foldl
