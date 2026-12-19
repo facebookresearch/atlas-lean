@@ -15,3 +15,4 @@ comparison of small sections with lattices attached to coordinate rings.
 - [Yuan's inequality for arithmetic volumes](yuan-inequality.md)
 - [Moriwaki's generalized Hodge index theorem](generalized-hodge-index-theorem.md)
 - [Small sections and lattices of homogeneous coordinate rings](small-sections-and-coordinate-lattices.md)
+- [Moriwaki's arithmetic Nakai–Moishezon criterion](moriwaki-arithmetic-nakai-moishezon-criterion.md)

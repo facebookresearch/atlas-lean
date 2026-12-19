@@ -68,6 +68,11 @@ A good expansion follows this derivation, with pages for:
 - [Extension of small sections and bases of small sections](extension-of-small-sections.md), for
   Zhang's Theorem (4.2), whose arguments the proof of Corollary 5.1 then follows to pass to a basis
   of strictly small sections of $H^0(X, nB)$; it does not give Corollary 5.1 itself
+- [Moriwaki's arithmetic Nakai–Moishezon criterion](arithmetic-volumes/moriwaki-arithmetic-nakai-moishezon-criterion.md), for a basis of strictly small sections of every sufficiently large power of $b\bar L+a\bar A$, once the criterion's positivity hypotheses have been verified
+
+## Expansion
+
+Apply Moriwaki's arithmetic Nakai–Moishezon criterion with the trivial twist to obtain strictly small bases for high powers of $b\bar L+a\bar A$; those bases generate the powers once the underlying powers are globally generated. The remaining steps are to justify strict curvature positivity on the possibly singular complex space and to prove positive top self-intersection on every horizontal integral subscheme, using positivity for the ample summand and nonnegativity of the mixed intersections.
 
 ## Sources
 
