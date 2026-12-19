@@ -32,10 +32,13 @@ For these parameters one can take $A$ with every diagonal entry equal to $\alpha
 - Kurdyka–Paunescu, Proposition 3.2 and Lemmas 3.3–3.4 (v1, pp. 7–8): universality forces principal minors of each fixed size to agree. The constraints on the diagonal entries and the off-diagonal magnitudes and signs allow a special symmetric Toeplitz representative.
 - The size-$k$ determinant in Lemma 3.5, (3.2) (v1, pp. 7–8), gives $(\alpha-\beta)^{k-1}(\alpha+(k-1)\beta)$. In the proof of Theorem B (v1, p. 9), expansion of $\det(zI_d+D+sA)$ in powers of $s$ pairs these principal minors of $A$ with $p^{(k)}(z)/k!$.
 - [Hermitian matrices have real-rooted characteristic polynomials](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/charpoly-is-real-rooted.md), applied to the real symmetric matrix $-D-sA$ for real $s$, for real-rootedness of the represented polynomial.
+- [A special symmetric Toeplitz representative for a universal Nuij pencil](special-toeplitz-representative.md)
+- [Determinant of a special symmetric Toeplitz matrix](special-toeplitz-determinant.md)
 
 ## Expansion
 
-Formalize Theorem B with a single matrix for all monic inputs, and the coefficient criterion for such a matrix to exist.
+
+The equal-principal-minor and off-diagonal magnitude lemmas support the reduction to a special symmetric Toeplitz representative, whose determinant gives the principal minor of each size. Complete the coefficient comparison in Theorem B (arXiv v1, p. 9): expand the pencil determinant in powers of $s$, match the complementary products of the root factors with $p^{(k)}(z)/k!$, and use those identities to prove the criterion with one matrix for every monic real-rooted input.
 
 ## Sources
 
