@@ -5,7 +5,7 @@ A well-formed concurrent history over shared objects with prefix-closed sequenti
 ## Depends on
 
 - [Concurrent histories](../concurrent-histories.md)
-- [Prefix-closed and total sequential specifications](../sequential-specifications-of-objects.md)
+- [Prefix-closed sequential specifications](../sequential-specifications-of-objects.md)
 - [Linearizability](../linearizability.md)
 
 ## Sources
