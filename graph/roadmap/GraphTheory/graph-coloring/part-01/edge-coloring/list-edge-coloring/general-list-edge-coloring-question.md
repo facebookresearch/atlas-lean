@@ -20,7 +20,10 @@ Borodin, Kostochka and Woodall call this the list colouring conjecture. They att
 
 ## Expansion
 
+
 Further special cases belong on separate pages that state their graph hypotheses and cite proofs. A result for simple graphs alone would not settle the question for multigraphs with parallel edges.
+
+The [bipartite-plus-bundle case](bipartite-plus-parallel-edges.md) proves equality when a bipartite multigraph is made nonbipartite by adding one edge, or a bundle of parallel edges within the stated multiplicity bound. The [complete-graph obstruction](complete-graph-galvin-obstruction.md) shows that a [proper Galvin orientation](proper-galvin-orientations.md) cannot always certify list edge colorability at the chromatic index. The upper bound $\chi'_\ell(M)\leq\chi'(M)$ for arbitrary finite loopless multigraphs is not settled by these results.
 
 ## Sources
 
