@@ -11,6 +11,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
 - [Splitting of the lowest antiperiodic level in a weak periodic potential](splitting-of-a-double-antiperiodic-cell-level.md)
+- [Stationary Floquet band edges](stationary-floquet-band-edges/README.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
 
