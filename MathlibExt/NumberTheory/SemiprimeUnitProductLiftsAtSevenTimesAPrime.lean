@@ -494,14 +494,18 @@ open ClarkWilson
 
 /-- **Lifts of the reduced residue product at seven times a prime.**
 For each prime $7<q\le1200$, put $n=7q$ and let $U(n)$ be the product of all positive
-integers less than $n$ and coprime to $n$. Then $U(n)\equiv1\pmod n$. The lift modulo $7n$
-holds exactly when $q$ is $1,2,20,33,45,46$ modulo 49. The lift modulo $qn$ holds only for
-$q=853$. Among 192 primes, 167 satisfy neither, 24 just the first, and one both.
-At $n=5971$ one has $U(n)\equiv1+2166n^2\pmod{n^3}$. For $(l,r)=(7,q)$ or $(q,7)$,
-$r^{l-1}U(lr)\equiv((l-1)!)^{r-1}\pmod{l^2}$. Clark gives Gauss’s result modulo $n$;
-the higher congruences and the unique square-modulus lift in this range are derived here.
+integers less than $n$ and coprime to $n$. Then $U(n)\equiv1\pmod n$;
+$U(n)\equiv1\pmod{7n}$ exactly when $q\equiv1,2,20,33,45,46\pmod{49}$;
+$U(n)\equiv1\pmod{qn}$ exactly when $q=853$, and $U(n)\equiv1\pmod{n^2}$ exactly when $q=853$.
+Among these 192 primes, 167 satisfy neither of the lifts modulo $7n$ and $qn$, 24 just the
+first, none just the second, and one both. At $n=5971$ one has
+$U(n)\equiv1+2166n^2\pmod{n^3}$, so $U(n)\not\equiv1\pmod{n^3}$. For $(l,r)=(7,q)$ or
+$(q,7)$, $r^{l-1}U(lr)\equiv((l-1)!)^{r-1}\pmod{l^2}$.
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
+Source: the higher congruences and the unique square-modulus lift in this range are derived
+here. Gauss's result modulo $n$ is from J. B. Cosgrave and K. Dilcher, *Extensions of the
+Gauss–Wilson theorem*, Integers 8 (2008), #A39, Theorem 1 (Gauss), (3), p. 2 (not read;
+unverified), and from Pete L. Clark, *Number Theory: A Contemporary Introduction* (2018),
 [Appendix B, §6, Theorems B.26–B.30, pp. 275–276](http://alpha.math.uga.edu/~pete/4400FULL2018.pdf#page=276). -/
 public theorem lifts_of_the_reduced_residue_product_at_seven_times_a_prime :
     (∀ q : ℕ, q.Prime → 7 < q → q ≤ 1200 → ∃! i : I, primeAt i = q) ∧
