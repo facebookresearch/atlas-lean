@@ -52,9 +52,11 @@ cut wires as terminal ports; gates themselves have fan-in two. -/
   | _, _ => True
 
 /-- **The message of the player who sees the data and the output index.**
-For each of the $2^h$ binary paths, follow the chosen incoming gate ports from the output.
-Return the encountered data bit, padding other leaves by zero. This schedule depends on the
-output, not on selector bits or cut values. Repeated visits to a data leaf are allowed.
+Given a data word $x$, a path budget $h$, a starting port and a binary path $p$ of length $h$,
+follow the incoming gate port chosen by the next entry of $p$ at each gate. At a data port the
+value is the data bit $x_i$, whatever entries of $p$ remain. At a cut or selector port the value
+is `false`, and it is also `false` if the path budget expires at a gate. The message does not
+depend on selector bits or cut values. Repeated visits to a data leaf are allowed.
 
 Source: Arora and Barak, 8 January 2007 draft, §13.5.2, p. 249,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. Unfolding the residual binary cone makes
@@ -66,9 +68,14 @@ def dataMessage {n b c : ℕ} {V : Type*} (pins : V → Bool → Port n b c V) (
   | _, _, _ => false
 
 /-- **Decode a cut-wire message and a residual-cone message.**
-Use the publicly transmitted selector bits and output index to replay the cone: read a boundary
-value at a terminal port and apply the original Boolean operation at a gate. The zero-depth
-gate fallback is unreachable for outputs satisfying the residual depth certificate.
+Given cut values, selector bits $j$, a depth budget $h$, a starting port (the output index is
+resolved to a port before this decoder is called) and a residual-cone message
+$m:\{0,1\}^h\to\{0,1\}$, replay the cone. At a cut port return its cut value and at a selector
+port the selector bit. At a data port return $m$ evaluated on the all-false remaining path,
+whatever $m$ gives on other paths. At a gate with budget $h+1$, decode both incoming ports with
+budget $h$, the port chosen by $t$ getting the message $p\mapsto m(t,p)$, and apply the gate's
+Boolean operation to the two results. At a gate with budget zero return `false`; this case is
+unreachable for outputs satisfying the residual depth certificate.
 
 Source: Arora and Barak, 8 January 2007 draft, §13.5.2, p. 249,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the public reconstruction from

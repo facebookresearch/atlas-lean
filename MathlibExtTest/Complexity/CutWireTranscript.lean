@@ -32,6 +32,9 @@ private def answer (x : Fin 2 → Bool) (j i : Fin 1 → Bool) :=
 #guard !(answer ![true, true] ![false] ![true])
 #guard ∀ x j i, answer x j i = value x j (if i 0 then 2 else 1)
 #guard Fintype.card (Fin 3 → Bool) = 8
+-- At a data port the decoder reads only the all-false path of the message, here `false`,
+-- although the message is `true` on the other path.
+#guard !(decode pins op (fun _ ↦ true) ![true] 1 (.inr (.inl 0) : P) (fun p ↦ p 0))
 
 example : ∀ x j i, answer x j i = value x j (if i 0 then 2 else 1) := by
   let src : Fin 1 → Fin 2 ⊕ (Fin 1 ⊕ Fin 3) := fun _ ↦ .inr (.inr 0)
