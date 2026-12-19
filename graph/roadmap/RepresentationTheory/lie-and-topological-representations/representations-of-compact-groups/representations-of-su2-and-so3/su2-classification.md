@@ -18,10 +18,8 @@ For $n\ge0$, let $V_n=\operatorname{Sym}^n(\mathbb C^2)$ for the defining action
 - [The SU(2) character at eigenangle θ](su2-character.md)
 - [Unitary representations of locally compact groups and representations of compact groups](../../unitary-representations-and-representations-of-compact-groups.md)
 - [The special unitary group is compact](../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-unitary-group.md)
-
-## Expansion
-
-Attach the Weyl integration formula for $\mathrm{SU}(2)$ and the character-norm criterion for irreducibility (Teleman, Theorem 20.9, pp. 49–50, and Corollary 19.6, p. 44).
+- [Weyl integration formula for SU(2)](su2-weyl-integration.md)
+- [Character criterion for irreducibility on a compact group](../irreducibility-by-character-integral.md)
 
 ## Sources
 
