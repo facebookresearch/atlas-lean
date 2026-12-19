@@ -32,9 +32,15 @@ Setting $w = e^{i\theta}$ with $\theta$ real gives the Jacobi–Anger expansion 
 
 ## Expansion
 
+- Prove that $J_{-n}(x)=(-1)^nJ_n(x)$ for every integer $n$ and every complex $x$ (The mathlib Community, 2026, `Complex.besselJ_neg_int`).
+- Prove that for every $z\in\mathbb C$ and $w\in\mathbb C\setminus\{0\}$, $e^{z(w-w^{-1})/2}=\sum_{k\in\mathbb Z}w^kJ_k(z)$, the series converging absolutely (stated without proof in Olver et al., 2026, DLMF 10.12.1).
+- Prove that for every $f\in L^2$ of the circle $\mathbb R/T\mathbb Z$ with its normalized Haar measure, $\sum_{n\in\mathbb Z}|\hat f(n)|^2=\int|f|^2$, where $\hat f(n)$ is the $n$th Fourier coefficient (The mathlib Community, 2026, `hasSum_sq_fourierCoeff`).
+
 Derive the generating function and the absolute convergence of the Bessel expansion from the power series of J_n; the Laurent series converges absolutely on |w| = 1. Obtain Σ_n J_n(I)² = 1 from Parseval's identity on the circle applied to θ ↦ e^{iI sin θ}, or from DLMF 10.23.3 with 10.4.1. For the power statement, group the absolutely convergent series by partial and average its square over time: sin(at) sin(bt) has time average ½ if a = b > 0 and 0 if a ≠ b with a, b > 0. Check the grouping of partials in the commensurable case and the collision condition 2ω_c = −(n + n')ω_m.
 
 ## Sources
 
 - F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, Release 1.2.8 of 2026-09-15, [https://dlmf.nist.gov/](https://dlmf.nist.gov/). §10.12, [equation 10.12.1](https://dlmf.nist.gov/10.12.E1) (generating function, for z ∈ ℂ and t ∈ ℂ ∖ {0}); §10.4, [equation 10.4.1](https://dlmf.nist.gov/10.4.E1) (J₋ₙ = (−1)ⁿJₙ); §10.23(ii), [equation 10.23.3](https://dlmf.nist.gov/10.23.E3) (J₀² + 2 Σₖ Jₖ² = 1, a special case of Neumann's addition theorem 10.23.2).
 - J. M. Chowning, "The synthesis of complex audio spectra by means of frequency modulation", *Journal of the Audio Engineering Society* 21(7) (1973), 526–534, [AES E-Library 1954](https://aes.org/publications/elibrary/elibrary-page/?id=1954). The frequency-modulation synthesis model and its Bessel-function sideband spectrum (attribution).
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, [`Mathlib/Analysis/SpecialFunctions/Bessel.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Bessel.lean): `Complex.besselJ_neg_int`.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, [`Mathlib/Analysis/Fourier/AddCircle.lean`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean): `hasSum_sq_fourierCoeff`.
