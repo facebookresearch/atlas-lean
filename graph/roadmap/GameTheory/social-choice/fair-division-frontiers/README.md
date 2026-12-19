@@ -16,3 +16,4 @@
 - [Top-trading envy cycle](top-trading-cycle.md)
 - [The allocation swapped along a top-trading envy cycle](swapped.md)
 - [Top-trading envy-cycle elimination, one step](step.md)
+- [Open conjectures](open-conjectures/README.md)
