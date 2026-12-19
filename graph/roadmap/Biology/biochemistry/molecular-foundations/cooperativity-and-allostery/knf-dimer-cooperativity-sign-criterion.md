@@ -2,7 +2,7 @@
 
 For the Koshland–Némethy–Filmer dimer, the local Hill slope at every positive ligand concentration is greater than, equal to, or less than $1$ according as $K_{BB}$ is greater than, equal to, or less than $K_{AB}^2$, with half-saturation Hill coefficient $2 / (1 + K_{AB} / \sqrt{K_{BB}})$.
 
-**Setting.** Let $P_{\mathrm{KNF}}(x) = 1 + 2 a x + b x^2$ be the KNF dimer binding polynomial with $a = K_s K_t K_{AB} > 0$ and $b = K_s^2 K_t^2 K_{BB} > 0$, where $K_s, K_t, K_{AB}, K_{BB} > 0$. For $x > 0$, let $i \in \{0, 1, 2\}$ denote the bound-ligand count under weights $(1, 2 a x, b x^2) / P_{\mathrm{KNF}}(x)$, let $Y(x) = \mathbb{E}[i] / 2$ be the fractional saturation, and let $n_H(x) = \operatorname{Var}(i) / (2 Y(x)(1 - Y(x)))$ be the local Hill slope.
+**Setting.** Let $P_{\mathrm{KNF}}(x) = 1 + 2 a x + b x^2$ be the binding polynomial of the dimer in the [Koshland–Némethy–Filmer sequential allosteric model](knf-sequential-allosteric-model.md) with $a = K_s K_t K_{AB} > 0$ and $b = K_s^2 K_t^2 K_{BB} > 0$, where $K_s, K_t, K_{AB}, K_{BB} > 0$. For $x > 0$, let $i \in \{0, 1, 2\}$ denote the bound-ligand count under weights $(1, 2 a x, b x^2) / P_{\mathrm{KNF}}(x)$, let $Y(x) = \mathbb{E}[i] / 2$ be the fractional saturation (half the [mean occupancy](mean-occupancy-as-logarithmic-derivative.md)), and let $n_H(x) = \operatorname{Var}(i) / (2 Y(x)(1 - Y(x)))$ be the [local Hill slope](hill-slope-as-variance-ratio.md).
 
 **Theorem (KNF dimer cooperativity dichotomy).** For every free ligand concentration $x > 0$:
 
@@ -19,19 +19,7 @@ $$\operatorname{Var}(i) - 2 Y(1 - Y) = \frac{2 x^2 (b - a^2)}{P_{\mathrm{KNF}}(x
 
 $$n_H(x_{1/2}) = \frac{2}{1 + K_{AB} / \sqrt{K_{BB}}} \in (0, 2).$$
 
-Thus, unlike the concerted MWC model, the sequential KNF model accommodates both positive and negative cooperativity.
-
-## Depends on
-
-- [Koshland–Némethy–Filmer sequential allosteric model](knf-sequential-allosteric-model.md)
-- [Hill slope as a ratio of occupancy variances](hill-slope-as-variance-ratio.md)
-- [Strictly positive cooperativity of the Monod–Wyman–Changeux model](mwc-positive-cooperativity-theorem.md)
-
-## Proof depends on
-
-- [Koshland–Némethy–Filmer sequential allosteric model](knf-sequential-allosteric-model.md)
-- [Hill slope as a ratio of occupancy variances](hill-slope-as-variance-ratio.md)
-- [Mean occupancy as a logarithmic derivative of the binding polynomial](mean-occupancy-as-logarithmic-derivative.md)
+Thus, unlike the concerted MWC model ([strictly positive cooperativity of the Monod–Wyman–Changeux model](mwc-positive-cooperativity-theorem.md)), the sequential KNF model accommodates both positive and negative cooperativity.
 
 ## Sources
 
