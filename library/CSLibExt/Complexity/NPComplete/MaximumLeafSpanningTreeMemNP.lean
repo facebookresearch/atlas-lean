@@ -62,7 +62,7 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 /-! ### The check on decoded instances -/
 
 /-- A vertex record `(v, d, a, b)`: the vertex `v`, its depth `d` and its edge `(a, b)`. -/
-private abbrev VRec := ℕ × ℕ × ℕ × ℕ
+abbrev VRec := ℕ × ℕ × ℕ × ℕ
 
 /-- The certificate `(c₁, c₂, T, R, L)`: GRAPH COLORING certificates `c₁` and `c₂`, the edges `T`,
 the vertex records `R` and the leaves `L`. -/
@@ -90,7 +90,7 @@ private def leafOk (T : List (ℕ × ℕ)) (v : ℕ) : Bool :=
     T.all fun e => T.all fun f => !touches v e || !touches v f || decide (e = f)
 
 /-- The list `l` is nonempty, and its keys followed by the key of `s` increase strictly. -/
-private def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
+def ascending {α : Type} (key : α → ℕ) (l : List α) (s : α) : Bool :=
   decide (l.length = (l.tail ++ [s]).length) &&
     (l.zip (l.tail ++ [s])).all fun p => decide (key p.1 < key p.2)
 
@@ -106,7 +106,7 @@ private def check (i : MaximumLeafSpanningTreeInstance) (c : Certificate) : Bool
 
 /-- A list ascends towards `s` exactly when it is nonempty, its keys increase strictly, and they
 stay below the key of `s`. -/
-private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
+theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : α} :
     ascending key l s = true ↔
       l ≠ [] ∧ (l.map key).Pairwise (· < ·) ∧ ∀ a ∈ l, key a < key s := by
   cases l with
@@ -123,7 +123,7 @@ private theorem ascending_iff {α : Type} {key : α → ℕ} {l : List α} {s : 
       reduceCtorEq, not_false_eq_true]
 
 /-- `n` strictly increasing numbers below `n` include every number below `n`. -/
-private theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
+theorem mem_of_pairwise {l : List ℕ} {n : ℕ} (hp : l.Pairwise (· < ·))
     (hb : ∀ a ∈ l, a < n) (hl : l.length = n) {v : ℕ} (hv : v < n) : v ∈ l := by
   have hperm := (List.subperm_of_subset (hp.imp ne_of_lt) fun a ha =>
     List.mem_range.2 (hb a ha)).perm_of_length_le (by simp [hl])
@@ -236,7 +236,7 @@ private theorem dist_lt_of_connected {n : ℕ} {G : SimpleGraph (Fin n)} (hG : G
   exact this
 
 /-- A bound on the encoding of a list from a bound on the encodings of its entries. -/
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) {B : ℕ}
     (h : ∀ a ∈ l, (bitEncode a).length ≤ B) : (bitEncode l).length ≤ l.length * (2 * B + 1) := by
   induction l with
   | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
@@ -248,7 +248,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
     nlinarith
 
 /-- A bound on the encoding of a vertex record with entries below `M`. -/
-private theorem length_encode_vrec_le (ρ : VRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
+theorem length_encode_vrec_le (ρ : VRec) {M : ℕ} (h₁ : ρ.1 < M) (h₂ : ρ.2.1 < M)
     (h₃ : ρ.2.2.1 < M) (h₄ : ρ.2.2.2 < M) : (bitEncode ρ).length ≤ 7 * M + 3 := by
   have hs : ∀ a : ℕ, a < M → a.size ≤ M := fun a ha =>
     Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
