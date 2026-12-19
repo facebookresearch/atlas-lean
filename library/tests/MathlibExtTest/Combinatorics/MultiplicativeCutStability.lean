@@ -13,7 +13,7 @@ import Mathlib.Tactic
 
 /-! # Robust weighted cuts
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Vadhan defines the unweighted cut objective and asks for a largest cut. Interval perturbations of edge weights and the stability certificate are derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31)][vadhan2012pseudorandomness]. Vadhan defines the unweighted cut objective and asks for a largest cut. Interval perturbations of edge weights and the stability certificate are derived here. -/
 
 open MathlibExt.Combinatorics.MultiplicativeCutStability Finset
 namespace MultiplicativeCutStabilityTest

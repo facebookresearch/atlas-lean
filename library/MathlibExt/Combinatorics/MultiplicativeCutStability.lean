@@ -15,10 +15,9 @@ import Mathlib.Tactic
 /-!
 # Robust weighted cuts
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Vadhan defines the unweighted cut
-objective and asks for a largest cut. Interval perturbations of edge weights and the stability
-certificate are derived here.
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational Problem 2.38,
+p. 31)][vadhan2012pseudorandomness]. Vadhan defines the unweighted cut objective and asks for a
+largest cut. Interval perturbations of edge weights and the stability certificate are derived here.
 -/
 
 @[expose] public section
@@ -30,18 +29,18 @@ variable {E V : Type*} [Fintype E] [DecidableEq E]
 Keep each edge index whose endpoints have opposite choices. Parallel edges retain their
 separate weights; loops never contribute.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Vadhan defines cuts of loopless
-unweighted graphs. Indexed edges and arbitrary weights are used here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational Problem 2.38,
+p. 31)][vadhan2012pseudorandomness]. Vadhan defines cuts of loopless unweighted graphs. Indexed
+edges and arbitrary weights are used here. -/
 def crossing (a b : E → V) (c : V → Bool) := univ.filter fun i ↦ c (a i) ≠ c (b i)
 
 /-- **Worst simultaneous perturbation.** For a proposed crossing set, leave its own edge
 weights unchanged and multiply every outside weight by the allowed factor. For nonnegative
 weights and factor at least one this is a legal perturbation.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. The source defines the ordinary
-cut objective, not a perturbation model. This weight table is defined here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational Problem 2.38,
+p. 31)][vadhan2012pseudorandomness]. The source defines the ordinary cut objective, not a
+perturbation model. This weight table is defined here. -/
 noncomputable def stress (S : Finset E) (w : E → ℝ) (γ : ℝ) (e : E) :=
   if e ∈ S then w e else γ * w e
 
@@ -62,9 +61,9 @@ index. The least value of `∑ i ∈ S, p i - ∑ i ∈ T, p i` over these table
 `∑ i ∈ S \ T, w i - γ * ∑ i ∈ T \ S, w i`. It is attained by the table `stress S w γ`, which
 does not depend on `T`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. The unweighted cut definition is
-the source context. This interval-robust advantage and its common witness are derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational Problem 2.38,
+p. 31)][vadhan2012pseudorandomness]. The unweighted cut definition is the source context. This
+interval-robust advantage and its common witness are derived here. -/
 theorem worst (S T : Finset E) (w : E → ℝ) (hw : ∀ i, 0 ≤ w i) (γ : ℝ) (hγ : 1 ≤ γ) :
     let g := fun p : E → ℝ ↦ (∑ i ∈ S, p i) - ∑ i ∈ T, p i
     let v := (∑ i ∈ S \ T, w i) - γ * ∑ i ∈ T \ S, w i
@@ -89,9 +88,9 @@ competitor's exclusive nominal weight, scaled by the cap, is at most the candida
 nominal weight. Ties count as optimal and complementary vertex colorings represent the same
 crossing set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.4, Definition 2.37 and Computational Problem 2.38, p. 31. Computational Problem 2.38 asks
-for an unweighted maximum cut. This necessary and sufficient robust criterion is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness* (§2.3.4, Definition 2.37 and Computational Problem 2.38,
+p. 31)][vadhan2012pseudorandomness]. Computational Problem 2.38 asks for an unweighted maximum cut.
+This necessary and sufficient robust criterion is proved here. -/
 theorem certificate (a b : E → V) (c : V → Bool) (w : E → ℝ) (hw : ∀ i, 0 ≤ w i)
     (γ : ℝ) (hγ : 1 ≤ γ) :
     let S := crossing a b c
