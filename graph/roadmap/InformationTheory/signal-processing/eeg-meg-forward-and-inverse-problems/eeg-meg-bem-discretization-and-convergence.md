@@ -24,7 +24,7 @@ with a mesh-independent constant $C > 0$, implying convergence of the interface 
 - [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Discrete EEG/MEG lead-field gain matrix and linear observation model](discrete-lead-field-operator-and-gain-matrix.md)
 - [Continuity of the single-layer potential and the jump of its normal derivative](single-layer-potential-continuity-and-normal-jump.md): the jump of the normal derivative of the single layer, used for the normal-current equations.
-- The representation of the normal derivative of a piecewise-harmonic function by its jumps (Kybic et al. 2005, Section II, Theorem 1, and Appendix A, Theorem 3): no page states it yet.
+- The representation of the normal derivative of a piecewise-harmonic function by its jumps (Kybic et al. 2005, Section II, Theorem 1, and Appendix A, Theorem 3), which has no page of its own.
 
 ## Expansion
 

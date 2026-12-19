@@ -30,7 +30,8 @@ where $n(r) \cdot \nabla_r G(r - r') = -(r - r') \cdot n(r) / (4\pi\|r - r'\|_2^
 ## Proof depends on
 
 - [Gradient of the free-space fundamental solution](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/gradient-of-the-free-space-kernel.md)
-- [Harmonicity of the two boundary layers off the boundary](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/harmonicity-of-the-two-boundary-layers.md): harmonicity off $S$.
+- [The Newtonian kernel is harmonic away from the origin](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/harmonic-on-nhd-one-div-norm-pow-sub-two.md): $G(\cdot - r')$ is harmonic off $r'$.
+- [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): away from $S$ the kernel's derivatives are bounded uniformly in $r'$, so the Laplacian passes under the integral and $u_s$ is harmonic off $S$.
 
 ## Related topics
 
