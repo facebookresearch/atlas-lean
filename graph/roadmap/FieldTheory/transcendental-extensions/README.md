@@ -9,3 +9,4 @@ Algebraic independence, transcendence bases and transcendence degree, separably 
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
 - [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)
 - [Primitive elements of differential fields](primitive-elements-of-differential-fields/README.md)
+- [Algebraic independence after enlarging the coefficient field](algebraic-independence-over-algebraic-bases/README.md)
