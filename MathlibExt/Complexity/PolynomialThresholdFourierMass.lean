@@ -92,8 +92,9 @@ of $f$ on the nonzero Fourier support of $p$ is at least $\exp(-2k)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
 2021 arXiv edition, Theorem 5.9, p. 116, and Theorem 9.22, p. 262. Theorem 5.9 states
-$W^{\le k}[f] \ge e^{-2k}$ for a polynomial threshold function of degree $k$; restricting the
-sum to the support of $\hat p$ and allowing arbitrary values where $p = 0$ are derived here. -/
+$W^{\le k}[f] \ge e^{-2k}$ for a polynomial threshold function of degree $k$. Its proof uses only
+$f p = |p|$, which holds whatever sign $f$ takes where $p = 0$, and its Cauchy–Schwarz step runs
+equally over the support of $\hat p$, the sum the proof of Theorem 5.10 (p. 116) uses. -/
 theorem ptf_fourier_mass_on_support_ge {n k : ℕ} (p f : BoolCube n → ℝ)
     (deg : MultilinearDegreeLE n p k)
     (unit : (𝔼 x, p x ^ 2) = 1) (sg : ∀ x, f x = 1 ∨ f x = -1)
