@@ -36,7 +36,7 @@ private def gadget (as : List ℕ) (b : ℕ) : FlowShopInstance :=
 private theorem gadget_wellFormed (as : List ℕ) (b : ℕ) : WellFormed (gadget as b) := by
   simp [WellFormed, gadget]
 
-/-- Disjoint half-open intervals contained in `[lo, hi)` have total length at most `hi - lo`. -/
+-- Disjoint half-open intervals contained in [lo, hi) have total length at most hi - lo.
 theorem capacity {idx : Finset ℕ} {t a : ℕ → ℕ} {lo hi : ℕ}
     (hlo : ∀ j ∈ idx, lo ≤ t j) (hhi : ∀ j ∈ idx, t j + a j ≤ hi)
     (hsep : ∀ j ∈ idx, ∀ k ∈ idx, j < k →
@@ -371,12 +371,10 @@ private theorem items_encode (as : List ℕ) :
     rw [widen_append]
     rfl
 
-/-- Shift a nonempty binary payload left by one bit, preserving the empty encoding of zero. -/
 def doubleBits : List Bool → List Bool
   | [] => []
   | b :: bs => false :: b :: bs
 
-/-- Shifting the canonical payload of `n` gives the canonical payload of `2 * n`. -/
 theorem doubleBits_encodeNat (n : ℕ) : doubleBits (encodeNat n) = encodeNat (2 * n) := by
   by_cases hn : n = 0
   · subst n
