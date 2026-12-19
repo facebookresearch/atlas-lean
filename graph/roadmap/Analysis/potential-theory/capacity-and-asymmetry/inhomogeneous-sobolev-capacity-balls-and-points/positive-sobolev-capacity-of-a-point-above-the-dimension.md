@@ -28,10 +28,13 @@ The infimum runs over real $u\in W^{1,p}(\mathbb R^n)$ for which some open $U\su
 
 - [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the localization uses a smooth cutoff supported in a ball around the point.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the proof compares values inside an admissibility ball with values outside the support of the cutoff.
+- [Morrey estimate with the gradient on the same cube](../../../function-spaces/sobolev-embedding-theorem/morrey-estimate-with-the-gradient-on-the-same-cube.md): apply the estimate on a cube containing the two comparison points and bound the cube gradient norm by the whole-space norm.
+- [Weak-gradient bound for a Sobolev cutoff](weak-gradient-bound-for-a-sobolev-cutoff.md): bounds the localized gradient by the full Sobolev energy with a constant independent of the admissibility radius.
 
 ## Expansion
 
-Supply the gradient bound for localization by the smooth cutoff and the quantitative Morrey estimate of Theorem 3.23 (p. 75) used in Lemma 4.14 (pp. 100–101).
+
+Justify the choice of a smooth cutoff supported in $B(x,2)$ that equals one on the admissibility ball $B(x,r)$, where $0<r\le1$, with gradient bounded by $2$ independently of $r$. Compare a point in $B(x,r)$ with one in the open annulus $2<|z-x|<4$, choosing both where the Morrey representative agrees with the cutoff product. Combine the resulting oscillation bound with the cutoff gradient estimate to obtain a uniform positive lower bound for the admissible energy, then take the infimum.
 
 ## Sources
 
