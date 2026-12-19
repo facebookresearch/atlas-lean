@@ -28,15 +28,13 @@ and define $[a, f] \mathrel{\tilde\in} [b, g]$ likewise with $\in$. The classes 
 
 ## Proof depends on
 
-None.
+
+- [Compatibility of pre-extender components](pre-extender-component-compatibility.md)
+- [Normality of pre-extender components](pre-extender-component-normality.md)
 
 ## Expansion
 
-The definition also uses notions that have no page yet. A good expansion adds them and links them under `## Depends on`:
-
-- rudimentary functions and rudimentarily closed sets (required of $M$ and $N$; Steel's outline uses them without defining them);
-- $\Sigma_0$-elementary embeddings between transitive rudimentarily closed structures, and the critical point $\operatorname{crit}(j)$ of such an embedding;
-- the wellfounded part $\operatorname{wfp}(N)$ of a possibly illfounded structure, used for pre-extenders and for $\operatorname{Ult}(M, E)$.
+Compatibility supplies the change-of-index rule for comparing representatives on a common finite index. Normality supplies the coordinate witness used to show that $[a, \mathrm{id}] = a$. The remaining prerequisites are definitions of rudimentary functions and rudimentary closure, $\Sigma_0$-elementary embeddings and their critical points, and the wellfounded part of a possibly illfounded membership structure.
 
 ## Sources
 
