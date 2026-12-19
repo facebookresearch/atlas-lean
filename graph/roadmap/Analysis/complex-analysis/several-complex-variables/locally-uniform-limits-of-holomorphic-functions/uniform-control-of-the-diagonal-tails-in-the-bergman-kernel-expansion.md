@@ -8,7 +8,7 @@ For every compact $L\subset U$ and $\varepsilon>0$, one finite set $F\subset I$ 
 
 $$0\le D(z)-\sum_{j\in F}|\varphi_j(z)|^2<\varepsilon\qquad(z\in L).$$
 
-In particular, for any finite $H\subset I\setminus F$ and $z,w\in L$, the sum $\sum_{j\in H}|\varphi_j(z)\overline{\varphi_j(w)}|$ is less than $\varepsilon$. No ordering of the basis is needed. A bound on $D$ alone is not a bound tending to zero for these tails.
+No ordering of the basis is needed.
 
 ## Depends on
 
@@ -20,9 +20,8 @@ In particular, for any finite $H\subset I\setminus F$ and $z,w\in L$, the sum $\
 
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): for finite $F$, set $R_F=D-\sum_{j\in F}|\varphi_j|^2$. It is continuous and nonnegative by the hypotheses. The relatively open sets $\{z\in L:R_F(z)<\varepsilon\}$ cover $L$: the sum of nonnegative terms is the supremum of its finite subsums.
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md): take a finite subcover and let $F$ be the union of its index sets. Adding indices decreases the remainder, so $R_F<\varepsilon$ everywhere on $L$. This holds also for every larger finite index set.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): apply the finite-vector inequality to $(|\varphi_j(z)|)_{j\in H}$ and $(|\varphi_j(w)|)_{j\in H}$. Their squared norms are bounded by $R_F(z)$ and $R_F(w)$ respectively. The product of their norms is therefore less than $\varepsilon$.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=164), v4.5 (December 9, 2026), §5.2, Proposition 5.2.5 and proof, printed pp. 163–164; the continuity of the diagonal follows from the joint holomorphy stated after Proposition 5.2.2 on p. 162. Page 164 gives the pointwise diagonal identity and applies Cauchy–Schwarz to the full sums. The finite-subcover argument above supplies the uniform tail step; it is not printed there.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=164), v4.5 (December 9, 2026), §5.2, Proposition 5.2.5, printed p. 163: its uniform convergence of the kernel expansion on compact sets, applied to the compact set of pairs $(z,\bar z)$ with $z\in L$, gives the display. Its proof, printed pp. 163–164, gives the pointwise diagonal identity on p. 164; the continuity of the diagonal follows from the joint holomorphy stated after Proposition 5.2.2 on p. 162.
 - Pinned Mathlib: [Dini’s compact-set theorem for an increasing family of continuous functions with continuous pointwise limit](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Dini.lean#L94-L102), applied to the finite diagonal sums ordered by inclusion.
