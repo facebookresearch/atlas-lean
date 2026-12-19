@@ -141,9 +141,10 @@ private theorem triangleFreeKColorabilityDec_mem_NP (k : ℕ) :
   simp only [Function.comp_apply, Bool.and_eq_true, ← and_assoc, exists_and_right]
 
 -- The bound is part of the problem statement, but the verifier works for every number of colors.
+set_option linter.unusedVariables false in
 /-- **K-COLORABILITY OF TRIANGLE-FREE GRAPHS belongs to NP for every fixed `K ≥ 3`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem triangleFreeKColorability_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
+public theorem triangleFreeKColorability_mem_NP (k : ℕ) (hk : 3 ≤ k) :
     triangleFreeKColorabilityDec k ∈ Cslib.Complexity.NP :=
   triangleFreeKColorabilityDec_mem_NP k
 
