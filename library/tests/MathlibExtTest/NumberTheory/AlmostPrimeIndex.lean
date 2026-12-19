@@ -85,4 +85,20 @@ example {j : ℕ} (hj : 1 ≤ j) :
       =O[atTop] fun k : ℕ => Real.exp (-(k : ℝ) / 2) :=
   tsum_inv_almostPrimeIndexSet_triple_isBigO hj le_rfl
 
+open Filter
+
+-- For primes, the power of k is zero: the sums stay bounded away from zero.
+example : ∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,
+    c ≤ ∑' n : almostPrimeIndexSet 1 [k], (1 : ℝ) / n := by
+  simpa using (tsum_inv_almostPrimeIndexSet_pair_lower_bound (j := 1) le_rfl).1
+
+-- Semiprimes are the first case where the bound forces divergence.
+example : Tendsto (fun k : ℕ ↦ ∑' n : almostPrimeIndexSet 2 [k], (1 : ℝ) / n) atTop atTop :=
+  (tsum_inv_almostPrimeIndexSet_pair_lower_bound (by decide : 1 ≤ 2)).2 le_rfl
+
+-- For three factors we get at least quadratic growth.
+example : ∃ c : ℝ, 0 < c ∧ ∀ᶠ k : ℕ in atTop,
+    c * (k : ℝ) ^ 2 ≤ ∑' n : almostPrimeIndexSet 3 [k], (1 : ℝ) / n :=
+  (tsum_inv_almostPrimeIndexSet_pair_lower_bound (by decide : 1 ≤ 3)).1
+
 end MetaMathlibExt.AlmostPrimeIndex
