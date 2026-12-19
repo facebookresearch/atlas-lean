@@ -244,9 +244,9 @@ def available (b : ℕ) (m : ℕ → ℕ) : ℕ → ℕ
 /-- **Output extension with geometric error splitting.** Start at $k=b+\ell+r$ bits of
 min-entropy; round $i<r$ uses threshold $j_i$ from the available schedule and fresh $d_i$ bits.
 Assume $m_i\le j_i$, $m_i\ge\beta j_i-1$ for $0<\beta\le1$, and stage error at most
-$2^{i-r-\ell}$. Then total error is at most $2^{1-\ell}$, and at most
+$2^{i-r-\ell}$. Assume also $d_i\le D$. Then total error is at most $2^{1-\ell}$, and at most
 $(1-\beta)^r b+\ell+2/\beta$ bits of the initial entropy remain unextracted. The one-bit
-rounding allowance is per stage. Seed cost is exactly $\sum d_i$, at most $rD$ if $d_i\le D$.
+rounding allowance is per stage. Seed cost is exactly $\sum d_i$, at most $rD$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.3.4, Corollaries 6.39–6.40, pp. 198–199; the text gives explicit families with logarithmic or
@@ -297,7 +297,9 @@ theorem extend [Fintype X] {d m : ℕ → ℕ} (E : (i : ℕ) → X → (Fin (d 
 /-- **Choosing rounds for a target residual.** For $0<\beta\le1$, tolerance $\varepsilon>0$
 and target $u>0$, take $\ell=\lceil\ln(2/\varepsilon)/\ln 2\rceil_+$ and
 $r=\lceil\ln(k/u)/\beta\rceil_+$ (natural ceilings). If $k>0$ and $k\ge\ell+r$, the
-geometric schedule with the stated component certificates has error at most $\varepsilon$,
+geometric schedule $j=$ `available` $(k-\ell-r)\,m$, whose stages satisfy $m_i\le j_i$,
+$\beta j_i\le m_i+1$, $d_i\le D$ and are certified with error at most $2^{i-r-\ell}$ at
+threshold $j_i$ for every $i<r$, has error at most $\varepsilon$,
 outputs at least $k-u-\ell-2/\beta$ bits, and uses at most $rD$ independent seed bits.
 For a constant fraction choose $u=\alpha k$; choosing $u=1$ costs logarithmically many rounds.
 
