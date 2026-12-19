@@ -24,8 +24,10 @@ M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:101
 p. 1, §1, p. 2, and §6.1, p. 33, for simple tabulation, its 3-independence and its failure to be
 4-independent (not read; unverified); they attribute 3-independence to M. N. Wegman and J. L.
 Carter, *New classes and applications of hash functions*, J. Comput. System Sci. 22(3) (1981)
-(not read; unverified). The exact fiber law, the parity-check and rank criteria, and the fact that
-total even use is the only four-key obstruction are derived here.
+(not read; unverified). The same paper, §6.1, p. 34, splits four distinct keys by whether some
+position-character is used by only one key, and §6.3, p. 37, uses the per-position cancellation
+behind the rectangle identity (not read; unverified). The exact fiber law and the parity-check
+and rank criteria are derived here.
 -/
 
 open Matrix Finset
@@ -265,8 +267,10 @@ cell evenly. In that case a pattern has a seed exactly when its four outputs XOR
 Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72, for joint uniformity.
 M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:1011.5200v2, abstract,
-p. 1, for the failure of 4-independence of simple tabulation (not read; unverified). That total
-even use is the only four-key obstruction is proved here. -/
+p. 1, for the failure of 4-independence of simple tabulation (not read; unverified). Pătraşcu and
+Thorup, §6.1, p. 34, split four distinct keys the same way: a key with a position-character that
+no other key uses hashes independently of the other three; otherwise each position carries one
+character in all four keys, or two characters in two keys each (not read; unverified). -/
 public theorem quartet [Finite A] [Nonempty P] (k : J → P → A) (hk : Function.Injective k)
     (hJ : Fintype.card J = 4) (t : J → F) :
     (∃ s, hash k s = t) ↔ (EvenUse k univ → ∑ j, t j = 0) := by
@@ -315,8 +319,10 @@ only the first bit, only the second, or neither, their four hash values XOR to z
 Sources: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Definition 3.31, p. 72, for four-wise independence.
 M. Pătraşcu and M. Thorup, *The Power of Simple Tabulation Hashing*, arXiv:1011.5200v2, abstract,
-p. 1, for the failure of 4-independence of simple tabulation (not read; unverified). The rectangle
-identity is proved here. -/
+p. 1, for the failure of 4-independence of simple tabulation (not read; unverified). Pătraşcu and
+Thorup, §6.3, p. 37, use the same cancellation for four keys whose positions each split two
+against two: the entries cancel at each position, and the four hash codes XOR to zero (not read;
+unverified). -/
 public theorem rectangle (k : Bool × Bool → P → A) (s : P × A → F)
     (sep : ∀ i, (∀ a b, k (a, b) i = k (a, false) i) ∨ (∀ a b, k (a, b) i = k (false, b) i)) :
     ∑ j, hash k s j = 0 := by
