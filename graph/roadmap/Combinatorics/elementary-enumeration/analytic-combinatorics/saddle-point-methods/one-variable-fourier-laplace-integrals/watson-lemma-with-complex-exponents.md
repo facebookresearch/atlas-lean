@@ -21,4 +21,4 @@ with $\lambda^{-(1+\beta)}=e^{-(1+\beta)\log\lambda}$ and $\Gamma$ the complex g
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, Ch. 4, §4.2, Proposition 4.7 (Watson's lemma) and its proof, printed pp. 118–119, with Lemma 4.3, printed p. 109, and the exponential tail estimate of Remark 4.2, printed p. 108. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf).
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, Ch. 4, §4.2, Proposition 4.7 (Watson's lemma) and its proof, printed pp. 118–119, with Lemma 4.3, printed p. 109, and the exponential tail estimate of Remark 4.2, printed p. 108. The truncation convention is the next-scale remainder in §1.1, Eq. (1.2), p. 22 of the linked July 2023 author PDF. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf).
