@@ -19,7 +19,7 @@ Its voltage phasor is a nonzero constant multiple of $\sin(j\pi x/\ell)$. Counti
 
 - [The phase constant is the frequency over the wave speed](../../electromagnetism-and-circuits/circuit-theory/transmission-line-waves-termination-and-reflecti/phase-constant-eq-div-wave-speed.md)
 - [Zero voltage at the load plane gives backward amplitude −A₊](../../electromagnetism-and-circuits/circuit-theory/transmission-line-waves-termination-and-reflecti/short-circuit-reflection.md)
-- [Zeros of the complex sine](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/zeros-of-the-complex-sine.md)
+- [Zeros of the complex sine](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/zeros-of-the-complex-sine.md)
 
 ## Sources
 
