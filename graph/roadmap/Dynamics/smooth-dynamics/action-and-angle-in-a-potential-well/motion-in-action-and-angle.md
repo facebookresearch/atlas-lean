@@ -23,7 +23,9 @@ $$
 
 ## Expansion
 
-Attach the canonical transformation rule for a generating function of the new momentum and old position, §8.4, (8.64)–(8.68), pp. 243–244.
+- Prove that for a function $S_2(P, q)$ with $\det \partial^2 S_2/\partial P\,\partial q \ne 0$, the relations $p = \partial S_2/\partial q$ and $Q = \partial S_2/\partial P$ define a canonical transformation $(p, q) \mapsto (P, Q)$ (Teschl, 2012, Section 8.4, (8.64)–(8.68)).
+- Prove that the generating function $S$ of [Generating function on the positive-momentum branch](positive-momentum-generating-function.md) satisfies $\partial^2 S/\partial I\,\partial q \ne 0$ on the positive-momentum branch (used without proof in Teschl, 2012, Section 8.4, (8.72)–(8.73)).
+- Prove that $K'(I) = 1/I'(E)$ for $E = K(I)$ (stated without proof in Teschl, 2012, Section 8.4, the sentence after (8.73)).
 
 ## Sources
 
