@@ -6,6 +6,7 @@
 - [Cauchy's integral formula for a circle](cauchy-integral-formula-for-a-circle.md)
 - [Mean value property of holomorphic functions](mean-value-property-on-circles.md)
 - [Holomorphic functions are infinitely differentiable](holomorphic-is-infinitely-differentiable.md)
+- [Cauchy's integral formula for derivatives](cauchy-integral-formula-for-derivatives.md)
 - [Morera's theorem](morera-theorem.md)
 - [Power series expansion up to the distance to the boundary](power-series-expansion-up-to-the-boundary.md)
 - [Taylor series of a holomorphic function on an open disc](taylor-series-on-open-disc.md)

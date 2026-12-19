@@ -12,9 +12,17 @@ Let $G \subseteq \mathbb{C}$ be a region (a connected open set) and let $f : G \
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
 - [Partial derivative along a coordinate axis](../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): coordinate differentiation of the real components where the derivatives exist.
 
+## Proof depends on
+
+- [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md)
+- [Complex differentiability implies the Cauchy–Riemann equations](../cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md)
+- [Holomorphic functions of several variables are smooth](../../several-complex-variables/regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md)
+
 ## Expansion
 
 Attach Cauchy's integral formula for the first two derivatives and the coordinate Cauchy–Riemann identities (Lebl, Theorem 3.3.4, pp. 74–75, and Proposition 2.1.4, p. 28).
+
+- Prove that a convergent complex power series is infinitely complex differentiable, term by term (Lebl, 2026, Proposition 2.4.2 and Corollary 2.4.3, §2.4, pp. 46–47).
 
 ## Sources
 
