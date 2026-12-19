@@ -29,7 +29,7 @@ The coefficients are $a_n=L^{-1}\int_{-L}^L f(t)\cos(n\pi t/L)\,dt$ for $n\ge0$ 
 
 ## Expansion
 
-Supply the coefficient identification across the finitely many joins (including the zero mode) and the passage from piecewise smoothness to the bounded-variation convergence criterion in Lebl’s Theorems 4.3.1–4.3.2, pp. 211–212.
+The [cubic-decay sine series](derivative-of-the-cubic-decay-sine-series.md) illustrates the sine-to-cosine multiplier in a case where the derivative is continuous everywhere. The general argument still needs to identify the derivative’s Fourier coefficients across the finitely many joins, including the zero mode, and verify that the piecewise derivative has bounded variation before applying Dirichlet–Jordan.
 
 ## Related topics
 
