@@ -102,16 +102,17 @@ private theorem upper {b f u v : ℝ} (hb : 0 ≤ b) (hf : 0 ≤ f) (hd : dual u
     capacityValue b f ≤ b * u + f * v := by
   obtain ⟨hp, eq, _⟩ := maximum b f hb hf; rw [← eq]; exact weak hp hd
 
-/-- **All global supporting prices of the value function.** At any nonnegative capacities
-$b,f$, a pair $(u,v)$ bounds the output gain from every feasible change of capacities by the
-price of that change exactly when it is dual feasible and its charge at $(b,f)$ equals the
-optimum. This converse also describes supporting prices on the axes and at the origin; there
-is no differentiability assumption.
+/-- **All global supporting prices of the value function.** Write $V$ for `capacityValue`. At
+nonnegative capacities $b,f$, a price pair $(u,v)$ satisfies
+$V(B,F) ≤ V(b,f) + (B-b)u + (F-f)v$ for all new capacity pairs $B,F ≥ 0$, including decreases,
+exactly when it is dual feasible ($u ≥ 0$, $v ≥ 0$, $4u+v ≥ 2$, $u+2v ≥ 1$) and
+$V(b,f) = bu + fv$. This covers capacities on the axes and at the origin; there is no
+differentiability assumption.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §A.2.1, pp. 334–335, equations (A.3)–(A.6), gives the dual
 cost bound and an attaining vector for its numerical example. The if-and-only-if over all
-nonnegative resource perturbations is proved here. -/
+nonnegative new capacity pairs is proved here. -/
 theorem supporting_iff (b f u v : ℝ) (hb : 0 ≤ b) (hf : 0 ≤ f) :
     (∀ B F : ℝ, 0 ≤ B → 0 ≤ F →
       capacityValue B F ≤ capacityValue b f + (B - b) * u + (F - f) * v) ↔
@@ -189,12 +190,13 @@ private theorem optimal_prices (b f : ℝ) (hb : 0 ≤ b) (hf : 0 ≤ f) :
     · exact ⟨0, 2, by norm_num [dual], by rw [high _ _ hf g]; ring⟩
     · exact ⟨3 / 7, 2 / 7, by norm_num [dual], by rw [middle (by linarith) (by linarith)]; ring⟩
 
-/-- **Reciprocal value of the normalized two-action resource game.** With strictly positive
-capacities $b,f$, let the minimizing player choose how to produce one unit of output, using the
-first activity for a fraction $t$. The maximizing player prices a fraction $s$ of the normalized
-cost at the first resource and the rest at the second. The resulting two-action game has a
-saddle with value $1/V(b,f)$, where $V$ is the maximum feasible output. Both strategies are
-probabilities even in regimes where a single activity or a single resource suffices.
+/-- **Reciprocal value of the normalized two-action resource game.** Let $b,f > 0$ and write
+$V$ for `capacityValue`. The minimizing player picks $t ∈ [0,1]$, the share of one unit of
+output made by the first activity; this uses $1+t$ units of the first resource and $2-3t/2$ of
+the second. The maximizing player picks $s ∈ [0,1]$, and the payoff is
+$s(1+t)/b + (1-s)(2-3t/2)/f$. This game has a saddle point $(t,s) ∈ [0,1]^2$ with value
+$1/V(b,f)$. Every mix uses positive amounts of both resources; it is the pricing player whose
+strategy may put all weight on one resource ($s = 0$ or $s = 1$).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, §§A.1–A.2, pp. 333–335, connect minimax and linear programs
