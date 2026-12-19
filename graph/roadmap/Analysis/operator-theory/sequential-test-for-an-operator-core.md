@@ -1,0 +1,30 @@
+# Simultaneous approximation of a vector and its operator value
+
+Let $A:\mathcal D(A)\to X$ be a closed linear operator on a Banach space $X$, so its graph is closed in $X\times X$. For a linear subspace $D\subseteq\mathcal D(A)$ the following are equivalent:
+
+1. $D$ is a core for $A$: the closure of $\{(v,Av):v\in D\}$ in $X\times X$ is the graph of $A$.
+2. For every $u\in\mathcal D(A)$ there is a sequence $(u_n)$ in $D$ such that $u_n\to u$ and $Au_n\to Au$ in the norm of $X$.
+
+## Depends on
+
+- [Strongly continuous contraction semigroups, generators and cores](strongly-continuous-contraction-semigroups.md)
+- [Normed vector space](../banach-spaces/normed-spaces/normed-space.md)
+- [Complete uniform space](../../Topology/uniform-spaces/complete-space.md)
+- [Closedness of a partial linear map](spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md)
+- [Closed set](../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+- [Product topology](../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
+
+## Proof depends on
+
+- [Detecting closure by sequences in a Fréchet–Urysohn space](sequences-detect-closure.md)
+- [Pairing two limits along a common filter](pairing-convergent-functions.md)
+
+## Sources
+
+- C. Shalizi, [*Convergence of Feller Processes*](https://www.stat.cmu.edu/~cshalizi/754/2006/notes/lecture-15.pdf#page=3), Carnegie Mellon 36-754, Spring 2006, Lecture 15, §15.2, Definitions 167 and 168, p. 82 (closure of the restricted graph).
+- B. Baeumer, M. Kovács, M. M. Meerschaert, R. L. Schilling and P. Straka, [*Reflected spectrally negative stable processes and their governing equations*](https://www.stt.msu.edu/~mcubed/ReflectedStable.pdf#page=3), Trans. Amer. Math. Soc. 368 (2016), p. 229, paragraph immediately before (2.5) (simultaneous approximation for a closed linear operator).
+- Supplementary only (acceptance not verified): T. Masso-Rivetti, [*Semigroups of Contractions on Banach Spaces and Some Applications*](https://www3.nd.edu/~lnicolae/Tony_thesis.pdf), University of Notre Dame senior thesis (2024), §1.3, Definition 1.25, p. 19.
+
+## Related topics
+
+- [Graph-norm criterion for closedness, and the closure as the smallest closed extension](symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)

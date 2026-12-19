@@ -9,7 +9,7 @@ Let $P_t$ be the neutral Wright–Fisher semigroup on $C[0, 1]$, without selecti
 
 ## Proof depends on
 
-- [Range criterion for a core of a semigroup generator](../../../../Analysis/operator-theory/core-criterion-for-semigroup-generators.md)
+- [Dense range criterion for a core of a contraction semigroup generator](../../../../Analysis/operator-theory/dense-range-test-for-a-generator-core.md)
 
 ## Expansion
 
