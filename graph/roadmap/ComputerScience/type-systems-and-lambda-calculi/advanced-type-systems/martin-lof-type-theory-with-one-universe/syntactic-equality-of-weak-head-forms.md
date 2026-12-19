@@ -16,10 +16,6 @@ In a context $\Gamma$ of λΠUN, write $\equiv$ for literal equality of expressi
 - [Typed weak head reduction in λΠUN](typed-weak-head-reduction-in-lambda-pi-u-n.md): a weak head normal form cannot take a reduction step.
 - Reducibility of derivable equalities and independence of the chosen reducibility derivation (Corollary 3.22 and Lemma 3.5).
 
-## Remarks
-
-For a related result, see [Weak head normalization for λΠUN](weak-head-normalization-for-lambda-pi-u-n.md).
-
 ## Expansion
 
 This page becomes ready once:
@@ -28,5 +24,5 @@ This page becomes ready once:
 
 ## Sources
 
-- A. Abel, J. Öhman and A. Vezzosi, [*Decidability of Conversion for Type Theory in Type Theory*](https://www.cse.chalmers.se/~abela/popl18.pdf), *Proceedings of the ACM on Programming Languages* 2 (POPL), Article 23 (2018), [doi:10.1145/3158111](https://doi.org/10.1145/3158111), author-hosted final version, §2.1, Figure 1 and the notation below it (p. 23:4), and §3.6, Theorem 3.29 (p. 23:22); proof inputs in Corollary 3.22 and Lemma 3.5, with Lemma 2.4 (p. 23:8) for weak head normal forms. For the related result, see §3.6, Theorem 3.28 (p. 23:22).
+- A. Abel, J. Öhman and A. Vezzosi, [*Decidability of Conversion for Type Theory in Type Theory*](https://www.cse.chalmers.se/~abela/popl18.pdf), *Proceedings of the ACM on Programming Languages* 2 (POPL), Article 23 (2018), [doi:10.1145/3158111](https://doi.org/10.1145/3158111), author-hosted final version, §2.1, Figure 1 and the notation below it (p. 23:4), and §3.6, Theorem 3.29 (p. 23:22); proof inputs in Corollary 3.22 and Lemma 3.5, with Lemma 2.4 (p. 23:8) for weak head normal forms.
 - The authors’ accompanying Agda development, [`Definition.Typed.Consequences.Equality`](https://mr-ohman.github.io/logrel-mltt/decofconv/Definition.Typed.Consequences.Equality.html), `U≡A`, `ℕ≡A`, `ne≡A` and `Π≡A` for the four cases, with `whnfRed*` for a reduction that starts at a weak head normal form.
