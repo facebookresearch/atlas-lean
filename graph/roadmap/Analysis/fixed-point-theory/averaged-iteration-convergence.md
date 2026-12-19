@@ -16,7 +16,7 @@ $$
 
 ## Depends on
 
-- [Firmly nonexpansive and averaged operators](../convex-analysis-and-variations/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
+- [Firmly nonexpansive and averaged operators](../convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
 - [Nonexpansive self-map](browder-g-hde-kirk-fixed-point-theorem/is-nonexpansive-self-map.md)
 - [The distance to a set is 1-Lipschitz](../../Topology/metric-spaces/distance-to-a-set.md)
 

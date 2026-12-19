@@ -60,13 +60,13 @@ sweep (right). The theorem above concerns only the deterministic sweep.
 - [Semi-gradient updates on Baird's seven-state star](baird-semi-gradient-updates.md)
 - [Mean squared Bellman residual on Baird's seven-state star](baird-mean-squared-bellman-residual.md)
 - [Linearly independent family](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
-- [Rank of a matrix](../../../../../LinearAlgebra/matrix-algebra/rank-of-a-matrix/rank.md)
+- [Rank of a matrix](../../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 - [Value of a stochastic policy](../../stochastic-policies-and-discounted-occupancy/stoch-value.md)
 - [Eigenvalues of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Eigenvector of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Hessian matrix](../../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Largest eigenvalue](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-max.md)
-- [Gradient descent with a step schedule](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-trajectory.md)
+- [Gradient descent with a step schedule](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-trajectory.md)
 
 ## Proof depends on
 

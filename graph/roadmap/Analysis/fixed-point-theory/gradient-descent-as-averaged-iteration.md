@@ -15,14 +15,14 @@ squared norm is at most $M/k$ for all sufficiently large positive integers $k$.
 
 ## Depends on
 
-- [Gradient descent with a step schedule](../convex-analysis-and-variations/gradient-descent/gradient-descent-trajectory.md)
-- [The class of smooth strongly convex functions](../convex-analysis-and-variations/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
+- [Gradient descent with a step schedule](../convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-trajectory.md)
+- [The class of smooth strongly convex functions](../convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/smooth-strongly-convex-function-class.md)
 
 ## Proof depends on
 
-- [Optimality criterion for convex problems](../convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
-- [Baillon–Haddad theorem](../convex-analysis-and-variations/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/baillon-haddad-equivalence.md)
-- [Firmly nonexpansive and averaged operators](../convex-analysis-and-variations/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
+- [Optimality criterion for convex problems](../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md)
+- [Baillon–Haddad theorem](../convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/baillon-haddad-equivalence.md)
+- [Firmly nonexpansive and averaged operators](../convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/firmly-nonexpansive-and-averaged-operators.md)
 - [Convergence and residual bound for averaged iteration](averaged-iteration-convergence.md)
 
 ## Sources

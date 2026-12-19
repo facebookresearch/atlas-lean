@@ -16,7 +16,7 @@ with the derivative taken through both value estimates in the residual.
 
 - [Baird's seven-state star](baird-seven-state-star.md)
 - [Bellman operator of a policy](../../../../heuristic-search-and-planning/value-iteration/policy-bellman.md)
-- [Gradient descent with a step schedule](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-trajectory.md)
+- [Gradient descent with a step schedule](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-trajectory.md)
 
 ## Proof depends on
 
