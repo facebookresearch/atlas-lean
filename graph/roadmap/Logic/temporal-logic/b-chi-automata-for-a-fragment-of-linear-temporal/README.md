@@ -37,4 +37,4 @@ Büchi automata for a fragment of linear temporal logic, and safety automata for
 
 ## Related topics
 
-- [Model checking for linear temporal logic](../model-checking-for-linear-temporal-logic/README.md): the translation of every LTL formula, not only this fragment, into a Büchi automaton with at most $4^{|\varphi|}$ states, by a truth-annotation tableau.
+- [Model checking for linear temporal logic](../model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/README.md): the translation of every LTL formula, not only this fragment, into a Büchi automaton with at most $4^{|\varphi|}$ states, by a truth-annotation tableau.

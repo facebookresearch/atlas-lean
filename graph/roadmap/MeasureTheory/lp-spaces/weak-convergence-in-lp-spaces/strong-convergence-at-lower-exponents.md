@@ -20,7 +20,7 @@ $$
 - [Weak lower semicontinuity of the norm](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): the norm of the weak limit is also at most $M$.
 - [Layer-cake formula for powers](../../integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md): for $h_j=|f_j-f|$ on $A$ and $k>0$, the integral of $h_j^q$ on $\{h_j>k\}$ equals $k^q|\{h_j>k\}|+q\int_k^\infty t^{q-1}|\{h_j>t\}|\,dt$. The first term accounts for heights below the cutoff on that same set.
 - [Markov's inequality](../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md): applying the inequality to $h_j^p$ gives $|\{h_j>t\}|\le (2M)^p/t^p$; both terms in the tail therefore tend to zero uniformly in $j$ as $k\to\infty$.
-- [Dominated convergence theorem along a countably generated filter](../../integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for each fixed $k$, the integrand $h_j^q\mathbf 1_{\{h_j\le k\}}$ tends almost everywhere to zero and is bounded by the integrable constant $k^q$ on $A$.
+- [Dominated convergence theorem along a countably generated filter](../../integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for each fixed $k$, the integrand $h_j^q\mathbf 1_{\{h_j\le k\}}$ tends almost everywhere to zero and is bounded by the integrable constant $k^q$ on $A$.
 
 ## Sources
 
