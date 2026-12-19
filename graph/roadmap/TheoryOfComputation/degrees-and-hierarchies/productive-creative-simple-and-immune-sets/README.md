@@ -12,3 +12,4 @@
 - [The complement of a simple set is immune](simple-complement-immune.md)
 - [A creative set is recursively enumerable](creative-re.md)
 - [A creative set is not computable](creative-not-computable.md)
+- [Recursively inseparable recursively enumerable sets exist](recursively-inseparable-re-sets-exist.md)
