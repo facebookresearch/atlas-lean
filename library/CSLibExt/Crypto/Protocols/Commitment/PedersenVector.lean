@@ -42,17 +42,33 @@ generators `g₁, …, gₙ, h ∈ G` maps an opening `(a, r) ∈ (ZMod q)ⁿ ×
   assumption, the Pedersen vector commitment is binding (`Framework.CollisionResistant`) relative
   to admissible classes of adversary families, as in `DiscreteLogHash.collisionResistant_of_dlog`.
 
-The reduction and its counting proof are derived here. The source defines the discrete-logarithm
-relation assumption and states, without proof, that it is equivalent to the discrete-logarithm
-assumption; it states the binding of single-value Pedersen commitments from the discrete
-logarithm, and defines the vector form. In the source the commitment key's generators are drawn
-as its key generation chooses (its discrete-logarithm relation assumption draws them uniformly in
-the group), `h` is the fixed generator `g`, and binding asks for two openings to different
-messages; here, as in the statement below, the generators are uniform nonzero powers of `g` and
-binding asks for two distinct openings.
+The binding statement is Lemma 2 of Chaum, van Heijst and Pfitzmann (§3.5): on the
+discrete-logarithm assumption in groups of prime order, for fixed `n`, a probabilistic
+polynomial-time algorithm given a random `n`-tuple of generators finds `X ≠ X'` with
+`∏ gᵢ ^ xᵢ = ∏ gᵢ ^ x'ᵢ` only with negligible probability; here it is taken with the `n + 1`
+generators `(g₁, …, gₙ, h)`. Their proof is by induction on `n` and states no concrete bound:
+the reduction `solver`, its counting proof and the `(n + 1)` bound are derived here. The scalar
+commitment `g ^ s * h ^ t` to one message, and its binding (two openings to `s ≠ s'` give
+`log_g h = (s - s') / (t' - t)`), are Pedersen's (§3, Theorem 3.1); Chaum, van Heijst and
+Pfitzmann (§3.7, Lemma 4) give the same two-generator commitment and note that Pedersen proposed
+it independently. Bootle et al. define the discrete-logarithm relation assumption and state,
+without proof, that it is equivalent to the discrete-logarithm assumption; they state the binding
+of single-value Pedersen commitments from the discrete logarithm, and define the vector form. In
+Bootle et al. the commitment key's generators are drawn as its key generation chooses (its
+discrete-logarithm relation assumption draws them uniformly in the group), `h` is the fixed
+generator `g`, and binding asks for two openings to different messages; here, as in the statement
+below, the generators are uniform nonzero powers of `g` and binding asks for two distinct
+openings. In the asymptotic statement the group, `q` and `g` are
+fixed for each security parameter `k`, with no condition tying `q` to `k`; Bootle et al.
+(Definition 1) let a group generator choose them, with `q` of bit length `k`.
 
 ## References
 
+* [D. Chaum, E. van Heijst and B. Pfitzmann, *Cryptographically Strong Undeniable Signatures,
+  Unconditionally Secure for the Signer* (§3.1, §3.5, Lemma 2, and §3.7,
+  Lemma 4)][chaum1992undeniable]
+* [T. P. Pedersen, *Non-Interactive and Information-Theoretic Secure Verifiable Secret Sharing*
+  (§3, Theorem 3.1)][pedersen1992noninteractive]
 * [J. Bootle, A. Cerulli, P. Chaidos, J. Groth and C. Petit, *Efficient Zero-Knowledge Arguments
   for Arithmetic Circuits in the Discrete Log Setting* (§2.1, Definitions 1 and 2, and §2.2,
   Definition 4)][bootle2016efficient]
@@ -77,6 +93,15 @@ variable {G : Type*} [CommGroup G] {q n : ℕ}
 $g_1, \dots, g_n, h \in G$, and an opening $(a, r)$ with $a = (a_1, \dots, a_n)$ and all entries in
 $\mathbb{Z}/q$, the commitment is $h^r \prod_{i=1}^n g_i^{a_i}$, where $u^b$ means $u^{\bar b}$ for
 the representative $\bar b$ of $b$ in $\{0, \dots, q - 1\}$.
+
+Source: [T. P. Pedersen, *Non-Interactive and Information-Theoretic Secure Verifiable Secret
+Sharing* (§3, p. 131)][pedersen1992noninteractive], for one message: the commitment $g^s h^t$,
+which is the case $n = 1$.
+
+Source: [D. Chaum, E. van Heijst and B. Pfitzmann, *Cryptographically Strong Undeniable
+Signatures, Unconditionally Secure for the Signer* (§3.1, p. 473, for the product
+$g_1^{x_1} \cdots g_n^{x_n}$ of an $n$-tuple of group elements, and §3.7, Lemma 4, p. 479, for
+the commitment $g_1^{a_1} g_2^{a_2}$)][chaum1992undeniable].
 
 Source: [J. Bootle, A. Cerulli, P. Chaidos, J. Groth and C. Petit, *Efficient Zero-Knowledge
 Arguments for Arithmetic Circuits in the Discrete Log Setting* (§2.2)][bootle2016efficient], with
@@ -130,6 +155,11 @@ $g_1, \dots, g_n, h$ of a commutative group with $g_i^q = h^q = 1$ and $q \neq 0
 openings $(a, r) \neq (a', r')$ with the same Pedersen vector commitment give the nontrivial
 relation $h^{r - r'} \prod_{i=1}^n g_i^{a_i - a'_i} = 1$: the exponent vector
 $(a - a', r - r')$ is nonzero.
+
+Source: [D. Chaum, E. van Heijst and B. Pfitzmann, *Cryptographically Strong Undeniable
+Signatures, Unconditionally Secure for the Signer* (§3.5, Lemma 2, p. 477, whose collision of an
+$n$-tuple of generators is a pair $X \neq X'$ with the same product, here for the $n + 1$
+generators)][chaum1992undeniable].
 
 Source: [J. Bootle, A. Cerulli, P. Chaidos, J. Groth and C. Petit, *Efficient Zero-Knowledge
 Arguments for Arithmetic Circuits in the Discrete Log Setting* (§2.1, Definition 2, which calls
@@ -389,10 +419,20 @@ for every $c$ it is at most $1/k^c$ for all large $k$. Then:
    negligible binding advantage: the Pedersen vector commitment is binding relative to that
    class (`Framework.CollisionResistant`).
 
-The admissible classes stand for the probabilistic polynomial-time algorithms of the source:
-efficiency enters only through the hypothesis that the solvers of an admissible family form an
-admissible family; the solver runs $A$ once, with $n$ exponentiations and field operations in
-$\mathbb{Z}/q_k$.
+The admissible classes stand for the probabilistic polynomial-time algorithms of Chaum, van
+Heijst and Pfitzmann (Lemma 2) and the non-uniform polynomial-time adversaries of Bootle et al.
+(Definitions 1, 2 and 4): efficiency enters only through the hypothesis that the solvers of an
+admissible family form an admissible family; the solver runs $A$ once, with $n$ exponentiations
+and field operations in $\mathbb{Z}/q_k$. The group, $q_k$ and $g_k$ are fixed for each $k$, with
+no condition tying $q_k$ to $k$; Bootle et al. (Definition 1) let a group generator choose them,
+with $q_k$ of bit length $k$.
+
+Source: [D. Chaum, E. van Heijst and B. Pfitzmann, *Cryptographically Strong Undeniable
+Signatures, Unconditionally Secure for the Signer* (§3.5, Lemma 2, p. 477, for item 3 with the
+$n + 1$ generators: for fixed $n$, a probabilistic polynomial-time algorithm given a random
+$n$-tuple of generators of a group of prime order finds a collision only with negligible
+probability, on the discrete-logarithm assumption of §3.1)][chaum1992undeniable]. Their proof is
+by induction on $n$ and states no concrete bound.
 
 Source: [J. Bootle, A. Cerulli, P. Chaidos, J. Groth and C. Petit, *Efficient Zero-Knowledge
 Arguments for Arithmetic Circuits in the Discrete Log Setting* (§2.1, Definition 1 for the
