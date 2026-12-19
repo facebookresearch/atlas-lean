@@ -9,6 +9,8 @@ Z_{ib}=\bigoplus_{j=1}^n s_b(h_i,h_j),\qquad
  a_{ib}=\bigoplus_{j=1}^n\left(\frac{s_b(h_i,h_j)}{Z_{ib}}\cdot h_j\right).
 $$
 
+The second formula applies only when the computed denominator $Z_{ib}$ is nonzero; the source gives no rule for $Z_{ib}=0$.
+
 A shared $p$-precision map $f:(\{0,1\}^p)^{k+1}\to\{0,1\}^p$ returns $f(a_{i1},\ldots,a_{ik},h_i)$ at each position. The last argument gives access to the incoming value for a residual connection. Each layer has its own parameters. The result after all $d$ layers is the sequence $(h_i^d)_{i=1}^n$, not a sequence of newly generated tokens. For $n=0$ there are no positions to update.
 
 ## Expansion
