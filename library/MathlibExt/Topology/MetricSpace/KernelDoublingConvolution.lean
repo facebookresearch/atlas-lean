@@ -35,8 +35,7 @@ namespace Finset
 subset of `X` and `x, z ∈ X`. Let `F : ℝ → ℝ` be nonnegative and antitone on nonnegative radii,
 and let `C, S` be real numbers (no sign assumption on `C`) such that `F (r / 2) ≤ C * F r` for
 every `r ≥ 0` and `∑ y ∈ s, F (dist u y) ≤ S` for every `u ∈ X`. Then
-`∑ y ∈ s, F (dist x y) * F (dist y z) ≤ 2 * C * S * F (dist x z)`. For `C < 0` the doubling
-condition forces `F r = 0` for every `r ≥ 0`, and both sides vanish. -/
+`∑ y ∈ s, F (dist x y) * F (dist y z) ≤ 2 * C * S * F (dist x z)`. -/
 theorem sum_mul_le_of_doubling_kernel
     {X : Type*} [PseudoMetricSpace X]
     (s : Finset X) (F : ℝ → ℝ) (C S : ℝ)
