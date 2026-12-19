@@ -16,7 +16,7 @@ and the expected number of anchors is $np$.
 
 ## Depends on
 
-- [Intermutation distance and regional hypermutation](intermutation-distance-and-kataegis.md)
+- [Intermutation distance](intermutation-distance-and-kataegis.md)
 - [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
 
 ## Proof depends on
