@@ -2,7 +2,9 @@
 
 Let $v_0,v_1,\dots,v_m$ be the vertices in order along a closed walk of positive length $m$ in a finite simple graph. Thus $v_m=v_0$. Suppose the walk never reverses an edge at an interior step: $v_{i-1}\ne v_{i+1}$ for $1\le i<m$. The subgraph formed by the edges traversed by the walk contains a cycle. The condition does not compare the last edge with the first edge.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cycles in a graph](../../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md)
 
