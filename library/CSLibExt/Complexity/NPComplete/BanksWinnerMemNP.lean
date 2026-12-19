@@ -638,6 +638,21 @@ private theorem polyCountCheck {f : List Bool → List Bool} (hf : IsPolyTime f)
   (polyPair hf (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
     (FrameCount.isPolyTime_countCheck false)
 
+/-- Given a polynomial-time map to bit strings, checking that the result decodes to a list of
+pairwise distinct naturals takes polynomial time. This compares decoded numbers, even when the
+input uses different binary representations of the same number. -/
+theorem polyNodupNatList {f : List Bool → List Bool} (hf : IsPolyTime f) :
+    IsPolyTime fun s => (bitDecode (α := List ℕ) (f s)).any fun l => decide l.Nodup := by
+  have hd := polyDecodable_list polyDecodable_nat _ hf
+  have hc := polyCountCheck (hf.comp (polyFrameMap canonStep canonFinish (true, false, none)))
+  convert combine Bool.and hd hc using 1
+  funext s
+  cases h : bitDecode (α := List ℕ) (f s) with
+  | none => simp
+  | some l =>
+    have he := countCheck_canon (fun p a hp => by rw [scan_canon_nat, Option.some.inj hp]) h
+    simp [he]
+
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
