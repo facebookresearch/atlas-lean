@@ -11,6 +11,7 @@
 - [The logarithm of the norm is harmonic on the punctured plane](harmonic-on-nhd-log-norm-euclidean-space.md)
 - [Second derivatives of Newtonian potentials](second-derivatives-of-newtonian-potentials/README.md)
 - [Fundamental solution of the Laplacian in dimension three](exists-fundamental-solution-laplacian.md)
+- [Static wave forcing recovers the Newton potential in finite local time](static-wave-forcing-recovers-the-newton-potential.md)
 - [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md)
 - [Radial volume potentials in a shell](radial-volume-potentials-in-a-shell/README.md)
 - [Newtonian potentials of volume sources](newtonian-potentials-of-volume-sources/README.md)
