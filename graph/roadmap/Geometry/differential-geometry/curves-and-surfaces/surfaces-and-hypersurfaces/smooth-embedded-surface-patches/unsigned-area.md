@@ -2,6 +2,10 @@
 
 Unsigned area is the Borel measure that on an injective smooth surface chart $X$ assigns a set $B$ in its image the integral of $\|X_u\times X_v\|$ over $X^{-1}(B)$. It measures the image once, without choosing a side. Chart independence uses the absolute Jacobian; the stronger characterisation by curve lengths also compares maps that need not be smooth.
 
+## Proof depends on
+
+- [Hypersurface volume from the unit normal](hypersurface-volume-from-unit-normal.md)
+
 ## Expansion
 
 - The area of the parallelogram of chart velocities is $J_X=\|X_u\times X_v\|=\sqrt{EG-F^2}$. For $X(u,v)=(u,v,h(u,v))$ this reduces to $\sqrt{1+\|\nabla h\|^2}$.
