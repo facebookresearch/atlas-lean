@@ -32625,7 +32625,6 @@
   "WantedExt/Complexity/NPComplete/TwoProcessorConcurrencyUnitChainsReleaseMakespanWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Two-processor scheduling"},
   "WantedExt/Complexity/NPComplete/TwoProcessorFixedAllocationMaxLatenessWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Two-processor scheduling"},
   "WantedExt/Complexity/NPComplete/TwoProcessorFixedAllocationTotalCompletionWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Two-processor scheduling"},
-  "WantedExt/Complexity/NPComplete/TwoProcessorFlowShopBoundedBufferWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Two-processor scheduling"},
   "WantedExt/Complexity/NPComplete/TwoProcessorFlowShopChainsWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Two-processor scheduling"},
   "WantedExt/Complexity/NPComplete/TwoProcessorFlowShopMaximumLatenessWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Two-processor scheduling"},
   "WantedExt/Complexity/NPComplete/TwoProcessorFlowShopMeanFlowTimeWanted": {"to": "TheoryOfComputation/np-completeness/scheduling", "title": "Special scheduling models"},
