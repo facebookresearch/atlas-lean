@@ -6,11 +6,11 @@ $$
 d_{\mathrm{match}}(s, s') = \min_{\pi \in S_k} \sum_{i=1}^k d\left(s_i, s'_{\pi(i)}\right),
 $$
 
-the cheapest cost of moving the servers of $s$ onto those of $s'$ when relabelling is free. It is a pseudometric on configurations and lower-bounds the cost of any schedule from $s$ that ends in $s'$.
+the cheapest cost of moving the servers of $s$ onto those of $s'$ when relabelling is free, in the [$k$-server problem](../paging-and-k-server/the-k-server-problem.md).
 
-## Depends on
+## Remarks
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+The matching distance is a pseudometric on configurations: it is [nonnegative](../paging-and-k-server/match-dist-nonneg.md), [zero from a configuration to itself](../paging-and-k-server/match-dist-self.md), [symmetric](../paging-and-k-server/match-dist-comm.md) and [satisfies the triangle inequality](../paging-and-k-server/match-dist-triangle.md). A schedule from $s$ that ends in $s'$ [costs at least](../paging-and-k-server/match-dist-last-config-le-trace-cost.md) $d_{\mathrm{match}}(s, s')$.
 
 ## Sources
 
