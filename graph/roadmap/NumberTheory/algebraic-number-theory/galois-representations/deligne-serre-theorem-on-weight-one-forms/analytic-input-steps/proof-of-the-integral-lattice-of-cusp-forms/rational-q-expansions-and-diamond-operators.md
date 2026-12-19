@@ -25,33 +25,19 @@ which $f$ is; Deligne and Serre use it at the start of the proof of their Propos
 
 ## Depends on
 
-- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the space $S$
+- [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for $S$ and the weight-$k$ slash action
 - [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the operators $R_d$
-
-## Proof depends on
-
-Its proof uses the inputs listed under Expansion.
+- [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md), for the representatives defining $R_d$
+- [Cuspidality for geometric forms of level Γ₁(N)](cuspidality-for-geometric-forms-of-level-gamma-one.md), for the space $S_K$ of geometric cusp forms
+- [Complex comparison for geometric cusp forms](complex-comparison-for-geometric-cusp-forms.md), for the complex space, the expansion and $R_d$
+- [Base change and coefficient descent for geometric cusp forms](base-change-and-coefficient-descent-for-geometric-cusp-forms.md), for scalar extension and the coefficient criterion
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the geometric definition (§2.1) of a cusp form of weight $k$ on $\Gamma_1(N)$ defined over a ring in which $N$ is
-  invertible, and its comparison (2.4.1)–(2.4.2) with the classical cusp forms over $\mathbb{C}$ (§2.4);
-- the interpretation of $S_K$ as the space of sections of an invertible sheaf on the algebraic stack attached to
-  $\Gamma_1(N)$ over $\mathbb{Q}$, which gives $S_K = K \otimes_{\mathbb{Q}} S_{\mathbb{Q}}$ ([7], VII, 3.2, as cited in §2.6);
-- the descent argument of §2.6 for a subfield $K'$ of $K$: reduce to $K$ algebraically closed, and note that $f$ and
-  $\sigma(f)$ have the same expansion for every $K'$-automorphism $\sigma$ of $K$, so that they coincide;
-- the agreement of $f_\infty(q)$, the value of $f$ on the Tate curve, with the analytic $q$-expansion ([7], VII, §4, as
-  cited in §2.5).
+- Transport scalar extension along the complex comparison and the coefficient criterion, identifying the resulting map on pure tensors for each subfield of $\mathbb C$.
+- Check compatibility of the level substitution with rational base change and transport it to the indicated slash operator.
 
 ## Sources
 
-- P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-  [doi:10.24033/asens.1277](https://doi.org/10.24033/asens.1277): §2.1, p. 510 (forms defined over a ring); §2.2,
-  formula (2.2.1), p. 510; §2.4, formulas (2.4.1)–(2.4.2), p. 511; §2.5, pp. 511–512; §2.6 and (2.6.1), p. 512; the proof of
-  Proposition 2.7, p. 512.
-- P. Deligne and M. Rapoport, *Les schémas de modules de courbes elliptiques*, in *Modular functions of one variable
-  II*, Lecture Notes in Math. 349, Springer (1973), 143–316: VII, 3.2 and VII, §4, as cited in Deligne–Serre (1974),
-  p. 512; not read.
+- P. Deligne and J.-P. Serre, [*Formes modulaires de poids 1*](https://www.numdam.org/item/ASENS_1974_4_7_4_507_0.pdf#page=5), Annales scientifiques de l’École Normale Supérieure (4) 7 (1974), §§1.2–1.4, p. 508, for the analytic conventions; §§2.1–2.2, p. 510, including (2.2.1), for the geometric law and $R_d$; §§2.4–2.5, pp. 511–512, for comparison; §2.6, (2.6.1) and the subfield criterion, p. 512, for items 1–2; first sentence of the proof of Proposition 2.7, p. 512, for item 3.
+- P. Deligne and M. Rapoport, *Les schémas de modules de courbes elliptiques*, Lecture Notes in Mathematics 349 (1973), VII, 3.2 and VII, §4 (not read; unverified), as cited in Deligne–Serre §§2.5–2.6.

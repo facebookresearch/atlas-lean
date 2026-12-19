@@ -9,7 +9,10 @@ the forms with integral expansions form a lattice $L$. The Hecke operators prese
 $q$-expansions, so they act on it by integer matrices: their eigenvalues are algebraic integers, and they commute with the
 action of the automorphisms of $\mathbb{C}$ on the coefficients.
 
-- [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-structure-on-cusp-forms.md)
+- [Cuspidality for geometric forms of level Γ₁(N)](cuspidality-for-geometric-forms-of-level-gamma-one.md)
+- [Complex comparison for geometric cusp forms](complex-comparison-for-geometric-cusp-forms.md)
+- [Base change and coefficient descent for geometric cusp forms](base-change-and-coefficient-descent-for-geometric-cusp-forms.md)
+- [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-q-expansions-and-diamond-operators.md)
 - [Bounded denominators of cusp forms on Γ₁(N) with rational q-expansions](bounded-denominators-of-rational-cusp-forms.md)
 - [Cusp forms on Γ₁(N) with integral q-expansions form a lattice](integral-cusp-forms-form-a-lattice.md)
 - [The Hecke operators on cusp forms on Γ₁(N) commute and preserve the integral lattice](hecke-operators-preserve-the-integral-lattice.md)

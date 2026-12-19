@@ -28,7 +28,7 @@ $S$ whose $q$-expansion coefficients lie in $K$, and §2.4 identifies $S_{\mathb
 with the classical ones above (formula (2.5.1) for $T_p$).
 
 Deligne and Serre prove it on p. 512. The forms of $S$ with rational coefficients
-[span $S$](rational-structure-on-cusp-forms.md), and each of them, with its transforms $f|R_d$,
+span $S$ (see [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-q-expansions-and-diamond-operators.md)), and each of them, with its transforms $f|R_d$,
 [has bounded denominators](bounded-denominators-of-rational-cusp-forms.md), so a nonzero multiple of it lies in $L$;
 this makes $L$ [a lattice](integral-cusp-forms-form-a-lattice.md) with $K \otimes_{\mathbb{Z}} L$ the forms with
 coefficients in $K$. The operators $T_p$ and $R_d$ [preserve $L$](hecke-operators-preserve-the-integral-lattice.md), by
