@@ -31,7 +31,9 @@ variable (c₁₂ : ComplexShape I₁₂) [TotalComplexShape c₁ c₂ c₁₂]
 Let \(C\) be preadditive with small coproducts, \(I_1,I_2,I_{12}\) small
 index types, and \(c_1,c_2,c_{12}\) complex shapes with a total-shape structure.
 For every bicomplex \(K\) of shapes \(c_1,c_2\), the total for \(c_{12}\) exists:
-each total-degree term is the small coproduct over its diagonal fiber. -/
+each total-degree term is the small coproduct over its diagonal fiber.
+This is the small-coproduct corollary of
+`HomologicalComplex₂.hasTotal_of_colimit_fibers`; it uses that result directly. -/
 theorem hasTotal_of_hasCoproducts (K : HomologicalComplex₂ C c₁ c₂) :
     K.HasTotal c₁₂ :=
   HomologicalComplex₂.hasTotal_of_colimit_fibers (c₁₂ := c₁₂) K

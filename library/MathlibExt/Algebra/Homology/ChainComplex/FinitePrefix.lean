@@ -10,6 +10,9 @@ module
 
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.CategoryTheory.Abelian.Basic
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+public import MathlibExt.Algebra.Homology.InitialSegmentShape
+public import MathlibExt.Algebra.Homology.PartialTotalNested
 
 /-! Finite prefixes of chain complexes indexed by the natural numbers. -/
 
@@ -166,5 +169,102 @@ lemma rowPrefixStep_f_of_not_le (Q : ChainComplex D ℕ) (N q : ℕ) (h : ¬q �
     simp only [eqToHom_trans]
   · rw [rowPrefixStep_f_of_not_le Q N q h, rowPrefixι_f_of_not_le Q N q h]
     simp only [Limits.zero_comp]
+
+/-- The explicit prefix term is canonically the term of the native stupid truncation. -/
+noncomputable def rowPrefixNativeTermIso (Q : ChainComplex D ℕ) (N q : ℕ) :
+    (rowPrefix Q N).X q ≅
+      (Q.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).X q :=
+  if hq : q ≤ N then
+    eqToIso (rowPrefixX_of_le Q N q hq) ≪≫
+      (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
+        (i := ⟨q, Nat.lt_succ_of_le hq⟩) rfl).symm
+  else by
+    have h₁ : IsZero ((rowPrefix Q N).X q) := by
+      change IsZero (rowPrefixX Q N q)
+      rw [rowPrefixX_of_not_le Q N q hq]
+      exact isZero_zero D
+    have h₂ : IsZero ((Q.stupidTrunc
+        (ComplexShape.embeddingDownNatInitialSegment N)).X q) := by
+      apply Q.isZero_stupidTrunc_X
+      intro i hi
+      apply hq
+      have h : (i : ℕ) = q := hi
+      rw [← h]
+      exact Nat.le_of_lt_succ i.isLt
+    exact h₁.iso h₂
+
+/-- Prefix term coordinates commute with the native truncation inclusion. -/
+@[reassoc]
+lemma rowPrefixNativeTermIso_hom_iota (Q : ChainComplex D ℕ) (N q : ℕ) :
+    (rowPrefixNativeTermIso Q N q).hom ≫
+      (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q =
+        (rowPrefixι Q N).f q := by
+  by_cases hq : q ≤ N
+  · let i : Fin (N + 1) := ⟨q, Nat.lt_succ_of_le hq⟩
+    have hι : (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q =
+        (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
+          (i := i) rfl).hom := by
+      change (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f
+          ((ComplexShape.embeddingDownNatInitialSegment N).f i) = _
+      simp only [HomologicalComplex.ιStupidTrunc_f,
+        HomologicalComplex.ιStupidTruncf_eq, HomologicalComplex.stupidTruncXIso_rfl]
+    dsimp only [rowPrefixNativeTermIso]
+    rw [dif_pos hq]
+    change (eqToHom (rowPrefixX_of_le Q N q hq) ≫
+        (Q.stupidTruncXIso (ComplexShape.embeddingDownNatInitialSegment N)
+          (i := i) rfl).inv) ≫
+        (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q = _
+    rw [hι, rowPrefixι_f_of_le Q N q hq]
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  · have hzero : IsZero ((rowPrefix Q N).X q) := by
+      change IsZero (rowPrefixX Q N q)
+      rw [rowPrefixX_of_not_le Q N q hq]
+      exact isZero_zero D
+    exact hzero.eq_of_src _ _
+
+/-- The coordinate prefix and native stupid truncation are isomorphic as complexes.
+
+The initial-segment embedding retains precisely degrees \(0,\dots,N\).
+The isomorphism identifies the explicit inclusion with the native inclusion. -/
+noncomputable def rowPrefixNativeIso (Q : ChainComplex D ℕ) (N : ℕ) :
+    rowPrefix Q N ≅ Q.stupidTrunc (ComplexShape.embeddingDownNatInitialSegment N) :=
+  HomologicalComplex.Hom.isoOfComponents (rowPrefixNativeTermIso Q N)
+    (by
+      intro q r hqr
+      apply (cancel_mono
+        (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f r).1
+      rw [Category.assoc,
+        ← (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).comm q r]
+      rw [rowPrefixNativeTermIso_hom_iota_assoc, rowPrefixNativeTermIso_hom_iota]
+      exact (rowPrefixι Q N).comm q r)
+
+@[simp]
+lemma rowPrefixNativeIso_hom_f (Q : ChainComplex D ℕ) (N q : ℕ) :
+    (rowPrefixNativeIso Q N).hom.f q = (rowPrefixNativeTermIso Q N q).hom := rfl
+
+/-- The native inclusion is compatible with the explicit coordinate inclusion. -/
+@[reassoc]
+lemma rowPrefixNativeIso_hom_iota (Q : ChainComplex D ℕ) (N : ℕ) :
+    (rowPrefixNativeIso Q N).hom ≫
+      Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N) = rowPrefixι Q N := by
+  apply HomologicalComplex.hom_ext
+  intro q
+  change (rowPrefixNativeTermIso Q N q).hom ≫
+    (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment N)).f q = _
+  exact rowPrefixNativeTermIso_hom_iota Q N q
+
+/-- Retaining one more row is the canonical native nested-truncation map under the charts. -/
+lemma rowPrefixNativeIso_step (Q : ChainComplex D ℕ) (N : ℕ) :
+    rowPrefixStep Q N ≫ (rowPrefixNativeIso Q (N + 1)).hom =
+      (rowPrefixNativeIso Q N).hom ≫ Q.stupidTruncMapOfRangeLE
+        (ComplexShape.embeddingDownNatInitialSegment N)
+        (ComplexShape.embeddingDownNatInitialSegment (N + 1))
+        (ComplexShape.embeddingDownNatInitialSegment_rangeLE (Nat.le_succ N)) := by
+  haveI : Mono (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment (N + 1))) :=
+    HomologicalComplex.mono_of_mono_f _ (fun _ => inferInstance)
+  apply (cancel_mono
+    (Q.ιStupidTrunc (ComplexShape.embeddingDownNatInitialSegment (N + 1)))).1
+  simp only [Category.assoc, rowPrefixNativeIso_hom_iota,
+    HomologicalComplex.stupidTruncMapOfRangeLE_ιStupidTrunc, rowPrefixStep_comp_ι]
 
 end ChainComplex
