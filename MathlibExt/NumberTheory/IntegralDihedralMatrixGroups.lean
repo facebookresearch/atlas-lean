@@ -29,7 +29,7 @@ private abbrev M := Matrix (Fin 2) (Fin 2) ℤ
 private def A : Mˣ := ⟨!![0,-1;1,0],!![0,1;-1,0],by decide +kernel,by decide +kernel⟩
 private def B : Mˣ := ⟨!![0,-1;1,1],!![1,1;-1,0],by decide +kernel,by decide +kernel⟩
 private def S : Mˣ := ⟨!![0,1;1,0],!![0,1;1,0],by decide +kernel,by decide +kernel⟩
-private def rep {n : ℕ} [NeZero n] (g : Mˣ) : DihedralGroup n → Mˣ
+private def rep {n : ℕ} (g : Mˣ) : DihedralGroup n → Mˣ
   | r i => g^i.val
   | sr i => S*g^i.val
 private def f4 : DihedralGroup 4 →* Mˣ where
@@ -40,7 +40,7 @@ private def f6 : DihedralGroup 6 →* Mˣ where
   toFun := rep B
   map_one' := by decide +kernel
   map_mul' := by decide +kernel
-private lemma img {n : ℕ} [NeZero n] (f : DihedralGroup n →* Mˣ) (g : Mˣ)
+private lemma img {n : ℕ} (f : DihedralGroup n →* Mˣ) (g : Mˣ)
     (h : ∀ a, f a = rep g a) (hg : f (r 1) = g) (hs : f (sr 0) = S) :
     f.range = Subgroup.closure {g,S} := by
   have G : g ∈ Subgroup.closure ({g,S} : Set Mˣ) := Subgroup.subset_closure (by simp)
