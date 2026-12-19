@@ -12,3 +12,4 @@
 - [To Simplex Category obj mk len](to-simplex-category-obj-mk-len.md)
 - [To Simplex Category obj Iso](to-simplex-category-obj-iso.md)
 - [From Simplex Category](from-simplex-category.md)
+- [Presenting the simplex category](presenting-the-simplex-category/README.md)
