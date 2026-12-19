@@ -263,10 +263,6 @@ theorem dirQuot_bddBelow (hconv : ConvexOn ℝ univ h) (v : StrongDual ℝ E) :
   exact hsl
 
 omit [FiniteDimensional ℝ E] in
-theorem dirQuot_nonempty (v : StrongDual ℝ E) : (dirQuot h x v).Nonempty :=
-  Set.image_nonempty.mpr nonempty_Ioi
-
-omit [FiniteDimensional ℝ E] in
 theorem dirDeriv_le_quot (hconv : ConvexOn ℝ univ h) (v : StrongDual ℝ E)
     {t : ℝ} (ht : 0 < t) : dirDeriv h x v ≤ (h (x + t • v) - h x) / t :=
   csInf_le (dirQuot_bddBelow hconv v) ⟨t, ht, rfl⟩
@@ -329,7 +325,7 @@ theorem dirDeriv_subadd (hconv : ConvexOn ℝ univ h) (v w : StrongDual ℝ E) :
     intro s₂ hs₂
     have hle : dirDeriv h x (v + w) - (h (x + s₂ • w) - h x) / s₂
         ≤ dirDeriv h x v := by
-      apply le_csInf (dirQuot_nonempty (h := h) (x := x) v)
+      apply le_csInf (Set.image_nonempty.mpr nonempty_Ioi)
       intro b hb
       obtain ⟨s₁, hs₁, rfl⟩ := hb
       change dirDeriv h x (v + w) - (h (x + s₂ • w) - h x) / s₂
@@ -338,7 +334,7 @@ theorem dirDeriv_subadd (hconv : ConvexOn ℝ univ h) (v w : StrongDual ℝ E) :
       linarith
     linarith
   have hle : dirDeriv h x (v + w) - dirDeriv h x v ≤ dirDeriv h x w := by
-    apply le_csInf (dirQuot_nonempty (h := h) (x := x) w)
+    apply le_csInf (Set.image_nonempty.mpr nonempty_Ioi)
     intro b hb
     obtain ⟨s₂, hs₂, rfl⟩ := hb
     change dirDeriv h x (v + w) - dirDeriv h x v ≤ (h (x + s₂ • w) - h x) / s₂
@@ -523,10 +519,10 @@ theorem dirDeriv_sublevel_open (hK : IsCompact K) (hKne : K.Nonempty)
               + dirDeriv (suppFunc K) x (-v))) / 2 := by linarith
       obtain ⟨q₁, ⟨t₁, ht₁, rfl⟩, hQ₁⟩ := (csInf_lt_iff
         (dirQuot_bddBelow (suppFunc_convex hK hKne) v)
-        (dirQuot_nonempty (h := suppFunc K) (x := x) v)).mp e1
+        (Set.image_nonempty.mpr nonempty_Ioi)).mp e1
       obtain ⟨q₂, ⟨t₂, ht₂, rfl⟩, hQ₂⟩ := (csInf_lt_iff
         (dirQuot_bddBelow (suppFunc_convex hK hKne) (-v))
-        (dirQuot_nonempty (h := suppFunc K) (x := x) (-v))).mp e2
+        (Set.image_nonempty.mpr nonempty_Ioi)).mp e2
       simp only [] at hQ₁ hQ₂
       refine ⟨t₁, ht₁, t₂, ht₂, ?_⟩
       change (suppFunc K (x + t₁ • v) - suppFunc K x) / t₁
@@ -964,7 +960,7 @@ theorem maximizer_dirDeriv_ge {K : Set E} (hK : IsCompact K)
     {u : StrongDual ℝ E} {z : E} (hzK : z ∈ K) (hmax : u z = suppFunc K u)
     (v : StrongDual ℝ E) : v z ≤ dirDeriv (suppFunc K) u v := by
   unfold dirDeriv
-  apply le_csInf (dirQuot_nonempty v)
+  apply le_csInf (Set.image_nonempty.mpr nonempty_Ioi)
   rintro b ⟨t, ht, rfl⟩
   have hcont : Continuous (fun x => (u + t • v) x) :=
     ((u + t • v) : E →L[ℝ] ℝ).continuous

@@ -337,19 +337,16 @@ theorem existsUnique_isLSA : ∃! v, N.IsLSA v := by
 noncomputable def lsa : V :=
   N.existsUnique_isLSA.exists.choose
 
-theorem isLSA_lsa : N.IsLSA N.lsa :=
-  N.existsUnique_isLSA.exists.choose_spec
-
 /-- A node that lies on every root–leaf path and lies below every other such node is the LSA. -/
 theorem IsLSA.eq_lsa {v : V} (hv : N.IsLSA v) : v = N.lsa :=
-  N.existsUnique_isLSA.unique hv N.isLSA_lsa
+  N.existsUnique_isLSA.unique hv N.existsUnique_isLSA.exists.choose_spec
 
 /-- With at least two taxa, no leaf is the lowest stable ancestor. -/
 theorem leaf_ne_lsa [Nontrivial X] (x : X) : N.leaf x ≠ N.lsa := by
   intro hx
   obtain ⟨y, hyx⟩ := exists_ne x
   obtain ⟨p, hp, hhead, hlast⟩ := N.exists_rootLeafPath_to_leaf y
-  have hmem : N.leaf x ∈ p := hx ▸ N.isLSA_lsa.1 y p hp hhead hlast
+  have hmem : N.leaf x ∈ p := hx ▸ N.existsUnique_isLSA.exists.choose_spec.1 y p hp hhead hlast
   obtain ⟨l₁, l₂, hsplit⟩ := List.mem_iff_append.1 hmem
   cases l₂ with
   | nil =>
