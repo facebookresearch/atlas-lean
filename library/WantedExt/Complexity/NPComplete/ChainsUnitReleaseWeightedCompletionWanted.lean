@@ -69,12 +69,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times and release dates
-belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial
-time. -/
-public theorem_wanted chainsUnitReleaseWeightedCompletion_mem_NP :
-    chainsUnitReleaseWeightedCompletionDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to SINGLE-MACHINE WEIGHTED COMPLETION TIME with chains, unit processing times
 and release dates.** The reduction is polynomial-time and preserves the decision on every bit
 string.
