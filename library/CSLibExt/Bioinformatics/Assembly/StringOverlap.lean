@@ -144,10 +144,6 @@ theorem length_merge {α : Type*} [DecidableEq α] (a b : List α) :
   simp only [merge, List.length_append, List.length_drop]
   omega
 
-theorem isPrefix_merge_self {α : Type*} [DecidableEq α] (a b : List α) :
-    a <+: merge a b :=
-  List.prefix_append a (b.drop (overlap a b))
-
 theorem isSuffix_merge {α : Type*} [DecidableEq α] (a b : List α) :
     b <:+ merge a b := by
   obtain ⟨hale, hble, hmatch⟩ := overlap_match a b
@@ -182,7 +178,7 @@ theorem foldl_merge_prefix {α : Type*} [DecidableEq α] (l : List (List α)) :
   | cons hd tl ih =>
     intro init
     simp only [List.foldl_cons]
-    exact (isPrefix_merge_self init hd).trans (ih _)
+    exact (List.prefix_append init (hd.drop (overlap init hd))).trans (ih _)
 
 theorem foldl_merge_contains {α : Type*} [DecidableEq α] (l : List (List α)) :
     ∀ (init s : List α), s ∈ l → s <:+: (l.foldl merge init) := by
