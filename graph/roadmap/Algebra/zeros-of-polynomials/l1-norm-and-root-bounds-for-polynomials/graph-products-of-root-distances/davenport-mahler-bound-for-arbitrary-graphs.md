@@ -24,7 +24,7 @@ There is no orientation or degree restriction on the graph. The case $r=1$ is in
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Sum of the root multiplicities of a split polynomial](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
+- [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [Product of the edge lengths on polynomial roots](product-of-edge-lengths.md)
 - [Multiplicative Mahler measure as a root product](mahler-measure-as-a-root-product.md)
 - [Absolute subdiscriminant factor](absolute-subdiscriminant-factor.md)
