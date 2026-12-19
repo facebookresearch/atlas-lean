@@ -12,30 +12,42 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
-/-! # An irrevocable arbitration offer with a possible second filing -/
+/-! # An irrevocable arbitration offer with a possible second filing
+
+The model: the ideal award is uniform on the unit interval, the arbitrator selects the nearest
+listed amount, and both endpoints zero and one are always listed. For a gap of nonnegative
+width between neighbouring listed amounts, the two equal halves each contribute the integral
+of the squared distance to their neighbouring offer, and the expected squared award error of a
+menu is the sum of these contributions over its gaps.
+-/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.OptionalSecondFiling
 
-/-- **Contribution of an offer gap to expected squared award error.** The ideal
-award is uniform on the unit interval and the arbitrator selects the nearest
-listed amount. For a gap of width $d$, the two equal halves each contribute
-the integral of squared distance from their neighboring offer. Both endpoints
-zero and one are always available, so the total is the sum over internal gaps.
+/-- **Contribution of an offer gap to expected squared award error.** For every real $d$,
+`gap d` is $2\int_0^{d/2} t^2\,dt = d^3/12$ (negative when $d < 0$, by the orientation of the
+interval integral). For $d \ge 0$ it is the integral, over an interval of width $d$, of the
+squared distance to the nearer endpoint.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, describes choosing among
 continuations. The arbitration rule and squared-error criterion are specified here. -/
 def gap (d : ℝ) := 2*∫ t in (0 : ℝ)..d / 2, t ^ 2
 
-/-- **Optional second filing selects a cubic compromise.** A designer first files
-$x$ irrevocably; by reflection restrict to $0≤x≤1/2$. It may then be allowed a
-second filing anywhere in $[0,1]$. If that right arrives a midpoint of the larger
-gap is optimal. With the number of filings known beforehand the minimum expected
-losses are $1/48$ and $1/108$. Minimize the worse ratio to the respective informed
-benchmark. Only $x=u/(1+u)$ attains the minimum on this half, where $20u³=7$ and
-$u>0$. It lies strictly between the one-filing and two-filing optima and equalizes
-the two loss ratios. An unrestricted first offer allows its reflection as well.
+/-- **Optional second filing selects a cubic compromise.** Write $g$ for `gap`. For a first
+filing $x$ let $O(x)=g(x)+g(1-x)$ (the offers $0,x,1$), and for a second filing $y$ let
+$T(x,y)=g(y)+g(x-y)+g(1-x)$ if $y\le x$ and $T(x,y)=g(x)+g(y-x)+g(1-y)$ otherwise (the offers
+$0,x,y,1$). Let $\ell(x)=(1+x)/2$, the midpoint of $[x,1]$, and
+$\mathrm{risk}(x)=\max(48\,O(x),\,108\,T(x,\ell(x)))$. Let $u=(7/20)^{1/3}$ and
+$C=u/(1+u)$. The first filing is restricted to $[0,1/2]$. Then:
+
+1. for every $x\in[0,1/2]$, $T(x,\ell(x))$ is the least value of $T(x,y)$ over $y\in[0,1]$;
+2. $1/48$ is the least value of $O$ on $[0,1/2]$, and $1/108$ is the least value of $T(x,y)$
+   over $x\in[0,1/2]$ and $y\in[0,1]$;
+3. $20u^3=7$, $1/3<C<1/2$, and $48\,O(C)=108\,T(C,\ell(C))$, so $C$ equalizes the two loss
+   ratios;
+4. for every $x\in[0,1/2]$, $\mathrm{risk}(C)\le\mathrm{risk}(x)$, with equality if and only
+   if $x=C$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, supplies the backward
