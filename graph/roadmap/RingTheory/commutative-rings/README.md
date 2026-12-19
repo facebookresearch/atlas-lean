@@ -6,6 +6,7 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Units characterization of the Jacobson radical of a commutative ring](jacobson-radical-unit-characterization.md)
 - [Operations on ideals](operations-on-ideals/README.md)
 - [Prime ideals and radicals](prime-ideals-and-radicals/README.md)
+- [Prime spectrum and the Zariski topology](prime-spectrum-and-the-zariski-topology/README.md)
 - [Products and powers of ideals](products-and-powers-of-ideals/README.md)
 - [Finitely many local witnesses generate the unit ideal](exists-finite-span-range-eq-top-of-foral.md)
 - [Lifting a residual character through a characteristic-zero minimal prime](exists-char-zero-eigenvector-of-residual.md)

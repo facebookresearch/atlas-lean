@@ -22,7 +22,7 @@ The input is a ring and a chosen ideal, not necessarily a local ring and its max
 ## Related results
 
 - [A ring Henselian at an ideal](https://github.com/facebookresearch/atlas-lean/blob/fb6464d2d39b2d924774f3c55457d5d216f99d29/graph/roadmap/RingTheory/valuation-rings/henselian-pairs-and-change-of-ideal/henselian-at-an-ideal.md)
-- [The Henselian pair condition depends only on the radical of the ideal](https://github.com/facebookresearch/atlas-lean/blob/fb6464d2d39b2d924774f3c55457d5d216f99d29/graph/roadmap/RingTheory/valuation-rings/henselian-pairs-and-change-of-ideal/changing-the-radical.md)
+- [The Henselian pair condition depends only on the radical of the ideal](../henselian-pairs-and-change-of-ideal/radical-invariance-of-henselian-pairs.md)
 - [A Henselian pair ascends along an integral ring map](https://github.com/facebookresearch/atlas-lean/blob/fb6464d2d39b2d924774f3c55457d5d216f99d29/graph/roadmap/RingTheory/valuation-rings/henselian-pairs-and-change-of-ideal/integral-extension.md)
 - [Henselian local ring](https://github.com/facebookresearch/atlas-lean/blob/7d261e516b10536593081f929b9b5e7c861cba2c/graph/roadmap/RingTheory/valuation-rings/henselian-local-ring-criteria/henselian-local-ring.md)
 - [Étale algebra over a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/5bb65a28233edf84873b13f38951b158a86fe5d6/graph/roadmap/RingTheory/algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
