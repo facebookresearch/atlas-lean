@@ -31,7 +31,7 @@ $$
 
 ## Proof depends on
 
-The integral-closure criterion recalled on p. 3 tests integrality of $F$ over $A$ by its values on the elements $\alpha$ of an algebraic closure of $K$ that are integral over $V$ and have $[K(\alpha):K]\le n$: each $F(\alpha)$ must be integral over $V$. See [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md) for the ambient field and [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md) for using a minimal polynomial over $K$ with coefficients in $V$.
+The integral-closure criterion recalled on p. 3 tests integrality of $F$ over $A$ by its values on the elements $\alpha$ of an algebraic closure of $K$ that are integral over $V$ and have $[K(\alpha):K]\le n$: each $F(\alpha)$ must be integral over $V$. See [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md) for the ambient field and [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md) for using a minimal polynomial over $K$ with coefficients in $V$.
 
 - Lemma 2.4 evaluates the numerator at the companion matrix of $X^n$ and finds that it is not divisible entrywise by $\pi^q$, which proves $F\notin A$.
 - If the minimal polynomial of $\alpha$ reduces to $(X-a)^n$, Proposition 2.9 applied after translation gives integrality of $h(\alpha-\widetilde a)/\pi^q$, while the remaining factors are integral over $V$.
