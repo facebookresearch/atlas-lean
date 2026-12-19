@@ -79,10 +79,12 @@ private theorem measurableSet_isMaxOn_ucbIndex (δ : ℝ) (t : ℕ) :
 arm $i$, let $T_i(h)$ be the number of rounds of $h$ in which arm $i$ is pulled, let
 $\hat X_i(h)$ be the mean of the rewards of these rounds when $T_i(h) \ge 1$, and let
 $\hat X_i(h) = 0$ when $T_i(h) = 0$. The index of arm $i$ after $h$ is
+
 $$
 B_i(h) = \hat X_i(h) + \sqrt{\frac{a}{T_i(h)}} \quad \text{if } T_i(h) \ge 1, \qquad
 B_i(h) = +\infty \quad \text{if } T_i(h) = 0,
 $$
+
 where the square root of a negative number is $0$. A policy $\pi$ and a recommendation rule $J$,
 which gives an arm $J(h)$ for every history $h$, follow UCB-E for the parameter $a$ when:
 
@@ -98,8 +100,9 @@ Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Mul
 (Section 2, p. 2, and Section 3, Figure 2, p. 4)][audibert2010best]. The source takes $a > 0$,
 rewards in $[0, 1]$ and a given number $n$ of rounds, writes $B_{i,s}$ for the index of an arm
 pulled $s$ times, and fixes no rule among tied arms. Here $a$ is any real number, rewards are any
-real numbers, both rules apply after every history, and the recommendation rule gives the value
-$0$ to an arm never pulled. -/
+real numbers, both rules apply after every history, the recommendation is a function of the
+history with any arm of largest empirical mean allowed, and the empirical mean used by the
+recommendation rule is $0$ for an arm never pulled. -/
 structure IsUCBE (a : ℝ) (π : Policy k) (J : (n : ℕ) → History k n → Fin k) : Prop where
   /-- After every history, the policy pulls an arm of largest index almost surely. -/
   ae_isMaxOn_kernel (t : ℕ) (h : History k t) :
@@ -143,15 +146,22 @@ theorem historyRecommendation_le_of_isMaxOn [NeZero k] {n : ℕ} {h : History k 
     historyRecommendation n h ≤ i :=
   argmax_finRange_le _ hi
 
-/-- **UCB-E with least-index ties.** Let $k \ge 1$ and let $a$ be a real number. Consider the
-policy that, after every history $h$, pulls the least arm $i \in \{1, \dots, k\}$ at which the
-index $B_i(h)$ of UCB-E for the parameter $a$ is largest, and the recommendation rule that gives,
-after every history $h$, the least arm at which the mean reward $\hat X_i(h)$ is largest, an arm
-never pulled having the mean reward $0$. They follow UCB-E for the parameter $a$.
+/-- **UCB-E with least-index ties.** Let $k \ge 1$ be a number of arms, numbered $1, \dots, k$,
+and let $a$ be a real number. For a history $h$ and an arm $i$, let $T_i(h)$ be the number of
+rounds of $h$ in which arm $i$ is pulled, let $\hat X_i(h)$ be the mean of the rewards of these
+rounds, with $\hat X_i(h) = 0$ when $T_i(h) = 0$, and let the index be $B_i(h) = +\infty$ when
+$T_i(h) = 0$ and $B_i(h) = \hat X_i(h) + \sqrt{a / T_i(h)}$ otherwise, where $\sqrt{x} = 0$ for
+$x < 0$. Consider the policy that, after every history $h$ of $t \ge 0$ rounds, pulls in round
+$t + 1$ the least arm $i$ at which $B_i(h)$ is largest, and the recommendation rule that gives,
+after every history $h$, the least arm $i$ at which $\hat X_i(h)$ is largest. They follow UCB-E
+for the parameter $a$: after every history $h$ of $t$ rounds, the law of the arm pulled in round
+$t + 1$ gives probability $1$ to the arms at which $B_i(h)$ is largest, and the recommended arm is
+an arm at which $\hat X_i(h)$ is largest.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 3, Figure 2, p. 4)][audibert2010best]. The source fixes no rule among tied arms; the
-least arm is one choice. -/
+(Section 3, Figure 2, p. 4)][audibert2010best]. The source takes $a > 0$ and rewards in $[0, 1]$,
+and fixes no rule among tied arms; here $a$ is any real number, the rewards are any real numbers,
+and the least arm is one choice among tied arms. -/
 theorem isUCBE_ucb [NeZero k] (a : ℝ) :
     IsUCBE a (UCB.ucb (k := k) (Real.exp (-(a / 2)))) historyRecommendation where
   ae_isMaxOn_kernel t h := by
@@ -174,15 +184,24 @@ theorem IsUCBE.isMaxOn_of_kernel_eq_deterministic (hπ : IsUCBE a π J)
 /-! ### UCB-E in the canonical bandit model -/
 
 /-- **UCB-E pulls arms of largest index.** Let $\nu$ be a stochastic bandit with $k$ arms, whose
-reward laws are any probability measures on $\mathbb{R}$, let $a$ be a real number, and let a
-policy $\pi$ and a recommendation rule follow UCB-E for the parameter $a$, with any rule among tied
-arms. Under the law of $n$ rounds of $\pi$ on $\nu$, for every round $u \in \{1, \dots, n\}$,
-almost surely the arm pulled in round $u$ is an arm $i$ at which the index $B_i(h)$ of the
-history $h$ of the first $u - 1$ rounds is largest.
+reward laws are any probability measures on $\mathbb{R}$, and let $a$ be a real number. For a
+history $h$ and an arm $i$, let $T_i(h)$ be the number of rounds of $h$ in which arm $i$ is pulled,
+let $\hat X_i(h)$ be the mean of the rewards of these rounds, with $\hat X_i(h) = 0$ when
+$T_i(h) = 0$, and let the index be $B_i(h) = +\infty$ when $T_i(h) = 0$ and
+$B_i(h) = \hat X_i(h) + \sqrt{a / T_i(h)}$ otherwise, where $\sqrt{x} = 0$ for $x < 0$. Let a
+policy $\pi$ and a recommendation rule $J$ follow UCB-E for the parameter $a$, with any rule among
+tied arms: after every history $h$ of $t \ge 0$ rounds, the law $\pi_{t+1}(\cdot \mid h)$ of the
+arm pulled in round $t + 1$ gives probability $1$ to the arms $i$ at which $B_i(h)$ is largest,
+and $\hat X_i(h)$ is largest at the arm $i = J(h)$. Let $(A_1, X_1, \dots, A_n, X_n)$ be the
+history of $n$ rounds of $\pi$ on $\nu$, with $A_u$ the arm pulled and $X_u$ the reward received
+in round $u$. Then for every round $u \in \{1, \dots, n\}$, almost surely $B_i(h_{u-1})$ is
+largest at the arm $i = A_u$, where $h_{u-1} = (A_1, X_1, \dots, A_{u-1}, X_{u-1})$ is the history
+of the first $u - 1$ rounds.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 3, Figure 2, p. 4)][audibert2010best]. The source states the rule for $a > 0$ and rewards
-in $[0, 1]$, as the definition of the algorithm. -/
+(Section 3, Figure 2, p. 4)][audibert2010best]. The source states the pull rule for $a > 0$ and
+rewards in $[0, 1]$, as the definition of the algorithm; here $a$ is any real number and the
+reward laws are any probability measures on $\mathbb{R}$. -/
 theorem IsUCBE.ae_isMaxOn_canonicalLaw (hπ : IsUCBE a π J) (ν : StochasticBandit k) {n : ℕ}
     (u : Fin n) :
     ∀ᵐ h ∂canonicalLaw ν π n,
@@ -242,14 +261,19 @@ theorem pullCount_take_eq_one_of_isMaxOn_ucbIndex {δ : ℝ} {n : ℕ} (hn : k �
   exact hmax (Fin.castLE hn u) u.isLt
 
 /-- **UCB-E pulls each arm once in its first rounds.** Let $\nu$ be a stochastic bandit with $k$
-arms, whose reward laws are any probability measures on $\mathbb{R}$, let $a$ be a real number,
-let a policy $\pi$ and a recommendation rule follow UCB-E for the parameter $a$, with any rule among
-tied arms, and let $n \ge k$. Under the law of $n$ rounds of $\pi$ on $\nu$, almost surely each
-arm is pulled exactly once in the first $k$ rounds.
+arms, whose reward laws are any probability measures on $\mathbb{R}$, let $a$ be a real number and
+let $n \ge k$. Let a policy $\pi$ and a recommendation rule $J$ follow UCB-E for the parameter
+$a$, with any rule among tied arms: after every history $h$, the arm that $\pi$ pulls next has,
+with probability $1$, the largest index, where an arm never pulled in $h$ has the index $+\infty$
+and an arm pulled $s \ge 1$ times in $h$ has as index the mean of its rewards in $h$ plus
+$\sqrt{a / s}$ (with $\sqrt{x} = 0$ for $x < 0$); and $J(h)$ is an arm of largest mean reward in
+$h$, an arm never pulled counting $0$. Then, under the law of $n$ rounds of $\pi$ on $\nu$, almost
+surely each arm is pulled exactly once in the rounds $1, \dots, k$.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 3, Figure 2, p. 4)][audibert2010best]. The source gives an arm not yet pulled the index
-$+\infty$; the consequence is derived here. -/
+(Section 3, Figure 2, p. 4)][audibert2010best]. The source takes $a > 0$ and rewards in $[0, 1]$,
+and gives an arm not yet pulled the index $+\infty$; here $a$ is any real number and the reward
+laws are any probability measures on $\mathbb{R}$. The consequence is derived here. -/
 theorem IsUCBE.ae_pullCount_take_eq_one (hπ : IsUCBE a π J) (ν : StochasticBandit k) {n : ℕ}
     (hn : k ≤ n) : ∀ᵐ h ∂canonicalLaw ν π n, ∀ i, pullCount i (Fin.take k hn h) = 1 := by
   filter_upwards [ae_all_iff.2 (hπ.ae_isMaxOn_canonicalLaw ν (n := n))] with h hh
