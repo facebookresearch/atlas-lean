@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Fourier.BooleanCubeBLR
-import Mathlib.Algebra.Order.BigOperators.Expect
-import Mathlib.Tactic
 public import CSLibExt.Complexity.PCP.LocalTest
+public import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 @[expose] public section
 
