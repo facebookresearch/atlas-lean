@@ -22,14 +22,25 @@ In fact the Gram operators $E_T^*E_T$ converge in Hilbert–Schmidt norm to mult
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the normalized target measure keeps the norm of a constant function independent of the observation time. Compact truncations approximate every $L^2(\mu)$ input; they are integrable against $\mu$ by Cauchy–Schwarz and local finiteness.
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Operators determined by square-integrable kernels](../../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md)
 
 ## Proof depends on
 
-- [Fourier eq integral](fourier-eq-integral.md): test the angular Fourier integral on $f=\mathbf1_I/\sqrt{\mu(I)}$, where $I$ is an interval of length $1/T$ with positive mass. Removing the phase from its midpoint leaves phases within $1/2$ radian of zero when $|t|\le T$. Their real parts are at least $\cos(1/2)$, giving the lower bound after integration and taking the supremum. The zero measure is immediate. For an upper bound majorize the window indicator by twice the triangle $(1-|t|/(2T))_+$. The Fourier integral of that triangle divided by $2T$ is $\operatorname{sinc}^2(Tu)$ at frequency $u$, where $\operatorname{sinc}(v)=\sin(v)/v$ and $\operatorname{sinc}(0)=1$: the triangle is $(2T)^{-1}$ times the convolution of two indicators of $[-T,T]$. Fubini then bounds the squared output norm by $2\iint \operatorname{sinc}^2(T(x-y))|f(x)f(y)|\,d\mu(x)d\mu(y)$. This use of Fubini is on the initial integrable inputs.
-- [Schur's test with a single row and column bound](../../../operator-theory/integral-and-multiplication/schur-test/norm-schur-inf-operator-le-of-le.md): the row and column argument for this integral is as follows. For each $x$, partition each half-line from $x$ into consecutive half-open intervals of length $1/T$, choosing endpoints to avoid double counting. Each carries at most $M_T$. The kernel is at most $1$ on each nearest cell, and at most $j^{-2}$ on the $j$th cell beyond it, $j\ge1$. Thus every row has integral at most $2M_T(1+\sum_{j\ge1}j^{-2})\le6M_T$, by integral comparison; symmetry gives the column bound. The inequality $2|f(x)f(y)|\le|f(x)|^2+|f(y)|^2$ now gives the claimed $12M_T$ estimate. Density gives a unique bounded extension if $M_T$ is finite; the interval tests rule one out otherwise.
-- [Operators determined by square-integrable kernels](../../../operator-theory/integral-and-multiplication/square-integrable-kernels/operators-and-kernel-norms.md): for finite $\mu$ all $L^2$ inputs are integrable. Fubini in the normalized sharp window gives the Gram kernel $\operatorname{sinc}(T(x-y))$. It tends pointwise to $\mathbf1_{x=y}$ and is bounded by one. Since $\mu\otimes\mu$ is finite, convergence is in product $L^2$ by dominated convergence, hence in Hilbert–Schmidt norm and in operator norm. The diagonal-indicator kernel acts by $(Df)(x)=\mu(\{x\})f(x)$: the integral vanishes at every nonatomic point and uses just the singleton at an atom. Its norm is the supremum of the singleton masses, by the pointwise bound and testing normalized atom indicators (and it is zero when there are no atoms). Finally $\|E_T^*E_T\|=\|E_T\|^2$ yields the limit.
+- [Fourier eq integral](fourier-eq-integral.md)
+- [Schur test](../../../../MeasureTheory/not-yet-classified/lintegral-lintegral-mul-sq-le-of-kernel.md)
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, Theorem 5.5, (5.13)–(5.14), printed pp. 150–151, for the Fourier convention and the scalar time-average formula proved by integration over frequency pairs. The local-mass estimates and the Hilbert–Schmidt and operator-norm limits for the whole extension operator are deductions here.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=162), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §5.2, Theorem 5.5, (5.13)–(5.14), printed pp. 150–151, for the Fourier convention and for the time average of the Fourier transform of a single measure, the Fourier mean that the last sentence of the statement contrasts with. The main result is derived here.
+
+## Expansion
+
+A good expansion links:
+
+- The Fourier integral of the triangle function: $\int_{\mathbb R}(1-|t|/(2T))_+e^{-itu}\,dt=2\sin^2(Tu)/(Tu^2)$ for $u\ne0$, and $2T$ for $u=0$.
+- The local-mass row bound: $\sup_x\int\sin^2(T(x-y))/(T(x-y))^2\,d\mu(y)\le6M_T$, the integrand being $1$ on the diagonal.
+- For finite $\mu$, the Gram operator $E_T^*E_T$ is the integral operator on $L^2(\mu)$ with kernel $\sin(T(x-y))/(T(x-y))$, equal to $1$ on the diagonal.
+- The identity $\|A^*A\|=\|A\|^2$ for a bounded operator $A$ between Hilbert spaces.
+- The unique bounded extension of a bounded linear map from a dense subspace of a normed space into a Banach space, with the same norm.
+- The norm of multiplication by $x\mapsto\mu(\{x\})$ on $L^2(\mu)$ equals $\sup_x\mu(\{x\})$.
