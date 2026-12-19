@@ -20,8 +20,8 @@ open Finset
 /-- **Exact histogram of a random truth table's correlation with a fixed parity.**
 Among all equally likely sign tables on $n$ bits fix any Walsh parity. With $N=2^n$,
 precisely $\binom Nk$ tables have Fourier coefficient $(2k-N)/N$, for each $0\le k\le N$.
-These are all the atoms: each table has just one index in that range. The index counts the
-inputs on which the table agrees with the parity, with true representing the positive sign.
+These are all the atoms: each table has just one index in that range. By convention a table
+is read as a sign function, with true representing the positive sign.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.7, p. 35, which asks for the mean and variance of a fixed
