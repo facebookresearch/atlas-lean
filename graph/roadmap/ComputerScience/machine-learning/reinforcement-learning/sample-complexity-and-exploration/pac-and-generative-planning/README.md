@@ -19,8 +19,10 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 ## PAC-MDP analysis
 
 - [Sample complexity of exploration](sample-complexity-of-exploration.md)
+- [Discounted R-max](discounted-r-max/README.md)
 - [PAC-MDP theorem for optimistic greedy algorithms](pac-mdp-theorem-for-optimistic-algorithms.md)
-- [Sample complexity of exploration of R-max](r-max-sample-complexity-of-exploration.md)
+
+For comparison, Strehl, Li and Littman, [Reinforcement Learning in Finite MDPs: PAC Analysis](https://www.jmlr.org/papers/volume10/strehl09a/strehl09a.pdf), *Journal of Machine Learning Research* 10 (2009), §4, Theorem 26 (p. 2437), give a worst-case lower bound of $\Omega((SA/\varepsilon^2)\ln(S/\delta))$ for deterministic policies that can change only at the state just visited. Here $S$ and $A$ count states and actions, $\varepsilon$ is the accuracy and $\delta$ the failure probability.
 
 ## Planning with a generative model
 
