@@ -30,3 +30,6 @@
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)
 - [Lawrence Krammer](lawrence-krammer/README.md)
+- [Unique standard generating set up to conjugacy for an even Artin parabolic](even-artin-parabolic-unique-support.md)
+- [Strict containment of even Artin parabolics forces strict containment of generating subsets](even-artin-parabolic-strict-containment.md)
+- [Pairwise parabolic intersections in finite even FC-type Artin groups](even-fc-artin-parabolic-intersection.md)
