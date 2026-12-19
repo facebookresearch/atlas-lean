@@ -100,6 +100,44 @@ theorem run_delimit {M : Λ → TM2.Stmt Γ Λ Bool}
       simp [S₁, hka, hkb]
 
 /-- Truncated framing reaches the failure branch within input length
+plus one, without assuming that the input is an encoder image, while
+leaving every stack other than the input and destination unchanged.
+The destination may contain a partial payload on failure; the caller
+must discard or clear it before using that stack again. -/
+theorem run_none_preserve {M : Λ → TM2.Stmt Γ Λ Bool}
+    {a b : K} {d : Γ a → Option Bool} {g : Bool → Γ b}
+    {self good bad : Λ} (hM : M self = read a b d g self good bad)
+    (hab : a ≠ b) (ga : Bool → Γ a) (hga : ∀ c, d (ga c) = some c)
+    (input : List Bool) (v : Bool) (S : ∀ k, List (Γ k))
+    (hS : S a = input.map ga) (hn : undelimit input = none) :
+    ∃ v' S', RunLe M (input.length + 1) ⟨some self, v, S⟩
+      ⟨some bad, v', S'⟩ ∧ ∀ k, k ≠ a → k ≠ b → S' k = S k := by
+  cases input with
+  | nil =>
+    refine ⟨false, S, ⟨1, by simp, Run.single ?_⟩, fun _ _ _ => rfl⟩
+    simp [hM, read, TM2.stepAux, isBit, bitOf, hS]
+  | cons c input =>
+    cases c with
+    | false => simp [undelimit] at hn
+    | true =>
+      cases input with
+      | nil =>
+        refine ⟨false, update S a [], ⟨1, by simp, Run.single ?_⟩, fun k hk _ => by simp [hk]⟩
+        simp [hM, read, TM2.stepAux, isBit, bitOf, hS, hga]
+      | cons c input =>
+        let S₁ := update (update S a (input.map ga)) b (g c :: S b)
+        have r₁ := pair_step hM hab (hga true) (hga c) v S
+          (input.map ga) (by simpa using hS)
+        have hn' : undelimit input = none := by
+          simpa [undelimit] using hn
+        obtain ⟨v', S', hr, hk⟩ := run_none_preserve hM hab ga hga input c S₁
+          (by simp [S₁, hab]) hn'
+        refine ⟨v', S', ((r₁.le le_rfl).trans hr).mono (by simp; omega), fun k hka hkb => ?_⟩
+        rw [hk k hka hkb]
+        simp [S₁, hka, hkb]
+termination_by input.length
+
+/-- Truncated framing reaches the failure branch within input length
 plus one, without assuming that the input is an encoder image. The
 destination may contain a partial payload on failure; the caller must
 discard or clear it before using that stack again. -/
@@ -110,28 +148,8 @@ theorem run_none {M : Λ → TM2.Stmt Γ Λ Bool}
     (input : List Bool) (v : Bool) (S : ∀ k, List (Γ k))
     (hS : S a = input.map ga) (hn : undelimit input = none) :
     ∃ v' S', RunLe M (input.length + 1) ⟨some self, v, S⟩
-      ⟨some bad, v', S'⟩ := by
-  cases input with
-  | nil =>
-    refine ⟨false, S, 1, by simp, Run.single ?_⟩
-    simp [hM, read, TM2.stepAux, isBit, bitOf, hS]
-  | cons c input =>
-    cases c with
-    | false => simp [undelimit] at hn
-    | true =>
-      cases input with
-      | nil =>
-        refine ⟨false, update S a [], 1, by simp, Run.single ?_⟩
-        simp [hM, read, TM2.stepAux, isBit, bitOf, hS, hga]
-      | cons c input =>
-        let S₁ := update (update S a (input.map ga)) b (g c :: S b)
-        have r₁ := pair_step hM hab (hga true) (hga c) v S
-          (input.map ga) (by simpa using hS)
-        have hn' : undelimit input = none := by
-          simpa [undelimit] using hn
-        obtain ⟨v', S', hr⟩ := run_none hM hab ga hga input c S₁
-          (by simp [S₁, hab]) hn'
-        exact ⟨v', S', ((r₁.le le_rfl).trans hr).mono (by simp; omega)⟩
-termination_by input.length
+      ⟨some bad, v', S'⟩ :=
+  let ⟨v', S', hr, _⟩ := run_none_preserve hM hab ga hga input v S hS hn
+  ⟨v', S', hr⟩
 
 end Cslib.Complexity.FramedCNF.Block
