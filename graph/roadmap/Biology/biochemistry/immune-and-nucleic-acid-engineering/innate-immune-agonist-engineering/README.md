@@ -11,3 +11,4 @@ Turning the cGAS-STING axis into a therapeutic target: agonist delivery constrai
 - [Cancer cells as a depot: host-cell dependence of a nanoparticle immunotherapy](./nanoparticle-depot-and-host-cell-dependence.md)
 - [The paracrine transfer effect as a nanomedicine design concept](./paracrine-transfer-effect.md)
 - [Why delivering a STING agonist is harder than finding one](./sting-agonist-delivery-constraints.md)
+- [Fixed-window proportionality of measured export](fixed-window-export-proportionality.md)
