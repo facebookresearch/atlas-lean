@@ -10,3 +10,7 @@ The two field-specific results above find suitable factors for a rational functi
 - [Partial fractions in an algebra where the factors are invertible](partial-fractions-in-an-algebra.md)
 
 For the classical field formulas, see Xin, [*A Fast Algorithm for Partial Fraction Decompositions*](https://arxiv.org/pdf/math/0408189v1), §2, Lemma 2.3 and the paragraph preceding Lemma 2.5, pp. 3–5.
+
+## Bivariate summability
+
+- [Two-shift summability of a bivariate partial fraction](two-shift-summability-of-a-bivariate-partial-fraction.md)
