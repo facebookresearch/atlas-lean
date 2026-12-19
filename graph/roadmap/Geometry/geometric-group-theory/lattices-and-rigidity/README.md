@@ -12,3 +12,4 @@ The pages introduce lattices and their covolumes, discrete hyperbolic isometry g
 - [Coarse recognition of finite-covolume solvable lattices, as a statement](coarse-recognition-solvable-lattices.md)
 - [Cocompactness of finite-covolume solvable lattices](cocompactness-of-finite-covolume-solvable-lattices.md)
 - [Solvable Lie lattices are weakly commensurable with polycyclic groups](solvable-lie-lattices-weakly-commensurable-with-polycyclic-groups.md)
+- [Groups quasi-isometric to Sol are virtually lattices in Sol](virtual-lattice-recognition-sol.md)
