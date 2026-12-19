@@ -62,7 +62,8 @@ distance profiles here are not attributed to those results.
 open Finset Function Filter Topology MeasureTheory
 open MathlibExt.Probability.OccupancyAsymptotics (binomInvCoeff abs_binomInvCoeff_le
   sum_choose_mul_binomInvCoeff_of_le expTerm poissonWeight hasSum_expTerm_mul_binomInvCoeff
-  missingMoment missingAtomTerm centeredCoverTime tendsto_missingMoment missingMoment_le_expTerm)
+  missingMoment missingAtomTerm centeredCoverTime tendsto_missingMoment missingMoment_le_expTerm
+  eventually_norm_missingAtomTerm_le_expTerm)
 namespace MathlibExt.Probability.RandomToTopUntouchedSuffix
 
 /-- **A deck in display order.** Each card occurs exactly once; the head is the top.
@@ -784,10 +785,10 @@ public theorem optimal_event {n} [NeZero n] (t : ℕ) :
 /-! ## Coupon-count input to the mixing window
 
 The finite binomial inversion and the dominated passage to Poisson atoms are formalized here,
-in particular by `uniform_bd` and, from `MathlibExt.Probability.OccupancyAsymptotics`, by
-`sum_choose_mul_choose_mul_eq_choose_mul_sum`, `hasSum_expTerm_mul_binomInvCoeff` and
-`tendsto_pow_mul_sub_div_pow`. Only the ordinary missing-count marginal is used, not a
-first-repeat event or its joint correction.
+in particular, from `MathlibExt.Probability.OccupancyAsymptotics`, by
+`eventually_norm_missingAtomTerm_le_expTerm`, `sum_choose_mul_choose_mul_eq_choose_mul_sum`,
+`hasSum_expTerm_mul_binomInvCoeff` and `tendsto_pow_mul_sub_div_pow`. Only the ordinary
+missing-count marginal is used, not a first-repeat event or its joint correction.
 -/
 
 private lemma avoid {n t} (s : Finset (Fin n)) : (∑ w : W n t, if ∀ i,
@@ -839,27 +840,6 @@ private lemma missing_mom (n t j : ℕ) : (∑ w : W n t, ((untouched w).choose 
   rw [sum_congr rfl (fun s hs ↦ by rw [sz s hs]), sum_const, nsmul_eq_mul]
   simp [T, card_powersetCard, missingMoment, div_pow, mul_div_assoc]
 
-private lemma uniform_bd {t : ℕ → ℕ} {c : ℝ}
-    (h : Tendsto (fun n ↦ centeredCoverTime n (t n)) atTop (𝓝 c))
-    (m : ℕ) :
-    ∀ᶠ n in atTop, ∀ j, ‖missingAtomTerm n (t n) m j‖ ≤ expTerm (2 * Real.exp (1 - c)) j := by
-  filter_upwards [h.eventually_const_lt (show c - 1 < c by linarith),
-      eventually_gt_atTop 0] with n hn np
-  intro j
-  unfold missingAtomTerm
-  rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (by unfold missingMoment; positivity),
-    Real.norm_eq_abs]
-  apply (mul_le_mul (missingMoment_le_expTerm np) (abs_binomInvCoeff_le ..) (abs_nonneg _)
-    (by unfold expTerm; positivity)).trans
-  unfold expTerm
-  rw [mul_pow, div_mul_eq_mul_div]
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  rw [mul_comm]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply pow_le_pow_left₀ (by positivity)
-  apply Real.exp_monotone
-  linarith
-
 private lemma mass_series (n t m : ℕ) : missed n t m = ∑' j, missingAtomTerm n t m j := by
   classical
   rw [tsum_eq_sum (s := range (n + 1)) (fun j hj ↦ by
@@ -886,7 +866,7 @@ private lemma pois {t : ℕ → ℕ} {c : ℝ}
   rw [←(hasSum_expTerm_mul_binomInvCoeff (Real.exp (-c)) m).tsum_eq]
   apply tendsto_tsum_of_dominated_convergence
     (show Summable (expTerm (2 * Real.exp (1 - c))) from Real.summable_pow_div_factorial _) _
-    (uniform_bd ht m)
+    (eventually_norm_missingAtomTerm_le_expTerm ht m)
   intro j
   exact (tendsto_missingMoment ht j).mul_const _
 

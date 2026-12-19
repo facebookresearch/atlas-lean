@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Probability.Distributions.Poisson.Basic
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -383,6 +384,187 @@ lemma weierstrass_product_bounds {ι : Type*} (s : Finset ι) (u : ι → ℝ)
     have sp := vp.trans vl
     refine ⟨add_nonneg xp (mul_nonneg (by linarith) vp), ?_, ?_⟩ <;> nlinarith only [vl, err,
         mul_nonneg xp vp, mul_nonneg xp (sub_nonneg.mpr vl), sq_nonneg (u x), mul_nonneg xp sp]
+
+/-- **A derivative of the exponential series.** For every real number $x$, the series
+$\sum_{j \ge 0} j\, x^j / j!$ converges to $x e^x$.
+
+Source: derived here. -/
+lemma hasSum_natCast_mul_expTerm (x : ℝ) :
+    HasSum (fun j : ℕ ↦ j * expTerm x j) (x * Real.exp x) := by
+  let f (j : ℕ) := (j : ℝ) * expTerm x j
+  have h : HasSum (fun j ↦ f (j + 1)) (x * Real.exp x) := by
+    rw [Real.exp_eq_exp_ℝ]
+    apply ((NormedSpace.expSeries_div_hasSum_exp x).mul_left x).congr_fun
+    intro j
+    unfold f expTerm
+    rw [pow_succ, Nat.factorial_succ]
+    push_cast
+    field_simp
+  simpa [f] using (hasSum_nat_add_iff 1).mp h
+
+/-- **Poisson weights are the Poisson point masses.** For a real number $u \ge 0$ and
+$m \in \mathbb{N}$, the Poisson weight $e^{-u} u^m / m!$ (`poissonWeight`) equals the mass
+$P_u(\{m\})$ that the Poisson distribution $P_u$ with mean $u$ (`ProbabilityTheory.poissonMeasure`)
+gives to $\{m\}$.
+
+Source: derived here from Mathlib's `ProbabilityTheory.poissonMeasure_real_singleton`. -/
+lemma poissonWeight_eq_poissonMeasure_real_singleton (u : NNReal) (m : ℕ) :
+    poissonWeight u m = (ProbabilityTheory.poissonMeasure u).real {m} := by
+  rw [ProbabilityTheory.poissonMeasure_real_singleton]
+  unfold poissonWeight expTerm
+  ring
+
+/-- **A uniform majorant of the missing-atom terms.** Let $t_n$ be natural numbers with
+$t_n / n - \log n \to c$, and let $m \in \mathbb{N}$. Then for all sufficiently large $n$ and every
+$j \in \mathbb{N}$,
+$$\Bigl|\binom{n}{j} \Bigl(\frac{n - j}{n}\Bigr)^{t_n} \binom{j}{m} (-1)^{j - m}\Bigr|
+  \le \frac{(2 e^{1 - c})^j}{j!},$$
+where the left side is `missingAtomTerm n (t n) m j`; the bound is summable in $j$.
+
+Source: derived here. -/
+lemma eventually_norm_missingAtomTerm_le_expTerm {t : ℕ → ℕ} {c : ℝ}
+    (h : Tendsto (fun n ↦ centeredCoverTime n (t n)) atTop (𝓝 c))
+    (m : ℕ) :
+    ∀ᶠ n in atTop, ∀ j, ‖missingAtomTerm n (t n) m j‖ ≤ expTerm (2 * Real.exp (1 - c)) j := by
+  filter_upwards [h.eventually_const_lt (show c - 1 < c by linarith),
+      eventually_gt_atTop 0] with n hn np
+  intro j
+  unfold missingAtomTerm
+  rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (by unfold missingMoment; positivity),
+    Real.norm_eq_abs]
+  apply (mul_le_mul (missingMoment_le_expTerm np) (abs_binomInvCoeff_le ..) (abs_nonneg _)
+    (by unfold expTerm; positivity)).trans
+  unfold expTerm
+  rw [mul_pow, div_mul_eq_mul_div]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  rw [mul_comm]
+  apply mul_le_mul_of_nonneg_left _ (by positivity)
+  apply pow_le_pow_left₀ (by positivity)
+  apply Real.exp_monotone
+  linarith
+
+/-- **Limit of a quantity squeezed between exponentials.** Let $T(k)$ and $M(n, k)$ be real numbers
+indexed by natural numbers with $e^{-T(k)/(n - k)} \le M(n, k) \le e^{-T(k)/n}$ whenever $k < n$,
+and let $k_n$ be natural numbers with $k_n / \sqrt{n} \to a$ and $T(k_n)/n \to a^2/2$. Then
+$M(n, k_n) \to e^{-a^2/2}$.
+
+Source: derived here. -/
+lemma tendsto_exp_neg_sq_half_of_exp_bounds {T : ℕ → ℝ} {M : ℕ → ℕ → ℝ} {k : ℕ → ℕ} {a : ℝ}
+    (hM : ∀ {n k : ℕ}, k < n →
+      Real.exp (-T k / (n - k : ℝ)) ≤ M n k ∧ M n k ≤ Real.exp (-T k / n))
+    (hk : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 a))
+    (hT : Tendsto (fun n ↦ T (k n) / n) atTop (𝓝 (a ^ 2 / 2))) :
+    Tendsto (fun n ↦ M n (k n)) atTop (𝓝 (Real.exp (-a ^ 2 / 2))) := by
+  have t := hT.neg
+  have low := t.div ((tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_div_zero_of_div_sqrt hk))
+    (by norm_num)
+  rw [sub_zero, div_one] at low
+  rw [neg_div]
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      (Real.continuous_exp.continuousAt.tendsto.comp low)
+      (Real.continuous_exp.continuousAt.tendsto.comp t) _ _ <;>
+      filter_upwards [eventually_two_mul_add_lt (tendsto_div_zero_of_div_sqrt hk)
+        (tendsto_div_zero_of_div_sqrt hk)] with n fit
+  · apply le_trans _ (hM (by omega : k n < n)).1
+    apply le_of_eq
+    apply congrArg Real.exp
+    change - (T (k n) / n) / (1 - (k n : ℝ) / n) = _
+    have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+    rw [show 1 - (k n : ℝ) / n = (n - k n : ℝ) / n by field_simp]
+    field_simp
+  · exact (hM (by omega : k n < n)).2.trans_eq (by simp [neg_div])
+
+-- Squeezed first-order sums: `n * S n (k n) j` tends to `j * (a ^ 2 / 2)`.
+private lemma tendsto_natCast_mul_of_div_sq_bounds {T : ℕ → ℝ} {S : ℕ → ℕ → ℕ → ℝ}
+    {k : ℕ → ℕ} {a : ℝ}
+    (hS : ∀ {n k j : ℕ}, k + j < n →
+      (j : ℝ) * T k / n ^ 2 ≤ S n k j ∧ S n k j ≤ j * T k / (n - k - j : ℝ) ^ 2)
+    (hk : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 a))
+    (hT : Tendsto (fun n ↦ T (k n) / n) atTop (𝓝 (a ^ 2 / 2))) (j : ℕ) :
+    Tendsto (fun n : ℕ ↦ (n : ℝ) * S n (k n) j) atTop (𝓝 (j * (a ^ 2 / 2))) := by
+  have v : Tendsto (fun n : ℕ ↦ (j : ℝ) / n) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+  have sm := tendsto_div_zero_of_div_sqrt hk
+  have lo := hT.const_mul (j : ℝ)
+  have den := ((tendsto_const_nhds (x := (1 : ℝ))).sub sm).sub v
+  have hi := lo.div (den.pow 2) (by norm_num)
+  norm_num only [sub_zero, one_pow, div_one] at hi
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo hi _ _ <;>
+      filter_upwards [eventually_two_mul_add_lt sm v] with n hn <;>
+      have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+  · apply le_trans _ (mul_le_mul_of_nonneg_left (hS (by omega : k n + j < n)).1 p.le)
+    apply le_of_eq
+    field_simp
+  · apply (mul_le_mul_of_nonneg_left (hS (by omega : k n + j < n)).2 p.le).trans
+    apply le_of_eq
+    change _ = (_ * (_ / _)) / (1 - (k n : ℝ) / n - (j : ℝ) / n) ^ 2
+    rw [show 1 - (k n : ℝ) / n - (j : ℝ) / n = (n - k n - j : ℝ) / n by field_simp]
+    field_simp
+
+/-- **Relative change of a product under a shift.** Let $M(n, k) = \prod_{i < k} f(n, k, i)$
+whenever $k \le n$, and let $f(n - j, k, i) = f(n, k, i)\,\bigl(1 - D(n, k, j, i)\bigr)$ whenever
+$k + j < n$ and $i < k$, for real numbers $f(n, k, i)$ and $D(n, k, j, i)$ indexed by natural
+numbers. Then whenever $k + j < n$,
+$$M(n - j, k) - M(n, k) = -M(n, k) \Bigl(1 - \prod_{i < k} \bigl(1 - D(n, k, j, i)\bigr)\Bigr).$$
+
+Source: derived here. -/
+lemma sub_eq_neg_mul_one_sub_prod_of_eq_prod {M : ℕ → ℕ → ℝ} {f : ℕ → ℕ → ℕ → ℝ}
+    {D : ℕ → ℕ → ℕ → ℕ → ℝ} (hprod : ∀ {n k : ℕ}, k ≤ n → M n k = ∏ i ∈ range k, f n k i)
+    (hratio : ∀ {n k j i : ℕ}, k + j < n → i < k → f (n - j) k i = f n k i * (1 - D n k j i))
+    {n k j : ℕ} (fit : k + j < n) :
+    M (n - j) k - M n k = -(M n k) * (1 - ∏ i ∈ range k, (1 - D n k j i)) := by
+  rw [hprod (by omega : k ≤ n - j), hprod (by omega : k ≤ n), prod_congr rfl (fun i hi ↦
+    hratio fit (mem_range.mp hi)), prod_mul_distrib]
+  ring
+
+/-- **First-order change of a product under a shift.** Let $T(k)$, $M(n, k)$, $f(n, k, i)$ and
+$D(n, k, j, i)$ be real numbers indexed by natural numbers such that
+* $e^{-T(k)/(n - k)} \le M(n, k) \le e^{-T(k)/n}$ whenever $k < n$;
+* $M(n, k) = \prod_{i < k} f(n, k, i)$ whenever $k \le n$;
+* $f(n - j, k, i) = f(n, k, i)\,(1 - D(n, k, j, i))$ and $0 \le D(n, k, j, i) \le 1$ whenever
+  $k + j < n$ and $i < k$;
+* $j\,T(k)/n^2 \le \sum_{i < k} D(n, k, j, i) \le j\,T(k)/(n - k - j)^2$ whenever $k + j < n$.
+
+If $k_n$ are natural numbers with $k_n / \sqrt{n} \to a$ and $T(k_n)/n \to a^2/2$, then for every
+$j \in \mathbb{N}$,
+$$n \bigl(M(n - j, k_n) - M(n, k_n)\bigr) \to -e^{-a^2/2}\, j\, \frac{a^2}{2}.$$
+
+Source: derived here. -/
+lemma tendsto_natCast_mul_sub_of_eq_prod {T : ℕ → ℝ} {M : ℕ → ℕ → ℝ} {f : ℕ → ℕ → ℕ → ℝ}
+    {D : ℕ → ℕ → ℕ → ℕ → ℝ} {k : ℕ → ℕ} {a : ℝ}
+    (hM : ∀ {n k : ℕ}, k < n →
+      Real.exp (-T k / (n - k : ℝ)) ≤ M n k ∧ M n k ≤ Real.exp (-T k / n))
+    (hprod : ∀ {n k : ℕ}, k ≤ n → M n k = ∏ i ∈ range k, f n k i)
+    (hratio : ∀ {n k j i : ℕ}, k + j < n → i < k → f (n - j) k i = f n k i * (1 - D n k j i))
+    (hD : ∀ {n k j i : ℕ}, k + j < n → i < k → 0 ≤ D n k j i ∧ D n k j i ≤ 1)
+    (hS : ∀ {n k j : ℕ}, k + j < n → (j : ℝ) * T k / n ^ 2 ≤ ∑ i ∈ range k, D n k j i ∧
+      ∑ i ∈ range k, D n k j i ≤ j * T k / (n - k - j : ℝ) ^ 2)
+    (hk : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 a))
+    (hT : Tendsto (fun n ↦ T (k n) / n) atTop (𝓝 (a ^ 2 / 2))) (j : ℕ) :
+    Tendsto (fun n : ℕ ↦ (n : ℝ) * (M (n - j) (k n) - M n (k n))) atTop
+      (𝓝 (-(Real.exp (-a ^ 2 / 2)) * (j * (a ^ 2 / 2)))) := by
+  have fit := eventually_two_mul_add_lt (tendsto_div_zero_of_div_sqrt hk)
+    (tendsto_const_nhds.div_atTop (a := (j : ℝ)) tendsto_natCast_atTop_atTop)
+  have sieve {n k j : ℕ} (h : k + j < n) :=
+    weierstrass_product_bounds (range k) (D n k j) (fun _ hi ↦ hD h (mem_range.mp hi))
+  have v := tendsto_natCast_mul_of_div_sq_bounds (S := fun n k j ↦ ∑ i ∈ range k, D n k j i)
+    hS hk hT j
+  have e := (v.pow 2).div_atTop (tendsto_natCast_atTop_atTop (R := ℝ))
+  have lo := v.sub e
+  rw [sub_zero] at lo
+  have l : Tendsto (fun n : ℕ ↦ (n : ℝ) * (1 - ∏ i ∈ range (k n), (1 - D n (k n) j i))) atTop
+      (𝓝 (j * (a ^ 2 / 2))) := by
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo v _ _ <;> filter_upwards [fit] with n hn <;>
+        have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+    · obtain ⟨_, _, b⟩ := sieve (by omega : k n + j < n)
+      change _ - ((n : ℝ) * ∑ i ∈ range (k n), D n (k n) j i) ^ 2 / n ≤ _
+      rw [mul_pow, pow_two (n : ℝ), mul_assoc, mul_div_cancel_left₀ _ p.ne']
+      nlinarith only [mul_le_mul_of_nonneg_left b p.le]
+    · exact mul_le_mul_of_nonneg_left (sieve (by omega : k n + j < n)).2.1 p.le
+  apply ((tendsto_exp_neg_sq_half_of_exp_bounds hM hk hT).neg.mul l).congr'
+  filter_upwards [fit] with n hn
+  rw [sub_eq_neg_mul_one_sub_prod_of_eq_prod hprod hratio (by omega : k n + j < n)]
+  ring
 
 end
 
