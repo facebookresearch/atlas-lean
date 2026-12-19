@@ -26,7 +26,13 @@ namespace Cslib.Complexity.QuantifierWorkspace
 
 open Cslib.Logic.PL
 private abbrev Op (n : ℕ) := Fin n ⊕ Fin 4
-private def val {n} (r : Fin n → Bool) : Proposition (Fin n) → Bool
+/-- **Truth value of a propositional matrix under an assignment.**
+For an assignment $r$ of Booleans to the variables, an atom takes its assigned value and falsum
+is false. Conjunction and disjunction are the Boolean and and or of the two values, and an
+implication is false exactly when its premise is true and its conclusion false.
+
+Source: the evaluation by recursion on Cslib's `Proposition` is defined here. -/
+def val {n} (r : Fin n → Bool) : Proposition (Fin n) → Bool
   | .atom i => r i
   | .falsum => false
   | .and p q => val r p && val r q
@@ -79,24 +85,49 @@ private theorem op_bound {n} (r : Fin n → Bool) (l : List (Op n)) (s : List Bo
 private abbrev Frames := List (Option Bool)
 private inductive Control where | enter (s : Frames) | ret (s : Frames) (b : Bool)
 private def stack : Control → Frames | .enter s | .ret s _ => s
-private def quant (ex a b : Bool) := if ex then a || b else a && b
-private def interp (p : List Bool) (matrix : List Bool → Bool) : ℕ → List Bool → Bool
+/-- **Combining the two branches of one quantifier.**
+For an existential quantifier (flag true) return the or of the two branch values; for a
+universal quantifier (flag false) return their and.
+
+Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
+§4.3, pp. 79–80 (not read; unverified),
+<https://theory.cs.princeton.edu/complexity/book.pdf>.
+The Boolean flag for the quantifier type is defined here. -/
+def quant (ex a b : Bool) := if ex then a || b else a && b
+/-- **The quantifier recursion.**
+Fix a prefix $p$ read outermost first and an evaluator `matrix` on lists of assigned bits. With
+$d$ quantifiers still to place and the list $r$ of bits assigned so far, newest first: for
+$d=0$ return `matrix r`. Otherwise take the quantifier flag of $p$ at position equal to the
+length of $r$ (false, i.e. universal, when that position is out of range), and combine by `quant`
+the recursions on $d-1$ with false and with true put in front of $r$.
+
+Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
+§4.3, pp. 79–80 (not read; unverified),
+<https://theory.cs.princeton.edu/complexity/book.pdf>.
+The recursion on assignment lists is defined here. -/
+def interp (p : List Bool) (matrix : List Bool → Bool) : ℕ → List Bool → Bool
   | 0,r => matrix r
   | d+1,r => quant (p[r.length]?.getD false) (interp p matrix d (false::r))
       (interp p matrix d (true::r))
-private def lookup {n} (s : List Bool) (i : Fin n) := s[i.val]?.getD false
+/-- **Reading a variable from an assignment list.**
+Variable $i$ takes the entry of the list $s$ at position $i$ (newest first), and false when $s$
+has no such entry.
+
+Source: this convention is defined here. -/
+def lookup {n} (s : List Bool) (i : Fin n) := s[i.val]?.getD false
 
 /-- **Truth of a prenex Boolean formula.**
 Read a prefix from outermost to innermost, with true for an existential and false for a universal
 quantifier. Quantify one Boolean per position and combine its two possible outcomes by or or and.
-At the matrix, variable zero names the last assigned bit; larger indices move outwards.
+At the matrix, variable zero names the last assigned bit; larger indices move outwards. The
+value is `interp p (fun r => val (lookup r) f) p.length []`.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
-§4.3, proof of Theorem 4.11, footnote 2, p. 81,
+§4.3, pp. 79–80 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The text gives linear workspace by sharing a partial assignment across calls. The semantics of
-the prenex input and the chosen matrix representation are defined here. -/
-@[no_expose] def truth (p : List Bool) (f : Proposition (Fin p.length)) :=
+The encoding is defined here: a `Bool` prefix with true for an existential quantifier, index
+zero for the innermost variable, and a matrix in Cslib's `Proposition (Fin n)`. -/
+def truth (p : List Bool) (f : Proposition (Fin p.length)) :=
   interp p (fun r => val (lookup r) f) p.length []
 
 private def tick (p : List Bool) (leaf : Frames → Bool) : Control → Control
@@ -171,15 +202,15 @@ theorem run_correct (p : List Bool) (f : Proposition (Fin p.length)) :
   rw [returns p (fun r => val (lookup r) f) [] p.length (by simp)]; rfl
 
 /-- **Workspace of the evaluator at arbitrary traversal and matrix positions.**
-For $n$ quantifiers and $m$ postfix tokens, every reachable traversal state has at most $n$
-frames, encodable with two bits each. Reading any prefix of the matrix with the current
-assignment uses at most $m$ stack bits. Thus $2n+m$ bits cover both payloads together, excluding
-finite control and read-only input addresses. The statement holds at every clock, not only at
-acceptance or for a particular sequence of quantifier types.
+For a prefix $p$, postfix code and numbers $t,j$: twice the number of frames of the evaluator
+after $t$ traversal ticks from the empty start, plus the length of the operand stack after the
+first $j$ postfix tokens are evaluated, from an empty stack, under the assignment those frames
+encode (a variable is true when its frame exists and is a right frame).
 
 Source: Arora–Barak, joint 8 January 2007 web draft, §4.3, Theorem 4.11 proof, p. 81, footnote 2,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The text distinguishes quadratic-style
-copying from linear shared workspace. This bound uses two-bit frames and a postfix stack. -/
+copying from linear shared workspace. The two-bit frame count and the postfix stack measure
+are defined here. -/
 @[no_expose] def usage (p : List Bool) (code : List (Fin p.length ⊕ Fin 4)) (t j : ℕ) : ℕ :=
   let s := stack ((machine p code)^[t] (.enter []))
   2*s.length + ((code.take j).foldl (opStep fun i => (s[i.val]?.join).isSome) []).length
@@ -256,9 +287,9 @@ private theorem bits_inj : Function.Injective packStack := by
 
 /-- **Lossless fixed-width storage for the two evaluator stacks.**
 For capacities $n,m$, any list of at most $n$ three-way frames and any stack of at most $m$
-Boolean operands can be encoded injectively in $2n$ and $m+1$ bits respectively.
-The encoding preserves both stack lengths, so no separate mutable length registers are needed
-to distinguish their contents. The finite traversal control is separate.
+Boolean operands can be encoded jointly, by one injective map, into a pair of a $2n$-bit and an
+$(m+1)$-bit number. Since the map is injective, both stack lengths can be recovered from the
+pair.
 
 Source: Arora and Barak, *Computational Complexity: A Modern Approach*, 8 January 2007 draft,
 §4.3, proof of Theorem 4.11, footnote 2, p. 81,
