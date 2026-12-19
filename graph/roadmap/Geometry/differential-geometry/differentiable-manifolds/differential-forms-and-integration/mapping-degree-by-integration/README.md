@@ -3,6 +3,7 @@
 Pulling a top form back along a smooth map changes its integral by a single factor when the manifolds are closed and oriented, have the same positive dimension, and the target is nonempty and connected. This factor, the degree, can be measured in a small ball around any regular value. Each inverse sheet contributes once, with a sign: two sheets can cancel even when both cover the ball.
 
 - [The multiplier of the top-form integral](top-degree-pullback-and-integration.md)
+- [Finite regular fibre with disjoint diffeomorphic sheets](finite-regular-fibre-sheets.md)
 - [Measuring degree on a regular fibre](signed-fibres-over-regular-values.md)
 - [What the signed count detects](degree-tests-and-signed-examples.md)
 
