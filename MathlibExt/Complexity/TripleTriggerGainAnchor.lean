@@ -33,16 +33,18 @@ private theorem curvature (L : List ℝ) (z : ℝ) :
     exact add_nonneg (mul_nonneg (sq_nonneg _) ih) (mul_nonneg (sq_nonneg _) (sq_nonneg _))
 
 /-- **Three equal trigger rates self-calibrate a hit detector; two equal pairs need not.**
-At throttle $x$ each independent sensor triggers with probability $ax$, where $a$ is its
-rate. When any trigger occurs, the detector reports it with a common gain. If three
-sensors have the same positive rate, a second nonempty independent panel of positive
-rates matching the whole reported hit curve must have the same gain and the same no-hit
-polynomial. Algebraically the remaining no-hit factor $P$ may even be arbitrary.
-In contrast, take four sensors in two equal pairs of rates $1/3$ and $1/5$, with gain
-$1/2$. Every $0<e<1$ gives a second panel of four distinct, strictly interior rates
-and a different gain $(1-e^2/225)/2$ with identical readings at every throttle. The
-four rates are reciprocals of the strictly ordered roots displayed below. Comparison
-of the reported curves in the first assertion uses only physical throttles $0<x<1$.
+For a gain $g$ and a real polynomial $p$, the reading at $x$ is $g(1-p(x))$. A panel of
+rates $c_1,\dots,c_m$ has no-hit polynomial $\prod_i(1-c_iX)$; the factor $1-cx$ reads as the
+probability that a sensor of rate $c$ does not trigger at throttle $x$ only when $0\le cx\le 1$.
+
+First, let $P$ be a real polynomial, let $a,b,g,G>0$, and let $c_1,\dots,c_m$ ($m\ge 0$) be
+arbitrary real numbers. Put $A=(1-aX)^3P$ and $B=(1-bX)\prod_i(1-c_iX)$. If
+$g(1-A(x))=G(1-B(x))$ for all $0<x<1$, then $g=G$ and $A=B$.
+
+Second, let $0<e<1$, and put $u=\sqrt{1+e}$, $v=\sqrt{1-e}$, $x=4-u$, $y=4-v$, $z=4+v$,
+$h=4+u$ and $G=(1-e^2/225)/2$. Then $1<x<y<z<h$, so the rates $1/x,1/y,1/z,1/h$ are distinct
+and lie in $(0,1)$. Moreover $0<G<1/2$, and for every real $t$,
+$\frac12\bigl(1-(1-t/3)^2(1-t/5)^2\bigr)=G\bigl(1-(1-t/x)(1-t/y)(1-t/z)(1-t/h)\bigr)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent trigger draws at each
