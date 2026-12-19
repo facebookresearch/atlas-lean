@@ -12,12 +12,12 @@ These are norm limits after applying the operators to each fixed vector. Here th
 
 - [Incoming and outgoing dilation subspaces](incoming-and-outgoing-dilation-subspaces.md)
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../../../dispersive-equations-and-bourgain-spaces/free-schrodinger-propagator-dispersive-decay.md)
-- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
+- [Spectral integration against a projection-valued measure](../../../../operator-theory/spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
 
 ## Proof depends on
 
 - [Rapid escape from a ball at the minimal speed](rapid-escape-from-a-ball-at-the-minimal-speed.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../../operator-theory/bounded-operators/hilbert-adjoint-operator.md): taking adjoints reverses the product: the expanding ball is applied to the input of the adjoint estimate, and time changes sign.
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): taking adjoints reverses the product: the expanding ball is applied to the input of the adjoint estimate, and time changes sign.
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the part of a fixed square-integrable vector outside balls of radius $2a|t|$ tends to zero in norm.
 
 ## Sources

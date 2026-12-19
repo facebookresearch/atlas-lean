@@ -10,7 +10,7 @@ The test is on elements nonzero in the base. It does not require $v$ to take val
 
 Triviality on the base means that its nonzero scalars contribute no change in value. A nontrivial value of an ambient element can still distinguish the powers of that element in an evaluated polynomial.
 
-Related reading: [Adic Valuation Trivial On](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/adic-valuation-is-trivial-on.md).
+Related reading: [Adic Valuation Trivial On](../../../AlgebraicGeometry/algebraic-curves/divisors-line-bundles-and-cohomology-of-curves/divisors-on-curves/adic-valuation-is-trivial-on.md).
 
 ## Statements
 

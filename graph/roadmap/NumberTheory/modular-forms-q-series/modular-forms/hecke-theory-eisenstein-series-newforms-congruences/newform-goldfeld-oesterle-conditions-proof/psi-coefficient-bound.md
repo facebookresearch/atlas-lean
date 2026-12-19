@@ -2,7 +2,7 @@
 
 For Dirichlet series $A(s) = \sum_{n \ge 1} a_n n^{-s}$ and $B(s) = \sum_{n \ge 1} b_n n^{-s}$ write $A \ll B$ if
 $|a_n| \le b_n$ for every $n \ge 1$. For each prime $p$ let $\alpha_p, \beta_p$ be complex numbers forming a
-[Satake pair](../../ramanujan-petersson-conjecture/is-satake-pair.md) with local exponent $0$ at $p$, that is
+[Satake pair](../../petersson-inner-product-and-l-functions/ramanujan-petersson-conjecture/is-satake-pair.md) with local exponent $0$ at $p$, that is
 $|\alpha_p \beta_p| = 1$ and $|\alpha_p| = |\beta_p| = 1$, and let $c$, $c'$ be the completely multiplicative functions on
 the positive integers with $c(p) = \alpha_p^2$ and $c'(p) = \beta_p^2$. Let
 
@@ -14,7 +14,7 @@ $$\Psi(s) \ll \zeta(2s - 1)^2 = \Bigl(\sum_{m \ge 1} m \cdot m^{-2s}\Bigr)^2 .$$
 
 ## Depends on
 
-- [Satake pairs with a given local exponent](../../ramanujan-petersson-conjecture/is-satake-pair.md), for the hypothesis on $\alpha_p, \beta_p$
+- [Satake pairs with a given local exponent](../../petersson-inner-product-and-l-functions/ramanujan-petersson-conjecture/is-satake-pair.md), for the hypothesis on $\alpha_p, \beta_p$
 
 ## Sources
 

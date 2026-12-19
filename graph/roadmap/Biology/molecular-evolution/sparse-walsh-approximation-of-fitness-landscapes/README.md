@@ -8,4 +8,4 @@ Least-squares approximation of a biallelic $L$-locus fitness landscape by keepin
 
 ## Related topics
 
-- [Parseval's identity on the Boolean cube](../../../Combinatorics/boolean-functions/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md): the identity behind least-squares approximation by Walsh coefficients.
+- [Parseval's identity on the Boolean cube](../../../Combinatorics/boolean-functions/influence-sensitivity-and-noise-stability/kahn-kalai-linial-inequality/walsh-fourier-analysis-on-the-uniform-cube-and-t/khc-parseval.md): the identity behind least-squares approximation by Walsh coefficients.

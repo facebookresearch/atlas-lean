@@ -8,7 +8,7 @@ For a pair $(A,I)$, consider the category $\mathcal N(A,I)$ of the following ét
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Category](../../../CategoryTheory/categories-and-functors/category.md)
-- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphism-of-schemes.md)
 
 ## Proof depends on
 
