@@ -5,6 +5,7 @@
 - [Adic completion of an invariant algebra](map-algebra-linear-map-injective-and-mem.md)
 - [Completions of noncatenary local domains](completions-of-noncatenary-local-domains/README.md)
 - [Adic completion at a maximal ideal and localization](exists-adic-completion-localization-ring.md)
+- [Completions of countable excellent domains](completions-of-countable-excellent-domains/README.md)
 
 ## Adic completion under restriction of scalars
 
