@@ -16,7 +16,10 @@ Aggregate-combine graph neural networks and the decidability of satisfiability a
 - [Matrix Code](matrix-code.md)
 - [Description](description.md)
 - [Aggregate-combine graph neural networks](aggregate-combine-graph-neural-networks.md)
-- [Satisfiability of ReLU GNNs is undecidable even without global readout](relu-gnn-satisfiability-undecidable.md)
+- [Local modal formulas with two-hop Presburger quantifiers](local-two-hop-presburger-formulas.md)
+- [Local ReLU GNNs express local two-hop formulas](two-hop-formulas-in-local-relu-gnns.md)
+- [Universal satisfiability of local ReLU GNNs is undecidable](universal-satisfiability-of-local-relu-gnns.md)
+- [Universal satisfiability of local ReLU GNNs is undecidable over undirected graphs](universal-satisfiability-of-local-relu-gnns-on-undirected-graphs.md)
 - [Satisfiability of truncated-ReLU GNNs with global readout is undecidable](truncated-relu-gnn-with-global-readout-undecidable.md)
 - [Is Equitable Coloring](is-equitable-coloring.md)
 - [Is Common Equitable Coloring](is-common-equitable-coloring.md)
@@ -85,3 +88,9 @@ Aggregate-combine graph neural networks and the decidability of satisfiability a
 - [Exists rat sum inj On bounded multiset](exists-rat-sum-inj-on-bounded-multiset.md)
 - [Exists sum universal bounded multiset](exists-sum-universal-bounded-multiset.md)
 - [Exists vec sum universal bounded multiset](exists-vec-sum-universal-bounded-multise.md)
+
+## Satisfiability with ReLU and truncated ReLU
+
+For local networks with truncated ReLU and both neighbor sums available, satisfiability is PSPACE-complete (M. Benedikt, C.-H. Lu, B. Motik and T. Tan, [*Decidability of Graph Neural Networks via Logical Characterizations*](https://doi.org/10.4230/LIPIcs.ICALP.2024.127), ICALP 2024, Theorem 25). For local networks with piecewise linear activations, ReLU included, and only outgoing aggregation, satisfiability is decidable (same paper, §4.2, Theorem 53). The same paper leaves open whether satisfiability of local ReLU networks with both neighbor sums is decidable, and whether its undecidability results with global readout still hold with outgoing aggregation only (§4.2, p. 127:15, and §5, p. 127:19).
+
+The preprint by M. Benedikt, C.-H. Lu and T. Tan reports answers to both questions ([*Decidability of Graph Neural Networks via Logical Characterizations*](https://arxiv.org/abs/2404.18151v4), arXiv:2404.18151v4). It reports that satisfiability is undecidable for outgoing-only ReLU networks with global readout (§6.2, Theorem 6.9) and for local ReLU networks with both neighbor sums (Theorem 6.10), the latter also over undirected graphs (Appendix A.5, Theorem A.14), and that universal satisfiability is undecidable for outgoing-only ReLU networks with global readout (§6.3, Theorem 6.15). It also reports that satisfiability of local outgoing-only ReLU networks is NEXPTIME-complete (§3.1, Table I, and §6.4, Corollary 6.27 and Theorem 6.28). The preprint is unrefereed. A journal edition appeared as M. Benedikt, C.-H. Lu and T. Tan, [*Decidability of Graph Neural Networks via Logical Characterizations*](https://doi.org/10.1145/3800944), ACM Transactions on Computational Logic 27(2), 2026 (not read; unverified).
