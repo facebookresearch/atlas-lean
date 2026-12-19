@@ -28,3 +28,7 @@ Universal consistency of local averaging classifiers (Stone, k-NN, kernel and hi
 - [Samworth's linear margin bound](samworth-linear-margin-bound.md)
 - [Samworth's local vote-bias coefficient](samworth-local-vote-bias-coefficient.md)
 - [Samworth's boundary-integral regret constants](samworth-boundary-integral-regret-constants.md)
+- [Two-index nearest-neighbor sample compression](two-index-nearest-neighbor-sample-compression.md)
+- [Agnostic generalization bound for two-index nearest-neighbor compression](agnostic-two-index-compression-bound.md)
+- [OptiNet scale selection for nearest-neighbor classification](optinet-scale-selection.md)
+- [Fixed-radius missing mass of a sample](fixed-radius-missing-mass.md)
