@@ -11,4 +11,4 @@ Non-asymptotic sampling guarantees for score-based generative models without log
 ## Related topics
 
 - [Sampling guarantee for score-based diffusion (DDPM)](../sampling-guarantees-for-score-based-diffusion-mo/tv-dist-ddpm-output-le.md): umbrella node for diffusion sampling guarantees
-- [Early-stopped sampling guarantees for compactly supported data](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-sampling-for-compactly-supported-data.md): early-stopped Wasserstein sampling guarantees for compactly supported data
+- [Early-stopped DDPM guarantee in Wasserstein distance after projection onto a ball](../sampling-guarantees-for-score-based-diffusion-mo/early-stopped-ddpm-projected-w2-guarantee.md): early-stopped Wasserstein sampling guarantees for compactly supported data
