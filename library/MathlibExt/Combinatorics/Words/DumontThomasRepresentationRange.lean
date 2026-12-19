@@ -75,7 +75,7 @@ private theorem digits_prefix_iff {A : Type*} {k p : ℕ} (hpk : p ≤ k)
     v <+: digits k s ↔ digits p (fun j => s (j + (k - p))) = v := by
   rw [List.prefix_iff_eq_take, hv, take_digits hpk, eq_comm]
 
-private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitution η) (a : A)
+private theorem exists_path {A : Type*} (η : A → List A) (a : A)
     (v : List ℕ) (hv : 0 < v.length) (h : (substitutionAutomaton η a v).isSome) :
     ∃ s, IsLetterAdmissibleSequence η a s (v.length - 1) ∧ digits v.length s = v := by
   let d : ℕ → ℕ := fun j => v.reverse[j]?.getD 0
@@ -89,7 +89,7 @@ private theorem exists_path {A : Type*} (η : A → List A) (hη : IsSubstitutio
       simp only [show v.length - 1 - (v.length - 1 - i) = i by omega]
   have hr : (List.range v.length).map (fun i => d (v.length - 1 - i)) = v :=
     (map_reverse_range v.length d).symm.trans hlist
-  obtain ⟨s, hs, hd⟩ := exists_letterAdmissibleSequence_of_accepted η hη v.length hv a d
+  obtain ⟨s, hs, hd⟩ := exists_letterAdmissibleSequence_of_accepted η v.length hv a d
     (by rwa [hr])
   refine ⟨s, hs, ?_⟩
   calc
@@ -364,7 +364,7 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
         have hvpos := Nat.pos_of_ne_zero hv
         have hpk := Nat.le_of_dvd hvpos hk
         rw [seedAutomaton_zero_cons] at haccept
-        obtain ⟨s, hs, hd⟩ := exists_path η hη (u 0) v hvpos haccept
+        obtain ⟨s, hs, hd⟩ := exists_path η (u 0) v hvpos haccept
         have htop : ¬ List.replicate p 0 <+: digits v.length s := by
           simpa only [hd, List.cons_prefix_cons, true_and] using hzero
         have hn := (zero_prefix_iff hpk s).not.mp htop
@@ -393,7 +393,7 @@ public theorem range_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ �
           have hvpos := Nat.pos_of_ne_zero hv
           have hpk := Nat.le_of_dvd hvpos hk
           rw [seedAutomaton_one_cons] at haccept
-          obtain ⟨s, hs, hd⟩ := exists_path η hη (u (-1)) v hvpos haccept
+          obtain ⟨s, hs, hd⟩ := exists_path η (u (-1)) v hvpos haccept
           have htop : ¬ lastLetterDigits η p (u (-1)) <+: digits v.length s := by
             simpa only [hd, List.cons_prefix_cons, true_and] using hlast
           have hn := (last_prefix_iff η hne hp hpk (u (-1)) s hs).not.mp htop

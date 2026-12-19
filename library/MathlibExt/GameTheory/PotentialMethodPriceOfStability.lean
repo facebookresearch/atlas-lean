@@ -16,7 +16,7 @@ public import MathlibExt.GameTheory.PriceOfAnarchy
 /-! # The potential function method bounds the price of stability
 
 In a finite cost game with nonempty strategy sets, social cost `C` and an exact potential
-`Φ` with `C(t) / A ≤ Φ(t) ≤ B * C(t)` for every profile `t` (with `A, B > 0`), every
+`Φ` with `C(t) / A ≤ Φ(t) ≤ B * C(t)` for every profile `t` (with `A > 0` and real `B`), every
 global minimizer of `Φ` is a pure Nash equilibrium whose social cost is at most `A * B`
 times the social cost of every profile. If the optimal social cost is positive, the pure
 Nash price of stability exists and is at most `A * B`.
@@ -37,11 +37,9 @@ namespace MathlibExt.GameTheory.PotentialGame
 open MathlibExt.GameTheory.NoRegretDynamics (socialCost)
 open MathlibExt.GameTheory.PriceOfAnarchy (optCost pureNashEquilibria IsPriceOfStability)
 
--- The pinned interface assumes `B > 0`, but the algebra below only needs `A > 0`.
-set_option linter.unusedVariables false in
 /-- **The potential function method bounds the price of stability.** In a finite cost game
 with nonempty strategy sets, let `C = socialCost cost` and let `Φ` be an exact potential.
-If `A, B > 0` and `C(t) / A ≤ Φ(t) ≤ B * C(t)` for every profile `t`, then every global
+If `A > 0`, `B : ℝ`, and `C(t) / A ≤ Φ(t) ≤ B * C(t)` for every profile `t`, then every global
 minimizer `s` of `Φ` is a pure Nash equilibrium and satisfies `C(s) ≤ (A * B) * C(t)` for
 every profile `t`. If the optimal social cost is positive, the pure Nash price of stability
 exists and is at most `A * B`. Nonempty strategy sets ensure a potential minimizer exists;
@@ -49,12 +47,13 @@ positive optimal cost is required by `IsPriceOfStability` only for the price ref
 
 Source: Eva Tardos and Tom Wexler, "Network Formation Games and the Potential Function
 Method", in *Algorithmic Game Theory*, Cambridge University Press, 2007, Theorem 19.13
-and its proof. -/
+and its proof.
+The source assumes `B > 0`; the case of an arbitrary real `B` is derived here. -/
 public theorem isPureNash_and_priceOfStability_le_of_potential_bounds
     {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Type*}
     [∀ i, Fintype (S i)] [∀ i, DecidableEq (S i)] [∀ i, Nonempty (S i)]
     (cost : ι → (∀ i, S i) → ℝ) (Φ : (∀ i, S i) → ℝ) (A B : ℝ)
-    (hA : 0 < A) (hB : 0 < B) (hΦ : IsExactPotential cost Φ)
+    (hA : 0 < A) (hΦ : IsExactPotential cost Φ)
     (hlower : ∀ t, socialCost cost t / A ≤ Φ t)
     (hupper : ∀ t, Φ t ≤ B * socialCost cost t) :
     (∀ s, (∀ t, Φ s ≤ Φ t) →
