@@ -18,3 +18,5 @@ Hilbert–Waring, g(3)=9, Fermat polygonal theorem, polygonal, triangular and po
 - [Kempner's bound for sums of fourth powers](kempner-biquadrates/README.md)
 - [Sums of two triangular numbers](two-triangular-representations/README.md)
 - [Classical lower bounds in Waring's problem](waring-classical-lower/README.md)
+
+- [Distinct indices give distinct pentagonal numbers](distinct-indices-give-distinct-pentagonal-number/README.md)
