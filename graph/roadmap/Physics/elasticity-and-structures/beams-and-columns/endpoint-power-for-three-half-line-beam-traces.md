@@ -1,0 +1,26 @@
+# Which of three half-line beam boundary conditions conserve energy?
+
+For a real solution of $u_{tt}+Ku_{xxxx}=0$ on $x>0$, $K>0$, let
+
+$$
+E(t)=\frac12\int_0^\infty (u_t^2+Ku_{xx}^2)\,dx.
+$$
+
+Suppose $u$ is smooth up to $x=0$ and its derivatives decay rapidly at infinity, locally uniformly in time. Then $E^{\prime}(t)=K(u_tu_{xxx}-u_{xt}u_{xx})(0,t)$. A clamp $u=u_x=0$ for all $t$ conserves $E$. Neither $u=u_{xxx}=0$ nor $u_x=u_{xx}=0$ alone guarantees conservation: the first pair admits a finite-energy solution with $E^{\prime}(0)>0$, the second one with $E^{\prime}(0)<0$.
+
+## Depends on
+
+- [Beam Mode Energy](beam-modes-simply-supported-mode-and-clamped-fre/beam-mode-energy.md)
+- [Is Clamped Free](beam-modes-simply-supported-mode-and-clamped-fre/is-clamped-free.md)
+
+## Proof depends on
+
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Mode Family iterated Deriv four](beam-modes-simply-supported-mode-and-clamped-fre/mode-family-iterated-deriv-four.md)
+- [Non-stationary phase estimate](../../../Analysis/distributions/oscillatory-integrals-and-kernels/non-stationary-phase-estimate.md)
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=100), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to §2.7, Problem 2, printed p. 90, for the beam equation $u_{tt}+Ku_{xxxx}=0$ on the half-line, the energy $E$ and the three boundary pairs. That exercise asks for conservation under each of the three pairs.
+
+The main result is derived here.
