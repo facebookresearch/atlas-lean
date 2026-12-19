@@ -21,9 +21,10 @@ open Finset
 /-- **Maximizing the ordered Walsh spectrum selects a unique table in each symmetry class.**
 Fix a list containing all cube frequencies, for instance ordered by degree and then
 lexicographically. Fix a group of allowed input bijections, such as signed coordinate
-permutations. Among the relabelings of each score, exactly one *table* maximizes the full
-coefficient list lexicographically. The maximizing bijection need not be unique. Two
-scores have the same selected table if and only if one is an allowed relabeling of the other.
+permutations. Among the relabelings of each real-valued table on the cube, exactly one *table*
+maximizes the full coefficient list lexicographically. Uniqueness is asserted for the table, not
+for the relabeling that attains it. Two tables have the same selected table if and only if one
+is an allowed relabeling of the other.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.30(b–c,e), p. 39, which asks for well-defined Fourier
