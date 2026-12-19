@@ -40,7 +40,7 @@ example : ∃ φstar : Bool → Set.Icc (0 : ℝ) 1,
     exists_exact_size_most_powerful_finite (fun _ : Bool => (1 / 2 : ℝ))
       (fun x : Bool => if x then (3 / 4 : ℝ) else 1 / 4)
       (fun _ => by norm_num) (fun x => by cases x <;> norm_num)
-      (by rw [Fintype.sum_bool]; norm_num) (by rw [Fintype.sum_bool]; norm_num)
+      (by rw [Fintype.sum_bool]; norm_num)
       (1 / 4) (by norm_num) (by norm_num)
   refine ⟨φstar, hsize, hopt, ?_⟩
   by_contra hcon
@@ -71,7 +71,7 @@ example : ∃ φstar : Fin 3 → Set.Icc (0 : ℝ) 1,
     exists_exact_size_most_powerful_finite (![1 / 2, 1 / 2, 0] : Fin 3 → ℝ)
       (![0, 1 / 2, 1 / 2] : Fin 3 → ℝ)
       (fun x => by fin_cases x <;> norm_num) (fun x => by fin_cases x <;> norm_num)
-      (by rw [Fin.sum_univ_three]; norm_num) (by rw [Fin.sum_univ_three]; norm_num)
+      (by rw [Fin.sum_univ_three]; norm_num)
       (1 / 4) (by norm_num) (by norm_num)
   have h2 : (φstar 2).val = 1 := hgt 2 (by norm_num)
   refine ⟨φstar, hsize, h2, ?_⟩

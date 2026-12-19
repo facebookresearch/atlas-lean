@@ -29,10 +29,9 @@ example (h : (0 : ℝ) < (1 / 4 : ℝ)) :
             (ProbabilityTheory.binomial 1 ⟨(3 / 4 : ℝ), by norm_num⟩).real {(j.val : ℕ)}) ∧
       ∃ j, 0 < (φstar j).val ∧ (φstar j).val < 1 := by
   obtain ⟨_, _, _, _, φstar, _, _, _, hsize, hopt⟩ :=
-    MathlibExt.Probability.Statistics.Tests.binomial_exact_size_most_powerful 1 (le_refl 1)
+    MathlibExt.Probability.Statistics.Tests.binomial_exact_size_most_powerful 1
       (p₀ := (⟨(1 / 4 : ℝ), by norm_num⟩ : ↥unitInterval))
       (p₁ := (⟨(3 / 4 : ℝ), by norm_num⟩ : ↥unitInterval))
-      h (by show (1 / 4 : ℝ) < 3 / 4; norm_num) (by show (3 / 4 : ℝ) < 1; norm_num)
       (1 / 2) (by norm_num) (by norm_num)
   refine ⟨φstar, hsize, hopt, ?_⟩
   have v0 : ((⟨(1 / 4 : ℝ), by norm_num⟩ : ↥unitInterval).val) = 1 / 4 := rfl

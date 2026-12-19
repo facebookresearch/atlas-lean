@@ -39,7 +39,7 @@ example (N K m : ℕ) (hK : K ≤ N) (hm : m ≤ N) :
 /-- Fixture C (boundary `m = 0`, through the main theorem): with no draws the support is the
 single count `0`, where both laws put mass `1`. For every population size, pair of margins and
 level `α`, the returned most powerful test is the constant `α`, so its power is `α`. -/
-example (N K₀ K₁ : ℕ) (hK₀ : K₀ ≤ N) (hK₁ : K₁ ≤ N) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
+example (N K₀ K₁ : ℕ) (hK₀ : K₀ ≤ N) (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ φstar : Fin 1 → Set.Icc (0 : ℝ) 1,
       ∑ j, (φstar j).val * hypergeometricReal N K₀ 0 (j.val : ℕ) = α ∧
       (∀ φ : Fin 1 → Set.Icc (0 : ℝ) 1,
@@ -50,7 +50,7 @@ example (N K₀ K₁ : ℕ) (hK₀ : K₀ ≤ N) (hK₁ : K₁ ≤ N) (α : ℝ)
       ∑ j, (φstar j).val * hypergeometricReal N K₁ 0 (j.val : ℕ) = α := by
   obtain ⟨_, -, _, -, φstar, -, -, -, hsize, hopt⟩ :=
     MathlibExt.Probability.Statistics.Tests.hypergeometric_exact_size_most_powerful
-      N K₀ K₁ 0 hK₀ hK₁ (Nat.zero_le N) α hα0 hα1
+      N K₀ K₁ 0 hK₀ (Nat.zero_le N) α hα0 hα1
   have hsum : ∀ K, ∑ j : Fin 1, (φstar j).val * hypergeometricReal N K 0 (j.val : ℕ) =
       (φstar 0).val := fun K => by
     simp [hypergeometricReal]
@@ -72,7 +72,7 @@ example : ∃ φstar : Fin 3 → Set.Icc (0 : ℝ) 1,
     ∑ j, (φstar j).val * hypergeometricReal 4 3 2 (j.val : ℕ) = 3 / 4 := by
   obtain ⟨k, -, _, -, φstar, hgt, -, -, hsize, hopt⟩ :=
     MathlibExt.Probability.Statistics.Tests.hypergeometric_exact_size_most_powerful
-      4 1 3 2 (by norm_num) (by norm_num) (by norm_num) (1 / 4) (by norm_num) (by norm_num)
+      4 1 3 2 (by norm_num) (by norm_num) (1 / 4) (by norm_num) (by norm_num)
   have e0 : ((0 : Fin 3).val : ℕ) = 0 := rfl
   have e1 : ((1 : Fin 3).val : ℕ) = 1 := rfl
   have e2 : ((2 : Fin 3).val : ℕ) = 2 := rfl
@@ -124,7 +124,7 @@ example (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1) :
       ∑ j, (φstar j).val * hypergeometricReal 2 2 2 (j.val : ℕ) = 1 := by
   obtain ⟨k, -, _, -, φstar, hgt, -, -, hsize, hopt⟩ :=
     MathlibExt.Probability.Statistics.Tests.hypergeometric_exact_size_most_powerful
-      2 1 2 2 (by norm_num) le_rfl le_rfl α hα0 hα1
+      2 1 2 2 (by norm_num) le_rfl α hα0 hα1
   have e0 : ((0 : Fin 3).val : ℕ) = 0 := rfl
   have e1 : ((1 : Fin 3).val : ℕ) = 1 := rfl
   have e2 : ((2 : Fin 3).val : ℕ) = 2 := rfl

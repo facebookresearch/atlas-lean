@@ -58,13 +58,13 @@ private def maskEquiv (n : ℕ) : (Fin n → Bool) ≃ Finset (Fin n) where
     ext i
     simp
 
-private theorem entry_sum (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
+private theorem entry_sum (n m : ℕ)
     (S : (Fin n → Bool) → (Fin m → Bool)) (u : Fin n → Bool) (v : Fin m → Bool) :
     (correlationMatrix S u v : ℝ) =
       (∑ x : Fin n → Bool,
         StatMech.Probability.khc_walshChar (Finset.univ.filter fun i => u i) x *
           bitSign (parity v (S x))) / 2 ^ n := by
-  rw [(signedMaskCorrelationMatrix_spec n m hn hm S u v).1]
+  rw [(signedMaskCorrelationMatrix_spec n m S u v).1]
   unfold StatMech.Probability.khc_fourierCoeff StatMech.Probability.bnt_uexp
   rw [Fintype.card_fin]
   congr 1
@@ -72,7 +72,7 @@ private theorem entry_sum (n m : ℕ) (hn : 1 ≤ n) (hm : 1 ≤ m)
   intro x _
   exact mul_comm _ _
 
-private theorem mask_expansion (m ℓ : ℕ) (hm : 1 ≤ m) (hℓ : 1 ≤ ℓ)
+private theorem mask_expansion (m ℓ : ℕ)
     (T : (Fin m → Bool) → (Fin ℓ → Bool)) (w : Fin ℓ → Bool) (y : Fin m → Bool) :
     bitSign (parity w (T y)) =
       ∑ v : Fin m → Bool, (correlationMatrix T v w : ℝ) *
@@ -81,10 +81,10 @@ private theorem mask_expansion (m ℓ : ℕ) (hm : 1 ≤ m) (hℓ : 1 ≤ ℓ)
   symm
   apply Fintype.sum_equiv (maskEquiv m)
   intro v
-  rw [(signedMaskCorrelationMatrix_spec m ℓ hm hℓ T v w).1]
+  rw [(signedMaskCorrelationMatrix_spec m ℓ T v w).1]
   rfl
 
-/-- **Composition of signed mask-correlation matrices.** Let $n,m,\ell$ be positive widths.
+/-- **Composition of signed mask-correlation matrices.** Let $n,m,\ell \in \mathbb{N}$ be widths.
 Let $S$ be any fixed map from $n$-bit to $m$-bit vectors, and $T$ any fixed map from
 $m$-bit to $\ell$-bit vectors. Write $C_F$ for the rational signed correlation matrix
 of a map $F$, with input masks as rows and output masks as columns. For every input mask
@@ -96,9 +96,9 @@ Source: J. Daemen, R. Govaerts and J. Vandewalle, “Correlation Matrices”, eq
 https://doi.org/10.1007/3-540-60590-8_21, with the mask indices transposed.
 
 Source: J. Daemen, *Cipher and Hash Function Design*, §5.4.2, equations (5.23)–(5.24),
-https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf. -/
+https://cs.ru.nl/~joan/papers/JDA_Thesis_1995.pdf.
+The sources take positive widths $n, m, \ell \ge 1$; the zero-width cases are derived here. -/
 public theorem signedMaskCorrelationMatrix_comp (n m ℓ : ℕ)
-    (hn : 1 ≤ n) (hm : 1 ≤ m) (hℓ : 1 ≤ ℓ)
     (S : (Fin n → Bool) → (Fin m → Bool))
     (T : (Fin m → Bool) → (Fin ℓ → Bool)) (u : Fin n → Bool) (w : Fin ℓ → Bool) :
     correlationMatrix (T ∘ S) u w =
@@ -112,12 +112,12 @@ public theorem signedMaskCorrelationMatrix_comp (n m ℓ : ℕ)
         (∑ x : Fin n → Bool,
           StatMech.Probability.khc_walshChar (Finset.univ.filter fun i => u i) x *
             bitSign (parity w (T (S x)))) / 2 ^ n :=
-      entry_sum n ℓ hn hℓ (T ∘ S) u w
+      entry_sum n ℓ (T ∘ S) u w
     _ = (∑ x : Fin n → Bool, ∑ v : Fin m → Bool,
         (StatMech.Probability.khc_walshChar (Finset.univ.filter fun i => u i) x *
           StatMech.Probability.khc_walshChar (Finset.univ.filter fun i => v i) (S x)) *
           (correlationMatrix T v w : ℝ)) / 2 ^ n := by
-      simp_rw [mask_expansion m ℓ hm hℓ T w, Finset.mul_sum]
+      simp_rw [mask_expansion m ℓ T w, Finset.mul_sum]
       congr 1
       apply Finset.sum_congr rfl
       intro x _
@@ -135,7 +135,7 @@ public theorem signedMaskCorrelationMatrix_comp (n m ℓ : ℕ)
         (correlationMatrix S u v : ℝ) * (correlationMatrix T v w : ℝ) := by
       apply Finset.sum_congr rfl
       intro v _
-      rw [entry_sum n m hn hm S u v]
+      rw [entry_sum n m S u v]
       congr 1
       congr 1
       apply Finset.sum_congr rfl
