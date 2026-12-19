@@ -14,3 +14,4 @@
 - [The halting problem reduces to the entangled value gap problem](halting-problem-reduces-to-entangled-value-gap.md)
 - [MIP* = RE (Ji, Natarajan, Vidick, Wright, Yuen)](mip-star-equals-re.md)
 - [Approximating the entangled value of a nonlocal game is undecidable](entangled-value-is-uncomputable.md)
+- [Games quantum PCP conjecture](games-quantum-pcp-conjecture.md)
