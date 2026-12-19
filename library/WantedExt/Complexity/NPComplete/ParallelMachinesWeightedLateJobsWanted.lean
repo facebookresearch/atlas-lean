@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`) is
-NP-complete
+# PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING with weighted late jobs
+(`Pm||Σw_iU_i`)
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the Theory of
@@ -33,7 +33,7 @@ public import CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsDef
 namespace MetaMathlibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobs
 
 /-!
-# IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs, is NP-complete
+# PARTITION reduces to identical parallel machine scheduling with weighted late jobs
 
 For a fixed number `m ≥ 1` of machines (`m` is not part of the instance): INSTANCE: `m`
 identical parallel machines, each processing at most one job at a time; jobs `1, …, n`, job `i`
@@ -49,9 +49,7 @@ Brucker-Knust classification: the special case of `Qm||Σw_iU_i`
 `Qm||Σw_iU_i` instance whose `m` listed speeds are all `(1, 1)`, and the schedules and the
 question are those of that module (a machine and a start time `S(i) ≥ 0` per job, jobs on one
 machine occupying disjoint intervals `[S(i), S(i) + p_i)`); due dates, weights and `K` are
-positive, as in Garey and Johnson's [SS3]. NP membership: a certificate is the machine of each
-job and the job order on each machine; running the jobs of each machine back to back from time
-`0` gives integer start times below the sum of the processing times. NP-hardness: with `m = 1`
+positive, as in Garey and Johnson's [SS3]. NP-hardness: with `m = 1`
 this is SEQUENCING TO MINIMIZE TARDY TASK WEIGHT ([SS3], Karp 1972); for `m ≥ 2`, adding `m - 1`
 jobs with processing time and due date `D + 1`, where `D` is the largest due date, and weight
 `K + 1` keeps that problem's answer: in a schedule of late weight at most `K` each added job is
@@ -64,16 +62,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+This module states the polynomial-time many-one reduction from PARTITION
+(`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`). Membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.ParallelMachinesWeightedLateJobsMemNP`.
 -/
-
-/-- **IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs (`Pm||Σw_iU_i`), belongs
-to NP for every fixed number `m ≥ 1` of machines.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted parallelMachinesWeightedLateJobs_mem_NP (m : ℕ) (hm : 1 ≤ m) :
-    parallelMachinesWeightedLateJobsDec m ∈ Cslib.Complexity.NP
 
 /-- **PARTITION reduces to IDENTICAL PARALLEL MACHINE SCHEDULING, weighted number of late jobs
 (`Pm||Σw_iU_i`), for every fixed number `m ≥ 1` of machines.** The reduction is polynomial-time
