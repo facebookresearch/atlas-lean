@@ -12,6 +12,7 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 - [Existence of the Cauchy principal value of $\varphi(x)/x$](cauchy-principal-value-exists.md)
 - [The spherical moment obstruction to homogeneous extension across the origin](dilation-defect-of-critical-homogeneous-kernels.md)
 - [Smooth partitions of unity subordinate to a finite open cover](test-function-partition-of-unity.md)
+- [Convolution of distributions supported on the same side](convolution-of-distributions-supported-on-the-same-side.md)
 - [The Dirac comb is a tempered distribution](dirac-comb-to-tempered-distribution.md)
 - [Oscillatory integrals and distributional kernels](oscillatory-integrals-and-kernels/README.md)
 - [Wavefront sets and functorial microlocal calculus](wavefront-sets/README.md)
