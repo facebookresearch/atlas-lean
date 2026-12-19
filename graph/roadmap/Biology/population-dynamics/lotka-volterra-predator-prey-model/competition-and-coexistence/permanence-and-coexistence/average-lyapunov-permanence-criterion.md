@@ -14,12 +14,12 @@ $$\Psi(x) = \frac{\dot{P}(x)}{P(x)} = \sum_{i=1}^n p_i \bigl(r_i + (A x)_i\bigr)
 ## Depends on
 
 - [Generalized n-species Lotka–Volterra system and permanence](generalized-n-species-lotka-volterra-system.md)
-- [Permanence of replicator equations by average Lyapunov functions](../../../replicator-dynamics/permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)
+- [Average Lyapunov criterion for permanence of the replicator equation](../../../replicator-dynamics/average-lyapunov-criterion-for-permanence-of-the-replicator-equation.md)
 
 ## Proof depends on
 
 - [Generalized n-species Lotka–Volterra system and permanence](generalized-n-species-lotka-volterra-system.md)
-- [Permanence of replicator equations by average Lyapunov functions](../../../replicator-dynamics/permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)
+- [Average Lyapunov criterion for permanence of the replicator equation](../../../replicator-dynamics/average-lyapunov-criterion-for-permanence-of-the-replicator-equation.md)
 
 ## Sources
 
