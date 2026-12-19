@@ -13,7 +13,14 @@ import Mathlib.Tactic
 
 /-! # Simultaneous lossless labeling for statistical distance
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. Vadhan defines statistical distance, identifies the half-norm and gives data processing. The cancellation identity and simultaneous labeling criterion are proved here. -/
+Vadhan defines statistical distance, identifies the half-norm and gives data processing. The
+cancellation identity and simultaneous labeling criterion are proved here.
+
+## References
+
+* [S. P. Vadhan, *Pseudorandomness*
+  (§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169)][vadhan2012pseudorandomness]
+-/
 
 open MathlibExt.Probability.VariationPreservingTestLabels Finset
 namespace VariationPreservingTestLabelsTest

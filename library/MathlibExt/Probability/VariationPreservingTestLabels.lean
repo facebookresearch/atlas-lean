@@ -15,10 +15,8 @@ import Mathlib.Tactic
 /-!
 # Simultaneous lossless labeling for statistical distance
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. Vadhan defines statistical distance,
-identifies the half-norm and gives data processing. The cancellation identity and simultaneous
-labeling criterion are proved here.
+Vadhan defines statistical distance, identifies the half-norm and gives data processing. The
+cancellation identity and simultaneous labeling criterion are proved here.
 
 Probability interpretation: for probability tables `p` and `q` on a finite space, the score
 `p - q` sums to zero, so its positive mass `pos univ (p - q)` is half its ℓ¹ norm, which is the
@@ -26,6 +24,11 @@ statistical distance between `p` and `q`; the same holds after grouping by a lab
 fibre sums of `p - q` again sum to zero. Under that reading, `simultaneous` characterizes the
 labels that preserve all the statistical distances of the supplied pairs of laws. This concerns
 those distances only, not sufficiency of the label for every decision problem.
+
+## References
+
+* [S. P. Vadhan, *Pseudorandomness*
+  (§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169)][vadhan2012pseudorandomness]
 -/
 
 @[expose] public section
@@ -36,9 +39,9 @@ variable {X Y J : Type*} [Fintype X] [Fintype Y] [DecidableEq Y]
 /-- **Positive mass within a set.** For a finite set `s` of observations and a real score `d`,
 `pos s d` is the sum over `x ∈ s` of the positive part `max (d x) 0`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. The source defines distance by a maximum
-over events. This positive-part notation is local. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169)][vadhan2012pseudorandomness].
+The source defines distance by a maximum over events. This positive-part notation is local. -/
 noncomputable def pos (s : Finset X) (d : X → ℝ) := ∑ x ∈ s, max (d x) 0
 
 /-- **Cancellation under deterministic labeling.** Let `f` map a finite observation set `X` to a
@@ -48,9 +51,10 @@ positive mass of `d` on `X` minus the positive mass of these label sums equals t
 labels `y` of the minimum of the positive mass of `d` and the positive mass of `-d` on the fibre
 of `y`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. The source gives an inequality for
-deterministic processing. This fiberwise exact loss is derived here. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169)][vadhan2012pseudorandomness].
+The source gives an inequality for deterministic processing. This fiberwise exact loss is
+derived here. -/
 theorem loss (f : X → Y) (d : X → ℝ) :
     let S := fun y ↦ univ.filter (fun x ↦ f x = y)
     pos univ d - pos univ (fun y ↦ ∑ x ∈ S y, d x) =
@@ -73,9 +77,10 @@ before taking positive parts. Then, for every `j`, the positive mass of `d j` on
 positive mass of these label sums if and only if `f x ≠ f z` whenever some `j` has
 `0 < d j x` and `d j z < 0`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169. Lemma 6.3 gives data processing for one pair
-of laws. The conflict condition for many tests is proved here. -/
+Source: [S. P. Vadhan, *Pseudorandomness*
+(§6.1.1, Definition 6.2 and Lemma 6.3(5),(7), p. 169)][vadhan2012pseudorandomness].
+Lemma 6.3 gives data processing for one pair of laws. The conflict condition for many tests is
+proved here. -/
 theorem simultaneous (f : X → Y) (d : J → X → ℝ) :
     (∀ j, pos univ (d j) = pos univ (fun y ↦ ∑ x with f x = y, d j x)) ↔
       ∀ j x z, 0 < d j x → d j z < 0 → f x ≠ f z := by
