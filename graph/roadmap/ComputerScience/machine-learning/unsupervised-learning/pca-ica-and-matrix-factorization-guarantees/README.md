@@ -26,6 +26,10 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [Vu-Lei minimax sparse principal subspace estimation](minimax-sparse-principal-subspace-estimation.md)
 - [Coordinate sample variance law in the single-spike model](single-spike-coordinate-sample-variance-law.md)
 - [Johnstone–Lu consistency of variance-screened sparse PCA](variance-screened-sparse-pca-consistency.md)
+- [Change-of-basis criterion for exact nonnegative matrix factorization](exact-nmf-change-of-basis.md)
+- [A nested simplex gives an exact slack-matrix factorization](nested-simplex-slack-matrix-factorization.md)
+- [Four points in a square admit exactly two nested triangles](two-choice-nested-triangle-gadget.md)
+- [The 3-SAT simplex construction forces three vertices per variable](intermediate-simplex-variable-vertex-count.md)
 
 ## Related topics
 
