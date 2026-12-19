@@ -20,14 +20,22 @@ form a probability mass function on $\mathbb N^4$ (equation (13)); here $B_{m,x}
 - [Jacobi series of the Wright–Fisher transition density with mutation](jacobi-series-of-the-mutation-transition-density.md)
 - [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md)
 - [Finite and entrance transition probabilities for the mutation line-count process](transition-probabilities-q-theta-n-t-of-the-non.md)
+- [Beta-mixture expansion of the neutral Wright–Fisher bridge density](beta-mixture-expansion-of-the-neutral-wright-fisher-bridge-density.md)
+- [Binomial law as a probability measure](../../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
+- [Beta-binomial mass function](../../../../Probability/distributions/discrete/negative-binomial-and-beta-binomial-distribution/beta-binomial/beta-binomial-pmf.md)
+- [Beta-function form of the beta-binomial mass](../../../../Probability/distributions/continuous/choose-mul-beta-div-beta-eq-beta-binomia.md)
+- [Beta density integrates to one](../../../../Probability/distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
+
+## Proof depends on
+
+- [Beta-mixture expansion of the neutral Wright–Fisher bridge density](beta-mixture-expansion-of-the-neutral-wright-fisher-bridge-density.md)
+- [Beta-mixture marginals for every mutation Wright-Fisher solution](line-of-descent-mixture-representation-of-the-tr.md)
+- [Alternating-series bounds for the line-of-descent probabilities](alternating-series-bounds-for-q-n-t.md)
 
 ## Expansion
 
-1. The bridge law by the kernel formula for interior endpoints, and its Markov property.
-2. The mixture representation of the neutral transition density over the ancestral line-counting process.
-3. Proposition 2: the Beta-mixture form of the bridge density, by Bayes' rule and beta-binomial conjugacy.
-4. Exact sampling from the four-index weights with finitely many evaluated terms.
-5. Bridges that end at $0$ or $1$, obtained by conditioning on events of positive probability, as separate statements.
+1. Prove that the kernel formula gives the law of the bridge for interior endpoints and that the bridge is Markov (stated without proof in Jenkins and Spanò, Section 3.1, equation (11)).
+2. Prove that the rejection simulation of nonneutral bridges with the neutral bridge as candidate is exact (stated without proof in Jenkins and Spanò, Section 6).
 
 ## Sources
 
