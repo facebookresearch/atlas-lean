@@ -55,6 +55,7 @@ formula.
 - [Theta embedding of level r](../theta-embeddings/theta-embedding-of-level-r.md)
 - [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md)
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
+- [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md)
 
 ## Proof depends on
 
