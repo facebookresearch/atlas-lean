@@ -77,7 +77,7 @@ theorem boundary_eq (a b c d : Bool) : boundary a b c d =
 Add arbitrary weights $a,b,c,d$ on the left/right by left/right port submatrix, keeping all
 internal edge weights of the signed gadget. Over any commutative ring its permanent becomes
 $4(b+c)$, independent of $a,d$. The two opposite traversals contribute linearly; even the
-terms quadratic in the added weights cancel. In characteristic two the two coefficients vanish.
+terms quadratic in the added weights cancel.
 
 Source: Arora and Barak, 8 January 2007 draft, Figure 9.3 and its boundary analysis,
 pp. 177–178, <https://theory.cs.princeton.edu/complexity/book.pdf>. The source states the
