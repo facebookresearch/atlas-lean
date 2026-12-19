@@ -31,4 +31,4 @@ example :
         (1 : ℝ) • MathlibExt.Analysis.ODE.GreensOperator.sineHilbertBasis
           ⟨k + 1, Nat.succ_pos k⟩‖ ^ 2 :=
   MathlibExt.Analysis.ODE.SineBasisTail.sineBasis_tail_norm_sq_le
-    (fun _ => 1) (by norm_num)
+    (fun _ => 1)
