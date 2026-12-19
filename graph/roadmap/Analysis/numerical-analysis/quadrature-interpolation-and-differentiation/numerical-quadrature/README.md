@@ -13,6 +13,8 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 - [Composite trapezoidal rule](trapezoidal-integral.md)
 - [Optimal quadrature on a circle with a squared-derivative budget](optimal-circle-quadrature-with-a-derivative-budget.md)
 - [Contour error of the trapezoidal rule](contour-error-of-the-trapezoidal-rule/README.md)
+- [Periodicity of a holomorphic function on a strip from the real line](periodicity-of-a-holomorphic-function-on-a-strip.md)
+- [Trapezoidal error bound on an inner rectangle for a periodic integrand](trapezoidal-error-bound-on-an-inner-rectangle.md)
 - [Geometric convergence of the trapezoidal rule for periodic analytic functions](geometric-convergence-of-the-trapezoidal-rule-for-periodic-analytic-functions.md)
 - [Error of Simpson's rule](simpson-rule-error.md)
 - [Error of the composite Simpson rule](composite-simpson-rule-error.md)
