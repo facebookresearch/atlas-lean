@@ -9,6 +9,7 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md)
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
+- [Quartic dispersion of the lowest periodic string band](quartic-dispersion-of-the-lowest-periodic-string-band.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
 - [Splitting of the lowest antiperiodic level in a weak periodic potential](splitting-of-a-double-antiperiodic-cell-level.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
