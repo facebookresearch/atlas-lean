@@ -13,7 +13,17 @@ public import Cslib.Foundations.Data.Nat.PolynomialBound
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
-/-! # Output time for writing a binary exponential -/
+/-! # Output time for writing a binary exponential
+
+The model formalised here records a computation as a trace: a list of actions, each of which
+appends one bit to an initially empty, append-only output stream or appends nothing. This
+trace model is chosen for the lower bound below; it is not the machine definition of the
+source. Writing the binary encoding of $2^x$, which has $x+1$ bits, takes at least $x+1$
+actions. On the input $x=2^n$, whose binary encoding has length $n+1$, the required output
+therefore needs at least $2^n+1$ actions, and no polynomial in the input length bounds this for
+every $n$. This is an obstruction in the trace model, not by itself a proof that $x\mapsto2^x$
+lies outside the class FP of the source.
+-/
 
 @[expose] public section
 
@@ -22,8 +32,9 @@ namespace OutputWrites
 open MetaMathlibExt
 
 /-- **Visible bits in the output trace.**
-An action can append one bit or leave the output unchanged. Reading the trace skips the
-no-output actions and retains the others in order. The initial output is empty.
+In the trace model formalised here, an action appends one bit (`some b`) or nothing (`none`)
+to an initially empty, append-only output. The output of a trace is the list of the appended
+bits, in order; the actions that append nothing are skipped.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 6.1, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
@@ -31,9 +42,9 @@ This is the one-bit output convention for the lower bound proved here. -/
 def output (t : List (Option Bool)) : List Bool := t.filterMap id
 
 /-- **Output-length bound for the binary exponential.**
-On input number $x$, let a trace write the canonical binary encoding of $2^x$. The trace
-uses at least $x+1$ actions. In particular, the binary input encoding of $2^n$ has length
-$n+1$, whereas the required output needs at least $2^n+1$ actions.
+For every natural number $x$ and every trace whose output equals the canonical binary
+encoding of $2^x$ (Mathlib's `Computability.encodeNat`, which has $x+1$ bits), the trace has
+at least $x+1$ actions.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 6.1, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
@@ -45,10 +56,11 @@ theorem write_floor (x : Nat) (t : List (Option Bool))
   simpa [h,BinaryNatEncoding.length_encodeNat,Nat.size_pow] using hl
 
 /-- **No polynomial input-length bound suffices on all powers of two.**
-Suppose a family of traces prints the correct binary output $2^x$ for every natural input
-$x$. No function polynomially bounded in the canonical binary input length can bound every
-trace length, already along inputs $x=2^n$. The time spent obtaining the bits is not needed
-for this conclusion: each step writes at most one of them.
+Let a family of traces give, for every natural number $x$, a trace whose output is the
+canonical binary encoding of $2^x$. Then no polynomially bounded function $f$ satisfies, for
+every $n$, that the trace for the input $x=2^n$ has at most $f(\ell)$ actions, where $\ell=n+1$
+is the length of the binary encoding of $2^n$. This is an obstruction in the trace model, not
+by itself a proof of nonmembership in FP.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 6.1, p. 236, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
