@@ -1,6 +1,6 @@
 # A loss-separating direction invisible to incident actions
 
-In a globally observable finite partial-monitoring game, let $a,b$ be neighbours that are not locally observable. There is a vector $q\in\mathbb R^d$ satisfying
+In a finite partial-monitoring game, let $a,b$ be neighbours that are not locally observable. No global observability is assumed. There is a vector $q\in\mathbb R^d$ satisfying
 
 $$
 \sum_{i=1}^d q_i=0,\qquad

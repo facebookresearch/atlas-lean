@@ -16,8 +16,14 @@ Moreover, $C_c=C_a\cap C_b$ and the affine dimension of $C_c$ is $d-2$.
 
 ## Proof depends on
 
-- Equality of affine hulls for nested nonempty sets of the same affine dimension.
-- Proportionality of two nonzero normals when their zero hyperplanes have the same nonempty intersection with $\{u\in\mathbb R^d:\sum_i u_i=1\}$.
+None.
+
+## Expansion
+
+The proof of Lemma 37.8 uses two linear algebra facts that have no pages yet; add them and link them here under Proof depends on.
+
+- Equality of affine hulls for nested nonempty sets of the same affine dimension. The affine dimension page defines the dimension but does not supply this step.
+- Proportionality of two nonzero normals when their zero hyperplanes have the same nonempty intersection with $\{u\in\mathbb R^d:\sum_i u_i=1\}$, which gives the loss geometry of incident actions.
 
 ## Sources
 

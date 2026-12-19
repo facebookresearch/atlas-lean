@@ -28,7 +28,7 @@ The rates are for $n\to\infty$ with constants allowed to depend on $G$. The clas
 - Derive the whole-simplex action and the zero-regret case when there are no neighbours; the proof of Theorem 37.22, p. 503, asserts the existence of that action without an argument.
 - State the optimisation that sets the sampling distribution in Algorithm 26 and prove its global and local upper bounds, including the loss normalisation. The local bound needs Lemmas 37.20 and 37.21, pp. 500–501, whose printed proofs treat only games without degenerate or duplicate actions; the general case is Exercise 37.11, p. 509.
 - Complete the change-of-measure lower bound for globally but not locally observable games, including the divergence decomposition (Exercise 37.16, p. 510) and the final choice of perturbation size (Exercise 37.7, p. 509).
-- Supply the square-root lower bound for locally observable games with neighbours and the indistinguishable alternatives for the linear lower bound without global observability (Theorems 37.14 and 37.13, left as Exercises 37.8 and 37.9, p. 509).
+- Supply the square-root lower bound for locally observable games with neighbours, using two actual points of the simplex on opposite sides of $C_a\cap C_b$ at a distance $\Delta>0$ of order $n^{-1/2}$ from a point of that face, and the indistinguishable alternatives for the linear lower bound without global observability (Theorems 37.14 and 37.13, left as Exercises 37.8 and 37.9, p. 509).
 
 ## Sources
 
