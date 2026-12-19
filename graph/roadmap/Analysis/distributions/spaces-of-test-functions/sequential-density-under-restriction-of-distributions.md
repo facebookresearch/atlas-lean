@@ -10,6 +10,8 @@ Each inclusion preserves convergent sequences and has sequentially dense image. 
 
 - [Convergence of test functions](convergence-of-test-functions.md): in $\mathcal D$ a convergent sequence has common compact support and uniform convergence of every derivative. On such a compact set the polynomial weights for Schwartz seminorms are bounded.
 - [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md): $\mathcal E^{\prime}$ is identified with the compactly supported distributions by extension to all smooth tests; its evaluations depend only on the test near the support.
+- [Schwartz functions and their seminorm topology](../tempered-distributions/definitions-and-examples/schwartz-space.md): the test space $\mathcal S$ and the seminorms in which its sequences converge.
+- [Tempered distribution](../tempered-distributions/definitions-and-examples/tempered-distribution.md): $\mathcal S'$ is the space of continuous linear functionals on $\mathcal S$.
 
 ## Proof depends on
 
