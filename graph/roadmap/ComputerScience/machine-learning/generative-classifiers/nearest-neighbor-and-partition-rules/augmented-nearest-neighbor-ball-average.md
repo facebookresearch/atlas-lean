@@ -27,13 +27,13 @@ The tie-breaking ball uses $I=[0,z_0)$ for a mark $z_0\in[0,1]$.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Lebesgue measure on the unit interval](../../../../MeasureTheory/lp-spaces/reverse-h-lder-inequality/icc01.md)
-- [Product measure by vertical sections](../../../../MeasureTheory/integration/iterated-integrals/product-measure-vertical.md)
+- [Product measure by vertical sections](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-vertical.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Outer measure of a Cartesian rectangle](../../../../MeasureTheory/integration/iterated-integrals/rectangle-product-measure.md)
-- [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
+- [Outer measure of a Cartesian rectangle](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/rectangle-product-measure.md)
+- [Product integral as an iterated integral](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-integral-as-an-iterated-integral.md)
 
 ## Sources
 

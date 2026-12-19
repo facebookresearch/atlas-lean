@@ -22,7 +22,7 @@ on measurable sets $E$. Their labels in this listing are conditionally independe
 - [Regression averages on augmented nearest neighbor balls](augmented-nearest-neighbor-ball-average.md)
 - [Independent random variables](../../../../Probability/foundations/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Lebesgue measure on the unit interval](../../../../MeasureTheory/lp-spaces/reverse-h-lder-inequality/icc01.md)
-- [Product measure by vertical sections](../../../../MeasureTheory/integration/iterated-integrals/product-measure-vertical.md)
+- [Product measure by vertical sections](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-vertical.md)
 - [Binary Label Kernel](../../pac-learning/1-nearest-neighbor-classification/binary-label-kernel.md)
 - [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/bernoulli-measure.md)
 

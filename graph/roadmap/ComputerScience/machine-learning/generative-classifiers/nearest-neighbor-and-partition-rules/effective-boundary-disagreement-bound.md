@@ -30,12 +30,12 @@ Here $D_{n,k}$ measures disagreement on an independent test feature, and the out
 - [Conditional sampling inside an augmented nearest neighbor ball](conditional-sampling-in-an-augmented-ball.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 - [Continuity from above of a finite measure, real-valued form](../../../../Probability/correlation-inequalities/harris-fkg-bk/harris-inequality/ih-tendsto-measure-real-i-inter.md)
 - The augmented-ball decomposition and the radius and vote tail bounds (supplement, Lemmas 7 to 9), with the ball comparisons of Lemmas 23, 25 and 26.
 - [Continuity from below for increasing families of sets](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/tendsto-measure-i-union-at-top.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - The open-ball comparison at a positive radius uses the closed-ball bounds at all smaller positive radii (supplement, Lemmas 7 and 26). At radius zero the positive-mass augmented ball has regression average $\eta(x)$.
 - Transfer to index ties uses invariance of the i.i.d. sample law under a single independent permutation, the order of the marks shared by all queries (§A.1).
 
