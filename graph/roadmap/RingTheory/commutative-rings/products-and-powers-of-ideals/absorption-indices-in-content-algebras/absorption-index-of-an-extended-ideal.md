@@ -23,15 +23,26 @@ $$ \omega_B(IB)=\omega_R(I). $$
 
 ## Depends on
 
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) gives the standing convention on all rings, including $T$, $R$ and $B$.
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) supplies the domain condition, here with commutative multiplication. An [Ideal of a ring](../../ideal.md) is finitely generated when it is a [Finitely generated module](../../../modules/finitely-generated-module.md) over that ring.
 - For a nonzero finitely generated ideal $L$ in the Prüfer hypothesis, invertibility means $LL^{-1}=R$ in the fraction field, with the inverse described in [The inverse of a nonzero fractional ideal is its multiplication dual](../../../dedekind-domains/invertible-fractional-ideals/coe-inv-eq-mul-dual-submodule.md).
 - [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) defines $LB$ using the structure map $R\to B$. [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md) supplies the ideal product used in the content formula; the absorption test itself multiplies elements.
 
 ## Proof depends on
 
-- For a content algebra, contracting $IB$ recovers $I$, so applying an absorption test to elements from $R$ gives $\omega_R(I)\le\omega_B(IB)$ in the proof of Theorem 10.
+- For a content algebra, contracting $IB$ recovers $I$; with Anderson–Badawi, Corollary 4.3, as recalled by Nasehpour (the bound $\omega_R(J\cap R)\le\omega_B(J)$ for an ideal $J$ of a ring $B$ containing $R$), this gives $\omega_R(I)\le\omega_B(IB)$ in the proof of Theorem 10.
 - Example 2 gives $c(fg)=c(f)c(g)$ over a Prüfer domain by cancellation in the content formula for nonzero content, converting element products in $B$ into ideal products in $R$.
 - Anderson–Badawi, Corollary 6.9, as recalled by Nasehpour, gives strong $n$-absorption over a Prüfer domain: a containment $L_0\cdots L_n\subseteq I$ permits omission of one ideal factor when $I$ is $n$-absorbing, which the proof applies to the contents.
+
+## Expansion
+
+Formalize Theorem 10 of Nasehpour. A good expansion first writes the pages this needs and that do not exist yet, each following the cited paper (locators for arXiv:1401.0459v4):
+
+- $n$-absorbing ideals and the absorption index $\omega$, with the conventions $\omega_T(T)=0$ and $\omega=\infty$ (p. 1 and pp. 4–5);
+- Prüfer domains, the content $c(f)$ and content algebras (p. 2);
+- contraction $IB\cap R=I$ in a content algebra, and Anderson–Badawi, Corollary 4.3, as recalled by Nasehpour: $\omega_R(J\cap R)\le\omega_B(J)$ for a ring $B$ containing $R$ (proof of Theorem 10, p. 5);
+- the Gaussian property $c(fg)=c(f)c(g)$ for a content algebra over a Prüfer domain (Example 2, p. 3);
+- Anderson–Badawi, Corollary 6.9, as recalled by Nasehpour: over a Prüfer domain, $n$-absorbing ideals are strongly $n$-absorbing (p. 5).
 
 ## Sources
 
