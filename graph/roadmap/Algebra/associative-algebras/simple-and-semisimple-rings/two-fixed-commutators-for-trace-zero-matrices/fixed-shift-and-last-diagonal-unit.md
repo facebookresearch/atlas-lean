@@ -25,10 +25,10 @@ Only $U$ and $V$ depend on $A$: the same $X,Y$ work for every matrix satisfying 
 - For the opposite shift $Z=\sum_{i=1}^{n-1}E_{i,i+1}$, multiplication of the matrix units gives $ZX=I_n-Y$ (v3, p. 7, (1)).
 - With $C=\sum_{\ell=0}^{n-1}X^\ell A Z^\ell$, subtracting $XCZ$ leaves $A$ since $X^n=0$, and hence $[CZ,X]=A-CY$ (v3, p. 7).
 - The bottom-right entries in this sum are the successive diagonal entries of $A$ in reverse order, so $YCY=0$ and $[CY,Y]=CY$; the proof's order $A=[CZ,X]+[CY,Y]$ becomes the stated order by taking $U=-CZ$ and $V=-CY$ (v3, p. 7, (2) and the end of the proof).
-
-## Expansion
-
-Formalize the two fixed matrices and construct $U,V$ for each trace-zero input, without commuting any coefficients of $R$.
+- [Product of the upper and lower matrix shifts](product-of-upper-and-lower-matrix-shifts.md)
+- [Last diagonal entry of a shifted matrix](last-diagonal-entry-of-a-shifted-matrix.md)
+- [The first commutator from the finite shift sum](first-commutator-from-the-finite-shift-sum.md)
+- [The last-column correction commutator](last-column-correction-commutator.md)
 
 ## Related results
 
