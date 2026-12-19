@@ -12,13 +12,13 @@ For every rational prime $p$ there are uncountably many pairwise non-isomorphic 
 - [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 - [Places of a number field](../../algebraic-number-theory/adeles-class-field-theory/places-of-a-number-field/place.md)
-- [The field of p-adic numbers](../../p-adic-numbers/p-adic-numbers.md)
+- [The field of p-adic numbers](../../p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-numbers.md)
 - [Elliptic curve in Weierstrass form over a field of characteristic not 2 or 3: the projective curve y^2 = x^3 + ax + b with 4a^3 + 27b^2 ≠ 0, with its point at infinity](../../../AlgebraicGeometry/algebraic-curves/elliptic-curve-weierstrass.md)
 
 ## Proof depends on
 
 - [Uncountably many stable extensions with prescribed splitting](uncountably-many-stable-extensions.md)
-- [Mordell Weil](../../../AlgebraicGeometry/not-yet-classified/mordell-weil.md)
+- [Mordell Weil](../../../AlgebraicGeometry/elliptic-curves/mordell-weil.md)
 - [Mordell–Weil rank of an elliptic curve](../../arithmetic-geometry/mordell-weil-rank-of-an-elliptic-curve.md)
 - [The local degree is the product of ramification index and inertia degree](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/finrank-adic-completion-eq-ramification.md)
 
