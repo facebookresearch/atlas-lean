@@ -15,14 +15,18 @@ namespace InformationTheory
 
 open Finset Real
 
-/-- **Capacity per unit time for variable-duration symbols.** A noiseless channel accepts
-arbitrary sequences from a nonempty finite alphabet; letter $i$ takes time $l_i>0$. There is a
-unique nonnegative $b$ for which the masses $q_i=2^{-b l_i}$ sum to one. For a symbol law $p$,
-the entropy in bits divided by the mean symbol duration is at most $b$, and equals $b$ exactly
-when $p=q$. Thus $b$ is the greatest information rate per unit time, even for unequal durations.
+/-- **Maximal entropy per unit time for variable-duration symbols.** Let $A$ be a nonempty finite
+alphabet in which letter $i$ has duration $l_i>0$. There is a real $b\ge0$ for which the masses
+$q_i=2^{-b l_i}$ sum to one, and $b$ is the only real number $t$ with $\sum_i 2^{-t l_i}=1$. For
+every probability law $p$ on $A$ ($p_i\ge0$, $\sum_i p_i=1$), let its rate be its Shannon entropy
+in bits, $-\sum_i p_i\log_2 p_i$ with the convention $0\log_2 0=0$, divided by its mean duration
+$\sum_i p_i l_i$. Then the rate is at most $b$, with equality exactly when $p=q$. This is an
+optimisation over single-symbol laws only: no limit of sequence counts and no operational coding
+theorem is stated.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
+University Press (2003), Exercise 6.18, equations (6.15)–(6.19), and §17.6, equation (17.21)
+(not read; unverified).
 
 Source: G. Böcherer and R. Mathar, *Matching Dyadic Distributions to Channels*,
 arXiv:1009.3751v4 (2010), §IV, (26), (28)–(30), give the unrestricted entropy rate for
