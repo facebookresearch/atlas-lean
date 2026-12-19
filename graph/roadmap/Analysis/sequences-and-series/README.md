@@ -3,6 +3,7 @@
 Convergence of numerical sequences and series and of series of functions, summability methods and Tauberian theorems, and closed-form evaluation of infinite series and products.
 
 - [Convergence of sequences and series](convergence/README.md)
+- [Coordinate tests for complex convergence](coordinate-tests-for-complex-convergence/README.md)
 - [Summability and Tauberian theorems](summability/README.md)
 - [Series for π, ζ(3) and other constants](series-for-constants/README.md)
 - [Trigonometric and harmonic-number series](trigonometric-and-harmonic-series/README.md)
