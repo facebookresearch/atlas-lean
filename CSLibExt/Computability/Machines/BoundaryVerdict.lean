@@ -18,20 +18,19 @@ import Mathlib.Tactic
 namespace BoundaryVerdict
 
 /-- **A semi-infinite single-tape configuration.**
-The control, a natural head position and all tape cells specify the configuration. The
-running transition table writes at the scanned position and moves by one, with false for
-left and true for right. An illegal move left at zero crashes rather than giving a verdict.
+The control, a natural head position and all tape cells specify the configuration.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.4, p. 7,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This uses the
-lecture's semi-infinite tape and separates crashes from rejection. -/
+lecture's semi-infinite tape. -/
 abbrev Config (Q A : Type*) := Q × Nat × (Nat → A)
 
 /-- **One regular source step before a verdict.**
 A state marked by either Boolean verdict has no ordinary successor. Otherwise the instruction
-selects the next control, written letter and direction. A left move past cell zero has no
-ordinary successor either, but a crash is never a successful source computation.
+selects the next control, the letter written at the scanned cell and a direction, where
+`true` moves right and `false` moves left. A left move at cell zero, like a verdict state,
+gives `none`.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.4, p. 7,
