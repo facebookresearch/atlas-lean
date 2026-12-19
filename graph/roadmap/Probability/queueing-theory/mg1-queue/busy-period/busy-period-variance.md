@@ -6,7 +6,7 @@ $$
 \operatorname{Var}(P)=\frac{E[B^2]}{(1-\rho)^3}-\frac{m^2}{(1-\rho)^2}.
 $$
 
-The distinction between the raw second moment and the variance matters here. Differentiating the busy-period transform twice at zero from the right gives $E[P^2]=E[B^2]/(1-\rho)^3$. To obtain the variance, subtract the square of the [mean busy period](../mean-busy-period-of-the-mg1-queue.md), $E[P]=m/(1-\rho)$.
+The distinction between the raw second moment and the variance matters here. Differentiating the busy-period transform twice at zero from the right gives $E[P^2]=E[B^2]/(1-\rho)^3$. To obtain the variance, subtract the square of the [mean busy period](../mean-duration-of-an-mg1-busy-period.md), $E[P]=m/(1-\rho)$.
 
 ## Depends on
 
@@ -16,7 +16,7 @@ The distinction between the raw second moment and the variance matters here. Dif
 
 - [Kendall–Takács equation for the busy-period transform](kendall-takacs-equation.md)
 - [Moments from generating functions and Laplace–Stieltjes transforms](../moments-from-generating-functions-and-laplace-stieltjes-transforms.md)
-- [Mean busy period of the M/G/1 queue](../mean-busy-period-of-the-mg1-queue.md)
+- [Mean duration of an M/G/1 busy period](../mean-duration-of-an-mg1-busy-period.md)
 
 ## Sources
 
