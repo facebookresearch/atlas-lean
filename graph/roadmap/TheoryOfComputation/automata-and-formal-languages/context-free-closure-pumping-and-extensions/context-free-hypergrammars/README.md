@@ -11,7 +11,6 @@ A context-free hypergrammar is a context-free grammar over tuples of letters tog
 - [Word Assignment](word-assignment.md)
 - [Sat](sat.md)
 - [Derives](derives.md)
-- [Hyperlanguage of a hypergrammar](hyperlanguage-2.md)
 - [Is Exists Star](is-exists-star.md)
 - [Enc Tuple](enc-tuple.md)
 - [Enc Symbol](enc-symbol.md)
