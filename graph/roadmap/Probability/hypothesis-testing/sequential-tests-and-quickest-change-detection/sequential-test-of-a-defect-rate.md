@@ -40,6 +40,7 @@ assumptions, not conclusions about observed production data.
 - [Ville's maximal inequality](anytime-valid-confidence-sequences/ville/ville-maximal-ineq.md)
 - [Likelihood-ratio change of measure on the first $n$ observations](infinite-pi-apply-eq-set-lintegral-prod.md)
 - [Radon–Nikodym derivative at an atom](../../distributions/discrete/radon-nikodym-derivatives-of-probability-mass-fu/rn-deriv-eq-measure-singleton-div.md)
+- [Sequential rejection from a test martingale](anytime-valid-confidence-sequences/sequential-rejection-from-test-martingale.md)
 
 ## Expansion
 
@@ -57,6 +58,10 @@ the form above.
 - A source that states the bound for this likelihood ratio. Leads: Ramdas, Grünwald, Vovk and Shafer, Section 2.5,
   (8); Robbins, Section 1, (1);
   [Anytime-valid confidence sequence for a Bernoulli parameter](anytime-valid-confidence-sequences/bernoulli-anytime-coverage.md).
+
+Ramdas, Grünwald, Vovk and Shafer give the likelihood-ratio martingale construction in Section 2.2, equations (3)–(4), p. 580, and the threshold rule in Section 2.6, p. 581, following equation (11), using Ville's inequality in Section 2.5, equation (8), p. 581.
+
+The [test-martingale threshold rule](anytime-valid-confidence-sequences/sequential-rejection-from-test-martingale.md) supplies the sequential rejection step: reject the specified null as soon as the likelihood ratio reaches or exceeds $1/\alpha$. The first three prerequisites listed above still need dedicated pages.
 
 ## Background
 

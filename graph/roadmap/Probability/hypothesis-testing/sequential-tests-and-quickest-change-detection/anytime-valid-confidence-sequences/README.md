@@ -9,3 +9,4 @@
 - [Anytime-valid confidence sequence for a Bernoulli parameter](bernoulli-anytime-coverage.md)
 - [Ville's maximal inequality on a finite horizon](ville-maximal-ineq-finite.md)
 - [Bernoulli likelihood-ratio e-process](bernoulli-null-lr-e-process.md)
+- [Sequential rejection from a test martingale](sequential-rejection-from-test-martingale.md)
