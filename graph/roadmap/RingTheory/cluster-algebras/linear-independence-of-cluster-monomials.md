@@ -25,10 +25,12 @@ Consequently, the distinct cluster monomials in $\mathcal A$, taken over all clu
 - Theorem 5.1 (v4, p. 11) recalls Fomin–Zelevinsky's separation formula expressing a cluster variable with the chosen coefficients in terms of principal-coefficient data.
 - Corollary 5.2 (v4, p. 12) transfers the proper Laurent monomial property from principal coefficients to the given semifield without changing the exchange matrix.
 - Theorem 3.2 (v4, p. 4) gives the implication from proper Laurent expansions to linear independence in geometric type; the proof of Corollary 5.3 (p. 12) uses the same argument for arbitrary coefficients.
+- [Proper Laurent expansions of rigid cluster characters](proper-laurent-expansions-of-rigid-cluster-characters.md)
 
 ## Expansion
 
-Formalize the proper Laurent monomial property and the resulting independence over the coefficient ring in Corollary 5.3.
+
+The cluster-character criterion explains why a rigid object outside the initial summands gives only proper Laurent terms when its associated module vanishes at frozen vertices. The remaining steps are to realize cluster monomials by reachable rigid objects as in Corollary 3.4, transfer the Laurent support condition to arbitrary coefficients using Theorem 5.1 and Corollary 5.2, and deduce linear independence over the coefficient ring from the proper Laurent monomial property via Theorem 3.2 (v4, p. 4), using the same argument for arbitrary coefficients as indicated in the proof of Corollary 5.3 (v4, p. 12).
 
 ## Sources
 
