@@ -13,3 +13,6 @@
 - [Margin generalization bounds for AdaBoost independent of the number of rounds](adaboost-uniform-margin-generalization-bound.md)
 - [Localized Rademacher complexities and fast rates](localized-rademacher-and-fast-rates/README.md)
 - [Small-ball method and minimax aggregation](small-ball-and-aggregation/README.md)
+- [Glivenko-Cantelli classes, Donsker classes and chaining](glivenko-cantelli-donsker-and-chaining/README.md)
+- [Information-theoretic and PAC-Bayes limits](information-theoretic-and-pac-bayes-limits/README.md)
+- [Margin conditions and fast rates](margin-conditions-and-fast-rates/README.md)
