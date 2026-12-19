@@ -11,6 +11,7 @@ Whole-forest breadth-first search puts all roots in the same queue before examin
 - [Galton–Watson total progeny has the law of the first zero of the offspring walk](galton-watson-total-progeny-first-zero-law.md)
 - [Each generation is a finite block of the joint breadth-first order](joint-breadth-first-generation-blocks.md)
 - [Single-tree first-passage coding in preorder and breadth-first order](single-tree-first-passage-coding.md)
+- [First passage down successive levels of the offspring walk](offspring-walk-passage-time-decomposition.md)
 
 ## Sources
 
