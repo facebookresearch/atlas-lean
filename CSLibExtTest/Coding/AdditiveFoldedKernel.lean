@@ -26,16 +26,16 @@ private lemma eqn (f : F[X]) : rootOp A f = X * (taylor 1 f - f) := by
 private lemma card_eq (k : ℕ) : Nat.card (solutions A k) = 2 ^ finrank F (solutions A k) := by
   rw [Module.natCard_eq_pow_finrank (K := F), Nat.card_zmod]
 
-/-- **Sharpness at the characteristic and failure beyond it.** Over the binary field, take
+/-- **A binary example at and beyond the characteristic.** Over the binary field, take
 $s=2$ with coefficients $A_0=0$ and $A_1=1$, so the root operator is the scaled forward
 difference alone. At cutoff $k=2$ its kernel has dimension exactly one. At cutoff $k=3$ its
-kernel has dimension at least two: $1$ and $X^2+X$ are independent shift-invariant messages.
+kernel has dimension at least two.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §17.5, Exercise 17.5(f), (17.22), p. 370. The exercise asks for the
 homogeneous bound in its prime-field range. Here one binary operator has dimension one at k=2
-but at least two at k=3, illustrating sharpness at and failure beyond the characteristic. -/
+but at least two at k=3. -/
 public theorem binary_cutoffs :
     let a : Fin 2 → (ZMod 2)[X] := ![0, 1]
     finrank (ZMod 2) (solutions a 2) = 1 ∧ 2 ≤ finrank (ZMod 2) (solutions a 3) := by
@@ -55,7 +55,8 @@ public theorem binary_cutoffs :
     by_contra! hz
     rw [Nat.lt_one_iff.mp hz, pow_zero] at hcard
     omega
-  · let P := (X ^ 2 + X : F[X])
+  · -- Witnesses: `1` and `X ^ 2 + X` are independent shift-invariant messages.
+    let P := (X ^ 2 + X : F[X])
     have hP : taylor 1 P = P := by
       simp only [P, map_add, taylor_X_pow, taylor_X, C_1, CharTwo.add_sq, one_pow]
       linear_combination CharTwo.add_self_eq_zero (1 : F[X])
