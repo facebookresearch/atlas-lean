@@ -13,7 +13,6 @@ Cryptographic protocols and models for machine learning on private data: encrypt
 - [DReLU on residues modulo `n`](drelu-2.md)
 - [Fixed-point ring encoding: the signed range](signed-range.md)
 - [Fixed-point ring encoding: the fixed-point type](fixed-point.md)
-- [Fixed-point ring encoding: the encoding map](fld.md)
 - [Fixed-point ring encoding: the encoding is injective](fld-inj-on.md)
 - [Fixed-point ring encoding: results in range are recovered](recover-of-mem.md)
 - [Fixed-point ring encoding: recovery needs the range condition](recover-mul-counterexample.md)
