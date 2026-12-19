@@ -1,6 +1,6 @@
 # The external direct sum
 
-The direct sum of a family of additive commutative monoids consists of families with only finitely many nonzero coordinates, with zero and addition defined coordinatewise.
+Let $I$ be an index type and let $M_i$ be an additive commutative monoid for each $i\in I$. Their external direct sum consists of families $(x_i)_{i\in I}$ with $x_i\in M_i$ and $x_i=0$ for all but finitely many $i$. Its zero family and addition are defined coordinatewise.
 
 ## Idea
 

@@ -4,8 +4,12 @@ Let $R$ be a commutative semiring, $M$ and $I$ arbitrary types, and $f:M\to I$ a
 
 ## Idea
 
-The zero sum belongs to every such part because its support is empty.
+When the degree map is the identity on $M$, the part of degree $m$ consists of the multiples of the single basis element labelled by $m$. For a general degree map, several labels can have the same degree: a homogeneous sum can then use any of those labels.
 
 ## Statements
 
 - [Homogeneous parts of an additive monoid algebra — definition](statement.md) (`AddMonoidAlgebra.gradeBy`)
+
+## In Mathlib
+
+- [For the identity degree map, the homogeneous part is the range of the single-coordinate linear map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MonoidAlgebra/Grading.lean#L73 "AddMonoidAlgebra.grade_eq_lsingle_range")
