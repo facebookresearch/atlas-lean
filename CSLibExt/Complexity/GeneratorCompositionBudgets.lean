@@ -103,9 +103,8 @@ noncomputable def Chain.ledger : {a z : ℕ} → Chain a z → Net z 1 → List 
     let test := T.comp rest.net
     ⟨m, rest.steps, s, test.size, gap g test, ε⟩ :: rest.ledger T
 
-/-- **Exact signed telescoping and test size.** The sum of all recorded signed gaps equals
-the final signed gap for every terminal tester. There is one entry per link; the test at the
-front of any nonempty chain has demand `rest.net.size + T.size` by circuit composition.
+/-- **Exact signed telescoping.** The sum of all recorded signed gaps equals the final signed
+gap for every terminal tester, and there is one entry per link.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.11(3), pp. 275–276, requests security under composition. The signed equality is
@@ -132,8 +131,7 @@ def Chain.Secure : {a z : ℕ} → Chain a z → Prop
 
 /-- **Composition under the actual suffix budgets.**
 If every stage is secure and its own pulled-back test fits its budget, the summed individual
-allowances bound the final absolute distinguishing gap. No bound on the raw terminal test alone
-is sufficient for this argument unless it also covers the suffix gates.
+allowances bound the final absolute distinguishing gap.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.11(3), pp. 275–276. This finite stage-specific theorem makes the required class
