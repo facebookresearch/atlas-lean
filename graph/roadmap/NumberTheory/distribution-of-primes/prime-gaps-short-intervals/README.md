@@ -24,3 +24,5 @@ Bertrand-type and Breusch theorems, Ramanujan primes, prime gaps, bounded gaps, 
 - [Twin primes between consecutive squares (conjecture)](oeis-a091591/README.md)
 - [Counting Oppermann Primes Wanted](oppermann-prime-count-conjecture.md)
 - [Ramanujan's first five dyadic prime thresholds](prime-counting-dyadic-first-five.md)
+
+- [A binomial bound under a prime-free interval](a-binomial-bound-under-a-prime-free-interval/README.md)
