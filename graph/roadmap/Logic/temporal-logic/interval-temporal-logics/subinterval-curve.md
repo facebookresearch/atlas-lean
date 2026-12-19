@@ -1,6 +1,6 @@
 # The curve in a discrete subinterval model
 
-**Definition (The curve).** Let $(D, \le)$ be a discrete linear order and let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](logic-of-subintervals.md) whose initial interval satisfies the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}^d$. Identify the initial locally finite fragment starting at the endpoint labeled $L$ with the positive integers $\mathbb{N}_{>0} = \{1, 2, 3, \dots\}$ so that $L$ holds at $[1, 1]$. Let $p, p_E, x, x'$ be four propositional variables. The quadruple $(p, p_E, x, x')$ is *the curve* in $M$ if all nine of the following conditions hold:
+**Definition (The curve).** Let $(D, \le)$ be a discrete linear order and let $M = (I(D), \gamma)$ be a model of the [logic of subintervals](logic-of-subintervals.md) whose initial interval satisfies the [discrete-infinity orientation formula](subinterval-length-orientation-formulas.md) $\Phi_{\mathrm{orient}}^d$. Identify the initial locally finite fragment starting at the endpoint labeled $L$ with the positive integers $\mathbb{N}_{>0} = \{1, 2, 3, \dots\}$ (as established by [forcing infinite discrete models and orienting the initial natural-number fragment](subinterval-orientation-infinite-discrete.md)) so that $L$ holds at $[1, 1]$. Let $p, p_E, x, x'$ be four propositional variables. The quadruple $(p, p_E, x, x')$ is *the curve* in $M$ if all nine of the following conditions hold:
 
 1. only point intervals are labeled with $x$ or $x'$, and the point interval $[3, 3]$ is labeled with $x$;
 2. the interval $[1, 4]$ is labeled with $p$;
@@ -16,6 +16,7 @@
 
 - [Logic of subintervals](logic-of-subintervals.md)
 - [Length and orientation formulas in the logic of subintervals](subinterval-length-orientation-formulas.md)
+- [Forcing infinite discrete models and orienting the initial natural-number fragment](subinterval-orientation-infinite-discrete.md)
 
 ## Proof depends on
 

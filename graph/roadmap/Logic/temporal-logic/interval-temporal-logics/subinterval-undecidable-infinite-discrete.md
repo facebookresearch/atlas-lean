@@ -1,10 +1,11 @@
 # Satisfiability of the logic of subintervals over discrete orders with an infinite interval is undecidable
 
-**Theorem (Marcinkowski and Michaliszyn).** Let $\mathcal{D}$ be any class of [discrete linear orders](is-discrete-2.md) that contains at least one order having an infinite interval $[a, b]$ ($a < b$). Then it is undecidable whether a formula of the [logic of subintervals](logic-of-subintervals.md) is satisfiable in $\mathcal{D}$.
+**Theorem (Marcinkowski and Michaliszyn).** Let $\mathcal{D}$ be any class of [discrete linear orders](is-discrete-2.md) that contains at least one order having an infinite interval $[a, b]$ ($a < b$). Then it is undecidable whether a formula of the [logic of subintervals](logic-of-subintervals.md) is [satisfiable in](satisfiable-in.md) $\mathcal{D}$.
 
 ## Depends on
 
 - [Logic of subintervals](logic-of-subintervals.md)
+- [Satisfiable In](satisfiable-in.md)
 - [Is Discrete](is-discrete-2.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

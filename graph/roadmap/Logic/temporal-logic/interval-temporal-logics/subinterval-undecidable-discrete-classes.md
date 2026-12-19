@@ -1,10 +1,11 @@
 # Satisfiability of the logic of subintervals over classes of discrete orders with arbitrarily long chains is undecidable
 
-**Corollary (Marcinkowski and Michaliszyn).** Let $\mathcal{D}$ be any class of [discrete linear orders](is-discrete-2.md) that contains, for every $n > 0$, at least one chain of length greater than $n$. Then it is undecidable whether a formula of the [logic of subintervals](logic-of-subintervals.md) is satisfiable in $\mathcal{D}$.
+**Corollary (Marcinkowski and Michaliszyn).** Let $\mathcal{D}$ be any class of [discrete linear orders](is-discrete-2.md) that contains, for every $n > 0$, at least one chain of length greater than $n$. Then it is undecidable whether a formula of the [logic of subintervals](logic-of-subintervals.md) is [satisfiable in](satisfiable-in.md) $\mathcal{D}$.
 
 ## Depends on
 
 - [Logic of subintervals](logic-of-subintervals.md)
+- [Satisfiable In](satisfiable-in.md)
 - [Is Discrete](is-discrete-2.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
