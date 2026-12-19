@@ -1,6 +1,6 @@
 # Normal subgroups of finite index
 
-For a group $G$, a finite-index normal subgroup consists of a subgroup $N$ of $G$ that is invariant under conjugation by every element of $G$ and has finitely many left cosets in $G$.
+For a group $G$, a finite-index normal subgroup is a subgroup $N\subseteq G$ that is invariant under conjugation by every element of $G$ and has finitely many left cosets in $G$. Its carrier is $N$ with the group operations inherited from $G$: the product of $x,y\in N$ is $xy$, the inverse of $x$ is $x^{-1}$, and the identity is $1_G$.
 
 ## Idea
 
