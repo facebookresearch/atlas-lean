@@ -10,6 +10,7 @@ module
 
 public import Mathlib.InformationTheory.Hamming
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Probability.FiniteStatisticalDistance
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -64,16 +65,21 @@ sum over its input fiber. -/
   ∑ x, if E x d = y then w x else 0
 
 /-- **Seed-retaining statistical distance.**
-For a normalized source $w$ independent of the uniform coordinate $d$, compute half the
-sum of absolute differences between the joint masses of $(d,E(x,d))$ and uniform on
-$D\times Y$. The nonempty finite domains have sizes $|D|$ and $M=|Y|$.
+For label weights $w$ on a finite label type, take the seed $d$ uniform on the finite type
+$D$, and form the joint mass of $(d,y)$ as $1/|D|$ times the conditional mass of $y$ at $d$
+(`sharedMass`). The distance is the half-$\ell_1$ distance `MarkovMixing.tvDist` between this
+joint mass and the uniform mass $1/(|D|M)$ on $D\times Y$, where $M=|Y|$. When $w$ is
+nonnegative and sums to one, both joint masses are probability laws.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proposition 6.25(2), pp. 187–188;
 The comparison retains the seed; here distance is half the absolute-mass sum on the seed–symbol
 product. -/
 @[expose] noncomputable def distance (E : X → D → Y) (w : X → ℝ) :=
-  (∑ p : D × Y, |mass E w p.1 p.2 / Fintype.card D -
-    (1 / (Fintype.card Y : ℝ)) / Fintype.card D|) / 2
+  MathlibExt.Probability.MarkovMixing.tvDist
+    (MathlibExt.Probability.FiniteStatisticalDistance.sharedMass
+      (fun _ : D ↦ 1 / (Fintype.card D : ℝ)) (mass E w))
+    (MathlibExt.Probability.FiniteStatisticalDistance.sharedMass
+      (fun _ : D ↦ 1 / (Fintype.card D : ℝ)) (fun _ (_ : Y) ↦ 1 / (Fintype.card Y : ℝ)))
 
 /-- **Strong extraction with a source cap.**
 For every nonnegative source on the finite label type summing to one and assigning each
@@ -90,19 +96,19 @@ private noncomputable abbrev bias (E : X → D → Y) (w : X → ℝ) (d : D) (y
   mass E w d y - 1 / (Fintype.card Y : ℝ)
 
 /-- **Strong distance as a mean of conditional distances.**
-For finite nonempty coordinates and alphabet size $M>0$, the joint statistical distance
-of a normalized source equals the coordinate average of the half-$\ell_1$ distances between
-the conditional symbol distributions and uniform. Thus cancellation across coordinates
-cannot hide a distinguishing test that observes the coordinate.
+For any label weights $w$ (no sign or normalization assumption), the seed-retaining distance
+equals the average over seeds $d$ of half the $\ell_1$ distance between the conditional masses
+$y\mapsto$ `mass E w d y` and the constant $1/M$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proof of Proposition 6.25(2), p. 187;
 The proof averages conditional distances over seeds; the identity is proved here as a finite
 sum. -/
 theorem distance_eq (E : X → D → Y) (w : X → ℝ) : distance E w =
     (∑ d, (∑ y, |mass E w d y - 1 / (Fintype.card Y : ℝ)|) / 2) / (Fintype.card D : ℝ) := by
-  rw [distance, Fintype.sum_prod_type]
-  simp only [← sub_div, abs_div, abs_of_nonneg (Nat.cast_nonneg (Fintype.card D) : (0 : ℝ) ≤ _),
-    ← sum_div]; ring
+  rw [distance, MathlibExt.Probability.FiniteStatisticalDistance.tvDist_sharedMass
+    (fun _ ↦ by positivity), ← mul_sum, sum_div]
+  simp only [MathlibExt.Probability.MarkovMixing.tvDist_eq_sum_abs_sub_div_two]
+  rw [one_div_mul_eq_div, sum_div]
 
 private lemma graph [Nonempty D] (E : X → D → Y) (w : X → ℝ) (r : D → Y) :
     ∑ x, w x * agreement E r x - 1 / (Fintype.card Y : ℝ) =
@@ -115,10 +121,12 @@ private lemma graph [Nonempty D] (E : X → D → Y) (w : X → ℝ) (r : D → 
   congr 2; apply sum_congr rfl; intro x _; ring
 
 /-- **Graph masses of a received word.**
-For finite label, seed and symbol types, with the seed type $D$ nonempty, the graph of $r:D\to Y$
-selects the atom $(d,r(d))$ at each seed. Its probability for the extracted joint law is the
-weighted agreement with $r$; for uniform independent output symbols its probability is $1/M$. The
-first identity is linear in the source masses and continues to hold without normalization.
+For finite label, seed and symbol types, with the seed type $D$ nonempty, and any label weights
+$w$, the graph of $r:D\to Y$ is the set of pairs $(d,r(d))$. Its total joint weight, the sum
+over seeds of `mass E w d (r d)`$/|D|$, equals the weighted agreement
+$\sum_x w(x)\,$`agreement E r x`; its mass under the uniform law on $D\times Y$ is $1/M$. Only
+when $w$ is nonnegative and sums to one is the first quantity the probability of the graph
+under the extracted joint law; for other weights it is just a weighted sum.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proof of Proposition 6.25, pp. 187–188;
 The word graph tests agreement; here its two masses are computed explicitly, with linearity in
@@ -178,14 +186,16 @@ theorem coordinate_bound [Nonempty Y] (p : Y → ℝ) (hp : ∑ y, p y = 1) (z :
   simpa [card_erase_of_mem (mem_univ l), Nat.cast_sub Fintype.card_pos] using hh
 
 /-- **Graph advantage and strong extraction error.**
-For nonempty finite coordinates and outputs and a normalized source $w$, the excess of any
-received-word agreement above $1/M$ is bounded by the strong distance. Some received word
-$r$ simultaneously maximizes all coordinate masses and controls that distance from above
-by $(M-1)$ times its agreement excess. Both bounds refer to weighted agreements of labels.
+For nonempty finite seed and symbol types and label weights $w$ summing to one (no sign
+assumption), every received word $r$ has weighted agreement $\sum_x w(x)\,$`agreement E r x`
+at most $1/M$ plus `distance E w`, and some received word $r$ has `distance E w` at most
+$(M-1)$ times its weighted agreement minus $1/M$. When $w$ is also nonnegative, these weighted
+agreements are the probabilities of the graphs under the extracted joint law.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proof of Proposition 6.25(2), pp. 187–188;
 The proof chooses a most frequent symbol per seed; here all graph advantages are lower bounds
 and a maximizing graph gives the M−1 comparison. -/
+-- The proof takes `r d` to be a symbol of greatest mass at each seed `d`.
 theorem graph_bounds [Nonempty D] [Nonempty Y] (E : X → D → Y) (w : X → ℝ) (hw : ∑ x, w x = 1) :
     (∀ r, ∑ x, w x * agreement E r x - 1 / (Fintype.card Y : ℝ) ≤ distance E w) ∧
     ∃ r, distance E w ≤ ((Fintype.card Y : ℝ) - 1) *
@@ -260,11 +270,10 @@ private lemma agree_le_one [Nonempty D] (E : X → D → Y) (r : D → Y) (x : X
   apply (div_le_one (Nat.cast_pos.mpr Fintype.card_pos)).mpr; exact_mod_cast card_le_univ _
 
 /-- **Strong error from a uniform list bound.**
-Suppose each word has at most $K$ labels above agreement $t=1/M+e$ over nonempty finite
-coordinate and symbol types. At any source cap $b\ge0$ the joint distance is at most
-$(M-1)(e+\max(0,1-t)bK)$. Labels outside a selected list contribute at most $t$ each;
-inside, their extra contribution above $t$ is at most $\max(0,1-t)$. The same $K$ must
-bound the list for every received word.
+Over nonempty finite seed and symbol types, suppose every received word has at most $K$ labels
+with agreement strictly above $t=1/M+e$. Then for any cap $b\ge0$, every source that is
+nonnegative, sums to one (a probability law) and gives each label mass at most $b$ has
+distance at most $(M-1)(e+\max(0,1-t)bK)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proposition 6.25(2), pp. 187–188;
 The source states Mε at cap ε/K; here arbitrary cap b gives (M−1)(ε+max(0,1−1/M−ε)bK). -/
@@ -298,9 +307,12 @@ theorem strong_of_lists [Nonempty D] [Nonempty Y] (E : X → D → Y) {K : ℕ} 
   change _ ≤ e + a * b * K; dsimp [t] at hh; nlinarith only [hh, hh']
 
 /-- **Converse at the shifted entropy cap.**
-For $K>0$, $e\ge0$ and nonempty finite coordinate and symbol alphabets, suppose every
-received word has at most $K$ labels above agreement $1/M+e$. The same table is a strong
-extractor at cap $e/K$ with error at most $2(M-1)e$. This applies also to binary symbols.
+For $K>0$, $e\ge0$ and nonempty finite seed and symbol types, suppose every received word has
+at most $K$ labels with agreement strictly above $1/M+e$. Then every source that is
+nonnegative, sums to one (a probability law) and gives each label mass at most $e/K$ has
+distance at most $2(M-1)e$. For $e>0$ the cap $e/K$ is the atom cap of min-entropy
+$\log_2 K+\log_2(1/e)$; for $e=0$ the cap is $0$, no source summing to one meets it, and the
+statement is vacuous.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proposition 6.25(2), pp. 187–188;
 The source states error Mε after adding log₂(1/ε) entropy bits; at the same cap ε/K the weaker
@@ -318,9 +330,9 @@ theorem shifted_cap [Nonempty D] [Nonempty Y] (E : X → D → Y) {K : ℕ} (hK 
   nlinarith only [mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ha he) hm]
 
 /-- **Exact binary graph advantage.**
-For a nonempty finite seed domain, binary outputs, and a normalized label mass table $w$,
-some received word has agreement excess exactly the joint total variation distance. No
-alphabet-size loss is needed when converting that word's excess to strong distance.
+For a nonempty finite seed type, binary outputs, and label weights $w$ summing to one (no sign
+assumption), some received word $r$ has weighted agreement minus $1/2$ exactly equal to
+`distance E w`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proof of Proposition 6.25(2), pp. 187–188;
 The proof uses the graph of coordinatewise maximizers; here its advantage is shown to equal
@@ -334,9 +346,11 @@ theorem binary_exact [Nonempty D] (E : X → D → Bool) (w : X → ℝ) (hw : �
 
 /-- **Binary converse with the bounded-agreement refinement.**
 For finite label and seed types, the seed type nonempty, $0\le e\le1/2$ and $K>0$, suppose no
-binary received word has more than $K$ labels of agreement strictly above $1/2+e$. At atom cap
-$e/K$ the strong error is at most $(3/2-e)e$, and hence at most $2e$. The graph-to-distance
-factor is exactly one here; the extra term accounts for the source mass on the list.
+binary received word has more than $K$ labels of agreement strictly above $1/2+e$. Then every
+source that is nonnegative, sums to one (a probability law) and gives each label mass at most
+$e/K$ has distance at most $(3/2-e)e$. For $e>0$ the cap $e/K$ is the atom cap of min-entropy
+$\log_2 K+\log_2(1/e)$; for $e=0$ no source summing to one meets the cap $0$ and the statement
+is vacuous.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.2.3, Proposition 6.25(2), pp. 187–188;
 The stated error specializes to 2ε for binary symbols; here bounded agreement improves it to
