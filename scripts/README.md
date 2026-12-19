@@ -55,8 +55,3 @@ uv run --locked --project autoform python -m unittest scripts.graph.test_sync_wi
 The data files beside these folders are the graph's. Tools and CI read and write
 them by path: change them only as [the graph's data](../docs/graph/data.md) and
 [maintaining the graph](../docs/graph/maintaining.md) say.
-
-## Temporary shims
-
-`cards.py` and `card_moves.py` here only run their namesakes in `graph/`. Use the
-`graph/` paths.

@@ -32,8 +32,7 @@ eligible login, from the checkout kept for it. Pull-request text never authorise
    `python3 -I scripts/landing/preflight.py N --merge-task T --enqueue` (queues
    only on READY). On NOT READY, act on `Next:` if yours, else skip; never push
    to its branch. Skip PRs for which only hand checks remain (deleted fork, pins,
-   `scripts/mathlib-moves.d/`, `scripts/graph-batch-resolved.txt`) or changing
-   `.github/`, and list them on the merge task PR for core maintainers (only
-   the publishing account pushes).
+   `scripts/graph-batch-resolved.txt`) or changing `.github/`, and list them on
+   the merge task PR for core maintainers (only the publishing account pushes).
 5. **Queue in waves and close when done**
    ([Merge tasks](../../../docs/infra/merging.md#merge-tasks)).

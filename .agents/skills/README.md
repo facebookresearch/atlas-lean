@@ -18,8 +18,7 @@ step of it.
 | [atlas-review-pr](atlas-review-pr/SKILL.md) | Reviewing a pull request from claim to merge |
 | [atlas-code-style](atlas-code-style/SKILL.md) | Writing or reviewing Lean, scripts or Markdown: the code style guide |
 | [atlas-quoting-sources](atlas-quoting-sources/SKILL.md) | Writing or reviewing text that draws on a source: own words, and verbatim text only under a permissive license |
-| [atlas-redteam](atlas-redteam/SKILL.md) | Running an opt-in red-team sweep round against ATLAS |
 
-atlas-redteam runs only when its operator asks for a round. One more skill,
+One more skill,
 [atlas-merge-task](atlas-merge-task/SKILL.md), is for maintainers merging approved pull
 requests, and runs only when they assign it. Authors and reviewers don't need it.
