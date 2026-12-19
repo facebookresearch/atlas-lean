@@ -13,3 +13,7 @@ fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-fo
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
 
 - [Cotangent complexes and deformation obstructions](cotangent-and-deformation-methods.md)
+
+## Standard étale presentations
+
+- [Standard étale presentations](etale-presentation-data/README.md)
