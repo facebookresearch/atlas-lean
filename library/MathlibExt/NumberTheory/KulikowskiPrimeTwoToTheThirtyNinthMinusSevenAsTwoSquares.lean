@@ -63,9 +63,9 @@ With subtraction truncated at zero, $2^n-7$ is not prime for any natural number 
 The number $p=2^{39}-7=549755813881$ is prime. For nonnegative integers $a\le b$, $a^2+b^2=p$
 if and only if $(a,b)=(64045,738684)$, and these two coordinates are coprime.
 
-Source: K. Conrad, [*Patterns in primes*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/prime-patterns-1.pdf),
-§4, p. 9. Conrad reports Kulikowski’s primality verification by primitive representations;
-the coordinates, lower-exponent screen and independent base-eleven certificate are derived here. -/
+Source: [K. Conrad, *Patterns in Primes* (§4, p. 9)][conradPatternsInPrimes]. Conrad reports
+Kulikowski’s primality verification by primitive representations; the coordinates,
+lower-exponent screen and independent base-eleven certificate are derived here. -/
 public theorem kulikowski_prime_two_to_the_thirty_ninth_minus_seven_as_two_squares :
     let p : ℕ := 2^39-7
     p=549755813881 ∧ p.Prime ∧ (∀ n : ℕ, n<39 → ¬Nat.Prime (2^n-7)) ∧
