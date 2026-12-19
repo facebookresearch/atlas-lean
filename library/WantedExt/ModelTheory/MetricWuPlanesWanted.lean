@@ -17,8 +17,8 @@ public import MathlibExt.ModelTheory.MetricWuPlanes
 The facts stated with the definitions of `MathlibExt.ModelTheory.MetricWuPlanes` that are not
 proved there:
 
-* in a metric Wu plane, the symmetric point of a point with respect to a point and the midpoint of
-  two points do not depend on the choices made in their constructions;
+* in a metric Wu plane, the midpoint of two points does not depend on the choices made in its
+  construction;
 * in a metric Wu plane, for a line $\ell$ that is not isotropic, the points symmetric with respect
   to $\ell$ to the points of a line lie on a unique line;
 * the real plane $\Pi_\mathbb{R}$ is an ordered origami plane.
@@ -27,20 +27,6 @@ proved there:
 @[expose] public section
 
 namespace WuPlane
-
-/-- **The symmetric point does not depend on the choices.** In a metric Wu plane, if $C$ and $C'$
-are both symmetric points of $A$ with respect to $B$ (possibly through different choices of the
-point $E$ and of the auxiliary lines), then $C = C'$.
-
-Source: L. Beklemishev, A. Dmitrieva and J. A. Makowsky, "Axiomatizing origami planes", in *Dick de
-Jongh on Intuitionistic and Provability Logics* (eds. N. Bezhanishvili, R. Iemhoff and F. Yang),
-Outstanding Contributions to Logic, Springer, 2024, pp. 353–377, doi:10.1007/978-3-031-47921-2_12;
-read as arXiv:2012.03250v2, <https://arxiv.org/abs/2012.03250v2>: Section 2, p. 8 (the construction
-of the symmetric point, whose independence of the choices the source attributes to Desargues'
-axioms). The source does not prove it. -/
-public theorem_wanted WuStructure.IsMetricWuPlane.isSymmetricPoint_unique {Pt Ln : Type*}
-    {S : WuStructure Pt Ln} (hS : S.IsMetricWuPlane) {A B C C' : Pt}
-    (hC : S.IsSymmetricPoint A B C) (hC' : S.IsSymmetricPoint A B C') : C = C'
 
 /-- **The midpoint does not depend on the choices.** In a metric Wu plane, if $M_1$ and $M_2$ are
 both midpoints of $A$ and $B$ (possibly through different choices of the line $\ell'$, the point
