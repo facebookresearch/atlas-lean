@@ -96,7 +96,6 @@ private theorem laplace {R : Type*} [CommSemiring R] (n : ℕ) (x : Cell[n + 2] 
 /-- **Polynomial computed by a scalar arithmetic circuit on matrix entries.**
 Given a division-free circuit with ground-ring constants and one output, replace each matrix
 input position by its own variable and evaluate every gate in the multivariate polynomial ring.
-The resulting polynomial specializes to the numerical circuit output at every matrix.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Lemma 16.25, p. 295,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the symbolic circuit semantics
@@ -121,11 +120,10 @@ noncomputable def residual {F : Type*} [CommRing F] {n : ℕ} (small : Circ F n)
       (fun a ↦ MvPolynomial.X (skip j a))
 
 /-- **A family passes the first-row identity checks exactly when it computes permanent.**
-Over an infinite field, consider a proposed scalar arithmetic circuit for each positive order up
-to $m+1$. Check the order-one circuit against its only input entry, and each successive order
-against the first-row residual. All these polynomials are identically zero if and only if all
-circuits in range compute the permanent at every matrix. Without the base check, an identically
-zero family would satisfy every recurrence check.
+Over an infinite field, consider a proposed division-free scalar arithmetic circuit (gates
+$+$, $-$, $\times$ only) for each positive order up to $m+1$. The order-one circuit's polynomial
+equals $X_{00}$ and each first-row residual of adjacent orders up to $m+1$ is the zero
+polynomial if and only if all circuits in range compute the permanent at every matrix.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Lemma 16.25, p. 295,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The book inductively verifies its
@@ -213,32 +211,29 @@ private theorem accum_spec {F : Type*} [Ring F] {t : ℕ} (f : Fin t → F × F 
   | nil => simp [accum]
   | cons j js ih => simp [accum, ih, hs, Nat.succ_mul, Nat.add_comm]
 
-/-- **Evaluating one first-row identity with a scalar-operation counter.**
-Given proposed order-$n$ and order-$(n+1)$ circuits, evaluate the larger one on the input
-matrix. Evaluate one copy of the smaller circuit per deleted column, multiplying each result
-by its first-row coefficient and adding it into an accumulator. Subtract the result from the
-larger output. Gate values in each copy are stored once. Input wiring and indexing are not
-scalar operations; no running-time bound for an identity-testing algorithm is assumed.
+/-- **Instrumented evaluator for one first-row identity.**
+Given proposed order-$n$ and order-$(n+1)$ circuits and a matrix, return a pair. The first
+component is the larger circuit's output at the matrix minus the sum, over first-row columns
+$j$, of the entry in row zero and column $j$ times the smaller circuit's output at the minor
+deleting row zero and column $j$. The second is a tally kept by the evaluator itself: one per
+gate evaluated, two per copy of the smaller circuit, and one at the end.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Lemma 16.25, p. 295,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. This implements the test circuit in
-that proof on a supplied matrix and counts its scalar arithmetic operations. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source's identity is checked on
+circuits; this evaluates its two sides at one supplied matrix. -/
 def trial {F : Type*} [CommRing F] {n : ℕ} (small : Circ F n)
     (big : ArithmeticCircuit F (Cell[n + 1]) Unit) (x : Cell[n + 1] → F) : F × ℕ :=
   let (v,b) := scalar big x
   let (a,k) := accum (fun j ↦ (x (0,j), scalar small (x ∘ skip j))) (List.finRange (n + 1))
   (v-a,b+k+1)
 
-/-- **Value and size of the compiled first-row check.**
-For candidate circuits of sizes $s,b$ on orders $n,n+1$, the numerical run is evaluation
-of the formal residual at the supplied matrix. Its cost is exactly $b+(n+1)(s+2)+1$ scalar
-gates: one large circuit, $n+1$ smaller copies with two accumulation operations apiece, and a
-final subtraction. The identity is about a check circuit, not the cost of testing if its
-polynomial vanishes everywhere.
+/-- **Value and tally of the instrumented first-row evaluator.**
+For circuits of sizes $s$ and $b$ on orders $n$ and $n+1$ and any matrix, the evaluator's value
+is the residual polynomial evaluated at that matrix, and its tally is $b+(n+1)(s+2)+1$.
 
 Source: Arora and Barak, 8 January 2007 draft, proof of Lemma 16.25, p. 295,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The source requires the check circuit
-to have polynomial size. The exact count and specialization identity are proved here. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The source evaluates its first-row
+identity on circuits; no circuit computing the residual is built here. -/
 theorem trial_spec {F : Type*} [CommRing F] {n : ℕ} (small : Circ F n)
     (big : ArithmeticCircuit F (Cell[n + 1]) Unit) (x : Cell[n + 1] → F) :
     trial small big x = (MvPolynomial.eval x (residual small big),
