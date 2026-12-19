@@ -31,4 +31,4 @@ Attach strict monotonicity and positivity of the real exponential, and the coord
 
 ## Related topics
 
-- [Hopf's boundary-point lemma](../../partial-differential-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/hopf-boundary-point-lemma.md)
+- [Hopf's boundary-point lemma](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/hopf-boundary-point-lemma.md)

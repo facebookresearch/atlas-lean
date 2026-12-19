@@ -17,7 +17,7 @@ For distinct base points in the effective domain, see the [three-point identity 
 ## Proof depends on
 
 - [Generalized subdifferential Bregman distance](generalized-bregman-distance.md)
-- [Subdifferential of a convex function](../../convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 
