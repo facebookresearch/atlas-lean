@@ -33,6 +33,9 @@ In the reminder example, the two arm risks with full overlap are $0.55$ and $0.4
 - [Supported risk sum and missing arm mass](supported-risk-sum-and-missing-arm-mass.md)
 - [Observed outcome from potential outcomes](../../nonparametric-survival/potential-outcomes-and-causal-identification/observed.md)
 - [Conditional independence given a discrete variable](../../nonparametric-survival/potential-outcomes-and-causal-identification/cond-indep-discrete.md)
+
+## Informally uses
+
 - [Decomposition of an integral over the fibers of a finite covariate](integral-eq-sum-preimage.md)
 
 ## Sources
