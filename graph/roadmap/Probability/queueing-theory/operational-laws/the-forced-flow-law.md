@@ -5,6 +5,9 @@ For a system with resources $k = 1, \dots, K$ observed over an interval with $C 
 ## Depends on
 
 - [Operational quantities of an observation interval](operational-quantities-of-an-observation-interval.md)
+- [System throughput of an observation interval](system-throughput.md)
+- [Resource throughput of an observation interval](resource-throughput.md)
+- [Visit count of a resource](visit-count.md)
 
 ## Sources
 
