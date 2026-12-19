@@ -30,7 +30,16 @@ partially known nonces.
 ## References
 
 * [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0
-  (§22.3, pp. 489–490)][galbraith2012mathematics]
+  (§22.3, pp. 489–490)][galbraith2018mathematics]
+* [N. A. Howgrave-Graham and N. P. Smart, *Lattice Attacks on Digital Signature Schemes*,
+  Designs, Codes and Cryptography 23(3) (2001), pp. 283–290][howgravegraham2001lattice]
+  (not read; unverified)
+* [P. Q. Nguyen and I. E. Shparlinski, *The Insecurity of the Digital Signature Algorithm with
+  Partially Known Nonces*, Journal of Cryptology 15(3) (2002), pp. 151–176][nguyen2002insecurity]
+  (not read; unverified)
+* [P. Q. Nguyen and I. E. Shparlinski, *The Insecurity of the Elliptic Curve Digital Signature
+  Algorithm with Partially Known Nonces*, Designs, Codes and Cryptography 30(2) (2003),
+  pp. 201–217][nguyen2003insecurity] (not read; unverified)
 -/
 
 @[expose] public section
@@ -44,11 +53,18 @@ let $k_0 = k \bmod 2^l$ and let $z = (k - k_0)/2^l$, an integer division. Then $
 $k - k_0$, $0 \le z < r/2^l$, and $z \equiv t a - u \pmod r$ with
 $t = 2^{-l} s_1 s_2^{-1}$ and $u = 2^{-l}(k_0 - s_2^{-1} h)$, the inverses taken modulo $r$.
 
-Source: [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0
-(§22.3, p. 490)][galbraith2012mathematics], for the decomposition $k = k_0 + 2^l z$ with
-$0 \le z < r/2^l$ and a relation $z \equiv t a - u \pmod r$ with known $t$ and $u$, in the
-setting of `known_nonce_low_bits_linear_relation`; this general form, the explicit $t$ and $u$
-and the proof are derived here. -/
+Source: [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0 (§22.3, p.
+490)][galbraith2018mathematics], for the decomposition $k = k_0 + 2^l z$ with $0 \le z < r/2^l$ and
+a relation $z \equiv t a - u \pmod r$ with known $t$ and $u$, in the setting of
+`known_nonce_low_bits_linear_relation`; this general form, the explicit $t$ and $u$ and the proof
+are derived here. Version 2.0 presents this setup (§22.3, p. 489) within an attack due to [N. A.
+Howgrave-Graham and N. P. Smart, *Lattice Attacks on Digital Signature Schemes*, Designs, Codes and
+Cryptography 23(3) (2001), pp. 283–290][howgravegraham2001lattice] (not read; unverified), whose
+analysis was improved by [P. Q. Nguyen and I. E. Shparlinski, *The Insecurity of the Digital
+Signature Algorithm with Partially Known Nonces*, Journal of Cryptology 15(3) (2002), pp.
+151–176][nguyen2002insecurity] (not read; unverified) and [P. Q. Nguyen and I. E. Shparlinski, *The
+Insecurity of the Elliptic Curve Digital Signature Algorithm with Partially Known Nonces*, Designs,
+Codes and Cryptography 30(2) (2003), pp. 201–217][nguyen2003insecurity] (not read; unverified). -/
 theorem linear_relation_of_nonce_low_bits {r : ℕ} (hr : r.Prime) (hodd : Odd r) (a : ZMod r)
     (s₁ s₂ h : ℤ) (hs₂ : (s₂ : ZMod r) ≠ 0) (k : ℕ) (hkr : k < r)
     (hsig : (k : ZMod r) * s₂ = h + a * s₁) (l k₀ : ℕ) (hk₀ : k₀ = k % 2 ^ l) (z : ℤ)
@@ -107,20 +123,24 @@ where $t$ and $u$ are computed modulo $r$ from $s_1$, $s_2$, $h$, $k_0$ and $l$.
 $s_1$ and $s_2$ are the components $r$ and $s$ of the signature and $a$ is the key $d$;
 `signAttempt_nonce_low_bits_linear_relation` states that instance.
 
-Source: [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0 (§22.3,
-p. 490, the decomposition before equation (22.7) and the relation after
-it)][galbraith2012mathematics], for the decomposition $k = k_0 + 2^l z$ with $0 \le z < r/2^l$
-and a relation $z \equiv t a - u \pmod r$ with known integers $t$ and $u$, obtained from the DSA
-signing equation $k s_2 \equiv H(m) + a s_1 \pmod r$; the setting, a prime $r$, a nonce
-$1 \le k < r$ and nonzero $s_1$ and $s_2$, is that of its description of DSA (§22.2.2, p. 486).
-The explicit $t$ and $u$ and the proof are derived here, and the hypothesis that $r$ is odd,
-under which $2$ is invertible modulo $r$, is this statement's. The proof uses neither
-$s_1 \not\equiv 0$, nor $1 \le k$, nor $l \ge 1$: they are kept because the source's DSA setting
-has $1 \le k$ and $s_1 \ne 0$ and the source takes $l$ known bits, and
-`linear_relation_of_nonce_low_bits` gives the same conclusion without them. The locators are
-those of version 2.0, which notes that some of its numbers may differ in the Cambridge
-University Press edition of 2012; the same locators in that edition are unchecked (not read;
-unverified). -/
+Source: [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0 (§22.3, p. 490, the
+decomposition before equation (22.7) and the relation after it)][galbraith2018mathematics], for the
+decomposition $k = k_0 + 2^l z$ with $0 \le z < r/2^l$ and a relation $z \equiv t a - u \pmod r$
+with known integers $t$ and $u$, obtained from the DSA signing equation $k s_2 \equiv H(m) + a s_1
+\pmod r$; the setting, a prime $r$, a nonce $1 \le k < r$ and nonzero $s_1$ and $s_2$, is that of
+its description of DSA (§22.2.2, p. 486). The explicit $t$ and $u$ and the proof are derived here,
+and the hypothesis that $r$ is odd, under which $2$ is invertible modulo $r$, is this statement's.
+The proof uses neither $s_1 \not\equiv 0$, nor $1 \le k$, nor $l \ge 1$: they are kept because the
+source's DSA setting has $1 \le k$ and $s_1 \ne 0$ and the source takes $l$ known bits, and
+`linear_relation_of_nonce_low_bits` gives the same conclusion without them. Version 2.0 presents
+this setup (§22.3, p. 489) within an attack due to [N. A. Howgrave-Graham and N. P. Smart, *Lattice
+Attacks on Digital Signature Schemes*, Designs, Codes and Cryptography 23(3) (2001), pp.
+283–290][howgravegraham2001lattice] (not read; unverified), whose analysis was improved by [P. Q.
+Nguyen and I. E. Shparlinski, *The Insecurity of the Digital Signature Algorithm with Partially
+Known Nonces*, Journal of Cryptology 15(3) (2002), pp. 151–176][nguyen2002insecurity] (not read;
+unverified) and [P. Q. Nguyen and I. E. Shparlinski, *The Insecurity of the Elliptic Curve Digital
+Signature Algorithm with Partially Known Nonces*, Designs, Codes and Cryptography 30(2) (2003), pp.
+201–217][nguyen2003insecurity] (not read; unverified). -/
 theorem known_nonce_low_bits_linear_relation {r : ℕ} (hr : r.Prime) (hodd : Odd r)
     (a : ZMod r) (s₁ s₂ h : ℤ) (_hs₁ : (s₁ : ZMod r) ≠ 0) (hs₂ : (s₂ : ZMod r) ≠ 0) (k : ℕ)
     (_hk : 1 ≤ k) (hkr : k < r) (hsig : (k : ZMod r) * s₂ = h + a * s₁) (l : ℕ) (_hl : 1 ≤ l)
@@ -134,19 +154,30 @@ theorem known_nonce_low_bits_linear_relation {r : ℕ} (hr : r.Prime) (hodd : Od
 with decidable equality, $E$ a Weierstrass curve over $K$, $G$ a point of $E$, $n$ an odd
 prime, $\gamma : K \to \mathbb{N}$ a map from field elements to integers, $e$ a map from
 messages to integers, $d$ a private key and $k$ a nonce, both integers in $[1, n - 1]$, and $m$ a
-message. If the signing attempt `signAttempt` on $m$ with the key $d$ and the nonce $k$ returns
-the signature $(r, s)$, then for every natural number $l$, with $k_0 = k \bmod 2^l$ and
+message. Suppose that the signing attempt `signAttempt` on $m$ with the key $d$ and the nonce $k$
+returns the signature $(r, s)$: that is, $R = [k]G$ is not the point at infinity,
+$r = \gamma(x_R) \bmod n$ where $x_R$ is the $x$-coordinate of $R$,
+$s = k^{-1}(e(m) + r d) \bmod n$, and $r \ne 0$ and $s \ne 0$. Then for every natural number
+$l$, with $k_0 = k \bmod 2^l$ and
 $z = (k - k_0)/2^l$, an integer division, $2^l$ divides $k - k_0$, $0 \le z < n/2^l$, and
 $$z \equiv t d - u \pmod n, \qquad t = 2^{-l} r s^{-1}, \quad
 u = 2^{-l}\bigl(k_0 - s^{-1} e(m)\bigr),$$
 the inverses taken modulo $n$.
 
-Source: [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0
-(§22.2.2, p. 486, and §22.3, p. 490)][galbraith2012mathematics], for the DSA signing equation
-and, for DSA, the decomposition $k = k_0 + 2^l z$ with $0 \le z < n/2^l$ and a relation
-$z \equiv t d - u \pmod n$ with known $t$ and $u$; this ECDSA instance, the explicit $t$ and $u$
-and the proof are derived here, from `linear_relation_of_nonce_low_bits` and the signing
-equation $k s \equiv e(m) + r d \pmod n$ of `signAttempt`. -/
+Source: [S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0 (§22.2.2, p. 486,
+and §22.3, p. 490)][galbraith2018mathematics], for the DSA signing equation and, for DSA, the
+decomposition $k = k_0 + 2^l z$ with $0 \le z < n/2^l$ and a relation $z \equiv t d - u \pmod n$
+with known $t$ and $u$; this ECDSA instance, the explicit $t$ and $u$ and the proof are derived
+here, from `linear_relation_of_nonce_low_bits` and the signing equation $k s \equiv e(m) + r d \pmod
+n$ of `signAttempt`. Version 2.0 presents the setup for DSA (§22.3, p. 489) within an attack due to
+[N. A. Howgrave-Graham and N. P. Smart, *Lattice Attacks on Digital Signature Schemes*, Designs,
+Codes and Cryptography 23(3) (2001), pp. 283–290][howgravegraham2001lattice] (not read; unverified),
+whose analysis was improved by [P. Q. Nguyen and I. E. Shparlinski, *The Insecurity of the Digital
+Signature Algorithm with Partially Known Nonces*, Journal of Cryptology 15(3) (2002), pp.
+151–176][nguyen2002insecurity] (not read; unverified); for ECDSA, the analysis is that of [P. Q.
+Nguyen and I. E. Shparlinski, *The Insecurity of the Elliptic Curve Digital Signature Algorithm with
+Partially Known Nonces*, Designs, Codes and Cryptography 30(2) (2003), pp.
+201–217][nguyen2003insecurity] (not read; unverified). -/
 theorem signAttempt_nonce_low_bits_linear_relation {K M : Type*} [Field K] [DecidableEq K]
     (E : WeierstrassCurve K) (G : E.toAffine.Point) {n : ℕ} (hn : n.Prime) (hodd : Odd n)
     (convert : K → ℕ) (e : M → ℕ) (d : Scalar n) (message : M) (k : Scalar n) (r s : ℕ)
