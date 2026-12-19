@@ -10,14 +10,14 @@ $H_1(\Sigma; \mathbb{F}_2)$, and its distance is the least number of edges of a 
 or of the dual graph. The [toric code](toric-code.md) is the case $g = 1$ with the square lattice. Kitaev phrases the
 count as a $4^g$-fold degenerate ground space of the corresponding Hamiltonian.
 
+## Proof depends on
+
+- [Pauli weight in binary XZ coordinates](../pauli-xz-operators/pauli-weight-in-binary-xz-coordinates.md)
+
 ## Expansion
 
-A good expansion adds pages for the $\mathbb{F}_2$ chain complex of a cellulated surface (faces, edges, vertices with
-boundary maps $\partial_2, \partial_1$ and $\partial_1 \partial_2 = 0$), for $\dim H_1(\Sigma; \mathbb{F}_2) = 2g$, and for the
-identification of $N(S) / (\langle iI \rangle S)$, the normalizer modulo the stabilizer and phases, with $H_1 \oplus H^1$
-(the phases must be divided out: $N(S)/S$ still contains $iI$, of order $4$, while $H_1 \oplus H^1$ over $\mathbb{F}_2$ has
-exponent $2$), generalising the
-[toric-code characterisation](logical-operators-of-the-toric-code.md).
+
+The [Pauli-weight formula](../pauli-xz-operators/pauli-weight-in-binary-xz-coordinates.md) supplies the weight comparison for the distance proof: neither the $X$ nor the $Z$ part of a Pauli operator has greater weight than the whole operator. The remaining steps are to construct the cellular chain complex over $\mathbb{F}_2$ with incidence multiplicities and show $\partial_1\partial_2=0$, compute $\dim H_1(\Sigma;\mathbb{F}_2)=2g$, and identify the Pauli normalizer modulo stabilizers and scalar phases with $H_1\oplus H^1$. The distance proof also needs the identification of nonzero logical classes with homologically nontrivial cycles in the cellulation and its dual.
 
 ## Depends on
 
