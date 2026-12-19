@@ -23,3 +23,4 @@
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [Joint genotype distribution in the dihybrid F2](joint-genotype-distribution-in-the-dihybrid-f2.md)
