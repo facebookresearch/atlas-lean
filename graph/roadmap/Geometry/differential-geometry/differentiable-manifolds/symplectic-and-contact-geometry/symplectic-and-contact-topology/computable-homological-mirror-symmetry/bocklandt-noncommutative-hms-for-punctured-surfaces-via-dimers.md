@@ -20,19 +20,25 @@ inducing a triangulated equivalence $D^\pi(\operatorname{mf}(Q, \mathcal P)) \si
 
 - [Wrapped Fukaya categories of punctured surfaces via gentle algebras](wrapped-fukaya-category-of-punctured-surfaces-via-gentle-algebras.md)
 - [Orlov's equivalence for singularity categories and matrix factorizations](orlov-derived-category-of-singularities-and-matrix-factorizations.md)
+- [Zigzag consistency of a dimer model](zigzag-consistency-of-a-dimer-model.md)
 
 ## Proof depends on
 
 - [Wrapped Fukaya categories of punctured surfaces via gentle algebras](wrapped-fukaya-category-of-punctured-surfaces-via-gentle-algebras.md)
 - [Orlov's equivalence for singularity categories and matrix factorizations](orlov-derived-category-of-singularities-and-matrix-factorizations.md)
+- [Zigzag consistency implies Jacobi cancellation](zigzag-consistency-implies-jacobi-cancellation.md)
+- [Face-product criterion for a graded gentle category](graded-gentle-face-product-criterion.md)
 
 ## Expansion
+
 
 An expansion of Bocklandt's dimer HMS equivalence breaks into:
 
 - **Dimer duality involution $Q \mapsto \check Q$:** proving that $\check Q$ is an involution identifying vertices of $\check Q$ with zigzag cycles of $Q$ and reversing negative face cycles (Bocklandt 2016, §7);
 - **Zigzag matrix factorizations and cohomology algebra (Bocklandt §6):** constructing the matrix factorizations of $\ell$ over $\operatorname{Jac}(Q)$ indexed by zigzag cycles, proving cancellation/consistency relations, and computing their cohomology algebra via Bardzell's projective resolution (which is $3$-Calabi–Yau on the $2$-torus);
 - **Matching $A_\infty$-structures via Kadeishvili transfer:** verifying that the minimal $A_\infty$-products on $\mathrm{H}\operatorname{mf}(Q, \mathcal P)$ match the immersed-polygon counts of $\mathcal A_X(\operatorname{rect} \check Q)$ with grading induced by the perfect matching $\mathcal P$.
+
+Zigzag consistency and Jacobi cancellation supply the combinatorial and algebraic setup. On a well-behaved rectification, the graded face-product criterion gives an $A_\infty$-isomorphism to the gentle model once the required values on consecutive face arrows and the parity-compatible integer grading have been verified. The remaining steps are to construct the mirror dimer and prove involutivity, construct the zigzag matrix factorizations and identify their morphism cohomology with the gentle category, and verify the criterion for the transferred structure with the perfect-matching grading.
 
 ## Sources
 
