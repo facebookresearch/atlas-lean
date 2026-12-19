@@ -12,7 +12,7 @@ The source states the lemma without an explicit bound on $r$; the exponent $r - 
 number only for $r \ge 2$.
 
 The source proves it first for an ample $\ell_2$: the
-[hard Lefschetz theorem and Hodge–Riemann relations for every ample class](hl-and-hr-for-ample-classes.md)
+[hard Lefschetz theorem and Hodge–Riemann relations for every ample class](matroidal-flips/lefschetz-and-hodge-riemann-for-order-filters.md)
 make the decomposition $A^1(M)_\mathbb{R} = \langle \ell_2 \rangle \oplus P^1_{\ell_2}$ orthogonal
 for the form $(a_1, a_2) \mapsto -\deg(a_1 \ell_2^{r-2} a_2)$, negative definite on
 $\langle \ell_2 \rangle$ and positive definite on $P^1_{\ell_2}$, so that its restriction to the
@@ -30,8 +30,8 @@ nef to deduce that $\ell_2 + t \ell$ is ample for every $t > 0$, and lets $t$ te
 
 ## Proof depends on
 
-- [Hard Lefschetz theorem and Hodge–Riemann relations for every ample class](hl-and-hr-for-ample-classes.md),
-  for $\mathrm{HL}(\ell_2)$ and $\mathrm{HR}(\ell_2)$ in degree one when $\ell_2$ is ample
+- [Hard Lefschetz and Hodge–Riemann for every ample class of an order filter](matroidal-flips/lefschetz-and-hodge-riemann-for-order-filters.md),
+  with the full filter, for $\mathrm{HL}(\ell_2)$ and $\mathrm{HR}(\ell_2)$ in degree one when $\ell_2$ is ample
 - [The ample cone of the Bergman fan of a matroid is nonempty](ample-cone-is-nonempty.md), for an
   ample class $\ell$
 - [Nef and ample classes in the Chow ring of a matroid](nef-and-ample-classes.md), for the ample
