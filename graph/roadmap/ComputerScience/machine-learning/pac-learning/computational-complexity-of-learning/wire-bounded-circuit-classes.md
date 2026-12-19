@@ -6,7 +6,7 @@ The **typical** classes of Oliveira and Santhanam are:
 
 - $\mathsf{AC}^0$, with constant depth and unbounded fan-in AND and OR, and negations; $\mathsf{AC}^0[p]$, allowing also gates testing divisibility of the number of ones by a fixed prime $p$; and $\mathsf{ACC}^0$, allowing a fixed composite modulus instead;
 - $\mathsf{TC}^0$, with constant depth and unweighted majority gates in addition to the unbounded fan-in AND and OR gates and negations;
-- $\mathsf{NC}^1$, with fan-in at most two and depth at most $\log_2 s(n)$, taking $s(n)>0$ in this case;
+- $\mathsf{NC}^1$, with AND and OR gates of fan-in at most two and NOT gates, and depth at most $\log_2 s(n)$, taking $s(n)>0$ in this case;
 - Boolean formulas, which do not share subformulas, and general Boolean circuits, which may share them, both over binary AND and OR and unary NOT.
 
 Depth bounds for constant-depth families and the modulus for modular families are fixed across input lengths. The size parameter here is explicit even for classes usually defined with a polynomial size bound.
@@ -30,5 +30,5 @@ None.
 ## Sources
 
 - I. C. Oliveira and R. Santhanam, [*Conspiracies Between Learning Algorithms, Circuit Lower Bounds, and Pseudorandomness*](https://drops.dagstuhl.de/storage/00lipics/lipics-vol079-ccc2017/LIPIcs.CCC.2017.18/LIPIcs.CCC.2017.18.pdf), CCC 2017, LIPIcs 79, article 18, §1, pp. 18:2–3 (gate types and fixed moduli), §2.1, pp. 18:14–15 (classes, wires and depth), and the proof of Lemma 20, p. 18:18 (encoding).
-- M. Kearns and L. Valiant, [*Cryptographic Limitations on Learning Boolean Formulae and Finite Automata*](https://www.cis.upenn.edu/~mkearns/papers/cryptojacm.pdf), Journal of the ACM 41(1), 1994, §2.3, p. 74 (bounded fan-in basis for $\mathsf{NC}^1$).
+- M. Kearns and L. Valiant, [*Cryptographic Limitations on Learning Boolean Formulae and Finite Automata*](https://www.cis.upenn.edu/~mkearns/papers/cryptojacm.pdf), Journal of the ACM 41(1), 1994, §2.3, p. 74 (the AND, OR and NOT basis of fan-in two for $\mathsf{NC}^1$; Oliveira and Santhanam do not name a basis).
 - S. P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), Foundations and Trends in Theoretical Computer Science 7, December 2012 version, §7.4.3, Definition 7.26, p. 236, and p. 296 (fan-in and modular tests only, not the size measure).

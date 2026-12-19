@@ -1,6 +1,6 @@
 # How well small circuits approximate a uniformly random function
 
-Fix a typical circuit class $C$, a size bound $s:\mathbb N\to\mathbb N$ with $s(n)\ge n$, and $\gamma(n)\in[0,1/2]$. Let $G$ be uniform over all Boolean functions on $n$ bits. For all sufficiently large $n$, the probability that some $h\in C_n[s(n)]$ agrees with $G$ on at least a $1/2+\gamma(n)$ fraction of the $2^n$ inputs is at most
+Fix a typical circuit class $C$, a size bound $s:\mathbb N\to\mathbb N$ with $s(n)\ge n$, and $\gamma(n)\in[0,1/2]$. Let $G$ be a uniformly random Boolean function on $n$ bits: its law is the uniform distribution on the finite set of all $2^{2^n}$ functions $\{0,1\}^n\to\{0,1\}$. For all sufficiently large $n$, the probability that some $h\in C_n[s(n)]$ agrees with $G$ on at least a $1/2+\gamma(n)$ fraction of the $2^n$ inputs is at most
 
 $$
 \exp\!\left(-\gamma(n)^2 2^{n-1}+50s(n)\log_2 s(n)\right).
@@ -10,6 +10,7 @@ $$
 
 - [Circuit classes with a wire bound for learning](wire-bounded-circuit-classes.md)
 - [Learning from uniform random examples](../../../../TheoryOfComputation/circuit-complexity/learning-under-the-uniform-distribution/learning-from-uniform-random-examples.md)
+- [Uniform distribution on a finite type](../../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-fintype.md)
 
 ## Proof depends on
 

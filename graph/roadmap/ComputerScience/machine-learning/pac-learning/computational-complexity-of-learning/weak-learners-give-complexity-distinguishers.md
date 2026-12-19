@@ -2,7 +2,7 @@
 
 Let $C$ be a typical circuit class, let $s:\mathbb N\to\mathbb N$ be a target wire bound, and let $T:\mathbb N\to\mathbb N$ satisfy $T(n)=2^n/n^{\omega(1)}$: for every fixed $a>0$, eventually $T(n)\le 2^n/n^a$.
 
-If $C[s]$ has a weak learner in time $T$ using membership queries under the uniform distribution, then it has a complexity distinguisher running in time $T(n)\,\mathrm{poly}(n)$. For all sufficiently large $n$ the distinguisher outputs $1$ with probability at most $1/3$ for each target in $C_n[s(n)]$ and at least $2/3$ for a uniformly random Boolean function on $n$ bits.
+Assume the cost model in which a circuit with a description of length $L$, as output by the learner, is evaluated on one $n$-bit input in time $L\,\mathrm{poly}(n)$. If $C[s]$ has a weak learner in time $T$ using membership queries under the uniform distribution, then it has a complexity distinguisher running in time $T(n)\,\mathrm{poly}(n)$. For all sufficiently large $n$ the distinguisher outputs $1$ with probability at most $1/3$ for each target in $C_n[s(n)]$ and at least $2/3$ for a uniformly random Boolean function on $n$ bits.
 
 ## Depends on
 
