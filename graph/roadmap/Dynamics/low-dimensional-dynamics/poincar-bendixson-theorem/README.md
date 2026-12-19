@@ -28,3 +28,5 @@
 - [Generalized Poincaré–Bendixson theorem](generalized-poincare-bendixson-theorem.md)
 - [An equilibrium inside a planar periodic orbit](equilibrium-inside-a-periodic-orbit.md)
 - [Limit sets near an isolated planar periodic orbit](limit-sets-near-an-isolated-periodic-orbit.md)
+- [Closedness and invariance of limit sets](closedness-and-invariance-of-limit-sets.md)
+- [Limit sets of compactly confined half-orbits](limit-sets-of-compactly-confined-half-orbits.md)

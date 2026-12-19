@@ -20,10 +20,12 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [A transversal arc through a regular point](transversal-arc-through-a-regular-point.md)
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [A planar limit set meets a transversal arc in at most one point](limit-set-on-a-transversal-arc.md)
+- [Closedness and invariance of limit sets](closedness-and-invariance-of-limit-sets.md)
+- [Limit sets of compactly confined half-orbits](limit-sets-of-compactly-confined-half-orbits.md)
 
 ## Expansion
 
-Attach invariance of limit sets and nonemptiness of the limit set of a half-orbit confined to a compact set (§6.3, Lemmas 6.5–6.6, pp. 193–194). Attach connectedness of the compact limit set via eventual confinement of the half-orbit to compact neighborhoods of its limit set.
+Invariance keeps the full orbit through each point of the limit set inside that set. Compact confinement then gives a nonempty limit set for each of those orbits in the chosen time direction. To establish connectedness of the original limit set, it remains to show that the original half-orbit eventually stays in a compact neighborhood of its limit set within $M$; only then does the compact-confinement lemma give the connectedness needed to identify the whole limit set with the periodic orbit.
 
 ## Sources
 
