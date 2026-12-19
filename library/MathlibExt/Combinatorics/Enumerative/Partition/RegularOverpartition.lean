@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.Coeff
+public import Mathlib.Combinatorics.Enumerative.Partition.GenFun
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
@@ -277,6 +278,23 @@ private theorem even_card_divisors {m : ℕ} (hm : m ≠ 0) (hsq : ¬ IsSquare m
   exact (even_iff_two_dvd.mp hodd.add_one).trans (dvd_prod_of_mem _ hmem)
 
 end regularOverpartition_mod_four_progression
+
+open Finset regularOverpartition_mod_four_progression in
+/-- The partition generating function with weight zero on multiples of `ℓ` and weight two
+on all other part sizes counts `ℓ`-regular overpartitions in each degree `n`. -/
+public theorem coeff_genFun_regularOverpartition (ℓ n : ℕ) :
+    PowerSeries.coeff n (Nat.Partition.genFun (fun i _ => if ℓ ∣ i then (0 : ℤ) else 2)) =
+      regularOverpartitionCount ℓ n := by
+  rw [Nat.Partition.coeff_genFun, count_eq_sum, Nat.cast_sum, sum_filter]
+  refine sum_congr rfl fun p _ => ?_
+  simp only [Finsupp.prod, Multiset.toFinsupp_support]
+  split_ifs with h
+  · rw [prod_congr rfl (g := fun _ => (2 : ℤ))
+      (fun a ha => ite_eq_right (h a (Multiset.mem_toFinset.mp ha)))]
+    simp
+  · push Not at h
+    obtain ⟨a, ha, hd⟩ := h
+    exact prod_eq_zero (Multiset.mem_toFinset.mpr ha) (ite_eq_left hd)
 
 open regularOverpartition_mod_four_progression in
 /--
