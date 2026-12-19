@@ -24,14 +24,17 @@ In particular every real $u\in W^{1,n}(\mathbb R^n)$ belongs to $L^q_{\mathrm{lo
 - [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/cube-coverings/coordinate-cube.md)
 - [Spatial mean](../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Bounded mean oscillation on cubes](bounded-mean-oscillation-on-cubes.md)
 
 ## Proof depends on
 
 - [Critical Sobolev bound on cube mean oscillation](critical-sobolev-bound-on-cube-mean-oscillation.md): the cube oscillation seminorm is controlled by the global gradient norm, so the exponent in the John–Nirenberg bound can be chosen inversely proportional to that gradient norm.
+- [John–Nirenberg exponential bound on cubes](john-nirenberg-exponential-bound-on-cubes.md)
 
 ## Expansion
 
-Attach the John–Nirenberg exponential bound on cubes in arbitrary dimension used in Kinnunen, §3.2, Remark 3.16(3).
+
+The John–Nirenberg exponential bound on cubes supplies the estimate used in Kinnunen, §3.2, Remark 3.16(3), with the choice $\gamma=c_2/(2b)$ when $b>0$. The arbitrary-dimensional John–Nirenberg proof remains to be supplied, and the critical Sobolev bound on cube mean oscillation still needs its proof dependencies expanded.
 
 ## Sources
 
