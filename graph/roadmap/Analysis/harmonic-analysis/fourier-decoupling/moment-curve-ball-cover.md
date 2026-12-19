@@ -17,7 +17,7 @@ Here $C$ bounds the number of balls through any point independently of $\delta$ 
 
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): use Euclidean distance.
 - [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md): the overlap count.
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md): the radii.
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md): the radii.
 
 ## Proof depends on
 

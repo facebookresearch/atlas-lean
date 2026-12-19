@@ -23,7 +23,7 @@ The denominator counts balls, not volume. With $g$ fixed, write $A_p(q,B^r,s)$. 
 - [Multiscale decoupling quantity for separated moment-curve intervals](moment-curve-multiscale-decoupling-quantity.md)
 - [Sum over a finite set](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 - [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-- [Real power of a real number](../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
+- [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on
 
