@@ -31,10 +31,13 @@ The left-hand stratum has polydegree of length one. On the right, $d$ is the fir
 - Theorem 3 gives the inclusion if the [Radical of an ideal](../../../../RingTheory/commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md) for $(g_{d,e},\ldots,g_{d+e-1,e})$ is a [Maximal ideal of a commutative ring](../../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) in $\mathbb Q[x_1,\ldots,x_e]$ and $a_{d,e}\notin\sqrt{(g_{d,e},\ldots,g_{d+e-2,e})}$, with the coefficient polynomials and minor as in §1.1 (v1, pp. 2–3).
 - Lemma 12 carries this criterion from $e-1$ to $e$ by testing $x_e$ in two radicals: that of the full list and that of the shorter list with $a_{d,e}$ adjoined (§3.1, v1, p. 9).
 - Lewis, Perry and Straub report [Gröbner basis](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis.md) computations verifying those tests in the three stated ranges, using Sage with Magma and independent Mathematica checks for some cases (§3.1, v1, p. 9).
+- [The ideal criterion for polydegree stratum inclusion](ideal-criterion-for-stratum-inclusion.md)
+- [Lifting the polydegree ideal condition by one variable](lifting-the-polydegree-ideal-condition.md)
 
 ## Expansion
 
-Define the strata using ordered triangular degrees and express the three inclusions using the closure of the length-two stratum in $G$.
+
+The coefficient polynomials, determinant, and ideal condition are now explicit, as are the criteria for passing from the ideal condition to stratum closure and lifting it by one variable. To complete the proof of the three ranges, explain the degeneration construction behind the specialization criterion and give the induction base cases and the finite Gröbner-basis checks reported in §3.1.
 
 ## Sources
 
