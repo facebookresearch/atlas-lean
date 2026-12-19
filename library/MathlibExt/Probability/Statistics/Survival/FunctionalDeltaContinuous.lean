@@ -750,7 +750,7 @@ theorem hasHadamardDerivWithinAt_survivalEnd (hτ : 0 ≤ τ) {M : ℝ} {Λ : �
 /-! ### The functional delta theorem in continuous time -/
 
 variable [MeasurableSpace 𝔻[τ]] [BorelSpace 𝔻[τ]]
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- **Functional delta theorem for the continuous-time product integral**, outer-probability
 framework (van der Vaart, Theorem 20.8; van der Vaart–Wellner, Theorem 3.9.4). Let `r n → ∞`
