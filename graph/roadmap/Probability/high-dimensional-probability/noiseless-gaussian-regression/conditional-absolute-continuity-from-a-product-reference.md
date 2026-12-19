@@ -9,7 +9,7 @@ Write $K(a,\cdot)$ for the conditional probability on $Y$ obtained by disintegra
 - [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Regular conditional distribution](../../foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-- [Product measure by vertical sections](../../../MeasureTheory/integration/iterated-integrals/product-measure-vertical.md)
+- [Product measure by vertical sections](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-vertical.md)
 
 ## Proof depends on
 

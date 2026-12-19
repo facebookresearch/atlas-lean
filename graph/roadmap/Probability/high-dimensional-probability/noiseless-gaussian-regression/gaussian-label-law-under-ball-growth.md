@@ -22,7 +22,7 @@ Write $\gamma_k$ for the law of $k$ independent standard Gaussian vectors in $\m
 - [Measurability of the label map](measurable-row-labels.md)
 - [Mass of a label event](label-law-apply.md)
 - Differentiation of Lebesgue measure relative to the label law on closed cubes (`Besicovitch.ae_tendsto_rnDeriv`).
-- [Exchanging two almost-everywhere quantifiers](../../../MeasureTheory/integration/iterated-integrals/exchange-almost-everywhere-quantifiers.md): the two measures are the signal measure $\rho$ and the row law $\gamma_k$. The event is finiteness of the lower limit of cube averages at the signal's label.
+- [Exchanging two almost-everywhere quantifiers](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/exchange-almost-everywhere-quantifiers.md): the two measures are the signal measure $\rho$ and the row law $\gamma_k$. The event is finiteness of the lower limit of cube averages at the signal's label.
 - [Almost-everywhere properties under a pushforward](../../../MeasureTheory/measures/measures-and-countable-additivity/almost-everywhere-under-a-pushforward.md): for fixed $g$, transfer finiteness to the label law $\eta_g$, the image of $\rho$ under $s\mapsto (\langle s,g_i\rangle)_{i=1}^k$.
 - Identification of the lower limit with $1/h_g$ at $\eta_g$-almost every label (`extended_eq_inverse_rnDeriv`). Here $h_g$ is the density of the absolutely continuous part of Lebesgue measure relative to $\eta_g$, with $1/0=+\infty$.
 - [Almost-everywhere transfer where the density is nonzero](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/transfer-where-the-density-is-nonzero.md): the required nonvanishing is $h_g\ne 0$ almost everywhere for $\eta_g$, not for Lebesgue measure.

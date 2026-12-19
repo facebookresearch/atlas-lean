@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Product measure by vertical sections](../../../MeasureTheory/integration/iterated-integrals/product-measure-vertical.md)
+- [Product measure by vertical sections](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-vertical.md)
 - [Vanishing of a nonnegative function with integral zero](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
 
 ## Sources

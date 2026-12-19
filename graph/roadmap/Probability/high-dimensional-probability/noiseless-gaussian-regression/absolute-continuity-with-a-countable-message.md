@@ -11,7 +11,7 @@ Suppose $P_{A,Y}$ is absolutely continuous with respect to $R\otimes L$. Then th
 
 ## Proof depends on
 
-- [Product measure by horizontal sections](../../../MeasureTheory/integration/iterated-integrals/product-measure-horizontal.md)
+- [Product measure by horizontal sections](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-horizontal.md)
 - [Countable subadditivity](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 
 ## Sources
