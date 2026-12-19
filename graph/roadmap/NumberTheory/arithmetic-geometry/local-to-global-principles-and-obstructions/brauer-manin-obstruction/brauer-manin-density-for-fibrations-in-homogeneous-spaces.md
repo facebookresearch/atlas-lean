@@ -10,11 +10,11 @@ Then $X(\mathbb Q)$ is dense in $X(\mathbb A_{\mathbb Q})^{\operatorname{Br}(X)}
 - [Projective Line](../../../../AlgebraicGeometry/not-yet-classified/relative-projective-line-models/projective-line.md), for the projective line
 - [Birational map](../../../../AlgebraicGeometry/varieties-and-projective-geometry/birational-maps-and-the-cremona-group/birational-map.md), for the inverse rational maps over the ground field
 - [Manin's Brauer–Manin pairing and Brauer–Manin set](brauer-manin-pairing.md), for the adelic topology and the full Brauer–Manin set
-- [Brauer–Manin density for models of homogeneous spaces](brauer-manin-density-for-models-of-homogeneous-spaces.md), for the density input on the fibres
-- [Brauer–Manin density from fibres over a Hilbert subset](brauer-manin-density-from-fibres-over-a-hilbert-subset.md), for passage from the fibres to the total space
 
 ## Proof depends on
 
+- [Brauer–Manin density for models of homogeneous spaces](brauer-manin-density-for-models-of-homogeneous-spaces.md), for the density input on the fibres
+- [Brauer–Manin density from fibres over a Hilbert subset](brauer-manin-density-from-fibres-over-a-hilbert-subset.md), for passage from the fibres to the total space
 - [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md), for the inclusion of the closure in the Brauer–Manin set
 
 ## Expansion

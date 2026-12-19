@@ -12,8 +12,11 @@ Then $X(K)$ is dense in $X(\mathbb A_K)^{\operatorname{Br}(X)}$.
 
 ## Proof depends on
 
-- [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md), for the inclusion of the closure in the Brauer–Manin set
+- Borovoi’s existence result for the homogeneous space with connected geometric stabilizer, before choosing any rational base point.
+- Borovoi’s approximation result at a finite set of places once existence is known.
 - [Unramified Brauer group and birational invariance](../hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
+- Comparison of the obstruction and approximation conditions on the common open of the homogeneous space and its smooth proper model.
+- [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md), for the inclusion of the closure in the Brauer–Manin set
 
 ## Expansion
 

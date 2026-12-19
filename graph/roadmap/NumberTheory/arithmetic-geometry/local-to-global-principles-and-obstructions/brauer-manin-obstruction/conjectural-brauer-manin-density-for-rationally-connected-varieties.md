@@ -13,7 +13,13 @@ In particular, $X$ satisfies the Hasse principle whenever $X(\mathbb{A}_K)^{\ope
 ## Depends on
 
 - [Manin's Brauer–Manin pairing and Brauer–Manin set](brauer-manin-pairing.md), for the adelic topology and the full Brauer–Manin set
-- [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md), for the inclusion of the closure in the Brauer–Manin set
+
+## Proof depends on
+
+- [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md), for the inclusion of the closure in the Brauer–Manin set. This concerns only the known inclusion, not its conjectural converse.
+
+## Related cases
+
 - [Unramified Brauer group and birational invariance](../hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
 - [Hasse–Minkowski theorem over number fields](../hasse-principle-and-brauer-groups/hasse-minkowski-over-number-fields.md), for existence of points on smooth quadrics, not density
 - [Colliot-Thélène–Sansuc–Swinnerton-Dyer theorem for Châtelet surfaces](colliot-thelene-sansuc-chatelet-surfaces.md), as a proved case, not a proof of the conjecture

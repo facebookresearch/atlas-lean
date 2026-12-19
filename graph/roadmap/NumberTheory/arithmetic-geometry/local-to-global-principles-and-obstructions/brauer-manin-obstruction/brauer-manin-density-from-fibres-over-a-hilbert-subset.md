@@ -15,6 +15,8 @@ Then $X(\mathbb Q)$ is dense in $X(\mathbb A_{\mathbb Q})^{\operatorname{Br}(X)}
 
 ## Proof depends on
 
+- Simultaneous approximation for the linear polynomials over $\mathbb Q$ attached to the rational nonsplit locus (Harpaz and Wittenberg, Theorem 9.14).
+- Specialization of the relevant Brauer classes to fibres on a Hilbert subset and the passage to adelic points orthogonal to the fibre Brauer group (Harpaz and Wittenberg, Corollary 9.24).
 - [Global reciprocity and the Brauer–Manin inclusion](manin-reciprocity-inclusion.md), for the inclusion of the closure in the Brauer–Manin set
 
 ## Expansion
