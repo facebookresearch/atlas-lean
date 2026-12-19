@@ -13,20 +13,20 @@ import Mathlib.Tactic
 
 namespace InformationTheory
 
-/-- **The smallest worst pair covariance for three mirrored threshold bits.**
-Three bits with probabilities $1/2\le p\le q\le r<1$ are formed by comparing each probability
-with one shared uniform number or its reflection. Draw the three reflection choices independently
-of the uniform number, with any joint law. Let $a$ be the probability all choices agree, and
-$b,c,d$ the probabilities that only the first, second, or third pair, respectively, agrees.
-Write $x,y,z$ for the probabilities of equal choices
-on pairs $(p,q),(p,r),(q,r)$. The minimum over laws of the largest absolute pair covariance is
-$e=\max(0,2p+q-2)/(1/(1-q)+2/(1-r))$. Every minimizer has the same three pair probabilities:
-$x=1-p+e/(1-q)$, $y=1-p+e/(1-r)$, $z=1-q+e/(1-r)$. In particular exact pairwise independence
-is feasible precisely when $2p+q\le2$, regardless of the third marginal $r$.
+-- Reading: three bits with probabilities $p,q,r$ compare each probability with one shared
+-- uniform number or its reflection, the reflection choices drawn with a joint law independent of
+-- that number; $C$ below is then the pair covariance and $a+b$, $a+c$, $a+d$ the probabilities of
+-- equal choices on the pairs $(p,q)$, $(p,r)$, $(q,r)$. This reading is not proved here.
+/-- **The minimum of the largest of three explicit pair expressions over the simplex.**
+Let $1/2\le p\le q\le r<1$ and $C(i,j,w)=wi+(1-w)(i+j-1)-ij$. For $a,b,c,d\ge0$ with
+$a+b+c+d=1$ let $L=\max(|C(p,q,a+b)|,|C(p,r,a+c)|,|C(q,r,a+d)|)$. The minimum of $L$ is
+$e=\max(0,2p+q-2)/(1/(1-q)+2/(1-r))$: it is attained, and $L=e$ exactly when
+$a+b=1-p+e/(1-q)$, $a+c=1-p+e/(1-r)$ and $a+d=1-q+e/(1-r)$. Moreover $e=0$ exactly
+when $2p+q\le2$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §24.1, pp. 477–479, for scalar quantization.
-Proved here: the optimum and all pair-alignment probabilities for randomized threshold mirrors.
+Proved here: the minimum of $L$ and its equality case.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem three_threshold_mirror_coupling {p q r : ℝ} (hp : 1 / 2 ≤ p) (pq : p ≤ q)
     (qr : q ≤ r) (ru : r < 1) :
