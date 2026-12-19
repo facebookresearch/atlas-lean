@@ -35,7 +35,10 @@ $$
 
 ## Proof depends on
 
-None.
+- The triangle inequality for the Euclidean norm: $\lVert X_j-X_k\rVert\le a_n+\theta a_n+a_n=r(n)$.
+- The radius at insertion: $\log(m)/m$ decreases for $m\ge 3$, and $r(n)$ is eventually below $\eta$ and $r(2)$, so for large $n$ the search radius $\rho_m$ at the insertion of $X_k$, with $2\le m\le n$, is at least $r(n)$ and $X_j$ is a neighbour candidate.
+- Convexity of Euclidean balls and the clearance $\delta$: the segment $[X_j,X_k]$ lies in $B_{(1+\theta)a_n}(x_i)$, inside the $\delta$-neighbourhood of $\sigma$ once $(1+\theta)a_n<\delta$, so it passes the collision test.
+- The cost facts of the tree update: the parent chosen for $X_k$ gives $C(X_k)\le C(X_j)+\lVert X_j-X_k\rVert$ with the cost of $X_j$ at that moment, and a rewiring in iteration $k$ that lowers the cost of $X_j$ makes its new path pass through $X_k$, so the inequality still holds at the end of iteration $k$.
 
 ## Sources
 

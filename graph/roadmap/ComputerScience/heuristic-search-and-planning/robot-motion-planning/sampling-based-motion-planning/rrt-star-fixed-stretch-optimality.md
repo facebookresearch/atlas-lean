@@ -10,7 +10,7 @@ $$
 \right)^{1/(d+1)}.
 $$
 
-Run RRT\* with independent uniform samples from $F$, using $\min\{\eta,r(m)\}$ for the neighbour search at the current vertex count $m$, where $r(m)=\gamma(\log(m)/m)^{1/(d+1)}$. Let $L_n$ denote the length of the returned path from $s$ to $t$ after $n$ iterations, with $L_n=+\infty$ on failure. The limit to justify is
+Run RRT\* with independent uniform samples from $F$, using $\min\{\eta,r(m)\}$ for the neighbour search at the current vertex count $m$, where $r(m)=\gamma(\log(m)/m)^{1/(d+1)}$. The run returns a tree, and the stated sampling model does not make $t$ a vertex of it, while the cited proof uses a final vertex equal to $t$. So the limit below is not established for the stated output. It needs a terminal rule that turns the tree after $n$ iterations into a path from $s$ to $t$, the length $L_n$ of that path with $L_n=+\infty$ when the rule gives none, and a proof that $L_n$ is a measurable function of the samples. For such a terminal cost, the question is whether
 
 $$
 \lim_{n\to\infty}\Pr\{L_n\le (1+\varepsilon)c^*\}=1.
@@ -20,9 +20,10 @@ This is a one-sided probability bound for the chosen $\varepsilon$, with the coe
 
 ## Expansion
 
-- Specify the passage from the returned tree to a path ending at $t$, including the terminal connection in the cost comparison and the case $s=t$.
+- Specify the terminal rule from the returned tree to a path ending at $t$, its length $L_n$ with the value $+\infty$ on failure, and the measurability of $L_n$; include the terminal connection in the cost comparison and the case $s=t$.
+- Establish the coverage event of Lemma 1 for samples drawn uniformly from $F$. The [probabilistic completeness of RRT](probabilistic-completeness-of-rrt.md) samples uniformly from the cube and bounds the probability of reaching a goal region, so it does not give that every ball of the finer cover holds a vertex after the initial fraction of the run.
 - Give a cover of a robust path of length at most $(1+\varepsilon/4)c^*$ with both endpoints included, centre spacings at most $\theta r(n)/(2+\theta)$ and integer time windows after the initial fraction $\mu$ of the run.
-- Justify acceptance of late samples near the path under steering, and bound the probabilities of missed balls in the assigned windows, including the smaller concentric balls, with the stated non-strict threshold on $\gamma$.
+- Justify acceptance of late samples near the path under steering, and bound the probabilities of missed balls in the assigned windows, including the smaller concentric balls, with the stated non-strict threshold on $\gamma$. Acceptance depends on the earlier tree, so conditioning on the acceptance event does not by itself make the accepted vertices independent uniform samples; the product form of the miss probabilities in (4) and in the proof of Lemma 3 needs its own justification.
 - Combine the consecutive-ball cost comparisons with the bound on missed smaller balls to obtain the length estimate and the probability limit.
 
 ## Depends on
@@ -42,7 +43,6 @@ This is a one-sided probability bound for the chosen $\varepsilon$, with the coe
 ## Proof depends on
 
 - [RRT* cost comparison across consecutive balls](rrt-star-consecutive-ball-cost.md)
-- [Probabilistic completeness of RRT](probabilistic-completeness-of-rrt.md) for the preliminary coverage step in Lemma 1; the sampling law there is uniform on the cube, so the use with free-set samples needs justification.
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
 - [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 
