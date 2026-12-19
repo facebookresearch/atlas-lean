@@ -69,14 +69,4 @@ checkable in polynomial time. -/
 public theorem_wanted twoMachineSingleServerEqualProcessingMakespan_mem_NP :
     twoMachineSingleServerEqualProcessingMakespanDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal processing times, makespan
-(`P2;S1|p_i=p|C_max`).** The reduction is polynomial-time and preserves the decision on every bit
-string.
-
-For the underlying NP-hardness result: Brucker, Dhaenens-Flipo, Knust, Kravchenko and Werner
-(2002). -/
-public theorem_wanted satDec_polyManyOneRed_twoMachineSingleServerEqualProcessingMakespan :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoMachineSingleServerEqualProcessingMakespanDec
-
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerEqualProcessingMakespan
