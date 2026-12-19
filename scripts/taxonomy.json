@@ -15465,7 +15465,7 @@
   "Mathlib/ModelTheory/Topology/Types": {"to": "Logic/model-theory", "title": "Spaces of complete types"},
   "Mathlib/ModelTheory/Types": {"to": "Logic/model-theory", "title": "Spaces of complete types"},
   "Mathlib/ModelTheory/Ultraproducts": {"to": "Logic/model-theory", "title": "Ultraproducts and Łoś's theorem"},
-  "Mathlib/NumberTheory/ADEInequality": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Triples with reciprocal sum greater than one"},
+  "Mathlib/NumberTheory/ADEInequality": {"to": "NumberTheory/diophantine-equations/diophantine-tuples-egyptian", "title": "Triples of reciprocal integers with sum above one"},
   "Mathlib/NumberTheory/AbelSummation": {"to": "NumberTheory/arithmetic-functions", "title": "Abel's summation formula"},
   "Mathlib/NumberTheory/AlmostPrime": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "Almost primes"},
   "Mathlib/NumberTheory/ArithmeticFunction/Carmichael": {"to": "NumberTheory/arithmetic-functions/divisor-totient-functions", "title": "Carmichael's function"},
