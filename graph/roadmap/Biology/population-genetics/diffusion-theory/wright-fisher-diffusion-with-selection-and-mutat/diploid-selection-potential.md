@@ -16,6 +16,10 @@ and $\mathcal L$ is symmetric with respect to $\Pi$ (equation (20), with the Dir
 - [Transition density of the multi-allelic Wright–Fisher diffusion with selection](../transition-densities-of-wright-fisher-diffusions/multi-allelic-transition-density-with-selection.md)
 - [Partition function of the selection–mutation stationary density](selection-mutation-partition.md)
 
+## Proof depends on
+
+- [Derivative of mean fitness for two alleles](../selection-and-dominance-in-kimura-s-fixation-pro/mean-fitness-derivative-for-two-alleles.md)
+
 ## Expansion
 
 1. The generator with parent-independent mutation and diploid selection, and the mean fitness $\bar\sigma$.
@@ -23,6 +27,8 @@ and $\mathcal L$ is symmetric with respect to $\Pi$ (equation (20), with the Dir
 3. Symmetry of $\mathcal L$ with respect to $\Pi$ by integration by parts, and stationarity of $\Pi$.
 4. Uniqueness of the stationary law.
 5. The case $K = 2$, where $\Pi$ is the two-allele stationary density with dominance.
+
+For step 5, use the [derivative of mean fitness for two alleles](../selection-and-dominance-in-kimura-s-fixation-pro/mean-fitness-derivative-for-two-alleles.md) to write the selection potential in a single frequency coordinate and identify the corresponding density. Justify the boundary terms in step 3 and prove uniqueness separately.
 
 ## Sources
 
