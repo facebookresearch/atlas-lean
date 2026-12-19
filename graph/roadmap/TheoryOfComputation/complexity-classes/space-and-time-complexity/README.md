@@ -1,4 +1,5 @@
 # Space and time complexity
+- [Log-space many-one reductions are transitive](log-space-many-one-reductions-are-transitive.md)
 
 Use the configuration graph below in two ways. For [PSPACE ⊆ EXP](../containments-between-time-and-space-classes/pspace-subset-exp.md), count the distinct configurations a halting deterministic computation can visit. For [Savitch’s theorem](../savitch.md), ask whether an accepting configuration is reachable along some branch of a nondeterministic computation.
 
