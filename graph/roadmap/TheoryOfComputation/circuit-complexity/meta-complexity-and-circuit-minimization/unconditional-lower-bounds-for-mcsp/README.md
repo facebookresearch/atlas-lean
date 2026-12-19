@@ -4,7 +4,7 @@ Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-
 
 - [Nečiporuk branching program lower bounds for MKTP](branching-program-lower-bounds-for-mktp.md)
 - [Concentration of circuit complexity under product distributions](concentration-of-circuit-complexity.md)
-- [Constant-depth formula minimization is hard for majority](constant-depth-formula-mcsp-is-hard-for-majority.md)
+- [Majority and formula MCSP](majority-and-formula-mcsp/README.md)
 - [Majority and NC1 reduce to MCSP in AC0](majority-and-nc1-reduce-to-mcsp-in-ac0.md)
 - [MCSP is not in AC0(p)](mcsp-is-not-in-ac0-p.md)
 - [MCSP requires nearly quadratic De Morgan formulas](mcsp-requires-nearly-quadratic-formulas.md)
