@@ -28,7 +28,7 @@ a sum of [Itô integrals](../it-integral/ito-integral-2.md) of deterministic int
 - [Derivative of a function into a product of normed spaces](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-function-into-a-product.md)
 - [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 - [Wiener's integration by parts](../it-integral/ito-integral-deterministic-eq.md)
-- [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
+- [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
 - [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
 
 ## Sources
