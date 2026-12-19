@@ -14,3 +14,4 @@ Number-theoretic analogues over $\mathbb{F}_q[T]$ and finite fields: polynomial 
 - [Undecidability in function fields](undecidability-in-function-fields/README.md)
 - [Hilbert's tenth problem for rings of complex analytic functions](hilbert-s-tenth-problem-for-complex-analytic-functions/README.md)
 - [Hilbert's tenth problem for rings of non-Archimedean analytic functions](hilbert-s-tenth-problem-for-non-archimedean-functions/README.md)
+- [Irreducible polynomial counts over finite fields](irreducible-polynomial-counts-over-finite-fields/README.md)

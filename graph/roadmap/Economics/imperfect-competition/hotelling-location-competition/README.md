@@ -1,4 +1,4 @@
-# Hotelling Location
+# Hotelling location competition
 
 - [Demand for one vendor in a linear city](sales.md)
 - [Optimality against fixed competitors](best.md)

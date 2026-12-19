@@ -1,4 +1,4 @@
-# Strict Rational Cuts
+# Construction and field structure of the real numbers
 
 - [Strict rational lower cut](is-strict-lower-cut.md)
 - [Recovering a strict cut from its real supremum](eq-lt-s-sup.md)

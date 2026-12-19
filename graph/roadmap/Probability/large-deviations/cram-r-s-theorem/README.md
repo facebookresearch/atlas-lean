@@ -52,6 +52,7 @@ function reduces every point to a gradient point.
 - [Cramér lower bound on small balls at gradient points](cramer-lower-bound-ball.md)
 - [Cramér lower bound for open sets, assuming a differentiable log moment generating function](cramer-lower-bound-differentiable.md)
 - [Tilted Chernoff bound for a half-space event](set-lintegral-tilt-le.md)
+- [Cramér's rate at an upper support endpoint is determined by its atom](boundary-cramer-atom.md)
 
 ## Related topics
 

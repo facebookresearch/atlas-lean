@@ -412,7 +412,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Polynomial Square](polynomial-square/README.md)
 - [Reciprocal Sine Intermediate Values](reciprocal-sine-intermediate-values/README.md)
 - [Slow Coefficient Decay](slow-coefficient-decay/README.md)
-- [Strict Rational Cuts](strict-rational-cuts/README.md)
 - [Translated Peaks](translated-peaks/README.md)
 - [Volterra Ball](volterra-ball/README.md)
 - [Zeros of $g(x) + e\,x$ near a nondegenerate zero of $g$](exists-zero-near-of-nondegenerate.md)

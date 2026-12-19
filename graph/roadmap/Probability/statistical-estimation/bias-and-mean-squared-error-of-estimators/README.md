@@ -48,3 +48,4 @@
 - [Mean Squared Distance](mean-squared-distance.md)
 - [L2 Medoid Set nonempty](l2-medoid-set-nonempty.md)
 - [Mean Squared Distance le of mem l2 Medoid Set](mean-squared-distance-le-of-mem-l2-medoi.md)
+- [Exact Frobenius risk of the Gaussian sample second moment](gaussian-sample-covariance-risk.md)

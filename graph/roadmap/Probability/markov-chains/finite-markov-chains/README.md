@@ -52,3 +52,11 @@ that does not change either quantity.
 
 - [Poisson equations with a reachable boundary](exists-unique-poisson.md)
 - [Second-order expansion of absorption probabilities in a parameter](is-big-o-lim-under-pow-apply-sub-sub.md)
+
+## Eulerian Hitting Time
+
+- [Eulerian Hitting Time](eulerian-hitting-time/README.md)
+
+## Surviving Walk Law
+
+- [Surviving Walk Law](surviving-walk-law/README.md)
