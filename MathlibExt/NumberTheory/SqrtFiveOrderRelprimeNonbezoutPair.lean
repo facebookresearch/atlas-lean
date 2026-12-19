@@ -52,9 +52,10 @@ private lemma not_two (b : R) (h : b.re = 1) : ¬(2:R)∣b := by
   change b.re=2*x.re+5*0*x.im at L; omega
 
 /-- **Relatively prime elements of the square-root-five order need not satisfy Bézout.**
-In $\mathbb Z[\sqrt5]$ the only common divisors of $2$ and $1+\sqrt5$ are units, but no
-linear combination gives one. Euclid's product-divisibility implications also fail for
-these elements, as witnessed by $1-\sqrt5$ and by $4$.
+Work in the order $\mathbb Z[\sqrt5]$ (not the maximal order $\mathbb Z[(1+\sqrt5)/2]$), and let
+$a=1+\sqrt5$ and $b=1-\sqrt5$. The only common divisors of $2$ and $a$ are units, but there are
+no $x,y\in\mathbb Z[\sqrt5]$ with $2x+ay=1$. Moreover $2$ divides $ab$ but does not divide $b$,
+and $2$ and $a$ both divide $4$ but $2a$ does not divide $4$.
 
 Source: K. Conrad, [*Quadratic integers*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/quadratic-integers.pdf),
 Example 3.14, p. 7, with Example 3.11, p. 6. -/
@@ -62,10 +63,7 @@ public theorem sqrt_five_order_relprime_nonbezout_pair :
     let a : Zsqrtd 5 := ⟨1, 1⟩; let b : Zsqrtd 5 := ⟨1, -1⟩
     IsRelPrime 2 a ∧ ¬IsCoprime 2 a ∧ (2 : Zsqrtd 5) ∣ a * b ∧ ¬(2 : Zsqrtd 5) ∣ b ∧
       (2 : Zsqrtd 5) ∣ 4 ∧ a ∣ 4 ∧ ¬(2 * a) ∣ 4 := by
-  have rel : IsRelPrime (2:R) s := by
-    intro d A B; rcases two_irred.dvd_iff.mp A with U|U
-    · exact U
-    · exact False.elim (not_two s rfl (U.dvd.trans B))
+  have rel : IsRelPrime (2:R) s := two_irred.isRelPrime_iff_not_dvd.mpr (not_two s rfl)
   have non : ¬IsCoprime (2:R) s := by
     let g : R →+* ZMod 2 := Zsqrtd.lift ⟨1,by decide⟩
     intro C; obtain ⟨x,y,H⟩ := C.map g
