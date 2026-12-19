@@ -8,17 +8,6 @@ $$
 
 is a well-defined function.
 
-## Depends on
-
-- [Center of a group](../../group-basics/group-center.md)
-- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
-- [Commutator subgroup of a group](../../commutators-and-engel-conditions/commutator-subgroup.md)
-- [Commutator, Kourovka–Hall convention](../../commutators-and-engel-conditions/basic-commutators/kcomm.md), for the commutator convention
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Manoj K. Yadav, *Central Quotient Versus Commutator Subgroup of Groups*, §3, opening paragraph, p. 4.
