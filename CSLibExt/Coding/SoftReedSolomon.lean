@@ -147,9 +147,9 @@ The parameter restrictions ensure neither subtraction changes under truncation.
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §12.3, Theorem 12.3.1, p. 260, states polynomial-time listing above
-the strict score threshold for positive integer weights. Here the exact positive-score list is
-proved to exist for nonnegative weights, with an explicit cardinality bound (including $k=1$),
-not a runtime estimate. -/
+the strict score threshold for positive integer weights. Here the exact list of polynomials of
+degree below $k$ with $S(P)^2>wV$ is proved to exist for nonnegative weights, with an explicit
+cardinality bound (including $k=1$), not a runtime estimate. -/
 theorem exists_soft_decision_list [Fintype F] {α : Fin n → F} (hα : Function.Injective α)
     (M : Fin n → F → ℕ) (hk : 1 ≤ k) :
     let w := k-1
