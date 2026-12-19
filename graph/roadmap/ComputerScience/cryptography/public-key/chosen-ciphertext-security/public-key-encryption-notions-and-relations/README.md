@@ -4,7 +4,6 @@
 - [Circular Adversary](circular-adversary.md)
 - [Circular Exp](circular-exp.md)
 - [With Encrypted Secret Key](with-encrypted-secret-key.md)
-- [Single-key circular security](single-key-circular-security.md)
 - [Circular (key-dependent message) security](circular-security.md)
 - [Identity-based encryption and its security notions](identity-based-encryption.md)
 - [CCA-secure key encapsulation from CCA-secure public-key encryption](kem-from-pke-cca.md)
