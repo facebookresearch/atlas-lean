@@ -127,8 +127,48 @@ example : sampleComplexity 1 1 le_rfl 1 = ⊤ := by
   have h0 := congrFun h (0 : Fin 1)
   simp [no, yes] at h0
 
+-- When `δ ≥ 1` the required success probability `1 - δ` is `0`, so zero traces suffice.
+example (q : ℝ≥0) (hq : q ≤ 1) (δ : ℝ≥0∞) (hδ : 1 ≤ δ) : PolynomialSampleQuestion q hq δ := by
+  refine ⟨0, Filter.Eventually.of_forall fun n => ⟨0, by simp, fun _ _ => false, fun x => ?_⟩⟩
+  simp [tsub_eq_zero_of_le hδ]
+
+-- Without deletion one trace is the whole word, so one trace suffices for every `δ`.
+example (δ : ℝ≥0∞) : PolynomialSampleQuestion 0 (by simp) δ := by
+  refine ⟨0, Filter.Eventually.of_forall fun n => ⟨1, by simp,
+    fun z i => (z 0).getD i false, fun x => ?_⟩⟩
+  have hexp : traceExperiment 1 0 (by simp) x = PMF.pure (fun _ => (List.finRange n).map x) := by
+    refine PMF.ext fun z => ?_
+    rw [traceExperiment_apply_eq_prod, Fin.prod_univ_one, traceLaw_zero]
+    by_cases h : z 0 = (List.finRange n).map x
+    · have hz : z = fun _ => (List.finRange n).map x :=
+        funext fun j => by rw [Subsingleton.elim j 0]; exact h
+      subst hz
+      simp
+    · rw [PMF.pure_apply_of_ne _ _ h, PMF.pure_apply_of_ne]
+      exact fun hz => h (congrFun hz 0)
+  have hx : (fun i : Fin n => ((List.finRange n).map x).getD i false) = x := by
+    funext i
+    simp
+  rw [reconstructionSuccess, hexp, PMF.pure_bind]
+  beta_reduce
+  rw [hx, PMF.pure_apply_self]
+  exact tsub_le_self
+
+-- With certain deletion every trace is empty, so no `T` works once `1 - δ > 0` and `n ≥ 1`.
+example (δ : ℝ≥0∞) (hδ : δ < 1) : ¬ PolynomialSampleQuestion 1 le_rfl δ := by
+  rintro ⟨C, hC⟩
+  obtain ⟨n, ⟨T, -, f, hf⟩, hn⟩ := (hC.and (Filter.eventually_ge_atTop 1)).exists
+  have hx : (fun i => !(f (fun _ => []) i)) ≠ f (fun _ => []) := by
+    intro h
+    have h0 := congrFun h ⟨0, hn⟩
+    simp at h0
+  have h := hf fun i => !(f (fun _ => []) i)
+  rw [reconstructionSuccess, traceExperiment_one, PMF.pure_bind, PMF.pure_apply_of_ne _ _ hx] at h
+  exact (tsub_pos_of_lt hδ).ne' (le_zero_iff.mp h)
+
 #print axioms MathlibExt.InformationTheory.TraceReconstruction.maskLaw_apply
 #print axioms MathlibExt.InformationTheory.TraceReconstruction.traceExperiment_apply
 #print axioms MathlibExt.InformationTheory.TraceReconstruction.sampleComplexity_mono
+#print axioms MathlibExt.InformationTheory.TraceReconstruction.PolynomialSampleQuestion
 
 end MathlibExtTest.InformationTheory.TraceReconstruction
