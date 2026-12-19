@@ -8,3 +8,6 @@ Laws and formulas of sequence models: the joint law of the hidden states and obs
 - [Word tagging under subword tokenization](word-tagging-under-subword-tokenization/README.md)
 - [Sequential Kalman conditioning over observation histories](sequential-kalman-conditioning-over-observation/README.md)
 - [Formal world models and state abstraction](formal-world-models-and-state-abstraction/README.md)
+- [Hidden Markov model learning and structured prediction](hidden-markov-learning-and-structured-prediction/README.md)
+- [Linear-Gaussian filtering and smoothing](linear-gaussian-filtering-and-smoothing/README.md)
+- [Nonlinear filtering equations and filter stability](nonlinear-filtering-equations-and-stability/README.md)
