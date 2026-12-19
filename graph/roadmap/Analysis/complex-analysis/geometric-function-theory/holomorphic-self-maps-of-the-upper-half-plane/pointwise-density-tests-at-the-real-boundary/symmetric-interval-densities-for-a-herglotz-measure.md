@@ -1,6 +1,6 @@
 # Symmetric interval densities for a Herglotz measure
 
-Let $F$ be a holomorphic map of the open upper half-plane into itself, and let $\mu$ be its positive Borel representing measure on $\mathbb R$. This uses the convention
+Let $F$ be a Herglotz–Nevanlinna function, and let $\mu$ be the positive Borel measure of its real-line representing data. As a reminder, that representation is
 
 $$F(z)=a+bz+\int_{\mathbb R}\left(\frac1{t-z}-\frac{t}{1+t^2}\right)d\mu(t),\qquad a\in\mathbb R,\quad b\ge0,\quad\int_{\mathbb R}\frac{d\mu(t)}{1+t^2}<\infty.$$
 
@@ -12,13 +12,10 @@ If the quotient converges, denote its limit by $D\mu(x)$, allowing $+\infty$ in 
 
 ## Depends on
 
-- [Upper Half Plane](../../../../../AlgebraicGeometry/hodge-theory/limiting-hodge-structures/upper-half-plane.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Herglotz–Nevanlinna functions on the upper half-plane](../imaginary-axis-growth-and-representing-measures/herglotz-nevanlinna-functions.md)
+- [Real-line representing data of a Herglotz–Nevanlinna function](../imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md)
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
-- [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Lebesgue measure on the real line](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Sources
 
