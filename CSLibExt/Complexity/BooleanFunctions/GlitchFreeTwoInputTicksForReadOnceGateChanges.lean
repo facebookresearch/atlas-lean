@@ -22,7 +22,7 @@ subformulas have identical truth tables. Internal gates are evaluated after ever
 tick and their values are observed along with the root.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean gates. The
 two-assignment wire experiment is local. Defined here. -/
 inductive Tree
@@ -34,7 +34,7 @@ For the fixed read-once formula a leaf has a single current bit, and both comple
 assignments are present at a gate. Distinct positions are not identified by their values.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies circuit inputs. The
 configuration convention is local. Defined here. -/
 def State : Tree → Type
@@ -46,7 +46,7 @@ On a fixed formula the two disjoint child configurations are initialized simulta
 No gate value is an independently writable input.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies input bits. The
 starting assignment is local. Defined here. -/
 def start : (t : Tree) → State t
@@ -58,7 +58,7 @@ For a fixed formula take the specified final bits in both branches of each gate.
 whose two specified values agree needs no physical update.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies bit assignments. The
 target assignment is local. Defined here. -/
 def stop : (t : Tree) → State t
@@ -70,7 +70,7 @@ For each physical configuration of the fixed formula, read a leaf directly or ap
 given gate to the two computed child values. No independent gate delay is included.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies evaluation. The wire
 reading is local. Defined here. -/
 def val : (t : Tree) → State t → Bool
@@ -82,7 +82,7 @@ Compare two specified bits at a single wire. A repeated value costs zero, and a 
 value costs one regardless of the direction of the change.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies bits. The
 unit-change convention is local. Defined here. -/
 def d (a b : Bool) : ℕ := if a=b then 0 else 1
@@ -92,7 +92,7 @@ The old and new advertised bits specify the possible readings of this wire. Two 
 readings must both be advertised values, and if they differ their order must be old then new.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean readings.
 The local transition convention is local. Defined here. -/
 def ok (s t a b : Bool) := (a=s ∨ a=t) ∧ (b=s ∨ b=t) ∧ (a=b ∨ (a=s ∧ b=t))
@@ -101,24 +101,24 @@ private theorem flat {s t a : Bool} (h : a = s ∨ a = t) : ok s t a a := ⟨h,h
 
 /-- **A truth table can forbid both intermediate readings between two child pairs.**
 The two starting child bits and the two final child bits are supplied. The flag is set
-precisely if both children change, the gate keeps its value, and either intermediate pair
-would violate that constant value.
+precisely if both children change, the gate keeps its value, and both one-child
+intermediate pairs would violate that constant value.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies binary truth tables.
 The locking predicate is local. Defined here. -/
 def lock (g : Bool → Bool → Bool) (a b x y : Bool) : Bool :=
   decide (a≠x ∧ b≠y ∧ g a b=g x y ∧ g x b≠g a b ∧ g a y≠g a b)
 
-/-- **A locked fork needs a simultaneous change in both child outputs.**
+/-- **The number of locked forks of a read-once formula.**
 Compare the given old and final assignments on the entire read-once tree. Count a gate
-when both children change, the parent keeps its bit, and either one-child intermediate
-configuration would make that parent show the opposite bit. Count all such gates, whether
+when both children change, the parent keeps its bit, and both one-child intermediate
+configurations would make that parent show the opposite bit. Count all such gates, whether
 or not their subtrees are nested.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies gate tables. The
 simultaneous-change count is local. Defined here. -/
 def locks : Tree → ℕ
@@ -132,7 +132,7 @@ wire are permitted, and it cannot move back to its old value after changing. The
 width counts the differing input leaves, not the number of internal wires affected.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies gate outputs. The
 clean physical tick is local. Defined here. -/
 def clean : (t : Tree) → State t → State t → Prop
@@ -145,7 +145,7 @@ On two configurations of one read-once formula, count changes in the two child r
 separately. A simultaneous pair of changed leaves costs width two regardless of their depth.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies individual inputs.
 The tick width is local. Defined here. -/
 def width : (t : Tree) → State t → State t → ℕ
@@ -157,7 +157,7 @@ Start at its first configuration and end at its last. Its natural counter record
 ticks changed exactly two leaves. A zero-width tick and an empty schedule are permitted.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies input changes. The
 bounded wire schedule is local. Defined here. -/
 inductive Run (t : Tree) (B : ℕ) : State t → State t → ℕ → Prop
@@ -340,14 +340,14 @@ private theorem upper (t : Tree) : Path (Edge t) (start t) (stop t) (locks t) :=
     rw [←lc,←rc]
     simpa only [Nat.add_assoc,Nat.add_comm,Nat.add_left_comm] using path
 
-/-- **Two-input ticks suffice, and exactly the locked forks require double ticks.**
+/-- **Width-two schedules exist, and their least number of double ticks is the locked-fork count.**
 On any finite read-once binary formula fix both leaf assignments and demand clean readings
 on every wire. One schedule of width at most two attains the locked-fork count of double
 ticks, and no schedule of that width can use fewer. A width-one schedule exists precisely
-when the count vanishes. Disjoint occurrence inputs are essential to the width-two guarantee.
+when the count vanishes.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, §6.1, Definition 6.1, pp. 101–102 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies gates. The exact
 clean transition schedule is local. Proved here. -/
 theorem optimum (t : Tree) : Run t 2 (start t) (stop t) (locks t) ∧
