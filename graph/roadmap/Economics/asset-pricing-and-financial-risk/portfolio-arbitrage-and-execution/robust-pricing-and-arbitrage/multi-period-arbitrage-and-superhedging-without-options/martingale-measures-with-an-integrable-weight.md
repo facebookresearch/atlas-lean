@@ -11,10 +11,12 @@ Let $(\Omega, \mathcal F)$ be a measurable space with a filtration $(\mathcal F_
 
 - [A probability with bounded density integrating countably many random variables](../one-period-nondominated-arbitrage-and-superhedging/bounded-density-integrating-countably-many-variables.md)
 - [Superhedging bounds expectations under local martingale measures](../one-period-nondominated-arbitrage-and-superhedging/superhedging-bound-under-local-martingale-measures.md)
+- [Weighted superhedging bound under a reference measure](weighted-superhedging-bound-under-a-reference-measure.md)
 
 ## Expansion
 
-A proof reduces the claim to a classical superhedging duality under one reference measure with the weight $\varphi$, obtained from the Kreps–Yan separation argument in the weighted space of random variables $X$ with $E[|X/\varphi|] < \infty$ (Schachermayer (2004), Theorem 4.1). That weighted duality needs its own page, linked here. Until it is in place, this page is not ready.
+
+The [weighted superhedging bound](weighted-superhedging-bound-under-a-reference-measure.md) states the upper bound on the superhedging price by expectations under equivalent martingale measures that integrate $\varphi$. The [weighted dual-space lemma](dual-of-weighted-l1.md) identifies the densities used to obtain weight integrability, but the full separation argument remains to be supplied. The supremum comparison also leaves the single-measure conclusion unresolved: if $E_Q[f]$ equals a finite supremum, a measure attaining that value is needed, while every measure integrating $\varphi$ gives $f$ a finite expectation and thus cannot meet a value of $+\infty$.
 
 ## Sources
 
