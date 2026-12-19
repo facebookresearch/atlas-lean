@@ -16,3 +16,6 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Orthogonal lifts of finite-dimensional subalgebras](orthogonal-lifts-of-finite-dimensional-subalgebras.md)
 - [Orthogonal finite-dimensional lifts of amenable subalgebras](orthogonal-finite-dimensional-lifts-of-amenable-subalgebras.md)
 - [Finite-spectrum lifts of independent unitaries](finite-spectrum-lifts-of-independent-unitaries.md)
+- [Simultaneous finite-order lifts of freely independent Haar unitaries](simultaneous-finite-order-lifts-of-haar-unitaries.md)
+- [Finite-dimensional abelian lifts](finite-dimensional-abelian-lifts.md)
+- [Even alternating moment criterion](even-alternating-moment-criterion.md)
