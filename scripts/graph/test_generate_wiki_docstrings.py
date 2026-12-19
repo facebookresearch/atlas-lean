@@ -516,6 +516,38 @@ class Citations(unittest.TestCase):
         page = self._page(["[O. Gorodetsky, *Rigidity of averages*](https://arxiv.org/abs/2608.05191)."])
         self.assertIn("origin: cited\n", page)
 
+    def test_a_bibliography_citation_keeps_the_locator_and_links_the_cited_edition(self) -> None:
+        doc = ("A result.\n\n"
+               "Source: [L. Tóth, *Proofs, generalizations and analogs of Menon's identity: a survey*\n"
+               "(§1.1, (1.2), p. 3)][toth2021menon].")
+        statement, citations = wiki.split_docstring(doc)
+        self.assertEqual(statement, "A result.")
+        page = self._page(citations)
+        self.assertIn("origin: cited\n", page)
+        self.assertIn("(§1.1, (1.2), p. 3)](<https://arxiv.org/pdf/2110.07271v1>)", page)
+        self.assertNotIn("[toth2021menon]", page)
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        self.assertIn('<a href="https://arxiv.org/pdf/2110.07271v1">', parser.convert(page))
+
+    def test_a_local_markdown_reference_does_not_stop_page_generation(self) -> None:
+        citation = "O. R. Pols, [*Stellar Structure and Evolution*][pols], §2.2."
+        doc = (f"A result.\n\nSource: {citation}\n\n"
+               "[pols]: https://www.astro.ru.nl/~onnop/education/stev_utrecht_notes/chapter1-4.pdf")
+        _, citations = wiki.split_docstring(doc)
+        self.assertEqual(citations, [citation])
+        self.assertIn(f"## Sources\n\n- {citation}\n", self._page(citations))
+
+    def test_bibliography_links_resolve_alongside_local_references(self) -> None:
+        citation = "[A local source][source]; [L. Tóth, *Menon's identity*][toth2021menon]."
+        page = self._page([citation])
+        self.assertIn("[A local source][source]", page)
+        self.assertIn("[L. Tóth, *Menon's identity*](<https://arxiv.org/pdf/2110.07271v1>)", page)
+
+    def test_citation_syntax_in_code_is_left_alone(self) -> None:
+        example = "Use `[label][nonexistent2026]` in a docstring."
+        self.assertEqual(wiki.resolve_citation(example), example)
+
     def test_link_syntax_in_code_is_no_link(self) -> None:
         self.assertNotIn("origin:", self._page(["INTEGERS 25 (2025), Section 1 (definition of `S^[m](n)`)."]))
 
@@ -553,12 +585,6 @@ class BulletedSources(unittest.TestCase):
             "Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`."])
         self.assertEqual(parts.statement, "**Upper Bound holds.** For $n \\ge 1$, $H(n) = O(n^{3/2})$.")
 
-    def test_the_joined_form_is_kept_for_the_digest(self) -> None:
-        # Earlier runs joined the whole list into one citation; the docstring digest still reads that form.
-        joined = wiki.docstring_parts(BULLETED).joined_citations
-        self.assertEqual(len(joined), 1)
-        self.assertTrue(joined[0].startswith('- P. Erdős, "On combinatorial') and " - T. F. Bloom, " in joined[0])
-
     def test_the_page_lists_one_source_per_item(self) -> None:
         parts = wiki.docstring_parts(BULLETED)
         target = wiki.Target(
@@ -571,12 +597,10 @@ class BulletedSources(unittest.TestCase):
         self.assertNotIn("- - ", sources)
 
     def test_a_sources_paragraph_that_is_no_list_stays_one_citation(self) -> None:
-        for doc in ("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.",
-                    "A group.\n\nSources: see\n- Book A\n- Book B"):
+        for doc, citation in (("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.", "Book A, p. 1; Book B, p. 2."),
+                              ("A group.\n\nSources: see\n- Book A\n- Book B", "see - Book A - Book B")):
             with self.subTest(doc=doc):
-                parts = wiki.docstring_parts(doc)
-                self.assertEqual(len(parts.citations), 1)
-                self.assertEqual(parts.citations, parts.joined_citations)
+                self.assertEqual(wiki.docstring_parts(doc).citations, [citation])
 
 
 class SourceClaims(unittest.TestCase):

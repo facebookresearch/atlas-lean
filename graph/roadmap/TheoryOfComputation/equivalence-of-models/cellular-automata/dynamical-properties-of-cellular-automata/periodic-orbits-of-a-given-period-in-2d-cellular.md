@@ -29,7 +29,7 @@ The source's version.
 
 The source leaves implicit that the alphabet has at least two letters.
 
-Lindgren, Moore and Nordahl, Section 3.2 ("Periodic sets"), second Proposition: "For any LLL and any $p$, there is a CA for which the LLL is its period-$p$ set $\Pi^p$. Therefore, it is undecidable whether an arbitrary 2-d CA has a periodic orbit of a particular period $p$." From its proof: "For $p > 1$, if the LLL has alphabet $A$, introduce an extended alphabet $A' = A\times\{0,\dots,p\}$." This statement holds only up to the extended alphabet; see the description.
+Lindgren, Moore and Nordahl, Section 3.2 ("Periodic sets"), second Proposition: for every LLL and every $p$ some CA has that LLL as its period-$p$ set $\Pi^p$, so no algorithm can tell, for a given 2-d CA and a period $p$, whether the CA admits a periodic orbit with that period. Its proof, for $p > 1$ and an LLL over the alphabet $A$, passes to the extended alphabet $A' = A\times\{0,\dots,p\}$. This statement holds only up to the extended alphabet; see the description.
 
 ## Sources
 
