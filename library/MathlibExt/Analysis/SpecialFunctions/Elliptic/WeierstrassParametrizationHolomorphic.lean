@@ -205,6 +205,13 @@ theorem isLocalDiffeomorphAt_derivWeierstrassP {z : ℂ} (hz : z ∉ L.lattice)
   AnalyticAt.isLocalDiffeomorphAt (L.analyticOnNhd_derivWeierstrassP z hz)
     (L.deriv_derivWeierstrassP_ne_zero hz h2)
 
+/-- Off the lattice point $l$, $\wp'(z) = ((z - l)^3 \wp'_l(z) - 2) / (z - l)^3$, where $\wp'_l$ is
+`derivWeierstrassPExcept l`. -/
+private theorem derivWeierstrassP_eq_div (l : L.lattice) {z : ℂ} (hz : z ≠ l) :
+    L.derivWeierstrassP z = ((z - l) ^ 3 * L.derivWeierstrassPExcept l z - 2) / (z - l) ^ 3 := by
+  rw [eq_div_iff (pow_ne_zero _ (sub_ne_zero.2 hz)), ← L.derivWeierstrassPExcept_sub l z]
+  field_simp
+
 private theorem weierstrassP_div_eq (l : L.lattice) (z : ℂ) :
     L.weierstrassP z / L.derivWeierstrassP z =
       ((z - l) ^ 3 * (L.weierstrassPExcept l z - 1 / (l : ℂ) ^ 2) + (z - l)) /
@@ -219,11 +226,7 @@ private theorem weierstrassP_div_eq (l : L.lattice) (z : ℂ) :
     rw [eq_div_iff ht, ← L.weierstrassPExcept_add l z]
     field_simp
     ring
-  have e2 : L.derivWeierstrassP z =
-      ((z - l) ^ 3 * L.derivWeierstrassPExcept l z - 2) / (z - l) ^ 3 := by
-    rw [eq_div_iff ht, ← L.derivWeierstrassPExcept_sub l z]
-    field_simp
-  rw [e1, e2, div_div_div_cancel_right₀ ht]
+  rw [e1, L.derivWeierstrassP_eq_div l hz, div_div_div_cancel_right₀ ht]
 
 private theorem inv_derivWeierstrassP_eq' (l : L.lattice) (z : ℂ) :
     (L.derivWeierstrassP z)⁻¹ =
@@ -231,13 +234,7 @@ private theorem inv_derivWeierstrassP_eq' (l : L.lattice) (z : ℂ) :
   by_cases hz : z = l
   · subst hz
     simp [L.derivWeierstrassP_coe]
-  have hz' : z - l ≠ 0 := sub_ne_zero.2 hz
-  have ht : (z - l) ^ 3 ≠ 0 := pow_ne_zero _ hz'
-  have e2 : L.derivWeierstrassP z =
-      ((z - l) ^ 3 * L.derivWeierstrassPExcept l z - 2) / (z - l) ^ 3 := by
-    rw [eq_div_iff ht, ← L.derivWeierstrassPExcept_sub l z]
-    field_simp
-  rw [e2, inv_div]
+  rw [L.derivWeierstrassP_eq_div l hz, inv_div]
 
 /-- **The Weierstrass parametrization is holomorphic at the lattice points in the chart at
 infinity.** For a period pair $L$ with lattice $\Lambda$ and

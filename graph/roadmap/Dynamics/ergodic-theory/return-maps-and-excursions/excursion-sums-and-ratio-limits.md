@@ -18,7 +18,7 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 
 ## Proof depends on
 
-- [Pointwise convergence for an integrable real observable on an ergodic probability system](../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
+- [Pointwise convergence for an integrable real observable on an ergodic probability system](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 
 ## Sources
 

@@ -1,12 +1,12 @@
 # Recursive-call bound for deterministic DPLL
 
-For every finite CNF formula $F$, let $n$ be the number of [distinct variables occurring in $F$](../../conjunctive-normal-form/vars-2.md). The [deterministic DPLL search](dpll.md) on $F$ uses at most $2^{n+1}-1$ calls to its [recursive procedure](decide-with-fuel.md). The input is an ordered list of clauses, each an ordered list of literals with a natural-number variable and a Boolean polarity; variable zero is allowed. Count the root and every visited child once, including base cases. Tests, clause scans and the work of computing restrictions are not charged by this measure.
+For every finite CNF formula $F$, let $n$ be the number of [distinct variables occurring in $F$](../../normal-forms-and-cnf-transformations/conjunctive-normal-form/vars-2.md). The [deterministic DPLL search](dpll.md) on $F$ uses at most $2^{n+1}-1$ calls to its [recursive procedure](decide-with-fuel.md). The input is an ordered list of clauses, each an ordered list of literals with a natural-number variable and a Boolean polarity; variable zero is allowed. Count the root and every visited child once, including base cases. Tests, clause scans and the work of computing restrictions are not charged by this measure.
 
 ## Depends on
 
 - [The DPLL procedure](dpll.md)
 - [DPLL with a fuel budget](decide-with-fuel.md)
-- [Variables of a CNF formula](../../conjunctive-normal-form/vars-2.md)
+- [Variables of a CNF formula](../../normal-forms-and-cnf-transformations/conjunctive-normal-form/vars-2.md)
 
 ## Proof depends on
 
