@@ -13,6 +13,8 @@ Here the denotation extends pLμ with pointwise product $xy$ and coproduct $1-(1
 
 - [The probabilistic (quantitative) modal μ-calculus pLμ](probabilistic-modal-mu-calculus.md)
 - [Martin's axiom](../../../../SetTheory/forcing/martin-s-axiom/martin-axiom.md), with parameter $\aleph_1$.
+- [Stochastic tree game arenas and branching plays](stochastic-tree-game-arena.md)
+- [Winning set of a stochastic meta-parity game](meta-parity-winning-set.md)
 
 ## Expansion
 
