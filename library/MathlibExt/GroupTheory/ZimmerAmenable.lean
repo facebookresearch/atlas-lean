@@ -8,11 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
-public import MathlibExt.GroupTheory.LeftInvariantMean
+public import Mathlib.MeasureTheory.Measure.Prod
+
+/-!
+# Zimmer amenability of a measured group action
+
+The conditional expectation acts on real `L∞` spaces. Its identities are stated almost
+everywhere on representatives, so they do not require the action to preserve the probability
+measure itself.
+-/
 
 @[expose] public section
 
@@ -20,6 +27,9 @@ open MeasureTheory
 
 namespace WantedExt.GroupTheory.ZimmerAmenableWanted
 
+/-- A norm-one positive unital real-linear map on `L∞` from the product to the second
+factor, equivariant for the diagonal left action, linear over functions on the second factor
+and a left inverse to their pullback. All function identities hold almost everywhere. -/
 structure ZimmerConditionalExpectation (G S : Type*) [Group G]
     [MeasurableSpace G] [MeasurableSpace S] [MulAction G S]
     (μ : Measure G) (ν : Measure S) extends
@@ -51,7 +61,9 @@ satisfying `M(1) = 1`, extending pullback along `pr_S`, and satisfying
 `M((h ∘ pr_S) * f) = h * M(f)` for every `h` and `f`. It is equivariant for
 `(g • f)(h, s) = f(g⁻¹ * h, g⁻¹ • s)` and `(g • u)(s) = u(g⁻¹ • s)`.
 Pullbacks, products, and translations are specified by `L∞` representatives and almost-everywhere
-identities; the group action need only preserve the measure class.
+identities; the group action need only preserve the measure class. The hypotheses on the
+group, measures and action specify the Lebesgue `G`-space setting; the predicate itself only
+uses the action and measures.
 
 Sources: R. J. Zimmer, *Amenable ergodic group actions and an application to Poisson boundaries
 of random walks*, J. Funct. Anal. 27 (1978), 350–372, DOI 10.1016/0022-1236(78)90013-7;
@@ -59,13 +71,15 @@ N. Monod, *Continuous Bounded Cohomology of Locally Compact Groups*, LNM 1758 (2
 DOI 10.1007/b80626; N. Monod, *On the bounded cohomology of semi-simple groups, S-arithmetic
 groups and products*, J. Reine Angew. Math. 640 (2010), 167–202,
 DOI 10.1515/CRELLE.2010.024, arXiv:0710.5361v1, Section 3.A. -/
-def_wanted ZimmerAmenable (G S : Type*) [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [T2Space G] [LocallyCompactSpace G] [SecondCountableTopology G]
-    [MeasurableSpace G] [BorelSpace G] [MeasurableSpace S] [StandardBorelSpace S]
-    [MulAction G S] (μ : Measure G) [μ.IsHaarMeasure]
-    (ν : Measure S) [IsProbabilityMeasure ν]
-    (borel_action : Measurable (fun x : G × S ↦ x.1 • x.2))
-    (nonsingular : ∀ g : G, QuasiMeasurePreserving (fun s : S ↦ g • s) ν ν) :
-    {P : Prop // P ↔ Nonempty (ZimmerConditionalExpectation G S μ ν)}
+def ZimmerAmenable (G S : Type*) [Group G] [TopologicalSpace G]
+    [_topGroup : IsTopologicalGroup G] [_hausdorff : T2Space G]
+    [_locallyCompact : LocallyCompactSpace G] [_secondCountable : SecondCountableTopology G]
+    [MeasurableSpace G] [_borel : BorelSpace G] [MeasurableSpace S]
+    [_standardBorel : StandardBorelSpace S] [MulAction G S]
+    (μ : Measure G) [_haar : μ.IsHaarMeasure] (ν : Measure S) [_prob : IsProbabilityMeasure ν]
+    (_borel_action : Measurable (fun x : G × S ↦ x.1 • x.2))
+    (_nonsingular : ∀ g : G, QuasiMeasurePreserving (fun s : S ↦ g • s) ν ν) :
+    {P : Prop // P ↔ Nonempty (ZimmerConditionalExpectation G S μ ν)} :=
+  ⟨Nonempty (ZimmerConditionalExpectation G S μ ν), Iff.rfl⟩
 
 end WantedExt.GroupTheory.ZimmerAmenableWanted
