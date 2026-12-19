@@ -102,8 +102,9 @@ This is also equivalent to the infinitude of the pairs $(T,S)$, and to the exist
 a pair with $k\mid S$ for every positive integer $k$.
 
 Source: posed as an exercise in P. Stevenhagen, [*Number Rings*](https://websites.math.leidenuniv.nl/algebra/ant.pdf), §1,
-Exercise 30, pp. 12–13. The condition $q>0$ and the restriction to positive $T$ are made explicit
-here, as derived. -/
+Exercise 30, pp. 12–13. Triangular numbers are $m(m+1)/2$ with $m\ge1$, as in the source. The
+printed condition (iv), that $2q$ is not a rational square, omits $q>0$, without which the
+equivalence fails (e.g. at $q=-1$); the condition $q>0$ is derived here. -/
 public theorem triangular_over_square_iff (q : ℚ) :
     let V := triangularSquarePairs q
     (V.Nonempty ↔ 0 < q ∧ ¬IsSquare (2*q)) ∧ (V.Infinite ↔ V.Nonempty) ∧
