@@ -63,8 +63,9 @@ lemma cycles_not_bilateral : letI := bilateral; ¬ CauchySeq cycle :=
 
 /-- **Forward Cauchy sequences stabilize each coordinate, with no uniform time required.**
 A sequence of permutations of the naturals is Cauchy for the forward first-disagreement
-metric exactly when each input eventually has a constant value. For the two-sided metric
-one must also stabilize the inverse value at each input.
+metric $d$ exactly when the value at each input is eventually constant. A sequence is Cauchy
+for the metric $\max(d(p,q), d(p^{-1},q^{-1}))$ exactly when, in addition, the inverse value
+at each input is eventually constant.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

@@ -25,9 +25,13 @@ local notation "B" => ℕ → ℕ
 attribute [local instance] PiNat.metricSpaceNatNat forward
 
 /-- **The successor injection marks a missing point of the forward completion.**
-The completed images of the finite initial cycles converge to the point corresponding to
-successor under the marked isometry with injective self-maps of the naturals. This point is
-not the image of a permutation. The forward permutation metric itself is incomplete.
+For each $n$ let $c_n$ be the cycle $(0,1,\ldots,n)$, which sends $i$ to $i+1$ for $i<n$,
+sends $n$ to $0$ and fixes every larger number. In the completion of the permutations of
+$\mathbb N$ with the forward first-disagreement metric, the images of the $c_n$ converge to
+the point that the isometry of the completion with the injections $\mathbb N\to\mathbb N$
+(sending each permutation to its underlying function) maps to the successor map
+$i\mapsto i+1$. This point is not the image of any permutation, and the permutations of
+$\mathbb N$ with the forward metric do not form a complete metric space.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
