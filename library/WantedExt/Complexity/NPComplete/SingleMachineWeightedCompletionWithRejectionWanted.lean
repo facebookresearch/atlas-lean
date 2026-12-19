@@ -1,0 +1,70 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) is NP-complete
+
+Source:
+D. W. Engels, D. R. Karger, S. G. Kolliopoulos, S. Sengupta, R. N. Uma and J. Wein,
+"Techniques for scheduling with rejection", Journal of Algorithms 49(1) (2003), 175-191,
+doi:10.1016/S0196-6774(03)00078-6 (conference version: ESA 1998, LNCS 1461, 490-501,
+doi:10.1007/3-540-68530-8_41).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.SingleMachineWeightedCompletionWithRejectionDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.SingleMachineWeightedCompletionWithRejection
+
+/-!
+# SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) is NP-complete
+
+INSTANCE: jobs `j = 1, …, n` with a processing time `p_j`, a weight `w_j` and a rejection
+penalty `e_j` (nonnegative integers, `p_j > 0`) for one machine, and an integer bound `K`.
+QUESTION: is there a set `R` of rejected jobs and a schedule of the remaining jobs `S` on the
+machine such that `∑_{j ∈ S} w_j C_j + ∑_{j ∈ R} e_j ≤ K`, where `C_j` is the completion time
+of job `j`?
+
+This is the decision version of `1 | | ∑_S w_j C_j + ∑_R e_j` of Engels et al., which they show
+NP-complete in the ordinary sense (it has a pseudo-polynomial dynamic program; binary encoding
+of all numbers). The machine processes one job at a time without preemption: the start times
+of the accepted jobs form a one-processor schedule in the sense of Garey and Johnson [SS1]
+(`SequencingToMinimizeWeightedTardiness.IsOneProcessorSchedule`), applied to the accepted jobs
+listed in increasing order (`Finset.orderEmbOfFin`); job `j` started at `σ_j` completes at
+`C_j = σ_j + p_j`. Positive processing times are part of the instance domain, as for the [SS1]
+schedules, whose start times are one-to-one.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time) belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted singleMachineWeightedCompletionWithRejection_mem_NP :
+    singleMachineWeightedCompletionWithRejectionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to SINGLE-MACHINE SCHEDULING WITH REJECTION (weighted completion time).** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Engels, Karger, Kolliopoulos, Sengupta, Uma and Wein
+(2003). -/
+public theorem_wanted satDec_polyManyOneRed_singleMachineWeightedCompletionWithRejection :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec singleMachineWeightedCompletionWithRejectionDec
+
+end MetaMathlibExt.Complexity.NPComplete.SingleMachineWeightedCompletionWithRejection

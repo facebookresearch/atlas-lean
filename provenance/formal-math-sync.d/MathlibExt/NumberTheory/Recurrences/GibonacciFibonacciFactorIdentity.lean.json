@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/GibonacciFibonacciFactorIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3b9b0dab4ea0595fb43aa0416729e5f629f9464fbf51a50fc8d1eb4d4cd5c14d", "rationale": "Moved the gibonacci addition formula, the two-sequence identity with a Fibonacci factor, and the seed-combination identity from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean into this module and proved them with their original names, statements and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Recurrences/FibonacciFunctionIdentitiesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Move and prove the four-index gibonacci product identity (Adegoke, Proposition 36), retaining its public import from WantedExt. Also: Move and prove Adegoke’s gibonacci identity with Fibonacci-square denominators (Proposition 46), preserving its statement and public re-export.", "upstream_sha256": "6f9335f8eb5c4c34e6b006efe3ff94412a5031b46d8be6a5501c4d6b5f948e1a"}
-  ]
-}

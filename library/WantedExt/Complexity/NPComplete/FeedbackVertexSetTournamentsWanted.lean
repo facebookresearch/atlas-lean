@@ -1,0 +1,74 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# FEEDBACK VERTEX SET in tournaments is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT7] FEEDBACK VERTEX SET;
+E. Speckenmeyer, "On feedback problems in digraphs", in *Graph-Theoretic Concepts in Computer
+Science (WG '89)*, Lecture Notes in Computer Science 411, Springer (1990), 218-231,
+doi:10.1007/3-540-52292-1_16 (reduction from VERTEX COVER to FEEDBACK VERTEX SET in tournaments);
+recorded in M. Mnich, V. Vassilevska Williams and L. A. Végh, "A 7/3-approximation for feedback
+vertex sets in tournaments", arXiv:1511.01137 (2015), Section 1 ("The Feedback Vertex Set problem
+remains NP-complete and APX-hard in tournaments").
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.Complexity.Karp.Clique
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetTournamentsDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTournaments
+
+open FeedbackVertexSetDirectedDegreeTwo (FeedbackVertexSetDirectedInstance SimpleArcs
+  FeedbackVertexSetDirectedFeasible)
+
+/-!
+# FEEDBACK VERTEX SET in tournaments is NP-complete
+
+INSTANCE: a tournament `T = (V, A)`, i.e. a directed graph with exactly one arc between every two
+distinct vertices (an orientation of the complete graph), and a positive integer `K ≤ |V|`.
+QUESTION: is there a subset `V' ⊆ V` with `|V'| ≤ K` such that `V'` contains at least one vertex
+from every directed cycle in `T`?
+
+This is FEEDBACK VERTEX SET ([GT7]) restricted to tournaments. The instance type (vertex count, arc
+list, bound), the digraph conditions `SimpleArcs` (no loops or repeated arcs, endpoints below `n`)
+and the question `FeedbackVertexSetDirectedFeasible` (a `Finset` of at most `K` vertices meeting
+every closed directed walk of positive length, equivalently every directed cycle) are those of
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetDirectedDegreeTwoDefs`, reused unchanged without
+its degree bound. The restriction adds that the digraph is a tournament (`IsTournament`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
+-/
+
+/-- **FEEDBACK VERTEX SET belongs to NP on tournaments.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted feedbackVertexSetTournaments_mem_NP :
+    feedbackVertexSetTournamentsDec ∈ Cslib.Complexity.NP
+
+/-- **VERTEX COVER reduces to FEEDBACK VERTEX SET on tournaments.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT7]; Speckenmeyer (1990);
+Mnich, Vassilevska Williams and Végh (2015). -/
+public theorem_wanted vertexCoverDec_polyManyOneRed_feedbackVertexSetTournaments :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.vertexCoverDec feedbackVertexSetTournamentsDec
+
+end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTournaments

@@ -1,0 +1,69 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# GRAPH GRUNDY NUMBERING for planar digraphs with degree bounds is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT56];
+A. S. Fraenkel, "Planar kernel and Grundy with d ≤ 3, dout ≤ 2, din ≤ 2 are NP-complete",
+Discrete Applied Mathematics 3 (1981), 257-262, doi:10.1016/0166-218X(81)90003-2.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBoundedDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBounded
+
+/-!
+# GRAPH GRUNDY NUMBERING for planar digraphs with degree bounds is NP-complete
+
+INSTANCE: a directed graph `G = (V, A)` whose underlying graph is planar and in which every
+vertex has total degree at most `3`, in-degree at most `2` and out-degree at most `2`.
+QUESTION: does `G` have a Grundy numbering, i.e., a function `f : V → ℤ₀⁺` such that, for each
+`v ∈ V`, `f(v)` is the least nonnegative integer not contained in the set
+`{f(u) : u ∈ V, (v, u) ∈ A}`?
+
+This is the restriction of GRAPH GRUNDY NUMBERING ([GT56], `GraphGrundyNumberingWanted`) to
+Fraenkel's class: planar digraphs with `d ≤ 3`, `d_out ≤ 2`, `d_in ≤ 2`. The instance type,
+digraph and question are the parent's; `WellFormed` is the parent's plus the restriction.
+Planarity is MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing,
+equivalent to planarity for finite simple graphs by Fáry's theorem, as in
+`PlanarSubgraphWanted`) of the underlying undirected graph `SimpleGraph.fromRel
+(GraphGrundyNumbering.Graph i).Adj`. The out-degree of `v` is the number of arcs `(v, u)`, the
+in-degree the number of arcs `(u, v)`, and the total degree their sum.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **GRAPH GRUNDY NUMBERING for planar digraphs with degree bounds belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted planarGrundyNumberingDegreeBounded_mem_NP :
+    planarGrundyNumberingDegreeBoundedDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to GRAPH GRUNDY NUMBERING for planar digraphs with degree bounds.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT56]; Fraenkel (1981). -/
+public theorem_wanted satDec_polyManyOneRed_planarGrundyNumberingDegreeBounded :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarGrundyNumberingDegreeBoundedDec
+
+end MetaMathlibExt.Complexity.NPComplete.PlanarGrundyNumberingDegreeBounded

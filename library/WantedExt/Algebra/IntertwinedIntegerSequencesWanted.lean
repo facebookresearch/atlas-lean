@@ -1,0 +1,156 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Algebra.Polynomial.Laurent
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.NumberTheory.Divisors
+public import Mathlib.RingTheory.Polynomial.Chebyshev
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.RingTheory.PowerSeries.Exp
+public import Mathlib.RingTheory.PowerSeries.Inverse
+public import Mathlib.RingTheory.PowerSeries.Substitution
+public import Mathlib.Algebra.MonoidAlgebra.Defs
+public import MathlibExt.Algebra.Polynomial.ChebyshevCPartialSum
+public import MathlibExt.Algebra.Polynomial.ChebyshevCPartialSumLaurent
+public import MathlibExt.Algebra.Polynomial.ChebyshevCPartialSumTopCoeffs
+public import MathlibExt.Algebra.Polynomial.ChebyshevCPositivity
+public import MathlibExt.Algebra.Polynomial.ChebyshevCTrace
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerTopCoefficient
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerLaurentCoefficients
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerChebyshevApproximation
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerPositivity
+public import MathlibExt.Algebra.Polynomial.KasselReutenauerSquareDivisibility
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth
+public import MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormMultiplicativeRootOfUnity
+
+/-!
+# Pairs of intertwined integer sequences (Kassel–Reutenauer)
+
+Statements from C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer
+Sequences*, Journal of Integer Sequences 29 (2026), Article 26.4.4
+(arXiv:2507.15780).
+
+Notation used throughout:
+
+* `Polynomial.Chebyshev.C ℤ k` is the paper's monic Chebyshev polynomial
+  `T̄_k(X)` (`T̄_k(q + q⁻¹) = q^k + q^{-k}`, `T̄_0 = 2`, `T̄_1 = X`).
+* `chebyshevCPartialSum n` is the paper's `F_n(X) = 1 + ∑_{k=1}^n T̄_k(X)`.
+* `kasselReutenauerPoly n` is the paper's `P̄_n(X)`, with
+  `P̄_n(q + q⁻¹) = P_n(q) / q^{n-1}`; in the ring `ℤ[T;T⁻¹]` of Laurent
+  polynomials in `q = T 1`, the Laurent polynomial `P_n(q) / q^{n-1}` is
+  `aeval (T 1 + T (-1)) (kasselReutenauerPoly n)` and, by the paper's relation
+  `C_n(q) / q^n = q⁻¹ (q - 1)² P_n(q) / q^{n-1}`, the Laurent polynomial
+  `C_n(q) / q^n` is `(T 1 - 2 + T (-1)) * aeval (T 1 + T (-1)) (kasselReutenauerPoly n)`.
+
+Proposition 3.1, the positivity of `T̄_k(x)` for real `x ≥ 2`
+(`chebyshevC_eval_pos_of_two_le`), is proved in
+`MathlibExt.Algebra.Polynomial.ChebyshevCPositivity`.
+The theorem `kasselReutenauer_C_div_pow_eq_sum` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerCDivPowEqSum`.
+The theorem `kasselReutenauerPoly_abs_eval_multiplicative_iff` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyAbsEvalMultiplicativeIff`.
+The theorem `kasselReutenauerPoly_norm_almost_multiplicative_sixth` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormAlmostMultiplicativeSixth`.
+The theorem `kasselReutenauerPoly_norm_multiplicative_rootOfUnity` is proved in
+`MathlibExt.Algebra.IntertwinedIntegerSequencesKasselReutenauerPolyNormMultiplicativeRootOfUnity`.
+-/
+
+open Polynomial
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+/-- **Small values of the coefficients $a_{n,i}$.** The Kassel–Reutenauer coefficients satisfy
+$a_{1,0} = 1$, $a_{2,0} = a_{2,1} = 1$, $a_{3,0} = 0$ and $a_{3,1} = a_{3,2} = 1$.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
+Journal of Integer Sequences 29 (2026), Article 26.4.4, (2.3) and Table 2. -/
+public theorem kasselReutenauerCoeff_small :
+    kasselReutenauerCoeff 1 0 = 1 ∧ kasselReutenauerCoeff 2 0 = 1 ∧
+      kasselReutenauerCoeff 2 1 = 1 ∧ kasselReutenauerCoeff 3 0 = 0 ∧
+      kasselReutenauerCoeff 3 1 = 1 ∧ kasselReutenauerCoeff 3 2 = 1 := by
+  decide
+
+/-- **The first Kassel–Reutenauer polynomial.** The Kassel–Reutenauer polynomial $\bar P_1$ is the
+constant polynomial $1$.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
+Journal of Integer Sequences 29 (2026), Article 26.4.4, Table 2. -/
+public theorem kasselReutenauerPoly_one : kasselReutenauerPoly 1 = 1 := by
+  have h : kasselReutenauerCoeff 1 0 = 1 := by decide
+  simp [kasselReutenauerPoly, h]
+
+/-- **The Kassel–Reutenauer polynomial $\bar P_2$.** The Kassel–Reutenauer polynomial
+$\bar P_2(X) \in \mathbb{Z}[X]$ equals $X + 1$.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
+Journal of Integer Sequences 29 (2026), Article 26.4.4, Table 2. -/
+public theorem kasselReutenauerPoly_two : kasselReutenauerPoly 2 = X + 1 := by
+  have h0 : kasselReutenauerCoeff 2 0 = 1 := by decide
+  have h1 : kasselReutenauerCoeff 2 1 = 1 := by decide
+  simp [kasselReutenauerPoly, h0, h1, add_comm]
+
+/-- **The third Kassel–Reutenauer polynomial.** The Kassel–Reutenauer polynomial $\bar P_3$ is
+$X^2 + X - 2$.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
+Journal of Integer Sequences 29 (2026), Article 26.4.4, Table 2. -/
+public theorem kasselReutenauerPoly_three : kasselReutenauerPoly 3 = X ^ 2 + X - 2 := by
+  have h0 : kasselReutenauerCoeff 3 0 = 0 := by decide
+  have h1 : kasselReutenauerCoeff 3 1 = 1 := by decide
+  have h2 : kasselReutenauerCoeff 3 2 = 1 := by decide
+  have hI : Finset.Icc 1 (3 - 1) = {1, 2} := by decide
+  rw [kasselReutenauerPoly, hI, Finset.sum_pair (by decide), h0, h1, h2]
+  simp only [Nat.cast_ofNat, Nat.cast_one, Nat.cast_zero, one_mul, zero_add]
+  rw [Chebyshev.C_one, Chebyshev.C_two]
+  ring
+
+
+/-- **Zeta function of the Hilbert scheme of points on the two-dimensional torus.** Let $p$ be a
+prime, $k \ge 1$, $q = p^k$ and $n \ge 1$. For $m \ge 1$ let $\mathbb{F}_{q^m}$ be the field with
+$q^m$ elements and let $N_m$ be the number of ideals $I$ of the Laurent polynomial ring
+$\mathbb{F}_{q^m}[x^{\pm 1}, y^{\pm 1}]$ (the group algebra of $\mathbb{Z} \times \mathbb{Z}$)
+such that the quotient by $I$ has dimension $n$ over $\mathbb{F}_{q^m}$; this is the number of
+$\mathbb{F}_{q^m}$-points of the Hilbert scheme $H^n$ of $n$ points on the torus. For an odd
+divisor $d$ of $n$ put $r_n(d) = n/d - (d + 1)/2$, $a_d = n + r_n(d)$ and $b_d = n - r_n(d)$.
+Then the zeta function $Z(t) = \exp\big(\sum_{m \ge 1} N_m t^m / m\big)$, a formal power series
+with rational coefficients, is
+$$Z(t) = \prod_{d} \frac{(1-q^{a_d}t)(1-q^{b_d}t)}{(1-q^{a_d+1}t)(1-q^{b_d-1}t)},$$
+the product running over the odd divisors $d$ of $n$.
+
+The exponents $a_d$, $b_d$, $a_d + 1$ and $b_d - 1$ are nonnegative integers.
+
+Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*, Journal of
+Integer Sequences 29 (2026), Article 26.4.4, Proposition 5.5 (`jis-2026-26.4.4-prop-25`). -/
+public theorem_wanted hilbertSchemeTorus_zeta_eq_prod (p k n : ℕ) [Fact p.Prime] (hk : 0 < k)
+    (hn : 1 ≤ n) :
+    let q : ℚ := (p : ℚ) ^ k
+    let N : ℕ → ℕ := fun m =>
+      Nat.card {I : Ideal (AddMonoidAlgebra (GaloisField p (k * m)) (ℤ × ℤ)) //
+        Module.finrank (GaloisField p (k * m))
+          (AddMonoidAlgebra (GaloisField p (k * m)) (ℤ × ℤ) ⧸ I) = n}
+    let r : ℕ → ℤ := fun d => ((n / d : ℕ) : ℤ) - ((d + 1) / 2 : ℕ)
+    PowerSeries.subst (PowerSeries.mk fun m : ℕ => if m = 0 then (0 : ℚ) else (N m : ℚ) / m)
+        (PowerSeries.exp ℚ) =
+      ∏ d ∈ n.divisors.filter Odd,
+        (1 - PowerSeries.C (q ^ ((n : ℤ) + r d)) * PowerSeries.X) *
+          (1 - PowerSeries.C (q ^ ((n : ℤ) - r d)) * PowerSeries.X) *
+          ((1 - PowerSeries.C (q ^ ((n : ℤ) + r d + 1)) * PowerSeries.X) *
+            (1 - PowerSeries.C (q ^ ((n : ℤ) - r d - 1)) * PowerSeries.X))⁻¹
+
+end
+
+end MetaMathlibExt

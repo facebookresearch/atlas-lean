@@ -1,0 +1,141 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Completely additive height functions
+
+Statements from Hartosh Singh Bal, *Completely Additive Height Functions: Profile
+Laws, Matula Bounds, and Inverse Growth*, INTEGERS 26 (2026), Article A116.
+The statement `isGreatest_primeIndexHeight_level` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel`.
+The statement `sum_height_asymptotic` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic`.
+The statement `matula_isGreatest_level` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel`.
+The statement `canonicalSeq_averageOrder` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder`.
+The statement `canonicalSeq_planePartitionProfile_growth` is proved in
+`MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth`.
+
+A height function is a completely additive `H : ℕ → ℕ` (on positive integers) with `H(p) ≥ 1`
+for every prime `p` and only finitely many primes at each height `n ≥ 1`. Primes are indexed
+from one: `p₁ = 2, p₂ = 3, …`, so `pᵢ = Nat.nth Nat.Prime (i - 1)`, and the index of a prime `p`
+is `Nat.count Nat.Prime p + 1`. Iteratively defined height functions (Matula's
+`H(pᵢ) = H(i) + 1`) are stated for every completely additive `H` satisfying the defining
+equations, which determine `H` uniquely by strong induction.
+-/
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import MathlibExt.NumberTheory.BalLogarithmicIntegralSum
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeight
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.Iterative
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightIsGreatestPrimeIndexHeightLevel
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightExistsHeightFunctionWithProfile
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightSumHeightAsymptotic
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeight.ProfileSimplePole
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaMin
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightMatulaIsGreatestLevel
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqAverageOrder
+public import MathlibExt.NumberTheory.CompletelyAdditiveHeightCanonicalSeqPlanePartitionProfileGrowth
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+open Filter
+
+/-- **Rosser–Schoenfeld bounds for the $k$-th prime.** Write $p_k$ for the $k$-th prime, indexed
+from one ($p_1 = 2$). There is a natural number $k_0$ such that every $k \ge k_0$ satisfies
+$k (\log k + \log \log k - 1) \le p_k \le k (\log k + \log \log k)$.
+
+Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+and Inverse Growth*, INTEGERS 26 (2026), Article A116, Lemma 1 (`integers-2026-A116-lem-1`),
+quoting Rosser and Schoenfeld. -/
+public theorem_wanted nthPrimeOne_rosser_schoenfeld :
+    ∃ k₀ : ℕ, ∀ k ≥ k₀,
+      (k : ℝ) * (Real.log k + Real.log (Real.log k) - 1) ≤ nthPrimeOne k ∧
+        (nthPrimeOne k : ℝ) ≤ k * (Real.log k + Real.log (Real.log k))
+
+/-- **Meinardus' theorem.** Let $b_0, b_1, b_2, \dots$ be nonnegative reals with $b_k \ne 0$ for
+some $k \ge 1$, and let $a_n$ be the coefficients of the weighted partition product
+$\prod_{k \ge 1} (1 - q^k)^{-b_k}$. Suppose that the weights satisfy Meinardus' hypotheses
+(M1)–(M3) with exponent $\alpha > 0$, residue $A > 0$ and continuation $G$, and put
+$\kappa = (\operatorname{Re} G(0) - 1 - \alpha/2)/(\alpha + 1)$ and
+$C_2 = (1 + 1/\alpha)\,(A\,\Gamma(\alpha + 1)\,\zeta(\alpha + 1))^{1/(\alpha + 1)}$. Then there is
+$C_1 > 0$ with $a_n \sim C_1 n^{\kappa} \exp(C_2 n^{\alpha/(\alpha + 1)})$ as $n \to \infty$, and
+$\log a_n \sim C_2 n^{\alpha/(\alpha + 1)}$ as $n \to \infty$.
+
+Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+and Inverse Growth*, INTEGERS 26 (2026), Article A116, Theorem 3 (`integers-2026-A116-thm-3`),
+quoting Meinardus. -/
+public theorem_wanted meinardus_asymptotic {b : ℕ → ℝ} (hb : ∀ k, 0 ≤ b k)
+    (hb0 : ∃ k, 1 ≤ k ∧ b k ≠ 0) {α A : ℝ} (hα : 0 < α) (hA : 0 < A) {G : ℂ → ℂ}
+    (hM : MeinardusHypotheses b α A G) :
+    let κ := ((G 0).re - 1 - α / 2) / (α + 1)
+    let C₂ := (1 + 1 / α) *
+      (A * Real.Gamma (α + 1) * (riemannZeta (α + 1)).re) ^ (1 / (α + 1))
+    (∃ C₁ : ℝ, 0 < C₁ ∧ Asymptotics.IsEquivalent atTop (fun n : ℕ => weightedPartitionCoeff b n)
+      (fun n : ℕ => C₁ * (n : ℝ) ^ κ * Real.exp (C₂ * (n : ℝ) ^ (α / (α + 1))))) ∧
+      Asymptotics.IsEquivalent atTop (fun n : ℕ => Real.log (weightedPartitionCoeff b n))
+        (fun n : ℕ => C₂ * (n : ℝ) ^ (α / (α + 1)))
+
+/-- **Meinardus asymptotics for the levels of a height function.** Let $H$ be a height function,
+for $k \ge 0$ let $\pi_k$ be the number of primes $p$ with $H(p) = k$, and for $n \ge 0$ let $N_n$
+be the number of integers $m \ge 1$ with $H(m) = n$. Let $\alpha > 0$ and $C > 0$ be real numbers
+and suppose that the weights $(\pi_k)$ satisfy Meinardus' hypotheses with exponent $\alpha$,
+residue $C$ and some continuation $G$. Put
+$C_2 = (1 + 1/\alpha)\bigl(C\,\Gamma(\alpha + 1)\,\zeta(\alpha + 1)\bigr)^{1/(\alpha+1)}$. Then
+there are real numbers $C_1 > 0$ and $\kappa$ with
+$N_n \sim C_1 n^{\kappa} \exp\bigl(C_2 n^{\alpha/(\alpha+1)}\bigr)$ as $n \to \infty$, and
+$\log N_n \sim C_2 n^{\alpha/(\alpha+1)}$ as $n \to \infty$.
+
+Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+and Inverse Growth*, INTEGERS 26 (2026), Article A116, Theorem 4 (`integers-2026-A116-thm-4`). -/
+public theorem_wanted heightLevel_card_meinardus {H : ℕ → ℕ} (hH : IsHeightFunction H)
+    {α C : ℝ} (hα : 0 < α) (hC : 0 < C) {G : ℂ → ℂ}
+    (hM : MeinardusHypotheses (fun k => ({p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ)) α C G) :
+    let C₂ := (1 + 1 / α) *
+      (C * Real.Gamma (α + 1) * (riemannZeta (α + 1)).re) ^ (1 / (α + 1))
+    (∃ C₁ κ : ℝ, 0 < C₁ ∧ Asymptotics.IsEquivalent atTop
+      (fun n : ℕ => (Nat.card {m : ℕ // 0 < m ∧ H m = n} : ℝ))
+      (fun n : ℕ => C₁ * (n : ℝ) ^ κ * Real.exp (C₂ * (n : ℝ) ^ (α / (α + 1))))) ∧
+      Asymptotics.IsEquivalent atTop
+        (fun n : ℕ => Real.log (Nat.card {m : ℕ // 0 < m ∧ H m = n} : ℝ))
+        (fun n : ℕ => C₂ * (n : ℝ) ^ (α / (α + 1)))
+
+/-- **Identifying the profile from the growth of the levels.** Let $H$ be a height function, for
+$k \ge 0$ let $\pi_k$ be the number of primes $p$ with $H(p) = k$, and for $n \ge 0$ let $N_n$ be
+the number of integers $m \ge 1$ with $H(m) = n$. Let $r > 0$ and $A > 0$ be real numbers and
+suppose that the weights $(\pi_k)$ satisfy Meinardus' hypotheses with exponent $r$, residue $A$
+and some continuation $G$. Suppose further that $N_n \sim C_1 n^{\kappa} \exp(C_2 n^{\beta})$ as
+$n \to \infty$ for real numbers $C_1 > 0$, $C_2 > 0$, $\kappa$ and $\beta$ with $0 < \beta < 1$.
+Then $\beta = r/(r + 1)$, $r = \beta/(1 - \beta)$,
+$C_2 = (1 + 1/r)\bigl(A\,\Gamma(r + 1)\,\zeta(r + 1)\bigr)^{1/(r+1)}$, and
+$\sum_{k=1}^{\lfloor x \rfloor} \pi_k \sim (A/r)\, x^r$ as the real number $x$ tends to $\infty$.
+
+Source: Hartosh Singh Bal, *Completely Additive Height Functions: Profile Laws, Matula Bounds,
+and Inverse Growth*, INTEGERS 26 (2026), Article A116, Corollary 1 (`integers-2026-A116-cor-1`). -/
+public theorem_wanted heightProfile_identification {H : ℕ → ℕ} (hH : IsHeightFunction H)
+    {r A : ℝ} (hr : 0 < r) (hA : 0 < A) {G : ℂ → ℂ}
+    (hM : MeinardusHypotheses (fun k => ({p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ)) r A G)
+    {C₁ C₂ κ β : ℝ} (hC₁ : 0 < C₁) (hC₂ : 0 < C₂) (hβ0 : 0 < β) (hβ1 : β < 1)
+    (hN : Asymptotics.IsEquivalent atTop
+      (fun n : ℕ => (Nat.card {m : ℕ // 0 < m ∧ H m = n} : ℝ))
+      (fun n : ℕ => C₁ * (n : ℝ) ^ κ * Real.exp (C₂ * (n : ℝ) ^ β))) :
+    β = r / (r + 1) ∧ r = β / (1 - β) ∧
+      C₂ = (1 + 1 / r) * (A * Real.Gamma (r + 1) * (riemannZeta (r + 1)).re) ^ (1 / (r + 1)) ∧
+      Asymptotics.IsEquivalent atTop
+        (fun x : ℝ => (∑ k ∈ Finset.Icc 1 ⌊x⌋₊, {p : ℕ | p.Prime ∧ H p = k}.ncard : ℝ))
+        (fun x : ℝ => A / r * x ^ r)
+
+end
+
+end MetaMathlibExt

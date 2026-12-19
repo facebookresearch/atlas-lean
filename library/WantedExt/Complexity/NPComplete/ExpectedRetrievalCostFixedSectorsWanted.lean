@@ -1,0 +1,91 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# EXPECTED RETRIEVAL COST with a fixed number of sectors is NP-complete
+
+Source:
+M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
+Theory of NP-Completeness*, W. H. Freeman (1979), problem [SR4] EXPECTED RETRIEVAL COST, p. 227,
+comment: "NP-complete and solvable in pseudo-polynomial time for each fixed m ≥ 2";
+R. A. Cody and E. G. Coffman, Jr., "Record allocation for minimizing expected retrieval costs on
+drum-like storage devices", Journal of the ACM 23 (1976), 103-115, doi:10.1145/321921.321933;
+Garey and Johnson (1979), problem [SP19] MINIMUM SUM OF SQUARES, p. 225, comment: "NP-complete in
+the ordinary sense and solvable in pseudo-polynomial time for any fixed K".
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectorsDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectors
+
+open MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost (toRat retrievalCost)
+
+/-!
+# EXPECTED RETRIEVAL COST with a fixed number of sectors is NP-complete
+
+For a fixed number `m ≥ 2` of sectors:
+INSTANCE: a set `R` of records, a rational probability `p(r) ∈ [0, 1]` for each `r ∈ R`, with
+`∑_{r ∈ R} p(r) = 1`, and a positive rational bound `K`. QUESTION: is there a partition of `R`
+into disjoint subsets `R₁, R₂, …, Rₘ` such that, if `p(Rᵢ) = ∑_{r ∈ Rᵢ} p(r)` and the
+"latency cost" `d(i, j)` is defined to be `j - i - 1` if `1 ≤ i < j ≤ m` and to be
+`m - i + j - 1` if `1 ≤ j ≤ i ≤ m`, then the sum over all ordered pairs `i, j`, `1 ≤ i, j ≤ m`,
+of `p(Rᵢ) · p(Rⱼ) · d(i, j)` is at most `K`?
+
+This is EXPECTED RETRIEVAL COST (`MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCost`)
+with the number of sectors a constant `m` of the problem rather than part of the instance; one
+`theorem_wanted` states NP-completeness for every fixed `m ≥ 2`. The allocation (a surjective map
+`f : R → Fin m`, `Rᵢ = f⁻¹(i)`, so every block of the partition is nonempty) and its cost
+(`retrievalCost`) are the parent's.
+
+The bound is rational here, where the parent (following Garey and Johnson's INSTANCE line) takes
+a positive integer `K`. For fixed `m` an integer bound loses the problem: since `d(i, i) = m - 1`
+and `d(i, j) + d(j, i) = m - 2` for `i ≠ j`, and `∑ p(Rᵢ) = 1`, the cost equals
+`(m - 2) / 2 + (m / 2) · ∑ᵢ p(Rᵢ)²`. For `m = 2` it is `p(R₁)² + p(R₂)² ≤ 1`, so every instance
+with at least two records would be a yes-instance for every positive integer `K`. With a rational
+bound the problem is, by the same identity, MINIMUM SUM OF SQUARES ([SP19]) with `m` parts: for
+sizes `s(a) ∈ ℤ⁺` with total `S`, take `p(a) = s(a) / S` and
+`K = (m - 2) / 2 + (m / 2) · J / S²`; then `∑ᵢ (∑_{a ∈ Aᵢ} s(a))² ≤ J` exactly when the cost is at
+most `K` (a partition meeting `J` with empty parts refines to one with nonempty parts, because
+splitting a part lowers the sum of squares). Garey and Johnson record [SP19] as NP-complete for
+every fixed number of parts `≥ 2`; for `m = 2` the bound `K = 1/2` asks whether
+`p(R₁) = p(R₂) = 1/2`, which is PARTITION. Integer bounds remain instances (`K = a / 1`).
+Probabilities and the bound are pairs `(a, b)` of naturals meaning `a / b` with `0 < b`. Numbers
+use the binary encoding (the problem is solvable in pseudo-polynomial time for each fixed `m`).
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted expectedRetrievalCostFixedSectors_mem_NP (m : ℕ) (_hm : 2 ≤ m) :
+    expectedRetrievalCostFixedSectorsDec m ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to EXPECTED RETRIEVAL COST with a fixed number `m ≥ 2` of sectors.** The
+reduction is polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [SR4], comment; Cody and Coffman
+(1976); for the rational bound, Garey and Johnson (1979), [SP19], comment, through the identity in
+the module docstring. -/
+public theorem_wanted satDec_polyManyOneRed_expectedRetrievalCostFixedSectors (m : ℕ)
+    (_hm : 2 ≤ m) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec (expectedRetrievalCostFixedSectorsDec m)
+
+end MetaMathlibExt.Complexity.NPComplete.ExpectedRetrievalCostFixedSectors

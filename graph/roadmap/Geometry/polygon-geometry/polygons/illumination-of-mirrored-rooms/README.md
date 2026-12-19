@@ -1,0 +1,16 @@
+# Illumination of mirrored rooms
+
+- [The Euclidean plane](../../../euclidean-geometry/isometries-and-symmetry/classification-of-plane-isometries/plane.md)
+- [Cyclic successor of an index](cyclic-succ.md)
+- [Walls of a polygonal room](wall-segment.md)
+- [Polygonal rooms](polygonal-room.md)
+- [The closed room](closed-room.md)
+- [The line through a point in a given direction](line-through.md)
+- [Wall tangents of a mirrored room](is-wall-tangent-at.md)
+- [Unit direction between two points](unit-direction.md)
+- [Reflection of a vector in a line](reflect-in-line.md)
+- [Vertices and legs of a reflected path](vertices-and-legs-of-a-path/README.md)
+- [Light paths in a mirrored room](light-path.md)
+- [Illumination in a mirrored room](illuminates.md)
+- [Mirrored room illumination: every point lights every point](every-point-illuminates-every-point.md)
+- [Tokarsky: mirrored rooms not illuminable from every point](every-point-illuminates-every-point-refu.md)
