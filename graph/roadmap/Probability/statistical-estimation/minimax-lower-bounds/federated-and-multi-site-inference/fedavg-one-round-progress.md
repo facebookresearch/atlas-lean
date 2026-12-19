@@ -23,12 +23,13 @@ where $\mathcal E_r$ is the [local-update drift of FedAvg](fedavg-local-update-d
 
 ## Proof depends on
 
-None.
+
+- [Conditional mean of FedAvg virtual local displacements](fedavg-virtual-local-displacement-mean.md)
+- [Local drift controls FedAvg gradient perturbations](fedavg-gradient-perturbation-from-local-drift.md)
 
 ## Expansion
 
-- Prove that the virtual local iterates $y_{i,k}^r$ are independent of the sampled cohort $\mathcal{S}^r$ and satisfy the exact expectation identity $\mathbb{E}_{\mathcal{S}^r}[\frac{1}{S}\sum_{i \in \mathcal{S}^r} (y_{i,k}^r - x^{r-1})] = \frac{1}{N}\sum_{i=1}^N (y_{i,k}^r - x^{r-1})$ (Karimireddy et al., 2020, Appendix D.3, proof of Lemma 7).
-- Prove that uniform without-replacement cohort sampling of size $S$ from $N$ clients contributes variance at most $\frac{N - S}{S(N - 1)}$ times the client-gradient dispersion around the global average (used without proof in Karimireddy et al., 2020, Appendix D.3, proof of Lemma 7).
+The proof dependencies establish the conditional cohort-mean identity for virtual local displacements under independent cohort selection and bound the sampled true-gradient perturbation by the pre-step local drift. It remains to prove the exact finite-population variance bound for the client gradients at the server model, including zero sampling variance under full participation, and to justify the stochastic-gradient contribution for adaptive local iterates before assembling the one-round estimate.
 
 ## Sources
 
