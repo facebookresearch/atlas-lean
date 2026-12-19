@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.TernaryCongruenceRealBoxWitness
+import Mathlib.Tactic.NormNum
 
 open MetaMathlibExt
 
