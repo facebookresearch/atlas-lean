@@ -12,7 +12,7 @@ A good expansion adds a page for the reduction the source's two-layer constructi
 
 ## Depends on
 
-- [Transformer layers, numeric regimes and decoding conventions](transformer-layers-numeric-regimes-and-decoding-conventions.md)
+- [Rational attention and averaging over maxima](rational-attention.md): the uniform tie rule for the hardmax branch.
 - [Softmax](../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
