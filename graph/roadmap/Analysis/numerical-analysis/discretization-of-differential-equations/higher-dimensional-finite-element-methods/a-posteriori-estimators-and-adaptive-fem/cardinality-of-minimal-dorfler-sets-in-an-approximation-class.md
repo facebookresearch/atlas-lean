@@ -23,13 +23,14 @@ $$
 
 - [Dörfler property of the refined elements under total-error reduction](dorfler-property-of-refined-elements-under-total-error-reduction.md)
 - [Overlay of two conforming bisection refinements](overlay-of-conforming-bisection-refinements.md)
+- [Global upper and lower bounds for the volume-scaled residual estimator](global-bounds-for-the-volume-scaled-residual-estimator.md)
 - [Galerkin orthogonality](../../c-a-s-lemma/galerkin-orthogonality.md)
 
 ## Remarks
 
-The source's claims beyond the statement above. The source writes the bound with the factor $C_D^{1/(2s)}$ explicit, where $C_D$ is the constant of its quasi-optimality of the total error (Lemma 5.2), and hides in its constant only quantities that depend on the shape regularity of $\mathcal{T}_0$, on $b$ and on $r$. The proof compares $\mathcal{T}_k$ with a triangulation of $\mathbb{T}$ that reaches a fixed fraction of the current total error with few elements and applies the Dörfler property of the refined elements of their overlay; the source credits the use of minimal cardinality to Stevenson (2007).
+The source's claims beyond the statement above. The source writes the bound with the factor $C_D^{1/(2s)}$ explicit, where $C_D$ is the constant of its quasi-optimality of the total error (Lemma 5.2), and hides in its constant only quantities that depend on the shape regularity of $\mathcal{T}_0$, on $b$ and on $r$. The proof compares $\mathcal{T}_k$ with a triangulation of $\mathbb{T}$ that reaches a fixed fraction of the current total error with few elements and applies the Dörfler property of the refined elements of their overlay. To bound the total error of the Galerkin solution on the overlay by that of the approximation on the comparison triangulation, it argues as in Lemma 5.2 (Galerkin orthogonality and the oscillation bound of Corollary 3.5), now with the monotonicity of the oscillation under refinement (Remark 2.1), since the overlay refines the comparison triangulation; the source credits the use of minimal cardinality to Stevenson (2007).
 
 ## Sources
 
-- [J. M. Cascon, C. Kreuzer, R. H. Nochetto, and K. G. Siebert, Quasi-optimal convergence rate for an adaptive finite element method, *SIAM J. Numer. Anal.* 46 (2008), 2524–2550](https://doi.org/10.1137/07069047X), §5.1, the approximation class $\mathbb{A}_s$, Lemma 5.2 and Assumption 5.8(b), and §5.2, Lemma 5.10 with its proof, with $A = I$ and $c = 0$.
+- [J. M. Cascon, C. Kreuzer, R. H. Nochetto, and K. G. Siebert, Quasi-optimal convergence rate for an adaptive finite element method, *SIAM J. Numer. Anal.* 46 (2008), 2524–2550](https://doi.org/10.1137/07069047X), §2.4, Remark 2.1, §5.1, the approximation class $\mathbb{A}_s$, Lemma 5.2 and Assumption 5.8(b), and §5.2, Lemma 5.10 with its proof, with $A = I$ and $c = 0$.
 - R. Stevenson, Optimality of a standard adaptive finite element method, *Found. Comput. Math.* 7 (2007), 245–269 (not read; unverified).

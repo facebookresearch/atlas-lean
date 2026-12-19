@@ -16,7 +16,7 @@ In the setting of [the adaptive loop for the Poisson problem](conforming-bisecti
     C_2 \, \eta_{\mathcal{T}}(U, \mathcal{T})^2 \le \|\nabla(u - U)\|_{L^2(\Omega)}^2 + \operatorname{osc}_{\mathcal{T}}(f)^2 .
     $$
 
-Moreover, every $V \in \mathbb{V}(\mathcal{T})$ and $T \in \mathcal{T}$ satisfy $h_T \|f - \Pi_T f\|_{L^2(T)} \le \eta_{\mathcal{T}}(V, T)$, so $\operatorname{osc}_{\mathcal{T}}(f) \le \eta_{\mathcal{T}}(V, \mathcal{T})$.
+Moreover, every $V \in \mathbb{V}(\mathcal{T})$ and $T \in \mathcal{T}$ satisfy $h_T \|f - \Pi_T f\|_{L^2(T)} \le \eta_{\mathcal{T}}(V, T)$, so $\operatorname{osc}_{\mathcal{T}}(f) \le \eta_{\mathcal{T}}(V, \mathcal{T})$. Both quantities are monotone under refinement: if $\mathcal{T}, \mathcal{T}_* \in \mathbb{T}$ with $\mathcal{T} \le \mathcal{T}_*$, then $\operatorname{osc}_{\mathcal{T}_*}(f) \le \operatorname{osc}_{\mathcal{T}}(f)$ and $\eta_{\mathcal{T}_*}(V, \mathcal{T}_*) \le \eta_{\mathcal{T}}(V, \mathcal{T})$ for every $V \in \mathbb{V}(\mathcal{T})$.
 
 ## Depends on
 
@@ -31,7 +31,7 @@ Moreover, every $V \in \mathbb{V}(\mathcal{T})$ and $T \in \mathcal{T}$ satisfy 
 
 ## Remarks
 
-The source's claims beyond the statement above. The source states the two bounds as well known and quotes them from the a posteriori error literature (Lemma 2.2), with the constant of the upper bound depending on $\mathcal{T}_0$ and the inverse of the coercivity constant, and that of the lower bound on $\mathcal{T}_0$ and the continuity constant of the bilinear form. The domination of the oscillation by the indicator is its Remark 2.1, which also notes that the indicator and the oscillation of an element do not change when the element is kept in a refinement.
+The source's claims beyond the statement above. The source states the two bounds as well known and quotes them from the a posteriori error literature (Lemma 2.2), with the constant of the upper bound depending on $\mathcal{T}_0$ and the inverse of the coercivity constant, and that of the lower bound on $\mathcal{T}_0$ and the continuity constant of the bilinear form. The domination of the oscillation by the indicator and the monotonicity under refinement are its Remark 2.1, which also notes that the indicator and the oscillation of an element do not change when the element is kept in a refinement.
 
 Other pages state related results: [Global reliability and local efficiency of the residual a posteriori estimator](global-reliability-and-local-efficiency-of-residual-estimator.md) states an upper bound and a local lower bound for $d \in \{2, 3\}$, with face-weighted jump terms and the oscillation taken with respect to polynomials of degree $r - 1$.
 
