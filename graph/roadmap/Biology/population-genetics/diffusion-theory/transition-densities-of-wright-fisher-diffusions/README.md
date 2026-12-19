@@ -22,3 +22,5 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Speed weight for the Wright–Fisher diffusion with diploid selection](diploid-selection-speed-weight.md)
+- [Orthogonality of diploid Wright–Fisher eigenfunctions in the speed weight](diploid-selection-eigenfunction-orthogonality.md)
