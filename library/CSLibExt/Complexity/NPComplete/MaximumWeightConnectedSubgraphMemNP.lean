@@ -428,14 +428,8 @@ private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
 
 /-! ### The check on raw bit strings -/
 
--- The fields of a raw tuple `delimit t₀ ++ delimit t₁ ++ delimit t₂ ++ delimit t₃ ++ t₄`: an
--- instance `(n, E, W, B₁, B₂)` or an entry `(v, p, d, A, B)`.
-private def fld₀ (q : List Bool) : List Bool := firstFrame q
-
-private def fld₁ (q : List Bool) : List Bool := firstFrame (afterFrame q)
-
-private def fld₂ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame q))
-
+-- Remaining fields of a raw 5-tuple `delimit t₀ ++ delimit t₁ ++ delimit t₂ ++ delimit t₃ ++ t₄`:
+-- an instance `(n, E, W, B₁, B₂)` or an entry `(v, p, d, A, B)`.
 private def fld₃ (q : List Bool) : List Bool := firstFrame (afterFrame (afterFrame (afterFrame q)))
 
 private def fld₄ (q : List Bool) : List Bool := afterFrame (afterFrame (afterFrame (afterFrame q)))
@@ -486,15 +480,6 @@ private def checkRaw (x w : List Bool) : Bool :=
     allF entryRaw (delimit x ++ w) w
 
 /-! ### The raw check reads the decoded check -/
-
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {C : List α}
-    (h : bitDecode (α := List α) w = some C) :
-    ∃ bs : List (List Bool), w = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs C := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some C at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 private theorem fields_of_decode {α β γ δ ε : Type} [BitstringEncoding α] [BitstringEncoding β]
     [BitstringEncoding γ] [BitstringEncoding δ] [BitstringEncoding ε] {q : List Bool} {a : α}
@@ -593,7 +578,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : MaximumWeightConnectedSubgrap
     checkRaw x w = check i C := by
   obtain ⟨n, E, W, b₁, b₂⟩ := i
   obtain ⟨hn, hE, hW, hb₁, hb₂⟩ := fields_of_decode hx
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode hw
+  obtain ⟨bs, rfl, hf⟩ := blocks_of_decode hw
   cases hf with
   | nil =>
     have h : all2 linkRaw x ([].map delimit).flatten
@@ -655,13 +640,6 @@ private theorem polyNatAdd {a b c : List Bool → List Bool} (ha : IsPolyTime a)
   simp [Cslib.Complexity.Karp.SSVerify.pick]
 
 /-! ### The raw check is polynomial-time -/
-
-private theorem polyFld₀ : IsPolyTime fld₀ := polyFirstFrame
-
-private theorem polyFld₁ : IsPolyTime fld₁ := polyAfterFrame.comp polyFirstFrame
-
-private theorem polyFld₂ : IsPolyTime fld₂ :=
-  (polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame
 
 private theorem polyFld₃ : IsPolyTime fld₃ :=
   ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame
@@ -819,11 +797,6 @@ private theorem polyVerify : IsPolyTime verify :=
     ((polySnd polyAfterFrame).comp polyEntriesVerify)
 
 /-! ### The certificate is short -/
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
 
 -- Each weight part of a decoded list of weights has at most as many bits as the raw list.
 private theorem size_weight_le {r : List Bool} {W : List (ℕ × ℕ)} (hW : bitDecode r = some W)

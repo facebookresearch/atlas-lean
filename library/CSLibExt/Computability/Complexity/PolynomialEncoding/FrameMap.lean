@@ -31,7 +31,7 @@ one bit per complete frame; both are given by their step functions, so that they
 
 namespace Cslib.Complexity.PolynomialEncoding.FrameMap
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 variable {Q : Type}
@@ -319,15 +319,22 @@ theorem frameMarks_frames (ps : List (List Bool)) :
   | nil => rfl
   | cons p ps ih => simp [one, ih, List.replicate_succ]
 
--- The closing bit that turns a raw binary natural payload into its canonical encoding.
-def natCloseBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+/-- **Closing bit of a canonical binary natural.** `closeBit l` is `[true]` when `l = some false`
+and `[]` otherwise. Appended to a payload whose last bit is `l`, it gives the canonical code of the
+natural the payload decodes to, since `decodeNat` reads a missing most significant bit as `1`
+(`append_closeBit`).
 
--- Appending the closing bit of the last bit read turns any raw payload into the canonical encoding
--- of its decoded natural number.
-theorem append_natCloseBit (p : List Bool) :
-    p ++ natCloseBit p.getLast? = bitEncode (Computability.decodeNat p) := by
+Source: derived here. -/
+def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+
+/-- **Appending the closing bit gives the canonical code.** For every bit string `p`,
+`p ++ closeBit p.getLast? = bitEncode (decodeNat p)`.
+
+Source: derived here. -/
+theorem append_closeBit (p : List Bool) :
+    p ++ closeBit p.getLast? = bitEncode (decodeNat p) := by
   rw [BinaryNatEncoding.bitEncode_nat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, natCloseBit,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, closeBit,
     Cslib.Complexity.FramedCNF.normalizeNat]
   split_ifs <;> simp
 
