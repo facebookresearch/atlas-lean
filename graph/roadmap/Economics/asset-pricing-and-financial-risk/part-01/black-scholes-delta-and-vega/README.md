@@ -7,4 +7,7 @@
 - [The volatility derivative of the Black–Scholes call is S0 φ(d₁) √T](has-deriv-at-black-scholes-call-sigma.md)
 - [Black–Scholes vega is positive](black-scholes-vega-pos.md)
 
-- [Delta hedging replicates the European call at maturity](delta-hedging-replicates-the-call.md)
+- [The Black–Scholes call price solves the Black–Scholes PDE](black-scholes-call-solves-the-black-scholes-pde.md)
+- [The Black–Scholes call price tends to the call payoff at maturity](black-scholes-call-tends-to-the-payoff-at-maturity.md)
+- [The delta hedge of a European call is self-financing before maturity](delta-hedge-is-self-financing-before-maturity.md)
+- [Delta hedging replicates the European call at maturity](delta-hedging-replicates-the-call-at-maturity.md)
