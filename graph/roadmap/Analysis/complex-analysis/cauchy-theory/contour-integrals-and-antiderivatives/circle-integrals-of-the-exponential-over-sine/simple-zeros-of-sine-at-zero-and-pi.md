@@ -9,14 +9,14 @@ $$
 ## Depends on
 
 - [Complex sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
-- [Factorization at a zero of a holomorphic function](../../isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/factorization-at-a-holomorphic-zero.md)
+- [Holomorphic function](../../cauchy-riemann-equations/holomorphic-function.md): holomorphy of the local factor.
+
+## Proof depends on
+
 - [Analyticity of complex sine](analyticity-of-complex-sine.md)
 - [Order one at a zero with nonzero derivative](order-one-at-a-zero-with-nonzero-derivative.md)
 - [Complex cosine at zero](complex-cosine-at-zero.md)
 - [Complex cosine at $\pi$](complex-cosine-at-pi.md)
-
-## Proof depends on
-
 - [Zeros of the complex sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/zeros-of-the-complex-sine.md)
 - [Complex derivative of sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-sine.md)
 - [Order of vanishing as a local factorisation](../../isolated-singularities-laurent-series-and-residues/local-normal-form-of-holomorphic-functions/analytic-order-eq-nat-cast.md)

@@ -17,14 +17,14 @@ $$
 ## Depends on
 
 - [Residue of a function at a point](../../isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Complex sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-sine.md)
-- [Simple zeros of complex sine at zero and $\pi$](simple-zeros-of-sine-at-zero-and-pi.md)
-- [Complex cosine at zero](complex-cosine-at-zero.md)
-- [Complex cosine at $\pi$](complex-cosine-at-pi.md)
 
 ## Proof depends on
 
+- [Simple zeros of complex sine at zero and $\pi$](simple-zeros-of-sine-at-zero-and-pi.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Complex cosine at zero](complex-cosine-at-zero.md)
+- [Complex cosine at $\pi$](complex-cosine-at-pi.md)
 - [Residue of $f/g$ at a simple zero of $g$](../../isolated-singularities-laurent-series-and-residues/residues/residue-of-a-quotient-at-a-simple-zero.md)
 - [Complex derivative of sine](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-sine.md)
 - [Value of the complex exponential at zero](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
