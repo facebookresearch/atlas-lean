@@ -17,12 +17,12 @@ which diverge to $+\infty$ as $N \to \infty$. Hence the unweighted triangle coun
 ## Depends on
 
 - [Holomorphic triangle count and theta-function structure constants on $(T^2, \omega)$](holomorphic-triangle-count-and-theta-structure-constants-on-two-torus.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Proof depends on
 
 - [Holomorphic triangle count and theta-function structure constants on $(T^2, \omega)$](holomorphic-triangle-count-and-theta-structure-constants-on-two-torus.md)
-- [Stokes’ theorem for a smooth manifold with boundary](../../../stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
+- [Stokes’ theorem for a smooth manifold with boundary](../../../differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md)
 
 ## Sources
 

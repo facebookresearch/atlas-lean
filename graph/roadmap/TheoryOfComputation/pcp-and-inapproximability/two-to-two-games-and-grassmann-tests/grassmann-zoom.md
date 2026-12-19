@@ -10,7 +10,7 @@ Here $n,\ell,r \in \mathbb{N}$, $\varepsilon \in \mathbb{R}$, and $\operatorname
 
 ## Remarks
 
-The source's claims beyond the statement above. “The Grassmann graph ${\sf Gr}_{\sf global}$ contains induced subgraphs ${\sf Gr}_{\sf local}$ that are themselves isomorphic to Grassmann graphs of lower orders.” — Khot, Minzer and Safra, *Annals of Mathematics* 198 (2023), abstract.
+The source's claims beyond the statement above. Khot, Minzer and Safra (*Annals of Mathematics* 198 (2023), abstract) point out that the Grassmann graph ${\sf Gr}_{\sf global}$ has induced subgraphs ${\sf Gr}_{\sf local}$ which are, up to isomorphism, Grassmann graphs of smaller order.
 
 ## Sources
 

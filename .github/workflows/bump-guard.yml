@@ -21,6 +21,13 @@ name: Bump guard
 # after it opens, so the job also runs on `labeled` and `unlabeled`; the pin
 # guard runs again then, which costs a few API reads.
 #
+# Each pull request event listed can change what the job checks on an open
+# pull request: the head (opened, synchronize, reopened), the base (edited)
+# or the CLA label (labeled, unlabeled). `closed` is not listed. The job skips
+# every event of a closed pull request (a label or an edit after it closed,
+# which a big landing brings by the hundred): a closed pull request cannot
+# land, and reopening it runs the job again.
+#
 # Trigger: pull_request, not pull_request_target. From 2 December 2026
 # GitHub blocks pull_request_target runs by default in public
 # repositories unless an Actions event policy allows them, and a
@@ -63,6 +70,7 @@ concurrency:
 
 jobs:
   guard:
+    if: github.event_name != 'pull_request' || github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -15,7 +15,7 @@ This answers the question of decidability of hyperboolean modal logic posed by G
 
 ## Proof depends on
 
-- [Associative modal logics valid on the union frame are undecidable](associative-modal-logics-below-the-union-frame.md)
+- [Associative normal modal logics contained in the logic of the powerset-union frame are undecidable](associative-logics-below-the-union-frame/associative-logics-below-the-union-frame-undecidable.md)
 
 ## Expansion
 

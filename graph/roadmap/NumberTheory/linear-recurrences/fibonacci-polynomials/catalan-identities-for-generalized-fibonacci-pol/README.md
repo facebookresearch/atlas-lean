@@ -10,6 +10,7 @@
 - [Alternating sum of shifted binomial coefficients](alternating-sum-choose-mul-choose-sub.md)
 - [Recurrence for the floor-exponent binomial sums](floor-pow-binomial-sum-recurrence.md)
 - [Alternating sum of binomial row sums](alternating-choose-mul-sum-choose.md)
+- [General alternating sum of shifted binomial coefficients](alternating-sum-choose-mul-choose-sub-of.md)
 - [Generating function of the floor-exponent binomial sums](floor-pow-binomial-sum-generating-functi.md)
 - [Generating function of the binomial section sums](section-binomial-sum-generating-function.md)
 - [Integral representation of Fibonacci-type generalized Fibonacci polynomials](gfp-fib-eval-eq-integral.md)
