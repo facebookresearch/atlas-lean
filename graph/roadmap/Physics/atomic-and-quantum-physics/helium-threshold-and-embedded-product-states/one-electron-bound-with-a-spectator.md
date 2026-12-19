@@ -13,7 +13,7 @@ The gradient is taken weakly in the three coordinates of electron $j$ only. Both
 ## Depends on
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Weak partial derivative on an open set](../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
+- [Weak partial derivative on an open set](../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-weak-partial-deriv-on.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): $H^k(\mathbb R^d;\mathbb C)$ means order $k$, exponent two, applied to the real and imaginary parts.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 

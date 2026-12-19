@@ -29,4 +29,4 @@ The kinetic term in $q_\gamma$ is the squared norm of the weak gradient and the 
 ## Related topics
 
 - [Two scaling weights of the Coulomb Hamiltonian](../dilations-and-the-hydrogen-virial-identity/two-scaling-weights-of-the-coulomb-hamiltonian.md)
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../Analysis/operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../Analysis/operator-theory/spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
