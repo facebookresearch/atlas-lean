@@ -7,3 +7,7 @@ Finitely presented groups whose Dehn function is small, or which are combable or
 - [The conjugacy and power conjugacy problems are independent](conjugacy-versus-power-conjugacy.md)
 - [Some combable group has unsolvable conjugacy problem](combable-group-unsolvable-conjugacy.md)
 - [Some Cayley automatic group has undecidable conjugacy problem](cayley-automatic-undecidable-conjugacy.md)
+- [Cayley biautomatic group](cayley-biautomatic-group.md)
+- [Semidirect products with automatic generator actions are Cayley automatic](automatic-semidir-product-closure.md)
+- [Semidirect products of finite-rank free abelian groups by finite-rank free groups are Cayley automatic](free-abelian-by-free-cayley-automatic.md)
+- [Cayley biautomatic groups have decidable conjugacy problem](cayley-biautomatic-decidable-conjugacy.md)
