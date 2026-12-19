@@ -27,9 +27,7 @@ example (X : Fin 1 → ℝ) (Y : Fin 2 → ℝ) (xp : ∀ i, 0 < X i) (yp : ∀ 
   let x := fun _ : Fin 1 => (10 / 13 : ℝ)
   let r : Fin 2 → ℝ := ![1 / 13, 6 / 13]
   let y : Fin 2 → ℝ := ![10 / 13, 20 / 13]
-  have spread : (∃ i i', x i ≠ x i') ∨ ∃ j j', y j ≠ y j' :=
-    Or.inr ⟨0, 1, by norm_num [y]⟩
-  have h := recover p x r y spread (fun _ => by norm_num [p])
+  have h := recover p x r y (fun _ => by norm_num [p])
     (fun j => by fin_cases j <;> norm_num [r]) (fun _ => by norm_num [x])
     (fun j => by fin_cases j <;> norm_num [y])
     (by norm_num [p, r, Fin.sum_univ_succ]) (by norm_num [p, r, x, y, Fin.sum_univ_succ])

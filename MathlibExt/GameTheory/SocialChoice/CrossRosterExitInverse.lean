@@ -13,17 +13,22 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
 
-/-! # Inverting aggregate departures from cross-roster incumbent contests -/
+/-! # Inverting aggregate departures from cross-roster incumbent contests
+
+Turnover is observed by incumbent, without a breakdown by challenger.
+-/
 
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.CrossRosterExitInverse
 open Finset
 
-/-- **An incumbent's probability of losing office at one review.** Challengers are
-drawn independently from a common agenda. A draw from the incumbent's own roster
-cannot displace it. Opposing challenger $j$ has agenda probability $q_j$ and
-strength $y_j$ and wins with probability $y_j/(u+y_j)$ against incumbent strength
-$u$. Turnover is reported by incumbent, without a breakdown by challenger.
+/-- **An incumbent's probability of losing office at one review.** For a finite roster $J$,
+real numbers $q_j, y_j$ and a real $u$, `exitRate q y u` $=\sum_j q_jy_j/(u+y_j)$, where a
+term with $u+y_j=0$ counts as $0$. When the strengths $y_j$ and $u$ are positive and $q$ is
+the opposing roster's part of an agenda, this is the probability that an incumbent of
+strength $u$ loses office: a challenger is drawn from the agenda, a draw from the
+incumbent's own roster cannot displace it, and opposing challenger $j$, drawn with
+probability $q_j$, wins with probability $y_j/(u+y_j)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 13, p. 216, discusses pairwise contests.
@@ -105,27 +110,28 @@ private theorem bracket {I : Type*} [Fintype I] [Nonempty I] (p x : I → ℝ)
   exact big.trans_le (single_le_sum (fun i _ => (div_pos (pp i) (pt i)).le) (mem_univ k))
 
 /-- **Two cross-roster agendas can have the same individual turnover rates, but not three.**
-Let $p_i,r_j$ be positive reversible incumbent masses, totaling one, on two finite
-nonempty rosters. At least one roster contains two names of unequal strength: either
-$x_i≠x_{i′}$ for some pair on the first roster, or $y_j≠y_{j′}$ on the second.
-This restriction specifies the scope of the statement; the proof does not require it.
-Normalize the positive strengths $x_i,y_j$ so that the inferred
-agenda shares $p_i/x_i,r_j/y_j$ sum to one. Indeed, normalized pairwise balance
-forces those agenda shares. Given the same masses and the *total* departures at
-each name, every fit is either the initial pair of strength profiles or adds a
-single shift $t$ throughout the first roster and subtracts it throughout the second.
-There is just one possible alternative shift: it is the unique feasible zero of
-the reciprocal-sum difference $G$ below. It vanishes exactly when the sums of
-mass divided by squared strength agree across the rosters. Otherwise this second
-fit changes the agenda shares as well as the strengths. The strength unit is
-fixed throughout; multiplying all strengths by a constant is not an ambiguity.
+Let $I,J$ be finite nonempty rosters, with positive numbers $p_i,r_j$ totaling one and
+positive strengths $x_i,y_j$ normalized so that $\sum_i p_i/x_i+\sum_j r_j/y_j=1$. Then:
+
+1. For all real $A_i,B_j$, the conditions $\sum_i A_ix_i+\sum_j B_jy_j=1$ and
+   $p_iB_jy_j/(x_i+y_j)=r_jA_ix_i/(x_i+y_j)$ for all $i,j$ hold if and only if
+   $A_i=p_i/x_i$ for every $i$ and $B_j=r_j/y_j$ for every $j$.
+2. Call $t$ feasible when $x_i+t>0$ for every $i$ and $y_j-t>0$ for every $j$, and put
+   $G(t)=\sum_j \frac{r_j}{y_j(y_j-t)}-\sum_i \frac{p_i}{x_i(x_i+t)}$. There is exactly one
+   feasible $t$ with $G(t)=0$, and $t=0$ exactly when $\sum_i p_i/x_i^2=\sum_j r_j/y_j^2$.
+3. Call profiles $(X,Y)$ a fit when every $X_i$ and $Y_j$ is positive,
+   $\sum_i p_i/X_i+\sum_j r_j/Y_j=1$, and with agenda shares $p_i/X_i$ and $r_j/Y_j$ every
+   name has the same `exitRate` as under $(x,y)$: for every $i$,
+   `exitRate (fun j => r j / Y j) Y (X i) = exitRate (fun j => r j / y j) y (x i)`, and for
+   every $j$, `exitRate (fun i => p i / X i) X (Y j) = exitRate (fun i => p i / x i) x (y j)`.
+   For the $t$ of item 2, the fits are exactly $(x,y)$ and $(x+t,\,y-t)$, which coincide
+   when $t=0$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Chapter 13, p. 216, discusses comparisons of
 alternatives in pairs. The turnover inverse and its uniqueness test are derived here. -/
 theorem recover {I J : Type*} [Fintype I] [Fintype J] [Nonempty I] [Nonempty J]
     (p x : I → ℝ) (r y : J → ℝ)
-    (_spread : (∃ i i', x i ≠ x i') ∨ ∃ j j', y j ≠ y j')
     (pp : ∀ i, 0 < p i) (rp : ∀ j, 0 < r j)
     (xp : ∀ i, 0 < x i) (yp : ∀ j, 0 < y j) (unit : (∑ i, p i) + (∑ j, r j) = 1)
     (budget : (∑ i, p i / x i) + (∑ j, r j / y j) = 1) :
