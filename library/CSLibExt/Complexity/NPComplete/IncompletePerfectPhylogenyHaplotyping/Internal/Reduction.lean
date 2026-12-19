@@ -13,9 +13,28 @@ public import CSLibExt.Computability.Complexity.Karp.MonotoneThreeSat
 import Mathlib.Logic.Relation
 
 /-!
-Internal mathematical reduction from MONOTONE 3-SAT to INCOMPLETE PERFECT PHYLOGENY HAPLOTYPING,
-adapting the variable, connector, and clause gadgets of Kimmel and Shamir (2005), Section 3,
-to the four-gamete characterization on unrooted binary trees.
+Internal finite-matrix reduction derived here from `MONOTONE 3-SAT` to the repository's unrooted
+`IncompletePerfectPhylogenyHaplotypingFeasible` predicate.
+
+Source separation:
+- Published journal article (not read separately; unverified): G. Kimmel and R. Shamir,
+  "The incomplete perfect phylogeny haplotype problem", Journal of Bioinformatics and
+  Computational Biology 3(2) (2005), 359-384, doi:10.1142/S0219720005001090.
+- Open thesis edition read: G. Kimmel, *Computational Problems in Modern Human Genetics*, PhD
+  thesis, Tel Aviv University (2006), Article 2.2 (reprints the 2005 article with journal
+  pagination pp. 359-384: Problem 2 p. 363; Section 1 pp. 359-362; Section 2 definitions
+  pp. 362-364; Section 3, Theorems 1 and 2 and Figures 3-4, pp. 368-374).
+- Unrooted hardness attribution in Section 1 (p. 361): M. A. Steel, "The complexity of
+  reconstructing trees from qualitative characters and subtrees", Journal of Classification 9
+  (1992), 91-116, doi:10.1007/BF02618470 (not read; unverified).
+
+Adaptation: Kimmel and Shamir's Section 3 construction (Theorems 1 and 2, pp. 368-374) proves
+NP-completeness of the rooted IPPH problem via an intermediate mixed-graph realization problem
+(CMGC), noting on p. 368 that prepending a root row reduces rooted compatibility to unrooted
+compatibility. This module instead constructs a direct finite-matrix reduction from
+`MONOTONE 3-SAT` to the repository's unrooted predicate without CMGC, adapting the clause and
+XOR-square gadget structure and prepending an all-zero genotype row so that unrooted four-gamete
+compatibility reduces to laminar-set compatibility relative to that zero row.
 -/
 
 @[expose] public section
@@ -27,9 +46,12 @@ open Cslib.Bioinformatics.Phylogenetics.Splits (IsPerfectPhylogeny FourGametes
   exists_perfectPhylogeny_iff)
 open MetaMathlibExt.Complexity.NPComplete.MonotoneThreeSat
 
--- Fixed yes-instance and no-instance for empty or malformed inputs.
+-- Fixed yes-instance returned by `toIpph` on the empty formula.
 abbrev yesInst : IncompletePerfectPhylogenyHaplotypingInstance := (1, [[0]])
 
+-- Fixed no-instance provided for a caller (such as a bitstring reduction) that rejects malformed
+-- inputs; `toIpph` itself does not validate well-formedness or select `noInst`, and `toIpph_iff`
+-- assumes `MonotoneThreeSat.WellFormed`.
 abbrev noInst : IncompletePerfectPhylogenyHaplotypingInstance :=
   (2, [[0, 1], [1, 0], [0, 0], [1, 1]])
 
@@ -175,6 +197,8 @@ def clauseRows (lits : List (ℕ × Bool)) (s : ℕ) : List (List ℕ) :=
 def matrixRows (φ : Cslib.Logic.LegacyPL.CNF) : List (List ℕ) :=
   List.replicate (numCols φ.length) 0 :: clauseRows φ.flatten φ.length
 
+-- Handles the empty formula via `yesInst`; does not validate well-formedness or select `noInst`
+-- (the correctness theorem `toIpph_iff` assumes `MonotoneThreeSat.WellFormed`).
 def toIpph (i : MonotoneThreeSatInstance) : IncompletePerfectPhylogenyHaplotypingInstance :=
   if i.2.isEmpty then yesInst else (numCols i.2.length, matrixRows i.2)
 
